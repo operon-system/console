@@ -9,11 +9,11 @@
     "dashboard",
     "shadcn"
   ],
-  "homepage": "https://console.operon.com",
-  "bugs": "https://github.com/operon/console/issues",
+  "homepage": "https://operon.tuquet.com",
+  "bugs": "https://github.com/operon-system/console/issues",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/operon/console.git"
+    "url": "git+https://github.com/operon-system/console.git"
   },
   "license": "MIT",
   "author": "operon",

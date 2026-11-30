@@ -1,16 +1,21 @@
 <script setup lang="ts">
-import type { CollapsibleRootEmits, CollapsibleRootProps } from "reka-ui"
-import type { HTMLAttributes } from "vue"
-import { reactiveOmit } from "@vueuse/core"
-import { cn } from "cn"
-import { useForwardPropsEmits } from "reka-ui"
-import { Collapsible } from '@operon-core/shadcn-ui/ui/collapsible'
+import type { CollapsibleRootEmits, CollapsibleRootProps } from 'reka-ui';
 
-const props = defineProps<CollapsibleRootProps & { class?: HTMLAttributes["class"] }>()
-const emits = defineEmits<CollapsibleRootEmits>()
+import type { HTMLAttributes } from 'vue';
 
-const delegatedProps = reactiveOmit(props, "class")
-const forwarded = useForwardPropsEmits(delegatedProps, emits)
+import { Collapsible } from '@operon-core/shadcn-ui/ui/collapsible';
+
+import { reactiveOmit } from '@vueuse/core';
+import { cn } from 'cn';
+import { useForwardPropsEmits } from 'reka-ui';
+
+const props = defineProps<
+  CollapsibleRootProps & { class?: HTMLAttributes['class'] }
+>();
+const emits = defineEmits<CollapsibleRootEmits>();
+
+const delegatedProps = reactiveOmit(props, 'class');
+const forwarded = useForwardPropsEmits(delegatedProps, emits);
 </script>
 
 <template>
@@ -20,6 +25,6 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
     v-bind="forwarded"
     :class="cn('flex w-full min-w-0 flex-col', props.class)"
   >
-    <slot v-bind="slotProps" />
+    <slot v-bind="slotProps"></slot>
   </Collapsible>
 </template>

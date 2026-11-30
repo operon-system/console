@@ -1,13 +1,18 @@
 <script setup lang="ts">
-import type { CollapsibleContentProps } from "reka-ui"
-import type { HTMLAttributes } from "vue"
-import { reactiveOmit } from "@vueuse/core"
-import { cn } from "cn"
-import { CollapsibleContent } from '@operon-core/shadcn-ui/ui/collapsible'
+import type { CollapsibleContentProps } from 'reka-ui';
 
-const props = defineProps<CollapsibleContentProps & { class?: HTMLAttributes["class"] }>()
+import type { HTMLAttributes } from 'vue';
 
-const delegatedProps = reactiveOmit(props, "class")
+import { CollapsibleContent } from '@operon-core/shadcn-ui/ui/collapsible';
+
+import { reactiveOmit } from '@vueuse/core';
+import { cn } from 'cn';
+
+const props = defineProps<
+  CollapsibleContentProps & { class?: HTMLAttributes['class'] }
+>();
+
+const delegatedProps = reactiveOmit(props, 'class');
 </script>
 
 <template>
@@ -18,9 +23,14 @@ const delegatedProps = reactiveOmit(props, "class")
   >
     <div
       data-slot="trace-collapsible-content-inner"
-      :class="cn('mt-2 mb-1 ml-[calc(--spacing(2)-1px)] border-l pr-1 pl-4 leading-relaxed min-w-0 wrap-break-word text-muted-foreground', props.class)"
+      :class="
+        cn(
+          'mt-2 mb-1 ml-[calc(--spacing(2)-1px)] border-l pr-1 pl-4 leading-relaxed min-w-0 wrap-break-word text-muted-foreground',
+          props.class,
+        )
+      "
     >
-      <slot />
+      <slot></slot>
     </div>
   </CollapsibleContent>
 </template>

@@ -1,17 +1,6 @@
-name: 'Deploy: console pages'
+name: 'Deploy: console pages (manual fallback; primary is operon-system/operon)'
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'apps/**'
-      - 'packages/**'
-      - 'internal/**'
-      - 'pnpm-lock.yaml'
-      - 'pnpm-workspace.yaml'
-      - 'package.json'
-      - '.node-version'
-      - '.github/workflows/deploy-pages.yml'
   workflow_dispatch:
 
 permissions:

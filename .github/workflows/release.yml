@@ -1,9 +1,6 @@
-name: 'Release: desktop binaries'
+name: 'Release: desktop binaries (manual fallback; primary is operon-system/operon)'
 
 on:
-  push:
-    branches: [main]
-    tags: ['v*']
   workflow_dispatch:
 
 permissions:

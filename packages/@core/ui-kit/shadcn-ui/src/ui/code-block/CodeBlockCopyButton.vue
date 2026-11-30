@@ -1,27 +1,35 @@
 <script setup lang="ts">
-import type { PrimitiveProps } from "reka-ui"
+import type { PrimitiveProps } from 'reka-ui';
 
-import type { HTMLAttributes } from "vue"
-import type { ButtonVariants } from '@operon-core/shadcn-ui/ui/button'
-import { CheckIcon, CopyIcon } from "@lucide/vue"
-import { useClipboard } from "@vueuse/core"
-import { cn } from "cn"
-import { Button } from '@operon-core/shadcn-ui/ui/button'
+import type { HTMLAttributes } from 'vue';
 
-defineOptions({ inheritAttrs: false })
+import type { ButtonVariants } from '@operon-core/shadcn-ui/ui/button';
 
-const props = withDefaults(defineProps<PrimitiveProps & {
-  value: string
-  variant?: ButtonVariants["variant"]
-  size?: ButtonVariants["size"]
-  class?: HTMLAttributes["class"]
-}>(), {
-  as: "button",
-  variant: "ghost",
-  size: "icon-xs",
-})
+import { Button } from '@operon-core/shadcn-ui/ui/button';
 
-const { copy, copied } = useClipboard({ copiedDuring: 2000, legacy: true })
+import { CheckIcon, CopyIcon } from '@lucide/vue';
+import { useClipboard } from '@vueuse/core';
+import { cn } from 'cn';
+
+defineOptions({ inheritAttrs: false });
+
+const props = withDefaults(
+  defineProps<
+    PrimitiveProps & {
+      value: string;
+      variant?: ButtonVariants['variant'];
+      size?: ButtonVariants['size'];
+      class?: HTMLAttributes['class'];
+    }
+  >(),
+  {
+    as: 'button',
+    variant: 'ghost',
+    size: 'icon-xs',
+  },
+);
+
+const { copy, copied } = useClipboard({ copiedDuring: 2000, legacy: true });
 </script>
 
 <template>
@@ -40,5 +48,5 @@ const { copy, copied } = useClipboard({ copiedDuring: 2000, legacy: true })
     <CheckIcon v-if="copied" />
     <CopyIcon v-else />
   </Button>
-  <span aria-live="polite" class="sr-only">{{ copied ? "Copied" : "" }}</span>
+  <span aria-live="polite" class="sr-only">{{ copied ? 'Copied' : '' }}</span>
 </template>

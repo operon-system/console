@@ -1,14 +1,20 @@
 <script setup lang="ts">
-import type { SeparatorProps } from "reka-ui"
-import type { HTMLAttributes } from "vue"
-import { reactiveOmit } from "@vueuse/core"
-import { cn } from "cn"
-import { Separator } from '@operon-core/shadcn-ui/ui/separator'
+import type { SeparatorProps } from 'reka-ui';
 
-const props = withDefaults(defineProps<SeparatorProps & { class?: HTMLAttributes["class"] }>(), {
-  orientation: "vertical",
-})
-const delegatedProps = reactiveOmit(props, "class")
+import type { HTMLAttributes } from 'vue';
+
+import { Separator } from '@operon-core/shadcn-ui/ui/separator';
+
+import { reactiveOmit } from '@vueuse/core';
+import { cn } from 'cn';
+
+const props = withDefaults(
+  defineProps<SeparatorProps & { class?: HTMLAttributes['class'] }>(),
+  {
+    orientation: 'vertical',
+  },
+);
+const delegatedProps = reactiveOmit(props, 'class');
 </script>
 
 <template>
@@ -16,9 +22,11 @@ const delegatedProps = reactiveOmit(props, "class")
     data-slot="button-group-separator"
     v-bind="delegatedProps"
     :orientation="props.orientation"
-    :class="cn(
-      'bg-input relative !m-0 self-stretch data-[orientation=vertical]:h-auto',
-      props.class,
-    )"
+    :class="
+      cn(
+        'bg-input relative !m-0 self-stretch data-[orientation=vertical]:h-auto',
+        props.class,
+      )
+    "
   />
 </template>

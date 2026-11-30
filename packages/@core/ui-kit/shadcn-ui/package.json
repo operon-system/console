@@ -114,13 +114,13 @@
     "@unovis/vue": "catalog:",
     "@vueuse/core": "catalog:",
     "class-variance-authority": "catalog:",
-    "cn": "^0.5.2",
-    "embla-carousel-vue": "^8.6.0",
+    "cn": "catalog:",
+    "embla-carousel-vue": "catalog:",
     "reka-ui": "catalog:",
-    "shiki": "^4.6.0",
-    "vee-validate": "^4.15.1",
+    "shiki": "catalog:",
+    "vee-validate": "catalog:",
     "vue": "catalog:",
-    "vue-input-otp": "^0.4.0",
+    "vue-input-otp": "catalog:",
     "vue-sonner": "catalog:"
   }
 }

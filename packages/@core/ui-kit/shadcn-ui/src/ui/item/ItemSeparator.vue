@@ -1,12 +1,15 @@
 <script setup lang="ts">
-import type { SeparatorProps } from "reka-ui"
-import type { HTMLAttributes } from "vue"
-import { cn } from "cn"
-import { Separator } from '@operon-core/shadcn-ui/ui/separator'
+import type { SeparatorProps } from 'reka-ui';
+
+import type { HTMLAttributes } from 'vue';
+
+import { Separator } from '@operon-core/shadcn-ui/ui/separator';
+
+import { cn } from 'cn';
 
 const props = defineProps<
-  SeparatorProps & { class?: HTMLAttributes["class"] }
->()
+  SeparatorProps & { class?: HTMLAttributes['class'] }
+>();
 </script>
 
 <template>

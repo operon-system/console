@@ -1,34 +1,46 @@
 <script setup lang="ts">
-import type { PaginationListItemProps } from "reka-ui"
-import type { HTMLAttributes } from "vue"
-import type { ButtonVariants } from '@operon-core/shadcn-ui/ui/button'
-import { reactiveOmit } from "@vueuse/core"
-import { cn } from "cn"
-import { PaginationListItem } from "reka-ui"
-import { buttonVariants } from '@operon-core/shadcn-ui/ui/button'
+import type { PaginationListItemProps } from 'reka-ui';
 
-const props = withDefaults(defineProps<PaginationListItemProps & {
-  size?: ButtonVariants["size"]
-  class?: HTMLAttributes["class"]
-  isActive?: boolean
-}>(), {
-  size: "icon",
-})
+import type { HTMLAttributes } from 'vue';
 
-const delegatedProps = reactiveOmit(props, "class", "size", "isActive")
+import type { ButtonVariants } from '@operon-core/shadcn-ui/ui/button';
+
+import { buttonVariants } from '@operon-core/shadcn-ui/ui/button';
+
+import { reactiveOmit } from '@vueuse/core';
+import { cn } from 'cn';
+import { PaginationListItem } from 'reka-ui';
+
+const props = withDefaults(
+  defineProps<
+    PaginationListItemProps & {
+      size?: ButtonVariants['size'];
+      class?: HTMLAttributes['class'];
+      isActive?: boolean;
+    }
+  >(),
+  {
+    size: 'icon',
+  },
+);
+
+const delegatedProps = reactiveOmit(props, 'class', 'size', 'isActive');
 </script>
 
 <template>
   <PaginationListItem
     data-slot="pagination-item"
     v-bind="delegatedProps"
-    :class="cn(
-      buttonVariants({
-        variant: isActive ? 'outline' : 'ghost',
-        size,
-      }),
-      props.class)"
+    :class="
+      cn(
+        buttonVariants({
+          variant: isActive ? 'outline' : 'ghost',
+          size,
+        }),
+        props.class,
+      )
+    "
   >
-    <slot />
+    <slot></slot>
   </PaginationListItem>
 </template>
