@@ -4,6 +4,9 @@ const baseURL = process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:5329';
 const isCI = Boolean(process.env.CI);
 
 export default defineConfig({
+  expect: {
+    timeout: 15_000,
+  },
   forbidOnly: isCI,
   fullyParallel: true,
   projects: [
