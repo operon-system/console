@@ -1,6 +1,6 @@
 # Operon Console
 
-Enterprise administration portal and Tauri v2 desktop desktop (Vue 3, Tailwind CSS, TypeScript).
+Enterprise workstation shell and Tauri v2 desktop app (Vue 3, Shadcn UI, TypeScript).
 
 ## Quick start
 
@@ -15,7 +15,7 @@ pnpm dev
 - [Sidebar & layout architecture](docs/SIDEBAR.md)
 - [Web & desktop development](docs/DEVELOPMENT.md)
 - [Release lifecycle & CI/CD](docs/RELEASING.md)
-- [Official docs](https://docs.operon.com/en/console/)
+- [Web Console](https://operon.tuquet.com/)
 - [Specs, ADRs & Roadmaps](../docs/README.md)
 
 ## License
