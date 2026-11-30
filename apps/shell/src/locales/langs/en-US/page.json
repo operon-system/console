@@ -34,25 +34,6 @@
     "title": "Workspaces",
     "detail": "Workspace detail"
   },
-  "automation": {
-    "title": "Automation",
-    "overview": "Overview",
-    "overview_desc": "Monitor workflows, runs, devices, browsers, and proxies",
-    "workflows": "Workflows",
-    "workflows_desc": "Manage workflows and dispatch automation DAGs",
-    "runs": "Workflow runs",
-    "jobs": "Jobs",
-    "runs_desc": "Monitor execution progress and logs across daemon nodes",
-    "jobs_desc": "Monitor execution progress and logs across daemon nodes",
-    "runDetail": "Run detail",
-    "jobDetail": "Job detail",
-    "devices": "Devices",
-    "devices_desc": "Manage your devices and Operon connection",
-    "browsers": "Browser",
-    "browsers_desc": "Manage anti-detect browser profiles and fingerprints",
-    "proxies": "Proxy pool",
-    "proxies_desc": "Manage rotating proxies and network routing"
-  },
   "system": {
     "title": "System",
     "overview": "Overview",

@@ -31,8 +31,8 @@ describe('scoped Storage & Prefix Helper (@operon/kernel)', () => {
   });
 
   it('createStorageKey generates properly formatted keys', () => {
-    expect(createStorageKey('automation', 'filters')).toBe(
-      'operon:automation:filters',
+    expect(createStorageKey('browsers', 'filters')).toBe(
+      'operon:browsers:filters',
     );
     expect(createStorageKey('operon-system', 'user_pref')).toBe(
       'operon:system:user_pref',
@@ -43,15 +43,15 @@ describe('scoped Storage & Prefix Helper (@operon/kernel)', () => {
   });
 
   it('createScopedStorage isolates keys by application namespace', () => {
-    const autoStorage = createScopedStorage('automation', mockStorage);
+    const browsersStorage = createScopedStorage('browsers', mockStorage);
     const systemStorage = createScopedStorage('system', mockStorage);
 
-    autoStorage.setItem('theme', 'dark');
+    browsersStorage.setItem('theme', 'dark');
     systemStorage.setItem('theme', 'light');
 
-    expect(autoStorage.getItem('theme')).toBe('dark');
+    expect(browsersStorage.getItem('theme')).toBe('dark');
     expect(systemStorage.getItem('theme')).toBe('light');
-    expect(mockStorage.getItem('operon:automation:theme')).toBe('dark');
+    expect(mockStorage.getItem('operon:browsers:theme')).toBe('dark');
     expect(mockStorage.getItem('operon:system:theme')).toBe('light');
   });
 
@@ -68,10 +68,10 @@ describe('scoped Storage & Prefix Helper (@operon/kernel)', () => {
   });
 
   it('definePersistedState produces valid Pinia persist configuration', () => {
-    const config = definePersistedState('automation', 'workflow_store', {
+    const config = definePersistedState('browsers', 'profiles_store', {
       paths: ['items'],
     });
-    expect(config.key).toBe('operon:automation:workflow_store');
+    expect(config.key).toBe('operon:browsers:profiles_store');
     expect(config.paths).toEqual(['items']);
   });
 });

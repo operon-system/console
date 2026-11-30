@@ -124,7 +124,7 @@ const customConfig: Linter.Config[] = [
       ],
     },
   },
-  ...['automation', 'system', 'workspaces'].map((app): Linter.Config => ({
+  ...['browsers', 'system', 'workspaces'].map((app): Linter.Config => ({
     files: [`apps/${app}/**/*`],
     rules: {
       'no-restricted-imports': [
@@ -136,7 +136,7 @@ const customConfig: Linter.Config[] = [
               message: 'Use the public module entry point.',
             },
             {
-              group: ['shell', 'automation', 'system', 'workspaces'].flatMap(
+              group: ['shell', 'browsers', 'system', 'workspaces'].flatMap(
                 (target) =>
                   target === app
                     ? []

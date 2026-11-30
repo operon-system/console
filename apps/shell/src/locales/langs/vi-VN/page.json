@@ -34,25 +34,6 @@
     "title": "Quản lý Workspace",
     "detail": "Chi tiết Workspace"
   },
-  "automation": {
-    "title": "Tự động hóa",
-    "overview": "Tổng quan",
-    "overview_desc": "Giám sát quy trình, phiên chạy, thiết bị, trình duyệt và proxy",
-    "workflows": "Quy trình",
-    "workflows_desc": "Quản lý quy trình và điều phối luồng tự động hóa",
-    "runs": "Phiên chạy",
-    "jobs": "Phiên chạy (Jobs)",
-    "runs_desc": "Theo dõi tiến độ và nhật ký thực thi trên các daemon node",
-    "jobs_desc": "Theo dõi tiến độ và nhật ký thực thi trên các daemon node",
-    "runDetail": "Chi tiết phiên chạy",
-    "jobDetail": "Chi tiết Job thực thi",
-    "devices": "Thiết bị",
-    "devices_desc": "Quản lý thiết bị và kết nối Operon",
-    "browsers": "Browser",
-    "browsers_desc": "Quản lý profile và vân tay trình duyệt anti-detect",
-    "proxies": "Proxy pool",
-    "proxies_desc": "Quản lý proxy xoay vòng và định tuyến mạng"
-  },
   "system": {
     "title": "Hệ thống",
     "overview": "Tổng quan",

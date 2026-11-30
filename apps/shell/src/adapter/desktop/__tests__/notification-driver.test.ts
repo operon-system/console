@@ -122,7 +122,7 @@ describe('cross-platform notification drivers (web / pwa / tauri)', () => {
 
       const sent = await driver.send({
         body: 'Background sync complete',
-        link: '/automation',
+        link: '/browsers',
         title: 'PWA Alert',
       });
 
@@ -131,7 +131,7 @@ describe('cross-platform notification drivers (web / pwa / tauri)', () => {
         'PWA Alert',
         expect.objectContaining({
           body: 'Background sync complete',
-          data: { link: '/automation' },
+          data: { link: '/browsers' },
           icon: '/pwa-192x192.png',
         }),
       );

@@ -1,7 +1,7 @@
 import type { Component } from 'vue';
 
 export interface MicroAppManifest<TRoute = any> {
-  /** Unique micro-app identifier (e.g. 'automation', 'system', 'workspaces') */
+  /** Unique micro-app identifier (e.g. 'browsers', 'system', 'workspaces') */
   id: string;
   /** Human-readable display name */
   name?: string;
