@@ -11,15 +11,16 @@ GitHub Releases stores immutable binaries; the `release-state` branch stores the
 
 ## CI/CD workflows
 
-`.github/workflows/` defines 5 workflows (plus GitHub's dynamic `Dependabot Updates` rebase workflow):
+Automated push/tag builds run centrally in parent repository `operon-system/operon` (`.github/workflows/console-*.yml`). Inside `console/.github/workflows/`, there are **6** workflows (reused via `workflow_call` or triggered manually via `workflow_dispatch`):
 
-| Event | Workflows | Result |
+| Workflow | Trigger (in `console/`) | Role |
 | --- | --- | --- |
-| Pull request -> `main` | `quality.yml` + `preview-build.yml` | Required `Frontend quality` check + unsigned portable `.zip` (7d) for in-repo PRs |
-| Merge / push -> `main` | `release.yml` + `Dependabot Updates` | Single `Quality` gate -> signed `X.Y.Z-nightly.RUN.ATTEMPT` release + PR rebases |
-| Push tag `vX.Y.Z-beta.N` | `release.yml` | Signed beta release (`release-prerelease`) |
-| Push tag `vX.Y.Z` | `release.yml` | Signed stable release (`release-stable`, admin approval required) |
-| Manual / Weekly cron | `release-prepare.yml` / `release-manage.yml` | Version PR creation; channel `promote`, `revoke`, `reconcile`, or Sunday `prune` |
+| `quality.yml` | `pull_request`, `workflow_call`, `workflow_dispatch` | Reusable `Frontend quality` gate (`pnpm release:check`, checks, lint, unit tests) |
+| `preview-build.yml` | `pull_request` (same-repo), `workflow_dispatch` | Unsigned portable `.zip` preview (7d) |
+| `deploy-pages.yml` | `workflow_dispatch` | Manual fallback (primary deploy on `main` runs in `operon/.github/workflows/console-deploy-pages.yml`) |
+| `release.yml` | `workflow_dispatch` | Manual fallback (primary nightly/beta/stable release runs in `operon/.github/workflows/console-release.yml`) |
+| `release-prepare.yml` | `workflow_dispatch` | Manual fallback (primary runs in `operon/.github/workflows/console-release-prepare.yml`) |
+| `release-manage.yml` | `workflow_dispatch`, `schedule` (Sun 04:17 UTC `prune`) | Channel `promote`, `revoke`, `reconcile`, and nightly `prune` (primary schedule/dispatch also mirrored in `operon/.github/workflows/console-release-manage.yml`) |
 
 ### 1. PR & Post-Merge (`main`) Flow
 
