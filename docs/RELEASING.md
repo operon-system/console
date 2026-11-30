@@ -91,7 +91,7 @@ Channel feeds (`https://raw.githubusercontent.com/operon-system/operon/release-s
   - `reconcile`: register an already-published GitHub release after a state-branch failure.
   - `prune`: keep $\ge 14$ nightlies and 30 days of builds; `stable`, `beta`, and active channel targets are never pruned.
 - **One-time repo setup** (idempotent): `node scripts/release/configure-github.mjs --apply`
-  - Required secrets: `OPERON_DEPLOY_KEY`, `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
+  - Required secrets: `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, plus variables `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
 
 ## Local updater simulation
 
