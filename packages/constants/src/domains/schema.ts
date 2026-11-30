@@ -2,10 +2,6 @@
  * Canonical PostgREST / Supabase Database Schemas
  */
 export const SUPABASE_SCHEMA = {
-  BILLING: 'billing',
-  EVENTS: 'events',
-  MEDIA: 'media',
-  MEDUSA: 'medusa',
   OPERON: 'operon',
   PUBLIC: 'public',
   SECRETS: 'secrets',
@@ -19,14 +15,11 @@ export const SUPABASE_SCHEMA_VALUES = Object.values(
 ) as readonly SupabaseSchema[];
 
 /**
- * Canonical Plugin IDs (matching id/supabase/plugins and system_plugins.id)
+ * Canonical Plugin IDs (matching supabase/migrations and public.system_plugins.id)
  */
 export const CANONICAL_PLUGINS = {
-  DISPATCH: 'dispatch',
   IDENTITY: 'identity',
-  LICENSING: 'licensing',
   OPERON: 'operon',
-  STORE: 'store',
   VAULT: 'vault',
 } as const;
 

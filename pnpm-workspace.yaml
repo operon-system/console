@@ -50,7 +50,6 @@ catalog:
   '@internationalized/date': ^3.12.3
   '@intlify/core-base': ^11.4.10
   '@intlify/unplugin-vue-i18n': ^11.2.4
-  '@libsql/client': ^0.18.0
   '@lucide/vue': ^1.34.0
   '@manypkg/get-packages': ^3.1.0
   '@pnpm/workspace.read-manifest': ^1000.3.1
@@ -104,8 +103,6 @@ catalog:
   dayjs: ^1.11.21
   defu: ^6.1.7
   dotenv: ^17.4.2
-  drizzle-kit: ^0.31.11
-  drizzle-orm: ^0.45.4
   embla-carousel-vue: ^8.6.0
   es-toolkit: ^1.51.0
   eslint: ^10.10.0

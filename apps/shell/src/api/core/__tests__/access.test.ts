@@ -39,11 +39,11 @@ describe('buildSupabaseProfileHeaders', () => {
     expect(buildSupabaseProfileHeaders('operon', 'GET')).toEqual({
       'Accept-Profile': 'operon',
     });
-    expect(buildSupabaseProfileHeaders('medusa', 'head')).toEqual({
-      'Accept-Profile': 'medusa',
+    expect(buildSupabaseProfileHeaders('secrets', 'head')).toEqual({
+      'Accept-Profile': 'secrets',
     });
-    expect(buildSupabaseProfileHeaders('billing')).toEqual({
-      'Accept-Profile': 'billing',
+    expect(buildSupabaseProfileHeaders('operon')).toEqual({
+      'Accept-Profile': 'operon',
     });
   });
 
@@ -54,8 +54,8 @@ describe('buildSupabaseProfileHeaders', () => {
     expect(buildSupabaseProfileHeaders('secrets', 'PATCH')).toEqual({
       'Content-Profile': 'secrets',
     });
-    expect(buildSupabaseProfileHeaders('billing', 'DELETE')).toEqual({
-      'Content-Profile': 'billing',
+    expect(buildSupabaseProfileHeaders('secrets', 'DELETE')).toEqual({
+      'Content-Profile': 'secrets',
     });
   });
 });

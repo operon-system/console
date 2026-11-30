@@ -13,12 +13,9 @@ describe('system core api & helpers (Host Shell Analytics)', () => {
   });
 
   describe('isCorePlugin', () => {
-    it('should return true for all 6 core kernel plugins', () => {
+    it('should return true for all canonical core plugins', () => {
       expect(isCorePlugin('identity')).toBe(true);
       expect(isCorePlugin('operon')).toBe(true);
-      expect(isCorePlugin('licensing')).toBe(true);
-      expect(isCorePlugin('dispatch')).toBe(true);
-      expect(isCorePlugin('store')).toBe(true);
       expect(isCorePlugin('vault')).toBe(true);
     });
 
