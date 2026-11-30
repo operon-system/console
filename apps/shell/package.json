@@ -19,6 +19,7 @@
     "tauri:build": "tauri build",
     "tauri:build:exe": "tauri build --no-bundle",
     "tauri:dev": "tauri dev",
+    "test:e2e": "playwright test",
     "typecheck": "vue-tsc --noEmit --skipLibCheck"
   },
   "imports": {
@@ -62,6 +63,7 @@
     "vue-router": "catalog:"
   },
   "devDependencies": {
+    "@playwright/test": "catalog:",
     "@tauri-apps/cli": "catalog:",
     "vue-tsc": "catalog:"
   }

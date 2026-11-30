@@ -67,6 +67,9 @@ skills-lock.json
 .atomcode
 datalog
 .playwright-mcp
+playwright-report
+test-results
+blob-report
 
 # Tauri & Rust build artifacts
 src-tauri/target
