@@ -3,7 +3,7 @@ import type { RouteRecordRaw } from 'vue-router';
 import { describe, expect, it, vi } from 'vitest';
 
 import { filterRoutesByPlugins } from '../plugin-gate';
-import automationRoutes from '../routes/modules/automation';
+import browsersRoutes from '../routes/modules/browsers';
 
 vi.mock('#/locales', () => ({
   $t: (key: string) => key,
@@ -40,13 +40,13 @@ describe('filterRoutesByPlugins', () => {
   it('should retain route if required plugin is installed', () => {
     const routes: RouteRecordRaw[] = [
       {
-        path: '/automation',
-        name: 'Automation',
+        path: '/browsers',
+        name: 'Browsers',
         meta: { plugin: 'operon' },
         children: [
           {
-            path: 'devices',
-            name: 'AutomationDevices',
+            path: 'index',
+            name: 'BrowsersIndex',
           },
         ],
       } as unknown as RouteRecordRaw,
@@ -54,20 +54,20 @@ describe('filterRoutesByPlugins', () => {
 
     const result = filterRoutesByPlugins(routes, ['identity', 'operon']);
     expect(result).toHaveLength(1);
-    expect(result[0]?.name).toBe('Automation');
+    expect(result[0]?.name).toBe('Browsers');
     expect(result[0]?.children).toHaveLength(1);
   });
 
   it('should omit route if required plugin is not installed', () => {
     const routes: RouteRecordRaw[] = [
       {
-        path: '/automation',
-        name: 'Automation',
+        path: '/browsers',
+        name: 'Browsers',
         meta: { plugin: 'operon' },
         children: [
           {
-            path: 'workflows',
-            name: 'Workflows',
+            path: 'drivers',
+            name: 'BrowsersDrivers',
           },
         ],
       } as unknown as RouteRecordRaw,
@@ -156,19 +156,18 @@ describe('filterRoutesByPlugins', () => {
     expect(result[0]?.children).toHaveLength(0);
   });
 
-  it('should gate operon child routes inside unified /automation module', () => {
-    const withOperon = filterRoutesByPlugins(automationRoutes, [
+  it('should gate operon child routes inside unified /browsers module', () => {
+    const withOperon = filterRoutesByPlugins(browsersRoutes, [
       'identity',
       'operon',
     ]);
     expect(withOperon).toHaveLength(1);
     expect(withOperon[0]?.children?.map((c) => c.name)).toEqual([
-      'AutomationOverview',
-      'AutomationBrowsers',
-      'AutomationDrivers',
+      'BrowsersIndex',
+      'BrowsersDrivers',
     ]);
 
-    const withoutOperon = filterRoutesByPlugins(automationRoutes, ['identity']);
+    const withoutOperon = filterRoutesByPlugins(browsersRoutes, ['identity']);
     expect(withoutOperon).toHaveLength(0);
   });
 });

@@ -19,7 +19,6 @@
     "tauri:build": "tauri build",
     "tauri:build:exe": "tauri build --no-bundle",
     "tauri:dev": "tauri dev",
-    "test:e2e": "playwright test",
     "typecheck": "vue-tsc --noEmit --skipLibCheck"
   },
   "imports": {
@@ -29,7 +28,7 @@
     "@lucide/vue": "catalog:",
     "@operon-core/shadcn-ui": "workspace:*",
     "@operon/access": "workspace:*",
-    "@operon/automation": "workspace:*",
+    "@operon/browsers": "workspace:*",
     "@operon/common-ui": "workspace:*",
     "@operon/constants": "workspace:*",
     "@operon/hooks": "workspace:*",
@@ -63,7 +62,6 @@
     "vue-router": "catalog:"
   },
   "devDependencies": {
-    "@playwright/test": "catalog:",
     "@tauri-apps/cli": "catalog:",
     "vue-tsc": "catalog:"
   }

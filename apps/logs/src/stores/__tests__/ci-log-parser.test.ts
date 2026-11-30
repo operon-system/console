@@ -71,7 +71,7 @@ const sampleResponse = {
       content: [
         '=== local-ci: console (2026-11-26T09:05:07.623Z, main @ 91366ae5) ===',
         '> [check:type] pnpm check:type',
-        '@operon/automation:typecheck: cache hit, replaying logs 123',
+        '@operon/browsers:typecheck: cache hit, replaying logs 123',
         '@operon/logs:typecheck: ✓ passed',
         '--- Summary: console (10.0s) ---',
         '[PASS] check:type (10.0s)',
@@ -116,10 +116,7 @@ describe('ci-log-parser & store', () => {
     expect(store.selectedSuite).toBe('core');
 
     store.selectSuite('console');
-    expect(store.availableScopes).toEqual([
-      '@operon/automation',
-      '@operon/logs',
-    ]);
+    expect(store.availableScopes).toEqual(['@operon/browsers', '@operon/logs']);
     expect(store.totalMatchedLines).toBe(1);
 
     store.hideNoise = false;

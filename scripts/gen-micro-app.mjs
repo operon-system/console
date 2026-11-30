@@ -337,25 +337,23 @@ makeFile(
 
 import { setupAppLocales } from './locales';
 
-/**
- * Manifest definitions for @operon/${name}
- */
+/** Manifest definitions for @operon/${name} */
 export const ${camelName}Manifest = {
   id: '${name}',
   name: '${titleName}',
-  defaultPath: 'overview',
+  defaultPath: 'index',
   setupLocales: setupAppLocales,
   routes(t: (key: string) => string): RouteRecordRaw[] {
     return [
       {
-        name: '${pascalName}Overview',
-        path: 'overview',
+        name: '${pascalName}Index',
+        path: 'index',
         component: () => import('./views/index.vue'),
         meta: {
           authority: ['superadmin', 'local_operator'],
           icon: 'lucide:layers',
           plugin: 'operon',
-          title: t('page.${name}.overview'),
+          title: t('page.${name}.title'),
         },
       },
     ];
@@ -371,140 +369,59 @@ makeFile(
 );
 
 makeFile(
-  'src/stores/sample.ts',
-  `import { ref } from 'vue';
-
-import { definePersistedState } from '@operon/kernel';
-
-import { defineStore } from 'pinia';
-
-export const use${pascalName}Store = defineStore(
-  'operon-${name}-sample',
-  () => {
-    const counter = ref(0);
-    function increment() {
-      counter.value += 1;
-    }
-    return { counter, increment };
-  },
-  {
-    persist: definePersistedState({
-      namespace: '${name}',
-      storage: 'localStorage',
-    }),
-  },
-);
-`,
-);
-
-makeFile(
   'src/views/index.vue',
   `<script lang="ts" setup>
-import { computed } from 'vue';
-
 import { useKernel } from '@operon/kernel';
 
-import { Badge, Button, Card } from '@operon-core/shadcn-ui';
+import { Badge } from '@operon-core/shadcn-ui';
 
-import { CheckCircle2, Cloud, Cpu, Layers, Sparkles } from '@lucide/vue';
+import { Layers } from '@lucide/vue';
 
-import { $t } from '../locales';
-import { use${pascalName}Store } from '../stores/sample';
-
-defineOptions({ name: '${pascalName}OverviewView' });
+defineOptions({ name: '${pascalName}IndexView' });
 
 const kernel = useKernel();
-const store = use${pascalName}Store();
-
-const isCloud = computed(() => kernel.auth.hasCloudAuth);
-
-function handleNotify() {
-  const msg = \`Notification from @operon/${name}! Counter: \${store.counter}\`;
-  kernel.events.notify('success', msg);
-}
 </script>
 
 <template>
-  <div class="flex flex-col gap-6 p-6">
-    <div
-      class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-border/40 pb-5"
-    >
-      <div>
-        <div class="flex items-center gap-2.5">
-          <Layers class="size-6 text-primary" />
-          <h2 class="text-xl tracking-tight">
-            {{ $t('${name}.title') }}
-          </h2>
-          <Badge
-            variant="outline"
-            class="text-xs px-2 py-0.5"
-            :class="
-              isCloud
-                ? 'border-emerald-500/30 text-emerald-500 bg-emerald-500/10'
-                : 'border-zinc-500/30 text-zinc-400 bg-zinc-500/10'
-            "
-          >
-            <Cloud v-if="isCloud" class="size-3 mr-1" />
-            <Cpu v-else class="size-3 mr-1" />
-            {{ isCloud ? 'Cloud Synced' : 'Local / Standalone Mode' }}
-          </Badge>
-        </div>
-        <p class="text-sm text-muted-foreground mt-1">
-          {{ $t('${name}.description') }}
-        </p>
+  <div class="flex flex-col gap-4 p-6">
+    <div class="flex items-center justify-between gap-3 border-b border-border/40 pb-4">
+      <div class="flex items-center gap-2.5">
+        <Layers class="text-primary size-5" />
+        <h2 class="text-lg font-semibold tracking-tight">
+          {{ $t('${name}.title') }}
+        </h2>
       </div>
-
-      <div class="flex items-center gap-2">
-        <Button size="sm" variant="outline" @click="handleNotify">
-          <Sparkles class="size-3.5 mr-1.5" />
-          {{ $t('${name}.test_toast_btn') }}
-        </Button>
-      </div>
+      <Badge variant="outline">
+        {{ kernel.auth.workspaceId || 'local-default' }}
+      </Badge>
     </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-      <div class="rounded-xl border border-border bg-card p-5 shadow-xs">
-        <div class="flex items-center justify-between pb-3">
-          <h3 class="text-sm text-foreground">Kernel Context</h3>
-          <CheckCircle2 class="size-4 text-emerald-500" />
-        </div>
-        <div class="flex flex-col gap-2 text-muted-foreground">
-          <div class="flex justify-between py-1 border-b border-border/30">
-            <span>User ID:</span>
-            <span class="text-foreground">{{ kernel.auth.userId || 'N/A' }}</span>
-          </div>
-          <div class="flex justify-between py-1 border-b border-border/30">
-            <span>Workspace ID:</span>
-            <span class="text-foreground">{{ kernel.auth.workspaceId || 'N/A' }}</span>
-          </div>
-          <div class="flex justify-between py-1">
-            <span>Roles:</span>
-            <span class="text-foreground">{{ kernel.auth.roles.join(', ') }}</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="rounded-xl border border-border bg-card p-5 shadow-xs">
-        <div class="flex items-center justify-between pb-3">
-          <h3 class="text-sm text-foreground">Scoped Store</h3>
-          <Badge variant="secondary" class="text-xs">
-            Namespace: ${name}
-          </Badge>
-        </div>
-        <div class="flex flex-col gap-4">
-          <div class="flex items-center justify-between">
-            <span class="text-xs text-muted-foreground">Counter value:</span>
-            <span class="text-xl font-bold ">{{ store.counter }}</span>
-          </div>
-          <Button size="sm" @click="store.increment">
-            Increment Counter
-          </Button>
-        </div>
-      </div>
-    </div>
+    <p class="text-muted-foreground text-sm">
+      {{ $t('${name}.description') }}
+    </p>
   </div>
 </template>
 `,
+);
+
+// E2E spec template under console/e2e/<name>/
+const e2eFilePath = join(root, 'e2e', name, `${name}.spec.ts`);
+mkdirSync(resolve(e2eFilePath, '..'), { recursive: true });
+writeFileSync(
+  e2eFilePath,
+  `import { expect, test } from '@playwright/test';
+
+import { mockDaemon } from '../fixtures/daemon-mock';
+
+test.describe('${titleName} micro-app', () => {
+  test('renders /${name}/index when daemon is healthy', async ({ page }) => {
+    await mockDaemon(page, { mode: 'online' });
+
+    await page.goto('/${name}/index');
+    await expect(page.locator('h2')).toBeVisible();
+  });
+});
+`,
+  'utf8',
 );
 
 // 3. Register in Host Shell (apps/shell/package.json)
@@ -526,38 +443,21 @@ const shellRoutePath = join(
 );
 writeFileSync(
   shellRoutePath,
-  `import type { RouteRecordRaw } from 'vue-router';
+  `import { ${camelName}Manifest } from '@operon/${name}';
 
-import { createRemoteRoute } from '@operon/kernel';
-import { ${camelName}Manifest } from '@operon/${name}';
+import { defineMicroAppRouteModule } from '../micro-app-route';
 
-import { $t } from '#/locales';
-import { APP_REGISTRY } from '#/registry/apps';
-
-const appMeta = APP_REGISTRY['${name}'];
-
-const routes: RouteRecordRaw[] = [
-  {
-    meta: {
-      icon: appMeta?.icon || 'lucide:layers',
-      order: appMeta?.order || 50,
-      platform: 'all',
-      plugin: 'operon',
-      title: $t(appMeta?.titleKey || 'page.${name}.title'),
-    },
-    name: '${pascalName}',
-    path: '/${name}',
-    redirect: '/${name}/' + ${camelName}Manifest.defaultPath,
-    children: createRemoteRoute({
-      appId: '${name}',
-      devPort: appMeta?.devPort || ${nextPort},
-      manifest: ${camelName}Manifest,
-      t: $t,
-    }),
+export default defineMicroAppRouteModule({
+  appId: '${name}',
+  manifest: ${camelName}Manifest,
+  meta: {
+    authority: ['superadmin', 'local_operator'],
+    hideChildrenInMenu: true,
+    platform: 'all',
+    plugin: 'operon',
   },
-];
-
-export default routes;
+  name: '${pascalName}',
+});
 `,
   'utf8',
 );
@@ -577,7 +477,7 @@ if (existsSync(manifestJsonPath)) {
     name: titleName,
     version: '0.1.0',
     devPort: nextPort,
-    defaultPath: 'overview',
+    defaultPath: 'index',
     icon: 'lucide:layers',
     titleKey: `page.${name}.title`,
     order: 50,
@@ -605,7 +505,7 @@ if (existsSync(appsRegistryPath)) {
     name: '${titleName}',
     version: '0.1.0',
     devPort: ${nextPort},
-    defaultPath: 'overview',
+    defaultPath: 'index',
     icon: 'lucide:layers',
     titleKey: 'page.${name}.title',
     order: 50,

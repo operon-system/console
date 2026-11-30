@@ -15,6 +15,7 @@
     "analytics": "Analytics"
   },
   "browserCenter": {
+    "desc": "Manage anti-detect browser profiles and fingerprints",
     "title": "Browser"
   },
   "browserProfiles": {

@@ -1,0 +1,152 @@
+import { createApp, h, nextTick, reactive, ref } from 'vue';
+
+import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query';
+import { createPinia } from 'pinia';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import BrowsersView from '../browsers.vue';
+
+const mockFetch = vi.fn();
+const mockWorkspaceState = reactive({
+  activeId: 'local-default',
+  activeName: 'Local Workspace',
+  activeSlug: 'local',
+  isLoading: false,
+  items: [],
+});
+
+vi.mock('@operon/kernel', () => ({
+  useKernel: () => ({
+    api: { daemonPort: 8765, localDaemonFetch: mockFetch },
+    events: { navigate: vi.fn(), notify: vi.fn(), openLoginModal: vi.fn() },
+    workspace: mockWorkspaceState,
+  }),
+  useDaemonHeartbeat: () => ({
+    checkNow: vi.fn(),
+    isHealthy: ref(true),
+    isInitialChecking: ref(false),
+  }),
+}));
+
+const sampleBrowsers = [
+  {
+    createdAt: '2026-01-01T00:00:00Z',
+    extensions: ['automation'],
+    fingerprintConfig: {
+      deviceMemoryGb: 16,
+      hardwareConcurrency: 8,
+      osPlatform: 'windows',
+      seed: 101,
+    },
+    groupName: 'marketing',
+    id: 'prf_1',
+    isDefault: true,
+    isOnline: false,
+    name: 'Marketing Profile',
+    proxy: 'socks5://127.0.0.1:1080',
+    startupFlags: [],
+    tags: ['sea'],
+    workspaceId: 'local-default',
+    timezone: 'UTC',
+    updatedAt: '2026-01-01T00:00:00Z',
+    userAgent: null,
+  },
+  {
+    createdAt: '2026-01-02T00:00:00Z',
+    extensions: ['automation'],
+    fingerprintConfig: {
+      deviceMemoryGb: 8,
+      hardwareConcurrency: 4,
+      osPlatform: 'macos',
+      seed: 202,
+    },
+    groupName: 'qa',
+    id: 'prf_2',
+    isDefault: false,
+    isOnline: true,
+    name: 'QA Running',
+    proxy: null,
+    source: 'cloud' as const,
+    startupFlags: [],
+    tags: ['vip'],
+    workspaceId: 'ws_cloud_1',
+    timezone: 'UTC',
+    updatedAt: '2026-01-02T00:00:00Z',
+    userAgent: null,
+  },
+];
+
+describe('browsers view with shared DataTable', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockFetch.mockResolvedValue(sampleBrowsers);
+  });
+
+  it('mounts KPI preset cards, DataTable toolbar, pagination, and profile rows', async () => {
+    const errors: unknown[] = [];
+    const host = document.createElement('div');
+    document.body.append(host);
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const app = createApp({ render: () => h(BrowsersView) });
+    app.use(createPinia());
+    app.use(VueQueryPlugin, { queryClient });
+    app.config.errorHandler = (err) => errors.push(err);
+    app.mount(host);
+
+    await Promise.resolve();
+    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    await nextTick();
+
+    expect(errors).toEqual([]);
+    expect(host.querySelector('tbody')?.querySelectorAll('tr').length).toBe(2);
+    expect(host.textContent).toContain('Marketing Profile');
+    expect(host.textContent).toContain('QA Running');
+    expect(host.textContent).toContain('#sea');
+    expect(host.textContent).toContain('#vip');
+    expect(host.textContent).toContain('browsers.source_local');
+    expect(host.textContent).toContain('browsers.source_cloud');
+    expect(host.textContent).toContain('Rows per page');
+
+    const profileLink = [
+      ...host.querySelectorAll<HTMLButtonElement>('tbody button'),
+    ].find((btn) => btn.textContent?.includes('Marketing Profile'));
+    profileLink?.click();
+    await nextTick();
+    await nextTick();
+
+    const sheet = document.body.querySelector('[role="dialog"]');
+    expect(sheet?.textContent).toContain('common.edit');
+    expect(sheet?.innerHTML).toContain('px-5 py-4');
+    expect(sheet?.querySelector('[aria-label="common.close"]')).not.toBeNull();
+    expect(
+      sheet?.querySelector('[title="browsers.detail_copy_id"]'),
+    ).not.toBeNull();
+
+    // Command Center HUD & tabs
+    expect(host.textContent).toContain('browsers.cmd_title');
+    expect(host.textContent).toContain('browsers.cmd_tab_profiles');
+    expect(host.textContent).toContain('browsers.drivers_btn');
+    expect(host.textContent).toContain('browsers.cmd_sse_stream');
+
+    // Edit opens responsive Sheet instead of centered Dialog
+    const editBtn = [
+      ...document.body.querySelectorAll<HTMLButtonElement>(
+        '[role="dialog"] button',
+      ),
+    ].find((btn) => btn.textContent?.includes('common.edit'));
+    editBtn?.click();
+    await nextTick();
+    await nextTick();
+
+    const editSheet = document.body.querySelector('[role="dialog"]');
+    expect(editSheet?.textContent).toContain('browsers.form_edit_title');
+    expect(editSheet?.innerHTML).toContain('px-5 py-4');
+
+    app.unmount();
+    host.remove();
+  });
+});

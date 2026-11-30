@@ -16,19 +16,19 @@ export interface AppRegistryManifest {
 }
 
 export const APP_REGISTRY: Record<string, RegisteredMicroApp> = {
-  automation: {
-    id: 'automation',
-    name: 'Automation Mesh',
+  browsers: {
+    id: 'browsers',
+    name: 'Browsers',
     version: '0.1.0',
     devPort: 5321,
-    defaultPath: 'overview',
-    icon: 'lucide:workflow',
-    titleKey: 'page.automation.title',
-    order: 20,
+    defaultPath: 'index',
+    icon: 'lucide:radar',
+    titleKey: 'page.browserCenter.title',
+    order: 10,
   },
   system: {
     id: 'system',
-    name: 'System & Hardware Mesh',
+    name: 'System',
     version: '0.1.0',
     devPort: 5322,
     defaultPath: 'overview',
@@ -38,10 +38,10 @@ export const APP_REGISTRY: Record<string, RegisteredMicroApp> = {
   },
   workspaces: {
     id: 'workspaces',
-    name: 'Multi-Workspace Hub',
+    name: 'Workspaces',
     version: '0.1.0',
     devPort: 5323,
-    defaultPath: 'overview',
+    defaultPath: '',
     icon: 'lucide:building-2',
     titleKey: 'page.workspaces.title',
     order: 40,
@@ -51,10 +51,10 @@ export const APP_REGISTRY: Record<string, RegisteredMicroApp> = {
     name: 'Tasks',
     version: '0.1.0',
     devPort: 5324,
-    defaultPath: 'overview',
-    icon: 'lucide:layers',
+    defaultPath: 'index',
+    icon: 'lucide:list-todo',
     titleKey: 'page.tasks.title',
-    order: 50,
+    order: 20,
   },
   logs: {
     id: 'logs',

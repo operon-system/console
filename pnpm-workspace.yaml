@@ -52,7 +52,7 @@ catalog:
   '@intlify/unplugin-vue-i18n': ^11.2.4
   '@lucide/vue': ^1.34.0
   '@manypkg/get-packages': ^3.1.0
-  '@playwright/test': ^1.63.0
+  '@playwright/test': ^1.65.1
   '@pnpm/workspace.read-manifest': ^1000.3.1
   '@sentry/vue': ^11.8.0
   '@stylistic/stylelint-plugin': ^5.2.1
@@ -131,7 +131,7 @@ catalog:
   pinia: ^4.0.2
   pinia-plugin-persistedstate: ^4.7.1
   pkg-types: ^2.3.1
-  playwright: ^1.63.0
+  playwright: ^1.65.1
   postcss: ^8.5.22
   postcss-html: ^1.8.1
   postcss-scss: ^4.0.9

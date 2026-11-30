@@ -1,0 +1,48 @@
+{
+  "name": "@operon/browsers",
+  "version": "5.8.0",
+  "homepage": "https://operon.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/operon/console.git",
+    "directory": "apps/browsers"
+  },
+  "license": "MIT",
+  "author": "operon",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite --port 5321 --host",
+    "preview": "vite preview",
+    "typecheck": "vue-tsc --noEmit --skipLibCheck"
+  },
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "exports": {
+    ".": "./src/remote-entry.ts",
+    "./remote-entry": "./src/remote-entry.ts",
+    "./views/*": "./src/views/*"
+  },
+  "dependencies": {
+    "@lucide/vue": "catalog:",
+    "@operon-core/shadcn-ui": "workspace:*",
+    "@operon-core/shared": "workspace:*",
+    "@operon/common-ui": "workspace:*",
+    "@operon/kernel": "workspace:*",
+    "@operon/locales": "workspace:*",
+    "@operon/preferences": "workspace:*",
+    "@operon/styles": "workspace:*",
+    "@operon/types": "workspace:*",
+    "@tanstack/vue-query": "catalog:",
+    "@tanstack/vue-table": "catalog:",
+    "pinia": "catalog:",
+    "vue": "catalog:",
+    "vue-router": "catalog:"
+  },
+  "devDependencies": {
+    "@operon/vite-config": "workspace:*",
+    "vite": "catalog:",
+    "vue-tsc": "catalog:"
+  }
+}

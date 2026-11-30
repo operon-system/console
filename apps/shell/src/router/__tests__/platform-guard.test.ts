@@ -23,8 +23,8 @@ describe('platform Route & Guard Policy (Desktop Local-First vs Web Cloud-Centra
         meta: { platform: 'web' },
       } as unknown as RouteRecordRaw,
       {
-        name: 'Automation',
-        path: '/automation',
+        name: 'Browsers',
+        path: '/browsers',
         meta: { platform: 'all' },
       } as unknown as RouteRecordRaw,
       {
@@ -48,7 +48,7 @@ describe('platform Route & Guard Policy (Desktop Local-First vs Web Cloud-Centra
       const desktopRoutes = filterRoutesByPlatform(mockRoutes, 'desktop');
       const routeNames = desktopRoutes.map((r) => r.name);
 
-      expect(routeNames).toContain('Automation');
+      expect(routeNames).toContain('Browsers');
       expect(routeNames).toContain('Secrets');
       expect(routeNames).not.toContain('Dashboard');
       expect(routeNames).not.toContain('Workspaces');
@@ -62,7 +62,7 @@ describe('platform Route & Guard Policy (Desktop Local-First vs Web Cloud-Centra
       expect(routeNames).toContain('Dashboard');
       expect(routeNames).toContain('Workspaces');
       expect(routeNames).toContain('Commerce');
-      expect(routeNames).toContain('Automation');
+      expect(routeNames).toContain('Browsers');
       expect(routeNames).toContain('Secrets');
     });
   });

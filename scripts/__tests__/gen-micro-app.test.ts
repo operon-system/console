@@ -165,7 +165,15 @@ describe('gen-micro-app CLI Scaffolder', () => {
     expect(pkg.dependencies['@operon/kernel']).toBe('workspace:*');
     expect(pkg.dependencies['@operon/locales']).toBe('workspace:*');
 
-    // Check shell route was created in sandbox
+    // Check shell route & E2E stub were created in sandbox (without sample store bloat)
     expect(existsSync(shellRoutePath)).toBe(true);
+    expect(existsSync(join(testAppDir, 'src', 'stores', 'sample.ts'))).toBe(
+      false,
+    );
+    expect(
+      existsSync(
+        join(sandboxDir, 'e2e', testAppName, `${testAppName}.spec.ts`),
+      ),
+    ).toBe(true);
   });
 });

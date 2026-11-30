@@ -72,10 +72,10 @@ interface ModuleItem {
 
 const modules = computed<ModuleItem[]>(() => [
   {
-    description: $t('page.automation.browsers_desc'),
+    description: $t('page.browserCenter.desc'),
     icon: Zap,
     name: $t('page.browserProfiles.title'),
-    path: '/browser-profiles',
+    path: '/browsers',
     requiresDaemon: true,
     requiresCloud: false,
   },

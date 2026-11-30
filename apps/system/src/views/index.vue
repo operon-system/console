@@ -291,12 +291,12 @@ function handleTabChange(
           <div class="rounded-lg border border-border p-3">
             <div class="flex items-center justify-between">
               <span class="text-ui-label font-medium text-foreground"
-                >@operon/automation</span
+                >@operon/browsers</span
               >
               <Badge variant="outline">Installed</Badge>
             </div>
             <p class="mt-1 text-ui-caption text-muted-foreground">
-              Automation mesh and browser control.
+              Browser profiles and antidetect drivers.
             </p>
           </div>
           <div class="rounded-lg border border-border p-3">

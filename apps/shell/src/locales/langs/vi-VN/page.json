@@ -15,6 +15,7 @@
     "analytics": "Phân tích"
   },
   "browserCenter": {
+    "desc": "Quản lý profile và vân tay trình duyệt anti-detect",
     "title": "Browser"
   },
   "browserProfiles": {

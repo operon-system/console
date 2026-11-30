@@ -15,8 +15,8 @@ describe('filterRoutesByPlatform', () => {
   it('should include routes with platform: "all" or without platform on both desktop and web', () => {
     const routes: RouteRecordRaw[] = [
       {
-        name: 'Automation',
-        path: '/automation',
+        name: 'Browsers',
+        path: '/browsers',
         meta: { platform: 'all' },
       } as unknown as RouteRecordRaw,
       {

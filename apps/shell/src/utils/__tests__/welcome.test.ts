@@ -47,12 +47,10 @@ describe('welcome daemon & redirect helpers', () => {
   });
 
   it('caches and resolves safe deep-link redirect paths across query & session cache', () => {
-    expect(saveWelcomeRedirect('/automation/overview')).toBe(
-      '/automation/overview',
-    );
+    expect(saveWelcomeRedirect('/browsers/index')).toBe('/browsers/index');
     expect(hasPendingWelcomeRedirect()).toBe(true);
     expect(resolveWelcomeRedirect(undefined, '/dashboard/overview')).toBe(
-      '/automation/overview',
+      '/browsers/index',
     );
     expect(resolveWelcomeRedirect('/workspaces', '/dashboard/overview')).toBe(
       '/workspaces',
@@ -73,9 +71,9 @@ describe('welcome daemon & redirect helpers', () => {
     expect(buildWelcomeLocation('/dashboard/overview')).toEqual({
       path: '/welcome',
     });
-    expect(buildWelcomeLocation('/automation/overview')).toEqual({
+    expect(buildWelcomeLocation('/browsers/index')).toEqual({
       path: '/welcome',
-      query: { redirect: '/automation/overview' },
+      query: { redirect: '/browsers/index' },
     });
   });
 });
