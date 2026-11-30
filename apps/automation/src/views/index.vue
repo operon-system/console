@@ -96,7 +96,7 @@ function handleNotify() {
       </div>
     </div>
 
-    <!-- Local Bridge Heartbeat Gate -->
+    <!-- Daemon Heartbeat Gate -->
     <Transition name="automation-fade" mode="out-in">
       <div
         v-if="isInitialChecking"
