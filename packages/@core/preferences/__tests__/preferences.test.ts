@@ -358,7 +358,7 @@ describe('preferences', () => {
       storageKey,
       JSON.stringify({
         expiry: null,
-        value: { app: { defaultHomePath: '/automation/overview' } },
+        value: { app: { defaultHomePath: '/dashboard/analytics' } },
       }),
     );
 

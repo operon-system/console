@@ -351,7 +351,7 @@ async function runConsoleGate() {
             {
               id: 'operon',
               is_core: true,
-              name: 'Operon Automation & Fleet Engine',
+              name: 'Operon Core Browser Engine',
               status: 'installed',
               version: '1.0.0',
             },

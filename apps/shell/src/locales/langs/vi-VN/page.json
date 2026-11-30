@@ -28,7 +28,7 @@
     "title": "Tasks",
     "overview": "Tổng quan",
     "tasks": "Tác vụ",
-    "desc": "Quản lý tác vụ, gán trình duyệt và lịch chạy tự động"
+    "desc": "Quản lý tác vụ cô lập và gán trình duyệt"
   },
   "workspaces": {
     "title": "Quản lý Workspace",
@@ -239,14 +239,14 @@
     "whenLabel": "When (Khi nào)",
     "whenText": "Trải nghiệm giao diện bất kỳ lúc nào không cần đăng nhập; bật Operon khi sẵn sàng chạy tác vụ.",
     "howLabel": "How (Thế nào)",
-    "howText": "Cài đặt Operon, mở dịch vụ trên máy và mở khóa Automation & Analytics.",
+    "howText": "Cài đặt Operon, mở dịch vụ trên máy và mở khóa Browsers & Analytics.",
     "walkthroughTitle": "Lộ trình làm quen",
     "step1Title": "1. Cách Operon hoạt động",
     "step1Desc": "Dùng ứng dụng web này để điều khiển; ứng dụng Operon trên máy bạn sẽ thực thi an toàn.",
     "step2Title": "2. Cài đặt & Mở Operon",
     "step2Desc": "Chạy lệnh cài đặt trong terminal, sau đó khởi động Operon trên máy.",
     "step3Title": "3. Mở khóa các Module & Bắt đầu",
-    "step3Desc": "Khi kết nối thành công, Automation và Analytics sẽ tự động sẵn sàng.",
+    "step3Desc": "Khi kết nối thành công, Browsers và Analytics sẽ tự động sẵn sàng.",
     "continueBtn": "Tiếp tục tới Dashboard Overview",
     "showOnStartup": "Hiển thị trang chào mừng khi khởi động",
     "runnerBadge": "Bộ chạy cục bộ",

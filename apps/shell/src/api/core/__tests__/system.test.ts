@@ -22,7 +22,7 @@ describe('system core api & helpers (Host Shell Analytics)', () => {
     it('should return false for legacy aliases and custom or empty plugin IDs', () => {
       expect(isCorePlugin('core-iam')).toBe(false);
       expect(isCorePlugin('workers')).toBe(false);
-      expect(isCorePlugin('automation')).toBe(false);
+      expect(isCorePlugin('legacy-runner')).toBe(false);
       expect(isCorePlugin('subscriptions')).toBe(false);
       expect(isCorePlugin('custom-ai')).toBe(false);
       expect(isCorePlugin('')).toBe(false);
