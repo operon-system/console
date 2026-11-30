@@ -329,7 +329,7 @@ export function createBrowserDetailSchema(
             component: 'Input',
             label: () => $t('browsers.detail_extensions_hint'),
             name: 'extInput',
-            placeholder: 'automation, /path/to/unpacked',
+            placeholder: 'ublock, /path/to/unpacked',
           },
           {
             component: 'TagList',

@@ -31,7 +31,7 @@ vi.mock('@operon/kernel', () => ({
 const sampleBrowsers = [
   {
     createdAt: '2026-01-01T00:00:00Z',
-    extensions: ['automation'],
+    extensions: [],
     fingerprintConfig: {
       deviceMemoryGb: 16,
       hardwareConcurrency: 8,
@@ -53,7 +53,7 @@ const sampleBrowsers = [
   },
   {
     createdAt: '2026-01-02T00:00:00Z',
-    extensions: ['automation'],
+    extensions: [],
     fingerprintConfig: {
       deviceMemoryGb: 8,
       hardwareConcurrency: 4,

@@ -381,18 +381,8 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
 
   const extensionsMutation = useMutation(
     {
-      mutationFn: ({
-        allowRemoveAutomation,
-        extensions,
-        id,
-      }: {
-        allowRemoveAutomation: boolean;
-        extensions: string[];
-        id: string;
-      }) =>
-        withRowMutation(id, () =>
-          api.updateExtensions(id, extensions, allowRemoveAutomation),
-        ),
+      mutationFn: ({ extensions, id }: { extensions: string[]; id: string }) =>
+        withRowMutation(id, () => api.updateExtensions(id, extensions)),
       onSuccess: (updated) => {
         updateCachedRecord(updated);
       },
@@ -783,13 +773,8 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     toggleSelected,
     unbindProfile: (id: string) => unbindMutation.mutateAsync(id),
     unsubscribeEvents,
-    updateExtensions: (
-      id: string,
-      extensions: string[],
-      allowRemoveAutomation = false,
-    ) =>
+    updateExtensions: (id: string, extensions: string[]) =>
       extensionsMutation.mutateAsync({
-        allowRemoveAutomation,
         extensions,
         id,
       }),

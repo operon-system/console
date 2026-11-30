@@ -51,7 +51,7 @@ export interface DaemonMockOptions {
 }
 
 export const DEFAULT_MOCK_BROWSER: MockBrowserProfile = {
-  extensions: ['automation'],
+  extensions: [],
   fingerprintConfig: {
     deviceMemoryGb: 16,
     devicePixelRatio: 1,
@@ -184,7 +184,7 @@ export async function mockDaemon(page: Page, options: DaemonMockOptions = {}) {
       seq += 1;
       const created: MockBrowserProfile = {
         ...DEFAULT_MOCK_BROWSER,
-        extensions: payload.extensions ?? ['automation'],
+        extensions: payload.extensions ?? [],
         groupName: payload.groupName ?? 'default',
         id: payload.id || `prf_e2e_${seq}`,
         isDefault: false,

@@ -343,15 +343,11 @@ export function createBrowserApi(api: KernelApiContext) {
         method: 'POST',
       }),
 
-    updateExtensions: (
-      id: string,
-      extensions: string[],
-      allowRemoveAutomation = false,
-    ) =>
+    updateExtensions: (id: string, extensions: string[]) =>
       api.localDaemonFetch<BrowserProfileRecord>(
         `/api/v1/browsers/${encodeURIComponent(id)}/extensions`,
         {
-          body: JSON.stringify({ allowRemoveAutomation, extensions }),
+          body: JSON.stringify({ extensions }),
           headers: JSON_HEADERS,
           method: 'PUT',
         },
