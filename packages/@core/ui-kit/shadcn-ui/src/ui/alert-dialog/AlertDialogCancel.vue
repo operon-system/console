@@ -3,24 +3,40 @@ import type { AlertDialogCancelProps } from 'reka-ui';
 
 import type { HTMLAttributes } from 'vue';
 
-import { buttonVariants } from '@operon-core/shadcn-ui/ui/button';
+import type { ButtonVariants } from '../button';
+
+import { cn } from '@operon-core/shared/utils';
 
 import { reactiveOmit } from '@vueuse/core';
-import { cn } from 'cn';
 import { AlertDialogCancel } from 'reka-ui';
 
-const props = defineProps<
-  AlertDialogCancelProps & { class?: HTMLAttributes['class'] }
->();
+import { buttonVariants } from '../button';
 
-const delegatedProps = reactiveOmit(props, 'class');
+const props = withDefaults(
+  defineProps<
+    AlertDialogCancelProps & {
+      class?: HTMLAttributes['class'];
+      size?: ButtonVariants['size'];
+      variant?: ButtonVariants['variant'];
+    }
+  >(),
+  {
+    variant: 'outline',
+  },
+);
+
+const delegatedProps = reactiveOmit(props, 'class', 'size', 'variant');
 </script>
 
 <template>
   <AlertDialogCancel
+    data-slot="alert-dialog-cancel"
     v-bind="delegatedProps"
     :class="
-      cn(buttonVariants({ variant: 'outline' }), 'mt-2 sm:mt-0', props.class)
+      cn(
+        !props.asChild && [buttonVariants({ variant, size }), 'mt-2 sm:mt-0'],
+        props.class,
+      )
     "
   >
     <slot></slot>

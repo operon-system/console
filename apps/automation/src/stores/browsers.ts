@@ -497,7 +497,7 @@ export const useBrowsersStore = defineStore('automation:browsers', () => {
   }
 
   function resolveProfileLabel(id?: string): string {
-    if (!id) return 'fleet';
+    if (!id) return 'daemon';
     return items.value.find((b) => b.id === id)?.name || id;
   }
 

@@ -128,7 +128,7 @@ describe('automation browsers view with shared DataTable', () => {
 
     // Command Center HUD & tabs
     expect(host.textContent).toContain('automation.browsers.cmd_title');
-    expect(host.textContent).toContain('automation.browsers.cmd_tab_fleet');
+    expect(host.textContent).toContain('automation.browsers.cmd_tab_profiles');
     expect(host.textContent).toContain('automation.browsers.drivers_btn');
     expect(host.textContent).toContain('automation.browsers.cmd_sse_stream');
 

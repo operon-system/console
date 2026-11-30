@@ -3,10 +3,9 @@ import type { LabelProps } from 'reka-ui';
 
 import type { HTMLAttributes } from 'vue';
 
-import { Label } from '@operon-core/shadcn-ui/ui/label';
+import { cn } from '@operon-core/shared/utils';
 
-import { cn } from 'cn';
-
+import { Label } from '../label';
 import { useFormField } from './useFormField';
 
 const props = defineProps<LabelProps & { class?: HTMLAttributes['class'] }>();
@@ -18,7 +17,7 @@ const { error, formItemId } = useFormField();
   <Label
     data-slot="form-label"
     :data-error="!!error"
-    :class="cn('data-[error=true]:text-destructive', props.class)"
+    :class="cn(props.class)"
     :for="formItemId"
   >
     <slot></slot>

@@ -3,7 +3,8 @@ import type { HTMLAttributes } from 'vue';
 
 import { provide } from 'vue';
 
-import { cn } from 'cn';
+import { cn } from '@operon-core/shared/utils';
+
 import { useId } from 'reka-ui';
 
 import { FORM_ITEM_INJECTION_KEY } from './injectionKeys';
@@ -17,7 +18,7 @@ provide(FORM_ITEM_INJECTION_KEY, id);
 </script>
 
 <template>
-  <div data-slot="form-item" :class="cn('grid gap-2', props.class)">
+  <div data-slot="form-item" :class="cn('space-y-2', props.class)">
     <slot></slot>
   </div>
 </template>

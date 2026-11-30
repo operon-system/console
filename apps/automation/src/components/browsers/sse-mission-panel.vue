@@ -58,13 +58,13 @@ function severityDotClass(severity: BrowserSseEvent['severity']): string {
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col gap-3">
-    <!-- Active Fleet Monitor -->
+    <!-- Active Session Monitor -->
     <Card class="border-border flex flex-col gap-2.5 p-3.5 shadow-none">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <Activity class="text-emerald-500 size-4" />
           <h3 class="text-ui-label font-semibold">
-            {{ $t('automation.browsers.cmd_active_fleet') }}
+            {{ $t('automation.browsers.cmd_active_sessions') }}
           </h3>
         </div>
         <Badge variant="secondary">{{ runningProfiles.length }}</Badge>

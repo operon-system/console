@@ -430,7 +430,7 @@ const columns = createBrowserColumns(
         >
           <TabsTrigger value="profiles" class="text-ui-label gap-1.5">
             <Globe class="size-3.5" />
-            <span>{{ $t('automation.browsers.cmd_tab_fleet') }}</span>
+            <span>{{ $t('automation.browsers.cmd_tab_profiles') }}</span>
             <Badge variant="secondary">{{ store.stats.total }}</Badge>
           </TabsTrigger>
           <TabsTrigger value="drivers" class="text-ui-label gap-1.5">

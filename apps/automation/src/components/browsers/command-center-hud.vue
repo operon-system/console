@@ -129,7 +129,7 @@ function handleKillAllClick() {
           <Activity class="size-3" />
           <span>
             {{
-              $t('automation.browsers.cmd_fleet_running', {
+              $t('automation.browsers.cmd_daemon_running', {
                 count: runningCount,
               })
             }}

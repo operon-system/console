@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from 'vue';
 
-import { Button } from '@operon-core/shadcn-ui/ui/button';
+import { cn } from '@operon-core/shared/utils';
 
-import { cn } from 'cn';
 import { DialogClose } from 'reka-ui';
+
+import { Button } from '../button';
 
 const props = withDefaults(
   defineProps<{
