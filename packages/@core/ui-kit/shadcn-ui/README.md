@@ -23,13 +23,13 @@ pnpm --filter @operon-core/shadcn-ui shadcn:diff button
 ## Upstream CLI (`add --overwrite`)
 
 ```bash
-# Kiểm tra khác biệt trước khi ghi đè
+# Check diff before overwriting
 pnpm --dir console/packages/@core/ui-kit/shadcn-ui dlx shadcn-vue@latest diff <component>
 
-# Cài / ghi đè 1 component (ví dụ: trace, button, dialog)
+# Add or overwrite one component (e.g. trace, button, dialog)
 pnpm --dir console/packages/@core/ui-kit/shadcn-ui dlx shadcn-vue@latest add <component> --overwrite
 
-# Ghi đè tất cả component
+# Overwrite all components
 pnpm --dir console/packages/@core/ui-kit/shadcn-ui dlx shadcn-vue@latest add --all --overwrite
 ```
 
