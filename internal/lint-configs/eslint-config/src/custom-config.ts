@@ -155,11 +155,7 @@ const customConfig: Linter.Config[] = [
     },
   })),
   {
-    files: [
-      'packages/effects/**/*',
-      'packages/kernel/**/*',
-      'packages/local-db/**/*',
-    ],
+    files: ['packages/effects/**/*', 'packages/kernel/**/*'],
     rules: {
       'no-restricted-imports': [
         'error',

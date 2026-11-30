@@ -17,7 +17,10 @@ pnpm dev:tasks
 
 ## Desktop (Windows)
 
-Requires Rust MSVC, C++ build tools, WebView2, and a sibling checkout of `operon-system/operon` (`../operon`) at the commit pinned in `subsystem.json`:
+Requires Rust MSVC, C++ build tools, WebView2, and `operon-system/operon`:
+
+- Inside the parent `operon` repo (`operon/console/`), Rust crates already live at `../..` (`../../crates/`).
+- In a standalone `console` checkout, clone `operon-system/operon` at the commit pinned in `subsystem.json`:
 
 ```powershell
 $s = Get-Content subsystem.json -Raw | ConvertFrom-Json
@@ -27,7 +30,7 @@ pnpm desktop:check
 pnpm dev:desktop
 ```
 
-When bumping `subsystem.json`, verify a clean checkout at the new commit with `pnpm desktop:check` and commit `subsystem.json` alongside the console changes.
+When bumping `subsystem.json`, verify with `pnpm desktop:check` and commit `subsystem.json` alongside console changes.
 
 ## Local updater simulation
 

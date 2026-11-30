@@ -7,11 +7,10 @@
 | Path | Owns |
 | --- | --- |
 | `apps/shell` | Auth, session, layout, top-level routes, access guards, desktop adapters, `@operon/kernel` host |
-| `apps/{automation,system,workspaces,tasks}` | Domain screens, `app:*` Pinia stores, child route manifests (`src/manifest.ts`) |
+| `apps/{automation,logs,system,tasks,workspaces}` | Domain screens, Pinia stores, child route manifests (`src/manifest.ts`) |
 | `packages/kernel` | Typed host contract (`useKernel()`, `KERNEL_INJECTION_KEY`), mock host, `KernelApiError` |
 | `packages/@core` | Base types, UI primitives, `shadcn-ui` |
 | `packages/effects` | Shared layouts, hooks, higher-level UI |
-| `packages/local-db` | Local SQLite schemas, migrations, sync |
 | `internal` / `scripts` | Build, TypeScript, lint, scaffold (`pnpm gen:app`), release tooling |
 
 ## Dependency boundaries
