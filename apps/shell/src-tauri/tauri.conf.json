@@ -42,7 +42,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEQ3MzRDMUNFMTVEQjY0MUMKUldRY1pOc1Z6c0UwMTQyMm9VMHJZYzB4REl0anE1MHVFUkE5RXo0blNjTHpzZUZxY1ROQnJRWlEK",
       "endpoints": [
-        "https://raw.githubusercontent.com/tuquet/operon/release-state/updates/stable/latest.json"
+        "https://raw.githubusercontent.com/operon-system/operon/release-state/updates/stable/latest.json"
       ],
       "requireSignedVersion": true
     }

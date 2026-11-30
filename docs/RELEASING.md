@@ -5,7 +5,7 @@ GitHub Releases stores immutable binaries; the `release-state` branch stores the
 ## Sources of truth
 
 - `release/version.json`: product version (`pnpm release:version 5.8.1` syncs root, shell, Tauri, and Cargo manifests).
-- `subsystem.json`: pinned `tuquet/operon` commit.
+- `subsystem.json`: pinned `operon-system/operon` commit.
 - `release/config.json`: repo, platforms, Rust toolchain, retention.
 - `release-state/registry.json`: published tags, hashes, status (`active` / `revoked` / `archived`), channel pointers, audit history.
 
@@ -81,7 +81,7 @@ Every release publishes immutable assets verified by SHA-256 and Ed25519 Minisig
 - `Operon-VERSION-windows-x86_64-portable.zip`
 - `release-manifest.json`, `latest.json`, `checksums.sha256`
 
-Channel feeds (`https://raw.githubusercontent.com/tuquet/console/release-state/updates/<channel>/latest.json`): `stable`, `beta`, `nightly`.
+Channel feeds (`https://raw.githubusercontent.com/operon-system/operon/release-state/updates/<channel>/latest.json`): `stable`, `beta`, `nightly`.
 
 ## Channel operations & repo bootstrap
 

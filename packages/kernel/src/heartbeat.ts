@@ -17,7 +17,7 @@ export interface DaemonInstallInfo {
 }
 
 export function getDaemonInstallInfo(
-  repo = 'tuquet/operon',
+  repo = 'operon-system/operon',
 ): DaemonInstallInfo {
   const isWindows =
     typeof navigator !== 'undefined' &&

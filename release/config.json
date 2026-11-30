@@ -1,5 +1,5 @@
 {
-  "repository": "tuquet/operon",
+  "repository": "operon-system/operon",
   "stateBranch": "release-state",
   "platforms": ["windows-x86_64"],
   "nightlyRetention": {

@@ -17,7 +17,7 @@ pnpm dev:tasks
 
 ## Desktop (Windows)
 
-Requires Rust MSVC, C++ build tools, WebView2, and a sibling checkout of `tuquet/operon` (`../operon`) at the commit pinned in `subsystem.json`:
+Requires Rust MSVC, C++ build tools, WebView2, and a sibling checkout of `operon-system/operon` (`../operon`) at the commit pinned in `subsystem.json`:
 
 ```powershell
 $s = Get-Content subsystem.json -Raw | ConvertFrom-Json
