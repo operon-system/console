@@ -55,7 +55,7 @@ async function handleRestart() {
         type="button"
         :disabled="isUpdating"
         :title="updateTooltip"
-        class="inline-flex h-6 items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 text-[11px] font-medium text-primary shadow-xs transition-all hover:border-primary/50 hover:bg-primary/20 hover:text-primary active:scale-95 disabled:pointer-events-none disabled:opacity-60 cursor-pointer"
+        class="inline-flex h-6 items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 text-ui-caption font-medium text-primary shadow-xs transition-all hover:border-primary/50 hover:bg-primary/20 hover:text-primary active:scale-95 disabled:pointer-events-none disabled:opacity-60 cursor-pointer"
         @click="handleRestart"
       >
         <Loader2 v-if="isUpdating" class="size-3 animate-spin text-primary" />

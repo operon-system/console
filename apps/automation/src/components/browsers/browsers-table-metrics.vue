@@ -116,7 +116,7 @@ function applyPreset(card: (typeof cards.value)[number]) {
         "
       >
         <div class="flex items-center justify-between">
-          <span class="text-muted-foreground font-medium">
+          <span class="text-ui-caption font-medium text-muted-foreground">
             {{ card.label }}
           </span>
           <component
@@ -132,10 +132,14 @@ function applyPreset(card: (typeof cards.value)[number]) {
           />
         </div>
         <div class="mt-2 flex items-baseline justify-between gap-2">
-          <span class="text-foreground text-2xl">
+          <span
+            class="font-mono text-2xl font-semibold text-foreground tabular-nums"
+          >
             {{ card.value }}
           </span>
-          <span class="text-muted-foreground">
+          <span
+            class="text-ui-caption font-mono text-muted-foreground tabular-nums"
+          >
             {{ card.subtext }}
           </span>
         </div>

@@ -5,6 +5,8 @@ import type { DataTableFeatures } from './features';
 
 import { computed } from 'vue';
 
+import { $t } from '@operon/locales';
+
 import {
   Button,
   DropdownMenu,
@@ -48,11 +50,13 @@ function getColumnLabel(
         class="text-muted-foreground hover:text-foreground hidden h-8 font-normal lg:flex"
       >
         <Settings2 class="mr-1.5 size-3.5 opacity-70" />
-        Columns
+        {{ $t('common.table.columns') }}
       </Button>
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end" class="w-[160px]">
-      <DropdownMenuLabel class="text-xs">Toggle columns</DropdownMenuLabel>
+      <DropdownMenuLabel class="text-xs">
+        {{ $t('common.table.toggleColumns') }}
+      </DropdownMenuLabel>
       <DropdownMenuSeparator />
       <DropdownMenuGroup>
         <DropdownMenuCheckboxItem

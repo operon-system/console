@@ -5,6 +5,8 @@ import type { StyleValue } from 'vue';
 
 import type { ClassType } from '@operon-core/typings';
 
+import { normalizeClass } from 'vue';
+
 import {
   Tooltip,
   TooltipContent,
@@ -31,7 +33,11 @@ withDefaults(defineProps<Props>(), {
       <TooltipTrigger as-child tabindex="-1">
         <slot name="trigger"></slot>
       </TooltipTrigger>
-      <TooltipContent :class="contentClass" :side="side" :style="contentStyle">
+      <TooltipContent
+        :class="normalizeClass(contentClass)"
+        :side="side"
+        :style="contentStyle"
+      >
         <slot></slot>
       </TooltipContent>
     </Tooltip>

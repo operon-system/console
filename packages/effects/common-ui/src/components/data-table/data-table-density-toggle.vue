@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { DataTableDensity } from './types';
 
+import { $t } from '@operon/locales';
+
 import {
   ToggleGroup,
   ToggleGroupItem,
@@ -37,39 +39,41 @@ const emit = defineEmits<{
         <TooltipTrigger as-child>
           <ToggleGroupItem
             value="compact"
-            aria-label="Compact rows"
+            :aria-label="$t('common.table.densityCompact')"
             class="h-8 px-2"
           >
             <AlignJustify class="size-3.5" />
           </ToggleGroupItem>
         </TooltipTrigger>
-        <TooltipContent>Compact density</TooltipContent>
+        <TooltipContent>{{ $t('common.table.densityCompact') }}</TooltipContent>
       </Tooltip>
 
       <Tooltip>
         <TooltipTrigger as-child>
           <ToggleGroupItem
             value="normal"
-            aria-label="Default rows"
+            :aria-label="$t('common.table.densityNormal')"
             class="h-8 px-2"
           >
             <List class="size-3.5" />
           </ToggleGroupItem>
         </TooltipTrigger>
-        <TooltipContent>Default density</TooltipContent>
+        <TooltipContent>{{ $t('common.table.densityNormal') }}</TooltipContent>
       </Tooltip>
 
       <Tooltip>
         <TooltipTrigger as-child>
           <ToggleGroupItem
             value="comfortable"
-            aria-label="Comfortable rows"
+            :aria-label="$t('common.table.densityComfortable')"
             class="h-8 px-2"
           >
             <Rows3 class="size-3.5" />
           </ToggleGroupItem>
         </TooltipTrigger>
-        <TooltipContent>Comfortable density</TooltipContent>
+        <TooltipContent>
+          {{ $t('common.table.densityComfortable') }}
+        </TooltipContent>
       </Tooltip>
     </ToggleGroup>
   </TooltipProvider>

@@ -6,7 +6,7 @@
       <slot></slot>
     </h2>
 
-    <p class="lg:text-md text-muted-foreground">
+    <p class="text-muted-foreground lg:text-base">
       <slot name="desc"></slot>
     </p>
   </div>

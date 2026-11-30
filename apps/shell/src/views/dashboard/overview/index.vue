@@ -220,7 +220,7 @@ function isLocked(mod: ModuleItem) {
               :class="
                 isHealthy
                   ? 'bg-success/10 text-success'
-                  : 'bg-amber-500/10 text-amber-500'
+                  : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
               "
             >
               <Activity v-if="isHealthy" class="size-4" />
@@ -245,7 +245,7 @@ function isLocked(mod: ModuleItem) {
                   ? 'text-success bg-success/10'
                   : isChecking
                     ? 'text-muted-foreground'
-                    : 'border-amber-500/40 text-amber-500'
+                    : 'border-amber-500/40 text-amber-600 dark:text-amber-400'
               "
             >
               <span v-if="isChecking">{{
@@ -277,10 +277,10 @@ function isLocked(mod: ModuleItem) {
       <CardContent v-if="!isHealthy && !isChecking" class="pt-0">
         <Separator class="mb-4" />
         <div>
-          <p class="mb-2 font-medium text-foreground">
+          <p class="mb-2 text-sm font-medium text-foreground">
             {{ $t('page.overview.installTitle') }}
           </p>
-          <p class="mb-3 text-muted-foreground">
+          <p class="mb-3 text-ui-label text-muted-foreground">
             {{ $t('page.overview.installDesc') }}
           </p>
 
@@ -288,7 +288,7 @@ function isLocked(mod: ModuleItem) {
           <div
             class="flex items-center justify-between gap-2 rounded-lg border border-border/60 bg-background/80 px-3 py-2"
           >
-            <code class="truncate text-[11px] text-foreground">
+            <code class="truncate font-mono text-ui-caption text-foreground">
               {{ installInfo.command }}
             </code>
             <Button
@@ -371,7 +371,7 @@ function isLocked(mod: ModuleItem) {
       <!-- Modules grid -->
       <div class="lg:col-span-2">
         <p
-          class="mb-3 font-medium text-muted-foreground uppercase tracking-wider"
+          class="mb-3 text-ui-caption font-medium tracking-wider text-muted-foreground uppercase"
         >
           {{ $t('page.overview.modulesTitle') }}
         </p>
@@ -404,14 +404,14 @@ function isLocked(mod: ModuleItem) {
               <Badge
                 v-if="mod.requiresCloud"
                 variant="outline"
-                class="text-[10px] text-muted-foreground"
+                class="text-ui-caption text-muted-foreground"
               >
                 {{ $t('page.overview.moduleRequiresCloud') }}
               </Badge>
               <Badge
                 v-else-if="!isHealthy"
                 variant="outline"
-                class="text-[10px] text-amber-500 border-amber-500/30"
+                class="border-amber-500/30 text-ui-caption text-amber-600 dark:text-amber-400"
               >
                 {{ $t('page.overview.moduleRequiresDaemon') }}
               </Badge>
@@ -421,16 +421,18 @@ function isLocked(mod: ModuleItem) {
               />
             </div>
             <div>
-              <p class="text-sm text-foreground">
+              <p class="text-sm font-medium text-foreground">
                 {{ mod.name }}
               </p>
-              <p class="mt-0.5 text-[11px] text-muted-foreground leading-snug">
+              <p
+                class="mt-0.5 text-ui-caption text-muted-foreground leading-snug"
+              >
                 {{ mod.description }}
               </p>
             </div>
           </Button>
         </div>
-        <p class="mt-3 text-[11px] text-muted-foreground">
+        <p class="mt-3 text-ui-caption text-muted-foreground">
           {{ $t('page.overview.modulesDesc') }}
         </p>
       </div>

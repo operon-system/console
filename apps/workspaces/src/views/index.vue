@@ -117,10 +117,13 @@ function navigateToDetail(id: string) {
       <div class="flex flex-col gap-1">
         <div class="flex items-center gap-2">
           <Building2 class="size-5 text-primary" />
-          <h1 class="text-lg tracking-tight text-foreground">
+          <h1 class="text-lg font-semibold tracking-tight text-foreground">
             {{ $t('page.workspaces.title') }}
           </h1>
-          <Badge variant="outline" class="text-[11px]">
+          <Badge
+            variant="outline"
+            class="font-mono text-ui-caption tabular-nums"
+          >
             {{ workspacesStore.workspaces.length }}
           </Badge>
         </div>
@@ -164,20 +167,22 @@ function navigateToDetail(id: string) {
           </div>
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="text-sm text-foreground">
+              <span class="text-sm font-medium text-foreground">
                 {{ workspacesStore.activeWorkspace.name }}
               </span>
-              <Badge variant="secondary" class="text-[11px] capitalize">
+              <Badge variant="secondary" class="text-ui-caption capitalize">
                 {{ workspacesStore.activeWorkspace.plan }}
               </Badge>
               <Badge
                 variant="outline"
-                class="border-emerald-500/30 bg-emerald-500/10 text-[11px] text-emerald-500"
+                class="border-emerald-500/30 bg-emerald-500/10 text-ui-caption text-emerald-600 dark:text-emerald-400"
               >
                 {{ $t('common.active') }}
               </Badge>
             </div>
-            <div class="mt-0.5 flex items-center gap-2 text-muted-foreground">
+            <div
+              class="mt-0.5 flex items-center gap-2 font-mono text-ui-caption text-muted-foreground"
+            >
               <span>{{ workspacesStore.activeWorkspace.slug }}</span>
               <span>•</span>
               <span>{{ workspacesStore.activeWorkspace.id }}</span>
@@ -216,10 +221,14 @@ function navigateToDetail(id: string) {
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="all">{{ $t('workspaces.plan_all') }}</SelectItem>
-          <SelectItem value="local">Local</SelectItem>
-          <SelectItem value="free">Free</SelectItem>
-          <SelectItem value="pro">Pro</SelectItem>
-          <SelectItem value="enterprise">Enterprise</SelectItem>
+          <SelectItem value="local">
+            {{ $t('workspaces.plan_local') }}
+          </SelectItem>
+          <SelectItem value="free">{{ $t('workspaces.plan_free') }}</SelectItem>
+          <SelectItem value="pro">{{ $t('workspaces.plan_pro') }}</SelectItem>
+          <SelectItem value="enterprise">
+            {{ $t('workspaces.plan_enterprise') }}
+          </SelectItem>
         </SelectContent>
       </Select>
 
@@ -230,7 +239,9 @@ function navigateToDetail(id: string) {
         <SelectContent>
           <SelectItem value="all">{{ $t('workspaces.status_all') }}</SelectItem>
           <SelectItem value="active">{{ $t('common.active') }}</SelectItem>
-          <SelectItem value="archived">Archived</SelectItem>
+          <SelectItem value="archived">
+            {{ $t('workspaces.status_archived') }}
+          </SelectItem>
           <SelectItem value="suspended">
             {{ $t('common.suspended') }}
           </SelectItem>
@@ -281,28 +292,30 @@ function navigateToDetail(id: string) {
         <div class="flex flex-col gap-2.5">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
-              <h3 class="truncate text-sm text-foreground">
+              <h3 class="truncate text-sm font-medium text-foreground">
                 {{ t.name }}
               </h3>
-              <p class="truncate text-muted-foreground">
+              <p class="truncate text-ui-caption text-muted-foreground">
                 {{ t.slug }}
               </p>
             </div>
             <div class="flex shrink-0 items-center gap-1.5">
-              <Badge variant="secondary" class="text-[11px] capitalize">
+              <Badge variant="secondary" class="text-ui-caption capitalize">
                 {{ t.plan }}
               </Badge>
               <Badge
                 v-if="t.status !== 'active'"
                 variant="outline"
-                class="text-[10px] capitalize text-muted-foreground"
+                class="text-ui-caption capitalize text-muted-foreground"
               >
                 {{ t.status }}
               </Badge>
             </div>
           </div>
 
-          <p class="truncate text-[11px] text-muted-foreground/80">
+          <p
+            class="truncate font-mono text-ui-caption text-muted-foreground/80"
+          >
             {{ t.id }}
           </p>
         </div>
@@ -318,11 +331,11 @@ function navigateToDetail(id: string) {
             :disabled="t.status !== 'active'"
             @click="handleSwitchWorkspace(t.id)"
           >
-            {{ $t('common.active') }}
+            {{ $t('common.activate') }}
           </Button>
           <div
             v-else
-            class="flex items-center gap-1.5 font-medium text-emerald-500"
+            class="flex items-center gap-1.5 text-ui-label font-medium text-emerald-600 dark:text-emerald-400"
           >
             <CheckCircle2 class="size-4" />
             <span>{{ $t('common.active') }}</span>

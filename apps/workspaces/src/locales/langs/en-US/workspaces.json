@@ -1,7 +1,12 @@
 {
   "filter_plan": "Plan",
   "plan_all": "All plans",
+  "plan_local": "Local",
+  "plan_free": "Free",
+  "plan_pro": "Pro",
+  "plan_enterprise": "Enterprise",
   "status_all": "All statuses",
+  "status_archived": "Archived",
   "search_placeholder": "Search by name or slug...",
   "load_detail_failed": "Failed to load workspace details",
   "selected_cli_context": "Selected \"{name}\" for CLI",

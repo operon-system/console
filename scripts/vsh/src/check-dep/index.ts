@@ -17,6 +17,7 @@ const DEFAULT_CONFIG = {
   ignoreDependencies: [
     // Font imports are consumed from CSS, which Knip does not traverse.
     '@fontsource/inter',
+    '@fontsource/jetbrains-mono',
     '@fontsource/roboto',
     '@operon-core/design',
     '@operon/commitlint-config',

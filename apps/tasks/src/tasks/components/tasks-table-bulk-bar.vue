@@ -29,7 +29,14 @@ import {
   X,
 } from '@lucide/vue';
 
-import { assignees, priorities, statuses } from '../data/data';
+import { $t } from '../../locales';
+import {
+  assignees,
+  getPriorityText,
+  getStatusText,
+  priorities,
+  statuses,
+} from '../data/data';
 
 interface TasksTableBulkBarProps {
   browsers?: LinkedBrowserOption[];
@@ -70,35 +77,41 @@ interface BulkMenuConfig {
   widthClass: string;
 }
 
-const bulkMenus: BulkMenuConfig[] = [
+const bulkMenus = computed<BulkMenuConfig[]>(() => [
   {
     field: 'status',
     icon: CheckCircle2,
-    iconClass: 'text-sky-500',
-    items: statuses,
-    label: 'Status',
-    menuLabel: 'Set status',
+    iconClass: 'text-sky-600 dark:text-sky-400',
+    items: statuses.map((s) => ({
+      ...s,
+      label: getStatusText(s.value, s.label),
+    })),
+    label: $t('tasks.col_status'),
+    menuLabel: $t('tasks.bulk_set_status'),
     widthClass: 'w-[160px]',
   },
   {
     field: 'priority',
     icon: Flame,
-    iconClass: 'text-amber-500',
-    items: priorities,
-    label: 'Priority',
-    menuLabel: 'Set priority',
+    iconClass: 'text-amber-600 dark:text-amber-400',
+    items: priorities.map((p) => ({
+      ...p,
+      label: getPriorityText(p.value, p.label),
+    })),
+    label: $t('tasks.col_priority'),
+    menuLabel: $t('tasks.bulk_set_priority'),
     widthClass: 'w-[150px]',
   },
   {
     field: 'assignee',
     icon: UserCheck,
-    iconClass: 'text-emerald-500',
+    iconClass: 'text-emerald-600 dark:text-emerald-400',
     items: assignees,
-    label: 'Assign',
-    menuLabel: 'Assign owner',
+    label: $t('tasks.bulk_assign'),
+    menuLabel: $t('tasks.bulk_assign_owner'),
     widthClass: 'w-[175px]',
   },
-];
+]);
 
 function handleEsc(e: KeyboardEvent) {
   if (e.key === 'Escape' && props.selectedTasks.length > 0) {
@@ -128,7 +141,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleEsc));
         <Badge variant="default" class="font-mono text-xs">
           {{ selectedTasks.length }}
         </Badge>
-        <span class="text-xs font-medium whitespace-nowrap">selected</span>
+        <span class="text-xs font-medium whitespace-nowrap">{{
+          $t('tasks.bulk_selected')
+        }}</span>
       </div>
 
       <Separator orientation="vertical" class="mx-1 h-5" />
@@ -170,15 +185,19 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleEsc));
         <DropdownMenuTrigger as-child>
           <Button variant="ghost" size="sm" class="h-8 text-xs">
             <Globe class="text-primary mr-1.5 size-3.5" />
-            Browser
+            {{ $t('tasks.col_browser') }}
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="center" class="w-[195px]">
-          <DropdownMenuLabel class="text-xs">Assign Browser</DropdownMenuLabel>
+          <DropdownMenuLabel class="text-xs">
+            {{ $t('tasks.bulk_assign_browser') }}
+          </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
             <DropdownMenuItem @select="emit('bulkUpdate', { browserId: null })">
-              <span class="text-muted-foreground italic">Unassigned</span>
+              <span class="text-muted-foreground italic">{{
+                $t('tasks.unassigned')
+              }}</span>
             </DropdownMenuItem>
             <DropdownMenuItem
               v-for="b in browserOptions"
@@ -218,11 +237,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleEsc));
       <Button
         variant="ghost"
         size="sm"
-        class="h-8 text-xs text-rose-500 hover:bg-rose-500/10 hover:text-rose-500"
+        class="h-8 text-xs text-rose-600 hover:bg-rose-500/10 hover:text-rose-600 dark:text-rose-400 dark:hover:text-rose-400"
         @click="emit('bulkDelete')"
       >
         <Trash2 class="mr-1.5 size-3.5" />
-        Delete
+        {{ $t('common.delete') }}
       </Button>
 
       <Button
@@ -232,7 +251,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleEsc));
         @click="emit('clear')"
       >
         <X class="size-3.5" />
-        <Kbd class="text-[10px]">Esc</Kbd>
+        <Kbd class="text-2xs">Esc</Kbd>
       </Button>
     </div>
   </Transition>

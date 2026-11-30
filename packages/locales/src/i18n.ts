@@ -13,11 +13,24 @@ import { createI18n } from 'vue-i18n';
 
 import { useSimpleLocale } from '@operon-core/composables';
 
+import defaultCommonEn from './langs/en-US/common.json';
+
+const defaultMessages: Record<string, Record<string, any>> = {
+  'en-US': {
+    common: {
+      table: defaultCommonEn.table,
+    },
+  },
+};
+
 const i18n = createI18n({
+  fallbackLocale: 'en-US',
+  fallbackWarn: false,
   globalInjection: true,
   legacy: false,
   locale: '',
-  messages: {},
+  messages: defaultMessages,
+  missingWarn: false,
 });
 
 const modules = import.meta.glob('./langs/**/*.json');

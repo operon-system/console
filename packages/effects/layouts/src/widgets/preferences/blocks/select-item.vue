@@ -81,7 +81,10 @@ const slots = useSlots();
       </TooltipProvider>
     </span>
     <Select v-model="selectValue" :disabled="disabled">
-      <SelectTrigger :aria-labelledby="id" class="h-8 w-41.25">
+      <SelectTrigger
+        :aria-labelledby="id"
+        class="h-8 min-w-[176px] w-auto max-w-[230px]"
+      >
         <SelectValue :placeholder="placeholder" />
       </SelectTrigger>
       <SelectContent>

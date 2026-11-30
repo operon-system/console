@@ -17,7 +17,7 @@ export const overridesPreferences = defineOverridesPreferences({
     name: 'Operon',
     authPageLayout: 'panel-right',
     layout: 'header-sidebar-nav',
-    preferencesButtonPosition: 'none',
+    preferencesButtonPosition: 'user-dropdown',
   },
   logo: {
     source: '/logo.svg',

@@ -192,7 +192,7 @@
     "col_actions": "Thao tác",
     "unassigned_workflow": "Chưa gắn quy trình",
     "empty_title": "Chưa có Job nào",
-    "empty_desc": "Các Job được phân phối và thực thi tự động qua daemon daemon.",
+    "empty_desc": "Các Job được phân phối và thực thi tự động qua daemon.",
     "runner_node": "Nút Worker",
     "auto_dispatch": "Điều phối tự động",
     "duration": "Thời lượng",

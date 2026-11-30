@@ -11,6 +11,65 @@ import {
   Timer,
 } from '@lucide/vue';
 
+import { $t } from '../../locales';
+
+export function getLabelText(value: string, fallback?: string): string {
+  switch (value) {
+    case 'bug': {
+      return $t('tasks.label_bug');
+    }
+    case 'documentation': {
+      return $t('tasks.label_documentation');
+    }
+    case 'feature': {
+      return $t('tasks.label_feature');
+    }
+    default: {
+      return fallback ?? value;
+    }
+  }
+}
+
+export function getStatusText(value: string, fallback?: string): string {
+  switch (value) {
+    case 'backlog': {
+      return $t('tasks.status_backlog');
+    }
+    case 'canceled': {
+      return $t('tasks.status_canceled');
+    }
+    case 'done': {
+      return $t('tasks.status_done');
+    }
+    case 'in progress': {
+      return $t('tasks.status_in_progress');
+    }
+    case 'todo': {
+      return $t('tasks.status_todo');
+    }
+    default: {
+      return fallback ?? value;
+    }
+  }
+}
+
+export function getPriorityText(value: string, fallback?: string): string {
+  switch (value) {
+    case 'high': {
+      return $t('tasks.priority_high');
+    }
+    case 'low': {
+      return $t('tasks.priority_low');
+    }
+    case 'medium': {
+      return $t('tasks.priority_medium');
+    }
+    default: {
+      return fallback ?? value;
+    }
+  }
+}
+
 export const labels = [
   {
     value: 'bug',

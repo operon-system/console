@@ -81,7 +81,7 @@ function triggerDemoToast() {
                 {{ item.title }}
               </CardTitle>
             </div>
-            <Badge variant="outline" class="font-mono text-[10px]">
+            <Badge variant="outline" class="font-mono text-ui-caption">
               {{ item.badge }}
             </Badge>
           </div>

@@ -847,7 +847,7 @@ $namespace: operon;
     // margin: 4px 8px !important;
     .#{$namespace}-menu__icon {
       display: block;
-      font-size: 20px !important;
+      font-size: calc(var(--font-size-base, 16px) * 1.25) !important;
       transition: all 0.25s ease;
     }
     .#{$namespace}-sub-menu-content__title {
@@ -855,7 +855,7 @@ $namespace: operon;
       flex-shrink: 0;
       margin-top: 8px;
       margin-bottom: 0;
-      font-size: 12px;
+      font-size: calc(var(--font-size-base, 16px) * 0.75);
       font-weight: 400;
       line-height: normal;
       transition: all 0.25s ease;

@@ -170,7 +170,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
         class="text-muted-foreground hover:text-foreground h-8 px-2.5"
         @click="emit('reset')"
       >
-        Reset
+        {{ $t('common.reset') }}
         <X class="ml-1 size-3.5" />
       </Button>
     </div>

@@ -16,6 +16,8 @@ import type { DataTableDensity } from './types';
 
 import { computed, ref, watch } from 'vue';
 
+import { $t } from '@operon/locales';
+
 import {
   Button,
   Empty,
@@ -70,8 +72,8 @@ const props = withDefaults(defineProps<DataTableProps<TData>>(), {
   autoResetPageIndex: false,
   columnFilters: undefined,
   density: undefined,
-  emptyDescription: 'No records match your current search or filter criteria.',
-  emptyTitle: 'No matching records',
+  emptyDescription: undefined,
+  emptyTitle: undefined,
   enableRowSelection: false,
   initialColumnVisibility: () => ({}),
   initialPageSize: 10,
@@ -389,9 +391,11 @@ defineExpose({
                     <EmptyMedia variant="icon">
                       <SearchX class="text-muted-foreground size-5" />
                     </EmptyMedia>
-                    <EmptyTitle>{{ emptyTitle }}</EmptyTitle>
+                    <EmptyTitle>
+                      {{ emptyTitle || $t('common.table.emptyTitle') }}
+                    </EmptyTitle>
                     <EmptyDescription>
-                      {{ emptyDescription }}
+                      {{ emptyDescription || $t('common.table.emptyDesc') }}
                     </EmptyDescription>
                   </EmptyHeader>
                   <Button
@@ -401,7 +405,7 @@ defineExpose({
                     class="mt-4"
                     @click="resetFilters"
                   >
-                    Clear all filters
+                    {{ $t('common.table.clearAllFilters') }}
                   </Button>
                 </Empty>
               </slot>

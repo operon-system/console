@@ -194,7 +194,9 @@ const planRows = computed(() => [
         <div
           class="flex items-center justify-between gap-1 text-muted-foreground"
         >
-          <span class="truncate font-medium uppercase tracking-wider">
+          <span
+            class="truncate text-ui-caption font-medium tracking-wider uppercase"
+          >
             {{ kpi.label }}
           </span>
           <div
@@ -210,7 +212,7 @@ const planRows = computed(() => [
             :data-testid="kpi.valueTestId"
             :class="
               kpi.valueClass ??
-              'text-xl font-bold tracking-tight text-foreground sm:text-2xl'
+              'font-mono text-xl font-bold tracking-tight text-foreground tabular-nums sm:text-2xl'
             "
           >
             <span v-if="kpi.showLoadingDash && loading">--</span>
@@ -241,7 +243,11 @@ const planRows = computed(() => [
           <CardAction>
             <Badge variant="outline">
               <ArrowUpRight class="mr-1 size-3 text-success" />
-              +{{ analyticsData.workspaces.growth.length }} records
+              {{
+                $t('page.analytics.records_count', {
+                  count: analyticsData.workspaces.growth.length,
+                })
+              }}
             </Badge>
           </CardAction>
         </CardHeader>
@@ -272,24 +278,32 @@ const planRows = computed(() => [
                 :key="point.date"
                 class="rounded-lg border border-border/50 bg-muted/20 p-3"
               >
-                <div class="text-muted-foreground">
+                <div class="text-ui-caption text-muted-foreground">
                   {{ point.date }}
                 </div>
-                <div class="mt-1 text-lg font-bold text-foreground">
+                <div
+                  class="mt-1 font-mono text-lg font-bold text-foreground tabular-nums"
+                >
                   {{ point.count }}
                 </div>
-                <div class="mt-1 text-success">Active Workspace Node</div>
+                <div class="mt-1 text-ui-caption text-success">
+                  {{ $t('page.analytics.active_node') }}
+                </div>
               </div>
             </div>
 
             <div class="rounded-lg border border-border/40 bg-muted/10 p-3.5">
               <div
-                class="flex items-center justify-between text-muted-foreground"
+                class="flex items-center justify-between text-ui-caption text-muted-foreground"
               >
-                <span>Workspace Capacity</span>
-                <span class="text-foreground">
-                  {{ analyticsData.workspaces.activeCount }} /
-                  {{ analyticsData.workspaces.total }} active
+                <span>{{ $t('page.analytics.workspace_capacity') }}</span>
+                <span class="font-mono text-foreground tabular-nums">
+                  {{
+                    $t('page.analytics.capacity_active', {
+                      active: analyticsData.workspaces.activeCount,
+                      total: analyticsData.workspaces.total,
+                    })
+                  }}
                 </span>
               </div>
               <Progress
@@ -344,11 +358,13 @@ const planRows = computed(() => [
               :key="plan.key"
               class="flex flex-col gap-1.5"
             >
-              <div class="flex items-center justify-between">
-                <span class="text-foreground">
+              <div class="flex items-center justify-between text-ui-label">
+                <span class="font-medium text-foreground">
                   {{ plan.label }}
                 </span>
-                <span class="text-muted-foreground">
+                <span
+                  class="font-mono text-ui-caption text-muted-foreground tabular-nums"
+                >
                   {{ plan.count }} ({{ plan.percent }}%)
                 </span>
               </div>
@@ -372,7 +388,11 @@ const planRows = computed(() => [
           </CardDescription>
           <CardAction>
             <Badge variant="outline">
-              Total: {{ analyticsData.plugins.total }}
+              {{
+                $t('page.analytics.total_badge', {
+                  count: analyticsData.plugins.total,
+                })
+              }}
             </Badge>
           </CardAction>
         </CardHeader>
@@ -383,26 +403,30 @@ const planRows = computed(() => [
           <div v-else class="flex flex-col gap-4">
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div class="rounded-lg border border-border/50 bg-muted/20 p-3.5">
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 text-ui-label">
                   <Cpu class="size-4 text-primary" />
-                  <span class="text-foreground">
+                  <span class="font-medium text-foreground">
                     {{ $t('page.analytics.core_kernel') }}
                   </span>
                 </div>
-                <div class="mt-2 text-xl font-bold text-foreground">
+                <div
+                  class="mt-2 font-mono text-xl font-bold text-foreground tabular-nums"
+                >
                   {{ analyticsData.plugins.coreCount }}
                 </div>
                 <Progress :model-value="corePluginPercent" class="mt-2 h-1.5" />
               </div>
 
               <div class="rounded-lg border border-border/50 bg-muted/20 p-3.5">
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 text-ui-label">
                   <Puzzle class="size-4 text-accent-foreground" />
-                  <span class="text-foreground">
+                  <span class="font-medium text-foreground">
                     {{ $t('page.analytics.service_modules') }}
                   </span>
                 </div>
-                <div class="mt-2 text-xl font-bold text-foreground">
+                <div
+                  class="mt-2 font-mono text-xl font-bold text-foreground tabular-nums"
+                >
                   {{ analyticsData.plugins.moduleCount }}
                 </div>
                 <Progress
@@ -421,7 +445,9 @@ const planRows = computed(() => [
           <CardTitle class="text-base">
             {{ $t('page.analytics.services_title') }}
           </CardTitle>
-          <CardDescription> System Core Invariants </CardDescription>
+          <CardDescription>
+            {{ $t('page.analytics.core_invariants') }}
+          </CardDescription>
         </CardHeader>
 
         <CardContent>

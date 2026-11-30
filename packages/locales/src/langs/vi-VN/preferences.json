@@ -22,7 +22,7 @@
   "verticalTip": "Menu dọc bên trái",
   "horizontal": "Menu ngang",
   "horizontalTip": "Menu ngang trên đầu trang",
-  "headerSidebarNav": "Tiêu đề dọc",
+  "headerSidebarNav": "Tiêu đề & thanh bên",
   "headerSidebarNavTip": "Tiêu đề rộng, menu thanh bên",
   "mixedMenu": "Menu hỗn hợp",
   "mixedMenuTip": "Kết hợp menu ngang cấp 1 và thanh bên menu con",
@@ -107,7 +107,7 @@
   "navigationMenu": {
     "title": "Menu điều hướng",
     "style": "Kiểu menu",
-    "accordion": "Thu phóng accordion",
+    "accordion": "Mở một nhóm (Accordion)",
     "split": "Tách menu",
     "splitTip": "Thanh bên hiển thị menu con của thanh tiêu đề."
   },
@@ -284,7 +284,10 @@
     "fontFamilyTip": "Chọn phông chữ hiển thị toàn hệ thống",
     "inter": "Inter (Mặc định)",
     "roboto": "Roboto",
-    "systemUi": "System UI"
+    "systemUi": "System UI",
+    "previewTitle": "Xem trước trực tiếp",
+    "previewSample": "Phân cấp chữ và dấu tiếng Việt hiển thị rõ nét: Quản lý tự động hóa trình duyệt.",
+    "previewMono": "opn-daemon · ổn định · độ trễ: 14ms · 0123456789"
   },
   "account": {
     "title": "Tài khoản",
@@ -292,7 +295,7 @@
     "cloudSession": "Phiên Cloud",
     "connectedDesc": "Đã đăng nhập và đồng bộ với Operon Cloud.",
     "localOnlyDesc": "Đang hoạt động ở chế độ cục bộ, chưa kết nối tài khoản Cloud.",
-    "localOperator": "Local Operator",
+    "localOperator": "Vận hành cục bộ",
     "localSession": "Phiên cục bộ",
     "signIn": "Đăng nhập",
     "signOut": "Đăng xuất"

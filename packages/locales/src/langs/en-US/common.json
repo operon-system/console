@@ -43,6 +43,7 @@
   "status": "Status",
   "all": "All",
   "active": "Active",
+  "activate": "Activate",
   "inactive": "Inactive",
   "online": "Online",
   "offline": "Offline",
@@ -151,5 +152,23 @@
   "windowRestore": "Restore",
   "windowClose": "Close",
   "orderCode": "Order code",
-  "totalAmount": "Total amount"
+  "totalAmount": "Total amount",
+  "table": {
+    "selected": "{selected} of {total} row(s) selected.",
+    "totalRows": "{total} total row(s).",
+    "rowsPerPage": "Rows per page",
+    "pageOf": "Page {page} of {total}",
+    "columns": "Columns",
+    "toggleColumns": "Toggle columns",
+    "asc": "Asc",
+    "desc": "Desc",
+    "hide": "Hide",
+    "clearFilters": "Clear filters",
+    "clearAllFilters": "Clear all filters",
+    "emptyTitle": "No matching records",
+    "emptyDesc": "No records match your current search or filter criteria.",
+    "densityCompact": "Compact density",
+    "densityNormal": "Default density",
+    "densityComfortable": "Comfortable density"
+  }
 }

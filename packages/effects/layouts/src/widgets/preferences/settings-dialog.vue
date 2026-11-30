@@ -495,11 +495,11 @@ function handleCustomPreferencesUpdate(updates: CustomPreferencesRecord) {
                 :src="accountAvatar"
                 class="size-7 shrink-0 md:size-8"
               />
-              <div class="hidden min-w-0 flex-1 leading-tight md:block">
-                <p class="truncate font-medium text-foreground">
+              <div class="hidden min-w-0 flex-1 leading-snug md:block">
+                <p class="truncate text-ui-label font-medium text-foreground">
                   {{ accountName }}
                 </p>
-                <p class="truncate text-[11px] text-muted-foreground">
+                <p class="truncate text-ui-caption text-muted-foreground">
                   {{ accountDesc }}
                 </p>
               </div>
@@ -743,7 +743,7 @@ function handleCustomPreferencesUpdate(updates: CustomPreferencesRecord) {
               <h3 class="text-base text-foreground">
                 {{ $t('preferences.account.title') }}
               </h3>
-              <p class="mt-0.5 text-muted-foreground">
+              <p class="mt-0.5 text-ui-label text-muted-foreground">
                 {{ $t('preferences.account.description') }}
               </p>
             </div>
@@ -759,7 +759,7 @@ function handleCustomPreferencesUpdate(updates: CustomPreferencesRecord) {
                       <p class="truncate text-sm font-medium text-foreground">
                         {{ accountName }}
                       </p>
-                      <Badge variant="outline" class="text-[10px]">
+                      <Badge variant="outline" class="text-ui-caption">
                         {{
                           isAuthenticated
                             ? 'Cloud'
@@ -767,7 +767,9 @@ function handleCustomPreferencesUpdate(updates: CustomPreferencesRecord) {
                         }}
                       </Badge>
                     </div>
-                    <p class="mt-0.5 truncate text-muted-foreground">
+                    <p
+                      class="mt-0.5 truncate text-ui-caption text-muted-foreground"
+                    >
                       {{
                         isAuthenticated
                           ? $t('preferences.account.connectedDesc')

@@ -143,15 +143,16 @@ async function loadApplicationPlugins(
       plugins: () =>
         VitePWA({
           injectRegister: false,
-          workbox: {
-            globPatterns: [],
-          },
           ...pwaOptions,
           manifest: {
             display: 'standalone',
             start_url: '/',
             theme_color: '#ffffff',
             ...pwaOptions?.manifest,
+          },
+          workbox: {
+            globPatterns: [],
+            ...pwaOptions?.workbox,
           },
         }),
     },

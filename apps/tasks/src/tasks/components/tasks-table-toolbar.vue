@@ -25,7 +25,16 @@ import { cn } from '@operon-core/shared/utils';
 
 import { Globe, Plus, Search, Star, X } from '@lucide/vue';
 
-import { assignees, labels, priorities, statuses } from '../data/data';
+import { $t } from '../../locales';
+import {
+  assignees,
+  getLabelText,
+  getPriorityText,
+  getStatusText,
+  labels,
+  priorities,
+  statuses,
+} from '../data/data';
 
 interface TasksTableToolbarProps {
   browsers?: LinkedBrowserOption[];
@@ -44,15 +53,36 @@ const emit = defineEmits<{
   'update:favoritesOnly': [value: boolean];
 }>();
 
-const FACET_FILTERS = [
-  { columnId: 'status', options: statuses, title: 'Status' },
-  { columnId: 'priority', options: priorities, title: 'Priority' },
-  { columnId: 'label', options: labels, title: 'Label' },
-  { columnId: 'assignee', options: assignees, title: 'Assignee' },
-] as const;
+const facetFilters = computed(() => [
+  {
+    columnId: 'status',
+    options: statuses.map((s) => ({
+      ...s,
+      label: getStatusText(s.value, s.label),
+    })),
+    title: $t('tasks.col_status'),
+  },
+  {
+    columnId: 'priority',
+    options: priorities.map((p) => ({
+      ...p,
+      label: getPriorityText(p.value, p.label),
+    })),
+    title: $t('tasks.col_priority'),
+  },
+  {
+    columnId: 'label',
+    options: labels.map((l) => ({
+      ...l,
+      label: getLabelText(l.value, l.label),
+    })),
+    title: $t('tasks.col_label'),
+  },
+  { columnId: 'assignee', options: assignees, title: $t('tasks.col_assignee') },
+]);
 
 const browserFilterOptions = computed(() => [
-  { icon: Globe, label: 'Unassigned', value: '__unassigned__' },
+  { icon: Globe, label: $t('tasks.unassigned'), value: '__unassigned__' },
   ...(props.browsers ?? []).map((b) => ({
     icon: Globe,
     label: b.name,
@@ -107,8 +137,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
           </InputGroupAddon>
           <InputGroupInput
             :model-value="searchQuery"
-            placeholder="Filter tasks..."
-            class="bg-background h-8 pr-11 pl-8 text-xs"
+            :placeholder="$t('tasks.filter_placeholder')"
+            class="bg-background h-8 pr-11 pl-8 text-ui-input"
             @update:model-value="setSearch"
           />
           <InputGroupAddon class="absolute right-0 px-2">
@@ -118,17 +148,17 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
               variant="ghost"
               size="icon"
               class="size-5 rounded-sm"
-              title="Clear search"
+              :title="$t('tasks.clear_search')"
               @click="setSearch('')"
             >
               <X class="size-3.5" />
             </Button>
-            <Kbd v-else class="pointer-events-none text-[10px]">/</Kbd>
+            <Kbd v-else class="pointer-events-none text-ui-caption">/</Kbd>
           </InputGroupAddon>
         </InputGroup>
       </div>
 
-      <template v-for="facet in FACET_FILTERS" :key="facet.columnId">
+      <template v-for="facet in facetFilters" :key="facet.columnId">
         <DataTableFacetedFilter
           v-if="table.getColumn(facet.columnId)"
           :column="table.getColumn(facet.columnId)"
@@ -140,7 +170,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
       <DataTableFacetedFilter
         v-if="table.getColumn('browserId') && browserFilterOptions.length > 1"
         :column="table.getColumn('browserId')"
-        title="Browser"
+        :title="$t('tasks.col_browser')"
         :options="browserFilterOptions"
       />
 
@@ -163,7 +193,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
             favoritesOnly ? 'fill-amber-400 text-amber-400' : 'opacity-70'
           "
         />
-        Pinned
+        {{ $t('tasks.pinned') }}
       </Button>
 
       <Button
@@ -173,7 +203,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
         class="text-muted-foreground hover:text-foreground h-8 px-2.5 text-xs"
         @click="emit('reset')"
       >
-        Reset
+        {{ $t('common.reset') }}
         <X class="ml-1 size-3.5" />
       </Button>
     </div>
@@ -192,7 +222,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
         @click="emit('create')"
       >
         <Plus class="mr-1.5 size-3.5" />
-        New Task
+        {{ $t('tasks.new_task') }}
       </Button>
     </div>
   </div>

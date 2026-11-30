@@ -321,7 +321,7 @@ useEventListener('mousemove', () => {
       <div v-else class="w-full space-y-1">
         <!-- Group Header -->
         <div
-          class="px-2 py-1 text-[11px] tracking-wider text-muted-foreground uppercase"
+          class="px-2 py-1 text-ui-caption tracking-wider text-muted-foreground uppercase"
         >
           {{
             isRecentView
@@ -383,7 +383,7 @@ useEventListener('mousemove', () => {
 
             <!-- Right: Kbd Shortcut & Remove button -->
             <div class="flex shrink-0 items-center gap-1.5">
-              <Kbd v-if="item.shortcut" class="h-5 px-1.5 text-[10px]">
+              <Kbd v-if="item.shortcut" class="h-5 px-1.5 text-2xs">
                 {{ item.shortcut }}
               </Kbd>
               <Button
@@ -405,25 +405,25 @@ useEventListener('mousemove', () => {
 
     <!-- VS Code Style Footer Bar -->
     <div
-      class="flex items-center justify-between border-t border-border bg-muted/40 px-3 py-2 text-muted-foreground select-none"
+      class="flex items-center justify-between border-t border-border bg-muted/40 px-3 py-2 text-ui-caption text-muted-foreground select-none"
     >
       <div class="flex items-center gap-3">
         <span class="flex items-center gap-1">
-          <Kbd class="h-4.5 px-1 text-[10px]">↑</Kbd>
-          <Kbd class="h-4.5 px-1 text-[10px]">↓</Kbd>
+          <Kbd class="h-4.5 px-1 text-2xs">↑</Kbd>
+          <Kbd class="h-4.5 px-1 text-2xs">↓</Kbd>
           <span>{{ $t('ui.widgets.search.hintNavigate') }}</span>
         </span>
         <span class="flex items-center gap-1">
-          <Kbd class="h-4.5 px-1 text-[10px]">↵</Kbd>
+          <Kbd class="h-4.5 px-1 text-2xs">↵</Kbd>
           <span>{{ $t('ui.widgets.search.hintSelect') }}</span>
         </span>
         <span class="flex items-center gap-1">
-          <Kbd class="h-4.5 px-1 text-[10px]">esc</Kbd>
+          <Kbd class="h-4.5 px-1 text-2xs">esc</Kbd>
           <span>{{ $t('ui.widgets.search.hintClose') }}</span>
         </span>
       </div>
       <div class="flex items-center gap-1">
-        <Kbd class="h-4.5 px-1 text-[10px]">&gt;</Kbd>
+        <Kbd class="h-4.5 px-1 text-2xs">&gt;</Kbd>
         <span>{{ $t('ui.widgets.search.hintTypeCommand') }}</span>
       </div>
     </div>

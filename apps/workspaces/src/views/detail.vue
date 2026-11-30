@@ -166,12 +166,12 @@ async function copyWorkspaceId() {
           :disabled="workspace.status !== 'active'"
           @click="workspacesStore.setActiveWorkspace(workspace.id)"
         >
-          {{ $t('common.active') }}
+          {{ $t('common.activate') }}
         </Button>
         <Badge
           v-else
           variant="outline"
-          class="border-emerald-500/30 bg-emerald-500/10 text-emerald-500"
+          class="border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
         >
           <CheckCircle2 class="mr-1 size-3.5" />
           {{ $t('common.active') }}

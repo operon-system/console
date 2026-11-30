@@ -35,6 +35,7 @@ import {
   Zap,
 } from '@lucide/vue';
 
+import { $t } from '#/locales';
 import {
   clearWelcomeRedirect,
   hasPendingWelcomeRedirect,
@@ -77,7 +78,7 @@ const shouldAutoRedirectOnConnect = computed(
 
 const targetLabel = computed(() =>
   targetRedirectPath.value === DEFAULT_HOME_PATH
-    ? 'your console'
+    ? $t('page.welcome.defaultTarget')
     : targetRedirectPath.value,
 );
 
@@ -152,73 +153,69 @@ onBeforeUnmount(() => {
 
 const downloadLabel = computed(() =>
   installInfo.platform === 'windows'
-    ? 'Download for Windows'
-    : 'Download for Mac / Linux',
+    ? $t('page.welcome.downloadWindows')
+    : $t('page.welcome.downloadUnix'),
 );
 
 const terminalLabel = computed(() =>
-  installInfo.platform === 'windows' ? 'PowerShell' : 'Terminal',
+  installInfo.platform === 'windows'
+    ? $t('page.welcome.terminalWin')
+    : $t('page.welcome.terminalUnix'),
 );
 
 const logoSrc = computed(() =>
   isDark.value ? preferences.logo.sourceDark : preferences.logo.source,
 );
 
-const steps = [
+const steps = computed(() => [
   {
-    description:
-      'Download the small Operon app or run the install command in your terminal.',
+    description: $t('page.welcome.card1Desc'),
     icon: Download,
     number: '01',
-    title: 'Install Operon',
+    title: $t('page.welcome.card1Title'),
   },
   {
-    description:
-      'Start Operon on your computer so browser tasks run safely on your own machine.',
+    description: $t('page.welcome.card2Desc'),
     icon: Play,
     number: '02',
-    title: 'Run it locally',
+    title: $t('page.welcome.card2Title'),
   },
   {
-    description:
-      'This page detects Operon automatically and unlocks the full console for you.',
+    description: $t('page.welcome.card3Desc'),
     icon: CheckCircle2,
     number: '03',
-    title: 'Open the console',
+    title: $t('page.welcome.card3Title'),
   },
-];
+]);
 
-const highlights = [
+const highlights = computed(() => [
   {
-    description:
-      'Browser profiles, cookies, and saved logins stay on your own computer.',
+    description: $t('page.welcome.highlight1Desc'),
     icon: Lock,
-    title: 'Private by default',
+    title: $t('page.welcome.highlight1Title'),
   },
   {
-    description:
-      'Start, pause, and monitor browser tasks directly from this web app.',
+    description: $t('page.welcome.highlight2Desc'),
     icon: Zap,
-    title: 'Fast local speed',
+    title: $t('page.welcome.highlight2Title'),
   },
   {
-    description:
-      'Use everything locally right away. Sign in only when you want team sync.',
+    description: $t('page.welcome.highlight3Desc'),
     icon: Laptop,
-    title: 'No account required',
+    title: $t('page.welcome.highlight3Title'),
   },
-];
+]);
 
 async function copyInstallCommand() {
   try {
     await navigator.clipboard.writeText(installInfo.command);
     copiedCommand.value = true;
-    toast.success('Install command copied');
+    toast.success($t('page.welcome.copiedToast'));
     setTimeout(() => {
       copiedCommand.value = false;
     }, 2000);
   } catch {
-    toast.error('Could not copy command');
+    toast.error($t('page.welcome.copyErrorToast'));
   }
 }
 </script>
@@ -243,8 +240,11 @@ async function copyInstallCommand() {
           <span class="text-sm tracking-tight text-foreground">
             {{ preferences.app.name || 'Operon' }}
           </span>
-          <Badge variant="outline" class="hidden text-[11px] sm:inline-flex">
-            Local Runner
+          <Badge
+            variant="outline"
+            class="hidden text-ui-caption sm:inline-flex"
+          >
+            {{ $t('page.welcome.runnerBadge') }}
           </Badge>
         </div>
 
@@ -253,7 +253,7 @@ async function copyInstallCommand() {
             :variant="isHealthy ? 'secondary' : 'outline'"
             :class="
               isHealthy
-                ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-500'
+                ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
                 : 'text-muted-foreground'
             "
             class="gap-1.5 font-normal"
@@ -263,16 +263,22 @@ async function copyInstallCommand() {
               v-else-if="isChecking"
               class="size-3 animate-spin text-primary"
             />
-            <span v-else class="size-1.5 rounded-full bg-amber-500"></span>
-            <span v-if="isInitialChecking">Checking device…</span>
+            <span
+              v-else
+              class="size-1.5 rounded-full bg-amber-600 dark:bg-amber-400"
+            ></span>
+            <span v-if="isInitialChecking">{{
+              $t('page.welcome.checkingDevice')
+            }}</span>
             <span v-else-if="isHealthy">
-              Connected{{
+              {{ $t('page.welcome.connected')
+              }}{{
                 daemon.health.value?.version
                   ? ` v${daemon.health.value.version}`
                   : ''
               }}
             </span>
-            <span v-else>App not detected</span>
+            <span v-else>{{ $t('page.welcome.notDetected') }}</span>
           </Badge>
 
           <Button
@@ -281,7 +287,7 @@ async function copyInstallCommand() {
             class="h-8 gap-1.5"
             @click="openConsole"
           >
-            <span>Open Console</span>
+            <span>{{ $t('page.welcome.openConsole') }}</span>
             <ArrowRight class="size-3.5" />
           </Button>
           <Button
@@ -296,7 +302,7 @@ async function copyInstallCommand() {
               class="size-3.5"
               :class="{ 'animate-spin': isChecking }"
             />
-            <span>Check Again</span>
+            <span>{{ $t('page.welcome.checkAgain') }}</span>
           </Button>
         </div>
       </div>
@@ -313,19 +319,17 @@ async function copyInstallCommand() {
           class="mb-5 gap-1.5 rounded-full border-border/80 bg-card px-3 py-1 font-normal text-muted-foreground"
         >
           <Laptop class="size-3.5 text-primary" />
-          <span>Runs safely on your own computer</span>
+          <span>{{ $t('page.welcome.heroPill') }}</span>
         </Badge>
 
         <h1 class="text-3xl tracking-tight text-foreground sm:text-5xl">
-          Browser automation, right on your machine.
+          {{ $t('page.welcome.heroTitle') }}
         </h1>
 
         <p
           class="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base"
         >
-          Use this web console to organize and run browser tasks. Download the
-          small Operon app on your computer so everything runs fast and stays
-          private.
+          {{ $t('page.welcome.heroSubtitle') }}
         </p>
 
         <!-- Action / Detection Block -->
@@ -356,18 +360,17 @@ async function copyInstallCommand() {
             class="mt-8 flex w-full max-w-lg flex-col items-center gap-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-6"
           >
             <div
-              class="flex items-center gap-2 text-sm font-medium text-emerald-500"
+              class="flex items-center gap-2 text-sm font-medium text-emerald-600 dark:text-emerald-400"
             >
               <CheckCircle2 class="size-4" />
-              <span>Operon is running on this computer</span>
+              <span>{{ $t('page.welcome.runningLocally') }}</span>
             </div>
             <p class="text-xs text-muted-foreground">
               <template v-if="autoRedirectPending">
-                Taking you to {{ targetLabel }} in a moment…
+                {{ $t('page.welcome.redirectingTo', { target: targetLabel }) }}
               </template>
               <template v-else>
-                Your browser is connected and ready. Open the console to manage
-                tasks and workflows.
+                {{ $t('page.welcome.connectedDesc') }}
               </template>
             </p>
             <Progress
@@ -378,7 +381,9 @@ async function copyInstallCommand() {
             <div class="flex flex-wrap items-center justify-center gap-2.5">
               <Button size="lg" class="gap-2" @click="openConsole">
                 <span>{{
-                  autoRedirectPending ? 'Open Now' : 'Open Console'
+                  autoRedirectPending
+                    ? $t('page.welcome.openNow')
+                    : $t('page.welcome.openConsole')
                 }}</span>
                 <ArrowRight class="size-4" />
               </Button>
@@ -388,7 +393,7 @@ async function copyInstallCommand() {
                 variant="ghost"
                 @click="cancelAutoRedirect"
               >
-                Stay on this page
+                {{ $t('page.welcome.stayHere') }}
               </Button>
             </div>
           </div>
@@ -422,7 +427,7 @@ async function copyInstallCommand() {
                   class="size-4"
                   :class="{ 'animate-spin': isChecking }"
                 />
-                <span>Check Again</span>
+                <span>{{ $t('page.welcome.checkAgain') }}</span>
               </Button>
             </div>
 
@@ -434,10 +439,10 @@ async function copyInstallCommand() {
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2 text-muted-foreground">
                     <Terminal class="size-3.5 text-primary" />
-                    <span class="font-medium text-foreground">
-                      Or install with one command
+                    <span class="text-ui-label font-medium text-foreground">
+                      {{ $t('page.welcome.quickInstallTitle') }}
                     </span>
-                    <Badge variant="outline" class="text-[10px]">
+                    <Badge variant="outline" class="font-mono text-ui-caption">
                       {{ terminalLabel }}
                     </Badge>
                   </div>
@@ -449,29 +454,33 @@ async function copyInstallCommand() {
                   >
                     <Check
                       v-if="copiedCommand"
-                      class="size-3.5 text-emerald-500"
+                      class="size-3.5 text-emerald-600 dark:text-emerald-400"
                     />
                     <Copy v-else class="size-3.5" />
-                    <span>{{ copiedCommand ? 'Copied' : 'Copy' }}</span>
+                    <span>{{
+                      copiedCommand ? $t('common.copied') : $t('common.copy')
+                    }}</span>
                   </Button>
                 </div>
 
                 <div
                   class="overflow-x-auto rounded-lg border border-border/60 bg-background px-3 py-2.5"
                 >
-                  <code class="whitespace-nowrap text-foreground">
+                  <code
+                    class="font-mono text-ui-caption whitespace-nowrap text-foreground"
+                  >
                     {{ installInfo.command }}
                   </code>
                 </div>
 
                 <p class="text-xs text-muted-foreground">
-                  Already installed? Start it with
+                  {{ $t('page.welcome.alreadyInstalledPrefix') }}
                   <code
-                    class="rounded bg-muted px-1.5 py-0.5 text-[11px] text-foreground"
+                    class="rounded bg-muted px-1.5 py-0.5 font-mono text-ui-caption text-foreground"
                   >
                     opn daemon start
                   </code>
-                  — this page checks every 5 seconds.
+                  {{ $t('page.welcome.alreadyInstalledSuffix') }}
                 </p>
               </CardContent>
             </Card>
@@ -485,10 +494,10 @@ async function copyInstallCommand() {
       <section class="flex flex-col gap-5">
         <div class="flex flex-col gap-1 text-center">
           <h2 class="text-lg tracking-tight text-foreground sm:text-xl">
-            How it works
+            {{ $t('page.welcome.howItWorksTitle') }}
           </h2>
           <p class="text-xs text-muted-foreground sm:text-sm">
-            Get up and running in less than a minute.
+            {{ $t('page.welcome.howItWorksSubtitle') }}
           </p>
         </div>
 
@@ -549,16 +558,16 @@ async function copyInstallCommand() {
     <!-- Minimal Landing Footer -->
     <footer class="border-t border-border/60">
       <div
-        class="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-muted-foreground sm:px-6"
+        class="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-ui-caption text-muted-foreground sm:px-6"
       >
-        <span>Operon • Connects locally on port {{ daemon.port }}</span>
+        <span>{{ $t('page.welcome.footerPort', { port: daemon.port }) }}</span>
         <div class="flex items-center gap-4">
           <button
             type="button"
             class="inline-flex items-center gap-1 transition-colors hover:text-foreground"
             @click="openWindow('https://docs.operon.com', { target: '_blank' })"
           >
-            <span>Docs</span>
+            <span>{{ $t('page.welcome.footerDocs') }}</span>
             <ExternalLink class="size-3" />
           </button>
           <button
@@ -566,7 +575,7 @@ async function copyInstallCommand() {
             class="inline-flex items-center gap-1 transition-colors hover:text-foreground"
             @click="openWindow(installInfo.releasesUrl, { target: '_blank' })"
           >
-            <span>Releases</span>
+            <span>{{ $t('page.welcome.footerReleases') }}</span>
             <ExternalLink class="size-3" />
           </button>
           <button
@@ -574,7 +583,7 @@ async function copyInstallCommand() {
             class="transition-colors hover:text-foreground"
             @click="router.push('/auth/login')"
           >
-            <span>Sign in</span>
+            <span>{{ $t('page.welcome.footerSignIn') }}</span>
           </button>
         </div>
       </div>

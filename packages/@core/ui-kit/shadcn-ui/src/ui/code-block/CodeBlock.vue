@@ -1,17 +1,23 @@
 <script setup lang="ts">
-import type { HTMLAttributes } from "vue"
-import type { CodeBlockVariants } from "."
-import { cn } from "cn"
-import { codeBlockVariants } from "."
+import type { HTMLAttributes } from 'vue';
 
-const props = withDefaults(defineProps<{
-  variant?: CodeBlockVariants["variant"]
-  size?: "default" | "sm"
-  class?: HTMLAttributes["class"]
-}>(), {
-  variant: "default",
-  size: "default",
-})
+import type { CodeBlockVariants } from './variants';
+
+import { cn } from 'cn';
+
+import { codeBlockVariants } from './variants';
+
+const props = withDefaults(
+  defineProps<{
+    variant?: CodeBlockVariants['variant'];
+    size?: 'default' | 'sm';
+    class?: HTMLAttributes['class'];
+  }>(),
+  {
+    variant: 'default',
+    size: 'default',
+  },
+);
 </script>
 
 <template>
@@ -21,6 +27,6 @@ const props = withDefaults(defineProps<{
     :data-size="size"
     :class="cn(codeBlockVariants({ variant }), props.class)"
   >
-    <slot />
+    <slot></slot>
   </div>
 </template>

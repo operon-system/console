@@ -103,6 +103,7 @@
     }
   },
   "dependencies": {
+    "@internationalized/date": "catalog:",
     "@lucide/vue": "catalog:",
     "@operon-core/composables": "workspace:*",
     "@operon-core/design": "workspace:*",

@@ -43,6 +43,7 @@
   "status": "Trạng thái",
   "all": "Tất cả",
   "active": "Hoạt động",
+  "activate": "Kích hoạt",
   "inactive": "Tạm dừng",
   "online": "Trực tuyến",
   "offline": "Ngoại tuyến",
@@ -151,5 +152,23 @@
   "windowRestore": "Khôi phục",
   "windowClose": "Đóng",
   "orderCode": "Mã đơn",
-  "totalAmount": "Tổng tiền"
+  "totalAmount": "Tổng tiền",
+  "table": {
+    "selected": "Đã chọn {selected} / {total} dòng.",
+    "totalRows": "Tổng {total} dòng.",
+    "rowsPerPage": "Số dòng / trang",
+    "pageOf": "Trang {page} / {total}",
+    "columns": "Cột",
+    "toggleColumns": "Hiển thị cột",
+    "asc": "Tăng dần",
+    "desc": "Giảm dần",
+    "hide": "Ẩn cột",
+    "clearFilters": "Xóa bộ lọc",
+    "clearAllFilters": "Xóa tất cả bộ lọc",
+    "emptyTitle": "Không tìm thấy dữ liệu",
+    "emptyDesc": "Không có bản ghi nào khớp với từ khóa hoặc bộ lọc hiện tại.",
+    "densityCompact": "Mật độ gọn",
+    "densityNormal": "Mật độ mặc định",
+    "densityComfortable": "Mật độ thoáng"
+  }
 }

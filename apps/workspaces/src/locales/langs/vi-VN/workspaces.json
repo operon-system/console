@@ -1,7 +1,12 @@
 {
   "filter_plan": "Gói cước",
   "plan_all": "Tất cả gói cước",
+  "plan_local": "Cục bộ",
+  "plan_free": "Miễn phí",
+  "plan_pro": "Pro",
+  "plan_enterprise": "Doanh nghiệp",
   "status_all": "Tất cả trạng thái",
+  "status_archived": "Đã lưu trữ",
   "search_placeholder": "Tìm theo tên hoặc slug...",
   "load_detail_failed": "Không thể tải chi tiết workspace",
   "selected_cli_context": "Đã chọn workspace \"{name}\" cho CLI",

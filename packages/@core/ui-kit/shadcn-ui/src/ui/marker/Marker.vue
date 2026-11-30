@@ -1,19 +1,23 @@
 <script setup lang="ts">
-import type { PrimitiveProps } from "reka-ui"
-import type { HTMLAttributes } from "vue"
-import type { MarkerVariants } from "."
-import { cn } from "cn"
-import { Primitive } from "reka-ui"
-import { markerVariants } from "."
+import type { PrimitiveProps } from 'reka-ui';
+
+import type { HTMLAttributes } from 'vue';
+
+import type { MarkerVariants } from './variants';
+
+import { cn } from 'cn';
+import { Primitive } from 'reka-ui';
+
+import { markerVariants } from './variants';
 
 interface Props extends PrimitiveProps {
-  variant?: MarkerVariants["variant"]
-  class?: HTMLAttributes["class"]
+  variant?: MarkerVariants['variant'];
+  class?: HTMLAttributes['class'];
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  as: "div",
-})
+  as: 'div',
+});
 </script>
 
 <template>
@@ -24,6 +28,6 @@ const props = withDefaults(defineProps<Props>(), {
     :as-child="asChild"
     :class="cn(markerVariants({ variant }), props.class)"
   >
-    <slot />
+    <slot></slot>
   </Primitive>
 </template>

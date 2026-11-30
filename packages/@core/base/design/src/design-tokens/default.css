@@ -4,7 +4,7 @@
   --font-family:
     'Inter', ui-sans-serif, system-ui, -apple-system, blinkmacsystemfont,
     'Segoe UI', 'Helvetica Neue', arial, 'Noto Sans', sans-serif;
-  --font-mono:
+  --font-family-mono:
     'JetBrains Mono', 'Fira Code', ui-monospace, sfmono-regular, menlo, monaco,
     consolas, monospace;
 
@@ -41,20 +41,20 @@
   --destructive: 359.33 100% 65.1%;
   --destructive-foreground: 0 0% 98%;
 
-  /* Used for success actions such as <message> */
+  /* Used for info, success, and warning states */
 
-  --info: 240, 5%, 96%;
-  --info-foreground: 220, 4%, 58%;
+  --info: 240 5% 96%;
+  --info-foreground: 220 4% 58%;
 
   /* Used for success actions such as <message> */
 
   --success: 144 57% 58%;
-  --success-foreground: 0 0% 98%;
+  --success-foreground: 0 0% 9%;
 
   /* Used for warning actions such as <message> */
 
   --warning: 42 84% 61%;
-  --warning-foreground: 0 0% 98%;
+  --warning-foreground: 0 0% 9%;
 
   /* Secondary colors for <Button /> */
 

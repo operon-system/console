@@ -52,7 +52,7 @@ const mod = isWindowsOs() ? 'Ctrl' : '⌘';
       <MenubarContent class="min-w-[200px]">
         <!-- Version badge — non-interactive label -->
         <MenubarLabel v-if="version" class="font-normal text-muted-foreground">
-          Version {{ version }}
+          {{ $t('common.version') }} {{ version }}
         </MenubarLabel>
         <MenubarSeparator v-if="version" />
         <MenubarItem @select="checkAndNotifyUpdate">

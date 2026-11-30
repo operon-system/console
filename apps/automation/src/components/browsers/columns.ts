@@ -128,7 +128,10 @@ export function createBrowserColumns(
             profile.isDefault
               ? h(
                   Badge,
-                  { variant: 'secondary', class: 'px-1.5 py-0 text-[10px]' },
+                  {
+                    variant: 'secondary',
+                    class: 'px-1.5 py-0.5 text-ui-caption',
+                  },
                   () => $t('automation.browsers.default_badge'),
                 )
               : null,
@@ -137,7 +140,7 @@ export function createBrowserColumns(
             'div',
             {
               class:
-                'text-muted-foreground flex flex-wrap items-center gap-1.5 text-[11px]',
+                'text-muted-foreground flex flex-wrap items-center gap-1.5 text-ui-caption font-mono tabular-nums',
             },
             [
               h('span', profile.id),
@@ -149,7 +152,8 @@ export function createBrowserColumns(
                   Badge,
                   {
                     variant: 'outline',
-                    class: 'px-1 py-0 text-[10px] font-normal',
+                    class:
+                      'px-1.5 py-0.5 text-ui-caption font-sans font-normal',
                   },
                   () => `#${tag}`,
                 ),
@@ -157,7 +161,7 @@ export function createBrowserColumns(
               profile.tags.length > 3
                 ? h(
                     'span',
-                    { class: 'text-[10px]' },
+                    { class: 'text-ui-caption' },
                     `+${profile.tags.length - 3}`,
                   )
                 : null,
@@ -245,7 +249,10 @@ export function createBrowserColumns(
           profile.debuggingPort
             ? h(
                 'span',
-                { class: 'text-muted-foreground text-[11px]' },
+                {
+                  class:
+                    'text-muted-foreground font-mono text-ui-caption tabular-nums',
+                },
                 `:${profile.debuggingPort}`,
               )
             : null,
@@ -277,6 +284,7 @@ export function createBrowserColumns(
               h('span', '·'),
               h(
                 'span',
+                { class: 'font-mono tabular-nums' },
                 `${fp?.hardwareConcurrency || 8}c / ${fp?.deviceMemoryGb || 16}GB`,
               ),
             ],
@@ -297,7 +305,11 @@ export function createBrowserColumns(
       cell: ({ row }) => {
         const proxy = row.original.proxy;
         return proxy
-          ? h('span', { class: 'text-foreground' }, proxy)
+          ? h(
+              'span',
+              { class: 'font-mono text-ui-caption text-foreground' },
+              proxy,
+            )
           : h(
               'span',
               { class: 'text-muted-foreground' },
@@ -317,10 +329,19 @@ export function createBrowserColumns(
       cell: ({ row }) => {
         const count = row.original.extensions.length;
         return count > 1
-          ? h(Badge, { variant: 'outline', class: 'text-[11px]' }, () =>
-              String(count),
+          ? h(
+              Badge,
+              {
+                variant: 'outline',
+                class: 'font-mono text-ui-caption tabular-nums',
+              },
+              () => String(count),
             )
-          : h('span', { class: 'text-muted-foreground' }, String(count));
+          : h(
+              'span',
+              { class: 'text-muted-foreground font-mono tabular-nums' },
+              String(count),
+            );
       },
     }),
 

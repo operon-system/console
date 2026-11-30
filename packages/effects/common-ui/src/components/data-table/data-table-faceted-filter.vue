@@ -6,6 +6,8 @@ import type { DataTableFacetOption } from './types';
 
 import { computed } from 'vue';
 
+import { $t } from '@operon/locales';
+
 import {
   Badge,
   Button,
@@ -73,7 +75,7 @@ function toggleOption(value: string) {
           <Separator orientation="vertical" class="mx-2 h-3.5" />
           <Badge
             variant="secondary"
-            class="rounded-sm px-1 text-[11px] font-normal lg:hidden"
+            class="rounded-sm px-1 font-mono text-ui-caption font-normal tabular-nums lg:hidden"
           >
             {{ selectedValues.size }}
           </Badge>
@@ -81,7 +83,7 @@ function toggleOption(value: string) {
             <Badge
               v-if="selectedValues.size > 2"
               variant="secondary"
-              class="rounded-sm px-1 text-[11px] font-normal"
+              class="rounded-sm px-1 text-ui-caption font-normal"
             >
               {{ selectedValues.size }} selected
             </Badge>
@@ -93,7 +95,7 @@ function toggleOption(value: string) {
                 )"
                 :key="option.value"
                 variant="secondary"
-                class="rounded-sm px-1.5 text-[11px] font-normal"
+                class="rounded-sm px-1.5 text-ui-caption font-normal"
               >
                 {{ option.label }}
               </Badge>
@@ -106,7 +108,7 @@ function toggleOption(value: string) {
       <Command>
         <CommandInput :placeholder="title" />
         <CommandList>
-          <CommandEmpty>No results found.</CommandEmpty>
+          <CommandEmpty>{{ $t('common.noMatchingRecords') }}</CommandEmpty>
           <CommandGroup>
             <CommandItem
               v-for="option in options"
@@ -149,7 +151,7 @@ function toggleOption(value: string) {
                 class="justify-center text-center"
                 @select="column?.setFilterValue(undefined)"
               >
-                Clear filters
+                {{ $t('common.table.clearFilters') }}
               </CommandItem>
             </CommandGroup>
           </template>

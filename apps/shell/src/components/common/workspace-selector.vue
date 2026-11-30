@@ -158,12 +158,12 @@ function openManageWorkspaces() {
             <Skeleton class="h-3 w-20 sm:w-24" />
             <Skeleton class="hidden h-2.5 w-14 sm:block" />
           </span>
-          <span v-else class="flex min-w-0 flex-col text-left leading-tight">
-            <span class="truncate text-foreground">
+          <span v-else class="flex min-w-0 flex-col text-left leading-snug">
+            <span class="truncate text-ui-label font-medium text-foreground">
               {{ activeWorkspace?.name || $t('page.workspace.not_selected') }}
             </span>
             <span
-              class="hidden truncate text-[10px] text-muted-foreground sm:block"
+              class="hidden truncate text-ui-caption text-muted-foreground sm:block"
             >
               {{ activeWorkspace?.slug || 'local' }}
             </span>
@@ -217,7 +217,7 @@ function openManageWorkspaces() {
                 <span class="min-w-0 flex-1 truncate">{{ t.name }}</span>
                 <Badge
                   variant="outline"
-                  class="ml-1 shrink-0 px-1.5 py-0 text-[10px] capitalize text-muted-foreground"
+                  class="ml-1 shrink-0 px-1.5 py-0.5 text-ui-caption capitalize text-muted-foreground"
                 >
                   {{ getWorkspacePlanLabel(t) }}
                 </Badge>

@@ -3,6 +3,8 @@ import type { RowData, VueTable } from '@tanstack/vue-table';
 
 import type { DataTableFeatures } from './features';
 
+import { $t } from '@operon/locales';
+
 import {
   Button,
   Select,
@@ -36,28 +38,25 @@ withDefaults(defineProps<DataTablePaginationProps>(), {
   <div
     class="flex flex-col gap-3 px-1 sm:flex-row sm:items-center sm:justify-between"
   >
-    <div class="text-muted-foreground flex-1">
+    <div class="text-muted-foreground flex-1 text-ui-label">
       <template v-if="selectable">
-        <span class="text-foreground font-medium">
-          {{ table.getFilteredSelectedRowModel().rows.length }}
-        </span>
-        of
-        <span class="text-foreground font-medium">
-          {{ table.getRowCount() }}
-        </span>
-        row(s) selected.
+        {{
+          $t('common.table.selected', {
+            selected: table.getFilteredSelectedRowModel().rows.length,
+            total: table.getRowCount(),
+          })
+        }}
       </template>
       <template v-else>
-        <span class="text-foreground font-medium">
-          {{ table.getRowCount() }}
-        </span>
-        total row(s).
+        {{ $t('common.table.totalRows', { total: table.getRowCount() }) }}
       </template>
     </div>
 
     <div class="flex flex-wrap items-center gap-4 lg:gap-6">
       <div class="flex items-center gap-2">
-        <p class="text-muted-foreground font-medium">Rows per page</p>
+        <p class="text-muted-foreground text-ui-label font-medium">
+          {{ $t('common.table.rowsPerPage') }}
+        </p>
         <Select
           :model-value="`${table.atoms.pagination.get().pageSize}`"
           @update:model-value="(val) => table.setPageSize(Number(val))"
@@ -82,9 +81,15 @@ withDefaults(defineProps<DataTablePaginationProps>(), {
         </Select>
       </div>
 
-      <div class="flex min-w-[96px] items-center justify-center font-medium">
-        Page {{ table.atoms.pagination.get().pageIndex + 1 }} of
-        {{ Math.max(1, table.getPageCount()) }}
+      <div
+        class="flex min-w-[96px] items-center justify-center text-ui-label font-medium tabular-nums"
+      >
+        {{
+          $t('common.table.pageOf', {
+            page: table.atoms.pagination.get().pageIndex + 1,
+            total: Math.max(1, table.getPageCount()),
+          })
+        }}
       </div>
 
       <div class="flex items-center gap-1.5">

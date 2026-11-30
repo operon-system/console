@@ -1,7 +1,7 @@
 import type { BuiltinThemePreset } from './constants';
 import type { Preferences } from './types';
 
-import { generatorColorVariables } from '@operon-core/shared/color';
+import { generatorColorVariables, TinyColor } from '@operon-core/shared/color';
 import { updateCSSVariables as executeUpdateCSSVariables } from '@operon-core/shared/utils';
 
 import { BUILT_IN_THEME_PRESETS } from './constants';
@@ -176,6 +176,24 @@ function updateMainColorVariables(
     });
   }
 
+  // Ensure contrast-safe foreground when using custom primary colors
+  if (
+    (!currentBuiltType || preference.theme.builtinType === 'custom') &&
+    effectivePrimary
+  ) {
+    const parsedPrimary = new TinyColor(
+      effectivePrimary.replaceAll(/deg|grad|rad|turn/g, ''),
+    );
+    if (parsedPrimary.isValid) {
+      document.documentElement.style.setProperty(
+        '--primary-foreground',
+        parsedPrimary.isLight() ? '240 5.9% 10%' : '0 0% 98%',
+      );
+    }
+  } else {
+    document.documentElement.style.removeProperty('--primary-foreground');
+  }
+
   executeUpdateCSSVariables(colorVariables);
 }
 
@@ -189,11 +207,11 @@ function isDarkTheme(theme: string) {
 
 const FONT_FAMILY_MAP: Record<string, string> = {
   inter:
-    "'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif",
+    "'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'Noto Sans', sans-serif",
   roboto:
-    "'Roboto', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif",
+    "'Roboto', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'Noto Sans', sans-serif",
   'system-ui':
-    "system-ui, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif",
+    "system-ui, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'Noto Sans', sans-serif",
 };
 
 /**

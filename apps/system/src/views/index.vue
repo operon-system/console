@@ -78,7 +78,7 @@ function handleTabChange(
           class="gap-1.5"
           @click="notifyShell('success', 'System health status: 100% OK')"
         >
-          <Activity class="size-4 text-emerald-500" />
+          <Activity class="size-4 text-emerald-600 dark:text-emerald-400" />
           Health Check
         </Button>
         <Button
@@ -111,10 +111,12 @@ function handleTabChange(
           <span class="text-xs font-medium text-muted-foreground"
             >IAM Status</span
           >
-          <CheckCircle2 class="size-4 text-emerald-500" />
+          <CheckCircle2 class="size-4 text-emerald-600 dark:text-emerald-400" />
         </div>
         <div class="mt-2 text-2xl font-bold text-foreground">Active</div>
-        <div class="mt-1 text-muted-foreground">Provider: Supabase Auth</div>
+        <div class="mt-1 text-ui-caption text-muted-foreground">
+          Provider: Supabase Auth
+        </div>
       </Card>
 
       <Card
@@ -128,12 +130,12 @@ function handleTabChange(
           <span class="text-xs font-medium text-muted-foreground"
             >Registered Users</span
           >
-          <Users class="size-4 text-blue-500" />
+          <Users class="size-4 text-blue-600 dark:text-blue-400" />
         </div>
         <div class="mt-2 text-2xl font-bold text-foreground">
           Multi-Workspace
         </div>
-        <div class="mt-1 text-muted-foreground">
+        <div class="mt-1 text-ui-caption text-muted-foreground">
           Current: {{ kernel.auth.username || 'Authenticated' }}
         </div>
       </Card>
@@ -149,12 +151,14 @@ function handleTabChange(
           <span class="text-xs font-medium text-muted-foreground"
             >RBAC Roles</span
           >
-          <KeyRound class="size-4 text-amber-500" />
+          <KeyRound class="size-4 text-amber-600 dark:text-amber-400" />
         </div>
-        <div class="mt-2 text-2xl font-bold text-foreground">
+        <div
+          class="mt-2 font-mono text-2xl font-bold text-foreground tabular-nums"
+        >
           {{ kernel.auth.roles.length || 1 }} Roles
         </div>
-        <div class="mt-1 text-muted-foreground">
+        <div class="mt-1 text-ui-caption text-muted-foreground">
           Assigned: {{ kernel.auth.roles.join(', ') || 'superadmin' }}
         </div>
       </Card>
@@ -170,10 +174,12 @@ function handleTabChange(
           <span class="text-xs font-medium text-muted-foreground"
             >Active Plugins</span
           >
-          <Puzzle class="size-4 text-purple-500" />
+          <Puzzle class="size-4 text-purple-600 dark:text-purple-400" />
         </div>
         <div class="mt-2 text-2xl font-bold text-foreground">Modular</div>
-        <div class="mt-1 text-muted-foreground">Decoupled Remote Apps</div>
+        <div class="mt-1 text-ui-caption text-muted-foreground">
+          Decoupled Remote Apps
+        </div>
       </Card>
     </div>
 
@@ -252,7 +258,7 @@ function handleTabChange(
               <ShieldAlert class="size-4 text-primary" />
               <span class="text-sm font-medium capitalize">{{ role }}</span>
             </div>
-            <p class="mt-1 text-muted-foreground">
+            <p class="mt-1 text-ui-caption text-muted-foreground">
               {{
                 role === 'superadmin'
                   ? 'Unrestricted root access'
@@ -284,23 +290,25 @@ function handleTabChange(
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div class="rounded-lg border border-border p-3">
             <div class="flex items-center justify-between">
-              <span class="font-medium text-foreground"
+              <span class="text-ui-label font-medium text-foreground"
                 >@operon/automation</span
               >
               <Badge variant="outline">Installed</Badge>
             </div>
-            <p class="mt-1 text-muted-foreground">
+            <p class="mt-1 text-ui-caption text-muted-foreground">
               Automation mesh and browser control.
             </p>
           </div>
           <div class="rounded-lg border border-border p-3">
             <div class="flex items-center justify-between">
-              <span class="font-medium text-foreground">@operon/system</span>
+              <span class="text-ui-label font-medium text-foreground"
+                >@operon/system</span
+              >
               <Badge variant="outline" class="border-primary text-primary">
                 Current
               </Badge>
             </div>
-            <p class="mt-1 text-muted-foreground">
+            <p class="mt-1 text-ui-caption text-muted-foreground">
               System IAM and administration.
             </p>
           </div>

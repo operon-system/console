@@ -21,7 +21,16 @@ import { cn } from '@operon-core/shared/utils';
 import { Check, Copy, Globe, Star } from '@lucide/vue';
 import { createColumnHelper } from '@tanstack/vue-table';
 
-import { assignees, labels, priorities, statuses } from '../data/data';
+import { $t } from '../../locales';
+import {
+  assignees,
+  getLabelText,
+  getPriorityText,
+  getStatusText,
+  labels,
+  priorities,
+  statuses,
+} from '../data/data';
 import TasksTableRowActions from './tasks-table-row-actions.vue';
 
 const columnHelper = createColumnHelper<DataTableFeatures, Task>();
@@ -58,19 +67,20 @@ function renderLabelBadge(value: string, extraClass?: string) {
       variant: 'outline',
       class: cn('rounded-sm', extraClass, label.badgeClass),
     },
-    () => label.label,
+    () => getLabelText(label.value, label.label),
   );
 }
 
 function renderIconLabel(
-  item: undefined | { icon: Component; label: string },
+  item: undefined | { icon: Component; label: string; value?: string },
   containerClass: string,
   iconClass: string,
+  text?: string,
 ) {
   if (!item) return null;
   return h('div', { class: containerClass }, [
     h(item.icon, { class: iconClass }),
-    h('span', item.label),
+    h('span', text ?? item.label),
   ]);
 }
 
@@ -90,7 +100,7 @@ export function createTaskColumns(
               (table.getIsSomePageRowsSelected() && 'indeterminate'),
             'onUpdate:modelValue': (value: 'indeterminate' | boolean) =>
               table.toggleAllPageRowsSelected(!!value),
-            ariaLabel: 'Select all',
+            ariaLabel: $t('tasks.select_all'),
           }),
         ]),
       cell: ({ row }) =>
@@ -99,7 +109,7 @@ export function createTaskColumns(
             modelValue: row.getIsSelected(),
             'onUpdate:modelValue': (value: 'indeterminate' | boolean) =>
               row.toggleSelected(!!value),
-            ariaLabel: 'Select row',
+            ariaLabel: $t('tasks.select_row'),
           }),
         ]),
       enableSorting: false,
@@ -109,7 +119,7 @@ export function createTaskColumns(
     columnHelper.accessor('id', {
       meta: { class: 'w-[132px] whitespace-nowrap' },
       header: ({ column }) =>
-        h(DataTableColumnHeader, { column, title: 'Task' }),
+        h(DataTableColumnHeader, { column, title: $t('tasks.col_task') }),
       cell: ({ row }) => {
         const id = row.original.id;
         const isCopied = copiedId.value === id;
@@ -120,7 +130,9 @@ export function createTaskColumns(
             'button',
             {
               type: 'button',
-              title: isFav ? 'Unpin favorite' : 'Pin favorite',
+              title: isFav
+                ? $t('tasks.unpin_favorite')
+                : $t('tasks.pin_favorite'),
               class: cn(
                 'hover:bg-muted rounded-sm p-0.5 transition-opacity',
                 isFav ? 'opacity-100' : 'opacity-20 group-hover/row:opacity-80',
@@ -142,15 +154,17 @@ export function createTaskColumns(
             'button',
             {
               type: 'button',
-              title: 'Copy task ID',
+              title: $t('tasks.copy_task_id'),
               class:
-                'group/id text-muted-foreground hover:bg-muted hover:text-foreground inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 font-mono text-xs transition-colors',
+                'group/id text-muted-foreground hover:bg-muted hover:text-foreground inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 font-mono text-xs tabular-nums transition-colors',
               onClick: () => actions.onCopyId(id),
             },
             [
               h('span', id),
               isCopied
-                ? h(Check, { class: 'size-3 text-emerald-500' })
+                ? h(Check, {
+                    class: 'size-3 text-emerald-600 dark:text-emerald-400',
+                  })
                 : h(Copy, {
                     class:
                       'size-3 opacity-0 transition-opacity group-hover/id:opacity-70',
@@ -165,18 +179,18 @@ export function createTaskColumns(
     columnHelper.accessor('title', {
       meta: { class: 'min-w-[280px]' },
       header: ({ column }) =>
-        h(DataTableColumnHeader, { column, title: 'Title' }),
+        h(DataTableColumnHeader, { column, title: $t('tasks.col_title') }),
       cell: ({ row }) =>
         h('div', { class: 'flex items-center gap-2' }, [
           renderLabelBadge(
             row.original.label,
-            'shrink-0 px-1.5 py-0 text-[11px] font-medium',
+            'shrink-0 px-1.5 py-0.5 text-ui-caption font-medium',
           ),
           h(
             'span',
             {
               class:
-                'text-foreground group-hover/row:text-primary max-w-[460px] truncate text-[13px] font-medium transition-colors 2xl:max-w-[680px]',
+                'text-foreground group-hover/row:text-primary max-w-[460px] truncate text-ui-label font-medium transition-colors 2xl:max-w-[680px]',
             },
             row.original.title,
           ),
@@ -199,7 +213,7 @@ export function createTaskColumns(
     columnHelper.accessor('label', {
       meta: { class: 'w-[100px]' },
       header: ({ column }) =>
-        h(DataTableColumnHeader, { column, title: 'Label' }),
+        h(DataTableColumnHeader, { column, title: $t('tasks.col_label') }),
       cell: ({ row }) => renderLabelBadge(row.original.label, 'text-xs'),
       filterFn: includesFilterFn,
     }),
@@ -207,7 +221,7 @@ export function createTaskColumns(
     columnHelper.accessor('status', {
       meta: { class: 'w-[136px]' },
       header: ({ column }) =>
-        h(DataTableColumnHeader, { column, title: 'Status' }),
+        h(DataTableColumnHeader, { column, title: $t('tasks.col_status') }),
       cell: ({ row }) => {
         const status = statusMap.get(row.getValue('status'));
         return renderIconLabel(
@@ -217,6 +231,7 @@ export function createTaskColumns(
             status?.pillClass,
           ),
           'size-3 shrink-0',
+          status ? getStatusText(status.value, status.label) : undefined,
         );
       },
       filterFn: includesFilterFn,
@@ -225,7 +240,7 @@ export function createTaskColumns(
     columnHelper.accessor('priority', {
       meta: { class: 'w-[110px]' },
       header: ({ column }) =>
-        h(DataTableColumnHeader, { column, title: 'Priority' }),
+        h(DataTableColumnHeader, { column, title: $t('tasks.col_priority') }),
       cell: ({ row }) => {
         const priority = priorityMap.get(row.getValue('priority'));
         return renderIconLabel(
@@ -235,6 +250,9 @@ export function createTaskColumns(
             priority?.textClass,
           ),
           'size-3.5 shrink-0',
+          priority
+            ? getPriorityText(priority.value, priority.label)
+            : undefined,
         );
       },
       sortFn: (rowA, rowB) => {
@@ -248,7 +266,7 @@ export function createTaskColumns(
     columnHelper.accessor('assignee', {
       meta: { class: 'w-[152px]' },
       header: ({ column }) =>
-        h(DataTableColumnHeader, { column, title: 'Assignee' }),
+        h(DataTableColumnHeader, { column, title: $t('tasks.col_assignee') }),
       cell: ({ row }) => {
         const person = assigneeMap.get(row.original.assignee);
         if (!person) return null;
@@ -260,7 +278,7 @@ export function createTaskColumns(
             class: 'inline-flex items-center gap-2',
           },
           [
-            h(Avatar, { class: 'size-5 text-[10px]' }, () =>
+            h(Avatar, { class: 'size-5 text-2xs' }, () =>
               h(
                 AvatarFallback,
                 { class: cn('font-semibold', person.avatarClass) },
@@ -284,14 +302,14 @@ export function createTaskColumns(
       id: 'browserId',
       meta: { class: 'w-[168px]' },
       header: ({ column }) =>
-        h(DataTableColumnHeader, { column, title: 'Browser' }),
+        h(DataTableColumnHeader, { column, title: $t('tasks.col_browser') }),
       cell: ({ row }) => {
         const name = row.original.browserName || row.original.browserId;
         if (!name) {
           return h(
             'span',
             { class: 'text-muted-foreground/60 text-xs italic' },
-            'Unassigned',
+            $t('tasks.unassigned'),
           );
         }
         return h(
@@ -313,7 +331,7 @@ export function createTaskColumns(
     columnHelper.accessor('progress', {
       meta: { class: 'w-[128px]' },
       header: ({ column }) =>
-        h(DataTableColumnHeader, { column, title: 'Progress' }),
+        h(DataTableColumnHeader, { column, title: $t('tasks.col_progress') }),
       cell: ({ row }) => {
         const val = row.original.progress;
         return h('div', { class: 'flex items-center gap-2' }, [
@@ -330,11 +348,11 @@ export function createTaskColumns(
     }),
 
     columnHelper.accessor('updatedAt', {
-      meta: { class: 'w-[100px] text-right', label: 'Updated' },
+      meta: { class: 'w-[100px] text-right', label: $t('tasks.col_updated') },
       header: ({ column }) =>
         h(DataTableColumnHeader, {
           column,
-          title: 'Updated',
+          title: $t('tasks.col_updated'),
           class: 'justify-end text-right',
         }),
       cell: ({ row }) =>

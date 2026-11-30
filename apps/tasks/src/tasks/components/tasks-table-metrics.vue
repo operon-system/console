@@ -12,6 +12,8 @@ import { cn } from '@operon-core/shared/utils';
 
 import { CheckCircle2, Flame, Layers, Timer } from '@lucide/vue';
 
+import { $t } from '../../locales';
+
 interface TasksTableMetricsProps {
   metrics: {
     completionRate: number;
@@ -46,43 +48,49 @@ function sharePercent(count: number): number {
     : 0;
 }
 
-const metricCards: MetricCardConfig[] = [
+const metricCards = computed<MetricCardConfig[]>(() => [
   {
     key: 'all',
-    label: 'All Issues',
+    label: $t('tasks.metric_all_label'),
     icon: Layers,
     iconClass: 'text-muted-foreground',
     activeClass: 'border-foreground/25 after:bg-primary shadow-2xs',
     value: () => props.metrics.total,
-    subtext: () => 'Active queue',
+    subtext: () => $t('tasks.metric_all_sub'),
   },
   {
     key: 'in-progress',
-    label: 'In Progress',
+    label: $t('tasks.metric_in_progress_label'),
     icon: Timer,
-    iconClass: 'text-sky-500',
+    iconClass: 'text-sky-600 dark:text-sky-400',
     activeClass: 'border-sky-500/40 shadow-2xs after:bg-sky-500',
     columnId: 'status',
     filterValue: 'in progress',
     value: () => props.metrics.inProgress,
-    subtext: () => `${sharePercent(props.metrics.inProgress)}% of total`,
+    subtext: () =>
+      $t('tasks.metric_in_progress_sub', {
+        percent: sharePercent(props.metrics.inProgress),
+      }),
   },
   {
     key: 'high',
-    label: 'High Priority',
+    label: $t('tasks.metric_high_label'),
     icon: Flame,
-    iconClass: 'text-rose-500',
+    iconClass: 'text-rose-600 dark:text-rose-400',
     activeClass: 'border-rose-500/40 shadow-2xs after:bg-rose-500',
     columnId: 'priority',
     filterValue: 'high',
     value: () => props.metrics.highPriority,
-    subtext: () => `${sharePercent(props.metrics.highPriority)}% urgent`,
+    subtext: () =>
+      $t('tasks.metric_high_sub', {
+        percent: sharePercent(props.metrics.highPriority),
+      }),
   },
   {
     key: 'done',
-    label: 'Completed',
+    label: $t('tasks.metric_done_label'),
     icon: CheckCircle2,
-    iconClass: 'text-emerald-500',
+    iconClass: 'text-emerald-600 dark:text-emerald-400',
     activeClass: 'border-emerald-500/40 shadow-2xs after:bg-emerald-500',
     columnId: 'status',
     filterValue: 'done',
@@ -90,7 +98,7 @@ const metricCards: MetricCardConfig[] = [
     value: () => `${props.metrics.completionRate}%`,
     subtext: () => `${props.metrics.done}/${props.metrics.total}`,
   },
-];
+]);
 
 const activeFilterKey = computed(() => {
   const filters = props.table.atoms.columnFilters.get();
@@ -98,7 +106,7 @@ const activeFilterKey = computed(() => {
   const first = filters.length === 1 ? filters[0] : undefined;
   if (first) {
     const val = Array.isArray(first.value) ? first.value : [];
-    const matched = metricCards.find(
+    const matched = metricCards.value.find(
       (c) =>
         c.columnId === first.id && val.length === 1 && val[0] === c.filterValue,
     );
@@ -149,7 +157,7 @@ function applyPreset(card: MetricCardConfig) {
         "
       >
         <span
-          class="text-foreground font-mono text-xl font-semibold tracking-tight"
+          class="text-foreground font-mono text-xl font-semibold tracking-tight tabular-nums"
         >
           {{ card.value() }}
         </span>
@@ -162,12 +170,15 @@ function applyPreset(card: MetricCardConfig) {
             class="h-1.5 max-w-16"
           />
           <span
-            class="text-muted-foreground font-mono text-[11px] whitespace-nowrap"
+            class="text-muted-foreground font-mono text-ui-caption whitespace-nowrap tabular-nums"
           >
             {{ card.subtext() }}
           </span>
         </div>
-        <span v-else class="text-muted-foreground font-mono text-[11px]">
+        <span
+          v-else
+          class="text-muted-foreground font-mono text-ui-caption tabular-nums"
+        >
           {{ card.subtext() }}
         </span>
       </div>

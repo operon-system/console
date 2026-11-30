@@ -73,8 +73,8 @@ function handleNotify() {
             variant="outline"
             :class="
               isCloud
-                ? 'border-emerald-500/30 text-emerald-500 bg-emerald-500/10'
-                : 'border-zinc-500/30 text-zinc-400 bg-zinc-500/10'
+                ? 'border-emerald-500/30 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10'
+                : 'border-border text-muted-foreground bg-muted/50'
             "
             class="text-xs px-2 py-0.5"
           >
@@ -137,7 +137,9 @@ function handleNotify() {
             class="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
           >
             <div class="flex items-start gap-3">
-              <WifiOff class="size-6 text-amber-500 shrink-0 mt-0.5" />
+              <WifiOff
+                class="size-6 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"
+              />
               <div>
                 <h3 class="text-base text-foreground">Operon Offline</h3>
                 <p class="text-sm text-muted-foreground mt-1">
@@ -146,7 +148,7 @@ function handleNotify() {
                 </p>
                 <p
                   v-if="daemon.error.value"
-                  class="text-xs text-amber-500/90 mt-1.5"
+                  class="text-xs text-amber-600 dark:text-amber-400 mt-1.5"
                 >
                   Last probe: {{ daemon.error.value }}
                 </p>
@@ -217,12 +219,16 @@ function handleNotify() {
           class="md:col-span-2 flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/5 px-4 py-3"
         >
           <div class="flex items-center gap-2.5">
-            <CheckCircle2 class="size-4 text-emerald-500" />
-            <span class="font-medium text-foreground"> Operon Connected </span>
+            <CheckCircle2
+              class="size-4 text-emerald-600 dark:text-emerald-400"
+            />
+            <span class="text-ui-label font-medium text-foreground">
+              Operon Connected
+            </span>
             <Badge
               v-if="daemon.health.value?.version"
               variant="secondary"
-              class="text-[11px]"
+              class="font-mono text-ui-caption tabular-nums"
             >
               v{{ daemon.health.value.version }}
             </Badge>
@@ -244,7 +250,9 @@ function handleNotify() {
         <div class="rounded-xl border border-border bg-card p-5 shadow-xs">
           <div class="flex items-center justify-between pb-3">
             <h3 class="text-sm text-foreground">Kernel Context</h3>
-            <CheckCircle2 class="size-4 text-emerald-500" />
+            <CheckCircle2
+              class="size-4 text-emerald-600 dark:text-emerald-400"
+            />
           </div>
           <div class="flex flex-col gap-2 text-muted-foreground">
             <div class="flex justify-between py-1 border-b border-border/30">
@@ -262,7 +270,11 @@ function handleNotify() {
             <div class="flex justify-between py-1 border-b border-border/30">
               <span>Cloud Auth:</span>
               <span
-                :class="isCloud ? 'text-emerald-500' : 'text-zinc-400'"
+                :class="
+                  isCloud
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : 'text-muted-foreground'
+                "
                 class="font-medium"
               >
                 {{ isCloud ? 'Authenticated' : 'Offline / Local' }}

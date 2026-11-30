@@ -249,7 +249,7 @@ const isBuiltinSlogan = computed(() => {
           </slot>
           <div
             v-if="pageTitle"
-            class="text-1xl mt-6 font-sans text-foreground lg:text-2xl"
+            class="mt-6 font-sans text-xl text-foreground lg:text-2xl"
           >
             {{ pageTitle }}
           </div>

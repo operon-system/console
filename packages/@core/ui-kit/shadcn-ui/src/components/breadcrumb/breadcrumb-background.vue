@@ -26,6 +26,7 @@ function handleClick(index: number, path?: string) {
       >
         <li>
           <a
+            class="text-ui-label"
             href="javascript:void 0"
             @click.stop="handleClick(index, item.path)"
           >
@@ -56,7 +57,7 @@ li {
 }
 
 li a {
-  @apply bg-accent text-muted-foreground relative mr-9 flex h-7 items-center py-0 pr-2 pl-1.25 text-[13px];
+  @apply bg-accent text-muted-foreground relative mr-9 flex h-7 items-center py-0 pr-2 pl-1.25;
 }
 
 li a > span {

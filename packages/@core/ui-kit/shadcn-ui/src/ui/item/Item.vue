@@ -1,18 +1,27 @@
 <script setup lang="ts">
-import type { PrimitiveProps } from "reka-ui"
-import type { HTMLAttributes } from "vue"
-import type { ItemVariants } from "."
-import { cn } from "cn"
-import { Primitive } from "reka-ui"
-import { itemVariants } from "."
+import type { PrimitiveProps } from 'reka-ui';
 
-const props = withDefaults(defineProps<PrimitiveProps & {
-  class?: HTMLAttributes["class"]
-  variant?: ItemVariants["variant"]
-  size?: ItemVariants["size"]
-}>(), {
-  as: "div",
-})
+import type { HTMLAttributes } from 'vue';
+
+import type { ItemVariants } from './variants';
+
+import { cn } from 'cn';
+import { Primitive } from 'reka-ui';
+
+import { itemVariants } from './variants';
+
+const props = withDefaults(
+  defineProps<
+    PrimitiveProps & {
+      class?: HTMLAttributes['class'];
+      variant?: ItemVariants['variant'];
+      size?: ItemVariants['size'];
+    }
+  >(),
+  {
+    as: 'div',
+  },
+);
 </script>
 
 <template>
@@ -24,6 +33,6 @@ const props = withDefaults(defineProps<PrimitiveProps & {
     :as-child="asChild"
     :class="cn(itemVariants({ variant, size }), props.class)"
   >
-    <slot />
+    <slot></slot>
   </Primitive>
 </template>

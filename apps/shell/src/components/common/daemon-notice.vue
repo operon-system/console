@@ -43,7 +43,7 @@ async function copyCommand() {
       class="border-amber-500/40 bg-background/95 shadow-lg backdrop-blur"
       @click="minimized = false"
     >
-      <WifiOff class="size-3.5 mr-1.5 text-amber-500" />
+      <WifiOff class="size-3.5 mr-1.5 text-amber-600 dark:text-amber-400" />
       {{ $t('page.daemon.offlinePill') }}
     </Button>
 
@@ -54,7 +54,9 @@ async function copyCommand() {
       <CardContent class="p-4">
         <div class="flex items-start justify-between gap-3">
           <div class="flex items-start gap-2.5">
-            <WifiOff class="size-5 text-amber-500 shrink-0 mt-0.5" />
+            <WifiOff
+              class="size-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"
+            />
             <div>
               <h4 class="text-sm text-foreground">
                 {{ $t('page.daemon.title') }}

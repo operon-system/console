@@ -21,6 +21,8 @@
 @source '../../../tasks/';
 @source '../../../node_modules/.pnpm/@operon+vue-ui*/**/*.mjs';
 @source '../../../../lib/packages/vue-ui/src/**/*.{vue,ts}';
+@source not '../../../apps/**/__tests__/**';
+@source not '../../../packages/**/__tests__/**';
 
 /* Dark mode uses .dark class selector, not prefers-color-scheme */
 @custom-variant dark (&:is(.dark *));
@@ -87,7 +89,7 @@
     sans-serif
   );
   --font-mono: var(
-    --font-mono,
+    --font-family-mono,
     'JetBrains Mono',
     'Fira Code',
     ui-monospace,
@@ -379,13 +381,13 @@
   html {
     --operon-viewport-height: 100vh;
 
-    @apply bg-background font-sans text-foreground;
+    @apply antialiased bg-background font-sans text-foreground;
 
     scroll-behavior: smooth;
     font-size: var(--font-size-base, 16px);
     font-variation-settings: normal;
     font-synthesis-weight: none;
-    line-height: 1.15;
+    line-height: 1.5;
     text-rendering: optimizelegibility;
     text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
@@ -736,31 +738,5 @@ html.grayscale-mode {
     --tw-ring-color: hsl(var(--ring) / 65%);
     --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0 1px
       var(--tw-ring-color, hsl(var(--ring) / 65%)) !important;
-  }
-
-  /* SSOT Built-in Theme Synchronization for Lucide Icon Badges & Standalone Icons */
-  :is(.bg-muted, [class*='bg-muted/50'], [class*='bg-muted/40']):not(
-      button,
-      [role='button'],
-      a
-    ):has(> svg.lucide:only-child) {
-    color: hsl(var(--primary));
-    background-color: hsl(var(--primary) / 10%);
-  }
-
-  :is(.bg-muted, [class*='bg-muted/50'], [class*='bg-muted/40']):not(
-      button,
-      [role='button'],
-      a
-    ):has(> svg.lucide:only-child)
-    > svg.lucide {
-    color: hsl(var(--primary));
-  }
-
-  :not(button, [role='button'], a, label)
-    > svg.lucide:is(.text-muted-foreground, .text-foreground):not(
-      :has(~ input)
-    ) {
-    color: hsl(var(--primary));
   }
 }

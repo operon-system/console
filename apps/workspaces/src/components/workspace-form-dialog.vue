@@ -162,7 +162,7 @@ async function handleSaveForm() {
             class="text-xs"
             @input="handleSlugInput"
           />
-          <p class="text-[11px] text-muted-foreground">
+          <p class="text-ui-caption text-muted-foreground">
             {{ $t('workspaces.slug_hint') }}
           </p>
         </div>

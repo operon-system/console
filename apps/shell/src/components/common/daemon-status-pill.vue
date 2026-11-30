@@ -1,7 +1,10 @@
 <script lang="ts" setup>
-import { Button } from '@operon-core/shadcn-ui';
+import { computed } from 'vue';
+import { useRouter } from 'vue-router';
 
-import { Settings } from '@lucide/vue';
+import { useDaemonHeartbeat } from '@operon/kernel';
+
+import { Button } from '@operon-core/shadcn-ui';
 
 import { $t } from '#/locales';
 
@@ -11,8 +14,44 @@ const props = withDefaults(defineProps<{ collapsed?: boolean }>(), {
   collapsed: false,
 });
 
-function openSettings() {
-  window.dispatchEvent(new CustomEvent('open-preferences'));
+const router = useRouter();
+const daemon = useDaemonHeartbeat({ intervalMs: 5000 });
+
+const statusLabel = computed(() => {
+  switch (daemon.status.value) {
+    case 'healthy': {
+      return $t('page.overview.daemonHealthy');
+    }
+    case 'checking': {
+      return $t('page.overview.daemonChecking');
+    }
+    default: {
+      return $t('page.overview.daemonOffline');
+    }
+  }
+});
+
+const dotClass = computed(() => {
+  switch (daemon.status.value) {
+    case 'healthy': {
+      return 'bg-emerald-600 dark:bg-emerald-400';
+    }
+    case 'checking': {
+      return 'bg-muted-foreground animate-pulse';
+    }
+    default: {
+      return 'bg-amber-600 dark:bg-amber-400';
+    }
+  }
+});
+
+function handleClick() {
+  if (daemon.status.value === 'healthy') {
+    void daemon.checkNow();
+    return;
+  }
+  void daemon.checkNow();
+  void router.push('/dashboard/overview');
 }
 </script>
 
@@ -22,14 +61,18 @@ function openSettings() {
       type="button"
       variant="ghost"
       :size="props.collapsed ? 'icon' : 'sm'"
-      :title="$t('preferences.settingsTitle')"
-      class="w-full gap-2.5 text-muted-foreground hover:bg-accent/60 hover:text-foreground"
+      :title="`${$t('page.overview.daemonStatus')}: ${statusLabel}`"
+      class="w-full gap-2.5 text-ui-caption text-muted-foreground hover:bg-accent/60 hover:text-foreground"
       :class="props.collapsed ? 'justify-center px-0' : 'justify-start px-2'"
-      @click="openSettings"
+      @click="handleClick"
     >
-      <Settings class="size-4 shrink-0" />
+      <span
+        class="size-2 shrink-0 rounded-full"
+        :class="dotClass"
+        aria-hidden="true"
+      ></span>
       <span v-if="!props.collapsed" class="truncate font-medium">
-        {{ $t('preferences.settingsTitle') }}
+        {{ statusLabel }}
       </span>
     </Button>
   </div>

@@ -72,7 +72,7 @@ async function copyTaskId(id: string) {
   copyTimer = setTimeout(() => {
     copiedId.value = null;
   }, 1500);
-  kernel.events.notify('info', `Copied ${id} to clipboard`);
+  kernel.events.notify('info', $t('tasks.toast_copied_id', { id }));
 }
 
 function downloadBlob(filename: string, content: string, mime: string) {
@@ -87,7 +87,10 @@ function downloadBlob(filename: string, content: string, mime: string) {
 
 function handleExportCsv(rows: Task[]) {
   downloadBlob('operon-tasks.csv', tasksToCsv(rows), 'text/csv;charset=utf-8;');
-  kernel.events.notify('success', `Exported ${rows.length} task(s) to CSV`);
+  kernel.events.notify(
+    'success',
+    $t('tasks.toast_exported_csv', { count: rows.length }),
+  );
 }
 
 function handleExportJson(rows: Task[]) {
@@ -96,7 +99,10 @@ function handleExportJson(rows: Task[]) {
     JSON.stringify(rows, null, 2),
     'application/json;charset=utf-8;',
   );
-  kernel.events.notify('success', `Exported ${rows.length} task(s) to JSON`);
+  kernel.events.notify(
+    'success',
+    $t('tasks.toast_exported_json', { count: rows.length }),
+  );
 }
 
 onMounted(() => {
@@ -122,27 +128,39 @@ watch(
 async function handleCreate(draft: TaskDraft) {
   try {
     const created = await store.createTaskPersisted(draft);
-    kernel.events.notify('success', `Created ${created.id}: ${created.title}`);
+    kernel.events.notify(
+      'success',
+      $t('tasks.toast_created', { id: created.id, title: created.title }),
+    );
   } catch (error: any) {
-    kernel.events.notify('error', error?.message || 'Failed to create task');
+    kernel.events.notify(
+      'error',
+      error?.message || $t('tasks.toast_create_failed'),
+    );
   }
 }
 
 async function handleSave(id: string, draft: TaskDraft) {
   try {
     await store.updateTaskPersisted(id, draft);
-    kernel.events.notify('success', `Saved changes to ${id}`);
+    kernel.events.notify('success', $t('tasks.toast_saved', { id }));
   } catch (error: any) {
-    kernel.events.notify('error', error?.message || 'Failed to update task');
+    kernel.events.notify(
+      'error',
+      error?.message || $t('tasks.toast_update_failed'),
+    );
   }
 }
 
 async function handleDeleteSingle(id: string) {
   try {
     await store.deleteTasksPersisted([id]);
-    kernel.events.notify('info', `Deleted ${id}`);
+    kernel.events.notify('info', $t('tasks.toast_deleted', { id }));
   } catch (error: any) {
-    kernel.events.notify('error', error?.message || 'Failed to delete task');
+    kernel.events.notify(
+      'error',
+      error?.message || $t('tasks.toast_delete_failed'),
+    );
   }
 }
 
@@ -156,9 +174,15 @@ async function handleBulkUpdate(
   if (ids.length === 0) return;
   try {
     const updated = await store.bulkUpdatePersisted(ids, patch);
-    kernel.events.notify('success', `Updated ${updated} selected task(s)`);
+    kernel.events.notify(
+      'success',
+      $t('tasks.toast_bulk_updated', { count: updated }),
+    );
   } catch (error: any) {
-    kernel.events.notify('error', error?.message || 'Failed to update tasks');
+    kernel.events.notify(
+      'error',
+      error?.message || $t('tasks.toast_updates_failed'),
+    );
   }
 }
 
@@ -171,9 +195,15 @@ async function handleBulkDelete(
   try {
     const deleted = await store.deleteTasksPersisted(ids);
     clearSelection();
-    kernel.events.notify('info', `Deleted ${deleted} task(s)`);
+    kernel.events.notify(
+      'info',
+      $t('tasks.toast_bulk_deleted', { count: deleted }),
+    );
   } catch (error: any) {
-    kernel.events.notify('error', error?.message || 'Failed to delete tasks');
+    kernel.events.notify(
+      'error',
+      error?.message || $t('tasks.toast_deletes_failed'),
+    );
   }
 }
 
@@ -183,7 +213,7 @@ function handleReset() {
   } else {
     store.resetTasks();
   }
-  kernel.events.notify('info', 'Tasks synced to workspace baseline');
+  kernel.events.notify('info', $t('tasks.toast_reset_synced'));
 }
 
 const columns = createTaskColumns(
@@ -193,11 +223,15 @@ const columns = createTaskColumns(
     onDuplicate: async (id) => {
       try {
         const copy = await store.duplicateTaskPersisted(id);
-        if (copy) kernel.events.notify('success', `Duplicated as ${copy.id}`);
+        if (copy)
+          kernel.events.notify(
+            'success',
+            $t('tasks.toast_duplicated', { id: copy.id }),
+          );
       } catch (error: any) {
         kernel.events.notify(
           'error',
-          error?.message || 'Failed to duplicate task',
+          error?.message || $t('tasks.toast_duplicate_failed'),
         );
       }
     },
@@ -206,23 +240,28 @@ const columns = createTaskColumns(
         const pinned = await store.toggleFavoritePersisted(id);
         kernel.events.notify(
           'info',
-          pinned ? `Pinned ${id} to favorites` : `Unpinned ${id}`,
+          pinned
+            ? $t('tasks.toast_pinned', { id })
+            : $t('tasks.toast_unpinned', { id }),
         );
       } catch (error: any) {
         kernel.events.notify(
           'error',
-          error?.message || 'Failed to update favorite',
+          error?.message || $t('tasks.toast_favorite_failed'),
         );
       }
     },
     onQuickUpdate: async (id, patch) => {
       try {
         await store.bulkUpdatePersisted([id], patch);
-        kernel.events.notify('success', `Updated ${id}`);
+        kernel.events.notify(
+          'success',
+          $t('tasks.toast_quick_updated', { id }),
+        );
       } catch (error: any) {
         kernel.events.notify(
           'error',
-          error?.message || 'Failed to update task',
+          error?.message || $t('tasks.toast_update_failed'),
         );
       }
     },
@@ -304,9 +343,9 @@ const columns = createTaskColumns(
             <EmptyMedia variant="icon">
               <SearchX class="text-muted-foreground size-5" />
             </EmptyMedia>
-            <EmptyTitle>No matching tasks</EmptyTitle>
+            <EmptyTitle>{{ $t('tasks.empty_title') }}</EmptyTitle>
             <EmptyDescription>
-              No tasks match your current search or filter criteria.
+              {{ $t('tasks.empty_description') }}
             </EmptyDescription>
           </EmptyHeader>
           <Button
@@ -315,7 +354,7 @@ const columns = createTaskColumns(
             class="mt-4"
             @click="resetFilters"
           >
-            Clear all filters
+            {{ $t('common.table.clearAllFilters') }}
           </Button>
         </Empty>
       </template>

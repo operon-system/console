@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { DataTableSortableColumn } from './types';
 
+import { $t } from '@operon/locales';
+
 import {
   Button,
   DropdownMenu,
@@ -55,11 +57,11 @@ defineProps<DataTableColumnHeaderProps>();
         <DropdownMenuGroup>
           <DropdownMenuItem @click="column.toggleSorting(false)">
             <ArrowUp class="text-muted-foreground/70 mr-2 size-3.5" />
-            Asc
+            {{ $t('common.table.asc') }}
           </DropdownMenuItem>
           <DropdownMenuItem @click="column.toggleSorting(true)">
             <ArrowDown class="text-muted-foreground/70 mr-2 size-3.5" />
-            Desc
+            {{ $t('common.table.desc') }}
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <template v-if="column.getCanHide()">
@@ -67,7 +69,7 @@ defineProps<DataTableColumnHeaderProps>();
           <DropdownMenuGroup>
             <DropdownMenuItem @click="column.toggleVisibility(false)">
               <EyeOff class="text-muted-foreground/70 mr-2 size-3.5" />
-              Hide
+              {{ $t('common.table.hide') }}
             </DropdownMenuItem>
           </DropdownMenuGroup>
         </template>

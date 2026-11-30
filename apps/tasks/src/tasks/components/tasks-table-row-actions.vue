@@ -25,7 +25,15 @@ import {
 
 import { Copy, MoreHorizontal, Pencil, Star, Trash2 } from '@lucide/vue';
 
-import { labels, priorities, statuses } from '../data/data';
+import { $t } from '../../locales';
+import {
+  getLabelText,
+  getPriorityText,
+  getStatusText,
+  labels,
+  priorities,
+  statuses,
+} from '../data/data';
 import { taskSchema } from '../data/schema';
 
 export interface RowActionCallbacks {
@@ -60,18 +68,18 @@ const task = computed(() => taskSchema.parse(props.row.original));
         class="data-[state=open]:bg-muted flex size-8 p-0"
       >
         <MoreHorizontal class="size-4" />
-        <span class="sr-only">Open menu</span>
+        <span class="sr-only">{{ $t('tasks.action_open_menu') }}</span>
       </Button>
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end" class="w-[180px]">
       <DropdownMenuGroup>
         <DropdownMenuItem @select="actions.onInspect(task)">
           <Pencil class="text-muted-foreground mr-2 size-3.5" />
-          Inspect & Edit
+          {{ $t('tasks.action_inspect_edit') }}
         </DropdownMenuItem>
         <DropdownMenuItem @select="actions.onDuplicate(task.id)">
           <Copy class="text-muted-foreground mr-2 size-3.5" />
-          Duplicate
+          {{ $t('tasks.action_duplicate') }}
         </DropdownMenuItem>
         <DropdownMenuItem @select="actions.onToggleFavorite(task.id)">
           <Star
@@ -82,7 +90,11 @@ const task = computed(() => taskSchema.parse(props.row.original));
                 : 'text-muted-foreground'
             "
           />
-          {{ task.favorite ? 'Unpin favorite' : 'Pin favorite' }}
+          {{
+            task.favorite
+              ? $t('tasks.unpin_favorite')
+              : $t('tasks.pin_favorite')
+          }}
         </DropdownMenuItem>
       </DropdownMenuGroup>
 
@@ -90,7 +102,9 @@ const task = computed(() => taskSchema.parse(props.row.original));
 
       <DropdownMenuGroup>
         <DropdownMenuSub>
-          <DropdownMenuSubTrigger>Status</DropdownMenuSubTrigger>
+          <DropdownMenuSubTrigger>
+            {{ $t('tasks.col_status') }}
+          </DropdownMenuSubTrigger>
           <DropdownMenuSubContent>
             <DropdownMenuRadioGroup
               :model-value="task.status"
@@ -103,14 +117,16 @@ const task = computed(() => taskSchema.parse(props.row.original));
                 :key="status.value"
                 :value="status.value"
               >
-                {{ status.label }}
+                {{ getStatusText(status.value, status.label) }}
               </DropdownMenuRadioItem>
             </DropdownMenuRadioGroup>
           </DropdownMenuSubContent>
         </DropdownMenuSub>
 
         <DropdownMenuSub>
-          <DropdownMenuSubTrigger>Priority</DropdownMenuSubTrigger>
+          <DropdownMenuSubTrigger>
+            {{ $t('tasks.col_priority') }}
+          </DropdownMenuSubTrigger>
           <DropdownMenuSubContent>
             <DropdownMenuRadioGroup
               :model-value="task.priority"
@@ -124,14 +140,16 @@ const task = computed(() => taskSchema.parse(props.row.original));
                 :key="priority.value"
                 :value="priority.value"
               >
-                {{ priority.label }}
+                {{ getPriorityText(priority.value, priority.label) }}
               </DropdownMenuRadioItem>
             </DropdownMenuRadioGroup>
           </DropdownMenuSubContent>
         </DropdownMenuSub>
 
         <DropdownMenuSub>
-          <DropdownMenuSubTrigger>Label</DropdownMenuSubTrigger>
+          <DropdownMenuSubTrigger>
+            {{ $t('tasks.col_label') }}
+          </DropdownMenuSubTrigger>
           <DropdownMenuSubContent>
             <DropdownMenuRadioGroup
               :model-value="task.label"
@@ -144,7 +162,7 @@ const task = computed(() => taskSchema.parse(props.row.original));
                 :key="label.value"
                 :value="label.value"
               >
-                {{ label.label }}
+                {{ getLabelText(label.value, label.label) }}
               </DropdownMenuRadioItem>
             </DropdownMenuRadioGroup>
           </DropdownMenuSubContent>
@@ -155,11 +173,11 @@ const task = computed(() => taskSchema.parse(props.row.original));
 
       <DropdownMenuGroup>
         <DropdownMenuItem
-          class="text-rose-500 focus:text-rose-500"
+          class="text-rose-600 focus:text-rose-600 dark:text-rose-400 dark:focus:text-rose-400"
           @select="actions.onDelete(task.id)"
         >
           <Trash2 class="mr-2 size-3.5" />
-          Delete
+          {{ $t('common.delete') }}
           <DropdownMenuShortcut>⌘⌫</DropdownMenuShortcut>
         </DropdownMenuItem>
       </DropdownMenuGroup>
