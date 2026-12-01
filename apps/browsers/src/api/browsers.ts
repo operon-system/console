@@ -15,9 +15,67 @@ export interface FingerprintConfig {
   webrtcMode?: null | string;
 }
 
+export interface BrowserPresetItem {
+  browserBrand: string;
+  deviceMemoryGb: number;
+  devicePixelRatio: number;
+  hardwareConcurrency: number;
+  id: string;
+  label: string;
+  osPlatform: string;
+  osVersion: string;
+  screenHeight: number;
+  screenWidth: number;
+  secChUa: string;
+  secChUaMobile: boolean;
+  secChUaPlatform: string;
+  userAgent: string;
+}
+
+export interface PortableCookieRecord {
+  domain: string;
+  expires?: null | number;
+  httpOnly: boolean;
+  name: string;
+  path: string;
+  sameSite?: null | string;
+  secure: boolean;
+  value: string;
+}
+
+export interface ExportCookiesResult {
+  browserId: string;
+  content: string;
+  cookies: PortableCookieRecord[];
+  count: number;
+  format: 'json' | 'netscape';
+}
+
+export interface ImportCookiesInput {
+  content?: string;
+  cookies?: PortableCookieRecord[];
+  format?: 'json' | 'netscape';
+}
+
+export interface ImportCookiesResult {
+  browserId: string;
+  imported: number;
+  success: boolean;
+}
+
+export interface SyncSnapshotResult {
+  browserId: string;
+  direction: string;
+  message: string;
+  storageHash?: null | string;
+  success: boolean;
+}
+
 export interface BrowserProfileRecord {
+  cloudSyncedAt?: null | string;
   createdAt: string;
   debuggingPort?: null | number;
+  deletedAt?: null | string;
   diskSizeBytes?: null | number;
   extensions: string[];
   fingerprintConfig: FingerprintConfig;
@@ -28,8 +86,12 @@ export interface BrowserProfileRecord {
   name: string;
   pid?: null | number;
   proxy?: null | string;
+  proxyForwardPort?: null | number;
+  proxyId?: null | string;
   source?: 'cloud' | 'local';
   startupFlags: string[];
+  startupUrls?: string[];
+  storageHash?: null | string;
   tags: string[];
   workspaceId: string;
   timezone?: null | string;
@@ -57,8 +119,11 @@ export interface CreateBrowserInput {
   groupName?: string;
   id?: string;
   name: string;
+  preset?: string;
   proxy?: string;
+  proxyId?: string;
   startupFlags?: string[];
+  startupUrls?: string[];
   tags?: string[];
   workspaceId?: string;
   timezone?: string;
@@ -77,8 +142,11 @@ export interface PatchBrowserPatch {
   fingerprintConfig?: FingerprintConfig;
   groupName?: null | string;
   name?: string;
+  preset?: string;
   proxy?: null | string;
+  proxyId?: null | string;
   startupFlags?: string[];
+  startupUrls?: string[];
   tags?: string[];
   timezone?: null | string;
   userAgent?: null | string;
@@ -94,6 +162,8 @@ export interface StartSessionInput {
   headless?: boolean;
   proxy?: string;
   startUrl?: string;
+  startupUrls?: string[];
+  viewport?: number[];
 }
 
 export interface StartSessionResult {
@@ -101,6 +171,7 @@ export interface StartSessionResult {
   debuggingPort?: null | number;
   message: string;
   pid?: null | number;
+  proxyForwardPort?: null | number;
   status: string;
   userDataDir?: null | string;
   wsUrl?: null | string;
@@ -305,10 +376,75 @@ export function createBrowserApi(api: KernelApiContext) {
         method: 'POST',
       }),
 
-    remove: (id: string, force = false) =>
+    remove: (id: string, force = false, permanent = false) =>
       api.localDaemonFetch<DeleteBrowserResult>(
-        `/api/v1/browsers/${encodeURIComponent(id)}?force=${force}`,
+        `/api/v1/browsers/${encodeURIComponent(id)}?force=${force}${permanent ? '&permanent=true' : ''}`,
         { method: 'DELETE' },
+      ),
+
+    listPresets: () =>
+      api.localDaemonFetch<BrowserPresetItem[]>('/api/v1/browsers/presets'),
+
+    listTrash: (
+      params: { scope?: 'all' | 'workspace'; workspaceId?: string } = {},
+    ) => {
+      const qs = new URLSearchParams();
+      if (params.scope) qs.set('scope', params.scope);
+      if (params.workspaceId) qs.set('workspaceId', params.workspaceId);
+      const suffix = qs.toString() ? `?${qs.toString()}` : '';
+      return api.localDaemonFetch<BrowserProfileRecord[]>(
+        `/api/v1/browsers/trash${suffix}`,
+      );
+    },
+
+    restore: (id: string) =>
+      api.localDaemonFetch<BrowserProfileRecord>(
+        `/api/v1/browsers/${encodeURIComponent(id)}/restore`,
+        { method: 'POST' },
+      ),
+
+    exportCookies: (id: string, format: 'json' | 'netscape' = 'json') =>
+      api.localDaemonFetch<ExportCookiesResult>(
+        `/api/v1/browsers/${encodeURIComponent(id)}/cookies?format=${format}`,
+      ),
+
+    importCookies: (id: string, input: ImportCookiesInput) =>
+      api.localDaemonFetch<ImportCookiesResult>(
+        `/api/v1/browsers/${encodeURIComponent(id)}/cookies/import`,
+        {
+          body: JSON.stringify(input),
+          headers: JSON_HEADERS,
+          method: 'POST',
+        },
+      ),
+
+    inspectStealth: (
+      id: string,
+      target: 'browserscan' | 'iphey' | 'sannysoft' = 'iphey',
+    ) =>
+      api.localDaemonFetch<StartSessionResult>(
+        `/api/v1/browsers/${encodeURIComponent(id)}/inspect`,
+        {
+          body: JSON.stringify({ target }),
+          headers: JSON_HEADERS,
+          method: 'POST',
+        },
+      ),
+
+    syncSnapshot: (id: string, direction: 'pull' | 'push' = 'push') =>
+      api.localDaemonFetch<SyncSnapshotResult>(
+        `/api/v1/browsers/${encodeURIComponent(id)}/sync`,
+        {
+          body: JSON.stringify({ direction }),
+          headers: JSON_HEADERS,
+          method: 'POST',
+        },
+      ),
+
+    forceUnlock: (id: string) =>
+      api.localDaemonFetch<{ message: string; success: boolean }>(
+        `/api/v1/browsers/${encodeURIComponent(id)}/unlock`,
+        { method: 'POST' },
       ),
 
     setDefault: (id: string) =>

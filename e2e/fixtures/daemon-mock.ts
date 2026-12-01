@@ -175,6 +175,18 @@ export async function mockDaemon(page: Page, options: DaemonMockOptions = {}) {
       });
     }
 
+    if (pathname === '/api/v1/browsers/presets' && method === 'GET') {
+      return json([]);
+    }
+
+    if (pathname === '/api/v1/browsers/trash' && method === 'GET') {
+      return json([]);
+    }
+
+    if (pathname.startsWith('/api/v1/proxies')) {
+      return json([]);
+    }
+
     if (pathname === '/api/v1/browsers' && method === 'GET') {
       return json(browsers);
     }

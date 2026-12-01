@@ -152,6 +152,26 @@ describe('useBrowsersStore', () => {
       { method: 'DELETE' },
     );
     expect(store.items.some((b) => b.id === 'prf_1')).toBe(false);
+
+    mockFetch.mockResolvedValueOnce({ message: 'purged', success: true });
+    await store.removeProfile('prf_2', false, true);
+    expect(mockFetch).toHaveBeenLastCalledWith(
+      '/api/v1/browsers/prf_2?force=false&permanent=true',
+      { method: 'DELETE' },
+    );
+
+    mockFetch.mockResolvedValueOnce({
+      browserId: 'prf_1',
+      content: '[]',
+      cookies: [],
+      count: 0,
+      format: 'json',
+    });
+    const cookiesRes = await store.exportCookies('prf_1', 'json');
+    expect(cookiesRes.format).toBe('json');
+    expect(mockFetch).toHaveBeenLastCalledWith(
+      '/api/v1/browsers/prf_1/cookies?format=json',
+    );
   });
 
   it('tracks live SSE status, patches online state in-place, and kills all sessions', async () => {

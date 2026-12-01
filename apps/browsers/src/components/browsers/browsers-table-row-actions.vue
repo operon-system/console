@@ -11,12 +11,16 @@ import {
 } from '@operon-core/shadcn-ui';
 
 import {
+  CloudUpload,
+  Cookie,
   CopyPlus,
   Eye,
   Loader2,
+  LockOpen,
   MoreHorizontal,
   Pencil,
   Play,
+  ShieldCheck,
   Square,
   Star,
   Trash2,
@@ -27,12 +31,16 @@ import {
 import { $t } from '../../locales';
 
 export interface BrowserRowCallbacks {
+  onCookies: (profile: BrowserProfileRecord) => void;
   onDelete: (profile: BrowserProfileRecord) => void;
   onDuplicate: (profile: BrowserProfileRecord) => void;
   onEdit: (profile: BrowserProfileRecord) => void;
+  onForceUnlock: (profile: BrowserProfileRecord) => void;
   onInspect: (profile: BrowserProfileRecord) => void;
+  onInspectStealth: (profile: BrowserProfileRecord) => void;
   onProbeProxy: (profile: BrowserProfileRecord) => void;
   onSetDefault: (profile: BrowserProfileRecord) => void;
+  onSyncSnapshot: (profile: BrowserProfileRecord) => void;
   onToggleRun: (profile: BrowserProfileRecord) => void;
   onUnbind: (profile: BrowserProfileRecord) => void;
 }
@@ -80,12 +88,35 @@ defineProps<{
           <Pencil class="mr-2 size-3.5" />
           <span>{{ $t('common.edit') }}</span>
         </DropdownMenuItem>
+        <DropdownMenuItem @select="actions.onCookies(profile)">
+          <Cookie class="mr-2 size-3.5" />
+          <span>{{ $t('browsers.action_cookies') }}</span>
+        </DropdownMenuItem>
+        <DropdownMenuItem @select="actions.onInspectStealth(profile)">
+          <ShieldCheck class="mr-2 size-3.5" />
+          <span>{{ $t('browsers.action_stealth_check') }}</span>
+        </DropdownMenuItem>
         <DropdownMenuItem
           v-if="profile.proxy"
           @select="actions.onProbeProxy(profile)"
         >
           <Wifi class="mr-2 size-3.5" />
           <span>{{ $t('browsers.action_probe_proxy') }}</span>
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          v-if="profile.source === 'cloud'"
+          :disabled="profile.isOnline"
+          @select="actions.onSyncSnapshot(profile)"
+        >
+          <CloudUpload class="mr-2 size-3.5" />
+          <span>{{ $t('browsers.action_sync_snapshot') }}</span>
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          v-if="profile.source === 'cloud'"
+          @select="actions.onForceUnlock(profile)"
+        >
+          <LockOpen class="mr-2 size-3.5" />
+          <span>{{ $t('browsers.action_force_unlock') }}</span>
         </DropdownMenuItem>
         <DropdownMenuItem
           :disabled="profile.isDefault"

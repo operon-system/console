@@ -30,6 +30,7 @@ import { AlertTriangle, Dices, Loader2, RotateCcw, Wifi } from '@lucide/vue';
 
 import { $t } from '../../locales';
 import { useBrowsersStore } from '../../stores/browsers';
+import { useProxiesStore } from '../../stores/proxies';
 
 defineOptions({ name: 'BrowserFormSheet' });
 
@@ -44,6 +45,7 @@ const emit = defineEmits<{
 const open = defineModel<boolean>('open', { default: false });
 
 const store = useBrowsersStore();
+const proxiesStore = useProxiesStore();
 
 const isSmallScreen = ref(false);
 let mediaQuery: MediaQueryList | null = null;
@@ -85,6 +87,9 @@ const timezone = ref('Asia/Ho_Chi_Minh');
 const lang = ref('en-US');
 const userAgent = ref('');
 const proxy = ref('');
+const proxyId = ref('__custom__');
+const selectedPresetId = ref('__none__');
+const startupUrlsRaw = ref('');
 
 const probing = ref(false);
 const probeResult = ref<null | ProbeProxyResult>(null);
@@ -96,6 +101,19 @@ const isTargetRunning = computed(() => Boolean(props.target?.isOnline));
 
 function randomSeed() {
   seed.value = Math.floor(100_000 + Math.random() * 9_000_000);
+}
+
+function applyPresetById(id: string) {
+  selectedPresetId.value = id;
+  const matched = store.presets.find((p) => p.id === id);
+  if (!matched) return;
+  osPlatform.value =
+    (matched.osPlatform as 'linux' | 'macos' | 'windows') || 'windows';
+  hardwareConcurrency.value = String(matched.hardwareConcurrency);
+  deviceMemoryGb.value = String(matched.deviceMemoryGb);
+  screenWidth.value = String(matched.screenWidth);
+  screenHeight.value = String(matched.screenHeight);
+  userAgent.value = matched.userAgent;
 }
 
 function applyOsPreset(os: 'linux' | 'macos' | 'windows') {
@@ -132,6 +150,9 @@ function resetFromTarget(target: BrowserProfileRecord | null) {
     lang.value = fp.lang || 'en-US';
     userAgent.value = target.userAgent || '';
     proxy.value = target.proxy || '';
+    proxyId.value = target.proxyId || '__custom__';
+    selectedPresetId.value = '__none__';
+    startupUrlsRaw.value = (target.startupUrls || []).join(', ');
     return;
   }
 
@@ -150,6 +171,9 @@ function resetFromTarget(target: BrowserProfileRecord | null) {
   lang.value = 'en-US';
   userAgent.value = '';
   proxy.value = '';
+  proxyId.value = '__custom__';
+  selectedPresetId.value = '__none__';
+  startupUrlsRaw.value = '';
 }
 
 watch(
@@ -157,6 +181,8 @@ watch(
   ([isOpen]) => {
     if (isOpen) {
       resetFromTarget(props.target);
+      void store.fetchPresets().catch(() => {});
+      void proxiesStore.fetchProxies().catch(() => {});
     }
   },
   { immediate: true },
@@ -212,6 +238,16 @@ async function submitForm(restartAfterSave = false) {
     const fp = buildFingerprintPayload();
     const tags = parseTags();
     const cleanProxy = proxy.value.trim();
+    const cleanProxyId =
+      proxyId.value && proxyId.value !== '__custom__' ? proxyId.value : '';
+    const cleanPreset =
+      selectedPresetId.value && selectedPresetId.value !== '__none__'
+        ? selectedPresetId.value
+        : undefined;
+    const startupUrls = startupUrlsRaw.value
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
     const cleanUa = userAgent.value.trim();
     const cleanTz = timezone.value.trim();
     const cleanGroup = groupName.value.trim() || 'default';
@@ -221,7 +257,10 @@ async function submitForm(restartAfterSave = false) {
         fingerprintConfig: fp,
         groupName: cleanGroup,
         name: trimmedName,
+        preset: cleanPreset,
         proxy: cleanProxy || null,
+        proxyId: cleanProxyId || null,
+        startupUrls,
         tags,
         timezone: cleanTz || null,
         userAgent: cleanUa || null,
@@ -239,7 +278,10 @@ async function submitForm(restartAfterSave = false) {
         groupName: cleanGroup,
         id: customId.value.trim() || undefined,
         name: trimmedName,
+        preset: cleanPreset,
         proxy: cleanProxy || undefined,
+        proxyId: cleanProxyId || undefined,
+        startupUrls,
         tags,
         timezone: cleanTz || undefined,
         userAgent: cleanUa || undefined,
@@ -354,6 +396,32 @@ async function submitForm(restartAfterSave = false) {
           </div>
 
           <div class="border-border/70 space-y-3 rounded-lg border p-3.5">
+            <div v-if="store.presets.length > 0" class="flex flex-col gap-1.5">
+              <Label class="text-ui-label">
+                {{ $t('browsers.field_preset') }}
+              </Label>
+              <Select
+                :model-value="selectedPresetId"
+                @update:model-value="(v) => applyPresetById(String(v))"
+              >
+                <SelectTrigger class="text-ui-input h-9">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__">
+                    {{ $t('browsers.preset_custom') }}
+                  </SelectItem>
+                  <SelectItem
+                    v-for="preset in store.presets"
+                    :key="preset.id"
+                    :value="preset.id"
+                  >
+                    {{ preset.label }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div class="flex flex-col gap-1.5">
                 <Label class="text-ui-label">
@@ -490,6 +558,32 @@ async function submitForm(restartAfterSave = false) {
           </div>
 
           <div class="border-border/70 space-y-3 rounded-lg border p-3.5">
+            <div
+              v-if="proxiesStore.items.length > 0"
+              class="flex flex-col gap-1.5"
+            >
+              <Label class="text-ui-label">
+                {{ $t('browsers.field_proxy_pool') }}
+              </Label>
+              <Select v-model="proxyId">
+                <SelectTrigger class="text-ui-input h-9">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__custom__">
+                    {{ $t('browsers.proxy_pool_custom') }}
+                  </SelectItem>
+                  <SelectItem
+                    v-for="px in proxiesStore.items"
+                    :key="px.id"
+                    :value="px.id"
+                  >
+                    {{ px.name || px.host }} ({{ px.displayUri }})
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
             <div class="flex flex-col gap-1.5">
               <Label class="text-ui-label">
                 {{ $t('browsers.field_proxy') }}
@@ -544,6 +638,17 @@ async function submitForm(restartAfterSave = false) {
                 v-model="userAgent"
                 class="text-ui-input h-9"
                 placeholder="Leave blank for automatic Chromium fingerprint UA"
+              />
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <Label class="text-ui-label">
+                {{ $t('browsers.field_startup_urls') }}
+              </Label>
+              <Input
+                v-model="startupUrlsRaw"
+                class="text-ui-input h-9 font-mono"
+                placeholder="https://example.com, https://iphey.com"
               />
             </div>
           </div>

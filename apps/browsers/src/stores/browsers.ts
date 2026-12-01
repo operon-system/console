@@ -1,7 +1,9 @@
 import type {
+  BrowserPresetItem,
   BrowserProfileRecord,
   CloneBrowserInput,
   CreateBrowserInput,
+  ImportCookiesInput,
   PatchBrowserPatch,
   ProbeProxyResult,
   StartSessionInput,
@@ -16,6 +18,7 @@ import { defineStore } from 'pinia';
 
 import { createBrowserApi } from '../api/browsers';
 import { useBrowserDriversStore } from './browser-drivers';
+import { useProxiesStore } from './proxies';
 import { getBrowsersQueryClient } from './query-client';
 
 export type ScopeMode = 'all' | 'workspace';
@@ -39,11 +42,15 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
   const kernel = useKernel();
   const api = createBrowserApi(kernel.api);
   const driversStore = useBrowserDriversStore();
+  const proxiesStore = useProxiesStore();
   const queryClient = getBrowsersQueryClient();
 
   const detailTarget = ref<BrowserProfileRecord | null>(null);
   const detailLoading = ref(false);
   const silentRefreshing = ref(false);
+  const presets = ref<BrowserPresetItem[]>([]);
+  const trashedItems = ref<BrowserProfileRecord[]>([]);
+  const trashLoading = ref(false);
 
   const scopeMode = ref<ScopeMode>('workspace');
   const searchQuery = ref('');
@@ -287,13 +294,21 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
 
   const removeMutation = useMutation(
     {
-      mutationFn: ({ force, id }: { force: boolean; id: string }) =>
-        withRowMutation(id, () => api.remove(id, force)),
+      mutationFn: ({
+        force,
+        id,
+        permanent = false,
+      }: {
+        force: boolean;
+        id: string;
+        permanent?: boolean;
+      }) => withRowMutation(id, () => api.remove(id, force, permanent)),
       onSuccess: (_res, { id }) => {
         queryClient.setQueryData<BrowserProfileRecord[]>(
           browsersQueryKey.value,
           (prev) => (prev ?? []).filter((b) => b.id !== id),
         );
+        trashedItems.value = trashedItems.value.filter((b) => b.id !== id);
         selectedIds.value = selectedIds.value.filter((item) => item !== id);
         if (detailTarget.value?.id === id) {
           detailTarget.value = null;
@@ -302,6 +317,71 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     },
     queryClient,
   );
+
+  async function fetchPresets() {
+    if (presets.value.length > 0) return presets.value;
+    const list = await api.listPresets();
+    presets.value = Array.isArray(list) ? list : [];
+    return presets.value;
+  }
+
+  async function fetchTrash() {
+    trashLoading.value = true;
+    try {
+      const list = await api.listTrash({
+        scope: scopeMode.value,
+        workspaceId:
+          scopeMode.value === 'workspace' ? activeWorkspaceId.value : undefined,
+      });
+      trashedItems.value = Array.isArray(list) ? list : [];
+      return trashedItems.value;
+    } finally {
+      trashLoading.value = false;
+    }
+  }
+
+  async function restoreProfile(id: string) {
+    return await withRowMutation(id, async () => {
+      const restored = await api.restore(id);
+      trashedItems.value = trashedItems.value.filter((b) => b.id !== id);
+      await fetchBrowsers(true);
+      return restored;
+    });
+  }
+
+  async function exportCookies(
+    id: string,
+    format: 'json' | 'netscape' = 'json',
+  ) {
+    return await api.exportCookies(id, format);
+  }
+
+  async function importCookies(id: string, input: ImportCookiesInput) {
+    return await withRowMutation(id, () => api.importCookies(id, input));
+  }
+
+  async function inspectStealth(
+    id: string,
+    target: 'browserscan' | 'iphey' | 'sannysoft' = 'iphey',
+  ) {
+    const res = await withRowMutation(id, () => api.inspectStealth(id, target));
+    await fetchBrowsers(true);
+    return res;
+  }
+
+  async function syncSnapshot(id: string, direction: 'pull' | 'push' = 'push') {
+    const res = await withRowMutation(id, () =>
+      api.syncSnapshot(id, direction),
+    );
+    await fetchBrowsers(true);
+    return res;
+  }
+
+  async function forceUnlock(id: string) {
+    const res = await withRowMutation(id, () => api.forceUnlock(id));
+    await fetchBrowsers(true);
+    return res;
+  }
 
   const unbindMutation = useMutation(
     {
@@ -660,6 +740,7 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
             scheduleSilentRefresh();
           } else if (
             data?.type === 'browser_changed' ||
+            data?.type === 'proxy_changed' ||
             data?.type === 'settings_updated' ||
             data?.type === 'workspace_switched'
           ) {
@@ -668,6 +749,9 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
               message = 'Workspace switched';
             } else if (data.type === 'settings_updated') {
               message = 'Daemon settings updated';
+            } else if (data.type === 'proxy_changed') {
+              message = `Proxy pool ${data.action || 'updated'}`;
+              void proxiesStore.fetchProxies().catch(() => {});
             }
             recordLiveEvent({
               action: data.action ? String(data.action) : undefined,
@@ -732,10 +816,16 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     detailLoading,
     detailTarget,
     error,
+    exportCookies,
     fetchBrowsers,
+    fetchPresets,
+    fetchTrash,
     filteredItems,
+    forceUnlock,
+    importCookies,
     importCsv: (csvString: string) => importCsvMutation.mutateAsync(csvString),
     inspectBrowser,
+    inspectStealth,
     isMutating,
     items,
     killAllSessions,
@@ -755,10 +845,12 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     patchProfile: (id: string, patch: PatchBrowserPatch) =>
       patchMutation.mutateAsync({ id, patch }),
     platformFilter,
+    presets,
     probeProxy,
     proxyFilter,
-    removeProfile: (id: string, force = false) =>
-      removeMutation.mutateAsync({ force, id }),
+    removeProfile: (id: string, force = false, permanent = false) =>
+      removeMutation.mutateAsync({ force, id, permanent }),
+    restoreProfile,
     scopeMode,
     searchQuery,
     selectedIds,
@@ -769,8 +861,11 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     stopProfile: (id: string, force = false) =>
       stopMutation.mutateAsync({ force, id }),
     subscribeEvents,
+    syncSnapshot,
     toggleSelectAllFiltered,
     toggleSelected,
+    trashLoading,
+    trashedItems,
     unbindProfile: (id: string) => unbindMutation.mutateAsync(id),
     unsubscribeEvents,
     updateExtensions: (id: string, extensions: string[]) =>

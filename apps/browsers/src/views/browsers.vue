@@ -22,7 +22,16 @@ import {
   TabsTrigger,
 } from '@operon-core/shadcn-ui';
 
-import { Cpu, Globe, Radio, SearchX, Sparkles, WifiOff } from '@lucide/vue';
+import {
+  Cpu,
+  Globe,
+  Radio,
+  SearchX,
+  Server,
+  Sparkles,
+  Trash2,
+  WifiOff,
+} from '@lucide/vue';
 
 import BrowserDeleteDialog from '../components/browsers/browser-delete-dialog.vue';
 import BrowserDetailSheet from '../components/browsers/browser-detail-sheet.vue';
@@ -33,19 +42,24 @@ import BrowsersTableMetrics from '../components/browsers/browsers-table-metrics.
 import BrowsersTableToolbar from '../components/browsers/browsers-table-toolbar.vue';
 import { createBrowserColumns } from '../components/browsers/columns';
 import CommandCenterHud from '../components/browsers/command-center-hud.vue';
+import CookiesDialog from '../components/browsers/cookies-dialog.vue';
 import SseMissionPanel from '../components/browsers/sse-mission-panel.vue';
+import TrashPanel from '../components/browsers/trash-panel.vue';
 import DriversPanel from '../components/drivers/drivers-panel.vue';
+import ProxiesPanel from '../components/proxies/proxies-panel.vue';
 import { $t } from '../locales';
 import { useBrowserDriversStore } from '../stores/browser-drivers';
 import { useBrowsersStore } from '../stores/browsers';
+import { useProxiesStore } from '../stores/proxies';
 
 defineOptions({ name: 'BrowsersView' });
 
-type CenterPanel = 'drivers' | 'live' | 'profiles';
+type CenterPanel = 'drivers' | 'live' | 'profiles' | 'proxies' | 'trash';
 
 const kernel = useKernel();
 const store = useBrowsersStore();
 const driversStore = useBrowserDriversStore();
+const proxiesStore = useProxiesStore();
 const daemon = useDaemonHeartbeat({ intervalMs: 5000 });
 const maybeRoute = inject(routeLocationKey, null);
 
@@ -54,7 +68,12 @@ function resolveInitialPanel(): CenterPanel {
     (typeof maybeRoute?.query?.panel === 'string'
       ? maybeRoute.query.panel
       : new URLSearchParams(window.location.search).get('panel')) || '';
-  if (queryPanel === 'drivers' || queryPanel === 'live') {
+  if (
+    queryPanel === 'drivers' ||
+    queryPanel === 'live' ||
+    queryPanel === 'proxies' ||
+    queryPanel === 'trash'
+  ) {
     return queryPanel;
   }
   return 'profiles';
@@ -66,6 +85,8 @@ const showTelemetryRail = ref(true);
 const formOpen = ref(false);
 const formTarget = ref<BrowserProfileRecord | null>(null);
 const detailOpen = ref(false);
+const cookiesOpen = ref(false);
+const cookiesTarget = ref<BrowserProfileRecord | null>(null);
 const importOpen = ref(false);
 const deleteOpen = ref(false);
 const deleteTargets = ref<BrowserProfileRecord[]>([]);
@@ -115,11 +136,26 @@ watch(
 watch(
   () => maybeRoute?.query?.panel,
   (panel) => {
-    if (panel === 'drivers' || panel === 'live' || panel === 'profiles') {
+    if (
+      panel === 'drivers' ||
+      panel === 'live' ||
+      panel === 'profiles' ||
+      panel === 'proxies' ||
+      panel === 'trash'
+    ) {
       activePanel.value = panel;
     }
   },
 );
+
+watch(activePanel, (panel) => {
+  if (!daemon.isHealthy.value) return;
+  if (panel === 'proxies') {
+    void proxiesStore.fetchProxies().catch(() => {});
+  } else if (panel === 'trash') {
+    void store.fetchTrash().catch(() => {});
+  }
+});
 
 function openCreateModal() {
   formTarget.value = null;
@@ -329,7 +365,41 @@ function handleRefreshActive() {
     void driversStore.fetchDrivers();
     return;
   }
+  if (activePanel.value === 'proxies') {
+    void proxiesStore.fetchProxies();
+    return;
+  }
+  if (activePanel.value === 'trash') {
+    void store.fetchTrash();
+    return;
+  }
   void store.fetchBrowsers();
+}
+
+function openCookiesModal(profile: BrowserProfileRecord) {
+  cookiesTarget.value = profile;
+  cookiesOpen.value = true;
+}
+
+async function handleInspectStealth(profile: BrowserProfileRecord) {
+  await runWithToast(async () => {
+    await store.inspectStealth(profile.id, 'iphey');
+    return $t('browsers.stealth_inspect_started', { name: profile.name });
+  });
+}
+
+async function handleSyncSnapshot(profile: BrowserProfileRecord) {
+  await runWithToast(async () => {
+    const res = await store.syncSnapshot(profile.id, 'push');
+    return res.message || $t('browsers.sync_snapshot_done');
+  });
+}
+
+async function handleForceUnlock(profile: BrowserProfileRecord) {
+  await runWithToast(async () => {
+    const res = await store.forceUnlock(profile.id);
+    return res.message;
+  });
 }
 
 function reconnectSse() {
@@ -339,12 +409,16 @@ function reconnectSse() {
 
 const columns = createBrowserColumns(
   {
+    onCookies: openCookiesModal,
     onDelete: openSingleDelete,
     onDuplicate: handleDuplicate,
     onEdit: openEditModal,
+    onForceUnlock: handleForceUnlock,
     onInspect: openInspectSheet,
+    onInspectStealth: handleInspectStealth,
     onProbeProxy: handleProbeRow,
     onSetDefault: handleSetDefault,
+    onSyncSnapshot: handleSyncSnapshot,
     onToggleRun: handleToggleRun,
     onUnbind: handleUnbind,
   },
@@ -418,17 +492,26 @@ const columns = createBrowserColumns(
         class="flex min-h-0 min-w-0 flex-1 flex-col gap-3"
       >
         <TabsList
-          class="grid w-full grid-cols-3 sm:w-fit sm:grid-cols-none sm:inline-flex"
+          class="grid w-full grid-cols-5 sm:w-fit sm:grid-cols-none sm:inline-flex"
         >
           <TabsTrigger value="profiles" class="text-ui-label gap-1.5">
             <Globe class="size-3.5" />
             <span>{{ $t('browsers.cmd_tab_profiles') }}</span>
             <Badge variant="secondary">{{ store.stats.total }}</Badge>
           </TabsTrigger>
+          <TabsTrigger value="proxies" class="text-ui-label gap-1.5">
+            <Server class="size-3.5" />
+            <span>{{ $t('browsers.cmd_tab_proxies') }}</span>
+            <Badge variant="secondary">{{ proxiesStore.items.length }}</Badge>
+          </TabsTrigger>
           <TabsTrigger value="drivers" class="text-ui-label gap-1.5">
             <Cpu class="size-3.5" />
             <span>{{ $t('browsers.drivers_btn') }}</span>
             <Badge variant="secondary">{{ installedDriverCount }}</Badge>
+          </TabsTrigger>
+          <TabsTrigger value="trash" class="text-ui-label gap-1.5">
+            <Trash2 class="size-3.5" />
+            <span>{{ $t('browsers.cmd_tab_trash') }}</span>
           </TabsTrigger>
           <TabsTrigger value="live" class="text-ui-label gap-1.5 xl:hidden">
             <Radio class="size-3.5" />
@@ -529,6 +612,20 @@ const columns = createBrowserColumns(
         </TabsContent>
 
         <TabsContent
+          value="proxies"
+          class="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden"
+        >
+          <ProxiesPanel />
+        </TabsContent>
+
+        <TabsContent
+          value="trash"
+          class="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden"
+        >
+          <TrashPanel />
+        </TabsContent>
+
+        <TabsContent
           value="live"
           class="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden xl:hidden"
         >
@@ -581,6 +678,7 @@ const columns = createBrowserColumns(
       "
     />
     <BrowserImportCsvDialog v-model:open="importOpen" />
+    <CookiesDialog v-model:open="cookiesOpen" :profile="cookiesTarget" />
     <BrowserDeleteDialog
       v-model:open="deleteOpen"
       :targets="deleteTargets"
