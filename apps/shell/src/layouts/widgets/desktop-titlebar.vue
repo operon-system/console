@@ -33,7 +33,7 @@ async function handleRestart() {
 
 <template>
   <header
-    class="flex h-9 w-full select-none items-center border-b border-border/60 bg-background/95 text-foreground backdrop-blur z-50 shrink-0"
+    class="flex h-9 w-full select-none items-center border-b border-border/60 bg-background/95 text-foreground backdrop-blur z-30 shrink-0"
     data-layout-region="window-titlebar"
     data-tauri-drag-region
   >

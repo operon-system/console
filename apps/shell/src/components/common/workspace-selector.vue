@@ -174,7 +174,7 @@ function openManageWorkspaces() {
     </PopoverTrigger>
 
     <PopoverContent
-      class="z-popup min-w-[240px] p-0 shadow-none"
+      class="min-w-[240px] p-0 shadow-none"
       align="start"
       :side="props.collapsed ? 'right' : 'bottom'"
       :side-offset="6"

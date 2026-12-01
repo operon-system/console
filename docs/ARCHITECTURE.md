@@ -18,6 +18,8 @@
 
 Enforced by `pnpm check:architecture`, `pnpm check:circular`, and ESLint:
 
+- Follow UI tokens, typography roles, and the canonical z-index ladder in [DESIGN-001](../../docs/specs/008-design-ui/001-design-system.md).
+
 - `apps/shell` may import micro-app manifests (`@operon/<app>`).
 - Micro-apps consume host services via `useKernel()` and shared packages; never import `apps/shell` or another micro-app.
 - `packages/*` must not import `apps/*`; `@operon-core/*` must not depend on `@operon/*`.

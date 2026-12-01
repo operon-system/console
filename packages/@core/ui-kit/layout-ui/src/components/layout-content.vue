@@ -64,7 +64,7 @@ const style = computed((): CSSProperties => {
     <div
       v-if="$slots.overlay"
       data-layout-region="content-overlay"
-      class="pointer-events-none sticky top-0 z-150 h-0 w-full"
+      class="pointer-events-none sticky top-0 z-15 h-0 w-full"
     >
       <div
         :style="overlayViewportStyle"

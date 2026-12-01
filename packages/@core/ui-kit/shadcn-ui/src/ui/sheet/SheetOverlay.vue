@@ -7,5 +7,9 @@ useScrollLock();
 const id = inject('DISMISSABLE_DRAWER_ID');
 </script>
 <template>
-  <div :data-dismissable-drawer="id" class="z-popup bg-overlay inset-0"></div>
+  <div
+    data-slot="sheet-overlay"
+    :data-dismissable-drawer="id"
+    class="bg-overlay fixed inset-0 z-50"
+  ></div>
 </template>

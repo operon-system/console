@@ -22,13 +22,14 @@ const dismissableModalId = inject('DISMISSABLE_MODAL_ID', undefined);
 
 <template>
   <div
+    data-slot="dialog-overlay"
     :data-dismissable-modal="dismissableModalId"
     :style="{
-      ...(zIndex ? { zIndex } : { zIndex: 1040 }),
+      ...(zIndex !== undefined ? { zIndex } : {}),
       position,
       backdropFilter:
         overlayBlur && overlayBlur > 0 ? `blur(${overlayBlur}px)` : 'none',
     }"
-    :class="cn('z-popup bg-overlay inset-0 fixed', props.class)"
+    :class="cn('bg-overlay fixed inset-0 z-50', props.class)"
   ></div>
 </template>

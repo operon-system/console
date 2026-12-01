@@ -401,7 +401,7 @@ const headerSlots = computed(() => {
         :show-button="preferencesButtonPosition.fixed"
         :class="
           preferencesButtonPosition.fixed
-            ? 'fixed top-1/2 right-0 z-100 -translate-y-1/2 transform'
+            ? 'fixed top-1/2 right-0 z-25 -translate-y-1/2 transform'
             : ''
         "
         @clear-preferences-and-logout="clearPreferencesAndLogout"

@@ -1,6 +1,19 @@
 :root {
-  /** Base z-index for popups **/
-  --popup-z-index: 2000;
+  /* Shadcn-Native Z-Index Ladder (SSOT — DESIGN-001) */
+  --z-content-overlay: 15;
+  --z-chrome: 20;
+  --z-titlebar: 30;
+  --z-sticky: 40;
+  --z-drag-overlay: 45;
+  --z-portal: 50;
+  --z-alert-overlay: 51;
+  --z-alert: 52;
+  --z-lock-screen: 53;
+  --z-login-expired: 54;
+  --z-floating: 55;
+  --z-tooltip: 56;
+  --z-toast: 80;
+  --z-progress: 85;
   --font-family:
     'Inter', ui-sans-serif, system-ui, -apple-system, blinkmacsystemfont,
     'Segoe UI', 'Helvetica Neue', arial, 'Noto Sans', sans-serif;

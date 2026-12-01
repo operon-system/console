@@ -192,4 +192,42 @@ describe('operon modal', () => {
       vi.useRealTimers();
     }
   });
+
+  it('keeps overlay one step below content even when zIndex is 1', async () => {
+    const mainContent = document.createElement('main');
+    mainContent.id = ELEMENT_ID_MAIN_CONTENT;
+    mainContent.innerHTML = '<div><div></div></div>';
+    document.body.append(mainContent);
+
+    const Consumer = defineComponent(() => {
+      const [Modal, modalApi] = useOperonModal({
+        appendToMain: true,
+        title: 'Stacked modal',
+        zIndex: 1,
+      });
+      onMounted(() => {
+        modalApi.open();
+      });
+      return () => h(Modal);
+    });
+    const host = document.createElement('div');
+    document.body.append(host);
+    activeApp = createApp(() => h(Consumer));
+    activeApp.mount(host);
+    await nextTick();
+    await nextTick();
+
+    const overlay = document.querySelector('[data-slot="dialog-overlay"]');
+    const content = document.querySelector('[data-slot="dialog-content"]');
+    expect(overlay).toBeInstanceOf(HTMLElement);
+    expect(content).toBeInstanceOf(HTMLElement);
+    if (
+      !(overlay instanceof HTMLElement) ||
+      !(content instanceof HTMLElement)
+    ) {
+      return;
+    }
+    expect(overlay.style.zIndex).toBe('0');
+    expect(content.style.zIndex).toBe('1');
+  });
 });

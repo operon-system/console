@@ -63,7 +63,7 @@ function onTransitionEnd() {
   <div
     :class="
       cn(
-        'flex-center bg-overlay-content absolute top-0 left-0 z-100 size-full backdrop-blur-xs transition-all duration-500',
+        'flex-center bg-overlay-content absolute top-0 left-0 z-10 size-full backdrop-blur-xs transition-all duration-500',
         {
           'invisible pointer-events-none opacity-0': !showSpinner,
           'pointer-events-auto': showSpinner,

@@ -80,7 +80,7 @@ function onCancel() {
       </DropdownMenuItem>
     </PopoverTrigger>
     <PopoverContent
-      class="z-popup w-60"
+      class="w-60"
       side="left"
       @focus-outside="preventDefault"
       @open-auto-focus="preventDefault"

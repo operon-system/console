@@ -40,11 +40,14 @@ const emits = defineEmits<
 
 const delegatedProps = computed(() => {
   const {
+    appendTo: _appendTo,
     class: _,
     modal: _modal,
     open: _open,
+    overlayBlur: _overlayBlur,
     showCloseButton: __,
     side: _side,
+    zIndex: _zIndex,
     ...delegated
   } = props;
 
@@ -80,7 +83,7 @@ const { handleAnimationEvent } = useDialogStateEvents({
       <SheetOverlay
         v-if="open && modal"
         :style="{
-          ...(zIndex ? { zIndex } : {}),
+          ...(zIndex !== undefined ? { zIndex: zIndex - 1 } : {}),
           position,
           backdropFilter:
             overlayBlur && overlayBlur > 0 ? `blur(${overlayBlur}px)` : 'none',
@@ -89,9 +92,10 @@ const { handleAnimationEvent } = useDialogStateEvents({
     </Transition>
     <DialogContent
       ref="contentRef"
-      :class="cn('z-popup', sheetVariants({ side }), props.class)"
+      data-slot="sheet-content"
+      :class="cn('z-50', sheetVariants({ side }), props.class)"
       :style="{
-        ...(zIndex ? { zIndex } : {}),
+        ...(zIndex !== undefined ? { zIndex } : {}),
         position,
       }"
       @animationend="handleAnimationEvent"

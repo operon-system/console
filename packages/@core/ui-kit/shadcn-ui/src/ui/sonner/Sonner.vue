@@ -12,9 +12,11 @@ import {
   TriangleAlertIcon,
   XIcon,
 } from '@lucide/vue';
+import { reactiveOmit } from '@vueuse/core';
 import { cn } from 'cn';
 
 const props = defineProps<ToasterProps>();
+const delegatedProps = reactiveOmit(props, 'class', 'style');
 </script>
 
 <template>
@@ -25,8 +27,10 @@ const props = defineProps<ToasterProps>();
       '--normal-text': 'var(--popover-foreground)',
       '--normal-border': 'var(--border)',
       '--border-radius': 'var(--radius)',
+      zIndex: 'var(--z-toast, 80)',
+      ...props.style,
     }"
-    v-bind="props"
+    v-bind="delegatedProps"
   >
     <template #success-icon>
       <CircleCheckIcon class="size-4" />

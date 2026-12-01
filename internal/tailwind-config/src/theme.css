@@ -781,12 +781,38 @@ html.grayscale-mode {
     transform: none;
   }
 
+  /* Guarantee nested Select/Popover/Dropdown/Tooltip & AlertDialog sit above z-50 Drawer/Sheet/Dialog even with forceMount or dynamic DOM reordering; scoped to .z-50 so explicit caller z-* utilities still win via twMerge */
+  [data-slot='alert-dialog-overlay'].z-50 {
+    z-index: var(--z-alert-overlay, 51);
+  }
+
+  [data-slot='alert-dialog-content'].z-50 {
+    z-index: var(--z-alert, 52);
+  }
+
+  [data-slot='popover-content'].z-50,
+  [data-slot='select-content'].z-50,
+  [data-slot='dropdown-menu-content'].z-50,
+  [data-slot='dropdown-menu-sub-content'].z-50,
+  [data-slot='context-menu-content'].z-50,
+  [data-slot='context-menu-sub-content'].z-50,
+  [data-slot='hover-card-content'].z-50,
+  [data-slot='menubar-content'].z-50,
+  [data-slot='menubar-sub-content'].z-50,
+  [data-slot='combobox-list'].z-50 {
+    z-index: var(--z-floating, 55);
+  }
+
+  [data-slot='tooltip-content'].z-50 {
+    z-index: var(--z-tooltip, 56);
+  }
+
   /* Eliminate white ring-offset halo and overly bright 2px focus ring in Dark Mode */
   [class*='focus-visible:ring-']:focus-visible,
   [class*='focus:ring-']:focus {
     --tw-ring-offset-width: 0px !important;
     --tw-ring-offset-shadow: 0 0 #0000 !important;
-    --tw-ring-color: hsl(var(--ring) / 65%);
+    --tw-ring-color: hsl(var(--ring) / 65%) !important;
     --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0 1px
       var(--tw-ring-color, hsl(var(--ring) / 65%)) !important;
   }

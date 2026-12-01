@@ -64,7 +64,7 @@ const props = withDefaults(defineProps<Props>(), {
   sideCollapseWidth: 60,
   tabbarEnable: true,
   tabbarHeight: 40,
-  zIndex: 200,
+  zIndex: 20,
 });
 
 const emit = defineEmits<{

@@ -27,7 +27,7 @@ async function handleToggleMaximize() {
 
 <template>
   <header
-    class="flex h-9 w-full select-none items-center justify-between border-b border-border/60 bg-background/95 px-3 text-foreground backdrop-blur z-50 shrink-0"
+    class="flex h-9 w-full select-none items-center justify-between border-b border-border/60 bg-background/95 px-3 text-foreground backdrop-blur z-30 shrink-0"
     data-tauri-drag-region
     @dblclick="handleToggleMaximize"
   >

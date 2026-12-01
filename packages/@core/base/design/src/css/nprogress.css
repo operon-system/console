@@ -6,7 +6,9 @@
 }
 
 #nprogress .bar {
-  @apply bg-primary fixed top-0 left-0 z-1031 h-0.5 w-full;
+  @apply bg-primary fixed top-0 left-0 h-0.5 w-full;
+
+  z-index: var(--z-progress, 85);
 }
 
 /* Fancy blur effect */
@@ -22,7 +24,9 @@
 
 /* Remove these to get rid of the spinner */
 #nprogress .spinner {
-  @apply fixed top-4 right-4 z-1031 block;
+  @apply fixed top-4 right-4 block;
+
+  z-index: var(--z-progress, 85);
 }
 
 #nprogress .spinner-icon {

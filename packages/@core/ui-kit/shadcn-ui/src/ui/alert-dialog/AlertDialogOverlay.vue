@@ -20,12 +20,13 @@ useScrollLock();
 
 <template>
   <div
+    data-slot="alert-dialog-overlay"
     :style="{
-      ...(zIndex ? { zIndex } : {}),
+      ...(zIndex !== undefined ? { zIndex } : {}),
       position,
       backdropFilter:
         overlayBlur && overlayBlur > 0 ? `blur(${overlayBlur}px)` : 'none',
     }"
-    :class="cn('z-popup bg-overlay inset-0 fixed', props.class)"
+    :class="cn('bg-overlay fixed inset-0 z-50', props.class)"
   ></div>
 </template>
