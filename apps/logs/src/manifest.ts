@@ -7,7 +7,7 @@ import { setupAppLocales } from './locales';
  */
 export const logsManifest = {
   id: 'logs',
-  name: 'Logs',
+  name: 'Actions',
   defaultPath: 'local-ci',
   setupLocales: setupAppLocales,
   routes(t: (key: string) => string): RouteRecordRaw[] {
@@ -18,7 +18,7 @@ export const logsManifest = {
         component: () => import('./views/local-ci.vue'),
         meta: {
           authority: ['superadmin', 'local_operator'],
-          icon: 'lucide:scroll-text',
+          icon: 'lucide:circle-play',
           plugin: 'operon',
           title: t('page.logs.local_ci'),
         },

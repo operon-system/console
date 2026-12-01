@@ -13,7 +13,7 @@ const routes: RouteRecordRaw[] = [
     meta: {
       authority: ['superadmin', 'local_operator'],
       hideChildrenInMenu: true,
-      icon: appMeta?.icon || 'lucide:scroll-text',
+      icon: appMeta?.icon || 'lucide:circle-play',
       order: appMeta?.order || 25,
       platform: 'all',
       plugin: 'operon',

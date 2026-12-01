@@ -237,8 +237,8 @@
     "footerReleases": "Phiên bản"
   },
   "logs": {
-    "title": "Nhật ký",
-    "local_ci": "Local CI"
+    "title": "Actions",
+    "local_ci": "Actions"
   },
   "tools": {
     "proxyCheck": {

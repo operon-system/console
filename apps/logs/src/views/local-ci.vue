@@ -17,9 +17,7 @@ import {
   Badge,
   Button,
   Card,
-  CardAction,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
   Dialog,
@@ -62,15 +60,16 @@ import {
 } from '@operon-core/shadcn-ui';
 
 import {
-  AlertTriangle,
   CheckCircle2,
+  CircleDashed,
+  CirclePlay,
   Copy,
   FileText,
   FilterX,
   Loader2,
   Play,
   RefreshCw,
-  ScrollText,
+  RotateCcw,
   Search,
   Terminal,
   WifiOff,
@@ -130,10 +129,10 @@ function lineClass(severity: CiLineSeverity): string {
       return 'bg-destructive/15 text-destructive';
     }
     case 'pass': {
-      return 'text-primary';
+      return 'text-emerald-600 dark:text-emerald-400';
     }
     case 'warn': {
-      return 'bg-muted/60 text-foreground';
+      return 'bg-amber-500/10 text-amber-700 dark:text-amber-300';
     }
     default: {
       return 'text-foreground/90';
@@ -217,11 +216,11 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="flex flex-col gap-4 p-4 lg:p-6">
-    <!-- Top Header -->
-    <div class="flex flex-wrap items-start justify-between gap-3">
-      <div class="flex flex-col gap-1">
-        <div class="flex items-center gap-2.5">
-          <ScrollText class="size-5 text-primary" />
+    <!-- Top Workspace Header -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-col gap-0.5">
+        <div class="flex items-center gap-2">
+          <CirclePlay class="size-5 text-primary" />
           <h1 class="text-xl font-semibold tracking-tight">
             {{ $t('logs.title') }}
           </h1>
@@ -231,10 +230,10 @@ onBeforeUnmount(() => {
         </p>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2.5">
+      <div class="flex flex-wrap items-center gap-2">
         <div v-if="store.runnerAvailable" class="flex items-center gap-2">
           <Select v-model="store.targetSuite">
-            <SelectTrigger size="sm" class="w-[140px]">
+            <SelectTrigger size="sm" class="w-[148px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -273,26 +272,25 @@ onBeforeUnmount(() => {
           </Button>
         </div>
 
-        <div class="flex items-center gap-2">
+        <Separator
+          v-if="store.runnerAvailable"
+          orientation="vertical"
+          class="hidden data-[orientation=vertical]:h-5 sm:block"
+        />
+
+        <div class="flex items-center gap-1.5 rounded-md border px-2.5 py-1">
           <Switch
             id="ci-live-tail"
             :model-value="store.liveTail"
             @update:model-value="(val) => store.setLiveTail(Boolean(val))"
           />
-          <Label for="ci-live-tail" class="cursor-pointer whitespace-nowrap">
+          <Label
+            for="ci-live-tail"
+            class="cursor-pointer text-xs whitespace-nowrap"
+          >
             {{ $t('logs.live_tail') }}
           </Label>
         </div>
-
-        <Button
-          v-if="store.activeRun"
-          size="sm"
-          variant="outline"
-          @click="rawLogOpen = true"
-        >
-          <FileText data-icon="inline-start" />
-          <span>{{ $t('logs.view_raw_btn') }}</span>
-        </Button>
 
         <Button
           size="sm"
@@ -308,8 +306,6 @@ onBeforeUnmount(() => {
         </Button>
       </div>
     </div>
-
-    <Separator />
 
     <!-- Daemon Offline Warning -->
     <Alert
@@ -331,126 +327,192 @@ onBeforeUnmount(() => {
     <!-- Loading Skeleton -->
     <div
       v-if="store.loading && store.runs.length === 0"
-      class="grid gap-3 md:grid-cols-4"
+      class="grid gap-4 lg:grid-cols-[260px_1fr]"
     >
-      <Skeleton v-for="idx in 4" :key="idx" class="h-24 w-full rounded-xl" />
+      <Skeleton class="h-64 w-full rounded-xl" />
+      <Skeleton class="h-64 w-full rounded-xl" />
     </div>
 
-    <!-- Main Layout -->
+    <!-- GitHub Actions Two-Column Workbench -->
     <div
       v-else-if="store.runs.length > 0"
-      class="grid gap-4 lg:grid-cols-[290px_1fr]"
+      class="grid items-start gap-4 lg:grid-cols-[260px_1fr]"
     >
-      <!-- Left Sidebar: CI Suites & Step Tree -->
-      <div class="flex flex-col gap-3">
-        <Card
-          v-for="run in store.runs"
-          :key="run.suite"
-          class="cursor-pointer transition-colors"
-          :class="[
-            store.activeRun?.suite === run.suite
-              ? 'border-primary bg-accent/30'
-              : 'hover:border-primary/40',
-          ]"
-          @click="store.selectSuite(run.suite)"
-        >
-          <CardHeader>
-            <CardTitle>{{ run.suite }}</CardTitle>
-            <CardDescription
-              class="flex items-center justify-between gap-2 tabular-nums"
+      <!-- Left Sidebar: Workflows -->
+      <Card class="gap-0 py-0">
+        <CardHeader class="border-b px-4 py-3">
+          <div class="flex items-center justify-between gap-2">
+            <CardTitle class="text-sm font-medium">
+              {{ $t('logs.workflows_title') }}
+            </CardTitle>
+            <Badge variant="secondary" class="tabular-nums">
+              {{ store.runs.length }}
+            </Badge>
+          </div>
+        </CardHeader>
+        <CardContent class="p-1.5">
+          <div class="flex flex-col gap-0.5">
+            <div
+              v-for="run in store.runs"
+              :key="run.suite"
+              role="button"
+              tabindex="0"
+              class="group flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left transition-colors"
+              :class="[
+                store.activeRun?.suite === run.suite
+                  ? 'bg-accent text-accent-foreground'
+                  : 'hover:bg-muted/60',
+              ]"
+              @click="store.selectSuite(run.suite)"
+              @keydown.enter.prevent="store.selectSuite(run.suite)"
+              @keydown.space.prevent="store.selectSuite(run.suite)"
             >
-              <span>
-                {{
-                  $t('logs.err_warn_counts', {
-                    err: run.errorCount,
-                    warn: run.warnCount,
-                  })
-                }}
-              </span>
-              <span>
-                {{
-                  run.totalSeconds != null
-                    ? `${run.totalSeconds.toFixed(1)}s`
-                    : '—'
-                }}
-              </span>
-            </CardDescription>
-            <CardAction>
-              <Badge
-                :variant="statusBadgeVariant(run.status)"
-                class="uppercase"
-              >
-                {{ run.status }}
-              </Badge>
-            </CardAction>
-          </CardHeader>
+              <div class="flex min-w-0 items-center gap-2.5">
+                <XCircle
+                  v-if="run.status === 'fail'"
+                  class="size-4 shrink-0 text-destructive"
+                />
+                <Loader2
+                  v-else-if="run.status === 'running'"
+                  class="size-4 shrink-0 animate-spin text-primary"
+                />
+                <CheckCircle2
+                  v-else-if="run.status === 'pass'"
+                  class="size-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+                />
+                <CircleDashed
+                  v-else
+                  class="size-4 shrink-0 text-muted-foreground"
+                />
 
-          <CardContent
-            v-if="store.activeRun?.suite === run.suite && run.steps.length > 0"
-            class="flex flex-col gap-3"
-            @click.stop
-          >
-            <Separator />
-            <div class="flex flex-col gap-1">
-              <Button
-                size="sm"
-                :variant="
-                  store.selectedStep === ALL_FILTER_VALUE
-                    ? 'secondary'
-                    : 'ghost'
-                "
-                class="w-full justify-between font-normal"
-                @click="store.selectedStep = ALL_FILTER_VALUE"
-              >
-                <span class="truncate">
-                  {{ $t('logs.all_steps', { count: run.steps.length }) }}
-                </span>
-                <span class="shrink-0 text-muted-foreground tabular-nums">
-                  {{ run.lineCount }}L
-                </span>
-              </Button>
+                <div class="min-w-0">
+                  <div class="truncate text-sm font-medium capitalize">
+                    {{ run.suite }}
+                  </div>
+                  <div
+                    class="truncate text-xs text-muted-foreground tabular-nums"
+                  >
+                    {{
+                      $t('logs.err_warn_counts', {
+                        err: run.errorCount,
+                        warn: run.warnCount,
+                      })
+                    }}
+                  </div>
+                </div>
+              </div>
 
-              <Button
-                v-for="step in run.steps"
-                :key="step.name"
-                size="sm"
-                :variant="
-                  store.selectedStep === step.name ? 'secondary' : 'ghost'
-                "
-                class="w-full justify-between font-normal"
-                :class="[step.status === 'fail' && 'text-destructive']"
-                @click="store.selectedStep = step.name"
-              >
-                <span class="flex min-w-0 items-center gap-2 truncate">
-                  <XCircle
-                    v-if="step.status === 'fail'"
-                    class="shrink-0 text-destructive"
-                  />
-                  <CheckCircle2
-                    v-else-if="step.status === 'pass'"
-                    class="shrink-0 text-primary"
-                  />
-                  <AlertTriangle
-                    v-else
-                    class="shrink-0 text-muted-foreground"
-                  />
-                  <span class="truncate">{{ step.name }}</span>
-                </span>
-                <span class="shrink-0 text-muted-foreground tabular-nums">
+              <div class="flex shrink-0 items-center gap-1">
+                <span class="text-xs text-muted-foreground tabular-nums">
                   {{
-                    step.seconds != null ? `${step.seconds.toFixed(1)}s` : '...'
+                    run.totalSeconds != null
+                      ? `${run.totalSeconds.toFixed(1)}s`
+                      : '—'
                   }}
                 </span>
+                <Button
+                  v-if="store.runnerAvailable"
+                  size="icon-xs"
+                  variant="ghost"
+                  class="opacity-0 transition-opacity group-hover:opacity-100"
+                  :aria-label="$t('logs.rerun_btn')"
+                  :disabled="store.isRunning || store.startingRun"
+                  @click.stop="handleRunCi(run.suite as CiSuiteTarget)"
+                >
+                  <RotateCcw class="size-3.5" />
+                </Button>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <!-- Right Main Panel: Workflow Run Detail -->
+      <div v-if="store.activeRun" class="flex min-w-0 flex-col gap-4">
+        <!-- Run Header Card -->
+        <Card class="gap-0 py-0">
+          <CardContent
+            class="flex flex-wrap items-center justify-between gap-4 p-4"
+          >
+            <div class="flex min-w-0 items-start gap-3">
+              <div class="mt-0.5 shrink-0">
+                <XCircle
+                  v-if="store.activeRun.status === 'fail'"
+                  class="size-5 text-destructive"
+                />
+                <Loader2
+                  v-else-if="store.activeRun.status === 'running'"
+                  class="size-5 animate-spin text-primary"
+                />
+                <CheckCircle2
+                  v-else-if="store.activeRun.status === 'pass'"
+                  class="size-5 text-emerald-600 dark:text-emerald-400"
+                />
+                <CircleDashed v-else class="size-5 text-muted-foreground" />
+              </div>
+
+              <div class="flex min-w-0 flex-col gap-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 class="text-base font-semibold capitalize">
+                    {{ store.activeRun.suite }}
+                  </h2>
+                  <Badge
+                    :variant="statusBadgeVariant(store.activeRun.status)"
+                    class="uppercase"
+                  >
+                    {{ store.activeRun.status }}
+                  </Badge>
+                  <Badge v-if="store.activeRun.gitRef" variant="outline">
+                    {{ store.activeRun.gitRef }}
+                  </Badge>
+                </div>
+
+                <div
+                  class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground tabular-nums"
+                >
+                  <span>
+                    {{
+                      $t('logs.steps_summary', {
+                        lines: store.activeRun.lineCount,
+                        steps: store.activeRun.steps.length,
+                      })
+                    }}
+                  </span>
+                  <template v-if="store.activeRun.totalSeconds != null">
+                    <span>·</span>
+                    <span>{{ store.activeRun.totalSeconds.toFixed(1) }}s</span>
+                  </template>
+                  <template v-if="store.activeRun.timestamp">
+                    <span>·</span>
+                    <span>{{ store.activeRun.timestamp }}</span>
+                  </template>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <Button
+                v-if="store.runnerAvailable"
+                size="sm"
+                variant="outline"
+                :disabled="store.isRunning || store.startingRun"
+                @click="handleRunCi(store.activeRun.suite as CiSuiteTarget)"
+              >
+                <RotateCcw data-icon="inline-start" />
+                <span>{{ $t('logs.rerun_btn') }}</span>
+              </Button>
+
+              <Button size="sm" variant="outline" @click="rawLogOpen = true">
+                <FileText data-icon="inline-start" />
+                <span>{{ $t('logs.view_raw_btn') }}</span>
               </Button>
             </div>
           </CardContent>
         </Card>
-      </div>
 
-      <!-- Right Content: Filters & Step Accordions -->
-      <div class="flex min-w-0 flex-col gap-4">
-        <Card>
-          <CardContent class="flex flex-col gap-3">
+        <!-- Compact Filter Strip -->
+        <Card class="gap-0 py-0">
+          <CardContent class="flex flex-col gap-3 p-3.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <Tabs
                 :model-value="store.severityFilter"
@@ -477,22 +539,32 @@ onBeforeUnmount(() => {
                 </TabsList>
               </Tabs>
 
-              <div
-                v-if="store.activeRun"
-                class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"
+              <Select
+                v-if="store.activeRun.steps.length > 0"
+                v-model="store.selectedStep"
               >
-                <Badge v-if="store.activeRun.gitRef" variant="outline">
-                  {{ store.activeRun.gitRef }}
-                </Badge>
-                <Separator
-                  v-if="store.activeRun.gitRef && store.activeRun.timestamp"
-                  orientation="vertical"
-                  class="data-[orientation=vertical]:h-3.5"
-                />
-                <span v-if="store.activeRun.timestamp" class="tabular-nums">
-                  {{ store.activeRun.timestamp }}
-                </span>
-              </div>
+                <SelectTrigger size="sm" class="w-full sm:w-[220px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem :value="ALL_FILTER_VALUE">
+                      {{
+                        $t('logs.all_steps', {
+                          count: store.activeRun.steps.length,
+                        })
+                      }}
+                    </SelectItem>
+                    <SelectItem
+                      v-for="step in store.activeRun.steps"
+                      :key="step.name"
+                      :value="step.name"
+                    >
+                      {{ step.name }}
+                    </SelectItem>
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5">
@@ -525,7 +597,7 @@ onBeforeUnmount(() => {
               </InputGroup>
 
               <Select v-model="store.scopeFilter">
-                <SelectTrigger class="w-full sm:w-[200px]">
+                <SelectTrigger size="sm" class="w-full sm:w-[200px]">
                   <SelectValue :placeholder="$t('logs.all_scopes')" />
                 </SelectTrigger>
                 <SelectContent>
@@ -549,7 +621,7 @@ onBeforeUnmount(() => {
                   <Switch id="ci-regex-toggle" v-model="store.regexEnabled" />
                   <Label
                     for="ci-regex-toggle"
-                    class="cursor-pointer whitespace-nowrap"
+                    class="cursor-pointer text-xs whitespace-nowrap"
                   >
                     {{ $t('logs.regex_label') }}
                   </Label>
@@ -559,7 +631,7 @@ onBeforeUnmount(() => {
                   <Switch id="ci-hide-noise" v-model="store.hideNoise" />
                   <Label
                     for="ci-hide-noise"
-                    class="cursor-pointer whitespace-nowrap"
+                    class="cursor-pointer text-xs whitespace-nowrap"
                   >
                     {{ $t('logs.hide_noise') }}
                   </Label>
@@ -568,6 +640,7 @@ onBeforeUnmount(() => {
 
               <Button
                 v-if="hasActiveFilter"
+                size="sm"
                 variant="ghost"
                 @click="store.resetFilters()"
               >
@@ -583,9 +656,9 @@ onBeforeUnmount(() => {
         </Card>
 
         <!-- Summary View -->
-        <Card v-if="store.severityFilter === 'summary' && store.activeRun">
+        <Card v-if="store.severityFilter === 'summary'">
           <CardHeader>
-            <CardTitle class="flex items-center gap-2">
+            <CardTitle class="flex items-center gap-2 text-sm font-medium">
               <FileText class="size-4 text-primary" />
               <span>{{ $t('logs.summary_title') }}</span>
             </CardTitle>
@@ -597,7 +670,9 @@ onBeforeUnmount(() => {
                 :key="idx"
                 class="py-0.5"
                 :class="[
-                  line.includes('[FAIL') ? 'text-destructive' : 'text-primary',
+                  line.includes('[FAIL')
+                    ? 'text-destructive'
+                    : 'text-emerald-600 dark:text-emerald-400',
                 ]"
               >
                 {{ line }}
@@ -612,14 +687,14 @@ onBeforeUnmount(() => {
           </CardContent>
         </Card>
 
-        <!-- Step Trace -->
+        <!-- Step Execution Trace -->
         <template v-else>
           <Card v-if="visibleSteps.length > 0">
-            <CardContent>
+            <CardContent class="p-4">
               <Trace class="gap-3">
                 <TraceCollapsible
                   v-for="{ step, filteredLines } in visibleSteps"
-                  :key="`${store.activeRun?.suite}-${step.name}`"
+                  :key="`${store.activeRun.suite}-${step.name}`"
                   :open="isStepOpen(step.name, step.status)"
                   @update:open="(val) => setStepOpen(step.name, Boolean(val))"
                 >
@@ -635,12 +710,17 @@ onBeforeUnmount(() => {
                             v-else-if="step.status === 'running'"
                             class="animate-spin"
                           />
-                          <CheckCircle2 v-else class="text-primary" />
+                          <CheckCircle2
+                            v-else
+                            class="text-emerald-600 dark:text-emerald-400"
+                          />
                         </TraceIcon>
-                        <TraceTitle class="text-foreground font-medium">
+                        <TraceTitle class="font-medium text-foreground">
                           {{ step.name }}
                         </TraceTitle>
-                        <TraceDescription class="min-w-0 truncate">
+                        <TraceDescription
+                          class="min-w-0 truncate font-mono text-xs"
+                        >
                           {{ step.command }}
                         </TraceDescription>
                       </TraceLine>
@@ -650,11 +730,11 @@ onBeforeUnmount(() => {
                       <Badge v-if="step.errorCount > 0" variant="destructive">
                         {{ step.errorCount }} err
                       </Badge>
-                      <Badge variant="outline">
+                      <Badge variant="outline" class="tabular-nums">
                         {{ filteredLines.length }} lines
                       </Badge>
                       <span
-                        class="w-14 text-right text-sm text-muted-foreground tabular-nums"
+                        class="w-14 text-right text-xs text-muted-foreground tabular-nums"
                       >
                         {{
                           step.seconds != null
@@ -676,7 +756,9 @@ onBeforeUnmount(() => {
                   </div>
 
                   <TraceCollapsibleContent class="pr-0">
-                    <ScrollArea class="max-h-[420px] rounded-md border">
+                    <ScrollArea
+                      class="max-h-[420px] rounded-md border bg-muted/25 dark:bg-zinc-950/60"
+                    >
                       <div
                         v-if="filteredLines.length === 0"
                         class="p-4 text-center text-sm text-muted-foreground"
@@ -694,11 +776,11 @@ onBeforeUnmount(() => {
                           :class="[lineClass(line.severity)]"
                         >
                           <span
-                            class="select-none text-right text-muted-foreground/70 tabular-nums"
+                            class="text-right text-muted-foreground/70 select-none tabular-nums"
                           >
                             {{ line.lineNo }}
                           </span>
-                          <span class="min-w-0 whitespace-pre-wrap break-words">
+                          <span class="min-w-0 break-words whitespace-pre-wrap">
                             <template
                               v-for="(seg, sIdx) in splitHighlightSegments(
                                 line.text,
@@ -736,11 +818,11 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <!-- Empty Logs Directory -->
+    <!-- Empty Workflows State -->
     <Empty v-else class="border">
       <EmptyHeader>
         <EmptyMedia variant="icon">
-          <ScrollText />
+          <CirclePlay />
         </EmptyMedia>
         <EmptyTitle>{{ $t('logs.empty_title') }}</EmptyTitle>
         <EmptyDescription>{{ $t('logs.empty_desc') }}</EmptyDescription>
@@ -782,7 +864,7 @@ onBeforeUnmount(() => {
         </DialogHeader>
         <ScrollArea class="max-h-[70vh] rounded-md border">
           <pre
-            class="text-ui-caption p-3 font-mono leading-5 whitespace-pre-wrap break-words text-foreground/90"
+            class="text-ui-caption p-3 font-mono leading-5 break-words whitespace-pre-wrap text-foreground/90"
             >{{ store.activeRun?.rawContent }}</pre>
         </ScrollArea>
         <DialogFooter show-close-button>

@@ -58,11 +58,11 @@ export const APP_REGISTRY: Record<string, RegisteredMicroApp> = {
   },
   logs: {
     id: 'logs',
-    name: 'Logs',
+    name: 'Actions',
     version: '0.1.0',
     devPort: 5325,
     defaultPath: 'local-ci',
-    icon: 'lucide:scroll-text',
+    icon: 'lucide:circle-play',
     titleKey: 'page.logs.title',
     order: 25,
   },

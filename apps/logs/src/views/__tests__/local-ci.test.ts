@@ -65,7 +65,9 @@ describe('logs local-ci view with Trace', () => {
 
     expect(errors).toEqual([]);
     expect(host.textContent).not.toContain('~/.operon/logs/ci');
+    expect(host.textContent).toContain('logs.workflows_title');
     expect(host.textContent).toContain('logs.run_btn');
+    expect(host.textContent).toContain('logs.rerun_btn');
     expect(host.textContent).toContain('logs.view_raw_btn');
     expect(host.querySelector('[data-slot="trace"]')).not.toBeNull();
     expect(host.querySelectorAll('[data-slot="trace-line"]').length).toBe(3);
@@ -78,6 +80,22 @@ describe('logs local-ci view with Trace', () => {
     expect(host.textContent).toContain('cargo fmt');
     expect(host.textContent).toContain('cargo test');
     expect(host.textContent).toContain('error: test failed');
+
+    // Triggering Re-run posts the active suite to /api/v1/system/ci-run
+    mockFetch.mockResolvedValueOnce({ started: true, suite: 'core' });
+    const rerunBtn = [...host.querySelectorAll('button')].find((b) =>
+      b.textContent?.includes('logs.rerun_btn'),
+    );
+    expect(rerunBtn).toBeDefined();
+    rerunBtn?.click();
+    await nextTick();
+    expect(mockFetch).toHaveBeenCalledWith(
+      '/api/v1/system/ci-run',
+      expect.objectContaining({
+        body: JSON.stringify({ suite: 'core' }),
+        method: 'POST',
+      }),
+    );
 
     app.unmount();
     host.remove();
