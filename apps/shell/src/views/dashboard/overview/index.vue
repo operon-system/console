@@ -1,9 +1,9 @@
 <script lang="ts" setup>
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { Page } from '@operon/common-ui';
-import { getDaemonInstallInfo, useDaemonHeartbeat } from '@operon/kernel';
+import { useDaemonHeartbeat } from '@operon/kernel';
 
 import {
   Badge,
@@ -13,17 +13,13 @@ import {
   CardHeader,
   CardTitle,
   Progress,
-  Separator,
   Skeleton,
-  toast,
 } from '@operon-core/shadcn-ui';
 
 import {
   Activity,
   CheckCircle2,
   Circle,
-  Copy,
-  Download,
   ExternalLink,
   FlaskConical,
   Loader2,
@@ -39,27 +35,10 @@ defineOptions({ name: 'DashboardOverview' });
 
 const router = useRouter();
 const daemon = useDaemonHeartbeat({ intervalMs: 5000 });
-const installInfo = getDaemonInstallInfo();
-const copiedCommand = ref(false);
-const hasInitiatedInstall = ref(false);
 
 const isHealthy = computed(() => daemon.status.value === 'healthy');
 const isChecking = computed(() => daemon.status.value === 'checking');
 const isInitialChecking = daemon.isInitialChecking;
-
-async function copyInstallCommand() {
-  try {
-    await navigator.clipboard.writeText(installInfo.command);
-    copiedCommand.value = true;
-    hasInitiatedInstall.value = true;
-    toast.success($t('page.overview.installCopied'));
-    setTimeout(() => {
-      copiedCommand.value = false;
-    }, 2000);
-  } catch {
-    toast.error($t('page.overview.installCopyFailed'));
-  }
-}
 
 interface ModuleItem {
   description: string;
@@ -99,7 +78,7 @@ const modules = computed<ModuleItem[]>(() => [
 
 const checklistSteps = computed(() => [
   {
-    done: hasInitiatedInstall.value || isHealthy.value,
+    done: isHealthy.value,
     label: $t('page.overview.checklistStep1'),
   },
   {
@@ -272,58 +251,6 @@ function isLocked(mod: ModuleItem) {
           </div>
         </div>
       </CardHeader>
-
-      <!-- Install guide — only when offline -->
-      <CardContent v-if="!isHealthy && !isChecking" class="pt-0">
-        <Separator class="mb-4" />
-        <div>
-          <p class="mb-2 text-sm font-medium text-foreground">
-            {{ $t('page.overview.installTitle') }}
-          </p>
-          <p class="mb-3 text-ui-label text-muted-foreground">
-            {{ $t('page.overview.installDesc') }}
-          </p>
-
-          <!-- Install command -->
-          <div
-            class="flex items-center justify-between gap-2 rounded-lg border border-border/60 bg-background/80 px-3 py-2"
-          >
-            <code class="truncate font-mono text-ui-caption text-foreground">
-              {{ installInfo.command }}
-            </code>
-            <Button
-              size="sm"
-              variant="ghost"
-              class="h-7 shrink-0 px-2"
-              @click="copyInstallCommand"
-            >
-              <Copy class="mr-1 size-3" />
-              {{
-                copiedCommand
-                  ? $t('page.overview.installCopied')
-                  : $t('page.overview.installCopy')
-              }}
-            </Button>
-          </div>
-
-          <!-- Download link -->
-          <div class="mt-3 flex items-center justify-end">
-            <Button
-              size="sm"
-              variant="outline"
-              as="a"
-              :href="installInfo.releasesUrl"
-              target="_blank"
-              rel="noreferrer"
-              class="h-8 gap-1.5"
-              @click="hasInitiatedInstall = true"
-            >
-              <Download class="size-3.5" />
-              {{ $t('page.overview.installDownload') }}
-            </Button>
-          </div>
-        </div>
-      </CardContent>
     </Card>
 
     <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">

@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { useDaemonHeartbeat } from '@operon/kernel';
+import { useBackgroundTasks, useDaemonHeartbeat } from '@operon/kernel';
 
 import { Button } from '@operon-core/shadcn-ui';
 
@@ -16,6 +16,7 @@ const props = withDefaults(defineProps<{ collapsed?: boolean }>(), {
 
 const router = useRouter();
 const daemon = useDaemonHeartbeat({ intervalMs: 5000 });
+const backgroundTasks = useBackgroundTasks({ autoStart: false });
 
 const statusLabel = computed(() => {
   switch (daemon.status.value) {
@@ -26,7 +27,9 @@ const statusLabel = computed(() => {
       return $t('page.overview.daemonChecking');
     }
     default: {
-      return $t('page.overview.daemonOffline');
+      return daemon.retryCount.value > 0
+        ? `${$t('page.overview.daemonOffline')} (#${daemon.retryCount.value})`
+        : $t('page.overview.daemonOffline');
     }
   }
 });
@@ -47,11 +50,16 @@ const dotClass = computed(() => {
 
 function handleClick() {
   if (daemon.status.value === 'healthy') {
-    void daemon.checkNow();
+    backgroundTasks.openDrawer();
     return;
   }
-  void daemon.checkNow();
-  void router.push('/dashboard/overview');
+  daemon.openDialog();
+  if (daemon.status.value !== 'checking') {
+    void daemon.checkNow(true);
+  }
+  if (!router.currentRoute.value.path) {
+    void router.push('/dashboard/overview');
+  }
 }
 </script>
 

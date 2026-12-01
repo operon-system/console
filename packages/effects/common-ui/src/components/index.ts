@@ -7,6 +7,7 @@ export * from './data-table';
 export * from './ellipsis-text';
 export * from './icon-picker';
 export * from './loading';
+export * from './metric-card';
 export * from './page';
 export * from './resize';
 export * from './schema-sheet';

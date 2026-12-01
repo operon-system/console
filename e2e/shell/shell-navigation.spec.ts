@@ -27,7 +27,8 @@ test.describe('Shell navigation & daemon gate', () => {
     await page.goto('/tasks/index');
     await expect(page.getByText('Verify baseline browser run')).toBeVisible();
 
-    await page.goto('/logs');
-    await expect(page.locator('body')).toBeVisible();
+    await page.goto('/actions');
+    await expect(page).toHaveURL(/\/actions\/runs/);
+    await expect(page.getByRole('heading', { name: 'Actions' })).toBeVisible();
   });
 });

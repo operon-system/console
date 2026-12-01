@@ -11,7 +11,10 @@
   "iconLibrary": "lucide",
   "aliases": {
     "components": "@operon-core/shadcn-ui/components",
-    "ui": "@operon-core/shadcn-ui/ui",
-    "utils": "@operon-core/shared/utils"
+    "utils": "@operon-core/shared/utils",
+    "ui": "@operon-core/shadcn-ui/ui"
+  },
+  "registries": {
+    "@ai-elements": "https://registry.ai-elements-vue.com/{name}.json"
   }
 }

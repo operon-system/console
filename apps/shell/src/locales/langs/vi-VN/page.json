@@ -172,19 +172,18 @@
     "menu_window": "Cửa sổ"
   },
   "daemon": {
-    "title": "Cần cài đặt Operon",
-    "description": "Hãy tải và chạy Operon daemon trên máy tính của bạn để bắt đầu điều khiển.",
-    "download": "Tải Operon",
-    "retry": "Thử lại",
-    "copy": "Sao chép",
-    "copied": "Đã sao chép lệnh cài đặt",
-    "copyFailed": "Không thể sao chép lệnh",
-    "offlinePill": "Daemon ngoại tuyến",
-    "disconnectTitle": "Daemon đã ngắt kết nối",
-    "disconnectDescription": "Operon daemon trên máy tính hiện không phản hồi. Bạn có thể ở lại trang này để thử kết nối lại hoặc mở trang cài đặt.",
-    "disconnectStay": "Ở lại & Thử lại",
-    "disconnectOpenSetup": "Mở trang cài đặt",
-    "reconnected": "Daemon đã kết nối lại"
+    "disconnectTitle": "Kết nối Daemon máy trạm",
+    "disconnectDescription": "Operon daemon trên máy này hiện chưa phản hồi. Hệ thống đang tự động thử kết nối lại ở nền.",
+    "disconnectStay": "Ở lại ngoại tuyến",
+    "disconnectOpenSetup": "Mở hướng dẫn",
+    "reconnected": "Daemon đã kết nối lại",
+    "workstationLabel": "Máy trạm",
+    "retryStatusLabel": "Trạng thái kết nối",
+    "retryAttempt": "Lần thử #{count}",
+    "probingNow": "Đang kiểm tra kết nối...",
+    "retryingIn": "Thử lại sau {seconds}s",
+    "waitingRetry": "Đang chờ thử lại...",
+    "startHint": "Khởi động daemon trên máy trạm"
   },
   "overview": {
     "title": "Bắt đầu",
@@ -236,9 +235,32 @@
     "footerDocs": "Tài liệu",
     "footerReleases": "Phiên bản"
   },
-  "logs": {
+  "actions": {
     "title": "Actions",
     "local_ci": "Actions"
+  },
+  "backgroundTasks": {
+    "title": "Tác vụ nền",
+    "description": "Quản lý tiến trình chạy nền, PID hệ điều hành và dịch vụ daemon.",
+    "refresh": "Làm mới",
+    "servicesTitle": "Dịch vụ chạy nền",
+    "daemonService": "Local Daemon (:8765)",
+    "browserService": "Trình duyệt đang mở",
+    "browserCount": "{count} phiên đang chạy",
+    "killAll": "Đóng tất cả",
+    "processesTitle": "Tiến trình đang quản lý",
+    "runningSuffix": "đang chạy",
+    "inspect": "Xem chi tiết",
+    "kill": "Dừng PID",
+    "clearFinished": "Xóa xong",
+    "removeProcess": "Xóa tiến trình",
+    "clearFailed": "Không thể xóa tiến trình",
+    "killedWithPid": "Đã dừng {label} (PID {pid})",
+    "killedLabel": "Đã dừng {label}",
+    "browsersKilled": "Đã đóng toàn bộ phiên trình duyệt",
+    "killFailed": "Không thể dừng tiến trình",
+    "emptyTitle": "Chưa có tác vụ nền nào",
+    "emptyDesc": "Các lượt chạy workflow và tiến trình nền sẽ hiển thị tại đây kèm PID."
   },
   "tools": {
     "proxyCheck": {

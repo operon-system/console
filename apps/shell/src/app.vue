@@ -2,22 +2,11 @@
 import { onMounted, provide, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { KERNEL_INJECTION_KEY, useDaemonHeartbeat } from '@operon/kernel';
+import { KERNEL_INJECTION_KEY } from '@operon/kernel';
 import { usePreferences } from '@operon/preferences';
 import { useAccessStore } from '@operon/stores';
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  toast,
-  Toaster,
-} from '@operon-core/shadcn-ui';
+import { toast, Toaster } from '@operon-core/shadcn-ui';
 
 import {
   initDesktopAuthHandling,
@@ -25,7 +14,9 @@ import {
   restoreZoom,
   revealWindow,
 } from '#/adapter/desktop';
+import DaemonConnectionDialog from '#/components/common/daemon-connection-dialog.vue';
 import { useAppUpdater } from '#/composables/use-app-updater';
+import { useDaemonConnection } from '#/composables/use-daemon-connection';
 import { useGlobalShortcuts } from '#/composables/use-global-shortcuts';
 import { createHostKernel } from '#/kernel/host-kernel';
 import DesktopShell from '#/layouts/widgets/desktop-shell.vue';
@@ -47,11 +38,10 @@ provide(KERNEL_INJECTION_KEY, hostKernel);
 const { isDark } = usePreferences();
 const accessStore = useAccessStore();
 const isDesktop = isTauriEnvironment();
-const daemon = useDaemonHeartbeat({ intervalMs: 5000 });
+const { daemon } = useDaemonConnection();
 
 const hasConnectedInSession = ref(false);
 const wasOfflinePrompted = ref(false);
-const disconnectPromptOpen = ref(false);
 const disconnectPromptDismissed = ref(false);
 
 useGlobalShortcuts(isDesktop);
@@ -66,7 +56,7 @@ watch(
       }
       hasConnectedInSession.value = true;
       wasOfflinePrompted.value = false;
-      disconnectPromptOpen.value = false;
+      daemon.dialogOpen.value = false;
       disconnectPromptDismissed.value = false;
       return;
     }
@@ -95,23 +85,22 @@ watch(
       return;
     }
 
-    // Returning / active user whose daemon stopped -> ask before leaving current view
+    // Returning / active user whose daemon stopped -> open unified connection UI once
     wasOfflinePrompted.value = true;
-    if (!disconnectPromptDismissed.value && !disconnectPromptOpen.value) {
-      disconnectPromptOpen.value = true;
+    if (!disconnectPromptDismissed.value && !daemon.dialogOpen.value) {
+      daemon.dialogOpen.value = true;
     }
   },
   { immediate: true },
 );
 
-function handleStayAndRetry() {
-  disconnectPromptOpen.value = false;
+function handleDismissDialog() {
+  daemon.dialogOpen.value = false;
   disconnectPromptDismissed.value = true;
-  void daemon.checkNow();
 }
 
 function handleOpenSetupPage() {
-  disconnectPromptOpen.value = false;
+  daemon.dialogOpen.value = false;
   disconnectPromptDismissed.value = true;
   saveWelcomeRedirect(route.fullPath);
   void router.push(buildWelcomeLocation(route.fullPath));
@@ -136,26 +125,11 @@ onMounted(async () => {
     <RouterView />
   </DesktopShell>
   <RouterView v-else />
-  <AlertDialog v-model:open="disconnectPromptOpen">
-    <AlertDialogContent>
-      <AlertDialogHeader>
-        <AlertDialogTitle>
-          {{ $t('page.daemon.disconnectTitle') }}
-        </AlertDialogTitle>
-        <AlertDialogDescription>
-          {{ $t('page.daemon.disconnectDescription') }}
-        </AlertDialogDescription>
-      </AlertDialogHeader>
-      <AlertDialogFooter>
-        <AlertDialogCancel @click="handleStayAndRetry">
-          {{ $t('page.daemon.disconnectStay') }}
-        </AlertDialogCancel>
-        <AlertDialogAction @click="handleOpenSetupPage">
-          {{ $t('page.daemon.disconnectOpenSetup') }}
-        </AlertDialogAction>
-      </AlertDialogFooter>
-    </AlertDialogContent>
-  </AlertDialog>
+  <DaemonConnectionDialog
+    v-model:open="daemon.dialogOpen.value"
+    @dismiss="handleDismissDialog"
+    @open-setup="handleOpenSetupPage"
+  />
   <Toaster
     position="top-right"
     :theme="isDark ? 'dark' : 'light'"

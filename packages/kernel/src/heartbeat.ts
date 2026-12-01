@@ -56,20 +56,48 @@ function createDaemonMonitor(
   const health = ref<DaemonHealth | null>(null);
   const lastCheckedAt = ref<null | number>(null);
   const lastError = ref<null | string>(null);
+  const retryCount = ref(0);
+  const nextRetryAt = ref<null | number>(null);
+  const dialogOpen = ref(false);
+  const isProbing = ref(false);
 
   const isHealthy = computed(() => status.value === 'healthy');
   const isInitialChecking = computed(
     () => status.value === 'checking' && lastCheckedAt.value === null,
   );
 
-  let timer: null | ReturnType<typeof setInterval> = null;
+  let timer: null | ReturnType<typeof setTimeout> = null;
   let activeController: AbortController | null = null;
   let subscriberCount = 0;
+  let managedByExternalQuery = false;
+  let externalRetryHandler: (() => Promise<boolean>) | null = null;
+
+  function computeBackoffMs(attempt: number): number {
+    return Math.min(2000 * 2 ** Math.min(Math.max(attempt - 1, 0), 3), 15_000);
+  }
+
+  function scheduleNext() {
+    if (managedByExternalQuery || subscriberCount === 0) return;
+    if (timer) clearTimeout(timer);
+    const delay =
+      status.value === 'healthy'
+        ? intervalMs
+        : computeBackoffMs(retryCount.value);
+    nextRetryAt.value = status.value === 'healthy' ? null : Date.now() + delay;
+    timer = setTimeout(() => {
+      timer = null;
+      void checkNow(false);
+    }, delay);
+  }
 
   async function checkNow(manual = true): Promise<boolean> {
-    if (manual || lastCheckedAt.value === null) {
+    if (managedByExternalQuery && externalRetryHandler) {
+      return externalRetryHandler();
+    }
+    if (manual && lastCheckedAt.value === null) {
       status.value = 'checking';
     }
+    isProbing.value = true;
     activeController?.abort();
     const controller = new AbortController();
     activeController = controller;
@@ -92,6 +120,8 @@ function createDaemonMonitor(
       health.value = data;
       status.value = 'healthy';
       lastError.value = null;
+      retryCount.value = 0;
+      nextRetryAt.value = null;
       lastCheckedAt.value = Date.now();
       return true;
     } catch (error) {
@@ -105,6 +135,7 @@ function createDaemonMonitor(
       status.value = 'offline';
       lastError.value =
         error instanceof Error ? error.message : 'Local daemon unreachable';
+      retryCount.value += 1;
       lastCheckedAt.value = Date.now();
       return false;
     } finally {
@@ -112,29 +143,71 @@ function createDaemonMonitor(
       if (activeController === controller) {
         activeController = null;
       }
+      isProbing.value = false;
+      scheduleNext();
     }
   }
 
   function start() {
-    if (timer) return;
+    if (managedByExternalQuery || timer || isProbing.value) return;
     void checkNow(false);
-    timer = setInterval(() => {
-      void checkNow(false);
-    }, intervalMs);
   }
 
   function stop() {
     if (timer) {
-      clearInterval(timer);
+      clearTimeout(timer);
       timer = null;
     }
+    nextRetryAt.value = null;
     activeController?.abort();
     activeController = null;
   }
 
+  function setExternalDriver(
+    handler: (() => Promise<boolean>) | null,
+    snapshot?: {
+      error?: null | string;
+      health?: DaemonHealth | null;
+      isProbing?: boolean;
+      nextRetryAt?: null | number;
+      retryCount?: number;
+      status?: DaemonStatus;
+    },
+  ) {
+    managedByExternalQuery = Boolean(handler);
+    externalRetryHandler = handler;
+    if (managedByExternalQuery && timer) {
+      clearTimeout(timer);
+      timer = null;
+    }
+    if (snapshot) {
+      if (snapshot.status !== undefined) status.value = snapshot.status;
+      if (snapshot.health !== undefined) health.value = snapshot.health;
+      if (snapshot.error !== undefined) lastError.value = snapshot.error;
+      if (snapshot.retryCount !== undefined) {
+        retryCount.value = snapshot.retryCount;
+      }
+      if (snapshot.nextRetryAt !== undefined) {
+        nextRetryAt.value = snapshot.nextRetryAt;
+      }
+      if (snapshot.isProbing !== undefined)
+        isProbing.value = snapshot.isProbing;
+      if (snapshot.status === 'healthy' || snapshot.status === 'offline') {
+        lastCheckedAt.value = Date.now();
+      }
+    }
+    if (!managedByExternalQuery && subscriberCount > 0) {
+      start();
+    }
+  }
+
+  function openDialog() {
+    dialogOpen.value = true;
+  }
+
   function retain() {
     subscriberCount += 1;
-    if (subscriberCount === 1) {
+    if (subscriberCount === 1 && !managedByExternalQuery) {
       start();
     }
   }
@@ -148,18 +221,36 @@ function createDaemonMonitor(
 
   return {
     checkNow,
+    dialogOpen,
     error: lastError,
     health,
     isHealthy,
     isInitialChecking,
+    isProbing,
     lastCheckedAt,
+    nextRetryAt,
+    openDialog,
     port,
     release,
     retain,
+    retryCount,
+    setExternalDriver,
     start,
     status,
     stop,
   };
+}
+
+export function isNetworkUnreachableError(err: unknown): boolean {
+  let msg = '';
+  if (err instanceof Error) {
+    msg = err.message;
+  } else if (typeof err === 'string') {
+    msg = err;
+  }
+  return /failed to fetch|networkerror|load failed|econnrefused|aborted|unreachable/i.test(
+    msg,
+  );
 }
 
 /**
@@ -194,12 +285,18 @@ export function useDaemonHeartbeat(options: DaemonHeartbeatOptions = {}) {
 
   return {
     checkNow: monitor.checkNow,
+    dialogOpen: monitor.dialogOpen,
     error: monitor.error,
     health: monitor.health,
     isHealthy: monitor.isHealthy,
     isInitialChecking: monitor.isInitialChecking,
+    isProbing: monitor.isProbing,
     lastCheckedAt: monitor.lastCheckedAt,
+    nextRetryAt: monitor.nextRetryAt,
+    openDialog: monitor.openDialog,
     port: monitor.port,
+    retryCount: monitor.retryCount,
+    setExternalDriver: monitor.setExternalDriver,
     start: monitor.start,
     status: monitor.status,
     stop: monitor.stop,

@@ -1,7 +1,7 @@
 import { createMemoryHistory, createRouter } from 'vue-router';
 
+import { actionsManifest } from '@operon/actions';
 import { browsersManifest } from '@operon/browsers';
-import { logsManifest } from '@operon/logs';
 import { systemManifest } from '@operon/system';
 import { tasksManifest } from '@operon/tasks';
 import { workspacesManifest } from '@operon/workspaces';
@@ -64,10 +64,12 @@ describe('business application route integration', () => {
     expect(indexRoute?.path).toBe('index');
   });
 
-  it('resolves the local CI logs screen', () => {
-    const routes = logsManifest.routes(t);
-    const localCi = routes.find((route) => route.name === 'LogsLocalCi');
-    expect(logsManifest.defaultPath).toBe('local-ci');
-    expect(localCi?.path).toBe('local-ci');
+  it('resolves the Actions routes (runs, run detail)', () => {
+    const routes = actionsManifest.routes(t);
+    const runs = routes.find((route) => route.name === 'ActionsRuns');
+    const detail = routes.find((route) => route.name === 'ActionsRunDetail');
+    expect(actionsManifest.defaultPath).toBe('runs');
+    expect(runs?.path).toBe('runs');
+    expect(detail?.path).toBe('runs/:runId');
   });
 });

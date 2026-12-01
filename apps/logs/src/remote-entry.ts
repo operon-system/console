@@ -1,1 +1,0 @@
-export { logsManifest } from './manifest';

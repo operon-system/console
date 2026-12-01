@@ -42,14 +42,14 @@
       "titleKey": "page.tasks.title",
       "order": 20
     },
-    "logs": {
-      "id": "logs",
+    "actions": {
+      "id": "actions",
       "name": "Actions",
       "version": "0.1.0",
       "devPort": 5325,
-      "defaultPath": "local-ci",
+      "defaultPath": "runs",
       "icon": "lucide:circle-play",
-      "titleKey": "page.logs.title",
+      "titleKey": "page.actions.title",
       "order": 25
     }
   }

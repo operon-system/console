@@ -172,19 +172,18 @@
     "menu_window": "Window"
   },
   "daemon": {
-    "title": "Install Operon",
-    "description": "Download and start Operon daemon on your computer to run tasks.",
-    "download": "Download Operon",
-    "retry": "Retry",
-    "copy": "Copy",
-    "copied": "Install command copied",
-    "copyFailed": "Failed to copy command",
-    "offlinePill": "Daemon Offline",
-    "disconnectTitle": "Daemon disconnected",
-    "disconnectDescription": "Operon daemon stopped responding on your computer. You can stay on this page and retry, or open the setup page.",
-    "disconnectStay": "Stay & Retry",
-    "disconnectOpenSetup": "Open Setup Page",
-    "reconnected": "Daemon reconnected"
+    "disconnectTitle": "Workstation Daemon Connection",
+    "disconnectDescription": "Operon daemon on this computer is unreachable. Background retry is running automatically.",
+    "disconnectStay": "Stay Offline",
+    "disconnectOpenSetup": "Open Setup",
+    "reconnected": "Daemon reconnected",
+    "workstationLabel": "Workstation",
+    "retryStatusLabel": "Connection status",
+    "retryAttempt": "Retry #{count}",
+    "probingNow": "Checking connection...",
+    "retryingIn": "Next retry in {seconds}s",
+    "waitingRetry": "Waiting for retry...",
+    "startHint": "Start daemon on your workstation"
   },
   "overview": {
     "title": "Getting Started",
@@ -236,9 +235,32 @@
     "footerDocs": "Docs",
     "footerReleases": "Releases"
   },
-  "logs": {
+  "actions": {
     "title": "Actions",
     "local_ci": "Actions"
+  },
+  "backgroundTasks": {
+    "title": "Background Tasks",
+    "description": "Manage active daemon processes, OS PIDs, and background services.",
+    "refresh": "Refresh",
+    "servicesTitle": "Background Services",
+    "daemonService": "Local Daemon (:8765)",
+    "browserService": "Active Browsers",
+    "browserCount": "{count} active session(s)",
+    "killAll": "Kill all",
+    "processesTitle": "Managed Processes",
+    "runningSuffix": "running",
+    "inspect": "Inspect",
+    "kill": "Kill",
+    "clearFinished": "Clear",
+    "removeProcess": "Remove process",
+    "clearFailed": "Failed to remove process",
+    "killedWithPid": "Killed {label} (PID {pid})",
+    "killedLabel": "Killed {label}",
+    "browsersKilled": "Killed all managed browser sessions",
+    "killFailed": "Failed to stop process",
+    "emptyTitle": "No background processes",
+    "emptyDesc": "Workflow runs and managed background tasks will appear here with their OS PID."
   },
   "tools": {
     "proxyCheck": {

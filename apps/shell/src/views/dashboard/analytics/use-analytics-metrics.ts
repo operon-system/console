@@ -97,7 +97,10 @@ export function useAnalyticsMetrics() {
       analyticsData.value = await getRealAnalyticsData();
     } catch (error: any) {
       captureError(error, { action: 'loadAnalytics', view: 'Analytics' });
-      toast.error(error.message || $t('common.error'));
+      const msg = typeof error?.message === 'string' ? error.message : '';
+      if (!/failed to fetch|networkerror|load failed/i.test(msg)) {
+        toast.error(msg || $t('common.error'));
+      }
     } finally {
       loading.value = false;
     }

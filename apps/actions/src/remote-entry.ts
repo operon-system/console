@@ -1,0 +1,1 @@
+export { actionsManifest } from './manifest';
