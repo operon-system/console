@@ -25,6 +25,7 @@
     "#/*": "./src/*"
   },
   "dependencies": {
+    "@lucasmarkes/hairline": "catalog:",
     "@lucide/vue": "catalog:",
     "@operon-core/shadcn-ui": "workspace:*",
     "@operon/access": "workspace:*",

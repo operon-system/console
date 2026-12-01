@@ -8,6 +8,8 @@ import {
   markDaemonSeen,
   resolveWelcomeRedirect,
   saveWelcomeRedirect,
+  setShowWelcomeOnStartup,
+  shouldRedirectOfflineVisitor,
 } from '../welcome';
 
 function createMemoryStorage(): Storage {
@@ -75,5 +77,32 @@ describe('welcome daemon & redirect helpers', () => {
       path: '/welcome',
       query: { redirect: '/browsers/index' },
     });
+  });
+
+  it('skips welcome redirect for signed-in users or once dismissed/daemon-seen', () => {
+    const base = {
+      currentPath: '/dashboard/overview',
+      daemonStatus: 'offline',
+      isDesktop: false,
+      isSignedIn: false,
+    };
+
+    expect(shouldRedirectOfflineVisitor(base)).toBe(true);
+    expect(shouldRedirectOfflineVisitor({ ...base, isSignedIn: true })).toBe(
+      false,
+    );
+    expect(shouldRedirectOfflineVisitor({ ...base, isDesktop: true })).toBe(
+      false,
+    );
+    expect(
+      shouldRedirectOfflineVisitor({ ...base, currentPath: '/auth/login' }),
+    ).toBe(false);
+
+    setShowWelcomeOnStartup(false);
+    expect(shouldRedirectOfflineVisitor(base)).toBe(false);
+
+    setShowWelcomeOnStartup(true);
+    markDaemonSeen();
+    expect(shouldRedirectOfflineVisitor(base)).toBe(false);
   });
 });

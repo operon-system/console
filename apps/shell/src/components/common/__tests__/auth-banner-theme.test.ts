@@ -26,26 +26,38 @@ vi.mock('@operon/layouts', () => ({
   }),
 }));
 
-vi.mock('#/components/common/spline-robot-banner.vue', () => ({
-  default: defineComponent({
-    name: 'SplineRobotBannerStub',
-    setup() {
-      return () => h('div', { class: 'spline-robot-banner-stub' }, 'robot-3d');
-    },
-  }),
-}));
+vi.mock('#/components/hairline', () => {
+  const mkLoader = () => () =>
+    Promise.resolve(() => ({ destroy: vi.fn(), update: vi.fn() }));
+  return {
+    HairlineFigure: defineComponent({
+      name: 'HairlineFigureStub',
+      props: {
+        load: {
+          required: true,
+          type: Function,
+        },
+      },
+      setup(props) {
+        return () =>
+          h('div', {
+            class: 'hairline-figure-stub',
+            'data-has-loader': String(typeof props.load === 'function'),
+            'data-theme': isDarkRef.value ? 'dark' : 'light',
+          });
+      },
+    }),
+    hub: mkLoader(),
+    keyboard: mkLoader(),
+    padlock: mkLoader(),
+    phone: mkLoader(),
+    settle: mkLoader(),
+    vault: mkLoader(),
+  };
+});
 
-vi.mock('#/components/common/hairline-phone-banner.vue', () => ({
-  default: defineComponent({
-    name: 'HairlinePhoneBannerStub',
-    setup() {
-      return () => h('div', { class: 'hairline-phone-banner-stub' }, 'phone');
-    },
-  }),
-}));
-
-describe('auth banner theme switching', () => {
-  it('renders 3D robot banner in dark mode and switches to phone in light mode', async () => {
+describe('auth banner hairline integration', () => {
+  it('mounts a randomized HairlineFigure loader and updates theme reactively', async () => {
     isDarkRef.value = true;
     const container = document.createElement('div');
     document.body.append(container);
@@ -55,23 +67,14 @@ describe('auth banner theme switching', () => {
       app.mount(container);
       await nextTick();
 
-      // Dark mode: Spline 3D Robot
-      expect(
-        container.querySelector('.spline-robot-banner-stub'),
-      ).not.toBeNull();
-      expect(container.querySelector('.hairline-phone-banner-stub')).toBeNull();
+      const el = container.querySelector<HTMLElement>('.hairline-figure-stub');
+      expect(el?.dataset.hasLoader).toBe('true');
+      expect(el?.dataset.theme).toBe('dark');
 
-      // Switch to light mode
       isDarkRef.value = false;
       await nextTick();
 
-      // Light mode: Hairline Phone
-      expect(container.querySelector('.spline-robot-banner-stub')).toBeNull();
-      expect(
-        container.querySelector('.hairline-phone-banner-stub'),
-      ).not.toBeNull();
-
-      // Ensure manual scene switcher buttons are completely gone
+      expect(el?.dataset.theme).toBe('light');
       expect(container.querySelectorAll('button').length).toBe(0);
     } finally {
       app.unmount();

@@ -17,9 +17,9 @@ import { useAuthStore } from '#/store';
 import { sanitizeRedirectPath } from '#/utils/security';
 import {
   buildWelcomeLocation,
-  hasDaemonSeen,
   markDaemonSeen,
   saveWelcomeRedirect,
+  shouldRedirectOfflineVisitor,
 } from '#/utils/welcome';
 
 import { bootstrapLocalOperatorSession, generateAccess } from './access';
@@ -162,14 +162,14 @@ function setupAccessGuard(router: Router) {
       markDaemonSeen();
     }
 
-    // Redirect first-time Web/PWA visitors to standalone Welcome when local Operon is offline
-    const isWelcomeExempt =
-      to.path === '/welcome' || to.path.startsWith('/auth');
+    // Redirect first-time, unauthenticated Web visitors to Welcome when local engine is offline
     if (
-      !isTauriEnvironment() &&
-      !isWelcomeExempt &&
-      daemonStatus === 'offline' &&
-      !hasDaemonSeen()
+      shouldRedirectOfflineVisitor({
+        currentPath: to.path,
+        daemonStatus,
+        isDesktop: isTauriEnvironment(),
+        isSignedIn: Boolean(accessStore.accessToken),
+      })
     ) {
       saveWelcomeRedirect(to.fullPath);
       return buildWelcomeLocation(to.fullPath);

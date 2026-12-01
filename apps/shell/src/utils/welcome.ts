@@ -52,6 +52,29 @@ export function markDaemonSeen(): void {
   window.localStorage.setItem(DAEMON_SEEN_KEY, 'true');
 }
 
+/**
+ * Returns true only for first-time, unauthenticated Web visitors whose local engine is offline.
+ */
+export function shouldRedirectOfflineVisitor(opts: {
+  currentPath: string;
+  daemonStatus: string;
+  hasConnectedInSession?: boolean;
+  isDesktop: boolean;
+  isSignedIn: boolean;
+}): boolean {
+  if (
+    opts.isDesktop ||
+    opts.daemonStatus !== 'offline' ||
+    opts.currentPath === '/welcome' ||
+    opts.currentPath.startsWith('/auth') ||
+    opts.isSignedIn ||
+    opts.hasConnectedInSession
+  ) {
+    return false;
+  }
+  return !hasDaemonSeen() && shouldShowWelcomeOnStartup();
+}
+
 function normalizeAppRedirect(rawPath: unknown): null | string {
   if (typeof rawPath !== 'string' || !rawPath.trim()) {
     return null;

@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 
 import { KERNEL_INJECTION_KEY, useDaemonHeartbeat } from '@operon/kernel';
 import { usePreferences } from '@operon/preferences';
+import { useAccessStore } from '@operon/stores';
 
 import {
   AlertDialog,
@@ -31,9 +32,9 @@ import DesktopShell from '#/layouts/widgets/desktop-shell.vue';
 import { $t } from '#/locales';
 import {
   buildWelcomeLocation,
-  hasDaemonSeen,
   markDaemonSeen,
   saveWelcomeRedirect,
+  shouldRedirectOfflineVisitor,
 } from '#/utils/welcome';
 
 defineOptions({ name: 'App' });
@@ -44,6 +45,7 @@ const hostKernel = createHostKernel(router);
 provide(KERNEL_INJECTION_KEY, hostKernel);
 
 const { isDark } = usePreferences();
+const accessStore = useAccessStore();
 const isDesktop = isTauriEnvironment();
 const daemon = useDaemonHeartbeat({ intervalMs: 5000 });
 
@@ -78,8 +80,16 @@ watch(
       return;
     }
 
-    // First-time visitor who has never connected to local Operon -> redirect & cache destination
-    if (!hasDaemonSeen() && !hasConnectedInSession.value) {
+    // First-time, unauthenticated visitor whose local engine is offline -> redirect & cache destination
+    if (
+      shouldRedirectOfflineVisitor({
+        currentPath,
+        daemonStatus: status,
+        hasConnectedInSession: hasConnectedInSession.value,
+        isDesktop,
+        isSignedIn: Boolean(accessStore.accessToken),
+      })
+    ) {
       saveWelcomeRedirect(route.fullPath);
       void router.replace(buildWelcomeLocation(route.fullPath));
       return;
