@@ -75,7 +75,9 @@
     "test:e2e:ui": "playwright test --ui",
     "test:unit": "vitest run --dom",
     "update:deps": "npx taze -r -w",
-    "updater:simulate": "node scripts/simulate-updater.mjs"
+    "updater:simulate": "node scripts/simulate-updater.mjs",
+    "build:chat": "pnpm -F @operon/chat run build",
+    "dev:chat": "pnpm -F @operon/chat run dev"
   },
   "devDependencies": {
     "@operon/commitlint-config": "workspace:*",

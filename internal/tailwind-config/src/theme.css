@@ -517,6 +517,57 @@
   animation: none;
 }
 
+/* Scroll edge fade masks & thin scrollbars for shadcn-vue MessageScroller / CodeBlock / AttachmentGroup */
+@utility scroll-fade-b {
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 calc(100% - 20px),
+    transparent 100%
+  );
+}
+
+@utility scroll-fade-t {
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 20px, #000 100%);
+}
+
+@utility scroll-fade-x {
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 16px,
+    #000 calc(100% - 16px),
+    transparent 100%
+  );
+}
+
+@utility scroll-fade-y {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 16px,
+    #000 calc(100% - 16px),
+    transparent 100%
+  );
+}
+
+@utility scrollbar-gutter-stable {
+  scrollbar-gutter: stable;
+}
+
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* Tailwind v4 utilities live inside @layer; unlayered component styles would override py-4 etc. in the cascade.
  * See: https://tailwindcss.com/docs/adding-custom-styles#using-css-and-layering */
 @layer components {

@@ -7,9 +7,9 @@ export const LOGIN_PATH = '/auth/login';
 
 /**
  * Default home path for all platforms (Web & Desktop).
- * Starter Page: install/status operon daemon, onboarding checklist, module unlock.
+ * Operon AI Chat workspace and daemon readiness surface.
  */
-export const DEFAULT_HOME_PATH = '/dashboard/overview';
+export const DEFAULT_HOME_PATH = '/chat';
 
 /**
  * Universal sentinel value for "All" filter options across OperonForm / VxeGrid selects

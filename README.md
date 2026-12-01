@@ -1,6 +1,6 @@
 # Operon Console
 
-Enterprise workstation shell and Tauri v2 desktop app (Vue 3, Shadcn UI, TypeScript).
+Web `host shell` and Tauri v2 Desktop app (Vue 3, Shadcn UI, TypeScript).
 
 ## Quick start
 

@@ -51,18 +51,12 @@ describe('welcome daemon & redirect helpers', () => {
   it('caches and resolves safe deep-link redirect paths across query & session cache', () => {
     expect(saveWelcomeRedirect('/browsers/index')).toBe('/browsers/index');
     expect(hasPendingWelcomeRedirect()).toBe(true);
-    expect(resolveWelcomeRedirect(undefined, '/dashboard/overview')).toBe(
-      '/browsers/index',
-    );
-    expect(resolveWelcomeRedirect('/workspaces', '/dashboard/overview')).toBe(
-      '/workspaces',
-    );
+    expect(resolveWelcomeRedirect(undefined, '/chat')).toBe('/browsers/index');
+    expect(resolveWelcomeRedirect('/workspaces', '/chat')).toBe('/workspaces');
 
     clearWelcomeRedirect();
     expect(hasPendingWelcomeRedirect()).toBe(false);
-    expect(resolveWelcomeRedirect(undefined, '/dashboard/overview')).toBe(
-      '/dashboard/overview',
-    );
+    expect(resolveWelcomeRedirect(undefined, '/chat')).toBe('/chat');
   });
 
   it('ignores unsafe external redirects and builds clean /welcome locations', () => {
@@ -70,7 +64,7 @@ describe('welcome daemon & redirect helpers', () => {
     expect(saveWelcomeRedirect('/welcome')).toBeNull();
     expect(saveWelcomeRedirect('/auth/login')).toBeNull();
 
-    expect(buildWelcomeLocation('/dashboard/overview')).toEqual({
+    expect(buildWelcomeLocation('/chat')).toEqual({
       path: '/welcome',
     });
     expect(buildWelcomeLocation('/browsers/index')).toEqual({
@@ -81,7 +75,7 @@ describe('welcome daemon & redirect helpers', () => {
 
   it('skips welcome redirect for signed-in users or once dismissed/daemon-seen', () => {
     const base = {
-      currentPath: '/dashboard/overview',
+      currentPath: '/chat',
       daemonStatus: 'offline',
       isDesktop: false,
       isSignedIn: false,

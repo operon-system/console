@@ -9,11 +9,12 @@ Web mode needs neither Rust nor the private desktop subsystem. Configure `apps/s
 ```sh
 pnpm install --frozen-lockfile
 pnpm dev:web          # Full shell (port 5320)
-pnpm dev:browsers     # Standalone mock-host apps (ports 5321..5325)
+pnpm dev:actions      # Standalone mock-host apps (ports 5321..5326)
+pnpm dev:browsers
+pnpm dev:chat
 pnpm dev:system
-pnpm dev:workspaces
 pnpm dev:tasks
-pnpm dev:logs
+pnpm dev:workspaces
 ```
 
 ## Desktop (Windows)

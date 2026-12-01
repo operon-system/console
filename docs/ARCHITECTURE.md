@@ -7,7 +7,7 @@
 | Path | Owns |
 | --- | --- |
 | `apps/shell` | Auth, session, layout, top-level routes, access guards, desktop adapters, `@operon/kernel` host |
-| `apps/{browsers,logs,system,tasks,workspaces}` | Domain screens, Pinia stores, child route manifests (`src/manifest.ts`) |
+| `apps/{actions,browsers,chat,system,tasks,workspaces}` | Domain screens, Pinia stores, child route manifests (`src/manifest.ts`) |
 | `e2e/{fixtures,shell,browsers,tasks}/` | Playwright UI E2E tests running against `apps/shell` (`pnpm test:e2e`) |
 | `packages/kernel` | Typed host contract (`useKernel()`, `KERNEL_INJECTION_KEY`), mock host, `KernelApiError` |
 | `packages/@core` | Base types, UI primitives, `shadcn-ui` |

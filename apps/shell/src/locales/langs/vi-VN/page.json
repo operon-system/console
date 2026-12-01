@@ -284,5 +284,9 @@
       "copied": "Đã sao chép vào clipboard",
       "copyFailed": "Không thể sao chép vào clipboard"
     }
+  },
+  "chat": {
+    "title": "Chat",
+    "overview": "Tổng quan"
   }
 }

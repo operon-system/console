@@ -164,6 +164,9 @@ async function triggerAndNotify(
     kernel.events.notify('error', store.error || $t('actions.run_failed'));
     return;
   }
+  if (statusFilter.value !== 'all' && visibleRuns.value.length === 0) {
+    statusFilter.value = 'all';
+  }
   kernel.events.notify('success', $t('actions.run_started', { suite: label }));
   schemaOpen.value = false;
 }

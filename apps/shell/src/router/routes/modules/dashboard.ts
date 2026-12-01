@@ -8,8 +8,9 @@ const routes: RouteRecordRaw[] = [
   {
     meta: {
       hideChildrenInMenu: true,
+      hideInMenu: true,
       icon: 'lucide:layout-dashboard',
-      order: -1,
+      order: 90,
       platform: 'all',
       plugin: 'identity',
       title: $t('page.dashboard.title'),
@@ -21,11 +22,10 @@ const routes: RouteRecordRaw[] = [
       {
         name: 'Overview',
         path: 'overview',
-        component: () => import('#/views/dashboard/overview/index.vue'),
+        redirect: DEFAULT_HOME_PATH,
         meta: {
-          affixTab: true,
-          icon: 'lucide:home',
-          title: $t('page.dashboard.overview'),
+          hideInMenu: true,
+          title: $t('page.chat.title'),
         },
       },
       {
@@ -33,7 +33,6 @@ const routes: RouteRecordRaw[] = [
         path: 'analytics',
         component: () => import('#/views/dashboard/analytics/index.vue'),
         meta: {
-          affixTab: true,
           icon: 'lucide:area-chart',
           title: $t('page.dashboard.analytics'),
         },

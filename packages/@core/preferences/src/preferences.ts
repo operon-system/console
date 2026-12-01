@@ -177,7 +177,11 @@ class PreferenceManager {
       if (cachedApp.layout === 'header-mixed-nav') {
         cachedApp.layout = 'sidebar-nav';
       }
-      if (cachedApp.defaultHomePath === '/dashboard/analytics') {
+      if (
+        cachedApp.defaultHomePath === '/dashboard/analytics' ||
+        cachedApp.defaultHomePath === '/dashboard/overview' ||
+        cachedApp.defaultHomePath === '/chat/index'
+      ) {
         delete cachedApp.defaultHomePath;
       }
     }

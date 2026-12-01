@@ -51,6 +51,16 @@
       "icon": "lucide:circle-play",
       "titleKey": "page.actions.title",
       "order": 25
+    },
+    "chat": {
+      "id": "chat",
+      "name": "Chat",
+      "version": "0.1.0",
+      "devPort": 5326,
+      "defaultPath": "",
+      "icon": "lucide:sparkles",
+      "titleKey": "page.chat.title",
+      "order": -1
     }
   }
 }

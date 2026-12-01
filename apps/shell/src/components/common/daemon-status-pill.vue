@@ -58,7 +58,7 @@ function handleClick() {
     void daemon.checkNow(true);
   }
   if (!router.currentRoute.value.path) {
-    void router.push('/dashboard/overview');
+    void router.push('/chat');
   }
 }
 </script>

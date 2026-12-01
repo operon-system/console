@@ -18,7 +18,7 @@ test.describe('Shell navigation & daemon gate', () => {
   }) => {
     await mockDaemon(page, { mode: 'online' });
 
-    await page.goto('/dashboard/overview');
+    await page.goto('/chat');
     await expect(page).not.toHaveURL(/\/auth\/login/);
 
     await page.goto('/browsers/index');

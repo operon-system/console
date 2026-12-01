@@ -110,6 +110,7 @@
     "@operon-core/icons": "workspace:*",
     "@operon-core/shared": "workspace:*",
     "@operon-core/typings": "workspace:*",
+    "@tanstack/markdown": "catalog:",
     "@unovis/ts": "catalog:",
     "@unovis/vue": "catalog:",
     "@vueuse/core": "catalog:",

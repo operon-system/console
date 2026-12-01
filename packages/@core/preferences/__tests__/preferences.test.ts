@@ -351,24 +351,24 @@ describe('preferences', () => {
     expect(preferenceManager.getPreferences().theme.mode).toBe('light');
   });
 
-  it('migrates legacy cached defaultHomePath values to /dashboard/overview', async () => {
+  it('migrates legacy cached defaultHomePath values to /chat', async () => {
     const namespace = 'migrate-home-path';
     const storageKey = `${namespace}-preferences`;
     localStorage.setItem(
       storageKey,
       JSON.stringify({
         expiry: null,
-        value: { app: { defaultHomePath: '/dashboard/analytics' } },
+        value: { app: { defaultHomePath: '/dashboard/overview' } },
       }),
     );
 
     await preferenceManager.initPreferences({
       namespace,
-      overrides: { app: { defaultHomePath: '/dashboard/overview' } },
+      overrides: { app: { defaultHomePath: '/chat' } },
     });
 
     expect(preferenceManager.getPreferences().app.defaultHomePath).toBe(
-      '/dashboard/overview',
+      '/chat',
     );
   });
 

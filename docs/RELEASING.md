@@ -29,7 +29,7 @@ flowchart LR
   PR["Pull Request -> main"] --> Q_PR["Quality (quality.yml)<br/>Required status check"]
   PR --> PREV["Desktop preview (preview-build.yml)<br/>Unsigned portable .zip (7d)"]
 
-  Q_PR -- "Green -> Merge" --> MAIN["Push / Merge -> main"]
+  Q_PR -- "Checks pass -> Merge" --> MAIN["Push / Merge -> main"]
 
   MAIN --> F1_Q["Flow 1: Release -> Job 1: Quality<br/>(reusable quality.yml gate)"]
   MAIN --> F2["Flow 2: Dependabot Updates<br/>Rebases open dependency PRs"]
@@ -65,9 +65,9 @@ flowchart LR
   MGR --> ASSETS["GitHub Releases<br/>Metadata / Latest flag / Nightly retention"]
 ```
 
-## Cutting a beta or stable release
+## Creating a beta or stable release
 
-1. Run **Prepare product release** (`release-prepare.yml`) with `5.8.1` or `5.9.0-beta.1`, then merge the generated PR once green.
+1. Run **Prepare product release** (`release-prepare.yml`) with `5.8.1` or `5.9.0-beta.1`, then merge the generated PR once checks pass.
 2. Tag the merged `main` commit (must match `release/version.json`; never re-tag an existing version):
    ```sh
    git fetch origin main && git tag v5.8.1 origin/main && git spush origin v5.8.1
@@ -88,7 +88,7 @@ Channel feeds (`https://raw.githubusercontent.com/operon-system/operon/release-s
 
 - **Manage releases** (`release-manage.yml`):
   - `promote`: advance a channel to an existing tag (no downgrades; no prereleases on `stable`).
-  - `revoke`: clear channel pointers and mark release revoked (requires `reason`; ship a higher patch to remediate installed clients).
+  - `revoke`: clear channel pointers and mark release revoked (requires `reason`; ship a higher patch to update installed clients).
   - `reconcile`: register an already-published GitHub release after a state-branch failure.
   - `prune`: keep $\ge 14$ nightlies and 30 days of builds; `stable`, `beta`, and active channel targets are never pruned.
 - **One-time repo setup** (idempotent): `node scripts/release/configure-github.mjs --apply`

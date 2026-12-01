@@ -74,7 +74,28 @@ export const useCiLogsStore = defineStore('operon:ci-logs', () => {
 
   let autoSyncTimer: null | ReturnType<typeof setInterval> = null;
   let followUpTimer: null | ReturnType<typeof setTimeout> = null;
+  let pendingSyncTimer: null | ReturnType<typeof setTimeout> = null;
+  let pendingRun: CiRunHistoryItem | null = null;
+  let pendingRunCreatedAt = 0;
+  let pendingSyncAttempts = 0;
   let lastIncludeContent = true;
+
+  function clearPendingSync() {
+    if (pendingSyncTimer) {
+      clearTimeout(pendingSyncTimer);
+      pendingSyncTimer = null;
+    }
+  }
+
+  function schedulePendingSync() {
+    clearPendingSync();
+    if (!pendingRun || pendingSyncAttempts >= 10) return;
+    pendingSyncAttempts += 1;
+    pendingSyncTimer = setTimeout(() => {
+      pendingSyncTimer = null;
+      void fetchLogs(true, lastIncludeContent);
+    }, 600);
+  }
 
   function setAutoSync(active: boolean) {
     if (active && !processStream.connected.value) {
@@ -102,6 +123,8 @@ export const useCiLogsStore = defineStore('operon:ci-logs', () => {
       runningRunIds.value = [];
       runStartedAt.value = null;
       followRunningSuite.value = false;
+      pendingRun = null;
+      clearPendingSync();
       setAutoSync(false);
       void fetchLogs(true, lastIncludeContent);
     },
@@ -307,15 +330,40 @@ export const useCiLogsStore = defineStore('operon:ci-logs', () => {
       const payload = await api.fetchCiLogs(includeContent);
       logsDir.value = payload.logsDir;
       runnerAvailable.value = Boolean(payload.runnerAvailable);
+      const serverHistory = payload.runsHistory ?? [];
+      if (pendingRun) {
+        const synced = serverHistory.some(
+          (entry) => entry.runId === pendingRun?.runId,
+        );
+        const stillRunningOnServer = Boolean(
+          payload.runningRunIds?.includes(pendingRun.runId) ||
+          processStream.activeRunId.value === pendingRun.runId,
+        );
+        const withinStartupWindow = Date.now() - pendingRunCreatedAt < 5000;
+        if (synced || (!stillRunningOnServer && !withinStartupWindow)) {
+          pendingRun = null;
+          clearPendingSync();
+        }
+      }
+      const mergedHistory = pendingRun
+        ? [pendingRun, ...serverHistory]
+        : serverHistory;
+
       runningSuites.value = payload.runningSuites ?? [];
       runningRunIds.value = payload.runningRunIds ?? [];
-      rawRunsHistory.value = payload.runsHistory ?? [];
+      rawRunsHistory.value = mergedHistory;
       workflows.value = payload.workflows ?? [];
       rawFiles.value = payload.files;
       rawCache.value = payload.cache;
       rawRuns.value =
-        rawRunsHistory.value.length === 0 ? parseCiLogsResponse(payload) : [];
-      baseRunRecords.value = parseWorkflowRunRecords(payload);
+        mergedHistory.length === 0 ? parseCiLogsResponse(payload) : [];
+      baseRunRecords.value = parseWorkflowRunRecords({
+        ...payload,
+        runsHistory: mergedHistory,
+      });
+      if (pendingRun) {
+        schedulePendingSync();
+      }
 
       const runningRunId =
         payload.runningRunIds?.[0] ??
@@ -435,24 +483,75 @@ export const useCiLogsStore = defineStore('operon:ci-logs', () => {
   ): Promise<null | string> {
     startingRun.value = true;
     errorMessage.value = null;
+    const req = typeof payload === 'string' ? { suite: payload } : payload;
     try {
       const triggered = await api.triggerCiRun(payload);
-      runningSuites.value = [triggered.suite];
+      const suiteLabel = triggered.suite || req.suite || 'all';
+      const resolvedWorkflow = req.workflowId
+        ? workflowById(req.workflowId)
+        : null;
+      let runTitle = suiteLabel;
+      if (resolvedWorkflow) {
+        runTitle = req.jobId
+          ? `${resolvedWorkflow.name} (${req.jobId})`
+          : resolvedWorkflow.name;
+      }
+      const nextRunNumber =
+        Math.max(0, ...rawRunsHistory.value.map((entry) => entry.runNumber)) +
+        1;
+      const optimisticItem: CiRunHistoryItem = {
+        content: '',
+        durationSeconds: null,
+        finishedAt: null,
+        gitRef: '',
+        jobId: req.jobId ?? null,
+        jobsCount: req.jobId ? 1 : (resolvedWorkflow?.jobs.length ?? 0),
+        logFile: '',
+        runId: triggered.runId || `pending-${Date.now()}`,
+        runNumber: nextRunNumber,
+        startedAt: new Date().toISOString(),
+        status: 'running',
+        target: suiteLabel,
+        title: runTitle,
+        workflowId: req.workflowId ?? null,
+      };
+      pendingRun = optimisticItem;
+      pendingRunCreatedAt = Date.now();
+      pendingSyncAttempts = 0;
+
+      runningSuites.value = [suiteLabel];
       if (triggered.runId) runningRunIds.value = [triggered.runId];
       runStartedAt.value = Date.now();
       followRunningSuite.value = true;
+
+      if (!rawRunsHistory.value.some((r) => r.runId === optimisticItem.runId)) {
+        rawRunsHistory.value = [optimisticItem, ...rawRunsHistory.value];
+        const optimisticRecord = parseSingleWorkflowRunRecord(optimisticItem, {
+          cache: rawCache.value,
+          liveStreamRunId: processStream.activeRunId.value,
+          liveStreamText: processStream.isStreaming.value
+            ? processStream.fullText.value
+            : '',
+          runningIds: new Set(runningRunIds.value),
+          runningSuites: new Set(runningSuites.value),
+        });
+        baseRunRecords.value = [optimisticRecord, ...baseRunRecords.value];
+      }
+
       setAutoSync(true);
       if (triggered.runId) {
         void processStream.attachRun(triggered.runId);
       }
-      await fetchLogs(true);
+      await fetchLogs(true, lastIncludeContent);
       if (followUpTimer) clearTimeout(followUpTimer);
       followUpTimer = setTimeout(() => {
         followUpTimer = null;
-        void fetchLogs(true);
+        void fetchLogs(true, lastIncludeContent);
       }, 300);
       return triggered.runId ?? '';
     } catch (error) {
+      pendingRun = null;
+      clearPendingSync();
       errorMessage.value =
         error instanceof Error ? error.message : 'Failed to start local CI run';
       return null;
@@ -528,6 +627,7 @@ export const useCiLogsStore = defineStore('operon:ci-logs', () => {
 
   function disposeStream() {
     setAutoSync(false);
+    clearPendingSync();
     if (followUpTimer) {
       clearTimeout(followUpTimer);
       followUpTimer = null;

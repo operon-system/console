@@ -31,6 +31,7 @@
     "@operon/access": "workspace:*",
     "@operon/actions": "workspace:*",
     "@operon/browsers": "workspace:*",
+    "@operon/chat": "workspace:*",
     "@operon/common-ui": "workspace:*",
     "@operon/constants": "workspace:*",
     "@operon/hooks": "workspace:*",
