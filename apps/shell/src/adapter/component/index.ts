@@ -369,7 +369,7 @@ async function initComponentAdapter() {
           h(
             SelectContent,
             {
-              class: 'z-popup min-w-[8rem]',
+              class: 'min-w-[8rem]',
             },
             () =>
               options.map((opt) =>

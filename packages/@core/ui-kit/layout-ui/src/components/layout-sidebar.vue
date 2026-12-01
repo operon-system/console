@@ -316,7 +316,7 @@ onUnmounted(() => {
         v-if="draggable"
         ref="dragBarRef"
         :style="dragBarStyle"
-        class="absolute inset-y-0 -right-px z-1000 w-0.5 cursor-col-resize hover:bg-primary"
+        class="hover:bg-primary absolute inset-y-0 -right-px z-10 w-0.5 cursor-col-resize"
         @mousedown="handleDragSidebar"
       ></div>
     </aside>

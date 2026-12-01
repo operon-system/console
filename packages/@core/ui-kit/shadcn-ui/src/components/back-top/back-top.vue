@@ -32,7 +32,7 @@ const { handleClick, visible } = useBackTop(props);
     <OperonButton
       v-if="visible"
       :style="backTopStyle"
-      class="data z-popup bg-background shadow-float hover:bg-heavy dark:bg-accent dark:hover:bg-heavy fixed bottom-10 size-10 rounded-full duration-500"
+      class="data bg-background shadow-float hover:bg-heavy dark:bg-accent dark:hover:bg-heavy fixed bottom-10 z-40 size-10 rounded-full duration-500"
       size="icon"
       variant="ghost"
       @click="handleClick"

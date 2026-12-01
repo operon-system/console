@@ -208,7 +208,7 @@ onBeforeUnmount(() => {
           nsMenu.e('popup-container'),
           is(rootMenu.theme, true),
           opened ? '' : 'hidden',
-          'overflow-auto',
+          'z-25 overflow-auto',
           'max-h-[calc(var(--reka-hover-card-content-available-height)-20px)]',
           mode === 'horizontal' ? 'is-horizontal' : '',
         ]"

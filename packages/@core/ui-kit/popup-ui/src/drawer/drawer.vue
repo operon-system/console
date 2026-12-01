@@ -47,7 +47,6 @@ const props = withDefaults(defineProps<Props>(), {
   destroyOnClose: false,
   drawerApi: undefined,
   submitting: false,
-  zIndex: 1000,
 });
 
 const components = globalShareState.getComponents();

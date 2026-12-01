@@ -93,13 +93,13 @@ useScrollLock();
 </script>
 
 <template>
-  <div class="fixed z-2000 size-full bg-background">
+  <div class="fixed z-53 size-full bg-background">
     <transition name="slide-left">
       <div v-show="!showUnlockForm" class="size-full">
         <Button
           type="button"
           variant="ghost"
-          class="group fixed top-6 left-1/2 z-2001 flex-col-center -translate-x-1/2 cursor-pointer text-xl text-foreground/80 hover:text-foreground"
+          class="group fixed top-6 left-1/2 z-10 flex-col-center -translate-x-1/2 cursor-pointer text-xl text-foreground/80 hover:text-foreground"
           @click="toggleUnlockForm"
         >
           <LockKeyhole

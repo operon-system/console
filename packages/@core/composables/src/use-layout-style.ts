@@ -18,7 +18,7 @@ export function useLayoutContentStyle() {
   const overlayStyle = computed((): CSSProperties => ({
     inset: 0,
     position: 'absolute',
-    zIndex: 150,
+    zIndex: 15,
   }));
 
   return { contentElement, overlayStyle };

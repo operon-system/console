@@ -25,7 +25,7 @@ export function useAntdDesignTokens() {
     colorSuccess: '',
     colorTextBase: '',
     colorWarning: '',
-    zIndexPopupBase: 2000, // Adjust base popup z-index so dropdowns are not occluded by modals or maximized tables
+    zIndexPopupBase: 55, // Aligned with --z-floating (above z-50 Drawer/Sheet/Dialog)
   });
 
   const getCssVariableValue = (variable: string, isColor: boolean = true) => {

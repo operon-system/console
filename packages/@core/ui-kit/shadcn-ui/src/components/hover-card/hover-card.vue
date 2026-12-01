@@ -47,7 +47,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits);
       </div>
     </HoverCardTrigger>
     <HoverCardContent
-      :class="cn('side-content z-popup', contentClass)"
+      :class="cn('side-content', contentClass)"
       v-bind="contentProps"
     >
       <slot></slot>

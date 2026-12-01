@@ -33,7 +33,7 @@ const defaultPreferences: Preferences = {
     timezone: 'Asia/Ho_Chi_Minh',
     watermark: false,
     watermarkContent: '',
-    zIndex: 200,
+    zIndex: 20,
   },
   breadcrumb: {
     enable: true,

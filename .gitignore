@@ -68,7 +68,8 @@ skills-lock.json
 datalog
 .playwright-mcp
 playwright-report
-test-results
+/test-results
+e2e/test-results
 blob-report
 
 # Tauri & Rust build artifacts

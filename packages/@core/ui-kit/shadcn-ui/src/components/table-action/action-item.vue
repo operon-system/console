@@ -60,7 +60,7 @@ function onCancel() {
         <span v-if="action.text">{{ action.text }}</span>
       </OperonButton>
     </PopoverTrigger>
-    <PopoverContent class="z-popup w-60" side="top">
+    <PopoverContent class="w-60" side="top">
       <div class="text-foreground mb-3">
         {{ action.popConfirm.title ?? 'Are you sure?' }}
       </div>

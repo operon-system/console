@@ -57,7 +57,7 @@ async function bootstrap(namespace: string) {
   // });
   // Set default drawer configuration
   // setDefaultDrawerProps({
-  //   zIndex: 1020,
+  //   zIndex: 55,
   // });
 
   const app = createApp(App);

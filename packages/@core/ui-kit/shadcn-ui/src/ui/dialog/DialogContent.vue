@@ -54,12 +54,17 @@ const emits = defineEmits<
 
 const delegatedProps = computed(() => {
   const {
+    appendTo: _appendTo,
     class: _,
+    closeClass: _closeClass,
+    closeDisabled: _closeDisabled,
     modal: _modal,
     open: _open,
+    overlayBlur: _overlayBlur,
     showCloseButton: __,
     animationType: ___,
     centered: ____,
+    zIndex: _zIndex,
     ...delegated
   } = props;
 
@@ -105,14 +110,14 @@ defineExpose({
         v-if="open && modal"
         :overlay-blur="overlayBlur"
         :position="position"
-        :z-index="zIndex"
+        :z-index="zIndex !== undefined ? zIndex - 1 : undefined"
         @click="() => emits('close')"
       />
     </Transition>
     <DialogContent
       ref="contentRef"
       :style="{
-        ...(zIndex ? { zIndex } : { zIndex: 1050 }),
+        ...(zIndex !== undefined ? { zIndex } : {}),
         position: 'fixed',
       }"
       data-slot="dialog-content"
@@ -121,7 +126,7 @@ defineExpose({
       v-bind="{ ...$attrs, ...forwarded }"
       :class="
         cn(
-          'z-popup bg-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed left-1/2 -translate-x-1/2 grid gap-4 max-h-[90vh] overflow-y-auto w-full max-w-[calc(100%-2rem)] sm:max-w-lg border border-border p-6 shadow-xl outline-hidden sm:rounded-xl',
+          'bg-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed left-1/2 z-50 grid max-h-[90vh] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 gap-4 overflow-y-auto border border-border p-6 shadow-xl outline-hidden sm:max-w-lg sm:rounded-xl',
           {
             'data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-top-[48%]':
               animationType === 'slide' && !centered,

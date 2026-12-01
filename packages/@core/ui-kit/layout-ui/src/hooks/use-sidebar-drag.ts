@@ -49,7 +49,7 @@ export function useSidebarDrag() {
     dragOverlay = document.createElement('div');
     dragOverlay.style.position = 'fixed';
     dragOverlay.style.inset = '0';
-    dragOverlay.style.zIndex = '9999';
+    dragOverlay.style.zIndex = 'var(--z-drag-overlay, 45)';
     dragOverlay.style.cursor = 'col-resize';
     dragOverlay.style.userSelect = 'none';
     dragOverlay.style.outline = 'none';

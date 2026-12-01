@@ -51,7 +51,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits);
       <slot name="trigger"></slot>
 
       <PopoverContent
-        :class="cn('side-content z-popup', contentClass)"
+        :class="cn('side-content', contentClass)"
         v-bind="contentProps"
       >
         <slot></slot>

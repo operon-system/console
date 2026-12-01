@@ -23,7 +23,7 @@ const props = withDefaults(defineProps<Props>(), {
   avatar: '',
   subTitle: '',
   title: '',
-  zIndex: 0,
+  zIndex: undefined,
 });
 
 const open = defineModel<boolean>('open');
@@ -55,38 +55,8 @@ watch(
 );
 
 const getZIndex = computed(() => {
-  return props.zIndex || calcZIndex();
+  return props.zIndex ?? 54;
 });
-
-/**
- * Exclude z-index for ant-message and loading: 9999
- */
-const zIndexExcludeClass = ['ant-message', 'loading'];
-function isZIndexExcludeClass(element: Element) {
-  return zIndexExcludeClass.some((className) =>
-    element.classList.contains(className),
-  );
-}
-
-/**
- * Get maximum z-index value
- */
-function calcZIndex() {
-  let maxZ = 0;
-  const elements = document.querySelectorAll('*');
-  [...elements].forEach((element) => {
-    const style = window.getComputedStyle(element);
-    const zIndex = style.getPropertyValue('z-index');
-    if (
-      zIndex &&
-      !Number.isNaN(Number.parseInt(zIndex)) &&
-      !isZIndexExcludeClass(element)
-    ) {
-      maxZ = Math.max(maxZ, Number.parseInt(zIndex));
-    }
-  });
-  return maxZ + 1;
-}
 </script>
 
 <template>
