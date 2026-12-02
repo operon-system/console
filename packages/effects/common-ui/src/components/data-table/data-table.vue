@@ -2,6 +2,7 @@
 import type {
   ColumnDef,
   ColumnFiltersState,
+  ColumnSizingState,
   ColumnVisibilityState,
   PaginationState,
   Row,
@@ -62,10 +63,12 @@ export interface DataTableProps<TData extends RowData> {
   manualSorting?: boolean;
   pageSizes?: number[];
   pagination?: PaginationState;
+  resizable?: boolean;
   rowCount?: number;
   rowKey?: ((row: TData, index: number) => string) | (keyof TData & string);
   skeletonRows?: number;
   sorting?: SortingState;
+  storageKey?: string;
 }
 
 const props = withDefaults(defineProps<DataTableProps<TData>>(), {
@@ -84,10 +87,12 @@ const props = withDefaults(defineProps<DataTableProps<TData>>(), {
   manualSorting: false,
   pageSizes: () => [10, 20, 30, 40, 50],
   pagination: undefined,
+  resizable: true,
   rowCount: undefined,
   rowKey: undefined,
   skeletonRows: 5,
   sorting: undefined,
+  storageKey: undefined,
 });
 
 const emit = defineEmits<{
@@ -119,14 +124,69 @@ defineSlots<{
   }) => any;
 }>();
 
+interface PersistedTableState {
+  columnSizing?: ColumnSizingState;
+  columnVisibility?: ColumnVisibilityState;
+  density?: DataTableDensity;
+  pageSize?: number;
+}
+
+function readPersistedState(key?: string): null | PersistedTableState {
+  if (!key || typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as PersistedTableState) : null;
+  } catch {
+    return null;
+  }
+}
+
+const savedState = readPersistedState(props.storageKey);
+
 const rowSelection = ref<RowSelectionState>({});
-const internalDensity = ref<DataTableDensity>(props.density ?? 'normal');
+const internalDensity = ref<DataTableDensity>(
+  props.density ?? savedState?.density ?? 'normal',
+);
 const internalPagination = ref<PaginationState>({
   pageIndex: 0,
-  pageSize: props.initialPageSize,
+  pageSize:
+    typeof savedState?.pageSize === 'number' && savedState.pageSize > 0
+      ? savedState.pageSize
+      : props.initialPageSize,
+});
+const internalColumnVisibility = ref<ColumnVisibilityState>({
+  ...props.initialColumnVisibility,
+  ...savedState?.columnVisibility,
+});
+const internalColumnSizing = ref<ColumnSizingState>({
+  ...savedState?.columnSizing,
 });
 const internalSorting = ref<SortingState>([]);
 const internalColumnFilters = ref<ColumnFiltersState>([]);
+
+watch(
+  [
+    internalDensity,
+    () => internalPagination.value.pageSize,
+    internalColumnVisibility,
+    internalColumnSizing,
+  ],
+  ([density, pageSize, columnVisibility, columnSizing]) => {
+    if (!props.storageKey || typeof window === 'undefined') return;
+    try {
+      const payload: PersistedTableState = {
+        columnSizing,
+        columnVisibility,
+        density,
+        pageSize,
+      };
+      window.localStorage.setItem(props.storageKey, JSON.stringify(payload));
+    } catch {
+      // Ignore storage quota or sandbox restrictions
+    }
+  },
+  { deep: true },
+);
 
 const activeDensity = computed<DataTableDensity>(() =>
   props.density === undefined ? internalDensity.value : props.density,
@@ -189,11 +249,15 @@ watch(
 
 const table = useTable({
   features: dataTableFeatures,
+  columnResizeMode: 'onChange',
   get data() {
     return props.data;
   },
   get columns() {
     return props.columns;
+  },
+  get enableColumnResizing() {
+    return props.resizable;
   },
   getRowId: (row: TData, index: number) => resolveRowId(row, index),
   get autoResetPageIndex() {
@@ -221,6 +285,12 @@ const table = useTable({
     get columnFilters() {
       return activeColumnFilters.value;
     },
+    get columnSizing() {
+      return internalColumnSizing.value;
+    },
+    get columnVisibility() {
+      return internalColumnVisibility.value;
+    },
     get pagination() {
       return activePagination.value;
     },
@@ -239,6 +309,18 @@ const table = useTable({
     internalColumnFilters.value = next;
     emit('update:columnFilters', next);
   },
+  onColumnSizingChange: (updater) => {
+    internalColumnSizing.value =
+      typeof updater === 'function'
+        ? updater(internalColumnSizing.value)
+        : updater;
+  },
+  onColumnVisibilityChange: (updater) => {
+    internalColumnVisibility.value =
+      typeof updater === 'function'
+        ? updater(internalColumnVisibility.value)
+        : updater;
+  },
   onPaginationChange: (updater) => {
     const next =
       typeof updater === 'function' ? updater(activePagination.value) : updater;
@@ -256,6 +338,44 @@ const table = useTable({
     emit('update:sorting', next);
   },
 });
+
+function isColumnResizable(column: {
+  getCanResize: () => boolean;
+  id: string;
+}): boolean {
+  return (
+    props.resizable &&
+    column.getCanResize() &&
+    column.id !== 'select' &&
+    column.id !== 'actions'
+  );
+}
+
+function getColumnSizeStyle(columnId: string, size: number) {
+  if (internalColumnSizing.value[columnId] === undefined) {
+    return undefined;
+  }
+  const px = `${size}px`;
+  return { maxWidth: px, minWidth: px, width: px };
+}
+
+function startColumnResize(
+  event: MouseEvent | TouchEvent,
+  header: ReturnType<typeof table.getHeaderGroups>[number]['headers'][number],
+) {
+  const colId = header.column.id;
+  if (internalColumnSizing.value[colId] === undefined) {
+    const th = (event.currentTarget as HTMLElement | null)?.closest('th');
+    const measured = th ? Math.round(th.getBoundingClientRect().width) : 0;
+    if (measured > 0) {
+      internalColumnSizing.value = {
+        ...internalColumnSizing.value,
+        [colId]: measured,
+      };
+    }
+  }
+  header.getResizeHandler()(event);
+}
 
 const selectedRows = computed(() =>
   table.getFilteredSelectedRowModel().rows.map((row) => row.original),
@@ -300,7 +420,7 @@ defineExpose({
     <div
       class="bg-card border-border min-h-0 flex-1 overflow-auto rounded-lg border shadow-2xs"
     >
-      <Table>
+      <Table class="min-w-full">
         <TableHeader class="bg-muted/35">
           <TableRow
             v-for="headerGroup in table.getHeaderGroups()"
@@ -310,14 +430,46 @@ defineExpose({
             <TableHead
               v-for="header in headerGroup.headers"
               :key="header.id"
+              :style="getColumnSizeStyle(header.column.id, header.getSize())"
               :class="
                 cn(
                   'h-9',
+                  internalColumnSizing[header.column.id] !== undefined &&
+                    'overflow-hidden',
                   getDataTableColumnMeta(header.column.columnDef.meta)?.class,
                 )
               "
             >
-              <FlexRender v-if="!header.isPlaceholder" :header="header" />
+              <div class="group/th relative flex h-9 w-full items-center">
+                <div class="min-w-0 flex-1">
+                  <FlexRender v-if="!header.isPlaceholder" :header="header" />
+                </div>
+                <div
+                  v-if="
+                    !header.isPlaceholder && isColumnResizable(header.column)
+                  "
+                  role="separator"
+                  aria-orientation="vertical"
+                  data-testid="column-resize-handle"
+                  style="cursor: col-resize"
+                  class="group/handle absolute inset-y-0 -right-2 z-10 flex w-3 touch-none items-center justify-center select-none"
+                  @mousedown="startColumnResize($event, header)"
+                  @touchstart="startColumnResize($event, header)"
+                  @click.stop
+                  @dblclick.stop="header.column.resetSize()"
+                >
+                  <span
+                    :class="
+                      cn(
+                        'h-4 w-0.5 rounded-full transition-colors',
+                        header.column.getIsResizing()
+                          ? 'bg-primary opacity-100'
+                          : 'bg-border opacity-0 group-hover/th:opacity-100 group-hover/handle:bg-primary group-hover/handle:opacity-100',
+                      )
+                    "
+                  ></span>
+                </div>
+              </div>
             </TableHead>
           </TableRow>
         </TableHeader>
@@ -340,6 +492,7 @@ defineExpose({
               <TableCell
                 v-for="col in table.getVisibleLeafColumns()"
                 :key="col.id"
+                :style="getColumnSizeStyle(col.id, col.getSize())"
                 :class="
                   cn(
                     DATA_TABLE_DENSITY_CLASSES[activeDensity],
@@ -368,9 +521,14 @@ defineExpose({
               <TableCell
                 v-for="cell in row.getVisibleCells()"
                 :key="cell.id"
+                :style="
+                  getColumnSizeStyle(cell.column.id, cell.column.getSize())
+                "
                 :class="
                   cn(
                     DATA_TABLE_DENSITY_CLASSES[activeDensity],
+                    internalColumnSizing[cell.column.id] !== undefined &&
+                      'overflow-hidden',
                     getDataTableColumnMeta(cell.column.columnDef.meta)?.class,
                   )
                 "

@@ -45,6 +45,8 @@ const cards = computed(() => [
     key: 'all',
     label: $t('browsers.drivers_kpi_total'),
     icon: Cpu,
+    iconClass: 'text-muted-foreground',
+    tone: 'neutral' as const,
     value: stats.value.total,
     subtext: `${stats.value.installed}/${stats.value.total}`,
   },
@@ -52,6 +54,7 @@ const cards = computed(() => [
     key: 'installed',
     label: $t('browsers.drivers_kpi_installed'),
     icon: CheckCircle2,
+    iconClass: 'text-emerald-600 dark:text-emerald-400',
     columnId: 'installed',
     filterValue: 'installed',
     tone: 'emerald' as const,
@@ -62,6 +65,7 @@ const cards = computed(() => [
     key: 'available',
     label: $t('browsers.drivers_kpi_available'),
     icon: Download,
+    iconClass: 'text-sky-600 dark:text-sky-400',
     columnId: 'installed',
     filterValue: 'available',
     tone: 'sky' as const,
@@ -72,6 +76,7 @@ const cards = computed(() => [
     key: 'lts',
     label: $t('browsers.drivers_kpi_lts'),
     icon: ShieldCheck,
+    iconClass: 'text-amber-600 dark:text-amber-400',
     columnId: 'channel',
     filterValue: 'lts',
     tone: 'amber' as const,
@@ -93,6 +98,7 @@ const activeKey = computed(() =>
       interactive
       :active="activeKey === card.key"
       :icon="card.icon"
+      :icon-class="card.iconClass"
       :label="card.label"
       :subtext="card.subtext"
       :tone="card.tone"

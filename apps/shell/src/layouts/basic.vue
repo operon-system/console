@@ -7,7 +7,6 @@ import { useRouter } from 'vue-router';
 import { AuthenticationLoginExpiredModal } from '@operon/common-ui';
 import { useWatermark } from '@operon/hooks';
 import { BookOpenText, SvgGithubIcon } from '@operon/icons';
-import { useBackgroundTasks } from '@operon/kernel';
 import {
   BasicLayout,
   LockScreen,
@@ -17,10 +16,6 @@ import {
 import { preferences, usePreferences } from '@operon/preferences';
 import { useAccessStore, useUserStore } from '@operon/stores';
 import { openWindow } from '@operon/utils';
-
-import { Badge, Button } from '@operon-core/shadcn-ui';
-
-import { Activity } from '@lucide/vue';
 
 import BackgroundTasksSheet from '#/components/common/background-tasks-sheet.vue';
 import DaemonStatusPill from '#/components/common/daemon-status-pill.vue';
@@ -37,7 +32,6 @@ const accessStore = useAccessStore();
 const notificationStore = useNotificationStore();
 const { destroyWatermark, updateWatermark } = useWatermark();
 const { isDark } = usePreferences();
-const backgroundTasks = useBackgroundTasks();
 
 const notifications = computed(() => notificationStore.items);
 const showDot = computed(() => notificationStore.hasUnread);
@@ -190,9 +184,6 @@ watch(
     <template #workspace-selector="{ collapsed }">
       <WorkspaceSelector :collapsed="Boolean(collapsed)" />
     </template>
-    <template #sidebar-footer="{ collapsed }">
-      <DaemonStatusPill :collapsed="collapsed" />
-    </template>
     <template #user-dropdown>
       <UserDropdown
         :avatar="isAuthenticated ? avatar : undefined"
@@ -215,38 +206,20 @@ watch(
         @logout="handleLogout"
       />
     </template>
+    <template #daemon-status>
+      <DaemonStatusPill />
+    </template>
     <template #notification>
-      <div class="flex items-center gap-1">
-        <Button
-          size="sm"
-          variant="ghost"
-          class="h-8 gap-1.5 px-2 text-xs text-muted-foreground hover:text-foreground"
-          :title="$t('page.backgroundTasks.title')"
-          :aria-label="$t('page.backgroundTasks.title')"
-          @click="backgroundTasks.openDrawer()"
-        >
-          <Activity
-            :class="[backgroundTasks.runningCount.value > 0 && 'text-primary']"
-          />
-          <Badge
-            v-if="backgroundTasks.totalActiveCount.value > 0"
-            variant="secondary"
-            class="h-4 min-w-4 px-1 text-[10px] tabular-nums"
-          >
-            {{ backgroundTasks.totalActiveCount.value }}
-          </Badge>
-        </Button>
-        <Notification
-          :dot="showDot"
-          :notifications="notifications"
-          @clear="handleNoticeClear"
-          @read="(item) => item.id && markRead(item.id)"
-          @remove="(item) => item.id && remove(item.id)"
-          @make-all="handleMakeAll"
-          @on-click="handleClick"
-          @view-all="viewAll"
-        />
-      </div>
+      <Notification
+        :dot="showDot"
+        :notifications="notifications"
+        @clear="handleNoticeClear"
+        @read="(item) => item.id && markRead(item.id)"
+        @remove="(item) => item.id && remove(item.id)"
+        @make-all="handleMakeAll"
+        @on-click="handleClick"
+        @view-all="viewAll"
+      />
     </template>
     <template #extra>
       <ShellToolDialogs />

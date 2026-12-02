@@ -55,10 +55,6 @@ async function bootstrap(namespace: string) {
   // setDefaultModalProps({
   //   fullscreenButton: false,
   // });
-  // Set default drawer configuration
-  // setDefaultDrawerProps({
-  //   zIndex: 55,
-  // });
 
   const app = createApp(App);
 

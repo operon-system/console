@@ -1,3 +1,4 @@
+import type { CsvColumn } from '@operon/common-ui';
 import type { KernelApiContext } from '@operon/kernel';
 
 import type { LinkedBrowserOption } from '../api/tasks';
@@ -5,6 +6,7 @@ import type { Task, TaskDraft } from '../tasks/data/schema';
 
 import { computed, ref } from 'vue';
 
+import { toCsvString } from '@operon/common-ui';
 import { useKernel } from '@operon/kernel';
 
 import { defineStore } from 'pinia';
@@ -44,37 +46,22 @@ export function hydrateSeedTasks(): Task[] {
   }));
 }
 
-function escapeCsvCell(
-  value: boolean | null | number | string | undefined,
-): string {
-  const str = String(value ?? '');
-  if (/[",\n\r]/.test(str)) {
-    return `"${str.replaceAll('"', '""')}"`;
-  }
-  return str;
-}
+export const TASK_CSV_COLUMNS: readonly CsvColumn<Task>[] = [
+  { key: 'id' },
+  { key: 'title' },
+  { key: 'status' },
+  { key: 'priority' },
+  { key: 'label' },
+  { key: 'assignee' },
+  { key: 'browserId' },
+  { key: 'browserName' },
+  { key: 'progress' },
+  { key: 'favorite' },
+  { key: 'updatedAt' },
+];
 
 export function tasksToCsv(rows: Task[]): string {
-  const headers = [
-    'id',
-    'title',
-    'status',
-    'priority',
-    'label',
-    'assignee',
-    'browserId',
-    'browserName',
-    'progress',
-    'favorite',
-    'updatedAt',
-  ] as const;
-  const lines = [
-    headers.join(','),
-    ...rows.map((row) =>
-      headers.map((key) => escapeCsvCell(row[key])).join(','),
-    ),
-  ];
-  return lines.join('\n');
+  return toCsvString(rows, TASK_CSV_COLUMNS);
 }
 
 function tryUseKernel() {

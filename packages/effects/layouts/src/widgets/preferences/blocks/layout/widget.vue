@@ -36,6 +36,10 @@ const widgetWorkspaceSelectorButtonPosition = defineModel<string | undefined>(
   'widgetWorkspaceSelectorButtonPosition',
   { default: undefined },
 );
+const widgetDaemonStatusButtonPosition = defineModel<string | undefined>(
+  'widgetDaemonStatusButtonPosition',
+  { default: undefined },
+);
 const widgetGlobalSearchButtonPosition = defineModel<string | undefined>(
   'widgetGlobalSearchButtonPosition',
   { default: undefined },
@@ -114,21 +118,17 @@ const buttonPositionItems = computed((): SelectOption[] => [
   },
 ]);
 
-const preferencesPositionItems = computed((): SelectOption[] => [
+const headerAndDropdownPositionItems = computed((): SelectOption[] => [
   {
-    label: $t('preferences.position.auto'),
-    value: 'auto',
+    label: $t('preferences.widget.headerLeft'),
+    value: 'header-left',
   },
   {
-    label: $t('preferences.position.header'),
-    value: 'header',
+    label: $t('preferences.widget.headerRight'),
+    value: 'header-right',
   },
   {
-    label: $t('preferences.position.fixed'),
-    value: 'fixed',
-  },
-  {
-    label: $t('preferences.position.userDropdown'),
+    label: $t('preferences.widget.userDropdown'),
     value: 'user-dropdown',
   },
   {
@@ -143,7 +143,7 @@ const sidebarAndHeaderOnlyKeys = new Set([
   'workspaceSelector',
 ]);
 
-const headerOnlyKeys = new Set(['breadcrumb', 'userDropdown']);
+const headerOnlyKeys = new Set(['breadcrumb', 'daemonStatus', 'userDropdown']);
 
 const sidebarHeaderOnlyPositionItems = computed((): SelectOption[] => [
   {
@@ -169,6 +169,7 @@ const labelMap: Record<string, string> = {
   logoutBtn: 'common.logout',
   userDropdown: 'preferences.widget.userDropdown',
   workspaceSelector: 'preferences.widget.workspaceSelector',
+  daemonStatus: 'preferences.widget.daemonStatus',
 };
 
 function getModelMap() {
@@ -188,11 +189,12 @@ function getModelMap() {
     logoutBtn: widgetLogoutButtonPosition,
     userDropdown: widgetUserDropdownButtonPosition,
     workspaceSelector: widgetWorkspaceSelectorButtonPosition,
+    daemonStatus: widgetDaemonStatusButtonPosition,
   } as Record<string, any>;
 }
 
 function resolvePositionItems(key: string) {
-  if (key === 'preferences') return preferencesPositionItems.value;
+  if (key === 'preferences') return headerAndDropdownPositionItems.value;
   if (sidebarAndHeaderOnlyKeys.has(key))
     return sidebarHeaderOnlyPositionItems.value;
   if (headerOnlyKeys.has(key)) return headerOnlyPositionItems.value;
@@ -200,17 +202,19 @@ function resolvePositionItems(key: string) {
 }
 
 const draggableItems = computed(() =>
-  (widgetOrder.value ?? []).map((key) => ({
-    key,
-    label: $t(labelMap[key] ?? key),
-    position: getPosition(key),
-    positionItems: resolvePositionItems(key),
-  })),
+  (widgetOrder.value ?? [])
+    .filter((key) => key in labelMap)
+    .map((key) => ({
+      key,
+      label: $t(labelMap[key] ?? key),
+      position: getPosition(key),
+      positionItems: resolvePositionItems(key),
+    })),
 );
 
 function getPosition(key: string) {
   const raw = getModelMap()[key]?.value ?? 'none';
-  if (key !== 'preferences' && raw === 'header') {
+  if (raw === 'header' || (key === 'preferences' && raw === 'auto')) {
     return 'header-right';
   }
   return raw;

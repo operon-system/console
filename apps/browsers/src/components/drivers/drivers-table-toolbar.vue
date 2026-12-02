@@ -1,27 +1,32 @@
 <script setup lang="ts">
 import type { VueTable } from '@tanstack/vue-table';
 
-import type { DataTableDensity, DataTableFeatures } from '@operon/common-ui';
+import type {
+  DataTableDensity,
+  DataTableFeatures,
+  DataTableFilterField,
+} from '@operon/common-ui';
 
 import type { DriverReleaseItem } from '../../api/browsers';
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 
 import {
+  DataTableActiveFilters,
   DataTableDensityToggle,
-  DataTableFacetedFilter,
+  DataTableFilterMenu,
   DataTableViewOptions,
 } from '@operon/common-ui';
 
 import {
-  Button,
   InputGroup,
   InputGroupAddon,
+  InputGroupButton,
   InputGroupInput,
   Kbd,
 } from '@operon-core/shadcn-ui';
 
-import { CheckCircle2, Cpu, Download, Search, X } from '@lucide/vue';
+import { CheckCircle2, CircleDot, Cpu, Download, Search, X } from '@lucide/vue';
 
 import { $t } from '../../locales';
 
@@ -75,6 +80,34 @@ const statusOptions = computed(() => {
   }));
 });
 
+const filterFields = computed<DataTableFilterField[]>(() => {
+  const fields: DataTableFilterField[] = [
+    {
+      columnId: 'installed',
+      icon: CheckCircle2,
+      options: stateOptions.value,
+      title: $t('browsers.drivers_col_state'),
+    },
+  ];
+  if (channelOptions.value.length > 0) {
+    fields.push({
+      columnId: 'channel',
+      icon: Cpu,
+      options: channelOptions.value,
+      title: $t('browsers.drivers_col_channel'),
+    });
+  }
+  if (statusOptions.value.length > 0) {
+    fields.push({
+      columnId: 'status',
+      icon: CircleDot,
+      options: statusOptions.value,
+      title: $t('browsers.drivers_col_status'),
+    });
+  }
+  return fields;
+});
+
 function setSearch(value: number | string) {
   props.table.getColumn('version')?.setFilterValue(String(value) || undefined);
 }
@@ -101,81 +134,51 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
 </script>
 
 <template>
-  <div
-    class="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between"
-  >
-    <div class="flex flex-1 flex-wrap items-center gap-1.5">
-      <div ref="searchWrapperRef" class="w-full sm:w-[240px] lg:w-[280px]">
-        <InputGroup>
-          <InputGroupAddon class="pointer-events-none absolute left-0 px-2.5">
-            <Search class="size-3.5 opacity-70" />
-          </InputGroupAddon>
-          <InputGroupInput
-            :model-value="searchQuery"
-            :placeholder="$t('browsers.drivers_filter_placeholder')"
-            class="bg-background text-ui-input h-9 pr-11 pl-8 sm:h-8"
-            @update:model-value="setSearch"
-          />
-          <InputGroupAddon class="absolute right-0 px-2">
-            <Button
-              v-if="searchQuery"
-              type="button"
-              variant="ghost"
-              size="icon"
-              class="size-5 rounded-sm"
-              @click="setSearch('')"
-            >
-              <X class="size-3" />
-            </Button>
-            <Kbd
-              v-else
-              class="text-ui-caption hidden h-5 px-1.5 sm:inline-flex"
-            >
-              /
-            </Kbd>
-          </InputGroupAddon>
-        </InputGroup>
+  <div class="flex flex-col gap-2">
+    <div
+      class="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between"
+    >
+      <div class="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+        <div ref="searchWrapperRef" class="w-full sm:w-[230px] lg:w-[260px]">
+          <InputGroup class="bg-background h-8">
+            <InputGroupAddon align="inline-start" class="pointer-events-none">
+              <Search class="size-3.5 opacity-70" />
+            </InputGroupAddon>
+            <InputGroupInput
+              :model-value="searchQuery"
+              :placeholder="$t('browsers.drivers_filter_placeholder')"
+              class="h-full text-ui-input"
+              @update:model-value="setSearch"
+            />
+            <InputGroupAddon align="inline-end">
+              <InputGroupButton
+                v-if="searchQuery"
+                size="icon-xs"
+                variant="ghost"
+                :title="$t('common.clear')"
+                @click="setSearch('')"
+              >
+                <X class="size-3.5" />
+              </InputGroupButton>
+              <Kbd v-else class="pointer-events-none text-ui-caption">/</Kbd>
+            </InputGroupAddon>
+          </InputGroup>
+        </div>
+
+        <DataTableFilterMenu :fields="filterFields" :table="table" />
       </div>
 
-      <DataTableFacetedFilter
-        :column="table.getColumn('installed')"
-        :title="$t('browsers.drivers_col_state')"
-        :options="stateOptions"
-      />
-
-      <DataTableFacetedFilter
-        v-if="channelOptions.length > 0"
-        :column="table.getColumn('channel')"
-        :title="$t('browsers.drivers_col_channel')"
-        :options="channelOptions"
-      />
-
-      <DataTableFacetedFilter
-        v-if="statusOptions.length > 0"
-        :column="table.getColumn('status')"
-        :title="$t('browsers.drivers_col_status')"
-        :options="statusOptions"
-      />
-
-      <Button
-        v-if="isFiltered"
-        type="button"
-        variant="ghost"
-        size="sm"
-        class="h-8 px-2"
-        @click="emit('reset')"
-      >
-        <X class="mr-1 size-3.5" />
-        {{ $t('common.reset') }}
-      </Button>
+      <div class="flex shrink-0 items-center gap-2">
+        <DataTableDensityToggle
+          :model-value="density"
+          @update:model-value="
+            (v: DataTableDensity) => emit('update:density', v)
+          "
+        />
+        <DataTableViewOptions :table="table" />
+      </div>
     </div>
 
-    <div class="flex items-center gap-1.5">
-      <DataTableDensityToggle
-        :model-value="density"
-        @update:model-value="(v: DataTableDensity) => emit('update:density', v)"
-      />
-      <DataTableViewOptions :table="table" />
-    </div>
+    <DataTableActiveFilters :fields="filterFields" :table="table" />
   </div>
 </template>

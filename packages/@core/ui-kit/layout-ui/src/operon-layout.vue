@@ -597,7 +597,6 @@ const layoutStaticHeaderTarget = `#${idLayoutStaticHeader}`;
             :sidebar-width="sidebarWidth"
             :theme="headerTheme"
             :width="mainStyle.width"
-            :z-index="headerZIndex"
           >
             <template #toggle-button>
               <OperonIconButton

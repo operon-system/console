@@ -22,44 +22,10 @@
   transform: rotate(3deg) translate(0, -4px);
 }
 
-/* Remove these to get rid of the spinner */
-#nprogress .spinner {
-  @apply fixed top-4 right-4 block;
-
-  z-index: var(--z-progress, 85);
-}
-
-#nprogress .spinner-icon {
-  @apply border-t-primary border-l-primary size-4 rounded-full border-2 border-solid border-transparent;
-
-  animation: nprogress-spinner 400ms linear infinite;
-}
-
 .nprogress-custom-parent {
   @apply relative overflow-hidden;
 }
 
-.nprogress-custom-parent #nprogress .spinner,
 .nprogress-custom-parent #nprogress .bar {
   @apply absolute;
-}
-
-@keyframes nprogress-spinner {
-  0% {
-    transform: rotate(0deg);
-  }
-
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes nprogress-spinner {
-  0% {
-    transform: rotate(0deg);
-  }
-
-  100% {
-    transform: rotate(360deg);
-  }
 }

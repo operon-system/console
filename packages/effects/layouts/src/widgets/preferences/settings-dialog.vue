@@ -262,6 +262,10 @@ const widgetWorkspaceSelectorButtonPosition = defineModel<string | undefined>(
   'widgetWorkspaceSelectorButtonPosition',
   { default: undefined },
 );
+const widgetDaemonStatusButtonPosition = defineModel<string | undefined>(
+  'widgetDaemonStatusButtonPosition',
+  { default: undefined },
+);
 const widgetGlobalSearchButtonPosition = defineModel<string | undefined>(
   'widgetGlobalSearchButtonPosition',
   { default: undefined },
@@ -644,6 +648,9 @@ function handleCustomPreferencesUpdate(updates: CustomPreferencesRecord) {
                 "
                 v-model:widget-workspace-selector-button-position="
                   widgetWorkspaceSelectorButtonPosition
+                "
+                v-model:widget-daemon-status-button-position="
+                  widgetDaemonStatusButtonPosition
                 "
                 v-model:widget-timezone-button-position="
                   widgetTimezoneButtonPosition

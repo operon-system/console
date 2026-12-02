@@ -205,5 +205,6 @@
   "cmd_filter_all": "Tất cả",
   "cmd_filter_sessions": "Phiên chạy",
   "cmd_filter_drivers": "Drivers",
-  "cmd_sse_empty": "Đang chờ sự kiện SSE từ daemon..."
+  "cmd_sse_empty": "Đang chờ sự kiện SSE từ daemon...",
+  "toast_exported_csv": "Đã xuất {count} hồ sơ trình duyệt ra CSV"
 }

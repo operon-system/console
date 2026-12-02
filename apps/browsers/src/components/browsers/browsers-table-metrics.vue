@@ -40,6 +40,8 @@ const cards = computed(() => [
     key: 'all',
     label: $t('browsers.kpi_total'),
     icon: Globe,
+    iconClass: 'text-muted-foreground',
+    tone: 'neutral' as const,
     value: props.stats.total,
     subtext: `${props.stats.running}/${props.stats.total}`,
   },
@@ -47,6 +49,7 @@ const cards = computed(() => [
     key: 'running',
     label: $t('browsers.kpi_running'),
     icon: CheckCircle2,
+    iconClass: 'text-emerald-600 dark:text-emerald-400',
     columnId: 'status',
     filterValue: 'online',
     tone: 'emerald' as const,
@@ -57,6 +60,7 @@ const cards = computed(() => [
     key: 'proxied',
     label: $t('browsers.kpi_proxied'),
     icon: Shield,
+    iconClass: 'text-sky-600 dark:text-sky-400',
     columnId: 'proxy',
     filterValue: 'proxied',
     tone: 'sky' as const,
@@ -67,6 +71,7 @@ const cards = computed(() => [
     key: 'direct',
     label: $t('browsers.kpi_direct'),
     icon: Wifi,
+    iconClass: 'text-muted-foreground',
     columnId: 'proxy',
     filterValue: 'direct',
     tone: 'neutral' as const,
@@ -88,6 +93,7 @@ const activeKey = computed(() =>
       interactive
       :active="activeKey === card.key"
       :icon="card.icon"
+      :icon-class="card.iconClass"
       :label="card.label"
       :subtext="card.subtext"
       :tone="card.tone"

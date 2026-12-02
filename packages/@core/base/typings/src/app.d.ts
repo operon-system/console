@@ -19,6 +19,8 @@ type PreferencesButtonPositionType =
   | 'auto'
   | 'fixed'
   | 'header'
+  | 'header-left'
+  | 'header-right'
   | 'none'
   | 'user-dropdown';
 

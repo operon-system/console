@@ -183,4 +183,35 @@ describe('usePreferences - anti-lockout safeguards', () => {
     );
     expect(diffPreference.value).toBeUndefined();
   });
+
+  it('strips legacy tenantSelector, injects daemonStatus, and supports header-left/header-right preferences position', async () => {
+    const { PreferenceManager } = await import('../src/preferences');
+    const manager = new PreferenceManager();
+    (manager as any).loadFromCache = async () => ({
+      widget: {
+        order: ['logo', 'tenantSelector', 'notification', 'unknownLegacyKey'],
+      },
+    });
+    await manager.initPreferences({ namespace: 'test-widget-cleanup' });
+
+    const order = manager.getPreferences().widget.order;
+    expect(order).not.toContain('tenantSelector');
+    expect(order).not.toContain('unknownLegacyKey');
+    expect(order).toContain('workspaceSelector');
+    expect(order).toContain('daemonStatus');
+
+    const { preferencesButtonPosition } = usePreferences();
+    preferencesManager.updatePreferences({
+      app: {
+        enablePreferences: true,
+        preferencesButtonPosition: 'header-left',
+      },
+      header: { enable: true, hidden: false },
+    });
+    expect(preferencesButtonPosition.value).toEqual({
+      fixed: false,
+      header: true,
+      userDropdown: false,
+    });
+  });
 });

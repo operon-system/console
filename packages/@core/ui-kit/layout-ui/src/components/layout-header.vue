@@ -32,10 +32,6 @@ interface Props {
    * Header width
    */
   width: string;
-  /**
-   * zIndex
-   */
-  zIndex: number;
 }
 
 const props = defineProps<Props>();

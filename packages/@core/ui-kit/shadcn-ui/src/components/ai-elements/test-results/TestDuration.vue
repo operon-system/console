@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import type { HTMLAttributes } from 'vue'
+import type { HTMLAttributes } from 'vue';
 
-import { cn } from '@operon-core/shared/utils'
+import { cn } from '@operon-core/shared/utils';
 
-import { useTestContext } from './context'
+import { useTestContext } from './context';
 
 interface Props extends /* @vue-ignore */ HTMLAttributes {
-  class?: HTMLAttributes['class']
+  class?: HTMLAttributes['class'];
 }
 
-const props = defineProps<Props>()
+const props = defineProps<Props>();
 
-const { duration } = useTestContext()
+const { duration } = useTestContext();
 </script>
 
 <template>

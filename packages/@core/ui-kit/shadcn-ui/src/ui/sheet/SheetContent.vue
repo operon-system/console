@@ -10,6 +10,7 @@ import { cn } from '@operon-core/shared/utils';
 import { X } from '@lucide/vue';
 import { DialogClose, DialogContent, useForwardPropsEmits } from 'reka-ui';
 
+import { useResolvedDialogLayer } from '../dialog/overlay-layer';
 import { useDialogStateEvents } from '../dialog/use-dialog-state-events';
 import { sheetVariants } from './sheet';
 import SheetOverlay from './SheetOverlay.vue';
@@ -31,6 +32,8 @@ defineOptions({
 
 const props = withDefaults(defineProps<SheetContentProps>(), {
   appendTo: 'body',
+  modal: undefined,
+  open: undefined,
   showCloseButton: true,
 });
 
@@ -69,9 +72,16 @@ const position = computed(() => {
 const forwarded = useForwardPropsEmits(delegatedProps, emits);
 const contentRef = ref<InstanceType<typeof DialogContent> | null>(null);
 
+const { contentZIndexStyle, overlayZIndexStyle, resolvedOpen, showOverlay } =
+  useResolvedDialogLayer({
+    modal: () => props.modal,
+    open: () => props.open,
+    zIndex: () => props.zIndex,
+  });
+
 const { handleAnimationEvent } = useDialogStateEvents({
   contentRef,
-  isOpen: () => props.open,
+  isOpen: () => resolvedOpen.value,
   onClosed: () => emits('closed'),
   onOpened: () => emits('opened'),
 });
@@ -81,9 +91,9 @@ const { handleAnimationEvent } = useDialogStateEvents({
   <Teleport defer :to="appendTo">
     <Transition name="fade">
       <SheetOverlay
-        v-if="open && modal"
+        v-if="showOverlay"
         :style="{
-          ...(zIndex !== undefined ? { zIndex: zIndex - 1 } : {}),
+          ...overlayZIndexStyle,
           position,
           backdropFilter:
             overlayBlur && overlayBlur > 0 ? `blur(${overlayBlur}px)` : 'none',
@@ -95,7 +105,7 @@ const { handleAnimationEvent } = useDialogStateEvents({
       data-slot="sheet-content"
       :class="cn('z-50', sheetVariants({ side }), props.class)"
       :style="{
-        ...(zIndex !== undefined ? { zIndex } : {}),
+        ...contentZIndexStyle,
         position,
       }"
       @animationend="handleAnimationEvent"

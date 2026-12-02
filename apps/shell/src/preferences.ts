@@ -66,6 +66,7 @@ export const overridesPreferences = defineOverridesPreferences({
     userDropdownButtonPosition: 'header-right',
     workspaceSelectorButtonPosition: 'header-left',
     languageToggleButtonPosition: 'header-right',
+    daemonStatusButtonPosition: 'header-right',
     notificationButtonPosition: 'header-right',
     themeToggleButtonPosition: 'header-right',
     order: [
@@ -74,6 +75,7 @@ export const overridesPreferences = defineOverridesPreferences({
       'globalSearch',
       'themeToggle',
       'languageToggle',
+      'daemonStatus',
       'notification',
       'fullscreen',
       'timezone',

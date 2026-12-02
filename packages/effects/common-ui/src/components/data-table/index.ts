@@ -1,6 +1,9 @@
+export { default as DataTableActiveFilters } from './data-table-active-filters.vue';
 export { default as DataTableColumnHeader } from './data-table-column-header.vue';
 export { default as DataTableDensityToggle } from './data-table-density-toggle.vue';
+export { default as DataTableFacetChecklist } from './data-table-facet-checklist.vue';
 export { default as DataTableFacetedFilter } from './data-table-faceted-filter.vue';
+export { default as DataTableFilterMenu } from './data-table-filter-menu.vue';
 export { default as DataTablePagination } from './data-table-pagination.vue';
 export { default as DataTableViewOptions } from './data-table-view-options.vue';
 export { default as DataTable } from './data-table.vue';
@@ -12,5 +15,6 @@ export type {
   DataTableColumnMeta,
   DataTableDensity,
   DataTableFacetOption,
+  DataTableFilterField,
   DataTableSortableColumn,
 } from './types';

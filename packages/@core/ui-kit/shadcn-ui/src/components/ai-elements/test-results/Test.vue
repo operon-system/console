@@ -1,33 +1,33 @@
 <script setup lang="ts">
-import type { HTMLAttributes } from 'vue'
+import type { HTMLAttributes } from 'vue';
 
-import type { TestStatusType } from './context'
+import type { TestStatusType } from './context';
 
-import { computed, provide, reactive } from 'vue'
+import { computed, provide, reactive } from 'vue';
 
-import { cn } from '@operon-core/shared/utils'
+import { cn } from '@operon-core/shared/utils';
 
-import { TestContextKey } from './context'
-import TestDuration from './TestDuration.vue'
-import TestName from './TestName.vue'
-import TestStatus from './TestStatus.vue'
+import { TestContextKey } from './context';
+import TestDuration from './TestDuration.vue';
+import TestName from './TestName.vue';
+import TestStatus from './TestStatus.vue';
 
 interface Props extends /* @vue-ignore */ HTMLAttributes {
-  name: string
-  status: TestStatusType
-  duration?: number
-  class?: HTMLAttributes['class']
+  name: string;
+  status: TestStatusType;
+  duration?: number;
+  class?: HTMLAttributes['class'];
 }
 
-const props = defineProps<Props>()
+const props = defineProps<Props>();
 
 const context = reactive({
   name: computed(() => props.name),
   status: computed(() => props.status),
   duration: computed(() => props.duration),
-})
+});
 
-provide(TestContextKey, context)
+provide(TestContextKey, context);
 </script>
 
 <template>

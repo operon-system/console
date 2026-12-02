@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import type { Component, HTMLAttributes } from 'vue'
+import type { Component, HTMLAttributes } from 'vue';
 
-import type { TestStatusType } from './context'
+import type { TestStatusType } from './context';
 
-import { cn } from '@operon-core/shared/utils'
+import { cn } from '@operon-core/shared/utils';
 
 import {
   CheckCircle2,
@@ -11,43 +11,45 @@ import {
   Circle,
   CircleDot,
   XCircle,
-} from '@lucide/vue'
+} from '@lucide/vue';
 
-import { CollapsibleTrigger } from '../../../ui/collapsible'
-import { useTestSuiteContext } from './context'
+import { CollapsibleTrigger } from '../../../ui/collapsible';
+import { useTestSuiteContext } from './context';
 
-type TestSuiteNameProps = InstanceType<typeof CollapsibleTrigger>['$props']
+type TestSuiteNameProps = InstanceType<typeof CollapsibleTrigger>['$props'];
 
 interface Props extends /* @vue-ignore */ TestSuiteNameProps {
-  class?: HTMLAttributes['class']
+  class?: HTMLAttributes['class'];
 }
 
-const props = defineProps<Props>()
+const props = defineProps<Props>();
 
-const context = useTestSuiteContext()
+const context = useTestSuiteContext();
 
 const statusStyles: Record<TestStatusType, string> = {
   passed: 'text-green-600 dark:text-green-400',
   failed: 'text-red-600 dark:text-red-400',
   skipped: 'text-yellow-600 dark:text-yellow-400',
   running: 'text-blue-600 dark:text-blue-400',
-}
+};
 
 const statusIcons: Record<TestStatusType, Component> = {
   passed: CheckCircle2,
   failed: XCircle,
   skipped: Circle,
   running: CircleDot,
-}
+};
 </script>
 
 <template>
   <CollapsibleTrigger
     v-if="context"
-    :class="cn(
-      'group flex w-full items-center gap-2 px-4 py-3 text-left transition-colors hover:bg-muted/50',
-      props.class,
-    )"
+    :class="
+      cn(
+        'group flex w-full items-center gap-2 px-4 py-3 text-left transition-colors hover:bg-muted/50',
+        props.class,
+      )
+    "
     v-bind="$attrs"
   >
     <ChevronRight

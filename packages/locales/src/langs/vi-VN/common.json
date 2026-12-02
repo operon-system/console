@@ -169,6 +169,18 @@
     "emptyDesc": "Không có bản ghi nào khớp với từ khóa hoặc bộ lọc hiện tại.",
     "densityCompact": "Mật độ gọn",
     "densityNormal": "Mật độ mặc định",
-    "densityComfortable": "Mật độ thoáng"
+    "densityComfortable": "Mật độ thoáng",
+    "resetColumns": "Đặt lại cột"
+  },
+  "csv": {
+    "chooseFile": "Chọn file .csv",
+    "loadSample": "Nạp dữ liệu mẫu",
+    "downloadSample": "Tải file mẫu",
+    "dropHint": "Kéo thả file .csv hoặc dán nội dung CSV",
+    "previewSummary": "{rows} dòng · {headers} cột",
+    "missingColumns": "Thiếu cột bắt buộc: {columns}",
+    "resultSummary": "Đã nhập {imported} dòng, bỏ qua {skipped} dòng.",
+    "importAction": "Nhập CSV",
+    "invalidFile": "Vui lòng chọn file .csv hợp lệ."
   }
 }

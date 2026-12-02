@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import type { SplitterPanelEmits, SplitterPanelProps } from 'reka-ui';
 
-import type { Ref } from 'vue';
+import { ref } from 'vue';
 
-import { SplitterPanel, useForwardExpose, useForwardPropsEmits } from 'reka-ui';
+import { SplitterPanel, useForwardPropsEmits } from 'reka-ui';
 
 interface SplitterPanelExpose {
   collapse: () => void;
@@ -16,9 +16,7 @@ const props = defineProps<SplitterPanelProps>();
 const emits = defineEmits<SplitterPanelEmits>();
 
 const forwarded = useForwardPropsEmits(props, emits);
-const { forwardRef, currentRef } = useForwardExpose();
-
-const panelRef = currentRef as unknown as Ref<SplitterPanelExpose | undefined>;
+const panelRef = ref<null | SplitterPanelExpose>(null);
 
 defineExpose({
   collapse: () => panelRef.value?.collapse(),
@@ -30,7 +28,7 @@ defineExpose({
 
 <template>
   <SplitterPanel
-    :ref="forwardRef"
+    ref="panelRef"
     v-slot="slotProps"
     data-slot="resizable-panel"
     v-bind="forwarded"

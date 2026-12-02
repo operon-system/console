@@ -169,6 +169,18 @@
     "emptyDesc": "No records match your current search or filter criteria.",
     "densityCompact": "Compact density",
     "densityNormal": "Default density",
-    "densityComfortable": "Comfortable density"
+    "densityComfortable": "Comfortable density",
+    "resetColumns": "Reset columns"
+  },
+  "csv": {
+    "chooseFile": "Choose .csv",
+    "loadSample": "Load sample",
+    "downloadSample": "Sample CSV",
+    "dropHint": "Drop a .csv file or paste CSV content",
+    "previewSummary": "{rows} row(s) · {headers} column(s)",
+    "missingColumns": "Missing required column(s): {columns}",
+    "resultSummary": "Imported {imported} row(s), skipped {skipped}.",
+    "importAction": "Import CSV",
+    "invalidFile": "Please select a valid .csv file."
   }
 }

@@ -1,27 +1,41 @@
 <script setup lang="ts">
 import type { VueTable } from '@tanstack/vue-table';
 
-import type { DataTableDensity, DataTableFeatures } from '@operon/common-ui';
+import type {
+  DataTableDensity,
+  DataTableFeatures,
+  DataTableFilterField,
+} from '@operon/common-ui';
 
 import type { BrowserProfileRecord } from '../../api/browsers';
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 
 import {
+  DataTableActiveFilters,
   DataTableDensityToggle,
-  DataTableFacetedFilter,
+  DataTableFilterMenu,
   DataTableViewOptions,
 } from '@operon/common-ui';
 
 import {
-  Button,
   InputGroup,
   InputGroupAddon,
+  InputGroupButton,
   InputGroupInput,
   Kbd,
 } from '@operon-core/shadcn-ui';
 
-import { Cloud, HardDrive, Laptop, Search, Shield, Wifi, X } from '@lucide/vue';
+import {
+  CircleDot,
+  Cloud,
+  HardDrive,
+  Laptop,
+  Search,
+  Shield,
+  Wifi,
+  X,
+} from '@lucide/vue';
 
 import { $t } from '../../locales';
 
@@ -81,6 +95,33 @@ const platformOptions = [
   { icon: Laptop, label: 'Linux', value: 'linux' },
 ];
 
+const filterFields = computed<DataTableFilterField[]>(() => [
+  {
+    columnId: 'status',
+    icon: CircleDot,
+    options: statusOptions.value,
+    title: $t('browsers.filter_status'),
+  },
+  {
+    columnId: 'source',
+    icon: HardDrive,
+    options: sourceOptions.value,
+    title: $t('browsers.filter_source'),
+  },
+  {
+    columnId: 'proxy',
+    icon: Shield,
+    options: proxyOptions.value,
+    title: $t('browsers.filter_proxy'),
+  },
+  {
+    columnId: 'platform',
+    icon: Laptop,
+    options: platformOptions,
+    title: $t('browsers.browser_filter_platform'),
+  },
+]);
+
 function setSearch(value: number | string) {
   props.table.getColumn('name')?.setFilterValue(String(value) || undefined);
 }
@@ -107,80 +148,49 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
 </script>
 
 <template>
-  <div
-    class="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between"
-  >
-    <div class="flex flex-1 flex-wrap items-center gap-1.5">
-      <div ref="searchWrapperRef" class="w-full sm:w-[240px] lg:w-[280px]">
-        <InputGroup>
-          <InputGroupAddon class="pointer-events-none absolute left-0 px-2.5">
-            <Search class="size-3.5 opacity-70" />
-          </InputGroupAddon>
-          <InputGroupInput
-            :model-value="searchQuery"
-            :placeholder="$t('browsers.search_placeholder')"
-            class="bg-background h-8 pr-11 pl-8"
-            @update:model-value="setSearch"
-          />
-          <InputGroupAddon class="absolute right-0 px-2">
-            <Button
-              v-if="searchQuery"
-              type="button"
-              variant="ghost"
-              size="icon"
-              class="size-5 rounded-sm"
-              @click="setSearch('')"
-            >
-              <X class="size-3.5" />
-            </Button>
-            <Kbd v-else class="pointer-events-none">/</Kbd>
-          </InputGroupAddon>
-        </InputGroup>
+  <div class="flex flex-col gap-2">
+    <div
+      class="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between"
+    >
+      <div class="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+        <div ref="searchWrapperRef" class="w-full sm:w-[230px] lg:w-[260px]">
+          <InputGroup class="bg-background h-8">
+            <InputGroupAddon align="inline-start" class="pointer-events-none">
+              <Search class="size-3.5 opacity-70" />
+            </InputGroupAddon>
+            <InputGroupInput
+              :model-value="searchQuery"
+              :placeholder="$t('browsers.search_placeholder')"
+              class="h-full text-ui-input"
+              @update:model-value="setSearch"
+            />
+            <InputGroupAddon align="inline-end">
+              <InputGroupButton
+                v-if="searchQuery"
+                size="icon-xs"
+                variant="ghost"
+                :title="$t('common.clear')"
+                @click="setSearch('')"
+              >
+                <X class="size-3.5" />
+              </InputGroupButton>
+              <Kbd v-else class="pointer-events-none text-ui-caption">/</Kbd>
+            </InputGroupAddon>
+          </InputGroup>
+        </div>
+
+        <DataTableFilterMenu :fields="filterFields" :table="table" />
       </div>
 
-      <DataTableFacetedFilter
-        v-if="table.getColumn('status')"
-        :column="table.getColumn('status')"
-        :title="$t('browsers.filter_status')"
-        :options="statusOptions"
-      />
-      <DataTableFacetedFilter
-        v-if="table.getColumn('source')"
-        :column="table.getColumn('source')"
-        :title="$t('browsers.filter_source')"
-        :options="sourceOptions"
-      />
-      <DataTableFacetedFilter
-        v-if="table.getColumn('proxy')"
-        :column="table.getColumn('proxy')"
-        :title="$t('browsers.filter_proxy')"
-        :options="proxyOptions"
-      />
-      <DataTableFacetedFilter
-        v-if="table.getColumn('platform')"
-        :column="table.getColumn('platform')"
-        :title="$t('browsers.browser_filter_platform')"
-        :options="platformOptions"
-      />
-
-      <Button
-        v-if="isFiltered"
-        variant="ghost"
-        size="sm"
-        class="text-muted-foreground hover:text-foreground h-8 px-2.5"
-        @click="emit('reset')"
-      >
-        {{ $t('common.reset') }}
-        <X class="ml-1 size-3.5" />
-      </Button>
+      <div class="flex shrink-0 items-center gap-2">
+        <DataTableDensityToggle
+          :model-value="density"
+          @update:model-value="(val) => emit('update:density', val)"
+        />
+        <DataTableViewOptions :table="table" />
+      </div>
     </div>
 
-    <div class="flex items-center gap-2">
-      <DataTableDensityToggle
-        :model-value="density"
-        @update:model-value="(val) => emit('update:density', val)"
-      />
-      <DataTableViewOptions :table="table" />
-    </div>
+    <DataTableActiveFilters :fields="filterFields" :table="table" />
   </div>
 </template>

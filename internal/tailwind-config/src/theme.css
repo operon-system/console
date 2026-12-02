@@ -807,9 +807,16 @@ html.grayscale-mode {
     z-index: var(--z-tooltip, 56);
   }
 
-  /* Eliminate white ring-offset halo and overly bright 2px focus ring in Dark Mode */
-  [class*='focus-visible:ring-']:focus-visible,
-  [class*='focus:ring-']:focus {
+  /* Eliminate white ring-offset halo and overly bright 2px focus ring in Dark Mode,
+     while respecting explicit ring-0 opt-outs (e.g. InputGroupInput / InputGroupTextarea). */
+  :is(
+    [class*='focus-visible:ring-']:focus-visible,
+    [class*='focus:ring-']:focus
+  ):not(
+    [class*='focus-visible:ring-0'],
+    [class*='focus:ring-0'],
+    [data-slot='input-group-control']
+  ) {
     --tw-ring-offset-width: 0px !important;
     --tw-ring-offset-shadow: 0 0 #0000 !important;
     --tw-ring-color: hsl(var(--ring) / 65%) !important;

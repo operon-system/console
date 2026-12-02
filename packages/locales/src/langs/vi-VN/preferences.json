@@ -214,6 +214,7 @@
     "sidebarHeader": "Đầu thanh bên",
     "logo": "Logo",
     "workspaceSelector": "Chọn workspace",
+    "daemonStatus": "Daemon & Tác vụ",
     "breadcrumb": "Điều hướng (Breadcrumb)",
     "userDropdown": "Menu người dùng",
     "hidden": "Ẩn",

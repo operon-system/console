@@ -388,7 +388,7 @@ function handleCustomPreferencesUpdate(updates: CustomPreferencesRecord) {
       @close="open = false"
       class="flex flex-col gap-0 overflow-hidden p-0 sm:max-w-md"
     >
-      <SheetHeader class="border-b border-border px-4 py-4">
+      <SheetHeader class="border-b border-border px-4 py-4 pr-12">
         <SheetTitle>{{ $t('preferences.settingsTitle') }}</SheetTitle>
         <SheetDescription>{{ $t('preferences.subtitle') }}</SheetDescription>
       </SheetHeader>

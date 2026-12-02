@@ -1,25 +1,21 @@
 <script setup lang="ts">
-import type { HTMLAttributes } from 'vue'
+import type { HTMLAttributes } from 'vue';
 
-import { cn } from '@operon-core/shared/utils'
+import { cn } from '@operon-core/shared/utils';
 
-import { useTestContext } from './context'
+import { useTestContext } from './context';
 
 interface Props extends /* @vue-ignore */ HTMLAttributes {
-  class?: HTMLAttributes['class']
+  class?: HTMLAttributes['class'];
 }
 
-const props = defineProps<Props>()
+const props = defineProps<Props>();
 
-const { name } = useTestContext()
+const { name } = useTestContext();
 </script>
 
 <template>
-  <span
-    v-if="name"
-    :class="cn('flex-1', props.class)"
-    v-bind="$attrs"
-  >
+  <span v-if="name" :class="cn('flex-1', props.class)" v-bind="$attrs">
     <slot>{{ name }}</slot>
   </span>
 </template>

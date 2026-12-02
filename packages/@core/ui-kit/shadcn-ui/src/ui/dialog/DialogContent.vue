@@ -18,6 +18,7 @@ import {
 } from 'reka-ui';
 
 import DialogOverlay from './DialogOverlay.vue';
+import { useResolvedDialogLayer } from './overlay-layer';
 import { useDialogStateEvents } from './use-dialog-state-events';
 
 defineOptions({
@@ -45,6 +46,8 @@ const props = withDefaults(
     animationType: 'slide',
     centered: true,
     closeDisabled: false,
+    modal: undefined,
+    open: undefined,
     showCloseButton: true,
   },
 );
@@ -91,9 +94,16 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits);
 
 const contentRef = ref<InstanceType<typeof DialogContent> | null>(null);
 
+const { contentZIndexStyle, overlayZIndex, resolvedOpen, showOverlay } =
+  useResolvedDialogLayer({
+    modal: () => props.modal,
+    open: () => props.open,
+    zIndex: () => props.zIndex,
+  });
+
 const { handleAnimationEvent } = useDialogStateEvents({
   contentRef,
-  isOpen: () => props.open,
+  isOpen: () => resolvedOpen.value,
   onClosed: () => emits('closed'),
   onOpened: () => emits('opened'),
 });
@@ -107,17 +117,17 @@ defineExpose({
   <DialogPortal :to="appendTo">
     <Transition name="fade">
       <DialogOverlay
-        v-if="open && modal"
+        v-if="showOverlay"
         :overlay-blur="overlayBlur"
         :position="position"
-        :z-index="zIndex !== undefined ? zIndex - 1 : undefined"
+        :z-index="overlayZIndex"
         @click="() => emits('close')"
       />
     </Transition>
     <DialogContent
       ref="contentRef"
       :style="{
-        ...(zIndex !== undefined ? { zIndex } : {}),
+        ...contentZIndexStyle,
         position: 'fixed',
       }"
       data-slot="dialog-content"

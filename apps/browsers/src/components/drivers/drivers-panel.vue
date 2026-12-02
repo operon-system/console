@@ -232,6 +232,7 @@ watch(
       v-else
       class="min-h-0 flex-1"
       interactive-rows
+      storage-key="operon:drivers:table"
       :columns="columns"
       :data="driversStore.drivers"
       row-key="version"

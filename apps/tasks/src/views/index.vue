@@ -3,7 +3,7 @@ import type { Task, TaskDraft } from '../tasks/data/schema';
 
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
-import { DataTable } from '@operon/common-ui';
+import { DataTable, downloadCsv, downloadJson } from '@operon/common-ui';
 import { useKernel } from '@operon/kernel';
 
 import {
@@ -15,10 +15,10 @@ import {
   EmptyTitle,
 } from '@operon-core/shadcn-ui';
 
-import { Download, ListTodo, RotateCcw, SearchX } from '@lucide/vue';
+import { Download, ListTodo, Plus, RefreshCw, SearchX } from '@lucide/vue';
 
 import { $t } from '../locales';
-import { tasksToCsv, useTasksStore } from '../stores/sample';
+import { TASK_CSV_COLUMNS, useTasksStore } from '../stores/sample';
 import { createTaskColumns } from '../tasks/components/columns';
 import TaskInspectorSheet from '../tasks/components/task-inspector-sheet.vue';
 import TasksTableBulkBar from '../tasks/components/tasks-table-bulk-bar.vue';
@@ -75,18 +75,12 @@ async function copyTaskId(id: string) {
   kernel.events.notify('info', $t('tasks.toast_copied_id', { id }));
 }
 
-function downloadBlob(filename: string, content: string, mime: string) {
-  const blob = new Blob([content], { type: mime });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = filename;
-  anchor.click();
-  URL.revokeObjectURL(url);
-}
-
 function handleExportCsv(rows: Task[]) {
-  downloadBlob('operon-tasks.csv', tasksToCsv(rows), 'text/csv;charset=utf-8;');
+  downloadCsv({
+    columns: TASK_CSV_COLUMNS,
+    filename: 'operon-tasks.csv',
+    rows,
+  });
   kernel.events.notify(
     'success',
     $t('tasks.toast_exported_csv', { count: rows.length }),
@@ -94,11 +88,7 @@ function handleExportCsv(rows: Task[]) {
 }
 
 function handleExportJson(rows: Task[]) {
-  downloadBlob(
-    'operon-tasks.json',
-    JSON.stringify(rows, null, 2),
-    'application/json;charset=utf-8;',
-  );
+  downloadJson('operon-tasks.json', rows);
   kernel.events.notify(
     'success',
     $t('tasks.toast_exported_json', { count: rows.length }),
@@ -274,32 +264,44 @@ const columns = createTaskColumns(
 <template>
   <div class="flex h-full min-h-0 flex-col gap-3.5 overflow-hidden p-4 sm:p-5">
     <!-- Compact Single-Line Page Header -->
-    <div class="flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <ListTodo class="text-primary size-4" />
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex min-w-0 items-center gap-2">
+        <ListTodo class="text-primary size-4 shrink-0" />
         <h2 class="text-base font-semibold tracking-tight">
           {{ $t('tasks.title') }}
         </h2>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
         <Button
           size="sm"
           variant="outline"
-          class="text-muted-foreground hover:text-foreground h-8 text-xs font-normal"
-          @click="handleExportCsv(store.tasks)"
+          class="text-muted-foreground hover:text-foreground h-8 gap-1.5 text-xs font-normal"
+          :disabled="store.loading"
+          @click="handleReset"
         >
-          <Download class="mr-1.5 size-3.5 opacity-70" />
-          {{ $t('tasks.export_csv') }}
+          <RefreshCw
+            class="size-3.5 opacity-70"
+            :class="{ 'animate-spin': store.loading }"
+          />
+          <span class="hidden sm:inline">{{ $t('common.refresh') }}</span>
         </Button>
         <Button
           size="sm"
           variant="outline"
-          class="text-muted-foreground hover:text-foreground h-8 text-xs font-normal"
-          @click="handleReset"
+          class="text-muted-foreground hover:text-foreground h-8 gap-1.5 text-xs font-normal"
+          @click="handleExportCsv(store.tasks)"
         >
-          <RotateCcw class="mr-1.5 size-3.5 opacity-70" />
-          {{ $t('tasks.reset_btn') }}
+          <Download class="size-3.5 opacity-70" />
+          <span class="hidden sm:inline">{{ $t('tasks.export_csv') }}</span>
+        </Button>
+        <Button
+          size="sm"
+          class="h-8 gap-1.5 text-xs font-medium shadow-2xs"
+          @click="openCreateSheet"
+        >
+          <Plus class="size-3.5" />
+          <span>{{ $t('tasks.new_task') }}</span>
         </Button>
       </div>
     </div>
@@ -307,6 +309,7 @@ const columns = createTaskColumns(
     <!-- Reusable Generic DataTable Composed with Domain Slots -->
     <DataTable
       class="min-h-0 flex-1"
+      storage-key="operon:tasks:table"
       :columns="columns"
       :data="visibleTasks"
       row-key="id"
@@ -333,7 +336,6 @@ const columns = createTaskColumns(
           v-model:favorites-only="favoritesOnly"
           @update:density="setDensity"
           @reset="resetFilters"
-          @create="openCreateSheet"
         />
       </template>
 

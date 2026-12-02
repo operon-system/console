@@ -5,7 +5,6 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { WORKSPACE_STATUS } from '@operon/constants';
-import { preferences, usePreferences } from '@operon/preferences';
 import { useAccessStore } from '@operon/stores';
 
 import {
@@ -40,7 +39,6 @@ const props = withDefaults(defineProps<{ collapsed?: boolean }>(), {
 const router = useRouter();
 const accessStore = useAccessStore();
 const workspaceStore = useWorkspaceStore();
-const { isMobile } = usePreferences();
 
 const isAuthenticated = computed(() => Boolean(accessStore.accessToken));
 const open = ref(false);
@@ -51,17 +49,6 @@ const workspaces = computed(() => workspaceStore.workspaces);
 const isLoading = computed(
   () => workspaceStore.isLoading && workspaces.value.length === 0,
 );
-
-const triggerStyle = computed(() => {
-  if (
-    props.collapsed ||
-    isMobile.value ||
-    preferences.widget.workspaceSelectorButtonPosition !== 'header-left'
-  ) {
-    return undefined;
-  }
-  return { minWidth: `${Math.max(160, preferences.sidebar.width - 24)}px` };
-});
 
 onMounted(() => {
   void workspaceStore.fetchWorkspaces();
@@ -139,7 +126,6 @@ function openManageWorkspaces() {
         :aria-label="$t('preferences.widget.workspaceSelector')"
         data-testid="workspace-selector-trigger"
         class="h-9 min-w-0 max-w-[148px] flex-1 justify-between gap-1.5 px-2 font-normal shadow-none sm:max-w-[240px] sm:gap-2"
-        :style="triggerStyle"
       >
         <span class="flex min-w-0 items-center gap-1.5 sm:gap-2">
           <img

@@ -1,6 +1,8 @@
 import {
   columnFacetingFeature,
   columnFilteringFeature,
+  columnResizingFeature,
+  columnSizingFeature,
   columnVisibilityFeature,
   createFacetedRowModel,
   createFacetedUniqueValues,
@@ -21,6 +23,8 @@ import {
 export const dataTableFeatures = tableFeatures({
   columnFacetingFeature,
   columnFilteringFeature,
+  columnResizingFeature,
+  columnSizingFeature,
   columnVisibilityFeature,
   rowPaginationFeature,
   rowSelectionFeature,

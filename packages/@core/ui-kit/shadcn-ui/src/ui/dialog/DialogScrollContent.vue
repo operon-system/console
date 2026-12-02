@@ -13,6 +13,8 @@ import {
   useForwardPropsEmits,
 } from 'reka-ui';
 
+import { useResolvedDialogLayer } from './overlay-layer';
+
 defineOptions({
   inheritAttrs: false,
 });
@@ -25,18 +27,21 @@ const emits = defineEmits<DialogContentEmits>();
 const delegatedProps = reactiveOmit(props, 'class', 'zIndex');
 
 const forwarded = useForwardPropsEmits(delegatedProps, emits);
+const { contentZIndexStyle, overlayZIndexStyle } = useResolvedDialogLayer({
+  zIndex: () => props.zIndex,
+});
 </script>
 
 <template>
   <DialogPortal>
     <DialogOverlay
       data-slot="dialog-overlay"
-      :style="zIndex !== undefined ? { zIndex: zIndex - 1 } : undefined"
+      :style="overlayZIndexStyle"
       class="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/80 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0"
     >
       <DialogContent
         data-slot="dialog-content"
-        :style="zIndex !== undefined ? { zIndex } : undefined"
+        :style="contentZIndexStyle"
         :class="
           cn(
             'relative z-50 grid w-full max-w-lg my-8 gap-4 border border-border bg-background p-6 shadow-lg duration-200 sm:rounded-lg md:w-full',

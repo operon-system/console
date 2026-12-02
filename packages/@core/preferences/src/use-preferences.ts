@@ -207,7 +207,10 @@ function usePreferences() {
 
     const contentIsMaximize = headerHidden && sidebarHidden;
 
-    const isHeaderPosition = preferencesButtonPosition === 'header';
+    const isHeaderPosition =
+      preferencesButtonPosition === 'header' ||
+      preferencesButtonPosition === 'header-left' ||
+      preferencesButtonPosition === 'header-right';
     const isUserDropdownPosition =
       preferencesButtonPosition === 'user-dropdown';
 

@@ -205,5 +205,6 @@
   "cmd_filter_all": "All",
   "cmd_filter_sessions": "Sessions",
   "cmd_filter_drivers": "Drivers",
-  "cmd_sse_empty": "Waiting for daemon SSE events..."
+  "cmd_sse_empty": "Waiting for daemon SSE events...",
+  "toast_exported_csv": "Exported {count} browser profiles to CSV"
 }

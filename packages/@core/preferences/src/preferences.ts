@@ -151,7 +151,14 @@ class PreferenceManager {
     // Deduplicate here after loading cache, preserving first occurrence.
     this.sanitizeCachedArray(cachedPreferences, 'widget', 'order');
     if (Array.isArray(cachedPreferences.widget?.order)) {
-      const order = cachedPreferences.widget.order as string[];
+      const validKeys = new Set(defaultPreferences.widget.order);
+      const order: string[] = [];
+      for (const rawKey of cachedPreferences.widget.order as string[]) {
+        const key = rawKey === 'tenantSelector' ? 'workspaceSelector' : rawKey;
+        if (validKeys.has(key) && !order.includes(key)) {
+          order.push(key);
+        }
+      }
       if (!order.includes('breadcrumb')) order.unshift('breadcrumb');
       if (!order.includes('logo')) order.unshift('logo');
       if (!order.includes('workspaceSelector')) {
@@ -166,7 +173,16 @@ class PreferenceManager {
         const logoIndex = order.indexOf('logo');
         order.splice(logoIndex === -1 ? 0 : logoIndex + 1, 0, 'sidebarToggle');
       }
+      if (!order.includes('daemonStatus')) {
+        const notifIndex = order.indexOf('notification');
+        order.splice(
+          notifIndex === -1 ? order.length : notifIndex,
+          0,
+          'daemonStatus',
+        );
+      }
       if (!order.includes('userDropdown')) order.push('userDropdown');
+      cachedPreferences.widget.order = order;
     }
     if (cachedPreferences.app) {
       const cachedApp = cachedPreferences.app as Record<string, unknown>;
@@ -183,6 +199,9 @@ class PreferenceManager {
         cachedApp.defaultHomePath === '/chat/index'
       ) {
         delete cachedApp.defaultHomePath;
+      }
+      if (typeof cachedApp.zIndex === 'number' && cachedApp.zIndex > 45) {
+        delete cachedApp.zIndex;
       }
     }
     if (cachedPreferences.sidebar) {

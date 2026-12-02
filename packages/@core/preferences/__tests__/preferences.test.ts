@@ -358,7 +358,7 @@ describe('preferences', () => {
       storageKey,
       JSON.stringify({
         expiry: null,
-        value: { app: { defaultHomePath: '/dashboard/overview' } },
+        value: { app: { defaultHomePath: '/dashboard/overview', zIndex: 200 } },
       }),
     );
 
@@ -370,6 +370,7 @@ describe('preferences', () => {
     expect(preferenceManager.getPreferences().app.defaultHomePath).toBe(
       '/chat',
     );
+    expect(preferenceManager.getPreferences().app.zIndex).toBe(20);
   });
 
   it('initializes custom preferences extension with default values', async () => {

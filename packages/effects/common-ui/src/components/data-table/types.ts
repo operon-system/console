@@ -19,6 +19,13 @@ export interface DataTableFacetOption {
   value: string;
 }
 
+export interface DataTableFilterField {
+  columnId: string;
+  icon?: Component;
+  options: DataTableFacetOption[];
+  title: string;
+}
+
 export interface DataTableSortableColumn {
   getCanHide: () => boolean;
   getCanSort: () => boolean;

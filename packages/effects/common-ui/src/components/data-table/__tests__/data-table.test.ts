@@ -5,7 +5,10 @@ import { createApp, h, nextTick, ref } from 'vue';
 import { createColumnHelper } from '@tanstack/vue-table';
 import { describe, expect, it, vi } from 'vitest';
 
+import DataTableActiveFilters from '../data-table-active-filters.vue';
 import DataTableColumnHeader from '../data-table-column-header.vue';
+import DataTableFilterMenu from '../data-table-filter-menu.vue';
+import DataTableViewOptions from '../data-table-view-options.vue';
 import DataTable from '../data-table.vue';
 
 interface ServiceNode {
@@ -161,5 +164,248 @@ describe('generic DataTable<TData> reusability & realtime stability', () => {
 
     app.unmount();
     host.remove();
+  });
+
+  it('renders unified Filter menu trigger dot and removable active filter chips', async () => {
+    const nodes = ref<ServiceNode[]>(makeSeedNodes(6));
+    const onReset = vi.fn();
+    const filterFields = [
+      {
+        columnId: 'region',
+        options: [
+          { label: 'Singapore', value: 'ap-southeast-1' },
+          { label: 'Frankfurt', value: 'eu-central-1' },
+          { label: 'Tokyo', value: 'ap-northeast-1' },
+        ],
+        title: 'Region',
+      },
+      {
+        columnId: 'status',
+        options: [
+          { label: 'Healthy', value: 'healthy' },
+          { label: 'Degraded', value: 'degraded' },
+        ],
+        title: 'Status',
+      },
+    ];
+
+    const host = document.createElement('div');
+    document.body.append(host);
+
+    let tableApi: any;
+    const app = createApp({
+      render: () =>
+        h(
+          DataTable<ServiceNode>,
+          {
+            columns: serviceColumns,
+            data: nodes.value,
+            rowKey: 'nodeId',
+          },
+          {
+            toolbar: ({ table }: any) => {
+              tableApi = table;
+              return h('div', [
+                h(DataTableFilterMenu, { fields: filterFields, table }),
+                h(DataTableActiveFilters, {
+                  fields: filterFields,
+                  onReset,
+                  table,
+                }),
+              ]);
+            },
+          },
+        ),
+    });
+    app.mount(host);
+    await nextTick();
+
+    const trigger = host.querySelector(
+      '[data-testid="data-table-filter-trigger"]',
+    );
+    expect(trigger?.textContent).toContain('common.filter');
+    expect(
+      trigger?.querySelector('[data-testid="data-table-filter-active-dot"]'),
+    ).toBeNull();
+    expect(
+      host.querySelector('[data-testid="data-table-active-filters"]'),
+    ).toBeNull();
+
+    tableApi
+      .getColumn('region')
+      ?.setFilterValue(['ap-southeast-1', 'eu-central-1']);
+    await nextTick();
+
+    expect(
+      trigger?.querySelector('[data-testid="data-table-filter-active-dot"]'),
+    ).not.toBeNull();
+    const chipsBar = host.querySelector(
+      '[data-testid="data-table-active-filters"]',
+    );
+    expect(chipsBar).not.toBeNull();
+    expect(chipsBar?.textContent).toContain('Region:');
+    expect(chipsBar?.textContent).toContain('Singapore, Frankfurt');
+    expect(chipsBar?.textContent).not.toContain('+1');
+
+    tableApi
+      .getColumn('region')
+      ?.setFilterValue(['ap-southeast-1', 'eu-central-1', 'ap-northeast-1']);
+    await nextTick();
+
+    expect(chipsBar?.textContent).toContain('Singapore, Frankfurt');
+    expect(chipsBar?.textContent).toContain('+1');
+    expect(
+      chipsBar?.querySelector('[data-testid="active-filters-clear"]'),
+    ).toBeNull();
+
+    tableApi.getColumn('status')?.setFilterValue(['healthy']);
+    await nextTick();
+
+    const bulkClearBtn = chipsBar?.querySelector(
+      '[data-testid="active-filters-clear"]',
+    ) as HTMLButtonElement | null;
+    expect(bulkClearBtn).not.toBeNull();
+    bulkClearBtn?.click();
+    await nextTick();
+
+    expect(
+      host.querySelector('[data-testid="data-table-active-filters"]'),
+    ).toBeNull();
+    expect(onReset).not.toHaveBeenCalled();
+
+    tableApi.getColumn('region')?.setFilterValue(['ap-southeast-1']);
+    await nextTick();
+
+    const clearChipBtn = host.querySelector(
+      '[data-testid="active-filter-clear"]',
+    ) as HTMLButtonElement | null;
+    expect(clearChipBtn).not.toBeNull();
+    clearChipBtn?.click();
+    await nextTick();
+
+    expect(
+      host.querySelector('[data-testid="data-table-active-filters"]'),
+    ).toBeNull();
+
+    app.unmount();
+    host.remove();
+  });
+
+  it('supports column resize handles, double-click reset, view options reset, and localStorage persistence', async () => {
+    const storageKey = 'test:data-table:persist';
+    const backing = new Map<string, string>();
+    const originalStorage = Object.getOwnPropertyDescriptor(
+      window,
+      'localStorage',
+    );
+    Object.defineProperty(window, 'localStorage', {
+      configurable: true,
+      value: {
+        getItem: (key: string) => backing.get(key) ?? null,
+        removeItem: (key: string) => {
+          backing.delete(key);
+        },
+        setItem: (key: string, val: string) => {
+          backing.set(key, val);
+        },
+      },
+    });
+
+    try {
+      const mountTable = (optionsOpen = false) => {
+        const host = document.createElement('div');
+        document.body.append(host);
+        let tableApi: any;
+        let currentDensity: any;
+        const app = createApp({
+          render: () =>
+            h(
+              DataTable<ServiceNode>,
+              {
+                columns: serviceColumns,
+                data: makeSeedNodes(15),
+                initialColumnVisibility: { status: true },
+                rowKey: 'nodeId',
+                storageKey,
+              },
+              {
+                toolbar: ({ density, setDensity, table }: any) => {
+                  tableApi = table;
+                  currentDensity = { density, setDensity };
+                  return h(DataTableViewOptions, { open: optionsOpen, table });
+                },
+              },
+            ),
+        });
+        app.mount(host);
+        return { app, currentDensity, host, tableApi };
+      };
+
+      const first = mountTable();
+      const handles = first.host.querySelectorAll(
+        '[data-testid="column-resize-handle"]',
+      );
+      expect(handles.length).toBe(3);
+
+      // Simulate resizing 'nodeId', hiding 'region', changing density & pageSize
+      first.tableApi.setColumnSizing({ nodeId: 280 });
+      first.tableApi.getColumn('region')?.toggleVisibility(false);
+      first.tableApi.setPageSize(20);
+      first.currentDensity.setDensity('compact');
+      await nextTick();
+      await nextTick();
+
+      const firstHeader = first.host.querySelector('th');
+      expect(firstHeader?.style.width).toBe('280px');
+      expect(first.host.textContent).not.toContain('Region');
+
+      // Double-click resize handle resets nodeId back to fluid sizing
+      const firstHandle = first.host.querySelector(
+        '[data-testid="column-resize-handle"]',
+      );
+      firstHandle?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+      await nextTick();
+      expect(first.host.querySelector('th')?.style.width).toBe('');
+
+      // Set sizing again so we verify persistence across remount
+      first.tableApi.setColumnSizing({ nodeId: 240 });
+      await nextTick();
+      await nextTick();
+
+      first.app.unmount();
+      first.host.remove();
+
+      // Remount with same storageKey & open Columns menu -> verify restored state + Reset columns
+      const second = mountTable(true);
+      await nextTick();
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      await nextTick();
+      expect(second.tableApi.atoms.pagination.get().pageSize).toBe(20);
+      expect(second.host.querySelector('th')?.style.width).toBe('240px');
+      expect(second.host.textContent).not.toContain('Region');
+      expect(second.currentDensity.density).toBe('compact');
+
+      expect(
+        second.host.querySelector('[data-testid="data-table-columns-trigger"]'),
+      ).not.toBeNull();
+
+      const resetBtn = document.body.querySelector<HTMLElement>(
+        '[data-testid="data-table-reset-columns"]',
+      );
+      expect(resetBtn).not.toBeNull();
+      resetBtn?.click();
+      await nextTick();
+      await nextTick();
+
+      expect(second.host.querySelector('th')?.style.width).toBe('');
+      expect(second.host.textContent).toContain('Region');
+
+      second.app.unmount();
+      second.host.remove();
+    } finally {
+      if (originalStorage) {
+        Object.defineProperty(window, 'localStorage', originalStorage);
+      }
+    }
   });
 });

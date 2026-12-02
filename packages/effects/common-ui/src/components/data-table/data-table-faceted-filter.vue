@@ -6,18 +6,9 @@ import type { DataTableFacetOption } from './types';
 
 import { computed } from 'vue';
 
-import { $t } from '@operon/locales';
-
 import {
   Badge,
   Button,
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-  CommandSeparator,
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -25,7 +16,10 @@ import {
 } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
-import { Check, PlusCircle } from '@lucide/vue';
+import { PlusCircle } from '@lucide/vue';
+
+import DataTableFacetChecklist from './data-table-facet-checklist.vue';
+import { getColumnSelectedValues } from './facet-utils';
 
 interface DataTableFacetedFilterProps {
   column?: Column<DataTableFeatures, TData, any>;
@@ -35,23 +29,7 @@ interface DataTableFacetedFilterProps {
 
 const props = defineProps<DataTableFacetedFilterProps>();
 
-const facets = computed(() => props.column?.getFacetedUniqueValues());
-const selectedValues = computed(
-  () => new Set(props.column?.getFilterValue() as string[] | undefined),
-);
-
-function toggleOption(value: string) {
-  const next = new Set(selectedValues.value);
-  if (next.has(value)) {
-    next.delete(value);
-  } else {
-    next.add(value);
-  }
-  const filterValues = [...next];
-  props.column?.setFilterValue(
-    filterValues.length > 0 ? filterValues : undefined,
-  );
-}
+const selectedValues = computed(() => getColumnSelectedValues(props.column));
 </script>
 
 <template>
@@ -105,58 +83,11 @@ function toggleOption(value: string) {
       </Button>
     </PopoverTrigger>
     <PopoverContent class="w-[210px] p-0" align="start">
-      <Command>
-        <CommandInput :placeholder="title" />
-        <CommandList>
-          <CommandEmpty>{{ $t('common.noMatchingRecords') }}</CommandEmpty>
-          <CommandGroup>
-            <CommandItem
-              v-for="option in options"
-              :key="option.value"
-              :value="option.label"
-              @select="toggleOption(option.value)"
-            >
-              <div
-                :class="
-                  cn(
-                    'border-primary mr-2 flex size-4 items-center justify-center rounded-sm border',
-                    selectedValues.has(option.value)
-                      ? 'bg-primary text-primary-foreground'
-                      : 'opacity-50 [&_svg]:invisible',
-                  )
-                "
-              >
-                <Check class="size-3.5" />
-              </div>
-              <component
-                :is="option.icon"
-                v-if="option.icon"
-                class="text-muted-foreground mr-2 size-4"
-              />
-              <span>{{ option.label }}</span>
-              <span
-                v-if="facets?.get(option.value)"
-                class="text-muted-foreground ml-auto flex size-4 items-center justify-center"
-              >
-                {{ facets.get(option.value) }}
-              </span>
-            </CommandItem>
-          </CommandGroup>
-
-          <template v-if="selectedValues.size > 0">
-            <CommandSeparator />
-            <CommandGroup>
-              <CommandItem
-                value="clear-filters"
-                class="justify-center text-center"
-                @select="column?.setFilterValue(undefined)"
-              >
-                {{ $t('common.table.clearFilters') }}
-              </CommandItem>
-            </CommandGroup>
-          </template>
-        </CommandList>
-      </Command>
+      <DataTableFacetChecklist
+        :column="column"
+        :options="options"
+        :placeholder="title"
+      />
     </PopoverContent>
   </Popover>
 </template>

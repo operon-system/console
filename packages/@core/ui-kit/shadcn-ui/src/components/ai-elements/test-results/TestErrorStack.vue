@@ -1,21 +1,23 @@
 <script setup lang="ts">
-import type { HTMLAttributes } from 'vue'
+import type { HTMLAttributes } from 'vue';
 
-import { cn } from '@operon-core/shared/utils'
+import { cn } from '@operon-core/shared/utils';
 
 interface Props extends /* @vue-ignore */ HTMLAttributes {
-  class?: HTMLAttributes['class']
+  class?: HTMLAttributes['class'];
 }
 
-const props = defineProps<Props>()
+const props = defineProps<Props>();
 </script>
 
 <template>
   <pre
-    :class="cn(
-      'mt-2 overflow-auto font-mono text-red-600 text-xs dark:text-red-400',
-      props.class,
-    )"
+    :class="
+      cn(
+        'mt-2 overflow-auto font-mono text-red-600 text-xs dark:text-red-400',
+        props.class,
+      )
+    "
     v-bind="$attrs"
   ><slot></slot></pre>
 </template>

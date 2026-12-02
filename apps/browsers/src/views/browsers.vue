@@ -1,10 +1,12 @@
 <script lang="ts" setup>
+import type { CsvColumn } from '@operon/common-ui';
+
 import type { BrowserProfileRecord } from '../api/browsers';
 
 import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { routeLocationKey } from 'vue-router';
 
-import { DataTable } from '@operon/common-ui';
+import { DataTable, downloadCsv } from '@operon/common-ui';
 import { useDaemonHeartbeat, useKernel } from '@operon/kernel';
 
 import {
@@ -80,7 +82,7 @@ function resolveInitialPanel(): CenterPanel {
 }
 
 const activePanel = ref<CenterPanel>(resolveInitialPanel());
-const showTelemetryRail = ref(true);
+const showTelemetryRail = ref(false);
 
 const formOpen = ref(false);
 const formTarget = ref<BrowserProfileRecord | null>(null);
@@ -100,15 +102,6 @@ const runningProfiles = computed(() =>
 const installedDriverCount = computed(
   () => driversStore.drivers.filter((d) => d.installed).length,
 );
-
-const activeDownloadPercent = computed<null | number>(() => {
-  for (const state of Object.values(driversStore.driverProgress)) {
-    if (state.stage === 'downloading' || state.stage === 'extracting') {
-      return state.percent;
-    }
-  }
-  return null;
-});
 
 onMounted(() => {
   store.subscribeEvents();
@@ -356,6 +349,33 @@ async function handleBatchStop(rows: BrowserProfileRecord[]) {
   );
 }
 
+const BROWSER_CSV_COLUMNS: readonly CsvColumn<BrowserProfileRecord>[] = [
+  { key: 'id' },
+  { key: 'name' },
+  { key: 'userAgent' },
+  { key: 'timezone' },
+  { key: 'proxy' },
+  { header: 'group', key: 'groupName' },
+  {
+    format: (tags) => (Array.isArray(tags) ? tags.join('|') : ''),
+    key: 'tags',
+  },
+  { key: 'workspaceId' },
+];
+
+function handleExportCsv(rows: BrowserProfileRecord[]) {
+  if (rows.length === 0) return;
+  downloadCsv({
+    columns: BROWSER_CSV_COLUMNS,
+    filename: 'operon-browsers.csv',
+    rows,
+  });
+  kernel.events.notify(
+    'success',
+    $t('browsers.toast_exported_csv', { count: rows.length }),
+  );
+}
+
 async function handleAutoDetect() {
   await runWithToast(() => store.autoDetect());
 }
@@ -402,11 +422,6 @@ async function handleForceUnlock(profile: BrowserProfileRecord) {
   });
 }
 
-function reconnectSse() {
-  store.unsubscribeEvents();
-  store.subscribeEvents();
-}
-
 const columns = createBrowserColumns(
   {
     onCookies: openCookiesModal,
@@ -430,23 +445,16 @@ const columns = createBrowserColumns(
 </script>
 
 <template>
-  <div
-    class="flex h-full min-h-0 flex-col gap-3 overflow-hidden p-3 sm:gap-3.5 sm:p-5"
-  >
+  <div class="flex h-full min-h-0 flex-col gap-3.5 overflow-hidden p-4 sm:p-5">
     <CommandCenterHud
-      :active-download-percent="activeDownloadPercent"
-      :active-driver-version="driversStore.activeDriverVersion"
       :daemon-healthy="daemon.isHealthy.value"
       :killing-all="store.killingAll"
       :loading="store.loading || driversStore.driversLoading"
       :running-count="store.stats.running"
       :show-telemetry-rail="showTelemetryRail"
-      :sse-status="store.sseStatus"
       @import-csv="importOpen = true"
       @kill-all="handleKillAll"
       @new-profile="openCreateModal"
-      @open-drivers="activePanel = 'drivers'"
-      @reconnect-sse="reconnectSse"
       @refresh="handleRefreshActive"
       @toggle-telemetry-rail="showTelemetryRail = !showTelemetryRail"
     />
@@ -526,6 +534,7 @@ const columns = createBrowserColumns(
         >
           <DataTable
             class="min-h-0 flex-1"
+            storage-key="operon:browsers:table"
             :columns="columns"
             :data="store.items"
             :loading="store.loading"
@@ -577,7 +586,7 @@ const columns = createBrowserColumns(
                     variant="outline"
                     @click="resetFilters"
                   >
-                    {{ $t('common.reset') }}
+                    {{ $t('common.table.clearAllFilters') }}
                   </Button>
                   <Button
                     v-else
@@ -598,6 +607,7 @@ const columns = createBrowserColumns(
                 @batch-launch="handleBatchLaunch(selectedRows)"
                 @batch-stop="handleBatchStop(selectedRows)"
                 @batch-delete="openBatchDelete(selectedRows, clearSelection)"
+                @export-csv="handleExportCsv(selectedRows)"
                 @clear="clearSelection"
               />
             </template>

@@ -154,4 +154,35 @@ describe('shadcn AlertDialog', () => {
     expect(action?.className).toContain('bg-destructive');
     expect(action?.className).not.toContain('bg-primary ');
   });
+
+  it('renders AlertDialogOverlay from root open context when :open is omitted on AlertDialogContent', async () => {
+    const Consumer = defineComponent(
+      () => () =>
+        h(
+          AlertDialog,
+          { open: true },
+          {
+            default: () =>
+              h(AlertDialogContent, null, {
+                default: () => [
+                  h(AlertDialogTitle, null, { default: () => 'Confirm' }),
+                  h(AlertDialogDescription, null, { default: () => 'Body' }),
+                ],
+              }),
+          },
+        ),
+    );
+
+    const host = document.createElement('div');
+    document.body.append(host);
+    activeApp = createApp(Consumer);
+    activeApp.mount(host);
+    await nextTick();
+    await nextTick();
+
+    const overlay = document.body.querySelector(
+      '[data-slot="alert-dialog-overlay"]',
+    );
+    expect(overlay).toBeInstanceOf(HTMLElement);
+  });
 });

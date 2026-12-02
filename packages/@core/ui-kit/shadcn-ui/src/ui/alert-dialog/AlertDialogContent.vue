@@ -14,6 +14,7 @@ import {
   useForwardPropsEmits,
 } from 'reka-ui';
 
+import { useResolvedDialogLayer } from '../dialog/overlay-layer';
 import { useDialogStateEvents } from '../dialog/use-dialog-state-events';
 import AlertDialogOverlay from './AlertDialogOverlay.vue';
 
@@ -32,7 +33,7 @@ const props = withDefaults(
       zIndex?: number;
     }
   >(),
-  { modal: true },
+  { modal: true, open: undefined },
 );
 const emits = defineEmits<
   AlertDialogContentEmits & { close: []; closed: []; opened: [] }
@@ -58,9 +59,16 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits);
 
 const contentRef = ref<InstanceType<typeof AlertDialogContent> | null>(null);
 
+const { contentZIndexStyle, overlayZIndex, resolvedOpen, showOverlay } =
+  useResolvedDialogLayer({
+    modal: () => props.modal,
+    open: () => props.open,
+    zIndex: () => props.zIndex,
+  });
+
 const { handleAnimationEvent } = useDialogStateEvents({
   contentRef,
-  isOpen: () => props.open,
+  isOpen: () => resolvedOpen.value,
   onClosed: () => emits('closed'),
   onOpened: () => emits('opened'),
 });
@@ -74,10 +82,10 @@ defineExpose({
   <AlertDialogPortal>
     <Transition name="fade" appear>
       <AlertDialogOverlay
-        v-if="open && modal"
+        v-if="showOverlay"
         :overlay-blur="overlayBlur"
         position="fixed"
-        :z-index="zIndex !== undefined ? zIndex - 1 : undefined"
+        :z-index="overlayZIndex"
         @click="() => emits('close')"
       />
     </Transition>
@@ -85,7 +93,7 @@ defineExpose({
       data-slot="alert-dialog-content"
       ref="contentRef"
       :style="{
-        ...(zIndex !== undefined ? { zIndex } : {}),
+        ...contentZIndexStyle,
         position: 'fixed',
       }"
       @animationend="handleAnimationEvent"

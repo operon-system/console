@@ -16,7 +16,7 @@ async function loadNprogress() {
   }
   nProgressInstance = await import('nprogress');
   nProgressInstance.configure({
-    showSpinner: true,
+    showSpinner: false,
     speed: 300,
   });
   return nProgressInstance;

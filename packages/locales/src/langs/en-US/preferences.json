@@ -214,6 +214,7 @@
     "sidebarHeader": "Sidebar Header",
     "logo": "Logo",
     "workspaceSelector": "Select workspace",
+    "daemonStatus": "Daemon & Tasks",
     "breadcrumb": "Breadcrumb",
     "userDropdown": "User menu",
     "hidden": "Hidden",

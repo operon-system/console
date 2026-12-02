@@ -131,6 +131,10 @@ export function buildWidgetConfigMap(options: {
       slotName: 'workspace-selector',
       zone: resolveZone(prefs.widget.workspaceSelectorButtonPosition),
     },
+    daemonStatus: {
+      slotName: 'daemon-status',
+      zone: resolveZone(prefs.widget.daemonStatusButtonPosition),
+    },
   };
 }
 

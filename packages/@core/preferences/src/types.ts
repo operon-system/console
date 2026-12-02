@@ -363,6 +363,8 @@ type HeaderWidgetPositionType =
 interface WidgetPreferences {
   /** Breadcrumb widget position */
   breadcrumbButtonPosition: HeaderWidgetPositionType;
+  /** Daemon & background tasks widget position */
+  daemonStatusButtonPosition: HeaderWidgetPositionType;
   /** Whether fullscreen widget is enabled */
   fullscreen: boolean;
   /** Fullscreen button position */

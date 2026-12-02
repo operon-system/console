@@ -12,6 +12,7 @@ import {
   useForwardPropsEmits,
 } from 'reka-ui';
 
+import { useResolvedDialogLayer } from '../dialog/overlay-layer';
 import DrawerOverlay from './DrawerOverlay.vue';
 
 defineOptions({
@@ -19,20 +20,24 @@ defineOptions({
 });
 
 const props = defineProps<
-  DrawerContentProps & { class?: HTMLAttributes['class'] }
+  DrawerContentProps & { class?: HTMLAttributes['class']; zIndex?: number }
 >();
 const emits = defineEmits<DrawerContentEmits>();
 
-const delegatedProps = reactiveOmit(props, 'class');
+const delegatedProps = reactiveOmit(props, 'class', 'zIndex');
 
 const forwarded = useForwardPropsEmits(delegatedProps, emits);
+const { contentZIndexStyle, overlayZIndex } = useResolvedDialogLayer({
+  zIndex: () => props.zIndex,
+});
 </script>
 
 <template>
   <DrawerPortal>
-    <DrawerOverlay />
+    <DrawerOverlay :z-index="overlayZIndex" />
     <DrawerContent
       data-slot="drawer-content"
+      :style="contentZIndexStyle"
       v-bind="{ ...$attrs, ...forwarded }"
       :class="
         cn(

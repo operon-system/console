@@ -85,20 +85,6 @@ function toggleTheme(event: MouseEvent) {
 </template>
 
 <style>
-::view-transition-old(root),
-::view-transition-new(root) {
-  mix-blend-mode: normal;
-  animation: none;
-}
-
-::view-transition-old(root) {
-  z-index: 1;
-}
-
-::view-transition-new(root) {
-  z-index: 9999;
-}
-
 html.theme-transitioning *,
 html.theme-transitioning *::before,
 html.theme-transitioning *::after {

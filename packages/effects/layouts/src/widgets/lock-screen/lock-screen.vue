@@ -93,7 +93,7 @@ useScrollLock();
 </script>
 
 <template>
-  <div class="fixed z-53 size-full bg-background">
+  <div class="fixed inset-0 z-53 size-full bg-background">
     <transition name="slide-left">
       <div v-show="!showUnlockForm" class="size-full">
         <Button

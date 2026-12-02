@@ -34,12 +34,12 @@ const props = withDefaults(defineProps<MetricCardProps>(), {
 });
 
 const ACTIVE_TONES: Record<MetricCardTone, string> = {
-  amber: 'border-amber-500/40 shadow-2xs after:bg-amber-500',
-  emerald: 'border-emerald-500/40 shadow-2xs after:bg-emerald-500',
-  neutral: 'border-foreground/25 shadow-2xs after:bg-primary',
-  primary: 'border-primary/40 shadow-2xs after:bg-primary',
-  rose: 'border-rose-500/40 shadow-2xs after:bg-rose-500',
-  sky: 'border-sky-500/40 shadow-2xs after:bg-sky-500',
+  amber: 'border-amber-500/40 bg-accent/15 shadow-2xs',
+  emerald: 'border-emerald-500/40 bg-accent/15 shadow-2xs',
+  neutral: 'border-foreground/25 bg-accent/15 shadow-2xs',
+  primary: 'border-primary/40 bg-accent/15 shadow-2xs',
+  rose: 'border-rose-500/40 bg-accent/15 shadow-2xs',
+  sky: 'border-sky-500/40 bg-accent/15 shadow-2xs',
 };
 </script>
 
@@ -54,12 +54,7 @@ const ACTIVE_TONES: Record<MetricCardTone, string> = {
         'relative flex w-full flex-col justify-between gap-2 overflow-hidden rounded-xl border bg-card px-4 py-3 text-left text-card-foreground shadow-none transition-colors',
         props.interactive &&
           'cursor-pointer hover:border-border hover:bg-accent/20 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
-        props.active
-          ? [
-              'after:absolute after:inset-x-0 after:bottom-0 after:h-0.5',
-              ACTIVE_TONES[props.tone],
-            ]
-          : 'border-border/70',
+        props.active ? ACTIVE_TONES[props.tone] : 'border-border/70',
       )
     "
   >

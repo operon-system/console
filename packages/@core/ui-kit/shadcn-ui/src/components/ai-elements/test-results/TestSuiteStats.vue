@@ -1,20 +1,20 @@
 <script setup lang="ts">
-import type { HTMLAttributes } from 'vue'
+import type { HTMLAttributes } from 'vue';
 
-import { cn } from '@operon-core/shared/utils'
+import { cn } from '@operon-core/shared/utils';
 
 interface Props extends /* @vue-ignore */ HTMLAttributes {
-  passed?: number
-  failed?: number
-  skipped?: number
-  class?: HTMLAttributes['class']
+  passed?: number;
+  failed?: number;
+  skipped?: number;
+  class?: HTMLAttributes['class'];
 }
 
 const props = withDefaults(defineProps<Props>(), {
   passed: 0,
   failed: 0,
   skipped: 0,
-})
+});
 </script>
 
 <template>
@@ -23,16 +23,10 @@ const props = withDefaults(defineProps<Props>(), {
     v-bind="$attrs"
   >
     <slot>
-      <span
-        v-if="props.passed > 0"
-        class="text-green-600 dark:text-green-400"
-      >
+      <span v-if="props.passed > 0" class="text-green-600 dark:text-green-400">
         {{ props.passed }} passed
       </span>
-      <span
-        v-if="props.failed > 0"
-        class="text-red-600 dark:text-red-400"
-      >
+      <span v-if="props.failed > 0" class="text-red-600 dark:text-red-400">
         {{ props.failed }} failed
       </span>
       <span

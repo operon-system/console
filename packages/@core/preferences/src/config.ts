@@ -130,6 +130,7 @@ const defaultPreferences: Preferences = {
   },
   widget: {
     breadcrumbButtonPosition: 'header-left',
+    daemonStatusButtonPosition: 'header-right',
     fullscreen: true,
     fullscreenButtonPosition: 'header',
     globalSearch: true,
@@ -165,6 +166,7 @@ const defaultPreferences: Preferences = {
       'timezone',
       'fullscreen',
       'refresh',
+      'daemonStatus',
       'notification',
       'lockScreenBtn',
       'logoutBtn',

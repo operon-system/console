@@ -5,7 +5,7 @@ import { onBeforeUnmount, onMounted } from 'vue';
 
 import { Badge, Button, Kbd, Separator } from '@operon-core/shadcn-ui';
 
-import { Play, Square, Trash2, X } from '@lucide/vue';
+import { Download, Play, Square, Trash2, X } from '@lucide/vue';
 
 import { $t } from '../../locales';
 
@@ -18,6 +18,7 @@ const emit = defineEmits<{
   batchLaunch: [];
   batchStop: [];
   clear: [];
+  exportCsv: [];
 }>();
 
 function handleEsc(e: KeyboardEvent) {
@@ -62,14 +63,19 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleEsc));
       <Button
         variant="ghost"
         size="sm"
-        class="h-8"
+        class="h-8 text-xs"
         @click="emit('batchLaunch')"
       >
         <Play class="mr-1.5 size-3.5 text-emerald-500" />
         {{ $t('browsers.browser_batch_run_btn') }}
       </Button>
 
-      <Button variant="ghost" size="sm" @click="emit('batchStop')">
+      <Button
+        variant="ghost"
+        size="sm"
+        class="h-8 text-xs"
+        @click="emit('batchStop')"
+      >
         <Square class="mr-1.5 size-3.5 text-amber-500" />
         {{ $t('browsers.browser_batch_stop_btn') }}
       </Button>
@@ -77,7 +83,17 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleEsc));
       <Button
         variant="ghost"
         size="sm"
-        class="text-destructive hover:text-destructive h-8"
+        class="h-8 text-xs"
+        @click="emit('exportCsv')"
+      >
+        <Download class="mr-1.5 size-3.5" />
+        CSV
+      </Button>
+
+      <Button
+        variant="ghost"
+        size="sm"
+        class="text-destructive hover:text-destructive h-8 text-xs"
         @click="emit('batchDelete')"
       >
         <Trash2 class="mr-1.5 size-3.5" />
@@ -89,11 +105,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleEsc));
       <Button
         variant="ghost"
         size="sm"
-        class="text-muted-foreground h-8 px-2"
+        class="text-muted-foreground h-8 gap-1.5 px-2 text-xs"
         @click="emit('clear')"
       >
         <X class="size-3.5" />
-        <Kbd class="ml-1.5">Esc</Kbd>
+        <Kbd class="text-2xs">Esc</Kbd>
       </Button>
     </div>
   </Transition>
