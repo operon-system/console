@@ -1,8 +1,26 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import process from 'node:process';
 
 import { defineConfig } from '@operon/vite-config';
 
 import { loadEnv } from 'vite';
+
+function readDevDaemonToken(): null | string {
+  const explicit = process.env.OPERON_DAEMON_TOKEN?.trim();
+  if (explicit) return explicit;
+
+  const dataDir = process.env.DATA_DIR?.trim();
+  const baseDir = dataDir || path.join(os.homedir(), '.operon');
+  const tokenPath = path.join(baseDir, 'daemon', 'daemon.token');
+  try {
+    const raw = fs.readFileSync(tokenPath, 'utf8').trim();
+    return raw || null;
+  } catch {
+    return null;
+  }
+}
 
 const isTauri = Boolean(process.env.TAURI_ENV_PLATFORM);
 
@@ -61,6 +79,26 @@ export default defineConfig(async ({ mode }) => {
               return html.replaceAll('%VITE_APP_TITLE%', appTitle);
             },
           },
+        },
+        {
+          configureServer(server) {
+            server.middlewares.use('/__operon/daemon-token', (req, res) => {
+              const addr = req.socket?.remoteAddress || '';
+              const isLoopback =
+                addr === '127.0.0.1' ||
+                addr === '::1' ||
+                addr === '::ffff:127.0.0.1';
+              if (!isLoopback) {
+                res.statusCode = 403;
+                res.end('Forbidden');
+                return;
+              }
+              res.setHeader('Cache-Control', 'no-store');
+              res.setHeader('Content-Type', 'application/json');
+              res.end(JSON.stringify({ token: readDevDaemonToken() }));
+            });
+          },
+          name: 'operon-daemon-token-bridge',
         },
       ],
       resolve: {

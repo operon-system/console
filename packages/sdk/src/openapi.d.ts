@@ -762,7 +762,26 @@ export interface paths {
     get: operations['get_ci_logs'];
     put?: never;
     post?: never;
-    delete?: never;
+    /** Clear all local CI log files and run history */
+    delete: operations['delete_all_ci_logs'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/system/ci-logs/{run_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read a single local CI run log with full content */
+    get: operations['get_ci_log_by_id'];
+    put?: never;
+    post?: never;
+    /** Delete a specific local CI run log by runId */
+    delete: operations['delete_ci_log_by_id'];
     options?: never;
     head?: never;
     patch?: never;
@@ -934,6 +953,58 @@ export interface paths {
      * @description Samples current CPU load, memory utilization, and active browser runner counts.
      */
     get: operations['get_system_metrics'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/system/processes': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List active and recent managed processes */
+    get: operations['list_processes'];
+    put?: never;
+    post?: never;
+    /** Clear all finished managed process records */
+    delete: operations['clear_processes'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/system/processes/{run_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Stop a running managed process */
+    delete: operations['stop_process'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/system/processes/{run_id}/output': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read incremental or full stdout/stderr lines for a process run */
+    get: operations['get_process_output'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1294,6 +1365,9 @@ export interface components {
       suite: string;
       updatedAt: string;
     };
+    CiLogsDeleteResponse: {
+      deleted: number;
+    };
     CiLogsResponse: {
       cache: {
         [key: string]: components['schemas']['CiCacheEntry'];
@@ -1301,12 +1375,38 @@ export interface components {
       files: components['schemas']['CiLogFileEntry'][];
       logsDir?: string | null;
       runnerAvailable: boolean;
+      runningRunIds?: string[];
       runningSuites: string[];
+      runsHistory?: components['schemas']['CiRunHistoryEntry'][];
+      workflows?: components['schemas']['WorkflowSchema'][];
+    };
+    CiRunHistoryEntry: {
+      content?: string;
+      /** Format: double */
+      durationSeconds?: number | null;
+      errorCount?: number | null;
+      finishedAt?: string | null;
+      gitRef: string;
+      jobId?: string | null;
+      jobsCount?: number | null;
+      logFile: string;
+      runId: string;
+      /** Format: int64 */
+      runNumber: number;
+      startedAt: string;
+      status: string;
+      target: string;
+      title: string;
+      warnCount?: number | null;
+      workflowId?: string | null;
     };
     CiRunRequest: {
+      jobId?: string | null;
       suite?: string | null;
+      workflowId?: string | null;
     };
     CiRunResponse: {
+      runId: string;
       started: boolean;
       suite: string;
     };
@@ -1698,6 +1798,15 @@ export interface components {
     MoveBrowserRequest: {
       targetWorkspaceId: string;
     };
+    OutputLine: {
+      /** Format: int64 */
+      seq: number;
+      stream: components['schemas']['OutputStream'];
+      text: string;
+      ts: string;
+    };
+    /** @enum {string} */
+    OutputStream: 'stdout' | 'stderr' | 'system';
     /** @description Partial update payload (PATCH) preserving omitted fields and clearing explicit null fields */
     PatchBrowserRequest: {
       extensions?: string[] | null;
@@ -1761,6 +1870,32 @@ export interface components {
       proxyUrl: string;
       /** Format: int64 */
       rttMs: number;
+    };
+    ProcessOutputPage: {
+      lines: components['schemas']['OutputLine'][];
+      /** Format: int64 */
+      nextSeq: number;
+      summary: components['schemas']['ProcessSummary'];
+      truncated: boolean;
+    };
+    /** @enum {string} */
+    ProcessStatus: 'running' | 'succeeded' | 'failed' | 'cancelled';
+    ProcessSummary: {
+      command: string;
+      /** Format: int32 */
+      exitCode?: number | null;
+      finishedAt?: string | null;
+      kind: string;
+      label: string;
+      /** Format: int64 */
+      latestSeq: number;
+      /** Format: int64 */
+      lineCount: number;
+      /** Format: int32 */
+      pid?: number | null;
+      runId: string;
+      startedAt: string;
+      status: components['schemas']['ProcessStatus'];
     };
     ProxyResponse: {
       countryCode?: string | null;
@@ -2118,6 +2253,37 @@ export interface components {
       max_concurrent_jobs?: number | null;
       /** Format: int64 */
       timeout_ms?: number | null;
+    };
+    /** @enum {string} */
+    WorkflowCategory: 'ci' | 'deploy' | 'preview' | 'release';
+    WorkflowJobSchema: {
+      id: string;
+      localSuite?: string | null;
+      name: string;
+      needs: string[];
+      runsOn: string;
+      steps: components['schemas']['WorkflowStepSchema'][];
+      workingDirectory?: string | null;
+    };
+    WorkflowSchema: {
+      category: components['schemas']['WorkflowCategory'];
+      file: string;
+      id: string;
+      jobs: components['schemas']['WorkflowJobSchema'][];
+      name: string;
+      triggers: string[];
+    };
+    /** @enum {string} */
+    WorkflowStepKind: 'run' | 'uses';
+    WorkflowStepSchema: {
+      id: string;
+      kind: components['schemas']['WorkflowStepKind'];
+      localRunnable: boolean;
+      name: string;
+      run?: string | null;
+      skipReason?: string | null;
+      uses?: string | null;
+      workingDirectory?: string | null;
     };
     WorkspaceInfo: {
       id: string;
@@ -3862,7 +4028,9 @@ export interface operations {
   };
   get_ci_logs: {
     parameters: {
-      query?: never;
+      query?: {
+        includeContent?: boolean | null;
+      };
       header?: never;
       path?: never;
       cookie?: never;
@@ -3876,6 +4044,108 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['CiLogsResponse'];
+        };
+      };
+    };
+  };
+  delete_all_ci_logs: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Cleared CI logs */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CiLogsDeleteResponse'];
+        };
+      };
+      /** @description A CI run is currently active */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponse'];
+        };
+      };
+    };
+  };
+  get_ci_log_by_id: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Workflow run ID or legacy suite name */
+        run_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Single CI run entry with content */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CiRunHistoryEntry'];
+        };
+      };
+      /** @description Workflow run not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponse'];
+        };
+      };
+    };
+  };
+  delete_ci_log_by_id: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Workflow run ID or legacy suite name */
+        run_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Deleted workflow run log */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CiLogsDeleteResponse'];
+        };
+      };
+      /** @description Workflow run not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponse'];
+        };
+      };
+      /** @description Workflow run is currently active */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponse'];
         };
       };
     };
@@ -4113,6 +4383,114 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['SystemMetricsResponse'];
+        };
+      };
+    };
+  };
+  list_processes: {
+    parameters: {
+      query?: {
+        kind?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Managed process summaries */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ProcessSummary'][];
+        };
+      };
+    };
+  };
+  clear_processes: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Finished process records cleared */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SystemResponse'];
+        };
+      };
+    };
+  };
+  stop_process: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Process run UUID */
+        run_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Process cancellation requested */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ProcessSummary'];
+        };
+      };
+      /** @description Process run not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponse'];
+        };
+      };
+    };
+  };
+  get_process_output: {
+    parameters: {
+      query?: {
+        afterSeq?: number;
+      };
+      header?: never;
+      path: {
+        /** @description Process run UUID */
+        run_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Process output slice */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ProcessOutputPage'];
+        };
+      };
+      /** @description Process run not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponse'];
         };
       };
     };

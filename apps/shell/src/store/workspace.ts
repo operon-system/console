@@ -18,6 +18,7 @@ import {
   setActiveWorkspaceId,
   updateWorkspace as updateCloudWorkspace,
 } from '#/api/core/workspace';
+import { getDaemonToken } from '#/kernel/daemon-token';
 import { $t } from '#/locales';
 import { captureError, setBugsinkTag } from '#/utils/bugsink';
 
@@ -84,7 +85,9 @@ function normalizeSlug(raw: string): string {
 async function syncDaemonWorkspace(targetId: string) {
   if (typeof fetch === 'undefined') return;
   try {
-    await createOperonClient().system.switchWorkspace(targetId);
+    await createOperonClient({ token: getDaemonToken }).system.switchWorkspace(
+      targetId,
+    );
   } catch {
     // Daemon may be offline in web preview; non-blocking
   }
@@ -351,7 +354,9 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     let runningCount = 0;
     if (typeof fetch !== 'undefined') {
       try {
-        const rows = await createOperonClient().browsers.list({
+        const rows = await createOperonClient({
+          token: getDaemonToken,
+        }).browsers.list({
           scope: 'workspace',
           workspaceId: id,
         });
@@ -404,7 +409,9 @@ export const useWorkspaceStore = defineStore('workspace', () => {
 
     if (ownedBrowserIds.length > 0 && typeof fetch !== 'undefined') {
       try {
-        await createOperonClient().browsers.batchDelete({
+        await createOperonClient({
+          token: getDaemonToken,
+        }).browsers.batchDelete({
           force: false,
           ids: ownedBrowserIds,
         });

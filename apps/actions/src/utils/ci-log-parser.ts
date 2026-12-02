@@ -558,8 +558,9 @@ export function parseSingleWorkflowRunRecord(
   const cache = opts.cache ?? {};
 
   const hasLive = Boolean(liveRunId && item.runId === liveRunId && liveText);
+  const itemContent = item.content ?? '';
   const rawContent =
-    hasLive && liveText.length >= item.content.length ? liveText : item.content;
+    hasLive && liveText.length >= itemContent.length ? liveText : itemContent;
   const isActive =
     hasLive ||
     runningIds.has(item.runId) ||
@@ -576,11 +577,11 @@ export function parseSingleWorkflowRunRecord(
       )
     : [];
   const errorCount =
-    rawContent || item.errorCount === undefined
+    rawContent || item.errorCount === undefined || item.errorCount === null
       ? jobs.reduce((sum, job) => sum + job.errorCount, 0)
       : item.errorCount;
   const warnCount =
-    rawContent || item.warnCount === undefined
+    rawContent || item.warnCount === undefined || item.warnCount === null
       ? jobs.reduce((sum, job) => sum + job.warnCount, 0)
       : item.warnCount;
   const computedDuration =
@@ -592,9 +593,9 @@ export function parseSingleWorkflowRunRecord(
   return {
     durationSeconds: computedDuration,
     errorCount,
-    finishedAt: item.finishedAt,
+    finishedAt: item.finishedAt ?? null,
     gitRef: item.gitRef || jobs[0]?.gitRef || '',
-    jobId: item.jobId,
+    jobId: item.jobId ?? null,
     jobs,
     jobsCount: jobs.length > 0 ? jobs.length : (item.jobsCount ?? 0),
     logFile: item.logFile,
@@ -606,7 +607,7 @@ export function parseSingleWorkflowRunRecord(
     target: item.target,
     title: item.title,
     warnCount,
-    workflowId: item.workflowId,
+    workflowId: item.workflowId ?? null,
   };
 }
 

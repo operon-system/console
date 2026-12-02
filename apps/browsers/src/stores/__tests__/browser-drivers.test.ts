@@ -8,25 +8,29 @@ const mockFetch = vi.fn();
 const mockPushNotification = vi.fn();
 const mockNotify = vi.fn();
 
-vi.mock('@operon/kernel', () => ({
-  useKernel: () => ({
-    api: {
-      daemonPort: 8765,
-      localDaemonFetch: mockFetch,
-    },
-    events: {
-      navigate: vi.fn(),
-      notify: mockNotify,
-      openLoginModal: vi.fn(),
-    },
-    notifications: {
-      getPermission: vi.fn(),
-      platform: 'web',
-      push: mockPushNotification,
-      requestPermission: vi.fn(),
-    },
-  }),
-}));
+vi.mock('@operon/kernel', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@operon/kernel')>();
+  return {
+    ...actual,
+    useKernel: () => ({
+      api: {
+        daemonPort: 8765,
+        localDaemonFetch: mockFetch,
+      },
+      events: {
+        navigate: vi.fn(),
+        notify: mockNotify,
+        openLoginModal: vi.fn(),
+      },
+      notifications: {
+        getPermission: vi.fn(),
+        platform: 'web',
+        push: mockPushNotification,
+        requestPermission: vi.fn(),
+      },
+    }),
+  };
+});
 
 describe('useBrowserDriversStore', () => {
   beforeEach(() => {

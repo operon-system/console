@@ -6,7 +6,8 @@ import type { Workspace } from '#/api/core/workspace';
 
 import { reactive } from 'vue';
 
-import { KernelApiError } from '@operon/kernel';
+import { KernelApiError, registerDaemonTokenResolver } from '@operon/kernel';
+import { resolveClientHeaders } from '@operon/sdk';
 import { useAccessStore, useUserStore } from '@operon/stores';
 
 import { toast } from '@operon-core/shadcn-ui';
@@ -14,6 +15,12 @@ import { toast } from '@operon-core/shadcn-ui';
 import { getActiveWorkspaceId, hasCloudAuth, supabaseRequest } from '#/api';
 import { useNotificationStore } from '#/store/notification';
 import { useWorkspaceStore } from '#/store/workspace';
+
+import {
+  getCachedDaemonToken,
+  getDaemonToken,
+  refreshDaemonToken,
+} from './daemon-token';
 
 const DEFAULT_LOCAL_WORKSPACE_ID = 'local-default';
 
@@ -53,6 +60,8 @@ export function createHostKernel(router?: Router): KernelContext {
   });
 
   const daemonPort = 8765;
+  registerDaemonTokenResolver(getCachedDaemonToken);
+  void getDaemonToken();
 
   const api = {
     daemonPort,
@@ -63,11 +72,31 @@ export function createHostKernel(router?: Router): KernelContext {
       const url = endpoint.startsWith('http')
         ? endpoint
         : `http://127.0.0.1:${daemonPort}${endpoint}`;
-      const res = await fetch(url, options);
+
+      const execute = async (token?: string) => {
+        const headers = await resolveClientHeaders(
+          undefined,
+          token,
+          options?.headers,
+          options?.body !== undefined,
+        );
+        return fetch(url, {
+          ...options,
+          ...(headers ? { headers } : {}),
+        });
+      };
+
+      let res = await execute(await getDaemonToken());
+      if (res.status === 401) {
+        const renewed = await refreshDaemonToken();
+        if (renewed) {
+          res = await execute(renewed);
+        }
+      }
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
         throw new KernelApiError(
-          err?.message || `Local daemon error: ${res.status}`,
+          err?.message || err?.error || `Local daemon error: ${res.status}`,
           res.status,
         );
       }

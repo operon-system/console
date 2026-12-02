@@ -8,22 +8,26 @@ import BrowserDetailSheet from '../browser-detail-sheet.vue';
 
 const mockFetch = vi.fn();
 
-vi.mock('@operon/kernel', () => ({
-  useKernel: () => ({
-    api: { daemonPort: 8765, localDaemonFetch: mockFetch },
-    events: { navigate: vi.fn(), notify: vi.fn(), openLoginModal: vi.fn() },
-    workspace: reactive({
-      activeId: 'local-default',
-      activeName: 'Local Workspace',
-      activeSlug: 'local',
-      isLoading: false,
-      items: [
-        { id: 'local-default', name: 'Local Workspace', slug: 'local' },
-        { id: 'ws-2', name: 'Marketing', slug: 'mkt' },
-      ],
+vi.mock('@operon/kernel', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@operon/kernel')>();
+  return {
+    ...actual,
+    useKernel: () => ({
+      api: { daemonPort: 8765, localDaemonFetch: mockFetch },
+      events: { navigate: vi.fn(), notify: vi.fn(), openLoginModal: vi.fn() },
+      workspace: reactive({
+        activeId: 'local-default',
+        activeName: 'Local Workspace',
+        activeSlug: 'local',
+        isLoading: false,
+        items: [
+          { id: 'local-default', name: 'Local Workspace', slug: 'local' },
+          { id: 'ws-2', name: 'Marketing', slug: 'mkt' },
+        ],
+      }),
     }),
-  }),
-}));
+  };
+});
 
 describe('browserDetailSheet (SchemaSheet)', () => {
   it('renders multi-tab profile inspector with overview, fingerprint, extensions, and header actions', async () => {

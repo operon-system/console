@@ -328,7 +328,7 @@ export const useCiLogsStore = defineStore('operon:ci-logs', () => {
     errorMessage.value = null;
     try {
       const payload = await api.fetchCiLogs(includeContent);
-      logsDir.value = payload.logsDir;
+      logsDir.value = payload.logsDir ?? null;
       runnerAvailable.value = Boolean(payload.runnerAvailable);
       const serverHistory = payload.runsHistory ?? [];
       if (pendingRun) {

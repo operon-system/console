@@ -7,6 +7,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 import { createDaemonEndpointFetch, createOperonClient } from '@operon/sdk';
 
+import { subscribeDaemonEvents } from './daemon-events';
 import { getDaemonStatus, isNetworkUnreachableError } from './heartbeat';
 import { useKernel } from './tokens';
 
@@ -39,7 +40,7 @@ function createBackgroundMonitor(api: KernelApiContext) {
   );
 
   let subscribers = 0;
-  let eventSource: EventSource | null = null;
+  let unsubscribeEvents: (() => void) | null = null;
 
   function upsertSummary(incoming: ProcessSummary) {
     const idx = processes.value.findIndex((p) => p.runId === incoming.runId);
@@ -78,39 +79,29 @@ function createBackgroundMonitor(api: KernelApiContext) {
   }
 
   function ensureEventSource() {
-    if (typeof EventSource === 'undefined' || eventSource) return;
-    const source = new EventSource(
-      `http://127.0.0.1:${api.daemonPort}/api/v1/events`,
-    );
-    source.addEventListener('message', (event) => {
-      try {
-        const parsed = JSON.parse(String(event.data)) as {
-          summary?: ProcessSummary;
-          type?: string;
-        };
+    if (unsubscribeEvents) return;
+    unsubscribeEvents = subscribeDaemonEvents(api.daemonPort, {
+      onEvent: (parsed) => {
         if (
           (parsed.type === 'process_started' ||
             parsed.type === 'process_exited') &&
           parsed.summary
         ) {
-          upsertSummary(parsed.summary);
+          upsertSummary(parsed.summary as ProcessSummary);
         } else if (
           parsed.type === 'browser_online' ||
           parsed.type === 'browser_offline'
         ) {
           void refresh(true);
         }
-      } catch {
-        // Ignore unrelated SSE frames
-      }
+      },
     });
-    eventSource = source;
   }
 
   function disconnect() {
-    if (!eventSource) return;
-    eventSource.close();
-    eventSource = null;
+    if (!unsubscribeEvents) return;
+    unsubscribeEvents();
+    unsubscribeEvents = null;
   }
 
   function attach() {

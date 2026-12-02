@@ -1,20 +1,24 @@
+import type { AuthTokenProvider } from './client';
 import type { OperonEvent, OperonSseStatus } from './types';
 
-import { DEFAULT_DAEMON_URL } from './client';
+import { DEFAULT_DAEMON_URL, resolveClientHeaders } from './client';
 
 export interface SubscribeEventsOptions {
   baseUrl?: string;
   fetch?: typeof globalThis.fetch;
+  headers?: (() => HeadersInit | Promise<HeadersInit>) | HeadersInit;
   maxReconnectDelayMs?: number;
   onEvent: (event: OperonEvent, rawEventName: string) => void;
   onStatusChange?: (status: OperonSseStatus) => void;
   reconnectDelayMs?: number;
   signal?: AbortSignal;
+  token?: AuthTokenProvider;
 }
 
 function dispatchSseFrame(
   rawFrame: string,
   onEvent: SubscribeEventsOptions['onEvent'],
+  onEventId: (id: string) => void,
 ) {
   const lines = rawFrame.split(/\r?\n/);
   let eventName = 'message';
@@ -22,7 +26,10 @@ function dispatchSseFrame(
 
   for (const line of lines) {
     if (!line || line.startsWith(':')) continue;
-    if (line.startsWith('event:')) {
+    if (line.startsWith('id:')) {
+      const id = line.slice(3).trim();
+      if (id) onEventId(id);
+    } else if (line.startsWith('event:')) {
       eventName = line.slice(6).trim() || 'message';
     } else if (line.startsWith('data:')) {
       dataLines.push(line.slice(5).trimStart());
@@ -58,7 +65,8 @@ function waitAbortable(ms: number, signal?: AbortSignal): Promise<void> {
 
 /**
  * Subscribe to the Operon daemon `/api/v1/events` SSE stream via standard fetch.
- * Runs cleanly in both Node.js (VS Code Extension Host) and browser contexts.
+ * Tracks `id:` / `Last-Event-ID` across exponential backoff reconnects and works
+ * in both Node.js (VS Code Extension Host) and browser contexts.
  */
 export function subscribeOperonEvents(
   options: SubscribeEventsOptions,
@@ -72,6 +80,8 @@ export function subscribeOperonEvents(
   const onExternalAbort = () => controller.abort();
   options.signal?.addEventListener('abort', onExternalAbort, { once: true });
 
+  let lastEventId: string | undefined;
+
   const stop = () => {
     controller.abort();
     options.signal?.removeEventListener('abort', onExternalAbort);
@@ -84,8 +94,18 @@ export function subscribeOperonEvents(
     while (!controller.signal.aborted) {
       options.onStatusChange?.('connecting');
       try {
+        const headers = await resolveClientHeaders(
+          options.headers,
+          options.token,
+          { Accept: 'text/event-stream' },
+          false,
+        );
+        if (lastEventId && headers) {
+          headers.set('Last-Event-ID', lastEventId);
+        }
+
         const res = await fetchFn(`${baseUrl}/api/v1/events`, {
-          headers: { Accept: 'text/event-stream' },
+          headers,
           method: 'GET',
           signal: controller.signal,
         });
@@ -109,7 +129,9 @@ export function subscribeOperonEvents(
           const frames = buffer.split(/\r?\n\r?\n/);
           buffer = frames.pop() ?? '';
           for (const frame of frames) {
-            dispatchSseFrame(frame, options.onEvent);
+            dispatchSseFrame(frame, options.onEvent, (id) => {
+              lastEventId = id;
+            });
           }
         }
       } catch {

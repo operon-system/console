@@ -5,12 +5,16 @@ import { describe, expect, it, vi } from 'vitest';
 
 import TasksOverviewView from '../../../views/index.vue';
 
-vi.mock('@operon/kernel', () => ({
-  useKernel: () => ({
-    auth: { hasCloudAuth: false, roles: ['local_operator'] },
-    events: { notify: vi.fn() },
-  }),
-}));
+vi.mock('@operon/kernel', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@operon/kernel')>();
+  return {
+    ...actual,
+    useKernel: () => ({
+      auth: { hasCloudAuth: false, roles: ['local_operator'] },
+      events: { notify: vi.fn() },
+    }),
+  };
+});
 
 describe('tasks overview view full DOM rendering', () => {
   it('mounts header, compact metrics, toolbar, 10 table rows, and sticky sheet footer cleanly', async () => {

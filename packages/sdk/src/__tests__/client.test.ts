@@ -1,3 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import { describe, expect, it, vi } from 'vitest';
 
 import {
@@ -7,54 +11,107 @@ import {
   subscribeOperonEvents,
 } from '../index';
 
+const sdkTestDir = dirname(fileURLToPath(import.meta.url));
+const openapiPath = resolve(
+  sdkTestDir,
+  '../../../../../crates/cli/openapi.json',
+);
+const clientSourcePath = resolve(sdkTestDir, '../client.ts');
+
 describe('@operon/sdk client & SSE', () => {
-  it('calls typed daemon endpoints with query params and JSON body', async () => {
-    const fetchMock = vi.fn().mockImplementation(async (url: string) => {
-      if (url.endsWith('/api/v1/health')) {
+  it('covers 100% of REST endpoints declared in crates/cli/openapi.json', () => {
+    const openapi = JSON.parse(readFileSync(openapiPath, 'utf8')) as {
+      paths: Record<string, Record<string, unknown>>;
+    };
+    const clientSource = readFileSync(clientSourcePath, 'utf8');
+
+    const uncovered: string[] = [];
+    for (const [pathKey, spec] of Object.entries(openapi.paths)) {
+      if (pathKey === '/api/v1/events') continue;
+      const escaped = pathKey
+        .replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)
+        .replaceAll(/\\\{[^}]+\\\}/g, String.raw`\$\{[^}]+\}`);
+      const re = new RegExp(escaped);
+      if (!re.test(clientSource)) {
+        const methods = Object.keys(spec)
+          .filter((m) => ['delete', 'get', 'patch', 'post', 'put'].includes(m))
+          .map((m) => m.toUpperCase())
+          .join(',');
+        uncovered.push(`${methods} ${pathKey}`);
+      }
+    }
+
+    expect(uncovered).toEqual([]);
+  });
+
+  it('calls typed daemon endpoints, injects bearer token, and handles empty 204 bodies', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockImplementation(async (url: string, init?: RequestInit) => {
+        const headers = new Headers(init?.headers);
+        expect(headers.get('Authorization')).toBe('Bearer secret-boot-token');
+
+        if (url.endsWith('/api/v1/health')) {
+          return Response.json(
+            { message: 'ready', status: 'ok', version: '1.2.4' },
+            { status: 200 },
+          );
+        }
+        if (url.includes('/api/v1/browsers?scope=workspace')) {
+          return Response.json([{ id: 'b1', name: 'Main' }], {
+            status: 200,
+          });
+        }
+        if (url.endsWith('/api/v1/tasks/bulk')) {
+          return Response.json({ count: 2 }, { status: 200 });
+        }
+        if (url.endsWith('/api/v1/proxies/batch-import')) {
+          return Response.json({ imported: 1, items: [] }, { status: 200 });
+        }
+        if (url.endsWith('/api/v1/system/ci-logs?includeContent=false')) {
+          return Response.json(
+            { cache: {}, files: [], logsDir: '/tmp/ci' },
+            { status: 200 },
+          );
+        }
+        if (url.endsWith('/api/v1/system/processes/run-1/output?afterSeq=5')) {
+          return Response.json(
+            {
+              lines: [],
+              nextSeq: 5,
+              summary: { runId: 'run-1' },
+              truncated: false,
+            },
+            { status: 200 },
+          );
+        }
+        if (url.endsWith('/api/v1/secrets')) {
+          return Response.json({ initialized: true, keyCount: 3 });
+        }
+        if (url.endsWith('/api/v1/system/cloud/status')) {
+          return Response.json({ linked: true });
+        }
+        if (url.endsWith('/api/v1/system/settings') && init?.method === 'GET') {
+          return Response.json({ theme: 'dark' });
+        }
+        if (
+          url.endsWith('/api/v1/tasks/t-empty') &&
+          init?.method === 'DELETE'
+        ) {
+          return new Response(null, { status: 204 });
+        }
         return Response.json(
-          { message: 'ready', status: 'ok', version: '1.2.4' },
-          { status: 200 },
-        );
-      }
-      if (url.includes('/api/v1/browsers?scope=workspace')) {
-        return Response.json([{ id: 'b1', name: 'Main' }], {
-          status: 200,
-        });
-      }
-      if (url.endsWith('/api/v1/tasks/bulk')) {
-        return Response.json({ count: 2 }, { status: 200 });
-      }
-      if (url.endsWith('/api/v1/proxies/batch-import')) {
-        return Response.json({ imported: 1, items: [] }, { status: 200 });
-      }
-      if (url.endsWith('/api/v1/system/ci-logs?includeContent=false')) {
-        return Response.json(
-          { cache: {}, files: [], logsDir: '/tmp/ci' },
-          { status: 200 },
-        );
-      }
-      if (url.endsWith('/api/v1/system/processes/run-1/output?afterSeq=5')) {
-        return Response.json(
+          { error: 'Not found' },
           {
-            lines: [],
-            nextSeq: 5,
-            summary: { runId: 'run-1' },
-            truncated: false,
+            status: 404,
           },
-          { status: 200 },
         );
-      }
-      return Response.json(
-        { error: 'Not found' },
-        {
-          status: 404,
-        },
-      );
-    });
+      });
 
     const client = createOperonClient({
       baseUrl: 'http://127.0.0.1:8765/',
       fetch: fetchMock as typeof globalThis.fetch,
+      token: async () => 'secret-boot-token',
     });
 
     const health = await client.health();
@@ -80,6 +137,18 @@ describe('@operon/sdk client & SSE', () => {
 
     const procPage = await client.system.processOutput('run-1', 5);
     expect(procPage.nextSeq).toBe(5);
+
+    const secretsStatus = await client.secrets.status();
+    expect(secretsStatus).toMatchObject({ initialized: true });
+
+    const cloudStatus = await client.system.cloud.status();
+    expect(cloudStatus).toMatchObject({ linked: true });
+
+    const settings = await client.system.settings.get();
+    expect(settings).toMatchObject({ theme: 'dark' });
+
+    const deletedTask = await client.tasks.remove('t-empty');
+    expect(deletedTask).toBeUndefined();
 
     await expect(client.system.stopProcess('missing')).rejects.toThrowError(
       OperonApiError,
@@ -110,36 +179,56 @@ describe('@operon/sdk client & SSE', () => {
     });
   });
 
-  it('parses chunked SSE frames and stops cleanly on unsubscribe', async () => {
+  it('parses chunked SSE frames, tracks Last-Event-ID on reconnect, and stops cleanly', async () => {
     const encoder = new TextEncoder();
     const events: Array<{ event: unknown; name: string }> = [];
     const statuses: string[] = [];
+    const receivedLastIds: Array<null | string> = [];
+    let attempt = 0;
 
-    const stream = new ReadableStream<Uint8Array>({
-      start(controller) {
-        controller.enqueue(
-          encoder.encode('event: browser\ndata: {"type":"browser_on'),
-        );
-        controller.enqueue(
-          encoder.encode('line","id":"prf_1"}\n\n: keepalive\n\n'),
-        );
-      },
+    const fetchMock = vi.fn().mockImplementation(async (_url, init) => {
+      const headers = new Headers(init?.headers);
+      receivedLastIds.push(headers.get('Last-Event-ID'));
+      attempt += 1;
+      if (attempt === 1) {
+        const stream1 = new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(
+              encoder.encode(
+                'id: evt-42\nevent: browser\ndata: {"type":"browser_on',
+              ),
+            );
+            controller.enqueue(
+              encoder.encode('line","id":"prf_1"}\n\n: keepalive\n\n'),
+            );
+            controller.close();
+          },
+        });
+        return new Response(stream1, { status: 200 });
+      }
+      const stream2 = new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(
+            encoder.encode('data: {"type":"task_changed"}\n\n'),
+          );
+        },
+      });
+      return new Response(stream2, { status: 200 });
     });
-
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValue(new Response(stream, { status: 200 }));
 
     const stop = subscribeOperonEvents({
       fetch: fetchMock as typeof globalThis.fetch,
       onEvent: (event, name) => events.push({ event, name }),
       onStatusChange: (status) => statuses.push(status),
+      reconnectDelayMs: 5,
     });
 
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await new Promise((resolve) => setTimeout(resolve, 40));
     expect(events).toEqual([
       { event: { id: 'prf_1', type: 'browser_online' }, name: 'browser' },
+      { event: { type: 'task_changed' }, name: 'message' },
     ]);
+    expect(receivedLastIds).toEqual([null, 'evt-42']);
     expect(statuses).toContain('open');
 
     stop();

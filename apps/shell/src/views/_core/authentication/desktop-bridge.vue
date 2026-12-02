@@ -26,6 +26,7 @@ import {
 import { CheckCircle2, Laptop } from '@lucide/vue';
 
 import { useClipboard } from '#/composables';
+import { getDaemonToken } from '#/kernel/daemon-token';
 import { useWorkspaceStore } from '#/store/workspace';
 import { captureError } from '#/utils/bugsink';
 import { validateDesktopBridgePort } from '#/utils/security';
@@ -126,6 +127,7 @@ async function handleAuthorize() {
       if (validatedPort.value !== null) {
         await createOperonClient({
           baseUrl: `http://127.0.0.1:${port.value}`,
+          token: getDaemonToken,
         }).auth.desktopCallback(authPayload.value);
       }
     } catch {

@@ -7,7 +7,7 @@ import type { Task, TaskDraft } from '../tasks/data/schema';
 import { computed, ref } from 'vue';
 
 import { toCsvString } from '@operon/common-ui';
-import { useKernel } from '@operon/kernel';
+import { subscribeDaemonEvents, useKernel } from '@operon/kernel';
 
 import { defineStore } from 'pinia';
 
@@ -85,7 +85,7 @@ export const useTasksStore = defineStore('tasks:tasks', () => {
   const loading = ref(false);
   const isDaemonBacked = ref(false);
   let seq = 9000;
-  let eventSource: EventSource | null = null;
+  let unsubscribeSse: (() => void) | null = null;
   let refreshTimer: null | ReturnType<typeof setTimeout> = null;
 
   function scheduleSync() {
@@ -96,27 +96,19 @@ export const useTasksStore = defineStore('tasks:tasks', () => {
   }
 
   function subscribeEvents() {
-    if (!api || typeof EventSource === 'undefined' || eventSource) return;
-    try {
-      const port = daemonApi?.daemonPort || 8765;
-      eventSource = new EventSource(`http://127.0.0.1:${port}/api/v1/events`);
-      eventSource.addEventListener('message', (evt) => {
-        try {
-          const data = JSON.parse(evt.data);
-          if (
-            data?.type === 'task_changed' ||
-            data?.type === 'browser_changed' ||
-            data?.type === 'workspace_switched'
-          ) {
-            scheduleSync();
-          }
-        } catch {
-          // ignore keepalive frames
+    if (!api || unsubscribeSse) return;
+    const port = daemonApi?.daemonPort || 8765;
+    unsubscribeSse = subscribeDaemonEvents(port, {
+      onEvent: (data) => {
+        if (
+          data?.type === 'task_changed' ||
+          data?.type === 'browser_changed' ||
+          data?.type === 'workspace_switched'
+        ) {
+          scheduleSync();
         }
-      });
-    } catch {
-      // ignore offline SSE errors
-    }
+      },
+    });
   }
 
   function unsubscribeEvents() {
@@ -124,9 +116,9 @@ export const useTasksStore = defineStore('tasks:tasks', () => {
       clearTimeout(refreshTimer);
       refreshTimer = null;
     }
-    if (eventSource) {
-      eventSource.close();
-      eventSource = null;
+    if (unsubscribeSse) {
+      unsubscribeSse();
+      unsubscribeSse = null;
     }
   }
 

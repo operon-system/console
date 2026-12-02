@@ -6,6 +6,8 @@ import { computed, ref } from 'vue';
 
 import { createDaemonEndpointFetch, createOperonClient } from '@operon/sdk';
 
+import { subscribeDaemonEvents } from './daemon-events';
+
 export type {
   ProcessOutputLine,
   ProcessOutputPage,
@@ -49,7 +51,7 @@ export function useProcessStream(
   let lastSeq = 0;
   let pending: ProcessOutputLine[] = [];
   let flushTimer: null | ReturnType<typeof setTimeout> = null;
-  let eventSource: EventSource | null = null;
+  let unsubscribeEvents: (() => void) | null = null;
   let sawError = false;
 
   function flushPending() {
@@ -149,24 +151,23 @@ export function useProcessStream(
   }
 
   function ensureEventSource() {
-    if (typeof EventSource === 'undefined' || eventSource) return;
-    const url = `http://127.0.0.1:${api.daemonPort}/api/v1/events`;
-    const source = new EventSource(url);
-    source.addEventListener('open', () => {
-      connected.value = true;
-      if (sawError && activeRunId.value) {
-        sawError = false;
-        void syncDelta(activeRunId.value);
-      }
+    if (unsubscribeEvents) return;
+    unsubscribeEvents = subscribeDaemonEvents(api.daemonPort, {
+      onError: () => {
+        connected.value = false;
+        sawError = true;
+      },
+      onEvent: (_event, raw) => {
+        handleSsePayload(raw);
+      },
+      onOpen: () => {
+        connected.value = true;
+        if (sawError && activeRunId.value) {
+          sawError = false;
+          void syncDelta(activeRunId.value);
+        }
+      },
     });
-    source.addEventListener('message', (event) => {
-      handleSsePayload(String(event.data));
-    });
-    source.addEventListener('error', () => {
-      connected.value = false;
-      sawError = true;
-    });
-    eventSource = source;
   }
 
   async function attachRun(runId: string) {
@@ -205,9 +206,9 @@ export function useProcessStream(
       clearTimeout(flushTimer);
       flushTimer = null;
     }
-    if (eventSource) {
-      eventSource.close();
-      eventSource = null;
+    if (unsubscribeEvents) {
+      unsubscribeEvents();
+      unsubscribeEvents = null;
     }
     connected.value = false;
     sawError = false;

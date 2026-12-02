@@ -11,7 +11,7 @@ import type {
 
 import { computed, ref, watch } from 'vue';
 
-import { useKernel } from '@operon/kernel';
+import { subscribeDaemonEvents, useKernel } from '@operon/kernel';
 
 import { useMutation, useQuery } from '@tanstack/vue-query';
 import { defineStore } from 'pinia';
@@ -65,7 +65,7 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
   const liveEvents = ref<BrowserSseEvent[]>([]);
   const killingAll = ref(false);
 
-  let eventSource: EventSource | null = null;
+  let unsubscribeSse: (() => void) | null = null;
   let refreshTimer: null | ReturnType<typeof setTimeout> = null;
   let sseSeq = 0;
 
@@ -653,126 +653,115 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
   }
 
   function subscribeEvents() {
-    if (typeof EventSource === 'undefined' || eventSource) return;
+    if (unsubscribeSse) return;
     sseStatus.value = 'connecting';
-    try {
-      eventSource = new EventSource(
-        `http://127.0.0.1:${kernel.api.daemonPort}/api/v1/events`,
-      );
-      eventSource.addEventListener('open', () => {
+    unsubscribeSse = subscribeDaemonEvents(kernel.api.daemonPort, {
+      onError: (nextStatus) => {
+        sseStatus.value = nextStatus;
+      },
+      onEvent: (event) => {
+        const data = event as Record<string, any>;
         sseStatus.value = 'open';
-      });
-      eventSource.addEventListener('error', () => {
-        sseStatus.value =
-          eventSource?.readyState === EventSource.CONNECTING
-            ? 'connecting'
-            : 'error';
-      });
-      eventSource.addEventListener('message', (evt) => {
-        try {
-          const data = JSON.parse(evt.data);
-          sseStatus.value = 'open';
-          if (data?.type === 'driver_download_progress' && data?.version) {
-            const prevStage = driversStore.driverProgress[data.version]?.stage;
-            driversStore.applyProgressEvent(data);
-            if (
-              data.stage === 'ready' ||
-              data.stage === 'error' ||
-              prevStage !== data.stage
-            ) {
-              let severity: BrowserSseEvent['severity'] = 'info';
-              if (data.stage === 'error') {
-                severity = 'error';
-              } else if (data.stage === 'ready') {
-                severity = 'success';
-              }
-              recordLiveEvent({
-                action: String(data.stage ?? 'downloading'),
-                category: 'driver',
-                message:
-                  data.stage === 'error'
-                    ? `Driver v${data.version} failed: ${data.error || 'error'}`
-                    : `Driver v${data.version} · ${data.stage} (${Number(data.percent ?? 0)}%)`,
-                severity,
-                targetId: String(data.version),
-                type: 'driver_download_progress',
-              });
+        if (data?.type === 'driver_download_progress' && data?.version) {
+          const version = String(data.version);
+          const prevStage = driversStore.driverProgress[version]?.stage;
+          driversStore.applyProgressEvent({ ...data, version });
+          if (
+            data.stage === 'ready' ||
+            data.stage === 'error' ||
+            prevStage !== data.stage
+          ) {
+            let severity: BrowserSseEvent['severity'] = 'info';
+            if (data.stage === 'error') {
+              severity = 'error';
+            } else if (data.stage === 'ready') {
+              severity = 'success';
             }
-          } else if (data?.type === 'driver_changed') {
             recordLiveEvent({
-              action: String(data.action ?? 'updated'),
+              action: String(data.stage ?? 'downloading'),
               category: 'driver',
               message:
-                `Driver v${data.version ?? ''} ${data.action ?? 'updated'}`.trim(),
-              severity: 'info',
-              targetId: data.version ? String(data.version) : undefined,
-              type: 'driver_changed',
+                data.stage === 'error'
+                  ? `Driver v${data.version} failed: ${data.error || 'error'}`
+                  : `Driver v${data.version} · ${data.stage} (${Number(data.percent ?? 0)}%)`,
+              severity,
+              targetId: String(data.version),
+              type: 'driver_download_progress',
             });
-            void driversStore.fetchDrivers().catch(() => {});
-          } else if (data?.type === 'browser_online') {
-            patchOnlineStateFromSse(data);
-            const label = resolveProfileLabel(data.id);
-            const portSuffix = data.debuggingPort
-              ? ` · :${data.debuggingPort}`
-              : '';
-            recordLiveEvent({
-              action: 'online',
-              category: 'session',
-              message: `${label} online${portSuffix}`,
-              severity: 'success',
-              targetId: data.id,
-              type: 'browser_online',
-            });
-            scheduleSilentRefresh();
-          } else if (data?.type === 'browser_offline') {
-            patchOnlineStateFromSse(data);
-            const label = data.all
-              ? 'All sessions'
-              : resolveProfileLabel(data.id);
-            recordLiveEvent({
-              action: 'offline',
-              category: 'session',
-              message: `${label} stopped`,
-              severity: 'warning',
-              targetId: data.id,
-              type: 'browser_offline',
-            });
-            scheduleSilentRefresh();
-          } else if (
-            data?.type === 'browser_changed' ||
-            data?.type === 'proxy_changed' ||
-            data?.type === 'settings_updated' ||
-            data?.type === 'workspace_switched'
-          ) {
-            let message = `${resolveProfileLabel(data.id)} ${data.action || 'updated'}`;
-            if (data.type === 'workspace_switched') {
-              message = 'Workspace switched';
-            } else if (data.type === 'settings_updated') {
-              message = 'Daemon settings updated';
-            } else if (data.type === 'proxy_changed') {
-              message = `Proxy pool ${data.action || 'updated'}`;
-              void proxiesStore.fetchProxies().catch(() => {});
-            }
-            recordLiveEvent({
-              action: data.action ? String(data.action) : undefined,
-              category: data.type === 'browser_changed' ? 'session' : 'system',
-              message,
-              severity: 'info',
-              targetId: data.id,
-              type: String(data.type),
-            });
-            scheduleSilentRefresh();
-            if (data.type === 'settings_updated') {
-              void driversStore.fetchDrivers().catch(() => {});
-            }
           }
-        } catch {
-          // ignore keepalive / non-JSON frames
+        } else if (data?.type === 'driver_changed') {
+          recordLiveEvent({
+            action: String(data.action ?? 'updated'),
+            category: 'driver',
+            message:
+              `Driver v${data.version ?? ''} ${data.action ?? 'updated'}`.trim(),
+            severity: 'info',
+            targetId: data.version ? String(data.version) : undefined,
+            type: 'driver_changed',
+          });
+          void driversStore.fetchDrivers().catch(() => {});
+        } else if (data?.type === 'browser_online') {
+          patchOnlineStateFromSse(data);
+          const label = resolveProfileLabel(data.id);
+          const portSuffix = data.debuggingPort
+            ? ` · :${data.debuggingPort}`
+            : '';
+          recordLiveEvent({
+            action: 'online',
+            category: 'session',
+            message: `${label} online${portSuffix}`,
+            severity: 'success',
+            targetId: data.id,
+            type: 'browser_online',
+          });
+          scheduleSilentRefresh();
+        } else if (data?.type === 'browser_offline') {
+          patchOnlineStateFromSse(data);
+          const label = data.all
+            ? 'All sessions'
+            : resolveProfileLabel(data.id);
+          recordLiveEvent({
+            action: 'offline',
+            category: 'session',
+            message: `${label} stopped`,
+            severity: 'warning',
+            targetId: data.id,
+            type: 'browser_offline',
+          });
+          scheduleSilentRefresh();
+        } else if (
+          data?.type === 'browser_changed' ||
+          data?.type === 'proxy_changed' ||
+          data?.type === 'settings_updated' ||
+          data?.type === 'workspace_switched'
+        ) {
+          let message = `${resolveProfileLabel(data.id)} ${data.action || 'updated'}`;
+          if (data.type === 'workspace_switched') {
+            message = 'Workspace switched';
+          } else if (data.type === 'settings_updated') {
+            message = 'Daemon settings updated';
+          } else if (data.type === 'proxy_changed') {
+            message = `Proxy pool ${data.action || 'updated'}`;
+            void proxiesStore.fetchProxies().catch(() => {});
+          }
+          recordLiveEvent({
+            action: data.action ? String(data.action) : undefined,
+            category: data.type === 'browser_changed' ? 'session' : 'system',
+            message,
+            severity: 'info',
+            targetId: data.id,
+            type: String(data.type),
+          });
+          scheduleSilentRefresh();
+          if (data.type === 'settings_updated') {
+            void driversStore.fetchDrivers().catch(() => {});
+          }
         }
-      });
-    } catch {
-      sseStatus.value = 'error';
-    }
+      },
+      onOpen: () => {
+        sseStatus.value = 'open';
+      },
+    });
   }
 
   function unsubscribeEvents() {
@@ -780,9 +769,9 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
       clearTimeout(refreshTimer);
       refreshTimer = null;
     }
-    if (eventSource) {
-      eventSource.close();
-      eventSource = null;
+    if (unsubscribeSse) {
+      unsubscribeSse();
+      unsubscribeSse = null;
     }
     sseStatus.value = 'connecting';
   }

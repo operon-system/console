@@ -17,24 +17,28 @@ const mockWorkspaceState = reactive({
   items: [],
 });
 
-vi.mock('@operon/kernel', () => ({
-  useKernel: () => ({
-    api: { daemonPort: 8765, localDaemonFetch: mockFetch },
-    events: { navigate: vi.fn(), notify: vi.fn(), openLoginModal: vi.fn() },
-    notifications: {
-      getPermission: vi.fn(),
-      platform: 'web',
-      push: mockPushNotification,
-      requestPermission: vi.fn(),
-    },
-    workspace: mockWorkspaceState,
-  }),
-  useDaemonHeartbeat: () => ({
-    checkNow: vi.fn(),
-    isHealthy: ref(true),
-    isInitialChecking: ref(false),
-  }),
-}));
+vi.mock('@operon/kernel', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@operon/kernel')>();
+  return {
+    ...actual,
+    useKernel: () => ({
+      api: { daemonPort: 8765, localDaemonFetch: mockFetch },
+      events: { navigate: vi.fn(), notify: vi.fn(), openLoginModal: vi.fn() },
+      notifications: {
+        getPermission: vi.fn(),
+        platform: 'web',
+        push: mockPushNotification,
+        requestPermission: vi.fn(),
+      },
+      workspace: mockWorkspaceState,
+    }),
+    useDaemonHeartbeat: () => ({
+      checkNow: vi.fn(),
+      isHealthy: ref(true),
+      isInitialChecking: ref(false),
+    }),
+  };
+});
 
 const sampleDrivers = {
   activeVersion: '148.0.7778.215',

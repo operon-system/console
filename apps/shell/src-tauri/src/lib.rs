@@ -85,6 +85,38 @@ async fn append_log(level: String, message: String) -> Result<(), String> {
     Ok(())
 }
 
+#[tauri::command]
+async fn get_daemon_token() -> Result<Option<String>, String> {
+    if let Ok(explicit) = std::env::var("OPERON_DAEMON_TOKEN") {
+        let trimmed = explicit.trim();
+        if !trimmed.is_empty() {
+            return Ok(Some(trimmed.to_string()));
+        }
+    }
+    let base = std::env::var("DATA_DIR")
+        .ok()
+        .filter(|d| !d.trim().is_empty())
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|| {
+            let home = std::env::var("USERPROFILE")
+                .or_else(|_| std::env::var("HOME"))
+                .unwrap_or_else(|_| ".".to_string());
+            std::path::PathBuf::from(home).join(".operon")
+        });
+    let token_path = base.join("daemon").join("daemon.token");
+    match std::fs::read_to_string(&token_path) {
+        Ok(raw) => {
+            let trimmed = raw.trim();
+            if trimmed.is_empty() {
+                Ok(None)
+            } else {
+                Ok(Some(trimmed.to_string()))
+            }
+        }
+        Err(_) => Ok(None),
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let app = tauri::Builder::default()
@@ -115,6 +147,7 @@ pub fn run() {
         }))
         .invoke_handler(tauri::generate_handler![
             get_app_environment,
+            get_daemon_token,
             show_main_window,
             toggle_devtools,
             open_devtools,

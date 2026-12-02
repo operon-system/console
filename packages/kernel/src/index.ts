@@ -1,4 +1,5 @@
 export * from './background-tasks';
+export * from './daemon-events';
 export * from './errors';
 export * from './heartbeat';
 export * from './mock';

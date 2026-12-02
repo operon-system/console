@@ -7,8 +7,57 @@ export type HealthResponse = components['schemas']['HealthResponse'];
 export type SystemResponse = components['schemas']['SystemResponse'];
 export type SystemMetricsResponse =
   components['schemas']['SystemMetricsResponse'];
+export type MachineInfo = components['schemas']['MachineInfo'];
+export type RunnerIdentityResponse =
+  components['schemas']['RunnerIdentityResponse'];
+export type SeedSummary = components['schemas']['SeedSummary'];
+export type ResetDbRequest = components['schemas']['ResetDbRequest'];
+export type ResetDbResponse = components['schemas']['ResetDbResponse'];
+export type DesktopAuthStartResponse =
+  components['schemas']['DesktopAuthStartResponse'];
+export type DesktopAuthCallbackParams =
+  components['schemas']['DesktopAuthCallbackParams'];
 export type DesktopAuthCallbackResponse =
   components['schemas']['DesktopAuthCallbackResponse'];
+export type DesktopAuthCallbackQuery =
+  paths['/api/v1/auth/callback']['get']['parameters']['query'];
+
+// Cloud Auth
+export type CloudLoginRequest = components['schemas']['CloudLoginRequest'];
+export type CloudLoginResponse = components['schemas']['CloudLoginResponse'];
+export type CloudLogoutResponse = components['schemas']['CloudLogoutResponse'];
+export type CloudStatusResponse = components['schemas']['CloudStatusResponse'];
+export type CloudSyncResponse = components['schemas']['CloudSyncResponse'];
+
+// Settings
+export type AppSettings = components['schemas']['AppSettings'];
+export type UpdateAppSettingsRequest =
+  components['schemas']['UpdateAppSettingsRequest'];
+export type BrowserSettings = components['schemas']['BrowserSettings'];
+export type UpdateBrowserSettingsRequest =
+  components['schemas']['UpdateBrowserSettingsRequest'];
+export type DisplaySettings = components['schemas']['DisplaySettings'];
+export type UpdateDisplaySettingsRequest =
+  components['schemas']['UpdateDisplaySettingsRequest'];
+export type GridBehavior = components['schemas']['GridBehavior'];
+export type UpdateGridBehaviorRequest =
+  components['schemas']['UpdateGridBehaviorRequest'];
+export type GridMatrix = components['schemas']['GridMatrix'];
+export type UpdateGridMatrixRequest =
+  components['schemas']['UpdateGridMatrixRequest'];
+export type GridSettings = components['schemas']['GridSettings'];
+export type UpdateGridSettingsRequest =
+  components['schemas']['UpdateGridSettingsRequest'];
+export type RunnerSettings = components['schemas']['RunnerSettings'];
+export type UpdateRunnerSettingsRequest =
+  components['schemas']['UpdateRunnerSettingsRequest'];
+
+// Secrets & Credentials
+export type SecretStoreStatus = components['schemas']['SecretStoreStatus'];
+export type SecretRow = components['schemas']['SecretRow'];
+export type CredentialList = components['schemas']['CredentialList'];
+export type SetSecretRequest = components['schemas']['SetSecretRequest'];
+export type SecretOpResult = components['schemas']['SecretOpResult'];
 
 // Workspaces
 export type WorkspaceInfo = components['schemas']['WorkspaceInfo'];
@@ -25,9 +74,17 @@ export type CreateBrowserRequest =
   components['schemas']['CreateBrowserRequest'];
 export type CreateBrowserResponse =
   components['schemas']['CreateBrowserResponse'];
+export type UpdateBrowserRequest =
+  components['schemas']['UpdateBrowserRequest'];
+export type UpdateBrowserResponse =
+  components['schemas']['UpdateBrowserResponse'];
 export type PatchBrowserRequest = components['schemas']['PatchBrowserRequest'];
 export type DeleteBrowserResponse =
   components['schemas']['DeleteBrowserResponse'];
+export type SideloadExtensionPayload =
+  components['schemas']['SideloadExtensionPayload'];
+export type SideloadExtensionResponse =
+  components['schemas']['SideloadExtensionResponse'];
 export type StartBrowserSessionRequest =
   components['schemas']['StartBrowserSessionRequest'];
 export type StartBrowserSessionResponse =
@@ -94,129 +151,42 @@ export type BatchDeleteTasksRequest =
 export type TaskMutationCountResponse =
   components['schemas']['TaskMutationCountResponse'];
 
-// CI Logs (OpenAPI base + live daemon extensions omitted from crates/cli/openapi.json)
+// CI Logs & Workflows (generated directly from crates/cli/openapi.json)
 export type CiCacheEntry = components['schemas']['CiCacheEntry'];
 export type CiLogFileEntry = components['schemas']['CiLogFileEntry'];
 export type CiLogsResponse = components['schemas']['CiLogsResponse'];
 export type CiRunRequest = components['schemas']['CiRunRequest'];
 export type CiRunResponse = components['schemas']['CiRunResponse'];
+export type CiRunHistoryItem = components['schemas']['CiRunHistoryEntry'];
+export type CiDeleteResponse = components['schemas']['CiLogsDeleteResponse'];
+export type WorkflowCategory = components['schemas']['WorkflowCategory'];
+export type WorkflowStepKind = components['schemas']['WorkflowStepKind'];
+export type WorkflowStepSchema = components['schemas']['WorkflowStepSchema'];
+export type WorkflowJobSchema = components['schemas']['WorkflowJobSchema'];
+export type WorkflowSchema = components['schemas']['WorkflowSchema'];
 
 export type CiSuiteTarget = 'all' | 'console' | 'core' | 'docker' | 'glossary';
-export type WorkflowCategory = 'ci' | 'deploy' | 'preview' | 'release';
-export type WorkflowStepKind = 'run' | 'uses';
 
-export interface WorkflowStepSchema {
-  id: string;
-  kind: WorkflowStepKind;
-  localRunnable: boolean;
-  name: string;
-  run: null | string;
-  skipReason: null | string;
-  uses: null | string;
-  workingDirectory: null | string;
-}
+export type CiRunPayload = CiRunRequest;
 
-export interface WorkflowJobSchema {
-  id: string;
-  localSuite: null | string;
-  name: string;
-  needs: string[];
-  runsOn: string;
-  steps: WorkflowStepSchema[];
-  workingDirectory: null | string;
-}
-
-export interface WorkflowSchema {
-  category: WorkflowCategory;
-  file: string;
-  id: string;
-  jobs: WorkflowJobSchema[];
-  name: string;
-  triggers: string[];
-}
-
-export interface CiRunHistoryItem {
-  content: string;
-  durationSeconds: null | number;
-  errorCount?: number;
-  finishedAt: null | string;
-  gitRef: string;
-  jobId: null | string;
-  jobsCount?: number;
-  logFile: string;
-  runId: string;
-  runNumber: number;
-  startedAt: string;
-  status: string;
-  target: string;
-  title: string;
-  warnCount?: number;
-  workflowId: null | string;
-}
-
-export interface CiRunPayload {
-  jobId?: string;
-  suite?: CiSuiteTarget;
-  workflowId?: string;
-}
-
-export interface CiLogsApiResponse {
-  cache: Record<string, CiCacheEntry>;
-  files: CiLogFileEntry[];
-  logsDir: null | string;
+export type CiLogsApiResponse = Omit<
+  CiLogsResponse,
+  'runnerAvailable' | 'runningSuites'
+> & {
   runnerAvailable?: boolean;
-  runningRunIds?: string[];
   runningSuites?: string[];
-  runsHistory?: CiRunHistoryItem[];
-  workflows?: WorkflowSchema[];
-}
+};
 
-export interface CiRunTriggerResponse {
-  runId?: string;
-  started: boolean;
-  suite: string;
-}
+export type CiRunTriggerResponse = CiRunResponse;
 
-export interface CiDeleteResponse {
-  deleted: number;
-}
+// Processes (generated directly from crates/cli/openapi.json)
+export type ProcessStatus = components['schemas']['ProcessStatus'];
+export type ProcessOutputStream = components['schemas']['OutputStream'];
+export type ProcessOutputLine = components['schemas']['OutputLine'];
+export type ProcessSummary = components['schemas']['ProcessSummary'];
+export type ProcessOutputPage = components['schemas']['ProcessOutputPage'];
 
-/** Mirrors `crates/cli/src/core/process/mod.rs::ProcessStatus` (not yet emitted in openapi.json). */
-export type ProcessStatus = 'cancelled' | 'failed' | 'running' | 'succeeded';
-
-export type ProcessOutputStream = 'stderr' | 'stdout' | 'system';
-
-/** Mirrors `crates/cli/src/core/process/mod.rs::OutputLine`. */
-export interface ProcessOutputLine {
-  seq: number;
-  stream: ProcessOutputStream;
-  text: string;
-  ts: string;
-}
-
-/** Mirrors `crates/cli/src/core/process/mod.rs::ProcessSummary`. */
-export interface ProcessSummary {
-  command: string;
-  exitCode: null | number;
-  finishedAt: null | string;
-  kind: string;
-  label: string;
-  latestSeq: number;
-  lineCount: number;
-  pid?: null | number;
-  runId: string;
-  startedAt: string;
-  status: ProcessStatus;
-}
-
-/** Mirrors `crates/cli/src/api/handlers/system/processes.rs::ProcessOutputPage`. */
-export interface ProcessOutputPage {
-  lines: ProcessOutputLine[];
-  nextSeq: number;
-  summary: ProcessSummary;
-  truncated: boolean;
-}
-
+// SSE
 export type OperonSseStatus = 'closed' | 'connecting' | 'error' | 'open';
 
 export interface OperonEvent {
