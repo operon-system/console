@@ -2,6 +2,8 @@ import type { KernelApiContext } from '@operon/kernel';
 
 import type { Task, TaskDraft } from '../tasks/data/schema';
 
+import { createDaemonEndpointFetch, createOperonClient } from '@operon/sdk';
+
 export interface LinkedBrowserOption {
   id: string;
   isOnline: boolean;
@@ -9,58 +11,32 @@ export interface LinkedBrowserOption {
   workspaceId: string;
 }
 
-const JSON_HEADERS = { 'Content-Type': 'application/json' };
-
 export function createTasksApi(api: KernelApiContext) {
+  const client = createOperonClient({
+    baseUrl: `http://127.0.0.1:${api.daemonPort}`,
+    fetch: createDaemonEndpointFetch(api.localDaemonFetch),
+  });
+
   return {
-    batchDelete: (ids: string[]) =>
-      api.localDaemonFetch<{ count: number }>('/api/v1/tasks/batch/delete', {
-        body: JSON.stringify({ ids }),
-        headers: JSON_HEADERS,
-        method: 'POST',
-      }),
+    batchDelete: (ids: string[]) => client.tasks.batchDelete(ids),
 
     bulkUpdate: (
       ids: string[],
       patch: Partial<
         Pick<Task, 'assignee' | 'browserId' | 'label' | 'priority' | 'status'>
       >,
-    ) =>
-      api.localDaemonFetch<{ count: number }>('/api/v1/tasks/bulk', {
-        body: JSON.stringify({ ids, ...patch }),
-        headers: JSON_HEADERS,
-        method: 'POST',
-      }),
+    ) => client.tasks.bulkUpdate({ ids, ...patch }),
 
-    create: (input: TaskDraft & { workspaceId?: string }) =>
-      api.localDaemonFetch<Task>('/api/v1/tasks', {
-        body: JSON.stringify(input),
-        headers: JSON_HEADERS,
-        method: 'POST',
-      }),
+    create: (input: TaskDraft & { workspaceId?: string }): Promise<Task> =>
+      client.tasks.create(input),
 
-    list: (workspaceId?: string) => {
-      const qs = new URLSearchParams();
-      if (workspaceId) qs.set('workspaceId', workspaceId);
-      const query = qs.toString();
-      return api.localDaemonFetch<Task[]>(
-        `/api/v1/tasks${query ? `?${query}` : ''}`,
-      );
-    },
+    list: (workspaceId?: string): Promise<Task[]> =>
+      client.tasks.list(workspaceId),
 
-    listBrowsers: (workspaceId?: string) => {
-      const qs = new URLSearchParams({ scope: 'workspace' });
-      if (workspaceId) qs.set('workspaceId', workspaceId);
-      return api.localDaemonFetch<LinkedBrowserOption[]>(
-        `/api/v1/browsers?${qs.toString()}`,
-      );
-    },
+    listBrowsers: (workspaceId?: string): Promise<LinkedBrowserOption[]> =>
+      client.browsers.list({ scope: 'workspace', workspaceId }),
 
-    patch: (id: string, patch: Partial<TaskDraft>) =>
-      api.localDaemonFetch<Task>(`/api/v1/tasks/${encodeURIComponent(id)}`, {
-        body: JSON.stringify(patch),
-        headers: JSON_HEADERS,
-        method: 'PATCH',
-      }),
+    patch: (id: string, patch: Partial<TaskDraft>): Promise<Task> =>
+      client.tasks.patch(id, patch),
   };
 }

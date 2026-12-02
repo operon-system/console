@@ -1,37 +1,18 @@
+import type { ProcessOutputLine, ProcessSummary } from '@operon/sdk';
+
 import type { KernelApiContext } from './types';
 
 import { computed, ref } from 'vue';
 
-export type ProcessStatus = 'cancelled' | 'failed' | 'running' | 'succeeded';
-export type ProcessOutputStream = 'stderr' | 'stdout' | 'system';
+import { createDaemonEndpointFetch, createOperonClient } from '@operon/sdk';
 
-export interface ProcessOutputLine {
-  seq: number;
-  stream: ProcessOutputStream;
-  text: string;
-  ts: string;
-}
-
-export interface ProcessSummary {
-  command: string;
-  exitCode: null | number;
-  finishedAt: null | string;
-  kind: string;
-  label: string;
-  latestSeq: number;
-  lineCount: number;
-  pid?: null | number;
-  runId: string;
-  startedAt: string;
-  status: ProcessStatus;
-}
-
-export interface ProcessOutputPage {
-  lines: ProcessOutputLine[];
-  nextSeq: number;
-  summary: ProcessSummary;
-  truncated: boolean;
-}
+export type {
+  ProcessOutputLine,
+  ProcessOutputPage,
+  ProcessOutputStream,
+  ProcessStatus,
+  ProcessSummary,
+} from '@operon/sdk';
 
 export interface ProcessStreamOptions {
   /** Micro-batch interval (ms) to throttle high-throughput stdout updates. */
@@ -50,6 +31,10 @@ export function useProcessStream(
   api: KernelApiContext,
   options: ProcessStreamOptions = {},
 ) {
+  const sdk = createOperonClient({
+    baseUrl: `http://127.0.0.1:${api.daemonPort}`,
+    fetch: createDaemonEndpointFetch(api.localDaemonFetch),
+  });
   const batchMs = options.batchMs ?? 60;
 
   const activeRunId = ref<null | string>(null);
@@ -105,9 +90,7 @@ export function useProcessStream(
   async function syncDelta(runId = activeRunId.value) {
     if (!runId) return;
     try {
-      const page = await api.localDaemonFetch<ProcessOutputPage>(
-        `/api/v1/system/processes/${encodeURIComponent(runId)}/output?afterSeq=${lastSeq}`,
-      );
+      const page = await sdk.system.processOutput(runId, lastSeq);
       if (activeRunId.value !== runId) return;
       summary.value = page.summary;
       if (page.truncated) truncated.value = true;
@@ -197,10 +180,7 @@ export function useProcessStream(
 
   async function stopProcess(runId = activeRunId.value) {
     if (!runId) return null;
-    const stopped = await api.localDaemonFetch<ProcessSummary>(
-      `/api/v1/system/processes/${encodeURIComponent(runId)}`,
-      { method: 'DELETE' },
-    );
+    const stopped = await sdk.system.stopProcess(runId);
     if (activeRunId.value === runId) {
       summary.value = stopped;
     }

@@ -1,0 +1,29 @@
+{
+  "name": "@operon/sdk",
+  "version": "5.8.0",
+  "homepage": "https://github.com/operon/console",
+  "bugs": "https://github.com/operon/console/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/operon/console.git",
+    "directory": "packages/sdk"
+  },
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "tsdown",
+    "generate:openapi": "openapi-typescript ../../../crates/cli/openapi.json -o src/openapi.d.ts && node -e \"const fs=require('fs');const p='src/openapi.d.ts';fs.writeFileSync(p,'/* eslint-disable perfectionist/sort-union-types */\\n'+fs.readFileSync(p,'utf8'))\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "devDependencies": {
+    "openapi-typescript": "catalog:",
+    "tsdown": "catalog:",
+    "typescript": "catalog:"
+  }
+}

@@ -3,6 +3,7 @@ import type { DaemonHealth, DaemonStatus } from '@operon/kernel';
 import { onBeforeUnmount, watch } from 'vue';
 
 import { useDaemonHeartbeat, useKernel } from '@operon/kernel';
+import { createOperonClient } from '@operon/sdk';
 
 import { useQuery } from '@tanstack/vue-query';
 
@@ -10,24 +11,15 @@ async function fetchDaemonHealth(
   port: number,
   timeoutMs = 2000,
 ): Promise<DaemonHealth> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const res = await fetch(`http://127.0.0.1:${port}/api/v1/health`, {
-      method: 'GET',
-      signal: controller.signal,
-    });
-    if (!res.ok) {
-      throw new Error(`HTTP ${res.status}`);
-    }
-    const data = (await res.json()) as DaemonHealth;
-    if (data?.status !== 'ok') {
-      throw new Error(`Unexpected daemon status: ${data?.status ?? 'unknown'}`);
-    }
-    return data;
-  } finally {
-    clearTimeout(timer);
+  const client = createOperonClient({
+    baseUrl: `http://127.0.0.1:${port}`,
+    timeoutMs,
+  });
+  const data = await client.health();
+  if (data?.status !== 'ok') {
+    throw new Error(`Unexpected daemon status: ${data?.status ?? 'unknown'}`);
   }
+  return data;
 }
 
 export function useDaemonConnection() {

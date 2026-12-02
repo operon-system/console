@@ -3,6 +3,7 @@ import type { Workspace, WorkspaceStatus } from '#/api/core/workspace';
 import { computed, ref } from 'vue';
 
 import { WORKSPACE_STATUS } from '@operon/constants';
+import { createOperonClient } from '@operon/sdk';
 import { useAccessStore } from '@operon/stores';
 
 import { toast } from '@operon-core/shadcn-ui';
@@ -83,11 +84,7 @@ function normalizeSlug(raw: string): string {
 async function syncDaemonWorkspace(targetId: string) {
   if (typeof fetch === 'undefined') return;
   try {
-    await fetch('http://127.0.0.1:8765/api/v1/system/workspaces/switch', {
-      body: JSON.stringify({ target: targetId }),
-      headers: { 'Content-Type': 'application/json' },
-      method: 'POST',
-    });
+    await createOperonClient().system.switchWorkspace(targetId);
   } catch {
     // Daemon may be offline in web preview; non-blocking
   }
@@ -354,18 +351,13 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     let runningCount = 0;
     if (typeof fetch !== 'undefined') {
       try {
-        const res = await fetch(
-          `http://127.0.0.1:8765/api/v1/browsers?workspaceId=${encodeURIComponent(id)}&scope=workspace`,
-        );
-        if (res.ok) {
-          const rows = (await res.json()) as Array<{
-            id: string;
-            isOnline?: boolean;
-          }>;
-          if (Array.isArray(rows)) {
-            runningCount = rows.filter((b) => b.isOnline).length;
-            ownedBrowserIds = rows.map((b) => b.id).filter(Boolean);
-          }
+        const rows = await createOperonClient().browsers.list({
+          scope: 'workspace',
+          workspaceId: id,
+        });
+        if (Array.isArray(rows)) {
+          runningCount = rows.filter((b) => b.isOnline).length;
+          ownedBrowserIds = rows.map((b) => b.id).filter(Boolean);
         }
       } catch {
         // Daemon may be offline in web-only mode; ignore unreachable probe
@@ -412,10 +404,9 @@ export const useWorkspaceStore = defineStore('workspace', () => {
 
     if (ownedBrowserIds.length > 0 && typeof fetch !== 'undefined') {
       try {
-        await fetch('http://127.0.0.1:8765/api/v1/browsers/batch/delete', {
-          body: JSON.stringify({ force: false, ids: ownedBrowserIds }),
-          headers: { 'Content-Type': 'application/json' },
-          method: 'POST',
+        await createOperonClient().browsers.batchDelete({
+          force: false,
+          ids: ownedBrowserIds,
         });
       } catch {
         // Non-blocking if daemon went offline mid-request

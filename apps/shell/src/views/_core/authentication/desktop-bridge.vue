@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { $t } from '@operon/locales';
+import { createOperonClient } from '@operon/sdk';
 import { useAccessStore, useUserStore } from '@operon/stores';
 
 import {
@@ -123,11 +124,9 @@ async function handleAuthorize() {
   try {
     try {
       if (validatedPort.value !== null) {
-        await fetch(`http://127.0.0.1:${port.value}/api/v1/auth/callback`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(authPayload.value),
-        });
+        await createOperonClient({
+          baseUrl: `http://127.0.0.1:${port.value}`,
+        }).auth.desktopCallback(authPayload.value);
       }
     } catch {
       // Loopback may fallback to custom URI protocol

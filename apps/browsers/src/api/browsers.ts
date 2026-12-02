@@ -1,104 +1,64 @@
 import type { KernelApiContext } from '@operon/kernel';
+import type {
+  BatchDeleteBrowsersResponse,
+  BatchDeleteFailure,
+  BrowserPresetItem,
+  BrowserResponse,
+  CloneBrowserRequest,
+  CreateBrowserRequest,
+  CreateBrowserResponse,
+  CsvImportError,
+  DeleteBrowserResponse,
+  DriverActionResponse,
+  DriverReleaseItem,
+  ExportCookiesResponse,
+  FingerprintConfig,
+  ImportCookiesRequest,
+  ImportCookiesResponse,
+  ImportCsvResponse,
+  ListDriversResponse,
+  MoveBrowserRequest,
+  PatchBrowserRequest,
+  PortableCookie,
+  ProbeProxyRequest,
+  ProbeProxyResponse,
+  StartBrowserSessionRequest,
+  StartBrowserSessionResponse,
+  StopBrowserResponse,
+  SyncBrowserResponse,
+} from '@operon/sdk';
 
-export interface FingerprintConfig {
-  acceptLang?: null | string;
-  deviceMemoryGb?: null | number;
-  devicePixelRatio?: null | number;
-  hardwareConcurrency?: null | number;
-  lang?: null | string;
-  noiseLevel?: null | string;
-  osPlatform?: null | string;
-  osVersion?: null | string;
-  screenHeight?: null | number;
-  screenWidth?: null | number;
-  seed?: null | number;
-  webrtcMode?: null | string;
-}
+import { createDaemonEndpointFetch, createOperonClient } from '@operon/sdk';
 
-export interface BrowserPresetItem {
-  browserBrand: string;
-  deviceMemoryGb: number;
-  devicePixelRatio: number;
-  hardwareConcurrency: number;
-  id: string;
-  label: string;
-  osPlatform: string;
-  osVersion: string;
-  screenHeight: number;
-  screenWidth: number;
-  secChUa: string;
-  secChUaMobile: boolean;
-  secChUaPlatform: string;
-  userAgent: string;
-}
+export type {
+  BatchDeleteFailure,
+  BrowserPresetItem,
+  DriverReleaseItem,
+  FingerprintConfig,
+};
 
-export interface PortableCookieRecord {
-  domain: string;
-  expires?: null | number;
-  httpOnly: boolean;
-  name: string;
-  path: string;
-  sameSite?: null | string;
-  secure: boolean;
-  value: string;
-}
-
-export interface ExportCookiesResult {
-  browserId: string;
-  content: string;
-  cookies: PortableCookieRecord[];
-  count: number;
-  format: 'json' | 'netscape';
-}
-
-export interface ImportCookiesInput {
-  content?: string;
-  cookies?: PortableCookieRecord[];
-  format?: 'json' | 'netscape';
-}
-
-export interface ImportCookiesResult {
-  browserId: string;
-  imported: number;
-  success: boolean;
-}
-
-export interface SyncSnapshotResult {
-  browserId: string;
-  direction: string;
-  message: string;
-  storageHash?: null | string;
-  success: boolean;
-}
-
-export interface BrowserProfileRecord {
-  cloudSyncedAt?: null | string;
-  createdAt: string;
-  debuggingPort?: null | number;
-  deletedAt?: null | string;
-  diskSizeBytes?: null | number;
-  extensions: string[];
-  fingerprintConfig: FingerprintConfig;
-  groupName?: null | string;
-  id: string;
-  isDefault: boolean;
-  isOnline: boolean;
-  name: string;
-  pid?: null | number;
-  proxy?: null | string;
-  proxyForwardPort?: null | number;
-  proxyId?: null | string;
-  source?: 'cloud' | 'local';
-  startupFlags: string[];
-  startupUrls?: string[];
-  storageHash?: null | string;
-  tags: string[];
-  workspaceId: string;
-  timezone?: null | string;
-  updatedAt: string;
-  userAgent?: null | string;
-  wsUrl?: null | string;
-}
+export type BrowserProfileRecord = BrowserResponse;
+export type PortableCookieRecord = PortableCookie;
+export type ExportCookiesResult = ExportCookiesResponse;
+export type ImportCookiesInput = ImportCookiesRequest;
+export type ImportCookiesResult = ImportCookiesResponse;
+export type SyncSnapshotResult = SyncBrowserResponse;
+export type CreateBrowserInput = CreateBrowserRequest;
+export type CreateBrowserResult = CreateBrowserResponse;
+export type PatchBrowserPatch = PatchBrowserRequest;
+export type DeleteBrowserResult = DeleteBrowserResponse;
+export type StartSessionInput = StartBrowserSessionRequest;
+export type StartSessionResult = StartBrowserSessionResponse;
+export type StopSessionResult = StopBrowserResponse;
+export type CloneBrowserInput = CloneBrowserRequest;
+export type MoveBrowserInput = MoveBrowserRequest;
+export type ProbeProxyInput = ProbeProxyRequest;
+export type ProbeProxyResult = ProbeProxyResponse;
+export type BatchDeleteResult = BatchDeleteBrowsersResponse;
+export type ImportCsvErrorItem = CsvImportError;
+export type ImportCsvResult = ImportCsvResponse;
+export type ListDriversResult = ListDriversResponse;
+export type DriverActionResult = DriverActionResponse;
 
 export interface ListBrowsersParams {
   group?: string;
@@ -113,380 +73,100 @@ export interface ListBrowsersParams {
   workspaceId?: string;
 }
 
-export interface CreateBrowserInput {
-  extensions?: string[];
-  fingerprintConfig?: FingerprintConfig;
-  groupName?: string;
-  id?: string;
-  name: string;
-  preset?: string;
-  proxy?: string;
-  proxyId?: string;
-  startupFlags?: string[];
-  startupUrls?: string[];
-  tags?: string[];
-  workspaceId?: string;
-  timezone?: string;
-  userAgent?: string;
-}
-
-export interface CreateBrowserResult {
-  browser?: BrowserProfileRecord;
-  id: string;
-  message: string;
-  success: boolean;
-}
-
-export interface PatchBrowserPatch {
-  extensions?: string[];
-  fingerprintConfig?: FingerprintConfig;
-  groupName?: null | string;
-  name?: string;
-  preset?: string;
-  proxy?: null | string;
-  proxyId?: null | string;
-  startupFlags?: string[];
-  startupUrls?: string[];
-  tags?: string[];
-  timezone?: null | string;
-  userAgent?: null | string;
-}
-
-export interface DeleteBrowserResult {
-  message: string;
-  success: boolean;
-}
-
-export interface StartSessionInput {
-  args?: string[];
-  headless?: boolean;
-  proxy?: string;
-  startUrl?: string;
-  startupUrls?: string[];
-  viewport?: number[];
-}
-
-export interface StartSessionResult {
-  browserId: string;
-  debuggingPort?: null | number;
-  message: string;
-  pid?: null | number;
-  proxyForwardPort?: null | number;
-  status: string;
-  userDataDir?: null | string;
-  wsUrl?: null | string;
-}
-
-export interface StopSessionResult {
-  message: string;
-  status: string;
-}
-
-export interface CloneBrowserInput {
-  copyStorage?: boolean;
-  name?: string;
-  newId?: string;
-  preserveSeed?: boolean;
-  targetWorkspaceId?: string;
-}
-
-export interface MoveBrowserInput {
-  targetWorkspaceId: string;
-}
-
-export interface ProbeProxyInput {
-  proxy: string;
-  timeoutSecs?: number;
-}
-
-export interface ProbeProxyResult {
-  alive: boolean;
-  colo?: null | string;
-  country?: null | string;
-  egressIp?: null | string;
-  error?: null | string;
-  protocol: string;
-  proxyUrl: string;
-  rttMs: number;
-}
-
-export interface BatchDeleteFailure {
-  id: string;
-  reason: string;
-}
-
-export interface BatchDeleteResult {
-  deleted: string[];
-  errors: BatchDeleteFailure[];
-  skipped: BatchDeleteFailure[];
-}
-
-export interface ImportCsvErrorItem {
-  reason: string;
-  row: number;
-}
-
-export interface ImportCsvResult {
-  errors: ImportCsvErrorItem[];
-  imported: number;
-  message: string;
-  skipped: number;
-  status: string;
-}
-
-export interface DriverReleaseItem {
-  channel: string;
-  installed: boolean;
-  isActive: boolean;
-  notes: string;
-  sizeMb?: null | number;
-  status: string;
-  tag: string;
-  version: string;
-}
-
-export interface ListDriversResult {
-  activeVersion: string;
-  releases: DriverReleaseItem[];
-}
-
-export interface DriverActionResult {
-  message: string;
-  success: boolean;
-  version: string;
-}
-
-const JSON_HEADERS = { 'Content-Type': 'application/json' };
-
 export function createBrowserApi(api: KernelApiContext) {
+  const client = createOperonClient({
+    baseUrl: `http://127.0.0.1:${api.daemonPort}`,
+    fetch: createDaemonEndpointFetch(api.localDaemonFetch),
+  });
+
   return {
-    autoDetect: () =>
-      api.localDaemonFetch<BrowserProfileRecord[]>(
-        '/api/v1/browsers/auto-detect',
-        { method: 'POST' },
-      ),
+    autoDetect: () => client.browsers.autoDetect(),
 
     batchDelete: (ids: string[], force = false) =>
-      api.localDaemonFetch<BatchDeleteResult>('/api/v1/browsers/batch/delete', {
-        body: JSON.stringify({ force, ids }),
-        headers: JSON_HEADERS,
-        method: 'POST',
-      }),
+      client.browsers.batchDelete({ force, ids }),
 
     clone: (id: string, input: CloneBrowserInput) =>
-      api.localDaemonFetch<BrowserProfileRecord>(
-        `/api/v1/browsers/${encodeURIComponent(id)}/clone`,
-        {
-          body: JSON.stringify(input),
-          headers: JSON_HEADERS,
-          method: 'POST',
-        },
-      ),
+      client.browsers.clone(id, input),
 
-    create: (input: CreateBrowserInput) =>
-      api.localDaemonFetch<CreateBrowserResult>('/api/v1/browsers', {
-        body: JSON.stringify(input),
-        headers: JSON_HEADERS,
-        method: 'POST',
-      }),
+    create: (input: CreateBrowserInput) => client.browsers.create(input),
 
-    detail: (id: string) =>
-      api.localDaemonFetch<BrowserProfileRecord>(
-        `/api/v1/browsers/${encodeURIComponent(id)}`,
-      ),
-
-    installDriver: (version: string) =>
-      api.localDaemonFetch<DriverActionResult>(
-        `/api/v1/browsers/drivers/${encodeURIComponent(version)}/install`,
-        { method: 'POST' },
-      ),
-
-    killAllSessions: () =>
-      api.localDaemonFetch<{ message: string; success: boolean }>(
-        '/api/v1/browsers/sessions',
-        { method: 'DELETE' },
-      ),
-
-    listDrivers: () =>
-      api.localDaemonFetch<ListDriversResult>('/api/v1/browsers/drivers'),
-
-    uninstallDriver: (version: string) =>
-      api.localDaemonFetch<DriverActionResult>(
-        `/api/v1/browsers/drivers/${encodeURIComponent(version)}`,
-        { method: 'DELETE' },
-      ),
-
-    useDriver: (version: string) =>
-      api.localDaemonFetch<DriverActionResult>(
-        `/api/v1/browsers/drivers/${encodeURIComponent(version)}/use`,
-        { method: 'POST' },
-      ),
-
-    importCsv: (csvString: string, workspaceId?: string) =>
-      api.localDaemonFetch<ImportCsvResult>('/api/v1/browsers/import-csv', {
-        body: JSON.stringify({ csvString, workspaceId }),
-        headers: JSON_HEADERS,
-        method: 'POST',
-      }),
-
-    list: (params: ListBrowsersParams = {}) => {
-      const qs = new URLSearchParams();
-      if (params.workspaceId) qs.set('workspaceId', params.workspaceId);
-      if (params.scope) qs.set('scope', params.scope);
-      if (params.search?.trim()) qs.set('search', params.search.trim());
-      if (params.source) qs.set('source', params.source);
-      if (params.status) qs.set('status', params.status);
-      if (params.hasProxy !== undefined) {
-        qs.set('hasProxy', String(params.hasProxy));
-      }
-      if (params.platform) qs.set('platform', params.platform);
-      if (params.group) qs.set('group', params.group);
-      if (params.limit !== undefined) qs.set('limit', String(params.limit));
-      if (params.offset !== undefined) qs.set('offset', String(params.offset));
-      const suffix = qs.toString() ? `?${qs.toString()}` : '';
-      return api.localDaemonFetch<BrowserProfileRecord[]>(
-        `/api/v1/browsers${suffix}`,
-      );
-    },
-
-    move: (id: string, input: MoveBrowserInput) =>
-      api.localDaemonFetch<BrowserProfileRecord>(
-        `/api/v1/browsers/${encodeURIComponent(id)}/move`,
-        {
-          body: JSON.stringify(input),
-          headers: JSON_HEADERS,
-          method: 'POST',
-        },
-      ),
-
-    patch: (id: string, patch: PatchBrowserPatch) =>
-      api.localDaemonFetch<BrowserProfileRecord>(
-        `/api/v1/browsers/${encodeURIComponent(id)}`,
-        {
-          body: JSON.stringify(patch),
-          headers: JSON_HEADERS,
-          method: 'PATCH',
-        },
-      ),
-
-    probeProxy: (input: ProbeProxyInput) =>
-      api.localDaemonFetch<ProbeProxyResult>('/api/v1/browsers/proxy/probe', {
-        body: JSON.stringify(input),
-        headers: JSON_HEADERS,
-        method: 'POST',
-      }),
-
-    remove: (id: string, force = false, permanent = false) =>
-      api.localDaemonFetch<DeleteBrowserResult>(
-        `/api/v1/browsers/${encodeURIComponent(id)}?force=${force}${permanent ? '&permanent=true' : ''}`,
-        { method: 'DELETE' },
-      ),
-
-    listPresets: () =>
-      api.localDaemonFetch<BrowserPresetItem[]>('/api/v1/browsers/presets'),
-
-    listTrash: (
-      params: { scope?: 'all' | 'workspace'; workspaceId?: string } = {},
-    ) => {
-      const qs = new URLSearchParams();
-      if (params.scope) qs.set('scope', params.scope);
-      if (params.workspaceId) qs.set('workspaceId', params.workspaceId);
-      const suffix = qs.toString() ? `?${qs.toString()}` : '';
-      return api.localDaemonFetch<BrowserProfileRecord[]>(
-        `/api/v1/browsers/trash${suffix}`,
-      );
-    },
-
-    restore: (id: string) =>
-      api.localDaemonFetch<BrowserProfileRecord>(
-        `/api/v1/browsers/${encodeURIComponent(id)}/restore`,
-        { method: 'POST' },
-      ),
+    detail: (id: string) => client.browsers.detail(id),
 
     exportCookies: (id: string, format: 'json' | 'netscape' = 'json') =>
-      api.localDaemonFetch<ExportCookiesResult>(
-        `/api/v1/browsers/${encodeURIComponent(id)}/cookies?format=${format}`,
-      ),
+      client.browsers.exportCookies(id, format),
+
+    forceUnlock: (id: string) => client.browsers.forceUnlock(id),
 
     importCookies: (id: string, input: ImportCookiesInput) =>
-      api.localDaemonFetch<ImportCookiesResult>(
-        `/api/v1/browsers/${encodeURIComponent(id)}/cookies/import`,
-        {
-          body: JSON.stringify(input),
-          headers: JSON_HEADERS,
-          method: 'POST',
-        },
-      ),
+      client.browsers.importCookies(id, input),
+
+    importCsv: (csvString: string, workspaceId?: string) =>
+      client.browsers.importCsv({ csvString, workspaceId }),
 
     inspectStealth: (
       id: string,
       target: 'browserscan' | 'iphey' | 'sannysoft' = 'iphey',
-    ) =>
-      api.localDaemonFetch<StartSessionResult>(
-        `/api/v1/browsers/${encodeURIComponent(id)}/inspect`,
-        {
-          body: JSON.stringify({ target }),
-          headers: JSON_HEADERS,
-          method: 'POST',
-        },
-      ),
+    ) => client.browsers.inspectStealth(id, target),
 
-    syncSnapshot: (id: string, direction: 'pull' | 'push' = 'push') =>
-      api.localDaemonFetch<SyncSnapshotResult>(
-        `/api/v1/browsers/${encodeURIComponent(id)}/sync`,
-        {
-          body: JSON.stringify({ direction }),
-          headers: JSON_HEADERS,
-          method: 'POST',
-        },
-      ),
+    installDriver: (version: string) =>
+      client.browsers.drivers.install(version),
 
-    forceUnlock: (id: string) =>
-      api.localDaemonFetch<{ message: string; success: boolean }>(
-        `/api/v1/browsers/${encodeURIComponent(id)}/unlock`,
-        { method: 'POST' },
-      ),
+    killAllSessions: () => client.browsers.killAllSessions(),
 
-    setDefault: (id: string) =>
-      api.localDaemonFetch<{ defaultProfileId: string; success: boolean }>(
-        `/api/v1/browsers/${encodeURIComponent(id)}/set-default`,
-        { method: 'POST' },
-      ),
-
-    startSession: (id: string, input: StartSessionInput = {}) =>
-      api.localDaemonFetch<StartSessionResult>(
-        `/api/v1/browsers/${encodeURIComponent(id)}/session`,
-        {
-          body: JSON.stringify(input),
-          headers: JSON_HEADERS,
-          method: 'POST',
-        },
-      ),
-
-    stopSession: (id: string, force = false) =>
-      api.localDaemonFetch<StopSessionResult>(
-        `/api/v1/browsers/${encodeURIComponent(id)}/session?force=${force}`,
-        { method: 'DELETE' },
-      ),
-
-    unbind: (id: string) =>
-      api.localDaemonFetch<{
-        cloudReleased: boolean;
-        id: string;
-        message: string;
-        success: boolean;
-      }>(`/api/v1/browsers/${encodeURIComponent(id)}/unbind`, {
-        method: 'POST',
+    list: (params: ListBrowsersParams = {}) =>
+      client.browsers.list({
+        workspaceId: params.workspaceId,
+        scope: params.scope,
+        search: params.search?.trim() || undefined,
+        source: params.source,
+        status: params.status,
+        hasProxy: params.hasProxy,
+        platform: params.platform,
+        group: params.group,
+        limit: params.limit,
+        offset: params.offset,
       }),
 
+    listDrivers: () => client.browsers.drivers.list(),
+
+    listPresets: () => client.browsers.listPresets(),
+
+    listTrash: (
+      params: { scope?: 'all' | 'workspace'; workspaceId?: string } = {},
+    ) => client.browsers.listTrash(params),
+
+    move: (id: string, input: MoveBrowserInput) =>
+      client.browsers.move(id, input),
+
+    patch: (id: string, patch: PatchBrowserPatch) =>
+      client.browsers.patch(id, patch),
+
+    probeProxy: (input: ProbeProxyInput) => client.browsers.probeProxy(input),
+
+    remove: (id: string, force = false, permanent = false) =>
+      client.browsers.remove(id, force, permanent),
+
+    restore: (id: string) => client.browsers.restore(id),
+
+    setDefault: (id: string) => client.browsers.setDefault(id),
+
+    startSession: (id: string, input: StartSessionInput = {}) =>
+      client.browsers.startSession(id, input),
+
+    stopSession: (id: string, force = false) =>
+      client.browsers.stopSession(id, force),
+
+    syncSnapshot: (id: string, direction: 'pull' | 'push' = 'push') =>
+      client.browsers.syncSnapshot(id, direction),
+
+    unbind: (id: string) => client.browsers.unbind(id),
+
+    uninstallDriver: (version: string) =>
+      client.browsers.drivers.uninstall(version),
+
     updateExtensions: (id: string, extensions: string[]) =>
-      api.localDaemonFetch<BrowserProfileRecord>(
-        `/api/v1/browsers/${encodeURIComponent(id)}/extensions`,
-        {
-          body: JSON.stringify({ extensions }),
-          headers: JSON_HEADERS,
-          method: 'PUT',
-        },
-      ),
+      client.browsers.updateExtensions(id, extensions),
+
+    useDriver: (version: string) => client.browsers.drivers.use(version),
   };
 }

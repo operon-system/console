@@ -4,6 +4,7 @@ import type { BulkProxyCheckItem, ProxyProtocol } from './proxy-bulk-check';
 import { computed, ref, watch } from 'vue';
 
 import { useDaemonHeartbeat, useKernel } from '@operon/kernel';
+import { createDaemonEndpointFetch, createOperonClient } from '@operon/sdk';
 
 import {
   Badge,
@@ -94,16 +95,19 @@ async function handleCheck() {
   checking.value = true;
   filter.value = 'all';
 
+  const client = createOperonClient({
+    baseUrl: `http://127.0.0.1:${kernel.api.daemonPort}`,
+    fetch: createDaemonEndpointFetch(kernel.api.localDaemonFetch),
+  });
+
   try {
     await runBulkProxyCheck(
       entries,
       (proxyUri, timeout, signal) =>
-        kernel.api.localDaemonFetch('/api/v1/browsers/proxy/probe', {
-          body: JSON.stringify({ proxy: proxyUri, timeoutSecs: timeout }),
-          headers: { 'Content-Type': 'application/json' },
-          method: 'POST',
+        client.browsers.probeProxy(
+          { proxy: proxyUri, timeoutSecs: timeout },
           signal,
-        }),
+        ),
       {
         concurrency: 8,
         onUpdate: (items) => {

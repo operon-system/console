@@ -1,23 +1,26 @@
+import type { SystemMetricsResponse } from '@operon/sdk';
+
 import type { ProcessSummary } from './process-stream';
 import type { KernelApiContext } from './types';
 
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 
+import { createDaemonEndpointFetch, createOperonClient } from '@operon/sdk';
+
 import { getDaemonStatus, isNetworkUnreachableError } from './heartbeat';
 import { useKernel } from './tokens';
 
-export interface SystemMetricsSummary {
-  activeRunners: number;
-  cpuUsage: number;
-  memoryFree: number;
-  memoryTotal: number;
-}
+export type SystemMetricsSummary = SystemMetricsResponse;
 
 type BackgroundMonitor = ReturnType<typeof createBackgroundMonitor>;
 
 const backgroundMonitors = new Map<number, BackgroundMonitor>();
 
 function createBackgroundMonitor(api: KernelApiContext) {
+  const sdk = createOperonClient({
+    baseUrl: `http://127.0.0.1:${api.daemonPort}`,
+    fetch: createDaemonEndpointFetch(api.localDaemonFetch),
+  });
   const drawerOpen = ref(false);
   const processes = ref<ProcessSummary[]>([]);
   const metrics = ref<null | SystemMetricsSummary>(null);
@@ -57,10 +60,8 @@ function createBackgroundMonitor(api: KernelApiContext) {
     lastError.value = null;
     try {
       const [procList, sysMetrics] = await Promise.all([
-        api.localDaemonFetch<ProcessSummary[]>('/api/v1/system/processes'),
-        includeMetrics
-          ? api.localDaemonFetch<SystemMetricsSummary>('/api/v1/system/metrics')
-          : Promise.resolve(metrics.value),
+        sdk.system.listProcesses(),
+        includeMetrics ? sdk.system.metrics() : Promise.resolve(metrics.value),
       ]);
       processes.value = procList;
       if (sysMetrics) metrics.value = sysMetrics;
@@ -137,10 +138,7 @@ function createBackgroundMonitor(api: KernelApiContext) {
     killingId.value = runId;
     lastError.value = null;
     try {
-      const stopped = await api.localDaemonFetch<ProcessSummary>(
-        `/api/v1/system/processes/${encodeURIComponent(runId)}`,
-        { method: 'DELETE' },
-      );
+      const stopped = await sdk.system.stopProcess(runId);
       if (prevStatus && prevStatus !== 'running') {
         processes.value = processes.value.filter((p) => p.runId !== runId);
       } else {
@@ -163,9 +161,7 @@ function createBackgroundMonitor(api: KernelApiContext) {
     loading.value = true;
     lastError.value = null;
     try {
-      await api.localDaemonFetch('/api/v1/system/processes', {
-        method: 'DELETE',
-      });
+      await sdk.system.clearProcesses();
       processes.value = processes.value.filter((p) => p.status === 'running');
       return true;
     } catch (error) {
@@ -181,9 +177,7 @@ function createBackgroundMonitor(api: KernelApiContext) {
     killingBrowsers.value = true;
     lastError.value = null;
     try {
-      await api.localDaemonFetch('/api/v1/browsers/sessions', {
-        method: 'DELETE',
-      });
+      await sdk.browsers.killAllSessions();
       await refresh(true);
       return true;
     } catch (error) {

@@ -1,14 +1,14 @@
+import type { HealthResponse } from '@operon/sdk';
+
 import { computed, onMounted, onUnmounted, ref } from 'vue';
+
+import { createOperonClient } from '@operon/sdk';
 
 import { useKernel } from './tokens';
 
 export type DaemonStatus = 'checking' | 'healthy' | 'offline';
 
-export interface DaemonHealth {
-  message: string;
-  status: string;
-  version: string;
-}
+export type DaemonHealth = HealthResponse;
 
 export interface DaemonInstallInfo {
   command: string;
@@ -101,17 +101,13 @@ function createDaemonMonitor(
     activeController?.abort();
     const controller = new AbortController();
     activeController = controller;
-    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+    const sdk = createOperonClient({
+      baseUrl: `http://127.0.0.1:${port}`,
+      timeoutMs,
+    });
 
     try {
-      const res = await fetch(`http://127.0.0.1:${port}/api/v1/health`, {
-        method: 'GET',
-        signal: controller.signal,
-      });
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
-      }
-      const data = (await res.json()) as DaemonHealth;
+      const data = await sdk.health(controller.signal);
       if (data?.status !== 'ok') {
         throw new Error(
           `Unexpected daemon status: ${data?.status ?? 'unknown'}`,
@@ -139,7 +135,6 @@ function createDaemonMonitor(
       lastCheckedAt.value = Date.now();
       return false;
     } finally {
-      clearTimeout(timeoutId);
       if (activeController === controller) {
         activeController = null;
       }

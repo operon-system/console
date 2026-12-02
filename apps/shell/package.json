@@ -40,6 +40,7 @@
     "@operon/layouts": "workspace:*",
     "@operon/locales": "workspace:*",
     "@operon/preferences": "workspace:*",
+    "@operon/sdk": "workspace:*",
     "@operon/stores": "workspace:*",
     "@operon/styles": "workspace:*",
     "@operon/system": "workspace:*",

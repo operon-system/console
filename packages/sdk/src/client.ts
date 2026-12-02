@@ -1,0 +1,571 @@
+import type {
+  BatchDeleteBrowsersRequest,
+  BatchDeleteBrowsersResponse,
+  BatchImportProxiesRequest,
+  BatchImportProxiesResponse,
+  BrowserPresetItem,
+  BrowserResponse,
+  BulkUpdateTasksRequest,
+  CiDeleteResponse,
+  CiLogsApiResponse,
+  CiRunHistoryItem,
+  CiRunPayload,
+  CiRunTriggerResponse,
+  CloneBrowserRequest,
+  CreateBrowserRequest,
+  CreateBrowserResponse,
+  CreateProxyRequest,
+  CreateTaskRequest,
+  DeleteBrowserResponse,
+  DesktopAuthCallbackResponse,
+  DriverActionResponse,
+  ExportCookiesResponse,
+  HealthResponse,
+  ImportCookiesRequest,
+  ImportCookiesResponse,
+  ImportCsvPayload,
+  ImportCsvResponse,
+  ListBrowsersQuery,
+  ListDriversResponse,
+  ListProxiesQuery,
+  ListTrashBrowsersQuery,
+  MoveBrowserRequest,
+  PatchBrowserRequest,
+  PatchTaskRequest,
+  ProbeProxyRequest,
+  ProbeProxyResponse,
+  ProcessOutputPage,
+  ProcessSummary,
+  ProxyResponse,
+  SetDefaultBrowserResponse,
+  StartBrowserSessionRequest,
+  StartBrowserSessionResponse,
+  StopBrowserResponse,
+  SwitchWorkspaceResponse,
+  SyncBrowserResponse,
+  SystemMetricsResponse,
+  SystemResponse,
+  TaskMutationCountResponse,
+  TaskRecord,
+  UnbindBrowserResponse,
+  WorkspaceListResponse,
+} from './types';
+
+export const DEFAULT_DAEMON_URL = 'http://127.0.0.1:8765';
+
+export type DaemonEndpointInvoker = (
+  endpoint: string,
+  options?: RequestInit,
+) => Promise<unknown>;
+
+export interface OperonClientOptions {
+  baseUrl?: string;
+  fetch?: typeof globalThis.fetch;
+  timeoutMs?: number;
+}
+
+export class OperonApiError extends Error {
+  readonly details?: unknown;
+  readonly status: number;
+
+  constructor(status: number, message: string, details?: unknown) {
+    super(message);
+    this.name = 'OperonApiError';
+    this.status = status;
+    this.details = details;
+  }
+}
+
+/**
+ * Adapts a host `(endpoint, options?) => Promise<T>` invoker (such as `KernelApiContext.localDaemonFetch`)
+ * to standard `fetch` so micro-apps share `createOperonClient` without losing test mocks.
+ */
+export function createDaemonEndpointFetch(
+  invoke: DaemonEndpointInvoker,
+): typeof globalThis.fetch {
+  return (async (input: RequestInfo | URL, init?: RequestInit) => {
+    init?.signal?.throwIfAborted?.();
+    let rawUrl: string;
+    if (typeof input === 'string') {
+      rawUrl = input;
+    } else if (input instanceof URL) {
+      rawUrl = input.toString();
+    } else {
+      rawUrl = input.url;
+    }
+    const endpoint = rawUrl.replace(/^https?:\/\/[^/]+/, '') || '/';
+    const method = (init?.method ?? 'GET').toUpperCase();
+
+    const headersRecord: Record<string, string> = {};
+    if (init?.headers) {
+      new Headers(init.headers).forEach((value, key) => {
+        headersRecord[key === 'content-type' ? 'Content-Type' : key] = value;
+      });
+    }
+
+    const hasHeaders = Object.keys(headersRecord).length > 0;
+    const isPlainGet =
+      method === 'GET' && init?.body === undefined && !hasHeaders;
+
+    let data: unknown;
+    if (isPlainGet) {
+      data = await invoke(endpoint);
+    } else {
+      const forwardInit: RequestInit = { method };
+      if (init?.body !== undefined) {
+        forwardInit.body = init.body;
+      }
+      if (hasHeaders) {
+        forwardInit.headers = headersRecord;
+      }
+      data = await invoke(endpoint, forwardInit);
+    }
+
+    return Response.json(data === undefined ? null : data, { status: 200 });
+  }) as typeof globalThis.fetch;
+}
+
+function buildQuery(params?: Record<string, unknown>): string {
+  if (!params) return '';
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null && value !== '') {
+      search.set(key, String(value));
+    }
+  }
+  const qs = search.toString();
+  return qs ? `?${qs}` : '';
+}
+
+export function createOperonClient(options: OperonClientOptions = {}) {
+  const baseUrl = (options.baseUrl || DEFAULT_DAEMON_URL).replace(/\/+$/, '');
+  const fetchFn = options.fetch ?? globalThis.fetch;
+  const timeoutMs = options.timeoutMs ?? 5000;
+
+  async function request<T>(
+    path: string,
+    init: RequestInit = {},
+    overrideTimeoutMs?: number,
+  ): Promise<T> {
+    const controller = new AbortController();
+    const externalSignal = init.signal;
+    const onExternalAbort = () => controller.abort();
+    externalSignal?.addEventListener('abort', onExternalAbort, { once: true });
+
+    const ms = overrideTimeoutMs ?? timeoutMs;
+    const timer = ms > 0 ? setTimeout(() => controller.abort(), ms) : undefined;
+
+    try {
+      const headers =
+        init.headers || init.body !== undefined
+          ? new Headers(init.headers)
+          : undefined;
+      if (init.body !== undefined && headers && !headers.has('Content-Type')) {
+        headers.set('Content-Type', 'application/json');
+      }
+
+      const res = await fetchFn(`${baseUrl}${path}`, {
+        ...init,
+        ...(headers ? { headers } : {}),
+        signal: controller.signal,
+      });
+
+      let parsed: unknown;
+      if (typeof res.text === 'function') {
+        const rawText = await res.text();
+        if (rawText) {
+          try {
+            parsed = JSON.parse(rawText);
+          } catch {
+            parsed = rawText;
+          }
+        }
+      } else if (typeof res.json === 'function') {
+        parsed = await res.json().catch(() => undefined);
+      }
+
+      if (!res.ok) {
+        const errObj =
+          parsed && typeof parsed === 'object'
+            ? (parsed as Record<string, unknown>)
+            : undefined;
+        const msg =
+          (typeof errObj?.error === 'string' && errObj.error) ||
+          (typeof errObj?.message === 'string' && errObj.message) ||
+          `HTTP ${res.status}`;
+        throw new OperonApiError(res.status, msg, parsed);
+      }
+
+      return parsed as T;
+    } finally {
+      if (timer) clearTimeout(timer);
+      externalSignal?.removeEventListener('abort', onExternalAbort);
+    }
+  }
+
+  return {
+    baseUrl,
+
+    health: (signal?: AbortSignal) =>
+      request<HealthResponse>('/api/v1/health', { method: 'GET', signal }),
+
+    auth: {
+      desktopCallback: (payload: Record<string, unknown>) =>
+        request<DesktopAuthCallbackResponse>('/api/v1/auth/callback', {
+          body: JSON.stringify(payload),
+          method: 'POST',
+        }),
+    },
+
+    browsers: {
+      autoDetect: () =>
+        request<BrowserResponse[]>('/api/v1/browsers/auto-detect', {
+          method: 'POST',
+        }),
+
+      batchDelete: (body: BatchDeleteBrowsersRequest) =>
+        request<BatchDeleteBrowsersResponse>('/api/v1/browsers/batch/delete', {
+          body: JSON.stringify(body),
+          method: 'POST',
+        }),
+
+      clone: (id: string, body: CloneBrowserRequest) =>
+        request<BrowserResponse>(
+          `/api/v1/browsers/${encodeURIComponent(id)}/clone`,
+          {
+            body: JSON.stringify(body),
+            method: 'POST',
+          },
+        ),
+
+      create: (body: CreateBrowserRequest) =>
+        request<CreateBrowserResponse>('/api/v1/browsers', {
+          body: JSON.stringify(body),
+          method: 'POST',
+        }),
+
+      detail: (id: string) =>
+        request<BrowserResponse>(`/api/v1/browsers/${encodeURIComponent(id)}`, {
+          method: 'GET',
+        }),
+
+      drivers: {
+        install: (version: string) =>
+          request<DriverActionResponse>(
+            `/api/v1/browsers/drivers/${encodeURIComponent(version)}/install`,
+            { method: 'POST' },
+          ),
+
+        list: () =>
+          request<ListDriversResponse>('/api/v1/browsers/drivers', {
+            method: 'GET',
+          }),
+
+        uninstall: (version: string) =>
+          request<DriverActionResponse>(
+            `/api/v1/browsers/drivers/${encodeURIComponent(version)}`,
+            { method: 'DELETE' },
+          ),
+
+        use: (version: string) =>
+          request<DriverActionResponse>(
+            `/api/v1/browsers/drivers/${encodeURIComponent(version)}/use`,
+            { method: 'POST' },
+          ),
+      },
+
+      exportCookies: (id: string, format: 'json' | 'netscape' = 'json') =>
+        request<ExportCookiesResponse>(
+          `/api/v1/browsers/${encodeURIComponent(id)}/cookies${buildQuery({ format })}`,
+          { method: 'GET' },
+        ),
+
+      forceUnlock: (id: string) =>
+        request<SystemResponse>(
+          `/api/v1/browsers/${encodeURIComponent(id)}/unlock`,
+          { method: 'POST' },
+        ),
+
+      importCookies: (id: string, body: ImportCookiesRequest) =>
+        request<ImportCookiesResponse>(
+          `/api/v1/browsers/${encodeURIComponent(id)}/cookies/import`,
+          {
+            body: JSON.stringify(body),
+            method: 'POST',
+          },
+        ),
+
+      importCsv: (body: ImportCsvPayload) =>
+        request<ImportCsvResponse>('/api/v1/browsers/import-csv', {
+          body: JSON.stringify(body),
+          method: 'POST',
+        }),
+
+      inspectStealth: (
+        id: string,
+        target: 'browserscan' | 'iphey' | 'sannysoft' = 'iphey',
+      ) =>
+        request<StartBrowserSessionResponse>(
+          `/api/v1/browsers/${encodeURIComponent(id)}/inspect`,
+          {
+            body: JSON.stringify({ target }),
+            method: 'POST',
+          },
+        ),
+
+      killAllSessions: () =>
+        request<SystemResponse>('/api/v1/browsers/sessions', {
+          method: 'DELETE',
+        }),
+
+      list: (query?: ListBrowsersQuery) =>
+        request<BrowserResponse[]>(
+          `/api/v1/browsers${buildQuery(query ?? undefined)}`,
+          { method: 'GET' },
+        ),
+
+      listPresets: () =>
+        request<BrowserPresetItem[]>('/api/v1/browsers/presets', {
+          method: 'GET',
+        }),
+
+      listTrash: (query?: ListTrashBrowsersQuery) =>
+        request<BrowserResponse[]>(
+          `/api/v1/browsers/trash${buildQuery(query ?? undefined)}`,
+          { method: 'GET' },
+        ),
+
+      move: (id: string, body: MoveBrowserRequest) =>
+        request<BrowserResponse>(
+          `/api/v1/browsers/${encodeURIComponent(id)}/move`,
+          {
+            body: JSON.stringify(body),
+            method: 'POST',
+          },
+        ),
+
+      patch: (id: string, body: PatchBrowserRequest) =>
+        request<BrowserResponse>(`/api/v1/browsers/${encodeURIComponent(id)}`, {
+          body: JSON.stringify(body),
+          method: 'PATCH',
+        }),
+
+      probeProxy: (body: ProbeProxyRequest, signal?: AbortSignal) =>
+        request<ProbeProxyResponse>('/api/v1/browsers/proxy/probe', {
+          body: JSON.stringify(body),
+          method: 'POST',
+          signal,
+        }),
+
+      remove: (id: string, force = false, permanent = false) =>
+        request<DeleteBrowserResponse>(
+          `/api/v1/browsers/${encodeURIComponent(id)}${buildQuery({
+            force,
+            permanent: permanent ? true : undefined,
+          })}`,
+          { method: 'DELETE' },
+        ),
+
+      restore: (id: string) =>
+        request<BrowserResponse>(
+          `/api/v1/browsers/${encodeURIComponent(id)}/restore`,
+          { method: 'POST' },
+        ),
+
+      setDefault: (id: string) =>
+        request<SetDefaultBrowserResponse>(
+          `/api/v1/browsers/${encodeURIComponent(id)}/set-default`,
+          { method: 'POST' },
+        ),
+
+      startSession: (id: string, body: StartBrowserSessionRequest = {}) =>
+        request<StartBrowserSessionResponse>(
+          `/api/v1/browsers/${encodeURIComponent(id)}/session`,
+          {
+            body: JSON.stringify(body),
+            method: 'POST',
+          },
+          30_000,
+        ),
+
+      stopSession: (id: string, force?: boolean) =>
+        request<StopBrowserResponse>(
+          `/api/v1/browsers/${encodeURIComponent(id)}/session${buildQuery(
+            force === undefined ? undefined : { force },
+          )}`,
+          { method: 'DELETE' },
+        ),
+
+      syncSnapshot: (id: string, direction: 'pull' | 'push' = 'push') =>
+        request<SyncBrowserResponse>(
+          `/api/v1/browsers/${encodeURIComponent(id)}/sync`,
+          {
+            body: JSON.stringify({ direction }),
+            method: 'POST',
+          },
+        ),
+
+      unbind: (id: string) =>
+        request<UnbindBrowserResponse>(
+          `/api/v1/browsers/${encodeURIComponent(id)}/unbind`,
+          { method: 'POST' },
+        ),
+
+      updateExtensions: (id: string, extensions: string[]) =>
+        request<BrowserResponse>(
+          `/api/v1/browsers/${encodeURIComponent(id)}/extensions`,
+          {
+            body: JSON.stringify({ extensions }),
+            method: 'PUT',
+          },
+        ),
+    },
+
+    proxies: {
+      batchImport: (body: BatchImportProxiesRequest) =>
+        request<BatchImportProxiesResponse>('/api/v1/proxies/batch-import', {
+          body: JSON.stringify(body),
+          method: 'POST',
+        }),
+
+      create: (body: CreateProxyRequest) =>
+        request<ProxyResponse>('/api/v1/proxies', {
+          body: JSON.stringify(body),
+          method: 'POST',
+        }),
+
+      list: (query?: ListProxiesQuery) =>
+        request<ProxyResponse[]>(
+          `/api/v1/proxies${buildQuery(query ?? undefined)}`,
+          { method: 'GET' },
+        ),
+
+      probe: (id: string) =>
+        request<ProxyResponse>(
+          `/api/v1/proxies/${encodeURIComponent(id)}/probe`,
+          { method: 'POST' },
+        ),
+
+      remove: (id: string) =>
+        request<SystemResponse>(`/api/v1/proxies/${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+        }),
+    },
+
+    tasks: {
+      batchDelete: (ids: string[]) =>
+        request<TaskMutationCountResponse>('/api/v1/tasks/batch/delete', {
+          body: JSON.stringify({ ids }),
+          method: 'POST',
+        }),
+
+      bulkUpdate: (body: BulkUpdateTasksRequest) =>
+        request<TaskMutationCountResponse>('/api/v1/tasks/bulk', {
+          body: JSON.stringify(body),
+          method: 'POST',
+        }),
+
+      create: (body: CreateTaskRequest) =>
+        request<TaskRecord>('/api/v1/tasks', {
+          body: JSON.stringify(body),
+          method: 'POST',
+        }),
+
+      list: (workspaceId?: string) =>
+        request<TaskRecord[]>(
+          `/api/v1/tasks${buildQuery(workspaceId ? { workspaceId } : undefined)}`,
+          { method: 'GET' },
+        ),
+
+      patch: (id: string, body: PatchTaskRequest) =>
+        request<TaskRecord>(`/api/v1/tasks/${encodeURIComponent(id)}`, {
+          body: JSON.stringify(body),
+          method: 'PATCH',
+        }),
+    },
+
+    system: {
+      ciLogs: {
+        clear: () =>
+          request<CiDeleteResponse>('/api/v1/system/ci-logs', {
+            method: 'DELETE',
+          }),
+
+        delete: (runId: string) =>
+          request<CiDeleteResponse>(
+            `/api/v1/system/ci-logs/${encodeURIComponent(runId)}`,
+            { method: 'DELETE' },
+          ),
+
+        get: (runId: string) =>
+          request<CiRunHistoryItem>(
+            `/api/v1/system/ci-logs/${encodeURIComponent(runId)}`,
+            { method: 'GET' },
+          ),
+
+        list: (
+          options: {
+            includeContent?: boolean;
+            includeWorkflows?: boolean;
+          } = {},
+        ) =>
+          request<CiLogsApiResponse>(
+            `/api/v1/system/ci-logs${buildQuery({
+              includeContent:
+                options.includeContent === false ? 'false' : undefined,
+              includeWorkflows:
+                options.includeWorkflows === false ? 'false' : undefined,
+            })}`,
+            { method: 'GET' },
+          ),
+
+        triggerRun: (payload: CiRunPayload) =>
+          request<CiRunTriggerResponse>('/api/v1/system/ci-run', {
+            body: JSON.stringify(payload),
+            method: 'POST',
+          }),
+      },
+
+      clearProcesses: () =>
+        request<unknown>('/api/v1/system/processes', {
+          method: 'DELETE',
+        }),
+
+      listProcesses: (kind?: string) =>
+        request<ProcessSummary[]>(
+          `/api/v1/system/processes${buildQuery(kind ? { kind } : undefined)}`,
+          { method: 'GET' },
+        ),
+
+      metrics: () =>
+        request<SystemMetricsResponse>('/api/v1/system/metrics', {
+          method: 'GET',
+        }),
+
+      processOutput: (runId: string, afterSeq = 0) =>
+        request<ProcessOutputPage>(
+          `/api/v1/system/processes/${encodeURIComponent(runId)}/output?afterSeq=${afterSeq}`,
+          { method: 'GET' },
+        ),
+
+      stopProcess: (runId: string) =>
+        request<ProcessSummary>(
+          `/api/v1/system/processes/${encodeURIComponent(runId)}`,
+          { method: 'DELETE' },
+        ),
+
+      switchWorkspace: (target: string) =>
+        request<SwitchWorkspaceResponse>('/api/v1/system/workspaces/switch', {
+          body: JSON.stringify({ target }),
+          method: 'POST',
+        }),
+
+      workspaces: () =>
+        request<WorkspaceListResponse>('/api/v1/system/workspaces', {
+          method: 'GET',
+        }),
+    },
+  };
+}
+
+export type OperonClient = ReturnType<typeof createOperonClient>;

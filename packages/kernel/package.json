@@ -21,6 +21,7 @@
   },
   "dependencies": {
     "@operon/constants": "workspace:*",
+    "@operon/sdk": "workspace:*",
     "vue": "catalog:"
   }
 }
