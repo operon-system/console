@@ -1,6 +1,6 @@
 {
   "title": "Actions",
-  "description": "Workflow runs, verification pipelines, and step execution traces.",
+  "description": "CI runs, steps, and saved logs.",
   "all_workflows": "All workflows",
   "workflows_verification": "Verification",
   "workflow_schema_btn": "Workflow schema",
@@ -47,7 +47,7 @@
   "summary_title": "Workflow run summary",
   "no_summary": "No summary recorded for this run yet.",
   "view_raw_btn": "Raw log",
-  "raw_log_desc": "Full unfiltered output captured for this workflow run.",
+  "raw_log_desc": "Full output saved for this run.",
   "no_matching_lines": "No matching log lines in this step.",
   "truncated_lines_hint": "Showing last {shown} of {total} lines",
   "show_all_lines": "Show all lines",

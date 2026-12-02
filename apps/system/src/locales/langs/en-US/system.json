@@ -5,7 +5,7 @@
   "per_month_suffix": "/mo",
   "roles_all": "All roles",
   "roles_create_btn": "Create role",
-  "roles_page_desc": "Manage system roles, assign granular permissions, and control access levels.",
+  "roles_page_desc": "Manage roles and user permissions.",
   "roles_unassigned": "Unassigned",
   "role_owner": "Owner",
   "role_admin": "Admin",

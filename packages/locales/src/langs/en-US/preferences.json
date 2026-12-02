@@ -292,10 +292,10 @@
   },
   "account": {
     "title": "Account",
-    "description": "Manage your Operon Cloud session and sync identity.",
+    "description": "Manage your Operon Cloud session and account info.",
     "cloudSession": "Cloud Session",
     "connectedDesc": "Signed in and synced with Operon Cloud.",
-    "localOnlyDesc": "Operating in local-first mode without a Cloud account.",
+    "localOnlyDesc": "Running in local mode without a Cloud account.",
     "localOperator": "Local Operator",
     "localSession": "Local Session",
     "signIn": "Sign In",

@@ -166,7 +166,7 @@
     "clearFilters": "Clear filters",
     "clearAllFilters": "Clear all filters",
     "emptyTitle": "No matching records",
-    "emptyDesc": "No records match your current search or filter criteria.",
+    "emptyDesc": "No records match your search.",
     "densityCompact": "Compact density",
     "densityNormal": "Default density",
     "densityComfortable": "Comfortable density",
