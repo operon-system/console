@@ -31,17 +31,44 @@ export function createMockKernel(
       },
       localDaemonFetch: async <T = unknown>(
         endpoint: string,
-        options?: RequestInit,
+        options?: RequestInit & { silent?: boolean },
       ) => {
+        const method = options?.method || 'GET';
         const url = endpoint.startsWith('http')
           ? endpoint
           : `http://127.0.0.1:${defaultDaemonPort}${endpoint}`;
-        const res = await fetch(url, options);
-        if (!res.ok) {
+        let res: Response;
+        try {
+          res = await fetch(url, options);
+        } catch (error) {
           throw new KernelApiError(
-            `Local daemon responded with HTTP ${res.status}`,
-            res.status,
+            error instanceof Error && error.message
+              ? error.message
+              : 'Local daemon request failed',
+            0,
+            {
+              cause: error,
+              endpoint,
+              method,
+              scope: 'daemon',
+              silent: options?.silent,
+            },
           );
+        }
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          const msg =
+            err?.message ||
+            err?.error ||
+            `Local daemon responded with HTTP ${res.status}`;
+          throw new KernelApiError(msg, res.status, {
+            code: err?.code,
+            details: err?.details,
+            endpoint,
+            method,
+            scope: 'daemon',
+            silent: options?.silent,
+          });
         }
         if (res.status === 204) {
           return undefined as T;

@@ -480,7 +480,7 @@ export const useCiLogsStore = defineStore('operon:ci-logs', () => {
 
   async function runWorkflow(
     payload: CiRunPayload | CiSuiteTarget = targetSuite.value,
-  ): Promise<null | string> {
+  ): Promise<string> {
     startingRun.value = true;
     errorMessage.value = null;
     const req = typeof payload === 'string' ? { suite: payload } : payload;
@@ -552,17 +552,15 @@ export const useCiLogsStore = defineStore('operon:ci-logs', () => {
     } catch (error) {
       pendingRun = null;
       clearPendingSync();
-      errorMessage.value =
-        error instanceof Error ? error.message : 'Failed to start local CI run';
-      return null;
+      throw error;
     } finally {
       startingRun.value = false;
     }
   }
 
   async function runCi(suite: CiSuiteTarget = targetSuite.value) {
-    const runId = await runWorkflow(suite);
-    return Boolean(runId !== null);
+    await runWorkflow(suite);
+    return true;
   }
 
   let stopFollowUpTimer: null | ReturnType<typeof setTimeout> = null;
@@ -579,68 +577,44 @@ export const useCiLogsStore = defineStore('operon:ci-logs', () => {
     }
   }
 
-  async function stopActiveRun(targetRunId?: string) {
+  async function stopActiveRun(targetRunId?: string): Promise<boolean> {
     const id =
       targetRunId ?? processStream.activeRunId.value ?? runningRunIds.value[0];
     if (!id) return false;
-    try {
-      await processStream.stopProcess(id);
-      runningSuites.value = [];
-      runningRunIds.value = [];
-      runStartedAt.value = null;
-      followRunningSuite.value = false;
-      setAutoSync(false);
-      await fetchLogs(true);
-      if (stopFollowUpTimer) {
-        clearTimeout(stopFollowUpTimer);
-      }
-      stopFollowUpTimer = setTimeout(() => {
-        stopFollowUpTimer = null;
-        void fetchLogs(true);
-      }, 300);
-      return true;
-    } catch (error) {
-      errorMessage.value =
-        error instanceof Error ? error.message : 'Failed to stop local CI run';
-      return false;
+    await processStream.stopProcess(id);
+    runningSuites.value = [];
+    runningRunIds.value = [];
+    runStartedAt.value = null;
+    followRunningSuite.value = false;
+    setAutoSync(false);
+    await fetchLogs(true);
+    if (stopFollowUpTimer) {
+      clearTimeout(stopFollowUpTimer);
     }
+    stopFollowUpTimer = setTimeout(() => {
+      stopFollowUpTimer = null;
+      void fetchLogs(true);
+    }, 300);
+    return true;
   }
 
-  async function deleteRun(runId: string): Promise<boolean> {
+  async function deleteRun(runId: string): Promise<void> {
     errorMessage.value = null;
-    try {
-      await api.delete(runId);
-      rawRunsHistory.value = rawRunsHistory.value.filter(
-        (entry) => entry.runId !== runId,
-      );
-      rawFiles.value = rawFiles.value.filter((f) => f.suite !== runId);
-      await fetchLogs(true);
-      return true;
-    } catch (error) {
-      errorMessage.value =
-        error instanceof Error
-          ? error.message
-          : 'Failed to delete workflow log';
-      return false;
-    }
+    await api.delete(runId);
+    rawRunsHistory.value = rawRunsHistory.value.filter(
+      (entry) => entry.runId !== runId,
+    );
+    rawFiles.value = rawFiles.value.filter((f) => f.suite !== runId);
+    await fetchLogs(true);
   }
 
-  async function clearAllRuns(): Promise<boolean> {
+  async function clearAllRuns(): Promise<void> {
     errorMessage.value = null;
-    try {
-      await api.clear();
-      rawRunsHistory.value = [];
-      rawFiles.value = [];
-      rawRuns.value = [];
-      await fetchLogs(true);
-      return true;
-    } catch (error) {
-      errorMessage.value =
-        error instanceof Error
-          ? error.message
-          : 'Failed to clear workflow logs';
-      return false;
-    }
+    await api.clear();
+    rawRunsHistory.value = [];
+    rawFiles.value = [];
+    rawRuns.value = [];
+    await fetchLogs(true);
   }
 
   function disposeStream() {

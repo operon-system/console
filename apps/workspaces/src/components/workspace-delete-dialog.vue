@@ -1,7 +1,9 @@
 <script lang="ts" setup>
 import type { WorkspaceRecord } from '../stores/workspaces';
 
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
+
+import { useAsyncAction } from '@operon/common-ui';
 
 import {
   AlertDialog,
@@ -36,15 +38,24 @@ const open = defineModel<boolean>('open', { default: false });
 const workspacesStore = useWorkspacesStore();
 
 const confirmSlugInput = ref('');
-const deleteError = ref('');
-const isDeleting = ref(false);
+const validationError = ref('');
+const {
+  clearError,
+  error: deleteSubmitError,
+  execute,
+  isLoading: isDeleting,
+} = useAsyncAction();
+const deleteError = computed(
+  () => validationError.value || deleteSubmitError.value?.message || '',
+);
 
 watch(
   [open, () => props.target],
   ([isOpen]) => {
     if (!isOpen) return;
     confirmSlugInput.value = '';
-    deleteError.value = '';
+    validationError.value = '';
+    clearError();
   },
   { immediate: true },
 );
@@ -52,21 +63,20 @@ watch(
 async function handleConfirmDelete() {
   if (!props.target) return;
   if (confirmSlugInput.value.trim() !== props.target.slug) {
-    deleteError.value = $t('workspaces.confirm_slug_mismatch');
+    validationError.value = $t('workspaces.confirm_slug_mismatch');
     return;
   }
 
-  try {
-    isDeleting.value = true;
-    deleteError.value = '';
-    await workspacesStore.deleteWorkspace(props.target.id);
+  validationError.value = '';
+  const targetId = props.target.id;
+  const result = await execute(() => workspacesStore.deleteWorkspace(targetId), {
+    errorFallback: $t('workspaces.workspace_delete_failed'),
+    showErrorToast: false,
+    tracking: { action: 'deleteWorkspace', view: 'WorkspaceDeleteDialog' },
+  });
+  if (result.ok) {
     open.value = false;
-    emit('deleted', props.target.id);
-  } catch (error: any) {
-    deleteError.value =
-      error?.message || $t('workspaces.workspace_delete_failed');
-  } finally {
-    isDeleting.value = false;
+    emit('deleted', targetId);
   }
 }
 </script>

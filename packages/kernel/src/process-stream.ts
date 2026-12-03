@@ -6,6 +6,8 @@ import { computed, ref } from 'vue';
 
 import { createKernelDaemonClient } from './client';
 import { subscribeDaemonEvents } from './daemon-events';
+import { KernelApiError } from './errors';
+import { isNetworkUnreachableError } from './heartbeat';
 
 export type {
   ProcessOutputLine,
@@ -89,18 +91,25 @@ export function useProcessStream(
     if (!runId) return;
     try {
       const page = await sdk.system.processOutput(runId, lastSeq);
-      if (activeRunId.value !== runId) return;
-      summary.value = page.summary;
+      if (activeRunId.value !== runId || !page) return;
+      if (page.summary) {
+        summary.value = page.summary;
+        if (page.summary.status !== 'running') {
+          options.onExit?.(page.summary);
+        }
+      }
       if (page.truncated) truncated.value = true;
-      if (page.lines.length > 0) {
+      if (Array.isArray(page.lines) && page.lines.length > 0) {
         appendLines(page.lines);
         flushPending();
       }
-      if (page.summary.status !== 'running') {
-        options.onExit?.(page.summary);
-      }
-    } catch {
+    } catch (error) {
       // Standalone sandboxes without the Rust process endpoint rely on ci-logs fallback.
+      const isMissingEndpoint =
+        error instanceof KernelApiError && error.status === 404;
+      if (!isMissingEndpoint && !isNetworkUnreachableError(error)) {
+        throw error;
+      }
     }
   }
 
@@ -160,7 +169,7 @@ export function useProcessStream(
         connected.value = true;
         if (sawError && activeRunId.value) {
           sawError = false;
-          void syncDelta(activeRunId.value);
+          void syncDelta(activeRunId.value).catch(() => {});
         }
       },
     });

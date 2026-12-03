@@ -2,6 +2,8 @@ import type { RealAnalyticsData } from '#/api';
 
 import { computed, onMounted, ref } from 'vue';
 
+import { isNetworkUnreachableError } from '@operon/kernel';
+
 import { toast } from '@operon-core/shadcn-ui';
 
 import { getRealAnalyticsData } from '#/api';
@@ -98,7 +100,7 @@ export function useAnalyticsMetrics() {
     } catch (error: any) {
       captureError(error, { action: 'loadAnalytics', view: 'Analytics' });
       const msg = typeof error?.message === 'string' ? error.message : '';
-      if (!/failed to fetch|networkerror|load failed/i.test(msg)) {
+      if (!isNetworkUnreachableError(error)) {
         toast.error(msg || $t('common.error'));
       }
     } finally {

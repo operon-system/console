@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { useKernel } from '@operon/kernel';
+import { useClipboard } from '@operon/common-ui';
 
 import { Badge, Button, Card } from '@operon-core/shadcn-ui';
 
@@ -24,8 +24,8 @@ defineOptions({ name: 'WorkspaceDetailStarterView' });
 
 const route = useRoute();
 const router = useRouter();
-const kernel = useKernel();
 const workspacesStore = useWorkspacesStore();
+const { copyToClipboard } = useClipboard();
 
 const workspaceId = computed(() => route.params.id as string);
 const workspace = computed(
@@ -61,12 +61,7 @@ function openDelete() {
 
 async function copyWorkspaceId() {
   if (!workspace.value) return;
-  try {
-    await navigator.clipboard.writeText(workspace.value.id);
-    kernel.events.notify('success', $t('workspaces.copied_workspace_id'));
-  } catch {
-    kernel.events.notify('error', $t('workspaces.copy_id_failed'));
-  }
+  await copyToClipboard(workspace.value.id, $t('workspaces.workspace_id'));
 }
 </script>
 

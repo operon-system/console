@@ -5,17 +5,10 @@ import type { CiRunStatus, WorkflowRunRecord } from '../utils/ci-log-parser';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { useDaemonHeartbeat, useKernel } from '@operon/kernel';
+import { confirm, useAsyncAction } from '@operon/common-ui';
+import { useDaemonHeartbeat } from '@operon/kernel';
 
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
   Badge,
   Button,
   Card,
@@ -69,7 +62,6 @@ import {
   X,
 } from '@lucide/vue';
 
-import RunDeleteDialog from '../components/RunDeleteDialog.vue';
 import RunStatusIcon from '../components/RunStatusIcon.vue';
 import WorkflowSchemaDialog from '../components/WorkflowSchemaDialog.vue';
 import { $t } from '../locales';
@@ -85,18 +77,16 @@ defineOptions({ name: 'ActionsRunsView' });
 type StatusFilter = 'all' | 'fail' | 'pass' | 'running' | 'stopped';
 
 const router = useRouter();
-const kernel = useKernel();
 const daemon = useDaemonHeartbeat({ autoStart: false });
 const store = useCiLogsStore();
 store.retainStream();
+const { execute: executeAction } = useAsyncAction();
 
 const nowMs = ref(Date.now());
 const statusFilter = ref<StatusFilter>('all');
 const searchQuery = ref('');
 const selectedJobId = ref('__all__');
 const schemaOpen = ref(false);
-const clearDialogOpen = ref(false);
-const deleteTargetRecord = ref<null | WorkflowRunRecord>(null);
 const deletingRunId = ref<null | string>(null);
 const clearingAll = ref(false);
 let ticker: null | ReturnType<typeof setInterval> = null;
@@ -160,15 +150,15 @@ async function triggerAndNotify(
   payload: { jobId?: string; suite?: CiSuiteTarget; workflowId?: string },
   label: string,
 ) {
-  const runId = await store.runWorkflow(payload);
-  if (runId === null) {
-    kernel.events.notify('error', store.error || $t('actions.run_failed'));
-    return;
-  }
+  const result = await executeAction(() => store.runWorkflow(payload), {
+    errorFallback: $t('actions.run_failed'),
+    success: $t('actions.run_started', { suite: label }),
+    tracking: { action: 'runWorkflow', view: 'ActionsRuns' },
+  });
+  if (!result.ok) return;
   if (statusFilter.value !== 'all' && visibleRuns.value.length === 0) {
     statusFilter.value = 'all';
   }
-  kernel.events.notify('success', $t('actions.run_started', { suite: label }));
   schemaOpen.value = false;
 }
 
@@ -202,49 +192,67 @@ function handleRerunRecord(record: WorkflowRunRecord) {
 }
 
 async function handleStopRun(runId?: string) {
-  const ok = await store.stopActiveRun(runId);
-  if (ok) {
-    kernel.events.notify('info', $t('actions.stopped_ok'));
-  } else {
-    kernel.events.notify('error', store.error || $t('actions.run_failed'));
-  }
+  await executeAction(
+    async () => {
+      const stopped = await store.stopActiveRun(runId);
+      if (!stopped) {
+        throw new Error($t('actions.run_failed'));
+      }
+    },
+    {
+      errorFallback: $t('actions.run_failed'),
+      success: $t('actions.stopped_ok'),
+      tracking: { action: 'stopActiveRun', view: 'ActionsRuns' },
+    },
+  );
 }
 
-const deleteDialogOpen = ref(false);
-
-function requestDeleteRecord(record: WorkflowRunRecord) {
-  deleteTargetRecord.value = record;
-  deleteDialogOpen.value = true;
+async function requestDeleteRecord(record: WorkflowRunRecord) {
+  await confirm({
+    beforeClose: async ({ isConfirm }) => {
+      if (!isConfirm) return true;
+      deletingRunId.value = record.runId;
+      try {
+        const res = await executeAction(() => store.deleteRun(record.runId), {
+          errorFallback: $t('actions.delete_failed'),
+          success: $t('actions.deleted_run_ok', { num: record.runNumber }),
+          tracking: { action: 'deleteRun', view: 'ActionsRuns' },
+        });
+        return res.ok;
+      } finally {
+        deletingRunId.value = null;
+      }
+    },
+    cancelText: $t('actions.cancel_btn'),
+    confirmText: $t('actions.delete_run_btn'),
+    content: $t('actions.delete_run_desc', { num: record.runNumber }),
+    icon: 'warning',
+    title: $t('actions.delete_run_title'),
+  }).catch(() => {});
 }
 
-async function handleConfirmDeleteRecord() {
-  const record = deleteTargetRecord.value;
-  if (!record) return;
-  deletingRunId.value = record.runId;
-  const ok = await store.deleteRun(record.runId);
-  deletingRunId.value = null;
-  deleteDialogOpen.value = false;
-  deleteTargetRecord.value = null;
-  if (ok) {
-    kernel.events.notify(
-      'info',
-      $t('actions.deleted_run_ok', { num: record.runNumber }),
-    );
-  } else {
-    kernel.events.notify('error', store.error || $t('actions.delete_failed'));
-  }
-}
-
-async function handleClearAllLogs() {
-  clearingAll.value = true;
-  const ok = await store.clearAllRuns();
-  clearingAll.value = false;
-  clearDialogOpen.value = false;
-  if (ok) {
-    kernel.events.notify('info', $t('actions.cleared_all_ok'));
-  } else {
-    kernel.events.notify('error', store.error || $t('actions.delete_failed'));
-  }
+async function requestClearAllLogs() {
+  await confirm({
+    beforeClose: async ({ isConfirm }) => {
+      if (!isConfirm) return true;
+      clearingAll.value = true;
+      try {
+        const res = await executeAction(() => store.clearAllRuns(), {
+          errorFallback: $t('actions.delete_failed'),
+          success: $t('actions.cleared_all_ok'),
+          tracking: { action: 'clearAllRuns', view: 'ActionsRuns' },
+        });
+        return res.ok;
+      } finally {
+        clearingAll.value = false;
+      }
+    },
+    cancelText: $t('actions.cancel_btn'),
+    confirmText: $t('actions.clear_all_confirm'),
+    content: $t('actions.clear_all_desc'),
+    icon: 'warning',
+    title: $t('actions.clear_all_title'),
+  }).catch(() => {});
 }
 
 onMounted(() => {
@@ -294,7 +302,7 @@ onBeforeUnmount(() => {
           size="sm"
           variant="outline"
           :disabled="store.isRunning || clearingAll"
-          @click="clearDialogOpen = true"
+          @click="requestClearAllLogs()"
         >
           <Trash2 data-icon="inline-start" />
           <span>{{ $t('actions.clear_all_btn') }}</span>
@@ -750,41 +758,6 @@ onBeforeUnmount(() => {
         ({ jobId, workflowId }) =>
           triggerAndNotify({ jobId, workflowId }, `${workflowId}:${jobId}`)
       "
-    />
-
-    <AlertDialog v-model:open="clearDialogOpen">
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>
-            {{ $t('actions.clear_all_title') }}
-          </AlertDialogTitle>
-          <AlertDialogDescription>
-            {{ $t('actions.clear_all_desc') }}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>{{ $t('actions.cancel_btn') }}</AlertDialogCancel>
-          <AlertDialogAction
-            variant="destructive"
-            :disabled="clearingAll"
-            @click="handleClearAllLogs()"
-          >
-            {{ $t('actions.clear_all_confirm') }}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-
-    <RunDeleteDialog
-      :open="deleteDialogOpen"
-      :deleting="deletingRunId !== null"
-      :run-number="deleteTargetRecord?.runNumber"
-      @update:open="
-        (val) => {
-          if (deletingRunId === null) deleteDialogOpen = val;
-        }
-      "
-      @confirm="handleConfirmDeleteRecord()"
     />
   </div>
 </template>

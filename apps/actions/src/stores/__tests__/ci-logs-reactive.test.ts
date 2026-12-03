@@ -116,6 +116,11 @@ describe('useCiLogsStore reactive workflow run creation', () => {
     expect(store.runRecords[0]?.runId).toBe('run-live-1');
     expect(store.runRecords[0]?.jobsCount).toBe(4);
 
+    mockLocalDaemonFetch.mockRejectedValueOnce(new Error('Runner busy (409)'));
+    await expect(store.runWorkflow({ suite: 'all' })).rejects.toThrow(
+      'Runner busy (409)',
+    );
+
     store.disposeStream();
   });
 });

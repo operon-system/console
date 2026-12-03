@@ -60,7 +60,6 @@ function createDaemonMonitor(
   const lastError = ref<null | string>(null);
   const retryCount = ref(0);
   const nextRetryAt = ref<null | number>(null);
-  const dialogOpen = ref(false);
   const isProbing = ref(false);
 
   const isHealthy = computed(() => status.value === 'healthy');
@@ -188,10 +187,6 @@ function createDaemonMonitor(
     activeController = null;
   }
 
-  function openDialog() {
-    dialogOpen.value = true;
-  }
-
   function retain() {
     subscriberCount += 1;
     if (subscriberCount === 1) {
@@ -212,7 +207,6 @@ function createDaemonMonitor(
   return {
     checkNow,
     configure,
-    dialogOpen,
     error: lastError,
     health,
     isHealthy,
@@ -220,7 +214,6 @@ function createDaemonMonitor(
     isProbing,
     lastCheckedAt,
     nextRetryAt,
-    openDialog,
     port,
     release,
     retain,
@@ -277,7 +270,6 @@ export function useDaemonHeartbeat(options: DaemonHeartbeatOptions = {}) {
 
   return {
     checkNow: monitor.checkNow,
-    dialogOpen: monitor.dialogOpen,
     error: monitor.error,
     health: monitor.health,
     isHealthy: monitor.isHealthy,
@@ -285,7 +277,6 @@ export function useDaemonHeartbeat(options: DaemonHeartbeatOptions = {}) {
     isProbing: monitor.isProbing,
     lastCheckedAt: monitor.lastCheckedAt,
     nextRetryAt: monitor.nextRetryAt,
-    openDialog: monitor.openDialog,
     port: monitor.port,
     retryCount: monitor.retryCount,
     start: monitor.start,

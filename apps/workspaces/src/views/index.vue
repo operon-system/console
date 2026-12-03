@@ -4,7 +4,7 @@ import type { WorkspaceRecord } from '../stores/workspaces';
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { useKernel } from '@operon/kernel';
+import { useClipboard } from '@operon/common-ui';
 
 import {
   Badge,
@@ -48,8 +48,8 @@ import { useWorkspacesStore } from '../stores/workspaces';
 defineOptions({ name: 'WorkspacesStarterView' });
 
 const router = useRouter();
-const kernel = useKernel();
 const workspacesStore = useWorkspacesStore();
+const { copyToClipboard } = useClipboard();
 
 const searchQuery = ref('');
 const planFilter = ref<string>('all');
@@ -99,12 +99,7 @@ function openDeleteModal(t: WorkspaceRecord) {
 }
 
 async function copyWorkspaceId(id: string) {
-  try {
-    await navigator.clipboard.writeText(id);
-    kernel.events.notify('success', $t('workspaces.copied_workspace_id'));
-  } catch {
-    kernel.events.notify('error', $t('workspaces.copy_id_failed'));
-  }
+  await copyToClipboard(id, $t('workspaces.workspace_id'));
 }
 
 function handleSwitchWorkspace(id: string) {

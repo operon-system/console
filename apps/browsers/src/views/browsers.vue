@@ -6,8 +6,8 @@ import type { BrowserProfileRecord } from '../api/browsers';
 import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { routeLocationKey } from 'vue-router';
 
-import { DataTable, downloadCsv } from '@operon/common-ui';
-import { useDaemonHeartbeat, useKernel } from '@operon/kernel';
+import { DataTable, downloadCsv, useAsyncAction } from '@operon/common-ui';
+import { useDaemonHeartbeat } from '@operon/kernel';
 
 import {
   Badge,
@@ -22,6 +22,7 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
+  toast,
 } from '@operon-core/shadcn-ui';
 
 import {
@@ -56,11 +57,12 @@ defineOptions({ name: 'BrowsersView' });
 
 type CenterPanel = 'drivers' | 'live' | 'profiles' | 'proxies' | 'trash';
 
-const kernel = useKernel();
 const store = useBrowsersStore();
 const driversStore = useBrowserDriversStore();
 const proxiesStore = useProxiesStore();
 const daemon = useDaemonHeartbeat({ intervalMs: 5000 });
+const { execute: executeAction } = useAsyncAction();
+const { execute: executeDelete, isLoading: deleteLoading } = useAsyncAction();
 const maybeRoute = inject(routeLocationKey, null);
 
 function resolveInitialPanel(): CenterPanel {
@@ -90,7 +92,6 @@ const cookiesTarget = ref<BrowserProfileRecord | null>(null);
 const importOpen = ref(false);
 const deleteOpen = ref(false);
 const deleteTargets = ref<BrowserProfileRecord[]>([]);
-const deleteLoading = ref(false);
 let clearSelectionFn: (() => void) | null = null;
 
 const runningProfiles = computed(() =>
@@ -193,56 +194,52 @@ function openBatchDelete(
 
 async function handleConfirmDelete(force: boolean) {
   if (deleteTargets.value.length === 0) return;
-  deleteLoading.value = true;
-  try {
-    if (deleteTargets.value.length === 1 && deleteTargets.value[0]) {
-      const target = deleteTargets.value[0];
-      await store.removeProfile(target.id, force);
-      kernel.events.notify(
-        'success',
-        $t('browsers.deleted_success', { name: target.name }),
-      );
-    } else {
+  const targets = deleteTargets.value;
+  const result = await executeDelete(
+    async () => {
+      if (targets.length === 1 && targets[0]) {
+        await store.removeProfile(targets[0].id, force);
+        toast.success($t('browsers.deleted_success', { name: targets[0].name }));
+        return;
+      }
       const res = await store.batchRemoveSelected(
         force,
-        deleteTargets.value.map((p) => p.id),
+        targets.map((p) => p.id),
       );
       clearSelectionFn?.();
       clearSelectionFn = null;
-      kernel.events.notify(
-        res.deleted.length > 0 ? 'success' : 'warning',
-        `${res.deleted.length} deleted, ${res.skipped.length} skipped`,
-      );
-    }
+      const msg = `${res.deleted.length} deleted, ${res.skipped.length} skipped`;
+      if (res.deleted.length > 0) {
+        toast.success(msg);
+      } else {
+        toast.warning(msg);
+      }
+    },
+    {
+      errorFallback: $t('browsers.browser_action_failed'),
+      tracking: { action: 'deleteProfiles', view: 'BrowsersView' },
+    },
+  );
+  if (result.ok) {
     deleteOpen.value = false;
-  } catch (error: any) {
-    kernel.events.notify(
-      'error',
-      error?.message || $t('browsers.browser_action_failed'),
-    );
-  } finally {
-    deleteLoading.value = false;
   }
 }
 
 function handleFormSaved(mode: 'create' | 'restart' | 'update', name: string) {
   const key =
     mode === 'create' ? 'browsers.created_success' : 'browsers.updated_success';
-  kernel.events.notify('success', $t(key, { name }));
+  toast.success($t(key, { name }));
 }
 
 async function runWithToast(
   action: () => Promise<unknown>,
   fallbackError = $t('browsers.browser_action_failed'),
 ) {
-  try {
-    const successMsg = await action();
-    if (typeof successMsg === 'string' && successMsg) {
-      kernel.events.notify('success', successMsg);
-    }
-  } catch (error: any) {
-    kernel.events.notify('error', error?.message || fallbackError);
-  }
+  await executeAction(action, {
+    errorFallback: fallbackError,
+    success: (res) => (typeof res === 'string' && res ? res : ''),
+    tracking: { action: 'browserAction', view: 'BrowsersView' },
+  });
 }
 
 async function handleToggleRun(profile: BrowserProfileRecord) {
@@ -293,58 +290,66 @@ async function handleUnbind(profile: BrowserProfileRecord) {
 }
 
 async function handleProbeRow(profile: BrowserProfileRecord) {
-  if (!profile.proxy) return;
-  try {
-    const res = await store.probeProxy(profile.proxy);
-    kernel.events.notify(
-      res.alive ? 'success' : 'error',
-      res.alive
-        ? $t('browsers.proxy_alive_msg', {
-            ip: res.egressIp || 'unknown',
-            rtt: res.rttMs,
-          })
-        : $t('browsers.proxy_dead_msg', {
+  const proxyUri = profile.proxy;
+  if (!proxyUri) return;
+  await executeAction(
+    async () => {
+      const res = await store.probeProxy(proxyUri);
+      if (!res.alive) {
+        throw new Error(
+          $t('browsers.proxy_dead_msg', {
             error: res.error || 'timeout',
           }),
-    );
-  } catch (error: any) {
-    kernel.events.notify(
-      'error',
-      error?.message || $t('browsers.browser_action_failed'),
-    );
-  }
+        );
+      }
+      return res;
+    },
+    {
+      errorFallback: $t('browsers.browser_action_failed'),
+      success: (res) =>
+        $t('browsers.proxy_alive_msg', {
+          ip: res.egressIp || 'unknown',
+          rtt: res.rttMs,
+        }),
+      tracking: { action: 'probeProxy', view: 'BrowsersView' },
+    },
+  );
 }
 
 async function handleBatchLaunch(rows: BrowserProfileRecord[]) {
   if (rows.length === 0) return;
   const { started, total } = await store.batchLaunchSelected(rows);
   if (total === 0) {
-    kernel.events.notify('warning', $t('browsers.browser_batch_all_running'));
+    toast.warning($t('browsers.browser_batch_all_running'));
     return;
   }
-  kernel.events.notify(
-    started > 0 ? 'success' : 'error',
-    $t('browsers.browser_batch_started', {
-      count: started,
-      total,
-    }),
-  );
+  const msg = $t('browsers.browser_batch_started', {
+    count: started,
+    total,
+  });
+  if (started > 0) {
+    toast.success(msg);
+  } else {
+    toast.error(msg);
+  }
 }
 
 async function handleBatchStop(rows: BrowserProfileRecord[]) {
   if (rows.length === 0) return;
   const { stopped, total } = await store.batchStopSelected(rows);
   if (total === 0) {
-    kernel.events.notify('warning', $t('browsers.browser_batch_none_running'));
+    toast.warning($t('browsers.browser_batch_none_running'));
     return;
   }
-  kernel.events.notify(
-    stopped > 0 ? 'success' : 'error',
-    $t('browsers.browser_batch_stopped', {
-      count: stopped,
-      total,
-    }),
-  );
+  const msg = $t('browsers.browser_batch_stopped', {
+    count: stopped,
+    total,
+  });
+  if (stopped > 0) {
+    toast.success(msg);
+  } else {
+    toast.error(msg);
+  }
 }
 
 const BROWSER_CSV_COLUMNS: readonly CsvColumn<BrowserProfileRecord>[] = [
@@ -368,10 +373,7 @@ function handleExportCsv(rows: BrowserProfileRecord[]) {
     filename: 'operon-browsers.csv',
     rows,
   });
-  kernel.events.notify(
-    'success',
-    $t('browsers.toast_exported_csv', { count: rows.length }),
-  );
+  toast.success($t('browsers.toast_exported_csv', { count: rows.length }));
 }
 
 async function handleAutoDetect() {

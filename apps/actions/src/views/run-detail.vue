@@ -5,7 +5,8 @@ import type { CiLogRun, CiSeverityFilter } from '../utils/ci-log-parser';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { useBackgroundTasks, useKernel } from '@operon/kernel';
+import { confirm, useAsyncAction } from '@operon/common-ui';
+import { useBackgroundTasks } from '@operon/kernel';
 
 import {
   Alert,
@@ -80,7 +81,6 @@ import {
   X,
 } from '@lucide/vue';
 
-import RunDeleteDialog from '../components/RunDeleteDialog.vue';
 import RunStatusIcon from '../components/RunStatusIcon.vue';
 import RunStepList from '../components/RunStepList.vue';
 import WorkflowSchemaDialog from '../components/WorkflowSchemaDialog.vue';
@@ -99,15 +99,14 @@ const SUMMARY_TAB = '__summary__';
 
 const route = useRoute();
 const router = useRouter();
-const kernel = useKernel();
 const store = useCiLogsStore();
 store.retainStream();
 const backgroundTasks = useBackgroundTasks({ autoStart: false });
+const { execute: executeAction } = useAsyncAction();
 
 const activeJobKey = ref(SUMMARY_TAB);
 const rawLogOpen = ref(false);
 const schemaOpen = ref(false);
-const deleteDialogOpen = ref(false);
 const deletingRun = ref(false);
 const nowMs = ref(Date.now());
 let elapsedTimer: null | ReturnType<typeof setInterval> = null;
@@ -233,19 +232,15 @@ async function handleRerun() {
   const payload = rec.workflowId
     ? { jobId: rec.jobId ?? undefined, workflowId: rec.workflowId }
     : { suite: (rec.target || 'all') as CiSuiteTarget };
-  const nextRunId = await store.runWorkflow(payload);
-  if (nextRunId === null) {
-    kernel.events.notify('error', store.error || $t('actions.run_failed'));
-    return;
-  }
-  kernel.events.notify(
-    'success',
-    $t('actions.run_started', { suite: rec.title }),
-  );
-  if (nextRunId) {
+  const result = await executeAction(() => store.runWorkflow(payload), {
+    errorFallback: $t('actions.run_failed'),
+    success: $t('actions.run_started', { suite: rec.title }),
+    tracking: { action: 'rerunWorkflow', view: 'ActionsRunDetail' },
+  });
+  if (result.ok && result.data) {
     await router?.replace({
       name: 'ActionsRunDetail',
-      params: { runId: nextRunId },
+      params: { runId: result.data },
     });
   }
 }
@@ -254,20 +249,17 @@ async function handleRunSchemaJob(payload: {
   jobId: string;
   workflowId: string;
 }) {
-  const nextRunId = await store.runWorkflow(payload);
-  if (nextRunId === null) {
-    kernel.events.notify('error', store.error || $t('actions.run_failed'));
-    return;
-  }
+  const result = await executeAction(() => store.runWorkflow(payload), {
+    errorFallback: $t('actions.run_failed'),
+    success: $t('actions.run_started', { suite: payload.jobId }),
+    tracking: { action: 'runSchemaJob', view: 'ActionsRunDetail' },
+  });
+  if (!result.ok) return;
   schemaOpen.value = false;
-  kernel.events.notify(
-    'success',
-    $t('actions.run_started', { suite: payload.jobId }),
-  );
-  if (nextRunId) {
+  if (result.data) {
     await router?.push({
       name: 'ActionsRunDetail',
-      params: { runId: nextRunId },
+      params: { runId: result.data },
     });
   }
 }
@@ -282,29 +274,49 @@ const activePid = computed(() => {
 });
 
 async function handleStopRun() {
-  const ok = await store.stopActiveRun(record.value?.runId);
-  if (ok) {
-    kernel.events.notify('info', $t('actions.stopped_ok'));
-  } else {
-    kernel.events.notify('error', store.error || $t('actions.run_failed'));
-  }
+  await executeAction(
+    async () => {
+      const stopped = await store.stopActiveRun(record.value?.runId);
+      if (!stopped) {
+        throw new Error($t('actions.run_failed'));
+      }
+    },
+    {
+      errorFallback: $t('actions.run_failed'),
+      success: $t('actions.stopped_ok'),
+      tracking: { action: 'stopActiveRun', view: 'ActionsRunDetail' },
+    },
+  );
 }
 
-async function confirmDeleteCurrentRun() {
+async function requestDeleteCurrentRun() {
   const rec = record.value;
   if (!rec || rec.status === 'running') return;
-  deletingRun.value = true;
-  const ok = await store.deleteRun(rec.runId);
-  deletingRun.value = false;
-  deleteDialogOpen.value = false;
-  if (ok) {
-    kernel.events.notify(
-      'info',
-      $t('actions.deleted_run_ok', { num: rec.runNumber }),
-    );
+  let deleted = false;
+  await confirm({
+    beforeClose: async ({ isConfirm }) => {
+      if (!isConfirm) return true;
+      deletingRun.value = true;
+      try {
+        const res = await executeAction(() => store.deleteRun(rec.runId), {
+          errorFallback: $t('actions.delete_failed'),
+          success: $t('actions.deleted_run_ok', { num: rec.runNumber }),
+          tracking: { action: 'deleteRun', view: 'ActionsRunDetail' },
+        });
+        deleted = res.ok;
+        return res.ok;
+      } finally {
+        deletingRun.value = false;
+      }
+    },
+    cancelText: $t('actions.cancel_btn'),
+    confirmText: $t('actions.delete_run_btn'),
+    content: $t('actions.delete_run_desc', { num: rec.runNumber }),
+    icon: 'warning',
+    title: $t('actions.delete_run_title'),
+  }).catch(() => {});
+  if (deleted) {
     await router?.push({ name: 'ActionsRuns' });
-  } else {
-    kernel.events.notify('error', store.error || $t('actions.delete_failed'));
   }
 }
 
@@ -427,7 +439,8 @@ onBeforeUnmount(() => {
           size="sm"
           variant="outline"
           class="hover:text-destructive"
-          @click="deleteDialogOpen = true"
+          :disabled="deletingRun"
+          @click="requestDeleteCurrentRun()"
         >
           <Trash2 data-icon="inline-start" />
           <span>{{ $t('actions.delete_run_btn') }}</span>
@@ -894,13 +907,6 @@ onBeforeUnmount(() => {
       :can-run="store.runnerAvailable"
       :disabled="store.isRunning || store.startingRun"
       @run-job="handleRunSchemaJob"
-    />
-
-    <RunDeleteDialog
-      v-model:open="deleteDialogOpen"
-      :deleting="deletingRun"
-      :run-number="record?.runNumber"
-      @confirm="confirmDeleteCurrentRun()"
     />
   </div>
 </template>

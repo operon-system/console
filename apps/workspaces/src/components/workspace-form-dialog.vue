@@ -1,8 +1,9 @@
 <script lang="ts" setup>
 import type { WorkspaceRecord } from '../stores/workspaces';
 
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
+import { useAsyncAction } from '@operon/common-ui';
 import { useKernel } from '@operon/kernel';
 
 import {
@@ -49,8 +50,16 @@ const formSlug = ref('');
 const formPlan = ref<string>('pro');
 const formStatus = ref<'active' | 'archived' | 'suspended'>('active');
 const isSlugTouched = ref(false);
-const formError = ref('');
-const isSubmitting = ref(false);
+const validationError = ref('');
+const {
+  clearError,
+  error: submitError,
+  execute,
+  isLoading: isSubmitting,
+} = useAsyncAction();
+const formError = computed(
+  () => validationError.value || submitError.value?.message || '',
+);
 
 function toSlug(raw: string): string {
   return raw
@@ -79,7 +88,8 @@ watch(
       formStatus.value = 'active';
       isSlugTouched.value = false;
     }
-    formError.value = '';
+    validationError.value = '';
+    clearError();
   },
   { immediate: true },
 );
@@ -87,7 +97,8 @@ watch(
 function handleNameInput(event: Event) {
   const value = (event.target as HTMLInputElement).value;
   formName.value = value;
-  formError.value = '';
+  validationError.value = '';
+  clearError();
   if (!isSlugTouched.value) {
     formSlug.value = toSlug(value);
   }
@@ -95,7 +106,8 @@ function handleNameInput(event: Event) {
 
 function handleSlugInput(event: Event) {
   isSlugTouched.value = true;
-  formError.value = '';
+  validationError.value = '';
+  clearError();
   formSlug.value = toSlug((event.target as HTMLInputElement).value);
 }
 
@@ -103,37 +115,42 @@ async function handleSaveForm() {
   const trimmedName = formName.value.trim();
   const normalizedSlug = toSlug(formSlug.value || trimmedName);
   if (trimmedName.length < 2 || normalizedSlug.length < 2) {
-    formError.value = $t('workspaces.workspace_name_slug_required');
+    validationError.value = $t('workspaces.workspace_name_slug_required');
     return;
   }
 
-  try {
-    isSubmitting.value = true;
-    formError.value = '';
-    if (props.target) {
-      await workspacesStore.updateWorkspace(props.target.id, {
-        name: trimmedName,
-        plan: formPlan.value,
-        slug: normalizedSlug,
-        status: formStatus.value,
-      });
-      kernel.events.notify(
-        'success',
-        $t('workspaces.workspace_updated_success'),
-      );
-    } else {
-      await workspacesStore.createWorkspace({
+  validationError.value = '';
+  const isEditing = Boolean(props.target);
+  const result = await execute(
+    async () => {
+      if (props.target) {
+        return await workspacesStore.updateWorkspace(props.target.id, {
+          name: trimmedName,
+          plan: formPlan.value,
+          slug: normalizedSlug,
+          status: formStatus.value,
+        });
+      }
+      return await workspacesStore.createWorkspace({
         name: trimmedName,
         plan: formPlan.value,
         slug: normalizedSlug,
       });
-    }
+    },
+    {
+      errorFallback: $t('workspaces.workspace_update_failed'),
+      showErrorToast: false,
+      success: isEditing
+        ? $t('workspaces.workspace_updated_success')
+        : undefined,
+      tracking: {
+        action: isEditing ? 'updateWorkspace' : 'createWorkspace',
+        view: 'WorkspaceFormDialog',
+      },
+    },
+  );
+  if (result.ok) {
     open.value = false;
-  } catch (error: any) {
-    formError.value =
-      error?.message || $t('workspaces.workspace_update_failed');
-  } finally {
-    isSubmitting.value = false;
   }
 }
 </script>

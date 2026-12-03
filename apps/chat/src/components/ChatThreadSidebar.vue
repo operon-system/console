@@ -3,15 +3,9 @@ import type { ChatThreadSummary } from '../types';
 
 import { computed, ref } from 'vue';
 
+import { confirm } from '@operon/common-ui';
+
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
   Badge,
   Button,
   Empty,
@@ -41,19 +35,19 @@ const emit = defineEmits<{
 }>();
 
 const query = ref('');
-const pendingDeleteId = ref<null | string>(null);
-const deleteDialogOpen = ref(false);
 
-function requestDelete(id: string) {
-  pendingDeleteId.value = id;
-  deleteDialogOpen.value = true;
-}
-
-function confirmDelete() {
-  if (!pendingDeleteId.value) return;
-  emit('remove', pendingDeleteId.value);
-  pendingDeleteId.value = null;
-  deleteDialogOpen.value = false;
+async function requestDelete(id: string) {
+  await confirm({
+    beforeClose: ({ isConfirm }) => {
+      if (isConfirm) emit('remove', id);
+      return true;
+    },
+    cancelText: $t('chat.cancel'),
+    confirmText: $t('chat.delete'),
+    content: $t('chat.deleteThreadConfirmDesc'),
+    icon: 'warning',
+    title: $t('chat.deleteThreadConfirmTitle'),
+  }).catch(() => {});
 }
 
 const filteredThreads = computed(() => {
@@ -165,24 +159,5 @@ const filteredThreads = computed(() => {
         </div>
       </div>
     </ScrollArea>
-
-    <AlertDialog v-model:open="deleteDialogOpen">
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>
-            {{ $t('chat.deleteThreadConfirmTitle') }}
-          </AlertDialogTitle>
-          <AlertDialogDescription>
-            {{ $t('chat.deleteThreadConfirmDesc') }}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>{{ $t('chat.cancel') }}</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" @click="confirmDelete">
-            {{ $t('chat.delete') }}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
   </aside>
 </template>

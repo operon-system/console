@@ -1,17 +1,9 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { onMounted } from 'vue';
 
-import { useKernel } from '@operon/kernel';
+import { confirm, useAsyncAction } from '@operon/common-ui';
 
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
   Badge,
   Button,
   Card,
@@ -34,53 +26,41 @@ import { useBrowsersStore } from '../../stores/browsers';
 
 defineOptions({ name: 'TrashPanel' });
 
-const kernel = useKernel();
 const store = useBrowsersStore();
+const { execute } = useAsyncAction();
 
 onMounted(() => {
   void store.fetchTrash().catch(() => {});
 });
 
 async function handleRestore(id: string, name: string) {
-  try {
-    await store.restoreProfile(id);
-    kernel.events.notify(
-      'success',
-      $t('browsers.trash_restored_msg', { name }),
-    );
-  } catch (error: any) {
-    kernel.events.notify(
-      'error',
-      error?.message || $t('browsers.browser_action_failed'),
-    );
-  }
+  await execute(() => store.restoreProfile(id), {
+    errorFallback: $t('browsers.browser_action_failed'),
+    success: $t('browsers.trash_restored_msg', { name }),
+    tracking: { action: 'restoreProfile', view: 'TrashPanel' },
+  });
 }
 
-const pendingPurge = ref<null | { id: string; name: string }>(null);
-const purgeDialogOpen = ref(false);
-
-function requestPurge(item: { id: string; name: string }) {
-  pendingPurge.value = item;
-  purgeDialogOpen.value = true;
-}
-
-async function confirmPurge() {
-  const target = pendingPurge.value;
-  if (!target) return;
-  pendingPurge.value = null;
-  purgeDialogOpen.value = false;
-  try {
-    await store.removeProfile(target.id, true, true);
-    kernel.events.notify(
-      'success',
-      $t('browsers.trash_purged_msg', { name: target.name }),
-    );
-  } catch (error: any) {
-    kernel.events.notify(
-      'error',
-      error?.message || $t('browsers.browser_action_failed'),
-    );
-  }
+async function requestPurge(item: { id: string; name: string }) {
+  await confirm({
+    beforeClose: async ({ isConfirm }) => {
+      if (!isConfirm) return true;
+      const res = await execute(
+        () => store.removeProfile(item.id, true, true),
+        {
+          errorFallback: $t('browsers.browser_action_failed'),
+          success: $t('browsers.trash_purged_msg', { name: item.name }),
+          tracking: { action: 'purgeProfile', view: 'TrashPanel' },
+        },
+      );
+      return res.ok;
+    },
+    cancelText: $t('common.cancel'),
+    confirmText: $t('browsers.trash_purge_btn'),
+    content: $t('browsers.trash_purge_confirm_desc', { name: item.name }),
+    icon: 'warning',
+    title: $t('browsers.trash_purge_confirm_title'),
+  }).catch(() => {});
 }
 </script>
 
@@ -173,28 +153,5 @@ async function confirmPurge() {
         </TableBody>
       </Table>
     </div>
-
-    <AlertDialog v-model:open="purgeDialogOpen">
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>
-            {{ $t('browsers.trash_purge_confirm_title') }}
-          </AlertDialogTitle>
-          <AlertDialogDescription v-if="pendingPurge">
-            {{
-              $t('browsers.trash_purge_confirm_desc', {
-                name: pendingPurge.name,
-              })
-            }}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>{{ $t('common.cancel') }}</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" @click="confirmPurge">
-            {{ $t('browsers.trash_purge_btn') }}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
   </Card>
 </template>

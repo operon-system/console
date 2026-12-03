@@ -7,6 +7,8 @@ import type {
 
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
+import { useAsyncAction } from '@operon/common-ui';
+
 import {
   Alert,
   AlertDescription,
@@ -96,10 +98,18 @@ const proxyId = ref('__custom__');
 const selectedPresetId = ref('__none__');
 const startupUrlsRaw = ref('');
 
-const probing = ref(false);
 const probeResult = ref<null | ProbeProxyResult>(null);
-const submitting = ref(false);
-const errorMessage = ref('');
+const validationError = ref('');
+const { execute: executeProbe, isLoading: probing } = useAsyncAction();
+const {
+  clearError,
+  error: submitError,
+  execute: executeSubmit,
+  isLoading: submitting,
+} = useAsyncAction();
+const errorMessage = computed(
+  () => validationError.value || submitError.value?.message || '',
+);
 
 function handleProxyPoolChange(value: unknown) {
   const next = String(value || '__custom__');
@@ -151,7 +161,8 @@ function applyOsPreset(os: 'linux' | 'macos' | 'windows') {
 
 function resetFromTarget(target: BrowserProfileRecord | null) {
   probeResult.value = null;
-  errorMessage.value = '';
+  validationError.value = '';
+  clearError();
   if (target) {
     const fp = target.fingerprintConfig || {};
     name.value = target.name;
@@ -213,15 +224,18 @@ watch(
 async function handleProbeProxy() {
   const clean = proxy.value.trim();
   if (!clean) return;
-  probing.value = true;
   probeResult.value = null;
-  errorMessage.value = '';
-  try {
-    probeResult.value = await store.probeProxy(clean);
-  } catch (error: any) {
-    errorMessage.value = error?.message || $t('browsers.browser_action_failed');
-  } finally {
-    probing.value = false;
+  validationError.value = '';
+  clearError();
+  const result = await executeProbe(() => store.probeProxy(clean), {
+    errorFallback: $t('browsers.browser_action_failed'),
+    showErrorToast: false,
+    tracking: { action: 'probeProxy', view: 'BrowserFormSheet' },
+  });
+  if (result.ok) {
+    probeResult.value = result.data;
+  } else {
+    validationError.value = result.error.message;
   }
 }
 
@@ -250,51 +264,53 @@ function buildFingerprintPayload(): FingerprintConfig {
 async function submitForm(restartAfterSave = false) {
   const trimmedName = name.value.trim();
   if (!trimmedName) {
-    errorMessage.value = $t('browsers.browser_action_failed');
+    validationError.value = $t('browsers.browser_action_failed');
     return;
   }
 
-  submitting.value = true;
-  errorMessage.value = '';
-  try {
-    const fp = buildFingerprintPayload();
-    const tags = parseTags();
-    const isCustomProxy = !proxyId.value || proxyId.value === '__custom__';
-    const cleanProxy = isCustomProxy ? proxy.value.trim() : '';
-    const cleanProxyId = isCustomProxy ? '' : proxyId.value;
-    const cleanPreset =
-      selectedPresetId.value && selectedPresetId.value !== '__none__'
-        ? selectedPresetId.value
-        : undefined;
-    const startupUrls = startupUrlsRaw.value
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean);
-    const cleanUa = userAgent.value.trim();
-    const cleanTz = timezone.value.trim();
-    const cleanGroup = groupName.value.trim() || 'default';
+  validationError.value = '';
+  const result = await executeSubmit(
+    async () => {
+      const fp = buildFingerprintPayload();
+      const tags = parseTags();
+      const isCustomProxy = !proxyId.value || proxyId.value === '__custom__';
+      const cleanProxy = isCustomProxy ? proxy.value.trim() : '';
+      const cleanProxyId = isCustomProxy ? '' : proxyId.value;
+      const cleanPreset =
+        selectedPresetId.value && selectedPresetId.value !== '__none__'
+          ? selectedPresetId.value
+          : undefined;
+      const startupUrls = startupUrlsRaw.value
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const cleanUa = userAgent.value.trim();
+      const cleanTz = timezone.value.trim();
+      const cleanGroup = groupName.value.trim() || 'default';
 
-    if (props.target) {
-      await store.patchProfile(props.target.id, {
-        fingerprintConfig: fp,
-        groupName: cleanGroup,
-        name: trimmedName,
-        preset: cleanPreset,
-        proxy: cleanProxy || null,
-        proxyId: cleanProxyId || null,
-        startupUrls,
-        tags,
-        timezone: cleanTz || null,
-        userAgent: cleanUa || null,
-      });
-      if (restartAfterSave && props.target.isOnline) {
-        await store.stopProfile(props.target.id, false);
-        await store.launchProfile(props.target.id);
-        emit('saved', 'restart', trimmedName);
-      } else {
-        emit('saved', 'update', trimmedName);
+      if (props.target) {
+        await store.patchProfile(props.target.id, {
+          fingerprintConfig: fp,
+          groupName: cleanGroup,
+          name: trimmedName,
+          preset: cleanPreset,
+          proxy: cleanProxy || null,
+          proxyId: cleanProxyId || null,
+          startupUrls,
+          tags,
+          timezone: cleanTz || null,
+          userAgent: cleanUa || null,
+        });
+        if (restartAfterSave && props.target.isOnline) {
+          await store.stopProfile(props.target.id, false);
+          await store.launchProfile(props.target.id);
+          emit('saved', 'restart', trimmedName);
+        } else {
+          emit('saved', 'update', trimmedName);
+        }
+        return;
       }
-    } else {
+
       await store.createProfile({
         fingerprintConfig: fp,
         groupName: cleanGroup,
@@ -309,13 +325,18 @@ async function submitForm(restartAfterSave = false) {
         userAgent: cleanUa || undefined,
       });
       emit('saved', 'create', trimmedName);
-    }
-
+    },
+    {
+      errorFallback: $t('browsers.browser_action_failed'),
+      showErrorToast: false,
+      tracking: {
+        action: props.target ? 'updateProfile' : 'createProfile',
+        view: 'BrowserFormSheet',
+      },
+    },
+  );
+  if (result.ok) {
     open.value = false;
-  } catch (error: any) {
-    errorMessage.value = error?.message || $t('browsers.browser_action_failed');
-  } finally {
-    submitting.value = false;
   }
 }
 </script>

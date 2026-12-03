@@ -2,8 +2,8 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
+import { createKernelDaemonClient } from '@operon/kernel';
 import { $t } from '@operon/locales';
-import { createOperonClient } from '@operon/sdk';
 import { useAccessStore, useUserStore } from '@operon/stores';
 
 import {
@@ -27,7 +27,7 @@ import {
 import { CheckCircle2, Laptop } from '@lucide/vue';
 
 import { useClipboard } from '#/composables';
-import { getDaemonToken } from '#/kernel/daemon-token';
+import { localDaemonFetch } from '#/kernel/local-daemon-fetch';
 import { useWorkspaceStore } from '#/store/workspace';
 import { captureError } from '#/utils/bugsink';
 import { validateDesktopBridgePort } from '#/utils/security';
@@ -126,9 +126,14 @@ async function handleAuthorize() {
   try {
     try {
       if (validatedPort.value !== null) {
-        await createOperonClient({
-          baseUrl: `http://127.0.0.1:${port.value}`,
-          token: getDaemonToken,
+        await createKernelDaemonClient({
+          daemonPort: Number(port.value),
+          localDaemonFetch: (endpoint, options) =>
+            localDaemonFetch(
+              endpoint,
+              { ...options, silent: true },
+              Number(port.value),
+            ),
         }).auth.desktopCallback(authPayload.value);
       }
     } catch {

@@ -2,6 +2,7 @@ import type { KernelApiContext } from '../types';
 
 import { describe, expect, it, vi } from 'vitest';
 
+import { KernelApiError } from '../errors';
 import { useProcessStream } from '../process-stream';
 
 function createMockApi(
@@ -130,6 +131,20 @@ describe('useProcessStream', () => {
     );
     expect(stream.isStreaming.value).toBe(false);
     expect(exited).toEqual(['succeeded']);
+    stream.disconnect();
+  });
+
+  it('ignores 404/network unreachable in syncDelta but propagates 500 errors', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockRejectedValueOnce(new KernelApiError('Not found', 404))
+      .mockRejectedValueOnce(new KernelApiError('Internal failure', 500));
+
+    const stream = useProcessStream(createMockApi(fetchMock));
+    await expect(stream.attachRun('run-404')).resolves.toBeUndefined();
+    await expect(stream.attachRun('run-500')).rejects.toThrow(
+      'Internal failure',
+    );
     stream.disconnect();
   });
 });

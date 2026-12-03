@@ -535,6 +535,9 @@ importers:
       '@operon-core/shadcn-ui':
         specifier: workspace:*
         version: link:../../packages/@core/ui-kit/shadcn-ui
+      '@operon/common-ui':
+        specifier: workspace:*
+        version: link:../../packages/effects/common-ui
       '@operon/kernel':
         specifier: workspace:*
         version: link:../../packages/kernel
@@ -882,9 +885,6 @@ importers:
       '@operon/preferences':
         specifier: workspace:*
         version: link:../../packages/preferences
-      '@operon/sdk':
-        specifier: workspace:*
-        version: link:../../packages/sdk
       '@operon/styles':
         specifier: workspace:*
         version: link:../../packages/styles
@@ -925,6 +925,9 @@ importers:
       '@operon-core/shadcn-ui':
         specifier: workspace:*
         version: link:../../packages/@core/ui-kit/shadcn-ui
+      '@operon/common-ui':
+        specifier: workspace:*
+        version: link:../../packages/effects/common-ui
       '@operon/kernel':
         specifier: workspace:*
         version: link:../../packages/kernel

@@ -10,7 +10,6 @@ const mockRetryCount = ref(0);
 const mockRunningCount = ref(0);
 const mockTotalActiveCount = ref(0);
 const mockOpenDrawer = vi.fn();
-const mockOpenDialog = vi.fn();
 const mockCheckNow = vi.fn().mockResolvedValue(true);
 
 vi.mock('@operon/kernel', () => ({
@@ -21,7 +20,6 @@ vi.mock('@operon/kernel', () => ({
   }),
   useDaemonHeartbeat: () => ({
     checkNow: mockCheckNow,
-    openDialog: mockOpenDialog,
     retryCount: mockRetryCount,
     status: mockStatus,
   }),
@@ -60,13 +58,12 @@ describe('header daemon status pill', () => {
 
     btn?.click();
     expect(mockOpenDrawer).toHaveBeenCalledTimes(1);
-    expect(mockOpenDialog).not.toHaveBeenCalled();
 
     app.unmount();
     host.remove();
   });
 
-  it('shows offline warning pill when degraded and opens connection dialog on click', async () => {
+  it('shows offline warning pill when degraded and retries connection on click', async () => {
     mockStatus.value = 'offline';
     mockRetryCount.value = 3;
 
@@ -83,7 +80,6 @@ describe('header daemon status pill', () => {
     expect(btn?.className).toContain('warning');
 
     btn?.click();
-    expect(mockOpenDialog).not.toHaveBeenCalled();
     expect(mockCheckNow).toHaveBeenCalledWith(true);
     expect(mockOpenDrawer).not.toHaveBeenCalled();
 

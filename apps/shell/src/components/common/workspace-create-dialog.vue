@@ -1,5 +1,7 @@
 <script lang="ts" setup>
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
+
+import { useAsyncAction } from '@operon/common-ui';
 
 import {
   Button,
@@ -31,8 +33,16 @@ const name = ref('');
 const slug = ref('');
 const plan = ref<string>(WORKSPACE_PLAN.PRO);
 const isSlugTouched = ref(false);
-const errorMessage = ref('');
-const isSubmitting = ref(false);
+const validationError = ref('');
+const {
+  clearError,
+  error: submitError,
+  execute,
+  isLoading: isSubmitting,
+} = useAsyncAction();
+const errorMessage = computed(
+  () => validationError.value || submitError.value?.message || '',
+);
 
 const AVAILABLE_PLANS = [
   WORKSPACE_PLAN.FREE,
@@ -46,14 +56,16 @@ watch(open, (isOpen) => {
     slug.value = '';
     plan.value = WORKSPACE_PLAN.PRO;
     isSlugTouched.value = false;
-    errorMessage.value = '';
+    validationError.value = '';
+    clearError();
   }
 });
 
 function handleNameInput(event: Event) {
   const value = (event.target as HTMLInputElement).value;
   name.value = value;
-  errorMessage.value = '';
+  validationError.value = '';
+  clearError();
   if (!isSlugTouched.value) {
     slug.value = normalizeSlug(value);
   }
@@ -61,7 +73,8 @@ function handleNameInput(event: Event) {
 
 function handleSlugInput(event: Event) {
   isSlugTouched.value = true;
-  errorMessage.value = '';
+  validationError.value = '';
+  clearError();
   slug.value = normalizeSlug((event.target as HTMLInputElement).value);
 }
 
@@ -69,23 +82,27 @@ async function handleSubmit() {
   const trimmedName = name.value.trim();
   const normalizedSlug = normalizeSlug(slug.value || trimmedName);
   if (trimmedName.length < 2 || normalizedSlug.length < 2) {
-    errorMessage.value = $t('page.workspace.invalid_slug');
+    validationError.value = $t('page.workspace.invalid_slug');
     return;
   }
 
-  try {
-    isSubmitting.value = true;
-    errorMessage.value = '';
-    await workspaceStore.createWorkspace({
-      name: trimmedName,
-      plan: plan.value,
-      slug: normalizedSlug,
-    });
+  validationError.value = '';
+  const result = await execute(
+    () =>
+      workspaceStore.createWorkspace({
+        name: trimmedName,
+        plan: plan.value,
+        slug: normalizedSlug,
+      }),
+    {
+      errorFallback: $t('page.workspace.create_failed'),
+      showErrorToast: false,
+      success: $t('page.workspace.create_success', { name: trimmedName }),
+      tracking: { action: 'createWorkspace', view: 'WorkspaceCreateDialog' },
+    },
+  );
+  if (result.ok) {
     open.value = false;
-  } catch (error: any) {
-    errorMessage.value = error?.message || $t('page.workspace.create_failed');
-  } finally {
-    isSubmitting.value = false;
   }
 }
 </script>

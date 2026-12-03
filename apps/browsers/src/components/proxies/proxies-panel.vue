@@ -1,17 +1,9 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue';
 
-import { useKernel } from '@operon/kernel';
+import { confirm, useAsyncAction } from '@operon/common-ui';
 
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
   Badge,
   Button,
   Card,
@@ -44,17 +36,17 @@ import { useProxiesStore } from '../../stores/proxies';
 
 defineOptions({ name: 'ProxiesPanel' });
 
-const kernel = useKernel();
 const store = useProxiesStore();
+const { execute: executeAdd, isLoading: adding } = useAsyncAction();
+const { execute: executeBulkImport, isLoading: bulkImporting } =
+  useAsyncAction();
+const { execute } = useAsyncAction();
 
 const uriInput = ref('');
 const nameInput = ref('');
-const adding = ref(false);
 const showBulk = ref(false);
 const bulkText = ref('');
 const bulkProtocol = ref('socks5');
-const bulkImporting = ref(false);
-const pendingDeleteId = ref<null | string>(null);
 
 onMounted(() => {
   void store.fetchProxies().catch(() => {});
@@ -70,87 +62,83 @@ watch(
 async function handleCreate() {
   const clean = uriInput.value.trim();
   if (!clean) return;
-  adding.value = true;
-  try {
-    await store.createProxy({
-      name: nameInput.value.trim() || undefined,
-      uri: clean,
-    });
+  const result = await executeAdd(
+    () =>
+      store.createProxy({
+        name: nameInput.value.trim() || undefined,
+        uri: clean,
+      }),
+    {
+      errorFallback: $t('browsers.browser_action_failed'),
+      success: $t('browsers.proxy_added_msg'),
+      tracking: { action: 'createProxy', view: 'ProxiesPanel' },
+    },
+  );
+  if (result.ok) {
     uriInput.value = '';
     nameInput.value = '';
-    kernel.events.notify('success', $t('browsers.proxy_added_msg'));
-  } catch (error: any) {
-    kernel.events.notify(
-      'error',
-      error?.message || $t('browsers.browser_action_failed'),
-    );
-  } finally {
-    adding.value = false;
   }
 }
 
 async function handleBulkImport() {
   if (!bulkText.value.trim()) return;
-  bulkImporting.value = true;
-  try {
-    const res = await store.batchImport(bulkText.value, bulkProtocol.value);
+  const result = await executeBulkImport(
+    () => store.batchImport(bulkText.value, bulkProtocol.value),
+    {
+      errorFallback: $t('browsers.browser_action_failed'),
+      success: (res) =>
+        $t('browsers.proxy_bulk_result', { count: res.imported }),
+      tracking: { action: 'batchImportProxies', view: 'ProxiesPanel' },
+    },
+  );
+  if (result.ok) {
     bulkText.value = '';
     showBulk.value = false;
-    kernel.events.notify(
-      'success',
-      $t('browsers.proxy_bulk_result', { count: res.imported }),
-    );
-  } catch (error: any) {
-    kernel.events.notify(
-      'error',
-      error?.message || $t('browsers.browser_action_failed'),
-    );
-  } finally {
-    bulkImporting.value = false;
   }
 }
 
 async function handleProbe(id: string) {
-  try {
-    const updated = await store.probeProxy(id);
-    kernel.events.notify(
-      updated.status === 'alive' ? 'success' : 'error',
-      updated.status === 'alive'
-        ? $t('browsers.proxy_alive_msg', {
-            ip: updated.countryCode || updated.host,
-            rtt: updated.latencyMs ?? 0,
-          })
-        : $t('browsers.proxy_dead_msg', { error: 'unreachable' }),
-    );
-  } catch (error: any) {
-    kernel.events.notify(
-      'error',
-      error?.message || $t('browsers.browser_action_failed'),
-    );
-  }
+  await execute(
+    async () => {
+      const updated = await store.probeProxy(id);
+      if (updated.status !== 'alive') {
+        throw new Error(
+          $t('browsers.proxy_dead_msg', {
+            error: updated.status || 'unreachable',
+          }),
+        );
+      }
+      return updated;
+    },
+    {
+      errorFallback: $t('browsers.browser_action_failed'),
+      success: (updated) =>
+        $t('browsers.proxy_alive_msg', {
+          ip: updated.countryCode || updated.host,
+          rtt: updated.latencyMs ?? 0,
+        }),
+      tracking: { action: 'probeProxy', view: 'ProxiesPanel' },
+    },
+  );
 }
 
-const deleteDialogOpen = ref(false);
-
-function requestDelete(id: string) {
-  pendingDeleteId.value = id;
-  deleteDialogOpen.value = true;
-}
-
-async function confirmDelete() {
-  const id = pendingDeleteId.value;
-  if (!id) return;
-  pendingDeleteId.value = null;
-  deleteDialogOpen.value = false;
-  try {
-    await store.removeProxy(id);
-    kernel.events.notify('success', $t('browsers.proxy_deleted_msg'));
-  } catch (error: any) {
-    kernel.events.notify(
-      'error',
-      error?.message || $t('browsers.browser_action_failed'),
-    );
-  }
+async function requestDelete(id: string) {
+  await confirm({
+    beforeClose: async ({ isConfirm }) => {
+      if (!isConfirm) return true;
+      const res = await execute(() => store.removeProxy(id), {
+        errorFallback: $t('browsers.browser_action_failed'),
+        success: $t('browsers.proxy_deleted_msg'),
+        tracking: { action: 'removeProxy', view: 'ProxiesPanel' },
+      });
+      return res.ok;
+    },
+    cancelText: $t('common.cancel'),
+    confirmText: $t('common.delete'),
+    content: $t('browsers.proxy_delete_confirm_desc'),
+    icon: 'warning',
+    title: $t('browsers.proxy_delete_confirm_title'),
+  }).catch(() => {});
 }
 </script>
 
@@ -347,24 +335,5 @@ async function confirmDelete() {
         </TableBody>
       </Table>
     </div>
-
-    <AlertDialog v-model:open="deleteDialogOpen">
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>
-            {{ $t('browsers.proxy_delete_confirm_title') }}
-          </AlertDialogTitle>
-          <AlertDialogDescription>
-            {{ $t('browsers.proxy_delete_confirm_desc') }}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>{{ $t('common.cancel') }}</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" @click="confirmDelete">
-            {{ $t('common.delete') }}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
   </Card>
 </template>

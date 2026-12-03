@@ -3,7 +3,7 @@ import type { Workspace, WorkspaceStatus } from '#/api/core/workspace';
 import { computed, ref } from 'vue';
 
 import { WORKSPACE_STATUS } from '@operon/constants';
-import { createOperonClient } from '@operon/sdk';
+import { createKernelDaemonClient } from '@operon/kernel';
 import { useAccessStore } from '@operon/stores';
 
 import { toast } from '@operon-core/shadcn-ui';
@@ -18,7 +18,7 @@ import {
   setActiveWorkspaceId,
   updateWorkspace as updateCloudWorkspace,
 } from '#/api/core/workspace';
-import { getDaemonToken } from '#/kernel/daemon-token';
+import { localDaemonFetch } from '#/kernel/local-daemon-fetch';
 import { $t } from '#/locales';
 import { captureError, setBugsinkTag } from '#/utils/bugsink';
 
@@ -82,12 +82,18 @@ export function normalizeSlug(raw: string): string {
     .replaceAll(/^-+|-+$/g, '');
 }
 
+function createSilentDaemonClient() {
+  return createKernelDaemonClient({
+    daemonPort: 8765,
+    localDaemonFetch: (endpoint, options) =>
+      localDaemonFetch(endpoint, { ...options, silent: true }),
+  });
+}
+
 async function syncDaemonWorkspace(targetId: string) {
   if (typeof fetch === 'undefined') return;
   try {
-    await createOperonClient({ token: getDaemonToken }).system.switchWorkspace(
-      targetId,
-    );
+    await createSilentDaemonClient().system.switchWorkspace(targetId);
   } catch {
     // Daemon may be offline in web preview; non-blocking
   }
@@ -220,9 +226,6 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       saveLocalWorkspaces(next);
       workspaces.value = next;
       setWorkspace(localWorkspace.id, false);
-      toast.success(
-        $t('page.workspace.create_success', { name: localWorkspace.name }),
-      );
       return localWorkspace;
     }
 
@@ -236,15 +239,8 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       if (created?.id) {
         workspaces.value = [created, ...workspaces.value];
         setWorkspace(created.id, true);
-        toast.success(
-          $t('page.workspace.create_success', { name: created.name }),
-        );
       }
       return created;
-    } catch (error: any) {
-      captureError(error, { action: 'createWorkspace', slug: cleanSlug });
-      toast.error(error?.message || $t('page.workspace.create_failed'));
-      throw error;
     } finally {
       isLoading.value = false;
     }
@@ -294,9 +290,6 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       ) {
         ensureValidActiveWorkspace();
       }
-      toast.success(
-        $t('page.workspace.update_success', { name: updated.name }),
-      );
       return updated;
     }
 
@@ -318,14 +311,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       ) {
         ensureValidActiveWorkspace();
       }
-      toast.success(
-        $t('page.workspace.update_success', { name: updated.name }),
-      );
       return updated;
-    } catch (error: any) {
-      captureError(error, { action: 'updateWorkspace', id });
-      toast.error(error?.message || $t('page.workspace.update_failed'));
-      throw error;
     } finally {
       isLoading.value = false;
     }
@@ -333,9 +319,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
 
   async function deleteWorkspace(id: string) {
     if (id === LOCAL_DEFAULT_WORKSPACE_ID) {
-      const err = new Error($t('page.workspace.cannot_delete_default'));
-      toast.error(err.message);
-      throw err;
+      throw new Error($t('page.workspace.cannot_delete_default'));
     }
 
     const existing = workspaces.value.find((t) => t.id === id);
@@ -344,9 +328,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     }
 
     if (workspaces.value.length <= 1) {
-      const err = new Error($t('page.workspace.cannot_delete_last'));
-      toast.error(err.message);
-      throw err;
+      throw new Error($t('page.workspace.cannot_delete_last'));
     }
 
     // Check daemon for active or owned browser profiles under this workspace
@@ -354,9 +336,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     let runningCount = 0;
     if (typeof fetch !== 'undefined') {
       try {
-        const rows = await createOperonClient({
-          token: getDaemonToken,
-        }).browsers.list({
+        const rows = await createSilentDaemonClient().browsers.list({
           scope: 'workspace',
           workspaceId: id,
         });
@@ -370,13 +350,11 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     }
 
     if (runningCount > 0) {
-      const err = new Error(
+      throw new Error(
         $t('page.workspace.running_browsers_block', {
           count: runningCount,
         }),
       );
-      toast.error(err.message);
-      throw err;
     }
 
     const accessStore = useAccessStore();
@@ -384,10 +362,6 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       try {
         isLoading.value = true;
         await deleteCloudWorkspace(id);
-      } catch (error: any) {
-        captureError(error, { action: 'deleteWorkspace', id });
-        toast.error(error?.message || $t('page.workspace.delete_failed'));
-        throw error;
       } finally {
         isLoading.value = false;
       }
@@ -409,9 +383,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
 
     if (ownedBrowserIds.length > 0 && typeof fetch !== 'undefined') {
       try {
-        await createOperonClient({
-          token: getDaemonToken,
-        }).browsers.batchDelete({
+        await createSilentDaemonClient().browsers.batchDelete({
           force: false,
           ids: ownedBrowserIds,
         });
@@ -419,8 +391,6 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         // Non-blocking if daemon went offline mid-request
       }
     }
-
-    toast.success($t('page.workspace.delete_success', { name: existing.name }));
   }
 
   function $reset() {

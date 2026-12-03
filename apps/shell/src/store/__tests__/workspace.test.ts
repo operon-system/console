@@ -135,6 +135,8 @@ describe('useWorkspaceStore Pinia store TDD suite', () => {
       name: 'Temp Workspace',
       slug: 'temp-workspace',
     });
+    // Flush background switchWorkspace sync queued by createWorkspace before stubbing fetch
+    await new Promise((resolve) => setTimeout(resolve, 0));
 
     const fetchMock = vi.spyOn(globalThis, 'fetch');
     fetchMock.mockResolvedValueOnce({

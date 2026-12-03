@@ -3,8 +3,13 @@ import type { Task, TaskDraft } from '../tasks/data/schema';
 
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
-import { DataTable, downloadCsv, downloadJson } from '@operon/common-ui';
-import { useKernel } from '@operon/kernel';
+import {
+  DataTable,
+  downloadCsv,
+  downloadJson,
+  useAsyncAction,
+  useClipboard,
+} from '@operon/common-ui';
 
 import {
   AlertDialog,
@@ -20,6 +25,7 @@ import {
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
+  toast,
 } from '@operon-core/shadcn-ui';
 
 import {
@@ -37,11 +43,9 @@ import TasksTableToolbar from '../tasks/components/tasks-table-toolbar.vue';
 
 defineOptions({ name: 'TasksOverviewView' });
 
-const kernel = useKernel();
 const store = useTasksStore();
-
-const copiedId = ref<null | string>(null);
-let copyTimer: ReturnType<typeof setTimeout> | undefined;
+const { execute } = useAsyncAction();
+const { copiedField: copiedId, copyToClipboard } = useClipboard();
 
 const favoritesOnly = ref(false);
 const visibleTasks = computed(() =>
@@ -72,17 +76,7 @@ function openInspectSheet(task: Task) {
 }
 
 async function copyTaskId(id: string) {
-  try {
-    await navigator.clipboard.writeText(id);
-  } catch {
-    // Clipboard unavailable in restricted contexts
-  }
-  copiedId.value = id;
-  clearTimeout(copyTimer);
-  copyTimer = setTimeout(() => {
-    copiedId.value = null;
-  }, 1500);
-  kernel.events.notify('info', $t('tasks.toast_copied_id', { id }));
+  await copyToClipboard(id, id);
 }
 
 function handleExportCsv(rows: Task[]) {
@@ -91,18 +85,12 @@ function handleExportCsv(rows: Task[]) {
     filename: 'operon-tasks.csv',
     rows,
   });
-  kernel.events.notify(
-    'success',
-    $t('tasks.toast_exported_csv', { count: rows.length }),
-  );
+  toast.success($t('tasks.toast_exported_csv', { count: rows.length }));
 }
 
 function handleExportJson(rows: Task[]) {
   downloadJson('operon-tasks.json', rows);
-  kernel.events.notify(
-    'success',
-    $t('tasks.toast_exported_json', { count: rows.length }),
-  );
+  toast.success($t('tasks.toast_exported_json', { count: rows.length }));
 }
 
 onMounted(() => {
@@ -113,7 +101,6 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
-  clearTimeout(copyTimer);
   store.unsubscribeEvents();
 });
 
@@ -135,20 +122,15 @@ const deleting = ref(false);
 
 async function runWithTaskToast<T>(
   action: () => Promise<T>,
-  onSuccess: (res: T) => null | { message: string; type?: 'info' | 'success' },
+  onSuccess: (res: T) => null | { message: string },
   fallbackErrorKey: string,
 ): Promise<boolean> {
-  try {
-    const res = await action();
-    const toastMeta = onSuccess(res);
-    if (toastMeta) {
-      kernel.events.notify(toastMeta.type ?? 'success', toastMeta.message);
-    }
-    return true;
-  } catch (error: any) {
-    kernel.events.notify('error', error?.message || $t(fallbackErrorKey));
-    return false;
-  }
+  const result = await execute(action, {
+    errorFallback: $t(fallbackErrorKey),
+    success: (res) => onSuccess(res)?.message ?? '',
+    tracking: { action: fallbackErrorKey, view: 'TasksOverview' },
+  });
+  return result.ok;
 }
 
 async function handleCreate(draft: TaskDraft) {
@@ -215,7 +197,6 @@ async function confirmDeleteTasks() {
           message: isSingle
             ? $t('tasks.toast_deleted', { id: target.ids[0] ?? '' })
             : $t('tasks.toast_bulk_deleted', { count: deleted }),
-          type: 'info',
         };
       },
       isSingle ? 'tasks.toast_delete_failed' : 'tasks.toast_deletes_failed',
@@ -230,7 +211,7 @@ async function confirmDeleteTasks() {
 async function handleReset() {
   await runWithTaskToast(
     () => store.syncFromDaemon(),
-    () => ({ message: $t('tasks.toast_reset_synced'), type: 'info' }),
+    () => ({ message: $t('tasks.toast_reset_synced') }),
     'common.error',
   );
 }
@@ -256,7 +237,6 @@ const columns = createTaskColumns(
           message: pinned
             ? $t('tasks.toast_pinned', { id })
             : $t('tasks.toast_unpinned', { id }),
-          type: 'info',
         }),
         'tasks.toast_favorite_failed',
       );

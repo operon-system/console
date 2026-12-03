@@ -3,7 +3,7 @@ import type { BrowserProfileRecord } from '../../api/browsers';
 
 import { ref, watch } from 'vue';
 
-import { useKernel } from '@operon/kernel';
+import { useAsyncAction, useClipboard } from '@operon/common-ui';
 
 import {
   Button,
@@ -37,13 +37,13 @@ const props = defineProps<{
 
 const open = defineModel<boolean>('open', { default: false });
 
-const kernel = useKernel();
 const store = useBrowsersStore();
+const { copyToClipboard } = useClipboard();
+const { execute: executeExport, isLoading: exporting } = useAsyncAction();
+const { execute: executeImport, isLoading: importing } = useAsyncAction();
 
 const format = ref<'json' | 'netscape'>('json');
 const content = ref('');
-const exporting = ref(false);
-const importing = ref(false);
 
 watch(open, (v) => {
   if (v) {
@@ -52,59 +52,46 @@ watch(open, (v) => {
 });
 
 async function handleExport() {
-  if (!props.profile) return;
-  exporting.value = true;
-  try {
-    const res = await store.exportCookies(props.profile.id, format.value);
-    content.value = res.content;
-    kernel.events.notify(
-      'success',
-      $t('browsers.cookies_exported_msg', { count: res.count }),
-    );
-  } catch (error: any) {
-    kernel.events.notify(
-      'error',
-      error?.message || $t('browsers.browser_action_failed'),
-    );
-  } finally {
-    exporting.value = false;
+  const profile = props.profile;
+  if (!profile) return;
+  const result = await executeExport(
+    () => store.exportCookies(profile.id, format.value),
+    {
+      errorFallback: $t('browsers.browser_action_failed'),
+      success: (res) =>
+        $t('browsers.cookies_exported_msg', { count: res.count }),
+      tracking: { action: 'exportCookies', view: 'CookiesDialog' },
+    },
+  );
+  if (result.ok) {
+    content.value = result.data.content;
   }
 }
 
 async function handleImport() {
-  if (!props.profile || !content.value.trim()) return;
-  importing.value = true;
-  try {
-    const res = await store.importCookies(props.profile.id, {
-      content: content.value,
-      format: format.value,
-    });
-    kernel.events.notify(
-      'success',
-      $t('browsers.cookies_imported_msg', { count: res.imported }),
-    );
+  const profile = props.profile;
+  if (!profile || !content.value.trim()) return;
+  const result = await executeImport(
+    () =>
+      store.importCookies(profile.id, {
+        content: content.value,
+        format: format.value,
+      }),
+    {
+      errorFallback: $t('browsers.browser_action_failed'),
+      success: (res) =>
+        $t('browsers.cookies_imported_msg', { count: res.imported }),
+      tracking: { action: 'importCookies', view: 'CookiesDialog' },
+    },
+  );
+  if (result.ok) {
     open.value = false;
-  } catch (error: any) {
-    kernel.events.notify(
-      'error',
-      error?.message || $t('browsers.browser_action_failed'),
-    );
-  } finally {
-    importing.value = false;
   }
 }
 
 async function handleCopy() {
   if (!content.value) return;
-  try {
-    await navigator.clipboard.writeText(content.value);
-    kernel.events.notify('success', $t('common.copied'));
-  } catch (error: any) {
-    kernel.events.notify(
-      'error',
-      error?.message || $t('browsers.browser_action_failed'),
-    );
-  }
+  await copyToClipboard(content.value, $t('browsers.cookies_title', { name: props.profile?.name || '' }));
 }
 </script>
 
