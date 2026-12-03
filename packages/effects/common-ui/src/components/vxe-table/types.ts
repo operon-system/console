@@ -10,7 +10,6 @@ export type VxeTableDensity = 'comfortable' | 'compact' | 'normal';
 
 export type ShadcnVxeRendererName =
   | 'ShadcnBadge'
-  | 'ShadcnButton'
   | 'ShadcnInput'
   | 'ShadcnRowActions'
   | 'ShadcnSelect'

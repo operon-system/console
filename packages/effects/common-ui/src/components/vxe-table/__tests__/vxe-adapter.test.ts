@@ -1,7 +1,7 @@
 import type { VNode } from 'vue';
 
 import { flushPromises, mount } from '@vue/test-utils';
-import { createApp, h, isVNode, nextTick } from 'vue';
+import { createApp, defineComponent, h, isVNode, nextTick, ref } from 'vue';
 
 import { describe, expect, it, vi } from 'vitest';
 import { VxeUI } from 'vxe-pc-ui';
@@ -13,6 +13,8 @@ import {
   setupOperonVxeTable,
   syncOperonVxeLocale,
   syncOperonVxeTheme,
+  useOperonVxeTable,
+  useVxeContextMenu,
 } from '..';
 
 function firstVNode(nodes: unknown): undefined | VNode {
@@ -30,7 +32,7 @@ describe('operon vxe-table shadcn-vue adapter', () => {
       'ShadcnSelect',
       'ShadcnSwitch',
       'ShadcnBadge',
-      'ShadcnButton',
+      'ShadcnRowActions',
     ];
 
     for (const name of expectedRenderers) {
@@ -96,12 +98,11 @@ describe('operon vxe-table shadcn-vue adapter', () => {
     outsideButton.remove();
   });
 
-  it('updates row values through ShadcnInput and ShadcnSelect renderers and emits button events', () => {
+  it('updates row values through ShadcnInput and ShadcnSelect renderers', () => {
     const app = createApp({ template: '<div />' });
     setupOperonVxeTable(app);
 
     const onInputChange = vi.fn();
-    const onButtonClick = vi.fn();
 
     const row: Record<string, any> = {
       concurrency: 10,
@@ -161,19 +162,6 @@ describe('operon vxe-table shadcn-vue adapter', () => {
     const selectVNode = firstVNode(selectNodes);
     selectVNode?.props?.['onUpdate:modelValue']?.('eu-west');
     expect(row.region).toBe('eu-west');
-
-    const buttonRenderer = VxeUI.renderer.get('ShadcnButton');
-    const buttonNodes = buttonRenderer?.renderTableDefault?.(
-      {
-        events: { click: onButtonClick },
-        name: 'ShadcnButton',
-        props: { label: 'Remove' },
-      } as never,
-      { column: { field: 'actions' }, row } as never,
-    );
-    const buttonVNode = firstVNode(buttonNodes);
-    buttonVNode?.props?.onClick?.(new MouseEvent('click'));
-    expect(onButtonClick).toHaveBeenCalledTimes(1);
   });
 
   it('mounts OperonVxeGrid with toolbar and pagination slots', async () => {
@@ -260,5 +248,154 @@ describe('operon vxe-table shadcn-vue adapter', () => {
     expect(grid?.getTableData().fullData).toEqual([
       expect.objectContaining({ id: '1', name: 'Node 1' }),
     ]);
+  });
+
+  it('drops stale loadMore/loadPage responses and emits keydownEnd only for Delete/Backspace', async () => {
+    let resolvePage2!: (value: {
+      items: { id: string }[];
+      total: number;
+    }) => void;
+    const fetchPage = vi.fn(({ keyword, page }) => {
+      if (keyword === 'fresh') {
+        return Promise.resolve({ items: [{ id: 'fresh-1' }], total: 1 });
+      }
+      if (page === 2) {
+        return new Promise<{ items: { id: string }[]; total: number }>(
+          (resolve) => {
+            resolvePage2 = resolve;
+          },
+        );
+      }
+      return Promise.resolve({ items: [{ id: 'init-1' }], total: 2 });
+    });
+
+    const onKeydownEnd = vi.fn();
+    let table!: ReturnType<typeof useOperonVxeTable<{ id: string }>>;
+
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          const gridRef = ref(null);
+          table = useOperonVxeTable({
+            autoFetch: false,
+            columns: [{ field: 'id', title: 'ID' }],
+            createGridOptions: ({ data }) => ({
+              columns: [{ field: 'id', title: 'ID' }],
+              data,
+              rowConfig: { keyField: 'id' },
+            }),
+            defaultPageSize: 1,
+            fetchPage,
+            gridRef,
+          });
+          return () =>
+            h(OperonVxeGrid, {
+              onKeydownEnd,
+              options: table.gridOptions.value as never,
+              ref: gridRef,
+            });
+        },
+      }),
+      {
+        global: {
+          plugins: [{ install: (testApp) => setupOperonVxeTable(testApp) }],
+        },
+      },
+    );
+
+    await table.loadPage();
+    expect(table.gridOptions.value.data).toEqual([{ id: 'init-1' }]);
+
+    const loadMorePromise = table.loadMore();
+    table.setSearchQuery('fresh');
+    await flushPromises();
+    expect(table.gridOptions.value.data).toEqual([{ id: 'fresh-1' }]);
+
+    resolvePage2({ items: [{ id: 'stale-2' }], total: 2 });
+    await loadMorePromise;
+    expect(table.gridOptions.value.data).toEqual([{ id: 'fresh-1' }]);
+
+    const vxeGrid = wrapper.findComponent({ name: 'VxeGrid' });
+    vxeGrid.vm.$emit('keydown-end', {
+      $event: new KeyboardEvent('keydown', { key: 'ArrowDown' }),
+    });
+    expect(onKeydownEnd).not.toHaveBeenCalled();
+    vxeGrid.vm.$emit('keydown-end', {
+      $event: new KeyboardEvent('keydown', { key: 'Delete' }),
+    });
+    expect(onKeydownEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it('injects row actions into context menu via useVxeContextMenu when enabled', () => {
+    const onSave = vi.fn();
+    const onDisabled = vi.fn();
+    const onHidden = vi.fn();
+
+    const ctx = useVxeContextMenu<{ id: string }>({
+      resolveActions: () => [
+        {
+          id: 'ops',
+          items: [
+            { id: 'save', label: 'Save row', onSelect: onSave },
+            {
+              disabled: true,
+              id: 'revert',
+              label: 'Revert row',
+              onSelect: onDisabled,
+            },
+            { hidden: true, id: 'secret', label: 'Hidden', onSelect: onHidden },
+          ],
+        },
+        {
+          id: 'empty-group',
+          items: [
+            { hidden: true, id: 'skip', label: 'Skip', onSelect: onHidden },
+          ],
+        },
+      ],
+    });
+
+    expect(ctx.enabled.value).toBe(false);
+    expect(ctx.menuConfig.value.enabled).toBe(false);
+
+    ctx.toggle();
+    expect(ctx.enabled.value).toBe(true);
+    expect(ctx.menuConfig.value).toMatchObject({
+      className: 'operon-vxe-context-menu',
+      enabled: true,
+      transfer: true,
+    });
+
+    const menuOptions = ctx.menuConfig.value.body?.options ?? [];
+    expect(
+      ctx.menuConfig.value.visibleMethod?.({
+        $table: {} as never,
+        columns: [],
+        options: menuOptions,
+        row: { id: '1' },
+        type: 'header',
+      }),
+    ).toBe(false);
+
+    const visible = ctx.menuConfig.value.visibleMethod?.({
+      $table: {} as never,
+      columns: [],
+      options: menuOptions,
+      row: { id: '1' },
+      type: 'body',
+    });
+    expect(visible).toBe(true);
+    expect(menuOptions).toEqual([
+      [
+        { code: 'save', disabled: false, name: 'Save row', visible: true },
+        { code: 'revert', disabled: true, name: 'Revert row', visible: true },
+      ],
+    ]);
+
+    ctx.onMenuClick({ menu: { code: 'revert' } } as never);
+    expect(onDisabled).not.toHaveBeenCalled();
+
+    ctx.onMenuClick({ menu: { code: 'save' } } as never);
+    expect(onSave).toHaveBeenCalledTimes(1);
   });
 });

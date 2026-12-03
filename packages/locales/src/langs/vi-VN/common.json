@@ -173,7 +173,8 @@
     "resetColumns": "Đặt lại cột",
     "importCsv": "Nhập CSV",
     "exportCsv": "Xuất CSV",
-    "infiniteScroll": "Cuộn vô hạn"
+    "infiniteScroll": "Cuộn vô hạn",
+    "contextMenu": "Menu chuột phải"
   },
   "csv": {
     "chooseFile": "Chọn file .csv",

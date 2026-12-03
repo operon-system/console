@@ -7,7 +7,6 @@ import { h } from 'vue';
 
 import {
   Badge,
-  Button,
   Input,
   Select,
   SelectContent,
@@ -43,6 +42,12 @@ function resolveOptionLabel(
 ): string {
   const key = value === undefined || value === null ? '' : String(value);
   return options.find((opt) => opt.value === key)?.label ?? key;
+}
+
+function coerceEditorValue(next: string, isNumeric: boolean): number | string {
+  return isNumeric && next.trim() !== '' && Number.isFinite(Number(next))
+    ? Number(next)
+    : next;
 }
 
 function renderShadcnInput(
@@ -109,7 +114,7 @@ function renderShadcnSelect(
 
 /**
  * Registers shadcn-vue primitives into VxeUI.renderer so VxeGrid schemas can reference
- * ShadcnInput, ShadcnSelect, ShadcnSwitch, ShadcnBadge, and ShadcnButton declaratively.
+ * ShadcnInput, ShadcnSelect, ShadcnSwitch, ShadcnBadge, and ShadcnRowActions declaratively.
  */
 export function registerShadcnVxeRenderers(): void {
   if (renderersRegistered) {
@@ -130,12 +135,10 @@ export function registerShadcnVxeRenderers(): void {
         renderShadcnInput(
           String(val),
           (next) => {
-            const isNumeric = renderOpts.props?.type === 'number';
-            const parsed =
-              isNumeric && next.trim() !== '' && Number.isFinite(Number(next))
-                ? Number(next)
-                : next;
-            row[column.field] = parsed;
+            row[column.field] = coerceEditorValue(
+              next,
+              renderOpts.props?.type === 'number',
+            );
             renderOpts.events?.change?.(params);
           },
           renderOpts.props,
@@ -178,12 +181,10 @@ export function registerShadcnVxeRenderers(): void {
           val,
           options,
           (next) => {
-            const isNumeric = renderOpts.props?.type === 'number';
-            const parsed =
-              isNumeric && next.trim() !== '' && Number.isFinite(Number(next))
-                ? Number(next)
-                : next;
-            row[column.field] = parsed;
+            row[column.field] = coerceEditorValue(
+              next,
+              renderOpts.props?.type === 'number',
+            );
             renderOpts.events?.change?.(params);
           },
           renderOpts.props,
@@ -239,28 +240,6 @@ export function registerShadcnVxeRenderers(): void {
       const variant =
         variantMap[raw] ?? renderOpts.props?.variant ?? 'secondary';
       return [h(Badge, { variant }, { default: () => labelMap[raw] ?? raw })];
-    },
-  });
-
-  VxeUI.renderer.add('ShadcnButton', {
-    renderTableDefault(renderOpts, params) {
-      const { column, row } = params;
-      const label =
-        renderOpts.props?.label ?? String(row?.[column.field] ?? '');
-      return [
-        h(
-          Button,
-          {
-            size: 'sm',
-            variant: renderOpts.props?.variant ?? 'outline',
-            onClick: (event: MouseEvent) => {
-              event.stopPropagation();
-              renderOpts.events?.click?.(params, event);
-            },
-          },
-          { default: () => label },
-        ),
-      ];
     },
   });
 

@@ -23,7 +23,13 @@ export type {
 export {
   useOperonVxeTable,
   type UseOperonVxeTableOptions,
+  type VxeBulkActionContext,
   type VxeColumnToggleConfig,
   type VxePageFetchParams,
   type VxePageFetchResult,
+  type VxeRowActionContext,
 } from './use-operon-vxe-table';
+export {
+  useVxeContextMenu,
+  type UseVxeContextMenuOptions,
+} from './use-vxe-context-menu';

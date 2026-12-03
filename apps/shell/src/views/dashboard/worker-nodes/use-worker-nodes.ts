@@ -18,6 +18,7 @@ import { createWorkerNodesMockApi } from './mock-api';
 import {
   createWorkerNodesBulkActions,
   createWorkerNodesGridOptions,
+  createWorkerNodesRowActions,
 } from './schema';
 
 const WORKER_NODES_STORAGE_KEY = 'operon:vxe-table:worker-nodes';
@@ -97,6 +98,11 @@ export function useWorkerNodes(
       }),
     filterFields,
     gridRef,
+    resolveRowActions: (ctx) =>
+      createWorkerNodesRowActions({
+        ...ctx,
+        t: (key) => $t(key),
+      }),
     saveBatch: (dirtyRows) => mockApi.saveBatch(dirtyRows),
     saveRow: (row) => mockApi.saveRow(row),
     storageKey: options?.storageKey ?? WORKER_NODES_STORAGE_KEY,

@@ -28,6 +28,7 @@ const {
   bulkActions,
   clearAllFilters,
   clearFilterField,
+  contextMenuEnabled,
   currentPage,
   density,
   dirtyCount,
@@ -39,13 +40,14 @@ const {
   hasExtraFilters,
   infiniteScroll,
   loading,
-  loadPage,
   maximized,
   onCellChange,
   onCheckboxChange,
   onEditClosed,
+  onMenuClick,
   onScrollBoundary,
   pageSize,
+  refresh,
   resetColumns,
   saveChanges,
   saving,
@@ -57,6 +59,7 @@ const {
   setPageSize,
   setSearchQuery,
   toggleColumn,
+  toggleContextMenu,
   toggleFilter,
   toggleInfiniteScroll,
   toggleMaximize,
@@ -74,6 +77,7 @@ const {
       @checkbox-change="onCheckboxChange"
       @edit-closed="onEditClosed"
       @keydown-end="onCellChange"
+      @menu-click="onMenuClick"
       @scroll-boundary="onScrollBoundary"
     >
       <template #toolbar>
@@ -81,6 +85,7 @@ const {
           :bulk-actions="bulkActions"
           :bulk-label="$t('page.workerNodes.columns.actions')"
           :columns="toolbarColumns"
+          :context-menu-enabled="contextMenuEnabled"
           :density="density"
           :facet-counts="facetCounts"
           :filter-fields="filterFields"
@@ -89,7 +94,8 @@ const {
           :loading="loading"
           :maximized="maximized"
           :on-export-csv="exportCsv"
-          :on-refresh="loadPage"
+          :on-refresh="refresh"
+          :on-toggle-context-menu="toggleContextMenu"
           :on-toggle-infinite-scroll="toggleInfiniteScroll"
           :on-toggle-maximize="toggleMaximize"
           :search-placeholder="$t('page.workerNodes.placeholders.keyword')"

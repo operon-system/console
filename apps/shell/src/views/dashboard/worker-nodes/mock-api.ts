@@ -71,15 +71,7 @@ function buildFacetMap<T extends string>(
 }
 
 function cloneRow(row: WorkerNodeRow): WorkerNodeRow {
-  return {
-    concurrency: row.concurrency,
-    enabled: row.enabled,
-    id: row.id,
-    name: row.name,
-    region: row.region,
-    tier: row.tier,
-    updatedAt: row.updatedAt,
-  };
+  return { ...row };
 }
 
 function delay(ms: number): Promise<void> {

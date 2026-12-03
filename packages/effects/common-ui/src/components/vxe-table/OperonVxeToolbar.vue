@@ -40,6 +40,7 @@ import {
   List,
   Maximize2,
   Minimize2,
+  MousePointerClick,
   RefreshCw,
   Rows3,
   Search,
@@ -53,6 +54,7 @@ interface OperonVxeToolbarProps {
   bulkActions?: TableRowActionGroup[];
   bulkLabel?: string;
   columns?: VxeShadcnColumnOption[];
+  contextMenuEnabled?: boolean;
   density?: VxeTableDensity;
   facetCounts?: Record<string, Map<string, number>>;
   filterFields?: TableFilterField[];
@@ -62,6 +64,7 @@ interface OperonVxeToolbarProps {
   maximized?: boolean;
   onExportCsv?: () => void;
   onRefresh?: () => void;
+  onToggleContextMenu?: () => void;
   onToggleInfiniteScroll?: () => void;
   onToggleMaximize?: () => void;
   searchPlaceholder?: string;
@@ -76,6 +79,7 @@ const props = withDefaults(defineProps<OperonVxeToolbarProps>(), {
   bulkActions: () => [],
   bulkLabel: '',
   columns: () => [],
+  contextMenuEnabled: false,
   density: 'normal',
   facetCounts: undefined,
   filterFields: () => [],
@@ -85,6 +89,7 @@ const props = withDefaults(defineProps<OperonVxeToolbarProps>(), {
   maximized: false,
   onExportCsv: undefined,
   onRefresh: undefined,
+  onToggleContextMenu: undefined,
   onToggleInfiniteScroll: undefined,
   onToggleMaximize: undefined,
   searchPlaceholder: '',
@@ -322,6 +327,24 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
             </DropdownMenuRadioGroup>
           </DropdownMenuContent>
         </DropdownMenu>
+
+        <Button
+          v-if="onToggleContextMenu"
+          variant="outline"
+          size="icon-sm"
+          data-testid="vxe-toolbar-context-menu"
+          :class="
+            contextMenuEnabled
+              ? 'border-border bg-accent text-foreground'
+              : 'text-muted-foreground hover:text-foreground'
+          "
+          :aria-label="$t('common.table.contextMenu')"
+          :aria-pressed="contextMenuEnabled"
+          :title="$t('common.table.contextMenu')"
+          @click="onToggleContextMenu()"
+        >
+          <MousePointerClick />
+        </Button>
 
         <Button
           v-if="onToggleInfiniteScroll"

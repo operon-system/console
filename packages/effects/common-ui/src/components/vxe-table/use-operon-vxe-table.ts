@@ -13,6 +13,7 @@ import type {
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
 
 import { getNextFacetFilterValues } from '../table-filter';
+import { useVxeContextMenu } from './use-vxe-context-menu';
 
 export interface VxeColumnToggleConfig {
   field: string;
@@ -34,9 +35,20 @@ export interface VxePageFetchResult<TRow> {
 
 interface PersistedVxeState {
   columnVisibility?: Record<string, boolean>;
+  contextMenu?: boolean;
   density?: VxeTableDensity;
   infiniteScroll?: boolean;
   pageSize?: number;
+}
+
+export interface VxeRowActionContext<
+  TRow extends Record<string, any> = Record<string, any>,
+> {
+  isRowDirty: (row: TRow) => boolean;
+  onDeleteRow: (row: TRow) => void;
+  onRevertRow: (row: TRow) => void;
+  onSaveRow: (row: TRow) => void;
+  row: TRow;
 }
 
 export interface VxeBulkActionContext<
@@ -67,6 +79,7 @@ export interface UseOperonVxeTableOptions<
     onRevertRow: (row: TRow) => void;
     onSaveRow: (row: TRow) => void;
   }) => VxeGridProps<TRow>;
+  defaultContextMenu?: boolean;
   defaultDensity?: VxeTableDensity;
   defaultInfiniteScroll?: boolean;
   defaultPageSize?: number;
@@ -76,6 +89,7 @@ export interface UseOperonVxeTableOptions<
   fetchPage: (params: VxePageFetchParams) => Promise<VxePageFetchResult<TRow>>;
   filterFields?: ComputedRef<TableFilterField[]> | TableFilterField[];
   gridRef: Ref<null | OperonVxeGridExpose<TRow>>;
+  resolveRowActions?: (ctx: VxeRowActionContext<TRow>) => TableRowActionGroup[];
   rowKey?: keyof TRow & string;
   saveBatch?: (rows: TRow[]) => Promise<TRow[]>;
   saveRow?: (row: TRow) => Promise<TRow>;
@@ -123,6 +137,7 @@ export function useOperonVxeTable<
   const loadingMore = ref(false);
   const saving = ref(false);
   const maximized = ref(false);
+  let fetchSeq = 0;
   const infiniteScroll = ref(
     savedState?.infiniteScroll ?? options.defaultInfiniteScroll ?? true,
   );
@@ -158,14 +173,40 @@ export function useOperonVxeTable<
   );
 
   const dirtyCount = computed(() => dirtyRowKeys.value.size);
-  const loadedCount = computed(() => rows.value.length);
   const selectedCount = computed(() => selectedRows.value.length);
 
+  const contextMenu = useVxeContextMenu<TRow>({
+    enabled: savedState?.contextMenu ?? options.defaultContextMenu ?? false,
+    resolveActions: (row) =>
+      options.resolveRowActions
+        ? options.resolveRowActions({
+            isRowDirty,
+            onDeleteRow: (target) => void handleDeleteRow(target),
+            onRevertRow: (target) => void handleRevertRow(target),
+            onSaveRow: (target) => void handleSaveRow(target),
+            row,
+          })
+        : [],
+  });
+
   watch(
-    [density, infiniteScroll, pageSize, () => ({ ...columnVisibility })],
-    ([nextDensity, nextInfiniteScroll, nextPageSize, nextVisibility]) => {
+    [
+      contextMenu.enabled,
+      density,
+      infiniteScroll,
+      pageSize,
+      () => ({ ...columnVisibility }),
+    ],
+    ([
+      nextContextMenu,
+      nextDensity,
+      nextInfiniteScroll,
+      nextPageSize,
+      nextVisibility,
+    ]) => {
       writePersistedVxeState(options.storageKey, {
         columnVisibility: nextVisibility,
+        contextMenu: nextContextMenu,
         density: nextDensity,
         infiniteScroll: nextInfiniteScroll,
         pageSize: nextPageSize,
@@ -234,7 +275,9 @@ export function useOperonVxeTable<
   }
 
   async function loadPage() {
+    const seq = ++fetchSeq;
     loading.value = true;
+    loadingMore.value = false;
     try {
       const result = await options.fetchPage({
         filters: { ...selectedFilters },
@@ -242,12 +285,18 @@ export function useOperonVxeTable<
         page: currentPage.value,
         pageSize: pageSize.value,
       });
+      if (seq !== fetchSeq) {
+        return;
+      }
       rows.value = result.items;
       totalRows.value = result.total;
       if (result.facetCounts) {
         facetCounts.value = result.facetCounts;
       }
       await nextTick();
+      if (seq !== fetchSeq) {
+        return;
+      }
       const grid = options.gridRef.value?.getGrid();
       if (grid) {
         await grid.reloadData(result.items);
@@ -256,8 +305,17 @@ export function useOperonVxeTable<
       selectedRows.value = [];
       syncDirtyState();
     } finally {
-      loading.value = false;
+      if (seq === fetchSeq) {
+        loading.value = false;
+      }
     }
+  }
+
+  function refresh() {
+    if (infiniteScroll.value) {
+      currentPage.value = 1;
+    }
+    return loadPage();
   }
 
   function onCellChange() {
@@ -361,6 +419,10 @@ export function useOperonVxeTable<
     if (!options.saveBatch || !grid || targets.length === 0) {
       return false;
     }
+    const errMap = await grid.validate(targets);
+    if (errMap) {
+      return false;
+    }
     saving.value = true;
     try {
       const updatedTargets = targets.map((row) => updater(row));
@@ -411,6 +473,7 @@ export function useOperonVxeTable<
     ) {
       return;
     }
+    const seq = fetchSeq;
     loadingMore.value = true;
     const nextPage = currentPage.value + 1;
     try {
@@ -420,6 +483,9 @@ export function useOperonVxeTable<
         page: nextPage,
         pageSize: pageSize.value,
       });
+      if (seq !== fetchSeq) {
+        return;
+      }
       if (result.items.length === 0) {
         totalRows.value = rows.value.length;
         return;
@@ -436,14 +502,15 @@ export function useOperonVxeTable<
       ];
       rows.value = merged;
       await nextTick();
-      const grid = options.gridRef.value?.getGrid();
-      if (grid) {
-        await grid.loadData(merged);
+      if (seq !== fetchSeq) {
+        return;
       }
       syncDirtyState();
       syncSelection();
     } finally {
-      loadingMore.value = false;
+      if (seq === fetchSeq) {
+        loadingMore.value = false;
+      }
     }
   }
 
@@ -550,8 +617,8 @@ export function useOperonVxeTable<
     });
   }
 
-  const gridOptions = computed(() =>
-    options.createGridOptions({
+  const gridOptions = computed(() => {
+    const baseOptions = options.createGridOptions({
       data: rows.value,
       density: density.value,
       isRowDirty,
@@ -560,8 +627,15 @@ export function useOperonVxeTable<
       onDeleteRow: (row) => void handleDeleteRow(row),
       onRevertRow: (row) => void handleRevertRow(row),
       onSaveRow: (row) => void handleSaveRow(row),
-    }),
-  );
+    });
+    if (!options.resolveRowActions) {
+      return baseOptions;
+    }
+    return {
+      ...baseOptions,
+      menuConfig: baseOptions.menuConfig ?? contextMenu.menuConfig.value,
+    };
+  });
 
   const bulkActions = computed<TableRowActionGroup[]>(() => {
     const src = options.bulkActions;
@@ -586,6 +660,7 @@ export function useOperonVxeTable<
     clearFilterField,
     clearSelection,
     columnVisibility,
+    contextMenuEnabled: contextMenu.enabled,
     currentPage,
     deleteRow: handleDeleteRow,
     deleteSelected,
@@ -599,17 +674,17 @@ export function useOperonVxeTable<
     hasExtraFilters: computed(() => Boolean(searchQuery.value.trim())),
     infiniteScroll,
     isRowDirty,
-    loadedCount,
     loading: computed(() => loading.value || saving.value),
-    loadingMore,
     loadMore,
     loadPage,
     maximized,
     onCellChange,
     onCheckboxChange,
     onEditClosed,
+    onMenuClick: contextMenu.onMenuClick,
     onScrollBoundary,
     pageSize,
+    refresh,
     resetColumns,
     revertRow: handleRevertRow,
     saveChanges,
@@ -624,8 +699,8 @@ export function useOperonVxeTable<
     setPageSize,
     setSearchQuery,
     syncDirtyState,
-    syncSelection,
     toggleColumn,
+    toggleContextMenu: contextMenu.toggle,
     toggleFilter,
     toggleInfiniteScroll,
     toggleMaximize,

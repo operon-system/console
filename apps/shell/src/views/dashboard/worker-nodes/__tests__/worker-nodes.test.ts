@@ -228,17 +228,48 @@ describe('workerNodes page, mock API, and dirty save flow', () => {
       expect(state.selectedCount.value).toBe(0);
       expect(state.totalRows.value).toBe(99);
 
+      const reloadedFirst = requireItem(
+        state.gridOptions.value.data?.[0],
+        'reloaded row 0',
+      );
+      reloadedFirst.name = 'x';
+      expect(state.syncDirtyState()).toBe(1);
+      await grid.setCheckboxRow([reloadedFirst], true);
+      state.onCheckboxChange();
+      expect(
+        await state.batchUpdate((row) => ({ ...row, enabled: false })),
+      ).toBe(false);
+      expect(state.dirtyCount.value).toBe(1);
+      await state.discardChanges();
+      expect(state.dirtyCount.value).toBe(0);
+      await grid.clearCheckboxRow();
+      state.onCheckboxChange();
+
+      await state.deleteRow(reloadedFirst);
+      expect(state.totalRows.value).toBe(98);
+
       state.setDensity('compact');
       await state.toggleColumn('tier', false);
       state.setPageSize(50);
       await state.loadPage();
       expect(state.infiniteScroll.value).toBe(true);
-      expect(state.loadedCount.value).toBe(50);
+      expect(state.gridOptions.value.data).toHaveLength(50);
       await state.loadMore();
-      expect(state.loadedCount.value).toBe(99);
+      expect(state.gridOptions.value.data).toHaveLength(98);
+      expect(grid.getTableData().fullData).toHaveLength(98);
+      await state.refresh();
+      expect(state.currentPage.value).toBe(1);
+      expect(state.gridOptions.value.data).toHaveLength(50);
       state.toggleInfiniteScroll();
       await nextTick();
       expect(state.infiniteScroll.value).toBe(false);
+
+      expect(state.contextMenuEnabled.value).toBe(false);
+      expect(state.gridOptions.value.menuConfig?.enabled).toBe(false);
+      state.toggleContextMenu();
+      await nextTick();
+      expect(state.contextMenuEnabled.value).toBe(true);
+      expect(state.gridOptions.value.menuConfig?.enabled).toBe(true);
 
       const gridRef2 = ref<null | OperonVxeGridExpose<WorkerNodeRow>>(null);
       const restored = useWorkerNodes(gridRef2, {
@@ -250,6 +281,7 @@ describe('workerNodes page, mock API, and dirty save flow', () => {
       expect(restored.density.value).toBe('compact');
       expect(restored.pageSize.value).toBe(50);
       expect(restored.infiniteScroll.value).toBe(false);
+      expect(restored.contextMenuEnabled.value).toBe(true);
       expect(restored.columnVisibility.tier).toBe(false);
     } finally {
       if (originalStorage) {
@@ -296,6 +328,9 @@ describe('workerNodes page, mock API, and dirty save flow', () => {
       ).toBeNull();
       expect(
         container.querySelector('[data-testid="vxe-toolbar-infinite-scroll"]'),
+      ).not.toBeNull();
+      expect(
+        container.querySelector('[data-testid="vxe-toolbar-context-menu"]'),
       ).not.toBeNull();
       expect(
         container.querySelector('.vxe-pager, [data-testid="vxe-pagination"]'),

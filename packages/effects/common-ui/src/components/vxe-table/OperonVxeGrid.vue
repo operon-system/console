@@ -27,6 +27,7 @@ const emit = defineEmits<{
   checkboxChange: [];
   editClosed: [params: VxeTableDefines.EditClosedEventParams<TData>];
   keydownEnd: [];
+  menuClick: [params: VxeTableDefines.MenuClickEventParams<TData>];
   scrollBoundary: [params: VxeTableDefines.ScrollBoundaryEventParams<TData>];
 }>();
 
@@ -38,6 +39,15 @@ const passthroughSlotNames = computed(() =>
     (name) => name !== 'loading' && name !== 'pagination' && name !== 'toolbar',
   ),
 );
+
+function handleKeydownEnd(
+  params: VxeTableDefines.KeydownEndEventParams<TData>,
+) {
+  const key = (params.$event as KeyboardEvent | undefined)?.key;
+  if (key === 'Delete' || key === 'Backspace') {
+    emit('keydownEnd');
+  }
+}
 
 defineExpose({
   getGrid: () => gridRef.value,
@@ -58,7 +68,8 @@ defineExpose({
         @checkbox-change="emit('checkboxChange')"
         @checkbox-range-end="emit('checkboxChange')"
         @edit-closed="(params) => emit('editClosed', params)"
-        @keydown-end="emit('keydownEnd')"
+        @keydown-end="handleKeydownEnd"
+        @menu-click="(params) => emit('menuClick', params)"
         @scroll-boundary="(params) => emit('scrollBoundary', params)"
       >
         <template #loading="slotProps">

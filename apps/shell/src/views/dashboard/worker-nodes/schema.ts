@@ -6,6 +6,51 @@ import type {
 
 import type { WorkerNodeRow } from './types';
 
+export interface WorkerNodesRowActionsDeps {
+  isRowDirty: (row: WorkerNodeRow) => boolean;
+  onDeleteRow: (row: WorkerNodeRow) => void;
+  onRevertRow: (row: WorkerNodeRow) => void;
+  onSaveRow: (row: WorkerNodeRow) => void;
+  row: WorkerNodeRow;
+  t: (key: string) => string;
+}
+
+export function createWorkerNodesRowActions(
+  deps: WorkerNodesRowActionsDeps,
+): TableRowActionGroup[] {
+  const { isRowDirty, onDeleteRow, onRevertRow, onSaveRow, row, t } = deps;
+  const dirty = isRowDirty(row);
+  return [
+    {
+      id: 'row-persistence',
+      items: [
+        {
+          disabled: !dirty,
+          id: 'save-row',
+          label: t('page.workerNodes.actions.saveRow'),
+          onSelect: () => onSaveRow(row),
+        },
+        {
+          disabled: !dirty,
+          id: 'revert-row',
+          label: t('page.workerNodes.actions.revertRow'),
+          onSelect: () => onRevertRow(row),
+        },
+      ],
+    },
+    {
+      id: 'row-danger',
+      items: [
+        {
+          id: 'delete-row',
+          label: t('page.workerNodes.actions.deleteRow'),
+          onSelect: () => onDeleteRow(row),
+        },
+      ],
+    },
+  ];
+}
+
 export interface WorkerNodesBulkActionsDeps {
   onClear: () => void;
   onDelete: () => void;
@@ -220,42 +265,15 @@ export function createWorkerNodesGridOptions(
           name: 'ShadcnRowActions',
           props: {
             justify: 'start',
-            resolveGroups: ({
-              row,
-            }: {
-              row: WorkerNodeRow;
-            }): TableRowActionGroup[] => {
-              const dirty = isRowDirty(row);
-              return [
-                {
-                  id: 'row-persistence',
-                  items: [
-                    {
-                      disabled: !dirty,
-                      id: 'save-row',
-                      label: t('page.workerNodes.actions.saveRow'),
-                      onSelect: () => onSaveRow(row),
-                    },
-                    {
-                      disabled: !dirty,
-                      id: 'revert-row',
-                      label: t('page.workerNodes.actions.revertRow'),
-                      onSelect: () => onRevertRow(row),
-                    },
-                  ],
-                },
-                {
-                  id: 'row-danger',
-                  items: [
-                    {
-                      id: 'delete-row',
-                      label: t('page.workerNodes.actions.deleteRow'),
-                      onSelect: () => onDeleteRow(row),
-                    },
-                  ],
-                },
-              ];
-            },
+            resolveGroups: ({ row }: { row: WorkerNodeRow }) =>
+              createWorkerNodesRowActions({
+                isRowDirty,
+                onDeleteRow,
+                onRevertRow,
+                onSaveRow,
+                row,
+                t,
+              }),
             triggerLabel: t('page.workerNodes.columns.actions'),
           },
         },

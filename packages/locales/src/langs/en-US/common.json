@@ -173,7 +173,8 @@
     "resetColumns": "Reset columns",
     "importCsv": "Import CSV",
     "exportCsv": "Export CSV",
-    "infiniteScroll": "Infinite scroll"
+    "infiniteScroll": "Infinite scroll",
+    "contextMenu": "Row context menu"
   },
   "csv": {
     "chooseFile": "Choose .csv",
