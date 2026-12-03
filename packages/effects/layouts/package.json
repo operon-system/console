@@ -24,7 +24,6 @@
   },
   "dependencies": {
     "@operon-core/composables": "workspace:*",
-    "@operon-core/design": "workspace:*",
     "@operon-core/form-ui": "workspace:*",
     "@operon-core/layout-ui": "workspace:*",
     "@operon-core/menu-ui": "workspace:*",
@@ -40,9 +39,7 @@
     "@operon/stores": "workspace:*",
     "@operon/types": "workspace:*",
     "@operon/utils": "workspace:*",
-    "@types/sortablejs": "catalog:",
     "@vueuse/core": "catalog:",
-    "sortablejs": "catalog:",
     "vue": "catalog:",
     "vue-router": "catalog:"
   }

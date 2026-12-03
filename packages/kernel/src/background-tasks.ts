@@ -3,7 +3,7 @@ import type { SystemMetricsResponse } from '@operon/sdk';
 import type { ProcessSummary } from './process-stream';
 import type { KernelApiContext } from './types';
 
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
 import { createDaemonEndpointFetch, createOperonClient } from '@operon/sdk';
 
@@ -111,6 +111,19 @@ function createBackgroundMonitor(api: KernelApiContext) {
       void refresh(true);
     }
   }
+
+  watch(
+    () => getDaemonStatus(api.daemonPort),
+    (status, prevStatus) => {
+      if (subscribers === 0) return;
+      if (status === 'offline') {
+        disconnect();
+      } else if (status === 'healthy' && prevStatus !== 'healthy') {
+        ensureEventSource();
+        void refresh(true);
+      }
+    },
+  );
 
   function detach() {
     subscribers = Math.max(0, subscribers - 1);

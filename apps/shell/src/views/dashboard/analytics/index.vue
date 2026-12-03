@@ -94,7 +94,12 @@ const kpiCards = computed<KpiCardItem[]>(() => {
       value: plugins.total,
     },
     {
-      badgeClass: 'shrink-0 text-success',
+      badgeClass:
+        daemon.status === 'ready'
+          ? 'shrink-0 text-success'
+          : daemon.status === 'standby'
+            ? 'shrink-0 text-warning'
+            : 'shrink-0 text-destructive',
       badgeText: daemon.status,
       badgeVariant: 'secondary',
       cardTestId: 'kpi-card-daemon',
@@ -107,12 +112,22 @@ const kpiCards = computed<KpiCardItem[]>(() => {
       valueTestId: 'kpi-daemon-port',
     },
     {
-      badgeClass: 'shrink-0 text-success',
+      badgeClass:
+        system.status === 'healthy'
+          ? 'shrink-0 text-success'
+          : system.status === 'degraded'
+            ? 'shrink-0 text-warning'
+            : 'shrink-0 text-destructive',
       badgeText: system.status,
       badgeVariant: 'secondary',
       cardTestId: 'kpi-card-latency',
       icon: Activity,
-      iconWrapperClass: 'bg-success/10 text-success',
+      iconWrapperClass:
+        system.status === 'healthy'
+          ? 'bg-success/10 text-success'
+          : system.status === 'degraded'
+            ? 'bg-warning/10 text-warning'
+            : 'bg-destructive/10 text-destructive',
       label: $t('page.analytics.metric_latency'),
       value: `${system.latencyMs}ms`,
     },
@@ -462,8 +477,21 @@ const planRows = computed(() => [
                 </div>
               </div>
               <Badge variant="secondary">
-                <span class="mr-1.5 size-1.5 rounded-full bg-success"></span>
-                {{ $t('page.analytics.operational') }}
+                <span
+                  class="mr-1.5 size-1.5 rounded-full"
+                  :class="
+                    analyticsData.system.status === 'healthy'
+                      ? 'bg-success'
+                      : analyticsData.system.status === 'degraded'
+                        ? 'bg-warning'
+                        : 'bg-destructive'
+                  "
+                ></span>
+                {{
+                  analyticsData.system.status === 'healthy'
+                    ? $t('page.analytics.operational')
+                    : analyticsData.system.status
+                }}
               </Badge>
             </div>
 
@@ -477,8 +505,19 @@ const planRows = computed(() => [
                 </div>
               </div>
               <Badge variant="secondary">
-                <span class="mr-1.5 size-1.5 rounded-full bg-success"></span>
-                {{ $t('page.analytics.online') }}
+                <span
+                  class="mr-1.5 size-1.5 rounded-full"
+                  :class="
+                    analyticsData.system.status === 'offline'
+                      ? 'bg-destructive'
+                      : 'bg-success'
+                  "
+                ></span>
+                {{
+                  analyticsData.system.status === 'offline'
+                    ? analyticsData.system.status
+                    : $t('page.analytics.online')
+                }}
               </Badge>
             </div>
 
@@ -492,8 +531,21 @@ const planRows = computed(() => [
                 </div>
               </div>
               <Badge variant="secondary">
-                <span class="mr-1.5 size-1.5 rounded-full bg-success"></span>
-                {{ $t('page.analytics.operational') }}
+                <span
+                  class="mr-1.5 size-1.5 rounded-full"
+                  :class="
+                    analyticsData.system.status === 'healthy'
+                      ? 'bg-success'
+                      : analyticsData.system.status === 'degraded'
+                        ? 'bg-warning'
+                        : 'bg-destructive'
+                  "
+                ></span>
+                {{
+                  analyticsData.system.status === 'healthy'
+                    ? $t('page.analytics.operational')
+                    : analyticsData.system.status
+                }}
               </Badge>
             </div>
           </div>

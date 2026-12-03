@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from 'vue';
 
-import { cn } from 'cn';
+import { cn } from '@operon-core/shared/utils';
+
 import { NumberFieldInput } from 'reka-ui';
 
 const props = defineProps<{

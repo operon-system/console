@@ -28,7 +28,6 @@
   },
   "dependencies": {
     "@lucide/vue": "catalog:",
-    "@operon-core/design": "workspace:*",
     "@operon-core/form-ui": "workspace:*",
     "@operon-core/popup-ui": "workspace:*",
     "@operon-core/preferences": "workspace:*",

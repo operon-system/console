@@ -3,7 +3,7 @@ import type { HTMLAttributes } from 'vue';
 
 import type { AlertVariants } from './variants';
 
-import { cn } from 'cn';
+import { cn } from '@operon-core/shared/utils';
 
 import { alertVariants } from './variants';
 

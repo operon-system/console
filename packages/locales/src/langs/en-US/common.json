@@ -170,7 +170,9 @@
     "densityCompact": "Compact density",
     "densityNormal": "Default density",
     "densityComfortable": "Comfortable density",
-    "resetColumns": "Reset columns"
+    "resetColumns": "Reset columns",
+    "importCsv": "Import CSV",
+    "exportCsv": "Export CSV"
   },
   "csv": {
     "chooseFile": "Choose .csv",

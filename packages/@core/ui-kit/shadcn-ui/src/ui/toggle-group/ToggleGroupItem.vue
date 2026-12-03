@@ -7,9 +7,9 @@ import type { HTMLAttributes } from 'vue';
 import { inject } from 'vue';
 
 import { toggleVariants } from '@operon-core/shadcn-ui/ui/toggle';
+import { cn } from '@operon-core/shared/utils';
 
 import { reactiveOmit } from '@vueuse/core';
-import { cn } from 'cn';
 import { ToggleGroupItem, useForwardProps } from 'reka-ui';
 
 type ToggleGroupVariants = VariantProps<typeof toggleVariants> & {

@@ -6,10 +6,10 @@ import type { HTMLAttributes } from 'vue';
 import type { ButtonVariants } from '@operon-core/shadcn-ui/ui/button';
 
 import { Button } from '@operon-core/shadcn-ui/ui/button';
+import { cn } from '@operon-core/shared/utils';
 
 import { CheckIcon, CopyIcon } from '@lucide/vue';
 import { useClipboard } from '@vueuse/core';
-import { cn } from 'cn';
 
 defineOptions({ inheritAttrs: false });
 

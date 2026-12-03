@@ -111,3 +111,20 @@ export async function checkAndNotifyUpdate(): Promise<void> {
     });
   }
 }
+
+/**
+ * Listens for tray menu "Check for Updates..." invocations from Tauri.
+ */
+export async function initDesktopUpdaterTrayListener(): Promise<() => void> {
+  if (!isTauriEnvironment()) {
+    return () => {};
+  }
+  try {
+    const { listen } = await import('@tauri-apps/api/event');
+    return await listen('trigger-check-update', () => {
+      void checkAndNotifyUpdate();
+    });
+  } catch {
+    return () => {};
+  }
+}

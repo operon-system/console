@@ -1,6 +1,6 @@
 import type { CreatePoolProxyInput, PoolProxyRecord } from '../api/proxies';
 
-import { computed, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
 
 import { useKernel } from '@operon/kernel';
 
@@ -96,11 +96,8 @@ export const useProxiesStore = defineStore('browsers:proxies', () => {
     }
   }
 
-  watch(activeWorkspaceId, () => {
-    void fetchProxies().catch(() => {});
-  });
-
   return {
+    activeWorkspaceId,
     batchImport,
     createProxy,
     fetchProxies,

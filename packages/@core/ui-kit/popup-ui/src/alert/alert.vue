@@ -126,8 +126,17 @@ function handleCancel() {
   isConfirm.value = false;
 }
 
+const alignClassMap: Record<NonNullable<AlertProps['buttonAlign']>, string> = {
+  center: 'justify-center',
+  end: 'justify-end',
+  start: 'justify-start',
+};
+
 const loading = ref(false);
 async function handleOpenChange(val: boolean) {
+  if (!val && loading.value) {
+    return;
+  }
   await nextTick(); // Wait for isConfirm state flag
   if (!val && props.beforeClose) {
     loading.value = true;
@@ -190,8 +199,9 @@ async function handleOpenChange(val: boolean) {
           <OperonLoading v-if="loading && contentMasking" :spinning="loading" />
         </AlertDialogDescription>
         <div
-          class="flex items-center justify-end gap-x-2"
-          :class="`justify-${buttonAlign}`"
+          :class="
+            cn('flex items-center gap-x-2', alignClassMap[buttonAlign] ?? 'justify-end')
+          "
         >
           <OperonRenderContent :content="footer" />
           <AlertDialogCancel v-if="showCancel" as-child>

@@ -24,6 +24,7 @@ import {
   OperonButton,
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -372,16 +373,18 @@ async function initComponentAdapter() {
               class: 'min-w-[8rem]',
             },
             () =>
-              options.map((opt) =>
-                h(
-                  SelectItem,
-                  {
-                    class: 'cursor-pointer',
-                    disabled: opt.disabled,
-                    key: String(opt.value),
-                    value: String(opt.value),
-                  },
-                  () => opt.label ?? opt.title ?? String(opt.value),
+              h(SelectGroup, null, () =>
+                options.map((opt) =>
+                  h(
+                    SelectItem,
+                    {
+                      class: 'cursor-pointer',
+                      disabled: opt.disabled,
+                      key: String(opt.value),
+                      value: String(opt.value),
+                    },
+                    () => opt.label ?? opt.title ?? String(opt.value),
+                  ),
                 ),
               ),
           ),

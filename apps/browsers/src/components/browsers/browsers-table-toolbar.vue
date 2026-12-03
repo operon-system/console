@@ -25,8 +25,12 @@ import {
 import { $t } from '../../locales';
 
 interface Props {
+  actionsDisabled?: boolean;
   density: DataTableDensity;
   isFiltered: boolean;
+  onImportCsv?: () => void;
+  onRefresh?: () => void;
+  refreshing?: boolean;
   table: VueTable<DataTableFeatures, BrowserProfileRecord>;
 }
 
@@ -104,8 +108,13 @@ const filterFields = computed<DataTableFilterField[]>(() => [
 
 <template>
   <DataTableToolbar
+    :actions-disabled="actionsDisabled"
     :density="density"
     :fields="filterFields"
+    :import-label="$t('browsers.import_csv')"
+    :on-import-csv="onImportCsv"
+    :on-refresh="onRefresh"
+    :refreshing="refreshing"
     search-column-id="name"
     :search-placeholder="$t('browsers.search_placeholder')"
     :table="table"

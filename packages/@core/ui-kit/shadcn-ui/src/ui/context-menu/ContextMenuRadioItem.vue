@@ -6,9 +6,10 @@ import type {
 
 import type { HTMLAttributes } from 'vue';
 
+import { cn } from '@operon-core/shared/utils';
+
 import { Circle } from '@lucide/vue';
 import { reactiveOmit } from '@vueuse/core';
-import { cn } from 'cn';
 import {
   ContextMenuItemIndicator,
   ContextMenuRadioItem,

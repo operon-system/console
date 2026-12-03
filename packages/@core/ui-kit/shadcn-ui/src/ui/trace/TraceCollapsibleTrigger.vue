@@ -3,12 +3,12 @@ import type { CollapsibleTriggerProps } from 'reka-ui';
 
 import type { HTMLAttributes } from 'vue';
 
-import { CollapsibleTrigger } from '@operon-core/shadcn-ui/ui/collapsible';
+import { cn } from '@operon-core/shared/utils';
 
 import { ChevronRightIcon } from '@lucide/vue';
 import { reactiveOmit } from '@vueuse/core';
-import { cn } from 'cn';
 
+import { CollapsibleTrigger } from '../collapsible';
 import TraceIcon from './TraceIcon.vue';
 
 const props = defineProps<

@@ -1,9 +1,17 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, watch } from 'vue';
 
 import { useKernel } from '@operon/kernel';
 
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
   Badge,
   Button,
   Card,
@@ -11,6 +19,8 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
+  Field,
+  FieldGroup,
   Input,
   Select,
   SelectContent,
@@ -44,10 +54,18 @@ const showBulk = ref(false);
 const bulkText = ref('');
 const bulkProtocol = ref('socks5');
 const bulkImporting = ref(false);
+const pendingDeleteId = ref<null | string>(null);
 
 onMounted(() => {
   void store.fetchProxies().catch(() => {});
 });
+
+watch(
+  () => store.activeWorkspaceId,
+  () => {
+    void store.fetchProxies().catch(() => {});
+  },
+);
 
 async function handleCreate() {
   const clean = uriInput.value.trim();
@@ -112,7 +130,18 @@ async function handleProbe(id: string) {
   }
 }
 
-async function handleDelete(id: string) {
+const deleteDialogOpen = ref(false);
+
+function requestDelete(id: string) {
+  pendingDeleteId.value = id;
+  deleteDialogOpen.value = true;
+}
+
+async function confirmDelete() {
+  const id = pendingDeleteId.value;
+  if (!id) return;
+  pendingDeleteId.value = null;
+  deleteDialogOpen.value = false;
   try {
     await store.removeProxy(id);
     kernel.events.notify('success', $t('browsers.proxy_deleted_msg'));
@@ -147,32 +176,42 @@ async function handleDelete(id: string) {
       </Button>
     </div>
 
-    <div class="grid grid-cols-1 gap-2 sm:grid-cols-12">
-      <Input
-        v-model="nameInput"
-        class="h-9 sm:col-span-3"
-        :placeholder="$t('browsers.proxy_name_placeholder')"
-      />
-      <Input
-        v-model="uriInput"
-        class="h-9 font-mono sm:col-span-7"
-        placeholder="socks5://user:pass@1.2.3.4:1080"
-      />
-      <Button
-        size="sm"
-        class="h-9 gap-1.5 sm:col-span-2"
-        :disabled="adding || !uriInput.trim()"
-        @click="handleCreate"
-      >
-        <Loader2 v-if="adding" class="size-3.5 animate-spin" />
-        <Plus v-else class="size-3.5" />
-        <span>{{ $t('browsers.proxy_add_btn') }}</span>
-      </Button>
-    </div>
+    <FieldGroup>
+      <div class="grid grid-cols-1 gap-2 sm:grid-cols-12">
+        <Field class="sm:col-span-3">
+          <Input
+            v-model="nameInput"
+            class="h-9"
+            :placeholder="$t('browsers.proxy_name_placeholder')"
+          />
+        </Field>
+        <Field class="sm:col-span-7">
+          <Input
+            v-model="uriInput"
+            class="h-9 font-mono"
+            placeholder="socks5://user:pass@1.2.3.4:1080"
+          />
+        </Field>
+        <Button
+          size="sm"
+          class="h-9 gap-1.5 sm:col-span-2"
+          :disabled="adding || !uriInput.trim()"
+          @click="handleCreate"
+        >
+          <Loader2
+            v-if="adding"
+            data-icon="inline-start"
+            class="animate-spin"
+          />
+          <Plus v-else data-icon="inline-start" />
+          <span>{{ $t('browsers.proxy_add_btn') }}</span>
+        </Button>
+      </div>
+    </FieldGroup>
 
-    <div
+    <FieldGroup
       v-if="showBulk"
-      class="border-border bg-muted/20 flex flex-col gap-2 rounded-md border p-3"
+      class="border-border bg-muted/20 gap-2 rounded-md border p-3"
     >
       <div class="flex items-center justify-between gap-2">
         <span class="text-xs font-medium">
@@ -191,12 +230,14 @@ async function handleDelete(id: string) {
           </SelectContent>
         </Select>
       </div>
-      <Textarea
-        v-model="bulkText"
-        rows="4"
-        class="font-mono text-xs"
-        placeholder="1.2.3.4:1080:user:pass&#10;http://user:pass@5.6.7.8:8080"
-      />
+      <Field>
+        <Textarea
+          v-model="bulkText"
+          rows="4"
+          class="font-mono text-xs"
+          placeholder="1.2.3.4:1080:user:pass&#10;http://user:pass@5.6.7.8:8080"
+        />
+      </Field>
       <div class="flex justify-end gap-2">
         <Button size="sm" variant="ghost" @click="showBulk = false">
           {{ $t('common.cancel') }}
@@ -206,11 +247,15 @@ async function handleDelete(id: string) {
           :disabled="bulkImporting || !bulkText.trim()"
           @click="handleBulkImport"
         >
-          <Loader2 v-if="bulkImporting" class="mr-1.5 size-3.5 animate-spin" />
+          <Loader2
+            v-if="bulkImporting"
+            data-icon="inline-start"
+            class="animate-spin"
+          />
           <span>{{ $t('browsers.proxy_bulk_import_confirm') }}</span>
         </Button>
       </div>
-    </div>
+    </FieldGroup>
 
     <div class="min-h-0 flex-1 overflow-auto rounded-md border">
       <Empty v-if="!store.loading && store.items.length === 0" class="py-12">
@@ -292,7 +337,7 @@ async function handleDelete(id: string) {
                   variant="ghost"
                   class="text-destructive size-7"
                   :disabled="store.isMutating(px.id)"
-                  @click="handleDelete(px.id)"
+                  @click="requestDelete(px.id)"
                 >
                   <Trash2 />
                 </Button>
@@ -302,5 +347,24 @@ async function handleDelete(id: string) {
         </TableBody>
       </Table>
     </div>
+
+    <AlertDialog v-model:open="deleteDialogOpen">
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>
+            {{ $t('browsers.proxy_delete_confirm_title') }}
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            {{ $t('browsers.proxy_delete_confirm_desc') }}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{{ $t('common.cancel') }}</AlertDialogCancel>
+          <AlertDialogAction variant="destructive" @click="confirmDelete">
+            {{ $t('common.delete') }}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   </Card>
 </template>

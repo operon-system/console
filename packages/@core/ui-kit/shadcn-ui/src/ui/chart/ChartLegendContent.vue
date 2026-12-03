@@ -3,7 +3,7 @@ import type { HTMLAttributes } from 'vue';
 
 import { computed, onMounted, ref } from 'vue';
 
-import { cn } from 'cn';
+import { cn } from '@operon-core/shared/utils';
 
 import { useChart } from './context';
 

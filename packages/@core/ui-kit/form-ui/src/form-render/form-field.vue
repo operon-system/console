@@ -556,6 +556,7 @@ onUnmounted(() => {
           </template>
           <template #extra>
             <Button
+              type="button"
               class="ml-0.5"
               variant="ghost"
               size="icon"
@@ -604,26 +605,26 @@ onUnmounted(() => {
                       </template>
                       <!-- <slot></slot> -->
                     </component>
-                    <OperonTooltip
-                      v-if="compact && isInValid"
-                      :delay-duration="300"
-                      side="left"
-                    >
-                      <template #trigger>
-                        <slot name="trigger">
-                          <CircleAlert
-                            :class="
-                              cn(
-                                'inline-flex size-5 cursor-pointer text-foreground/80 hover:text-foreground',
-                              )
-                            "
-                          />
-                        </slot>
-                      </template>
-                      <FormMessage />
-                    </OperonTooltip>
                   </slot>
                 </FormControl>
+                <OperonTooltip
+                  v-if="compact && isInValid"
+                  :delay-duration="300"
+                  side="left"
+                >
+                  <template #trigger>
+                    <slot name="trigger">
+                      <CircleAlert
+                        :class="
+                          cn(
+                            'ml-1 inline-flex size-5 cursor-pointer text-foreground/80 hover:text-foreground',
+                          )
+                        "
+                      />
+                    </slot>
+                  </template>
+                  <FormMessage />
+                </OperonTooltip>
                 <!-- Custom suffix -->
                 <div v-if="suffix" class="ml-1">
                   <OperonRenderContent :content="suffix" />

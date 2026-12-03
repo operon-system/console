@@ -3,7 +3,20 @@
  * Safe abstractions over Tauri v2 APIs with zero-crash web browser fallbacks.
  */
 
+import { sanitizeUrl } from '#/utils/bugsink';
 import { isTauriEnvironment } from '#/utils/platform';
+
+function redactLogText(input: string): string {
+  return input
+    .replaceAll(
+      /https?:\/\/\S+/gi,
+      (url) => sanitizeUrl(url).split('#')[0] ?? url,
+    )
+    .replaceAll(
+      /#[^\s]*?(?:access_token|refresh_token|token|code)=[^\s]+/gi,
+      '#[REDACTED]',
+    );
+}
 
 export { isTauriEnvironment };
 
@@ -135,13 +148,19 @@ export function initDesktopLoggingAndShortcuts(): void {
       event.error?.message ||
       event.message ||
       'Unknown window error';
-    appendDesktopLog('error', `[Frontend] Uncaught error: ${errorMsg}`);
+    appendDesktopLog(
+      'error',
+      `[Frontend] Uncaught error: ${redactLogText(String(errorMsg))}`,
+    );
   });
 
   window.addEventListener('unhandledrejection', (event) => {
     const reason =
       event.reason?.stack || event.reason?.message || String(event.reason);
-    appendDesktopLog('error', `[Frontend] Unhandled rejection: ${reason}`);
+    appendDesktopLog(
+      'error',
+      `[Frontend] Unhandled rejection: ${redactLogText(String(reason))}`,
+    );
   });
 
   const originalConsoleError = console.error;
@@ -155,7 +174,7 @@ export function initDesktopLoggingAndShortcuts(): void {
             : String(arg),
         )
         .join(' ');
-      appendDesktopLog('error', `[Frontend] ${msg}`);
+      appendDesktopLog('error', `[Frontend] ${redactLogText(msg)}`);
     } catch {
       // Fail-safe
     }

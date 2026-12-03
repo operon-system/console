@@ -3,8 +3,9 @@ import type { HoverCardContentProps } from 'reka-ui';
 
 import type { HTMLAttributes } from 'vue';
 
+import { cn } from '@operon-core/shared/utils';
+
 import { reactiveOmit } from '@vueuse/core';
-import { cn } from 'cn';
 import { HoverCardContent, HoverCardPortal, useForwardProps } from 'reka-ui';
 
 defineOptions({

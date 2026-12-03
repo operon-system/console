@@ -3,7 +3,7 @@ import type { HTMLAttributes } from 'vue';
 
 import type { InputGroupVariants } from './variants';
 
-import { cn } from 'cn';
+import { cn } from '@operon-core/shared/utils';
 
 import { inputGroupAddonVariants } from './variants';
 

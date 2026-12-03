@@ -3,8 +3,9 @@ import type { TooltipContentEmits, TooltipContentProps } from 'reka-ui';
 
 import type { HTMLAttributes, StyleValue } from 'vue';
 
+import { cn } from '@operon-core/shared/utils';
+
 import { reactiveOmit } from '@vueuse/core';
-import { cn } from 'cn';
 import {
   TooltipArrow,
   TooltipContent,

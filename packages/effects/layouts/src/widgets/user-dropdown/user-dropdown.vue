@@ -264,9 +264,9 @@ function handleOpenLock() {
   lockOpen.value = true;
 }
 
-function handleSubmitLock(lockScreenPassword: string) {
+async function handleSubmitLock(lockScreenPassword: string) {
   lockOpen.value = false;
-  accessStore.lockScreen(lockScreenPassword);
+  await accessStore.lockScreen(lockScreenPassword);
 }
 
 function handleLogout() {
@@ -369,16 +369,18 @@ if (lockKey) {
   });
 }
 
+const handleOpenLockModal = () => {
+  if (preferences.widget.lockScreenButtonPosition !== 'header') {
+    handleOpenLock();
+  }
+};
+
 onMounted(() => {
-  const handleOpenLockModal = () => {
-    if (preferences.widget.lockScreenButtonPosition !== 'header') {
-      handleOpenLock();
-    }
-  };
   window.addEventListener('open-lock-screen-modal', handleOpenLockModal);
-  onUnmounted(() => {
-    window.removeEventListener('open-lock-screen-modal', handleOpenLockModal);
-  });
+});
+
+onUnmounted(() => {
+  window.removeEventListener('open-lock-screen-modal', handleOpenLockModal);
 });
 </script>
 

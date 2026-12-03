@@ -14,8 +14,8 @@ import {
   Button,
   Card,
   Empty,
+  EmptyDescription,
   EmptyHeader,
-  EmptyMedia,
   EmptyTitle,
   Skeleton,
   Tabs,
@@ -28,11 +28,9 @@ import {
   Cpu,
   Globe,
   Radio,
-  SearchX,
   Server,
   Sparkles,
   Trash2,
-  WifiOff,
 } from '@lucide/vue';
 
 import BrowserDeleteDialog from '../components/browsers/browser-delete-dialog.vue';
@@ -451,13 +449,10 @@ const columns = createBrowserColumns(
     <CommandCenterHud
       :daemon-healthy="daemon.isHealthy.value"
       :killing-all="store.killingAll"
-      :loading="store.loading || driversStore.driversLoading"
       :running-count="store.stats.running"
       :show-telemetry-rail="showTelemetryRail"
-      @import-csv="importOpen = true"
       @kill-all="handleKillAll"
       @new-profile="openCreateModal"
-      @refresh="handleRefreshActive"
       @toggle-telemetry-rail="showTelemetryRail = !showTelemetryRail"
     />
 
@@ -473,27 +468,6 @@ const columns = createBrowserColumns(
         <Skeleton v-for="idx in 4" :key="idx" class="mb-3 h-10 w-full" />
       </Card>
     </div>
-
-    <!-- Daemon Offline Gate -->
-    <Card
-      v-else-if="!daemon.isHealthy.value"
-      class="flex flex-col items-start justify-between gap-4 border-amber-500/30 bg-amber-500/5 p-6 sm:flex-row sm:items-center"
-    >
-      <div class="flex items-start gap-3">
-        <WifiOff class="mt-0.5 size-6 shrink-0 text-amber-500" />
-        <div>
-          <h3 class="text-foreground text-base">
-            {{ $t('browsers.offline_title') }}
-          </h3>
-          <p class="text-muted-foreground mt-1 text-sm">
-            {{ $t('browsers.offline_desc') }}
-          </p>
-        </div>
-      </div>
-      <Button size="sm" variant="outline" @click="daemon.checkNow()">
-        {{ $t('common.refresh') }}
-      </Button>
-    </Card>
 
     <div v-else class="flex min-h-0 flex-1 gap-4 overflow-hidden">
       <Tabs
@@ -562,28 +536,36 @@ const columns = createBrowserColumns(
                 :table="table"
                 :density="density"
                 :is-filtered="isFiltered"
+                :actions-disabled="!daemon.isHealthy.value"
+                :refreshing="store.loading"
+                :on-refresh="handleRefreshActive"
+                :on-import-csv="() => (importOpen = true)"
                 @update:density="setDensity"
                 @reset="resetFilters"
               />
             </template>
 
-            <template #empty="{ resetFilters }">
+            <template #empty="{ isFiltered, resetFilters }">
               <Empty class="min-h-[200px]">
                 <EmptyHeader>
-                  <EmptyMedia variant="icon">
-                    <SearchX
-                      v-if="store.items.length > 0"
-                      class="text-muted-foreground size-5"
-                    />
-                    <Globe v-else class="text-muted-foreground size-5" />
-                  </EmptyMedia>
                   <EmptyTitle>
-                    {{ $t('browsers.empty_title') }}
+                    {{
+                      isFiltered
+                        ? $t('browsers.empty_filtered_title')
+                        : $t('browsers.empty_title')
+                    }}
                   </EmptyTitle>
+                  <EmptyDescription>
+                    {{
+                      isFiltered
+                        ? $t('browsers.empty_filtered_desc')
+                        : $t('browsers.empty_description')
+                    }}
+                  </EmptyDescription>
                 </EmptyHeader>
                 <div class="mt-3 flex justify-center">
                   <Button
-                    v-if="store.items.length > 0"
+                    v-if="isFiltered"
                     size="sm"
                     variant="outline"
                     @click="resetFilters"
@@ -596,7 +578,7 @@ const columns = createBrowserColumns(
                     variant="outline"
                     @click="handleAutoDetect"
                   >
-                    <Sparkles class="mr-1.5 size-3.5" />
+                    <Sparkles data-icon="inline-start" />
                     <span>{{ $t('browsers.auto_detect') }}</span>
                   </Button>
                 </div>

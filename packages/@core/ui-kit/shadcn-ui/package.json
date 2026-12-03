@@ -103,10 +103,8 @@
     }
   },
   "dependencies": {
-    "@internationalized/date": "catalog:",
     "@lucide/vue": "catalog:",
     "@operon-core/composables": "workspace:*",
-    "@operon-core/design": "workspace:*",
     "@operon-core/icons": "workspace:*",
     "@operon-core/shared": "workspace:*",
     "@operon-core/typings": "workspace:*",
@@ -116,13 +114,10 @@
     "@vueuse/core": "catalog:",
     "ansi-to-vue3": "catalog:",
     "class-variance-authority": "catalog:",
-    "cn": "catalog:",
-    "embla-carousel-vue": "catalog:",
     "motion-v": "catalog:",
     "reka-ui": "catalog:",
     "shiki": "catalog:",
     "vue": "catalog:",
-    "vue-input-otp": "catalog:",
     "vue-sonner": "catalog:"
   }
 }

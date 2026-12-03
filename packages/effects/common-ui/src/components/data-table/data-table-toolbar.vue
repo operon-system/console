@@ -9,14 +9,16 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { $t } from '@operon/locales';
 
 import {
+  Button,
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
   Kbd,
+  Spinner,
 } from '@operon-core/shadcn-ui';
 
-import { Search, X } from '@lucide/vue';
+import { Download, RefreshCw, Search, Upload, X } from '@lucide/vue';
 
 import DataTableActiveFilters from './data-table-active-filters.vue';
 import DataTableDensityToggle from './data-table-density-toggle.vue';
@@ -25,17 +27,31 @@ import DataTableViewOptions from './data-table-view-options.vue';
 
 const props = withDefaults(
   defineProps<{
+    actionsDisabled?: boolean;
     clearSearchLabel?: string;
     density: DataTableDensity;
+    exportLabel?: string;
     fields: DataTableFilterField[];
     hasExtraFilters?: boolean;
+    importLabel?: string;
+    onExportCsv?: () => void;
+    onImportCsv?: () => void;
+    onRefresh?: () => void;
+    refreshing?: boolean;
     searchColumnId: string;
     searchPlaceholder: string;
     table: VueTable<DataTableFeatures, TData>;
   }>(),
   {
+    actionsDisabled: false,
     clearSearchLabel: undefined,
+    exportLabel: undefined,
     hasExtraFilters: false,
+    importLabel: undefined,
+    onExportCsv: undefined,
+    onImportCsv: undefined,
+    onRefresh: undefined,
+    refreshing: false,
   },
 );
 
@@ -121,7 +137,49 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
         <slot name="filters-extra"></slot>
       </div>
 
-      <div class="flex shrink-0 items-center gap-2">
+      <div class="flex shrink-0 flex-wrap items-center gap-2">
+        <slot name="actions-extra"></slot>
+        <Button
+          v-if="onRefresh"
+          variant="outline"
+          size="sm"
+          data-testid="data-table-refresh"
+          class="text-muted-foreground hover:text-foreground font-normal"
+          :disabled="actionsDisabled || refreshing"
+          @click="onRefresh()"
+        >
+          <Spinner v-if="refreshing" data-icon="inline-start" />
+          <RefreshCw v-else data-icon="inline-start" />
+          <span class="hidden sm:inline">{{ $t('common.refresh') }}</span>
+        </Button>
+        <Button
+          v-if="onImportCsv"
+          variant="outline"
+          size="sm"
+          data-testid="data-table-import-csv"
+          class="text-muted-foreground hover:text-foreground font-normal"
+          :disabled="actionsDisabled"
+          @click="onImportCsv()"
+        >
+          <Upload data-icon="inline-start" />
+          <span class="hidden sm:inline">
+            {{ importLabel || $t('common.table.importCsv') }}
+          </span>
+        </Button>
+        <Button
+          v-if="onExportCsv"
+          variant="outline"
+          size="sm"
+          data-testid="data-table-export-csv"
+          class="text-muted-foreground hover:text-foreground font-normal"
+          :disabled="actionsDisabled"
+          @click="onExportCsv()"
+        >
+          <Download data-icon="inline-start" />
+          <span class="hidden sm:inline">
+            {{ exportLabel || $t('common.table.exportCsv') }}
+          </span>
+        </Button>
         <DataTableDensityToggle
           :model-value="density"
           @update:model-value="

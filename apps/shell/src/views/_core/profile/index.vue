@@ -16,11 +16,14 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
   Button,
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
   Input,
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-  Label,
   Tabs,
   TabsContent,
   TabsList,
@@ -249,11 +252,11 @@ onMounted(async () => {
               </p>
             </div>
 
-            <div class="w-full flex flex-col gap-4">
-              <div class="flex flex-col gap-1.5">
-                <Label for="profile-full-name">{{
-                  $t('profile.fullName')
-                }}</Label>
+            <FieldGroup class="w-full gap-4">
+              <Field class="gap-1.5">
+                <FieldLabel for="profile-full-name">
+                  {{ $t('profile.fullName') }}
+                </FieldLabel>
                 <InputGroup class="h-10 w-full">
                   <InputGroupAddon>
                     <User class="size-4 text-muted-foreground" />
@@ -264,50 +267,48 @@ onMounted(async () => {
                     :placeholder="$t('profile.fullNamePlaceholder')"
                   />
                 </InputGroup>
-              </div>
+              </Field>
 
-              <div class="flex flex-col gap-1.5">
-                <Label for="profile-email">{{
-                  $t('profile.loginEmail')
-                }}</Label>
-                <div class="flex flex-col gap-1.5 w-full">
-                  <InputGroup class="h-10 w-full bg-muted">
-                    <InputGroupAddon>
-                      <Mail class="size-4 text-muted-foreground" />
-                    </InputGroupAddon>
-                    <InputGroupInput
-                      id="profile-email"
-                      :model-value="email"
-                      disabled
-                    />
-                  </InputGroup>
-                  <p class="text-xs text-muted-foreground">
-                    {{ $t('profile.loginEmailHint') }}
-                  </p>
-                </div>
-              </div>
+              <Field class="gap-1.5">
+                <FieldLabel for="profile-email">
+                  {{ $t('profile.loginEmail') }}
+                </FieldLabel>
+                <InputGroup class="h-10 w-full bg-muted">
+                  <InputGroupAddon>
+                    <Mail class="size-4 text-muted-foreground" />
+                  </InputGroupAddon>
+                  <InputGroupInput
+                    id="profile-email"
+                    :model-value="email"
+                    disabled
+                  />
+                </InputGroup>
+                <FieldDescription>
+                  {{ $t('profile.loginEmailHint') }}
+                </FieldDescription>
+              </Field>
 
-              <div class="flex flex-col gap-1.5">
-                <Label for="profile-avatar">{{
-                  $t('profile.avatarUrl')
-                }}</Label>
+              <Field class="gap-1.5">
+                <FieldLabel for="profile-avatar">
+                  {{ $t('profile.avatarUrl') }}
+                </FieldLabel>
                 <Input
                   id="profile-avatar"
                   v-model="avatarUrl"
                   placeholder="https://..."
                   class="h-10"
                 />
-              </div>
+              </Field>
 
-              <div class="flex flex-col gap-1.5">
-                <Label for="profile-bio">{{ $t('profile.bio') }}</Label>
+              <Field class="gap-1.5">
+                <FieldLabel for="profile-bio">{{ $t('profile.bio') }}</FieldLabel>
                 <Textarea
                   id="profile-bio"
                   v-model="bio"
                   :placeholder="$t('profile.bioPlaceholder')"
                   :rows="3"
                 />
-              </div>
+              </Field>
 
               <div>
                 <Button
@@ -315,15 +316,17 @@ onMounted(async () => {
                   :disabled="savingProfile"
                   @click="handleSaveProfile"
                 >
-                  <Save class="size-4" />
-                  <span>{{
-                    savingProfile
-                      ? $t('profile.saving')
-                      : $t('profile.saveChanges')
-                  }}</span>
+                  <Save data-icon="inline-start" />
+                  <span>
+                    {{
+                      savingProfile
+                        ? $t('profile.saving')
+                        : $t('profile.saveChanges')
+                    }}
+                  </span>
                 </Button>
               </div>
-            </div>
+            </FieldGroup>
           </div>
         </TabsContent>
 

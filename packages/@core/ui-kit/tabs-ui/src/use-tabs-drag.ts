@@ -94,8 +94,15 @@ export function useTabsDrag(props: TabsProps, emit: EmitType) {
       },
     });
 
-    sortableInstance.value = await initializeSortable();
+    const initialized = await initializeSortable();
+    if (isUnmounted) {
+      initialized?.destroy();
+      return;
+    }
+    sortableInstance.value = initialized;
   }
+
+  let isUnmounted = false;
 
   async function init() {
     const { isMobile } = useIsMobile();
@@ -105,7 +112,10 @@ export function useTabsDrag(props: TabsProps, emit: EmitType) {
       return;
     }
     await nextTick();
-    initTabsSortable();
+    if (isUnmounted) {
+      return;
+    }
+    await initTabsSortable();
   }
 
   onMounted(init);
@@ -119,6 +129,7 @@ export function useTabsDrag(props: TabsProps, emit: EmitType) {
   );
 
   onUnmounted(() => {
+    isUnmounted = true;
     sortableInstance.value?.destroy();
   });
 }

@@ -592,35 +592,44 @@ export function createOpenAiCompatibleConnection(
     let buffer = '';
     let charCount = 0;
 
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split('\n');
-      buffer = lines.pop() ?? '';
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() ?? '';
 
-      for (const line of lines) {
-        const trimmed = line.trim();
-        if (!trimmed.startsWith('data:')) continue;
-        const payload = trimmed.slice(5).trim();
-        if (payload === '[DONE]') continue;
-        try {
-          const parsed = JSON.parse(payload) as {
-            choices?: Array<{ delta?: { content?: string } }>;
-          };
-          const delta = parsed.choices?.[0]?.delta?.content;
-          if (delta) {
-            charCount += delta.length;
-            yield {
-              delta,
-              messageId: msgId,
-              type: EventType.TEXT_MESSAGE_CONTENT,
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed.startsWith('data:')) continue;
+          const payload = trimmed.slice(5).trim();
+          if (payload === '[DONE]') continue;
+          try {
+            const parsed = JSON.parse(payload) as {
+              choices?: Array<{ delta?: { content?: string } }>;
             };
+            const delta = parsed.choices?.[0]?.delta?.content;
+            if (delta) {
+              charCount += delta.length;
+              yield {
+                delta,
+                messageId: msgId,
+                type: EventType.TEXT_MESSAGE_CONTENT,
+              };
+            }
+          } catch {
+            // ignore malformed SSE partial lines
           }
-        } catch {
-          // ignore malformed SSE partial lines
         }
       }
+    } finally {
+      try {
+        await reader.cancel();
+      } catch {
+        // ignore stream cancel failures on already closed streams
+      }
+      reader.releaseLock();
     }
 
     yield {

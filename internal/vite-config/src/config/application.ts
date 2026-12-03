@@ -37,7 +37,7 @@ function defineApplicationConfig(userConfigPromise?: DefineApplicationOptions) {
       mode,
       print: !isBuild,
       printInfoMap: {
-        'Admin Docs': 'https://github.com/operon/console#readme',
+        'Admin Docs': 'https://github.com/operon-system/operon#readme',
       },
       pwa: true,
       pwaOptions: getDefaultPwaOptions(appTitle),

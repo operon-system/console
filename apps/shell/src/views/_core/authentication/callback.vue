@@ -5,6 +5,9 @@ import { useRouter } from 'vue-router';
 import { $t } from '@operon/locales';
 
 import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
   Button,
   Card,
   CardContent,
@@ -224,19 +227,14 @@ onMounted(async () => {
     </div>
 
     <!-- Error View -->
-    <div v-else class="flex flex-col items-center gap-4 max-w-md">
-      <div class="text-3xl text-destructive font-bold">!</div>
-      <h3 class="text-lg text-destructive">
-        {{ $t('authentication.githubAuthFailed') }}
-      </h3>
-      <p class="text-muted-foreground">
-        {{ errorMessage }}
-      </p>
-      <div class="pt-2">
-        <Button @click="router.push('/auth/login')">
+    <Alert v-else variant="destructive" class="max-w-md text-left">
+      <AlertTitle>{{ $t('authentication.githubAuthFailed') }}</AlertTitle>
+      <AlertDescription class="flex flex-col items-start gap-3">
+        <span>{{ errorMessage }}</span>
+        <Button size="sm" @click="router.push('/auth/login')">
           {{ $t('authentication.backToLogin') }}
         </Button>
-      </div>
-    </div>
+      </AlertDescription>
+    </Alert>
   </div>
 </template>

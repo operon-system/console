@@ -349,7 +349,11 @@ const headerSlots = computed(() => {
 
     <!-- Main content -->
     <template #content>
-      <LayoutContent />
+      <LayoutContent>
+        <template v-if="$slots['content-top']" #content-top>
+          <slot name="content-top"></slot>
+        </template>
+      </LayoutContent>
     </template>
 
     <template v-if="preferences.transition.loading" #content-overlay>

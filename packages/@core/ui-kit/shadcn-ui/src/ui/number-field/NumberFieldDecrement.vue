@@ -3,9 +3,10 @@ import type { NumberFieldDecrementProps } from 'reka-ui';
 
 import type { HTMLAttributes } from 'vue';
 
+import { cn } from '@operon-core/shared/utils';
+
 import { Minus } from '@lucide/vue';
 import { reactiveOmit } from '@vueuse/core';
-import { cn } from 'cn';
 import { NumberFieldDecrement, useForwardProps } from 'reka-ui';
 
 const props = defineProps<

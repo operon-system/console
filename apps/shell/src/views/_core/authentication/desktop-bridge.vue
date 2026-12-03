@@ -110,8 +110,8 @@ const deepLinkUrl = computed(() =>
 );
 
 function goToLogin() {
-  const currentUrl = encodeURIComponent(window.location.href);
-  router.push(`/auth/login?redirect=${currentUrl}`);
+  const currentPath = encodeURIComponent(route.fullPath);
+  router.push(`/auth/login?redirect=${currentPath}`);
 }
 
 async function handleAuthorize() {
@@ -158,8 +158,10 @@ const tokenBundleLabel = computed(() =>
 );
 
 function handleCopyTokenBundle() {
-  const bundle = btoa(JSON.stringify(authPayload.value));
-  copyToClipboard(bundle, tokenBundleLabel.value);
+  const json = JSON.stringify(authPayload.value);
+  const bytes = new TextEncoder().encode(json);
+  const binary = Array.from(bytes, (b) => String.fromCodePoint(b)).join('');
+  copyToClipboard(btoa(binary), tokenBundleLabel.value);
 }
 
 function handleCancel() {

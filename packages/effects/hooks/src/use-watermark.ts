@@ -1,9 +1,9 @@
 import type { Watermark, WatermarkOptions } from 'watermark-js-plus';
 
-import { nextTick, onUnmounted, readonly, ref } from 'vue';
+import { getCurrentScope, nextTick, onScopeDispose, readonly, ref } from 'vue';
 
 const watermark = ref<Watermark>();
-const unmountedHooked = ref<boolean>(false);
+let activeConsumers = 0;
 const cachedOptions = ref<Partial<WatermarkOptions>>({
   advancedStyle: {
     colorStops: [
@@ -68,11 +68,13 @@ export function useWatermark() {
     }
   }
 
-  // Register unmount hook on first call only, preventing duplicate registration from unmounting watermark on route change
-  if (!unmountedHooked.value) {
-    unmountedHooked.value = true;
-    onUnmounted(() => {
-      destroyWatermark();
+  if (getCurrentScope()) {
+    activeConsumers += 1;
+    onScopeDispose(() => {
+      activeConsumers = Math.max(0, activeConsumers - 1);
+      if (activeConsumers === 0) {
+        destroyWatermark();
+      }
     });
   }
 

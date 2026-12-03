@@ -1,9 +1,17 @@
 <script setup lang="ts">
-import { onMounted } from 'vue';
+import { onMounted, ref } from 'vue';
 
 import { useKernel } from '@operon/kernel';
 
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
   Badge,
   Button,
   Card,
@@ -48,10 +56,25 @@ async function handleRestore(id: string, name: string) {
   }
 }
 
-async function handlePurge(id: string, name: string) {
+const pendingPurge = ref<null | { id: string; name: string }>(null);
+const purgeDialogOpen = ref(false);
+
+function requestPurge(item: { id: string; name: string }) {
+  pendingPurge.value = item;
+  purgeDialogOpen.value = true;
+}
+
+async function confirmPurge() {
+  const target = pendingPurge.value;
+  if (!target) return;
+  pendingPurge.value = null;
+  purgeDialogOpen.value = false;
   try {
-    await store.removeProfile(id, true, true);
-    kernel.events.notify('success', $t('browsers.trash_purged_msg', { name }));
+    await store.removeProfile(target.id, true, true);
+    kernel.events.notify(
+      'success',
+      $t('browsers.trash_purged_msg', { name: target.name }),
+    );
   } catch (error: any) {
     kernel.events.notify(
       'error',
@@ -139,7 +162,7 @@ async function handlePurge(id: string, name: string) {
                   variant="destructive"
                   class="h-7 gap-1 px-2"
                   :disabled="store.isMutating(item.id)"
-                  @click="handlePurge(item.id, item.name)"
+                  @click="requestPurge({ id: item.id, name: item.name })"
                 >
                   <Trash2 data-icon="inline-start" />
                   <span>{{ $t('browsers.trash_purge_btn') }}</span>
@@ -150,5 +173,28 @@ async function handlePurge(id: string, name: string) {
         </TableBody>
       </Table>
     </div>
+
+    <AlertDialog v-model:open="purgeDialogOpen">
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>
+            {{ $t('browsers.trash_purge_confirm_title') }}
+          </AlertDialogTitle>
+          <AlertDialogDescription v-if="pendingPurge">
+            {{
+              $t('browsers.trash_purge_confirm_desc', {
+                name: pendingPurge.name,
+              })
+            }}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{{ $t('common.cancel') }}</AlertDialogCancel>
+          <AlertDialogAction variant="destructive" @click="confirmPurge">
+            {{ $t('browsers.trash_purge_btn') }}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   </Card>
 </template>

@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import type { SelectOption } from '@operon/types';
 
+import type { Sortable } from '@operon-core/composables';
+
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
 
 import { GripVertical } from '@operon/icons';
 import { $t } from '@operon/locales';
 
-import Sortable from 'sortablejs';
+import { useSortable } from '@operon-core/composables';
 
 import SelectItem from './select-item.vue';
 
@@ -30,6 +32,7 @@ const emit = defineEmits<{
 
 const listRef = ref<HTMLElement>();
 let sortableInstance: null | Sortable = null;
+let isUnmounted = false;
 
 // Partition rules:
 // - hidden: position === 'none' (not shown)
@@ -42,12 +45,14 @@ const sortableList = computed(() =>
 const hiddenList = computed(() =>
   props.items.filter((item) => item.position === 'none'),
 );
-function initSortable() {
+async function initSortable() {
   const container = listRef.value;
   if (!container) return;
   sortableInstance?.destroy();
-  sortableInstance = Sortable.create(container, {
+  const { initializeSortable } = useSortable(container, {
     animation: 200,
+    delay: 0,
+    delayOnTouchOnly: false,
     handle: '.drag-handle',
     onEnd() {
       // Sortable modified DOM but sortableList computed is still previous order.
@@ -58,10 +63,19 @@ function initSortable() {
       emit('updateOrder', [...newOrder, ...hiddenList.value.map((i) => i.key)]);
     },
   });
+  const initialized = await initializeSortable();
+  if (isUnmounted) {
+    initialized?.destroy();
+    return;
+  }
+  sortableInstance = initialized;
 }
 
-onMounted(initSortable);
+onMounted(() => {
+  void initSortable();
+});
 onUnmounted(() => {
+  isUnmounted = true;
   sortableInstance?.destroy();
   sortableInstance = null;
 });

@@ -35,13 +35,13 @@ const statusLabel = computed(() => {
 const dotClass = computed(() => {
   switch (daemon.status.value) {
     case 'healthy': {
-      return 'bg-emerald-500';
+      return 'bg-success';
     }
     case 'checking': {
       return 'bg-muted-foreground animate-pulse';
     }
     default: {
-      return 'bg-amber-500';
+      return 'bg-warning';
     }
   }
 });
@@ -53,7 +53,6 @@ const tooltipTitle = computed(
 
 function handleClick() {
   if (isOffline.value) {
-    daemon.openDialog();
     void daemon.checkNow(true);
     return;
   }
@@ -71,7 +70,7 @@ function handleClick() {
     :aria-label="tooltipTitle"
     :class="
       isOffline
-        ? 'h-7 gap-1.5 border-amber-500/40 bg-amber-500/10 px-2.5 text-xs font-medium text-amber-600 hover:bg-amber-500/20 hover:text-amber-700 dark:text-amber-400 dark:hover:text-amber-300'
+        ? 'h-7 gap-1.5 border-warning/40 bg-warning/10 px-2.5 text-xs font-medium text-warning hover:bg-warning/20 hover:text-warning'
         : 'h-8 gap-1.5 px-2 text-xs text-muted-foreground hover:text-foreground'
     "
     @click="handleClick"

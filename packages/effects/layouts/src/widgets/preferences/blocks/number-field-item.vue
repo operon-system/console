@@ -21,6 +21,7 @@ import {
 
 defineOptions({
   name: 'PreferenceNumberFieldItem',
+  inheritAttrs: false,
 });
 
 withDefaults(

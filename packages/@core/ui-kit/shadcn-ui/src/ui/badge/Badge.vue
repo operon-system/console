@@ -5,8 +5,9 @@ import type { HTMLAttributes } from 'vue';
 
 import type { BadgeVariants } from './variants';
 
+import { cn } from '@operon-core/shared/utils';
+
 import { reactiveOmit } from '@vueuse/core';
-import { cn } from 'cn';
 import { Primitive } from 'reka-ui';
 
 import { badgeVariants } from './variants';

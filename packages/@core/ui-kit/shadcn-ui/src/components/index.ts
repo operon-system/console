@@ -4,7 +4,6 @@ export * from './back-top';
 export * from './breadcrumb';
 export * from './button';
 export * from './chart-area';
-export * from './chart-bar';
 export * from './chart-donut';
 export * from './checkbox';
 export * from './context-menu';

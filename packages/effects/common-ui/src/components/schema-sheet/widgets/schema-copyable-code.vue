@@ -64,7 +64,7 @@ async function handleCopy() {
       :aria-label="copyTitle"
       @click="handleCopy"
     >
-      <Check v-if="copied" class="size-3 text-emerald-500" />
+      <Check v-if="copied" class="size-3 text-success" />
       <Copy v-else class="size-3" />
     </Button>
   </div>

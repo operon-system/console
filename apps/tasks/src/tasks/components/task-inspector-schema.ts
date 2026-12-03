@@ -7,7 +7,16 @@ import { defineSchemaSheet } from '@operon/common-ui';
 
 import { Globe, Star, Trash2 } from '@lucide/vue';
 
-import { assignees, labels, priorities, statuses } from '../data/data';
+import { $t } from '../../locales';
+import {
+  assignees,
+  getLabelText,
+  getPriorityText,
+  getStatusText,
+  labels,
+  priorities,
+  statuses,
+} from '../data/data';
 
 const PROGRESS_STEPS = [0, 25, 50, 75, 100] as const;
 const UNASSIGNED_BROWSER = '__unassigned__';
@@ -43,7 +52,7 @@ export function createTaskInspectorSchema(
         closeOnSuccess: true,
         icon: Trash2,
         key: 'delete',
-        label: 'Delete',
+        label: () => $t('tasks.delete_btn'),
         onClick: async ({ record }) => {
           if (record) await opts.onDelete(record.id);
         },
@@ -54,7 +63,7 @@ export function createTaskInspectorSchema(
       {
         closeOnSuccess: true,
         key: 'cancel',
-        label: 'Cancel',
+        label: () => $t('tasks.cancel_btn'),
         placement: 'footer-right',
         variant: 'outline',
       },
@@ -63,7 +72,10 @@ export function createTaskInspectorSchema(
         disabledWhen: ({ form }) =>
           String(form.title ?? '').trim().length === 0,
         key: 'submit',
-        label: ({ mode }) => (mode === 'edit' ? 'Save Changes' : 'Create Task'),
+        label: ({ mode }) =>
+          mode === 'edit'
+            ? $t('tasks.inspector_save_btn')
+            : $t('tasks.inspector_create_btn'),
         placement: 'footer-right',
         submit: true,
         variant: 'default',
@@ -73,8 +85,8 @@ export function createTaskInspectorSchema(
       mode === 'edit' && record ? record.id : null,
     description: ({ mode }) =>
       mode === 'edit'
-        ? 'Edit task properties and execution progress.'
-        : 'Create a new engineering task.',
+        ? $t('tasks.inspector_edit_desc')
+        : $t('tasks.inspector_create_desc'),
     key: 'tasks:task-inspector',
     metaText: ({ mode, record }) =>
       mode === 'edit' && record?.updatedAt ? `· ${record.updatedAt}` : null,
@@ -104,25 +116,26 @@ export function createTaskInspectorSchema(
               class: 'text-ui-input min-h-[56px] resize-none leading-snug',
               rows: 2,
             },
-            label: 'Title',
+            label: () => $t('tasks.col_title'),
             name: 'title',
             onEnterSubmit: true,
-            placeholder: 'e.g. Harden TLS handshake timeout on edge proxy',
+            placeholder: $t('tasks.inspector_title_placeholder'),
             required: true,
             rules: (val) =>
-              String(val ?? '').trim().length > 0 || 'Task title is required.',
+              String(val ?? '').trim().length > 0 ||
+              $t('tasks.inspector_title_required'),
           },
           {
             colSpan: 1,
             component: 'OptionSelect',
-            componentProps: {
+            componentProps: () => ({
               options: statuses.map((s) => ({
                 icon: s.icon,
-                label: s.label,
+                label: getStatusText(s.value, s.label),
                 value: s.value,
               })),
-            },
-            label: 'Status',
+            }),
+            label: () => $t('tasks.col_status'),
             name: 'status',
             onValueChange: (nextVal, { form, setFieldValue }) => {
               const value = String(nextVal);
@@ -139,7 +152,7 @@ export function createTaskInspectorSchema(
                 setFieldValue('progress', 50);
               }
             },
-            placeholder: 'Select status',
+            placeholder: $t('tasks.inspector_status_placeholder'),
           },
           {
             colSpan: 1,
@@ -152,9 +165,9 @@ export function createTaskInspectorSchema(
                 value: person.value,
               })),
             },
-            label: 'Assignee',
+            label: () => $t('tasks.col_assignee'),
             name: 'assignee',
-            placeholder: 'Select owner',
+            placeholder: $t('tasks.inspector_owner_placeholder'),
           },
           {
             colSpan: 2,
@@ -165,7 +178,7 @@ export function createTaskInspectorSchema(
               options: [
                 {
                   italic: true,
-                  label: 'Unassigned',
+                  label: $t('tasks.unassigned'),
                   value: UNASSIGNED_BROWSER,
                 },
                 ...opts.getBrowsers().map((b) => ({
@@ -176,33 +189,33 @@ export function createTaskInspectorSchema(
                 })),
               ],
             }),
-            label: 'Browser Profile',
+            label: () => $t('tasks.inspector_browser_profile'),
             name: 'browserId',
-            placeholder: 'Unassigned',
+            placeholder: $t('tasks.unassigned'),
           },
           {
             colSpan: 2,
             component: 'ToggleGroup',
-            componentProps: {
+            componentProps: () => ({
               options: priorities.map((p) => ({
                 icon: p.icon,
-                label: p.label,
+                label: getPriorityText(p.value, p.label),
                 value: p.value,
               })),
-            },
-            label: 'Priority',
+            }),
+            label: () => $t('tasks.col_priority'),
             name: 'priority',
           },
           {
             colSpan: 2,
             component: 'ToggleGroup',
-            componentProps: {
+            componentProps: () => ({
               options: labels.map((l) => ({
-                label: l.label,
+                label: getLabelText(l.value, l.label),
                 value: l.value,
               })),
-            },
-            label: 'Category',
+            }),
+            label: () => $t('tasks.inspector_category'),
             name: 'label',
           },
           {
@@ -210,7 +223,7 @@ export function createTaskInspectorSchema(
             component: 'ProgressSteps',
             componentProps: { steps: PROGRESS_STEPS },
             description: ({ form }) => `${Number(form.progress ?? 0)}%`,
-            label: 'Progress',
+            label: () => $t('tasks.col_progress'),
             name: 'progress',
             onValueChange: (raw, { form, setFieldValue }) => {
               const next = Number(raw);
@@ -224,11 +237,11 @@ export function createTaskInspectorSchema(
           {
             colSpan: 2,
             component: 'SwitchCard',
-            componentProps: {
-              description: 'Surface quickly via the Pinned filter',
+            componentProps: () => ({
+              description: $t('tasks.inspector_favorite_desc'),
               icon: Star,
-              title: 'Pin to favorites',
-            },
+              title: $t('tasks.inspector_favorite_title'),
+            }),
             label: '',
             name: 'favorite',
           },
@@ -237,7 +250,10 @@ export function createTaskInspectorSchema(
         kind: 'form',
       },
     ],
-    title: ({ mode }) => (mode === 'edit' ? 'Task Details' : 'New Task'),
+    title: ({ mode }) =>
+      mode === 'edit'
+        ? $t('tasks.inspector_edit_title')
+        : $t('tasks.new_task'),
     toInitialValues: (record, mode) => {
       if (mode === 'edit' && record) {
         return {

@@ -3,8 +3,9 @@ import type { SplitterGroupEmits, SplitterGroupProps } from 'reka-ui';
 
 import type { HTMLAttributes } from 'vue';
 
+import { cn } from '@operon-core/shared/utils';
+
 import { reactiveOmit } from '@vueuse/core';
-import { cn } from 'cn';
 import { SplitterGroup, useForwardPropsEmits } from 'reka-ui';
 
 const props = defineProps<

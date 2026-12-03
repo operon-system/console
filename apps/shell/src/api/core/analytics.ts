@@ -1,6 +1,9 @@
 import type { SystemPlugin } from './system';
 import type { Workspace } from './workspace';
 
+import { getDaemonStatus } from '@operon/kernel';
+import { i18n } from '@operon/locales';
+
 import { listSystemPlugins } from './system';
 import { listWorkspaces } from './workspace';
 
@@ -19,7 +22,7 @@ export interface GrowthPoint {
 export interface RealAnalyticsData {
   daemon: {
     loopbackPort: number;
-    status: 'ready' | 'standby';
+    status: 'offline' | 'ready' | 'standby';
   };
   plugins: {
     coreCount: number;
@@ -30,7 +33,7 @@ export interface RealAnalyticsData {
   system: {
     edgeProvider: string;
     latencyMs: number;
-    status: 'degraded' | 'healthy';
+    status: 'degraded' | 'healthy' | 'offline';
   };
   workspaces: {
     activeCount: number;
@@ -44,7 +47,9 @@ export interface RealAnalyticsData {
 /**
  * Thu thập và tổng hợp số liệu đo đếm thực tế từ Cloud
  */
-export async function getRealAnalyticsData(): Promise<RealAnalyticsData> {
+export async function getRealAnalyticsData(
+  daemonPort = 8765,
+): Promise<RealAnalyticsData> {
   const startTime = performance.now();
 
   const [workspacesResult, pluginsResult] = await Promise.allSettled([
@@ -54,10 +59,25 @@ export async function getRealAnalyticsData(): Promise<RealAnalyticsData> {
 
   const latencyMs = Math.round(performance.now() - startTime);
 
-  const workspaces: Workspace[] =
-    workspacesResult.status === 'fulfilled' ? workspacesResult.value : [];
-  const plugins: SystemPlugin[] =
-    pluginsResult.status === 'fulfilled' ? pluginsResult.value : [];
+  const workspacesFulfilled = workspacesResult.status === 'fulfilled';
+  const pluginsFulfilled = pluginsResult.status === 'fulfilled';
+  const workspaces: Workspace[] = workspacesFulfilled ? workspacesResult.value : [];
+  const plugins: SystemPlugin[] = pluginsFulfilled ? pluginsResult.value : [];
+
+  let systemStatus: RealAnalyticsData['system']['status'] = 'offline';
+  if (workspacesFulfilled && pluginsFulfilled) {
+    systemStatus = 'healthy';
+  } else if (workspacesFulfilled || pluginsFulfilled) {
+    systemStatus = 'degraded';
+  }
+
+  const rawDaemonStatus = getDaemonStatus(daemonPort);
+  let daemonStatus: RealAnalyticsData['daemon']['status'] = 'offline';
+  if (rawDaemonStatus === 'healthy') {
+    daemonStatus = 'ready';
+  } else if (rawDaemonStatus === 'checking') {
+    daemonStatus = 'standby';
+  }
 
   // Plan breakdown
   const planBreakdown: PlanBreakdown = { enterprise: 0, free: 0, pro: 0 };
@@ -78,13 +98,17 @@ export async function getRealAnalyticsData(): Promise<RealAnalyticsData> {
       new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
   );
 
+  const activeLocale = String(i18n.global.locale.value || '').trim() || 'en-US';
   let cumulative = 0;
   const growth: GrowthPoint[] = sortedWorkspaces.map((t) => {
     cumulative += 1;
-    const dateFormatted = new Date(t.created_at).toLocaleDateString('vi-VN', {
-      day: '2-digit',
-      month: '2-digit',
-    });
+    const dateFormatted = new Date(t.created_at).toLocaleDateString(
+      activeLocale,
+      {
+        day: '2-digit',
+        month: '2-digit',
+      },
+    );
     return {
       count: cumulative,
       date: dateFormatted,
@@ -98,8 +122,8 @@ export async function getRealAnalyticsData(): Promise<RealAnalyticsData> {
 
   return {
     daemon: {
-      loopbackPort: 8765,
-      status: 'ready',
+      loopbackPort: daemonPort,
+      status: daemonStatus,
     },
     plugins: {
       coreCount,
@@ -110,7 +134,7 @@ export async function getRealAnalyticsData(): Promise<RealAnalyticsData> {
     system: {
       edgeProvider: 'Cloudflare Pages (Global Anycast)',
       latencyMs: Math.max(12, latencyMs),
-      status: 'healthy',
+      status: systemStatus,
     },
     workspaces: {
       activeCount: workspaces.filter((t) => t.status === 'active').length,

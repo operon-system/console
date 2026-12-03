@@ -5,7 +5,7 @@ import type { ChartConfig } from './context';
 
 import { computed } from 'vue';
 
-import { cn } from 'cn';
+import { cn } from '@operon-core/shared/utils';
 
 const props = withDefaults(
   defineProps<{

@@ -3,9 +3,10 @@ import type { MenubarSubTriggerProps } from 'reka-ui';
 
 import type { HTMLAttributes } from 'vue';
 
+import { cn } from '@operon-core/shared/utils';
+
 import { ChevronRight } from '@lucide/vue';
 import { reactiveOmit } from '@vueuse/core';
-import { cn } from 'cn';
 import { MenubarSubTrigger, useForwardProps } from 'reka-ui';
 
 const props = defineProps<

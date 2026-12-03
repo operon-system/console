@@ -34,12 +34,12 @@ const props = withDefaults(defineProps<MetricCardProps>(), {
 });
 
 const ACTIVE_TONES: Record<MetricCardTone, string> = {
-  amber: 'border-amber-500/40 bg-accent/15 shadow-2xs',
-  emerald: 'border-emerald-500/40 bg-accent/15 shadow-2xs',
+  amber: 'border-warning/40 bg-accent/15 shadow-2xs',
+  emerald: 'border-success/40 bg-accent/15 shadow-2xs',
   neutral: 'border-foreground/25 bg-accent/15 shadow-2xs',
   primary: 'border-primary/40 bg-accent/15 shadow-2xs',
-  rose: 'border-rose-500/40 bg-accent/15 shadow-2xs',
-  sky: 'border-sky-500/40 bg-accent/15 shadow-2xs',
+  rose: 'border-destructive/40 bg-accent/15 shadow-2xs',
+  sky: 'border-primary/40 bg-accent/15 shadow-2xs',
 };
 </script>
 

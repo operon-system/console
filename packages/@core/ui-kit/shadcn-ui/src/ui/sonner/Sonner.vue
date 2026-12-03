@@ -4,6 +4,8 @@ import type { ToasterProps } from 'vue-sonner';
 import { Toaster as Sonner } from 'vue-sonner';
 import 'vue-sonner/style.css';
 
+import { cn } from '@operon-core/shared/utils';
+
 import {
   CircleCheckIcon,
   InfoIcon,
@@ -13,7 +15,6 @@ import {
   XIcon,
 } from '@lucide/vue';
 import { reactiveOmit } from '@vueuse/core';
-import { cn } from 'cn';
 
 const props = defineProps<ToasterProps>();
 const delegatedProps = reactiveOmit(props, 'class', 'style');

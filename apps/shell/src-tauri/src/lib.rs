@@ -54,6 +54,7 @@ async fn show_main_window(window: tauri::WebviewWindow) -> Result<(), String> {
     window.show().map_err(|e| e.to_string())
 }
 
+#[cfg(debug_assertions)]
 #[tauri::command]
 async fn toggle_devtools(window: tauri::WebviewWindow) -> Result<bool, String> {
     if window.is_devtools_open() {
@@ -67,11 +68,57 @@ async fn toggle_devtools(window: tauri::WebviewWindow) -> Result<bool, String> {
     }
 }
 
+#[cfg(debug_assertions)]
 #[tauri::command]
 async fn open_devtools(window: tauri::WebviewWindow) -> Result<(), String> {
     window.open_devtools();
     log_to_file("DEBUG", "DevTools opened by user");
     Ok(())
+}
+
+#[derive(Debug, PartialEq, Eq)]
+enum NavDecision {
+    AllowInternal,
+    OpenExternal,
+    Block,
+}
+
+fn classify_navigation(url: &tauri::Url) -> NavDecision {
+    let scheme = url.scheme();
+    let host = url.host_str().unwrap_or("");
+
+    if scheme == "javascript" || scheme == "data" {
+        return NavDecision::Block;
+    }
+
+    if (scheme == "about" && url.as_str() == "about:blank") || scheme == "blob" {
+        return NavDecision::AllowInternal;
+    }
+
+    if scheme == "tauri"
+        || scheme == "asset"
+        || host == "localhost"
+        || host == "tauri.localhost"
+        || host.ends_with(".localhost")
+        || host == "127.0.0.1"
+    {
+        return NavDecision::AllowInternal;
+    }
+
+    if scheme == "http" || scheme == "https" || scheme == "mailto" {
+        return NavDecision::OpenExternal;
+    }
+
+    NavDecision::Block
+}
+
+fn redact_log_url(url: &tauri::Url) -> String {
+    let host = url.host_str().unwrap_or("");
+    if host.is_empty() {
+        format!("{}:{}", url.scheme(), url.path())
+    } else {
+        format!("{}://{}{}", url.scheme(), host, url.path())
+    }
 }
 
 #[tauri::command]
@@ -119,7 +166,7 @@ async fn get_daemon_token() -> Result<Option<String>, String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let app = tauri::Builder::default()
+    let builder = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())
@@ -144,16 +191,29 @@ pub fn run() {
                     let _ = app.emit("deep-link-received", arg);
                 }
             }
-        }))
-        .invoke_handler(tauri::generate_handler![
-            get_app_environment,
-            get_daemon_token,
-            show_main_window,
-            toggle_devtools,
-            open_devtools,
-            get_log_path,
-            append_log
-        ])
+        }));
+
+    #[cfg(debug_assertions)]
+    let builder = builder.invoke_handler(tauri::generate_handler![
+        get_app_environment,
+        get_daemon_token,
+        show_main_window,
+        toggle_devtools,
+        open_devtools,
+        get_log_path,
+        append_log
+    ]);
+
+    #[cfg(not(debug_assertions))]
+    let builder = builder.invoke_handler(tauri::generate_handler![
+        get_app_environment,
+        get_daemon_token,
+        show_main_window,
+        get_log_path,
+        append_log
+    ]);
+
+    let app = builder
         .setup(move |app| {
             let log_path = get_desktop_log_path();
             log_to_file("INFO", &format!("Operon v{} starting on {} ({})",
@@ -179,33 +239,21 @@ pub fn run() {
             .shadow(true)
             .visible(false)
             .on_navigation(move |url| {
-                let scheme = url.scheme();
-                let host = url.host_str().unwrap_or("");
-                log_to_file("DEBUG", &format!("[navigation] url={} scheme={} host={}", url.as_str(), scheme, host));
-
-                // Allow internal browser pseudoprotocols & resource schemes (about:blank, data:, blob:)
-                if scheme == "about" || scheme == "data" || scheme == "blob" || scheme == "javascript" {
-                    return true;
+                let safe_target = redact_log_url(url);
+                if cfg!(debug_assertions) {
+                    log_to_file("DEBUG", &format!("[navigation] target={}", safe_target));
                 }
 
-                // Allow internal app pages, loopback, or custom tauri/asset schemes
-                if scheme == "tauri"
-                    || scheme == "asset"
-                    || host == "localhost"
-                    || host == "tauri.localhost"
-                    || host.ends_with(".localhost")
-                    || host == "127.0.0.1"
-                {
-                    return true;
+                match classify_navigation(url) {
+                    NavDecision::AllowInternal => true,
+                    NavDecision::OpenExternal => {
+                        log_to_file("INFO", &format!("[navigation] Opening external link in system browser: {}", safe_target));
+                        use tauri_plugin_opener::OpenerExt;
+                        let _ = app_handle.opener().open_url(url.as_str(), None::<&str>);
+                        false
+                    }
+                    NavDecision::Block => false,
                 }
-
-                // Intercept and open external HTTP/HTTPS/mailto links in default system browser
-                if scheme == "http" || scheme == "https" || scheme == "mailto" {
-                    log_to_file("INFO", &format!("[navigation] Opening external link in system browser: {}", url.as_str()));
-                    use tauri_plugin_opener::OpenerExt;
-                    let _ = app_handle.opener().open_url(url.as_str(), None::<&str>);
-                }
-                false
             })
             .build()?;
 
@@ -219,4 +267,25 @@ pub fn run() {
             log_to_file("INFO", "Operon desktop shell exiting.");
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn blocks_javascript_and_data_schemes() {
+        let js_url = tauri::Url::parse("javascript:alert(1)").unwrap();
+        let data_url = tauri::Url::parse("data:text/html,<h1>x</h1>").unwrap();
+        let about_blank = tauri::Url::parse("about:blank").unwrap();
+        let loopback = tauri::Url::parse("http://127.0.0.1:8765/health").unwrap();
+        let external = tauri::Url::parse("https://github.com/login?code=abc#access_token=secret").unwrap();
+
+        assert_eq!(classify_navigation(&js_url), NavDecision::Block);
+        assert_eq!(classify_navigation(&data_url), NavDecision::Block);
+        assert_eq!(classify_navigation(&about_blank), NavDecision::AllowInternal);
+        assert_eq!(classify_navigation(&loopback), NavDecision::AllowInternal);
+        assert_eq!(classify_navigation(&external), NavDecision::OpenExternal);
+        assert_eq!(redact_log_url(&external), "https://github.com/login");
+    }
 }

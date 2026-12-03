@@ -30,23 +30,28 @@ rm -rf apps/shell/dist.bak
 echo "=== [4/5] Writing Build Metadata to dist ==="
 COMMIT_HASH=$(git rev-parse --short HEAD 2>/dev/null || echo "unknown")
 BUILD_TIME=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+TAILSCALE_URL="${TAILSCALE_URL:-}"
 cat <<EOF > apps/shell/dist/.build-meta.json
 {
   "commit": "${COMMIT_HASH}",
   "buildTime": "${BUILD_TIME}",
   "mode": "local-production",
-  "tailscaleHost": "http://100.68.217.61/"
+  "tailscaleHost": "${TAILSCALE_URL}"
 }
 EOF
 
-echo "=== [5/5] Reloading Nginx & Verifying Endpoint ==="
-nginx -t -q && systemctl reload nginx
+echo "=== [5/5] Finalizing Local Build ==="
+if [ "${1:-}" = "--reload-nginx" ]; then
+  nginx -t -q && systemctl reload nginx
+fi
 
 echo ""
 echo "============================================================"
 echo "  LOCAL BUILD SUCCESSFUL! (Zero Git Push)"
 echo "  - Commit: ${COMMIT_HASH}"
 echo "  - Build Time: ${BUILD_TIME}"
-echo "  - Tailscale URL: http://100.68.217.61/"
+if [ -n "${TAILSCALE_URL}" ]; then
+  echo "  - Tailscale URL: ${TAILSCALE_URL}"
+fi
 echo "  - Localhost URL: http://127.0.0.1/"
 echo "============================================================"

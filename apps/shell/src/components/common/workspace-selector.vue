@@ -196,7 +196,7 @@ function openManageWorkspaces() {
                   class="size-2 shrink-0 rounded-full"
                   :class="
                     t.id === activeWorkspace?.id
-                      ? 'bg-emerald-500'
+                      ? 'bg-success'
                       : 'bg-muted-foreground/40'
                   "
                 ></span>

@@ -12,7 +12,10 @@ import { useAccessStore, useUserStore } from '@operon/stores';
 
 import { toast } from '@operon-core/shadcn-ui';
 
+import { getActivePinia } from 'pinia';
+
 import { getActiveWorkspaceId, hasCloudAuth, supabaseRequest } from '#/api';
+import { useHttpErrorStore } from '#/store/http-error';
 import { useNotificationStore } from '#/store/notification';
 import { useWorkspaceStore } from '#/store/workspace';
 
@@ -86,21 +89,40 @@ export function createHostKernel(router?: Router): KernelContext {
         });
       };
 
-      let res = await execute(await getDaemonToken());
-      if (res.status === 401) {
-        const renewed = await refreshDaemonToken();
-        if (renewed) {
-          res = await execute(renewed);
+      const httpErrorStore = getActivePinia() ? useHttpErrorStore() : null;
+
+      let res: Response;
+      try {
+        res = await execute(await getDaemonToken());
+        if (res.status === 401) {
+          const renewed = await refreshDaemonToken();
+          if (renewed) {
+            res = await execute(renewed);
+          }
         }
+      } catch (error) {
+        const msg =
+          error instanceof Error && error.message
+            ? error.message
+            : 'Local daemon request failed';
+        httpErrorStore?.setError(msg);
+        throw error;
       }
+
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new KernelApiError(
-          err?.message || err?.error || `Local daemon error: ${res.status}`,
-          res.status,
-        );
+        const msg =
+          err?.message || err?.error || `Local daemon error: ${res.status}`;
+        httpErrorStore?.setError(msg);
+        throw new KernelApiError(msg, res.status);
       }
-      return (await res.json()) as T;
+
+      httpErrorStore?.clearError();
+      if (res.status === 204) {
+        return undefined as T;
+      }
+      const raw = await res.text();
+      return (raw ? JSON.parse(raw) : undefined) as T;
     },
     supabaseRequest,
   };

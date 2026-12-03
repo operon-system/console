@@ -42,7 +42,6 @@
   },
   "dependencies": {
     "@operon-core/composables": "workspace:*",
-    "@operon-core/design": "workspace:*",
     "@operon-core/icons": "workspace:*",
     "@operon-core/shadcn-ui": "workspace:*",
     "@operon-core/typings": "workspace:*",

@@ -75,18 +75,18 @@ export const labels = [
     value: 'bug',
     label: 'Bug',
     badgeClass:
-      'border-rose-500/25 bg-rose-500/8 text-rose-600 dark:text-rose-400',
+      'border-destructive/25 bg-destructive/8 text-destructive',
   },
   {
     value: 'feature',
     label: 'Feature',
-    badgeClass: 'border-sky-500/25 bg-sky-500/8 text-sky-600 dark:text-sky-400',
+    badgeClass: 'border-primary/25 bg-primary/8 text-primary',
   },
   {
     value: 'documentation',
     label: 'Docs',
     badgeClass:
-      'border-violet-500/25 bg-violet-500/8 text-violet-600 dark:text-violet-400',
+      'border-border bg-secondary text-secondary-foreground',
   },
 ];
 
@@ -109,23 +109,23 @@ export const statuses: {
     label: 'Todo',
     icon: Circle,
     pillClass:
-      'border-amber-500/25 bg-amber-500/8 text-amber-600 dark:text-amber-400',
-    dotClass: 'bg-amber-500',
+      'border-warning/25 bg-warning/8 text-warning',
+    dotClass: 'bg-warning',
   },
   {
     value: 'in progress',
     label: 'In Progress',
     icon: Timer,
-    pillClass: 'border-sky-500/25 bg-sky-500/8 text-sky-600 dark:text-sky-400',
-    dotClass: 'bg-sky-500',
+    pillClass: 'border-primary/25 bg-primary/8 text-primary',
+    dotClass: 'bg-primary',
   },
   {
     value: 'done',
     label: 'Done',
     icon: CheckCircle2,
     pillClass:
-      'border-emerald-500/25 bg-emerald-500/8 text-emerald-600 dark:text-emerald-400',
-    dotClass: 'bg-emerald-500',
+      'border-success/25 bg-success/8 text-success',
+    dotClass: 'bg-success',
   },
   {
     value: 'canceled',
@@ -156,14 +156,14 @@ export const priorities: {
     value: 'medium',
     rank: 2,
     icon: ArrowRight,
-    textClass: 'text-amber-600 dark:text-amber-400',
+    textClass: 'text-warning',
   },
   {
     label: 'High',
     value: 'high',
     rank: 3,
     icon: ArrowUp,
-    textClass: 'text-rose-600 font-medium dark:text-rose-400',
+    textClass: 'text-destructive font-medium',
   },
 ];
 
@@ -173,34 +173,34 @@ export const assignees = [
     label: 'Linh Nguyen',
     initials: 'LN',
     role: 'Staff Systems Engineer',
-    avatarClass: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
+    avatarClass: 'bg-success/15 text-success',
   },
   {
     value: 'alex',
     label: 'Alex Chen',
     initials: 'AC',
     role: 'Runtime Architect',
-    avatarClass: 'bg-sky-500/15 text-sky-600 dark:text-sky-400',
+    avatarClass: 'bg-primary/15 text-primary',
   },
   {
     value: 'minh',
     label: 'Minh Tran',
     initials: 'MT',
     role: 'Security & Vault Lead',
-    avatarClass: 'bg-violet-500/15 text-violet-600 dark:text-violet-400',
+    avatarClass: 'bg-secondary text-secondary-foreground',
   },
   {
     value: 'sara',
     label: 'Sara Kim',
     initials: 'SK',
     role: 'Design Engineer',
-    avatarClass: 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
+    avatarClass: 'bg-warning/15 text-warning',
   },
   {
     value: 'kai',
     label: 'Kai Patel',
     initials: 'KP',
     role: 'Cloud Infra Lead',
-    avatarClass: 'bg-rose-500/15 text-rose-600 dark:text-rose-400',
+    avatarClass: 'bg-destructive/15 text-destructive',
   },
 ];

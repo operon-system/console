@@ -24,11 +24,11 @@ defineProps<{
   />
   <CirclePause
     v-else-if="status === 'stopped'"
-    class="size-4 shrink-0 text-amber-500"
+    class="size-4 shrink-0 text-warning"
   />
   <CheckCircle2
     v-else-if="status === 'pass'"
-    class="size-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+    class="size-4 shrink-0 text-success"
   />
   <CircleDashed v-else class="size-4 shrink-0 text-muted-foreground" />
 </template>

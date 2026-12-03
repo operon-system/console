@@ -3,7 +3,7 @@ import type { HTMLAttributes } from 'vue';
 
 import { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue';
 
-import { cn } from 'cn';
+import { cn } from '@operon-core/shared/utils';
 
 import { useMessageScrollerRegister } from './useMessageScroller';
 

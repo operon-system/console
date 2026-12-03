@@ -44,7 +44,7 @@ flowchart LR
 flowchart LR
   PREP["Manual Dispatch:<br/>Prepare product release"] --> PR_VER["Creates Version PR<br/>+ dispatches Quality"]
   PR_VER --> MERGE_VER["Review & Merge -> main"]
-  MERGE_VER --> TAG["Push Tag<br/>vX.Y.Z or vX.Y.Z-beta.N"]
+  MERGE_VER --> TAG["Push Tag<br/>console-vX.Y.Z or console-vX.Y.Z-beta.N"]
 
   TAG --> REL_Q["Release -> Job 1: Quality"]
   REL_Q --> REL_B["Job 2: Signed Windows x64<br/>env: release-build"]
@@ -70,7 +70,7 @@ flowchart LR
 1. Run **Prepare product release** (`release-prepare.yml`) with `5.8.1` or `5.9.0-beta.1`, then merge the generated PR once checks pass.
 2. Tag the merged `main` commit (must match `release/version.json`; never re-tag an existing version):
    ```sh
-   git fetch origin main && git tag v5.8.1 origin/main && git spush origin v5.8.1
+   git fetch origin main && git tag console-v5.8.1 origin/main && git spush origin console-v5.8.1
    ```
 3. Approve `release-stable` in GitHub Actions for stable tags.
 

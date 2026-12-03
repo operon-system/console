@@ -202,7 +202,13 @@ export const useNotificationStore = defineStore('shell-notification', () => {
     return requestNotificationPermission();
   }
 
+  function $reset() {
+    items.value = [];
+    persist();
+  }
+
   return {
+    $reset,
     clear,
     getPermission,
     hasUnread,

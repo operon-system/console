@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from 'vue';
 
+import { cn } from '@operon-core/shared/utils';
+
 import { useVModel } from '@vueuse/core';
-import { cn } from 'cn';
 
 const props = defineProps<{
   class?: HTMLAttributes['class'];

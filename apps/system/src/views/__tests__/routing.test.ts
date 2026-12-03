@@ -53,6 +53,8 @@ describe('system screen routing', () => {
     const app = createApp({ render: () => h(SystemView, props) });
     app.use(router);
     app.mount(host);
+    expect(host.textContent).toContain('System & IAM Control Center');
+    expect(host.textContent).not.toContain('system.');
     const label = [...host.querySelectorAll('span')].find(
       (item) => item.textContent?.trim() === 'Registered Users',
     );

@@ -10,14 +10,6 @@ import { useBackgroundTasks, useKernel } from '@operon/kernel';
 import {
   Alert,
   AlertDescription,
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
   Badge,
   Button,
   Card,
@@ -88,6 +80,7 @@ import {
   X,
 } from '@lucide/vue';
 
+import RunDeleteDialog from '../components/RunDeleteDialog.vue';
 import RunStatusIcon from '../components/RunStatusIcon.vue';
 import RunStepList from '../components/RunStepList.vue';
 import WorkflowSchemaDialog from '../components/WorkflowSchemaDialog.vue';
@@ -903,27 +896,11 @@ onBeforeUnmount(() => {
       @run-job="handleRunSchemaJob"
     />
 
-    <AlertDialog v-model:open="deleteDialogOpen">
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>
-            {{ $t('actions.delete_run_title') }}
-          </AlertDialogTitle>
-          <AlertDialogDescription v-if="record">
-            {{ $t('actions.delete_run_desc', { num: record.runNumber }) }}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>{{ $t('actions.cancel_btn') }}</AlertDialogCancel>
-          <AlertDialogAction
-            class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            :disabled="deletingRun"
-            @click="confirmDeleteCurrentRun()"
-          >
-            {{ $t('actions.delete_run_btn') }}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <RunDeleteDialog
+      v-model:open="deleteDialogOpen"
+      :deleting="deletingRun"
+      :run-number="record?.runNumber"
+      @confirm="confirmDeleteCurrentRun()"
+    />
   </div>
 </template>

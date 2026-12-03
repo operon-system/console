@@ -315,7 +315,7 @@ async function handleKillBrowsers() {
                     />
                     <CheckCircle2
                       v-else-if="proc.status === 'succeeded'"
-                      class="size-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+                      class="size-4 shrink-0 text-success"
                     />
                     <XCircle
                       v-else-if="proc.status === 'failed'"
@@ -323,7 +323,7 @@ async function handleKillBrowsers() {
                     />
                     <CirclePause
                       v-else
-                      class="size-4 shrink-0 text-amber-500"
+                      class="size-4 shrink-0 text-warning"
                     />
                     <span class="truncate text-sm font-medium">
                       {{ proc.label }}

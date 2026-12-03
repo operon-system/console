@@ -4,7 +4,16 @@ import type { BrowserSseEvent, BrowserSseStatus } from '../../stores/browsers';
 
 import { computed, ref } from 'vue';
 
-import { Badge, Button, Card } from '@operon-core/shadcn-ui';
+import {
+  Badge,
+  Button,
+  Card,
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  ToggleGroup,
+  ToggleGroupItem,
+} from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
 import { Activity, Eye, Loader2, Radio, Square, Trash2 } from '@lucide/vue';
@@ -49,9 +58,9 @@ function formatTime(iso: string): string {
 }
 
 function severityDotClass(severity: BrowserSseEvent['severity']): string {
-  if (severity === 'success') return 'bg-emerald-500';
+  if (severity === 'success') return 'bg-success';
   if (severity === 'error') return 'bg-destructive';
-  if (severity === 'warning') return 'bg-amber-500';
+  if (severity === 'warning') return 'bg-warning';
   return 'bg-primary';
 }
 </script>
@@ -62,7 +71,7 @@ function severityDotClass(severity: BrowserSseEvent['severity']): string {
     <Card class="border-border flex flex-col gap-2.5 p-3.5 shadow-none">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2">
-          <Activity class="text-emerald-500 size-4" />
+          <Activity class="text-success size-4" />
           <h3 class="text-ui-label font-semibold">
             {{ $t('browsers.cmd_active_sessions') }}
           </h3>
@@ -70,12 +79,16 @@ function severityDotClass(severity: BrowserSseEvent['severity']): string {
         <Badge variant="secondary">{{ runningProfiles.length }}</Badge>
       </div>
 
-      <div
+      <Empty
         v-if="runningProfiles.length === 0"
-        class="text-ui-caption text-muted-foreground rounded-md border border-dashed px-3 py-3 text-center"
+        class="border border-dashed px-3 py-3"
       >
-        {{ $t('browsers.cmd_no_active_sessions') }}
-      </div>
+        <EmptyHeader>
+          <EmptyDescription>
+            {{ $t('browsers.cmd_no_active_sessions') }}
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
 
       <div v-else class="flex max-h-48 flex-col gap-1.5 overflow-y-auto">
         <div
@@ -85,7 +98,7 @@ function severityDotClass(severity: BrowserSseEvent['severity']): string {
         >
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-1.5">
-              <span class="size-2 shrink-0 rounded-full bg-emerald-500"></span>
+              <span class="size-2 shrink-0 rounded-full bg-success"></span>
               <span class="text-ui-label truncate font-medium">
                 {{ profile.name }}
               </span>
@@ -141,7 +154,7 @@ function severityDotClass(severity: BrowserSseEvent['severity']): string {
               cn(
                 'size-4',
                 sseStatus === 'open'
-                  ? 'text-emerald-500'
+                  ? 'text-success'
                   : 'text-muted-foreground',
               )
             "
@@ -171,14 +184,19 @@ function severityDotClass(severity: BrowserSseEvent['severity']): string {
         </div>
       </div>
 
-      <div class="flex items-center gap-1">
-        <Button
+      <ToggleGroup
+        :model-value="filter"
+        type="single"
+        size="sm"
+        variant="outline"
+        class="w-fit"
+        @update:model-value="(val) => val && (filter = val as EventFilter)"
+      >
+        <ToggleGroupItem
           v-for="tabKey in ['all', 'session', 'driver'] as const"
           :key="tabKey"
-          size="sm"
-          :variant="filter === tabKey ? 'secondary' : 'ghost'"
+          :value="tabKey"
           class="h-7 px-2.5"
-          @click="filter = tabKey"
         >
           {{
             tabKey === 'all'
@@ -187,15 +205,19 @@ function severityDotClass(severity: BrowserSseEvent['severity']): string {
                 ? $t('browsers.cmd_filter_sessions')
                 : $t('browsers.cmd_filter_drivers')
           }}
-        </Button>
-      </div>
+        </ToggleGroupItem>
+      </ToggleGroup>
 
-      <div
+      <Empty
         v-if="filteredEvents.length === 0"
-        class="text-ui-caption text-muted-foreground flex flex-1 items-center justify-center rounded-md border border-dashed px-3 py-6 text-center"
+        class="flex-1 border border-dashed px-3 py-6"
       >
-        {{ $t('browsers.cmd_sse_empty') }}
-      </div>
+        <EmptyHeader>
+          <EmptyDescription>
+            {{ $t('browsers.cmd_sse_empty') }}
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
 
       <div v-else class="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto">
         <button

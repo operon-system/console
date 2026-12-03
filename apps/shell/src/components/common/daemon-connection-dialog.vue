@@ -14,7 +14,6 @@ import {
   DialogTitle,
   Separator,
   Shimmer,
-  toast,
 } from '@operon-core/shadcn-ui';
 
 import {
@@ -29,6 +28,7 @@ import {
   WifiOff,
 } from '@lucide/vue';
 
+import { useClipboard } from '#/composables';
 import { $t } from '#/locales';
 
 defineOptions({ name: 'DaemonConnectionDialog' });
@@ -41,11 +41,12 @@ const emit = defineEmits<{
 const open = defineModel<boolean>('open', { default: false });
 
 const daemon = useDaemonHeartbeat({ autoStart: false });
+const { copyToClipboard, isCopied } = useClipboard();
 const nowMs = ref(Date.now());
-const copied = ref(false);
 let countdownTimer: null | ReturnType<typeof setInterval> = null;
 
 const START_COMMAND = 'opn daemon start';
+const COPY_KEY = 'daemon-start-command';
 
 watch(
   open,
@@ -78,16 +79,7 @@ const nextRetrySeconds = computed<null | number>(() => {
 });
 
 async function copyStartCommand() {
-  try {
-    await navigator.clipboard.writeText(START_COMMAND);
-    copied.value = true;
-    toast.success($t('page.overview.installCopied'));
-    setTimeout(() => {
-      copied.value = false;
-    }, 1500);
-  } catch {
-    toast.error($t('page.overview.installCopyFailed'));
-  }
+  await copyToClipboard(START_COMMAND, COPY_KEY);
 }
 
 function handleRetryNow() {
@@ -149,7 +141,7 @@ function handleOpenSetup() {
             <Separator class="flex-1 border-dashed" />
             <CheckCircle2
               v-if="daemon.isHealthy.value"
-              class="size-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+              class="size-4 shrink-0 text-success"
             />
             <Loader2
               v-else-if="daemon.isProbing.value"
@@ -168,7 +160,7 @@ function handleOpenSetup() {
             class="flex size-10 items-center justify-center rounded-lg border bg-card"
             :class="[
               daemon.isHealthy.value
-                ? 'border-emerald-500/40'
+                ? 'border-success/40'
                 : 'border-destructive/40',
             ]"
           >
@@ -176,7 +168,7 @@ function handleOpenSetup() {
               class="size-5"
               :class="[
                 daemon.isHealthy.value
-                  ? 'text-emerald-600 dark:text-emerald-400'
+                  ? 'text-success'
                   : 'text-muted-foreground',
               ]"
             />
@@ -248,7 +240,7 @@ function handleOpenSetup() {
             :aria-label="$t('page.overview.installCopy')"
             @click="copyStartCommand()"
           >
-            <Check v-if="copied" class="text-emerald-400" />
+            <Check v-if="isCopied(COPY_KEY)" class="text-success" />
             <Copy v-else />
           </Button>
         </div>

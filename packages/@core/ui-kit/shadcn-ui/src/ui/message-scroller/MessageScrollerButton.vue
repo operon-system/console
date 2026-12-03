@@ -8,9 +8,9 @@ import type { MessageScrollerButtonDirection } from './useMessageScroller';
 import { computed } from 'vue';
 
 import { Button } from '@operon-core/shadcn-ui/ui/button';
+import { cn } from '@operon-core/shared/utils';
 
 import { ArrowDownIcon } from '@lucide/vue';
-import { cn } from 'cn';
 
 import {
   useMessageScroller,

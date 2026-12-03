@@ -5,7 +5,8 @@ import type { ChartConfig } from './context';
 
 import { computed, toRefs } from 'vue';
 
-import { cn } from 'cn';
+import { cn } from '@operon-core/shared/utils';
+
 import { useId } from 'reka-ui';
 
 import ChartStyle from './ChartStyle.vue';

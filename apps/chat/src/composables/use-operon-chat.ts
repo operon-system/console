@@ -15,11 +15,12 @@ import { useDaemonHeartbeat, useKernel } from '@operon/kernel';
 import { toast } from '@operon-core/shadcn-ui';
 
 import { localStoragePersistence, useChat } from '@tanstack/ai-vue';
-import { useDebounceFn } from '@vueuse/core';
+import { tryOnScopeDispose, useDebounceFn } from '@vueuse/core';
 
 import { CHAT_MODELS } from '../ai/catalog';
 import { resolveChatConnection } from '../ai/local-ops-adapter';
 import { createOperonClientTools } from '../ai/operon-tools';
+import { $t } from '../locales';
 
 const STORAGE_THREADS_KEY = 'operon:chat:threads';
 const STORAGE_ACTIVE_THREAD_KEY = 'operon:chat:active-thread';
@@ -114,12 +115,18 @@ export function useChatWorkspaceState() {
     () => checkpointsByThread.value[activeThreadId.value] ?? [],
   );
 
-  const persistMetadata = useDebounceFn(() => {
+  function saveMetadataNow() {
     saveJson(STORAGE_THREADS_KEY, threads.value);
     saveJson(STORAGE_ACTIVE_THREAD_KEY, activeThreadId.value);
     saveJson(STORAGE_SETTINGS_KEY, settings.value);
     saveJson(STORAGE_CHECKPOINTS_KEY, checkpointsByThread.value);
-  }, 250);
+  }
+
+  const persistMetadata = useDebounceFn(saveMetadataNow, 250);
+
+  tryOnScopeDispose(() => {
+    saveMetadataNow();
+  });
 
   watch(
     [threads, activeThreadId, settings, checkpointsByThread],
@@ -183,6 +190,7 @@ export function useChatWorkspaceState() {
         activeThreadId.value = remaining[0]?.id ?? firstThreadId;
       }
     }
+    saveMetadataNow();
   }
 
   function addCheckpoint(
@@ -194,7 +202,8 @@ export function useChatWorkspaceState() {
     const prev = checkpointsByThread.value[threadId] ?? [];
     const entry: ChatCheckpointEntry = {
       id: `ckpt_${Date.now().toString(36)}`,
-      label: label || `Checkpoint #${prev.length + 1}`,
+      label:
+        label || $t('chat.checkpointDefaultLabel', { count: prev.length + 1 }),
       messageCount: snap.length,
       messages: snap,
       timestamp: new Date().toISOString(),
@@ -203,7 +212,8 @@ export function useChatWorkspaceState() {
       ...checkpointsByThread.value,
       [threadId]: [...prev, entry],
     };
-    toast.success(`Saved ${entry.label}`);
+    saveMetadataNow();
+    toast.success($t('chat.checkpointSaved', { label: entry.label }));
   }
 
   function updateEngineSettings(next: Partial<EngineSettings>) {

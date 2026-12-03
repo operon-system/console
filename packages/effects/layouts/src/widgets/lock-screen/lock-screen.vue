@@ -3,7 +3,7 @@ import { computed, reactive, ref } from 'vue';
 
 import { LockKeyhole } from '@operon/icons';
 import { $t, useI18n } from '@operon/locales';
-import { storeToRefs, useAccessStore } from '@operon/stores';
+import { useAccessStore } from '@operon/stores';
 
 import { useScrollLock } from '@operon-core/composables';
 import { useOperonForm, z } from '@operon-core/form-ui';
@@ -40,7 +40,6 @@ const minute = useDateFormat(now, 'mm');
 const date = useDateFormat(now, 'YYYY-MM-DD dddd', { locales: locale.value });
 
 const showUnlockForm = ref(false);
-const { lockScreenPassword } = storeToRefs(accessStore);
 
 const [Form, { getFieldComponentRef, getRawValues, setFieldError, validate }] =
   useOperonForm(
@@ -70,7 +69,7 @@ async function handleSubmit() {
   const { valid } = await validate();
   if (valid) {
     const { password } = await getRawValues();
-    if (lockScreenPassword?.value === password) {
+    if (await accessStore.verifyLockScreenPassword(password)) {
       accessStore.unlockScreen();
     } else {
       await setFieldError('password', $t('authentication.passwordErrorTip'));

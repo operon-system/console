@@ -1,12 +1,12 @@
 <script lang="ts" setup>
-import { onMounted, provide, ref, watch } from 'vue';
+import { onBeforeUnmount, onMounted, provide, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { KERNEL_INJECTION_KEY } from '@operon/kernel';
 import { usePreferences } from '@operon/preferences';
 import { useAccessStore } from '@operon/stores';
 
-import { toast, Toaster } from '@operon-core/shadcn-ui';
+import { Toaster } from '@operon-core/shadcn-ui';
 
 import {
   initDesktopAuthHandling,
@@ -14,13 +14,12 @@ import {
   restoreZoom,
   revealWindow,
 } from '#/adapter/desktop';
-import DaemonConnectionDialog from '#/components/common/daemon-connection-dialog.vue';
+import { initDesktopUpdaterTrayListener } from '#/adapter/desktop/updater';
 import { useAppUpdater } from '#/composables/use-app-updater';
 import { useDaemonConnection } from '#/composables/use-daemon-connection';
 import { useGlobalShortcuts } from '#/composables/use-global-shortcuts';
 import { createHostKernel } from '#/kernel/host-kernel';
 import DesktopShell from '#/layouts/widgets/desktop-shell.vue';
-import { $t } from '#/locales';
 import {
   buildWelcomeLocation,
   markDaemonSeen,
@@ -41,8 +40,6 @@ const isDesktop = isTauriEnvironment();
 const { daemon } = useDaemonConnection();
 
 const hasConnectedInSession = ref(false);
-const wasOfflinePrompted = ref(false);
-const disconnectPromptDismissed = ref(false);
 
 useGlobalShortcuts(isDesktop);
 
@@ -51,13 +48,7 @@ watch(
   ([status, currentPath]) => {
     if (status === 'healthy') {
       markDaemonSeen();
-      if (wasOfflinePrompted.value) {
-        toast.success($t('page.daemon.reconnected'));
-      }
       hasConnectedInSession.value = true;
-      wasOfflinePrompted.value = false;
-      daemon.dialogOpen.value = false;
-      disconnectPromptDismissed.value = false;
       return;
     }
 
@@ -82,34 +73,27 @@ watch(
     ) {
       saveWelcomeRedirect(route.fullPath);
       void router.replace(buildWelcomeLocation(route.fullPath));
-      return;
-    }
-
-    // Returning / active user whose daemon stopped -> open unified connection UI once
-    wasOfflinePrompted.value = true;
-    if (!disconnectPromptDismissed.value && !daemon.dialogOpen.value) {
-      daemon.dialogOpen.value = true;
     }
   },
   { immediate: true },
 );
 
-function handleDismissDialog() {
-  daemon.dialogOpen.value = false;
-  disconnectPromptDismissed.value = true;
-}
-
-function handleOpenSetupPage() {
-  daemon.dialogOpen.value = false;
-  disconnectPromptDismissed.value = true;
-  saveWelcomeRedirect(route.fullPath);
-  void router.push(buildWelcomeLocation(route.fullPath));
-}
+let isAppUnmounted = false;
+let stopDesktopAuth: (() => void) | null = null;
+let stopTrayUpdater: (() => void) | null = null;
 
 onMounted(async () => {
   if (isDesktop) {
     await revealWindow();
-    await initDesktopAuthHandling();
+    const unlistenAuth = await initDesktopAuthHandling();
+    const unlistenTrayUpdate = await initDesktopUpdaterTrayListener();
+    if (isAppUnmounted) {
+      unlistenAuth();
+      unlistenTrayUpdate();
+      return;
+    }
+    stopDesktopAuth = unlistenAuth;
+    stopTrayUpdater = unlistenTrayUpdate;
     await restoreZoom();
 
     // Silent background check for updates after window is initialized
@@ -118,6 +102,14 @@ onMounted(async () => {
     }, 2500);
   }
 });
+
+onBeforeUnmount(() => {
+  isAppUnmounted = true;
+  stopDesktopAuth?.();
+  stopDesktopAuth = null;
+  stopTrayUpdater?.();
+  stopTrayUpdater = null;
+});
 </script>
 
 <template>
@@ -125,11 +117,6 @@ onMounted(async () => {
     <RouterView />
   </DesktopShell>
   <RouterView v-else />
-  <DaemonConnectionDialog
-    v-model:open="daemon.dialogOpen.value"
-    @dismiss="handleDismissDialog"
-    @open-setup="handleOpenSetupPage"
-  />
   <Toaster
     position="top-right"
     :theme="isDark ? 'dark' : 'light'"

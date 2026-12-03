@@ -17,7 +17,7 @@ withDefaults(
     title?: string;
   }>(),
   {
-    activeIconClass: 'fill-amber-400 text-amber-400',
+    activeIconClass: 'fill-warning text-warning',
     description: undefined,
     disabled: false,
     icon: undefined,

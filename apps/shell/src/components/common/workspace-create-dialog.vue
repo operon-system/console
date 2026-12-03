@@ -8,13 +8,18 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
   Input,
-  Label,
+  ToggleGroup,
+  ToggleGroupItem,
 } from '@operon-core/shadcn-ui';
 
 import { WORKSPACE_PLAN } from '#/api/core/workspace';
 import { $t } from '#/locales';
-import { useWorkspaceStore } from '#/store/workspace';
+import { normalizeSlug, useWorkspaceStore } from '#/store/workspace';
 
 defineOptions({ name: 'WorkspaceCreateDialog' });
 
@@ -45,34 +50,24 @@ watch(open, (isOpen) => {
   }
 });
 
-function toSlug(raw: string): string {
-  return raw
-    .toLowerCase()
-    .trim()
-    .replaceAll(/[^\w\s-]/g, '')
-    .replaceAll(/[\s_]+/g, '-')
-    .replaceAll(/-+/g, '-')
-    .replaceAll(/^-+|-+$/g, '');
-}
-
 function handleNameInput(event: Event) {
   const value = (event.target as HTMLInputElement).value;
   name.value = value;
   errorMessage.value = '';
   if (!isSlugTouched.value) {
-    slug.value = toSlug(value);
+    slug.value = normalizeSlug(value);
   }
 }
 
 function handleSlugInput(event: Event) {
   isSlugTouched.value = true;
   errorMessage.value = '';
-  slug.value = toSlug((event.target as HTMLInputElement).value);
+  slug.value = normalizeSlug((event.target as HTMLInputElement).value);
 }
 
 async function handleSubmit() {
   const trimmedName = name.value.trim();
-  const normalizedSlug = toSlug(slug.value || trimmedName);
+  const normalizedSlug = normalizeSlug(slug.value || trimmedName);
   if (trimmedName.length < 2 || normalizedSlug.length < 2) {
     errorMessage.value = $t('page.workspace.invalid_slug');
     return;
@@ -102,62 +97,59 @@ async function handleSubmit() {
         <DialogTitle>{{ $t('page.workspace.create_workspace') }}</DialogTitle>
       </DialogHeader>
 
-      <div class="flex flex-col gap-3.5 py-3">
-        <div class="flex flex-col gap-1.5">
-          <Label class="text-foreground">
+      <FieldGroup class="gap-3.5 py-3">
+        <Field :data-invalid="Boolean(errorMessage)" class="gap-1.5">
+          <FieldLabel for="shell-ws-name" class="text-foreground">
             {{ $t('page.workspace.col_name') }}
-          </Label>
+          </FieldLabel>
           <Input
+            id="shell-ws-name"
             :value="name"
+            :aria-invalid="Boolean(errorMessage)"
             placeholder="e.g. Acme Corp"
             class="h-9"
             @input="handleNameInput"
           />
-        </div>
+        </Field>
 
-        <div class="flex flex-col gap-1.5">
-          <Label class="text-foreground">
+        <Field :data-invalid="Boolean(errorMessage)" class="gap-1.5">
+          <FieldLabel for="shell-ws-slug" class="text-foreground">
             {{ $t('page.workspace.col_slug') }}
-          </Label>
+          </FieldLabel>
           <Input
+            id="shell-ws-slug"
             :value="slug"
+            :aria-invalid="Boolean(errorMessage)"
             placeholder="e.g. acme-corp"
             class="h-9"
             @input="handleSlugInput"
           />
-        </div>
+        </Field>
 
-        <div class="flex flex-col gap-1.5">
-          <Label class="text-foreground">
+        <Field class="gap-1.5">
+          <FieldLabel class="text-foreground">
             {{ $t('page.workspace.col_plan') }}
-          </Label>
-          <div class="grid grid-cols-3 gap-2">
-            <Button
+          </FieldLabel>
+          <ToggleGroup
+            :model-value="plan"
+            type="single"
+            variant="outline"
+            class="grid w-full grid-cols-3 gap-2"
+            @update:model-value="(val) => val && (plan = String(val))"
+          >
+            <ToggleGroupItem
               v-for="item in AVAILABLE_PLANS"
               :key="item"
-              type="button"
-              variant="outline"
-              class="h-auto rounded-md border p-2 text-center capitalize transition-colors"
-              :class="
-                plan === item
-                  ? 'border-primary bg-primary/10 text-primary hover:bg-primary/15'
-                  : 'border-input text-foreground hover:bg-muted'
-              "
-              @click="plan = item"
+              :value="item"
+              class="h-9 capitalize"
             >
               {{ item }}
-            </Button>
-          </div>
-        </div>
+            </ToggleGroupItem>
+          </ToggleGroup>
+        </Field>
 
-        <p
-          v-if="errorMessage"
-          role="alert"
-          class="text-xs font-medium text-destructive"
-        >
-          {{ errorMessage }}
-        </p>
-      </div>
+        <FieldError v-if="errorMessage">{{ errorMessage }}</FieldError>
+      </FieldGroup>
 
       <DialogFooter class="gap-2">
         <Button

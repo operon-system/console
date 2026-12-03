@@ -10,6 +10,11 @@ import {
   Badge,
   Button,
   Card,
+  Empty,
+  EmptyContent,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
@@ -131,7 +136,7 @@ function navigateToDetail(id: string) {
           </Badge>
         </div>
         <p class="text-xs text-muted-foreground sm:text-sm">
-          {{ $t('workspaces.default_plan_desc') }}
+          {{ $t('workspaces.page_desc') }}
         </p>
       </div>
 
@@ -178,7 +183,7 @@ function navigateToDetail(id: string) {
               </Badge>
               <Badge
                 variant="outline"
-                class="border-emerald-500/30 bg-emerald-500/10 text-ui-caption text-emerald-600 dark:text-emerald-400"
+                class="border-success/30 bg-success/10 text-ui-caption text-success"
               >
                 {{ $t('common.active') }}
               </Badge>
@@ -274,19 +279,23 @@ function navigateToDetail(id: string) {
     </div>
 
     <!-- Empty State -->
-    <Card
+    <Empty
       v-else-if="filteredWorkspaces.length === 0"
-      class="flex flex-col items-center justify-center gap-3 border-border p-10 text-center shadow-none"
+      class="border border-border p-10"
     >
-      <Building2 class="size-8 text-muted-foreground/60" />
-      <p class="text-sm font-medium text-foreground">
-        {{ $t('common.noMatchingRecords') }}
-      </p>
-      <Button size="sm" variant="outline" @click="openCreateModal">
-        <Plus class="mr-1.5 size-3.5" />
-        {{ $t('workspaces.create_submit_btn') }}
-      </Button>
-    </Card>
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <Building2 class="size-5 text-muted-foreground" />
+        </EmptyMedia>
+        <EmptyTitle>{{ $t('common.noMatchingRecords') }}</EmptyTitle>
+      </EmptyHeader>
+      <EmptyContent>
+        <Button size="sm" variant="outline" @click="openCreateModal">
+          <Plus data-icon="inline-start" />
+          {{ $t('workspaces.create_submit_btn') }}
+        </Button>
+      </EmptyContent>
+    </Empty>
 
     <!-- Workspaces Grid -->
     <div v-else class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -345,7 +354,7 @@ function navigateToDetail(id: string) {
           </Button>
           <div
             v-else
-            class="flex items-center gap-1.5 text-ui-label font-medium text-emerald-600 dark:text-emerald-400"
+            class="flex items-center gap-1.5 text-ui-label font-medium text-success"
           >
             <CheckCircle2 class="size-4" />
             <span>{{ $t('common.active') }}</span>

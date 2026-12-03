@@ -42,11 +42,18 @@ const emit = defineEmits<{
 
 const query = ref('');
 const pendingDeleteId = ref<null | string>(null);
+const deleteDialogOpen = ref(false);
+
+function requestDelete(id: string) {
+  pendingDeleteId.value = id;
+  deleteDialogOpen.value = true;
+}
 
 function confirmDelete() {
   if (!pendingDeleteId.value) return;
   emit('remove', pendingDeleteId.value);
   pendingDeleteId.value = null;
+  deleteDialogOpen.value = false;
 }
 
 const filteredThreads = computed(() => {
@@ -151,7 +158,7 @@ const filteredThreads = computed(() => {
             size="icon-xs"
             class="shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
             :title="$t('chat.deleteThread')"
-            @click.stop="pendingDeleteId = thread.id"
+            @click.stop="requestDelete(thread.id)"
           >
             <Trash2 class="size-3.5" />
           </Button>
@@ -159,14 +166,7 @@ const filteredThreads = computed(() => {
       </div>
     </ScrollArea>
 
-    <AlertDialog
-      :open="pendingDeleteId !== null"
-      @update:open="
-        (open: boolean) => {
-          if (!open) pendingDeleteId = null;
-        }
-      "
-    >
+    <AlertDialog v-model:open="deleteDialogOpen">
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
@@ -178,7 +178,7 @@ const filteredThreads = computed(() => {
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{{ $t('chat.cancel') }}</AlertDialogCancel>
-          <AlertDialogAction @click="confirmDelete">
+          <AlertDialogAction variant="destructive" @click="confirmDelete">
             {{ $t('chat.delete') }}
           </AlertDialogAction>
         </AlertDialogFooter>

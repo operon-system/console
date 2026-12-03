@@ -95,7 +95,8 @@ function handleNotice(versionTag: string) {
 }
 
 function start() {
-  if (props.checkUpdatesInterval <= 0) {
+  stop();
+  if (open.value || props.checkUpdatesInterval <= 0) {
     return;
   }
 
@@ -121,7 +122,10 @@ function handleVisibilitychange() {
 }
 
 function stop() {
-  clearInterval(timer.value);
+  if (timer.value !== undefined) {
+    clearInterval(timer.value);
+    timer.value = undefined;
+  }
 }
 
 onMounted(() => {

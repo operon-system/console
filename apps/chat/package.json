@@ -1,10 +1,10 @@
 {
   "name": "@operon/chat",
   "version": "0.1.0",
-  "homepage": "https://operon.com",
+  "homepage": "https://github.com/operon-system/operon",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/operon/console.git",
+    "url": "git+https://github.com/operon-system/operon.git",
     "directory": "apps/chat"
   },
   "license": "MIT",

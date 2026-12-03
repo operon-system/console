@@ -5,7 +5,8 @@ import type { HTMLAttributes } from 'vue';
 
 import type { ButtonGroupVariants } from './variants';
 
-import { cn } from 'cn';
+import { cn } from '@operon-core/shared/utils';
+
 import { Primitive } from 'reka-ui';
 
 interface Props extends PrimitiveProps {

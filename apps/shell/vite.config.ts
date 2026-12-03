@@ -107,15 +107,6 @@ export default defineConfig(async ({ mode }) => {
       server: {
         strictPort: true,
         port: 5320,
-        proxy: {
-          '/api': {
-            changeOrigin: true,
-            rewrite: (path) => path.replace(/^\/api/, ''),
-            // Mock proxy target URL
-            target: 'http://localhost:5320/api',
-            ws: true,
-          },
-        },
       },
       envPrefix: ['VITE_', 'TAURI_ENV_*'],
     },

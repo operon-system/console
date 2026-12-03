@@ -5,10 +5,10 @@ use tauri::{
 };
 
 pub fn setup_tray(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
-    let show_item = MenuItem::with_id(app, "show", "Mở Admin", true, None::<&str>)?;
+    let show_item = MenuItem::with_id(app, "show", "Open Operon", true, None::<&str>)?;
     let check_update_item =
-        MenuItem::with_id(app, "check_update", "Kiểm tra Cập nhật...", true, None::<&str>)?;
-    let quit_item = MenuItem::with_id(app, "quit", "Thoát", true, None::<&str>)?;
+        MenuItem::with_id(app, "check_update", "Check for Updates...", true, None::<&str>)?;
+    let quit_item = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
 
     let menu = Menu::with_items(app, &[&show_item, &check_update_item, &quit_item])?;
 
@@ -17,7 +17,7 @@ pub fn setup_tray(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
             .icon(icon.clone())
             .menu(&menu)
             .show_menu_on_left_click(false)
-            .tooltip("Admin Console")
+            .tooltip("Operon")
             .on_menu_event(|app, event| match event.id.as_ref() {
                 "show" => {
                     if let Some(window) = app.get_webview_window("main") {

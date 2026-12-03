@@ -8,8 +8,9 @@ import type { toggleVariants } from '@operon-core/shadcn-ui/ui/toggle';
 
 import { provide } from 'vue';
 
+import { cn } from '@operon-core/shared/utils';
+
 import { reactiveOmit } from '@vueuse/core';
-import { cn } from 'cn';
 import { ToggleGroupRoot, useForwardPropsEmits } from 'reka-ui';
 
 type ToggleGroupVariants = VariantProps<typeof toggleVariants>;

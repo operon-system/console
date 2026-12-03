@@ -7,24 +7,25 @@ import { DataTable, downloadCsv, downloadJson } from '@operon/common-ui';
 import { useKernel } from '@operon/kernel';
 
 import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
   Button,
   Empty,
   EmptyDescription,
   EmptyHeader,
-  EmptyMedia,
   EmptyTitle,
 } from '@operon-core/shadcn-ui';
 
 import {
-  AlertCircle,
   Download,
   ListTodo,
   Plus,
-  RefreshCw,
-  SearchX,
 } from '@lucide/vue';
 
 import { $t } from '../locales';
@@ -126,43 +127,55 @@ watch(
   },
 );
 
-async function handleCreate(draft: TaskDraft) {
+const pendingDelete = ref<null | {
+  clearSelection?: () => void;
+  ids: string[];
+}>(null);
+const deleteDialogOpen = ref(false);
+const deleting = ref(false);
+
+async function runWithTaskToast<T>(
+  action: () => Promise<T>,
+  onSuccess: (res: T) => null | { message: string; type?: 'info' | 'success' },
+  fallbackErrorKey: string,
+): Promise<boolean> {
   try {
-    const created = await store.createTaskPersisted(draft);
-    kernel.events.notify(
-      'success',
-      $t('tasks.toast_created', { id: created.id, title: created.title }),
-    );
+    const res = await action();
+    const toastMeta = onSuccess(res);
+    if (toastMeta) {
+      kernel.events.notify(toastMeta.type ?? 'success', toastMeta.message);
+    }
+    return true;
   } catch (error: any) {
-    kernel.events.notify(
-      'error',
-      error?.message || $t('tasks.toast_create_failed'),
-    );
+    kernel.events.notify('error', error?.message || $t(fallbackErrorKey));
+    return false;
   }
+}
+
+async function handleCreate(draft: TaskDraft) {
+  await runWithTaskToast(
+    () => store.createTaskPersisted(draft),
+    (created) => ({
+      message: $t('tasks.toast_created', {
+        id: created.id,
+        title: created.title,
+      }),
+    }),
+    'tasks.toast_create_failed',
+  );
 }
 
 async function handleSave(id: string, draft: TaskDraft) {
-  try {
-    await store.updateTaskPersisted(id, draft);
-    kernel.events.notify('success', $t('tasks.toast_saved', { id }));
-  } catch (error: any) {
-    kernel.events.notify(
-      'error',
-      error?.message || $t('tasks.toast_update_failed'),
-    );
-  }
+  await runWithTaskToast(
+    () => store.updateTaskPersisted(id, draft),
+    () => ({ message: $t('tasks.toast_saved', { id }) }),
+    'tasks.toast_update_failed',
+  );
 }
 
-async function handleDeleteSingle(id: string) {
-  try {
-    await store.deleteTasksPersisted([id]);
-    kernel.events.notify('info', $t('tasks.toast_deleted', { id }));
-  } catch (error: any) {
-    kernel.events.notify(
-      'error',
-      error?.message || $t('tasks.toast_delete_failed'),
-    );
-  }
+function handleDeleteSingle(id: string) {
+  pendingDelete.value = { ids: [id] };
+  deleteDialogOpen.value = true;
 }
 
 async function handleBulkUpdate(
@@ -173,38 +186,45 @@ async function handleBulkUpdate(
 ) {
   const ids = selectedRows.map((t) => t.id);
   if (ids.length === 0) return;
-  try {
-    const updated = await store.bulkUpdatePersisted(ids, patch);
-    kernel.events.notify(
-      'success',
-      $t('tasks.toast_bulk_updated', { count: updated }),
-    );
-  } catch (error: any) {
-    kernel.events.notify(
-      'error',
-      error?.message || $t('tasks.toast_updates_failed'),
-    );
-  }
+  await runWithTaskToast(
+    () => store.bulkUpdatePersisted(ids, patch),
+    (updated) => ({
+      message: $t('tasks.toast_bulk_updated', { count: updated }),
+    }),
+    'tasks.toast_updates_failed',
+  );
 }
 
-async function handleBulkDelete(
-  selectedRows: Task[],
-  clearSelection: () => void,
-) {
+function handleBulkDelete(selectedRows: Task[], clearSelection: () => void) {
   const ids = selectedRows.map((t) => t.id);
   if (ids.length === 0) return;
+  pendingDelete.value = { clearSelection, ids };
+  deleteDialogOpen.value = true;
+}
+
+async function confirmDeleteTasks() {
+  const target = pendingDelete.value;
+  if (!target || target.ids.length === 0) return;
+  deleting.value = true;
   try {
-    const deleted = await store.deleteTasksPersisted(ids);
-    clearSelection();
-    kernel.events.notify(
-      'info',
-      $t('tasks.toast_bulk_deleted', { count: deleted }),
+    const isSingle = target.ids.length === 1;
+    await runWithTaskToast(
+      () => store.deleteTasksPersisted(target.ids),
+      (deleted) => {
+        target.clearSelection?.();
+        return {
+          message: isSingle
+            ? $t('tasks.toast_deleted', { id: target.ids[0] ?? '' })
+            : $t('tasks.toast_bulk_deleted', { count: deleted }),
+          type: 'info',
+        };
+      },
+      isSingle ? 'tasks.toast_delete_failed' : 'tasks.toast_deletes_failed',
     );
-  } catch (error: any) {
-    kernel.events.notify(
-      'error',
-      error?.message || $t('tasks.toast_deletes_failed'),
-    );
+  } finally {
+    deleting.value = false;
+    deleteDialogOpen.value = false;
+    pendingDelete.value = null;
   }
 }
 
@@ -212,11 +232,8 @@ async function handleReset() {
   try {
     await store.syncFromDaemon();
     kernel.events.notify('info', $t('tasks.toast_reset_synced'));
-  } catch (error: any) {
-    kernel.events.notify(
-      'error',
-      error?.message || $t('tasks.toast_sync_failed'),
-    );
+  } catch {
+    // Surfaced via centralized HttpErrorAlert
   }
 }
 
@@ -225,49 +242,33 @@ const columns = createTaskColumns(
     onInspect: openInspectSheet,
     onCopyId: copyTaskId,
     onDuplicate: async (id) => {
-      try {
-        const copy = await store.duplicateTaskPersisted(id);
-        if (copy)
-          kernel.events.notify(
-            'success',
-            $t('tasks.toast_duplicated', { id: copy.id }),
-          );
-      } catch (error: any) {
-        kernel.events.notify(
-          'error',
-          error?.message || $t('tasks.toast_duplicate_failed'),
-        );
-      }
+      await runWithTaskToast(
+        () => store.duplicateTaskPersisted(id),
+        (copy) =>
+          copy
+            ? { message: $t('tasks.toast_duplicated', { id: copy.id }) }
+            : null,
+        'tasks.toast_duplicate_failed',
+      );
     },
     onToggleFavorite: async (id) => {
-      try {
-        const pinned = await store.toggleFavoritePersisted(id);
-        kernel.events.notify(
-          'info',
-          pinned
+      await runWithTaskToast(
+        () => store.toggleFavoritePersisted(id),
+        (pinned) => ({
+          message: pinned
             ? $t('tasks.toast_pinned', { id })
             : $t('tasks.toast_unpinned', { id }),
-        );
-      } catch (error: any) {
-        kernel.events.notify(
-          'error',
-          error?.message || $t('tasks.toast_favorite_failed'),
-        );
-      }
+          type: 'info',
+        }),
+        'tasks.toast_favorite_failed',
+      );
     },
     onQuickUpdate: async (id, patch) => {
-      try {
-        await store.bulkUpdatePersisted([id], patch);
-        kernel.events.notify(
-          'success',
-          $t('tasks.toast_quick_updated', { id }),
-        );
-      } catch (error: any) {
-        kernel.events.notify(
-          'error',
-          error?.message || $t('tasks.toast_update_failed'),
-        );
-      }
+      await runWithTaskToast(
+        () => store.bulkUpdatePersisted([id], patch),
+        () => ({ message: $t('tasks.toast_quick_updated', { id }) }),
+        'tasks.toast_update_failed',
+      );
     },
     onDelete: handleDeleteSingle,
   },
@@ -289,49 +290,16 @@ const columns = createTaskColumns(
       <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
         <Button
           size="sm"
-          variant="outline"
-          class="text-muted-foreground hover:text-foreground h-8 gap-1.5 text-xs font-normal"
-          :disabled="store.loading"
-          @click="handleReset"
-        >
-          <RefreshCw
-            class="size-3.5 opacity-70"
-            :class="{ 'animate-spin': store.loading }"
-          />
-          <span class="hidden sm:inline">{{ $t('common.refresh') }}</span>
-        </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          class="text-muted-foreground hover:text-foreground h-8 gap-1.5 text-xs font-normal"
-          @click="handleExportCsv(store.tasks)"
-        >
-          <Download class="size-3.5 opacity-70" />
-          <span class="hidden sm:inline">{{ $t('tasks.export_csv') }}</span>
-        </Button>
-        <Button
-          size="sm"
           class="h-8 gap-1.5 text-xs font-medium shadow-2xs"
           @click="openCreateSheet"
         >
-          <Plus class="size-3.5" />
+          <Plus data-icon="inline-start" />
           <span>{{ $t('tasks.new_task') }}</span>
         </Button>
       </div>
     </div>
 
     <!-- Reusable Generic DataTable Composed with Domain Slots -->
-    <Alert v-if="store.syncError" variant="destructive">
-      <AlertCircle />
-      <AlertTitle>{{ $t('tasks.toast_sync_failed') }}</AlertTitle>
-      <AlertDescription class="flex items-center justify-between gap-2">
-        <span>{{ store.syncError }}</span>
-        <Button size="sm" variant="outline" @click="handleReset">
-          {{ $t('common.refresh') }}
-        </Button>
-      </AlertDescription>
-    </Alert>
-
     <DataTable
       class="min-h-0 flex-1"
       storage-key="operon:tasks:table"
@@ -358,30 +326,51 @@ const columns = createTaskColumns(
           :table="table"
           :density="density"
           :is-filtered="isFiltered"
+          :refreshing="store.loading"
+          :on-refresh="handleReset"
+          :on-export-csv="() => handleExportCsv(store.tasks)"
           v-model:favorites-only="favoritesOnly"
           @update:density="setDensity"
           @reset="resetFilters"
         />
       </template>
 
-      <template #empty="{ resetFilters }">
-        <Empty class="min-h-[240px]">
+      <template #empty="{ isFiltered, resetFilters }">
+        <Empty class="min-h-[200px]">
           <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <SearchX class="text-muted-foreground size-5" />
-            </EmptyMedia>
-            <EmptyTitle>{{ $t('tasks.empty_title') }}</EmptyTitle>
+            <EmptyTitle>
+              {{
+                isFiltered
+                  ? $t('tasks.empty_title')
+                  : $t('tasks.empty_all_title')
+              }}
+            </EmptyTitle>
             <EmptyDescription>
-              {{ $t('tasks.empty_description') }}
+              {{
+                isFiltered
+                  ? $t('tasks.empty_description')
+                  : $t('tasks.empty_all_description')
+              }}
             </EmptyDescription>
           </EmptyHeader>
           <Button
+            v-if="isFiltered"
             variant="outline"
             size="sm"
-            class="mt-4"
+            class="mt-3"
             @click="resetFilters"
           >
             {{ $t('common.table.clearAllFilters') }}
+          </Button>
+          <Button
+            v-else
+            variant="outline"
+            size="sm"
+            class="mt-3"
+            @click="openCreateSheet"
+          >
+            <Plus data-icon="inline-start" />
+            <span>{{ $t('tasks.new_task') }}</span>
           </Button>
         </Empty>
       </template>
@@ -409,5 +398,45 @@ const columns = createTaskColumns(
       @save="handleSave"
       @delete="handleDeleteSingle"
     />
+
+    <AlertDialog
+      :open="deleteDialogOpen"
+      @update:open="
+        (open: boolean) => {
+          if (!deleting) deleteDialogOpen = open;
+        }
+      "
+    >
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>
+            {{ $t('tasks.delete_confirm_title') }}
+          </AlertDialogTitle>
+          <AlertDialogDescription v-if="pendingDelete">
+            {{
+              pendingDelete.ids.length === 1
+                ? $t('tasks.delete_confirm_single', {
+                    id: pendingDelete.ids[0] ?? '',
+                  })
+                : $t('tasks.delete_confirm_bulk', {
+                    count: pendingDelete.ids.length,
+                  })
+            }}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel :disabled="deleting">
+            {{ $t('tasks.cancel_btn') }}
+          </AlertDialogCancel>
+          <AlertDialogAction
+            variant="destructive"
+            :disabled="deleting"
+            @click.prevent="confirmDeleteTasks"
+          >
+            {{ $t('tasks.delete_btn') }}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   </div>
 </template>

@@ -23,6 +23,8 @@ import {
   Users,
 } from '@lucide/vue';
 
+import { $t } from '../locales';
+
 defineOptions({ name: 'SystemControlView' });
 
 const props = defineProps<{
@@ -35,28 +37,24 @@ const activeTab = computed(() => props.tab ?? 'overview');
 
 const TAB_CONFIG = computed(() => ({
   audit: {
-    description:
-      'Audit trail streaming will appear here once backend log ingestion is enabled.',
+    description: $t('system.tab_audit_desc'),
     icon: ScrollText,
-    title: 'System Audit Trail',
+    title: $t('system.tab_audit_title'),
   },
   plugins: {
-    description:
-      'Plugin registry management is scheduled for a future release.',
+    description: $t('system.tab_plugins_desc'),
     icon: Puzzle,
-    title: 'Installed Plugins & Micro-Apps',
+    title: $t('system.tab_plugins_title'),
   },
   roles: {
-    description:
-      'Workspace RBAC role assignment UI will connect once IAM endpoints are wired.',
+    description: $t('system.tab_roles_desc'),
     icon: KeyRound,
-    title: 'RBAC Roles & Permissions',
+    title: $t('system.tab_roles_title'),
   },
   users: {
-    description:
-      'Workspace member invitations and role management will connect once IAM endpoints are wired.',
+    description: $t('system.tab_users_desc'),
     icon: Users,
-    title: 'User Management',
+    title: $t('system.tab_users_title'),
   },
 }));
 
@@ -83,14 +81,14 @@ function handleTabChange(
         <div class="flex items-center gap-2">
           <ShieldCheck class="size-6 text-primary" />
           <h1 class="text-xl font-bold tracking-tight text-foreground">
-            System & IAM Control Center
+            {{ $t('system.title') }}
           </h1>
           <Badge variant="outline" class="border-primary/40 text-primary">
             @operon/system
           </Badge>
         </div>
         <p class="text-sm text-muted-foreground">
-          Runtime host diagnostics and IAM workspace navigation.
+          {{ $t('system.subtitle') }}
         </p>
       </div>
     </div>
@@ -105,15 +103,23 @@ function handleTabChange(
       >
         <div class="flex items-center justify-between">
           <span class="text-xs font-medium text-muted-foreground">
-            IAM Status
+            {{ $t('system.card_iam_label') }}
           </span>
           <CheckCircle2 class="size-4 text-success" />
         </div>
         <div class="mt-2 text-2xl font-bold text-foreground">
-          {{ kernel.auth.hasCloudAuth ? 'Cloud Auth' : 'Local Runtime' }}
+          {{
+            kernel.auth.hasCloudAuth
+              ? $t('system.mode_cloud')
+              : $t('system.mode_local')
+          }}
         </div>
         <div class="mt-1 text-ui-caption text-muted-foreground">
-          Workspace: {{ kernel.auth.workspaceId || 'local-default' }}
+          {{
+            $t('system.workspace_prefix', {
+              id: kernel.auth.workspaceId || 'local-default',
+            })
+          }}
         </div>
       </Card>
 
@@ -126,13 +132,19 @@ function handleTabChange(
       >
         <div class="flex items-center justify-between">
           <span class="text-xs font-medium text-muted-foreground">
-            Registered Users
+            {{ $t('system.card_users_label') }}
           </span>
           <Users class="size-4 text-primary" />
         </div>
-        <div class="mt-2 text-2xl font-bold text-foreground">Multi-Workspace</div>
+        <div class="mt-2 text-2xl font-bold text-foreground">
+          {{ $t('system.card_users_value') }}
+        </div>
         <div class="mt-1 text-ui-caption text-muted-foreground">
-          Current: {{ kernel.auth.username || 'Authenticated' }}
+          {{
+            $t('system.card_users_sub', {
+              user: kernel.auth.username || $t('system.authenticated'),
+            })
+          }}
         </div>
       </Card>
 
@@ -145,17 +157,17 @@ function handleTabChange(
       >
         <div class="flex items-center justify-between">
           <span class="text-xs font-medium text-muted-foreground">
-            RBAC Roles
+            {{ $t('system.card_roles_label') }}
           </span>
           <KeyRound class="size-4 text-warning" />
         </div>
         <div
           class="mt-2 font-mono text-2xl font-bold text-foreground tabular-nums"
         >
-          {{ kernel.auth.roles.length }} Roles
+          {{ $t('system.card_roles_value', { count: kernel.auth.roles.length }) }}
         </div>
         <div class="mt-1 text-ui-caption text-muted-foreground">
-          {{ kernel.auth.roles.join(', ') || 'None assigned' }}
+          {{ kernel.auth.roles.join(', ') || $t('system.none_assigned') }}
         </div>
       </Card>
 
@@ -168,34 +180,42 @@ function handleTabChange(
       >
         <div class="flex items-center justify-between">
           <span class="text-xs font-medium text-muted-foreground">
-            Active Plugins
+            {{ $t('system.card_plugins_label') }}
           </span>
           <Puzzle class="size-4 text-muted-foreground" />
         </div>
-        <div class="mt-2 text-2xl font-bold text-foreground">Modular</div>
+        <div class="mt-2 text-2xl font-bold text-foreground">
+          {{ $t('system.card_plugins_value') }}
+        </div>
         <div class="mt-1 text-ui-caption text-muted-foreground">
-          Host Kernel Runtime
+          {{ $t('system.card_plugins_sub') }}
         </div>
       </Card>
     </div>
 
     <Card class="border-border bg-card p-6">
       <div v-if="activeTab === 'overview'" class="flex flex-col gap-4">
-        <h3 class="text-lg text-foreground">System Overview & Diagnostics</h3>
+        <h3 class="text-lg text-foreground">{{ $t('system.overview_title') }}</h3>
         <div class="rounded-lg border border-border/60 bg-muted/30 p-4">
           <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div>
-              <span class="text-xs text-muted-foreground">Shell Session:</span>
+              <span class="text-xs text-muted-foreground">
+                {{ $t('system.shell_session') }}
+              </span>
               <div class="font-medium text-foreground">
-                {{ kernel.auth.hasCloudAuth ? 'Authenticated' : 'Local Mode' }}
+                {{
+                  kernel.auth.hasCloudAuth
+                    ? $t('system.session_cloud')
+                    : $t('system.session_local')
+                }}
               </div>
             </div>
             <div>
               <span class="text-xs text-muted-foreground">
-                Current Workspace ID:
+                {{ $t('system.current_workspace_id') }}
               </span>
               <div class="text-xs text-foreground">
-                {{ kernel.auth.workspaceId || 'None (Global Scope)' }}
+                {{ kernel.auth.workspaceId || $t('system.global_scope') }}
               </div>
             </div>
           </div>

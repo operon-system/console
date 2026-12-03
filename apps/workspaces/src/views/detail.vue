@@ -103,9 +103,9 @@ async function copyWorkspaceId() {
         <Badge
           v-else
           variant="outline"
-          class="border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+          class="border-success/30 bg-success/10 text-success"
         >
-          <CheckCircle2 class="mr-1 size-3.5" />
+          <CheckCircle2 data-icon="inline-start" />
           {{ $t('common.active') }}
         </Badge>
         <Button variant="outline" size="sm" class="gap-1.5" @click="openEdit">

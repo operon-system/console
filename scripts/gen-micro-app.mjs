@@ -78,10 +78,10 @@ makeFile(
     {
       name: `@operon/${name}`,
       version: '0.1.0',
-      homepage: 'https://operon.com',
+      homepage: 'https://github.com/operon-system/operon',
       repository: {
         type: 'git',
-        url: 'git+https://github.com/operon/console.git',
+        url: 'git+https://github.com/operon-system/operon.git',
         directory: `apps/${name}`,
       },
       license: 'MIT',
@@ -373,7 +373,14 @@ makeFile(
   `<script lang="ts" setup>
 import { useKernel } from '@operon/kernel';
 
-import { Badge } from '@operon-core/shadcn-ui';
+import {
+  Badge,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@operon-core/shadcn-ui';
 
 import { Layers } from '@lucide/vue';
 
@@ -384,20 +391,25 @@ const kernel = useKernel();
 
 <template>
   <div class="flex flex-col gap-4 p-6">
-    <div class="flex items-center justify-between gap-3 border-b border-border/40 pb-4">
-      <div class="flex items-center gap-2.5">
-        <Layers class="text-primary size-5" />
-        <h2 class="text-lg font-semibold tracking-tight">
-          {{ $t('${name}.title') }}
-        </h2>
-      </div>
-      <Badge variant="outline">
-        {{ kernel.auth.workspaceId || 'local-default' }}
-      </Badge>
-    </div>
-    <p class="text-muted-foreground text-sm">
-      {{ $t('${name}.description') }}
-    </p>
+    <Card class="border-border shadow-none">
+      <CardHeader class="flex flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <Layers class="text-primary size-5" />
+          <div>
+            <CardTitle class="text-lg">
+              {{ $t('${name}.title') }}
+            </CardTitle>
+            <CardDescription>
+              {{ $t('${name}.description') }}
+            </CardDescription>
+          </div>
+        </div>
+        <Badge variant="outline">
+          {{ kernel.auth.workspaceId || 'local-default' }}
+        </Badge>
+      </CardHeader>
+      <CardContent />
+    </Card>
   </div>
 </template>
 `,
@@ -498,8 +510,9 @@ const appsRegistryPath = join(
   'apps.ts',
 );
 if (existsSync(appsRegistryPath)) {
-  let content = readFileSync(appsRegistryPath, 'utf8');
-  const insertMarker = '};';
+  const content = readFileSync(appsRegistryPath, 'utf8');
+  const anchorRegex =
+    /(export const APP_REGISTRY\b[\s\S]*?)(\n\};(?:\s*$|\s*\nexport))/;
   const newEntry = `  '${name}': {
     id: '${name}',
     name: '${titleName}',
@@ -509,9 +522,12 @@ if (existsSync(appsRegistryPath)) {
     icon: 'lucide:layers',
     titleKey: 'page.${name}.title',
     order: 50,
-  },\n`;
-  content = content.replace(insertMarker, `${newEntry}${insertMarker}`);
-  writeFileSync(appsRegistryPath, content, 'utf8');
+  },`;
+  if (!anchorRegex.test(content)) {
+    throw new Error('Could not find APP_REGISTRY closing marker in apps.ts');
+  }
+  const updated = content.replace(anchorRegex, `$1\n${newEntry}$2`);
+  writeFileSync(appsRegistryPath, updated, 'utf8');
 }
 
 // 6. Register i18n keys

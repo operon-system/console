@@ -2,8 +2,7 @@
 import type { HTMLAttributes } from 'vue';
 
 import { Separator } from '@operon-core/shadcn-ui/ui/separator';
-
-import { cn } from 'cn';
+import { cn } from '@operon-core/shared/utils';
 
 const props = defineProps<{
   class?: HTMLAttributes['class'];

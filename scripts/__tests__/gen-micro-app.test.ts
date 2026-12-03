@@ -175,5 +175,33 @@ describe('gen-micro-app CLI Scaffolder', () => {
         join(sandboxDir, 'e2e', testAppName, `${testAppName}.spec.ts`),
       ),
     ).toBe(true);
+
+    const viewSrc = readFileSync(
+      join(testAppDir, 'src', 'views', 'index.vue'),
+      'utf8',
+    );
+    expect(viewSrc).toContain('CardHeader');
+    expect(viewSrc).toContain('Badge');
+
+    const registrySrc = readFileSync(
+      join(sandboxDir, 'apps', 'shell', 'src', 'registry', 'apps.ts'),
+      'utf8',
+    );
+    expect(registrySrc).toContain(`'${testAppName}':`);
+    expect(registrySrc).toContain(`titleKey: 'page.${testAppName}.title'`);
+
+    const enJson = JSON.parse(
+      readFileSync(
+        join(testAppDir, 'src', 'locales', 'langs', 'en-US', `${testAppName}.json`),
+        'utf8',
+      ),
+    );
+    const viJson = JSON.parse(
+      readFileSync(
+        join(testAppDir, 'src', 'locales', 'langs', 'vi-VN', `${testAppName}.json`),
+        'utf8',
+      ),
+    );
+    expect(Object.keys(enJson).sort()).toEqual(Object.keys(viJson).sort());
   });
 });

@@ -6,9 +6,9 @@ import type { HTMLAttributes } from 'vue';
 import type { ButtonVariants } from '@operon-core/shadcn-ui/ui/button';
 
 import { buttonVariants } from '@operon-core/shadcn-ui/ui/button';
+import { cn } from '@operon-core/shared/utils';
 
 import { reactiveOmit } from '@vueuse/core';
-import { cn } from 'cn';
 import { PaginationListItem } from 'reka-ui';
 
 const props = withDefaults(

@@ -35,6 +35,9 @@ interface TasksTableToolbarProps {
   density: DataTableDensity;
   favoritesOnly: boolean;
   isFiltered: boolean;
+  onExportCsv?: () => void;
+  onRefresh?: () => void;
+  refreshing?: boolean;
   table: VueTable<DataTableFeatures, Task>;
 }
 
@@ -107,8 +110,12 @@ const filterFields = computed<DataTableFilterField[]>(() => {
   <DataTableToolbar
     :clear-search-label="$t('tasks.clear_search')"
     :density="density"
+    :export-label="$t('tasks.export_csv')"
     :fields="filterFields"
     :has-extra-filters="favoritesOnly"
+    :on-export-csv="onExportCsv"
+    :on-refresh="onRefresh"
+    :refreshing="refreshing"
     search-column-id="title"
     :search-placeholder="$t('tasks.filter_placeholder')"
     :table="table"

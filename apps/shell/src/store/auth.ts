@@ -45,14 +45,26 @@ export const useAuthStore = defineStore('auth', () => {
     pendingRedirectPath.value = path;
   }
 
+  async function syncAccessRoutes(
+    userInfo: null | UserInfo,
+    targetRouter: Router = router,
+  ): Promise<void> {
+    const { accessibleMenus, accessibleRoutes } = await generateAccess({
+      roles: userInfo?.roles ?? [],
+      router: targetRouter,
+      routes: accessRoutes,
+    });
+    accessStore.setAccessMenus(accessibleMenus);
+    accessStore.setAccessRoutes(accessibleRoutes);
+    accessStore.setIsAccessChecked(true);
+  }
+
   async function commitSessionTokens(
     accessToken: string,
     refreshToken?: null | string,
   ): Promise<null | UserInfo> {
     accessStore.setAccessToken(accessToken);
-    if (refreshToken) {
-      accessStore.setRefreshToken(refreshToken);
-    }
+    accessStore.setRefreshToken(refreshToken ?? null);
 
     const [userInfo, accessCodes] = await Promise.all([
       fetchUserInfo(),
@@ -73,10 +85,12 @@ export const useAuthStore = defineStore('auth', () => {
     refreshToken?: null | string;
     targetRouter?: Router;
   }): Promise<null | UserInfo> {
+    const targetRouter = options.targetRouter || router;
     const userInfo = await commitSessionTokens(
       options.accessToken,
       options.refreshToken,
     );
+    await syncAccessRoutes(userInfo, targetRouter);
 
     toast.success($t('authentication.loginSuccessDesc'), {
       description: $t('authentication.githubLoginSuccess'),
@@ -88,7 +102,7 @@ export const useAuthStore = defineStore('auth', () => {
       ? sanitizeRedirectPath(options.redirect, defaultHome)
       : defaultHome;
 
-    await (options.targetRouter || router).push(targetPath);
+    await targetRouter.push(targetPath);
     return userInfo;
   }
 
@@ -109,14 +123,7 @@ export const useAuthStore = defineStore('auth', () => {
       // On successful accessToken retrieval
       if (accessToken) {
         userInfo = await commitSessionTokens(accessToken, refreshToken);
-
-        const { accessibleMenus, accessibleRoutes } = await generateAccess({
-          roles: userInfo?.roles || ['superadmin'],
-          router,
-          routes: accessRoutes,
-        });
-        accessStore.setAccessMenus(accessibleMenus);
-        accessStore.setAccessRoutes(accessibleRoutes);
+        await syncAccessRoutes(userInfo);
 
         if (accessStore.loginExpired) {
           accessStore.setLoginExpired(false);
@@ -151,7 +158,6 @@ export const useAuthStore = defineStore('auth', () => {
     } catch (error: any) {
       captureError(error, {
         action: 'authLogin',
-        username: params?.username,
       });
       toast.error($t('authentication.passwordErrorTip'), {
         description:
@@ -193,8 +199,11 @@ export const useAuthStore = defineStore('auth', () => {
   async function handleSessionExpired(): Promise<'modal' | 'redirect'> {
     clearAccessCache();
     setBugsinkUser(null);
+    userStore.setUserInfo(null);
     accessStore.setAccessToken(null);
     accessStore.setRefreshToken(null);
+    accessStore.setIsAccessChecked(false);
+    accessStore.setLoginExpired(true);
     return 'modal';
   }
 

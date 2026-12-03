@@ -24,7 +24,6 @@ import {
   EmptyContent,
   EmptyDescription,
   EmptyHeader,
-  EmptyMedia,
   EmptyTitle,
   InputGroup,
   InputGroupAddon,
@@ -60,7 +59,6 @@ import {
 
 import {
   ChevronRight,
-  CirclePlay,
   FileCode2,
   Play,
   RefreshCw,
@@ -71,6 +69,7 @@ import {
   X,
 } from '@lucide/vue';
 
+import RunDeleteDialog from '../components/RunDeleteDialog.vue';
 import RunStatusIcon from '../components/RunStatusIcon.vue';
 import WorkflowSchemaDialog from '../components/WorkflowSchemaDialog.vue';
 import { $t } from '../locales';
@@ -211,8 +210,11 @@ async function handleStopRun(runId?: string) {
   }
 }
 
+const deleteDialogOpen = ref(false);
+
 function requestDeleteRecord(record: WorkflowRunRecord) {
   deleteTargetRecord.value = record;
+  deleteDialogOpen.value = true;
 }
 
 async function handleConfirmDeleteRecord() {
@@ -221,6 +223,7 @@ async function handleConfirmDeleteRecord() {
   deletingRunId.value = record.runId;
   const ok = await store.deleteRun(record.runId);
   deletingRunId.value = null;
+  deleteDialogOpen.value = false;
   deleteTargetRecord.value = null;
   if (ok) {
     kernel.events.notify(
@@ -306,13 +309,6 @@ onBeforeUnmount(() => {
           <RefreshCw :class="[store.loading && 'animate-spin']" />
         </Button>
       </div>
-    </div>
-
-    <div
-      v-if="store.error"
-      class="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
-    >
-      {{ store.error }}
     </div>
 
     <div
@@ -725,17 +721,15 @@ onBeforeUnmount(() => {
           </Table>
         </div>
 
-        <Empty v-else class="border">
+        <Empty v-else class="min-h-[200px] border">
           <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <CirclePlay />
-            </EmptyMedia>
             <EmptyTitle>{{ $t('actions.empty_title') }}</EmptyTitle>
             <EmptyDescription>{{ $t('actions.empty_desc') }}</EmptyDescription>
           </EmptyHeader>
           <EmptyContent v-if="store.runnerAvailable">
             <Button
               size="sm"
+              variant="outline"
               :disabled="store.isRunning || store.startingRun"
               @click="handleBannerRun()"
             >
@@ -771,6 +765,7 @@ onBeforeUnmount(() => {
         <AlertDialogFooter>
           <AlertDialogCancel>{{ $t('actions.cancel_btn') }}</AlertDialogCancel>
           <AlertDialogAction
+            variant="destructive"
             :disabled="clearingAll"
             @click="handleClearAllLogs()"
           >
@@ -780,36 +775,16 @@ onBeforeUnmount(() => {
       </AlertDialogContent>
     </AlertDialog>
 
-    <AlertDialog
-      :open="deleteTargetRecord !== null"
-      @update:open="(val) => !val && (deleteTargetRecord = null)"
-    >
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>
-            {{ $t('actions.delete_run_title') }}
-          </AlertDialogTitle>
-          <AlertDialogDescription v-if="deleteTargetRecord">
-            {{
-              $t('actions.delete_run_desc', {
-                num: deleteTargetRecord.runNumber,
-              })
-            }}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel @click="deleteTargetRecord = null">
-            {{ $t('actions.cancel_btn') }}
-          </AlertDialogCancel>
-          <AlertDialogAction
-            class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            :disabled="deletingRunId !== null"
-            @click="handleConfirmDeleteRecord()"
-          >
-            {{ $t('actions.delete_run_btn') }}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <RunDeleteDialog
+      :open="deleteDialogOpen"
+      :deleting="deletingRunId !== null"
+      :run-number="deleteTargetRecord?.runNumber"
+      @update:open="
+        (val) => {
+          if (deletingRunId === null) deleteDialogOpen = val;
+        }
+      "
+      @confirm="handleConfirmDeleteRecord()"
+    />
   </div>
 </template>

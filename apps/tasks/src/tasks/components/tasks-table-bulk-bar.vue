@@ -80,7 +80,7 @@ const bulkMenus = computed<BulkMenuConfig[]>(() => [
   {
     field: 'status',
     icon: CheckCircle2,
-    iconClass: 'text-sky-600 dark:text-sky-400',
+    iconClass: 'text-primary',
     items: statuses.map((s) => ({
       ...s,
       label: getStatusText(s.value, s.label),
@@ -92,7 +92,7 @@ const bulkMenus = computed<BulkMenuConfig[]>(() => [
   {
     field: 'priority',
     icon: Flame,
-    iconClass: 'text-amber-600 dark:text-amber-400',
+    iconClass: 'text-warning',
     items: priorities.map((p) => ({
       ...p,
       label: getPriorityText(p.value, p.label),
@@ -104,7 +104,7 @@ const bulkMenus = computed<BulkMenuConfig[]>(() => [
   {
     field: 'assignee',
     icon: UserCheck,
-    iconClass: 'text-emerald-600 dark:text-emerald-400',
+    iconClass: 'text-success',
     items: assignees,
     label: $t('tasks.bulk_assign'),
     menuLabel: $t('tasks.bulk_assign_owner'),
@@ -125,7 +125,7 @@ const bulkMenus = computed<BulkMenuConfig[]>(() => [
           <Button variant="ghost" size="sm" class="h-8 text-xs">
             <component
               :is="menu.icon"
-              class="mr-1.5 size-3.5"
+              data-icon="inline-start"
               :class="menu.iconClass"
             />
             {{ menu.label }}
@@ -156,7 +156,7 @@ const bulkMenus = computed<BulkMenuConfig[]>(() => [
       <DropdownMenu v-if="browserOptions.length > 0">
         <DropdownMenuTrigger as-child>
           <Button variant="ghost" size="sm" class="h-8 text-xs">
-            <Globe class="text-primary mr-1.5 size-3.5" />
+            <Globe data-icon="inline-start" class="text-primary" />
             {{ $t('tasks.col_browser') }}
           </Button>
         </DropdownMenuTrigger>
@@ -191,7 +191,7 @@ const bulkMenus = computed<BulkMenuConfig[]>(() => [
         class="h-8 text-xs"
         @click="emit('exportCsv')"
       >
-        <Download class="mr-1.5 size-3.5" />
+        <Download data-icon="inline-start" />
         CSV
       </Button>
       <Button
@@ -200,7 +200,7 @@ const bulkMenus = computed<BulkMenuConfig[]>(() => [
         class="h-8 text-xs"
         @click="emit('exportJson')"
       >
-        <FileJson class="mr-1.5 size-3.5" />
+        <FileJson data-icon="inline-start" />
         JSON
       </Button>
 

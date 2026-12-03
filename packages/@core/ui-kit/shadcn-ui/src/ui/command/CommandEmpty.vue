@@ -5,8 +5,9 @@ import type { HTMLAttributes } from 'vue';
 
 import { computed } from 'vue';
 
+import { cn } from '@operon-core/shared/utils';
+
 import { reactiveOmit } from '@vueuse/core';
-import { cn } from 'cn';
 import { Primitive } from 'reka-ui';
 
 import { useCommand } from './context';

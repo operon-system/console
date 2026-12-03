@@ -552,10 +552,14 @@ async function submitForm(restartAfterSave = false) {
                   <SelectContent>
                     <SelectGroup>
                       <SelectItem value="proxy_shielded">
-                        Proxy Shielded
+                        {{ $t('browsers.webrtc_proxy_shielded') }}
                       </SelectItem>
-                      <SelectItem value="disabled">Disabled</SelectItem>
-                      <SelectItem value="default">Default</SelectItem>
+                      <SelectItem value="disabled">
+                        {{ $t('browsers.webrtc_disabled') }}
+                      </SelectItem>
+                      <SelectItem value="default">
+                        {{ $t('browsers.webrtc_default') }}
+                      </SelectItem>
                     </SelectGroup>
                   </SelectContent>
                 </Select>
@@ -708,9 +712,9 @@ async function submitForm(restartAfterSave = false) {
             </Field>
           </FieldGroup>
 
-          <p v-if="errorMessage" class="text-ui-label text-destructive">
-            {{ errorMessage }}
-          </p>
+          <Alert v-if="errorMessage" variant="destructive">
+            <AlertDescription>{{ errorMessage }}</AlertDescription>
+          </Alert>
         </div>
 
         <SheetFooter
@@ -744,7 +748,7 @@ async function submitForm(restartAfterSave = false) {
             class="h-8"
             :disabled="submitting || !name.trim()"
           >
-            <Loader2 v-if="submitting" class="mr-1.5 size-3.5 animate-spin" />
+            <Loader2 v-if="submitting" data-icon="inline-start" class="animate-spin" />
             <span>{{ $t('common.save') }}</span>
           </Button>
         </SheetFooter>

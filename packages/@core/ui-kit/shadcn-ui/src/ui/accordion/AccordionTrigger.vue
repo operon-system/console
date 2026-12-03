@@ -3,9 +3,10 @@ import type { AccordionTriggerProps } from 'reka-ui';
 
 import type { HTMLAttributes } from 'vue';
 
+import { cn } from '@operon-core/shared/utils';
+
 import { ChevronDown } from '@lucide/vue';
 import { reactiveOmit } from '@vueuse/core';
-import { cn } from 'cn';
 import { AccordionHeader, AccordionTrigger } from 'reka-ui';
 
 const props = defineProps<

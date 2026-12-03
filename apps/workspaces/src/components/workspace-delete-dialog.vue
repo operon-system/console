@@ -12,8 +12,10 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
+  Field,
+  FieldError,
+  FieldLabel,
   Input,
-  Label,
 } from '@operon-core/shadcn-ui';
 
 import { $t } from '../locales';
@@ -81,33 +83,29 @@ async function handleConfirmDelete() {
         </AlertDialogDescription>
       </AlertDialogHeader>
 
-      <div class="flex flex-col gap-2 py-2">
-        <Label class="text-xs">
+      <Field :data-invalid="Boolean(deleteError)" class="gap-2 py-2">
+        <FieldLabel for="confirm-delete-ws-slug" class="text-xs">
           {{ $t('workspaces.delete_confirm_prompt') }}
           <code class="ml-1 rounded bg-muted px-1.5 py-0.5">
             {{ target?.slug }}
           </code>
-        </Label>
+        </FieldLabel>
         <Input
+          id="confirm-delete-ws-slug"
           v-model="confirmSlugInput"
+          :aria-invalid="Boolean(deleteError)"
           :placeholder="target?.slug"
           class="text-xs"
         />
-        <p
-          v-if="deleteError"
-          role="alert"
-          class="text-xs font-medium text-destructive"
-        >
-          {{ deleteError }}
-        </p>
-      </div>
+        <FieldError v-if="deleteError">{{ deleteError }}</FieldError>
+      </Field>
 
       <AlertDialogFooter>
         <AlertDialogCancel @click="open = false">
           {{ $t('common.cancel') }}
         </AlertDialogCancel>
         <AlertDialogAction
-          class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+          variant="destructive"
           :disabled="isDeleting"
           @click.prevent="handleConfirmDelete"
         >

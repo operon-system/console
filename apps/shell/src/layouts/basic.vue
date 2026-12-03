@@ -19,6 +19,7 @@ import { openWindow } from '@operon/utils';
 
 import BackgroundTasksSheet from '#/components/common/background-tasks-sheet.vue';
 import DaemonStatusPill from '#/components/common/daemon-status-pill.vue';
+import HttpErrorAlert from '#/components/common/http-error-alert.vue';
 import ShellToolDialogs from '#/components/common/shell-tool-dialogs.vue';
 import WorkspaceSelector from '#/components/common/workspace-selector.vue';
 import { $t } from '#/locales';
@@ -47,7 +48,7 @@ const menus = computed(() => {
     },
     {
       handler: () => {
-        openWindow('https://docs.operon.com', {
+        openWindow('https://github.com/operon-system/operon#readme', {
           target: '_blank',
         });
       },
@@ -56,7 +57,7 @@ const menus = computed(() => {
     },
     {
       handler: () => {
-        openWindow('https://github.com/operon/console', {
+        openWindow('https://github.com/operon-system/operon', {
           target: '_blank',
         });
       },
@@ -123,7 +124,7 @@ function navigateTo(
 ) {
   if (link.startsWith('http://') || link.startsWith('https://')) {
     // External link: open in new tab
-    window.open(link, '_blank');
+    openWindow(link);
   } else {
     // Internal route: support query params and navigation state
     router.push({
@@ -181,6 +182,9 @@ watch(
     @clear-preferences-and-logout="handleLogout"
     @logout="handleLogout"
   >
+    <template #content-top>
+      <HttpErrorAlert />
+    </template>
     <template #workspace-selector="{ collapsed }">
       <WorkspaceSelector :collapsed="Boolean(collapsed)" />
     </template>

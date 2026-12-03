@@ -3,11 +3,12 @@ import type { CollapsibleRootEmits, CollapsibleRootProps } from 'reka-ui';
 
 import type { HTMLAttributes } from 'vue';
 
-import { Collapsible } from '@operon-core/shadcn-ui/ui/collapsible';
+import { cn } from '@operon-core/shared/utils';
 
 import { reactiveOmit } from '@vueuse/core';
-import { cn } from 'cn';
 import { useForwardPropsEmits } from 'reka-ui';
+
+import { Collapsible } from '../collapsible';
 
 const props = defineProps<
   CollapsibleRootProps & { class?: HTMLAttributes['class'] }

@@ -32,6 +32,7 @@ const showComponent = (route: RouteLocationNormalizedLoadedGeneric) => {
 
 <template>
   <div class="page-route-container relative h-full">
+    <slot name="content-top"></slot>
     <IFrameRouterView />
     <RouteCachedView />
     <RouterView v-slot="{ Component, route }">

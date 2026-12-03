@@ -5,6 +5,10 @@ import { KernelApiError } from '@operon/kernel';
 import { $t } from '@operon/locales';
 import { useAccessStore } from '@operon/stores';
 
+import { getActivePinia } from 'pinia';
+
+import { useHttpErrorStore } from '#/store/http-error';
+
 import { addNetworkBreadcrumb, captureError } from '../../utils/bugsink';
 import { isJwtTokenExpired } from './jwt';
 import {
@@ -241,6 +245,13 @@ export async function supabaseRequest<T = any>(
   } catch (error) {
     recordNetworkBreadcrumb(startTime, method, 0, url);
     if (!suppressErrorCapture) {
+      if (getActivePinia()) {
+        const msg =
+          error instanceof Error && error.message
+            ? error.message
+            : 'Cloud request failed';
+        useHttpErrorStore().setError(msg);
+      }
       captureError(error, {
         method,
         path,
@@ -252,13 +263,28 @@ export async function supabaseRequest<T = any>(
   }
 
   if (!response.ok) {
-    return handleSupabaseErrorResponse<T>(
-      response,
-      path,
-      options,
-      token,
-      accessStore,
-    );
+    try {
+      return await handleSupabaseErrorResponse<T>(
+        response,
+        path,
+        options,
+        token,
+        accessStore,
+      );
+    } catch (error) {
+      if (!suppressErrorCapture && getActivePinia()) {
+        const msg =
+          error instanceof Error && error.message
+            ? error.message
+            : `Cloud request error: ${response.status}`;
+        useHttpErrorStore().setError(msg);
+      }
+      throw error;
+    }
+  }
+
+  if (getActivePinia()) {
+    useHttpErrorStore().clearError();
   }
 
   if (response.status === 204) {

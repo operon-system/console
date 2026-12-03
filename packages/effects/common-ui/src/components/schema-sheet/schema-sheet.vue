@@ -8,7 +8,15 @@ import type {
   SchemaSheetMode,
 } from './types';
 
-import { computed, provide, reactive, ref, useId, watch } from 'vue';
+import {
+  computed,
+  onBeforeUnmount,
+  provide,
+  reactive,
+  ref,
+  useId,
+  watch,
+} from 'vue';
 
 import {
   Badge,
@@ -184,13 +192,20 @@ const copyIdTitle = computed(() => {
 const metaText = computed(() => props.schema.metaText?.(context.value) ?? '');
 const headerBadges = computed(() => props.schema.badges?.(context.value) ?? []);
 
+let copyHeaderTimer: ReturnType<typeof setTimeout> | undefined;
+
+onBeforeUnmount(() => {
+  clearTimeout(copyHeaderTimer);
+});
+
 async function handleCopyHeaderId() {
   if (!copyId.value) return;
   try {
     await navigator.clipboard.writeText(copyId.value);
     copiedHeaderId.value = true;
     emit('copied', copyId.value);
-    setTimeout(() => {
+    clearTimeout(copyHeaderTimer);
+    copyHeaderTimer = setTimeout(() => {
       copiedHeaderId.value = false;
     }, 1500);
   } catch {
@@ -347,7 +362,10 @@ function sectionActionsFor(sectionId: string): SchemaActionDef[] {
 </script>
 
 <template>
-  <Sheet :open="open" @update:open="emit('update:open', $event)">
+  <Sheet
+    :open="open"
+    @update:open="(val) => !submitting && emit('update:open', val)"
+  >
     <SheetContent
       :open="open"
       modal
@@ -395,7 +413,7 @@ function sectionActionsFor(sectionId: string): SchemaActionDef[] {
               @click="handleCopyHeaderId"
             >
               <span>{{ copyId }}</span>
-              <Check v-if="copiedHeaderId" class="size-2.5 text-emerald-500" />
+              <Check v-if="copiedHeaderId" class="size-2.5 text-success" />
               <Copy v-else class="size-2.5 opacity-70" />
             </button>
             <Badge

@@ -84,4 +84,44 @@ describe('taskInspectorSheet (SchemaSheet)', () => {
     app.unmount();
     host.remove();
   });
+
+  it('shows translated required validation error and sets aria-invalid when title is blank', async () => {
+    const host = document.createElement('div');
+    document.body.append(host);
+
+    const app = createApp({
+      render: () =>
+        h(TaskInspectorSheet, {
+          browsers: [],
+          mode: 'create',
+          onCreate: vi.fn(),
+          open: true,
+          task: null,
+        }),
+    });
+    app.mount(host);
+    await nextTick();
+
+    const textarea = document.body.querySelector<HTMLTextAreaElement>('textarea');
+    expect(textarea).not.toBeNull();
+    if (textarea) {
+      textarea.value = 'temp';
+      textarea.dispatchEvent(new Event('input', { bubbles: true }));
+      await nextTick();
+      textarea.value = '';
+      textarea.dispatchEvent(new Event('input', { bubbles: true }));
+      textarea.dispatchEvent(new Event('blur', { bubbles: true }));
+    }
+
+    const form = document.body.querySelector('form');
+    form?.dispatchEvent(new Event('submit', { cancelable: true }));
+
+    await vi.waitFor(() => {
+      expect(document.body.textContent).toContain('Title is required.');
+      expect(textarea?.getAttribute('aria-invalid')).toBe('true');
+    });
+
+    app.unmount();
+    host.remove();
+  });
 });

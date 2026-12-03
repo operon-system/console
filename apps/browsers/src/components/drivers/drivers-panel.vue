@@ -6,7 +6,6 @@ import { useDaemonHeartbeat, useKernel } from '@operon/kernel';
 
 import {
   Button,
-  Card,
   Empty,
   EmptyDescription,
   EmptyHeader,
@@ -203,18 +202,20 @@ watch(
       </Button>
     </div>
 
-    <Card
+    <Empty
       v-if="!daemon.isHealthy.value && driversStore.drivers.length === 0"
-      class="flex flex-1 flex-col items-center justify-center p-8 text-center shadow-none"
+      class="flex-1 border border-border"
     >
-      <WifiOff class="text-muted-foreground mb-3 size-9 opacity-60" />
-      <p class="text-sm font-medium">
-        {{ $t('browsers.offline_title') }}
-      </p>
-      <p class="text-ui-body text-muted-foreground mt-1 max-w-md">
-        {{ $t('browsers.offline_desc') }}
-      </p>
-    </Card>
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <WifiOff class="size-5 text-muted-foreground" />
+        </EmptyMedia>
+        <EmptyTitle>{{ $t('browsers.offline_title') }}</EmptyTitle>
+        <EmptyDescription>
+          {{ $t('browsers.offline_desc') }}
+        </EmptyDescription>
+      </EmptyHeader>
+    </Empty>
 
     <div
       v-else-if="

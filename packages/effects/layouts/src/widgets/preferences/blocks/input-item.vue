@@ -10,6 +10,7 @@ import {
   Button,
   InputGroup,
   InputGroupAddon,
+  InputGroupButton,
   InputGroupInput,
   Tooltip,
   TooltipContent,
@@ -85,18 +86,16 @@ const slots = useSlots();
         :placeholder="placeholder"
       />
       <InputGroupAddon align="inline-end">
-        <Button
+        <InputGroupButton
           v-if="inputValue"
-          type="button"
+          size="icon-xs"
           variant="ghost"
-          size="icon"
-          class="size-6"
           :disabled="disabled"
           :aria-label="$t('common.clear')"
           @click="inputValue = ''"
         >
           <CircleX />
-        </Button>
+        </InputGroupButton>
       </InputGroupAddon>
     </InputGroup>
   </div>

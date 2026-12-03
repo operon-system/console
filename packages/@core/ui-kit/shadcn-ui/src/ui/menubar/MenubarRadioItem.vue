@@ -3,9 +3,10 @@ import type { MenubarRadioItemEmits, MenubarRadioItemProps } from 'reka-ui';
 
 import type { HTMLAttributes } from 'vue';
 
+import { cn } from '@operon-core/shared/utils';
+
 import { Circle } from '@lucide/vue';
 import { reactiveOmit } from '@vueuse/core';
-import { cn } from 'cn';
 import {
   MenubarItemIndicator,
   MenubarRadioItem,

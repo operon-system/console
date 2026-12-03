@@ -6,10 +6,12 @@ import { $t } from '@operon/locales';
 import {
   Badge,
   Button,
+  Field,
+  FieldGroup,
+  FieldLabel,
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-  Label,
   Separator,
   toast,
 } from '@operon-core/shadcn-ui';
@@ -62,11 +64,11 @@ async function handleSavePassword() {
       </p>
     </div>
 
-    <div class="w-full flex flex-col gap-4">
-      <div class="flex flex-col gap-1.5">
-        <Label for="profile-new-password">{{
-          $t('authentication.newPassword')
-        }}</Label>
+    <FieldGroup class="w-full gap-4">
+      <Field class="gap-1.5">
+        <FieldLabel for="profile-new-password">
+          {{ $t('authentication.newPassword') }}
+        </FieldLabel>
         <InputGroup class="h-10 w-full">
           <InputGroupAddon>
             <Lock class="size-4 text-muted-foreground" />
@@ -78,12 +80,12 @@ async function handleSavePassword() {
             :placeholder="$t('profile.min6CharsPlaceholder')"
           />
         </InputGroup>
-      </div>
+      </Field>
 
-      <div class="flex flex-col gap-1.5">
-        <Label for="profile-confirm-password">{{
-          $t('authentication.confirmPassword')
-        }}</Label>
+      <Field class="gap-1.5">
+        <FieldLabel for="profile-confirm-password">
+          {{ $t('authentication.confirmPassword') }}
+        </FieldLabel>
         <InputGroup class="h-10 w-full">
           <InputGroupAddon>
             <Lock class="size-4 text-muted-foreground" />
@@ -95,7 +97,7 @@ async function handleSavePassword() {
             :placeholder="$t('authentication.reenterNewPassword')"
           />
         </InputGroup>
-      </div>
+      </Field>
 
       <div>
         <Button
@@ -103,13 +105,13 @@ async function handleSavePassword() {
           :disabled="savingPassword"
           @click="handleSavePassword"
         >
-          <KeyRound class="size-4" />
+          <KeyRound data-icon="inline-start" />
           <span>{{
             savingPassword ? $t('profile.saving') : $t('profile.savePassword')
           }}</span>
         </Button>
       </div>
-    </div>
+    </FieldGroup>
 
     <!-- Security Overview Cards -->
     <Separator class="my-1" />

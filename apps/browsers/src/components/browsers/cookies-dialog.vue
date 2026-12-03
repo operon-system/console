@@ -13,6 +13,8 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  Field,
+  FieldGroup,
   Select,
   SelectContent,
   SelectGroup,
@@ -94,8 +96,15 @@ async function handleImport() {
 
 async function handleCopy() {
   if (!content.value) return;
-  await navigator.clipboard.writeText(content.value);
-  kernel.events.notify('success', $t('common.copied'));
+  try {
+    await navigator.clipboard.writeText(content.value);
+    kernel.events.notify('success', $t('common.copied'));
+  } catch (error: any) {
+    kernel.events.notify(
+      'error',
+      error?.message || $t('browsers.browser_action_failed'),
+    );
+  }
 }
 </script>
 
@@ -111,52 +120,62 @@ async function handleCopy() {
         </DialogDescription>
       </DialogHeader>
 
-      <div class="flex flex-col gap-3">
-        <div class="flex items-center justify-between gap-2">
-          <Select v-model="format">
-            <SelectTrigger class="h-8 w-40 text-xs">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                <SelectItem value="json">JSON (Chrome / Playwright)</SelectItem>
-                <SelectItem value="netscape">Netscape cookies.txt</SelectItem>
-              </SelectGroup>
-            </SelectContent>
-          </Select>
+      <FieldGroup class="gap-3">
+        <Field class="gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <Select v-model="format">
+              <SelectTrigger class="h-8 w-40 text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem value="json">
+                    {{ $t('browsers.cookies_format_json') }}
+                  </SelectItem>
+                  <SelectItem value="netscape">
+                    {{ $t('browsers.cookies_format_netscape') }}
+                  </SelectItem>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
 
-          <div class="flex items-center gap-2">
-            <Button
-              size="sm"
-              variant="outline"
-              class="h-8 gap-1.5"
-              :disabled="exporting || !profile"
-              @click="handleExport"
-            >
-              <Loader2 v-if="exporting" class="size-3.5 animate-spin" />
-              <Download v-else class="size-3.5" />
-              <span>{{ $t('browsers.cookies_export_btn') }}</span>
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              class="h-8 gap-1.5"
-              :disabled="!content.trim()"
-              @click="handleCopy"
-            >
-              <Copy class="size-3.5" />
-              <span>{{ $t('common.copy') }}</span>
-            </Button>
+            <div class="flex items-center gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                class="h-8 gap-1.5"
+                :disabled="exporting || !profile"
+                @click="handleExport"
+              >
+                <Loader2
+                  v-if="exporting"
+                  data-icon="inline-start"
+                  class="animate-spin"
+                />
+                <Download v-else data-icon="inline-start" />
+                <span>{{ $t('browsers.cookies_export_btn') }}</span>
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                class="h-8 gap-1.5"
+                :disabled="!content.trim()"
+                @click="handleCopy"
+              >
+                <Copy data-icon="inline-start" />
+                <span>{{ $t('common.copy') }}</span>
+              </Button>
+            </div>
           </div>
-        </div>
 
-        <Textarea
-          v-model="content"
-          rows="10"
-          class="font-mono text-xs"
-          :placeholder="$t('browsers.cookies_placeholder')"
-        />
-      </div>
+          <Textarea
+            v-model="content"
+            rows="10"
+            class="font-mono text-xs"
+            :placeholder="$t('browsers.cookies_placeholder')"
+          />
+        </Field>
+      </FieldGroup>
 
       <DialogFooter>
         <Button variant="outline" size="sm" @click="open = false">
@@ -167,8 +186,12 @@ async function handleCopy() {
           :disabled="importing || !profile || !content.trim()"
           @click="handleImport"
         >
-          <Loader2 v-if="importing" class="mr-1.5 size-3.5 animate-spin" />
-          <Upload v-else class="mr-1.5 size-3.5" />
+          <Loader2
+            v-if="importing"
+            data-icon="inline-start"
+            class="animate-spin"
+          />
+          <Upload v-else data-icon="inline-start" />
           <span>{{ $t('browsers.cookies_import_btn') }}</span>
         </Button>
       </DialogFooter>

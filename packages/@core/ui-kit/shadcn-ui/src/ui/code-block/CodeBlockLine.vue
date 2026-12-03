@@ -5,7 +5,7 @@ import type { CodeBlockLineVariants } from './variants';
 
 import { Comment, Fragment, Text, useSlots } from 'vue';
 
-import { cn } from 'cn';
+import { cn } from '@operon-core/shared/utils';
 
 import { codeBlockLineVariants } from './variants';
 

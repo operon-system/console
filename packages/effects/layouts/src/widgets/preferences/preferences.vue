@@ -21,14 +21,16 @@ const emit = defineEmits<{ clearPreferencesAndLogout: [] }>();
 
 const open = ref(false);
 
+const handleOpenPreferences = () => {
+  open.value = true;
+};
+
 onMounted(() => {
-  const handleOpenPreferences = () => {
-    open.value = true;
-  };
   window.addEventListener('open-preferences', handleOpenPreferences);
-  onUnmounted(() => {
-    window.removeEventListener('open-preferences', handleOpenPreferences);
-  });
+});
+
+onUnmounted(() => {
+  window.removeEventListener('open-preferences', handleOpenPreferences);
 });
 
 defineExpose({

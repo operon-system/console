@@ -3,7 +3,8 @@ import type { HTMLAttributes, VNode } from 'vue';
 
 import { Comment, Fragment, Text, useSlots } from 'vue';
 
-import { cn } from 'cn';
+import { cn } from '@operon-core/shared/utils';
+
 import { Primitive } from 'reka-ui';
 
 import CodeBlockLine from './CodeBlockLine.vue';

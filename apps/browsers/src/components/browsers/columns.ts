@@ -174,7 +174,7 @@ export function createBrowserColumns(
               Badge,
               {
                 variant: 'outline',
-                class: 'border-sky-500/30 bg-sky-500/10 text-sky-500',
+                class: 'border-primary/30 bg-primary/10 text-primary',
               },
               () => [
                 h(Cloud, { class: 'mr-1 size-3' }),
@@ -213,7 +213,7 @@ export function createBrowserColumns(
                 {
                   variant: 'outline',
                   class:
-                    'border-emerald-500/30 bg-emerald-500/10 text-emerald-500',
+                    'border-success/30 bg-success/10 text-success',
                 },
                 () => [
                   h(CheckCircle2, { class: 'mr-1 size-3' }),

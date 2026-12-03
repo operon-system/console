@@ -5,8 +5,9 @@ import type { HTMLAttributes } from 'vue';
 
 import type { ToggleVariants } from './variants';
 
+import { cn } from '@operon-core/shared/utils';
+
 import { reactiveOmit } from '@vueuse/core';
-import { cn } from 'cn';
 import { Toggle, useForwardPropsEmits } from 'reka-ui';
 
 import { toggleVariants } from './variants';

@@ -67,6 +67,8 @@ import {
 
 import { Play } from '@lucide/vue';
 
+import { $t } from '../locales';
+
 const props = defineProps<{
   error?: string;
   rawContent: string;
@@ -138,7 +140,7 @@ const daemonOnlineTerminal = computed(() => {
     <StackTrace v-if="error" :trace="error" :default-open="true">
       <StackTraceHeader>
         <StackTraceError>
-          <StackTraceErrorType>Execution Error</StackTraceErrorType>
+          <StackTraceErrorType>{{ $t('chat.executionError') }}</StackTraceErrorType>
           <StackTraceErrorMessage>{{ error }}</StackTraceErrorMessage>
         </StackTraceError>
         <StackTraceActions>
@@ -156,9 +158,13 @@ const daemonOnlineTerminal = computed(() => {
       <Plan :default-open="true">
         <PlanHeader>
           <div class="flex flex-col gap-1">
-            <PlanTitle>Daemon Recovery Plan</PlanTitle>
+            <PlanTitle>{{ $t('chat.daemonRecoveryTitle') }}</PlanTitle>
             <PlanDescription>
-              Local daemon on :{{ parsed?.port ?? 8765 }} is unreachable.
+              {{
+                $t('chat.daemonRecoveryDesc', {
+                  port: parsed?.port ?? 8765,
+                })
+              }}
             </PlanDescription>
           </div>
           <PlanTrigger />
@@ -180,7 +186,7 @@ const daemonOnlineTerminal = computed(() => {
         <PlanFooter>
           <PlanAction>
             <Button type="button" size="sm" @click="emit('retryDaemon')">
-              Retry Health Probe
+              {{ $t('chat.retryHealthProbe') }}
             </Button>
           </PlanAction>
         </PlanFooter>
@@ -190,15 +196,17 @@ const daemonOnlineTerminal = computed(() => {
         class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"
       >
         <InlineCitation>
-          <InlineCitationText>Reference endpoint:</InlineCitationText>
+          <InlineCitationText>
+            {{ $t('chat.referenceEndpoint') }}
+          </InlineCitationText>
           <InlineCitationCard>
             <InlineCitationCardTrigger
               :sources="['http://127.0.0.1:8765/api/v1/health']"
             />
             <InlineCitationCardBody>
               <InlineCitationSource
-                description="Operon CLI & Local Daemon BFF HTTP Health Endpoint"
-                title="Local Daemon Gateway"
+                :description="$t('chat.daemonHealthEndpointDesc')"
+                :title="$t('chat.daemonGatewayTitle')"
                 url="http://127.0.0.1:8765/api/v1/health"
               />
             </InlineCitationCardBody>
@@ -243,7 +251,7 @@ const daemonOnlineTerminal = computed(() => {
               @click="emit('launchBrowser', String(prof.id))"
             >
               <Play data-icon="inline-start" />
-              Start
+              {{ $t('chat.startAction') }}
             </Button>
           </ItemActions>
         </Item>
@@ -254,7 +262,10 @@ const daemonOnlineTerminal = computed(() => {
     <Queue v-else-if="tasksList.length > 0">
       <QueueSection :default-open="true">
         <QueueSectionTrigger>
-          <QueueSectionLabel :count="tasksList.length" label="Tasks Queue" />
+          <QueueSectionLabel
+            :count="tasksList.length"
+            :label="$t('chat.tasksQueueLabel')"
+          />
         </QueueSectionTrigger>
         <QueueSectionContent>
           <QueueList>
@@ -263,7 +274,7 @@ const daemonOnlineTerminal = computed(() => {
               <QueueItemContent :completed="t.status === 'done'">
                 {{ t.title || t.id }}
                 <QueueItemDescription v-if="t.browserName">
-                  Browser: {{ t.browserName }} · {{ t.status }}
+                  {{ t.browserName }} · {{ t.status }}
                 </QueueItemDescription>
               </QueueItemContent>
             </QueueItem>
@@ -285,13 +296,15 @@ const daemonOnlineTerminal = computed(() => {
       >
         <TestResultsHeader>
           <TestResultsSummary />
-          <Badge variant="outline"> {{ ciRunningCount }} active </Badge>
+          <Badge variant="outline">
+            {{ $t('chat.ciActiveCount', { count: ciRunningCount }) }}
+          </Badge>
         </TestResultsHeader>
         <TestResultsProgress />
       </TestResults>
 
       <Task v-if="ciFiles.length > 0" :default-open="false">
-        <TaskTrigger title="Archived CI Log Files" />
+        <TaskTrigger :title="$t('chat.archivedCiLogsTitle')" />
         <TaskContent>
           <TaskItem v-for="(file, idx) in ciFiles.slice(0, 6)" :key="idx">
             {{ file.name || file.path || JSON.stringify(file) }}
@@ -304,7 +317,7 @@ const daemonOnlineTerminal = computed(() => {
         <SourcesContent>
           <Source
             href="http://127.0.0.1:8765/api/v1/system/ci-logs"
-            title="Daemon CI Logs Endpoint"
+            :title="$t('chat.daemonCiLogsTitle')"
           />
         </SourcesContent>
       </Sources>

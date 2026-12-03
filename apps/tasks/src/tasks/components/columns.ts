@@ -131,7 +131,7 @@ export function createTaskColumns(
                 class: cn(
                   'size-3.5 transition-colors',
                   isFav
-                    ? 'fill-amber-400 text-amber-400'
+                    ? 'fill-warning text-warning'
                     : 'text-muted-foreground',
                 ),
               }),
@@ -150,7 +150,7 @@ export function createTaskColumns(
               h('span', id),
               isCopied
                 ? h(Check, {
-                    class: 'size-3 text-emerald-600 dark:text-emerald-400',
+                    class: 'size-3 text-success',
                   })
                 : h(Copy, {
                     class:

@@ -5,8 +5,9 @@ import type { HTMLAttributes } from 'vue';
 
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 
+import { cn } from '@operon-core/shared/utils';
+
 import { reactiveOmit, useCurrentElement } from '@vueuse/core';
-import { cn } from 'cn';
 import { ListboxItem, useForwardPropsEmits, useId } from 'reka-ui';
 
 import { useCommand, useCommandGroup } from './context';

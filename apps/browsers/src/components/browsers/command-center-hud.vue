@@ -5,13 +5,11 @@ import { Button } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
 import {
-  FileSpreadsheet,
   Loader2,
   OctagonX,
   PanelRight,
   Plus,
   Radar,
-  RefreshCw,
 } from '@lucide/vue';
 
 import { $t } from '../../locales';
@@ -19,16 +17,13 @@ import { $t } from '../../locales';
 const props = defineProps<{
   daemonHealthy: boolean;
   killingAll: boolean;
-  loading: boolean;
   runningCount: number;
   showTelemetryRail: boolean;
 }>();
 
 const emit = defineEmits<{
-  importCsv: [];
   killAll: [];
   newProfile: [];
-  refresh: [];
   toggleTelemetryRail: [];
 }>();
 
@@ -89,39 +84,12 @@ function handleKillAllClick() {
       </Button>
 
       <Button
-        variant="outline"
-        size="sm"
-        class="text-muted-foreground hover:text-foreground h-8 gap-1.5 text-xs font-normal"
-        :disabled="!daemonHealthy || loading"
-        @click="emit('refresh')"
-      >
-        <RefreshCw
-          class="size-3.5 opacity-70"
-          :class="{ 'animate-spin': loading }"
-        />
-        <span class="hidden sm:inline">{{ $t('common.refresh') }}</span>
-      </Button>
-
-      <Button
-        variant="outline"
-        size="sm"
-        class="text-muted-foreground hover:text-foreground h-8 gap-1.5 text-xs font-normal"
-        :disabled="!daemonHealthy"
-        @click="emit('importCsv')"
-      >
-        <FileSpreadsheet class="size-3.5 opacity-70" />
-        <span class="hidden sm:inline">
-          {{ $t('browsers.import_csv') }}
-        </span>
-      </Button>
-
-      <Button
         size="sm"
         class="h-8 gap-1.5 text-xs font-medium shadow-2xs"
         :disabled="!daemonHealthy"
         @click="emit('newProfile')"
       >
-        <Plus class="size-3.5" />
+        <Plus data-icon="inline-start" />
         <span>{{ $t('browsers.new_profile') }}</span>
       </Button>
 

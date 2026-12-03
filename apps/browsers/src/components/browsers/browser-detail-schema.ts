@@ -152,7 +152,7 @@ export function createBrowserDetailSchema(
       const items = [];
       if (record.isOnline) {
         items.push({
-          class: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-500',
+          class: 'border-success/30 bg-success/10 text-success',
           label: $t('browsers.running_badge'),
           variant: 'outline' as const,
         });
@@ -206,7 +206,7 @@ export function createBrowserDetailSchema(
             component: 'TagList',
             componentProps: { prefix: '#' },
             formatValue: (r) => r?.tags ?? [],
-            label: 'Tags',
+            label: () => $t('browsers.detail_tags'),
             name: 'tags',
             visibleWhen: ({ record }) =>
               Boolean(record && record.tags.length > 0),
@@ -216,7 +216,7 @@ export function createBrowserDetailSchema(
             componentProps: { mono: true },
             formatValue: (r) =>
               r?.pid ? `${r.pid} · :${r.debuggingPort}` : '',
-            label: 'PID / CDP Port',
+            label: () => $t('browsers.detail_pid_port'),
             name: 'pidPort',
             visibleWhen: ({ record }) => Boolean(record?.pid),
           },
@@ -274,14 +274,15 @@ export function createBrowserDetailSchema(
             component: 'Text',
             componentProps: { class: 'font-medium capitalize' },
             formatValue: (r) => r?.fingerprintConfig?.osPlatform || 'windows',
-            label: 'OS',
+            label: () => $t('browsers.detail_os'),
             name: 'osPlatform',
           },
           {
             component: 'Text',
             componentProps: { class: 'font-medium', mono: true },
-            formatValue: (r) => r?.fingerprintConfig?.seed || 'Auto',
-            label: 'Seed',
+            formatValue: (r) =>
+              r?.fingerprintConfig?.seed || $t('browsers.detail_auto'),
+            label: () => $t('browsers.detail_seed'),
             name: 'seed',
           },
           {
@@ -289,7 +290,7 @@ export function createBrowserDetailSchema(
             componentProps: { class: 'font-medium' },
             formatValue: (r) =>
               `${r?.fingerprintConfig?.hardwareConcurrency || 8}c / ${r?.fingerprintConfig?.deviceMemoryGb || 16} GB`,
-            label: 'CPU / RAM',
+            label: () => $t('browsers.detail_cpu_ram'),
             name: 'cpuRam',
           },
           {
@@ -297,7 +298,7 @@ export function createBrowserDetailSchema(
             componentProps: { mono: true },
             formatValue: (r) =>
               `${r?.fingerprintConfig?.screenWidth || 1920}x${r?.fingerprintConfig?.screenHeight || 1080}`,
-            label: 'Viewport',
+            label: () => $t('browsers.detail_viewport'),
             name: 'viewport',
           },
           {
@@ -305,15 +306,15 @@ export function createBrowserDetailSchema(
             componentProps: { class: 'font-medium' },
             formatValue: (r) =>
               r?.fingerprintConfig?.webrtcMode || 'proxy_shielded',
-            label: 'WebRTC',
+            label: () => $t('browsers.detail_webrtc'),
             name: 'webrtcMode',
           },
           {
             component: 'Text',
             componentProps: { mono: true, wrap: false },
             formatValue: (r) =>
-              `${r?.timezone || 'Auto'} · ${r?.fingerprintConfig?.lang || 'en-US'}`,
-            label: 'Timezone / Lang',
+              `${r?.timezone || $t('browsers.detail_auto')} · ${r?.fingerprintConfig?.lang || 'en-US'}`,
+            label: () => $t('browsers.detail_tz_lang'),
             name: 'tzLang',
           },
         ],

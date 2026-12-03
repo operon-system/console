@@ -74,10 +74,10 @@ function handleResetColumns() {
         variant="outline"
         size="sm"
         data-testid="data-table-columns-trigger"
-        class="text-muted-foreground hover:text-foreground h-8 gap-1.5 font-normal"
+        class="text-muted-foreground hover:text-foreground font-normal"
         :aria-label="$t('common.table.columns')"
       >
-        <Settings2 class="size-3.5 opacity-70" />
+        <Settings2 data-icon="inline-start" />
         <span class="hidden sm:inline">{{ $t('common.table.columns') }}</span>
       </Button>
     </DropdownMenuTrigger>

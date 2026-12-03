@@ -38,6 +38,7 @@ import {
   ModelSelectorList,
   ModelSelectorLogo,
   ModelSelectorName,
+  ModelSelectorTrigger,
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -230,16 +231,17 @@ async function handleFileSelect(event: Event) {
           </Popover>
 
           <ModelSelector v-model:open="modelDialogOpen">
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              class="h-7 gap-1.5 rounded-full px-2.5 text-xs"
-              @click="modelDialogOpen = true"
-            >
-              <ModelSelectorLogo :provider="selectedModel.providerLogo" />
-              <span class="max-w-32 truncate">{{ selectedModel.name }}</span>
-            </Button>
+            <ModelSelectorTrigger as-child>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                class="h-7 gap-1.5 rounded-full px-2.5 text-xs"
+              >
+                <ModelSelectorLogo :provider="selectedModel.providerLogo" />
+                <span class="max-w-32 truncate">{{ selectedModel.name }}</span>
+              </Button>
+            </ModelSelectorTrigger>
 
             <ModelSelectorContent :title="$t('chat.selectEngine')">
               <ModelSelectorInput :placeholder="$t('chat.searchEngine')" />

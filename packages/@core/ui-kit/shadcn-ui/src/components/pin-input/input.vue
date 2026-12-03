@@ -36,10 +36,6 @@ const btnText = computed(() => {
   return createText?.(countdownValue);
 });
 
-const btnLoading = computed(() => {
-  return loading || countdown.value > 0;
-});
-
 watch(
   () => modelValue.value,
   () => {
@@ -108,8 +104,8 @@ const pinType = 'text' as const;
         />
       </PinInputGroup>
       <OperonButton
-        :disabled="disabled"
-        :loading="btnLoading"
+        :disabled="disabled || countdown > 0"
+        :loading="loading"
         class="grow"
         size="lg"
         variant="outline"

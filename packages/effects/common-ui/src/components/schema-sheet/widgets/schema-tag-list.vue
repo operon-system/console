@@ -16,7 +16,7 @@ const props = withDefaults(
   {
     emptyText: '—',
     icon: undefined,
-    iconClass: 'size-3 text-emerald-500',
+    iconClass: 'size-3 text-success',
     modelValue: () => [],
     prefix: '',
   },

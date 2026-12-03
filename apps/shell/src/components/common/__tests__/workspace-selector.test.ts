@@ -184,6 +184,30 @@ vi.mock('@operon-core/shadcn-ui', () => ({
       return () => h('div', { class: 'empty-header-stub' }, slots.default?.());
     },
   }),
+  Field: defineComponent({
+    name: 'Field',
+    setup(_props, { slots }) {
+      return () => h('div', { class: 'field-stub' }, slots.default?.());
+    },
+  }),
+  FieldError: defineComponent({
+    name: 'FieldError',
+    setup(_props, { slots }) {
+      return () => h('div', { class: 'field-error-stub' }, slots.default?.());
+    },
+  }),
+  FieldGroup: defineComponent({
+    name: 'FieldGroup',
+    setup(_props, { slots }) {
+      return () => h('div', { class: 'field-group-stub' }, slots.default?.());
+    },
+  }),
+  FieldLabel: defineComponent({
+    name: 'FieldLabel',
+    setup(_props, { slots }) {
+      return () => h('label', { class: 'field-label-stub' }, slots.default?.());
+    },
+  }),
   Input: defineComponent({
     name: 'Input',
     props: ['value'],
@@ -221,6 +245,19 @@ vi.mock('@operon-core/shadcn-ui', () => ({
     name: 'Skeleton',
     setup() {
       return () => h('div', { class: 'skeleton-stub' });
+    },
+  }),
+  ToggleGroup: defineComponent({
+    name: 'ToggleGroup',
+    setup(_props, { slots }) {
+      return () => h('div', { class: 'toggle-group-stub' }, slots.default?.());
+    },
+  }),
+  ToggleGroupItem: defineComponent({
+    name: 'ToggleGroupItem',
+    setup(_props, { slots }) {
+      return () =>
+        h('button', { class: 'toggle-group-item-stub' }, slots.default?.());
     },
   }),
   toast: {

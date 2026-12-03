@@ -24,7 +24,6 @@ import {
   Empty,
   EmptyDescription,
   EmptyHeader,
-  EmptyMedia,
   EmptyTitle,
   Skeleton,
   Table,
@@ -36,7 +35,6 @@ import {
 } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
-import { SearchX } from '@lucide/vue';
 import { FlexRender, useTable } from '@tanstack/vue-table';
 
 import DataTablePagination from './data-table-pagination.vue';
@@ -106,6 +104,7 @@ const emit = defineEmits<{
 
 defineSlots<{
   empty?: (props: {
+    isFiltered: boolean;
     resetFilters: () => void;
     table: VueTable<DataTableFeatures, TData>;
   }) => any;
@@ -543,12 +542,14 @@ defineExpose({
               :colspan="Math.max(1, table.getVisibleLeafColumns().length)"
               class="p-0"
             >
-              <slot name="empty" :table="table" :reset-filters="resetFilters">
-                <Empty class="min-h-[240px]">
+              <slot
+                name="empty"
+                :table="table"
+                :is-filtered="isFiltered"
+                :reset-filters="resetFilters"
+              >
+                <Empty class="min-h-[200px]">
                   <EmptyHeader>
-                    <EmptyMedia variant="icon">
-                      <SearchX class="text-muted-foreground size-5" />
-                    </EmptyMedia>
                     <EmptyTitle>
                       {{ emptyTitle || $t('common.table.emptyTitle') }}
                     </EmptyTitle>
@@ -560,7 +561,7 @@ defineExpose({
                     v-if="isFiltered"
                     variant="outline"
                     size="sm"
-                    class="mt-4"
+                    class="mt-3"
                     @click="resetFilters"
                   >
                     {{ $t('common.table.clearAllFilters') }}

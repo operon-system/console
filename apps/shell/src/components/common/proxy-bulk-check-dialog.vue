@@ -7,6 +7,8 @@ import { useDaemonHeartbeat, useKernel } from '@operon/kernel';
 import { createDaemonEndpointFetch, createOperonClient } from '@operon/sdk';
 
 import {
+  Alert,
+  AlertDescription,
   Badge,
   Button,
   Dialog,
@@ -15,9 +17,12 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Label,
+  Field,
+  FieldGroup,
+  FieldLabel,
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -36,6 +41,7 @@ import {
   WifiOff,
 } from '@lucide/vue';
 
+import { useClipboard } from '#/composables';
 import { $t } from '#/locales';
 
 import { parseProxyLines, runBulkProxyCheck } from './proxy-bulk-check';
@@ -134,14 +140,11 @@ function handleClear() {
   filter.value = 'all';
 }
 
+const { copyToClipboard } = useClipboard();
+
 async function copyText(text: string) {
   if (!text) return;
-  try {
-    await navigator.clipboard.writeText(text);
-    toast.success($t('page.tools.proxyCheck.copied'));
-  } catch {
-    toast.error($t('page.tools.proxyCheck.copyFailed'));
-  }
+  await copyToClipboard(text, $t('page.tools.proxyCheck.title'));
 }
 </script>
 
@@ -160,55 +163,61 @@ async function copyText(text: string) {
         </DialogDescription>
       </DialogHeader>
 
-      <div
+      <Alert
         v-if="!daemon.isHealthy.value"
-        class="flex items-center justify-between gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-amber-600 dark:text-amber-400"
+        class="border-warning/40 bg-warning/10 text-warning"
       >
-        <span class="flex items-center gap-2">
-          <WifiOff class="size-3.5 shrink-0" />
+        <WifiOff class="size-4" />
+        <AlertDescription>
           {{ $t('page.tools.proxyCheck.daemonOffline') }}
-        </span>
-      </div>
+        </AlertDescription>
+      </Alert>
 
-      <div class="flex flex-col gap-2">
-        <div class="flex flex-wrap items-end justify-between gap-2">
-          <Label for="bulk-proxy-input" class="text-xs font-medium">
-            {{ $t('page.tools.proxyCheck.inputLabel') }}
-          </Label>
-          <div class="flex items-center gap-2">
-            <Select v-model="defaultProtocol" :disabled="checking">
-              <SelectTrigger class="h-8 w-28">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="http">HTTP</SelectItem>
-                <SelectItem value="https">HTTPS</SelectItem>
-                <SelectItem value="socks5">SOCKS5</SelectItem>
-                <SelectItem value="socks5h">SOCKS5H</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select v-model="timeoutSecs" :disabled="checking">
-              <SelectTrigger class="h-8 w-20">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="3">3s</SelectItem>
-                <SelectItem value="5">5s</SelectItem>
-                <SelectItem value="10">10s</SelectItem>
-                <SelectItem value="15">15s</SelectItem>
-              </SelectContent>
-            </Select>
+      <FieldGroup class="gap-2">
+        <Field class="gap-2">
+          <div class="flex flex-wrap items-end justify-between gap-2">
+            <FieldLabel for="bulk-proxy-input" class="text-xs font-medium">
+              {{ $t('page.tools.proxyCheck.inputLabel') }}
+            </FieldLabel>
+            <div class="flex items-center gap-2">
+              <Select v-model="defaultProtocol" :disabled="checking">
+                <SelectTrigger class="h-8 w-28">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="http">HTTP</SelectItem>
+                    <SelectItem value="https">HTTPS</SelectItem>
+                    <SelectItem value="socks5">SOCKS5</SelectItem>
+                    <SelectItem value="socks5h">SOCKS5H</SelectItem>
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+              <Select v-model="timeoutSecs" :disabled="checking">
+                <SelectTrigger class="h-8 w-20">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="3">3s</SelectItem>
+                    <SelectItem value="5">5s</SelectItem>
+                    <SelectItem value="10">10s</SelectItem>
+                    <SelectItem value="15">15s</SelectItem>
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
-        </div>
 
-        <Textarea
-          id="bulk-proxy-input"
-          v-model="rawInput"
-          :disabled="checking"
-          :placeholder="$t('page.tools.proxyCheck.placeholder')"
-          class="min-h-28 resize-y"
-        />
-      </div>
+          <Textarea
+            id="bulk-proxy-input"
+            v-model="rawInput"
+            :disabled="checking"
+            :placeholder="$t('page.tools.proxyCheck.placeholder')"
+            class="min-h-28 resize-y"
+          />
+        </Field>
+      </FieldGroup>
 
       <div
         v-if="results.length > 0"
@@ -252,7 +261,7 @@ async function copyText(text: string) {
             :disabled="aliveLines.length === 0"
             @click="copyText(aliveLines.join('\n'))"
           >
-            <Copy class="mr-1 size-3" />
+            <Copy data-icon="inline-start" />
             {{ $t('page.tools.proxyCheck.copyAlive') }} ({{
               aliveLines.length
             }})
@@ -296,7 +305,7 @@ async function copyText(text: string) {
                   <Badge
                     v-if="item.status === 'alive'"
                     variant="outline"
-                    class="border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                    class="border-success/40 bg-success/10 text-success"
                   >
                     <Check class="mr-1 size-3" />
                     {{ item.rttMs ?? 0 }}ms
@@ -356,7 +365,7 @@ async function copyText(text: string) {
           :disabled="checking || (!rawInput && results.length === 0)"
           @click="handleClear"
         >
-          <Trash2 class="mr-1.5 size-3.5" />
+          <Trash2 data-icon="inline-start" />
           {{ $t('page.tools.proxyCheck.clear') }}
         </Button>
 
@@ -367,7 +376,7 @@ async function copyText(text: string) {
             variant="destructive"
             @click="handleStop"
           >
-            <Square class="mr-1.5 size-3.5" />
+            <Square data-icon="inline-start" />
             {{ $t('page.tools.proxyCheck.stop') }}
           </Button>
           <Button
@@ -376,7 +385,7 @@ async function copyText(text: string) {
             :disabled="!daemon.isHealthy.value || !rawInput.trim()"
             @click="handleCheck"
           >
-            <Play class="mr-1.5 size-3.5" />
+            <Play data-icon="inline-start" />
             {{ $t('page.tools.proxyCheck.check') }}
           </Button>
         </div>

@@ -1,5 +1,6 @@
 import { $t } from '@operon/locales';
 import { useAccessStore } from '@operon/stores';
+import { openWindow } from '@operon/utils';
 
 import { isTauriEnvironment } from '#/adapter/desktop';
 
@@ -81,7 +82,7 @@ async function authFetchJson<T = Record<string, any>>(
   return resJson as T;
 }
 
-async function verifyTurnstileToken(captchaToken: string, email: string) {
+async function verifyTurnstileToken(captchaToken: string) {
   if (!captchaToken || import.meta.env.DEV) return;
   try {
     const verifyRes = await fetch('/api/verify-turnstile', {
@@ -97,7 +98,7 @@ async function verifyTurnstileToken(captchaToken: string, email: string) {
     }
   } catch (error: any) {
     if (error?.message?.includes('flagged automated access')) {
-      captureError(error, { action: 'turnstile_verify', email });
+      captureError(error, { action: 'turnstile_verify' });
       throw error;
     }
     // Non-blocking for edge function network unavailability or Cloudflare challenge
@@ -115,7 +116,7 @@ export async function login(
   const captchaToken = data.captchaToken;
 
   if (captchaToken) {
-    await verifyTurnstileToken(captchaToken, email);
+    await verifyTurnstileToken(captchaToken);
   }
 
   const reqBody: Record<string, unknown> = { email, password };
@@ -128,7 +129,7 @@ export async function login(
     refresh_token?: string;
   }>('/auth/v1/token?grant_type=password', {
     body: reqBody,
-    errorContext: { action: 'login', email },
+    errorContext: { action: 'login' },
     fallbackError: $t('authentication.passwordErrorTip'),
   });
 
@@ -194,7 +195,7 @@ export async function resetPassword(email: string): Promise<void> {
       email: trimmedEmail,
       redirect_to: `${window.location.origin}/auth/reset-password`,
     },
-    errorContext: { action: 'resetPassword', email: trimmedEmail },
+    errorContext: { action: 'resetPassword' },
     fallbackError: $t('authentication.resetLinkFailed'),
   });
 }
@@ -248,7 +249,7 @@ export async function loginWithGitHub(redirectTo?: string): Promise<void> {
       const { openUrl } = await import('@tauri-apps/plugin-opener');
       await openUrl(authUrl);
     } catch {
-      window.open(authUrl, '_blank');
+      openWindow(authUrl);
     }
     return;
   }

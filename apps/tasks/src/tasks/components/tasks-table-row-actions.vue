@@ -86,7 +86,7 @@ const task = computed(() => taskSchema.parse(props.row.original));
             class="mr-2 size-3.5"
             :class="
               task.favorite
-                ? 'fill-amber-400 text-amber-400'
+                ? 'fill-warning text-warning'
                 : 'text-muted-foreground'
             "
           />

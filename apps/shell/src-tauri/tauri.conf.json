@@ -10,7 +10,7 @@
     "frontendDist": "../dist"
   },
   "app": {
-    "withGlobalTauri": true,
+    "withGlobalTauri": false,
     "windows": [],
     "security": {
       "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost http://localhost:* ws://localhost:* https://*.supabase.co https://*.operon.com http://127.0.0.1:* ws://127.0.0.1:* https://api.iconify.design https://api.unisvg.com https://api.simplesvg.com https://challenges.cloudflare.com; img-src 'self' asset: https: data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data: https:;",

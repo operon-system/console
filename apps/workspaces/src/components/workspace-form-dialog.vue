@@ -14,6 +14,7 @@ import {
   DialogTitle,
   Field,
   FieldDescription,
+  FieldError,
   FieldGroup,
   FieldLabel,
   Input,
@@ -151,21 +152,23 @@ async function handleSaveForm() {
       </DialogHeader>
 
       <FieldGroup class="gap-3.5 py-2">
-        <Field class="gap-1.5">
+        <Field :data-invalid="Boolean(formError)" class="gap-1.5">
           <FieldLabel for="workspace-name">{{ $t('common.name') }}</FieldLabel>
           <Input
             id="workspace-name"
             :value="formName"
+            :aria-invalid="Boolean(formError)"
             :placeholder="$t('workspaces.name_placeholder')"
             @input="handleNameInput"
           />
         </Field>
 
-        <Field class="gap-1.5">
+        <Field :data-invalid="Boolean(formError)" class="gap-1.5">
           <FieldLabel for="workspace-slug">Slug</FieldLabel>
           <Input
             id="workspace-slug"
             :value="formSlug"
+            :aria-invalid="Boolean(formError)"
             :placeholder="$t('workspaces.slug_placeholder')"
             class="text-xs"
             @input="handleSlugInput"
@@ -217,13 +220,7 @@ async function handleSaveForm() {
           </Select>
         </Field>
 
-        <p
-          v-if="formError"
-          role="alert"
-          class="text-xs font-medium text-destructive"
-        >
-          {{ formError }}
-        </p>
+        <FieldError v-if="formError">{{ formError }}</FieldError>
       </FieldGroup>
 
       <DialogFooter>

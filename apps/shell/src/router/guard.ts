@@ -116,20 +116,11 @@ function resolvePostAuthRedirect(
     to.path === preferences.app.defaultHomePath ? defaultHomePath : to.fullPath
   ) as string;
 
-  if (from.query?.redirect) {
-    try {
-      const fromRedirect = decodeURIComponent(from.query.redirect as string)
-        .trim()
-        .replace(/^#+/, '');
-      if (
-        fromRedirect &&
-        !fromRedirect.startsWith('/auth/login') &&
-        fromRedirect.startsWith('/')
-      ) {
-        redirectPath = fromRedirect;
-      }
-    } catch {
-      // Ignore malformed redirect query parameter
+  const rawFromRedirect = from.query?.redirect as string | undefined;
+  if (rawFromRedirect) {
+    const sanitized = sanitizeRedirectPath(rawFromRedirect, '');
+    if (sanitized && !sanitized.startsWith('/auth/login')) {
+      redirectPath = sanitized;
     }
   }
 
@@ -150,8 +141,9 @@ function setupAccessGuard(router: Router) {
     if (accessStore.accessToken && isJwtTokenExpired(accessStore.accessToken)) {
       const refreshedToken = await tryRefreshSupabaseToken();
       if (!refreshedToken) {
-        const mode = await authStore.handleSessionExpired();
-        if (mode === 'modal') {
+        await authStore.handleSessionExpired();
+        if (requiresCloudAccess(to)) {
+          authStore.setPendingRedirect(to.fullPath);
           return false;
         }
       }

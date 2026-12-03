@@ -6,7 +6,7 @@ import type {
   CiStepBlock,
 } from '../utils/ci-log-parser';
 
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
 import {
   Badge,
@@ -87,7 +87,7 @@ function setStepOpen(stepName: string, open: boolean) {
 function lineSeverityClass(severity: CiLineSeverity): string {
   switch (severity) {
     case 'error': {
-      return 'bg-destructive/15 text-red-300';
+      return 'bg-destructive/15 text-destructive';
     }
     case 'pass': {
       return 'text-success';
@@ -101,9 +101,20 @@ function lineSeverityClass(severity: CiLineSeverity): string {
   }
 }
 
-function stepOutputText(lines: CiLogLine[]): string {
-  return lines.map((line) => line.text).join('\n');
-}
+const preparedSteps = computed(() =>
+  props.steps.map(({ filteredLines, step }) => {
+    const errorTrace =
+      step.status === 'fail' ? extractErrorTrace(step.lines) : '';
+    return {
+      errorTrace,
+      filteredLines,
+      hasFrames:
+        Boolean(errorTrace) && STACK_FRAME_LINE_RE.test(errorTrace),
+      outputText: filteredLines.map((line) => line.text).join('\n'),
+      step,
+    };
+  }),
+);
 
 function visibleFilteredLines(
   stepName: string,
@@ -117,20 +128,12 @@ function visibleFilteredLines(
   }
   return lines.slice(-MAX_FILTERED_LINES);
 }
-
-function stepErrorTrace(step: CiStepBlock): string {
-  return step.status === 'fail' ? extractErrorTrace(step.lines) : '';
-}
-
-function hasStackFrames(trace: string): boolean {
-  return STACK_FRAME_LINE_RE.test(trace);
-}
 </script>
 
 <template>
-  <div v-if="steps.length > 0" class="flex flex-col gap-3">
+  <div v-if="preparedSteps.length > 0" class="flex flex-col gap-3">
     <Task
-      v-for="{ step, filteredLines } in steps"
+      v-for="{ step, filteredLines, outputText, errorTrace, hasFrames } in preparedSteps"
       :key="step.name"
       :open="isStepOpen(step.name, step.status)"
       @update:open="(open) => setStepOpen(step.name, open)"
@@ -190,8 +193,8 @@ function hasStackFrames(trace: string): boolean {
           <Separator class="mb-3" />
           <div class="flex flex-col gap-3">
             <StackTrace
-              v-if="stepErrorTrace(step)"
-              :trace="stepErrorTrace(step)"
+              v-if="errorTrace"
+              :trace="errorTrace"
               default-open
             >
               <StackTraceHeader>
@@ -205,17 +208,17 @@ function hasStackFrames(trace: string): boolean {
                 </StackTraceActions>
               </StackTraceHeader>
               <StackTraceContent :max-height="260">
-                <StackTraceFrames v-if="hasStackFrames(stepErrorTrace(step))" />
+                <StackTraceFrames v-if="hasFrames" />
                 <pre
                   v-else
                   class="p-3 text-xs leading-5 break-words whitespace-pre-wrap text-foreground/90"
-                  >{{ stepErrorTrace(step) }}</pre>
+                  >{{ errorTrace }}</pre>
               </StackTraceContent>
             </StackTrace>
 
             <Terminal
               v-if="filteredLines.length > 0"
-              :output="stepOutputText(filteredLines)"
+              :output="outputText"
               :is-streaming="step.status === 'running'"
               :auto-scroll="step.status === 'running'"
             >
@@ -276,13 +279,15 @@ function hasStackFrames(trace: string): boolean {
                       })
                     }}
                   </span>
-                  <button
+                  <Button
                     type="button"
-                    class="cursor-pointer font-medium text-zinc-200 underline-offset-2 hover:underline"
+                    variant="link"
+                    size="xs"
+                    class="h-auto p-0 text-zinc-200"
                     @click="expandedFilteredSteps[step.name] = true"
                   >
                     {{ $t('actions.show_all_lines') }}
-                  </button>
+                  </Button>
                 </div>
                 <div class="flex flex-col">
                   <div

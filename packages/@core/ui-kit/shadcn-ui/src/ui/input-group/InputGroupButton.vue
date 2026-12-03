@@ -6,8 +6,7 @@ import type { ButtonVariants } from '@operon-core/shadcn-ui/ui/button';
 import type { InputGroupButtonVariants } from './variants';
 
 import { Button } from '@operon-core/shadcn-ui/ui/button';
-
-import { cn } from 'cn';
+import { cn } from '@operon-core/shared/utils';
 
 import { inputGroupButtonVariants } from './variants';
 

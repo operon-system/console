@@ -1,3 +1,10 @@
+import { i18n } from '@operon/locales';
+
+function getActiveLocale(): string {
+  const loc = String(i18n.global.locale.value || '').trim();
+  return loc || 'en-US';
+}
+
 export function useDateFormat() {
   function formatDate(
     dateStr?: null | string,
@@ -13,7 +20,7 @@ export function useDateFormat() {
         year: 'numeric',
       };
       return new Date(dateStr).toLocaleString(
-        'vi-VN',
+        getActiveLocale(),
         options || defaultOptions,
       );
     } catch {
@@ -24,7 +31,7 @@ export function useDateFormat() {
   function formatDateOnly(dateStr?: null | string): string {
     if (!dateStr) return '—';
     try {
-      return new Date(dateStr).toLocaleDateString('vi-VN');
+      return new Date(dateStr).toLocaleDateString(getActiveLocale());
     } catch {
       return dateStr;
     }

@@ -18,9 +18,12 @@ import { CheckCircle2, CircleDot, Cpu, Download } from '@lucide/vue';
 import { $t } from '../../locales';
 
 interface Props {
+  actionsDisabled?: boolean;
   density: DataTableDensity;
   drivers: DriverReleaseItem[];
   isFiltered: boolean;
+  onRefresh?: () => void;
+  refreshing?: boolean;
   table: VueTable<DataTableFeatures, DriverReleaseItem>;
 }
 

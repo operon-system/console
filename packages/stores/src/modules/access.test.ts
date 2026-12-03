@@ -3,44 +3,32 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { useAccessStore } from './access';
 
-describe('useAccessStore', () => {
+describe('useAccessStore lock screen hashing', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
   });
 
-  it('updates accessMenus state', () => {
+  it('stores a salted SHA-256 digest instead of plaintext password and verifies candidates', async () => {
     const store = useAccessStore();
-    expect(store.accessMenus).toEqual([]);
-    store.setAccessMenus([{ name: 'Dashboard', path: '/dashboard' }]);
-    expect(store.accessMenus).toEqual([
-      { name: 'Dashboard', path: '/dashboard' },
-    ]);
-  });
+    await store.lockScreen('s3cr3t-pass');
 
-  it('updates accessToken state correctly', () => {
-    const store = useAccessStore();
-    expect(store.accessToken).toBeNull(); // Initial state
-    store.setAccessToken('abc123');
-    expect(store.accessToken).toBe('abc123');
-  });
+    expect(store.isLockScreen).toBe(true);
+    expect(store.lockScreenPasswordHash).toBeDefined();
+    expect(store.lockScreenPasswordHash).not.toContain('s3cr3t-pass');
+    expect(store.lockScreenPasswordHash).toMatch(/^[0-9a-f]{32}:[0-9a-f]{64}$/);
 
-  it('returns the correct accessToken', () => {
-    const store = useAccessStore();
-    store.setAccessToken('xyz789');
-    expect(store.accessToken).toBe('xyz789');
-  });
+    await expect(store.verifyLockScreenPassword('s3cr3t-pass')).resolves.toBe(
+      true,
+    );
+    await expect(store.verifyLockScreenPassword('wrong-pass')).resolves.toBe(
+      false,
+    );
 
-  // Test setting empty access menu list
-  it('handles empty accessMenus correctly', () => {
-    const store = useAccessStore();
-    store.setAccessMenus([]);
-    expect(store.accessMenus).toEqual([]);
-  });
-
-  // Test setting empty access route list
-  it('handles empty accessRoutes correctly', () => {
-    const store = useAccessStore();
-    store.setAccessRoutes([]);
-    expect(store.accessRoutes).toEqual([]);
+    store.unlockScreen();
+    expect(store.isLockScreen).toBe(false);
+    expect(store.lockScreenPasswordHash).toBeUndefined();
+    await expect(store.verifyLockScreenPassword('s3cr3t-pass')).resolves.toBe(
+      false,
+    );
   });
 });

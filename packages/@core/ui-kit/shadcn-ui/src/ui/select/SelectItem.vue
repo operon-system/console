@@ -3,9 +3,10 @@ import type { SelectItemProps } from 'reka-ui';
 
 import type { HTMLAttributes } from 'vue';
 
+import { cn } from '@operon-core/shared/utils';
+
 import { Check } from '@lucide/vue';
 import { reactiveOmit } from '@vueuse/core';
-import { cn } from 'cn';
 import {
   SelectItem,
   SelectItemIndicator,

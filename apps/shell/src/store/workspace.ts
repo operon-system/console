@@ -72,7 +72,7 @@ function saveLocalWorkspaces(list: Workspace[]) {
   }
 }
 
-function normalizeSlug(raw: string): string {
+export function normalizeSlug(raw: string): string {
   return raw
     .toLowerCase()
     .trim()

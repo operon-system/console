@@ -17,6 +17,7 @@ import { useMutation, useQuery } from '@tanstack/vue-query';
 import { defineStore } from 'pinia';
 
 import { createBrowserApi } from '../api/browsers';
+import { $t } from '../locales';
 import { useBrowserDriversStore } from './browser-drivers';
 import { useProxiesStore } from './proxies';
 import { getBrowsersQueryClient } from './query-client';
@@ -613,8 +614,15 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
               category: 'driver',
               message:
                 data.stage === 'error'
-                  ? `Driver v${data.version} failed: ${data.error || 'error'}`
-                  : `Driver v${data.version} · ${data.stage} (${Number(data.percent ?? 0)}%)`,
+                  ? $t('browsers.sse_driver_failed', {
+                      error: data.error || 'error',
+                      version: String(data.version ?? ''),
+                    })
+                  : $t('browsers.sse_driver_progress', {
+                      percent: Number(data.percent ?? 0),
+                      stage: String(data.stage ?? ''),
+                      version: String(data.version ?? ''),
+                    }),
               severity,
               targetId: String(data.version),
               type: 'driver_download_progress',
@@ -624,8 +632,10 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
           recordLiveEvent({
             action: String(data.action ?? 'updated'),
             category: 'driver',
-            message:
-              `Driver v${data.version ?? ''} ${data.action ?? 'updated'}`.trim(),
+            message: $t('browsers.sse_driver_changed', {
+              action: String(data.action ?? 'updated'),
+              version: String(data.version ?? ''),
+            }).trim(),
             severity: 'info',
             targetId: data.version ? String(data.version) : undefined,
             type: 'driver_changed',
@@ -640,7 +650,10 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
           recordLiveEvent({
             action: 'online',
             category: 'session',
-            message: `${label} online${portSuffix}`,
+            message: $t('browsers.sse_browser_online', {
+              label,
+              port: portSuffix,
+            }),
             severity: 'success',
             targetId: data.id,
             type: 'browser_online',
@@ -649,12 +662,12 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
         } else if (data?.type === 'browser_offline') {
           patchOnlineStateFromSse(data);
           const label = data.all
-            ? 'All sessions'
+            ? $t('browsers.sse_all_sessions')
             : resolveProfileLabel(data.id);
           recordLiveEvent({
             action: 'offline',
             category: 'session',
-            message: `${label} stopped`,
+            message: $t('browsers.sse_browser_offline', { label }),
             severity: 'warning',
             targetId: data.id,
             type: 'browser_offline',
@@ -666,13 +679,18 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
           data?.type === 'settings_updated' ||
           data?.type === 'workspace_switched'
         ) {
-          let message = `${resolveProfileLabel(data.id)} ${data.action || 'updated'}`;
+          let message = $t('browsers.sse_browser_changed', {
+            action: String(data.action || 'updated'),
+            label: resolveProfileLabel(data.id),
+          });
           if (data.type === 'workspace_switched') {
-            message = 'Workspace switched';
+            message = $t('browsers.sse_workspace_switched');
           } else if (data.type === 'settings_updated') {
-            message = 'Daemon settings updated';
+            message = $t('browsers.sse_settings_updated');
           } else if (data.type === 'proxy_changed') {
-            message = `Proxy pool ${data.action || 'updated'}`;
+            message = $t('browsers.sse_proxy_changed', {
+              action: String(data.action || 'updated'),
+            });
             void proxiesStore.fetchProxies().catch(() => {});
           }
           recordLiveEvent({

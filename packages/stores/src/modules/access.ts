@@ -6,6 +6,24 @@ import { acceptHMRUpdate, defineStore } from 'pinia';
 
 type AccessToken = null | string;
 
+async function hashLockPassword(
+  password: string,
+  saltHex?: string,
+): Promise<string> {
+  const bytes = new Uint8Array(16);
+  const salt =
+    saltHex ??
+    Array.from(globalThis.crypto.getRandomValues(bytes), (b) =>
+      b.toString(16).padStart(2, '0'),
+    ).join('');
+  const encoded = new TextEncoder().encode(`${salt}:${password}`);
+  const digest = await globalThis.crypto.subtle.digest('SHA-256', encoded);
+  const hash = Array.from(new Uint8Array(digest), (b) =>
+    b.toString(16).padStart(2, '0'),
+  ).join('');
+  return `${salt}:${hash}`;
+}
+
 interface AccessState {
   /**
    * Permission codes
@@ -32,9 +50,9 @@ interface AccessState {
    */
   isLockScreen: boolean;
   /**
-   * Screen lock password
+   * Salted SHA-256 digest of screen lock password (`salt:hash`)
    */
-  lockScreenPassword?: string;
+  lockScreenPasswordHash?: string;
   /**
    * Whether session has expired
    */
@@ -69,9 +87,21 @@ export const useAccessStore = defineStore('core-access', {
       }
       return findMenu(this.accessMenus, path);
     },
-    lockScreen(password: string) {
+    async lockScreen(password: string) {
+      this.lockScreenPasswordHash = await hashLockPassword(password);
       this.isLockScreen = true;
-      this.lockScreenPassword = password;
+    },
+    async verifyLockScreenPassword(candidate: string): Promise<boolean> {
+      const stored = this.lockScreenPasswordHash;
+      if (!stored || !stored.includes(':')) {
+        return false;
+      }
+      const [salt, expected] = stored.split(':');
+      if (!salt || !expected) {
+        return false;
+      }
+      const computed = await hashLockPassword(candidate, salt);
+      return computed === `${salt}:${expected}`;
     },
     setAccessCodes(codes: string[]) {
       this.accessCodes = codes;
@@ -96,7 +126,7 @@ export const useAccessStore = defineStore('core-access', {
     },
     unlockScreen() {
       this.isLockScreen = false;
-      this.lockScreenPassword = undefined;
+      this.lockScreenPasswordHash = undefined;
     },
   },
   persist: {
@@ -106,7 +136,7 @@ export const useAccessStore = defineStore('core-access', {
       'refreshToken',
       'accessCodes',
       'isLockScreen',
-      'lockScreenPassword',
+      'lockScreenPasswordHash',
     ],
   },
   state: (): AccessState => ({
@@ -116,7 +146,7 @@ export const useAccessStore = defineStore('core-access', {
     accessToken: null,
     isAccessChecked: false,
     isLockScreen: false,
-    lockScreenPassword: undefined,
+    lockScreenPasswordHash: undefined,
     loginExpired: false,
     refreshToken: null,
   }),

@@ -25,7 +25,18 @@ const props = withDefaults(defineProps<OperonButtonGroupProps>(), {
 const emit = defineEmits(['btnClick']);
 const btnDefaultProps = computed(() => {
   return {
-    ...objectOmit(props, ['options', 'btnClass', 'size', 'disabled']),
+    ...objectOmit(props, [
+      'options',
+      'btnClass',
+      'size',
+      'disabled',
+      'gap',
+      'multiple',
+      'showIcon',
+      'allowClear',
+      'maxCount',
+      'beforeChange',
+    ]),
     class: cn(props.btnClass),
   };
 });

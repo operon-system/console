@@ -46,6 +46,8 @@ jobs:
         run: pnpm lint
       - name: Translations
         run: pnpm check:i18n
+      - name: Spelling
+        run: pnpm check:cspell
       - name: Unit tests
         run: pnpm test:unit
       - name: Dependency declarations

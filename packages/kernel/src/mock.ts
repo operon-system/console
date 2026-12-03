@@ -43,7 +43,11 @@ export function createMockKernel(
             res.status,
           );
         }
-        return (await res.json()) as T;
+        if (res.status === 204) {
+          return undefined as T;
+        }
+        const raw = await res.text();
+        return (raw ? JSON.parse(raw) : undefined) as T;
       },
       ...overrides?.api,
     },

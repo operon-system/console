@@ -52,12 +52,12 @@ if (isMain(import.meta.url)) {
     );
     const policies =
       environment === 'release-stable'
-        ? [{ name: 'v*', type: 'tag' }]
+        ? [{ name: 'console-v*', type: 'tag' }]
         : [
             { name: 'main', type: 'branch' },
             ...(environment === 'release-management'
               ? []
-              : [{ name: 'v*', type: 'tag' }]),
+              : [{ name: 'console-v*', type: 'tag' }]),
           ];
     for (const policy of policies) {
       if (
@@ -97,7 +97,7 @@ if (isMain(import.meta.url)) {
       name: 'Version tag integrity',
       target: 'tag',
       enforcement: 'active',
-      conditions: { ref_name: { include: ['refs/tags/v*'], exclude: [] } },
+      conditions: { ref_name: { include: ['refs/tags/console-v*'], exclude: [] } },
       rules: [{ type: 'deletion' }, { type: 'non_fast_forward' }],
     },
   });

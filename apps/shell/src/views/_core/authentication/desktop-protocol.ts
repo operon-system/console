@@ -30,4 +30,7 @@ export function launchProtocolViaIframe(uri: string): void {
   iframe.style.display = 'none';
   iframe.src = uri;
   document.body.append(iframe);
+  setTimeout(() => {
+    iframe.remove();
+  }, 2000);
 }

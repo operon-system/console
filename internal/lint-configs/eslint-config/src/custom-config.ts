@@ -124,7 +124,14 @@ const customConfig: Linter.Config[] = [
       ],
     },
   },
-  ...['browsers', 'system', 'workspaces'].map((app): Linter.Config => ({
+  ...[
+    'actions',
+    'browsers',
+    'chat',
+    'system',
+    'tasks',
+    'workspaces',
+  ].map((app): Linter.Config => ({
     files: [`apps/${app}/**/*`],
     rules: {
       'no-restricted-imports': [
@@ -136,15 +143,22 @@ const customConfig: Linter.Config[] = [
               message: 'Use the public module entry point.',
             },
             {
-              group: ['shell', 'browsers', 'system', 'workspaces'].flatMap(
-                (target) =>
-                  target === app
-                    ? []
-                    : [
-                        `@operon/${target}`,
-                        `@operon/${target}/**`,
-                        `**/${target}/**`,
-                      ],
+              group: [
+                'shell',
+                'actions',
+                'browsers',
+                'chat',
+                'system',
+                'tasks',
+                'workspaces',
+              ].flatMap((target) =>
+                target === app
+                  ? []
+                  : [
+                      `@operon/${target}`,
+                      `@operon/${target}/**`,
+                      `**/${target}/**`,
+                    ],
               ),
               message:
                 'Business applications communicate through @operon/kernel; cross-app imports are forbidden.',
@@ -167,12 +181,14 @@ const customConfig: Linter.Config[] = [
                 '@operon/shell',
                 '@operon/system',
                 '@operon/browsers',
+                '@operon/chat',
                 '@operon/tasks',
                 '@operon/actions',
                 '@operon/workspaces',
                 '@operon/shell/**',
                 '@operon/system/**',
                 '@operon/browsers/**',
+                '@operon/chat/**',
                 '@operon/tasks/**',
                 '@operon/actions/**',
                 '@operon/workspaces/**',
@@ -184,9 +200,8 @@ const customConfig: Linter.Config[] = [
       ],
     },
   },
-  // Backend mock code; does not require strict rules
   {
-    files: ['apps/backend-mock/**/**', 'docs/**/**'],
+    files: ['docs/**/**'],
     rules: {
       'no-console': 'off',
     },

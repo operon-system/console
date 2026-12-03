@@ -80,10 +80,10 @@ describe('header daemon status pill', () => {
       '[data-testid="header-daemon-status"]',
     );
     expect(btn?.textContent).toContain('page.overview.daemonOffline');
-    expect(btn?.className).toContain('amber');
+    expect(btn?.className).toContain('warning');
 
     btn?.click();
-    expect(mockOpenDialog).toHaveBeenCalledTimes(1);
+    expect(mockOpenDialog).not.toHaveBeenCalled();
     expect(mockCheckNow).toHaveBeenCalledWith(true);
     expect(mockOpenDrawer).not.toHaveBeenCalled();
 

@@ -5,7 +5,8 @@ import type { HTMLAttributes } from 'vue';
 
 import type { BubbleVariants } from './variants';
 
-import { cn } from 'cn';
+import { cn } from '@operon-core/shared/utils';
+
 import { Primitive } from 'reka-ui';
 
 import { bubbleVariants } from './variants';

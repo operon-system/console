@@ -114,26 +114,25 @@ defineExpose({
   toggle: toggleOpen,
 });
 
+// Custom events dispatched by app menubar, titlebar, or external scripts
+const handlePaletteEvent = (e: Event) => {
+  const custom = e as CustomEvent<PaletteDetail>;
+  openWithMode(custom.detail);
+};
+const handleLegacyOpen = () => openWithMode({ mode: 'navigation' });
+
 onMounted(() => {
   window.addEventListener('keydown', handleGlobalKeydown, { capture: true });
-
-  // Custom events dispatched by app menubar, titlebar, or external scripts
-  const handlePaletteEvent = (e: Event) => {
-    const custom = e as CustomEvent<PaletteDetail>;
-    openWithMode(custom.detail);
-  };
-  const handleLegacyOpen = () => openWithMode({ mode: 'navigation' });
-
   window.addEventListener('open-command-palette', handlePaletteEvent);
   window.addEventListener('open-global-search', handleLegacyOpen);
+});
 
-  onUnmounted(() => {
-    window.removeEventListener('keydown', handleGlobalKeydown, {
-      capture: true,
-    });
-    window.removeEventListener('open-command-palette', handlePaletteEvent);
-    window.removeEventListener('open-global-search', handleLegacyOpen);
+onUnmounted(() => {
+  window.removeEventListener('keydown', handleGlobalKeydown, {
+    capture: true,
   });
+  window.removeEventListener('open-command-palette', handlePaletteEvent);
+  window.removeEventListener('open-global-search', handleLegacyOpen);
 });
 </script>
 
