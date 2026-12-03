@@ -1,18 +1,11 @@
 <script setup lang="ts">
-import type { ChatModelOption, EngineSettings } from '../types';
+import type { EngineSettings } from '../types';
 
 import { computed, ref } from 'vue';
 
 import {
   Badge,
   Button,
-  Context,
-  ContextContent,
-  ContextContentBody,
-  ContextContentFooter,
-  ContextContentHeader,
-  ContextTrigger,
-  ContextUsageRow,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -40,14 +33,8 @@ const props = defineProps<{
   canSaveCheckpoint: boolean;
   daemonChecking: boolean;
   daemonHealthy: boolean;
-  inputTokens: number;
-  maxTokens: number;
-  model: ChatModelOption;
-  outputTokens: number;
-  reasoningTokens: number;
   settings: EngineSettings;
   threadTitle: string;
-  usedTokens: number;
 }>();
 
 const emit = defineEmits<{
@@ -131,31 +118,6 @@ const daemonLabel = computed(() => {
     </div>
 
     <div class="flex shrink-0 items-center gap-1.5">
-      <Context
-        :max-tokens="maxTokens"
-        :model-id="model.id"
-        :usage="{
-          inputTokens,
-          outputTokens,
-          reasoningTokens,
-          totalTokens: usedTokens,
-        }"
-        :used-tokens="usedTokens"
-      >
-        <ContextTrigger />
-        <ContextContent>
-          <ContextContentHeader />
-          <ContextContentBody>
-            <ContextUsageRow kind="input" />
-            <ContextUsageRow kind="output" />
-            <ContextUsageRow kind="reasoning" />
-          </ContextContentBody>
-          <ContextContentFooter>
-            <span class="text-muted-foreground">{{ model.name }}</span>
-          </ContextContentFooter>
-        </ContextContent>
-      </Context>
-
       <TooltipProvider>
         <Tooltip>
           <TooltipTrigger as-child>

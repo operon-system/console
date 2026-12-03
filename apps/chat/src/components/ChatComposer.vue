@@ -3,6 +3,7 @@ import type {
   AttachmentDraft,
   ChatInteractionMode,
   ChatModelOption,
+  SlashCommandDef,
 } from '../types';
 
 import { computed, ref } from 'vue';
@@ -98,11 +99,11 @@ function handleSubmit() {
   emit('submit', payload);
 }
 
-function pickCommand(promptText: string) {
+function pickCommand(cmd: SlashCommandDef) {
   slashOpen.value = false;
-  inputText.value = promptText;
-  if (!promptText.includes('127.0.0.1')) {
-    emit('submit', promptText);
+  inputText.value = cmd.prompt;
+  if (cmd.autoSubmit !== false) {
+    emit('submit', cmd.prompt);
     inputText.value = '';
   }
 }
@@ -210,7 +211,7 @@ async function handleFileSelect(event: Event) {
                       v-for="cmd in SLASH_COMMANDS"
                       :key="cmd.command"
                       :value="cmd.command"
-                      @select="pickCommand(cmd.prompt)"
+                      @select="pickCommand(cmd)"
                     >
                       <span class="font-mono text-xs font-medium">
                         {{ cmd.command }}

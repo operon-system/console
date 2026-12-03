@@ -437,28 +437,34 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
 
   async function batchLaunchSelected(targets: BrowserProfileRecord[] = []) {
     const offline = targets.filter((b) => !b.isOnline);
-    let started = 0;
-    for (const profile of offline) {
-      try {
-        await launchMutation.mutateAsync({ id: profile.id, opts: {} });
-        started += 1;
-      } catch {
-        // continue remaining rows
-      }
+    if (offline.length === 0) return { started: 0, total: 0 };
+    const outcomes = await Promise.allSettled(
+      offline.map((profile) =>
+        withRowMutation(profile.id, () => api.startSession(profile.id, {})),
+      ),
+    );
+    const started = outcomes.filter(
+      (outcome) => outcome.status === 'fulfilled',
+    ).length;
+    if (started > 0) {
+      await fetchBrowsers(true);
     }
     return { started, total: offline.length };
   }
 
   async function batchStopSelected(targets: BrowserProfileRecord[] = []) {
     const running = targets.filter((b) => b.isOnline);
-    let stopped = 0;
-    for (const profile of running) {
-      try {
-        await stopMutation.mutateAsync({ force: false, id: profile.id });
-        stopped += 1;
-      } catch {
-        // continue remaining rows
-      }
+    if (running.length === 0) return { stopped: 0, total: 0 };
+    const outcomes = await Promise.allSettled(
+      running.map((profile) =>
+        withRowMutation(profile.id, () => api.stopSession(profile.id, false)),
+      ),
+    );
+    const stopped = outcomes.filter(
+      (outcome) => outcome.status === 'fulfilled',
+    ).length;
+    if (stopped > 0) {
+      await fetchBrowsers(true);
     }
     return { stopped, total: running.length };
   }

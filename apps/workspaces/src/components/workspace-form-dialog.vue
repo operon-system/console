@@ -12,13 +12,19 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
   Input,
-  Label,
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
+  ToggleGroup,
+  ToggleGroupItem,
 } from '@operon-core/shadcn-ui';
 
 import { $t } from '../locales';
@@ -144,69 +150,72 @@ async function handleSaveForm() {
         </DialogTitle>
       </DialogHeader>
 
-      <div class="flex flex-col gap-3.5 py-2">
-        <div class="flex flex-col gap-1.5">
-          <Label>{{ $t('common.name') }}</Label>
+      <FieldGroup class="gap-3.5 py-2">
+        <Field class="gap-1.5">
+          <FieldLabel for="workspace-name">{{ $t('common.name') }}</FieldLabel>
           <Input
+            id="workspace-name"
             :value="formName"
             :placeholder="$t('workspaces.name_placeholder')"
             @input="handleNameInput"
           />
-        </div>
+        </Field>
 
-        <div class="flex flex-col gap-1.5">
-          <Label>Slug</Label>
+        <Field class="gap-1.5">
+          <FieldLabel for="workspace-slug">Slug</FieldLabel>
           <Input
+            id="workspace-slug"
             :value="formSlug"
             :placeholder="$t('workspaces.slug_placeholder')"
             class="text-xs"
             @input="handleSlugInput"
           />
-          <p class="text-ui-caption text-muted-foreground">
+          <FieldDescription class="text-ui-caption">
             {{ $t('workspaces.slug_hint') }}
-          </p>
-        </div>
+          </FieldDescription>
+        </Field>
 
-        <div v-if="kernel.auth.hasCloudAuth" class="flex flex-col gap-1.5">
-          <Label>{{ $t('workspaces.filter_plan') }}</Label>
-          <div class="grid grid-cols-3 gap-2">
-            <Button
+        <Field v-if="kernel.auth.hasCloudAuth" class="gap-1.5">
+          <FieldLabel>{{ $t('workspaces.filter_plan') }}</FieldLabel>
+          <ToggleGroup
+            :model-value="formPlan"
+            type="single"
+            variant="outline"
+            class="grid w-full grid-cols-3 gap-2"
+            @update:model-value="(val) => val && (formPlan = String(val))"
+          >
+            <ToggleGroupItem
               v-for="item in AVAILABLE_PLANS"
               :key="item"
-              type="button"
-              variant="outline"
-              class="h-8 capitalize shadow-none"
-              :class="
-                formPlan === item
-                  ? 'border-primary bg-primary/10 text-primary'
-                  : ''
-              "
-              @click="formPlan = item"
+              :value="item"
+              class="h-8 capitalize"
             >
               {{ item }}
-            </Button>
-          </div>
-        </div>
+            </ToggleGroupItem>
+          </ToggleGroup>
+        </Field>
 
-        <div v-if="target" class="flex flex-col gap-1.5">
-          <Label>{{ $t('common.status') }}</Label>
+        <Field v-if="target" class="gap-1.5">
+          <FieldLabel>{{ $t('common.status') }}</FieldLabel>
           <Select v-model="formStatus">
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="active">
-                {{ $t('common.active') }}
-              </SelectItem>
-              <SelectItem value="archived">
-                {{ $t('workspaces.status_archived') }}
-              </SelectItem>
-              <SelectItem value="suspended">
-                {{ $t('common.suspended') }}
-              </SelectItem>
+              <SelectGroup>
+                <SelectItem value="active">
+                  {{ $t('common.active') }}
+                </SelectItem>
+                <SelectItem value="archived">
+                  {{ $t('workspaces.status_archived') }}
+                </SelectItem>
+                <SelectItem value="suspended">
+                  {{ $t('common.suspended') }}
+                </SelectItem>
+              </SelectGroup>
             </SelectContent>
           </Select>
-        </div>
+        </Field>
 
         <p
           v-if="formError"
@@ -215,7 +224,7 @@ async function handleSaveForm() {
         >
           {{ formError }}
         </p>
-      </div>
+      </FieldGroup>
 
       <DialogFooter>
         <Button variant="outline" size="sm" @click="open = false">

@@ -122,17 +122,17 @@ const filterFields = computed<DataTableFilterField[]>(() => {
         :class="
           cn(
             'h-8 border-dashed text-xs font-normal transition-colors',
-            favoritesOnly
-              ? 'border-amber-500/40 bg-amber-500/8 font-medium text-amber-600 dark:text-amber-400'
-              : 'border-border/80 text-muted-foreground hover:text-foreground',
-          )
-        "
-        @click="emit('update:favoritesOnly', !favoritesOnly)"
-      >
-        <Star
-          class="mr-1.5 size-3.5"
-          :class="favoritesOnly ? 'fill-amber-400 text-amber-400' : 'opacity-70'"
-        />
+          favoritesOnly
+            ? 'border-warning/40 bg-warning/10 font-medium text-warning'
+            : 'border-border/80 text-muted-foreground hover:text-foreground',
+        )
+      "
+      @click="emit('update:favoritesOnly', !favoritesOnly)"
+    >
+      <Star
+        data-icon="inline-start"
+        :class="cn(favoritesOnly ? 'fill-warning text-warning' : 'opacity-70')"
+      />
         {{ $t('tasks.pinned') }}
       </Button>
     </template>

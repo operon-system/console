@@ -2,7 +2,7 @@
 import type { LanguageOption } from '@operon/constants';
 import type { SupportedLanguagesType } from '@operon/locales';
 
-import { onMounted, onUnmounted, ref, watch } from 'vue';
+import { onMounted, onUnmounted, ref } from 'vue';
 
 import { onSupportLanguagesChange } from '@operon/constants';
 import { $t, loadLocaleMessages } from '@operon/locales';
@@ -10,6 +10,7 @@ import { preferences, updatePreferences } from '@operon/preferences';
 import { useTimezoneStore } from '@operon/stores';
 
 import InputItem from '../input-item.vue';
+import { usePrefField } from '../pref-field';
 import SelectItem from '../select-item.vue';
 import SwitchItem from '../switch-item.vue';
 
@@ -17,24 +18,14 @@ defineOptions({
   name: 'PreferenceGeneralConfig',
 });
 
-const appLocale = defineModel<string | undefined>('appLocale', {
-  default: undefined,
-});
-const appTimezone = defineModel<string | undefined>('appTimezone', {
-  default: undefined,
-});
-const appDynamicTitle = defineModel<boolean>('appDynamicTitle');
-const appWatermark = defineModel<boolean>('appWatermark');
-const appWatermarkContent = defineModel<string | undefined>(
-  'appWatermarkContent',
-  {
-    default: undefined,
-  },
-);
-const appEnableCheckUpdates = defineModel<boolean>('appEnableCheckUpdates');
-const appEnableCopyPreferences = defineModel<boolean>(
-  'appEnableCopyPreferences',
-);
+const appLocale = usePrefField('app', 'locale');
+const appTimezone = usePrefField('app', 'timezone');
+const appDynamicTitle = usePrefField('app', 'dynamicTitle');
+const appWatermark = usePrefField('app', 'watermark');
+const appWatermarkContent = usePrefField('app', 'watermarkContent');
+const appEnableCheckUpdates = usePrefField('app', 'enableCheckUpdates');
+const appEnableCopyPreferences = usePrefField('app', 'enableCopyPreferences');
+
 const timezoneStore = useTimezoneStore();
 
 const languageList = ref<LanguageOption[]>([]);
@@ -50,36 +41,10 @@ const timezoneOptionsRef = ref<
   }[]
 >([]);
 
-// Sync initial and reactive changes from preferences.app.locale to appLocale
-watch(
-  () => preferences.app.locale,
-  (locale) => {
-    if (locale && appLocale.value !== locale) {
-      appLocale.value = locale;
-    }
-  },
-  { immediate: true },
-);
-
-watch(
-  () => preferences.app.timezone,
-  (timezone) => {
-    if (timezone && appTimezone.value !== timezone) {
-      appTimezone.value = timezone;
-    }
-  },
-  { immediate: true },
-);
-
 async function handleLocaleChange(val: string | undefined) {
   if (!val) return;
   const locale = val as SupportedLanguagesType;
   appLocale.value = locale;
-  updatePreferences({
-    app: {
-      locale,
-    },
-  });
   await loadLocaleMessages(locale);
 }
 

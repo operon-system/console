@@ -13,6 +13,8 @@ import { Label, RadioGroup, RadioGroupItem } from '@operon-core/shadcn-ui';
 
 import { useThrottleFn } from '@vueuse/core';
 
+import { usePrefField } from '../pref-field';
+
 defineOptions({
   name: 'PreferenceBuiltinTheme',
 });
@@ -20,10 +22,8 @@ defineOptions({
 const props = defineProps<{ isDark: boolean }>();
 
 const id = useId();
-const modelValue = defineModel<BuiltinThemeType>({ default: 'neutral' });
-const themeColorPrimary = defineModel<string | undefined>('themeColorPrimary', {
-  default: undefined,
-});
+const modelValue = usePrefField('theme', 'builtinType');
+const themeColorPrimary = usePrefField('theme', 'colorPrimary');
 
 const updateThemeColorPrimary = useThrottleFn(
   (value: string) => {

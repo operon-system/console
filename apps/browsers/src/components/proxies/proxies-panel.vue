@@ -14,9 +14,16 @@ import {
   Input,
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
   Textarea,
 } from '@operon-core/shadcn-ui';
 
@@ -176,9 +183,11 @@ async function handleDelete(id: string) {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="socks5">SOCKS5</SelectItem>
-            <SelectItem value="http">HTTP</SelectItem>
-            <SelectItem value="https">HTTPS</SelectItem>
+            <SelectGroup>
+              <SelectItem value="socks5">SOCKS5</SelectItem>
+              <SelectItem value="http">HTTP</SelectItem>
+              <SelectItem value="https">HTTPS</SelectItem>
+            </SelectGroup>
           </SelectContent>
         </Select>
       </div>
@@ -213,38 +222,38 @@ async function handleDelete(id: string) {
         </EmptyHeader>
       </Empty>
 
-      <table v-else class="w-full text-left text-xs">
-        <thead class="bg-muted/40 border-b">
-          <tr>
-            <th class="px-3 py-2 font-medium">
+      <Table v-else class="text-xs">
+        <TableHeader class="bg-muted/40">
+          <TableRow>
+            <TableHead>
               {{ $t('browsers.col_profile') }}
-            </th>
-            <th class="px-3 py-2 font-medium">
+            </TableHead>
+            <TableHead>
               {{ $t('browsers.col_proxy') }}
-            </th>
-            <th class="px-3 py-2 font-medium">
+            </TableHead>
+            <TableHead>
               {{ $t('browsers.col_status') }}
-            </th>
-            <th class="px-3 py-2 text-right font-medium">
+            </TableHead>
+            <TableHead class="text-right">
               {{ $t('browsers.col_actions') }}
-            </th>
-          </tr>
-        </thead>
-        <tbody class="divide-y">
-          <tr v-for="px in store.items" :key="px.id" class="hover:bg-muted/20">
-            <td class="px-3 py-2">
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow v-for="px in store.items" :key="px.id">
+            <TableCell>
               <div class="font-medium">{{ px.name || px.host }}</div>
-              <div class="text-muted-foreground font-mono text-[11px]">
+              <div class="text-muted-foreground font-mono text-xs">
                 {{ px.id }}
               </div>
-            </td>
-            <td class="px-3 py-2 font-mono">{{ px.displayUri }}</td>
-            <td class="px-3 py-2">
+            </TableCell>
+            <TableCell class="font-mono">{{ px.displayUri }}</TableCell>
+            <TableCell>
               <Badge
                 variant="outline"
                 :class="
                   px.status === 'alive'
-                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-500'
+                    ? 'border-success/30 bg-success/10 text-success'
                     : px.status === 'dead'
                       ? 'border-destructive/30 bg-destructive/10 text-destructive'
                       : ''
@@ -260,8 +269,8 @@ async function handleDelete(id: string) {
                   · {{ px.countryCode }}
                 </template>
               </Badge>
-            </td>
-            <td class="px-3 py-2 text-right">
+            </TableCell>
+            <TableCell class="text-right">
               <div class="inline-flex items-center gap-1">
                 <Button
                   size="sm"
@@ -272,9 +281,10 @@ async function handleDelete(id: string) {
                 >
                   <Loader2
                     v-if="store.isMutating(px.id)"
-                    class="size-3 animate-spin"
+                    data-icon="inline-start"
+                    class="animate-spin"
                   />
-                  <Wifi v-else class="size-3" />
+                  <Wifi v-else data-icon="inline-start" />
                   <span>{{ $t('browsers.test_proxy_btn') }}</span>
                 </Button>
                 <Button
@@ -284,13 +294,13 @@ async function handleDelete(id: string) {
                   :disabled="store.isMutating(px.id)"
                   @click="handleDelete(px.id)"
                 >
-                  <Trash2 class="size-3.5" />
+                  <Trash2 />
                 </Button>
               </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
     </div>
   </Card>
 </template>

@@ -206,14 +206,14 @@ const bulkMenus = computed<BulkMenuConfig[]>(() => [
 
       <Separator orientation="vertical" class="mx-1 h-5" />
 
-      <Button
-        variant="ghost"
-        size="sm"
-        class="h-8 text-xs text-rose-600 hover:bg-rose-500/10 hover:text-rose-600 dark:text-rose-400 dark:hover:text-rose-400"
-        @click="emit('bulkDelete')"
-      >
-        <Trash2 class="mr-1.5 size-3.5" />
-        {{ $t('common.delete') }}
-      </Button>
+    <Button
+      variant="ghost"
+      size="sm"
+      class="text-destructive hover:bg-destructive/10 hover:text-destructive h-8 text-xs"
+      @click="emit('bulkDelete')"
+    >
+      <Trash2 data-icon="inline-start" />
+      {{ $t('common.delete') }}
+    </Button>
   </DataTableBulkBar>
 </template>

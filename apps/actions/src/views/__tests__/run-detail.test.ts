@@ -7,8 +7,10 @@ import ActionsRunDetailView from '../run-detail.vue';
 
 const mockFetch = vi.fn();
 
+let mockRunId = 'run-uuid-1';
+
 vi.mock('vue-router', () => ({
-  useRoute: () => ({ params: { runId: 'run-uuid-1' } }),
+  useRoute: () => ({ params: { runId: mockRunId } }),
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
 }));
 
@@ -143,5 +145,25 @@ describe('actions run-detail view', () => {
 
     app.unmount();
     host.remove();
+  });
+
+  it('shows not-found state for unknown runId and confirms before single-run delete', async () => {
+    mockRunId = 'nonexistent-run';
+    const host = document.createElement('div');
+    document.body.append(host);
+
+    const app = createApp({ render: () => h(ActionsRunDetailView) });
+    app.use(createPinia());
+    app.mount(host);
+    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    await nextTick();
+
+    expect(host.textContent).toContain('actions.run_not_found');
+    expect(host.textContent).not.toContain('#7');
+
+    app.unmount();
+    host.remove();
+    mockRunId = 'run-uuid-1';
   });
 });

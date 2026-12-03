@@ -71,6 +71,7 @@ export const SLASH_COMMANDS: SlashCommandDef[] = [
     prompt: '/workspaces',
   },
   {
+    autoSubmit: false,
     command: '/probe',
     descriptionKey: 'chat.cmd.probe',
     group: 'operations',

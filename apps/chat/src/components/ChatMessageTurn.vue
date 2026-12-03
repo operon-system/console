@@ -5,7 +5,7 @@ import type { AiToolApproval, AiToolState } from '@operon-core/shadcn-ui';
 
 import type { ChatCheckpointEntry } from '../types';
 
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, ref } from 'vue';
 
 import {
   Avatar,
@@ -152,12 +152,19 @@ const fullPlainText = computed(() =>
     .join('\n\n'),
 );
 
+let copyResetTimer: ReturnType<typeof setTimeout> | undefined;
+
+onBeforeUnmount(() => {
+  clearTimeout(copyResetTimer);
+});
+
 async function copyMessage() {
   if (!fullPlainText.value || typeof navigator === 'undefined') return;
   try {
     await navigator.clipboard.writeText(fullPlainText.value);
     copied.value = true;
-    setTimeout(() => {
+    clearTimeout(copyResetTimer);
+    copyResetTimer = setTimeout(() => {
       copied.value = false;
     }, 1500);
   } catch {

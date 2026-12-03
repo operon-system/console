@@ -16,15 +16,16 @@ import {
   SelectValue,
 } from '@operon-core/shadcn-ui';
 
+import { usePrefField } from '../pref-field';
 import SwitchItem from '../switch-item.vue';
 
 defineOptions({
   name: 'PreferenceTheme',
 });
 
-const modelValue = defineModel<string>({ default: 'auto' });
-const themeSemiDarkSidebar = defineModel<boolean>('themeSemiDarkSidebar');
-const themeSemiDarkHeader = defineModel<boolean>('themeSemiDarkHeader');
+const modelValue = usePrefField('theme', 'mode');
+const themeSemiDarkSidebar = usePrefField('theme', 'semiDarkSidebar');
+const themeSemiDarkHeader = usePrefField('theme', 'semiDarkHeader');
 
 const { layout } = usePreferences();
 

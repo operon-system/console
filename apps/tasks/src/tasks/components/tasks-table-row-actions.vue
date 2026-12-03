@@ -173,10 +173,10 @@ const task = computed(() => taskSchema.parse(props.row.original));
 
       <DropdownMenuGroup>
         <DropdownMenuItem
-          class="text-rose-600 focus:text-rose-600 dark:text-rose-400 dark:focus:text-rose-400"
+          class="text-destructive focus:text-destructive"
           @select="actions.onDelete(task.id)"
         >
-          <Trash2 class="mr-2 size-3.5" />
+          <Trash2 />
           {{ $t('common.delete') }}
           <DropdownMenuShortcut>⌘⌫</DropdownMenuShortcut>
         </DropdownMenuItem>

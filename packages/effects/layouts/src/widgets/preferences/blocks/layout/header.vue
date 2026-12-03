@@ -1,26 +1,18 @@
 <script setup lang="ts">
-import type {
-  LayoutHeaderMenuAlignType,
-  LayoutHeaderModeType,
-  SelectOption,
-} from '@operon/types';
+import type { SelectOption } from '@operon/types';
 
 import { $t } from '@operon/locales';
 
+import { usePrefField } from '../pref-field';
 import SelectItem from '../select-item.vue';
 import SwitchItem from '../switch-item.vue';
 import ToggleItem from '../toggle-item.vue';
 
 defineProps<{ disabled: boolean }>();
 
-const headerEnable = defineModel<boolean>('headerEnable');
-const headerMode = defineModel<LayoutHeaderModeType | undefined>('headerMode', {
-  default: undefined,
-});
-const headerMenuAlign = defineModel<LayoutHeaderMenuAlignType | undefined>(
-  'headerMenuAlign',
-  { default: undefined },
-);
+const headerEnable = usePrefField('header', 'enable');
+const headerMode = usePrefField('header', 'mode');
+const headerMenuAlign = usePrefField('header', 'menuAlign');
 
 const localeItems: SelectOption[] = [
   {

@@ -4,13 +4,6 @@ import { computed } from 'vue';
 import {
   Badge,
   Button,
-  ChainOfThought,
-  ChainOfThoughtContent,
-  ChainOfThoughtHeader,
-  ChainOfThoughtStep,
-  FileTree,
-  FileTreeFile,
-  FileTreeFolder,
   InlineCitation,
   InlineCitationCard,
   InlineCitationCardBody,
@@ -171,24 +164,18 @@ const daemonOnlineTerminal = computed(() => {
           <PlanTrigger />
         </PlanHeader>
         <PlanContent>
-          <ChainOfThought :default-open="true">
-            <ChainOfThoughtHeader>Diagnostic Steps</ChainOfThoughtHeader>
-            <ChainOfThoughtContent>
-              <ChainOfThoughtStep
-                label="Verify loopback listener on port 8765"
-                status="complete"
-              />
-              <ChainOfThoughtStep
-                description="Execute `opn daemon start` in your terminal."
-                label="Start local Operon execution plane"
-                status="active"
-              />
-              <ChainOfThoughtStep
-                label="Re-probe health endpoint"
-                status="pending"
-              />
-            </ChainOfThoughtContent>
-          </ChainOfThought>
+          <Terminal
+            :auto-scroll="false"
+            :output="`opn daemon start --port ${parsed?.port ?? 8765}`"
+          >
+            <TerminalHeader>
+              <TerminalTitle>opn daemon start</TerminalTitle>
+              <TerminalActions>
+                <TerminalCopyButton />
+              </TerminalActions>
+            </TerminalHeader>
+            <TerminalContent />
+          </Terminal>
         </PlanContent>
         <PlanFooter>
           <PlanAction>
@@ -261,17 +248,6 @@ const daemonOnlineTerminal = computed(() => {
           </ItemActions>
         </Item>
       </ItemGroup>
-
-      <FileTree :default-expanded="new Set(['profiles'])" class="text-xs">
-        <FileTreeFolder name="profiles" path="profiles">
-          <FileTreeFile
-            v-for="prof in browsersList.slice(0, 6)"
-            :key="`ft-${String(prof.id)}`"
-            :name="`${prof.name || prof.id}.json`"
-            :path="`profiles/${String(prof.id)}.json`"
-          />
-        </FileTreeFolder>
-      </FileTree>
     </template>
 
     <!-- Isolated Tasks Queue -->

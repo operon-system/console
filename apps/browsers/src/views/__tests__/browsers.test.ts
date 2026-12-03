@@ -115,6 +115,34 @@ describe('browsers view with shared DataTable', () => {
     expect(host.textContent).toContain('browsers.source_cloud');
     expect(host.textContent).toContain('Rows per page');
 
+    // Command Center HUD & tabs (hidden tabs unmount on hide until opened)
+    expect(host.textContent).toContain('browsers.cmd_title');
+    expect(host.textContent).toContain('browsers.cmd_tab_profiles');
+    expect(host.textContent).toContain('browsers.drivers_btn');
+    expect(host.textContent).not.toContain('browsers.cmd_sse_stream');
+
+    const liveTab = [
+      ...host.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
+    ].find((btn) => btn.textContent?.includes('browsers.cmd_tab_live'));
+    expect(liveTab).toBeDefined();
+    liveTab?.focus();
+    liveTab?.dispatchEvent(new FocusEvent('focus', { bubbles: true }));
+    await nextTick();
+    await nextTick();
+    await nextTick();
+    expect(liveTab?.dataset.state).toBe('active');
+    expect(host.textContent).toContain('browsers.cmd_sse_stream');
+
+    // Return to profiles tab for row & sheet interaction checks
+    const profilesTab = [
+      ...host.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
+    ].find((btn) => btn.textContent?.includes('browsers.cmd_tab_profiles'));
+    profilesTab?.focus();
+    profilesTab?.dispatchEvent(new FocusEvent('focus', { bubbles: true }));
+    await nextTick();
+    await nextTick();
+    await nextTick();
+
     const profileLink = [
       ...host.querySelectorAll<HTMLButtonElement>('tbody button'),
     ].find((btn) => btn.textContent?.includes('Marketing Profile'));
@@ -129,12 +157,6 @@ describe('browsers view with shared DataTable', () => {
     expect(
       sheet?.querySelector('[title="browsers.detail_copy_id"]'),
     ).not.toBeNull();
-
-    // Command Center HUD & tabs
-    expect(host.textContent).toContain('browsers.cmd_title');
-    expect(host.textContent).toContain('browsers.cmd_tab_profiles');
-    expect(host.textContent).toContain('browsers.drivers_btn');
-    expect(host.textContent).toContain('browsers.cmd_sse_stream');
 
     // Edit opens responsive Sheet instead of centered Dialog
     const editBtn = [

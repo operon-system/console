@@ -67,7 +67,7 @@ const activeWorkspaceId = ref('');
 
 // User initials for avatar fallback
 const initials = computed(() => {
-  if (!fullName.value) return 'TQ';
+  if (!fullName.value) return 'OP';
   const parts = fullName.value.trim().split(/\s+/);
   if (parts.length >= 2) {
     const first = parts[0]?.[0] || '';
@@ -77,6 +77,10 @@ const initials = computed(() => {
   return fullName.value.slice(0, 2).toUpperCase();
 });
 
+const isSuperadmin = computed(() =>
+  Boolean(userStore.userInfo?.roles?.includes('superadmin')),
+);
+
 async function fetchProfile() {
   await runFetchProfile(
     async () => {
@@ -84,8 +88,8 @@ async function fetchProfile() {
       if (res) {
         fullName.value = res.realName || '';
         avatarUrl.value = res.avatar || '';
-        bio.value = (res as any).bio || '';
-        email.value = (res as any).email || '';
+        bio.value = res.bio || '';
+        email.value = res.email || '';
         userId.value = res.userId || '';
       }
     },
@@ -106,11 +110,13 @@ async function handleSaveProfile() {
         introduction: bio.value,
       });
       userStore.setUserInfo({
-        userId: userId.value,
-        username: email.value || 'admin',
-        roles: userStore.userInfo?.roles ?? ['admin'],
         avatar: avatarUrl.value,
+        bio: bio.value,
+        email: email.value,
         realName: fullName.value,
+        roles: userStore.userInfo?.roles ?? [],
+        userId: userId.value,
+        username: email.value || userStore.userInfo?.username || fullName.value,
       });
     },
     {
@@ -170,7 +176,7 @@ onMounted(async () => {
             >
               {{ fullName || $t('profile.defaultEngineerName') }}
             </h1>
-            <Badge variant="secondary">
+            <Badge v-if="isSuperadmin" variant="secondary">
               {{ $t('profile.superAdminBadge') }}
             </Badge>
             <Badge variant="outline">

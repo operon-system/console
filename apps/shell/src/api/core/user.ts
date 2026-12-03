@@ -42,13 +42,15 @@ export async function getCurrentUser(): Promise<UserInfo> {
 
   return {
     avatar,
+    bio: meta.introduction || '',
     desc: user.email || 'Administrator',
+    email: user.email || '',
     homePath: DEFAULT_HOME_PATH,
     realName,
     roles,
     token,
     userId: user.id,
-    username: user.email || 'admin',
+    username: user.email || realName,
   };
 }
 

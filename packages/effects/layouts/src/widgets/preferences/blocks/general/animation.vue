@@ -3,21 +3,17 @@ import { $t } from '@operon/locales';
 
 import { ToggleGroup, ToggleGroupItem } from '@operon-core/shadcn-ui';
 
+import { usePrefField } from '../pref-field';
 import SwitchItem from '../switch-item.vue';
 
 defineOptions({
   name: 'PreferenceAnimation',
 });
 
-const transitionProgress = defineModel<boolean>('transitionProgress', {
-  // Default value
-  default: false,
-});
-const transitionName = defineModel<string | undefined>('transitionName', {
-  default: undefined,
-});
-const transitionEnable = defineModel<boolean>('transitionEnable');
-const transitionLoading = defineModel<boolean>('transitionLoading');
+const transitionProgress = usePrefField('transition', 'progress');
+const transitionName = usePrefField('transition', 'name');
+const transitionEnable = usePrefField('transition', 'enable');
+const transitionLoading = usePrefField('transition', 'loading');
 
 const transitionPreset = ['fade', 'fade-slide', 'fade-up', 'fade-down'];
 </script>

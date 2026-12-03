@@ -380,20 +380,22 @@ async function handleAutoDetect() {
   await runWithToast(() => store.autoDetect());
 }
 
-function handleRefreshActive() {
-  if (activePanel.value === 'drivers') {
-    void driversStore.fetchDrivers();
-    return;
-  }
-  if (activePanel.value === 'proxies') {
-    void proxiesStore.fetchProxies();
-    return;
-  }
-  if (activePanel.value === 'trash') {
-    void store.fetchTrash();
-    return;
-  }
-  void store.fetchBrowsers();
+async function handleRefreshActive() {
+  await runWithToast(async () => {
+    if (activePanel.value === 'drivers') {
+      await driversStore.fetchDrivers();
+      return;
+    }
+    if (activePanel.value === 'proxies') {
+      await proxiesStore.fetchProxies();
+      return;
+    }
+    if (activePanel.value === 'trash') {
+      await store.fetchTrash();
+      return;
+    }
+    await store.fetchBrowsers();
+  });
 }
 
 function openCookiesModal(profile: BrowserProfileRecord) {
@@ -496,7 +498,7 @@ const columns = createBrowserColumns(
     <div v-else class="flex min-h-0 flex-1 gap-4 overflow-hidden">
       <Tabs
         v-model="activePanel"
-        :unmount-on-hide="false"
+        :unmount-on-hide="true"
         class="flex min-h-0 min-w-0 flex-1 flex-col gap-3"
       >
         <TabsList
@@ -655,7 +657,7 @@ const columns = createBrowserColumns(
 
       <!-- Desktop Live Mission Rail -->
       <aside
-        v-if="showTelemetryRail"
+        v-if="showTelemetryRail && activePanel !== 'live'"
         class="hidden min-h-0 w-[340px] shrink-0 flex-col xl:flex"
       >
         <SseMissionPanel

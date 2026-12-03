@@ -15,6 +15,7 @@ import {
   DialogTitle,
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -117,8 +118,10 @@ async function handleCopy() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="json">JSON (Chrome / Playwright)</SelectItem>
-              <SelectItem value="netscape">Netscape cookies.txt</SelectItem>
+              <SelectGroup>
+                <SelectItem value="json">JSON (Chrome / Playwright)</SelectItem>
+                <SelectItem value="netscape">Netscape cookies.txt</SelectItem>
+              </SelectGroup>
             </SelectContent>
           </Select>
 

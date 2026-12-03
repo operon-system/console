@@ -38,7 +38,7 @@ const emit = defineEmits<{
       class="h-8 text-xs"
       @click="emit('batchLaunch')"
     >
-      <Play class="mr-1.5 size-3.5 text-emerald-500" />
+      <Play data-icon="inline-start" class="text-success" />
       {{ $t('browsers.browser_batch_run_btn') }}
     </Button>
 
@@ -48,7 +48,7 @@ const emit = defineEmits<{
       class="h-8 text-xs"
       @click="emit('batchStop')"
     >
-      <Square class="mr-1.5 size-3.5 text-amber-500" />
+      <Square data-icon="inline-start" class="text-warning" />
       {{ $t('browsers.browser_batch_stop_btn') }}
     </Button>
 
@@ -58,7 +58,7 @@ const emit = defineEmits<{
       class="h-8 text-xs"
       @click="emit('exportCsv')"
     >
-      <Download class="mr-1.5 size-3.5" />
+      <Download data-icon="inline-start" />
       CSV
     </Button>
 
@@ -68,7 +68,7 @@ const emit = defineEmits<{
       class="text-destructive hover:text-destructive h-8 text-xs"
       @click="emit('batchDelete')"
     >
-      <Trash2 class="mr-1.5 size-3.5" />
+      <Trash2 data-icon="inline-start" />
       {{ $t('browsers.batch_delete') }}
     </Button>
   </DataTableBulkBar>

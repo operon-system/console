@@ -3,6 +3,7 @@ import type { SelectOption } from '@operon/types';
 
 import { $t } from '@operon/locales';
 
+import { usePrefField } from '../pref-field';
 import SwitchItem from '../switch-item.vue';
 import ToggleItem from '../toggle-item.vue';
 
@@ -12,14 +13,9 @@ defineOptions({
 
 defineProps<{ disabled?: boolean; disabledNavigationSplit?: boolean }>();
 
-const navigationStyleType = defineModel<string | undefined>(
-  'navigationStyleType',
-  {
-    default: undefined,
-  },
-);
-const navigationSplit = defineModel<boolean>('navigationSplit');
-const navigationAccordion = defineModel<boolean>('navigationAccordion');
+const navigationStyleType = usePrefField('navigation', 'styleType');
+const navigationSplit = usePrefField('navigation', 'split');
+const navigationAccordion = usePrefField('navigation', 'accordion');
 
 const stylesItems: SelectOption[] = [
   { label: $t('preferences.rounded'), value: 'rounded' },

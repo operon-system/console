@@ -13,7 +13,7 @@ import SelectItem from './select-item.vue';
 interface Item {
   key: string;
   label: string;
-  position: 'auto' | 'fixed' | 'header' | 'none' | 'user-dropdown';
+  position: string;
   /** Selectable position options per item; falls back to props.positionItems */
   positionItems?: SelectOption[];
 }
@@ -25,10 +25,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   updateOrder: [keys: string[]];
-  updatePosition: [
-    key: string,
-    position: 'auto' | 'fixed' | 'header' | 'none' | 'user-dropdown',
-  ];
+  updatePosition: [key: string, position: string];
 }>();
 
 const listRef = ref<HTMLElement>();
@@ -71,11 +68,7 @@ onUnmounted(() => {
 
 function setPosition(key: string, value: string | undefined) {
   if (!value) return;
-  emit(
-    'updatePosition',
-    key,
-    value as 'auto' | 'fixed' | 'header' | 'none' | 'user-dropdown',
-  );
+  emit('updatePosition', key, value);
   nextTick(() => {
     emit(
       'updateOrder',

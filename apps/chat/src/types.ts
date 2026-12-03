@@ -27,6 +27,7 @@ export interface EngineSettings {
 }
 
 export interface SlashCommandDef {
+  autoSubmit?: boolean;
   command: string;
   descriptionKey: string;
   group: 'control' | 'daemon' | 'operations';

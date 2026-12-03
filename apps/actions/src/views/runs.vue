@@ -89,6 +89,7 @@ const router = useRouter();
 const kernel = useKernel();
 const daemon = useDaemonHeartbeat({ autoStart: false });
 const store = useCiLogsStore();
+store.retainStream();
 
 const nowMs = ref(Date.now());
 const statusFilter = ref<StatusFilter>('all');
@@ -96,6 +97,7 @@ const searchQuery = ref('');
 const selectedJobId = ref('__all__');
 const schemaOpen = ref(false);
 const clearDialogOpen = ref(false);
+const deleteTargetRecord = ref<null | WorkflowRunRecord>(null);
 const deletingRunId = ref<null | string>(null);
 const clearingAll = ref(false);
 let ticker: null | ReturnType<typeof setInterval> = null;
@@ -209,10 +211,17 @@ async function handleStopRun(runId?: string) {
   }
 }
 
-async function handleDeleteRecord(record: WorkflowRunRecord) {
+function requestDeleteRecord(record: WorkflowRunRecord) {
+  deleteTargetRecord.value = record;
+}
+
+async function handleConfirmDeleteRecord() {
+  const record = deleteTargetRecord.value;
+  if (!record) return;
   deletingRunId.value = record.runId;
   const ok = await store.deleteRun(record.runId);
   deletingRunId.value = null;
+  deleteTargetRecord.value = null;
   if (ok) {
     kernel.events.notify(
       'info',
@@ -252,7 +261,7 @@ onBeforeUnmount(() => {
     clearInterval(ticker);
     ticker = null;
   }
-  store.disposeStream();
+  store.releaseStream();
 });
 </script>
 
@@ -697,7 +706,7 @@ onBeforeUnmount(() => {
                       class="text-muted-foreground hover:text-destructive"
                       :aria-label="$t('actions.delete_run_btn')"
                       :disabled="deletingRunId === record.runId"
-                      @click="handleDeleteRecord(record)"
+                      @click="requestDeleteRecord(record)"
                     >
                       <Trash2 />
                     </Button>
@@ -766,6 +775,38 @@ onBeforeUnmount(() => {
             @click="handleClearAllLogs()"
           >
             {{ $t('actions.clear_all_confirm') }}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+
+    <AlertDialog
+      :open="deleteTargetRecord !== null"
+      @update:open="(val) => !val && (deleteTargetRecord = null)"
+    >
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>
+            {{ $t('actions.delete_run_title') }}
+          </AlertDialogTitle>
+          <AlertDialogDescription v-if="deleteTargetRecord">
+            {{
+              $t('actions.delete_run_desc', {
+                num: deleteTargetRecord.runNumber,
+              })
+            }}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel @click="deleteTargetRecord = null">
+            {{ $t('actions.cancel_btn') }}
+          </AlertDialogCancel>
+          <AlertDialogAction
+            class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            :disabled="deletingRunId !== null"
+            @click="handleConfirmDeleteRecord()"
+          >
+            {{ $t('actions.delete_run_btn') }}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

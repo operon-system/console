@@ -5,13 +5,14 @@ import { computed } from 'vue';
 
 import { $t } from '@operon/locales';
 
+import { usePrefField } from '../pref-field';
 import SelectItem from '../select-item.vue';
 
 defineOptions({
   name: 'PreferenceLayoutContent',
 });
 
-const modelValue = defineModel<string>({ default: 'wide' });
+const modelValue = usePrefField('app', 'contentCompact');
 
 const contentItems = computed((): SelectOption[] => [
   {

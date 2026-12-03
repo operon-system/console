@@ -19,7 +19,7 @@ describe('chat routing and scroll-to-bottom behavior', () => {
     expect(routes[0]?.path).toBe('');
     expect(routes[0]?.meta?.affixTab).toBe(true);
     expect(routes[1]?.path).toBe('index');
-    expect(routes[1]?.redirect).toBe('/chat');
+    expect(routes[1]?.redirect).toEqual({ name: 'ChatIndex' });
   });
 
   it('submits ChatComposer on Enter and ignores Shift+Enter', async () => {

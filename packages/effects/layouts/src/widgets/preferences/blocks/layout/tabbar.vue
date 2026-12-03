@@ -6,6 +6,7 @@ import { computed } from 'vue';
 import { $t } from '@operon/locales';
 
 import NumberFieldItem from '../number-field-item.vue';
+import { usePrefField } from '../pref-field';
 import SelectItem from '../select-item.vue';
 import SwitchItem from '../switch-item.vue';
 
@@ -15,24 +16,18 @@ defineOptions({
 
 defineProps<{ disabled?: boolean }>();
 
-const tabbarEnable = defineModel<boolean>('tabbarEnable');
-const tabbarShowIcon = defineModel<boolean>('tabbarShowIcon');
-const tabbarShowRefresh = defineModel<boolean>('tabbarShowRefresh');
-const tabbarPersist = defineModel<boolean>('tabbarPersist');
-const tabbarVisitHistory = defineModel<boolean>('tabbarVisitHistory');
-const tabbarDraggable = defineModel<boolean>('tabbarDraggable');
-const tabbarWheelable = defineModel<boolean>('tabbarWheelable');
-const tabbarStyleType = defineModel<string | undefined>('tabbarStyleType', {
-  default: undefined,
-});
-const tabbarShowMore = defineModel<boolean>('tabbarShowMore');
-const tabbarShowMaximize = defineModel<boolean>('tabbarShowMaximize');
-const tabbarMaxCount = defineModel<number | undefined>('tabbarMaxCount', {
-  default: undefined,
-});
-const tabbarMiddleClickToClose = defineModel<boolean>(
-  'tabbarMiddleClickToClose',
-);
+const tabbarEnable = usePrefField('tabbar', 'enable');
+const tabbarShowIcon = usePrefField('tabbar', 'showIcon');
+const tabbarShowRefresh = usePrefField('tabbar', 'showRefresh');
+const tabbarPersist = usePrefField('tabbar', 'persist');
+const tabbarVisitHistory = usePrefField('tabbar', 'visitHistory');
+const tabbarDraggable = usePrefField('tabbar', 'draggable');
+const tabbarWheelable = usePrefField('tabbar', 'wheelable');
+const tabbarStyleType = usePrefField('tabbar', 'styleType');
+const tabbarShowMore = usePrefField('tabbar', 'showMore');
+const tabbarShowMaximize = usePrefField('tabbar', 'showMaximize');
+const tabbarMaxCount = usePrefField('tabbar', 'maxCount');
+const tabbarMiddleClickToClose = usePrefField('tabbar', 'middleClickToClose');
 
 const styleItems = computed((): SelectOption[] => [
   {

@@ -6,20 +6,18 @@ import { isWindowsOs } from '@operon/utils';
 
 import { Kbd } from '@operon-core/shadcn-ui';
 
+import { usePrefField } from '../pref-field';
 import SwitchItem from '../switch-item.vue';
 
 defineOptions({
-  name: 'PreferenceGeneralConfig',
+  name: 'PreferenceShortcutKeys',
 });
 
-const shortcutKeysEnable = defineModel<boolean>('shortcutKeysEnable');
-const shortcutKeysGlobalSearch = defineModel<boolean>(
-  'shortcutKeysGlobalSearch',
-);
-const shortcutKeysLogout = defineModel<boolean>('shortcutKeysLogout');
-// const shortcutKeysPreferences = defineModel<boolean>('shortcutKeysPreferences');
-const shortcutKeysLockScreen = defineModel<boolean>('shortcutKeysLockScreen');
-const shortcutKeysEscape = defineModel<boolean>('shortcutKeysEscape');
+const shortcutKeysEnable = usePrefField('shortcutKeys', 'enable');
+const shortcutKeysGlobalSearch = usePrefField('shortcutKeys', 'globalSearch');
+const shortcutKeysLogout = usePrefField('shortcutKeys', 'globalLogout');
+const shortcutKeysLockScreen = usePrefField('shortcutKeys', 'globalLockScreen');
+const shortcutKeysEscape = usePrefField('shortcutKeys', 'globalEscape');
 
 const altView = computed(() => (isWindowsOs() ? 'Alt' : '⌥'));
 </script>
@@ -42,10 +40,6 @@ const altView = computed(() => (isWindowsOs() ? 'Alt' : '⌥'));
     {{ $t('preferences.shortcutKeys.logout') }}
     <template #shortcut> {{ altView }} Q </template>
   </SwitchItem>
-  <!-- <SwitchItem v-model="shortcutKeysPreferences" :disabled="!shortcutKeysEnable">
-    {{ $t('preferences.shortcutKeys.preferences') }}
-    <template #shortcut> {{ altView }} , </template>
-  </SwitchItem> -->
   <SwitchItem v-model="shortcutKeysLockScreen" :disabled="!shortcutKeysEnable">
     {{ $t('ui.widgets.lockScreen.title') }}
     <template #shortcut> {{ altView }} L </template>

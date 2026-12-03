@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { createOperonOpsConnection } from '../ai/local-ops-adapter';
 import { createOperonClientTools } from '../ai/operon-tools';
+import { useChatWorkspaceState } from '../composables/use-operon-chat';
 
 function createMockKernel(): KernelContext {
   return {
@@ -166,5 +167,31 @@ describe('@operon/chat TanStack AI engine', () => {
       .join('');
     expect(fullText).toContain('Ops Alpha');
     expect(fullText).toContain('prf_1');
+  });
+
+  it('prunes checkpoints for deleted threads', () => {
+    const state = useChatWorkspaceState();
+    const firstId = state.activeThreadId.value;
+    state.addCheckpoint(firstId, [
+      { id: 'm1', parts: [{ content: 'hi', type: 'text' }], role: 'user' },
+    ]);
+    expect(state.activeCheckpoints.value).toHaveLength(1);
+
+    state.createNewThread();
+    const secondId = state.activeThreadId.value;
+    state.addCheckpoint(secondId, [
+      {
+        id: 'm2',
+        parts: [{ content: 'keep', type: 'text' }],
+        role: 'user',
+      },
+    ]);
+
+    state.deleteThread(firstId);
+    state.selectThread(firstId);
+    expect(state.activeCheckpoints.value).toHaveLength(0);
+
+    state.selectThread(secondId);
+    expect(state.activeCheckpoints.value).toHaveLength(1);
   });
 });

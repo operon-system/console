@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { ToggleGroup, ToggleGroupItem } from '@operon-core/shadcn-ui';
 
+import { usePrefField } from '../pref-field';
+
 defineOptions({
-  name: 'PreferenceColorMode',
+  name: 'PreferenceRadius',
 });
 
-const modelValue = defineModel<string | undefined>('themeRadius', {
-  default: '0.5',
-});
+const modelValue = usePrefField('theme', 'radius');
 
 const items = [
   { label: '0', value: '0' },

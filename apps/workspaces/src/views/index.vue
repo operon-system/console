@@ -10,9 +10,12 @@ import {
   Badge,
   Button,
   Card,
-  Input,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -204,15 +207,16 @@ function navigateToDetail(id: string) {
 
     <!-- Search & Filter Bar -->
     <div class="flex flex-wrap items-center gap-2.5">
-      <div class="relative min-w-[220px] flex-1">
-        <Search
-          class="pointer-events-none absolute top-2.5 left-2.5 size-4 text-muted-foreground"
-        />
-        <Input
-          v-model="searchQuery"
-          :placeholder="$t('workspaces.search_placeholder')"
-          class="h-9 pl-8"
-        />
+      <div class="min-w-[220px] flex-1">
+        <InputGroup class="bg-background h-9">
+          <InputGroupAddon align="inline-start" class="pointer-events-none">
+            <Search />
+          </InputGroupAddon>
+          <InputGroupInput
+            v-model="searchQuery"
+            :placeholder="$t('workspaces.search_placeholder')"
+          />
+        </InputGroup>
       </div>
 
       <Select v-model="planFilter">
@@ -220,15 +224,17 @@ function navigateToDetail(id: string) {
           <SelectValue :placeholder="$t('workspaces.filter_plan')" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">{{ $t('workspaces.plan_all') }}</SelectItem>
-          <SelectItem value="local">
-            {{ $t('workspaces.plan_local') }}
-          </SelectItem>
-          <SelectItem value="free">{{ $t('workspaces.plan_free') }}</SelectItem>
-          <SelectItem value="pro">{{ $t('workspaces.plan_pro') }}</SelectItem>
-          <SelectItem value="enterprise">
-            {{ $t('workspaces.plan_enterprise') }}
-          </SelectItem>
+          <SelectGroup>
+            <SelectItem value="all">{{ $t('workspaces.plan_all') }}</SelectItem>
+            <SelectItem value="local">
+              {{ $t('workspaces.plan_local') }}
+            </SelectItem>
+            <SelectItem value="free">{{ $t('workspaces.plan_free') }}</SelectItem>
+            <SelectItem value="pro">{{ $t('workspaces.plan_pro') }}</SelectItem>
+            <SelectItem value="enterprise">
+              {{ $t('workspaces.plan_enterprise') }}
+            </SelectItem>
+          </SelectGroup>
         </SelectContent>
       </Select>
 
@@ -237,14 +243,18 @@ function navigateToDetail(id: string) {
           <SelectValue :placeholder="$t('common.status')" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">{{ $t('workspaces.status_all') }}</SelectItem>
-          <SelectItem value="active">{{ $t('common.active') }}</SelectItem>
-          <SelectItem value="archived">
-            {{ $t('workspaces.status_archived') }}
-          </SelectItem>
-          <SelectItem value="suspended">
-            {{ $t('common.suspended') }}
-          </SelectItem>
+          <SelectGroup>
+            <SelectItem value="all">
+              {{ $t('workspaces.status_all') }}
+            </SelectItem>
+            <SelectItem value="active">{{ $t('common.active') }}</SelectItem>
+            <SelectItem value="archived">
+              {{ $t('workspaces.status_archived') }}
+            </SelectItem>
+            <SelectItem value="suspended">
+              {{ $t('common.suspended') }}
+            </SelectItem>
+          </SelectGroup>
         </SelectContent>
       </Select>
     </div>

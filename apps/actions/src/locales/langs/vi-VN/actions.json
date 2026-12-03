@@ -58,6 +58,8 @@
   "stop_btn": "Dừng",
   "stopped_ok": "Đã dừng workflow đang chạy",
   "delete_run_btn": "Xóa log",
+  "delete_run_title": "Xóa log lượt chạy workflow?",
+  "delete_run_desc": "Thao tác này sẽ xóa vĩnh viễn lượt chạy #{num} và file log đã lưu.",
   "clear_all_btn": "Xóa tất cả",
   "clear_all_title": "Xóa toàn bộ log workflow?",
   "clear_all_desc": "Thao tác này sẽ xóa toàn bộ file log và lịch sử các lượt chạy đã lưu.",

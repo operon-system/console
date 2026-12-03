@@ -58,6 +58,8 @@
   "stop_btn": "Stop",
   "stopped_ok": "Stopped active workflow run",
   "delete_run_btn": "Delete log",
+  "delete_run_title": "Delete workflow run log?",
+  "delete_run_desc": "This permanently removes run #{num} and its saved log output.",
   "clear_all_btn": "Clear all",
   "clear_all_title": "Clear all workflow logs?",
   "clear_all_desc": "This deletes all saved run logs and run history entries.",

@@ -4,30 +4,17 @@ import { computed } from 'vue';
 import { $t } from '@operon/locales';
 
 import InputItem from '../input-item.vue';
+import { usePrefField } from '../pref-field';
 import SwitchItem from '../switch-item.vue';
 
 const props = defineProps<{ disabled: boolean }>();
 
-const copyrightEnable = defineModel<boolean>('copyrightEnable');
-const copyrightDate = defineModel<string | undefined>('copyrightDate', {
-  default: undefined,
-});
-const copyrightIcp = defineModel<string | undefined>('copyrightIcp', {
-  default: undefined,
-});
-const copyrightIcpLink = defineModel<string | undefined>('copyrightIcpLink', {
-  default: undefined,
-});
-const copyrightCompanyName = defineModel<string | undefined>(
-  'copyrightCompanyName',
-  {
-    default: undefined,
-  },
-);
-const copyrightCompanySiteLink = defineModel<string | undefined>(
-  'copyrightCompanySiteLink',
-  { default: undefined },
-);
+const copyrightEnable = usePrefField('copyright', 'enable');
+const copyrightDate = usePrefField('copyright', 'date');
+const copyrightIcp = usePrefField('copyright', 'icp');
+const copyrightIcpLink = usePrefField('copyright', 'icpLink');
+const copyrightCompanyName = usePrefField('copyright', 'companyName');
+const copyrightCompanySiteLink = usePrefField('copyright', 'companySiteLink');
 
 const itemDisabled = computed(() => props.disabled || !copyrightEnable.value);
 </script>

@@ -3,6 +3,7 @@ import type { SelectOption } from '@operon/types';
 
 import { $t } from '@operon/locales';
 
+import { usePrefField } from '../pref-field';
 import SwitchItem from '../switch-item.vue';
 import ToggleItem from '../toggle-item.vue';
 
@@ -12,15 +13,10 @@ defineOptions({
 
 defineProps<{ disabled?: boolean }>();
 
-const breadcrumbShowIcon = defineModel<boolean>('breadcrumbShowIcon');
-const breadcrumbStyleType = defineModel<string | undefined>(
-  'breadcrumbStyleType',
-  {
-    default: undefined,
-  },
-);
-const breadcrumbShowHome = defineModel<boolean>('breadcrumbShowHome');
-const breadcrumbHideOnlyOne = defineModel<boolean>('breadcrumbHideOnlyOne');
+const breadcrumbShowIcon = usePrefField('breadcrumb', 'showIcon');
+const breadcrumbStyleType = usePrefField('breadcrumb', 'styleType');
+const breadcrumbShowHome = usePrefField('breadcrumb', 'showHome');
+const breadcrumbHideOnlyOne = usePrefField('breadcrumb', 'hideOnlyOne');
 
 const typeItems: SelectOption[] = [
   { label: $t('preferences.normal'), value: 'normal' },

@@ -5,6 +5,7 @@ import {
   Button,
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
@@ -45,32 +46,37 @@ defineProps<{
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" class="w-40">
-        <DropdownMenuItem
-          v-if="!driver.installed"
-          :disabled="installing"
-          @select="actions.onInstall(driver.version)"
-        >
-          <Download class="mr-2 size-3.5" />
-          <span>{{ $t('browsers.driver_install_btn') }}</span>
-        </DropdownMenuItem>
+        <DropdownMenuGroup v-if="!driver.installed">
+          <DropdownMenuItem
+            :disabled="installing"
+            @select="actions.onInstall(driver.version)"
+          >
+            <Download />
+            <span>{{ $t('browsers.driver_install_btn') }}</span>
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
 
         <template v-else>
-          <DropdownMenuItem
-            :disabled="driver.isActive || busy"
-            @select="actions.onSelect(driver.version)"
-          >
-            <Check class="mr-2 size-3.5" />
-            <span>{{ $t('browsers.driver_select_btn') }}</span>
-          </DropdownMenuItem>
+          <DropdownMenuGroup>
+            <DropdownMenuItem
+              :disabled="driver.isActive || busy"
+              @select="actions.onSelect(driver.version)"
+            >
+              <Check />
+              <span>{{ $t('browsers.driver_select_btn') }}</span>
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
           <DropdownMenuSeparator />
-          <DropdownMenuItem
-            class="text-destructive focus:text-destructive"
-            :disabled="driver.isActive || hasRunningSessions || busy"
-            @select="actions.onUninstall(driver.version)"
-          >
-            <Trash2 class="mr-2 size-3.5" />
-            <span>{{ $t('browsers.driver_uninstall_btn') }}</span>
-          </DropdownMenuItem>
+          <DropdownMenuGroup>
+            <DropdownMenuItem
+              class="text-destructive focus:text-destructive"
+              :disabled="driver.isActive || hasRunningSessions || busy"
+              @select="actions.onUninstall(driver.version)"
+            >
+              <Trash2 />
+              <span>{{ $t('browsers.driver_uninstall_btn') }}</span>
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
         </template>
       </DropdownMenuContent>
     </DropdownMenu>

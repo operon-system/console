@@ -13,13 +13,13 @@ import {
   NumberFieldInput,
 } from '@operon-core/shadcn-ui';
 
+import { usePrefField } from '../pref-field';
+
 defineOptions({
   name: 'PreferenceFontSize',
 });
 
-const modelValue = defineModel<number>({
-  default: 16,
-});
+const modelValue = usePrefField('theme', 'fontSize');
 
 const fontSizeId = useId();
 const min = 15;

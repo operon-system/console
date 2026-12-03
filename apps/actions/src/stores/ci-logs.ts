@@ -393,7 +393,7 @@ export const useCiLogsStore = defineStore('operon:ci-logs', () => {
       pickDefaultSuite(runs.value);
       lastFetchedAt.value = new Date().toISOString();
     } catch (error) {
-      if (silent || isNetworkUnreachableError(error)) {
+      if (isNetworkUnreachableError(error)) {
         setAutoSync(false);
         return;
       }
@@ -565,6 +565,20 @@ export const useCiLogsStore = defineStore('operon:ci-logs', () => {
     return Boolean(runId !== null);
   }
 
+  let stopFollowUpTimer: null | ReturnType<typeof setTimeout> = null;
+  let activeStreamConsumers = 0;
+
+  function retainStream() {
+    activeStreamConsumers += 1;
+  }
+
+  function releaseStream() {
+    activeStreamConsumers = Math.max(0, activeStreamConsumers - 1);
+    if (activeStreamConsumers === 0) {
+      disposeStream();
+    }
+  }
+
   async function stopActiveRun(targetRunId?: string) {
     const id =
       targetRunId ?? processStream.activeRunId.value ?? runningRunIds.value[0];
@@ -577,7 +591,11 @@ export const useCiLogsStore = defineStore('operon:ci-logs', () => {
       followRunningSuite.value = false;
       setAutoSync(false);
       await fetchLogs(true);
-      setTimeout(() => {
+      if (stopFollowUpTimer) {
+        clearTimeout(stopFollowUpTimer);
+      }
+      stopFollowUpTimer = setTimeout(() => {
+        stopFollowUpTimer = null;
         void fetchLogs(true);
       }, 300);
       return true;
@@ -632,6 +650,10 @@ export const useCiLogsStore = defineStore('operon:ci-logs', () => {
       clearTimeout(followUpTimer);
       followUpTimer = null;
     }
+    if (stopFollowUpTimer) {
+      clearTimeout(stopFollowUpTimer);
+      stopFollowUpTimer = null;
+    }
     processStream.disconnect();
   }
 
@@ -654,7 +676,9 @@ export const useCiLogsStore = defineStore('operon:ci-logs', () => {
     loading,
     logsDir,
     regexEnabled,
+    releaseStream,
     resetFilters,
+    retainStream,
     runById,
     runCi,
     runRecords,

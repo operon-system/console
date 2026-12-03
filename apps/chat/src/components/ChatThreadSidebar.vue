@@ -4,6 +4,14 @@ import type { ChatThreadSummary } from '../types';
 import { computed, ref } from 'vue';
 
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
   Badge,
   Button,
   Empty,
@@ -33,6 +41,13 @@ const emit = defineEmits<{
 }>();
 
 const query = ref('');
+const pendingDeleteId = ref<null | string>(null);
+
+function confirmDelete() {
+  if (!pendingDeleteId.value) return;
+  emit('remove', pendingDeleteId.value);
+  pendingDeleteId.value = null;
+}
 
 const filteredThreads = computed(() => {
   const q = query.value.trim().toLowerCase();
@@ -111,11 +126,11 @@ const filteredThreads = computed(() => {
               {{ thread.title }}
             </span>
             <span
-              class="flex items-center gap-1.5 text-[11px] text-muted-foreground"
+              class="flex items-center gap-1.5 text-xs text-muted-foreground"
             >
               <Badge
                 variant="outline"
-                class="h-4 px-1 text-[10px] font-mono tabular-nums"
+                class="h-4 px-1 text-xs font-mono tabular-nums"
               >
                 {{ thread.messageCount }}
               </Badge>
@@ -136,12 +151,38 @@ const filteredThreads = computed(() => {
             size="icon-xs"
             class="shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
             :title="$t('chat.deleteThread')"
-            @click.stop="emit('remove', thread.id)"
+            @click.stop="pendingDeleteId = thread.id"
           >
             <Trash2 class="size-3.5" />
           </Button>
         </div>
       </div>
     </ScrollArea>
+
+    <AlertDialog
+      :open="pendingDeleteId !== null"
+      @update:open="
+        (open: boolean) => {
+          if (!open) pendingDeleteId = null;
+        }
+      "
+    >
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>
+            {{ $t('chat.deleteThreadConfirmTitle') }}
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            {{ $t('chat.deleteThreadConfirmDesc') }}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{{ $t('chat.cancel') }}</AlertDialogCancel>
+          <AlertDialogAction @click="confirmDelete">
+            {{ $t('chat.delete') }}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   </aside>
 </template>

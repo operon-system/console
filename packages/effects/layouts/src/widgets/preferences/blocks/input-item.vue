@@ -18,7 +18,7 @@ import {
 } from '@operon-core/shadcn-ui';
 
 defineOptions({
-  name: 'PreferenceSelectItem',
+  name: 'PreferenceInputItem',
 });
 
 withDefaults(

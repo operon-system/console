@@ -202,4 +202,39 @@ describe('useBrowsersStore', () => {
     store.clearLiveEvents();
     expect(store.liveEvents).toEqual([]);
   });
+
+  it('batches start/stop operations with a single list refresh per batch', async () => {
+    const store = useBrowsersStore();
+    await store.fetchBrowsers();
+    mockFetch.mockClear();
+
+    const offlineProfiles = [
+      sampleBrowsers[0]!,
+      { ...sampleBrowsers[0]!, id: 'prf_3', isOnline: false },
+    ];
+    mockFetch.mockResolvedValue([]);
+    const launchRes = await store.batchLaunchSelected(offlineProfiles);
+
+    expect(launchRes).toEqual({ started: 2, total: 2 });
+    const listCallsAfterLaunch = mockFetch.mock.calls.filter(
+      ([url]) =>
+        typeof url === 'string' && url.startsWith('/api/v1/browsers?'),
+    );
+    expect(listCallsAfterLaunch).toHaveLength(1);
+
+    mockFetch.mockClear();
+    const runningProfiles = [
+      sampleBrowsers[1]!,
+      { ...sampleBrowsers[1]!, id: 'prf_4', isOnline: true },
+    ];
+    mockFetch.mockResolvedValue([]);
+    const stopRes = await store.batchStopSelected(runningProfiles);
+
+    expect(stopRes).toEqual({ stopped: 2, total: 2 });
+    const listCallsAfterStop = mockFetch.mock.calls.filter(
+      ([url]) =>
+        typeof url === 'string' && url.startsWith('/api/v1/browsers?'),
+    );
+    expect(listCallsAfterStop).toHaveLength(1);
+  });
 });

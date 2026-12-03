@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { $t } from '@operon/locales';
 
+import { usePrefField } from '../pref-field';
 import SwitchItem from '../switch-item.vue';
 
-const footerEnable = defineModel<boolean>('footerEnable');
-const footerFixed = defineModel<boolean>('footerFixed');
+const footerEnable = usePrefField('footer', 'enable');
+const footerFixed = usePrefField('footer', 'fixed');
 </script>
 
 <template>

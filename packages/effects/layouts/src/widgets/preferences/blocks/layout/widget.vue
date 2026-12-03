@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import type {
-  PreferencesButtonPositionType,
-  SelectOption,
-} from '@operon/types';
+import type { WidgetPreferences } from '@operon/preferences';
+import type { PreferencesButtonPositionType, SelectOption } from '@operon/types';
 
 import { computed } from 'vue';
 
 import { $t } from '@operon/locales';
+import { preferences, updatePreferences } from '@operon/preferences';
 
 import DraggableList from '../draggable-list.vue';
 
@@ -14,127 +13,25 @@ defineOptions({
   name: 'PreferenceInterfaceControl',
 });
 
-const widgetOrder = defineModel<string[]>('widgetOrder', { required: true });
-
-const widgetLogoButtonPosition = defineModel<string | undefined>(
-  'widgetLogoButtonPosition',
-  { default: undefined },
-);
-const widgetSidebarToggleButtonPosition = defineModel<string | undefined>(
-  'widgetSidebarToggleButtonPosition',
-  { default: undefined },
-);
-const widgetBreadcrumbButtonPosition = defineModel<string | undefined>(
-  'widgetBreadcrumbButtonPosition',
-  { default: undefined },
-);
-const widgetUserDropdownButtonPosition = defineModel<string | undefined>(
-  'widgetUserDropdownButtonPosition',
-  { default: undefined },
-);
-const widgetWorkspaceSelectorButtonPosition = defineModel<string | undefined>(
-  'widgetWorkspaceSelectorButtonPosition',
-  { default: undefined },
-);
-const widgetDaemonStatusButtonPosition = defineModel<string | undefined>(
-  'widgetDaemonStatusButtonPosition',
-  { default: undefined },
-);
-const widgetGlobalSearchButtonPosition = defineModel<string | undefined>(
-  'widgetGlobalSearchButtonPosition',
-  { default: undefined },
-);
-const widgetFullscreenButtonPosition = defineModel<string | undefined>(
-  'widgetFullscreenButtonPosition',
-  { default: undefined },
-);
-const widgetLanguageToggleButtonPosition = defineModel<string | undefined>(
-  'widgetLanguageToggleButtonPosition',
-  { default: undefined },
-);
-const widgetNotificationButtonPosition = defineModel<string | undefined>(
-  'widgetNotificationButtonPosition',
-  { default: undefined },
-);
-const widgetThemeToggleButtonPosition = defineModel<string | undefined>(
-  'widgetThemeToggleButtonPosition',
-  { default: undefined },
-);
-const widgetLockScreenButtonPosition = defineModel<string | undefined>(
-  'widgetLockScreenButtonPosition',
-  { default: undefined },
-);
-const widgetLogoutButtonPosition = defineModel<string | undefined>(
-  'widgetLogoutButtonPosition',
-  { default: undefined },
-);
-const widgetRefreshButtonPosition = defineModel<string | undefined>(
-  'widgetRefreshButtonPosition',
-  { default: undefined },
-);
-const widgetTimezoneButtonPosition = defineModel<string | undefined>(
-  'widgetTimezoneButtonPosition',
-  { default: undefined },
-);
-const appPreferencesButtonPosition = defineModel<
-  PreferencesButtonPositionType | undefined
->('appPreferencesButtonPosition', { default: undefined });
-
 const headerOnlyPositionItems = computed((): SelectOption[] => [
-  {
-    label: $t('preferences.widget.headerLeft'),
-    value: 'header-left',
-  },
-  {
-    label: $t('preferences.widget.headerRight'),
-    value: 'header-right',
-  },
-  {
-    label: $t('common.notShow'),
-    value: 'none',
-  },
+  { label: $t('preferences.widget.headerLeft'), value: 'header-left' },
+  { label: $t('preferences.widget.headerRight'), value: 'header-right' },
+  { label: $t('common.notShow'), value: 'none' },
 ]);
 
 const buttonPositionItems = computed((): SelectOption[] => [
-  {
-    label: $t('preferences.widget.sidebarHeader'),
-    value: 'sidebar-header',
-  },
-  {
-    label: $t('preferences.widget.headerLeft'),
-    value: 'header-left',
-  },
-  {
-    label: $t('preferences.widget.headerRight'),
-    value: 'header-right',
-  },
-  {
-    label: $t('preferences.widget.userDropdown'),
-    value: 'user-dropdown',
-  },
-  {
-    label: $t('common.notShow'),
-    value: 'none',
-  },
+  { label: $t('preferences.widget.sidebarHeader'), value: 'sidebar-header' },
+  { label: $t('preferences.widget.headerLeft'), value: 'header-left' },
+  { label: $t('preferences.widget.headerRight'), value: 'header-right' },
+  { label: $t('preferences.widget.userDropdown'), value: 'user-dropdown' },
+  { label: $t('common.notShow'), value: 'none' },
 ]);
 
 const headerAndDropdownPositionItems = computed((): SelectOption[] => [
-  {
-    label: $t('preferences.widget.headerLeft'),
-    value: 'header-left',
-  },
-  {
-    label: $t('preferences.widget.headerRight'),
-    value: 'header-right',
-  },
-  {
-    label: $t('preferences.widget.userDropdown'),
-    value: 'user-dropdown',
-  },
-  {
-    label: $t('common.notShow'),
-    value: 'none',
-  },
+  { label: $t('preferences.widget.headerLeft'), value: 'header-left' },
+  { label: $t('preferences.widget.headerRight'), value: 'header-right' },
+  { label: $t('preferences.widget.userDropdown'), value: 'user-dropdown' },
+  { label: $t('common.notShow'), value: 'none' },
 ]);
 
 const sidebarAndHeaderOnlyKeys = new Set([
@@ -146,52 +43,48 @@ const sidebarAndHeaderOnlyKeys = new Set([
 const headerOnlyKeys = new Set(['breadcrumb', 'daemonStatus', 'userDropdown']);
 
 const sidebarHeaderOnlyPositionItems = computed((): SelectOption[] => [
-  {
-    label: $t('preferences.widget.sidebarHeader'),
-    value: 'sidebar-header',
-  },
+  { label: $t('preferences.widget.sidebarHeader'), value: 'sidebar-header' },
   ...headerOnlyPositionItems.value,
 ]);
 
 const labelMap: Record<string, string> = {
-  logo: 'preferences.widget.logo',
-  sidebarToggle: 'preferences.widget.sidebarToggle',
   breadcrumb: 'preferences.widget.breadcrumb',
-  globalSearch: 'preferences.widget.globalSearch',
-  preferences: 'preferences.title',
-  themeToggle: 'preferences.widget.themeToggle',
-  languageToggle: 'preferences.widget.languageToggle',
-  timezone: 'preferences.widget.timezone',
+  daemonStatus: 'preferences.widget.daemonStatus',
   fullscreen: 'preferences.widget.fullscreen',
-  refresh: 'preferences.widget.refresh',
-  notification: 'preferences.widget.notification',
+  globalSearch: 'preferences.widget.globalSearch',
+  languageToggle: 'preferences.widget.languageToggle',
   lockScreenBtn: 'ui.widgets.lockScreen.title',
+  logo: 'preferences.widget.logo',
   logoutBtn: 'common.logout',
+  notification: 'preferences.widget.notification',
+  preferences: 'preferences.title',
+  refresh: 'preferences.widget.refresh',
+  sidebarToggle: 'preferences.widget.sidebarToggle',
+  themeToggle: 'preferences.widget.themeToggle',
+  timezone: 'preferences.widget.timezone',
   userDropdown: 'preferences.widget.userDropdown',
   workspaceSelector: 'preferences.widget.workspaceSelector',
-  daemonStatus: 'preferences.widget.daemonStatus',
 };
 
-function getModelMap() {
-  return {
-    logo: widgetLogoButtonPosition,
-    sidebarToggle: widgetSidebarToggleButtonPosition,
-    breadcrumb: widgetBreadcrumbButtonPosition,
-    globalSearch: widgetGlobalSearchButtonPosition,
-    preferences: appPreferencesButtonPosition,
-    themeToggle: widgetThemeToggleButtonPosition,
-    languageToggle: widgetLanguageToggleButtonPosition,
-    timezone: widgetTimezoneButtonPosition,
-    fullscreen: widgetFullscreenButtonPosition,
-    refresh: widgetRefreshButtonPosition,
-    notification: widgetNotificationButtonPosition,
-    lockScreenBtn: widgetLockScreenButtonPosition,
-    logoutBtn: widgetLogoutButtonPosition,
-    userDropdown: widgetUserDropdownButtonPosition,
-    workspaceSelector: widgetWorkspaceSelectorButtonPosition,
-    daemonStatus: widgetDaemonStatusButtonPosition,
-  } as Record<string, any>;
-}
+const WIDGET_POSITION_FIELD_MAP = {
+  breadcrumb: 'breadcrumbButtonPosition',
+  daemonStatus: 'daemonStatusButtonPosition',
+  fullscreen: 'fullscreenButtonPosition',
+  globalSearch: 'globalSearchButtonPosition',
+  languageToggle: 'languageToggleButtonPosition',
+  lockScreenBtn: 'lockScreenButtonPosition',
+  logo: 'logoButtonPosition',
+  logoutBtn: 'logoutButtonPosition',
+  notification: 'notificationButtonPosition',
+  refresh: 'refreshButtonPosition',
+  sidebarToggle: 'sidebarToggleButtonPosition',
+  themeToggle: 'themeToggleButtonPosition',
+  timezone: 'timezoneButtonPosition',
+  userDropdown: 'userDropdownButtonPosition',
+  workspaceSelector: 'workspaceSelectorButtonPosition',
+} as const satisfies Record<string, keyof WidgetPreferences>;
+
+type MappedWidgetKey = keyof typeof WIDGET_POSITION_FIELD_MAP;
 
 function resolvePositionItems(key: string) {
   if (key === 'preferences') return headerAndDropdownPositionItems.value;
@@ -201,8 +94,23 @@ function resolvePositionItems(key: string) {
   return undefined;
 }
 
+function getPosition(key: string) {
+  const raw =
+    key === 'preferences'
+      ? preferences.app.preferencesButtonPosition
+      : key in WIDGET_POSITION_FIELD_MAP
+        ? (preferences.widget[
+            WIDGET_POSITION_FIELD_MAP[key as MappedWidgetKey]
+          ] as string)
+        : 'none';
+  if (raw === 'header' || (key === 'preferences' && raw === 'auto')) {
+    return 'header-right';
+  }
+  return raw || 'none';
+}
+
 const draggableItems = computed(() =>
-  (widgetOrder.value ?? [])
+  (preferences.widget.order ?? [])
     .filter((key) => key in labelMap)
     .map((key) => ({
       key,
@@ -212,22 +120,28 @@ const draggableItems = computed(() =>
     })),
 );
 
-function getPosition(key: string) {
-  const raw = getModelMap()[key]?.value ?? 'none';
-  if (raw === 'header' || (key === 'preferences' && raw === 'auto')) {
-    return 'header-right';
-  }
-  return raw;
-}
-
 function handleUpdateOrder(keys: string[]) {
-  widgetOrder.value = keys;
+  updatePreferences({ widget: { order: keys } });
 }
 
 function handleUpdatePosition(key: string, position: string) {
-  const model = getModelMap()[key];
-  if (model) {
-    model.value = position;
+  if (key === 'preferences') {
+    updatePreferences({
+      app: {
+        preferencesButtonPosition: position as PreferencesButtonPositionType,
+      },
+    });
+    return;
+  }
+  if (key in WIDGET_POSITION_FIELD_MAP) {
+    const field = WIDGET_POSITION_FIELD_MAP[key as MappedWidgetKey];
+    const widgetPatch: Partial<WidgetPreferences> = {
+      [field]: position as any,
+    };
+    if (key === 'sidebarToggle') {
+      widgetPatch.sidebarToggle = position !== 'none';
+    }
+    updatePreferences({ widget: widgetPatch });
   }
 }
 </script>

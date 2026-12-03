@@ -1,12 +1,6 @@
 <script lang="ts" setup>
 import type { CiSuiteTarget } from '../api/ci-logs';
-import type {
-  CiLineSeverity,
-  CiLogLine,
-  CiLogRun,
-  CiSeverityFilter,
-  CiStepBlock,
-} from '../utils/ci-log-parser';
+import type { CiLogRun, CiSeverityFilter } from '../utils/ci-log-parser';
 
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -14,6 +8,16 @@ import { useRoute, useRouter } from 'vue-router';
 import { useBackgroundTasks, useKernel } from '@operon/kernel';
 
 import {
+  Alert,
+  AlertDescription,
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
   Badge,
   Button,
   Card,
@@ -51,30 +55,16 @@ import {
   SelectTrigger,
   SelectValue,
   Separator,
-  Shimmer,
-  StackTrace,
-  StackTraceActions,
-  StackTraceContent,
-  StackTraceCopyButton,
-  StackTraceError,
-  StackTraceErrorMessage,
-  StackTraceErrorType,
-  StackTraceExpandButton,
-  StackTraceFrames,
-  StackTraceHeader,
+  Skeleton,
   Switch,
   Tabs,
   TabsList,
   TabsTrigger,
-  Task,
-  TaskContent,
-  TaskTrigger,
   Terminal,
   TerminalActions,
   TerminalContent,
   TerminalCopyButton,
   TerminalHeader,
-  TerminalStatus,
   TerminalTitle,
   TestResults,
   TestResultsHeader,
@@ -83,15 +73,13 @@ import {
 } from '@operon-core/shadcn-ui';
 
 import {
+  AlertCircle,
   ArrowLeft,
-  ChevronDown,
   CircleDashed,
   FileCode2,
   FileText,
   FilterX,
   LayoutList,
-  Maximize2,
-  Minimize2,
   RotateCcw,
   Search,
   Square,
@@ -101,39 +89,33 @@ import {
 } from '@lucide/vue';
 
 import RunStatusIcon from '../components/RunStatusIcon.vue';
+import RunStepList from '../components/RunStepList.vue';
 import WorkflowSchemaDialog from '../components/WorkflowSchemaDialog.vue';
 import { $t } from '../locales';
 import { ALL_FILTER_VALUE, useCiLogsStore } from '../stores/ci-logs';
 import {
   displayRecordDuration,
   displayRunDuration,
-  displayStepDuration,
   formatRunTimestamp,
   statusBadgeVariant,
 } from '../utils/ci-formatters';
-import {
-  extractErrorTrace,
-  splitHighlightSegments,
-} from '../utils/ci-log-parser';
 
 defineOptions({ name: 'ActionsRunDetailView' });
 
 const SUMMARY_TAB = '__summary__';
-const STACK_FRAME_LINE_RE = /\bat\s+/m;
-const MAX_FILTERED_LINES = 500;
 
 const route = useRoute();
 const router = useRouter();
 const kernel = useKernel();
 const store = useCiLogsStore();
+store.retainStream();
 const backgroundTasks = useBackgroundTasks({ autoStart: false });
 
 const activeJobKey = ref(SUMMARY_TAB);
-const openSteps = ref<Record<string, boolean>>({});
-const expandedTerminals = ref<Record<string, boolean>>({});
-const expandedFilteredSteps = ref<Record<string, boolean>>({});
 const rawLogOpen = ref(false);
 const schemaOpen = ref(false);
+const deleteDialogOpen = ref(false);
+const deletingRun = ref(false);
 const nowMs = ref(Date.now());
 let elapsedTimer: null | ReturnType<typeof setInterval> = null;
 
@@ -144,9 +126,9 @@ const runIdParam = computed(() => {
 
 const record = computed(
   () =>
-    (runIdParam.value ? store.runById(runIdParam.value) : null) ??
-    store.runRecords[0] ??
-    null,
+    (runIdParam.value
+      ? store.runById(runIdParam.value)
+      : (store.runRecords[0] ?? null)),
 );
 
 const workflowSchema = computed(() =>
@@ -252,60 +234,6 @@ watch(
   { immediate: true },
 );
 
-function isStepOpen(stepName: string, status: CiStepBlock['status']) {
-  if (hasActiveFilter.value) return true;
-  if (stepName in openSteps.value) {
-    return Boolean(openSteps.value[stepName]);
-  }
-  return status === 'fail' || status === 'running';
-}
-
-function setStepOpen(stepName: string, open: boolean) {
-  openSteps.value = { ...openSteps.value, [stepName]: open };
-}
-
-function lineSeverityClass(severity: CiLineSeverity): string {
-  switch (severity) {
-    case 'error': {
-      return 'bg-destructive/15 text-red-300';
-    }
-    case 'pass': {
-      return 'text-emerald-400';
-    }
-    case 'warn': {
-      return 'bg-amber-500/15 text-amber-300';
-    }
-    default: {
-      return 'text-zinc-200';
-    }
-  }
-}
-
-function stepOutputText(lines: CiLogLine[]): string {
-  return lines.map((line) => line.text).join('\n');
-}
-
-function visibleFilteredLines(
-  stepName: string,
-  lines: CiLogLine[],
-): CiLogLine[] {
-  if (
-    expandedFilteredSteps.value[stepName] ||
-    lines.length <= MAX_FILTERED_LINES
-  ) {
-    return lines;
-  }
-  return lines.slice(-MAX_FILTERED_LINES);
-}
-
-function stepErrorTrace(step: CiStepBlock): string {
-  return step.status === 'fail' ? extractErrorTrace(step.lines) : '';
-}
-
-function hasStackFrames(trace: string): boolean {
-  return STACK_FRAME_LINE_RE.test(trace);
-}
-
 async function handleRerun() {
   const rec = record.value;
   if (!rec) return;
@@ -369,10 +297,13 @@ async function handleStopRun() {
   }
 }
 
-async function handleDeleteCurrentRun() {
+async function confirmDeleteCurrentRun() {
   const rec = record.value;
   if (!rec || rec.status === 'running') return;
+  deletingRun.value = true;
   const ok = await store.deleteRun(rec.runId);
+  deletingRun.value = false;
+  deleteDialogOpen.value = false;
   if (ok) {
     kernel.events.notify(
       'info',
@@ -420,7 +351,7 @@ onBeforeUnmount(() => {
     clearInterval(elapsedTimer);
     elapsedTimer = null;
   }
-  store.disposeStream();
+  store.releaseStream();
   window.removeEventListener('keydown', handleGlobalKeydown);
 });
 </script>
@@ -503,7 +434,7 @@ onBeforeUnmount(() => {
           size="sm"
           variant="outline"
           class="hover:text-destructive"
-          @click="handleDeleteCurrentRun()"
+          @click="deleteDialogOpen = true"
         >
           <Trash2 data-icon="inline-start" />
           <span>{{ $t('actions.delete_run_btn') }}</span>
@@ -511,8 +442,21 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
+    <Alert v-if="store.error" variant="destructive">
+      <AlertCircle />
+      <AlertDescription>{{ store.error }}</AlertDescription>
+    </Alert>
+
     <div
-      v-if="record"
+      v-if="store.loading && !record"
+      class="grid gap-4 lg:grid-cols-[248px_minmax(0,1fr)]"
+    >
+      <Skeleton class="h-64 rounded-lg" />
+      <Skeleton class="h-64 rounded-lg" />
+    </div>
+
+    <div
+      v-else-if="record"
       class="grid items-start gap-4 lg:grid-cols-[248px_1px_minmax(0,1fr)]"
     >
       <!-- Left Summary & Jobs Sidebar -->
@@ -885,9 +829,7 @@ onBeforeUnmount(() => {
                   :key="idx"
                   class="py-0.5"
                   :class="[
-                    line.includes('[FAIL')
-                      ? 'text-destructive'
-                      : 'text-emerald-600 dark:text-emerald-400',
+                    line.includes('[FAIL') ? 'text-destructive' : 'text-success',
                   ]"
                 >
                   {{ line }}
@@ -903,254 +845,14 @@ onBeforeUnmount(() => {
           </Card>
 
           <!-- Job Steps & Terminals -->
-          <template v-else>
-            <div v-if="visibleSteps.length > 0" class="flex flex-col gap-3">
-              <Task
-                v-for="{ step, filteredLines } in visibleSteps"
-                :key="step.name"
-                :open="isStepOpen(step.name, step.status)"
-                @update:open="(open) => setStepOpen(step.name, open)"
-              >
-                <div class="rounded-lg border bg-card">
-                  <TaskTrigger
-                    :title="step.name"
-                    class="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
-                  >
-                    <button
-                      type="button"
-                      class="group flex w-full cursor-pointer items-center justify-between gap-3 text-left"
-                    >
-                      <div class="flex min-w-0 items-center gap-2.5">
-                        <RunStatusIcon :status="step.status" />
-                        <span class="truncate text-sm font-medium">
-                          {{ step.name }}
-                        </span>
-                        <span
-                          class="hidden truncate font-mono text-xs text-muted-foreground md:inline"
-                        >
-                          {{ step.command }}
-                        </span>
-                      </div>
-
-                      <div class="flex shrink-0 items-center gap-2">
-                        <Badge
-                          v-if="step.errorCount > 0"
-                          variant="destructive"
-                          class="tabular-nums"
-                        >
-                          {{
-                            $t('actions.step_err', { count: step.errorCount })
-                          }}
-                        </Badge>
-                        <Badge
-                          v-if="step.warnCount > 0"
-                          variant="secondary"
-                          class="tabular-nums"
-                        >
-                          {{
-                            $t('actions.step_warn', { count: step.warnCount })
-                          }}
-                        </Badge>
-                        <span
-                          class="text-xs text-muted-foreground tabular-nums"
-                          :class="[
-                            step.status === 'running' &&
-                              'font-medium text-primary',
-                          ]"
-                        >
-                          {{ displayStepDuration(step, activeJob, nowMs) }}
-                        </span>
-                        <ChevronDown
-                          class="size-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-180"
-                        />
-                      </div>
-                    </button>
-                  </TaskTrigger>
-
-                  <TaskContent class="px-4 pb-4">
-                    <Separator class="mb-3" />
-                    <div class="flex flex-col gap-3">
-                      <StackTrace
-                        v-if="stepErrorTrace(step)"
-                        :trace="stepErrorTrace(step)"
-                        default-open
-                      >
-                        <StackTraceHeader>
-                          <StackTraceError>
-                            <StackTraceErrorType />
-                            <StackTraceErrorMessage />
-                          </StackTraceError>
-                          <StackTraceActions>
-                            <StackTraceCopyButton />
-                            <StackTraceExpandButton />
-                          </StackTraceActions>
-                        </StackTraceHeader>
-                        <StackTraceContent :max-height="260">
-                          <StackTraceFrames
-                            v-if="hasStackFrames(stepErrorTrace(step))"
-                          />
-                          <pre
-                            v-else
-                            class="p-3 text-xs leading-5 break-words whitespace-pre-wrap text-foreground/90"
-                            >{{ stepErrorTrace(step) }}</pre>
-                        </StackTraceContent>
-                      </StackTrace>
-
-                      <Terminal
-                        v-if="filteredLines.length > 0"
-                        :output="stepOutputText(filteredLines)"
-                        :is-streaming="step.status === 'running'"
-                        :auto-scroll="step.status === 'running'"
-                      >
-                        <TerminalHeader>
-                          <TerminalTitle class="min-w-0 truncate text-xs">
-                            <span class="truncate">{{ step.command }}</span>
-                          </TerminalTitle>
-                          <div class="flex shrink-0 items-center gap-1.5">
-                            <TerminalStatus>
-                              <Shimmer class="text-xs text-zinc-400">
-                                {{ $t('actions.live_streaming') }}
-                              </Shimmer>
-                            </TerminalStatus>
-                            <TerminalActions>
-                              <Button
-                                size="icon"
-                                variant="ghost"
-                                class="size-7 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
-                                :aria-label="
-                                  expandedTerminals[step.name]
-                                    ? $t('actions.collapse_output')
-                                    : $t('actions.expand_output')
-                                "
-                                @click="
-                                  expandedTerminals[step.name] =
-                                    !expandedTerminals[step.name]
-                                "
-                              >
-                                <Minimize2
-                                  v-if="expandedTerminals[step.name]"
-                                />
-                                <Maximize2 v-else />
-                              </Button>
-                              <TerminalCopyButton />
-                            </TerminalActions>
-                          </div>
-                        </TerminalHeader>
-
-                        <TerminalContent
-                          v-if="store.searchMatcher || hasActiveFilter"
-                          class="p-3 font-mono text-xs leading-5"
-                          :class="[
-                            expandedTerminals[step.name]
-                              ? 'max-h-none'
-                              : 'max-h-[42rem]',
-                          ]"
-                        >
-                          <div
-                            v-if="
-                              !expandedFilteredSteps[step.name] &&
-                              filteredLines.length > MAX_FILTERED_LINES
-                            "
-                            class="mb-2 flex items-center justify-between gap-2 rounded border border-zinc-800 bg-zinc-900/80 px-2.5 py-1 text-xs text-zinc-400"
-                          >
-                            <span class="tabular-nums">
-                              {{
-                                $t('actions.truncated_lines_hint', {
-                                  shown: MAX_FILTERED_LINES,
-                                  total: filteredLines.length,
-                                })
-                              }}
-                            </span>
-                            <button
-                              type="button"
-                              class="cursor-pointer font-medium text-zinc-200 underline-offset-2 hover:underline"
-                              @click="expandedFilteredSteps[step.name] = true"
-                            >
-                              {{ $t('actions.show_all_lines') }}
-                            </button>
-                          </div>
-                          <div class="flex flex-col">
-                            <div
-                              v-for="line in visibleFilteredLines(
-                                step.name,
-                                filteredLines,
-                              )"
-                              :key="line.lineNo"
-                              class="grid grid-cols-[48px_minmax(0,1fr)] gap-2 rounded px-1.5 py-0.5 hover:bg-zinc-900"
-                              :class="[lineSeverityClass(line.severity)]"
-                            >
-                              <span
-                                class="text-right text-zinc-500 select-none tabular-nums"
-                              >
-                                {{ line.lineNo }}
-                              </span>
-                              <span
-                                class="min-w-0 break-words whitespace-pre-wrap"
-                              >
-                                <template
-                                  v-for="(seg, sIdx) in splitHighlightSegments(
-                                    line.text,
-                                    store.searchMatcher,
-                                  )"
-                                  :key="sIdx"
-                                >
-                                  <mark
-                                    v-if="seg.match"
-                                    class="rounded bg-primary/40 px-0.5 text-zinc-50"
-                                    >{{ seg.text }}</mark
-                                  >
-                                  <template v-else>{{ seg.text }}</template>
-                                </template>
-                              </span>
-                            </div>
-                          </div>
-                        </TerminalContent>
-                        <TerminalContent
-                          v-else
-                          class="p-3 font-mono text-xs leading-5"
-                          :class="[
-                            expandedTerminals[step.name]
-                              ? 'max-h-none'
-                              : 'max-h-[42rem]',
-                          ]"
-                        />
-                      </Terminal>
-
-                      <div
-                        v-else-if="
-                          step.status === 'running' && !hasActiveFilter
-                        "
-                        class="flex items-center justify-center rounded-md border border-dashed px-3 py-4"
-                      >
-                        <Shimmer class="text-xs text-muted-foreground">
-                          {{ $t('actions.waiting_step_output') }}
-                        </Shimmer>
-                      </div>
-
-                      <p
-                        v-else
-                        class="rounded-md border border-dashed px-3 py-4 text-center text-xs text-muted-foreground"
-                      >
-                        {{ $t('actions.no_matching_lines') }}
-                      </p>
-                    </div>
-                  </TaskContent>
-                </div>
-              </Task>
-            </div>
-
-            <Empty v-else class="border">
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <TerminalIcon />
-                </EmptyMedia>
-                <EmptyTitle>{{ $t('actions.empty_title') }}</EmptyTitle>
-                <EmptyDescription>
-                  {{ $t('actions.empty_desc') }}
-                </EmptyDescription>
-              </EmptyHeader>
-            </Empty>
-          </template>
+          <RunStepList
+            v-else
+            :active-job="activeJob"
+            :has-active-filter="hasActiveFilter"
+            :now-ms="nowMs"
+            :search-matcher="store.searchMatcher"
+            :steps="visibleSteps"
+          />
         </template>
       </div>
     </div>
@@ -1200,5 +902,28 @@ onBeforeUnmount(() => {
       :disabled="store.isRunning || store.startingRun"
       @run-job="handleRunSchemaJob"
     />
+
+    <AlertDialog v-model:open="deleteDialogOpen">
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>
+            {{ $t('actions.delete_run_title') }}
+          </AlertDialogTitle>
+          <AlertDialogDescription v-if="record">
+            {{ $t('actions.delete_run_desc', { num: record.runNumber }) }}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{{ $t('actions.cancel_btn') }}</AlertDialogCancel>
+          <AlertDialogAction
+            class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            :disabled="deletingRun"
+            @click="confirmDeleteCurrentRun()"
+          >
+            {{ $t('actions.delete_run_btn') }}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   </div>
 </template>

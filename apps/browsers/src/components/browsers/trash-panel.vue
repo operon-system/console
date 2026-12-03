@@ -11,6 +11,12 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from '@operon-core/shadcn-ui';
 
 import { Loader2, RotateCcw, Trash2 } from '@lucide/vue';
@@ -77,45 +83,41 @@ async function handlePurge(id: string, name: string) {
         </EmptyHeader>
       </Empty>
 
-      <table v-else class="w-full text-left text-xs">
-        <thead class="bg-muted/40 border-b">
-          <tr>
-            <th class="px-3 py-2 font-medium">
+      <Table v-else class="text-xs">
+        <TableHeader class="bg-muted/40">
+          <TableRow>
+            <TableHead>
               {{ $t('browsers.col_profile') }}
-            </th>
-            <th class="px-3 py-2 font-medium">
+            </TableHead>
+            <TableHead>
               {{ $t('browsers.col_proxy') }}
-            </th>
-            <th class="px-3 py-2 font-medium">
+            </TableHead>
+            <TableHead>
               {{ $t('browsers.trash_deleted_at') }}
-            </th>
-            <th class="px-3 py-2 text-right font-medium">
+            </TableHead>
+            <TableHead class="text-right">
               {{ $t('browsers.col_actions') }}
-            </th>
-          </tr>
-        </thead>
-        <tbody class="divide-y">
-          <tr
-            v-for="item in store.trashedItems"
-            :key="item.id"
-            class="hover:bg-muted/20"
-          >
-            <td class="px-3 py-2">
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow v-for="item in store.trashedItems" :key="item.id">
+            <TableCell>
               <div class="font-medium">{{ item.name }}</div>
-              <div class="text-muted-foreground font-mono text-[11px]">
+              <div class="text-muted-foreground font-mono text-xs">
                 {{ item.id }}
               </div>
-            </td>
-            <td class="px-3 py-2 font-mono">
+            </TableCell>
+            <TableCell class="font-mono">
               <Badge v-if="!item.proxy" variant="outline">
                 {{ $t('browsers.direct_badge') }}
               </Badge>
               <span v-else>{{ item.proxy }}</span>
-            </td>
-            <td class="text-muted-foreground px-3 py-2 font-mono">
+            </TableCell>
+            <TableCell class="text-muted-foreground font-mono">
               {{ item.deletedAt || '-' }}
-            </td>
-            <td class="px-3 py-2 text-right">
+            </TableCell>
+            <TableCell class="text-right">
               <div class="inline-flex items-center gap-1.5">
                 <Button
                   size="sm"
@@ -126,9 +128,10 @@ async function handlePurge(id: string, name: string) {
                 >
                   <Loader2
                     v-if="store.isMutating(item.id)"
-                    class="size-3 animate-spin"
+                    data-icon="inline-start"
+                    class="animate-spin"
                   />
-                  <RotateCcw v-else class="size-3" />
+                  <RotateCcw v-else data-icon="inline-start" />
                   <span>{{ $t('browsers.trash_restore_btn') }}</span>
                 </Button>
                 <Button
@@ -138,14 +141,14 @@ async function handlePurge(id: string, name: string) {
                   :disabled="store.isMutating(item.id)"
                   @click="handlePurge(item.id, item.name)"
                 >
-                  <Trash2 class="size-3" />
+                  <Trash2 data-icon="inline-start" />
                   <span>{{ $t('browsers.trash_purge_btn') }}</span>
                 </Button>
               </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
     </div>
   </Card>
 </template>

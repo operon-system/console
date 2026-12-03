@@ -8,12 +8,17 @@ import type {
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 import {
+  Alert,
+  AlertDescription,
   Badge,
   Button,
+  Field,
+  FieldGroup,
+  FieldLabel,
   Input,
-  Label,
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -96,6 +101,23 @@ const probeResult = ref<null | ProbeProxyResult>(null);
 const submitting = ref(false);
 const errorMessage = ref('');
 
+function handleProxyPoolChange(value: unknown) {
+  const next = String(value || '__custom__');
+  proxyId.value = next;
+  if (next !== '__custom__') {
+    proxy.value = '';
+    probeResult.value = null;
+  }
+}
+
+function handleCustomProxyInput(value: number | string) {
+  const text = String(value ?? '');
+  proxy.value = text;
+  if (text.trim() && proxyId.value !== '__custom__') {
+    proxyId.value = '__custom__';
+  }
+}
+
 const isEditMode = computed(() => Boolean(props.target));
 const isTargetRunning = computed(() => Boolean(props.target?.isOnline));
 
@@ -149,8 +171,8 @@ function resetFromTarget(target: BrowserProfileRecord | null) {
     timezone.value = target.timezone || 'Asia/Ho_Chi_Minh';
     lang.value = fp.lang || 'en-US';
     userAgent.value = target.userAgent || '';
-    proxy.value = target.proxy || '';
     proxyId.value = target.proxyId || '__custom__';
+    proxy.value = target.proxyId ? '' : target.proxy || '';
     selectedPresetId.value = '__none__';
     startupUrlsRaw.value = (target.startupUrls || []).join(', ');
     return;
@@ -237,9 +259,9 @@ async function submitForm(restartAfterSave = false) {
   try {
     const fp = buildFingerprintPayload();
     const tags = parseTags();
-    const cleanProxy = proxy.value.trim();
-    const cleanProxyId =
-      proxyId.value && proxyId.value !== '__custom__' ? proxyId.value : '';
+    const isCustomProxy = !proxyId.value || proxyId.value === '__custom__';
+    const cleanProxy = isCustomProxy ? proxy.value.trim() : '';
+    const cleanProxyId = isCustomProxy ? '' : proxyId.value;
     const cleanPreset =
       selectedPresetId.value && selectedPresetId.value !== '__none__'
         ? selectedPresetId.value
@@ -340,66 +362,72 @@ async function submitForm(restartAfterSave = false) {
         class="flex min-h-0 flex-1 flex-col"
         @submit.prevent="submitForm(false)"
       >
-        <div class="flex-1 space-y-4 overflow-y-auto px-5 py-4">
-          <div
+        <div class="flex flex-1 flex-col gap-4 overflow-y-auto px-5 py-4">
+          <Alert
             v-if="isEditMode && isTargetRunning"
-            class="text-ui-label flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-amber-500"
+            class="border-warning/40 bg-warning/10 text-warning"
           >
-            <AlertTriangle class="mt-0.5 size-4 shrink-0" />
-            <span>{{ $t('browsers.form_running_warning') }}</span>
-          </div>
+            <AlertTriangle />
+            <AlertDescription>
+              {{ $t('browsers.form_running_warning') }}
+            </AlertDescription>
+          </Alert>
 
-          <div class="border-border/70 space-y-3 rounded-lg border p-3.5">
+          <FieldGroup class="border-border/70 gap-3 rounded-lg border p-3.5">
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div class="flex flex-col gap-1.5">
-                <Label class="text-ui-label">
+              <Field class="gap-1.5">
+                <FieldLabel for="browser-name" class="text-ui-label">
                   {{ $t('browsers.field_name') }}
-                </Label>
+                </FieldLabel>
                 <Input
+                  id="browser-name"
                   v-model="name"
                   class="text-ui-input h-9"
                   placeholder="e.g. Shopee Checkout #1"
                 />
-              </div>
-              <div class="flex flex-col gap-1.5">
-                <Label class="text-ui-label">
+              </Field>
+              <Field class="gap-1.5">
+                <FieldLabel for="browser-id" class="text-ui-label">
                   {{ $t('browsers.field_id') }}
-                </Label>
+                </FieldLabel>
                 <Input
+                  id="browser-id"
                   v-model="customId"
                   class="text-ui-input h-9 font-mono"
                   :disabled="isEditMode"
                   placeholder="auto-generated"
                 />
-              </div>
-              <div class="flex flex-col gap-1.5">
-                <Label class="text-ui-label">
+              </Field>
+              <Field class="gap-1.5">
+                <FieldLabel for="browser-group" class="text-ui-label">
                   {{ $t('browsers.field_group') }}
-                </Label>
+                </FieldLabel>
                 <Input
+                  id="browser-group"
                   v-model="groupName"
                   class="text-ui-input h-9"
                   placeholder="default"
                 />
-              </div>
-              <div class="flex flex-col gap-1.5">
-                <Label class="text-ui-label">
+              </Field>
+              <Field class="gap-1.5">
+                <FieldLabel for="browser-tags" class="text-ui-label">
                   {{ $t('browsers.field_tags') }}
-                </Label>
+                </FieldLabel>
                 <Input
+                  id="browser-tags"
                   v-model="tagsRaw"
                   class="text-ui-input h-9"
                   placeholder="vip, sea, checkout"
                 />
-              </div>
+              </Field>
             </div>
-          </div>
+          </FieldGroup>
 
-          <div class="border-border/70 space-y-3 rounded-lg border p-3.5">
-            <div v-if="store.presets.length > 0" class="flex flex-col gap-1.5">
-              <Label class="text-ui-label">
+          <FieldGroup class="border-border/70 gap-3 rounded-lg border p-3.5">
+            <Field v-if="store.presets.length > 0" class="gap-1.5">
+              <FieldLabel class="text-ui-label">
                 {{ $t('browsers.field_preset') }}
-              </Label>
+              </FieldLabel>
               <Select
                 :model-value="selectedPresetId"
                 @update:model-value="(v) => applyPresetById(String(v))"
@@ -408,25 +436,27 @@ async function submitForm(restartAfterSave = false) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="__none__">
-                    {{ $t('browsers.preset_custom') }}
-                  </SelectItem>
-                  <SelectItem
-                    v-for="preset in store.presets"
-                    :key="preset.id"
-                    :value="preset.id"
-                  >
-                    {{ preset.label }}
-                  </SelectItem>
+                  <SelectGroup>
+                    <SelectItem value="__none__">
+                      {{ $t('browsers.preset_custom') }}
+                    </SelectItem>
+                    <SelectItem
+                      v-for="preset in store.presets"
+                      :key="preset.id"
+                      :value="preset.id"
+                    >
+                      {{ preset.label }}
+                    </SelectItem>
+                  </SelectGroup>
                 </SelectContent>
               </Select>
-            </div>
+            </Field>
 
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div class="flex flex-col gap-1.5">
-                <Label class="text-ui-label">
+              <Field class="gap-1.5">
+                <FieldLabel class="text-ui-label">
                   {{ $t('browsers.field_os') }}
-                </Label>
+                </FieldLabel>
                 <Select
                   :model-value="osPlatform"
                   @update:model-value="
@@ -437,56 +467,63 @@ async function submitForm(restartAfterSave = false) {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="windows">Windows</SelectItem>
-                    <SelectItem value="macos">macOS</SelectItem>
-                    <SelectItem value="linux">Linux</SelectItem>
+                    <SelectGroup>
+                      <SelectItem value="windows">Windows</SelectItem>
+                      <SelectItem value="macos">macOS</SelectItem>
+                      <SelectItem value="linux">Linux</SelectItem>
+                    </SelectGroup>
                   </SelectContent>
                 </Select>
-              </div>
+              </Field>
 
-              <div class="flex flex-col gap-1.5">
-                <Label class="text-ui-label">
+              <Field class="gap-1.5">
+                <FieldLabel class="text-ui-label">
                   {{ $t('browsers.field_cores') }}
-                </Label>
+                </FieldLabel>
                 <Select v-model="hardwareConcurrency">
                   <SelectTrigger class="text-ui-input h-9">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="2">2</SelectItem>
-                    <SelectItem value="4">4</SelectItem>
-                    <SelectItem value="8">8</SelectItem>
-                    <SelectItem value="12">12</SelectItem>
-                    <SelectItem value="16">16</SelectItem>
+                    <SelectGroup>
+                      <SelectItem value="2">2</SelectItem>
+                      <SelectItem value="4">4</SelectItem>
+                      <SelectItem value="8">8</SelectItem>
+                      <SelectItem value="12">12</SelectItem>
+                      <SelectItem value="16">16</SelectItem>
+                    </SelectGroup>
                   </SelectContent>
                 </Select>
-              </div>
+              </Field>
 
-              <div class="flex flex-col gap-1.5">
-                <Label class="text-ui-label">
+              <Field class="gap-1.5">
+                <FieldLabel class="text-ui-label">
                   {{ $t('browsers.field_ram') }}
-                </Label>
+                </FieldLabel>
                 <Select v-model="deviceMemoryGb">
                   <SelectTrigger class="text-ui-input h-9">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="4">4 GB</SelectItem>
-                    <SelectItem value="8">8 GB</SelectItem>
-                    <SelectItem value="16">16 GB</SelectItem>
-                    <SelectItem value="32">32 GB</SelectItem>
+                    <SelectGroup>
+                      <SelectItem value="4">4 GB</SelectItem>
+                      <SelectItem value="8">8 GB</SelectItem>
+                      <SelectItem value="16">16 GB</SelectItem>
+                      <SelectItem value="32">32 GB</SelectItem>
+                    </SelectGroup>
                   </SelectContent>
                 </Select>
-              </div>
+              </Field>
             </div>
 
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div class="flex flex-col gap-1.5 sm:col-span-2">
-                <Label class="text-ui-label">
+              <Field class="gap-1.5 sm:col-span-2">
+                <FieldLabel for="browser-seed" class="text-ui-label">
                   {{ $t('browsers.field_seed') }}
-                </Label>
+                </FieldLabel>
                 <div class="flex items-center gap-2">
                   <Input
+                    id="browser-seed"
                     v-model.number="seed"
                     class="text-ui-input h-9 font-mono"
                     type="number"
@@ -498,101 +535,117 @@ async function submitForm(restartAfterSave = false) {
                     class="h-9 shrink-0 gap-1.5"
                     @click="randomSeed"
                   >
-                    <Dices class="size-3.5" />
+                    <Dices data-icon="inline-start" />
                     <span>{{ $t('browsers.randomize_seed') }}</span>
                   </Button>
                 </div>
-              </div>
+              </Field>
 
-              <div class="flex flex-col gap-1.5">
-                <Label class="text-ui-label">
+              <Field class="gap-1.5">
+                <FieldLabel class="text-ui-label">
                   {{ $t('browsers.field_webrtc') }}
-                </Label>
+                </FieldLabel>
                 <Select v-model="webrtcMode">
                   <SelectTrigger class="text-ui-input h-9">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="proxy_shielded">
-                      Proxy Shielded
-                    </SelectItem>
-                    <SelectItem value="disabled">Disabled</SelectItem>
-                    <SelectItem value="default">Default</SelectItem>
+                    <SelectGroup>
+                      <SelectItem value="proxy_shielded">
+                        Proxy Shielded
+                      </SelectItem>
+                      <SelectItem value="disabled">Disabled</SelectItem>
+                      <SelectItem value="default">Default</SelectItem>
+                    </SelectGroup>
                   </SelectContent>
                 </Select>
-              </div>
+              </Field>
 
-              <div class="flex flex-col gap-1.5">
-                <Label class="text-ui-label">
+              <Field class="gap-1.5">
+                <FieldLabel for="browser-res-w" class="text-ui-label">
                   {{ $t('browsers.field_resolution') }}
-                </Label>
+                </FieldLabel>
                 <div class="flex items-center gap-1.5">
-                  <Input v-model="screenWidth" class="text-ui-input h-9" />
+                  <Input
+                    id="browser-res-w"
+                    v-model="screenWidth"
+                    class="text-ui-input h-9"
+                  />
                   <span class="text-muted-foreground text-ui-label">x</span>
-                  <Input v-model="screenHeight" class="text-ui-input h-9" />
+                  <Input
+                    id="browser-res-h"
+                    v-model="screenHeight"
+                    class="text-ui-input h-9"
+                  />
                 </div>
-              </div>
+              </Field>
 
-              <div class="flex flex-col gap-1.5">
-                <Label class="text-ui-label">
+              <Field class="gap-1.5">
+                <FieldLabel for="browser-tz" class="text-ui-label">
                   {{ $t('browsers.field_timezone') }}
-                </Label>
+                </FieldLabel>
                 <Input
+                  id="browser-tz"
                   v-model="timezone"
                   class="text-ui-input h-9"
                   placeholder="Asia/Ho_Chi_Minh"
                 />
-              </div>
+              </Field>
 
-              <div class="flex flex-col gap-1.5">
-                <Label class="text-ui-label">
+              <Field class="gap-1.5">
+                <FieldLabel for="browser-lang" class="text-ui-label">
                   {{ $t('browsers.field_lang') }}
-                </Label>
+                </FieldLabel>
                 <Input
+                  id="browser-lang"
                   v-model="lang"
                   class="text-ui-input h-9"
                   placeholder="en-US"
                 />
-              </div>
+              </Field>
             </div>
-          </div>
+          </FieldGroup>
 
-          <div class="border-border/70 space-y-3 rounded-lg border p-3.5">
-            <div
-              v-if="proxiesStore.items.length > 0"
-              class="flex flex-col gap-1.5"
-            >
-              <Label class="text-ui-label">
+          <FieldGroup class="border-border/70 gap-3 rounded-lg border p-3.5">
+            <Field v-if="proxiesStore.items.length > 0" class="gap-1.5">
+              <FieldLabel class="text-ui-label">
                 {{ $t('browsers.field_proxy_pool') }}
-              </Label>
-              <Select v-model="proxyId">
+              </FieldLabel>
+              <Select
+                :model-value="proxyId"
+                @update:model-value="handleProxyPoolChange"
+              >
                 <SelectTrigger class="text-ui-input h-9">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="__custom__">
-                    {{ $t('browsers.proxy_pool_custom') }}
-                  </SelectItem>
-                  <SelectItem
-                    v-for="px in proxiesStore.items"
-                    :key="px.id"
-                    :value="px.id"
-                  >
-                    {{ px.name || px.host }} ({{ px.displayUri }})
-                  </SelectItem>
+                  <SelectGroup>
+                    <SelectItem value="__custom__">
+                      {{ $t('browsers.proxy_pool_custom') }}
+                    </SelectItem>
+                    <SelectItem
+                      v-for="px in proxiesStore.items"
+                      :key="px.id"
+                      :value="px.id"
+                    >
+                      {{ px.name || px.host }} ({{ px.displayUri }})
+                    </SelectItem>
+                  </SelectGroup>
                 </SelectContent>
               </Select>
-            </div>
+            </Field>
 
-            <div class="flex flex-col gap-1.5">
-              <Label class="text-ui-label">
+            <Field class="gap-1.5">
+              <FieldLabel for="browser-proxy" class="text-ui-label">
                 {{ $t('browsers.field_proxy') }}
-              </Label>
+              </FieldLabel>
               <div class="flex items-center gap-2">
                 <Input
-                  v-model="proxy"
+                  id="browser-proxy"
+                  :model-value="proxy"
                   class="text-ui-input h-9 font-mono"
                   placeholder="socks5://127.0.0.1:1080 or http://user:pass@host:8080"
+                  @update:model-value="handleCustomProxyInput"
                 />
                 <Button
                   type="button"
@@ -602,8 +655,8 @@ async function submitForm(restartAfterSave = false) {
                   :disabled="probing || !proxy.trim()"
                   @click="handleProbeProxy"
                 >
-                  <Loader2 v-if="probing" class="size-3.5 animate-spin" />
-                  <Wifi v-else class="size-3.5" />
+                  <Loader2 v-if="probing" data-icon="inline-start" class="animate-spin" />
+                  <Wifi v-else data-icon="inline-start" />
                   <span>{{ $t('browsers.test_proxy_btn') }}</span>
                 </Button>
               </div>
@@ -612,7 +665,7 @@ async function submitForm(restartAfterSave = false) {
                   variant="outline"
                   :class="
                     probeResult.alive
-                      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-500'
+                      ? 'border-success/30 bg-success/10 text-success'
                       : 'border-destructive/30 bg-destructive/10 text-destructive'
                   "
                 >
@@ -628,30 +681,32 @@ async function submitForm(restartAfterSave = false) {
                   }}
                 </Badge>
               </div>
-            </div>
+            </Field>
 
-            <div class="flex flex-col gap-1.5">
-              <Label class="text-ui-label">
+            <Field class="gap-1.5">
+              <FieldLabel for="browser-ua" class="text-ui-label">
                 {{ $t('browsers.field_ua') }}
-              </Label>
+              </FieldLabel>
               <Input
+                id="browser-ua"
                 v-model="userAgent"
                 class="text-ui-input h-9"
                 placeholder="Leave blank for automatic Chromium fingerprint UA"
               />
-            </div>
+            </Field>
 
-            <div class="flex flex-col gap-1.5">
-              <Label class="text-ui-label">
+            <Field class="gap-1.5">
+              <FieldLabel for="browser-startup-urls" class="text-ui-label">
                 {{ $t('browsers.field_startup_urls') }}
-              </Label>
+              </FieldLabel>
               <Input
+                id="browser-startup-urls"
                 v-model="startupUrlsRaw"
                 class="text-ui-input h-9 font-mono"
                 placeholder="https://example.com, https://iphey.com"
               />
-            </div>
-          </div>
+            </Field>
+          </FieldGroup>
 
           <p v-if="errorMessage" class="text-ui-label text-destructive">
             {{ errorMessage }}

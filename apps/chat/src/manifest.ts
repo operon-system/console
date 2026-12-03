@@ -25,7 +25,7 @@ export const chatManifest = {
       {
         name: 'ChatIndexRedirect',
         path: 'index',
-        redirect: '/chat',
+        redirect: { name: 'ChatIndex' },
         meta: {
           hideInMenu: true,
           title: t('page.chat.title'),

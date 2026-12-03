@@ -1,17 +1,18 @@
 <script setup lang="ts">
-import type { LayoutType, SelectOption } from '@operon/types';
+import type { SelectOption } from '@operon/types';
 
 import { computed } from 'vue';
 
 import { $t } from '@operon/locales';
 
+import { usePrefField } from '../pref-field';
 import SelectItem from '../select-item.vue';
 
 defineOptions({
   name: 'PreferenceLayout',
 });
 
-const modelValue = defineModel<LayoutType>({ default: 'sidebar-nav' });
+const modelValue = usePrefField('app', 'layout');
 
 const layoutItems = computed((): SelectOption[] => [
   {

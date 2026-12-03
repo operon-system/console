@@ -1,10 +1,22 @@
 <script lang="ts" setup>
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { $t } from '@operon/locales';
+import { useAccessStore } from '@operon/stores';
 
-import { Button, Input, Label, toast } from '@operon-core/shadcn-ui';
+import {
+  Alert,
+  AlertDescription,
+  Button,
+  Field,
+  FieldGroup,
+  FieldLabel,
+  Input,
+  toast,
+} from '@operon-core/shadcn-ui';
+
+import { AlertCircle, Loader2 } from '@lucide/vue';
 
 import { updatePassword } from '#/api/core/auth';
 import { useAsyncAction } from '#/composables';
@@ -13,10 +25,15 @@ import { validateNewPassword } from '#/utils/security';
 defineOptions({ name: 'ResetPassword' });
 
 const router = useRouter();
+const accessStore = useAccessStore();
 const { executeAction, isLoading: loading } = useAsyncAction();
 const recoveryToken = ref('');
 const password = ref('');
 const confirmPassword = ref('');
+
+const hasRecoverySession = computed(() =>
+  Boolean(recoveryToken.value || accessStore.accessToken),
+);
 
 onMounted(() => {
   if (typeof window !== 'undefined') {
@@ -58,51 +75,82 @@ async function handleSubmit() {
       </p>
     </div>
 
-    <form class="flex flex-col gap-5" @submit.prevent="handleSubmit">
-      <div class="flex flex-col gap-2">
-        <Label class="leading-none">
-          {{ $t('authentication.newPassword') }}
-          <span class="text-destructive ml-0.5">*</span>
-        </Label>
-        <Input
-          v-model="password"
-          type="password"
-          autocomplete="new-password"
-          :placeholder="$t('authentication.newPasswordPlaceholder')"
-          class="h-10"
-        />
-      </div>
+    <Alert
+      v-if="!hasRecoverySession"
+      variant="destructive"
+      class="mb-4"
+    >
+      <AlertCircle />
+      <AlertDescription class="flex flex-col gap-2">
+        <span>{{ $t('authentication.passwordResetFailed') }}</span>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          class="w-fit"
+          @click="router.push('/auth/forget-password')"
+        >
+          {{ $t('authentication.forgetPassword') }}
+        </Button>
+      </AlertDescription>
+    </Alert>
 
-      <div class="flex flex-col gap-2">
-        <Label class="leading-none">
-          {{ $t('authentication.confirmPassword') }}
-          <span class="text-destructive ml-0.5">*</span>
-        </Label>
-        <Input
-          v-model="confirmPassword"
-          type="password"
-          autocomplete="new-password"
-          :placeholder="$t('authentication.reenterNewPassword')"
-          class="h-10"
-        />
-      </div>
+    <form @submit.prevent="handleSubmit">
+      <FieldGroup class="gap-5">
+        <Field class="gap-2">
+          <FieldLabel for="reset-new-password" class="leading-none">
+            {{ $t('authentication.newPassword') }}
+            <span class="text-destructive ml-0.5">*</span>
+          </FieldLabel>
+          <Input
+            id="reset-new-password"
+            v-model="password"
+            type="password"
+            autocomplete="new-password"
+            :placeholder="$t('authentication.newPasswordPlaceholder')"
+            class="h-10"
+          />
+        </Field>
 
-      <Button type="submit" :disabled="loading" class="w-full h-10 mt-2">
-        {{
-          loading
-            ? $t('authentication.updatingPassword')
-            : $t('authentication.saveNewPassword')
-        }}
-      </Button>
+        <Field class="gap-2">
+          <FieldLabel for="reset-confirm-password" class="leading-none">
+            {{ $t('authentication.confirmPassword') }}
+            <span class="text-destructive ml-0.5">*</span>
+          </FieldLabel>
+          <Input
+            id="reset-confirm-password"
+            v-model="confirmPassword"
+            type="password"
+            autocomplete="new-password"
+            :placeholder="$t('authentication.reenterNewPassword')"
+            class="h-10"
+          />
+        </Field>
 
-      <Button
-        variant="link"
-        type="button"
-        class="w-full mt-2"
-        @click="router.push('/auth/login')"
-      >
-        {{ $t('authentication.backToLogin') }}
-      </Button>
+        <Button type="submit" :disabled="loading" class="w-full h-10 mt-2">
+          <Loader2
+            v-if="loading"
+            data-icon="inline-start"
+            class="animate-spin"
+          />
+          <span>
+            {{
+              loading
+                ? $t('authentication.updatingPassword')
+                : $t('authentication.saveNewPassword')
+            }}
+          </span>
+        </Button>
+
+        <Button
+          variant="link"
+          type="button"
+          class="w-full"
+          @click="router.push('/auth/login')"
+        >
+          {{ $t('authentication.backToLogin') }}
+        </Button>
+      </FieldGroup>
     </form>
   </div>
 </template>

@@ -164,6 +164,10 @@ export function useChatWorkspaceState() {
 
   function deleteThread(id: string) {
     const remaining = threads.value.filter((t) => t.id !== id);
+    if (id in checkpointsByThread.value) {
+      const { [id]: _removed, ...restCheckpoints } = checkpointsByThread.value;
+      checkpointsByThread.value = restCheckpoints;
+    }
     try {
       localStorage.removeItem(`operon-ai:${id}`);
     } catch {
