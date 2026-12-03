@@ -428,14 +428,6 @@
     @apply z-2147483646;
   }
 
-  html.dark::view-transition-old(root) {
-    @apply z-2147483646;
-  }
-
-  html.dark::view-transition-new(root) {
-    @apply z-1;
-  }
-
   input::placeholder,
   textarea::placeholder {
     @apply opacity-100;
