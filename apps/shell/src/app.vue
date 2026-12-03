@@ -2,7 +2,7 @@
 import { onBeforeUnmount, onMounted, provide, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { KERNEL_INJECTION_KEY } from '@operon/kernel';
+import { KERNEL_INJECTION_KEY, useDaemonHeartbeat } from '@operon/kernel';
 import { usePreferences } from '@operon/preferences';
 import { useAccessStore } from '@operon/stores';
 
@@ -16,7 +16,6 @@ import {
 } from '#/adapter/desktop';
 import { initDesktopUpdaterTrayListener } from '#/adapter/desktop/updater';
 import { useAppUpdater } from '#/composables/use-app-updater';
-import { useDaemonConnection } from '#/composables/use-daemon-connection';
 import { useGlobalShortcuts } from '#/composables/use-global-shortcuts';
 import { createHostKernel } from '#/kernel/host-kernel';
 import DesktopShell from '#/layouts/widgets/desktop-shell.vue';
@@ -37,7 +36,7 @@ provide(KERNEL_INJECTION_KEY, hostKernel);
 const { isDark } = usePreferences();
 const accessStore = useAccessStore();
 const isDesktop = isTauriEnvironment();
-const { daemon } = useDaemonConnection();
+const daemon = useDaemonHeartbeat({ intervalMs: 8000 });
 
 const hasConnectedInSession = ref(false);
 

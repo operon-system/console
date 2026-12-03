@@ -1,4 +1,6 @@
-import type { OperonEvent } from '@operon/sdk';
+import type { AuthTokenProvider, OperonEvent } from '@operon/sdk';
+
+import { subscribeOperonEvents } from '@operon/sdk';
 
 export type DaemonSseStatus = 'connecting' | 'error' | 'open';
 
@@ -10,18 +12,18 @@ export interface DaemonEventListener {
 
 interface DaemonSseHub {
   listeners: Set<DaemonEventListener>;
-  source: EventSource | null;
   status: DaemonSseStatus;
+  stop: (() => void) | null;
 }
 
-let cachedTokenResolver: (() => string | undefined) | null = null;
+let cachedTokenResolver: AuthTokenProvider | null = null;
 
 /**
- * Registers a synchronous reader for the loopback bearer token so shared browser
- * `EventSource` subscriptions can authenticate via `?token=...`.
+ * Registers a token reader for the loopback bearer token so shared daemon
+ * SSE subscriptions authenticate via the `Authorization: Bearer` header.
  */
 export function registerDaemonTokenResolver(
-  resolver: (() => string | undefined) | null,
+  resolver: AuthTokenProvider | null,
 ): void {
   cachedTokenResolver = resolver;
 }
@@ -33,8 +35,8 @@ function getOrCreateHub(port: number): DaemonSseHub {
   if (!hub) {
     hub = {
       listeners: new Set(),
-      source: null,
       status: 'connecting',
+      stop: null,
     };
     daemonSseHubs.set(port, hub);
   }
@@ -42,66 +44,46 @@ function getOrCreateHub(port: number): DaemonSseHub {
 }
 
 function ensureHubSource(port: number, hub: DaemonSseHub) {
-  if (typeof EventSource === 'undefined' || hub.source) return;
-  try {
-    hub.status = 'connecting';
-    const token = cachedTokenResolver?.()?.trim();
-    const qs = token ? `?token=${encodeURIComponent(token)}` : '';
-    const source = new EventSource(
-      `http://127.0.0.1:${port}/api/v1/events${qs}`,
-    );
-
-    source.addEventListener('open', () => {
-      hub.status = 'open';
-      for (const listener of hub.listeners) {
-        listener.onOpen?.();
-      }
-    });
-
-    source.addEventListener('error', () => {
-      const nextStatus: DaemonSseStatus =
-        source.readyState === EventSource.CONNECTING ? 'connecting' : 'error';
-      hub.status = nextStatus;
-      for (const listener of hub.listeners) {
-        listener.onError?.(nextStatus);
-      }
-    });
-
-    source.addEventListener('message', (evt) => {
-      const rawData = String(evt.data);
-      let parsed: OperonEvent;
-      try {
-        const value = JSON.parse(rawData) as unknown;
-        if (!value || typeof value !== 'object') return;
-        parsed = value as OperonEvent;
-      } catch {
-        return;
-      }
-
+  if (typeof fetch === 'undefined' || hub.stop) return;
+  hub.status = 'connecting';
+  hub.stop = subscribeOperonEvents({
+    baseUrl: `http://127.0.0.1:${port}`,
+    token: () =>
+      typeof cachedTokenResolver === 'function'
+        ? cachedTokenResolver()
+        : (cachedTokenResolver ?? undefined),
+    onEvent: (parsed) => {
       if (hub.status !== 'open') {
         hub.status = 'open';
         for (const listener of hub.listeners) {
           listener.onOpen?.();
         }
       }
-
+      const rawData = JSON.stringify(parsed);
       for (const listener of hub.listeners) {
         listener.onEvent?.(parsed, rawData);
       }
-    });
-
-    hub.source = source;
-  } catch {
-    hub.status = 'error';
-    for (const listener of hub.listeners) {
-      listener.onError?.('error');
-    }
-  }
+    },
+    onStatusChange: (nextStatus) => {
+      if (nextStatus === 'closed') return;
+      if (nextStatus === 'open') {
+        hub.status = 'open';
+        for (const listener of hub.listeners) {
+          listener.onOpen?.();
+        }
+        return;
+      }
+      hub.status = nextStatus;
+      for (const listener of hub.listeners) {
+        listener.onError?.(nextStatus);
+      }
+    },
+  });
 }
 
 /**
  * Subscribe to the device-local daemon SSE stream via a single multiplexed
- * `EventSource` connection per port. Avoids browser HTTP/1.1 connection exhaustion.
+ * authenticated fetch stream per port. Avoids browser HTTP/1.1 connection exhaustion.
  */
 export function subscribeDaemonEvents(
   port: number,
@@ -111,15 +93,15 @@ export function subscribeDaemonEvents(
   hub.listeners.add(listener);
   ensureHubSource(port, hub);
 
-  if (hub.source && hub.status === 'open') {
+  if (hub.stop && hub.status === 'open') {
     listener.onOpen?.();
   }
 
   return () => {
     hub.listeners.delete(listener);
     if (hub.listeners.size === 0) {
-      hub.source?.close();
-      hub.source = null;
+      hub.stop?.();
+      hub.stop = null;
       hub.status = 'connecting';
       daemonSseHubs.delete(port);
     }

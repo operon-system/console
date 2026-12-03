@@ -17,6 +17,7 @@ import type {
 import { computed, ref } from 'vue';
 
 import {
+  createKernelDaemonClient,
   isNetworkUnreachableError,
   useKernel,
   useProcessStream,
@@ -24,7 +25,6 @@ import {
 
 import { defineStore } from 'pinia';
 
-import { createCiLogsApi } from '../api/ci-logs';
 import {
   buildSearchMatcher,
   lineMatchesFilter,
@@ -43,7 +43,7 @@ export const ALL_FILTER_VALUE = '__all__';
 
 export const useCiLogsStore = defineStore('operon:ci-logs', () => {
   const kernel = useKernel();
-  const api = createCiLogsApi(kernel.api);
+  const api = createKernelDaemonClient(kernel.api).system.ciLogs;
 
   const logsDir = ref<null | string>(null);
   const rawRuns = ref<CiLogRun[]>([]);
@@ -327,7 +327,7 @@ export const useCiLogsStore = defineStore('operon:ci-logs', () => {
     if (!silent) loading.value = true;
     errorMessage.value = null;
     try {
-      const payload = await api.fetchCiLogs(includeContent);
+      const payload = await api.list({ includeContent });
       logsDir.value = payload.logsDir ?? null;
       runnerAvailable.value = Boolean(payload.runnerAvailable);
       const serverHistory = payload.runsHistory ?? [];
@@ -411,7 +411,7 @@ export const useCiLogsStore = defineStore('operon:ci-logs', () => {
       if (workflows.value.length === 0) {
         await fetchLogs(true, false);
       }
-      const item = await api.fetchCiRunById(runId);
+      const item = await api.get(runId);
       const nextHistory = [...rawRunsHistory.value];
       const histIdx = nextHistory.findIndex((h) => h.runId === item.runId);
       if (histIdx === -1) nextHistory.unshift(item);
@@ -485,7 +485,7 @@ export const useCiLogsStore = defineStore('operon:ci-logs', () => {
     errorMessage.value = null;
     const req = typeof payload === 'string' ? { suite: payload } : payload;
     try {
-      const triggered = await api.triggerCiRun(payload);
+      const triggered = await api.triggerRun(req);
       const suiteLabel = triggered.suite || req.suite || 'all';
       const resolvedWorkflow = req.workflowId
         ? workflowById(req.workflowId)
@@ -609,7 +609,7 @@ export const useCiLogsStore = defineStore('operon:ci-logs', () => {
   async function deleteRun(runId: string): Promise<boolean> {
     errorMessage.value = null;
     try {
-      await api.deleteCiLog(runId);
+      await api.delete(runId);
       rawRunsHistory.value = rawRunsHistory.value.filter(
         (entry) => entry.runId !== runId,
       );
@@ -628,7 +628,7 @@ export const useCiLogsStore = defineStore('operon:ci-logs', () => {
   async function clearAllRuns(): Promise<boolean> {
     errorMessage.value = null;
     try {
-      await api.clearCiLogs();
+      await api.clear();
       rawRunsHistory.value = [];
       rawFiles.value = [];
       rawRuns.value = [];

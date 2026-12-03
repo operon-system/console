@@ -186,9 +186,3 @@ export async function listInstalledPlugins(): Promise<string[]> {
     return [];
   }
 }
-
-export const accessApi = {
-  clearAccessCache,
-  getEffectiveAccess,
-  listInstalledPlugins,
-};

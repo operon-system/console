@@ -11,12 +11,15 @@ import type {
 
 import { computed, ref, watch } from 'vue';
 
-import { subscribeDaemonEvents, useKernel } from '@operon/kernel';
+import {
+  createKernelDaemonClient,
+  subscribeDaemonEvents,
+  useKernel,
+} from '@operon/kernel';
 
 import { useMutation, useQuery } from '@tanstack/vue-query';
 import { defineStore } from 'pinia';
 
-import { createBrowserApi } from '../api/browsers';
 import { $t } from '../locales';
 import { useBrowserDriversStore } from './browser-drivers';
 import { useProxiesStore } from './proxies';
@@ -41,7 +44,7 @@ const MAX_SSE_EVENTS = 100;
 
 export const useBrowsersStore = defineStore('browsers:profiles', () => {
   const kernel = useKernel();
-  const api = createBrowserApi(kernel.api);
+  const api = createKernelDaemonClient(kernel.api).browsers;
   const driversStore = useBrowserDriversStore();
   const proxiesStore = useProxiesStore();
   const queryClient = getBrowsersQueryClient();
@@ -401,7 +404,7 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
   const batchDeleteMutation = useMutation(
     {
       mutationFn: ({ force, ids }: { force: boolean; ids: string[] }) =>
-        api.batchDelete(ids, force),
+        api.batchDelete({ force, ids }),
       onSuccess: async () => {
         await fetchBrowsers(true);
       },
@@ -412,7 +415,7 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
   const importCsvMutation = useMutation(
     {
       mutationFn: (csvString: string) =>
-        api.importCsv(csvString, activeWorkspaceId.value),
+        api.importCsv({ csvString, workspaceId: activeWorkspaceId.value }),
       onSuccess: async (res) => {
         if (res.imported > 0) {
           await fetchBrowsers(true);

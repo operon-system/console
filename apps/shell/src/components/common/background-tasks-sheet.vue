@@ -4,6 +4,7 @@ import type { ProcessSummary } from '@operon/kernel';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
+import { useAsyncAction } from '@operon/common-ui';
 import { useBackgroundTasks, useDaemonHeartbeat } from '@operon/kernel';
 
 import {
@@ -22,7 +23,6 @@ import {
   SheetDescription,
   SheetHeader,
   SheetTitle,
-  toast,
 } from '@operon-core/shadcn-ui';
 
 import {
@@ -47,6 +47,7 @@ defineOptions({ name: 'BackgroundTasksSheet' });
 const router = useRouter();
 const daemon = useDaemonHeartbeat({ autoStart: false });
 const tasks = useBackgroundTasks({ autoStart: false });
+const { executeAction } = useAsyncAction();
 
 const nowMs = ref(Date.now());
 let ticker: null | ReturnType<typeof setInterval> = null;
@@ -120,42 +121,38 @@ function inspectProcess(proc: ProcessSummary) {
 }
 
 async function handleKillProcess(proc: ProcessSummary) {
-  const res = await tasks.killProcess(proc.runId);
-  if (res) {
-    toast.info(
-      proc.pid
-        ? $t('page.backgroundTasks.killedWithPid', {
-            label: proc.label,
-            pid: proc.pid,
-          })
-        : $t('page.backgroundTasks.killedLabel', { label: proc.label }),
-    );
-  } else {
-    toast.error(tasks.error.value || $t('page.backgroundTasks.killFailed'));
-  }
+  await executeAction(() => tasks.killProcess(proc.runId), {
+    errorFallback: $t('page.backgroundTasks.killFailed'),
+    success: proc.pid
+      ? $t('page.backgroundTasks.killedWithPid', {
+          label: proc.label,
+          pid: proc.pid,
+        })
+      : $t('page.backgroundTasks.killedLabel', { label: proc.label }),
+    tracking: { action: 'killProcess', view: 'BackgroundTasksSheet' },
+  });
 }
 
 async function handleRemoveProcess(proc: ProcessSummary) {
-  const res = await tasks.killProcess(proc.runId);
-  if (!res) {
-    toast.error(tasks.error.value || $t('page.backgroundTasks.clearFailed'));
-  }
+  await executeAction(() => tasks.killProcess(proc.runId), {
+    errorFallback: $t('page.backgroundTasks.clearFailed'),
+    tracking: { action: 'removeProcess', view: 'BackgroundTasksSheet' },
+  });
 }
 
 async function handleClearFinished() {
-  const ok = await tasks.clearFinished();
-  if (!ok) {
-    toast.error(tasks.error.value || $t('page.backgroundTasks.clearFailed'));
-  }
+  await executeAction(() => tasks.clearFinished(), {
+    errorFallback: $t('page.backgroundTasks.clearFailed'),
+    tracking: { action: 'clearFinished', view: 'BackgroundTasksSheet' },
+  });
 }
 
 async function handleKillBrowsers() {
-  const ok = await tasks.killAllBrowsers();
-  if (ok) {
-    toast.info($t('page.backgroundTasks.browsersKilled'));
-  } else {
-    toast.error(tasks.error.value || $t('page.backgroundTasks.killFailed'));
-  }
+  await executeAction(() => tasks.killAllBrowsers(), {
+    errorFallback: $t('page.backgroundTasks.killFailed'),
+    success: $t('page.backgroundTasks.browsersKilled'),
+    tracking: { action: 'killAllBrowsers', view: 'BackgroundTasksSheet' },
+  });
 }
 </script>
 

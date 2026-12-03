@@ -61,20 +61,9 @@ export function mapRawPlugin(raw: Record<string, unknown>): SystemPlugin {
  * Fetches platform system plugins from public.system_plugins (used for Analytics KPIs).
  */
 export async function listSystemPlugins(): Promise<SystemPlugin[]> {
-  try {
-    const data = await supabaseRequest<Record<string, unknown>[]>(
-      '/rest/v1/system_plugins?select=*&order=installed_at.asc',
-    );
-    if (!Array.isArray(data)) return [];
-    return data.map((row) => mapRawPlugin(row));
-  } catch (error: unknown) {
-    const err = error as { isAuthError?: boolean; message?: string };
-    if (!err?.isAuthError) {
-      console.error(
-        '[System] Failed to load system plugins:',
-        err?.message || err,
-      );
-    }
-    return [];
-  }
+  const data = await supabaseRequest<Record<string, unknown>[]>(
+    '/rest/v1/system_plugins?select=*&order=installed_at.asc',
+  );
+  if (!Array.isArray(data)) return [];
+  return data.map((row) => mapRawPlugin(row));
 }

@@ -9,6 +9,7 @@ import { getEffectiveAccess } from './access';
 import {
   getSupabaseConfig,
   isJwtTokenExpired,
+  supabaseRequest,
   tryRefreshSupabaseToken,
 } from './supabase-client';
 
@@ -30,56 +31,6 @@ export namespace AuthApi {
     data: string;
     status: number;
   }
-}
-
-interface AuthFetchOptions {
-  body?: Record<string, unknown>;
-  errorContext: Record<string, unknown>;
-  fallbackError: string;
-  method?: 'POST' | 'PUT';
-  token?: string;
-}
-
-async function authFetchJson<T = Record<string, any>>(
-  path: string,
-  options: AuthFetchOptions,
-): Promise<T> {
-  const { anonKey, supabaseUrl } = getSupabaseConfig();
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-    apikey: anonKey,
-  };
-  if (options.token) {
-    headers.Authorization = `Bearer ${options.token}`;
-  }
-
-  const response = await fetch(`${supabaseUrl}${path}`, {
-    method: options.method ?? 'POST',
-    headers,
-    body: options.body ? JSON.stringify(options.body) : undefined,
-  });
-
-  const resJson = (await response.json().catch(() => ({}))) as Record<
-    string,
-    any
-  >;
-
-  if (!response.ok) {
-    const errorMsg =
-      resJson.msg ||
-      resJson.error_description ||
-      resJson.message ||
-      options.fallbackError;
-    const err = new Error(errorMsg);
-    captureError(err, {
-      ...options.errorContext,
-      errorCode: resJson.error_code || resJson.code,
-      status: response.status,
-    });
-    throw err;
-  }
-
-  return resJson as T;
 }
 
 async function verifyTurnstileToken(captchaToken: string) {
@@ -124,13 +75,14 @@ export async function login(
     reqBody.gotrue_meta_security = { captcha_token: captchaToken };
   }
 
-  const resJson = await authFetchJson<{
+  const resJson = await supabaseRequest<{
     access_token: string;
     refresh_token?: string;
   }>('/auth/v1/token?grant_type=password', {
-    body: reqBody,
-    errorContext: { action: 'login' },
-    fallbackError: $t('authentication.passwordErrorTip'),
+    body: JSON.stringify(reqBody),
+    errorFallback: $t('authentication.passwordErrorTip'),
+    method: 'POST',
+    skipAuth: true,
   });
 
   return {
@@ -190,13 +142,14 @@ export async function getAccessCodes(): Promise<string[]> {
  */
 export async function resetPassword(email: string): Promise<void> {
   const trimmedEmail = email.trim();
-  await authFetchJson('/auth/v1/recover', {
-    body: {
+  await supabaseRequest('/auth/v1/recover', {
+    body: JSON.stringify({
       email: trimmedEmail,
       redirect_to: `${window.location.origin}/auth/reset-password`,
-    },
-    errorContext: { action: 'resetPassword' },
-    fallbackError: $t('authentication.resetLinkFailed'),
+    }),
+    errorFallback: $t('authentication.resetLinkFailed'),
+    method: 'POST',
+    skipAuth: true,
   });
 }
 
@@ -214,12 +167,11 @@ export async function updatePassword(
     throw new Error('No active session or recovery token found');
   }
 
-  await authFetchJson('/auth/v1/user', {
-    body: { password },
-    errorContext: { action: 'updatePassword' },
-    fallbackError: $t('authentication.passwordResetFailed'),
+  await supabaseRequest('/auth/v1/user', {
+    authToken: token,
+    body: JSON.stringify({ password }),
+    errorFallback: $t('authentication.passwordResetFailed'),
     method: 'PUT',
-    token,
   });
 }
 
@@ -231,7 +183,7 @@ export async function updatePassword(
 export async function loginWithGitHub(redirectTo?: string): Promise<void> {
   const { supabaseUrl } = getSupabaseConfig();
   const desktop = isTauriEnvironment();
-  const defaultDevPort = import.meta.env.VITE_PORT || '5666';
+  const defaultDevPort = import.meta.env.VITE_PORT || '5320';
   const baseCallback =
     import.meta.env.VITE_AUTH_CALLBACK_URL ||
     (typeof window !== 'undefined' && window.location?.origin
@@ -256,13 +208,3 @@ export async function loginWithGitHub(redirectTo?: string): Promise<void> {
 
   window.location.href = authUrl;
 }
-
-export const authApi = {
-  getAccessCodes,
-  login,
-  loginWithGitHub,
-  logout,
-  refreshToken,
-  resetPassword,
-  updatePassword,
-};

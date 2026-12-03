@@ -59,23 +59,22 @@ export async function getCurrentUser(): Promise<UserInfo> {
  */
 export async function updateUserProfile(
   data: UpdateUserProfileInput,
-): Promise<UserInfo> {
+): Promise<void> {
   const payload: { data: Record<string, any> } = { data: {} };
   if (data.full_name) payload.data.full_name = data.full_name;
   if (data.avatar_url) payload.data.avatar_url = data.avatar_url;
   if (data.introduction) payload.data.introduction = data.introduction;
 
   // 1. Update GoTrue auth metadata
-  await supabaseRequest('/auth/v1/user', {
+  const updatedUser = await supabaseRequest<{ id?: string }>('/auth/v1/user', {
     body: JSON.stringify(payload),
     method: 'PUT',
   });
 
   // 2. Update public.profiles if exists
-  const userInfo = await getCurrentUser();
-  if (userInfo.userId) {
+  if (updatedUser?.id) {
     await supabaseRequest(
-      `/rest/v1/profiles?id=eq.${encodeURIComponent(userInfo.userId)}`,
+      `/rest/v1/profiles?id=eq.${encodeURIComponent(updatedUser.id)}`,
       {
         body: JSON.stringify({
           avatar_url: data.avatar_url,
@@ -83,10 +82,8 @@ export async function updateUserProfile(
         }),
         method: 'PATCH',
       },
-    ).catch(() => {});
+    );
   }
-
-  return userInfo;
 }
 
 /**
@@ -98,9 +95,3 @@ export async function updateUserPassword(newPassword: string): Promise<void> {
     method: 'PUT',
   });
 }
-
-export const userApi = {
-  getCurrent: getCurrentUser,
-  updatePassword: updateUserPassword,
-  updateProfile: updateUserProfile,
-};

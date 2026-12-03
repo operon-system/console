@@ -21,11 +21,7 @@ import { useNotificationStore } from '#/store/notification';
 import { useWorkspaceStore } from '#/store/workspace';
 import { captureError } from '#/utils/bugsink';
 
-import {
-  getCachedDaemonToken,
-  getDaemonToken,
-  refreshDaemonToken,
-} from './daemon-token';
+import { getDaemonToken, refreshDaemonToken } from './daemon-token';
 
 const DEFAULT_LOCAL_WORKSPACE_ID = 'local-default';
 
@@ -65,7 +61,7 @@ export function createHostKernel(router?: Router): KernelContext {
   });
 
   const daemonPort = 8765;
-  registerDaemonTokenResolver(getCachedDaemonToken);
+  registerDaemonTokenResolver(getDaemonToken);
   void getDaemonToken();
 
   const api = {

@@ -5,8 +5,7 @@ import type { KernelApiContext } from './types';
 
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
-import { createDaemonEndpointFetch, createOperonClient } from '@operon/sdk';
-
+import { createKernelDaemonClient } from './client';
 import { subscribeDaemonEvents } from './daemon-events';
 import { getDaemonStatus, isNetworkUnreachableError } from './heartbeat';
 import { useKernel } from './tokens';
@@ -18,10 +17,7 @@ type BackgroundMonitor = ReturnType<typeof createBackgroundMonitor>;
 const backgroundMonitors = new Map<number, BackgroundMonitor>();
 
 function createBackgroundMonitor(api: KernelApiContext) {
-  const sdk = createOperonClient({
-    baseUrl: `http://127.0.0.1:${api.daemonPort}`,
-    fetch: createDaemonEndpointFetch(api.localDaemonFetch),
-  });
+  const sdk = createKernelDaemonClient(api);
   const drawerOpen = ref(false);
   const processes = ref<ProcessSummary[]>([]);
   const metrics = ref<null | SystemMetricsSummary>(null);
@@ -112,7 +108,7 @@ function createBackgroundMonitor(api: KernelApiContext) {
     }
   }
 
-  watch(
+  const stopStatusWatch = watch(
     () => getDaemonStatus(api.daemonPort),
     (status, prevStatus) => {
       if (subscribers === 0) return;
@@ -129,6 +125,8 @@ function createBackgroundMonitor(api: KernelApiContext) {
     subscribers = Math.max(0, subscribers - 1);
     if (subscribers === 0) {
       disconnect();
+      stopStatusWatch();
+      backgroundMonitors.delete(api.daemonPort);
     }
   }
 
@@ -152,10 +150,6 @@ function createBackgroundMonitor(api: KernelApiContext) {
         }, 250);
       }
       return stopped;
-    } catch (error) {
-      lastError.value =
-        error instanceof Error ? error.message : 'Failed to kill process';
-      return null;
     } finally {
       killingId.value = null;
     }
@@ -168,10 +162,6 @@ function createBackgroundMonitor(api: KernelApiContext) {
       await sdk.system.clearProcesses();
       processes.value = processes.value.filter((p) => p.status === 'running');
       return true;
-    } catch (error) {
-      lastError.value =
-        error instanceof Error ? error.message : 'Failed to clear processes';
-      return false;
     } finally {
       loading.value = false;
     }
@@ -184,12 +174,6 @@ function createBackgroundMonitor(api: KernelApiContext) {
       await sdk.browsers.killAllSessions();
       await refresh(true);
       return true;
-    } catch (error) {
-      lastError.value =
-        error instanceof Error
-          ? error.message
-          : 'Failed to kill browser sessions';
-      return false;
     } finally {
       killingBrowsers.value = false;
     }

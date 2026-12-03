@@ -1,67 +1,66 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { subscribeDaemonEvents } from '../daemon-events';
+import {
+  registerDaemonTokenResolver,
+  subscribeDaemonEvents,
+} from '../daemon-events';
 
 describe('subscribeDaemonEvents shared SSE hub', () => {
   afterEach(() => {
+    registerDaemonTokenResolver(null);
     vi.unstubAllGlobals();
   });
 
-  it('multiplexes multiple subscribers over one EventSource per port and closes only when empty', () => {
-    const instances: FakeEventSource[] = [];
+  it('multiplexes subscribers over one authenticated fetch SSE stream without query tokens', async () => {
+    const encoder = new TextEncoder();
+    const requestLog: Array<{ auth: null | string; url: string }> = [];
+    let aborted = false;
+    let streamController!: ReadableStreamDefaultController<Uint8Array>;
 
-    class FakeEventSource {
-      static readonly CLOSED = 2;
-      static readonly CONNECTING = 0;
-      static readonly OPEN = 1;
-
-      closed = false;
-      readyState = FakeEventSource.CONNECTING;
-      private readonly handlers = new Map<
-        string,
-        Array<(evt: MessageEvent) => void>
-      >();
-
-      constructor(public readonly url: string) {
-        instances.push(this);
-      }
-
-      addEventListener(type: string, cb: (evt: MessageEvent) => void) {
-        const list = this.handlers.get(type) ?? [];
-        list.push(cb);
-        this.handlers.set(type, list);
-      }
-
-      close() {
-        this.closed = true;
-        this.readyState = FakeEventSource.CLOSED;
-      }
-
-      emit(type: string, data?: string) {
-        const evt = { data: data ?? '' } as MessageEvent;
-        for (const cb of this.handlers.get(type) ?? []) {
-          cb(evt);
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const headers = new Headers(init?.headers);
+      requestLog.push({
+        auth: headers.get('Authorization'),
+        url: String(input),
+      });
+      init?.signal?.addEventListener('abort', () => {
+        aborted = true;
+        try {
+          streamController?.close();
+        } catch {
+          // already closed
         }
-      }
-    }
+      });
 
-    vi.stubGlobal('EventSource', FakeEventSource);
+      const body = new ReadableStream<Uint8Array>({
+        start(controller) {
+          streamController = controller;
+        },
+      });
+      return new Response(body, {
+        headers: { 'Content-Type': 'text/event-stream' },
+        status: 200,
+      });
+    });
+
+    vi.stubGlobal('fetch', fetchMock);
+    registerDaemonTokenResolver(async () => 'ephemeral-boot-token');
 
     const eventsA: string[] = [];
     const eventsB: string[] = [];
+    let openedA = false;
     let openedB = false;
 
     const unsubA = subscribeDaemonEvents(8765, {
       onEvent: (evt) => eventsA.push(evt.type),
+      onOpen: () => {
+        openedA = true;
+      },
     });
 
-    const source = instances[0];
-    if (!source) {
-      throw new Error('Expected FakeEventSource instance');
-    }
-
-    source.readyState = FakeEventSource.OPEN;
-    source.emit('open');
+    await vi.waitFor(() => {
+      expect(openedA).toBe(true);
+    });
 
     const unsubB = subscribeDaemonEvents(8765, {
       onEvent: (evt) => eventsB.push(evt.type),
@@ -70,18 +69,27 @@ describe('subscribeDaemonEvents shared SSE hub', () => {
       },
     });
 
-    expect(instances).toHaveLength(1);
-    expect(source.url).toBe('http://127.0.0.1:8765/api/v1/events');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(requestLog[0]).toEqual({
+      auth: 'Bearer ephemeral-boot-token',
+      url: 'http://127.0.0.1:8765/api/v1/events',
+    });
+    expect(requestLog[0]?.url).not.toContain('token=');
     expect(openedB).toBe(true);
 
-    source.emit('message', JSON.stringify({ type: 'browser_online' }));
-    expect(eventsA).toEqual(['browser_online']);
-    expect(eventsB).toEqual(['browser_online']);
+    streamController.enqueue(
+      encoder.encode('data: {"type":"browser_online"}\n\n'),
+    );
+
+    await vi.waitFor(() => {
+      expect(eventsA).toEqual(['browser_online']);
+      expect(eventsB).toEqual(['browser_online']);
+    });
 
     unsubA();
-    expect(source.closed).toBe(false);
+    expect(aborted).toBe(false);
 
     unsubB();
-    expect(source.closed).toBe(true);
+    expect(aborted).toBe(true);
   });
 });

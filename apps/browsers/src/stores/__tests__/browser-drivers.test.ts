@@ -104,7 +104,7 @@ describe('useBrowserDriversStore', () => {
 
     expect(mockFetch).toHaveBeenCalledWith(
       '/api/v1/browsers/drivers/148.0.7778.215',
-      { method: 'DELETE' },
+      expect.objectContaining({ method: 'DELETE' }),
     );
   });
 });

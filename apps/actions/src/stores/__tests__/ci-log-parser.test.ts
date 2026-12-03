@@ -120,7 +120,10 @@ describe('ci-log-parser & store', () => {
     const store = useCiLogsStore();
     await store.fetchLogs();
 
-    expect(mockFetch).toHaveBeenCalledWith('/api/v1/system/ci-logs');
+    expect(mockFetch).toHaveBeenCalledWith(
+      '/api/v1/system/ci-logs',
+      expect.objectContaining({ method: 'GET' }),
+    );
     expect(store.selectedSuite).toBe('core');
 
     store.selectSuite('console');

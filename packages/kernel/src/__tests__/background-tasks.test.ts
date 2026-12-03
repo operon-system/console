@@ -6,13 +6,23 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useBackgroundTasks } from '../background-tasks';
 import { KERNEL_INJECTION_KEY } from '../tokens';
 
-const { daemonStatusRef, listProcessesMock, metricsMock, subscribeMock } =
-  vi.hoisted(() => ({
-    daemonStatusRef: { value: 'offline' as 'checking' | 'healthy' | 'offline' },
-    listProcessesMock: vi.fn(async () => []),
-    metricsMock: vi.fn(async () => ({ activeRunners: 0 })),
-    subscribeMock: vi.fn(() => vi.fn()),
-  }));
+const {
+  clearProcessesMock,
+  daemonStatusRef,
+  killAllSessionsMock,
+  listProcessesMock,
+  metricsMock,
+  stopProcessMock,
+  subscribeMock,
+} = vi.hoisted(() => ({
+  clearProcessesMock: vi.fn(),
+  daemonStatusRef: { value: 'offline' as 'checking' | 'healthy' | 'offline' },
+  killAllSessionsMock: vi.fn(),
+  listProcessesMock: vi.fn(async () => []),
+  metricsMock: vi.fn(async () => ({ activeRunners: 0 })),
+  stopProcessMock: vi.fn(),
+  subscribeMock: vi.fn(() => vi.fn()),
+}));
 const statusRef = ref<'checking' | 'healthy' | 'offline'>(
   daemonStatusRef.value,
 );
@@ -29,12 +39,12 @@ vi.mock('../heartbeat', () => ({
 vi.mock('@operon/sdk', () => ({
   createDaemonEndpointFetch: () => vi.fn(),
   createOperonClient: () => ({
-    browsers: { killAllSessions: vi.fn() },
+    browsers: { killAllSessions: killAllSessionsMock },
     system: {
-      clearProcesses: vi.fn(),
+      clearProcesses: clearProcessesMock,
       listProcesses: listProcessesMock,
       metrics: metricsMock,
-      stopProcess: vi.fn(),
+      stopProcess: stopProcessMock,
     },
   }),
 }));
@@ -114,5 +124,75 @@ describe('useBackgroundTasks daemon recovery', () => {
 
     app.unmount();
     expect(monitor.runningCount.value).toBe(0);
+  });
+
+  it('throws explicit errors from killProcess, clearFinished, and killAllBrowsers', async () => {
+    const host = document.createElement('div');
+    document.body.append(host);
+
+    let monitor!: ReturnType<typeof useBackgroundTasks>;
+    const Comp = defineComponent({
+      setup() {
+        monitor = useBackgroundTasks({ autoStart: false });
+        return () => null;
+      },
+    });
+
+    const app = createApp(Comp);
+    app.provide(KERNEL_INJECTION_KEY, {
+      api: {
+        daemonPort: 9877,
+        localDaemonFetch: vi.fn(),
+        supabaseRequest: vi.fn(),
+      },
+      auth: {
+        accessToken: null,
+        hasCloudAuth: false,
+        isSuperadmin: false,
+        roles: ['local_operator'],
+        userId: 'local',
+        workspaceId: 'local-default',
+      },
+      events: {
+        navigate: vi.fn(),
+        notify: vi.fn(),
+        openLoginModal: vi.fn(),
+      },
+      notifications: {
+        getPermission: vi.fn(),
+        platform: 'web',
+        push: vi.fn(),
+        requestPermission: vi.fn(),
+      },
+      workspace: {
+        activeId: 'local-default',
+        activeName: 'Local',
+        activeSlug: 'local',
+        createWorkspace: vi.fn(),
+        deleteWorkspace: vi.fn(),
+        isLoading: false,
+        items: [],
+        refresh: vi.fn(),
+        switchWorkspace: vi.fn(),
+        updateWorkspace: vi.fn(),
+      },
+    } as any);
+    app.mount(host);
+
+    stopProcessMock.mockRejectedValueOnce(new Error('Process stop failed (500)'));
+    clearProcessesMock.mockRejectedValueOnce(new Error('Clear failed (503)'));
+    killAllSessionsMock.mockRejectedValueOnce(new Error('Kill all failed (500)'));
+
+    await expect(monitor.killProcess('run-1')).rejects.toThrow(
+      'Process stop failed (500)',
+    );
+    await expect(monitor.clearFinished()).rejects.toThrow(
+      'Clear failed (503)',
+    );
+    await expect(monitor.killAllBrowsers()).rejects.toThrow(
+      'Kill all failed (500)',
+    );
+
+    app.unmount();
   });
 });

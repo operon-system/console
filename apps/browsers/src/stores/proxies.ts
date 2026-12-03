@@ -2,17 +2,16 @@ import type { CreatePoolProxyInput, PoolProxyRecord } from '../api/proxies';
 
 import { computed, ref } from 'vue';
 
-import { useKernel } from '@operon/kernel';
+import { createKernelDaemonClient, useKernel } from '@operon/kernel';
 
 import { useQuery } from '@tanstack/vue-query';
 import { defineStore } from 'pinia';
 
-import { createProxyApi } from '../api/proxies';
 import { getBrowsersQueryClient } from './query-client';
 
 export const useProxiesStore = defineStore('browsers:proxies', () => {
   const kernel = useKernel();
-  const api = createProxyApi(kernel.api);
+  const api = createKernelDaemonClient(kernel.api).proxies;
   const queryClient = getBrowsersQueryClient();
 
   const mutatingIds = ref<string[]>([]);
@@ -60,11 +59,11 @@ export const useProxiesStore = defineStore('browsers:proxies', () => {
   }
 
   async function batchImport(rawLines: string, defaultProtocol = 'socks5') {
-    const res = await api.batchImport(
-      rawLines,
-      activeWorkspaceId.value,
+    const res = await api.batchImport({
       defaultProtocol,
-    );
+      rawLines,
+      workspaceId: activeWorkspaceId.value,
+    });
     await fetchProxies();
     return res;
   }

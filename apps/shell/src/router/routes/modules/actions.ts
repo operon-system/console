@@ -25,7 +25,6 @@ const routes: RouteRecordRaw[] = [
     redirect: `/actions/${actionsManifest.defaultPath}`,
     children: createRemoteRoute({
       appId: 'actions',
-      devPort: appMeta?.devPort || 5325,
       manifest: actionsManifest,
       t: $t,
     }),

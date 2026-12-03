@@ -1,11 +1,10 @@
 import { computed, ref } from 'vue';
 
-import { useKernel } from '@operon/kernel';
+import { createKernelDaemonClient, useKernel } from '@operon/kernel';
 
 import { useMutation, useQuery } from '@tanstack/vue-query';
 import { defineStore } from 'pinia';
 
-import { createBrowserApi } from '../api/browsers';
 import { $t } from '../locales';
 import { getBrowsersQueryClient } from './query-client';
 
@@ -21,7 +20,7 @@ const DRIVERS_QUERY_KEY = ['browser-drivers'] as const;
 
 export const useBrowserDriversStore = defineStore('browsers:drivers', () => {
   const kernel = useKernel();
-  const api = createBrowserApi(kernel.api);
+  const api = createKernelDaemonClient(kernel.api).browsers.drivers;
   const queryClient = getBrowsersQueryClient();
 
   const driverProgress = ref<Record<string, DriverProgressState>>({});
@@ -29,7 +28,7 @@ export const useBrowserDriversStore = defineStore('browsers:drivers', () => {
   const driversQuery = useQuery(
     {
       enabled: false,
-      queryFn: () => api.listDrivers(),
+      queryFn: () => api.list(),
       queryKey: DRIVERS_QUERY_KEY,
     },
     queryClient,
@@ -77,7 +76,7 @@ export const useBrowserDriversStore = defineStore('browsers:drivers', () => {
             totalBytes: 0,
           },
         };
-        return api.installDriver(version);
+        return api.install(version);
       },
     },
     queryClient,
@@ -85,7 +84,7 @@ export const useBrowserDriversStore = defineStore('browsers:drivers', () => {
 
   const useMutationOp = useMutation(
     {
-      mutationFn: (version: string) => api.useDriver(version),
+      mutationFn: (version: string) => api.use(version),
       onSuccess: async () => {
         await queryClient.invalidateQueries({ queryKey: DRIVERS_QUERY_KEY });
         await driversQuery.refetch();
@@ -96,7 +95,7 @@ export const useBrowserDriversStore = defineStore('browsers:drivers', () => {
 
   const uninstallMutation = useMutation(
     {
-      mutationFn: (version: string) => api.uninstallDriver(version),
+      mutationFn: (version: string) => api.uninstall(version),
       onSuccess: async () => {
         await queryClient.invalidateQueries({ queryKey: DRIVERS_QUERY_KEY });
         await driversQuery.refetch();

@@ -28,7 +28,6 @@ describe('createRemoteRoute', () => {
   it('returns native lazy loader functions for Vue Router and preserves route metadata', async () => {
     const wrappedRoutes = createRemoteRoute({
       appId: 'dummy',
-      devPort: 9999,
       manifest: dummyManifest,
       t: (key) => key,
     });
@@ -51,28 +50,6 @@ describe('createRemoteRoute', () => {
     // Static route without component is preserved as-is
     expect(wrappedRoutes[1]?.name).toBe('DummyStatic');
     expect(wrappedRoutes[1]?.component).toBeUndefined();
-  });
-
-  it('falls back to bundled component when opted-in dev server is offline', async () => {
-    const wrappedRoutes = createRemoteRoute({
-      appId: 'dummy',
-      devPort: 9999,
-      manifest: dummyManifest,
-      t: (key) => key,
-      preferDynamic: true,
-      timeoutMs: 100,
-    });
-
-    const loader = wrappedRoutes[0]?.component as
-      | (() => Promise<unknown>)
-      | undefined;
-    expect(typeof loader).toBe('function');
-    if (!loader) {
-      throw new Error('Lazy route loader is not defined');
-    }
-
-    const resolved = await loader();
-    expect(resolved).toEqual({ default: { name: 'DummyComponent' } });
   });
 
   it('invokes manifest.setupLocales in parallel when lazy route activates', async () => {

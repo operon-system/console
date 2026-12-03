@@ -155,10 +155,12 @@ describe('@operon/sdk client & SSE', () => {
     );
   });
 
-  it('adapts kernel localDaemonFetch into standard fetch without extra init on GET', async () => {
+  it('adapts kernel localDaemonFetch into standard fetch, forwarding AbortSignal without double JSON serialization', async () => {
+    const parseSpy = vi.spyOn(JSON, 'parse');
+    const driversPayload = { activeVersion: '148', releases: [] };
     const invoker = vi.fn(async (endpoint: string) => {
       if (endpoint === '/api/v1/browsers/drivers') {
-        return { activeVersion: '148', releases: [] };
+        return driversPayload;
       }
       return { id: 'p1' };
     });
@@ -168,15 +170,38 @@ describe('@operon/sdk client & SSE', () => {
     });
 
     const drivers = await client.browsers.drivers.list();
-    expect(drivers.activeVersion).toBe('148');
-    expect(invoker).toHaveBeenCalledWith('/api/v1/browsers/drivers');
+    expect(drivers).toBe(driversPayload);
+    expect(parseSpy).not.toHaveBeenCalled();
+    expect(invoker).toHaveBeenCalledWith(
+      '/api/v1/browsers/drivers',
+      expect.objectContaining({
+        method: 'GET',
+        signal: expect.any(AbortSignal),
+      }),
+    );
 
     await client.proxies.create({ host: '127.0.0.1', port: 1080 });
-    expect(invoker).toHaveBeenLastCalledWith('/api/v1/proxies', {
-      body: JSON.stringify({ host: '127.0.0.1', port: 1080 }),
-      headers: { 'Content-Type': 'application/json' },
-      method: 'POST',
+    expect(invoker).toHaveBeenLastCalledWith(
+      '/api/v1/proxies',
+      expect.objectContaining({
+        body: JSON.stringify({ host: '127.0.0.1', port: 1080 }),
+        headers: { 'Content-Type': 'application/json' },
+        method: 'POST',
+        signal: expect.any(AbortSignal),
+      }),
+    );
+
+    const abortController = new AbortController();
+    const pendingInvoker = vi.fn(
+      () => new Promise<never>(() => {}),
+    );
+    const abortClient = createOperonClient({
+      fetch: createDaemonEndpointFetch(pendingInvoker),
     });
+    const healthPromise = abortClient.health(abortController.signal);
+    abortController.abort();
+    await expect(healthPromise).rejects.toMatchObject({ name: 'AbortError' });
+    parseSpy.mockRestore();
   });
 
   it('parses chunked SSE frames, tracks Last-Event-ID on reconnect, and stops cleanly', async () => {

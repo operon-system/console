@@ -68,13 +68,12 @@ describe('system core api & helpers (Host Shell Analytics)', () => {
       expect(plugins[1]?.id).toBe('operon');
     });
 
-    it('should return empty array on failure', async () => {
+    it('should propagate errors explicitly on failure', async () => {
       vi.mocked(supabaseRequest).mockRejectedValueOnce(
         new Error('Network error'),
       );
 
-      const plugins = await listSystemPlugins();
-      expect(plugins).toEqual([]);
+      await expect(listSystemPlugins()).rejects.toThrow('Network error');
     });
   });
 });

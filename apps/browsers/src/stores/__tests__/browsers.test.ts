@@ -99,7 +99,8 @@ describe('useBrowsersStore', () => {
     await store.fetchBrowsers();
 
     expect(mockFetch).toHaveBeenCalledWith(
-      '/api/v1/browsers?workspaceId=local-default&scope=workspace',
+      '/api/v1/browsers?scope=workspace&workspaceId=local-default',
+      expect.objectContaining({ method: 'GET' }),
     );
     expect(store.stats).toEqual({
       direct: 1,
@@ -119,7 +120,8 @@ describe('useBrowsersStore', () => {
 
     expect(store.detailTarget).toBeNull();
     expect(mockFetch).toHaveBeenLastCalledWith(
-      '/api/v1/browsers?workspaceId=workspace-alpha&scope=workspace',
+      '/api/v1/browsers?scope=workspace&workspaceId=workspace-alpha',
+      expect.objectContaining({ method: 'GET' }),
     );
   });
 
@@ -128,14 +130,17 @@ describe('useBrowsersStore', () => {
     await store.fetchBrowsers();
 
     await store.createProfile({ name: 'New Profile' });
-    expect(mockFetch).toHaveBeenCalledWith('/api/v1/browsers', {
-      body: JSON.stringify({
-        name: 'New Profile',
-        workspaceId: 'local-default',
+    expect(mockFetch).toHaveBeenCalledWith(
+      '/api/v1/browsers',
+      expect.objectContaining({
+        body: JSON.stringify({
+          name: 'New Profile',
+          workspaceId: 'local-default',
+        }),
+        headers: { 'Content-Type': 'application/json' },
+        method: 'POST',
       }),
-      headers: { 'Content-Type': 'application/json' },
-      method: 'POST',
-    });
+    );
 
     const patchedRecord = { ...sampleBrowsers[0], name: 'Renamed' };
     mockFetch.mockResolvedValueOnce(patchedRecord);
@@ -146,7 +151,7 @@ describe('useBrowsersStore', () => {
     await store.removeProfile('prf_1', true);
     expect(mockFetch).toHaveBeenLastCalledWith(
       '/api/v1/browsers/prf_1?force=true',
-      { method: 'DELETE' },
+      expect.objectContaining({ method: 'DELETE' }),
     );
     expect(store.items.some((b) => b.id === 'prf_1')).toBe(false);
 
@@ -154,7 +159,7 @@ describe('useBrowsersStore', () => {
     await store.removeProfile('prf_2', false, true);
     expect(mockFetch).toHaveBeenLastCalledWith(
       '/api/v1/browsers/prf_2?force=false&permanent=true',
-      { method: 'DELETE' },
+      expect.objectContaining({ method: 'DELETE' }),
     );
 
     mockFetch.mockResolvedValueOnce({
@@ -168,6 +173,7 @@ describe('useBrowsersStore', () => {
     expect(cookiesRes.format).toBe('json');
     expect(mockFetch).toHaveBeenLastCalledWith(
       '/api/v1/browsers/prf_1/cookies?format=json',
+      expect.objectContaining({ method: 'GET' }),
     );
   });
 
@@ -193,9 +199,10 @@ describe('useBrowsersStore', () => {
 
     mockFetch.mockResolvedValueOnce({ message: 'killed', success: true });
     await store.killAllSessions();
-    expect(mockFetch).toHaveBeenCalledWith('/api/v1/browsers/sessions', {
-      method: 'DELETE',
-    });
+    expect(mockFetch).toHaveBeenCalledWith(
+      '/api/v1/browsers/sessions',
+      expect.objectContaining({ method: 'DELETE' }),
+    );
     expect(store.sseStatus).toBe('connecting');
     expect(store.liveEvents).toHaveLength(1);
     expect(store.liveEvents[0]?.action).toBe('kill_all');

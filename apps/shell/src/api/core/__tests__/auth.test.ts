@@ -19,6 +19,7 @@ vi.mock('../supabase-client', () => ({
     anonKey: 'test-anon-key',
   }),
   isJwtTokenExpired: () => false,
+  supabaseRequest: vi.fn(),
   tryRefreshSupabaseToken: vi.fn(),
 }));
 

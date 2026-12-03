@@ -4,8 +4,7 @@ import type { KernelApiContext } from './types';
 
 import { computed, ref } from 'vue';
 
-import { createDaemonEndpointFetch, createOperonClient } from '@operon/sdk';
-
+import { createKernelDaemonClient } from './client';
 import { subscribeDaemonEvents } from './daemon-events';
 
 export type {
@@ -33,10 +32,7 @@ export function useProcessStream(
   api: KernelApiContext,
   options: ProcessStreamOptions = {},
 ) {
-  const sdk = createOperonClient({
-    baseUrl: `http://127.0.0.1:${api.daemonPort}`,
-    fetch: createDaemonEndpointFetch(api.localDaemonFetch),
-  });
+  const sdk = createKernelDaemonClient(api);
   const batchMs = options.batchMs ?? 60;
 
   const activeRunId = ref<null | string>(null);

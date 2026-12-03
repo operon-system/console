@@ -16,7 +16,6 @@ vi.mock('#/api', () => ({
 }));
 
 vi.mock('#/kernel/daemon-token', () => ({
-  getCachedDaemonToken: vi.fn(() => undefined),
   getDaemonToken: vi.fn(async () => 'test-token'),
   refreshDaemonToken: vi.fn(async () => undefined),
 }));

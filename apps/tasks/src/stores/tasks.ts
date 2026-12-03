@@ -7,11 +7,14 @@ import type { Task, TaskDraft } from '../tasks/data/schema';
 import { computed, ref } from 'vue';
 
 import { toCsvString } from '@operon/common-ui';
-import { subscribeDaemonEvents, useKernel } from '@operon/kernel';
+import {
+  createKernelDaemonClient,
+  subscribeDaemonEvents,
+  useKernel,
+} from '@operon/kernel';
 
 import { defineStore } from 'pinia';
 
-import { createTasksApi } from '../api/tasks';
 import { assignees } from '../tasks/data/data';
 import rawTasks from '../tasks/data/tasks.json';
 
@@ -78,7 +81,7 @@ export const useTasksStore = defineStore('tasks:tasks', () => {
     kernel?.api && typeof kernel.api.localDaemonFetch === 'function'
       ? kernel.api
       : null;
-  const api = daemonApi ? createTasksApi(daemonApi) : null;
+  const api = daemonApi ? createKernelDaemonClient(daemonApi) : null;
 
   const tasks = ref<Task[]>([]);
   const browsers = ref<LinkedBrowserOption[]>([]);
@@ -170,8 +173,11 @@ export const useTasksStore = defineStore('tasks:tasks', () => {
     syncError.value = null;
     try {
       const [taskList, browserList] = await Promise.all([
-        api.list(activeWorkspaceId.value),
-        api.listBrowsers(activeWorkspaceId.value),
+        api.tasks.list(activeWorkspaceId.value),
+        api.browsers.list({
+          scope: 'workspace',
+          workspaceId: activeWorkspaceId.value,
+        }),
       ]);
       tasks.value = Array.isArray(taskList) ? taskList : [];
       browsers.value = Array.isArray(browserList) ? browserList : [];
@@ -203,7 +209,7 @@ export const useTasksStore = defineStore('tasks:tasks', () => {
     if (!api || !isDaemonBacked.value) {
       return createTask(draft);
     }
-    const created = await api.create({
+    const created = await api.tasks.create({
       ...draft,
       workspaceId: activeWorkspaceId.value,
     });
@@ -252,7 +258,7 @@ export const useTasksStore = defineStore('tasks:tasks', () => {
     if (!api || !isDaemonBacked.value) {
       return updateTask(id, patch);
     }
-    const updated = await api.patch(id, patch);
+    const updated = await api.tasks.patch(id, patch);
     tasks.value = tasks.value.map((t) => (t.id === id ? updated : t));
     return updated;
   }
@@ -279,7 +285,7 @@ export const useTasksStore = defineStore('tasks:tasks', () => {
     }
     const source = tasks.value.find((task) => task.id === id);
     if (!source) return undefined;
-    const created = await api.create({
+    const created = await api.tasks.create({
       assignee: source.assignee,
       browserId: source.browserId ?? null,
       favorite: source.favorite,
@@ -351,7 +357,7 @@ export const useTasksStore = defineStore('tasks:tasks', () => {
     if (!api || !isDaemonBacked.value) {
       return bulkUpdate(ids, patch);
     }
-    const { count } = await api.bulkUpdate(ids, patch);
+    const { count } = await api.tasks.bulkUpdate({ ids, ...patch });
     bulkUpdate(ids, patch);
     return count;
   }
@@ -367,7 +373,7 @@ export const useTasksStore = defineStore('tasks:tasks', () => {
     if (!api || !isDaemonBacked.value) {
       return deleteTasks(ids);
     }
-    const { count } = await api.batchDelete(ids);
+    const { count } = await api.tasks.batchDelete(ids);
     deleteTasks(ids);
     return count;
   }

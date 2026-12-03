@@ -133,23 +133,52 @@ export function createDaemonEndpointFetch(
 
     const hasHeaders = Object.keys(headersRecord).length > 0;
     const isPlainGet =
-      method === 'GET' && init?.body === undefined && !hasHeaders;
+      method === 'GET' &&
+      init?.body === undefined &&
+      !hasHeaders &&
+      !init?.signal;
+
+    const invokePromise = isPlainGet
+      ? invoke(endpoint)
+      : invoke(endpoint, {
+          method,
+          ...(init?.body !== undefined ? { body: init.body } : {}),
+          ...(hasHeaders ? { headers: headersRecord } : {}),
+          ...(init?.signal ? { signal: init.signal } : {}),
+        });
 
     let data: unknown;
-    if (isPlainGet) {
-      data = await invoke(endpoint);
+    const signal = init?.signal;
+    if (signal) {
+      data = await new Promise<unknown>((resolve, reject) => {
+        const onAbort = () => {
+          reject(signal.reason ?? new DOMException('Aborted', 'AbortError'));
+        };
+        if (signal.aborted) {
+          onAbort();
+          return;
+        }
+        signal.addEventListener('abort', onAbort, { once: true });
+        invokePromise.then(
+          (val) => {
+            signal.removeEventListener('abort', onAbort);
+            resolve(val);
+          },
+          (err) => {
+            signal.removeEventListener('abort', onAbort);
+            reject(err);
+          },
+        );
+      });
     } else {
-      const forwardInit: RequestInit = { method };
-      if (init?.body !== undefined) {
-        forwardInit.body = init.body;
-      }
-      if (hasHeaders) {
-        forwardInit.headers = headersRecord;
-      }
-      data = await invoke(endpoint, forwardInit);
+      data = await invokePromise;
     }
 
-    return Response.json(data === undefined ? null : data, { status: 200 });
+    return {
+      json: async () => (data === undefined ? null : data),
+      ok: true,
+      status: 200,
+    } as unknown as Response;
   }) as typeof globalThis.fetch;
 }
 

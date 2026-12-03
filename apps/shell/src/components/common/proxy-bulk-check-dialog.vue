@@ -3,8 +3,11 @@ import type { BulkProxyCheckItem, ProxyProtocol } from './proxy-bulk-check';
 
 import { computed, ref, watch } from 'vue';
 
-import { useDaemonHeartbeat, useKernel } from '@operon/kernel';
-import { createDaemonEndpointFetch, createOperonClient } from '@operon/sdk';
+import {
+  createKernelDaemonClient,
+  useDaemonHeartbeat,
+  useKernel,
+} from '@operon/kernel';
 
 import {
   Alert,
@@ -101,10 +104,7 @@ async function handleCheck() {
   checking.value = true;
   filter.value = 'all';
 
-  const client = createOperonClient({
-    baseUrl: `http://127.0.0.1:${kernel.api.daemonPort}`,
-    fetch: createDaemonEndpointFetch(kernel.api.localDaemonFetch),
-  });
+  const client = createKernelDaemonClient(kernel.api);
 
   try {
     await runBulkProxyCheck(

@@ -22,6 +22,10 @@ export { SUPABASE_SCHEMA } from '@operon/constants';
 export interface SupabaseRequestOptions extends KernelRequestOptions {
   _isRetry?: boolean;
   _retryToken?: string;
+  /** Explicit caller token (skips store lookup & automatic refresh/logout). */
+  authToken?: string;
+  /** Fallback message if Supabase JSON error has no descriptive field. */
+  errorFallback?: string;
 }
 
 export interface SupabaseAuthError extends Error {
@@ -89,6 +93,9 @@ async function resolveSupabaseAuthToken(
   accessStore: ReturnType<typeof useAccessStore>,
   options: SupabaseRequestOptions,
 ): Promise<null | string | undefined> {
+  if (options.authToken !== undefined) {
+    return options.authToken;
+  }
   const token = options._retryToken ?? accessStore.accessToken;
   if (!options.skipAuth && token && isJwtTokenExpired(token)) {
     const refreshedToken = await tryRefreshSupabaseToken();
@@ -161,7 +168,11 @@ async function handleSupabaseErrorResponse<T>(
   >;
   const method = options.method || 'GET';
 
-  if (!options.skipAuth && isUnauthorizedResponse(response.status, errorJson)) {
+  if (
+    !options.skipAuth &&
+    options.authToken === undefined &&
+    isUnauthorizedResponse(response.status, errorJson)
+  ) {
     if (!options._isRetry) {
       const latestToken = accessStore.accessToken;
       const refreshedToken =
@@ -190,7 +201,8 @@ async function handleSupabaseErrorResponse<T>(
   const apiError = new KernelApiError(
     extractSupabaseErrorMessage(
       errorJson,
-      $t('authentication.supabaseRequestFailed', { status: response.status }),
+      options.errorFallback ||
+        $t('authentication.supabaseRequestFailed', { status: response.status }),
     ),
     response.status,
     {
@@ -233,6 +245,8 @@ export async function supabaseRequest<T = any>(
   const {
     _isRetry: _,
     _retryToken: __,
+    authToken: _____,
+    errorFallback: ______,
     preferRepresentation: ___,
     schema,
     silent: explicitSilent,

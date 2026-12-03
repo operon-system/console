@@ -140,10 +140,3 @@ export async function deleteWorkspace(id: string): Promise<void> {
     method: 'DELETE',
   });
 }
-
-export const workspacesApi = {
-  create: createWorkspace,
-  delete: deleteWorkspace,
-  list: listWorkspaces,
-  update: updateWorkspace,
-};

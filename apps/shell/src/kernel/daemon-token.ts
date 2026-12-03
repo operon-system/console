@@ -1,5 +1,3 @@
-const STORAGE_KEY = 'operon:daemon-token';
-
 let cachedToken: null | string = null;
 let inflightRead: null | Promise<string | undefined> = null;
 
@@ -11,42 +9,12 @@ function isLoopbackHost(): boolean {
   );
 }
 
-function readStoredToken(): string | undefined {
-  if (typeof localStorage === 'undefined') return undefined;
-  try {
-    const val = localStorage.getItem(STORAGE_KEY)?.trim();
-    return val || undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 export function getCachedDaemonToken(): string | undefined {
-  return cachedToken ?? readStoredToken();
-}
-
-export function setDaemonToken(token: string): void {
-  const clean = token.trim();
-  if (!clean) return;
-  cachedToken = clean;
-  if (typeof localStorage !== 'undefined') {
-    try {
-      localStorage.setItem(STORAGE_KEY, clean);
-    } catch {
-      // ignore storage errors
-    }
-  }
+  return cachedToken ?? undefined;
 }
 
 export function clearDaemonToken(): void {
   cachedToken = null;
-  if (typeof localStorage !== 'undefined') {
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // ignore storage errors
-    }
-  }
 }
 
 async function fetchBridgeToken(): Promise<string | undefined> {
@@ -89,7 +57,7 @@ async function fetchBridgeToken(): Promise<string | undefined> {
 export async function refreshDaemonToken(): Promise<string | undefined> {
   cachedToken = null;
   inflightRead = (async () => {
-    const resolved = (await fetchBridgeToken()) ?? readStoredToken();
+    const resolved = await fetchBridgeToken();
     if (resolved) cachedToken = resolved;
     inflightRead = null;
     return resolved;
@@ -98,8 +66,7 @@ export async function refreshDaemonToken(): Promise<string | undefined> {
 }
 
 export async function getDaemonToken(): Promise<string | undefined> {
-  const existing = getCachedDaemonToken();
-  if (existing) return existing;
+  if (cachedToken) return cachedToken;
   if (inflightRead) return inflightRead;
   return refreshDaemonToken();
 }

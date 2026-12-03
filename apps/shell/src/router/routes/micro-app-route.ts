@@ -49,7 +49,6 @@ export function defineMicroAppRouteModule(
         : {}),
       children: createRemoteRoute({
         appId,
-        devPort: appMeta?.devPort,
         manifest,
         t: $t,
       }),

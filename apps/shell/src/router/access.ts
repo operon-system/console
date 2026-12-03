@@ -10,12 +10,8 @@ import { DEFAULT_HOME_PATH } from '@operon/constants';
 import { preferences } from '@operon/preferences';
 import { useAccessStore, useUserStore } from '@operon/stores';
 
-import { toast } from '@operon-core/shadcn-ui';
-
-import { getAllMenusApi } from '#/api';
 import { listInstalledPlugins } from '#/api/core/access';
 import { BasicLayout, IFrameView } from '#/layouts';
-import { $t } from '#/locales';
 import { getPlatform } from '#/utils/platform';
 
 import { filterRoutesByPlatform } from './platform-gate';
@@ -104,12 +100,6 @@ async function generateAccess(options: GenerateMenuAndRoutesOptions) {
   return await generateAccessible(preferences.app.accessMode, {
     ...options,
     routes: filteredRoutes,
-    fetchMenuListAsync: async () => {
-      toast.loading(`${$t('common.loadingMenu')}...`, {
-        duration: 1500,
-      });
-      return await getAllMenusApi();
-    },
     // Specify component for unauthorized access (403 Forbidden)
     forbiddenComponent,
     // Fallback layout when route.meta.menuVisibleWithForbidden = true

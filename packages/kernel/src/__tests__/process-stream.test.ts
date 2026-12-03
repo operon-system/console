@@ -57,6 +57,7 @@ describe('useProcessStream', () => {
     await stream.attachRun('run-123');
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/v1/system/processes/run-123/output?afterSeq=0',
+      expect.objectContaining({ method: 'GET' }),
     );
     expect(stream.isStreaming.value).toBe(true);
     expect(stream.lines.value.map((l) => l.text)).toEqual([
@@ -107,7 +108,7 @@ describe('useProcessStream', () => {
     await stream.stopProcess();
     expect(fetchMock).toHaveBeenLastCalledWith(
       '/api/v1/system/processes/run-123',
-      { method: 'DELETE' },
+      expect.objectContaining({ method: 'DELETE' }),
     );
 
     stream.handleSsePayload(
