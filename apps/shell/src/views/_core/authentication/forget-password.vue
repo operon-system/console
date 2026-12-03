@@ -4,11 +4,14 @@ import type { Recordable } from '@operon/types';
 
 import { computed } from 'vue';
 
-import { AuthenticationForgetPassword, z } from '@operon/common-ui';
+import {
+  AuthenticationForgetPassword,
+  useAsyncAction,
+  z,
+} from '@operon/common-ui';
 import { $t } from '@operon/locales';
 
 import { resetPassword } from '#/api/core/auth';
-import { useAsyncAction } from '#/composables';
 
 defineOptions({ name: 'ForgetPassword' });
 

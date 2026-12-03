@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
+import { useAsyncAction } from '@operon/common-ui';
 import { $t } from '@operon/locales';
 import { useAccessStore } from '@operon/stores';
 
@@ -19,7 +20,6 @@ import {
 import { AlertCircle, Loader2 } from '@lucide/vue';
 
 import { updatePassword } from '#/api/core/auth';
-import { useAsyncAction } from '#/composables';
 import { validateNewPassword } from '#/utils/security';
 
 defineOptions({ name: 'ResetPassword' });

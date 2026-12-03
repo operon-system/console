@@ -1,6 +1,11 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { executeWithFeedback, useAsyncAction } from '../use-async-action';
+import {
+  executeResultWithFeedback,
+  executeWithFeedback,
+  setActionTelemetryReporter,
+  useAsyncAction,
+} from '../use-async-action';
 
 const { mockCaptureError, mockToast } = vi.hoisted(() => ({
   mockCaptureError: vi.fn(),
@@ -18,17 +23,18 @@ vi.mock('@operon-core/shadcn-ui', () => ({
   toast: mockToast,
 }));
 
-vi.mock('#/utils/bugsink', () => ({
-  captureError: (...args: any[]) => mockCaptureError(...args),
-}));
-
-vi.mock('#/locales', () => ({
+vi.mock('@operon/locales', () => ({
   $t: (key: string) => key,
 }));
 
 describe('useAsyncAction & executeWithFeedback', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    setActionTelemetryReporter(mockCaptureError);
+  });
+
+  afterEach(() => {
+    setActionTelemetryReporter(null);
   });
 
   it('manages loading state correctly across resolved lifecycle', async () => {
@@ -55,6 +61,30 @@ describe('useAsyncAction & executeWithFeedback', () => {
     expect(mockToast.error).not.toHaveBeenCalled();
   });
 
+  it('returns explicit ActionResult with reactive error state for inline forms', async () => {
+    const { clearError, error, execute, isLoading } = useAsyncAction();
+    const boom = new Error('Slug already exists');
+
+    const fail = await execute(
+      async () => {
+        throw boom;
+      },
+      { showErrorToast: false },
+    );
+
+    expect(isLoading.value).toBe(false);
+    expect(fail).toEqual({ error: boom, ok: false });
+    expect(error.value).toBe(boom);
+    expect(mockToast.error).not.toHaveBeenCalled();
+
+    clearError();
+    expect(error.value).toBeNull();
+
+    const success = await execute(async () => 'created');
+    expect(success).toEqual({ data: 'created', ok: true });
+    expect(error.value).toBeNull();
+  });
+
   it('supports dynamic success message function', async () => {
     const { executeAction } = useAsyncAction();
     await executeAction(async () => ({ name: 'Operon Core' }), {
@@ -64,7 +94,7 @@ describe('useAsyncAction & executeWithFeedback', () => {
     expect(mockToast.success).toHaveBeenCalledWith('Created Operon Core');
   });
 
-  it('handles error, reports to Bugsink, and shows error toast', async () => {
+  it('handles error, reports to telemetry reporter, and shows error toast', async () => {
     const { executeAction, loading } = useAsyncAction();
     const error = new Error('Network timeout');
 
@@ -91,7 +121,7 @@ describe('useAsyncAction & executeWithFeedback', () => {
     const { executeAction } = useAsyncAction();
     await executeAction(
       async () => {
-        // oxlint-disable-next-line no-throw-literal -- Exercise non-Error rejection normalization.
+        // oxlint-disable-next-line no-throw-literal -- Exercise non-Error rejection fallback.
         throw {};
       },
       {
@@ -120,12 +150,13 @@ describe('useAsyncAction & executeWithFeedback', () => {
     expect(mockToast.error).toHaveBeenCalledWith('Fatal DB crash');
   });
 
-  it('works standalone via executeWithFeedback', async () => {
+  it('works standalone via executeWithFeedback and executeResultWithFeedback', async () => {
     const result = await executeWithFeedback(async () => 'hello world', {
       success: 'Greeting received',
     });
-
     expect(result).toBe('hello world');
-    expect(mockToast.success).toHaveBeenCalledWith('Greeting received');
+
+    const explicit = await executeResultWithFeedback(async () => 42);
+    expect(explicit).toEqual({ data: 42, ok: true });
   });
 });

@@ -19,7 +19,6 @@ import { openWindow } from '@operon/utils';
 
 import BackgroundTasksSheet from '#/components/common/background-tasks-sheet.vue';
 import DaemonStatusPill from '#/components/common/daemon-status-pill.vue';
-import HttpErrorAlert from '#/components/common/http-error-alert.vue';
 import ShellToolDialogs from '#/components/common/shell-tool-dialogs.vue';
 import WorkspaceSelector from '#/components/common/workspace-selector.vue';
 import { $t } from '#/locales';
@@ -182,9 +181,6 @@ watch(
     @clear-preferences-and-logout="handleLogout"
     @logout="handleLogout"
   >
-    <template #content-top>
-      <HttpErrorAlert />
-    </template>
     <template #workspace-selector="{ collapsed }">
       <WorkspaceSelector :collapsed="Boolean(collapsed)" />
     </template>

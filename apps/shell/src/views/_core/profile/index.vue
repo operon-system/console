@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
+import { useAsyncAction } from '@operon/common-ui';
 import { $t } from '@operon/locales';
 import { useUserStore } from '@operon/stores';
 
@@ -42,7 +43,7 @@ import {
 } from '@lucide/vue';
 
 import { getActiveWorkspaceId, getCurrentUser, updateUserProfile } from '#/api';
-import { useAsyncAction, useClipboard } from '#/composables';
+import { useClipboard } from '#/composables';
 
 import ProfileSecurityTab from './components/profile-security-tab.vue';
 import ProfileWorkspaceTab from './components/profile-workspace-tab.vue';

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 
+import { useAsyncAction } from '@operon/common-ui';
 import { $t } from '@operon/locales';
 
 import {
@@ -19,7 +20,6 @@ import {
 import { CheckCircle2, KeyRound, Lock, ShieldCheck } from '@lucide/vue';
 
 import { updateUserPassword } from '#/api';
-import { useAsyncAction } from '#/composables';
 import { validateNewPassword } from '#/utils/security';
 
 defineOptions({ name: 'ProfileSecurityTab' });

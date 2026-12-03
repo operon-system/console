@@ -23,7 +23,6 @@ import {
 } from '@operon-core/shadcn-ui';
 
 import {
-  Download,
   ListTodo,
   Plus,
 } from '@lucide/vue';
@@ -229,12 +228,11 @@ async function confirmDeleteTasks() {
 }
 
 async function handleReset() {
-  try {
-    await store.syncFromDaemon();
-    kernel.events.notify('info', $t('tasks.toast_reset_synced'));
-  } catch {
-    // Surfaced via centralized HttpErrorAlert
-  }
+  await runWithTaskToast(
+    () => store.syncFromDaemon(),
+    () => ({ message: $t('tasks.toast_reset_synced'), type: 'info' }),
+    'common.error',
+  );
 }
 
 const columns = createTaskColumns(

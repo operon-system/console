@@ -1,6 +1,10 @@
 import type { Router } from 'vue-router';
 
-import type { KernelContext, KernelWorkspaceRecord } from '@operon/kernel';
+import type {
+  DaemonFetchOptions,
+  KernelContext,
+  KernelWorkspaceRecord,
+} from '@operon/kernel';
 
 import type { Workspace } from '#/api/core/workspace';
 
@@ -12,12 +16,10 @@ import { useAccessStore, useUserStore } from '@operon/stores';
 
 import { toast } from '@operon-core/shadcn-ui';
 
-import { getActivePinia } from 'pinia';
-
 import { getActiveWorkspaceId, hasCloudAuth, supabaseRequest } from '#/api';
-import { useHttpErrorStore } from '#/store/http-error';
 import { useNotificationStore } from '#/store/notification';
 import { useWorkspaceStore } from '#/store/workspace';
+import { captureError } from '#/utils/bugsink';
 
 import {
   getCachedDaemonToken,
@@ -70,8 +72,10 @@ export function createHostKernel(router?: Router): KernelContext {
     daemonPort,
     localDaemonFetch: async <T = unknown>(
       endpoint: string,
-      options?: RequestInit,
+      options?: DaemonFetchOptions,
     ) => {
+      const { silent, ...fetchOptions } = options ?? {};
+      const method = fetchOptions.method || 'GET';
       const url = endpoint.startsWith('http')
         ? endpoint
         : `http://127.0.0.1:${daemonPort}${endpoint}`;
@@ -80,16 +84,14 @@ export function createHostKernel(router?: Router): KernelContext {
         const headers = await resolveClientHeaders(
           undefined,
           token,
-          options?.headers,
-          options?.body !== undefined,
+          fetchOptions.headers,
+          fetchOptions.body !== undefined,
         );
         return fetch(url, {
-          ...options,
+          ...fetchOptions,
           ...(headers ? { headers } : {}),
         });
       };
-
-      const httpErrorStore = getActivePinia() ? useHttpErrorStore() : null;
 
       let res: Response;
       try {
@@ -105,19 +107,47 @@ export function createHostKernel(router?: Router): KernelContext {
           error instanceof Error && error.message
             ? error.message
             : 'Local daemon request failed';
-        httpErrorStore?.setError(msg);
-        throw error;
+        const apiError = new KernelApiError(msg, 0, {
+          cause: error,
+          endpoint,
+          method,
+          scope: 'daemon',
+          silent,
+        });
+        if (!silent && !(error instanceof Error && error.name === 'AbortError')) {
+          captureError(apiError, {
+            endpoint,
+            method,
+            phase: 'daemon_network',
+          });
+        }
+        throw apiError;
       }
 
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
         const msg =
           err?.message || err?.error || `Local daemon error: ${res.status}`;
-        httpErrorStore?.setError(msg);
-        throw new KernelApiError(msg, res.status);
+        const apiError = new KernelApiError(msg, res.status, {
+          code: err?.code,
+          details: err?.details,
+          endpoint,
+          method,
+          scope: 'daemon',
+          silent,
+        });
+        if (!silent && res.status >= 500) {
+          captureError(apiError, {
+            code: err?.code,
+            endpoint,
+            method,
+            phase: 'daemon_http',
+            status: res.status,
+          });
+        }
+        throw apiError;
       }
 
-      httpErrorStore?.clearError();
       if (res.status === 204) {
         return undefined as T;
       }

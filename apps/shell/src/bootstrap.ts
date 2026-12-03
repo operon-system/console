@@ -1,6 +1,7 @@
 import { createApp, watchEffect } from 'vue';
 
 import { registerAccessDirective } from '@operon/access';
+import { setActionTelemetryReporter } from '@operon/common-ui';
 import { registerLoadingDirective } from '@operon/common-ui/es/loading';
 import { preferences } from '@operon/preferences';
 import { initStores } from '@operon/stores';
@@ -13,9 +14,15 @@ import { $t, setupI18n } from '#/locales';
 
 import { initComponentAdapter } from './adapter/component';
 import { initSetupOperonForm } from './adapter/form';
+import { initOperonVxeTable } from './adapter/vxe-table';
 import App from './app.vue';
 import { router } from './router';
-import { addBreadcrumb, initBugsink, setBugsinkTag } from './utils/bugsink';
+import {
+  addBreadcrumb,
+  captureError,
+  initBugsink,
+  setBugsinkTag,
+} from './utils/bugsink';
 
 function registerEnvironmentTelemetry(): void {
   if (typeof window === 'undefined') {
@@ -67,6 +74,9 @@ async function bootstrap(namespace: string) {
   // Configure Pinia store before router to ensure active Pinia during navigation guards
   await initStores(app, { namespace });
 
+  // Register vxe-table plugin with shadcn-vue renderers and portal interceptors
+  initOperonVxeTable(app);
+
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: {
@@ -86,6 +96,7 @@ async function bootstrap(namespace: string) {
 
   // Initialize Bugsink (Sentry-compatible) error tracking
   initBugsink(app, router);
+  setActionTelemetryReporter(captureError);
   registerEnvironmentTelemetry();
 
   // Register access control directives

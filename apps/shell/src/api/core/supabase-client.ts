@@ -5,10 +5,6 @@ import { KernelApiError } from '@operon/kernel';
 import { $t } from '@operon/locales';
 import { useAccessStore } from '@operon/stores';
 
-import { getActivePinia } from 'pinia';
-
-import { useHttpErrorStore } from '#/store/http-error';
-
 import { addNetworkBreadcrumb, captureError } from '../../utils/bugsink';
 import { isJwtTokenExpired } from './jwt';
 import {
@@ -190,14 +186,23 @@ async function handleSupabaseErrorResponse<T>(
     );
   }
 
+  const silent = Boolean(options.silent ?? options.suppressErrorCapture);
   const apiError = new KernelApiError(
     extractSupabaseErrorMessage(
       errorJson,
       $t('authentication.supabaseRequestFailed', { status: response.status }),
     ),
     response.status,
+    {
+      code: errorJson.code || errorJson.error_code,
+      details: errorJson.details || errorJson.hint,
+      endpoint: path,
+      method,
+      scope: 'cloud',
+      silent,
+    },
   );
-  if (!options.suppressErrorCapture) {
+  if (!silent) {
     captureError(apiError, {
       errorCode: errorJson.code || errorJson.error_code,
       errorDetails: errorJson.details || errorJson.hint,
@@ -230,10 +235,12 @@ export async function supabaseRequest<T = any>(
     _retryToken: __,
     preferRepresentation: ___,
     schema,
+    silent: explicitSilent,
     skipAuth: ____,
     suppressErrorCapture,
     ...fetchInit
   } = options;
+  const silent = Boolean(explicitSilent ?? suppressErrorCapture);
   const method = fetchInit.method || 'GET';
   const headers = buildSupabaseRequestHeaders(anonKey, options, token);
 
@@ -244,47 +251,36 @@ export async function supabaseRequest<T = any>(
     recordNetworkBreadcrumb(startTime, method, response.status, url);
   } catch (error) {
     recordNetworkBreadcrumb(startTime, method, 0, url);
-    if (!suppressErrorCapture) {
-      if (getActivePinia()) {
-        const msg =
-          error instanceof Error && error.message
-            ? error.message
-            : 'Cloud request failed';
-        useHttpErrorStore().setError(msg);
-      }
-      captureError(error, {
+    const msg =
+      error instanceof Error && error.message
+        ? error.message
+        : 'Cloud request failed';
+    const apiError = new KernelApiError(msg, 0, {
+      cause: error,
+      endpoint: path,
+      method,
+      scope: 'cloud',
+      silent,
+    });
+    if (!silent && !(error instanceof Error && error.name === 'AbortError')) {
+      captureError(apiError, {
         method,
         path,
         phase: 'supabase_network',
         schema: schema || 'public',
       });
     }
-    throw error;
+    throw apiError;
   }
 
   if (!response.ok) {
-    try {
-      return await handleSupabaseErrorResponse<T>(
-        response,
-        path,
-        options,
-        token,
-        accessStore,
-      );
-    } catch (error) {
-      if (!suppressErrorCapture && getActivePinia()) {
-        const msg =
-          error instanceof Error && error.message
-            ? error.message
-            : `Cloud request error: ${response.status}`;
-        useHttpErrorStore().setError(msg);
-      }
-      throw error;
-    }
-  }
-
-  if (getActivePinia()) {
-    useHttpErrorStore().clearError();
+    return handleSupabaseErrorResponse<T>(
+      response,
+      path,
+      options,
+      token,
+      accessStore,
+    );
   }
 
   if (response.status === 204) {

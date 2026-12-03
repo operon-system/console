@@ -21,8 +21,14 @@ export interface KernelAuthContext {
 export interface KernelRequestOptions extends RequestInit {
   preferRepresentation?: boolean;
   schema?: SupabaseSchema;
+  silent?: boolean;
   skipAuth?: boolean;
   suppressErrorCapture?: boolean;
+}
+
+/** Public local daemon request options. */
+export interface DaemonFetchOptions extends RequestInit {
+  silent?: boolean;
 }
 
 export interface KernelApiContext {
@@ -34,7 +40,7 @@ export interface KernelApiContext {
   /** Client for invoking device-local CLI daemon (opn) on port 8765 */
   localDaemonFetch: <T = unknown>(
     endpoint: string,
-    options?: RequestInit,
+    options?: DaemonFetchOptions,
   ) => Promise<T>;
   /** Base URL / port of local daemon (default: 8765) */
   daemonPort: number;
