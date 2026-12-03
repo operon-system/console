@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
+import { Page } from '@operon/common-ui';
 import { useKernel } from '@operon/kernel';
 
 import {
@@ -14,14 +15,7 @@ import {
   EmptyTitle,
 } from '@operon-core/shadcn-ui';
 
-import {
-  CheckCircle2,
-  KeyRound,
-  Puzzle,
-  ScrollText,
-  ShieldCheck,
-  Users,
-} from '@lucide/vue';
+import { CheckCircle2, KeyRound, Puzzle, ScrollText, Users } from '@lucide/vue';
 
 import { $t } from '../locales';
 
@@ -73,25 +67,12 @@ function handleTabChange(
 </script>
 
 <template>
-  <div class="flex flex-col gap-6 p-6">
-    <div
-      class="flex flex-col justify-between gap-4 rounded-xl border border-border bg-card p-6 shadow-sm sm:flex-row sm:items-center"
-    >
-      <div class="flex flex-col gap-1">
-        <div class="flex items-center gap-2">
-          <ShieldCheck class="size-6 text-primary" />
-          <h1 class="text-xl font-bold tracking-tight text-foreground">
-            {{ $t('system.title') }}
-          </h1>
-          <Badge variant="outline" class="border-primary/40 text-primary">
-            @operon/system
-          </Badge>
-        </div>
-        <p class="text-sm text-muted-foreground">
-          {{ $t('system.subtitle') }}
-        </p>
-      </div>
-    </div>
+  <Page scrollable content-class="gap-6 p-6">
+    <template #header-left>
+      <Badge variant="outline" class="border-primary/40 text-primary">
+        @operon/system
+      </Badge>
+    </template>
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <Card
@@ -164,7 +145,9 @@ function handleTabChange(
         <div
           class="mt-2 font-mono text-2xl font-bold text-foreground tabular-nums"
         >
-          {{ $t('system.card_roles_value', { count: kernel.auth.roles.length }) }}
+          {{
+            $t('system.card_roles_value', { count: kernel.auth.roles.length })
+          }}
         </div>
         <div class="mt-1 text-ui-caption text-muted-foreground">
           {{ kernel.auth.roles.join(', ') || $t('system.none_assigned') }}
@@ -195,7 +178,9 @@ function handleTabChange(
 
     <Card class="border-border bg-card p-6">
       <div v-if="activeTab === 'overview'" class="flex flex-col gap-4">
-        <h3 class="text-lg text-foreground">{{ $t('system.overview_title') }}</h3>
+        <h3 class="text-lg text-foreground">
+          {{ $t('system.overview_title') }}
+        </h3>
         <div class="rounded-lg border border-border/60 bg-muted/30 p-4">
           <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div>
@@ -234,5 +219,5 @@ function handleTabChange(
         </EmptyHeader>
       </Empty>
     </Card>
-  </div>
+  </Page>
 </template>

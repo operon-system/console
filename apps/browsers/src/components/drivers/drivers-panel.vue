@@ -15,7 +15,7 @@ import {
 } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
-import { Cpu, RefreshCw, SearchX, WifiOff } from '@lucide/vue';
+import { Cpu, SearchX, WifiOff } from '@lucide/vue';
 
 import { $t } from '../../locales';
 import { useBrowserDriversStore } from '../../stores/browser-drivers';
@@ -186,20 +186,6 @@ watch(
           {{ $t('browsers.drivers_title') }}
         </h2>
       </div>
-
-      <Button
-        variant="outline"
-        size="sm"
-        class="h-8 gap-1.5 shadow-none"
-        :disabled="!daemon.isHealthy.value || driversStore.driversLoading"
-        @click="refreshAll"
-      >
-        <RefreshCw
-          class="size-3.5"
-          :class="{ 'animate-spin': driversStore.driversLoading }"
-        />
-        <span>{{ $t('common.refresh') }}</span>
-      </Button>
     </div>
 
     <Empty
@@ -249,9 +235,12 @@ watch(
         #toolbar="{ table, density, setDensity, isFiltered, resetFilters }"
       >
         <DriversTableToolbar
+          :actions-disabled="!daemon.isHealthy.value"
           :density="density"
           :drivers="driversStore.drivers"
           :is-filtered="isFiltered"
+          :on-refresh="refreshAll"
+          :refreshing="driversStore.driversLoading"
           :table="table"
           @update:density="setDensity"
           @reset="resetFilters"

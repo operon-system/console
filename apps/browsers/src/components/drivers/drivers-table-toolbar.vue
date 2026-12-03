@@ -95,8 +95,11 @@ const filterFields = computed<DataTableFilterField[]>(() => {
 
 <template>
   <DataTableToolbar
+    :actions-disabled="actionsDisabled"
     :density="density"
     :fields="filterFields"
+    :on-refresh="onRefresh"
+    :refreshing="refreshing"
     search-column-id="version"
     :search-placeholder="$t('browsers.drivers_filter_placeholder')"
     :table="table"

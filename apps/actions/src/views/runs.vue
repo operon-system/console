@@ -5,7 +5,7 @@ import type { CiRunStatus, WorkflowRunRecord } from '../utils/ci-log-parser';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { confirm, useAsyncAction } from '@operon/common-ui';
+import { confirm, Page, useAsyncAction } from '@operon/common-ui';
 import { useDaemonHeartbeat } from '@operon/kernel';
 
 import {
@@ -277,47 +277,28 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="flex flex-col gap-4 p-4 lg:p-6">
-    <!-- Top Page Header -->
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div
-          class="flex size-9 shrink-0 items-center justify-center rounded-lg border bg-card"
-        >
-          <CirclePlay class="size-5 text-primary" />
-        </div>
-        <div class="flex flex-col">
-          <h1 class="text-xl font-semibold tracking-tight">
-            {{ $t('actions.title') }}
-          </h1>
-          <p class="text-xs text-muted-foreground">
-            {{ $t('actions.description') }}
-          </p>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2">
-        <Button
-          v-if="store.runRecords.length > 0"
-          size="sm"
-          variant="outline"
-          :disabled="store.isRunning || clearingAll"
-          @click="requestClearAllLogs()"
-        >
-          <Trash2 data-icon="inline-start" />
-          <span>{{ $t('actions.clear_all_btn') }}</span>
-        </Button>
-        <Button
-          size="icon-sm"
-          variant="outline"
-          :aria-label="$t('actions.refresh_btn')"
-          :disabled="store.loading"
-          @click="store.fetchLogs(false, false)"
-        >
-          <RefreshCw :class="[store.loading && 'animate-spin']" />
-        </Button>
-      </div>
-    </div>
+  <Page scrollable content-class="gap-4 p-4 lg:p-6">
+    <template #header-right>
+      <Button
+        v-if="store.runRecords.length > 0"
+        size="sm"
+        variant="outline"
+        :disabled="store.isRunning || clearingAll"
+        @click="requestClearAllLogs()"
+      >
+        <Trash2 data-icon="inline-start" />
+        <span>{{ $t('actions.clear_all_btn') }}</span>
+      </Button>
+      <Button
+        size="icon-sm"
+        variant="outline"
+        :aria-label="$t('actions.refresh_btn')"
+        :disabled="store.loading"
+        @click="store.fetchLogs(false, false)"
+      >
+        <RefreshCw :class="[store.loading && 'animate-spin']" />
+      </Button>
+    </template>
 
     <div
       v-if="
@@ -759,5 +740,5 @@ onBeforeUnmount(() => {
           triggerAndNotify({ jobId, workflowId }, `${workflowId}:${jobId}`)
       "
     />
-  </div>
+  </Page>
 </template>

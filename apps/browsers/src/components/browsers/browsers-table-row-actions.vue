@@ -1,15 +1,13 @@
 <script setup lang="ts">
+import type { TableRowActionGroup } from '@operon/common-ui';
+
 import type { BrowserProfileRecord } from '../../api/browsers';
 
-import {
-  Button,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@operon-core/shadcn-ui';
+import { computed } from 'vue';
+
+import { TableRowActions } from '@operon/common-ui';
+
+import { Button } from '@operon-core/shadcn-ui';
 
 import {
   CloudUpload,
@@ -18,7 +16,6 @@ import {
   Eye,
   Loader2,
   LockOpen,
-  MoreHorizontal,
   Pencil,
   Play,
   ShieldCheck,
@@ -46,110 +43,120 @@ export interface BrowserRowCallbacks {
   onUnbind: (profile: BrowserProfileRecord) => void;
 }
 
-defineProps<{
+const props = defineProps<{
   actions: BrowserRowCallbacks;
   mutating: boolean;
   profile: BrowserProfileRecord;
 }>();
+
+const actionGroups = computed<TableRowActionGroup[]>(() => [
+  {
+    id: 'primary',
+    items: [
+      {
+        icon: Eye,
+        id: 'inspect',
+        label: $t('browsers.action_inspect'),
+        onSelect: () => props.actions.onInspect(props.profile),
+      },
+      {
+        icon: Pencil,
+        id: 'edit',
+        label: $t('common.edit'),
+        onSelect: () => props.actions.onEdit(props.profile),
+      },
+      {
+        icon: Cookie,
+        id: 'cookies',
+        label: $t('browsers.action_cookies'),
+        onSelect: () => props.actions.onCookies(props.profile),
+      },
+      {
+        icon: ShieldCheck,
+        id: 'stealth',
+        label: $t('browsers.action_stealth_check'),
+        onSelect: () => props.actions.onInspectStealth(props.profile),
+      },
+      {
+        hidden: !props.profile.proxy,
+        icon: Wifi,
+        id: 'probe-proxy',
+        label: $t('browsers.action_probe_proxy'),
+        onSelect: () => props.actions.onProbeProxy(props.profile),
+      },
+      {
+        disabled: props.profile.isOnline,
+        hidden: props.profile.source !== 'cloud',
+        icon: CloudUpload,
+        id: 'sync-snapshot',
+        label: $t('browsers.action_sync_snapshot'),
+        onSelect: () => props.actions.onSyncSnapshot(props.profile),
+      },
+      {
+        hidden: props.profile.source !== 'cloud',
+        icon: LockOpen,
+        id: 'force-unlock',
+        label: $t('browsers.action_force_unlock'),
+        onSelect: () => props.actions.onForceUnlock(props.profile),
+      },
+      {
+        disabled: props.profile.isDefault,
+        icon: Star,
+        id: 'set-default',
+        label: $t('browsers.action_set_default'),
+        onSelect: () => props.actions.onSetDefault(props.profile),
+      },
+      {
+        icon: CopyPlus,
+        id: 'duplicate',
+        label: $t('browsers.action_duplicate'),
+        onSelect: () => props.actions.onDuplicate(props.profile),
+      },
+      {
+        disabled: props.profile.isOnline,
+        icon: Unlink,
+        id: 'unbind',
+        label: $t('browsers.browser_batch_unbind_btn'),
+        onSelect: () => props.actions.onUnbind(props.profile),
+      },
+    ],
+  },
+  {
+    id: 'danger',
+    items: [
+      {
+        destructive: true,
+        icon: Trash2,
+        id: 'delete',
+        label: $t('common.delete'),
+        onSelect: () => props.actions.onDelete(props.profile),
+      },
+    ],
+  },
+]);
 </script>
 
 <template>
-  <div class="flex items-center justify-end gap-1" @click.stop>
-    <Button
-      size="sm"
-      :variant="profile.isOnline ? 'destructive' : 'outline'"
-      class="h-7 gap-1 px-2.5 shadow-none"
-      :disabled="mutating"
-      @click="actions.onToggleRun(profile)"
-    >
-      <Loader2 v-if="mutating" class="size-3 animate-spin" />
-      <Square v-else-if="profile.isOnline" class="size-3" />
-      <Play v-else class="size-3" />
-      <span>
-        {{
-          profile.isOnline
-            ? $t('browsers.action_stop')
-            : $t('browsers.action_run')
-        }}
-      </span>
-    </Button>
-
-    <DropdownMenu>
-      <DropdownMenuTrigger as-child>
-        <Button size="icon" variant="ghost" class="size-7">
-          <MoreHorizontal class="size-4" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" class="w-44">
-        <DropdownMenuGroup>
-          <DropdownMenuItem @select="actions.onInspect(profile)">
-            <Eye />
-            <span>{{ $t('browsers.action_inspect') }}</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem @select="actions.onEdit(profile)">
-            <Pencil />
-            <span>{{ $t('common.edit') }}</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem @select="actions.onCookies(profile)">
-            <Cookie />
-            <span>{{ $t('browsers.action_cookies') }}</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem @select="actions.onInspectStealth(profile)">
-            <ShieldCheck />
-            <span>{{ $t('browsers.action_stealth_check') }}</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            v-if="profile.proxy"
-            @select="actions.onProbeProxy(profile)"
-          >
-            <Wifi />
-            <span>{{ $t('browsers.action_probe_proxy') }}</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            v-if="profile.source === 'cloud'"
-            :disabled="profile.isOnline"
-            @select="actions.onSyncSnapshot(profile)"
-          >
-            <CloudUpload />
-            <span>{{ $t('browsers.action_sync_snapshot') }}</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            v-if="profile.source === 'cloud'"
-            @select="actions.onForceUnlock(profile)"
-          >
-            <LockOpen />
-            <span>{{ $t('browsers.action_force_unlock') }}</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            :disabled="profile.isDefault"
-            @select="actions.onSetDefault(profile)"
-          >
-            <Star />
-            <span>{{ $t('browsers.action_set_default') }}</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem @select="actions.onDuplicate(profile)">
-            <CopyPlus />
-            <span>{{ $t('browsers.action_duplicate') }}</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            :disabled="profile.isOnline"
-            @select="actions.onUnbind(profile)"
-          >
-            <Unlink />
-            <span>{{ $t('browsers.browser_batch_unbind_btn') }}</span>
-          </DropdownMenuItem>
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuGroup>
-          <DropdownMenuItem
-            class="text-destructive focus:text-destructive"
-            @select="actions.onDelete(profile)"
-          >
-            <Trash2 />
-            <span>{{ $t('common.delete') }}</span>
-          </DropdownMenuItem>
-        </DropdownMenuGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  </div>
+  <TableRowActions :groups="actionGroups" justify="end">
+    <template #leading>
+      <Button
+        size="sm"
+        :variant="profile.isOnline ? 'destructive' : 'outline'"
+        class="h-7 gap-1 px-2.5 shadow-none"
+        :disabled="mutating"
+        @click="actions.onToggleRun(profile)"
+      >
+        <Loader2 v-if="mutating" class="size-3 animate-spin" />
+        <Square v-else-if="profile.isOnline" class="size-3" />
+        <Play v-else class="size-3" />
+        <span>
+          {{
+            profile.isOnline
+              ? $t('browsers.action_stop')
+              : $t('browsers.action_run')
+          }}
+        </span>
+      </Button>
+    </template>
+  </TableRowActions>
 </template>

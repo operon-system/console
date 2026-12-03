@@ -1,4 +1,4 @@
-import type { Component } from 'vue';
+import type { TableFilterField, TableFilterOption } from '../table-filter';
 
 export type DataTableDensity = 'comfortable' | 'compact' | 'normal';
 
@@ -13,18 +13,9 @@ export interface DataTableColumnMeta {
   label?: string;
 }
 
-export interface DataTableFacetOption {
-  icon?: Component;
-  label: string;
-  value: string;
-}
+export type DataTableFacetOption = TableFilterOption;
 
-export interface DataTableFilterField {
-  columnId: string;
-  icon?: Component;
-  options: DataTableFacetOption[];
-  title: string;
-}
+export type DataTableFilterField = TableFilterField;
 
 export interface DataTableSortableColumn {
   getCanHide: () => boolean;

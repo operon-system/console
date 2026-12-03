@@ -7,6 +7,7 @@ import {
   DataTable,
   downloadCsv,
   downloadJson,
+  Page,
   useAsyncAction,
   useClipboard,
 } from '@operon/common-ui';
@@ -28,10 +29,7 @@ import {
   toast,
 } from '@operon-core/shadcn-ui';
 
-import {
-  ListTodo,
-  Plus,
-} from '@lucide/vue';
+import { Plus } from '@lucide/vue';
 
 import { $t } from '../locales';
 import { TASK_CSV_COLUMNS, useTasksStore } from '../stores/tasks';
@@ -255,27 +253,17 @@ const columns = createTaskColumns(
 </script>
 
 <template>
-  <div class="flex h-full min-h-0 flex-col gap-3.5 overflow-hidden p-4 sm:p-5">
-    <!-- Compact Single-Line Page Header -->
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <div class="flex min-w-0 items-center gap-2">
-        <ListTodo class="text-primary size-4 shrink-0" />
-        <h2 class="text-base font-semibold tracking-tight">
-          {{ $t('tasks.title') }}
-        </h2>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-        <Button
-          size="sm"
-          class="h-8 gap-1.5 text-xs font-medium shadow-2xs"
-          @click="openCreateSheet"
-        >
-          <Plus data-icon="inline-start" />
-          <span>{{ $t('tasks.new_task') }}</span>
-        </Button>
-      </div>
-    </div>
+  <Page content-class="gap-3.5 p-4 sm:p-5">
+    <template #header-right>
+      <Button
+        size="sm"
+        class="h-8 gap-1.5 text-xs font-medium shadow-2xs"
+        @click="openCreateSheet"
+      >
+        <Plus data-icon="inline-start" />
+        <span>{{ $t('tasks.new_task') }}</span>
+      </Button>
+    </template>
 
     <!-- Reusable Generic DataTable Composed with Domain Slots -->
     <DataTable
@@ -416,5 +404,5 @@ const columns = createTaskColumns(
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
-  </div>
+  </Page>
 </template>

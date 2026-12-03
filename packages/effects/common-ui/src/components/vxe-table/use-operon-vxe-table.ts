@@ -1,0 +1,635 @@
+import type { VxeGridProps } from 'vxe-table';
+
+import type { ComputedRef, Ref } from 'vue';
+
+import type { TableRowActionGroup } from '../table-actions';
+import type { TableFilterField } from '../table-filter';
+import type {
+  OperonVxeGridExpose,
+  VxeShadcnColumnOption,
+  VxeTableDensity,
+} from './types';
+
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
+
+import { getNextFacetFilterValues } from '../table-filter';
+
+export interface VxeColumnToggleConfig {
+  field: string;
+  title: string;
+}
+
+export interface VxePageFetchParams {
+  filters: Record<string, string[]>;
+  keyword: string;
+  page: number;
+  pageSize: number;
+}
+
+export interface VxePageFetchResult<TRow> {
+  facetCounts?: Record<string, Map<string, number>>;
+  items: TRow[];
+  total: number;
+}
+
+interface PersistedVxeState {
+  columnVisibility?: Record<string, boolean>;
+  density?: VxeTableDensity;
+  infiniteScroll?: boolean;
+  pageSize?: number;
+}
+
+export interface VxeBulkActionContext<
+  TRow extends Record<string, any> = Record<string, any>,
+> {
+  batchUpdate: (updater: (row: TRow) => TRow) => Promise<boolean>;
+  clearSelection: () => Promise<void>;
+  deleteSelected: () => Promise<boolean>;
+  selectedRows: TRow[];
+}
+
+export interface UseOperonVxeTableOptions<
+  TRow extends Record<string, any> = Record<string, any>,
+> {
+  autoFetch?: boolean;
+  bulkActions?:
+    | ((ctx: VxeBulkActionContext<TRow>) => TableRowActionGroup[])
+    | ComputedRef<TableRowActionGroup[]>
+    | TableRowActionGroup[];
+  columns: ComputedRef<VxeColumnToggleConfig[]> | VxeColumnToggleConfig[];
+  createGridOptions: (ctx: {
+    data: TRow[];
+    density: VxeTableDensity;
+    isRowDirty: (row: TRow) => boolean;
+    loading: boolean;
+    onCellChange: () => void;
+    onDeleteRow: (row: TRow) => void;
+    onRevertRow: (row: TRow) => void;
+    onSaveRow: (row: TRow) => void;
+  }) => VxeGridProps<TRow>;
+  defaultDensity?: VxeTableDensity;
+  defaultInfiniteScroll?: boolean;
+  defaultPageSize?: number;
+  deleteBatch?: (rows: TRow[]) => Promise<void>;
+  deleteRow?: (row: TRow) => Promise<void>;
+  exportFilename?: string;
+  fetchPage: (params: VxePageFetchParams) => Promise<VxePageFetchResult<TRow>>;
+  filterFields?: ComputedRef<TableFilterField[]> | TableFilterField[];
+  gridRef: Ref<null | OperonVxeGridExpose<TRow>>;
+  rowKey?: keyof TRow & string;
+  saveBatch?: (rows: TRow[]) => Promise<TRow[]>;
+  saveRow?: (row: TRow) => Promise<TRow>;
+  storageKey?: string;
+}
+
+function readPersistedVxeState(key?: string): null | PersistedVxeState {
+  if (!key || typeof window === 'undefined') {
+    return null;
+  }
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as PersistedVxeState) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writePersistedVxeState(
+  key: string | undefined,
+  payload: PersistedVxeState,
+): void {
+  if (!key || typeof window === 'undefined') {
+    return;
+  }
+  try {
+    window.localStorage.setItem(key, JSON.stringify(payload));
+  } catch {
+    // Ignore storage quota or sandbox restrictions
+  }
+}
+
+export function useOperonVxeTable<
+  TRow extends Record<string, any> = Record<string, any>,
+>(options: UseOperonVxeTableOptions<TRow>) {
+  const rowKey = options.rowKey ?? ('id' as keyof TRow & string);
+  const savedState = readPersistedVxeState(options.storageKey);
+
+  const rows = ref<TRow[]>([]) as Ref<TRow[]>;
+  const searchQuery = ref('');
+  const currentPage = ref(1);
+  const pageSize = ref(savedState?.pageSize ?? options.defaultPageSize ?? 50);
+  const totalRows = ref(0);
+  const loading = ref(false);
+  const loadingMore = ref(false);
+  const saving = ref(false);
+  const maximized = ref(false);
+  const infiniteScroll = ref(
+    savedState?.infiniteScroll ?? options.defaultInfiniteScroll ?? true,
+  );
+  const density = ref<VxeTableDensity>(
+    savedState?.density ?? options.defaultDensity ?? 'normal',
+  );
+  const dirtyRowKeys = ref<Set<string>>(new Set());
+  const selectedRows = ref<TRow[]>([]) as Ref<TRow[]>;
+  const facetCounts = ref<Record<string, Map<string, number>>>({});
+  const selectedFilters = reactive<Record<string, string[]>>({});
+  const columnVisibility = reactive<Record<string, boolean>>({
+    ...savedState?.columnVisibility,
+  });
+
+  const resolvedFilterFields = computed<TableFilterField[]>(() => {
+    const src = options.filterFields;
+    if (!src) {
+      return [];
+    }
+    return Array.isArray(src) ? src : src.value;
+  });
+
+  const resolvedColumns = computed<VxeColumnToggleConfig[]>(() =>
+    Array.isArray(options.columns) ? options.columns : options.columns.value,
+  );
+
+  const toolbarColumns = computed<VxeShadcnColumnOption[]>(() =>
+    resolvedColumns.value.map((col) => ({
+      field: col.field,
+      title: col.title,
+      visible: columnVisibility[col.field] !== false,
+    })),
+  );
+
+  const dirtyCount = computed(() => dirtyRowKeys.value.size);
+  const loadedCount = computed(() => rows.value.length);
+  const selectedCount = computed(() => selectedRows.value.length);
+
+  watch(
+    [density, infiniteScroll, pageSize, () => ({ ...columnVisibility })],
+    ([nextDensity, nextInfiniteScroll, nextPageSize, nextVisibility]) => {
+      writePersistedVxeState(options.storageKey, {
+        columnVisibility: nextVisibility,
+        density: nextDensity,
+        infiniteScroll: nextInfiniteScroll,
+        pageSize: nextPageSize,
+      });
+    },
+    { deep: true },
+  );
+
+  function getRowKey(row: TRow): string {
+    return String(row[rowKey] ?? '');
+  }
+
+  function syncDirtyState(): number {
+    const grid = options.gridRef.value?.getGrid();
+    if (!grid) {
+      dirtyRowKeys.value = new Set();
+      return 0;
+    }
+    const updateRecords = grid.getUpdateRecords() as TRow[];
+    const nextKeys = new Set(updateRecords.map((item) => getRowKey(item)));
+    dirtyRowKeys.value = nextKeys;
+    return nextKeys.size;
+  }
+
+  function isRowDirty(row: TRow): boolean {
+    if (dirtyRowKeys.value.has(getRowKey(row))) {
+      return true;
+    }
+    return Boolean(options.gridRef.value?.getGrid()?.isUpdateByRow(row));
+  }
+
+  function syncSelection(): number {
+    const grid = options.gridRef.value?.getGrid();
+    if (!grid) {
+      selectedRows.value = [];
+      return 0;
+    }
+    const records = grid.getCheckboxRecords() as TRow[];
+    selectedRows.value = records;
+    return records.length;
+  }
+
+  function onCheckboxChange() {
+    syncSelection();
+  }
+
+  async function clearSelection() {
+    const grid = options.gridRef.value?.getGrid();
+    if (grid) {
+      await grid.clearCheckboxRow();
+    }
+    selectedRows.value = [];
+  }
+
+  async function applyPersistedColumnVisibility() {
+    const grid = options.gridRef.value?.getGrid();
+    if (!grid) {
+      return;
+    }
+    const hiddenFields = resolvedColumns.value
+      .map((col) => col.field)
+      .filter((field) => columnVisibility[field] === false);
+    if (hiddenFields.length > 0) {
+      await grid.hideColumn(hiddenFields);
+    }
+  }
+
+  async function loadPage() {
+    loading.value = true;
+    try {
+      const result = await options.fetchPage({
+        filters: { ...selectedFilters },
+        keyword: searchQuery.value,
+        page: currentPage.value,
+        pageSize: pageSize.value,
+      });
+      rows.value = result.items;
+      totalRows.value = result.total;
+      if (result.facetCounts) {
+        facetCounts.value = result.facetCounts;
+      }
+      await nextTick();
+      const grid = options.gridRef.value?.getGrid();
+      if (grid) {
+        await grid.reloadData(result.items);
+        await applyPersistedColumnVisibility();
+      }
+      selectedRows.value = [];
+      syncDirtyState();
+    } finally {
+      loading.value = false;
+    }
+  }
+
+  function onCellChange() {
+    void nextTick().then(() => {
+      syncDirtyState();
+    });
+  }
+
+  function onEditClosed() {
+    syncDirtyState();
+  }
+
+  async function handleSaveRow(row: TRow): Promise<boolean> {
+    const grid = options.gridRef.value?.getGrid();
+    if (!options.saveRow || !grid || !grid.isUpdateByRow(row)) {
+      return false;
+    }
+    const errMap = await grid.validate(row);
+    if (errMap) {
+      return false;
+    }
+    saving.value = true;
+    try {
+      const saved = await options.saveRow(row);
+      await grid.reloadRow(row, saved);
+      syncDirtyState();
+      return true;
+    } finally {
+      saving.value = false;
+    }
+  }
+
+  async function saveChanges(): Promise<boolean> {
+    const grid = options.gridRef.value?.getGrid();
+    if (!options.saveBatch || !grid) {
+      return false;
+    }
+    const dirtyRows = grid.getUpdateRecords() as TRow[];
+    if (dirtyRows.length === 0) {
+      syncDirtyState();
+      return false;
+    }
+    const errMap = await grid.validate(dirtyRows);
+    if (errMap) {
+      return false;
+    }
+    saving.value = true;
+    try {
+      const savedRows = await options.saveBatch(dirtyRows);
+      const savedByKey = new Map(
+        savedRows.map((item) => [getRowKey(item), item]),
+      );
+      for (const row of dirtyRows) {
+        const saved = savedByKey.get(getRowKey(row)) ?? row;
+        await grid.reloadRow(row, saved);
+      }
+      syncDirtyState();
+      return true;
+    } finally {
+      saving.value = false;
+    }
+  }
+
+  async function handleRevertRow(row: TRow) {
+    const grid = options.gridRef.value?.getGrid();
+    if (!grid || !grid.isUpdateByRow(row)) {
+      return;
+    }
+    await grid.revertData(row);
+    syncDirtyState();
+  }
+
+  async function discardChanges() {
+    const grid = options.gridRef.value?.getGrid();
+    if (!grid) {
+      return;
+    }
+    await grid.revertData();
+    syncDirtyState();
+  }
+
+  async function handleDeleteRow(row: TRow) {
+    if (!options.deleteRow) {
+      return;
+    }
+    loading.value = true;
+    try {
+      await options.deleteRow(row);
+    } finally {
+      loading.value = false;
+    }
+    if (infiniteScroll.value) {
+      currentPage.value = 1;
+    }
+    await loadPage();
+  }
+
+  async function batchUpdate(updater: (row: TRow) => TRow): Promise<boolean> {
+    const grid = options.gridRef.value?.getGrid();
+    const targets = selectedRows.value;
+    if (!options.saveBatch || !grid || targets.length === 0) {
+      return false;
+    }
+    saving.value = true;
+    try {
+      const updatedTargets = targets.map((row) => updater(row));
+      const savedRows = await options.saveBatch(updatedTargets);
+      const savedByKey = new Map(
+        savedRows.map((item) => [getRowKey(item), item]),
+      );
+      for (const [index, origRow] of targets.entries()) {
+        const saved =
+          savedByKey.get(getRowKey(origRow)) ??
+          updatedTargets[index] ??
+          origRow;
+        await grid.reloadRow(origRow, saved);
+      }
+      await clearSelection();
+      syncDirtyState();
+      return true;
+    } finally {
+      saving.value = false;
+    }
+  }
+
+  async function deleteSelected(): Promise<boolean> {
+    const targets = selectedRows.value;
+    if (!options.deleteBatch || targets.length === 0) {
+      return false;
+    }
+    loading.value = true;
+    try {
+      await options.deleteBatch(targets);
+    } finally {
+      loading.value = false;
+    }
+    if (infiniteScroll.value) {
+      currentPage.value = 1;
+    }
+    await loadPage();
+    return true;
+  }
+
+  async function loadMore(): Promise<void> {
+    if (
+      !infiniteScroll.value ||
+      loading.value ||
+      loadingMore.value ||
+      saving.value ||
+      rows.value.length >= totalRows.value
+    ) {
+      return;
+    }
+    loadingMore.value = true;
+    const nextPage = currentPage.value + 1;
+    try {
+      const result = await options.fetchPage({
+        filters: { ...selectedFilters },
+        keyword: searchQuery.value,
+        page: nextPage,
+        pageSize: pageSize.value,
+      });
+      if (result.items.length === 0) {
+        totalRows.value = rows.value.length;
+        return;
+      }
+      currentPage.value = nextPage;
+      totalRows.value = result.total;
+      if (result.facetCounts) {
+        facetCounts.value = result.facetCounts;
+      }
+      const existingKeys = new Set(rows.value.map((item) => getRowKey(item)));
+      const merged = [
+        ...rows.value,
+        ...result.items.filter((item) => !existingKeys.has(getRowKey(item))),
+      ];
+      rows.value = merged;
+      await nextTick();
+      const grid = options.gridRef.value?.getGrid();
+      if (grid) {
+        await grid.loadData(merged);
+      }
+      syncDirtyState();
+      syncSelection();
+    } finally {
+      loadingMore.value = false;
+    }
+  }
+
+  function onScrollBoundary(params: { isBottom?: boolean }) {
+    if (params.isBottom) {
+      void loadMore();
+    }
+  }
+
+  function setSearchQuery(value: string) {
+    searchQuery.value = value;
+    currentPage.value = 1;
+    void loadPage();
+  }
+
+  function toggleFilter(columnId: string, value: string) {
+    selectedFilters[columnId] = getNextFacetFilterValues(
+      selectedFilters[columnId],
+      value,
+    );
+    currentPage.value = 1;
+    void loadPage();
+  }
+
+  function clearFilterField(columnId: string) {
+    selectedFilters[columnId] = [];
+    currentPage.value = 1;
+    void loadPage();
+  }
+
+  function clearAllFilters() {
+    searchQuery.value = '';
+    for (const key of Object.keys(selectedFilters)) {
+      selectedFilters[key] = [];
+    }
+    currentPage.value = 1;
+    void loadPage();
+  }
+
+  function setCurrentPage(page: number) {
+    currentPage.value = page;
+    void loadPage();
+  }
+
+  function setPageSize(size: number) {
+    pageSize.value = size;
+    currentPage.value = 1;
+    void loadPage();
+  }
+
+  async function toggleColumn(field: string, visible: boolean) {
+    columnVisibility[field] = visible;
+    const grid = options.gridRef.value?.getGrid();
+    if (!grid) {
+      return;
+    }
+    await (visible ? grid.showColumn(field) : grid.hideColumn(field));
+  }
+
+  async function resetColumns() {
+    for (const col of resolvedColumns.value) {
+      columnVisibility[col.field] = true;
+    }
+    const grid = options.gridRef.value?.getGrid();
+    if (!grid) {
+      return;
+    }
+    await grid.resetCustom({
+      fixed: true,
+      order: true,
+      resizable: true,
+      visible: true,
+    });
+  }
+
+  async function exportCsv() {
+    const grid = options.gridRef.value?.getGrid();
+    if (!grid) {
+      return;
+    }
+    await grid.exportData({
+      filename: options.exportFilename ?? 'export',
+      type: 'csv',
+    });
+  }
+
+  function toggleMaximize() {
+    maximized.value = !maximized.value;
+  }
+
+  function toggleInfiniteScroll() {
+    infiniteScroll.value = !infiniteScroll.value;
+    currentPage.value = 1;
+    void loadPage();
+  }
+
+  function setDensity(nextDensity: VxeTableDensity) {
+    density.value = nextDensity;
+  }
+
+  if (options.autoFetch !== false) {
+    onMounted(() => {
+      void loadPage();
+    });
+  }
+
+  const gridOptions = computed(() =>
+    options.createGridOptions({
+      data: rows.value,
+      density: density.value,
+      isRowDirty,
+      loading: loading.value || saving.value,
+      onCellChange,
+      onDeleteRow: (row) => void handleDeleteRow(row),
+      onRevertRow: (row) => void handleRevertRow(row),
+      onSaveRow: (row) => void handleSaveRow(row),
+    }),
+  );
+
+  const bulkActions = computed<TableRowActionGroup[]>(() => {
+    const src = options.bulkActions;
+    if (!src) {
+      return [];
+    }
+    if (typeof src === 'function') {
+      return src({
+        batchUpdate,
+        clearSelection,
+        deleteSelected,
+        selectedRows: selectedRows.value,
+      });
+    }
+    return Array.isArray(src) ? src : src.value;
+  });
+
+  return {
+    batchUpdate,
+    bulkActions,
+    clearAllFilters,
+    clearFilterField,
+    clearSelection,
+    columnVisibility,
+    currentPage,
+    deleteRow: handleDeleteRow,
+    deleteSelected,
+    density,
+    dirtyCount,
+    discardChanges,
+    exportCsv,
+    facetCounts,
+    filterFields: resolvedFilterFields,
+    gridOptions,
+    hasExtraFilters: computed(() => Boolean(searchQuery.value.trim())),
+    infiniteScroll,
+    isRowDirty,
+    loadedCount,
+    loading: computed(() => loading.value || saving.value),
+    loadingMore,
+    loadMore,
+    loadPage,
+    maximized,
+    onCellChange,
+    onCheckboxChange,
+    onEditClosed,
+    onScrollBoundary,
+    pageSize,
+    resetColumns,
+    revertRow: handleRevertRow,
+    saveChanges,
+    saveRow: handleSaveRow,
+    saving,
+    searchQuery,
+    selectedCount,
+    selectedFilters,
+    selectedRows,
+    setCurrentPage,
+    setDensity,
+    setPageSize,
+    setSearchQuery,
+    syncDirtyState,
+    syncSelection,
+    toggleColumn,
+    toggleFilter,
+    toggleInfiniteScroll,
+    toggleMaximize,
+    toolbarColumns,
+    totalRows,
+  };
+}

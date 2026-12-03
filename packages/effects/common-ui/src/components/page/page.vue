@@ -14,11 +14,12 @@ defineOptions({
 
 const {
   autoContentHeight = true,
-  heightOffset = 0,
   footerFixed = false,
+  heightOffset = 0,
   loading = false,
   loadingText = '',
   minLoadingTime = 50,
+  scrollable = false,
 } = defineProps<PageProps>();
 
 const hasUsedSpinner = ref(Boolean(loading));
@@ -53,54 +54,37 @@ const contentStyle = computed<StyleValue>(() => {
       )
     "
   >
-    <div
-      v-if="
-        description ||
-        $slots.description ||
-        title ||
-        $slots.title ||
-        $slots.extra
-      "
+    <header
+      v-if="$slots['header-left'] || $slots['header-right']"
+      data-layout-region="page-header"
       :class="
         cn(
-          'relative flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border bg-card px-4 py-3 sm:px-6',
+          'flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border/60 bg-card/40 px-3 py-2 sm:px-4',
           headerClass,
         )
       "
     >
-      <div class="min-w-0 flex-auto">
-        <slot name="title">
-          <div
-            v-if="title"
-            class="flex text-lg tracking-tight text-foreground"
-            :class="{ 'mb-2': description || $slots.description }"
-          >
-            {{ title }}
-          </div>
-        </slot>
-
-        <slot name="description">
-          <p v-if="description" class="text-sm text-muted-foreground">
-            {{ description }}
-          </p>
-        </slot>
+      <div
+        v-if="$slots['header-left']"
+        class="flex min-w-0 flex-1 items-center gap-2"
+      >
+        <slot name="header-left"></slot>
       </div>
 
       <div
-        v-if="$slots.extra"
-        class="flex shrink-0 flex-wrap items-center gap-2"
+        v-if="$slots['header-right']"
+        class="flex shrink-0 flex-wrap items-center gap-1.5"
       >
-        <slot name="extra"></slot>
+        <slot name="header-right"></slot>
       </div>
-    </div>
+    </header>
 
     <div
       data-layout-region="page-content"
       :class="
         cn(
-          autoContentHeight
-            ? 'min-h-0 flex-1 flex flex-col overflow-y-auto'
-            : 'flex-1',
+          autoContentHeight ? 'min-h-0 flex-1 flex flex-col' : 'flex-1',
+          scrollable ? 'overflow-y-auto' : 'overflow-hidden',
           'relative p-4',
           contentClass,
         )

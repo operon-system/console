@@ -41,7 +41,9 @@
     "@tanstack/vue-table": "catalog:",
     "@vueuse/core": "catalog:",
     "vue": "catalog:",
-    "vue-router": "catalog:"
+    "vue-router": "catalog:",
+    "vxe-pc-ui": "catalog:",
+    "vxe-table": "catalog:"
   },
   "devDependencies": {
     "@vue/test-utils": "catalog:"

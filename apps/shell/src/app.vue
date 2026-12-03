@@ -3,7 +3,7 @@ import { onBeforeUnmount, onMounted, provide, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { KERNEL_INJECTION_KEY, useDaemonHeartbeat } from '@operon/kernel';
-import { usePreferences } from '@operon/preferences';
+import { preferences, usePreferences } from '@operon/preferences';
 import { useAccessStore } from '@operon/stores';
 
 import { Toaster } from '@operon-core/shadcn-ui';
@@ -15,6 +15,11 @@ import {
   revealWindow,
 } from '#/adapter/desktop';
 import { initDesktopUpdaterTrayListener } from '#/adapter/desktop/updater';
+import {
+  resolveVxeLocale,
+  syncOperonVxeLocale,
+  syncOperonVxeTheme,
+} from '#/adapter/vxe-table';
 import { useAppUpdater } from '#/composables/use-app-updater';
 import { useGlobalShortcuts } from '#/composables/use-global-shortcuts';
 import { createHostKernel } from '#/kernel/host-kernel';
@@ -35,6 +40,15 @@ provide(KERNEL_INJECTION_KEY, hostKernel);
 
 const { isDark } = usePreferences();
 const accessStore = useAccessStore();
+
+watch(
+  [isDark, () => preferences.app.locale],
+  ([dark, appLocale]) => {
+    syncOperonVxeTheme(dark);
+    syncOperonVxeLocale(resolveVxeLocale(appLocale));
+  },
+  { immediate: true },
+);
 const isDesktop = isTauriEnvironment();
 const daemon = useDaemonHeartbeat({ intervalMs: 8000 });
 

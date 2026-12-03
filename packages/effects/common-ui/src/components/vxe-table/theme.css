@@ -1,0 +1,172 @@
+.operon-vxe-grid {
+  --vxe-ui-font-family: inherit;
+  --vxe-ui-font-size-default: 14px;
+  --vxe-ui-font-size-medium: 14px;
+  --vxe-ui-font-size-small: 12px;
+  --vxe-ui-font-color: hsl(var(--foreground));
+  --vxe-ui-font-secondary-color: hsl(var(--muted-foreground));
+  --vxe-ui-font-placeholder-color: hsl(var(--muted-foreground));
+  --vxe-ui-font-primary-color: hsl(var(--primary));
+  --vxe-ui-primary-color: hsl(var(--primary));
+  --vxe-ui-primary-lighten-color: hsl(var(--primary) / 14%);
+  --vxe-ui-table-background-color: hsl(var(--card));
+  --vxe-ui-table-header-background-color: hsl(var(--muted) / 35%);
+  --vxe-ui-table-header-font-color: hsl(var(--muted-foreground));
+  --vxe-ui-table-header-font-weight: 500;
+  --vxe-ui-table-border-color: hsl(var(--border));
+  --vxe-ui-table-resizable-line-color: transparent;
+  --vxe-ui-table-resizable-drag-line-color: hsl(var(--primary));
+  --vxe-ui-table-column-icon-border-color: hsl(var(--muted-foreground) / 55%);
+  --vxe-ui-table-column-icon-border-hover-color: hsl(var(--foreground));
+  --vxe-ui-table-validate-error-color: hsl(var(--destructive));
+  --vxe-ui-table-cell-dirty-update-color: hsl(var(--primary));
+  --vxe-ui-table-cell-dirty-insert-color: hsl(var(--primary));
+  --vxe-ui-table-row-hover-background-color: hsl(var(--muted) / 50%);
+  --vxe-ui-table-row-current-background-color: hsl(var(--accent));
+  --vxe-ui-table-row-checkbox-checked-background-color: hsl(
+    var(--primary) / 8%
+  );
+  --vxe-ui-table-row-hover-checkbox-checked-background-color: hsl(
+    var(--primary) / 14%
+  );
+  --vxe-ui-table-row-striped-background-color: hsl(var(--muted) / 20%);
+  --vxe-ui-table-row-height-default: 40px;
+  --vxe-ui-table-row-line-height: 20px;
+  --vxe-ui-table-cell-padding-default: 12px;
+  --vxe-ui-input-border-color: hsl(var(--input));
+  --vxe-ui-layout-background-color: transparent;
+  --vxe-ui-zindex-base: 5;
+
+  position: relative;
+  z-index: 0;
+  font-family: inherit;
+  isolation: isolate;
+}
+
+.operon-vxe-grid--maximized {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  padding: 16px;
+  overflow: auto;
+  background-color: hsl(var(--background));
+}
+
+.operon-vxe-grid--surface {
+  display: flex;
+  flex-direction: column;
+}
+
+.operon-vxe-grid--surface > .vxe-grid {
+  flex: 1 1 0%;
+  height: 100%;
+  min-height: 0;
+}
+
+.operon-vxe-grid--surface .vxe-table--render-default {
+  overflow: hidden;
+  font-family: inherit;
+  font-size: 0.875rem;
+  color: hsl(var(--foreground));
+  background-color: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-lg, 0.5rem);
+}
+
+.operon-vxe-grid--surface .vxe-table--header-wrapper {
+  background-color: hsl(var(--muted) / 35%);
+}
+
+.operon-vxe-grid--surface .vxe-header--column {
+  height: 36px;
+  padding-top: 0;
+  padding-bottom: 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: hsl(var(--muted-foreground));
+  text-align: left;
+}
+
+.operon-vxe-grid--surface .vxe-header--column .vxe-cell {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 36px;
+  padding-right: 12px;
+  padding-left: 12px;
+}
+
+.operon-vxe-grid--surface .vxe-body--column {
+  text-align: left;
+  transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.operon-vxe-grid--surface .vxe-body--column .vxe-cell {
+  padding-right: 12px;
+  padding-left: 12px;
+}
+
+.operon-vxe-grid--surface .vxe-cell--edit-icon,
+.operon-vxe-grid--surface .vxe-cell--required-icon {
+  display: none;
+}
+
+.operon-vxe-grid--surface
+  .vxe-header--column:hover
+  .vxe-cell--col-resizable.is--line::before {
+  width: 2px;
+  height: 16px;
+  background-color: hsl(var(--border));
+  border-radius: 9999px;
+}
+
+.operon-vxe-grid--surface .vxe-cell--col-resizable.is--line:hover::before {
+  background-color: hsl(var(--primary));
+}
+
+.operon-vxe-grid--surface .vxe-table--border-line {
+  display: none;
+}
+
+.operon-vxe-grid--surface .vxe-table--header-border-line {
+  border-color: hsl(var(--border));
+}
+
+.operon-vxe-grid--surface .vxe-table--fixed-left-wrapper,
+.operon-vxe-grid--surface .vxe-table--fixed-right-wrapper {
+  background-color: hsl(var(--card));
+}
+
+.operon-vxe-grid--surface .vxe-table--footer-wrapper {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: hsl(var(--foreground));
+  background-color: hsl(var(--muted) / 35%);
+  border-top: 1px solid hsl(var(--border));
+}
+
+.operon-vxe-grid--surface .vxe-footer--column .vxe-cell {
+  padding-right: 12px;
+  padding-left: 12px;
+}
+
+.operon-vxe-grid--surface .vxe-body--column.col--selected {
+  box-shadow: inset 0 0 0 2px hsl(var(--primary));
+}
+
+.operon-vxe-grid--surface .vxe-grid.is--loading > .vxe-table .vxe-loading,
+.operon-vxe-grid--surface .vxe-loading {
+  background-color: hsl(var(--background) / 60%);
+  backdrop-filter: blur(1px);
+}
+
+.operon-vxe-grid--surface .vxe-loading > .vxe-loading--chunk,
+.operon-vxe-grid--surface .vxe-loading > .vxe-loading--wrapper {
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  transform: none;
+}

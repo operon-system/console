@@ -37,6 +37,15 @@ const routes: RouteRecordRaw[] = [
           title: $t('page.dashboard.analytics'),
         },
       },
+      {
+        name: 'WorkerNodes',
+        path: 'worker-nodes',
+        component: () => import('#/views/dashboard/worker-nodes/index.vue'),
+        meta: {
+          icon: 'lucide:table',
+          title: $t('page.dashboard.workerNodes'),
+        },
+      },
     ],
   },
 ];

@@ -12,7 +12,54 @@
   "dashboard": {
     "title": "Dashboard",
     "overview": "Overview",
-    "analytics": "Analytics"
+    "analytics": "Analytics",
+    "workerNodes": "Worker Nodes"
+  },
+  "workerNodes": {
+    "columns": {
+      "name": "Worker Name",
+      "region": "Region (Select Portal)",
+      "tier": "Tier",
+      "concurrency": "Concurrency",
+      "enabled": "Active",
+      "updatedAt": "Updated At",
+      "actions": "Actions"
+    },
+    "filters": {
+      "keyword": "Keyword",
+      "tier": "Tier"
+    },
+    "placeholders": {
+      "name": "Enter worker name...",
+      "region": "Select region",
+      "keyword": "Filter name or region..."
+    },
+    "tiers": {
+      "enterprise": "Enterprise",
+      "pro": "Pro",
+      "starter": "Starter"
+    },
+    "actions": {
+      "saveRow": "Save row",
+      "revertRow": "Revert row",
+      "saveChanges": "Save",
+      "discard": "Discard changes",
+      "deleteRow": "Delete"
+    },
+    "bulk": {
+      "selected": "{count} selected",
+      "enable": "Enable",
+      "disable": "Disable",
+      "delete": "Delete"
+    },
+    "footer": {
+      "total": "Total"
+    },
+    "validation": {
+      "nameRequired": "Worker name is required",
+      "nameMinLength": "Worker name must be at least 3 characters",
+      "concurrencyRange": "Concurrency must be between 1 and 100"
+    }
   },
   "browserCenter": {
     "desc": "Manage browser profiles and fingerprints",

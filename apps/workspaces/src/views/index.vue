@@ -4,7 +4,7 @@ import type { WorkspaceRecord } from '../stores/workspaces';
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { useClipboard } from '@operon/common-ui';
+import { Page, useClipboard } from '@operon/common-ui';
 
 import {
   Badge,
@@ -112,49 +112,32 @@ function navigateToDetail(id: string) {
 </script>
 
 <template>
-  <div class="flex flex-col gap-5 p-4 sm:p-6">
-    <!-- Top Header -->
-    <div
-      class="flex flex-col justify-between gap-4 rounded-xl border border-border bg-card p-5 shadow-xs sm:flex-row sm:items-center"
-    >
-      <div class="flex flex-col gap-1">
-        <div class="flex items-center gap-2">
-          <Building2 class="size-5 text-primary" />
-          <h1 class="text-lg font-semibold tracking-tight text-foreground">
-            {{ $t('page.workspaces.title') }}
-          </h1>
-          <Badge
-            variant="outline"
-            class="font-mono text-ui-caption tabular-nums"
-          >
-            {{ workspacesStore.workspaces.length }}
-          </Badge>
-        </div>
-        <p class="text-xs text-muted-foreground sm:text-sm">
-          {{ $t('workspaces.page_desc') }}
-        </p>
-      </div>
+  <Page scrollable content-class="gap-5 p-4 sm:p-6">
+    <template #header-left>
+      <Badge variant="outline" class="font-mono text-ui-caption tabular-nums">
+        {{ workspacesStore.workspaces.length }}
+      </Badge>
+    </template>
 
-      <div class="flex items-center gap-2">
-        <Button
-          variant="outline"
-          size="sm"
-          class="gap-1.5 shadow-none"
-          :disabled="workspacesStore.isLoading"
-          @click="workspacesStore.fetchWorkspaces(true)"
-        >
-          <RefreshCw
-            class="size-3.5"
-            :class="{ 'animate-spin': workspacesStore.isLoading }"
-          />
-          <span>{{ $t('common.refresh') }}</span>
-        </Button>
-        <Button size="sm" class="gap-1.5" @click="openCreateModal">
-          <Plus class="size-3.5" />
-          <span>{{ $t('common.create') }}</span>
-        </Button>
-      </div>
-    </div>
+    <template #header-right>
+      <Button
+        variant="outline"
+        size="sm"
+        class="gap-1.5 shadow-none"
+        :disabled="workspacesStore.isLoading"
+        @click="workspacesStore.fetchWorkspaces(true)"
+      >
+        <RefreshCw
+          class="size-3.5"
+          :class="{ 'animate-spin': workspacesStore.isLoading }"
+        />
+        <span>{{ $t('common.refresh') }}</span>
+      </Button>
+      <Button size="sm" class="gap-1.5" @click="openCreateModal">
+        <Plus class="size-3.5" />
+        <span>{{ $t('common.create') }}</span>
+      </Button>
+    </template>
 
     <!-- Active Workspace Summary -->
     <Card
@@ -229,7 +212,9 @@ function navigateToDetail(id: string) {
             <SelectItem value="local">
               {{ $t('workspaces.plan_local') }}
             </SelectItem>
-            <SelectItem value="free">{{ $t('workspaces.plan_free') }}</SelectItem>
+            <SelectItem value="free">
+              {{ $t('workspaces.plan_free') }}
+            </SelectItem>
             <SelectItem value="pro">{{ $t('workspaces.plan_pro') }}</SelectItem>
             <SelectItem value="enterprise">
               {{ $t('workspaces.plan_enterprise') }}
@@ -392,5 +377,5 @@ function navigateToDetail(id: string) {
     <WorkspaceFormDialog v-model:open="formOpen" :target="editingTarget" />
 
     <WorkspaceDeleteDialog v-model:open="deleteOpen" :target="deletingTarget" />
-  </div>
+  </Page>
 </template>

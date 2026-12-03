@@ -5,36 +5,33 @@ import { describe, expect, it } from 'vitest';
 import { Page } from '..';
 
 describe('page.vue', () => {
-  it('renders title when passed', () => {
+  it('omits header when neither #header-left nor #header-right is provided', () => {
     const wrapper = mount(Page, {
-      props: {
-        title: 'Test Title',
+      slots: {
+        default: '<p>Full Canvas</p>',
       },
     });
 
-    expect(wrapper.text()).toContain('Test Title');
+    expect(wrapper.find('[data-layout-region="page-header"]').exists()).toBe(
+      false,
+    );
+    expect(wrapper.text()).toContain('Full Canvas');
   });
 
-  it('does not add spacing below the title when description is omitted', () => {
+  it('renders #header-left and #header-right with compact /chat header styling', () => {
     const wrapper = mount(Page, {
-      props: {
-        title: 'Test Title',
+      slots: {
+        'header-left': '<div data-testid="tabs">Profiles</div>',
+        'header-right': '<button data-testid="cta">New</button>',
       },
     });
 
-    expect(wrapper.find('.text-lg').classes()).not.toContain('mb-2');
-  });
-
-  it('renders description when passed', () => {
-    const wrapper = mount(Page, {
-      props: {
-        description: 'Test Description',
-        title: 'Test Title',
-      },
-    });
-
-    expect(wrapper.text()).toContain('Test Description');
-    expect(wrapper.find('.text-lg').classes()).toContain('mb-2');
+    const header = wrapper.find('[data-layout-region="page-header"]');
+    expect(header.exists()).toBe(true);
+    expect(header.classes()).toContain('bg-card/40');
+    expect(header.classes()).toContain('border-b');
+    expect(header.find('[data-testid="tabs"]').exists()).toBe(true);
+    expect(header.find('[data-testid="cta"]').exists()).toBe(true);
   });
 
   it('renders default slot content', () => {
@@ -47,11 +44,8 @@ describe('page.vue', () => {
     expect(wrapper.html()).toContain('<p>Default Slot Content</p>');
   });
 
-  it('renders footer slot when showFooter is true', () => {
+  it('renders footer slot when provided', () => {
     const wrapper = mount(Page, {
-      props: {
-        showFooter: true,
-      },
       slots: {
         footer: '<p>Footer Slot Content</p>',
       },
@@ -60,28 +54,34 @@ describe('page.vue', () => {
     expect(wrapper.html()).toContain('<p>Footer Slot Content</p>');
   });
 
-  it('applies the custom contentClass', () => {
+  it('applies custom contentClass and supports scrollable opt-in', async () => {
     const wrapper = mount(Page, {
       props: {
         contentClass: 'custom-class',
       },
     });
 
-    const contentDiv = wrapper.find('.p-4');
+    const contentDiv = wrapper.find('[data-layout-region="page-content"]');
     expect(contentDiv.classes()).toContain('custom-class');
+    expect(contentDiv.classes()).toContain('overflow-hidden');
+
+    await wrapper.setProps({ scrollable: true });
+    expect(contentDiv.classes()).toContain('overflow-y-auto');
   });
 
-  it('uses flex layout for automatic content height', () => {
+  it('uses full-height flex layout for automatic content height', () => {
     const wrapper = mount(Page, {
       props: {
         autoContentHeight: true,
         heightOffset: 12,
-        title: 'Auto height page',
+      },
+      slots: {
+        'header-left': '<span>Tab</span>',
       },
     });
 
     const content = wrapper.find('[data-layout-region="page-content"]');
-    const header = wrapper.find('.border-b');
+    const header = wrapper.find('[data-layout-region="page-header"]');
 
     expect(wrapper.classes()).toContain('min-h-0');
     expect(wrapper.classes()).toContain('overflow-hidden');
@@ -89,7 +89,7 @@ describe('page.vue', () => {
     expect(content.exists()).toBe(true);
     expect(content.classes()).toContain('min-h-0');
     expect(content.classes()).toContain('flex-1');
-    expect(content.classes()).toContain('overflow-y-auto');
+    expect(content.classes()).toContain('overflow-hidden');
     expect(content.attributes('style')).toContain(
       '--page-content-height-offset: 12px',
     );
@@ -116,42 +116,14 @@ describe('page.vue', () => {
     expect(footer.classes()).not.toContain('absolute');
   });
 
-  it('does not render title slot if title prop is provided', () => {
-    const wrapper = mount(Page, {
-      props: {
-        title: 'Test Title',
-      },
-      slots: {
-        title: '<p>Title Slot Content</p>',
-      },
-    });
-
-    expect(wrapper.text()).toContain('Title Slot Content');
-    expect(wrapper.html()).not.toContain('Test Title');
-  });
-
-  it('does not render description slot if description prop is provided', () => {
-    const wrapper = mount(Page, {
-      props: {
-        description: 'Test Description',
-      },
-      slots: {
-        description: '<p>Description Slot Content</p>',
-      },
-    });
-
-    expect(wrapper.text()).toContain('Description Slot Content');
-    expect(wrapper.html()).not.toContain('Test Description');
-  });
-
   it('renders custom #loading slot when loading is true and switches to default slot when false', async () => {
     const wrapper = mount(Page, {
       props: {
         loading: true,
-        title: 'Status Page',
       },
       slots: {
         default: '<p>Ready Content</p>',
+        'header-left': '<span>Status Page</span>',
         loading: '<p>Skeleton Loading</p>',
       },
     });

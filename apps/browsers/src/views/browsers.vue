@@ -6,7 +6,12 @@ import type { BrowserProfileRecord } from '../api/browsers';
 import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { routeLocationKey } from 'vue-router';
 
-import { DataTable, downloadCsv, useAsyncAction } from '@operon/common-ui';
+import {
+  DataTable,
+  downloadCsv,
+  Page,
+  useAsyncAction,
+} from '@operon/common-ui';
 import { useDaemonHeartbeat } from '@operon/kernel';
 
 import {
@@ -25,14 +30,7 @@ import {
   toast,
 } from '@operon-core/shadcn-ui';
 
-import {
-  Cpu,
-  Globe,
-  Radio,
-  Server,
-  Sparkles,
-  Trash2,
-} from '@lucide/vue';
+import { Cpu, Globe, Radio, Server, Sparkles, Trash2 } from '@lucide/vue';
 
 import BrowserDeleteDialog from '../components/browsers/browser-delete-dialog.vue';
 import BrowserDetailSheet from '../components/browsers/browser-detail-sheet.vue';
@@ -199,7 +197,9 @@ async function handleConfirmDelete(force: boolean) {
     async () => {
       if (targets.length === 1 && targets[0]) {
         await store.removeProfile(targets[0].id, force);
-        toast.success($t('browsers.deleted_success', { name: targets[0].name }));
+        toast.success(
+          $t('browsers.deleted_success', { name: targets[0].name }),
+        );
         return;
       }
       const res = await store.batchRemoveSelected(
@@ -447,38 +447,15 @@ const columns = createBrowserColumns(
 </script>
 
 <template>
-  <div class="flex h-full min-h-0 flex-col gap-3.5 overflow-hidden p-4 sm:p-5">
-    <CommandCenterHud
-      :daemon-healthy="daemon.isHealthy.value"
-      :killing-all="store.killingAll"
-      :running-count="store.stats.running"
-      :show-telemetry-rail="showTelemetryRail"
-      @kill-all="handleKillAll"
-      @new-profile="openCreateModal"
-      @toggle-telemetry-rail="showTelemetryRail = !showTelemetryRail"
-    />
-
-    <!-- Loading Skeleton on Initial Heartbeat -->
-    <div v-if="daemon.isInitialChecking.value" class="flex flex-col gap-4">
-      <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Card v-for="idx in 4" :key="idx" class="border-border p-4">
-          <Skeleton class="h-3.5 w-24" />
-          <Skeleton class="mt-2 h-6 w-12" />
-        </Card>
-      </div>
-      <Card class="border-border p-4">
-        <Skeleton v-for="idx in 4" :key="idx" class="mb-3 h-10 w-full" />
-      </Card>
-    </div>
-
-    <div v-else class="flex min-h-0 flex-1 gap-4 overflow-hidden">
-      <Tabs
-        v-model="activePanel"
-        :unmount-on-hide="true"
-        class="flex min-h-0 min-w-0 flex-1 flex-col gap-3"
-      >
+  <Tabs
+    v-model="activePanel"
+    :unmount-on-hide="true"
+    class="flex h-full min-h-0 flex-col"
+  >
+    <Page content-class="flex min-h-0 flex-1 flex-col gap-3.5 p-4 sm:p-5">
+      <template #header-left>
         <TabsList
-          class="grid w-full grid-cols-5 sm:w-fit sm:grid-cols-none sm:inline-flex"
+          class="grid w-full grid-cols-5 sm:inline-flex sm:w-fit sm:grid-cols-none"
         >
           <TabsTrigger value="profiles" class="text-ui-label gap-1.5">
             <Globe class="size-3.5" />
@@ -505,125 +482,172 @@ const columns = createBrowserColumns(
             <Badge variant="secondary">{{ store.liveEvents.length }}</Badge>
           </TabsTrigger>
         </TabsList>
+      </template>
 
-        <TabsContent
-          value="profiles"
-          class="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden"
-        >
-          <DataTable
-            class="min-h-0 flex-1"
-            storage-key="operon:browsers:table"
-            :columns="columns"
-            :data="store.items"
-            :loading="store.loading"
-            row-key="id"
-            enable-row-selection
-            interactive-rows
-            @row-click="openInspectSheet"
+      <template #header-right>
+        <CommandCenterHud
+          :daemon-healthy="daemon.isHealthy.value"
+          :killing-all="store.killingAll"
+          :running-count="store.stats.running"
+          :show-telemetry-rail="showTelemetryRail"
+          @kill-all="handleKillAll"
+          @new-profile="openCreateModal"
+          @toggle-telemetry-rail="showTelemetryRail = !showTelemetryRail"
+        />
+      </template>
+
+      <!-- Loading Skeleton on Initial Heartbeat -->
+      <div v-if="daemon.isInitialChecking.value" class="flex flex-col gap-4">
+        <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <Card v-for="idx in 4" :key="idx" class="border-border p-4">
+            <Skeleton class="h-3.5 w-24" />
+            <Skeleton class="mt-2 h-6 w-12" />
+          </Card>
+        </div>
+        <Card class="border-border p-4">
+          <Skeleton v-for="idx in 4" :key="idx" class="mb-3 h-10 w-full" />
+        </Card>
+      </div>
+
+      <div v-else class="flex min-h-0 flex-1 gap-4 overflow-hidden">
+        <div class="flex min-h-0 min-w-0 flex-1 flex-col">
+          <TabsContent
+            value="profiles"
+            class="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden"
           >
-            <template #header="{ table }">
-              <BrowsersTableMetrics :table="table" :stats="store.stats" />
-            </template>
-
-            <template
-              #toolbar="{
-                table,
-                density,
-                setDensity,
-                isFiltered,
-                resetFilters,
-              }"
+            <DataTable
+              class="min-h-0 flex-1"
+              storage-key="operon:browsers:table"
+              :columns="columns"
+              :data="store.items"
+              :loading="store.loading"
+              row-key="id"
+              enable-row-selection
+              interactive-rows
+              @row-click="openInspectSheet"
             >
-              <BrowsersTableToolbar
-                :table="table"
-                :density="density"
-                :is-filtered="isFiltered"
-                :actions-disabled="!daemon.isHealthy.value"
-                :refreshing="store.loading"
-                :on-refresh="handleRefreshActive"
-                :on-import-csv="() => (importOpen = true)"
-                @update:density="setDensity"
-                @reset="resetFilters"
-              />
-            </template>
+              <template #header="{ table }">
+                <BrowsersTableMetrics :table="table" :stats="store.stats" />
+              </template>
 
-            <template #empty="{ isFiltered, resetFilters }">
-              <Empty class="min-h-[200px]">
-                <EmptyHeader>
-                  <EmptyTitle>
-                    {{
-                      isFiltered
-                        ? $t('browsers.empty_filtered_title')
-                        : $t('browsers.empty_title')
-                    }}
-                  </EmptyTitle>
-                  <EmptyDescription>
-                    {{
-                      isFiltered
-                        ? $t('browsers.empty_filtered_desc')
-                        : $t('browsers.empty_description')
-                    }}
-                  </EmptyDescription>
-                </EmptyHeader>
-                <div class="mt-3 flex justify-center">
-                  <Button
-                    v-if="isFiltered"
-                    size="sm"
-                    variant="outline"
-                    @click="resetFilters"
-                  >
-                    {{ $t('common.table.clearAllFilters') }}
-                  </Button>
-                  <Button
-                    v-else
-                    size="sm"
-                    variant="outline"
-                    @click="handleAutoDetect"
-                  >
-                    <Sparkles data-icon="inline-start" />
-                    <span>{{ $t('browsers.auto_detect') }}</span>
-                  </Button>
-                </div>
-              </Empty>
-            </template>
+              <template
+                #toolbar="{
+                  table,
+                  density,
+                  setDensity,
+                  isFiltered,
+                  resetFilters,
+                }"
+              >
+                <BrowsersTableToolbar
+                  :table="table"
+                  :density="density"
+                  :is-filtered="isFiltered"
+                  :actions-disabled="!daemon.isHealthy.value"
+                  :refreshing="store.loading"
+                  :on-refresh="handleRefreshActive"
+                  :on-import-csv="() => (importOpen = true)"
+                  @update:density="setDensity"
+                  @reset="resetFilters"
+                />
+              </template>
 
-            <template #footer="{ selectedRows, clearSelection }">
-              <BrowsersTableBulkBar
-                :selected-browsers="selectedRows"
-                @batch-launch="handleBatchLaunch(selectedRows)"
-                @batch-stop="handleBatchStop(selectedRows)"
-                @batch-delete="openBatchDelete(selectedRows, clearSelection)"
-                @export-csv="handleExportCsv(selectedRows)"
-                @clear="clearSelection"
-              />
-            </template>
-          </DataTable>
-        </TabsContent>
+              <template #empty="{ isFiltered, resetFilters }">
+                <Empty class="min-h-[200px]">
+                  <EmptyHeader>
+                    <EmptyTitle>
+                      {{
+                        isFiltered
+                          ? $t('browsers.empty_filtered_title')
+                          : $t('browsers.empty_title')
+                      }}
+                    </EmptyTitle>
+                    <EmptyDescription>
+                      {{
+                        isFiltered
+                          ? $t('browsers.empty_filtered_desc')
+                          : $t('browsers.empty_description')
+                      }}
+                    </EmptyDescription>
+                  </EmptyHeader>
+                  <div class="mt-3 flex justify-center">
+                    <Button
+                      v-if="isFiltered"
+                      size="sm"
+                      variant="outline"
+                      @click="resetFilters"
+                    >
+                      {{ $t('common.table.clearAllFilters') }}
+                    </Button>
+                    <Button
+                      v-else
+                      size="sm"
+                      variant="outline"
+                      @click="handleAutoDetect"
+                    >
+                      <Sparkles data-icon="inline-start" />
+                      <span>{{ $t('browsers.auto_detect') }}</span>
+                    </Button>
+                  </div>
+                </Empty>
+              </template>
 
-        <TabsContent
-          value="drivers"
-          class="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden"
-        >
-          <DriversPanel embedded />
-        </TabsContent>
+              <template #footer="{ selectedRows, clearSelection }">
+                <BrowsersTableBulkBar
+                  :selected-browsers="selectedRows"
+                  @batch-launch="handleBatchLaunch(selectedRows)"
+                  @batch-stop="handleBatchStop(selectedRows)"
+                  @batch-delete="openBatchDelete(selectedRows, clearSelection)"
+                  @export-csv="handleExportCsv(selectedRows)"
+                  @clear="clearSelection"
+                />
+              </template>
+            </DataTable>
+          </TabsContent>
 
-        <TabsContent
-          value="proxies"
-          class="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden"
-        >
-          <ProxiesPanel />
-        </TabsContent>
+          <TabsContent
+            value="drivers"
+            class="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden"
+          >
+            <DriversPanel embedded />
+          </TabsContent>
 
-        <TabsContent
-          value="trash"
-          class="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden"
-        >
-          <TrashPanel />
-        </TabsContent>
+          <TabsContent
+            value="proxies"
+            class="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden"
+          >
+            <ProxiesPanel />
+          </TabsContent>
 
-        <TabsContent
-          value="live"
-          class="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden xl:hidden"
+          <TabsContent
+            value="trash"
+            class="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden"
+          >
+            <TrashPanel />
+          </TabsContent>
+
+          <TabsContent
+            value="live"
+            class="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden xl:hidden"
+          >
+            <SseMissionPanel
+              :events="store.liveEvents"
+              :is-mutating="(id) => store.isMutating(id)"
+              :last-event-at="store.lastEventAt"
+              :running-profiles="runningProfiles"
+              :sse-status="store.sseStatus"
+              @clear-events="store.clearLiveEvents()"
+              @inspect-profile="openInspectSheet"
+              @inspect-target-id="openInspectById"
+              @stop-profile="handleToggleRun"
+            />
+          </TabsContent>
+        </div>
+
+        <!-- Desktop Live Mission Rail -->
+        <aside
+          v-if="showTelemetryRail && activePanel !== 'live'"
+          class="hidden min-h-0 w-[340px] shrink-0 flex-col xl:flex"
         >
           <SseMissionPanel
             :events="store.liveEvents"
@@ -636,50 +660,32 @@ const columns = createBrowserColumns(
             @inspect-target-id="openInspectById"
             @stop-profile="handleToggleRun"
           />
-        </TabsContent>
-      </Tabs>
+        </aside>
+      </div>
 
-      <!-- Desktop Live Mission Rail -->
-      <aside
-        v-if="showTelemetryRail && activePanel !== 'live'"
-        class="hidden min-h-0 w-[340px] shrink-0 flex-col xl:flex"
-      >
-        <SseMissionPanel
-          :events="store.liveEvents"
-          :is-mutating="(id) => store.isMutating(id)"
-          :last-event-at="store.lastEventAt"
-          :running-profiles="runningProfiles"
-          :sse-status="store.sseStatus"
-          @clear-events="store.clearLiveEvents()"
-          @inspect-profile="openInspectSheet"
-          @inspect-target-id="openInspectById"
-          @stop-profile="handleToggleRun"
-        />
-      </aside>
-    </div>
-
-    <BrowserFormSheet
-      v-model:open="formOpen"
-      :target="formTarget"
-      @saved="handleFormSaved"
-    />
-    <BrowserDetailSheet
-      v-model:open="detailOpen"
-      :profile="store.detailTarget"
-      @edit="
-        (profile) => {
-          detailOpen = false;
-          openEditModal(profile);
-        }
-      "
-    />
-    <BrowserImportCsvDialog v-model:open="importOpen" />
-    <CookiesDialog v-model:open="cookiesOpen" :profile="cookiesTarget" />
-    <BrowserDeleteDialog
-      v-model:open="deleteOpen"
-      :targets="deleteTargets"
-      :loading="deleteLoading"
-      @confirm="handleConfirmDelete"
-    />
-  </div>
+      <BrowserFormSheet
+        v-model:open="formOpen"
+        :target="formTarget"
+        @saved="handleFormSaved"
+      />
+      <BrowserDetailSheet
+        v-model:open="detailOpen"
+        :profile="store.detailTarget"
+        @edit="
+          (profile) => {
+            detailOpen = false;
+            openEditModal(profile);
+          }
+        "
+      />
+      <BrowserImportCsvDialog v-model:open="importOpen" />
+      <CookiesDialog v-model:open="cookiesOpen" :profile="cookiesTarget" />
+      <BrowserDeleteDialog
+        v-model:open="deleteOpen"
+        :targets="deleteTargets"
+        :loading="deleteLoading"
+        @confirm="handleConfirmDelete"
+      />
+    </Page>
+  </Tabs>
 </template>

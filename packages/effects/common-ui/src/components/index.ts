@@ -12,7 +12,10 @@ export * from './metric-card';
 export * from './page';
 export * from './resize';
 export * from './schema-sheet';
+export * from './table-actions';
+export * from './table-filter';
 export * from './tree';
+export * from './vxe-table';
 export * from '@operon-core/form-ui';
 export * from '@operon-core/popup-ui';
 

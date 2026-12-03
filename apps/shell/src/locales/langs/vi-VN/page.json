@@ -12,7 +12,54 @@
   "dashboard": {
     "title": "Bảng điều khiển",
     "overview": "Tổng quan",
-    "analytics": "Phân tích"
+    "analytics": "Phân tích",
+    "workerNodes": "Nút xử lý"
+  },
+  "workerNodes": {
+    "columns": {
+      "name": "Tên worker",
+      "region": "Khu vực (Select Portal)",
+      "tier": "Gói",
+      "concurrency": "Luồng đồng thời",
+      "enabled": "Kích hoạt",
+      "updatedAt": "Cập nhật lúc",
+      "actions": "Thao tác"
+    },
+    "filters": {
+      "keyword": "Từ khóa",
+      "tier": "Gói"
+    },
+    "placeholders": {
+      "name": "Nhập tên worker...",
+      "region": "Chọn khu vực",
+      "keyword": "Lọc theo tên hoặc khu vực..."
+    },
+    "tiers": {
+      "enterprise": "Enterprise",
+      "pro": "Pro",
+      "starter": "Starter"
+    },
+    "actions": {
+      "saveRow": "Lưu dòng",
+      "revertRow": "Hoàn tác dòng",
+      "saveChanges": "Lưu thay đổi",
+      "discard": "Hủy thay đổi",
+      "deleteRow": "Xóa"
+    },
+    "bulk": {
+      "selected": "Đã chọn {count}",
+      "enable": "Kích hoạt",
+      "disable": "Vô hiệu hóa",
+      "delete": "Xóa"
+    },
+    "footer": {
+      "total": "Tổng"
+    },
+    "validation": {
+      "nameRequired": "Tên worker không được để trống",
+      "nameMinLength": "Tên worker phải có ít nhất 3 ký tự",
+      "concurrencyRange": "Số luồng đồng thời phải từ 1 đến 100"
+    }
   },
   "browserCenter": {
     "desc": "Quản lý profile và vân tay trình duyệt anti-detect",

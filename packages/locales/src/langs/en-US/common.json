@@ -172,7 +172,8 @@
     "densityComfortable": "Comfortable density",
     "resetColumns": "Reset columns",
     "importCsv": "Import CSV",
-    "exportCsv": "Export CSV"
+    "exportCsv": "Export CSV",
+    "infiniteScroll": "Infinite scroll"
   },
   "csv": {
     "chooseFile": "Choose .csv",

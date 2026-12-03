@@ -172,7 +172,8 @@
     "densityComfortable": "Mật độ thoáng",
     "resetColumns": "Đặt lại cột",
     "importCsv": "Nhập CSV",
-    "exportCsv": "Xuất CSV"
+    "exportCsv": "Xuất CSV",
+    "infiniteScroll": "Cuộn vô hạn"
   },
   "csv": {
     "chooseFile": "Chọn file .csv",
