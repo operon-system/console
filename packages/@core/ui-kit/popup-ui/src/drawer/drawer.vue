@@ -330,6 +330,7 @@ const getForceMount = computed(() => {
           <component
             :is="components.PrimaryButton || OperonButton"
             v-if="showConfirmButton"
+            :disabled="confirmLoading || submitting"
             :loading="confirmLoading || submitting"
             @click="() => drawerApi?.onConfirm()"
           >

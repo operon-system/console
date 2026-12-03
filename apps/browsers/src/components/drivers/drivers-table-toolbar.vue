@@ -9,24 +9,11 @@ import type {
 
 import type { DriverReleaseItem } from '../../api/browsers';
 
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed } from 'vue';
 
-import {
-  DataTableActiveFilters,
-  DataTableDensityToggle,
-  DataTableFilterMenu,
-  DataTableViewOptions,
-} from '@operon/common-ui';
+import { DataTableToolbar } from '@operon/common-ui';
 
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput,
-  Kbd,
-} from '@operon-core/shadcn-ui';
-
-import { CheckCircle2, CircleDot, Cpu, Download, Search, X } from '@lucide/vue';
+import { CheckCircle2, CircleDot, Cpu, Download } from '@lucide/vue';
 
 import { $t } from '../../locales';
 
@@ -43,12 +30,6 @@ const emit = defineEmits<{
   reset: [];
   'update:density': [value: DataTableDensity];
 }>();
-
-const searchWrapperRef = ref<HTMLElement | null>(null);
-
-const searchQuery = computed(
-  () => (props.table.getColumn('version')?.getFilterValue() as string) ?? '',
-);
 
 const stateOptions = computed(() => [
   {
@@ -107,78 +88,16 @@ const filterFields = computed<DataTableFilterField[]>(() => {
   }
   return fields;
 });
-
-function setSearch(value: number | string) {
-  props.table.getColumn('version')?.setFilterValue(String(value) || undefined);
-}
-
-function handleGlobalSlash(e: KeyboardEvent) {
-  if (
-    e.key !== '/' ||
-    e.metaKey ||
-    e.ctrlKey ||
-    e.altKey ||
-    !searchWrapperRef.value?.offsetParent ||
-    ['INPUT', 'SELECT', 'TEXTAREA'].includes(
-      (e.target as HTMLElement | null)?.tagName ?? '',
-    )
-  ) {
-    return;
-  }
-  e.preventDefault();
-  searchWrapperRef.value.querySelector('input')?.focus();
-}
-
-onMounted(() => window.addEventListener('keydown', handleGlobalSlash));
-onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
 </script>
 
 <template>
-  <div class="flex flex-col gap-2">
-    <div
-      class="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between"
-    >
-      <div class="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
-        <div ref="searchWrapperRef" class="w-full sm:w-[230px] lg:w-[260px]">
-          <InputGroup class="bg-background h-8">
-            <InputGroupAddon align="inline-start" class="pointer-events-none">
-              <Search class="size-3.5 opacity-70" />
-            </InputGroupAddon>
-            <InputGroupInput
-              :model-value="searchQuery"
-              :placeholder="$t('browsers.drivers_filter_placeholder')"
-              class="h-full text-ui-input"
-              @update:model-value="setSearch"
-            />
-            <InputGroupAddon align="inline-end">
-              <InputGroupButton
-                v-if="searchQuery"
-                size="icon-xs"
-                variant="ghost"
-                :title="$t('common.clear')"
-                @click="setSearch('')"
-              >
-                <X class="size-3.5" />
-              </InputGroupButton>
-              <Kbd v-else class="pointer-events-none text-ui-caption">/</Kbd>
-            </InputGroupAddon>
-          </InputGroup>
-        </div>
-
-        <DataTableFilterMenu :fields="filterFields" :table="table" />
-      </div>
-
-      <div class="flex shrink-0 items-center gap-2">
-        <DataTableDensityToggle
-          :model-value="density"
-          @update:model-value="
-            (v: DataTableDensity) => emit('update:density', v)
-          "
-        />
-        <DataTableViewOptions :table="table" />
-      </div>
-    </div>
-
-    <DataTableActiveFilters :fields="filterFields" :table="table" />
-  </div>
+  <DataTableToolbar
+    :density="density"
+    :fields="filterFields"
+    search-column-id="version"
+    :search-placeholder="$t('browsers.drivers_filter_placeholder')"
+    :table="table"
+    @reset="emit('reset')"
+    @update:density="(v: DataTableDensity) => emit('update:density', v)"
+  />
 </template>

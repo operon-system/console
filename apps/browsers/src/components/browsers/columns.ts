@@ -1,4 +1,4 @@
-import type { Ref, VNode } from 'vue';
+import type { Ref } from 'vue';
 
 import type { DataTableFeatures } from '@operon/common-ui';
 
@@ -8,7 +8,11 @@ import type { BrowserRowCallbacks } from './browsers-table-row-actions.vue';
 
 import { h } from 'vue';
 
-import { DataTableColumnHeader } from '@operon/common-ui';
+import {
+  DataTableColumnHeader,
+  includesFilterFn,
+  stopPropagationWrap,
+} from '@operon/common-ui';
 
 import { Badge, Checkbox } from '@operon-core/shadcn-ui';
 
@@ -22,12 +26,6 @@ const columnHelper = createColumnHelper<
   DataTableFeatures,
   BrowserProfileRecord
 >();
-
-const includesFilterFn = (
-  row: { getValue: (id: string) => unknown },
-  id: string,
-  value: string[],
-) => value.includes(String(row.getValue(id)));
 
 function resolveBrowserSource(row: BrowserProfileRecord): 'cloud' | 'local' {
   if (row.source === 'cloud' || row.source === 'local') {
@@ -54,17 +52,6 @@ const searchProfileFilterFn = (
     b.tags.some((t) => t.toLowerCase().includes(q))
   );
 };
-
-function stopPropagationWrap(className: string, children: VNode[]) {
-  return h(
-    'div',
-    {
-      class: className,
-      onClick: (e: MouseEvent) => e.stopPropagation(),
-    },
-    children,
-  );
-}
 
 export function createBrowserColumns(
   actions: BrowserRowCallbacks,

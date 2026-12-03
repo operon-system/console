@@ -94,7 +94,7 @@ describe('useBrowsersStore', () => {
     mockFetch.mockResolvedValue(sampleBrowsers);
   });
 
-  it('fetches workspace-scoped browsers and computes stats & filters', async () => {
+  it('fetches workspace-scoped browsers and computes stats', async () => {
     const store = useBrowsersStore();
     await store.fetchBrowsers();
 
@@ -105,29 +105,18 @@ describe('useBrowsersStore', () => {
       direct: 1,
       proxied: 1,
       running: 1,
-      selected: 0,
       total: 2,
     });
-
-    store.statusFilter = 'online';
-    expect(store.filteredItems.map((b) => b.id)).toEqual(['prf_2']);
-
-    store.statusFilter = 'all';
-    store.platformFilter = 'windows';
-    expect(store.filteredItems.map((b) => b.id)).toEqual(['prf_1']);
   });
 
-  it('reacts to kernel.workspace.activeId switches and clears selection', async () => {
+  it('reacts to kernel.workspace.activeId switches and clears detailTarget', async () => {
     const store = useBrowsersStore();
     await store.fetchBrowsers();
-    store.toggleSelected('prf_1');
     store.detailTarget = sampleBrowsers[0] ?? null;
-    expect(store.selectedIds).toEqual(['prf_1']);
 
     mockWorkspaceState.activeId = 'workspace-alpha';
     await nextTick();
 
-    expect(store.selectedIds).toEqual([]);
     expect(store.detailTarget).toBeNull();
     expect(mockFetch).toHaveBeenLastCalledWith(
       '/api/v1/browsers?workspaceId=workspace-alpha&scope=workspace',

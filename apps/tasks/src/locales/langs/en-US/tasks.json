@@ -16,7 +16,7 @@
   "overview_card_datatable_title": "Tasks (/tasks/tasks)",
   "overview_card_datatable_desc": "Sample task table with metric filter cards, search (/), faceted filters, pinned rows, density toggle, CSV export, and Sheet inspector.",
   "overview_card_toast_title": "Shell Toast (useKernel)",
-  "overview_card_toast_desc": "Triggers a host shell notification via useKernel().events.notify() without importing shell stores.",
+  "overview_card_toast_desc": "Sends a host shell notification with useKernel().events.notify() without importing shell stores.",
   "overview_card_action_view": "Open Tasks",
   "overview_card_action_toast": "Trigger toast",
   "new_task": "New Task",
@@ -84,5 +84,6 @@
   "toast_pinned": "Pinned {id} to favorites",
   "toast_unpinned": "Unpinned {id}",
   "toast_favorite_failed": "Failed to update favorite",
-  "toast_quick_updated": "Updated {id}"
+  "toast_quick_updated": "Updated {id}",
+  "toast_sync_failed": "Failed to sync tasks from daemon"
 }

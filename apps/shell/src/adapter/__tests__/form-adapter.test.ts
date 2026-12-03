@@ -125,4 +125,42 @@ describe('desktop form & component adapter', () => {
       container.remove();
     }
   });
+
+  it('disables PrimaryButton and DefaultButton and renders a spinner when loading is true', async () => {
+    await initComponentAdapter();
+    const { DefaultButton, PrimaryButton } = globalShareState.getComponents();
+    if (!DefaultButton || !PrimaryButton) {
+      throw new Error('Expected DefaultButton and PrimaryButton to be registered');
+    }
+
+    const container = document.createElement('div');
+    document.body.append(container);
+    const app = createApp(
+      defineComponent({
+        setup() {
+          return () =>
+            h('div', [
+              h(PrimaryButton, { loading: true }, { default: () => 'Confirm' }),
+              h(DefaultButton, { loading: true }, { default: () => 'Cancel' }),
+            ]);
+        },
+      }),
+    );
+
+    try {
+      app.mount(container);
+      await nextTick();
+
+      const buttons = [...container.querySelectorAll('button')];
+      expect(buttons).toHaveLength(2);
+      for (const btn of buttons) {
+        expect(btn.disabled).toBe(true);
+        expect(btn.hasAttribute('loading')).toBe(false);
+        expect(btn.querySelector('svg')).not.toBeNull();
+      }
+    } finally {
+      app.unmount();
+      container.remove();
+    }
+  });
 });

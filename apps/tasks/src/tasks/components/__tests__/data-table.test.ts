@@ -3,13 +3,22 @@ import { createApp, h, nextTick } from 'vue';
 import { createPinia } from 'pinia';
 import { describe, expect, it, vi } from 'vitest';
 
+import { hydrateSeedTasks } from '../../../stores/tasks';
 import TasksOverviewView from '../../../views/index.vue';
+
+const mockSeedTasks = hydrateSeedTasks().slice(0, 15);
 
 vi.mock('@operon/kernel', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@operon/kernel')>();
   return {
     ...actual,
     useKernel: () => ({
+      api: {
+        daemonPort: 8765,
+        localDaemonFetch: vi.fn(async (path: string) =>
+          path.includes('/browsers') ? [] : mockSeedTasks,
+        ),
+      },
       auth: { hasCloudAuth: false, roles: ['local_operator'] },
       events: { notify: vi.fn() },
     }),
@@ -28,9 +37,10 @@ describe('tasks overview view full DOM rendering', () => {
     };
     app.mount(host);
 
+    await vi.waitFor(() => {
+      expect(host.querySelectorAll('tbody tr').length).toBe(10);
+    });
     expect(errors).toEqual([]);
-    const bodyRows = host.querySelectorAll('tbody tr');
-    expect(bodyRows.length).toBe(10);
     expect(host.textContent).toContain('All Issues');
     expect(host.textContent).toContain('Linh Nguyen');
     expect(host.textContent).toContain('Rows per page');

@@ -6,7 +6,7 @@
   },
   "authentication": {
     "appLoadErrorTitle": "Unable to load the application",
-    "appLoadErrorDesc": "Something went wrong while starting the application. Please reload and try again.",
+    "appLoadErrorDesc": "The application failed to start. Reload the page.",
     "appReloadBtn": "Reload"
   },
   "dashboard": {
@@ -15,7 +15,7 @@
     "analytics": "Analytics"
   },
   "browserCenter": {
-    "desc": "Manage anti-detect browser profiles and fingerprints",
+    "desc": "Manage browser profiles and fingerprints",
     "title": "Browser"
   },
   "browserProfiles": {
@@ -151,9 +151,9 @@
     "not_found": "Workspace not found",
     "update_success": "Updated workspace: {name}",
     "update_failed": "Failed to update workspace",
-    "cannot_delete_default": "The default local workspace cannot be deleted",
+    "cannot_delete_default": "You cannot delete the default local workspace.",
     "cannot_delete_last": "At least one active workspace must remain",
-    "running_browsers_block": "Stop {count} running browser session(s) in this workspace before deleting",
+    "running_browsers_block": "Before you delete this workspace, stop {count} running browser session(s).",
     "delete_failed": "Failed to delete workspace",
     "delete_success": "Deleted workspace: {name}"
   },
@@ -173,7 +173,7 @@
   },
   "daemon": {
     "disconnectTitle": "Workstation Daemon Connection",
-    "disconnectDescription": "Operon daemon on this computer is unreachable. Background retry is running automatically.",
+    "disconnectDescription": "The Operon daemon on this computer is offline. The app is retrying the connection.",
     "disconnectStay": "Stay Offline",
     "disconnectOpenSetup": "Open Setup",
     "reconnected": "Daemon reconnected",
@@ -266,7 +266,7 @@
     "proxyCheck": {
       "title": "Bulk Proxy Checker",
       "description": "Test HTTP and SOCKS5 proxies through local daemon for exit IP and speed.",
-      "daemonOffline": "Local daemon (:8765) is offline. Start Operon daemon to probe proxies.",
+      "daemonOffline": "The local daemon (:8765) is offline. Start the Operon daemon to test proxies.",
       "inputLabel": "Proxy List (1 per line)",
       "placeholder": "socks5://user:pass@127.0.0.1:1080\nhost:port:user:pass\n192.168.1.10:8080",
       "filterAll": "All",

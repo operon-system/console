@@ -7,6 +7,9 @@ import { DataTable, downloadCsv, downloadJson } from '@operon/common-ui';
 import { useKernel } from '@operon/kernel';
 
 import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
   Button,
   Empty,
   EmptyDescription,
@@ -15,10 +18,17 @@ import {
   EmptyTitle,
 } from '@operon-core/shadcn-ui';
 
-import { Download, ListTodo, Plus, RefreshCw, SearchX } from '@lucide/vue';
+import {
+  AlertCircle,
+  Download,
+  ListTodo,
+  Plus,
+  RefreshCw,
+  SearchX,
+} from '@lucide/vue';
 
 import { $t } from '../locales';
-import { TASK_CSV_COLUMNS, useTasksStore } from '../stores/sample';
+import { TASK_CSV_COLUMNS, useTasksStore } from '../stores/tasks';
 import { createTaskColumns } from '../tasks/components/columns';
 import TaskInspectorSheet from '../tasks/components/task-inspector-sheet.vue';
 import TasksTableBulkBar from '../tasks/components/tasks-table-bulk-bar.vue';
@@ -98,11 +108,12 @@ function handleExportJson(rows: Task[]) {
 onMounted(() => {
   store.subscribeEvents();
   void store.syncFromDaemon().catch(() => {
-    // retain offline seed tasks when daemon is unavailable
+    // Error captured cleanly in store.syncError banner
   });
 });
 
 onBeforeUnmount(() => {
+  clearTimeout(copyTimer);
   store.unsubscribeEvents();
 });
 
@@ -197,13 +208,16 @@ async function handleBulkDelete(
   }
 }
 
-function handleReset() {
-  if (store.isDaemonBacked) {
-    void store.syncFromDaemon();
-  } else {
-    store.resetTasks();
+async function handleReset() {
+  try {
+    await store.syncFromDaemon();
+    kernel.events.notify('info', $t('tasks.toast_reset_synced'));
+  } catch (error: any) {
+    kernel.events.notify(
+      'error',
+      error?.message || $t('tasks.toast_sync_failed'),
+    );
   }
-  kernel.events.notify('info', $t('tasks.toast_reset_synced'));
 }
 
 const columns = createTaskColumns(
@@ -307,6 +321,17 @@ const columns = createTaskColumns(
     </div>
 
     <!-- Reusable Generic DataTable Composed with Domain Slots -->
+    <Alert v-if="store.syncError" variant="destructive">
+      <AlertCircle />
+      <AlertTitle>{{ $t('tasks.toast_sync_failed') }}</AlertTitle>
+      <AlertDescription class="flex items-center justify-between gap-2">
+        <span>{{ store.syncError }}</span>
+        <Button size="sm" variant="outline" @click="handleReset">
+          {{ $t('common.refresh') }}
+        </Button>
+      </AlertDescription>
+    </Alert>
+
     <DataTable
       class="min-h-0 flex-1"
       storage-key="operon:tasks:table"

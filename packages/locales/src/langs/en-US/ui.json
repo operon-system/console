@@ -1,50 +1,50 @@
 {
   "formRules": {
-    "required": "Please enter {0}",
-    "selectRequired": "Please select {0}",
+    "required": "Enter {0}",
+    "selectRequired": "Select {0}",
     "minLength": "{0} must be at least {1} characters",
     "maxLength": "{0} can be at most {1} characters",
     "length": "{0} must be {1} characters long",
     "alreadyExists": "{0} `{1}` already exists",
     "startWith": "{0} must start with `{1}`",
-    "invalidURL": "Please input a valid URL",
+    "invalidURL": "Enter a valid URL",
     "sizeLimit": "The file size cannot exceed {0}MB",
-    "previewWarning": "Unable to open the file, there is no available URL or preview address"
+    "previewWarning": "Cannot open the file. No URL or preview address is available."
   },
   "actionTitle": {
-    "edit": "Modify {0}",
+    "edit": "Edit {0}",
     "create": "Create {0}",
     "delete": "Delete {0}",
     "view": "View {0}"
   },
   "actionMessage": {
-    "deleteConfirm": "Are you sure to delete {0}?",
+    "deleteConfirm": "Delete {0}?",
     "deleting": "Deleting {0} ...",
-    "deleteSuccess": "{0} deleted successfully",
+    "deleteSuccess": "Deleted {0}",
     "operationSuccess": "Operation succeeded",
     "operationFailed": "Operation failed"
   },
   "placeholder": {
-    "input": "Please enter",
-    "select": "Please select",
+    "input": "Enter text",
+    "select": "Select",
     "upload": "Click to upload"
   },
   "captcha": {
-    "title": "Please complete the security verification",
+    "title": "Complete the security check",
     "sliderSuccessText": "Passed",
     "sliderDefaultText": "Slider and drag",
     "alt": "Supports img tag src attribute value",
     "sliderRotateDefaultTip": "Click picture to refresh",
     "sliderTranslateDefaultTip": "Click picture to refresh",
-    "sliderRotateFailTip": "Validation failed",
-    "sliderRotateSuccessTip": "Validation successful, time {0} seconds",
-    "sliderTranslateFailTip": "Validation failed",
-    "sliderTranslateSuccessTip": "Validation successful, time {0} seconds",
+    "sliderRotateFailTip": "Check failed",
+    "sliderRotateSuccessTip": "Passed in {0} seconds",
+    "sliderTranslateFailTip": "Check failed",
+    "sliderTranslateSuccessTip": "Passed in {0} seconds",
     "refreshAriaLabel": "Refresh captcha",
     "confirmAriaLabel": "Confirm selection",
     "confirm": "Confirm",
     "pointAriaLabel": "Click point",
-    "clickInOrder": "Please click in order"
+    "clickInOrder": "Click in order"
   },
   "iconPicker": {
     "placeholder": "Select an icon",
@@ -101,36 +101,36 @@
     "upload": {
       "fileTooLarge": "File size exceeds limit",
       "fileTypeNotAllowed": "File type not supported",
-      "onlySingleImage": "Only single image upload supported",
+      "onlySingleImage": "You can upload only one image at a time.",
       "uploadFailed": "Upload failed"
     }
   },
   "fallback": {
     "pageNotFound": "Page not found",
-    "pageNotFoundDesc": "The page you are looking for does not exist or has been moved.",
+    "pageNotFoundDesc": "This page does not exist or moved.",
     "forbidden": "Access denied",
     "forbiddenDesc": "You do not have permission to access this page.",
-    "internalError": "Something went wrong",
-    "internalErrorDesc": "The server encountered an error while processing your request.",
+    "internalError": "Server error",
+    "internalErrorDesc": "The server hit an error while handling your request.",
     "offline": "Offline",
     "offlineError": "Network error",
     "offlineErrorDesc": "Unable to connect to the internet. Check your connection.",
     "comingSoon": "Coming soon",
     "http": {
-      "requestTimeout": "Request timed out. Please try again.",
-      "networkError": "Network error. Please check your connection.",
-      "badRequest": "Invalid request. Please check your input.",
-      "unauthorized": "Session expired. Please log in again.",
+      "requestTimeout": "The request timed out. Try again.",
+      "networkError": "Network error. Check your connection.",
+      "badRequest": "Invalid request. Check your input.",
+      "unauthorized": "Session expired. Sign in again.",
       "forbidden": "You do not have permission to access this resource.",
-      "notFound": "The requested resource was not found.",
-      "internalServerError": "Internal server error. Please try again later."
+      "notFound": "This resource does not exist.",
+      "internalServerError": "Internal server error. Try again later."
     }
   },
   "widgets": {
     "document": "Docs",
     "qa": "Q&A",
     "setting": "Settings",
-    "logoutTip": "Do you want to log out?",
+    "logoutTip": "Sign out?",
     "viewAll": "View all",
     "notifications": "Notifications",
     "markAllAsRead": "Mark all read",

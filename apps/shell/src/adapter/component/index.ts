@@ -19,9 +19,9 @@ import {
 import { $t } from '@operon/locales';
 
 import {
-  Button,
   Checkbox,
   Input,
+  OperonButton,
   Select,
   SelectContent,
   SelectItem,
@@ -284,7 +284,7 @@ async function initComponentAdapter() {
     DatePicker: FallbackComponent,
     DefaultButton: (props, { attrs, slots }) => {
       return h(
-        Button,
+        OperonButton,
         { size: 'sm', ...props, ...attrs, variant: 'outline' },
         slots,
       );
@@ -309,7 +309,7 @@ async function initComponentAdapter() {
     OptionSelect: BUILTIN_SCHEMA_COMPONENTS.OptionSelect,
     PrimaryButton: (props, { attrs, slots }) => {
       return h(
-        Button,
+        OperonButton,
         { size: 'sm', ...props, ...attrs, variant: 'default' },
         slots,
       );

@@ -84,5 +84,6 @@
   "toast_pinned": "Đã ghim {id} vào yêu thích",
   "toast_unpinned": "Đã bỏ ghim {id}",
   "toast_favorite_failed": "Không thể cập nhật mục yêu thích",
-  "toast_quick_updated": "Đã cập nhật {id}"
+  "toast_quick_updated": "Đã cập nhật {id}",
+  "toast_sync_failed": "Không thể đồng bộ tác vụ từ daemon"
 }

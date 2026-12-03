@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { Fallback } from '@operon/common-ui';
 
-defineOptions({ name: 'Fallback404Demo' });
+defineOptions({ name: 'Fallback404' });
 </script>
 
 <template>

@@ -18,12 +18,13 @@ export type WorkspaceRecord = KernelWorkspaceRecord;
  */
 export const useWorkspacesStore = defineStore('workspaces:store', () => {
   const kernel = useKernel();
-  const standaloneFallback = ref<WorkspaceRecord[]>([]);
+  const isStandalone = computed(() => !kernel.workspace.createWorkspace);
+  const standaloneFallback = ref<WorkspaceRecord[]>([
+    ...kernel.workspace.items,
+  ]);
 
   const workspaces = computed<WorkspaceRecord[]>(() =>
-    kernel.workspace.items.length > 0
-      ? kernel.workspace.items
-      : standaloneFallback.value,
+    isStandalone.value ? standaloneFallback.value : kernel.workspace.items,
   );
 
   const activeWorkspaceId = computed(() => kernel.workspace.activeId);

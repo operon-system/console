@@ -207,6 +207,7 @@ async function handleOpenChange(val: boolean) {
           <AlertDialogAction as-child>
             <component
               :is="components.PrimaryButton || OperonButton"
+              :disabled="loading"
               :loading="loading"
               @click="handleConfirm"
             >

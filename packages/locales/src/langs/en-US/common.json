@@ -73,7 +73,7 @@
   "no": "No",
   "showSearchPanel": "Show search",
   "hideSearchPanel": "Hide search",
-  "notShow": "Don't show",
+  "notShow": "Do not show",
   "more": "More",
   "documentation": "Documentation",
   "content": "Content",
@@ -95,7 +95,7 @@
   "detailSheetTitle": "Details",
   "detailSheetEditableSection": "Edit",
   "detailSheetMetadataSection": "System",
-  "detailSheetJsonSection": "JSON config",
+  "detailSheetJsonSection": "JSON configuration",
   "detailSheetActionsSection": "Actions",
   "saveChanges": "Save",
   "savedSuccessfully": "Saved",
@@ -141,11 +141,11 @@
   "relationalTableDescription": "Linked records: {title}",
   "searchRelationalRecords": "Search linked...",
   "createRecord": "New record",
-  "createSheetDescription": "Fill in required fields to create a record",
-  "createdSuccessfully": "Created successfully",
-  "requiredFieldsMissing": "Please fill in required fields",
+  "createSheetDescription": "Fill in the required fields to create a record.",
+  "createdSuccessfully": "Created",
+  "requiredFieldsMissing": "Fill in the required fields.",
   "code": "Code",
-  "successful": "Operation completed successfully",
+  "successful": "Completed",
   "tqCliCommand": "Operon CLI command",
   "windowMinimize": "Minimize",
   "windowMaximize": "Maximize",
@@ -181,6 +181,6 @@
     "missingColumns": "Missing required column(s): {columns}",
     "resultSummary": "Imported {imported} row(s), skipped {skipped}.",
     "importAction": "Import CSV",
-    "invalidFile": "Please select a valid .csv file."
+    "invalidFile": "Select a valid .csv file."
   }
 }

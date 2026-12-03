@@ -53,12 +53,6 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
   const trashLoading = ref(false);
 
   const scopeMode = ref<ScopeMode>('workspace');
-  const searchQuery = ref('');
-  const statusFilter = ref<'all' | 'offline' | 'online'>('all');
-  const proxyFilter = ref<'all' | 'direct' | 'proxied'>('all');
-  const platformFilter = ref<'all' | 'linux' | 'macos' | 'windows'>('all');
-
-  const selectedIds = ref<string[]>([]);
   const mutatingIds = ref<string[]>([]);
   const sseStatus = ref<BrowserSseStatus>('connecting');
   const lastEventAt = ref<null | string>(null);
@@ -113,34 +107,6 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
       : null;
   });
 
-  const filteredItems = computed(() => {
-    const q = searchQuery.value.trim().toLowerCase();
-    return items.value.filter((item) => {
-      if (statusFilter.value === 'online' && !item.isOnline) return false;
-      if (statusFilter.value === 'offline' && item.isOnline) return false;
-
-      const hasProxy = Boolean(item.proxy?.trim());
-      if (proxyFilter.value === 'proxied' && !hasProxy) return false;
-      if (proxyFilter.value === 'direct' && hasProxy) return false;
-
-      const os = (
-        item.fingerprintConfig?.osPlatform || 'windows'
-      ).toLowerCase();
-      if (platformFilter.value !== 'all' && os !== platformFilter.value) {
-        return false;
-      }
-
-      if (!q) return true;
-      return (
-        item.name.toLowerCase().includes(q) ||
-        item.id.toLowerCase().includes(q) ||
-        (item.groupName || '').toLowerCase().includes(q) ||
-        (item.proxy || '').toLowerCase().includes(q) ||
-        item.tags.some((t) => t.toLowerCase().includes(q))
-      );
-    });
-  });
-
   const stats = computed(() => {
     const total = items.value.length;
     const running = items.value.filter((b) => b.isOnline).length;
@@ -150,20 +116,8 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
       direct,
       proxied,
       running,
-      selected: selectedIds.value.length,
       total,
     };
-  });
-
-  const selectedProfiles = computed(() => {
-    const idSet = new Set(selectedIds.value);
-    return items.value.filter((b) => idSet.has(b.id));
-  });
-
-  const allFilteredSelected = computed(() => {
-    if (filteredItems.value.length === 0) return false;
-    const idSet = new Set(selectedIds.value);
-    return filteredItems.value.every((b) => idSet.has(b.id));
   });
 
   function setMutating(id: string, active: boolean) {
@@ -180,33 +134,7 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     return mutatingIds.value.includes(id);
   }
 
-  function toggleSelected(id: string) {
-    selectedIds.value = selectedIds.value.includes(id)
-      ? selectedIds.value.filter((item) => item !== id)
-      : [...selectedIds.value, id];
-  }
-
-  function toggleSelectAllFiltered() {
-    if (allFilteredSelected.value) {
-      const visible = new Set(filteredItems.value.map((b) => b.id));
-      selectedIds.value = selectedIds.value.filter((id) => !visible.has(id));
-    } else {
-      const merged = new Set(selectedIds.value);
-      for (const b of filteredItems.value) {
-        merged.add(b.id);
-      }
-      selectedIds.value = [...merged];
-    }
-  }
-
-  function clearSelection() {
-    selectedIds.value = [];
-  }
-
-  function syncSelectionAndDetail(list: BrowserProfileRecord[]) {
-    const validIds = new Set(list.map((b) => b.id));
-    selectedIds.value = selectedIds.value.filter((id) => validIds.has(id));
-
+  function syncDetail(list: BrowserProfileRecord[]) {
     if (detailTarget.value) {
       const refreshed = list.find((b) => b.id === detailTarget.value?.id);
       if (refreshed) {
@@ -222,7 +150,7 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     try {
       const res = await browsersQuery.refetch();
       const list = res.data ?? items.value;
-      syncSelectionAndDetail(list);
+      syncDetail(list);
       return list;
     } finally {
       silentRefreshing.value = false;
@@ -309,7 +237,6 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
           (prev) => (prev ?? []).filter((b) => b.id !== id),
         );
         trashedItems.value = trashedItems.value.filter((b) => b.id !== id);
-        selectedIds.value = selectedIds.value.filter((item) => item !== id);
         if (detailTarget.value?.id === id) {
           detailTarget.value = null;
         }
@@ -508,10 +435,8 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     return api.probeProxy({ proxy, timeoutSecs: 5 });
   }
 
-  async function batchLaunchSelected(targets?: BrowserProfileRecord[]) {
-    const offline = (targets ?? selectedProfiles.value).filter(
-      (b) => !b.isOnline,
-    );
+  async function batchLaunchSelected(targets: BrowserProfileRecord[] = []) {
+    const offline = targets.filter((b) => !b.isOnline);
     let started = 0;
     for (const profile of offline) {
       try {
@@ -524,10 +449,8 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     return { started, total: offline.length };
   }
 
-  async function batchStopSelected(targets?: BrowserProfileRecord[]) {
-    const running = (targets ?? selectedProfiles.value).filter(
-      (b) => b.isOnline,
-    );
+  async function batchStopSelected(targets: BrowserProfileRecord[] = []) {
+    const running = targets.filter((b) => b.isOnline);
     let stopped = 0;
     for (const profile of running) {
       try {
@@ -540,12 +463,14 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     return { stopped, total: running.length };
   }
 
-  async function batchRemoveSelected(force = false, targetIds?: string[]) {
-    const ids = targetIds ? [...targetIds] : [...selectedIds.value];
-    if (ids.length === 0) {
+  async function batchRemoveSelected(
+    force = false,
+    targetIds: string[] = [],
+  ) {
+    if (targetIds.length === 0) {
       return { deleted: [], errors: [], skipped: [] };
     }
-    return await batchDeleteMutation.mutateAsync({ force, ids });
+    return await batchDeleteMutation.mutateAsync({ force, ids: [...targetIds] });
   }
 
   function recordLiveEvent(entry: Omit<BrowserSseEvent, 'id' | 'timestamp'>) {
@@ -777,7 +702,6 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
   }
 
   watch(activeWorkspaceId, () => {
-    clearSelection();
     detailTarget.value = null;
     if (scopeMode.value === 'workspace') {
       void fetchBrowsers();
@@ -785,19 +709,16 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
   });
 
   watch(scopeMode, () => {
-    clearSelection();
     void fetchBrowsers();
   });
 
   return {
     activeWorkspaceId,
-    allFilteredSelected,
     autoDetect: () => autoDetectMutation.mutateAsync(),
     batchLaunchSelected,
     batchRemoveSelected,
     batchStopSelected,
     clearLiveEvents,
-    clearSelection,
     cloneProfile: (id: string, input: CloneBrowserInput = {}) =>
       cloneMutation.mutateAsync({ id, input }),
     createProfile: (input: CreateBrowserInput) =>
@@ -809,7 +730,6 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     fetchBrowsers,
     fetchPresets,
     fetchTrash,
-    filteredItems,
     forceUnlock,
     importCookies,
     importCsv: (csvString: string) => importCsvMutation.mutateAsync(csvString),
@@ -833,26 +753,18 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     patchOnlineStateFromSse,
     patchProfile: (id: string, patch: PatchBrowserPatch) =>
       patchMutation.mutateAsync({ id, patch }),
-    platformFilter,
     presets,
     probeProxy,
-    proxyFilter,
     removeProfile: (id: string, force = false, permanent = false) =>
       removeMutation.mutateAsync({ force, id, permanent }),
     restoreProfile,
     scopeMode,
-    searchQuery,
-    selectedIds,
-    selectedProfiles,
     sseStatus,
     stats,
-    statusFilter,
     stopProfile: (id: string, force = false) =>
       stopMutation.mutateAsync({ force, id }),
     subscribeEvents,
     syncSnapshot,
-    toggleSelectAllFiltered,
-    toggleSelected,
     trashLoading,
     trashedItems,
     unbindProfile: (id: string) => unbindMutation.mutateAsync(id),

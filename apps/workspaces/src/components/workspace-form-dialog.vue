@@ -198,7 +198,9 @@ async function handleSaveForm() {
               <SelectItem value="active">
                 {{ $t('common.active') }}
               </SelectItem>
-              <SelectItem value="archived">Archived</SelectItem>
+              <SelectItem value="archived">
+                {{ $t('workspaces.status_archived') }}
+              </SelectItem>
               <SelectItem value="suspended">
                 {{ $t('common.suspended') }}
               </SelectItem>

@@ -8,7 +8,7 @@ import type { DriverRowCallbacks } from './drivers-table-row-actions.vue';
 
 import { h } from 'vue';
 
-import { DataTableColumnHeader } from '@operon/common-ui';
+import { DataTableColumnHeader, includesFilterFn } from '@operon/common-ui';
 
 import { Badge } from '@operon-core/shadcn-ui';
 
@@ -27,12 +27,6 @@ export interface DriverColumnState {
 }
 
 const columnHelper = createColumnHelper<DataTableFeatures, DriverReleaseItem>();
-
-const includesFilterFn = (
-  row: { getValue: (id: string) => unknown },
-  id: string,
-  value: string[],
-) => value.includes(String(row.getValue(id)));
 
 const searchDriverFilterFn = (
   row: { original: DriverReleaseItem },

@@ -1,4 +1,4 @@
-import type { Component, Ref, VNode } from 'vue';
+import type { Component, Ref } from 'vue';
 
 import type { DataTableFeatures } from '@operon/common-ui';
 
@@ -7,7 +7,11 @@ import type { RowActionCallbacks } from './tasks-table-row-actions.vue';
 
 import { h } from 'vue';
 
-import { DataTableColumnHeader } from '@operon/common-ui';
+import {
+  DataTableColumnHeader,
+  includesFilterFn,
+  stopPropagationWrap,
+} from '@operon/common-ui';
 
 import {
   Avatar,
@@ -40,23 +44,6 @@ const assigneeMap = new Map(assignees.map((a) => [a.value, a]));
 const labelMap = new Map(labels.map((l) => [l.value, l]));
 const statusMap = new Map(statuses.map((s) => [s.value, s]));
 const priorityMap = new Map(priorities.map((p) => [p.value, p]));
-
-const includesFilterFn = (
-  row: { getValue: (id: string) => unknown },
-  id: string,
-  value: string[],
-) => value.includes(String(row.getValue(id)));
-
-function stopPropagationWrap(className: string, children: VNode[]) {
-  return h(
-    'div',
-    {
-      class: className,
-      onClick: (e: MouseEvent) => e.stopPropagation(),
-    },
-    children,
-  );
-}
 
 function renderLabelBadge(value: string, extraClass?: string) {
   const label = labelMap.get(value);

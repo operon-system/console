@@ -5,9 +5,12 @@ import { createApp, h, nextTick, ref } from 'vue';
 import { createColumnHelper } from '@tanstack/vue-table';
 import { describe, expect, it, vi } from 'vitest';
 
+import { includesFilterFn } from '../columns-helpers';
 import DataTableActiveFilters from '../data-table-active-filters.vue';
+import DataTableBulkBar from '../data-table-bulk-bar.vue';
 import DataTableColumnHeader from '../data-table-column-header.vue';
 import DataTableFilterMenu from '../data-table-filter-menu.vue';
+import DataTableToolbar from '../data-table-toolbar.vue';
 import DataTableViewOptions from '../data-table-view-options.vue';
 import DataTable from '../data-table.vue';
 
@@ -407,5 +410,130 @@ describe('generic DataTable<TData> reusability & realtime stability', () => {
         Object.defineProperty(window, 'localStorage', originalStorage);
       }
     }
+  });
+
+  it('DataTableToolbar updates search column, handles / shortcut safely, and renders filters-extra slot', async () => {
+    const host = document.createElement('div');
+    document.body.append(host);
+    const data = ref(makeSeedNodes(3));
+    let exposedTable: any;
+
+    const app = createApp({
+      render: () =>
+        h(
+          DataTable<ServiceNode>,
+          {
+            columns: serviceColumns,
+            data: data.value,
+          },
+          {
+            toolbar: ({ table, density, setDensity }: any) => {
+              exposedTable = table;
+              return h(
+                DataTableToolbar<ServiceNode>,
+                {
+                  density,
+                  fields: [
+                    {
+                      columnId: 'status',
+                      options: [{ label: 'Healthy', value: 'healthy' }],
+                      title: 'Status',
+                    },
+                  ],
+                  'onUpdate:density': setDensity,
+                  searchColumnId: 'nodeId',
+                  searchPlaceholder: 'Filter nodes...',
+                  table,
+                },
+                {
+                  'filters-extra': () =>
+                    h('span', { 'data-testid': 'extra-pin' }, 'Pinned'),
+                },
+              );
+            },
+          },
+        ),
+    });
+
+    app.mount(host);
+    await nextTick();
+    await nextTick();
+
+    expect(host.querySelector('[data-testid="extra-pin"]')?.textContent).toBe(
+      'Pinned',
+    );
+    const input = host.querySelector<HTMLInputElement>(
+      'input[placeholder="Filter nodes..."]',
+    );
+    expect(input).not.toBeNull();
+    if (input) {
+      input.value = 'NODE-2';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      await nextTick();
+      expect(exposedTable.getColumn('nodeId')?.getFilterValue()).toBe('NODE-2');
+
+      const clearBtn = host.querySelector<HTMLButtonElement>(
+        'button[title="common.clear"]',
+      );
+      clearBtn?.click();
+      await nextTick();
+      expect(exposedTable.getColumn('nodeId')?.getFilterValue()).toBeUndefined();
+    }
+
+    app.unmount();
+    host.remove();
+  });
+
+  it('DataTableBulkBar shows when count > 0, clears on Escape, and skips Escape inside open dialogs', async () => {
+    const host = document.createElement('div');
+    document.body.append(host);
+    const count = ref(0);
+    const onClear = vi.fn();
+
+    const app = createApp({
+      render: () =>
+        h(
+          DataTableBulkBar,
+          {
+            count: count.value,
+            onClear,
+            selectedLabel: 'selected',
+          },
+          {
+            default: () => h('button', { type: 'button' }, 'Delete'),
+          },
+        ),
+    });
+
+    app.mount(host);
+    await nextTick();
+    expect(host.textContent).not.toContain('selected');
+
+    count.value = 2;
+    await nextTick();
+    expect(host.textContent).toContain('2');
+    expect(host.textContent).toContain('Delete');
+
+    // Open dialog blocks Escape propagation to bulk clear
+    const dialog = document.createElement('div');
+    dialog.setAttribute('data-state', 'open');
+    dialog.setAttribute('role', 'dialog');
+    document.body.append(dialog);
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(onClear).not.toHaveBeenCalled();
+
+    dialog.remove();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(onClear).toHaveBeenCalledTimes(1);
+
+    app.unmount();
+    host.remove();
+  });
+
+  it('includesFilterFn matches stringified column values', () => {
+    const row = { getValue: (id: string) => (id === 'status' ? 'online' : 42) };
+    expect(includesFilterFn(row, 'status', ['online', 'offline'])).toBe(true);
+    expect(includesFilterFn(row, 'status', ['offline'])).toBe(false);
+    expect(includesFilterFn(row, 'code', ['42'])).toBe(true);
   });
 });

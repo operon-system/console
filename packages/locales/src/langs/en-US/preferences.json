@@ -32,7 +32,7 @@
   "plain": "Plain",
   "rounded": "Rounded",
   "copyPreferences": "Copy",
-  "enableCopyPreferences": "Show copy config button",
+  "enableCopyPreferences": "Show copy configuration button",
   "copyPreferencesSuccessTitle": "Copied",
   "copyPreferencesSuccess": "Copied, paste into `src/preferences.ts`",
   "clearAndLogout": "Clear cache",
@@ -58,12 +58,12 @@
     "title": "Sidebar",
     "width": "Width",
     "visible": "Show sidebar",
-    "visibleDisabledTip": "Sidebar cannot be hidden in vertical navigation mode.",
+    "visibleDisabledTip": "You cannot hide the sidebar in vertical navigation mode.",
     "draggable": "Draggable menu",
     "collapsed": "Collapse menu",
     "collapsedShowTitle": "Show title when collapsed",
     "autoActivateChild": "Auto-open submenu",
-    "autoActivateChildTip": "Automatically open submenu when clicking parent item.",
+    "autoActivateChildTip": "Open a submenu automatically when you click a parent item.",
     "expandOnHover": "Expand on hover",
     "expandOnHoverTip": "Automatically expand sidebar when hovering."
   },
@@ -78,7 +78,7 @@
     "visitHistory": "Visit history",
     "visitHistoryTip": "Closing a tab returns to the most recently visited tab.",
     "maxCount": "Max tabs",
-    "maxCountTip": "Oldest tab closes when limit is reached (0 = unlimited).",
+    "maxCountTip": "The oldest tab closes when you reach the limit (0 = unlimited).",
     "draggable": "Draggable tabs",
     "wheelable": "Mouse wheel scroll",
     "middleClickClose": "Middle-click to close",
@@ -225,7 +225,7 @@
   },
   "admin": {
     "tabLabel": "Admin",
-    "title": "Business config",
+    "title": "Business configuration",
     "fields": {
       "enableFormFullscreen": {
         "label": "Fullscreen forms",
@@ -253,7 +253,7 @@
   },
   "antd": {
     "tabLabel": "Admin",
-    "title": "Business config",
+    "title": "Business configuration",
     "fields": {
       "enableFormFullscreen": {
         "label": "Fullscreen forms",
@@ -292,7 +292,7 @@
   },
   "account": {
     "title": "Account",
-    "description": "Manage your Operon Cloud session and account info.",
+    "description": "Manage your Operon Cloud session and account details.",
     "cloudSession": "Cloud Session",
     "connectedDesc": "Signed in and synced with Operon Cloud.",
     "localOnlyDesc": "Running in local mode without a Cloud account.",

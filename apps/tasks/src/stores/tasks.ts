@@ -80,10 +80,11 @@ export const useTasksStore = defineStore('tasks:tasks', () => {
       : null;
   const api = daemonApi ? createTasksApi(daemonApi) : null;
 
-  const tasks = ref<Task[]>(hydrateSeedTasks());
+  const tasks = ref<Task[]>([]);
   const browsers = ref<LinkedBrowserOption[]>([]);
   const loading = ref(false);
   const isDaemonBacked = ref(false);
+  const syncError = ref<null | string>(null);
   let seq = 9000;
   let unsubscribeSse: (() => void) | null = null;
   let refreshTimer: null | ReturnType<typeof setTimeout> = null;
@@ -166,6 +167,7 @@ export const useTasksStore = defineStore('tasks:tasks', () => {
   async function syncFromDaemon() {
     if (!api) return;
     loading.value = true;
+    syncError.value = null;
     try {
       const [taskList, browserList] = await Promise.all([
         api.list(activeWorkspaceId.value),
@@ -174,6 +176,10 @@ export const useTasksStore = defineStore('tasks:tasks', () => {
       tasks.value = Array.isArray(taskList) ? taskList : [];
       browsers.value = Array.isArray(browserList) ? browserList : [];
       isDaemonBacked.value = true;
+    } catch (error) {
+      syncError.value =
+        error instanceof Error ? error.message : 'Daemon unreachable';
+      throw error;
     } finally {
       loading.value = false;
     }
@@ -386,6 +392,7 @@ export const useTasksStore = defineStore('tasks:tasks', () => {
     metrics,
     resetTasks,
     subscribeEvents,
+    syncError,
     syncFromDaemon,
     tasks,
     toggleFavorite,

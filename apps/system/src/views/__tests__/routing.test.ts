@@ -15,6 +15,11 @@ vi.mock('@operon-core/shadcn-ui', () => ({
   Badge: defineComponent({ template: '<span><slot /></span>' }),
   Button: defineComponent({ template: '<button><slot /></button>' }),
   Card: defineComponent({ template: '<div><slot /></div>' }),
+  Empty: defineComponent({ template: '<div><slot /></div>' }),
+  EmptyDescription: defineComponent({ template: '<p><slot /></p>' }),
+  EmptyHeader: defineComponent({ template: '<div><slot /></div>' }),
+  EmptyMedia: defineComponent({ template: '<div><slot /></div>' }),
+  EmptyTitle: defineComponent({ template: '<h3><slot /></h3>' }),
 }));
 
 describe('system screen routing', () => {

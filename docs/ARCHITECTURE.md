@@ -18,7 +18,7 @@
 
 Enforced by `pnpm check:architecture`, `pnpm check:circular`, and ESLint:
 
-- Follow UI tokens, typography roles, and the canonical z-index ladder in [DESIGN-001](../../docs/specs/008-design-ui/001-design-system.md).
+- Follow UI tokens, typography roles, and the canonical z-index ladder in [SPEC-0101](../../docs/specs/01-foundations/01-design-system.md).
 
 - `apps/shell` may import micro-app manifests (`@operon/<app>`).
 - Micro-apps consume host services via `useKernel()` and shared packages; never import `apps/shell` or another micro-app.

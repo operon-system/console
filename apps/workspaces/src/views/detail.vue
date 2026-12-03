@@ -4,26 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 
 import { useKernel } from '@operon/kernel';
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  Badge,
-  Button,
-  Card,
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  Input,
-  Label,
-} from '@operon-core/shadcn-ui';
+import { Badge, Button, Card } from '@operon-core/shadcn-ui';
 
 import {
   ArrowLeft,
@@ -34,6 +15,8 @@ import {
   Trash2,
 } from '@lucide/vue';
 
+import WorkspaceDeleteDialog from '../components/workspace-delete-dialog.vue';
+import WorkspaceFormDialog from '../components/workspace-form-dialog.vue';
 import { $t } from '../locales';
 import { useWorkspacesStore } from '../stores/workspaces';
 
@@ -54,15 +37,7 @@ const isCurrentActive = computed(
 );
 
 const editOpen = ref(false);
-const editName = ref('');
-const editSlug = ref('');
-const editError = ref('');
-const isSaving = ref(false);
-
 const deleteOpen = ref(false);
-const confirmSlug = ref('');
-const deleteError = ref('');
-const isDeleting = ref(false);
 
 onMounted(() => {
   if (workspacesStore.workspaces.length === 0) {
@@ -76,55 +51,12 @@ function goBack() {
 
 function openEdit() {
   if (!workspace.value) return;
-  editName.value = workspace.value.name;
-  editSlug.value = workspace.value.slug;
-  editError.value = '';
   editOpen.value = true;
 }
 
-async function handleSave() {
-  if (!workspace.value) return;
-  try {
-    isSaving.value = true;
-    editError.value = '';
-    await workspacesStore.updateWorkspace(workspace.value.id, {
-      name: editName.value.trim(),
-      slug: editSlug.value.trim(),
-    });
-    kernel.events.notify('success', $t('workspaces.workspace_updated_success'));
-    editOpen.value = false;
-  } catch (error: any) {
-    editError.value =
-      error?.message || $t('workspaces.workspace_update_failed');
-  } finally {
-    isSaving.value = false;
-  }
-}
-
 function openDelete() {
-  confirmSlug.value = '';
-  deleteError.value = '';
-  deleteOpen.value = true;
-}
-
-async function handleDelete() {
   if (!workspace.value) return;
-  if (confirmSlug.value.trim() !== workspace.value.slug) {
-    deleteError.value = $t('workspaces.confirm_slug_mismatch');
-    return;
-  }
-  try {
-    isDeleting.value = true;
-    deleteError.value = '';
-    await workspacesStore.deleteWorkspace(workspace.value.id);
-    deleteOpen.value = false;
-    goBack();
-  } catch (error: any) {
-    deleteError.value =
-      error?.message || $t('workspaces.workspace_delete_failed');
-  } finally {
-    isDeleting.value = false;
-  }
+  deleteOpen.value = true;
 }
 
 async function copyWorkspaceId() {
@@ -243,70 +175,12 @@ async function copyWorkspaceId() {
       </Card>
     </div>
 
-    <Dialog v-model:open="editOpen">
-      <DialogContent class="sm:max-w-[420px]">
-        <DialogHeader>
-          <DialogTitle>{{ $t('workspaces.edit_modal_title') }}</DialogTitle>
-        </DialogHeader>
-        <div class="flex flex-col gap-3 py-2">
-          <div class="flex flex-col gap-1.5">
-            <Label>{{ $t('common.name') }}</Label>
-            <Input v-model="editName" />
-          </div>
-          <div class="flex flex-col gap-1.5">
-            <Label>Slug</Label>
-            <Input v-model="editSlug" class="text-xs" />
-          </div>
-          <p v-if="editError" class="text-xs font-medium text-destructive">
-            {{ editError }}
-          </p>
-        </div>
-        <DialogFooter>
-          <Button variant="outline" size="sm" @click="editOpen = false">
-            {{ $t('common.cancel') }}
-          </Button>
-          <Button size="sm" :disabled="isSaving" @click="handleSave">
-            {{ $t('common.save') }}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <WorkspaceFormDialog v-model:open="editOpen" :target="workspace" />
 
-    <AlertDialog v-model:open="deleteOpen">
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>
-            {{ $t('workspaces.delete_modal_title') }}
-          </AlertDialogTitle>
-          <AlertDialogDescription>
-            {{ $t('workspaces.delete_modal_warning') }}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <div class="flex flex-col gap-2 py-2">
-          <Label class="text-xs">
-            {{ $t('workspaces.delete_confirm_prompt') }}
-            <code class="ml-1 rounded bg-muted px-1.5 py-0.5">
-              {{ workspace?.slug }}
-            </code>
-          </Label>
-          <Input v-model="confirmSlug" class="text-xs" />
-          <p v-if="deleteError" class="text-xs font-medium text-destructive">
-            {{ deleteError }}
-          </p>
-        </div>
-        <AlertDialogFooter>
-          <AlertDialogCancel @click="deleteOpen = false">
-            {{ $t('common.cancel') }}
-          </AlertDialogCancel>
-          <AlertDialogAction
-            class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            :disabled="isDeleting"
-            @click.prevent="handleDelete"
-          >
-            {{ $t('workspaces.confirm_delete_btn') }}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <WorkspaceDeleteDialog
+      v-model:open="deleteOpen"
+      :target="workspace"
+      @deleted="goBack"
+    />
   </div>
 </template>

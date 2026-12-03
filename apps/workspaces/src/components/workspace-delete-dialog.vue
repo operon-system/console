@@ -25,6 +25,10 @@ const props = defineProps<{
   target: null | WorkspaceRecord;
 }>();
 
+const emit = defineEmits<{
+  deleted: [id: string];
+}>();
+
 const open = defineModel<boolean>('open', { default: false });
 
 const workspacesStore = useWorkspacesStore();
@@ -55,6 +59,7 @@ async function handleConfirmDelete() {
     deleteError.value = '';
     await workspacesStore.deleteWorkspace(props.target.id);
     open.value = false;
+    emit('deleted', props.target.id);
   } catch (error: any) {
     deleteError.value =
       error?.message || $t('workspaces.workspace_delete_failed');

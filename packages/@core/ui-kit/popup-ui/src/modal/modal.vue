@@ -457,7 +457,7 @@ function handleClosed() {
             :is="components.PrimaryButton || OperonButton"
             v-if="showConfirmButton"
             data-slot="modal-confirm"
-            :disabled="confirmDisabled"
+            :disabled="confirmDisabled || confirmLoading || submitting"
             :loading="confirmLoading || submitting"
             @click="() => modalApi?.onConfirm()"
           >

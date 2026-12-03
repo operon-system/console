@@ -10,35 +10,14 @@ import type {
 import type { LinkedBrowserOption } from '../../api/tasks';
 import type { Task } from '../data/schema';
 
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed } from 'vue';
 
-import {
-  DataTableActiveFilters,
-  DataTableDensityToggle,
-  DataTableFilterMenu,
-  DataTableViewOptions,
-} from '@operon/common-ui';
+import { DataTableToolbar } from '@operon/common-ui';
 
-import {
-  Button,
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput,
-  Kbd,
-} from '@operon-core/shadcn-ui';
+import { Button } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
-import {
-  CircleDot,
-  Gauge,
-  Globe,
-  Search,
-  Star,
-  Tag,
-  User,
-  X,
-} from '@lucide/vue';
+import { CircleDot, Gauge, Globe, Star, Tag, User } from '@lucide/vue';
 
 import { $t } from '../../locales';
 import {
@@ -122,105 +101,40 @@ const filterFields = computed<DataTableFilterField[]>(() => {
   }
   return fields;
 });
-
-const searchWrapperRef = ref<HTMLElement | null>(null);
-
-const searchQuery = computed(
-  () => (props.table.getColumn('title')?.getFilterValue() as string) ?? '',
-);
-
-function setSearch(value: number | string) {
-  props.table.getColumn('title')?.setFilterValue(String(value) || undefined);
-}
-
-function handleGlobalSlash(e: KeyboardEvent) {
-  if (
-    e.key !== '/' ||
-    e.metaKey ||
-    e.ctrlKey ||
-    e.altKey ||
-    !searchWrapperRef.value?.offsetParent ||
-    ['INPUT', 'SELECT', 'TEXTAREA'].includes(
-      (e.target as HTMLElement | null)?.tagName ?? '',
-    )
-  ) {
-    return;
-  }
-  e.preventDefault();
-  searchWrapperRef.value.querySelector('input')?.focus();
-}
-
-onMounted(() => window.addEventListener('keydown', handleGlobalSlash));
-onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
 </script>
 
 <template>
-  <div class="flex flex-col gap-2">
-    <div
-      class="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between"
-    >
-      <div class="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
-        <div ref="searchWrapperRef" class="w-full sm:w-[230px] lg:w-[260px]">
-          <InputGroup class="bg-background h-8">
-            <InputGroupAddon align="inline-start" class="pointer-events-none">
-              <Search class="size-3.5 opacity-70" />
-            </InputGroupAddon>
-            <InputGroupInput
-              :model-value="searchQuery"
-              :placeholder="$t('tasks.filter_placeholder')"
-              class="h-full text-ui-input"
-              @update:model-value="setSearch"
-            />
-            <InputGroupAddon align="inline-end">
-              <InputGroupButton
-                v-if="searchQuery"
-                size="icon-xs"
-                variant="ghost"
-                :title="$t('tasks.clear_search')"
-                @click="setSearch('')"
-              >
-                <X class="size-3.5" />
-              </InputGroupButton>
-              <Kbd v-else class="pointer-events-none text-ui-caption">/</Kbd>
-            </InputGroupAddon>
-          </InputGroup>
-        </div>
-
-        <DataTableFilterMenu :fields="filterFields" :table="table" />
-
-        <Button
-          variant="outline"
-          size="sm"
-          :class="
-            cn(
-              'h-8 border-dashed text-xs font-normal transition-colors',
-              favoritesOnly
-                ? 'border-amber-500/40 bg-amber-500/8 font-medium text-amber-600 dark:text-amber-400'
-                : 'border-border/80 text-muted-foreground hover:text-foreground',
-            )
-          "
-          @click="emit('update:favoritesOnly', !favoritesOnly)"
-        >
-          <Star
-            class="mr-1.5 size-3.5"
-            :class="
-              favoritesOnly ? 'fill-amber-400 text-amber-400' : 'opacity-70'
-            "
-          />
-          {{ $t('tasks.pinned') }}
-        </Button>
-      </div>
-
-      <div class="flex shrink-0 items-center gap-2">
-        <DataTableDensityToggle
-          :model-value="density"
-          @update:model-value="(val) => emit('update:density', val)"
+  <DataTableToolbar
+    :clear-search-label="$t('tasks.clear_search')"
+    :density="density"
+    :fields="filterFields"
+    :has-extra-filters="favoritesOnly"
+    search-column-id="title"
+    :search-placeholder="$t('tasks.filter_placeholder')"
+    :table="table"
+    @reset="emit('reset')"
+    @update:density="(val) => emit('update:density', val)"
+  >
+    <template #filters-extra>
+      <Button
+        variant="outline"
+        size="sm"
+        :class="
+          cn(
+            'h-8 border-dashed text-xs font-normal transition-colors',
+            favoritesOnly
+              ? 'border-amber-500/40 bg-amber-500/8 font-medium text-amber-600 dark:text-amber-400'
+              : 'border-border/80 text-muted-foreground hover:text-foreground',
+          )
+        "
+        @click="emit('update:favoritesOnly', !favoritesOnly)"
+      >
+        <Star
+          class="mr-1.5 size-3.5"
+          :class="favoritesOnly ? 'fill-amber-400 text-amber-400' : 'opacity-70'"
         />
-
-        <DataTableViewOptions :table="table" />
-      </div>
-    </div>
-
-    <DataTableActiveFilters :fields="filterFields" :table="table" />
-  </div>
+        {{ $t('tasks.pinned') }}
+      </Button>
+    </template>
+  </DataTableToolbar>
 </template>
