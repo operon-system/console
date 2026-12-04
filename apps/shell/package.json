@@ -27,7 +27,9 @@
   "dependencies": {
     "@lucasmarkes/hairline": "catalog:",
     "@lucide/vue": "catalog:",
+    "@operon-core/menu-ui": "workspace:*",
     "@operon-core/shadcn-ui": "workspace:*",
+    "@operon-core/vscode-layout": "workspace:*",
     "@operon/access": "workspace:*",
     "@operon/actions": "workspace:*",
     "@operon/browsers": "workspace:*",

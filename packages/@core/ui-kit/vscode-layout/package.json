@@ -1,0 +1,34 @@
+{
+  "name": "@operon-core/vscode-layout",
+  "version": "5.8.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "pnpm exec tsdown",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.mjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "development": "./src/index.ts",
+      "production": "./src/index.ts",
+      "default": "./dist/index.mjs"
+    }
+  },
+  "dependencies": {
+    "@lucide/vue": "catalog:",
+    "@operon-core/shadcn-ui": "workspace:*",
+    "@operon-core/shared": "workspace:*",
+    "vue": "catalog:"
+  },
+  "devDependencies": {
+    "unplugin-vue": "catalog:"
+  }
+}

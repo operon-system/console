@@ -1,0 +1,231 @@
+import type { App } from 'vue';
+
+import type { WorkbenchService } from '../types';
+
+import { createApp, defineComponent, h, nextTick, ref } from 'vue';
+
+import {
+  ELEMENT_ID_LAYOUT_SCROLL,
+  ELEMENT_ID_MAIN_CONTENT,
+} from '@operon-core/shared/constants';
+
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import EditorAreaPart from '../components/editor-area-part.vue';
+import SidebarPart from '../components/sidebar-part.vue';
+import StatusBarPart from '../components/statusbar-part.vue';
+import TitleBarPart from '../components/titlebar-part.vue';
+import WorkbenchShell from '../components/workbench-shell.vue';
+import { provideWorkbenchService } from '../context/workbench-context';
+import { registerStatusBarItem } from '../registry/status-bar-registry';
+
+let activeApp: App | undefined;
+
+interface MountShellOptions {
+  initialSidebarMode?: 'expanded' | 'hidden' | 'rail';
+  initialSidebarWidth?: number;
+  isDesktop?: boolean;
+  isMobile?: boolean;
+}
+
+function mountWorkbench(options: MountShellOptions = {}) {
+  const host = document.createElement('div');
+  document.body.append(host);
+
+  const isMobile = ref(options.isMobile ?? false);
+  let service!: WorkbenchService;
+
+  const Consumer = defineComponent({
+    setup() {
+      service = provideWorkbenchService({
+        initialSidebarMode: options.initialSidebarMode ?? 'expanded',
+        initialSidebarWidth: options.initialSidebarWidth ?? 240,
+        isDesktop: options.isDesktop ?? false,
+        isMobile,
+      });
+
+      return () =>
+        h(WorkbenchShell, null, {
+          editor: () =>
+            h(EditorAreaPart, null, {
+              default: () => h('div', { id: 'test-editor' }, 'editor-body'),
+              tabbar: () => h('div', { id: 'test-tabbar' }, 'tabs'),
+            }),
+          sidebar: () =>
+            h(SidebarPart, null, {
+              default: () => h('nav', { id: 'test-sidebar-menu' }, 'menu'),
+              footer: () => h('div', { id: 'test-sidebar-footer' }, 'footer'),
+              header: () => h('div', { id: 'test-sidebar-header' }, 'header'),
+            }),
+          statusbar: () => h(StatusBarPart),
+          titlebar: () =>
+            h(TitleBarPart, null, {
+              center: () => h('div', { id: 'test-center' }, 'command'),
+              left: () => h('div', { id: 'test-left' }, 'menubar'),
+              right: () => h('div', { id: 'test-right' }, 'actions'),
+              'window-controls': () =>
+                h('div', { id: 'test-win-controls' }, 'controls'),
+            }),
+        });
+    },
+  });
+
+  activeApp = createApp(Consumer);
+  activeApp.mount(host);
+  return { host, isMobile, service };
+}
+
+afterEach(() => {
+  activeApp?.unmount();
+  activeApp = undefined;
+  document.body.innerHTML = '';
+  delete document.documentElement.dataset.workbenchResizing;
+});
+
+describe('workbench-shell and parts', () => {
+  it('preserves DOM ID contracts, CSS variables, and titlebar drag regions', () => {
+    mountWorkbench({ initialSidebarWidth: 250, isDesktop: true });
+
+    const shell = document.querySelector<HTMLElement>(
+      '[data-layout-region="workbench-shell"]',
+    );
+    const titlebar = document.querySelector<HTMLElement>(
+      '[data-layout-region="workbench-titlebar"]',
+    );
+    const scrollEl = document.querySelector(`#${ELEMENT_ID_LAYOUT_SCROLL}`);
+    const mainEl = document.querySelector(`#${ELEMENT_ID_MAIN_CONTENT}`);
+
+    expect(shell).toBeTruthy();
+    expect(shell?.style.getPropertyValue('--workbench-titlebar-height')).toBe(
+      '36px',
+    );
+    expect(shell?.style.getPropertyValue('--workbench-sidebar-width')).toBe(
+      '250px',
+    );
+    expect(shell?.style.getPropertyValue('--workbench-statusbar-height')).toBe(
+      '24px',
+    );
+    expect(titlebar?.dataset.tauriDragRegion).toBe('');
+    expect(scrollEl).toBeTruthy();
+    expect(mainEl).toBeTruthy();
+    expect(mainEl?.querySelector('#test-editor')).toBeTruthy();
+  });
+
+  it('renders StatusBarPart items in priority order with tones, badge, and click handler', async () => {
+    const onClick = vi.fn();
+    const disposers = [
+      registerStatusBarItem({
+        alignment: 'left',
+        badgeCount: 3,
+        id: 'tasks',
+        onClick,
+        priority: 100,
+        spinning: true,
+        text: 'Tasks',
+        tone: 'info',
+      }),
+      registerStatusBarItem({
+        alignment: 'left',
+        id: 'daemon',
+        priority: 200,
+        text: 'Connected',
+        tone: 'success',
+      }),
+      registerStatusBarItem({
+        alignment: 'right',
+        id: 'version',
+        priority: 10,
+        text: 'v2.0.0',
+      }),
+    ];
+
+    try {
+      mountWorkbench();
+      await nextTick();
+
+      const statusbar = document.querySelector(
+        '[data-layout-region="workbench-statusbar"]',
+      );
+      expect(statusbar).toBeTruthy();
+
+      const renderedIds = [
+        ...(statusbar?.querySelectorAll<HTMLElement>('[data-status-item]') ??
+          []),
+      ].map((el) => el.dataset.statusItem);
+      expect(renderedIds).toEqual(['daemon', 'tasks', 'version']);
+
+      const tasksBtn = statusbar?.querySelector('[data-status-item="tasks"]');
+      expect(tasksBtn?.textContent).toContain('Tasks');
+      expect(tasksBtn?.textContent).toContain('3');
+      expect(tasksBtn?.className).toContain('text-primary');
+
+      tasksBtn?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      expect(onClick).toHaveBeenCalledTimes(1);
+    } finally {
+      for (const dispose of disposers) {
+        dispose();
+      }
+    }
+  });
+
+  it('tracks GPU ghost sash resize and snaps to hidden below 120px', async () => {
+    const { service } = mountWorkbench({ initialSidebarWidth: 240 });
+
+    const handle = document.querySelector(
+      '[data-layout-region="workbench-sidebar-resize-handle"]',
+    );
+    expect(handle).toBeTruthy();
+
+    handle?.dispatchEvent(
+      new MouseEvent('mousedown', { bubbles: true, clientX: 240 }),
+    );
+    window.dispatchEvent(new MouseEvent('mousemove', { clientX: 290 }));
+    await nextTick();
+
+    const ghostSash = document.querySelector<HTMLElement>(
+      '[data-layout-region="workbench-ghost-sash"]',
+    );
+    expect(ghostSash?.style.transform).toBe('translate3d(50px, 0, 0)');
+    expect(service.sidebarWidth.value).toBe(240);
+    expect(document.documentElement.dataset.workbenchResizing).toBe('true');
+
+    window.dispatchEvent(new MouseEvent('mouseup'));
+    await nextTick();
+
+    expect(service.sidebarWidth.value).toBe(290);
+    expect(document.documentElement.dataset.workbenchResizing).toBeUndefined();
+
+    // Drag below 120px snap threshold to hide desktop sidebar
+    const nextHandle = document.querySelector(
+      '[data-layout-region="workbench-sidebar-resize-handle"]',
+    );
+    nextHandle?.dispatchEvent(
+      new MouseEvent('mousedown', { bubbles: true, clientX: 290 }),
+    );
+    window.dispatchEvent(new MouseEvent('mousemove', { clientX: 90 }));
+    window.dispatchEvent(new MouseEvent('mouseup'));
+    await nextTick();
+
+    expect(service.sidebarMode.value).toBe('hidden');
+    expect(document.querySelector('[data-slot="sidebar"]')).toBeNull();
+  });
+
+  it('opens mobile Sheet drawer on toggle and supports Ctrl+B shortcut', async () => {
+    const { service } = mountWorkbench({ isMobile: true });
+
+    expect(document.querySelector('[data-mobile="true"]')).toBeNull();
+
+    window.dispatchEvent(
+      new KeyboardEvent('keydown', { bubbles: true, ctrlKey: true, key: 'b' }),
+    );
+    await nextTick();
+    await nextTick();
+
+    expect(service.mobileDrawerOpen.value).toBe(true);
+    expect(service.sidebarMode.value).toBe('expanded');
+
+    const mobileSheet = document.querySelector('[data-mobile="true"]');
+    expect(mobileSheet).toBeTruthy();
+    expect(mobileSheet?.querySelector('#test-sidebar-menu')).toBeTruthy();
+  });
+});

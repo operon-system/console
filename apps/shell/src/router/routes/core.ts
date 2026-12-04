@@ -3,9 +3,8 @@ import type { RouteRecordRaw } from 'vue-router';
 import { DEFAULT_HOME_PATH } from '@operon/constants';
 import { preferences } from '@operon/preferences';
 
+import { BasicLayout } from '#/layouts';
 import { $t } from '#/locales';
-
-const BasicLayout = () => import('#/layouts/basic.vue');
 
 /** Global 404 fallback route */
 const fallbackNotFoundRoute: RouteRecordRaw = {

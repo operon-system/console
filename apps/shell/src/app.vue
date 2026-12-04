@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { useDaemonHeartbeat } from '@operon/kernel';
@@ -21,7 +21,9 @@ import {
 } from '#/adapter/vxe-table';
 import { useAppUpdater } from '#/composables/use-app-updater';
 import { useGlobalShortcuts } from '#/composables/use-global-shortcuts';
+import { isVscodeLayoutEnabled } from '#/layouts/vscode/flag';
 import DesktopShell from '#/layouts/widgets/desktop-shell.vue';
+import WindowControls from '#/layouts/widgets/window-controls.vue';
 import {
   buildWelcomeLocation,
   markDaemonSeen,
@@ -46,6 +48,17 @@ watch(
   { immediate: true },
 );
 const isDesktop = isTauriEnvironment();
+const vscodeLayoutEnabled = isVscodeLayoutEnabled();
+const useLegacyDesktopShell = computed(() => isDesktop && !vscodeLayoutEnabled);
+const showStandaloneWindowStrip = computed(
+  () =>
+    isDesktop &&
+    vscodeLayoutEnabled &&
+    route.matched.some(
+      (record) =>
+        record.name === 'Welcome' || record.name === 'FallbackNotFound',
+    ),
+);
 const daemon = useDaemonHeartbeat({ intervalMs: 8000 });
 
 const hasConnectedInSession = ref(false);
@@ -111,9 +124,24 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <DesktopShell v-if="isDesktop">
+  <DesktopShell v-if="useLegacyDesktopShell">
     <RouterView />
   </DesktopShell>
+  <div
+    v-else-if="showStandaloneWindowStrip"
+    class="flex h-full min-h-0 flex-col overflow-hidden bg-background"
+  >
+    <header
+      data-layout-region="standalone-window-titlebar"
+      data-tauri-drag-region
+      class="flex h-9 shrink-0 items-center justify-end border-b border-border/60 bg-sidebar px-2 select-none"
+    >
+      <WindowControls />
+    </header>
+    <div class="min-h-0 flex-1 overflow-auto">
+      <RouterView />
+    </div>
+  </div>
   <RouterView v-else />
   <Toaster
     position="top-right"
