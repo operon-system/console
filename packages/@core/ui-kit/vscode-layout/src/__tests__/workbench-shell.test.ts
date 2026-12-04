@@ -111,7 +111,7 @@ describe('workbench-shell and parts', () => {
       '250px',
     );
     expect(shell?.style.getPropertyValue('--workbench-statusbar-height')).toBe(
-      '24px',
+      '28px',
     );
     expect(titlebar?.dataset.tauriDragRegion).toBe('');
     expect(scrollEl).toBeTruthy();

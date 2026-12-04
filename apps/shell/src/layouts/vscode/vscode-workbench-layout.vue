@@ -246,14 +246,14 @@ async function handleInstallUpdate() {
                 type="button"
                 variant="ghost"
                 size="icon-xs"
-                class="relative h-5 w-5 text-muted-foreground hover:text-foreground"
+                class="relative text-muted-foreground hover:text-foreground"
                 :title="$t('ui.widgets.notifications')"
                 :aria-label="$t('ui.widgets.notifications')"
               >
                 <Bell />
                 <span
                   v-if="showDot"
-                  class="absolute top-0.5 right-0.5 size-1.5 rounded-full bg-primary"
+                  class="absolute top-1 right-1 size-1.5 rounded-full bg-primary"
                   aria-hidden="true"
                 ></span>
               </Button>

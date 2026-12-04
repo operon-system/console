@@ -73,17 +73,17 @@ function handleItemClick(item: StatusBarItem) {
   <TooltipProvider :delay-duration="0">
     <footer
       data-layout-region="workbench-statusbar"
-      class="flex h-6 w-full shrink-0 items-center justify-between border-t border-border/60 bg-sidebar px-2 text-xs text-muted-foreground select-none [contain:layout_style]"
+      class="flex h-7 w-full shrink-0 items-center justify-between border-t border-border/60 bg-sidebar px-2.5 text-xs text-muted-foreground select-none [contain:layout_style]"
     >
       <div
         v-for="side in sides"
         :key="side.name"
-        class="flex min-w-0 items-center gap-1"
+        class="flex min-w-0 items-center gap-1.5"
       >
         <slot v-if="side.name === 'left'" name="left-prepend"></slot>
 
         <template v-for="(item, index) in side.items" :key="item.id">
-          <Separator v-if="index > 0" orientation="vertical" class="h-3" />
+          <Separator v-if="index > 0" orientation="vertical" class="h-3.5" />
           <component
             :is="item.component"
             v-if="item.component"
@@ -99,7 +99,7 @@ function handleItemClick(item: StatusBarItem) {
                 :aria-label="
                   item.ariaLabel ?? item.text ?? item.tooltip ?? item.id
                 "
-                :class="cn('h-5 px-1.5 font-normal', getToneClass(item.tone))"
+                :class="cn('px-2 font-normal', getToneClass(item.tone))"
                 @click="handleItemClick(item)"
               >
                 <Spinner v-if="item.spinning" data-icon="inline-start" />
@@ -118,7 +118,7 @@ function handleItemClick(item: StatusBarItem) {
                 </Badge>
               </Button>
             </TooltipTrigger>
-            <TooltipContent v-if="item.tooltip" side="top">
+            <TooltipContent v-if="item.tooltip" side="top" :side-offset="6">
               {{ item.tooltip }}
             </TooltipContent>
           </Tooltip>

@@ -114,17 +114,18 @@ defineExpose({ toggle });
       </PopoverTrigger>
       <PopoverContent
         align="end"
-        class="w-90 max-w-[calc(100vw-1rem)] p-0"
+        :side-offset="8"
+        class="w-96 max-w-[calc(100vw-1rem)] p-0"
         :aria-label="$t('ui.widgets.notifications')"
       >
-        <div class="flex items-center justify-between gap-2 px-4 py-3">
-          <h2 class="text-sm">
+        <div class="flex items-center justify-between gap-2 px-4 py-2.5">
+          <h2 class="text-sm font-semibold">
             {{ $t('ui.widgets.notifications') }}
           </h2>
           <Button
             type="button"
             variant="ghost"
-            size="icon"
+            size="icon-sm"
             :disabled="!notifications.length"
             :title="$t('ui.widgets.markAllAsRead')"
             :aria-label="$t('ui.widgets.markAllAsRead')"
@@ -134,45 +135,59 @@ defineExpose({ toggle });
           </Button>
         </div>
         <Separator />
-        <ScrollArea v-if="notifications.length" class="h-90 max-h-[50vh]">
-          <ul class="w-full">
+        <ScrollArea
+          v-if="notifications.length"
+          class="max-h-[min(24rem,55vh)] [&_[data-slot=scroll-area-viewport]]:max-h-[inherit]"
+        >
+          <ul class="flex w-full flex-col">
             <li
               v-for="(item, index) in notifications"
               :key="item.id ?? item.title"
             >
               <Separator v-if="index > 0" />
-              <div class="flex items-start gap-2 p-3">
+              <div
+                class="flex items-start gap-2 px-4 py-3 transition-colors hover:bg-accent/50"
+              >
                 <slot name="content" :item="item">
-                  <Button
+                  <button
                     type="button"
-                    variant="ghost"
-                    class="h-auto min-w-0 flex-1 flex-col items-start justify-start gap-1 whitespace-normal text-left"
+                    class="flex min-w-0 flex-1 cursor-pointer flex-col items-start gap-1 rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     @click="handleItemClick(item)"
                   >
-                    <span class="flex items-center gap-2 text-sm font-medium">
+                    <span
+                      class="flex w-full items-start gap-2 text-sm leading-snug font-medium text-foreground"
+                    >
                       <span
                         v-if="!item.isRead"
-                        class="size-2 shrink-0 rounded-full"
+                        class="mt-1.5 size-2 shrink-0 rounded-full"
                         :class="severityDotClass(item.severity)"
                         aria-hidden="true"
                       ></span>
-                      {{ item.title }}
+                      <span class="line-clamp-2 min-w-0 flex-1">{{
+                        item.title
+                      }}</span>
                     </span>
-                    <span class="line-clamp-2 text-sm text-muted-foreground">
+                    <span
+                      v-if="item.message"
+                      class="line-clamp-2 text-xs leading-relaxed text-muted-foreground"
+                    >
                       {{ item.message }}
                     </span>
-                    <span class="text-xs text-muted-foreground">{{
-                      item.date
-                    }}</span>
-                  </Button>
-                  <div class="flex shrink-0 gap-1">
+                    <span
+                      v-if="item.date"
+                      class="text-xs text-muted-foreground/80 tabular-nums"
+                    >
+                      {{ item.date }}
+                    </span>
+                  </button>
+                  <div class="-mt-1 flex shrink-0 items-center gap-1">
                     <slot name="action" :item="item">
                       <slot name="action-prepend" :item="item"></slot>
                       <Button
                         v-if="!item.isRead"
                         type="button"
                         variant="ghost"
-                        size="icon"
+                        size="icon-sm"
                         :title="$t('ui.widgets.markAllAsRead')"
                         :aria-label="$t('ui.widgets.markAllAsRead')"
                         @click="emit('read', item)"
@@ -183,7 +198,7 @@ defineExpose({ toggle });
                         v-else
                         type="button"
                         variant="ghost"
-                        size="icon"
+                        size="icon-sm"
                         :title="$t('common.delete')"
                         :aria-label="$t('common.delete')"
                         @click="emit('remove', item)"
@@ -204,11 +219,12 @@ defineExpose({ toggle });
           </EmptyHeader>
         </Empty>
         <Separator />
-        <div class="flex items-center justify-between gap-2 px-4 py-3">
+        <div class="flex items-center justify-between gap-2 px-4 py-2.5">
           <Button
             type="button"
             size="sm"
             variant="ghost"
+            class="-ml-3"
             :disabled="!notifications.length"
             @click="handleClear"
           >

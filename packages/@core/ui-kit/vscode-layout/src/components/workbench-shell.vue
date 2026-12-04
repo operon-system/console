@@ -46,7 +46,7 @@ const props = withDefaults(defineProps<Props>(), {
   isMobile: false,
   sidebarWidthIcon: '48px',
   sidebarWidthMobile: '280px',
-  statusbarHeight: 24,
+  statusbarHeight: 28,
   titlebarHeight: 36,
   titlebarVisible: true,
   zenExitActionLabel: 'Exit',
