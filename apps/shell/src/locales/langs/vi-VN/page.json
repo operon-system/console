@@ -63,7 +63,7 @@
   },
   "browserCenter": {
     "desc": "Quản lý profile và vân tay trình duyệt anti-detect",
-    "title": "Browser"
+    "title": "Browsers"
   },
   "browserProfiles": {
     "title": "Hồ sơ trình duyệt"
@@ -78,7 +78,7 @@
     "desc": "Quản lý tác vụ cô lập và gán trình duyệt"
   },
   "workspaces": {
-    "title": "Quản lý Workspace",
+    "title": "Workspaces",
     "detail": "Chi tiết Workspace"
   },
   "system": {
