@@ -32,6 +32,7 @@
   "col_profile": "Hồ sơ",
   "col_id": "Mã hồ sơ",
   "col_activity": "Hoạt động gần nhất",
+  "col_last_active": "Hoạt động lúc",
   "col_port": "Cổng CDP",
   "col_pid": "PID",
   "col_group": "Nhóm",

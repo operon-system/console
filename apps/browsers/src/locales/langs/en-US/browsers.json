@@ -32,6 +32,7 @@
   "col_profile": "Profile",
   "col_id": "ID",
   "col_activity": "Last activity",
+  "col_last_active": "Last active",
   "col_port": "Port",
   "col_pid": "PID",
   "col_group": "Group",

@@ -32,6 +32,7 @@ import {
 import { $t } from '../../locales';
 import { useBrowsersStore } from '../../stores/browsers';
 import { createBrowserDetailSchema } from './browser-detail-schema';
+import { formatBrowserTimestamp } from './columns';
 
 defineOptions({ name: 'BrowserDetailSheet' });
 
@@ -180,15 +181,6 @@ function eventBadgeVariant(
   }
 }
 
-function formatActivityTime(raw: string): string {
-  const normalized = raw.includes('T') ? raw : `${raw.replace(' ', 'T')}Z`;
-  const parsed = new Date(normalized);
-  if (Number.isNaN(parsed.getTime())) {
-    return raw;
-  }
-  return parsed.toLocaleString();
-}
-
 async function copyActivityUrl(url: string) {
   try {
     await navigator.clipboard.writeText(url);
@@ -303,7 +295,7 @@ async function handleClearActivity() {
               <span
                 class="text-muted-foreground shrink-0 text-[11px] tabular-nums"
               >
-                {{ formatActivityTime(item.createdAt) }}
+                {{ formatBrowserTimestamp(item.createdAt) }}
               </span>
             </div>
 

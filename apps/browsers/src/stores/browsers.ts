@@ -179,7 +179,7 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     }
   }
 
-  async function fetchBrowserActivity(id: string, limit = 100) {
+  async function fetchBrowserActivity(id: string, limit = 50) {
     activityLoading.value = true;
     try {
       const res = await api.listActivity(id, limit);

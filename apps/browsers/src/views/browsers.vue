@@ -65,6 +65,7 @@ import {
   createBrowserToggleColumns,
   DEFAULT_BROWSER_COLUMN_VISIBILITY,
   formatActivityDisplay,
+  formatBrowserTimestamp,
   formatProxyDisplay,
   resolveBrowserSource,
 } from '../components/browsers/columns';
@@ -819,6 +820,17 @@ function handleCellClick(
                     {{ formatActivityDisplay(profile).label }}
                   </span>
                 </div>
+                <span v-else class="text-muted-foreground">—</span>
+              </template>
+
+              <template #lastActivityAt="{ row: profile }">
+                <span
+                  v-if="profile.lastActivityAt"
+                  :title="formatBrowserTimestamp(profile.lastActivityAt)"
+                  class="text-ui-caption text-muted-foreground block truncate tabular-nums"
+                >
+                  {{ formatBrowserTimestamp(profile.lastActivityAt) }}
+                </span>
                 <span v-else class="text-muted-foreground">—</span>
               </template>
 

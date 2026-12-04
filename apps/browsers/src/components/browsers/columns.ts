@@ -46,6 +46,22 @@ export function formatProxyDisplay(raw?: null | string): string {
   return value.replace(/:\/\/[^/@]+@/, '://***@');
 }
 
+/** Normalizes SQLite UTC timestamps (`YYYY-MM-DD HH:MM:SS`) or ISO strings into local display text. */
+export function formatBrowserTimestamp(raw?: null | string): string {
+  const value = raw?.trim();
+  if (!value) {
+    return '';
+  }
+  const normalized = value.includes('T')
+    ? value
+    : `${value.replace(' ', 'T')}Z`;
+  const parsed = new Date(normalized);
+  if (Number.isNaN(parsed.getTime())) {
+    return value;
+  }
+  return parsed.toLocaleString();
+}
+
 /** Formats active or last recorded browser activity into a concise flat status label and full tooltip. */
 export function formatActivityDisplay(profile: BrowserProfileRecord): {
   label: string;
@@ -128,6 +144,7 @@ export function createBrowserToggleColumns(): VxeColumnToggleConfig[] {
     { field: 'name', title: $t('browsers.col_profile') },
     { field: 'status', title: $t('browsers.col_status') },
     { field: 'activity', title: $t('browsers.col_activity') },
+    { field: 'lastActivityAt', title: $t('browsers.col_last_active') },
     { field: 'proxy', title: $t('browsers.col_proxy') },
     { field: 'groupName', title: $t('browsers.col_group') },
     { field: 'platform', title: $t('browsers.col_os') },
@@ -325,6 +342,14 @@ export function createBrowsersGridOptions(ctx: {
         sortBy: ({ row }) => row.activeUrl || row.activeTitle || '',
         sortable: true,
         title: $t('browsers.col_activity'),
+      },
+      {
+        field: 'lastActivityAt',
+        slots: { default: 'lastActivityAt' },
+        sortBy: ({ row }) => row.lastActivityAt || '',
+        sortable: true,
+        title: $t('browsers.col_last_active'),
+        width: 164,
       },
       {
         field: 'proxy',
