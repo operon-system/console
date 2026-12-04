@@ -1,8 +1,8 @@
 <script lang="ts" setup>
-import { onBeforeUnmount, onMounted, provide, ref, watch } from 'vue';
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { KERNEL_INJECTION_KEY, useDaemonHeartbeat } from '@operon/kernel';
+import { useDaemonHeartbeat } from '@operon/kernel';
 import { preferences, usePreferences } from '@operon/preferences';
 import { useAccessStore } from '@operon/stores';
 
@@ -21,7 +21,6 @@ import {
 } from '#/adapter/vxe-table';
 import { useAppUpdater } from '#/composables/use-app-updater';
 import { useGlobalShortcuts } from '#/composables/use-global-shortcuts';
-import { createHostKernel } from '#/kernel/host-kernel';
 import DesktopShell from '#/layouts/widgets/desktop-shell.vue';
 import {
   buildWelcomeLocation,
@@ -34,8 +33,6 @@ defineOptions({ name: 'App' });
 
 const route = useRoute();
 const router = useRouter();
-const hostKernel = createHostKernel(router);
-provide(KERNEL_INJECTION_KEY, hostKernel);
 
 const { isDark } = usePreferences();
 const accessStore = useAccessStore();

@@ -3,6 +3,7 @@ import { createApp, watchEffect } from 'vue';
 import { registerAccessDirective } from '@operon/access';
 import { setActionTelemetryReporter } from '@operon/common-ui';
 import { registerLoadingDirective } from '@operon/common-ui/es/loading';
+import { KERNEL_INJECTION_KEY } from '@operon/kernel';
 import { preferences } from '@operon/preferences';
 import { initStores } from '@operon/stores';
 import '@operon/styles';
@@ -10,6 +11,7 @@ import '@operon/styles';
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query';
 import { useTitle } from '@vueuse/core';
 
+import { createHostKernel } from '#/kernel/host-kernel';
 import { $t, setupI18n } from '#/locales';
 
 import { initComponentAdapter } from './adapter/component';
@@ -93,6 +95,12 @@ async function bootstrap(namespace: string) {
 
   // Configure router and guards
   app.use(router);
+
+  // Provide host kernel at app root so Pinia setup stores and router guards resolve inject(KERNEL_INJECTION_KEY)
+  app.provide(
+    KERNEL_INJECTION_KEY,
+    app.runWithContext(() => createHostKernel(router)),
+  );
 
   // Initialize Bugsink (Sentry-compatible) error tracking
   initBugsink(app, router);

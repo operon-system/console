@@ -6,7 +6,7 @@ import { inject } from 'vue';
 
 import { createMockKernel } from './mock';
 
-export const KERNEL_INJECTION_KEY: InjectionKey<KernelContext> = Symbol(
+export const KERNEL_INJECTION_KEY: InjectionKey<KernelContext> = Symbol.for(
   'OPERON_KERNEL_CONTEXT',
 );
 
