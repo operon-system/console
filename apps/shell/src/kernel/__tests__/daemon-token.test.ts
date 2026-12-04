@@ -1,0 +1,89 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import {
+  clearDaemonToken,
+  clearStoredWebDaemonToken,
+  daemonAuthRequired,
+  getDaemonToken,
+  setDaemonAuthRequired,
+  setWebDaemonToken,
+} from '../daemon-token';
+import { localDaemonFetch } from '../local-daemon-fetch';
+
+vi.mock('#/utils/bugsink', () => ({
+  captureError: vi.fn(),
+}));
+
+describe('web daemon token pairing & localDaemonFetch 401 handling', () => {
+  beforeEach(() => {
+    clearStoredWebDaemonToken();
+    clearDaemonToken();
+    setDaemonAuthRequired(false);
+    window.history.replaceState(null, '', '/actions/runs');
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    clearStoredWebDaemonToken();
+    clearDaemonToken();
+    setDaemonAuthRequired(false);
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('extracts #daemonToken= from URL hash, stores in sessionStorage, and strips it from URL', async () => {
+    window.history.replaceState(
+      { k: 1 },
+      '',
+      '/actions/runs?tab=recent#foo=1&daemonToken=hash-secret-123',
+    );
+
+    const token = await getDaemonToken();
+    expect(token).toBe('hash-secret-123');
+    expect(window.sessionStorage.getItem('operon:daemon-token')).toBe(
+      'hash-secret-123',
+    );
+    expect(window.location.hash).toBe('#foo=1');
+    expect(window.location.pathname).toBe('/actions/runs');
+    expect(window.location.search).toBe('?tab=recent');
+  });
+
+  it('reads stored web token from sessionStorage across cache clears', async () => {
+    setWebDaemonToken('  paired-web-token  ');
+    clearDaemonToken();
+
+    await expect(getDaemonToken()).resolves.toBe('paired-web-token');
+
+    clearStoredWebDaemonToken();
+    await expect(getDaemonToken()).resolves.toBeUndefined();
+  });
+
+  it('clears stale stored token and raises daemonAuthRequired on HTTP 401, then resets on 200', async () => {
+    setWebDaemonToken('stale-web-token');
+
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        Response.json(
+          { error: 'Unauthorized: valid local daemon token required' },
+          { status: 401 },
+        ),
+      )
+      .mockResolvedValueOnce(Response.json({ ok: true }, { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(localDaemonFetch('/api/v1/workflows')).rejects.toMatchObject({
+      status: 401,
+    });
+    expect(daemonAuthRequired.value).toBe(true);
+    expect(window.sessionStorage.getItem('operon:daemon-token')).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    setWebDaemonToken('fresh-web-token');
+    expect(daemonAuthRequired.value).toBe(false);
+
+    await expect(localDaemonFetch('/api/v1/workflows')).resolves.toEqual({
+      ok: true,
+    });
+    expect(daemonAuthRequired.value).toBe(false);
+  });
+});

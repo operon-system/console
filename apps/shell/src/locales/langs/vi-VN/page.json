@@ -230,7 +230,21 @@
     "probingNow": "Đang kiểm tra kết nối...",
     "retryingIn": "Thử lại sau {seconds}s",
     "waitingRetry": "Đang chờ thử lại...",
-    "startHint": "Khởi động daemon trên máy trạm"
+    "startHint": "Khởi động daemon trên máy trạm",
+    "pairTitle": "Kết nối Local Daemon",
+    "pairDescription": "Nhập local daemon token trên máy này để mở khóa điều khiển trình duyệt và workflow trong phiên web.",
+    "pairCommandLabel": "Lệnh xem token",
+    "pairCopyCommand": "Sao chép lệnh",
+    "pairTokenLabel": "Daemon token",
+    "pairTokenPlaceholder": "Dán token từ file daemon.token",
+    "pairTokenHint": "Chỉ lưu tạm trong sessionStorage của tab này. Mẹo: chạy opn desk --web để tự động ghép nối.",
+    "pairConnect": "Kết nối",
+    "pairConnecting": "Đang kết nối...",
+    "pairCancel": "Hủy",
+    "pairInvalidToken": "Daemon token không hợp lệ. Vui lòng kiểm tra file daemon.token và thử lại.",
+    "pairDaemonOffline": "Local daemon (:8765) đang ngoại tuyến. Hãy khởi động daemon rồi thử lại.",
+    "pairRequestFailed": "Xác thực daemon thất bại (HTTP {status}).",
+    "pairSuccess": "Đã kết nối local daemon"
   },
   "overview": {
     "title": "Bắt đầu",

@@ -17,6 +17,7 @@ import { useUserStore } from '@operon/stores';
 import { openWindow } from '@operon/utils';
 
 import BackgroundTasksSheet from '#/components/common/background-tasks-sheet.vue';
+import DaemonAuthDialog from '#/components/common/daemon-auth-dialog.vue';
 import DaemonStatusPill from '#/components/common/daemon-status-pill.vue';
 import ShellToolDialogs from '#/components/common/shell-tool-dialogs.vue';
 import WorkspaceSelector from '#/components/common/workspace-selector.vue';
@@ -204,6 +205,7 @@ watch(
     <template #extra>
       <ShellToolDialogs />
       <BackgroundTasksSheet />
+      <DaemonAuthDialog />
     </template>
     <template #lock-screen>
       <LockScreen :avatar @to-login="handleLogout" />

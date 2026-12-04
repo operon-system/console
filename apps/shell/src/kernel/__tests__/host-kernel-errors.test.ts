@@ -14,8 +14,10 @@ vi.mock('#/api', () => ({
 }));
 
 vi.mock('#/kernel/daemon-token', () => ({
+  clearStoredWebDaemonToken: vi.fn(),
   getDaemonToken: vi.fn(async () => 'test-token'),
   refreshDaemonToken: vi.fn(async () => undefined),
+  setDaemonAuthRequired: vi.fn(),
 }));
 
 vi.mock('#/store/notification', () => ({

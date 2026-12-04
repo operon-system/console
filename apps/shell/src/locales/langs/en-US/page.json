@@ -230,7 +230,21 @@
     "probingNow": "Checking connection...",
     "retryingIn": "Next retry in {seconds}s",
     "waitingRetry": "Waiting for retry...",
-    "startHint": "Start daemon on your workstation"
+    "startHint": "Start daemon on your workstation",
+    "pairTitle": "Connect to Local Daemon",
+    "pairDescription": "Enter the local daemon token from this computer to unlock local browser and workflow controls in your web session.",
+    "pairCommandLabel": "Read token command",
+    "pairCopyCommand": "Copy command",
+    "pairTokenLabel": "Daemon token",
+    "pairTokenPlaceholder": "Paste token from daemon.token",
+    "pairTokenHint": "Stored only in this tab's sessionStorage. Tip: run opn desk --web for automatic pairing.",
+    "pairConnect": "Connect",
+    "pairConnecting": "Connecting...",
+    "pairCancel": "Cancel",
+    "pairInvalidToken": "Invalid daemon token. Check your daemon.token file and try again.",
+    "pairDaemonOffline": "Local daemon (:8765) is offline. Start the daemon and try again.",
+    "pairRequestFailed": "Daemon verification failed (HTTP {status}).",
+    "pairSuccess": "Connected to local daemon"
   },
   "overview": {
     "title": "Getting Started",

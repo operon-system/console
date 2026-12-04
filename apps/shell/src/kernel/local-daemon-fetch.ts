@@ -5,7 +5,12 @@ import { resolveClientHeaders } from '@operon/sdk';
 
 import { captureError } from '#/utils/bugsink';
 
-import { getDaemonToken, refreshDaemonToken } from './daemon-token';
+import {
+  clearStoredWebDaemonToken,
+  getDaemonToken,
+  refreshDaemonToken,
+  setDaemonAuthRequired,
+} from './daemon-token';
 
 /**
  * Shared Host Shell fetcher for loopback Operon daemon HTTP endpoints.
@@ -38,10 +43,12 @@ export async function localDaemonFetch<T = unknown>(
 
   let res: Response;
   try {
-    res = await execute(await getDaemonToken());
+    const initialToken = await getDaemonToken();
+    res = await execute(initialToken);
     if (res.status === 401) {
+      clearStoredWebDaemonToken();
       const renewed = await refreshDaemonToken();
-      if (renewed) {
+      if (renewed && renewed !== initialToken) {
         res = await execute(renewed);
       }
     }
@@ -68,6 +75,9 @@ export async function localDaemonFetch<T = unknown>(
   }
 
   if (!res.ok) {
+    if (res.status === 401) {
+      setDaemonAuthRequired(true);
+    }
     const err = await res.json().catch(() => ({}));
     const msg =
       err?.message || err?.error || `Local daemon error: ${res.status}`;
@@ -90,6 +100,8 @@ export async function localDaemonFetch<T = unknown>(
     }
     throw apiError;
   }
+
+  setDaemonAuthRequired(false);
 
   if (res.status === 204) {
     return undefined as T;
