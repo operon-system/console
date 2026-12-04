@@ -1072,6 +1072,18 @@ function handleCellClick(
       <BrowserDetailSheet
         v-model:open="detailOpen"
         :profile="store.detailTarget"
+        @cookies="
+          (profile) => {
+            detailOpen = false;
+            openCookiesModal(profile);
+          }
+        "
+        @delete="
+          (profile) => {
+            detailOpen = false;
+            openSingleDelete(profile);
+          }
+        "
         @edit="
           (profile) => {
             detailOpen = false;

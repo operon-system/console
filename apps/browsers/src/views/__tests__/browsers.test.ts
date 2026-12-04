@@ -206,7 +206,7 @@ describe('browsers view with shared DataTable', () => {
 
     const sheet = document.body.querySelector('[role="dialog"]');
     expect(sheet?.textContent).toContain('common.edit');
-    expect(sheet?.innerHTML).toContain('px-5 py-4');
+    expect(sheet?.innerHTML).toContain('px-6 py-5');
     expect(sheet?.querySelector('[aria-label="common.close"]')).not.toBeNull();
     expect(
       sheet?.querySelector('[title="browsers.detail_copy_id"]'),

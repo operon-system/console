@@ -35,7 +35,6 @@ import {
   Badge,
   Button,
   Empty,
-  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
@@ -816,23 +815,6 @@ onBeforeUnmount(() => {
               {{ $t('actions.empty_desc') }}
             </EmptyDescription>
           </EmptyHeader>
-          <EmptyContent v-if="!isFiltered">
-            <Button
-              size="sm"
-              variant="outline"
-              :disabled="!canRunSelected"
-              :title="runDisabledReason"
-              @click="handleRunSelected()"
-            >
-              <Play data-icon="inline-start" />
-              <span>{{ $t('actions.run_btn') }}</span>
-            </Button>
-          </EmptyContent>
-          <EmptyContent v-else>
-            <Button size="sm" variant="outline" @click="clearAllFilters">
-              {{ $t('common.reset') }}
-            </Button>
-          </EmptyContent>
         </Empty>
       </template>
 
