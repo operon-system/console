@@ -14,7 +14,7 @@ export const workspacesManifest = {
         path: '',
         component: () => import('./views/index.vue'),
         meta: {
-          authority: ['superadmin', 'workspaces:read'],
+          authority: ['superadmin', 'workspaces:read', 'local_operator'],
           icon: 'lucide:building-2',
           title: t('page.workspaces.title'),
         },
@@ -24,7 +24,7 @@ export const workspacesManifest = {
         path: ':id',
         component: () => import('./views/detail.vue'),
         meta: {
-          authority: ['superadmin', 'workspaces:read'],
+          authority: ['superadmin', 'workspaces:read', 'local_operator'],
           hideInMenu: true,
           icon: 'lucide:layout-grid',
           title: t('page.workspaces.detail'),

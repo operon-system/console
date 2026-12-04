@@ -1,47 +1,61 @@
 <script lang="ts" setup>
+import type { OperonVxeGridExpose, VxeTableDefines } from '@operon/common-ui';
+
+import type { WorkspaceRowCallbacks } from '../components/workspaces-columns';
 import type { WorkspaceRecord } from '../stores/workspaces';
 
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { Page, useClipboard } from '@operon/common-ui';
+import {
+  createClientVxeFetcher,
+  downloadCsv,
+  OperonVxeGrid,
+  OperonVxePagination,
+  OperonVxeToolbar,
+  Page,
+  useAsyncAction,
+  useClipboard,
+  useOperonVxeTable,
+} from '@operon/common-ui';
 
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
   Badge,
   Button,
   Card,
   Empty,
   EmptyContent,
+  EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   Skeleton,
+  toast,
 } from '@operon-core/shadcn-ui';
 
-import {
-  Building2,
-  CheckCircle2,
-  Copy,
-  ExternalLink,
-  Pencil,
-  Plus,
-  RefreshCw,
-  Search,
-  Shield,
-  Trash2,
-} from '@lucide/vue';
+import { Building2, Check, Copy, Plus, RefreshCw, Shield } from '@lucide/vue';
 
 import WorkspaceDeleteDialog from '../components/workspace-delete-dialog.vue';
 import WorkspaceFormDialog from '../components/workspace-form-dialog.vue';
+import {
+  createWorkspaceFilterFields,
+  createWorkspaceRowActionGroups,
+  createWorkspacesGridOptions,
+  createWorkspaceToggleColumns,
+  WORKSPACE_CSV_COLUMNS,
+  WORKSPACE_STATUS_MAP,
+} from '../components/workspaces-columns';
+import WorkspacesTableBulkBar from '../components/workspaces-table-bulk-bar.vue';
+import WorkspacesTableMetrics from '../components/workspaces-table-metrics.vue';
+import WorkspacesTableRowActions from '../components/workspaces-table-row-actions.vue';
 import { $t } from '../locales';
 import { useWorkspacesStore } from '../stores/workspaces';
 
@@ -49,38 +63,41 @@ defineOptions({ name: 'WorkspacesStarterView' });
 
 const router = useRouter();
 const workspacesStore = useWorkspacesStore();
-const { copyToClipboard } = useClipboard();
+const { copiedField: copiedId, copyToClipboard } = useClipboard();
+const { execute } = useAsyncAction();
 
-const searchQuery = ref('');
-const planFilter = ref<string>('all');
-const statusFilter = ref<string>('all');
-
-// Dialog targets
 const formOpen = ref(false);
 const editingTarget = ref<null | WorkspaceRecord>(null);
 const deleteOpen = ref(false);
 const deletingTarget = ref<null | WorkspaceRecord>(null);
+const bulkDeleteOpen = ref(false);
+const bulkDeleting = ref(false);
 
 onMounted(() => {
   void workspacesStore.fetchWorkspaces();
 });
 
-const filteredWorkspaces = computed(() => {
-  const q = searchQuery.value.trim().toLowerCase();
-  return workspacesStore.workspaces.filter((t) => {
-    if (planFilter.value !== 'all' && t.plan !== planFilter.value) {
-      return false;
+const workspaceStats = computed(() => {
+  const list = workspacesStore.workspaces;
+  let active = 0;
+  let inactive = 0;
+  let local = 0;
+  for (const item of list) {
+    if (item.status === 'active') {
+      active += 1;
+    } else {
+      inactive += 1;
     }
-    if (statusFilter.value !== 'all' && t.status !== statusFilter.value) {
-      return false;
+    if (item.plan === 'local') {
+      local += 1;
     }
-    if (!q) return true;
-    return (
-      t.name.toLowerCase().includes(q) ||
-      t.slug.toLowerCase().includes(q) ||
-      t.id.toLowerCase().includes(q)
-    );
-  });
+  }
+  return {
+    active,
+    inactive,
+    local,
+    total: list.length,
+  };
 });
 
 function openCreateModal() {
@@ -88,42 +105,200 @@ function openCreateModal() {
   formOpen.value = true;
 }
 
-function openEditModal(t: WorkspaceRecord) {
-  editingTarget.value = t;
+function openEditModal(workspace: WorkspaceRecord) {
+  editingTarget.value = workspace;
   formOpen.value = true;
 }
 
-function openDeleteModal(t: WorkspaceRecord) {
-  deletingTarget.value = t;
+function openDeleteModal(workspace: WorkspaceRecord) {
+  deletingTarget.value = workspace;
   deleteOpen.value = true;
 }
 
-async function copyWorkspaceId(id: string) {
-  await copyToClipboard(id, $t('workspaces.workspace_id'));
+async function copyWorkspaceId(workspace: WorkspaceRecord) {
+  await copyToClipboard(workspace.id, workspace.id);
 }
 
-function handleSwitchWorkspace(id: string) {
-  workspacesStore.setActiveWorkspace(id);
+function handleSwitchWorkspace(workspace: WorkspaceRecord) {
+  workspacesStore.setActiveWorkspace(workspace.id);
 }
 
-function navigateToDetail(id: string) {
-  void router.push({ name: 'WorkspaceDetail', params: { id } });
+function navigateToDetail(workspace: WorkspaceRecord) {
+  void router.push({ name: 'WorkspaceDetail', params: { id: workspace.id } });
+}
+
+function handleExportCsv(rows: WorkspaceRecord[]) {
+  downloadCsv({
+    columns: WORKSPACE_CSV_COLUMNS,
+    filename: 'operon-workspaces.csv',
+    rows,
+  });
+  toast.success($t('workspaces.export_done', { count: rows.length }));
+}
+
+function formatUpdatedDate(raw: string): string {
+  if (!raw) return '-';
+  const parsed = new Date(raw);
+  if (Number.isNaN(parsed.getTime())) return raw;
+  return parsed.toLocaleDateString();
+}
+
+const rowActions: WorkspaceRowCallbacks = {
+  onActivate: handleSwitchWorkspace,
+  onCopyId: copyWorkspaceId,
+  onDelete: openDeleteModal,
+  onDetail: navigateToDetail,
+  onEdit: openEditModal,
+};
+
+const gridRef = ref<null | OperonVxeGridExpose<WorkspaceRecord>>(null);
+const filterFields = computed(() => createWorkspaceFilterFields());
+const toggleColumns = createWorkspaceToggleColumns();
+
+const fetchPage = createClientVxeFetcher<WorkspaceRecord>({
+  facetExtractors: {
+    plan: (w) => w.plan,
+    status: (w) => w.status,
+  },
+  getSource: () => workspacesStore.workspaces,
+  matchesKeyword: (w, q) =>
+    w.name.toLowerCase().includes(q) ||
+    w.slug.toLowerCase().includes(q) ||
+    w.id.toLowerCase().includes(q),
+});
+
+const {
+  applyFacetPreset,
+  clearAllFilters,
+  clearFilterField,
+  clearSelection,
+  contextMenuEnabled,
+  currentPage,
+  density,
+  facetCounts,
+  gridOptions,
+  hasExtraFilters,
+  infiniteScroll,
+  isFiltered,
+  maximized,
+  onCheckboxChange,
+  onMenuClick,
+  onScrollBoundary,
+  onSortChange,
+  pageSize,
+  resetColumns,
+  searchQuery,
+  selectedFilters,
+  selectedRows,
+  setCurrentPage,
+  setDensity,
+  setPageSize,
+  setSearchQuery,
+  silentRefresh,
+  toggleColumn,
+  toggleContextMenu,
+  toggleFilter,
+  toggleInfiniteScroll,
+  toggleMaximize,
+  toolbarColumns,
+  totalRows,
+} = useOperonVxeTable<WorkspaceRecord>({
+  columns: toggleColumns,
+  createGridOptions: (ctx) => createWorkspacesGridOptions(ctx),
+  defaultInfiniteScroll: false,
+  defaultPageSize: 10,
+  exportFilename: 'operon-workspaces',
+  fetchPage,
+  filterFields,
+  gridRef,
+  resolveRowActions: ({ row }) =>
+    createWorkspaceRowActionGroups(
+      row,
+      workspacesStore.activeWorkspaceId || '',
+      rowActions,
+    ),
+  rowKey: 'id',
+  storageKey: 'operon:workspaces:table:vxe',
+});
+
+watch(
+  () => [workspacesStore.workspaces, workspacesStore.activeWorkspaceId],
+  () => {
+    void silentRefresh();
+  },
+);
+
+const deletableSelected = computed(() =>
+  selectedRows.value.filter((w) => w.id !== 'local-default'),
+);
+
+async function confirmBulkDelete() {
+  if (deletableSelected.value.length === 0) return;
+  bulkDeleting.value = true;
+  try {
+    const targets = [...deletableSelected.value];
+    const result = await execute(
+      async () => {
+        for (const item of targets) {
+          await workspacesStore.deleteWorkspace(item.id);
+        }
+        return targets.length;
+      },
+      {
+        errorFallback: $t('workspaces.workspace_delete_failed'),
+        success: (count) => $t('workspaces.bulk_delete_done', { count }),
+        tracking: { action: 'confirmBulkDelete', view: 'Workspaces' },
+      },
+    );
+    if (result.ok) {
+      bulkDeleteOpen.value = false;
+      clearSelection();
+    }
+  } finally {
+    bulkDeleting.value = false;
+  }
+}
+
+function handleCellClick(
+  params: VxeTableDefines.CellClickEventParams<WorkspaceRecord>,
+) {
+  if (
+    params.column?.type === 'checkbox' ||
+    params.column?.field === 'actions'
+  ) {
+    return;
+  }
+  const target = params.$event?.target as HTMLElement | null | undefined;
+  if (target?.closest('button, a, [role="button"], .vxe-cell--checkbox')) {
+    return;
+  }
+  navigateToDetail(params.row);
 }
 </script>
 
 <template>
-  <Page scrollable content-class="gap-5 p-4 sm:p-6">
+  <Page content-class="flex min-h-0 flex-1 flex-col gap-3.5 p-4 sm:p-5">
     <template #header-left>
-      <Badge variant="outline" class="font-mono text-ui-caption tabular-nums">
-        {{ workspacesStore.workspaces.length }}
-      </Badge>
+      <div class="flex items-center gap-2">
+        <Badge variant="outline" class="font-mono text-ui-caption tabular-nums">
+          {{ workspacesStore.workspaces.length }}
+        </Badge>
+        <Badge
+          v-if="workspacesStore.activeWorkspace"
+          variant="secondary"
+          class="hidden gap-1.5 text-ui-caption sm:inline-flex"
+        >
+          <Shield class="text-primary size-3" />
+          <span>{{ workspacesStore.activeWorkspace.name }}</span>
+        </Badge>
+      </div>
     </template>
 
     <template #header-right>
       <Button
         variant="outline"
         size="sm"
-        class="gap-1.5 shadow-none"
+        class="h-8 gap-1.5 shadow-none"
         :disabled="workspacesStore.isLoading"
         @click="workspacesStore.fetchWorkspaces(true)"
       >
@@ -133,249 +308,259 @@ function navigateToDetail(id: string) {
         />
         <span>{{ $t('common.refresh') }}</span>
       </Button>
-      <Button size="sm" class="gap-1.5" @click="openCreateModal">
+      <Button size="sm" class="h-8 gap-1.5 shadow-2xs" @click="openCreateModal">
         <Plus class="size-3.5" />
         <span>{{ $t('common.create') }}</span>
       </Button>
     </template>
 
-    <!-- Active Workspace Summary -->
-    <Card
-      v-if="workspacesStore.activeWorkspace"
-      class="border-border/80 bg-card/60 p-4 shadow-none"
-    >
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div
-            class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"
-          >
-            <Shield class="size-4" />
-          </div>
-          <div class="min-w-0">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-sm font-medium text-foreground">
-                {{ workspacesStore.activeWorkspace.name }}
-              </span>
-              <Badge variant="secondary" class="text-ui-caption capitalize">
-                {{ workspacesStore.activeWorkspace.plan }}
-              </Badge>
-              <Badge
-                variant="outline"
-                class="border-success/30 bg-success/10 text-ui-caption text-success"
-              >
-                {{ $t('common.active') }}
-              </Badge>
-            </div>
-            <div
-              class="mt-0.5 flex items-center gap-2 font-mono text-ui-caption text-muted-foreground"
-            >
-              <span>{{ workspacesStore.activeWorkspace.slug }}</span>
-              <span>•</span>
-              <span>{{ workspacesStore.activeWorkspace.id }}</span>
-            </div>
-          </div>
-        </div>
-
-        <Button
-          variant="outline"
-          size="sm"
-          class="gap-1.5 shadow-none"
-          @click="copyWorkspaceId(workspacesStore.activeWorkspace.id)"
-        >
-          <Copy class="size-3.5" />
-          <span>{{ $t('workspaces.copy_workspace_id') }}</span>
-        </Button>
-      </div>
-    </Card>
-
-    <!-- Search & Filter Bar -->
-    <div class="flex flex-wrap items-center gap-2.5">
-      <div class="min-w-[220px] flex-1">
-        <InputGroup class="bg-background h-9">
-          <InputGroupAddon align="inline-start" class="pointer-events-none">
-            <Search />
-          </InputGroupAddon>
-          <InputGroupInput
-            v-model="searchQuery"
-            :placeholder="$t('workspaces.search_placeholder')"
-          />
-        </InputGroup>
-      </div>
-
-      <Select v-model="planFilter">
-        <SelectTrigger class="h-9 w-[150px]">
-          <SelectValue :placeholder="$t('workspaces.filter_plan')" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectGroup>
-            <SelectItem value="all">{{ $t('workspaces.plan_all') }}</SelectItem>
-            <SelectItem value="local">
-              {{ $t('workspaces.plan_local') }}
-            </SelectItem>
-            <SelectItem value="free">
-              {{ $t('workspaces.plan_free') }}
-            </SelectItem>
-            <SelectItem value="pro">{{ $t('workspaces.plan_pro') }}</SelectItem>
-            <SelectItem value="enterprise">
-              {{ $t('workspaces.plan_enterprise') }}
-            </SelectItem>
-          </SelectGroup>
-        </SelectContent>
-      </Select>
-
-      <Select v-model="statusFilter">
-        <SelectTrigger class="h-9 w-[150px]">
-          <SelectValue :placeholder="$t('common.status')" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectGroup>
-            <SelectItem value="all">
-              {{ $t('workspaces.status_all') }}
-            </SelectItem>
-            <SelectItem value="active">{{ $t('common.active') }}</SelectItem>
-            <SelectItem value="archived">
-              {{ $t('workspaces.status_archived') }}
-            </SelectItem>
-            <SelectItem value="suspended">
-              {{ $t('common.suspended') }}
-            </SelectItem>
-          </SelectGroup>
-        </SelectContent>
-      </Select>
-    </div>
-
-    <!-- Loading Skeleton -->
     <div
       v-if="
         workspacesStore.isLoading && workspacesStore.workspaces.length === 0
       "
-      class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
+      class="flex flex-col gap-4"
     >
-      <Card v-for="idx in 3" :key="idx" class="border-border p-5">
-        <Skeleton class="h-5 w-36" />
-        <Skeleton class="mt-2 h-3.5 w-24" />
-        <Skeleton class="mt-6 h-8 w-full" />
+      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Card v-for="idx in 4" :key="idx" class="border-border p-4">
+          <Skeleton class="h-3.5 w-24" />
+          <Skeleton class="mt-2 h-6 w-12" />
+        </Card>
+      </div>
+      <Card class="border-border p-4">
+        <Skeleton v-for="idx in 4" :key="idx" class="mb-3 h-10 w-full" />
       </Card>
     </div>
 
-    <!-- Empty State -->
-    <Empty
-      v-else-if="filteredWorkspaces.length === 0"
-      class="border border-border p-10"
+    <OperonVxeGrid
+      v-else
+      ref="gridRef"
+      class="min-h-0 flex-1"
+      :maximized="maximized"
+      :options="gridOptions"
+      @cell-click="handleCellClick"
+      @checkbox-change="onCheckboxChange"
+      @menu-click="onMenuClick"
+      @scroll-boundary="onScrollBoundary"
+      @sort-change="onSortChange"
     >
-      <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <Building2 class="size-5 text-muted-foreground" />
-        </EmptyMedia>
-        <EmptyTitle>{{ $t('common.noMatchingRecords') }}</EmptyTitle>
-      </EmptyHeader>
-      <EmptyContent>
-        <Button size="sm" variant="outline" @click="openCreateModal">
-          <Plus data-icon="inline-start" />
-          {{ $t('workspaces.create_submit_btn') }}
-        </Button>
-      </EmptyContent>
-    </Empty>
+      <template #metrics>
+        <WorkspacesTableMetrics
+          :active-workspace-name="workspacesStore.activeWorkspace?.name ?? ''"
+          :active-workspace-slug="workspacesStore.activeWorkspace?.slug ?? ''"
+          :selected-filters="selectedFilters"
+          :stats="workspaceStats"
+          @apply-preset="applyFacetPreset"
+        />
+      </template>
 
-    <!-- Workspaces Grid -->
-    <div v-else class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-      <Card
-        v-for="t in filteredWorkspaces"
-        :key="t.id"
-        class="flex flex-col justify-between border-border bg-card p-5 shadow-none transition-colors hover:border-primary/40"
-        :class="{
-          'border-primary/60 ring-1 ring-primary/15':
-            t.id === workspacesStore.activeWorkspaceId,
-        }"
-      >
-        <div class="flex flex-col gap-2.5">
-          <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0">
-              <h3 class="truncate text-sm font-medium text-foreground">
-                {{ t.name }}
-              </h3>
-              <p class="truncate text-ui-caption text-muted-foreground">
-                {{ t.slug }}
-              </p>
-            </div>
-            <div class="flex shrink-0 items-center gap-1.5">
-              <Badge variant="secondary" class="text-ui-caption capitalize">
-                {{ t.plan }}
-              </Badge>
-              <Badge
-                v-if="t.status !== 'active'"
-                variant="outline"
-                class="text-ui-caption capitalize text-muted-foreground"
-              >
-                {{ t.status }}
-              </Badge>
-            </div>
-          </div>
+      <template #toolbar>
+        <OperonVxeToolbar
+          :columns="toolbarColumns"
+          :context-menu-enabled="contextMenuEnabled"
+          :density="density"
+          :facet-counts="facetCounts"
+          :filter-fields="filterFields"
+          :has-extra-filters="hasExtraFilters"
+          :infinite-scroll="infiniteScroll"
+          :loading="workspacesStore.isLoading"
+          :maximized="maximized"
+          :on-export-csv="() => handleExportCsv(workspacesStore.workspaces)"
+          :on-refresh="() => workspacesStore.fetchWorkspaces(true)"
+          :on-toggle-context-menu="toggleContextMenu"
+          :on-toggle-infinite-scroll="toggleInfiniteScroll"
+          :on-toggle-maximize="toggleMaximize"
+          :search-placeholder="$t('workspaces.search_placeholder')"
+          :search-value="searchQuery"
+          :selected-filters="selectedFilters"
+          @clear-all-filters="clearAllFilters"
+          @clear-filter-field="clearFilterField"
+          @reset-columns="resetColumns"
+          @toggle-column="toggleColumn"
+          @toggle-filter="toggleFilter"
+          @update:density="setDensity"
+          @update:search-value="setSearchQuery"
+        />
+      </template>
 
-          <p
-            class="truncate font-mono text-ui-caption text-muted-foreground/80"
-          >
-            {{ t.id }}
-          </p>
-        </div>
-
-        <div
-          class="mt-5 flex items-center justify-between gap-2 border-t border-border/50 pt-3.5"
-        >
-          <Button
-            v-if="t.id !== workspacesStore.activeWorkspaceId"
-            variant="outline"
-            size="sm"
-            class="h-8 shadow-none"
-            :disabled="t.status !== 'active'"
-            @click="handleSwitchWorkspace(t.id)"
-          >
-            {{ $t('common.activate') }}
-          </Button>
+      <template #name="{ row }">
+        <div class="flex items-center gap-2">
           <div
-            v-else
-            class="flex items-center gap-1.5 text-ui-label font-medium text-success"
+            class="flex size-7 shrink-0 items-center justify-center rounded-md border"
+            :class="
+              row.id === workspacesStore.activeWorkspaceId
+                ? 'border-primary/40 bg-primary/10 text-primary'
+                : 'border-border/60 bg-muted/40 text-muted-foreground'
+            "
           >
-            <CheckCircle2 class="size-4" />
-            <span>{{ $t('common.active') }}</span>
+            <Building2 class="size-3.5" />
           </div>
-
-          <div class="flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="icon"
-              class="size-8"
-              :title="$t('common.edit')"
-              @click="openEditModal(t)"
-            >
-              <Pencil class="size-3.5" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              class="size-8 text-destructive hover:text-destructive"
-              :disabled="t.id === 'local-default'"
-              :title="$t('common.delete')"
-              @click="openDeleteModal(t)"
-            >
-              <Trash2 class="size-3.5" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              class="h-8 gap-1 px-2 text-muted-foreground hover:text-foreground"
-              @click="navigateToDetail(t.id)"
-            >
-              <span>{{ $t('common.detail') }}</span>
-              <ExternalLink class="size-3" />
-            </Button>
-          </div>
+          <span class="text-foreground truncate text-sm font-medium">
+            {{ row.name }}
+          </span>
         </div>
-      </Card>
-    </div>
+      </template>
+
+      <template #slug="{ row }">
+        <code
+          class="bg-muted text-muted-foreground rounded px-1.5 py-0.5 font-mono text-xs"
+        >
+          {{ row.slug }}
+        </code>
+      </template>
+
+      <template #plan="{ row }">
+        <Badge variant="secondary" class="text-xs capitalize">
+          {{ row.plan }}
+        </Badge>
+      </template>
+
+      <template #status="{ row }">
+        <Badge
+          variant="outline"
+          class="gap-1 text-xs font-normal capitalize"
+          :class="WORKSPACE_STATUS_MAP.get(row.status)?.badgeClass"
+        >
+          <component
+            :is="WORKSPACE_STATUS_MAP.get(row.status)?.icon"
+            v-if="WORKSPACE_STATUS_MAP.get(row.status)?.icon"
+            class="size-3"
+          />
+          <span>
+            {{
+              WORKSPACE_STATUS_MAP.get(row.status)?.labelKey
+                ? $t(WORKSPACE_STATUS_MAP.get(row.status)?.labelKey ?? '')
+                : row.status
+            }}
+          </span>
+        </Badge>
+      </template>
+
+      <template #id="{ row }">
+        <div class="flex items-center" @click.stop>
+          <button
+            type="button"
+            :title="$t('workspaces.copy_workspace_id')"
+            class="group/id text-muted-foreground hover:bg-muted hover:text-foreground inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 font-mono text-xs tabular-nums transition-colors"
+            @click="copyWorkspaceId(row)"
+          >
+            <span class="max-w-[140px] truncate">{{ row.id }}</span>
+            <Check v-if="copiedId === row.id" class="text-success size-3" />
+            <Copy
+              v-else
+              class="size-3 opacity-0 transition-opacity group-hover/id:opacity-70"
+            />
+          </button>
+        </div>
+      </template>
+
+      <template #updatedAt="{ row }">
+        <span
+          class="text-muted-foreground text-xs whitespace-nowrap tabular-nums"
+        >
+          {{ formatUpdatedDate(row.updatedAt) }}
+        </span>
+      </template>
+
+      <template #actions="{ row }">
+        <div class="flex justify-end" @click.stop>
+          <WorkspacesTableRowActions
+            :actions="rowActions"
+            :active-workspace-id="workspacesStore.activeWorkspaceId || ''"
+            :workspace="row"
+          />
+        </div>
+      </template>
+
+      <template #empty>
+        <Empty class="min-h-[200px]">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <Building2 class="text-muted-foreground size-5" />
+            </EmptyMedia>
+            <EmptyTitle>{{ $t('common.noMatchingRecords') }}</EmptyTitle>
+            <EmptyDescription>
+              {{
+                isFiltered
+                  ? $t('workspaces.empty_filter_desc')
+                  : $t('workspaces.empty_all_desc')
+              }}
+            </EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button
+              v-if="isFiltered"
+              variant="outline"
+              size="sm"
+              @click="clearAllFilters"
+            >
+              {{ $t('common.table.clearAllFilters') }}
+            </Button>
+            <Button v-else variant="outline" size="sm" @click="openCreateModal">
+              <Plus data-icon="inline-start" />
+              {{ $t('workspaces.create_submit_btn') }}
+            </Button>
+          </EmptyContent>
+        </Empty>
+      </template>
+
+      <template #pagination>
+        <OperonVxePagination
+          v-if="!infiniteScroll"
+          :current-page="currentPage"
+          :page-size="pageSize"
+          :page-sizes="[10, 20, 30, 50]"
+          :total="totalRows"
+          @update:current-page="setCurrentPage"
+          @update:page-size="setPageSize"
+        />
+      </template>
+    </OperonVxeGrid>
+
+    <WorkspacesTableBulkBar
+      :selected-workspaces="selectedRows"
+      @bulk-delete="bulkDeleteOpen = true"
+      @clear="clearSelection"
+      @export-csv="handleExportCsv(selectedRows)"
+    />
 
     <WorkspaceFormDialog v-model:open="formOpen" :target="editingTarget" />
 
     <WorkspaceDeleteDialog v-model:open="deleteOpen" :target="deletingTarget" />
+
+    <AlertDialog
+      :open="bulkDeleteOpen"
+      @update:open="
+        (open: boolean) => {
+          if (!bulkDeleting) bulkDeleteOpen = open;
+        }
+      "
+    >
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>
+            {{ $t('workspaces.bulk_delete_confirm_title') }}
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            {{
+              $t('workspaces.bulk_delete_confirm_desc', {
+                count: deletableSelected.length,
+              })
+            }}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel :disabled="bulkDeleting">
+            {{ $t('common.cancel') }}
+          </AlertDialogCancel>
+          <AlertDialogAction
+            variant="destructive"
+            :disabled="bulkDeleting"
+            @click.prevent="confirmBulkDelete"
+          >
+            {{ $t('common.delete') }}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   </Page>
 </template>
