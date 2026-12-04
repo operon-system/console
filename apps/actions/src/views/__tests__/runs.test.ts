@@ -97,6 +97,9 @@ describe('actions runs view with OperonVxeGrid', () => {
       expect(host.textContent).toContain('main @ 91366ae5');
     });
 
+    expect(host.querySelector('[data-slot="queue"]')).toBeNull();
+    expect(host.querySelector('[data-slot="card"]')).toBeNull();
+
     const cell = host.querySelector('tbody tr td') as HTMLElement | null;
     expect(cell).not.toBeNull();
     cell?.click();
