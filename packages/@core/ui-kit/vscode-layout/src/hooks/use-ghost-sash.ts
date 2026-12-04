@@ -26,8 +26,10 @@ export function useGhostSash() {
       minWidth,
       onCommit,
       onSnapClose,
+      side = 'left',
     } = options;
 
+    const direction = side === 'right' ? -1 : 1;
     const startX = event.clientX;
     let rawWidth = initialWidth;
     const prevCursor = document.body.style.cursor;
@@ -44,17 +46,18 @@ export function useGhostSash() {
       Math.round(Math.min(maxWidth, Math.max(minWidth, value)));
 
     const onMove = (moveEvent: MouseEvent) => {
-      rawWidth = initialWidth + (moveEvent.clientX - startX);
+      rawWidth = initialWidth + (moveEvent.clientX - startX) * direction;
       if (rawWidth < collapseThreshold) {
         isSnapClose.value = true;
-        ghostOffsetX.value = Math.max(
+        const offset = Math.max(
           -initialWidth,
           Math.round(rawWidth - initialWidth),
         );
+        ghostOffsetX.value = offset * direction;
         return;
       }
       isSnapClose.value = false;
-      ghostOffsetX.value = clampWidth(rawWidth) - initialWidth;
+      ghostOffsetX.value = (clampWidth(rawWidth) - initialWidth) * direction;
     };
 
     const onUp = () => {

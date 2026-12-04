@@ -25,8 +25,11 @@ defineOptions({
 const workbench = useOptionalWorkbenchService();
 
 const fallbackContext = computed(() => ({
+  auxiliaryVisible: false,
+  canToggleAuxiliary: true,
   canToggleSidebar: true,
   commandCenterVisible: true,
+  hasAuxiliary: true,
   hasSidebar: true,
   inZenMode: false,
   isDesktop: false,

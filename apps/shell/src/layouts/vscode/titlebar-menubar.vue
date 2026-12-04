@@ -2,11 +2,7 @@
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
-import {
-  preferences,
-  updatePreferences,
-  usePreferences,
-} from '@operon/preferences';
+import { updatePreferences, usePreferences } from '@operon/preferences';
 import { isWindowsOs } from '@operon/utils';
 
 import {
@@ -15,7 +11,6 @@ import {
   MenubarContent,
   MenubarGroup,
   MenubarItem,
-  MenubarLabel,
   MenubarMenu,
   MenubarSeparator,
   MenubarShortcut,
@@ -27,16 +22,11 @@ import {
 import { useWorkbenchService } from '@operon-core/vscode-layout';
 
 import {
-  closeWindow,
   isTauriEnvironment,
-  minimizeWindow,
   resetZoom,
-  toggleMaximizeWindow,
   zoomIn,
   zoomOut,
 } from '#/adapter/desktop';
-import { checkAndNotifyUpdate } from '#/adapter/desktop/updater';
-import { useAppVersion } from '#/composables/use-app-version';
 import { openCommandPalette } from '#/composables/use-global-search';
 import { $t } from '#/locales';
 
@@ -45,7 +35,6 @@ defineOptions({ name: 'TitlebarMenubar' });
 const router = useRouter();
 const workbench = useWorkbenchService();
 const { isDark } = usePreferences();
-const { version } = useAppVersion();
 
 const isDesktop = isTauriEnvironment();
 const mod = computed(() => (isWindowsOs() ? 'Ctrl' : '⌘'));
@@ -54,16 +43,14 @@ function handleOpenCommandPalette() {
   openCommandPalette('command');
 }
 
-function handleOpenPreferences() {
-  window.dispatchEvent(new CustomEvent('open-preferences'));
-}
-
-function handleOpenLockScreen() {
-  window.dispatchEvent(new CustomEvent('open-lock-screen-modal'));
-}
-
 function handleManageWorkspaces() {
   void router.push('/workspaces');
+}
+
+function handleToggleCollapseSidebar() {
+  workbench.setSidebarMode(
+    workbench.contextKeys.value.sidebarCollapsed ? 'expanded' : 'rail',
+  );
 }
 
 function toggleDarkTheme() {
@@ -76,36 +63,6 @@ function toggleDarkTheme() {
     class="h-full border-none bg-transparent p-0 shadow-none"
     @dblclick.stop
   >
-    <MenubarMenu>
-      <MenubarTrigger
-        class="h-7 cursor-default px-2 text-[13px] font-normal text-muted-foreground hover:text-foreground data-[state=open]:text-foreground"
-      >
-        {{ $t('page.app.menu_operon') }}
-      </MenubarTrigger>
-      <MenubarContent class="min-w-[200px]">
-        <MenubarLabel v-if="version" class="font-normal text-muted-foreground">
-          {{ $t('common.version') }} {{ version }}
-        </MenubarLabel>
-        <MenubarSeparator v-if="version" />
-        <MenubarGroup>
-          <MenubarItem @select="handleOpenPreferences">
-            {{ $t('preferences.settingsTitle') }}
-            <MenubarShortcut>{{ mod }}+,</MenubarShortcut>
-          </MenubarItem>
-          <MenubarItem v-if="isDesktop" @select="checkAndNotifyUpdate">
-            {{ $t('page.app.menu_check_updates') }}
-          </MenubarItem>
-          <MenubarItem
-            v-if="preferences.widget.lockScreen"
-            @select="handleOpenLockScreen"
-          >
-            {{ $t('ui.widgets.lockScreen.title') }}
-            <MenubarShortcut>{{ mod }}+L</MenubarShortcut>
-          </MenubarItem>
-        </MenubarGroup>
-      </MenubarContent>
-    </MenubarMenu>
-
     <MenubarMenu>
       <MenubarTrigger
         class="h-7 cursor-default px-2 text-[13px] font-normal text-muted-foreground hover:text-foreground data-[state=open]:text-foreground"
@@ -131,30 +88,45 @@ function toggleDarkTheme() {
       >
         {{ $t('page.app.menu_view') }}
       </MenubarTrigger>
-      <MenubarContent class="min-w-[210px]">
+      <MenubarContent class="min-w-[230px]">
         <MenubarGroup>
           <MenubarSub>
-            <MenubarSubTrigger>Appearance</MenubarSubTrigger>
-            <MenubarSubContent class="min-w-[200px]">
+            <MenubarSubTrigger>
+              {{ $t('page.app.menu_appearance') }}
+            </MenubarSubTrigger>
+            <MenubarSubContent class="min-w-[230px]">
               <MenubarGroup>
                 <MenubarCheckboxItem
                   :model-value="workbench.contextKeys.value.sidebarVisible"
                   @update:model-value="workbench.toggleSidebar()"
                 >
-                  Primary Sidebar
+                  {{ $t('page.app.menu_primary_sidebar') }}
                   <MenubarShortcut>{{ mod }}+B</MenubarShortcut>
+                </MenubarCheckboxItem>
+                <MenubarCheckboxItem
+                  :model-value="workbench.contextKeys.value.auxiliaryVisible"
+                  @update:model-value="workbench.toggleAuxiliary()"
+                >
+                  {{ $t('page.app.menu_secondary_sidebar') }}
+                  <MenubarShortcut>{{ mod }}+Alt+B</MenubarShortcut>
+                </MenubarCheckboxItem>
+                <MenubarCheckboxItem
+                  :model-value="workbench.contextKeys.value.sidebarCollapsed"
+                  @update:model-value="handleToggleCollapseSidebar()"
+                >
+                  {{ $t('page.app.menu_collapse_sidebar') }}
                 </MenubarCheckboxItem>
                 <MenubarCheckboxItem
                   :model-value="workbench.contextKeys.value.statusBarVisible"
                   @update:model-value="workbench.toggleStatusBar()"
                 >
-                  Status Bar
+                  {{ $t('page.app.menu_show_activity') }}
                 </MenubarCheckboxItem>
                 <MenubarCheckboxItem
                   :model-value="workbench.contextKeys.value.inZenMode"
                   @update:model-value="workbench.toggleZenMode()"
                 >
-                  Zen Mode
+                  {{ $t('page.app.menu_zen_mode') }}
                 </MenubarCheckboxItem>
               </MenubarGroup>
               <MenubarSeparator />
@@ -186,31 +158,6 @@ function toggleDarkTheme() {
             </MenubarItem>
           </MenubarGroup>
         </template>
-      </MenubarContent>
-    </MenubarMenu>
-
-    <MenubarMenu v-if="isDesktop">
-      <MenubarTrigger
-        class="h-7 cursor-default px-2 text-[13px] font-normal text-muted-foreground hover:text-foreground data-[state=open]:text-foreground"
-      >
-        {{ $t('page.app.menu_window') }}
-      </MenubarTrigger>
-      <MenubarContent class="min-w-[200px]">
-        <MenubarGroup>
-          <MenubarItem @select="minimizeWindow">
-            {{ $t('common.windowMinimize') }}
-          </MenubarItem>
-          <MenubarItem @select="toggleMaximizeWindow">
-            {{ $t('common.windowMaximize') }}
-          </MenubarItem>
-        </MenubarGroup>
-        <MenubarSeparator />
-        <MenubarGroup>
-          <MenubarItem @select="closeWindow">
-            {{ $t('common.windowClose') }}
-            <MenubarShortcut>Alt + F4</MenubarShortcut>
-          </MenubarItem>
-        </MenubarGroup>
       </MenubarContent>
     </MenubarMenu>
   </Menubar>

@@ -11,6 +11,7 @@ import {
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import AuxiliaryBarPart from '../components/auxiliary-bar-part.vue';
 import EditorAreaPart from '../components/editor-area-part.vue';
 import SidebarPart from '../components/sidebar-part.vue';
 import StatusBarPart from '../components/statusbar-part.vue';
@@ -22,6 +23,7 @@ import { registerStatusBarItem } from '../registry/status-bar-registry';
 let activeApp: App | undefined;
 
 interface MountShellOptions {
+  initialAuxiliaryVisible?: boolean;
   initialSidebarMode?: 'expanded' | 'hidden' | 'rail';
   initialSidebarWidth?: number;
   isDesktop?: boolean;
@@ -38,6 +40,7 @@ function mountWorkbench(options: MountShellOptions = {}) {
   const Consumer = defineComponent({
     setup() {
       service = provideWorkbenchService({
+        initialAuxiliaryVisible: options.initialAuxiliaryVisible ?? false,
         initialSidebarMode: options.initialSidebarMode ?? 'expanded',
         initialSidebarWidth: options.initialSidebarWidth ?? 240,
         isDesktop: options.isDesktop ?? false,
@@ -46,6 +49,10 @@ function mountWorkbench(options: MountShellOptions = {}) {
 
       return () =>
         h(WorkbenchShell, null, {
+          auxiliary: () =>
+            h(AuxiliaryBarPart, null, {
+              default: () => h('div', { id: 'test-auxiliary' }, 'aux-body'),
+            }),
           editor: () =>
             h(EditorAreaPart, null, {
               default: () => h('div', { id: 'test-editor' }, 'editor-body'),
@@ -62,6 +69,7 @@ function mountWorkbench(options: MountShellOptions = {}) {
             h(TitleBarPart, null, {
               center: () => h('div', { id: 'test-center' }, 'command'),
               left: () => h('div', { id: 'test-left' }, 'menubar'),
+              'left-brand': () => h('div', { id: 'test-brand' }, 'logo'),
               right: () => h('div', { id: 'test-right' }, 'actions'),
               'window-controls': () =>
                 h('div', { id: 'test-win-controls' }, 'controls'),
@@ -234,71 +242,89 @@ describe('workbench-shell and parts', () => {
     expect(mobileSheet?.querySelector('#test-sidebar-menu')).toBeTruthy();
   });
 
-  it('toggles sidebar rail, status bar, and sidebar visibility from TitleBarPart controls', async () => {
-    const host = document.createElement('div');
-    document.body.append(host);
-
-    const isMobile = ref(false);
-    let service!: WorkbenchService;
-
-    const Consumer = defineComponent({
-      setup() {
-        service = provideWorkbenchService({
-          initialSidebarMode: 'expanded',
-          initialSidebarWidth: 240,
-          isDesktop: false,
-          isMobile,
-        });
-
-        return () =>
-          h(WorkbenchShell, null, {
-            editor: () => h(EditorAreaPart),
-            sidebar: () => h(SidebarPart),
-            statusbar: () => h(StatusBarPart),
-            titlebar: () => h(TitleBarPart),
-          });
-      },
-    });
-
-    activeApp = createApp(Consumer);
-    activeApp.mount(host);
+  it('places left sidebar toggle after brand on left and right auxiliary toggle on right', async () => {
+    const { service } = mountWorkbench();
     await nextTick();
 
-    const railBtn = document.querySelector(
-      '[data-testid="workbench-sidebar-rail-toggle"]',
+    const titlebar = document.querySelector<HTMLElement>(
+      '[data-layout-region="workbench-titlebar"]',
     );
-    const statusBtn = document.querySelector(
-      '[data-testid="workbench-statusbar-toggle"]',
-    );
-    const sidebarBtn = document.querySelector(
-      '[data-testid="workbench-sidebar-toggle"]',
-    );
-    const customizeBtn = document.querySelector(
-      '[data-testid="workbench-customize-layout"]',
-    );
+    const leftGroup = titlebar?.firstElementChild;
+    const rightGroup = titlebar?.lastElementChild;
 
-    expect(railBtn).toBeTruthy();
-    expect(statusBtn).toBeTruthy();
-    expect(sidebarBtn).toBeTruthy();
-    expect(customizeBtn).toBeNull();
-
-    railBtn?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    await nextTick();
-    expect(service.sidebarMode.value).toBe('rail');
-    expect(service.contextKeys.value.sidebarCollapsed).toBe(true);
-
-    statusBtn?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    await nextTick();
-    expect(service.contextKeys.value.statusBarVisible).toBe(false);
     expect(
-      document.querySelector('[data-layout-region="workbench-statusbar"]'),
-    ).toBeNull();
+      leftGroup?.querySelector('[data-testid="workbench-sidebar-toggle"]'),
+    ).toBeTruthy();
+    expect(leftGroup?.querySelector('#test-brand')).toBeTruthy();
+    expect(leftGroup?.querySelector('#test-left')).toBeTruthy();
+    expect(
+      rightGroup?.querySelector('[data-testid="workbench-auxiliary-toggle"]'),
+    ).toBeTruthy();
 
-    sidebarBtn?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    await nextTick();
-    expect(service.sidebarMode.value).toBe('hidden');
     expect(
       document.querySelector('[data-testid="workbench-sidebar-rail-toggle"]'),
     ).toBeNull();
+    expect(
+      document.querySelector('[data-testid="workbench-statusbar-toggle"]'),
+    ).toBeNull();
+
+    const auxBtn = document.querySelector(
+      '[data-testid="workbench-auxiliary-toggle"]',
+    );
+    auxBtn?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await nextTick();
+    expect(service.contextKeys.value.auxiliaryVisible).toBe(true);
+    expect(document.querySelector('#test-auxiliary')).toBeTruthy();
+  });
+
+  it('toggles secondary right sidebar via Ctrl+Alt+B and supports Zen Mode exit guide', async () => {
+    const { service } = mountWorkbench({ isMobile: false });
+    await nextTick();
+
+    expect(service.contextKeys.value.auxiliaryVisible).toBe(false);
+    window.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        altKey: true,
+        bubbles: true,
+        ctrlKey: true,
+        key: 'b',
+      }),
+    );
+    await nextTick();
+    expect(service.contextKeys.value.auxiliaryVisible).toBe(true);
+    expect(service.sidebarMode.value).toBe('expanded');
+
+    service.toggleZenMode();
+    await nextTick();
+    expect(
+      document.querySelector('[data-testid="workbench-zen-hint"]'),
+    ).toBeTruthy();
+
+    // First Esc arms exit without leaving Zen Mode
+    window.dispatchEvent(
+      new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }),
+    );
+    await nextTick();
+    expect(service.contextKeys.value.inZenMode).toBe(true);
+
+    // Second Esc exits Zen Mode cleanly
+    window.dispatchEvent(
+      new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }),
+    );
+    await nextTick();
+    expect(service.contextKeys.value.inZenMode).toBe(false);
+    expect(
+      document.querySelector('[data-testid="workbench-zen-hint"]'),
+    ).toBeNull();
+
+    // Clicking Exit button also exits Zen Mode
+    service.toggleZenMode();
+    await nextTick();
+    const exitBtn = document.querySelector(
+      '[data-testid="workbench-zen-exit"]',
+    );
+    exitBtn?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await nextTick();
+    expect(service.contextKeys.value.inZenMode).toBe(false);
   });
 });

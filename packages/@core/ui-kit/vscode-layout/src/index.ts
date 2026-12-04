@@ -1,3 +1,4 @@
+export { default as AuxiliaryBarPart } from './components/auxiliary-bar-part.vue';
 export { default as EditorAreaPart } from './components/editor-area-part.vue';
 export { default as SidebarPart } from './components/sidebar-part.vue';
 export { default as StatusBarPart } from './components/statusbar-part.vue';

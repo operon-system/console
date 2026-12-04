@@ -1,99 +1,32 @@
 <script setup lang="ts">
-import type { Component } from 'vue';
+import { Separator, TooltipProvider } from '@operon-core/shadcn-ui';
 
-import { computed } from 'vue';
-
-import {
-  Button,
-  Separator,
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@operon-core/shadcn-ui';
-
-import {
-  PanelBottom,
-  PanelLeft,
-  PanelLeftClose,
-  PanelLeftOpen,
-} from '@lucide/vue';
+import { PanelLeft, PanelRight } from '@lucide/vue';
 
 import { useOptionalWorkbenchService } from '../context/workbench-context';
+import TitlebarToggleButton from './titlebar-toggle-button.vue';
 
 interface Props {
+  auxiliaryToggleLabel?: string;
+  showAuxiliaryToggle?: boolean;
   showLayoutControls?: boolean;
   showSidebarToggle?: boolean;
-  sidebarRailLabel?: string;
   sidebarToggleLabel?: string;
-  statusBarToggleLabel?: string;
-}
-
-interface LayoutControlItem {
-  active?: boolean;
-  icon: Component;
-  id: string;
-  label: string;
-  onClick: () => void;
-  testId: string;
-  visible: boolean;
 }
 
 defineOptions({
   name: 'TitleBarPart',
 });
 
-const props = withDefaults(defineProps<Props>(), {
+withDefaults(defineProps<Props>(), {
+  auxiliaryToggleLabel: 'Toggle secondary side bar (Ctrl+Alt+B)',
+  showAuxiliaryToggle: true,
   showLayoutControls: true,
   showSidebarToggle: true,
-  sidebarRailLabel: 'Toggle compact sidebar',
-  sidebarToggleLabel: 'Toggle primary side bar',
-  statusBarToggleLabel: 'Toggle status bar',
+  sidebarToggleLabel: 'Toggle primary side bar (Ctrl+B)',
 });
 
 const workbench = useOptionalWorkbenchService();
-
-const visibleLayoutControls = computed<LayoutControlItem[]>(() => {
-  if (!props.showLayoutControls || !workbench) {
-    return [];
-  }
-
-  const ctx = workbench.contextKeys.value;
-  const items: LayoutControlItem[] = [
-    {
-      active: ctx.sidebarVisible,
-      icon: PanelLeft,
-      id: 'sidebar-visibility',
-      label: props.sidebarToggleLabel,
-      onClick: () => workbench.toggleSidebar(),
-      testId: 'workbench-sidebar-toggle',
-      visible: Boolean(props.showSidebarToggle && ctx.canToggleSidebar),
-    },
-    {
-      active: ctx.sidebarCollapsed,
-      icon: ctx.sidebarCollapsed ? PanelLeftOpen : PanelLeftClose,
-      id: 'sidebar-rail',
-      label: props.sidebarRailLabel,
-      onClick: () =>
-        workbench.setSidebarMode(ctx.sidebarCollapsed ? 'expanded' : 'rail'),
-      testId: 'workbench-sidebar-rail-toggle',
-      visible: Boolean(
-        ctx.canToggleSidebar && ctx.sidebarVisible && !ctx.isMobile,
-      ),
-    },
-    {
-      active: ctx.statusBarVisible,
-      icon: PanelBottom,
-      id: 'statusbar-visibility',
-      label: props.statusBarToggleLabel,
-      onClick: () => workbench.toggleStatusBar(),
-      testId: 'workbench-statusbar-toggle',
-      visible: true,
-    },
-  ];
-
-  return items.filter((item) => item.visible);
-});
 </script>
 
 <template>
@@ -104,6 +37,21 @@ const visibleLayoutControls = computed<LayoutControlItem[]>(() => {
       class="flex h-9 shrink-0 items-center gap-2 border-b border-border/60 bg-sidebar px-2 text-[13px] select-none [contain:layout_style]"
     >
       <div class="no-drag flex shrink-0 items-center gap-1" @dblclick.stop>
+        <slot name="left-brand"></slot>
+
+        <TitlebarToggleButton
+          v-if="
+            showLayoutControls &&
+            showSidebarToggle &&
+            workbench?.contextKeys.value.canToggleSidebar
+          "
+          :active="workbench.contextKeys.value.sidebarVisible"
+          :icon="PanelLeft"
+          :label="sidebarToggleLabel"
+          test-id="workbench-sidebar-toggle"
+          @click="workbench.toggleSidebar()"
+        />
+
         <slot name="left"></slot>
       </div>
 
@@ -121,37 +69,30 @@ const visibleLayoutControls = computed<LayoutControlItem[]>(() => {
 
       <div class="no-drag flex shrink-0 items-center gap-1" @dblclick.stop>
         <div
-          v-if="visibleLayoutControls.length > 0"
+          v-if="
+            showLayoutControls &&
+            showAuxiliaryToggle &&
+            workbench?.contextKeys.value.canToggleAuxiliary
+          "
           data-layout-region="workbench-layout-controls"
           class="flex items-center gap-0.5"
         >
-          <Tooltip v-for="item in visibleLayoutControls" :key="item.id">
-            <TooltipTrigger as-child>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                :data-testid="item.testId"
-                :aria-label="item.label"
-                :aria-pressed="item.active"
-                :class="
-                  item.active
-                    ? 'size-7 text-foreground'
-                    : 'size-7 text-muted-foreground hover:text-foreground'
-                "
-                @click="item.onClick"
-              >
-                <component :is="item.icon" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom">
-              {{ item.label }}
-            </TooltipContent>
-          </Tooltip>
+          <TitlebarToggleButton
+            :active="workbench.contextKeys.value.auxiliaryVisible"
+            :icon="PanelRight"
+            :label="auxiliaryToggleLabel"
+            test-id="workbench-auxiliary-toggle"
+            @click="workbench.toggleAuxiliary()"
+          />
         </div>
 
         <Separator
-          v-if="visibleLayoutControls.length > 0 && $slots.right"
+          v-if="
+            showLayoutControls &&
+            showAuxiliaryToggle &&
+            workbench?.contextKeys.value.canToggleAuxiliary &&
+            $slots.right
+          "
           orientation="vertical"
           class="mx-0.5 h-4"
         />

@@ -17,6 +17,14 @@ const DEFAULT_SIDEBAR_WIDTH = 240;
 const MIN_SIDEBAR_WIDTH = 180;
 const MAX_SIDEBAR_WIDTH = 360;
 
+const DEFAULT_AUXILIARY_WIDTH = 280;
+const MIN_AUXILIARY_WIDTH = 200;
+const MAX_AUXILIARY_WIDTH = 440;
+
+function clampBetween(value: number, min: number, max: number): number {
+  return Math.round(Math.min(max, Math.max(min, value)));
+}
+
 /**
  * Create a reactive workbench service instance for layout state and context keys.
  */
@@ -30,9 +38,24 @@ export function createWorkbenchService(
     sidebarMode.value === 'rail' ? 'rail' : 'expanded',
   );
   const sidebarWidth = ref<number>(
-    options.initialSidebarWidth ?? DEFAULT_SIDEBAR_WIDTH,
+    clampBetween(
+      options.initialSidebarWidth ?? DEFAULT_SIDEBAR_WIDTH,
+      MIN_SIDEBAR_WIDTH,
+      MAX_SIDEBAR_WIDTH,
+    ),
   );
   const mobileDrawerOpen = ref<boolean>(false);
+
+  const auxiliaryOpen = ref<boolean>(options.initialAuxiliaryVisible ?? false);
+  const auxiliaryWidth = ref<number>(
+    clampBetween(
+      options.initialAuxiliaryWidth ?? DEFAULT_AUXILIARY_WIDTH,
+      MIN_AUXILIARY_WIDTH,
+      MAX_AUXILIARY_WIDTH,
+    ),
+  );
+  const mobileAuxiliaryOpen = ref<boolean>(false);
+
   const statusBarVisible = ref<boolean>(
     options.initialStatusBarVisible ?? true,
   );
@@ -41,6 +64,7 @@ export function createWorkbenchService(
   const isDesktop = computed(() => toValue(options.isDesktop) ?? false);
   const isMobile = computed(() => toValue(options.isMobile) ?? false);
   const hasSidebar = computed(() => toValue(options.hasSidebar) ?? true);
+  const hasAuxiliary = computed(() => toValue(options.hasAuxiliary) ?? true);
   const commandCenterVisible = computed(
     () => toValue(options.commandCenterVisible) ?? true,
   );
@@ -51,6 +75,7 @@ export function createWorkbenchService(
   const contextKeys = computed<WorkbenchContextKeys>(() => {
     const mobile = isMobile.value;
     const sidebarEnabled = hasSidebar.value;
+    const auxiliaryEnabled = hasAuxiliary.value;
     const zen = inZenMode.value;
 
     const sidebarVisible = mobile
@@ -60,9 +85,16 @@ export function createWorkbenchService(
     const sidebarCollapsed =
       !mobile && sidebarMode.value === 'rail' && sidebarVisible;
 
+    const auxiliaryVisible = mobile
+      ? auxiliaryEnabled && mobileAuxiliaryOpen.value
+      : auxiliaryEnabled && !zen && auxiliaryOpen.value;
+
     return {
+      auxiliaryVisible,
+      canToggleAuxiliary: auxiliaryEnabled,
       canToggleSidebar: sidebarEnabled,
       commandCenterVisible: commandCenterVisible.value && !zen,
+      hasAuxiliary: auxiliaryEnabled,
       hasSidebar: sidebarEnabled,
       inZenMode: zen,
       isDesktop: isDesktop.value,
@@ -98,10 +130,30 @@ export function createWorkbenchService(
   }
 
   function setSidebarWidth(width: number) {
-    const clamped = Math.round(
-      Math.min(MAX_SIDEBAR_WIDTH, Math.max(MIN_SIDEBAR_WIDTH, width)),
+    sidebarWidth.value = clampBetween(
+      width,
+      MIN_SIDEBAR_WIDTH,
+      MAX_SIDEBAR_WIDTH,
     );
-    sidebarWidth.value = clamped;
+  }
+
+  function toggleAuxiliary() {
+    if (!hasAuxiliary.value) {
+      return;
+    }
+    if (isMobile.value) {
+      mobileAuxiliaryOpen.value = !mobileAuxiliaryOpen.value;
+      return;
+    }
+    auxiliaryOpen.value = !auxiliaryOpen.value;
+  }
+
+  function setAuxiliaryWidth(width: number) {
+    auxiliaryWidth.value = clampBetween(
+      width,
+      MIN_AUXILIARY_WIDTH,
+      MAX_AUXILIARY_WIDTH,
+    );
   }
 
   function toggleStatusBar() {
@@ -113,14 +165,19 @@ export function createWorkbenchService(
   }
 
   return {
+    auxiliaryOpen,
+    auxiliaryWidth,
     contextKeys,
     inZenMode,
+    mobileAuxiliaryOpen,
     mobileDrawerOpen,
+    setAuxiliaryWidth,
     setSidebarMode,
     setSidebarWidth,
     sidebarMode,
     sidebarWidth,
     statusBarVisible,
+    toggleAuxiliary,
     toggleSidebar,
     toggleStatusBar,
     toggleZenMode,

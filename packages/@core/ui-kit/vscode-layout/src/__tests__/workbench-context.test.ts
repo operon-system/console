@@ -25,8 +25,11 @@ describe('workbench-context', () => {
     });
 
     expect(service.contextKeys.value).toEqual({
+      auxiliaryVisible: false,
+      canToggleAuxiliary: true,
       canToggleSidebar: true,
       commandCenterVisible: true,
+      hasAuxiliary: true,
       hasSidebar: true,
       inZenMode: false,
       isDesktop: true,
@@ -90,10 +93,19 @@ describe('workbench-context', () => {
     service.toggleStatusBar();
     expect(service.contextKeys.value.statusBarVisible).toBe(true);
 
+    service.setAuxiliaryWidth(120);
+    expect(service.auxiliaryWidth.value).toBe(200);
+    service.setAuxiliaryWidth(600);
+    expect(service.auxiliaryWidth.value).toBe(440);
+
+    service.toggleAuxiliary();
+    expect(service.contextKeys.value.auxiliaryVisible).toBe(true);
+
     service.toggleZenMode();
     expect(service.contextKeys.value.inZenMode).toBe(true);
     expect(service.contextKeys.value.titlebarVisible).toBe(false);
     expect(service.contextKeys.value.sidebarVisible).toBe(false);
+    expect(service.contextKeys.value.auxiliaryVisible).toBe(false);
     expect(service.contextKeys.value.statusBarVisible).toBe(false);
     expect(service.contextKeys.value.commandCenterVisible).toBe(false);
 
@@ -101,6 +113,7 @@ describe('workbench-context', () => {
     expect(service.contextKeys.value.inZenMode).toBe(false);
     expect(service.contextKeys.value.titlebarVisible).toBe(true);
     expect(service.contextKeys.value.sidebarVisible).toBe(true);
+    expect(service.contextKeys.value.auxiliaryVisible).toBe(true);
     expect(service.contextKeys.value.statusBarVisible).toBe(true);
   });
 

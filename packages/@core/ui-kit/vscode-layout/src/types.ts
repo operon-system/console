@@ -14,8 +14,11 @@ export type StatusBarTone =
 export type Disposer = () => void;
 
 export interface WorkbenchContextKeys {
+  auxiliaryVisible: boolean;
+  canToggleAuxiliary: boolean;
   canToggleSidebar: boolean;
   commandCenterVisible: boolean;
+  hasAuxiliary: boolean;
   hasSidebar: boolean;
   inZenMode: boolean;
   isDesktop: boolean;
@@ -28,7 +31,10 @@ export interface WorkbenchContextKeys {
 
 export interface WorkbenchServiceOptions {
   commandCenterVisible?: (() => boolean) | boolean | Ref<boolean>;
+  hasAuxiliary?: (() => boolean) | boolean | Ref<boolean>;
   hasSidebar?: (() => boolean) | boolean | Ref<boolean>;
+  initialAuxiliaryVisible?: boolean;
+  initialAuxiliaryWidth?: number;
   initialSidebarMode?: SidebarMode;
   initialSidebarWidth?: number;
   initialStatusBarVisible?: boolean;
@@ -38,14 +44,19 @@ export interface WorkbenchServiceOptions {
 }
 
 export interface WorkbenchService {
+  auxiliaryOpen: Ref<boolean>;
+  auxiliaryWidth: Ref<number>;
   contextKeys: ComputedRef<WorkbenchContextKeys>;
   inZenMode: Ref<boolean>;
+  mobileAuxiliaryOpen: Ref<boolean>;
   mobileDrawerOpen: Ref<boolean>;
+  setAuxiliaryWidth: (width: number) => void;
   setSidebarMode: (mode: SidebarMode) => void;
   setSidebarWidth: (width: number) => void;
   sidebarMode: Ref<SidebarMode>;
   sidebarWidth: Ref<number>;
   statusBarVisible: Ref<boolean>;
+  toggleAuxiliary: () => void;
   toggleSidebar: () => void;
   toggleStatusBar: () => void;
   toggleZenMode: () => void;
@@ -74,4 +85,5 @@ export interface GhostSashStartOptions {
   minWidth: number;
   onCommit: (width: number) => void;
   onSnapClose?: () => void;
+  side?: 'left' | 'right';
 }

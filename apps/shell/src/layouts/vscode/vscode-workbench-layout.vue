@@ -18,13 +18,9 @@ import { useAccessStore, useUserStore } from '@operon/stores';
 import { cloneDeep, isHttpUrl, mapTree, openWindow } from '@operon/utils';
 
 import { Menu } from '@operon-core/menu-ui';
+import { Button, OperonBackTop, Spinner } from '@operon-core/shadcn-ui';
 import {
-  Button,
-  OperonBackTop,
-  OperonLogo,
-  Spinner,
-} from '@operon-core/shadcn-ui';
-import {
+  AuxiliaryBarPart,
   EditorAreaPart,
   provideWorkbenchService,
   SidebarPart,
@@ -45,7 +41,9 @@ import WindowControls from '#/layouts/widgets/window-controls.vue';
 import { $t } from '#/locales';
 import { useAuthStore, useNotificationStore } from '#/store';
 
+import AuxiliaryActivityPanel from './auxiliary-activity-panel.vue';
 import CommandCenter from './command-center.vue';
+import TitlebarLogoMenu from './titlebar-logo-menu.vue';
 import TitlebarMenubar from './titlebar-menubar.vue';
 import { useShellStatusItems } from './use-shell-status-items';
 import WorkbenchUserMenu from './workbench-user-menu.vue';
@@ -66,7 +64,9 @@ const layoutScrollTarget = `#${ELEMENT_ID_LAYOUT_SCROLL}`;
 
 const workbench = provideWorkbenchService({
   commandCenterVisible: true,
+  hasAuxiliary: true,
   hasSidebar: true,
+  initialAuxiliaryVisible: false,
   initialSidebarMode: 'expanded',
   initialSidebarWidth: 240,
   isDesktop: () => isDesktop,
@@ -141,24 +141,20 @@ async function handleInstallUpdate() {
   <WorkbenchShell
     :is-desktop="isDesktop"
     :is-mobile="isMobile"
-    :sidebar-toggle-label="$t('preferences.sidebar.visible')"
+    :zen-exit-action-label="$t('page.app.zen_exit_action')"
+    :zen-exit-armed-hint="$t('page.app.zen_exit_armed')"
+    :zen-exit-hint="$t('page.app.zen_exit_hint')"
   >
     <template #titlebar>
       <TitleBarPart
-        :sidebar-rail-label="$t('preferences.sidebar.collapsed')"
-        :sidebar-toggle-label="$t('preferences.sidebar.visible')"
-        :status-bar-toggle-label="$t('preferences.footer.visible')"
+        :auxiliary-toggle-label="$t('page.app.toggle_sidebar_right')"
+        :sidebar-toggle-label="$t('page.app.toggle_sidebar_left')"
       >
+        <template #left-brand>
+          <TitlebarLogoMenu :theme="menuTheme" />
+        </template>
+
         <template #left>
-          <OperonLogo
-            :collapsed="true"
-            :logo-size="20"
-            :show-text="false"
-            :theme="menuTheme"
-            class="px-1"
-            text="Operon"
-            @click.prevent="router.push('/')"
-          />
           <TitlebarMenubar />
         </template>
 
@@ -227,6 +223,12 @@ async function handleInstallUpdate() {
       <EditorAreaPart>
         <RouterView />
       </EditorAreaPart>
+    </template>
+
+    <template #auxiliary>
+      <AuxiliaryBarPart>
+        <AuxiliaryActivityPanel />
+      </AuxiliaryBarPart>
     </template>
 
     <template #statusbar>
