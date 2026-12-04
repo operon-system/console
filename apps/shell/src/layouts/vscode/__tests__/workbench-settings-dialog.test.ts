@@ -90,10 +90,14 @@ vi.mock('#/api/core/user', () => ({
   updateUserProfile,
 }));
 
-vi.mock('#/components/common/workspace-create-dialog.vue', () => ({
+vi.mock('#/components/common/workspace-create-sheet.vue', () => ({
   default: defineComponent({
-    name: 'WorkspaceCreateDialog',
-    setup: () => () => null,
+    name: 'WorkspaceCreateSheet',
+    props: { open: { default: false, type: Boolean } },
+    setup: (props) => () =>
+      props.open
+        ? h('div', { 'data-testid': 'workspace-create-sheet-stub' })
+        : null,
   }),
 }));
 
@@ -219,6 +223,28 @@ describe('workbenchSettingsDialog', () => {
 
     expect(
       document.querySelector('[data-testid="workbench-settings-dialog"]'),
+    ).toBeTruthy();
+
+    const workspaceTab = document.querySelector<HTMLButtonElement>(
+      '[data-testid="vscode-settings-scope-workspace"]',
+    );
+    workspaceTab?.click();
+    await nextTick();
+
+    const createBtn = document.querySelector<HTMLButtonElement>(
+      '[data-testid="vscode-settings-create-workspace"]',
+    );
+    createBtn?.click();
+    await nextTick();
+    await nextTick();
+    await nextTick();
+
+    const dlg = document.querySelector<HTMLElement>(
+      '[data-testid="workbench-settings-dialog"]',
+    );
+    expect(!dlg || dlg.dataset.state === 'closed').toBe(true);
+    expect(
+      document.querySelector('[data-testid="workspace-create-sheet-stub"]'),
     ).toBeTruthy();
   });
 

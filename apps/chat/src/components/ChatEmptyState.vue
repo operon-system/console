@@ -26,8 +26,6 @@ import {
 import { $t } from '../locales';
 
 const props = defineProps<{
-  daemonHealthy: boolean;
-  daemonChecking: boolean;
   workspaceName: string;
 }>();
 
@@ -77,27 +75,6 @@ const quickPrompts = computed(() => [
           <Terminal />
         </EmptyMedia>
         <div class="flex items-center justify-center gap-2 pb-1">
-          <Badge variant="outline" class="gap-1.5 rounded-full">
-            <span
-              class="size-1.5 rounded-full"
-              :class="
-                daemonChecking
-                  ? 'bg-muted-foreground animate-pulse'
-                  : daemonHealthy
-                    ? 'bg-success'
-                    : 'bg-warning'
-              "
-            ></span>
-            <span>
-              {{
-                daemonChecking
-                  ? $t('chat.daemonChecking')
-                  : daemonHealthy
-                    ? $t('chat.daemonOnline')
-                    : $t('chat.daemonOffline')
-              }}
-            </span>
-          </Badge>
           <Badge variant="secondary" class="rounded-full">
             {{ props.workspaceName }}
           </Badge>

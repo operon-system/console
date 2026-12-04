@@ -57,7 +57,6 @@ import {
   RotateCcw,
   Square,
   Trash2,
-  WifiOff,
 } from '@lucide/vue';
 
 import RunStatusIcon from '../components/RunStatusIcon.vue';
@@ -160,25 +159,6 @@ const runDisabledReason = computed(() => {
     return $t('actions.runner_busy_hint');
   }
   return undefined;
-});
-
-const runnerStatusInfo = computed(() => {
-  if (!daemon.isHealthy.value) {
-    return {
-      dotClass: 'bg-destructive',
-      label: $t('actions.daemon_offline'),
-    };
-  }
-  if (!store.runnerAvailable) {
-    return {
-      dotClass: 'bg-warning',
-      label: $t('actions.runner_unavailable'),
-    };
-  }
-  return {
-    dotClass: 'bg-success',
-    label: $t('actions.runner_ready'),
-  };
 });
 
 const toggleColumns = computed(() => [
@@ -593,11 +573,6 @@ onBeforeUnmount(() => {
 <template>
   <Page content-class="gap-3.5 p-4 sm:p-5">
     <template #header-left>
-      <Badge variant="outline" class="gap-1.5 rounded-full">
-        <span class="size-1.5 rounded-full" :class="runnerStatusInfo.dotClass">
-        </span>
-        <span>{{ runnerStatusInfo.label }}</span>
-      </Badge>
       <Badge variant="secondary" class="font-mono tabular-nums">
         {{ $t('actions.runs_count', { count: store.runRecords.length }) }}
       </Badge>
@@ -683,16 +658,6 @@ onBeforeUnmount(() => {
       <AlertCircle />
       <AlertTitle>{{ $t('actions.error_title') }}</AlertTitle>
       <AlertDescription>{{ store.error }}</AlertDescription>
-    </Alert>
-
-    <Alert
-      v-else-if="!daemon.isInitialChecking.value && !daemon.isHealthy.value"
-    >
-      <WifiOff />
-      <AlertTitle>{{ $t('actions.daemon_offline') }}</AlertTitle>
-      <AlertDescription>
-        {{ $t('actions.daemon_offline_desc') }}
-      </AlertDescription>
     </Alert>
 
     <div

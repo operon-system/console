@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import type { EngineSettings } from '../types';
 
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 
 import {
-  Badge,
   Button,
   Dialog,
   DialogContent,
@@ -18,7 +17,6 @@ import {
   FieldGroup,
   FieldLabel,
   Input,
-  Shimmer,
   Tooltip,
   TooltipContent,
   TooltipProvider,
@@ -31,8 +29,6 @@ import { $t } from '../locales';
 
 const props = defineProps<{
   canSaveCheckpoint: boolean;
-  daemonChecking: boolean;
-  daemonHealthy: boolean;
   settings: EngineSettings;
   threadTitle: string;
 }>();
@@ -67,13 +63,6 @@ function saveSettings() {
   });
   configOpen.value = false;
 }
-
-const daemonLabel = computed(() => {
-  if (props.daemonChecking) return $t('chat.daemonChecking');
-  return props.daemonHealthy
-    ? $t('chat.daemonOnline')
-    : $t('chat.daemonOffline');
-});
 </script>
 
 <template>
@@ -95,26 +84,6 @@ const daemonLabel = computed(() => {
       <h1 class="truncate text-sm font-medium text-foreground">
         {{ threadTitle }}
       </h1>
-
-      <Badge
-        variant="outline"
-        class="hidden shrink-0 gap-1.5 rounded-full sm:inline-flex"
-      >
-        <span
-          class="size-1.5 rounded-full"
-          :class="
-            daemonChecking
-              ? 'bg-muted-foreground animate-pulse'
-              : daemonHealthy
-                ? 'bg-success'
-                : 'bg-warning'
-          "
-        ></span>
-        <Shimmer v-if="daemonChecking" as="span" :duration="1.5">
-          {{ daemonLabel }}
-        </Shimmer>
-        <span v-else>{{ daemonLabel }}</span>
-      </Badge>
     </div>
 
     <div class="flex shrink-0 items-center gap-1.5">

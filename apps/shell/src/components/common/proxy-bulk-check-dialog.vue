@@ -13,8 +13,6 @@ import {
 } from '@operon/kernel';
 
 import {
-  Alert,
-  AlertDescription,
   Badge,
   Button,
   Dialog,
@@ -36,16 +34,7 @@ import {
   toast,
 } from '@operon-core/shadcn-ui';
 
-import {
-  Check,
-  Copy,
-  Globe,
-  Loader2,
-  Play,
-  Square,
-  Trash2,
-  WifiOff,
-} from '@lucide/vue';
+import { Check, Copy, Globe, Loader2, Play, Square, Trash2 } from '@lucide/vue';
 
 import { useClipboard } from '#/composables';
 import { $t } from '#/locales';
@@ -206,16 +195,6 @@ async function copyText(text: string) {
           {{ $t('page.tools.proxyCheck.description') }}
         </DialogDescription>
       </DialogHeader>
-
-      <Alert
-        v-if="!daemon.isHealthy.value"
-        class="border-warning/40 bg-warning/10 text-warning"
-      >
-        <WifiOff class="size-4" />
-        <AlertDescription>
-          {{ $t('page.tools.proxyCheck.daemonOffline') }}
-        </AlertDescription>
-      </Alert>
 
       <FieldGroup class="gap-2">
         <Field class="gap-2">

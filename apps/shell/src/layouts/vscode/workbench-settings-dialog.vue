@@ -5,7 +5,7 @@ import type { BuiltinThemePreset } from '@operon/preferences';
 import type { BuiltinThemeType, ThemeModeType } from '@operon/types';
 import type { Workspace } from '#/api/core/workspace';
 
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { onSupportLanguagesChange, WORKSPACE_STATUS } from '@operon/constants';
@@ -63,7 +63,7 @@ import {
 } from '@lucide/vue';
 
 import { updateUserProfile } from '#/api/core/user';
-import WorkspaceCreateDialog from '#/components/common/workspace-create-dialog.vue';
+import WorkspaceCreateSheet from '#/components/common/workspace-create-sheet.vue';
 import { $t } from '#/locales';
 import { useWorkspaceStore } from '#/store/workspace';
 
@@ -481,6 +481,12 @@ function handleNavigate(path: string) {
   void router.push(path);
 }
 
+async function handleOpenCreateWorkspace() {
+  open.value = false;
+  await nextTick();
+  createWorkspaceOpen.value = true;
+}
+
 function handleOpenLockScreen() {
   open.value = false;
   window.dispatchEvent(new CustomEvent('open-lock-screen-modal'));
@@ -757,7 +763,8 @@ onUnmounted(() => {
                       type="button"
                       variant="outline"
                       size="xs"
-                      @click="createWorkspaceOpen = true"
+                      data-testid="vscode-settings-create-workspace"
+                      @click="handleOpenCreateWorkspace"
                     >
                       <PlusCircle data-icon="inline-start" />
                       <span>{{ $t('page.workspace.create_workspace') }}</span>
@@ -1075,5 +1082,5 @@ onUnmounted(() => {
     </DialogContent>
   </Dialog>
 
-  <WorkspaceCreateDialog v-model:open="createWorkspaceOpen" />
+  <WorkspaceCreateSheet v-model:open="createWorkspaceOpen" />
 </template>

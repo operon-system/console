@@ -116,7 +116,8 @@ describe('actions runs view with OperonVxeGrid', () => {
 
     const header = host.querySelector('[data-layout-region="page-header"]');
     expect(header).not.toBeNull();
-    expect(header?.textContent).toContain('actions.runner_ready');
+    expect(header?.textContent).not.toContain('actions.daemon_offline');
+    expect(header?.textContent).toContain('actions.runs_count');
     expect(header?.textContent).toContain('actions.run_btn');
     expect(header?.textContent).toContain('actions.clear_all_btn');
 
@@ -247,8 +248,12 @@ describe('actions runs view with OperonVxeGrid', () => {
 
     await vi.waitFor(() => {
       const header = host.querySelector('[data-layout-region="page-header"]');
-      expect(header?.textContent).toContain('actions.runner_unavailable');
-      const refreshBtn = [...(header?.querySelectorAll('button') ?? [])].find(
+      const buttons = [...(header?.querySelectorAll('button') ?? [])];
+      const runAction = buttons.find((b) =>
+        b.textContent?.includes('actions.run_btn'),
+      );
+      expect(runAction?.title).toBe('actions.runner_unavailable');
+      const refreshBtn = buttons.find(
         (b) => b.getAttribute('aria-label') === 'actions.refresh_btn',
       );
       expect(refreshBtn?.disabled).toBe(false);

@@ -28,7 +28,7 @@ import { Building2, Check, ChevronsUpDown, PlusCircle } from '@lucide/vue';
 import { $t } from '#/locales';
 import { useWorkspaceStore } from '#/store/workspace';
 
-import WorkspaceCreateDialog from './workspace-create-dialog.vue';
+import WorkspaceCreateSheet from './workspace-create-sheet.vue';
 
 defineOptions({ name: 'WorkspaceSelector' });
 
@@ -240,5 +240,5 @@ function openManageWorkspaces() {
     </PopoverContent>
   </Popover>
 
-  <WorkspaceCreateDialog v-model:open="isCreateModalOpen" />
+  <WorkspaceCreateSheet v-model:open="isCreateModalOpen" />
 </template>

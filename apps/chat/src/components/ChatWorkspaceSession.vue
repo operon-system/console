@@ -8,7 +8,7 @@ import type {
   EngineSettings,
 } from '../types';
 
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 
 import { MessageScrollerProvider } from '@operon-core/shadcn-ui';
 
@@ -52,13 +52,6 @@ const isLoading = session.chat.isLoading;
 const error = session.chat.error;
 const queue = session.chat.queue;
 
-const isHealthy = computed(() => session.daemon.status.value === 'healthy');
-const isChecking = computed(
-  () =>
-    session.daemon.status.value === 'checking' &&
-    session.daemon.lastCheckedAt.value === null,
-);
-
 const scrollToBottomNonce = ref(0);
 
 async function handleSubmitPrompt(rawText: string) {
@@ -82,8 +75,6 @@ function handleApproveInterrupt(approved: boolean) {
   <div class="flex size-full min-h-0 flex-col bg-background">
     <ChatTopBar
       :can-save-checkpoint="messages.length > 0 && !isLoading"
-      :daemon-checking="isChecking"
-      :daemon-healthy="isHealthy"
       :settings="settings"
       :thread-title="threadTitle"
       @new-chat="emit('newChat')"
@@ -95,8 +86,6 @@ function handleApproveInterrupt(approved: boolean) {
     <div class="relative flex min-h-0 flex-1 flex-col overflow-hidden">
       <ChatEmptyState
         v-if="messages.length === 0"
-        :daemon-checking="isChecking"
-        :daemon-healthy="isHealthy"
         :workspace-name="
           session.kernel.workspace.activeName || 'Local Workspace'
         "
