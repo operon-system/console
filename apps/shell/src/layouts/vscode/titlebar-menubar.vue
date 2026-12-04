@@ -78,7 +78,7 @@ function toggleDarkTheme() {
   >
     <MenubarMenu>
       <MenubarTrigger
-        class="h-7 cursor-default px-2.5 text-foreground data-[state=open]:text-foreground"
+        class="h-7 cursor-default px-2 text-[13px] font-normal text-muted-foreground hover:text-foreground data-[state=open]:text-foreground"
       >
         {{ $t('page.app.menu_operon') }}
       </MenubarTrigger>
@@ -108,7 +108,7 @@ function toggleDarkTheme() {
 
     <MenubarMenu>
       <MenubarTrigger
-        class="h-7 cursor-default px-2.5 font-medium text-muted-foreground hover:text-foreground data-[state=open]:text-foreground"
+        class="h-7 cursor-default px-2 text-[13px] font-normal text-muted-foreground hover:text-foreground data-[state=open]:text-foreground"
       >
         {{ $t('page.app.menu_workspace') }}
       </MenubarTrigger>
@@ -127,7 +127,7 @@ function toggleDarkTheme() {
 
     <MenubarMenu>
       <MenubarTrigger
-        class="h-7 cursor-default px-2.5 font-medium text-muted-foreground hover:text-foreground data-[state=open]:text-foreground"
+        class="h-7 cursor-default px-2 text-[13px] font-normal text-muted-foreground hover:text-foreground data-[state=open]:text-foreground"
       >
         {{ $t('page.app.menu_view') }}
       </MenubarTrigger>
@@ -191,7 +191,7 @@ function toggleDarkTheme() {
 
     <MenubarMenu v-if="isDesktop">
       <MenubarTrigger
-        class="h-7 cursor-default px-2.5 font-medium text-muted-foreground hover:text-foreground data-[state=open]:text-foreground"
+        class="h-7 cursor-default px-2 text-[13px] font-normal text-muted-foreground hover:text-foreground data-[state=open]:text-foreground"
       >
         {{ $t('page.app.menu_window') }}
       </MenubarTrigger>

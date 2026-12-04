@@ -135,10 +135,6 @@ async function handleInstallUpdate() {
   if (isUpdating.value) return;
   await installUpdate();
 }
-
-function handleOpenPreferences() {
-  window.dispatchEvent(new CustomEvent('open-preferences'));
-}
 </script>
 
 <template>
@@ -149,11 +145,9 @@ function handleOpenPreferences() {
   >
     <template #titlebar>
       <TitleBarPart
-        :customize-layout-label="$t('preferences.settingsTitle')"
         :sidebar-rail-label="$t('preferences.sidebar.collapsed')"
         :sidebar-toggle-label="$t('preferences.sidebar.visible')"
         :status-bar-toggle-label="$t('preferences.footer.visible')"
-        @customize-layout="handleOpenPreferences"
       >
         <template #left>
           <OperonLogo
@@ -175,9 +169,8 @@ function handleOpenPreferences() {
           <CommandCenter />
         </template>
 
-        <template #right>
+        <template v-if="updateAvailable" #right>
           <Button
-            v-if="updateAvailable"
             type="button"
             variant="outline"
             size="xs"
@@ -193,34 +186,6 @@ function handleOpenPreferences() {
             <Spinner v-if="isUpdating" data-icon="inline-start" />
             <span>{{ updateButtonLabel }}</span>
           </Button>
-
-          <Notification
-            :dot="showDot"
-            :notifications="notifications"
-            @clear="notificationStore.clear()"
-            @make-all="notificationStore.markAllRead()"
-            @on-click="handleNoticeClick"
-            @read="(item) => item.id && notificationStore.markRead(item.id)"
-            @remove="(item) => item.id && notificationStore.remove(item.id)"
-          >
-            <template #trigger>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-xs"
-                class="relative"
-                :title="$t('ui.widgets.notifications')"
-                :aria-label="$t('ui.widgets.notifications')"
-              >
-                <Bell />
-                <span
-                  v-if="showDot"
-                  class="absolute top-1 right-1 size-1.5 rounded-full bg-primary"
-                  aria-hidden="true"
-                ></span>
-              </Button>
-            </template>
-          </Notification>
         </template>
 
         <template v-if="isDesktop" #window-controls>
@@ -265,7 +230,37 @@ function handleOpenPreferences() {
     </template>
 
     <template #statusbar>
-      <StatusBarPart />
+      <StatusBarPart>
+        <template #right-append>
+          <Notification
+            :dot="showDot"
+            :notifications="notifications"
+            @clear="notificationStore.clear()"
+            @make-all="notificationStore.markAllRead()"
+            @on-click="handleNoticeClick"
+            @read="(item) => item.id && notificationStore.markRead(item.id)"
+            @remove="(item) => item.id && notificationStore.remove(item.id)"
+          >
+            <template #trigger>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-xs"
+                class="relative h-5 w-5 text-muted-foreground hover:text-foreground"
+                :title="$t('ui.widgets.notifications')"
+                :aria-label="$t('ui.widgets.notifications')"
+              >
+                <Bell />
+                <span
+                  v-if="showDot"
+                  class="absolute top-0.5 right-0.5 size-1.5 rounded-full bg-primary"
+                  aria-hidden="true"
+                ></span>
+              </Button>
+            </template>
+          </Notification>
+        </template>
+      </StatusBarPart>
     </template>
 
     <template #extra>

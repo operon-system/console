@@ -17,13 +17,11 @@ import {
   PanelLeft,
   PanelLeftClose,
   PanelLeftOpen,
-  SlidersHorizontal,
 } from '@lucide/vue';
 
 import { useOptionalWorkbenchService } from '../context/workbench-context';
 
 interface Props {
-  customizeLayoutLabel?: string;
   showLayoutControls?: boolean;
   showSidebarToggle?: boolean;
   sidebarRailLabel?: string;
@@ -46,7 +44,6 @@ defineOptions({
 });
 
 const props = withDefaults(defineProps<Props>(), {
-  customizeLayoutLabel: 'Customize layout',
   showLayoutControls: true,
   showSidebarToggle: true,
   sidebarRailLabel: 'Toggle compact sidebar',
@@ -54,55 +51,43 @@ const props = withDefaults(defineProps<Props>(), {
   statusBarToggleLabel: 'Toggle status bar',
 });
 
-const emit = defineEmits<{
-  customizeLayout: [];
-}>();
-
 const workbench = useOptionalWorkbenchService();
 
 const visibleLayoutControls = computed<LayoutControlItem[]>(() => {
-  if (!props.showLayoutControls) {
+  if (!props.showLayoutControls || !workbench) {
     return [];
   }
 
-  const ctx = workbench?.contextKeys.value;
+  const ctx = workbench.contextKeys.value;
   const items: LayoutControlItem[] = [
     {
-      active: ctx?.sidebarVisible,
+      active: ctx.sidebarVisible,
       icon: PanelLeft,
       id: 'sidebar-visibility',
       label: props.sidebarToggleLabel,
-      onClick: () => workbench?.toggleSidebar(),
+      onClick: () => workbench.toggleSidebar(),
       testId: 'workbench-sidebar-toggle',
-      visible: Boolean(props.showSidebarToggle && ctx?.canToggleSidebar),
+      visible: Boolean(props.showSidebarToggle && ctx.canToggleSidebar),
     },
     {
-      active: ctx?.sidebarCollapsed,
-      icon: ctx?.sidebarCollapsed ? PanelLeftOpen : PanelLeftClose,
+      active: ctx.sidebarCollapsed,
+      icon: ctx.sidebarCollapsed ? PanelLeftOpen : PanelLeftClose,
       id: 'sidebar-rail',
       label: props.sidebarRailLabel,
       onClick: () =>
-        workbench?.setSidebarMode(ctx?.sidebarCollapsed ? 'expanded' : 'rail'),
+        workbench.setSidebarMode(ctx.sidebarCollapsed ? 'expanded' : 'rail'),
       testId: 'workbench-sidebar-rail-toggle',
       visible: Boolean(
-        ctx?.canToggleSidebar && ctx?.sidebarVisible && !ctx?.isMobile,
+        ctx.canToggleSidebar && ctx.sidebarVisible && !ctx.isMobile,
       ),
     },
     {
-      active: ctx?.statusBarVisible,
+      active: ctx.statusBarVisible,
       icon: PanelBottom,
       id: 'statusbar-visibility',
       label: props.statusBarToggleLabel,
-      onClick: () => workbench?.toggleStatusBar(),
+      onClick: () => workbench.toggleStatusBar(),
       testId: 'workbench-statusbar-toggle',
-      visible: Boolean(workbench),
-    },
-    {
-      icon: SlidersHorizontal,
-      id: 'customize-layout',
-      label: props.customizeLayoutLabel,
-      onClick: () => emit('customizeLayout'),
-      testId: 'workbench-customize-layout',
       visible: true,
     },
   ];
@@ -116,7 +101,7 @@ const visibleLayoutControls = computed<LayoutControlItem[]>(() => {
     <header
       data-layout-region="workbench-titlebar"
       data-tauri-drag-region
-      class="flex h-9 shrink-0 items-center gap-2 border-b border-border/60 bg-sidebar px-2 text-xs select-none [contain:layout_style]"
+      class="flex h-9 shrink-0 items-center gap-2 border-b border-border/60 bg-sidebar px-2 text-[13px] select-none [contain:layout_style]"
     >
       <div class="no-drag flex shrink-0 items-center gap-1" @dblclick.stop>
         <slot name="left"></slot>
@@ -145,14 +130,14 @@ const visibleLayoutControls = computed<LayoutControlItem[]>(() => {
               <Button
                 type="button"
                 variant="ghost"
-                size="icon-xs"
+                size="icon-sm"
                 :data-testid="item.testId"
                 :aria-label="item.label"
                 :aria-pressed="item.active"
                 :class="
                   item.active
-                    ? 'text-foreground'
-                    : 'text-muted-foreground hover:text-foreground'
+                    ? 'size-7 text-foreground'
+                    : 'size-7 text-muted-foreground hover:text-foreground'
                 "
                 @click="item.onClick"
               >

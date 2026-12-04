@@ -68,12 +68,12 @@ function handleManageWorkspaces() {
       <Button
         type="button"
         variant="outline"
-        size="xs"
+        size="sm"
         data-testid="workbench-command-center"
         :aria-label="$t('ui.widgets.search.title')"
-        class="h-6 w-full max-w-[360px] min-w-[160px] justify-between gap-2 bg-background/60 px-2.5 text-muted-foreground shadow-none hover:bg-background hover:text-foreground"
+        class="h-7 w-[220px] justify-between gap-2 bg-background/60 px-2.5 text-[13px] font-normal text-muted-foreground shadow-none hover:bg-background hover:text-foreground sm:w-[320px] lg:w-[400px]"
       >
-        <span class="flex min-w-0 items-center gap-1.5">
+        <span class="flex min-w-0 items-center gap-2">
           <Search data-icon="inline-start" />
           <span class="truncate">
             {{

@@ -234,8 +234,7 @@ describe('workbench-shell and parts', () => {
     expect(mobileSheet?.querySelector('#test-sidebar-menu')).toBeTruthy();
   });
 
-  it('toggles sidebar rail, status bar, sidebar visibility, and customize layout from TitleBarPart controls', async () => {
-    const onCustomizeLayout = vi.fn();
+  it('toggles sidebar rail, status bar, and sidebar visibility from TitleBarPart controls', async () => {
     const host = document.createElement('div');
     document.body.append(host);
 
@@ -256,10 +255,7 @@ describe('workbench-shell and parts', () => {
             editor: () => h(EditorAreaPart),
             sidebar: () => h(SidebarPart),
             statusbar: () => h(StatusBarPart),
-            titlebar: () =>
-              h(TitleBarPart, {
-                onCustomizeLayout,
-              }),
+            titlebar: () => h(TitleBarPart),
           });
       },
     });
@@ -284,7 +280,7 @@ describe('workbench-shell and parts', () => {
     expect(railBtn).toBeTruthy();
     expect(statusBtn).toBeTruthy();
     expect(sidebarBtn).toBeTruthy();
-    expect(customizeBtn).toBeTruthy();
+    expect(customizeBtn).toBeNull();
 
     railBtn?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await nextTick();
@@ -304,8 +300,5 @@ describe('workbench-shell and parts', () => {
     expect(
       document.querySelector('[data-testid="workbench-sidebar-rail-toggle"]'),
     ).toBeNull();
-
-    customizeBtn?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    expect(onCustomizeLayout).toHaveBeenCalledTimes(1);
   });
 });
