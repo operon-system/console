@@ -225,7 +225,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
               >
                 {{ selectedCount }}
               </Badge>
-              <ChevronDown class="ml-1 size-3.5 opacity-60" />
+              <ChevronDown data-icon="inline-end" class="opacity-60" />
             </Button>
           </PopoverTrigger>
           <PopoverContent align="start" class="w-44 p-1">

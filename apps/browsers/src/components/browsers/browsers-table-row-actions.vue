@@ -5,9 +5,9 @@ import { computed } from 'vue';
 
 import { TableRowActions } from '@operon/common-ui';
 
-import { Button } from '@operon-core/shadcn-ui';
+import { Button, Spinner } from '@operon-core/shadcn-ui';
 
-import { Loader2, Play, Square } from '@lucide/vue';
+import { Play, Square } from '@lucide/vue';
 
 import { $t } from '../../locales';
 import { createBrowserRowActionGroups } from './columns';
@@ -42,15 +42,15 @@ const actionGroups = computed(() =>
   <TableRowActions :groups="actionGroups" justify="end">
     <template #leading>
       <Button
-        size="sm"
+        size="xs"
         :variant="profile.isOnline ? 'destructive' : 'outline'"
-        class="h-7 gap-1 px-2.5 shadow-none"
+        class="shadow-none"
         :disabled="mutating"
         @click="actions.onToggleRun(profile)"
       >
-        <Loader2 v-if="mutating" class="size-3 animate-spin" />
-        <Square v-else-if="profile.isOnline" class="size-3" />
-        <Play v-else class="size-3" />
+        <Spinner v-if="mutating" data-icon="inline-start" />
+        <Square v-else-if="profile.isOnline" data-icon="inline-start" />
+        <Play v-else data-icon="inline-start" />
         <span>
           {{
             profile.isOnline

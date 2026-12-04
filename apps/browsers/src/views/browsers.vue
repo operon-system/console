@@ -63,6 +63,7 @@ import {
   createBrowserRowActionGroups,
   createBrowsersGridOptions,
   createBrowserToggleColumns,
+  formatProxyDisplay,
   resolveBrowserSource,
 } from '../components/browsers/columns';
 import CommandCenterHud from '../components/browsers/command-center-hud.vue';
@@ -569,27 +570,27 @@ function handleCellClick(
         <TabsList
           class="grid w-full grid-cols-5 sm:inline-flex sm:w-fit sm:grid-cols-none"
         >
-          <TabsTrigger value="profiles" class="text-ui-label gap-1.5">
-            <Globe class="size-3.5" />
+          <TabsTrigger value="profiles" class="text-ui-label">
+            <Globe />
             <span>{{ $t('browsers.cmd_tab_profiles') }}</span>
             <Badge variant="secondary">{{ store.stats.total }}</Badge>
           </TabsTrigger>
-          <TabsTrigger value="proxies" class="text-ui-label gap-1.5">
-            <Server class="size-3.5" />
+          <TabsTrigger value="proxies" class="text-ui-label">
+            <Server />
             <span>{{ $t('browsers.cmd_tab_proxies') }}</span>
             <Badge variant="secondary">{{ proxiesStore.items.length }}</Badge>
           </TabsTrigger>
-          <TabsTrigger value="drivers" class="text-ui-label gap-1.5">
-            <Cpu class="size-3.5" />
+          <TabsTrigger value="drivers" class="text-ui-label">
+            <Cpu />
             <span>{{ $t('browsers.drivers_btn') }}</span>
             <Badge variant="secondary">{{ installedDriverCount }}</Badge>
           </TabsTrigger>
-          <TabsTrigger value="trash" class="text-ui-label gap-1.5">
-            <Trash2 class="size-3.5" />
+          <TabsTrigger value="trash" class="text-ui-label">
+            <Trash2 />
             <span>{{ $t('browsers.cmd_tab_trash') }}</span>
           </TabsTrigger>
-          <TabsTrigger value="live" class="text-ui-label gap-1.5 xl:hidden">
-            <Radio class="size-3.5" />
+          <TabsTrigger value="live" class="text-ui-label xl:hidden">
+            <Radio />
             <span>{{ $t('browsers.cmd_tab_live') }}</span>
             <Badge variant="secondary">{{ store.liveEvents.length }}</Badge>
           </TabsTrigger>
@@ -690,11 +691,11 @@ function handleCellClick(
               </template>
 
               <template #name="{ row: profile }">
-                <div class="flex flex-col gap-0.5 py-0.5">
-                  <div class="flex items-center gap-1.5">
+                <div class="flex min-w-0 flex-col gap-0.5 py-0.5">
+                  <div class="flex min-w-0 items-center gap-1.5">
                     <button
                       type="button"
-                      class="text-foreground font-medium hover:underline"
+                      class="text-foreground min-w-0 truncate text-left font-medium hover:underline"
                       @click.stop="openInspectSheet(profile)"
                     >
                       {{ profile.name }}
@@ -702,20 +703,21 @@ function handleCellClick(
                     <Badge
                       v-if="profile.isDefault"
                       variant="secondary"
-                      class="text-ui-caption px-1.5 py-0.5"
+                      class="text-ui-caption shrink-0"
                     >
                       {{ $t('browsers.default_badge') }}
                     </Badge>
                   </div>
                   <div
-                    class="text-muted-foreground text-ui-caption flex flex-wrap items-center gap-1.5 font-mono tabular-nums"
+                    class="text-muted-foreground text-ui-caption flex min-w-0 items-center gap-1.5 overflow-hidden font-mono whitespace-nowrap tabular-nums"
                   >
-                    <span>{{ profile.id }}</span>
+                    <span class="truncate">{{ profile.id }}</span>
                     <span
                       v-if="
                         profile.groupName &&
                         profile.groupName.toLowerCase() !== 'default'
                       "
+                      class="shrink-0"
                     >
                       • {{ profile.groupName }}
                     </span>
@@ -723,13 +725,13 @@ function handleCellClick(
                       v-for="tag in profile.tags.slice(0, 3)"
                       :key="tag"
                       variant="outline"
-                      class="text-ui-caption px-1.5 py-0.5 font-sans font-normal"
+                      class="text-ui-caption font-sans font-normal"
                     >
                       #{{ tag }}
                     </Badge>
                     <span
                       v-if="profile.tags.length > 3"
-                      class="text-ui-caption"
+                      class="text-ui-caption shrink-0"
                     >
                       +{{ profile.tags.length - 3 }}
                     </span>
@@ -743,33 +745,34 @@ function handleCellClick(
                   variant="secondary"
                   class="text-muted-foreground font-normal"
                 >
-                  <HardDrive class="mr-1 size-3" />
+                  <HardDrive />
                   {{ $t('browsers.source_local') }}
                 </Badge>
               </template>
 
               <template #status="{ row: profile }">
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center gap-1.5 whitespace-nowrap">
                   <Badge
                     v-if="profile.isOnline"
                     variant="outline"
                     class="border-success/30 bg-success/10 text-success"
                   >
-                    <CheckCircle2 class="mr-1 size-3" />
+                    <CheckCircle2 />
                     {{ $t('browsers.running_badge') }}
                   </Badge>
-                  <span
+                  <Badge
                     v-else
-                    class="text-muted-foreground inline-flex items-center gap-1.5"
+                    variant="secondary"
+                    class="text-muted-foreground"
                   >
                     <span
                       class="bg-muted-foreground/50 size-1.5 rounded-full"
                     ></span>
                     {{ $t('browsers.idle_badge') }}
-                  </span>
+                  </Badge>
                   <span
                     v-if="profile.debuggingPort"
-                    class="text-muted-foreground text-ui-caption font-mono tabular-nums"
+                    class="text-muted-foreground text-ui-caption shrink-0 font-mono tabular-nums"
                   >
                     :{{ profile.debuggingPort }}
                   </span>
@@ -777,7 +780,9 @@ function handleCellClick(
               </template>
 
               <template #platform="{ row: profile }">
-                <div class="text-muted-foreground flex items-center gap-1.5">
+                <div
+                  class="text-muted-foreground flex items-center gap-1.5 whitespace-nowrap"
+                >
                   <Laptop class="size-3.5 shrink-0" />
                   <span class="capitalize">
                     {{ profile.fingerprintConfig?.osPlatform || 'windows' }}
@@ -793,9 +798,10 @@ function handleCellClick(
               <template #proxy="{ row: profile }">
                 <span
                   v-if="profile.proxy"
-                  class="text-ui-caption text-foreground font-mono"
+                  :title="formatProxyDisplay(profile.proxy)"
+                  class="text-ui-caption text-foreground block truncate font-mono"
                 >
-                  {{ profile.proxy }}
+                  {{ formatProxyDisplay(profile.proxy) }}
                 </span>
                 <span v-else class="text-muted-foreground">
                   {{ $t('browsers.direct_badge') }}
@@ -804,18 +810,13 @@ function handleCellClick(
 
               <template #extensions="{ row: profile }">
                 <Badge
-                  v-if="profile.extensions.length > 1"
-                  variant="outline"
+                  :variant="
+                    profile.extensions.length > 0 ? 'outline' : 'secondary'
+                  "
                   class="text-ui-caption font-mono tabular-nums"
                 >
                   {{ profile.extensions.length }}
                 </Badge>
-                <span
-                  v-else
-                  class="text-muted-foreground font-mono tabular-nums"
-                >
-                  {{ profile.extensions.length }}
-                </span>
               </template>
 
               <template #actions="{ row: profile }">

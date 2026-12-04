@@ -93,35 +93,37 @@ const canNext = computed(() => props.currentPage < pageCount.value);
       <div class="flex items-center gap-1.5">
         <Button
           variant="outline"
-          class="hidden size-8 p-0 lg:flex"
+          size="icon-sm"
+          class="hidden lg:flex"
           :disabled="!canPrev"
           @click="emit('update:currentPage', 1)"
         >
-          <ChevronsLeft class="size-4" />
+          <ChevronsLeft />
         </Button>
         <Button
           variant="outline"
-          class="size-8 p-0"
+          size="icon-sm"
           :disabled="!canPrev"
           @click="emit('update:currentPage', currentPage - 1)"
         >
-          <ChevronLeft class="size-4" />
+          <ChevronLeft />
         </Button>
         <Button
           variant="outline"
-          class="size-8 p-0"
+          size="icon-sm"
           :disabled="!canNext"
           @click="emit('update:currentPage', currentPage + 1)"
         >
-          <ChevronRight class="size-4" />
+          <ChevronRight />
         </Button>
         <Button
           variant="outline"
-          class="hidden size-8 p-0 lg:flex"
+          size="icon-sm"
+          class="hidden lg:flex"
           :disabled="!canNext"
           @click="emit('update:currentPage', pageCount)"
         >
-          <ChevronsRight class="size-4" />
+          <ChevronsRight />
         </Button>
       </div>
     </div>

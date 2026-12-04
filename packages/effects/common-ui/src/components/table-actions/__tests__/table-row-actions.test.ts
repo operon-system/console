@@ -1,5 +1,5 @@
-import { mount } from '@vue/test-utils';
-import { defineComponent, h } from 'vue';
+import { flushPromises, mount } from '@vue/test-utils';
+import { defineComponent, h, nextTick } from 'vue';
 
 import { describe, expect, it, vi } from 'vitest';
 
@@ -29,7 +29,7 @@ describe('tableRowActions', () => {
                     },
                     {
                       destructive: true,
-                      icon: { template: '<svg data-testid="unused-icon" />' },
+                      icon: { template: '<svg data-testid="action-icon" />' },
                       id: 'save',
                       label: 'Save',
                       onSelect: onSave,
@@ -43,16 +43,34 @@ describe('tableRowActions', () => {
       },
     });
 
-    const wrapper = mount(Host);
+    const wrapper = mount(Host, { attachTo: document.body });
     const trigger = wrapper.find('[data-testid="table-row-actions-trigger"]');
     expect(trigger.exists()).toBe(true);
     expect(trigger.attributes('aria-label')).toBe('Row actions');
 
     await trigger.trigger('click');
     expect(parentClick).not.toHaveBeenCalled();
+
+    trigger.element.dispatchEvent(
+      new PointerEvent('pointerdown', {
+        bubbles: true,
+        button: 0,
+        ctrlKey: false,
+      }),
+    );
+    await flushPromises();
+    await nextTick();
+
+    const saveItem = document.body.querySelector<HTMLElement>(
+      '[data-testid="row-action-save"]',
+    );
+    expect(saveItem).not.toBeNull();
+    expect(saveItem?.dataset.variant).toBe('destructive');
     expect(
-      document.body.querySelector('[data-testid="unused-icon"]'),
-    ).toBeNull();
+      saveItem?.querySelector('[data-testid="action-icon"]'),
+    ).not.toBeNull();
+
+    wrapper.unmount();
   });
 
   it('hides dropdown trigger when all items are hidden', () => {

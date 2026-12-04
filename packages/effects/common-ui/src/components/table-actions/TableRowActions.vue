@@ -26,7 +26,7 @@ const props = withDefaults(
   }>(),
   {
     align: 'end',
-    contentClass: 'w-44',
+    contentClass: 'min-w-44 w-max max-w-64',
     justify: 'start',
     triggerLabel: 'Actions',
   },
@@ -57,13 +57,12 @@ const visibleGroups = computed(() =>
     <DropdownMenu v-if="visibleGroups.length > 0">
       <DropdownMenuTrigger as-child>
         <Button
-          size="icon"
+          size="icon-xs"
           variant="ghost"
-          class="size-7"
           data-testid="table-row-actions-trigger"
           :aria-label="triggerLabel"
         >
-          <MoreHorizontal class="size-4" />
+          <MoreHorizontal />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent :align="align" :class="contentClass">
@@ -75,8 +74,10 @@ const visibleGroups = computed(() =>
               :key="item.id"
               :data-testid="`row-action-${item.id}`"
               :disabled="item.disabled"
+              :variant="item.destructive ? 'destructive' : 'default'"
               @select="item.onSelect()"
             >
+              <component :is="item.icon" v-if="item.icon" />
               <span>{{ item.label }}</span>
             </DropdownMenuItem>
           </DropdownMenuGroup>

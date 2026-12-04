@@ -49,7 +49,7 @@ const sampleBrowsers = [
     isDefault: true,
     isOnline: false,
     name: 'Marketing Profile',
-    proxy: 'socks5://127.0.0.1:1080',
+    proxy: 'socks5://user:secret@127.0.0.1:1080',
     startupFlags: [],
     tags: ['sea'],
     workspaceId: 'local-default',
@@ -59,6 +59,7 @@ const sampleBrowsers = [
   },
   {
     createdAt: '2026-01-02T00:00:00Z',
+    debuggingPort: 61_139,
     extensions: [],
     fingerprintConfig: {
       deviceMemoryGb: 8,
@@ -115,6 +116,9 @@ describe('browsers view with shared DataTable', () => {
     expect(host.textContent).toContain('#sea');
     expect(host.textContent).toContain('#vip');
     expect(host.textContent).toContain('browsers.source_local');
+    expect(host.textContent).toContain(':61139');
+    expect(host.textContent).toContain('socks5://***@127.0.0.1:1080');
+    expect(host.textContent).not.toContain('user:secret');
     expect(host.textContent).toContain('Rows per page');
 
     // Command Center HUD & tabs (hidden tabs unmount on hide until opened)

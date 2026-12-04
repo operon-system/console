@@ -37,6 +37,15 @@ export function resolveBrowserSource(_row: BrowserProfileRecord): 'local' {
   return 'local';
 }
 
+/** Masks embedded `user:pass@` credentials before rendering proxy endpoints in table cells. */
+export function formatProxyDisplay(raw?: null | string): string {
+  const value = raw?.trim();
+  if (!value) {
+    return '';
+  }
+  return value.replace(/:\/\/[^/@]+@/, '://***@');
+}
+
 export function createBrowserToggleColumns(): VxeColumnToggleConfig[] {
   return [
     { field: 'name', title: $t('browsers.col_profile') },
@@ -223,11 +232,12 @@ export function createBrowsersGridOptions(ctx: {
       },
       {
         field: 'status',
+        minWidth: 152,
         slots: { default: 'status' },
         sortBy: ({ row }) => (row.isOnline ? 'online' : 'offline'),
         sortable: true,
         title: $t('browsers.col_status'),
-        width: 132,
+        width: 160,
       },
       {
         field: 'platform',
