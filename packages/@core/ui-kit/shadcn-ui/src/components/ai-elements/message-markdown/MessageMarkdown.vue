@@ -3,7 +3,7 @@ import type { BlockNode } from '@tanstack/markdown';
 
 import type { HTMLAttributes } from 'vue';
 
-import { computed } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 
 import { cn } from '@operon-core/shared/utils';
 
@@ -40,9 +40,36 @@ const props = withDefaults(
 );
 
 const streamingExt = [streamingMarkdownExtension()];
+const renderedContent = ref(props.content);
+let streamFlushTimer: ReturnType<typeof setTimeout> | undefined;
+
+function clearStreamFlushTimer() {
+  if (streamFlushTimer !== undefined) {
+    clearTimeout(streamFlushTimer);
+    streamFlushTimer = undefined;
+  }
+}
+
+onBeforeUnmount(clearStreamFlushTimer);
+
+watch(
+  [() => props.content, () => props.streaming],
+  ([nextContent, isStreaming]) => {
+    if (!isStreaming) {
+      clearStreamFlushTimer();
+      renderedContent.value = nextContent;
+      return;
+    }
+    if (streamFlushTimer !== undefined) return;
+    streamFlushTimer = setTimeout(() => {
+      streamFlushTimer = undefined;
+      renderedContent.value = props.content;
+    }, 48);
+  },
+);
 
 const segments = computed<MarkdownSegment[]>(() => {
-  const raw = props.content;
+  const raw = renderedContent.value;
   if (!raw) return [];
 
   const doc = parseMarkdown(raw, {

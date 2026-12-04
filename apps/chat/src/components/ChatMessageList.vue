@@ -3,7 +3,7 @@ import type { UIMessage } from '@tanstack/ai';
 
 import type { ChatCheckpointEntry } from '../types';
 
-import { nextTick, onMounted, watch } from 'vue';
+import { nextTick, onBeforeUnmount, onMounted, watch } from 'vue';
 
 import {
   Alert,
@@ -49,6 +49,19 @@ function checkpointsForIndex(idx: number): ChatCheckpointEntry[] {
   return props.checkpoints.filter((c) => c.messageCount === count);
 }
 
+let scrollFrame: number | undefined;
+
+function cancelScrollFrame() {
+  if (
+    scrollFrame !== undefined &&
+    typeof window !== 'undefined' &&
+    typeof window.cancelAnimationFrame === 'function'
+  ) {
+    window.cancelAnimationFrame(scrollFrame);
+    scrollFrame = undefined;
+  }
+}
+
 async function scrollToBottom(behavior: ScrollBehavior = 'smooth') {
   await nextTick();
   scrollToEnd({ behavior });
@@ -56,11 +69,15 @@ async function scrollToBottom(behavior: ScrollBehavior = 'smooth') {
     typeof window !== 'undefined' &&
     typeof window.requestAnimationFrame === 'function'
   ) {
-    window.requestAnimationFrame(() => {
+    cancelScrollFrame();
+    scrollFrame = window.requestAnimationFrame(() => {
+      scrollFrame = undefined;
       scrollToEnd({ behavior });
     });
   }
 }
+
+onBeforeUnmount(cancelScrollFrame);
 
 onMounted(() => {
   void scrollToBottom('auto');

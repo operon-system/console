@@ -28,7 +28,7 @@ const emit = defineEmits<{
     :open="open"
     :class="
       cn(
-        'group w-full overflow-hidden rounded-lg border border-border/70 bg-card text-card-foreground',
+        'group w-full overflow-hidden rounded-lg border border-border bg-card text-card-foreground',
         props.class,
       )
     "

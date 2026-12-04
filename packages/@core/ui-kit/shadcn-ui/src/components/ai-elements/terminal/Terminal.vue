@@ -52,7 +52,7 @@ provide(TerminalKey, {
   <div
     :class="
       cn(
-        'flex flex-col overflow-hidden rounded-lg border bg-zinc-950 text-zinc-100',
+        'flex flex-col overflow-hidden rounded-lg border border-border bg-zinc-950 text-zinc-100',
         props.class,
       )
     "

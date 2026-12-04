@@ -78,7 +78,7 @@ const daemonLabel = computed(() => {
 
 <template>
   <header
-    class="flex shrink-0 items-center justify-between gap-2 border-b border-border/60 bg-card/40 px-3 py-2 sm:px-4"
+    class="flex shrink-0 items-center justify-between gap-2 border-b border-border bg-card/40 px-3 py-2 sm:px-4"
   >
     <div class="flex min-w-0 items-center gap-2">
       <Button

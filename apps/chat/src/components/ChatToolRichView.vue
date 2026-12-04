@@ -71,6 +71,7 @@ import { $t } from '../locales';
 
 const props = defineProps<{
   error?: string;
+  parsedOutput?: unknown;
   rawContent: string;
   toolName: string;
 }>();
@@ -81,6 +82,13 @@ const emit = defineEmits<{
 }>();
 
 const parsed = computed<null | Record<string, any>>(() => {
+  if (
+    props.parsedOutput &&
+    typeof props.parsedOutput === 'object' &&
+    !Array.isArray(props.parsedOutput)
+  ) {
+    return props.parsedOutput as Record<string, any>;
+  }
   if (!props.rawContent) return null;
   try {
     return JSON.parse(props.rawContent) as Record<string, any>;
@@ -140,7 +148,9 @@ const daemonOnlineTerminal = computed(() => {
     <StackTrace v-if="error" :trace="error" :default-open="true">
       <StackTraceHeader>
         <StackTraceError>
-          <StackTraceErrorType>{{ $t('chat.executionError') }}</StackTraceErrorType>
+          <StackTraceErrorType>
+            {{ $t('chat.executionError') }}
+          </StackTraceErrorType>
           <StackTraceErrorMessage>{{ error }}</StackTraceErrorMessage>
         </StackTraceError>
         <StackTraceActions>

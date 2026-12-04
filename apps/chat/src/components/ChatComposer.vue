@@ -143,11 +143,11 @@ async function handleFileSelect(event: Event) {
       @change="handleFileSelect"
     />
 
-    <InputGroup class="rounded-2xl bg-card shadow-xs">
+    <InputGroup class="rounded-2xl border-border bg-card shadow-xs">
       <InputGroupAddon
         v-if="drafts.length > 0"
         align="block-start"
-        class="border-b border-border/50 px-3 py-2"
+        class="border-b border-border px-3 py-2"
       >
         <AttachmentGroup class="w-full">
           <Attachment v-for="item in drafts" :key="item.id" size="sm">
@@ -171,7 +171,7 @@ async function handleFileSelect(event: Event) {
 
       <InputGroupTextarea
         v-model="inputText"
-        class="min-h-12 max-h-40 field-sizing-content resize-none px-4 py-3 text-sm"
+        class="min-h-12 max-h-40 px-4 py-3 text-sm"
         :placeholder="$t('chat.inputPlaceholder')"
         @keydown="handleKeydown"
       />
@@ -236,7 +236,7 @@ async function handleFileSelect(event: Event) {
                 type="button"
                 size="sm"
                 variant="outline"
-                class="h-7 gap-1.5 rounded-full px-2.5 text-xs"
+                class="h-8 gap-1.5 rounded-full px-2.5 text-xs"
               >
                 <ModelSelectorLogo :provider="selectedModel.providerLogo" />
                 <span class="max-w-32 truncate">{{ selectedModel.name }}</span>

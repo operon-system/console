@@ -65,61 +65,16 @@ const emit = defineEmits<{
 const copied = ref(false);
 const isUser = computed(() => props.message.role === 'user');
 
-const toolResultsByCallId = computed(() => {
-  const map = new Map<string, ToolResultPart>();
-  for (const part of props.message.parts) {
-    if (part.type === 'tool-result') {
-      map.set(part.toolCallId, part);
-    }
-  }
-  return map;
-});
-
-function resolveToolState(call: ToolCallPart): AiToolState {
-  const res = toolResultsByCallId.value.get(call.id);
-  if (res) {
-    if (res.outcome === 'denied') return 'output-denied';
-    return res.state === 'error' ? 'output-error' : 'output-available';
-  }
-  return call.state as AiToolState;
+interface ResolvedToolMeta {
+  approval: AiToolApproval | undefined;
+  error: string | undefined;
+  input: unknown;
+  output: unknown;
+  rawContent: string;
+  state: AiToolState;
 }
 
-function resolveApproval(call: ToolCallPart): AiToolApproval | undefined {
-  if (call.approval) {
-    return {
-      approved: call.approval.approved,
-      id: call.approval.id,
-      needsApproval: call.approval.needsApproval,
-    };
-  }
-  if (call.state === 'approval-requested') {
-    return { id: call.id, needsApproval: true };
-  }
-  return undefined;
-}
-
-function parseToolArgs(call: ToolCallPart): unknown {
-  if (call.input !== undefined) return call.input;
-  if (!call.arguments) return {};
-  try {
-    return JSON.parse(call.arguments);
-  } catch {
-    return call.arguments;
-  }
-}
-
-function resolveResultRaw(call: ToolCallPart): string {
-  const res = toolResultsByCallId.value.get(call.id);
-  if (!res) {
-    return call.output === undefined ? '' : JSON.stringify(call.output);
-  }
-  return typeof res.content === 'string'
-    ? res.content
-    : JSON.stringify(res.content);
-}
-
-function resolveResultParsed(call: ToolCallPart): unknown {
-  const raw = resolveResultRaw(call);
+function parseJsonSafe(raw: string): unknown {
   if (!raw) return undefined;
   try {
     return JSON.parse(raw);
@@ -128,8 +83,83 @@ function resolveResultParsed(call: ToolCallPart): unknown {
   }
 }
 
-function resolveResultError(call: ToolCallPart): string | undefined {
-  return toolResultsByCallId.value.get(call.id)?.error;
+function parseToolArgs(call: ToolCallPart): unknown {
+  if (call.input !== undefined) return call.input;
+  if (!call.arguments) return {};
+  return parseJsonSafe(call.arguments);
+}
+
+const toolMetaByCallId = computed(() => {
+  const resultsByCallId = new Map<string, ToolResultPart>();
+  for (const part of props.message.parts) {
+    if (part.type === 'tool-result') {
+      resultsByCallId.set(part.toolCallId, part);
+    }
+  }
+
+  const meta = new Map<string, ResolvedToolMeta>();
+  for (const part of props.message.parts) {
+    if (part.type !== 'tool-call') continue;
+    const res = resultsByCallId.get(part.id);
+    let state: AiToolState = part.state as AiToolState;
+    if (res) {
+      if (res.outcome === 'denied') {
+        state = 'output-denied';
+      } else {
+        state = res.state === 'error' ? 'output-error' : 'output-available';
+      }
+    }
+
+    let approval: AiToolApproval | undefined;
+    if (part.approval) {
+      approval = {
+        approved: part.approval.approved,
+        id: part.approval.id,
+        needsApproval: part.approval.needsApproval,
+      };
+    } else if (part.state === 'approval-requested') {
+      approval = { id: part.id, needsApproval: true };
+    }
+
+    let rawContent = '';
+    if (res) {
+      rawContent =
+        typeof res.content === 'string'
+          ? res.content
+          : JSON.stringify(res.content);
+    } else if (part.output !== undefined) {
+      rawContent = JSON.stringify(part.output);
+    }
+
+    meta.set(part.id, {
+      approval,
+      error: res?.error,
+      input: parseToolArgs(part),
+      output: parseJsonSafe(rawContent),
+      rawContent,
+      state,
+    });
+  }
+  return meta;
+});
+
+function getToolMeta(call: ToolCallPart): ResolvedToolMeta {
+  return (
+    toolMetaByCallId.value.get(call.id) ?? {
+      approval: undefined,
+      error: undefined,
+      input: {},
+      output: undefined,
+      rawContent: '',
+      state: call.state as AiToolState,
+    }
+  );
+}
+
+function partKey(part: UIMessage['parts'][number], idx: number): string {
+  if (part.type === 'tool-call') return `tc-${part.id}`;
+  if (part.type === 'tool-result') return `tr-${part.toolCallId}`;
+  return `${part.type}-${idx}`;
 }
 
 function formatSubagentText(
@@ -175,12 +205,9 @@ async function copyMessage() {
 
 <template>
   <div class="flex flex-col gap-3">
-    <Message
-      :align="isUser ? 'end' : 'start'"
-      class="[content-visibility:auto] [contain-intrinsic-size:auto_88px]"
-    >
+    <Message :align="isUser ? 'end' : 'start'">
       <MessageAvatar>
-        <Avatar class="size-7">
+        <Avatar>
           <AvatarFallback
             :class="
               isUser
@@ -188,8 +215,8 @@ async function copyMessage() {
                 : 'bg-muted text-foreground'
             "
           >
-            <User v-if="isUser" class="size-3.5" />
-            <Bot v-else class="size-3.5" />
+            <User v-if="isUser" class="size-4" />
+            <Bot v-else class="size-4" />
           </AvatarFallback>
         </Avatar>
       </MessageAvatar>
@@ -204,9 +231,12 @@ async function copyMessage() {
         <Bubble
           :align="isUser ? 'end' : 'start'"
           :variant="isUser ? 'tinted' : 'ghost'"
-          class="w-full"
+          :class="!isUser ? 'w-full' : undefined"
         >
-          <BubbleContent class="flex w-full flex-col gap-3">
+          <BubbleContent
+            class="flex flex-col gap-3"
+            :class="!isUser ? 'w-full' : undefined"
+          >
             <Shimmer
               v-if="
                 !isUser && isLast && isStreaming && message.parts.length === 0
@@ -218,7 +248,10 @@ async function copyMessage() {
               {{ $t('chat.thinkingLabel') }}
             </Shimmer>
 
-            <template v-for="(part, idx) in message.parts" :key="idx">
+            <template
+              v-for="(part, idx) in message.parts"
+              :key="partKey(part, idx)"
+            >
               <Reasoning
                 v-if="part.type === 'thinking'"
                 :is-streaming="isLast && isStreaming"
@@ -263,9 +296,9 @@ async function copyMessage() {
                 class="flex flex-col gap-2.5"
               >
                 <Confirmation
-                  v-if="resolveApproval(part)"
-                  :approval="resolveApproval(part)"
-                  :state="resolveToolState(part)"
+                  v-if="getToolMeta(part).approval"
+                  :approval="getToolMeta(part).approval"
+                  :state="getToolMeta(part).state"
                 >
                   <ConfirmationTitle>
                     <ConfirmationRequest>
@@ -296,25 +329,26 @@ async function copyMessage() {
 
                 <Tool>
                   <ToolHeader
-                    :state="resolveToolState(part)"
+                    :state="getToolMeta(part).state"
                     :type="part.name"
                   />
                   <ToolContent>
-                    <ToolInput :input="parseToolArgs(part)" />
+                    <ToolInput :input="getToolMeta(part).input" />
                     <ToolOutput
-                      :error-text="resolveResultError(part)"
-                      :output="resolveResultParsed(part)"
+                      :error-text="getToolMeta(part).error"
+                      :output="getToolMeta(part).output"
                     />
                   </ToolContent>
                 </Tool>
 
                 <ChatToolRichView
                   v-if="
-                    resolveToolState(part) === 'output-available' ||
-                    resolveToolState(part) === 'output-error'
+                    getToolMeta(part).state === 'output-available' ||
+                    getToolMeta(part).state === 'output-error'
                   "
-                  :error="resolveResultError(part)"
-                  :raw-content="resolveResultRaw(part)"
+                  :error="getToolMeta(part).error"
+                  :parsed-output="getToolMeta(part).output"
+                  :raw-content="getToolMeta(part).rawContent"
                   :tool-name="part.name"
                   @launch-browser="emit('launchBrowser', $event)"
                   @retry-daemon="emit('retryDaemon')"

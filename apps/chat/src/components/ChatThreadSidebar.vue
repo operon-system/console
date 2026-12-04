@@ -59,10 +59,10 @@ const filteredThreads = computed(() => {
 
 <template>
   <aside
-    class="flex size-full min-h-0 flex-col border-r border-border/60 bg-card/40"
+    class="flex size-full min-h-0 flex-col border-r border-border bg-card/40"
   >
     <div
-      class="flex items-center justify-between gap-2 border-b border-border/60 px-3 py-2.5"
+      class="flex items-center justify-between gap-2 border-b border-border px-3 py-2.5"
     >
       <span
         class="truncate text-xs font-semibold tracking-wide text-muted-foreground uppercase"

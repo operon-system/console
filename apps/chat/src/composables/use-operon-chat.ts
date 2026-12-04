@@ -115,6 +115,19 @@ export function useChatWorkspaceState() {
     () => checkpointsByThread.value[activeThreadId.value] ?? [],
   );
 
+  const persistThreads = useDebounceFn(() => {
+    saveJson(STORAGE_THREADS_KEY, threads.value);
+  }, 250);
+  const persistActiveThread = useDebounceFn(() => {
+    saveJson(STORAGE_ACTIVE_THREAD_KEY, activeThreadId.value);
+  }, 250);
+  const persistSettings = useDebounceFn(() => {
+    saveJson(STORAGE_SETTINGS_KEY, settings.value);
+  }, 250);
+  const persistCheckpoints = useDebounceFn(() => {
+    saveJson(STORAGE_CHECKPOINTS_KEY, checkpointsByThread.value);
+  }, 250);
+
   function saveMetadataNow() {
     saveJson(STORAGE_THREADS_KEY, threads.value);
     saveJson(STORAGE_ACTIVE_THREAD_KEY, activeThreadId.value);
@@ -122,21 +135,31 @@ export function useChatWorkspaceState() {
     saveJson(STORAGE_CHECKPOINTS_KEY, checkpointsByThread.value);
   }
 
-  const persistMetadata = useDebounceFn(saveMetadataNow, 250);
-
   tryOnScopeDispose(() => {
     saveMetadataNow();
   });
 
+  watch(threads, () => {
+    void persistThreads();
+  });
+  watch(activeThreadId, () => {
+    void persistActiveThread();
+  });
   watch(
-    [threads, activeThreadId, settings, checkpointsByThread],
+    settings,
     () => {
-      void persistMetadata();
+      void persistSettings();
     },
     { deep: true },
   );
+  watch(checkpointsByThread, () => {
+    void persistCheckpoints();
+  });
 
   function updateActiveThreadMeta(messages: ReadonlyArray<UIMessage>) {
+    const active = threads.value.find((t) => t.id === activeThreadId.value);
+    if (!active) return;
+
     const firstUser = messages.find((m) => m.role === 'user');
     const firstTitle = firstUser?.parts
       .filter((p) => p.type === 'text')
@@ -145,12 +168,17 @@ export function useChatWorkspaceState() {
       .trim()
       .slice(0, 48);
 
+    const nextTitle = firstTitle || active.title;
+    if (active.messageCount === messages.length && active.title === nextTitle) {
+      return;
+    }
+
     threads.value = threads.value.map((t) =>
       t.id === activeThreadId.value
         ? {
             ...t,
             messageCount: messages.length,
-            title: firstTitle || t.title,
+            title: nextTitle,
             updatedAt: new Date().toISOString(),
           }
         : t,
