@@ -9,6 +9,23 @@ import ActionsRunsView from '../runs.vue';
 
 const mockFetch = vi.fn();
 const mockPush = vi.fn();
+const mockConfirm = vi.fn(
+  async (opts: {
+    beforeClose?: (ctx: { isConfirm: boolean }) => Promise<boolean>;
+  }) => {
+    await opts.beforeClose?.({ isConfirm: true });
+  },
+);
+
+vi.mock('@operon/common-ui', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@operon/common-ui')>();
+  return {
+    ...actual,
+    confirm: (opts: {
+      beforeClose?: (ctx: { isConfirm: boolean }) => Promise<boolean>;
+    }) => mockConfirm(opts),
+  };
+});
 
 vi.mock('vue-router', () => ({
   useRouter: () => ({ push: mockPush }),
@@ -106,7 +123,9 @@ describe('actions runs view with OperonVxeGrid', () => {
     expect(host.querySelector('[data-slot="queue"]')).toBeNull();
     expect(host.querySelector('[data-slot="card"]')).toBeNull();
 
-    const cell = host.querySelector('tbody tr td') as HTMLElement | null;
+    const cell = host.querySelector(
+      'tbody tr td:nth-child(2)',
+    ) as HTMLElement | null;
     expect(cell).not.toBeNull();
     cell?.click();
     await nextTick();
@@ -116,6 +135,85 @@ describe('actions runs view with OperonVxeGrid', () => {
       params: { runId: 'run-uuid-1' },
     });
     expect(errors).toEqual([]);
+
+    app.unmount();
+    host.remove();
+  });
+
+  it('supports checkbox selection and bulk deletion via OperonVxeBulkBar', async () => {
+    mockFetch.mockImplementation(
+      async (_endpoint: string, options?: RequestInit) => {
+        if (options?.method === 'DELETE') {
+          return { deleted: 1 };
+        }
+        return {
+          cache: {},
+          files: [],
+          logsDir: '~/.operon/logs/ci',
+          runnerAvailable: true,
+          runningRunIds: [],
+          runningSuites: [],
+          runsHistory: [
+            {
+              content: '',
+              durationSeconds: 12,
+              finishedAt: '2026-11-26T08:40:29.647Z',
+              gitRef: 'main @ 91366ae5',
+              jobId: 'rust-check',
+              logFile: 'run-7.log',
+              runId: 'run-uuid-1',
+              runNumber: 7,
+              startedAt: '2026-11-26T08:40:17.647Z',
+              status: 'pass',
+              target: 'core',
+              title: 'CI: rust workspace (rust-check)',
+              workflowId: 'ci',
+            },
+          ],
+          workflows: [],
+        };
+      },
+    );
+
+    const host = document.createElement('div');
+    document.body.append(host);
+
+    const app = createApp({ render: () => h(ActionsRunsView) });
+    setupOperonVxeTable(app);
+    app.use(createPinia());
+    app.mount(host);
+
+    await vi.waitFor(() => {
+      expect(host.textContent).toContain('#7');
+    });
+
+    const checkbox = host.querySelector(
+      'tbody tr .vxe-cell--checkbox',
+    ) as HTMLElement | null;
+    expect(checkbox).not.toBeNull();
+    checkbox?.click();
+    await nextTick();
+
+    expect(mockPush).not.toHaveBeenCalled();
+
+    await vi.waitFor(() => {
+      expect(host.textContent).toContain('actions.selected_count');
+      expect(host.textContent).toContain('actions.bulk_delete_btn');
+    });
+
+    const deleteBtn = [...host.querySelectorAll('button')].find((b) =>
+      b.textContent?.includes('actions.bulk_delete_btn'),
+    );
+    expect(deleteBtn).toBeDefined();
+    deleteBtn?.click();
+
+    await vi.waitFor(() => {
+      expect(mockConfirm).toHaveBeenCalledTimes(1);
+      expect(mockFetch).toHaveBeenCalledWith(
+        '/api/v1/system/ci-logs/run-uuid-1',
+        expect.objectContaining({ method: 'DELETE' }),
+      );
+    });
 
     app.unmount();
     host.remove();

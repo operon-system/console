@@ -605,7 +605,32 @@ export const useCiLogsStore = defineStore('operon:ci-logs', () => {
       (entry) => entry.runId !== runId,
     );
     rawFiles.value = rawFiles.value.filter((f) => f.suite !== runId);
-    await fetchLogs(true);
+    await fetchLogs(true, false);
+  }
+
+  async function deleteRuns(runIds: string[]): Promise<number> {
+    const targets = [...new Set(runIds)].filter(Boolean);
+    if (targets.length === 0) return 0;
+    errorMessage.value = null;
+    let deleted = 0;
+    let firstError: unknown = null;
+    for (const runId of targets) {
+      try {
+        await api.delete(runId);
+        deleted += 1;
+        rawRunsHistory.value = rawRunsHistory.value.filter(
+          (entry) => entry.runId !== runId,
+        );
+        rawFiles.value = rawFiles.value.filter((f) => f.suite !== runId);
+      } catch (error) {
+        firstError ??= error;
+      }
+    }
+    await fetchLogs(true, false);
+    if (firstError) {
+      throw firstError;
+    }
+    return deleted;
   }
 
   async function clearAllRuns(): Promise<void> {
@@ -637,6 +662,7 @@ export const useCiLogsStore = defineStore('operon:ci-logs', () => {
     canStopActiveRun,
     clearAllRuns,
     deleteRun,
+    deleteRuns,
     disposeStream,
     error: errorMessage,
     fetchLogs,

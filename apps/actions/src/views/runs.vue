@@ -17,6 +17,7 @@ import { useRouter } from 'vue-router';
 import {
   confirm,
   createClientVxeFetcher,
+  OperonVxeBulkBar,
   OperonVxeGrid,
   OperonVxePagination,
   OperonVxeToolbar,
@@ -81,6 +82,7 @@ const nowMs = ref(Date.now());
 const selectedTarget = ref('all');
 const schemaOpen = ref(false);
 const deletingRunId = ref<null | string>(null);
+const bulkDeleting = ref(false);
 const clearingAll = ref(false);
 const gridRef = ref<null | OperonVxeGridExpose<WorkflowRunRecord>>(null);
 let ticker: null | ReturnType<typeof setInterval> = null;
@@ -88,7 +90,12 @@ let ticker: null | ReturnType<typeof setInterval> = null;
 function handleRunCellClick(
   params: VxeTableDefines.CellClickEventParams<WorkflowRunRecord>,
 ) {
-  if (params.column?.field === 'actions') return;
+  if (
+    params.column?.type === 'checkbox' ||
+    params.column?.field === 'actions'
+  ) {
+    return;
+  }
   openRun(params.row.runId);
 }
 
@@ -247,7 +254,12 @@ function buildRunsGridOptions(ctx: {
   loading: boolean;
 }): VxeGridProps<WorkflowRunRecord> {
   return {
+    checkboxConfig: {
+      checkMethod: ({ row }) => row.status !== 'running',
+      highlight: true,
+    },
     columns: [
+      { type: 'checkbox', width: 42 },
       {
         field: 'runNumber',
         slots: { default: 'runNumber' },
@@ -350,6 +362,7 @@ function buildRunRowActions(record: WorkflowRunRecord): TableRowActionGroup[] {
 const {
   clearAllFilters,
   clearFilterField,
+  clearSelection,
   contextMenuEnabled,
   currentPage,
   density,
@@ -358,6 +371,7 @@ const {
   infiniteScroll,
   isFiltered,
   maximized,
+  onCheckboxChange,
   onMenuClick,
   onScrollBoundary,
   onSortChange,
@@ -365,6 +379,7 @@ const {
   resetColumns,
   searchQuery,
   selectedFilters,
+  selectedRows,
   setCurrentPage,
   setDensity,
   setPageSize,
@@ -485,6 +500,43 @@ async function requestDeleteRecord(record: WorkflowRunRecord) {
     content: $t('actions.delete_run_desc', { num: record.runNumber }),
     icon: 'warning',
     title: $t('actions.delete_run_title'),
+  }).catch(() => {});
+}
+
+const deletableSelectedRuns = computed(() =>
+  selectedRows.value.filter((record) => record.status !== 'running'),
+);
+
+async function requestBulkDelete() {
+  const targets = deletableSelectedRuns.value;
+  if (targets.length === 0) return;
+
+  await confirm({
+    beforeClose: async ({ isConfirm }) => {
+      if (!isConfirm) return true;
+      bulkDeleting.value = true;
+      try {
+        const res = await executeAction(
+          () => store.deleteRuns(targets.map((record) => record.runId)),
+          {
+            errorFallback: $t('actions.delete_failed'),
+            success: $t('actions.deleted_runs_ok', { count: targets.length }),
+            tracking: { action: 'bulkDeleteRuns', view: 'ActionsRuns' },
+          },
+        );
+        if (res.ok) {
+          await clearSelection();
+        }
+        return res.ok;
+      } finally {
+        bulkDeleting.value = false;
+      }
+    },
+    cancelText: $t('actions.cancel_btn'),
+    confirmText: $t('actions.bulk_delete_btn'),
+    content: $t('actions.bulk_delete_desc', { count: targets.length }),
+    icon: 'warning',
+    title: $t('actions.bulk_delete_title'),
   }).catch(() => {});
 }
 
@@ -653,6 +705,7 @@ onBeforeUnmount(() => {
       :maximized="maximized"
       :options="gridOptions"
       @cell-click="handleRunCellClick"
+      @checkbox-change="onCheckboxChange"
       @menu-click="onMenuClick"
       @scroll-boundary="onScrollBoundary"
       @sort-change="onSortChange"
@@ -822,6 +875,25 @@ onBeforeUnmount(() => {
         />
       </template>
     </OperonVxeGrid>
+
+    <OperonVxeBulkBar
+      :count="selectedRows.length"
+      :selected-label="
+        $t('actions.selected_count', { count: selectedRows.length })
+      "
+      @clear="clearSelection"
+    >
+      <Button
+        variant="ghost"
+        size="sm"
+        class="h-8 text-xs text-destructive hover:text-destructive"
+        :disabled="bulkDeleting || deletableSelectedRuns.length === 0"
+        @click="requestBulkDelete()"
+      >
+        <Trash2 data-icon="inline-start" />
+        <span>{{ $t('actions.bulk_delete_btn') }}</span>
+      </Button>
+    </OperonVxeBulkBar>
 
     <WorkflowSchemaDialog
       v-model:open="schemaOpen"
