@@ -509,4 +509,187 @@ describe('operon vxe-table shadcn-vue adapter', () => {
     await table.silentRefresh();
     expect(table.gridOptions.value.data?.map((r) => r.id)).toEqual(['a', 'b']);
   });
+
+  it('persists fixed left/right columns and emits icon toggles from OperonVxeToolbar', async () => {
+    const store = new Map<string, string>();
+    const originalStorageDescriptor = Object.getOwnPropertyDescriptor(
+      window,
+      'localStorage',
+    );
+    const memoryStorage = {
+      clear: () => store.clear(),
+      getItem: (key: string) => store.get(key) ?? null,
+      key: (index: number) => [...store.keys()][index] ?? null,
+      get length() {
+        return store.size;
+      },
+      removeItem: (key: string) => store.delete(key),
+      setItem: (key: string, value: string) => store.set(key, String(value)),
+    };
+    Object.defineProperty(window, 'localStorage', {
+      configurable: true,
+      value: memoryStorage,
+    });
+    const storageKey = 'test-vxe-fixed-columns';
+
+    try {
+      const onToggleColumnFixed = vi.fn();
+      const toolbarWrapper = mount(OperonVxeToolbar, {
+        attachTo: document.body,
+        props: {
+          columns: [
+            { field: 'name', fixed: 'left', title: 'Profile', visible: true },
+            { field: 'status', fixed: null, title: 'Status', visible: true },
+            { field: 'notes', fixed: null, title: 'Notes', visible: false },
+            {
+              field: 'actions',
+              fixed: 'right',
+              hideable: false,
+              title: 'Actions',
+              visible: true,
+            },
+          ],
+          onToggleColumnFixed,
+        },
+      });
+
+      await toolbarWrapper
+        .find('[data-testid="vxe-toolbar-columns"]')
+        .trigger('click');
+      await flushPromises();
+
+      const unpinLeftBtn = document.body.querySelector(
+        '[data-testid="vxe-column-fix-left-name"]',
+      ) as HTMLButtonElement | null;
+      const pinRightBtn = document.body.querySelector(
+        '[data-testid="vxe-column-fix-right-status"]',
+      ) as HTMLButtonElement | null;
+      const disabledPinBtn = document.body.querySelector(
+        '[data-testid="vxe-column-fix-left-notes"]',
+      ) as HTMLButtonElement | null;
+
+      expect(unpinLeftBtn?.getAttribute('aria-pressed')).toBe('true');
+      expect(pinRightBtn?.getAttribute('aria-pressed')).toBe('false');
+      expect(disabledPinBtn?.disabled).toBe(true);
+
+      unpinLeftBtn?.click();
+      pinRightBtn?.click();
+      await nextTick();
+
+      expect(onToggleColumnFixed).toHaveBeenNthCalledWith(1, 'name', null);
+      expect(onToggleColumnFixed).toHaveBeenNthCalledWith(2, 'status', 'right');
+      toolbarWrapper.unmount();
+
+      const fetchPage = vi.fn(async () => ({
+        items: [{ actions: 'op', id: '1', name: 'A', status: 'ok' }],
+        total: 1,
+      }));
+
+      let table!: ReturnType<
+        typeof useOperonVxeTable<{
+          actions: string;
+          id: string;
+          name: string;
+          status: string;
+        }>
+      >;
+
+      const tableWrapper = mount(
+        defineComponent({
+          setup() {
+            const gridRef = ref(null);
+            table = useOperonVxeTable({
+              autoFetch: false,
+              columns: [
+                { field: 'name', title: 'Name' },
+                { field: 'status', title: 'Status' },
+                { field: 'actions', hideable: false, title: 'Actions' },
+              ],
+              createGridOptions: ({ data }) => ({
+                columns: [
+                  { field: 'name', title: 'Name' },
+                  { field: 'status', title: 'Status' },
+                  { field: 'actions', title: 'Actions' },
+                ],
+                data,
+                rowConfig: { keyField: 'id' },
+              }),
+              defaultColumnFixed: { actions: 'right' },
+              defaultColumnVisibility: { status: false },
+              fetchPage,
+              gridRef,
+              storageKey,
+            });
+            return () =>
+              h(OperonVxeGrid, {
+                options: table.gridOptions.value as never,
+                ref: gridRef,
+              });
+          },
+        }),
+        {
+          global: {
+            plugins: [{ install: (testApp) => setupOperonVxeTable(testApp) }],
+          },
+        },
+      );
+
+      await flushPromises();
+      await table.loadPage();
+      expect(table.toolbarColumns.value).toEqual([
+        {
+          field: 'name',
+          fixed: null,
+          hideable: undefined,
+          title: 'Name',
+          visible: true,
+        },
+        {
+          field: 'status',
+          fixed: null,
+          hideable: undefined,
+          title: 'Status',
+          visible: false,
+        },
+        {
+          field: 'actions',
+          fixed: 'right',
+          hideable: false,
+          title: 'Actions',
+          visible: true,
+        },
+      ]);
+
+      await table.toggleColumnFixed('name', 'left');
+      await table.toggleColumnFixed('actions', null);
+      await nextTick();
+
+      const persisted = JSON.parse(store.get(storageKey) || '{}');
+      expect(persisted.columnFixed).toEqual({ actions: null, name: 'left' });
+
+      await table.resetColumns();
+      await nextTick();
+      expect(
+        table.toolbarColumns.value.map((col) => [
+          col.field,
+          col.fixed,
+          col.visible,
+        ]),
+      ).toEqual([
+        ['name', null, true],
+        ['status', null, false],
+        ['actions', 'right', true],
+      ]);
+
+      tableWrapper.unmount();
+    } finally {
+      if (originalStorageDescriptor) {
+        Object.defineProperty(
+          window,
+          'localStorage',
+          originalStorageDescriptor,
+        );
+      }
+    }
+  });
 });

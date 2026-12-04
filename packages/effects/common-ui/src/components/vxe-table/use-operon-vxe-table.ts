@@ -6,6 +6,7 @@ import type { TableRowActionGroup } from '../table-actions';
 import type { TableFilterField } from '../table-filter';
 import type {
   OperonVxeGridExpose,
+  VxeColumnFixed,
   VxeShadcnColumnOption,
   VxeTableDensity,
 } from './types';
@@ -17,6 +18,7 @@ import { useVxeContextMenu } from './use-vxe-context-menu';
 
 export interface VxeColumnToggleConfig {
   field: string;
+  hideable?: boolean;
   title: string;
 }
 
@@ -36,6 +38,7 @@ export interface VxePageFetchResult<TRow> {
 }
 
 interface PersistedVxeState {
+  columnFixed?: Record<string, VxeColumnFixed>;
   columnVisibility?: Record<string, boolean>;
   contextMenu?: boolean;
   density?: VxeTableDensity;
@@ -81,6 +84,7 @@ export interface UseOperonVxeTableOptions<
     onRevertRow: (row: TRow) => void;
     onSaveRow: (row: TRow) => void;
   }) => VxeGridProps<TRow>;
+  defaultColumnFixed?: Record<string, VxeColumnFixed>;
   defaultColumnVisibility?: Record<string, boolean>;
   defaultContextMenu?: boolean;
   defaultDensity?: VxeTableDensity;
@@ -153,6 +157,10 @@ export function useOperonVxeTable<
   const selectedRows = ref<TRow[]>([]) as Ref<TRow[]>;
   const facetCounts = ref<Record<string, Map<string, number>>>({});
   const selectedFilters = reactive<Record<string, string[]>>({});
+  const columnFixed = reactive<Record<string, VxeColumnFixed>>({
+    ...options.defaultColumnFixed,
+    ...savedState?.columnFixed,
+  });
   const columnVisibility = reactive<Record<string, boolean>>({
     ...options.defaultColumnVisibility,
     ...savedState?.columnVisibility,
@@ -173,6 +181,8 @@ export function useOperonVxeTable<
   const toolbarColumns = computed<VxeShadcnColumnOption[]>(() =>
     resolvedColumns.value.map((col) => ({
       field: col.field,
+      fixed: columnFixed[col.field] ?? null,
+      hideable: col.hideable,
       title: col.title,
       visible: columnVisibility[col.field] !== false,
     })),
@@ -201,6 +211,7 @@ export function useOperonVxeTable<
       density,
       infiniteScroll,
       pageSize,
+      () => ({ ...columnFixed }),
       () => ({ ...columnVisibility }),
     ],
     ([
@@ -208,9 +219,11 @@ export function useOperonVxeTable<
       nextDensity,
       nextInfiniteScroll,
       nextPageSize,
+      nextFixed,
       nextVisibility,
     ]) => {
       writePersistedVxeState(options.storageKey, {
+        columnFixed: nextFixed,
         columnVisibility: nextVisibility,
         contextMenu: nextContextMenu,
         density: nextDensity,
@@ -267,7 +280,7 @@ export function useOperonVxeTable<
     selectedRows.value = [];
   }
 
-  async function applyPersistedColumnVisibility() {
+  async function applyPersistedColumnState() {
     const grid = options.gridRef.value?.getGrid();
     if (!grid) {
       return;
@@ -277,6 +290,18 @@ export function useOperonVxeTable<
       .filter((field) => columnVisibility[field] === false);
     if (hiddenFields.length > 0) {
       await grid.hideColumn(hiddenFields);
+    }
+    const leftFixedFields = resolvedColumns.value
+      .map((col) => col.field)
+      .filter((field) => columnFixed[field] === 'left');
+    const rightFixedFields = resolvedColumns.value
+      .map((col) => col.field)
+      .filter((field) => columnFixed[field] === 'right');
+    if (leftFixedFields.length > 0) {
+      await grid.setColumnFixed(leftFixedFields, 'left');
+    }
+    if (rightFixedFields.length > 0) {
+      await grid.setColumnFixed(rightFixedFields, 'right');
     }
   }
 
@@ -328,7 +353,7 @@ export function useOperonVxeTable<
         if (seq !== fetchSeq) {
           return;
         }
-        await applyPersistedColumnVisibility();
+        await applyPersistedColumnState();
         if (seq !== fetchSeq) {
           return;
         }
@@ -650,9 +675,22 @@ export function useOperonVxeTable<
     await (visible ? grid.showColumn(field) : grid.hideColumn(field));
   }
 
+  async function toggleColumnFixed(field: string, fixed: VxeColumnFixed) {
+    columnFixed[field] = fixed;
+    const grid = options.gridRef.value?.getGrid();
+    if (!grid) {
+      return;
+    }
+    await (fixed
+      ? grid.setColumnFixed(field, fixed)
+      : grid.clearColumnFixed(field));
+  }
+
   async function resetColumns() {
     for (const col of resolvedColumns.value) {
-      columnVisibility[col.field] = true;
+      columnVisibility[col.field] =
+        options.defaultColumnVisibility?.[col.field] ?? true;
+      columnFixed[col.field] = options.defaultColumnFixed?.[col.field] ?? null;
     }
     const grid = options.gridRef.value?.getGrid();
     if (!grid) {
@@ -664,6 +702,7 @@ export function useOperonVxeTable<
       resizable: true,
       visible: true,
     });
+    await applyPersistedColumnState();
   }
 
   async function exportCsv() {
@@ -695,7 +734,7 @@ export function useOperonVxeTable<
     () => options.gridRef.value?.getGrid(),
     (grid) => {
       if (grid) {
-        void applyPersistedColumnVisibility();
+        void applyPersistedColumnState();
       }
     },
   );
@@ -755,6 +794,7 @@ export function useOperonVxeTable<
     clearAllFilters,
     clearFilterField,
     clearSelection,
+    columnFixed,
     columnVisibility,
     contextMenuEnabled: contextMenu.enabled,
     currentPage,
@@ -804,6 +844,7 @@ export function useOperonVxeTable<
     },
     syncDirtyState,
     toggleColumn,
+    toggleColumnFixed,
     toggleContextMenu: contextMenu.toggle,
     toggleFilter,
     toggleInfiniteScroll,

@@ -50,6 +50,7 @@
   "activity_browsing": "Browsing {target}",
   "activity_new_tab": "New tab",
   "activity_running": "Session active",
+  "activity_tabs_note": "({count} tabs)",
   "default_badge": "Default",
   "direct_badge": "Direct",
   "running_badge": "Running",

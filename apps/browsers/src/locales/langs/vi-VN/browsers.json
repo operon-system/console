@@ -50,6 +50,7 @@
   "activity_browsing": "Đang duyệt {target}",
   "activity_new_tab": "Đang mở tab mới",
   "activity_running": "Phiên đang chạy",
+  "activity_tabs_note": "({count} tab)",
   "default_badge": "Mặc định",
   "direct_badge": "Trực tiếp",
   "running_badge": "Đang chạy",

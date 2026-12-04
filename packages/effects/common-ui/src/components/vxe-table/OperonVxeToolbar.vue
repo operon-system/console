@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import type { TableRowActionGroup, TableRowActionItem } from '../table-actions';
 import type { TableFilterField } from '../table-filter';
-import type { VxeShadcnColumnOption, VxeTableDensity } from './types';
+import type {
+  VxeColumnFixed,
+  VxeShadcnColumnOption,
+  VxeTableDensity,
+} from './types';
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 
@@ -34,6 +38,8 @@ import {
 
 import {
   AlignJustify,
+  ArrowLeftToLine,
+  ArrowRightToLine,
   ChevronDown,
   Download,
   Infinity as InfinityIcon,
@@ -105,6 +111,7 @@ const emit = defineEmits<{
   clearFilterField: [columnId: string];
   resetColumns: [];
   toggleColumn: [field: string, visible: boolean];
+  toggleColumnFixed: [field: string, fixed: VxeColumnFixed];
   toggleFilter: [columnId: string, value: string];
   'update:density': [value: VxeTableDensity];
   'update:searchValue': [value: string];
@@ -113,8 +120,8 @@ const emit = defineEmits<{
 const searchWrapperRef = ref<HTMLElement | null>(null);
 const bulkOpen = ref(false);
 
-const hasHiddenColumn = computed(() =>
-  props.columns.some((col) => !col.visible),
+const canResetColumns = computed(() =>
+  props.columns.some((col) => !col.visible || Boolean(col.fixed)),
 );
 
 const visibleBulkGroups = computed(() =>
@@ -397,29 +404,101 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
           </DropdownMenuTrigger>
           <DropdownMenuContent
             align="end"
-            class="max-h-72 w-[185px] overflow-y-auto"
+            class="max-h-72 w-64 overflow-y-auto"
           >
             <DropdownMenuLabel class="text-xs">
               {{ $t('common.table.toggleColumns') }}
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuCheckboxItem
+              <div
                 v-for="col in columns"
                 :key="col.field"
-                class="text-xs"
-                :model-value="col.visible"
-                @update:model-value="
-                  (val) => emit('toggleColumn', col.field, Boolean(val))
-                "
+                class="flex items-center gap-1 pr-1"
               >
-                {{ col.title }}
-              </DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem
+                  class="min-w-0 flex-1 text-xs"
+                  :disabled="col.hideable === false"
+                  :model-value="col.visible"
+                  @select.prevent
+                  @update:model-value="
+                    (val) => emit('toggleColumn', col.field, Boolean(val))
+                  "
+                >
+                  <span class="truncate">{{ col.title }}</span>
+                </DropdownMenuCheckboxItem>
+                <div class="flex shrink-0 items-center gap-0.5">
+                  <Button
+                    type="button"
+                    size="icon-xs"
+                    :variant="col.fixed === 'left' ? 'secondary' : 'ghost'"
+                    :data-testid="`vxe-column-fix-left-${col.field}`"
+                    :disabled="!col.visible && col.fixed !== 'left'"
+                    :class="
+                      col.fixed === 'left'
+                        ? 'text-primary'
+                        : 'text-muted-foreground hover:text-foreground'
+                    "
+                    :aria-label="
+                      col.fixed === 'left'
+                        ? `${col.title}: ${$t('common.table.unpinColumn')}`
+                        : `${col.title}: ${$t('common.table.pinLeft')}`
+                    "
+                    :aria-pressed="col.fixed === 'left'"
+                    :title="
+                      col.fixed === 'left'
+                        ? $t('common.table.unpinColumn')
+                        : $t('common.table.pinLeft')
+                    "
+                    @click.stop.prevent="
+                      emit(
+                        'toggleColumnFixed',
+                        col.field,
+                        col.fixed === 'left' ? null : 'left',
+                      )
+                    "
+                  >
+                    <ArrowLeftToLine />
+                  </Button>
+                  <Button
+                    type="button"
+                    size="icon-xs"
+                    :variant="col.fixed === 'right' ? 'secondary' : 'ghost'"
+                    :data-testid="`vxe-column-fix-right-${col.field}`"
+                    :disabled="!col.visible && col.fixed !== 'right'"
+                    :class="
+                      col.fixed === 'right'
+                        ? 'text-primary'
+                        : 'text-muted-foreground hover:text-foreground'
+                    "
+                    :aria-label="
+                      col.fixed === 'right'
+                        ? `${col.title}: ${$t('common.table.unpinColumn')}`
+                        : `${col.title}: ${$t('common.table.pinRight')}`
+                    "
+                    :aria-pressed="col.fixed === 'right'"
+                    :title="
+                      col.fixed === 'right'
+                        ? $t('common.table.unpinColumn')
+                        : $t('common.table.pinRight')
+                    "
+                    @click.stop.prevent="
+                      emit(
+                        'toggleColumnFixed',
+                        col.field,
+                        col.fixed === 'right' ? null : 'right',
+                      )
+                    "
+                  >
+                    <ArrowRightToLine />
+                  </Button>
+                </div>
+              </div>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem
               class="text-xs"
-              :disabled="!hasHiddenColumn"
+              :disabled="!canResetColumns"
               @select="emit('resetColumns')"
             >
               <span>{{ $t('common.table.resetColumns') }}</span>

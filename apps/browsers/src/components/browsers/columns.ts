@@ -58,7 +58,7 @@ export function formatActivityDisplay(profile: BrowserProfileRecord): {
   const activeTitle = profile.activeTitle?.trim() || '';
   const tabsNote =
     profile.tabCount && profile.tabCount > 1
-      ? ` (${profile.tabCount} tabs)`
+      ? ` ${$t('browsers.activity_tabs_note', { count: profile.tabCount })}`
       : '';
 
   if (activeUrl) {
@@ -130,6 +130,7 @@ export function createBrowserToggleColumns(): VxeColumnToggleConfig[] {
     { field: 'extensions', title: $t('browsers.col_extensions') },
     { field: 'isDefault', title: $t('browsers.col_default') },
     { field: 'timezone', title: $t('browsers.col_timezone') },
+    { field: 'actions', hideable: false, title: $t('browsers.col_actions') },
   ];
 }
 

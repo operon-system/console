@@ -19,6 +19,7 @@ export {
   type SetupOperonVxeOptions,
   type ShadcnVxeRendererName,
   VXE_DENSITY_SIZE_MAP,
+  type VxeColumnFixed,
   type VxeGridInstance,
   type VxeGridProps,
   type VxeGridPropTypes,

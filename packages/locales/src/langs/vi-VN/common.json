@@ -174,7 +174,10 @@
     "importCsv": "Nhập CSV",
     "exportCsv": "Xuất CSV",
     "infiniteScroll": "Cuộn vô hạn",
-    "contextMenu": "Menu chuột phải"
+    "contextMenu": "Menu chuột phải",
+    "pinLeft": "Ghim trái",
+    "pinRight": "Ghim phải",
+    "unpinColumn": "Bỏ ghim cột"
   },
   "csv": {
     "chooseFile": "Chọn file .csv",

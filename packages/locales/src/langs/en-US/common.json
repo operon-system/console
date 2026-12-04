@@ -174,7 +174,10 @@
     "importCsv": "Import CSV",
     "exportCsv": "Export CSV",
     "infiniteScroll": "Infinite scroll",
-    "contextMenu": "Row context menu"
+    "contextMenu": "Row context menu",
+    "pinLeft": "Pin left",
+    "pinRight": "Pin right",
+    "unpinColumn": "Unpin column"
   },
   "csv": {
     "chooseFile": "Choose .csv",

@@ -156,6 +156,7 @@ const {
   setSearchQuery,
   silentRefresh,
   toggleColumn,
+  toggleColumnFixed,
   toggleContextMenu,
   toggleInfiniteScroll,
   toggleMaximize,
@@ -254,6 +255,7 @@ async function requestPurge(item: { id: string; name: string }) {
           :search-value="searchQuery"
           @reset-columns="resetColumns"
           @toggle-column="toggleColumn"
+          @toggle-column-fixed="toggleColumnFixed"
           @update:density="setDensity"
           @update:search-value="setSearchQuery"
         />

@@ -131,7 +131,7 @@ describe('browsers view with shared DataTable', () => {
       'browsers.activity_browsing',
     );
     expect(formatActivityDisplay(sampleBrowsers[1] as any).title).toBe(
-      'Google · https://www.google.com/search?q=operon (2 tabs)',
+      'Google · https://www.google.com/search?q=operon browsers.activity_tabs_note',
     );
 
     // Command Center HUD & tabs (hidden tabs unmount on hide until opened)

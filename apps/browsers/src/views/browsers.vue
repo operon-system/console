@@ -555,6 +555,7 @@ const {
   setSearchQuery,
   silentRefresh,
   toggleColumn,
+  toggleColumnFixed,
   toggleContextMenu,
   toggleFilter,
   toggleInfiniteScroll,
@@ -720,6 +721,7 @@ function handleCellClick(
                   @clear-filter-field="clearFilterField"
                   @reset-columns="resetColumns"
                   @toggle-column="toggleColumn"
+                  @toggle-column-fixed="toggleColumnFixed"
                   @toggle-filter="toggleFilter"
                   @update:density="setDensity"
                   @update:search-value="setSearchQuery"

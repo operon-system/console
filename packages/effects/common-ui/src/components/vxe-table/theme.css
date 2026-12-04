@@ -146,6 +146,14 @@
   background-color: hsl(var(--card));
 }
 
+.operon-vxe-grid--surface .vxe-table--fixed-left-wrapper {
+  border-right: 1px solid hsl(var(--border));
+}
+
+.operon-vxe-grid--surface .vxe-table--fixed-right-wrapper {
+  border-left: 1px solid hsl(var(--border));
+}
+
 .operon-vxe-grid--surface .vxe-table--footer-wrapper {
   font-size: 0.75rem;
   font-weight: 500;

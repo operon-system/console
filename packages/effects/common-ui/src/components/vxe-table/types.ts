@@ -22,6 +22,8 @@ export type ShadcnVxeRendererName =
   | 'ShadcnSelect'
   | 'ShadcnSwitch';
 
+export type VxeColumnFixed = 'left' | 'right' | null;
+
 export interface VxeShadcnOption {
   label: string;
   value: string;
@@ -29,6 +31,8 @@ export interface VxeShadcnOption {
 
 export interface VxeShadcnColumnOption {
   field: string;
+  fixed?: VxeColumnFixed;
+  hideable?: boolean;
   title: string;
   visible: boolean;
 }
