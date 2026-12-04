@@ -12,6 +12,7 @@ interface Props extends MenuProps {
 const props = withDefaults(defineProps<Props>(), {
   accordion: true,
   menus: () => [],
+  showIcon: true,
 });
 
 const emit = defineEmits<{
@@ -38,6 +39,7 @@ function handleMenuOpen(key: string, path: string[]) {
     :mode="mode"
     :rounded="rounded"
     scroll-to-active
+    :show-icon="showIcon"
     :theme="theme"
     @open="handleMenuOpen"
     @select="handleMenuSelect"

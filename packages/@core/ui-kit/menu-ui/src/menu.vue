@@ -18,6 +18,7 @@ defineOptions({
 
 const props = withDefaults(defineProps<Props>(), {
   collapse: false,
+  showIcon: true,
 });
 
 const forward = useForwardProps(props);

@@ -53,6 +53,12 @@ interface MenuProps {
   scrollToActive?: boolean;
 
   /**
+   * Whether to show menu item icons
+   * @default true
+   */
+  showIcon?: boolean;
+
+  /**
    * Menu theme
    * @default dark
    */

@@ -22,6 +22,7 @@ const sidebarCollapsedShowTitle = usePrefField('sidebar', 'collapsedShowTitle');
 const sidebarAutoActivateChild = usePrefField('sidebar', 'autoActivateChild');
 const sidebarDraggable = usePrefField('sidebar', 'draggable');
 const sidebarCollapsed = usePrefField('sidebar', 'collapsed');
+const sidebarShowIcon = usePrefField('sidebar', 'showIcon');
 const sidebarExpandOnHover = usePrefField('sidebar', 'expandOnHover');
 const widgetSidebarToggle = usePrefField('widget', 'sidebarToggle');
 const widgetSidebarTogglePos = usePrefField(
@@ -73,6 +74,9 @@ const sidebarToggleEnabled = computed({
     :disabled="!sidebarEnable || disabled || !sidebarCollapsed"
   >
     {{ $t('preferences.sidebar.collapsedShowTitle') }}
+  </SwitchItem>
+  <SwitchItem v-model="sidebarShowIcon" :disabled="!sidebarEnable || disabled">
+    {{ $t('preferences.sidebar.showIcon') }}
   </SwitchItem>
   <SwitchItem
     v-model="sidebarAutoActivateChild"

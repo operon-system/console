@@ -61,6 +61,8 @@ const hiddenTitle = computed(() => {
   );
 });
 
+const showIcon = computed(() => rootMenu.props?.showIcon !== false);
+
 const iconComp = computed(() => {
   return (mode.value === 'horizontal' && !isFirstLevel.value) ||
     (mode.value === 'vertical' && collapse.value)
@@ -83,7 +85,7 @@ const iconArrowStyle = computed(() => {
     <slot></slot>
 
     <OperonIcon
-      v-if="!isMenuMore"
+      v-if="!isMenuMore && (showIcon || hiddenTitle)"
       :class="nsMenu.e('icon')"
       :icon="icon"
       fallback

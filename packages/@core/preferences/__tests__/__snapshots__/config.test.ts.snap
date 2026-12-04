@@ -91,6 +91,7 @@ exports[`defaultPreferences immutability test > should not modify the config obj
     "extraCollapsedWidth": 60,
     "fixedButton": false,
     "hidden": false,
+    "showIcon": true,
     "width": 224,
   },
   "tabbar": {

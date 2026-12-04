@@ -261,6 +261,8 @@ interface SidebarPreferences {
   fixedButton: boolean;
   /** Whether sidebar is hidden via CSS */
   hidden: boolean;
+  /** Whether to show sidebar menu icons */
+  showIcon: boolean;
   /** Sidebar width */
   width: number;
 }

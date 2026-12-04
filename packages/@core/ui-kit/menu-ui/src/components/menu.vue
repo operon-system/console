@@ -44,6 +44,7 @@ const props = withDefaults(defineProps<Props>(), {
   collapse: false,
   mode: 'vertical',
   rounded: true,
+  showIcon: true,
   theme: 'dark',
   scrollToActive: false,
 });

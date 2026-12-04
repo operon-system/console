@@ -62,6 +62,7 @@
     "draggable": "Draggable menu",
     "collapsed": "Collapse menu",
     "collapsedShowTitle": "Show title when collapsed",
+    "showIcon": "Show icons",
     "autoActivateChild": "Auto-open submenu",
     "autoActivateChildTip": "Open a submenu automatically when you click a parent item.",
     "expandOnHover": "Expand on hover",

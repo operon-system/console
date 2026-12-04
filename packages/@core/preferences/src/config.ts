@@ -92,6 +92,7 @@ const defaultPreferences: Preferences = {
     extraCollapsedWidth: 60,
     fixedButton: false,
     hidden: false,
+    showIcon: true,
     width: 224,
   },
   tabbar: {

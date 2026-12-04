@@ -327,6 +327,7 @@ const headerSlots = computed(() => {
         :default-active="sidebarActive"
         :menus="wrapperMenus(sidebarMenus)"
         :rounded="isMenuRounded"
+        :show-icon="preferences.sidebar.showIcon"
         :theme="sidebarTheme"
         mode="vertical"
         @open="handleMenuOpen"

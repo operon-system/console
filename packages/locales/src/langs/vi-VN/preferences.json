@@ -62,6 +62,7 @@
     "draggable": "Kéo thả menu",
     "collapsed": "Thu gọn menu",
     "collapsedShowTitle": "Hiện tiêu đề khi thu gọn",
+    "showIcon": "Hiện biểu tượng",
     "autoActivateChild": "Tự mở menu con",
     "autoActivateChildTip": "Tự mở menu con khi chọn menu cha.",
     "expandOnHover": "Mở rộng khi di chuột",

@@ -34,6 +34,8 @@ const menuIcon = computed(() =>
   active.value ? props.activeIcon || props.icon : props.icon,
 );
 
+const showIcon = computed(() => rootMenu.props?.showIcon !== false);
+
 const isHttp = computed(() => isHttpUrl(item.parentPaths.at(-1)));
 
 const isTopLevelMenuItem = computed(
@@ -114,7 +116,12 @@ onBeforeUnmount(() => {
       >
         <template #trigger>
           <div :class="[nsMenu.be('tooltip', 'trigger')]">
-            <OperonIcon :class="nsMenu.e('icon')" :icon="menuIcon" fallback />
+            <OperonIcon
+              v-if="showIcon || !collapseShowTitle"
+              :class="nsMenu.e('icon')"
+              :icon="menuIcon"
+              fallback
+            />
             <slot></slot>
             <span v-if="collapseShowTitle" :class="nsMenu.e('name')">
               <slot name="title"></slot>
@@ -129,7 +136,11 @@ onBeforeUnmount(() => {
           class="right-2"
           v-bind="props"
         />
-        <OperonIcon :class="nsMenu.e('icon')" :icon="menuIcon" />
+        <OperonIcon
+          v-if="showIcon"
+          :class="nsMenu.e('icon')"
+          :icon="menuIcon"
+        />
         <slot></slot>
         <span v-if="$slots.title" :class="nsMenu.e('name')">
           <slot name="title"></slot>
