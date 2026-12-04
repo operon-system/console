@@ -107,7 +107,12 @@ describe('workbench-shell and parts', () => {
     );
     expect(titlebar?.dataset.tauriDragRegion).toBe('');
     expect(scrollEl).toBeTruthy();
+    expect(scrollEl?.className).toContain('flex-col');
+    expect(scrollEl?.className).toContain('min-h-0');
     expect(mainEl).toBeTruthy();
+    expect(mainEl?.className).toContain('flex-1');
+    expect(mainEl?.className).toContain('min-h-0');
+    expect(mainEl?.className).not.toContain('min-h-full');
     expect(mainEl?.querySelector('#test-editor')).toBeTruthy();
   });
 
@@ -227,5 +232,80 @@ describe('workbench-shell and parts', () => {
     const mobileSheet = document.querySelector('[data-mobile="true"]');
     expect(mobileSheet).toBeTruthy();
     expect(mobileSheet?.querySelector('#test-sidebar-menu')).toBeTruthy();
+  });
+
+  it('toggles sidebar rail, status bar, sidebar visibility, and customize layout from TitleBarPart controls', async () => {
+    const onCustomizeLayout = vi.fn();
+    const host = document.createElement('div');
+    document.body.append(host);
+
+    const isMobile = ref(false);
+    let service!: WorkbenchService;
+
+    const Consumer = defineComponent({
+      setup() {
+        service = provideWorkbenchService({
+          initialSidebarMode: 'expanded',
+          initialSidebarWidth: 240,
+          isDesktop: false,
+          isMobile,
+        });
+
+        return () =>
+          h(WorkbenchShell, null, {
+            editor: () => h(EditorAreaPart),
+            sidebar: () => h(SidebarPart),
+            statusbar: () => h(StatusBarPart),
+            titlebar: () =>
+              h(TitleBarPart, {
+                onCustomizeLayout,
+              }),
+          });
+      },
+    });
+
+    activeApp = createApp(Consumer);
+    activeApp.mount(host);
+    await nextTick();
+
+    const railBtn = document.querySelector(
+      '[data-testid="workbench-sidebar-rail-toggle"]',
+    );
+    const statusBtn = document.querySelector(
+      '[data-testid="workbench-statusbar-toggle"]',
+    );
+    const sidebarBtn = document.querySelector(
+      '[data-testid="workbench-sidebar-toggle"]',
+    );
+    const customizeBtn = document.querySelector(
+      '[data-testid="workbench-customize-layout"]',
+    );
+
+    expect(railBtn).toBeTruthy();
+    expect(statusBtn).toBeTruthy();
+    expect(sidebarBtn).toBeTruthy();
+    expect(customizeBtn).toBeTruthy();
+
+    railBtn?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await nextTick();
+    expect(service.sidebarMode.value).toBe('rail');
+    expect(service.contextKeys.value.sidebarCollapsed).toBe(true);
+
+    statusBtn?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await nextTick();
+    expect(service.contextKeys.value.statusBarVisible).toBe(false);
+    expect(
+      document.querySelector('[data-layout-region="workbench-statusbar"]'),
+    ).toBeNull();
+
+    sidebarBtn?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await nextTick();
+    expect(service.sidebarMode.value).toBe('hidden');
+    expect(
+      document.querySelector('[data-testid="workbench-sidebar-rail-toggle"]'),
+    ).toBeNull();
+
+    customizeBtn?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(onCustomizeLayout).toHaveBeenCalledTimes(1);
   });
 });

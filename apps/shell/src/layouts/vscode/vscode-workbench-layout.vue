@@ -134,16 +134,26 @@ async function handleInstallUpdate() {
   if (isUpdating.value) return;
   await installUpdate();
 }
+
+function handleOpenPreferences() {
+  window.dispatchEvent(new CustomEvent('open-preferences'));
+}
 </script>
 
 <template>
   <WorkbenchShell
     :is-desktop="isDesktop"
     :is-mobile="isMobile"
-    :sidebar-toggle-label="$t('preferences.sidebar.collapsed')"
+    :sidebar-toggle-label="$t('preferences.sidebar.visible')"
   >
     <template #titlebar>
-      <TitleBarPart :sidebar-toggle-label="$t('preferences.sidebar.collapsed')">
+      <TitleBarPart
+        :customize-layout-label="$t('preferences.settingsTitle')"
+        :sidebar-rail-label="$t('preferences.sidebar.collapsed')"
+        :sidebar-toggle-label="$t('preferences.sidebar.visible')"
+        :status-bar-toggle-label="$t('preferences.footer.visible')"
+        @customize-layout="handleOpenPreferences"
+      >
         <template #left>
           <TitlebarMenubar />
         </template>
@@ -201,8 +211,6 @@ async function handleInstallUpdate() {
               </Button>
             </template>
           </Notification>
-
-          <WorkbenchUserMenu @logout="handleLogout" />
         </template>
 
         <template v-if="isDesktop" #window-controls>
@@ -230,6 +238,10 @@ async function handleInstallUpdate() {
             scroll-to-active
             @select="handleMenuSelect"
           />
+        </template>
+
+        <template #footer="{ collapsed }">
+          <WorkbenchUserMenu :collapsed="collapsed" @logout="handleLogout" />
         </template>
       </SidebarPart>
     </template>

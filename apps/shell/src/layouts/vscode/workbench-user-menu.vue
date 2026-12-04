@@ -19,11 +19,26 @@ import {
   DropdownMenuTrigger,
 } from '@operon-core/shadcn-ui';
 
-import { LockKeyhole, LogOut, Settings, Sparkles, User } from '@lucide/vue';
+import {
+  ChevronsUpDown,
+  LockKeyhole,
+  LogOut,
+  Settings,
+  Sparkles,
+  User,
+} from '@lucide/vue';
 
 import { $t } from '#/locales';
 
+interface Props {
+  collapsed?: boolean;
+}
+
 defineOptions({ name: 'WorkbenchUserMenu' });
+
+withDefaults(defineProps<Props>(), {
+  collapsed: false,
+});
 
 const emit = defineEmits<{
   logout: [];
@@ -56,21 +71,42 @@ function handleOpenLockScreen() {
       <Button
         type="button"
         variant="ghost"
-        size="icon-xs"
+        :size="collapsed ? 'icon-sm' : 'sm'"
         data-testid="workbench-user-menu-trigger"
         :title="displayName"
         :aria-label="displayName"
+        :class="
+          collapsed
+            ? 'mx-auto text-sidebar-foreground'
+            : 'h-9 w-full justify-start gap-2 px-1.5 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
+        "
       >
-        <Avatar class="size-5">
+        <Avatar class="size-6 shrink-0">
           <AvatarImage v-if="avatar" :src="avatar" :alt="displayName" />
           <AvatarFallback class="text-[10px]">
             {{ initials }}
           </AvatarFallback>
         </Avatar>
+        <template v-if="!collapsed">
+          <span class="flex min-w-0 flex-1 flex-col text-left leading-tight">
+            <span class="truncate text-xs font-medium text-foreground">
+              {{ displayName }}
+            </span>
+            <span class="truncate text-[11px] text-muted-foreground">
+              {{ username }}
+            </span>
+          </span>
+          <ChevronsUpDown class="ml-auto text-muted-foreground" />
+        </template>
       </Button>
     </DropdownMenuTrigger>
 
-    <DropdownMenuContent align="end" class="min-w-52">
+    <DropdownMenuContent
+      side="right"
+      align="end"
+      :side-offset="8"
+      class="min-w-52"
+    >
       <DropdownMenuLabel class="flex flex-col">
         <span class="truncate text-sm font-medium text-foreground">
           {{ displayName }}

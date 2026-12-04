@@ -26,11 +26,11 @@ defineOptions({
     <div
       :id="ELEMENT_ID_LAYOUT_SCROLL"
       data-layout-region="workbench-scrollport"
-      class="min-h-0 flex-1 overflow-auto [scrollbar-gutter:stable]"
+      class="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable]"
     >
       <main
         :id="ELEMENT_ID_MAIN_CONTENT"
-        class="relative flex min-h-full min-w-0 flex-col [contain:layout_style]"
+        class="relative flex min-h-0 min-w-0 flex-1 flex-col [contain:layout_style]"
       >
         <slot name="overlay"></slot>
         <slot></slot>
