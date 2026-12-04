@@ -39,6 +39,7 @@ import { isTauriEnvironment } from '#/adapter/desktop';
 import BackgroundTasksSheet from '#/components/common/background-tasks-sheet.vue';
 import DaemonAuthDialog from '#/components/common/daemon-auth-dialog.vue';
 import ShellToolDialogs from '#/components/common/shell-tool-dialogs.vue';
+import WorkspaceSelector from '#/components/common/workspace-selector.vue';
 import { useAppUpdater } from '#/composables/use-app-updater';
 import WindowControls from '#/layouts/widgets/window-controls.vue';
 import { $t } from '#/locales';
@@ -155,6 +156,15 @@ function handleOpenPreferences() {
         @customize-layout="handleOpenPreferences"
       >
         <template #left>
+          <OperonLogo
+            :collapsed="true"
+            :logo-size="20"
+            :show-text="false"
+            :theme="menuTheme"
+            class="px-1"
+            text="Operon"
+            @click.prevent="router.push('/')"
+          />
           <TitlebarMenubar />
         </template>
 
@@ -222,7 +232,9 @@ function handleOpenPreferences() {
     <template #sidebar>
       <SidebarPart>
         <template #header="{ collapsed }">
-          <OperonLogo :collapsed="collapsed" :theme="menuTheme" text="Operon" />
+          <div class="flex w-full items-center justify-center">
+            <WorkspaceSelector :collapsed="collapsed" />
+          </div>
         </template>
 
         <template #default="{ collapsed }">
