@@ -11,7 +11,6 @@ import {
   GlobalSearch,
   LockScreen,
   Notification,
-  Preferences,
 } from '@operon/layouts';
 import { preferences, usePreferences } from '@operon/preferences';
 import { useAccessStore, useUserStore } from '@operon/stores';
@@ -118,6 +117,9 @@ async function handleLogout() {
 }
 
 function handleNoticeClick(item: NotificationItem) {
+  if (item.id) {
+    notificationStore.markRead(item.id);
+  }
   if (!item.link) return;
   if (item.link.startsWith('http://') || item.link.startsWith('https://')) {
     openWindow(item.link);
@@ -283,12 +285,6 @@ async function handleInstallUpdate() {
         v-if="preferences.widget.globalSearch"
         :menus="accessStore.accessMenus"
         :show-button="false"
-      />
-
-      <Preferences
-        v-if="preferences.app.enablePreferences"
-        :show-button="false"
-        @clear-preferences-and-logout="handleLogout"
       />
 
       <OperonBackTop :target="layoutScrollTarget" />
