@@ -143,7 +143,7 @@ onUnmounted(() => {
         :open="open"
         modal
         :centered="false"
-        close-class="top-3"
+        close-class="top-1.5 right-2"
         :aria-describedby="undefined"
         class="overflow-hidden p-0 sm:max-w-2xl border border-border shadow-2xl rounded-xl"
         @close="open = false"
@@ -158,6 +158,7 @@ onUnmounted(() => {
           -->
           <CommandInput
             v-model="keyword"
+            class="pr-8"
             :filter-fn="() => true"
             :placeholder="placeholder"
           />
