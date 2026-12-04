@@ -97,6 +97,12 @@ describe('actions runs view with OperonVxeGrid', () => {
       expect(host.textContent).toContain('main @ 91366ae5');
     });
 
+    const header = host.querySelector('[data-layout-region="page-header"]');
+    expect(header).not.toBeNull();
+    expect(header?.textContent).toContain('actions.runner_ready');
+    expect(header?.textContent).toContain('actions.run_btn');
+    expect(header?.textContent).toContain('actions.clear_all_btn');
+
     expect(host.querySelector('[data-slot="queue"]')).toBeNull();
     expect(host.querySelector('[data-slot="card"]')).toBeNull();
 
@@ -110,6 +116,83 @@ describe('actions runs view with OperonVxeGrid', () => {
       params: { runId: 'run-uuid-1' },
     });
     expect(errors).toEqual([]);
+
+    app.unmount();
+    host.remove();
+  });
+
+  it('keeps header actions visible with disabled Run/Clear when runnerAvailable is false and history is empty', async () => {
+    mockFetch.mockResolvedValue({
+      cache: {},
+      files: [],
+      logsDir: null,
+      runnerAvailable: false,
+      runningRunIds: [],
+      runningSuites: [],
+      runsHistory: [],
+      workflows: [],
+    });
+
+    const host = document.createElement('div');
+    document.body.append(host);
+
+    const app = createApp({ render: () => h(ActionsRunsView) });
+    setupOperonVxeTable(app);
+    app.use(createPinia());
+    app.mount(host);
+
+    await vi.waitFor(() => {
+      expect(mockFetch).toHaveBeenCalled();
+    });
+    await nextTick();
+    await nextTick();
+
+    await vi.waitFor(() => {
+      const header = host.querySelector('[data-layout-region="page-header"]');
+      expect(header?.textContent).toContain('actions.runner_unavailable');
+      const refreshBtn = [...(header?.querySelectorAll('button') ?? [])].find(
+        (b) => b.getAttribute('aria-label') === 'actions.refresh_btn',
+      );
+      expect(refreshBtn?.disabled).toBe(false);
+    });
+
+    const header = host.querySelector('[data-layout-region="page-header"]');
+    const buttons = [...(header?.querySelectorAll('button') ?? [])];
+    const runBtn = buttons.find((b) =>
+      b.textContent?.includes('actions.run_btn'),
+    );
+    const clearBtn = buttons.find((b) =>
+      b.textContent?.includes('actions.clear_all_btn'),
+    );
+    const refreshBtn = buttons.find(
+      (b) => b.getAttribute('aria-label') === 'actions.refresh_btn',
+    );
+
+    expect(runBtn?.disabled).toBe(true);
+    expect(clearBtn?.disabled).toBe(true);
+    expect(refreshBtn).toBeDefined();
+    expect(refreshBtn?.disabled).toBe(false);
+
+    app.unmount();
+    host.remove();
+  });
+
+  it('shows destructive Alert when loading workflow runs fails', async () => {
+    mockFetch.mockRejectedValue(new Error('HTTP 500: CI logs unavailable'));
+
+    const host = document.createElement('div');
+    document.body.append(host);
+
+    const app = createApp({ render: () => h(ActionsRunsView) });
+    setupOperonVxeTable(app);
+    app.use(createPinia());
+    app.mount(host);
+
+    await vi.waitFor(() => {
+      const alert = host.querySelector('[data-slot="alert"]');
+      expect(alert).not.toBeNull();
+      expect(alert?.textContent).toContain('HTTP 500: CI logs unavailable');
+    });
 
     app.unmount();
     host.remove();

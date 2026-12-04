@@ -8,7 +8,7 @@ import type {
   VxeTableDensity,
 } from '@operon/common-ui';
 
-import type { CiSuiteTarget } from '../api/ci-logs';
+import type { CiSuiteTarget, WorkflowSchema } from '../api/ci-logs';
 import type { WorkflowRunRecord } from '../utils/ci-log-parser';
 
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
@@ -28,6 +28,9 @@ import {
 import { useDaemonHeartbeat } from '@operon/kernel';
 
 import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
   Badge,
   Button,
   Empty,
@@ -44,9 +47,20 @@ import {
   Skeleton,
 } from '@operon-core/shadcn-ui';
 
-import { ChevronRight, Play, RotateCcw, Square, Trash2 } from '@lucide/vue';
+import {
+  AlertCircle,
+  ChevronRight,
+  FileCode2,
+  Play,
+  RefreshCw,
+  RotateCcw,
+  Square,
+  Trash2,
+  WifiOff,
+} from '@lucide/vue';
 
 import RunStatusIcon from '../components/RunStatusIcon.vue';
+import WorkflowSchemaDialog from '../components/WorkflowSchemaDialog.vue';
 import { $t } from '../locales';
 import { useCiLogsStore } from '../stores/ci-logs';
 import {
@@ -64,6 +78,8 @@ store.retainStream();
 const { execute: executeAction } = useAsyncAction();
 
 const nowMs = ref(Date.now());
+const selectedTarget = ref('all');
+const schemaOpen = ref(false);
 const deletingRunId = ref<null | string>(null);
 const clearingAll = ref(false);
 const gridRef = ref<null | OperonVxeGridExpose<WorkflowRunRecord>>(null);
@@ -84,6 +100,79 @@ watch(
     }
   },
 );
+
+const runTargetOptions = computed(() => {
+  if (store.verificationWorkflows.length > 0) {
+    return [
+      { label: $t('actions.all_workflows'), value: 'all' },
+      ...store.verificationWorkflows.map((wf) => ({
+        label: wf.name,
+        value: `wf:${wf.id}`,
+      })),
+    ];
+  }
+  return SUITE_TARGETS.map((item) => ({
+    label: $t(item.key),
+    value: item.value === 'all' ? 'all' : `suite:${item.value}`,
+  }));
+});
+
+watch(runTargetOptions, (options) => {
+  if (!options.some((opt) => opt.value === selectedTarget.value)) {
+    selectedTarget.value = 'all';
+  }
+});
+
+const selectedWorkflow = computed<null | WorkflowSchema>(() => {
+  if (!selectedTarget.value.startsWith('wf:')) return null;
+  const wfId = selectedTarget.value.slice(3);
+  return store.verificationWorkflows.find((wf) => wf.id === wfId) ?? null;
+});
+
+const selectedWorkflowRunnable = computed(() => {
+  if (!selectedWorkflow.value) return true;
+  return selectedWorkflow.value.jobs.some((job) =>
+    Boolean(job.localSuite || job.steps.some((step) => step.localRunnable)),
+  );
+});
+
+const canRunSelected = computed(
+  () =>
+    daemon.isHealthy.value &&
+    store.runnerAvailable &&
+    !store.isRunning &&
+    !store.startingRun &&
+    selectedWorkflowRunnable.value,
+);
+
+const runDisabledReason = computed(() => {
+  if (!daemon.isHealthy.value) return $t('actions.daemon_offline');
+  if (!store.runnerAvailable) return $t('actions.runner_unavailable');
+  if (!selectedWorkflowRunnable.value) return $t('actions.ci_only_badge');
+  if (store.isRunning || store.startingRun) {
+    return $t('actions.runner_busy_hint');
+  }
+  return undefined;
+});
+
+const runnerStatusInfo = computed(() => {
+  if (!daemon.isHealthy.value) {
+    return {
+      dotClass: 'bg-destructive',
+      label: $t('actions.daemon_offline'),
+    };
+  }
+  if (!store.runnerAvailable) {
+    return {
+      dotClass: 'bg-warning',
+      label: $t('actions.runner_unavailable'),
+    };
+  }
+  return {
+    dotClass: 'bg-success',
+    label: $t('actions.runner_ready'),
+  };
+});
 
 const toggleColumns = computed(() => [
   { field: 'runNumber', title: '#' },
@@ -325,11 +414,24 @@ async function triggerAndNotify(
   if (isFiltered.value && totalRows.value === 0) {
     clearAllFilters();
   }
+  schemaOpen.value = false;
 }
 
-function handleRunSuite() {
-  const suite = store.targetSuite;
-  void triggerAndNotify({ suite }, suite);
+function handleRunSelected() {
+  if (!canRunSelected.value) return;
+  if (selectedWorkflow.value) {
+    void triggerAndNotify(
+      { workflowId: selectedWorkflow.value.id },
+      selectedWorkflow.value.name,
+    );
+    return;
+  }
+  if (selectedTarget.value.startsWith('suite:')) {
+    const suite = selectedTarget.value.slice(6) as CiSuiteTarget;
+    void triggerAndNotify({ suite }, suite);
+    return;
+  }
+  void triggerAndNotify({ suite: 'all' }, $t('actions.all_workflows'));
 }
 
 function handleRerunRecord(record: WorkflowRunRecord) {
@@ -433,60 +535,108 @@ onBeforeUnmount(() => {
 
 <template>
   <Page content-class="gap-3.5 p-4 sm:p-5">
-    <template #header-right>
-      <template v-if="store.runnerAvailable">
-        <Select v-model="store.targetSuite">
-          <SelectTrigger
-            size="sm"
-            class="h-8 w-[155px]"
-            :disabled="store.isRunning || store.startingRun"
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              <SelectItem
-                v-for="item in SUITE_TARGETS"
-                :key="item.value"
-                :value="item.value"
-              >
-                {{ $t(item.key) }}
-              </SelectItem>
-            </SelectGroup>
-          </SelectContent>
-        </Select>
+    <template #header-left>
+      <Badge variant="outline" class="gap-1.5 rounded-full">
+        <span class="size-1.5 rounded-full" :class="runnerStatusInfo.dotClass">
+        </span>
+        <span>{{ runnerStatusInfo.label }}</span>
+      </Badge>
+      <Badge variant="secondary" class="font-mono tabular-nums">
+        {{ $t('actions.runs_count', { count: store.runRecords.length }) }}
+      </Badge>
+    </template>
 
-        <Button
-          v-if="store.canStopActiveRun"
+    <template #header-right>
+      <Select v-model="selectedTarget">
+        <SelectTrigger
           size="sm"
-          variant="destructive"
-          @click="handleStopRun()"
-        >
-          <Square data-icon="inline-start" />
-          <span>{{ $t('actions.stop_btn') }}</span>
-        </Button>
-        <Button
-          v-else
-          size="sm"
+          class="h-8 w-[190px]"
           :disabled="store.isRunning || store.startingRun"
-          @click="handleRunSuite()"
         >
-          <Play data-icon="inline-start" />
-          <span>{{ $t('actions.run_btn') }}</span>
-        </Button>
-      </template>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectGroup>
+            <SelectItem
+              v-for="item in runTargetOptions"
+              :key="item.value"
+              :value="item.value"
+            >
+              {{ item.label }}
+            </SelectItem>
+          </SelectGroup>
+        </SelectContent>
+      </Select>
 
       <Button
-        v-if="store.runRecords.length > 0"
+        v-if="selectedWorkflow"
         size="sm"
         variant="outline"
-        :disabled="store.isRunning || clearingAll"
+        @click="schemaOpen = true"
+      >
+        <FileCode2 data-icon="inline-start" />
+        <span>{{ $t('actions.workflow_schema_btn') }}</span>
+      </Button>
+
+      <Button
+        v-if="store.canStopActiveRun"
+        size="sm"
+        variant="destructive"
+        @click="handleStopRun()"
+      >
+        <Square data-icon="inline-start" />
+        <span>{{ $t('actions.stop_btn') }}</span>
+      </Button>
+      <Button
+        v-else
+        size="sm"
+        :disabled="!canRunSelected"
+        :title="runDisabledReason"
+        @click="handleRunSelected()"
+      >
+        <Play data-icon="inline-start" />
+        <span>{{ $t('actions.run_btn') }}</span>
+      </Button>
+
+      <Button
+        size="sm"
+        variant="outline"
+        :disabled="
+          store.runRecords.length === 0 || store.isRunning || clearingAll
+        "
         @click="requestClearAllLogs()"
       >
         <Trash2 data-icon="inline-start" />
         <span>{{ $t('actions.clear_all_btn') }}</span>
       </Button>
+
+      <Button
+        size="icon-sm"
+        variant="outline"
+        :aria-label="$t('actions.refresh_btn')"
+        :title="$t('actions.refresh_btn')"
+        :disabled="store.loading"
+        @click="store.fetchLogs(false, false)"
+      >
+        <RefreshCw :class="[store.loading && 'animate-spin']" />
+      </Button>
     </template>
+
+    <Alert v-if="store.error" variant="destructive">
+      <AlertCircle />
+      <AlertTitle>{{ $t('actions.error_title') }}</AlertTitle>
+      <AlertDescription>{{ store.error }}</AlertDescription>
+    </Alert>
+
+    <Alert
+      v-else-if="!daemon.isInitialChecking.value && !daemon.isHealthy.value"
+    >
+      <WifiOff />
+      <AlertTitle>{{ $t('actions.daemon_offline') }}</AlertTitle>
+      <AlertDescription>
+        {{ $t('actions.daemon_offline_desc') }}
+      </AlertDescription>
+    </Alert>
 
     <div
       v-if="store.loading && store.runRecords.length === 0"
@@ -640,18 +790,19 @@ onBeforeUnmount(() => {
               {{ $t('actions.empty_desc') }}
             </EmptyDescription>
           </EmptyHeader>
-          <EmptyContent v-if="store.runnerAvailable && !isFiltered">
+          <EmptyContent v-if="!isFiltered">
             <Button
               size="sm"
               variant="outline"
-              :disabled="store.isRunning || store.startingRun"
-              @click="handleRunSuite()"
+              :disabled="!canRunSelected"
+              :title="runDisabledReason"
+              @click="handleRunSelected()"
             >
               <Play data-icon="inline-start" />
               <span>{{ $t('actions.run_btn') }}</span>
             </Button>
           </EmptyContent>
-          <EmptyContent v-else-if="isFiltered">
+          <EmptyContent v-else>
             <Button size="sm" variant="outline" @click="clearAllFilters">
               {{ $t('common.reset') }}
             </Button>
@@ -671,5 +822,16 @@ onBeforeUnmount(() => {
         />
       </template>
     </OperonVxeGrid>
+
+    <WorkflowSchemaDialog
+      v-model:open="schemaOpen"
+      :workflow="selectedWorkflow"
+      :can-run="daemon.isHealthy.value && store.runnerAvailable"
+      :disabled="store.isRunning || store.startingRun"
+      @run-job="
+        ({ jobId, workflowId }) =>
+          triggerAndNotify({ jobId, workflowId }, `${workflowId}:${jobId}`)
+      "
+    />
   </Page>
 </template>

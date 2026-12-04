@@ -73,7 +73,7 @@ const contentStyle = computed<StyleValue>(() => {
 
       <div
         v-if="$slots['header-right']"
-        class="flex shrink-0 flex-wrap items-center gap-1.5"
+        class="ml-auto flex shrink-0 flex-wrap items-center gap-1.5"
       >
         <slot name="header-right"></slot>
       </div>

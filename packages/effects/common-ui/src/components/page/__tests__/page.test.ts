@@ -34,6 +34,18 @@ describe('page.vue', () => {
     expect(header.find('[data-testid="cta"]').exists()).toBe(true);
   });
 
+  it('right-aligns #header-right via ml-auto even when #header-left is omitted', () => {
+    const wrapper = mount(Page, {
+      slots: {
+        'header-right': '<button data-testid="cta">Run</button>',
+      },
+    });
+
+    const ctaWrapper = wrapper.find('[data-testid="cta"]').element
+      .parentElement as HTMLElement | null;
+    expect(ctaWrapper?.className).toContain('ml-auto');
+  });
+
   it('renders default slot content', () => {
     const wrapper = mount(Page, {
       slots: {
