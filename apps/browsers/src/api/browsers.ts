@@ -1,8 +1,11 @@
 import type {
   BatchDeleteBrowsersResponse,
   BatchDeleteFailure,
+  BrowserActivityListResponse,
+  BrowserActivityLog,
   BrowserPresetItem,
   BrowserResponse,
+  ClearBrowserActivityResponse,
   CloneBrowserRequest,
   CreateBrowserRequest,
   CreateBrowserResponse,
@@ -28,7 +31,10 @@ import type {
 
 export type {
   BatchDeleteFailure,
+  BrowserActivityListResponse,
+  BrowserActivityLog,
   BrowserPresetItem,
+  ClearBrowserActivityResponse,
   DriverReleaseItem,
   FingerprintConfig,
 };

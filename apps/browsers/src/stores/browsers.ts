@@ -1,4 +1,5 @@
 import type {
+  BrowserActivityLog,
   BrowserPresetItem,
   BrowserProfileRecord,
   CloneBrowserInput,
@@ -51,6 +52,8 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
 
   const detailTarget = ref<BrowserProfileRecord | null>(null);
   const detailLoading = ref(false);
+  const activityLogs = ref<BrowserActivityLog[]>([]);
+  const activityLoading = ref(false);
   const silentRefreshing = ref(false);
   const presets = ref<BrowserPresetItem[]>([]);
   const trashedItems = ref<BrowserProfileRecord[]>([]);
@@ -174,6 +177,29 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     } finally {
       detailLoading.value = false;
     }
+  }
+
+  async function fetchBrowserActivity(id: string, limit = 100) {
+    activityLoading.value = true;
+    try {
+      const res = await api.listActivity(id, limit);
+      activityLogs.value = Array.isArray(res?.items) ? res.items : [];
+      return activityLogs.value;
+    } catch {
+      activityLogs.value = [];
+      return [];
+    } finally {
+      activityLoading.value = false;
+    }
+  }
+
+  async function clearBrowserActivity(id: string) {
+    const res = await api.clearActivity(id);
+    if (res?.success) {
+      activityLogs.value = [];
+      await fetchBrowsers(true);
+    }
+    return res;
   }
 
   async function withRowMutation<T>(
@@ -727,10 +753,13 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
 
   return {
     activeWorkspaceId,
+    activityLoading,
+    activityLogs,
     autoDetect: () => autoDetectMutation.mutateAsync(),
     batchLaunchSelected,
     batchRemoveSelected,
     batchStopSelected,
+    clearBrowserActivity,
     clearLiveEvents,
     cloneProfile: (id: string, input: CloneBrowserInput = {}) =>
       cloneMutation.mutateAsync({ id, input }),
@@ -740,6 +769,7 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     detailTarget,
     error,
     exportCookies,
+    fetchBrowserActivity,
     fetchBrowsers,
     fetchPresets,
     fetchTrash,

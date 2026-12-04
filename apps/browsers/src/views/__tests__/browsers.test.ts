@@ -139,6 +139,17 @@ describe('browsers view with shared DataTable', () => {
     expect(formatActivityDisplay(sampleBrowsers[1] as any).title).toBe(
       'Google · https://www.google.com/search?q=operon browsers.activity_tabs_note',
     );
+    expect(
+      formatActivityDisplay({
+        activeTitle: 'Docs',
+        activeUrl: 'https://example.com/docs',
+        isOnline: false,
+        lastActivityAt: '2026-12-04 09:00:00',
+      } as any),
+    ).toEqual({
+      label: 'example.com/docs',
+      title: 'Docs · https://example.com/docs · 2026-12-04 09:00:00',
+    });
 
     // Command Center HUD & tabs (hidden tabs unmount on hide until opened)
     expect(host.textContent).toContain('browsers.cmd_telemetry_btn');

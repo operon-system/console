@@ -47,6 +47,11 @@ export type SecretOpResult = components['schemas']['SecretOpResult'];
 // Browsers & Drivers & Cookies & Proxies
 export type FingerprintConfig = components['schemas']['FingerprintConfig'];
 export type BrowserPresetItem = components['schemas']['BrowserPresetItem'];
+export type BrowserActivityLog = components['schemas']['BrowserActivityLog'];
+export type BrowserActivityListResponse =
+  components['schemas']['BrowserActivityListResponse'];
+export type ClearBrowserActivityResponse =
+  components['schemas']['ClearBrowserActivityResponse'];
 export type BrowserResponse = components['schemas']['BrowserResponse'];
 export type CreateBrowserRequest =
   components['schemas']['CreateBrowserRequest'];

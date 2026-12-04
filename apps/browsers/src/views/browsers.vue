@@ -43,6 +43,7 @@ import {
   Cpu,
   Globe,
   HardDrive,
+  History,
   Laptop,
   Radio,
   Server,
@@ -782,6 +783,16 @@ function handleCellClick(
                 >
                   <Globe class="text-primary size-3.5 shrink-0" />
                   <span class="text-foreground truncate text-ui-label">
+                    {{ formatActivityDisplay(profile).label }}
+                  </span>
+                </div>
+                <div
+                  v-else-if="formatActivityDisplay(profile).label"
+                  :title="formatActivityDisplay(profile).title"
+                  class="flex min-w-0 items-center gap-1.5"
+                >
+                  <History class="text-muted-foreground size-3.5 shrink-0" />
+                  <span class="text-muted-foreground truncate text-ui-label">
                     {{ formatActivityDisplay(profile).label }}
                   </span>
                 </div>

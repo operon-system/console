@@ -263,6 +263,27 @@ export interface paths {
         patch: operations["patch_browser"];
         trace?: never;
     };
+    "/api/v1/browsers/{id}/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List collected activity logs for a browser profile
+         * @description Returns collected page visits, session start/stop lifecycle events, and inspection logs for the browser profile (newest first).
+         */
+        get: operations["list_browser_activity"];
+        put?: never;
+        post?: never;
+        /** Clear collected activity logs for a browser profile */
+        delete: operations["clear_browser_activity"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/browsers/{id}/clone": {
         parameters: {
             query?: never;
@@ -968,6 +989,21 @@ export interface components {
             imported: number;
             items: components["schemas"]["ProxyResponse"][];
         };
+        BrowserActivityListResponse: {
+            items: components["schemas"]["BrowserActivityLog"][];
+            total: number;
+        };
+        BrowserActivityLog: {
+            browserId: string;
+            createdAt: string;
+            detail?: string | null;
+            eventType: string;
+            /** Format: int64 */
+            id: number;
+            tabCount?: number | null;
+            title?: string | null;
+            url?: string | null;
+        };
         BrowserPresetItem: {
             browserBrand: string;
             /** Format: int32 */
@@ -1044,6 +1080,8 @@ export interface components {
             isDefault: boolean;
             /** @description Whether an active browser process is currently connected */
             isOnline: boolean;
+            /** @description Timestamp (ISO/SQLite UTC) of the most recent collected activity for this profile */
+            lastActivityAt?: string | null;
             /** @description User-friendly profile label */
             name: string;
             /**
@@ -1157,6 +1195,10 @@ export interface components {
             runId: string;
             started: boolean;
             suite: string;
+        };
+        ClearBrowserActivityResponse: {
+            deleted: number;
+            success: boolean;
         };
         CloneBrowserRequest: {
             copyStorage?: boolean | null;
@@ -2452,6 +2494,82 @@ export interface operations {
             };
             /** @description Browser profile not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    list_browser_activity: {
+        parameters: {
+            query?: {
+                /** @example 100 */
+                limit?: number | null;
+            };
+            header?: never;
+            path: {
+                /** @description Unique browser profile identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Collected browser activity logs */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrowserActivityListResponse"];
+                };
+            };
+            /** @description Invalid browser ID */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Browser profile not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    clear_browser_activity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Unique browser profile identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cleared browser activity logs */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClearBrowserActivityResponse"];
+                };
+            };
+            /** @description Invalid browser ID */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };

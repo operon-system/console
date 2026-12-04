@@ -31,6 +31,27 @@ vi.mock('@operon/kernel', async (importOriginal) => {
 
 describe('browserDetailSheet (SchemaSheet)', () => {
   it('renders multi-tab profile inspector with overview, fingerprint, extensions, and header actions', async () => {
+    mockFetch.mockReset();
+    mockFetch.mockImplementation(async (endpoint: string) => {
+      if (endpoint.includes('/activity')) {
+        return {
+          items: [
+            {
+              browserId: 'prof-1',
+              createdAt: '2026-12-04T09:00:00Z',
+              eventType: 'page_visit',
+              id: 1,
+              tabCount: 2,
+              title: 'Google Search',
+              url: 'https://www.google.com/search?q=operon',
+            },
+          ],
+          total: 1,
+        };
+      }
+      return {};
+    });
+
     const errors: unknown[] = [];
     const onEdit = vi.fn();
     const host = document.createElement('div');
@@ -104,6 +125,22 @@ describe('browserDetailSheet (SchemaSheet)', () => {
     expect(fpTab?.dataset.state).toBe('active');
     expect(document.body.textContent).toContain('1920x1080');
     expect(document.body.textContent).toContain('proxy_shielded');
+
+    // Switch to Activity tab and verify collected logs render
+    const activityTab = [
+      ...document.body.querySelectorAll('[role="tab"]'),
+    ].find((el) => el.textContent?.includes('detail_activity')) as
+      | HTMLElement
+      | undefined;
+    activityTab?.focus();
+    activityTab?.dispatchEvent(new FocusEvent('focus'));
+    await nextTick();
+    await nextTick();
+    expect(activityTab?.dataset.state).toBe('active');
+    expect(document.body.textContent).toContain('Google Search');
+    expect(document.body.textContent).toContain(
+      'https://www.google.com/search?q=operon',
+    );
 
     app.unmount();
     host.remove();

@@ -115,7 +115,8 @@ export interface SchemaSectionDef<
   columns?: 1 | 2;
   fields: SchemaFieldDef<TRecord, TForm>[];
   id: string;
-  kind: 'descriptions' | 'form' | 'grid';
+  kind: 'descriptions' | 'form' | 'grid' | 'slot';
+  slotName?: string;
   tab?: string;
   tabLabel?: string;
   title?: string;

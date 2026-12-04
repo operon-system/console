@@ -485,20 +485,31 @@ function sectionActionsFor(sectionId: string): SchemaActionDef[] {
               :value="tab.value"
               class="mt-3 flex flex-col gap-3"
             >
-              <SchemaSectionRenderer
+              <template
                 v-for="section in sectionsForTab(tab.value)"
                 :key="section.id"
-                :action-loading-key="actionLoadingKey"
-                :context="context"
-                :errors="errors"
-                :section="section"
-                :section-actions="sectionActionsFor(section.id)"
-                :submitting="submitting"
-                @action="handleAction"
-                @blur-field="handleBlurField"
-                @submit="handleSubmit(true)"
-                @update-field="handleUpdateField"
-              />
+              >
+                <slot
+                  v-if="section.kind === 'slot'"
+                  :name="section.slotName ?? section.id"
+                  :context="context"
+                  :record="record"
+                  :section="section"
+                ></slot>
+                <SchemaSectionRenderer
+                  v-else
+                  :action-loading-key="actionLoadingKey"
+                  :context="context"
+                  :errors="errors"
+                  :section="section"
+                  :section-actions="sectionActionsFor(section.id)"
+                  :submitting="submitting"
+                  @action="handleAction"
+                  @blur-field="handleBlurField"
+                  @submit="handleSubmit(true)"
+                  @update-field="handleUpdateField"
+                />
+              </template>
             </TabsContent>
           </Tabs>
 

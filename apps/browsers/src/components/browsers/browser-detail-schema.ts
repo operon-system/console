@@ -348,6 +348,14 @@ export function createBrowserDetailSchema(
         tab: 'extensions',
         tabLabel: $t('browsers.detail_extensions'),
       },
+      {
+        fields: [],
+        id: 'activity-panel',
+        kind: 'slot',
+        slotName: 'activity-panel',
+        tab: 'activity',
+        tabLabel: $t('browsers.detail_activity'),
+      },
     ],
     title: ({ record }) => record?.name || $t('browsers.detail_title'),
     toInitialValues: (record) => ({

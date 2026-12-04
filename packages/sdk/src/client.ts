@@ -4,6 +4,7 @@ import type {
   BatchDeleteBrowsersResponse,
   BatchImportProxiesRequest,
   BatchImportProxiesResponse,
+  BrowserActivityListResponse,
   BrowserPresetItem,
   BrowserResponse,
   BulkUpdateTasksRequest,
@@ -12,6 +13,7 @@ import type {
   CiRunHistoryItem,
   CiRunPayload,
   CiRunTriggerResponse,
+  ClearBrowserActivityResponse,
   CloneBrowserRequest,
   CreateBrowserRequest,
   CreateBrowserResponse,
@@ -289,6 +291,12 @@ export function createOperonClient(options: OperonClientOptions = {}) {
           method: 'POST',
         }),
 
+      clearActivity: (id: string) =>
+        request<ClearBrowserActivityResponse>(
+          `/api/v1/browsers/${encodeURIComponent(id)}/activity`,
+          { method: 'DELETE' },
+        ),
+
       clone: (id: string, body: CloneBrowserRequest) =>
         request<BrowserResponse>(
           `/api/v1/browsers/${encodeURIComponent(id)}/clone`,
@@ -375,6 +383,12 @@ export function createOperonClient(options: OperonClientOptions = {}) {
       list: (query?: ListBrowsersQuery) =>
         request<BrowserResponse[]>(
           `/api/v1/browsers${buildQuery(query ?? undefined)}`,
+          { method: 'GET' },
+        ),
+
+      listActivity: (id: string, limit = 100) =>
+        request<BrowserActivityListResponse>(
+          `/api/v1/browsers/${encodeURIComponent(id)}/activity${buildQuery({ limit })}`,
           { method: 'GET' },
         ),
 

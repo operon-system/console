@@ -46,20 +46,22 @@ export function formatProxyDisplay(raw?: null | string): string {
   return value.replace(/:\/\/[^/@]+@/, '://***@');
 }
 
-/** Formats active Chromium page activity into a concise flat status label and full tooltip. */
+/** Formats active or last recorded browser activity into a concise flat status label and full tooltip. */
 export function formatActivityDisplay(profile: BrowserProfileRecord): {
   label: string;
   title: string;
 } {
-  if (!profile.isOnline) {
-    return { label: '', title: '' };
-  }
   const activeUrl = profile.activeUrl?.trim() || '';
   const activeTitle = profile.activeTitle?.trim() || '';
+  const lastAt = profile.lastActivityAt?.trim() || '';
+  if (!profile.isOnline && !activeUrl && !activeTitle && !lastAt) {
+    return { label: '', title: '' };
+  }
   const tabsNote =
     profile.tabCount && profile.tabCount > 1
       ? ` ${$t('browsers.activity_tabs_note', { count: profile.tabCount })}`
       : '';
+  const timeSuffix = !profile.isOnline && lastAt ? ` · ${lastAt}` : '';
 
   if (activeUrl) {
     if (
@@ -69,7 +71,7 @@ export function formatActivityDisplay(profile: BrowserProfileRecord): {
     ) {
       return {
         label: $t('browsers.activity_new_tab'),
-        title: `${activeTitle || $t('browsers.activity_new_tab')}${tabsNote}`,
+        title: `${activeTitle || $t('browsers.activity_new_tab')}${tabsNote}${timeSuffix}`,
       };
     }
     let target: string;
@@ -81,21 +83,30 @@ export function formatActivityDisplay(profile: BrowserProfileRecord): {
       target = activeUrl.replace(/^https?:\/\//i, '');
     }
     return {
-      label: $t('browsers.activity_browsing', { target }),
-      title: `${activeTitle ? `${activeTitle} · ` : ''}${activeUrl}${tabsNote}`,
+      label: profile.isOnline
+        ? $t('browsers.activity_browsing', { target })
+        : target,
+      title: `${activeTitle ? `${activeTitle} · ` : ''}${activeUrl}${tabsNote}${timeSuffix}`,
     };
   }
 
   if (activeTitle) {
     return {
       label: activeTitle,
-      title: `${activeTitle}${tabsNote}`,
+      title: `${activeTitle}${tabsNote}${timeSuffix}`,
+    };
+  }
+
+  if (profile.isOnline) {
+    return {
+      label: $t('browsers.activity_running'),
+      title: profile.debuggingPort ? `:${profile.debuggingPort}` : profile.id,
     };
   }
 
   return {
-    label: $t('browsers.activity_running'),
-    title: profile.debuggingPort ? `:${profile.debuggingPort}` : profile.id,
+    label: $t('browsers.activity_event_session_stop'),
+    title: lastAt,
   };
 }
 
