@@ -25,6 +25,8 @@ export interface VxePageFetchParams {
   keyword: string;
   page: number;
   pageSize: number;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
 }
 
 export interface VxePageFetchResult<TRow> {
@@ -79,6 +81,7 @@ export interface UseOperonVxeTableOptions<
     onRevertRow: (row: TRow) => void;
     onSaveRow: (row: TRow) => void;
   }) => VxeGridProps<TRow>;
+  defaultColumnVisibility?: Record<string, boolean>;
   defaultContextMenu?: boolean;
   defaultDensity?: VxeTableDensity;
   defaultInfiniteScroll?: boolean;
@@ -137,6 +140,8 @@ export function useOperonVxeTable<
   const loadingMore = ref(false);
   const saving = ref(false);
   const maximized = ref(false);
+  const sortField = ref<string | undefined>();
+  const sortOrder = ref<'asc' | 'desc' | undefined>();
   let fetchSeq = 0;
   const infiniteScroll = ref(
     savedState?.infiniteScroll ?? options.defaultInfiniteScroll ?? true,
@@ -149,6 +154,7 @@ export function useOperonVxeTable<
   const facetCounts = ref<Record<string, Map<string, number>>>({});
   const selectedFilters = reactive<Record<string, string[]>>({});
   const columnVisibility = reactive<Record<string, boolean>>({
+    ...options.defaultColumnVisibility,
     ...savedState?.columnVisibility,
   });
 
@@ -274,19 +280,38 @@ export function useOperonVxeTable<
     }
   }
 
-  async function loadPage() {
+  async function loadPage(silent = false): Promise<void> {
     const seq = ++fetchSeq;
-    loading.value = true;
+    if (!silent) {
+      loading.value = true;
+    }
     loadingMore.value = false;
+    const preserveInfiniteWindow = silent && infiniteScroll.value;
+    const requestPage = preserveInfiniteWindow ? 1 : currentPage.value;
+    const requestPageSize = preserveInfiniteWindow
+      ? currentPage.value * pageSize.value
+      : pageSize.value;
     try {
       const result = await options.fetchPage({
         filters: { ...selectedFilters },
         keyword: searchQuery.value,
-        page: currentPage.value,
-        pageSize: pageSize.value,
+        page: requestPage,
+        pageSize: requestPageSize,
+        sortBy: sortField.value,
+        sortOrder: sortOrder.value,
       });
       if (seq !== fetchSeq) {
         return;
+      }
+      const maxPage = Math.max(
+        1,
+        Math.ceil(result.total / Math.max(1, pageSize.value)),
+      );
+      if (!infiniteScroll.value && currentPage.value > maxPage) {
+        currentPage.value = maxPage;
+        if (result.items.length === 0 && result.total > 0) {
+          return loadPage(silent);
+        }
       }
       rows.value = result.items;
       totalRows.value = result.total;
@@ -300,9 +325,37 @@ export function useOperonVxeTable<
       const grid = options.gridRef.value?.getGrid();
       if (grid) {
         await grid.reloadData(result.items);
+        if (seq !== fetchSeq) {
+          return;
+        }
         await applyPersistedColumnVisibility();
+        if (seq !== fetchSeq) {
+          return;
+        }
+        if (silent) {
+          const retainedKeys = new Set(
+            selectedRows.value.map((item) => getRowKey(item)),
+          );
+          if (retainedKeys.size > 0) {
+            const retained = result.items.filter((item) =>
+              retainedKeys.has(getRowKey(item)),
+            );
+            if (retained.length > 0) {
+              await grid.setCheckboxRow(retained, true);
+              if (seq !== fetchSeq) {
+                return;
+              }
+            }
+            selectedRows.value = retained;
+          } else {
+            selectedRows.value = [];
+          }
+        } else {
+          selectedRows.value = [];
+        }
+      } else if (!silent) {
+        selectedRows.value = [];
       }
-      selectedRows.value = [];
       syncDirtyState();
     } finally {
       if (seq === fetchSeq) {
@@ -482,6 +535,8 @@ export function useOperonVxeTable<
         keyword: searchQuery.value,
         page: nextPage,
         pageSize: pageSize.value,
+        sortBy: sortField.value,
+        sortOrder: sortOrder.value,
       });
       if (seq !== fetchSeq) {
         return;
@@ -537,6 +592,31 @@ export function useOperonVxeTable<
 
   function clearFilterField(columnId: string) {
     selectedFilters[columnId] = [];
+    currentPage.value = 1;
+    void loadPage();
+  }
+
+  function onSortChange(params: {
+    field?: string;
+    order?: '' | 'asc' | 'desc' | null;
+  }) {
+    const nextOrder =
+      params.order === 'asc' || params.order === 'desc'
+        ? params.order
+        : undefined;
+    sortField.value = nextOrder ? params.field : undefined;
+    sortOrder.value = nextOrder;
+    currentPage.value = 1;
+    void loadPage();
+  }
+
+  function applyFacetPreset(columnId?: string, value?: string) {
+    for (const key of Object.keys(selectedFilters)) {
+      selectedFilters[key] = [];
+    }
+    if (columnId && value) {
+      selectedFilters[columnId] = [value];
+    }
     currentPage.value = 1;
     void loadPage();
   }
@@ -611,6 +691,15 @@ export function useOperonVxeTable<
     density.value = nextDensity;
   }
 
+  watch(
+    () => options.gridRef.value?.getGrid(),
+    (grid) => {
+      if (grid) {
+        void applyPersistedColumnVisibility();
+      }
+    },
+  );
+
   if (options.autoFetch !== false) {
     onMounted(() => {
       void loadPage();
@@ -653,7 +742,14 @@ export function useOperonVxeTable<
     return Array.isArray(src) ? src : src.value;
   });
 
+  const isFiltered = computed(
+    () =>
+      Boolean(searchQuery.value.trim()) ||
+      Object.values(selectedFilters).some((vals) => vals.length > 0),
+  );
+
   return {
+    applyFacetPreset,
     batchUpdate,
     bulkActions,
     clearAllFilters,
@@ -673,6 +769,7 @@ export function useOperonVxeTable<
     gridOptions,
     hasExtraFilters: computed(() => Boolean(searchQuery.value.trim())),
     infiniteScroll,
+    isFiltered,
     isRowDirty,
     loading: computed(() => loading.value || saving.value),
     loadMore,
@@ -683,6 +780,7 @@ export function useOperonVxeTable<
     onEditClosed,
     onMenuClick: contextMenu.onMenuClick,
     onScrollBoundary,
+    onSortChange,
     pageSize,
     refresh,
     resetColumns,
@@ -698,6 +796,12 @@ export function useOperonVxeTable<
     setDensity,
     setPageSize,
     setSearchQuery,
+    silentRefresh: (resetPage = false) => {
+      if (resetPage) {
+        currentPage.value = 1;
+      }
+      return loadPage(true);
+    },
     syncDirtyState,
     toggleColumn,
     toggleContextMenu: contextMenu.toggle,

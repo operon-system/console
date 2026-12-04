@@ -1,3 +1,8 @@
+export { DataTableBulkBar as OperonVxeBulkBar } from '../data-table';
+export {
+  type ClientVxeFetcherOptions,
+  createClientVxeFetcher,
+} from './client-fetch';
 export { registerShadcnVxeInterceptors } from './interceptors';
 export { default as OperonVxeGrid } from './OperonVxeGrid.vue';
 export { default as OperonVxePagination } from './OperonVxePagination.vue';
@@ -8,17 +13,19 @@ export {
   syncOperonVxeLocale,
   syncOperonVxeTheme,
 } from './setup';
-export type {
-  OperonVxeGridExpose,
-  SetupOperonVxeOptions,
-  ShadcnVxeRendererName,
-  VxeGridInstance,
-  VxeGridProps,
-  VxeGridPropTypes,
-  VxeOperonLocale,
-  VxeShadcnColumnOption,
-  VxeShadcnOption,
-  VxeTableDensity,
+export {
+  type OperonVxeGridExpose,
+  type SetupOperonVxeOptions,
+  type ShadcnVxeRendererName,
+  VXE_DENSITY_SIZE_MAP,
+  type VxeGridInstance,
+  type VxeGridProps,
+  type VxeGridPropTypes,
+  type VxeOperonLocale,
+  type VxeShadcnColumnOption,
+  type VxeShadcnOption,
+  type VxeTableDefines,
+  type VxeTableDensity,
 } from './types';
 export {
   useOperonVxeTable,

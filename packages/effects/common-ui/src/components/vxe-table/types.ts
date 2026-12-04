@@ -2,11 +2,18 @@ import type {
   VxeGridInstance,
   VxeGridProps,
   VxeGridPropTypes,
+  VxeTableDefines,
 } from 'vxe-table';
 
 export type VxeOperonLocale = 'en-US' | 'vi-VN';
 
 export type VxeTableDensity = 'comfortable' | 'compact' | 'normal';
+
+export const VXE_DENSITY_SIZE_MAP = {
+  comfortable: 'medium',
+  compact: 'mini',
+  normal: 'small',
+} as const satisfies Record<VxeTableDensity, 'medium' | 'mini' | 'small'>;
 
 export type ShadcnVxeRendererName =
   | 'ShadcnBadge'
@@ -37,4 +44,9 @@ export interface OperonVxeGridExpose<
   getGrid: () => null | VxeGridInstance<TData>;
 }
 
-export type { VxeGridInstance, VxeGridProps, VxeGridPropTypes };
+export type {
+  VxeGridInstance,
+  VxeGridProps,
+  VxeGridPropTypes,
+  VxeTableDefines,
+};

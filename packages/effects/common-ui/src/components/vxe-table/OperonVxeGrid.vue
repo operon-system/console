@@ -24,11 +24,13 @@ withDefaults(
 );
 
 const emit = defineEmits<{
+  cellClick: [params: VxeTableDefines.CellClickEventParams<TData>];
   checkboxChange: [];
   editClosed: [params: VxeTableDefines.EditClosedEventParams<TData>];
   keydownEnd: [];
   menuClick: [params: VxeTableDefines.MenuClickEventParams<TData>];
   scrollBoundary: [params: VxeTableDefines.ScrollBoundaryEventParams<TData>];
+  sortChange: [params: VxeTableDefines.SortChangeEventParams<TData>];
 }>();
 
 const slots = useSlots();
@@ -36,7 +38,11 @@ const gridRef = ref<null | VxeGridInstance<TData>>(null);
 
 const passthroughSlotNames = computed(() =>
   Object.keys(slots).filter(
-    (name) => name !== 'loading' && name !== 'pagination' && name !== 'toolbar',
+    (name) =>
+      name !== 'loading' &&
+      name !== 'metrics' &&
+      name !== 'pagination' &&
+      name !== 'toolbar',
   ),
 );
 
@@ -59,11 +65,13 @@ defineExpose({
     class="operon-vxe-grid flex min-h-0 flex-1 flex-col gap-3"
     :class="maximized && 'operon-vxe-grid--maximized'"
   >
+    <slot name="metrics"></slot>
     <slot name="toolbar"></slot>
     <div class="operon-vxe-grid--surface flex min-h-0 flex-1 flex-col">
       <VxeGrid
         ref="gridRef"
         v-bind="options"
+        @cell-click="(params) => emit('cellClick', params)"
         @checkbox-all="emit('checkboxChange')"
         @checkbox-change="emit('checkboxChange')"
         @checkbox-range-end="emit('checkboxChange')"
@@ -71,6 +79,7 @@ defineExpose({
         @keydown-end="handleKeydownEnd"
         @menu-click="(params) => emit('menuClick', params)"
         @scroll-boundary="(params) => emit('scrollBoundary', params)"
+        @sort-change="(params) => emit('sortChange', params)"
       >
         <template #loading="slotProps">
           <slot

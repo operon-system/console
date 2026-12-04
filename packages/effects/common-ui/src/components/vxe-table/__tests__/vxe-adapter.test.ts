@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { VxeUI } from 'vxe-pc-ui';
 
 import {
+  createClientVxeFetcher,
   OperonVxeGrid,
   OperonVxePagination,
   OperonVxeToolbar,
@@ -397,5 +398,115 @@ describe('operon vxe-table shadcn-vue adapter', () => {
 
     ctx.onMenuClick({ menu: { code: 'save' } } as never);
     expect(onSave).toHaveBeenCalledTimes(1);
+  });
+
+  it('clamps out-of-range pages and sorts across all pages in createClientVxeFetcher', async () => {
+    const rows = [
+      { id: '1', score: 20, tag: 'b' },
+      { id: '2', score: 5, tag: 'a' },
+      { id: '3', score: 100, tag: 'c' },
+    ];
+    const fetcher = createClientVxeFetcher({
+      getSource: () => rows,
+      sortExtractors: {
+        score: (r) => r.score,
+      },
+    });
+
+    const sortedPage1 = await fetcher({
+      filters: {},
+      keyword: '',
+      page: 1,
+      pageSize: 2,
+      sortBy: 'score',
+      sortOrder: 'desc',
+    });
+    expect(sortedPage1.items.map((r) => r.id)).toEqual(['3', '1']);
+    expect(sortedPage1.total).toBe(3);
+
+    const clampedPage = await fetcher({
+      filters: {},
+      keyword: '',
+      page: 9,
+      pageSize: 2,
+      sortBy: 'score',
+      sortOrder: 'asc',
+    });
+    expect(clampedPage.items.map((r) => r.id)).toEqual(['3']);
+  });
+
+  it('preserves selection across silentRefresh during stale loadPage and retains infiniteScroll window', async () => {
+    let resolveSlowLoad!: (v: {
+      items: { id: string }[];
+      total: number;
+    }) => void;
+    let callCount = 0;
+    const fetchPage = vi.fn(({ page, pageSize }) => {
+      callCount += 1;
+      if (callCount === 1) {
+        return new Promise<{ items: { id: string }[]; total: number }>(
+          (resolve) => {
+            resolveSlowLoad = resolve;
+          },
+        );
+      }
+      const all = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
+      const start = (page - 1) * pageSize;
+      return Promise.resolve({
+        items: all.slice(start, start + pageSize),
+        total: all.length,
+      });
+    });
+
+    let table!: ReturnType<typeof useOperonVxeTable<{ id: string }>>;
+    mount(
+      defineComponent({
+        setup() {
+          const gridRef = ref(null);
+          table = useOperonVxeTable({
+            autoFetch: false,
+            columns: [{ field: 'id', title: 'ID' }],
+            createGridOptions: ({ data }) => ({
+              columns: [
+                { type: 'checkbox', width: 40 },
+                { field: 'id', title: 'ID' },
+              ],
+              data,
+              rowConfig: { keyField: 'id' },
+            }),
+            defaultInfiniteScroll: true,
+            defaultPageSize: 1,
+            fetchPage,
+            gridRef,
+          });
+          return () =>
+            h(OperonVxeGrid, {
+              onCheckboxChange: table.onCheckboxChange,
+              options: table.gridOptions.value as never,
+              ref: gridRef,
+            });
+        },
+      }),
+      {
+        global: {
+          plugins: [{ install: (testApp) => setupOperonVxeTable(testApp) }],
+        },
+      },
+    );
+
+    const slowPromise = table.loadPage();
+    table.selectedRows.value = [{ id: 'a' }];
+    const silentPromise = table.silentRefresh();
+    await flushPromises();
+    resolveSlowLoad({ items: [{ id: 'stale' }], total: 1 });
+    await Promise.all([slowPromise, silentPromise]);
+
+    expect(table.selectedRows.value.map((r) => r.id)).toEqual(['a']);
+
+    await table.loadMore();
+    expect(table.gridOptions.value.data?.map((r) => r.id)).toEqual(['a', 'b']);
+
+    await table.silentRefresh();
+    expect(table.gridOptions.value.data?.map((r) => r.id)).toEqual(['a', 'b']);
   });
 });
