@@ -150,7 +150,7 @@ describe('operonAdminLayout modern flex & shadcn architecture', () => {
     expect(mobileSheet?.querySelector('#test-menu')).toBeTruthy();
   });
 
-  it('updates sidebarWidth on desktop drag resize commit', async () => {
+  it('tracks drag resize via GPU ghost sash without reflowing sidebar width until mouseup', async () => {
     const { width } = mountLayout({
       layout: 'sidebar-nav',
       sidebarDraggable: true,
@@ -168,12 +168,20 @@ describe('operonAdminLayout modern flex & shadcn architecture', () => {
     window.dispatchEvent(new MouseEvent('mousemove', { clientX: 260 }));
     await nextTick();
 
-    const sidebar = document.querySelector('[data-slot="sidebar"]');
-    expect(sidebar?.getAttribute('style')).toContain('--sidebar-width: 260px');
+    const ghostSash = document.querySelector<HTMLElement>(
+      '[data-layout-region="sidebar-ghost-sash"]',
+    );
+    expect(ghostSash?.style.transform).toBe('translate3d(50px, 0, 0)');
+    expect(width.value).toBe(210);
+    expect(document.documentElement.dataset.sidebarResizing).toBe('true');
 
     window.dispatchEvent(new MouseEvent('mouseup'));
     await nextTick();
 
     expect(width.value).toBe(260);
+    expect(
+      document.querySelector('[data-layout-region="sidebar-ghost-sash"]'),
+    ).toBeNull();
+    expect(document.documentElement.dataset.sidebarResizing).toBeUndefined();
   });
 });

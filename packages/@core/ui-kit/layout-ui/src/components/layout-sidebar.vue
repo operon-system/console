@@ -104,10 +104,6 @@ const showDragBar = computed(() => {
   return Boolean(props.draggable && !collapse.value && !props.isMobile);
 });
 
-const effectiveWidth = computed(() => {
-  return dragApi.dragWidth?.value ?? props.width;
-});
-
 function handleUpdateOpenMobile(open: boolean) {
   if (props.isMobile) {
     collapse.value = !open;
@@ -144,7 +140,7 @@ function handleMouseleave() {
 
 function handleDragSidebar(event: MouseEvent) {
   dragApi.startDrag(event, {
-    initialWidth: effectiveWidth.value,
+    initialWidth: props.width,
     maxWidth: props.maxWidth,
     minWidth: props.collapseWidth,
     onCommit: (nextWidth) => emit('update:width', nextWidth),
@@ -160,15 +156,13 @@ onUnmounted(() => {
   <Sidebar
     :collapsible="isMobile ? 'offcanvas' : 'icon'"
     :disable-transition="Boolean(dragApi.isDragging)"
+    :discrete-resize="true"
     :is-mobile="isMobile"
     :open="resolvedOpen"
     :open-mobile="mobileOpen"
     :overlay-expanded="overlayExpanded"
     :theme="theme"
     :variant="variant"
-    :width-override="
-      dragApi.dragWidth?.value ? `${dragApi.dragWidth.value}px` : undefined
-    "
     :z-index="zIndex"
     :container-class="variant === 'inset' ? 'border-r-0 p-2' : 'border-r-0'"
     @mouseenter="handleMouseenter"
@@ -224,6 +218,15 @@ onUnmounted(() => {
       class="absolute inset-y-0 right-0 z-30 w-1.5 cursor-col-resize transition-colors hover:bg-primary/50"
       :class="dragApi.isDragging && 'bg-primary'"
       @mousedown="handleDragSidebar"
+    ></div>
+
+    <div
+      v-if="dragApi.isDragging"
+      data-layout-region="sidebar-ghost-sash"
+      :style="{
+        transform: `translate3d(${dragApi.ghostOffsetX ?? 0}px, 0, 0)`,
+      }"
+      class="pointer-events-none absolute inset-y-0 right-0 z-40 w-0.5 bg-primary will-change-transform"
     ></div>
   </Sidebar>
 </template>

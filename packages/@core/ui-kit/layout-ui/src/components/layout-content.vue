@@ -60,7 +60,10 @@ const style = computed((): CSSProperties => {
 </script>
 
 <template>
-  <main :style="style" class="relative flex min-h-0 min-w-0 flex-col">
+  <main
+    :style="style"
+    class="relative flex min-h-0 min-w-0 flex-col [contain:layout_style]"
+  >
     <div
       v-if="$slots.overlay"
       data-layout-region="content-overlay"

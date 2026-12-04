@@ -1,6 +1,13 @@
 import type { Preferences } from '@operon/preferences';
 
-import { preferences, updatePreferences } from '@operon/preferences';
+import type { LayoutCapabilities } from './layout-capabilities';
+
+import { preferences } from '@operon/preferences';
+
+import {
+  resolveLayoutCapabilities,
+  togglePrimarySidebar,
+} from './layout-capabilities';
 
 export type WidgetZone = 'left' | 'right' | 'sidebar-header';
 
@@ -8,6 +15,113 @@ export interface WidgetZoneEntry {
   slotName: string;
   zone: null | WidgetZone;
 }
+
+interface BuildWidgetConfigOptions {
+  capabilities?: LayoutCapabilities;
+  fallbackSidebarHeaderToLeft?: boolean;
+  isMobile: boolean;
+  prefs?: Preferences;
+  showPreferencesInHeader: boolean;
+}
+
+interface WidgetDefinition {
+  mobileSidebarFallbackToLeft?: boolean;
+  position: (prefs: Preferences) => string | undefined;
+  slotName: string;
+  visibleWhen: (
+    ctx: LayoutCapabilities,
+    prefs: Preferences,
+    options: BuildWidgetConfigOptions,
+  ) => boolean;
+}
+
+const WIDGET_REGISTRY: Record<string, WidgetDefinition> = {
+  logo: {
+    position: (p) => p.widget.logoButtonPosition,
+    slotName: 'logo',
+    visibleWhen: (_ctx, p) => Boolean(p.widget.logo),
+  },
+  sidebarToggle: {
+    position: (p) => p.widget.sidebarToggleButtonPosition,
+    slotName: 'sidebar-toggle',
+    visibleWhen: (ctx, p) =>
+      !ctx.isMobile && ctx.canToggleSidebar && Boolean(p.widget.sidebarToggle),
+  },
+  breadcrumb: {
+    position: (p) => p.widget.breadcrumbButtonPosition,
+    slotName: 'breadcrumb',
+    visibleWhen: (ctx) => ctx.hasBreadcrumb,
+  },
+  globalSearch: {
+    position: (p) => p.widget.globalSearchButtonPosition,
+    slotName: 'global-search',
+    visibleWhen: (_ctx, p) => Boolean(p.widget.globalSearch),
+  },
+  preferences: {
+    position: (p) =>
+      (p.app.preferencesButtonPosition as string) === 'header-left'
+        ? 'header-left'
+        : 'header-right',
+    slotName: 'preferences',
+    visibleWhen: (ctx, _p, opts) =>
+      !ctx.isMobile && opts.showPreferencesInHeader,
+  },
+  themeToggle: {
+    position: (p) => p.widget.themeToggleButtonPosition,
+    slotName: 'theme-toggle',
+    visibleWhen: (ctx, p) => !ctx.isMobile && Boolean(p.widget.themeToggle),
+  },
+  languageToggle: {
+    position: (p) => p.widget.languageToggleButtonPosition,
+    slotName: 'language-toggle',
+    visibleWhen: (ctx, p) => !ctx.isMobile && Boolean(p.widget.languageToggle),
+  },
+  timezone: {
+    position: (p) => p.widget.timezoneButtonPosition,
+    slotName: 'timezone',
+    visibleWhen: (ctx, p) => !ctx.isMobile && Boolean(p.widget.timezone),
+  },
+  fullscreen: {
+    position: (p) => p.widget.fullscreenButtonPosition,
+    slotName: 'fullscreen',
+    visibleWhen: (ctx, p) => !ctx.isMobile && Boolean(p.widget.fullscreen),
+  },
+  refresh: {
+    position: (p) => p.widget.refreshButtonPosition,
+    slotName: 'refresh',
+    visibleWhen: (_ctx, p) => Boolean(p.widget.refresh),
+  },
+  notification: {
+    position: (p) => p.widget.notificationButtonPosition,
+    slotName: 'notification',
+    visibleWhen: (_ctx, p) => Boolean(p.widget.notification),
+  },
+  lockScreenBtn: {
+    position: (p) => p.widget.lockScreenButtonPosition,
+    slotName: 'lock-screen-btn',
+    visibleWhen: (ctx, p) => !ctx.isMobile && Boolean(p.widget.lockScreen),
+  },
+  logoutBtn: {
+    position: (p) => p.widget.logoutButtonPosition,
+    slotName: 'logout-btn',
+    visibleWhen: (ctx) => !ctx.isMobile,
+  },
+  userDropdown: {
+    position: (p) => p.widget.userDropdownButtonPosition,
+    slotName: 'user-dropdown',
+    visibleWhen: () => true,
+  },
+  workspaceSelector: {
+    position: (p) => p.widget.workspaceSelectorButtonPosition,
+    slotName: 'workspace-selector',
+    visibleWhen: () => true,
+  },
+  daemonStatus: {
+    position: (p) => p.widget.daemonStatusButtonPosition,
+    slotName: 'daemon-status',
+    visibleWhen: () => true,
+  },
+};
 
 /**
  * Normalize a widget position string into a layout zone.
@@ -25,117 +139,42 @@ export function resolveWidgetZone(
 }
 
 /**
- * Build zone configuration for every ordered layout widget from preferences.
+ * Build zone configuration declaratively from LayoutCapabilities and Preferences.
  */
-export function buildWidgetConfigMap(options: {
-  fallbackSidebarHeaderToLeft?: boolean;
-  isMobile: boolean;
-  prefs?: Preferences;
-  showPreferencesInHeader: boolean;
-}): Record<string, WidgetZoneEntry> {
+export function buildWidgetConfigMap(
+  options: BuildWidgetConfigOptions,
+): Record<string, WidgetZoneEntry> {
   const {
+    capabilities,
     fallbackSidebarHeaderToLeft = false,
     isMobile,
     prefs = preferences,
-    showPreferencesInHeader,
   } = options;
-  const resolveZone = (pos?: string) =>
-    resolveWidgetZone(pos, fallbackSidebarHeaderToLeft);
-  const prefZone = showPreferencesInHeader
-    ? resolveZone(
-        (prefs.app.preferencesButtonPosition as string) === 'header-left'
-          ? 'header-left'
-          : 'header-right',
-      )
-    : null;
 
-  return {
-    logo: {
-      slotName: 'logo',
-      zone: prefs.widget.logo
-        ? resolveZone(prefs.widget.logoButtonPosition)
+  const ctx =
+    capabilities ??
+    resolveLayoutCapabilities({
+      ...prefs,
+      app: { ...prefs.app, isMobile },
+    });
+
+  const result: Record<string, WidgetZoneEntry> = {};
+
+  for (const [key, def] of Object.entries(WIDGET_REGISTRY)) {
+    const visible = def.visibleWhen(ctx, prefs, options);
+    const shouldFallbackLeft =
+      fallbackSidebarHeaderToLeft ||
+      (ctx.isMobile && Boolean(def.mobileSidebarFallbackToLeft));
+
+    result[key] = {
+      slotName: def.slotName,
+      zone: visible
+        ? resolveWidgetZone(def.position(prefs), shouldFallbackLeft)
         : null,
-    },
-    sidebarToggle: {
-      slotName: 'sidebar-toggle',
-      zone:
-        !isMobile && prefs.widget.sidebarToggle
-          ? resolveZone(prefs.widget.sidebarToggleButtonPosition)
-          : null,
-    },
-    breadcrumb: {
-      slotName: 'breadcrumb',
-      zone: resolveZone(prefs.widget.breadcrumbButtonPosition),
-    },
-    globalSearch: {
-      slotName: 'global-search',
-      zone: prefs.widget.globalSearch
-        ? resolveZone(prefs.widget.globalSearchButtonPosition)
-        : null,
-    },
-    preferences: {
-      slotName: 'preferences',
-      zone: prefZone,
-    },
-    themeToggle: {
-      slotName: 'theme-toggle',
-      zone: prefs.widget.themeToggle
-        ? resolveZone(prefs.widget.themeToggleButtonPosition)
-        : null,
-    },
-    languageToggle: {
-      slotName: 'language-toggle',
-      zone: prefs.widget.languageToggle
-        ? resolveZone(prefs.widget.languageToggleButtonPosition)
-        : null,
-    },
-    timezone: {
-      slotName: 'timezone',
-      zone: prefs.widget.timezone
-        ? resolveZone(prefs.widget.timezoneButtonPosition)
-        : null,
-    },
-    fullscreen: {
-      slotName: 'fullscreen',
-      zone: prefs.widget.fullscreen
-        ? resolveZone(prefs.widget.fullscreenButtonPosition)
-        : null,
-    },
-    refresh: {
-      slotName: 'refresh',
-      zone: prefs.widget.refresh
-        ? resolveZone(prefs.widget.refreshButtonPosition)
-        : null,
-    },
-    notification: {
-      slotName: 'notification',
-      zone: prefs.widget.notification
-        ? resolveZone(prefs.widget.notificationButtonPosition)
-        : null,
-    },
-    lockScreenBtn: {
-      slotName: 'lock-screen-btn',
-      zone: prefs.widget.lockScreen
-        ? resolveZone(prefs.widget.lockScreenButtonPosition)
-        : null,
-    },
-    logoutBtn: {
-      slotName: 'logout-btn',
-      zone: resolveZone(prefs.widget.logoutButtonPosition),
-    },
-    userDropdown: {
-      slotName: 'user-dropdown',
-      zone: resolveZone(prefs.widget.userDropdownButtonPosition),
-    },
-    workspaceSelector: {
-      slotName: 'workspace-selector',
-      zone: resolveZone(prefs.widget.workspaceSelectorButtonPosition),
-    },
-    daemonStatus: {
-      slotName: 'daemon-status',
-      zone: resolveZone(prefs.widget.daemonStatusButtonPosition),
-    },
-  };
+    };
+  }
+
+  return result;
 }
 
 /**
@@ -167,13 +206,4 @@ export function openGlobalSearchCommand() {
   );
 }
 
-/**
- * Toggle sidebar visibility in preferences.
- */
-export function toggleSidebarHidden() {
-  updatePreferences({
-    sidebar: {
-      hidden: !preferences.sidebar.hidden,
-    },
-  });
-}
+export { togglePrimarySidebar as toggleSidebarHidden };

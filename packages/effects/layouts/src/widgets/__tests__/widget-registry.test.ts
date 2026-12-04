@@ -12,6 +12,7 @@ import {
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { resolveLayoutCapabilities } from '../../basic/layout-capabilities';
 import {
   buildWidgetConfigMap,
   resolveWidgetZone,
@@ -176,5 +177,51 @@ describe('widget registry schema contract', () => {
 
     app.unmount();
     host.remove();
+  });
+
+  it('hides sidebarToggle declaratively in horizontal header-nav and full-content modes via capabilities', () => {
+    const sidebarModes = [
+      'sidebar-nav',
+      'header-sidebar-nav',
+      'mixed-nav',
+    ] as const;
+
+    for (const mode of sidebarModes) {
+      updatePreferences({
+        app: { isMobile: false, layout: mode },
+        sidebar: { enable: true },
+        widget: {
+          sidebarToggle: true,
+          sidebarToggleButtonPosition: 'sidebar-header',
+        },
+      });
+      const caps = resolveLayoutCapabilities(preferences);
+      const zoneMap = buildWidgetConfigMap({
+        capabilities: caps,
+        isMobile: false,
+        showPreferencesInHeader: true,
+      });
+      expect(caps.canToggleSidebar).toBe(true);
+      expect(zoneMap.sidebarToggle?.zone).toBe('sidebar-header');
+    }
+
+    for (const noSidebarMode of ['header-nav', 'full-content'] as const) {
+      updatePreferences({
+        app: { isMobile: false, layout: noSidebarMode },
+        sidebar: { enable: true },
+        widget: {
+          sidebarToggle: true,
+          sidebarToggleButtonPosition: 'sidebar-header',
+        },
+      });
+      const caps = resolveLayoutCapabilities(preferences);
+      const zoneMap = buildWidgetConfigMap({
+        capabilities: caps,
+        isMobile: false,
+        showPreferencesInHeader: true,
+      });
+      expect(caps.canToggleSidebar).toBe(false);
+      expect(zoneMap.sidebarToggle?.zone).toBeNull();
+    }
   });
 });

@@ -36,6 +36,11 @@ import { Copyright } from './copyright';
 import { LayoutFooter } from './footer';
 import { LayoutHeader } from './header';
 import HeaderWidget from './header/header-widget.vue';
+import {
+  provideLayoutCapabilities,
+  togglePrimarySidebar,
+  useLayoutCapabilities,
+} from './layout-capabilities';
 import { LayoutMenu, useMixedMenu } from './menu';
 import { LayoutTabbar } from './tabbar';
 import { useLayoutScroll } from './use-layout-scroll';
@@ -43,7 +48,6 @@ import {
   buildOrderedZoneSlots,
   buildWidgetConfigMap,
   openGlobalSearchCommand,
-  toggleSidebarHidden,
 } from './widget-zones';
 
 defineOptions({ name: 'BasicLayout' });
@@ -74,7 +78,6 @@ const {
   isHeaderNav,
   isMixedNav,
   isMobile,
-  isSideMode,
   layout,
   preferencesButtonPosition,
   theme,
@@ -159,23 +162,22 @@ watch(i18n.global.locale, refreshAll, { flush: 'post' });
 // Refresh page when timezone updates
 watch(() => timezoneStore.timezone, refreshAll, { flush: 'post' });
 
-const isSidebarRendered = computed(
-  () =>
-    !isMobile.value &&
-    isSideMode.value &&
-    sidebarVisible.value &&
-    !preferences.sidebar.hidden,
-);
+const layoutCapabilities = useLayoutCapabilities(sidebarVisible);
+provideLayoutCapabilities(layoutCapabilities);
 
-const sidebarHeaderSlots = computed(() => {
-  const configMap = buildWidgetConfigMap({
+const widgetConfigMap = computed(() =>
+  buildWidgetConfigMap({
+    capabilities: layoutCapabilities.value,
     fallbackSidebarHeaderToLeft: false,
     isMobile: isMobile.value,
     showPreferencesInHeader: preferencesButtonPosition.value.header,
-  });
+  }),
+);
+
+const sidebarHeaderSlots = computed(() => {
   return buildOrderedZoneSlots(
     preferences.widget.order,
-    configMap,
+    widgetConfigMap.value,
     'sidebar-header',
   );
 });
@@ -262,7 +264,7 @@ const headerSlots = computed(() => {
             :global-search-shortcut-key="globalSearchShortcutKey"
             @open-global-search="openGlobalSearchCommand"
             @toggle-fullscreen="toggleFullscreen"
-            @toggle-sidebar="toggleSidebarHidden"
+            @toggle-sidebar="togglePrimarySidebar"
             @refresh="refreshAll"
           />
         </template>
@@ -273,9 +275,9 @@ const headerSlots = computed(() => {
     <template #header>
       <LayoutHeader
         :avatar="avatar"
-        :sidebar-rendered="isSidebarRendered"
         :theme="theme"
         :text="text"
+        :widget-config-map="widgetConfigMap"
         @clear-preferences-and-logout="clearPreferencesAndLogout"
         @logout="handleLogout"
       >

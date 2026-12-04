@@ -22,6 +22,8 @@ interface SidebarProps {
   containerClass?: HTMLAttributes['class'];
   /** Disable width transitions (e.g. while pointer-dragging resize rail). */
   disableTransition?: boolean;
+  /** Snap sidebar gap width in 1 frame without animating content reflow. */
+  discreteResize?: boolean;
   isMobile?: boolean;
   open?: boolean;
   openMobile?: boolean;
@@ -40,6 +42,7 @@ defineOptions({
 const props = withDefaults(defineProps<SidebarProps>(), {
   collapsible: 'offcanvas',
   disableTransition: false,
+  discreteResize: false,
   isMobile: undefined,
   open: undefined,
   openMobile: undefined,
@@ -162,8 +165,10 @@ const containerWidthClass = computed(() => {
       data-slot="sidebar-gap"
       :class="
         cn(
-          'relative h-full w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-linear',
-          disableTransition && 'transition-none',
+          'relative h-full w-(--sidebar-width) bg-transparent',
+          !discreteResize && !disableTransition
+            ? 'transition-[width] duration-200 ease-linear'
+            : 'transition-none',
           'group-data-[side=right]:rotate-180',
           gapWidthClass,
         )
@@ -175,8 +180,10 @@ const containerWidthClass = computed(() => {
       data-slot="sidebar-container"
       :class="
         cn(
-          'absolute inset-y-0 z-20 flex h-full w-(--sidebar-width) flex-col transition-[left,right,width] duration-200 ease-linear',
-          disableTransition && 'transition-none',
+          'absolute inset-y-0 z-20 flex h-full w-(--sidebar-width) flex-col [contain:layout_style]',
+          (!discreteResize || overlayExpanded) && !disableTransition
+            ? 'transition-[left,right,width] duration-200 ease-linear'
+            : 'transition-none',
           side === 'left'
             ? 'left-0 group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]'
             : 'right-0 group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]',

@@ -8,11 +8,13 @@ interface UseSidebarDragOptions {
 }
 
 /**
- * Tracks horizontal drag resizing for desktop sidebars using CSS variable width updates.
+ * Tracks horizontal drag resizing for desktop sidebars using a GPU-composited
+ * ghost sash (translate3d) and commits width once on pointer release to avoid
+ * continuous Flexbox/DataGrid layout reflow during dragging.
  */
 export function useSidebarDrag() {
   const isDragging = ref(false);
-  const dragWidth = ref<null | number>(null);
+  const ghostOffsetX = ref(0);
   let cleanup: (() => void) | null = null;
 
   function endDrag() {
@@ -30,7 +32,8 @@ export function useSidebarDrag() {
     const prevUserSelect = document.body.style.userSelect;
 
     isDragging.value = true;
-    dragWidth.value = initialWidth;
+    ghostOffsetX.value = 0;
+    document.documentElement.dataset.sidebarResizing = 'true';
     document.body.style.cursor = 'col-resize';
     document.body.style.userSelect = 'none';
 
@@ -39,7 +42,7 @@ export function useSidebarDrag() {
 
     const onMove = (moveEvent: MouseEvent) => {
       currentWidth = clamp(initialWidth + (moveEvent.clientX - startX));
-      dragWidth.value = currentWidth;
+      ghostOffsetX.value = currentWidth - initialWidth;
     };
 
     const onUp = () => {
@@ -54,17 +57,20 @@ export function useSidebarDrag() {
     cleanup = () => {
       window.removeEventListener('mousemove', onMove);
       window.removeEventListener('mouseup', onUp);
+      delete document.documentElement.dataset.sidebarResizing;
       document.body.style.cursor = prevCursor;
       document.body.style.userSelect = prevUserSelect;
       isDragging.value = false;
-      dragWidth.value = null;
+      ghostOffsetX.value = 0;
       cleanup = null;
     };
   }
 
   return {
-    dragWidth,
     endDrag,
+    get ghostOffsetX() {
+      return ghostOffsetX.value;
+    },
     get isDragging() {
       return isDragging.value;
     },

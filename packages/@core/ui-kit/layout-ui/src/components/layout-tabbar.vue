@@ -23,7 +23,7 @@ const style = computed((): CSSProperties => {
   <section
     data-layout-region="tabbar"
     :style="style"
-    class="flex w-full shrink-0 border-b border-border bg-background transition-colors"
+    class="flex w-full shrink-0 border-b border-border bg-background transition-colors [contain:layout_style]"
   >
     <slot></slot>
   </section>

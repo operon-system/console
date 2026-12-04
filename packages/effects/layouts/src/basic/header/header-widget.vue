@@ -25,6 +25,7 @@ import {
   ThemeToggle,
   TimezoneButton,
 } from '../../widgets';
+import { useInjectedLayoutCapabilities } from '../layout-capabilities';
 
 defineProps<{
   globalSearchShortcutKey?: boolean;
@@ -43,6 +44,10 @@ defineEmits<{
 
 const router = useRouter();
 const { isDark } = usePreferences();
+const capabilities = useInjectedLayoutCapabilities();
+const isSidebarClosed = computed(
+  () => capabilities.value.isSidebarCollapsed || preferences.sidebar.hidden,
+);
 const logoTheme = computed(() =>
   isDark.value || preferences.theme.semiDarkHeader ? 'dark' : 'light',
 );
@@ -70,10 +75,10 @@ const logoTheme = computed(() =>
     data-layout-action="toggle-sidebar"
     :title="$t('preferences.widget.sidebarToggle')"
     :aria-label="$t('preferences.widget.sidebarToggle')"
-    :aria-pressed="!preferences.sidebar.hidden"
+    :aria-pressed="!isSidebarClosed"
     @click="$emit('toggleSidebar')"
   >
-    <PanelLeftOpen v-if="preferences.sidebar.hidden" class="size-5" />
+    <PanelLeftOpen v-if="isSidebarClosed" class="size-5" />
     <PanelLeft v-else class="size-5" />
   </Button>
 

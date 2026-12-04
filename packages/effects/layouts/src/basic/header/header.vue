@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { WidgetZoneEntry } from '../widget-zones';
+
 import { computed, onMounted, onUnmounted, ref, useSlots } from 'vue';
 
 import { useRefresh } from '@operon/hooks';
@@ -10,10 +12,13 @@ import { useFullscreen, useMagicKeys, whenever } from '@vueuse/core';
 import { LockScreenModal } from '../../widgets';
 import LogoutConfirmation from '../../widgets/logout-confirmation.vue';
 import {
+  togglePrimarySidebar,
+  useInjectedLayoutCapabilities,
+} from '../layout-capabilities';
+import {
   buildOrderedZoneSlots,
   buildWidgetConfigMap,
   openGlobalSearchCommand,
-  toggleSidebarHidden,
 } from '../widget-zones';
 import HeaderWidget from './header-widget.vue';
 
@@ -23,17 +28,17 @@ interface Props {
    */
   avatar?: string;
   /**
-   * Whether the desktop sidebar is currently visible
-   */
-  sidebarRendered?: boolean;
-  /**
-   * Logo theme
+   * Theme
    */
   theme?: string;
   /**
    * User text
    */
   text?: string;
+  /**
+   * Pre-computed widget zone registry map from layout shell
+   */
+  widgetConfigMap?: Record<string, WidgetZoneEntry>;
 }
 
 defineOptions({
@@ -42,9 +47,9 @@ defineOptions({
 
 const props = withDefaults(defineProps<Props>(), {
   avatar: '',
-  sidebarRendered: true,
   theme: 'light',
   text: '',
+  widgetConfigMap: undefined,
 });
 
 const emit = defineEmits<{
@@ -143,19 +148,24 @@ if (logoutKey) {
 
 type SlotItem = { index: number; name: string };
 
-const widgetConfigMap = computed(() =>
-  buildWidgetConfigMap({
-    fallbackSidebarHeaderToLeft: false,
-    isMobile: isMobile.value,
-    showPreferencesInHeader: preferencesButtonPosition.value.header,
-  }),
+const layoutCapabilities = useInjectedLayoutCapabilities();
+
+const resolvedWidgetConfigMap = computed(
+  () =>
+    props.widgetConfigMap ??
+    buildWidgetConfigMap({
+      capabilities: layoutCapabilities.value,
+      fallbackSidebarHeaderToLeft: false,
+      isMobile: isMobile.value,
+      showPreferencesInHeader: preferencesButtonPosition.value.header,
+    }),
 );
 
 function buildZoneSlots(targetZone: 'left' | 'right'): SlotItem[] {
   const prefix = targetZone === 'left' ? 'header-left' : 'header-right';
   const list: SlotItem[] = buildOrderedZoneSlots(
     preferences.widget.order,
-    widgetConfigMap.value,
+    resolvedWidgetConfigMap.value,
     targetZone,
   ).map((name, idx) => ({
     index: REFERENCE_VALUE + idx,
@@ -230,7 +240,7 @@ onUnmounted(() => {
           @open-lock="handleOpenLock"
           @logout="handleLogout"
           @refresh="refresh"
-          @toggle-sidebar="toggleSidebarHidden"
+          @toggle-sidebar="togglePrimarySidebar"
         />
       </slot>
     </template>
@@ -262,7 +272,7 @@ onUnmounted(() => {
           @open-lock="handleOpenLock"
           @logout="handleLogout"
           @refresh="refresh"
-          @toggle-sidebar="toggleSidebarHidden"
+          @toggle-sidebar="togglePrimarySidebar"
         />
       </slot>
     </template>

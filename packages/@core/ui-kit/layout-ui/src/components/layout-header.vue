@@ -59,7 +59,7 @@ const style = computed((): CSSProperties => {
     :class="
       cn(
         theme,
-        'flex w-full shrink-0 items-center gap-2 bg-header transition-colors duration-200',
+        'flex w-full shrink-0 items-center gap-2 bg-header transition-colors duration-200 [contain:layout_style]',
         bordered && 'border-b border-border',
         isMobile ? 'px-2' : 'px-3',
       )

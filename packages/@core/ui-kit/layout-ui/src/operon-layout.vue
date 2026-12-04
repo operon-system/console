@@ -343,6 +343,7 @@ const insetFramedClasses = computed(() => {
 
 <style scoped>
 .operon-layout-scroll {
+  scrollbar-gutter: stable;
   scrollbar-color: hsl(var(--border)) transparent;
   scrollbar-width: thin;
 }
