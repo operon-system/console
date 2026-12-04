@@ -1,38 +1,56 @@
 <script lang="ts" setup>
+import type { Component } from 'vue';
+
 import type { NotificationItem } from './types';
 
-import { Bell, CircleCheckBig, CircleX, MailCheck } from '@operon/icons';
+import { computed } from 'vue';
+
+import {
+  Bell,
+  BellOff,
+  CheckCheck,
+  ChevronDown,
+  CircleCheckBig,
+  CircleX,
+  Info,
+  ListX,
+  TriangleAlert,
+  X,
+} from '@operon/icons';
 import { $t } from '@operon/locales';
 
 import {
+  Badge,
   Button,
-  Empty,
-  EmptyHeader,
-  EmptyTitle,
   Popover,
   PopoverContent,
   PopoverTrigger,
   ScrollArea,
-  Separator,
 } from '@operon-core/shadcn-ui';
 
 import { useToggle } from '@vueuse/core';
 
 defineOptions({ name: 'NotificationPopup' });
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
+    /** Silence automatic popup toasts while retaining inbox history */
+    doNotDisturb?: boolean;
     /** Show dot indicator */
     dot?: boolean;
     /** Notification list */
     notifications?: NotificationItem[];
     /** Show footer View all button when a handler exists */
     showViewAll?: boolean;
+    /** Preferred popover placement relative to trigger */
+    side?: 'bottom' | 'left' | 'right' | 'top';
   }>(),
   {
+    doNotDisturb: false,
     dot: false,
     notifications: () => [],
     showViewAll: false,
+    side: 'bottom',
   },
 );
 
@@ -42,28 +60,50 @@ const emit = defineEmits<{
   onClick: [NotificationItem];
   read: [NotificationItem];
   remove: [NotificationItem];
+  'update:doNotDisturb': [boolean];
   viewAll: [];
 }>();
 
 const [open, toggle] = useToggle();
 
+const unreadCount = computed(
+  () => props.notifications.filter((item) => !item.isRead).length,
+);
+
 const close = () => {
   open.value = false;
 };
 
-function severityDotClass(severity?: string): string {
+function resolveSeverityIcon(severity?: string): Component {
   switch (severity) {
     case 'error': {
-      return 'bg-destructive';
+      return CircleX;
     }
     case 'success': {
-      return 'bg-success';
+      return CircleCheckBig;
     }
     case 'warning': {
-      return 'bg-warning';
+      return TriangleAlert;
     }
     default: {
-      return 'bg-primary';
+      return Info;
+    }
+  }
+}
+
+function resolveSeverityIconClass(severity?: string): string {
+  switch (severity) {
+    case 'error': {
+      return 'text-destructive';
+    }
+    case 'success': {
+      return 'text-success';
+    }
+    case 'warning': {
+      return 'text-warning';
+    }
+    default: {
+      return 'text-primary';
     }
   }
 }
@@ -100,141 +140,215 @@ defineExpose({ toggle });
             variant="ghost"
             size="icon"
             class="bell-button relative"
-            :title="$t('ui.widgets.notifications')"
+            :title="
+              doNotDisturb
+                ? $t('ui.widgets.doNotDisturb')
+                : $t('ui.widgets.notifications')
+            "
             :aria-label="$t('ui.widgets.notifications')"
           >
             <span
-              v-if="dot"
-              class="absolute right-0.5 top-0.5 size-2 rounded-full bg-primary"
+              v-if="dot && !doNotDisturb"
+              class="bg-primary absolute top-0.5 right-0.5 size-2 rounded-full"
               aria-hidden="true"
             ></span>
-            <Bell />
+            <BellOff v-if="doNotDisturb" />
+            <Bell v-else />
           </Button>
         </slot>
       </PopoverTrigger>
       <PopoverContent
         align="end"
+        :side="side"
         :side-offset="8"
-        class="w-96 max-w-[calc(100vw-1rem)] p-0"
+        class="border-border/80 bg-popover w-[410px] max-w-[calc(100vw-1rem)] overflow-hidden p-0 shadow-xl"
         :aria-label="$t('ui.widgets.notifications')"
       >
-        <div class="flex items-center justify-between gap-2 px-4 py-2.5">
-          <h2 class="text-sm font-semibold">
-            {{ $t('ui.widgets.notifications') }}
-          </h2>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            :disabled="!notifications.length"
-            :title="$t('ui.widgets.markAllAsRead')"
-            :aria-label="$t('ui.widgets.markAllAsRead')"
-            @click="handleMakeAll"
-          >
-            <MailCheck />
-          </Button>
-        </div>
-        <Separator />
-        <ScrollArea
-          v-if="notifications.length"
-          class="max-h-[min(24rem,55vh)] [&_[data-slot=scroll-area-viewport]]:max-h-[inherit]"
+        <!-- VS Code Notification Center Header -->
+        <div
+          data-testid="notification-header"
+          class="bg-muted/35 flex h-9 items-center justify-between gap-2 px-3"
         >
-          <ul class="flex w-full flex-col">
-            <li
-              v-for="(item, index) in notifications"
-              :key="item.id ?? item.title"
+          <div class="flex min-w-0 items-center gap-1.5">
+            <h2
+              class="text-foreground/90 truncate text-[11px] font-semibold tracking-wider uppercase"
             >
-              <Separator v-if="index > 0" />
-              <div
-                class="flex items-start gap-2 px-4 py-3 transition-colors hover:bg-accent/50"
-              >
-                <slot name="content" :item="item">
+              {{
+                notifications.length > 0
+                  ? $t('ui.widgets.notifications')
+                  : $t('ui.widgets.noNewNotifications')
+              }}
+            </h2>
+            <Badge
+              v-if="unreadCount > 0"
+              variant="secondary"
+              class="h-4 px-1.5 text-[10px] tabular-nums"
+            >
+              {{ unreadCount }}
+            </Badge>
+          </div>
+
+          <div class="flex shrink-0 items-center gap-0.5">
+            <Button
+              data-testid="notification-clear-all"
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              :disabled="!notifications.length"
+              :title="$t('ui.widgets.clearNotifications')"
+              :aria-label="$t('ui.widgets.clearNotifications')"
+              @click="handleClear"
+            >
+              <ListX />
+            </Button>
+            <Button
+              data-testid="notification-mark-all"
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              :disabled="unreadCount === 0"
+              :title="$t('ui.widgets.markAllAsRead')"
+              :aria-label="$t('ui.widgets.markAllAsRead')"
+              @click="handleMakeAll"
+            >
+              <CheckCheck />
+            </Button>
+            <Button
+              data-testid="notification-dnd-btn"
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              :aria-pressed="doNotDisturb"
+              :class="
+                doNotDisturb && 'bg-primary/15 text-primary hover:bg-primary/20'
+              "
+              :title="$t('ui.widgets.doNotDisturb')"
+              :aria-label="$t('ui.widgets.doNotDisturb')"
+              @click="emit('update:doNotDisturb', !doNotDisturb)"
+            >
+              <BellOff v-if="doNotDisturb" />
+              <Bell v-else />
+            </Button>
+            <Button
+              data-testid="notification-close-btn"
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              :title="$t('common.close')"
+              :aria-label="$t('common.close')"
+              @click="close"
+            >
+              <ChevronDown />
+            </Button>
+          </div>
+        </div>
+
+        <!-- Notification List -->
+        <ScrollArea
+          v-if="notifications.length > 0"
+          class="border-border/70 max-h-[min(22rem,55vh)] border-t [&_[data-slot=scroll-area-viewport]]:max-h-[inherit]"
+        >
+          <ul class="divide-border/60 flex w-full flex-col divide-y">
+            <li
+              v-for="item in notifications"
+              :key="item.id ?? item.title"
+              class="group hover:bg-accent/55 relative transition-colors"
+              :class="
+                !item.isRead && 'border-l-primary bg-primary/[0.04] border-l-2'
+              "
+            >
+              <slot name="content" :item="item">
+                <div class="flex items-start gap-2.5 px-3 py-2.5">
+                  <component
+                    :is="resolveSeverityIcon(item.severity)"
+                    class="mt-0.5 size-4 shrink-0"
+                    :class="resolveSeverityIconClass(item.severity)"
+                    aria-hidden="true"
+                  />
+
                   <button
                     type="button"
-                    class="flex min-w-0 flex-1 cursor-pointer flex-col items-start gap-1 rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    class="focus-visible:ring-ring flex min-w-0 flex-1 cursor-pointer flex-col items-start gap-0.5 rounded-xs text-left focus-visible:ring-1 focus-visible:outline-none"
                     @click="handleItemClick(item)"
                   >
                     <span
-                      class="flex w-full items-start gap-2 text-sm leading-snug font-medium text-foreground"
+                      class="text-foreground text-xs leading-snug break-words"
+                      :class="!item.isRead ? 'font-medium' : 'font-normal'"
                     >
-                      <span
-                        v-if="!item.isRead"
-                        class="mt-1.5 size-2 shrink-0 rounded-full"
-                        :class="severityDotClass(item.severity)"
-                        aria-hidden="true"
-                      ></span>
-                      <span class="line-clamp-2 min-w-0 flex-1">{{
-                        item.title
-                      }}</span>
+                      {{ item.title }}
                     </span>
                     <span
                       v-if="item.message"
-                      class="line-clamp-2 text-xs leading-relaxed text-muted-foreground"
+                      class="text-muted-foreground line-clamp-3 text-xs leading-relaxed break-words"
                     >
                       {{ item.message }}
                     </span>
-                    <span
-                      v-if="item.date"
-                      class="text-xs text-muted-foreground/80 tabular-nums"
-                    >
-                      {{ item.date }}
-                    </span>
                   </button>
-                  <div class="-mt-1 flex shrink-0 items-center gap-1">
+
+                  <div class="-mt-0.5 -mr-1 flex shrink-0 items-center gap-0.5">
                     <slot name="action" :item="item">
                       <slot name="action-prepend" :item="item"></slot>
                       <Button
                         v-if="!item.isRead"
                         type="button"
                         variant="ghost"
-                        size="icon-sm"
+                        size="icon-xs"
                         :title="$t('ui.widgets.markAllAsRead')"
                         :aria-label="$t('ui.widgets.markAllAsRead')"
-                        @click="emit('read', item)"
+                        @click.stop="emit('read', item)"
                       >
-                        <CircleCheckBig />
+                        <CheckCheck />
                       </Button>
                       <Button
-                        v-else
                         type="button"
                         variant="ghost"
-                        size="icon-sm"
+                        size="icon-xs"
                         :title="$t('common.delete')"
                         :aria-label="$t('common.delete')"
-                        @click="emit('remove', item)"
+                        @click.stop="emit('remove', item)"
                       >
-                        <CircleX />
+                        <X />
                       </Button>
                       <slot name="action-append" :item="item"></slot>
                     </slot>
                   </div>
-                </slot>
-              </div>
+                </div>
+
+                <div
+                  v-if="item.date || item.source || item.link"
+                  class="flex items-center justify-between gap-2 pr-3 pb-2.5 pl-9.5"
+                >
+                  <span
+                    class="text-muted-foreground truncate text-[11px] tabular-nums"
+                  >
+                    {{
+                      item.source
+                        ? `${item.source}${item.date ? ` · ${item.date}` : ''}`
+                        : item.date
+                    }}
+                  </span>
+                  <Button
+                    v-if="item.link"
+                    type="button"
+                    size="xs"
+                    @click.stop="handleItemClick(item)"
+                  >
+                    {{ item.actionLabel || $t('ui.widgets.openNotification') }}
+                  </Button>
+                </div>
+              </slot>
             </li>
           </ul>
         </ScrollArea>
-        <Empty v-else class="py-8">
-          <EmptyHeader>
-            <EmptyTitle>{{ $t('common.noData') }}</EmptyTitle>
-          </EmptyHeader>
-        </Empty>
-        <Separator />
-        <div class="flex items-center justify-between gap-2 px-4 py-2.5">
+
+        <div
+          v-if="showViewAll && notifications.length > 0"
+          class="border-border/70 flex items-center justify-end border-t px-3 py-1.5"
+        >
           <Button
             type="button"
-            size="sm"
+            size="xs"
             variant="ghost"
-            class="-ml-3"
-            :disabled="!notifications.length"
-            @click="handleClear"
-          >
-            {{ $t('ui.widgets.clearNotifications') }}
-          </Button>
-          <Button
-            v-if="showViewAll"
-            type="button"
-            size="sm"
-            variant="outline"
             @click="handleViewAll"
           >
             {{ $t('ui.widgets.viewAll') }}

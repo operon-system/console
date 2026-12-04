@@ -19,7 +19,30 @@ import {
 import { getNotificationPlatform } from '#/utils/platform';
 
 const STORAGE_KEY = 'operon-notifications';
+const DND_STORAGE_KEY = 'operon-notifications-dnd';
 const MAX_STORED_NOTIFICATIONS = 50;
+
+function loadDoNotDisturb(): boolean {
+  try {
+    return (
+      typeof localStorage !== 'undefined' &&
+      localStorage.getItem(DND_STORAGE_KEY) === 'true'
+    );
+  } catch {
+    return false;
+  }
+}
+
+function saveDoNotDisturb(value: boolean): void {
+  try {
+    if (typeof localStorage === 'undefined') {
+      return;
+    }
+    localStorage.setItem(DND_STORAGE_KEY, String(value));
+  } catch {
+    // Ignore storage quota or restricted context errors
+  }
+}
 
 function loadStoredNotifications(): NotificationItem[] {
   try {
@@ -100,6 +123,7 @@ function dispatchToast(
 
 export const useNotificationStore = defineStore('shell-notification', () => {
   const items = ref<NotificationItem[]>(loadStoredNotifications());
+  const doNotDisturb = ref<boolean>(loadDoNotDisturb());
 
   const unreadCount = computed(
     () => items.value.filter((item) => !item.isRead).length,
@@ -139,11 +163,11 @@ export const useNotificationStore = defineStore('shell-notification', () => {
       persist();
     }
 
-    if (channels.includes('toast')) {
+    if (channels.includes('toast') && !doNotDisturb.value) {
       dispatchToast(severity, payload.title, payload.body);
     }
 
-    if (channels.includes('native')) {
+    if (channels.includes('native') && !doNotDisturb.value) {
       await sendDesktopNotification({
         badge: payload.badge,
         body: payload.body,
@@ -202,6 +226,11 @@ export const useNotificationStore = defineStore('shell-notification', () => {
     return requestNotificationPermission();
   }
 
+  function setDoNotDisturb(value: boolean) {
+    doNotDisturb.value = value;
+    saveDoNotDisturb(value);
+  }
+
   function $reset() {
     items.value = [];
     persist();
@@ -210,6 +239,7 @@ export const useNotificationStore = defineStore('shell-notification', () => {
   return {
     $reset,
     clear,
+    doNotDisturb,
     getPermission,
     hasUnread,
     items,
@@ -219,6 +249,7 @@ export const useNotificationStore = defineStore('shell-notification', () => {
     push,
     remove,
     requestPermission,
+    setDoNotDisturb,
     unreadCount,
   };
 });

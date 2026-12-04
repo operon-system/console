@@ -29,7 +29,7 @@ import {
   WorkbenchShell,
 } from '@operon-core/vscode-layout';
 
-import { Bell } from '@lucide/vue';
+import { Bell, BellOff } from '@lucide/vue';
 
 import { isTauriEnvironment } from '#/adapter/desktop';
 import BackgroundTasksSheet from '#/components/common/background-tasks-sheet.vue';
@@ -256,13 +256,16 @@ async function handleInstallUpdate() {
       <StatusBarPart>
         <template #right-append>
           <Notification
+            side="top"
             :dot="showDot"
+            :do-not-disturb="notificationStore.doNotDisturb"
             :notifications="notifications"
             @clear="notificationStore.clear()"
             @make-all="notificationStore.markAllRead()"
             @on-click="handleNoticeClick"
             @read="(item) => item.id && notificationStore.markRead(item.id)"
             @remove="(item) => item.id && notificationStore.remove(item.id)"
+            @update:do-not-disturb="notificationStore.setDoNotDisturb($event)"
           >
             <template #trigger>
               <Button
@@ -270,12 +273,17 @@ async function handleInstallUpdate() {
                 variant="ghost"
                 size="icon-xs"
                 class="relative text-muted-foreground hover:text-foreground"
-                :title="$t('ui.widgets.notifications')"
+                :title="
+                  notificationStore.doNotDisturb
+                    ? $t('ui.widgets.doNotDisturb')
+                    : $t('ui.widgets.notifications')
+                "
                 :aria-label="$t('ui.widgets.notifications')"
               >
-                <Bell />
+                <BellOff v-if="notificationStore.doNotDisturb" />
+                <Bell v-else />
                 <span
-                  v-if="showDot"
+                  v-if="showDot && !notificationStore.doNotDisturb"
                   class="absolute top-1 right-1 size-1.5 rounded-full bg-primary"
                   aria-hidden="true"
                 ></span>
