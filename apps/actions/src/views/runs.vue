@@ -1,11 +1,18 @@
 <script lang="ts" setup>
+import type { VxeGridProps, VxeTableDefines } from '@operon/common-ui';
+
 import type { CiSuiteTarget, WorkflowSchema } from '../api/ci-logs';
 import type { CiRunStatus, WorkflowRunRecord } from '../utils/ci-log-parser';
 
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { confirm, Page, useAsyncAction } from '@operon/common-ui';
+import {
+  confirm,
+  Page,
+  useAsyncAction,
+  OperonVxeGrid as VxeRunsGrid,
+} from '@operon/common-ui';
 import { useDaemonHeartbeat } from '@operon/kernel';
 
 import {
@@ -39,12 +46,6 @@ import {
   SelectValue,
   Separator,
   Skeleton,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
   Tabs,
   TabsList,
   TabsTrigger,
@@ -90,6 +91,13 @@ const schemaOpen = ref(false);
 const deletingRunId = ref<null | string>(null);
 const clearingAll = ref(false);
 let ticker: null | ReturnType<typeof setInterval> = null;
+
+function handleRunCellClick(
+  params: VxeTableDefines.CellClickEventParams<WorkflowRunRecord>,
+) {
+  if (params.column?.field === 'actions') return;
+  openRun(params.row.runId);
+}
 
 watch(
   () => store.selectedWorkflowFilter,
@@ -141,6 +149,53 @@ const visibleRuns = computed<WorkflowRunRecord[]>(() => {
     );
   });
 });
+
+const runsGridOptions = computed<VxeGridProps<WorkflowRunRecord>>(() => ({
+  columns: [
+    {
+      field: 'runNumber',
+      slots: { default: 'runNumber' },
+      title: '#',
+      width: 78,
+    },
+    {
+      field: 'title',
+      minWidth: 240,
+      slots: { default: 'runInfo' },
+      title: $t('actions.col_run'),
+    },
+    {
+      field: 'gitRef',
+      minWidth: 120,
+      slots: { default: 'gitRef' },
+      title: $t('actions.col_ref'),
+    },
+    {
+      field: 'durationMs',
+      slots: { default: 'duration' },
+      title: $t('actions.col_duration'),
+      width: 96,
+    },
+    {
+      field: 'startedAt',
+      slots: { default: 'startedAt' },
+      title: $t('actions.col_when'),
+      width: 112,
+    },
+    {
+      align: 'right',
+      field: 'actions',
+      headerAlign: 'right',
+      slots: { default: 'actions' },
+      title: $t('actions.col_actions'),
+      width: 112,
+    },
+  ],
+  data: visibleRuns.value,
+  rowClassName: 'cursor-pointer',
+  rowConfig: { isHover: true, keyField: 'runId' },
+  size: 'small',
+}));
 
 function openRun(runId: string) {
   void router?.push({ name: 'ActionsRunDetail', params: { runId } });
@@ -575,140 +630,109 @@ onBeforeUnmount(() => {
         </div>
 
         <!-- Runs History Table -->
-        <div
+        <VxeRunsGrid
           v-if="visibleRuns.length > 0"
-          class="overflow-hidden rounded-lg border bg-card"
+          :options="runsGridOptions"
+          @cell-click="handleRunCellClick"
         >
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead class="w-[78px]">#</TableHead>
-                <TableHead>{{ $t('actions.col_run') }}</TableHead>
-                <TableHead class="hidden md:table-cell">
-                  {{ $t('actions.col_ref') }}
-                </TableHead>
-                <TableHead class="w-[96px]">
-                  {{ $t('actions.col_duration') }}
-                </TableHead>
-                <TableHead class="hidden w-[112px] sm:table-cell">
-                  {{ $t('actions.col_when') }}
-                </TableHead>
-                <TableHead class="w-[88px] text-right">
-                  {{ $t('actions.col_actions') }}
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              <TableRow
-                v-for="record in visibleRuns"
-                :key="record.runId"
-                class="cursor-pointer"
+          <template #runNumber="{ row: record }">
+            <div class="flex items-center gap-2 font-mono text-xs tabular-nums">
+              <RunStatusIcon :status="record.status" />
+              <span class="font-medium">#{{ record.runNumber }}</span>
+            </div>
+          </template>
+
+          <template #runInfo="{ row: record }">
+            <div class="flex flex-col gap-0.5 py-0.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-medium">{{ record.title }}</span>
+                <Badge
+                  v-if="record.errorCount > 0"
+                  variant="destructive"
+                  class="tabular-nums"
+                >
+                  {{ $t('actions.step_err', { count: record.errorCount }) }}
+                </Badge>
+                <Badge
+                  v-if="record.warnCount > 0"
+                  variant="secondary"
+                  class="tabular-nums"
+                >
+                  {{ $t('actions.step_warn', { count: record.warnCount }) }}
+                </Badge>
+              </div>
+              <span class="text-muted-foreground font-mono text-xs">
+                {{ record.target }} ·
+                {{
+                  $t('actions.jobs_count', {
+                    count: record.jobsCount ?? record.jobs.length,
+                  })
+                }}
+              </span>
+            </div>
+          </template>
+
+          <template #gitRef="{ row: record }">
+            <Badge v-if="record.gitRef" variant="secondary" class="font-mono">
+              {{ record.gitRef }}
+            </Badge>
+          </template>
+
+          <template #duration="{ row: record }">
+            <span class="text-muted-foreground text-xs tabular-nums">
+              {{ displayRecordDuration(record, nowMs) }}
+            </span>
+          </template>
+
+          <template #startedAt="{ row: record }">
+            <span class="text-muted-foreground text-xs tabular-nums">
+              {{ formatRunTimestamp(record.startedAt) || '—' }}
+            </span>
+          </template>
+
+          <template #actions="{ row: record }">
+            <div class="flex items-center justify-end gap-1" @click.stop>
+              <Button
+                v-if="record.status === 'running' && store.canStopActiveRun"
+                size="icon-xs"
+                variant="ghost"
+                :aria-label="$t('actions.stop_btn')"
+                @click="handleStopRun(record.runId)"
+              >
+                <Square class="text-destructive" />
+              </Button>
+              <Button
+                v-else-if="store.runnerAvailable"
+                size="icon-xs"
+                variant="ghost"
+                :aria-label="$t('actions.rerun_btn')"
+                :disabled="store.isRunning || store.startingRun"
+                @click="handleRerunRecord(record)"
+              >
+                <RotateCcw />
+              </Button>
+              <Button
+                v-if="record.status !== 'running'"
+                size="icon-xs"
+                variant="ghost"
+                class="text-muted-foreground hover:text-destructive"
+                :aria-label="$t('actions.delete_run_btn')"
+                :disabled="deletingRunId === record.runId"
+                @click="requestDeleteRecord(record)"
+              >
+                <Trash2 />
+              </Button>
+              <Button
+                size="icon-xs"
+                variant="ghost"
+                :aria-label="$t('actions.open_run_btn')"
                 @click="openRun(record.runId)"
               >
-                <TableCell class="font-mono text-xs tabular-nums">
-                  <div class="flex items-center gap-2">
-                    <RunStatusIcon :status="record.status" />
-                    <span class="font-medium">#{{ record.runNumber }}</span>
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <div class="flex flex-col gap-0.5">
-                    <div class="flex flex-wrap items-center gap-2">
-                      <span class="font-medium">{{ record.title }}</span>
-                      <Badge
-                        v-if="record.errorCount > 0"
-                        variant="destructive"
-                        class="tabular-nums"
-                      >
-                        {{
-                          $t('actions.step_err', { count: record.errorCount })
-                        }}
-                      </Badge>
-                      <Badge
-                        v-if="record.warnCount > 0"
-                        variant="secondary"
-                        class="tabular-nums"
-                      >
-                        {{
-                          $t('actions.step_warn', { count: record.warnCount })
-                        }}
-                      </Badge>
-                    </div>
-                    <span class="font-mono text-xs text-muted-foreground">
-                      {{ record.target }} ·
-                      {{
-                        $t('actions.jobs_count', {
-                          count: record.jobsCount ?? record.jobs.length,
-                        })
-                      }}
-                    </span>
-                  </div>
-                </TableCell>
-                <TableCell class="hidden md:table-cell">
-                  <Badge
-                    v-if="record.gitRef"
-                    variant="secondary"
-                    class="font-mono"
-                  >
-                    {{ record.gitRef }}
-                  </Badge>
-                </TableCell>
-                <TableCell class="text-xs text-muted-foreground tabular-nums">
-                  {{ displayRecordDuration(record, nowMs) }}
-                </TableCell>
-                <TableCell
-                  class="hidden text-xs text-muted-foreground tabular-nums sm:table-cell"
-                >
-                  {{ formatRunTimestamp(record.startedAt) || '—' }}
-                </TableCell>
-                <TableCell class="text-right" @click.stop>
-                  <div class="flex items-center justify-end gap-1">
-                    <Button
-                      v-if="
-                        record.status === 'running' && store.canStopActiveRun
-                      "
-                      size="icon-xs"
-                      variant="ghost"
-                      :aria-label="$t('actions.stop_btn')"
-                      @click="handleStopRun(record.runId)"
-                    >
-                      <Square class="text-destructive" />
-                    </Button>
-                    <Button
-                      v-else-if="store.runnerAvailable"
-                      size="icon-xs"
-                      variant="ghost"
-                      :aria-label="$t('actions.rerun_btn')"
-                      :disabled="store.isRunning || store.startingRun"
-                      @click="handleRerunRecord(record)"
-                    >
-                      <RotateCcw />
-                    </Button>
-                    <Button
-                      v-if="record.status !== 'running'"
-                      size="icon-xs"
-                      variant="ghost"
-                      class="text-muted-foreground hover:text-destructive"
-                      :aria-label="$t('actions.delete_run_btn')"
-                      :disabled="deletingRunId === record.runId"
-                      @click="requestDeleteRecord(record)"
-                    >
-                      <Trash2 />
-                    </Button>
-                    <Button
-                      size="icon-xs"
-                      variant="ghost"
-                      :aria-label="$t('actions.open_run_btn')"
-                      @click="openRun(record.runId)"
-                    >
-                      <ChevronRight />
-                    </Button>
-                  </div>
-                </TableCell>
-              </TableRow>
-            </TableBody>
-          </Table>
-        </div>
+                <ChevronRight />
+              </Button>
+            </div>
+          </template>
+        </VxeRunsGrid>
 
         <Empty v-else class="min-h-[200px] border">
           <EmptyHeader>
