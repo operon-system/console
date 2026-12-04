@@ -75,6 +75,7 @@ describe('trash and proxies panels with OperonVxeGrid', () => {
       expect(host.textContent).toContain('Archived Profile');
       expect(host.textContent).toContain('socks5://127.0.0.1:9050');
     });
+    expect(host.querySelector('[data-slot="card"]')).toBeNull();
     expect(errors).toEqual([]);
 
     app.unmount();
@@ -116,6 +117,7 @@ describe('trash and proxies panels with OperonVxeGrid', () => {
       expect(host.textContent).toContain('socks5://proxy.example:1080');
       expect(host.textContent).toContain('42ms');
     });
+    expect(host.querySelector('[data-slot="card"]')).toBeNull();
     expect(errors).toEqual([]);
 
     app.unmount();

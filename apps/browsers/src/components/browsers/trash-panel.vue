@@ -24,7 +24,6 @@ import {
 import {
   Badge,
   Button,
-  Card,
   Empty,
   EmptyHeader,
   EmptyMedia,
@@ -222,7 +221,7 @@ async function requestPurge(item: { id: string; name: string }) {
 </script>
 
 <template>
-  <Card class="border-border flex min-h-0 flex-1 flex-col gap-3 p-4">
+  <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden">
     <div>
       <h3 class="text-sm font-semibold">{{ $t('browsers.trash_title') }}</h3>
       <p class="text-muted-foreground text-xs">
@@ -345,5 +344,5 @@ async function requestPurge(item: { id: string; name: string }) {
         />
       </template>
     </OperonVxeGrid>
-  </Card>
+  </div>
 </template>

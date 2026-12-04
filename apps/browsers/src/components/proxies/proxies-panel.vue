@@ -25,7 +25,6 @@ import {
 import {
   Badge,
   Button,
-  Card,
   Empty,
   EmptyHeader,
   EmptyMedia,
@@ -326,7 +325,7 @@ async function requestDelete(id: string) {
 </script>
 
 <template>
-  <Card class="border-border flex min-h-0 flex-1 flex-col gap-3 p-4">
+  <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div>
         <h3 class="text-sm font-semibold">
@@ -556,5 +555,5 @@ async function requestDelete(id: string) {
         />
       </template>
     </OperonVxeGrid>
-  </Card>
+  </div>
 </template>
