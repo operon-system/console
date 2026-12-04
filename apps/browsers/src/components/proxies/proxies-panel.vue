@@ -1,11 +1,26 @@
 <script setup lang="ts">
-import type { VxeGridProps } from '@operon/common-ui';
+import type {
+  OperonVxeGridExpose,
+  TableFilterField,
+  TableRowActionGroup,
+  VxeGridProps,
+  VxeTableDensity,
+} from '@operon/common-ui';
 
 import type { PoolProxyRecord } from '../../api/proxies';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
-import { confirm, OperonVxeGrid, useAsyncAction } from '@operon/common-ui';
+import {
+  confirm,
+  createClientVxeFetcher,
+  OperonVxeGrid,
+  OperonVxePagination,
+  OperonVxeToolbar,
+  useAsyncAction,
+  useOperonVxeTable,
+  VXE_DENSITY_SIZE_MAP,
+} from '@operon/common-ui';
 
 import {
   Badge,
@@ -45,42 +60,176 @@ const nameInput = ref('');
 const showBulk = ref(false);
 const bulkText = ref('');
 const bulkProtocol = ref('socks5');
+const gridRef = ref<null | OperonVxeGridExpose<PoolProxyRecord>>(null);
 
-const gridOptions = computed<VxeGridProps<PoolProxyRecord>>(() => ({
-  columns: [
+const toggleColumns = computed(() => [
+  { field: 'name', title: $t('browsers.col_profile') },
+  { field: 'displayUri', title: $t('browsers.col_proxy') },
+  { field: 'status', title: $t('browsers.col_status') },
+]);
+
+const filterFields = computed<TableFilterField[]>(() => {
+  const statuses = [
+    ...new Set(store.items.map((px) => px.status).filter(Boolean)),
+  ].toSorted();
+  if (statuses.length === 0) return [];
+  return [
     {
-      field: 'name',
-      minWidth: 180,
-      slots: { default: 'profile' },
-      title: $t('browsers.col_profile'),
-    },
-    {
-      field: 'displayUri',
-      minWidth: 200,
-      slots: { default: 'proxy' },
-      title: $t('browsers.col_proxy'),
-    },
-    {
-      field: 'status',
-      minWidth: 140,
-      slots: { default: 'status' },
+      columnId: 'status',
+      options: statuses.map((value) => ({ label: value, value })),
       title: $t('browsers.col_status'),
     },
+  ];
+});
+
+const fetchPage = createClientVxeFetcher<PoolProxyRecord>({
+  facetExtractors: {
+    status: (px) => px.status,
+  },
+  getSource: () => store.items,
+  matchesKeyword: (px, q) =>
+    (px.name || '').toLowerCase().includes(q) ||
+    px.host.toLowerCase().includes(q) ||
+    px.displayUri.toLowerCase().includes(q) ||
+    px.id.toLowerCase().includes(q) ||
+    (px.countryCode || '').toLowerCase().includes(q),
+  sortExtractors: {
+    displayUri: (px) => px.displayUri,
+    name: (px) => px.name || px.host,
+    status: (px) => px.status,
+  },
+});
+
+function buildGridOptions(ctx: {
+  data: PoolProxyRecord[];
+  density: VxeTableDensity;
+  loading: boolean;
+}): VxeGridProps<PoolProxyRecord> {
+  return {
+    columns: [
+      {
+        field: 'name',
+        minWidth: 180,
+        slots: { default: 'profile' },
+        sortable: true,
+        title: $t('browsers.col_profile'),
+      },
+      {
+        field: 'displayUri',
+        minWidth: 200,
+        slots: { default: 'proxy' },
+        sortable: true,
+        title: $t('browsers.col_proxy'),
+      },
+      {
+        field: 'status',
+        minWidth: 140,
+        slots: { default: 'status' },
+        sortable: true,
+        title: $t('browsers.col_status'),
+      },
+      {
+        align: 'right',
+        field: 'actions',
+        headerAlign: 'right',
+        slots: { default: 'actions' },
+        title: $t('browsers.col_actions'),
+        width: 150,
+      },
+    ],
+    data: ctx.data,
+    height: '100%',
+    loading: ctx.loading,
+    rowConfig: { isHover: true, keyField: 'id' },
+    size: VXE_DENSITY_SIZE_MAP[ctx.density],
+    sortConfig: { remote: true },
+  };
+}
+
+function buildRowActions(px: PoolProxyRecord): TableRowActionGroup[] {
+  return [
     {
-      align: 'right',
-      field: 'actions',
-      headerAlign: 'right',
-      slots: { default: 'actions' },
-      title: $t('browsers.col_actions'),
-      width: 150,
+      id: 'primary',
+      items: [
+        {
+          disabled: store.isMutating(px.id),
+          icon: Wifi,
+          id: 'probe',
+          label: $t('browsers.test_proxy_btn'),
+          onSelect: () => void handleProbe(px.id),
+        },
+      ],
     },
-  ],
-  data: store.items,
-  height: '100%',
+    {
+      id: 'danger',
+      items: [
+        {
+          destructive: true,
+          disabled: store.isMutating(px.id),
+          icon: Trash2,
+          id: 'delete',
+          label: $t('common.delete'),
+          onSelect: () => void requestDelete(px.id),
+        },
+      ],
+    },
+  ];
+}
+
+const {
+  clearAllFilters,
+  clearFilterField,
+  contextMenuEnabled,
+  currentPage,
+  density,
+  facetCounts,
+  gridOptions,
+  infiniteScroll,
+  isFiltered,
+  maximized,
+  onMenuClick,
+  onScrollBoundary,
+  onSortChange,
+  pageSize,
+  resetColumns,
+  searchQuery,
+  selectedFilters,
+  setCurrentPage,
+  setDensity,
+  setPageSize,
+  setSearchQuery,
+  silentRefresh,
+  toggleColumn,
+  toggleContextMenu,
+  toggleFilter,
+  toggleInfiniteScroll,
+  toggleMaximize,
+  toolbarColumns,
+  totalRows,
+} = useOperonVxeTable<PoolProxyRecord>({
+  columns: toggleColumns,
+  createGridOptions: buildGridOptions,
+  defaultInfiniteScroll: false,
+  defaultPageSize: 10,
+  fetchPage,
+  filterFields,
+  gridRef,
+  resolveRowActions: ({ row }) => buildRowActions(row),
+  rowKey: 'id',
+  storageKey: 'operon:proxies:table:vxe',
+});
+
+const mergedGridOptions = computed(() => ({
+  ...gridOptions.value,
   loading: store.loading,
-  rowConfig: { isHover: true, keyField: 'id' },
-  size: 'small',
 }));
+
+watch(
+  () => store.items,
+  () => {
+    void silentRefresh();
+  },
+);
 
 onMounted(() => {
   void store.fetchProxies().catch(() => {});
@@ -279,7 +428,42 @@ async function requestDelete(id: string) {
       </div>
     </FieldGroup>
 
-    <OperonVxeGrid class="min-h-0 flex-1" :options="gridOptions">
+    <OperonVxeGrid
+      ref="gridRef"
+      class="min-h-0 flex-1"
+      :maximized="maximized"
+      :options="mergedGridOptions"
+      @menu-click="onMenuClick"
+      @scroll-boundary="onScrollBoundary"
+      @sort-change="onSortChange"
+    >
+      <template #toolbar>
+        <OperonVxeToolbar
+          :columns="toolbarColumns"
+          :context-menu-enabled="contextMenuEnabled"
+          :density="density"
+          :facet-counts="facetCounts"
+          :filter-fields="filterFields"
+          :infinite-scroll="infiniteScroll"
+          :loading="store.loading"
+          :maximized="maximized"
+          :on-refresh="() => void store.fetchProxies().catch(() => {})"
+          :on-toggle-context-menu="toggleContextMenu"
+          :on-toggle-infinite-scroll="toggleInfiniteScroll"
+          :on-toggle-maximize="toggleMaximize"
+          :search-placeholder="$t('common.search')"
+          :search-value="searchQuery"
+          :selected-filters="selectedFilters"
+          @clear-all-filters="clearAllFilters"
+          @clear-filter-field="clearFilterField"
+          @reset-columns="resetColumns"
+          @toggle-column="toggleColumn"
+          @toggle-filter="toggleFilter"
+          @update:density="setDensity"
+          @update:search-value="setSearchQuery"
+        />
+      </template>
+
       <template #empty>
         <Empty class="py-12">
           <EmptyHeader>
@@ -288,6 +472,15 @@ async function requestDelete(id: string) {
             </EmptyMedia>
             <EmptyTitle>{{ $t('browsers.proxy_pool_empty') }}</EmptyTitle>
           </EmptyHeader>
+          <Button
+            v-if="isFiltered"
+            variant="outline"
+            size="sm"
+            class="mt-4"
+            @click="clearAllFilters"
+          >
+            {{ $t('common.reset') }}
+          </Button>
         </Empty>
       </template>
 
@@ -350,6 +543,17 @@ async function requestDelete(id: string) {
             <Trash2 />
           </Button>
         </div>
+      </template>
+      <template #pagination>
+        <OperonVxePagination
+          v-if="!infiniteScroll"
+          :current-page="currentPage"
+          :page-size="pageSize"
+          :page-sizes="[10, 20, 30, 50]"
+          :total="totalRows"
+          @update:current-page="setCurrentPage"
+          @update:page-size="setPageSize"
+        />
       </template>
     </OperonVxeGrid>
   </Card>

@@ -5,6 +5,8 @@ import { Badge, Button, Kbd, Separator } from '@operon-core/shadcn-ui';
 
 import { X } from '@lucide/vue';
 
+defineOptions({ name: 'OperonVxeBulkBar' });
+
 const props = withDefaults(
   defineProps<{
     count: number;
@@ -45,7 +47,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleEsc));
       class="border-border bg-popover/95 text-popover-foreground fixed bottom-6 left-1/2 z-40 flex -translate-x-1/2 flex-wrap items-center gap-1.5 rounded-xl border px-3 py-2 shadow-xl backdrop-blur-md"
     >
       <div class="flex items-center gap-2 pr-1">
-        <Badge v-if="showCountBadge" variant="default" class="font-mono text-xs">
+        <Badge
+          v-if="showCountBadge"
+          variant="default"
+          class="font-mono text-xs"
+        >
           {{ count }}
         </Badge>
         <span class="text-xs font-medium whitespace-nowrap">

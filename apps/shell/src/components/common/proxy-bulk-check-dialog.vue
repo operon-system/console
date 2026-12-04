@@ -1,8 +1,11 @@
 <script lang="ts" setup>
+import type { VxeGridProps } from '@operon/common-ui';
+
 import type { BulkProxyCheckItem, ProxyProtocol } from './proxy-bulk-check';
 
 import { computed, ref, watch } from 'vue';
 
+import { OperonVxeGrid } from '@operon/common-ui';
 import {
   createKernelDaemonClient,
   useDaemonHeartbeat,
@@ -80,6 +83,47 @@ const filteredResults = computed(() => {
 const aliveLines = computed(() =>
   results.value.filter((r) => r.status === 'alive').map((r) => r.raw),
 );
+
+const gridOptions = computed<VxeGridProps<BulkProxyCheckItem>>(() => ({
+  columns: [
+    {
+      field: 'id',
+      slots: { default: 'index' },
+      title: '#',
+      width: 48,
+    },
+    {
+      field: 'display',
+      minWidth: 160,
+      slots: { default: 'proxy' },
+      title: $t('page.tools.proxyCheck.colProxy'),
+    },
+    {
+      field: 'status',
+      slots: { default: 'status' },
+      title: $t('page.tools.proxyCheck.colStatus'),
+      width: 112,
+    },
+    {
+      field: 'egressIp',
+      minWidth: 150,
+      slots: { default: 'details' },
+      title: $t('page.tools.proxyCheck.colDetails'),
+    },
+    {
+      align: 'right',
+      field: 'actions',
+      slots: { default: 'actions' },
+      title: '',
+      width: 48,
+    },
+  ],
+  data: filteredResults.value,
+  maxHeight: 340,
+  rowConfig: { isHover: true, keyField: 'id' },
+  size: 'mini',
+  virtualYConfig: { enabled: true, gt: 40 },
+}));
 
 watch(open, (isOpen) => {
   if (!isOpen && checking.value) {
@@ -268,92 +312,66 @@ async function copyText(text: string) {
           </Button>
         </div>
 
-        <div
-          class="min-h-0 flex-1 overflow-y-auto rounded-lg border border-border"
-        >
-          <table class="w-full text-left">
-            <thead
-              class="sticky top-0 border-b border-border bg-muted/80 text-muted-foreground backdrop-blur"
+        <OperonVxeGrid class="min-h-0 flex-1" :options="gridOptions">
+          <template #index="{ row: item }">
+            <span class="text-muted-foreground tabular-nums">
+              {{ item.id + 1 }}
+            </span>
+          </template>
+
+          <template #proxy="{ row: item }">
+            <span class="block truncate font-mono text-xs">
+              {{ item.display }}
+            </span>
+          </template>
+
+          <template #status="{ row: item }">
+            <Badge
+              v-if="item.status === 'alive'"
+              variant="outline"
+              class="border-success/40 bg-success/10 text-success"
             >
-              <tr>
-                <th class="w-10 px-2.5 py-2 font-medium">#</th>
-                <th class="px-2.5 py-2 font-medium">
-                  {{ $t('page.tools.proxyCheck.colProxy') }}
-                </th>
-                <th class="w-28 px-2.5 py-2 font-medium">
-                  {{ $t('page.tools.proxyCheck.colStatus') }}
-                </th>
-                <th class="px-2.5 py-2 font-medium">
-                  {{ $t('page.tools.proxyCheck.colDetails') }}
-                </th>
-                <th class="w-10 px-2 py-2"></th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-border/60">
-              <tr
-                v-for="item in filteredResults"
-                :key="item.id"
-                class="hover:bg-muted/30"
-              >
-                <td class="px-2.5 py-1.5 text-muted-foreground">
-                  {{ item.id + 1 }}
-                </td>
-                <td class="max-w-52 truncate px-2.5 py-1.5">
-                  {{ item.display }}
-                </td>
-                <td class="px-2.5 py-1.5">
-                  <Badge
-                    v-if="item.status === 'alive'"
-                    variant="outline"
-                    class="border-success/40 bg-success/10 text-success"
-                  >
-                    <Check class="mr-1 size-3" />
-                    {{ item.rttMs ?? 0 }}ms
-                  </Badge>
-                  <Badge
-                    v-else-if="item.status === 'dead'"
-                    variant="destructive"
-                  >
-                    {{ $t('page.tools.proxyCheck.statusDead') }}
-                  </Badge>
-                  <span
-                    v-else-if="item.status === 'checking'"
-                    class="inline-flex items-center gap-1 text-muted-foreground"
-                  >
-                    <Loader2 class="size-3 animate-spin" />
-                    ...
-                  </span>
-                  <span v-else class="text-muted-foreground">—</span>
-                </td>
-                <td
-                  class="max-w-64 truncate px-2.5 py-1.5 text-muted-foreground"
-                >
-                  <template v-if="item.status === 'alive'">
-                    <span class="text-foreground">
-                      {{ item.egressIp || '-' }}
-                    </span>
-                    <span v-if="item.country || item.colo" class="ml-1.5">
-                      ({{
-                        [item.country, item.colo].filter(Boolean).join(' · ')
-                      }})
-                    </span>
-                  </template>
-                  <span v-else-if="item.error">{{ item.error }}</span>
-                </td>
-                <td class="px-2 py-1.5 text-right">
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    class="size-6"
-                    @click="copyText(item.raw)"
-                  >
-                    <Copy class="size-3" />
-                  </Button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+              <Check class="mr-1 size-3" />
+              {{ item.rttMs ?? 0 }}ms
+            </Badge>
+            <Badge v-else-if="item.status === 'dead'" variant="destructive">
+              {{ $t('page.tools.proxyCheck.statusDead') }}
+            </Badge>
+            <span
+              v-else-if="item.status === 'checking'"
+              class="inline-flex items-center gap-1 text-muted-foreground"
+            >
+              <Loader2 class="size-3 animate-spin" />
+              ...
+            </span>
+            <span v-else class="text-muted-foreground">—</span>
+          </template>
+
+          <template #details="{ row: item }">
+            <div class="truncate text-muted-foreground">
+              <template v-if="item.status === 'alive'">
+                <span class="text-foreground">
+                  {{ item.egressIp || '-' }}
+                </span>
+                <span v-if="item.country || item.colo" class="ml-1.5">
+                  ({{ [item.country, item.colo].filter(Boolean).join(' · ') }})
+                </span>
+              </template>
+              <span v-else-if="item.error">{{ item.error }}</span>
+            </div>
+          </template>
+
+          <template #actions="{ row: item }">
+            <Button
+              size="icon"
+              variant="ghost"
+              class="size-6"
+              @click="copyText(item.raw)"
+            >
+              <Copy class="size-3" />
+            </Button>
+          </template>
+        </OperonVxeGrid>
       </div>
 
       <DialogFooter

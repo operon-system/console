@@ -1,5 +1,12 @@
 <script lang="ts" setup>
-import type { VxeGridProps, VxeTableDefines } from '@operon/common-ui';
+import type {
+  OperonVxeGridExpose,
+  TableFilterField,
+  TableRowActionGroup,
+  VxeGridProps,
+  VxeTableDefines,
+  VxeTableDensity,
+} from '@operon/common-ui';
 
 import type { CiSuiteTarget, WorkflowSchema } from '../api/ci-logs';
 import type { CiRunStatus, WorkflowRunRecord } from '../utils/ci-log-parser';
@@ -9,9 +16,14 @@ import { useRouter } from 'vue-router';
 
 import {
   confirm,
+  createClientVxeFetcher,
+  OperonVxeGrid,
+  OperonVxePagination,
+  OperonVxeToolbar,
   Page,
   useAsyncAction,
-  OperonVxeGrid as VxeRunsGrid,
+  useOperonVxeTable,
+  VXE_DENSITY_SIZE_MAP,
 } from '@operon/common-ui';
 import { useDaemonHeartbeat } from '@operon/kernel';
 
@@ -25,10 +37,6 @@ import {
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput,
   Queue,
   QueueItem,
   QueueItemContent,
@@ -46,9 +54,6 @@ import {
   SelectValue,
   Separator,
   Skeleton,
-  Tabs,
-  TabsList,
-  TabsTrigger,
 } from '@operon-core/shadcn-ui';
 
 import {
@@ -57,10 +62,8 @@ import {
   Play,
   RefreshCw,
   RotateCcw,
-  Search,
   Square,
   Trash2,
-  X,
 } from '@lucide/vue';
 
 import RunStatusIcon from '../components/RunStatusIcon.vue';
@@ -75,8 +78,6 @@ import {
 
 defineOptions({ name: 'ActionsRunsView' });
 
-type StatusFilter = 'all' | 'fail' | 'pass' | 'running' | 'stopped';
-
 const router = useRouter();
 const daemon = useDaemonHeartbeat({ autoStart: false });
 const store = useCiLogsStore();
@@ -84,12 +85,11 @@ store.retainStream();
 const { execute: executeAction } = useAsyncAction();
 
 const nowMs = ref(Date.now());
-const statusFilter = ref<StatusFilter>('all');
-const searchQuery = ref('');
 const selectedJobId = ref('__all__');
 const schemaOpen = ref(false);
 const deletingRunId = ref<null | string>(null);
 const clearingAll = ref(false);
+const gridRef = ref<null | OperonVxeGridExpose<WorkflowRunRecord>>(null);
 let ticker: null | ReturnType<typeof setInterval> = null;
 
 function handleRunCellClick(
@@ -133,13 +133,33 @@ const runnableSelectedJobs = computed(() =>
   store.selectedWorkflow ? runnableJobsFor(store.selectedWorkflow) : [],
 );
 
-const visibleRuns = computed<WorkflowRunRecord[]>(() => {
-  const q = searchQuery.value.trim().toLowerCase();
-  return store.filteredRunRecords.filter((record) => {
-    if (statusFilter.value !== 'all' && record.status !== statusFilter.value) {
-      return false;
-    }
-    if (!q) return true;
+const toggleColumns = computed(() => [
+  { field: 'runNumber', title: '#' },
+  { field: 'title', title: $t('actions.col_run') },
+  { field: 'gitRef', title: $t('actions.col_ref') },
+  { field: 'durationSeconds', title: $t('actions.col_duration') },
+  { field: 'startedAt', title: $t('actions.col_when') },
+]);
+
+const filterFields = computed<TableFilterField[]>(() => [
+  {
+    columnId: 'status',
+    options: [
+      { label: $t('actions.status_running'), value: 'running' },
+      { label: $t('actions.status_passed'), value: 'pass' },
+      { label: $t('actions.status_failed'), value: 'fail' },
+      { label: $t('actions.status_stopped'), value: 'stopped' },
+    ],
+    title: $t('common.status'),
+  },
+]);
+
+const fetchPage = createClientVxeFetcher<WorkflowRunRecord>({
+  facetExtractors: {
+    status: (record) => record.status,
+  },
+  getSource: () => store.filteredRunRecords,
+  matchesKeyword: (record, q) => {
     const num = `#${record.runNumber}`;
     return (
       num.includes(q) ||
@@ -147,55 +167,169 @@ const visibleRuns = computed<WorkflowRunRecord[]>(() => {
       record.target.toLowerCase().includes(q) ||
       record.gitRef.toLowerCase().includes(q)
     );
-  });
+  },
+  sortExtractors: {
+    durationSeconds: (record) => record.durationSeconds ?? 0,
+    runNumber: (record) => record.runNumber,
+    startedAt: (record) => record.startedAt || '',
+  },
 });
 
-const runsGridOptions = computed<VxeGridProps<WorkflowRunRecord>>(() => ({
-  columns: [
+function buildRunsGridOptions(ctx: {
+  data: WorkflowRunRecord[];
+  density: VxeTableDensity;
+  loading: boolean;
+}): VxeGridProps<WorkflowRunRecord> {
+  return {
+    columns: [
+      {
+        field: 'runNumber',
+        slots: { default: 'runNumber' },
+        sortable: true,
+        title: '#',
+        width: 78,
+      },
+      {
+        field: 'title',
+        minWidth: 240,
+        slots: { default: 'runInfo' },
+        title: $t('actions.col_run'),
+      },
+      {
+        field: 'gitRef',
+        minWidth: 120,
+        slots: { default: 'gitRef' },
+        title: $t('actions.col_ref'),
+      },
+      {
+        field: 'durationSeconds',
+        slots: { default: 'duration' },
+        sortable: true,
+        title: $t('actions.col_duration'),
+        width: 96,
+      },
+      {
+        field: 'startedAt',
+        slots: { default: 'startedAt' },
+        sortable: true,
+        title: $t('actions.col_when'),
+        width: 112,
+      },
+      {
+        align: 'right',
+        field: 'actions',
+        headerAlign: 'right',
+        slots: { default: 'actions' },
+        title: $t('actions.col_actions'),
+        width: 112,
+      },
+    ],
+    data: ctx.data,
+    height: '100%',
+    loading: ctx.loading,
+    rowClassName: 'cursor-pointer',
+    rowConfig: { isHover: true, keyField: 'runId' },
+    size: VXE_DENSITY_SIZE_MAP[ctx.density],
+    sortConfig: { remote: true },
+  };
+}
+
+function buildRunRowActions(record: WorkflowRunRecord): TableRowActionGroup[] {
+  const primaryItems: TableRowActionGroup['items'] = [
     {
-      field: 'runNumber',
-      slots: { default: 'runNumber' },
-      title: '#',
-      width: 78,
+      icon: ChevronRight,
+      id: 'inspect',
+      label: $t('actions.open_run_btn'),
+      onSelect: () => openRun(record.runId),
     },
-    {
-      field: 'title',
-      minWidth: 240,
-      slots: { default: 'runInfo' },
-      title: $t('actions.col_run'),
-    },
-    {
-      field: 'gitRef',
-      minWidth: 120,
-      slots: { default: 'gitRef' },
-      title: $t('actions.col_ref'),
-    },
-    {
-      field: 'durationMs',
-      slots: { default: 'duration' },
-      title: $t('actions.col_duration'),
-      width: 96,
-    },
-    {
-      field: 'startedAt',
-      slots: { default: 'startedAt' },
-      title: $t('actions.col_when'),
-      width: 112,
-    },
-    {
-      align: 'right',
-      field: 'actions',
-      headerAlign: 'right',
-      slots: { default: 'actions' },
-      title: $t('actions.col_actions'),
-      width: 112,
-    },
-  ],
-  data: visibleRuns.value,
-  rowClassName: 'cursor-pointer',
-  rowConfig: { isHover: true, keyField: 'runId' },
-  size: 'small',
-}));
+  ];
+  if (record.status === 'running' && store.canStopActiveRun) {
+    primaryItems.push({
+      destructive: true,
+      icon: Square,
+      id: 'stop',
+      label: $t('actions.stop_btn'),
+      onSelect: () => void handleStopRun(record.runId),
+    });
+  } else if (store.runnerAvailable) {
+    primaryItems.push({
+      disabled: store.isRunning || store.startingRun,
+      icon: RotateCcw,
+      id: 'rerun',
+      label: $t('actions.rerun_btn'),
+      onSelect: () => handleRerunRecord(record),
+    });
+  }
+  const groups: TableRowActionGroup[] = [
+    { id: 'primary', items: primaryItems },
+  ];
+  if (record.status !== 'running') {
+    groups.push({
+      id: 'danger',
+      items: [
+        {
+          destructive: true,
+          disabled: deletingRunId.value === record.runId,
+          icon: Trash2,
+          id: 'delete',
+          label: $t('actions.delete_run_btn'),
+          onSelect: () => void requestDeleteRecord(record),
+        },
+      ],
+    });
+  }
+  return groups;
+}
+
+const {
+  clearAllFilters,
+  clearFilterField,
+  contextMenuEnabled,
+  currentPage,
+  density,
+  facetCounts,
+  gridOptions,
+  infiniteScroll,
+  isFiltered,
+  maximized,
+  onMenuClick,
+  onScrollBoundary,
+  onSortChange,
+  pageSize,
+  resetColumns,
+  searchQuery,
+  selectedFilters,
+  setCurrentPage,
+  setDensity,
+  setPageSize,
+  setSearchQuery,
+  silentRefresh,
+  toggleColumn,
+  toggleContextMenu,
+  toggleFilter,
+  toggleInfiniteScroll,
+  toggleMaximize,
+  toolbarColumns,
+  totalRows,
+} = useOperonVxeTable<WorkflowRunRecord>({
+  columns: toggleColumns,
+  createGridOptions: buildRunsGridOptions,
+  defaultInfiniteScroll: false,
+  defaultPageSize: 10,
+  fetchPage,
+  filterFields,
+  gridRef,
+  resolveRowActions: ({ row }) => buildRunRowActions(row),
+  rowKey: 'runId',
+  storageKey: 'operon:actions:runs:table:vxe',
+});
+
+watch(
+  () => store.filteredRunRecords,
+  () => {
+    void silentRefresh();
+  },
+);
 
 function openRun(runId: string) {
   void router?.push({ name: 'ActionsRunDetail', params: { runId } });
@@ -211,8 +345,8 @@ async function triggerAndNotify(
     tracking: { action: 'runWorkflow', view: 'ActionsRuns' },
   });
   if (!result.ok) return;
-  if (statusFilter.value !== 'all' && visibleRuns.value.length === 0) {
-    statusFilter.value = 'all';
+  if (isFiltered.value && totalRows.value === 0) {
+    clearAllFilters();
   }
   schemaOpen.value = false;
 }
@@ -332,7 +466,9 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <Page scrollable content-class="gap-4 p-4 lg:p-6">
+  <Page
+    content-class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 lg:overflow-hidden lg:p-6"
+  >
     <template #header-right>
       <Button
         v-if="store.runRecords.length > 0"
@@ -373,10 +509,10 @@ onBeforeUnmount(() => {
     <!-- GitHub Actions Split Layout -->
     <div
       v-else
-      class="grid items-start gap-4 lg:grid-cols-[260px_1px_minmax(0,1fr)]"
+      class="grid min-h-0 flex-1 items-start gap-4 lg:grid-cols-[260px_1px_minmax(0,1fr)] lg:items-stretch lg:overflow-hidden"
     >
       <!-- Left Workflows Sidebar -->
-      <Queue class="gap-1.5 p-2 shadow-none">
+      <Queue class="max-h-full gap-1.5 overflow-y-auto p-2 shadow-none">
         <QueueList class="pr-0">
           <QueueItem
             class="w-full py-1.5"
@@ -449,7 +585,7 @@ onBeforeUnmount(() => {
       <Separator orientation="vertical" class="hidden self-stretch lg:block" />
 
       <!-- Right Main Workflow Runs Area -->
-      <div class="flex min-w-0 flex-col gap-3">
+      <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
         <!-- Workflow Banner Card -->
         <Card class="gap-0 py-0">
           <CardContent
@@ -493,7 +629,7 @@ onBeforeUnmount(() => {
                 </Badge>
               </div>
               <p v-else class="text-xs text-muted-foreground">
-                {{ $t('actions.runs_count', { count: visibleRuns.length }) }}
+                {{ $t('actions.runs_count', { count: totalRows }) }}
               </p>
             </div>
 
@@ -586,55 +722,43 @@ onBeforeUnmount(() => {
           </CardContent>
         </Card>
 
-        <!-- Filter Strip -->
-        <div class="flex flex-wrap items-center justify-between gap-2.5">
-          <Tabs v-model="statusFilter">
-            <TabsList>
-              <TabsTrigger value="all">
-                {{ $t('actions.sev_all') }}
-              </TabsTrigger>
-              <TabsTrigger value="running">
-                {{ $t('actions.status_running') }}
-              </TabsTrigger>
-              <TabsTrigger value="pass">
-                {{ $t('actions.status_passed') }}
-              </TabsTrigger>
-              <TabsTrigger value="fail">
-                {{ $t('actions.status_failed') }}
-              </TabsTrigger>
-              <TabsTrigger value="stopped">
-                {{ $t('actions.status_stopped') }}
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
-
-          <InputGroup class="w-full sm:w-72">
-            <InputGroupAddon align="inline-start">
-              <Search />
-            </InputGroupAddon>
-            <InputGroupInput
-              v-model="searchQuery"
-              :placeholder="$t('actions.search_runs_placeholder')"
-            />
-            <InputGroupAddon v-if="searchQuery" align="inline-end">
-              <InputGroupButton
-                type="button"
-                size="icon-xs"
-                :aria-label="$t('actions.clear_filters')"
-                @click="searchQuery = ''"
-              >
-                <X />
-              </InputGroupButton>
-            </InputGroupAddon>
-          </InputGroup>
-        </div>
-
         <!-- Runs History Table -->
-        <VxeRunsGrid
-          v-if="visibleRuns.length > 0"
-          :options="runsGridOptions"
+        <OperonVxeGrid
+          ref="gridRef"
+          class="min-h-[320px] flex-1"
+          :maximized="maximized"
+          :options="gridOptions"
           @cell-click="handleRunCellClick"
+          @menu-click="onMenuClick"
+          @scroll-boundary="onScrollBoundary"
+          @sort-change="onSortChange"
         >
+          <template #toolbar>
+            <OperonVxeToolbar
+              :columns="toolbarColumns"
+              :context-menu-enabled="contextMenuEnabled"
+              :density="density"
+              :facet-counts="facetCounts"
+              :filter-fields="filterFields"
+              :infinite-scroll="infiniteScroll"
+              :loading="store.loading"
+              :maximized="maximized"
+              :on-refresh="() => store.fetchLogs(false, false)"
+              :on-toggle-context-menu="toggleContextMenu"
+              :on-toggle-infinite-scroll="toggleInfiniteScroll"
+              :on-toggle-maximize="toggleMaximize"
+              :search-placeholder="$t('actions.search_runs_placeholder')"
+              :search-value="searchQuery"
+              :selected-filters="selectedFilters"
+              @clear-all-filters="clearAllFilters"
+              @clear-filter-field="clearFilterField"
+              @reset-columns="resetColumns"
+              @toggle-column="toggleColumn"
+              @toggle-filter="toggleFilter"
+              @update:density="setDensity"
+              @update:search-value="setSearchQuery"
+            />
+          </template>
           <template #runNumber="{ row: record }">
             <div class="flex items-center gap-2 font-mono text-xs tabular-nums">
               <RunStatusIcon :status="record.status" />
@@ -732,25 +856,45 @@ onBeforeUnmount(() => {
               </Button>
             </div>
           </template>
-        </VxeRunsGrid>
+          <template #empty>
+            <Empty class="min-h-[200px]">
+              <EmptyHeader>
+                <EmptyTitle>{{ $t('actions.empty_title') }}</EmptyTitle>
+                <EmptyDescription>
+                  {{ $t('actions.empty_desc') }}
+                </EmptyDescription>
+              </EmptyHeader>
+              <EmptyContent v-if="store.runnerAvailable && !isFiltered">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  :disabled="store.isRunning || store.startingRun"
+                  @click="handleBannerRun()"
+                >
+                  <Play data-icon="inline-start" />
+                  <span>{{ $t('actions.run_btn') }}</span>
+                </Button>
+              </EmptyContent>
+              <EmptyContent v-else-if="isFiltered">
+                <Button size="sm" variant="outline" @click="clearAllFilters">
+                  {{ $t('common.reset') }}
+                </Button>
+              </EmptyContent>
+            </Empty>
+          </template>
 
-        <Empty v-else class="min-h-[200px] border">
-          <EmptyHeader>
-            <EmptyTitle>{{ $t('actions.empty_title') }}</EmptyTitle>
-            <EmptyDescription>{{ $t('actions.empty_desc') }}</EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent v-if="store.runnerAvailable">
-            <Button
-              size="sm"
-              variant="outline"
-              :disabled="store.isRunning || store.startingRun"
-              @click="handleBannerRun()"
-            >
-              <Play data-icon="inline-start" />
-              <span>{{ $t('actions.run_btn') }}</span>
-            </Button>
-          </EmptyContent>
-        </Empty>
+          <template #pagination>
+            <OperonVxePagination
+              v-if="!infiniteScroll"
+              :current-page="currentPage"
+              :page-size="pageSize"
+              :page-sizes="[10, 20, 30, 50]"
+              :total="totalRows"
+              @update:current-page="setCurrentPage"
+              @update:page-size="setPageSize"
+            />
+          </template>
+        </OperonVxeGrid>
       </div>
     </div>
 

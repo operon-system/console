@@ -38,7 +38,6 @@
     "@operon/icons": "workspace:*",
     "@operon/locales": "workspace:*",
     "@operon/types": "workspace:*",
-    "@tanstack/vue-table": "catalog:",
     "@vueuse/core": "catalog:",
     "vue": "catalog:",
     "vue-router": "catalog:",

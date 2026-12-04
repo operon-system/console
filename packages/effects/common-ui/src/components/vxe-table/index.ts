@@ -1,9 +1,10 @@
-export { DataTableBulkBar as OperonVxeBulkBar } from '../data-table';
+export { default as ActionUndoBar } from './action-undo-bar.vue';
 export {
   type ClientVxeFetcherOptions,
   createClientVxeFetcher,
 } from './client-fetch';
 export { registerShadcnVxeInterceptors } from './interceptors';
+export { default as OperonVxeBulkBar } from './OperonVxeBulkBar.vue';
 export { default as OperonVxeGrid } from './OperonVxeGrid.vue';
 export { default as OperonVxePagination } from './OperonVxePagination.vue';
 export { default as OperonVxeToolbar } from './OperonVxeToolbar.vue';

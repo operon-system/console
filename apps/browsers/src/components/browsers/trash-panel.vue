@@ -1,11 +1,25 @@
 <script setup lang="ts">
-import type { VxeGridProps } from '@operon/common-ui';
+import type {
+  OperonVxeGridExpose,
+  TableRowActionGroup,
+  VxeGridProps,
+  VxeTableDensity,
+} from '@operon/common-ui';
 
 import type { BrowserProfileRecord } from '../../api/browsers';
 
-import { computed, onMounted } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 
-import { confirm, OperonVxeGrid, useAsyncAction } from '@operon/common-ui';
+import {
+  confirm,
+  createClientVxeFetcher,
+  OperonVxeGrid,
+  OperonVxePagination,
+  OperonVxeToolbar,
+  useAsyncAction,
+  useOperonVxeTable,
+  VXE_DENSITY_SIZE_MAP,
+} from '@operon/common-ui';
 
 import {
   Badge,
@@ -26,42 +40,151 @@ defineOptions({ name: 'TrashPanel' });
 
 const store = useBrowsersStore();
 const { execute } = useAsyncAction();
+const gridRef = ref<null | OperonVxeGridExpose<BrowserProfileRecord>>(null);
 
-const gridOptions = computed<VxeGridProps<BrowserProfileRecord>>(() => ({
-  columns: [
+const toggleColumns = computed(() => [
+  { field: 'name', title: $t('browsers.col_profile') },
+  { field: 'proxy', title: $t('browsers.col_proxy') },
+  { field: 'deletedAt', title: $t('browsers.trash_deleted_at') },
+]);
+
+const fetchPage = createClientVxeFetcher<BrowserProfileRecord>({
+  getSource: () => store.trashedItems,
+  matchesKeyword: (item, q) =>
+    item.name.toLowerCase().includes(q) ||
+    item.id.toLowerCase().includes(q) ||
+    (item.proxy || '').toLowerCase().includes(q),
+  sortExtractors: {
+    deletedAt: (item) => item.deletedAt || '',
+    name: (item) => item.name,
+  },
+});
+
+function buildGridOptions(ctx: {
+  data: BrowserProfileRecord[];
+  density: VxeTableDensity;
+  loading: boolean;
+}): VxeGridProps<BrowserProfileRecord> {
+  return {
+    columns: [
+      {
+        field: 'name',
+        minWidth: 200,
+        slots: { default: 'profile' },
+        sortable: true,
+        title: $t('browsers.col_profile'),
+      },
+      {
+        field: 'proxy',
+        minWidth: 160,
+        slots: { default: 'proxy' },
+        title: $t('browsers.col_proxy'),
+      },
+      {
+        field: 'deletedAt',
+        minWidth: 160,
+        slots: { default: 'deletedAt' },
+        sortable: true,
+        title: $t('browsers.trash_deleted_at'),
+      },
+      {
+        align: 'right',
+        field: 'actions',
+        headerAlign: 'right',
+        slots: { default: 'actions' },
+        title: $t('browsers.col_actions'),
+        width: 200,
+      },
+    ],
+    data: ctx.data,
+    height: '100%',
+    loading: ctx.loading,
+    rowConfig: { isHover: true, keyField: 'id' },
+    size: VXE_DENSITY_SIZE_MAP[ctx.density],
+    sortConfig: { remote: true },
+  };
+}
+
+function buildRowActions(item: BrowserProfileRecord): TableRowActionGroup[] {
+  const busy = store.isMutating(item.id);
+  return [
     {
-      field: 'name',
-      minWidth: 200,
-      slots: { default: 'profile' },
-      title: $t('browsers.col_profile'),
+      id: 'primary',
+      items: [
+        {
+          disabled: busy,
+          icon: RotateCcw,
+          id: 'restore',
+          label: $t('browsers.trash_restore_btn'),
+          onSelect: () => void handleRestore(item.id, item.name),
+        },
+      ],
     },
     {
-      field: 'proxy',
-      minWidth: 160,
-      slots: { default: 'proxy' },
-      title: $t('browsers.col_proxy'),
+      id: 'danger',
+      items: [
+        {
+          destructive: true,
+          disabled: busy,
+          icon: Trash2,
+          id: 'purge',
+          label: $t('browsers.trash_purge_btn'),
+          onSelect: () => void requestPurge({ id: item.id, name: item.name }),
+        },
+      ],
     },
-    {
-      field: 'deletedAt',
-      minWidth: 160,
-      slots: { default: 'deletedAt' },
-      title: $t('browsers.trash_deleted_at'),
-    },
-    {
-      align: 'right',
-      field: 'actions',
-      headerAlign: 'right',
-      slots: { default: 'actions' },
-      title: $t('browsers.col_actions'),
-      width: 200,
-    },
-  ],
-  data: store.trashedItems,
-  height: '100%',
+  ];
+}
+
+const {
+  clearAllFilters,
+  contextMenuEnabled,
+  currentPage,
+  density,
+  gridOptions,
+  infiniteScroll,
+  isFiltered,
+  maximized,
+  onMenuClick,
+  onScrollBoundary,
+  onSortChange,
+  pageSize,
+  resetColumns,
+  searchQuery,
+  setCurrentPage,
+  setDensity,
+  setPageSize,
+  setSearchQuery,
+  silentRefresh,
+  toggleColumn,
+  toggleContextMenu,
+  toggleInfiniteScroll,
+  toggleMaximize,
+  toolbarColumns,
+  totalRows,
+} = useOperonVxeTable<BrowserProfileRecord>({
+  columns: toggleColumns,
+  createGridOptions: buildGridOptions,
+  defaultInfiniteScroll: false,
+  defaultPageSize: 10,
+  fetchPage,
+  gridRef,
+  resolveRowActions: ({ row }) => buildRowActions(row),
+  rowKey: 'id',
+  storageKey: 'operon:trash:table:vxe',
+});
+
+const mergedGridOptions = computed(() => ({
+  ...gridOptions.value,
   loading: store.trashLoading,
-  rowConfig: { isHover: true, keyField: 'id' },
-  size: 'small',
 }));
+
+watch(
+  () => store.trashedItems,
+  () => {
+    void silentRefresh();
+  },
+);
 
 onMounted(() => {
   void store.fetchTrash().catch(() => {});
@@ -107,7 +230,36 @@ async function requestPurge(item: { id: string; name: string }) {
       </p>
     </div>
 
-    <OperonVxeGrid class="min-h-0 flex-1" :options="gridOptions">
+    <OperonVxeGrid
+      ref="gridRef"
+      class="min-h-0 flex-1"
+      :maximized="maximized"
+      :options="mergedGridOptions"
+      @menu-click="onMenuClick"
+      @scroll-boundary="onScrollBoundary"
+      @sort-change="onSortChange"
+    >
+      <template #toolbar>
+        <OperonVxeToolbar
+          :columns="toolbarColumns"
+          :context-menu-enabled="contextMenuEnabled"
+          :density="density"
+          :infinite-scroll="infiniteScroll"
+          :loading="store.trashLoading"
+          :maximized="maximized"
+          :on-refresh="() => void store.fetchTrash().catch(() => {})"
+          :on-toggle-context-menu="toggleContextMenu"
+          :on-toggle-infinite-scroll="toggleInfiniteScroll"
+          :on-toggle-maximize="toggleMaximize"
+          :search-placeholder="$t('common.search')"
+          :search-value="searchQuery"
+          @reset-columns="resetColumns"
+          @toggle-column="toggleColumn"
+          @update:density="setDensity"
+          @update:search-value="setSearchQuery"
+        />
+      </template>
+
       <template #empty>
         <Empty class="py-12">
           <EmptyHeader>
@@ -116,6 +268,15 @@ async function requestPurge(item: { id: string; name: string }) {
             </EmptyMedia>
             <EmptyTitle>{{ $t('browsers.trash_empty') }}</EmptyTitle>
           </EmptyHeader>
+          <Button
+            v-if="isFiltered"
+            variant="outline"
+            size="sm"
+            class="mt-4"
+            @click="clearAllFilters"
+          >
+            {{ $t('common.reset') }}
+          </Button>
         </Empty>
       </template>
 
@@ -171,6 +332,17 @@ async function requestPurge(item: { id: string; name: string }) {
             <span>{{ $t('browsers.trash_purge_btn') }}</span>
           </Button>
         </div>
+      </template>
+      <template #pagination>
+        <OperonVxePagination
+          v-if="!infiniteScroll"
+          :current-page="currentPage"
+          :page-size="pageSize"
+          :page-sizes="[10, 20, 30, 50]"
+          :total="totalRows"
+          @update:current-page="setCurrentPage"
+          @update:page-size="setPageSize"
+        />
       </template>
     </OperonVxeGrid>
   </Card>
