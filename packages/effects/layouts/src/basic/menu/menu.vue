@@ -7,6 +7,7 @@ import { Menu } from '@operon-core/menu-ui';
 
 interface Props extends MenuProps {
   menus?: MenuRecordRaw[];
+  showIcon?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -39,7 +40,7 @@ function handleMenuOpen(key: string, path: string[]) {
     :mode="mode"
     :rounded="rounded"
     scroll-to-active
-    :show-icon="showIcon"
+    :show-icon="props.showIcon"
     :theme="theme"
     @open="handleMenuOpen"
     @select="handleMenuSelect"

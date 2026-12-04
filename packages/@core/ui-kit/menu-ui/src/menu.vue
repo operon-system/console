@@ -10,6 +10,7 @@ import SubMenu from './sub-menu.vue';
 
 interface Props extends MenuProps {
   menus: MenuRecordRaw[];
+  showIcon?: boolean;
 }
 
 defineOptions({
