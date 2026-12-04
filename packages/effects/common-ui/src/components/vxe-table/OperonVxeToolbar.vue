@@ -498,17 +498,17 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
               <Settings2 />
             </Button>
           </PopoverTrigger>
-          <PopoverContent align="end" class="w-80 p-0">
+          <PopoverContent align="end" class="w-96 max-w-[calc(100vw-2rem)] p-0">
             <div
-              class="border-border flex items-center justify-between gap-2 border-b px-3 py-2"
+              class="border-border flex items-center justify-between gap-2 border-b px-3.5 py-2.5"
             >
               <div class="flex min-w-0 items-center gap-2">
-                <span class="text-foreground truncate text-xs font-semibold">
+                <span class="text-foreground truncate text-sm font-semibold">
                   {{ $t('common.table.toggleColumns') }}
                 </span>
                 <Badge
                   variant="secondary"
-                  class="px-1.5 py-0 text-[11px] tabular-nums"
+                  class="px-2 py-0.5 text-xs tabular-nums"
                 >
                   {{ visibleColumnCount }}/{{ columns.length }}
                 </Badge>
@@ -516,7 +516,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
               <Button
                 type="button"
                 variant="ghost"
-                size="xs"
+                size="sm"
                 data-testid="vxe-columns-reset"
                 :disabled="!canResetColumns"
                 @click="emit('resetColumns')"
@@ -528,9 +528,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
 
             <div
               v-if="columns.length > 5"
-              class="border-border border-b px-2.5 py-2"
+              class="border-border border-b px-3 py-2.5"
             >
-              <InputGroup class="bg-background h-8">
+              <InputGroup class="bg-background h-9">
                 <InputGroupAddon
                   align="inline-start"
                   class="pointer-events-none"
@@ -540,11 +540,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
                 <InputGroupInput
                   v-model="columnSearch"
                   :placeholder="$t('common.table.searchColumns')"
-                  class="h-full text-xs"
+                  class="h-full text-sm"
                 />
                 <InputGroupAddon v-if="columnSearch" align="inline-end">
                   <InputGroupButton
-                    size="icon-xs"
+                    size="icon-sm"
                     variant="ghost"
                     :aria-label="$t('common.clear')"
                     :title="$t('common.clear')"
@@ -558,7 +558,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
 
             <div
               v-if="filteredColumns.length > 0"
-              class="flex max-h-72 flex-col gap-0.5 overflow-y-auto p-1.5"
+              class="flex max-h-80 flex-col gap-1 overflow-y-auto p-2"
             >
               <div
                 v-for="(col, index) in filteredColumns"
@@ -567,7 +567,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
                 :data-testid="`vxe-column-row-${col.field}`"
                 :class="
                   cn(
-                    'flex items-center gap-1.5 rounded-md border border-transparent px-1.5 py-1 transition-colors hover:bg-accent/60',
+                    'flex items-center gap-2 rounded-md border border-transparent px-2 py-1.5 transition-colors hover:bg-accent/60',
                     dragOverField === col.field &&
                       'border-primary/50 bg-accent',
                     draggingField === col.field && 'opacity-50',
@@ -593,7 +593,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
                     )
                   "
                 >
-                  <GripVertical class="size-3.5" />
+                  <GripVertical class="size-4" />
                 </span>
 
                 <Checkbox
@@ -610,7 +610,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
                   :for="`vxe-col-vis-${col.field}`"
                   :class="
                     cn(
-                      'min-w-0 flex-1 truncate text-xs font-medium select-none',
+                      'min-w-0 flex-1 truncate text-sm font-medium select-none',
                       col.hideable === false
                         ? 'cursor-default'
                         : 'cursor-pointer',
@@ -624,7 +624,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
                 <div class="flex shrink-0 items-center gap-0.5">
                   <Button
                     type="button"
-                    size="icon-xs"
+                    size="icon-sm"
                     variant="ghost"
                     :data-testid="`vxe-column-move-up-${col.field}`"
                     :disabled="!canReorderColumns || index === 0"
@@ -637,7 +637,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
                   </Button>
                   <Button
                     type="button"
-                    size="icon-xs"
+                    size="icon-sm"
                     variant="ghost"
                     :data-testid="`vxe-column-move-down-${col.field}`"
                     :disabled="
@@ -651,11 +651,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
                     <ArrowDown />
                   </Button>
 
-                  <Separator orientation="vertical" class="mx-0.5 h-3.5" />
+                  <Separator orientation="vertical" class="mx-1 h-4" />
 
                   <Button
                     type="button"
-                    size="icon-xs"
+                    size="icon-sm"
                     :variant="col.fixed === 'left' ? 'secondary' : 'ghost'"
                     :data-testid="`vxe-column-fix-left-${col.field}`"
                     :disabled="!col.visible && col.fixed !== 'left'"
@@ -689,7 +689,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
                   </Button>
                   <Button
                     type="button"
-                    size="icon-xs"
+                    size="icon-sm"
                     :variant="col.fixed === 'right' ? 'secondary' : 'ghost'"
                     :data-testid="`vxe-column-fix-right-${col.field}`"
                     :disabled="!col.visible && col.fixed !== 'right'"
@@ -726,7 +726,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
             </div>
             <div
               v-else
-              class="text-muted-foreground px-3 py-6 text-center text-xs"
+              class="text-muted-foreground px-3 py-8 text-center text-sm"
             >
               {{ $t('common.noMatchingRecords') }}
             </div>
