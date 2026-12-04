@@ -13,6 +13,8 @@ export const CSS_VARIABLE_LAYOUT_VIEWPORT_HEIGHT = `--operon-viewport-height`;
 export const ELEMENT_ID_MAIN_CONTENT = `__operon_main_content`;
 /** Layout scroll container ID */
 export const ELEMENT_ID_LAYOUT_SCROLL = `__operon_layout_scroll`;
+/** Secondary Side Bar (Auxiliary) common teleport slot ID */
+export const ELEMENT_ID_SECONDARY_SIDEBAR_SLOT = `__operon_secondary_sidebar_slot`;
 
 /**
  * Default namespace

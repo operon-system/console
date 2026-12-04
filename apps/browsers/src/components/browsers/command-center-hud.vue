@@ -4,7 +4,7 @@ import { ref, watch } from 'vue';
 import { Button } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
-import { Loader2, OctagonX, PanelRight, Plus } from '@lucide/vue';
+import { Loader2, OctagonX, Plus } from '@lucide/vue';
 
 import { $t } from '../../locales';
 
@@ -12,13 +12,11 @@ const props = defineProps<{
   daemonHealthy: boolean;
   killingAll: boolean;
   runningCount: number;
-  showTelemetryRail: boolean;
 }>();
 
 const emit = defineEmits<{
   killAll: [];
   newProfile: [];
-  toggleTelemetryRail: [];
 }>();
 
 const confirmKillAll = ref(false);
@@ -58,8 +56,12 @@ function handleKillAllClick() {
       :disabled="!daemonHealthy || killingAll"
       @click="handleKillAllClick"
     >
-      <Loader2 v-if="killingAll" class="size-3.5 animate-spin" />
-      <OctagonX v-else class="size-3.5" />
+      <Loader2
+        v-if="killingAll"
+        data-icon="inline-start"
+        class="animate-spin"
+      />
+      <OctagonX v-else data-icon="inline-start" />
       <span>
         {{
           confirmKillAll
@@ -77,23 +79,6 @@ function handleKillAllClick() {
     >
       <Plus data-icon="inline-start" />
       <span>{{ $t('browsers.new_profile') }}</span>
-    </Button>
-
-    <Button
-      :variant="showTelemetryRail ? 'secondary' : 'outline'"
-      size="sm"
-      :class="
-        cn(
-          'hidden h-8 gap-1.5 text-xs xl:inline-flex',
-          showTelemetryRail
-            ? 'font-medium'
-            : 'text-muted-foreground hover:text-foreground font-normal',
-        )
-      "
-      @click="emit('toggleTelemetryRail')"
-    >
-      <PanelRight class="size-3.5 opacity-70" />
-      <span>{{ $t('browsers.cmd_telemetry_btn') }}</span>
     </Button>
   </div>
 </template>

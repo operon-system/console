@@ -2,10 +2,11 @@
 import type { NotificationItem } from '@operon/layouts';
 import type { MenuRecordRaw } from '@operon/types';
 
-import { computed } from 'vue';
+import { computed, onUnmounted } from 'vue';
 import { RouterView, useRoute, useRouter } from 'vue-router';
 
 import { ELEMENT_ID_LAYOUT_SCROLL } from '@operon/constants';
+import { registerSecondarySidebarHost } from '@operon/kernel';
 import {
   CheckUpdates,
   GlobalSearch,
@@ -70,6 +71,28 @@ const workbench = provideWorkbenchService({
   isDesktop: () => isDesktop,
   isMobile: () => isMobile.value,
   titlebarVisible: true,
+});
+
+const unregisterSecondarySidebar = registerSecondarySidebarHost({
+  close: () => {
+    workbench.auxiliaryOpen.value = false;
+    workbench.mobileAuxiliaryOpen.value = false;
+  },
+  isOpen: () => workbench.contextKeys.value.auxiliaryVisible,
+  open: () => {
+    if (isMobile.value) {
+      workbench.mobileAuxiliaryOpen.value = true;
+      return;
+    }
+    workbench.auxiliaryOpen.value = true;
+  },
+  toggle: () => {
+    workbench.toggleAuxiliary();
+  },
+});
+
+onUnmounted(() => {
+  unregisterSecondarySidebar();
 });
 
 useShellStatusItems();

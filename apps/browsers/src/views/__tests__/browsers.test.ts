@@ -1,6 +1,7 @@
 import { createApp, h, nextTick, reactive, ref } from 'vue';
 
-import { setupOperonVxeTable } from '@operon/common-ui';
+import { SecondarySidebarHost, setupOperonVxeTable } from '@operon/common-ui';
+import { registerSecondarySidebarHost } from '@operon/kernel';
 
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query';
 import { createPinia } from 'pinia';
@@ -157,32 +158,39 @@ describe('browsers view with shared DataTable', () => {
       title: 'Docs · https://example.com/docs · 2026-12-04 09:00:00',
     });
 
-    // Command Center HUD & tabs (hidden tabs unmount on hide until opened)
-    expect(host.textContent).toContain('browsers.cmd_telemetry_btn');
+    // Command Center HUD omits redundant Live Panel button; SecondarySidebarPortal teleports into SecondarySidebarHost
+    expect(
+      host.querySelector('[data-testid="browsers-live-panel-btn"]'),
+    ).toBeNull();
     expect(host.textContent).toContain('browsers.cmd_tab_profiles');
     expect(host.textContent).toContain('browsers.drivers_btn');
-    expect(host.textContent).not.toContain('browsers.cmd_sse_stream');
+    expect(document.body.textContent).not.toContain('browsers.cmd_sse_stream');
 
-    const liveTab = [
-      ...host.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
-    ].find((btn) => btn.textContent?.includes('browsers.cmd_tab_live'));
-    expect(liveTab).toBeDefined();
-    liveTab?.focus();
-    liveTab?.dispatchEvent(new FocusEvent('focus', { bubbles: true }));
+    const auxHost = document.createElement('div');
+    document.body.append(auxHost);
+    const auxOpen = ref(true);
+    const unregisterHost = registerSecondarySidebarHost({
+      close: () => {
+        auxOpen.value = false;
+      },
+      isOpen: () => auxOpen.value,
+      open: () => {
+        auxOpen.value = true;
+      },
+      toggle: () => {
+        auxOpen.value = !auxOpen.value;
+      },
+    });
+    const auxApp = createApp({ render: () => h(SecondarySidebarHost) });
+    auxApp.mount(auxHost);
     await nextTick();
     await nextTick();
-    await nextTick();
-    expect(liveTab?.dataset.state).toBe('active');
-    expect(host.textContent).toContain('browsers.cmd_sse_stream');
 
-    // Return to profiles tab for row & sheet interaction checks
-    const profilesTab = [
-      ...host.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
-    ].find((btn) => btn.textContent?.includes('browsers.cmd_tab_profiles'));
-    profilesTab?.focus();
-    profilesTab?.dispatchEvent(new FocusEvent('focus', { bubbles: true }));
-    await nextTick();
-    await nextTick();
+    expect(auxHost.textContent).toContain('browsers.cmd_sse_stream');
+
+    unregisterHost();
+    auxApp.unmount();
+    auxHost.remove();
     await nextTick();
 
     let profileLink: HTMLButtonElement | undefined;

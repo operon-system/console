@@ -6,5 +6,6 @@ export * from './heartbeat';
 export * from './mock';
 export * from './process-stream';
 export * from './remote-loader';
+export * from './secondary-sidebar';
 export * from './tokens';
 export * from './types';

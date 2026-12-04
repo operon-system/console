@@ -17,10 +17,15 @@ import {
   OperonVxePagination,
   OperonVxeToolbar,
   Page,
+  SecondarySidebarPortal,
   useAsyncAction,
   useOperonVxeTable,
 } from '@operon/common-ui';
-import { useDaemonHeartbeat, useKernel } from '@operon/kernel';
+import {
+  useDaemonHeartbeat,
+  useKernel,
+  useSecondarySidebar,
+} from '@operon/kernel';
 
 import {
   Badge,
@@ -44,7 +49,6 @@ import {
   HardDrive,
   History,
   Laptop,
-  Radio,
   Server,
   Trash2,
   Upload,
@@ -81,7 +85,7 @@ import { useProxiesStore } from '../stores/proxies';
 
 defineOptions({ name: 'BrowsersView' });
 
-type CenterPanel = 'drivers' | 'live' | 'profiles' | 'proxies' | 'trash';
+type CenterPanel = 'drivers' | 'profiles' | 'proxies' | 'trash';
 
 const store = useBrowsersStore();
 const driversStore = useBrowserDriversStore();
@@ -110,14 +114,18 @@ function pushBellNotification(
   kernel.events?.notify(severity, title);
 }
 
-function resolveInitialPanel(): CenterPanel {
-  const queryPanel =
+function getQueryPanel(): string {
+  return (
     (typeof maybeRoute?.query?.panel === 'string'
       ? maybeRoute.query.panel
-      : new URLSearchParams(window.location.search).get('panel')) || '';
+      : new URLSearchParams(window.location.search).get('panel')) || ''
+  );
+}
+
+function resolveInitialPanel(): CenterPanel {
+  const queryPanel = getQueryPanel();
   if (
     queryPanel === 'drivers' ||
-    queryPanel === 'live' ||
     queryPanel === 'proxies' ||
     queryPanel === 'trash'
   ) {
@@ -127,7 +135,7 @@ function resolveInitialPanel(): CenterPanel {
 }
 
 const activePanel = ref<CenterPanel>(resolveInitialPanel());
-const showTelemetryRail = ref(false);
+const secondarySidebar = useSecondarySidebar();
 
 const formOpen = ref(false);
 const formTarget = ref<BrowserProfileRecord | null>(null);
@@ -176,6 +184,9 @@ watch(
 );
 
 onMounted(() => {
+  if (getQueryPanel() === 'live') {
+    secondarySidebar.open();
+  }
   store.subscribeEvents();
   if (daemon.isHealthy.value) {
     void store.fetchBrowsers();
@@ -205,9 +216,12 @@ watch(
 watch(
   () => maybeRoute?.query?.panel,
   (panel) => {
+    if (panel === 'live') {
+      secondarySidebar.open();
+      return;
+    }
     if (
       panel === 'drivers' ||
-      panel === 'live' ||
       panel === 'profiles' ||
       panel === 'proxies' ||
       panel === 'trash'
@@ -662,11 +676,6 @@ function handleCellClick(
             <Trash2 />
             <span>{{ $t('browsers.cmd_tab_trash') }}</span>
           </TabsTrigger>
-          <TabsTrigger value="live" class="text-ui-label xl:hidden">
-            <Radio />
-            <span>{{ $t('browsers.cmd_tab_live') }}</span>
-            <Badge variant="secondary">{{ store.liveEvents.length }}</Badge>
-          </TabsTrigger>
         </TabsList>
       </template>
 
@@ -675,10 +684,8 @@ function handleCellClick(
           :daemon-healthy="daemon.isHealthy.value"
           :killing-all="store.killingAll"
           :running-count="store.stats.running"
-          :show-telemetry-rail="showTelemetryRail"
           @kill-all="handleKillAll"
           @new-profile="openCreateModal"
-          @toggle-telemetry-rail="showTelemetryRail = !showTelemetryRail"
         />
       </template>
 
@@ -695,7 +702,7 @@ function handleCellClick(
         </Card>
       </div>
 
-      <div v-else class="flex min-h-0 flex-1 gap-4 overflow-hidden">
+      <div v-else class="flex min-h-0 flex-1 flex-col overflow-hidden">
         <div class="flex min-h-0 min-w-0 flex-1 flex-col">
           <TabsContent
             value="profiles"
@@ -1034,43 +1041,28 @@ function handleCellClick(
           >
             <TrashPanel />
           </TabsContent>
-
-          <TabsContent
-            value="live"
-            class="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden xl:hidden"
-          >
-            <SseMissionPanel
-              :events="store.liveEvents"
-              :is-mutating="(id) => store.isMutating(id)"
-              :last-event-at="store.lastEventAt"
-              :running-profiles="runningProfiles"
-              :sse-status="store.sseStatus"
-              @clear-events="store.clearLiveEvents()"
-              @inspect-profile="openInspectSheet"
-              @inspect-target-id="openInspectById"
-              @stop-profile="handleToggleRun"
-            />
-          </TabsContent>
         </div>
-
-        <!-- Desktop Live Mission Rail -->
-        <aside
-          v-if="showTelemetryRail && activePanel !== 'live'"
-          class="hidden min-h-0 w-[340px] shrink-0 flex-col xl:flex"
-        >
-          <SseMissionPanel
-            :events="store.liveEvents"
-            :is-mutating="(id) => store.isMutating(id)"
-            :last-event-at="store.lastEventAt"
-            :running-profiles="runningProfiles"
-            :sse-status="store.sseStatus"
-            @clear-events="store.clearLiveEvents()"
-            @inspect-profile="openInspectSheet"
-            @inspect-target-id="openInspectById"
-            @stop-profile="handleToggleRun"
-          />
-        </aside>
       </div>
+
+      <SecondarySidebarPortal
+        :open="secondarySidebar.isOpen.value"
+        :title="$t('browsers.cmd_telemetry_btn')"
+        @update:open="
+          (val) => (val ? secondarySidebar.open() : secondarySidebar.close())
+        "
+      >
+        <SseMissionPanel
+          :events="store.liveEvents"
+          :is-mutating="(id) => store.isMutating(id)"
+          :last-event-at="store.lastEventAt"
+          :running-profiles="runningProfiles"
+          :sse-status="store.sseStatus"
+          @clear-events="store.clearLiveEvents()"
+          @inspect-profile="openInspectSheet"
+          @inspect-target-id="openInspectById"
+          @stop-profile="handleToggleRun"
+        />
+      </SecondarySidebarPortal>
 
       <BrowserFormSheet
         v-model:open="formOpen"
