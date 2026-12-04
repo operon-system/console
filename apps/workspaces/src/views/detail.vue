@@ -16,7 +16,7 @@ import {
 } from '@lucide/vue';
 
 import WorkspaceDeleteDialog from '../components/workspace-delete-dialog.vue';
-import WorkspaceFormDialog from '../components/workspace-form-dialog.vue';
+import WorkspaceFormSheet from '../components/workspace-form-sheet.vue';
 import { $t } from '../locales';
 import { useWorkspacesStore } from '../stores/workspaces';
 
@@ -170,7 +170,7 @@ async function copyWorkspaceId() {
       </Card>
     </div>
 
-    <WorkspaceFormDialog v-model:open="editOpen" :target="workspace" />
+    <WorkspaceFormSheet v-model:open="editOpen" :target="workspace" />
 
     <WorkspaceDeleteDialog
       v-model:open="deleteOpen"

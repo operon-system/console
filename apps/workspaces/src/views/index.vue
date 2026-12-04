@@ -43,7 +43,7 @@ import {
 import { Building2, Check, Copy, Plus, RefreshCw, Shield } from '@lucide/vue';
 
 import WorkspaceDeleteDialog from '../components/workspace-delete-dialog.vue';
-import WorkspaceFormDialog from '../components/workspace-form-dialog.vue';
+import WorkspaceFormSheet from '../components/workspace-form-sheet.vue';
 import {
   createWorkspaceFilterFields,
   createWorkspaceRowActionGroups,
@@ -520,7 +520,7 @@ function handleCellClick(
       @export-csv="handleExportCsv(selectedRows)"
     />
 
-    <WorkspaceFormDialog v-model:open="formOpen" :target="editingTarget" />
+    <WorkspaceFormSheet v-model:open="formOpen" :target="editingTarget" />
 
     <WorkspaceDeleteDialog v-model:open="deleteOpen" :target="deletingTarget" />
 
