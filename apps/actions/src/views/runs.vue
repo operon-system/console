@@ -425,6 +425,8 @@ async function triggerAndNotify(
 ) {
   const result = await executeAction(() => store.runWorkflow(payload), {
     errorFallback: $t('actions.run_failed'),
+    notifyLink: (runId) =>
+      runId ? `/actions/runs/${encodeURIComponent(runId)}` : '/actions/runs',
     success: $t('actions.run_started', { suite: label }),
     tracking: { action: 'runWorkflow', view: 'ActionsRuns' },
   });

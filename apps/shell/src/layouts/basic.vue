@@ -93,10 +93,10 @@ function handleMakeAll() {
   notificationStore.markAllRead();
 }
 
-const viewAll = () => {};
-
 const handleClick = (item: NotificationItem) => {
-  // If notification item has a link, navigate on click
+  if (item.id) {
+    markRead(item.id);
+  }
   if (item.link) {
     navigateTo(item.link, item.query, item.state);
   }
@@ -199,7 +199,6 @@ watch(
         @remove="(item) => item.id && remove(item.id)"
         @make-all="handleMakeAll"
         @on-click="handleClick"
-        @view-all="viewAll"
       />
     </template>
     <template #extra>

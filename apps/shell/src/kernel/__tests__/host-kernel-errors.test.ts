@@ -21,7 +21,7 @@ vi.mock('#/kernel/daemon-token', () => ({
 }));
 
 vi.mock('#/store/notification', () => ({
-  useNotificationStore: () => ({ add: vi.fn() }),
+  useNotificationStore: () => ({ push: vi.fn() }),
 }));
 
 vi.mock('#/store/workspace', () => ({

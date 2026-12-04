@@ -50,7 +50,13 @@ export const useBrowserDriversStore = defineStore('browsers:drivers', () => {
     body?: string,
   ) {
     if (kernel.notifications?.push) {
-      void kernel.notifications.push({ body, severity, title });
+      void kernel.notifications.push({
+        body,
+        channels: severity === 'error' ? ['in-app', 'toast'] : ['in-app'],
+        link: '/browsers?panel=drivers',
+        severity,
+        title,
+      });
       return;
     }
     kernel.events.notify(severity, body ? `${title}: ${body}` : title);

@@ -20,7 +20,7 @@ import {
   useAsyncAction,
   useOperonVxeTable,
 } from '@operon/common-ui';
-import { useDaemonHeartbeat } from '@operon/kernel';
+import { useDaemonHeartbeat, useKernel } from '@operon/kernel';
 
 import {
   Badge,
@@ -35,7 +35,6 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
-  toast,
 } from '@operon-core/shadcn-ui';
 
 import {
@@ -87,10 +86,29 @@ type CenterPanel = 'drivers' | 'live' | 'profiles' | 'proxies' | 'trash';
 const store = useBrowsersStore();
 const driversStore = useBrowserDriversStore();
 const proxiesStore = useProxiesStore();
+const kernel = useKernel();
 const daemon = useDaemonHeartbeat({ intervalMs: 5000 });
 const { execute: executeAction } = useAsyncAction();
 const { execute: executeDelete, isLoading: deleteLoading } = useAsyncAction();
 const maybeRoute = inject(routeLocationKey, null);
+
+function pushBellNotification(
+  severity: 'error' | 'info' | 'success' | 'warning',
+  title: string,
+) {
+  const channels: ('in-app' | 'toast')[] =
+    severity === 'error' ? ['in-app', 'toast'] : ['in-app'];
+  if (kernel.notifications?.push) {
+    void kernel.notifications.push({
+      channels,
+      link: '/browsers',
+      severity,
+      title,
+    });
+    return;
+  }
+  kernel.events?.notify(severity, title);
+}
 
 function resolveInitialPanel(): CenterPanel {
   const queryPanel =
@@ -258,7 +276,8 @@ async function handleConfirmDelete(force: boolean) {
     async () => {
       if (targets.length === 1 && targets[0]) {
         await store.removeProfile(targets[0].id, force);
-        toast.success(
+        pushBellNotification(
+          'success',
           $t('browsers.deleted_success', { name: targets[0].name }),
         );
         return;
@@ -271,9 +290,9 @@ async function handleConfirmDelete(force: boolean) {
       clearSelectionFn = null;
       const msg = `${res.deleted.length} deleted, ${res.skipped.length} skipped`;
       if (res.deleted.length > 0) {
-        toast.success(msg);
+        pushBellNotification('success', msg);
       } else {
-        toast.warning(msg);
+        pushBellNotification('warning', msg);
       }
     },
     {
@@ -289,7 +308,7 @@ async function handleConfirmDelete(force: boolean) {
 function handleFormSaved(mode: 'create' | 'restart' | 'update', name: string) {
   const key =
     mode === 'create' ? 'browsers.created_success' : 'browsers.updated_success';
-  toast.success($t(key, { name }));
+  pushBellNotification('success', $t(key, { name }));
 }
 
 async function runWithToast(
@@ -298,6 +317,7 @@ async function runWithToast(
 ) {
   await executeAction(action, {
     errorFallback: fallbackError,
+    notifyLink: '/browsers',
     success: (res) => (typeof res === 'string' && res ? res : ''),
     tracking: { action: 'browserAction', view: 'BrowsersView' },
   });
@@ -381,7 +401,7 @@ async function handleBatchLaunch(rows: BrowserProfileRecord[]) {
   if (rows.length === 0) return;
   const { started, total } = await store.batchLaunchSelected(rows);
   if (total === 0) {
-    toast.warning($t('browsers.browser_batch_all_running'));
+    pushBellNotification('warning', $t('browsers.browser_batch_all_running'));
     return;
   }
   const msg = $t('browsers.browser_batch_started', {
@@ -389,9 +409,9 @@ async function handleBatchLaunch(rows: BrowserProfileRecord[]) {
     total,
   });
   if (started > 0) {
-    toast.success(msg);
+    pushBellNotification('success', msg);
   } else {
-    toast.error(msg);
+    pushBellNotification('error', msg);
   }
 }
 
@@ -399,7 +419,7 @@ async function handleBatchStop(rows: BrowserProfileRecord[]) {
   if (rows.length === 0) return;
   const { stopped, total } = await store.batchStopSelected(rows);
   if (total === 0) {
-    toast.warning($t('browsers.browser_batch_none_running'));
+    pushBellNotification('warning', $t('browsers.browser_batch_none_running'));
     return;
   }
   const msg = $t('browsers.browser_batch_stopped', {
@@ -407,9 +427,9 @@ async function handleBatchStop(rows: BrowserProfileRecord[]) {
     total,
   });
   if (stopped > 0) {
-    toast.success(msg);
+    pushBellNotification('success', msg);
   } else {
-    toast.error(msg);
+    pushBellNotification('error', msg);
   }
 }
 
@@ -434,7 +454,10 @@ function handleExportCsv(rows: BrowserProfileRecord[]) {
     filename: 'operon-browsers.csv',
     rows,
   });
-  toast.success($t('browsers.toast_exported_csv', { count: rows.length }));
+  pushBellNotification(
+    'success',
+    $t('browsers.toast_exported_csv', { count: rows.length }),
+  );
 }
 
 async function handleAutoDetect() {

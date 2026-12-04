@@ -25,6 +25,7 @@ import {
 
 import { defineStore } from 'pinia';
 
+import { $t } from '../locales';
 import {
   buildSearchMatcher,
   lineMatchesFilter,
@@ -118,7 +119,7 @@ export const useCiLogsStore = defineStore('operon:ci-logs', () => {
   const processStream = useProcessStream(kernel.api, {
     batchMs: 60,
     kind: 'ci',
-    onExit: () => {
+    onExit: (summary) => {
       runningSuites.value = [];
       runningRunIds.value = [];
       runStartedAt.value = null;
@@ -127,6 +128,21 @@ export const useCiLogsStore = defineStore('operon:ci-logs', () => {
       clearPendingSync();
       setAutoSync(false);
       void fetchLogs(true, lastIncludeContent);
+      if (summary.status === 'succeeded' || summary.status === 'failed') {
+        const isSuccess = summary.status === 'succeeded';
+        void kernel.notifications?.push?.({
+          channels: isSuccess ? ['in-app'] : ['in-app', 'toast'],
+          id: `ci-run-${summary.runId}`,
+          link: `/actions/runs/${encodeURIComponent(summary.runId)}`,
+          severity: isSuccess ? 'success' : 'error',
+          title: $t(
+            isSuccess
+              ? 'actions.notify_run_passed'
+              : 'actions.notify_run_failed',
+            { label: summary.label || 'Workflow' },
+          ),
+        });
+      }
     },
   });
 

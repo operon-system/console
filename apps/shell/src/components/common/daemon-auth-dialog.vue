@@ -15,7 +15,6 @@ import {
   FieldGroup,
   FieldLabel,
   Input,
-  toast,
 } from '@operon-core/shadcn-ui';
 
 import { Copy, KeyRound, Loader2 } from '@lucide/vue';
@@ -27,6 +26,7 @@ import {
   setWebDaemonToken,
 } from '#/kernel/daemon-token';
 import { $t } from '#/locales';
+import { useNotificationStore } from '#/store/notification';
 
 defineOptions({ name: 'DaemonAuthDialog' });
 
@@ -105,7 +105,11 @@ async function handleConnect() {
 
     setWebDaemonToken(clean);
     tokenInput.value = '';
-    toast.success($t('page.daemon.pairSuccess'));
+    void useNotificationStore().push({
+      channels: ['in-app'],
+      severity: 'success',
+      title: $t('page.daemon.pairSuccess'),
+    });
     emit('paired', clean);
     if (props.reloadOnPair && typeof window !== 'undefined') {
       window.location.reload();

@@ -1,7 +1,10 @@
 import { createApp, watchEffect } from 'vue';
 
 import { registerAccessDirective } from '@operon/access';
-import { setActionTelemetryReporter } from '@operon/common-ui';
+import {
+  setActionNotificationReporter,
+  setActionTelemetryReporter,
+} from '@operon/common-ui';
 import { registerLoadingDirective } from '@operon/common-ui/es/loading';
 import { KERNEL_INJECTION_KEY } from '@operon/kernel';
 import { preferences } from '@operon/preferences';
@@ -13,6 +16,7 @@ import { useTitle } from '@vueuse/core';
 
 import { createHostKernel } from '#/kernel/host-kernel';
 import { $t, setupI18n } from '#/locales';
+import { useNotificationStore } from '#/store/notification';
 
 import { initComponentAdapter } from './adapter/component';
 import { initSetupOperonForm } from './adapter/form';
@@ -102,9 +106,15 @@ async function bootstrap(namespace: string) {
     app.runWithContext(() => createHostKernel(router)),
   );
 
-  // Initialize Bugsink (Sentry-compatible) error tracking
+  // Initialize Bugsink (Sentry-compatible) error tracking and host Bell notification routing
   initBugsink(app, router);
   setActionTelemetryReporter(captureError);
+  app.runWithContext(() => {
+    const notificationStore = useNotificationStore();
+    setActionNotificationReporter((payload) => {
+      void notificationStore.push(payload);
+    });
+  });
   registerEnvironmentTelemetry();
 
   // Register access control directives

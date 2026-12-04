@@ -5,8 +5,6 @@ import { computed, ref } from 'vue';
 import { WORKSPACE_STATUS } from '@operon/constants';
 import { createKernelDaemonClient } from '@operon/kernel';
 
-import { toast } from '@operon-core/shadcn-ui';
-
 import { defineStore } from 'pinia';
 
 import {
@@ -20,6 +18,7 @@ import {
 } from '#/api/core/workspace';
 import { localDaemonFetch } from '#/kernel/local-daemon-fetch';
 import { $t } from '#/locales';
+import { useNotificationStore } from '#/store/notification';
 import { captureError, setBugsinkTag } from '#/utils/bugsink';
 
 export { LOCAL_DEFAULT_WORKSPACE_ID };
@@ -106,7 +105,11 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     if (activeWorkspaceId.value === id) return;
     const target = workspaces.value.find((t) => t.id === id);
     if (target && target.status !== WORKSPACE_STATUS.ACTIVE) {
-      toast.error($t('page.workspace.inactive_switch_blocked'));
+      void useNotificationStore().push({
+        channels: ['in-app', 'toast'],
+        severity: 'error',
+        title: $t('page.workspace.inactive_switch_blocked'),
+      });
       return;
     }
 
@@ -115,7 +118,12 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     setBugsinkTag('workspace_id', id);
 
     if (notify && target) {
-      toast.success($t('page.workspace.switched_to', { name: target.name }));
+      void useNotificationStore().push({
+        channels: ['in-app'],
+        link: '/workspaces',
+        severity: 'success',
+        title: $t('page.workspace.switched_to', { name: target.name }),
+      });
     }
 
     if (typeof window !== 'undefined') {

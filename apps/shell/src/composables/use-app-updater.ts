@@ -70,10 +70,14 @@ export function useAppUpdater() {
       updateError.value = error?.message || String(error);
       console.error('[Updater] Failed to download and install update:', error);
       try {
-        const { toast } = await import('@operon-core/shadcn-ui');
-        toast.error(`Update failed: ${updateError.value}`, { duration: 6000 });
+        const { useNotificationStore } = await import('#/store/notification');
+        await useNotificationStore().push({
+          channels: ['in-app', 'toast'],
+          severity: 'error',
+          title: `Update failed: ${updateError.value}`,
+        });
       } catch {
-        // Fallback if toast component is unavailable
+        // Fallback if notification store is unavailable
       }
     } finally {
       isUpdating.value = false;

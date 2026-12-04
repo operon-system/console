@@ -18,7 +18,7 @@ import {
   useClipboard,
   useOperonVxeTable,
 } from '@operon/common-ui';
-import { useDaemonHeartbeat } from '@operon/kernel';
+import { useDaemonHeartbeat, useKernel } from '@operon/kernel';
 
 import {
   AlertDialog,
@@ -38,7 +38,6 @@ import {
   EmptyHeader,
   EmptyTitle,
   Progress,
-  toast,
 } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
@@ -70,6 +69,7 @@ import {
 defineOptions({ name: 'TasksOverviewView' });
 
 const store = useTasksStore();
+const kernel = useKernel();
 const daemon = useDaemonHeartbeat();
 const { execute } = useAsyncAction();
 const { copiedField: copiedId, copyToClipboard } = useClipboard();
@@ -112,12 +112,22 @@ function handleExportCsv(rows: Task[]) {
     filename: 'operon-tasks.csv',
     rows,
   });
-  toast.success($t('tasks.toast_exported_csv', { count: rows.length }));
+  void kernel.notifications?.push?.({
+    channels: ['in-app'],
+    link: '/tasks',
+    severity: 'success',
+    title: $t('tasks.toast_exported_csv', { count: rows.length }),
+  });
 }
 
 function handleExportJson(rows: Task[]) {
   downloadJson('operon-tasks.json', rows);
-  toast.success($t('tasks.toast_exported_json', { count: rows.length }));
+  void kernel.notifications?.push?.({
+    channels: ['in-app'],
+    link: '/tasks',
+    severity: 'success',
+    title: $t('tasks.toast_exported_json', { count: rows.length }),
+  });
 }
 
 onMounted(() => {

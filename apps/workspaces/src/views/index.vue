@@ -18,6 +18,7 @@ import {
   useClipboard,
   useOperonVxeTable,
 } from '@operon/common-ui';
+import { useKernel } from '@operon/kernel';
 
 import {
   AlertDialog,
@@ -38,7 +39,6 @@ import {
   EmptyMedia,
   EmptyTitle,
   Skeleton,
-  toast,
 } from '@operon-core/shadcn-ui';
 
 import { Building2, Check, Copy, Plus, RefreshCw, Shield } from '@lucide/vue';
@@ -63,6 +63,7 @@ defineOptions({ name: 'WorkspacesStarterView' });
 
 const router = useRouter();
 const workspacesStore = useWorkspacesStore();
+const kernel = useKernel();
 const { copiedField: copiedId, copyToClipboard } = useClipboard();
 const { execute } = useAsyncAction();
 
@@ -133,7 +134,12 @@ function handleExportCsv(rows: WorkspaceRecord[]) {
     filename: 'operon-workspaces.csv',
     rows,
   });
-  toast.success($t('workspaces.export_done', { count: rows.length }));
+  void kernel.notifications?.push?.({
+    channels: ['in-app'],
+    link: '/workspaces',
+    severity: 'success',
+    title: $t('workspaces.export_done', { count: rows.length }),
+  });
 }
 
 function formatUpdatedDate(raw: string): string {

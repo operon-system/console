@@ -233,6 +233,8 @@ async function handleRerun() {
     : { suite: (rec.target || 'all') as CiSuiteTarget };
   const result = await executeAction(() => store.runWorkflow(payload), {
     errorFallback: $t('actions.run_failed'),
+    notifyLink: (runId) =>
+      runId ? `/actions/runs/${encodeURIComponent(runId)}` : undefined,
     success: $t('actions.run_started', { suite: rec.title }),
     tracking: { action: 'rerunWorkflow', view: 'ActionsRunDetail' },
   });
@@ -250,6 +252,8 @@ async function handleRunSchemaJob(payload: {
 }) {
   const result = await executeAction(() => store.runWorkflow(payload), {
     errorFallback: $t('actions.run_failed'),
+    notifyLink: (runId) =>
+      runId ? `/actions/runs/${encodeURIComponent(runId)}` : undefined,
     success: $t('actions.run_started', { suite: payload.jobId }),
     tracking: { action: 'runSchemaJob', view: 'ActionsRunDetail' },
   });

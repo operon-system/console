@@ -26,10 +26,13 @@ withDefaults(
     dot?: boolean;
     /** Notification list */
     notifications?: NotificationItem[];
+    /** Show footer View all button when a handler exists */
+    showViewAll?: boolean;
   }>(),
   {
     dot: false,
     notifications: () => [],
+    showViewAll: false,
   },
 );
 
@@ -47,6 +50,30 @@ const [open, toggle] = useToggle();
 const close = () => {
   open.value = false;
 };
+
+function severityDotClass(severity?: string): string {
+  switch (severity) {
+    case 'error': {
+      return 'bg-destructive';
+    }
+    case 'success': {
+      return 'bg-success';
+    }
+    case 'warning': {
+      return 'bg-warning';
+    }
+    default: {
+      return 'bg-primary';
+    }
+  }
+}
+
+function handleItemClick(item: NotificationItem) {
+  emit('onClick', item);
+  if (item.link) {
+    close();
+  }
+}
 
 function handleViewAll() {
   emit('viewAll');
@@ -120,12 +147,13 @@ defineExpose({ toggle });
                     type="button"
                     variant="ghost"
                     class="h-auto min-w-0 flex-1 flex-col items-start justify-start gap-1 whitespace-normal text-left"
-                    @click="emit('onClick', item)"
+                    @click="handleItemClick(item)"
                   >
                     <span class="flex items-center gap-2 text-sm font-medium">
                       <span
                         v-if="!item.isRead"
-                        class="size-2 shrink-0 rounded-full bg-primary"
+                        class="size-2 shrink-0 rounded-full"
+                        :class="severityDotClass(item.severity)"
                         aria-hidden="true"
                       ></span>
                       {{ item.title }}
@@ -187,6 +215,7 @@ defineExpose({ toggle });
             {{ $t('ui.widgets.clearNotifications') }}
           </Button>
           <Button
+            v-if="showViewAll"
             type="button"
             size="sm"
             variant="outline"

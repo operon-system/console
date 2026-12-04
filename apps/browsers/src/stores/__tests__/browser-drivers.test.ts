@@ -75,7 +75,11 @@ describe('useBrowserDriversStore', () => {
     });
 
     expect(mockPushNotification).toHaveBeenCalledWith(
-      expect.objectContaining({ severity: 'success' }),
+      expect.objectContaining({
+        channels: ['in-app'],
+        link: '/browsers?panel=drivers',
+        severity: 'success',
+      }),
     );
   });
 
@@ -93,6 +97,8 @@ describe('useBrowserDriversStore', () => {
     expect(mockPushNotification).toHaveBeenCalledWith(
       expect.objectContaining({
         body: 'HTTP 502 Bad Gateway',
+        channels: ['in-app', 'toast'],
+        link: '/browsers?panel=drivers',
         severity: 'error',
       }),
     );

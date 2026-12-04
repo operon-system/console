@@ -24,6 +24,7 @@ import {
   EmptyMedia,
   EmptyTitle,
   Skeleton,
+  toast,
 } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
@@ -150,7 +151,7 @@ const detailSchema = createDriverDetailSchema({
   getProgress: (version) => driversStore.driverProgress[version],
   hasRunningSessions: () => hasRunningSessions.value,
   isBusy: (version) => busyVersion.value === version,
-  onCopy: () => kernel.events.notify('success', $t('common.copied')),
+  onCopy: () => toast.success($t('common.copied')),
   ...rowActions,
 });
 

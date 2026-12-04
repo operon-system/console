@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   executeResultWithFeedback,
   executeWithFeedback,
+  setActionNotificationReporter,
   setActionTelemetryReporter,
   useAsyncAction,
 } from '../use-async-action';
@@ -35,6 +36,7 @@ describe('useAsyncAction & executeWithFeedback', () => {
 
   afterEach(() => {
     setActionTelemetryReporter(null);
+    setActionNotificationReporter(null);
   });
 
   it('manages loading state correctly across resolved lifecycle', async () => {
@@ -158,5 +160,36 @@ describe('useAsyncAction & executeWithFeedback', () => {
 
     const explicit = await executeResultWithFeedback(async () => 42);
     expect(explicit).toEqual({ data: 42, ok: true });
+  });
+
+  it('routes success silently to bell reporter and errors to bell+toast when notification reporter is registered', async () => {
+    const reporter = vi.fn();
+    setActionNotificationReporter(reporter);
+
+    const { executeAction } = useAsyncAction();
+    await executeAction(async () => ({ id: 'p-1' }), {
+      notifyLink: (data) => `/browsers?focus=${data.id}`,
+      success: 'Started profile Chromium Open Source',
+    });
+
+    expect(reporter).toHaveBeenCalledWith({
+      channels: ['in-app'],
+      link: '/browsers?focus=p-1',
+      severity: 'success',
+      title: 'Started profile Chromium Open Source',
+    });
+    expect(mockToast.success).not.toHaveBeenCalled();
+
+    reporter.mockClear();
+    await executeAction(async () => {
+      throw new Error('Launch failed');
+    });
+
+    expect(reporter).toHaveBeenCalledWith({
+      channels: ['in-app', 'toast'],
+      severity: 'error',
+      title: 'Launch failed',
+    });
+    expect(mockToast.error).not.toHaveBeenCalled();
   });
 });

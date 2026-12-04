@@ -11,7 +11,22 @@ export type ActionTelemetryReporter = (
   context: Record<string, any>,
 ) => void;
 
+export type ActionNotificationChannel = 'in-app' | 'native' | 'toast';
+
+export interface ActionNotificationMessage {
+  body?: string;
+  channels: ActionNotificationChannel[];
+  link?: string;
+  severity: 'error' | 'info' | 'success' | 'warning';
+  title: string;
+}
+
+export type ActionNotificationReporter = (
+  payload: ActionNotificationMessage,
+) => void;
+
 let telemetryReporter: ActionTelemetryReporter | null = null;
+let notificationReporter: ActionNotificationReporter | null = null;
 
 /**
  * Registers the host-level telemetry hook (e.g. Bugsink `captureError`)
@@ -23,11 +38,30 @@ export function setActionTelemetryReporter(
   telemetryReporter = reporter;
 }
 
+/**
+ * Registers the host-level notification dispatcher (e.g. Bell inbox + toast)
+ * once at app bootstrap so `@operon/common-ui` stays decoupled from `@operon/kernel`.
+ */
+export function setActionNotificationReporter(
+  reporter: ActionNotificationReporter | null,
+): void {
+  notificationReporter = reporter;
+}
+
+export type ActionNotifyMode = 'bell' | 'both' | 'toast';
+
 export interface AsyncActionOptions<T> {
   /** Fallback error message if error has no message */
   errorFallback?: string;
   /** Optional loading message displayed while the promise is pending */
   loading?: string;
+  /** Optional deep-link route attached when routing success notifications to the Bell inbox */
+  notifyLink?: ((data: T) => string | undefined) | string;
+  /**
+   * Delivery channel for success notifications (defaults to `'bell'` when a host
+   * notification reporter is registered, avoiding intrusive toast popups).
+   */
+  notifyMode?: ActionNotifyMode;
   /** If true, re-throws the error to the caller after toast and tracking (defaults to false) */
   rethrow?: boolean;
   /** If false, does not show an error toast (defaults to true) */
@@ -102,7 +136,23 @@ export async function executeResultWithFeedback<T>(
         typeof options.success === 'function'
           ? options.success(data)
           : options.success;
-      toast.success(msg);
+      if (msg) {
+        const mode = options.notifyMode ?? 'bell';
+        const link =
+          typeof options.notifyLink === 'function'
+            ? options.notifyLink(data)
+            : options.notifyLink;
+        if (notificationReporter && mode !== 'toast') {
+          notificationReporter({
+            channels: mode === 'both' ? ['in-app', 'toast'] : ['in-app'],
+            link,
+            severity: 'success',
+            title: msg,
+          });
+        } else {
+          toast.success(msg);
+        }
+      }
     }
 
     return { data, ok: true };
@@ -119,7 +169,15 @@ export async function executeResultWithFeedback<T>(
     const explicitError = toExplicitErrorInstance(rawError, fallback);
 
     if (options?.showErrorToast !== false) {
-      toast.error(explicitError.message);
+      if (notificationReporter) {
+        notificationReporter({
+          channels: ['in-app', 'toast'],
+          severity: 'error',
+          title: explicitError.message,
+        });
+      } else {
+        toast.error(explicitError.message);
+      }
     }
 
     if (options?.rethrow) {

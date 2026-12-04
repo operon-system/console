@@ -76,6 +76,8 @@
   "collapse_output": "Collapse output",
   "run_started": "Workflow started: {suite}",
   "run_failed": "Failed to start workflow",
+  "notify_run_passed": "Workflow finished: {label}",
+  "notify_run_failed": "Workflow failed: {label}",
   "runner_ready": "Runner ready",
   "runner_unavailable": "Runner unavailable",
   "runner_busy_hint": "A workflow run is already in progress",

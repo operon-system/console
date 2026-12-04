@@ -1,4 +1,5 @@
 import { useAppUpdater } from '#/composables/use-app-updater';
+import { useNotificationStore } from '#/store/notification';
 
 import { isTauriEnvironment } from './index';
 
@@ -75,11 +76,13 @@ export async function checkDesktopUpdate(): Promise<UpdateInfo> {
  * - Up to date             → info toast with current version (e.g. Operon v5.8.0 is up to date)
  */
 export async function checkAndNotifyUpdate(): Promise<void> {
-  const { toast } = await import('@operon-core/shadcn-ui');
+  const notifications = useNotificationStore();
 
   if (!isTauriEnvironment()) {
-    toast.info('Desktop update is only available in the native desktop app.', {
-      duration: 3000,
+    await notifications.push({
+      channels: ['in-app'],
+      severity: 'info',
+      title: 'Desktop update is only available in the native desktop app.',
     });
     return;
   }
@@ -88,26 +91,33 @@ export async function checkAndNotifyUpdate(): Promise<void> {
     const info = await checkDesktopUpdate();
 
     if (info.error) {
-      toast.warning(`Update check failed: ${info.error}`, {
-        duration: 5000,
+      await notifications.push({
+        channels: ['in-app', 'toast'],
+        severity: 'warning',
+        title: `Update check failed: ${info.error}`,
       });
       return;
     }
 
     if (info.available) {
-      toast.success(
-        `Update v${info.version} is available! Restart the app to install.`,
-        { duration: 8000 },
-      );
+      await notifications.push({
+        channels: ['in-app', 'toast', 'native'],
+        severity: 'success',
+        title: `Update v${info.version} is available! Restart the app to install.`,
+      });
     } else {
       const verText = info.currentVersion ? `v${info.currentVersion} ` : '';
-      toast.info(`Operon ${verText}is up to date.`, {
-        duration: 3000,
+      await notifications.push({
+        channels: ['in-app'],
+        severity: 'info',
+        title: `Operon ${verText}is up to date.`,
       });
     }
   } catch (error: any) {
-    toast.warning(`Could not check for updates: ${error?.message || error}`, {
-      duration: 4000,
+    await notifications.push({
+      channels: ['in-app', 'toast'],
+      severity: 'warning',
+      title: `Could not check for updates: ${error?.message || error}`,
     });
   }
 }

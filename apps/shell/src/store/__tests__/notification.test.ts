@@ -107,4 +107,33 @@ describe('useNotificationStore', () => {
     store.clear();
     expect(store.items).toHaveLength(0);
   });
+
+  it('deduplicates notifications sharing the same id and preserves link and severity', async () => {
+    const store = useNotificationStore();
+
+    await store.push({
+      channels: ['in-app'],
+      id: 'job-1',
+      link: '/actions/runs/job-1',
+      severity: 'info',
+      title: 'Running',
+    });
+    await store.push({
+      channels: ['in-app'],
+      id: 'job-1',
+      link: '/actions/runs/job-1',
+      severity: 'success',
+      title: 'Finished',
+    });
+
+    expect(store.items).toHaveLength(1);
+    expect(store.items[0]).toMatchObject({
+      id: 'job-1',
+      link: '/actions/runs/job-1',
+      severity: 'success',
+      title: 'Finished',
+    });
+    expect(toastMock.info).not.toHaveBeenCalled();
+    expect(toastMock.success).not.toHaveBeenCalled();
+  });
 });

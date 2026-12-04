@@ -9,8 +9,6 @@ import { reactive } from 'vue';
 import { registerDaemonTokenResolver } from '@operon/kernel';
 import { useAccessStore, useUserStore } from '@operon/stores';
 
-import { toast } from '@operon-core/shadcn-ui';
-
 import { getActiveWorkspaceId } from '#/api';
 import { useNotificationStore } from '#/store/notification';
 import { useWorkspaceStore } from '#/store/workspace';
@@ -77,24 +75,14 @@ export function createHostKernel(router?: Router): KernelContext {
       type: 'error' | 'info' | 'success' | 'warning',
       message: string,
     ) => {
-      switch (type) {
-        case 'error': {
-          toast.error(message);
-          break;
-        }
-        case 'info': {
-          toast.info(message);
-          break;
-        }
-        case 'success': {
-          toast.success(message);
-          break;
-        }
-        case 'warning': {
-          toast.warning(message);
-          break;
-        }
-      }
+      void notificationStore.push({
+        channels:
+          type === 'error' || type === 'warning'
+            ? ['in-app', 'toast']
+            : ['in-app'],
+        severity: type,
+        title: message,
+      });
     },
   };
 

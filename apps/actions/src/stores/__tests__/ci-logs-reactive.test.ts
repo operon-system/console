@@ -9,6 +9,10 @@ import { useCiLogsStore } from '../ci-logs';
 const mockLocalDaemonFetch = vi.fn();
 const mockAttachRun = vi.fn(async () => {});
 const mockDisconnect = vi.fn();
+const mockPushNotification = vi.fn();
+let capturedOnExit:
+  | ((summary: { label: string; runId: string; status: string }) => void)
+  | undefined;
 
 vi.mock('@operon/kernel', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@operon/kernel')>();
@@ -24,17 +28,26 @@ vi.mock('@operon/kernel', async (importOriginal) => {
         notify: vi.fn(),
         openLoginModal: vi.fn(),
       },
+      notifications: {
+        getPermission: vi.fn(),
+        platform: 'web',
+        push: mockPushNotification,
+        requestPermission: vi.fn(),
+      },
     }),
-    useProcessStream: () => ({
-      activeRunId: ref<null | string>(null),
-      attachRun: mockAttachRun,
-      connected: ref(true),
-      disconnect: mockDisconnect,
-      fullText: ref(''),
-      isStreaming: ref(false),
-      lines: ref([]),
-      stopProcess: vi.fn(async () => {}),
-    }),
+    useProcessStream: (_api: unknown, options?: { onExit?: any }) => {
+      capturedOnExit = options?.onExit;
+      return {
+        activeRunId: ref<null | string>(null),
+        attachRun: mockAttachRun,
+        connected: ref(true),
+        disconnect: mockDisconnect,
+        fullText: ref(''),
+        isStreaming: ref(false),
+        lines: ref([]),
+        stopProcess: vi.fn(async () => {}),
+      };
+    },
   };
 });
 
@@ -119,6 +132,34 @@ describe('useCiLogsStore reactive workflow run creation', () => {
     mockLocalDaemonFetch.mockRejectedValueOnce(new Error('Runner busy (409)'));
     await expect(store.runWorkflow({ suite: 'all' })).rejects.toThrow(
       'Runner busy (409)',
+    );
+
+    capturedOnExit?.({
+      label: 'CI Console',
+      runId: 'run-live-1',
+      status: 'succeeded',
+    });
+    expect(mockPushNotification).toHaveBeenCalledWith(
+      expect.objectContaining({
+        channels: ['in-app'],
+        id: 'ci-run-run-live-1',
+        link: '/actions/runs/run-live-1',
+        severity: 'success',
+      }),
+    );
+
+    capturedOnExit?.({
+      label: 'CI Core',
+      runId: 'run-live-2',
+      status: 'failed',
+    });
+    expect(mockPushNotification).toHaveBeenCalledWith(
+      expect.objectContaining({
+        channels: ['in-app', 'toast'],
+        id: 'ci-run-run-live-2',
+        link: '/actions/runs/run-live-2',
+        severity: 'error',
+      }),
     );
 
     store.disposeStream();
