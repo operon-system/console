@@ -46,14 +46,90 @@ export function formatProxyDisplay(raw?: null | string): string {
   return value.replace(/:\/\/[^/@]+@/, '://***@');
 }
 
+/** Formats active Chromium page activity into a concise flat status label and full tooltip. */
+export function formatActivityDisplay(profile: BrowserProfileRecord): {
+  label: string;
+  title: string;
+} {
+  if (!profile.isOnline) {
+    return { label: '', title: '' };
+  }
+  const activeUrl = profile.activeUrl?.trim() || '';
+  const activeTitle = profile.activeTitle?.trim() || '';
+  const tabsNote =
+    profile.tabCount && profile.tabCount > 1
+      ? ` (${profile.tabCount} tabs)`
+      : '';
+
+  if (activeUrl) {
+    if (
+      activeUrl === 'about:blank' ||
+      activeUrl.startsWith('chrome://newtab') ||
+      activeUrl.startsWith('edge://newtab')
+    ) {
+      return {
+        label: $t('browsers.activity_new_tab'),
+        title: `${activeTitle || $t('browsers.activity_new_tab')}${tabsNote}`,
+      };
+    }
+    let target: string;
+    try {
+      const parsed = new URL(activeUrl);
+      const pathname = parsed.pathname === '/' ? '' : parsed.pathname;
+      target = parsed.host ? `${parsed.host}${pathname}` : activeUrl;
+    } catch {
+      target = activeUrl.replace(/^https?:\/\//i, '');
+    }
+    return {
+      label: $t('browsers.activity_browsing', { target }),
+      title: `${activeTitle ? `${activeTitle} · ` : ''}${activeUrl}${tabsNote}`,
+    };
+  }
+
+  if (activeTitle) {
+    return {
+      label: activeTitle,
+      title: `${activeTitle}${tabsNote}`,
+    };
+  }
+
+  return {
+    label: $t('browsers.activity_running'),
+    title: profile.debuggingPort ? `:${profile.debuggingPort}` : profile.id,
+  };
+}
+
+export const DEFAULT_BROWSER_COLUMN_VISIBILITY: Record<string, boolean> = {
+  cpuCores: false,
+  debuggingPort: false,
+  extensions: false,
+  id: false,
+  isDefault: false,
+  memoryGb: false,
+  pid: false,
+  source: false,
+  tags: false,
+  timezone: false,
+};
+
 export function createBrowserToggleColumns(): VxeColumnToggleConfig[] {
   return [
     { field: 'name', title: $t('browsers.col_profile') },
-    { field: 'source', title: $t('browsers.col_source') },
     { field: 'status', title: $t('browsers.col_status') },
-    { field: 'platform', title: $t('browsers.col_fingerprint') },
+    { field: 'activity', title: $t('browsers.col_activity') },
     { field: 'proxy', title: $t('browsers.col_proxy') },
+    { field: 'groupName', title: $t('browsers.col_group') },
+    { field: 'platform', title: $t('browsers.col_os') },
+    { field: 'id', title: $t('browsers.col_id') },
+    { field: 'debuggingPort', title: $t('browsers.col_port') },
+    { field: 'pid', title: $t('browsers.col_pid') },
+    { field: 'source', title: $t('browsers.col_source') },
+    { field: 'cpuCores', title: $t('browsers.col_cpu') },
+    { field: 'memoryGb', title: $t('browsers.col_ram') },
+    { field: 'tags', title: $t('browsers.col_tags') },
     { field: 'extensions', title: $t('browsers.col_extensions') },
+    { field: 'isDefault', title: $t('browsers.col_default') },
+    { field: 'timezone', title: $t('browsers.col_timezone') },
   ];
 }
 
@@ -217,10 +293,74 @@ export function createBrowsersGridOptions(ctx: {
       { type: 'checkbox', width: 42 },
       {
         field: 'name',
-        minWidth: 220,
+        minWidth: 180,
         slots: { default: 'name' },
         sortable: true,
         title: $t('browsers.col_profile'),
+      },
+      {
+        field: 'status',
+        slots: { default: 'status' },
+        sortBy: ({ row }) => (row.isOnline ? 'online' : 'offline'),
+        sortable: true,
+        title: $t('browsers.col_status'),
+        width: 112,
+      },
+      {
+        field: 'activity',
+        minWidth: 220,
+        slots: { default: 'activity' },
+        sortBy: ({ row }) => row.activeUrl || row.activeTitle || '',
+        sortable: true,
+        title: $t('browsers.col_activity'),
+      },
+      {
+        field: 'proxy',
+        minWidth: 160,
+        slots: { default: 'proxy' },
+        sortBy: ({ row }) => row.proxy?.trim() || '',
+        sortable: true,
+        title: $t('browsers.col_proxy'),
+      },
+      {
+        field: 'groupName',
+        slots: { default: 'groupName' },
+        sortBy: ({ row }) => row.groupName?.trim() || 'default',
+        sortable: true,
+        title: $t('browsers.col_group'),
+        width: 120,
+      },
+      {
+        field: 'platform',
+        slots: { default: 'platform' },
+        sortBy: ({ row }) =>
+          (row.fingerprintConfig?.osPlatform || 'windows').toLowerCase(),
+        sortable: true,
+        title: $t('browsers.col_os'),
+        width: 116,
+      },
+      {
+        field: 'id',
+        slots: { default: 'id' },
+        sortable: true,
+        title: $t('browsers.col_id'),
+        width: 148,
+      },
+      {
+        field: 'debuggingPort',
+        slots: { default: 'debuggingPort' },
+        sortBy: ({ row }) => row.debuggingPort ?? 0,
+        sortable: true,
+        title: $t('browsers.col_port'),
+        width: 96,
+      },
+      {
+        field: 'pid',
+        slots: { default: 'pid' },
+        sortBy: ({ row }) => row.pid ?? 0,
+        sortable: true,
+        title: $t('browsers.col_pid'),
+        width: 88,
       },
       {
         field: 'source',
@@ -228,33 +368,31 @@ export function createBrowsersGridOptions(ctx: {
         sortBy: ({ row }) => resolveBrowserSource(row),
         sortable: true,
         title: $t('browsers.col_source'),
-        width: 112,
+        width: 100,
       },
       {
-        field: 'status',
-        minWidth: 152,
-        slots: { default: 'status' },
-        sortBy: ({ row }) => (row.isOnline ? 'online' : 'offline'),
+        field: 'cpuCores',
+        slots: { default: 'cpuCores' },
+        sortBy: ({ row }) => row.fingerprintConfig?.hardwareConcurrency ?? 8,
         sortable: true,
-        title: $t('browsers.col_status'),
-        width: 160,
+        title: $t('browsers.col_cpu'),
+        width: 76,
       },
       {
-        field: 'platform',
-        minWidth: 165,
-        slots: { default: 'platform' },
-        sortBy: ({ row }) =>
-          (row.fingerprintConfig?.osPlatform || 'windows').toLowerCase(),
+        field: 'memoryGb',
+        slots: { default: 'memoryGb' },
+        sortBy: ({ row }) => row.fingerprintConfig?.deviceMemoryGb ?? 16,
         sortable: true,
-        title: $t('browsers.col_fingerprint'),
+        title: $t('browsers.col_ram'),
+        width: 84,
       },
       {
-        field: 'proxy',
-        minWidth: 150,
-        slots: { default: 'proxy' },
-        sortBy: ({ row }) => row.proxy?.trim() || '',
+        field: 'tags',
+        minWidth: 140,
+        slots: { default: 'tags' },
+        sortBy: ({ row }) => row.tags.join(', '),
         sortable: true,
-        title: $t('browsers.col_proxy'),
+        title: $t('browsers.col_tags'),
       },
       {
         field: 'extensions',
@@ -262,7 +400,23 @@ export function createBrowsersGridOptions(ctx: {
         sortBy: ({ row }) => row.extensions.length,
         sortable: true,
         title: $t('browsers.col_extensions'),
-        width: 110,
+        width: 96,
+      },
+      {
+        field: 'isDefault',
+        slots: { default: 'isDefault' },
+        sortBy: ({ row }) => (row.isDefault ? 1 : 0),
+        sortable: true,
+        title: $t('browsers.col_default'),
+        width: 96,
+      },
+      {
+        field: 'timezone',
+        slots: { default: 'timezone' },
+        sortBy: ({ row }) => row.timezone?.trim() || '',
+        sortable: true,
+        title: $t('browsers.col_timezone'),
+        width: 140,
       },
       {
         align: 'right',
@@ -270,7 +424,7 @@ export function createBrowsersGridOptions(ctx: {
         headerAlign: 'right',
         slots: { default: 'actions' },
         title: $t('browsers.col_actions'),
-        width: 148,
+        width: 140,
       },
     ],
     data: ctx.data,

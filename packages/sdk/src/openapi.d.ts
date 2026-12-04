@@ -5,3937 +5,3943 @@
  */
 
 export interface paths {
-  '/api/v1/browsers': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/browsers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List browser profiles
+         * @description Retrieves persisted browser profiles filtered by optional workspace, search, status, proxy, group, or OS platform.
+         */
+        get: operations["get_browsers"];
+        put?: never;
+        /**
+         * Create a new browser profile
+         * @description Persists a new isolated workspace-scoped browser profile with deterministic antidetect fingerprint settings in SQLite.
+         */
+        post: operations["create_browser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * List browser profiles
-     * @description Retrieves persisted browser profiles filtered by optional workspace, search, status, proxy, group, or OS platform.
-     */
-    get: operations['get_browsers'];
-    put?: never;
-    /**
-     * Create a new browser profile
-     * @description Persists a new isolated workspace-scoped browser profile with deterministic antidetect fingerprint settings in SQLite.
-     */
-    post: operations['create_browser'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/browsers/auto-detect': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/browsers/auto-detect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ensure managed default Chromium browser profile
+         * @description Ensures standard managed Chromium browser profile is registered in SQLite and configured as default.
+         */
+        post: operations["auto_detect_browsers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /**
-     * Ensure managed default Chromium browser profile
-     * @description Ensures standard managed Chromium browser profile is registered in SQLite and configured as default.
-     */
-    post: operations['auto_detect_browsers'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/browsers/batch/delete': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/browsers/batch/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Batch delete multiple browser profiles
+         * @description Deletes multiple profiles with per-ID result reporting (skipping running profiles unless force=true).
+         */
+        post: operations["batch_delete_browsers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /**
-     * Batch delete multiple browser profiles
-     * @description Deletes multiple profiles with per-ID result reporting (skipping running profiles unless force=true).
-     */
-    post: operations['batch_delete_browsers'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/browsers/drivers': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/browsers/drivers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List curated and installed browser drivers */
+        get: operations["list_browser_drivers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** List curated and installed browser drivers */
-    get: operations['list_browser_drivers'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/browsers/drivers/{version}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/browsers/drivers/{version}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete an installed browser driver version */
+        delete: operations["delete_browser_driver"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    post?: never;
-    /** Delete an installed browser driver version */
-    delete: operations['delete_browser_driver'];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/browsers/drivers/{version}/install': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/browsers/drivers/{version}/install": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Download and install a browser driver version */
+        post: operations["install_browser_driver"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /** Download and install a browser driver version */
-    post: operations['install_browser_driver'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/browsers/drivers/{version}/use': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/browsers/drivers/{version}/use": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Select active browser driver version */
+        post: operations["use_browser_driver"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /** Select active browser driver version */
-    post: operations['use_browser_driver'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/browsers/import-csv': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/browsers/import-csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Batch import browser profiles from CSV
+         * @description Parses RFC-4180 CSV rows, validates entries, and inserts valid browser profiles scoped to workspace.
+         */
+        post: operations["import_browsers_csv"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /**
-     * Batch import browser profiles from CSV
-     * @description Parses RFC-4180 CSV rows, validates entries, and inserts valid browser profiles scoped to workspace.
-     */
-    post: operations['import_browsers_csv'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/browsers/presets': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/browsers/presets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List coherent antidetect hardware/OS presets */
+        get: operations["list_browser_presets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** List coherent antidetect hardware/OS presets */
-    get: operations['list_browser_presets'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/browsers/proxy/probe': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/browsers/proxy/probe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Test proxy connectivity and egress latency
+         * @description Runs a pre-flight HTTP/SOCKS5 proxy probe via Cloudflare trace without launching Chromium.
+         */
+        post: operations["probe_browser_proxy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /**
-     * Test proxy connectivity and egress latency
-     * @description Runs a pre-flight HTTP/SOCKS5 proxy probe via Cloudflare trace without launching Chromium.
-     */
-    post: operations['probe_browser_proxy'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/browsers/sessions': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/browsers/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Terminate all running browser processes
+         * @description Forcefully shuts down all managed browser processes, child workers, and zombie processes across all profiles.
+         */
+        delete: operations["kill_all_browsers"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    post?: never;
-    /**
-     * Terminate all running browser processes
-     * @description Forcefully shuts down all managed browser processes, child workers, and zombie processes across all profiles.
-     */
-    delete: operations['kill_all_browsers'];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/browsers/trash': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/browsers/trash": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List soft-deleted browser profiles in Trash */
+        get: operations["list_trashed_browsers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** List soft-deleted browser profiles in Trash */
-    get: operations['list_trashed_browsers'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/browsers/{id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/browsers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get browser profile details
+         * @description Retrieves full configuration details, live session info, and disk size for a specific browser profile.
+         */
+        get: operations["get_browser_detail"];
+        /**
+         * Update a browser profile
+         * @description Updates configuration and metadata of an existing browser profile by ID.
+         */
+        put: operations["update_browser"];
+        post?: never;
+        /**
+         * Delete a browser profile (soft-delete to Trash by default)
+         * @description Moves a browser profile to Trash by default; pass permanent=true to permanently erase SQLite rows and disk sandboxes.
+         */
+        delete: operations["delete_browser"];
+        options?: never;
+        head?: never;
+        /**
+         * Partially update a browser profile
+         * @description Updates only provided fields while preserving omitted configuration.
+         */
+        patch: operations["patch_browser"];
+        trace?: never;
     };
-    /**
-     * Get browser profile details
-     * @description Retrieves full configuration details, live session info, and disk size for a specific browser profile.
-     */
-    get: operations['get_browser_detail'];
-    /**
-     * Update a browser profile
-     * @description Updates configuration and metadata of an existing browser profile by ID.
-     */
-    put: operations['update_browser'];
-    post?: never;
-    /**
-     * Delete a browser profile (soft-delete to Trash by default)
-     * @description Moves a browser profile to Trash by default; pass permanent=true to permanently erase SQLite rows and disk sandboxes.
-     */
-    delete: operations['delete_browser'];
-    options?: never;
-    head?: never;
-    /**
-     * Partially update a browser profile
-     * @description Updates only provided fields while preserving omitted configuration.
-     */
-    patch: operations['patch_browser'];
-    trace?: never;
-  };
-  '/api/v1/browsers/{id}/clone': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/browsers/{id}/clone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Duplicate or copy browser profile
+         * @description Clones profile metadata (with a fresh fingerprint seed by default) into the same or another workspace.
+         */
+        post: operations["clone_browser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /**
-     * Duplicate or copy browser profile
-     * @description Clones profile metadata (with a fresh fingerprint seed by default) into the same or another workspace.
-     */
-    post: operations['clone_browser'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/browsers/{id}/cookies': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/browsers/{id}/cookies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export profile cookies via CDP or ephemeral headless bootstrap */
+        get: operations["export_browser_cookies"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Export profile cookies via CDP or ephemeral headless bootstrap */
-    get: operations['export_browser_cookies'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/browsers/{id}/cookies/import': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/browsers/{id}/cookies/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import JSON or Netscape cookies into a browser profile */
+        post: operations["import_browser_cookies"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /** Import JSON or Netscape cookies into a browser profile */
-    post: operations['import_browser_cookies'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/browsers/{id}/extensions': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/browsers/{id}/extensions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set configured extensions for a browser profile
+         * @description Replaces the profile's configured extension list.
+         */
+        put: operations["update_browser_extensions"];
+        /**
+         * Sideload unpacked extension into browser profile
+         * @description Validates manifest.json and registers an unpacked extension path on the specified browser profile.
+         */
+        post: operations["sideload_browser_extension"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    /**
-     * Set configured extensions for a browser profile
-     * @description Replaces the profile's configured extension list.
-     */
-    put: operations['update_browser_extensions'];
-    /**
-     * Sideload unpacked extension into browser profile
-     * @description Validates manifest.json and registers an unpacked extension path on the specified browser profile.
-     */
-    post: operations['sideload_browser_extension'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/browsers/{id}/inspect': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/browsers/{id}/inspect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Launch profile directly to a stealth/fingerprint verification page */
+        post: operations["inspect_browser_stealth"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /** Launch profile directly to a stealth/fingerprint verification page */
-    post: operations['inspect_browser_stealth'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/browsers/{id}/move': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/browsers/{id}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move browser profile across workspaces
+         * @description Reassigns an offline browser profile to another workspace.
+         */
+        post: operations["move_browser_workspace"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /**
-     * Move browser profile across workspaces
-     * @description Reassigns an offline browser profile to another workspace.
-     */
-    post: operations['move_browser_workspace'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/browsers/{id}/restore': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/browsers/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore a soft-deleted browser profile from Trash */
+        post: operations["restore_browser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /** Restore a soft-deleted browser profile from Trash */
-    post: operations['restore_browser'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/browsers/{id}/session': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/browsers/{id}/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Launch isolated browser profile instance
+         * @description Spawns a Chromium process with deterministic antidetect fingerprint args, proxy auth forwarding, Cloud lock verification, and extensions.
+         */
+        post: operations["start_browser"];
+        /**
+         * Terminate or stop an active browser session
+         * @description Gracefully closes the running browser process (or forcefully if force=true), sanitizes volatile caches, cleans up locks, and syncs profile data.
+         */
+        delete: operations["stop_browser_session"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /**
-     * Launch isolated browser profile instance
-     * @description Spawns a Chromium process with deterministic antidetect fingerprint args, proxy auth forwarding, Cloud lock verification, and extensions.
-     */
-    post: operations['start_browser'];
-    /**
-     * Terminate or stop an active browser session
-     * @description Gracefully closes the running browser process (or forcefully if force=true), sanitizes volatile caches, cleans up locks, and syncs profile data.
-     */
-    delete: operations['stop_browser_session'];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/browsers/{id}/set-default': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/browsers/{id}/set-default": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set default browser profile for its workspace
+         * @description Updates per-workspace default browser profile in daemon settings.
+         */
+        post: operations["set_default_browser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /**
-     * Set default browser profile for its workspace
-     * @description Updates per-workspace default browser profile in daemon settings.
-     */
-    post: operations['set_default_browser'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/browsers/{id}/unbind': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/browsers/{id}/unbind": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unbind Cloud lease / device lock for a browser profile
+         * @description Releases remote Cloud device lease if enrolled and resets local lease metadata cleanly.
+         */
+        post: operations["unbind_browser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /**
-     * Unbind Cloud lease / device lock for a browser profile
-     * @description Releases remote Cloud device lease if enrolled and resets local lease metadata cleanly.
-     */
-    post: operations['unbind_browser'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/events': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Subscribe to global telemetry and logs SSE stream
+         * @description Establishes a real-time Server-Sent Events stream for task progression, job lifecycle changes, logs, and matrix events.
+         */
+        get: operations["subscribe_events_sse"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Subscribe to global telemetry and logs SSE stream
-     * @description Establishes a real-time Server-Sent Events stream for task progression, job lifecycle changes, logs, and matrix events.
-     */
-    get: operations['subscribe_events_sse'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/health': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Check daemon health status
+         * @description Returns active operational health status, daemon version, and server readiness for clients.
+         */
+        get: operations["get_health"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Check daemon health status
-     * @description Returns active operational health status, daemon version, and server readiness for clients.
-     */
-    get: operations['get_health'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/proxies': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/proxies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List workspace proxy pool entries */
+        get: operations["list_proxies"];
+        put?: never;
+        /** Create a reusable proxy entry in the pool */
+        post: operations["create_proxy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** List workspace proxy pool entries */
-    get: operations['list_proxies'];
-    put?: never;
-    /** Create a reusable proxy entry in the pool */
-    post: operations['create_proxy'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/proxies/batch-import': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/proxies/batch-import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bulk import proxies from text lines */
+        post: operations["batch_import_proxies"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /** Bulk import proxies from text lines */
-    post: operations['batch_import_proxies'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/proxies/{id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/proxies/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a proxy pool entry */
+        delete: operations["delete_proxy"];
+        options?: never;
+        head?: never;
+        /** Update a proxy pool entry */
+        patch: operations["patch_proxy"];
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    post?: never;
-    /** Delete a proxy pool entry */
-    delete: operations['delete_proxy'];
-    options?: never;
-    head?: never;
-    /** Update a proxy pool entry */
-    patch: operations['patch_proxy'];
-    trace?: never;
-  };
-  '/api/v1/proxies/{id}/probe': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/proxies/{id}/probe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Probe pooled proxy health and latency */
+        post: operations["probe_pool_proxy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /** Probe pooled proxy health and latency */
-    post: operations['probe_pool_proxy'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/secrets': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/secrets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Secret Store status
+         * @description Returns the local Secret Store status (store path and count). Never returns secret material.
+         */
+        get: operations["get_secret_store_status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Secret Store status
-     * @description Returns the local Secret Store status (store path and count). Never returns secret material.
-     */
-    get: operations['get_secret_store_status'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/secrets/credentials': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/secrets/credentials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List credentials
+         * @description Lists locally stored credential names. Values are never returned.
+         */
+        get: operations["list_credentials"];
+        put?: never;
+        /**
+         * Create or update a credential
+         * @description Stores a credential locally, encrypted at rest (AES-256-GCM).
+         */
+        post: operations["set_credential"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * List credentials
-     * @description Lists locally stored credential names. Values are never returned.
-     */
-    get: operations['list_credentials'];
-    put?: never;
-    /**
-     * Create or update a credential
-     * @description Stores a credential locally, encrypted at rest (AES-256-GCM).
-     */
-    post: operations['set_credential'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/secrets/credentials/{name}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/secrets/credentials/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a credential
+         * @description Removes a credential from the local store.
+         */
+        delete: operations["delete_credential"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    post?: never;
-    /**
-     * Delete a credential
-     * @description Removes a credential from the local store.
-     */
-    delete: operations['delete_credential'];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/system/ci-logs': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/system/ci-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read local CI logs and cache metadata */
+        get: operations["get_ci_logs"];
+        put?: never;
+        post?: never;
+        /** Clear all local CI log files and run history */
+        delete: operations["delete_all_ci_logs"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Read local CI logs and cache metadata */
-    get: operations['get_ci_logs'];
-    put?: never;
-    post?: never;
-    /** Clear all local CI log files and run history */
-    delete: operations['delete_all_ci_logs'];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/system/ci-logs/{run_id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/system/ci-logs/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read a single local CI run log with full content */
+        get: operations["get_ci_log_by_id"];
+        put?: never;
+        post?: never;
+        /** Delete a specific local CI run log by runId */
+        delete: operations["delete_ci_log_by_id"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Read a single local CI run log with full content */
-    get: operations['get_ci_log_by_id'];
-    put?: never;
-    post?: never;
-    /** Delete a specific local CI run log by runId */
-    delete: operations['delete_ci_log_by_id'];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/system/ci-run': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/system/ci-run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Trigger local CI suite run via scripts/local-ci.mjs */
+        post: operations["post_ci_run"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /** Trigger local CI suite run via scripts/local-ci.mjs */
-    post: operations['post_ci_run'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/system/db/reset': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/system/db/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reset local SQLite tables and re-seed acceptance fixtures */
+        post: operations["reset_and_seed_db"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /** Reset local SQLite tables and re-seed acceptance fixtures */
-    post: operations['reset_and_seed_db'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/system/info': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/system/info": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get runner machine identity and system capabilities
+         * @description Returns host machine identity (hostname, OS, architecture), runner service protocol, and runtime capabilities for Runner orchestration.
+         */
+        get: operations["get_system_info"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Get runner machine identity and system capabilities
-     * @description Returns host machine identity (hostname, OS, architecture), runner service protocol, and runtime capabilities for Runner orchestration.
-     */
-    get: operations['get_system_info'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/system/metrics': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/system/metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get host system performance metrics
+         * @description Samples current CPU load, memory utilization, and active browser runner counts.
+         */
+        get: operations["get_system_metrics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Get host system performance metrics
-     * @description Samples current CPU load, memory utilization, and active browser runner counts.
-     */
-    get: operations['get_system_metrics'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/system/processes': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/system/processes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List active and recent managed processes */
+        get: operations["list_processes"];
+        put?: never;
+        post?: never;
+        /** Clear all finished managed process records */
+        delete: operations["clear_processes"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** List active and recent managed processes */
-    get: operations['list_processes'];
-    put?: never;
-    post?: never;
-    /** Clear all finished managed process records */
-    delete: operations['clear_processes'];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/system/processes/{run_id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/system/processes/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Stop a running managed process */
+        delete: operations["stop_process"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    post?: never;
-    /** Stop a running managed process */
-    delete: operations['stop_process'];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/system/processes/{run_id}/output': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/system/processes/{run_id}/output": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read incremental or full stdout/stderr lines for a process run */
+        get: operations["get_process_output"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Read incremental or full stdout/stderr lines for a process run */
-    get: operations['get_process_output'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/system/settings': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/system/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get current application and grid settings
+         * @description Retrieves current daemon configuration including Grid Matrix layout, default browser preferences, and Runner concurrency settings.
+         */
+        get: operations["get_app_settings"];
+        /**
+         * Overwrite application and grid settings
+         * @description Replaces the entire application configuration and persists new grid, browser, and runner settings.
+         */
+        put: operations["update_app_settings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Partially update application settings
+         * @description Selectively updates specific sections of settings (e.g. grid matrix rows/columns or browser default type) without overwriting other properties.
+         */
+        patch: operations["patch_app_settings"];
+        trace?: never;
     };
-    /**
-     * Get current application and grid settings
-     * @description Retrieves current daemon configuration including Grid Matrix layout, default browser preferences, and Runner concurrency settings.
-     */
-    get: operations['get_app_settings'];
-    /**
-     * Overwrite application and grid settings
-     * @description Replaces the entire application configuration and persists new grid, browser, and runner settings.
-     */
-    put: operations['update_app_settings'];
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    /**
-     * Partially update application settings
-     * @description Selectively updates specific sections of settings (e.g. grid matrix rows/columns or browser default type) without overwriting other properties.
-     */
-    patch: operations['patch_app_settings'];
-    trace?: never;
-  };
-  '/api/v1/tasks': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List tasks linked with browser profiles */
+        get: operations["list_tasks"];
+        put?: never;
+        /** Create a task optionally linked to a browser profile */
+        post: operations["create_task"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** List tasks linked with browser profiles */
-    get: operations['list_tasks'];
-    put?: never;
-    /** Create a task optionally linked to a browser profile */
-    post: operations['create_task'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tasks/batch/delete': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/tasks/batch/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Delete multiple tasks in a single transaction */
+        post: operations["batch_delete_tasks"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /** Delete multiple tasks in a single transaction */
-    post: operations['batch_delete_tasks'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tasks/bulk': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/tasks/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bulk update tasks (including assigning a browser profile) */
+        post: operations["bulk_update_tasks"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /** Bulk update tasks (including assigning a browser profile) */
-    post: operations['bulk_update_tasks'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tasks/{id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/tasks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a single task */
+        delete: operations["delete_task"];
+        options?: never;
+        head?: never;
+        /** Partially update a task or its linked browser profile */
+        patch: operations["patch_task"];
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    post?: never;
-    /** Delete a single task */
-    delete: operations['delete_task'];
-    options?: never;
-    head?: never;
-    /** Partially update a task or its linked browser profile */
-    patch: operations['patch_task'];
-    trace?: never;
-  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
-  schemas: {
-    ApiErrorResponse: {
-      error: string;
-      /** Format: int32 */
-      status: number;
-    };
-    /**
-     * @example {
-     *       "browser": {
-     *         "default_type": "chromium",
-     *         "default_user_agent": null,
-     *         "executable_path": null,
-     *         "headless": false
-     *       },
-     *       "grid": {
-     *         "behavior": {
-     *           "auto_recycle_slots": true,
-     *           "enforce_cdp_bounds": true,
-     *           "scale_factor": 1
-     *         },
-     *         "display": {
-     *           "margin": 8,
-     *           "monitor_index": 0,
-     *           "offset_x": 0,
-     *           "offset_y": 0,
-     *           "screen_height": 1080,
-     *           "screen_width": 1920
-     *         },
-     *         "enabled": true,
-     *         "matrix": {
-     *           "columns": 3,
-     *           "rows": 2
-     *         }
-     *       },
-     *       "runner": {
-     *         "auto_clean_history_days": 30,
-     *         "max_concurrent_jobs": 5,
-     *         "timeout_ms": 30000
-     *       }
-     *     }
-     */
-    AppSettings: {
-      browser: components['schemas']['BrowserSettings'];
-      grid: components['schemas']['GridSettings'];
-      runner: components['schemas']['RunnerSettings'];
-    };
-    BatchDeleteBrowsersRequest: {
-      force?: boolean | null;
-      ids: string[];
-      permanent?: boolean | null;
-    };
-    BatchDeleteBrowsersResponse: {
-      deleted: string[];
-      errors: components['schemas']['BatchDeleteFailure'][];
-      skipped: components['schemas']['BatchDeleteFailure'][];
-    };
-    BatchDeleteFailure: {
-      id: string;
-      reason: string;
-    };
-    BatchDeleteTasksRequest: {
-      ids: string[];
-    };
-    BatchImportProxiesRequest: {
-      defaultProtocol?: string | null;
-      rawLines: string;
-      workspaceId?: string | null;
-    };
-    BatchImportProxiesResponse: {
-      imported: number;
-      items: components['schemas']['ProxyResponse'][];
-    };
-    BrowserPresetItem: {
-      browserBrand: string;
-      /** Format: int32 */
-      deviceMemoryGb: number;
-      /** Format: float */
-      devicePixelRatio: number;
-      /** Format: int32 */
-      hardwareConcurrency: number;
-      id: string;
-      label: string;
-      osPlatform: string;
-      osVersion: string;
-      /** Format: int32 */
-      screenHeight: number;
-      /** Format: int32 */
-      screenWidth: number;
-      secChUa: string;
-      secChUaMobile: boolean;
-      secChUaPlatform: string;
-      userAgent: string;
-    };
-    /**
-     * @description Browser profile descriptor
-     * @example {
-     *       "createdAt": "2026-08-25T00:00:00Z",
-     *       "extensions": [
-     *         "ublock"
-     *       ],
-     *       "groupName": "default",
-     *       "id": "profile_1",
-     *       "isDefault": true,
-     *       "isOnline": false,
-     *       "name": "Personal Profile",
-     *       "proxy": "socks5://127.0.0.1:1080",
-     *       "tags": [
-     *         "vip"
-     *       ],
-     *       "timezone": "Asia/Ho_Chi_Minh",
-     *       "updatedAt": "2026-08-25T00:00:00Z",
-     *       "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-     *       "workspaceId": "local-default"
-     *     }
-     */
-    BrowserResponse: {
-      /** @description Timestamp of last Cloud snapshot sync */
-      cloudSyncedAt?: string | null;
-      /** @description Creation timestamp (ISO 8601) */
-      createdAt: string;
-      /**
-       * Format: int32
-       * @description Live CDP port while running
-       */
-      debuggingPort?: number | null;
-      /** @description Soft-delete timestamp (NULL if active) */
-      deletedAt?: string | null;
-      /**
-       * Format: int64
-       * @description Profile disk footprint in bytes (populated on detail inspect)
-       */
-      diskSizeBytes?: number | null;
-      /** @description Active extension identifiers configured for this profile */
-      extensions: string[];
-      /** @description Deterministic antidetect fingerprint configuration */
-      fingerprintConfig: components['schemas']['FingerprintConfig'];
-      /** @description Logical group/folder name */
-      groupName?: string | null;
-      /** @description Unique browser profile identifier */
-      id: string;
-      /** @description Whether this profile is currently configured as the workspace default */
-      isDefault: boolean;
-      /** @description Whether an active browser process is currently connected */
-      isOnline: boolean;
-      /** @description User-friendly profile label */
-      name: string;
-      /**
-       * Format: int32
-       * @description Live OS PID while running
-       */
-      pid?: number | null;
-      /** @description Proxy server string */
-      proxy?: string | null;
-      /**
-       * Format: int32
-       * @description Ephemeral local port of authenticated proxy forwarder if active
-       */
-      proxyForwardPort?: number | null;
-      /** @description Optional linked Proxy Pool ID */
-      proxyId?: string | null;
-      /** @description Profile origin classification ('local' | 'cloud') */
-      source: string;
-      /** @description Extra startup Chromium CLI flags */
-      startupFlags: string[];
-      /** @description Initial URLs opened on profile launch */
-      startupUrls: string[];
-      /** @description SHA-256 digest of last packed Cloud snapshot */
-      storageHash?: string | null;
-      /** @description Profile tags */
-      tags: string[];
-      /** @description Emulated timezone ID */
-      timezone?: string | null;
-      /** @description Last update timestamp (ISO 8601) */
-      updatedAt: string;
-      /** @description Custom User-Agent header string */
-      userAgent?: string | null;
-      /** @description Owning workspace identifier ('local-default', 'local-*', or Cloud workspace UUID) */
-      workspaceId: string;
-      /** @description Live CDP WebSocket URL while running */
-      wsUrl?: string | null;
-    };
-    BrowserSettings: {
-      default_profile_id?: string | null;
-      default_profiles?: {
-        [key: string]: string;
-      };
-      default_type: string;
-      default_user_agent?: string | null;
-      executable_path?: string | null;
-      headless: boolean;
-    };
-    BulkUpdateTasksRequest: {
-      assignee?: string | null;
-      browserId?: string | null;
-      ids: string[];
-      label?: string | null;
-      priority?: string | null;
-      status?: string | null;
-    };
-    CiCacheEntry: {
-      at: string;
-      hash: string;
-    };
-    CiLogFileEntry: {
-      content: string;
-      name: string;
-      /** Format: int64 */
-      sizeBytes: number;
-      suite: string;
-      updatedAt: string;
-    };
-    CiLogsDeleteResponse: {
-      deleted: number;
-    };
-    CiLogsResponse: {
-      cache: {
-        [key: string]: components['schemas']['CiCacheEntry'];
-      };
-      files: components['schemas']['CiLogFileEntry'][];
-      logsDir?: string | null;
-      runnerAvailable: boolean;
-      runningRunIds?: string[];
-      runningSuites: string[];
-      runsHistory?: components['schemas']['CiRunHistoryEntry'][];
-      workflows?: components['schemas']['WorkflowSchema'][];
-    };
-    CiRunHistoryEntry: {
-      content?: string;
-      /** Format: double */
-      durationSeconds?: number | null;
-      errorCount?: number | null;
-      finishedAt?: string | null;
-      gitRef: string;
-      jobId?: string | null;
-      jobsCount?: number | null;
-      logFile: string;
-      runId: string;
-      /** Format: int64 */
-      runNumber: number;
-      startedAt: string;
-      status: string;
-      target: string;
-      title: string;
-      warnCount?: number | null;
-      workflowId?: string | null;
-    };
-    CiRunRequest: {
-      jobId?: string | null;
-      suite?: string | null;
-      workflowId?: string | null;
-    };
-    CiRunResponse: {
-      runId: string;
-      started: boolean;
-      suite: string;
-    };
-    CloneBrowserRequest: {
-      copyStorage?: boolean | null;
-      name?: string | null;
-      newId?: string | null;
-      preserveSeed?: boolean | null;
-      targetWorkspaceId?: string | null;
-    };
-    /**
-     * @description Request payload for creating a new browser profile
-     * @example {
-     *       "extensions": [
-     *         "ublock"
-     *       ],
-     *       "groupName": "marketing",
-     *       "id": "profile_1",
-     *       "name": "Personal Profile",
-     *       "proxy": "socks5://127.0.0.1:1080",
-     *       "tags": [
-     *         "sea"
-     *       ],
-     *       "timezone": "Asia/Ho_Chi_Minh",
-     *       "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-     *       "workspaceId": "local-default"
-     *     }
-     */
-    CreateBrowserRequest: {
-      /** @description Optional extension identifiers */
-      extensions?: string[] | null;
-      fingerprintConfig?: null | components['schemas']['FingerprintConfig'];
-      /** @description Optional group name */
-      groupName?: string | null;
-      /** @description Optional custom ID (auto-generated if omitted) */
-      id?: string | null;
-      /** @description User-friendly profile name */
-      name: string;
-      /** @description Optional coherent hardware/OS preset ID (e.g. win11_chrome_148, macos_arm_chrome_148) */
-      preset?: string | null;
-      /** @description Optional proxy server URL */
-      proxy?: string | null;
-      /** @description Optional Proxy Pool ID */
-      proxyId?: string | null;
-      /** @description Optional extra Chromium startup flags */
-      startupFlags?: string[] | null;
-      /** @description Optional startup URLs opened at launch */
-      startupUrls?: string[] | null;
-      /** @description Optional tags */
-      tags?: string[] | null;
-      /** @description Emulated timezone ID */
-      timezone?: string | null;
-      /** @description Custom User-Agent header */
-      userAgent?: string | null;
-      /** @description Owning workspace ID (defaults to 'local-default') */
-      workspaceId?: string | null;
-    };
-    /** @description Response returned upon creating a new browser profile */
-    CreateBrowserResponse: {
-      browser?: null | components['schemas']['BrowserResponse'];
-      id: string;
-      message: string;
-      success: boolean;
-    };
-    CreateProxyRequest: {
-      countryCode?: string | null;
-      host?: string | null;
-      id?: string | null;
-      name?: string | null;
-      password?: string | null;
-      /** Format: int32 */
-      port?: number | null;
-      protocol?: string | null;
-      tags?: string[] | null;
-      /** @description Optional raw proxy URI (e.g. socks5://user:pass@1.2.3.4:1080) overriding host/port fields */
-      uri?: string | null;
-      username?: string | null;
-      workspaceId?: string | null;
-    };
-    CreateTaskRequest: {
-      assignee?: string | null;
-      browserId?: string | null;
-      favorite?: boolean | null;
-      id?: string | null;
-      label?: string | null;
-      priority?: string | null;
-      /** Format: int64 */
-      progress?: number | null;
-      status?: string | null;
-      title: string;
-      workspaceId?: string | null;
-    };
-    /** @description Listing of locally stored credential names. */
-    CredentialList: {
-      local: components['schemas']['SecretRow'][];
-    };
-    CsvImportError: {
-      reason: string;
-      row: number;
-    };
-    /** @description Confirmation returned upon deleting a browser profile */
-    DeleteBrowserResponse: {
-      message: string;
-      success: boolean;
-    };
-    DisplaySettings: {
-      /** Format: int32 */
-      margin: number;
-      /** Format: int32 */
-      monitor_index: number;
-      /** Format: int32 */
-      offset_x: number;
-      /** Format: int32 */
-      offset_y: number;
-      /** Format: int32 */
-      screen_height: number;
-      /** Format: int32 */
-      screen_width: number;
-    };
-    DriverActionResponse: {
-      message: string;
-      success: boolean;
-      version: string;
-    };
-    DriverReleaseItem: {
-      channel: string;
-      installed: boolean;
-      isActive: boolean;
-      notes: string;
-      /** Format: double */
-      sizeMb?: number | null;
-      status: string;
-      tag: string;
-      version: string;
-    };
-    ExportCookiesResponse: {
-      browserId: string;
-      content: string;
-      cookies: components['schemas']['PortableCookie'][];
-      count: number;
-      format: string;
-    };
-    FingerprintConfig: {
-      acceptLang?: string | null;
-      /** Format: int32 */
-      deviceMemoryGb?: number | null;
-      /** Format: float */
-      devicePixelRatio?: number | null;
-      /** Format: int32 */
-      hardwareConcurrency?: number | null;
-      lang?: string | null;
-      noiseLevel?: string | null;
-      osPlatform?: string | null;
-      osVersion?: string | null;
-      /** Format: int32 */
-      screenHeight?: number | null;
-      /** Format: int32 */
-      screenWidth?: number | null;
-      /** Format: int32 */
-      seed?: number | null;
-      webrtcMode?: string | null;
-    };
-    GridBehavior: {
-      auto_recycle_slots: boolean;
-      enforce_cdp_bounds: boolean;
-      /** Format: double */
-      scale_factor: number;
-    };
-    GridMatrix: {
-      /** Format: int32 */
-      columns: number;
-      /** Format: int32 */
-      rows: number;
-    };
-    GridSettings: {
-      behavior: components['schemas']['GridBehavior'];
-      display: components['schemas']['DisplaySettings'];
-      enabled: boolean;
-      matrix: components['schemas']['GridMatrix'];
-    };
-    /**
-     * @description Daemon health check response
-     * @example {
-     *       "message": "Daemon is running",
-     *       "status": "ok",
-     *       "version": "1.0.0"
-     *     }
-     */
-    HealthResponse: {
-      /** @description Status message description */
-      message: string;
-      /** @description Overall operational status ("ok", "degraded") */
-      status: string;
-      /** @description Semantic version of the running daemon binary */
-      version: string;
-    };
-    ImportCookiesRequest: {
-      content?: string | null;
-      cookies?: components['schemas']['PortableCookie'][] | null;
-      format?: string | null;
-    };
-    ImportCookiesResponse: {
-      browserId: string;
-      imported: number;
-      success: boolean;
-    };
-    /**
-     * @example {
-     *       "csvString": "id,name,userAgent,timezone,proxy\nprofile1,Main Profile,,UTC,socks5://127.0.0.1:1080",
-     *       "workspaceId": "local-default"
-     *     }
-     */
-    ImportCsvPayload: {
-      csvString: string;
-      workspaceId?: string | null;
-    };
-    ImportCsvResponse: {
-      errors: components['schemas']['CsvImportError'][];
-      imported: number;
-      message: string;
-      skipped: number;
-      status: string;
-    };
-    InspectBrowserRequest: {
-      /** @description Target check suite: 'iphey' | 'sannysoft' | 'browserscan' */
-      target?: string | null;
-    };
-    ListDriversResponse: {
-      activeVersion: string;
-      releases: components['schemas']['DriverReleaseItem'][];
-    };
-    /** @description Machine hardware and operating system identity */
-    MachineInfo: {
-      /** @description CPU hardware architecture */
-      cpuArch: string;
-      /** @description Machine network hostname */
-      hostname: string;
-      /** @description Operating system platform */
-      os: string;
-      /** @description Operating system kernel/version release */
-      osVersion: string;
-      /**
-       * Format: int64
-       * @description Total installed physical RAM in bytes
-       */
-      totalMemory: number;
-    };
-    MoveBrowserRequest: {
-      targetWorkspaceId: string;
-    };
-    OutputLine: {
-      /** Format: int64 */
-      seq: number;
-      stream: components['schemas']['OutputStream'];
-      text: string;
-      ts: string;
-    };
-    /** @enum {string} */
-    OutputStream: 'stdout' | 'stderr' | 'system';
-    /** @description Partial update payload (PATCH) preserving omitted fields and clearing explicit null fields */
-    PatchBrowserRequest: {
-      extensions?: string[] | null;
-      fingerprintConfig?: null | components['schemas']['FingerprintConfig'];
-      groupName?: string | null;
-      name?: string | null;
-      preset?: string | null;
-      proxy?: string | null;
-      proxyId?: string | null;
-      startupFlags?: string[] | null;
-      startupUrls?: string[] | null;
-      tags?: string[] | null;
-      timezone?: string | null;
-      userAgent?: string | null;
-    };
-    PatchProxyRequest: {
-      host?: string | null;
-      isActive?: boolean | null;
-      name?: string | null;
-      password?: string | null;
-      /** Format: int32 */
-      port?: number | null;
-      protocol?: string | null;
-      tags?: string[] | null;
-      username?: string | null;
-    };
-    PatchTaskRequest: {
-      assignee?: string | null;
-      browserId?: string | null;
-      favorite?: boolean | null;
-      label?: string | null;
-      priority?: string | null;
-      /** Format: int64 */
-      progress?: number | null;
-      status?: string | null;
-      title?: string | null;
-    };
-    PortableCookie: {
-      domain: string;
-      /** Format: double */
-      expires?: number | null;
-      httpOnly?: boolean;
-      name: string;
-      path?: string;
-      sameSite?: string | null;
-      secure?: boolean;
-      value: string;
-    };
-    ProbeProxyRequest: {
-      proxy: string;
-      /** Format: int64 */
-      timeoutSecs?: number | null;
-    };
-    ProbeProxyResponse: {
-      alive: boolean;
-      colo?: string | null;
-      country?: string | null;
-      egressIp?: string | null;
-      error?: string | null;
-      protocol: string;
-      proxyUrl: string;
-      /** Format: int64 */
-      rttMs: number;
-    };
-    ProcessOutputPage: {
-      lines: components['schemas']['OutputLine'][];
-      /** Format: int64 */
-      nextSeq: number;
-      summary: components['schemas']['ProcessSummary'];
-      truncated: boolean;
-    };
-    /** @enum {string} */
-    ProcessStatus: 'running' | 'succeeded' | 'failed' | 'cancelled';
-    ProcessSummary: {
-      command: string;
-      /** Format: int32 */
-      exitCode?: number | null;
-      finishedAt?: string | null;
-      kind: string;
-      label: string;
-      /** Format: int64 */
-      latestSeq: number;
-      /** Format: int64 */
-      lineCount: number;
-      /** Format: int32 */
-      pid?: number | null;
-      runId: string;
-      startedAt: string;
-      status: components['schemas']['ProcessStatus'];
-    };
-    ProxyResponse: {
-      countryCode?: string | null;
-      createdAt: string;
-      displayUri: string;
-      hasPassword: boolean;
-      host: string;
-      id: string;
-      isActive: boolean;
-      /** Format: int64 */
-      latencyMs?: number | null;
-      name?: string | null;
-      /** Format: int32 */
-      port: number;
-      protocol: string;
-      status: string;
-      tags: string[];
-      updatedAt: string;
-      username?: string | null;
-      workspaceId: string;
-    };
-    ResetDbRequest: {
-      clearAll?: boolean | null;
-      workspaceId?: string | null;
-    };
-    ResetDbResponse: {
-      message: string;
-      success: boolean;
-      summary: components['schemas']['SeedSummary'];
-    };
-    /** @description Runner service and machine identity response */
-    RunnerIdentityResponse: {
-      /** @description Number of connected active browser workers */
-      activeRunners: number;
-      /** @description Data storage directory path */
-      dataDir: string;
-      /** @description Host machine identity */
-      machine: components['schemas']['MachineInfo'];
-      /** @description Protocol contract version for Runner */
-      protocol: string;
-      /**
-       * Format: int32
-       * @description Daemon listening port
-       */
-      serverPort: number;
-      /** @description Service identifier name */
-      service: string;
-      /** @description Runner operational lifecycle status */
-      status: string;
-      /** @description Version of operon daemon */
-      version: string;
-    };
-    RunnerSettings: {
-      /** Format: int32 */
-      auto_clean_history_days: number;
-      /** Format: int32 */
-      max_concurrent_jobs: number;
-      /** Format: int64 */
-      timeout_ms: number;
-    };
-    SecretOpResult: {
-      affected: number;
-      message: string;
-      ok: boolean;
-    };
-    SecretRow: {
-      name: string;
-    };
-    /** @description Status of the local encrypted Secret Store. */
-    SecretStoreStatus: {
-      local_count: number;
-      store_path: string;
-    };
-    SeedSummary: {
-      browsers: number;
-      jobs: number;
-      logs: number;
-      tasks: number;
-      workspaceId: string;
-    };
-    SetDefaultBrowserResponse: {
-      defaultProfileId: string;
-      message: string;
-      success: boolean;
-      workspaceId: string;
-    };
-    SetSecretRequest: {
-      name: string;
-      value: string;
-    };
-    /**
-     * @example {
-     *       "extension_path": "C:/extensions/my-custom-plugin"
-     *     }
-     */
-    SideloadExtensionPayload: {
-      extension_path: string;
-    };
-    SideloadExtensionResponse: {
-      message: string;
-      status: string;
-      success: boolean;
-    };
-    /**
-     * @description Request options when initiating a browser session
-     * @example {
-     *       "args": [
-     *         "--start-maximized"
-     *       ],
-     *       "headless": false,
-     *       "proxy": "socks5://127.0.0.1:1080",
-     *       "startUrl": "https://www.google.com"
-     *     }
-     */
-    StartBrowserSessionRequest: {
-      args?: string[] | null;
-      headless?: boolean | null;
-      proxy?: string | null;
-      startUrl?: string | null;
-      startupUrls?: string[] | null;
-      viewport?: number[] | null;
-    };
-    /** @description Response descriptor containing active browser session connection parameters */
-    StartBrowserSessionResponse: {
-      browserId: string;
-      /** Format: int32 */
-      debuggingPort?: number | null;
-      message: string;
-      /** Format: int32 */
-      pid?: number | null;
-      /** Format: int32 */
-      proxyForwardPort?: number | null;
-      status: string;
-      userDataDir?: string | null;
-      wsUrl?: string | null;
-    };
-    /** @description Response payload when a browser process is terminated */
-    StopBrowserResponse: {
-      message: string;
-      status: string;
-    };
-    /**
-     * @description Real-time CPU, RAM, and browser runner metrics
-     * @example {
-     *       "activeRunners": 2,
-     *       "cpuUsage": 12.5,
-     *       "memoryFree": 8388608,
-     *       "memoryTotal": 16777216
-     *     }
-     */
-    SystemMetricsResponse: {
-      /** @description Number of actively connected browser runner instances */
-      activeRunners: number;
-      /**
-       * Format: float
-       * @description Global CPU utilization percentage (0 - 100)
-       */
-      cpuUsage: number;
-      /**
-       * Format: int64
-       * @description Free system memory in bytes
-       */
-      memoryFree: number;
-      /**
-       * Format: int64
-       * @description Total system physical memory in bytes
-       */
-      memoryTotal: number;
-    };
-    /**
-     * @description General system action response
-     * @example {
-     *       "message": "Operation completed successfully",
-     *       "success": true
-     *     }
-     */
-    SystemResponse: {
-      /** @description Result description message */
-      message: string;
-      /** @description Whether the system operation succeeded */
-      success: boolean;
-    };
-    TaskMutationCountResponse: {
-      count: number;
-    };
-    TaskRecord: {
-      assignee: string;
-      browserId?: string | null;
-      browserName?: string | null;
-      createdAt: string;
-      favorite: boolean;
-      id: string;
-      label: string;
-      priority: string;
-      /** Format: int64 */
-      progress: number;
-      status: string;
-      title: string;
-      updatedAt: string;
-      workspaceId: string;
-    };
-    UnbindBrowserResponse: {
-      cloudReleased: boolean;
-      id: string;
-      message: string;
-      success: boolean;
-    };
-    UpdateAppSettingsRequest: {
-      browser?: null | components['schemas']['UpdateBrowserSettingsRequest'];
-      grid?: null | components['schemas']['UpdateGridSettingsRequest'];
-      runner?: null | components['schemas']['UpdateRunnerSettingsRequest'];
-    };
-    /**
-     * @description Request payload for replacing an existing browser profile (PUT)
-     * @example {
-     *       "extensions": [
-     *         "ublock",
-     *         "cookie-injector"
-     *       ],
-     *       "name": "Updated Profile Name",
-     *       "proxy": "http://10.0.0.1:8080",
-     *       "timezone": "UTC",
-     *       "userAgent": null
-     *     }
-     */
-    UpdateBrowserRequest: {
-      /** @description Optional updated list of extension identifiers */
-      extensions?: string[] | null;
-      fingerprintConfig?: null | components['schemas']['FingerprintConfig'];
-      /** @description Group name */
-      groupName?: string | null;
-      /** @description Profile display name (required non-empty on PUT) */
-      name?: string | null;
-      /** @description Optional coherent preset ID */
-      preset?: string | null;
-      /** @description New proxy server URL */
-      proxy?: string | null;
-      /** @description Optional Proxy Pool ID */
-      proxyId?: string | null;
-      /** @description Optional extra Chromium startup flags */
-      startupFlags?: string[] | null;
-      /** @description Optional startup URLs */
-      startupUrls?: string[] | null;
-      /** @description Profile tags */
-      tags?: string[] | null;
-      /** @description New emulated timezone ID */
-      timezone?: string | null;
-      /** @description New custom User-Agent */
-      userAgent?: string | null;
-    };
-    /** @description Confirmation returned upon updating a browser profile */
-    UpdateBrowserResponse: {
-      browser?: null | components['schemas']['BrowserResponse'];
-      message: string;
-      success: boolean;
-    };
-    UpdateBrowserSettingsRequest: {
-      default_profile_id?: string | null;
-      default_profiles?: {
-        [key: string]: string;
-      } | null;
-      default_type?: string | null;
-      default_user_agent?: string | null;
-      executable_path?: string | null;
-      headless?: boolean | null;
-    };
-    UpdateDisplaySettingsRequest: {
-      /** Format: int32 */
-      margin?: number | null;
-      /** Format: int32 */
-      monitor_index?: number | null;
-      /** Format: int32 */
-      offset_x?: number | null;
-      /** Format: int32 */
-      offset_y?: number | null;
-      /** Format: int32 */
-      screen_height?: number | null;
-      /** Format: int32 */
-      screen_width?: number | null;
-    };
-    UpdateExtensionsRequest: {
-      extensions: string[];
-    };
-    UpdateGridBehaviorRequest: {
-      auto_recycle_slots?: boolean | null;
-      enforce_cdp_bounds?: boolean | null;
-      /** Format: double */
-      scale_factor?: number | null;
-    };
-    UpdateGridMatrixRequest: {
-      /** Format: int32 */
-      columns?: number | null;
-      /** Format: int32 */
-      rows?: number | null;
-    };
-    UpdateGridSettingsRequest: {
-      behavior?: null | components['schemas']['UpdateGridBehaviorRequest'];
-      display?: null | components['schemas']['UpdateDisplaySettingsRequest'];
-      enabled?: boolean | null;
-      matrix?: null | components['schemas']['UpdateGridMatrixRequest'];
-    };
-    UpdateRunnerSettingsRequest: {
-      /** Format: int32 */
-      auto_clean_history_days?: number | null;
-      /** Format: int32 */
-      max_concurrent_jobs?: number | null;
-      /** Format: int64 */
-      timeout_ms?: number | null;
-    };
-    /** @enum {string} */
-    WorkflowCategory: 'ci' | 'deploy' | 'preview' | 'release';
-    WorkflowJobSchema: {
-      id: string;
-      localSuite?: string | null;
-      name: string;
-      needs: string[];
-      runsOn: string;
-      steps: components['schemas']['WorkflowStepSchema'][];
-      workingDirectory?: string | null;
-    };
-    WorkflowSchema: {
-      category: components['schemas']['WorkflowCategory'];
-      file: string;
-      id: string;
-      jobs: components['schemas']['WorkflowJobSchema'][];
-      name: string;
-      triggers: string[];
-    };
-    /** @enum {string} */
-    WorkflowStepKind: 'run' | 'uses';
-    WorkflowStepSchema: {
-      id: string;
-      kind: components['schemas']['WorkflowStepKind'];
-      localRunnable: boolean;
-      name: string;
-      run?: string | null;
-      skipReason?: string | null;
-      uses?: string | null;
-      workingDirectory?: string | null;
-    };
-  };
-  responses: never;
-  parameters: never;
-  requestBodies: never;
-  headers: never;
-  pathItems: never;
+    schemas: {
+        ApiErrorResponse: {
+            error: string;
+            /** Format: int32 */
+            status: number;
+        };
+        /**
+         * @example {
+         *       "browser": {
+         *         "default_type": "chromium",
+         *         "default_user_agent": null,
+         *         "executable_path": null,
+         *         "headless": false
+         *       },
+         *       "grid": {
+         *         "behavior": {
+         *           "auto_recycle_slots": true,
+         *           "enforce_cdp_bounds": true,
+         *           "scale_factor": 1
+         *         },
+         *         "display": {
+         *           "margin": 8,
+         *           "monitor_index": 0,
+         *           "offset_x": 0,
+         *           "offset_y": 0,
+         *           "screen_height": 1080,
+         *           "screen_width": 1920
+         *         },
+         *         "enabled": true,
+         *         "matrix": {
+         *           "columns": 3,
+         *           "rows": 2
+         *         }
+         *       },
+         *       "runner": {
+         *         "auto_clean_history_days": 30,
+         *         "max_concurrent_jobs": 5,
+         *         "timeout_ms": 30000
+         *       }
+         *     }
+         */
+        AppSettings: {
+            browser: components["schemas"]["BrowserSettings"];
+            grid: components["schemas"]["GridSettings"];
+            runner: components["schemas"]["RunnerSettings"];
+        };
+        BatchDeleteBrowsersRequest: {
+            force?: boolean | null;
+            ids: string[];
+            permanent?: boolean | null;
+        };
+        BatchDeleteBrowsersResponse: {
+            deleted: string[];
+            errors: components["schemas"]["BatchDeleteFailure"][];
+            skipped: components["schemas"]["BatchDeleteFailure"][];
+        };
+        BatchDeleteFailure: {
+            id: string;
+            reason: string;
+        };
+        BatchDeleteTasksRequest: {
+            ids: string[];
+        };
+        BatchImportProxiesRequest: {
+            defaultProtocol?: string | null;
+            rawLines: string;
+            workspaceId?: string | null;
+        };
+        BatchImportProxiesResponse: {
+            imported: number;
+            items: components["schemas"]["ProxyResponse"][];
+        };
+        BrowserPresetItem: {
+            browserBrand: string;
+            /** Format: int32 */
+            deviceMemoryGb: number;
+            /** Format: float */
+            devicePixelRatio: number;
+            /** Format: int32 */
+            hardwareConcurrency: number;
+            id: string;
+            label: string;
+            osPlatform: string;
+            osVersion: string;
+            /** Format: int32 */
+            screenHeight: number;
+            /** Format: int32 */
+            screenWidth: number;
+            secChUa: string;
+            secChUaMobile: boolean;
+            secChUaPlatform: string;
+            userAgent: string;
+        };
+        /**
+         * @description Browser profile descriptor
+         * @example {
+         *       "createdAt": "2026-08-25T00:00:00Z",
+         *       "extensions": [
+         *         "ublock"
+         *       ],
+         *       "groupName": "default",
+         *       "id": "profile_1",
+         *       "isDefault": true,
+         *       "isOnline": false,
+         *       "name": "Personal Profile",
+         *       "proxy": "socks5://127.0.0.1:1080",
+         *       "tags": [
+         *         "vip"
+         *       ],
+         *       "timezone": "Asia/Ho_Chi_Minh",
+         *       "updatedAt": "2026-08-25T00:00:00Z",
+         *       "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+         *       "workspaceId": "local-default"
+         *     }
+         */
+        BrowserResponse: {
+            /** @description Live page title currently active in the running Chromium session */
+            activeTitle?: string | null;
+            /** @description Live URL currently active in the running Chromium session */
+            activeUrl?: string | null;
+            /** @description Timestamp of last Cloud snapshot sync */
+            cloudSyncedAt?: string | null;
+            /** @description Creation timestamp (ISO 8601) */
+            createdAt: string;
+            /**
+             * Format: int32
+             * @description Live CDP port while running
+             */
+            debuggingPort?: number | null;
+            /** @description Soft-delete timestamp (NULL if active) */
+            deletedAt?: string | null;
+            /**
+             * Format: int64
+             * @description Profile disk footprint in bytes (populated on detail inspect)
+             */
+            diskSizeBytes?: number | null;
+            /** @description Active extension identifiers configured for this profile */
+            extensions: string[];
+            /** @description Deterministic antidetect fingerprint configuration */
+            fingerprintConfig: components["schemas"]["FingerprintConfig"];
+            /** @description Logical group/folder name */
+            groupName?: string | null;
+            /** @description Unique browser profile identifier */
+            id: string;
+            /** @description Whether this profile is currently configured as the workspace default */
+            isDefault: boolean;
+            /** @description Whether an active browser process is currently connected */
+            isOnline: boolean;
+            /** @description User-friendly profile label */
+            name: string;
+            /**
+             * Format: int32
+             * @description Live OS PID while running
+             */
+            pid?: number | null;
+            /** @description Proxy server string */
+            proxy?: string | null;
+            /**
+             * Format: int32
+             * @description Ephemeral local port of authenticated proxy forwarder if active
+             */
+            proxyForwardPort?: number | null;
+            /** @description Optional linked Proxy Pool ID */
+            proxyId?: string | null;
+            /** @description Profile origin classification ('local' | 'cloud') */
+            source: string;
+            /** @description Extra startup Chromium CLI flags */
+            startupFlags: string[];
+            /** @description Initial URLs opened on profile launch */
+            startupUrls: string[];
+            /** @description SHA-256 digest of last packed Cloud snapshot */
+            storageHash?: string | null;
+            /** @description Number of open page tabs in the running Chromium session */
+            tabCount?: number | null;
+            /** @description Profile tags */
+            tags: string[];
+            /** @description Emulated timezone ID */
+            timezone?: string | null;
+            /** @description Last update timestamp (ISO 8601) */
+            updatedAt: string;
+            /** @description Custom User-Agent header string */
+            userAgent?: string | null;
+            /** @description Owning workspace identifier ('local-default', 'local-*', or Cloud workspace UUID) */
+            workspaceId: string;
+            /** @description Live CDP WebSocket URL while running */
+            wsUrl?: string | null;
+        };
+        BrowserSettings: {
+            default_profile_id?: string | null;
+            default_profiles?: {
+                [key: string]: string;
+            };
+            default_type: string;
+            default_user_agent?: string | null;
+            executable_path?: string | null;
+            headless: boolean;
+        };
+        BulkUpdateTasksRequest: {
+            assignee?: string | null;
+            browserId?: string | null;
+            ids: string[];
+            label?: string | null;
+            priority?: string | null;
+            status?: string | null;
+        };
+        CiCacheEntry: {
+            at: string;
+            hash: string;
+        };
+        CiLogFileEntry: {
+            content: string;
+            name: string;
+            /** Format: int64 */
+            sizeBytes: number;
+            suite: string;
+            updatedAt: string;
+        };
+        CiLogsDeleteResponse: {
+            deleted: number;
+        };
+        CiLogsResponse: {
+            cache: {
+                [key: string]: components["schemas"]["CiCacheEntry"];
+            };
+            files: components["schemas"]["CiLogFileEntry"][];
+            logsDir?: string | null;
+            runnerAvailable: boolean;
+            runningRunIds?: string[];
+            runningSuites: string[];
+            runsHistory?: components["schemas"]["CiRunHistoryEntry"][];
+            workflows?: components["schemas"]["WorkflowSchema"][];
+        };
+        CiRunHistoryEntry: {
+            content?: string;
+            /** Format: double */
+            durationSeconds?: number | null;
+            errorCount?: number | null;
+            finishedAt?: string | null;
+            gitRef: string;
+            jobId?: string | null;
+            jobsCount?: number | null;
+            logFile: string;
+            runId: string;
+            /** Format: int64 */
+            runNumber: number;
+            startedAt: string;
+            status: string;
+            target: string;
+            title: string;
+            warnCount?: number | null;
+            workflowId?: string | null;
+        };
+        CiRunRequest: {
+            jobId?: string | null;
+            suite?: string | null;
+            workflowId?: string | null;
+        };
+        CiRunResponse: {
+            runId: string;
+            started: boolean;
+            suite: string;
+        };
+        CloneBrowserRequest: {
+            copyStorage?: boolean | null;
+            name?: string | null;
+            newId?: string | null;
+            preserveSeed?: boolean | null;
+            targetWorkspaceId?: string | null;
+        };
+        /**
+         * @description Request payload for creating a new browser profile
+         * @example {
+         *       "extensions": [
+         *         "ublock"
+         *       ],
+         *       "groupName": "marketing",
+         *       "id": "profile_1",
+         *       "name": "Personal Profile",
+         *       "proxy": "socks5://127.0.0.1:1080",
+         *       "tags": [
+         *         "sea"
+         *       ],
+         *       "timezone": "Asia/Ho_Chi_Minh",
+         *       "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+         *       "workspaceId": "local-default"
+         *     }
+         */
+        CreateBrowserRequest: {
+            /** @description Optional extension identifiers */
+            extensions?: string[] | null;
+            fingerprintConfig?: null | components["schemas"]["FingerprintConfig"];
+            /** @description Optional group name */
+            groupName?: string | null;
+            /** @description Optional custom ID (auto-generated if omitted) */
+            id?: string | null;
+            /** @description User-friendly profile name */
+            name: string;
+            /** @description Optional coherent hardware/OS preset ID (e.g. win11_chrome_148, macos_arm_chrome_148) */
+            preset?: string | null;
+            /** @description Optional proxy server URL */
+            proxy?: string | null;
+            /** @description Optional Proxy Pool ID */
+            proxyId?: string | null;
+            /** @description Optional extra Chromium startup flags */
+            startupFlags?: string[] | null;
+            /** @description Optional startup URLs opened at launch */
+            startupUrls?: string[] | null;
+            /** @description Optional tags */
+            tags?: string[] | null;
+            /** @description Emulated timezone ID */
+            timezone?: string | null;
+            /** @description Custom User-Agent header */
+            userAgent?: string | null;
+            /** @description Owning workspace ID (defaults to 'local-default') */
+            workspaceId?: string | null;
+        };
+        /** @description Response returned upon creating a new browser profile */
+        CreateBrowserResponse: {
+            browser?: null | components["schemas"]["BrowserResponse"];
+            id: string;
+            message: string;
+            success: boolean;
+        };
+        CreateProxyRequest: {
+            countryCode?: string | null;
+            host?: string | null;
+            id?: string | null;
+            name?: string | null;
+            password?: string | null;
+            /** Format: int32 */
+            port?: number | null;
+            protocol?: string | null;
+            tags?: string[] | null;
+            /** @description Optional raw proxy URI (e.g. socks5://user:pass@1.2.3.4:1080) overriding host/port fields */
+            uri?: string | null;
+            username?: string | null;
+            workspaceId?: string | null;
+        };
+        CreateTaskRequest: {
+            assignee?: string | null;
+            browserId?: string | null;
+            favorite?: boolean | null;
+            id?: string | null;
+            label?: string | null;
+            priority?: string | null;
+            /** Format: int64 */
+            progress?: number | null;
+            status?: string | null;
+            title: string;
+            workspaceId?: string | null;
+        };
+        /** @description Listing of locally stored credential names. */
+        CredentialList: {
+            local: components["schemas"]["SecretRow"][];
+        };
+        CsvImportError: {
+            reason: string;
+            row: number;
+        };
+        /** @description Confirmation returned upon deleting a browser profile */
+        DeleteBrowserResponse: {
+            message: string;
+            success: boolean;
+        };
+        DisplaySettings: {
+            /** Format: int32 */
+            margin: number;
+            /** Format: int32 */
+            monitor_index: number;
+            /** Format: int32 */
+            offset_x: number;
+            /** Format: int32 */
+            offset_y: number;
+            /** Format: int32 */
+            screen_height: number;
+            /** Format: int32 */
+            screen_width: number;
+        };
+        DriverActionResponse: {
+            message: string;
+            success: boolean;
+            version: string;
+        };
+        DriverReleaseItem: {
+            channel: string;
+            installed: boolean;
+            isActive: boolean;
+            notes: string;
+            /** Format: double */
+            sizeMb?: number | null;
+            status: string;
+            tag: string;
+            version: string;
+        };
+        ExportCookiesResponse: {
+            browserId: string;
+            content: string;
+            cookies: components["schemas"]["PortableCookie"][];
+            count: number;
+            format: string;
+        };
+        FingerprintConfig: {
+            acceptLang?: string | null;
+            /** Format: int32 */
+            deviceMemoryGb?: number | null;
+            /** Format: float */
+            devicePixelRatio?: number | null;
+            /** Format: int32 */
+            hardwareConcurrency?: number | null;
+            lang?: string | null;
+            noiseLevel?: string | null;
+            osPlatform?: string | null;
+            osVersion?: string | null;
+            /** Format: int32 */
+            screenHeight?: number | null;
+            /** Format: int32 */
+            screenWidth?: number | null;
+            /** Format: int32 */
+            seed?: number | null;
+            webrtcMode?: string | null;
+        };
+        GridBehavior: {
+            auto_recycle_slots: boolean;
+            enforce_cdp_bounds: boolean;
+            /** Format: double */
+            scale_factor: number;
+        };
+        GridMatrix: {
+            /** Format: int32 */
+            columns: number;
+            /** Format: int32 */
+            rows: number;
+        };
+        GridSettings: {
+            behavior: components["schemas"]["GridBehavior"];
+            display: components["schemas"]["DisplaySettings"];
+            enabled: boolean;
+            matrix: components["schemas"]["GridMatrix"];
+        };
+        /**
+         * @description Daemon health check response
+         * @example {
+         *       "message": "Daemon is running",
+         *       "status": "ok",
+         *       "version": "1.0.0"
+         *     }
+         */
+        HealthResponse: {
+            /** @description Status message description */
+            message: string;
+            /** @description Overall operational status ("ok", "degraded") */
+            status: string;
+            /** @description Semantic version of the running daemon binary */
+            version: string;
+        };
+        ImportCookiesRequest: {
+            content?: string | null;
+            cookies?: components["schemas"]["PortableCookie"][] | null;
+            format?: string | null;
+        };
+        ImportCookiesResponse: {
+            browserId: string;
+            imported: number;
+            success: boolean;
+        };
+        /**
+         * @example {
+         *       "csvString": "id,name,userAgent,timezone,proxy\nprofile1,Main Profile,,UTC,socks5://127.0.0.1:1080",
+         *       "workspaceId": "local-default"
+         *     }
+         */
+        ImportCsvPayload: {
+            csvString: string;
+            workspaceId?: string | null;
+        };
+        ImportCsvResponse: {
+            errors: components["schemas"]["CsvImportError"][];
+            imported: number;
+            message: string;
+            skipped: number;
+            status: string;
+        };
+        InspectBrowserRequest: {
+            /** @description Target check suite: 'iphey' | 'sannysoft' | 'browserscan' */
+            target?: string | null;
+        };
+        ListDriversResponse: {
+            activeVersion: string;
+            releases: components["schemas"]["DriverReleaseItem"][];
+        };
+        /** @description Machine hardware and operating system identity */
+        MachineInfo: {
+            /** @description CPU hardware architecture */
+            cpuArch: string;
+            /** @description Machine network hostname */
+            hostname: string;
+            /** @description Operating system platform */
+            os: string;
+            /** @description Operating system kernel/version release */
+            osVersion: string;
+            /**
+             * Format: int64
+             * @description Total installed physical RAM in bytes
+             */
+            totalMemory: number;
+        };
+        MoveBrowserRequest: {
+            targetWorkspaceId: string;
+        };
+        OutputLine: {
+            /** Format: int64 */
+            seq: number;
+            stream: components["schemas"]["OutputStream"];
+            text: string;
+            ts: string;
+        };
+        /** @enum {string} */
+        OutputStream: "stdout" | "stderr" | "system";
+        /** @description Partial update payload (PATCH) preserving omitted fields and clearing explicit null fields */
+        PatchBrowserRequest: {
+            extensions?: string[] | null;
+            fingerprintConfig?: null | components["schemas"]["FingerprintConfig"];
+            groupName?: string | null;
+            name?: string | null;
+            preset?: string | null;
+            proxy?: string | null;
+            proxyId?: string | null;
+            startupFlags?: string[] | null;
+            startupUrls?: string[] | null;
+            tags?: string[] | null;
+            timezone?: string | null;
+            userAgent?: string | null;
+        };
+        PatchProxyRequest: {
+            host?: string | null;
+            isActive?: boolean | null;
+            name?: string | null;
+            password?: string | null;
+            /** Format: int32 */
+            port?: number | null;
+            protocol?: string | null;
+            tags?: string[] | null;
+            username?: string | null;
+        };
+        PatchTaskRequest: {
+            assignee?: string | null;
+            browserId?: string | null;
+            favorite?: boolean | null;
+            label?: string | null;
+            priority?: string | null;
+            /** Format: int64 */
+            progress?: number | null;
+            status?: string | null;
+            title?: string | null;
+        };
+        PortableCookie: {
+            domain: string;
+            /** Format: double */
+            expires?: number | null;
+            httpOnly?: boolean;
+            name: string;
+            path?: string;
+            sameSite?: string | null;
+            secure?: boolean;
+            value: string;
+        };
+        ProbeProxyRequest: {
+            proxy: string;
+            /** Format: int64 */
+            timeoutSecs?: number | null;
+        };
+        ProbeProxyResponse: {
+            alive: boolean;
+            colo?: string | null;
+            country?: string | null;
+            egressIp?: string | null;
+            error?: string | null;
+            protocol: string;
+            proxyUrl: string;
+            /** Format: int64 */
+            rttMs: number;
+        };
+        ProcessOutputPage: {
+            lines: components["schemas"]["OutputLine"][];
+            /** Format: int64 */
+            nextSeq: number;
+            summary: components["schemas"]["ProcessSummary"];
+            truncated: boolean;
+        };
+        /** @enum {string} */
+        ProcessStatus: "running" | "succeeded" | "failed" | "cancelled";
+        ProcessSummary: {
+            command: string;
+            /** Format: int32 */
+            exitCode?: number | null;
+            finishedAt?: string | null;
+            kind: string;
+            label: string;
+            /** Format: int64 */
+            latestSeq: number;
+            /** Format: int64 */
+            lineCount: number;
+            /** Format: int32 */
+            pid?: number | null;
+            runId: string;
+            startedAt: string;
+            status: components["schemas"]["ProcessStatus"];
+        };
+        ProxyResponse: {
+            countryCode?: string | null;
+            createdAt: string;
+            displayUri: string;
+            hasPassword: boolean;
+            host: string;
+            id: string;
+            isActive: boolean;
+            /** Format: int64 */
+            latencyMs?: number | null;
+            name?: string | null;
+            /** Format: int32 */
+            port: number;
+            protocol: string;
+            status: string;
+            tags: string[];
+            updatedAt: string;
+            username?: string | null;
+            workspaceId: string;
+        };
+        ResetDbRequest: {
+            clearAll?: boolean | null;
+            workspaceId?: string | null;
+        };
+        ResetDbResponse: {
+            message: string;
+            success: boolean;
+            summary: components["schemas"]["SeedSummary"];
+        };
+        /** @description Runner service and machine identity response */
+        RunnerIdentityResponse: {
+            /** @description Number of connected active browser workers */
+            activeRunners: number;
+            /** @description Data storage directory path */
+            dataDir: string;
+            /** @description Host machine identity */
+            machine: components["schemas"]["MachineInfo"];
+            /** @description Protocol contract version for Runner */
+            protocol: string;
+            /**
+             * Format: int32
+             * @description Daemon listening port
+             */
+            serverPort: number;
+            /** @description Service identifier name */
+            service: string;
+            /** @description Runner operational lifecycle status */
+            status: string;
+            /** @description Version of operon daemon */
+            version: string;
+        };
+        RunnerSettings: {
+            /** Format: int32 */
+            auto_clean_history_days: number;
+            /** Format: int32 */
+            max_concurrent_jobs: number;
+            /** Format: int64 */
+            timeout_ms: number;
+        };
+        SecretOpResult: {
+            affected: number;
+            message: string;
+            ok: boolean;
+        };
+        SecretRow: {
+            name: string;
+        };
+        /** @description Status of the local encrypted Secret Store. */
+        SecretStoreStatus: {
+            local_count: number;
+            store_path: string;
+        };
+        SeedSummary: {
+            browsers: number;
+            jobs: number;
+            logs: number;
+            tasks: number;
+            workspaceId: string;
+        };
+        SetDefaultBrowserResponse: {
+            defaultProfileId: string;
+            message: string;
+            success: boolean;
+            workspaceId: string;
+        };
+        SetSecretRequest: {
+            name: string;
+            value: string;
+        };
+        /**
+         * @example {
+         *       "extension_path": "C:/extensions/my-custom-plugin"
+         *     }
+         */
+        SideloadExtensionPayload: {
+            extension_path: string;
+        };
+        SideloadExtensionResponse: {
+            message: string;
+            status: string;
+            success: boolean;
+        };
+        /**
+         * @description Request options when initiating a browser session
+         * @example {
+         *       "args": [
+         *         "--start-maximized"
+         *       ],
+         *       "headless": false,
+         *       "proxy": "socks5://127.0.0.1:1080",
+         *       "startUrl": "https://www.google.com"
+         *     }
+         */
+        StartBrowserSessionRequest: {
+            args?: string[] | null;
+            headless?: boolean | null;
+            proxy?: string | null;
+            startUrl?: string | null;
+            startupUrls?: string[] | null;
+            viewport?: number[] | null;
+        };
+        /** @description Response descriptor containing active browser session connection parameters */
+        StartBrowserSessionResponse: {
+            browserId: string;
+            /** Format: int32 */
+            debuggingPort?: number | null;
+            message: string;
+            /** Format: int32 */
+            pid?: number | null;
+            /** Format: int32 */
+            proxyForwardPort?: number | null;
+            status: string;
+            userDataDir?: string | null;
+            wsUrl?: string | null;
+        };
+        /** @description Response payload when a browser process is terminated */
+        StopBrowserResponse: {
+            message: string;
+            status: string;
+        };
+        /**
+         * @description Real-time CPU, RAM, and browser runner metrics
+         * @example {
+         *       "activeRunners": 2,
+         *       "cpuUsage": 12.5,
+         *       "memoryFree": 8388608,
+         *       "memoryTotal": 16777216
+         *     }
+         */
+        SystemMetricsResponse: {
+            /** @description Number of actively connected browser runner instances */
+            activeRunners: number;
+            /**
+             * Format: float
+             * @description Global CPU utilization percentage (0 - 100)
+             */
+            cpuUsage: number;
+            /**
+             * Format: int64
+             * @description Free system memory in bytes
+             */
+            memoryFree: number;
+            /**
+             * Format: int64
+             * @description Total system physical memory in bytes
+             */
+            memoryTotal: number;
+        };
+        /**
+         * @description General system action response
+         * @example {
+         *       "message": "Operation completed successfully",
+         *       "success": true
+         *     }
+         */
+        SystemResponse: {
+            /** @description Result description message */
+            message: string;
+            /** @description Whether the system operation succeeded */
+            success: boolean;
+        };
+        TaskMutationCountResponse: {
+            count: number;
+        };
+        TaskRecord: {
+            assignee: string;
+            browserId?: string | null;
+            browserName?: string | null;
+            createdAt: string;
+            favorite: boolean;
+            id: string;
+            label: string;
+            priority: string;
+            /** Format: int64 */
+            progress: number;
+            status: string;
+            title: string;
+            updatedAt: string;
+            workspaceId: string;
+        };
+        UnbindBrowserResponse: {
+            cloudReleased: boolean;
+            id: string;
+            message: string;
+            success: boolean;
+        };
+        UpdateAppSettingsRequest: {
+            browser?: null | components["schemas"]["UpdateBrowserSettingsRequest"];
+            grid?: null | components["schemas"]["UpdateGridSettingsRequest"];
+            runner?: null | components["schemas"]["UpdateRunnerSettingsRequest"];
+        };
+        /**
+         * @description Request payload for replacing an existing browser profile (PUT)
+         * @example {
+         *       "extensions": [
+         *         "ublock",
+         *         "cookie-injector"
+         *       ],
+         *       "name": "Updated Profile Name",
+         *       "proxy": "http://10.0.0.1:8080",
+         *       "timezone": "UTC",
+         *       "userAgent": null
+         *     }
+         */
+        UpdateBrowserRequest: {
+            /** @description Optional updated list of extension identifiers */
+            extensions?: string[] | null;
+            fingerprintConfig?: null | components["schemas"]["FingerprintConfig"];
+            /** @description Group name */
+            groupName?: string | null;
+            /** @description Profile display name (required non-empty on PUT) */
+            name?: string | null;
+            /** @description Optional coherent preset ID */
+            preset?: string | null;
+            /** @description New proxy server URL */
+            proxy?: string | null;
+            /** @description Optional Proxy Pool ID */
+            proxyId?: string | null;
+            /** @description Optional extra Chromium startup flags */
+            startupFlags?: string[] | null;
+            /** @description Optional startup URLs */
+            startupUrls?: string[] | null;
+            /** @description Profile tags */
+            tags?: string[] | null;
+            /** @description New emulated timezone ID */
+            timezone?: string | null;
+            /** @description New custom User-Agent */
+            userAgent?: string | null;
+        };
+        /** @description Confirmation returned upon updating a browser profile */
+        UpdateBrowserResponse: {
+            browser?: null | components["schemas"]["BrowserResponse"];
+            message: string;
+            success: boolean;
+        };
+        UpdateBrowserSettingsRequest: {
+            default_profile_id?: string | null;
+            default_profiles?: {
+                [key: string]: string;
+            } | null;
+            default_type?: string | null;
+            default_user_agent?: string | null;
+            executable_path?: string | null;
+            headless?: boolean | null;
+        };
+        UpdateDisplaySettingsRequest: {
+            /** Format: int32 */
+            margin?: number | null;
+            /** Format: int32 */
+            monitor_index?: number | null;
+            /** Format: int32 */
+            offset_x?: number | null;
+            /** Format: int32 */
+            offset_y?: number | null;
+            /** Format: int32 */
+            screen_height?: number | null;
+            /** Format: int32 */
+            screen_width?: number | null;
+        };
+        UpdateExtensionsRequest: {
+            extensions: string[];
+        };
+        UpdateGridBehaviorRequest: {
+            auto_recycle_slots?: boolean | null;
+            enforce_cdp_bounds?: boolean | null;
+            /** Format: double */
+            scale_factor?: number | null;
+        };
+        UpdateGridMatrixRequest: {
+            /** Format: int32 */
+            columns?: number | null;
+            /** Format: int32 */
+            rows?: number | null;
+        };
+        UpdateGridSettingsRequest: {
+            behavior?: null | components["schemas"]["UpdateGridBehaviorRequest"];
+            display?: null | components["schemas"]["UpdateDisplaySettingsRequest"];
+            enabled?: boolean | null;
+            matrix?: null | components["schemas"]["UpdateGridMatrixRequest"];
+        };
+        UpdateRunnerSettingsRequest: {
+            /** Format: int32 */
+            auto_clean_history_days?: number | null;
+            /** Format: int32 */
+            max_concurrent_jobs?: number | null;
+            /** Format: int64 */
+            timeout_ms?: number | null;
+        };
+        /** @enum {string} */
+        WorkflowCategory: "ci" | "deploy" | "preview" | "release";
+        WorkflowJobSchema: {
+            id: string;
+            localSuite?: string | null;
+            name: string;
+            needs: string[];
+            runsOn: string;
+            steps: components["schemas"]["WorkflowStepSchema"][];
+            workingDirectory?: string | null;
+        };
+        WorkflowSchema: {
+            category: components["schemas"]["WorkflowCategory"];
+            file: string;
+            id: string;
+            jobs: components["schemas"]["WorkflowJobSchema"][];
+            name: string;
+            triggers: string[];
+        };
+        /** @enum {string} */
+        WorkflowStepKind: "run" | "uses";
+        WorkflowStepSchema: {
+            id: string;
+            kind: components["schemas"]["WorkflowStepKind"];
+            localRunnable: boolean;
+            name: string;
+            run?: string | null;
+            skipReason?: string | null;
+            uses?: string | null;
+            workingDirectory?: string | null;
+        };
+    };
+    responses: never;
+    parameters: never;
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
-  get_browsers: {
-    parameters: {
-      query?: {
-        /**
-         * @description Maximum number of browser profiles to return
-         * @example 50
-         */
-        limit?: number | null;
-        /**
-         * @description Number of items to skip for pagination (default 0)
-         * @example 0
-         */
-        offset?: number | null;
-        /** @description Optional search query to filter browsers by name, ID, group, or proxy */
-        search?: string | null;
-        /** @description Filter by owning workspace ID (pass scope=all to list across all workspaces) */
-        workspaceId?: string | null;
-        /** @description Optional scope ('workspace' | 'all') */
-        scope?: string | null;
-        /** @description Filter by runtime status ('online' | 'offline') */
-        status?: string | null;
-        /** @description Filter by proxy presence ('true' | 'false') */
-        hasProxy?: boolean | null;
-        /** @description Filter by OS platform ('windows' | 'macos' | 'linux') */
-        platform?: string | null;
-        /** @description Filter by group_name */
-        group?: string | null;
-        /** @description Filter by origin source ('local' | 'cloud') */
-        source?: string | null;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description List of browser profiles */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['BrowserResponse'][];
-        };
-      };
-      /** @description Database read error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  create_browser: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['CreateBrowserRequest'];
-      };
-    };
-    responses: {
-      /** @description Browser profile created successfully */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['CreateBrowserResponse'];
-        };
-      };
-      /** @description Invalid browser ID, empty name, or invalid proxy URI */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-      /** @description Browser ID already exists */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-      /** @description Failed to create browser profile in database */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
+    get_browsers: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Maximum number of browser profiles to return
+                 * @example 50
+                 */
+                limit?: number | null;
+                /**
+                 * @description Number of items to skip for pagination (default 0)
+                 * @example 0
+                 */
+                offset?: number | null;
+                /** @description Optional search query to filter browsers by name, ID, group, or proxy */
+                search?: string | null;
+                /** @description Filter by owning workspace ID (pass scope=all to list across all workspaces) */
+                workspaceId?: string | null;
+                /** @description Optional scope ('workspace' | 'all') */
+                scope?: string | null;
+                /** @description Filter by runtime status ('online' | 'offline') */
+                status?: string | null;
+                /** @description Filter by proxy presence ('true' | 'false') */
+                hasProxy?: boolean | null;
+                /** @description Filter by OS platform ('windows' | 'macos' | 'linux') */
+                platform?: string | null;
+                /** @description Filter by group_name */
+                group?: string | null;
+                /** @description Filter by origin source ('local' | 'cloud') */
+                source?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description List of browser profiles */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrowserResponse"][];
+                };
+            };
+            /** @description Database read error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    create_browser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateBrowserRequest"];
+            };
+        };
+        responses: {
+            /** @description Browser profile created successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreateBrowserResponse"];
+                };
+            };
+            /** @description Invalid browser ID, empty name, or invalid proxy URI */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Browser ID already exists */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Failed to create browser profile in database */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    auto_detect_browsers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description List of all registered browser profiles after detection */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrowserResponse"][];
+                };
+            };
+            /** @description Database error during auto-detection */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    batch_delete_browsers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BatchDeleteBrowsersRequest"];
+            };
+        };
+        responses: {
+            /** @description Batch delete summary */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchDeleteBrowsersResponse"];
+                };
+            };
+        };
+    };
+    list_browser_drivers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Browser driver manifest and installed status */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListDriversResponse"];
+                };
+            };
+        };
+    };
+    delete_browser_driver: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Installed driver version */
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Driver deleted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DriverActionResponse"];
+                };
+            };
+            /** @description Driver version not installed */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Cannot delete selected driver or while sessions are running */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    install_browser_driver: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Target driver version */
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Download started */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DriverActionResponse"];
+                };
+            };
+            /** @description Invalid version */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    use_browser_driver: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Installed driver version */
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Active driver updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DriverActionResponse"];
+                };
+            };
+            /** @description Driver version not installed */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    import_browsers_csv: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportCsvPayload"];
+            };
+        };
+        responses: {
+            /** @description CSV profiles parsed and imported */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportCsvResponse"];
+                };
+            };
+        };
+    };
+    list_browser_presets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Preset catalog */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrowserPresetItem"][];
+                };
+            };
+        };
+    };
+    probe_browser_proxy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProbeProxyRequest"];
+            };
+        };
+        responses: {
+            /** @description Proxy diagnostic result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProbeProxyResponse"];
+                };
+            };
+            /** @description Invalid proxy URI */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    kill_all_browsers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description All managed browser processes terminated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SystemResponse"];
+                };
+            };
+        };
+    };
+    list_trashed_browsers: {
+        parameters: {
+            query?: {
+                workspaceId?: string | null;
+                scope?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Trashed profiles */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrowserResponse"][];
+                };
+            };
+        };
+    };
+    get_browser_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Unique browser profile identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Browser profile details */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrowserResponse"];
+                };
+            };
+            /** @description Invalid browser ID */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Browser profile not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Database query error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    update_browser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Unique browser profile identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateBrowserRequest"];
+            };
+        };
+        responses: {
+            /** @description Browser profile updated successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdateBrowserResponse"];
+                };
+            };
+            /** @description Invalid browser ID, blank name, or invalid proxy */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Browser profile not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Database update error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_browser: {
+        parameters: {
+            query?: {
+                /** @description If true, forcefully stops running session before deleting the profile */
+                force?: boolean | null;
+                /** @description If true, permanently removes profile and disk sandbox instead of moving to Trash */
+                permanent?: boolean | null;
+            };
+            header?: never;
+            path: {
+                /** @description Unique browser profile identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Browser profile deleted or moved to Trash */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteBrowserResponse"];
+                };
+            };
+            /** @description Invalid browser ID */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Browser profile not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Browser session is currently active */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    patch_browser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Unique browser profile identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatchBrowserRequest"];
+            };
+        };
+        responses: {
+            /** @description Browser profile patched successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrowserResponse"];
+                };
+            };
+            /** @description Invalid browser ID, name, proxy, or startup flags */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Browser profile not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    clone_browser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Source browser profile identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CloneBrowserRequest"];
+            };
+        };
+        responses: {
+            /** @description Cloned browser profile */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrowserResponse"];
+                };
+            };
+            /** @description Invalid browser ID or target workspace */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Source browser profile not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Target ID exists or source is running while copyStorage requested */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    export_browser_cookies: {
+        parameters: {
+            query?: {
+                /** @description Cookie export format ('json' | 'netscape') */
+                format?: string | null;
+            };
+            header?: never;
+            path: {
+                /** @description Browser profile ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Exported cookies */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportCookiesResponse"];
+                };
+            };
+        };
+    };
+    import_browser_cookies: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Browser profile ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportCookiesRequest"];
+            };
+        };
+        responses: {
+            /** @description Cookies imported */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportCookiesResponse"];
+                };
+            };
+        };
+    };
+    update_browser_extensions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Unique browser profile identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateExtensionsRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated browser profile */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrowserResponse"];
+                };
+            };
+            /** @description Invalid browser ID */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Browser profile not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    sideload_browser_extension: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Unique browser profile identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SideloadExtensionPayload"];
+            };
+        };
+        responses: {
+            /** @description Extension sideloaded successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SideloadExtensionResponse"];
+                };
+            };
+            /** @description Invalid extension path or manifest */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Browser profile not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    inspect_browser_stealth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Browser profile ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InspectBrowserRequest"];
+            };
+        };
+        responses: {
+            /** @description Stealth inspection launched */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StartBrowserSessionResponse"];
+                };
+            };
+        };
+    };
+    move_browser_workspace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Unique browser profile identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveBrowserRequest"];
+            };
+        };
+        responses: {
+            /** @description Browser moved to target workspace */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrowserResponse"];
+                };
+            };
+            /** @description Invalid browser ID or target workspaceId */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Browser profile not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Cannot move a running browser profile */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    restore_browser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Browser profile ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Restored profile */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrowserResponse"];
+                };
+            };
+            /** @description Not found in Trash */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    start_browser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Unique browser profile identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartBrowserSessionRequest"];
+            };
+        };
+        responses: {
+            /** @description Browser session started */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StartBrowserSessionResponse"];
+                };
+            };
+            /** @description Invalid browser ID or configuration error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Profile is currently locked on Cloud by another device */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Process spawn failure */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    stop_browser_session: {
+        parameters: {
+            query?: {
+                /** @description If true, forcefully kills the process immediately without graceful closing or saving cache */
+                force?: boolean | null;
+            };
+            header?: never;
+            path: {
+                /** @description Unique browser profile identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Browser session terminated successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StopBrowserResponse"];
+                };
+            };
+            /** @description Invalid browser ID */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    set_default_browser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Unique browser profile identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default browser updated successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetDefaultBrowserResponse"];
+                };
+            };
+            /** @description Invalid browser ID */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Browser profile not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    unbind_browser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Unique browser profile identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Profile lease unbound */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnbindBrowserResponse"];
+                };
+            };
+            /** @description Invalid browser ID */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Browser profile not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Cannot unbind an actively running browser session */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    subscribe_events_sse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Server-Sent Events stream for task logs and progress */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": unknown;
+                };
+            };
+        };
+    };
+    get_health: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Daemon is healthy and accepting requests */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    list_proxies: {
+        parameters: {
+            query?: {
+                workspaceId?: string | null;
+                scope?: string | null;
+                search?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Proxy list */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProxyResponse"][];
+                };
+            };
+        };
+    };
+    create_proxy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateProxyRequest"];
+            };
+        };
+        responses: {
+            /** @description Created proxy */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProxyResponse"];
+                };
+            };
+            /** @description Validation error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    batch_import_proxies: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BatchImportProxiesRequest"];
+            };
+        };
+        responses: {
+            /** @description Imported proxies */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchImportProxiesResponse"];
+                };
+            };
+        };
+    };
+    delete_proxy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Proxy identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SystemResponse"];
+                };
+            };
+        };
+    };
+    patch_proxy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Proxy identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatchProxyRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated proxy */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProxyResponse"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    probe_pool_proxy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Proxy identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Updated proxy record */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProxyResponse"];
+                };
+            };
+        };
+    };
+    get_secret_store_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Secret Store status */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecretStoreStatus"];
+                };
+            };
+            /** @description Store error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    list_credentials: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Credential names */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CredentialList"];
+                };
+            };
+            /** @description Store error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    set_credential: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetSecretRequest"];
+            };
+        };
+        responses: {
+            /** @description Stored */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecretOpResult"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Store error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_credential: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecretOpResult"];
+                };
+            };
+            /** @description Store error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    get_ci_logs: {
+        parameters: {
+            query?: {
+                includeContent?: boolean | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Whitelisted ci-*.log files and .ci-cache.json */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CiLogsResponse"];
+                };
+            };
+        };
+    };
+    delete_all_ci_logs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cleared CI logs */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CiLogsDeleteResponse"];
+                };
+            };
+            /** @description A CI run is currently active */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    get_ci_log_by_id: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workflow run ID or legacy suite name */
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Single CI run entry with content */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CiRunHistoryEntry"];
+                };
+            };
+            /** @description Workflow run not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_ci_log_by_id: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workflow run ID or legacy suite name */
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted workflow run log */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CiLogsDeleteResponse"];
+                };
+            };
+            /** @description Workflow run not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Workflow run is currently active */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    post_ci_run: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CiRunRequest"];
+            };
+        };
+        responses: {
+            /** @description Local CI suite started */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CiRunResponse"];
+                };
+            };
+            /** @description Unsupported suite */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Repo runner script unavailable */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Another CI suite is already running */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    reset_and_seed_db: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResetDbRequest"];
+            };
+        };
+        responses: {
+            /** @description Database reset and seeded */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResetDbResponse"];
+                };
+            };
+            /** @description Invalid workspaceId */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    get_system_info: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Runner machine identity information */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunnerIdentityResponse"];
+                };
+            };
+        };
+    };
+    get_system_metrics: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description System performance metrics sampled successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SystemMetricsResponse"];
+                };
+            };
+        };
+    };
+    list_processes: {
+        parameters: {
+            query?: {
+                kind?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Managed process summaries */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProcessSummary"][];
+                };
+            };
+        };
+    };
+    clear_processes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Finished process records cleared */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SystemResponse"];
+                };
+            };
+        };
+    };
+    stop_process: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Process run UUID */
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Process cancellation requested */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProcessSummary"];
+                };
+            };
+            /** @description Process run not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    get_process_output: {
+        parameters: {
+            query?: {
+                afterSeq?: number;
+            };
+            header?: never;
+            path: {
+                /** @description Process run UUID */
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Process output slice */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProcessOutputPage"];
+                };
+            };
+            /** @description Process run not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    get_app_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Current application and grid settings */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppSettings"];
+                };
+            };
+            /** @description Database query error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    update_app_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppSettings"];
+            };
+        };
+        responses: {
+            /** @description Application settings replaced successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppSettings"];
+                };
+            };
+            /** @description Invalid settings payload */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Database write error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    patch_app_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAppSettingsRequest"];
+            };
+        };
+        responses: {
+            /** @description Application settings patched successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppSettings"];
+                };
+            };
+            /** @description Invalid patch payload */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Database update error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    list_tasks: {
+        parameters: {
+            query?: {
+                workspaceId?: string | null;
+                browserId?: string | null;
+                status?: string | null;
+                search?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description List of SQLite tasks joined with browser names */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskRecord"][];
+                };
+            };
+            /** @description Database query failure */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    create_task: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTaskRequest"];
+            };
+        };
+        responses: {
+            /** @description Task created */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskRecord"];
+                };
+            };
+            /** @description Invalid task input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Linked browser profile not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    batch_delete_tasks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BatchDeleteTasksRequest"];
+            };
+        };
+        responses: {
+            /** @description Deleted task count */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskMutationCountResponse"];
+                };
+            };
+        };
+    };
+    bulk_update_tasks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkUpdateTasksRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated task count */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskMutationCountResponse"];
+                };
+            };
+            /** @description Linked browser profile not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_task: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Task identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted task count */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskMutationCountResponse"];
+                };
+            };
+        };
+    };
+    patch_task: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Task identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatchTaskRequest"];
+            };
+        };
+        responses: {
+            /** @description Task updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskRecord"];
+                };
+            };
+            /** @description Task or linked browser profile not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
         };
-      };
-    };
-  };
-  auto_detect_browsers: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description List of all registered browser profiles after detection */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['BrowserResponse'][];
-        };
-      };
-      /** @description Database error during auto-detection */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  batch_delete_browsers: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['BatchDeleteBrowsersRequest'];
-      };
-    };
-    responses: {
-      /** @description Batch delete summary */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['BatchDeleteBrowsersResponse'];
-        };
-      };
-    };
-  };
-  list_browser_drivers: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Browser driver manifest and installed status */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ListDriversResponse'];
-        };
-      };
-    };
-  };
-  delete_browser_driver: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Installed driver version */
-        version: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Driver deleted */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['DriverActionResponse'];
-        };
-      };
-      /** @description Driver version not installed */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-      /** @description Cannot delete selected driver or while sessions are running */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  install_browser_driver: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Target driver version */
-        version: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Download started */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['DriverActionResponse'];
-        };
-      };
-      /** @description Invalid version */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  use_browser_driver: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Installed driver version */
-        version: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Active driver updated */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['DriverActionResponse'];
-        };
-      };
-      /** @description Driver version not installed */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  import_browsers_csv: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['ImportCsvPayload'];
-      };
-    };
-    responses: {
-      /** @description CSV profiles parsed and imported */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ImportCsvResponse'];
-        };
-      };
-    };
-  };
-  list_browser_presets: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Preset catalog */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['BrowserPresetItem'][];
-        };
-      };
-    };
-  };
-  probe_browser_proxy: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['ProbeProxyRequest'];
-      };
-    };
-    responses: {
-      /** @description Proxy diagnostic result */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ProbeProxyResponse'];
-        };
-      };
-      /** @description Invalid proxy URI */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  kill_all_browsers: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description All managed browser processes terminated */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['SystemResponse'];
-        };
-      };
-    };
-  };
-  list_trashed_browsers: {
-    parameters: {
-      query?: {
-        workspaceId?: string | null;
-        scope?: string | null;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Trashed profiles */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['BrowserResponse'][];
-        };
-      };
-    };
-  };
-  get_browser_detail: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Unique browser profile identifier */
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Browser profile details */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['BrowserResponse'];
-        };
-      };
-      /** @description Invalid browser ID */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-      /** @description Browser profile not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-      /** @description Database query error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  update_browser: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Unique browser profile identifier */
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['UpdateBrowserRequest'];
-      };
-    };
-    responses: {
-      /** @description Browser profile updated successfully */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['UpdateBrowserResponse'];
-        };
-      };
-      /** @description Invalid browser ID, blank name, or invalid proxy */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-      /** @description Browser profile not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-      /** @description Database update error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  delete_browser: {
-    parameters: {
-      query?: {
-        /** @description If true, forcefully stops running session before deleting the profile */
-        force?: boolean | null;
-        /** @description If true, permanently removes profile and disk sandbox instead of moving to Trash */
-        permanent?: boolean | null;
-      };
-      header?: never;
-      path: {
-        /** @description Unique browser profile identifier */
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Browser profile deleted or moved to Trash */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['DeleteBrowserResponse'];
-        };
-      };
-      /** @description Invalid browser ID */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-      /** @description Browser profile not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-      /** @description Browser session is currently active */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  patch_browser: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Unique browser profile identifier */
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['PatchBrowserRequest'];
-      };
-    };
-    responses: {
-      /** @description Browser profile patched successfully */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['BrowserResponse'];
-        };
-      };
-      /** @description Invalid browser ID, name, proxy, or startup flags */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-      /** @description Browser profile not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  clone_browser: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Source browser profile identifier */
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['CloneBrowserRequest'];
-      };
-    };
-    responses: {
-      /** @description Cloned browser profile */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['BrowserResponse'];
-        };
-      };
-      /** @description Invalid browser ID or target workspace */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-      /** @description Source browser profile not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-      /** @description Target ID exists or source is running while copyStorage requested */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  export_browser_cookies: {
-    parameters: {
-      query?: {
-        /** @description Cookie export format ('json' | 'netscape') */
-        format?: string | null;
-      };
-      header?: never;
-      path: {
-        /** @description Browser profile ID */
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Exported cookies */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ExportCookiesResponse'];
-        };
-      };
-    };
-  };
-  import_browser_cookies: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Browser profile ID */
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['ImportCookiesRequest'];
-      };
-    };
-    responses: {
-      /** @description Cookies imported */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ImportCookiesResponse'];
-        };
-      };
-    };
-  };
-  update_browser_extensions: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Unique browser profile identifier */
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['UpdateExtensionsRequest'];
-      };
-    };
-    responses: {
-      /** @description Updated browser profile */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['BrowserResponse'];
-        };
-      };
-      /** @description Invalid browser ID */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-      /** @description Browser profile not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  sideload_browser_extension: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Unique browser profile identifier */
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['SideloadExtensionPayload'];
-      };
-    };
-    responses: {
-      /** @description Extension sideloaded successfully */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['SideloadExtensionResponse'];
-        };
-      };
-      /** @description Invalid extension path or manifest */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-      /** @description Browser profile not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  inspect_browser_stealth: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Browser profile ID */
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['InspectBrowserRequest'];
-      };
-    };
-    responses: {
-      /** @description Stealth inspection launched */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['StartBrowserSessionResponse'];
-        };
-      };
-    };
-  };
-  move_browser_workspace: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Unique browser profile identifier */
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['MoveBrowserRequest'];
-      };
-    };
-    responses: {
-      /** @description Browser moved to target workspace */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['BrowserResponse'];
-        };
-      };
-      /** @description Invalid browser ID or target workspaceId */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-      /** @description Browser profile not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-      /** @description Cannot move a running browser profile */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  restore_browser: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Browser profile ID */
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Restored profile */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['BrowserResponse'];
-        };
-      };
-      /** @description Not found in Trash */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  start_browser: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Unique browser profile identifier */
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['StartBrowserSessionRequest'];
-      };
-    };
-    responses: {
-      /** @description Browser session started */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['StartBrowserSessionResponse'];
-        };
-      };
-      /** @description Invalid browser ID or configuration error */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-      /** @description Profile is currently locked on Cloud by another device */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-      /** @description Process spawn failure */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  stop_browser_session: {
-    parameters: {
-      query?: {
-        /** @description If true, forcefully kills the process immediately without graceful closing or saving cache */
-        force?: boolean | null;
-      };
-      header?: never;
-      path: {
-        /** @description Unique browser profile identifier */
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Browser session terminated successfully */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['StopBrowserResponse'];
-        };
-      };
-      /** @description Invalid browser ID */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  set_default_browser: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Unique browser profile identifier */
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Default browser updated successfully */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['SetDefaultBrowserResponse'];
-        };
-      };
-      /** @description Invalid browser ID */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-      /** @description Browser profile not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  unbind_browser: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Unique browser profile identifier */
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Profile lease unbound */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['UnbindBrowserResponse'];
-        };
-      };
-      /** @description Invalid browser ID */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-      /** @description Browser profile not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-      /** @description Cannot unbind an actively running browser session */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  subscribe_events_sse: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Server-Sent Events stream for task logs and progress */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'text/event-stream': unknown;
-        };
-      };
-    };
-  };
-  get_health: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Daemon is healthy and accepting requests */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HealthResponse'];
-        };
-      };
-    };
-  };
-  list_proxies: {
-    parameters: {
-      query?: {
-        workspaceId?: string | null;
-        scope?: string | null;
-        search?: string | null;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Proxy list */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ProxyResponse'][];
-        };
-      };
-    };
-  };
-  create_proxy: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['CreateProxyRequest'];
-      };
-    };
-    responses: {
-      /** @description Created proxy */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ProxyResponse'];
-        };
-      };
-      /** @description Validation error */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  batch_import_proxies: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['BatchImportProxiesRequest'];
-      };
-    };
-    responses: {
-      /** @description Imported proxies */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['BatchImportProxiesResponse'];
-        };
-      };
-    };
-  };
-  delete_proxy: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Proxy identifier */
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Deleted */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['SystemResponse'];
-        };
-      };
-    };
-  };
-  patch_proxy: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Proxy identifier */
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['PatchProxyRequest'];
-      };
-    };
-    responses: {
-      /** @description Updated proxy */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ProxyResponse'];
-        };
-      };
-      /** @description Not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  probe_pool_proxy: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Proxy identifier */
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Updated proxy record */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ProxyResponse'];
-        };
-      };
-    };
-  };
-  get_secret_store_status: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Secret Store status */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['SecretStoreStatus'];
-        };
-      };
-      /** @description Store error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  list_credentials: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Credential names */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['CredentialList'];
-        };
-      };
-      /** @description Store error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  set_credential: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['SetSecretRequest'];
-      };
-    };
-    responses: {
-      /** @description Stored */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['SecretOpResult'];
-        };
-      };
-      /** @description Invalid request */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-      /** @description Store error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  delete_credential: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Removed */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['SecretOpResult'];
-        };
-      };
-      /** @description Store error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  get_ci_logs: {
-    parameters: {
-      query?: {
-        includeContent?: boolean | null;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Whitelisted ci-*.log files and .ci-cache.json */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['CiLogsResponse'];
-        };
-      };
-    };
-  };
-  delete_all_ci_logs: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Cleared CI logs */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['CiLogsDeleteResponse'];
-        };
-      };
-      /** @description A CI run is currently active */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  get_ci_log_by_id: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Workflow run ID or legacy suite name */
-        run_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Single CI run entry with content */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['CiRunHistoryEntry'];
-        };
-      };
-      /** @description Workflow run not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  delete_ci_log_by_id: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Workflow run ID or legacy suite name */
-        run_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Deleted workflow run log */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['CiLogsDeleteResponse'];
-        };
-      };
-      /** @description Workflow run not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-      /** @description Workflow run is currently active */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  post_ci_run: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['CiRunRequest'];
-      };
-    };
-    responses: {
-      /** @description Local CI suite started */
-      202: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['CiRunResponse'];
-        };
-      };
-      /** @description Unsupported suite */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-      /** @description Repo runner script unavailable */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-      /** @description Another CI suite is already running */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  reset_and_seed_db: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['ResetDbRequest'];
-      };
-    };
-    responses: {
-      /** @description Database reset and seeded */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ResetDbResponse'];
-        };
-      };
-      /** @description Invalid workspaceId */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  get_system_info: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Runner machine identity information */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['RunnerIdentityResponse'];
-        };
-      };
-    };
-  };
-  get_system_metrics: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description System performance metrics sampled successfully */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['SystemMetricsResponse'];
-        };
-      };
-    };
-  };
-  list_processes: {
-    parameters: {
-      query?: {
-        kind?: string | null;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Managed process summaries */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ProcessSummary'][];
-        };
-      };
-    };
-  };
-  clear_processes: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Finished process records cleared */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['SystemResponse'];
-        };
-      };
-    };
-  };
-  stop_process: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Process run UUID */
-        run_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Process cancellation requested */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ProcessSummary'];
-        };
-      };
-      /** @description Process run not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  get_process_output: {
-    parameters: {
-      query?: {
-        afterSeq?: number;
-      };
-      header?: never;
-      path: {
-        /** @description Process run UUID */
-        run_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Process output slice */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ProcessOutputPage'];
-        };
-      };
-      /** @description Process run not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  get_app_settings: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Current application and grid settings */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['AppSettings'];
-        };
-      };
-      /** @description Database query error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  update_app_settings: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['AppSettings'];
-      };
-    };
-    responses: {
-      /** @description Application settings replaced successfully */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['AppSettings'];
-        };
-      };
-      /** @description Invalid settings payload */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-      /** @description Database write error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  patch_app_settings: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['UpdateAppSettingsRequest'];
-      };
-    };
-    responses: {
-      /** @description Application settings patched successfully */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['AppSettings'];
-        };
-      };
-      /** @description Invalid patch payload */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-      /** @description Database update error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  list_tasks: {
-    parameters: {
-      query?: {
-        workspaceId?: string | null;
-        browserId?: string | null;
-        status?: string | null;
-        search?: string | null;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description List of SQLite tasks joined with browser names */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['TaskRecord'][];
-        };
-      };
-      /** @description Database query failure */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  create_task: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['CreateTaskRequest'];
-      };
-    };
-    responses: {
-      /** @description Task created */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['TaskRecord'];
-        };
-      };
-      /** @description Invalid task input */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-      /** @description Linked browser profile not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  batch_delete_tasks: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['BatchDeleteTasksRequest'];
-      };
-    };
-    responses: {
-      /** @description Deleted task count */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['TaskMutationCountResponse'];
-        };
-      };
-    };
-  };
-  bulk_update_tasks: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['BulkUpdateTasksRequest'];
-      };
-    };
-    responses: {
-      /** @description Updated task count */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['TaskMutationCountResponse'];
-        };
-      };
-      /** @description Linked browser profile not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  delete_task: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Task identifier */
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Deleted task count */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['TaskMutationCountResponse'];
-        };
-      };
-    };
-  };
-  patch_task: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Task identifier */
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['PatchTaskRequest'];
-      };
-    };
-    responses: {
-      /** @description Task updated */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['TaskRecord'];
-        };
-      };
-      /** @description Task or linked browser profile not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
     };
-  };
 }

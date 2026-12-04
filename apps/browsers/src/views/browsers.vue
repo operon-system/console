@@ -63,6 +63,8 @@ import {
   createBrowserRowActionGroups,
   createBrowsersGridOptions,
   createBrowserToggleColumns,
+  DEFAULT_BROWSER_COLUMN_VISIBILITY,
+  formatActivityDisplay,
   formatProxyDisplay,
   resolveBrowserSource,
 } from '../components/browsers/columns';
@@ -126,6 +128,34 @@ const installedDriverCount = computed(
   () => driversStore.drivers.filter((d) => d.installed).length,
 );
 
+let activityPollTimer: null | ReturnType<typeof setInterval> = null;
+
+function syncActivityPolling() {
+  if (activityPollTimer) {
+    clearInterval(activityPollTimer);
+    activityPollTimer = null;
+  }
+  if (
+    activePanel.value === 'profiles' &&
+    daemon.isHealthy.value &&
+    runningProfiles.value.length > 0
+  ) {
+    activityPollTimer = setInterval(() => {
+      void store.fetchBrowsers(true).catch(() => {});
+    }, 4000);
+  }
+}
+
+watch(
+  [
+    activePanel,
+    () => daemon.isHealthy.value,
+    () => runningProfiles.value.length,
+  ],
+  syncActivityPolling,
+  { immediate: true },
+);
+
 onMounted(() => {
   store.subscribeEvents();
   if (daemon.isHealthy.value) {
@@ -135,6 +165,10 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  if (activityPollTimer) {
+    clearInterval(activityPollTimer);
+    activityPollTimer = null;
+  }
   store.unsubscribeEvents();
 });
 
@@ -467,14 +501,29 @@ const fetchPage = createClientVxeFetcher<BrowserProfileRecord>({
     b.id.toLowerCase().includes(q) ||
     (b.groupName || '').toLowerCase().includes(q) ||
     (b.proxy || '').toLowerCase().includes(q) ||
+    (b.activeUrl || '').toLowerCase().includes(q) ||
+    (b.activeTitle || '').toLowerCase().includes(q) ||
+    (b.debuggingPort ? String(b.debuggingPort) : '').includes(q) ||
+    (b.fingerprintConfig?.osPlatform || '').toLowerCase().includes(q) ||
+    (b.timezone || '').toLowerCase().includes(q) ||
     b.tags.some((t) => t.toLowerCase().includes(q)),
   sortExtractors: {
+    activity: (b) => b.activeUrl || b.activeTitle || '',
+    cpuCores: (b) => b.fingerprintConfig?.hardwareConcurrency ?? 8,
+    debuggingPort: (b) => b.debuggingPort ?? 0,
     extensions: (b) => b.extensions.length,
+    groupName: (b) => b.groupName || 'default',
+    id: (b) => b.id,
+    isDefault: (b) => (b.isDefault ? 1 : 0),
+    memoryGb: (b) => b.fingerprintConfig?.deviceMemoryGb ?? 16,
+    pid: (b) => b.pid ?? 0,
     platform: (b) =>
       (b.fingerprintConfig?.osPlatform || 'windows').toLowerCase(),
     proxy: (b) => b.proxy?.trim() || '',
     source: (b) => resolveBrowserSource(b),
     status: (b) => (b.isOnline ? 'online' : 'offline'),
+    tags: (b) => b.tags.join(', '),
+    timezone: (b) => b.timezone || '',
   },
 });
 
@@ -515,6 +564,7 @@ const {
 } = useOperonVxeTable<BrowserProfileRecord>({
   columns: toggleColumns,
   createGridOptions: (ctx) => createBrowsersGridOptions(ctx),
+  defaultColumnVisibility: DEFAULT_BROWSER_COLUMN_VISIBILITY,
   defaultInfiniteScroll: false,
   defaultPageSize: 10,
   exportFilename: 'operon-browsers',
@@ -691,108 +741,45 @@ function handleCellClick(
               </template>
 
               <template #name="{ row: profile }">
-                <div class="flex min-w-0 flex-col gap-0.5 py-0.5">
-                  <div class="flex min-w-0 items-center gap-1.5">
-                    <button
-                      type="button"
-                      class="text-foreground min-w-0 truncate text-left font-medium hover:underline"
-                      @click.stop="openInspectSheet(profile)"
-                    >
-                      {{ profile.name }}
-                    </button>
-                    <Badge
-                      v-if="profile.isDefault"
-                      variant="secondary"
-                      class="text-ui-caption shrink-0"
-                    >
-                      {{ $t('browsers.default_badge') }}
-                    </Badge>
-                  </div>
-                  <div
-                    class="text-muted-foreground text-ui-caption flex min-w-0 items-center gap-1.5 overflow-hidden font-mono whitespace-nowrap tabular-nums"
-                  >
-                    <span class="truncate">{{ profile.id }}</span>
-                    <span
-                      v-if="
-                        profile.groupName &&
-                        profile.groupName.toLowerCase() !== 'default'
-                      "
-                      class="shrink-0"
-                    >
-                      • {{ profile.groupName }}
-                    </span>
-                    <Badge
-                      v-for="tag in profile.tags.slice(0, 3)"
-                      :key="tag"
-                      variant="outline"
-                      class="text-ui-caption font-sans font-normal"
-                    >
-                      #{{ tag }}
-                    </Badge>
-                    <span
-                      v-if="profile.tags.length > 3"
-                      class="text-ui-caption shrink-0"
-                    >
-                      +{{ profile.tags.length - 3 }}
-                    </span>
-                  </div>
-                </div>
-              </template>
-
-              <template #source="{ row: profile }">
-                <Badge
-                  :data-source="resolveBrowserSource(profile)"
-                  variant="secondary"
-                  class="text-muted-foreground font-normal"
+                <button
+                  type="button"
+                  :title="profile.name"
+                  class="text-foreground block max-w-full truncate text-left font-medium hover:underline"
+                  @click.stop="openInspectSheet(profile)"
                 >
-                  <HardDrive />
-                  {{ $t('browsers.source_local') }}
-                </Badge>
+                  {{ profile.name }}
+                </button>
               </template>
 
               <template #status="{ row: profile }">
-                <div class="flex items-center gap-1.5 whitespace-nowrap">
-                  <Badge
-                    v-if="profile.isOnline"
-                    variant="outline"
-                    class="border-success/30 bg-success/10 text-success"
-                  >
-                    <CheckCircle2 />
-                    {{ $t('browsers.running_badge') }}
-                  </Badge>
-                  <Badge
-                    v-else
-                    variant="secondary"
-                    class="text-muted-foreground"
-                  >
-                    <span
-                      class="bg-muted-foreground/50 size-1.5 rounded-full"
-                    ></span>
-                    {{ $t('browsers.idle_badge') }}
-                  </Badge>
+                <Badge
+                  v-if="profile.isOnline"
+                  variant="outline"
+                  class="border-success/30 bg-success/10 text-success"
+                >
+                  <CheckCircle2 />
+                  {{ $t('browsers.running_badge') }}
+                </Badge>
+                <Badge v-else variant="secondary" class="text-muted-foreground">
                   <span
-                    v-if="profile.debuggingPort"
-                    class="text-muted-foreground text-ui-caption shrink-0 font-mono tabular-nums"
-                  >
-                    :{{ profile.debuggingPort }}
-                  </span>
-                </div>
+                    class="bg-muted-foreground/50 size-1.5 rounded-full"
+                  ></span>
+                  {{ $t('browsers.idle_badge') }}
+                </Badge>
               </template>
 
-              <template #platform="{ row: profile }">
+              <template #activity="{ row: profile }">
                 <div
-                  class="text-muted-foreground flex items-center gap-1.5 whitespace-nowrap"
+                  v-if="profile.isOnline"
+                  :title="formatActivityDisplay(profile).title"
+                  class="flex min-w-0 items-center gap-1.5"
                 >
-                  <Laptop class="size-3.5 shrink-0" />
-                  <span class="capitalize">
-                    {{ profile.fingerprintConfig?.osPlatform || 'windows' }}
-                  </span>
-                  <span>·</span>
-                  <span class="font-mono tabular-nums">
-                    {{ profile.fingerprintConfig?.hardwareConcurrency || 8 }}c /
-                    {{ profile.fingerprintConfig?.deviceMemoryGb || 16 }}GB
+                  <Globe class="text-primary size-3.5 shrink-0" />
+                  <span class="text-foreground truncate text-ui-label">
+                    {{ formatActivityDisplay(profile).label }}
                   </span>
                 </div>
+                <span v-else class="text-muted-foreground">—</span>
               </template>
 
               <template #proxy="{ row: profile }">
@@ -808,6 +795,93 @@ function handleCellClick(
                 </span>
               </template>
 
+              <template #groupName="{ row: profile }">
+                <span
+                  :title="profile.groupName || 'default'"
+                  class="text-muted-foreground block truncate text-ui-label"
+                >
+                  {{ profile.groupName || 'default' }}
+                </span>
+              </template>
+
+              <template #platform="{ row: profile }">
+                <div
+                  class="text-muted-foreground flex items-center gap-1.5 whitespace-nowrap"
+                >
+                  <Laptop class="size-3.5 shrink-0" />
+                  <span class="capitalize">
+                    {{ profile.fingerprintConfig?.osPlatform || 'windows' }}
+                  </span>
+                </div>
+              </template>
+
+              <template #id="{ row: profile }">
+                <span
+                  :title="profile.id"
+                  class="text-ui-caption text-muted-foreground block truncate font-mono tabular-nums"
+                >
+                  {{ profile.id }}
+                </span>
+              </template>
+
+              <template #debuggingPort="{ row: profile }">
+                <span
+                  v-if="profile.debuggingPort"
+                  class="text-ui-caption text-foreground font-mono tabular-nums"
+                >
+                  :{{ profile.debuggingPort }}
+                </span>
+                <span v-else class="text-muted-foreground">—</span>
+              </template>
+
+              <template #pid="{ row: profile }">
+                <span
+                  v-if="profile.pid"
+                  class="text-ui-caption text-muted-foreground font-mono tabular-nums"
+                >
+                  {{ profile.pid }}
+                </span>
+                <span v-else class="text-muted-foreground">—</span>
+              </template>
+
+              <template #source="{ row: profile }">
+                <Badge
+                  :data-source="resolveBrowserSource(profile)"
+                  variant="secondary"
+                  class="text-muted-foreground font-normal"
+                >
+                  <HardDrive />
+                  {{ $t('browsers.source_local') }}
+                </Badge>
+              </template>
+
+              <template #cpuCores="{ row: profile }">
+                <span
+                  class="text-ui-caption text-muted-foreground font-mono tabular-nums"
+                >
+                  {{ profile.fingerprintConfig?.hardwareConcurrency || 8 }}c
+                </span>
+              </template>
+
+              <template #memoryGb="{ row: profile }">
+                <span
+                  class="text-ui-caption text-muted-foreground font-mono tabular-nums"
+                >
+                  {{ profile.fingerprintConfig?.deviceMemoryGb || 16 }} GB
+                </span>
+              </template>
+
+              <template #tags="{ row: profile }">
+                <span
+                  v-if="profile.tags.length > 0"
+                  :title="profile.tags.join(', ')"
+                  class="text-ui-caption text-muted-foreground block truncate"
+                >
+                  {{ profile.tags.join(', ') }}
+                </span>
+                <span v-else class="text-muted-foreground">—</span>
+              </template>
+
               <template #extensions="{ row: profile }">
                 <Badge
                   :variant="
@@ -817,6 +891,26 @@ function handleCellClick(
                 >
                   {{ profile.extensions.length }}
                 </Badge>
+              </template>
+
+              <template #isDefault="{ row: profile }">
+                <Badge
+                  v-if="profile.isDefault"
+                  variant="secondary"
+                  class="text-ui-caption"
+                >
+                  {{ $t('browsers.default_badge') }}
+                </Badge>
+                <span v-else class="text-muted-foreground">—</span>
+              </template>
+
+              <template #timezone="{ row: profile }">
+                <span
+                  :title="profile.timezone || 'UTC'"
+                  class="text-ui-caption text-muted-foreground block truncate"
+                >
+                  {{ profile.timezone || 'UTC' }}
+                </span>
               </template>
 
               <template #actions="{ row: profile }">

@@ -395,7 +395,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
               <Settings2 />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" class="w-[175px]">
+          <DropdownMenuContent
+            align="end"
+            class="max-h-72 w-[185px] overflow-y-auto"
+          >
             <DropdownMenuLabel class="text-xs">
               {{ $t('common.table.toggleColumns') }}
             </DropdownMenuLabel>

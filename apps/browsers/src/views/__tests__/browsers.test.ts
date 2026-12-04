@@ -6,6 +6,7 @@ import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query';
 import { createPinia } from 'pinia';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { formatActivityDisplay } from '../../components/browsers/columns';
 import BrowsersView from '../browsers.vue';
 
 const mockFetch = vi.fn();
@@ -58,9 +59,12 @@ const sampleBrowsers = [
     userAgent: null,
   },
   {
+    activeTitle: 'Google',
+    activeUrl: 'https://www.google.com/search?q=operon',
     createdAt: '2026-01-02T00:00:00Z',
     debuggingPort: 61_139,
     extensions: [],
+    tabCount: 2,
     fingerprintConfig: {
       deviceMemoryGb: 8,
       hardwareConcurrency: 4,
@@ -113,13 +117,22 @@ describe('browsers view with shared DataTable', () => {
     expect(host.querySelector('tbody')?.querySelectorAll('tr').length).toBe(2);
     expect(host.textContent).toContain('Marketing Profile');
     expect(host.textContent).toContain('QA Running');
-    expect(host.textContent).toContain('#sea');
-    expect(host.textContent).toContain('#vip');
-    expect(host.textContent).toContain('browsers.source_local');
-    expect(host.textContent).toContain(':61139');
+    expect(host.textContent).toContain('marketing');
+    expect(host.textContent).toContain('browsers.activity_browsing');
     expect(host.textContent).toContain('socks5://***@127.0.0.1:1080');
     expect(host.textContent).not.toContain('user:secret');
     expect(host.textContent).toContain('Rows per page');
+
+    expect(formatActivityDisplay(sampleBrowsers[0] as any)).toEqual({
+      label: '',
+      title: '',
+    });
+    expect(formatActivityDisplay(sampleBrowsers[1] as any).label).toBe(
+      'browsers.activity_browsing',
+    );
+    expect(formatActivityDisplay(sampleBrowsers[1] as any).title).toBe(
+      'Google · https://www.google.com/search?q=operon (2 tabs)',
+    );
 
     // Command Center HUD & tabs (hidden tabs unmount on hide until opened)
     expect(host.textContent).toContain('browsers.cmd_telemetry_btn');
