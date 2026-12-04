@@ -39,6 +39,7 @@ export interface VxePageFetchResult<TRow> {
 
 interface PersistedVxeState {
   columnFixed?: Record<string, VxeColumnFixed>;
+  columnOrder?: string[];
   columnVisibility?: Record<string, boolean>;
   contextMenu?: boolean;
   density?: VxeTableDensity;
@@ -157,6 +158,7 @@ export function useOperonVxeTable<
   const selectedRows = ref<TRow[]>([]) as Ref<TRow[]>;
   const facetCounts = ref<Record<string, Map<string, number>>>({});
   const selectedFilters = reactive<Record<string, string[]>>({});
+  const columnOrder = ref<string[]>(savedState?.columnOrder ?? []);
   const columnFixed = reactive<Record<string, VxeColumnFixed>>({
     ...options.defaultColumnFixed,
     ...savedState?.columnFixed,
@@ -178,8 +180,31 @@ export function useOperonVxeTable<
     Array.isArray(options.columns) ? options.columns : options.columns.value,
   );
 
+  const orderedResolvedColumns = computed<VxeColumnToggleConfig[]>(() => {
+    const cols = resolvedColumns.value;
+    if (columnOrder.value.length === 0) {
+      return cols;
+    }
+    const byField = new Map(cols.map((col) => [col.field, col]));
+    const ordered: VxeColumnToggleConfig[] = [];
+    const seen = new Set<string>();
+    for (const field of columnOrder.value) {
+      const col = byField.get(field);
+      if (col && !seen.has(field)) {
+        ordered.push(col);
+        seen.add(field);
+      }
+    }
+    for (const col of cols) {
+      if (!seen.has(col.field)) {
+        ordered.push(col);
+      }
+    }
+    return ordered;
+  });
+
   const toolbarColumns = computed<VxeShadcnColumnOption[]>(() =>
-    resolvedColumns.value.map((col) => ({
+    orderedResolvedColumns.value.map((col) => ({
       field: col.field,
       fixed: columnFixed[col.field] ?? null,
       hideable: col.hideable,
@@ -187,6 +212,15 @@ export function useOperonVxeTable<
       visible: columnVisibility[col.field] !== false,
     })),
   );
+
+  const hasCustomColumnOrder = computed(() => {
+    if (columnOrder.value.length === 0) {
+      return false;
+    }
+    const defaultFields = resolvedColumns.value.map((c) => c.field);
+    const currentFields = orderedResolvedColumns.value.map((c) => c.field);
+    return defaultFields.some((field, idx) => currentFields[idx] !== field);
+  });
 
   const dirtyCount = computed(() => dirtyRowKeys.value.size);
   const selectedCount = computed(() => selectedRows.value.length);
@@ -211,6 +245,7 @@ export function useOperonVxeTable<
       density,
       infiniteScroll,
       pageSize,
+      columnOrder,
       () => ({ ...columnFixed }),
       () => ({ ...columnVisibility }),
     ],
@@ -219,11 +254,13 @@ export function useOperonVxeTable<
       nextDensity,
       nextInfiniteScroll,
       nextPageSize,
+      nextOrder,
       nextFixed,
       nextVisibility,
     ]) => {
       writePersistedVxeState(options.storageKey, {
         columnFixed: nextFixed,
+        columnOrder: nextOrder,
         columnVisibility: nextVisibility,
         contextMenu: nextContextMenu,
         density: nextDensity,
@@ -686,7 +723,12 @@ export function useOperonVxeTable<
       : grid.clearColumnFixed(field));
   }
 
+  function reorderColumns(nextOrder: string[]) {
+    columnOrder.value = [...nextOrder];
+  }
+
   async function resetColumns() {
+    columnOrder.value = [];
     for (const col of resolvedColumns.value) {
       columnVisibility[col.field] =
         options.defaultColumnVisibility?.[col.field] ?? true;
@@ -745,6 +787,88 @@ export function useOperonVxeTable<
     });
   }
 
+  function projectGridColumns(
+    baseColumns: VxeGridProps<TRow>['columns'],
+  ): VxeGridProps<TRow>['columns'] {
+    if (!baseColumns || baseColumns.length === 0) {
+      return baseColumns;
+    }
+    const orderIndex = new Map<string, number>();
+    orderedResolvedColumns.value.forEach((col, idx) =>
+      orderIndex.set(col.field, idx),
+    );
+
+    const mapped = baseColumns.map((col, rawIndex) => {
+      const field = col.field;
+      if (!field) {
+        return { col, order: -1000 + rawIndex };
+      }
+      const visible =
+        field in columnVisibility
+          ? columnVisibility[field] !== false
+          : col.visible !== false;
+      const fixed =
+        field in columnFixed ? (columnFixed[field] ?? undefined) : col.fixed;
+      return {
+        col: {
+          ...col,
+          ...(fixed ? { fixed } : { fixed: undefined }),
+          visible,
+        },
+        order: orderIndex.get(field) ?? 1000 + rawIndex,
+      };
+    });
+
+    const managedIndices: number[] = [];
+    const managedItems: typeof mapped = [];
+    mapped.forEach((entry, idx) => {
+      if (entry.col.field && orderIndex.has(entry.col.field)) {
+        managedIndices.push(idx);
+        managedItems.push(entry);
+      }
+    });
+    managedItems.sort((a, b) => a.order - b.order);
+    const result = mapped.map((entry) => entry.col);
+    managedIndices.forEach((targetIdx, i) => {
+      const item = managedItems[i];
+      if (item) {
+        result[targetIdx] = item.col;
+      }
+    });
+
+    // When every remaining visible data column has a fixed pixel width (e.g. user hid
+    // all fluid columns or left a single column), promote one to fluid minWidth so
+    // the table still spans 100% of its container instead of truncating abruptly.
+    const hasFlexVisibleCol = result.some(
+      (col) =>
+        col.visible !== false && Boolean(col.field) && col.width === undefined,
+    );
+    if (!hasFlexVisibleCol) {
+      const visibleContentIdx = result.findIndex(
+        (col) =>
+          col.visible !== false &&
+          Boolean(col.field) &&
+          col.field !== 'actions',
+      );
+      const fallbackIdx =
+        visibleContentIdx === -1
+          ? result.findIndex(
+              (col) => col.visible !== false && Boolean(col.field),
+            )
+          : visibleContentIdx;
+      const target = result[fallbackIdx];
+      if (target) {
+        result[fallbackIdx] = {
+          ...target,
+          minWidth: target.minWidth ?? target.width,
+          width: undefined,
+        };
+      }
+    }
+
+    return result;
+  }
+
   const gridOptions = computed(() => {
     const baseOptions = options.createGridOptions({
       data: rows.value,
@@ -756,12 +880,16 @@ export function useOperonVxeTable<
       onRevertRow: (row) => void handleRevertRow(row),
       onSaveRow: (row) => void handleSaveRow(row),
     });
+    const projectedOptions: VxeGridProps<TRow> = {
+      ...baseOptions,
+      columns: projectGridColumns(baseOptions.columns),
+    };
     if (!options.resolveRowActions) {
-      return baseOptions;
+      return projectedOptions;
     }
     return {
-      ...baseOptions,
-      menuConfig: baseOptions.menuConfig ?? contextMenu.menuConfig.value,
+      ...projectedOptions,
+      menuConfig: projectedOptions.menuConfig ?? contextMenu.menuConfig.value,
     };
   });
 
@@ -795,6 +923,7 @@ export function useOperonVxeTable<
     clearFilterField,
     clearSelection,
     columnFixed,
+    columnOrder,
     columnVisibility,
     contextMenuEnabled: contextMenu.enabled,
     currentPage,
@@ -807,6 +936,7 @@ export function useOperonVxeTable<
     facetCounts,
     filterFields: resolvedFilterFields,
     gridOptions,
+    hasCustomColumnOrder,
     hasExtraFilters: computed(() => Boolean(searchQuery.value.trim())),
     infiniteScroll,
     isFiltered,
@@ -823,6 +953,7 @@ export function useOperonVxeTable<
     onSortChange,
     pageSize,
     refresh,
+    reorderColumns,
     resetColumns,
     revertRow: handleRevertRow,
     saveChanges,

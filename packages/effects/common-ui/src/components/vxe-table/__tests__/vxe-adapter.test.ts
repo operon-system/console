@@ -533,6 +533,8 @@ describe('operon vxe-table shadcn-vue adapter', () => {
     const storageKey = 'test-vxe-fixed-columns';
 
     try {
+      const onReorderColumns = vi.fn();
+      const onToggleColumn = vi.fn();
       const onToggleColumnFixed = vi.fn();
       const toolbarWrapper = mount(OperonVxeToolbar, {
         attachTo: document.body,
@@ -549,6 +551,8 @@ describe('operon vxe-table shadcn-vue adapter', () => {
               visible: true,
             },
           ],
+          onReorderColumns,
+          onToggleColumn,
           onToggleColumnFixed,
         },
       });
@@ -557,6 +561,24 @@ describe('operon vxe-table shadcn-vue adapter', () => {
         .find('[data-testid="vxe-toolbar-columns"]')
         .trigger('click');
       await flushPromises();
+
+      const nameCheckbox = document.body.querySelector(
+        '[data-testid="vxe-column-toggle-name"]',
+      ) as HTMLElement | null;
+      const notesCheckbox = document.body.querySelector(
+        '[data-testid="vxe-column-toggle-notes"]',
+      ) as HTMLElement | null;
+      expect(nameCheckbox?.dataset.state).toBe('checked');
+      expect(notesCheckbox?.dataset.state).toBe('unchecked');
+
+      const moveDownBtn = document.body.querySelector(
+        '[data-testid="vxe-column-move-down-name"]',
+      ) as HTMLButtonElement | null;
+      const moveUpBtn = document.body.querySelector(
+        '[data-testid="vxe-column-move-up-status"]',
+      ) as HTMLButtonElement | null;
+      moveDownBtn?.click();
+      moveUpBtn?.click();
 
       const unpinLeftBtn = document.body.querySelector(
         '[data-testid="vxe-column-fix-left-name"]',
@@ -576,6 +598,18 @@ describe('operon vxe-table shadcn-vue adapter', () => {
       pinRightBtn?.click();
       await nextTick();
 
+      expect(onReorderColumns).toHaveBeenNthCalledWith(1, [
+        'status',
+        'name',
+        'notes',
+        'actions',
+      ]);
+      expect(onReorderColumns).toHaveBeenNthCalledWith(2, [
+        'status',
+        'name',
+        'notes',
+        'actions',
+      ]);
       expect(onToggleColumnFixed).toHaveBeenNthCalledWith(1, 'name', null);
       expect(onToggleColumnFixed).toHaveBeenNthCalledWith(2, 'status', 'right');
       toolbarWrapper.unmount();
@@ -662,13 +696,29 @@ describe('operon vxe-table shadcn-vue adapter', () => {
 
       await table.toggleColumnFixed('name', 'left');
       await table.toggleColumnFixed('actions', null);
+      table.reorderColumns(['actions', 'status', 'name']);
       await nextTick();
+
+      expect(
+        table.gridOptions.value.columns?.map((col) => [
+          col.field,
+          col.visible,
+          col.fixed,
+        ]),
+      ).toEqual([
+        ['actions', true, undefined],
+        ['status', false, undefined],
+        ['name', true, 'left'],
+      ]);
+      expect(table.hasCustomColumnOrder.value).toBe(true);
 
       const persisted = JSON.parse(store.get(storageKey) || '{}');
       expect(persisted.columnFixed).toEqual({ actions: null, name: 'left' });
+      expect(persisted.columnOrder).toEqual(['actions', 'status', 'name']);
 
       await table.resetColumns();
       await nextTick();
+      expect(table.hasCustomColumnOrder.value).toBe(false);
       expect(
         table.toolbarColumns.value.map((col) => [
           col.field,
@@ -691,5 +741,56 @@ describe('operon vxe-table shadcn-vue adapter', () => {
         );
       }
     }
+  });
+
+  it('promotes sole remaining fixed-width column to flexible minWidth when other columns are hidden', async () => {
+    const gridRef = ref(null);
+    const table = useOperonVxeTable({
+      autoFetch: false,
+      columns: [
+        { field: 'name', title: 'Name' },
+        { field: 'status', title: 'Status' },
+        { field: 'actions', hideable: false, title: 'Actions' },
+      ],
+      createGridOptions: ({ data }) => ({
+        columns: [
+          { type: 'checkbox', width: 42 },
+          { field: 'name', minWidth: 180, title: 'Name' },
+          { field: 'status', title: 'Status', width: 112 },
+          { field: 'actions', title: 'Actions', width: 140 },
+        ],
+        data,
+      }),
+      defaultColumnVisibility: { name: false, status: false },
+      fetchPage: vi.fn(async () => ({ items: [], total: 0 })),
+      gridRef,
+    });
+
+    // Only actions remains visible -> promoted from width: 140 to minWidth: 140
+    const cols1 = table.gridOptions.value.columns ?? [];
+    expect(cols1.find((c) => c.field === 'actions')).toMatchObject({
+      minWidth: 140,
+      visible: true,
+      width: undefined,
+    });
+
+    // Enable status (width: 112) while name stays hidden -> status becomes fluid, actions stays 140px
+    await table.toggleColumn('status', true);
+    const cols2 = table.gridOptions.value.columns ?? [];
+    expect(cols2.find((c) => c.field === 'status')).toMatchObject({
+      minWidth: 112,
+      visible: true,
+      width: undefined,
+    });
+    expect(cols2.find((c) => c.field === 'actions')).toMatchObject({
+      visible: true,
+      width: 140,
+    });
+
+    // Enable name (already minWidth: 180) -> status & actions keep original fixed widths
+    await table.toggleColumn('name', true);
+    const cols3 = table.gridOptions.value.columns ?? [];
+    expect(cols3.find((c) => c.field === 'status')?.width).toBe(112);
+    expect(cols3.find((c) => c.field === 'actions')?.width).toBe(140);
   });
 });

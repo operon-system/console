@@ -14,15 +14,11 @@ import { $t } from '@operon/locales';
 import {
   Badge,
   Button,
+  Checkbox,
   DropdownMenu,
-  DropdownMenuCheckboxItem,
   DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
   InputGroup,
   InputGroupAddon,
@@ -35,19 +31,24 @@ import {
   Separator,
   Spinner,
 } from '@operon-core/shadcn-ui';
+import { cn } from '@operon-core/shared/utils';
 
 import {
   AlignJustify,
+  ArrowDown,
   ArrowLeftToLine,
   ArrowRightToLine,
+  ArrowUp,
   ChevronDown,
   Download,
+  GripVertical,
   Infinity as InfinityIcon,
   List,
   Maximize2,
   Minimize2,
   MousePointerClick,
   RefreshCw,
+  RotateCcw,
   Rows3,
   Search,
   Settings2,
@@ -60,6 +61,7 @@ interface OperonVxeToolbarProps {
   bulkActions?: TableRowActionGroup[];
   bulkLabel?: string;
   columns?: VxeShadcnColumnOption[];
+  columnsCustomized?: boolean;
   contextMenuEnabled?: boolean;
   density?: VxeTableDensity;
   facetCounts?: Record<string, Map<string, number>>;
@@ -85,6 +87,7 @@ const props = withDefaults(defineProps<OperonVxeToolbarProps>(), {
   bulkActions: () => [],
   bulkLabel: '',
   columns: () => [],
+  columnsCustomized: false,
   contextMenuEnabled: false,
   density: 'normal',
   facetCounts: undefined,
@@ -109,6 +112,7 @@ const props = withDefaults(defineProps<OperonVxeToolbarProps>(), {
 const emit = defineEmits<{
   clearAllFilters: [];
   clearFilterField: [columnId: string];
+  reorderColumns: [order: string[]];
   resetColumns: [];
   toggleColumn: [field: string, visible: boolean];
   toggleColumnFixed: [field: string, fixed: VxeColumnFixed];
@@ -119,10 +123,101 @@ const emit = defineEmits<{
 
 const searchWrapperRef = ref<HTMLElement | null>(null);
 const bulkOpen = ref(false);
+const columnsOpen = ref(false);
+const columnSearch = ref('');
+const draggingField = ref<null | string>(null);
+const dragOverField = ref<null | string>(null);
 
-const canResetColumns = computed(() =>
-  props.columns.some((col) => !col.visible || Boolean(col.fixed)),
+const canResetColumns = computed(
+  () =>
+    props.columnsCustomized ||
+    props.columns.some((col) => !col.visible || Boolean(col.fixed)),
 );
+
+const visibleColumnCount = computed(
+  () => props.columns.filter((col) => col.visible).length,
+);
+
+const filteredColumns = computed(() => {
+  const query = columnSearch.value.trim().toLowerCase();
+  if (!query) {
+    return props.columns;
+  }
+  return props.columns.filter(
+    (col) =>
+      col.title.toLowerCase().includes(query) ||
+      col.field.toLowerCase().includes(query),
+  );
+});
+
+const canReorderColumns = computed(
+  () => !columnSearch.value.trim() && props.columns.length > 1,
+);
+
+function emitReorderedFields(fromIndex: number, toIndex: number) {
+  if (
+    fromIndex < 0 ||
+    toIndex < 0 ||
+    fromIndex === toIndex ||
+    fromIndex >= props.columns.length ||
+    toIndex >= props.columns.length
+  ) {
+    return;
+  }
+  const next = props.columns.map((col) => col.field);
+  const [moved] = next.splice(fromIndex, 1);
+  if (!moved) {
+    return;
+  }
+  next.splice(toIndex, 0, moved);
+  emit('reorderColumns', next);
+}
+
+function moveColumn(index: number, delta: -1 | 1) {
+  if (!canReorderColumns.value) {
+    return;
+  }
+  emitReorderedFields(index, index + delta);
+}
+
+function handleColumnDragStart(field: string, event: DragEvent) {
+  if (!canReorderColumns.value) {
+    event.preventDefault();
+    return;
+  }
+  draggingField.value = field;
+  if (event.dataTransfer) {
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData('text/plain', field);
+  }
+}
+
+function handleColumnDragOver(field: string, event: DragEvent) {
+  if (!draggingField.value || draggingField.value === field) {
+    return;
+  }
+  event.preventDefault();
+  dragOverField.value = field;
+}
+
+function handleColumnDrop(targetField: string, event: DragEvent) {
+  event.preventDefault();
+  const sourceField =
+    draggingField.value || event.dataTransfer?.getData('text/plain');
+  draggingField.value = null;
+  dragOverField.value = null;
+  if (!sourceField || sourceField === targetField) {
+    return;
+  }
+  const fromIndex = props.columns.findIndex((c) => c.field === sourceField);
+  const toIndex = props.columns.findIndex((c) => c.field === targetField);
+  emitReorderedFields(fromIndex, toIndex);
+}
+
+function handleColumnDragEnd() {
+  draggingField.value = null;
+  dragOverField.value = null;
+}
 
 const visibleBulkGroups = computed(() =>
   props.bulkActions
@@ -389,45 +484,175 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
           <Maximize2 v-else />
         </Button>
 
-        <DropdownMenu v-if="columns.length > 0">
-          <DropdownMenuTrigger as-child>
+        <Popover v-if="columns.length > 0" v-model:open="columnsOpen">
+          <PopoverTrigger as-child>
             <Button
               variant="outline"
               size="icon-sm"
               data-testid="vxe-toolbar-columns"
               class="text-muted-foreground hover:text-foreground"
               :aria-label="$t('common.table.columns')"
+              :aria-expanded="columnsOpen"
               :title="$t('common.table.columns')"
             >
               <Settings2 />
             </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            align="end"
-            class="max-h-72 w-64 overflow-y-auto"
-          >
-            <DropdownMenuLabel class="text-xs">
-              {{ $t('common.table.toggleColumns') }}
-            </DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuGroup>
-              <div
-                v-for="col in columns"
-                :key="col.field"
-                class="flex items-center gap-1 pr-1"
+          </PopoverTrigger>
+          <PopoverContent align="end" class="w-80 p-0">
+            <div
+              class="border-border flex items-center justify-between gap-2 border-b px-3 py-2"
+            >
+              <div class="flex min-w-0 items-center gap-2">
+                <span class="text-foreground truncate text-xs font-semibold">
+                  {{ $t('common.table.toggleColumns') }}
+                </span>
+                <Badge
+                  variant="secondary"
+                  class="px-1.5 py-0 text-[11px] tabular-nums"
+                >
+                  {{ visibleColumnCount }}/{{ columns.length }}
+                </Badge>
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="xs"
+                data-testid="vxe-columns-reset"
+                :disabled="!canResetColumns"
+                @click="emit('resetColumns')"
               >
-                <DropdownMenuCheckboxItem
-                  class="min-w-0 flex-1 text-xs"
-                  :disabled="col.hideable === false"
+                <RotateCcw data-icon="inline-start" />
+                <span>{{ $t('common.table.resetColumns') }}</span>
+              </Button>
+            </div>
+
+            <div
+              v-if="columns.length > 5"
+              class="border-border border-b px-2.5 py-2"
+            >
+              <InputGroup class="bg-background h-8">
+                <InputGroupAddon
+                  align="inline-start"
+                  class="pointer-events-none"
+                >
+                  <Search class="opacity-70" />
+                </InputGroupAddon>
+                <InputGroupInput
+                  v-model="columnSearch"
+                  :placeholder="$t('common.table.searchColumns')"
+                  class="h-full text-xs"
+                />
+                <InputGroupAddon v-if="columnSearch" align="inline-end">
+                  <InputGroupButton
+                    size="icon-xs"
+                    variant="ghost"
+                    :aria-label="$t('common.clear')"
+                    :title="$t('common.clear')"
+                    @click="columnSearch = ''"
+                  >
+                    <X />
+                  </InputGroupButton>
+                </InputGroupAddon>
+              </InputGroup>
+            </div>
+
+            <div
+              v-if="filteredColumns.length > 0"
+              class="flex max-h-72 flex-col gap-0.5 overflow-y-auto p-1.5"
+            >
+              <div
+                v-for="(col, index) in filteredColumns"
+                :key="col.field"
+                :draggable="canReorderColumns"
+                :data-testid="`vxe-column-row-${col.field}`"
+                :class="
+                  cn(
+                    'flex items-center gap-1.5 rounded-md border border-transparent px-1.5 py-1 transition-colors hover:bg-accent/60',
+                    dragOverField === col.field &&
+                      'border-primary/50 bg-accent',
+                    draggingField === col.field && 'opacity-50',
+                  )
+                "
+                @dragstart="handleColumnDragStart(col.field, $event)"
+                @dragover="handleColumnDragOver(col.field, $event)"
+                @drop="handleColumnDrop(col.field, $event)"
+                @dragend="handleColumnDragEnd"
+              >
+                <span
+                  :title="
+                    canReorderColumns
+                      ? $t('common.table.dragToReorder')
+                      : undefined
+                  "
+                  :class="
+                    cn(
+                      'text-muted-foreground/70 flex shrink-0 items-center',
+                      canReorderColumns
+                        ? 'cursor-grab hover:text-foreground active:cursor-grabbing'
+                        : 'opacity-30',
+                    )
+                  "
+                >
+                  <GripVertical class="size-3.5" />
+                </span>
+
+                <Checkbox
+                  :id="`vxe-col-vis-${col.field}`"
                   :model-value="col.visible"
-                  @select.prevent
+                  :disabled="col.hideable === false"
+                  :data-testid="`vxe-column-toggle-${col.field}`"
                   @update:model-value="
                     (val) => emit('toggleColumn', col.field, Boolean(val))
                   "
+                />
+
+                <label
+                  :for="`vxe-col-vis-${col.field}`"
+                  :class="
+                    cn(
+                      'min-w-0 flex-1 truncate text-xs font-medium select-none',
+                      col.hideable === false
+                        ? 'cursor-default'
+                        : 'cursor-pointer',
+                      !col.visible && 'text-muted-foreground',
+                    )
+                  "
                 >
-                  <span class="truncate">{{ col.title }}</span>
-                </DropdownMenuCheckboxItem>
+                  {{ col.title }}
+                </label>
+
                 <div class="flex shrink-0 items-center gap-0.5">
+                  <Button
+                    type="button"
+                    size="icon-xs"
+                    variant="ghost"
+                    :data-testid="`vxe-column-move-up-${col.field}`"
+                    :disabled="!canReorderColumns || index === 0"
+                    class="text-muted-foreground hover:text-foreground"
+                    :aria-label="`${col.title}: ${$t('common.table.moveColumnUp')}`"
+                    :title="$t('common.table.moveColumnUp')"
+                    @click="moveColumn(index, -1)"
+                  >
+                    <ArrowUp />
+                  </Button>
+                  <Button
+                    type="button"
+                    size="icon-xs"
+                    variant="ghost"
+                    :data-testid="`vxe-column-move-down-${col.field}`"
+                    :disabled="
+                      !canReorderColumns || index === filteredColumns.length - 1
+                    "
+                    class="text-muted-foreground hover:text-foreground"
+                    :aria-label="`${col.title}: ${$t('common.table.moveColumnDown')}`"
+                    :title="$t('common.table.moveColumnDown')"
+                    @click="moveColumn(index, 1)"
+                  >
+                    <ArrowDown />
+                  </Button>
+
+                  <Separator orientation="vertical" class="mx-0.5 h-3.5" />
+
                   <Button
                     type="button"
                     size="icon-xs"
@@ -435,9 +660,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
                     :data-testid="`vxe-column-fix-left-${col.field}`"
                     :disabled="!col.visible && col.fixed !== 'left'"
                     :class="
-                      col.fixed === 'left'
-                        ? 'text-primary'
-                        : 'text-muted-foreground hover:text-foreground'
+                      cn(
+                        col.fixed === 'left'
+                          ? 'text-primary'
+                          : 'text-muted-foreground hover:text-foreground',
+                      )
                     "
                     :aria-label="
                       col.fixed === 'left'
@@ -450,7 +677,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
                         ? $t('common.table.unpinColumn')
                         : $t('common.table.pinLeft')
                     "
-                    @click.stop.prevent="
+                    @click="
                       emit(
                         'toggleColumnFixed',
                         col.field,
@@ -467,9 +694,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
                     :data-testid="`vxe-column-fix-right-${col.field}`"
                     :disabled="!col.visible && col.fixed !== 'right'"
                     :class="
-                      col.fixed === 'right'
-                        ? 'text-primary'
-                        : 'text-muted-foreground hover:text-foreground'
+                      cn(
+                        col.fixed === 'right'
+                          ? 'text-primary'
+                          : 'text-muted-foreground hover:text-foreground',
+                      )
                     "
                     :aria-label="
                       col.fixed === 'right'
@@ -482,7 +711,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
                         ? $t('common.table.unpinColumn')
                         : $t('common.table.pinRight')
                     "
-                    @click.stop.prevent="
+                    @click="
                       emit(
                         'toggleColumnFixed',
                         col.field,
@@ -494,17 +723,15 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
                   </Button>
                 </div>
               </div>
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              class="text-xs"
-              :disabled="!canResetColumns"
-              @select="emit('resetColumns')"
+            </div>
+            <div
+              v-else
+              class="text-muted-foreground px-3 py-6 text-center text-xs"
             >
-              <span>{{ $t('common.table.resetColumns') }}</span>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+              {{ $t('common.noMatchingRecords') }}
+            </div>
+          </PopoverContent>
+        </Popover>
       </div>
     </div>
 

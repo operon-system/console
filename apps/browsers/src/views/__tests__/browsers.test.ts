@@ -115,6 +115,12 @@ describe('browsers view with shared DataTable', () => {
 
     expect(errors).toEqual([]);
     expect(host.querySelector('tbody')?.querySelectorAll('tr').length).toBe(2);
+    expect(host.querySelector('thead')?.textContent).not.toContain(
+      'browsers.col_port',
+    );
+    expect(host.querySelector('thead')?.textContent).not.toContain(
+      'browsers.col_pid',
+    );
     expect(host.textContent).toContain('Marketing Profile');
     expect(host.textContent).toContain('QA Running');
     expect(host.textContent).toContain('marketing');

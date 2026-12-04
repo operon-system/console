@@ -141,6 +141,7 @@ const {
   currentPage,
   density,
   gridOptions,
+  hasCustomColumnOrder,
   infiniteScroll,
   isFiltered,
   maximized,
@@ -148,6 +149,7 @@ const {
   onScrollBoundary,
   onSortChange,
   pageSize,
+  reorderColumns,
   resetColumns,
   searchQuery,
   setCurrentPage,
@@ -242,6 +244,7 @@ async function requestPurge(item: { id: string; name: string }) {
       <template #toolbar>
         <OperonVxeToolbar
           :columns="toolbarColumns"
+          :columns-customized="hasCustomColumnOrder"
           :context-menu-enabled="contextMenuEnabled"
           :density="density"
           :infinite-scroll="infiniteScroll"
@@ -253,6 +256,7 @@ async function requestPurge(item: { id: string; name: string }) {
           :on-toggle-maximize="toggleMaximize"
           :search-placeholder="$t('common.search')"
           :search-value="searchQuery"
+          @reorder-columns="reorderColumns"
           @reset-columns="resetColumns"
           @toggle-column="toggleColumn"
           @toggle-column-fixed="toggleColumnFixed"

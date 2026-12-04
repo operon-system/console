@@ -37,6 +37,7 @@ const {
   facetCounts,
   filterFields,
   gridOptions,
+  hasCustomColumnOrder,
   hasExtraFilters,
   infiniteScroll,
   loading,
@@ -48,6 +49,7 @@ const {
   onScrollBoundary,
   pageSize,
   refresh,
+  reorderColumns,
   resetColumns,
   saveChanges,
   saving,
@@ -86,6 +88,7 @@ const {
           :bulk-actions="bulkActions"
           :bulk-label="$t('page.workerNodes.columns.actions')"
           :columns="toolbarColumns"
+          :columns-customized="hasCustomColumnOrder"
           :context-menu-enabled="contextMenuEnabled"
           :density="density"
           :facet-counts="facetCounts"
@@ -108,6 +111,7 @@ const {
           "
           @clear-all-filters="clearAllFilters"
           @clear-filter-field="clearFilterField"
+          @reorder-columns="reorderColumns"
           @reset-columns="resetColumns"
           @toggle-column="toggleColumn"
           @toggle-column-fixed="toggleColumnFixed"

@@ -191,6 +191,7 @@ const {
   density,
   facetCounts,
   gridOptions,
+  hasCustomColumnOrder,
   infiniteScroll,
   isFiltered,
   maximized,
@@ -198,6 +199,7 @@ const {
   onScrollBoundary,
   onSortChange,
   pageSize,
+  reorderColumns,
   resetColumns,
   searchQuery,
   selectedFilters,
@@ -342,6 +344,7 @@ watch(
       <template #toolbar>
         <OperonVxeToolbar
           :columns="toolbarColumns"
+          :columns-customized="hasCustomColumnOrder"
           :context-menu-enabled="contextMenuEnabled"
           :density="density"
           :facet-counts="facetCounts"
@@ -358,6 +361,7 @@ watch(
           :selected-filters="selectedFilters"
           @clear-all-filters="clearAllFilters"
           @clear-filter-field="clearFilterField"
+          @reorder-columns="reorderColumns"
           @reset-columns="resetColumns"
           @toggle-column="toggleColumn"
           @toggle-column-fixed="toggleColumnFixed"
