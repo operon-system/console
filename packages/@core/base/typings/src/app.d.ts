@@ -46,7 +46,7 @@ type BuiltinThemeType =
 
 type ContentCompactType = 'compact' | 'wide';
 
-type LayoutHeaderModeType = 'auto' | 'auto-scroll' | 'fixed' | 'static';
+type LayoutHeaderModeType = 'fixed' | 'static';
 type LayoutHeaderMenuAlignType = 'center' | 'end' | 'start';
 
 /**

@@ -151,6 +151,17 @@
   --color-overlay-content: hsl(var(--overlay-content));
   --color-sidebar: hsl(var(--sidebar));
   --color-sidebar-deep: hsl(var(--sidebar-deep));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground, var(--foreground)));
+  --color-sidebar-primary: hsl(var(--sidebar-primary, var(--primary)));
+  --color-sidebar-primary-foreground: hsl(
+    var(--sidebar-primary-foreground, var(--primary-foreground))
+  );
+  --color-sidebar-accent: hsl(var(--sidebar-accent, var(--accent)));
+  --color-sidebar-accent-foreground: hsl(
+    var(--sidebar-accent-foreground, var(--accent-foreground))
+  );
+  --color-sidebar-border: hsl(var(--sidebar-border, var(--border)));
+  --color-sidebar-ring: hsl(var(--sidebar-ring, var(--ring)));
 
   /* ===== Primary Palette ===== */
 

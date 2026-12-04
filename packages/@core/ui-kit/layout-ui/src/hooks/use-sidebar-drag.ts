@@ -1,152 +1,73 @@
 import { ref } from 'vue';
 
-interface DragOptions {
-  max: number;
-  min: number;
+interface UseSidebarDragOptions {
+  initialWidth: number;
+  maxWidth: number;
+  minWidth: number;
+  onCommit: (width: number) => void;
 }
 
-interface DragElements {
-  dragBar: HTMLElement | null;
-  target: HTMLElement | null;
-}
-
-type DragCallback = (newWidth: number) => void;
-
+/**
+ * Tracks horizontal drag resizing for desktop sidebars using CSS variable width updates.
+ */
 export function useSidebarDrag() {
   const isDragging = ref(false);
+  const dragWidth = ref<null | number>(null);
   let cleanup: (() => void) | null = null;
-  let dragOverlay: HTMLElement | null = null;
 
-  const startDrag = (
-    e: MouseEvent,
-    options: DragOptions,
-    elements: DragElements,
-    onDrag: DragCallback,
-  ) => {
-    const { min, max } = options;
-    const { dragBar, target } = elements;
+  function endDrag() {
+    cleanup?.();
+  }
 
-    if (isDragging.value || !dragBar || !target) return;
+  function startDrag(event: MouseEvent, options: UseSidebarDragOptions) {
+    event.preventDefault();
+    endDrag();
 
-    e.preventDefault();
-    e.stopPropagation();
+    const { initialWidth, maxWidth, minWidth, onCommit } = options;
+    const startX = event.clientX;
+    let currentWidth = initialWidth;
+    const prevCursor = document.body.style.cursor;
+    const prevUserSelect = document.body.style.userSelect;
 
     isDragging.value = true;
+    dragWidth.value = initialWidth;
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
 
-    const startX = e.clientX;
-    const startWidth = target.getBoundingClientRect().width;
-    const startLeft = dragBar.offsetLeft;
+    const clamp = (value: number) =>
+      Math.round(Math.min(maxWidth, Math.max(minWidth, value)));
 
-    dragBar.classList.add('bg-primary');
-    dragBar.classList.remove('bg-primary/30');
-
-    const dragBarTransition = dragBar.style.transition;
-    const targetTransition = target.style.transition;
-
-    dragBar.style.transition = 'none';
-    target.style.transition = 'none';
-
-    dragOverlay = document.createElement('div');
-    dragOverlay.style.position = 'fixed';
-    dragOverlay.style.inset = '0';
-    dragOverlay.style.zIndex = 'var(--z-drag-overlay, 45)';
-    dragOverlay.style.cursor = 'col-resize';
-    dragOverlay.style.userSelect = 'none';
-    dragOverlay.style.outline = 'none';
-    dragOverlay.tabIndex = -1;
-    dragOverlay.style.background = 'rgba(0,0,0,0)';
-    document.body.append(dragOverlay);
-
-    const onMouseMove = (moveEvent: MouseEvent) => {
-      if (!isDragging.value || !dragBar || !target) {
-        endDrag();
-        return;
-      }
-
-      const deltaX = moveEvent.clientX - startX;
-      let currentWidth = startWidth + deltaX;
-
-      const isOutOfMin = currentWidth < min;
-      const isOutOfMax = currentWidth > max;
-      const isOutOfBounds = isOutOfMin || isOutOfMax;
-
-      if (isOutOfMin) currentWidth = min;
-      if (isOutOfMax) currentWidth = max;
-
-      const newLeft = startLeft + (currentWidth - startWidth);
-
-      if (dragOverlay)
-        dragOverlay.style.cursor = isOutOfBounds ? 'not-allowed' : 'col-resize';
-
-      dragBar.style.left = `${newLeft}px`;
-
-      if (isOutOfBounds) {
-        dragBar.classList.add('bg-primary/30');
-        dragBar.classList.remove('bg-primary');
-      } else {
-        dragBar.classList.add('bg-primary');
-        dragBar.classList.remove('bg-primary/30');
-      }
+    const onMove = (moveEvent: MouseEvent) => {
+      currentWidth = clamp(initialWidth + (moveEvent.clientX - startX));
+      dragWidth.value = currentWidth;
     };
 
-    const onMouseUp = (upEvent: MouseEvent) => {
-      if (!isDragging.value || !dragBar || !target) {
-        endDrag();
-        return;
-      }
-
-      const deltaX = upEvent.clientX - startX;
-      let newWidth = startWidth + deltaX;
-
-      newWidth = Math.min(max, Math.max(min, newWidth));
-
-      dragBar.classList.remove('bg-primary', 'bg-primary/30');
-
-      try {
-        onDrag?.(Math.round(newWidth));
-      } finally {
-        endDrag();
-      }
+    const onUp = () => {
+      const committedWidth = clamp(currentWidth);
+      endDrag();
+      onCommit(committedWidth);
     };
 
-    document.addEventListener('mousemove', onMouseMove);
-    document.addEventListener('mouseup', onMouseUp);
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
 
     cleanup = () => {
-      if (!cleanup) return;
-
-      document.removeEventListener('mousemove', onMouseMove);
-      document.removeEventListener('mouseup', onMouseUp);
-
-      if (dragBar) {
-        dragBar.style.transition = dragBarTransition;
-        dragBar.style.left = '';
-        dragBar.classList.remove('bg-primary', 'bg-primary/30');
-      }
-
-      if (target) {
-        target.style.transition = targetTransition;
-      }
-
-      if (dragOverlay) {
-        dragOverlay.remove();
-        dragOverlay = null;
-      }
-
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+      document.body.style.cursor = prevCursor;
+      document.body.style.userSelect = prevUserSelect;
       isDragging.value = false;
+      dragWidth.value = null;
       cleanup = null;
     };
-  };
-
-  const endDrag = () => {
-    cleanup?.();
-  };
+  }
 
   return {
-    startDrag,
+    dragWidth,
     endDrag,
     get isDragging() {
       return isDragging.value;
     },
+    startDrag,
   };
 }

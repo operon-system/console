@@ -23,14 +23,6 @@ const localeItems: SelectOption[] = [
     label: $t('preferences.header.modeFixed'),
     value: 'fixed',
   },
-  {
-    label: $t('preferences.header.modeAuto'),
-    value: 'auto',
-  },
-  {
-    label: $t('preferences.header.modeAutoScroll'),
-    value: 'auto-scroll',
-  },
 ];
 
 const headerMenuAlignItems: SelectOption[] = [

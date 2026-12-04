@@ -7,163 +7,179 @@ import type {
 
 interface OperonLayoutProps {
   /**
-   * Fixed width for content area
+   * Main content area width mode
+   * wide: Fluid full width
+   * compact: Centered fixed max width
    * @default 'wide'
    */
   contentCompact?: ContentCompactType;
   /**
-   * Width for fixed-width layout
+   * Centered compact content width in pixels
    * @default 1200
    */
   contentCompactWidth?: number;
   /**
-   * padding
-   * @default 16
+   * Inner content padding in pixels
+   * @default 0
    */
   contentPadding?: number;
   /**
-   * paddingBottom
-   * @default 16
+   * Bottom content padding in pixels
+   * @default 0
    */
   contentPaddingBottom?: number;
   /**
-   * paddingLeft
-   * @default 16
+   * Left content padding in pixels
+   * @default 0
    */
   contentPaddingLeft?: number;
   /**
-   * paddingRight
-   * @default 16
+   * Right content padding in pixels
+   * @default 0
    */
   contentPaddingRight?: number;
   /**
-   * paddingTop
-   * @default 16
+   * Top content padding in pixels
+   * @default 0
    */
   contentPaddingTop?: number;
   /**
-   * Whether footer is visible
+   * Show footer
    * @default false
    */
   footerEnable?: boolean;
   /**
-   * Whether footer is fixed
+   * Pin footer below scroll area
    * @default true
    */
   footerFixed?: boolean;
   /**
-   * Footer height
+   * Footer height in pixels
    * @default 32
    */
   footerHeight?: number;
-
   /**
-   * Header height
+   * Header height in pixels
    * @default 48
    */
   headerHeight?: number;
   /**
-   * Whether header is hidden
+   * Hide header
    * @default false
    */
   headerHidden?: boolean;
   /**
-   * Header display mode
+   * Header positioning mode
+   * fixed: Pinned above the scroll container
+   * static: Scrolls with main content
    * @default 'fixed'
    */
   headerMode?: LayoutHeaderModeType;
   /**
    * Header theme
+   * @default 'light'
    */
   headerTheme?: ThemeModeType;
   /**
-   * Whether to show toggle sidebar button in header
-   * @default
+   * Show toggle sidebar button inside header
+   * @default true
    */
   headerToggleSidebarButton?: boolean;
   /**
-   * Whether header is displayed
+   * Render header
    * @default true
    */
   headerVisible?: boolean;
   /**
-   * Whether mobile display mode
+   * Mobile viewport flag
    * @default false
    */
   isMobile?: boolean;
   /**
-   * Layout mode
-   * sidebar-nav: Sidebar menu layout
-   * header-nav: Header menu layout
-   * mixed-nav: Sidebar and header menu layout
-   * full-content: Full content layout
-   * @default sidebar-nav
+   * Active layout mode
+   * @default 'sidebar-nav'
    */
   layout?: LayoutType;
   /**
-   * Sidebar collapse state
+   * Sidebar collapse state (desktop)
    * @default false
    */
   sidebarCollapse?: boolean;
   /**
-   * Sidebar collapse button
+   * Show menu titles below icons when collapsed
+   * @default false
+   */
+  sidebarCollapseShowTitle?: boolean;
+  /**
+   * Show bottom collapse toggle button
    * @default true
    */
   sidebarCollapsedButton?: boolean;
   /**
-   * Whether to show title when sidebar is collapsed
+   * Allow drag resizing the desktop sidebar width
    * @default true
    */
-  sidebarCollapseShowTitle?: boolean;
+  sidebarDraggable?: boolean;
   /**
-   * Whether sidebar is visible
+   * Enable sidebar rail
    * @default true
    */
   sidebarEnable?: boolean;
   /**
-   * Sidebar collapsed extra width (used when collapsedShowTitle is enabled)
-   * @default 48
+   * Pin sidebar open (true = pinned, false = expand on hover)
+   * @default false
+   */
+  sidebarExpandOnHover?: boolean;
+  /**
+   * Hover-expanded state when unpinned
+   * @default false
+   */
+  sidebarExpandOnHovering?: boolean;
+  /**
+   * Collapsed rail width when collapse-show-title is enabled
+   * @default 80
    */
   sidebarExtraCollapsedWidth?: number;
   /**
-   * Whether sidebar collapse button is fixed
+   * Show bottom pin/unpin button
    * @default true
    */
   sidebarFixedButton?: boolean;
   /**
-   * Whether sidebar is hidden
+   * Hide sidebar completely (preserving space)
    * @default false
    */
   sidebarHidden?: boolean;
   /**
-   * Sidebar
-   * @default dark
+   * Sidebar theme
+   * @default 'dark'
    */
   sidebarTheme?: ThemeModeType;
   /**
-   * Sidebar width
+   * Expanded sidebar width in pixels
    * @default 210
    */
   sidebarWidth?: number;
   /**
-   * Sidebar collapsed width
-   * @default 48
+   * Collapsed sidebar icon rail width in pixels
+   * @default 60
    */
   sideCollapseWidth?: number;
   /**
-   * Whether tab is visible
+   * Show tabbar
    * @default true
    */
   tabbarEnable?: boolean;
   /**
-   * Tab height
-   * @default 30
+   * Tabbar height in pixels
+   * @default 38
    */
   tabbarHeight?: number;
   /**
-   * zIndex
-   * @default 100
+   * Base overlay z-index for popups/drawers
+   * @default 20
    */
   zIndex?: number;
 }
+
 export type { OperonLayoutProps };

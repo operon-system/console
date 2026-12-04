@@ -15,17 +15,10 @@ const { height } = useElementSize(viewport);
     <div
       ref="viewport"
       data-layout-region="desktop-viewport"
-      class="desktop-viewport relative min-h-0 flex-1"
+      class="relative min-h-0 flex-1 overflow-hidden"
       :style="{ '--operon-viewport-height': `${height}px` }"
     >
       <slot></slot>
     </div>
   </div>
 </template>
-
-<style scoped>
-.desktop-viewport {
-  /* Give fixed headers, sidebars and footers a viewport below the titlebar. */
-  contain: layout;
-}
-</style>

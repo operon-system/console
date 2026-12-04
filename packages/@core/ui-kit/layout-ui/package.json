@@ -46,7 +46,6 @@
     "@operon-core/shadcn-ui": "workspace:*",
     "@operon-core/shared": "workspace:*",
     "@operon-core/typings": "workspace:*",
-    "@vueuse/core": "catalog:",
     "vue": "catalog:"
   },
   "devDependencies": {

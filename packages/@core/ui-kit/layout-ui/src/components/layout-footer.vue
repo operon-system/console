@@ -5,42 +5,37 @@ import { computed } from 'vue';
 
 interface Props {
   /**
-   * Whether to fix at the bottom
+   * Whether footer stays pinned below scroll area.
    */
   fixed?: boolean;
+  /**
+   * Footer height in pixels.
+   */
   height: number;
   /**
-   * Whether to display
-   * @default true
+   * Whether visible.
    */
   show?: boolean;
-  width: string;
-  zIndex: number;
 }
 
 const props = withDefaults(defineProps<Props>(), {
+  fixed: false,
   show: true,
 });
 
 const style = computed((): CSSProperties => {
-  const { fixed, height, show, width, zIndex } = props;
   return {
-    height: `${height}px`,
-    marginBottom: show ? '0' : `-${height}px`,
-    position: fixed ? 'fixed' : 'static',
-    right: fixed ? 0 : undefined,
-    transform: show ? 'translateY(0)' : 'translateY(100%)',
-    width,
-    zIndex,
+    height: `${props.height}px`,
   };
 });
 </script>
 
 <template>
   <footer
-    :style="style"
+    v-if="show"
     data-layout-region="footer"
-    class="bottom-0 right-0 w-full shrink-0 bg-card/90 backdrop-blur-sm transition-all duration-200"
+    :style="style"
+    class="flex w-full shrink-0 items-center justify-center border-t border-border/60 bg-background-deep text-xs text-muted-foreground"
   >
     <slot></slot>
   </footer>

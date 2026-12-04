@@ -1,72 +1,79 @@
 <script setup lang="ts">
 import type { CSSProperties } from 'vue';
 
-import { computed, useSlots } from 'vue';
+import { computed } from 'vue';
+
+import { Menu } from '@operon-core/icons';
+import { OperonIconButton } from '@operon-core/shadcn-ui';
+import { cn } from '@operon-core/shared/utils';
 
 interface Props {
   /**
-   * Full screen width
+   * Show bottom border divider on header.
    */
-  fullWidth: boolean;
+  bordered?: boolean;
   /**
-   * Header height
+   * Height in pixels.
    */
   height: number;
   /**
-   * Whether in mobile mode
+   * Whether on mobile viewport.
    */
-  isMobile: boolean;
+  isMobile?: boolean;
   /**
-   * Whether to display
+   * Whether visible.
    */
-  show: boolean;
+  show?: boolean;
   /**
-   * Sidebar menu width
+   * Show sidebar toggle icon button on left.
    */
-  sidebarWidth: number;
+  showToggleButton?: boolean;
   /**
-   * Theme
+   * Theme class applied to header surface.
    */
-  theme: string | undefined;
-  /**
-   * Header width
-   */
-  width: string;
+  theme?: string;
 }
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), {
+  bordered: true,
+  isMobile: false,
+  show: true,
+  showToggleButton: true,
+  theme: 'light',
+});
 
-const slots = useSlots();
+const emit = defineEmits<{ toggleSidebar: [] }>();
 
 const style = computed((): CSSProperties => {
-  const { fullWidth, height, show } = props;
-  const right = !show || !fullWidth ? undefined : 0;
-
   return {
-    height: `${height}px`,
-    marginTop: show ? 0 : `-${height}px`,
-    right,
+    height: `${props.height}px`,
+    minHeight: `${props.height}px`,
   };
 });
 </script>
 
 <template>
   <header
-    :class="theme"
+    v-if="show"
+    data-layout-region="header"
+    :class="
+      cn(
+        theme,
+        'flex w-full shrink-0 items-center gap-2 bg-header transition-colors duration-200',
+        bordered && 'border-b border-border',
+        isMobile ? 'px-2' : 'px-3',
+      )
+    "
     :style="style"
-    class="top-0 flex w-full flex-[0_0_auto] items-center bg-header px-3 text-foreground transition-[margin-top] duration-200"
   >
-    <div
-      v-if="slots['toggle-button']"
-      :class="
-        isMobile ? 'mr-1 flex h-full items-center' : 'flex h-full items-center'
-      "
+    <OperonIconButton
+      v-if="showToggleButton"
+      class="my-0 mr-1 rounded-md"
+      @click="emit('toggleSidebar')"
     >
-      <slot name="toggle-button"> </slot>
-    </div>
+      <Menu class="size-4" />
+    </OperonIconButton>
 
-    <div class="flex h-full min-w-0 flex-1 items-center gap-2">
-      <slot></slot>
-    </div>
+    <slot></slot>
   </header>
 </template>
