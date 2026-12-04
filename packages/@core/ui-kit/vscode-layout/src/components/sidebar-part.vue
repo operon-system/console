@@ -107,12 +107,7 @@ onUnmounted(() => {
     <SidebarFooter
       v-if="$slots.footer"
       data-layout-region="workbench-sidebar-footer"
-      :class="
-        cn(
-          'shrink-0 border-t border-sidebar-border/60 p-2',
-          isCollapsed && 'items-center px-1.5',
-        )
-      "
+      :class="cn('shrink-0 p-2', isCollapsed && 'items-center px-1.5')"
     >
       <slot :collapsed="isCollapsed" name="footer"></slot>
     </SidebarFooter>

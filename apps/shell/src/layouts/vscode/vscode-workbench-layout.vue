@@ -35,7 +35,6 @@ import { isTauriEnvironment } from '#/adapter/desktop';
 import BackgroundTasksSheet from '#/components/common/background-tasks-sheet.vue';
 import DaemonAuthDialog from '#/components/common/daemon-auth-dialog.vue';
 import ShellToolDialogs from '#/components/common/shell-tool-dialogs.vue';
-import WorkspaceSelector from '#/components/common/workspace-selector.vue';
 import { useAppUpdater } from '#/composables/use-app-updater';
 import WindowControls from '#/layouts/widgets/window-controls.vue';
 import { $t } from '#/locales';
@@ -46,7 +45,7 @@ import CommandCenter from './command-center.vue';
 import TitlebarLogoMenu from './titlebar-logo-menu.vue';
 import TitlebarMenubar from './titlebar-menubar.vue';
 import { useShellStatusItems } from './use-shell-status-items';
-import WorkbenchUserMenu from './workbench-user-menu.vue';
+import WorkbenchSettingsDialog from './workbench-settings-dialog.vue';
 
 defineOptions({ name: 'VscodeWorkbenchLayout' });
 
@@ -192,12 +191,6 @@ async function handleInstallUpdate() {
 
     <template #sidebar>
       <SidebarPart>
-        <template #header="{ collapsed }">
-          <div class="flex w-full items-center justify-center">
-            <WorkspaceSelector :collapsed="collapsed" />
-          </div>
-        </template>
-
         <template #default="{ collapsed }">
           <Menu
             :accordion="preferences.navigation.accordion"
@@ -214,7 +207,10 @@ async function handleInstallUpdate() {
         </template>
 
         <template #footer="{ collapsed }">
-          <WorkbenchUserMenu :collapsed="collapsed" @logout="handleLogout" />
+          <WorkbenchSettingsDialog
+            :collapsed="collapsed"
+            @logout="handleLogout"
+          />
         </template>
       </SidebarPart>
     </template>
