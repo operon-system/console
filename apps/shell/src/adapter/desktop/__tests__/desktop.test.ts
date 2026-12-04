@@ -1,7 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { parseDeepLinkAuthUrl, setupDeepLinkListener } from '../deep-link';
 import { showOpenDialog, showSaveDialog } from '../dialog';
 import {
   closeWindow,
@@ -52,48 +51,6 @@ describe('desktop native adapter suite', () => {
       await expect(closeWindow()).resolves.toBeUndefined();
       await expect(isWindowMaximized()).resolves.toBe(false);
       await expect(revealWindow()).resolves.toBeUndefined();
-    });
-  });
-
-  describe('deep linking url parser', () => {
-    it('successfully parses valid SSO callback URL', () => {
-      const raw =
-        'operon://auth/callback?token=test-jwt-token&refresh_token=test-refresh-token&state=xyz123&workspace_id=workspace-uuid-1&machine_name=Desktop-01';
-
-      const payload = parseDeepLinkAuthUrl(raw);
-      expect(payload).not.toBeNull();
-      expect(payload?.token).toBe('test-jwt-token');
-      expect(payload?.refreshToken).toBe('test-refresh-token');
-      expect(payload?.state).toBe('xyz123');
-      expect(payload?.workspaceId).toBe('workspace-uuid-1');
-      expect(payload?.machineName).toBe('Desktop-01');
-    });
-
-    it('successfully parses Supabase OAuth hash fragment callback URL', () => {
-      const raw =
-        'operon://auth/callback#access_token=supabase-jwt-token&refresh_token=supabase-refresh-token&token_type=bearer&expires_in=3600';
-
-      const payload = parseDeepLinkAuthUrl(raw);
-      expect(payload).not.toBeNull();
-      expect(payload?.token).toBe('supabase-jwt-token');
-      expect(payload?.refreshToken).toBe('supabase-refresh-token');
-    });
-
-    it('returns null for non-operon schemes or missing tokens', () => {
-      expect(
-        parseDeepLinkAuthUrl('https://console.operon.com/auth/callback'),
-      ).toBeNull();
-      expect(
-        parseDeepLinkAuthUrl('operon://auth/callback?state=xyz'),
-      ).toBeNull();
-      expect(parseDeepLinkAuthUrl('invalid-url')).toBeNull();
-    });
-
-    it('cleans up listener without error', async () => {
-      const callback = vi.fn();
-      const unlisten = await setupDeepLinkListener(callback);
-      expect(typeof unlisten).toBe('function');
-      expect(() => unlisten()).not.toThrow();
     });
   });
 

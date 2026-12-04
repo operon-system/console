@@ -30,7 +30,6 @@ function createMockKernel(): KernelContext {
         }
         return {};
       }) as KernelContext['api']['localDaemonFetch'],
-      supabaseRequest: vi.fn(),
     },
     auth: {
       accessToken: null,

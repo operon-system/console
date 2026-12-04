@@ -302,7 +302,9 @@ onMounted(async () => {
               </Field>
 
               <Field class="gap-1.5">
-                <FieldLabel for="profile-bio">{{ $t('profile.bio') }}</FieldLabel>
+                <FieldLabel for="profile-bio">
+                  {{ $t('profile.bio') }}
+                </FieldLabel>
                 <Textarea
                   id="profile-bio"
                   v-model="bio"

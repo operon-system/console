@@ -7,8 +7,6 @@ import { Badge, Button } from '@operon-core/shadcn-ui';
 
 import { Building2 } from '@lucide/vue';
 
-import CliSnippetCard from '#/components/common/cli-snippet-card.vue';
-
 defineOptions({ name: 'ProfileWorkspaceTab' });
 
 defineProps<{
@@ -55,11 +53,5 @@ const router = useRouter();
         </Button>
       </div>
     </div>
-
-    <!-- CLI Command -->
-    <CliSnippetCard
-      command="operon login"
-      :label="$t('profile.cliPairingCommand')"
-    />
   </div>
 </template>

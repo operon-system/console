@@ -4,7 +4,6 @@ import type { WorkspaceRecord } from '../stores/workspaces';
 import { computed, ref, watch } from 'vue';
 
 import { useAsyncAction } from '@operon/common-ui';
-import { useKernel } from '@operon/kernel';
 
 import {
   Button,
@@ -25,8 +24,6 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  ToggleGroup,
-  ToggleGroupItem,
 } from '@operon-core/shadcn-ui';
 
 import { $t } from '../locales';
@@ -40,14 +37,11 @@ const props = defineProps<{
 
 const open = defineModel<boolean>('open', { default: false });
 
-const kernel = useKernel();
 const workspacesStore = useWorkspacesStore();
-
-const AVAILABLE_PLANS = ['free', 'pro', 'enterprise'] as const;
 
 const formName = ref('');
 const formSlug = ref('');
-const formPlan = ref<string>('pro');
+const formPlan = ref<string>('local');
 const formStatus = ref<'active' | 'archived' | 'suspended'>('active');
 const isSlugTouched = ref(false);
 const validationError = ref('');
@@ -84,7 +78,7 @@ watch(
     } else {
       formName.value = '';
       formSlug.value = '';
-      formPlan.value = kernel.auth.hasCloudAuth ? 'pro' : 'local';
+      formPlan.value = 'local';
       formStatus.value = 'active';
       isSlugTouched.value = false;
     }
@@ -193,26 +187,6 @@ async function handleSaveForm() {
           <FieldDescription class="text-ui-caption">
             {{ $t('workspaces.slug_hint') }}
           </FieldDescription>
-        </Field>
-
-        <Field v-if="kernel.auth.hasCloudAuth" class="gap-1.5">
-          <FieldLabel>{{ $t('workspaces.filter_plan') }}</FieldLabel>
-          <ToggleGroup
-            :model-value="formPlan"
-            type="single"
-            variant="outline"
-            class="grid w-full grid-cols-3 gap-2"
-            @update:model-value="(val) => val && (formPlan = String(val))"
-          >
-            <ToggleGroupItem
-              v-for="item in AVAILABLE_PLANS"
-              :key="item"
-              :value="item"
-              class="h-8 capitalize"
-            >
-              {{ item }}
-            </ToggleGroupItem>
-          </ToggleGroup>
         </Field>
 
         <Field v-if="target" class="gap-1.5">

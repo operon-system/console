@@ -300,20 +300,6 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     return res;
   }
 
-  async function syncSnapshot(id: string, direction: 'pull' | 'push' = 'push') {
-    const res = await withRowMutation(id, () =>
-      api.syncSnapshot(id, direction),
-    );
-    await fetchBrowsers(true);
-    return res;
-  }
-
-  async function forceUnlock(id: string) {
-    const res = await withRowMutation(id, () => api.forceUnlock(id));
-    await fetchBrowsers(true);
-    return res;
-  }
-
   const unbindMutation = useMutation(
     {
       mutationFn: (id: string) => withRowMutation(id, () => api.unbind(id)),
@@ -473,14 +459,14 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     return { stopped, total: running.length };
   }
 
-  async function batchRemoveSelected(
-    force = false,
-    targetIds: string[] = [],
-  ) {
+  async function batchRemoveSelected(force = false, targetIds: string[] = []) {
     if (targetIds.length === 0) {
       return { deleted: [], errors: [], skipped: [] };
     }
-    return await batchDeleteMutation.mutateAsync({ force, ids: [...targetIds] });
+    return await batchDeleteMutation.mutateAsync({
+      force,
+      ids: [...targetIds],
+    });
   }
 
   function recordLiveEvent(entry: Omit<BrowserSseEvent, 'id' | 'timestamp'>) {
@@ -757,7 +743,6 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     fetchBrowsers,
     fetchPresets,
     fetchTrash,
-    forceUnlock,
     importCookies,
     importCsv: (csvString: string) => importCsvMutation.mutateAsync(csvString),
     inspectBrowser,
@@ -791,7 +776,6 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     stopProfile: (id: string, force = false) =>
       stopMutation.mutateAsync({ force, id }),
     subscribeEvents,
-    syncSnapshot,
     trashLoading,
     trashedItems,
     unbindProfile: (id: string) => unbindMutation.mutateAsync(id),

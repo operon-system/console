@@ -13,21 +13,6 @@ export type RunnerIdentityResponse =
 export type SeedSummary = components['schemas']['SeedSummary'];
 export type ResetDbRequest = components['schemas']['ResetDbRequest'];
 export type ResetDbResponse = components['schemas']['ResetDbResponse'];
-export type DesktopAuthStartResponse =
-  components['schemas']['DesktopAuthStartResponse'];
-export type DesktopAuthCallbackParams =
-  components['schemas']['DesktopAuthCallbackParams'];
-export type DesktopAuthCallbackResponse =
-  components['schemas']['DesktopAuthCallbackResponse'];
-export type DesktopAuthCallbackQuery =
-  paths['/api/v1/auth/callback']['get']['parameters']['query'];
-
-// Cloud Auth
-export type CloudLoginRequest = components['schemas']['CloudLoginRequest'];
-export type CloudLoginResponse = components['schemas']['CloudLoginResponse'];
-export type CloudLogoutResponse = components['schemas']['CloudLogoutResponse'];
-export type CloudStatusResponse = components['schemas']['CloudStatusResponse'];
-export type CloudSyncResponse = components['schemas']['CloudSyncResponse'];
 
 // Settings
 export type AppSettings = components['schemas']['AppSettings'];
@@ -58,13 +43,6 @@ export type SecretRow = components['schemas']['SecretRow'];
 export type CredentialList = components['schemas']['CredentialList'];
 export type SetSecretRequest = components['schemas']['SetSecretRequest'];
 export type SecretOpResult = components['schemas']['SecretOpResult'];
-
-// Workspaces
-export type WorkspaceInfo = components['schemas']['WorkspaceInfo'];
-export type WorkspaceListResponse =
-  components['schemas']['WorkspaceListResponse'];
-export type SwitchWorkspaceResponse =
-  components['schemas']['SwitchWorkspaceResponse'];
 
 // Browsers & Drivers & Cookies & Proxies
 export type FingerprintConfig = components['schemas']['FingerprintConfig'];
@@ -109,8 +87,6 @@ export type ImportCookiesResponse =
   components['schemas']['ImportCookiesResponse'];
 export type InspectBrowserRequest =
   components['schemas']['InspectBrowserRequest'];
-export type SyncBrowserRequest = components['schemas']['SyncBrowserRequest'];
-export type SyncBrowserResponse = components['schemas']['SyncBrowserResponse'];
 export type UpdateExtensionsRequest =
   components['schemas']['UpdateExtensionsRequest'];
 export type SetDefaultBrowserResponse =

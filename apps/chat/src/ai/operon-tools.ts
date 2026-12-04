@@ -96,8 +96,8 @@ export function createOperonClientTools(kernel: KernelContext) {
 
   const stopAllBrowsers = stopAllBrowsersDef.client(async () => {
     const res = await kernel.api.localDaemonFetch<Record<string, unknown>>(
-      '/api/v1/system/browsers/kill',
-      { method: 'POST' },
+      '/api/v1/browsers/sessions',
+      { method: 'DELETE' },
     );
     return { killed: true, result: res };
   });

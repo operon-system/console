@@ -1,16 +1,8 @@
 # Plan 005: Simplify `Actions` God Screen, Collapse `Preferences` Prop-Drilling, and Trim `Browsers`/`Chat` Bloat
 
-> **Executor instructions**: Follow this plan step by step. Run every
-> verification command and confirm the expected result before moving to the
-> next step. If anything in the "STOP conditions" section occurs, stop and
-> report — do not improvise. When done, update the status row for this plan
-> in `plans/README.md` — unless a reviewer dispatched you and told you they
-> maintain the index.
+> **Executor instructions**: Follow this plan step by step. Run every verification command and confirm the expected result before moving to the next step. If anything in the "STOP conditions" section occurs, stop and report — do not improvise. When done, update the status row for this plan in `plans/README.md` — unless a reviewer dispatched you and told you they maintain the index.
 >
-> **Drift check (run first)**: `git -C . diff --stat 2299bea..HEAD -- apps/actions apps/browsers/src/views/browsers.vue apps/browsers/src/stores/browsers.ts packages/effects/layouts/src/widgets/preferences packages/effects/layouts/src/widgets/__tests__/widget-registry.test.ts apps/chat`
-> If any in-scope file changed since this plan was written, compare the
-> "Current state" excerpts against the live code before proceeding; on a
-> mismatch, treat it as a STOP condition.
+> **Drift check (run first)**: `git -C . diff --stat 2299bea..HEAD -- apps/actions apps/browsers/src/views/browsers.vue apps/browsers/src/stores/browsers.ts packages/effects/layouts/src/widgets/preferences packages/effects/layouts/src/widgets/__tests__/widget-registry.test.ts apps/chat` If any in-scope file changed since this plan was written, compare the "Current state" excerpts against the live code before proceeding; on a mismatch, treat it as a STOP condition.
 
 ## Status
 
@@ -24,6 +16,7 @@
 ## Why this matters
 
 Four high-complexity areas accumulate technical debt, slow runtime paths, and speculative bloat contrary to Ponytail simplicity:
+
 1. `apps/actions/src/views/run-detail.vue` is a 1,204-line god view that silently falls back to `store.runRecords[0]` for unknown `runId`s, hides `store.error`, deletes runs without confirmation, duplicates the `Queue` sidebar layout with `runs.vue`, and re-parses the full CI log text on every 60ms stream batch.
 2. `packages/effects/layouts/src/widgets/preferences/` ships a 610-line unimported `preferences-drawer.vue`, dead `useOpenPreferences`, an empty `notifications` tab, and an 80-`defineModel` + string-key `attrs`/`listen` prop-drilling layer even though sibling blocks (`color-toggle.vue`, `theme-toggle.vue`) access `preferences` / `updatePreferences` directly.
 3. `apps/browsers/src/views/browsers.vue` mounts all tabs eagerly with `:unmount-on-hide="false"`, renders two live `<SseMissionPanel>` instances, and `batchLaunchSelected`/`batchStopSelected` issue N sequential full-list refetches.
@@ -58,7 +51,7 @@ Four high-complexity areas accumulate technical debt, slow runtime paths, and sp
 ## Commands you will need
 
 | Purpose | Command | Expected on success |
-|---|---|---|
+| --- | --- | --- |
 | Typecheck | `pnpm run check:type` | exit 0 |
 | Lint & i18n | `pnpm run lint && pnpm run check:i18n` | exit 0 |
 | Architecture & circular | `pnpm run check:architecture && pnpm run check:circular` | exit 0 |
@@ -67,6 +60,7 @@ Four high-complexity areas accumulate technical debt, slow runtime paths, and sp
 ## Scope
 
 **In scope**:
+
 - `apps/actions/src/views/run-detail.vue`, `apps/actions/src/views/runs.vue`, `apps/actions/src/stores/ci-logs.ts`, plus extracted `apps/actions/src/components/{RunStepList,WorkflowQueueSidebar}.vue` (create) and `apps/actions/src/views/__tests__/run-detail.test.ts`
 - `packages/effects/layouts/src/widgets/preferences/preferences-drawer.vue` (delete)
 - `packages/effects/layouts/src/widgets/preferences/use-open-preferences.ts` (delete) + `index.ts` export update
@@ -75,6 +69,7 @@ Four high-complexity areas accumulate technical debt, slow runtime paths, and sp
 - `apps/chat/src/manifest.ts`, `apps/chat/src/types.ts`, `apps/chat/src/ai/operon-tools.ts`, `apps/chat/src/composables/use-operon-chat.ts`, `apps/chat/src/components/{ChatComposer,ChatMessageTurn,ChatThreadSidebar,ChatToolRichView,ChatWorkspaceSession}.vue`, `apps/chat/src/__tests__/operon-chat-engine.test.ts`
 
 **Out of scope** (do NOT touch):
+
 - `apps/browsers/src/components/browsers/browser-form-sheet.vue` or DataTable toolbars (Plans 002 & 004).
 - Incremental streaming parser rewrite inside `apps/actions/src/utils/ci-log-parser.ts` unless trivial — memoize/debounce full re-parses cleanly without breaking `ci-log-parser.test.ts`.
 - Adding notifications backend settings to `SettingsDialog` (simply remove the empty placeholder tab).
@@ -104,6 +99,7 @@ Four high-complexity areas accumulate technical debt, slow runtime paths, and sp
 ### Step 2: Collapse `Preferences` dead code and 80-`defineModel` layer
 
 First verify with `git grep -n -E "preferences-drawer|PreferencesDrawer|useOpenPreferences" -- apps packages` that zero app callers depend on `preferences-drawer.vue` or `useOpenPreferences`.
+
 1. Delete `preferences-drawer.vue` and `use-open-preferences.ts` (and remove `useOpenPreferences` from `index.ts`).
 2. Remove the empty `<TabsContent value="notifications">` and its tab trigger from `settings-dialog.vue`.
 3. Migrate `settings-dialog.vue` blocks (`blocks/layout/*`, `blocks/theme/*`, `blocks/general/*`, etc.) to read `usePreferences()` / call `updatePreferences(...)` directly (matching `blocks/custom/custom.vue`), removing the ~80 `defineModel` declarations from `settings-dialog.vue` and deleting the reflection `attrs` & `listen` builders in `preferences.vue`. Update `widget-registry.test.ts` to assert direct preferences store state updates cleanly. Also fix copy-pasted `defineOptions({ name })` duplicates in `radius.vue`, `input-item.vue`, `number-field-item.vue`, and `global.vue`.

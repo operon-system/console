@@ -7,8 +7,7 @@ export default defineMicroAppRouteModule({
   manifest: systemManifest,
   meta: {
     platform: 'all',
-    plugin: 'identity',
-    requiresCloud: true,
+    plugin: 'operon',
   },
   name: 'System',
 });

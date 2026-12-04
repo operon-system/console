@@ -1,29 +1,18 @@
-import type { SupabaseSchema } from '@operon/constants';
-
 export interface KernelAuthContext {
-  /** JWT token for authenticated Supabase sessions */
+  /** Bearer token when remote authentication is active (Phase 2 extension point) */
   accessToken: null | string;
-  /** True when a valid authenticated cloud session is active */
+  /** True when a valid remote session is active (always false in Phase 1 local mode) */
   hasCloudAuth: boolean;
-  /** Active user ID (sub claim from JWT) or 'local-operator' */
+  /** Active user ID or 'local-operator' */
   userId: null | string;
-  /** Active multi-workspace organization ID */
+  /** Active workspace organization ID */
   workspaceId: null | string;
-  /** User role identifiers, e.g. ['superadmin'], ['local_operator'] */
+  /** User role identifiers, e.g. ['local_operator'] */
   roles: string[];
   /** True if the user has platform superadmin privileges */
   isSuperadmin: boolean;
   /** Display username or nickname */
   username?: string;
-}
-
-/** Public cloud request options. Retry state stays inside the host client. */
-export interface KernelRequestOptions extends RequestInit {
-  preferRepresentation?: boolean;
-  schema?: SupabaseSchema;
-  silent?: boolean;
-  skipAuth?: boolean;
-  suppressErrorCapture?: boolean;
 }
 
 /** Public local daemon request options. */
@@ -32,11 +21,6 @@ export interface DaemonFetchOptions extends RequestInit {
 }
 
 export interface KernelApiContext {
-  /** Centralized Supabase PostgREST client invoking cloud tables */
-  supabaseRequest: <T = unknown>(
-    path: string,
-    options?: KernelRequestOptions,
-  ) => Promise<T>;
   /** Client for invoking device-local CLI daemon (opn) on port 8765 */
   localDaemonFetch: <T = unknown>(
     endpoint: string,
@@ -179,8 +163,8 @@ export interface KernelEventContext {
     type: 'error' | 'info' | 'success' | 'warning',
     message: string,
   ) => void;
-  /** Open host-level authentication modal when cloud auth is requested */
-  openLoginModal: () => void;
+  /** Optional host hook to trigger remote sign-in (Phase 2 extension point) */
+  openLoginModal?: () => void;
   /** Navigate across routes */
   navigate: (path: string) => void;
 }

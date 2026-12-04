@@ -18,6 +18,7 @@ import {
   useClipboard,
   useOperonVxeTable,
 } from '@operon/common-ui';
+import { useDaemonHeartbeat } from '@operon/kernel';
 
 import {
   AlertDialog,
@@ -69,6 +70,7 @@ import {
 defineOptions({ name: 'TasksOverviewView' });
 
 const store = useTasksStore();
+const daemon = useDaemonHeartbeat();
 const { execute } = useAsyncAction();
 const { copiedField: copiedId, copyToClipboard } = useClipboard();
 
@@ -130,9 +132,9 @@ onBeforeUnmount(() => {
 });
 
 watch(
-  () => store.activeWorkspaceId,
-  () => {
-    if (store.isDaemonBacked) {
+  [() => daemon.isHealthy.value, () => store.activeWorkspaceId],
+  ([healthy], [prevHealthy, prevWs]) => {
+    if (healthy && (!prevHealthy || store.activeWorkspaceId !== prevWs)) {
       void store.syncFromDaemon().catch(() => {});
     }
   },

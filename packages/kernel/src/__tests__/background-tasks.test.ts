@@ -76,7 +76,6 @@ describe('useBackgroundTasks daemon recovery', () => {
       api: {
         daemonPort: 9876,
         localDaemonFetch: vi.fn(),
-        supabaseRequest: vi.fn(),
       },
       auth: {
         accessToken: null,
@@ -143,7 +142,6 @@ describe('useBackgroundTasks daemon recovery', () => {
       api: {
         daemonPort: 9877,
         localDaemonFetch: vi.fn(),
-        supabaseRequest: vi.fn(),
       },
       auth: {
         accessToken: null,
@@ -179,16 +177,18 @@ describe('useBackgroundTasks daemon recovery', () => {
     } as any);
     app.mount(host);
 
-    stopProcessMock.mockRejectedValueOnce(new Error('Process stop failed (500)'));
+    stopProcessMock.mockRejectedValueOnce(
+      new Error('Process stop failed (500)'),
+    );
     clearProcessesMock.mockRejectedValueOnce(new Error('Clear failed (503)'));
-    killAllSessionsMock.mockRejectedValueOnce(new Error('Kill all failed (500)'));
+    killAllSessionsMock.mockRejectedValueOnce(
+      new Error('Kill all failed (500)'),
+    );
 
     await expect(monitor.killProcess('run-1')).rejects.toThrow(
       'Process stop failed (500)',
     );
-    await expect(monitor.clearFinished()).rejects.toThrow(
-      'Clear failed (503)',
-    );
+    await expect(monitor.clearFinished()).rejects.toThrow('Clear failed (503)');
     await expect(monitor.killAllBrowsers()).rejects.toThrow(
       'Kill all failed (500)',
     );

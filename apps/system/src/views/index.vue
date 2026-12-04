@@ -89,11 +89,7 @@ function handleTabChange(
           <CheckCircle2 class="size-4 text-success" />
         </div>
         <div class="mt-2 text-2xl font-bold text-foreground">
-          {{
-            kernel.auth.hasCloudAuth
-              ? $t('system.mode_cloud')
-              : $t('system.mode_local')
-          }}
+          {{ $t('system.mode_local') }}
         </div>
         <div class="mt-1 text-ui-caption text-muted-foreground">
           {{
@@ -188,11 +184,7 @@ function handleTabChange(
                 {{ $t('system.shell_session') }}
               </span>
               <div class="font-medium text-foreground">
-                {{
-                  kernel.auth.hasCloudAuth
-                    ? $t('system.session_cloud')
-                    : $t('system.session_local')
-                }}
+                {{ $t('system.session_local') }}
               </div>
             </div>
             <div>

@@ -1,10 +1,6 @@
 import type { UserInfo } from '@operon/types';
 
 import { DEFAULT_HOME_PATH } from '@operon/constants';
-import { useAccessStore } from '@operon/stores';
-
-import { getEffectiveAccess } from './access';
-import { supabaseRequest } from './supabase-client';
 
 export interface UpdateUserProfileInput {
   avatar_url?: string;
@@ -12,86 +8,52 @@ export interface UpdateUserProfileInput {
   introduction?: string;
 }
 
+const LOCAL_PROFILE_KEY = 'operon:local-operator-profile';
+
+function readStoredProfile(): UpdateUserProfileInput {
+  try {
+    const raw = localStorage.getItem(LOCAL_PROFILE_KEY);
+    if (raw) {
+      return JSON.parse(raw) as UpdateUserProfileInput;
+    }
+  } catch {
+    // ignore invalid storage payload
+  }
+  return {};
+}
+
 /**
- * Get current user info (Supabase GoTrue REST)
+ * Get current local operator info (Phase 1 offline-first mode).
  */
 export async function getCurrentUser(): Promise<UserInfo> {
-  const accessStore = useAccessStore();
-  const token = accessStore.accessToken;
-
-  if (!token) {
-    throw new Error('Not authenticated');
-  }
-
-  const [user, effectiveAccess] = await Promise.all([
-    supabaseRequest<any>('/auth/v1/user'),
-    getEffectiveAccess(),
-  ]);
-
-  const meta = user.user_metadata || {};
-  const realName =
-    meta.full_name ||
-    meta.display_name ||
-    user.email?.split('@')[0] ||
-    'Operon';
-  const avatar = meta.avatar_url || '';
-
-  const roles = effectiveAccess.isSuperadmin
-    ? ['superadmin', ...effectiveAccess.permissions]
-    : effectiveAccess.permissions;
-
+  const stored = readStoredProfile();
   return {
-    avatar,
-    bio: meta.introduction || '',
-    desc: user.email || 'Administrator',
-    email: user.email || '',
+    avatar: stored.avatar_url || '',
+    bio: stored.introduction || '',
+    desc: 'Local Operator',
+    email: '',
     homePath: DEFAULT_HOME_PATH,
-    realName,
-    roles,
-    token,
-    userId: user.id,
-    username: user.email || realName,
+    realName: stored.full_name || 'Local Operator',
+    roles: ['local_operator'],
+    token: '',
+    userId: 'local-operator',
+    username: 'operator',
   };
 }
 
 /**
- * Update user profile (Supabase Auth metadata & public.profiles)
+ * Persist local operator profile updates in device-local storage.
  */
 export async function updateUserProfile(
   data: UpdateUserProfileInput,
 ): Promise<void> {
-  const payload: { data: Record<string, any> } = { data: {} };
-  if (data.full_name) payload.data.full_name = data.full_name;
-  if (data.avatar_url) payload.data.avatar_url = data.avatar_url;
-  if (data.introduction) payload.data.introduction = data.introduction;
-
-  // 1. Update GoTrue auth metadata
-  const updatedUser = await supabaseRequest<{ id?: string }>('/auth/v1/user', {
-    body: JSON.stringify(payload),
-    method: 'PUT',
-  });
-
-  // 2. Update public.profiles if exists
-  if (updatedUser?.id) {
-    await supabaseRequest(
-      `/rest/v1/profiles?id=eq.${encodeURIComponent(updatedUser.id)}`,
-      {
-        body: JSON.stringify({
-          avatar_url: data.avatar_url,
-          full_name: data.full_name,
-        }),
-        method: 'PATCH',
-      },
-    );
+  const next = {
+    ...readStoredProfile(),
+    ...data,
+  };
+  try {
+    localStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(next));
+  } catch {
+    // ignore storage quota errors
   }
-}
-
-/**
- * Update user password via Supabase Auth
- */
-export async function updateUserPassword(newPassword: string): Promise<void> {
-  await supabaseRequest('/auth/v1/user', {
-    body: JSON.stringify({ password: newPassword }),
-    method: 'PUT',
-  });
 }

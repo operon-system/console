@@ -9,36 +9,25 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createRouterGuard } from '../guard';
 
-const mocks = vi.hoisted(() => ({
-  isJwtTokenExpired: vi.fn(() => true),
-  tryRefreshSupabaseToken: vi.fn(async () => null),
-}));
-
-vi.mock('#/api', () => ({
-  clearAccessCache: vi.fn(),
-  getAccessCodes: vi.fn(async () => []),
-  getCurrentUser: vi.fn(async () => null),
-  isJwtTokenExpired: mocks.isJwtTokenExpired,
-  login: vi.fn(),
-  logout: vi.fn(async () => {}),
-  setSupabaseUnauthorizedHandler: vi.fn(),
-  tryRefreshSupabaseToken: mocks.tryRefreshSupabaseToken,
-}));
-
 vi.mock('#/router/access', () => ({
   bootstrapLocalOperatorSession: vi.fn(async () => {
     const accessStore = useAccessStore();
+    const userStore = useUserStore();
+    userStore.setUserInfo({
+      avatar: '',
+      homePath: '/browsers',
+      realName: 'Local Operator',
+      roles: ['local_operator'],
+      userId: 'local-operator',
+      username: 'operator',
+    });
     accessStore.setIsAccessChecked(true);
   }),
-  generateAccess: vi.fn(async () => ({
-    accessibleMenus: [],
-    accessibleRoutes: [],
-  })),
 }));
 
 vi.mock('#/router/routes', () => ({
   accessRoutes: [],
-  coreRouteNames: ['FallbackNotFound'],
+  coreRouteNames: ['FallbackNotFound', 'Welcome'],
   routes: [],
 }));
 
@@ -49,18 +38,13 @@ vi.mock('#/utils/welcome', () => ({
   shouldRedirectOfflineVisitor: vi.fn(() => false),
 }));
 
-vi.mock('#/utils/bugsink', () => ({
-  captureError: vi.fn(),
-  setBugsinkUser: vi.fn(),
-}));
-
-describe('createRouterGuard session expiry and redirect handling', () => {
+describe('createRouterGuard offline-first local session boot', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
     vi.clearAllMocks();
   });
 
-  it('opens loginExpired modal and blocks cloud route when expired token cannot refresh, while allowing local route', async () => {
+  it('bootstraps local_operator session and navigates cleanly across local routes', async () => {
     const routes: RouteRecordRaw[] = [
       {
         component: { template: '<div />' },
@@ -69,7 +53,6 @@ describe('createRouterGuard session expiry and redirect handling', () => {
       },
       {
         component: { template: '<div />' },
-        meta: { requiresCloud: true, title: 'Workspaces' },
         name: 'Workspaces',
         path: '/workspaces',
       },
@@ -87,21 +70,14 @@ describe('createRouterGuard session expiry and redirect handling', () => {
 
     const accessStore = useAccessStore();
     const userStore = useUserStore();
-    accessStore.setAccessToken('expired.jwt.token');
-    userStore.setUserInfo({
-      avatar: '',
-      realName: 'Old',
-      roles: ['superadmin'],
-      userId: 'u1',
-      username: 'old',
-    });
 
     await router.push('/browsers');
     await router.isReady();
-    await router.push('/workspaces');
-
-    expect(accessStore.loginExpired).toBe(true);
-    expect(userStore.userInfo).toBeNull();
+    expect(accessStore.isAccessChecked).toBe(true);
+    expect(userStore.userInfo?.userId).toBe('local-operator');
     expect(router.currentRoute.value.path).toBe('/browsers');
+
+    await router.push('/workspaces');
+    expect(router.currentRoute.value.path).toBe('/workspaces');
   });
 });

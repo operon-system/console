@@ -23,12 +23,6 @@ export function createMockKernel(
     },
     api: {
       daemonPort: defaultDaemonPort,
-      supabaseRequest: async <T = unknown>(path: string) => {
-        console.warn(
-          `[MockKernel] supabaseRequest called on path "${path}" without active cloud auth.`,
-        );
-        return [] as unknown as T;
-      },
       localDaemonFetch: async <T = unknown>(
         endpoint: string,
         options?: RequestInit & { silent?: boolean },

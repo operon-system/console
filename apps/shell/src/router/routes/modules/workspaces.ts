@@ -6,11 +6,9 @@ export default defineMicroAppRouteModule({
   appId: 'workspaces',
   manifest: workspacesManifest,
   meta: {
-    authority: ['superadmin', 'workspaces:read'],
     hideChildrenInMenu: true,
     platform: 'all',
-    plugin: 'identity',
-    requiresCloud: true,
+    plugin: 'operon',
   },
   name: 'WorkspacesRoot',
   redirectToDefault: false,

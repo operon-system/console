@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import type { WidgetPreferences } from '@operon/preferences';
-import type { PreferencesButtonPositionType, SelectOption } from '@operon/types';
+import type {
+  PreferencesButtonPositionType,
+  SelectOption,
+} from '@operon/types';
 
 import { computed } from 'vue';
 
@@ -95,14 +98,14 @@ function resolvePositionItems(key: string) {
 }
 
 function getPosition(key: string) {
-  const raw =
-    key === 'preferences'
-      ? preferences.app.preferencesButtonPosition
-      : key in WIDGET_POSITION_FIELD_MAP
-        ? (preferences.widget[
-            WIDGET_POSITION_FIELD_MAP[key as MappedWidgetKey]
-          ] as string)
-        : 'none';
+  let raw = 'none';
+  if (key === 'preferences') {
+    raw = preferences.app.preferencesButtonPosition;
+  } else if (key in WIDGET_POSITION_FIELD_MAP) {
+    raw = preferences.widget[
+      WIDGET_POSITION_FIELD_MAP[key as MappedWidgetKey]
+    ] as string;
+  }
   if (raw === 'header' || (key === 'preferences' && raw === 'auto')) {
     return 'header-right';
   }

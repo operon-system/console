@@ -13,14 +13,11 @@ import { VXE_DENSITY_SIZE_MAP } from '@operon/common-ui';
 
 import {
   CircleDot,
-  Cloud,
-  CloudUpload,
   Cookie,
   CopyPlus,
   Eye,
   HardDrive,
   Laptop,
-  LockOpen,
   Pencil,
   Play,
   Shield,
@@ -36,13 +33,8 @@ import { $t } from '../../locales';
 
 export type { BrowserRowCallbacks };
 
-export function resolveBrowserSource(
-  row: BrowserProfileRecord,
-): 'cloud' | 'local' {
-  if (row.source === 'cloud' || row.source === 'local') {
-    return row.source;
-  }
-  return row.workspaceId.startsWith('local-') ? 'local' : 'cloud';
+export function resolveBrowserSource(_row: BrowserProfileRecord): 'local' {
+  return 'local';
 }
 
 export function createBrowserToggleColumns(): VxeColumnToggleConfig[] {
@@ -75,11 +67,6 @@ export function createBrowserFilterFields(): TableFilterField[] {
           icon: HardDrive,
           label: $t('browsers.source_local'),
           value: 'local',
-        },
-        {
-          icon: Cloud,
-          label: $t('browsers.source_cloud'),
-          value: 'cloud',
         },
       ],
       title: $t('browsers.filter_source'),
@@ -163,22 +150,6 @@ export function createBrowserRowActionGroups(
       id: 'probe-proxy',
       label: $t('browsers.action_probe_proxy'),
       onSelect: () => actions.onProbeProxy(profile),
-    },
-    {
-      disabled: profile.isOnline || mutating,
-      hidden: profile.source !== 'cloud',
-      icon: CloudUpload,
-      id: 'sync-snapshot',
-      label: $t('browsers.action_sync_snapshot'),
-      onSelect: () => actions.onSyncSnapshot(profile),
-    },
-    {
-      disabled: mutating,
-      hidden: profile.source !== 'cloud',
-      icon: LockOpen,
-      id: 'force-unlock',
-      label: $t('browsers.action_force_unlock'),
-      onSelect: () => actions.onForceUnlock(profile),
     },
     {
       disabled: profile.isDefault || mutating,

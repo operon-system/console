@@ -91,7 +91,10 @@ async function handleImport() {
 
 async function handleCopy() {
   if (!content.value) return;
-  await copyToClipboard(content.value, $t('browsers.cookies_title', { name: props.profile?.name || '' }));
+  await copyToClipboard(
+    content.value,
+    $t('browsers.cookies_title', { name: props.profile?.name || '' }),
+  );
 }
 </script>
 

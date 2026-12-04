@@ -21,7 +21,9 @@ vi.mock('@operon/kernel', async (importOriginal) => {
         activeName: 'Local Workspace',
         activeSlug: 'local',
         isLoading: false,
-        items: [{ id: 'local-default', name: 'Local Workspace', slug: 'local' }],
+        items: [
+          { id: 'local-default', name: 'Local Workspace', slug: 'local' },
+        ],
       }),
     }),
   };
@@ -95,16 +97,17 @@ describe('browserFormSheet proxy sync', () => {
 
     // Wait for proxies fetch to mount pool combobox
     await vi.waitFor(() => {
-      const proxyInput = document.body.querySelector<HTMLInputElement>(
-        '#browser-proxy',
-      );
+      const proxyInput =
+        document.body.querySelector<HTMLInputElement>('#browser-proxy');
       expect(proxyInput).not.toBeNull();
     });
 
     // Typing a custom URI switches away from pool proxyId to __custom__
-    const proxyInput = document.body.querySelector<HTMLInputElement>(
-      '#browser-proxy',
-    )!;
+    const proxyInput =
+      document.body.querySelector<HTMLInputElement>('#browser-proxy');
+    if (!proxyInput) {
+      throw new Error('Expected #browser-proxy input');
+    }
     proxyInput.value = 'http://custom:8080';
     proxyInput.dispatchEvent(new Event('input', { bubbles: true }));
     await nextTick();

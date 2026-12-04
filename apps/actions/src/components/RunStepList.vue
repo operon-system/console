@@ -108,8 +108,7 @@ const preparedSteps = computed(() =>
     return {
       errorTrace,
       filteredLines,
-      hasFrames:
-        Boolean(errorTrace) && STACK_FRAME_LINE_RE.test(errorTrace),
+      hasFrames: Boolean(errorTrace) && STACK_FRAME_LINE_RE.test(errorTrace),
       outputText: filteredLines.map((line) => line.text).join('\n'),
       step,
     };
@@ -133,7 +132,13 @@ function visibleFilteredLines(
 <template>
   <div v-if="preparedSteps.length > 0" class="flex flex-col gap-3">
     <Task
-      v-for="{ step, filteredLines, outputText, errorTrace, hasFrames } in preparedSteps"
+      v-for="{
+        step,
+        filteredLines,
+        outputText,
+        errorTrace,
+        hasFrames,
+      } in preparedSteps"
       :key="step.name"
       :open="isStepOpen(step.name, step.status)"
       @update:open="(open) => setStepOpen(step.name, open)"
@@ -192,11 +197,7 @@ function visibleFilteredLines(
         <TaskContent class="px-4 pb-4">
           <Separator class="mb-3" />
           <div class="flex flex-col gap-3">
-            <StackTrace
-              v-if="errorTrace"
-              :trace="errorTrace"
-              default-open
-            >
+            <StackTrace v-if="errorTrace" :trace="errorTrace" default-open>
               <StackTraceHeader>
                 <StackTraceError>
                   <StackTraceErrorType />
@@ -259,9 +260,7 @@ function visibleFilteredLines(
                 v-if="searchMatcher || hasActiveFilter"
                 class="p-3 font-mono text-xs leading-5"
                 :class="[
-                  expandedTerminals[step.name]
-                    ? 'max-h-none'
-                    : 'max-h-[42rem]',
+                  expandedTerminals[step.name] ? 'max-h-none' : 'max-h-[42rem]',
                 ]"
               >
                 <div
@@ -327,9 +326,7 @@ function visibleFilteredLines(
                 v-else
                 class="p-3 font-mono text-xs leading-5"
                 :class="[
-                  expandedTerminals[step.name]
-                    ? 'max-h-none'
-                    : 'max-h-[42rem]',
+                  expandedTerminals[step.name] ? 'max-h-none' : 'max-h-[42rem]',
                 ]"
               />
             </Terminal>

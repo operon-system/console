@@ -680,7 +680,11 @@ async function submitForm(restartAfterSave = false) {
                   :disabled="probing || !proxy.trim()"
                   @click="handleProbeProxy"
                 >
-                  <Loader2 v-if="probing" data-icon="inline-start" class="animate-spin" />
+                  <Loader2
+                    v-if="probing"
+                    data-icon="inline-start"
+                    class="animate-spin"
+                  />
                   <Wifi v-else data-icon="inline-start" />
                   <span>{{ $t('browsers.test_proxy_btn') }}</span>
                 </Button>
@@ -769,7 +773,11 @@ async function submitForm(restartAfterSave = false) {
             class="h-8"
             :disabled="submitting || !name.trim()"
           >
-            <Loader2 v-if="submitting" data-icon="inline-start" class="animate-spin" />
+            <Loader2
+              v-if="submitting"
+              data-icon="inline-start"
+              class="animate-spin"
+            />
             <span>{{ $t('common.save') }}</span>
           </Button>
         </SheetFooter>

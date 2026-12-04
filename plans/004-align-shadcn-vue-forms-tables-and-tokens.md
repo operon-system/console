@@ -1,16 +1,8 @@
 # Plan 004: Align Screens with `shadcn-vue` Forms, Tables, Groups, Semantic Tokens, and Fix Proxy/Profile Bugs
 
-> **Executor instructions**: Follow this plan step by step. Run every
-> verification command and confirm the expected result before moving to the
-> next step. If anything in the "STOP conditions" section occurs, stop and
-> report — do not improvise. When done, update the status row for this plan
-> in `plans/README.md` — unless a reviewer dispatched you and told you they
-> maintain the index.
+> **Executor instructions**: Follow this plan step by step. Run every verification command and confirm the expected result before moving to the next step. If anything in the "STOP conditions" section occurs, stop and report — do not improvise. When done, update the status row for this plan in `plans/README.md` — unless a reviewer dispatched you and told you they maintain the index.
 >
-> **Drift check (run first)**: `git -C . diff --stat 2299bea..HEAD -- apps/browsers/src/components/browsers/browser-form-sheet.vue apps/browsers/src/components/browsers/trash-panel.vue apps/browsers/src/components/proxies/proxies-panel.vue apps/browsers/src/components/browsers/cookies-dialog.vue apps/browsers/src/components/browsers/browsers-table-row-actions.vue apps/workspaces/src/views/index.vue apps/workspaces/src/components/workspace-form-dialog.vue apps/tasks/src/tasks/components/tasks-table-toolbar.vue apps/tasks/src/tasks/components/tasks-table-row-actions.vue apps/shell/src/api/core/user.ts apps/shell/src/views/_core/profile/index.vue apps/shell/src/views/_core/authentication/desktop-bridge.vue apps/shell/src/views/_core/authentication/reset-password.vue`
-> If any in-scope file changed since this plan was written, compare the
-> "Current state" excerpts against the live code before proceeding; on a
-> mismatch, treat it as a STOP condition.
+> **Drift check (run first)**: `git -C . diff --stat 2299bea..HEAD -- apps/browsers/src/components/browsers/browser-form-sheet.vue apps/browsers/src/components/browsers/trash-panel.vue apps/browsers/src/components/proxies/proxies-panel.vue apps/browsers/src/components/browsers/cookies-dialog.vue apps/browsers/src/components/browsers/browsers-table-row-actions.vue apps/workspaces/src/views/index.vue apps/workspaces/src/components/workspace-form-dialog.vue apps/tasks/src/tasks/components/tasks-table-toolbar.vue apps/tasks/src/tasks/components/tasks-table-row-actions.vue apps/shell/src/api/core/user.ts apps/shell/src/views/_core/profile/index.vue apps/shell/src/views/_core/authentication/desktop-bridge.vue apps/shell/src/views/_core/authentication/reset-password.vue` If any in-scope file changed since this plan was written, compare the "Current state" excerpts against the live code before proceeding; on a mismatch, treat it as a STOP condition.
 
 ## Status
 
@@ -24,6 +16,7 @@
 ## Why this matters
 
 Even though `internal/tailwind-config/src/theme.css` (lines 178–230) already exposes semantic `destructive`, `success`, and `warning` palettes, and `@operon-core/shadcn-ui/components.json` targets `new-york-v4`, multiple domain and shell screens still violate `shadcn-vue` composition and form rules while introducing user-facing bugs:
+
 1. `BrowserFormSheet` lets `proxyId` (pool proxy) and `proxy` (custom URI) drift out of sync and submits conflicting values, while using `space-y-*`, raw amber callout `div`s instead of `<Alert>`, raw `div > Label + Input`, and ungrouped `<SelectItem>` lists.
 2. `TrashPanel` and `ProxiesPanel` render raw HTML `<table>` elements instead of `<Table>`, and multiple `<SelectContent>` / `<DropdownMenuContent>` blocks omit `<SelectGroup>` / `<DropdownMenuGroup>`.
 3. `ProfileView` casts `getCurrentUser()` `as any` to read missing `bio`/`email` fields (rendering blank email and overwriting `username` with `'admin'` on save), `WorkspacesView` uses `div.relative` instead of `<InputGroup>` and `<Button>` loops instead of `<ToggleGroup>`, and `ResetPasswordView` omits loading spinner and upfront token check.
@@ -53,7 +46,7 @@ Even though `internal/tailwind-config/src/theme.css` (lines 178–230) already e
 ## Commands you will need
 
 | Purpose | Command | Expected on success |
-|---|---|---|
+| --- | --- | --- |
 | Typecheck | `pnpm run check:type` | exit 0 |
 | Lint + Stylelint | `pnpm run lint` | exit 0 |
 | Architecture & i18n | `pnpm run check:architecture && pnpm run check:circular && pnpm run check:i18n` | exit 0 |
@@ -62,6 +55,7 @@ Even though `internal/tailwind-config/src/theme.css` (lines 178–230) already e
 ## Scope
 
 **In scope** (the only files you may modify):
+
 - `apps/browsers/src/components/browsers/browser-form-sheet.vue`
 - `apps/browsers/src/components/browsers/trash-panel.vue`
 - `apps/browsers/src/components/proxies/proxies-panel.vue`
@@ -79,6 +73,7 @@ Even though `internal/tailwind-config/src/theme.css` (lines 178–230) already e
 - `apps/shell/src/views/_core/authentication/reset-password.vue`
 
 **Out of scope** (do NOT touch):
+
 - `packages/@core/ui-kit/shadcn-ui/` primitives (keep UI library untouched).
 - `apps/shell/src/adapter/component/index.ts` `FallbackComponent` migration across `form-ui` (separate large migration; keep auth `Login`/`ForgetPassword` schema API intact here).
 - `apps/actions/` views (covered in Plan 005).

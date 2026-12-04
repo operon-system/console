@@ -69,11 +69,14 @@ async function handleConfirmDelete() {
 
   validationError.value = '';
   const targetId = props.target.id;
-  const result = await execute(() => workspacesStore.deleteWorkspace(targetId), {
-    errorFallback: $t('workspaces.workspace_delete_failed'),
-    showErrorToast: false,
-    tracking: { action: 'deleteWorkspace', view: 'WorkspaceDeleteDialog' },
-  });
+  const result = await execute(
+    () => workspacesStore.deleteWorkspace(targetId),
+    {
+      errorFallback: $t('workspaces.workspace_delete_failed'),
+      showErrorToast: false,
+      tracking: { action: 'deleteWorkspace', view: 'WorkspaceDeleteDialog' },
+    },
+  );
   if (result.ok) {
     open.value = false;
     emit('deleted', targetId);

@@ -51,6 +51,18 @@ interface KpiCardItem {
   valueTestId?: string;
 }
 
+const STATUS_BADGE_CLASS_MAP: Record<string, string> = {
+  degraded: 'shrink-0 text-warning',
+  healthy: 'shrink-0 text-success',
+  ready: 'shrink-0 text-success',
+  standby: 'shrink-0 text-warning',
+};
+
+const STATUS_ICON_WRAPPER_CLASS_MAP: Record<string, string> = {
+  degraded: 'bg-warning/10 text-warning',
+  healthy: 'bg-success/10 text-success',
+};
+
 const {
   analyticsData,
   corePluginPercent,
@@ -95,11 +107,7 @@ const kpiCards = computed<KpiCardItem[]>(() => {
     },
     {
       badgeClass:
-        daemon.status === 'ready'
-          ? 'shrink-0 text-success'
-          : daemon.status === 'standby'
-            ? 'shrink-0 text-warning'
-            : 'shrink-0 text-destructive',
+        STATUS_BADGE_CLASS_MAP[daemon.status] ?? 'shrink-0 text-destructive',
       badgeText: daemon.status,
       badgeVariant: 'secondary',
       cardTestId: 'kpi-card-daemon',
@@ -113,21 +121,14 @@ const kpiCards = computed<KpiCardItem[]>(() => {
     },
     {
       badgeClass:
-        system.status === 'healthy'
-          ? 'shrink-0 text-success'
-          : system.status === 'degraded'
-            ? 'shrink-0 text-warning'
-            : 'shrink-0 text-destructive',
+        STATUS_BADGE_CLASS_MAP[system.status] ?? 'shrink-0 text-destructive',
       badgeText: system.status,
       badgeVariant: 'secondary',
       cardTestId: 'kpi-card-latency',
       icon: Activity,
       iconWrapperClass:
-        system.status === 'healthy'
-          ? 'bg-success/10 text-success'
-          : system.status === 'degraded'
-            ? 'bg-warning/10 text-warning'
-            : 'bg-destructive/10 text-destructive',
+        STATUS_ICON_WRAPPER_CLASS_MAP[system.status] ??
+        'bg-destructive/10 text-destructive',
       label: $t('page.analytics.metric_latency'),
       value: `${system.latencyMs}ms`,
     },

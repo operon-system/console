@@ -11,7 +11,6 @@ function createMockApi(
   return {
     daemonPort: 8765,
     localDaemonFetch: fetchImpl,
-    supabaseRequest: vi.fn(),
   };
 }
 

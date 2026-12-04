@@ -2,8 +2,6 @@ import type { SystemPluginStatus } from '@operon/constants';
 
 import { CANONICAL_PLUGIN_IDS, SYSTEM_PLUGIN_STATUS } from '@operon/constants';
 
-import { supabaseRequest } from './supabase-client';
-
 export interface SystemPlugin {
   dependencies?: string[];
   description: null | string;
@@ -30,7 +28,7 @@ export function isCorePlugin(id: string): boolean {
 }
 
 /**
- * Maps raw public.system_plugins record to typed SystemPlugin.
+ * Maps raw plugin metadata record to typed SystemPlugin.
  */
 export function mapRawPlugin(raw: Record<string, unknown>): SystemPlugin {
   const pluginId = String(raw.id ?? '');
@@ -58,12 +56,21 @@ export function mapRawPlugin(raw: Record<string, unknown>): SystemPlugin {
 }
 
 /**
- * Fetches platform system plugins from public.system_plugins (used for Analytics KPIs).
+ * Returns local Phase 1 core plugins without hitting remote endpoints.
  */
 export async function listSystemPlugins(): Promise<SystemPlugin[]> {
-  const data = await supabaseRequest<Record<string, unknown>[]>(
-    '/rest/v1/system_plugins?select=*&order=installed_at.asc',
-  );
-  if (!Array.isArray(data)) return [];
-  return data.map((row) => mapRawPlugin(row));
+  return [
+    mapRawPlugin({
+      description: 'Core local daemon & browser sandbox engine',
+      id: 'operon',
+      name: 'Operon Core',
+      version: '1.0.0',
+    }),
+    mapRawPlugin({
+      description: 'Device-local AES-256-GCM secret & credential store',
+      id: 'vault',
+      name: 'Local Vault',
+      version: '1.0.0',
+    }),
+  ];
 }

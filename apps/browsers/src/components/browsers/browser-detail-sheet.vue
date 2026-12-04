@@ -38,8 +38,7 @@ const schema = createBrowserDetailSchema({
   onClone: async (profile) => {
     await executeAction(() => store.cloneProfile(profile.id), {
       errorFallback: $t('browsers.browser_action_failed'),
-      success: (cloned) =>
-        $t('browsers.cloned_success', { name: cloned.name }),
+      success: (cloned) => $t('browsers.cloned_success', { name: cloned.name }),
       tracking: { action: 'cloneProfile', view: 'BrowserDetailSheet' },
     });
   },

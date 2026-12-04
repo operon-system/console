@@ -215,32 +215,36 @@ describe('useBrowsersStore', () => {
     await store.fetchBrowsers();
     mockFetch.mockClear();
 
+    const firstBrowser = sampleBrowsers[0];
+    const secondBrowser = sampleBrowsers[1];
+    if (!firstBrowser || !secondBrowser) {
+      throw new Error('Missing sampleBrowsers fixtures');
+    }
+
     const offlineProfiles = [
-      sampleBrowsers[0]!,
-      { ...sampleBrowsers[0]!, id: 'prf_3', isOnline: false },
+      firstBrowser,
+      { ...firstBrowser, id: 'prf_3', isOnline: false },
     ];
     mockFetch.mockResolvedValue([]);
     const launchRes = await store.batchLaunchSelected(offlineProfiles);
 
     expect(launchRes).toEqual({ started: 2, total: 2 });
     const listCallsAfterLaunch = mockFetch.mock.calls.filter(
-      ([url]) =>
-        typeof url === 'string' && url.startsWith('/api/v1/browsers?'),
+      ([url]) => typeof url === 'string' && url.startsWith('/api/v1/browsers?'),
     );
     expect(listCallsAfterLaunch).toHaveLength(1);
 
     mockFetch.mockClear();
     const runningProfiles = [
-      sampleBrowsers[1]!,
-      { ...sampleBrowsers[1]!, id: 'prf_4', isOnline: true },
+      secondBrowser,
+      { ...secondBrowser, id: 'prf_4', isOnline: true },
     ];
     mockFetch.mockResolvedValue([]);
     const stopRes = await store.batchStopSelected(runningProfiles);
 
     expect(stopRes).toEqual({ stopped: 2, total: 2 });
     const listCallsAfterStop = mockFetch.mock.calls.filter(
-      ([url]) =>
-        typeof url === 'string' && url.startsWith('/api/v1/browsers?'),
+      ([url]) => typeof url === 'string' && url.startsWith('/api/v1/browsers?'),
     );
     expect(listCallsAfterStop).toHaveLength(1);
   });

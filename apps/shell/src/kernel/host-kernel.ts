@@ -1,9 +1,6 @@
 import type { Router } from 'vue-router';
 
-import type {
-  KernelContext,
-  KernelWorkspaceRecord,
-} from '@operon/kernel';
+import type { KernelContext, KernelWorkspaceRecord } from '@operon/kernel';
 
 import type { Workspace } from '#/api/core/workspace';
 
@@ -14,7 +11,7 @@ import { useAccessStore, useUserStore } from '@operon/stores';
 
 import { toast } from '@operon-core/shadcn-ui';
 
-import { getActiveWorkspaceId, hasCloudAuth, supabaseRequest } from '#/api';
+import { getActiveWorkspaceId } from '#/api';
 import { useNotificationStore } from '#/store/notification';
 import { useWorkspaceStore } from '#/store/workspace';
 
@@ -37,7 +34,7 @@ export function createHostKernel(router?: Router): KernelContext {
       return accessStore.accessToken || null;
     },
     get hasCloudAuth() {
-      return hasCloudAuth();
+      return false;
     },
     get isSuperadmin() {
       return userStore.userRoles?.includes('superadmin') ?? false;
@@ -68,7 +65,6 @@ export function createHostKernel(router?: Router): KernelContext {
       endpoint: string,
       options?: Parameters<KernelContext['api']['localDaemonFetch']>[1],
     ) => localDaemonFetch<T>(endpoint, options, daemonPort),
-    supabaseRequest,
   };
 
   const events = {
@@ -99,9 +95,6 @@ export function createHostKernel(router?: Router): KernelContext {
           break;
         }
       }
-    },
-    openLoginModal: () => {
-      accessStore.setLoginExpired(true);
     },
   };
 

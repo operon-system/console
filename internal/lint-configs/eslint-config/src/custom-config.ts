@@ -124,50 +124,45 @@ const customConfig: Linter.Config[] = [
       ],
     },
   },
-  ...[
-    'actions',
-    'browsers',
-    'chat',
-    'system',
-    'tasks',
-    'workspaces',
-  ].map((app): Linter.Config => ({
-    files: [`apps/${app}/**/*`],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            {
-              group: ['#/api/*', '#/layouts/*', '#/locales/*', '#/stores/*'],
-              message: 'Use the public module entry point.',
-            },
-            {
-              group: [
-                'shell',
-                'actions',
-                'browsers',
-                'chat',
-                'system',
-                'tasks',
-                'workspaces',
-              ].flatMap((target) =>
-                target === app
-                  ? []
-                  : [
-                      `@operon/${target}`,
-                      `@operon/${target}/**`,
-                      `**/${target}/**`,
-                    ],
-              ),
-              message:
-                'Business applications communicate through @operon/kernel; cross-app imports are forbidden.',
-            },
-          ],
-        },
-      ],
-    },
-  })),
+  ...['actions', 'browsers', 'chat', 'system', 'tasks', 'workspaces'].map(
+    (app): Linter.Config => ({
+      files: [`apps/${app}/**/*`],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          {
+            patterns: [
+              {
+                group: ['#/api/*', '#/layouts/*', '#/locales/*', '#/stores/*'],
+                message: 'Use the public module entry point.',
+              },
+              {
+                group: [
+                  'shell',
+                  'actions',
+                  'browsers',
+                  'chat',
+                  'system',
+                  'tasks',
+                  'workspaces',
+                ].flatMap((target) =>
+                  target === app
+                    ? []
+                    : [
+                        `@operon/${target}`,
+                        `@operon/${target}/**`,
+                        `**/${target}/**`,
+                      ],
+                ),
+                message:
+                  'Business applications communicate through @operon/kernel; cross-app imports are forbidden.',
+              },
+            ],
+          },
+        ],
+      },
+    }),
+  ),
   {
     files: ['packages/effects/**/*', 'packages/kernel/**/*'],
     rules: {

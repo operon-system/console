@@ -19,39 +19,6 @@ import { filterRoutesByPlugins } from './plugin-gate';
 
 const forbiddenComponent = () => import('#/views/_core/fallback/forbidden.vue');
 
-function filterRoutesByCloudAuth(
-  routes: RouteRecordRaw[],
-  isAuthenticated: boolean,
-): RouteRecordRaw[] {
-  if (isAuthenticated) {
-    return routes;
-  }
-  return routes
-    .filter(
-      (route) =>
-        !(route.meta as undefined | { requiresCloud?: boolean })?.requiresCloud,
-    )
-    .map((route) => {
-      if (Array.isArray(route.children) && route.children.length > 0) {
-        const filteredChildren = filterRoutesByCloudAuth(
-          route.children,
-          isAuthenticated,
-        );
-        return {
-          ...route,
-          children: filteredChildren,
-        };
-      }
-      return route;
-    })
-    .filter(
-      (route) =>
-        !Array.isArray(route.children) ||
-        route.children.length > 0 ||
-        Boolean(route.component),
-    );
-}
-
 async function generateAccess(options: GenerateMenuAndRoutesOptions) {
   const pageMap: ComponentRecordType = import.meta.glob('../views/**/*.vue');
 
@@ -61,23 +28,7 @@ async function generateAccess(options: GenerateMenuAndRoutesOptions) {
   };
 
   const platform = getPlatform();
-  const accessStore = useAccessStore();
-  const isAuthenticated = Boolean(accessStore.accessToken);
-
-  // Canonical plugins: both Desktop and Web operate with daemon; always include operon + vault
-  let installedPlugins: string[] = ['identity', 'operon', 'vault'];
-
-  try {
-    const fetched = await listInstalledPlugins();
-    if (fetched && fetched.length > 0) {
-      installedPlugins = [...new Set([...installedPlugins, ...fetched])];
-    }
-  } catch (error) {
-    console.warn(
-      `Failed to load installed plugins from cloud, defaulting to [${installedPlugins.join(', ')}]:`,
-      error,
-    );
-  }
+  const installedPlugins = await listInstalledPlugins();
 
   // 1. Filter route tree by active platform (desktop vs web)
   const platformFilteredRoutes = filterRoutesByPlatform(
@@ -85,31 +36,23 @@ async function generateAccess(options: GenerateMenuAndRoutesOptions) {
     platform,
   );
 
-  // 2. Filter out cloud-only routes when unauthenticated (both platforms)
-  const authFilteredRoutes = filterRoutesByCloudAuth(
-    platformFilteredRoutes,
-    isAuthenticated,
-  );
-
-  // 3. Filter remaining routes by installed plugins
+  // 2. Filter remaining routes by installed local plugins
   const filteredRoutes = filterRoutesByPlugins(
-    authFilteredRoutes,
+    platformFilteredRoutes,
     installedPlugins,
   );
 
   return await generateAccessible(preferences.app.accessMode, {
     ...options,
     routes: filteredRoutes,
-    // Specify component for unauthorized access (403 Forbidden)
     forbiddenComponent,
-    // Fallback layout when route.meta.menuVisibleWithForbidden = true
     layoutMap,
     pageMap,
   });
 }
 
 /**
- * Initialize a local-first operator session and register accessible routes/menus.
+ * Initialize the local-first operator session and register accessible routes/menus.
  */
 async function bootstrapLocalOperatorSession(
   router: Router,
@@ -130,7 +73,7 @@ async function bootstrapLocalOperatorSession(
   }
 
   const { accessibleMenus, accessibleRoutes } = await generateAccess({
-    roles: ['local_operator'],
+    roles: userStore.userInfo?.roles ?? ['local_operator'],
     router,
     routes,
   });

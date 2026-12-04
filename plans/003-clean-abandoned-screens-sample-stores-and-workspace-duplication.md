@@ -1,16 +1,8 @@
 # Plan 003: Fix Standalone Workspace Store, Deduplicate Workspace Detail Modals, and Clean Up Sample/Abandoned Screens
 
-> **Executor instructions**: Follow this plan step by step. Run every
-> verification command and confirm the expected result before moving to the
-> next step. If anything in the "STOP conditions" section occurs, stop and
-> report — do not improvise. When done, update the status row for this plan
-> in `plans/README.md` — unless a reviewer dispatched you and told you they
-> maintain the index.
+> **Executor instructions**: Follow this plan step by step. Run every verification command and confirm the expected result before moving to the next step. If anything in the "STOP conditions" section occurs, stop and report — do not improvise. When done, update the status row for this plan in `plans/README.md` — unless a reviewer dispatched you and told you they maintain the index.
 >
-> **Drift check (run first)**: `git -C . diff --stat 2299bea..HEAD -- apps/workspaces apps/system apps/tasks/src/stores/sample.ts apps/tasks/src/views/index.vue apps/shell/src/views/_core/fallback apps/shell/src/views/_core/authentication/register.vue apps/shell/src/router/routes/core.ts`
-> If any in-scope file changed since this plan was written, compare the
-> "Current state" excerpts against the live code before proceeding; on a
-> mismatch, treat it as a STOP condition.
+> **Drift check (run first)**: `git -C . diff --stat 2299bea..HEAD -- apps/workspaces apps/system apps/tasks/src/stores/sample.ts apps/tasks/src/views/index.vue apps/shell/src/views/_core/fallback apps/shell/src/views/_core/authentication/register.vue apps/shell/src/router/routes/core.ts` If any in-scope file changed since this plan was written, compare the "Current state" excerpts against the live code before proceeding; on a mismatch, treat it as a STOP condition.
 
 ## Status
 
@@ -24,6 +16,7 @@
 ## Why this matters
 
 Several screens in `./console` currently ship sample data, dead directories, or broken standalone mutations:
+
 1. `@operon/workspaces` standalone mode mutates an unread `standaloneFallback` array while always reading `kernel.workspace.items`, breaking create/update/delete, and `workspaces/src/views/detail.vue` duplicates edit/delete dialogs inline with missing `plan`/`status`/`toSlug()` validation.
 2. Abandoned `apps/tenants/` still sits under `pnpm-workspace.yaml`'s `apps/*` glob with stale `node_modules` and empty `src/` folders.
 3. `apps/tasks/src/stores/sample.ts` preloads 100 faker rows in production and silently mutates them on `catch(() => {})` when the daemon is offline instead of displaying an offline error state.
@@ -40,11 +33,9 @@ Several screens in `./console` currently ship sample data, dead directories, or 
   );
   ```
   `packages/kernel/src/mock.ts:76-100` pre-populates `workspace.items` with 1 item (`local-default`) without defining `createWorkspace`/`updateWorkspace`/`deleteWorkspace`. Thus `createWorkspace`/`updateWorkspace`/`deleteWorkspace` in `workspaces.ts` mutate `standaloneFallback.value` (empty!), while `workspaces` keeps reading `kernel.workspace.items`.
-- **Workspace detail modal duplication (`apps/workspaces/src/views/detail.vue:56-128,246-310`)**:
-  Inline `<Dialog v-model:open="editOpen">` and `<AlertDialog v-model:open="deleteOpen">` duplicate `workspace-form-dialog.vue` and `workspace-delete-dialog.vue` (used at `apps/workspaces/src/views/index.vue:378-380`), while dropping `plan`, `status`, `toSlug()`, and 2-char validation. Also `workspace-form-dialog.vue:201` hardcodes `Archived` instead of `$t('workspaces.status_archived')`.
+- **Workspace detail modal duplication (`apps/workspaces/src/views/detail.vue:56-128,246-310`)**: Inline `<Dialog v-model:open="editOpen">` and `<AlertDialog v-model:open="deleteOpen">` duplicate `workspace-form-dialog.vue` and `workspace-delete-dialog.vue` (used at `apps/workspaces/src/views/index.vue:378-380`), while dropping `plan`, `status`, `toSlug()`, and 2-char validation. Also `workspace-form-dialog.vue:201` hardcodes `Archived` instead of `$t('workspaces.status_archived')`.
 - **Abandoned `apps/tenants/`**: exists on disk (`apps/tenants/{.turbo,node_modules,src/{locales,stores,views}}`) with no `package.json`, matching `pnpm-workspace.yaml:11` (`apps/*`).
-- **`apps/tasks/src/stores/sample.ts` (line 83) + `apps/tasks/src/views/index.vue` (lines 100–102, 200–205)**:
-  `const tasks = ref<Task[]>(hydrateSeedTasks());` loads 100 rows from `tasks.json`. `views/index.vue` calls `syncFromDaemon().catch(() => {})` on mount and in `handleReset` (emitting `$t('tasks.toast_reset_synced')` even if it failed).
+- **`apps/tasks/src/stores/sample.ts` (line 83) + `apps/tasks/src/views/index.vue` (lines 100–102, 200–205)**: `const tasks = ref<Task[]>(hydrateSeedTasks());` loads 100 rows from `tasks.json`. `views/index.vue` calls `syncFromDaemon().catch(() => {})` on mount and in `handleReset` (emitting `$t('tasks.toast_reset_synced')` even if it failed).
 - **`apps/system`**: `views/index.vue:68-71` states `"Development preview: users, roles, plugins and audit data below are samples."` with hardcoded placeholder buttons/cards; `stores/sample.ts:9-29` (`useSystemSampleStore`) has 0 importers.
 - **`apps/shell` dead fallback/register screens**:
   - `views/_core/authentication/register.vue:75,88-90` has `href: ''` and `handleSubmit(value) { void value; }`, while `login.vue:132` passes `:show-register="false"`.
@@ -53,7 +44,7 @@ Several screens in `./console` currently ship sample data, dead directories, or 
 ## Commands you will need
 
 | Purpose | Command | Expected on success |
-|---|---|---|
+| --- | --- | --- |
 | Typecheck | `pnpm run check:type` | exit 0 |
 | I18n integrity | `pnpm run check:i18n` | exit 0, 100% key parity |
 | Architecture & circular | `pnpm run check:architecture && pnpm run check:circular` | exit 0 |
@@ -63,6 +54,7 @@ Several screens in `./console` currently ship sample data, dead directories, or 
 ## Scope
 
 **In scope** (the only files you may create/modify/delete):
+
 - `apps/workspaces/src/stores/workspaces.ts`
 - `apps/workspaces/src/stores/__tests__/workspaces.test.ts` (create)
 - `apps/workspaces/src/views/detail.vue`
@@ -80,6 +72,7 @@ Several screens in `./console` currently ship sample data, dead directories, or 
 - `apps/shell/src/views/_core/fallback/{coming-soon,internal-error,offline}.vue` (delete if 0 imports) + `{forbidden,not-found}.vue` (`defineOptions` rename)
 
 **Out of scope** (do NOT touch):
+
 - `apps/workspaces/src/components/workspace-form-dialog.vue` full conversion to `FieldGroup`/`ToggleGroup` (covered in Plan 004).
 - `apps/shell/src/views/dashboard/analytics/*` (flag product decision before deleting `/dashboard/analytics`; keep out of this cleanup).
 - Adding Supabase IAM RPC backends to `apps/system` (do NOT invent backend endpoints — keep `@operon/system` honestly scoped as a coming-soon IAM placeholder reusing `Fallback` / `Empty`).

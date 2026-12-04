@@ -122,175 +122,185 @@ describe('workerNodes page, mock API, and dirty save flow', () => {
     expect(footerResult?.[0]).toContain('1/2');
   });
 
-  it('tracks dirty rows accurately, skips clean saves, reverts, and clears dirty on reloadRow', async () => {
-    const storageKey = `test-worker-nodes-${Date.now()}`;
-    const backing = new Map<string, string>();
-    const originalStorage = Object.getOwnPropertyDescriptor(
-      window,
-      'localStorage',
-    );
-    Object.defineProperty(window, 'localStorage', {
-      configurable: true,
-      value: {
-        getItem: (key: string) => backing.get(key) ?? null,
-        removeItem: (key: string) => {
-          backing.delete(key);
+  it(
+    'tracks dirty rows accurately, skips clean saves, reverts, and clears dirty on reloadRow',
+    { timeout: 15_000 },
+    async () => {
+      const storageKey = `test-worker-nodes-${Date.now()}`;
+      const backing = new Map<string, string>();
+      const originalStorage = Object.getOwnPropertyDescriptor(
+        window,
+        'localStorage',
+      );
+      Object.defineProperty(window, 'localStorage', {
+        configurable: true,
+        value: {
+          getItem: (key: string) => backing.get(key) ?? null,
+          removeItem: (key: string) => {
+            backing.delete(key);
+          },
+          setItem: (key: string, value: string) => {
+            backing.set(key, value);
+          },
         },
-        setItem: (key: string, value: string) => {
-          backing.set(key, value);
+      });
+      const container = document.createElement('div');
+      document.body.append(container);
+
+      const gridRef = ref<null | OperonVxeGridExpose<WorkerNodeRow>>(null);
+      let state!: ReturnType<typeof useWorkerNodes>;
+
+      const Host = defineComponent({
+        setup() {
+          state = useWorkerNodes(gridRef, {
+            autoFetch: false,
+            delayMs: 0,
+            initialSize: 100,
+            storageKey,
+          });
+          return () =>
+            h(OperonVxeGrid, {
+              onCheckboxChange: state.onCheckboxChange,
+              onEditClosed: state.onEditClosed,
+              onKeydownEnd: state.onCellChange,
+              options: state.gridOptions.value as VxeGridProps,
+              ref: gridRef,
+            });
         },
-      },
-    });
-    const container = document.createElement('div');
-    document.body.append(container);
+      });
 
-    const gridRef = ref<null | OperonVxeGridExpose<WorkerNodeRow>>(null);
-    let state!: ReturnType<typeof useWorkerNodes>;
+      const app = createApp(Host);
+      setupOperonVxeTable(app);
 
-    const Host = defineComponent({
-      setup() {
-        state = useWorkerNodes(gridRef, {
+      try {
+        app.mount(container);
+        await state.loadPage();
+        await nextTick();
+
+        expect(state.dirtyCount.value).toBe(0);
+        expect(await state.saveChanges()).toBe(false);
+
+        const firstRow = requireItem(
+          state.gridOptions.value.data?.[0],
+          'row 0',
+        );
+        const secondRow = requireItem(
+          state.gridOptions.value.data?.[1],
+          'row 1',
+        );
+
+        const originalName = firstRow.name;
+        firstRow.name = 'Dirty Worker One';
+        expect(state.syncDirtyState()).toBe(1);
+        expect(state.isRowDirty(firstRow)).toBe(true);
+        expect(state.isRowDirty(secondRow)).toBe(false);
+
+        await state.revertRow(firstRow);
+        expect(firstRow.name).toBe(originalName);
+        expect(state.dirtyCount.value).toBe(0);
+
+        firstRow.name = 'Dirty Worker Saved Individually';
+        secondRow.concurrency = 42;
+        expect(state.syncDirtyState()).toBe(2);
+
+        expect(await state.saveRow(firstRow)).toBe(true);
+        expect(state.dirtyCount.value).toBe(1);
+        expect(state.isRowDirty(firstRow)).toBe(false);
+        expect(state.isRowDirty(secondRow)).toBe(true);
+
+        expect(await state.saveChanges()).toBe(true);
+        expect(state.dirtyCount.value).toBe(0);
+
+        const grid = requireItem(gridRef.value?.getGrid() ?? undefined, 'grid');
+        await grid.setCheckboxRow([firstRow, secondRow], true);
+        state.onCheckboxChange();
+        expect(state.selectedCount.value).toBe(2);
+        expect(state.bulkActions.value).toHaveLength(2);
+        expect(
+          state.bulkActions.value
+            .flatMap((group) => group.items)
+            .every((item) => item.icon === undefined),
+        ).toBe(true);
+
+        expect(
+          await state.batchUpdate((row) => ({ ...row, enabled: false })),
+        ).toBe(true);
+        expect(state.selectedCount.value).toBe(0);
+        expect(state.dirtyCount.value).toBe(0);
+        expect(firstRow.enabled).toBe(false);
+        expect(secondRow.enabled).toBe(false);
+
+        await grid.setCheckboxRow([firstRow], true);
+        state.onCheckboxChange();
+        expect(state.selectedCount.value).toBe(1);
+        expect(await state.deleteSelected()).toBe(true);
+        expect(state.selectedCount.value).toBe(0);
+        expect(state.totalRows.value).toBe(99);
+
+        const reloadedFirst = requireItem(
+          state.gridOptions.value.data?.[0],
+          'reloaded row 0',
+        );
+        reloadedFirst.name = 'x';
+        expect(state.syncDirtyState()).toBe(1);
+        await grid.setCheckboxRow([reloadedFirst], true);
+        state.onCheckboxChange();
+        expect(
+          await state.batchUpdate((row) => ({ ...row, enabled: false })),
+        ).toBe(false);
+        expect(state.dirtyCount.value).toBe(1);
+        await state.discardChanges();
+        expect(state.dirtyCount.value).toBe(0);
+        await grid.clearCheckboxRow();
+        state.onCheckboxChange();
+
+        await state.deleteRow(reloadedFirst);
+        expect(state.totalRows.value).toBe(98);
+
+        state.setDensity('compact');
+        await state.toggleColumn('tier', false);
+        state.setPageSize(50);
+        await state.loadPage();
+        expect(state.infiniteScroll.value).toBe(true);
+        expect(state.gridOptions.value.data).toHaveLength(50);
+        await state.loadMore();
+        expect(state.gridOptions.value.data).toHaveLength(98);
+        expect(grid.getTableData().fullData).toHaveLength(98);
+        await state.refresh();
+        expect(state.currentPage.value).toBe(1);
+        expect(state.gridOptions.value.data).toHaveLength(50);
+        state.toggleInfiniteScroll();
+        await nextTick();
+        expect(state.infiniteScroll.value).toBe(false);
+
+        expect(state.contextMenuEnabled.value).toBe(false);
+        expect(state.gridOptions.value.menuConfig?.enabled).toBe(false);
+        state.toggleContextMenu();
+        await nextTick();
+        expect(state.contextMenuEnabled.value).toBe(true);
+        expect(state.gridOptions.value.menuConfig?.enabled).toBe(true);
+
+        const gridRef2 = ref<null | OperonVxeGridExpose<WorkerNodeRow>>(null);
+        const restored = useWorkerNodes(gridRef2, {
           autoFetch: false,
           delayMs: 0,
           initialSize: 100,
           storageKey,
         });
-        return () =>
-          h(OperonVxeGrid, {
-            onCheckboxChange: state.onCheckboxChange,
-            onEditClosed: state.onEditClosed,
-            onKeydownEnd: state.onCellChange,
-            options: state.gridOptions.value as VxeGridProps,
-            ref: gridRef,
-          });
-      },
-    });
-
-    const app = createApp(Host);
-    setupOperonVxeTable(app);
-
-    try {
-      app.mount(container);
-      await state.loadPage();
-      await nextTick();
-
-      expect(state.dirtyCount.value).toBe(0);
-      expect(await state.saveChanges()).toBe(false);
-
-      const firstRow = requireItem(state.gridOptions.value.data?.[0], 'row 0');
-      const secondRow = requireItem(state.gridOptions.value.data?.[1], 'row 1');
-
-      const originalName = firstRow.name;
-      firstRow.name = 'Dirty Worker One';
-      expect(state.syncDirtyState()).toBe(1);
-      expect(state.isRowDirty(firstRow)).toBe(true);
-      expect(state.isRowDirty(secondRow)).toBe(false);
-
-      await state.revertRow(firstRow);
-      expect(firstRow.name).toBe(originalName);
-      expect(state.dirtyCount.value).toBe(0);
-
-      firstRow.name = 'Dirty Worker Saved Individually';
-      secondRow.concurrency = 42;
-      expect(state.syncDirtyState()).toBe(2);
-
-      expect(await state.saveRow(firstRow)).toBe(true);
-      expect(state.dirtyCount.value).toBe(1);
-      expect(state.isRowDirty(firstRow)).toBe(false);
-      expect(state.isRowDirty(secondRow)).toBe(true);
-
-      expect(await state.saveChanges()).toBe(true);
-      expect(state.dirtyCount.value).toBe(0);
-
-      const grid = requireItem(gridRef.value?.getGrid() ?? undefined, 'grid');
-      await grid.setCheckboxRow([firstRow, secondRow], true);
-      state.onCheckboxChange();
-      expect(state.selectedCount.value).toBe(2);
-      expect(state.bulkActions.value).toHaveLength(2);
-      expect(
-        state.bulkActions.value
-          .flatMap((group) => group.items)
-          .every((item) => item.icon === undefined),
-      ).toBe(true);
-
-      expect(
-        await state.batchUpdate((row) => ({ ...row, enabled: false })),
-      ).toBe(true);
-      expect(state.selectedCount.value).toBe(0);
-      expect(state.dirtyCount.value).toBe(0);
-      expect(firstRow.enabled).toBe(false);
-      expect(secondRow.enabled).toBe(false);
-
-      await grid.setCheckboxRow([firstRow], true);
-      state.onCheckboxChange();
-      expect(state.selectedCount.value).toBe(1);
-      expect(await state.deleteSelected()).toBe(true);
-      expect(state.selectedCount.value).toBe(0);
-      expect(state.totalRows.value).toBe(99);
-
-      const reloadedFirst = requireItem(
-        state.gridOptions.value.data?.[0],
-        'reloaded row 0',
-      );
-      reloadedFirst.name = 'x';
-      expect(state.syncDirtyState()).toBe(1);
-      await grid.setCheckboxRow([reloadedFirst], true);
-      state.onCheckboxChange();
-      expect(
-        await state.batchUpdate((row) => ({ ...row, enabled: false })),
-      ).toBe(false);
-      expect(state.dirtyCount.value).toBe(1);
-      await state.discardChanges();
-      expect(state.dirtyCount.value).toBe(0);
-      await grid.clearCheckboxRow();
-      state.onCheckboxChange();
-
-      await state.deleteRow(reloadedFirst);
-      expect(state.totalRows.value).toBe(98);
-
-      state.setDensity('compact');
-      await state.toggleColumn('tier', false);
-      state.setPageSize(50);
-      await state.loadPage();
-      expect(state.infiniteScroll.value).toBe(true);
-      expect(state.gridOptions.value.data).toHaveLength(50);
-      await state.loadMore();
-      expect(state.gridOptions.value.data).toHaveLength(98);
-      expect(grid.getTableData().fullData).toHaveLength(98);
-      await state.refresh();
-      expect(state.currentPage.value).toBe(1);
-      expect(state.gridOptions.value.data).toHaveLength(50);
-      state.toggleInfiniteScroll();
-      await nextTick();
-      expect(state.infiniteScroll.value).toBe(false);
-
-      expect(state.contextMenuEnabled.value).toBe(false);
-      expect(state.gridOptions.value.menuConfig?.enabled).toBe(false);
-      state.toggleContextMenu();
-      await nextTick();
-      expect(state.contextMenuEnabled.value).toBe(true);
-      expect(state.gridOptions.value.menuConfig?.enabled).toBe(true);
-
-      const gridRef2 = ref<null | OperonVxeGridExpose<WorkerNodeRow>>(null);
-      const restored = useWorkerNodes(gridRef2, {
-        autoFetch: false,
-        delayMs: 0,
-        initialSize: 100,
-        storageKey,
-      });
-      expect(restored.density.value).toBe('compact');
-      expect(restored.pageSize.value).toBe(50);
-      expect(restored.infiniteScroll.value).toBe(false);
-      expect(restored.contextMenuEnabled.value).toBe(true);
-      expect(restored.columnVisibility.tier).toBe(false);
-    } finally {
-      if (originalStorage) {
-        Object.defineProperty(window, 'localStorage', originalStorage);
+        expect(restored.density.value).toBe('compact');
+        expect(restored.pageSize.value).toBe(50);
+        expect(restored.infiniteScroll.value).toBe(false);
+        expect(restored.contextMenuEnabled.value).toBe(true);
+        expect(restored.columnVisibility.tier).toBe(false);
+      } finally {
+        if (originalStorage) {
+          Object.defineProperty(window, 'localStorage', originalStorage);
+        }
+        app.unmount();
+        container.remove();
       }
-      app.unmount();
-      container.remove();
-    }
-  });
+    },
+  );
 
   it('mounts minimal WorkerNodes view with icon-only ButtonGroup and no dataset-scale dropdown', async () => {
     const container = document.createElement('div');

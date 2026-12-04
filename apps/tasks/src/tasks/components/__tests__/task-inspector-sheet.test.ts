@@ -102,7 +102,8 @@ describe('taskInspectorSheet (SchemaSheet)', () => {
     app.mount(host);
     await nextTick();
 
-    const textarea = document.body.querySelector<HTMLTextAreaElement>('textarea');
+    const textarea =
+      document.body.querySelector<HTMLTextAreaElement>('textarea');
     expect(textarea).not.toBeNull();
     if (textarea) {
       textarea.value = 'temp';

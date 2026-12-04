@@ -205,11 +205,18 @@ export const useTasksStore = defineStore('tasks:tasks', () => {
     return created;
   }
 
-  async function createTaskPersisted(draft: TaskDraft): Promise<Task> {
+  function assertDaemonReady() {
     if (!api || !isDaemonBacked.value) {
-      return createTask(draft);
+      throw new Error(
+        'Local daemon is offline; reconnect before saving tasks.',
+      );
     }
-    const created = await api.tasks.create({
+    return api;
+  }
+
+  async function createTaskPersisted(draft: TaskDraft): Promise<Task> {
+    const client = assertDaemonReady();
+    const created = await client.tasks.create({
       ...draft,
       workspaceId: activeWorkspaceId.value,
     });
@@ -255,10 +262,8 @@ export const useTasksStore = defineStore('tasks:tasks', () => {
     id: string,
     patch: Partial<TaskDraft>,
   ): Promise<Task | undefined> {
-    if (!api || !isDaemonBacked.value) {
-      return updateTask(id, patch);
-    }
-    const updated = await api.tasks.patch(id, patch);
+    const client = assertDaemonReady();
+    const updated = await client.tasks.patch(id, patch);
     tasks.value = tasks.value.map((t) => (t.id === id ? updated : t));
     return updated;
   }
@@ -280,12 +285,10 @@ export const useTasksStore = defineStore('tasks:tasks', () => {
   }
 
   async function duplicateTaskPersisted(id: string): Promise<Task | undefined> {
-    if (!api || !isDaemonBacked.value) {
-      return duplicateTask(id);
-    }
+    const client = assertDaemonReady();
     const source = tasks.value.find((task) => task.id === id);
     if (!source) return undefined;
-    const created = await api.tasks.create({
+    const created = await client.tasks.create({
       assignee: source.assignee,
       browserId: source.browserId ?? null,
       favorite: source.favorite,
@@ -354,10 +357,8 @@ export const useTasksStore = defineStore('tasks:tasks', () => {
       Pick<Task, 'assignee' | 'browserId' | 'label' | 'priority' | 'status'>
     >,
   ): Promise<number> {
-    if (!api || !isDaemonBacked.value) {
-      return bulkUpdate(ids, patch);
-    }
-    const { count } = await api.tasks.bulkUpdate({ ids, ...patch });
+    const client = assertDaemonReady();
+    const { count } = await client.tasks.bulkUpdate({ ids, ...patch });
     bulkUpdate(ids, patch);
     return count;
   }
@@ -370,10 +371,8 @@ export const useTasksStore = defineStore('tasks:tasks', () => {
   }
 
   async function deleteTasksPersisted(ids: string[]): Promise<number> {
-    if (!api || !isDaemonBacked.value) {
-      return deleteTasks(ids);
-    }
-    const { count } = await api.tasks.batchDelete(ids);
+    const client = assertDaemonReady();
+    const { count } = await client.tasks.batchDelete(ids);
     deleteTasks(ids);
     return count;
   }

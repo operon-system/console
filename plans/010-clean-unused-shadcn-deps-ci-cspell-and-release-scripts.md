@@ -2,8 +2,7 @@
 
 > **Executor instructions**: Follow this plan step by step. Run every verification command and confirm the expected result before moving to the next step. If anything in the "STOP conditions" section occurs, stop and report — do not improvise. When done, update the status row for this plan in `plans/README.md`.
 >
-> **Drift check (run first)**: `git diff --stat 4cd6415..HEAD -- pnpm-workspace.yaml pnpm-lock.yaml package.json .github/ internal/ scripts/ docs/ apps/shell/vite.config.ts apps/shell/.env.example apps/shell/src/layouts/basic.vue apps/chat/package.json packages/@core/ui-kit/`
-> If any in-scope file changed since this plan was written, compare the "Current state" excerpts against the live code before proceeding; on a mismatch, treat it as a STOP condition.
+> **Drift check (run first)**: `git diff --stat 4cd6415..HEAD -- pnpm-workspace.yaml pnpm-lock.yaml package.json .github/ internal/ scripts/ docs/ apps/shell/vite.config.ts apps/shell/.env.example apps/shell/src/layouts/basic.vue apps/chat/package.json packages/@core/ui-kit/` If any in-scope file changed since this plan was written, compare the "Current state" excerpts against the live code before proceeding; on a mismatch, treat it as a STOP condition.
 
 ## Status
 
@@ -17,6 +16,7 @@
 ## Why this matters
 
 Several repo-wide dependency, CI quality-gate, scaffolder, and release-script mismatches undermine developer trust and shipping safety:
+
 1. `pnpm audit --prod --audit-level=high` reports high-severity advisories on `axios` (`^1.18.1`), `vue-i18n` / `@intlify/core-base` (`^11.4.10`), and `zod` (`^4.4.3`).
 2. `packages/@core/ui-kit/shadcn-ui` bundles a duplicate `cn` class-merger package alongside `@operon-core/shared`, carries unused deps (`@operon-core/design`, `vue-input-otp`, `@internationalized/date`, `embla-carousel-vue`), and retains ~17 unexported/unused component directories.
 3. Documented `pnpm check` currently fails out-of-the-box on `main` because `pnpm check:cspell` exits 1 (`66 issues in 17 files`), while `.github/workflows/quality.yml` and `AGENTS.md` omit `check:cspell` and `test:e2e`. ESLint `no-restricted-imports` omits `tasks`, `actions`, and `chat`.
@@ -35,7 +35,7 @@ Several repo-wide dependency, CI quality-gate, scaffolder, and release-script mi
 ## Commands you will need
 
 | Purpose | Command | Expected on success |
-|---|---|---|
+| --- | --- | --- |
 | Full check | `pnpm run check` | exit 0 (includes `check:architecture`, `check:circular`, `check:dep`, `check:i18n`, `check:type`, `check:cspell`) |
 | Security audit | `pnpm audit --prod --audit-level=high` | 0 high/critical vulnerabilities (requires network/proxy) |
 | Lint | `pnpm run lint` | exit 0 |
@@ -44,6 +44,7 @@ Several repo-wide dependency, CI quality-gate, scaffolder, and release-script mi
 ## Scope
 
 **In scope**:
+
 - `pnpm-workspace.yaml` & `pnpm-lock.yaml` (note: updating lockfile requires network or `HTTP_PROXY` if gateway active — see STOP condition)
 - `packages/@core/ui-kit/shadcn-ui/` (package.json, `cn` consolidation onto `@operon-core/shared/utils` if approved cleanly, deleting confirmed unused `ui/*` & `ai-elements/{chain-of-thought,file-tree}` after Plan 005/007) and `@operon-core/design` cleanup in `{menu-ui,tabs-ui,common-ui,layouts}/package.json`
 - `cspell.json`, `.github/workflows/quality.yml`, `AGENTS.md`
@@ -53,6 +54,7 @@ Several repo-wide dependency, CI quality-gate, scaffolder, and release-script mi
 - `scripts/install-nightly.ps1`, `scripts/release/{configure-github,prepare-pr}.mjs`, `docs/RELEASING.md`, `.github/workflows/release*.yml`, `apps/shell/.env.example`, `apps/shell/src/layouts/basic.vue`, `apps/chat/package.json`
 
 **Out of scope**:
+
 - Modifying release history branches (`release-state`) or running `release:publish` / pushing tags
 - Deleting Playwright E2E or changing Tauri signing keys
 
@@ -63,24 +65,24 @@ Several repo-wide dependency, CI quality-gate, scaffolder, and release-script mi
 ## Steps
 
 ### Step 1: Patch high-severity npm advisories (if network/proxy allows lockfile refresh)
-Bump `axios` (`>=1.20.0`), `vue-i18n` / `@intlify/core-base` (`>=11.4.14`), and `zod` (`>=4.6.6`) in `pnpm-workspace.yaml` (using `$env:HTTP_PROXY="http://127.0.0.1:8118"; $env:HTTPS_PROXY="http://127.0.0.1:8118"` if offline behind firewall). Run `pnpm install` to refresh `pnpm-lock.yaml` cleanly (and verify `packages/effects/request` / `pnpm check:dep`).
-**Verify**: `pnpm audit --prod --audit-level=high` exits 0 (0 high/critical) and `pnpm run check:type && rtk bypass pnpm run test:unit` pass.
+
+Bump `axios` (`>=1.20.0`), `vue-i18n` / `@intlify/core-base` (`>=11.4.14`), and `zod` (`>=4.6.6`) in `pnpm-workspace.yaml` (using `$env:HTTP_PROXY="http://127.0.0.1:8118"; $env:HTTPS_PROXY="http://127.0.0.1:8118"` if offline behind firewall). Run `pnpm install` to refresh `pnpm-lock.yaml` cleanly (and verify `packages/effects/request` / `pnpm check:dep`). **Verify**: `pnpm audit --prod --audit-level=high` exits 0 (0 high/critical) and `pnpm run check:type && rtk bypass pnpm run test:unit` pass.
 
 ### Step 2: Prune unused `shadcn-ui` deps/folders & unify `cn`
+
 1. Confirm zero imports across `apps/` & `packages/` for `aspect-ratio`, `calendar`, `carousel`, `input-otp`, `native-select`, `navigation-menu`, `range-calendar`, `sidebar`, `stepper`, `tags-input`, `combobox`, `questionnaire`, `trace`, `chart-bar`, `segmented`, `chain-of-thought`, `file-tree` (NOTE: KEEP `ui/spinner` exported by Plan 007!). Remove dead directories and update barrels (`src/ui/index.ts`, `src/components/index.ts`, `src/ai-elements/index.ts`).
-2. Replace `from 'cn'` imports across `packages/@core/ui-kit/shadcn-ui/src/ui/**` with `from '@operon-core/shared/utils'` (`cn`), and remove unused `cn`, `@internationalized/date`, `embla-carousel-vue`, `vue-input-otp`, and `@operon-core/design` from `shadcn-ui/package.json` (plus `@operon-core/design` from `menu-ui`, `tabs-ui`, `common-ui`, `layouts` where unused).
-**Verify**: `pnpm run check:dep && pnpm run check:type && pnpm run lint` → exit 0.
+2. Replace `from 'cn'` imports across `packages/@core/ui-kit/shadcn-ui/src/ui/**` with `from '@operon-core/shared/utils'` (`cn`), and remove unused `cn`, `@internationalized/date`, `embla-carousel-vue`, `vue-input-otp`, and `@operon-core/design` from `shadcn-ui/package.json` (plus `@operon-core/design` from `menu-ui`, `tabs-ui`, `common-ui`, `layouts` where unused). **Verify**: `pnpm run check:dep && pnpm run check:type && pnpm run lint` → exit 0.
 
 ### Step 3: Fix `check:cspell`, sync ESLint boundaries, update `gen-micro-app.mjs`, clean `build-local.sh` & Vite config
+
 1. Add real domain/tech dictionary words to `cspell.json` and wire `pnpm check:cspell` into `.github/workflows/quality.yml` and `AGENTS.md`.
 2. In `internal/lint-configs/eslint-config/src/custom-config.ts`, include all micro-apps (`actions`, `browsers`, `chat`, `system`, `tasks`, `workspaces`) in cross-app and `packages/* -> apps/*` `no-restricted-imports` rules, and remove `apps/backend-mock/**` / `github.com/operon/console` refs.
 3. Update `scripts/gen-micro-app.mjs` URLs, `shadcn-vue` index page template (`Card`/`Empty`/`Button`), anchored `APP_REGISTRY` insertion, and add architecture/i18n checks inside `scripts/__tests__/gen-micro-app.test.ts`.
-4. Parameterize `scripts/build-local.sh` (`TAILSCALE_URL` env, `--reload-nginx` opt-in) and delete the dead `/api` self-proxy from `apps/shell/vite.config.ts`.
-**Verify**: `pnpm run check && pnpm run lint && rtk bypass pnpm run test:unit` → exit 0 (`check:cspell` passes with 0 issues).
+4. Parameterize `scripts/build-local.sh` (`TAILSCALE_URL` env, `--reload-nginx` opt-in) and delete the dead `/api` self-proxy from `apps/shell/vite.config.ts`. **Verify**: `pnpm run check && pnpm run lint && rtk bypass pnpm run test:unit` → exit 0 (`check:cspell` passes with 0 issues).
 
 ### Step 4: Reconcile release/nightly scripts and docs with `operon-system/operon` (`console-v*`)
-Update `scripts/install-nightly.ps1` (`operon-system/operon`), `scripts/release/configure-github.mjs` (`console-v*` rulesets/policies), `scripts/release/prepare-pr.mjs`, `docs/RELEASING.md` (`console-vX.Y.Z` tags + single canonical `operon-system/operon` release-state host), `apps/shell/.env.example`, `apps/shell/src/layouts/basic.vue`, and `apps/chat/package.json` metadata. Inspect `console/.github/workflows/release*.yml` to either align or mark deprecated in favor of root `operon/.github/workflows/console-*.yml`.
-**Verify**: `pnpm run release:check && rtk bypass pnpm exec vitest run scripts/release/__tests__/lifecycle.test.mjs` → exit 0.
+
+Update `scripts/install-nightly.ps1` (`operon-system/operon`), `scripts/release/configure-github.mjs` (`console-v*` rulesets/policies), `scripts/release/prepare-pr.mjs`, `docs/RELEASING.md` (`console-vX.Y.Z` tags + single canonical `operon-system/operon` release-state host), `apps/shell/.env.example`, `apps/shell/src/layouts/basic.vue`, and `apps/chat/package.json` metadata. Inspect `console/.github/workflows/release*.yml` to either align or mark deprecated in favor of root `operon/.github/workflows/console-*.yml`. **Verify**: `pnpm run release:check && rtk bypass pnpm exec vitest run scripts/release/__tests__/lifecycle.test.mjs` → exit 0.
 
 ## Test plan
 

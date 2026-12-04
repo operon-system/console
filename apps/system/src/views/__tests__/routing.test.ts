@@ -11,16 +11,21 @@ vi.mock('@operon/kernel', () => ({
     events: { notify: vi.fn() },
   }),
 }));
-vi.mock('@operon-core/shadcn-ui', () => ({
-  Badge: defineComponent({ template: '<span><slot /></span>' }),
-  Button: defineComponent({ template: '<button><slot /></button>' }),
-  Card: defineComponent({ template: '<div><slot /></div>' }),
-  Empty: defineComponent({ template: '<div><slot /></div>' }),
-  EmptyDescription: defineComponent({ template: '<p><slot /></p>' }),
-  EmptyHeader: defineComponent({ template: '<div><slot /></div>' }),
-  EmptyMedia: defineComponent({ template: '<div><slot /></div>' }),
-  EmptyTitle: defineComponent({ template: '<h3><slot /></h3>' }),
-}));
+vi.mock('@operon-core/shadcn-ui', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('@operon-core/shadcn-ui')>();
+  return {
+    ...actual,
+    Badge: defineComponent({ template: '<span><slot /></span>' }),
+    Button: defineComponent({ template: '<button><slot /></button>' }),
+    Card: defineComponent({ template: '<div><slot /></div>' }),
+    Empty: defineComponent({ template: '<div><slot /></div>' }),
+    EmptyDescription: defineComponent({ template: '<p><slot /></p>' }),
+    EmptyHeader: defineComponent({ template: '<div><slot /></div>' }),
+    EmptyMedia: defineComponent({ template: '<div><slot /></div>' }),
+    EmptyTitle: defineComponent({ template: '<h3><slot /></h3>' }),
+  };
+});
 
 describe('system screen routing', () => {
   it('navigates by name when the app is nested under the shell layout', async () => {
@@ -53,7 +58,8 @@ describe('system screen routing', () => {
     const app = createApp({ render: () => h(SystemView, props) });
     app.use(router);
     app.mount(host);
-    expect(host.textContent).toContain('System & IAM Control Center');
+    expect(host.textContent).toContain('System Overview & Diagnostics');
+    expect(host.textContent).toContain('@operon/system');
     expect(host.textContent).not.toContain('system.');
     const label = [...host.querySelectorAll('span')].find(
       (item) => item.textContent?.trim() === 'Registered Users',

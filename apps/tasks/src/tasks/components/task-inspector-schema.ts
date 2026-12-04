@@ -251,9 +251,7 @@ export function createTaskInspectorSchema(
       },
     ],
     title: ({ mode }) =>
-      mode === 'edit'
-        ? $t('tasks.inspector_edit_title')
-        : $t('tasks.new_task'),
+      mode === 'edit' ? $t('tasks.inspector_edit_title') : $t('tasks.new_task'),
     toInitialValues: (record, mode) => {
       if (mode === 'edit' && record) {
         return {

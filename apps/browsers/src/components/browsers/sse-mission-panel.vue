@@ -153,9 +153,7 @@ function severityDotClass(severity: BrowserSseEvent['severity']): string {
             :class="
               cn(
                 'size-4',
-                sseStatus === 'open'
-                  ? 'text-success'
-                  : 'text-muted-foreground',
+                sseStatus === 'open' ? 'text-success' : 'text-muted-foreground',
               )
             "
           />

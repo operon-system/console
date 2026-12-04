@@ -200,7 +200,10 @@ async function handleOpenChange(val: boolean) {
         </AlertDialogDescription>
         <div
           :class="
-            cn('flex items-center gap-x-2', alignClassMap[buttonAlign] ?? 'justify-end')
+            cn(
+              'flex items-center gap-x-2',
+              alignClassMap[buttonAlign] ?? 'justify-end',
+            )
           "
         >
           <OperonRenderContent :content="footer" />

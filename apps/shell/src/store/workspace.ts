@@ -4,72 +4,31 @@ import { computed, ref } from 'vue';
 
 import { WORKSPACE_STATUS } from '@operon/constants';
 import { createKernelDaemonClient } from '@operon/kernel';
-import { useAccessStore } from '@operon/stores';
 
 import { toast } from '@operon-core/shadcn-ui';
 
 import { defineStore } from 'pinia';
 
 import {
-  createWorkspace as createCloudWorkspace,
-  deleteWorkspace as deleteCloudWorkspace,
+  createWorkspace as createWorkspaceRecord,
+  deleteWorkspace as deleteWorkspaceRecord,
   getActiveWorkspaceId,
   listWorkspaces,
+  LOCAL_DEFAULT_WORKSPACE_ID,
   setActiveWorkspaceId,
-  updateWorkspace as updateCloudWorkspace,
+  updateWorkspace as updateWorkspaceRecord,
 } from '#/api/core/workspace';
 import { localDaemonFetch } from '#/kernel/local-daemon-fetch';
 import { $t } from '#/locales';
 import { captureError, setBugsinkTag } from '#/utils/bugsink';
 
-export const LOCAL_DEFAULT_WORKSPACE_ID = 'local-default';
-const LOCAL_WORKSPACES_KEY = 'operon:local-workspaces';
+export { LOCAL_DEFAULT_WORKSPACE_ID };
 
 export interface WorkspacePatchInput {
   name?: string;
   plan?: string;
   slug?: string;
   status?: WorkspaceStatus;
-}
-
-function createDefaultLocalWorkspace(): Workspace {
-  const now = new Date().toISOString();
-  return {
-    avatar_url: null,
-    created_at: now,
-    created_by: 'local',
-    id: LOCAL_DEFAULT_WORKSPACE_ID,
-    metadata: { plan: 'local' },
-    name: $t('page.workspace.local_workspace'),
-    slug: 'local',
-    status: WORKSPACE_STATUS.ACTIVE,
-    updated_at: now,
-  };
-}
-
-function loadLocalWorkspaces(): Workspace[] {
-  try {
-    const raw = localStorage.getItem(LOCAL_WORKSPACES_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Workspace[];
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        return parsed;
-      }
-    }
-  } catch {
-    // fallback to default local workspace
-  }
-  const initial = [createDefaultLocalWorkspace()];
-  saveLocalWorkspaces(initial);
-  return initial;
-}
-
-function saveLocalWorkspaces(list: Workspace[]) {
-  try {
-    localStorage.setItem(LOCAL_WORKSPACES_KEY, JSON.stringify(list));
-  } catch {
-    // ignore storage quota errors
-  }
 }
 
 export function normalizeSlug(raw: string): string {
@@ -88,15 +47,6 @@ function createSilentDaemonClient() {
     localDaemonFetch: (endpoint, options) =>
       localDaemonFetch(endpoint, { ...options, silent: true }),
   });
-}
-
-async function syncDaemonWorkspace(targetId: string) {
-  if (typeof fetch === 'undefined') return;
-  try {
-    await createSilentDaemonClient().system.switchWorkspace(targetId);
-  } catch {
-    // Daemon may be offline in web preview; non-blocking
-  }
 }
 
 export const useWorkspaceStore = defineStore('workspace', () => {
@@ -134,13 +84,6 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   }
 
   async function fetchWorkspaces(force = false) {
-    const accessStore = useAccessStore();
-    if (!accessStore.accessToken) {
-      workspaces.value = loadLocalWorkspaces();
-      ensureValidActiveWorkspace();
-      return workspaces.value;
-    }
-
     if (workspaces.value.length > 0 && !force) {
       return workspaces.value;
     }
@@ -152,9 +95,6 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       return workspaces.value;
     } catch (error) {
       captureError(error, { action: 'fetchWorkspaces' });
-      if (workspaces.value.length === 0) {
-        workspaces.value = loadLocalWorkspaces();
-      }
       ensureValidActiveWorkspace();
       return workspaces.value;
     } finally {
@@ -185,8 +125,6 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         }),
       );
     }
-
-    void syncDaemonWorkspace(id);
   }
 
   async function createWorkspace(data: {
@@ -207,38 +145,16 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       throw new Error($t('page.workspace.duplicate_slug'));
     }
 
-    const accessStore = useAccessStore();
-    if (!accessStore.accessToken) {
-      const now = new Date().toISOString();
-      const localWorkspace: Workspace = {
-        avatar_url: null,
-        created_at: now,
-        created_by: 'local',
-        id: `local-${crypto.randomUUID().slice(0, 8)}`,
-        metadata: { plan: data.plan || 'local' },
-        name: trimmedName,
-        slug: cleanSlug,
-        status: WORKSPACE_STATUS.ACTIVE,
-        updated_at: now,
-      };
-      const current = loadLocalWorkspaces();
-      const next = [localWorkspace, ...current];
-      saveLocalWorkspaces(next);
-      workspaces.value = next;
-      setWorkspace(localWorkspace.id, false);
-      return localWorkspace;
-    }
-
     try {
       isLoading.value = true;
-      const created = await createCloudWorkspace({
+      const created = await createWorkspaceRecord({
         name: trimmedName,
-        plan: data.plan,
+        plan: data.plan || 'local',
         slug: cleanSlug,
       });
       if (created?.id) {
         workspaces.value = [created, ...workspaces.value];
-        setWorkspace(created.id, true);
+        setWorkspace(created.id, false);
       }
       return created;
     } finally {
@@ -267,41 +183,19 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       throw new Error($t('page.workspace.duplicate_slug'));
     }
 
-    const accessStore = useAccessStore();
-    if (!accessStore.accessToken || id.startsWith('local-')) {
-      const now = new Date().toISOString();
-      const updated: Workspace = {
-        ...existing,
-        metadata: {
-          ...existing.metadata,
-          ...(patch.plan ? { plan: patch.plan } : {}),
-        },
-        name: nextName,
-        slug: nextSlug,
-        status: patch.status ?? existing.status,
-        updated_at: now,
-      };
-      const next = workspaces.value.map((t) => (t.id === id ? updated : t));
-      saveLocalWorkspaces(next);
-      workspaces.value = next;
-      if (
-        id === activeWorkspaceId.value &&
-        updated.status !== WORKSPACE_STATUS.ACTIVE
-      ) {
-        ensureValidActiveWorkspace();
-      }
-      return updated;
-    }
-
     try {
       isLoading.value = true;
-      const updated = await updateCloudWorkspace(id, {
-        metadata: existing.metadata,
-        name: nextName,
-        plan: patch.plan,
-        slug: nextSlug,
-        status: patch.status,
-      });
+      const updated = await updateWorkspaceRecord(
+        id,
+        {
+          metadata: existing.metadata,
+          name: nextName,
+          plan: patch.plan,
+          slug: nextSlug,
+          status: patch.status,
+        },
+        existing,
+      );
       workspaces.value = workspaces.value.map((t) =>
         t.id === id ? updated : t,
       );
@@ -331,7 +225,6 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       throw new Error($t('page.workspace.cannot_delete_last'));
     }
 
-    // Check daemon for active or owned browser profiles under this workspace
     let ownedBrowserIds: string[] = [];
     let runningCount = 0;
     if (typeof fetch !== 'undefined') {
@@ -357,20 +250,14 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       );
     }
 
-    const accessStore = useAccessStore();
-    if (accessStore.accessToken && !id.startsWith('local-')) {
-      try {
-        isLoading.value = true;
-        await deleteCloudWorkspace(id);
-      } finally {
-        isLoading.value = false;
-      }
+    try {
+      isLoading.value = true;
+      await deleteWorkspaceRecord(id);
+    } finally {
+      isLoading.value = false;
     }
 
     const next = workspaces.value.filter((t) => t.id !== id);
-    if (!accessStore.accessToken || id.startsWith('local-')) {
-      saveLocalWorkspaces(next);
-    }
     workspaces.value = next;
 
     if (activeWorkspaceId.value === id) {
@@ -409,7 +296,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     fetchWorkspaces,
     isLoading,
     setWorkspace,
-    workspaces,
     updateWorkspace,
+    workspaces,
   };
 });

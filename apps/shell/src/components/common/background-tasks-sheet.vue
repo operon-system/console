@@ -318,10 +318,7 @@ async function handleKillBrowsers() {
                       v-else-if="proc.status === 'failed'"
                       class="size-4 shrink-0 text-destructive"
                     />
-                    <CirclePause
-                      v-else
-                      class="size-4 shrink-0 text-warning"
-                    />
+                    <CirclePause v-else class="size-4 shrink-0 text-warning" />
                     <span class="truncate text-sm font-medium">
                       {{ proc.label }}
                     </span>

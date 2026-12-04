@@ -192,16 +192,32 @@ describe('gen-micro-app CLI Scaffolder', () => {
 
     const enJson = JSON.parse(
       readFileSync(
-        join(testAppDir, 'src', 'locales', 'langs', 'en-US', `${testAppName}.json`),
+        join(
+          testAppDir,
+          'src',
+          'locales',
+          'langs',
+          'en-US',
+          `${testAppName}.json`,
+        ),
         'utf8',
       ),
     );
     const viJson = JSON.parse(
       readFileSync(
-        join(testAppDir, 'src', 'locales', 'langs', 'vi-VN', `${testAppName}.json`),
+        join(
+          testAppDir,
+          'src',
+          'locales',
+          'langs',
+          'vi-VN',
+          `${testAppName}.json`,
+        ),
         'utf8',
       ),
     );
-    expect(Object.keys(enJson).sort()).toEqual(Object.keys(viJson).sort());
+    expect(Object.keys(enJson).toSorted()).toEqual(
+      Object.keys(viJson).toSorted(),
+    );
   });
 });

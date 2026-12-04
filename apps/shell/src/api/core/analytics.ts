@@ -45,7 +45,7 @@ export interface RealAnalyticsData {
 }
 
 /**
- * Thu thập và tổng hợp số liệu đo đếm thực tế từ Cloud
+ * Collect and aggregate local workspace, plugin, and daemon telemetry.
  */
 export async function getRealAnalyticsData(
   daemonPort = 8765,
@@ -61,7 +61,9 @@ export async function getRealAnalyticsData(
 
   const workspacesFulfilled = workspacesResult.status === 'fulfilled';
   const pluginsFulfilled = pluginsResult.status === 'fulfilled';
-  const workspaces: Workspace[] = workspacesFulfilled ? workspacesResult.value : [];
+  const workspaces: Workspace[] = workspacesFulfilled
+    ? workspacesResult.value
+    : [];
   const plugins: SystemPlugin[] = pluginsFulfilled ? pluginsResult.value : [];
 
   let systemStatus: RealAnalyticsData['system']['status'] = 'offline';
@@ -132,7 +134,7 @@ export async function getRealAnalyticsData(
       total: plugins.length,
     },
     system: {
-      edgeProvider: 'Cloudflare Pages (Global Anycast)',
+      edgeProvider: 'Local Loopback Daemon',
       latencyMs: Math.max(12, latencyMs),
       status: systemStatus,
     },

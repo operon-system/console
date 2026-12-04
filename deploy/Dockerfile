@@ -20,6 +20,8 @@ COPY scripts ./scripts
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
 # Build shell
+ARG VITE_DAEMON_PORT=8765
+ENV VITE_DAEMON_PORT=$VITE_DAEMON_PORT
 RUN pnpm --filter @operon/shell build
 
 # Production Stage: Nginx Alpine

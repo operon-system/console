@@ -1,6 +1,5 @@
 /**
- * Fast-Fail Environment Validator for Desktop
- * Enforces strict environment boundaries: No silent fallbacks to foreign production credentials.
+ * Environment Validator for Offline-First Phase 1 Console
  */
 
 export interface EnvValidationResult {
@@ -12,29 +11,20 @@ export function validateEnvironment(): EnvValidationResult {
   const errors: string[] = [];
   const warnings: string[] = [];
 
-  const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim();
-  const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim();
+  const daemonPort = import.meta.env.VITE_DAEMON_PORT?.trim();
+  if (daemonPort) {
+    const parsed = Number(daemonPort);
+    if (!Number.isInteger(parsed) || parsed < 1024 || parsed > 65_535) {
+      errors.push(
+        `VITE_DAEMON_PORT must be a valid port between 1024 and 65535. Received: "${daemonPort}"`,
+      );
+    }
+  }
 
-  // Strict Fail-Fast Check for Backend connectivity
-  if (!supabaseUrl) {
-    errors.push('VITE_SUPABASE_URL is required but not provided in .env');
-  } else if (!/^https?:\/\//i.test(supabaseUrl)) {
+  const daemonUrl = import.meta.env.VITE_DAEMON_URL?.trim();
+  if (daemonUrl && !/^https?:\/\//i.test(daemonUrl)) {
     errors.push(
-      `VITE_SUPABASE_URL must be a valid HTTP/HTTPS URL. Received: "${supabaseUrl}"`,
-    );
-  }
-
-  if (!anonKey) {
-    errors.push('VITE_SUPABASE_ANON_KEY is required but not provided in .env');
-  }
-
-  // Non-fatal warnings for optional services
-  if (
-    !import.meta.env.VITE_TURNSTILE_SITE_KEY?.trim() &&
-    import.meta.env.PROD
-  ) {
-    warnings.push(
-      'VITE_TURNSTILE_SITE_KEY is missing in production. Bot protection will be disabled.',
+      `VITE_DAEMON_URL must be a valid HTTP/HTTPS URL. Received: "${daemonUrl}"`,
     );
   }
 

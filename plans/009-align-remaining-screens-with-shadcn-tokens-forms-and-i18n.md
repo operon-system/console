@@ -2,8 +2,7 @@
 
 > **Executor instructions**: Follow this plan step by step. Run every verification command and confirm the expected result before moving to the next step. If anything in the "STOP conditions" section occurs, stop and report — do not improvise. When done, update the status row for this plan in `plans/README.md`.
 >
-> **Drift check (run first)**: `git diff --stat 4cd6415..HEAD -- apps/system/ apps/tasks/ apps/browsers/ apps/chat/ apps/workspaces/ apps/actions/ apps/shell/ packages/@core/ui-kit/`
-> If any in-scope file changed since this plan was written, compare the "Current state" excerpts against the live code before proceeding; on a mismatch, treat it as a STOP condition.
+> **Drift check (run first)**: `git diff --stat 4cd6415..HEAD -- apps/system/ apps/tasks/ apps/browsers/ apps/chat/ apps/workspaces/ apps/actions/ apps/shell/ packages/@core/ui-kit/` If any in-scope file changed since this plan was written, compare the "Current state" excerpts against the live code before proceeding; on a mismatch, treat it as a STOP condition.
 
 ## Status
 
@@ -17,6 +16,7 @@
 ## Why this matters
 
 Even after Plans 001–005 and 008, many screens still violate `shadcn-vue` rules and bypass i18n:
+
 1. `apps/system/src/views/index.vue` is 100% hardcoded English while 161 keys sit unused in `apps/system/src/locales/langs/{en-US,vi-VN}/system.json`. `task-inspector-schema.ts`, `ChatToolRichView.vue`, `browsers` schemas/dialogs/SSE logs, `workspaces/views/index.vue:134` (wrong key `workspaces.default_plan_desc`), and `analytics.ts` / `use-date-format.ts` (`'vi-VN'` hardcoded) also ship untranslated or misleading UI text alongside ~98 unused locale keys across `workspaces`/`browsers`/`tasks`.
 2. Raw Tailwind palette classes (`emerald-*`, `amber-*`, `rose-*`, `red-300`, `sky-*`, `dark:text-*`, `dark:border-neutral-*`) persist across `RunStatusIcon.vue`, `RunStepList.vue`, `browsers`, `tasks`, `workspaces`, `shell`, `drawer.vue`, and `sheet.ts`.
 3. Several panels/forms still use custom styled banners instead of `<Alert>` / `<Empty>`, dump body markup inside padded `<Card>` without `<CardHeader>`/`<CardContent>`, omit `<FieldGroup>` / `<Field>` / `<FieldError>` + `data-invalid`/`aria-invalid`, omit `<SelectGroup>` / `<ModelSelectorTrigger>`, loop `<Button>` instead of `<ToggleGroup>`, or add explicit `size-3.5 mr-1.5` classes on button icons instead of `data-icon="inline-start"`.
@@ -49,7 +49,7 @@ Even after Plans 001–005 and 008, many screens still violate `shadcn-vue` rule
 ## Commands you will need
 
 | Purpose | Command | Expected on success |
-|---|---|---|
+| --- | --- | --- |
 | Typecheck | `pnpm run check:type` | exit 0, 42 packages pass |
 | i18n parity | `pnpm run check:i18n` | exit 0, 0 missing/leaked/hardcoded Vietnamese keys |
 | Lint | `pnpm run lint` | exit 0, 0 errors |
@@ -58,6 +58,7 @@ Even after Plans 001–005 and 008, many screens still violate `shadcn-vue` rule
 ## Scope
 
 **In scope**:
+
 - `apps/system/src/views/index.vue`, `apps/system/src/views/__tests__/routing.test.ts`, `apps/system/src/locales/langs/{en-US,vi-VN}/system.json`
 - `apps/tasks/src/tasks/{components/task-inspector-schema.ts,data/data.ts,components/columns.ts,components/tasks-table-row-actions.vue,components/tasks-table-bulk-bar.vue,components/__tests__/task-inspector-sheet.test.ts}`, `apps/tasks/src/views/index.vue`, `apps/tasks/src/locales/langs/{en-US,vi-VN}/tasks.json`
 - `apps/browsers/src/views/browsers.vue`, `apps/browsers/src/stores/browsers.ts`, `apps/browsers/src/components/{browsers/*,drivers/drivers-panel.vue,proxies/proxies-panel.vue}`, `apps/browsers/src/locales/langs/{en-US,vi-VN}/browsers.json`
@@ -68,6 +69,7 @@ Even after Plans 001–005 and 008, many screens still violate `shadcn-vue` rule
 - `packages/@core/ui-kit/popup-ui/src/drawer/drawer.vue`, `packages/@core/ui-kit/shadcn-ui/src/ui/sheet/sheet.ts`, `packages/effects/common-ui/src/ui/authentication/third-party-login.vue`, `packages/@core/ui-kit/form-ui/src/form-render/form-field.vue`
 
 **Out of scope**:
+
 - `MetricCard.vue` `tone` palette classes unless changing `MetricCard` API cleanly without breaking tests
 - Authentication / router guard / Tauri files (Plan 006)
 - Deleting unused `@operon-core/shadcn-ui` UI directories (Plan 010)
@@ -79,23 +81,23 @@ Even after Plans 001–005 and 008, many screens still violate `shadcn-vue` rule
 ## Steps
 
 ### Step 1: Replace raw palette classes with semantic tokens across micro-apps, shell, and UI kits
-Sweep and replace non-`MetricCard` raw `emerald-*`, `amber-*`, `rose-*`, `red-300`, `sky-*`, `dark:text-*`, and `dark:border-neutral-*`/`gray-*` status/border classes with semantic tokens (`text-success`, `bg-success/10`, `border-success/30`, `text-warning`, `bg-warning/10`, `border-warning/30`, `text-destructive`, `border-destructive/30`, `text-primary`, `border-border`, `text-muted-foreground`) in `actions`, `browsers`, `tasks`, `workspaces`, `shell`, `popup-ui/drawer.vue`, `shadcn-ui/sheet.ts`, and `common-ui/third-party-login.vue`. Also check `MetricCard` (`packages/effects/common-ui/src/components/metric-card/MetricCard.vue:37-42`) — map `tone` colors to semantic `--success` / `--warning` / `--destructive` / `--primary` tokens if supported in `theme.css`.
-**Verify**: `rg` or `Select-String` across `apps/` and `packages/effects/` finds no raw `text-(emerald|amber|rose|red|sky)-[0-9]{3}` or `dark:border-(neutral|gray)-` classes (except deliberate `<Terminal>` dark shell `text-zinc-200` if documented) AND `pnpm run check:type` exits 0.
+
+Sweep and replace non-`MetricCard` raw `emerald-*`, `amber-*`, `rose-*`, `red-300`, `sky-*`, `dark:text-*`, and `dark:border-neutral-*`/`gray-*` status/border classes with semantic tokens (`text-success`, `bg-success/10`, `border-success/30`, `text-warning`, `bg-warning/10`, `border-warning/30`, `text-destructive`, `border-destructive/30`, `text-primary`, `border-border`, `text-muted-foreground`) in `actions`, `browsers`, `tasks`, `workspaces`, `shell`, `popup-ui/drawer.vue`, `shadcn-ui/sheet.ts`, and `common-ui/third-party-login.vue`. Also check `MetricCard` (`packages/effects/common-ui/src/components/metric-card/MetricCard.vue:37-42`) — map `tone` colors to semantic `--success` / `--warning` / `--destructive` / `--primary` tokens if supported in `theme.css`. **Verify**: `rg` or `Select-String` across `apps/` and `packages/effects/` finds no raw `text-(emerald|amber|rose|red|sky)-[0-9]{3}` or `dark:border-(neutral|gray)-` classes (except deliberate `<Terminal>` dark shell `text-zinc-200` if documented) AND `pnpm run check:type` exits 0.
 
 ### Step 2: Standardize `<Alert>`, `<Empty>`, `<Card>` composition, `<ToggleGroup>`, `<SelectGroup>`, `<FieldGroup>` + `FieldError`, and `data-icon`
+
 1. Swap custom status/error/empty blocks in `runs.vue:311`, `browsers.vue:478`, `drivers-panel.vue:206`, `sse-mission-panel.vue:73,193`, `workspaces/views/index.vue:277`, `proxy-bulk-check-dialog.vue:163`, `workspace-create-dialog.vue:153`, `callback.vue:227` to `<Alert>` or `<Empty>`.
 2. Convert `sse-mission-panel.vue:174-191` filter tabs to `<ToggleGroup type="single">` + `<ToggleGroupItem>`.
 3. Wrap `ModelSelector` trigger `<Button>` in `<ModelSelectorTrigger as-child>` (`ChatComposer.vue:232-242`); convert `<button>` in `RunStepList.vue:279` to `<Button variant="link" size="xs">`; wrap `<SelectItem>` lists in `<SelectGroup>` (`apps/shell/src/adapter/component/index.ts:374`, `proxy-bulk-check-dialog.vue:183,194`).
 4. Upgrade forms in `proxies-panel.vue`, `cookies-dialog.vue`, `workspace-delete-dialog.vue`, `workspace-form-dialog.vue`, `browser-form-sheet.vue`, `profile/index.vue`, `profile-security-tab.vue`, `workspace-create-dialog.vue` to use `<FieldGroup>` / `<Field>` (`:data-invalid="Boolean(err)"`) / `<FieldLabel>` / `<FieldError>` (`:aria-invalid="Boolean(err)"`); fix `form-field.vue` `<Button type="button">` and single-child wrapper inside `<FormControl>`.
-5. Replace explicit `size-3.5 mr-*` classes on `<Button>` child icons across listed files with `data-icon="inline-start"` / `"inline-end"`.
-**Verify**: `pnpm run check:type && pnpm run lint` → exit 0.
+5. Replace explicit `size-3.5 mr-*` classes on `<Button>` child icons across listed files with `data-icon="inline-start"` / `"inline-end"`. **Verify**: `pnpm run check:type && pnpm run lint` → exit 0.
 
 ### Step 3: Wire remaining hardcoded UI strings to i18n, fix analytics accuracy & prune dead keys
+
 1. Inspect `apps/system/src/locales/langs/{en-US,vi-VN}/system.json` (161 keys): wire `apps/system/src/views/index.vue` to `$t('system.*')`, add any missing keys in both `en-US` & `vi-VN`, update `apps/system/src/views/__tests__/routing.test.ts` assertions, and prune genuinely unreferenced keys from `system.json`.
 2. Localize `apps/tasks/src/tasks/components/task-inspector-schema.ts` + update `task-inspector-sheet.test.ts`; localize `apps/browsers` schemas/dialogs/columns/SSE logs, `apps/chat` `ChatToolRichView.vue` / `use-operon-chat.ts` / `local-ops-adapter.ts` unaccented strings; fix `workspaces/views/index.vue:134` subtitle key (`workspaces.page_desc` or accurate summary).
 3. Use active i18n locale in `apps/shell/src/composables/use-date-format.ts` and `api/core/analytics.ts`, and compute real degraded/offline `system.status` and `daemon.status` from `Promise.allSettled` results + `getDaemonStatus()` in `analytics.ts` / `analytics/index.vue`.
-4. Audit unused keys in `workspaces.json`, `browsers.json`, `tasks.json` (remember keep keys used by dynamic builders!) and prune confirmed dead entries from both `en-US` and `vi-VN`.
-**Verify**: `pnpm run check:i18n && pnpm run check:type && pnpm run lint && rtk bypass pnpm run test:unit` → exit 0, 100% i18n parity, all tests pass.
+4. Audit unused keys in `workspaces.json`, `browsers.json`, `tasks.json` (remember keep keys used by dynamic builders!) and prune confirmed dead entries from both `en-US` and `vi-VN`. **Verify**: `pnpm run check:i18n && pnpm run check:type && pnpm run lint && rtk bypass pnpm run test:unit` → exit 0, 100% i18n parity, all tests pass.
 
 ## Test plan
 

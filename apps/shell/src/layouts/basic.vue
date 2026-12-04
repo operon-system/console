@@ -4,7 +4,6 @@ import type { NotificationItem } from '@operon/layouts';
 import { computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { AuthenticationLoginExpiredModal } from '@operon/common-ui';
 import { useWatermark } from '@operon/hooks';
 import { BookOpenText, SvgGithubIcon } from '@operon/icons';
 import {
@@ -14,7 +13,7 @@ import {
   UserDropdown,
 } from '@operon/layouts';
 import { preferences, usePreferences } from '@operon/preferences';
-import { useAccessStore, useUserStore } from '@operon/stores';
+import { useUserStore } from '@operon/stores';
 import { openWindow } from '@operon/utils';
 
 import BackgroundTasksSheet from '#/components/common/background-tasks-sheet.vue';
@@ -23,12 +22,10 @@ import ShellToolDialogs from '#/components/common/shell-tool-dialogs.vue';
 import WorkspaceSelector from '#/components/common/workspace-selector.vue';
 import { $t } from '#/locales';
 import { useAuthStore, useNotificationStore } from '#/store';
-import LoginForm from '#/views/_core/authentication/login.vue';
 
 const router = useRouter();
 const userStore = useUserStore();
 const authStore = useAuthStore();
-const accessStore = useAccessStore();
 const notificationStore = useNotificationStore();
 const { destroyWatermark, updateWatermark } = useWatermark();
 const { isDark } = usePreferences();
@@ -36,56 +33,44 @@ const { isDark } = usePreferences();
 const notifications = computed(() => notificationStore.items);
 const showDot = computed(() => notificationStore.hasUnread);
 
-const menus = computed(() => {
-  const baseMenus = [
-    {
-      handler: () => {
-        router.push({ name: 'Welcome' });
-      },
-      icon: 'lucide:sparkles',
-      text: $t('page.welcome.title'),
+const menus = computed(() => [
+  {
+    handler: () => {
+      router.push({ name: 'Profile' });
     },
-    {
-      handler: () => {
-        openWindow('https://github.com/operon-system/operon#readme', {
-          target: '_blank',
-        });
-      },
-      icon: BookOpenText,
-      text: $t('common.documentation'),
+    icon: 'lucide:user',
+    text: $t('page.auth.profile'),
+  },
+  {
+    handler: () => {
+      router.push({ name: 'Welcome' });
     },
-    {
-      handler: () => {
-        openWindow('https://github.com/operon-system/operon', {
-          target: '_blank',
-        });
-      },
-      icon: SvgGithubIcon,
-      text: 'GitHub',
+    icon: 'lucide:sparkles',
+    text: $t('page.welcome.title'),
+  },
+  {
+    handler: () => {
+      openWindow('https://github.com/operon-system/operon#readme', {
+        target: '_blank',
+      });
     },
-  ];
-
-  if (isAuthenticated.value) {
-    return [
-      {
-        handler: () => {
-          router.push({ name: 'Profile' });
-        },
-        icon: 'lucide:user',
-        text: $t('page.auth.profile'),
-      },
-      ...baseMenus,
-    ];
-  }
-
-  return baseMenus;
-});
+    icon: BookOpenText,
+    text: $t('common.documentation'),
+  },
+  {
+    handler: () => {
+      openWindow('https://github.com/operon-system/operon', {
+        target: '_blank',
+      });
+    },
+    icon: SvgGithubIcon,
+    text: 'GitHub',
+  },
+]);
 
 const avatar = computed(() => {
   return userStore.userInfo?.avatar ?? preferences.app.defaultAvatar;
 });
-
-const isAuthenticated = computed(() => Boolean(accessStore.accessToken));
 
 async function handleLogout() {
   await authStore.logout(false);
@@ -176,8 +161,8 @@ watch(
 
 <template>
   <BasicLayout
-    :avatar="isAuthenticated ? avatar : undefined"
-    :text="isAuthenticated ? userStore.userInfo?.realName : undefined"
+    :avatar="avatar"
+    :text="userStore.userInfo?.realName"
     @clear-preferences-and-logout="handleLogout"
     @logout="handleLogout"
   >
@@ -186,22 +171,17 @@ watch(
     </template>
     <template #user-dropdown>
       <UserDropdown
-        :avatar="isAuthenticated ? avatar : undefined"
-        :avatar-dot="isAuthenticated"
+        :avatar="avatar"
+        :avatar-dot="true"
         :menus
-        :show-label="isAuthenticated"
+        :show-label="true"
         :text="
-          isAuthenticated
-            ? userStore.userInfo?.realName
-            : $t('authentication.localOperator') || 'Local Operator'
+          userStore.userInfo?.realName ||
+          $t('authentication.localOperator') ||
+          'Local Operator'
         "
-        :description="
-          isAuthenticated
-            ? userStore.userInfo?.username || ''
-            : $t('authentication.notLoggedIn') || 'Local Session'
-        "
-        :tag-text="isAuthenticated ? 'ID' : undefined"
-        :show-logout="isAuthenticated"
+        :description="userStore.userInfo?.username || 'operator'"
+        :show-logout="false"
         @clear-preferences-and-logout="handleLogout"
         @logout="handleLogout"
       />
@@ -224,18 +204,6 @@ watch(
     <template #extra>
       <ShellToolDialogs />
       <BackgroundTasksSheet />
-      <AuthenticationLoginExpiredModal
-        v-model:open="accessStore.loginExpired"
-        :avatar
-        :title="
-          isAuthenticated ? undefined : $t('authentication.cloudSignInTitle')
-        "
-        :sub-title="
-          isAuthenticated ? undefined : $t('authentication.cloudSignInSubTitle')
-        "
-      >
-        <LoginForm />
-      </AuthenticationLoginExpiredModal>
     </template>
     <template #lock-screen>
       <LockScreen :avatar @to-login="handleLogout" />

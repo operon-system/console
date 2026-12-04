@@ -1,17 +1,8 @@
 # Plan 011: Move Table Utility Actions (`Refresh`, `Import CSV`, `Export CSV`) into `DataTableToolbar` Top-Right
 
-> **Executor instructions**: Follow this plan step by step. Run every
-> verification command and confirm the expected result before moving to
-> the next step. If anything in the "STOP conditions" section occurs, stop and
-> report — do not improvise. When done, update the status row for this plan
-> in `plans/README.md` — unless a reviewer dispatched you and told you they
-> maintain the index.
+> **Executor instructions**: Follow this plan step by step. Run every verification command and confirm the expected result before moving to the next step. If anything in the "STOP conditions" section occurs, stop and report — do not improvise. When done, update the status row for this plan in `plans/README.md` — unless a reviewer dispatched you and told you they maintain the index.
 >
-> **Drift check (run first)**:
-> `git diff --stat 4cd6415..HEAD -- packages/effects/common-ui/src/components/data-table/ apps/tasks/src/ apps/browsers/src/`
-> If any in-scope file changed since this plan was written, compare the
-> "Current state" excerpts against the live code before proceeding; on a
-> mismatch, treat it as a STOP condition.
+> **Drift check (run first)**: `git diff --stat 4cd6415..HEAD -- packages/effects/common-ui/src/components/data-table/ apps/tasks/src/ apps/browsers/src/` If any in-scope file changed since this plan was written, compare the "Current state" excerpts against the live code before proceeding; on a mismatch, treat it as a STOP condition.
 
 ## Status
 
@@ -51,16 +42,17 @@ Every table view currently duplicates `Refresh`, `Import CSV`, and `Export CSV` 
 
 ## Commands you will need
 
-| Purpose | Command | Expected on success |
-|---|---|---|
-| Typecheck | `pnpm check:type` | exit 0 (all packages) |
+| Purpose     | Command           | Expected on success     |
+| ----------- | ----------------- | ----------------------- |
+| Typecheck   | `pnpm check:type` | exit 0 (all packages)   |
 | i18n parity | `pnpm check:i18n` | exit 0 (0 missing keys) |
-| Unit tests | `pnpm test:unit` | all pass |
-| Lint | `pnpm lint` | exit 0 |
+| Unit tests  | `pnpm test:unit`  | all pass                |
+| Lint        | `pnpm lint`       | exit 0                  |
 
 ## Scope
 
 **In scope** (the only files you should modify):
+
 - `packages/effects/common-ui/src/components/data-table/data-table-toolbar.vue`
 - `packages/effects/common-ui/src/components/data-table/data-table-view-options.vue`
 - `packages/locales/src/langs/en-US/common.json`
@@ -76,6 +68,7 @@ Every table view currently duplicates `Refresh`, `Import CSV`, and `Export CSV` 
 - `apps/browsers/src/views/__tests__/browsers.test.ts` and `apps/browsers/src/views/__tests__/drivers.test.ts` (update if selectors/props changed)
 
 **Out of scope** (do NOT touch):
+
 - `apps/browsers/src/components/proxies/proxies-panel.vue` and `apps/browsers/src/components/browsers/trash-panel.vue` — neither uses `DataTable` yet (`<Table>` only).
 - `apps/actions/src/views/runs.vue` — does not use `DataTable`.
 - `DataTable` pagination, density persistence, or row selection logic in `data-table.vue`.
@@ -89,6 +82,7 @@ Every table view currently duplicates `Refresh`, `Import CSV`, and `Export CSV` 
 ## Steps
 
 ### Step 1: Add common table i18n keys and support top-right utility actions in `DataTableToolbar`
+
 1. In `packages/locales/src/langs/en-US/common.json` and `vi-VN/common.json` under `common.table`:
    - Add `"importCsv": "Import CSV"` (`vi-VN`: `"Nhập CSV"`) and `"exportCsv": "Export CSV"` (`vi-VN`: `"Xuất CSV"`).
 2. In `packages/effects/common-ui/src/components/data-table/data-table-view-options.vue:80`:
@@ -113,6 +107,7 @@ Every table view currently duplicates `Refresh`, `Import CSV`, and `Export CSV` 
 **Verify**: `pnpm check:type && pnpm check:i18n` → exit 0.
 
 ### Step 2: Migrate `Tasks` (`tasks-table-toolbar.vue` & `apps/tasks/src/views/index.vue`)
+
 1. In `apps/tasks/src/tasks/components/tasks-table-toolbar.vue`:
    - Accept optional `onExportCsv?: () => void`, `onRefresh?: () => void`, `refreshing?: boolean` props and forward them to `<DataTableToolbar>`.
 2. In `apps/tasks/src/views/index.vue`:
@@ -123,6 +118,7 @@ Every table view currently duplicates `Refresh`, `Import CSV`, and `Export CSV` 
 **Verify**: `pnpm --filter @operon/tasks typecheck` → exit 0.
 
 ### Step 3: Migrate `Browsers` (`browsers-table-toolbar.vue`, `command-center-hud.vue`, `browsers.vue`)
+
 1. In `apps/browsers/src/components/browsers/browsers-table-toolbar.vue`:
    - Accept optional `actionsDisabled?: boolean`, `onImportCsv?: () => void`, `onRefresh?: () => void`, `refreshing?: boolean` props and forward them to `<DataTableToolbar>`.
 2. In `apps/browsers/src/components/browsers/command-center-hud.vue`:
@@ -135,6 +131,7 @@ Every table view currently duplicates `Refresh`, `Import CSV`, and `Export CSV` 
 **Verify**: `pnpm --filter @operon/browsers typecheck` → exit 0.
 
 ### Step 4: Migrate `Drivers` (`drivers-table-toolbar.vue`, `drivers-panel.vue`)
+
 1. In `apps/browsers/src/components/drivers/drivers-table-toolbar.vue`:
    - Accept optional `actionsDisabled?: boolean`, `onRefresh?: () => void`, `refreshing?: boolean` props and forward them to `<DataTableToolbar>`.
 2. In `apps/browsers/src/components/drivers/drivers-panel.vue`:
@@ -144,6 +141,7 @@ Every table view currently duplicates `Refresh`, `Import CSV`, and `Export CSV` 
 **Verify**: `pnpm check:type && pnpm check:i18n` → exit 0.
 
 ### Step 5: Add `DataTableToolbar` unit tests and run full verification
+
 1. Create `packages/effects/common-ui/src/components/data-table/__tests__/data-table-toolbar.test.ts` testing:
    - Refresh, Import CSV, and Export CSV buttons only render when their callbacks are passed.
    - Clicking each button invokes its callback; `refreshing: true` disables Refresh and renders `<Spinner>`.
@@ -173,6 +171,7 @@ Every table view currently duplicates `Refresh`, `Import CSV`, and `Export CSV` 
 ## STOP conditions
 
 Stop and report back (do not improvise) if:
+
 - Any excerpt in "Current state" does not match the live file (note: `browsers.vue`, `tasks/views/index.vue`, or `runs.vue` may have uncommitted edits in the working tree; check `git diff` if running in the main tree).
 - `Spinner` is not exported from `@operon-core/shadcn-ui` (verify export in `packages/@core/ui-kit/shadcn-ui/src/index.ts` first).
 - `pnpm check:type` or `pnpm test:unit` fails twice after a reasonable fix attempt.

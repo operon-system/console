@@ -1,29 +1,18 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import { supabaseRequest } from '../supabase-client';
 import { isCorePlugin, listSystemPlugins, mapRawPlugin } from '../system';
 
-vi.mock('../supabase-client', () => ({
-  supabaseRequest: vi.fn(),
-}));
-
-describe('system core api & helpers (Host Shell Analytics)', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
+describe('system core api & helpers (Phase 1 Local Analytics)', () => {
   describe('isCorePlugin', () => {
-    it('should return true for all canonical core plugins', () => {
-      expect(isCorePlugin('identity')).toBe(true);
+    it('should return true for Phase 1 core local plugins', () => {
       expect(isCorePlugin('operon')).toBe(true);
       expect(isCorePlugin('vault')).toBe(true);
     });
 
-    it('should return false for legacy aliases and custom or empty plugin IDs', () => {
+    it('should return false for legacy aliases and unknown plugin IDs', () => {
+      expect(isCorePlugin('identity')).toBe(false);
       expect(isCorePlugin('core-iam')).toBe(false);
       expect(isCorePlugin('workers')).toBe(false);
-      expect(isCorePlugin('legacy-runner')).toBe(false);
-      expect(isCorePlugin('subscriptions')).toBe(false);
       expect(isCorePlugin('custom-ai')).toBe(false);
       expect(isCorePlugin('')).toBe(false);
     });
@@ -32,15 +21,15 @@ describe('system core api & helpers (Host Shell Analytics)', () => {
   describe('mapRawPlugin', () => {
     it('should map core plugin correctly', () => {
       const raw = {
-        id: 'identity',
-        name: 'Identity & Access Management',
+        id: 'operon',
+        name: 'Operon Core',
         version: '1.0.0',
       };
       const plugin = mapRawPlugin(raw);
-      expect(plugin.id).toBe('identity');
+      expect(plugin.id).toBe('operon');
       expect(plugin.is_core).toBe(true);
       expect(plugin.is_system).toBe(true);
-      expect(plugin.name).toBe('Identity & Access Management');
+      expect(plugin.name).toBe('Operon Core');
     });
 
     it('should map extension plugin with defaults', () => {
@@ -56,24 +45,9 @@ describe('system core api & helpers (Host Shell Analytics)', () => {
   });
 
   describe('listSystemPlugins', () => {
-    it('should fetch plugins from public.system_plugins', async () => {
-      vi.mocked(supabaseRequest).mockResolvedValueOnce([
-        { id: 'identity', name: 'IAM', version: '1.0.0' },
-        { id: 'operon', name: 'Operon Engine', version: '2.0.0' },
-      ]);
-
+    it('returns canonical local plugins offline', async () => {
       const plugins = await listSystemPlugins();
-      expect(plugins).toHaveLength(2);
-      expect(plugins[0]?.id).toBe('identity');
-      expect(plugins[1]?.id).toBe('operon');
-    });
-
-    it('should propagate errors explicitly on failure', async () => {
-      vi.mocked(supabaseRequest).mockRejectedValueOnce(
-        new Error('Network error'),
-      );
-
-      await expect(listSystemPlugins()).rejects.toThrow('Network error');
+      expect(plugins.map((p) => p.id)).toEqual(['operon', 'vault']);
     });
   });
 });

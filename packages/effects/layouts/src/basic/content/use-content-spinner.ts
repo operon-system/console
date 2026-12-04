@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue';
+import { computed, onScopeDispose, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { preferences } from '@operon/preferences';
@@ -61,7 +61,7 @@ function useContentSpinner() {
   };
 
   // Router beforeEach guard
-  router.beforeEach((to) => {
+  const unregisterBefore = router.beforeEach((to) => {
     if (to.meta.loaded || !enableLoading.value || to.meta.iframeSrc) {
       return true;
     }
@@ -84,12 +84,18 @@ function useContentSpinner() {
   });
 
   // Router afterEach guard
-  router.afterEach((to) => {
+  const unregisterAfter = router.afterEach((to) => {
     if (to.meta.loaded || !enableLoading.value || to.meta.iframeSrc) {
       return true;
     }
     onEnd(routeSeq.get(to));
     return true;
+  });
+
+  onScopeDispose(() => {
+    if (typeof unregisterBefore === 'function') unregisterBefore();
+    if (typeof unregisterAfter === 'function') unregisterAfter();
+    clearTimers();
   });
 
   return { spinning };

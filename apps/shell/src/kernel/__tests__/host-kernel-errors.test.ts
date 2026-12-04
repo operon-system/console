@@ -11,8 +11,6 @@ const { mockCaptureError } = vi.hoisted(() => ({
 
 vi.mock('#/api', () => ({
   getActiveWorkspaceId: vi.fn(() => 'local-default'),
-  hasCloudAuth: vi.fn(() => false),
-  supabaseRequest: vi.fn(),
 }));
 
 vi.mock('#/kernel/daemon-token', () => ({
@@ -50,17 +48,19 @@ describe('localDaemonFetch explicit error handling & telemetry', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({
+        Response.json(
+          {
             code: 'DAEMON_UNAUTHORIZED',
             error: 'Unauthorized: valid local daemon token required',
-          }),
-          { headers: { 'content-type': 'application/json' }, status: 401 },
+          },
+          { status: 401 },
         ),
       ),
     );
 
-    await expect(kernel.api.localDaemonFetch('/api/v1/tasks')).rejects.toMatchObject({
+    await expect(
+      kernel.api.localDaemonFetch('/api/v1/tasks'),
+    ).rejects.toMatchObject({
       code: 'DAEMON_UNAUTHORIZED',
       endpoint: '/api/v1/tasks',
       message: 'Unauthorized: valid local daemon token required',
@@ -77,12 +77,12 @@ describe('localDaemonFetch explicit error handling & telemetry', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({
+        Response.json(
+          {
             code: 'WORKER_CRASH',
             error: 'Daemon worker panicked',
-          }),
-          { headers: { 'content-type': 'application/json' }, status: 503 },
+          },
+          { status: 503 },
         ),
       ),
     );

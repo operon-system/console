@@ -48,9 +48,9 @@ describe('useWorkspacesStore', () => {
       name: 'Alpha Renamed',
     });
     expect(updated.name).toBe('Alpha Renamed');
-    expect(
-      store.workspaces.find((w) => w.id === created.id)?.name,
-    ).toBe('Alpha Renamed');
+    expect(store.workspaces.find((w) => w.id === created.id)?.name).toBe(
+      'Alpha Renamed',
+    );
 
     const editedDefault = await store.updateWorkspace('local-default', {
       name: 'Default Renamed',
@@ -67,7 +67,7 @@ describe('useWorkspacesStore', () => {
       avatarUrl: null,
       createdAt: '2026-01-01T00:00:00Z',
       createdBy: 'user-1',
-      id: 'ws-cloud',
+      id: 'ws-team',
       status: 'active',
       updatedAt: '2026-01-01T00:00:00Z',
     }));
@@ -79,14 +79,14 @@ describe('useWorkspacesStore', () => {
     mockKernelWorkspace.deleteWorkspace = deleteWorkspace;
 
     const store = useWorkspacesStore();
-    await store.createWorkspace({ name: 'Cloud', plan: 'pro', slug: 'cloud' });
-    await store.updateWorkspace('ws-cloud', { name: 'Cloud 2' });
-    await store.deleteWorkspace('ws-cloud');
+    await store.createWorkspace({ name: 'Team', plan: 'local', slug: 'team' });
+    await store.updateWorkspace('ws-team', { name: 'Team 2' });
+    await store.deleteWorkspace('ws-team');
 
     expect(createWorkspace).toHaveBeenCalledOnce();
-    expect(updateWorkspace).toHaveBeenCalledWith('ws-cloud', {
-      name: 'Cloud 2',
+    expect(updateWorkspace).toHaveBeenCalledWith('ws-team', {
+      name: 'Team 2',
     });
-    expect(deleteWorkspace).toHaveBeenCalledWith('ws-cloud');
+    expect(deleteWorkspace).toHaveBeenCalledWith('ws-team');
   });
 });

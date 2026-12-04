@@ -116,11 +116,10 @@ const runIdParam = computed(() => {
   return typeof param === 'string' && param.length > 0 ? param : '';
 });
 
-const record = computed(
-  () =>
-    (runIdParam.value
-      ? store.runById(runIdParam.value)
-      : (store.runRecords[0] ?? null)),
+const record = computed(() =>
+  runIdParam.value
+    ? store.runById(runIdParam.value)
+    : (store.runRecords[0] ?? null),
 );
 
 const workflowSchema = computed(() =>
@@ -835,7 +834,9 @@ onBeforeUnmount(() => {
                   :key="idx"
                   class="py-0.5"
                   :class="[
-                    line.includes('[FAIL') ? 'text-destructive' : 'text-success',
+                    line.includes('[FAIL')
+                      ? 'text-destructive'
+                      : 'text-success',
                   ]"
                 >
                   {{ line }}

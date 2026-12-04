@@ -1,20 +1,13 @@
-import type { RouteLocationNormalized, Router } from 'vue-router';
+import type { Router } from 'vue-router';
 
-import { DEFAULT_HOME_PATH, LOGIN_PATH } from '@operon/constants';
+import { DEFAULT_HOME_PATH } from '@operon/constants';
 import { getDaemonStatus } from '@operon/kernel';
 import { preferences } from '@operon/preferences';
 import { useAccessStore, useUserStore } from '@operon/stores';
 import { startProgress, stopProgress } from '@operon/utils';
 
 import { isTauriEnvironment } from '#/adapter/desktop';
-import {
-  isJwtTokenExpired,
-  setSupabaseUnauthorizedHandler,
-  tryRefreshSupabaseToken,
-} from '#/api';
 import { accessRoutes, coreRouteNames } from '#/router/routes';
-import { useAuthStore } from '#/store';
-import { sanitizeRedirectPath } from '#/utils/security';
 import {
   buildWelcomeLocation,
   markDaemonSeen,
@@ -22,7 +15,7 @@ import {
   shouldRedirectOfflineVisitor,
 } from '#/utils/welcome';
 
-import { bootstrapLocalOperatorSession, generateAccess } from './access';
+import { bootstrapLocalOperatorSession } from './access';
 
 /**
  * Common router guards configuration
@@ -61,159 +54,46 @@ function resolveRouteWithFallback(
   return { ...resolved, replace: true };
 }
 
-function requiresCloudAccess(to: RouteLocationNormalized): boolean {
-  return Boolean(
-    (to.meta as undefined | { requiresCloud?: boolean })?.requiresCloud ||
-    to.matched.some(
-      (record) =>
-        (record.meta as undefined | { requiresCloud?: boolean })?.requiresCloud,
-    ),
-  );
-}
-
-function handleCoreRouteNavigation(to: RouteLocationNormalized) {
-  const accessStore = useAccessStore();
-  const userStore = useUserStore();
-
-  if (to.path === LOGIN_PATH && accessStore.accessToken) {
-    const rawRedirect = to.query?.redirect as string | undefined;
-    const defaultHome =
-      userStore.userInfo?.homePath || preferences.app.defaultHomePath;
-    return sanitizeRedirectPath(rawRedirect, defaultHome);
-  }
-  return true;
-}
-
-async function handleUnauthenticatedNavigation(
-  to: RouteLocationNormalized,
-  router: Router,
-) {
-  const accessStore = useAccessStore();
-  const userStore = useUserStore();
-
-  if (!accessStore.isAccessChecked) {
-    await bootstrapLocalOperatorSession(router, accessRoutes);
-    const fallbackHome =
-      userStore.userInfo?.homePath ||
-      preferences.app.defaultHomePath ||
-      DEFAULT_HOME_PATH;
-    let targetPath = to.fullPath;
-    if (to.path === '/' || to.path === LOGIN_PATH) {
-      targetPath = fallbackHome;
-    }
-    return resolveRouteWithFallback(router, targetPath, fallbackHome);
-  }
-
-  return true;
-}
-
-function resolvePostAuthRedirect(
-  to: RouteLocationNormalized,
-  from: RouteLocationNormalized,
-  defaultHomePath: string,
-): string {
-  let redirectPath = (
-    to.path === preferences.app.defaultHomePath ? defaultHomePath : to.fullPath
-  ) as string;
-
-  const rawFromRedirect = from.query?.redirect as string | undefined;
-  if (rawFromRedirect) {
-    const sanitized = sanitizeRedirectPath(rawFromRedirect, '');
-    if (sanitized && !sanitized.startsWith('/auth/login')) {
-      redirectPath = sanitized;
-    }
-  }
-
-  return redirectPath;
-}
-
 /**
- * Access control router guard configuration
+ * Access control router guard configuration (Offline-First Local Operator mode).
  * @param router
  */
 function setupAccessGuard(router: Router) {
-  router.beforeEach(async (to, from) => {
+  router.beforeEach(async (to) => {
     const accessStore = useAccessStore();
     const userStore = useUserStore();
-    const authStore = useAuthStore();
-
-    // Attempt silent refresh first if an existing JWT accessToken is expired
-    if (accessStore.accessToken && isJwtTokenExpired(accessStore.accessToken)) {
-      const refreshedToken = await tryRefreshSupabaseToken();
-      if (!refreshedToken) {
-        await authStore.handleSessionExpired();
-        if (requiresCloudAccess(to)) {
-          authStore.setPendingRedirect(to.fullPath);
-          return false;
-        }
-      }
-    }
 
     const daemonStatus = getDaemonStatus();
     if (daemonStatus === 'healthy') {
       markDaemonSeen();
     }
 
-    // Redirect first-time, unauthenticated Web visitors to Welcome when local engine is offline
     if (
       shouldRedirectOfflineVisitor({
         currentPath: to.path,
         daemonStatus,
         isDesktop: isTauriEnvironment(),
-        isSignedIn: Boolean(accessStore.accessToken),
+        isSignedIn: false,
       })
     ) {
       saveWelcomeRedirect(to.fullPath);
       return buildWelcomeLocation(to.fullPath);
     }
 
-    // Core routes bypass access interceptor
-    if (coreRouteNames.includes(to.name as string)) {
-      return handleCoreRouteNavigation(to);
-    }
-
-    if (!accessStore.accessToken) {
-      if (to.meta.ignoreAccess) {
+    if (!accessStore.isAccessChecked) {
+      await bootstrapLocalOperatorSession(router, accessRoutes);
+      if (coreRouteNames.includes(to.name as string) || to.meta.ignoreAccess) {
         return true;
       }
-      if (requiresCloudAccess(to)) {
-        authStore.setPendingRedirect(to.fullPath);
-        accessStore.setLoginExpired(true);
-        return false;
-      }
-      return handleUnauthenticatedNavigation(to, router);
+      const fallbackHome =
+        userStore.userInfo?.homePath ||
+        preferences.app.defaultHomePath ||
+        DEFAULT_HOME_PATH;
+      const targetPath = to.path === '/' ? fallbackHome : to.fullPath;
+      return resolveRouteWithFallback(router, targetPath, fallbackHome);
     }
 
-    if (accessStore.isAccessChecked) {
-      return true;
-    }
-
-    // Generate route table with authenticated user roles
-    let userInfo = userStore.userInfo;
-    if (!userInfo) {
-      try {
-        userInfo = await authStore.fetchUserInfo();
-      } catch {
-        await authStore.logout(false);
-        return true;
-      }
-    }
-
-    const { accessibleMenus, accessibleRoutes } = await generateAccess({
-      roles: userInfo.roles ?? [],
-      router,
-      routes: accessRoutes,
-    });
-
-    accessStore.setAccessMenus(accessibleMenus);
-    accessStore.setAccessRoutes(accessibleRoutes);
-    accessStore.setIsAccessChecked(true);
-
-    const fallbackHome =
-      userInfo.homePath || preferences.app.defaultHomePath || DEFAULT_HOME_PATH;
-    const redirectPath = resolvePostAuthRedirect(to, from, fallbackHome);
-
-    return resolveRouteWithFallback(router, redirectPath, fallbackHome);
+    return true;
   });
 }
 
@@ -222,11 +102,6 @@ function setupAccessGuard(router: Router) {
  * @param router
  */
 function createRouterGuard(router: Router) {
-  /** Register global 401 / expired JWT handler for Supabase REST client */
-  setSupabaseUnauthorizedHandler(async () => {
-    await useAuthStore().handleSessionExpired();
-  });
-
   setupCommonGuard(router);
   setupAccessGuard(router);
 }

@@ -97,7 +97,9 @@ if (isMain(import.meta.url)) {
       name: 'Version tag integrity',
       target: 'tag',
       enforcement: 'active',
-      conditions: { ref_name: { include: ['refs/tags/console-v*'], exclude: [] } },
+      conditions: {
+        ref_name: { include: ['refs/tags/console-v*'], exclude: [] },
+      },
       rules: [{ type: 'deletion' }, { type: 'non_fast_forward' }],
     },
   });

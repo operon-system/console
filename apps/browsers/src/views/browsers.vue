@@ -40,7 +40,6 @@ import {
 
 import {
   CheckCircle2,
-  Cloud,
   Cpu,
   Globe,
   HardDrive,
@@ -436,31 +435,15 @@ async function handleInspectStealth(profile: BrowserProfileRecord) {
   });
 }
 
-async function handleSyncSnapshot(profile: BrowserProfileRecord) {
-  await runWithToast(async () => {
-    const res = await store.syncSnapshot(profile.id, 'push');
-    return res.message || $t('browsers.sync_snapshot_done');
-  });
-}
-
-async function handleForceUnlock(profile: BrowserProfileRecord) {
-  await runWithToast(async () => {
-    const res = await store.forceUnlock(profile.id);
-    return res.message;
-  });
-}
-
 const browserRowActions = {
   onCookies: openCookiesModal,
   onDelete: openSingleDelete,
   onDuplicate: handleDuplicate,
   onEdit: openEditModal,
-  onForceUnlock: handleForceUnlock,
   onInspect: openInspectSheet,
   onInspectStealth: handleInspectStealth,
   onProbeProxy: handleProbeRow,
   onSetDefault: handleSetDefault,
-  onSyncSnapshot: handleSyncSnapshot,
   onToggleRun: handleToggleRun,
   onUnbind: handleUnbind,
 };
@@ -756,15 +739,7 @@ function handleCellClick(
 
               <template #source="{ row: profile }">
                 <Badge
-                  v-if="resolveBrowserSource(profile) === 'cloud'"
-                  variant="outline"
-                  class="border-primary/30 bg-primary/10 text-primary"
-                >
-                  <Cloud class="mr-1 size-3" />
-                  {{ $t('browsers.source_cloud') }}
-                </Badge>
-                <Badge
-                  v-else
+                  :data-source="resolveBrowserSource(profile)"
                   variant="secondary"
                   class="text-muted-foreground font-normal"
                 >

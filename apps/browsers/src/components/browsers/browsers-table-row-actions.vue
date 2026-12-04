@@ -17,12 +17,10 @@ export interface BrowserRowCallbacks {
   onDelete: (profile: BrowserProfileRecord) => void;
   onDuplicate: (profile: BrowserProfileRecord) => void;
   onEdit: (profile: BrowserProfileRecord) => void;
-  onForceUnlock: (profile: BrowserProfileRecord) => void;
   onInspect: (profile: BrowserProfileRecord) => void;
   onInspectStealth: (profile: BrowserProfileRecord) => void;
   onProbeProxy: (profile: BrowserProfileRecord) => void;
   onSetDefault: (profile: BrowserProfileRecord) => void;
-  onSyncSnapshot: (profile: BrowserProfileRecord) => void;
   onToggleRun: (profile: BrowserProfileRecord) => void;
   onUnbind: (profile: BrowserProfileRecord) => void;
 }

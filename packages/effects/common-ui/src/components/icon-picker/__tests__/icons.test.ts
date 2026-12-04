@@ -13,10 +13,7 @@ describe('fetchIconsData retry and cleanup', () => {
       .fn()
       .mockResolvedValueOnce(new Response('Server Error', { status: 500 }))
       .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({ uncategorized: ['home', 'settings'] }),
-          { status: 200 },
-        ),
+        Response.json({ uncategorized: ['home', 'settings'] }, { status: 200 }),
       );
     vi.stubGlobal('fetch', fetchMock);
 

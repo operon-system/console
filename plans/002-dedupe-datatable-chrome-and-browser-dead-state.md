@@ -1,16 +1,8 @@
 # Plan 002: Consolidate Duplicated DataTable Toolbars, Bulk Bars, Column Helpers, and Prune Dead Browser Table State
 
-> **Executor instructions**: Follow this plan step by step. Run every
-> verification command and confirm the expected result before moving to the
-> next step. If anything in the "STOP conditions" section occurs, stop and
-> report — do not improvise. When done, update the status row for this plan
-> in `plans/README.md` — unless a reviewer dispatched you and told you they
-> maintain the index.
+> **Executor instructions**: Follow this plan step by step. Run every verification command and confirm the expected result before moving to the next step. If anything in the "STOP conditions" section occurs, stop and report — do not improvise. When done, update the status row for this plan in `plans/README.md` — unless a reviewer dispatched you and told you they maintain the index.
 >
-> **Drift check (run first)**: `git -C . diff --stat 2299bea..HEAD -- packages/effects/common-ui/src/components/data-table apps/browsers/src/components/browsers/browsers-table-toolbar.vue apps/browsers/src/components/drivers/drivers-table-toolbar.vue apps/tasks/src/tasks/components/tasks-table-toolbar.vue apps/browsers/src/components/browsers/browsers-table-bulk-bar.vue apps/tasks/src/tasks/components/tasks-table-bulk-bar.vue apps/browsers/src/components/browsers/columns.ts apps/browsers/src/components/drivers/columns.ts apps/tasks/src/tasks/components/columns.ts apps/browsers/src/stores/browsers.ts apps/browsers/src/stores/__tests__/browsers.test.ts`
-> If any in-scope file changed since this plan was written, compare the
-> "Current state" excerpts against the live code before proceeding; on a
-> mismatch, treat it as a STOP condition.
+> **Drift check (run first)**: `git -C . diff --stat 2299bea..HEAD -- packages/effects/common-ui/src/components/data-table apps/browsers/src/components/browsers/browsers-table-toolbar.vue apps/browsers/src/components/drivers/drivers-table-toolbar.vue apps/tasks/src/tasks/components/tasks-table-toolbar.vue apps/browsers/src/components/browsers/browsers-table-bulk-bar.vue apps/tasks/src/tasks/components/tasks-table-bulk-bar.vue apps/browsers/src/components/browsers/columns.ts apps/browsers/src/components/drivers/columns.ts apps/tasks/src/tasks/components/columns.ts apps/browsers/src/stores/browsers.ts apps/browsers/src/stores/__tests__/browsers.test.ts` If any in-scope file changed since this plan was written, compare the "Current state" excerpts against the live code before proceeding; on a mismatch, treat it as a STOP condition.
 
 ## Status
 
@@ -30,17 +22,14 @@ All three CRUD DataTable screens (`browsers`, `drivers`, and `tasks`) already co
 - **Identical DataTable toolbars across 3 screens**:
   - `apps/browsers/src/components/browsers/browsers-table-toolbar.vue` (lines 125–196)
   - `apps/browsers/src/components/drivers/drivers-table-toolbar.vue` (lines 111–184)
-  - `apps/tasks/src/tasks/components/tasks-table-toolbar.vue` (lines 132–226)
-  Each duplicates: `searchWrapperRef`, `setSearch()`, `handleGlobalSlash(e)` (`window.addEventListener('keydown', ...)` / `onBeforeUnmount`), `<InputGroup class="bg-background h-8">` + `<Search>` + `<X>` clear + `<Kbd>/</Kbd>`, `<DataTableFilterMenu>`, `<DataTableDensityToggle>`, `<DataTableViewOptions>`, and `<DataTableActiveFilters>`. Only `tasks-table-toolbar.vue` lines 191–211 add a `Pinned` star button beside `<DataTableFilterMenu>`.
+  - `apps/tasks/src/tasks/components/tasks-table-toolbar.vue` (lines 132–226) Each duplicates: `searchWrapperRef`, `setSearch()`, `handleGlobalSlash(e)` (`window.addEventListener('keydown', ...)` / `onBeforeUnmount`), `<InputGroup class="bg-background h-8">` + `<Search>` + `<X>` clear + `<Kbd>/</Kbd>`, `<DataTableFilterMenu>`, `<DataTableDensityToggle>`, `<DataTableViewOptions>`, and `<DataTableActiveFilters>`. Only `tasks-table-toolbar.vue` lines 191–211 add a `Pinned` star button beside `<DataTableFilterMenu>`.
 - **Identical Bulk Bars across 2 screens**:
   - `apps/browsers/src/components/browsers/browsers-table-bulk-bar.vue` (lines 24–116)
-  - `apps/tasks/src/tasks/components/tasks-table-bulk-bar.vue` (lines 116–258)
-  Both render `<Transition>` + `fixed bottom-6 left-1/2 z-40 ...`, handle `Escape` key via `window.addEventListener`, show count `<Badge>` + label + `<Separator orientation="vertical" />`, domain action buttons, another `<Separator />`, and `<Button @click="emit('clear')"><X /><Kbd>Esc</Kbd></Button>`.
+  - `apps/tasks/src/tasks/components/tasks-table-bulk-bar.vue` (lines 116–258) Both render `<Transition>` + `fixed bottom-6 left-1/2 z-40 ...`, handle `Escape` key via `window.addEventListener`, show count `<Badge>` + label + `<Separator orientation="vertical" />`, domain action buttons, another `<Separator />`, and `<Button @click="emit('clear')"><X /><Kbd>Esc</Kbd></Button>`.
 - **Duplicate `columns.ts` helpers**:
   - `apps/browsers/src/components/browsers/columns.ts` (lines 26–30, 58–67)
   - `apps/browsers/src/components/drivers/columns.ts` (lines 31–35)
-  - `apps/tasks/src/tasks/components/columns.ts` (lines 44–59)
-  All repeat identical `includesFilterFn` and/or `stopPropagationWrap` functions.
+  - `apps/tasks/src/tasks/components/columns.ts` (lines 44–59) All repeat identical `includesFilterFn` and/or `stopPropagationWrap` functions.
 - **Dead shared filter component**:
   - `packages/effects/common-ui/src/components/data-table/index.ts:5` exports `DataTableFacetedFilter` (`data-table-faceted-filter.vue`). Grep across `apps/**/src/**` and `packages/**/src/**` confirms zero callers remain.
 - **Dead client-side filter/selection state in `useBrowsersStore`**:
@@ -52,7 +41,7 @@ All three CRUD DataTable screens (`browsers`, `drivers`, and `tasks`) already co
 ## Commands you will need
 
 | Purpose | Command | Expected on success |
-|---|---|---|
+| --- | --- | --- |
 | Architecture & circular check | `pnpm run check:architecture && pnpm run check:circular` | exit 0 |
 | Typecheck | `pnpm run check:type` | exit 0 |
 | Lint + i18n | `pnpm run lint && pnpm run check:i18n` | exit 0 |
@@ -61,6 +50,7 @@ All three CRUD DataTable screens (`browsers`, `drivers`, and `tasks`) already co
 ## Scope
 
 **In scope** (the only files you may create/modify/delete):
+
 - `packages/effects/common-ui/src/components/data-table/data-table-toolbar.vue` (create)
 - `packages/effects/common-ui/src/components/data-table/data-table-bulk-bar.vue` (create)
 - `packages/effects/common-ui/src/components/data-table/columns-helpers.ts` (create)
@@ -79,6 +69,7 @@ All three CRUD DataTable screens (`browsers`, `drivers`, and `tasks`) already co
 - `apps/browsers/src/stores/__tests__/browsers.test.ts`
 
 **Out of scope** (do NOT touch):
+
 - `apps/browsers/src/components/browsers/browser-form-sheet.vue` or color tokens inside `tasks/data/data.ts` (covered in Plan 004).
 - `apps/tasks/src/stores/sample.ts` rename/offline behavior (covered in Plan 003).
 - `OperonTableAction` in `packages/@core/ui-kit/shadcn-ui` (leave untouched unless explicitly scoped).
@@ -118,8 +109,7 @@ All three CRUD DataTable screens (`browsers`, `drivers`, and `tasks`) already co
 
 ### Step 3: Prune dead client-side filter and selection state from `useBrowsersStore`
 
-Before deleting, verify with `git grep -n -E "\b(filteredItems|selectedIds|selectedProfiles|allFilteredSelected|toggleSelected|toggleSelectAllFiltered|clearSelection|searchQuery|statusFilter|proxyFilter|platformFilter|stats\.selected)\b" -- apps/browsers/src` that zero non-test UI components call them (note `browsers.test.ts` may test them; inspect lines 112–135 of `browsers.test.ts` and `batchLaunchSelected`/`batchStopSelected`/`batchRemoveSelected` signatures).
-Remove the unused filter refs, selection refs, computeds (`filteredItems`, `selectedProfiles`, `allFilteredSelected`), actions (`toggleSelected`, `toggleSelectAllFiltered`, `clearSelection`), `syncSelectionAndDetail` pruning of `selectedIds`, and `stats.selected`. Make `batchLaunchSelected(targets: BrowserProfileRecord[])`, `batchStopSelected(targets: BrowserProfileRecord[])`, and `batchRemoveSelected(force = false, targetIds: string[] = [])` take explicit row/id arguments (matching how `browsers.vue` calls them), and update `apps/browsers/src/stores/__tests__/browsers.test.ts`.
+Before deleting, verify with `git grep -n -E "\b(filteredItems|selectedIds|selectedProfiles|allFilteredSelected|toggleSelected|toggleSelectAllFiltered|clearSelection|searchQuery|statusFilter|proxyFilter|platformFilter|stats\.selected)\b" -- apps/browsers/src` that zero non-test UI components call them (note `browsers.test.ts` may test them; inspect lines 112–135 of `browsers.test.ts` and `batchLaunchSelected`/`batchStopSelected`/`batchRemoveSelected` signatures). Remove the unused filter refs, selection refs, computeds (`filteredItems`, `selectedProfiles`, `allFilteredSelected`), actions (`toggleSelected`, `toggleSelectAllFiltered`, `clearSelection`), `syncSelectionAndDetail` pruning of `selectedIds`, and `stats.selected`. Make `batchLaunchSelected(targets: BrowserProfileRecord[])`, `batchStopSelected(targets: BrowserProfileRecord[])`, and `batchRemoveSelected(force = false, targetIds: string[] = [])` take explicit row/id arguments (matching how `browsers.vue` calls them), and update `apps/browsers/src/stores/__tests__/browsers.test.ts`.
 
 **Verify**: `pnpm run check:type && pnpm run lint && pnpm run check:i18n && rtk bypass pnpm test:unit -- apps/browsers apps/tasks` -> all pass.
 

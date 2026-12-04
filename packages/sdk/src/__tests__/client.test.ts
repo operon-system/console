@@ -88,8 +88,8 @@ describe('@operon/sdk client & SSE', () => {
         if (url.endsWith('/api/v1/secrets')) {
           return Response.json({ initialized: true, keyCount: 3 });
         }
-        if (url.endsWith('/api/v1/system/cloud/status')) {
-          return Response.json({ linked: true });
+        if (url.endsWith('/api/v1/system/metrics')) {
+          return Response.json({ cpuUsagePercent: 12.5 });
         }
         if (url.endsWith('/api/v1/system/settings') && init?.method === 'GET') {
           return Response.json({ theme: 'dark' });
@@ -141,8 +141,8 @@ describe('@operon/sdk client & SSE', () => {
     const secretsStatus = await client.secrets.status();
     expect(secretsStatus).toMatchObject({ initialized: true });
 
-    const cloudStatus = await client.system.cloud.status();
-    expect(cloudStatus).toMatchObject({ linked: true });
+    const metrics = await client.system.metrics();
+    expect(metrics).toMatchObject({ cpuUsagePercent: 12.5 });
 
     const settings = await client.system.settings.get();
     expect(settings).toMatchObject({ theme: 'dark' });
@@ -192,9 +192,7 @@ describe('@operon/sdk client & SSE', () => {
     );
 
     const abortController = new AbortController();
-    const pendingInvoker = vi.fn(
-      () => new Promise<never>(() => {}),
-    );
+    const pendingInvoker = vi.fn(() => new Promise<never>(() => {}));
     const abortClient = createOperonClient({
       fetch: createDaemonEndpointFetch(pendingInvoker),
     });

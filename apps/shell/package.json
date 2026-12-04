@@ -51,7 +51,6 @@
     "@sentry/vue": "catalog:",
     "@tanstack/vue-query": "catalog:",
     "@tauri-apps/api": "catalog:",
-    "@tauri-apps/plugin-deep-link": "catalog:",
     "@tauri-apps/plugin-dialog": "catalog:",
     "@tauri-apps/plugin-notification": "catalog:",
     "@tauri-apps/plugin-opener": "catalog:",

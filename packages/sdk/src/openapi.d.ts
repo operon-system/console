@@ -5,30 +5,6 @@
  */
 
 export interface paths {
-  '/api/v1/auth/callback': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Handle loopback authorization callback from Admin (GET redirect)
-     * @description Receives delegated session token from Admin consent screen via URL redirect, saves to local keystore, and renders success page.
-     */
-    get: operations['desktop_auth_callback'];
-    put?: never;
-    /**
-     * Handle loopback authorization callback from Admin (POST JSON body)
-     * @description Securely receives delegated session token in JSON body to prevent token exposure in URLs and browser history.
-     */
-    post: operations['desktop_auth_callback_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/api/v1/browsers': {
     parameters: {
       query?: never;
@@ -463,23 +439,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/api/v1/browsers/{id}/sync': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Push or pull compressed .tar.zst profile snapshot with Supabase Storage */
-    post: operations['sync_browser_snapshot'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/api/v1/browsers/{id}/unbind': {
     parameters: {
       query?: never;
@@ -494,23 +453,6 @@ export interface paths {
      * @description Releases remote Cloud device lease if enrolled and resets local lease metadata cleanly.
      */
     post: operations['unbind_browser'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/browsers/{id}/unlock': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Force-release stale Cloud device run lock for a profile */
-    post: operations['unlock_browser'];
     delete?: never;
     options?: never;
     head?: never;
@@ -636,7 +578,7 @@ export interface paths {
     };
     /**
      * Secret Store status
-     * @description Returns the local Secret Store status (store path, device X25519 public key, cloud enrollment, counts). Never returns secret material.
+     * @description Returns the local Secret Store status (store path and count). Never returns secret material.
      */
     get: operations['get_secret_store_status'];
     put?: never;
@@ -656,55 +598,15 @@ export interface paths {
     };
     /**
      * List credentials
-     * @description Lists credential names of the workspace (local + cloud). Values are never returned (schema `secrets.credentials`).
+     * @description Lists locally stored credential names. Values are never returned.
      */
     get: operations['list_credentials'];
     put?: never;
     /**
      * Create or update a credential
-     * @description Stores a credential locally, encrypted at rest (AES-256-GCM). Table `secrets.credentials`.
+     * @description Stores a credential locally, encrypted at rest (AES-256-GCM).
      */
     post: operations['set_credential'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/secrets/credentials/pull': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Pull credentials from Cloud
-     * @description Receives the workspace DEK (sealed) and decrypts the workspace credentials locally. Table `secrets.credentials`.
-     */
-    post: operations['pull_credentials'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/secrets/credentials/push': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Push credentials to Cloud
-     * @description Registers the device X25519 key and uploads client-side-encrypted credentials. Table `secrets.credentials`.
-     */
-    post: operations['push_credentials'];
     delete?: never;
     options?: never;
     head?: never;
@@ -723,29 +625,9 @@ export interface paths {
     post?: never;
     /**
      * Delete a credential
-     * @description Removes a credential from the local store. Table `secrets.credentials`.
+     * @description Removes a credential from the local store.
      */
     delete: operations['delete_credential'];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/secrets/workspace-keys/rotate': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Rotate the workspace DEK
-     * @description Rotates the workspace DEK, re-encrypts every credential and re-seals the DEK for all registered devices. Table `secrets.workspace_keys`.
-     */
-    post: operations['rotate_workspace_dek'];
-    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -798,106 +680,6 @@ export interface paths {
     put?: never;
     /** Trigger local CI suite run via scripts/local-ci.mjs */
     post: operations['post_ci_run'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/system/cloud/auth/start': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Initiate Desktop SSO authorization flow via Admin
-     * @description Generates authorization URL for Admin portal with local loopback configuration.
-     */
-    post: operations['start_desktop_auth'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/system/cloud/login': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Enroll and authenticate this runner with Cloud
-     * @description Authenticates this desktop runner with Cloud using an enrollment token or JWT and stores credentials locally.
-     */
-    post: operations['cloud_login'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/system/cloud/logout': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Disconnect and unenroll this runner from Cloud
-     * @description Removes locally stored device credentials, disconnecting this desktop from Cloud.
-     */
-    post: operations['cloud_logout'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/system/cloud/status': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Get Cloud reporting and device enrollment status
-     * @description Returns current enrollment credentials, hardware fingerprint, cloud endpoint URL, and last synchronization state.
-     */
-    get: operations['get_cloud_status'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/system/cloud/sync': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Trigger immediate inventory and heartbeat sync to Cloud
-     * @description Forces an immediate snapshot of local SQLite browser profiles and system telemetry to be sent to Cloud central hub.
-     */
-    post: operations['trigger_cloud_sync'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1039,46 +821,6 @@ export interface paths {
      * @description Selectively updates specific sections of settings (e.g. grid matrix rows/columns or browser default type) without overwriting other properties.
      */
     patch: operations['patch_app_settings'];
-    trace?: never;
-  };
-  '/api/v1/system/workspaces': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List all accessible workspaces and active workspace
-     * @description Queries cached and cloud-synced workspaces for the authenticated operator without exposing cloud keys to frontend.
-     */
-    get: operations['get_system_workspaces'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/system/workspaces/switch': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Switch active workspace
-     * @description Re-enrolls this runner device under the target workspace, updates local credentials, and emits a workspace_switched event to SSE.
-     */
-    post: operations['switch_system_workspace'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
     trace?: never;
   };
   '/api/v1/tasks': {
@@ -1417,102 +1159,6 @@ export interface components {
       preserveSeed?: boolean | null;
       targetWorkspaceId?: string | null;
     };
-    /** @description Request payload to enroll and authenticate runner with Cloud */
-    CloudLoginRequest: {
-      /** @description Optional custom Supabase API key */
-      apiKey?: string | null;
-      /** @description Cloud Base URL (e.g. "https://dswhacsoaxgpfnkaxnhz.supabase.co") */
-      cloudUrl?: string | null;
-      /** @description Pre-supplied 6-digit OTP code */
-      code?: string | null;
-      /** @description Operator email for Supabase GoTrue authentication */
-      email?: string | null;
-      /** @description Optional friendly device name */
-      name?: string | null;
-      /** @description Request One-Time Passcode (OTP) */
-      otp?: boolean | null;
-      /** @description Operator password */
-      password?: string | null;
-      /** @description Organization / Workspace enrollment token or user JWT */
-      token?: string | null;
-      /** @description Pre-select target workspace slug or ID */
-      workspace?: string | null;
-    };
-    /** @description Response returned after attempting cloud enrollment */
-    CloudLoginResponse: {
-      /** @description Registered device ID */
-      deviceId: string;
-      /** @description Whether machine is enrolled */
-      enrolled: boolean;
-      /** @description Status or error message */
-      message: string;
-      /** @description Device name */
-      name: string;
-      /** @description Whether enrollment succeeded */
-      success: boolean;
-      /** @description Operator email */
-      userEmail?: string | null;
-      /** @description Workspace or organization ID */
-      workspaceId?: string | null;
-      /** @description Active workspace name */
-      workspaceName?: string | null;
-      /** @description Operator role in active workspace */
-      workspaceRole?: string | null;
-      /** @description Active workspace slug */
-      workspaceSlug?: string | null;
-    };
-    /** @description Response returned after logging out from cloud */
-    CloudLogoutResponse: {
-      /** @description Confirmation message */
-      message: string;
-      /** @description Whether logout succeeded */
-      success: boolean;
-    };
-    /** @description Cloud telemetry and device enrollment status */
-    CloudStatusResponse: {
-      /** @description Connected Cloud URL */
-      cloudUrl?: string | null;
-      /** @description Persistent desktop device ID */
-      deviceId?: string | null;
-      /** @description Enrolled desktop name */
-      deviceName?: string | null;
-      /** @description Whether cloud telemetry reporting is configured */
-      enabled: boolean;
-      /** @description Whether this machine is enrolled with a device ID */
-      enrolled: boolean;
-      /**
-       * Format: int64
-       * @description Heartbeat interval in seconds
-       */
-      heartbeatIntervalSecs: number;
-      /** @description Machine hardware fingerprint */
-      machineFingerprint: string;
-      /** @description Authenticated operator email */
-      userEmail?: string | null;
-      /** @description Active workspace workspace ID */
-      workspaceId?: string | null;
-      /** @description Active workspace workspace display name */
-      workspaceName?: string | null;
-      /** @description Operator role within active workspace */
-      workspaceRole?: string | null;
-      /** @description Active workspace workspace vanity slug */
-      workspaceSlug?: string | null;
-    };
-    /** @description Cloud sync operation result */
-    CloudSyncResponse: {
-      /** @description Number of local browser profiles synced to central hub */
-      browsersSynced: number;
-      /** @description Device ID */
-      deviceId: string;
-      /** @description Whether machine is enrolled */
-      enrolled: boolean;
-      /** @description Whether heartbeat telemetry was accepted */
-      heartbeatSent: boolean;
-      /** @description Status or error message */
-      message: string;
-      /** @description Whether sync succeeded */
-      success: boolean;
-    };
     /**
      * @description Request payload for creating a new browser profile
      * @example {
@@ -1595,10 +1241,8 @@ export interface components {
       title: string;
       workspaceId?: string | null;
     };
-    /** @description Listing of the `secrets.credentials` resource. */
+    /** @description Listing of locally stored credential names. */
     CredentialList: {
-      cloud: components['schemas']['SecretRow'][];
-      cloud_error?: string | null;
       local: components['schemas']['SecretRow'][];
     };
     CsvImportError: {
@@ -1609,49 +1253,6 @@ export interface components {
     DeleteBrowserResponse: {
       message: string;
       success: boolean;
-    };
-    /** @description Parameters received by loopback auth callback (via Query or JSON body) */
-    DesktopAuthCallbackParams: {
-      /** @description Machine hostname */
-      machineName?: string | null;
-      /** @description Long-lived refresh token for silent session renewal */
-      refreshToken?: string | null;
-      /** @description CSRF state token */
-      state?: string | null;
-      /** @description Delegation access token or JWT */
-      token?: string | null;
-      /** @description Selected Workspace / Workspace ID */
-      workspaceId?: string | null;
-    };
-    /** @description Response returned after processing loopback auth callback */
-    DesktopAuthCallbackResponse: {
-      /** @description Confirmation message */
-      message: string;
-      /** @description Whether pairing succeeded */
-      success: boolean;
-      /** @description Authenticated user email */
-      userEmail?: string | null;
-      /** @description Active workspace identifier */
-      workspaceId?: string | null;
-    };
-    /**
-     * @description Response descriptor containing Desktop SSO authorization URL
-     * @example {
-     *       "authUrl": "https://operon.tuquet.com/auth/desktop?state=xyz&port=8765&machine_name=DESKTOP-1",
-     *       "port": 8765,
-     *       "state": "xyz"
-     *     }
-     */
-    DesktopAuthStartResponse: {
-      /** @description Generated authorization URL on Admin */
-      authUrl: string;
-      /**
-       * Format: int32
-       * @description Local loopback port
-       */
-      port: number;
-      /** @description CSRF state token */
-      state: string;
     };
     DisplaySettings: {
       /** Format: int32 */
@@ -1962,16 +1563,10 @@ export interface components {
       ok: boolean;
     };
     SecretRow: {
-      /** Format: int64 */
-      key_version?: number | null;
       name: string;
     };
-    /** @description Schema-level status of the Secret Store (`secrets`). */
+    /** @description Status of the local encrypted Secret Store. */
     SecretStoreStatus: {
-      cloud_count: number;
-      cloud_error?: string | null;
-      device_public_key?: string | null;
-      enrolled: boolean;
       local_count: number;
       store_path: string;
     };
@@ -2042,49 +1637,6 @@ export interface components {
     StopBrowserResponse: {
       message: string;
       status: string;
-    };
-    /**
-     * @description Request payload to switch current active workspace
-     * @example {
-     *       "target": "alpha-corp"
-     *     }
-     */
-    SwitchWorkspaceRequest: {
-      /** @description Workspace identifier UUID or vanity slug to switch into */
-      target: string;
-    };
-    /**
-     * @description Response returned after successfully switching active workspace
-     * @example {
-     *       "activeWorkspace": {
-     *         "id": "uuid-1234",
-     *         "isActive": true,
-     *         "name": "Alpha Corp",
-     *         "role": "owner",
-     *         "slug": "alpha-corp",
-     *         "status": "active"
-     *       },
-     *       "message": "Switched active workspace to 'alpha-corp'",
-     *       "success": true
-     *     }
-     */
-    SwitchWorkspaceResponse: {
-      activeWorkspace?: null | components['schemas']['WorkspaceInfo'];
-      /** @description Status confirmation message */
-      message: string;
-      /** @description Whether switch succeeded */
-      success: boolean;
-    };
-    SyncBrowserRequest: {
-      /** @description Sync direction: 'push' (default) or 'pull' */
-      direction?: string | null;
-    };
-    SyncBrowserResponse: {
-      browserId: string;
-      direction: string;
-      message: string;
-      storageHash?: string | null;
-      success: boolean;
     };
     /**
      * @description Real-time CPU, RAM, and browser runner metrics
@@ -2285,45 +1837,6 @@ export interface components {
       uses?: string | null;
       workingDirectory?: string | null;
     };
-    WorkspaceInfo: {
-      id: string;
-      is_active?: boolean;
-      name: string;
-      role?: string | null;
-      slug: string;
-      status?: string | null;
-    };
-    /**
-     * @description Response descriptor containing current and accessible workspaces
-     * @example {
-     *       "activeWorkspaceId": "uuid-1234",
-     *       "activeWorkspaceName": "Default Workspace",
-     *       "activeWorkspaceSlug": "default-workspace",
-     *       "success": true,
-     *       "workspaces": [
-     *         {
-     *           "id": "uuid-1234",
-     *           "isActive": true,
-     *           "name": "Default Workspace",
-     *           "role": "owner",
-     *           "slug": "default-workspace",
-     *           "status": "active"
-     *         }
-     *       ]
-     *     }
-     */
-    WorkspaceListResponse: {
-      /** @description Currently active workspace ID */
-      activeWorkspaceId?: string | null;
-      /** @description Currently active workspace display name */
-      activeWorkspaceName?: string | null;
-      /** @description Currently active workspace vanity slug */
-      activeWorkspaceSlug?: string | null;
-      /** @description Whether query succeeded */
-      success: boolean;
-      /** @description List of all accessible workspaces */
-      workspaces: components['schemas']['WorkspaceInfo'][];
-    };
   };
   responses: never;
   parameters: never;
@@ -2333,77 +1846,6 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-  desktop_auth_callback: {
-    parameters: {
-      query?: {
-        /** @description Delegation access token or JWT */
-        token?: string | null;
-        /** @description Long-lived refresh token for silent session renewal */
-        refreshToken?: string | null;
-        /** @description CSRF state token */
-        state?: string | null;
-        /** @description Selected Workspace / Workspace ID */
-        workspaceId?: string | null;
-        /** @description Machine hostname */
-        machineName?: string | null;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Authorization callback received and processed */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  desktop_auth_callback_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['DesktopAuthCallbackParams'];
-      };
-    };
-    responses: {
-      /** @description Authorization callback received and processed successfully */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['DesktopAuthCallbackResponse'];
-        };
-      };
-      /** @description Invalid or expired state nonce */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['DesktopAuthCallbackResponse'];
-        };
-      };
-      /** @description Token validation failed */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['DesktopAuthCallbackResponse'];
-        };
-      };
-    };
-  };
   get_browsers: {
     parameters: {
       query?: {
@@ -3453,33 +2895,6 @@ export interface operations {
       };
     };
   };
-  sync_browser_snapshot: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Browser profile ID */
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['SyncBrowserRequest'];
-      };
-    };
-    responses: {
-      /** @description Snapshot synced */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['SyncBrowserResponse'];
-        };
-      };
-    };
-  };
   unbind_browser: {
     parameters: {
       query?: never;
@@ -3526,29 +2941,6 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  unlock_browser: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Browser profile ID */
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Lock released */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['SystemResponse'];
         };
       };
     };
@@ -3774,15 +3166,6 @@ export interface operations {
           'application/json': components['schemas']['SecretStoreStatus'];
         };
       };
-      /** @description Invalid request */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
       /** @description Store error */
       500: {
         headers: {
@@ -3810,15 +3193,6 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['CredentialList'];
-        };
-      };
-      /** @description Invalid request */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
         };
       };
       /** @description Store error */
@@ -3874,82 +3248,6 @@ export interface operations {
       };
     };
   };
-  pull_credentials: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Pulled */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['SecretOpResult'];
-        };
-      };
-      /** @description Invalid request */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-      /** @description Store error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  push_credentials: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Pushed */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['SecretOpResult'];
-        };
-      };
-      /** @description Invalid request */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-      /** @description Store error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
   delete_credential: {
     parameters: {
       query?: never;
@@ -3966,53 +3264,6 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['SecretOpResult'];
-        };
-      };
-      /** @description Invalid request */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-      /** @description Store error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  rotate_workspace_dek: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Rotated */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['SecretOpResult'];
-        };
-      };
-      /** @description Invalid request */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
         };
       };
       /** @description Store error */
@@ -4197,119 +3448,6 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  start_desktop_auth: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Desktop auth URL generated successfully */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['DesktopAuthStartResponse'];
-        };
-      };
-    };
-  };
-  cloud_login: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['CloudLoginRequest'];
-      };
-    };
-    responses: {
-      /** @description Successfully enrolled desktop */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['CloudLoginResponse'];
-        };
-      };
-      /** @description Enrollment failed or invalid parameters */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['CloudLoginResponse'];
-        };
-      };
-    };
-  };
-  cloud_logout: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successfully logged out */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['CloudLogoutResponse'];
-        };
-      };
-    };
-  };
-  get_cloud_status: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Cloud reporting status retrieved successfully */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['CloudStatusResponse'];
-        };
-      };
-    };
-  };
-  trigger_cloud_sync: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Sync completed or attempted */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['CloudSyncResponse'];
         };
       };
     };
@@ -4598,77 +3736,6 @@ export interface operations {
         };
       };
       /** @description Database update error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  get_system_workspaces: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description List of accessible workspaces */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['WorkspaceListResponse'];
-        };
-      };
-      /** @description Desktop not enrolled or unauthenticated */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-    };
-  };
-  switch_system_workspace: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['SwitchWorkspaceRequest'];
-      };
-    };
-    responses: {
-      /** @description Successfully switched active workspace */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['SwitchWorkspaceResponse'];
-        };
-      };
-      /** @description Invalid workspace ID or slug */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiErrorResponse'];
-        };
-      };
-      /** @description Failed to switch workspace */
       500: {
         headers: {
           [name: string]: unknown;

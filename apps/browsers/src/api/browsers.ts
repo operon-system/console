@@ -24,7 +24,6 @@ import type {
   StartBrowserSessionRequest,
   StartBrowserSessionResponse,
   StopBrowserResponse,
-  SyncBrowserResponse,
 } from '@operon/sdk';
 
 export type {
@@ -39,7 +38,6 @@ export type PortableCookieRecord = PortableCookie;
 export type ExportCookiesResult = ExportCookiesResponse;
 export type ImportCookiesInput = ImportCookiesRequest;
 export type ImportCookiesResult = ImportCookiesResponse;
-export type SyncSnapshotResult = SyncBrowserResponse;
 export type CreateBrowserInput = CreateBrowserRequest;
 export type CreateBrowserResult = CreateBrowserResponse;
 export type PatchBrowserPatch = PatchBrowserRequest;
@@ -65,7 +63,7 @@ export interface ListBrowsersParams {
   platform?: string;
   scope?: 'all' | 'workspace';
   search?: string;
-  source?: 'cloud' | 'local';
+  source?: 'local';
   status?: 'offline' | 'online';
   workspaceId?: string;
 }

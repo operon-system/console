@@ -1,9 +1,23 @@
-import { useAccessStore } from '@operon/stores';
-
 import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useWorkspaceStore } from '../workspace';
+import { LOCAL_DEFAULT_WORKSPACE_ID, useWorkspaceStore } from '../workspace';
+
+const mockWorkspacesState = vi.hoisted(() => ({
+  list: [
+    {
+      avatar_url: null,
+      created_at: '2026-01-01T00:00:00Z',
+      created_by: 'local',
+      id: 'local-default',
+      metadata: { plan: 'local' },
+      name: 'Local Workspace',
+      slug: 'local',
+      status: 'active' as const,
+      updated_at: '2026-01-01T00:00:00Z',
+    },
+  ],
+}));
 
 vi.mock('@operon-core/shadcn-ui', () => ({
   toast: { error: vi.fn(), success: vi.fn() },
@@ -19,86 +33,86 @@ vi.mock('#/utils/bugsink', () => ({
 }));
 
 vi.mock('#/api/core/workspace', () => ({
-  createWorkspace: vi.fn(),
-  deleteWorkspace: vi.fn(),
-  getActiveWorkspaceId: vi.fn().mockReturnValue('workspace-1'),
-  listWorkspaces: vi.fn().mockResolvedValue([
-    { id: 'workspace-1', name: 'Workspace One', slug: 't1', status: 'active' },
-    { id: 'workspace-2', name: 'Workspace Two', slug: 't2', status: 'active' },
-  ]),
+  LOCAL_DEFAULT_WORKSPACE_ID: 'local-default',
+  createWorkspace: vi.fn(async (data: any) => ({
+    avatar_url: null,
+    created_at: new Date().toISOString(),
+    created_by: 'local',
+    id: `local-${data.slug}`,
+    metadata: { plan: data.plan || 'local' },
+    name: data.name,
+    slug: data.slug,
+    status: 'active',
+    updated_at: new Date().toISOString(),
+  })),
+  deleteWorkspace: vi.fn(async () => {}),
+  getActiveWorkspaceId: vi.fn().mockReturnValue('local-default'),
+  listWorkspaces: vi.fn(async () => [...mockWorkspacesState.list]),
   setActiveWorkspaceId: vi.fn(),
-  updateWorkspace: vi.fn(),
+  updateWorkspace: vi.fn(async (id: string, data: any, existing: any) => ({
+    ...existing,
+    ...data,
+    id,
+    updated_at: new Date().toISOString(),
+  })),
 }));
 
-describe('useWorkspaceStore Pinia store TDD suite', () => {
+describe('useWorkspaceStore Pinia store offline-first suite', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
-    const accessStore = useAccessStore();
-    accessStore.setAccessToken('mock-access-token');
     vi.clearAllMocks();
   });
 
   it('initializes with activeWorkspaceId from storage', () => {
     const store = useWorkspaceStore();
-    expect(store.activeWorkspaceId).toBe('workspace-1');
+    expect(store.activeWorkspaceId).toBe(LOCAL_DEFAULT_WORKSPACE_ID);
     expect(store.workspaces).toEqual([]);
     expect(store.activeWorkspace).toBeNull();
   });
 
-  it('fetchWorkspaces populates store and resolves activeWorkspace correctly', async () => {
-    const store = useWorkspaceStore();
-    await store.fetchWorkspaces();
-
-    expect(store.workspaces.length).toBe(2);
-    expect(store.activeWorkspace?.name).toBe('Workspace One');
-  });
-
-  it('fetchWorkspaces returns local workspace and skips listWorkspaces when unauthenticated', async () => {
-    const accessStore = useAccessStore();
-    accessStore.setAccessToken(null);
+  it('fetchWorkspaces populates store from WorkspaceBackend and resolves activeWorkspace', async () => {
     const store = useWorkspaceStore();
     const result = await store.fetchWorkspaces();
-    expect(result.length).toBeGreaterThanOrEqual(1);
-    expect(store.workspaces[0]?.id).toBe('local-default');
-    expect(store.activeWorkspace?.id).toBe('local-default');
+
+    expect(result).toHaveLength(1);
+    expect(store.workspaces[0]?.id).toBe(LOCAL_DEFAULT_WORKSPACE_ID);
+    expect(store.activeWorkspace?.name).toBe('Local Workspace');
   });
 
   it('setWorkspace updates active workspace and dispatches custom event', () => {
     const store = useWorkspaceStore();
     store.workspaces = [
       {
-        id: 'workspace-1',
+        avatar_url: null,
+        created_at: '',
+        created_by: 'local',
+        id: 'local-default',
         name: 'Workspace One',
         slug: 't1',
         status: 'active',
-        created_at: '',
         updated_at: '',
-        avatar_url: null,
-        created_by: null,
       },
       {
-        id: 'workspace-2',
+        avatar_url: null,
+        created_at: '',
+        created_by: 'local',
+        id: 'local-two',
         name: 'Workspace Two',
         slug: 't2',
         status: 'active',
-        created_at: '',
         updated_at: '',
-        avatar_url: null,
-        created_by: null,
       },
     ];
 
     const dispatchSpy = vi.spyOn(window, 'dispatchEvent');
-    store.setWorkspace('workspace-2', true);
+    store.setWorkspace('local-two', true);
 
-    expect(store.activeWorkspaceId).toBe('workspace-2');
+    expect(store.activeWorkspaceId).toBe('local-two');
     expect(store.activeWorkspace?.name).toBe('Workspace Two');
     expect(dispatchSpy).toHaveBeenCalled();
   });
 
   it('supports local workspace create, update, delete, and protects local-default', async () => {
-    const accessStore = useAccessStore();
-    accessStore.setAccessToken(null);
     const store = useWorkspaceStore();
     await store.fetchWorkspaces();
 
@@ -127,16 +141,12 @@ describe('useWorkspaceStore Pinia store TDD suite', () => {
   });
 
   it('blocks workspace deletion when daemon reports running browsers and cascades offline cleanup', async () => {
-    const accessStore = useAccessStore();
-    accessStore.setAccessToken(null);
     const store = useWorkspaceStore();
     await store.fetchWorkspaces();
     const created = await store.createWorkspace({
       name: 'Temp Workspace',
       slug: 'temp-workspace',
     });
-    // Flush background switchWorkspace sync queued by createWorkspace before stubbing fetch
-    await new Promise((resolve) => setTimeout(resolve, 0));
 
     const fetchMock = vi.spyOn(globalThis, 'fetch');
     fetchMock.mockResolvedValueOnce({
@@ -152,7 +162,6 @@ describe('useWorkspaceStore Pinia store TDD suite', () => {
       json: async () => [{ id: 'prf_offline', isOnline: false }],
       ok: true,
     } as Response);
-    fetchMock.mockResolvedValueOnce({ ok: true } as Response);
     fetchMock.mockResolvedValueOnce({ ok: true } as Response);
 
     await store.deleteWorkspace(created.id);

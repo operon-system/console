@@ -74,8 +74,7 @@ export const labels = [
   {
     value: 'bug',
     label: 'Bug',
-    badgeClass:
-      'border-destructive/25 bg-destructive/8 text-destructive',
+    badgeClass: 'border-destructive/25 bg-destructive/8 text-destructive',
   },
   {
     value: 'feature',
@@ -85,8 +84,7 @@ export const labels = [
   {
     value: 'documentation',
     label: 'Docs',
-    badgeClass:
-      'border-border bg-secondary text-secondary-foreground',
+    badgeClass: 'border-border bg-secondary text-secondary-foreground',
   },
 ];
 
@@ -108,8 +106,7 @@ export const statuses: {
     value: 'todo',
     label: 'Todo',
     icon: Circle,
-    pillClass:
-      'border-warning/25 bg-warning/8 text-warning',
+    pillClass: 'border-warning/25 bg-warning/8 text-warning',
     dotClass: 'bg-warning',
   },
   {
@@ -123,8 +120,7 @@ export const statuses: {
     value: 'done',
     label: 'Done',
     icon: CheckCircle2,
-    pillClass:
-      'border-success/25 bg-success/8 text-success',
+    pillClass: 'border-success/25 bg-success/8 text-success',
     dotClass: 'bg-success',
   },
   {

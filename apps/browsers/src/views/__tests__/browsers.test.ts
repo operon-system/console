@@ -72,10 +72,10 @@ const sampleBrowsers = [
     isOnline: true,
     name: 'QA Running',
     proxy: null,
-    source: 'cloud' as const,
+    source: 'local' as const,
     startupFlags: [],
     tags: ['vip'],
-    workspaceId: 'ws_cloud_1',
+    workspaceId: 'local-default',
     timezone: 'UTC',
     updatedAt: '2026-01-02T00:00:00Z',
     userAgent: null,
@@ -115,7 +115,6 @@ describe('browsers view with shared DataTable', () => {
     expect(host.textContent).toContain('#sea');
     expect(host.textContent).toContain('#vip');
     expect(host.textContent).toContain('browsers.source_local');
-    expect(host.textContent).toContain('browsers.source_cloud');
     expect(host.textContent).toContain('Rows per page');
 
     // Command Center HUD & tabs (hidden tabs unmount on hide until opened)

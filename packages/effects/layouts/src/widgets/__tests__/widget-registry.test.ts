@@ -144,17 +144,14 @@ describe('widget registry schema contract', () => {
       currentCaptured.onUpdatePosition?.(item.key, String(targetOpt.value));
       await nextTick();
 
+      const field = WIDGET_KEY_TO_FIELD[item.key];
+      let actualPosition: unknown;
       if (item.key === 'preferences') {
-        expect(preferences.app.preferencesButtonPosition).toBe(
-          String(targetOpt.value),
-        );
-      } else {
-        const field = WIDGET_KEY_TO_FIELD[item.key];
-        expect(field).toBeDefined();
-        if (field) {
-          expect(preferences.widget[field]).toBe(String(targetOpt.value));
-        }
+        actualPosition = preferences.app.preferencesButtonPosition;
+      } else if (field) {
+        actualPosition = preferences.widget[field];
       }
+      expect(actualPosition).toBe(String(targetOpt.value));
     }
 
     app.unmount();

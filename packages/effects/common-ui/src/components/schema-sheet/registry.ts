@@ -26,25 +26,59 @@ const InputNumberAdapter = defineComponent({
   },
 });
 
-export const BUILTIN_SCHEMA_COMPONENTS: Record<string, Component> = {
-  ActionSelect: SchemaActionSelect,
-  BadgeValue: SchemaBadgeValue,
-  ByteSize: SchemaByteSize,
-  Checkbox,
-  CopyableCode: SchemaCopyableCode,
-  Input,
-  InputNumber: InputNumberAdapter,
-  OptionSelect: SchemaOptionSelect,
-  ProgressStatus: SchemaProgressStatus,
-  ProgressSteps: SchemaProgressSteps,
-  Select: SchemaOptionSelect,
-  Switch,
-  SwitchCard: SchemaSwitchCard,
-  TagList: SchemaTagList,
-  Text: SchemaText,
-  Textarea,
-  ToggleGroup: SchemaToggleGroup,
-};
+let cachedBuiltins: null | Record<string, Component> = null;
+
+function getBuiltinSchemaComponents(): Record<string, Component> {
+  if (!cachedBuiltins) {
+    cachedBuiltins = {
+      ActionSelect: SchemaActionSelect,
+      BadgeValue: SchemaBadgeValue,
+      ByteSize: SchemaByteSize,
+      Checkbox,
+      CopyableCode: SchemaCopyableCode,
+      Input,
+      InputNumber: InputNumberAdapter,
+      OptionSelect: SchemaOptionSelect,
+      ProgressStatus: SchemaProgressStatus,
+      ProgressSteps: SchemaProgressSteps,
+      Select: SchemaOptionSelect,
+      Switch,
+      SwitchCard: SchemaSwitchCard,
+      TagList: SchemaTagList,
+      Text: SchemaText,
+      Textarea,
+      ToggleGroup: SchemaToggleGroup,
+    };
+  }
+  return cachedBuiltins;
+}
+
+export const BUILTIN_SCHEMA_COMPONENTS: Record<string, Component> = new Proxy(
+  {} as Record<string, Component>,
+  {
+    get(_target, prop) {
+      if (typeof prop === 'string') {
+        return getBuiltinSchemaComponents()[prop];
+      }
+      return undefined;
+    },
+    getOwnPropertyDescriptor(_target, prop) {
+      if (typeof prop === 'string') {
+        return Object.getOwnPropertyDescriptor(
+          getBuiltinSchemaComponents(),
+          prop,
+        );
+      }
+      return undefined;
+    },
+    has(_target, prop) {
+      return typeof prop === 'string' && prop in getBuiltinSchemaComponents();
+    },
+    ownKeys() {
+      return Reflect.ownKeys(getBuiltinSchemaComponents());
+    },
+  },
+);
 
 const customComponents = new Map<string, Component>();
 const resourceSchemas = new Map<string, SchemaSheetDefinition<any, any>>();
@@ -91,7 +125,7 @@ export function resolveSchemaComponent(
   const registered = customComponents.get(component);
   if (registered) return registered;
 
-  const builtIn = BUILTIN_SCHEMA_COMPONENTS[component];
+  const builtIn = getBuiltinSchemaComponents()[component];
   if (builtIn) return builtIn;
 
   const shared = globalShareState.getComponents()?.[component] as

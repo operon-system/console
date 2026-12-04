@@ -13,21 +13,12 @@ import type {
   CiRunPayload,
   CiRunTriggerResponse,
   CloneBrowserRequest,
-  CloudLoginRequest,
-  CloudLoginResponse,
-  CloudLogoutResponse,
-  CloudStatusResponse,
-  CloudSyncResponse,
   CreateBrowserRequest,
   CreateBrowserResponse,
   CreateProxyRequest,
   CreateTaskRequest,
   CredentialList,
   DeleteBrowserResponse,
-  DesktopAuthCallbackParams,
-  DesktopAuthCallbackQuery,
-  DesktopAuthCallbackResponse,
-  DesktopAuthStartResponse,
   DriverActionResponse,
   ExportCookiesResponse,
   HealthResponse,
@@ -60,8 +51,6 @@ import type {
   StartBrowserSessionRequest,
   StartBrowserSessionResponse,
   StopBrowserResponse,
-  SwitchWorkspaceResponse,
-  SyncBrowserResponse,
   SystemMetricsResponse,
   SystemResponse,
   TaskMutationCountResponse,
@@ -70,7 +59,6 @@ import type {
   UpdateAppSettingsRequest,
   UpdateBrowserRequest,
   UpdateBrowserResponse,
-  WorkspaceListResponse,
 } from './types';
 
 export const DEFAULT_DAEMON_URL = 'http://127.0.0.1:8765';
@@ -142,37 +130,34 @@ export function createDaemonEndpointFetch(
       ? invoke(endpoint)
       : invoke(endpoint, {
           method,
-          ...(init?.body !== undefined ? { body: init.body } : {}),
+          ...(init?.body === undefined ? {} : { body: init.body }),
           ...(hasHeaders ? { headers: headersRecord } : {}),
           ...(init?.signal ? { signal: init.signal } : {}),
         });
 
-    let data: unknown;
     const signal = init?.signal;
-    if (signal) {
-      data = await new Promise<unknown>((resolve, reject) => {
-        const onAbort = () => {
-          reject(signal.reason ?? new DOMException('Aborted', 'AbortError'));
-        };
-        if (signal.aborted) {
-          onAbort();
-          return;
-        }
-        signal.addEventListener('abort', onAbort, { once: true });
-        invokePromise.then(
-          (val) => {
-            signal.removeEventListener('abort', onAbort);
-            resolve(val);
-          },
-          (err) => {
-            signal.removeEventListener('abort', onAbort);
-            reject(err);
-          },
-        );
-      });
-    } else {
-      data = await invokePromise;
-    }
+    const data = await (signal
+      ? new Promise<unknown>((resolve, reject) => {
+          const onAbort = () => {
+            reject(signal.reason ?? new DOMException('Aborted', 'AbortError'));
+          };
+          if (signal.aborted) {
+            onAbort();
+            return;
+          }
+          signal.addEventListener('abort', onAbort, { once: true });
+          invokePromise.then(
+            (val) => {
+              signal.removeEventListener('abort', onAbort);
+              resolve(val);
+            },
+            (error) => {
+              signal.removeEventListener('abort', onAbort);
+              reject(error);
+            },
+          );
+        })
+      : invokePromise);
 
     return {
       json: async () => (data === undefined ? null : data),
@@ -292,20 +277,6 @@ export function createOperonClient(options: OperonClientOptions = {}) {
     health: (signal?: AbortSignal) =>
       request<HealthResponse>('/api/v1/health', { method: 'GET', signal }),
 
-    auth: {
-      desktopCallback: (payload: DesktopAuthCallbackParams) =>
-        request<DesktopAuthCallbackResponse>('/api/v1/auth/callback', {
-          body: JSON.stringify(payload),
-          method: 'POST',
-        }),
-
-      desktopCallbackQuery: (query?: DesktopAuthCallbackQuery) =>
-        request<DesktopAuthCallbackResponse>(
-          `/api/v1/auth/callback${buildQuery(query ?? undefined)}`,
-          { method: 'GET' },
-        ),
-    },
-
     browsers: {
       autoDetect: () =>
         request<BrowserResponse[]>('/api/v1/browsers/auto-detect', {
@@ -367,12 +338,6 @@ export function createOperonClient(options: OperonClientOptions = {}) {
         request<ExportCookiesResponse>(
           `/api/v1/browsers/${encodeURIComponent(id)}/cookies${buildQuery({ format })}`,
           { method: 'GET' },
-        ),
-
-      forceUnlock: (id: string) =>
-        request<SystemResponse>(
-          `/api/v1/browsers/${encodeURIComponent(id)}/unlock`,
-          { method: 'POST' },
         ),
 
       importCookies: (id: string, body: ImportCookiesRequest) =>
@@ -503,15 +468,6 @@ export function createOperonClient(options: OperonClientOptions = {}) {
           { method: 'DELETE' },
         ),
 
-      syncSnapshot: (id: string, direction: 'pull' | 'push' = 'push') =>
-        request<SyncBrowserResponse>(
-          `/api/v1/browsers/${encodeURIComponent(id)}/sync`,
-          {
-            body: JSON.stringify({ direction }),
-            method: 'POST',
-          },
-        ),
-
       unbind: (id: string) =>
         request<UnbindBrowserResponse>(
           `/api/v1/browsers/${encodeURIComponent(id)}/unbind`,
@@ -572,16 +528,6 @@ export function createOperonClient(options: OperonClientOptions = {}) {
             method: 'GET',
           }),
 
-        pull: () =>
-          request<SecretOpResult>('/api/v1/secrets/credentials/pull', {
-            method: 'POST',
-          }),
-
-        push: () =>
-          request<SecretOpResult>('/api/v1/secrets/credentials/push', {
-            method: 'POST',
-          }),
-
         remove: (name: string) =>
           request<SecretOpResult>(
             `/api/v1/secrets/credentials/${encodeURIComponent(name)}`,
@@ -594,11 +540,6 @@ export function createOperonClient(options: OperonClientOptions = {}) {
             method: 'POST',
           }),
       },
-
-      rotateWorkspaceKeys: () =>
-        request<SecretOpResult>('/api/v1/secrets/workspace-keys/rotate', {
-          method: 'POST',
-        }),
 
       status: () =>
         request<SecretStoreStatus>('/api/v1/secrets', { method: 'GET' }),
@@ -689,34 +630,6 @@ export function createOperonClient(options: OperonClientOptions = {}) {
           method: 'DELETE',
         }),
 
-      cloud: {
-        authStart: () =>
-          request<DesktopAuthStartResponse>('/api/v1/system/cloud/auth/start', {
-            method: 'POST',
-          }),
-
-        login: (body: CloudLoginRequest) =>
-          request<CloudLoginResponse>('/api/v1/system/cloud/login', {
-            body: JSON.stringify(body),
-            method: 'POST',
-          }),
-
-        logout: () =>
-          request<CloudLogoutResponse>('/api/v1/system/cloud/logout', {
-            method: 'POST',
-          }),
-
-        status: () =>
-          request<CloudStatusResponse>('/api/v1/system/cloud/status', {
-            method: 'GET',
-          }),
-
-        sync: () =>
-          request<CloudSyncResponse>('/api/v1/system/cloud/sync', {
-            method: 'POST',
-          }),
-      },
-
       dbReset: (body: ResetDbRequest = {}) =>
         request<ResetDbResponse>('/api/v1/system/db/reset', {
           body: JSON.stringify(body),
@@ -767,17 +680,6 @@ export function createOperonClient(options: OperonClientOptions = {}) {
           `/api/v1/system/processes/${encodeURIComponent(runId)}`,
           { method: 'DELETE' },
         ),
-
-      switchWorkspace: (target: string) =>
-        request<SwitchWorkspaceResponse>('/api/v1/system/workspaces/switch', {
-          body: JSON.stringify({ target }),
-          method: 'POST',
-        }),
-
-      workspaces: () =>
-        request<WorkspaceListResponse>('/api/v1/system/workspaces', {
-          method: 'GET',
-        }),
     },
   };
 }

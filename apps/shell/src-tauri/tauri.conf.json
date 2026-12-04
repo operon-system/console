@@ -13,7 +13,7 @@
     "withGlobalTauri": false,
     "windows": [],
     "security": {
-      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost http://localhost:* ws://localhost:* https://*.supabase.co https://*.operon.com http://127.0.0.1:* ws://127.0.0.1:* https://api.iconify.design https://api.unisvg.com https://api.simplesvg.com https://challenges.cloudflare.com; img-src 'self' asset: https: data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data: https:;",
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost http://localhost:* ws://localhost:* http://127.0.0.1:* ws://127.0.0.1:* https://api.iconify.design https://api.unisvg.com https://api.simplesvg.com; img-src 'self' asset: https: data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data: https:;",
       "dangerousDisableAssetCspModification": ["style-src"]
     }
   },
@@ -34,11 +34,6 @@
     }
   },
   "plugins": {
-    "deep-link": {
-      "desktop": {
-        "schemes": ["operon"]
-      }
-    },
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEQ3MzRDMUNFMTVEQjY0MUMKUldRY1pOc1Z6c0UwMTQyMm9VMHJZYzB4REl0anE1MHVFUkE5RXo0blNjTHpzZUZxY1ROQnJRWlEK",
       "endpoints": [

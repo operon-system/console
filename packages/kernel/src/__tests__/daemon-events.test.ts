@@ -17,31 +17,33 @@ describe('subscribeDaemonEvents shared SSE hub', () => {
     let aborted = false;
     let streamController!: ReadableStreamDefaultController<Uint8Array>;
 
-    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-      const headers = new Headers(init?.headers);
-      requestLog.push({
-        auth: headers.get('Authorization'),
-        url: String(input),
-      });
-      init?.signal?.addEventListener('abort', () => {
-        aborted = true;
-        try {
-          streamController?.close();
-        } catch {
-          // already closed
-        }
-      });
+    const fetchMock = vi.fn(
+      async (input: RequestInfo | URL, init?: RequestInit) => {
+        const headers = new Headers(init?.headers);
+        requestLog.push({
+          auth: headers.get('Authorization'),
+          url: String(input),
+        });
+        init?.signal?.addEventListener('abort', () => {
+          aborted = true;
+          try {
+            streamController?.close();
+          } catch {
+            // already closed
+          }
+        });
 
-      const body = new ReadableStream<Uint8Array>({
-        start(controller) {
-          streamController = controller;
-        },
-      });
-      return new Response(body, {
-        headers: { 'Content-Type': 'text/event-stream' },
-        status: 200,
-      });
-    });
+        const body = new ReadableStream<Uint8Array>({
+          start(controller) {
+            streamController = controller;
+          },
+        });
+        return new Response(body, {
+          headers: { 'Content-Type': 'text/event-stream' },
+          status: 200,
+        });
+      },
+    );
 
     vi.stubGlobal('fetch', fetchMock);
     registerDaemonTokenResolver(async () => 'ephemeral-boot-token');

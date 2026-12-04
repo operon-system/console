@@ -9,7 +9,6 @@ import { useAccessStore } from '@operon/stores';
 import { Toaster } from '@operon-core/shadcn-ui';
 
 import {
-  initDesktopAuthHandling,
   isTauriEnvironment,
   restoreZoom,
   revealWindow,
@@ -65,12 +64,7 @@ watch(
       return;
     }
 
-    if (
-      isDesktop ||
-      status !== 'offline' ||
-      currentPath === '/welcome' ||
-      currentPath.startsWith('/auth')
-    ) {
+    if (isDesktop || status !== 'offline' || currentPath === '/welcome') {
       return;
     }
 
@@ -92,20 +86,16 @@ watch(
 );
 
 let isAppUnmounted = false;
-let stopDesktopAuth: (() => void) | null = null;
 let stopTrayUpdater: (() => void) | null = null;
 
 onMounted(async () => {
   if (isDesktop) {
     await revealWindow();
-    const unlistenAuth = await initDesktopAuthHandling();
     const unlistenTrayUpdate = await initDesktopUpdaterTrayListener();
     if (isAppUnmounted) {
-      unlistenAuth();
       unlistenTrayUpdate();
       return;
     }
-    stopDesktopAuth = unlistenAuth;
     stopTrayUpdater = unlistenTrayUpdate;
     await restoreZoom();
 
@@ -118,8 +108,6 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   isAppUnmounted = true;
-  stopDesktopAuth?.();
-  stopDesktopAuth = null;
   stopTrayUpdater?.();
   stopTrayUpdater = null;
 });

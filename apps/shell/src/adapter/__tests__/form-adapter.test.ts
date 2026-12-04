@@ -130,7 +130,9 @@ describe('desktop form & component adapter', () => {
     await initComponentAdapter();
     const { DefaultButton, PrimaryButton } = globalShareState.getComponents();
     if (!DefaultButton || !PrimaryButton) {
-      throw new Error('Expected DefaultButton and PrimaryButton to be registered');
+      throw new Error(
+        'Expected DefaultButton and PrimaryButton to be registered',
+      );
     }
 
     const container = document.createElement('div');
