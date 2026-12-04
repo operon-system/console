@@ -1,57 +1,35 @@
-import type { VNode } from 'vue';
-
-import type { DataTableFeatures } from '@operon/common-ui';
+import type {
+  TableFilterField,
+  TableRowActionGroup,
+  VxeColumnToggleConfig,
+  VxeGridProps,
+  VxeTableDensity,
+} from '@operon/common-ui';
 
 import type { DriverReleaseItem } from '../../api/browsers';
 import type { DriverProgressState } from '../../stores/browser-drivers';
 import type { DriverRowCallbacks } from './drivers-table-row-actions.vue';
 
-import { h } from 'vue';
+import { VXE_DENSITY_SIZE_MAP } from '@operon/common-ui';
 
-import { DataTableColumnHeader, includesFilterFn } from '@operon/common-ui';
-
-import { Badge } from '@operon-core/shadcn-ui';
-
-import { Check, Loader2 } from '@lucide/vue';
-import { createColumnHelper } from '@tanstack/vue-table';
+import {
+  Check,
+  CheckCircle2,
+  CircleDot,
+  Cpu,
+  Download,
+  Trash2,
+} from '@lucide/vue';
 
 import { $t } from '../../locales';
-import DriversTableRowActions from './drivers-table-row-actions.vue';
 
 export type { DriverRowCallbacks };
 
-export interface DriverColumnState {
-  getProgress: (version: string) => DriverProgressState | undefined;
-  hasRunningSessions: () => boolean;
-  isBusy: (version: string) => boolean;
-}
-
-const columnHelper = createColumnHelper<DataTableFeatures, DriverReleaseItem>();
-
-const searchDriverFilterFn = (
-  row: { original: DriverReleaseItem },
-  _id: string,
-  value: string,
-) => {
-  const q = String(value ?? '')
-    .trim()
-    .toLowerCase();
-  if (!q) return true;
-  const item = row.original;
-  return (
-    item.version.toLowerCase().includes(q) ||
-    item.tag.toLowerCase().includes(q) ||
-    item.channel.toLowerCase().includes(q) ||
-    item.status.toLowerCase().includes(q) ||
-    item.notes.toLowerCase().includes(q)
-  );
-};
-
-function isActiveProgressStage(stage?: string): boolean {
+export function isActiveProgressStage(stage?: string): boolean {
   return stage === 'downloading' || stage === 'extracting';
 }
 
-function formatProgressLabel(progress: DriverProgressState): string {
+export function formatProgressLabel(progress: DriverProgressState): string {
   const stageText =
     progress.stage === 'extracting'
       ? $t('browsers.driver_stage_extracting')
@@ -69,7 +47,7 @@ function formatProgressLabel(progress: DriverProgressState): string {
   return `${stageText} (${progress.percent}%)`;
 }
 
-function releaseStatusVariant(
+export function releaseStatusVariant(
   status: string,
 ): 'default' | 'destructive' | 'outline' | 'secondary' {
   const lower = status.toLowerCase();
@@ -78,211 +56,199 @@ function releaseStatusVariant(
   return 'outline';
 }
 
-export function createDriverColumns(
+export function createDriverToggleColumns(): VxeColumnToggleConfig[] {
+  return [
+    { field: 'version', title: $t('browsers.drivers_col_version') },
+    { field: 'channel', title: $t('browsers.drivers_col_channel') },
+    { field: 'status', title: $t('browsers.drivers_col_status') },
+    { field: 'installed', title: $t('browsers.drivers_col_state') },
+    { field: 'sizeMb', title: $t('browsers.drivers_col_size') },
+    { field: 'notes', title: $t('browsers.drivers_col_notes') },
+  ];
+}
+
+export function createDriverFilterFields(
+  drivers: readonly DriverReleaseItem[],
+): TableFilterField[] {
+  const channelOptions = [...new Set(drivers.map((d) => d.channel))]
+    .toSorted()
+    .map((ch) => ({
+      icon: Cpu,
+      label: ch.toUpperCase(),
+      value: ch,
+    }));
+
+  const statusOptions = [...new Set(drivers.map((d) => d.status))]
+    .toSorted()
+    .map((st) => ({
+      label: st,
+      value: st,
+    }));
+
+  const fields: TableFilterField[] = [
+    {
+      columnId: 'installed',
+      icon: CheckCircle2,
+      options: [
+        {
+          icon: CheckCircle2,
+          label: $t('browsers.drivers_state_installed'),
+          value: 'installed',
+        },
+        {
+          icon: Download,
+          label: $t('browsers.drivers_state_available'),
+          value: 'available',
+        },
+      ],
+      title: $t('browsers.drivers_col_state'),
+    },
+  ];
+
+  if (channelOptions.length > 0) {
+    fields.push({
+      columnId: 'channel',
+      icon: Cpu,
+      options: channelOptions,
+      title: $t('browsers.drivers_col_channel'),
+    });
+  }
+
+  if (statusOptions.length > 0) {
+    fields.push({
+      columnId: 'status',
+      icon: CircleDot,
+      options: statusOptions,
+      title: $t('browsers.drivers_col_status'),
+    });
+  }
+
+  return fields;
+}
+
+export function createDriverRowActionGroups(
+  driver: DriverReleaseItem,
   actions: DriverRowCallbacks,
-  state: DriverColumnState,
-) {
-  return columnHelper.columns([
-    columnHelper.accessor('version', {
-      meta: { label: $t('browsers.drivers_col_version') },
-      header: ({ column }) =>
-        h(DataTableColumnHeader, {
-          column,
-          title: $t('browsers.drivers_col_version'),
-        }),
-      filterFn: searchDriverFilterFn as any,
-      cell: ({ row }) => {
-        const item = row.original;
-        return h('div', { class: 'flex min-w-0 flex-col gap-0.5' }, [
-          h(
-            'span',
-            { class: 'text-ui-body font-semibold' },
-            `v${item.version}`,
-          ),
-          h(
-            'div',
-            {
-              class:
-                'text-ui-caption text-muted-foreground flex flex-wrap items-center gap-1 md:hidden',
-            },
-            [
-              h('span', { class: 'uppercase' }, item.channel),
-              h('span', '·'),
-              h('span', item.status),
-              item.sizeMb
-                ? h('span', {}, `· ${item.sizeMb.toFixed(0)} MB`)
-                : null,
-            ].filter(Boolean) as VNode[],
-          ),
-        ]);
-      },
-    }),
-
-    columnHelper.accessor('channel', {
-      meta: {
-        class: 'hidden md:table-cell',
-        label: $t('browsers.drivers_col_channel'),
-      },
-      header: ({ column }) =>
-        h(DataTableColumnHeader, {
-          column,
-          title: $t('browsers.drivers_col_channel'),
-        }),
-      filterFn: includesFilterFn as any,
-      cell: ({ row }) =>
-        h(
-          Badge,
-          { variant: 'outline', class: 'uppercase' },
-          () => row.original.channel,
-        ),
-    }),
-
-    columnHelper.accessor('status', {
-      meta: {
-        class: 'hidden lg:table-cell',
-        label: $t('browsers.drivers_col_status'),
-      },
-      header: ({ column }) =>
-        h(DataTableColumnHeader, {
-          column,
-          title: $t('browsers.drivers_col_status'),
-        }),
-      filterFn: includesFilterFn as any,
-      cell: ({ row }) =>
-        h(
-          Badge,
-          { variant: releaseStatusVariant(row.original.status) },
-          () => row.original.status,
-        ),
-    }),
-
-    columnHelper.accessor(
-      (row) => (row.installed ? 'installed' : 'available'),
+  state: {
+    busy: boolean;
+    hasRunningSessions: boolean;
+    installing: boolean;
+  },
+): TableRowActionGroup[] {
+  if (!driver.installed) {
+    return [
       {
-        id: 'installed',
-        meta: {
-          class: 'w-[92px] sm:w-[120px]',
-          label: $t('browsers.drivers_col_state'),
-        },
-        header: ({ column }) =>
-          h(DataTableColumnHeader, {
-            column,
-            title: $t('browsers.drivers_col_state'),
-          }),
-        filterFn: includesFilterFn as any,
-        cell: ({ row }) => {
-          const item = row.original;
-          const progress = state.getProgress(item.version);
-
-          if (progress && isActiveProgressStage(progress.stage)) {
-            const shortLabel =
-              progress.stage === 'extracting'
-                ? $t('browsers.driver_stage_extracting_short')
-                : `${progress.percent}%`;
-            return h(
-              Badge,
-              {
-                variant: 'secondary',
-                class: 'gap-1 tabular-nums',
-                title: formatProgressLabel(progress),
-              },
-              () => [
-                h(Loader2, { class: 'size-3 shrink-0 animate-spin' }),
-                h('span', shortLabel),
-              ],
-            );
-          }
-
-          if (progress?.stage === 'error') {
-            return h(
-              Badge,
-              {
-                variant: 'destructive',
-                title: progress.error || $t('browsers.browser_action_failed'),
-              },
-              () => $t('browsers.drivers_state_failed'),
-            );
-          }
-
-          if (item.isActive) {
-            return h(Badge, { variant: 'default', class: 'gap-1' }, () => [
-              h(Check, { class: 'size-3' }),
-              h('span', $t('browsers.driver_selected')),
-            ]);
-          }
-
-          return item.installed
-            ? h(Badge, { variant: 'secondary' }, () =>
-                $t('browsers.drivers_state_installed'),
-              )
-            : h(
-                Badge,
-                { variant: 'outline', class: 'text-muted-foreground' },
-                () => $t('browsers.drivers_state_available'),
-              );
-        },
-      },
-    ),
-
-    columnHelper.accessor('sizeMb', {
-      meta: {
-        class: 'hidden lg:table-cell',
-        label: $t('browsers.drivers_col_size'),
-      },
-      header: ({ column }) =>
-        h(DataTableColumnHeader, {
-          column,
-          title: $t('browsers.drivers_col_size'),
-        }),
-      cell: ({ row }) =>
-        h(
-          'span',
-          { class: 'text-muted-foreground' },
-          row.original.sizeMb ? `${row.original.sizeMb.toFixed(0)} MB` : '—',
-        ),
-    }),
-
-    columnHelper.accessor('notes', {
-      meta: {
-        class: 'hidden xl:table-cell',
-        label: $t('browsers.drivers_col_notes'),
-      },
-      header: ({ column }) =>
-        h(DataTableColumnHeader, {
-          column,
-          title: $t('browsers.drivers_col_notes'),
-        }),
-      cell: ({ row }) =>
-        h(
-          'span',
+        id: 'primary',
+        items: [
           {
-            class: 'text-muted-foreground block max-w-[340px] truncate',
-            title: row.original.notes || undefined,
+            disabled: state.installing || state.busy,
+            icon: Download,
+            id: 'install',
+            label: $t('browsers.driver_install_btn'),
+            onSelect: () => actions.onInstall(driver.version),
           },
-          row.original.notes || '—',
-        ),
-    }),
+        ],
+      },
+    ];
+  }
 
-    columnHelper.display({
-      id: 'actions',
-      meta: {
-        class: 'w-[56px] text-right',
-        label: $t('common.actions'),
+  return [
+    {
+      id: 'primary',
+      items: [
+        {
+          disabled: driver.isActive || state.busy,
+          icon: Check,
+          id: 'select',
+          label: $t('browsers.driver_select_btn'),
+          onSelect: () => actions.onSelect(driver.version),
+        },
+      ],
+    },
+    {
+      id: 'danger',
+      items: [
+        {
+          destructive: true,
+          disabled: driver.isActive || state.hasRunningSessions || state.busy,
+          icon: Trash2,
+          id: 'uninstall',
+          label: $t('browsers.driver_uninstall_btn'),
+          onSelect: () => actions.onUninstall(driver.version),
+        },
+      ],
+    },
+  ];
+}
+
+export function createDriversGridOptions(ctx: {
+  data: DriverReleaseItem[];
+  density: VxeTableDensity;
+  loading: boolean;
+}): VxeGridProps<DriverReleaseItem> {
+  return {
+    columns: [
+      {
+        field: 'version',
+        minWidth: 160,
+        slots: { default: 'version' },
+        sortable: true,
+        title: $t('browsers.drivers_col_version'),
       },
-      header: () => h('div', { class: 'text-right' }, $t('common.actions')),
-      cell: ({ row }) => {
-        const driver = row.original;
-        const progress = state.getProgress(driver.version);
-        return h(DriversTableRowActions, {
-          actions,
-          busy: state.isBusy(driver.version),
-          driver,
-          hasRunningSessions: state.hasRunningSessions(),
-          installing: isActiveProgressStage(progress?.stage),
-        });
+      {
+        field: 'channel',
+        minWidth: 100,
+        slots: { default: 'channel' },
+        sortable: true,
+        title: $t('browsers.drivers_col_channel'),
       },
-      enableSorting: false,
-      enableHiding: false,
-    }),
-  ]);
+      {
+        field: 'status',
+        minWidth: 120,
+        slots: { default: 'status' },
+        sortable: true,
+        title: $t('browsers.drivers_col_status'),
+      },
+      {
+        field: 'installed',
+        slots: { default: 'installed' },
+        sortable: true,
+        title: $t('browsers.drivers_col_state'),
+        width: 130,
+      },
+      {
+        field: 'sizeMb',
+        slots: { default: 'sizeMb' },
+        sortable: true,
+        title: $t('browsers.drivers_col_size'),
+        width: 110,
+      },
+      {
+        field: 'notes',
+        minWidth: 200,
+        slots: { default: 'notes' },
+        title: $t('browsers.drivers_col_notes'),
+      },
+      {
+        align: 'right',
+        field: 'actions',
+        headerAlign: 'right',
+        slots: { default: 'actions' },
+        title: $t('common.actions'),
+        width: 68,
+      },
+    ],
+    data: ctx.data,
+    height: '100%',
+    loading: ctx.loading,
+    rowClassName: 'cursor-pointer',
+    rowConfig: {
+      isHover: true,
+      keyField: 'version',
+    },
+    size: VXE_DENSITY_SIZE_MAP[ctx.density],
+    sortConfig: {
+      remote: true,
+    },
+  };
 }

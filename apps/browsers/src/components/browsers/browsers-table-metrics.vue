@@ -1,16 +1,10 @@
 <script setup lang="ts">
-import type { VueTable } from '@tanstack/vue-table';
-
-import type { DataTableFeatures } from '@operon/common-ui';
-
-import type { BrowserProfileRecord } from '../../api/browsers';
-
 import { computed } from 'vue';
 
 import {
   MetricCard,
-  resolveTableMetricPresetKey,
-  toggleTableMetricPreset,
+  resolveFilterMetricPresetKey,
+  toggleFilterMetricPreset,
 } from '@operon/common-ui';
 
 import { CheckCircle2, Globe, Shield, Wifi } from '@lucide/vue';
@@ -18,16 +12,20 @@ import { CheckCircle2, Globe, Shield, Wifi } from '@lucide/vue';
 import { $t } from '../../locales';
 
 interface Props {
+  selectedFilters: Record<string, string[]>;
   stats: {
     direct: number;
     proxied: number;
     running: number;
     total: number;
   };
-  table: VueTable<DataTableFeatures, BrowserProfileRecord>;
 }
 
 const props = defineProps<Props>();
+
+const emit = defineEmits<{
+  applyPreset: [columnId?: string, value?: string];
+}>();
 
 function sharePercent(count: number): number {
   return props.stats.total > 0
@@ -81,7 +79,7 @@ const cards = computed(() => [
 ]);
 
 const activeKey = computed(() =>
-  resolveTableMetricPresetKey(props.table, cards.value),
+  resolveFilterMetricPresetKey(props.selectedFilters, cards.value),
 );
 </script>
 
@@ -98,7 +96,11 @@ const activeKey = computed(() =>
       :subtext="card.subtext"
       :tone="card.tone"
       :value="card.value"
-      @click="toggleTableMetricPreset(props.table, card, activeKey)"
+      @click="
+        toggleFilterMetricPreset(card, activeKey, (col, val) =>
+          emit('applyPreset', col, val),
+        )
+      "
     />
   </div>
 </template>

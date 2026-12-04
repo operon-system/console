@@ -1,7 +1,11 @@
 <script setup lang="ts">
-import { onMounted } from 'vue';
+import type { VxeGridProps } from '@operon/common-ui';
 
-import { confirm, useAsyncAction } from '@operon/common-ui';
+import type { BrowserProfileRecord } from '../../api/browsers';
+
+import { computed, onMounted } from 'vue';
+
+import { confirm, OperonVxeGrid, useAsyncAction } from '@operon/common-ui';
 
 import {
   Badge,
@@ -11,12 +15,6 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
 } from '@operon-core/shadcn-ui';
 
 import { Loader2, RotateCcw, Trash2 } from '@lucide/vue';
@@ -28,6 +26,42 @@ defineOptions({ name: 'TrashPanel' });
 
 const store = useBrowsersStore();
 const { execute } = useAsyncAction();
+
+const gridOptions = computed<VxeGridProps<BrowserProfileRecord>>(() => ({
+  columns: [
+    {
+      field: 'name',
+      minWidth: 200,
+      slots: { default: 'profile' },
+      title: $t('browsers.col_profile'),
+    },
+    {
+      field: 'proxy',
+      minWidth: 160,
+      slots: { default: 'proxy' },
+      title: $t('browsers.col_proxy'),
+    },
+    {
+      field: 'deletedAt',
+      minWidth: 160,
+      slots: { default: 'deletedAt' },
+      title: $t('browsers.trash_deleted_at'),
+    },
+    {
+      align: 'right',
+      field: 'actions',
+      headerAlign: 'right',
+      slots: { default: 'actions' },
+      title: $t('browsers.col_actions'),
+      width: 200,
+    },
+  ],
+  data: store.trashedItems,
+  height: '100%',
+  loading: store.trashLoading,
+  rowConfig: { isHover: true, keyField: 'id' },
+  size: 'small',
+}));
 
 onMounted(() => {
   void store.fetchTrash().catch(() => {});
@@ -73,85 +107,71 @@ async function requestPurge(item: { id: string; name: string }) {
       </p>
     </div>
 
-    <div class="min-h-0 flex-1 overflow-auto rounded-md border">
-      <Empty
-        v-if="!store.trashLoading && store.trashedItems.length === 0"
-        class="py-12"
-      >
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <Trash2 class="text-muted-foreground size-5" />
-          </EmptyMedia>
-          <EmptyTitle>{{ $t('browsers.trash_empty') }}</EmptyTitle>
-        </EmptyHeader>
-      </Empty>
+    <OperonVxeGrid class="min-h-0 flex-1" :options="gridOptions">
+      <template #empty>
+        <Empty class="py-12">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <Trash2 class="text-muted-foreground size-5" />
+            </EmptyMedia>
+            <EmptyTitle>{{ $t('browsers.trash_empty') }}</EmptyTitle>
+          </EmptyHeader>
+        </Empty>
+      </template>
 
-      <Table v-else class="text-xs">
-        <TableHeader class="bg-muted/40">
-          <TableRow>
-            <TableHead>
-              {{ $t('browsers.col_profile') }}
-            </TableHead>
-            <TableHead>
-              {{ $t('browsers.col_proxy') }}
-            </TableHead>
-            <TableHead>
-              {{ $t('browsers.trash_deleted_at') }}
-            </TableHead>
-            <TableHead class="text-right">
-              {{ $t('browsers.col_actions') }}
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          <TableRow v-for="item in store.trashedItems" :key="item.id">
-            <TableCell>
-              <div class="font-medium">{{ item.name }}</div>
-              <div class="text-muted-foreground font-mono text-xs">
-                {{ item.id }}
-              </div>
-            </TableCell>
-            <TableCell class="font-mono">
-              <Badge v-if="!item.proxy" variant="outline">
-                {{ $t('browsers.direct_badge') }}
-              </Badge>
-              <span v-else>{{ item.proxy }}</span>
-            </TableCell>
-            <TableCell class="text-muted-foreground font-mono">
-              {{ item.deletedAt || '-' }}
-            </TableCell>
-            <TableCell class="text-right">
-              <div class="inline-flex items-center gap-1.5">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  class="h-7 gap-1 px-2"
-                  :disabled="store.isMutating(item.id)"
-                  @click="handleRestore(item.id, item.name)"
-                >
-                  <Loader2
-                    v-if="store.isMutating(item.id)"
-                    data-icon="inline-start"
-                    class="animate-spin"
-                  />
-                  <RotateCcw v-else data-icon="inline-start" />
-                  <span>{{ $t('browsers.trash_restore_btn') }}</span>
-                </Button>
-                <Button
-                  size="sm"
-                  variant="destructive"
-                  class="h-7 gap-1 px-2"
-                  :disabled="store.isMutating(item.id)"
-                  @click="requestPurge({ id: item.id, name: item.name })"
-                >
-                  <Trash2 data-icon="inline-start" />
-                  <span>{{ $t('browsers.trash_purge_btn') }}</span>
-                </Button>
-              </div>
-            </TableCell>
-          </TableRow>
-        </TableBody>
-      </Table>
-    </div>
+      <template #profile="{ row: item }">
+        <div class="py-0.5 text-xs">
+          <div class="font-medium">{{ item.name }}</div>
+          <div class="text-muted-foreground font-mono text-xs">
+            {{ item.id }}
+          </div>
+        </div>
+      </template>
+
+      <template #proxy="{ row: item }">
+        <span class="font-mono text-xs">
+          <Badge v-if="!item.proxy" variant="outline">
+            {{ $t('browsers.direct_badge') }}
+          </Badge>
+          <span v-else>{{ item.proxy }}</span>
+        </span>
+      </template>
+
+      <template #deletedAt="{ row: item }">
+        <span class="text-muted-foreground font-mono text-xs">
+          {{ item.deletedAt || '-' }}
+        </span>
+      </template>
+
+      <template #actions="{ row: item }">
+        <div class="inline-flex items-center justify-end gap-1.5">
+          <Button
+            size="sm"
+            variant="outline"
+            class="h-7 gap-1 px-2"
+            :disabled="store.isMutating(item.id)"
+            @click="handleRestore(item.id, item.name)"
+          >
+            <Loader2
+              v-if="store.isMutating(item.id)"
+              data-icon="inline-start"
+              class="animate-spin"
+            />
+            <RotateCcw v-else data-icon="inline-start" />
+            <span>{{ $t('browsers.trash_restore_btn') }}</span>
+          </Button>
+          <Button
+            size="sm"
+            variant="destructive"
+            class="h-7 gap-1 px-2"
+            :disabled="store.isMutating(item.id)"
+            @click="requestPurge({ id: item.id, name: item.name })"
+          >
+            <Trash2 data-icon="inline-start" />
+            <span>{{ $t('browsers.trash_purge_btn') }}</span>
+          </Button>
+        </div>
+      </template>
+    </OperonVxeGrid>
   </Card>
 </template>

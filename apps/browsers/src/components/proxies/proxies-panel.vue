@@ -1,7 +1,11 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue';
+import type { VxeGridProps } from '@operon/common-ui';
 
-import { confirm, useAsyncAction } from '@operon/common-ui';
+import type { PoolProxyRecord } from '../../api/proxies';
+
+import { computed, onMounted, ref, watch } from 'vue';
+
+import { confirm, OperonVxeGrid, useAsyncAction } from '@operon/common-ui';
 
 import {
   Badge,
@@ -20,12 +24,6 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
   Textarea,
 } from '@operon-core/shadcn-ui';
 
@@ -47,6 +45,42 @@ const nameInput = ref('');
 const showBulk = ref(false);
 const bulkText = ref('');
 const bulkProtocol = ref('socks5');
+
+const gridOptions = computed<VxeGridProps<PoolProxyRecord>>(() => ({
+  columns: [
+    {
+      field: 'name',
+      minWidth: 180,
+      slots: { default: 'profile' },
+      title: $t('browsers.col_profile'),
+    },
+    {
+      field: 'displayUri',
+      minWidth: 200,
+      slots: { default: 'proxy' },
+      title: $t('browsers.col_proxy'),
+    },
+    {
+      field: 'status',
+      minWidth: 140,
+      slots: { default: 'status' },
+      title: $t('browsers.col_status'),
+    },
+    {
+      align: 'right',
+      field: 'actions',
+      headerAlign: 'right',
+      slots: { default: 'actions' },
+      title: $t('browsers.col_actions'),
+      width: 150,
+    },
+  ],
+  data: store.items,
+  height: '100%',
+  loading: store.loading,
+  rowConfig: { isHover: true, keyField: 'id' },
+  size: 'small',
+}));
 
 onMounted(() => {
   void store.fetchProxies().catch(() => {});
@@ -245,95 +279,78 @@ async function requestDelete(id: string) {
       </div>
     </FieldGroup>
 
-    <div class="min-h-0 flex-1 overflow-auto rounded-md border">
-      <Empty v-if="!store.loading && store.items.length === 0" class="py-12">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <Globe2 class="text-muted-foreground size-5" />
-          </EmptyMedia>
-          <EmptyTitle>{{ $t('browsers.proxy_pool_empty') }}</EmptyTitle>
-        </EmptyHeader>
-      </Empty>
+    <OperonVxeGrid class="min-h-0 flex-1" :options="gridOptions">
+      <template #empty>
+        <Empty class="py-12">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <Globe2 class="text-muted-foreground size-5" />
+            </EmptyMedia>
+            <EmptyTitle>{{ $t('browsers.proxy_pool_empty') }}</EmptyTitle>
+          </EmptyHeader>
+        </Empty>
+      </template>
 
-      <Table v-else class="text-xs">
-        <TableHeader class="bg-muted/40">
-          <TableRow>
-            <TableHead>
-              {{ $t('browsers.col_profile') }}
-            </TableHead>
-            <TableHead>
-              {{ $t('browsers.col_proxy') }}
-            </TableHead>
-            <TableHead>
-              {{ $t('browsers.col_status') }}
-            </TableHead>
-            <TableHead class="text-right">
-              {{ $t('browsers.col_actions') }}
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          <TableRow v-for="px in store.items" :key="px.id">
-            <TableCell>
-              <div class="font-medium">{{ px.name || px.host }}</div>
-              <div class="text-muted-foreground font-mono text-xs">
-                {{ px.id }}
-              </div>
-            </TableCell>
-            <TableCell class="font-mono">{{ px.displayUri }}</TableCell>
-            <TableCell>
-              <Badge
-                variant="outline"
-                :class="
-                  px.status === 'alive'
-                    ? 'border-success/30 bg-success/10 text-success'
-                    : px.status === 'dead'
-                      ? 'border-destructive/30 bg-destructive/10 text-destructive'
-                      : ''
-                "
-              >
-                {{ px.status }}
-                <template
-                  v-if="px.latencyMs !== null && px.latencyMs !== undefined"
-                >
-                  · {{ px.latencyMs }}ms
-                </template>
-                <template v-if="px.countryCode">
-                  · {{ px.countryCode }}
-                </template>
-              </Badge>
-            </TableCell>
-            <TableCell class="text-right">
-              <div class="inline-flex items-center gap-1">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  class="h-7 gap-1 px-2"
-                  :disabled="store.isMutating(px.id)"
-                  @click="handleProbe(px.id)"
-                >
-                  <Loader2
-                    v-if="store.isMutating(px.id)"
-                    data-icon="inline-start"
-                    class="animate-spin"
-                  />
-                  <Wifi v-else data-icon="inline-start" />
-                  <span>{{ $t('browsers.test_proxy_btn') }}</span>
-                </Button>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  class="text-destructive size-7"
-                  :disabled="store.isMutating(px.id)"
-                  @click="requestDelete(px.id)"
-                >
-                  <Trash2 />
-                </Button>
-              </div>
-            </TableCell>
-          </TableRow>
-        </TableBody>
-      </Table>
-    </div>
+      <template #profile="{ row: px }">
+        <div class="py-0.5 text-xs">
+          <div class="font-medium">{{ px.name || px.host }}</div>
+          <div class="text-muted-foreground font-mono text-xs">
+            {{ px.id }}
+          </div>
+        </div>
+      </template>
+
+      <template #proxy="{ row: px }">
+        <span class="font-mono text-xs">{{ px.displayUri }}</span>
+      </template>
+
+      <template #status="{ row: px }">
+        <Badge
+          variant="outline"
+          :class="
+            px.status === 'alive'
+              ? 'border-success/30 bg-success/10 text-success'
+              : px.status === 'dead'
+                ? 'border-destructive/30 bg-destructive/10 text-destructive'
+                : ''
+          "
+        >
+          {{ px.status }}
+          <template v-if="px.latencyMs !== null && px.latencyMs !== undefined">
+            · {{ px.latencyMs }}ms
+          </template>
+          <template v-if="px.countryCode"> · {{ px.countryCode }} </template>
+        </Badge>
+      </template>
+
+      <template #actions="{ row: px }">
+        <div class="inline-flex items-center justify-end gap-1">
+          <Button
+            size="sm"
+            variant="outline"
+            class="h-7 gap-1 px-2"
+            :disabled="store.isMutating(px.id)"
+            @click="handleProbe(px.id)"
+          >
+            <Loader2
+              v-if="store.isMutating(px.id)"
+              data-icon="inline-start"
+              class="animate-spin"
+            />
+            <Wifi v-else data-icon="inline-start" />
+            <span>{{ $t('browsers.test_proxy_btn') }}</span>
+          </Button>
+          <Button
+            size="icon"
+            variant="ghost"
+            class="text-destructive size-7"
+            :disabled="store.isMutating(px.id)"
+            @click="requestDelete(px.id)"
+          >
+            <Trash2 />
+          </Button>
+        </div>
+      </template>
+    </OperonVxeGrid>
   </Card>
 </template>

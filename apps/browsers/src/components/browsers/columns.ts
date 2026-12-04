@@ -1,349 +1,308 @@
-import type { Ref } from 'vue';
-
-import type { DataTableFeatures } from '@operon/common-ui';
-
-import type { BrowserProfileRecord } from '../../api/browsers';
-import type { ScopeMode } from '../../stores/browsers';
-import type { BrowserRowCallbacks } from './browsers-table-row-actions.vue';
-
-import { h } from 'vue';
-
-import {
-  DataTableColumnHeader,
-  includesFilterFn,
-  stopPropagationWrap,
+import type {
+  TableFilterField,
+  TableRowActionGroup,
+  VxeColumnToggleConfig,
+  VxeGridProps,
+  VxeTableDensity,
 } from '@operon/common-ui';
 
-import { Badge, Checkbox } from '@operon-core/shadcn-ui';
+import type { BrowserProfileRecord } from '../../api/browsers';
+import type { BrowserRowCallbacks } from './browsers-table-row-actions.vue';
 
-import { CheckCircle2, Cloud, HardDrive, Laptop } from '@lucide/vue';
-import { createColumnHelper } from '@tanstack/vue-table';
+import { VXE_DENSITY_SIZE_MAP } from '@operon/common-ui';
+
+import {
+  CircleDot,
+  Cloud,
+  CloudUpload,
+  Cookie,
+  CopyPlus,
+  Eye,
+  HardDrive,
+  Laptop,
+  LockOpen,
+  Pencil,
+  Play,
+  Shield,
+  ShieldCheck,
+  Square,
+  Star,
+  Trash2,
+  Unlink,
+  Wifi,
+} from '@lucide/vue';
 
 import { $t } from '../../locales';
-import BrowsersTableRowActions from './browsers-table-row-actions.vue';
 
-const columnHelper = createColumnHelper<
-  DataTableFeatures,
-  BrowserProfileRecord
->();
+export type { BrowserRowCallbacks };
 
-function resolveBrowserSource(row: BrowserProfileRecord): 'cloud' | 'local' {
+export function resolveBrowserSource(
+  row: BrowserProfileRecord,
+): 'cloud' | 'local' {
   if (row.source === 'cloud' || row.source === 'local') {
     return row.source;
   }
   return row.workspaceId.startsWith('local-') ? 'local' : 'cloud';
 }
 
-const searchProfileFilterFn = (
-  row: { original: BrowserProfileRecord },
-  _id: string,
-  value: string,
-) => {
-  const q = String(value ?? '')
-    .trim()
-    .toLowerCase();
-  if (!q) return true;
-  const b = row.original;
-  return (
-    b.name.toLowerCase().includes(q) ||
-    b.id.toLowerCase().includes(q) ||
-    (b.groupName || '').toLowerCase().includes(q) ||
-    (b.proxy || '').toLowerCase().includes(q) ||
-    b.tags.some((t) => t.toLowerCase().includes(q))
-  );
-};
+export function createBrowserToggleColumns(): VxeColumnToggleConfig[] {
+  return [
+    { field: 'name', title: $t('browsers.col_profile') },
+    { field: 'source', title: $t('browsers.col_source') },
+    { field: 'status', title: $t('browsers.col_status') },
+    { field: 'platform', title: $t('browsers.col_fingerprint') },
+    { field: 'proxy', title: $t('browsers.col_proxy') },
+    { field: 'extensions', title: $t('browsers.col_extensions') },
+  ];
+}
 
-export function createBrowserColumns(
-  actions: BrowserRowCallbacks,
-  options: {
-    isMutating: (id: string) => boolean;
-    scopeMode: Ref<ScopeMode>;
-  },
-) {
-  return columnHelper.columns([
-    columnHelper.display({
-      id: 'select',
-      meta: { class: 'w-10 pl-3.5 pr-1' },
-      header: ({ table }) =>
-        stopPropagationWrap('flex items-center', [
-          h(Checkbox, {
-            modelValue:
-              table.getIsAllPageRowsSelected() ||
-              (table.getIsSomePageRowsSelected() && 'indeterminate'),
-            'onUpdate:modelValue': (value: 'indeterminate' | boolean) =>
-              table.toggleAllPageRowsSelected(!!value),
-            ariaLabel: 'Select all',
-          }),
-        ]),
-      cell: ({ row }) =>
-        stopPropagationWrap('flex items-center', [
-          h(Checkbox, {
-            modelValue: row.getIsSelected(),
-            'onUpdate:modelValue': (value: 'indeterminate' | boolean) =>
-              row.toggleSelected(!!value),
-            ariaLabel: 'Select row',
-          }),
-        ]),
-      enableSorting: false,
-      enableHiding: false,
-    }),
-
-    columnHelper.accessor('name', {
-      meta: { label: $t('browsers.col_profile') },
-      header: ({ column }) =>
-        h(DataTableColumnHeader, {
-          column,
-          title: $t('browsers.col_profile'),
-        }),
-      filterFn: searchProfileFilterFn as any,
-      cell: ({ row }) => {
-        const profile = row.original;
-        return h('div', { class: 'flex flex-col gap-0.5' }, [
-          h('div', { class: 'flex items-center gap-1.5' }, [
-            h(
-              'button',
-              {
-                type: 'button',
-                class: 'text-foreground font-medium hover:underline',
-                onClick: (e: MouseEvent) => {
-                  e.stopPropagation();
-                  actions.onInspect(profile);
-                },
-              },
-              profile.name,
-            ),
-            profile.isDefault
-              ? h(
-                  Badge,
-                  {
-                    variant: 'secondary',
-                    class: 'px-1.5 py-0.5 text-ui-caption',
-                  },
-                  () => $t('browsers.default_badge'),
-                )
-              : null,
-          ]),
-          h(
-            'div',
-            {
-              class:
-                'text-muted-foreground flex flex-wrap items-center gap-1.5 text-ui-caption font-mono tabular-nums',
-            },
-            [
-              h('span', profile.id),
-              profile.groupName && profile.groupName.toLowerCase() !== 'default'
-                ? h('span', `• ${profile.groupName}`)
-                : null,
-              ...profile.tags.slice(0, 3).map((tag) =>
-                h(
-                  Badge,
-                  {
-                    variant: 'outline',
-                    class:
-                      'px-1.5 py-0.5 text-ui-caption font-sans font-normal',
-                  },
-                  () => `#${tag}`,
-                ),
-              ),
-              profile.tags.length > 3
-                ? h(
-                    'span',
-                    { class: 'text-ui-caption' },
-                    `+${profile.tags.length - 3}`,
-                  )
-                : null,
-            ],
-          ),
-        ]);
-      },
-    }),
-
-    columnHelper.accessor((row) => resolveBrowserSource(row), {
-      id: 'source',
-      meta: { label: $t('browsers.col_source') },
-      header: ({ column }) =>
-        h(DataTableColumnHeader, {
-          column,
-          title: $t('browsers.col_source'),
-        }),
-      filterFn: includesFilterFn as any,
-      cell: ({ row }) => {
-        const source = resolveBrowserSource(row.original);
-        return source === 'cloud'
-          ? h(
-              Badge,
-              {
-                variant: 'outline',
-                class: 'border-primary/30 bg-primary/10 text-primary',
-              },
-              () => [
-                h(Cloud, { class: 'mr-1 size-3' }),
-                $t('browsers.source_cloud'),
-              ],
-            )
-          : h(
-              Badge,
-              {
-                variant: 'secondary',
-                class: 'text-muted-foreground font-normal',
-              },
-              () => [
-                h(HardDrive, { class: 'mr-1 size-3' }),
-                $t('browsers.source_local'),
-              ],
-            );
-      },
-    }),
-
-    columnHelper.accessor((row) => (row.isOnline ? 'online' : 'offline'), {
-      id: 'status',
-      meta: { label: $t('browsers.col_status') },
-      header: ({ column }) =>
-        h(DataTableColumnHeader, {
-          column,
-          title: $t('browsers.col_status'),
-        }),
-      filterFn: includesFilterFn as any,
-      cell: ({ row }) => {
-        const profile = row.original;
-        return h('div', { class: 'flex items-center gap-1.5' }, [
-          profile.isOnline
-            ? h(
-                Badge,
-                {
-                  variant: 'outline',
-                  class:
-                    'border-success/30 bg-success/10 text-success',
-                },
-                () => [
-                  h(CheckCircle2, { class: 'mr-1 size-3' }),
-                  $t('browsers.running_badge'),
-                ],
-              )
-            : h(
-                'span',
-                {
-                  class:
-                    'text-muted-foreground inline-flex items-center gap-1.5',
-                },
-                [
-                  h('span', {
-                    class: 'bg-muted-foreground/50 size-1.5 rounded-full',
-                  }),
-                  $t('browsers.idle_badge'),
-                ],
-              ),
-          profile.debuggingPort
-            ? h(
-                'span',
-                {
-                  class:
-                    'text-muted-foreground font-mono text-ui-caption tabular-nums',
-                },
-                `:${profile.debuggingPort}`,
-              )
-            : null,
-        ]);
-      },
-    }),
-
-    columnHelper.accessor(
-      (row) => (row.fingerprintConfig?.osPlatform || 'windows').toLowerCase(),
-      {
-        id: 'platform',
-        meta: { label: $t('browsers.col_fingerprint') },
-        header: ({ column }) =>
-          h(DataTableColumnHeader, {
-            column,
-            title: $t('browsers.col_fingerprint'),
-          }),
-        filterFn: includesFilterFn as any,
-        cell: ({ row }) => {
-          const fp = row.original.fingerprintConfig;
-          return h(
-            'div',
-            {
-              class: 'text-muted-foreground flex items-center gap-1.5',
-            },
-            [
-              h(Laptop, { class: 'size-3.5 shrink-0' }),
-              h('span', { class: 'capitalize' }, fp?.osPlatform || 'windows'),
-              h('span', '·'),
-              h(
-                'span',
-                { class: 'font-mono tabular-nums' },
-                `${fp?.hardwareConcurrency || 8}c / ${fp?.deviceMemoryGb || 16}GB`,
-              ),
-            ],
-          );
+export function createBrowserFilterFields(): TableFilterField[] {
+  return [
+    {
+      columnId: 'status',
+      icon: CircleDot,
+      options: [
+        { label: $t('browsers.status_online'), value: 'online' },
+        { label: $t('browsers.status_offline'), value: 'offline' },
+      ],
+      title: $t('browsers.filter_status'),
+    },
+    {
+      columnId: 'source',
+      icon: HardDrive,
+      options: [
+        {
+          icon: HardDrive,
+          label: $t('browsers.source_local'),
+          value: 'local',
         },
-      },
-    ),
+        {
+          icon: Cloud,
+          label: $t('browsers.source_cloud'),
+          value: 'cloud',
+        },
+      ],
+      title: $t('browsers.filter_source'),
+    },
+    {
+      columnId: 'proxy',
+      icon: Shield,
+      options: [
+        {
+          icon: Shield,
+          label: $t('browsers.browser_filter_proxied'),
+          value: 'proxied',
+        },
+        {
+          icon: Wifi,
+          label: $t('browsers.browser_filter_direct'),
+          value: 'direct',
+        },
+      ],
+      title: $t('browsers.filter_proxy'),
+    },
+    {
+      columnId: 'platform',
+      icon: Laptop,
+      options: [
+        { icon: Laptop, label: 'Windows', value: 'windows' },
+        { icon: Laptop, label: 'macOS', value: 'macos' },
+        { icon: Laptop, label: 'Linux', value: 'linux' },
+      ],
+      title: $t('browsers.browser_filter_platform'),
+    },
+  ];
+}
 
-    columnHelper.accessor((row) => (row.proxy?.trim() ? 'proxied' : 'direct'), {
-      id: 'proxy',
-      meta: { label: $t('browsers.col_proxy') },
-      header: ({ column }) =>
-        h(DataTableColumnHeader, {
-          column,
-          title: $t('browsers.col_proxy'),
-        }),
-      filterFn: includesFilterFn as any,
-      cell: ({ row }) => {
-        const proxy = row.original.proxy;
-        return proxy
-          ? h(
-              'span',
-              { class: 'font-mono text-ui-caption text-foreground' },
-              proxy,
-            )
-          : h(
-              'span',
-              { class: 'text-muted-foreground' },
-              $t('browsers.direct_badge'),
-            );
-      },
-    }),
+export function createBrowserRowActionGroups(
+  profile: BrowserProfileRecord,
+  actions: BrowserRowCallbacks,
+  options?: { includeToggleRun?: boolean; mutating?: boolean },
+): TableRowActionGroup[] {
+  const mutating = Boolean(options?.mutating);
+  const primaryItems: TableRowActionGroup['items'] = [];
+  if (options?.includeToggleRun) {
+    primaryItems.push({
+      disabled: mutating,
+      icon: profile.isOnline ? Square : Play,
+      id: 'toggle-run',
+      label: profile.isOnline
+        ? $t('browsers.action_stop')
+        : $t('browsers.action_run'),
+      onSelect: () => actions.onToggleRun(profile),
+    });
+  }
+  primaryItems.push(
+    {
+      icon: Eye,
+      id: 'inspect',
+      label: $t('browsers.action_inspect'),
+      onSelect: () => actions.onInspect(profile),
+    },
+    {
+      icon: Pencil,
+      id: 'edit',
+      label: $t('common.edit'),
+      onSelect: () => actions.onEdit(profile),
+    },
+    {
+      icon: Cookie,
+      id: 'cookies',
+      label: $t('browsers.action_cookies'),
+      onSelect: () => actions.onCookies(profile),
+    },
+    {
+      icon: ShieldCheck,
+      id: 'stealth',
+      label: $t('browsers.action_stealth_check'),
+      onSelect: () => actions.onInspectStealth(profile),
+    },
+    {
+      hidden: !profile.proxy,
+      icon: Wifi,
+      id: 'probe-proxy',
+      label: $t('browsers.action_probe_proxy'),
+      onSelect: () => actions.onProbeProxy(profile),
+    },
+    {
+      disabled: profile.isOnline || mutating,
+      hidden: profile.source !== 'cloud',
+      icon: CloudUpload,
+      id: 'sync-snapshot',
+      label: $t('browsers.action_sync_snapshot'),
+      onSelect: () => actions.onSyncSnapshot(profile),
+    },
+    {
+      disabled: mutating,
+      hidden: profile.source !== 'cloud',
+      icon: LockOpen,
+      id: 'force-unlock',
+      label: $t('browsers.action_force_unlock'),
+      onSelect: () => actions.onForceUnlock(profile),
+    },
+    {
+      disabled: profile.isDefault || mutating,
+      icon: Star,
+      id: 'set-default',
+      label: $t('browsers.action_set_default'),
+      onSelect: () => actions.onSetDefault(profile),
+    },
+    {
+      disabled: mutating,
+      icon: CopyPlus,
+      id: 'duplicate',
+      label: $t('browsers.action_duplicate'),
+      onSelect: () => actions.onDuplicate(profile),
+    },
+    {
+      disabled: profile.isOnline || mutating,
+      icon: Unlink,
+      id: 'unbind',
+      label: $t('browsers.browser_batch_unbind_btn'),
+      onSelect: () => actions.onUnbind(profile),
+    },
+  );
 
-    columnHelper.accessor((row) => row.extensions.length, {
-      id: 'extensions',
-      meta: { label: $t('browsers.col_extensions') },
-      header: ({ column }) =>
-        h(DataTableColumnHeader, {
-          column,
-          title: $t('browsers.col_extensions'),
-        }),
-      cell: ({ row }) => {
-        const count = row.original.extensions.length;
-        return count > 1
-          ? h(
-              Badge,
-              {
-                variant: 'outline',
-                class: 'font-mono text-ui-caption tabular-nums',
-              },
-              () => String(count),
-            )
-          : h(
-              'span',
-              { class: 'text-muted-foreground font-mono tabular-nums' },
-              String(count),
-            );
-      },
-    }),
+  return [
+    {
+      id: 'primary',
+      items: primaryItems,
+    },
+    {
+      id: 'danger',
+      items: [
+        {
+          destructive: true,
+          disabled: mutating,
+          icon: Trash2,
+          id: 'delete',
+          label: $t('common.delete'),
+          onSelect: () => actions.onDelete(profile),
+        },
+      ],
+    },
+  ];
+}
 
-    columnHelper.display({
-      id: 'actions',
-      meta: { class: 'w-[140px] pr-3 text-right' },
-      header: () => h('span', { class: 'sr-only' }, $t('browsers.col_actions')),
-      cell: ({ row }) =>
-        h(BrowsersTableRowActions, {
-          actions,
-          mutating: options.isMutating(row.original.id),
-          profile: row.original,
-        }),
-      enableSorting: false,
-      enableHiding: false,
-    }),
-  ]);
+export function createBrowsersGridOptions(ctx: {
+  data: BrowserProfileRecord[];
+  density: VxeTableDensity;
+  loading: boolean;
+}): VxeGridProps<BrowserProfileRecord> {
+  return {
+    checkboxConfig: {
+      highlight: true,
+    },
+    columns: [
+      { type: 'checkbox', width: 42 },
+      {
+        field: 'name',
+        minWidth: 220,
+        slots: { default: 'name' },
+        sortable: true,
+        title: $t('browsers.col_profile'),
+      },
+      {
+        field: 'source',
+        slots: { default: 'source' },
+        sortBy: ({ row }) => resolveBrowserSource(row),
+        sortable: true,
+        title: $t('browsers.col_source'),
+        width: 112,
+      },
+      {
+        field: 'status',
+        slots: { default: 'status' },
+        sortBy: ({ row }) => (row.isOnline ? 'online' : 'offline'),
+        sortable: true,
+        title: $t('browsers.col_status'),
+        width: 132,
+      },
+      {
+        field: 'platform',
+        minWidth: 165,
+        slots: { default: 'platform' },
+        sortBy: ({ row }) =>
+          (row.fingerprintConfig?.osPlatform || 'windows').toLowerCase(),
+        sortable: true,
+        title: $t('browsers.col_fingerprint'),
+      },
+      {
+        field: 'proxy',
+        minWidth: 150,
+        slots: { default: 'proxy' },
+        sortBy: ({ row }) => row.proxy?.trim() || '',
+        sortable: true,
+        title: $t('browsers.col_proxy'),
+      },
+      {
+        field: 'extensions',
+        slots: { default: 'extensions' },
+        sortBy: ({ row }) => row.extensions.length,
+        sortable: true,
+        title: $t('browsers.col_extensions'),
+        width: 110,
+      },
+      {
+        align: 'right',
+        field: 'actions',
+        headerAlign: 'right',
+        slots: { default: 'actions' },
+        title: $t('browsers.col_actions'),
+        width: 148,
+      },
+    ],
+    data: ctx.data,
+    height: '100%',
+    loading: ctx.loading,
+    rowClassName: 'cursor-pointer',
+    rowConfig: {
+      isHover: true,
+      keyField: 'id',
+    },
+    size: VXE_DENSITY_SIZE_MAP[ctx.density],
+    sortConfig: {
+      remote: true,
+    },
+  };
 }

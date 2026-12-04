@@ -1,5 +1,7 @@
 import { createApp, h, nextTick, reactive, ref } from 'vue';
 
+import { setupOperonVxeTable } from '@operon/common-ui';
+
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query';
 import { createPinia } from 'pinia';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -82,6 +84,7 @@ describe('browsers drivers DataTable view', () => {
     });
     const pinia = createPinia();
     const app = createApp({ render: () => h(DriversView) });
+    setupOperonVxeTable(app);
     app.use(pinia);
     app.use(VueQueryPlugin, { queryClient });
     app.config.errorHandler = (err) => errors.push(err);
@@ -123,9 +126,9 @@ describe('browsers drivers DataTable view', () => {
     const errorBadge = host.querySelector('[title="Network timeout"]');
     expect(errorBadge?.textContent).toContain('drivers_state_failed');
 
-    // Click installed LTS row to open SchemaSheet detail view
-    const firstRow = host.querySelector('tbody tr') as HTMLElement | null;
-    firstRow?.click();
+    // Click installed LTS row cell to open SchemaSheet detail view
+    const firstCell = host.querySelector('tbody tr td') as HTMLElement | null;
+    firstCell?.click();
     await nextTick();
 
     expect(document.body.textContent).toContain('Golden LTS Chromium');

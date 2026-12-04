@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { BrowserProfileRecord } from '../../api/browsers';
 
-import { DataTableBulkBar } from '@operon/common-ui';
+import { OperonVxeBulkBar } from '@operon/common-ui';
 
 import { Button } from '@operon-core/shadcn-ui';
 
@@ -23,7 +23,7 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <DataTableBulkBar
+  <OperonVxeBulkBar
     :count="selectedBrowsers.length"
     :selected-label="
       $t('browsers.selected_count', {
@@ -71,5 +71,5 @@ const emit = defineEmits<{
       <Trash2 data-icon="inline-start" />
       {{ $t('browsers.batch_delete') }}
     </Button>
-  </DataTableBulkBar>
+  </OperonVxeBulkBar>
 </template>

@@ -1,5 +1,7 @@
 import { createApp, h, nextTick, reactive, ref } from 'vue';
 
+import { setupOperonVxeTable } from '@operon/common-ui';
+
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query';
 import { createPinia } from 'pinia';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -95,6 +97,7 @@ describe('browsers view with shared DataTable', () => {
       defaultOptions: { queries: { retry: false } },
     });
     const app = createApp({ render: () => h(BrowsersView) });
+    setupOperonVxeTable(app);
     app.use(createPinia());
     app.use(VueQueryPlugin, { queryClient });
     app.config.errorHandler = (err) => errors.push(err);
@@ -116,7 +119,7 @@ describe('browsers view with shared DataTable', () => {
     expect(host.textContent).toContain('Rows per page');
 
     // Command Center HUD & tabs (hidden tabs unmount on hide until opened)
-    expect(host.textContent).toContain('browsers.cmd_title');
+    expect(host.textContent).toContain('browsers.cmd_telemetry_btn');
     expect(host.textContent).toContain('browsers.cmd_tab_profiles');
     expect(host.textContent).toContain('browsers.drivers_btn');
     expect(host.textContent).not.toContain('browsers.cmd_sse_stream');
@@ -143,9 +146,13 @@ describe('browsers view with shared DataTable', () => {
     await nextTick();
     await nextTick();
 
-    const profileLink = [
-      ...host.querySelectorAll<HTMLButtonElement>('tbody button'),
-    ].find((btn) => btn.textContent?.includes('Marketing Profile'));
+    let profileLink: HTMLButtonElement | undefined;
+    await vi.waitFor(() => {
+      profileLink = [
+        ...host.querySelectorAll<HTMLButtonElement>('tbody button'),
+      ].find((btn) => btn.textContent?.includes('Marketing Profile'));
+      expect(profileLink).toBeDefined();
+    });
     profileLink?.click();
     await nextTick();
     await nextTick();

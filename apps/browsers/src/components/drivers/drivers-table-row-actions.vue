@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { DriverReleaseItem } from '../../api/browsers';
 
+import { computed } from 'vue';
+
 import {
   Button,
   DropdownMenu,
@@ -11,9 +13,10 @@ import {
   DropdownMenuTrigger,
 } from '@operon-core/shadcn-ui';
 
-import { Check, Download, Ellipsis, Loader2, Trash2 } from '@lucide/vue';
+import { Ellipsis, Loader2 } from '@lucide/vue';
 
 import { $t } from '../../locales';
+import { createDriverRowActionGroups } from './columns';
 
 export interface DriverRowCallbacks {
   onInstall: (version: string) => void;
@@ -21,13 +24,21 @@ export interface DriverRowCallbacks {
   onUninstall: (version: string) => void;
 }
 
-defineProps<{
+const props = defineProps<{
   actions: DriverRowCallbacks;
   busy: boolean;
   driver: DriverReleaseItem;
   hasRunningSessions: boolean;
   installing: boolean;
 }>();
+
+const actionGroups = computed(() =>
+  createDriverRowActionGroups(props.driver, props.actions, {
+    busy: props.busy,
+    hasRunningSessions: props.hasRunningSessions,
+    installing: props.installing,
+  }),
+);
 </script>
 
 <template>
@@ -46,35 +57,22 @@ defineProps<{
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" class="w-40">
-        <DropdownMenuGroup v-if="!driver.installed">
-          <DropdownMenuItem
-            :disabled="installing"
-            @select="actions.onInstall(driver.version)"
-          >
-            <Download />
-            <span>{{ $t('browsers.driver_install_btn') }}</span>
-          </DropdownMenuItem>
-        </DropdownMenuGroup>
-
-        <template v-else>
+        <template v-for="(group, index) in actionGroups" :key="group.id">
+          <DropdownMenuSeparator v-if="index > 0" />
           <DropdownMenuGroup>
             <DropdownMenuItem
-              :disabled="driver.isActive || busy"
-              @select="actions.onSelect(driver.version)"
+              v-for="item in group.items"
+              :key="item.id"
+              :class="
+                item.destructive
+                  ? 'text-destructive focus:text-destructive'
+                  : undefined
+              "
+              :disabled="item.disabled"
+              @select="item.onSelect()"
             >
-              <Check />
-              <span>{{ $t('browsers.driver_select_btn') }}</span>
-            </DropdownMenuItem>
-          </DropdownMenuGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuGroup>
-            <DropdownMenuItem
-              class="text-destructive focus:text-destructive"
-              :disabled="driver.isActive || hasRunningSessions || busy"
-              @select="actions.onUninstall(driver.version)"
-            >
-              <Trash2 />
-              <span>{{ $t('browsers.driver_uninstall_btn') }}</span>
+              <component :is="item.icon" v-if="item.icon" />
+              <span>{{ item.label }}</span>
             </DropdownMenuItem>
           </DropdownMenuGroup>
         </template>
