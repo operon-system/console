@@ -136,14 +136,12 @@ function buildRowActions(item: BrowserProfileRecord): TableRowActionGroup[] {
 }
 
 const {
-  clearAllFilters,
   contextMenuEnabled,
   currentPage,
   density,
   gridOptions,
   hasCustomColumnOrder,
   infiniteScroll,
-  isFiltered,
   maximized,
   onMenuClick,
   onScrollBoundary,
@@ -273,15 +271,6 @@ async function requestPurge(item: { id: string; name: string }) {
             </EmptyMedia>
             <EmptyTitle>{{ $t('browsers.trash_empty') }}</EmptyTitle>
           </EmptyHeader>
-          <Button
-            v-if="isFiltered"
-            variant="outline"
-            size="sm"
-            class="mt-4"
-            @click="clearAllFilters"
-          >
-            {{ $t('common.reset') }}
-          </Button>
         </Empty>
       </template>
 

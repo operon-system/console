@@ -185,7 +185,6 @@ const {
   gridOptions,
   hasCustomColumnOrder,
   infiniteScroll,
-  isFiltered,
   maximized,
   onMenuClick,
   onScrollBoundary,
@@ -477,15 +476,6 @@ async function requestDelete(id: string) {
             </EmptyMedia>
             <EmptyTitle>{{ $t('browsers.proxy_pool_empty') }}</EmptyTitle>
           </EmptyHeader>
-          <Button
-            v-if="isFiltered"
-            variant="outline"
-            size="sm"
-            class="mt-4"
-            @click="clearAllFilters"
-          >
-            {{ $t('common.reset') }}
-          </Button>
         </Empty>
       </template>
 

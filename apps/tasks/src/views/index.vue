@@ -798,25 +798,6 @@ function handleCellClick(params: VxeTableDefines.CellClickEventParams<Task>) {
               }}
             </EmptyDescription>
           </EmptyHeader>
-          <Button
-            v-if="isFiltered || favoritesOnly"
-            variant="outline"
-            size="sm"
-            class="mt-3"
-            @click="handleClearAllFilters"
-          >
-            {{ $t('common.table.clearAllFilters') }}
-          </Button>
-          <Button
-            v-else
-            variant="outline"
-            size="sm"
-            class="mt-3"
-            @click="openCreateSheet"
-          >
-            <Plus data-icon="inline-start" />
-            <span>{{ $t('tasks.new_task') }}</span>
-          </Button>
         </Empty>
       </template>
 

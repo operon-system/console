@@ -46,7 +46,6 @@ import {
   Laptop,
   Radio,
   Server,
-  Sparkles,
   Trash2,
   Upload,
 } from '@lucide/vue';
@@ -459,10 +458,6 @@ function handleExportCsv(rows: BrowserProfileRecord[]) {
     'success',
     $t('browsers.toast_exported_csv', { count: rows.length }),
   );
-}
-
-async function handleAutoDetect() {
-  await runWithToast(() => store.autoDetect());
 }
 
 async function handleRefreshActive() {
@@ -993,25 +988,6 @@ function handleCellClick(
                       }}
                     </EmptyDescription>
                   </EmptyHeader>
-                  <div class="mt-3 flex justify-center">
-                    <Button
-                      v-if="isFiltered"
-                      size="sm"
-                      variant="outline"
-                      @click="clearAllFilters"
-                    >
-                      {{ $t('common.table.clearAllFilters') }}
-                    </Button>
-                    <Button
-                      v-else
-                      size="sm"
-                      variant="outline"
-                      @click="handleAutoDetect"
-                    >
-                      <Sparkles data-icon="inline-start" />
-                      <span>{{ $t('browsers.auto_detect') }}</span>
-                    </Button>
-                  </div>
                 </Empty>
               </template>
 

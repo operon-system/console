@@ -17,7 +17,6 @@ import { useDaemonHeartbeat, useKernel } from '@operon/kernel';
 
 import {
   Badge,
-  Button,
   Empty,
   EmptyDescription,
   EmptyHeader,
@@ -194,7 +193,6 @@ const {
   gridOptions,
   hasCustomColumnOrder,
   infiniteScroll,
-  isFiltered,
   maximized,
   onMenuClick,
   onScrollBoundary,
@@ -485,15 +483,6 @@ watch(
               {{ $t('browsers.drivers_empty_desc') }}
             </EmptyDescription>
           </EmptyHeader>
-          <Button
-            v-if="isFiltered"
-            variant="outline"
-            size="sm"
-            class="mt-4"
-            @click="clearAllFilters"
-          >
-            {{ $t('common.reset') }}
-          </Button>
         </Empty>
       </template>
 

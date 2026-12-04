@@ -33,7 +33,6 @@ import {
   Button,
   Card,
   Empty,
-  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
@@ -498,20 +497,6 @@ function handleCellClick(
               }}
             </EmptyDescription>
           </EmptyHeader>
-          <EmptyContent>
-            <Button
-              v-if="isFiltered"
-              variant="outline"
-              size="sm"
-              @click="clearAllFilters"
-            >
-              {{ $t('common.table.clearAllFilters') }}
-            </Button>
-            <Button v-else variant="outline" size="sm" @click="openCreateModal">
-              <Plus data-icon="inline-start" />
-              {{ $t('workspaces.create_submit_btn') }}
-            </Button>
-          </EmptyContent>
         </Empty>
       </template>
 
