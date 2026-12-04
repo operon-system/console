@@ -4,7 +4,7 @@ import type { Task } from '../data/schema';
 
 import { computed } from 'vue';
 
-import { DataTableBulkBar } from '@operon/common-ui';
+import { OperonVxeBulkBar } from '@operon/common-ui';
 
 import {
   Button,
@@ -111,100 +111,99 @@ const bulkMenus = computed<BulkMenuConfig[]>(() => [
     widthClass: 'w-[175px]',
   },
 ]);
-
 </script>
 
 <template>
-  <DataTableBulkBar
+  <OperonVxeBulkBar
     :count="selectedTasks.length"
     :selected-label="$t('tasks.bulk_selected')"
     @clear="emit('clear')"
   >
     <DropdownMenu v-for="menu in bulkMenus" :key="menu.field">
-        <DropdownMenuTrigger as-child>
-          <Button variant="ghost" size="sm" class="h-8 text-xs">
+      <DropdownMenuTrigger as-child>
+        <Button variant="ghost" size="sm" class="h-8 text-xs">
+          <component
+            :is="menu.icon"
+            data-icon="inline-start"
+            :class="menu.iconClass"
+          />
+          {{ menu.label }}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="center" :class="menu.widthClass">
+        <DropdownMenuLabel class="text-xs">
+          {{ menu.menuLabel }}
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          <DropdownMenuItem
+            v-for="item in menu.items"
+            :key="item.value"
+            @select="emit('bulkUpdate', { [menu.field]: item.value })"
+          >
             <component
-              :is="menu.icon"
-              data-icon="inline-start"
-              :class="menu.iconClass"
+              :is="item.icon"
+              v-if="item.icon"
+              class="text-muted-foreground mr-2 size-3.5"
             />
-            {{ menu.label }}
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="center" :class="menu.widthClass">
-          <DropdownMenuLabel class="text-xs">
-            {{ menu.menuLabel }}
-          </DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          <DropdownMenuGroup>
-            <DropdownMenuItem
-              v-for="item in menu.items"
-              :key="item.value"
-              @select="emit('bulkUpdate', { [menu.field]: item.value })"
-            >
-              <component
-                :is="item.icon"
-                v-if="item.icon"
-                class="text-muted-foreground mr-2 size-3.5"
-              />
-              {{ item.label }}
-            </DropdownMenuItem>
-          </DropdownMenuGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
+            {{ item.label }}
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
 
-      <DropdownMenu v-if="browserOptions.length > 0">
-        <DropdownMenuTrigger as-child>
-          <Button variant="ghost" size="sm" class="h-8 text-xs">
-            <Globe data-icon="inline-start" class="text-primary" />
-            {{ $t('tasks.col_browser') }}
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="center" class="w-[195px]">
-          <DropdownMenuLabel class="text-xs">
-            {{ $t('tasks.bulk_assign_browser') }}
-          </DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          <DropdownMenuGroup>
-            <DropdownMenuItem @select="emit('bulkUpdate', { browserId: null })">
-              <span class="text-muted-foreground italic">{{
-                $t('tasks.unassigned')
-              }}</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              v-for="b in browserOptions"
-              :key="b.id"
-              @select="emit('bulkUpdate', { browserId: b.id })"
-            >
-              <Globe class="text-muted-foreground mr-2 size-3.5" />
-              <span class="truncate">{{ b.name }}</span>
-            </DropdownMenuItem>
-          </DropdownMenuGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
+    <DropdownMenu v-if="browserOptions.length > 0">
+      <DropdownMenuTrigger as-child>
+        <Button variant="ghost" size="sm" class="h-8 text-xs">
+          <Globe data-icon="inline-start" class="text-primary" />
+          {{ $t('tasks.col_browser') }}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="center" class="w-[195px]">
+        <DropdownMenuLabel class="text-xs">
+          {{ $t('tasks.bulk_assign_browser') }}
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          <DropdownMenuItem @select="emit('bulkUpdate', { browserId: null })">
+            <span class="text-muted-foreground italic">{{
+              $t('tasks.unassigned')
+            }}</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            v-for="b in browserOptions"
+            :key="b.id"
+            @select="emit('bulkUpdate', { browserId: b.id })"
+          >
+            <Globe class="text-muted-foreground mr-2 size-3.5" />
+            <span class="truncate">{{ b.name }}</span>
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
 
-      <Separator orientation="vertical" class="mx-1 h-5" />
+    <Separator orientation="vertical" class="mx-1 h-5" />
 
-      <Button
-        variant="ghost"
-        size="sm"
-        class="h-8 text-xs"
-        @click="emit('exportCsv')"
-      >
-        <Download data-icon="inline-start" />
-        CSV
-      </Button>
-      <Button
-        variant="ghost"
-        size="sm"
-        class="h-8 text-xs"
-        @click="emit('exportJson')"
-      >
-        <FileJson data-icon="inline-start" />
-        JSON
-      </Button>
+    <Button
+      variant="ghost"
+      size="sm"
+      class="h-8 text-xs"
+      @click="emit('exportCsv')"
+    >
+      <Download data-icon="inline-start" />
+      CSV
+    </Button>
+    <Button
+      variant="ghost"
+      size="sm"
+      class="h-8 text-xs"
+      @click="emit('exportJson')"
+    >
+      <FileJson data-icon="inline-start" />
+      JSON
+    </Button>
 
-      <Separator orientation="vertical" class="mx-1 h-5" />
+    <Separator orientation="vertical" class="mx-1 h-5" />
 
     <Button
       variant="ghost"
@@ -215,5 +214,5 @@ const bulkMenus = computed<BulkMenuConfig[]>(() => [
       <Trash2 data-icon="inline-start" />
       {{ $t('common.delete') }}
     </Button>
-  </DataTableBulkBar>
+  </OperonVxeBulkBar>
 </template>

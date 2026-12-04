@@ -1,15 +1,21 @@
 <script lang="ts" setup>
+import type { OperonVxeGridExpose, VxeTableDefines } from '@operon/common-ui';
+
 import type { Task, TaskDraft } from '../tasks/data/schema';
 
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 import {
-  DataTable,
+  createClientVxeFetcher,
   downloadCsv,
   downloadJson,
+  OperonVxeGrid,
+  OperonVxePagination,
+  OperonVxeToolbar,
   Page,
   useAsyncAction,
   useClipboard,
+  useOperonVxeTable,
 } from '@operon/common-ui';
 
 import {
@@ -21,23 +27,43 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
+  Avatar,
+  AvatarFallback,
+  Badge,
   Button,
   Empty,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
+  Progress,
   toast,
 } from '@operon-core/shadcn-ui';
+import { cn } from '@operon-core/shared/utils';
 
-import { Plus } from '@lucide/vue';
+import { Check, Copy, Globe, Plus, Star } from '@lucide/vue';
 
 import { $t } from '../locales';
 import { TASK_CSV_COLUMNS, useTasksStore } from '../stores/tasks';
-import { createTaskColumns } from '../tasks/components/columns';
+import {
+  createTaskFilterFields,
+  createTaskRowActionGroups,
+  createTasksGridOptions,
+  createTaskToggleColumns,
+  TASK_ASSIGNEE_MAP,
+  TASK_LABEL_MAP,
+  TASK_PRIORITY_MAP,
+  TASK_PRIORITY_RANK,
+  TASK_STATUS_MAP,
+} from '../tasks/components/columns';
 import TaskInspectorSheet from '../tasks/components/task-inspector-sheet.vue';
 import TasksTableBulkBar from '../tasks/components/tasks-table-bulk-bar.vue';
 import TasksTableMetrics from '../tasks/components/tasks-table-metrics.vue';
-import TasksTableToolbar from '../tasks/components/tasks-table-toolbar.vue';
+import TasksTableRowActions from '../tasks/components/tasks-table-row-actions.vue';
+import {
+  getLabelText,
+  getPriorityText,
+  getStatusText,
+} from '../tasks/data/data';
 
 defineOptions({ name: 'TasksOverviewView' });
 
@@ -158,12 +184,12 @@ function handleDeleteSingle(id: string) {
 }
 
 async function handleBulkUpdate(
-  selectedRows: Task[],
+  rows: Task[],
   patch: Partial<
     Pick<Task, 'assignee' | 'browserId' | 'label' | 'priority' | 'status'>
   >,
 ) {
-  const ids = selectedRows.map((t) => t.id);
+  const ids = rows.map((t) => t.id);
   if (ids.length === 0) return;
   await runWithTaskToast(
     () => store.bulkUpdatePersisted(ids, patch),
@@ -174,10 +200,10 @@ async function handleBulkUpdate(
   );
 }
 
-function handleBulkDelete(selectedRows: Task[], clearSelection: () => void) {
-  const ids = selectedRows.map((t) => t.id);
+function handleBulkDelete(rows: Task[], clear: () => void) {
+  const ids = rows.map((t) => t.id);
   if (ids.length === 0) return;
-  pendingDelete.value = { clearSelection, ids };
+  pendingDelete.value = { clearSelection: clear, ids };
   deleteDialogOpen.value = true;
 }
 
@@ -214,42 +240,152 @@ async function handleReset() {
   );
 }
 
-const columns = createTaskColumns(
-  {
-    onInspect: openInspectSheet,
-    onCopyId: copyTaskId,
-    onDuplicate: async (id) => {
-      await runWithTaskToast(
-        () => store.duplicateTaskPersisted(id),
-        (copy) =>
-          copy
-            ? { message: $t('tasks.toast_duplicated', { id: copy.id }) }
-            : null,
-        'tasks.toast_duplicate_failed',
-      );
-    },
-    onToggleFavorite: async (id) => {
-      await runWithTaskToast(
-        () => store.toggleFavoritePersisted(id),
-        (pinned) => ({
-          message: pinned
-            ? $t('tasks.toast_pinned', { id })
-            : $t('tasks.toast_unpinned', { id }),
-        }),
-        'tasks.toast_favorite_failed',
-      );
-    },
-    onQuickUpdate: async (id, patch) => {
-      await runWithTaskToast(
-        () => store.bulkUpdatePersisted([id], patch),
-        () => ({ message: $t('tasks.toast_quick_updated', { id }) }),
-        'tasks.toast_update_failed',
-      );
-    },
-    onDelete: handleDeleteSingle,
+const rowActions = {
+  onCopyId: copyTaskId,
+  onDelete: handleDeleteSingle,
+  onDuplicate: async (id: string) => {
+    await runWithTaskToast(
+      () => store.duplicateTaskPersisted(id),
+      (copy) =>
+        copy
+          ? { message: $t('tasks.toast_duplicated', { id: copy.id }) }
+          : null,
+      'tasks.toast_duplicate_failed',
+    );
   },
-  copiedId,
+  onInspect: openInspectSheet,
+  onQuickUpdate: async (
+    id: string,
+    patch: Partial<
+      Pick<Task, 'assignee' | 'browserId' | 'label' | 'priority' | 'status'>
+    >,
+  ) => {
+    await runWithTaskToast(
+      () => store.bulkUpdatePersisted([id], patch),
+      () => ({ message: $t('tasks.toast_quick_updated', { id }) }),
+      'tasks.toast_update_failed',
+    );
+  },
+  onToggleFavorite: async (id: string) => {
+    await runWithTaskToast(
+      () => store.toggleFavoritePersisted(id),
+      (pinned) => ({
+        message: pinned
+          ? $t('tasks.toast_pinned', { id })
+          : $t('tasks.toast_unpinned', { id }),
+      }),
+      'tasks.toast_favorite_failed',
+    );
+  },
+};
+
+const gridRef = ref<null | OperonVxeGridExpose<Task>>(null);
+const filterFields = computed(() => createTaskFilterFields(store.browsers));
+const toggleColumns = createTaskToggleColumns();
+
+const fetchPage = createClientVxeFetcher<Task>({
+  facetExtractors: {
+    assignee: (t) => t.assignee,
+    browserId: (t) => t.browserId ?? '__unassigned__',
+    label: (t) => t.label,
+    priority: (t) => t.priority,
+    status: (t) => t.status,
+  },
+  getSource: () => visibleTasks.value,
+  matchesKeyword: (t, q) => {
+    const owner = TASK_ASSIGNEE_MAP.get(t.assignee)?.label ?? '';
+    return (
+      t.title.toLowerCase().includes(q) ||
+      t.id.toLowerCase().includes(q) ||
+      t.label.toLowerCase().includes(q) ||
+      owner.toLowerCase().includes(q)
+    );
+  },
+  sortExtractors: {
+    browserId: (t) => t.browserName || t.browserId || '',
+    priority: (t) => TASK_PRIORITY_RANK.get(t.priority) ?? 0,
+  },
+});
+
+const {
+  applyFacetPreset,
+  clearAllFilters,
+  clearFilterField,
+  clearSelection,
+  contextMenuEnabled,
+  currentPage,
+  density,
+  facetCounts,
+  gridOptions,
+  hasExtraFilters,
+  infiniteScroll,
+  isFiltered,
+  maximized,
+  onCheckboxChange,
+  onMenuClick,
+  onScrollBoundary,
+  onSortChange,
+  pageSize,
+  resetColumns,
+  searchQuery,
+  selectedFilters,
+  selectedRows,
+  setCurrentPage,
+  setDensity,
+  setPageSize,
+  setSearchQuery,
+  silentRefresh,
+  toggleColumn,
+  toggleContextMenu,
+  toggleFilter,
+  toggleInfiniteScroll,
+  toggleMaximize,
+  toolbarColumns,
+  totalRows,
+} = useOperonVxeTable<Task>({
+  columns: toggleColumns,
+  createGridOptions: (ctx) => createTasksGridOptions(ctx),
+  defaultColumnVisibility: { label: false },
+  defaultInfiniteScroll: false,
+  defaultPageSize: 10,
+  exportFilename: 'operon-tasks',
+  fetchPage,
+  filterFields,
+  gridRef,
+  resolveRowActions: ({ row }) => createTaskRowActionGroups(row, rowActions),
+  rowKey: 'id',
+  storageKey: 'operon:tasks:table:vxe',
+});
+
+watch(favoritesOnly, () => {
+  void silentRefresh(true);
+});
+
+watch(
+  () => store.tasks,
+  () => {
+    void silentRefresh();
+  },
 );
+
+function handleClearAllFilters() {
+  favoritesOnly.value = false;
+  clearAllFilters();
+}
+
+function handleCellClick(params: VxeTableDefines.CellClickEventParams<Task>) {
+  if (
+    params.column?.type === 'checkbox' ||
+    params.column?.field === 'actions'
+  ) {
+    return;
+  }
+  const target = params.$event?.target as HTMLElement | null | undefined;
+  if (target?.closest('button, a, [role="button"], .vxe-cell--checkbox')) {
+    return;
+  }
+  openInspectSheet(params.row);
+}
 </script>
 
 <template>
@@ -265,66 +401,301 @@ const columns = createTaskColumns(
       </Button>
     </template>
 
-    <!-- Reusable Generic DataTable Composed with Domain Slots -->
-    <DataTable
+    <OperonVxeGrid
+      ref="gridRef"
       class="min-h-0 flex-1"
-      storage-key="operon:tasks:table"
-      :columns="columns"
-      :data="visibleTasks"
-      row-key="id"
-      enable-row-selection
-      interactive-rows
-      :initial-column-visibility="{ label: false }"
-      :empty-title="$t('tasks.empty_title')"
-      :empty-description="$t('tasks.empty_description')"
-      @row-click="openInspectSheet"
-      @reset-filters="favoritesOnly = false"
+      :maximized="maximized"
+      :options="gridOptions"
+      @cell-click="handleCellClick"
+      @checkbox-change="onCheckboxChange"
+      @menu-click="onMenuClick"
+      @scroll-boundary="onScrollBoundary"
+      @sort-change="onSortChange"
     >
-      <template #header="{ table }">
-        <TasksTableMetrics :table="table" :metrics="store.metrics" />
-      </template>
-
-      <template
-        #toolbar="{ table, density, setDensity, isFiltered, resetFilters }"
-      >
-        <TasksTableToolbar
-          :browsers="store.browsers"
-          :table="table"
-          :density="density"
-          :is-filtered="isFiltered"
-          :refreshing="store.loading"
-          :on-refresh="handleReset"
-          :on-export-csv="() => handleExportCsv(store.tasks)"
-          v-model:favorites-only="favoritesOnly"
-          @update:density="setDensity"
-          @reset="resetFilters"
+      <template #metrics>
+        <TasksTableMetrics
+          :metrics="store.metrics"
+          :selected-filters="selectedFilters"
+          @apply-preset="applyFacetPreset"
         />
       </template>
 
-      <template #empty="{ isFiltered, resetFilters }">
+      <template #toolbar>
+        <OperonVxeToolbar
+          :columns="toolbarColumns"
+          :context-menu-enabled="contextMenuEnabled"
+          :density="density"
+          :facet-counts="facetCounts"
+          :filter-fields="filterFields"
+          :has-extra-filters="hasExtraFilters || favoritesOnly"
+          :infinite-scroll="infiniteScroll"
+          :loading="store.loading"
+          :maximized="maximized"
+          :on-export-csv="() => handleExportCsv(store.tasks)"
+          :on-refresh="handleReset"
+          :on-toggle-context-menu="toggleContextMenu"
+          :on-toggle-infinite-scroll="toggleInfiniteScroll"
+          :on-toggle-maximize="toggleMaximize"
+          :search-placeholder="$t('tasks.filter_placeholder')"
+          :search-value="searchQuery"
+          :selected-filters="selectedFilters"
+          @clear-all-filters="handleClearAllFilters"
+          @clear-filter-field="clearFilterField"
+          @reset-columns="resetColumns"
+          @toggle-column="toggleColumn"
+          @toggle-filter="toggleFilter"
+          @update:density="setDensity"
+          @update:search-value="setSearchQuery"
+        >
+          <template #filters-extra>
+            <Button
+              variant="outline"
+              size="sm"
+              :class="
+                cn(
+                  'h-8 border-dashed text-xs font-normal transition-colors',
+                  favoritesOnly
+                    ? 'border-warning/40 bg-warning/10 font-medium text-warning'
+                    : 'border-border/80 text-muted-foreground hover:text-foreground',
+                )
+              "
+              @click="favoritesOnly = !favoritesOnly"
+            >
+              <Star
+                data-icon="inline-start"
+                :class="
+                  cn(favoritesOnly ? 'fill-warning text-warning' : 'opacity-70')
+                "
+              />
+              {{ $t('tasks.pinned') }}
+            </Button>
+          </template>
+        </OperonVxeToolbar>
+      </template>
+
+      <template #id="{ row }">
+        <div class="flex items-center gap-1 whitespace-nowrap" @click.stop>
+          <button
+            type="button"
+            :title="
+              row.favorite
+                ? $t('tasks.unpin_favorite')
+                : $t('tasks.pin_favorite')
+            "
+            :class="
+              cn(
+                'hover:bg-muted rounded-sm p-0.5 transition-opacity',
+                row.favorite
+                  ? 'opacity-100'
+                  : 'opacity-20 group-hover/row:opacity-80',
+              )
+            "
+            @click="rowActions.onToggleFavorite(row.id)"
+          >
+            <Star
+              :class="
+                cn(
+                  'size-3.5 transition-colors',
+                  row.favorite
+                    ? 'fill-warning text-warning'
+                    : 'text-muted-foreground',
+                )
+              "
+            />
+          </button>
+          <button
+            type="button"
+            :title="$t('tasks.copy_task_id')"
+            class="group/id text-muted-foreground hover:bg-muted hover:text-foreground inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 font-mono text-xs tabular-nums transition-colors"
+            @click="rowActions.onCopyId(row.id)"
+          >
+            <span>{{ row.id }}</span>
+            <Check v-if="copiedId === row.id" class="text-success size-3" />
+            <Copy
+              v-else
+              class="size-3 opacity-0 transition-opacity group-hover/id:opacity-70"
+            />
+          </button>
+        </div>
+      </template>
+
+      <template #title="{ row }">
+        <div class="flex items-center gap-2">
+          <Badge
+            v-if="TASK_LABEL_MAP.get(row.label)"
+            variant="outline"
+            :class="
+              cn(
+                'shrink-0 rounded-sm px-1.5 py-0.5 text-ui-caption font-medium',
+                TASK_LABEL_MAP.get(row.label)?.badgeClass,
+              )
+            "
+          >
+            {{
+              getLabelText(
+                row.label,
+                TASK_LABEL_MAP.get(row.label)?.label ?? row.label,
+              )
+            }}
+          </Badge>
+          <span
+            class="text-foreground group-hover/row:text-primary max-w-[460px] truncate text-ui-label font-medium transition-colors 2xl:max-w-[680px]"
+          >
+            {{ row.title }}
+          </span>
+        </div>
+      </template>
+
+      <template #label="{ row }">
+        <Badge
+          v-if="TASK_LABEL_MAP.get(row.label)"
+          variant="outline"
+          :class="
+            cn('rounded-sm text-xs', TASK_LABEL_MAP.get(row.label)?.badgeClass)
+          "
+        >
+          {{
+            getLabelText(
+              row.label,
+              TASK_LABEL_MAP.get(row.label)?.label ?? row.label,
+            )
+          }}
+        </Badge>
+      </template>
+
+      <template #status="{ row }">
+        <div
+          v-if="TASK_STATUS_MAP.get(row.status)"
+          :class="
+            cn(
+              'inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap',
+              TASK_STATUS_MAP.get(row.status)?.pillClass,
+            )
+          "
+        >
+          <component
+            :is="TASK_STATUS_MAP.get(row.status)?.icon"
+            class="size-3 shrink-0"
+          />
+          <span>
+            {{
+              getStatusText(
+                row.status,
+                TASK_STATUS_MAP.get(row.status)?.label ?? row.status,
+              )
+            }}
+          </span>
+        </div>
+      </template>
+
+      <template #priority="{ row }">
+        <div
+          v-if="TASK_PRIORITY_MAP.get(row.priority)"
+          :class="
+            cn(
+              'inline-flex items-center gap-1.5 text-xs whitespace-nowrap',
+              TASK_PRIORITY_MAP.get(row.priority)?.textClass,
+            )
+          "
+        >
+          <component
+            :is="TASK_PRIORITY_MAP.get(row.priority)?.icon"
+            class="size-3.5 shrink-0"
+          />
+          <span>
+            {{
+              getPriorityText(
+                row.priority,
+                TASK_PRIORITY_MAP.get(row.priority)?.label ?? row.priority,
+              )
+            }}
+          </span>
+        </div>
+      </template>
+
+      <template #assignee="{ row }">
+        <div
+          v-if="TASK_ASSIGNEE_MAP.get(row.assignee)"
+          :title="`${TASK_ASSIGNEE_MAP.get(row.assignee)?.label} — ${TASK_ASSIGNEE_MAP.get(row.assignee)?.role}`"
+          class="inline-flex items-center gap-2"
+        >
+          <Avatar class="size-5 text-2xs">
+            <AvatarFallback
+              :class="
+                cn(
+                  'font-semibold',
+                  TASK_ASSIGNEE_MAP.get(row.assignee)?.avatarClass,
+                )
+              "
+            >
+              {{ TASK_ASSIGNEE_MAP.get(row.assignee)?.initials }}
+            </AvatarFallback>
+          </Avatar>
+          <span class="text-foreground/85 truncate text-xs whitespace-nowrap">
+            {{ TASK_ASSIGNEE_MAP.get(row.assignee)?.label }}
+          </span>
+        </div>
+      </template>
+
+      <template #browserId="{ row }">
+        <Badge
+          v-if="row.browserName || row.browserId"
+          variant="outline"
+          class="max-w-[152px] gap-1.5 rounded-sm px-2 py-0.5 text-xs font-normal"
+        >
+          <Globe class="text-primary size-3 shrink-0" />
+          <span class="truncate">{{ row.browserName || row.browserId }}</span>
+        </Badge>
+        <span v-else class="text-muted-foreground/60 text-xs italic">
+          {{ $t('tasks.unassigned') }}
+        </span>
+      </template>
+
+      <template #progress="{ row }">
+        <div class="flex items-center gap-2">
+          <Progress :model-value="row.progress" class="h-1.5 w-14" />
+          <span class="text-muted-foreground w-8 text-right font-mono text-xs">
+            {{ row.progress }}%
+          </span>
+        </div>
+      </template>
+
+      <template #updatedAt="{ row }">
+        <span class="text-muted-foreground text-xs whitespace-nowrap">
+          {{ row.updatedAt }}
+        </span>
+      </template>
+
+      <template #actions="{ row }">
+        <div class="flex justify-end" @click.stop>
+          <TasksTableRowActions :actions="rowActions" :task="row" />
+        </div>
+      </template>
+
+      <template #empty>
         <Empty class="min-h-[200px]">
           <EmptyHeader>
             <EmptyTitle>
               {{
-                isFiltered
+                isFiltered || favoritesOnly
                   ? $t('tasks.empty_title')
                   : $t('tasks.empty_all_title')
               }}
             </EmptyTitle>
             <EmptyDescription>
               {{
-                isFiltered
+                isFiltered || favoritesOnly
                   ? $t('tasks.empty_description')
                   : $t('tasks.empty_all_description')
               }}
             </EmptyDescription>
           </EmptyHeader>
           <Button
-            v-if="isFiltered"
+            v-if="isFiltered || favoritesOnly"
             variant="outline"
             size="sm"
             class="mt-3"
-            @click="resetFilters"
+            @click="handleClearAllFilters"
           >
             {{ $t('common.table.clearAllFilters') }}
           </Button>
@@ -341,18 +712,28 @@ const columns = createTaskColumns(
         </Empty>
       </template>
 
-      <template #footer="{ selectedRows, clearSelection }">
-        <TasksTableBulkBar
-          :browsers="store.browsers"
-          :selected-tasks="selectedRows"
-          @bulk-update="(patch) => handleBulkUpdate(selectedRows, patch)"
-          @bulk-delete="handleBulkDelete(selectedRows, clearSelection)"
-          @export-csv="handleExportCsv(selectedRows)"
-          @export-json="handleExportJson(selectedRows)"
-          @clear="clearSelection"
+      <template #pagination>
+        <OperonVxePagination
+          v-if="!infiniteScroll"
+          :current-page="currentPage"
+          :page-size="pageSize"
+          :page-sizes="[10, 20, 30, 40, 50]"
+          :total="totalRows"
+          @update:current-page="setCurrentPage"
+          @update:page-size="setPageSize"
         />
       </template>
-    </DataTable>
+    </OperonVxeGrid>
+
+    <TasksTableBulkBar
+      :browsers="store.browsers"
+      :selected-tasks="selectedRows"
+      @bulk-update="(patch) => handleBulkUpdate(selectedRows, patch)"
+      @bulk-delete="handleBulkDelete(selectedRows, clearSelection)"
+      @export-csv="handleExportCsv(selectedRows)"
+      @export-json="handleExportJson(selectedRows)"
+      @clear="clearSelection"
+    />
 
     <!-- Slide-Over Inspector / Creator -->
     <TaskInspectorSheet

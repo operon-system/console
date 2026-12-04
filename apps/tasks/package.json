@@ -34,7 +34,6 @@
     "@operon/preferences": "workspace:*",
     "@operon/styles": "workspace:*",
     "@operon/types": "workspace:*",
-    "@tanstack/vue-table": "catalog:",
     "pinia": "catalog:",
     "vue": "catalog:",
     "vue-router": "catalog:",

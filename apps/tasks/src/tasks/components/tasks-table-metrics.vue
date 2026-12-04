@@ -1,18 +1,14 @@
 <script setup lang="ts">
-import type { VueTable } from '@tanstack/vue-table';
-
 import type { Component } from 'vue';
 
-import type { DataTableFeatures, MetricCardTone } from '@operon/common-ui';
-
-import type { Task } from '../data/schema';
+import type { MetricCardTone } from '@operon/common-ui';
 
 import { computed } from 'vue';
 
 import {
   MetricCard,
-  resolveTableMetricPresetKey,
-  toggleTableMetricPreset,
+  resolveFilterMetricPresetKey,
+  toggleFilterMetricPreset,
 } from '@operon/common-ui';
 
 import { Progress } from '@operon-core/shadcn-ui';
@@ -29,7 +25,7 @@ interface TasksTableMetricsProps {
     inProgress: number;
     total: number;
   };
-  table: VueTable<DataTableFeatures, Task>;
+  selectedFilters: Record<string, string[]>;
 }
 
 interface MetricCardConfig {
@@ -46,6 +42,10 @@ interface MetricCardConfig {
 }
 
 const props = defineProps<TasksTableMetricsProps>();
+
+const emit = defineEmits<{
+  applyPreset: [columnId?: string, value?: string];
+}>();
 
 function sharePercent(count: number): number {
   return props.metrics.total > 0
@@ -104,7 +104,7 @@ const metricCards = computed<MetricCardConfig[]>(() => [
 ]);
 
 const activeFilterKey = computed(() =>
-  resolveTableMetricPresetKey(props.table, metricCards.value),
+  resolveFilterMetricPresetKey(props.selectedFilters, metricCards.value),
 );
 </script>
 
@@ -121,7 +121,11 @@ const activeFilterKey = computed(() =>
       :subtext="card.subtext"
       :tone="card.tone"
       :value="card.value"
-      @click="toggleTableMetricPreset(props.table, card, activeFilterKey)"
+      @click="
+        toggleFilterMetricPreset(card, activeFilterKey, (col, val) =>
+          emit('applyPreset', col, val),
+        )
+      "
     >
       <template v-if="card.showProgress" #trailing>
         <div class="flex flex-1 items-center justify-end gap-2">

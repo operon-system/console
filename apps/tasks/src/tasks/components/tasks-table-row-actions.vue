@@ -1,8 +1,4 @@
 <script setup lang="ts">
-import type { Row } from '@tanstack/vue-table';
-
-import type { DataTableFeatures } from '@operon/common-ui';
-
 import type { Task } from '../data/schema';
 
 import { computed } from 'vue';
@@ -52,12 +48,12 @@ export interface RowActionCallbacks {
 
 interface TasksTableRowActionsProps {
   actions: RowActionCallbacks;
-  row: Row<DataTableFeatures, Task>;
+  task: Task;
 }
 
 const props = defineProps<TasksTableRowActionsProps>();
 
-const task = computed(() => taskSchema.parse(props.row.original));
+const task = computed(() => taskSchema.parse(props.task));
 </script>
 
 <template>

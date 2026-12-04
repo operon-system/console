@@ -1,5 +1,7 @@
 import { createApp, h, nextTick } from 'vue';
 
+import { setupOperonVxeTable } from '@operon/common-ui';
+
 import { createPinia } from 'pinia';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -31,6 +33,7 @@ describe('tasks overview view full DOM rendering', () => {
     const host = document.createElement('div');
     document.body.append(host);
     const app = createApp({ render: () => h(TasksOverviewView) });
+    setupOperonVxeTable(app);
     app.use(createPinia());
     app.config.errorHandler = (err) => {
       errors.push(err);

@@ -1,8 +1,9 @@
 import { createApp, h } from 'vue';
 import { createRouter, createWebHistory, RouterView } from 'vue-router';
 
+import { setupOperonVxeTable } from '@operon/common-ui';
 import { createMockKernel, KERNEL_INJECTION_KEY } from '@operon/kernel';
-import { initPreferences } from '@operon/preferences';
+import { initPreferences, preferences } from '@operon/preferences';
 import '@operon/styles';
 
 import { createPinia } from 'pinia';
@@ -16,6 +17,10 @@ export async function bootstrap(namespace = 'operon-tasks-dev') {
   });
 
   const app = createApp({ render: () => h(RouterView) });
+  setupOperonVxeTable(app, {
+    dark: preferences.theme.mode === 'dark',
+    locale: preferences.app.locale === 'vi-VN' ? 'vi-VN' : 'en-US',
+  });
   await setupStandaloneI18n(app);
 
   const pinia = createPinia();

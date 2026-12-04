@@ -1,5 +1,7 @@
 // @vitest-environment happy-dom
-import { createApp, h, nextTick } from 'vue';
+import { createApp, h } from 'vue';
+
+import { setupOperonVxeTable } from '@operon/common-ui';
 
 import { createPinia } from 'pinia';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -40,12 +42,15 @@ describe('tasks delete confirmation guard', () => {
     const host = document.createElement('div');
     document.body.append(host);
     const app = createApp({ render: () => h(TasksOverviewView) });
+    setupOperonVxeTable(app);
     app.use(createPinia());
     app.mount(host);
 
     let checkbox: HTMLElement | null = null;
     await vi.waitFor(() => {
-      checkbox = host.querySelector<HTMLElement>('tbody tr [role="checkbox"]');
+      checkbox = host.querySelector<HTMLElement>(
+        'tbody tr .vxe-cell--checkbox',
+      );
       expect(checkbox).not.toBeNull();
     });
 
@@ -67,17 +72,19 @@ describe('tasks delete confirmation guard', () => {
       expect(bulkDeleteBtn).toBeDefined();
     });
     bulkDeleteBtn?.click();
-    await nextTick();
-    await nextTick();
 
-    const deleteCallsBeforeConfirm = daemonFetchMock.mock.calls.filter(([path]) =>
-      String(path).includes('/batch/delete'),
+    const deleteCallsBeforeConfirm = daemonFetchMock.mock.calls.filter(
+      ([path]) => String(path).includes('/batch/delete'),
     );
     expect(deleteCallsBeforeConfirm).toHaveLength(0);
 
-    const dialog = document.body.querySelector('[role="alertdialog"]');
-    expect(dialog).not.toBeNull();
-    const confirmBtn = dialog?.querySelector<HTMLButtonElement>(
+    let dialog: Element | null = null;
+    await vi.waitFor(() => {
+      dialog = document.body.querySelector('[role="alertdialog"]');
+      expect(dialog).not.toBeNull();
+    });
+    if (!dialog) throw new Error('AlertDialog missing');
+    const confirmBtn = (dialog as Element).querySelector<HTMLButtonElement>(
       '[data-slot="alert-dialog-action"]',
     );
     expect(confirmBtn).not.toBeNull();
