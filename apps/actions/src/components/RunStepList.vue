@@ -77,7 +77,11 @@ function isStepOpen(stepName: string, status: CiStepBlock['status']) {
   if (stepName in openSteps.value) {
     return Boolean(openSteps.value[stepName]);
   }
-  return status === 'fail' || status === 'running';
+  return (
+    preparedSteps.value.length === 1 ||
+    status === 'fail' ||
+    status === 'running'
+  );
 }
 
 function setStepOpen(stepName: string, open: boolean) {
@@ -105,11 +109,13 @@ const preparedSteps = computed(() =>
   props.steps.map(({ filteredLines, step }) => {
     const errorTrace =
       step.status === 'fail' ? extractErrorTrace(step.lines) : '';
+    const lineOutput = filteredLines.map((line) => line.text).join('\n');
+    const promptLine = step.command ? `$ ${step.command}\n` : '';
     return {
       errorTrace,
       filteredLines,
       hasFrames: Boolean(errorTrace) && STACK_FRAME_LINE_RE.test(errorTrace),
-      outputText: filteredLines.map((line) => line.text).join('\n'),
+      outputText: lineOutput || promptLine,
       step,
     };
   }),
@@ -218,7 +224,7 @@ function visibleFilteredLines(
             </StackTrace>
 
             <Terminal
-              v-if="filteredLines.length > 0"
+              v-if="!hasActiveFilter || filteredLines.length > 0"
               :output="outputText"
               :is-streaming="step.status === 'running'"
               :auto-scroll="step.status === 'running'"
@@ -330,15 +336,6 @@ function visibleFilteredLines(
                 ]"
               />
             </Terminal>
-
-            <div
-              v-else-if="step.status === 'running' && !hasActiveFilter"
-              class="flex items-center justify-center rounded-md border border-dashed px-3 py-4"
-            >
-              <Shimmer class="text-xs text-muted-foreground">
-                {{ $t('actions.waiting_step_output') }}
-              </Shimmer>
-            </div>
 
             <p
               v-else

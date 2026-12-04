@@ -114,7 +114,8 @@ describe('actions run-detail view', () => {
     expect(host.textContent).toContain('cargo fmt');
     expect(host.textContent).toContain('cargo test');
     expect(host.textContent).toContain('error: test failed');
-    expect(host.textContent).toContain('actions.waiting_step_output');
+    expect(host.textContent).not.toContain('actions.waiting_step_output');
+    expect(host.textContent).toContain('$ cargo clippy --workspace');
 
     const addons = [
       ...host.querySelectorAll('[data-slot="input-group-addon"]'),

@@ -27,7 +27,6 @@
   "open_run_btn": "Inspect run",
   "steps_passed_summary": "{passed}/{total} steps passed",
   "live_streaming": "Streaming...",
-  "waiting_step_output": "Waiting for step output...",
   "back_to_runs": "Back to Actions",
   "run_not_found": "Run not found",
   "run_not_found_desc": "This workflow run has no saved log yet.",

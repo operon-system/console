@@ -132,16 +132,18 @@ export const useCiLogsStore = defineStore('operon:ci-logs', () => {
 
   const runRecords = computed<WorkflowRunRecord[]>(() => {
     const liveRunId = processStream.activeRunId.value;
-    const liveText = processStream.isStreaming.value
-      ? processStream.fullText.value
-      : '';
+    const liveText = liveRunId ? processStream.fullText.value : '';
     if (!liveRunId || !liveText) {
       return baseRunRecords.value;
     }
 
     const idx = baseRunRecords.value.findIndex((r) => r.runId === liveRunId);
     const historyItem = rawRunsHistory.value.find((h) => h.runId === liveRunId);
-    if (idx === -1 || !historyItem) {
+    if (
+      idx === -1 ||
+      !historyItem ||
+      liveText.length < (historyItem.content?.length ?? 0)
+    ) {
       return baseRunRecords.value;
     }
 

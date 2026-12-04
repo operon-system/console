@@ -27,7 +27,6 @@
   "open_run_btn": "Mở chi tiết",
   "steps_passed_summary": "{passed}/{total} bước đạt",
   "live_streaming": "Đang ghi log...",
-  "waiting_step_output": "Đang chờ log từ bước này...",
   "back_to_runs": "Quay lại Actions",
   "run_not_found": "Không tìm thấy lượt chạy",
   "run_not_found_desc": "Chưa có log thực thi nào cho lượt chạy workflow này.",
