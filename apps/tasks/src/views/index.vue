@@ -6,6 +6,7 @@ import type { Task, TaskDraft } from '../tasks/data/schema';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 import {
+  ActionUndoBar,
   createClientVxeFetcher,
   downloadCsv,
   downloadJson,
@@ -183,12 +184,94 @@ function handleDeleteSingle(id: string) {
   deleteDialogOpen.value = true;
 }
 
+interface TaskUndoSnapshot {
+  id: string;
+  progress: number;
+  status: Task['status'];
+}
+
+const undoDone = ref<null | {
+  count: number;
+  key: number;
+  snapshots: TaskUndoSnapshot[];
+}>(null);
+const undoingDone = ref(false);
+let undoDoneSeq = 0;
+
+async function markTasksDone(targets: Task[], afterCommit?: () => void) {
+  const pending = targets.filter((t) => t.status !== 'done');
+  if (pending.length === 0) return;
+
+  const snapshots: TaskUndoSnapshot[] = pending.map((t) => ({
+    id: t.id,
+    progress: t.progress,
+    status: t.status,
+  }));
+
+  const result = await execute(
+    () =>
+      store.bulkUpdatePersisted(
+        snapshots.map((s) => s.id),
+        { status: 'done' },
+      ),
+    {
+      errorFallback:
+        pending.length === 1
+          ? $t('tasks.toast_update_failed')
+          : $t('tasks.toast_updates_failed'),
+      tracking: { action: 'tasks.mark_done', view: 'TasksOverview' },
+    },
+  );
+  if (!result.ok) return;
+
+  afterCommit?.();
+  undoDoneSeq += 1;
+  undoDone.value = {
+    count: snapshots.length,
+    key: undoDoneSeq,
+    snapshots,
+  };
+}
+
+async function handleUndoMarkDone() {
+  const batch = undoDone.value;
+  if (!batch || undoingDone.value) return;
+  undoingDone.value = true;
+  try {
+    const result = await execute(
+      () =>
+        Promise.all(
+          batch.snapshots.map((snap) =>
+            store.updateTaskPersisted(snap.id, {
+              progress: snap.progress,
+              status: snap.status,
+            }),
+          ),
+        ),
+      {
+        errorFallback: $t('tasks.toast_undo_failed'),
+        tracking: { action: 'tasks.undo_done', view: 'TasksOverview' },
+      },
+    );
+    if (result.ok) {
+      undoDone.value = null;
+    }
+  } finally {
+    undoingDone.value = false;
+  }
+}
+
 async function handleBulkUpdate(
   rows: Task[],
   patch: Partial<
     Pick<Task, 'assignee' | 'browserId' | 'label' | 'priority' | 'status'>
   >,
+  afterDone?: () => void,
 ) {
+  if (patch.status === 'done') {
+    await markTasksDone(rows, afterDone);
+    return;
+  }
   const ids = rows.map((t) => t.id);
   if (ids.length === 0) return;
   await runWithTaskToast(
@@ -260,6 +343,13 @@ const rowActions = {
       Pick<Task, 'assignee' | 'browserId' | 'label' | 'priority' | 'status'>
     >,
   ) => {
+    if (patch.status === 'done') {
+      const target = store.tasks.find((t) => t.id === id);
+      if (target) {
+        await markTasksDone([target]);
+      }
+      return;
+    }
     await runWithTaskToast(
       () => store.bulkUpdatePersisted([id], patch),
       () => ({ message: $t('tasks.toast_quick_updated', { id }) }),
@@ -728,11 +818,24 @@ function handleCellClick(params: VxeTableDefines.CellClickEventParams<Task>) {
     <TasksTableBulkBar
       :browsers="store.browsers"
       :selected-tasks="selectedRows"
-      @bulk-update="(patch) => handleBulkUpdate(selectedRows, patch)"
+      @bulk-update="
+        (patch) => handleBulkUpdate(selectedRows, patch, clearSelection)
+      "
       @bulk-delete="handleBulkDelete(selectedRows, clearSelection)"
       @export-csv="handleExportCsv(selectedRows)"
       @export-json="handleExportJson(selectedRows)"
       @clear="clearSelection"
+    />
+
+    <ActionUndoBar
+      :dismiss-label="$t('common.close')"
+      :label="$t('tasks.undo_marked_done', { count: undoDone?.count ?? 0 })"
+      :loading="undoingDone"
+      :open="Boolean(undoDone)"
+      :reset-key="undoDone?.key ?? 0"
+      :undo-label="$t('tasks.undo_btn')"
+      @dismiss="undoDone = null"
+      @undo="handleUndoMarkDone"
     />
 
     <!-- Slide-Over Inspector / Creator -->

@@ -13,6 +13,7 @@ import type { RowActionCallbacks } from './tasks-table-row-actions.vue';
 import { VXE_DENSITY_SIZE_MAP } from '@operon/common-ui';
 
 import {
+  Check,
   CircleDot,
   Copy,
   Gauge,
@@ -126,6 +127,13 @@ export function createTaskRowActionGroups(
     {
       id: 'primary',
       items: [
+        {
+          hidden: task.status === 'done',
+          icon: Check,
+          id: 'mark-done',
+          label: $t('tasks.action_mark_done'),
+          onSelect: () => actions.onQuickUpdate(task.id, { status: 'done' }),
+        },
         {
           icon: Pencil,
           id: 'inspect',

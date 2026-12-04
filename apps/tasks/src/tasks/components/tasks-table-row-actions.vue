@@ -19,7 +19,7 @@ import {
   DropdownMenuTrigger,
 } from '@operon-core/shadcn-ui';
 
-import { Copy, MoreHorizontal, Pencil, Star, Trash2 } from '@lucide/vue';
+import { Check, Copy, MoreHorizontal, Pencil, Star, Trash2 } from '@lucide/vue';
 
 import { $t } from '../../locales';
 import {
@@ -69,6 +69,14 @@ const task = computed(() => taskSchema.parse(props.task));
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end" class="w-[180px]">
       <DropdownMenuGroup>
+        <DropdownMenuItem
+          v-if="task.status !== 'done'"
+          data-testid="task-row-mark-done"
+          @select="actions.onQuickUpdate(task.id, { status: 'done' })"
+        >
+          <Check class="text-success mr-2 size-3.5" />
+          {{ $t('tasks.action_mark_done') }}
+        </DropdownMenuItem>
         <DropdownMenuItem @select="actions.onInspect(task)">
           <Pencil class="text-muted-foreground mr-2 size-3.5" />
           {{ $t('tasks.action_inspect_edit') }}

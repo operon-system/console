@@ -1,3 +1,4 @@
+export { default as ActionUndoBar } from './action-undo-bar.vue';
 export { includesFilterFn, stopPropagationWrap } from './columns-helpers';
 export { default as DataTableActiveFilters } from './data-table-active-filters.vue';
 export { default as DataTableBulkBar } from './data-table-bulk-bar.vue';

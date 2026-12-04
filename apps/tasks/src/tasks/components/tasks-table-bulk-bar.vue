@@ -19,6 +19,7 @@ import {
 } from '@operon-core/shadcn-ui';
 
 import {
+  Check,
   CheckCircle2,
   Download,
   FileJson,
@@ -57,6 +58,9 @@ const emit = defineEmits<{
 }>();
 
 const browserOptions = computed(() => props.browsers ?? []);
+const hasUnfinished = computed(() =>
+  props.selectedTasks.some((t) => t.status !== 'done'),
+);
 
 type BulkField = 'assignee' | 'priority' | 'status';
 
@@ -119,6 +123,18 @@ const bulkMenus = computed<BulkMenuConfig[]>(() => [
     :selected-label="$t('tasks.bulk_selected')"
     @clear="emit('clear')"
   >
+    <Button
+      v-if="hasUnfinished"
+      variant="ghost"
+      size="sm"
+      data-testid="tasks-bulk-mark-done"
+      class="h-8 text-xs"
+      @click="emit('bulkUpdate', { status: 'done' })"
+    >
+      <Check data-icon="inline-start" class="text-success" />
+      {{ $t('tasks.action_mark_done') }}
+    </Button>
+
     <DropdownMenu v-for="menu in bulkMenus" :key="menu.field">
       <DropdownMenuTrigger as-child>
         <Button variant="ghost" size="sm" class="h-8 text-xs">
