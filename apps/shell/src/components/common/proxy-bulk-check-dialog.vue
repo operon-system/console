@@ -30,11 +30,12 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Spinner,
   Textarea,
   toast,
 } from '@operon-core/shadcn-ui';
 
-import { Check, Copy, Globe, Loader2, Play, Square, Trash2 } from '@lucide/vue';
+import { Check, Copy, Globe, Play, Square, Trash2 } from '@lucide/vue';
 
 import { useClipboard } from '#/composables';
 import { $t } from '#/locales';
@@ -320,7 +321,7 @@ async function copyText(text: string) {
               v-else-if="item.status === 'checking'"
               class="inline-flex items-center gap-1 text-muted-foreground"
             >
-              <Loader2 class="size-3 animate-spin" />
+              <Spinner class="size-3" />
               ...
             </span>
             <span v-else class="text-muted-foreground">—</span>
@@ -341,13 +342,8 @@ async function copyText(text: string) {
           </template>
 
           <template #actions="{ row: item }">
-            <Button
-              size="icon"
-              variant="ghost"
-              class="size-6"
-              @click="copyText(item.raw)"
-            >
-              <Copy class="size-3" />
+            <Button size="icon-xs" variant="ghost" @click="copyText(item.raw)">
+              <Copy />
             </Button>
           </template>
         </OperonVxeGrid>

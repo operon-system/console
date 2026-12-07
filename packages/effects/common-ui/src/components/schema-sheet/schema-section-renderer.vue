@@ -8,10 +8,8 @@ import type {
 
 import { computed } from 'vue';
 
-import { Button } from '@operon-core/shadcn-ui';
+import { Button, Spinner } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
-
-import { Loader2 } from '@lucide/vue';
 
 import SchemaFieldRenderer from './schema-field-renderer.vue';
 
@@ -146,7 +144,7 @@ function actionLabel(action: SchemaActionDef): string {
         type="button"
         size="sm"
         :variant="act.variant ?? 'default'"
-        :class="cn('h-8 gap-1.5', act.class)"
+        :class="cn('h-8', act.class)"
         :disabled="
           submitting ||
           actionLoadingKey === act.key ||
@@ -154,11 +152,15 @@ function actionLabel(action: SchemaActionDef): string {
         "
         @click="emit('action', act)"
       >
-        <Loader2
+        <Spinner
           v-if="actionLoadingKey === act.key || act.loadingWhen?.(context)"
-          class="size-3.5 animate-spin"
+          data-icon="inline-start"
         />
-        <component :is="act.icon" v-else-if="act.icon" class="size-3.5" />
+        <component
+          :is="act.icon"
+          v-else-if="act.icon"
+          data-icon="inline-start"
+        />
         <span>{{ actionLabel(act) }}</span>
       </Button>
     </div>

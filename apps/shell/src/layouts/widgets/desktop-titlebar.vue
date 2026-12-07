@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { computed } from 'vue';
 
-import { Loader2 } from '@lucide/vue';
+import { Button, Spinner } from '@operon-core/shadcn-ui';
 
 import { useAppUpdater } from '#/composables/use-app-updater';
 import { $t } from '#/locales';
@@ -51,16 +51,18 @@ async function handleRestart() {
       class="no-drag flex items-center mr-2 shrink-0 animate-in fade-in zoom-in-95 duration-200"
       @dblclick.stop
     >
-      <button
+      <Button
         type="button"
+        variant="outline"
+        size="xs"
         :disabled="isUpdating"
         :title="updateTooltip"
-        class="inline-flex h-6 items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 text-ui-caption font-medium text-primary shadow-xs transition-all hover:border-primary/50 hover:bg-primary/20 hover:text-primary active:scale-95 disabled:pointer-events-none disabled:opacity-60 cursor-pointer"
+        class="rounded-full border-primary/30 bg-primary/10 px-2.5 text-primary shadow-xs hover:border-primary/50 hover:bg-primary/20 hover:text-primary"
         @click="handleRestart"
       >
-        <Loader2 v-if="isUpdating" class="size-3 animate-spin text-primary" />
-        <span class="animate-pulse">{{ buttonLabel }}</span>
-      </button>
+        <Spinner v-if="isUpdating" data-icon="inline-start" />
+        <span :class="{ shimmer: !isUpdating }">{{ buttonLabel }}</span>
+      </Button>
     </div>
 
     <!-- Right: Window controls -->

@@ -637,7 +637,7 @@ defineExpose({
               </slot>
             </div>
           </div>
-          <div class="h-4 w-4 shrink-0"></div>
+          <div class="size-4 shrink-0"></div>
         </div>
       </TreeItem>
     </TransitionGroup>

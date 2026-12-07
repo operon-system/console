@@ -12,6 +12,7 @@ import {
   BreadcrumbSeparator,
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '../../ui';
@@ -54,14 +55,18 @@ function handleClick(path?: string) {
                   <ChevronDown class="size-3.5 shrink-0" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start">
-                  <template
-                    v-for="menuItem in item.items"
-                    :key="`sub-${menuItem.path}`"
-                  >
-                    <DropdownMenuItem @click.stop="handleClick(menuItem.path)">
-                      {{ menuItem.title }}
-                    </DropdownMenuItem>
-                  </template>
+                  <DropdownMenuGroup>
+                    <template
+                      v-for="menuItem in item.items"
+                      :key="`sub-${menuItem.path}`"
+                    >
+                      <DropdownMenuItem
+                        @click.stop="handleClick(menuItem.path)"
+                      >
+                        {{ menuItem.title }}
+                      </DropdownMenuItem>
+                    </template>
+                  </DropdownMenuGroup>
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>

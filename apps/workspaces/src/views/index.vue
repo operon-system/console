@@ -306,18 +306,18 @@ function handleCellClick(
       <Button
         variant="outline"
         size="sm"
-        class="h-8 gap-1.5 shadow-none"
+        class="h-8 shadow-none"
         :disabled="workspacesStore.isLoading"
         @click="workspacesStore.fetchWorkspaces(true)"
       >
         <RefreshCw
-          class="size-3.5"
+          data-icon="inline-start"
           :class="{ 'animate-spin': workspacesStore.isLoading }"
         />
         <span>{{ $t('common.refresh') }}</span>
       </Button>
-      <Button size="sm" class="h-8 gap-1.5 shadow-2xs" @click="openCreateModal">
-        <Plus class="size-3.5" />
+      <Button size="sm" class="h-8 shadow-2xs" @click="openCreateModal">
+        <Plus data-icon="inline-start" />
         <span>{{ $t('common.create') }}</span>
       </Button>
     </template>

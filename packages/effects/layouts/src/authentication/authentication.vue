@@ -110,9 +110,9 @@ const isBuiltinSlogan = computed(() => {
     <!-- System presentation -->
     <div
       v-if="!authPanelCenter"
-      class="relative hidden w-0 flex-1 border-x border-border/50 lg:block dark:border-white/[0.05]"
+      class="relative hidden w-0 flex-1 border-x border-border/50 lg:block"
     >
-      <div class="absolute inset-0 size-full bg-[#fafafa] dark:bg-[#0a0a0a]">
+      <div class="absolute inset-0 size-full bg-muted/30">
         <div class="login-background absolute top-0 left-0 size-full"></div>
         <div
           :key="authPanelLeft ? 'left' : authPanelRight ? 'right' : 'center'"

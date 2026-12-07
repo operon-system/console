@@ -11,9 +11,10 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  Spinner,
 } from '@operon-core/shadcn-ui';
 
-import { Ellipsis, Loader2 } from '@lucide/vue';
+import { Ellipsis } from '@lucide/vue';
 
 import { $t } from '../../locales';
 import { createDriverRowActionGroups } from './columns';
@@ -46,14 +47,14 @@ const actionGroups = computed(() =>
     <DropdownMenu>
       <DropdownMenuTrigger as-child>
         <Button
-          size="icon"
+          size="icon-sm"
           variant="ghost"
           class="size-7"
           :disabled="busy"
           :aria-label="$t('common.actions')"
         >
-          <Loader2 v-if="busy" class="size-4 animate-spin" />
-          <Ellipsis v-else class="size-4" />
+          <Spinner v-if="busy" />
+          <Ellipsis v-else />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" class="w-40">

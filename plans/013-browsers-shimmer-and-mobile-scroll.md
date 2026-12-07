@@ -1,15 +1,8 @@
 # Plan 013: Integrate `shadcn-vue` Shimmer Loading States and Mobile-First Horizontal Scroll on `Browsers`
 
-> **Executor instructions**: Follow this plan step by step. Run every
-> verification command and confirm the expected result before moving to the
-> next step. If anything in the "STOP conditions" section occurs, stop and
-> report — do not improvise. When done, update the status row for this plan
-> in `plans/README.md`.
+> **Executor instructions**: Follow this plan step by step. Run every verification command and confirm the expected result before moving to the next step. If anything in the "STOP conditions" section occurs, stop and report — do not improvise. When done, update the status row for this plan in `plans/README.md`.
 >
-> **Drift check (run first)**: `git diff --stat e739a771..HEAD -- packages/@core/base/design apps/browsers packages/effects/common-ui`
-> If any in-scope file changed since this plan was written, compare the
-> "Current state" excerpts against the live code before proceeding; on a
-> mismatch, treat it as a STOP condition.
+> **Drift check (run first)**: `git diff --stat e739a771..HEAD -- packages/@core/base/design apps/browsers packages/effects/common-ui` If any in-scope file changed since this plan was written, compare the "Current state" excerpts against the live code before proceeding; on a mismatch, treat it as a STOP condition.
 
 ## Status
 
@@ -37,18 +30,18 @@
 - **Browsers tabs & initial heartbeat skeleton (`apps/browsers/src/views/browsers.vue`):**
   - Lines `647-676`:
     ```vue
-      <template #header-left>
-        <TabsList
-          class="grid w-full grid-cols-5 sm:inline-flex sm:w-fit sm:grid-cols-none"
-        >
-          <TabsTrigger value="profiles" class="text-ui-label">
-            <Globe />
-            <span>{{ $t('browsers.cmd_tab_profiles') }}</span>
-            <Badge variant="secondary">{{ store.stats.total }}</Badge>
-          </TabsTrigger>
-          ...
-        </TabsList>
-      </template>
+    <template #header-left>
+      <TabsList
+        class="grid w-full grid-cols-5 sm:inline-flex sm:w-fit sm:grid-cols-none"
+      >
+        <TabsTrigger value="profiles" class="text-ui-label">
+          <Globe />
+          <span>{{ $t('browsers.cmd_tab_profiles') }}</span>
+          <Badge variant="secondary">{{ store.stats.total }}</Badge>
+        </TabsTrigger>
+        ...
+      </TabsList>
+    </template>
     ```
   - Lines `690-701`:
     ```vue
@@ -89,6 +82,7 @@
 ## Scope
 
 **In scope** (the only files you should modify):
+
 - `packages/@core/base/design/src/css/ui.css`
 - `apps/browsers/src/views/browsers.vue`
 - `apps/browsers/src/components/browsers/browsers-table-row-actions.vue`
@@ -100,6 +94,7 @@
 - `apps/browsers/src/views/__tests__/browsers.test.ts` (and/or `drivers.test.ts`)
 
 **Out of scope** (do NOT touch):
+
 - `packages/@core/ui-kit/shadcn-ui/src/components/shimmer/Shimmer.vue` (keep existing `motion-v` component backward-compatible for `ai-elements`)
 - `apps/shell`, `apps/chat`, `apps/tasks`, `apps/workspaces`
 - Any change to Pinia store contracts or daemon API calls (`useBrowsersStore`, `useBrowserDriversStore`, `useProxiesStore`)
@@ -182,6 +177,7 @@ Add `shadcn-vue` CSS shimmer utilities to `packages/@core/base/design/src/css/ui
 ### Step 2: Add bilingual loading/shimmer locale keys in `apps/browsers`
 
 Add exact matching keys to BOTH `apps/browsers/src/locales/langs/en-US/browsers.json` and `apps/browsers/src/locales/langs/vi-VN/browsers.json`:
+
 - `daemon_connecting`: `"Checking local browser daemon..."` / `"Đang kết nối daemon trình duyệt cục bộ..."`
 - `status_mutating`: `"Updating..."` / `"Đang xử lý..."`
 - `drivers_loading_label`: `"Loading Chrome/Chromium releases..."` / `"Đang tải danh sách phiên bản trình duyệt..."`
@@ -192,6 +188,7 @@ Add exact matching keys to BOTH `apps/browsers/src/locales/langs/en-US/browsers.
 ### Step 3: Fix mobile-first horizontal scroll on `Browsers` header tabs & HUD (avoid squishing UI)
 
 In `apps/browsers/src/views/browsers.vue`:
+
 1. On `#header-left` `TabsList` (lines `648-675`), replace the cramped 5-column mobile grid:
    - Old: `class="grid w-full grid-cols-5 sm:inline-flex sm:w-fit sm:grid-cols-none"`
    - New: `class="flex w-full max-w-full flex-nowrap items-center justify-start overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:inline-flex sm:w-fit"`
@@ -203,8 +200,7 @@ In `apps/browsers/src/views/browsers.vue`:
 
 ### Step 4: Integrate `shimmer` across all Browsers loading states
 
-1. **Initial Heartbeat Skeleton (`apps/browsers/src/views/browsers.vue:690-701`):**
-   Keep `<Skeleton>` geometry unchanged and add a crisp header line right above it:
+1. **Initial Heartbeat Skeleton (`apps/browsers/src/views/browsers.vue:690-701`):** Keep `<Skeleton>` geometry unchanged and add a crisp header line right above it:
    ```vue
    <div class="flex items-center gap-2 text-xs text-muted-foreground">
      <span class="size-2 shrink-0 rounded-full bg-primary/60 animate-pulse"></span>
@@ -227,6 +223,7 @@ In `apps/browsers/src/views/browsers.vue`:
 ## Test plan
 
 Model tests after `apps/browsers/src/views/__tests__/browsers.test.ts` and `apps/browsers/src/views/__tests__/drivers.test.ts`:
+
 1. In `apps/browsers/src/views/__tests__/browsers.test.ts`:
    - Add test asserting initial heartbeat state renders `[data-testid]` / `.shimmer` loading status (`$t('browsers.daemon_connecting')`).
    - Add test asserting `<TabsList>` uses horizontal scroll classes (`overflow-x-auto`, `flex-nowrap`) rather than `grid-cols-5` and each `<TabsTrigger>` includes `shrink-0`.
@@ -249,6 +246,7 @@ Model tests after `apps/browsers/src/views/__tests__/browsers.test.ts` and `apps
 ## STOP conditions
 
 Stop and report back if:
+
 - Tailwind v4 in `@operon/tailwind-config/theme` fails to compile custom `@utility shimmer` with `background-clip: text` (`-webkit-text-fill-color: transparent` conflict in Safari/Chromium).
 - Any existing `browsers.test.ts` or `drivers.test.ts` snapshot/selector depends strictly on `grid-cols-5` class names or fixed DOM index order inside loading blocks.
 - Adding styles touches files outside `@operon-core/design` and `apps/browsers`.

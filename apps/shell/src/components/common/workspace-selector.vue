@@ -155,7 +155,7 @@ function openManageWorkspaces() {
             </span>
           </span>
         </span>
-        <ChevronsUpDown class="size-4 shrink-0 opacity-50" />
+        <ChevronsUpDown data-icon="inline-end" class="opacity-50" />
       </Button>
     </PopoverTrigger>
 
@@ -209,7 +209,7 @@ function openManageWorkspaces() {
                 </Badge>
                 <Check
                   v-if="t.id === activeWorkspace?.id"
-                  class="ml-1 size-4 shrink-0 text-primary"
+                  class="ml-1 text-primary"
                 />
               </CommandItem>
             </CommandGroup>
@@ -223,7 +223,7 @@ function openManageWorkspaces() {
               value="create-workspace"
               @select="openCreateModal"
             >
-              <PlusCircle class="size-4 shrink-0" />
+              <PlusCircle />
               <span>{{ $t('page.workspace.create_workspace') }}</span>
             </CommandItem>
             <CommandItem
@@ -231,7 +231,7 @@ function openManageWorkspaces() {
               value="manage-workspaces"
               @select="openManageWorkspaces"
             >
-              <Building2 class="size-4 shrink-0" />
+              <Building2 />
               <span>{{ $t('page.workspace.manage_workspaces') }}</span>
             </CommandItem>
           </CommandGroup>

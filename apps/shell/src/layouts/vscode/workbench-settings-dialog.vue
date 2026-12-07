@@ -3,6 +3,7 @@ import type { LanguageOption } from '@operon/constants';
 import type { SupportedLanguagesType } from '@operon/locales';
 import type { BuiltinThemePreset } from '@operon/preferences';
 import type { BuiltinThemeType, ThemeModeType } from '@operon/types';
+
 import type { Workspace } from '#/api/core/workspace';
 
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
@@ -32,6 +33,10 @@ import {
   DialogDescription,
   DialogTitle,
   Input,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
   Kbd,
   KbdGroup,
   Label,
@@ -335,7 +340,7 @@ const scopeEntries = computed(() => {
 });
 
 const tocCategories = computed(() => {
-  const defs: { id: CategoryId; label: string; scope: ScopeTab | 'all' }[] = [
+  const defs: { id: CategoryId; label: string; scope: 'all' | ScopeTab }[] = [
     { id: 'common', label: $t('page.app.settings_cat_common'), scope: 'user' },
     {
       id: 'account',
@@ -560,7 +565,7 @@ onUnmounted(() => {
         "
         @click="open = true"
       >
-        <Settings />
+        <Settings :data-icon="collapsed ? undefined : 'inline-start'" />
         <span v-if="!collapsed" class="truncate">
           {{ $t('preferences.settingsTitle') }}
         </span>
@@ -586,21 +591,19 @@ onUnmounted(() => {
 
       <div class="shrink-0 border-b border-border/60 bg-muted/10 px-4 pt-3">
         <div class="pr-8">
-          <div class="relative flex items-center">
-            <Search
-              class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
-            />
-            <Input
+          <InputGroup class="h-8 shadow-none">
+            <InputGroupAddon align="inline-start">
+              <Search />
+            </InputGroupAddon>
+            <InputGroupInput
               v-model="searchQuery"
               data-testid="vscode-settings-search"
               :placeholder="$t('page.app.settings_search_placeholder')"
               :aria-label="$t('page.app.settings_search_placeholder')"
-              class="h-8 pl-8 pr-24 text-[13px] shadow-none"
+              class="text-[13px]"
             />
-            <div
-              class="absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-1"
-            >
-              <Button
+            <InputGroupAddon align="inline-end" class="gap-1">
+              <InputGroupButton
                 type="button"
                 size="xs"
                 data-testid="vscode-settings-modified-filter"
@@ -610,8 +613,8 @@ onUnmounted(() => {
                 @click="modifiedOnly = !modifiedOnly"
               >
                 @{{ $t('page.app.settings_modified_filter').toLowerCase() }}
-              </Button>
-              <Button
+              </InputGroupButton>
+              <InputGroupButton
                 v-if="searchQuery"
                 type="button"
                 variant="ghost"
@@ -621,9 +624,9 @@ onUnmounted(() => {
                 @click="searchQuery = ''"
               >
                 <X />
-              </Button>
-            </div>
-          </div>
+              </InputGroupButton>
+            </InputGroupAddon>
+          </InputGroup>
         </div>
 
         <div class="mt-2 flex items-center justify-between gap-2">

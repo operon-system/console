@@ -1,13 +1,9 @@
 <script lang="ts" setup>
 import type { CiRunStatus, CiStepBlock } from '../utils/ci-log-parser';
 
-import {
-  CheckCircle2,
-  CircleDashed,
-  CirclePause,
-  Loader2,
-  XCircle,
-} from '@lucide/vue';
+import { Spinner } from '@operon-core/shadcn-ui';
+
+import { CheckCircle2, CircleDashed, CirclePause, XCircle } from '@lucide/vue';
 
 defineOptions({ name: 'RunStatusIcon' });
 
@@ -18,10 +14,7 @@ defineProps<{
 
 <template>
   <XCircle v-if="status === 'fail'" class="size-4 shrink-0 text-destructive" />
-  <Loader2
-    v-else-if="status === 'running'"
-    class="size-4 shrink-0 animate-spin text-primary"
-  />
+  <Spinner v-else-if="status === 'running'" class="shrink-0 text-primary" />
   <CirclePause
     v-else-if="status === 'stopped'"
     class="size-4 shrink-0 text-warning"

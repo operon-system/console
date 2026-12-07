@@ -116,10 +116,10 @@ function openSignIn() {
           v-else
           size="sm"
           variant="outline"
-          class="h-8 gap-1.5 shadow-none"
+          class="h-8 shadow-none"
           @click="openSignIn"
         >
-          <LogIn class="size-3.5" />
+          <LogIn data-icon="inline-start" />
           <span>{{ $t('page.welcome.signIn') }}</span>
         </Button>
       </div>
@@ -149,28 +149,23 @@ function openSignIn() {
         </p>
 
         <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Button
-            v-if="isSignedIn"
-            size="lg"
-            class="gap-2"
-            @click="openConsole"
-          >
+          <Button v-if="isSignedIn" size="lg" @click="openConsole">
             <span>{{ $t('page.welcome.continueToConsole') }}</span>
-            <ArrowRight class="size-4" />
+            <ArrowRight data-icon="inline-end" />
           </Button>
           <template v-else>
-            <Button size="lg" class="gap-2" @click="openSignIn">
-              <LogIn class="size-4" />
+            <Button size="lg" @click="openSignIn">
+              <LogIn data-icon="inline-start" />
               <span>{{ $t('page.welcome.signIn') }}</span>
             </Button>
             <Button
               size="lg"
               variant="outline"
-              class="gap-2 shadow-none"
+              class="shadow-none"
               @click="openConsole"
             >
               <span>{{ $t('page.welcome.openConsole') }}</span>
-              <ArrowRight class="size-4" />
+              <ArrowRight data-icon="inline-end" />
             </Button>
           </template>
         </div>

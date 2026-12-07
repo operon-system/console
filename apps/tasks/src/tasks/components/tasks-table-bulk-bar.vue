@@ -176,11 +176,11 @@ const bulkMenus = computed<BulkMenuConfig[]>(() => [
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="center" class="w-[195px]">
-        <DropdownMenuLabel class="text-xs">
-          {{ $t('tasks.bulk_assign_browser') }}
-        </DropdownMenuLabel>
-        <DropdownMenuSeparator />
         <DropdownMenuGroup>
+          <DropdownMenuLabel class="text-xs">
+            {{ $t('tasks.bulk_assign_browser') }}
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator />
           <DropdownMenuItem @select="emit('bulkUpdate', { browserId: null })">
             <span class="text-muted-foreground italic">{{
               $t('tasks.unassigned')
@@ -191,7 +191,7 @@ const bulkMenus = computed<BulkMenuConfig[]>(() => [
             :key="b.id"
             @select="emit('bulkUpdate', { browserId: b.id })"
           >
-            <Globe class="text-muted-foreground mr-2 size-3.5" />
+            <Globe />
             <span class="truncate">{{ b.name }}</span>
           </DropdownMenuItem>
         </DropdownMenuGroup>

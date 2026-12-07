@@ -411,20 +411,20 @@ function handleCustomPreferencesUpdate(updates: CustomPreferencesRecord) {
                   v-if="isAuthenticated"
                   variant="outline"
                   size="sm"
-                  class="shrink-0 gap-1.5"
+                  class="shrink-0"
                   @click="handleAccountSignOut"
                 >
-                  <LogOut class="size-3.5" />
+                  <LogOut data-icon="inline-start" />
                   {{ $t('preferences.account.signOut') }}
                 </Button>
                 <Button
                   v-else
                   variant="default"
                   size="sm"
-                  class="shrink-0 gap-1.5"
+                  class="shrink-0"
                   @click="handleAccountSignIn"
                 >
-                  <LogIn class="size-3.5" />
+                  <LogIn data-icon="inline-start" />
                   {{ $t('preferences.account.signIn') }}
                 </Button>
               </CardContent>

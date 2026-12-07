@@ -95,3 +95,57 @@
     transform: scale(1);
   }
 }
+
+@keyframes operon-shimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@utility shimmer {
+  --shimmer-angle: 90deg;
+  --shimmer-spread: 24px;
+  --shimmer-duration: 2s;
+  --shimmer-color: hsl(var(--foreground));
+
+  background-color: currentcolor;
+  background-image: linear-gradient(
+    var(--shimmer-angle),
+    transparent calc(50% - var(--shimmer-spread)),
+    var(--shimmer-color) 50%,
+    transparent calc(50% + var(--shimmer-spread))
+  );
+  background-repeat: no-repeat;
+  background-position: 100% 50%;
+  background-clip: text;
+  background-size: 250% 100%;
+  animation: operon-shimmer var(--shimmer-duration) linear infinite;
+  -webkit-text-fill-color: transparent;
+}
+
+@utility shimmer-once {
+  animation-iteration-count: 1;
+}
+
+@utility shimmer-reverse {
+  animation-direction: reverse;
+}
+
+@utility shimmer-none {
+  background-image: none;
+  background-clip: border-box;
+  animation: none;
+  -webkit-text-fill-color: currentcolor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer {
+    background-image: none;
+    animation: none;
+    -webkit-text-fill-color: currentcolor;
+  }
+}

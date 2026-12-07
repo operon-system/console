@@ -69,8 +69,8 @@ async function copyWorkspaceId() {
   <div class="flex flex-col gap-6 p-4 sm:p-6">
     <div class="flex flex-wrap items-center justify-between gap-4">
       <div class="flex items-center gap-3">
-        <Button variant="outline" size="sm" class="gap-1.5" @click="goBack">
-          <ArrowLeft class="size-4" />
+        <Button variant="outline" size="sm" @click="goBack">
+          <ArrowLeft data-icon="inline-start" />
           <span>{{ $t('common.back') }}</span>
         </Button>
         <div>
@@ -103,18 +103,18 @@ async function copyWorkspaceId() {
           <CheckCircle2 data-icon="inline-start" />
           {{ $t('common.active') }}
         </Badge>
-        <Button variant="outline" size="sm" class="gap-1.5" @click="openEdit">
-          <Pencil class="size-3.5" />
+        <Button variant="outline" size="sm" @click="openEdit">
+          <Pencil data-icon="inline-start" />
           <span>{{ $t('workspaces.edit_name_slug') }}</span>
         </Button>
         <Button
           variant="outline"
           size="sm"
-          class="gap-1.5 text-destructive hover:text-destructive"
+          class="text-destructive hover:text-destructive"
           :disabled="workspace.id === 'local-default'"
           @click="openDelete"
         >
-          <Trash2 class="size-3.5" />
+          <Trash2 data-icon="inline-start" />
           <span>{{ $t('common.delete') }}</span>
         </Button>
       </div>
@@ -149,13 +149,8 @@ async function copyWorkspaceId() {
         <code class="truncate rounded bg-muted px-2 py-1">
           {{ workspace.id }}
         </code>
-        <Button
-          variant="outline"
-          size="sm"
-          class="gap-1.5"
-          @click="copyWorkspaceId"
-        >
-          <Copy class="size-3.5" />
+        <Button variant="outline" size="sm" @click="copyWorkspaceId">
+          <Copy data-icon="inline-start" />
           <span>{{ $t('workspaces.copy_workspace_id') }}</span>
         </Button>
       </Card>

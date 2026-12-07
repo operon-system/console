@@ -23,6 +23,7 @@ import {
   SheetDescription,
   SheetHeader,
   SheetTitle,
+  Spinner,
 } from '@operon-core/shadcn-ui';
 
 import {
@@ -32,7 +33,6 @@ import {
   Cpu,
   ExternalLink,
   Globe,
-  Loader2,
   RefreshCw,
   Server,
   Square,
@@ -306,9 +306,9 @@ async function handleKillBrowsers() {
               <CardContent class="flex flex-col gap-2 p-3">
                 <div class="flex items-start justify-between gap-2">
                   <div class="flex min-w-0 items-center gap-2">
-                    <Loader2
+                    <Spinner
                       v-if="proc.status === 'running'"
-                      class="size-4 shrink-0 animate-spin text-primary"
+                      class="shrink-0 text-primary"
                     />
                     <CheckCircle2
                       v-else-if="proc.status === 'succeeded'"

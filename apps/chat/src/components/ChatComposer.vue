@@ -236,9 +236,12 @@ async function handleFileSelect(event: Event) {
                 type="button"
                 size="sm"
                 variant="outline"
-                class="h-8 gap-1.5 rounded-full px-2.5 text-xs"
+                class="h-8 rounded-full px-2.5 text-xs"
               >
-                <ModelSelectorLogo :provider="selectedModel.providerLogo" />
+                <ModelSelectorLogo
+                  data-icon="inline-start"
+                  :provider="selectedModel.providerLogo"
+                />
                 <span class="max-w-32 truncate">{{ selectedModel.name }}</span>
               </Button>
             </ModelSelectorTrigger>

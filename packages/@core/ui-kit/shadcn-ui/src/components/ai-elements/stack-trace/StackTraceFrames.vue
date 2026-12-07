@@ -27,7 +27,7 @@ const framesToShow = computed(() => {
 </script>
 
 <template>
-  <div :class="cn('space-y-1 p-3', props.class)" v-bind="$attrs">
+  <div :class="cn('flex flex-col gap-1 p-3', props.class)" v-bind="$attrs">
     <div
       v-for="(frame, index) in framesToShow"
       :key="`${frame.raw}-${index}`"

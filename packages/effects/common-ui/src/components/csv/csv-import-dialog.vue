@@ -14,17 +14,12 @@ import {
   DialogHeader,
   DialogTitle,
   Label,
+  Spinner,
   Textarea,
 } from '@operon-core/shadcn-ui';
 import { downloadFileFromBlob } from '@operon-core/shared/utils';
 
-import {
-  AlertTriangle,
-  Download,
-  FileSpreadsheet,
-  Loader2,
-  Upload,
-} from '@lucide/vue';
+import { AlertTriangle, Download, FileSpreadsheet, Upload } from '@lucide/vue';
 
 import { parseCsvPreview } from './csv';
 
@@ -183,10 +178,10 @@ async function handleImport() {
               type="button"
               size="sm"
               variant="outline"
-              class="h-7 gap-1.5 px-2.5 text-xs"
+              class="h-7 px-2.5 text-xs"
               @click="fileInputRef?.click()"
             >
-              <Upload class="size-3.5" />
+              <Upload data-icon="inline-start" />
               <span>{{ $t('common.csv.chooseFile') }}</span>
             </Button>
 
@@ -211,7 +206,7 @@ async function handleImport() {
               :aria-label="$t('common.csv.downloadSample')"
               @click="downloadSample"
             >
-              <Download class="size-3.5" />
+              <Download />
             </Button>
           </div>
         </div>
@@ -301,7 +296,7 @@ async function handleImport() {
           {{ $t('common.close') }}
         </Button>
         <Button type="button" :disabled="!canImport" @click="handleImport">
-          <Loader2 v-if="importing" class="mr-1.5 size-3.5 animate-spin" />
+          <Spinner v-if="importing" data-icon="inline-start" />
           <span>{{ submitLabel || $t('common.csv.importAction') }}</span>
         </Button>
       </DialogFooter>

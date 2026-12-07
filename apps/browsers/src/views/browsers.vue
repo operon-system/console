@@ -655,24 +655,36 @@ function handleCellClick(
     <Page content-class="flex min-h-0 flex-1 flex-col gap-3.5 p-4 sm:p-5">
       <template #header-left>
         <TabsList
-          class="grid w-full grid-cols-5 sm:inline-flex sm:w-fit sm:grid-cols-none"
+          class="flex w-full max-w-full flex-nowrap items-center justify-start overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:inline-flex sm:w-fit"
         >
-          <TabsTrigger value="profiles" class="text-ui-label">
+          <TabsTrigger
+            value="profiles"
+            class="text-ui-label shrink-0 whitespace-nowrap"
+          >
             <Globe />
             <span>{{ $t('browsers.cmd_tab_profiles') }}</span>
             <Badge variant="secondary">{{ store.stats.total }}</Badge>
           </TabsTrigger>
-          <TabsTrigger value="proxies" class="text-ui-label">
+          <TabsTrigger
+            value="proxies"
+            class="text-ui-label shrink-0 whitespace-nowrap"
+          >
             <Server />
             <span>{{ $t('browsers.cmd_tab_proxies') }}</span>
             <Badge variant="secondary">{{ proxiesStore.items.length }}</Badge>
           </TabsTrigger>
-          <TabsTrigger value="drivers" class="text-ui-label">
+          <TabsTrigger
+            value="drivers"
+            class="text-ui-label shrink-0 whitespace-nowrap"
+          >
             <Cpu />
             <span>{{ $t('browsers.drivers_btn') }}</span>
             <Badge variant="secondary">{{ installedDriverCount }}</Badge>
           </TabsTrigger>
-          <TabsTrigger value="trash" class="text-ui-label">
+          <TabsTrigger
+            value="trash"
+            class="text-ui-label shrink-0 whitespace-nowrap"
+          >
             <Trash2 />
             <span>{{ $t('browsers.cmd_tab_trash') }}</span>
           </TabsTrigger>

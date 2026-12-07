@@ -59,11 +59,8 @@ const task = computed(() => taskSchema.parse(props.task));
 <template>
   <DropdownMenu>
     <DropdownMenuTrigger as-child>
-      <Button
-        variant="ghost"
-        class="data-[state=open]:bg-muted flex size-8 p-0"
-      >
-        <MoreHorizontal class="size-4" />
+      <Button variant="ghost" size="icon-sm" class="data-[state=open]:bg-muted">
+        <MoreHorizontal />
         <span class="sr-only">{{ $t('tasks.action_open_menu') }}</span>
       </Button>
     </DropdownMenuTrigger>
@@ -74,25 +71,20 @@ const task = computed(() => taskSchema.parse(props.task));
           data-testid="task-row-mark-done"
           @select="actions.onQuickUpdate(task.id, { status: 'done' })"
         >
-          <Check class="text-success mr-2 size-3.5" />
+          <Check class="text-success" />
           {{ $t('tasks.action_mark_done') }}
         </DropdownMenuItem>
         <DropdownMenuItem @select="actions.onInspect(task)">
-          <Pencil class="text-muted-foreground mr-2 size-3.5" />
+          <Pencil />
           {{ $t('tasks.action_inspect_edit') }}
         </DropdownMenuItem>
         <DropdownMenuItem @select="actions.onDuplicate(task.id)">
-          <Copy class="text-muted-foreground mr-2 size-3.5" />
+          <Copy />
           {{ $t('tasks.action_duplicate') }}
         </DropdownMenuItem>
         <DropdownMenuItem @select="actions.onToggleFavorite(task.id)">
           <Star
-            class="mr-2 size-3.5"
-            :class="
-              task.favorite
-                ? 'fill-warning text-warning'
-                : 'text-muted-foreground'
-            "
+            :class="task.favorite ? 'fill-warning text-warning' : undefined"
           />
           {{
             task.favorite

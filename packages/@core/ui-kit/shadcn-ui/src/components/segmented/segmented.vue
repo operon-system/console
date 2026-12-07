@@ -67,10 +67,7 @@ function activeClass(tab: string): string[] {
                   />
                   <OperonIcon v-else :icon="tab.icon" class="size-4 shrink-0" />
                 </template>
-                <span
-                  v-else
-                  class="whitespace-nowrap overflow-hidden text-ellipsis px-1"
-                >
+                <span v-else class="truncate px-1">
                   {{ tab.label }}
                 </span>
               </div>

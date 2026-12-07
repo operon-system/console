@@ -39,9 +39,6 @@ catalogs:
     '@intlify/unplugin-vue-i18n':
       specifier: ^11.2.4
       version: 11.2.5
-    '@lucasmarkes/hairline':
-      specifier: ^0.5.1
-      version: 0.5.1
     '@lucide/vue':
       specifier: ^1.34.0
       version: 1.34.0
@@ -102,9 +99,6 @@ catalogs:
     '@tauri-apps/plugin-notification':
       specifier: ^2.2.0
       version: 2.7.0
-    '@tauri-apps/plugin-opener':
-      specifier: ^2.2.0
-      version: 2.7.2
     '@tauri-apps/plugin-process':
       specifier: ^2.2.0
       version: 2.4.0
@@ -694,9 +688,6 @@ importers:
 
   apps/shell:
     dependencies:
-      '@lucasmarkes/hairline':
-        specifier: 'catalog:'
-        version: 0.5.1
       '@lucide/vue':
         specifier: 'catalog:'
         version: 1.34.0(vue@3.5.47(typescript@6.0.3))
@@ -784,9 +775,6 @@ importers:
       '@tauri-apps/plugin-notification':
         specifier: 'catalog:'
         version: 2.7.0
-      '@tauri-apps/plugin-opener':
-        specifier: 'catalog:'
-        version: 2.7.2
       '@tauri-apps/plugin-process':
         specifier: 'catalog:'
         version: 2.4.0
@@ -1702,9 +1690,6 @@ importers:
 
   packages/kernel:
     dependencies:
-      '@operon/constants':
-        specifier: workspace:*
-        version: link:../constants
       '@operon/sdk':
         specifier: workspace:*
         version: link:../sdk
@@ -3459,14 +3444,6 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@lucasmarkes/hairline@0.5.1':
-    resolution: {integrity: sha512-zjY3bdMC3As/+enKitZ1X+D1HjpesQiAKzG1sbCFsOrb5xIuJEoepkJTBIO4jmFh6JXOQlGGylhV71nr9ipNpQ==}
-    peerDependencies:
-      react: '>=18'
-    peerDependenciesMeta:
-      react:
-        optional: true
-
   '@lucide/vue@1.34.0':
     resolution: {integrity: sha512-eB48kx1oe9O6mJAg0gFWgv66y4rhYJYuhfWF8wIz/YBFPDDHWHI7+kRJpkvz/8kePY6ddbwxXIGfP8E54wlGhA==}
     peerDependencies:
@@ -5081,9 +5058,6 @@ packages:
 
   '@tauri-apps/plugin-notification@2.7.0':
     resolution: {integrity: sha512-kgdHCPSY/3GIi4gSWuLfd3y555U0kwzP0PmnUjT+sGhgO7RdAM6goFjDqayRaKC8yA5oEYi7w2NnA3oQxIjldw==}
-
-  '@tauri-apps/plugin-opener@2.7.2':
-    resolution: {integrity: sha512-LyybP1VSzTMQiaFYcsbAse47KpivlyXdLZMQzGLEnkgQacGESnpjAfFoQ6h5sqWgAdZDH9szYjPzHMpv0Sz+TQ==}
 
   '@tauri-apps/plugin-process@2.4.0':
     resolution: {integrity: sha512-GddrmsSLAYrLa/yTXlXK/YRDzUgYeeOnUXTbiyvJWkmI424RmDPD3FVLeqcon7rv6O6ZfhBilcrHWnSo7o6hIQ==}
@@ -11744,8 +11718,6 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@lucasmarkes/hairline@0.5.1': {}
-
   '@lucide/vue@1.34.0(vue@3.5.47(typescript@6.0.3))':
     dependencies:
       vue: 3.5.47(typescript@6.0.3)
@@ -12877,10 +12849,6 @@ snapshots:
       '@tauri-apps/api': 2.12.4
 
   '@tauri-apps/plugin-notification@2.7.0':
-    dependencies:
-      '@tauri-apps/api': 2.12.4
-
-  '@tauri-apps/plugin-opener@2.7.2':
     dependencies:
       '@tauri-apps/api': 2.12.4
 

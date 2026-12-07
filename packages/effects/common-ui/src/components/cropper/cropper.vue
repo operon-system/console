@@ -940,11 +940,11 @@ defineExpose({ getCropImage });
 
 /* Drag points */
 .cropper-point {
-  @apply absolute flex h-2 w-2 items-center justify-center bg-primary;
+  @apply absolute flex size-2 items-center justify-center bg-primary;
 }
 
 .cropper-point-inner {
-  @apply block h-1.5 w-1.5 bg-primary-foreground;
+  @apply block size-1.5 bg-primary-foreground;
 }
 
 /* Corner drag handle positions and cursors */

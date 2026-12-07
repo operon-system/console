@@ -21,7 +21,7 @@ const props = defineProps<{
       size="icon"
       variant="ghost"
     >
-      <ChevronsUpDownIcon class="size-4" />
+      <ChevronsUpDownIcon />
       <span class="sr-only">Toggle plan</span>
     </Button>
   </CollapsibleTrigger>

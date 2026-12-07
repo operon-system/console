@@ -4,13 +4,14 @@ import { useId, watch } from 'vue';
 import { $t } from '@operon/locales';
 
 import {
-  Button,
   Label,
   NumberField,
   NumberFieldContent,
   NumberFieldDecrement,
   NumberFieldIncrement,
   NumberFieldInput,
+  ToggleGroup,
+  ToggleGroupItem,
 } from '@operon-core/shadcn-ui';
 
 import { usePrefField } from '../pref-field';
@@ -54,19 +55,23 @@ watch(
         </p>
       </div>
       <div class="flex shrink-0 items-center gap-2">
-        <div class="hidden items-center gap-1 sm:flex">
-          <Button
+        <ToggleGroup
+          :model-value="String(modelValue)"
+          type="single"
+          size="sm"
+          :spacing="1"
+          class="hidden sm:flex"
+          @update:model-value="(val) => val && (modelValue = Number(val))"
+        >
+          <ToggleGroupItem
             v-for="preset in presets"
             :key="preset"
-            type="button"
-            size="sm"
-            :variant="modelValue === preset ? 'secondary' : 'ghost'"
+            :value="String(preset)"
             class="h-7 px-2 font-mono text-ui-caption tabular-nums"
-            @click="modelValue = preset"
           >
             {{ preset }}
-          </Button>
-        </div>
+          </ToggleGroupItem>
+        </ToggleGroup>
         <NumberField
           v-model="modelValue"
           :max="max"

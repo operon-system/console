@@ -523,8 +523,8 @@ onUnmounted(() => {
         :class="{
           'form-valid-error': shouldApplyInvalidStyle,
           'form-is-required': shouldRequired,
-          'flex-col space-y-0': isVertical,
-          'flex-row items-center space-y-0': !isVertical,
+          'flex-col': isVertical,
+          'flex-row items-center': !isVertical,
           'pb-4': !compact,
           'pb-2': compact,
         }"

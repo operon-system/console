@@ -1,4 +1,5 @@
 import type { App } from 'vue';
+
 import type { WorkspaceRecord } from '../../stores/workspaces';
 
 import { createApp, defineComponent, h, nextTick, ref } from 'vue';

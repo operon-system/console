@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-import { Badge, Progress } from '@operon-core/shadcn-ui';
-
-import { Loader2 } from '@lucide/vue';
+import { Badge, Progress, Spinner } from '@operon-core/shadcn-ui';
 
 export interface SchemaProgressStatusValue {
   downloadedBytes?: number;
@@ -44,7 +42,7 @@ const bytesSummary = computed(() => {
   <div v-if="modelValue && isActive" class="flex w-full flex-col gap-1.5">
     <div class="flex items-center justify-between gap-2">
       <span class="flex items-center gap-1.5 font-medium">
-        <Loader2 class="size-3.5 animate-spin" />
+        <Spinner class="size-3.5" />
         <span>{{ modelValue.stageLabel || modelValue.stage }}</span>
       </span>
       <span class="text-muted-foreground tabular-nums">

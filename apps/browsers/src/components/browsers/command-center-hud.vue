@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 
-import { Button } from '@operon-core/shadcn-ui';
+import { Button, Spinner } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
-import { Loader2, OctagonX, Plus } from '@lucide/vue';
+import { OctagonX, Plus } from '@lucide/vue';
 
 import { $t } from '../../locales';
 
@@ -41,14 +41,16 @@ function handleKillAllClick() {
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+  <div
+    class="flex w-full max-w-full flex-nowrap items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:w-auto sm:flex-wrap sm:gap-2 sm:overflow-visible"
+  >
     <Button
       v-if="runningCount > 0"
       :variant="confirmKillAll ? 'destructive' : 'outline'"
       size="sm"
       :class="
         cn(
-          'h-8 gap-1.5 text-xs font-normal shadow-none',
+          'h-8 shrink-0 whitespace-nowrap text-xs font-normal shadow-none',
           !confirmKillAll &&
             'border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive',
         )
@@ -56,11 +58,7 @@ function handleKillAllClick() {
       :disabled="!daemonHealthy || killingAll"
       @click="handleKillAllClick"
     >
-      <Loader2
-        v-if="killingAll"
-        data-icon="inline-start"
-        class="animate-spin"
-      />
+      <Spinner v-if="killingAll" data-icon="inline-start" />
       <OctagonX v-else data-icon="inline-start" />
       <span>
         {{
@@ -73,7 +71,7 @@ function handleKillAllClick() {
 
     <Button
       size="sm"
-      class="h-8 gap-1.5 text-xs font-medium shadow-2xs"
+      class="h-8 shrink-0 whitespace-nowrap text-xs font-medium shadow-2xs"
       :disabled="!daemonHealthy"
       @click="emit('newProfile')"
     >

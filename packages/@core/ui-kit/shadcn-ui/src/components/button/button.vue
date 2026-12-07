@@ -3,12 +3,12 @@ import type { OperonButtonProps } from './button';
 
 import { computed } from 'vue';
 
-import { LoaderCircle } from '@operon-core/icons';
 import { cn } from '@operon-core/shared/utils';
 
 import { Primitive } from 'reka-ui';
 
 import { buttonVariants } from '../../ui';
+import { Spinner } from '../../ui/spinner';
 
 interface Props extends OperonButtonProps {}
 
@@ -33,10 +33,7 @@ const isDisabled = computed(() => {
     :class="cn(buttonVariants({ variant, size }), props.class)"
     :disabled="isDisabled"
   >
-    <LoaderCircle
-      v-if="loading"
-      class="text-md mr-2 size-4 shrink-0 animate-spin"
-    />
+    <Spinner v-if="loading" data-icon="inline-start" />
     <slot></slot>
   </Primitive>
 </template>

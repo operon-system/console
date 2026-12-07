@@ -23,11 +23,12 @@ import {
   EmptyMedia,
   EmptyTitle,
   Skeleton,
+  Spinner,
   toast,
 } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
-import { Check, Cpu, Loader2, SearchX, WifiOff } from '@lucide/vue';
+import { Check, Cpu, SearchX, WifiOff } from '@lucide/vue';
 
 import { $t } from '../../locales';
 import { useBrowserDriversStore } from '../../stores/browser-drivers';
@@ -408,8 +409,8 @@ watch(
             formatProgressLabel(driversStore.driverProgress[item.version]!)
           "
         >
-          <Loader2 class="size-3 shrink-0 animate-spin" />
-          <span>
+          <Spinner class="size-3 shrink-0" />
+          <span class="shimmer">
             {{
               driversStore.driverProgress[item.version]?.stage === 'extracting'
                 ? $t('browsers.driver_stage_extracting_short')

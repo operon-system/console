@@ -135,7 +135,7 @@ watch(
         </MessageScrollerItem>
 
         <Alert v-if="error" variant="destructive">
-          <AlertCircle class="size-4" />
+          <AlertCircle />
           <AlertTitle>{{ $t('chat.errorTitle') }}</AlertTitle>
           <AlertDescription>{{ error.message }}</AlertDescription>
         </Alert>

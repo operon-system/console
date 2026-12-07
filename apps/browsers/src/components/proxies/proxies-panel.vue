@@ -38,10 +38,11 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Spinner,
   Textarea,
 } from '@operon-core/shadcn-ui';
 
-import { Globe2, Loader2, Plus, Trash2, Upload, Wifi } from '@lucide/vue';
+import { Globe2, Plus, Trash2, Upload, Wifi } from '@lucide/vue';
 
 import { $t } from '../../locales';
 import { useProxiesStore } from '../../stores/proxies';
@@ -340,10 +341,10 @@ async function requestDelete(id: string) {
       <Button
         size="sm"
         variant="outline"
-        class="h-8 gap-1.5"
+        class="h-8"
         @click="showBulk = !showBulk"
       >
-        <Upload class="size-3.5" />
+        <Upload data-icon="inline-start" />
         <span>{{ $t('browsers.proxy_bulk_btn') }}</span>
       </Button>
     </div>
@@ -370,11 +371,7 @@ async function requestDelete(id: string) {
           :disabled="adding || !uriInput.trim()"
           @click="handleCreate"
         >
-          <Loader2
-            v-if="adding"
-            data-icon="inline-start"
-            class="animate-spin"
-          />
+          <Spinner v-if="adding" data-icon="inline-start" />
           <Plus v-else data-icon="inline-start" />
           <span>{{ $t('browsers.proxy_add_btn') }}</span>
         </Button>
@@ -419,11 +416,7 @@ async function requestDelete(id: string) {
           :disabled="bulkImporting || !bulkText.trim()"
           @click="handleBulkImport"
         >
-          <Loader2
-            v-if="bulkImporting"
-            data-icon="inline-start"
-            class="animate-spin"
-          />
+          <Spinner v-if="bulkImporting" data-icon="inline-start" />
           <span>{{ $t('browsers.proxy_bulk_import_confirm') }}</span>
         </Button>
       </div>
@@ -520,11 +513,7 @@ async function requestDelete(id: string) {
             :disabled="store.isMutating(px.id)"
             @click="handleProbe(px.id)"
           >
-            <Loader2
-              v-if="store.isMutating(px.id)"
-              data-icon="inline-start"
-              class="animate-spin"
-            />
+            <Spinner v-if="store.isMutating(px.id)" data-icon="inline-start" />
             <Wifi v-else data-icon="inline-start" />
             <span>{{ $t('browsers.test_proxy_btn') }}</span>
           </Button>

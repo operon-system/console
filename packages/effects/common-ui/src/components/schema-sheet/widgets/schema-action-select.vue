@@ -3,9 +3,7 @@ import type { Component } from 'vue';
 
 import type { SchemaSelectOption } from '../types';
 
-import { Button } from '@operon-core/shadcn-ui';
-
-import { Loader2 } from '@lucide/vue';
+import { Button, Spinner } from '@operon-core/shadcn-ui';
 
 import SchemaOptionSelect from './schema-option-select.vue';
 
@@ -65,12 +63,16 @@ async function handleAction() {
       type="button"
       size="sm"
       variant="outline"
-      class="h-9 shrink-0 gap-1.5"
+      class="h-9 shrink-0"
       :disabled="actionDisabled || actionLoading || !modelValue"
       @click="handleAction"
     >
-      <Loader2 v-if="actionLoading" class="size-3.5 animate-spin" />
-      <component :is="actionIcon" v-else-if="actionIcon" class="size-3.5" />
+      <Spinner v-if="actionLoading" data-icon="inline-start" />
+      <component
+        :is="actionIcon"
+        v-else-if="actionIcon"
+        data-icon="inline-start"
+      />
       <span>{{ actionLabel }}</span>
     </Button>
   </div>

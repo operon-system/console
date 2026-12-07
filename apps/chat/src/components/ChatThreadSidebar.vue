@@ -154,7 +154,7 @@ const filteredThreads = computed(() => {
             :title="$t('chat.deleteThread')"
             @click.stop="requestDelete(thread.id)"
           >
-            <Trash2 class="size-3.5" />
+            <Trash2 />
           </Button>
         </div>
       </div>

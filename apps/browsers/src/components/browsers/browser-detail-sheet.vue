@@ -1,17 +1,9 @@
 <script lang="ts" setup>
 import type { BrowserProfileRecord } from '../../api/browsers';
 
-import {
-  computed,
-  onBeforeUnmount,
-  onMounted,
-  provide,
-  ref,
-  useId,
-  watch,
-} from 'vue';
+import { computed, provide, ref, useId, watch } from 'vue';
 
-import { useAsyncAction } from '@operon/common-ui';
+import { useAsyncAction, useClipboard, useMediaQuery } from '@operon/common-ui';
 import { useKernel } from '@operon/kernel';
 
 import {
@@ -72,7 +64,6 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
-  toast,
   ToggleGroup,
   ToggleGroupItem,
 } from '@operon-core/shadcn-ui';
@@ -123,20 +114,15 @@ const emit = defineEmits<{
 
 const open = defineModel<boolean>('open', { default: false });
 
-const isSmallScreen = ref(false);
-let mediaQuery: MediaQueryList | null = null;
+const isSmallScreen = useMediaQuery('(max-width: 639px)');
 const sheetId = useId();
 provide('DISMISSABLE_DRAWER_ID', sheetId);
-
-function updateViewport(event?: MediaQueryList | MediaQueryListEvent) {
-  isSmallScreen.value = Boolean(event?.matches);
-}
 
 const kernel = useKernel();
 const store = useBrowsersStore();
 
 const activeTab = ref('overview');
-const copiedKey = ref<null | string>(null);
+const { copyToClipboard, isCopied } = useClipboard();
 const rawConfigOpen = ref(false);
 const moveWorkspaceId = ref('');
 const draftExtensions = ref<string[]>([]);
@@ -148,25 +134,6 @@ const { execute: executeMove, isLoading: moving } = useAsyncAction();
 const { execute: executeSaveExts, isLoading: savingExts } = useAsyncAction();
 const { execute: executeClearActivity, isLoading: clearingActivity } =
   useAsyncAction();
-
-let copyTimer: ReturnType<typeof setTimeout> | undefined;
-
-onMounted(() => {
-  if (
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function'
-  ) {
-    mediaQuery = window.matchMedia('(max-width: 639px)');
-    updateViewport(mediaQuery);
-    mediaQuery.addEventListener('change', updateViewport);
-  }
-});
-
-onBeforeUnmount(() => {
-  clearTimeout(copyTimer);
-  mediaQuery?.removeEventListener('change', updateViewport);
-  mediaQuery = null;
-});
 
 watch(
   () => [open.value, props.profile?.id] as const,
@@ -243,19 +210,9 @@ const filteredActivityLogs = computed(() => {
   return logs;
 });
 
-async function copyText(key: string, value?: null | string) {
+function copyText(key: string, value?: null | string) {
   if (!value) return;
-  try {
-    await navigator.clipboard.writeText(value);
-    copiedKey.value = key;
-    toast.success($t('common.copied'));
-    clearTimeout(copyTimer);
-    copyTimer = setTimeout(() => {
-      copiedKey.value = null;
-    }, 1500);
-  } catch {
-    toast.error($t('common.copyFailedLabel', { label: value }));
-  }
+  void copyToClipboard(value, key);
 }
 
 async function handleToggleRun() {
@@ -485,10 +442,7 @@ function eventBadgeVariant(
                   @click="copyText('id', profile.id)"
                 >
                   <span>{{ profile.id }}</span>
-                  <Check
-                    v-if="copiedKey === 'id'"
-                    class="text-success size-3"
-                  />
+                  <Check v-if="isCopied('id')" class="text-success size-3" />
                   <Copy v-else class="size-3 opacity-70" />
                 </button>
 
@@ -768,7 +722,7 @@ function eventBadgeVariant(
                         :title="$t('common.copy')"
                         @click="copyText('ws', profile.wsUrl)"
                       >
-                        <Check v-if="copiedKey === 'ws'" class="text-success" />
+                        <Check v-if="isCopied('ws')" class="text-success" />
                         <Copy v-else />
                       </Button>
                     </div>
@@ -835,10 +789,7 @@ function eventBadgeVariant(
                             :aria-label="$t('common.copy')"
                             @click="copyText('ua', profile.userAgent)"
                           >
-                            <Check
-                              v-if="copiedKey === 'ua'"
-                              class="text-success"
-                            />
+                            <Check v-if="isCopied('ua')" class="text-success" />
                             <Copy v-else />
                           </Button>
                         </ItemActions>
@@ -1079,6 +1030,7 @@ function eventBadgeVariant(
                           {{ $t('browsers.detail_raw_config') }}
                         </span>
                         <ChevronDown
+                          data-icon="inline-end"
                           :class="
                             cn(
                               'transition-transform duration-150',
@@ -1357,7 +1309,7 @@ function eventBadgeVariant(
                         @click="copyText(`act-${item.id}`, item.url)"
                       >
                         <Check
-                          v-if="copiedKey === `act-${item.id}`"
+                          v-if="isCopied(`act-${item.id}`)"
                           class="text-success"
                         />
                         <Copy v-else />

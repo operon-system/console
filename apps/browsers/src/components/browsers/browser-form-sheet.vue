@@ -5,9 +5,9 @@ import type {
   ProbeProxyResult,
 } from '../../api/browsers';
 
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
-import { useAsyncAction } from '@operon/common-ui';
+import { useAsyncAction, useMediaQuery } from '@operon/common-ui';
 
 import {
   Alert,
@@ -30,10 +30,11 @@ import {
   SheetFooter,
   SheetHeader,
   SheetTitle,
+  Spinner,
 } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
-import { AlertTriangle, Dices, Loader2, RotateCcw, Wifi } from '@lucide/vue';
+import { AlertTriangle, Dices, RotateCcw, Wifi } from '@lucide/vue';
 
 import { $t } from '../../locales';
 import { useBrowsersStore } from '../../stores/browsers';
@@ -54,28 +55,7 @@ const open = defineModel<boolean>('open', { default: false });
 const store = useBrowsersStore();
 const proxiesStore = useProxiesStore();
 
-const isSmallScreen = ref(false);
-let mediaQuery: MediaQueryList | null = null;
-
-function updateViewport(event?: MediaQueryList | MediaQueryListEvent) {
-  isSmallScreen.value = Boolean(event?.matches);
-}
-
-onMounted(() => {
-  if (
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function'
-  ) {
-    mediaQuery = window.matchMedia('(max-width: 639px)');
-    updateViewport(mediaQuery);
-    mediaQuery.addEventListener('change', updateViewport);
-  }
-});
-
-onBeforeUnmount(() => {
-  mediaQuery?.removeEventListener('change', updateViewport);
-  mediaQuery = null;
-});
+const isSmallScreen = useMediaQuery('(max-width: 639px)');
 
 const name = ref('');
 const customId = ref('');
@@ -680,11 +660,7 @@ async function submitForm(restartAfterSave = false) {
                   :disabled="probing || !proxy.trim()"
                   @click="handleProbeProxy"
                 >
-                  <Loader2
-                    v-if="probing"
-                    data-icon="inline-start"
-                    class="animate-spin"
-                  />
+                  <Spinner v-if="probing" data-icon="inline-start" />
                   <Wifi v-else data-icon="inline-start" />
                   <span>{{ $t('browsers.test_proxy_btn') }}</span>
                 </Button>
@@ -760,11 +736,11 @@ async function submitForm(restartAfterSave = false) {
             type="button"
             variant="secondary"
             size="sm"
-            class="h-8 gap-1.5"
+            class="h-8"
             :disabled="submitting"
             @click="submitForm(true)"
           >
-            <RotateCcw class="size-3.5" />
+            <RotateCcw data-icon="inline-start" />
             <span>{{ $t('browsers.save_restart_btn') }}</span>
           </Button>
           <Button
@@ -773,11 +749,7 @@ async function submitForm(restartAfterSave = false) {
             class="h-8"
             :disabled="submitting || !name.trim()"
           >
-            <Loader2
-              v-if="submitting"
-              data-icon="inline-start"
-              class="animate-spin"
-            />
+            <Spinner v-if="submitting" data-icon="inline-start" />
             <span>{{ $t('common.save') }}</span>
           </Button>
         </SheetFooter>

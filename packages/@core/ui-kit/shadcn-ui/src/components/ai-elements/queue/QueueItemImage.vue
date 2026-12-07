@@ -11,7 +11,7 @@ const props = defineProps<{
 <template>
   <img
     alt=""
-    :class="cn('h-8 w-8 rounded border object-cover', props.class)"
+    :class="cn('size-8 rounded border object-cover', props.class)"
     height="32"
     width="32"
     v-bind="$attrs"

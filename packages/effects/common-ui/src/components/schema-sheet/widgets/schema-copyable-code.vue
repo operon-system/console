@@ -58,14 +58,14 @@ async function handleCopy() {
     <Button
       type="button"
       variant="ghost"
-      size="icon"
+      size="icon-xs"
       class="text-muted-foreground hover:text-foreground size-5 shrink-0 rounded-sm"
       :title="copyTitle"
       :aria-label="copyTitle"
       @click="handleCopy"
     >
-      <Check v-if="copied" class="size-3 text-success" />
-      <Copy v-else class="size-3" />
+      <Check v-if="copied" class="text-success" />
+      <Copy v-else />
     </Button>
   </div>
   <Badge v-else-if="emptyBadge" variant="outline">

@@ -15,9 +15,10 @@ import {
   FieldGroup,
   FieldLabel,
   Input,
+  Spinner,
 } from '@operon-core/shadcn-ui';
 
-import { Copy, KeyRound, Loader2 } from '@lucide/vue';
+import { Copy, KeyRound } from '@lucide/vue';
 
 import { useClipboard } from '#/composables';
 import {
@@ -193,11 +194,7 @@ async function handleConnect() {
             {{ $t('page.daemon.pairCancel') }}
           </Button>
           <Button type="submit" :disabled="submitting || !tokenInput.trim()">
-            <Loader2
-              v-if="submitting"
-              data-icon="inline-start"
-              class="animate-spin"
-            />
+            <Spinner v-if="submitting" data-icon="inline-start" />
             <KeyRound v-else data-icon="inline-start" />
             {{
               submitting

@@ -78,8 +78,8 @@ const logoTheme = computed(() =>
     :aria-pressed="!isSidebarClosed"
     @click="$emit('toggleSidebar')"
   >
-    <PanelLeftOpen v-if="isSidebarClosed" class="size-5" />
-    <PanelLeft v-else class="size-5" />
+    <PanelLeftOpen v-if="isSidebarClosed" />
+    <PanelLeft v-else />
   </Button>
 
   <Button

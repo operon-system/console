@@ -2,8 +2,7 @@
 
 > **Executor instructions**: Follow this plan step by step. Run every verification command and confirm the expected result before moving to the next step. If anything in the "STOP conditions" section occurs, stop and report — do not improvise. When done, update the status row for this plan in `plans/README.md` — unless a reviewer dispatched you and told you they maintain the index.
 >
-> **Drift check (run first)**: `git diff --stat 5d771cec..HEAD -- apps/shell/package.json apps/shell/src/app.vue apps/shell/src/layouts/index.ts apps/shell/src/router/access.ts apps/shell/src/router/routes/core.ts apps/shell/src/layouts/widgets/window-controls.vue pnpm-workspace.yaml`
-> If any in-scope file changed since this plan was written, compare the "Current state" excerpts against the live code before proceeding; on a mismatch, treat it as a STOP condition.
+> **Drift check (run first)**: `git diff --stat 5d771cec..HEAD -- apps/shell/package.json apps/shell/src/app.vue apps/shell/src/layouts/index.ts apps/shell/src/router/access.ts apps/shell/src/router/routes/core.ts apps/shell/src/layouts/widgets/window-controls.vue pnpm-workspace.yaml` If any in-scope file changed since this plan was written, compare the "Current state" excerpts against the live code before proceeding; on a mismatch, treat it as a STOP condition.
 
 ## Status
 
@@ -37,7 +36,8 @@ Creating a lean, greenfield **`@operon-core/vscode-layout`** package (`packages/
   - `console/apps/shell/src/layouts/index.ts:1-5`:
     ```ts
     const BasicLayout = () => import('./basic.vue');
-    const IFrameView = () => import('@operon/layouts').then((m) => m.IFrameView);
+    const IFrameView = () =>
+      import('@operon/layouts').then((m) => m.IFrameView);
     export { BasicLayout, IFrameView };
     ```
   - `console/apps/shell/src/router/routes/core.ts:8,26,49`: imports `BasicLayout` **directly from `'#/layouts/basic.vue'`** instead of `'#/layouts'`, and defines standalone routes (`Welcome`, `FallbackNotFound`) that do not wrap `BasicLayout`.
@@ -80,6 +80,7 @@ All commands run from `c:\Users\ndtu6\Repository\operon\console` unless noted:
 ## Scope
 
 **In scope** (create or edit ONLY these paths):
+
 - `packages/@core/ui-kit/vscode-layout/` (brand-new workspace package):
   - `package.json`
   - `tsconfig.json`
@@ -111,6 +112,7 @@ All commands run from `c:\Users\ndtu6\Repository\operon\console` unless noted:
   - `src/app.vue` (when `isVscodeLayoutV2Enabled()` is active, render `<RouterView />` directly for layout routes and render a thin desktop window bar only for standalone/non-layout desktop views; otherwise render legacy `<DesktopShell>`)
 
 **Out of scope** (DO NOT touch):
+
 - `packages/@core/ui-kit/layout-ui/**` — legacy v1 kept completely untouched.
 - `packages/effects/layouts/**` — legacy `BasicLayout` & `widget-zones.ts` kept untouched.
 - `packages/@core/preferences/**` — do not alter existing preference schemas or trigger snapshot diffs.
@@ -129,6 +131,7 @@ All commands run from `c:\Users\ndtu6\Repository\operon\console` unless noted:
 ### Step 1: Scaffold `@operon-core/vscode-layout` Package Manifest & Config
 
 Create the new package under `packages/@core/ui-kit/vscode-layout/`:
+
 - `package.json`:
   - `"name": "@operon-core/vscode-layout"`, `"version": "5.8.0"`, `"type": "module"`, `"private": true`, `"exports": { ".": { "types": "./src/index.ts", "default": "./dist/index.mjs" } }`.
   - `"scripts"`: `{ "build": "pnpm exec tsdown", "typecheck": "vue-tsc --noEmit" }`.
@@ -146,8 +149,7 @@ Create the new package under `packages/@core/ui-kit/vscode-layout/`:
 
 Inside `packages/@core/ui-kit/vscode-layout/src/`:
 
-1. `types.ts`:
-   Define uniform `Sidebar` types (`Sidebar`, not `SideBar`):
+1. `types.ts`: Define uniform `Sidebar` types (`Sidebar`, not `SideBar`):
    - `SidebarMode = 'expanded' | 'rail' | 'hidden'` (single state machine; eliminates old `collapsed` + `hidden` conflict)
    - `StatusBarAlignment = 'left' | 'right'`
    - `StatusBarTone = 'default' | 'info' | 'success' | 'warning' | 'error'`
@@ -235,10 +237,10 @@ Inside `packages/@core/ui-kit/vscode-layout/src/`:
      - Uses `<Button variant="ghost" size="xs">` (`h-6`) + `<Tooltip>` (`<TooltipTrigger as-child>` + `<TooltipContent>` without manual `z-*`).
      - Renders `<Spinner data-icon="inline-start" />` when `item.spinning`, `<component :is="item.icon" data-icon="inline-start" />` (never attach `size-*` to the icon), item `text`, `<Badge variant="secondary">` when `item.badgeCount > 0`, semantic `tone` text classes (`text-warning`, `text-destructive`, `text-success`), or custom `item.component`, separated cleanly by `<Separator orientation="vertical" />` if grouped, plus optional `#left` / `#right` slots.
 
-7. Export canonical public API in `src/index.ts`:
-   `WorkbenchShell`, `TitleBarPart` (`titlebar-part.vue`), `SidebarPart` (`sidebar-part.vue`), `EditorAreaPart` (`editor-area-part.vue`), `StatusBarPart` (`statusbar-part.vue`), `provideWorkbenchService`, `useWorkbenchService`, `registerStatusBarItem`, `useStatusBarItem`, `useStatusBarItems`, and `useGhostSash`.
+7. Export canonical public API in `src/index.ts`: `WorkbenchShell`, `TitleBarPart` (`titlebar-part.vue`), `SidebarPart` (`sidebar-part.vue`), `EditorAreaPart` (`editor-area-part.vue`), `StatusBarPart` (`statusbar-part.vue`), `provideWorkbenchService`, `useWorkbenchService`, `registerStatusBarItem`, `useStatusBarItem`, `useStatusBarItems`, and `useGhostSash`.
 
 **Verify**:
+
 - `pnpm --filter @operon-core/vscode-layout typecheck` → exits 0
 - `pnpm --filter @operon-core/vscode-layout build` → exits 0, produces `dist/index.mjs` + `.d.ts`
 
@@ -247,6 +249,7 @@ Inside `packages/@core/ui-kit/vscode-layout/src/`:
 ### Step 4: Write Unit Tests for `@operon-core/vscode-layout`
 
 Create 3 test suites under `packages/@core/ui-kit/vscode-layout/src/__tests__/`:
+
 1. `workbench-context.test.ts`: verifies `WorkbenchContextKeys` across `desktop` vs `mobile`, `zenMode`, `hasSidebar`, `canToggleSidebar`, and `toggleSidebar()` mode transitions (`expanded` <-> `rail` on desktop, `mobileDrawerOpen` on mobile).
 2. `status-bar-registry.test.ts`: verifies `registerStatusBarItem` upsert by `id`, `priority` sorting on `'left'` vs `'right'`, `when(ctx)` filtering, and scope cleanup (`onScopeDispose`).
 3. `workbench-shell.test.ts`: mounts `WorkbenchShell` + parts: verifies DOM IDs (`#__operon_layout_scroll`, `#__operon_main_content`), `TitleBarPart` & `StatusBarPart` (`Button size="xs"`) rendering, GPU ghost-sash drag commit on `mouseup` + snap-close threshold, and mobile `<Sheet>` drawer toggle.
@@ -295,6 +298,7 @@ Keep `apps/shell/src/layouts/basic.vue`, `packages/@core/ui-kit/layout-ui`, and 
    - `apps/shell/src/app.vue`: when `isVscodeLayoutEnabled()` is `true`, skip legacy `<DesktopShell>` on layout routes; render a minimal standalone `WindowControls` top strip ONLY when `isDesktop && route.matched.some((r) => r.name === 'Welcome' || r.name === 'FallbackNotFound')` (explicitly matching only non-layout routes from `core.ts` so micro-app routes `/workspaces`, `/chat`, `/browsers`, `/tasks`, `/actions` never get a duplicate top bar).
 
 **Verify**:
+
 - `pnpm exec vsh lint --format` → exit 0
 - `pnpm check:architecture && pnpm check:circular && pnpm check:dep` → zero violations & zero unused deps
 - `pnpm run check:type-coverage && pnpm --filter @operon-core/vscode-layout --filter @operon/shell typecheck` → exit 0
@@ -309,8 +313,7 @@ Keep `apps/shell/src/layouts/basic.vue`, `packages/@core/ui-kit/layout-ui`, and 
   - `packages/@core/ui-kit/vscode-layout/src/__tests__/status-bar-registry.test.ts`
   - `packages/@core/ui-kit/vscode-layout/src/__tests__/workbench-shell.test.ts`
   - `apps/shell/src/layouts/vscode/__tests__/shell-status-items.test.ts`
-- **Verification command**:
-  `pnpm exec vitest run packages/@core/ui-kit/vscode-layout apps/shell` → all suites pass.
+- **Verification command**: `pnpm exec vitest run packages/@core/ui-kit/vscode-layout apps/shell` → all suites pass.
 
 ## Done criteria
 
@@ -323,6 +326,7 @@ Keep `apps/shell/src/layouts/basic.vue`, `packages/@core/ui-kit/layout-ui`, and 
 ## STOP conditions
 
 Stop and report back (do not improvise) if:
+
 1. Replacing `apps/shell/src/router/routes/core.ts:8` direct import causes circular import errors during `vite build` or `pnpm check:circular`.
 2. Importing `#/adapter/desktop` or `#/store` into `packages/@core/ui-kit/vscode-layout` is ever needed — STOP; UI primitives under `packages/@core/` must stay platform agnostic and receive app bindings from `apps/shell/src/layouts/vscode/`.
 3. A step's verification (`vue-tsc`, `vitest`, `vsh lint`, `vsh check-dep`) fails twice after a targeted fix attempt.

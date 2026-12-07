@@ -27,6 +27,7 @@ import {
   SheetFooter,
   SheetHeader,
   SheetTitle,
+  Spinner,
   Tabs,
   TabsContent,
   TabsList,
@@ -34,7 +35,7 @@ import {
 } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
-import { Check, Copy, Loader2 } from '@lucide/vue';
+import { Check, Copy } from '@lucide/vue';
 import { useMediaQuery } from '@vueuse/core';
 
 import SchemaSectionRenderer from './schema-section-renderer.vue';
@@ -438,7 +439,7 @@ function sectionActionsFor(sectionId: string): SchemaActionDef[] {
               type="button"
               size="sm"
               :variant="act.variant ?? 'outline'"
-              :class="cn('gap-1.5', act.class)"
+              :class="act.class"
               :disabled="
                 submitting ||
                 actionLoadingKey === act.key ||
@@ -446,13 +447,17 @@ function sectionActionsFor(sectionId: string): SchemaActionDef[] {
               "
               @click="handleAction(act)"
             >
-              <Loader2
+              <Spinner
                 v-if="
                   actionLoadingKey === act.key || act.loadingWhen?.(context)
                 "
-                class="size-3.5 animate-spin"
+                data-icon="inline-start"
               />
-              <component :is="act.icon" v-else-if="act.icon" class="size-3.5" />
+              <component
+                :is="act.icon"
+                v-else-if="act.icon"
+                data-icon="inline-start"
+              />
               <span>{{ actionLabel(act) }}</span>
             </Button>
           </div>
@@ -548,12 +553,7 @@ function sectionActionsFor(sectionId: string): SchemaActionDef[] {
                   : (act.variant ?? 'ghost')
               "
               size="sm"
-              :class="
-                cn(
-                  'h-8 gap-1.5',
-                  pendingConfirmKey === act.key ? '' : act.class,
-                )
-              "
+              :class="cn('h-8', pendingConfirmKey === act.key ? '' : act.class)"
               :disabled="
                 submitting ||
                 actionLoadingKey === act.key ||
@@ -561,13 +561,17 @@ function sectionActionsFor(sectionId: string): SchemaActionDef[] {
               "
               @click="handleAction(act)"
             >
-              <Loader2
+              <Spinner
                 v-if="
                   actionLoadingKey === act.key || act.loadingWhen?.(context)
                 "
-                class="size-3.5 animate-spin"
+                data-icon="inline-start"
               />
-              <component :is="act.icon" v-else-if="act.icon" class="size-3.5" />
+              <component
+                :is="act.icon"
+                v-else-if="act.icon"
+                data-icon="inline-start"
+              />
               <span>{{ actionLabel(act) }}</span>
             </Button>
           </div>
@@ -594,12 +598,7 @@ function sectionActionsFor(sectionId: string): SchemaActionDef[] {
                   : (act.variant ?? (act.submit ? 'default' : 'outline'))
               "
               size="sm"
-              :class="
-                cn(
-                  'h-8 gap-1.5',
-                  pendingConfirmKey === act.key ? '' : act.class,
-                )
-              "
+              :class="cn('h-8', pendingConfirmKey === act.key ? '' : act.class)"
               :disabled="
                 submitting ||
                 actionLoadingKey === act.key ||
@@ -607,15 +606,19 @@ function sectionActionsFor(sectionId: string): SchemaActionDef[] {
               "
               @click="!act.submit && handleAction(act)"
             >
-              <Loader2
+              <Spinner
                 v-if="
                   (act.submit && submitting) ||
                   actionLoadingKey === act.key ||
                   act.loadingWhen?.(context)
                 "
-                class="size-3.5 animate-spin"
+                data-icon="inline-start"
               />
-              <component :is="act.icon" v-else-if="act.icon" class="size-3.5" />
+              <component
+                :is="act.icon"
+                v-else-if="act.icon"
+                data-icon="inline-start"
+              />
               <span>{{ actionLabel(act) }}</span>
             </Button>
           </div>

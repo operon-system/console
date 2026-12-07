@@ -39,15 +39,12 @@ const { copyToClipboard, isCopied } = useClipboard();
       <code class="break-all">{{ props.command }}</code>
       <Button
         variant="ghost"
-        size="icon"
-        class="text-muted-foreground hover:text-foreground p-0 size-6 shrink-0"
+        size="icon-xs"
+        class="text-muted-foreground hover:text-foreground shrink-0"
         @click="copyToClipboard(props.command, resolvedCopiedLabel)"
       >
-        <Check
-          v-if="isCopied(resolvedCopiedLabel)"
-          class="size-3.5 text-success"
-        />
-        <Copy v-else class="size-3.5" />
+        <Check v-if="isCopied(resolvedCopiedLabel)" class="text-success" />
+        <Copy v-else />
       </Button>
     </div>
   </div>

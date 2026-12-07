@@ -318,7 +318,7 @@ useEventListener('mousemove', () => {
       </Empty>
 
       <!-- Items List -->
-      <div v-else class="w-full space-y-1">
+      <div v-else class="flex w-full flex-col gap-1">
         <!-- Group Header -->
         <div
           class="px-2 py-1 text-ui-caption tracking-wider text-muted-foreground uppercase"
@@ -332,7 +332,7 @@ useEventListener('mousemove', () => {
           }}
         </div>
 
-        <ul class="w-full space-y-0.5">
+        <ul class="flex w-full flex-col gap-0.5">
           <li
             v-for="(item, index) in searchResults"
             :key="item.id"
@@ -390,12 +390,12 @@ useEventListener('mousemove', () => {
                 v-if="isRecentView"
                 type="button"
                 variant="ghost"
-                size="icon"
-                class="size-6 text-muted-foreground opacity-0 hover:text-foreground group-hover:opacity-100 transition-opacity"
+                size="icon-xs"
+                class="text-muted-foreground opacity-0 hover:text-foreground group-hover:opacity-100 transition-opacity"
                 :aria-label="$t('common.delete')"
                 @click.stop="removeItem(index)"
               >
-                <X class="size-3.5" />
+                <X />
               </Button>
             </div>
           </li>

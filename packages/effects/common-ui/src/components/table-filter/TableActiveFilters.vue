@@ -139,10 +139,10 @@ const showBulkClear = computed(
       data-testid="active-filters-clear"
       :title="$t('common.table.clearFilters')"
       :aria-label="$t('common.table.clearFilters')"
-      class="border-border/80 text-muted-foreground hover:text-foreground h-7 w-7 border-dashed p-0 text-xs font-normal sm:w-auto sm:gap-1.5 sm:px-2"
+      class="border-border/80 text-muted-foreground hover:text-foreground size-7 border-dashed p-0 text-xs font-normal sm:w-auto sm:gap-1.5 sm:px-2"
       @click="emit('clearAll')"
     >
-      <RotateCcw class="size-3" />
+      <RotateCcw data-icon="inline-start" />
       <span class="sr-only sm:not-sr-only">{{ $t('common.clear') }}</span>
     </Button>
   </div>

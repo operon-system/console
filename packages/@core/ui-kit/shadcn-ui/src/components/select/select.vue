@@ -4,6 +4,7 @@ import { CircleX } from '@operon-core/icons';
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -39,9 +40,11 @@ function handleClear() {
       />
     </SelectTrigger>
     <SelectContent>
-      <template v-for="item in options" :key="item.value">
-        <SelectItem :value="item.value"> {{ item.label }} </SelectItem>
-      </template>
+      <SelectGroup>
+        <template v-for="item in options" :key="item.value">
+          <SelectItem :value="item.value"> {{ item.label }} </SelectItem>
+        </template>
+      </SelectGroup>
     </SelectContent>
   </Select>
 </template>

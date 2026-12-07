@@ -102,14 +102,15 @@ useScrollLock();
           @click="toggleUnlockForm"
         >
           <LockKeyhole
-            class="size-5 transition-all duration-300 group-hover:scale-125"
+            data-icon="inline-start"
+            class="transition-all duration-300 group-hover:scale-125"
           />
           <span>{{ $t('ui.widgets.lockScreen.unlock') }}</span>
         </Button>
         <div class="flex-center size-full">
           <div class="flex w-full justify-center gap-4 px-4 sm:gap-6 md:gap-8">
             <div
-              class="relative flex-center h-35 w-35 rounded-xl bg-accent text-[36px] sm:h-40 sm:w-40 sm:text-[42px] md:h-50 md:w-50 md:text-[72px]"
+              class="relative flex-center size-35 rounded-xl bg-accent text-[36px] sm:size-40 sm:text-[42px] md:size-50 md:text-[72px]"
             >
               <span class="absolute top-3 left-3 sm: md:text-xl">
                 {{ meridiem }}
@@ -117,7 +118,7 @@ useScrollLock();
               {{ hour }}
             </div>
             <div
-              class="flex-center h-35 w-35 rounded-xl bg-accent text-[36px] sm:h-40 sm:w-40 sm:text-[42px] md:h-50 md:w-50 md:text-[72px]"
+              class="flex-center size-35 rounded-xl bg-accent text-[36px] sm:size-40 sm:text-[42px] md:size-50 md:text-[72px]"
             >
               {{ minute }}
             </div>

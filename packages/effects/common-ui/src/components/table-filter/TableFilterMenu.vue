@@ -124,7 +124,7 @@ function handleToggleActiveField(value: string) {
           )
         "
       >
-        <ListFilter class="mr-1.5 size-3.5 opacity-70" />
+        <ListFilter data-icon="inline-start" class="opacity-70" />
         <span>{{ $t('common.filter') }}</span>
         <span
           v-if="activeFieldCount > 0"
@@ -155,7 +155,7 @@ function handleToggleActiveField(value: string) {
               class="h-6 gap-1 px-1.5 text-xs font-medium"
               @click="goBackToFields"
             >
-              <ChevronLeft class="size-3.5" />
+              <ChevronLeft data-icon="inline-start" />
               <span>{{ activeField.title }}</span>
             </Button>
           </div>
@@ -185,7 +185,7 @@ function handleToggleActiveField(value: string) {
                 >
                   {{ selectedCountFor(field.columnId) }}
                 </Badge>
-                <ChevronRight class="size-3.5 opacity-50" />
+                <ChevronRight class="opacity-50" />
               </span>
             </CommandItem>
           </CommandGroup>

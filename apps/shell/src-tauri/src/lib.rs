@@ -218,7 +218,17 @@ pub fn run() {
 
             // Build main window with strict navigation security guard
             let app_handle = app.handle().clone();
-            let _window = WebviewWindowBuilder::new(
+            let initial_route_script = std::env::var("OPERON_INITIAL_ROUTE")
+                .ok()
+                .map(|r| r.trim().to_string())
+                .filter(|r| !r.is_empty() && r != "/" && r.starts_with('/'))
+                .and_then(|r| serde_json::to_string(&r).ok())
+                .map(|route_json| {
+                    format!(
+                        "if (window.location.pathname === '/' || window.location.pathname === '/index.html') {{ window.history.replaceState(null, '', {route_json}); }}"
+                    )
+                });
+            let mut win_builder = WebviewWindowBuilder::new(
                 app,
                 "main",
                 WebviewUrl::default(),
@@ -230,7 +240,11 @@ pub fn run() {
             .center()
             .decorations(false)
             .shadow(true)
-            .visible(false)
+            .visible(false);
+            if let Some(script) = initial_route_script {
+                win_builder = win_builder.initialization_script(&script);
+            }
+            let _window = win_builder
             .on_navigation(move |url| {
                 let safe_target = redact_log_url(url);
                 if cfg!(debug_assertions) {

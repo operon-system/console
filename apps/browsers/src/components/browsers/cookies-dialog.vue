@@ -21,10 +21,11 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Spinner,
   Textarea,
 } from '@operon-core/shadcn-ui';
 
-import { Copy, Download, Loader2, Upload } from '@lucide/vue';
+import { Copy, Download, Upload } from '@lucide/vue';
 
 import { $t } from '../../locales';
 import { useBrowsersStore } from '../../stores/browsers';
@@ -133,22 +134,18 @@ async function handleCopy() {
               <Button
                 size="sm"
                 variant="outline"
-                class="h-8 gap-1.5"
+                class="h-8"
                 :disabled="exporting || !profile"
                 @click="handleExport"
               >
-                <Loader2
-                  v-if="exporting"
-                  data-icon="inline-start"
-                  class="animate-spin"
-                />
+                <Spinner v-if="exporting" data-icon="inline-start" />
                 <Download v-else data-icon="inline-start" />
                 <span>{{ $t('browsers.cookies_export_btn') }}</span>
               </Button>
               <Button
                 size="sm"
                 variant="ghost"
-                class="h-8 gap-1.5"
+                class="h-8"
                 :disabled="!content.trim()"
                 @click="handleCopy"
               >
@@ -176,11 +173,7 @@ async function handleCopy() {
           :disabled="importing || !profile || !content.trim()"
           @click="handleImport"
         >
-          <Loader2
-            v-if="importing"
-            data-icon="inline-start"
-            class="animate-spin"
-          />
+          <Spinner v-if="importing" data-icon="inline-start" />
           <Upload v-else data-icon="inline-start" />
           <span>{{ $t('browsers.cookies_import_btn') }}</span>
         </Button>

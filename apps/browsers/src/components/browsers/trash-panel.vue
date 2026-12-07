@@ -28,9 +28,10 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
+  Spinner,
 } from '@operon-core/shadcn-ui';
 
-import { Loader2, RotateCcw, Trash2 } from '@lucide/vue';
+import { RotateCcw, Trash2 } from '@lucide/vue';
 
 import { $t } from '../../locales';
 import { useBrowsersStore } from '../../stores/browsers';
@@ -307,10 +308,9 @@ async function requestPurge(item: { id: string; name: string }) {
             :disabled="store.isMutating(item.id)"
             @click="handleRestore(item.id, item.name)"
           >
-            <Loader2
+            <Spinner
               v-if="store.isMutating(item.id)"
               data-icon="inline-start"
-              class="animate-spin"
             />
             <RotateCcw v-else data-icon="inline-start" />
             <span>{{ $t('browsers.trash_restore_btn') }}</span>

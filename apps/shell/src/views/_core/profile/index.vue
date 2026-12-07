@@ -141,8 +141,8 @@ onMounted(async () => {
   <div class="mx-auto w-full max-w-5xl flex flex-col gap-6 p-4 sm:p-6 lg:p-8">
     <!-- Breadcrumb / Back button -->
     <div class="flex items-center gap-3">
-      <Button variant="ghost" size="icon" class="size-8" @click="router.back()">
-        <ArrowLeft class="size-4" />
+      <Button variant="ghost" size="icon-sm" @click="router.back()">
+        <ArrowLeft />
       </Button>
       <Breadcrumb>
         <BreadcrumbList>
@@ -200,12 +200,12 @@ onMounted(async () => {
               <Button
                 type="button"
                 variant="ghost"
-                size="icon"
+                size="icon-xs"
                 class="size-5 text-muted-foreground hover:text-foreground"
                 @click="copyToClipboard(userId, 'User ID')"
               >
-                <Check v-if="isCopied('User ID')" class="size-3 text-success" />
-                <Copy v-else class="size-3" />
+                <Check v-if="isCopied('User ID')" class="text-success" />
+                <Copy v-else />
               </Button>
             </span>
           </div>
@@ -214,13 +214,11 @@ onMounted(async () => {
 
       <!-- Action Button -->
       <div>
-        <Button
-          variant="outline"
-          class="flex items-center gap-1.5"
-          :disabled="loading"
-          @click="fetchProfile"
-        >
-          <RefreshCw class="size-4" :class="{ 'animate-spin': loading }" />
+        <Button variant="outline" :disabled="loading" @click="fetchProfile">
+          <RefreshCw
+            data-icon="inline-start"
+            :class="{ 'animate-spin': loading }"
+          />
           <span>{{ $t('common.refresh') }}</span>
         </Button>
       </div>

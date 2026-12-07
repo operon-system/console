@@ -11,12 +11,13 @@ import {
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
+  Spinner,
   ToggleGroup,
   ToggleGroupItem,
 } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
-import { Activity, Eye, Loader2, Radio, Square, Trash2 } from '@lucide/vue';
+import { Activity, Eye, Radio, Square, Trash2 } from '@lucide/vue';
 
 import { $t } from '../../locales';
 import { formatActivityDisplay } from './columns';
@@ -144,7 +145,7 @@ function resolveSessionSubtitle(profile: BrowserProfileRecord): string {
               :title="$t('browsers.action_stop')"
               @click="emit('stopProfile', profile)"
             >
-              <Loader2 v-if="isMutating(profile.id)" class="animate-spin" />
+              <Spinner v-if="isMutating(profile.id)" />
               <Square v-else />
             </Button>
           </div>

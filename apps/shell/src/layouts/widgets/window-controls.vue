@@ -51,18 +51,18 @@ useEventListener(window, 'resize', refreshMaximized);
   >
     <Button
       variant="ghost"
-      size="icon"
+      size="icon-xs"
       class="size-7 text-muted-foreground"
       :title="$t('common.windowMinimize')"
       :aria-label="$t('common.windowMinimize')"
       @click="handleMinimize"
     >
-      <Minus class="size-3.5" />
+      <Minus />
     </Button>
 
     <Button
       variant="ghost"
-      size="icon"
+      size="icon-xs"
       class="size-7 text-muted-foreground"
       :title="
         isMaximized ? $t('common.windowRestore') : $t('common.windowMaximize')
@@ -72,19 +72,19 @@ useEventListener(window, 'resize', refreshMaximized);
       "
       @click="handleToggleMaximize"
     >
-      <Copy v-if="isMaximized" class="size-3 -rotate-90" />
-      <Square v-else class="size-3" />
+      <Copy v-if="isMaximized" class="-rotate-90" />
+      <Square v-else />
     </Button>
 
     <Button
       variant="ghost"
-      size="icon"
+      size="icon-xs"
       class="size-7 text-muted-foreground hover:bg-destructive/10 hover:text-destructive dark:hover:bg-destructive dark:hover:text-destructive-foreground"
       :title="$t('common.windowClose')"
       :aria-label="$t('common.windowClose')"
       @click="handleClose"
     >
-      <X class="size-3.5" />
+      <X />
     </Button>
   </div>
 </template>

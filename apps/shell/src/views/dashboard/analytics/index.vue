@@ -189,11 +189,14 @@ const planRows = computed(() => [
         <Button
           variant="outline"
           size="sm"
-          class="h-8 gap-1.5 px-2.5 shadow-none"
+          class="h-8 px-2.5 shadow-none"
           :disabled="loading"
           @click="loadAnalytics"
         >
-          <RefreshCw class="size-3.5" :class="{ 'animate-spin': loading }" />
+          <RefreshCw
+            data-icon="inline-start"
+            :class="{ 'animate-spin': loading }"
+          />
           <span>{{ $t('common.refresh') }}</span>
         </Button>
       </div>
