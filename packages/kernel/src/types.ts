@@ -110,7 +110,6 @@ export interface KernelWorkspaceRecord {
   id: string;
   metadata?: Record<string, unknown>;
   name: string;
-  plan: string;
   slug: string;
   status: 'active' | 'archived' | 'suspended';
   updatedAt: string;
@@ -118,13 +117,11 @@ export interface KernelWorkspaceRecord {
 
 export interface CreateKernelWorkspaceInput {
   name: string;
-  plan?: string;
   slug: string;
 }
 
 export interface UpdateKernelWorkspacePatch {
   name?: string;
-  plan?: string;
   slug?: string;
   status?: 'active' | 'archived' | 'suspended';
 }
@@ -148,7 +145,7 @@ export interface KernelWorkspaceContext {
   createWorkspace?: (
     input: CreateKernelWorkspaceInput,
   ) => Promise<KernelWorkspaceRecord>;
-  /** Update workspace name, slug, plan, or status */
+  /** Update workspace name, slug, or status */
   updateWorkspace?: (
     id: string,
     patch: UpdateKernelWorkspacePatch,

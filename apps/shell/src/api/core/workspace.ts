@@ -1,20 +1,16 @@
-import type { WorkspacePlan, WorkspaceStatus } from '@operon/constants';
+import type { WorkspaceStatus } from '@operon/constants';
 import type {
   DeleteWorkspaceResponse,
   WorkspaceRecord as SdkWorkspaceRecord,
 } from '@operon/sdk';
 
-import {
-  STORAGE_KEYS,
-  WORKSPACE_PLAN,
-  WORKSPACE_STATUS,
-} from '@operon/constants';
+import { STORAGE_KEYS, WORKSPACE_STATUS } from '@operon/constants';
 import { createKernelDaemonClient, KernelApiError } from '@operon/kernel';
 
 import { localDaemonFetch } from '#/kernel/local-daemon-fetch';
 
-export { WORKSPACE_PLAN, WORKSPACE_STATUS };
-export type { WorkspacePlan, WorkspaceStatus };
+export { WORKSPACE_STATUS };
+export type { WorkspaceStatus };
 
 export interface Workspace {
   avatar_url: null | string;
@@ -22,7 +18,6 @@ export interface Workspace {
   created_by: null | string;
   id: string;
   metadata?: {
-    plan?: string | WorkspacePlan;
     region?: string;
     [key: string]: any;
   };
@@ -34,14 +29,12 @@ export interface Workspace {
 
 export interface CreateWorkspaceInput {
   name: string;
-  plan?: string;
   slug: string;
 }
 
 export interface UpdateWorkspaceInput {
   metadata?: Record<string, any>;
   name?: string;
-  plan?: string;
   slug?: string;
   status?: WorkspaceStatus;
 }
@@ -84,7 +77,6 @@ export function createDefaultLocalWorkspace(): Workspace {
     created_at: now,
     created_by: 'local',
     id: LOCAL_DEFAULT_WORKSPACE_ID,
-    metadata: { plan: 'local' },
     name: 'Local Workspace',
     slug: 'local',
     status: WORKSPACE_STATUS.ACTIVE,
@@ -103,7 +95,6 @@ function fromSdkRecord(record: SdkWorkspaceRecord): Workspace {
     created_at: record.createdAt,
     created_by: record.createdBy ?? 'local',
     id: record.id,
-    metadata: { plan: record.plan || 'local' },
     name: record.name,
     slug: record.slug,
     status,
@@ -119,7 +110,6 @@ function toSdkRecord(ws: Workspace): SdkWorkspaceRecord {
     createdBy: ws.created_by ?? 'local',
     id: ws.id,
     name: ws.name,
-    plan: String(ws.metadata?.plan || 'local'),
     slug: ws.slug,
     status: ws.status || WORKSPACE_STATUS.ACTIVE,
     updatedAt: ws.updated_at || now,
@@ -225,7 +215,6 @@ export const daemonWorkspaceBackend: WorkspaceBackend = {
       const created = await createSilentDaemonClient().system.workspaces.create(
         {
           name: data.name,
-          plan: data.plan || 'local',
           slug: data.slug,
         },
       );
@@ -241,7 +230,6 @@ export const daemonWorkspaceBackend: WorkspaceBackend = {
         id,
         {
           name: data.name,
-          plan: data.plan,
           slug: data.slug,
           status: data.status,
         },

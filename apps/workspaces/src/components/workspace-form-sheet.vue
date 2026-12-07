@@ -14,7 +14,6 @@ import { useWorkspacesStore } from '../stores/workspaces';
 
 interface WorkspaceDraft {
   name: string;
-  plan: string;
   slug: string;
   status: 'active' | 'archived' | 'suspended';
 }
@@ -92,14 +91,12 @@ const schema = defineSchemaSheet<WorkspaceRecord, WorkspaceDraft>({
         if (record) {
           return await workspacesStore.updateWorkspace(record.id, {
             name: trimmedName,
-            plan: values.plan || 'pro',
             slug: normalizedSlug,
             status: values.status || 'active',
           });
         }
         return await workspacesStore.createWorkspace({
           name: trimmedName,
-          plan: values.plan || 'local',
           slug: normalizedSlug,
         });
       },
@@ -187,13 +184,11 @@ const schema = defineSchemaSheet<WorkspaceRecord, WorkspaceDraft>({
     record
       ? {
           name: record.name,
-          plan: record.plan || 'pro',
           slug: record.slug,
           status: record.status,
         }
       : {
           name: '',
-          plan: 'local',
           slug: '',
           status: 'active',
         },

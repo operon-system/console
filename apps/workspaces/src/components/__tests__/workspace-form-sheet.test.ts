@@ -74,7 +74,6 @@ describe('workspaceFormSheet (SchemaSheet)', () => {
     await vi.waitFor(() => {
       expect(createWorkspace).toHaveBeenCalledWith({
         name: 'Ops Lab',
-        plan: 'local',
         slug: 'ops-lab',
       });
       expect(open.value).toBe(false);
@@ -90,7 +89,6 @@ describe('workspaceFormSheet (SchemaSheet)', () => {
       createdBy: 'local',
       id: 'ws-1',
       name: 'Old Name',
-      plan: 'pro',
       slug: 'old-name',
       status: 'active',
       updatedAt: '2026-01-01T00:00:00Z',
@@ -129,7 +127,6 @@ describe('workspaceFormSheet (SchemaSheet)', () => {
     await vi.waitFor(() => {
       expect(updateWorkspace).toHaveBeenCalledWith('ws-1', {
         name: 'Renamed Lab',
-        plan: 'pro',
         slug: 'old-name',
         status: 'active',
       });

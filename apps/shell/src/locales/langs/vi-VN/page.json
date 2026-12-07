@@ -84,17 +84,13 @@
   "system": {
     "title": "Hệ thống",
     "overview": "Tổng quan",
-    "overview_desc": "Quản trị plugins, gói cước, người dùng, phân quyền và nhật ký",
+    "overview_desc": "Quản trị plugins, người dùng, phân quyền và nhật ký",
     "plugins": "Plugins",
     "plugins_desc": "Danh mục tiện ích và module mở rộng nền tảng",
-    "plans": "Gói cước",
-    "plans_desc": "Cấu hình hạn mức tài nguyên và biểu phí dịch vụ",
     "users": "Người dùng nền tảng",
     "users_desc": "Danh bạ người dùng và phân quyền toàn hệ thống",
     "auditLogs": "Nhật ký kiểm toán",
     "auditLogs_desc": "Lịch sử bảo mật, hoạt động người dùng và tác vụ hệ thống",
-    "subscriptions": "Đăng ký gói",
-    "subscriptions_desc": "Theo dõi chu kỳ thanh toán và trạng thái thuê bao",
     "roles": "Vai trò & quyền hạn",
     "roles_desc": "Mô hình kiểm soát truy cập và phân quyền hệ thống"
   },
@@ -132,13 +128,9 @@
     "active": "Đang hoạt động",
     "operational": "Hoạt động tốt",
     "plugins_distribution": "Phân bổ plugins",
-    "growth_timeline": "Tăng trưởng workspace & tài nguyên",
-    "weekly_updates": "Cập nhật theo tuần",
-    "plans_structure": "Cơ cấu gói dịch vụ",
+    "growth_timeline": "Tăng trưởng workspace",
+    "weekly_updates": "Cập nhật gần đây",
     "actual": "Thực tế",
-    "plan_pro": "Gói Pro",
-    "plan_free": "Gói miễn phí",
-    "plan_enterprise": "Doanh nghiệp",
     "service_modules": "Module dịch vụ",
     "records_count": "+{count} bản ghi",
     "active_node": "Node Workspace đang hoạt động",
@@ -149,7 +141,7 @@
   },
   "workspace": {
     "title": "Quản lý Workspace",
-    "subtitle": "Quản lý workspace, hạn mức tài nguyên và quyền truy cập",
+    "subtitle": "Quản lý workspace cục bộ và ngữ cảnh đang hoạt động",
     "badge": "Multi-workspace",
     "create_btn": "Tạo",
     "connect_btn": "Kết nối thiết bị",
@@ -162,15 +154,12 @@
     "selected": "Đang chọn",
     "not_selected": "Chưa chọn",
     "current_workspace": "Workspace đang chọn",
-    "service_plan": "Gói dịch vụ",
-    "certified_by_cloud": "Được bảo chứng bởi Cloud",
     "administrator": "Quản trị viên",
     "role_superadmin": "Quyền: Super Administrator",
     "list_title": "Danh sách workspace",
     "available_count": "{0} workspace khả dụng",
     "col_name": "Workspace",
     "col_slug": "Slug",
-    "col_plan": "Gói",
     "col_status": "Trạng thái",
     "col_created_at": "Ngày tạo",
     "col_actions": "Thao tác",
@@ -392,5 +381,10 @@
   "chat": {
     "title": "Chat",
     "overview": "Tổng quan"
+  },
+  "openapi": {
+    "title": "OpenAPI",
+    "loadError": "Không thể tải tài liệu OpenAPI.",
+    "retry": "Thử lại"
   }
 }

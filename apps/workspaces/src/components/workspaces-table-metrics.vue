@@ -18,7 +18,6 @@ interface Props {
   stats: {
     active: number;
     inactive: number;
-    local: number;
     total: number;
   };
 }
@@ -72,8 +71,6 @@ const cards = computed(() => [
     label: $t('workspaces.kpi_active_ws'),
     icon: Shield,
     iconClass: 'text-primary',
-    columnId: 'plan',
-    filterValue: 'local',
     tone: 'sky' as const,
     value: props.activeWorkspaceName || '-',
     subtext: props.activeWorkspaceSlug || '',

@@ -32,7 +32,6 @@ const mockWorkspaces = [
     created_at: '2026-01-01',
     created_by: null,
     id: 'workspace-1',
-    metadata: { plan: 'pro' },
     name: 'Acme Corp',
     slug: 'acme-corp',
     status: 'active' as const,
@@ -43,7 +42,6 @@ const mockWorkspaces = [
     created_at: '2026-01-02',
     created_by: null,
     id: 'workspace-2',
-    metadata: { plan: 'free' },
     name: 'Staging Lab',
     slug: 'staging-lab',
     status: 'active' as const,
@@ -52,16 +50,10 @@ const mockWorkspaces = [
 ];
 
 vi.mock('#/api/core/workspace', () => ({
-  WORKSPACE_PLAN: {
-    ENTERPRISE: 'enterprise',
-    FREE: 'free',
-    PRO: 'pro',
-  },
   createWorkspace: vi.fn(async (data) => ({
     id: 'workspace-new',
     name: data.name,
     slug: data.slug,
-    metadata: { plan: data.plan || 'pro' },
     status: 'active',
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),

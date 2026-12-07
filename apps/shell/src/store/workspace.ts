@@ -24,7 +24,6 @@ function readOptionalApiFn<T>(key: string): null | T {
 
 export interface WorkspacePatchInput {
   name?: string;
-  plan?: string;
   slug?: string;
   status?: WorkspaceStatus;
 }
@@ -225,11 +224,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     }
   }
 
-  async function createWorkspace(data: {
-    name: string;
-    plan?: string;
-    slug: string;
-  }) {
+  async function createWorkspace(data: { name: string; slug: string }) {
     const trimmedName = data.name.trim();
     const cleanSlug = normalizeSlug(data.slug || trimmedName);
     if (trimmedName.length < 2 || cleanSlug.length < 2) {
@@ -247,7 +242,6 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       isLoading.value = true;
       const created = await workspaceApi.createWorkspace({
         name: trimmedName,
-        plan: data.plan || 'local',
         slug: cleanSlug,
       });
       if (created?.id) {
@@ -294,7 +288,6 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         {
           metadata: existing.metadata,
           name: nextName,
-          plan: patch.plan,
           slug: nextSlug,
           status: patch.status,
         },

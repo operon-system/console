@@ -81,21 +81,16 @@ const workspaceStats = computed(() => {
   const list = workspacesStore.workspaces;
   let active = 0;
   let inactive = 0;
-  let local = 0;
   for (const item of list) {
     if (item.status === 'active') {
       active += 1;
     } else {
       inactive += 1;
     }
-    if (item.plan === 'local') {
-      local += 1;
-    }
   }
   return {
     active,
     inactive,
-    local,
     total: list.length,
   };
 });
@@ -162,7 +157,6 @@ const toggleColumns = createWorkspaceToggleColumns();
 
 const fetchPage = createClientVxeFetcher<WorkspaceRecord>({
   facetExtractors: {
-    plan: (w) => w.plan,
     status: (w) => w.status,
   },
   getSource: () => workspacesStore.workspaces,
@@ -417,12 +411,6 @@ function handleCellClick(
         >
           {{ row.slug }}
         </code>
-      </template>
-
-      <template #plan="{ row }">
-        <Badge variant="secondary" class="text-xs capitalize">
-          {{ row.plan }}
-        </Badge>
       </template>
 
       <template #status="{ row }">

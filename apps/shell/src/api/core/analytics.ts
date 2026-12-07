@@ -7,12 +7,6 @@ import { i18n } from '@operon/locales';
 import { listSystemPlugins } from './system';
 import { listWorkspaces } from './workspace';
 
-export interface PlanBreakdown {
-  enterprise: number;
-  free: number;
-  pro: number;
-}
-
 export interface GrowthPoint {
   count: number;
   date: string;
@@ -39,7 +33,6 @@ export interface RealAnalyticsData {
     activeCount: number;
     growth: GrowthPoint[];
     items: Workspace[];
-    planBreakdown: PlanBreakdown;
     total: number;
   };
 }
@@ -79,19 +72,6 @@ export async function getRealAnalyticsData(
     daemonStatus = 'ready';
   } else if (rawDaemonStatus === 'checking') {
     daemonStatus = 'standby';
-  }
-
-  // Plan breakdown
-  const planBreakdown: PlanBreakdown = { enterprise: 0, free: 0, pro: 0 };
-  for (const t of workspaces) {
-    const plan = (t.metadata?.plan || 'pro').toLowerCase();
-    if (plan.includes('enterprise')) {
-      planBreakdown.enterprise += 1;
-    } else if (plan.includes('free')) {
-      planBreakdown.free += 1;
-    } else {
-      planBreakdown.pro += 1;
-    }
   }
 
   // Growth timeline
@@ -142,7 +122,6 @@ export async function getRealAnalyticsData(
       activeCount: workspaces.filter((t) => t.status === 'active').length,
       growth,
       items: workspaces,
-      planBreakdown,
       total: workspaces.length,
     },
   };

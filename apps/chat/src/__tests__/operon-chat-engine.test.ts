@@ -64,7 +64,6 @@ function createMockKernel(): KernelContext {
           createdBy: 'local',
           id: 'local-default',
           name: 'Local Workspace',
-          plan: 'local',
           slug: 'local',
           status: 'active',
           updatedAt: new Date().toISOString(),

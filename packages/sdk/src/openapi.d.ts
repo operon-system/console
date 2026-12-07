@@ -1365,7 +1365,6 @@ export interface components {
         CreateWorkspaceRequest: {
             id?: string | null;
             name: string;
-            plan?: string | null;
             slug?: string | null;
         };
         /** @description Listing of locally stored credential names. */
@@ -1953,7 +1952,6 @@ export interface components {
         };
         UpdateWorkspaceRequest: {
             name?: string | null;
-            plan?: string | null;
             slug?: string | null;
             status?: string | null;
         };
@@ -1998,7 +1996,6 @@ export interface components {
             createdBy?: string | null;
             id: string;
             name: string;
-            plan: string;
             slug: string;
             status: string;
             updatedAt: string;

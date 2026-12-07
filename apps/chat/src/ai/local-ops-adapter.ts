@@ -207,7 +207,7 @@ function formatToolSummary(
       const list = items
         .map(
           (w: any) =>
-            `- **${w.name}** (\`${w.slug}\`) — plan \`${w.plan}\`${w.id === parsed.activeId ? ' **(Active)**' : ''}`,
+            `- **${w.name}** (\`${w.slug}\`)${w.id === parsed.activeId ? ' **(Active)**' : ''}`,
         )
         .join('\n');
       return `### Workspaces\nActive: **${parsed.activeName || parsed.activeId}**\n\n${list}`;

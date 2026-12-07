@@ -42,7 +42,6 @@ vi.mock('#/api', () => ({
       activeCount: 3,
       growth: [],
       items: [],
-      planBreakdown: { enterprise: 0, free: 1, pro: 2 },
       total: 3,
     },
   }),
@@ -53,15 +52,6 @@ vi.mock('../growth-chart.vue', () => ({
     name: 'GrowthChartStub',
     setup() {
       return () => h('div', { 'data-testid': 'growth-chart-stub' });
-    },
-  }),
-}));
-
-vi.mock('../plans-chart.vue', () => ({
-  default: defineComponent({
-    name: 'PlansChartStub',
-    setup() {
-      return () => h('div', { 'data-testid': 'plans-chart-stub' });
     },
   }),
 }));
@@ -99,7 +89,6 @@ vi.mock('@operon-core/shadcn-ui', () => {
     CardFooter: Stub('CardFooter'),
     CardHeader: Stub('CardHeader'),
     CardTitle: Stub('CardTitle'),
-    DonutChart: Stub('DonutChart'),
     Progress: Stub('Progress'),
     Spinner: Stub('Spinner'),
     toast: {
@@ -137,13 +126,9 @@ describe('enterprise UI information deduplication (SPEC-ui-information-deduplica
       'page.analytics.active_workspaces',
     );
 
-    // Does not echo 'plan_pro' or 'plan_free' inside the KPI card (owned by PlansChart)
-    expect(workspacesCard?.textContent).not.toContain(
-      'page.analytics.plan_pro',
-    );
-    expect(workspacesCard?.textContent).not.toContain(
-      'page.analytics.plan_free',
-    );
+    // Does not echo paid plan labels inside Analytics
+    expect(container.textContent).not.toContain('page.analytics.plan_pro');
+    expect(container.textContent).not.toContain('page.analytics.plan_free');
 
     // Daemon card shows port :8765 as primary metric without repeating local daemon in Infrastructure Services
     const daemonPortEl = container.querySelector(

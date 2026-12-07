@@ -60,7 +60,6 @@ export const useWorkspacesStore = defineStore('workspaces:store', () => {
       createdBy: 'local',
       id: `local-${Date.now().toString(36)}`,
       name: input.name,
-      plan: input.plan || 'local',
       slug: input.slug,
       status: 'active',
       updatedAt: now,

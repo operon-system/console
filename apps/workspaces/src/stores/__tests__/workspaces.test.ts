@@ -24,7 +24,6 @@ describe('useWorkspacesStore', () => {
           createdBy: 'local',
           id: 'local-default',
           name: 'Local Default',
-          plan: 'local',
           slug: 'local-default',
           status: 'active',
           updatedAt: '2026-01-01T00:00:00Z',
@@ -39,7 +38,6 @@ describe('useWorkspacesStore', () => {
 
     const created = await store.createWorkspace({
       name: 'Alpha Team',
-      plan: 'pro',
       slug: 'alpha-team',
     });
     expect(store.workspaces.map((w) => w.id)).toContain(created.id);
@@ -79,7 +77,7 @@ describe('useWorkspacesStore', () => {
     mockKernelWorkspace.deleteWorkspace = deleteWorkspace;
 
     const store = useWorkspacesStore();
-    await store.createWorkspace({ name: 'Team', plan: 'local', slug: 'team' });
+    await store.createWorkspace({ name: 'Team', slug: 'team' });
     await store.updateWorkspace('ws-team', { name: 'Team 2' });
     await store.deleteWorkspace('ws-team');
 

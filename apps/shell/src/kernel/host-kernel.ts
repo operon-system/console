@@ -105,9 +105,6 @@ export function createHostKernel(router?: Router): KernelContext {
       id: t.id,
       metadata: t.metadata,
       name: t.name,
-      plan: String(
-        t.metadata?.plan || (t.id.startsWith('local-') ? 'local' : 'free'),
-      ),
       slug: t.slug,
       status: t.status,
       updatedAt: t.updated_at,
@@ -128,11 +125,7 @@ export function createHostKernel(router?: Router): KernelContext {
     get activeSlug() {
       return workspaceStore.activeWorkspace?.slug || null;
     },
-    createWorkspace: async (input: {
-      name: string;
-      plan?: string;
-      slug: string;
-    }) => {
+    createWorkspace: async (input: { name: string; slug: string }) => {
       const created = await workspaceStore.createWorkspace(input);
       return mapWorkspaceToKernelRecord(created);
     },
@@ -158,7 +151,6 @@ export function createHostKernel(router?: Router): KernelContext {
       id: string,
       patch: {
         name?: string;
-        plan?: string;
         slug?: string;
         status?: 'active' | 'archived' | 'suspended';
       },

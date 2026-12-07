@@ -8,7 +8,6 @@ import { WORKSPACE_STATUS } from '@operon/constants';
 import { useAccessStore } from '@operon/stores';
 
 import {
-  Badge,
   Button,
   Command,
   CommandEmpty,
@@ -57,13 +56,6 @@ onMounted(() => {
 watch(isAuthenticated, () => {
   void workspaceStore.fetchWorkspaces(true);
 });
-
-function getWorkspacePlanLabel(t: Workspace): string {
-  if (t.id.startsWith('local-')) {
-    return 'local';
-  }
-  return String(t.metadata?.plan || 'free');
-}
 
 function handleSelectWorkspace(workspace: Workspace) {
   if (workspace.status !== WORKSPACE_STATUS.ACTIVE) {
@@ -188,7 +180,7 @@ function openManageWorkspaces() {
               <CommandItem
                 v-for="t in workspaces"
                 :key="t.id"
-                :value="`${t.name} ${t.slug} ${getWorkspacePlanLabel(t)}`"
+                :value="`${t.name} ${t.slug}`"
                 :disabled="t.status !== WORKSPACE_STATUS.ACTIVE"
                 @select="handleSelectWorkspace(t)"
               >
@@ -201,12 +193,11 @@ function openManageWorkspaces() {
                   "
                 ></span>
                 <span class="min-w-0 flex-1 truncate">{{ t.name }}</span>
-                <Badge
-                  variant="outline"
-                  class="ml-1 shrink-0 px-1.5 py-0.5 text-ui-caption capitalize text-muted-foreground"
+                <span
+                  class="ml-1 shrink-0 font-mono text-ui-caption text-muted-foreground"
                 >
-                  {{ getWorkspacePlanLabel(t) }}
-                </Badge>
+                  {{ t.slug }}
+                </span>
                 <Check
                   v-if="t.id === activeWorkspace?.id"
                   class="ml-1 text-primary"

@@ -13,7 +13,6 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  DonutChart,
   Progress,
 } from '@operon-core/shadcn-ui';
 
@@ -23,7 +22,6 @@ import {
   Building2,
   Cpu,
   Layers,
-  PieChart,
   Puzzle,
   RefreshCw,
   Terminal,
@@ -66,13 +64,9 @@ const STATUS_ICON_WRAPPER_CLASS_MAP: Record<string, string> = {
 const {
   analyticsData,
   corePluginPercent,
-  entPlanPercent,
-  freePlanPercent,
   loadAnalytics,
   loading,
   modulePluginPercent,
-  plansChartData,
-  proPlanPercent,
 } = useAnalyticsMetrics();
 
 const kpiCards = computed<KpiCardItem[]>(() => {
@@ -134,27 +128,6 @@ const kpiCards = computed<KpiCardItem[]>(() => {
     },
   ];
 });
-
-const planRows = computed(() => [
-  {
-    count: analyticsData.value.workspaces.planBreakdown.pro,
-    key: 'pro',
-    label: $t('page.analytics.plan_pro'),
-    percent: proPlanPercent.value,
-  },
-  {
-    count: analyticsData.value.workspaces.planBreakdown.free,
-    key: 'free',
-    label: $t('page.analytics.plan_free'),
-    percent: freePlanPercent.value,
-  },
-  {
-    count: analyticsData.value.workspaces.planBreakdown.enterprise,
-    key: 'enterprise',
-    label: $t('page.analytics.plan_enterprise'),
-    percent: entPlanPercent.value,
-  },
-]);
 </script>
 
 <template>
@@ -248,10 +221,9 @@ const planRows = computed(() => [
       </Card>
     </div>
 
-    <!-- Analytics Insights Row 1: Workspace Growth & Plan Structure -->
-    <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
-      <!-- Growth Summary Card (2 cols on lg) -->
-      <Card class="lg:col-span-2">
+    <!-- Analytics Insights Row 1: Workspace Growth -->
+    <div class="grid grid-cols-1 gap-4">
+      <Card>
         <CardHeader>
           <CardTitle class="text-base">
             {{ $t('page.analytics.growth_timeline') }}
@@ -335,59 +307,6 @@ const planRows = computed(() => [
                 "
                 class="mt-2 h-2"
               />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      <!-- Plan Distribution Breakdown -->
-      <Card>
-        <CardHeader>
-          <CardTitle class="text-base">
-            {{ $t('page.analytics.plans_structure') }}
-          </CardTitle>
-          <CardDescription>
-            {{ $t('page.analytics.actual') }}
-          </CardDescription>
-          <CardAction>
-            <PieChart class="size-4 text-muted-foreground" />
-          </CardAction>
-        </CardHeader>
-
-        <CardContent>
-          <AnalyticsLoadingState v-if="loading" />
-
-          <div v-else class="flex flex-col gap-4">
-            <!-- Visual Donut Chart if non-zero subscriptions -->
-            <div
-              v-if="analyticsData.workspaces.total > 0"
-              class="flex justify-center py-1"
-            >
-              <DonutChart
-                :data="plansChartData"
-                index="plan"
-                category="count"
-                :show-legend="false"
-                class="size-32"
-              />
-            </div>
-
-            <div
-              v-for="plan in planRows"
-              :key="plan.key"
-              class="flex flex-col gap-1.5"
-            >
-              <div class="flex items-center justify-between text-ui-label">
-                <span class="font-medium text-foreground">
-                  {{ plan.label }}
-                </span>
-                <span
-                  class="font-mono text-ui-caption text-muted-foreground tabular-nums"
-                >
-                  {{ plan.count }} ({{ plan.percent }}%)
-                </span>
-              </div>
-              <Progress :model-value="plan.percent" class="h-2 bg-muted" />
             </div>
           </div>
         </CardContent>

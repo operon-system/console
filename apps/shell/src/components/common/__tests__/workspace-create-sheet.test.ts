@@ -7,21 +7,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 const createWorkspace = vi.fn().mockResolvedValue({
   id: 'local-new',
   name: 'Acme Lab',
-  plan: 'pro',
   slug: 'acme-lab',
   status: 'active',
 });
 
 vi.mock('#/locales', () => ({
   $t: (key: string) => key,
-}));
-
-vi.mock('#/api/core/workspace', () => ({
-  WORKSPACE_PLAN: {
-    ENTERPRISE: 'enterprise',
-    FREE: 'free',
-    PRO: 'pro',
-  },
 }));
 
 vi.mock('#/store/workspace', () => ({
@@ -112,7 +103,6 @@ describe('workspaceCreateSheet (SchemaSheet)', () => {
     await vi.waitFor(() => {
       expect(createWorkspace).toHaveBeenCalledWith({
         name: 'Acme Lab',
-        plan: 'pro',
         slug: 'acme-lab',
       });
       expect(open.value).toBe(false);

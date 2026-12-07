@@ -22,7 +22,6 @@ const INITIAL_ANALYTICS_DATA: RealAnalyticsData = {
     activeCount: 0,
     growth: [],
     items: [],
-    planBreakdown: { enterprise: 0, free: 0, pro: 0 },
     total: 0,
   },
 };
@@ -39,46 +38,6 @@ export function useAnalyticsMetrics() {
   const analyticsData = ref<RealAnalyticsData>(
     structuredClone(INITIAL_ANALYTICS_DATA),
   );
-
-  const totalPlans = computed(() => {
-    const { enterprise, free, pro } =
-      analyticsData.value.workspaces.planBreakdown;
-    return enterprise + free + pro || 1;
-  });
-
-  const proPlanPercent = computed(() =>
-    toPercent(
-      analyticsData.value.workspaces.planBreakdown.pro,
-      totalPlans.value,
-    ),
-  );
-  const freePlanPercent = computed(() =>
-    toPercent(
-      analyticsData.value.workspaces.planBreakdown.free,
-      totalPlans.value,
-    ),
-  );
-  const entPlanPercent = computed(() =>
-    toPercent(
-      analyticsData.value.workspaces.planBreakdown.enterprise,
-      totalPlans.value,
-    ),
-  );
-
-  const plansChartData = computed(() => [
-    {
-      count: analyticsData.value.workspaces.planBreakdown.pro,
-      plan: $t('page.analytics.plan_pro') || 'Pro',
-    },
-    {
-      count: analyticsData.value.workspaces.planBreakdown.free,
-      plan: $t('page.analytics.plan_free') || 'Free',
-    },
-    {
-      count: analyticsData.value.workspaces.planBreakdown.enterprise,
-      plan: $t('page.analytics.plan_enterprise') || 'Enterprise',
-    },
-  ]);
 
   const totalPlugins = computed(
     () =>
@@ -115,12 +74,8 @@ export function useAnalyticsMetrics() {
   return {
     analyticsData,
     corePluginPercent,
-    entPlanPercent,
-    freePlanPercent,
     loadAnalytics,
     loading,
     modulePluginPercent,
-    plansChartData,
-    proPlanPercent,
   };
 }

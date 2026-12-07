@@ -84,17 +84,13 @@
   "system": {
     "title": "System",
     "overview": "Overview",
-    "overview_desc": "Manage plugins, plans, users, roles, and audit logs",
+    "overview_desc": "Manage plugins, users, roles, and audit logs",
     "plugins": "Plugins",
     "plugins_desc": "Installed core and extension plugins",
-    "plans": "Plans",
-    "plans_desc": "Manage usage limits and plans",
     "users": "Users",
     "users_desc": "Users and account permissions",
     "auditLogs": "Audit logs",
     "auditLogs_desc": "Security events and user actions",
-    "subscriptions": "Subscriptions",
-    "subscriptions_desc": "Manage billing and plan status",
     "roles": "Roles & permissions",
     "roles_desc": "Roles and access permissions"
   },
@@ -132,13 +128,9 @@
     "active": "Active",
     "operational": "Online",
     "plugins_distribution": "Plugins distribution",
-    "growth_timeline": "Workspace & resource growth",
-    "weekly_updates": "Weekly updates",
-    "plans_structure": "Subscription plans breakdown",
+    "growth_timeline": "Workspace growth",
+    "weekly_updates": "Recent updates",
     "actual": "Actual",
-    "plan_pro": "Pro plan",
-    "plan_free": "Free tier",
-    "plan_enterprise": "Enterprise",
     "service_modules": "Service modules",
     "records_count": "+{count} records",
     "active_node": "Active Workspace Node",
@@ -149,7 +141,7 @@
   },
   "workspace": {
     "title": "Workspace management",
-    "subtitle": "Manage workspaces, resource quotas, and access permissions",
+    "subtitle": "Manage local workspaces and active context",
     "badge": "Multi-workspace",
     "create_btn": "Create",
     "connect_btn": "Connect device",
@@ -162,15 +154,12 @@
     "selected": "Selected",
     "not_selected": "None",
     "current_workspace": "Selected workspace",
-    "service_plan": "Service plan",
-    "certified_by_cloud": "Certified by Cloud",
     "administrator": "Administrator",
     "role_superadmin": "Role: Super Administrator",
     "list_title": "Workspaces",
     "available_count": "{0} workspaces available",
     "col_name": "Workspace",
     "col_slug": "Slug",
-    "col_plan": "Plan",
     "col_status": "Status",
     "col_created_at": "Created",
     "col_actions": "Actions",
@@ -392,5 +381,10 @@
   "chat": {
     "title": "Chat",
     "overview": "Overview"
+  },
+  "openapi": {
+    "title": "OpenAPI",
+    "loadError": "Unable to load OpenAPI specification.",
+    "retry": "Retry"
   }
 }

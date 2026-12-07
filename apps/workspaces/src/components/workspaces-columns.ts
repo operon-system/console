@@ -14,12 +14,9 @@ import { VXE_DENSITY_SIZE_MAP } from '@operon/common-ui';
 import {
   Archive,
   Ban,
-  Building2,
   CheckCircle2,
   Copy,
   ExternalLink,
-  HardDrive,
-  Layers,
   Pencil,
   Trash2,
 } from '@lucide/vue';
@@ -38,7 +35,6 @@ export const WORKSPACE_CSV_COLUMNS: readonly CsvColumn<WorkspaceRecord>[] = [
   { key: 'id' },
   { key: 'name' },
   { key: 'slug' },
-  { key: 'plan' },
   { key: 'status' },
   { key: 'updatedAt' },
 ];
@@ -76,7 +72,6 @@ export const WORKSPACE_STATUS_MAP = new Map<
 export function createWorkspaceToggleColumns(): VxeColumnToggleConfig[] {
   return [
     { field: 'slug', title: $t('workspaces.col_slug') },
-    { field: 'plan', title: $t('workspaces.col_plan') },
     { field: 'status', title: $t('workspaces.col_status') },
     { field: 'id', title: $t('workspaces.col_id') },
     { field: 'updatedAt', title: $t('workspaces.col_updated') },
@@ -106,33 +101,6 @@ export function createWorkspaceFilterFields(): TableFilterField[] {
         },
       ],
       title: $t('workspaces.col_status'),
-    },
-    {
-      columnId: 'plan',
-      icon: Layers,
-      options: [
-        {
-          icon: HardDrive,
-          label: $t('workspaces.plan_local'),
-          value: 'local',
-        },
-        {
-          icon: Building2,
-          label: $t('workspaces.plan_free'),
-          value: 'free',
-        },
-        {
-          icon: Building2,
-          label: $t('workspaces.plan_pro'),
-          value: 'pro',
-        },
-        {
-          icon: Building2,
-          label: $t('workspaces.plan_enterprise'),
-          value: 'enterprise',
-        },
-      ],
-      title: $t('workspaces.col_plan'),
     },
   ];
 }
@@ -216,13 +184,6 @@ export function createWorkspacesGridOptions(ctx: {
         slots: { default: 'slug' },
         sortable: true,
         title: $t('workspaces.col_slug'),
-      },
-      {
-        field: 'plan',
-        slots: { default: 'plan' },
-        sortable: true,
-        title: $t('workspaces.col_plan'),
-        width: 112,
       },
       {
         field: 'status',

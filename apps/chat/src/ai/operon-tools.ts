@@ -180,7 +180,6 @@ export function createOperonClientTools(kernel: KernelContext) {
       items: kernel.workspace.items.map((w) => ({
         id: w.id,
         name: w.name,
-        plan: w.plan,
         slug: w.slug,
         status: w.status,
       })),

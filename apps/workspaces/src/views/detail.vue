@@ -133,9 +133,6 @@ async function copyWorkspaceId() {
           <span>{{ $t('workspaces.workspace_details') }}</span>
         </div>
         <div class="flex items-center gap-2">
-          <Badge variant="default" class="text-xs capitalize">
-            {{ workspace.plan }}
-          </Badge>
           <Badge variant="outline" class="text-xs capitalize">
             {{ workspace.status }}
           </Badge>

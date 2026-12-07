@@ -9,13 +9,11 @@ import {
   useAsyncAction,
 } from '@operon/common-ui';
 
-import { WORKSPACE_PLAN } from '#/api/core/workspace';
 import { $t } from '#/locales';
 import { normalizeSlug, useWorkspaceStore } from '#/store/workspace';
 
 interface WorkspaceDraft {
   name: string;
-  plan: string;
   slug: string;
 }
 
@@ -33,15 +31,6 @@ watch(open, (isOpen) => {
     slugEditedManually = false;
   }
 });
-
-const AVAILABLE_PLANS = [
-  WORKSPACE_PLAN.FREE,
-  WORKSPACE_PLAN.PRO,
-  WORKSPACE_PLAN.ENTERPRISE,
-].map((plan) => ({
-  label: plan.charAt(0).toUpperCase() + plan.slice(1),
-  value: plan,
-}));
 
 const schema = defineSchemaSheet<null, WorkspaceDraft>({
   actions: [
@@ -71,7 +60,6 @@ const schema = defineSchemaSheet<null, WorkspaceDraft>({
       () =>
         workspaceStore.createWorkspace({
           name: trimmedName,
-          plan: values.plan || WORKSPACE_PLAN.PRO,
           slug: normalizedSlug,
         }),
       {
@@ -131,13 +119,6 @@ const schema = defineSchemaSheet<null, WorkspaceDraft>({
             );
             return exists ? $t('page.workspace.duplicate_slug') : true;
           },
-        },
-        {
-          component: 'ToggleGroup',
-          componentProps: { options: AVAILABLE_PLANS },
-          defaultValue: WORKSPACE_PLAN.PRO,
-          label: () => $t('page.workspace.col_plan'),
-          name: 'plan',
         },
       ],
       id: 'workspace-create-form',
