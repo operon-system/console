@@ -666,14 +666,7 @@ async function submitForm(restartAfterSave = false) {
                 </Button>
               </div>
               <div v-if="probeResult" class="pt-1">
-                <Badge
-                  variant="outline"
-                  :class="
-                    probeResult.alive
-                      ? 'border-success/30 bg-success/10 text-success'
-                      : 'border-destructive/30 bg-destructive/10 text-destructive'
-                  "
-                >
+                <Badge :variant="probeResult.alive ? 'success' : 'destructive'">
                   {{
                     probeResult.alive
                       ? $t('browsers.proxy_alive_msg', {

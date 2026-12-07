@@ -3,7 +3,12 @@ import type { BrowserProfileRecord } from '../../api/browsers';
 
 import { computed, provide, ref, useId, watch } from 'vue';
 
-import { useAsyncAction, useClipboard, useMediaQuery } from '@operon/common-ui';
+import {
+  EmptyState,
+  useAsyncAction,
+  useClipboard,
+  useMediaQuery,
+} from '@operon/common-ui';
 import { useKernel } from '@operon/kernel';
 
 import {
@@ -28,11 +33,6 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
@@ -446,11 +446,7 @@ function eventBadgeVariant(
                   <Copy v-else class="size-3 opacity-70" />
                 </button>
 
-                <Badge
-                  v-if="profile.isOnline"
-                  variant="outline"
-                  class="border-success/30 bg-success/10 text-success"
-                >
+                <Badge v-if="profile.isOnline" variant="success">
                   {{ $t('browsers.running_badge') }}
                 </Badge>
                 <Badge v-else variant="outline">
@@ -1123,19 +1119,13 @@ function eventBadgeVariant(
                   </ItemGroup>
                 </Card>
 
-                <Empty v-else class="border py-10">
-                  <EmptyHeader>
-                    <EmptyMedia variant="icon">
-                      <Puzzle />
-                    </EmptyMedia>
-                    <EmptyTitle>
-                      {{ $t('browsers.detail_extensions_empty') }}
-                    </EmptyTitle>
-                    <EmptyDescription>
-                      {{ $t('browsers.detail_extensions_empty_desc') }}
-                    </EmptyDescription>
-                  </EmptyHeader>
-                </Empty>
+                <EmptyState
+                  v-else
+                  class="border py-10"
+                  :description="$t('browsers.detail_extensions_empty_desc')"
+                  :icon="Puzzle"
+                  :title="$t('browsers.detail_extensions_empty')"
+                />
 
                 <div
                   v-if="isExtensionsDirty"
@@ -1221,22 +1211,13 @@ function eventBadgeVariant(
                   <Spinner />
                 </div>
 
-                <Empty
+                <EmptyState
                   v-else-if="filteredActivityLogs.length === 0"
                   class="border py-10"
-                >
-                  <EmptyHeader>
-                    <EmptyMedia variant="icon">
-                      <History />
-                    </EmptyMedia>
-                    <EmptyTitle>
-                      {{ $t('browsers.detail_activity_empty') }}
-                    </EmptyTitle>
-                    <EmptyDescription>
-                      {{ $t('browsers.detail_activity_empty_desc') }}
-                    </EmptyDescription>
-                  </EmptyHeader>
-                </Empty>
+                  :description="$t('browsers.detail_activity_empty_desc')"
+                  :icon="History"
+                  :title="$t('browsers.detail_activity_empty')"
+                />
 
                 <div
                   v-else

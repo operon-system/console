@@ -14,7 +14,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from '../sheet';
-import { useOptionalSidebar } from './utils';
+import { useOptionalSidebar, SIDEBAR_WIDTH_MOBILE } from './utils';
 
 interface SidebarProps {
   class?: HTMLAttributes['class'];
@@ -67,6 +67,18 @@ const resolvedIsMobile = computed(
 const resolvedOpen = computed(() => props.open ?? context?.open.value ?? true);
 const resolvedOpenMobile = computed(
   () => props.openMobile ?? context?.openMobile.value ?? localOpenMobile.value,
+);
+
+/**
+ * The mobile `<Sheet>` teleports to `body`, so `--sidebar-width-mobile`
+ * declared on the provider wrapper is out of scope. Resolve the width from
+ * context and apply it inline instead of relying on the CSS variable.
+ */
+const mobileWidth = computed(
+  () =>
+    props.widthOverride ??
+    context?.sidebarWidthMobile.value ??
+    SIDEBAR_WIDTH_MOBILE,
 );
 
 function handleUpdateOpenMobile(value: boolean) {
@@ -137,8 +149,9 @@ const containerWidthClass = computed(() => {
       :side="side"
       :show-close-button="false"
       :z-index="zIndex"
-      class="w-(--sidebar-width-mobile) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
+      class="bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
       :class="[theme, props.class]"
+      :style="{ width: mobileWidth }"
     >
       <SheetHeader class="sr-only">
         <SheetTitle>Sidebar</SheetTitle>

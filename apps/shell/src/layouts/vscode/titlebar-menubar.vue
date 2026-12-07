@@ -91,7 +91,7 @@ function toggleDarkTheme() {
 <template>
   <Menubar
     v-bind="$attrs"
-    class="h-full border-none bg-transparent p-0 shadow-none"
+    class="hidden h-full border-none bg-transparent p-0 shadow-none md:flex"
     @dblclick.stop
   >
     <MenubarMenu>

@@ -13,7 +13,7 @@ import { VxeGrid } from 'vxe-table';
 
 defineOptions({ name: 'OperonVxeGrid' });
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     maximized?: boolean;
     options: VxeGridProps<TData>;
@@ -36,9 +36,23 @@ const emit = defineEmits<{
 const slots = useSlots();
 const gridRef = ref<null | VxeGridInstance<TData>>(null);
 
+/**
+ * vxe-table measures its container and writes an inline pixel height, so an
+ * empty grid always stretches to the full viewport and leaves a large blank
+ * panel. When there is nothing to show we render the `empty` slot on its own
+ * instead, which keeps the surface at content height.
+ */
+const showEmptyState = computed(
+  () =>
+    Boolean(slots.empty) &&
+    !props.options.loading &&
+    (props.options.data?.length ?? 0) === 0,
+);
+
 const passthroughSlotNames = computed(() =>
   Object.keys(slots).filter(
     (name) =>
+      name !== 'empty' &&
       name !== 'loading' &&
       name !== 'metrics' &&
       name !== 'pagination' &&
@@ -67,7 +81,14 @@ defineExpose({
   >
     <slot name="metrics"></slot>
     <slot name="toolbar"></slot>
-    <div class="operon-vxe-grid--surface flex min-h-0 flex-1 flex-col">
+    <div
+      v-if="showEmptyState"
+      class="operon-vxe-grid--surface flex min-h-0 flex-col"
+      data-testid="vxe-grid-empty"
+    >
+      <slot name="empty"></slot>
+    </div>
+    <div v-else class="operon-vxe-grid--surface flex min-h-0 flex-1 flex-col">
       <VxeGrid
         ref="gridRef"
         v-bind="options"

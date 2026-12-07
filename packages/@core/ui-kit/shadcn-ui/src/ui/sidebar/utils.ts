@@ -16,6 +16,11 @@ export interface SidebarContext {
   openMobile: Ref<boolean>;
   setOpen: (value: boolean) => void;
   setOpenMobile: (value: boolean) => void;
+  /**
+   * Mobile drawer width. Exposed through context because the mobile `<Sheet>`
+   * teleports to `body`, outside the provider that declares the CSS variable.
+   */
+  sidebarWidthMobile: ComputedRef<string>;
   state: ComputedRef<SidebarState>;
   toggleSidebar: () => void;
 }

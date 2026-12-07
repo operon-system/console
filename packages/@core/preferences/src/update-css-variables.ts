@@ -129,12 +129,17 @@ function updateMainColorVariables(
     { alias: 'destructive', color: colorDestructive, name: 'red' },
   ]);
 
-  // CSS variable mapping targets
+  // CSS variable mapping targets.
+  // In light mode the 500 shade is too bright for text on light surfaces
+  // (success 1.75:1, warning 1.58:1, destructive 3.19:1), so map the semantic
+  // token to the 800 shade which clears WCAG AA/AAA (7.02 / 6.58 / 10.18:1).
+  // Dark mode keeps the 500 shade, which already reads well on dark surfaces.
+  const semanticShade = isDark ? '500' : '800';
   const colorMappings = {
-    '--green-500': '--success',
+    [`--green-${semanticShade}`]: '--success',
     '--primary-500': '--primary',
-    '--red-500': '--destructive',
-    '--yellow-500': '--warning',
+    [`--red-${semanticShade}`]: '--destructive',
+    [`--yellow-${semanticShade}`]: '--warning',
   };
 
   // Synchronize and apply color variables

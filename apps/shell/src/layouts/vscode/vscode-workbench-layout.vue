@@ -304,7 +304,7 @@ async function handleInstallUpdate() {
                 <Bell v-else class="size-4" />
                 <span
                   v-if="showDot && !notificationStore.doNotDisturb"
-                  class="ring-sidebar absolute top-0 right-0 size-1.5 rounded-full bg-primary ring-2"
+                  class="ring-sidebar absolute top-0.5 right-0.5 size-1.5 rounded-full bg-primary ring-2"
                   aria-hidden="true"
                 ></span>
               </Button>

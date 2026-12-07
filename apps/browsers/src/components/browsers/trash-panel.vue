@@ -13,6 +13,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import {
   confirm,
   createClientVxeFetcher,
+  EmptyState,
   OperonVxeGrid,
   OperonVxePagination,
   OperonVxeToolbar,
@@ -21,15 +22,7 @@ import {
   VXE_DENSITY_SIZE_MAP,
 } from '@operon/common-ui';
 
-import {
-  Badge,
-  Button,
-  Empty,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-  Spinner,
-} from '@operon-core/shadcn-ui';
+import { Badge, Button, Spinner } from '@operon-core/shadcn-ui';
 
 import { RotateCcw, Trash2 } from '@lucide/vue';
 
@@ -272,14 +265,12 @@ async function requestPurge(item: { id: string; name: string }) {
       </template>
 
       <template #empty>
-        <Empty class="py-12">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <Trash2 class="text-muted-foreground size-5" />
-            </EmptyMedia>
-            <EmptyTitle>{{ $t('browsers.trash_empty') }}</EmptyTitle>
-          </EmptyHeader>
-        </Empty>
+        <EmptyState
+          class="py-12"
+          :icon="Trash2"
+          icon-class="size-5"
+          :title="$t('browsers.trash_empty')"
+        />
       </template>
 
       <template #profile="{ row: item }">

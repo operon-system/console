@@ -10,6 +10,7 @@ import {
   createClientVxeFetcher,
   downloadCsv,
   downloadJson,
+  EmptyState,
   OperonVxeGrid,
   OperonVxePagination,
   OperonVxeToolbar,
@@ -33,10 +34,6 @@ import {
   AvatarFallback,
   Badge,
   Button,
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
   Progress,
 } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
@@ -494,7 +491,7 @@ function handleCellClick(params: VxeTableDefines.CellClickEventParams<Task>) {
 </script>
 
 <template>
-  <Page content-class="gap-3.5 p-4 sm:p-5">
+  <Page content-class="gap-3.5">
     <template #header-right>
       <Button
         size="sm"
@@ -781,24 +778,19 @@ function handleCellClick(params: VxeTableDefines.CellClickEventParams<Task>) {
       </template>
 
       <template #empty>
-        <Empty class="min-h-[200px]">
-          <EmptyHeader>
-            <EmptyTitle>
-              {{
-                isFiltered || favoritesOnly
-                  ? $t('tasks.empty_title')
-                  : $t('tasks.empty_all_title')
-              }}
-            </EmptyTitle>
-            <EmptyDescription>
-              {{
-                isFiltered || favoritesOnly
-                  ? $t('tasks.empty_description')
-                  : $t('tasks.empty_all_description')
-              }}
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+        <EmptyState
+          class="min-h-[200px]"
+          :description="
+            isFiltered || favoritesOnly
+              ? $t('tasks.empty_description')
+              : $t('tasks.empty_all_description')
+          "
+          :title="
+            isFiltered || favoritesOnly
+              ? $t('tasks.empty_title')
+              : $t('tasks.empty_all_title')
+          "
+        />
       </template>
 
       <template #pagination>

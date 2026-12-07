@@ -214,7 +214,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <TooltipProvider :delay-duration="0">
+  <TooltipProvider :delay-duration="400">
     <div
       data-layout-region="workbench-shell"
       :style="cssVars"

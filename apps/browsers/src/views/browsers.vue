@@ -5,7 +5,7 @@ import type {
   VxeTableDefines,
 } from '@operon/common-ui';
 
-import type { BrowserProfileRecord } from '../api/browsers';
+import type { BrowserPresetItem, BrowserProfileRecord } from '../api/browsers';
 
 import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { routeLocationKey } from 'vue-router';
@@ -51,6 +51,7 @@ import {
   Upload,
 } from '@lucide/vue';
 
+import BatchCreateDialog from '../components/browsers/batch-create-dialog.vue';
 import BrowserDeleteDialog from '../components/browsers/browser-delete-dialog.vue';
 import BrowserDetailSheet from '../components/browsers/browser-detail-sheet.vue';
 import BrowserFormSheet from '../components/browsers/browser-form-sheet.vue';
@@ -145,6 +146,11 @@ const settingsOpen = ref(false);
 const deleteOpen = ref(false);
 const deleteTargets = ref<BrowserProfileRecord[]>([]);
 let clearSelectionFn: (() => void) | null = null;
+
+/** Batch-create progress, surfaced on the New Profile button while running. */
+const batchProgress = ref(0);
+const batchTotal = ref(0);
+const batchOpen = ref(false);
 
 const runningProfiles = computed(() =>
   store.items.filter((item) => item.isOnline),
@@ -259,6 +265,117 @@ watch(
 function openCreateModal() {
   formTarget.value = null;
   formOpen.value = true;
+}
+
+/**
+ * Resolve the OS a batch profile should claim.
+ *
+ * A chosen preset wins because its user agent and screen metrics already
+ * describe that platform; otherwise fall back to the requested OS, defaulting
+ * to Windows when the user asked for a mixed batch.
+ */
+function resolveOsPlatform(
+  preset: BrowserPresetItem | undefined,
+  requested: string,
+): 'linux' | 'macos' | 'windows' {
+  const fromPreset = preset?.osPlatform;
+  if (
+    fromPreset === 'linux' ||
+    fromPreset === 'macos' ||
+    fromPreset === 'windows'
+  ) {
+    return fromPreset;
+  }
+  if (
+    requested === 'linux' ||
+    requested === 'macos' ||
+    requested === 'windows'
+  ) {
+    return requested;
+  }
+  return 'windows';
+}
+
+/**
+ * Create several randomized profiles in one go.
+ *
+ * Each profile gets a fresh PRNG seed and a coherent hardware preset so the
+ * batch is not a set of identical fingerprints. The store batches the requests
+ * and refreshes the list once, so the table does not re-render N times.
+ */
+async function handleCreateBatch(
+  count: number,
+  osPlatform: string,
+  presetId?: string,
+) {
+  if (batchTotal.value > 0) return;
+
+  const presets =
+    store.presets.length > 0
+      ? store.presets
+      : await store.fetchPresets().catch(() => []);
+  const stamp = Date.now().toString(36).slice(-4);
+
+  const pool =
+    osPlatform === 'auto'
+      ? presets
+      : presets.filter((item) => item.osPlatform === osPlatform);
+
+  const inputs = Array.from({ length: count }, (_, index) => {
+    let preset: BrowserPresetItem | undefined;
+    if (presetId) {
+      preset = presets.find((item) => item.id === presetId);
+    } else if (pool.length > 0) {
+      preset = pool[index % pool.length];
+    }
+
+    const resolvedOs = resolveOsPlatform(preset, osPlatform);
+
+    return {
+      fingerprintConfig: {
+        deviceMemoryGb: preset?.deviceMemoryGb ?? 16,
+        devicePixelRatio: preset?.devicePixelRatio ?? 1,
+        hardwareConcurrency: preset?.hardwareConcurrency ?? 8,
+        lang: 'en-US',
+        noiseLevel: 'balanced' as const,
+        osPlatform: resolvedOs,
+        screenHeight: preset?.screenHeight ?? 1080,
+        screenWidth: preset?.screenWidth ?? 1920,
+        seed: Math.floor(100_000 + Math.random() * 9_000_000),
+        webrtcMode: 'proxy_shielded' as const,
+      },
+      groupName: 'default',
+      name: `${$t('browsers.batch_name_prefix')} ${stamp}-${index + 1}`,
+      preset: preset?.id,
+      timezone: 'Asia/Ho_Chi_Minh',
+      userAgent: preset?.userAgent,
+    };
+  });
+
+  batchProgress.value = 0;
+  batchTotal.value = count;
+  batchOpen.value = false;
+
+  const { created, failed } = await store.createProfilesBatch(
+    inputs,
+    (done, total) => {
+      batchProgress.value = done;
+      batchTotal.value = total;
+    },
+  );
+
+  batchTotal.value = 0;
+  batchProgress.value = 0;
+
+  if (created.length > 0) {
+    pushBellNotification(
+      failed > 0 ? 'warning' : 'success',
+      $t('browsers.batch_created', { count: created.length }),
+    );
+  }
+  if (failed > 0 && created.length === 0) {
+    pushBellNotification('error', $t('browsers.batch_failed'));
+  }
 }
 
 function openEditModal(profile: BrowserProfileRecord) {
@@ -668,7 +785,7 @@ function handleCellClick(
     :unmount-on-hide="true"
     class="flex h-full min-h-0 flex-col"
   >
-    <Page content-class="flex min-h-0 flex-1 flex-col gap-3.5 p-4 sm:p-5">
+    <Page content-class="flex min-h-0 flex-1 flex-col gap-3.5">
       <template #header-left>
         <TabsList
           class="flex w-full max-w-full flex-nowrap items-center justify-start overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:inline-flex sm:w-fit"
@@ -709,11 +826,14 @@ function handleCellClick(
 
       <template #header-right>
         <CommandCenterHud
+          :batch-progress="batchProgress"
+          :batch-total="batchTotal"
           :daemon-healthy="daemon.isHealthy.value"
           :killing-all="store.killingAll"
           :running-count="store.stats.running"
           @kill-all="handleKillAll"
           @new-profile="openCreateModal"
+          @open-batch="batchOpen = true"
           @open-settings="settingsOpen = true"
         />
       </template>
@@ -1112,6 +1232,13 @@ function handleCellClick(
         "
       />
       <BrowserImportCsvDialog v-model:open="importOpen" />
+      <BatchCreateDialog
+        v-model:open="batchOpen"
+        :presets="store.presets"
+        :progress="batchProgress"
+        :total="batchTotal"
+        @submit="handleCreateBatch"
+      />
       <BrowserSettingsSheet
         v-model:open="settingsOpen"
         @saved="pushBellNotification('success', $t('browsers.settings_saved'))"

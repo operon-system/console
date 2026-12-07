@@ -35,8 +35,8 @@ const actionGroups = computed(() =>
     <template #leading>
       <Badge
         v-if="isActive"
-        variant="outline"
-        class="border-success/30 bg-success/10 text-success h-7 gap-1 px-2 text-xs font-normal"
+        variant="success"
+        class="h-7 gap-1 px-2 text-xs font-normal"
       >
         <CheckCircle2 class="size-3" />
         <span>{{ $t('common.active') }}</span>

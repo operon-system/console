@@ -7,6 +7,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 import {
   createClientVxeFetcher,
+  EmptyState,
   OperonVxeGrid,
   OperonVxePagination,
   OperonVxeToolbar,
@@ -15,17 +16,7 @@ import {
 } from '@operon/common-ui';
 import { useDaemonHeartbeat, useKernel } from '@operon/kernel';
 
-import {
-  Badge,
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-  Skeleton,
-  Spinner,
-  toast,
-} from '@operon-core/shadcn-ui';
+import { Badge, Skeleton, Spinner, toast } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
 import { Check, Cpu, SearchX, WifiOff } from '@lucide/vue';
@@ -295,20 +286,14 @@ watch(
       </div>
     </div>
 
-    <Empty
+    <EmptyState
       v-if="!daemon.isHealthy.value && driversStore.drivers.length === 0"
       class="flex-1 border border-border"
-    >
-      <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <WifiOff class="size-5 text-muted-foreground" />
-        </EmptyMedia>
-        <EmptyTitle>{{ $t('browsers.offline_title') }}</EmptyTitle>
-        <EmptyDescription>
-          {{ $t('browsers.offline_desc') }}
-        </EmptyDescription>
-      </EmptyHeader>
-    </Empty>
+      :description="$t('browsers.offline_desc')"
+      :icon="WifiOff"
+      icon-class="size-5"
+      :title="$t('browsers.offline_title')"
+    />
 
     <div
       v-else-if="
@@ -472,19 +457,13 @@ watch(
       </template>
 
       <template #empty>
-        <Empty class="min-h-[240px]">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <SearchX class="text-muted-foreground size-5" />
-            </EmptyMedia>
-            <EmptyTitle>
-              {{ $t('browsers.drivers_empty_title') }}
-            </EmptyTitle>
-            <EmptyDescription>
-              {{ $t('browsers.drivers_empty_desc') }}
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+        <EmptyState
+          class="min-h-[240px]"
+          :description="$t('browsers.drivers_empty_desc')"
+          :icon="SearchX"
+          icon-class="size-5"
+          :title="$t('browsers.drivers_empty_title')"
+        />
       </template>
 
       <template #pagination>

@@ -5,6 +5,7 @@ export * from './count-to';
 export * from './cropper';
 export * from './csv';
 export * from './ellipsis-text';
+export * from './empty-state';
 export * from './icon-picker';
 export * from './loading';
 export * from './metric-card';

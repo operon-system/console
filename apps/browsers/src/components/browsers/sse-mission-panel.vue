@@ -4,15 +4,11 @@ import type { BrowserSseEvent, BrowserSseStatus } from '../../stores/browsers';
 
 import { computed, ref } from 'vue';
 
-import { SecondarySidebarSection } from '@operon/common-ui';
+import { EmptyState, SecondarySidebarSection } from '@operon/common-ui';
 
 import {
   Badge,
   Button,
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
   Spinner,
   ToggleGroup,
   ToggleGroupItem,
@@ -95,13 +91,12 @@ function resolveSessionSubtitle(profile: BrowserProfileRecord): string {
         </Badge>
       </template>
 
-      <Empty v-if="runningProfiles.length === 0" class="px-3 py-4">
-        <EmptyHeader>
-          <EmptyDescription class="text-xs">
-            {{ $t('browsers.cmd_no_active_sessions') }}
-          </EmptyDescription>
-        </EmptyHeader>
-      </Empty>
+      <EmptyState
+        v-if="runningProfiles.length === 0"
+        class="px-3 py-4"
+        description-class="text-xs"
+        :description="$t('browsers.cmd_no_active_sessions')"
+      />
 
       <div
         v-else
@@ -200,16 +195,13 @@ function resolveSessionSubtitle(profile: BrowserProfileRecord): string {
         </ToggleGroup>
       </div>
 
-      <Empty v-if="filteredEvents.length === 0" class="px-3 py-6">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <Radio />
-          </EmptyMedia>
-          <EmptyDescription class="text-xs">
-            {{ $t('browsers.cmd_sse_empty') }}
-          </EmptyDescription>
-        </EmptyHeader>
-      </Empty>
+      <EmptyState
+        v-if="filteredEvents.length === 0"
+        class="px-3 py-6"
+        description-class="text-xs"
+        :description="$t('browsers.cmd_sse_empty')"
+        :icon="Radio"
+      />
 
       <div
         v-else

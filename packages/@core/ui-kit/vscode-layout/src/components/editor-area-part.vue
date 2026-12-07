@@ -26,7 +26,7 @@ defineOptions({
     <div
       :id="ELEMENT_ID_LAYOUT_SCROLL"
       data-layout-region="workbench-scrollport"
-      class="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable]"
+      class="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto [scrollbar-gutter:auto]"
     >
       <main
         :id="ELEMENT_ID_MAIN_CONTENT"

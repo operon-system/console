@@ -96,6 +96,7 @@ provideSidebarContext({
   openMobile: internalOpenMobile,
   setOpen,
   setOpenMobile,
+  sidebarWidthMobile: computed(() => props.sidebarWidthMobile),
   state,
   toggleSidebar,
 });

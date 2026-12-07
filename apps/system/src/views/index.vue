@@ -59,7 +59,7 @@ function handleTabChange(
 </script>
 
 <template>
-  <Page scrollable content-class="gap-6 p-6">
+  <Page scrollable content-class="gap-6">
     <template #header-left>
       <Badge variant="outline" class="border-primary/40 text-primary">
         @operon/system

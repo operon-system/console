@@ -35,27 +35,26 @@ async function flushUi(): Promise<void> {
 
 describe('browserSettingsSheet', () => {
   const sampleSettings = {
-    browser: {
-      default_profile_id: 'prf_main',
-      default_profiles: { 'local-default': 'prf_main' },
-      default_type: 'chromium',
-      default_user_agent: 'CustomUA/1.0',
-      executable_path: '/opt/chromium',
+    engine: {
+      extraFlags: ['--disable-notifications'],
       headless: true,
+      runtimeVersion: null,
+      type: 'chromium',
+      userAgent: 'CustomUA/1.0',
     },
     grid: {
       behavior: {
-        auto_recycle_slots: true,
-        enforce_cdp_bounds: false,
-        scale_factor: 1.25,
+        autoRecycleSlots: true,
+        enforceCdpBounds: false,
+        scaleFactor: 1.25,
       },
       display: {
         margin: 12,
-        monitor_index: 1,
-        offset_x: 10,
-        offset_y: 20,
-        screen_height: 1440,
-        screen_width: 2560,
+        monitorIndex: 1,
+        offsetX: 10,
+        offsetY: 20,
+        screenHeight: 1440,
+        screenWidth: 2560,
       },
       enabled: true,
       matrix: {
@@ -63,20 +62,75 @@ describe('browserSettingsSheet', () => {
         rows: 3,
       },
     },
+    lifecycle: {
+      autoClearCacheOnStop: true,
+      gracefulShutdownTimeoutSecs: 5,
+      idleSessionTimeoutSecs: 0,
+      launchTimeoutSecs: 30,
+    },
+    network: {
+      bypassList: 'localhost;127.0.0.1',
+      proxyFailClosed: true,
+      proxyProbeTimeoutSecs: 10,
+      webrtcMode: 'proxy_shielded',
+    },
+    optimization: {
+      blockImages: false,
+      disableDevShmUsage: true,
+      disableGpu: false,
+      diskCacheSizeMb: 64,
+      muteAudio: true,
+    },
+    resources: {
+      cpuThreads: 4,
+      jsHeapLimitMb: 512,
+      launchStaggerMs: 500,
+      maxConcurrentSessions: 6,
+      maxCpuPercent: 90,
+      minFreeMemoryMb: 1024,
+    },
+    workspaceDefaults: { 'local-default': 'prf_main' },
   };
 
   beforeEach(() => {
     vi.clearAllMocks();
     mockFetch.mockImplementation(
       async (endpoint: string, init?: RequestInit) => {
-        if (endpoint === '/api/v1/browsers/settings' && !init?.method) {
-          return sampleSettings;
-        }
         if (
           endpoint === '/api/v1/browsers/settings' &&
-          init?.method === 'GET'
+          (!init?.method || init.method === 'GET')
         ) {
           return sampleSettings;
+        }
+        if (endpoint === '/api/v1/system/info') {
+          return {
+            dataDir: 'C:/Users/demo/.operon',
+            machine: {
+              cpuArch: 'x86_64',
+              cpuCores: 4,
+              cpuThreads: 8,
+              hostname: 'workstation',
+              os: 'windows',
+              osVersion: '11',
+              totalMemory: 16 * 1024 * 1024 * 1024,
+            },
+          };
+        }
+        if (endpoint === '/api/v1/browsers/drivers') {
+          return {
+            activeVersion: '148.0',
+            releases: [
+              {
+                channel: 'lts',
+                installed: true,
+                isActive: true,
+                notes: '',
+                status: 'recommended',
+                tag: 'v148.0-stealth',
+                version: '148.0',
+              },
+            ],
+          };
         }
         if (
           endpoint === '/api/v1/browsers/settings' &&
@@ -93,7 +147,7 @@ describe('browserSettingsSheet', () => {
     document.body.innerHTML = '';
   });
 
-  it('loads settings on open and submits full BrowsersSettings via PUT /api/v1/browsers/settings', async () => {
+  it('locks engine.type + binary path readonly, warns on thread excess, and submits full payload', async () => {
     const open = ref(true);
     const savedSpy = vi.fn();
 
@@ -119,17 +173,42 @@ describe('browserSettingsSheet', () => {
       expect.objectContaining({ method: 'GET' }),
     );
 
+    const engineTypeInput = document.querySelector(
+      '[data-testid="browser-settings-engine-type"]',
+    ) as HTMLInputElement;
+    expect(engineTypeInput.value).toBe('chromium');
+    expect(engineTypeInput.readOnly).toBe(true);
+    expect(engineTypeInput.disabled).toBe(true);
+
+    const binaryInput = document.querySelector(
+      '[data-testid="browser-settings-binary-path"]',
+    ) as HTMLInputElement;
+    expect(binaryInput.value).toContain('runtimes/v148.0');
+    expect(binaryInput.readOnly).toBe(true);
+
+    const cpuInput = document.querySelector(
+      '[data-testid="browser-settings-cpu-threads"]',
+    ) as HTMLInputElement;
+    expect(cpuInput.value).toBe('4');
+    cpuInput.value = '16';
+    cpuInput.dispatchEvent(new Event('input', { bubbles: true }));
+    await flushUi();
+
+    expect(
+      document.querySelector(
+        '[data-testid="browser-settings-cpu-threads-warn"]',
+      ),
+    ).not.toBeNull();
+
     const colsInput = document.querySelector(
       '[data-testid="browser-settings-columns"]',
     ) as HTMLInputElement;
-    expect(colsInput.value).toBe('4');
-
     colsInput.value = '5';
     colsInput.dispatchEvent(new Event('input', { bubbles: true }));
     await flushUi();
 
     const uaInput = document.querySelector(
-      '#bs-default-ua',
+      '#bs-user-agent',
     ) as HTMLInputElement;
     uaInput.value = '';
     uaInput.dispatchEvent(new Event('input', { bubbles: true }));
@@ -149,12 +228,11 @@ describe('browserSettingsSheet', () => {
     );
     expect(putCall).toBeDefined();
     const sent = JSON.parse(String(putCall?.[1]?.body));
+    expect(sent.engine.type).toBe('chromium');
+    expect(sent.engine.userAgent).toBeNull();
+    expect(sent.resources.cpuThreads).toBe(16);
     expect(sent.grid.matrix.columns).toBe(5);
-    expect(sent.browser.default_profile_id).toBe('prf_main');
-    expect(sent.browser.default_profiles).toEqual({
-      'local-default': 'prf_main',
-    });
-    expect(sent.browser.default_user_agent).toBeNull();
+    expect(sent.workspaceDefaults).toEqual({ 'local-default': 'prf_main' });
     expect(savedSpy).toHaveBeenCalledTimes(1);
     expect(open.value).toBe(false);
 
