@@ -4,7 +4,7 @@ import type { ProcessSummary } from '@operon/kernel';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { useAsyncAction } from '@operon/common-ui';
+import { EmptyState, useAsyncAction } from '@operon/common-ui';
 import { useBackgroundTasks, useDaemonHeartbeat } from '@operon/kernel';
 
 import {
@@ -12,11 +12,6 @@ import {
   Button,
   Card,
   CardContent,
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
   Separator,
   Sheet,
   SheetContent,
@@ -384,19 +379,13 @@ async function handleKillBrowsers() {
             </Card>
           </div>
 
-          <Empty v-else class="border py-8">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <Activity />
-              </EmptyMedia>
-              <EmptyTitle>
-                {{ $t('page.backgroundTasks.emptyTitle') }}
-              </EmptyTitle>
-              <EmptyDescription>
-                {{ $t('page.backgroundTasks.emptyDesc') }}
-              </EmptyDescription>
-            </EmptyHeader>
-          </Empty>
+          <EmptyState
+            v-else
+            class="border py-8"
+            :description="$t('page.backgroundTasks.emptyDesc')"
+            :icon="Activity"
+            :title="$t('page.backgroundTasks.emptyTitle')"
+          />
         </div>
       </div>
     </SheetContent>

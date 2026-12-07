@@ -14,6 +14,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import {
   confirm,
   createClientVxeFetcher,
+  EmptyState,
   OperonVxeGrid,
   OperonVxePagination,
   OperonVxeToolbar,
@@ -25,10 +26,6 @@ import {
 import {
   Badge,
   Button,
-  Empty,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
   Field,
   FieldGroup,
   Input,
@@ -462,14 +459,12 @@ async function requestDelete(id: string) {
       </template>
 
       <template #empty>
-        <Empty class="py-12">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <Globe2 class="text-muted-foreground size-5" />
-            </EmptyMedia>
-            <EmptyTitle>{{ $t('browsers.proxy_pool_empty') }}</EmptyTitle>
-          </EmptyHeader>
-        </Empty>
+        <EmptyState
+          class="py-12"
+          :icon="Globe2"
+          icon-class="size-5"
+          :title="$t('browsers.proxy_pool_empty')"
+        />
       </template>
 
       <template #profile="{ row: px }">
@@ -487,13 +482,12 @@ async function requestDelete(id: string) {
 
       <template #status="{ row: px }">
         <Badge
-          variant="outline"
-          :class="
+          :variant="
             px.status === 'alive'
-              ? 'border-success/30 bg-success/10 text-success'
+              ? 'success'
               : px.status === 'dead'
-                ? 'border-destructive/30 bg-destructive/10 text-destructive'
-                : ''
+                ? 'destructive'
+                : 'outline'
           "
         >
           {{ px.status }}

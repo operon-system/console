@@ -222,13 +222,13 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get current browser engine and grid settings
-         * @description Retrieves current daemon browser configuration including Grid Matrix layout and default browser launch preferences.
+         * Get browser engine, hardware guard, and grid settings
+         * @description Returns the current browser engine configuration, hardware safety limits, grid matrix layout, network defaults, and lifecycle rules.
          */
         get: operations["get_browsers_settings"];
         /**
-         * Overwrite browser engine and grid settings
-         * @description Replaces the browser configuration and persists new grid matrix and browser launch defaults.
+         * Overwrite browser settings
+         * @description Validates and persists full browser engine, resource guard, grid, optimization, network, and lifecycle settings.
          */
         put: operations["update_browsers_settings"];
         post?: never;
@@ -236,8 +236,8 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Partially update browser engine and grid settings
-         * @description Selectively updates sections of browser settings (grid matrix rows/columns, display bounds, or browser defaults) without overwriting other properties.
+         * Partially update browser settings
+         * @description Selectively updates browser settings sections without overwriting other properties.
          */
         patch: operations["patch_browsers_settings"];
         trace?: never;
@@ -1154,49 +1154,142 @@ export interface components {
             /** @description Live CDP WebSocket URL while running */
             wsUrl?: string | null;
         };
-        BrowserSettings: {
-            default_profile_id?: string | null;
-            default_profiles?: {
-                [key: string]: string;
-            };
-            default_type: string;
-            default_user_agent?: string | null;
-            executable_path?: string | null;
-            headless: boolean;
-        };
         /**
          * @example {
-         *       "browser": {
-         *         "default_type": "chromium",
-         *         "default_user_agent": null,
-         *         "executable_path": null,
-         *         "headless": false
+         *       "engine": {
+         *         "extraFlags": [],
+         *         "headless": false,
+         *         "runtimeVersion": null,
+         *         "type": "chromium",
+         *         "userAgent": null
          *       },
          *       "grid": {
          *         "behavior": {
-         *           "auto_recycle_slots": true,
-         *           "enforce_cdp_bounds": true,
-         *           "scale_factor": 1
+         *           "autoRecycleSlots": true,
+         *           "enforceCdpBounds": true,
+         *           "scaleFactor": 1
          *         },
          *         "display": {
          *           "margin": 8,
-         *           "monitor_index": 0,
-         *           "offset_x": 0,
-         *           "offset_y": 0,
-         *           "screen_height": 1080,
-         *           "screen_width": 1920
+         *           "monitorIndex": 0,
+         *           "offsetX": 0,
+         *           "offsetY": 0,
+         *           "screenHeight": 1080,
+         *           "screenWidth": 1920
          *         },
          *         "enabled": true,
          *         "matrix": {
          *           "columns": 3,
          *           "rows": 2
          *         }
-         *       }
+         *       },
+         *       "lifecycle": {
+         *         "autoClearCacheOnStop": true,
+         *         "gracefulShutdownTimeoutSecs": 5,
+         *         "idleSessionTimeoutSecs": 0,
+         *         "launchTimeoutSecs": 30
+         *       },
+         *       "network": {
+         *         "bypassList": null,
+         *         "proxyFailClosed": true,
+         *         "proxyProbeTimeoutSecs": 10,
+         *         "webrtcMode": "proxy_shielded"
+         *       },
+         *       "optimization": {
+         *         "blockImages": false,
+         *         "disableDevShmUsage": true,
+         *         "disableGpu": false,
+         *         "diskCacheSizeMb": 0,
+         *         "muteAudio": true
+         *       },
+         *       "resources": {
+         *         "cpuThreads": 0,
+         *         "jsHeapLimitMb": 0,
+         *         "launchStaggerMs": 500,
+         *         "maxConcurrentSessions": 0,
+         *         "maxCpuPercent": 90,
+         *         "minFreeMemoryMb": 1024
+         *       },
+         *       "workspaceDefaults": {}
          *     }
          */
         BrowsersSettings: {
-            browser: components["schemas"]["BrowserSettings"];
+            /**
+             * @default {
+             *       "extraFlags": [],
+             *       "headless": false,
+             *       "runtimeVersion": null,
+             *       "type": "chromium",
+             *       "userAgent": null
+             *     }
+             */
+            engine: components["schemas"]["EngineSettings"];
+            /**
+             * @default {
+             *       "behavior": {
+             *         "autoRecycleSlots": true,
+             *         "enforceCdpBounds": true,
+             *         "scaleFactor": 1
+             *       },
+             *       "display": {
+             *         "margin": 8,
+             *         "monitorIndex": 0,
+             *         "offsetX": 0,
+             *         "offsetY": 0,
+             *         "screenHeight": 1080,
+             *         "screenWidth": 1920
+             *       },
+             *       "enabled": true,
+             *       "matrix": {
+             *         "columns": 3,
+             *         "rows": 2
+             *       }
+             *     }
+             */
             grid: components["schemas"]["GridSettings"];
+            /**
+             * @default {
+             *       "autoClearCacheOnStop": true,
+             *       "gracefulShutdownTimeoutSecs": 5,
+             *       "idleSessionTimeoutSecs": 0,
+             *       "launchTimeoutSecs": 30
+             *     }
+             */
+            lifecycle: components["schemas"]["LifecycleSettings"];
+            /**
+             * @default {
+             *       "bypassList": null,
+             *       "proxyFailClosed": true,
+             *       "proxyProbeTimeoutSecs": 10,
+             *       "webrtcMode": "proxy_shielded"
+             *     }
+             */
+            network: components["schemas"]["NetworkSettings"];
+            /**
+             * @default {
+             *       "blockImages": false,
+             *       "disableDevShmUsage": true,
+             *       "disableGpu": false,
+             *       "diskCacheSizeMb": 0,
+             *       "muteAudio": true
+             *     }
+             */
+            optimization: components["schemas"]["OptimizationSettings"];
+            /**
+             * @default {
+             *       "cpuThreads": 0,
+             *       "jsHeapLimitMb": 0,
+             *       "launchStaggerMs": 500,
+             *       "maxConcurrentSessions": 0,
+             *       "maxCpuPercent": 90,
+             *       "minFreeMemoryMb": 1024
+             *     }
+             */
+            resources: components["schemas"]["ResourceSettings"];
+            /** @default {} */
+            workspaceDefaults: {
+                [key: string]: string;
+            };
         };
         BulkUpdateTasksRequest: {
             assignee?: string | null;
@@ -1381,18 +1474,36 @@ export interface components {
             success: boolean;
         };
         DisplaySettings: {
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @default 8
+             */
             margin: number;
-            /** Format: int32 */
-            monitor_index: number;
-            /** Format: int32 */
-            offset_x: number;
-            /** Format: int32 */
-            offset_y: number;
-            /** Format: int32 */
-            screen_height: number;
-            /** Format: int32 */
-            screen_width: number;
+            /**
+             * Format: int32
+             * @default 0
+             */
+            monitorIndex: number;
+            /**
+             * Format: int32
+             * @default 0
+             */
+            offsetX: number;
+            /**
+             * Format: int32
+             * @default 0
+             */
+            offsetY: number;
+            /**
+             * Format: int32
+             * @default 1080
+             */
+            screenHeight: number;
+            /**
+             * Format: int32
+             * @default 1920
+             */
+            screenWidth: number;
         };
         DriverActionResponse: {
             message: string;
@@ -1409,6 +1520,24 @@ export interface components {
             status: string;
             tag: string;
             version: string;
+        };
+        EngineSettings: {
+            /** @default [] */
+            extraFlags: string[];
+            /** @default false */
+            headless: boolean;
+            /**
+             * @description Optional installed antidetect runtime version under ~/.operon/browser/runtimes/
+             * @default null
+             */
+            runtimeVersion: string | null;
+            /**
+             * @description Locked antidetect engine identifier ("chromium")
+             * @default chromium
+             */
+            type: string;
+            /** @default null */
+            userAgent: string | null;
         };
         ExportCookiesResponse: {
             browserId: string;
@@ -1438,21 +1567,56 @@ export interface components {
             webrtcMode?: string | null;
         };
         GridBehavior: {
-            auto_recycle_slots: boolean;
-            enforce_cdp_bounds: boolean;
-            /** Format: double */
-            scale_factor: number;
+            /** @default true */
+            autoRecycleSlots: boolean;
+            /** @default true */
+            enforceCdpBounds: boolean;
+            /**
+             * Format: double
+             * @default 1
+             */
+            scaleFactor: number;
         };
         GridMatrix: {
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @default 3
+             */
             columns: number;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @default 2
+             */
             rows: number;
         };
         GridSettings: {
+            /**
+             * @default {
+             *       "autoRecycleSlots": true,
+             *       "enforceCdpBounds": true,
+             *       "scaleFactor": 1
+             *     }
+             */
             behavior: components["schemas"]["GridBehavior"];
+            /**
+             * @default {
+             *       "margin": 8,
+             *       "monitorIndex": 0,
+             *       "offsetX": 0,
+             *       "offsetY": 0,
+             *       "screenHeight": 1080,
+             *       "screenWidth": 1920
+             *     }
+             */
             display: components["schemas"]["DisplaySettings"];
+            /** @default true */
             enabled: boolean;
+            /**
+             * @default {
+             *       "columns": 3,
+             *       "rows": 2
+             *     }
+             */
             matrix: components["schemas"]["GridMatrix"];
         };
         /**
@@ -1501,6 +1665,31 @@ export interface components {
             /** @description Target check suite: 'iphey' | 'sannysoft' | 'browserscan' */
             target?: string | null;
         };
+        LifecycleSettings: {
+            /**
+             * @description Purge volatile Cache/Code Cache/GPUCache on graceful stop (preserves cookies)
+             * @default true
+             */
+            autoClearCacheOnStop: boolean;
+            /**
+             * Format: int32
+             * @description Wait seconds on graceful close so cookies flush before killing tree (1..=30)
+             * @default 5
+             */
+            gracefulShutdownTimeoutSecs: number;
+            /**
+             * Format: int32
+             * @description Auto-stop idle sessions after N seconds with no CDP/job activity (0 = disabled)
+             * @default 0
+             */
+            idleSessionTimeoutSecs: number;
+            /**
+             * Format: int32
+             * @description Max seconds waiting for Chromium CDP endpoint readiness (10..=120)
+             * @default 30
+             */
+            launchTimeoutSecs: number;
+        };
         ListDriversResponse: {
             activeVersion: string;
             releases: components["schemas"]["DriverReleaseItem"][];
@@ -1509,6 +1698,10 @@ export interface components {
         MachineInfo: {
             /** @description CPU hardware architecture */
             cpuArch: string;
+            /** @description Physical CPU core count */
+            cpuCores: number;
+            /** @description Logical CPU thread count */
+            cpuThreads: number;
             /** @description Machine network hostname */
             hostname: string;
             /** @description Operating system platform */
@@ -1527,6 +1720,57 @@ export interface components {
         };
         MoveBrowserRequest: {
             targetWorkspaceId: string;
+        };
+        NetworkSettings: {
+            /**
+             * @description Optional proxy bypass hosts merged cleanly while preserving loopback exemptions
+             * @default null
+             */
+            bypassList: string | null;
+            /**
+             * @description Never fall back to direct egress if profile proxy fails probe or bind
+             * @default true
+             */
+            proxyFailClosed: boolean;
+            /**
+             * Format: int32
+             * @description Pre-launch proxy probe timeout in seconds (2..=60)
+             * @default 10
+             */
+            proxyProbeTimeoutSecs: number;
+            /**
+             * @description Default WebRTC policy: "proxy_shielded" | "disabled" | "default"
+             * @default proxy_shielded
+             */
+            webrtcMode: string;
+        };
+        OptimizationSettings: {
+            /**
+             * @description Scraping/headless flag (alters fingerprint): disable image loading
+             * @default false
+             */
+            blockImages: boolean;
+            /**
+             * @description Safe antidetect flag on Linux/Docker: use /tmp instead of 64MB /dev/shm
+             * @default true
+             */
+            disableDevShmUsage: boolean;
+            /**
+             * @description Headless/scraping flag (alters Canvas/WebGL fingerprint): disable GPU compositing
+             * @default false
+             */
+            disableGpu: boolean;
+            /**
+             * Format: int32
+             * @description Optional per-profile disk cache cap in MB (0 = Chromium default)
+             * @default 0
+             */
+            diskCacheSizeMb: number;
+            /**
+             * @description Safe antidetect flag: mute audio output (--mute-audio)
+             * @default true
+             */
+            muteAudio: boolean;
         };
         OutputLine: {
             /** Format: int64 */
@@ -1655,6 +1899,44 @@ export interface components {
             message: string;
             success: boolean;
             summary: components["schemas"]["SeedSummary"];
+        };
+        ResourceSettings: {
+            /**
+             * Format: int32
+             * @description Renderer thread/process ceiling per browser (0 = auto)
+             * @default 0
+             */
+            cpuThreads: number;
+            /**
+             * Format: int32
+             * @description Optional V8 old-space heap limit in MB per renderer (0 = Chromium default)
+             * @default 0
+             */
+            jsHeapLimitMb: number;
+            /**
+             * Format: int32
+             * @description Minimum delay in ms between sequential Chromium launches (0..=10000)
+             * @default 500
+             */
+            launchStaggerMs: number;
+            /**
+             * Format: int32
+             * @description Max active browser sessions allowed concurrently (0 = auto)
+             * @default 0
+             */
+            maxConcurrentSessions: number;
+            /**
+             * Format: int32
+             * @description Refuse new sessions while host CPU load stays at or above this percentage (0 = disable guard)
+             * @default 90
+             */
+            maxCpuPercent: number;
+            /**
+             * Format: int32
+             * @description Refuse new sessions when host free RAM drops below this MB floor (0 = disable guard)
+             * @default 1024
+             */
+            minFreeMemoryMb: number;
         };
         /** @description Runner service and machine identity response */
         RunnerIdentityResponse: {
@@ -1877,42 +2159,46 @@ export interface components {
             message: string;
             success: boolean;
         };
-        UpdateBrowserSettingsRequest: {
-            default_profile_id?: string | null;
-            default_profiles?: {
+        UpdateBrowsersSettingsRequest: {
+            engine?: null | components["schemas"]["UpdateEngineSettingsRequest"];
+            grid?: null | components["schemas"]["UpdateGridSettingsRequest"];
+            lifecycle?: null | components["schemas"]["UpdateLifecycleSettingsRequest"];
+            network?: null | components["schemas"]["UpdateNetworkSettingsRequest"];
+            optimization?: null | components["schemas"]["UpdateOptimizationSettingsRequest"];
+            resources?: null | components["schemas"]["UpdateResourceSettingsRequest"];
+            workspaceDefaults?: {
                 [key: string]: string;
             } | null;
-            default_type?: string | null;
-            default_user_agent?: string | null;
-            executable_path?: string | null;
-            headless?: boolean | null;
-        };
-        UpdateBrowsersSettingsRequest: {
-            browser?: null | components["schemas"]["UpdateBrowserSettingsRequest"];
-            grid?: null | components["schemas"]["UpdateGridSettingsRequest"];
         };
         UpdateDisplaySettingsRequest: {
             /** Format: int32 */
             margin?: number | null;
             /** Format: int32 */
-            monitor_index?: number | null;
+            monitorIndex?: number | null;
             /** Format: int32 */
-            offset_x?: number | null;
+            offsetX?: number | null;
             /** Format: int32 */
-            offset_y?: number | null;
+            offsetY?: number | null;
             /** Format: int32 */
-            screen_height?: number | null;
+            screenHeight?: number | null;
             /** Format: int32 */
-            screen_width?: number | null;
+            screenWidth?: number | null;
+        };
+        UpdateEngineSettingsRequest: {
+            extraFlags?: string[] | null;
+            headless?: boolean | null;
+            runtimeVersion?: string | null;
+            type?: string | null;
+            userAgent?: string | null;
         };
         UpdateExtensionsRequest: {
             extensions: string[];
         };
         UpdateGridBehaviorRequest: {
-            auto_recycle_slots?: boolean | null;
-            enforce_cdp_bounds?: boolean | null;
+            autoRecycleSlots?: boolean | null;
+            enforceCdpBounds?: boolean | null;
             /** Format: double */
-            scale_factor?: number | null;
+            scaleFactor?: number | null;
         };
         UpdateGridMatrixRequest: {
             /** Format: int32 */
@@ -1925,6 +2211,44 @@ export interface components {
             display?: null | components["schemas"]["UpdateDisplaySettingsRequest"];
             enabled?: boolean | null;
             matrix?: null | components["schemas"]["UpdateGridMatrixRequest"];
+        };
+        UpdateLifecycleSettingsRequest: {
+            autoClearCacheOnStop?: boolean | null;
+            /** Format: int32 */
+            gracefulShutdownTimeoutSecs?: number | null;
+            /** Format: int32 */
+            idleSessionTimeoutSecs?: number | null;
+            /** Format: int32 */
+            launchTimeoutSecs?: number | null;
+        };
+        UpdateNetworkSettingsRequest: {
+            bypassList?: string | null;
+            proxyFailClosed?: boolean | null;
+            /** Format: int32 */
+            proxyProbeTimeoutSecs?: number | null;
+            webrtcMode?: string | null;
+        };
+        UpdateOptimizationSettingsRequest: {
+            blockImages?: boolean | null;
+            disableDevShmUsage?: boolean | null;
+            disableGpu?: boolean | null;
+            /** Format: int32 */
+            diskCacheSizeMb?: number | null;
+            muteAudio?: boolean | null;
+        };
+        UpdateResourceSettingsRequest: {
+            /** Format: int32 */
+            cpuThreads?: number | null;
+            /** Format: int32 */
+            jsHeapLimitMb?: number | null;
+            /** Format: int32 */
+            launchStaggerMs?: number | null;
+            /** Format: int32 */
+            maxConcurrentSessions?: number | null;
+            /** Format: int32 */
+            maxCpuPercent?: number | null;
+            /** Format: int32 */
+            minFreeMemoryMb?: number | null;
         };
         UpdateWorkspaceRequest: {
             name?: string | null;
@@ -2390,7 +2714,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Current browser engine and grid settings */
+            /** @description Current browser settings */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3143,6 +3467,15 @@ export interface operations {
             };
             /** @description Profile is currently locked on Cloud by another device */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Host concurrency limit or hardware safety guard reached */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

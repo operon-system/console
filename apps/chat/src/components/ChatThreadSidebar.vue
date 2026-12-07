@@ -3,16 +3,11 @@ import type { ChatThreadSummary } from '../types';
 
 import { computed, ref } from 'vue';
 
-import { confirm } from '@operon/common-ui';
+import { confirm, EmptyState } from '@operon/common-ui';
 
 import {
   Badge,
   Button,
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
@@ -95,17 +90,13 @@ const filteredThreads = computed(() => {
     </div>
 
     <ScrollArea class="min-h-0 flex-1 px-2 pb-2">
-      <Empty v-if="filteredThreads.length === 0" class="py-8">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <MessageSquare />
-          </EmptyMedia>
-          <EmptyTitle>{{ $t('chat.noThreadsTitle') }}</EmptyTitle>
-          <EmptyDescription>
-            {{ $t('chat.noThreadsDesc') }}
-          </EmptyDescription>
-        </EmptyHeader>
-      </Empty>
+      <EmptyState
+        v-if="filteredThreads.length === 0"
+        class="py-8"
+        :description="$t('chat.noThreadsDesc')"
+        :icon="MessageSquare"
+        :title="$t('chat.noThreadsTitle')"
+      />
 
       <div v-else class="flex flex-col gap-1">
         <div

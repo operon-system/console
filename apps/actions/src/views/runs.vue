@@ -17,6 +17,7 @@ import { useRouter } from 'vue-router';
 import {
   confirm,
   createClientVxeFetcher,
+  EmptyState,
   OperonVxeBulkBar,
   OperonVxeGrid,
   OperonVxePagination,
@@ -34,10 +35,6 @@ import {
   AlertTitle,
   Badge,
   Button,
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
   Select,
   SelectContent,
   SelectGroup,
@@ -570,7 +567,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <Page content-class="gap-3.5 p-4 sm:p-5">
+  <Page content-class="gap-3.5">
     <template #header-left>
       <Badge variant="secondary" class="font-mono tabular-nums">
         {{ $t('actions.runs_count', { count: store.runRecords.length }) }}
@@ -808,14 +805,11 @@ onBeforeUnmount(() => {
       </template>
 
       <template #empty>
-        <Empty class="min-h-[200px]">
-          <EmptyHeader>
-            <EmptyTitle>{{ $t('actions.empty_title') }}</EmptyTitle>
-            <EmptyDescription>
-              {{ $t('actions.empty_desc') }}
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+        <EmptyState
+          class="min-h-[200px]"
+          :description="$t('actions.empty_desc')"
+          :title="$t('actions.empty_title')"
+        />
       </template>
 
       <template #pagination>

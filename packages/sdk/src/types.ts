@@ -18,9 +18,12 @@ export type ResetDbResponse = components['schemas']['ResetDbResponse'];
 export type BrowsersSettings = components['schemas']['BrowsersSettings'];
 export type UpdateBrowsersSettingsRequest =
   components['schemas']['UpdateBrowsersSettingsRequest'];
-export type BrowserSettings = components['schemas']['BrowserSettings'];
-export type UpdateBrowserSettingsRequest =
-  components['schemas']['UpdateBrowserSettingsRequest'];
+export type EngineSettings = components['schemas']['EngineSettings'];
+export type UpdateEngineSettingsRequest =
+  components['schemas']['UpdateEngineSettingsRequest'];
+export type ResourceSettings = components['schemas']['ResourceSettings'];
+export type UpdateResourceSettingsRequest =
+  components['schemas']['UpdateResourceSettingsRequest'];
 export type DisplaySettings = components['schemas']['DisplaySettings'];
 export type UpdateDisplaySettingsRequest =
   components['schemas']['UpdateDisplaySettingsRequest'];
@@ -33,6 +36,15 @@ export type UpdateGridMatrixRequest =
 export type GridSettings = components['schemas']['GridSettings'];
 export type UpdateGridSettingsRequest =
   components['schemas']['UpdateGridSettingsRequest'];
+export type OptimizationSettings = components['schemas']['OptimizationSettings'];
+export type UpdateOptimizationSettingsRequest =
+  components['schemas']['UpdateOptimizationSettingsRequest'];
+export type NetworkSettings = components['schemas']['NetworkSettings'];
+export type UpdateNetworkSettingsRequest =
+  components['schemas']['UpdateNetworkSettingsRequest'];
+export type LifecycleSettings = components['schemas']['LifecycleSettings'];
+export type UpdateLifecycleSettingsRequest =
+  components['schemas']['UpdateLifecycleSettingsRequest'];
 
 // Secrets & Credentials
 export type SecretStoreStatus = components['schemas']['SecretStoreStatus'];

@@ -69,6 +69,8 @@ export interface StatusBarItem {
   component?: Component;
   icon?: Component;
   id: string;
+  /** Announce text changes to screen readers via a polite live region. */
+  live?: boolean;
   onClick?: () => void;
   priority: number;
   spinning?: boolean;

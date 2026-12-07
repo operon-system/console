@@ -424,6 +424,51 @@ export function useOperonVxeTable<
         loading.value = false;
       }
     }
+    void fillViewport();
+  }
+
+  /**
+   * Keep the scroll body overflowing so infinite scroll stays reachable.
+   *
+   * `loadMore` is driven by the table's bottom-boundary event, which can only
+   * fire when the body actually scrolls. If the first page is shorter than the
+   * viewport there is no scrollbar, so the event never fires and every row past
+   * the first page is unreachable. Pull pages until the body overflows.
+   */
+  async function fillViewport(maxRounds = 10): Promise<void> {
+    if (!infiniteScroll.value) {
+      return;
+    }
+    for (let round = 0; round < maxRounds; round += 1) {
+      if (rows.value.length >= totalRows.value) {
+        return;
+      }
+      const body = getScrollBody();
+      if (!body) {
+        return;
+      }
+      // A zero-height body means layout is not available yet (hidden tab,
+      // detached DOM, jsdom). Measuring it would always look "not overflowing"
+      // and pull every page, so bail out and let the boundary event drive.
+      if (body.clientHeight <= 0) {
+        return;
+      }
+      if (body.scrollHeight > body.clientHeight + 1) {
+        return;
+      }
+      const before = rows.value.length;
+      await loadMore();
+      if (rows.value.length === before) {
+        return;
+      }
+    }
+  }
+
+  function getScrollBody(): HTMLElement | null {
+    const root = options.gridRef.value?.getGrid()?.getEl();
+    return (
+      root?.querySelector<HTMLElement>('.vxe-table--body-inner-wrapper') ?? null
+    );
   }
 
   function refresh() {

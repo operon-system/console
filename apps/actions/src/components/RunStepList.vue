@@ -8,14 +8,11 @@ import type {
 
 import { computed, ref } from 'vue';
 
+import { EmptyState } from '@operon/common-ui';
+
 import {
   Badge,
   Button,
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
   Separator,
   Shimmer,
   StackTrace,
@@ -349,15 +346,11 @@ function visibleFilteredLines(
     </Task>
   </div>
 
-  <Empty v-else class="border">
-    <EmptyHeader>
-      <EmptyMedia variant="icon">
-        <TerminalIcon />
-      </EmptyMedia>
-      <EmptyTitle>{{ $t('actions.empty_title') }}</EmptyTitle>
-      <EmptyDescription>
-        {{ $t('actions.empty_desc') }}
-      </EmptyDescription>
-    </EmptyHeader>
-  </Empty>
+  <EmptyState
+    v-else
+    class="border"
+    :description="$t('actions.empty_desc')"
+    :icon="TerminalIcon"
+    :title="$t('actions.empty_title')"
+  />
 </template>

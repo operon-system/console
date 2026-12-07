@@ -71,9 +71,7 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
   let refreshTimer: null | ReturnType<typeof setTimeout> = null;
   let sseSeq = 0;
 
-  const activeWorkspaceId = computed(
-    () => kernel.workspace.activeId || '',
-  );
+  const activeWorkspaceId = computed(() => kernel.workspace.activeId || '');
 
   const browsersQueryKey = computed(
     () =>
@@ -213,6 +211,46 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     } finally {
       setMutating(id, false);
     }
+  }
+
+  /**
+   * Create several profiles without refetching the list after each one.
+   *
+   * `createMutation` invalidates and refetches the whole list on every success,
+   * so calling it in a loop costs N full round-trips and N table re-renders.
+   * This runs the requests sequentially (the daemon writes to SQLite, so
+   * parallel writes would contend) and refreshes the list exactly once at the
+   * end. Progress is reported per item so the UI can stay responsive.
+   */
+  async function createProfilesBatch(
+    inputs: CreateBrowserInput[],
+    onProgress?: (done: number, total: number) => void,
+  ): Promise<{ created: BrowserProfileRecord[]; failed: number }> {
+    const created: BrowserProfileRecord[] = [];
+    let failed = 0;
+
+    for (const [index, input] of inputs.entries()) {
+      try {
+        const res = await api.create({
+          ...input,
+          workspaceId: input.workspaceId || activeWorkspaceId.value,
+        });
+        if (res.browser) {
+          created.push(res.browser);
+        }
+      } catch {
+        failed += 1;
+      }
+      onProgress?.(index + 1, inputs.length);
+    }
+
+    if (created.length > 0) {
+      // Single refresh for the whole batch instead of one per profile.
+      await queryClient.invalidateQueries({ queryKey: ['browsers'] });
+      await fetchBrowsers(true);
+    }
+
+    return { created, failed };
   }
 
   function updateCachedRecord(updated: BrowserProfileRecord) {
@@ -800,6 +838,7 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
       cloneMutation.mutateAsync({ id, input }),
     createProfile: (input: CreateBrowserInput) =>
       createMutation.mutateAsync(input),
+    createProfilesBatch,
     detailLoading,
     detailTarget,
     error,

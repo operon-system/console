@@ -97,7 +97,7 @@ onUnmounted(() => {
 
     <SidebarContent
       data-layout-region="workbench-sidebar-content"
-      class="min-h-0 flex-1 overflow-hidden p-0"
+      class="min-h-0 flex-1 overflow-hidden p-0 pt-3"
     >
       <OperonScrollbar class="h-full flex-1" shadow shadow-border>
         <slot :collapsed="isCollapsed"></slot>

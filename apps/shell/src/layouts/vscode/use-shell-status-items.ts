@@ -42,6 +42,7 @@ export function useShellStatusItems(): void {
       ariaLabel: `${$t('page.overview.daemonStatus')}: ${text} — ${$t('page.overview.recheckDaemon')}`,
       icon: Activity,
       id: 'daemon-status',
+      live: true,
       onClick: () => {
         void daemon.checkNow(true);
       },

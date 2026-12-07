@@ -5,7 +5,7 @@ import type { CiLogRun, CiSeverityFilter } from '../utils/ci-log-parser';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { confirm, useAsyncAction } from '@operon/common-ui';
+import { confirm, EmptyState, useAsyncAction } from '@operon/common-ui';
 import { useBackgroundTasks } from '@operon/kernel';
 
 import {
@@ -22,11 +22,6 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
@@ -868,17 +863,13 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <Empty v-else class="border">
-      <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <TerminalIcon />
-        </EmptyMedia>
-        <EmptyTitle>{{ $t('actions.run_not_found') }}</EmptyTitle>
-        <EmptyDescription>
-          {{ $t('actions.run_not_found_desc') }}
-        </EmptyDescription>
-      </EmptyHeader>
-    </Empty>
+    <EmptyState
+      v-else
+      class="border"
+      :description="$t('actions.run_not_found_desc')"
+      :icon="TerminalIcon"
+      :title="$t('actions.run_not_found')"
+    />
 
     <Dialog v-if="record" v-model:open="rawLogOpen">
       <DialogContent class="sm:max-w-4xl">

@@ -71,7 +71,7 @@ function handleManageWorkspaces() {
         size="sm"
         data-testid="workbench-command-center"
         :aria-label="$t('ui.widgets.search.title')"
-        class="h-7 w-[220px] justify-between gap-2 bg-background/60 px-2.5 text-[13px] font-normal text-muted-foreground shadow-none hover:bg-background hover:text-foreground sm:w-[320px] lg:w-[400px]"
+        class="h-7 w-[220px] max-w-full justify-between gap-2 bg-background/60 px-2.5 text-[13px] font-normal text-muted-foreground shadow-none hover:bg-background hover:text-foreground sm:w-[320px] lg:w-[400px]"
       >
         <span class="flex min-w-0 items-center gap-2">
           <Building2 data-icon="inline-start" />

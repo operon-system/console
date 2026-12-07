@@ -276,7 +276,7 @@ function handleCellClick(
 </script>
 
 <template>
-  <Page content-class="flex min-h-0 flex-1 flex-col gap-3.5 p-4 sm:p-5">
+  <Page content-class="flex min-h-0 flex-1 flex-col gap-3.5">
     <template #header-left>
       <div class="flex items-center gap-2">
         <Badge variant="outline" class="font-mono text-ui-caption tabular-nums">

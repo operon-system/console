@@ -10,7 +10,6 @@ import {
   Spinner,
   Tooltip,
   TooltipContent,
-  TooltipProvider,
   TooltipTrigger,
 } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
@@ -52,6 +51,17 @@ const sides = computed(() => [
   { items: rightItems.value, name: 'right' as const },
 ]);
 
+/**
+ * Screen-reader announcement for items flagged `live` (e.g. daemon health).
+ * Kept out of the buttons so the accessible name stays stable.
+ */
+const liveAnnouncement = computed(() =>
+  [...leftItems.value, ...rightItems.value]
+    .filter((item) => item.live && item.text)
+    .map((item) => item.text)
+    .join('. '),
+);
+
 const TONE_CLASS_MAP: Record<StatusBarTone, string> = {
   default: 'text-muted-foreground hover:text-foreground',
   error: 'text-destructive hover:text-destructive',
@@ -70,62 +80,79 @@ function handleItemClick(item: StatusBarItem) {
 </script>
 
 <template>
-  <TooltipProvider :delay-duration="0">
-    <footer
-      data-layout-region="workbench-statusbar"
-      class="flex h-[var(--workbench-statusbar-height,1.75rem)] w-full shrink-0 items-center justify-between border-t border-border/60 bg-sidebar px-2.5 text-xs text-muted-foreground select-none [contain:layout_style]"
+  <footer
+    data-layout-region="workbench-statusbar"
+    class="flex h-[calc(var(--workbench-statusbar-height,1.75rem)+env(safe-area-inset-bottom))] w-full shrink-0 items-center justify-between border-t border-border/60 bg-sidebar px-2 pb-[env(safe-area-inset-bottom)] text-xs text-muted-foreground select-none [contain:layout_style]"
+  >
+    <span class="sr-only" aria-live="polite">{{ liveAnnouncement }}</span>
+
+    <div
+      v-for="side in sides"
+      :key="side.name"
+      class="flex min-w-0 items-center gap-1.5"
+      :class="side.name === 'left' ? 'shrink-0' : 'justify-end'"
     >
-      <div
-        v-for="side in sides"
-        :key="side.name"
-        class="flex min-w-0 items-center gap-1.5"
-      >
-        <slot v-if="side.name === 'left'" name="left-prepend"></slot>
+      <slot v-if="side.name === 'left'" name="left-prepend"></slot>
 
-        <template v-for="(item, index) in side.items" :key="item.id">
-          <Separator v-if="index > 0" orientation="vertical" class="h-3.5" />
-          <component
-            :is="item.component"
-            v-if="item.component"
-            :data-status-item="item.id"
-          />
-          <Tooltip v-else :disabled="!item.tooltip">
-            <TooltipTrigger as-child>
-              <Button
-                type="button"
-                variant="ghost"
-                size="xs"
-                :data-status-item="item.id"
-                :aria-label="
-                  item.ariaLabel ?? item.text ?? item.tooltip ?? item.id
-                "
-                :class="cn('min-w-0 shrink px-2 font-normal', getToneClass(item.tone))"
-                @click="handleItemClick(item)"
+      <template v-for="(item, index) in side.items" :key="item.id">
+        <Separator
+          v-if="index > 0"
+          orientation="vertical"
+          class="mx-0.5 h-3.5"
+        />
+        <component
+          :is="item.component"
+          v-if="item.component"
+          :data-status-item="item.id"
+        />
+        <Tooltip v-else :disabled="!item.tooltip">
+          <TooltipTrigger as-child>
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              :data-status-item="item.id"
+              :aria-label="
+                item.ariaLabel ?? item.text ?? item.tooltip ?? item.id
+              "
+              :class="
+                cn(
+                  'min-w-0 shrink px-2 font-normal',
+                  side.name === 'right' && 'max-w-56',
+                  getToneClass(item.tone),
+                )
+              "
+              @click="handleItemClick(item)"
+            >
+              <Spinner
+                v-if="item.spinning"
+                class="size-3"
+                data-icon="inline-start"
+              />
+              <component
+                :is="item.icon"
+                v-else-if="item.icon"
+                data-icon="inline-start"
+              />
+              <span v-if="item.text" class="min-w-0 truncate">{{
+                item.text
+              }}</span>
+              <Badge
+                v-if="item.badgeCount !== undefined && item.badgeCount > 0"
+                variant="secondary"
+                class="h-4 min-w-4 px-1 text-[10px] tabular-nums"
               >
-                <Spinner v-if="item.spinning" data-icon="inline-start" />
-                <component
-                  :is="item.icon"
-                  v-else-if="item.icon"
-                  data-icon="inline-start"
-                />
-                <span v-if="item.text" class="min-w-0 truncate">{{ item.text }}</span>
-                <Badge
-                  v-if="item.badgeCount !== undefined && item.badgeCount > 0"
-                  variant="secondary"
-                  class="h-4 min-w-4 px-1 text-[10px] tabular-nums"
-                >
-                  {{ item.badgeCount }}
-                </Badge>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent v-if="item.tooltip" side="top" :side-offset="6">
-              {{ item.tooltip }}
-            </TooltipContent>
-          </Tooltip>
-        </template>
+                {{ item.badgeCount }}
+              </Badge>
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent v-if="item.tooltip" side="top" :side-offset="6">
+            {{ item.tooltip }}
+          </TooltipContent>
+        </Tooltip>
+      </template>
 
-        <slot v-if="side.name === 'right'" name="right-append"></slot>
-      </div>
-    </footer>
-  </TooltipProvider>
+      <slot v-if="side.name === 'right'" name="right-append"></slot>
+    </div>
+  </footer>
 </template>

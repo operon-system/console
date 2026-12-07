@@ -4,11 +4,14 @@ import { ref, watch } from 'vue';
 import { Button, Spinner } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
-import { OctagonX, Plus, Settings2 } from '@lucide/vue';
+import { OctagonX, Settings2 } from '@lucide/vue';
 
 import { $t } from '../../locales';
+import NewProfileActions from './new-profile-actions.vue';
 
 const props = defineProps<{
+  batchProgress?: number;
+  batchTotal?: number;
   daemonHealthy: boolean;
   killingAll: boolean;
   runningCount: number;
@@ -17,6 +20,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   killAll: [];
   newProfile: [];
+  openBatch: [];
   openSettings: [];
 }>();
 
@@ -82,14 +86,12 @@ function handleKillAllClick() {
       <span>{{ $t('browsers.settings_btn') }}</span>
     </Button>
 
-    <Button
-      size="sm"
-      class="h-8 shrink-0 whitespace-nowrap text-xs font-medium shadow-2xs"
+    <NewProfileActions
       :disabled="!daemonHealthy"
-      @click="emit('newProfile')"
-    >
-      <Plus data-icon="inline-start" />
-      <span>{{ $t('browsers.new_profile') }}</span>
-    </Button>
+      :progress="batchProgress"
+      :total="batchTotal"
+      @create="emit('newProfile')"
+      @open-batch="emit('openBatch')"
+    />
   </div>
 </template>

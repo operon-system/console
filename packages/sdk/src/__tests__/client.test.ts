@@ -96,7 +96,7 @@ describe('@operon/sdk client & SSE', () => {
           init?.method === 'GET'
         ) {
           return Response.json({
-            browser: { default_type: 'chromium', headless: false },
+            engine: { type: 'chromium', headless: false },
             grid: { enabled: true },
           });
         }
