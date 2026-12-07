@@ -214,6 +214,34 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/browsers/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get current browser engine and grid settings
+         * @description Retrieves current daemon browser configuration including Grid Matrix layout and default browser launch preferences.
+         */
+        get: operations["get_browsers_settings"];
+        /**
+         * Overwrite browser engine and grid settings
+         * @description Replaces the browser configuration and persists new grid matrix and browser launch defaults.
+         */
+        put: operations["update_browsers_settings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Partially update browser engine and grid settings
+         * @description Selectively updates sections of browser settings (grid matrix rows/columns, display bounds, or browser defaults) without overwriting other properties.
+         */
+        patch: operations["patch_browsers_settings"];
+        trace?: never;
+    };
     "/api/v1/browsers/trash": {
         parameters: {
             query?: never;
@@ -816,34 +844,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/system/settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get current application and grid settings
-         * @description Retrieves current daemon configuration including Grid Matrix layout, default browser preferences, and Runner concurrency settings.
-         */
-        get: operations["get_app_settings"];
-        /**
-         * Overwrite application and grid settings
-         * @description Replaces the entire application configuration and persists new grid, browser, and runner settings.
-         */
-        put: operations["update_app_settings"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Partially update application settings
-         * @description Selectively updates specific sections of settings (e.g. grid matrix rows/columns or browser default type) without overwriting other properties.
-         */
-        patch: operations["patch_app_settings"];
-        trace?: never;
-    };
     "/api/v1/system/workspaces": {
         parameters: {
             query?: never;
@@ -993,46 +993,6 @@ export interface components {
             /** Format: int32 */
             status: number;
         };
-        /**
-         * @example {
-         *       "browser": {
-         *         "default_type": "chromium",
-         *         "default_user_agent": null,
-         *         "executable_path": null,
-         *         "headless": false
-         *       },
-         *       "grid": {
-         *         "behavior": {
-         *           "auto_recycle_slots": true,
-         *           "enforce_cdp_bounds": true,
-         *           "scale_factor": 1
-         *         },
-         *         "display": {
-         *           "margin": 8,
-         *           "monitor_index": 0,
-         *           "offset_x": 0,
-         *           "offset_y": 0,
-         *           "screen_height": 1080,
-         *           "screen_width": 1920
-         *         },
-         *         "enabled": true,
-         *         "matrix": {
-         *           "columns": 3,
-         *           "rows": 2
-         *         }
-         *       },
-         *       "runner": {
-         *         "auto_clean_history_days": 30,
-         *         "max_concurrent_jobs": 5,
-         *         "timeout_ms": 30000
-         *       }
-         *     }
-         */
-        AppSettings: {
-            browser: components["schemas"]["BrowserSettings"];
-            grid: components["schemas"]["GridSettings"];
-            runner: components["schemas"]["RunnerSettings"];
-        };
         AutoDetectBrowsersRequest: {
             workspaceId?: string | null;
         };
@@ -1117,7 +1077,7 @@ export interface components {
          *       "timezone": "Asia/Ho_Chi_Minh",
          *       "updatedAt": "2026-08-25T00:00:00Z",
          *       "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-         *       "workspaceId": "local-default"
+         *       "workspaceId": "550e8400-e29b-41d4-a716-446655440000"
          *     }
          */
         BrowserResponse: {
@@ -1189,7 +1149,7 @@ export interface components {
             updatedAt: string;
             /** @description Custom User-Agent header string */
             userAgent?: string | null;
-            /** @description Owning workspace identifier ('local-default', 'local-*', or Cloud workspace UUID) */
+            /** @description Owning workspace UUID identifier */
             workspaceId: string;
             /** @description Live CDP WebSocket URL while running */
             wsUrl?: string | null;
@@ -1203,6 +1163,40 @@ export interface components {
             default_user_agent?: string | null;
             executable_path?: string | null;
             headless: boolean;
+        };
+        /**
+         * @example {
+         *       "browser": {
+         *         "default_type": "chromium",
+         *         "default_user_agent": null,
+         *         "executable_path": null,
+         *         "headless": false
+         *       },
+         *       "grid": {
+         *         "behavior": {
+         *           "auto_recycle_slots": true,
+         *           "enforce_cdp_bounds": true,
+         *           "scale_factor": 1
+         *         },
+         *         "display": {
+         *           "margin": 8,
+         *           "monitor_index": 0,
+         *           "offset_x": 0,
+         *           "offset_y": 0,
+         *           "screen_height": 1080,
+         *           "screen_width": 1920
+         *         },
+         *         "enabled": true,
+         *         "matrix": {
+         *           "columns": 3,
+         *           "rows": 2
+         *         }
+         *       }
+         *     }
+         */
+        BrowsersSettings: {
+            browser: components["schemas"]["BrowserSettings"];
+            grid: components["schemas"]["GridSettings"];
         };
         BulkUpdateTasksRequest: {
             assignee?: string | null;
@@ -1295,7 +1289,7 @@ export interface components {
          *       ],
          *       "timezone": "Asia/Ho_Chi_Minh",
          *       "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-         *       "workspaceId": "local-default"
+         *       "workspaceId": "550e8400-e29b-41d4-a716-446655440000"
          *     }
          */
         CreateBrowserRequest: {
@@ -1324,7 +1318,7 @@ export interface components {
             timezone?: string | null;
             /** @description Custom User-Agent header */
             userAgent?: string | null;
-            /** @description Owning workspace ID (defaults to 'local-default') */
+            /** @description Owning workspace UUID (defaults to active local workspace) */
             workspaceId?: string | null;
         };
         /** @description Response returned upon creating a new browser profile */
@@ -1489,8 +1483,7 @@ export interface components {
         };
         /**
          * @example {
-         *       "csvString": "id,name,userAgent,timezone,proxy\nprofile1,Main Profile,,UTC,socks5://127.0.0.1:1080",
-         *       "workspaceId": "local-default"
+         *       "csvString": "id,name,userAgent,timezone,proxy\nprofile1,Main Profile,,UTC,socks5://127.0.0.1:1080"
          *     }
          */
         ImportCsvPayload: {
@@ -1685,14 +1678,6 @@ export interface components {
             /** @description Version of operon daemon */
             version: string;
         };
-        RunnerSettings: {
-            /** Format: int32 */
-            auto_clean_history_days: number;
-            /** Format: int32 */
-            max_concurrent_jobs: number;
-            /** Format: int64 */
-            timeout_ms: number;
-        };
         SecretOpResult: {
             affected: number;
             message: string;
@@ -1848,11 +1833,6 @@ export interface components {
             message: string;
             success: boolean;
         };
-        UpdateAppSettingsRequest: {
-            browser?: null | components["schemas"]["UpdateBrowserSettingsRequest"];
-            grid?: null | components["schemas"]["UpdateGridSettingsRequest"];
-            runner?: null | components["schemas"]["UpdateRunnerSettingsRequest"];
-        };
         /**
          * @description Request payload for replacing an existing browser profile (PUT)
          * @example {
@@ -1907,6 +1887,10 @@ export interface components {
             executable_path?: string | null;
             headless?: boolean | null;
         };
+        UpdateBrowsersSettingsRequest: {
+            browser?: null | components["schemas"]["UpdateBrowserSettingsRequest"];
+            grid?: null | components["schemas"]["UpdateGridSettingsRequest"];
+        };
         UpdateDisplaySettingsRequest: {
             /** Format: int32 */
             margin?: number | null;
@@ -1941,14 +1925,6 @@ export interface components {
             display?: null | components["schemas"]["UpdateDisplaySettingsRequest"];
             enabled?: boolean | null;
             matrix?: null | components["schemas"]["UpdateGridMatrixRequest"];
-        };
-        UpdateRunnerSettingsRequest: {
-            /** Format: int32 */
-            auto_clean_history_days?: number | null;
-            /** Format: int32 */
-            max_concurrent_jobs?: number | null;
-            /** Format: int64 */
-            timeout_ms?: number | null;
         };
         UpdateWorkspaceRequest: {
             name?: string | null;
@@ -2401,6 +2377,119 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SystemResponse"];
+                };
+            };
+        };
+    };
+    get_browsers_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Current browser engine and grid settings */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrowsersSettings"];
+                };
+            };
+            /** @description Database query error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    update_browsers_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BrowsersSettings"];
+            };
+        };
+        responses: {
+            /** @description Browser settings replaced successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrowsersSettings"];
+                };
+            };
+            /** @description Invalid settings payload */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Database write error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    patch_browsers_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateBrowsersSettingsRequest"];
+            };
+        };
+        responses: {
+            /** @description Browser settings patched successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrowsersSettings"];
+                };
+            };
+            /** @description Invalid patch payload */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Database update error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
@@ -3877,119 +3966,6 @@ export interface operations {
             };
             /** @description Process run not found */
             404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    get_app_settings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Current application and grid settings */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AppSettings"];
-                };
-            };
-            /** @description Database query error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    update_app_settings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AppSettings"];
-            };
-        };
-        responses: {
-            /** @description Application settings replaced successfully */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AppSettings"];
-                };
-            };
-            /** @description Invalid settings payload */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description Database write error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    patch_app_settings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateAppSettingsRequest"];
-            };
-        };
-        responses: {
-            /** @description Application settings patched successfully */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AppSettings"];
-                };
-            };
-            /** @description Invalid patch payload */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description Database update error */
-            500: {
                 headers: {
                     [name: string]: unknown;
                 };

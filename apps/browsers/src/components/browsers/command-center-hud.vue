@@ -4,7 +4,7 @@ import { ref, watch } from 'vue';
 import { Button, Spinner } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
-import { OctagonX, Plus } from '@lucide/vue';
+import { OctagonX, Plus, Settings2 } from '@lucide/vue';
 
 import { $t } from '../../locales';
 
@@ -17,6 +17,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   killAll: [];
   newProfile: [];
+  openSettings: [];
 }>();
 
 const confirmKillAll = ref(false);
@@ -67,6 +68,18 @@ function handleKillAllClick() {
             : $t('browsers.cmd_stop_all')
         }}
       </span>
+    </Button>
+
+    <Button
+      variant="outline"
+      size="sm"
+      class="h-8 shrink-0 whitespace-nowrap text-xs font-normal shadow-none"
+      :disabled="!daemonHealthy"
+      data-testid="browsers-settings-btn"
+      @click="emit('openSettings')"
+    >
+      <Settings2 data-icon="inline-start" />
+      <span>{{ $t('browsers.settings_btn') }}</span>
     </Button>
 
     <Button

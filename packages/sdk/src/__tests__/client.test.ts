@@ -91,8 +91,14 @@ describe('@operon/sdk client & SSE', () => {
         if (url.endsWith('/api/v1/system/metrics')) {
           return Response.json({ cpuUsagePercent: 12.5 });
         }
-        if (url.endsWith('/api/v1/system/settings') && init?.method === 'GET') {
-          return Response.json({ theme: 'dark' });
+        if (
+          url.endsWith('/api/v1/browsers/settings') &&
+          init?.method === 'GET'
+        ) {
+          return Response.json({
+            browser: { default_type: 'chromium', headless: false },
+            grid: { enabled: true },
+          });
         }
         if (
           url.endsWith('/api/v1/tasks/t-empty') &&
@@ -144,8 +150,8 @@ describe('@operon/sdk client & SSE', () => {
     const metrics = await client.system.metrics();
     expect(metrics).toMatchObject({ cpuUsagePercent: 12.5 });
 
-    const settings = await client.system.settings.get();
-    expect(settings).toMatchObject({ theme: 'dark' });
+    const settings = await client.browsers.settings.get();
+    expect(settings).toMatchObject({ grid: { enabled: true } });
 
     const deletedTask = await client.tasks.remove('t-empty');
     expect(deletedTask).toBeUndefined();

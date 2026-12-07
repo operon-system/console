@@ -13,6 +13,7 @@ import { routeLocationKey } from 'vue-router';
 import {
   createClientVxeFetcher,
   downloadCsv,
+  EmptyState,
   OperonVxeGrid,
   OperonVxePagination,
   OperonVxeToolbar,
@@ -31,10 +32,6 @@ import {
   Badge,
   Button,
   Card,
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
   Skeleton,
   Tabs,
   TabsContent,
@@ -58,6 +55,7 @@ import BrowserDeleteDialog from '../components/browsers/browser-delete-dialog.vu
 import BrowserDetailSheet from '../components/browsers/browser-detail-sheet.vue';
 import BrowserFormSheet from '../components/browsers/browser-form-sheet.vue';
 import BrowserImportCsvDialog from '../components/browsers/browser-import-csv-dialog.vue';
+import BrowserSettingsSheet from '../components/browsers/browser-settings-sheet.vue';
 import BrowsersTableBulkBar from '../components/browsers/browsers-table-bulk-bar.vue';
 import BrowsersTableMetrics from '../components/browsers/browsers-table-metrics.vue';
 import BrowsersTableRowActions from '../components/browsers/browsers-table-row-actions.vue';
@@ -143,6 +141,7 @@ const detailOpen = ref(false);
 const cookiesOpen = ref(false);
 const cookiesTarget = ref<BrowserProfileRecord | null>(null);
 const importOpen = ref(false);
+const settingsOpen = ref(false);
 const deleteOpen = ref(false);
 const deleteTargets = ref<BrowserProfileRecord[]>([]);
 let clearSelectionFn: (() => void) | null = null;
@@ -715,6 +714,7 @@ function handleCellClick(
           :running-count="store.stats.running"
           @kill-all="handleKillAll"
           @new-profile="openCreateModal"
+          @open-settings="settingsOpen = true"
         />
       </template>
 
@@ -814,11 +814,7 @@ function handleCellClick(
               </template>
 
               <template #status="{ row: profile }">
-                <Badge
-                  v-if="profile.isOnline"
-                  variant="outline"
-                  class="border-success/30 bg-success/10 text-success"
-                >
+                <Badge v-if="profile.isOnline" variant="success">
                   <CheckCircle2 />
                   {{ $t('browsers.running_badge') }}
                 </Badge>
@@ -1007,24 +1003,19 @@ function handleCellClick(
               </template>
 
               <template #empty>
-                <Empty class="min-h-[200px]">
-                  <EmptyHeader>
-                    <EmptyTitle>
-                      {{
-                        isFiltered
-                          ? $t('browsers.empty_filtered_title')
-                          : $t('browsers.empty_title')
-                      }}
-                    </EmptyTitle>
-                    <EmptyDescription>
-                      {{
-                        isFiltered
-                          ? $t('browsers.empty_filtered_desc')
-                          : $t('browsers.empty_description')
-                      }}
-                    </EmptyDescription>
-                  </EmptyHeader>
-                </Empty>
+                <EmptyState
+                  class="min-h-[200px]"
+                  :description="
+                    isFiltered
+                      ? $t('browsers.empty_filtered_desc')
+                      : $t('browsers.empty_description')
+                  "
+                  :title="
+                    isFiltered
+                      ? $t('browsers.empty_filtered_title')
+                      : $t('browsers.empty_title')
+                  "
+                />
               </template>
 
               <template #pagination>
@@ -1121,6 +1112,10 @@ function handleCellClick(
         "
       />
       <BrowserImportCsvDialog v-model:open="importOpen" />
+      <BrowserSettingsSheet
+        v-model:open="settingsOpen"
+        @saved="pushBellNotification('success', $t('browsers.settings_saved'))"
+      />
       <CookiesDialog v-model:open="cookiesOpen" :profile="cookiesTarget" />
       <BrowserDeleteDialog
         v-model:open="deleteOpen"

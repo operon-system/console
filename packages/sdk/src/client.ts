@@ -1,5 +1,4 @@
 import type {
-  AppSettings,
   AutoDetectBrowsersRequest,
   BatchDeleteBrowsersRequest,
   BatchDeleteBrowsersResponse,
@@ -8,6 +7,7 @@ import type {
   BrowserActivityListResponse,
   BrowserPresetItem,
   BrowserResponse,
+  BrowsersSettings,
   BulkUpdateTasksRequest,
   CiDeleteResponse,
   CiLogsApiResponse,
@@ -63,9 +63,9 @@ import type {
   TaskMutationCountResponse,
   TaskRecord,
   UnbindBrowserResponse,
-  UpdateAppSettingsRequest,
   UpdateBrowserRequest,
   UpdateBrowserResponse,
+  UpdateBrowsersSettingsRequest,
   UpdateWorkspaceRequest,
   WorkspaceListResponse,
   WorkspaceRecord,
@@ -497,6 +497,25 @@ export function createOperonClient(options: OperonClientOptions = {}) {
           { method: 'POST' },
         ),
 
+      settings: {
+        get: () =>
+          request<BrowsersSettings>('/api/v1/browsers/settings', {
+            method: 'GET',
+          }),
+
+        patch: (body: UpdateBrowsersSettingsRequest) =>
+          request<BrowsersSettings>('/api/v1/browsers/settings', {
+            body: JSON.stringify(body),
+            method: 'PATCH',
+          }),
+
+        update: (body: BrowsersSettings) =>
+          request<BrowsersSettings>('/api/v1/browsers/settings', {
+            body: JSON.stringify(body),
+            method: 'PUT',
+          }),
+      },
+
       updateExtensions: (id: string, extensions: string[]) =>
         request<BrowserResponse>(
           `/api/v1/browsers/${encodeURIComponent(id)}/extensions`,
@@ -680,23 +699,6 @@ export function createOperonClient(options: OperonClientOptions = {}) {
           `/api/v1/system/processes/${encodeURIComponent(runId)}/output?afterSeq=${afterSeq}`,
           { method: 'GET' },
         ),
-
-      settings: {
-        get: () =>
-          request<AppSettings>('/api/v1/system/settings', { method: 'GET' }),
-
-        patch: (body: UpdateAppSettingsRequest) =>
-          request<AppSettings>('/api/v1/system/settings', {
-            body: JSON.stringify(body),
-            method: 'PATCH',
-          }),
-
-        update: (body: AppSettings) =>
-          request<AppSettings>('/api/v1/system/settings', {
-            body: JSON.stringify(body),
-            method: 'PUT',
-          }),
-      },
 
       stopProcess: (runId: string) =>
         request<ProcessSummary>(

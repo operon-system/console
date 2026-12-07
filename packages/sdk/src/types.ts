@@ -14,10 +14,10 @@ export type SeedSummary = components['schemas']['SeedSummary'];
 export type ResetDbRequest = components['schemas']['ResetDbRequest'];
 export type ResetDbResponse = components['schemas']['ResetDbResponse'];
 
-// Settings
-export type AppSettings = components['schemas']['AppSettings'];
-export type UpdateAppSettingsRequest =
-  components['schemas']['UpdateAppSettingsRequest'];
+// Browsers Settings
+export type BrowsersSettings = components['schemas']['BrowsersSettings'];
+export type UpdateBrowsersSettingsRequest =
+  components['schemas']['UpdateBrowsersSettingsRequest'];
 export type BrowserSettings = components['schemas']['BrowserSettings'];
 export type UpdateBrowserSettingsRequest =
   components['schemas']['UpdateBrowserSettingsRequest'];
@@ -33,9 +33,6 @@ export type UpdateGridMatrixRequest =
 export type GridSettings = components['schemas']['GridSettings'];
 export type UpdateGridSettingsRequest =
   components['schemas']['UpdateGridSettingsRequest'];
-export type RunnerSettings = components['schemas']['RunnerSettings'];
-export type UpdateRunnerSettingsRequest =
-  components['schemas']['UpdateRunnerSettingsRequest'];
 
 // Secrets & Credentials
 export type SecretStoreStatus = components['schemas']['SecretStoreStatus'];
