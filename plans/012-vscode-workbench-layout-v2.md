@@ -232,7 +232,7 @@ Inside `packages/@core/ui-kit/vscode-layout/src/`:
    - Single isolated scroll container (`:id="ELEMENT_ID_LAYOUT_SCROLL"`, `flex-1 min-h-0 overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable]`) housing `<main :id="ELEMENT_ID_MAIN_CONTENT" class="relative flex min-h-full min-w-0 flex-col [contain:layout_style]">`.
 
 6. `components/statusbar-part.vue`:
-   - `24px` (`h-6`) bottom bar (`flex w-full shrink-0 items-center justify-between border-t border-border/60 bg-sidebar px-2 text-xs text-muted-foreground select-none [contain:layout_style]`).
+   - `28px` (`h-7`, driven by `--workbench-statusbar-height`) bottom bar (`flex w-full shrink-0 items-center justify-between border-t border-border/60 bg-sidebar px-2.5 text-xs text-muted-foreground select-none [contain:layout_style]`).
    - Renders sorted items from `useStatusBarItems('left')` and `useStatusBarItems('right')`:
      - Uses `<Button variant="ghost" size="xs">` (`h-6`) + `<Tooltip>` (`<TooltipTrigger as-child>` + `<TooltipContent>` without manual `z-*`).
      - Renders `<Spinner data-icon="inline-start" />` when `item.spinning`, `<component :is="item.icon" data-icon="inline-start" />` (never attach `size-*` to the icon), item `text`, `<Badge variant="secondary">` when `item.badgeCount > 0`, semantic `tone` text classes (`text-warning`, `text-destructive`, `text-success`), or custom `item.component`, separated cleanly by `<Separator orientation="vertical" />` if grouped, plus optional `#left` / `#right` slots.

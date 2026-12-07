@@ -218,7 +218,7 @@ onUnmounted(() => {
     <div
       data-layout-region="workbench-shell"
       :style="cssVars"
-      class="relative grid h-full min-h-0 w-full grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-sidebar text-foreground"
+      class="relative grid h-full min-h-0 w-full grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-sidebar text-foreground"
     >
       <template v-if="workbench.contextKeys.value.titlebarVisible">
         <slot name="titlebar"></slot>

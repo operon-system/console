@@ -295,6 +295,7 @@
     "daemonChecking": "Checking…",
     "daemonHealthy": "Connected",
     "daemonOffline": "Offline",
+    "recheckDaemon": "Check again",
     "retryCheck": "Retry",
     "installTitle": "Install Operon",
     "installDesc": "Run this command in your terminal to install Operon:",

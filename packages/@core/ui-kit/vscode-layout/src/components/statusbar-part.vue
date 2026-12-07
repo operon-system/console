@@ -73,7 +73,7 @@ function handleItemClick(item: StatusBarItem) {
   <TooltipProvider :delay-duration="0">
     <footer
       data-layout-region="workbench-statusbar"
-      class="flex h-7 w-full shrink-0 items-center justify-between border-t border-border/60 bg-sidebar px-2.5 text-xs text-muted-foreground select-none [contain:layout_style]"
+      class="flex h-[var(--workbench-statusbar-height,1.75rem)] w-full shrink-0 items-center justify-between border-t border-border/60 bg-sidebar px-2.5 text-xs text-muted-foreground select-none [contain:layout_style]"
     >
       <div
         v-for="side in sides"
@@ -99,7 +99,7 @@ function handleItemClick(item: StatusBarItem) {
                 :aria-label="
                   item.ariaLabel ?? item.text ?? item.tooltip ?? item.id
                 "
-                :class="cn('px-2 font-normal', getToneClass(item.tone))"
+                :class="cn('min-w-0 shrink px-2 font-normal', getToneClass(item.tone))"
                 @click="handleItemClick(item)"
               >
                 <Spinner v-if="item.spinning" data-icon="inline-start" />
@@ -108,7 +108,7 @@ function handleItemClick(item: StatusBarItem) {
                   v-else-if="item.icon"
                   data-icon="inline-start"
                 />
-                <span v-if="item.text" class="truncate">{{ item.text }}</span>
+                <span v-if="item.text" class="min-w-0 truncate">{{ item.text }}</span>
                 <Badge
                   v-if="item.badgeCount !== undefined && item.badgeCount > 0"
                   variant="secondary"

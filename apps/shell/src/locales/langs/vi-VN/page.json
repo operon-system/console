@@ -295,6 +295,7 @@
     "daemonChecking": "Đang kiểm tra…",
     "daemonHealthy": "Đã kết nối",
     "daemonOffline": "Ngoại tuyến",
+    "recheckDaemon": "Kiểm tra lại",
     "retryCheck": "Thử lại",
     "installTitle": "Cài đặt Operon",
     "installDesc": "Chạy lệnh sau trong terminal để cài đặt Operon:",

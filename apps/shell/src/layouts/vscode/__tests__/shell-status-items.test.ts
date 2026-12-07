@@ -65,10 +65,7 @@ describe('useShellStatusItems', () => {
       useShellStatusItems();
     });
 
-    expect(left.value.map((item) => item.id)).toEqual([
-      'daemon-status',
-      'background-tasks',
-    ]);
+    expect(left.value.map((item) => item.id)).toEqual(['daemon-status']);
     expect(right.value.map((item) => item.id)).toEqual([
       'app-version',
       'active-workspace',
@@ -84,13 +81,25 @@ describe('useShellStatusItems', () => {
     version.value = '';
     await nextTick();
 
+    expect(left.value.map((item) => item.id)).toEqual([
+      'daemon-status',
+      'background-tasks',
+    ]);
     expect(left.value[0]?.tone).toBe('success');
     expect(left.value[1]?.badgeCount).toBe(3);
     expect(left.value[1]?.tone).toBe('info');
     expect(right.value.map((item) => item.id)).toEqual(['active-workspace']);
 
     left.value[0]?.onClick?.();
+    expect(checkNow).toHaveBeenCalledTimes(1);
+    expect(openDrawer).not.toHaveBeenCalled();
+
+    left.value[1]?.onClick?.();
     expect(openDrawer).toHaveBeenCalledTimes(1);
+
+    totalActiveCount.value = 0;
+    await nextTick();
+    expect(left.value.map((item) => item.id)).toEqual(['daemon-status']);
 
     scope.stop();
     expect(left.value).toEqual([]);

@@ -39,14 +39,11 @@ export function useShellStatusItems(): void {
 
     return {
       alignment: 'left',
+      ariaLabel: `${$t('page.overview.daemonStatus')}: ${text} — ${$t('page.overview.recheckDaemon')}`,
       icon: Activity,
       id: 'daemon-status',
       onClick: () => {
-        if (status === 'offline') {
-          void daemon.checkNow(true);
-          return;
-        }
-        backgroundTasks.openDrawer();
+        void daemon.checkNow(true);
       },
       priority: 200,
       spinning: status === 'checking',
@@ -60,8 +57,13 @@ export function useShellStatusItems(): void {
     const running = backgroundTasks.runningCount.value;
     const total = backgroundTasks.totalActiveCount.value;
 
+    if (total === 0) {
+      return null;
+    }
+
     return {
       alignment: 'left',
+      ariaLabel: `${$t('page.backgroundTasks.title')} (${total})`,
       badgeCount: total,
       icon: ListTodo,
       id: 'background-tasks',
@@ -80,6 +82,7 @@ export function useShellStatusItems(): void {
 
     return {
       alignment: 'right',
+      ariaLabel: `${$t('page.workspace.title')}: ${name}`,
       icon: Building2,
       id: 'active-workspace',
       onClick: () => {
