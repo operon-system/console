@@ -39,6 +39,7 @@ export interface BrowserSseEvent {
   targetId?: string;
   timestamp: string;
   type: string;
+  workspaceId?: string;
 }
 
 const MAX_SSE_EVENTS = 100;
@@ -439,7 +440,8 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
 
   const autoDetectMutation = useMutation(
     {
-      mutationFn: () => api.autoDetect(),
+      mutationFn: () =>
+        api.autoDetect({ workspaceId: activeWorkspaceId.value }),
       onSuccess: async () => {
         await fetchBrowsers(true);
       },
@@ -512,6 +514,24 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
   function clearLiveEvents() {
     liveEvents.value = [];
   }
+
+  function resolveProfileWorkspaceId(id?: string): string | undefined {
+    if (!id) return undefined;
+    return items.value.find((b) => b.id === id)?.workspaceId;
+  }
+
+  const scopedLiveEvents = computed<BrowserSseEvent[]>(() => {
+    if (scopeMode.value === 'all') {
+      return liveEvents.value;
+    }
+    return liveEvents.value.filter(
+      (evt) =>
+        evt.category === 'driver' ||
+        evt.type === 'workspace_switched' ||
+        !evt.workspaceId ||
+        evt.workspaceId === activeWorkspaceId.value,
+    );
+  });
 
   function resolveProfileLabel(id?: string): string {
     if (!id) return 'daemon';
@@ -657,6 +677,10 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
           });
           void driversStore.fetchDrivers().catch(() => {});
         } else if (data?.type === 'browser_online') {
+          const targetWs =
+            typeof data.workspaceId === 'string'
+              ? data.workspaceId
+              : resolveProfileWorkspaceId(data.id);
           patchOnlineStateFromSse(data);
           const label = resolveProfileLabel(data.id);
           const portSuffix = data.debuggingPort
@@ -672,9 +696,14 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
             severity: 'success',
             targetId: data.id,
             type: 'browser_online',
+            workspaceId: targetWs,
           });
           scheduleSilentRefresh();
         } else if (data?.type === 'browser_offline') {
+          const targetWs =
+            typeof data.workspaceId === 'string'
+              ? data.workspaceId
+              : resolveProfileWorkspaceId(data.id);
           patchOnlineStateFromSse(data);
           const label = data.all
             ? $t('browsers.sse_all_sessions')
@@ -686,6 +715,7 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
             severity: 'warning',
             targetId: data.id,
             type: 'browser_offline',
+            workspaceId: targetWs,
           });
           scheduleSilentRefresh();
         } else if (
@@ -708,6 +738,10 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
             });
             void proxiesStore.fetchProxies().catch(() => {});
           }
+          const targetWs =
+            typeof data.workspaceId === 'string'
+              ? data.workspaceId
+              : resolveProfileWorkspaceId(data.id);
           recordLiveEvent({
             action: data.action ? String(data.action) : undefined,
             category: data.type === 'browser_changed' ? 'session' : 'system',
@@ -715,6 +749,7 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
             severity: 'info',
             targetId: data.id,
             type: String(data.type),
+            workspaceId: targetWs,
           });
           scheduleSilentRefresh();
           if (data.type === 'settings_updated') {
@@ -801,6 +836,7 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
       removeMutation.mutateAsync({ force, id, permanent }),
     restoreProfile,
     scopeMode,
+    scopedLiveEvents,
     sseStatus,
     stats,
     stopProfile: (id: string, force = false) =>

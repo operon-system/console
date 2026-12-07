@@ -203,7 +203,8 @@
     "cannot_delete_last": "At least one active workspace must remain",
     "running_browsers_block": "Before you delete this workspace, stop {count} running browser session(s).",
     "delete_failed": "Failed to delete workspace",
-    "delete_success": "Deleted workspace: {name}"
+    "delete_success": "Deleted workspace: {name}",
+    "daemon_required": "Start the local Operon daemon to manage workspaces."
   },
   "app": {
     "menu_operon": "Operon",

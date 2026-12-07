@@ -48,19 +48,24 @@ export function createOperonClientTools(kernel: KernelContext) {
 
   const listBrowserProfilesDef = toolDefinition({
     description:
-      'List managed anti-detect browser profiles from the local daemon.',
+      'List managed anti-detect browser profiles in the active workspace from the local daemon.',
     inputSchema: emptySchema,
     name: 'list_browser_profiles',
   });
 
   const listBrowserProfiles = listBrowserProfilesDef.client(async () => {
-    const items =
-      await kernel.api.localDaemonFetch<Array<Record<string, unknown>>>(
-        '/api/v1/browsers',
-      );
+    const workspaceId = kernel.workspace.activeId || 'local-default';
+    const qs = new URLSearchParams({
+      scope: 'workspace',
+      workspaceId,
+    }).toString();
+    const items = await kernel.api.localDaemonFetch<
+      Array<Record<string, unknown>>
+    >(`/api/v1/browsers?${qs}`);
     return {
       count: Array.isArray(items) ? items.length : 0,
       profiles: Array.isArray(items) ? items.slice(0, 20) : [],
+      workspaceId,
     };
   });
 
@@ -103,19 +108,22 @@ export function createOperonClientTools(kernel: KernelContext) {
   });
 
   const listTasksDef = toolDefinition({
-    description: 'Fetch tasks and browser assignments from the local daemon.',
+    description:
+      'Fetch tasks and browser assignments for the active workspace from the local daemon.',
     inputSchema: emptySchema,
     name: 'list_tasks',
   });
 
   const listTasks = listTasksDef.client(async () => {
-    const tasks =
-      await kernel.api.localDaemonFetch<Array<Record<string, unknown>>>(
-        '/api/v1/tasks',
-      );
+    const workspaceId = kernel.workspace.activeId || 'local-default';
+    const qs = new URLSearchParams({ workspaceId }).toString();
+    const tasks = await kernel.api.localDaemonFetch<
+      Array<Record<string, unknown>>
+    >(`/api/v1/tasks?${qs}`);
     return {
       count: Array.isArray(tasks) ? tasks.length : 0,
       tasks: Array.isArray(tasks) ? tasks.slice(0, 20) : [],
+      workspaceId,
     };
   });
 

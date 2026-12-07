@@ -240,6 +240,23 @@ watch(activePanel, (panel) => {
   }
 });
 
+watch(
+  () => store.activeWorkspaceId,
+  () => {
+    detailOpen.value = false;
+    formOpen.value = false;
+    formTarget.value = null;
+    cookiesOpen.value = false;
+    cookiesTarget.value = null;
+    deleteOpen.value = false;
+    deleteTargets.value = [];
+    clearSelectionFn?.();
+    if (daemon.isHealthy.value && activePanel.value === 'trash') {
+      void store.fetchTrash().catch(() => {});
+    }
+  },
+);
+
 function openCreateModal() {
   formTarget.value = null;
   formOpen.value = true;
@@ -1064,7 +1081,7 @@ function handleCellClick(
         "
       >
         <SseMissionPanel
-          :events="store.liveEvents"
+          :events="store.scopedLiveEvents"
           :is-mutating="(id) => store.isMutating(id)"
           :last-event-at="store.lastEventAt"
           :running-profiles="runningProfiles"

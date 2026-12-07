@@ -3,25 +3,24 @@ import type { Workspace, WorkspaceStatus } from '#/api/core/workspace';
 import { computed, ref } from 'vue';
 
 import { WORKSPACE_STATUS } from '@operon/constants';
-import { createKernelDaemonClient } from '@operon/kernel';
+import { KernelApiError, subscribeDaemonEvents } from '@operon/kernel';
 
 import { defineStore } from 'pinia';
 
-import {
-  createWorkspace as createWorkspaceRecord,
-  deleteWorkspace as deleteWorkspaceRecord,
-  getActiveWorkspaceId,
-  listWorkspaces,
-  LOCAL_DEFAULT_WORKSPACE_ID,
-  setActiveWorkspaceId,
-  updateWorkspace as updateWorkspaceRecord,
-} from '#/api/core/workspace';
-import { localDaemonFetch } from '#/kernel/local-daemon-fetch';
+import * as workspaceApi from '#/api/core/workspace';
 import { $t } from '#/locales';
 import { useNotificationStore } from '#/store/notification';
 import { captureError, setBugsinkTag } from '#/utils/bugsink';
 
-export { LOCAL_DEFAULT_WORKSPACE_ID };
+export const LOCAL_DEFAULT_WORKSPACE_ID = 'local-default';
+
+function readOptionalApiFn<T>(key: string): null | T {
+  if (!Object.hasOwn(workspaceApi, key)) {
+    return null;
+  }
+  const fn = (workspaceApi as Record<string, unknown>)[key];
+  return typeof fn === 'function' ? (fn as T) : null;
+}
 
 export interface WorkspacePatchInput {
   name?: string;
@@ -40,18 +39,26 @@ export function normalizeSlug(raw: string): string {
     .replaceAll(/^-+|-+$/g, '');
 }
 
-function createSilentDaemonClient() {
-  return createKernelDaemonClient({
-    daemonPort: 8765,
-    localDaemonFetch: (endpoint, options) =>
-      localDaemonFetch(endpoint, { ...options, silent: true }),
-  });
+function formatWorkspaceError(error: unknown, fallback: string): Error {
+  if (error instanceof KernelApiError && error.status === 0) {
+    return new Error($t('page.workspace.daemon_required'));
+  }
+  if (error instanceof Error) {
+    return error;
+  }
+  return new Error(fallback);
 }
 
 export const useWorkspaceStore = defineStore('workspace', () => {
   const workspaces = ref<Workspace[]>([]);
-  const activeWorkspaceId = ref<string>(getActiveWorkspaceId());
+  const activeWorkspaceId = ref<string>(
+    workspaceApi.getActiveWorkspaceId() || LOCAL_DEFAULT_WORKSPACE_ID,
+  );
   const isLoading = ref<boolean>(false);
+  const isOfflineFallback = ref<boolean>(false);
+
+  let stopDaemonSse: (() => void) | null = null;
+  let switchSeq = 0;
 
   const activeWorkspace = computed<null | Workspace>(() => {
     if (workspaces.value.length === 0) return null;
@@ -61,6 +68,24 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       null
     );
   });
+
+  function emitWorkspaceChanged(id: string, target?: Workspace) {
+    setBugsinkTag('workspace_id', id);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent('opn:workspace-changed', {
+          detail: { workspace: target, workspaceId: id },
+        }),
+      );
+    }
+  }
+
+  function applyLocalActiveWorkspace(id: string) {
+    activeWorkspaceId.value = id;
+    workspaceApi.setActiveWorkspaceId(id);
+    const target = workspaces.value.find((t) => t.id === id);
+    emitWorkspaceChanged(id, target);
+  }
 
   function ensureValidActiveWorkspace() {
     const currentActiveExists = workspaces.value.some(
@@ -73,8 +98,8 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         workspaces.value.find((t) => t.status === WORKSPACE_STATUS.ACTIVE) ||
         workspaces.value[0];
       if (fallback?.id) {
-        activeWorkspaceId.value = fallback.id;
-        setActiveWorkspaceId(fallback.id);
+        applyLocalActiveWorkspace(fallback.id);
+        return;
       }
     }
     if (activeWorkspaceId.value) {
@@ -83,13 +108,34 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   }
 
   async function fetchWorkspaces(force = false) {
-    if (workspaces.value.length > 0 && !force) {
+    if (workspaces.value.length > 0 && !force && !isOfflineFallback.value) {
       return workspaces.value;
     }
     try {
       isLoading.value = true;
-      const list = await listWorkspaces();
-      workspaces.value = Array.isArray(list) ? list : [];
+      const prevActiveId = activeWorkspaceId.value;
+      const syncFn = readOptionalApiFn<
+        typeof workspaceApi.syncWorkspacesWithDaemon
+      >('syncWorkspacesWithDaemon');
+      if (syncFn) {
+        const synced = await syncFn();
+        workspaces.value = Array.isArray(synced.items) ? synced.items : [];
+        isOfflineFallback.value = Boolean(synced.offline);
+        if (synced.activeWorkspaceId) {
+          activeWorkspaceId.value = synced.activeWorkspaceId;
+          workspaceApi.setActiveWorkspaceId(synced.activeWorkspaceId);
+          if (synced.activeWorkspaceId !== prevActiveId) {
+            emitWorkspaceChanged(
+              synced.activeWorkspaceId,
+              workspaces.value.find((t) => t.id === synced.activeWorkspaceId),
+            );
+          }
+        }
+      } else {
+        const list = await workspaceApi.listWorkspaces();
+        workspaces.value = Array.isArray(list) ? list : [];
+        isOfflineFallback.value = false;
+      }
       ensureValidActiveWorkspace();
       return workspaces.value;
     } catch (error) {
@@ -113,9 +159,8 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       return;
     }
 
-    activeWorkspaceId.value = id;
-    setActiveWorkspaceId(id);
-    setBugsinkTag('workspace_id', id);
+    const previousId = activeWorkspaceId.value;
+    applyLocalActiveWorkspace(id);
 
     if (notify && target) {
       void useNotificationStore().push({
@@ -126,12 +171,57 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       });
     }
 
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(
-        new CustomEvent('opn:workspace-changed', {
-          detail: { workspace: target, workspaceId: id },
-        }),
-      );
+    const switchFn = readOptionalApiFn<
+      typeof workspaceApi.switchWorkspaceRemote
+    >('switchWorkspaceRemote');
+    if (switchFn) {
+      const seq = ++switchSeq;
+      void switchFn(id).catch((error) => {
+        if (seq !== switchSeq) return;
+        applyLocalActiveWorkspace(previousId);
+        void useNotificationStore().push({
+          channels: ['in-app', 'toast'],
+          severity: 'error',
+          title: formatWorkspaceError(error, $t('page.workspace.fetch_failed'))
+            .message,
+        });
+      });
+    }
+  }
+
+  async function applyRemoteWorkspaceSwitch(id: string) {
+    if (!id) return;
+    if (!workspaces.value.some((w) => w.id === id)) {
+      await fetchWorkspaces(true);
+    }
+    if (activeWorkspaceId.value !== id) {
+      applyLocalActiveWorkspace(id);
+    }
+  }
+
+  function bindDaemonSync(daemonPort = 8765) {
+    if (stopDaemonSse || typeof fetch === 'undefined') return;
+    stopDaemonSse = subscribeDaemonEvents(daemonPort, {
+      onEvent: (event) => {
+        if (
+          event.type === 'workspace_switched' &&
+          typeof event.workspaceId === 'string'
+        ) {
+          void applyRemoteWorkspaceSwitch(event.workspaceId);
+        } else if (event.type === 'workspace_changed') {
+          void fetchWorkspaces(true);
+        }
+      },
+      onOpen: () => {
+        void fetchWorkspaces(true);
+      },
+    });
+  }
+
+  function unbindDaemonSync() {
+    if (stopDaemonSse) {
+      stopDaemonSse();
+      stopDaemonSse = null;
     }
   }
 
@@ -155,16 +245,22 @@ export const useWorkspaceStore = defineStore('workspace', () => {
 
     try {
       isLoading.value = true;
-      const created = await createWorkspaceRecord({
+      const created = await workspaceApi.createWorkspace({
         name: trimmedName,
         plan: data.plan || 'local',
         slug: cleanSlug,
       });
       if (created?.id) {
-        workspaces.value = [created, ...workspaces.value];
+        workspaces.value = [
+          created,
+          ...workspaces.value.filter((t) => t.id !== created.id),
+        ];
+        isOfflineFallback.value = false;
         setWorkspace(created.id, false);
       }
       return created;
+    } catch (error) {
+      throw formatWorkspaceError(error, $t('page.workspace.create_failed'));
     } finally {
       isLoading.value = false;
     }
@@ -193,7 +289,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
 
     try {
       isLoading.value = true;
-      const updated = await updateWorkspaceRecord(
+      const updated = await workspaceApi.updateWorkspace(
         id,
         {
           metadata: existing.metadata,
@@ -214,6 +310,8 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         ensureValidActiveWorkspace();
       }
       return updated;
+    } catch (error) {
+      throw formatWorkspaceError(error, $t('page.workspace.update_failed'));
     } finally {
       isLoading.value = false;
     }
@@ -233,34 +331,14 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       throw new Error($t('page.workspace.cannot_delete_last'));
     }
 
-    let ownedBrowserIds: string[] = [];
-    let runningCount = 0;
-    if (typeof fetch !== 'undefined') {
-      try {
-        const rows = await createSilentDaemonClient().browsers.list({
-          scope: 'workspace',
-          workspaceId: id,
-        });
-        if (Array.isArray(rows)) {
-          runningCount = rows.filter((b) => b.isOnline).length;
-          ownedBrowserIds = rows.map((b) => b.id).filter(Boolean);
-        }
-      } catch {
-        // Daemon may be offline in web-only mode; ignore unreachable probe
-      }
-    }
-
-    if (runningCount > 0) {
-      throw new Error(
-        $t('page.workspace.running_browsers_block', {
-          count: runningCount,
-        }),
-      );
-    }
-
+    let deletedResponse: Awaited<
+      ReturnType<typeof workspaceApi.deleteWorkspace>
+    >;
     try {
       isLoading.value = true;
-      await deleteWorkspaceRecord(id);
+      deletedResponse = await workspaceApi.deleteWorkspace(id);
+    } catch (error) {
+      throw formatWorkspaceError(error, $t('page.workspace.delete_failed'));
     } finally {
       isLoading.value = false;
     }
@@ -268,29 +346,29 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     const next = workspaces.value.filter((t) => t.id !== id);
     workspaces.value = next;
 
+    const nextActiveFromDaemon =
+      deletedResponse &&
+      typeof deletedResponse === 'object' &&
+      'activeWorkspaceId' in deletedResponse
+        ? deletedResponse.activeWorkspaceId
+        : '';
+
     if (activeWorkspaceId.value === id) {
       const fallback =
-        next.find((t) => t.status === WORKSPACE_STATUS.ACTIVE) || next[0];
+        next.find((t) => t.id === nextActiveFromDaemon) ||
+        next.find((t) => t.status === WORKSPACE_STATUS.ACTIVE) ||
+        next[0];
       if (fallback) {
-        setWorkspace(fallback.id, false);
-      }
-    }
-
-    if (ownedBrowserIds.length > 0 && typeof fetch !== 'undefined') {
-      try {
-        await createSilentDaemonClient().browsers.batchDelete({
-          force: false,
-          ids: ownedBrowserIds,
-        });
-      } catch {
-        // Non-blocking if daemon went offline mid-request
+        applyLocalActiveWorkspace(fallback.id);
       }
     }
   }
 
   function $reset() {
+    unbindDaemonSync();
     workspaces.value = [];
     activeWorkspaceId.value = '';
+    isOfflineFallback.value = false;
     setBugsinkTag('workspace_id', null);
     isLoading.value = false;
   }
@@ -299,11 +377,15 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     $reset,
     activeWorkspace,
     activeWorkspaceId,
+    applyRemoteWorkspaceSwitch,
+    bindDaemonSync,
     createWorkspace,
     deleteWorkspace,
     fetchWorkspaces,
     isLoading,
+    isOfflineFallback,
     setWorkspace,
+    unbindDaemonSync,
     updateWorkspace,
     workspaces,
   };

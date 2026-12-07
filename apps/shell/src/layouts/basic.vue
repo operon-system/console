@@ -1,11 +1,12 @@
 <script lang="ts" setup>
 import type { NotificationItem } from '@operon/layouts';
 
-import { computed, watch } from 'vue';
+import { computed, onMounted, onUnmounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { useWatermark } from '@operon/hooks';
 import { BookOpenText, SvgGithubIcon } from '@operon/icons';
+import { useDaemonHeartbeat } from '@operon/kernel';
 import {
   BasicLayout,
   LockScreen,
@@ -22,17 +23,37 @@ import DaemonStatusPill from '#/components/common/daemon-status-pill.vue';
 import ShellToolDialogs from '#/components/common/shell-tool-dialogs.vue';
 import WorkspaceSelector from '#/components/common/workspace-selector.vue';
 import { $t } from '#/locales';
-import { useAuthStore, useNotificationStore } from '#/store';
+import { useAuthStore, useNotificationStore, useWorkspaceStore } from '#/store';
 
 const router = useRouter();
 const userStore = useUserStore();
 const authStore = useAuthStore();
 const notificationStore = useNotificationStore();
+const workspaceStore = useWorkspaceStore();
+const daemon = useDaemonHeartbeat({ autoStart: false });
 const { destroyWatermark, updateWatermark } = useWatermark();
 const { isDark } = usePreferences();
 
 const notifications = computed(() => notificationStore.items);
 const showDot = computed(() => notificationStore.hasUnread);
+
+onMounted(() => {
+  workspaceStore.bindDaemonSync();
+  void workspaceStore.fetchWorkspaces(daemon.isHealthy.value);
+});
+
+watch(
+  () => daemon.isHealthy.value,
+  (healthy) => {
+    if (healthy) {
+      void workspaceStore.fetchWorkspaces(true);
+    }
+  },
+);
+
+onUnmounted(() => {
+  workspaceStore.unbindDaemonSync();
+});
 
 const menus = computed(() => [
   {

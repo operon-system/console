@@ -2,11 +2,14 @@
 import type { NotificationItem } from '@operon/layouts';
 import type { MenuRecordRaw } from '@operon/types';
 
-import { computed, onUnmounted } from 'vue';
+import { computed, onMounted, onUnmounted, watch } from 'vue';
 import { RouterView, useRoute, useRouter } from 'vue-router';
 
 import { ELEMENT_ID_LAYOUT_SCROLL } from '@operon/constants';
-import { registerSecondarySidebarHost } from '@operon/kernel';
+import {
+  registerSecondarySidebarHost,
+  useDaemonHeartbeat,
+} from '@operon/kernel';
 import {
   CheckUpdates,
   GlobalSearch,
@@ -38,7 +41,7 @@ import ShellToolDialogs from '#/components/common/shell-tool-dialogs.vue';
 import { useAppUpdater } from '#/composables/use-app-updater';
 import WindowControls from '#/layouts/widgets/window-controls.vue';
 import { $t } from '#/locales';
-import { useAuthStore, useNotificationStore } from '#/store';
+import { useAuthStore, useNotificationStore, useWorkspaceStore } from '#/store';
 
 import AuxiliaryActivityPanel from './auxiliary-activity-panel.vue';
 import CommandCenter from './command-center.vue';
@@ -55,6 +58,8 @@ const accessStore = useAccessStore();
 const userStore = useUserStore();
 const authStore = useAuthStore();
 const notificationStore = useNotificationStore();
+const workspaceStore = useWorkspaceStore();
+const daemon = useDaemonHeartbeat({ autoStart: false });
 const { isDark, isMobile } = usePreferences();
 const { installUpdate, isUpdating, updateAvailable } = useAppUpdater();
 
@@ -91,8 +96,23 @@ const unregisterSecondarySidebar = registerSecondarySidebarHost({
   },
 });
 
+onMounted(() => {
+  workspaceStore.bindDaemonSync();
+  void workspaceStore.fetchWorkspaces(daemon.isHealthy.value);
+});
+
+watch(
+  () => daemon.isHealthy.value,
+  (healthy) => {
+    if (healthy) {
+      void workspaceStore.fetchWorkspaces(true);
+    }
+  },
+);
+
 onUnmounted(() => {
   unregisterSecondarySidebar();
+  workspaceStore.unbindDaemonSync();
 });
 
 useShellStatusItems();
@@ -272,7 +292,7 @@ async function handleInstallUpdate() {
                 type="button"
                 variant="ghost"
                 size="icon-xs"
-                class="relative text-muted-foreground hover:text-foreground"
+                class="relative size-7 text-muted-foreground hover:text-foreground"
                 :title="
                   notificationStore.doNotDisturb
                     ? $t('ui.widgets.doNotDisturb')
@@ -280,11 +300,11 @@ async function handleInstallUpdate() {
                 "
                 :aria-label="$t('ui.widgets.notifications')"
               >
-                <BellOff v-if="notificationStore.doNotDisturb" />
-                <Bell v-else />
+                <BellOff v-if="notificationStore.doNotDisturb" class="size-4" />
+                <Bell v-else class="size-4" />
                 <span
                   v-if="showDot && !notificationStore.doNotDisturb"
-                  class="absolute top-1 right-1 size-1.5 rounded-full bg-primary"
+                  class="ring-sidebar absolute top-0 right-0 size-1.5 rounded-full bg-primary ring-2"
                   aria-hidden="true"
                 ></span>
               </Button>

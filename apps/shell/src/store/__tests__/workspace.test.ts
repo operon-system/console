@@ -45,10 +45,21 @@ vi.mock('#/api/core/workspace', () => ({
     status: 'active',
     updated_at: new Date().toISOString(),
   })),
-  deleteWorkspace: vi.fn(async () => {}),
+  deleteWorkspace: vi.fn(async () => ({
+    activeWorkspaceId: 'local-default',
+    deletedBrowsers: [],
+    deletedId: 'temp',
+    success: true,
+  })),
   getActiveWorkspaceId: vi.fn().mockReturnValue('local-default'),
   listWorkspaces: vi.fn(async () => [...mockWorkspacesState.list]),
   setActiveWorkspaceId: vi.fn(),
+  switchWorkspaceRemote: vi.fn(async () => null),
+  syncWorkspacesWithDaemon: vi.fn(async () => ({
+    activeWorkspaceId: 'local-default',
+    items: [...mockWorkspacesState.list],
+    offline: false,
+  })),
   updateWorkspace: vi.fn(async (id: string, data: any, existing: any) => ({
     ...existing,
     ...data,
@@ -140,7 +151,7 @@ describe('useWorkspaceStore Pinia store offline-first suite', () => {
     expect(store.activeWorkspaceId).toBe('local-default');
   });
 
-  it('blocks workspace deletion when daemon reports running browsers and cascades offline cleanup', async () => {
+  it('propagates daemon conflict when deleting workspace with running browsers and handles remote SSE switch', async () => {
     const store = useWorkspaceStore();
     await store.fetchWorkspaces();
     const created = await store.createWorkspace({
@@ -148,30 +159,41 @@ describe('useWorkspaceStore Pinia store offline-first suite', () => {
       slug: 'temp-workspace',
     });
 
-    const fetchMock = vi.spyOn(globalThis, 'fetch');
-    fetchMock.mockResolvedValueOnce({
-      json: async () => [{ id: 'prf_running', isOnline: true }],
-      ok: true,
-    } as Response);
+    const workspaceApi = await import('#/api/core/workspace');
+    vi.mocked(workspaceApi.deleteWorkspace).mockRejectedValueOnce(
+      new Error(
+        'Stop 1 running browser session(s) before deleting this workspace',
+      ),
+    );
 
     await expect(store.deleteWorkspace(created.id)).rejects.toThrow(
-      'page.workspace.running_browsers_block',
+      'Stop 1 running browser session(s) before deleting this workspace',
     );
 
-    fetchMock.mockResolvedValueOnce({
-      json: async () => [{ id: 'prf_offline', isOnline: false }],
-      ok: true,
-    } as Response);
-    fetchMock.mockResolvedValueOnce({ ok: true } as Response);
+    vi.mocked(workspaceApi.deleteWorkspace).mockResolvedValueOnce({
+      activeWorkspaceId: 'local-default',
+      deletedBrowsers: ['prf_offline'],
+      deletedId: created.id,
+      success: true,
+    });
 
     await store.deleteWorkspace(created.id);
-    expect(fetchMock).toHaveBeenCalledWith(
-      'http://127.0.0.1:8765/api/v1/browsers/batch/delete',
-      expect.objectContaining({
-        body: JSON.stringify({ force: false, ids: ['prf_offline'] }),
-        method: 'POST',
-      }),
-    );
-    fetchMock.mockRestore();
+    expect(store.activeWorkspaceId).toBe('local-default');
+    expect(store.workspaces.some((w) => w.id === created.id)).toBe(false);
+
+    vi.mocked(workspaceApi.switchWorkspaceRemote).mockClear();
+    store.workspaces.push({
+      avatar_url: null,
+      created_at: '',
+      created_by: 'local',
+      id: 'local-remote',
+      name: 'Remote Workspace',
+      slug: 'remote',
+      status: 'active',
+      updated_at: '',
+    });
+    await store.applyRemoteWorkspaceSwitch('local-remote');
+    expect(store.activeWorkspaceId).toBe('local-remote');
+    expect(workspaceApi.switchWorkspaceRemote).not.toHaveBeenCalled();
   });
 });

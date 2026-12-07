@@ -25,7 +25,7 @@ function createMockKernel(): KernelContext {
             memoryTotal: 16 * 1024 ** 3,
           };
         }
-        if (endpoint === '/api/v1/browsers') {
+        if (endpoint.startsWith('/api/v1/browsers')) {
           return [{ id: 'prf_1', name: 'Ops Alpha', status: 'idle' }];
         }
         return {};
@@ -92,6 +92,13 @@ describe('@operon/chat TanStack AI engine', () => {
     expect(res.online).toBe(true);
     expect(res.port).toBe(8765);
     expect(res.metrics.activeRunners).toBe(2);
+
+    const browsersTool = tools.find((t) => t.name === 'list_browser_profiles');
+    const brRes = (await browsersTool?.execute?.({})) as Record<string, any>;
+    expect(brRes.workspaceId).toBe('local-default');
+    expect(kernel.api.localDaemonFetch).toHaveBeenCalledWith(
+      '/api/v1/browsers?scope=workspace&workspaceId=local-default',
+    );
   });
 
   it('streams AG-UI reasoning, tool-call, and subagent events cleanly', async () => {

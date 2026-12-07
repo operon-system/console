@@ -191,6 +191,13 @@ onMounted(() => {
   void store.fetchTrash().catch(() => {});
 });
 
+watch(
+  () => store.activeWorkspaceId,
+  () => {
+    void store.fetchTrash().catch(() => {});
+  },
+);
+
 async function handleRestore(id: string, name: string) {
   await execute(() => store.restoreProfile(id), {
     errorFallback: $t('browsers.browser_action_failed'),

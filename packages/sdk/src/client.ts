@@ -1,5 +1,6 @@
 import type {
   AppSettings,
+  AutoDetectBrowsersRequest,
   BatchDeleteBrowsersRequest,
   BatchDeleteBrowsersResponse,
   BatchImportProxiesRequest,
@@ -19,8 +20,10 @@ import type {
   CreateBrowserResponse,
   CreateProxyRequest,
   CreateTaskRequest,
+  CreateWorkspaceRequest,
   CredentialList,
   DeleteBrowserResponse,
+  DeleteWorkspaceResponse,
   DriverActionResponse,
   ExportCookiesResponse,
   HealthResponse,
@@ -32,6 +35,7 @@ import type {
   ListDriversResponse,
   ListProxiesQuery,
   ListTrashBrowsersQuery,
+  MigrateWorkspacesRequest,
   MoveBrowserRequest,
   PatchBrowserRequest,
   PatchProxyRequest,
@@ -53,6 +57,7 @@ import type {
   StartBrowserSessionRequest,
   StartBrowserSessionResponse,
   StopBrowserResponse,
+  SwitchWorkspaceResponse,
   SystemMetricsResponse,
   SystemResponse,
   TaskMutationCountResponse,
@@ -61,6 +66,9 @@ import type {
   UpdateAppSettingsRequest,
   UpdateBrowserRequest,
   UpdateBrowserResponse,
+  UpdateWorkspaceRequest,
+  WorkspaceListResponse,
+  WorkspaceRecord,
 } from './types';
 
 export const DEFAULT_DAEMON_URL = 'http://127.0.0.1:8765';
@@ -280,8 +288,9 @@ export function createOperonClient(options: OperonClientOptions = {}) {
       request<HealthResponse>('/api/v1/health', { method: 'GET', signal }),
 
     browsers: {
-      autoDetect: () =>
+      autoDetect: (body?: AutoDetectBrowsersRequest) =>
         request<BrowserResponse[]>('/api/v1/browsers/auto-detect', {
+          ...(body ? { body: JSON.stringify(body) } : {}),
           method: 'POST',
         }),
 
@@ -694,6 +703,46 @@ export function createOperonClient(options: OperonClientOptions = {}) {
           `/api/v1/system/processes/${encodeURIComponent(runId)}`,
           { method: 'DELETE' },
         ),
+
+      workspaces: {
+        create: (body: CreateWorkspaceRequest) =>
+          request<WorkspaceRecord>('/api/v1/system/workspaces', {
+            body: JSON.stringify(body),
+            method: 'POST',
+          }),
+
+        list: () =>
+          request<WorkspaceListResponse>('/api/v1/system/workspaces', {
+            method: 'GET',
+          }),
+
+        migrate: (body: MigrateWorkspacesRequest) =>
+          request<WorkspaceListResponse>('/api/v1/system/workspaces/migrate', {
+            body: JSON.stringify(body),
+            method: 'POST',
+          }),
+
+        remove: (id: string) =>
+          request<DeleteWorkspaceResponse>(
+            `/api/v1/system/workspaces/${encodeURIComponent(id)}`,
+            { method: 'DELETE' },
+          ),
+
+        switchWorkspace: (workspaceId: string) =>
+          request<SwitchWorkspaceResponse>('/api/v1/system/workspaces/switch', {
+            body: JSON.stringify({ workspaceId }),
+            method: 'POST',
+          }),
+
+        update: (id: string, body: UpdateWorkspaceRequest) =>
+          request<WorkspaceRecord>(
+            `/api/v1/system/workspaces/${encodeURIComponent(id)}`,
+            {
+              body: JSON.stringify(body),
+              method: 'PATCH',
+            },
+          ),
+      },
     },
   };
 }

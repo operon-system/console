@@ -150,6 +150,25 @@ export type CiSuiteTarget = 'all' | 'console' | 'core' | 'docker' | 'glossary';
 
 export type CiRunPayload = CiRunRequest;
 
+// Workspaces
+export type WorkspaceRecord = components['schemas']['WorkspaceRecord'];
+export type WorkspaceListResponse =
+  components['schemas']['WorkspaceListResponse'];
+export type CreateWorkspaceRequest =
+  components['schemas']['CreateWorkspaceRequest'];
+export type UpdateWorkspaceRequest =
+  components['schemas']['UpdateWorkspaceRequest'];
+export type SwitchWorkspaceRequest =
+  components['schemas']['SwitchWorkspaceRequest'];
+export type SwitchWorkspaceResponse =
+  components['schemas']['SwitchWorkspaceResponse'];
+export type DeleteWorkspaceResponse =
+  components['schemas']['DeleteWorkspaceResponse'];
+export type MigrateWorkspacesRequest =
+  components['schemas']['MigrateWorkspacesRequest'];
+export type AutoDetectBrowsersRequest =
+  components['schemas']['AutoDetectBrowsersRequest'];
+
 export type CiLogsApiResponse = Omit<
   CiLogsResponse,
   'runnerAvailable' | 'runningSuites'

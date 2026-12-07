@@ -203,7 +203,8 @@
     "cannot_delete_last": "Phải giữ lại ít nhất một workspace",
     "running_browsers_block": "Hãy dừng {count} phiên trình duyệt đang chạy trong workspace này trước khi xóa",
     "delete_failed": "Xóa workspace thất bại",
-    "delete_success": "Đã xóa workspace: {name}"
+    "delete_success": "Đã xóa workspace: {name}",
+    "daemon_required": "Hãy khởi động Operon daemon cục bộ để quản lý workspace."
   },
   "app": {
     "menu_operon": "Operon",
