@@ -4,6 +4,8 @@ import type { BrowserSseEvent, BrowserSseStatus } from '../../stores/browsers';
 
 import { computed, ref } from 'vue';
 
+import { SecondarySidebarSection } from '@operon/common-ui';
+
 import {
   Badge,
   Button,
@@ -82,20 +84,16 @@ function resolveSessionSubtitle(profile: BrowserProfileRecord): string {
 </script>
 
 <template>
-  <div data-testid="browsers-live-panel" class="flex min-h-0 flex-1 flex-col">
-    <!-- Active Sessions Section -->
-    <section class="border-sidebar-border/60 flex flex-col border-b">
-      <div
-        class="flex items-center justify-between gap-2 px-3 py-2 text-[11px] font-semibold tracking-wider uppercase text-muted-foreground"
-      >
-        <div class="flex min-w-0 items-center gap-1.5">
-          <Activity class="text-success size-3.5 shrink-0" />
-          <span class="truncate">{{ $t('browsers.cmd_active_sessions') }}</span>
-        </div>
+  <div data-testid="browsers-live-panel" class="flex flex-col">
+    <SecondarySidebarSection :title="$t('browsers.cmd_active_sessions')">
+      <template #icon>
+        <Activity class="text-success size-3.5 shrink-0" />
+      </template>
+      <template #actions>
         <Badge variant="secondary" class="h-4 px-1.5 text-[10px] tabular-nums">
           {{ runningProfiles.length }}
         </Badge>
-      </div>
+      </template>
 
       <Empty v-if="runningProfiles.length === 0" class="px-3 py-4">
         <EmptyHeader>
@@ -151,39 +149,32 @@ function resolveSessionSubtitle(profile: BrowserProfileRecord): string {
           </div>
         </div>
       </div>
-    </section>
+    </SecondarySidebarSection>
 
-    <!-- Live SSE Event Stream Section -->
-    <section class="flex min-h-0 flex-1 flex-col">
-      <div
-        class="flex items-center justify-between gap-2 px-3 py-2 text-[11px] font-semibold tracking-wider uppercase text-muted-foreground"
-      >
-        <div class="flex min-w-0 items-center gap-1.5">
-          <span :class="cn('size-2 shrink-0 rounded-full', sseDotClass)"></span>
-          <span class="truncate">{{ $t('browsers.cmd_sse_stream') }}</span>
-        </div>
+    <SecondarySidebarSection :title="$t('browsers.cmd_sse_stream')">
+      <template #icon>
+        <span :class="cn('size-2 shrink-0 rounded-full', sseDotClass)"></span>
+      </template>
+      <template #actions>
+        <span
+          v-if="lastEventAt"
+          class="text-[10px] font-normal text-muted-foreground/80 tabular-nums"
+        >
+          {{ formatTime(lastEventAt) }}
+        </span>
+        <Button
+          v-if="events.length > 0"
+          size="icon-xs"
+          variant="ghost"
+          :aria-label="$t('common.reset')"
+          :title="$t('common.reset')"
+          @click="emit('clearEvents')"
+        >
+          <Trash2 />
+        </Button>
+      </template>
 
-        <div class="flex shrink-0 items-center gap-1">
-          <span
-            v-if="lastEventAt"
-            class="text-[10px] font-normal text-muted-foreground/80 tabular-nums"
-          >
-            {{ formatTime(lastEventAt) }}
-          </span>
-          <Button
-            v-if="events.length > 0"
-            size="icon-xs"
-            variant="ghost"
-            :aria-label="$t('common.reset')"
-            :title="$t('common.reset')"
-            @click="emit('clearEvents')"
-          >
-            <Trash2 />
-          </Button>
-        </div>
-      </div>
-
-      <div class="px-3 pb-2">
+      <div class="px-3 pt-1 pb-2">
         <ToggleGroup
           :model-value="filter"
           type="single"
@@ -209,7 +200,7 @@ function resolveSessionSubtitle(profile: BrowserProfileRecord): string {
         </ToggleGroup>
       </div>
 
-      <Empty v-if="filteredEvents.length === 0" class="flex-1 px-3 py-6">
+      <Empty v-if="filteredEvents.length === 0" class="px-3 py-6">
         <EmptyHeader>
           <EmptyMedia variant="icon">
             <Radio />
@@ -222,7 +213,7 @@ function resolveSessionSubtitle(profile: BrowserProfileRecord): string {
 
       <div
         v-else
-        class="divide-sidebar-border/40 flex min-h-0 flex-1 flex-col divide-y overflow-y-auto px-1.5 pb-2"
+        class="divide-sidebar-border/40 flex max-h-72 flex-col divide-y overflow-y-auto px-1.5 pb-2"
       >
         <button
           v-for="evt in filteredEvents"
@@ -254,6 +245,6 @@ function resolveSessionSubtitle(profile: BrowserProfileRecord): string {
           </div>
         </button>
       </div>
-    </section>
+    </SecondarySidebarSection>
   </div>
 </template>
