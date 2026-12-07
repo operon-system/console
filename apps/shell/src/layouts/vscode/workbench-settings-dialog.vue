@@ -190,7 +190,7 @@ const allEntries = computed<SettingEntryMeta[]>(() => {
       id: 'workspace.selected',
       isCommon: true,
       modified: Boolean(
-        activeWorkspace.value && activeWorkspace.value.id !== 'local-default',
+        activeWorkspace.value && !activeWorkspace.value.is_default,
       ),
       scope: 'workspace',
       title: $t('page.app.settings_workspace_section'),

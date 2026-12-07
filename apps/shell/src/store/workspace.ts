@@ -12,8 +12,6 @@ import { $t } from '#/locales';
 import { useNotificationStore } from '#/store/notification';
 import { captureError, setBugsinkTag } from '#/utils/bugsink';
 
-export const LOCAL_DEFAULT_WORKSPACE_ID = 'local-default';
-
 function readOptionalApiFn<T>(key: string): null | T {
   if (!Object.hasOwn(workspaceApi, key)) {
     return null;
@@ -50,9 +48,7 @@ function formatWorkspaceError(error: unknown, fallback: string): Error {
 
 export const useWorkspaceStore = defineStore('workspace', () => {
   const workspaces = ref<Workspace[]>([]);
-  const activeWorkspaceId = ref<string>(
-    workspaceApi.getActiveWorkspaceId() || LOCAL_DEFAULT_WORKSPACE_ID,
-  );
+  const activeWorkspaceId = ref<string>(workspaceApi.getActiveWorkspaceId());
   const isLoading = ref<boolean>(false);
   const isOfflineFallback = ref<boolean>(false);
 
@@ -128,6 +124,13 @@ export const useWorkspaceStore = defineStore('workspace', () => {
               synced.activeWorkspaceId,
               workspaces.value.find((t) => t.id === synced.activeWorkspaceId),
             );
+          }
+        } else if (synced.offline) {
+          activeWorkspaceId.value = '';
+          workspaceApi.setActiveWorkspaceId('');
+          setBugsinkTag('workspace_id', null);
+          if (prevActiveId) {
+            emitWorkspaceChanged('');
           }
         }
       } else {
@@ -265,6 +268,9 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     if (!existing) {
       throw new Error($t('page.workspace.not_found'));
     }
+    if (existing.is_default) {
+      throw new Error($t('page.workspace.cannot_edit_default'));
+    }
 
     const nextName =
       patch.name === undefined ? existing.name : patch.name.trim();
@@ -311,13 +317,12 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   }
 
   async function deleteWorkspace(id: string) {
-    if (id === LOCAL_DEFAULT_WORKSPACE_ID) {
-      throw new Error($t('page.workspace.cannot_delete_default'));
-    }
-
     const existing = workspaces.value.find((t) => t.id === id);
     if (!existing) {
       throw new Error($t('page.workspace.not_found'));
+    }
+    if (existing.is_default) {
+      throw new Error($t('page.workspace.cannot_delete_default'));
     }
 
     if (workspaces.value.length <= 1) {

@@ -16,8 +16,6 @@ import { useWorkspaceStore } from '#/store/workspace';
 import { getDaemonToken } from './daemon-token';
 import { localDaemonFetch } from './local-daemon-fetch';
 
-const DEFAULT_LOCAL_WORKSPACE_ID = 'local-default';
-
 /**
  * Creates the real Host Kernel Context wired into Desktop's runtime.
  */
@@ -103,6 +101,7 @@ export function createHostKernel(router?: Router): KernelContext {
       createdAt: t.created_at,
       createdBy: t.created_by ?? null,
       id: t.id,
+      isDefault: Boolean(t.is_default),
       metadata: t.metadata,
       name: t.name,
       slug: t.slug,
@@ -113,11 +112,7 @@ export function createHostKernel(router?: Router): KernelContext {
 
   const workspace = reactive({
     get activeId() {
-      return (
-        workspaceStore.activeWorkspaceId ||
-        getActiveWorkspaceId() ||
-        DEFAULT_LOCAL_WORKSPACE_ID
-      );
+      return workspaceStore.activeWorkspaceId || getActiveWorkspaceId() || '';
     },
     get activeName() {
       return workspaceStore.activeWorkspace?.name || null;

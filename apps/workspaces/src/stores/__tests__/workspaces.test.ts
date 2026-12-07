@@ -15,16 +15,17 @@ describe('useWorkspacesStore', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
     mockKernelWorkspace = {
-      activeId: 'local-default',
+      activeId: '00000000-0000-4000-8000-000000000001',
       isLoading: false,
       items: [
         {
           avatarUrl: null,
           createdAt: '2026-01-01T00:00:00Z',
           createdBy: 'local',
-          id: 'local-default',
-          name: 'Local Default',
-          slug: 'local-default',
+          id: '00000000-0000-4000-8000-000000000001',
+          isDefault: true,
+          name: 'Local Workspace',
+          slug: 'local',
           status: 'active',
           updatedAt: '2026-01-01T00:00:00Z',
         },
@@ -50,10 +51,15 @@ describe('useWorkspacesStore', () => {
       'Alpha Renamed',
     );
 
-    const editedDefault = await store.updateWorkspace('local-default', {
-      name: 'Default Renamed',
-    });
-    expect(editedDefault.name).toBe('Default Renamed');
+    await expect(
+      store.updateWorkspace('00000000-0000-4000-8000-000000000001', {
+        name: 'Default Renamed',
+      }),
+    ).rejects.toThrow('Default workspace is locked');
+
+    await expect(
+      store.deleteWorkspace('00000000-0000-4000-8000-000000000001'),
+    ).rejects.toThrow('Default workspace is locked');
 
     await store.deleteWorkspace(created.id);
     expect(store.workspaces.map((w) => w.id)).not.toContain(created.id);

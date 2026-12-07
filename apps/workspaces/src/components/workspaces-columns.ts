@@ -41,12 +41,16 @@ export const WORKSPACE_CSV_COLUMNS: readonly CsvColumn<WorkspaceRecord>[] = [
 
 export const WORKSPACE_STATUS_MAP = new Map<
   string,
-  { badgeClass: string; icon: typeof CheckCircle2; labelKey: string }
+  {
+    badgeVariant: 'outline' | 'success' | 'warning';
+    icon: typeof CheckCircle2;
+    labelKey: string;
+  }
 >([
   [
     'active',
     {
-      badgeClass: 'border-success/30 bg-success/10 text-success',
+      badgeVariant: 'success',
       icon: CheckCircle2,
       labelKey: 'workspaces.status_active',
     },
@@ -54,7 +58,7 @@ export const WORKSPACE_STATUS_MAP = new Map<
   [
     'archived',
     {
-      badgeClass: 'border-border bg-muted text-muted-foreground',
+      badgeVariant: 'outline',
       icon: Archive,
       labelKey: 'workspaces.status_archived',
     },
@@ -62,7 +66,7 @@ export const WORKSPACE_STATUS_MAP = new Map<
   [
     'suspended',
     {
-      badgeClass: 'border-warning/30 bg-warning/10 text-warning',
+      badgeVariant: 'warning',
       icon: Ban,
       labelKey: 'workspaces.status_suspended',
     },
@@ -111,7 +115,7 @@ export function createWorkspaceRowActionGroups(
   actions: WorkspaceRowCallbacks,
 ): TableRowActionGroup[] {
   const isActive = workspace.id === activeWorkspaceId;
-  const isDefault = workspace.id === 'local-default';
+  const isDefault = Boolean(workspace.isDefault);
 
   return [
     {
@@ -131,6 +135,7 @@ export function createWorkspaceRowActionGroups(
           onSelect: () => actions.onDetail(workspace),
         },
         {
+          disabled: isDefault,
           icon: Pencil,
           id: 'edit',
           label: $t('common.edit'),

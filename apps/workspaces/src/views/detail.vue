@@ -95,15 +95,16 @@ async function copyWorkspaceId() {
         >
           {{ $t('common.activate') }}
         </Button>
-        <Badge
-          v-else
-          variant="outline"
-          class="border-success/30 bg-success/10 text-success"
-        >
+        <Badge v-else variant="success">
           <CheckCircle2 data-icon="inline-start" />
           {{ $t('common.active') }}
         </Badge>
-        <Button variant="outline" size="sm" @click="openEdit">
+        <Button
+          variant="outline"
+          size="sm"
+          :disabled="Boolean(workspace.isDefault)"
+          @click="openEdit"
+        >
           <Pencil data-icon="inline-start" />
           <span>{{ $t('workspaces.edit_name_slug') }}</span>
         </Button>
@@ -111,7 +112,7 @@ async function copyWorkspaceId() {
           variant="outline"
           size="sm"
           class="text-destructive hover:text-destructive"
-          :disabled="workspace.id === 'local-default'"
+          :disabled="Boolean(workspace.isDefault)"
           @click="openDelete"
         >
           <Trash2 data-icon="inline-start" />

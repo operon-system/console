@@ -17,6 +17,7 @@ export interface Workspace {
   created_at: string;
   created_by: null | string;
   id: string;
+  is_default?: boolean;
   metadata?: {
     region?: string;
     [key: string]: any;
@@ -58,30 +59,18 @@ export interface WorkspaceBackend {
   ): Promise<Workspace>;
 }
 
-export const LOCAL_DEFAULT_WORKSPACE_ID = 'local-default';
 const ACTIVE_WORKSPACE_KEY = STORAGE_KEYS.ACTIVE_WORKSPACE_ID;
-const LEGACY_LOCAL_WORKSPACES_KEY = 'operon:local-workspaces';
 
 export function getActiveWorkspaceId(): string {
   return localStorage.getItem(ACTIVE_WORKSPACE_KEY) || '';
 }
 
 export function setActiveWorkspaceId(workspaceId: string) {
+  if (!workspaceId) {
+    localStorage.removeItem(ACTIVE_WORKSPACE_KEY);
+    return;
+  }
   localStorage.setItem(ACTIVE_WORKSPACE_KEY, workspaceId);
-}
-
-export function createDefaultLocalWorkspace(): Workspace {
-  const now = new Date().toISOString();
-  return {
-    avatar_url: null,
-    created_at: now,
-    created_by: 'local',
-    id: LOCAL_DEFAULT_WORKSPACE_ID,
-    name: 'Local Workspace',
-    slug: 'local',
-    status: WORKSPACE_STATUS.ACTIVE,
-    updated_at: now,
-  };
 }
 
 function fromSdkRecord(record: SdkWorkspaceRecord): Workspace {
@@ -95,24 +84,11 @@ function fromSdkRecord(record: SdkWorkspaceRecord): Workspace {
     created_at: record.createdAt,
     created_by: record.createdBy ?? 'local',
     id: record.id,
+    is_default: Boolean(record.isDefault),
     name: record.name,
     slug: record.slug,
     status,
     updated_at: record.updatedAt,
-  };
-}
-
-function toSdkRecord(ws: Workspace): SdkWorkspaceRecord {
-  const now = new Date().toISOString();
-  return {
-    avatarUrl: ws.avatar_url ?? null,
-    createdAt: ws.created_at || now,
-    createdBy: ws.created_by ?? 'local',
-    id: ws.id,
-    name: ws.name,
-    slug: ws.slug,
-    status: ws.status || WORKSPACE_STATUS.ACTIVE,
-    updatedAt: ws.updated_at || now,
   };
 }
 
@@ -122,27 +98,6 @@ function createSilentDaemonClient() {
     localDaemonFetch: (endpoint, options) =>
       localDaemonFetch(endpoint, { ...options, silent: true }),
   });
-}
-
-function readLegacyLocalWorkspaces(): Workspace[] {
-  try {
-    const raw = localStorage.getItem(LEGACY_LOCAL_WORKSPACES_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as Workspace[];
-    return Array.isArray(parsed)
-      ? parsed.filter((w) => w && typeof w.id === 'string' && w.name)
-      : [];
-  } catch {
-    return [];
-  }
-}
-
-function clearLegacyLocalWorkspaces() {
-  try {
-    localStorage.removeItem(LEGACY_LOCAL_WORKSPACES_KEY);
-  } catch {
-    // ignore storage errors
-  }
 }
 
 function isDaemonUnavailableError(error: unknown): boolean {
@@ -162,39 +117,31 @@ function rethrowDaemonError(error: unknown): never {
 async function syncFromDaemonBackend(): Promise<WorkspaceSyncResult> {
   try {
     const client = createSilentDaemonClient().system.workspaces;
-    const legacy = readLegacyLocalWorkspaces();
-    const response =
-      legacy.length > 0
-        ? await client.migrate({
-            activeWorkspaceId: getActiveWorkspaceId() || undefined,
-            workspaces: legacy.map((ws) => toSdkRecord(ws)),
-          })
-        : await client.list();
-
-    if (legacy.length > 0) {
-      clearLegacyLocalWorkspaces();
-    }
+    const response = await client.list();
 
     const items = Array.isArray(response?.items)
       ? response.items.map((item) => fromSdkRecord(item))
       : [];
     const activeId =
-      response?.activeWorkspaceId || items[0]?.id || LOCAL_DEFAULT_WORKSPACE_ID;
+      response?.activeWorkspaceId ||
+      items.find((item) => item.is_default)?.id ||
+      items[0]?.id ||
+      '';
 
     setActiveWorkspaceId(activeId);
     return {
       activeWorkspaceId: activeId,
-      items: items.length > 0 ? items : [createDefaultLocalWorkspace()],
+      items,
       offline: false,
     };
   } catch (error) {
     if (!isDaemonUnavailableError(error)) {
       throw error;
     }
-    setActiveWorkspaceId(LOCAL_DEFAULT_WORKSPACE_ID);
+    setActiveWorkspaceId('');
     return {
-      activeWorkspaceId: LOCAL_DEFAULT_WORKSPACE_ID,
-      items: [createDefaultLocalWorkspace()],
+      activeWorkspaceId: '',
+      items: [],
       offline: true,
     };
   }
@@ -277,7 +224,10 @@ export async function syncWorkspacesWithDaemon(): Promise<WorkspaceSyncResult> {
   const items = await activeBackend.list();
   return {
     activeWorkspaceId:
-      getActiveWorkspaceId() || items[0]?.id || LOCAL_DEFAULT_WORKSPACE_ID,
+      getActiveWorkspaceId() ||
+      items.find((item) => item.is_default)?.id ||
+      items[0]?.id ||
+      '',
     items,
     offline: false,
   };

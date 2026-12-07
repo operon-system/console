@@ -22,7 +22,7 @@ const emit = defineEmits<{
 }>();
 
 const deletableCount = computed(
-  () => props.selectedWorkspaces.filter((w) => w.id !== 'local-default').length,
+  () => props.selectedWorkspaces.filter((w) => !w.isDefault).length,
 );
 </script>
 

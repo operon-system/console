@@ -20,10 +20,11 @@ const updateUserProfile = vi.fn().mockResolvedValue(undefined);
 const setUserInfo = vi.fn();
 const push = vi.fn();
 
-const activeWorkspaceId = ref('local-default');
+const activeWorkspaceId = ref('00000000-0000-4000-8000-000000000001');
 const workspaces = ref([
   {
-    id: 'local-default',
+    id: '00000000-0000-4000-8000-000000000001',
+    is_default: true,
     metadata: {},
     name: 'Local Workspace',
     slug: 'local',

@@ -58,7 +58,11 @@ export const useWorkspacesStore = defineStore('workspaces:store', () => {
       avatarUrl: null,
       createdAt: now,
       createdBy: 'local',
-      id: `local-${Date.now().toString(36)}`,
+      id:
+        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID()
+          : `local-${Date.now().toString(36)}`,
+      isDefault: false,
       name: input.name,
       slug: input.slug,
       status: 'active',
@@ -79,6 +83,9 @@ export const useWorkspacesStore = defineStore('workspaces:store', () => {
     if (!existing) {
       throw new Error('Workspace not found');
     }
+    if (existing.isDefault) {
+      throw new Error('Default workspace is locked and cannot be edited');
+    }
     const updated: WorkspaceRecord = {
       ...existing,
       ...patch,
@@ -94,6 +101,10 @@ export const useWorkspacesStore = defineStore('workspaces:store', () => {
     if (kernel.workspace.deleteWorkspace) {
       await kernel.workspace.deleteWorkspace(id);
       return;
+    }
+    const existing = standaloneFallback.value.find((t) => t.id === id);
+    if (existing?.isDefault) {
+      throw new Error('Default workspace is locked and cannot be deleted');
     }
     standaloneFallback.value = standaloneFallback.value.filter(
       (t) => t.id !== id,

@@ -127,7 +127,7 @@ export const useTasksStore = defineStore('tasks:tasks', () => {
   }
 
   const activeWorkspaceId = computed(
-    () => kernel?.workspace?.activeId || 'local-default',
+    () => kernel?.workspace?.activeId || '',
   );
 
   const metrics = computed(() => {
@@ -173,10 +173,10 @@ export const useTasksStore = defineStore('tasks:tasks', () => {
     syncError.value = null;
     try {
       const [taskList, browserList] = await Promise.all([
-        api.tasks.list(activeWorkspaceId.value),
+        api.tasks.list(activeWorkspaceId.value || undefined),
         api.browsers.list({
           scope: 'workspace',
-          workspaceId: activeWorkspaceId.value,
+          workspaceId: activeWorkspaceId.value || undefined,
         }),
       ]);
       tasks.value = Array.isArray(taskList) ? taskList : [];

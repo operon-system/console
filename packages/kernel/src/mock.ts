@@ -99,7 +99,7 @@ export function createMockKernel(
       ...overrides?.notifications,
     },
     workspace: {
-      activeId: 'local-default',
+      activeId: '00000000-0000-4000-8000-000000000001',
       activeName: 'Local Workspace',
       activeSlug: 'local',
       isLoading: false,
@@ -108,7 +108,8 @@ export function createMockKernel(
           avatarUrl: null,
           createdAt: '2026-01-01T00:00:00.000Z',
           createdBy: 'local',
-          id: 'local-default',
+          id: '00000000-0000-4000-8000-000000000001',
+          isDefault: true,
           name: 'Local Workspace',
           slug: 'local',
           status: 'active',

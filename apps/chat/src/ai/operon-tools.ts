@@ -54,18 +54,17 @@ export function createOperonClientTools(kernel: KernelContext) {
   });
 
   const listBrowserProfiles = listBrowserProfilesDef.client(async () => {
-    const workspaceId = kernel.workspace.activeId || 'local-default';
-    const qs = new URLSearchParams({
-      scope: 'workspace',
-      workspaceId,
-    }).toString();
+    const workspaceId = kernel.workspace.activeId || '';
+    const params: Record<string, string> = { scope: 'workspace' };
+    if (workspaceId) params.workspaceId = workspaceId;
+    const qs = new URLSearchParams(params).toString();
     const items = await kernel.api.localDaemonFetch<
       Array<Record<string, unknown>>
     >(`/api/v1/browsers?${qs}`);
     return {
       count: Array.isArray(items) ? items.length : 0,
       profiles: Array.isArray(items) ? items.slice(0, 20) : [],
-      workspaceId,
+      workspaceId: workspaceId || null,
     };
   });
 
@@ -115,15 +114,17 @@ export function createOperonClientTools(kernel: KernelContext) {
   });
 
   const listTasks = listTasksDef.client(async () => {
-    const workspaceId = kernel.workspace.activeId || 'local-default';
-    const qs = new URLSearchParams({ workspaceId }).toString();
+    const workspaceId = kernel.workspace.activeId || '';
+    const qs = workspaceId
+      ? `?${new URLSearchParams({ workspaceId }).toString()}`
+      : '';
     const tasks = await kernel.api.localDaemonFetch<
       Array<Record<string, unknown>>
-    >(`/api/v1/tasks?${qs}`);
+    >(`/api/v1/tasks${qs}`);
     return {
       count: Array.isArray(tasks) ? tasks.length : 0,
       tasks: Array.isArray(tasks) ? tasks.slice(0, 20) : [],
-      workspaceId,
+      workspaceId: workspaceId || null,
     };
   });
 

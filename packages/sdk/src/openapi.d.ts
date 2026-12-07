@@ -1995,6 +1995,7 @@ export interface components {
             createdAt: string;
             createdBy?: string | null;
             id: string;
+            isDefault?: boolean;
             name: string;
             slug: string;
             status: string;

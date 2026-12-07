@@ -16,7 +16,7 @@ export const useProxiesStore = defineStore('browsers:proxies', () => {
 
   const mutatingIds = ref<string[]>([]);
   const activeWorkspaceId = computed(
-    () => kernel.workspace.activeId || 'local-default',
+    () => kernel.workspace.activeId || '',
   );
 
   const proxiesQuery = useQuery(
@@ -24,7 +24,7 @@ export const useProxiesStore = defineStore('browsers:proxies', () => {
       enabled: false,
       queryFn: async () => {
         const rows = await api.list({
-          workspaceId: activeWorkspaceId.value,
+          workspaceId: activeWorkspaceId.value || undefined,
         });
         return Array.isArray(rows) ? rows : [];
       },

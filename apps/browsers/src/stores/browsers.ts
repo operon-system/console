@@ -72,7 +72,7 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
   let sseSeq = 0;
 
   const activeWorkspaceId = computed(
-    () => kernel.workspace.activeId || 'local-default',
+    () => kernel.workspace.activeId || '',
   );
 
   const browsersQueryKey = computed(
@@ -91,7 +91,7 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
         const list = await api.list({
           scope: scopeMode.value,
           workspaceId:
-            scopeMode.value === 'workspace'
+            scopeMode.value === 'workspace' && activeWorkspaceId.value
               ? activeWorkspaceId.value
               : undefined,
         });

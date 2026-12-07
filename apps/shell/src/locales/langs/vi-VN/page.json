@@ -188,6 +188,7 @@
     "not_found": "Không tìm thấy workspace",
     "update_success": "Đã cập nhật workspace: {name}",
     "update_failed": "Cập nhật workspace thất bại",
+    "cannot_edit_default": "Không thể sửa tên, slug hoặc tắt workspace mặc định.",
     "cannot_delete_default": "Không thể xóa workspace cục bộ mặc định",
     "cannot_delete_last": "Phải giữ lại ít nhất một workspace",
     "running_browsers_block": "Hãy dừng {count} phiên trình duyệt đang chạy trong workspace này trước khi xóa",

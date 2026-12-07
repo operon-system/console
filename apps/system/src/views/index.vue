@@ -2,18 +2,10 @@
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { Page } from '@operon/common-ui';
+import { EmptyState, Page } from '@operon/common-ui';
 import { useKernel } from '@operon/kernel';
 
-import {
-  Badge,
-  Card,
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@operon-core/shadcn-ui';
+import { Badge, Card } from '@operon-core/shadcn-ui';
 
 import { CheckCircle2, KeyRound, Puzzle, ScrollText, Users } from '@lucide/vue';
 
@@ -94,7 +86,7 @@ function handleTabChange(
         <div class="mt-1 text-ui-caption text-muted-foreground">
           {{
             $t('system.workspace_prefix', {
-              id: kernel.auth.workspaceId || 'local-default',
+              id: kernel.auth.workspaceId || $t('system.global_scope'),
             })
           }}
         </div>
@@ -199,17 +191,13 @@ function handleTabChange(
         </div>
       </div>
 
-      <Empty v-else class="min-h-[200px]">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <component :is="TAB_CONFIG[activeTab].icon" />
-          </EmptyMedia>
-          <EmptyTitle>{{ TAB_CONFIG[activeTab].title }}</EmptyTitle>
-          <EmptyDescription>
-            {{ TAB_CONFIG[activeTab].description }}
-          </EmptyDescription>
-        </EmptyHeader>
-      </Empty>
+      <EmptyState
+        v-else
+        class="min-h-[200px]"
+        :description="TAB_CONFIG[activeTab].description"
+        :icon="TAB_CONFIG[activeTab].icon"
+        :title="TAB_CONFIG[activeTab].title"
+      />
     </Card>
   </Page>
 </template>

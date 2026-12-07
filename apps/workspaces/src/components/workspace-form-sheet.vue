@@ -65,7 +65,8 @@ const schema = defineSchemaSheet<WorkspaceRecord, WorkspaceDraft>({
       variant: 'outline',
     },
     {
-      disabledWhen: ({ form }) => String(form.name ?? '').trim().length < 2,
+      disabledWhen: ({ form, record }) =>
+        Boolean(record?.isDefault) || String(form.name ?? '').trim().length < 2,
       key: 'submit',
       label: ({ mode: sheetMode }) =>
         sheetMode === 'edit'

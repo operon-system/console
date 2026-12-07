@@ -108,6 +108,7 @@ export interface KernelWorkspaceRecord {
   createdAt: string;
   createdBy: null | string;
   id: string;
+  isDefault?: boolean;
   metadata?: Record<string, unknown>;
   name: string;
   slug: string;
@@ -127,7 +128,7 @@ export interface UpdateKernelWorkspacePatch {
 }
 
 export interface KernelWorkspaceContext {
-  /** Active workspace ID ('local-default', 'local-*', or Cloud workspace UUID) */
+  /** Active workspace UUID */
   activeId: string;
   /** Active workspace URL-safe slug */
   activeSlug: null | string;

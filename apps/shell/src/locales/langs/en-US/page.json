@@ -188,6 +188,7 @@
     "not_found": "Workspace not found",
     "update_success": "Updated workspace: {name}",
     "update_failed": "Failed to update workspace",
+    "cannot_edit_default": "You cannot edit or deactivate the default local workspace.",
     "cannot_delete_default": "You cannot delete the default local workspace.",
     "cannot_delete_last": "At least one active workspace must remain",
     "running_browsers_block": "Before you delete this workspace, stop {count} running browser session(s).",

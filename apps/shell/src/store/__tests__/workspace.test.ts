@@ -1,22 +1,29 @@
 import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { LOCAL_DEFAULT_WORKSPACE_ID, useWorkspaceStore } from '../workspace';
+import { useWorkspaceStore } from '../workspace';
 
-const mockWorkspacesState = vi.hoisted(() => ({
-  list: [
-    {
-      avatar_url: null,
-      created_at: '2026-01-01T00:00:00Z',
-      created_by: 'local',
-      id: 'local-default',
-      name: 'Local Workspace',
-      slug: 'local',
-      status: 'active' as const,
-      updated_at: '2026-01-01T00:00:00Z',
+const { DEFAULT_UUID, mockWorkspacesState } = vi.hoisted(() => {
+  const defaultUuid = '00000000-0000-4000-8000-000000000001';
+  return {
+    DEFAULT_UUID: defaultUuid,
+    mockWorkspacesState: {
+      list: [
+        {
+          avatar_url: null,
+          created_at: '2026-01-01T00:00:00Z',
+          created_by: 'local',
+          id: defaultUuid,
+          is_default: true,
+          name: 'Local Workspace',
+          slug: 'local',
+          status: 'active' as const,
+          updated_at: '2026-01-01T00:00:00Z',
+        },
+      ],
     },
-  ],
-}));
+  };
+});
 
 vi.mock('@operon-core/shadcn-ui', () => ({
   toast: { error: vi.fn(), success: vi.fn() },
@@ -32,29 +39,29 @@ vi.mock('#/utils/bugsink', () => ({
 }));
 
 vi.mock('#/api/core/workspace', () => ({
-  LOCAL_DEFAULT_WORKSPACE_ID: 'local-default',
   createWorkspace: vi.fn(async (data: any) => ({
     avatar_url: null,
     created_at: new Date().toISOString(),
     created_by: 'local',
-    id: `local-${data.slug}`,
+    id: `11111111-1111-4111-8111-${String(data.slug).slice(0, 12).padEnd(12, '0')}`,
+    is_default: false,
     name: data.name,
     slug: data.slug,
     status: 'active',
     updated_at: new Date().toISOString(),
   })),
   deleteWorkspace: vi.fn(async () => ({
-    activeWorkspaceId: 'local-default',
+    activeWorkspaceId: DEFAULT_UUID,
     deletedBrowsers: [],
     deletedId: 'temp',
     success: true,
   })),
-  getActiveWorkspaceId: vi.fn().mockReturnValue('local-default'),
+  getActiveWorkspaceId: vi.fn().mockReturnValue(DEFAULT_UUID),
   listWorkspaces: vi.fn(async () => [...mockWorkspacesState.list]),
   setActiveWorkspaceId: vi.fn(),
   switchWorkspaceRemote: vi.fn(async () => null),
   syncWorkspacesWithDaemon: vi.fn(async () => ({
-    activeWorkspaceId: 'local-default',
+    activeWorkspaceId: DEFAULT_UUID,
     items: [...mockWorkspacesState.list],
     offline: false,
   })),
@@ -74,18 +81,30 @@ describe('useWorkspaceStore Pinia store offline-first suite', () => {
 
   it('initializes with activeWorkspaceId from storage', () => {
     const store = useWorkspaceStore();
-    expect(store.activeWorkspaceId).toBe(LOCAL_DEFAULT_WORKSPACE_ID);
+    expect(store.activeWorkspaceId).toBe(DEFAULT_UUID);
     expect(store.workspaces).toEqual([]);
     expect(store.activeWorkspace).toBeNull();
   });
 
-  it('fetchWorkspaces populates store from WorkspaceBackend and resolves activeWorkspace', async () => {
+  it('fetchWorkspaces populates store from WorkspaceBackend and clears activeId when daemon is offline', async () => {
     const store = useWorkspaceStore();
     const result = await store.fetchWorkspaces();
 
     expect(result).toHaveLength(1);
-    expect(store.workspaces[0]?.id).toBe(LOCAL_DEFAULT_WORKSPACE_ID);
+    expect(store.workspaces[0]?.id).toBe(DEFAULT_UUID);
+    expect(store.workspaces[0]?.is_default).toBe(true);
     expect(store.activeWorkspace?.name).toBe('Local Workspace');
+
+    const workspaceApi = await import('#/api/core/workspace');
+    vi.mocked(workspaceApi.syncWorkspacesWithDaemon).mockResolvedValueOnce({
+      activeWorkspaceId: '',
+      items: [],
+      offline: true,
+    });
+    await store.fetchWorkspaces(true);
+    expect(store.isOfflineFallback).toBe(true);
+    expect(store.workspaces).toEqual([]);
+    expect(store.activeWorkspaceId).toBe('');
   });
 
   it('setWorkspace updates active workspace and dispatches custom event', () => {
@@ -95,9 +114,10 @@ describe('useWorkspaceStore Pinia store offline-first suite', () => {
         avatar_url: null,
         created_at: '',
         created_by: 'local',
-        id: 'local-default',
-        name: 'Workspace One',
-        slug: 't1',
+        id: DEFAULT_UUID,
+        is_default: true,
+        name: 'Local Workspace',
+        slug: 'local',
         status: 'active',
         updated_at: '',
       },
@@ -105,7 +125,8 @@ describe('useWorkspaceStore Pinia store offline-first suite', () => {
         avatar_url: null,
         created_at: '',
         created_by: 'local',
-        id: 'local-two',
+        id: '22222222-2222-4222-8222-222222222222',
+        is_default: false,
         name: 'Workspace Two',
         slug: 't2',
         status: 'active',
@@ -114,14 +135,16 @@ describe('useWorkspaceStore Pinia store offline-first suite', () => {
     ];
 
     const dispatchSpy = vi.spyOn(window, 'dispatchEvent');
-    store.setWorkspace('local-two', true);
+    store.setWorkspace('22222222-2222-4222-8222-222222222222', true);
 
-    expect(store.activeWorkspaceId).toBe('local-two');
+    expect(store.activeWorkspaceId).toBe(
+      '22222222-2222-4222-8222-222222222222',
+    );
     expect(store.activeWorkspace?.name).toBe('Workspace Two');
     expect(dispatchSpy).toHaveBeenCalled();
   });
 
-  it('supports local workspace create, update, delete, and protects local-default', async () => {
+  it('supports local workspace CRUD and hard-locks the is_default workspace', async () => {
     const store = useWorkspaceStore();
     await store.fetchWorkspaces();
 
@@ -141,12 +164,16 @@ describe('useWorkspaceStore Pinia store offline-first suite', () => {
     });
     expect(renamed.name).toBe('QA Studio');
 
-    await expect(store.deleteWorkspace('local-default')).rejects.toThrow(
+    await expect(
+      store.updateWorkspace(DEFAULT_UUID, { name: 'Hacked Name' }),
+    ).rejects.toThrow('page.workspace.cannot_edit_default');
+
+    await expect(store.deleteWorkspace(DEFAULT_UUID)).rejects.toThrow(
       'page.workspace.cannot_delete_default',
     );
 
     await store.deleteWorkspace(created.id);
-    expect(store.activeWorkspaceId).toBe('local-default');
+    expect(store.activeWorkspaceId).toBe(DEFAULT_UUID);
   });
 
   it('propagates daemon conflict when deleting workspace with running browsers and handles remote SSE switch', async () => {
@@ -169,14 +196,14 @@ describe('useWorkspaceStore Pinia store offline-first suite', () => {
     );
 
     vi.mocked(workspaceApi.deleteWorkspace).mockResolvedValueOnce({
-      activeWorkspaceId: 'local-default',
+      activeWorkspaceId: DEFAULT_UUID,
       deletedBrowsers: ['prf_offline'],
       deletedId: created.id,
       success: true,
     });
 
     await store.deleteWorkspace(created.id);
-    expect(store.activeWorkspaceId).toBe('local-default');
+    expect(store.activeWorkspaceId).toBe(DEFAULT_UUID);
     expect(store.workspaces.some((w) => w.id === created.id)).toBe(false);
 
     vi.mocked(workspaceApi.switchWorkspaceRemote).mockClear();
@@ -184,14 +211,19 @@ describe('useWorkspaceStore Pinia store offline-first suite', () => {
       avatar_url: null,
       created_at: '',
       created_by: 'local',
-      id: 'local-remote',
+      id: '33333333-3333-4333-8333-333333333333',
+      is_default: false,
       name: 'Remote Workspace',
       slug: 'remote',
       status: 'active',
       updated_at: '',
     });
-    await store.applyRemoteWorkspaceSwitch('local-remote');
-    expect(store.activeWorkspaceId).toBe('local-remote');
+    await store.applyRemoteWorkspaceSwitch(
+      '33333333-3333-4333-8333-333333333333',
+    );
+    expect(store.activeWorkspaceId).toBe(
+      '33333333-3333-4333-8333-333333333333',
+    );
     expect(workspaceApi.switchWorkspaceRemote).not.toHaveBeenCalled();
   });
 });

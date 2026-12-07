@@ -10,6 +10,7 @@ import { useRouter } from 'vue-router';
 import {
   createClientVxeFetcher,
   downloadCsv,
+  EmptyState,
   OperonVxeGrid,
   OperonVxePagination,
   OperonVxeToolbar,
@@ -32,11 +33,6 @@ import {
   Badge,
   Button,
   Card,
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
   Skeleton,
 } from '@operon-core/shadcn-ui';
 
@@ -101,6 +97,7 @@ function openCreateModal() {
 }
 
 function openEditModal(workspace: WorkspaceRecord) {
+  if (workspace.isDefault) return;
   editingTarget.value = workspace;
   formOpen.value = true;
 }
@@ -231,7 +228,7 @@ watch(
 );
 
 const deletableSelected = computed(() =>
-  selectedRows.value.filter((w) => w.id !== 'local-default'),
+  selectedRows.value.filter((w) => !w.isDefault),
 );
 
 async function confirmBulkDelete() {
@@ -415,9 +412,10 @@ function handleCellClick(
 
       <template #status="{ row }">
         <Badge
-          variant="outline"
+          :variant="
+            WORKSPACE_STATUS_MAP.get(row.status)?.badgeVariant ?? 'outline'
+          "
           class="gap-1 text-xs font-normal capitalize"
-          :class="WORKSPACE_STATUS_MAP.get(row.status)?.badgeClass"
         >
           <component
             :is="WORKSPACE_STATUS_MAP.get(row.status)?.icon"
@@ -471,21 +469,17 @@ function handleCellClick(
       </template>
 
       <template #empty>
-        <Empty class="min-h-[200px]">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <Building2 class="text-muted-foreground size-5" />
-            </EmptyMedia>
-            <EmptyTitle>{{ $t('common.noMatchingRecords') }}</EmptyTitle>
-            <EmptyDescription>
-              {{
-                isFiltered
-                  ? $t('workspaces.empty_filter_desc')
-                  : $t('workspaces.empty_all_desc')
-              }}
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+        <EmptyState
+          class="min-h-[200px]"
+          :description="
+            isFiltered
+              ? $t('workspaces.empty_filter_desc')
+              : $t('workspaces.empty_all_desc')
+          "
+          :icon="Building2"
+          icon-class="size-5"
+          :title="$t('common.noMatchingRecords')"
+        />
       </template>
 
       <template #pagination>
