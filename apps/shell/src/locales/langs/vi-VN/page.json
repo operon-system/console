@@ -189,6 +189,7 @@
     "switched_to": "Đã chuyển sang workspace: {name}",
     "selector_search": "Tìm kiếm workspace...",
     "manage_workspaces": "Quản lý Workspace",
+    "switch_workspace": "Chuyển Workspace",
     "create_workspace": "Tạo Workspace mới",
     "no_workspaces_found": "Không tìm thấy workspace nào",
     "local_workspaces_label": "Workspace cục bộ",

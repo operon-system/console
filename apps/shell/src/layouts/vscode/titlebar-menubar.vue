@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import type { Workspace } from '#/api/core/workspace';
+
+import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
+import { WORKSPACE_STATUS } from '@operon/constants';
 import { updatePreferences, usePreferences } from '@operon/preferences';
 import { isWindowsOs } from '@operon/utils';
 
@@ -11,7 +14,10 @@ import {
   MenubarContent,
   MenubarGroup,
   MenubarItem,
+  MenubarLabel,
   MenubarMenu,
+  MenubarRadioGroup,
+  MenubarRadioItem,
   MenubarSeparator,
   MenubarShortcut,
   MenubarSub,
@@ -21,23 +27,47 @@ import {
 } from '@operon-core/shadcn-ui';
 import { useWorkbenchService } from '@operon-core/vscode-layout';
 
+import { ArrowRightLeft, Check, Plus, Settings, Terminal } from '@lucide/vue';
+
 import {
   isTauriEnvironment,
   resetZoom,
   zoomIn,
   zoomOut,
 } from '#/adapter/desktop';
+import WorkspaceCreateSheet from '#/components/common/workspace-create-sheet.vue';
 import { openCommandPalette } from '#/composables/use-global-search';
 import { $t } from '#/locales';
+import { useWorkspaceStore } from '#/store/workspace';
 
-defineOptions({ name: 'TitlebarMenubar' });
+defineOptions({ name: 'TitlebarMenubar', inheritAttrs: false });
 
 const router = useRouter();
 const workbench = useWorkbenchService();
+const workspaceStore = useWorkspaceStore();
 const { isDark } = usePreferences();
 
 const isDesktop = isTauriEnvironment();
 const mod = computed(() => (isWindowsOs() ? 'Ctrl' : '⌘'));
+
+const createWorkspaceOpen = ref(false);
+const activeWorkspace = computed(() => workspaceStore.activeWorkspace);
+const workspaces = computed(() => workspaceStore.workspaces);
+
+onMounted(() => {
+  void workspaceStore.fetchWorkspaces();
+});
+
+function handleSelectWorkspace(workspace: Workspace) {
+  if (workspace.status !== WORKSPACE_STATUS.ACTIVE) {
+    return;
+  }
+  workspaceStore.setWorkspace(workspace.id);
+}
+
+function handleCreateWorkspace() {
+  createWorkspaceOpen.value = true;
+}
 
 function handleOpenCommandPalette() {
   openCommandPalette('command');
@@ -60,6 +90,7 @@ function toggleDarkTheme() {
 
 <template>
   <Menubar
+    v-bind="$attrs"
     class="h-full border-none bg-transparent p-0 shadow-none"
     @dblclick.stop
   >
@@ -69,14 +100,66 @@ function toggleDarkTheme() {
       >
         {{ $t('page.app.menu_workspace') }}
       </MenubarTrigger>
-      <MenubarContent class="min-w-[220px]">
+      <MenubarContent class="min-w-64">
+        <div
+          v-if="activeWorkspace"
+          class="bg-accent/60 mx-1 my-1 flex items-center justify-between gap-2 rounded-sm px-2 py-1.5 text-sm"
+        >
+          <div class="flex min-w-0 flex-1 items-center gap-2">
+            <span
+              class="bg-success size-2 shrink-0 rounded-full"
+              aria-hidden="true"
+            ></span>
+            <span class="text-foreground truncate font-medium">
+              {{ activeWorkspace.name }}
+            </span>
+          </div>
+          <Check class="text-primary size-4 shrink-0" />
+        </div>
+
+        <MenubarLabel class="text-muted-foreground text-xs font-medium">
+          {{ $t('page.workspace.list_title') }}
+        </MenubarLabel>
+
+        <MenubarGroup>
+          <MenubarItem @select="handleCreateWorkspace">
+            <Plus />
+            <span>{{ $t('page.workspace.create_workspace') }}</span>
+          </MenubarItem>
+
+          <MenubarSub v-if="workspaces.length > 1">
+            <MenubarSubTrigger class="gap-2">
+              <ArrowRightLeft class="text-muted-foreground size-4 shrink-0" />
+              <span>{{ $t('page.workspace.switch_workspace') }}</span>
+            </MenubarSubTrigger>
+            <MenubarSubContent class="min-w-52">
+              <MenubarRadioGroup :model-value="activeWorkspace?.id ?? ''">
+                <MenubarRadioItem
+                  v-for="ws in workspaces"
+                  :key="ws.id"
+                  :value="ws.id"
+                  :disabled="ws.status !== WORKSPACE_STATUS.ACTIVE"
+                  @select="handleSelectWorkspace(ws)"
+                >
+                  <span class="truncate">{{ ws.name }}</span>
+                </MenubarRadioItem>
+              </MenubarRadioGroup>
+            </MenubarSubContent>
+          </MenubarSub>
+
+          <MenubarItem @select="handleManageWorkspaces">
+            <Settings />
+            <span>{{ $t('page.workspace.manage_workspaces') }}</span>
+          </MenubarItem>
+        </MenubarGroup>
+
+        <MenubarSeparator />
+
         <MenubarGroup>
           <MenubarItem @select="handleOpenCommandPalette">
-            {{ $t('page.app.menu_command_palette') }}
+            <Terminal />
+            <span>{{ $t('page.app.menu_command_palette') }}</span>
             <MenubarShortcut>{{ mod }}+Shift+P</MenubarShortcut>
-          </MenubarItem>
-          <MenubarItem @select="handleManageWorkspaces">
-            {{ $t('page.workspace.manage_workspaces') }}
           </MenubarItem>
         </MenubarGroup>
       </MenubarContent>
@@ -161,4 +244,6 @@ function toggleDarkTheme() {
       </MenubarContent>
     </MenubarMenu>
   </Menubar>
+
+  <WorkspaceCreateSheet v-model:open="createWorkspaceOpen" />
 </template>

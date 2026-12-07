@@ -189,6 +189,7 @@
     "switched_to": "Switched to workspace: {name}",
     "selector_search": "Search workspaces...",
     "manage_workspaces": "Manage Workspaces",
+    "switch_workspace": "Switch Workspace",
     "create_workspace": "Create New Workspace",
     "no_workspaces_found": "No workspaces found",
     "local_workspaces_label": "Local Workspaces",
