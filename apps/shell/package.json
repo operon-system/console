@@ -49,6 +49,7 @@
     "@operon/types": "workspace:*",
     "@operon/utils": "workspace:*",
     "@operon/workspaces": "workspace:*",
+    "@scalar/api-reference": "^1.87.0",
     "@sentry/vue": "catalog:",
     "@tanstack/vue-query": "catalog:",
     "@tauri-apps/api": "catalog:",

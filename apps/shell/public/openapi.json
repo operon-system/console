@@ -1,0 +1,6958 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CLI & Core Gateway API",
+    "description": "Embedded Backend for Frontend (BFF) Gateway, WebSocket/SSE event hub, and SQLite storage gateway for the Ecosystem.",
+    "contact": {
+      "name": "Ecosystem",
+      "url": "https://github.com/operon-system/operon"
+    },
+    "license": {
+      "name": "MIT"
+    },
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8765",
+      "description": "Local Daemon Gateway Server"
+    }
+  ],
+  "paths": {
+    "/api/v1/browsers": {
+      "get": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "List browser profiles",
+        "description": "Retrieves persisted browser profiles filtered by optional workspace, search, status, proxy, group, or OS platform.",
+        "operationId": "get_browsers",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Maximum number of browser profiles to return",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "example": 50
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "Number of items to skip for pagination (default 0)",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "example": 0
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Optional search query to filter browsers by name, ID, group, or proxy",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "in": "query",
+            "description": "Filter by owning workspace ID (pass scope=all to list across all workspaces)",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "description": "Optional scope ('workspace' | 'all')",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Filter by runtime status ('online' | 'offline')",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "hasProxy",
+            "in": "query",
+            "description": "Filter by proxy presence ('true' | 'false')",
+            "required": false,
+            "schema": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "platform",
+            "in": "query",
+            "description": "Filter by OS platform ('windows' | 'macos' | 'linux')",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "group",
+            "in": "query",
+            "description": "Filter by group_name",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "description": "Filter by origin source ('local' | 'cloud')",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of browser profiles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BrowserResponse"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Database read error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Create a new browser profile",
+        "description": "Persists a new isolated workspace-scoped browser profile with deterministic antidetect fingerprint settings in SQLite.",
+        "operationId": "create_browser",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBrowserRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Browser profile created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateBrowserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid browser ID, empty name, or invalid proxy URI",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Browser ID already exists",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Failed to create browser profile in database",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/browsers/auto-detect": {
+      "post": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Ensure managed default Chromium browser profile",
+        "description": "Ensures standard managed Chromium browser profile is registered in SQLite for the target workspace and configured as default.",
+        "operationId": "auto_detect_browsers",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutoDetectBrowsersRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "List of registered browser profiles in target workspace after detection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BrowserResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid workspaceId",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Database error during auto-detection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/browsers/batch/delete": {
+      "post": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Batch delete multiple browser profiles",
+        "description": "Deletes multiple profiles with per-ID result reporting (skipping running profiles unless force=true).",
+        "operationId": "batch_delete_browsers",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchDeleteBrowsersRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Batch delete summary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchDeleteBrowsersResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/browsers/drivers": {
+      "get": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "List curated and installed browser drivers",
+        "operationId": "list_browser_drivers",
+        "responses": {
+          "200": {
+            "description": "Browser driver manifest and installed status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListDriversResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/browsers/drivers/{version}": {
+      "delete": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Delete an installed browser driver version",
+        "operationId": "delete_browser_driver",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "description": "Installed driver version",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Driver deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DriverActionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Driver version not installed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Cannot delete selected driver or while sessions are running",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/browsers/drivers/{version}/install": {
+      "post": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Download and install a browser driver version",
+        "operationId": "install_browser_driver",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "description": "Target driver version",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Download started",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DriverActionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid version",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/browsers/drivers/{version}/use": {
+      "post": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Select active browser driver version",
+        "operationId": "use_browser_driver",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "description": "Installed driver version",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Active driver updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DriverActionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Driver version not installed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/browsers/import-csv": {
+      "post": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Batch import browser profiles from CSV",
+        "description": "Parses RFC-4180 CSV rows, validates entries, and inserts valid browser profiles scoped to workspace.",
+        "operationId": "import_browsers_csv",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportCsvPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "CSV profiles parsed and imported",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportCsvResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/browsers/presets": {
+      "get": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "List coherent antidetect hardware/OS presets",
+        "operationId": "list_browser_presets",
+        "responses": {
+          "200": {
+            "description": "Preset catalog",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BrowserPresetItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/browsers/proxy/probe": {
+      "post": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Test proxy connectivity and egress latency",
+        "description": "Runs a pre-flight HTTP/SOCKS5 proxy probe via Cloudflare trace without launching Chromium.",
+        "operationId": "probe_browser_proxy",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProbeProxyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Proxy diagnostic result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProbeProxyResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid proxy URI",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/browsers/sessions": {
+      "delete": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Terminate all running browser processes",
+        "description": "Forcefully shuts down all managed browser processes, child workers, and zombie processes across all profiles.",
+        "operationId": "kill_all_browsers",
+        "responses": {
+          "200": {
+            "description": "All managed browser processes terminated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/browsers/trash": {
+      "get": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "List soft-deleted browser profiles in Trash",
+        "operationId": "list_trashed_browsers",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trashed profiles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BrowserResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/browsers/{id}": {
+      "get": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Get browser profile details",
+        "description": "Retrieves full configuration details, live session info, and disk size for a specific browser profile.",
+        "operationId": "get_browser_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Unique browser profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Browser profile details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrowserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid browser ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Browser profile not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Database query error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Update a browser profile",
+        "description": "Updates configuration and metadata of an existing browser profile by ID.",
+        "operationId": "update_browser",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Unique browser profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBrowserRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Browser profile updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateBrowserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid browser ID, blank name, or invalid proxy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Browser profile not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Database update error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Delete a browser profile (soft-delete to Trash by default)",
+        "description": "Moves a browser profile to Trash by default; pass permanent=true to permanently erase SQLite rows and disk sandboxes.",
+        "operationId": "delete_browser",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Unique browser profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "force",
+            "in": "query",
+            "description": "If true, forcefully stops running session before deleting the profile",
+            "required": false,
+            "schema": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "permanent",
+            "in": "query",
+            "description": "If true, permanently removes profile and disk sandbox instead of moving to Trash",
+            "required": false,
+            "schema": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Browser profile deleted or moved to Trash",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteBrowserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid browser ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Browser profile not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Browser session is currently active",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Partially update a browser profile",
+        "description": "Updates only provided fields while preserving omitted configuration.",
+        "operationId": "patch_browser",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Unique browser profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchBrowserRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Browser profile patched successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrowserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid browser ID, name, proxy, or startup flags",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Browser profile not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/browsers/{id}/activity": {
+      "get": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "List collected activity logs for a browser profile",
+        "description": "Returns collected page visits, session start/stop lifecycle events, and inspection logs for the browser profile (newest first).",
+        "operationId": "list_browser_activity",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Unique browser profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "example": 50
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Collected browser activity logs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrowserActivityListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid browser ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Browser profile not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Clear collected activity logs for a browser profile",
+        "operationId": "clear_browser_activity",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Unique browser profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cleared browser activity logs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClearBrowserActivityResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid browser ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/browsers/{id}/clone": {
+      "post": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Duplicate or copy browser profile",
+        "description": "Clones profile metadata (with a fresh fingerprint seed by default) into the same or another workspace.",
+        "operationId": "clone_browser",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Source browser profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloneBrowserRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Cloned browser profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrowserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid browser ID or target workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Source browser profile not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Target ID exists or source is running while copyStorage requested",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/browsers/{id}/cookies": {
+      "get": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Export profile cookies via CDP or ephemeral headless bootstrap",
+        "operationId": "export_browser_cookies",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Browser profile ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "description": "Cookie export format ('json' | 'netscape')",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Exported cookies",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportCookiesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/browsers/{id}/cookies/import": {
+      "post": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Import JSON or Netscape cookies into a browser profile",
+        "operationId": "import_browser_cookies",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Browser profile ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportCookiesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Cookies imported",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportCookiesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/browsers/{id}/extensions": {
+      "put": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Set configured extensions for a browser profile",
+        "description": "Replaces the profile's configured extension list.",
+        "operationId": "update_browser_extensions",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Unique browser profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateExtensionsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Updated browser profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrowserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid browser ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Browser profile not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Sideload unpacked extension into browser profile",
+        "description": "Validates manifest.json and registers an unpacked extension path on the specified browser profile.",
+        "operationId": "sideload_browser_extension",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Unique browser profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SideloadExtensionPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Extension sideloaded successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SideloadExtensionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid extension path or manifest",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Browser profile not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/browsers/{id}/inspect": {
+      "post": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Launch profile directly to a stealth/fingerprint verification page",
+        "operationId": "inspect_browser_stealth",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Browser profile ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InspectBrowserRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Stealth inspection launched",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartBrowserSessionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/browsers/{id}/move": {
+      "post": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Move browser profile across workspaces",
+        "description": "Reassigns an offline browser profile to another workspace.",
+        "operationId": "move_browser_workspace",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Unique browser profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveBrowserRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Browser moved to target workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrowserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid browser ID or target workspaceId",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Browser profile not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Cannot move a running browser profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/browsers/{id}/restore": {
+      "post": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Restore a soft-deleted browser profile from Trash",
+        "operationId": "restore_browser",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Browser profile ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Restored profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrowserResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found in Trash",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/browsers/{id}/session": {
+      "post": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Launch isolated browser profile instance",
+        "description": "Spawns a Chromium process with deterministic antidetect fingerprint args, proxy auth forwarding, Cloud lock verification, and extensions.",
+        "operationId": "start_browser",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Unique browser profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartBrowserSessionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Browser session started",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartBrowserSessionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid browser ID or configuration error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Profile is currently locked on Cloud by another device",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Process spawn failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Terminate or stop an active browser session",
+        "description": "Gracefully closes the running browser process (or forcefully if force=true), sanitizes volatile caches, cleans up locks, and syncs profile data.",
+        "operationId": "stop_browser_session",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Unique browser profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "force",
+            "in": "query",
+            "description": "If true, forcefully kills the process immediately without graceful closing or saving cache",
+            "required": false,
+            "schema": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Browser session terminated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StopBrowserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid browser ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/browsers/{id}/set-default": {
+      "post": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Set default browser profile for its workspace",
+        "description": "Updates per-workspace default browser profile in daemon settings.",
+        "operationId": "set_default_browser",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Unique browser profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default browser updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetDefaultBrowserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid browser ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Browser profile not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/browsers/{id}/unbind": {
+      "post": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Unbind Cloud lease / device lock for a browser profile",
+        "description": "Releases remote Cloud device lease if enrolled and resets local lease metadata cleanly.",
+        "operationId": "unbind_browser",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Unique browser profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Profile lease unbound",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnbindBrowserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid browser ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Browser profile not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Cannot unbind an actively running browser session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/events": {
+      "get": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "Subscribe to global telemetry and logs SSE stream",
+        "description": "Establishes a real-time Server-Sent Events stream for task progression, job lifecycle changes, logs, and matrix events.",
+        "operationId": "subscribe_events_sse",
+        "responses": {
+          "200": {
+            "description": "Server-Sent Events stream for task logs and progress",
+            "content": {
+              "text/event-stream": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Check daemon health status",
+        "description": "Returns active operational health status, daemon version, and server readiness for clients.",
+        "operationId": "get_health",
+        "responses": {
+          "200": {
+            "description": "Daemon is healthy and accepting requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/proxies": {
+      "get": {
+        "tags": [
+          "Proxies"
+        ],
+        "summary": "List workspace proxy pool entries",
+        "operationId": "list_proxies",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Proxy list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProxyResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Proxies"
+        ],
+        "summary": "Create a reusable proxy entry in the pool",
+        "operationId": "create_proxy",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProxyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Created proxy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProxyResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/proxies/batch-import": {
+      "post": {
+        "tags": [
+          "Proxies"
+        ],
+        "summary": "Bulk import proxies from text lines",
+        "operationId": "batch_import_proxies",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchImportProxiesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Imported proxies",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchImportProxiesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/proxies/{id}": {
+      "delete": {
+        "tags": [
+          "Proxies"
+        ],
+        "summary": "Delete a proxy pool entry",
+        "operationId": "delete_proxy",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Proxy identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Proxies"
+        ],
+        "summary": "Update a proxy pool entry",
+        "operationId": "patch_proxy",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Proxy identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchProxyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Updated proxy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProxyResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/proxies/{id}/probe": {
+      "post": {
+        "tags": [
+          "Proxies"
+        ],
+        "summary": "Probe pooled proxy health and latency",
+        "operationId": "probe_pool_proxy",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Proxy identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Updated proxy record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProxyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/secrets": {
+      "get": {
+        "tags": [
+          "Secrets"
+        ],
+        "summary": "Secret Store status",
+        "description": "Returns the local Secret Store status (store path and count). Never returns secret material.",
+        "operationId": "get_secret_store_status",
+        "responses": {
+          "200": {
+            "description": "Secret Store status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecretStoreStatus"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Store error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/secrets/credentials": {
+      "get": {
+        "tags": [
+          "Secrets"
+        ],
+        "summary": "List credentials",
+        "description": "Lists locally stored credential names. Values are never returned.",
+        "operationId": "list_credentials",
+        "responses": {
+          "200": {
+            "description": "Credential names",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CredentialList"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Store error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Secrets"
+        ],
+        "summary": "Create or update a credential",
+        "description": "Stores a credential locally, encrypted at rest (AES-256-GCM).",
+        "operationId": "set_credential",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetSecretRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Stored",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecretOpResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Store error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/secrets/credentials/{name}": {
+      "delete": {
+        "tags": [
+          "Secrets"
+        ],
+        "summary": "Delete a credential",
+        "description": "Removes a credential from the local store.",
+        "operationId": "delete_credential",
+        "responses": {
+          "200": {
+            "description": "Removed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecretOpResult"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Store error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/system/ci-logs": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Read local CI logs and cache metadata",
+        "operationId": "get_ci_logs",
+        "parameters": [
+          {
+            "name": "includeContent",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Whitelisted ci-*.log files and .ci-cache.json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CiLogsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Clear all local CI log files and run history",
+        "operationId": "delete_all_ci_logs",
+        "responses": {
+          "200": {
+            "description": "Cleared CI logs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CiLogsDeleteResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A CI run is currently active",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/system/ci-logs/{run_id}": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Read a single local CI run log with full content",
+        "operationId": "get_ci_log_by_id",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "description": "Workflow run ID or legacy suite name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Single CI run entry with content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CiRunHistoryEntry"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workflow run not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Delete a specific local CI run log by runId",
+        "operationId": "delete_ci_log_by_id",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "description": "Workflow run ID or legacy suite name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted workflow run log",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CiLogsDeleteResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workflow run not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Workflow run is currently active",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/system/ci-run": {
+      "post": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Trigger local CI suite run via scripts/local-ci.mjs",
+        "operationId": "post_ci_run",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CiRunRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Local CI suite started",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CiRunResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unsupported suite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Repo runner script unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another CI suite is already running",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/system/db/reset": {
+      "post": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Reset local SQLite tables and re-seed acceptance fixtures",
+        "operationId": "reset_and_seed_db",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetDbRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Database reset and seeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResetDbResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid workspaceId",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/system/info": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Get runner machine identity and system capabilities",
+        "description": "Returns host machine identity (hostname, OS, architecture), runner service protocol, and runtime capabilities for Runner orchestration.",
+        "operationId": "get_system_info",
+        "responses": {
+          "200": {
+            "description": "Runner machine identity information",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunnerIdentityResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/system/metrics": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Get host system performance metrics",
+        "description": "Samples current CPU load, memory utilization, and active browser runner counts.",
+        "operationId": "get_system_metrics",
+        "responses": {
+          "200": {
+            "description": "System performance metrics sampled successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemMetricsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/system/processes": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "List active and recent managed processes",
+        "operationId": "list_processes",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Managed process summaries",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProcessSummary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Clear all finished managed process records",
+        "operationId": "clear_processes",
+        "responses": {
+          "200": {
+            "description": "Finished process records cleared",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/system/processes/{run_id}": {
+      "delete": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Stop a running managed process",
+        "operationId": "stop_process",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "description": "Process run UUID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Process cancellation requested",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcessSummary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Process run not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/system/processes/{run_id}/output": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Read incremental or full stdout/stderr lines for a process run",
+        "operationId": "get_process_output",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "description": "Process run UUID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "afterSeq",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Process output slice",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcessOutputPage"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Process run not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/system/settings": {
+      "get": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Get current application and grid settings",
+        "description": "Retrieves current daemon configuration including Grid Matrix layout, default browser preferences, and Runner concurrency settings.",
+        "operationId": "get_app_settings",
+        "responses": {
+          "200": {
+            "description": "Current application and grid settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppSettings"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Database query error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Overwrite application and grid settings",
+        "description": "Replaces the entire application configuration and persists new grid, browser, and runner settings.",
+        "operationId": "update_app_settings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Application settings replaced successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid settings payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Database write error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Partially update application settings",
+        "description": "Selectively updates specific sections of settings (e.g. grid matrix rows/columns or browser default type) without overwriting other properties.",
+        "operationId": "patch_app_settings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAppSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Application settings patched successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid patch payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Database update error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/system/workspaces": {
+      "get": {
+        "tags": [
+          "Workspaces"
+        ],
+        "summary": "List local workspaces and the active workspace ID",
+        "operationId": "list_workspaces",
+        "responses": {
+          "200": {
+            "description": "Workspace list and active ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceListResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Workspaces"
+        ],
+        "summary": "Create a local workspace in SQLite",
+        "operationId": "create_workspace",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWorkspaceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Workspace created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceRecord"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid name, slug, or ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Slug or ID already exists",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/system/workspaces/migrate": {
+      "post": {
+        "tags": [
+          "Workspaces"
+        ],
+        "summary": "Import legacy browser localStorage workspaces into SQLite once",
+        "operationId": "migrate_workspaces",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MigrateWorkspacesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Migration completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceListResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/system/workspaces/switch": {
+      "post": {
+        "tags": [
+          "Workspaces"
+        ],
+        "summary": "Switch the active local workspace in SQLite and broadcast SSE",
+        "operationId": "switch_workspace",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SwitchWorkspaceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Workspace switched",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SwitchWorkspaceResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Workspace is not active",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/system/workspaces/{id}": {
+      "delete": {
+        "tags": [
+          "Workspaces"
+        ],
+        "summary": "Atomically delete a workspace and its owned browsers, proxies, and tasks",
+        "operationId": "delete_workspace",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Workspace ID or slug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Workspace deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteWorkspaceResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Cannot delete default or last workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Workspace has running browser sessions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Workspaces"
+        ],
+        "summary": "Update workspace metadata or status",
+        "operationId": "update_workspace",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Workspace ID or slug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWorkspaceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Workspace updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceRecord"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Slug conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tasks": {
+      "get": {
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "List tasks linked with browser profiles",
+        "operationId": "list_tasks",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "browserId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of SQLite tasks joined with browser names",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TaskRecord"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Database query failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Create a task optionally linked to a browser profile",
+        "operationId": "create_task",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTaskRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Task created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskRecord"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid task input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Linked browser profile not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tasks/batch/delete": {
+      "post": {
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Delete multiple tasks in a single transaction",
+        "operationId": "batch_delete_tasks",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchDeleteTasksRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Deleted task count",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskMutationCountResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tasks/bulk": {
+      "post": {
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Bulk update tasks (including assigning a browser profile)",
+        "operationId": "bulk_update_tasks",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkUpdateTasksRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Updated task count",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskMutationCountResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Linked browser profile not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tasks/{id}": {
+      "delete": {
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Delete a single task",
+        "operationId": "delete_task",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Task identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted task count",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskMutationCountResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Partially update a task or its linked browser profile",
+        "operationId": "patch_task",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Task identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchTaskRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Task updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskRecord"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Task or linked browser profile not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApiErrorResponse": {
+        "type": "object",
+        "required": [
+          "error",
+          "status"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        }
+      },
+      "AppSettings": {
+        "type": "object",
+        "required": [
+          "grid",
+          "browser",
+          "runner"
+        ],
+        "properties": {
+          "browser": {
+            "$ref": "#/components/schemas/BrowserSettings"
+          },
+          "grid": {
+            "$ref": "#/components/schemas/GridSettings"
+          },
+          "runner": {
+            "$ref": "#/components/schemas/RunnerSettings"
+          }
+        },
+        "example": {
+          "browser": {
+            "default_type": "chromium",
+            "default_user_agent": null,
+            "executable_path": null,
+            "headless": false
+          },
+          "grid": {
+            "behavior": {
+              "auto_recycle_slots": true,
+              "enforce_cdp_bounds": true,
+              "scale_factor": 1.0
+            },
+            "display": {
+              "margin": 8,
+              "monitor_index": 0,
+              "offset_x": 0,
+              "offset_y": 0,
+              "screen_height": 1080,
+              "screen_width": 1920
+            },
+            "enabled": true,
+            "matrix": {
+              "columns": 3,
+              "rows": 2
+            }
+          },
+          "runner": {
+            "auto_clean_history_days": 30,
+            "max_concurrent_jobs": 5,
+            "timeout_ms": 30000
+          }
+        }
+      },
+      "AutoDetectBrowsersRequest": {
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "BatchDeleteBrowsersRequest": {
+        "type": "object",
+        "required": [
+          "ids"
+        ],
+        "properties": {
+          "force": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "permanent": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      },
+      "BatchDeleteBrowsersResponse": {
+        "type": "object",
+        "required": [
+          "deleted",
+          "skipped",
+          "errors"
+        ],
+        "properties": {
+          "deleted": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BatchDeleteFailure"
+            }
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BatchDeleteFailure"
+            }
+          }
+        }
+      },
+      "BatchDeleteFailure": {
+        "type": "object",
+        "required": [
+          "id",
+          "reason"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "BatchDeleteTasksRequest": {
+        "type": "object",
+        "required": [
+          "ids"
+        ],
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "BatchImportProxiesRequest": {
+        "type": "object",
+        "required": [
+          "rawLines"
+        ],
+        "properties": {
+          "defaultProtocol": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rawLines": {
+            "type": "string"
+          },
+          "workspaceId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "BatchImportProxiesResponse": {
+        "type": "object",
+        "required": [
+          "imported",
+          "items"
+        ],
+        "properties": {
+          "imported": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProxyResponse"
+            }
+          }
+        }
+      },
+      "BrowserActivityListResponse": {
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BrowserActivityLog"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "BrowserActivityLog": {
+        "type": "object",
+        "required": [
+          "id",
+          "browserId",
+          "eventType",
+          "createdAt"
+        ],
+        "properties": {
+          "browserId": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "detail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "tabCount": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "BrowserPresetItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "osPlatform",
+          "osVersion",
+          "browserBrand",
+          "hardwareConcurrency",
+          "deviceMemoryGb",
+          "screenWidth",
+          "screenHeight",
+          "devicePixelRatio",
+          "userAgent",
+          "secChUa",
+          "secChUaPlatform",
+          "secChUaMobile"
+        ],
+        "properties": {
+          "browserBrand": {
+            "type": "string"
+          },
+          "deviceMemoryGb": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "devicePixelRatio": {
+            "type": "number",
+            "format": "float"
+          },
+          "hardwareConcurrency": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "osPlatform": {
+            "type": "string"
+          },
+          "osVersion": {
+            "type": "string"
+          },
+          "screenHeight": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "screenWidth": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "secChUa": {
+            "type": "string"
+          },
+          "secChUaMobile": {
+            "type": "boolean"
+          },
+          "secChUaPlatform": {
+            "type": "string"
+          },
+          "userAgent": {
+            "type": "string"
+          }
+        }
+      },
+      "BrowserResponse": {
+        "type": "object",
+        "description": "Browser profile descriptor",
+        "required": [
+          "id",
+          "workspaceId",
+          "source",
+          "name",
+          "tags",
+          "extensions",
+          "fingerprintConfig",
+          "startupFlags",
+          "startupUrls",
+          "isDefault",
+          "createdAt",
+          "updatedAt",
+          "isOnline"
+        ],
+        "properties": {
+          "activeTitle": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Live page title currently active in the running Chromium session"
+          },
+          "activeUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Live URL currently active in the running Chromium session"
+          },
+          "cloudSyncedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Timestamp of last Cloud snapshot sync"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Creation timestamp (ISO 8601)"
+          },
+          "debuggingPort": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Live CDP port while running",
+            "minimum": 0
+          },
+          "deletedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Soft-delete timestamp (NULL if active)"
+          },
+          "diskSizeBytes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Profile disk footprint in bytes (populated on detail inspect)",
+            "minimum": 0
+          },
+          "extensions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Active extension identifiers configured for this profile"
+          },
+          "fingerprintConfig": {
+            "$ref": "#/components/schemas/FingerprintConfig",
+            "description": "Deterministic antidetect fingerprint configuration"
+          },
+          "groupName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Logical group/folder name"
+          },
+          "id": {
+            "type": "string",
+            "description": "Unique browser profile identifier"
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "Whether this profile is currently configured as the workspace default"
+          },
+          "isOnline": {
+            "type": "boolean",
+            "description": "Whether an active browser process is currently connected"
+          },
+          "lastActivityAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Timestamp (ISO/SQLite UTC) of the most recent collected activity for this profile"
+          },
+          "name": {
+            "type": "string",
+            "description": "User-friendly profile label"
+          },
+          "pid": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Live OS PID while running",
+            "minimum": 0
+          },
+          "proxy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Proxy server string"
+          },
+          "proxyForwardPort": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Ephemeral local port of authenticated proxy forwarder if active",
+            "minimum": 0
+          },
+          "proxyId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional linked Proxy Pool ID"
+          },
+          "source": {
+            "type": "string",
+            "description": "Profile origin classification ('local' | 'cloud')"
+          },
+          "startupFlags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Extra startup Chromium CLI flags"
+          },
+          "startupUrls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Initial URLs opened on profile launch"
+          },
+          "storageHash": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "SHA-256 digest of last packed Cloud snapshot"
+          },
+          "tabCount": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Number of open page tabs in the running Chromium session",
+            "minimum": 0
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Profile tags"
+          },
+          "timezone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Emulated timezone ID"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "Last update timestamp (ISO 8601)"
+          },
+          "userAgent": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Custom User-Agent header string"
+          },
+          "workspaceId": {
+            "type": "string",
+            "description": "Owning workspace identifier ('local-default', 'local-*', or Cloud workspace UUID)"
+          },
+          "wsUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Live CDP WebSocket URL while running"
+          }
+        },
+        "example": {
+          "createdAt": "2026-08-25T00:00:00Z",
+          "extensions": [
+            "ublock"
+          ],
+          "groupName": "default",
+          "id": "profile_1",
+          "isDefault": true,
+          "isOnline": false,
+          "name": "Personal Profile",
+          "proxy": "socks5://127.0.0.1:1080",
+          "tags": [
+            "vip"
+          ],
+          "timezone": "Asia/Ho_Chi_Minh",
+          "updatedAt": "2026-08-25T00:00:00Z",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+          "workspaceId": "local-default"
+        }
+      },
+      "BrowserSettings": {
+        "type": "object",
+        "required": [
+          "default_type",
+          "headless"
+        ],
+        "properties": {
+          "default_profile_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "default_profiles": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "default_type": {
+            "type": "string"
+          },
+          "default_user_agent": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "executable_path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "headless": {
+            "type": "boolean"
+          }
+        }
+      },
+      "BulkUpdateTasksRequest": {
+        "type": "object",
+        "required": [
+          "ids"
+        ],
+        "properties": {
+          "assignee": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "browserId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "priority": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "CiCacheEntry": {
+        "type": "object",
+        "required": [
+          "hash",
+          "at"
+        ],
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "hash": {
+            "type": "string"
+          }
+        }
+      },
+      "CiLogFileEntry": {
+        "type": "object",
+        "required": [
+          "name",
+          "suite",
+          "sizeBytes",
+          "updatedAt",
+          "content"
+        ],
+        "properties": {
+          "content": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "suite": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        }
+      },
+      "CiLogsDeleteResponse": {
+        "type": "object",
+        "required": [
+          "deleted"
+        ],
+        "properties": {
+          "deleted": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "CiLogsResponse": {
+        "type": "object",
+        "required": [
+          "cache",
+          "files",
+          "runnerAvailable",
+          "runningSuites"
+        ],
+        "properties": {
+          "cache": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/CiCacheEntry"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CiLogFileEntry"
+            }
+          },
+          "logsDir": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "runnerAvailable": {
+            "type": "boolean"
+          },
+          "runningRunIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "runningSuites": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "runsHistory": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CiRunHistoryEntry"
+            }
+          },
+          "workflows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkflowSchema"
+            }
+          }
+        }
+      },
+      "CiRunHistoryEntry": {
+        "type": "object",
+        "required": [
+          "runNumber",
+          "runId",
+          "target",
+          "title",
+          "gitRef",
+          "status",
+          "startedAt",
+          "logFile"
+        ],
+        "properties": {
+          "content": {
+            "type": "string"
+          },
+          "durationSeconds": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "errorCount": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "finishedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "gitRef": {
+            "type": "string"
+          },
+          "jobId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "jobsCount": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "logFile": {
+            "type": "string"
+          },
+          "runId": {
+            "type": "string"
+          },
+          "runNumber": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "startedAt": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "warnCount": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "workflowId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "CiRunRequest": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "suite": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "workflowId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "CiRunResponse": {
+        "type": "object",
+        "required": [
+          "started",
+          "suite",
+          "runId"
+        ],
+        "properties": {
+          "runId": {
+            "type": "string"
+          },
+          "started": {
+            "type": "boolean"
+          },
+          "suite": {
+            "type": "string"
+          }
+        }
+      },
+      "ClearBrowserActivityResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "deleted"
+        ],
+        "properties": {
+          "deleted": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "success": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CloneBrowserRequest": {
+        "type": "object",
+        "properties": {
+          "copyStorage": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "newId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "preserveSeed": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "targetWorkspaceId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "CreateBrowserRequest": {
+        "type": "object",
+        "description": "Request payload for creating a new browser profile",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "extensions": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional extension identifiers"
+          },
+          "fingerprintConfig": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FingerprintConfig",
+                "description": "Optional antidetect fingerprint overrides"
+              }
+            ]
+          },
+          "groupName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional group name"
+          },
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional custom ID (auto-generated if omitted)"
+          },
+          "name": {
+            "type": "string",
+            "description": "User-friendly profile name"
+          },
+          "preset": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional coherent hardware/OS preset ID (e.g. win11_chrome_148, macos_arm_chrome_148)"
+          },
+          "proxy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional proxy server URL"
+          },
+          "proxyId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional Proxy Pool ID"
+          },
+          "startupFlags": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional extra Chromium startup flags"
+          },
+          "startupUrls": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional startup URLs opened at launch"
+          },
+          "tags": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional tags"
+          },
+          "timezone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Emulated timezone ID"
+          },
+          "userAgent": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Custom User-Agent header"
+          },
+          "workspaceId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Owning workspace ID (defaults to 'local-default')"
+          }
+        },
+        "example": {
+          "extensions": [
+            "ublock"
+          ],
+          "groupName": "marketing",
+          "id": "profile_1",
+          "name": "Personal Profile",
+          "proxy": "socks5://127.0.0.1:1080",
+          "tags": [
+            "sea"
+          ],
+          "timezone": "Asia/Ho_Chi_Minh",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+          "workspaceId": "local-default"
+        }
+      },
+      "CreateBrowserResponse": {
+        "type": "object",
+        "description": "Response returned upon creating a new browser profile",
+        "required": [
+          "success",
+          "id",
+          "message"
+        ],
+        "properties": {
+          "browser": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BrowserResponse"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CreateProxyRequest": {
+        "type": "object",
+        "properties": {
+          "countryCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "host": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "password": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "port": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "protocol": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tags": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "uri": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional raw proxy URI (e.g. socks5://user:pass@1.2.3.4:1080) overriding host/port fields"
+          },
+          "username": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "workspaceId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "CreateTaskRequest": {
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "properties": {
+          "assignee": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "browserId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "favorite": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "priority": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "progress": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "workspaceId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "CreateWorkspaceRequest": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "CredentialList": {
+        "type": "object",
+        "description": "Listing of locally stored credential names.",
+        "required": [
+          "local"
+        ],
+        "properties": {
+          "local": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SecretRow"
+            }
+          }
+        }
+      },
+      "CsvImportError": {
+        "type": "object",
+        "required": [
+          "row",
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string"
+          },
+          "row": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "DeleteBrowserResponse": {
+        "type": "object",
+        "description": "Confirmation returned upon deleting a browser profile",
+        "required": [
+          "success",
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        }
+      },
+      "DeleteWorkspaceResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "deletedId",
+          "activeWorkspaceId",
+          "deletedBrowsers"
+        ],
+        "properties": {
+          "activeWorkspaceId": {
+            "type": "string"
+          },
+          "deletedBrowsers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "deletedId": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        }
+      },
+      "DisplaySettings": {
+        "type": "object",
+        "required": [
+          "screen_width",
+          "screen_height",
+          "offset_x",
+          "offset_y",
+          "margin",
+          "monitor_index"
+        ],
+        "properties": {
+          "margin": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "monitor_index": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "offset_x": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "offset_y": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "screen_height": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "screen_width": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        }
+      },
+      "DriverActionResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "version",
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      },
+      "DriverReleaseItem": {
+        "type": "object",
+        "required": [
+          "version",
+          "tag",
+          "channel",
+          "status",
+          "notes",
+          "installed",
+          "isActive"
+        ],
+        "properties": {
+          "channel": {
+            "type": "string"
+          },
+          "installed": {
+            "type": "boolean"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "sizeMb": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "status": {
+            "type": "string"
+          },
+          "tag": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      },
+      "ExportCookiesResponse": {
+        "type": "object",
+        "required": [
+          "browserId",
+          "format",
+          "count",
+          "content",
+          "cookies"
+        ],
+        "properties": {
+          "browserId": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "cookies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PortableCookie"
+            }
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "format": {
+            "type": "string"
+          }
+        }
+      },
+      "FingerprintConfig": {
+        "type": "object",
+        "properties": {
+          "acceptLang": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "deviceMemoryGb": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "devicePixelRatio": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "float"
+          },
+          "hardwareConcurrency": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "lang": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "noiseLevel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "osPlatform": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "osVersion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "screenHeight": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "screenWidth": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "seed": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "webrtcMode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "GridBehavior": {
+        "type": "object",
+        "required": [
+          "auto_recycle_slots",
+          "enforce_cdp_bounds",
+          "scale_factor"
+        ],
+        "properties": {
+          "auto_recycle_slots": {
+            "type": "boolean"
+          },
+          "enforce_cdp_bounds": {
+            "type": "boolean"
+          },
+          "scale_factor": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "GridMatrix": {
+        "type": "object",
+        "required": [
+          "columns",
+          "rows"
+        ],
+        "properties": {
+          "columns": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "rows": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        }
+      },
+      "GridSettings": {
+        "type": "object",
+        "required": [
+          "enabled",
+          "matrix",
+          "display",
+          "behavior"
+        ],
+        "properties": {
+          "behavior": {
+            "$ref": "#/components/schemas/GridBehavior"
+          },
+          "display": {
+            "$ref": "#/components/schemas/DisplaySettings"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "matrix": {
+            "$ref": "#/components/schemas/GridMatrix"
+          }
+        }
+      },
+      "HealthResponse": {
+        "type": "object",
+        "description": "Daemon health check response",
+        "required": [
+          "status",
+          "version",
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Status message description"
+          },
+          "status": {
+            "type": "string",
+            "description": "Overall operational status (\"ok\", \"degraded\")"
+          },
+          "version": {
+            "type": "string",
+            "description": "Semantic version of the running daemon binary"
+          }
+        },
+        "example": {
+          "message": "Daemon is running",
+          "status": "ok",
+          "version": "1.0.0"
+        }
+      },
+      "ImportCookiesRequest": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cookies": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/PortableCookie"
+            }
+          },
+          "format": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ImportCookiesResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "browserId",
+          "imported"
+        ],
+        "properties": {
+          "browserId": {
+            "type": "string"
+          },
+          "imported": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "success": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ImportCsvPayload": {
+        "type": "object",
+        "required": [
+          "csvString"
+        ],
+        "properties": {
+          "csvString": {
+            "type": "string"
+          },
+          "workspaceId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "example": {
+          "csvString": "id,name,userAgent,timezone,proxy\nprofile1,Main Profile,,UTC,socks5://127.0.0.1:1080",
+          "workspaceId": "local-default"
+        }
+      },
+      "ImportCsvResponse": {
+        "type": "object",
+        "required": [
+          "status",
+          "message",
+          "imported",
+          "skipped",
+          "errors"
+        ],
+        "properties": {
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CsvImportError"
+            }
+          },
+          "imported": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "message": {
+            "type": "string"
+          },
+          "skipped": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "InspectBrowserRequest": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Target check suite: 'iphey' | 'sannysoft' | 'browserscan'"
+          }
+        }
+      },
+      "ListDriversResponse": {
+        "type": "object",
+        "required": [
+          "activeVersion",
+          "releases"
+        ],
+        "properties": {
+          "activeVersion": {
+            "type": "string"
+          },
+          "releases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DriverReleaseItem"
+            }
+          }
+        }
+      },
+      "MachineInfo": {
+        "type": "object",
+        "description": "Machine hardware and operating system identity",
+        "required": [
+          "hostname",
+          "os",
+          "osVersion",
+          "cpuArch",
+          "totalMemory"
+        ],
+        "properties": {
+          "cpuArch": {
+            "type": "string",
+            "description": "CPU hardware architecture"
+          },
+          "hostname": {
+            "type": "string",
+            "description": "Machine network hostname"
+          },
+          "os": {
+            "type": "string",
+            "description": "Operating system platform"
+          },
+          "osVersion": {
+            "type": "string",
+            "description": "Operating system kernel/version release"
+          },
+          "totalMemory": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Total installed physical RAM in bytes",
+            "minimum": 0
+          }
+        }
+      },
+      "MigrateWorkspacesRequest": {
+        "type": "object",
+        "properties": {
+          "activeWorkspaceId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "workspaces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceRecord"
+            }
+          }
+        }
+      },
+      "MoveBrowserRequest": {
+        "type": "object",
+        "required": [
+          "targetWorkspaceId"
+        ],
+        "properties": {
+          "targetWorkspaceId": {
+            "type": "string"
+          }
+        }
+      },
+      "OutputLine": {
+        "type": "object",
+        "required": [
+          "seq",
+          "ts",
+          "stream",
+          "text"
+        ],
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "stream": {
+            "$ref": "#/components/schemas/OutputStream"
+          },
+          "text": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string"
+          }
+        }
+      },
+      "OutputStream": {
+        "type": "string",
+        "enum": [
+          "stdout",
+          "stderr",
+          "system"
+        ]
+      },
+      "PatchBrowserRequest": {
+        "type": "object",
+        "description": "Partial update payload (PATCH) preserving omitted fields and clearing explicit null fields",
+        "properties": {
+          "extensions": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "fingerprintConfig": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FingerprintConfig"
+              }
+            ]
+          },
+          "groupName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "preset": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "proxy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "proxyId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "startupFlags": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "startupUrls": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "tags": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "timezone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "userAgent": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "PatchProxyRequest": {
+        "type": "object",
+        "properties": {
+          "host": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "isActive": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "password": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "port": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "protocol": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tags": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "username": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "PatchTaskRequest": {
+        "type": "object",
+        "properties": {
+          "assignee": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "browserId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "favorite": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "priority": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "progress": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "PortableCookie": {
+        "type": "object",
+        "required": [
+          "name",
+          "value",
+          "domain"
+        ],
+        "properties": {
+          "domain": {
+            "type": "string"
+          },
+          "expires": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "httpOnly": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "sameSite": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "secure": {
+            "type": "boolean"
+          },
+          "value": {
+            "type": "string"
+          }
+        }
+      },
+      "ProbeProxyRequest": {
+        "type": "object",
+        "required": [
+          "proxy"
+        ],
+        "properties": {
+          "proxy": {
+            "type": "string"
+          },
+          "timeoutSecs": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 0
+          }
+        }
+      },
+      "ProbeProxyResponse": {
+        "type": "object",
+        "required": [
+          "proxyUrl",
+          "protocol",
+          "alive",
+          "rttMs"
+        ],
+        "properties": {
+          "alive": {
+            "type": "boolean"
+          },
+          "colo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "country": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "egressIp": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "protocol": {
+            "type": "string"
+          },
+          "proxyUrl": {
+            "type": "string"
+          },
+          "rttMs": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        }
+      },
+      "ProcessOutputPage": {
+        "type": "object",
+        "required": [
+          "summary",
+          "lines",
+          "truncated",
+          "nextSeq"
+        ],
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OutputLine"
+            }
+          },
+          "nextSeq": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "summary": {
+            "$ref": "#/components/schemas/ProcessSummary"
+          },
+          "truncated": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ProcessStatus": {
+        "type": "string",
+        "enum": [
+          "running",
+          "succeeded",
+          "failed",
+          "cancelled"
+        ]
+      },
+      "ProcessSummary": {
+        "type": "object",
+        "required": [
+          "runId",
+          "kind",
+          "label",
+          "command",
+          "status",
+          "startedAt",
+          "lineCount",
+          "latestSeq"
+        ],
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "exitCode": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "finishedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "latestSeq": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "lineCount": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "pid": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "runId": {
+            "type": "string"
+          },
+          "startedAt": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ProcessStatus"
+          }
+        }
+      },
+      "ProxyResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "workspaceId",
+          "protocol",
+          "host",
+          "port",
+          "hasPassword",
+          "displayUri",
+          "status",
+          "isActive",
+          "tags",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "countryCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "displayUri": {
+            "type": "string"
+          },
+          "hasPassword": {
+            "type": "boolean"
+          },
+          "host": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "latencyMs": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "port": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "protocol": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "username": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "workspaceId": {
+            "type": "string"
+          }
+        }
+      },
+      "ResetDbRequest": {
+        "type": "object",
+        "properties": {
+          "clearAll": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "workspaceId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ResetDbResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "message",
+          "summary"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/SeedSummary"
+          }
+        }
+      },
+      "RunnerIdentityResponse": {
+        "type": "object",
+        "description": "Runner service and machine identity response",
+        "required": [
+          "service",
+          "protocol",
+          "version",
+          "status",
+          "machine",
+          "activeRunners",
+          "serverPort",
+          "dataDir"
+        ],
+        "properties": {
+          "activeRunners": {
+            "type": "integer",
+            "description": "Number of connected active browser workers",
+            "minimum": 0
+          },
+          "dataDir": {
+            "type": "string",
+            "description": "Data storage directory path"
+          },
+          "machine": {
+            "$ref": "#/components/schemas/MachineInfo",
+            "description": "Host machine identity"
+          },
+          "protocol": {
+            "type": "string",
+            "description": "Protocol contract version for Runner"
+          },
+          "serverPort": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Daemon listening port",
+            "minimum": 0
+          },
+          "service": {
+            "type": "string",
+            "description": "Service identifier name"
+          },
+          "status": {
+            "type": "string",
+            "description": "Runner operational lifecycle status"
+          },
+          "version": {
+            "type": "string",
+            "description": "Version of operon daemon"
+          }
+        }
+      },
+      "RunnerSettings": {
+        "type": "object",
+        "required": [
+          "max_concurrent_jobs",
+          "timeout_ms",
+          "auto_clean_history_days"
+        ],
+        "properties": {
+          "auto_clean_history_days": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "max_concurrent_jobs": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "timeout_ms": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        }
+      },
+      "SecretOpResult": {
+        "type": "object",
+        "required": [
+          "ok",
+          "affected",
+          "message"
+        ],
+        "properties": {
+          "affected": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "message": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SecretRow": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "SecretStoreStatus": {
+        "type": "object",
+        "description": "Status of the local encrypted Secret Store.",
+        "required": [
+          "store_path",
+          "local_count"
+        ],
+        "properties": {
+          "local_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "store_path": {
+            "type": "string"
+          }
+        }
+      },
+      "SeedSummary": {
+        "type": "object",
+        "required": [
+          "workspaceId",
+          "browsers",
+          "tasks",
+          "jobs",
+          "logs"
+        ],
+        "properties": {
+          "browsers": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "jobs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "logs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "tasks": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "workspaceId": {
+            "type": "string"
+          }
+        }
+      },
+      "SetDefaultBrowserResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "message",
+          "workspaceId",
+          "defaultProfileId"
+        ],
+        "properties": {
+          "defaultProfileId": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "workspaceId": {
+            "type": "string"
+          }
+        }
+      },
+      "SetSecretRequest": {
+        "type": "object",
+        "required": [
+          "name",
+          "value"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        }
+      },
+      "SideloadExtensionPayload": {
+        "type": "object",
+        "required": [
+          "extension_path"
+        ],
+        "properties": {
+          "extension_path": {
+            "type": "string"
+          }
+        },
+        "example": {
+          "extension_path": "C:/extensions/my-custom-plugin"
+        }
+      },
+      "SideloadExtensionResponse": {
+        "type": "object",
+        "required": [
+          "status",
+          "message",
+          "success"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        }
+      },
+      "StartBrowserSessionRequest": {
+        "type": "object",
+        "description": "Request options when initiating a browser session",
+        "properties": {
+          "args": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "headless": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "proxy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "startUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "startupUrls": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "viewport": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        },
+        "example": {
+          "args": [
+            "--start-maximized"
+          ],
+          "headless": false,
+          "proxy": "socks5://127.0.0.1:1080",
+          "startUrl": "https://www.google.com"
+        }
+      },
+      "StartBrowserSessionResponse": {
+        "type": "object",
+        "description": "Response descriptor containing active browser session connection parameters",
+        "required": [
+          "status",
+          "message",
+          "browserId"
+        ],
+        "properties": {
+          "browserId": {
+            "type": "string"
+          },
+          "debuggingPort": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "message": {
+            "type": "string"
+          },
+          "pid": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "proxyForwardPort": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "status": {
+            "type": "string"
+          },
+          "userDataDir": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "wsUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "StopBrowserResponse": {
+        "type": "object",
+        "description": "Response payload when a browser process is terminated",
+        "required": [
+          "status",
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "SwitchWorkspaceRequest": {
+        "type": "object",
+        "required": [
+          "workspaceId"
+        ],
+        "properties": {
+          "workspaceId": {
+            "type": "string"
+          }
+        }
+      },
+      "SwitchWorkspaceResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "activeWorkspaceId",
+          "workspace"
+        ],
+        "properties": {
+          "activeWorkspaceId": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "workspace": {
+            "$ref": "#/components/schemas/WorkspaceRecord"
+          }
+        }
+      },
+      "SystemMetricsResponse": {
+        "type": "object",
+        "description": "Real-time CPU, RAM, and browser runner metrics",
+        "required": [
+          "cpuUsage",
+          "memoryFree",
+          "memoryTotal",
+          "activeRunners"
+        ],
+        "properties": {
+          "activeRunners": {
+            "type": "integer",
+            "description": "Number of actively connected browser runner instances",
+            "minimum": 0
+          },
+          "cpuUsage": {
+            "type": "number",
+            "format": "float",
+            "description": "Global CPU utilization percentage (0 - 100)"
+          },
+          "memoryFree": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Free system memory in bytes",
+            "minimum": 0
+          },
+          "memoryTotal": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Total system physical memory in bytes",
+            "minimum": 0
+          }
+        },
+        "example": {
+          "activeRunners": 2,
+          "cpuUsage": 12.5,
+          "memoryFree": 8388608,
+          "memoryTotal": 16777216
+        }
+      },
+      "SystemResponse": {
+        "type": "object",
+        "description": "General system action response",
+        "required": [
+          "success",
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Result description message"
+          },
+          "success": {
+            "type": "boolean",
+            "description": "Whether the system operation succeeded"
+          }
+        },
+        "example": {
+          "message": "Operation completed successfully",
+          "success": true
+        }
+      },
+      "TaskMutationCountResponse": {
+        "type": "object",
+        "required": [
+          "count"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "TaskRecord": {
+        "type": "object",
+        "required": [
+          "id",
+          "workspaceId",
+          "title",
+          "status",
+          "label",
+          "priority",
+          "assignee",
+          "favorite",
+          "progress",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "assignee": {
+            "type": "string"
+          },
+          "browserId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "browserName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "favorite": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "string"
+          },
+          "progress": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "status": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "workspaceId": {
+            "type": "string"
+          }
+        }
+      },
+      "UnbindBrowserResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "message",
+          "id",
+          "cloudReleased"
+        ],
+        "properties": {
+          "cloudReleased": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        }
+      },
+      "UpdateAppSettingsRequest": {
+        "type": "object",
+        "properties": {
+          "browser": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/UpdateBrowserSettingsRequest"
+              }
+            ]
+          },
+          "grid": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/UpdateGridSettingsRequest"
+              }
+            ]
+          },
+          "runner": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/UpdateRunnerSettingsRequest"
+              }
+            ]
+          }
+        }
+      },
+      "UpdateBrowserRequest": {
+        "type": "object",
+        "description": "Request payload for replacing an existing browser profile (PUT)",
+        "properties": {
+          "extensions": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional updated list of extension identifiers"
+          },
+          "fingerprintConfig": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FingerprintConfig",
+                "description": "Optional antidetect fingerprint config"
+              }
+            ]
+          },
+          "groupName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Group name"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Profile display name (required non-empty on PUT)"
+          },
+          "preset": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional coherent preset ID"
+          },
+          "proxy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "New proxy server URL"
+          },
+          "proxyId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional Proxy Pool ID"
+          },
+          "startupFlags": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional extra Chromium startup flags"
+          },
+          "startupUrls": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional startup URLs"
+          },
+          "tags": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Profile tags"
+          },
+          "timezone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "New emulated timezone ID"
+          },
+          "userAgent": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "New custom User-Agent"
+          }
+        },
+        "example": {
+          "extensions": [
+            "ublock",
+            "cookie-injector"
+          ],
+          "name": "Updated Profile Name",
+          "proxy": "http://10.0.0.1:8080",
+          "timezone": "UTC",
+          "userAgent": null
+        }
+      },
+      "UpdateBrowserResponse": {
+        "type": "object",
+        "description": "Confirmation returned upon updating a browser profile",
+        "required": [
+          "success",
+          "message"
+        ],
+        "properties": {
+          "browser": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BrowserResponse"
+              }
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        }
+      },
+      "UpdateBrowserSettingsRequest": {
+        "type": "object",
+        "properties": {
+          "default_profile_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "default_profiles": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "default_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "default_user_agent": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "executable_path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "headless": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      },
+      "UpdateDisplaySettingsRequest": {
+        "type": "object",
+        "properties": {
+          "margin": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "monitor_index": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "offset_x": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "offset_y": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "screen_height": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "screen_width": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          }
+        }
+      },
+      "UpdateExtensionsRequest": {
+        "type": "object",
+        "required": [
+          "extensions"
+        ],
+        "properties": {
+          "extensions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "UpdateGridBehaviorRequest": {
+        "type": "object",
+        "properties": {
+          "auto_recycle_slots": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "enforce_cdp_bounds": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "scale_factor": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "UpdateGridMatrixRequest": {
+        "type": "object",
+        "properties": {
+          "columns": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "rows": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          }
+        }
+      },
+      "UpdateGridSettingsRequest": {
+        "type": "object",
+        "properties": {
+          "behavior": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/UpdateGridBehaviorRequest"
+              }
+            ]
+          },
+          "display": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/UpdateDisplaySettingsRequest"
+              }
+            ]
+          },
+          "enabled": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "matrix": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/UpdateGridMatrixRequest"
+              }
+            ]
+          }
+        }
+      },
+      "UpdateRunnerSettingsRequest": {
+        "type": "object",
+        "properties": {
+          "auto_clean_history_days": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "max_concurrent_jobs": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "timeout_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 0
+          }
+        }
+      },
+      "UpdateWorkspaceRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "slug": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "WorkflowCategory": {
+        "type": "string",
+        "enum": [
+          "ci",
+          "deploy",
+          "preview",
+          "release"
+        ]
+      },
+      "WorkflowJobSchema": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "runsOn",
+          "needs",
+          "steps"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "localSuite": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "needs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "runsOn": {
+            "type": "string"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkflowStepSchema"
+            }
+          },
+          "workingDirectory": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "WorkflowSchema": {
+        "type": "object",
+        "required": [
+          "id",
+          "file",
+          "name",
+          "triggers",
+          "category",
+          "jobs"
+        ],
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/WorkflowCategory"
+          },
+          "file": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "jobs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkflowJobSchema"
+            }
+          },
+          "name": {
+            "type": "string"
+          },
+          "triggers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "WorkflowStepKind": {
+        "type": "string",
+        "enum": [
+          "run",
+          "uses"
+        ]
+      },
+      "WorkflowStepSchema": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "localRunnable"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/WorkflowStepKind"
+          },
+          "localRunnable": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "run": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "skipReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "uses": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "workingDirectory": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "WorkspaceListResponse": {
+        "type": "object",
+        "required": [
+          "activeWorkspaceId",
+          "items"
+        ],
+        "properties": {
+          "activeWorkspaceId": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceRecord"
+            }
+          }
+        }
+      },
+      "WorkspaceRecord": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "avatarUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "createdBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Browsers",
+      "description": "Chromium instance lifecycle and profile isolation endpoints"
+    },
+    {
+      "name": "Events",
+      "description": "Real-time SSE telemetry endpoints"
+    },
+    {
+      "name": "Secrets",
+      "description": "Local encrypted secret store endpoints"
+    },
+    {
+      "name": "Settings",
+      "description": "Core runtime configuration endpoints"
+    },
+    {
+      "name": "System",
+      "description": "System metrics and diagnostics endpoints"
+    },
+    {
+      "name": "Tasks",
+      "description": "SQLite tasks linked to browser profiles"
+    },
+    {
+      "name": "Workspaces",
+      "description": "Local workspace catalog and active workspace context"
+    }
+  ]
+}
