@@ -123,9 +123,16 @@ describe('openApi route and scalar view', () => {
     expect(
       mounted.container.querySelector('[data-testid="scalar-api-reference"]'),
     ).not.toBeNull();
+    expect(
+      mounted.container
+        .querySelector('[data-testid="openapi-scrollport"]')
+        ?.className.includes('overflow-y-auto'),
+    ).toBe(true);
     expect(capturedConfigs[0]?.content).toEqual(liveSpec);
     expect(capturedConfigs[0]?.forceDarkModeState).toBe('dark');
     expect(capturedConfigs[0]?.urlRouting).toBe(false);
+    expect(capturedConfigs[0]?.hideTestRequestButton).toBe(false);
+    expect(capturedConfigs[0]?.agent).toEqual({ disabled: true });
 
     const onRequestBuilt = capturedConfigs[0]?.onRequestBuilt as (input: {
       request: Request;

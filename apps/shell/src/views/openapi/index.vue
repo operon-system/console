@@ -30,13 +30,14 @@ const FALLBACK_SPEC_URL = '/openapi.json';
 const LIVE_SPEC_TIMEOUT_MS = 1500;
 
 const CUSTOM_SCALAR_CSS = `
-.scalar-api-reference {
+.operon-openapi-root .scalar-api-reference.references-layout {
   --scalar-font: var(--font-family, 'Inter', ui-sans-serif, system-ui, sans-serif);
   --scalar-font-code: 'JetBrains Mono', ui-monospace, monospace;
-}
-.scalar-api-reference .references-layout {
+  --scalar-sidebar-width: 240px;
+  --full-height: calc(
+    100dvh - var(--workbench-titlebar-height, 36px) - var(--workbench-statusbar-height, 28px)
+  ) !important;
   min-height: 100%;
-  --full-height: calc(100dvh - 60px);
 }
 `;
 
@@ -124,11 +125,16 @@ const scalarRenderKey = computed(
 );
 
 const scalarConfig = computed<ReferenceProps['configuration']>(() => ({
+  agent: {
+    disabled: true,
+  },
   content: specDocument.value ?? FALLBACK_SPEC_URL,
   customCss: CUSTOM_SCALAR_CSS,
   darkMode: isDark.value,
   forceDarkModeState: isDark.value ? 'dark' : 'light',
+  hideClientButton: false,
   hideDarkModeToggle: true,
+  hideTestRequestButton: false,
   layout: 'modern',
   onRequestBuilt: async ({ request }) => {
     if (
@@ -177,10 +183,13 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="flex min-h-0 min-w-0 flex-1 flex-col bg-background">
+  <div
+    class="operon-openapi-root h-full min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto bg-background"
+    data-testid="openapi-scrollport"
+  >
     <div
       v-if="loading && !specDocument"
-      class="flex flex-1 flex-col gap-4 p-6"
+      class="flex h-full flex-col gap-4 p-6"
       data-testid="openapi-loading"
     >
       <div
@@ -206,7 +215,7 @@ onBeforeUnmount(() => {
 
     <div
       v-else-if="loadFailed"
-      class="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center"
+      class="flex h-full flex-col items-center justify-center gap-3 p-6 text-center"
       data-testid="openapi-error"
     >
       <p class="text-sm text-muted-foreground">
