@@ -37,8 +37,12 @@ import { useBrowsersStore } from '../../stores/browsers';
 import { useProxiesStore } from '../../stores/proxies';
 import {
   FALLBACK_DRIVER_SCHEMA,
+  getTimezoneOptions,
+  getViewportPresetOptions,
   mapDriverFieldToSchemaDef,
+  resolveViewportPresetValue,
   toDriverFieldFormName,
+  VIEWPORT_PRESET_SPECS,
 } from './driver-form-adapter';
 
 defineOptions({ name: 'BrowserFormSheet' });
@@ -189,7 +193,9 @@ function buildEditOrCustomFingerprint(
 
   const pickStr = (key: string, prev?: null | string) => {
     if (!activeKeySet.has(key)) return prev ?? undefined;
-    const val = String(values[`fp__${key}`] ?? '').trim();
+    const raw = values[`fp__${key}`];
+    if (raw === null || raw === '__auto__') return undefined;
+    const val = String(raw ?? '').trim();
     return val || prev || undefined;
   };
   const pickNum = (key: string, prev?: null | number) => {
@@ -250,7 +256,11 @@ const profileSchema = computed<
     });
     if (field.storage === 'custom_param') {
       customDriverFields.push(def);
-    } else if (field.group === 'advanced') {
+    } else if (
+      field.group === 'advanced' ||
+      field.key === 'screenWidth' ||
+      field.key === 'screenHeight'
+    ) {
       advancedDriverFields.push(def);
     } else {
       primaryDriverFields.push(def);
@@ -502,6 +512,13 @@ const profileSchema = computed<
               setFieldValue('fp__screenWidth', matched.screenWidth);
               setFieldValue('fp__screenHeight', matched.screenHeight);
               setFieldValue(
+                'viewportPreset',
+                resolveViewportPresetValue(
+                  matched.screenWidth,
+                  matched.screenHeight,
+                ),
+              );
+              setFieldValue(
                 'fp__devicePixelRatio',
                 String(matched.devicePixelRatio || 1),
               );
@@ -547,11 +564,48 @@ const profileSchema = computed<
           },
           ...primaryDriverFields,
           {
-            component: 'Input',
+            component: 'Select',
+            componentProps: () => ({
+              options: getViewportPresetOptions(),
+            }),
+            defaultValue: '__auto__',
+            id: 'browser-viewport-preset',
+            label: () => $t('browsers.field_viewport_preset'),
+            name: 'viewportPreset',
+            onValueChange: (val, { form, setFieldValue }) => {
+              const str = String(val || '__auto__');
+              if (str === '__auto__') {
+                setFieldValue('fp__screenWidth', '');
+                setFieldValue('fp__screenHeight', '');
+                return;
+              }
+              if (str === '__custom__') return;
+              const matched = VIEWPORT_PRESET_SPECS.find(
+                (p) => `${p.w}x${p.h}` === str,
+              );
+              if (matched) {
+                setFieldValue('fp__screenWidth', matched.w);
+                setFieldValue('fp__screenHeight', matched.h);
+                if (matched.dpr && form.fp__osPlatform === 'macos') {
+                  setFieldValue('fp__devicePixelRatio', matched.dpr);
+                }
+              }
+            },
+            testId: 'fp-viewport-preset',
+            visibleWhen: isManualOrEdit,
+          },
+          {
+            component: 'Select',
+            componentProps: () => ({
+              allowCustom: true,
+              nullableSentinel: '__auto__',
+              options: getTimezoneOptions(),
+            }),
             id: 'browser-tz',
             label: () => $t('browsers.field_timezone'),
             name: 'timezone',
-            placeholder: 'Auto (e.g. America/New_York)',
+            placeholder: $t('browsers.timezone_auto'),
+            testId: 'fp-timezone',
             visibleWhen: isManualOrEdit,
           },
         ],
@@ -640,6 +694,7 @@ const profileSchema = computed<
           tagsRaw: '',
           timezone: '',
           userAgent: '',
+          viewportPreset: '__auto__',
         };
       }
 
@@ -686,6 +741,10 @@ const profileSchema = computed<
         tagsRaw: target.tags.join(', '),
         timezone: target.timezone || '',
         userAgent: target.userAgent || '',
+        viewportPreset: resolveViewportPresetValue(
+          fp.screenWidth,
+          fp.screenHeight,
+        ),
       };
     },
     widthClass: 'sm:max-w-[540px]',

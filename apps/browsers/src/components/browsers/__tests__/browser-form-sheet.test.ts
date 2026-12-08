@@ -291,9 +291,12 @@ describe('browserFormSheet create auto/custom & lossless edit', () => {
                   group: 'advanced',
                   key: 'gpuVendor',
                   label: 'GPU vendor (v142)',
+                  options: [
+                    { label: 'Google Inc. (NVIDIA)', value: 'Google Inc. (NVIDIA)' },
+                  ],
                   readOnly: false,
                   storage: 'custom_param',
-                  widget: 'text',
+                  widget: 'select',
                 },
               ],
               versionFamily: 'legacy-142',
@@ -363,6 +366,13 @@ describe('browserFormSheet create auto/custom & lossless edit', () => {
     document.body
       .querySelector<HTMLButtonElement>(
         '[data-testid="schema-section-toggle-driver-advanced"]',
+      )
+      ?.click();
+    await nextTick();
+
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-testid="fp-osVersion-custom-toggle"]',
       )
       ?.click();
     await nextTick();
@@ -440,6 +450,13 @@ describe('browserFormSheet create auto/custom & lossless edit', () => {
     });
     await nextTick();
     await new Promise((resolve) => setTimeout(resolve, 0));
+    await nextTick();
+
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-testid="fp-custom-gpuVendor-custom-toggle"]',
+      )
+      ?.click();
     await nextTick();
 
     setInputValue('#browser-custom-gpuVendor', 'AMD Radeon');
