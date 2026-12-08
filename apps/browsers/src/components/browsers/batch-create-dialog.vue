@@ -147,7 +147,7 @@ function handleSubmit() {
   const tags = parseCommaList(tagsRaw.value);
   const startupUrls = parseCommaList(startupUrlsRaw.value);
   const cleanRuntime =
-    runtimeVersion.value !== '__active__' ? runtimeVersion.value : undefined;
+    runtimeVersion.value === '__active__' ? undefined : runtimeVersion.value;
   const selectedPoolId =
     proxyMode.value === 'pool' && proxyId.value !== '__none__'
       ? proxyId.value
@@ -334,10 +334,7 @@ function handleSubmit() {
                   <SelectItem value="direct">
                     {{ $t('browsers.batch_proxy_direct') }}
                   </SelectItem>
-                  <SelectItem
-                    v-if="proxiesStore.items.length > 0"
-                    value="pool"
-                  >
+                  <SelectItem v-if="proxiesStore.items.length > 0" value="pool">
                     {{ $t('browsers.batch_proxy_pool') }}
                   </SelectItem>
                   <SelectItem value="list">

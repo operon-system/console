@@ -52,7 +52,7 @@ const sampleLogs = [
   },
 ];
 
-describe('ActivityPanel', () => {
+describe('activityPanel', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockFetch.mockImplementation(

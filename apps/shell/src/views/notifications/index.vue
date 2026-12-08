@@ -441,9 +441,7 @@ const unreadSelectedCount = computed(
           class="gap-1 text-xs font-normal"
         >
           <component
-            :is="
-              NOTIFICATION_SEVERITY_META[resolveSeverity(row.severity)].icon
-            "
+            :is="NOTIFICATION_SEVERITY_META[resolveSeverity(row.severity)].icon"
             class="size-3"
           />
           <span>

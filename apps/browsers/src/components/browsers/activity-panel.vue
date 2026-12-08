@@ -376,7 +376,9 @@ function isExternalHttpUrl(value?: null | string): value is string {
           :loading="store.workspaceActivityLoading"
           :maximized="maximized"
           :on-export-csv="() => handleExportCsv(store.workspaceActivityLogs)"
-          :on-refresh="() => void store.fetchWorkspaceActivity().catch(() => {})"
+          :on-refresh="
+            () => void store.fetchWorkspaceActivity().catch(() => {})
+          "
           :on-toggle-context-menu="toggleContextMenu"
           :on-toggle-infinite-scroll="toggleInfiniteScroll"
           :on-toggle-maximize="toggleMaximize"

@@ -57,6 +57,7 @@ import {
   X,
 } from '@lucide/vue';
 
+import ActivityPanel from '../components/browsers/activity-panel.vue';
 import BatchCreateDialog from '../components/browsers/batch-create-dialog.vue';
 import BrowserDeleteDialog from '../components/browsers/browser-delete-dialog.vue';
 import BrowserDetailSheet from '../components/browsers/browser-detail-sheet.vue';
@@ -81,7 +82,6 @@ import CommandCenterHud from '../components/browsers/command-center-hud.vue';
 import CookiesDialog from '../components/browsers/cookies-dialog.vue';
 import SseMissionPanel from '../components/browsers/sse-mission-panel.vue';
 import TrashPanel from '../components/browsers/trash-panel.vue';
-import ActivityPanel from '../components/browsers/activity-panel.vue';
 import DriversPanel from '../components/drivers/drivers-panel.vue';
 import ProxiesPanel from '../components/proxies/proxies-panel.vue';
 import { $t } from '../locales';
@@ -773,7 +773,7 @@ const {
   fetchPage,
   filterFields,
   gridRef,
-    resolveRowActions: ({ row }) =>
+  resolveRowActions: ({ row }) =>
     createBrowserRowActionGroups(row, browserRowActions, {
       includeToggleRun: true,
       mutating: store.isMutating(row.id) || store.isQueued(row.id),
@@ -1242,7 +1242,9 @@ function handleCellClick(
                 <div class="flex justify-end" @click.stop>
                   <BrowsersTableRowActions
                     :actions="browserRowActions"
-                    :mutating="store.isMutating(profile.id) || store.isQueued(profile.id)"
+                    :mutating="
+                      store.isMutating(profile.id) || store.isQueued(profile.id)
+                    "
                     :profile="profile"
                   />
                 </div>

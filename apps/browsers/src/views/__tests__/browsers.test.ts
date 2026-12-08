@@ -1,6 +1,10 @@
 import { createApp, h, nextTick, reactive, ref } from 'vue';
 
-import { createClientVxeFetcher, SecondarySidebarHost, setupOperonVxeTable } from '@operon/common-ui';
+import {
+  createClientVxeFetcher,
+  SecondarySidebarHost,
+  setupOperonVxeTable,
+} from '@operon/common-ui';
 import { registerSecondarySidebarHost } from '@operon/kernel';
 
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query';
@@ -306,7 +310,9 @@ describe('browsers view with shared DataTable', () => {
       fields.find((f) => f.columnId === 'proxy')?.options.map((o) => o.value),
     ).toEqual(['proxied', 'direct', 'socks5']);
     expect(
-      fields.find((f) => f.columnId === 'cpuCores')?.options.map((o) => o.value),
+      fields
+        .find((f) => f.columnId === 'cpuCores')
+        ?.options.map((o) => o.value),
     ).toEqual(['4', '8']);
     expect(
       fields.find((f) => f.columnId === 'tags')?.options.map((o) => o.value),
@@ -368,10 +374,7 @@ describe('browsers view with shared DataTable', () => {
         if (endpoint.startsWith('/api/v1/browsers?')) {
           return sampleBrowsers;
         }
-        if (
-          endpoint.endsWith('/session') &&
-          init?.method === 'POST'
-        ) {
+        if (endpoint.endsWith('/session') && init?.method === 'POST') {
           activeCalls += 1;
           peakConcurrency = Math.max(peakConcurrency, activeCalls);
           const id = endpoint.split('/')[4] ?? '';
@@ -380,7 +383,9 @@ describe('browsers view with shared DataTable', () => {
           activeCalls -= 1;
           if (id === 'prf_3') {
             throw Object.assign(
-              new Error('Max concurrent browser sessions reached (2/2 active).'),
+              new Error(
+                'Max concurrent browser sessions reached (2/2 active).',
+              ),
               { status: 429 },
             );
           }

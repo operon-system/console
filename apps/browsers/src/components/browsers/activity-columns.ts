@@ -41,7 +41,10 @@ export const ACTIVITY_CSV_COLUMNS: readonly CsvColumn<BrowserActivityLog>[] = [
   { key: 'id' },
   { key: 'createdAt' },
   { key: 'browserId' },
-  { format: (_val, row) => row.browserName || row.browserId, key: 'browserName' },
+  {
+    format: (_val, row) => row.browserName || row.browserId,
+    key: 'browserName',
+  },
   { key: 'eventType' },
   { format: (_val, row) => row.title || '', key: 'title' },
   { format: (_val, row) => row.url || '', key: 'url' },
