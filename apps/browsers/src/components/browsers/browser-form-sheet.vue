@@ -57,21 +57,35 @@ const proxiesStore = useProxiesStore();
 
 const isSmallScreen = useMediaQuery('(max-width: 639px)');
 
+const SPOOFING_OPTIONS = [
+  'font',
+  'audio',
+  'canvas',
+  'clientrects',
+  'gpu',
+] as const;
+
 const name = ref('');
 const customId = ref('');
 const groupName = ref('default');
 const tagsRaw = ref('');
-const osPlatform = ref<'linux' | 'macos' | 'windows'>('windows');
-const seed = ref(100_000);
+const fingerprintMode = ref<'auto' | 'custom'>('auto');
+const baseFingerprint = ref<FingerprintConfig>({});
+const osPlatform = ref<'auto' | 'linux' | 'macos' | 'windows'>('auto');
+const osVersion = ref('');
+const brand = ref<'Chrome' | 'Edge' | 'Opera' | 'Vivaldi'>('Chrome');
+const seed = ref<number | string>('');
 const hardwareConcurrency = ref('8');
-const deviceMemoryGb = ref('16');
-const screenWidth = ref('1920');
-const screenHeight = ref('1080');
+const screenWidth = ref('');
+const screenHeight = ref('');
+const devicePixelRatio = ref('1');
+const disableSpoofing = ref<string[]>([]);
 const webrtcMode = ref<'default' | 'disabled' | 'proxy_shielded'>(
   'proxy_shielded',
 );
-const timezone = ref('Asia/Ho_Chi_Minh');
-const lang = ref('en-US');
+const timezone = ref('');
+const lang = ref('');
+const acceptLang = ref('');
 const userAgent = ref('');
 const proxy = ref('');
 const proxyId = ref('__custom__');
@@ -110,32 +124,84 @@ function handleCustomProxyInput(value: number | string) {
 
 const isEditMode = computed(() => Boolean(props.target));
 const isTargetRunning = computed(() => Boolean(props.target?.isRunning));
+const showCustomFingerprintFields = computed(
+  () => isEditMode.value || fingerprintMode.value === 'custom',
+);
+const deviceMemorySummary = computed(() => {
+  const ram = baseFingerprint.value.deviceMemoryGb;
+  return ram ? `${ram} GB` : $t('browsers.field_ram_auto_hint');
+});
 
 function randomSeed() {
   seed.value = Math.floor(100_000 + Math.random() * 9_000_000);
 }
 
+function setFingerprintMode(mode: 'auto' | 'custom') {
+  if (isEditMode.value) return;
+  fingerprintMode.value = mode;
+  if (mode === 'auto') {
+    selectedPresetId.value = '__none__';
+    osVersion.value = '';
+    screenWidth.value = '';
+    screenHeight.value = '';
+    seed.value = '';
+    disableSpoofing.value = [];
+    return;
+  }
+  if (osPlatform.value === 'auto') {
+    osPlatform.value = 'windows';
+  }
+}
+
+function toggleSpoofingTarget(targetKey: string) {
+  disableSpoofing.value = disableSpoofing.value.includes(targetKey)
+    ? disableSpoofing.value.filter((item) => item !== targetKey)
+    : [...disableSpoofing.value, targetKey];
+}
+
 function applyPresetById(id: string) {
   selectedPresetId.value = id;
+  if (id === '__none__') return;
   const matched = store.presets.find((p) => p.id === id);
   if (!matched) return;
+  fingerprintMode.value = 'custom';
   osPlatform.value =
     (matched.osPlatform as 'linux' | 'macos' | 'windows') || 'windows';
+  osVersion.value = matched.osVersion || '';
+  brand.value =
+    (matched.browserBrand as 'Chrome' | 'Edge' | 'Opera' | 'Vivaldi') ||
+    'Chrome';
   hardwareConcurrency.value = String(matched.hardwareConcurrency);
-  deviceMemoryGb.value = String(matched.deviceMemoryGb);
   screenWidth.value = String(matched.screenWidth);
   screenHeight.value = String(matched.screenHeight);
+  devicePixelRatio.value = String(matched.devicePixelRatio || 1);
   userAgent.value = matched.userAgent;
 }
 
-function applyOsPreset(os: 'linux' | 'macos' | 'windows') {
+function applyOsPreset(os: 'auto' | 'linux' | 'macos' | 'windows') {
   osPlatform.value = os;
+  if (os === 'auto') return;
+  if (!isEditMode.value && fingerprintMode.value === 'auto') return;
   if (os === 'macos') {
-    screenWidth.value = '2560';
-    screenHeight.value = '1440';
+    if (!screenWidth.value || screenWidth.value === '1920') {
+      screenWidth.value = '1440';
+      screenHeight.value = '900';
+    }
+    devicePixelRatio.value = '2';
+    if (!osVersion.value || osVersion.value === '15.0.0') {
+      osVersion.value = '15.3.0';
+    }
   } else {
-    screenWidth.value = '1920';
-    screenHeight.value = '1080';
+    if (!screenWidth.value || screenWidth.value === '1440') {
+      screenWidth.value = '1920';
+      screenHeight.value = '1080';
+    }
+    devicePixelRatio.value = '1';
+    if (os === 'linux') {
+      osVersion.value = '6.8.0';
+    } else if (!osVersion.value || osVersion.value === '15.3.0') {
+      osVersion.value = '15.0.0';
+    }
   }
 }
 
@@ -145,22 +211,35 @@ function resetFromTarget(target: BrowserProfileRecord | null) {
   clearError();
   if (target) {
     const fp = target.fingerprintConfig || {};
+    baseFingerprint.value = {
+      ...fp,
+      disableSpoofing: fp.disableSpoofing ? [...fp.disableSpoofing] : undefined,
+    };
+    fingerprintMode.value = 'custom';
     name.value = target.name;
     customId.value = target.id;
     groupName.value = target.groupName || 'default';
     tagsRaw.value = target.tags.join(', ');
     osPlatform.value =
       (fp.osPlatform as 'linux' | 'macos' | 'windows') || 'windows';
-    seed.value = fp.seed || 133_742;
+    osVersion.value = fp.osVersion || '';
+    brand.value =
+      (fp.brand as 'Chrome' | 'Edge' | 'Opera' | 'Vivaldi') || 'Chrome';
+    seed.value = fp.seed ?? '';
     hardwareConcurrency.value = String(fp.hardwareConcurrency || 8);
-    deviceMemoryGb.value = String(fp.deviceMemoryGb || 16);
-    screenWidth.value = String(fp.screenWidth || 1920);
-    screenHeight.value = String(fp.screenHeight || 1080);
+    screenWidth.value = fp.screenWidth ? String(fp.screenWidth) : '';
+    screenHeight.value = fp.screenHeight ? String(fp.screenHeight) : '';
+    const defaultDpr = fp.osPlatform === 'macos' ? '2' : '1';
+    devicePixelRatio.value = fp.devicePixelRatio
+      ? String(fp.devicePixelRatio)
+      : defaultDpr;
+    disableSpoofing.value = [...(fp.disableSpoofing ?? [])];
     webrtcMode.value =
       (fp.webrtcMode as 'default' | 'disabled' | 'proxy_shielded') ||
       'proxy_shielded';
-    timezone.value = target.timezone || 'Asia/Ho_Chi_Minh';
-    lang.value = fp.lang || 'en-US';
+    timezone.value = target.timezone || '';
+    lang.value = fp.lang || '';
+    acceptLang.value = fp.acceptLang || '';
     userAgent.value = target.userAgent || '';
     proxyId.value = target.proxyId || '__custom__';
     proxy.value = target.proxyId ? '' : target.proxy || '';
@@ -169,19 +248,25 @@ function resetFromTarget(target: BrowserProfileRecord | null) {
     return;
   }
 
+  baseFingerprint.value = {};
+  fingerprintMode.value = 'auto';
   name.value = '';
   customId.value = '';
   groupName.value = 'default';
   tagsRaw.value = '';
-  osPlatform.value = 'windows';
-  randomSeed();
+  osPlatform.value = 'auto';
+  osVersion.value = '';
+  brand.value = 'Chrome';
+  seed.value = '';
   hardwareConcurrency.value = '8';
-  deviceMemoryGb.value = '16';
-  screenWidth.value = '1920';
-  screenHeight.value = '1080';
+  screenWidth.value = '';
+  screenHeight.value = '';
+  devicePixelRatio.value = '1';
+  disableSpoofing.value = [];
   webrtcMode.value = 'proxy_shielded';
-  timezone.value = 'Asia/Ho_Chi_Minh';
-  lang.value = 'en-US';
+  timezone.value = '';
+  lang.value = '';
+  acceptLang.value = '';
   userAgent.value = '';
   proxy.value = '';
   proxyId.value = '__custom__';
@@ -227,16 +312,44 @@ function parseTags(): string[] {
 }
 
 function buildFingerprintPayload(): FingerprintConfig {
+  if (!isEditMode.value && fingerprintMode.value === 'auto') {
+    return {
+      osPlatform: osPlatform.value === 'auto' ? undefined : osPlatform.value,
+      webrtcMode: webrtcMode.value,
+    };
+  }
+
+  const parsedSeed =
+    String(seed.value).trim() === '' ? undefined : Number(seed.value);
+  const parsedW =
+    screenWidth.value.trim() === '' ? undefined : Number(screenWidth.value);
+  const parsedH =
+    screenHeight.value.trim() === '' ? undefined : Number(screenHeight.value);
+  const parsedDpr =
+    devicePixelRatio.value.trim() === ''
+      ? undefined
+      : Number(devicePixelRatio.value);
+  const base = isEditMode.value ? baseFingerprint.value : {};
+  const nextDisableSpoofing =
+    isEditMode.value || disableSpoofing.value.length > 0
+      ? [...disableSpoofing.value]
+      : undefined;
+
   return {
-    deviceMemoryGb: Number(deviceMemoryGb.value) || 16,
-    devicePixelRatio: osPlatform.value === 'macos' ? 2 : 1,
-    hardwareConcurrency: Number(hardwareConcurrency.value) || 8,
-    lang: lang.value.trim() || 'en-US',
-    noiseLevel: 'balanced',
-    osPlatform: osPlatform.value,
-    screenHeight: Number(screenHeight.value) || 1080,
-    screenWidth: Number(screenWidth.value) || 1920,
-    seed: Number(seed.value) || undefined,
+    ...base,
+    acceptLang: acceptLang.value.trim() || base.acceptLang,
+    brand: brand.value,
+    devicePixelRatio: parsedDpr || base.devicePixelRatio,
+    disableSpoofing: nextDisableSpoofing,
+    hardwareConcurrency:
+      Number(hardwareConcurrency.value) || base.hardwareConcurrency,
+    lang: lang.value.trim() || base.lang,
+    osPlatform:
+      osPlatform.value === 'auto' ? base.osPlatform : osPlatform.value,
+    osVersion: osVersion.value.trim() || base.osVersion,
+    screenHeight: parsedH ?? base.screenHeight,
+    screenWidth: parsedW ?? base.screenWidth,
+    seed: parsedSeed ?? base.seed,
     webrtcMode: webrtcMode.value,
   };
 }
@@ -244,8 +357,35 @@ function buildFingerprintPayload(): FingerprintConfig {
 async function submitForm(restartAfterSave = false) {
   const trimmedName = name.value.trim();
   if (!trimmedName) {
-    validationError.value = $t('browsers.browser_action_failed');
+    validationError.value = $t('browsers.validation_name_required');
     return;
+  }
+
+  if (showCustomFingerprintFields.value) {
+    const rawSeed = String(seed.value).trim();
+    if (rawSeed !== '') {
+      const numericSeed = Number(rawSeed);
+      if (!Number.isInteger(numericSeed) || numericSeed <= 0) {
+        validationError.value = $t('browsers.validation_seed_invalid');
+        return;
+      }
+    }
+
+    const rawW = screenWidth.value.trim();
+    const rawH = screenHeight.value.trim();
+    if (rawW !== '' || rawH !== '') {
+      const wNum = Number(rawW);
+      const hNum = Number(rawH);
+      if (
+        !Number.isFinite(wNum) ||
+        !Number.isFinite(hNum) ||
+        wNum < 320 ||
+        hNum < 320
+      ) {
+        validationError.value = $t('browsers.validation_screen_invalid');
+        return;
+      }
+    }
   }
 
   validationError.value = '';
@@ -299,6 +439,7 @@ async function submitForm(restartAfterSave = false) {
         preset: cleanPreset,
         proxy: cleanProxy || undefined,
         proxyId: cleanProxyId || undefined,
+        randomize: true,
         startupUrls,
         tags,
         timezone: cleanTz || undefined,
@@ -425,6 +566,43 @@ async function submitForm(restartAfterSave = false) {
           </FieldGroup>
 
           <FieldGroup class="border-border/70 gap-3 rounded-lg border p-3.5">
+            <div
+              v-if="!isEditMode"
+              class="flex flex-wrap items-center justify-between gap-2"
+            >
+              <div class="flex items-center gap-1.5">
+                <Button
+                  type="button"
+                  data-testid="fp-mode-auto"
+                  size="sm"
+                  :variant="fingerprintMode === 'auto' ? 'default' : 'outline'"
+                  class="h-7 px-2.5 text-xs"
+                  @click="setFingerprintMode('auto')"
+                >
+                  {{ $t('browsers.mode_auto') }}
+                </Button>
+                <Button
+                  type="button"
+                  data-testid="fp-mode-custom"
+                  size="sm"
+                  :variant="
+                    fingerprintMode === 'custom' ? 'default' : 'outline'
+                  "
+                  class="h-7 px-2.5 text-xs"
+                  @click="setFingerprintMode('custom')"
+                >
+                  {{ $t('browsers.mode_custom') }}
+                </Button>
+              </div>
+            </div>
+
+            <p
+              v-if="!showCustomFingerprintFields"
+              class="text-muted-foreground text-xs leading-relaxed"
+            >
+              {{ $t('browsers.auto_fingerprint_hint') }}
+            </p>
+
             <Field v-if="store.presets.length > 0" class="gap-1.5">
               <FieldLabel class="text-ui-label">
                 {{ $t('browsers.field_preset') }}
@@ -453,7 +631,7 @@ async function submitForm(restartAfterSave = false) {
               </Select>
             </Field>
 
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field class="gap-1.5">
                 <FieldLabel class="text-ui-label">
                   {{ $t('browsers.field_os') }}
@@ -461,7 +639,10 @@ async function submitForm(restartAfterSave = false) {
                 <Select
                   :model-value="osPlatform"
                   @update:model-value="
-                    (v) => applyOsPreset(v as 'linux' | 'macos' | 'windows')
+                    (v) =>
+                      applyOsPreset(
+                        v as 'auto' | 'linux' | 'macos' | 'windows',
+                      )
                   "
                 >
                   <SelectTrigger class="text-ui-input h-9">
@@ -469,77 +650,15 @@ async function submitForm(restartAfterSave = false) {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectGroup>
+                      <SelectItem v-if="!isEditMode" value="auto">
+                        {{ $t('browsers.detail_auto') }}
+                      </SelectItem>
                       <SelectItem value="windows">Windows</SelectItem>
                       <SelectItem value="macos">macOS</SelectItem>
                       <SelectItem value="linux">Linux</SelectItem>
                     </SelectGroup>
                   </SelectContent>
                 </Select>
-              </Field>
-
-              <Field class="gap-1.5">
-                <FieldLabel class="text-ui-label">
-                  {{ $t('browsers.field_cores') }}
-                </FieldLabel>
-                <Select v-model="hardwareConcurrency">
-                  <SelectTrigger class="text-ui-input h-9">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      <SelectItem value="2">2</SelectItem>
-                      <SelectItem value="4">4</SelectItem>
-                      <SelectItem value="8">8</SelectItem>
-                      <SelectItem value="12">12</SelectItem>
-                      <SelectItem value="16">16</SelectItem>
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-              </Field>
-
-              <Field class="gap-1.5">
-                <FieldLabel class="text-ui-label">
-                  {{ $t('browsers.field_ram') }}
-                </FieldLabel>
-                <Select v-model="deviceMemoryGb">
-                  <SelectTrigger class="text-ui-input h-9">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      <SelectItem value="4">4 GB</SelectItem>
-                      <SelectItem value="8">8 GB</SelectItem>
-                      <SelectItem value="16">16 GB</SelectItem>
-                      <SelectItem value="32">32 GB</SelectItem>
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-              </Field>
-            </div>
-
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <Field class="gap-1.5 sm:col-span-2">
-                <FieldLabel for="browser-seed" class="text-ui-label">
-                  {{ $t('browsers.field_seed') }}
-                </FieldLabel>
-                <div class="flex items-center gap-2">
-                  <Input
-                    id="browser-seed"
-                    v-model.number="seed"
-                    class="text-ui-input h-9 font-mono"
-                    type="number"
-                  />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    class="h-9 shrink-0 gap-1.5"
-                    @click="randomSeed"
-                  >
-                    <Dices data-icon="inline-start" />
-                    <span>{{ $t('browsers.randomize_seed') }}</span>
-                  </Button>
-                </div>
               </Field>
 
               <Field class="gap-1.5">
@@ -565,50 +684,193 @@ async function submitForm(restartAfterSave = false) {
                   </SelectContent>
                 </Select>
               </Field>
-
-              <Field class="gap-1.5">
-                <FieldLabel for="browser-res-w" class="text-ui-label">
-                  {{ $t('browsers.field_resolution') }}
-                </FieldLabel>
-                <div class="flex items-center gap-1.5">
-                  <Input
-                    id="browser-res-w"
-                    v-model="screenWidth"
-                    class="text-ui-input h-9"
-                  />
-                  <span class="text-muted-foreground text-ui-label">x</span>
-                  <Input
-                    id="browser-res-h"
-                    v-model="screenHeight"
-                    class="text-ui-input h-9"
-                  />
-                </div>
-              </Field>
-
-              <Field class="gap-1.5">
-                <FieldLabel for="browser-tz" class="text-ui-label">
-                  {{ $t('browsers.field_timezone') }}
-                </FieldLabel>
-                <Input
-                  id="browser-tz"
-                  v-model="timezone"
-                  class="text-ui-input h-9"
-                  placeholder="Asia/Ho_Chi_Minh"
-                />
-              </Field>
-
-              <Field class="gap-1.5">
-                <FieldLabel for="browser-lang" class="text-ui-label">
-                  {{ $t('browsers.field_lang') }}
-                </FieldLabel>
-                <Input
-                  id="browser-lang"
-                  v-model="lang"
-                  class="text-ui-input h-9"
-                  placeholder="en-US"
-                />
-              </Field>
             </div>
+
+            <template v-if="showCustomFingerprintFields">
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <Field class="gap-1.5">
+                  <FieldLabel for="browser-os-version" class="text-ui-label">
+                    {{ $t('browsers.field_os_version') }}
+                  </FieldLabel>
+                  <Input
+                    id="browser-os-version"
+                    v-model="osVersion"
+                    class="text-ui-input h-9 font-mono"
+                    placeholder="15.0.0"
+                  />
+                </Field>
+
+                <Field class="gap-1.5">
+                  <FieldLabel class="text-ui-label">
+                    {{ $t('browsers.field_brand') }}
+                  </FieldLabel>
+                  <Select v-model="brand">
+                    <SelectTrigger
+                      data-testid="fp-brand-trigger"
+                      class="text-ui-input h-9"
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        <SelectItem value="Chrome">Chrome</SelectItem>
+                        <SelectItem value="Edge">Edge</SelectItem>
+                        <SelectItem value="Opera">Opera</SelectItem>
+                        <SelectItem value="Vivaldi">Vivaldi</SelectItem>
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
+                </Field>
+
+                <Field class="gap-1.5">
+                  <FieldLabel class="text-ui-label">
+                    {{ $t('browsers.field_cores') }}
+                  </FieldLabel>
+                  <Select v-model="hardwareConcurrency">
+                    <SelectTrigger class="text-ui-input h-9">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        <SelectItem value="4">4</SelectItem>
+                        <SelectItem value="6">6</SelectItem>
+                        <SelectItem value="8">8</SelectItem>
+                        <SelectItem value="10">10</SelectItem>
+                        <SelectItem value="12">12</SelectItem>
+                        <SelectItem value="16">16</SelectItem>
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
+                </Field>
+              </div>
+
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <Field class="gap-1.5">
+                  <FieldLabel for="browser-seed" class="text-ui-label">
+                    {{ $t('browsers.field_seed') }}
+                  </FieldLabel>
+                  <div class="flex items-center gap-2">
+                    <Input
+                      id="browser-seed"
+                      v-model="seed"
+                      class="text-ui-input h-9 font-mono"
+                      placeholder="Auto"
+                      type="number"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      class="h-9 shrink-0 gap-1.5"
+                      @click="randomSeed"
+                    >
+                      <Dices data-icon="inline-start" />
+                      <span>{{ $t('browsers.randomize_seed') }}</span>
+                    </Button>
+                  </div>
+                </Field>
+
+                <Field class="gap-1.5">
+                  <FieldLabel class="text-ui-label">
+                    {{ $t('browsers.field_ram') }}
+                  </FieldLabel>
+                  <div
+                    class="border-border/70 bg-muted/40 text-muted-foreground flex h-9 items-center rounded-md border px-3 text-xs"
+                  >
+                    {{ deviceMemorySummary }}
+                  </div>
+                </Field>
+
+                <Field class="gap-1.5">
+                  <FieldLabel for="browser-res-w" class="text-ui-label">
+                    {{ $t('browsers.field_resolution') }}
+                  </FieldLabel>
+                  <div class="flex items-center gap-1.5">
+                    <Input
+                      id="browser-res-w"
+                      v-model="screenWidth"
+                      class="text-ui-input h-9"
+                      placeholder="1920"
+                    />
+                    <span class="text-muted-foreground text-ui-label">x</span>
+                    <Input
+                      id="browser-res-h"
+                      v-model="screenHeight"
+                      class="text-ui-input h-9"
+                      placeholder="1080"
+                    />
+                  </div>
+                </Field>
+
+                <Field class="gap-1.5">
+                  <FieldLabel class="text-ui-label">
+                    {{ $t('browsers.field_dpr') }}
+                  </FieldLabel>
+                  <Select v-model="devicePixelRatio">
+                    <SelectTrigger class="text-ui-input h-9">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        <SelectItem value="1">1x</SelectItem>
+                        <SelectItem value="1.25">1.25x</SelectItem>
+                        <SelectItem value="1.5">1.5x</SelectItem>
+                        <SelectItem value="2">2x (Retina)</SelectItem>
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
+                </Field>
+
+                <Field class="gap-1.5 sm:col-span-2">
+                  <FieldLabel class="text-ui-label">
+                    {{ $t('browsers.field_disable_spoofing') }}
+                  </FieldLabel>
+                  <div class="flex flex-wrap gap-1.5">
+                    <Button
+                      v-for="targetKey in SPOOFING_OPTIONS"
+                      :key="targetKey"
+                      type="button"
+                      size="sm"
+                      :data-testid="`fp-spoof-${targetKey}`"
+                      :aria-pressed="disableSpoofing.includes(targetKey)"
+                      :variant="
+                        disableSpoofing.includes(targetKey)
+                          ? 'secondary'
+                          : 'outline'
+                      "
+                      class="h-7 px-2.5 text-xs"
+                      @click="toggleSpoofingTarget(targetKey)"
+                    >
+                      {{ $t(`browsers.spoof_${targetKey}`) }}
+                    </Button>
+                  </div>
+                </Field>
+
+                <Field class="gap-1.5">
+                  <FieldLabel for="browser-tz" class="text-ui-label">
+                    {{ $t('browsers.field_timezone') }}
+                  </FieldLabel>
+                  <Input
+                    id="browser-tz"
+                    v-model="timezone"
+                    class="text-ui-input h-9"
+                    placeholder="Auto (e.g. America/New_York)"
+                  />
+                </Field>
+
+                <Field class="gap-1.5">
+                  <FieldLabel for="browser-lang" class="text-ui-label">
+                    {{ $t('browsers.field_lang') }}
+                  </FieldLabel>
+                  <Input
+                    id="browser-lang"
+                    v-model="lang"
+                    class="text-ui-input h-9"
+                    placeholder="Auto (e.g. en-US)"
+                  />
+                </Field>
+              </div>
+            </template>
           </FieldGroup>
 
           <FieldGroup class="border-border/70 gap-3 rounded-lg border p-3.5">
