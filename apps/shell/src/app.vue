@@ -74,11 +74,11 @@ watch(
       return;
     }
 
-    if (isDesktop || status !== 'offline' || currentPath === '/welcome') {
+    if (isDesktop || status !== 'unreachable' || currentPath === '/welcome') {
       return;
     }
 
-    // First-time, unauthenticated visitor whose local engine is offline -> redirect & cache destination
+    // First-time, unauthenticated visitor whose local engine is unreachable -> redirect & cache destination
     if (
       shouldRedirectOfflineVisitor({
         currentPath,

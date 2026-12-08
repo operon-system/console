@@ -47,7 +47,7 @@ describe('trash and proxies panels with OperonVxeGrid', () => {
         extensions: [],
         id: 'prf_trash_1',
         isDefault: false,
-        isOnline: false,
+        isRunning: false,
         name: 'Archived Profile',
         proxy: 'socks5://127.0.0.1:9050',
         startupFlags: [],

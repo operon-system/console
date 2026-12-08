@@ -109,7 +109,7 @@ function handleCustomProxyInput(value: number | string) {
 }
 
 const isEditMode = computed(() => Boolean(props.target));
-const isTargetRunning = computed(() => Boolean(props.target?.isOnline));
+const isTargetRunning = computed(() => Boolean(props.target?.isRunning));
 
 function randomSeed() {
   seed.value = Math.floor(100_000 + Math.random() * 9_000_000);
@@ -281,7 +281,7 @@ async function submitForm(restartAfterSave = false) {
           timezone: cleanTz || null,
           userAgent: cleanUa || null,
         });
-        if (restartAfterSave && props.target.isOnline) {
+        if (restartAfterSave && props.target.isRunning) {
           await store.stopProfile(props.target.id, false);
           await store.launchProfile(props.target.id);
           emit('saved', 'restart', trimmedName);

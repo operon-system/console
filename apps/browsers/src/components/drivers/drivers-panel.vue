@@ -289,10 +289,10 @@ watch(
     <EmptyState
       v-if="!daemon.isHealthy.value && driversStore.drivers.length === 0"
       class="flex-1 border border-border"
-      :description="$t('browsers.offline_desc')"
+      :description="$t('browsers.daemon_unreachable_desc')"
       :icon="WifiOff"
       icon-class="size-5"
-      :title="$t('browsers.offline_title')"
+      :title="$t('browsers.daemon_unreachable_title')"
     />
 
     <div

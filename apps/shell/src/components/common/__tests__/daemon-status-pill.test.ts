@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import DaemonStatusPill from '../daemon-status-pill.vue';
 
-const mockStatus = ref<'checking' | 'healthy' | 'offline'>('healthy');
+const mockStatus = ref<'checking' | 'healthy' | 'unreachable'>('healthy');
 const mockRetryCount = ref(0);
 const mockRunningCount = ref(0);
 const mockTotalActiveCount = ref(0);
@@ -63,8 +63,8 @@ describe('header daemon status pill', () => {
     host.remove();
   });
 
-  it('shows offline warning pill when degraded and retries connection on click', async () => {
-    mockStatus.value = 'offline';
+  it('shows unreachable warning pill when degraded and retries connection on click', async () => {
+    mockStatus.value = 'unreachable';
     mockRetryCount.value = 3;
 
     const host = document.createElement('div');
@@ -76,7 +76,7 @@ describe('header daemon status pill', () => {
     const btn = host.querySelector<HTMLButtonElement>(
       '[data-testid="header-daemon-status"]',
     );
-    expect(btn?.textContent).toContain('page.overview.daemonOffline');
+    expect(btn?.textContent).toContain('page.overview.daemonUnreachable');
     expect(btn?.className).toContain('warning');
 
     btn?.click();

@@ -80,12 +80,12 @@ describe('subscribeDaemonEvents shared SSE hub', () => {
     expect(openedB).toBe(true);
 
     streamController.enqueue(
-      encoder.encode('data: {"type":"browser_online"}\n\n'),
+      encoder.encode('data: {"type":"browser_running"}\n\n'),
     );
 
     await vi.waitFor(() => {
-      expect(eventsA).toEqual(['browser_online']);
-      expect(eventsB).toEqual(['browser_online']);
+      expect(eventsA).toEqual(['browser_running']);
+      expect(eventsB).toEqual(['browser_running']);
     });
 
     unsubA();

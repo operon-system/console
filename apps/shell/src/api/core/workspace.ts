@@ -43,7 +43,7 @@ export interface UpdateWorkspaceInput {
 export interface WorkspaceSyncResult {
   activeWorkspaceId: string;
   items: Workspace[];
-  offline: boolean;
+  unreachable: boolean;
 }
 
 export interface WorkspaceBackend {
@@ -132,7 +132,7 @@ async function syncFromDaemonBackend(): Promise<WorkspaceSyncResult> {
     return {
       activeWorkspaceId: activeId,
       items,
-      offline: false,
+      unreachable: false,
     };
   } catch (error) {
     if (!isDaemonUnavailableError(error)) {
@@ -142,7 +142,7 @@ async function syncFromDaemonBackend(): Promise<WorkspaceSyncResult> {
     return {
       activeWorkspaceId: '',
       items: [],
-      offline: true,
+      unreachable: true,
     };
   }
 }
@@ -229,7 +229,7 @@ export async function syncWorkspacesWithDaemon(): Promise<WorkspaceSyncResult> {
       items[0]?.id ||
       '',
     items,
-    offline: false,
+    unreachable: false,
   };
 }
 

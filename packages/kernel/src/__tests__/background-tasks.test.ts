@@ -16,14 +16,14 @@ const {
   subscribeMock,
 } = vi.hoisted(() => ({
   clearProcessesMock: vi.fn(),
-  daemonStatusRef: { value: 'offline' as 'checking' | 'healthy' | 'offline' },
+  daemonStatusRef: { value: 'unreachable' as 'checking' | 'healthy' | 'unreachable' },
   killAllSessionsMock: vi.fn(),
   listProcessesMock: vi.fn(async () => []),
   metricsMock: vi.fn(async () => ({ activeRunners: 0 })),
   stopProcessMock: vi.fn(),
   subscribeMock: vi.fn(() => vi.fn()),
 }));
-const statusRef = ref<'checking' | 'healthy' | 'offline'>(
+const statusRef = ref<'checking' | 'healthy' | 'unreachable'>(
   daemonStatusRef.value,
 );
 
@@ -51,7 +51,7 @@ vi.mock('@operon/sdk', () => ({
 
 describe('useBackgroundTasks daemon recovery', () => {
   beforeEach(() => {
-    statusRef.value = 'offline';
+    statusRef.value = 'unreachable';
     vi.clearAllMocks();
   });
 
@@ -59,7 +59,7 @@ describe('useBackgroundTasks daemon recovery', () => {
     document.body.innerHTML = '';
   });
 
-  it('connects SSE and refreshes automatically when daemon transitions from offline to healthy', async () => {
+  it('connects SSE and refreshes automatically when daemon transitions from unreachable to healthy', async () => {
     const host = document.createElement('div');
     document.body.append(host);
 

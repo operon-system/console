@@ -18,10 +18,9 @@ export interface MockBrowserProfile {
   groupName: string;
   id: string;
   isDefault: boolean;
-  isOnline: boolean;
+  isRunning: boolean;
   name: string;
   proxy: null | string;
-  source: 'cloud' | 'local';
   startupFlags: string[];
   tags: string[];
   timezone: null | string;
@@ -47,7 +46,7 @@ export interface MockTaskRecord {
 export interface DaemonMockOptions {
   initialBrowsers?: MockBrowserProfile[];
   initialTasks?: MockTaskRecord[];
-  mode?: 'offline' | 'online';
+  mode?: 'reachable' | 'unreachable';
 }
 
 export const DEFAULT_MOCK_BROWSER: MockBrowserProfile = {
@@ -68,10 +67,9 @@ export const DEFAULT_MOCK_BROWSER: MockBrowserProfile = {
   groupName: 'social',
   id: 'prf_seed_alpha_01',
   isDefault: true,
-  isOnline: false,
+  isRunning: false,
   name: 'Alpha Browser',
   proxy: null,
-  source: 'local',
   startupFlags: [],
   tags: ['e2e'],
   timezone: 'Asia/Ho_Chi_Minh',
@@ -99,7 +97,7 @@ export const DEFAULT_MOCK_TASK: MockTaskRecord = {
  * without touching the developer's local SQLite database.
  */
 export async function mockDaemon(page: Page, options: DaemonMockOptions = {}) {
-  const mode = options.mode ?? 'online';
+  const mode = options.mode ?? 'reachable';
   const browsers: MockBrowserProfile[] = structuredClone(
     options.initialBrowsers ?? [DEFAULT_MOCK_BROWSER],
   );
@@ -109,7 +107,7 @@ export async function mockDaemon(page: Page, options: DaemonMockOptions = {}) {
   let seq = 100;
 
   await page.route('http://127.0.0.1:8765/**', async (route) => {
-    if (mode === 'offline') {
+    if (mode === 'unreachable') {
       await route.abort('connectionrefused');
       return;
     }
@@ -200,7 +198,7 @@ export async function mockDaemon(page: Page, options: DaemonMockOptions = {}) {
         groupName: payload.groupName ?? 'default',
         id: payload.id || `prf_e2e_${seq}`,
         isDefault: false,
-        isOnline: false,
+        isRunning: false,
         name: payload.name || `Browser ${seq}`,
         proxy: payload.proxy ?? null,
         tags: payload.tags ?? [],

@@ -17,7 +17,7 @@ describe('taskInspectorSheet (SchemaSheet)', () => {
           browsers: [
             {
               id: 'br-1',
-              isOnline: false,
+              isRunning: false,
               name: 'Main Chrome',
               workspaceId: 'local-default',
             },

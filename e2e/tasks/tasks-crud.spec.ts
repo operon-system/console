@@ -4,7 +4,7 @@ import { mockDaemon } from '../fixtures/daemon-mock';
 
 test.describe('Tasks CRUD', () => {
   test('creates and deletes a task via inspector sheet', async ({ page }) => {
-    await mockDaemon(page, { mode: 'online' });
+    await mockDaemon(page, { mode: 'reachable' });
 
     await page.goto('/tasks/index');
     await expect(page.getByText('Verify baseline browser run')).toBeVisible();

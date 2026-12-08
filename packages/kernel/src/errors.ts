@@ -2,7 +2,6 @@ export type ErrorScope =
   | 'action'
   | 'ai'
   | 'auth'
-  | 'cloud'
   | 'daemon'
   | 'desktop';
 

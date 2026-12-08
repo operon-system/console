@@ -50,7 +50,7 @@ function createBackgroundMonitor(api: KernelApiContext) {
   }
 
   async function refresh(includeMetrics = true) {
-    if (getDaemonStatus(api.daemonPort) === 'offline') {
+    if (getDaemonStatus(api.daemonPort) === 'unreachable') {
       return;
     }
     loading.value = true;
@@ -85,8 +85,8 @@ function createBackgroundMonitor(api: KernelApiContext) {
         ) {
           upsertSummary(parsed.summary as ProcessSummary);
         } else if (
-          parsed.type === 'browser_online' ||
-          parsed.type === 'browser_offline'
+          parsed.type === 'browser_running' ||
+          parsed.type === 'browser_stopped'
         ) {
           void refresh(true);
         }
@@ -102,7 +102,7 @@ function createBackgroundMonitor(api: KernelApiContext) {
 
   function attach() {
     subscribers += 1;
-    if (subscribers === 1 && getDaemonStatus(api.daemonPort) !== 'offline') {
+    if (subscribers === 1 && getDaemonStatus(api.daemonPort) !== 'unreachable') {
       ensureEventSource();
       void refresh(true);
     }
@@ -112,7 +112,7 @@ function createBackgroundMonitor(api: KernelApiContext) {
     () => getDaemonStatus(api.daemonPort),
     (status, prevStatus) => {
       if (subscribers === 0) return;
-      if (status === 'offline') {
+      if (status === 'unreachable') {
         disconnect();
       } else if (status === 'healthy' && prevStatus !== 'healthy') {
         ensureEventSource();

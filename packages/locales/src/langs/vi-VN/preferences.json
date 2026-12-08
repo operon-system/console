@@ -293,7 +293,6 @@
   },
   "account": {
     "title": "Tài khoản",
-    "description": "Quản lý phiên đăng nhập Operon Cloud và danh tính đồng bộ.",
     "localOperator": "Vận hành cục bộ",
     "localSession": "Phiên cục bộ",
     "signIn": "Đăng nhập",

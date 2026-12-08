@@ -152,7 +152,7 @@ async function fetchBridgeToken(): Promise<string | undefined> {
         if (clean) return clean;
       }
     } catch {
-      // ignore offline bridge
+      // Ignore the unreachable bridge.
     }
   }
 

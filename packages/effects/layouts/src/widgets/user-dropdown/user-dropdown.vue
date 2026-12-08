@@ -73,12 +73,12 @@ interface Props {
    */
   avatar?: string;
   /**
-   * Whether avatar displays online status indicator
+   * Whether avatar displays active status indicator
    * @default true
    */
   avatarDot?: boolean;
   /**
-   * Avatar online status indicator class/style
+   * Avatar active status indicator class/style
    */
   avatarDotClass?: ClassType;
   /**

@@ -6,7 +6,7 @@ import { setPlatformOverride } from '#/utils/platform';
 
 import { filterRoutesByPlatform } from '../platform-gate';
 
-describe('platform Route & Guard Policy (Desktop Local-First vs Web Cloud-Central)', () => {
+describe('platform Route & Guard Policy (Desktop Local-First vs Web Local)', () => {
   beforeEach(() => {
     setPlatformOverride(null);
   });

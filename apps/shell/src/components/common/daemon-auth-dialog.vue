@@ -116,7 +116,7 @@ async function handleConnect() {
       window.location.reload();
     }
   } catch {
-    errorMessage.value = $t('page.daemon.pairDaemonOffline');
+    errorMessage.value = $t('page.daemon.pairDaemonUnreachable');
   } finally {
     submitting.value = false;
   }

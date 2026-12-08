@@ -14,7 +14,6 @@
   "mode_local": "Local Runtime",
   "none_assigned": "None assigned",
   "overview_title": "System Overview & Diagnostics",
-  "session_cloud": "Authenticated",
   "session_local": "Local Mode",
   "shell_session": "Shell Session:",
   "subtitle": "Runtime host diagnostics and IAM workspace navigation.",

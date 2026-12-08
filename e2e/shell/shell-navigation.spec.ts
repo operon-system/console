@@ -16,7 +16,7 @@ test.describe('Shell navigation & daemon gate', () => {
   test('boots into local operator mode when daemon is healthy and navigates core views', async ({
     page,
   }) => {
-    await mockDaemon(page, { mode: 'online' });
+    await mockDaemon(page, { mode: 'reachable' });
 
     await page.goto('/chat');
     await expect(page).not.toHaveURL(/\/auth\/login/);

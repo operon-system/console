@@ -53,7 +53,7 @@ export function markDaemonSeen(): void {
 }
 
 /**
- * Returns true only for first-time, unauthenticated Web visitors whose local engine is offline.
+ * Returns true only for first-time, unauthenticated Web visitors whose local engine is unreachable.
  */
 export function shouldRedirectOfflineVisitor(opts: {
   currentPath: string;
@@ -64,7 +64,7 @@ export function shouldRedirectOfflineVisitor(opts: {
 }): boolean {
   if (
     opts.isDesktop ||
-    opts.daemonStatus !== 'offline' ||
+    opts.daemonStatus !== 'unreachable' ||
     opts.currentPath === '/welcome' ||
     opts.currentPath.startsWith('/auth') ||
     opts.isSignedIn ||

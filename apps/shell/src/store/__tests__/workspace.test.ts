@@ -63,7 +63,7 @@ vi.mock('#/api/core/workspace', () => ({
   syncWorkspacesWithDaemon: vi.fn(async () => ({
     activeWorkspaceId: DEFAULT_UUID,
     items: [...mockWorkspacesState.list],
-    offline: false,
+    unreachable: false,
   })),
   updateWorkspace: vi.fn(async (id: string, data: any, existing: any) => ({
     ...existing,
@@ -86,7 +86,7 @@ describe('useWorkspaceStore Pinia store offline-first suite', () => {
     expect(store.activeWorkspace).toBeNull();
   });
 
-  it('fetchWorkspaces populates store from WorkspaceBackend and clears activeId when daemon is offline', async () => {
+  it('fetchWorkspaces populates store from WorkspaceBackend and clears activeId when daemon is unreachable', async () => {
     const store = useWorkspaceStore();
     const result = await store.fetchWorkspaces();
 
@@ -99,7 +99,7 @@ describe('useWorkspaceStore Pinia store offline-first suite', () => {
     vi.mocked(workspaceApi.syncWorkspacesWithDaemon).mockResolvedValueOnce({
       activeWorkspaceId: '',
       items: [],
-      offline: true,
+      unreachable: true,
     });
     await store.fetchWorkspaces(true);
     expect(store.isOfflineFallback).toBe(true);

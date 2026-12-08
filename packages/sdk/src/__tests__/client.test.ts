@@ -310,7 +310,7 @@ describe('@operon/sdk client & SSE', () => {
 
     await new Promise((resolve) => setTimeout(resolve, 40));
     expect(events).toEqual([
-      { event: { id: 'prf_1', type: 'browser_online' }, name: 'browser' },
+      { event: { id: 'prf_1', type: 'browser_running' }, name: 'browser' },
       { event: { type: 'task_changed' }, name: 'message' },
     ]);
     expect(receivedLastIds).toEqual([null, 'evt-42']);

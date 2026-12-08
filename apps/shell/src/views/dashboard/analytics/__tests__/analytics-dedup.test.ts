@@ -34,7 +34,7 @@ vi.mock('#/api', () => ({
     daemon: { loopbackPort: 8765, status: 'ready' },
     plugins: { coreCount: 8, items: [], moduleCount: 4, total: 12 },
     system: {
-      edgeProvider: 'Cloudflare Pages',
+      edgeProvider: 'Local Pages',
       latencyMs: 20,
       status: 'healthy',
     },

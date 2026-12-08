@@ -431,15 +431,15 @@ const kpiCards = computed<KpiCardItem[]>(() => {
                 <span
                   class="mr-1.5 size-1.5 rounded-full"
                   :class="
-                    analyticsData.system.status === 'offline'
+                    analyticsData.system.status === 'stopped'
                       ? 'bg-destructive'
                       : 'bg-success'
                   "
                 ></span>
                 {{
-                  analyticsData.system.status === 'offline'
+                  analyticsData.system.status === 'stopped'
                     ? analyticsData.system.status
-                    : $t('page.analytics.online')
+                    : $t('page.analytics.running')
                 }}
               </Badge>
             </div>

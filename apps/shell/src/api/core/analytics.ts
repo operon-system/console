@@ -16,7 +16,7 @@ export interface GrowthPoint {
 export interface RealAnalyticsData {
   daemon: {
     loopbackPort: number;
-    status: 'offline' | 'ready' | 'standby';
+    status: 'unreachable' | 'ready' | 'standby';
   };
   plugins: {
     coreCount: number;
@@ -27,7 +27,7 @@ export interface RealAnalyticsData {
   system: {
     edgeProvider: string;
     latencyMs: number;
-    status: 'degraded' | 'healthy' | 'offline';
+    status: 'degraded' | 'healthy' | 'stopped';
   };
   workspaces: {
     activeCount: number;
@@ -59,7 +59,7 @@ export async function getRealAnalyticsData(
     : [];
   const plugins: SystemPlugin[] = pluginsFulfilled ? pluginsResult.value : [];
 
-  let systemStatus: RealAnalyticsData['system']['status'] = 'offline';
+  let systemStatus: RealAnalyticsData['system']['status'] = 'stopped';
   if (workspacesFulfilled && pluginsFulfilled) {
     systemStatus = 'healthy';
   } else if (workspacesFulfilled || pluginsFulfilled) {
@@ -67,7 +67,7 @@ export async function getRealAnalyticsData(
   }
 
   const rawDaemonStatus = getDaemonStatus(daemonPort);
-  let daemonStatus: RealAnalyticsData['daemon']['status'] = 'offline';
+  let daemonStatus: RealAnalyticsData['daemon']['status'] = 'unreachable';
   if (rawDaemonStatus === 'healthy') {
     daemonStatus = 'ready';
   } else if (rawDaemonStatus === 'checking') {

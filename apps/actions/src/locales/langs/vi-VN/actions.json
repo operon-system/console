@@ -82,7 +82,7 @@
   "runner_unavailable": "Không có runner",
   "runner_busy_hint": "Đang có lượt chạy workflow khác",
   "daemon_offline": "Daemon ngoại tuyến",
-  "daemon_offline_desc": "Khởi động Operon daemon (:8765) trên máy để chạy workflow và xem log trực tiếp.",
+  "daemon_unreachable_desc": "Khởi động Operon daemon (:8765) trên máy để chạy workflow và xem log trực tiếp.",
   "error_title": "Không thể tải danh sách lượt chạy",
   "suite_all": "Tất cả workflow",
   "suite_glossary": "glossary",

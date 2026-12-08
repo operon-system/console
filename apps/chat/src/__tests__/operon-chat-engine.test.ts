@@ -86,7 +86,7 @@ describe('@operon/chat TanStack AI engine', () => {
     expect(killTool?.needsApproval).toBe(true);
 
     const res = (await healthTool?.execute?.({})) as Record<string, any>;
-    expect(res.online).toBe(true);
+    expect(res.reachable).toBe(true);
     expect(res.port).toBe(8765);
     expect(res.metrics.activeRunners).toBe(2);
 

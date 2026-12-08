@@ -115,7 +115,7 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
 
   const stats = computed(() => {
     const total = items.value.length;
-    const running = items.value.filter((b) => b.isOnline).length;
+    const running = items.value.filter((b) => b.isRunning).length;
     const proxied = items.value.filter((b) => Boolean(b.proxy?.trim())).length;
     const direct = total - proxied;
     return {
@@ -492,10 +492,10 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
   }
 
   async function batchLaunchSelected(targets: BrowserProfileRecord[] = []) {
-    const offline = targets.filter((b) => !b.isOnline);
-    if (offline.length === 0) return { started: 0, total: 0 };
+    const stopped = targets.filter((b) => !b.isRunning);
+    if (stopped.length === 0) return { started: 0, total: 0 };
     const outcomes = await Promise.allSettled(
-      offline.map((profile) =>
+      stopped.map((profile) =>
         withRowMutation(profile.id, () => api.startSession(profile.id, {})),
       ),
     );
@@ -505,11 +505,11 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     if (started > 0) {
       await fetchBrowsers(true);
     }
-    return { started, total: offline.length };
+    return { started, total: stopped.length };
   }
 
   async function batchStopSelected(targets: BrowserProfileRecord[] = []) {
-    const running = targets.filter((b) => b.isOnline);
+    const running = targets.filter((b) => b.isRunning);
     if (running.length === 0) return { stopped: 0, total: 0 };
     const outcomes = await Promise.allSettled(
       running.map((profile) =>
@@ -576,15 +576,15 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     return items.value.find((b) => b.id === id)?.name || id;
   }
 
-  function patchOnlineStateFromSse(data: Record<string, any>) {
-    if (data.type === 'browser_offline' && data.all) {
+  function patchRunningStateFromSse(data: Record<string, any>) {
+    if (data.type === 'browser_stopped' && data.all) {
       queryClient.setQueryData<BrowserProfileRecord[]>(
         browsersQueryKey.value,
         (prev) =>
           (prev ?? []).map((b) => ({
             ...b,
             debuggingPort: null,
-            isOnline: false,
+            isRunning: false,
             pid: null,
             wsUrl: null,
           })),
@@ -593,7 +593,7 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
         detailTarget.value = {
           ...detailTarget.value,
           debuggingPort: null,
-          isOnline: false,
+          isRunning: false,
           pid: null,
           wsUrl: null,
         };
@@ -603,10 +603,10 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
 
     const targetId = typeof data.id === 'string' ? data.id : '';
     if (!targetId) return;
-    const isOnline = data.type === 'browser_online';
-    const patch: Partial<BrowserProfileRecord> = isOnline
+    const isRunning = data.type === 'browser_running';
+    const patch: Partial<BrowserProfileRecord> = isRunning
       ? {
-          isOnline: true,
+          isRunning: true,
           ...(typeof data.pid === 'number' ? { pid: data.pid } : {}),
           ...(typeof data.debuggingPort === 'number'
             ? { debuggingPort: data.debuggingPort }
@@ -615,7 +615,7 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
         }
       : {
           debuggingPort: null,
-          isOnline: false,
+          isRunning: false,
           pid: null,
           wsUrl: null,
         };
@@ -634,13 +634,13 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     killingAll.value = true;
     try {
       const res = await api.killAllSessions();
-      patchOnlineStateFromSse({ all: true, type: 'browser_offline' });
+      patchRunningStateFromSse({ all: true, type: 'browser_stopped' });
       recordLiveEvent({
         action: 'kill_all',
         category: 'session',
         message: res.message || 'Stopped all running browser sessions',
         severity: 'warning',
-        type: 'browser_offline',
+        type: 'browser_stopped',
       });
       await fetchBrowsers(true);
       return res;
@@ -714,45 +714,45 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
             type: 'driver_changed',
           });
           void driversStore.fetchDrivers().catch(() => {});
-        } else if (data?.type === 'browser_online') {
+        } else if (data?.type === 'browser_running') {
           const targetWs =
             typeof data.workspaceId === 'string'
               ? data.workspaceId
               : resolveProfileWorkspaceId(data.id);
-          patchOnlineStateFromSse(data);
+          patchRunningStateFromSse(data);
           const label = resolveProfileLabel(data.id);
           const portSuffix = data.debuggingPort
             ? ` · :${data.debuggingPort}`
             : '';
           recordLiveEvent({
-            action: 'online',
+            action: 'running',
             category: 'session',
-            message: $t('browsers.sse_browser_online', {
+            message: $t('browsers.sse_browser_running', {
               label,
               port: portSuffix,
             }),
             severity: 'success',
             targetId: data.id,
-            type: 'browser_online',
+            type: 'browser_running',
             workspaceId: targetWs,
           });
           scheduleSilentRefresh();
-        } else if (data?.type === 'browser_offline') {
+        } else if (data?.type === 'browser_stopped') {
           const targetWs =
             typeof data.workspaceId === 'string'
               ? data.workspaceId
               : resolveProfileWorkspaceId(data.id);
-          patchOnlineStateFromSse(data);
+          patchRunningStateFromSse(data);
           const label = data.all
             ? $t('browsers.sse_all_sessions')
             : resolveProfileLabel(data.id);
           recordLiveEvent({
-            action: 'offline',
+            action: 'stopped',
             category: 'session',
-            message: $t('browsers.sse_browser_offline', { label }),
+            message: $t('browsers.sse_browser_stopped', { label }),
             severity: 'warning',
             targetId: data.id,
-            type: 'browser_offline',
+            type: 'browser_stopped',
             workspaceId: targetWs,
           });
           scheduleSilentRefresh();
@@ -866,7 +866,7 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     moveProfileToWorkspace: (id: string, targetWorkspaceId: string) =>
       moveMutation.mutateAsync({ id, targetWorkspaceId }),
     mutatingIds,
-    patchOnlineStateFromSse,
+    patchRunningStateFromSse,
     patchProfile: (id: string, patch: PatchBrowserPatch) =>
       patchMutation.mutateAsync({ id, patch }),
     presets,

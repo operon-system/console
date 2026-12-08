@@ -24,7 +24,7 @@ export function useShellStatusItems(): void {
 
   useStatusBarItem(() => {
     const status = daemon.status.value;
-    let text = $t('page.overview.daemonOffline');
+    let text = $t('page.overview.daemonUnreachable');
     let tone: StatusBarTone = 'warning';
 
     if (status === 'healthy') {

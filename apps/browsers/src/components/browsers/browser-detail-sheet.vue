@@ -218,7 +218,7 @@ function copyText(key: string, value?: null | string) {
 async function handleToggleRun() {
   const profile = props.profile;
   if (!profile) return;
-  await (profile.isOnline
+  await (profile.isRunning
     ? executeAction(() => store.stopProfile(profile.id), {
         errorFallback: $t('browsers.browser_action_failed'),
         success: $t('browsers.browser_stopped_profile', { name: profile.name }),
@@ -417,7 +417,7 @@ function eventBadgeVariant(
                 :class="
                   cn(
                     'border-background absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full border-2',
-                    profile.isOnline ? 'bg-success' : 'bg-muted-foreground/40',
+                    profile.isRunning ? 'bg-success' : 'bg-muted-foreground/40',
                   )
                 "
                 aria-hidden="true"
@@ -446,7 +446,7 @@ function eventBadgeVariant(
                   <Copy v-else class="size-3 opacity-70" />
                 </button>
 
-                <Badge v-if="profile.isOnline" variant="success">
+                <Badge v-if="profile.isRunning" variant="success">
                   {{ $t('browsers.running_badge') }}
                 </Badge>
                 <Badge v-else variant="outline">
@@ -466,15 +466,15 @@ function eventBadgeVariant(
               <Button
                 type="button"
                 size="sm"
-                :variant="profile.isOnline ? 'destructive' : 'default'"
+                :variant="profile.isRunning ? 'destructive' : 'default'"
                 :disabled="isMutating"
                 @click="handleToggleRun"
               >
                 <Spinner v-if="isMutating" data-icon="inline-start" />
-                <Square v-else-if="profile.isOnline" data-icon="inline-start" />
+                <Square v-else-if="profile.isRunning" data-icon="inline-start" />
                 <Play v-else data-icon="inline-start" />
                 <span>{{
-                  profile.isOnline
+                  profile.isRunning
                     ? $t('browsers.action_stop')
                     : $t('browsers.action_run')
                 }}</span>
@@ -641,7 +641,7 @@ function eventBadgeVariant(
                 </div>
 
                 <Card
-                  v-if="profile.isOnline"
+                  v-if="profile.isRunning"
                   class="border-success/30 bg-success/5 gap-2.5 py-3.5 shadow-none"
                 >
                   <CardHeader
@@ -862,7 +862,7 @@ function eventBadgeVariant(
                             variant="outline"
                             :disabled="
                               moving ||
-                              profile.isOnline ||
+                              profile.isRunning ||
                               !moveWorkspaceId ||
                               moveWorkspaceId === profile.workspaceId
                             "

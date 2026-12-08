@@ -14,7 +14,7 @@ defineOptions({ name: 'DaemonStatusPill' });
 const daemon = useDaemonHeartbeat({ autoStart: false });
 const backgroundTasks = useBackgroundTasks();
 
-const isOffline = computed(() => daemon.status.value === 'offline');
+const isUnreachable = computed(() => daemon.status.value === 'unreachable');
 
 const statusLabel = computed(() => {
   switch (daemon.status.value) {
@@ -26,8 +26,8 @@ const statusLabel = computed(() => {
     }
     default: {
       return daemon.retryCount.value > 0
-        ? `${$t('page.overview.daemonOffline')} (#${daemon.retryCount.value})`
-        : $t('page.overview.daemonOffline');
+        ? `${$t('page.overview.daemonUnreachable')} (#${daemon.retryCount.value})`
+        : $t('page.overview.daemonUnreachable');
     }
   }
 });
@@ -52,7 +52,7 @@ const tooltipTitle = computed(
 );
 
 function handleClick() {
-  if (isOffline.value) {
+  if (isUnreachable.value) {
     void daemon.checkNow(true);
     return;
   }
@@ -65,24 +65,24 @@ function handleClick() {
     type="button"
     size="sm"
     data-testid="header-daemon-status"
-    :variant="isOffline ? 'outline' : 'ghost'"
+    :variant="isUnreachable ? 'outline' : 'ghost'"
     :title="tooltipTitle"
     :aria-label="tooltipTitle"
     :class="
-      isOffline
+      isUnreachable
         ? 'h-7 gap-1.5 border-warning/40 bg-warning/10 px-2.5 text-xs font-medium text-warning hover:bg-warning/20 hover:text-warning'
         : 'h-8 gap-1.5 px-2 text-xs text-muted-foreground hover:text-foreground'
     "
     @click="handleClick"
   >
-    <template v-if="isOffline">
+    <template v-if="isUnreachable">
       <span
         class="size-2 shrink-0 rounded-full"
         :class="dotClass"
         aria-hidden="true"
       ></span>
       <span class="hidden sm:inline">{{
-        $t('page.overview.daemonOffline')
+        $t('page.overview.daemonUnreachable')
       }}</span>
     </template>
 

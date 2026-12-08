@@ -1,6 +1,6 @@
 export interface LinkedBrowserOption {
   id: string;
-  isOnline: boolean;
+  isRunning: boolean;
   name: string;
   workspaceId: string;
 }

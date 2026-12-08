@@ -196,7 +196,7 @@ export const assignees = [
     value: 'kai',
     label: 'Kai Patel',
     initials: 'KP',
-    role: 'Cloud Infra Lead',
+    role: 'Infrastructure Lead',
     avatarClass: 'bg-destructive/15 text-destructive',
   },
 ];

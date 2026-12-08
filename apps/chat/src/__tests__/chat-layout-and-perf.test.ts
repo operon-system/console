@@ -36,7 +36,7 @@ describe('chat layout, bubble variants, and streaming performance', () => {
     };
     const assistantMsg: UIMessage = {
       id: 'a1',
-      parts: [{ content: 'Daemon online', type: 'text' }],
+      parts: [{ content: 'Daemon reachable', type: 'text' }],
       role: 'assistant',
     };
 

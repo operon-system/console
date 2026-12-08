@@ -97,7 +97,6 @@
   "desktopRequestingDevice": "Device:",
   "desktopLocalDesktop": "Local desktop",
   "desktopConsentTitle": "Authorize device",
-  "desktopConsentDesc": "Grant connection and sync access with Cloud.",
   "desktopAccountLabel": "Account",
   "desktopSecurityNoteTitle": "Note:",
   "desktopSecurityNoteDesc": "This device can run tasks and manage browser profiles in the selected workspace.",

@@ -65,14 +65,14 @@ export function formatActivityDisplay(profile: BrowserProfileRecord): {
   const activeUrl = profile.activeUrl?.trim() || '';
   const activeTitle = profile.activeTitle?.trim() || '';
   const lastAt = profile.lastActivityAt?.trim() || '';
-  if (!profile.isOnline && !activeUrl && !activeTitle && !lastAt) {
+  if (!profile.isRunning && !activeUrl && !activeTitle && !lastAt) {
     return { label: '', title: '' };
   }
   const tabsNote =
     profile.tabCount && profile.tabCount > 1
       ? ` ${$t('browsers.activity_tabs_note', { count: profile.tabCount })}`
       : '';
-  const timeSuffix = !profile.isOnline && lastAt ? ` · ${lastAt}` : '';
+  const timeSuffix = !profile.isRunning && lastAt ? ` · ${lastAt}` : '';
 
   if (activeUrl) {
     if (
@@ -94,7 +94,7 @@ export function formatActivityDisplay(profile: BrowserProfileRecord): {
       target = activeUrl.replace(/^https?:\/\//i, '');
     }
     return {
-      label: profile.isOnline
+      label: profile.isRunning
         ? $t('browsers.activity_browsing', { target })
         : target,
       title: `${activeTitle ? `${activeTitle} · ` : ''}${activeUrl}${tabsNote}${timeSuffix}`,
@@ -108,7 +108,7 @@ export function formatActivityDisplay(profile: BrowserProfileRecord): {
     };
   }
 
-  if (profile.isOnline) {
+  if (profile.isRunning) {
     return {
       label: $t('browsers.activity_running'),
       title: profile.debuggingPort ? `:${profile.debuggingPort}` : profile.id,
@@ -161,8 +161,8 @@ export function createBrowserFilterFields(): TableFilterField[] {
       columnId: 'status',
       icon: CircleDot,
       options: [
-        { label: $t('browsers.status_online'), value: 'online' },
-        { label: $t('browsers.status_offline'), value: 'offline' },
+        { label: $t('browsers.status_running'), value: 'running' },
+        { label: $t('browsers.status_stopped'), value: 'stopped' },
       ],
       title: $t('browsers.filter_status'),
     },
@@ -206,9 +206,9 @@ export function createBrowserRowActionGroups(
   if (options?.includeToggleRun) {
     primaryItems.push({
       disabled: mutating,
-      icon: profile.isOnline ? Square : Play,
+      icon: profile.isRunning ? Square : Play,
       id: 'toggle-run',
-      label: profile.isOnline
+      label: profile.isRunning
         ? $t('browsers.action_stop')
         : $t('browsers.action_run'),
       onSelect: () => actions.onToggleRun(profile),
@@ -261,7 +261,7 @@ export function createBrowserRowActionGroups(
       onSelect: () => actions.onDuplicate(profile),
     },
     {
-      disabled: profile.isOnline || mutating,
+      disabled: profile.isRunning || mutating,
       icon: Unlink,
       id: 'unbind',
       label: $t('browsers.browser_batch_unbind_btn'),
@@ -311,7 +311,7 @@ export function createBrowsersGridOptions(ctx: {
       {
         field: 'status',
         slots: { default: 'status' },
-        sortBy: ({ row }) => (row.isOnline ? 'online' : 'offline'),
+        sortBy: ({ row }) => (row.isRunning ? 'running' : 'stopped'),
         sortable: true,
         title: $t('browsers.col_status'),
         width: 112,

@@ -115,7 +115,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       if (syncFn) {
         const synced = await syncFn();
         workspaces.value = Array.isArray(synced.items) ? synced.items : [];
-        isOfflineFallback.value = Boolean(synced.offline);
+        isOfflineFallback.value = Boolean(synced.unreachable);
         if (synced.activeWorkspaceId) {
           activeWorkspaceId.value = synced.activeWorkspaceId;
           workspaceApi.setActiveWorkspaceId(synced.activeWorkspaceId);
@@ -125,7 +125,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
               workspaces.value.find((t) => t.id === synced.activeWorkspaceId),
             );
           }
-        } else if (synced.offline) {
+        } else if (synced.unreachable) {
           activeWorkspaceId.value = '';
           workspaceApi.setActiveWorkspaceId('');
           setBugsinkTag('workspace_id', null);

@@ -45,7 +45,7 @@ describe('system core api & helpers (Phase 1 Local Analytics)', () => {
   });
 
   describe('listSystemPlugins', () => {
-    it('returns canonical local plugins offline', async () => {
+    it('returns canonical local plugins without remote services', async () => {
       const plugins = await listSystemPlugins();
       expect(plugins.map((p) => p.id)).toEqual(['operon', 'vault']);
     });

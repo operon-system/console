@@ -49,7 +49,7 @@ const cards = computed(() => [
     icon: CheckCircle2,
     iconClass: 'text-success',
     columnId: 'status',
-    filterValue: 'online',
+    filterValue: 'running',
     tone: 'emerald' as const,
     value: props.stats.running,
     subtext: `${sharePercent(props.stats.running)}%`,

@@ -82,7 +82,7 @@ describe('browserDetailSheet (SchemaSheet)', () => {
             groupName: 'growth',
             id: 'prof-1',
             isDefault: false,
-            isOnline: true,
+            isRunning: true,
             name: 'Warm Account #1',
             pid: 4242,
             proxy: 'socks5://127.0.0.1:1080',

@@ -98,7 +98,7 @@ Update `scripts/install-nightly.ps1` (`operon-system/operon`), `scripts/release/
 
 ## STOP conditions
 
-- Network/npm registry is unreachable when running `pnpm install` for Step 1 or Step 2 (`pnpm-lock.yaml` update) -> STOP and perform Step 1/Step 2 package removals only when online, or split Step 3/4 cleanly.
+- The npm registry is unreachable when running `pnpm install` for Step 1 or Step 2 (`pnpm-lock.yaml` update) -> STOP and perform Step 1/Step 2 package removals only when the registry is reachable, or split Step 3/4 cleanly.
 - Removing `ui/navigation-menu`, `ui/combobox`, `ui/carousel`, or `ai-elements` breaks any Playwright or dynamic story consumer outside `apps/` / `packages/` -> grep `e2e/` and `scripts/` before deleting.
 
 ## Maintenance notes

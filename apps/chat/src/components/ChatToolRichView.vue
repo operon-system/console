@@ -123,14 +123,14 @@ const ciRunningCount = computed(() =>
     : 0,
 );
 
-const daemonOffline = computed(
+const daemonUnreachable = computed(
   () =>
     props.toolName === 'inspect_daemon_health' &&
-    parsed.value?.online === false,
+    parsed.value?.reachable === false,
 );
 
-const daemonOnlineTerminal = computed(() => {
-  if (props.toolName !== 'inspect_daemon_health' || !parsed.value?.online) {
+const daemonReachableTerminal = computed(() => {
+  if (props.toolName !== 'inspect_daemon_health' || !parsed.value?.reachable) {
     return '';
   }
   const h = parsed.value.health ?? {};
@@ -163,8 +163,8 @@ const daemonOnlineTerminal = computed(() => {
       </StackTraceContent>
     </StackTrace>
 
-    <!-- Daemon Offline Recovery Plan + Citations -->
-    <template v-else-if="daemonOffline">
+    <!-- Daemon Unreachable Recovery Plan + Citations -->
+    <template v-else-if="daemonUnreachable">
       <Plan :default-open="true">
         <PlanHeader>
           <div class="flex flex-col gap-1">
@@ -225,11 +225,11 @@ const daemonOnlineTerminal = computed(() => {
       </div>
     </template>
 
-    <!-- Daemon Online Live Telemetry Terminal -->
+    <!-- Daemon Reachable Live Terminal -->
     <Terminal
-      v-else-if="daemonOnlineTerminal"
+      v-else-if="daemonReachableTerminal"
       :auto-scroll="false"
-      :output="daemonOnlineTerminal"
+      :output="daemonReachableTerminal"
     >
       <TerminalHeader>
         <TerminalTitle>opn daemon status</TerminalTitle>

@@ -7,7 +7,7 @@ import {
 
 import { describe, expect, it, vi } from 'vitest';
 
-const daemonStatus = ref<'checking' | 'healthy' | 'offline'>('offline');
+const daemonStatus = ref<'checking' | 'healthy' | 'unreachable'>('unreachable');
 const retryCount = ref(0);
 const runningCount = ref(0);
 const totalActiveCount = ref(0);

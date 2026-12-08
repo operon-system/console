@@ -273,7 +273,7 @@
     "pairConnecting": "Đang kết nối...",
     "pairCancel": "Hủy",
     "pairInvalidToken": "Daemon token không hợp lệ. Vui lòng kiểm tra file daemon.token và thử lại.",
-    "pairDaemonOffline": "Local daemon (:8765) đang ngoại tuyến. Hãy khởi động daemon rồi thử lại.",
+    "pairDaemonUnreachable": "Local daemon (:8765) không thể truy cập. Hãy khởi động daemon rồi thử lại.",
     "pairRequestFailed": "Xác thực daemon thất bại (HTTP {status}).",
     "pairSuccess": "Đã kết nối local daemon"
   },
@@ -284,7 +284,7 @@
     "daemonPort": "Chạy trên máy của bạn",
     "daemonChecking": "Đang kiểm tra…",
     "daemonHealthy": "Đã kết nối",
-    "daemonOffline": "Ngoại tuyến",
+    "daemonUnreachable": "Không thể truy cập",
     "recheckDaemon": "Kiểm tra lại",
     "retryCheck": "Thử lại",
     "installTitle": "Cài đặt Operon",
@@ -358,7 +358,7 @@
     "proxyCheck": {
       "title": "Kiểm tra Proxy hàng loạt",
       "description": "Kiểm tra kết nối, độ trễ và IP đầu ra của nhiều proxy HTTP/SOCKS5 qua daemon cục bộ.",
-      "daemonOffline": "Local daemon (:8765) đang ngoại tuyến. Hãy khởi động Operon daemon trước.",
+      "daemonUnreachable": "Local daemon (:8765) không thể truy cập. Hãy khởi động Operon daemon trước.",
       "inputLabel": "Danh sách Proxy (mỗi dòng 1 proxy)",
       "placeholder": "socks5://user:pass@127.0.0.1:1080\nhost:port:user:pass\n192.168.1.10:8080",
       "filterAll": "Tất cả",

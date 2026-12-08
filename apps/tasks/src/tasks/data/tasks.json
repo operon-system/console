@@ -71,7 +71,7 @@
   },
   {
     "id": "TASK-5618",
-    "title": "Generating the driver won't do anything, we need to index the online SSL application!",
+    "title": "Generating the driver won't do anything, we need to index the live SSL application!",
     "status": "done",
     "label": "documentation",
     "priority": "medium"
@@ -85,7 +85,7 @@
   },
   {
     "id": "TASK-2858",
-    "title": "We need to override the online UDP bus!",
+    "title": "We need to override the live UDP bus!",
     "status": "backlog",
     "label": "bug",
     "priority": "medium"
@@ -190,7 +190,7 @@
   },
   {
     "id": "TASK-9518",
-    "title": "Compressing the interface won't do anything, we need to compress the online SDD matrix!",
+    "title": "Compressing the interface won't do anything, we need to compress the live SDD matrix!",
     "status": "canceled",
     "label": "documentation",
     "priority": "medium"
@@ -344,7 +344,7 @@
   },
   {
     "id": "TASK-7342",
-    "title": "Use the neural CLI card, then you can parse the online port!",
+    "title": "Use the neural CLI card, then you can parse the live port!",
     "status": "backlog",
     "label": "documentation",
     "priority": "low"
@@ -428,7 +428,7 @@
   },
   {
     "id": "TASK-1907",
-    "title": "Hacking the circuit won't do anything, we need to back up the online DRAM system!",
+    "title": "Hacking the circuit won't do anything, we need to back up the live DRAM system!",
     "status": "todo",
     "label": "documentation",
     "priority": "high"
@@ -596,7 +596,7 @@
   },
   {
     "id": "TASK-3838",
-    "title": "I'll bypass the online TCP application, that should panel the AGP system!",
+    "title": "I'll bypass the live TCP application, that should panel the AGP system!",
     "status": "backlog",
     "label": "bug",
     "priority": "high"
@@ -687,7 +687,7 @@
   },
   {
     "id": "TASK-6906",
-    "title": "Try to back up the DRAM system, maybe it will reboot the online transmitter!",
+    "title": "Try to back up the DRAM system, maybe it will reboot the live transmitter!",
     "status": "done",
     "label": "feature",
     "priority": "high"

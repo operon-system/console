@@ -143,9 +143,9 @@ function formatToolSummary(
       ].join('\n');
     }
     case 'inspect_daemon_health': {
-      if (!parsed.online) {
+      if (!parsed.reachable) {
         return [
-          `### Local Daemon Offline (\`:${parsed.port ?? 8765}\`)`,
+          `### Local Daemon Unreachable (\`:${parsed.port ?? 8765}\`)`,
           parsed.error ? `Error: \`${String(parsed.error)}\`` : '',
           '',
           'Start your local Operon daemon to unlock browser isolation, tasks, and proxy probing:',

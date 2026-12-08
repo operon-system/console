@@ -32,7 +32,7 @@ const open = defineModel<boolean>('open', { default: false });
 
 const forceStop = ref(false);
 
-const hasRunning = computed(() => props.targets.some((t) => t.isOnline));
+const hasRunning = computed(() => props.targets.some((t) => t.isRunning));
 const isBatch = computed(() => props.targets.length > 1);
 
 watch(open, (isOpen) => {

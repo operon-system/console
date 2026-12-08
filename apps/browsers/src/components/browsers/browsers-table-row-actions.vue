@@ -43,17 +43,17 @@ const actionGroups = computed(() =>
     <template #leading>
       <Button
         size="xs"
-        :variant="profile.isOnline ? 'destructive' : 'outline'"
+        :variant="profile.isRunning ? 'destructive' : 'outline'"
         class="shadow-none"
         :disabled="mutating"
         @click="actions.onToggleRun(profile)"
       >
         <Spinner v-if="mutating" data-icon="inline-start" />
-        <Square v-else-if="profile.isOnline" data-icon="inline-start" />
+        <Square v-else-if="profile.isRunning" data-icon="inline-start" />
         <Play v-else data-icon="inline-start" />
         <span>
           {{
-            profile.isOnline
+            profile.isRunning
               ? $t('browsers.action_stop')
               : $t('browsers.action_run')
           }}

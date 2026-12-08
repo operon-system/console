@@ -38,22 +38,22 @@ function registerEnvironmentTelemetry(): void {
   const isPwa = window.matchMedia('(display-mode: standalone)').matches;
   setBugsinkTag('pwa', isPwa ? 'true' : 'false');
   setBugsinkTag('screen', `${window.innerWidth}x${window.innerHeight}`);
-  setBugsinkTag('online', navigator.onLine ? 'true' : 'false');
+  setBugsinkTag('networkConnected', navigator.onLine ? 'true' : 'false');
 
   const handleConnectivity = (
-    online: boolean,
+    connected: boolean,
     level: 'info' | 'warning',
     message: string,
   ) => {
-    setBugsinkTag('online', online ? 'true' : 'false');
+    setBugsinkTag('networkConnected', connected ? 'true' : 'false');
     addBreadcrumb({ category: 'network', level, message });
   };
 
   window.addEventListener('online', () =>
-    handleConnectivity(true, 'info', 'Browser connection restored (online)'),
+    handleConnectivity(true, 'info', 'Network connection restored'),
   );
   window.addEventListener('offline', () =>
-    handleConnectivity(false, 'warning', 'Browser connection lost (offline)'),
+    handleConnectivity(false, 'warning', 'Network connection lost'),
   );
 }
 

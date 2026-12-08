@@ -6,7 +6,7 @@ import { createOperonClient } from '@operon/sdk';
 
 import { useKernel } from './tokens';
 
-export type DaemonStatus = 'checking' | 'healthy' | 'offline';
+export type DaemonStatus = 'checking' | 'healthy' | 'unreachable';
 
 export type DaemonHealth = HealthResponse;
 
@@ -133,7 +133,7 @@ function createDaemonMonitor(
         return isHealthy.value;
       }
       health.value = null;
-      status.value = 'offline';
+      status.value = 'unreachable';
       lastError.value =
         error instanceof Error ? error.message : 'Local daemon unreachable';
       retryCount.value += 1;

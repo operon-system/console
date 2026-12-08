@@ -150,7 +150,7 @@ describe('openApi route and scalar view', () => {
     mounted.unmount();
   });
 
-  it('falls back to bundled /openapi.json when daemon is offline', async () => {
+  it('falls back to bundled /openapi.json when daemon is unreachable', async () => {
     const fallbackSpec = { info: { title: 'Bundled API' }, openapi: '3.1.0' };
     const fetchMock = vi.fn(async (input: string) => {
       if (input.startsWith('http://127.0.0.1:8765')) {

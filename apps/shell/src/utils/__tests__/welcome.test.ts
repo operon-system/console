@@ -76,7 +76,7 @@ describe('welcome daemon & redirect helpers', () => {
   it('skips welcome redirect for signed-in users or once dismissed/daemon-seen', () => {
     const base = {
       currentPath: '/chat',
-      daemonStatus: 'offline',
+      daemonStatus: 'unreachable',
       isDesktop: false,
       isSignedIn: false,
     };

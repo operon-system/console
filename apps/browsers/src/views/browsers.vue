@@ -151,7 +151,7 @@ const batchTotal = ref(0);
 const batchOpen = ref(false);
 
 const runningProfiles = computed(() =>
-  store.items.filter((item) => item.isOnline),
+  store.items.filter((item) => item.isRunning),
 );
 
 const installedDriverCount = computed(
@@ -470,7 +470,7 @@ async function runWithToast(
 
 async function handleToggleRun(profile: BrowserProfileRecord) {
   await runWithToast(async () => {
-    if (profile.isOnline) {
+    if (profile.isRunning) {
       await store.stopProfile(profile.id);
       return $t('browsers.browser_stopped_profile', {
         name: profile.name,
@@ -657,7 +657,7 @@ const fetchPage = createClientVxeFetcher<BrowserProfileRecord>({
     platform: (b) =>
       (b.fingerprintConfig?.osPlatform || 'windows').toLowerCase(),
     proxy: (b) => (b.proxy?.trim() ? 'proxied' : 'direct'),
-    status: (b) => (b.isOnline ? 'online' : 'offline'),
+    status: (b) => (b.isRunning ? 'running' : 'stopped'),
   },
   getSource: () => store.items,
   matchesKeyword: (b, q) =>
@@ -684,7 +684,7 @@ const fetchPage = createClientVxeFetcher<BrowserProfileRecord>({
     platform: (b) =>
       (b.fingerprintConfig?.osPlatform || 'windows').toLowerCase(),
     proxy: (b) => b.proxy?.trim() || '',
-    status: (b) => (b.isOnline ? 'online' : 'offline'),
+    status: (b) => (b.isRunning ? 'running' : 'stopped'),
     tags: (b) => b.tags.join(', '),
     timezone: (b) => b.timezone || '',
   },
@@ -930,7 +930,7 @@ function handleCellClick(
               </template>
 
               <template #status="{ row: profile }">
-                <Badge v-if="profile.isOnline" variant="success">
+                <Badge v-if="profile.isRunning" variant="success">
                   <CheckCircle2 />
                   {{ $t('browsers.running_badge') }}
                 </Badge>
@@ -944,7 +944,7 @@ function handleCellClick(
 
               <template #activity="{ row: profile }">
                 <div
-                  v-if="profile.isOnline"
+                  v-if="profile.isRunning"
                   :title="formatActivityDisplay(profile).title"
                   class="flex min-w-0 items-center gap-1.5"
                 >

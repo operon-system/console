@@ -293,7 +293,6 @@
   },
   "account": {
     "title": "Account",
-    "description": "Manage your Operon Cloud session and account details.",
     "localOperator": "Local Operator",
     "localSession": "Local Session",
     "signIn": "Sign In",

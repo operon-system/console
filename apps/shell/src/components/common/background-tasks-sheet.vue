@@ -211,7 +211,7 @@ async function handleKillBrowsers() {
                   {{
                     daemon.status.value === 'healthy'
                       ? $t('page.overview.daemonHealthy')
-                      : $t('page.overview.daemonOffline')
+                      : $t('page.overview.daemonUnreachable')
                   }}
                 </Badge>
               </div>

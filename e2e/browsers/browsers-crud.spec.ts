@@ -4,7 +4,7 @@ import { mockDaemon } from '../fixtures/daemon-mock';
 
 test.describe('Browser profile CRUD', () => {
   test('creates and deletes a browser profile via UI', async ({ page }) => {
-    await mockDaemon(page, { mode: 'online' });
+    await mockDaemon(page, { mode: 'reachable' });
 
     await page.goto('/browsers/index');
     await expect(page.getByText('Alpha Browser')).toBeVisible();

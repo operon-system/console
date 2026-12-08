@@ -123,7 +123,7 @@ watch(open, (isOpen) => {
 
 async function handleCheck() {
   if (!daemon.isHealthy.value) {
-    toast.error($t('page.tools.proxyCheck.daemonOffline'));
+    toast.error($t('page.tools.proxyCheck.daemonUnreachable'));
     return;
   }
   const entries = parseProxyLines(rawInput.value, defaultProtocol.value);

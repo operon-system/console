@@ -33,13 +33,13 @@ export function createOperonClientTools(kernel: KernelContext) {
       return {
         health,
         metrics,
-        online: health?.status === 'ok',
+        reachable: health?.status === 'ok',
         port: kernel.api.daemonPort,
       };
     } catch (error) {
       return {
         error: error instanceof Error ? error.message : String(error),
-        online: false,
+        reachable: false,
         port: kernel.api.daemonPort,
         startCommand: 'opn daemon start',
       };

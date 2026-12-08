@@ -46,10 +46,9 @@ const sampleBrowsers = [
     groupName: 'marketing',
     id: 'prf_1',
     isDefault: true,
-    isOnline: false,
+    isRunning: false,
     name: 'Marketing Profile',
     proxy: 'socks5://127.0.0.1:1080',
-    source: 'local',
     startupFlags: [],
     startupUrls: [],
     tags: ['sea'],
@@ -70,10 +69,9 @@ const sampleBrowsers = [
     groupName: 'qa',
     id: 'prf_2',
     isDefault: false,
-    isOnline: true,
+    isRunning: true,
     name: 'QA Running',
     proxy: null,
-    source: 'local',
     startupFlags: [],
     startupUrls: [],
     tags: ['vip'],
@@ -176,25 +174,25 @@ describe('useBrowsersStore', () => {
     );
   });
 
-  it('tracks live SSE status, patches online state in-place, and kills all sessions', async () => {
+  it('tracks live SSE status, patches running state in-place, and stops all sessions', async () => {
     const store = useBrowsersStore();
     await store.fetchBrowsers();
 
-    store.patchOnlineStateFromSse({
+    store.patchRunningStateFromSse({
       debuggingPort: 9222,
       id: 'prf_1',
       pid: 4242,
-      type: 'browser_online',
+      type: 'browser_running',
       wsUrl: 'ws://127.0.0.1:9222/devtools/browser/abc',
     });
 
-    const online = store.items.find((b) => b.id === 'prf_1');
-    expect(online?.isOnline).toBe(true);
-    expect(online?.pid).toBe(4242);
-    expect(online?.debuggingPort).toBe(9222);
+    const running = store.items.find((b) => b.id === 'prf_1');
+    expect(running?.isRunning).toBe(true);
+    expect(running?.pid).toBe(4242);
+    expect(running?.debuggingPort).toBe(9222);
 
-    store.patchOnlineStateFromSse({ all: true, type: 'browser_offline' });
-    expect(store.items.every((b) => !b.isOnline)).toBe(true);
+    store.patchRunningStateFromSse({ all: true, type: 'browser_stopped' });
+    expect(store.items.every((b) => !b.isRunning)).toBe(true);
 
     mockFetch.mockResolvedValueOnce({ message: 'killed', success: true });
     await store.killAllSessions();
@@ -222,7 +220,7 @@ describe('useBrowsersStore', () => {
 
     const offlineProfiles = [
       firstBrowser,
-      { ...firstBrowser, id: 'prf_3', isOnline: false },
+      { ...firstBrowser, id: 'prf_3', isRunning: false },
     ];
     mockFetch.mockResolvedValue([]);
     const launchRes = await store.batchLaunchSelected(offlineProfiles);
@@ -236,7 +234,7 @@ describe('useBrowsersStore', () => {
     mockFetch.mockClear();
     const runningProfiles = [
       secondBrowser,
-      { ...secondBrowser, id: 'prf_4', isOnline: true },
+      { ...secondBrowser, id: 'prf_4', isRunning: true },
     ];
     mockFetch.mockResolvedValue([]);
     const stopRes = await store.batchStopSelected(runningProfiles);
