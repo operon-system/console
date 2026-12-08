@@ -11,12 +11,7 @@ import {
 } from '@operon/common-ui';
 import { createKernelDaemonClient, useKernel } from '@operon/kernel';
 
-import {
-  AlertTriangle,
-  Cpu,
-  Lock,
-  RotateCcw,
-} from '@lucide/vue';
+import { AlertTriangle, Cpu, Lock, RotateCcw } from '@lucide/vue';
 
 import { $t } from '../../locales';
 
@@ -118,8 +113,11 @@ watch(
 
 const settingsSchema = computed<
   SchemaSheetDefinition<BrowsersSettings, Record<string, any>>
->(() =>
-  defineSchemaSheet<BrowsersSettings, Record<string, any>>({
+>(() => {
+  const beforeTabLabel = $t('browsers.settings_tab_before_run');
+  const afterTabLabel = $t('browsers.settings_tab_after_run');
+
+  return defineSchemaSheet<BrowsersSettings, Record<string, any>>({
     actions: [
       {
         closeOnSuccess: true,
@@ -138,9 +136,7 @@ const settingsSchema = computed<
       },
     ],
     badges: () => {
-      const list = [
-        { label: 'chromium', variant: 'secondary' as const },
-      ];
+      const list = [{ label: 'chromium', variant: 'secondary' as const }];
       if (activeDriverVersion.value) {
         list.push({
           label: `Driver v${activeDriverVersion.value}`,
@@ -149,7 +145,7 @@ const settingsSchema = computed<
       }
       return list;
     },
-    defaultTab: 'general',
+    defaultTab: 'before_run',
     description: () => $t('browsers.settings_desc'),
     formId: 'browser-settings-form',
     key: 'browsers:settings-form',
@@ -255,8 +251,8 @@ const settingsSchema = computed<
         id: 'status-panel',
         kind: 'slot',
         slotName: 'status-panel',
-        tab: 'general',
-        tabLabel: $t('browsers.settings_tab_general'),
+        tab: 'before_run',
+        tabLabel: beforeTabLabel,
       },
       {
         bordered: true,
@@ -294,46 +290,23 @@ const settingsSchema = computed<
             name: 'minFreeMemoryMb',
           },
           {
-            component: 'Select',
-            componentProps: {
-              options: [
-                {
-                  label: $t('browsers.settings_webrtc_proxy_shielded'),
-                  value: 'proxy_shielded',
-                },
-                {
-                  label: $t('browsers.settings_webrtc_disabled'),
-                  value: 'disabled',
-                },
-                {
-                  label: $t('browsers.settings_webrtc_default'),
-                  value: 'default',
-                },
-              ],
-            },
-            id: 'bs-webrtc-mode',
-            label: () => $t('browsers.settings_webrtc_mode'),
-            name: 'webrtcMode',
+            component: 'InputNumber',
+            id: 'bs-launch-stagger',
+            label: () => $t('browsers.settings_launch_stagger'),
+            name: 'launchStaggerMs',
           },
           {
-            component: 'SwitchCard',
-            componentProps: {
-              description: $t('browsers.settings_proxy_fail_closed_desc'),
-            },
-            label: () => $t('browsers.settings_proxy_fail_closed'),
-            name: 'proxyFailClosed',
-          },
-          {
-            colSpan: 2,
-            component: 'SwitchCard',
-            label: () => $t('browsers.settings_clear_cache_on_stop'),
-            name: 'autoClearCacheOnStop',
+            component: 'InputNumber',
+            id: 'bs-max-cpu',
+            label: () => $t('browsers.settings_max_cpu'),
+            name: 'maxCpuPercent',
           },
         ],
-        id: 'general-core',
+        id: 'before-limits',
         kind: 'form',
-        tab: 'general',
-        tabLabel: $t('browsers.settings_tab_general'),
+        tab: 'before_run',
+        tabLabel: beforeTabLabel,
+        title: $t('browsers.settings_cat_limits'),
       },
       {
         bordered: true,
@@ -380,106 +353,11 @@ const settingsSchema = computed<
             visibleWhen: ({ form }) => Boolean(form.gridEnabled),
           },
         ],
-        id: 'general-grid',
+        id: 'before-grid',
         kind: 'form',
-        tab: 'general',
-        tabLabel: $t('browsers.settings_tab_general'),
+        tab: 'before_run',
+        tabLabel: beforeTabLabel,
         title: $t('browsers.settings_section_grid'),
-      },
-      {
-        bordered: true,
-        columns: 2,
-        fields: [
-          {
-            colSpan: 2,
-            component: 'Input',
-            id: 'bs-user-agent',
-            label: () => $t('browsers.settings_user_agent'),
-            name: 'userAgent',
-            placeholder: $t('browsers.settings_user_agent_ph'),
-          },
-          {
-            colSpan: 2,
-            component: 'Input',
-            id: 'bs-extra-flags',
-            label: () => $t('browsers.settings_extra_flags'),
-            name: 'extraFlags',
-            placeholder: $t('browsers.settings_extra_flags_ph'),
-          },
-          {
-            component: 'InputNumber',
-            description: () =>
-              $t('browsers.settings_cpu_threads_hint', {
-                recommended: recommendedThreads.value,
-              }),
-            id: 'bs-cpu-threads',
-            label: () => $t('browsers.settings_cpu_threads'),
-            name: 'cpuThreads',
-            testId: 'browser-settings-cpu-threads',
-          },
-          {
-            component: 'InputNumber',
-            id: 'bs-max-cpu',
-            label: () => $t('browsers.settings_max_cpu'),
-            name: 'maxCpuPercent',
-          },
-          {
-            component: 'InputNumber',
-            id: 'bs-launch-stagger',
-            label: () => $t('browsers.settings_launch_stagger'),
-            name: 'launchStaggerMs',
-          },
-          {
-            component: 'InputNumber',
-            id: 'bs-js-heap',
-            label: () => $t('browsers.settings_js_heap'),
-            name: 'jsHeapLimitMb',
-          },
-          {
-            component: 'InputNumber',
-            id: 'bs-disk-cache',
-            label: () => $t('browsers.settings_disk_cache_mb'),
-            name: 'diskCacheSizeMb',
-          },
-          {
-            component: 'InputNumber',
-            id: 'bs-proxy-timeout',
-            label: () => $t('browsers.settings_proxy_timeout'),
-            name: 'proxyProbeTimeoutSecs',
-          },
-          {
-            colSpan: 2,
-            component: 'Input',
-            id: 'bs-bypass-list',
-            label: () => $t('browsers.settings_bypass_list'),
-            name: 'bypassList',
-            placeholder: $t('browsers.settings_bypass_list_ph'),
-          },
-          {
-            component: 'SwitchCard',
-            label: () => $t('browsers.settings_mute_audio'),
-            name: 'muteAudio',
-          },
-          {
-            component: 'SwitchCard',
-            label: () => $t('browsers.settings_disable_dev_shm'),
-            name: 'disableDevShmUsage',
-          },
-          {
-            component: 'SwitchCard',
-            label: () => $t('browsers.settings_block_images'),
-            name: 'blockImages',
-          },
-          {
-            component: 'SwitchCard',
-            label: () => $t('browsers.settings_disable_gpu'),
-            name: 'disableGpu',
-          },
-        ],
-        id: 'adv-engine',
-        kind: 'form',
-        tab: 'advanced',
-        tabLabel: $t('browsers.settings_tab_advanced'),
       },
       {
         bordered: true,
@@ -523,10 +401,140 @@ const settingsSchema = computed<
             name: 'autoRecycleSlots',
           },
           {
+            colSpan: 2,
             component: 'SwitchCard',
             label: () => $t('browsers.settings_enforce_bounds'),
             name: 'enforceCdpBounds',
           },
+        ],
+        id: 'before-grid-fine',
+        kind: 'form',
+        tab: 'before_run',
+        tabLabel: beforeTabLabel,
+        title: $t('browsers.settings_cat_grid_fine'),
+        visibleWhen: ({ form }) => Boolean(form.gridEnabled),
+      },
+      {
+        bordered: true,
+        columns: 2,
+        fields: [
+          {
+            component: 'Select',
+            componentProps: {
+              options: [
+                {
+                  label: $t('browsers.settings_webrtc_proxy_shielded'),
+                  value: 'proxy_shielded',
+                },
+                {
+                  label: $t('browsers.settings_webrtc_disabled'),
+                  value: 'disabled',
+                },
+                {
+                  label: $t('browsers.settings_webrtc_default'),
+                  value: 'default',
+                },
+              ],
+            },
+            id: 'bs-webrtc-mode',
+            label: () => $t('browsers.settings_webrtc_mode'),
+            name: 'webrtcMode',
+          },
+          {
+            component: 'SwitchCard',
+            componentProps: {
+              description: $t('browsers.settings_proxy_fail_closed_desc'),
+            },
+            label: () => $t('browsers.settings_proxy_fail_closed'),
+            name: 'proxyFailClosed',
+          },
+          {
+            component: 'InputNumber',
+            description: () =>
+              $t('browsers.settings_cpu_threads_hint', {
+                recommended: recommendedThreads.value,
+              }),
+            id: 'bs-cpu-threads',
+            label: () => $t('browsers.settings_cpu_threads'),
+            name: 'cpuThreads',
+            testId: 'browser-settings-cpu-threads',
+          },
+          {
+            component: 'InputNumber',
+            id: 'bs-js-heap',
+            label: () => $t('browsers.settings_js_heap'),
+            name: 'jsHeapLimitMb',
+          },
+          {
+            colSpan: 2,
+            component: 'Input',
+            id: 'bs-user-agent',
+            label: () => $t('browsers.settings_user_agent'),
+            name: 'userAgent',
+            placeholder: $t('browsers.settings_user_agent_ph'),
+          },
+          {
+            colSpan: 2,
+            component: 'Input',
+            id: 'bs-extra-flags',
+            label: () => $t('browsers.settings_extra_flags'),
+            name: 'extraFlags',
+            placeholder: $t('browsers.settings_extra_flags_ph'),
+          },
+          {
+            colSpan: 2,
+            component: 'Input',
+            id: 'bs-bypass-list',
+            label: () => $t('browsers.settings_bypass_list'),
+            name: 'bypassList',
+            placeholder: $t('browsers.settings_bypass_list_ph'),
+          },
+          {
+            component: 'InputNumber',
+            id: 'bs-disk-cache',
+            label: () => $t('browsers.settings_disk_cache_mb'),
+            name: 'diskCacheSizeMb',
+          },
+          {
+            component: 'SwitchCard',
+            label: () => $t('browsers.settings_mute_audio'),
+            name: 'muteAudio',
+          },
+          {
+            component: 'SwitchCard',
+            label: () => $t('browsers.settings_disable_dev_shm'),
+            name: 'disableDevShmUsage',
+          },
+          {
+            component: 'SwitchCard',
+            label: () => $t('browsers.settings_block_images'),
+            name: 'blockImages',
+          },
+          {
+            colSpan: 2,
+            component: 'SwitchCard',
+            label: () => $t('browsers.settings_disable_gpu'),
+            name: 'disableGpu',
+          },
+        ],
+        id: 'before-network-perf',
+        kind: 'form',
+        tab: 'before_run',
+        tabLabel: beforeTabLabel,
+        title: $t('browsers.settings_cat_network_perf'),
+      },
+      {
+        fields: [],
+        id: 'threads-warning',
+        kind: 'slot',
+        slotName: 'threads-warning',
+        tab: 'before_run',
+        tabLabel: beforeTabLabel,
+      },
+      {
+        bordered: true,
+        columns: 2,
+        fields: [
           {
             component: 'InputNumber',
             id: 'bs-launch-timeout',
@@ -535,42 +543,61 @@ const settingsSchema = computed<
           },
           {
             component: 'InputNumber',
+            id: 'bs-idle-timeout',
+            label: () => $t('browsers.settings_idle_timeout'),
+            name: 'idleSessionTimeoutSecs',
+          },
+          {
+            colSpan: 2,
+            component: 'InputNumber',
+            id: 'bs-proxy-timeout',
+            label: () => $t('browsers.settings_proxy_timeout'),
+            name: 'proxyProbeTimeoutSecs',
+          },
+        ],
+        id: 'after-timeouts',
+        kind: 'form',
+        tab: 'after_run',
+        tabLabel: afterTabLabel,
+        title: $t('browsers.settings_cat_timeouts'),
+      },
+      {
+        bordered: true,
+        columns: 1,
+        fields: [
+          {
+            component: 'InputNumber',
             id: 'bs-shutdown-timeout',
             label: () => $t('browsers.settings_shutdown_timeout'),
             name: 'gracefulShutdownTimeoutSecs',
           },
           {
-            component: 'InputNumber',
-            id: 'bs-idle-timeout',
-            label: () => $t('browsers.settings_idle_timeout'),
-            name: 'idleSessionTimeoutSecs',
+            component: 'SwitchCard',
+            label: () => $t('browsers.settings_clear_cache_on_stop'),
+            name: 'autoClearCacheOnStop',
           },
         ],
-        id: 'adv-grid-lifecycle',
+        id: 'after-cleanup',
         kind: 'form',
-        tab: 'advanced',
-        tabLabel: $t('browsers.settings_tab_advanced'),
-        title: $t('browsers.settings_section_lifecycle'),
-      },
-      {
-        fields: [],
-        id: 'threads-warning',
-        kind: 'slot',
-        slotName: 'threads-warning',
-        tab: 'advanced',
-        tabLabel: $t('browsers.settings_tab_advanced'),
+        tab: 'after_run',
+        tabLabel: afterTabLabel,
+        title: $t('browsers.settings_cat_cleanup'),
       },
     ],
     testId: 'browser-settings-sheet',
     title: () => $t('browsers.settings_title'),
     toInitialValues: (record) => ({
-      autoClearCacheOnStop: Boolean(record?.lifecycle.autoClearCacheOnStop ?? true),
+      autoClearCacheOnStop: Boolean(
+        record?.lifecycle.autoClearCacheOnStop ?? true,
+      ),
       autoRecycleSlots: Boolean(record?.grid.behavior.autoRecycleSlots ?? true),
       blockImages: Boolean(record?.optimization.blockImages),
       bypassList: record?.network.bypassList ?? '',
       columns: String(record?.grid.matrix.columns ?? 3),
       cpuThreads: String(record?.resources.cpuThreads ?? 0),
-      disableDevShmUsage: Boolean(record?.optimization.disableDevShmUsage ?? true),
+      disableDevShmUsage: Boolean(
+        record?.optimization.disableDevShmUsage ?? true,
+      ),
       disableGpu: Boolean(record?.optimization.disableGpu),
       diskCacheSizeMb: String(record?.optimization.diskCacheSizeMb ?? 0),
       enforceCdpBounds: Boolean(record?.grid.behavior.enforceCdpBounds ?? true),
@@ -587,7 +614,9 @@ const settingsSchema = computed<
       launchStaggerMs: String(record?.resources.launchStaggerMs ?? 500),
       launchTimeoutSecs: String(record?.lifecycle.launchTimeoutSecs ?? 30),
       margin: String(record?.grid.display.margin ?? 8),
-      maxConcurrentSessions: String(record?.resources.maxConcurrentSessions ?? 0),
+      maxConcurrentSessions: String(
+        record?.resources.maxConcurrentSessions ?? 0,
+      ),
       maxCpuPercent: String(record?.resources.maxCpuPercent ?? 90),
       minFreeMemoryMb: String(record?.resources.minFreeMemoryMb ?? 1024),
       monitorIndex: String(record?.grid.display.monitorIndex ?? 0),
@@ -606,8 +635,8 @@ const settingsSchema = computed<
       webrtcMode: record?.network.webrtcMode || 'proxy_shielded',
     }),
     widthClass: 'sm:max-w-[540px]',
-  }),
-);
+  });
+});
 </script>
 
 <template>

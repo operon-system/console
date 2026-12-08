@@ -178,6 +178,15 @@ describe('browserSettingsSheet', () => {
     );
     expect(sheetEl?.textContent).toContain('chromium');
     expect(sheetEl?.textContent).toContain('Driver v148.0');
+    const tabLabels = [...document.querySelectorAll('[role="tab"]')].map((el) =>
+      el.textContent?.trim(),
+    );
+    expect(tabLabels.some((t) => t?.toLowerCase().includes('before'))).toBe(
+      true,
+    );
+    expect(tabLabels.some((t) => t?.toLowerCase().includes('after'))).toBe(
+      true,
+    );
     expect(
       document.querySelector('[data-testid="browser-settings-engine-type"]'),
     ).toBeNull();
