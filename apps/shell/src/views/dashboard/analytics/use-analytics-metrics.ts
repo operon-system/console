@@ -14,7 +14,7 @@ const INITIAL_ANALYTICS_DATA: RealAnalyticsData = {
   daemon: { loopbackPort: 8765, status: 'ready' },
   plugins: { coreCount: 0, items: [], moduleCount: 0, total: 0 },
   system: {
-    edgeProvider: 'Cloudflare Pages',
+    edgeProvider: 'Local Loopback Daemon',
     latencyMs: 20,
     status: 'healthy',
   },

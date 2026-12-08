@@ -15,7 +15,6 @@ import {
   Globe,
   Layers,
   ListTodo,
-  LogIn,
   ShieldCheck,
 } from '@lucide/vue';
 
@@ -80,11 +79,6 @@ function openConsole() {
   clearWelcomeRedirect();
   void router.replace(target);
 }
-
-function openSignIn() {
-  setShowWelcomeOnStartup(false);
-  void router.push('/auth/login');
-}
 </script>
 
 <template>
@@ -117,10 +111,10 @@ function openSignIn() {
           size="sm"
           variant="outline"
           class="h-8 shadow-none"
-          @click="openSignIn"
+          @click="openConsole"
         >
-          <LogIn data-icon="inline-start" />
-          <span>{{ $t('page.welcome.signIn') }}</span>
+          <span>{{ $t('page.welcome.openConsole') }}</span>
+          <ArrowRight data-icon="inline-end" />
         </Button>
       </div>
     </header>
@@ -149,25 +143,14 @@ function openSignIn() {
         </p>
 
         <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Button v-if="isSignedIn" size="lg" @click="openConsole">
-            <span>{{ $t('page.welcome.continueToConsole') }}</span>
+          <Button size="lg" @click="openConsole">
+            <span>{{
+              isSignedIn
+                ? $t('page.welcome.continueToConsole')
+                : $t('page.welcome.openConsole')
+            }}</span>
             <ArrowRight data-icon="inline-end" />
           </Button>
-          <template v-else>
-            <Button size="lg" @click="openSignIn">
-              <LogIn data-icon="inline-start" />
-              <span>{{ $t('page.welcome.signIn') }}</span>
-            </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              class="shadow-none"
-              @click="openConsole"
-            >
-              <span>{{ $t('page.welcome.openConsole') }}</span>
-              <ArrowRight data-icon="inline-end" />
-            </Button>
-          </template>
         </div>
       </section>
 

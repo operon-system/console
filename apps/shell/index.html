@@ -6,7 +6,7 @@
     <meta name="renderer" content="webkit" />
     <meta
       name="description"
-      content="- Unified Management & Operations Console (console.operon.com)"
+      content="Operon Local Management & Operations Console"
     />
     <meta
       name="keywords"
@@ -30,34 +30,7 @@
       content="black-translucent"
     />
     <meta name="apple-mobile-web-app-title" content="Admin" />
-    <!-- Google tag (gtag.js) - only active in production to prevent tracking & storage blocking in dev -->
     <script>
-      (function () {
-        if (
-          location.hostname !== 'localhost' &&
-          location.hostname !== '127.0.0.1' &&
-          location.hostname !== 'tauri.localhost' &&
-          !location.hostname.endsWith('.localhost') &&
-          !location.hostname.endsWith('.local')
-        ) {
-          var s = document.createElement('script');
-          s.async = true;
-          s.src = 'https://www.googletagmanager.com/gtag/js?id=G-HM8RJDZ15Q';
-          document.head.appendChild(s);
-          window.dataLayer = window.dataLayer || [];
-          function gtag() {
-            dataLayer.push(arguments);
-          }
-          window.gtag = gtag;
-          gtag('js', new Date());
-          gtag('config', 'G-HM8RJDZ15Q');
-        } else {
-          // No-op mock for dev environment to avoid undefined reference errors
-          window.dataLayer = window.dataLayer || [];
-          window.gtag = function () {};
-        }
-      })();
-
       // Global shortcut handler for DevTools (F12 or Ctrl+Shift+I) in Tauri desktop
       window.addEventListener('keydown', function (e) {
         if (

@@ -33,7 +33,7 @@ export const CHAT_MODELS: ChatModelOption[] = [
     description: 'TanStack AI SSE gateway endpoint (AG-UI stream)',
     id: 'sse-gateway',
     model: 'ag-ui-stream',
-    name: 'Cloud / BFF SSE Gateway',
+    name: 'Local / Custom SSE Gateway',
     provider: 'sse-gateway',
     providerLogo: 'anthropic',
   },

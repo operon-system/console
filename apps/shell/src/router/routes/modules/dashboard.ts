@@ -11,6 +11,7 @@ const routes: RouteRecordRaw[] = [
     alias: '/dashboard/worker-nodes',
     component: () => import('#/views/dashboard/worker-nodes/index.vue'),
     meta: {
+      hideInMenu: true,
       icon: 'lucide:table',
       order: 28,
       platform: 'all',

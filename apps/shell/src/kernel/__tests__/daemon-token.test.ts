@@ -5,6 +5,7 @@ import {
   clearStoredWebDaemonToken,
   daemonAuthRequired,
   getDaemonToken,
+  refreshDaemonToken,
   setDaemonAuthRequired,
   setWebDaemonToken,
 } from '../daemon-token';
@@ -85,5 +86,30 @@ describe('web daemon token pairing & localDaemonFetch 401 handling', () => {
       ok: true,
     });
     expect(daemonAuthRequired.value).toBe(false);
+  });
+
+  it('deduplicates concurrent refreshDaemonToken calls into one in-flight read', async () => {
+    window.history.replaceState(null, '', '/actions/runs');
+    let readCount = 0;
+    const tauriInvoke = vi.fn(async () => {
+      readCount += 1;
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      return 'tauri-shared-token';
+    });
+    (window as any).__TAURI_INTERNALS__ = { invoke: tauriInvoke };
+
+    try {
+      const [t1, t2, t3] = await Promise.all([
+        refreshDaemonToken(),
+        refreshDaemonToken(),
+        refreshDaemonToken(),
+      ]);
+      expect(t1).toBe('tauri-shared-token');
+      expect(t2).toBe('tauri-shared-token');
+      expect(t3).toBe('tauri-shared-token');
+      expect(readCount).toBe(1);
+    } finally {
+      delete (window as any).__TAURI_INTERNALS__;
+    }
   });
 });

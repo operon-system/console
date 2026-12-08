@@ -1,28 +1,17 @@
-import * as Sentry from '@sentry/vue';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   addNetworkBreadcrumb,
   captureError,
   captureMessage,
+  getLocalBreadcrumbs,
   initBugsink,
   isBugsinkReady,
+  isTelemetryDisabled,
   sanitizeUrl,
 } from '../bugsink';
 
-vi.mock('@sentry/vue', () => {
-  return {
-    addBreadcrumb: vi.fn(),
-    browserTracingIntegration: vi.fn(() => ({ name: 'BrowserTracing' })),
-    captureException: vi.fn(),
-    captureMessage: vi.fn(),
-    init: vi.fn(),
-    setTag: vi.fn(),
-    setUser: vi.fn(),
-  };
-});
-
-describe('bugsink telemetry utility', () => {
+describe('local error diagnostics utility (offline-first)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -30,7 +19,7 @@ describe('bugsink telemetry utility', () => {
   describe('sanitizeUrl', () => {
     it('redacts sensitive query parameters', () => {
       const url =
-        'https://operon.com/api/v1/auth?access_token=secret123&refresh_token=refresh456&role=admin';
+        'http://127.0.0.1:8765/api/v1/auth?access_token=secret123&refresh_token=refresh456&role=admin';
       const sanitized = sanitizeUrl(url);
       expect(sanitized).toContain('access_token=%5BREDACTED%5D');
       expect(sanitized).toContain('refresh_token=%5BREDACTED%5D');
@@ -53,7 +42,8 @@ describe('bugsink telemetry utility', () => {
   });
 
   describe('addNetworkBreadcrumb', () => {
-    it('creates breadcrumb with sanitized url and uppercase method', () => {
+    it('records sanitized local breadcrumb with uppercase method', () => {
+      const before = getLocalBreadcrumbs().length;
       addNetworkBreadcrumb({
         durationMs: 42,
         method: 'get',
@@ -61,19 +51,19 @@ describe('bugsink telemetry utility', () => {
         url: '/api/v1/workspaces?key=secret_value&limit=10',
       });
 
-      expect(Sentry.addBreadcrumb).toHaveBeenCalledWith(
-        expect.objectContaining({
-          category: 'http',
-          data: expect.objectContaining({
-            duration_ms: 42,
-            method: 'GET',
-            status_code: 200,
-            url: expect.stringContaining('key=%5BREDACTED%5D'),
-          }),
-          level: 'info',
-          type: 'http',
-        }),
-      );
+      const last = getLocalBreadcrumbs().at(-1);
+      expect(getLocalBreadcrumbs().length).toBeGreaterThanOrEqual(before);
+      expect(last).toMatchObject({
+        category: 'http',
+        data: {
+          duration_ms: 42,
+          method: 'GET',
+          status_code: 200,
+          url: expect.stringContaining('key=%5BREDACTED%5D'),
+        },
+        level: 'info',
+        type: 'http',
+      });
     });
 
     it('sets level to warning for 4xx and 5xx statuses', () => {
@@ -81,66 +71,33 @@ describe('bugsink telemetry utility', () => {
         durationMs: 120,
         method: 'post',
         status: 500,
-        url: '/api/v1/checkout',
+        url: '/api/v1/browsers',
       });
 
-      expect(Sentry.addBreadcrumb).toHaveBeenCalledWith(
-        expect.objectContaining({
-          level: 'warning',
-        }),
-      );
+      expect(getLocalBreadcrumbs().at(-1)?.level).toBe('warning');
     });
   });
 
-  describe('captureError deduplication and early buffering', () => {
-    it('deduplicates identical Error instances', () => {
+  describe('offline telemetry guarantees', () => {
+    it('keeps external telemetry disabled and deduplicates Error instances', () => {
+      expect(isTelemetryDisabled({ enabled: true })).toBe(true);
+
       const dummyApp = { config: {}, use: vi.fn() } as any;
-      initBugsink(dummyApp, undefined, {
-        dsn: 'https://operon@test-relay.example.com/1',
-      });
+      initBugsink(dummyApp);
+      expect(isBugsinkReady()).toBe(true);
 
       const err = new Error('Test unique error');
+      const countBefore = getLocalBreadcrumbs().length;
       captureError(err, { test: 1 });
       captureError(err, { test: 2 });
-
-      expect(Sentry.captureException).toHaveBeenCalledTimes(1);
-    });
-
-    it('captures informational message', () => {
-      const dummyApp = { config: {}, use: vi.fn() } as any;
-      initBugsink(dummyApp, undefined, {
-        dsn: 'https://operon@test-relay.example.com/1',
-      });
+      expect(getLocalBreadcrumbs().length).toBe(countBefore + 1);
 
       captureMessage('Notice message', 'warning', { foo: 'bar' });
-      expect(Sentry.captureMessage).toHaveBeenCalledWith('Notice message', {
-        extra: { foo: 'bar' },
+      expect(getLocalBreadcrumbs().at(-1)).toMatchObject({
+        data: { foo: 'bar' },
         level: 'warning',
+        message: 'Notice message',
       });
-    });
-  });
-
-  describe('initBugsink', () => {
-    it('initializes Sentry when DSN is provided', () => {
-      const dummyApp = { config: {}, use: vi.fn() } as any;
-      const testDsn = 'https://operon@test-error-relay.example.com/1';
-      initBugsink(dummyApp, undefined, { dsn: testDsn });
-
-      expect(Sentry.init).toHaveBeenCalledWith(
-        expect.objectContaining({
-          app: dummyApp,
-          dsn: testDsn,
-          sampleRate: 1,
-        }),
-      );
-      expect(isBugsinkReady()).toBe(true);
-    });
-
-    it('does not initialize Sentry when explicitly disabled', () => {
-      const dummyApp = { config: {}, use: vi.fn() } as any;
-      initBugsink(dummyApp, undefined, { enabled: false });
-
-      expect(Sentry.init).not.toHaveBeenCalled();
     });
   });
 });

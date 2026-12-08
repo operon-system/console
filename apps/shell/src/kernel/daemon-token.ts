@@ -160,12 +160,16 @@ async function fetchBridgeToken(): Promise<string | undefined> {
 }
 
 export async function refreshDaemonToken(): Promise<string | undefined> {
+  if (inflightRead) return inflightRead;
   cachedToken = null;
   inflightRead = (async () => {
-    const resolved = await fetchBridgeToken();
-    if (resolved) cachedToken = resolved;
-    inflightRead = null;
-    return resolved;
+    try {
+      const resolved = await fetchBridgeToken();
+      if (resolved) cachedToken = resolved;
+      return resolved;
+    } finally {
+      inflightRead = null;
+    }
   })();
   return inflightRead;
 }

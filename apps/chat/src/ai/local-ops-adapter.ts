@@ -366,7 +366,7 @@ function resolveOpsIntent(prompt: string): ResolvedIntent {
   return {
     helpText: [
       '### Operon Command Copilot',
-      'I can inspect and orchestrate your **Local Execution Plane** (`127.0.0.1:8765`) and **Cloud Workspace** directly inside this thread:',
+      'I can inspect and run your **Local Execution Plane** (`127.0.0.1:8765`) and **Local Workspaces** directly inside this thread:',
       '',
       '- `/daemon` — Check daemon health, version, CPU/RAM & active runners',
       '- `/browsers` — List anti-detect browser profiles & launch sessions',

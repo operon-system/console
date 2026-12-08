@@ -11,8 +11,7 @@ export const OPERON_DOC_URL = 'https://github.com/operon/console#readme';
 /**
  * @zh_CN Operon Logo
  */
-export const OPERON_LOGO_URL =
-  'https://unpkg.com/@vbenjs/static-source@0.1.7/source/logo-v1.webp';
+export const OPERON_LOGO_URL = '/logo.svg';
 
 /**
  * Homepage URL

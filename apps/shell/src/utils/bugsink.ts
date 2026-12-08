@@ -1,8 +1,6 @@
 import type { App, ComponentPublicInstance } from 'vue';
 import type { Router } from 'vue-router';
 
-import * as Sentry from '@sentry/vue';
-
 export interface BugsinkConfig {
   dsn?: string;
   enabled?: boolean;
@@ -10,40 +8,34 @@ export interface BugsinkConfig {
   release?: string;
 }
 
-/**
- * Default Bugsink DSN resolved strictly from environment
- */
-export const DEFAULT_BUGSINK_DSN =
-  (import.meta.env.VITE_BUGSINK_DSN as string) || '';
+export type SeverityLevel = 'debug' | 'error' | 'fatal' | 'info' | 'warning';
 
-const capturedErrors = new WeakSet<object>();
-
-interface BufferedEvent {
-  context?: Record<string, any>;
-  error?: unknown;
-  level?: Sentry.SeverityLevel;
+export interface LocalBreadcrumb {
+  category?: string;
+  data?: Record<string, any>;
+  level?: SeverityLevel;
   message?: string;
-  type: 'error' | 'message';
+  type?: string;
 }
+
+export const DEFAULT_BUGSINK_DSN = '';
+
+const MAX_BREADCRUMBS = 50;
+const capturedErrors = new WeakSet<object>();
+const localBreadcrumbs: LocalBreadcrumb[] = [];
 
 let isInitialized = false;
 let earlyInterceptionSetup = false;
-const earlyBuffer: BufferedEvent[] = [];
 
 /**
- * Check whether Bugsink / Sentry error tracking is disabled for current environment
+ * External telemetry is always disabled in offline-first Operon builds.
  */
-export function isTelemetryDisabled(customConfig?: BugsinkConfig): boolean {
-  if (customConfig?.enabled === false) return true;
-  if (customConfig?.enabled === true) return false;
-  if (import.meta.env.VITE_BUGSINK_ENABLED === 'false') return true;
-  if (import.meta.env.VITE_BUGSINK_ENABLED === 'true') return false;
-  // Automatically disable in development environment
-  return Boolean(import.meta.env.DEV && import.meta.env.MODE === 'development');
+export function isTelemetryDisabled(_customConfig?: BugsinkConfig): boolean {
+  return true;
 }
 
 /**
- * Check if Bugsink/Sentry has finished initializing
+ * Check if local error handler setup has completed.
  */
 export function isBugsinkReady(): boolean {
   return isInitialized;
@@ -52,12 +44,6 @@ export function isBugsinkReady(): boolean {
 /**
  * Guarantee Vue-level errors (render / setup / watcher / i18n throws) are never
  * swallowed silently.
- *
- * Telemetry is intentionally disabled in some environments (e.g. development), and a
- * dropped render error previously produced a blank page with **no** console output and
- * **no** Sentry event — indistinguishable from an empty component. This handler always
- * surfaces the error in the console and forwards it to telemetry when available,
- * chaining any previously installed handler so events are never emitted twice.
  */
 export function installVueErrorHandler(app: App) {
   const previous = app.config.errorHandler;
@@ -70,15 +56,12 @@ export function installVueErrorHandler(app: App) {
     const component =
       (instance?.$options as undefined | { name?: string })?.name ?? 'unknown';
 
-    // Forward first: an installed integration (e.g. @sentry/vue) keeps ownership of
-    // the event, so we only capture ourselves when nothing else handles it.
     if (previous) {
       previous(err, instance, info);
-    } else if (isBugsinkReady()) {
+    } else {
       captureError(err, { component, vue_info: String(info) });
     }
 
-    // Always visible in the console — a swallowed render error must never be silent.
     console.error(`[vue-error] ${info} (component: ${component})`, err);
   };
 }
@@ -120,32 +103,25 @@ export function sanitizeUrl(rawUrl: string): string {
 }
 
 /**
- * Early error interception setup before Vue or Sentry boots
+ * Early local error interception setup before Vue boots.
  */
 export function initEarlyErrorInterception() {
   if (typeof window === 'undefined' || earlyInterceptionSetup) {
     return;
   }
-  if (isTelemetryDisabled()) {
-    return;
-  }
   earlyInterceptionSetup = true;
 
-  // 1. Unhandled Promise Rejections
   window.addEventListener('unhandledrejection', (event) => {
     try {
       const reason =
         event.reason ||
         new Error(`Unhandled rejection: ${String(event.reason)}`);
-      captureError(reason, {
-        phase: 'unhandled_promise_rejection',
-      });
+      captureError(reason, { phase: 'unhandled_promise_rejection' });
     } catch {
       // Fail-safe
     }
   });
 
-  // 2. Global Script Runtime and Sub-Resource Loading Errors (capture phase)
   window.addEventListener(
     'error',
     (event) => {
@@ -158,7 +134,6 @@ export function initEarlyErrorInterception() {
             phase: 'window_global_error',
           });
         } else if (event.target && event.target !== window) {
-          // Sub-resource loading failure (e.g. 404 for img, script, link)
           const target = event.target as HTMLElement;
           const tagName = target.tagName?.toLowerCase();
           const sourceUrl = (target as any).src || (target as any).href;
@@ -178,207 +153,95 @@ export function initEarlyErrorInterception() {
   );
 }
 
-function redactSentryEvent(event: Sentry.ErrorEvent): Sentry.ErrorEvent {
-  event.tags = {
-    ...event.tags,
-    app: 'operon-admin',
-  };
-
-  if (event.request?.url) {
-    event.request.url = sanitizeUrl(event.request.url);
-  }
-
-  if (event.breadcrumbs) {
-    for (const b of event.breadcrumbs) {
-      if (b.data?.url && typeof b.data.url === 'string') {
-        b.data.url = sanitizeUrl(b.data.url);
-      }
-    }
-  }
-
-  return event;
-}
-
-function dispatchTelemetryEvent(item: BufferedEvent): void {
-  if (item.type === 'error' && item.error !== undefined) {
-    Sentry.captureException(item.error, { extra: item.context });
-  } else if (item.type === 'message' && item.message) {
-    Sentry.captureMessage(item.message, {
-      extra: item.context,
-      level: item.level,
-    });
-  }
-}
-
-function flushEarlyBuffer(): void {
-  while (earlyBuffer.length > 0) {
-    const item = earlyBuffer.shift();
-    if (!item) break;
-    try {
-      dispatchTelemetryEvent(item);
-    } catch {
-      // Fail-safe
-    }
-  }
-}
-
 /**
- * Initialize Bugsink (Sentry-compatible) error logging for Vue 3 application
+ * Initialize local-only Vue 3 error logging (no external network transmission).
  */
 export function initBugsink(
   app: App,
   router?: Router,
-  customConfig?: BugsinkConfig,
+  _customConfig?: BugsinkConfig,
 ) {
-  // Install the Vue error handler BEFORE any early return: even with telemetry
-  // disabled we must never swallow render errors silently.
   installVueErrorHandler(app);
+  isInitialized = true;
 
-  if (isTelemetryDisabled(customConfig)) {
-    return;
-  }
-
-  const dsn =
-    customConfig?.dsn ||
-    import.meta.env.VITE_BUGSINK_DSN ||
-    DEFAULT_BUGSINK_DSN;
-
-  if (!dsn) {
-    return;
-  }
-
-  const environment =
-    customConfig?.environment ||
-    import.meta.env.MODE ||
-    (import.meta.env.PROD ? 'production' : 'development');
-
-  const release =
-    customConfig?.release || import.meta.env.VITE_APP_VERSION || '5.8.0';
-
-  try {
-    Sentry.init({
-      app,
-      dsn,
-      environment,
-      release,
-      integrations: (defaultIntegrations) => {
-        return router
-          ? [
-              ...defaultIntegrations,
-              Sentry.browserTracingIntegration({ router }),
-            ]
-          : defaultIntegrations;
-      },
-      // 100% of errors are captured
-      sampleRate: 1,
-      // Sample 20% of transactions in production to conserve bandwidth, 100% in development
-      tracesSampleRate: import.meta.env.PROD ? 0.2 : 1,
-      // Filter out non-actionable or transient browser exceptions
-      ignoreErrors: [
-        'ResizeObserver loop limit exceeded',
-        'ResizeObserver loop completed with undelivered notifications',
-        'Network request failed',
-        'AbortError',
-        'Failed to fetch dynamically imported module',
-      ],
-      beforeSend(event) {
-        return redactSentryEvent(event);
-      },
-    });
-
-    isInitialized = true;
-    flushEarlyBuffer();
-
-    if (router) {
-      router.onError((error, to, from) => {
-        captureError(error, {
-          from: from?.fullPath,
-          phase: 'router_navigation',
-          to: to?.fullPath,
-        });
+  if (router) {
+    router.onError((error, to, from) => {
+      captureError(error, {
+        from: from?.fullPath,
+        phase: 'router_navigation',
+        to: to?.fullPath,
       });
-    }
-
-    if (typeof window !== 'undefined') {
-      window.addEventListener('opn:workspace-changed', ((
-        event: CustomEvent<{ workspaceId?: string }>,
-      ) => {
-        if (event.detail?.workspaceId) {
-          setBugsinkTag('workspace_id', event.detail.workspaceId);
-        }
-      }) as EventListener);
-    }
-  } catch (error) {
-    console.warn('[Bugsink] Failed to initialize error tracker:', error);
+    });
   }
 }
 
 /**
- * Manually capture an exception and send to Bugsink (deduplicated per Error instance)
+ * Record an error locally (deduplicated per Error instance).
  */
 export function captureError(error: unknown, context?: Record<string, any>) {
   try {
-    if (isTelemetryDisabled()) {
-      return;
-    }
-
     if (error && typeof error === 'object') {
       if (capturedErrors.has(error)) {
         return;
       }
       capturedErrors.add(error);
     }
-
-    const event: BufferedEvent = { context, error, type: 'error' };
-    if (!isInitialized) {
-      earlyBuffer.push(event);
-      return;
+    if (context) {
+      addBreadcrumb({
+        category: 'error',
+        data: context,
+        level: 'error',
+        message: error instanceof Error ? error.message : String(error),
+      });
     }
-
-    dispatchTelemetryEvent(event);
   } catch {
-    // Fail-safe: error logging must never crash the UI
+    // Fail-safe
   }
 }
 
 /**
- * Manually send an informational or warning message to Bugsink
+ * Record an informational or warning message in local breadcrumbs.
  */
 export function captureMessage(
   message: string,
-  level: Sentry.SeverityLevel = 'info',
+  level: SeverityLevel = 'info',
   context?: Record<string, any>,
 ) {
   try {
-    if (isTelemetryDisabled()) {
-      return;
-    }
-
-    const event: BufferedEvent = { context, level, message, type: 'message' };
-    if (!isInitialized) {
-      earlyBuffer.push(event);
-      return;
-    }
-
-    dispatchTelemetryEvent(event);
+    addBreadcrumb({
+      category: 'message',
+      data: context,
+      level,
+      message,
+    });
   } catch {
     // Fail-safe
   }
 }
 
 /**
- * Record a breadcrumb in the active Sentry scope
+ * Record a breadcrumb in the bounded local ring buffer.
  */
-export function addBreadcrumb(breadcrumb: Sentry.Breadcrumb) {
+export function addBreadcrumb(breadcrumb: LocalBreadcrumb) {
   try {
-    Sentry.addBreadcrumb(breadcrumb);
+    if (localBreadcrumbs.length >= MAX_BREADCRUMBS) {
+      localBreadcrumbs.shift();
+    }
+    localBreadcrumbs.push(breadcrumb);
   } catch {
     // Fail-safe
   }
 }
 
 /**
- * Record an HTTP network breadcrumb with sanitized URL
+ * Read bounded local breadcrumbs (useful for tests/diagnostics).
+ */
+export function getLocalBreadcrumbs(): readonly LocalBreadcrumb[] {
+  return localBreadcrumbs;
+}
+
+/**
+ * Record an HTTP network breadcrumb with sanitized URL.
  */
 export function addNetworkBreadcrumb(data: {
   durationMs?: number;
@@ -403,45 +266,14 @@ export function addNetworkBreadcrumb(data: {
   }
 }
 
-/**
- * Associate authenticated user metadata with Bugsink error reports
- */
 export function setBugsinkUser(
-  user: null | {
+  _user: null | {
     email?: string;
     realName?: string;
     roles?: string[];
     userId?: string;
     username?: string;
   },
-) {
-  try {
-    if (!user) {
-      Sentry.setUser(null);
-      return;
-    }
-    Sentry.setUser({
-      email: user.email,
-      id: user.userId,
-      username: user.username || user.realName,
-    });
-    if (user.roles?.length) {
-      Sentry.setTag('user_role', user.roles.join(','));
-    }
-  } catch {
-    // Fail-safe
-  }
-}
+) {}
 
-/**
- * Attach a custom tag to the active Bugsink scope
- */
-export function setBugsinkTag(key: string, value: null | string | undefined) {
-  try {
-    Sentry.setTag(key, value ?? undefined);
-  } catch {
-    // Fail-safe
-  }
-}
-
-export { Sentry };
+export function setBugsinkTag(_key: string, _value: null | string | undefined) {}

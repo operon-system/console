@@ -18,7 +18,7 @@ import {
   updatePreferences,
   usePreferences,
 } from '@operon/preferences';
-import { useAccessStore, useUserStore } from '@operon/stores';
+import { useUserStore } from '@operon/stores';
 import { isWindowsOs } from '@operon/utils';
 
 import {
@@ -110,7 +110,6 @@ const emit = defineEmits<{
 }>();
 
 const router = useRouter();
-const accessStore = useAccessStore();
 const userStore = useUserStore();
 const workspaceStore = useWorkspaceStore();
 const workbench = useOptionalWorkbenchService();
@@ -132,7 +131,6 @@ const unsubscribeLangs = onSupportLanguagesChange((langs) => {
 onUnmounted(unsubscribeLangs);
 
 const modKey = computed(() => (isWindowsOs() ? 'Ctrl' : '⌘'));
-const isCloudAuthenticated = computed(() => Boolean(accessStore.accessToken));
 const avatar = computed(
   () => userStore.userInfo?.avatar ?? preferences.app.defaultAvatar,
 );
@@ -210,7 +208,7 @@ const allEntries = computed<SettingEntryMeta[]>(() => {
       categoryLabel: $t('page.app.settings_cat_account'),
       description: $t('page.app.settings_desc_session'),
       id: 'account.session',
-      modified: isCloudAuthenticated.value,
+      modified: false,
       scope: 'user',
       title: $t('page.app.settings_account_section'),
     },
@@ -838,7 +836,7 @@ onUnmounted(() => {
                           {{ displayName }}
                         </span>
                         <Badge variant="outline">
-                          {{ isCloudAuthenticated ? 'Cloud' : 'Local' }}
+                          Local
                         </Badge>
                       </div>
                       <p class="truncate text-xs text-muted-foreground">

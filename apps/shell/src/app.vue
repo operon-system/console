@@ -109,10 +109,12 @@ onMounted(async () => {
     stopTrayUpdater = unlistenTrayUpdate;
     await restoreZoom();
 
-    // Silent background check for updates after window is initialized
-    setTimeout(() => {
-      useAppUpdater().checkForUpdates(true);
-    }, 2500);
+    // Background update check only runs if user explicitly enabled auto-check updates
+    if (preferences.app.enableCheckUpdates) {
+      setTimeout(() => {
+        useAppUpdater().checkForUpdates(true);
+      }, 2500);
+    }
   }
 });
 
