@@ -9,7 +9,7 @@ import {
   resolveWelcomeRedirect,
   saveWelcomeRedirect,
   setShowWelcomeOnStartup,
-  shouldRedirectOfflineVisitor,
+  shouldRedirectUnreachableVisitor,
 } from '../welcome';
 
 function createMemoryStorage(): Storage {
@@ -81,22 +81,22 @@ describe('welcome daemon & redirect helpers', () => {
       isSignedIn: false,
     };
 
-    expect(shouldRedirectOfflineVisitor(base)).toBe(true);
-    expect(shouldRedirectOfflineVisitor({ ...base, isSignedIn: true })).toBe(
+    expect(shouldRedirectUnreachableVisitor(base)).toBe(true);
+    expect(shouldRedirectUnreachableVisitor({ ...base, isSignedIn: true })).toBe(
       false,
     );
-    expect(shouldRedirectOfflineVisitor({ ...base, isDesktop: true })).toBe(
+    expect(shouldRedirectUnreachableVisitor({ ...base, isDesktop: true })).toBe(
       false,
     );
     expect(
-      shouldRedirectOfflineVisitor({ ...base, currentPath: '/auth/login' }),
+      shouldRedirectUnreachableVisitor({ ...base, currentPath: '/auth/login' }),
     ).toBe(false);
 
     setShowWelcomeOnStartup(false);
-    expect(shouldRedirectOfflineVisitor(base)).toBe(false);
+    expect(shouldRedirectUnreachableVisitor(base)).toBe(false);
 
     setShowWelcomeOnStartup(true);
     markDaemonSeen();
-    expect(shouldRedirectOfflineVisitor(base)).toBe(false);
+    expect(shouldRedirectUnreachableVisitor(base)).toBe(false);
   });
 });

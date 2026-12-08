@@ -112,9 +112,9 @@
     "forbiddenDesc": "Bạn không có quyền truy cập trang này.",
     "internalError": "Đã xảy ra lỗi",
     "internalErrorDesc": "Máy chủ gặp sự cố khi xử lý yêu cầu.",
-    "offline": "Ngoại tuyến",
-    "offlineError": "Lỗi kết nối mạng",
-    "offlineErrorDesc": "Không thể kết nối Internet. Vui lòng kiểm tra đường truyền.",
+    "unreachable": "Không thể truy cập",
+    "networkError": "Lỗi kết nối mạng",
+    "networkErrorDesc": "Không thể kết nối mạng. Vui lòng kiểm tra đường truyền.",
     "comingSoon": "Sắp ra mắt",
     "http": {
       "requestTimeout": "Hết thời gian chờ. Vui lòng thử lại.",

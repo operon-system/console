@@ -55,7 +55,7 @@ export function markDaemonSeen(): void {
 /**
  * Returns true only for first-time, unauthenticated Web visitors whose local engine is unreachable.
  */
-export function shouldRedirectOfflineVisitor(opts: {
+export function shouldRedirectUnreachableVisitor(opts: {
   currentPath: string;
   daemonStatus: string;
   hasConnectedInSession?: boolean;

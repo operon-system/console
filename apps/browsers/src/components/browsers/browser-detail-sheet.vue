@@ -450,7 +450,7 @@ function eventBadgeVariant(
                   {{ $t('browsers.running_badge') }}
                 </Badge>
                 <Badge v-else variant="outline">
-                  {{ $t('common.offline') }}
+                  {{ $t('common.stopped') }}
                 </Badge>
 
                 <Badge v-if="profile.isDefault" variant="secondary">

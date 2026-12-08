@@ -28,7 +28,7 @@ import {
   buildWelcomeLocation,
   markDaemonSeen,
   saveWelcomeRedirect,
-  shouldRedirectOfflineVisitor,
+  shouldRedirectUnreachableVisitor,
 } from '#/utils/welcome';
 
 defineOptions({ name: 'App' });
@@ -80,7 +80,7 @@ watch(
 
     // First-time, unauthenticated visitor whose local engine is unreachable -> redirect & cache destination
     if (
-      shouldRedirectOfflineVisitor({
+      shouldRedirectUnreachableVisitor({
         currentPath,
         daemonStatus: status,
         hasConnectedInSession: hasConnectedInSession.value,

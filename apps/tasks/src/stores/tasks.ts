@@ -208,7 +208,7 @@ export const useTasksStore = defineStore('tasks:tasks', () => {
   function assertDaemonReady() {
     if (!api || !isDaemonBacked.value) {
       throw new Error(
-        'Local daemon is offline; reconnect before saving tasks.',
+        'Local daemon is unreachable; reconnect before saving tasks.',
       );
     }
     return api;

@@ -52,8 +52,8 @@ const titleText = computed(() => {
     case 'coming-soon': {
       return $t('ui.fallback.comingSoon');
     }
-    case 'offline': {
-      return $t('ui.fallback.offlineError');
+    case 'unreachable': {
+      return $t('ui.fallback.networkError');
     }
     default: {
       return '';
@@ -75,8 +75,8 @@ const descText = computed(() => {
     case '500': {
       return $t('ui.fallback.internalErrorDesc');
     }
-    case 'offline': {
-      return $t('ui.fallback.offlineErrorDesc');
+    case 'unreachable': {
+      return $t('ui.fallback.networkErrorDesc');
     }
     default: {
       return '';
@@ -98,7 +98,7 @@ const fallbackIcon = computed(() => {
     case 'coming-soon': {
       return IconHello;
     }
-    case 'offline': {
+    case 'unreachable': {
       return IconOffline;
     }
     default: {
@@ -112,7 +112,7 @@ const showBack = computed(() => {
 });
 
 const showRefresh = computed(() => {
-  return props.status === '500' || props.status === 'offline';
+  return props.status === '500' || props.status === 'unreachable';
 });
 
 const { push } = useRouter();

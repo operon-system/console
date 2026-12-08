@@ -249,7 +249,7 @@ export interface paths {
         put?: never;
         /**
          * Test proxy connectivity and egress latency
-         * @description Runs a pre-flight HTTP/SOCKS5 proxy probe via Cloudflare trace without launching Chromium.
+         * @description Runs a pre-flight HTTP/SOCKS5 proxy probe via a network trace without launching Chromium.
          */
         post: operations["probe_browser_proxy"];
         delete?: never;
@@ -482,7 +482,7 @@ export interface paths {
         put?: never;
         /**
          * Move browser profile across workspaces
-         * @description Reassigns an offline browser profile to another workspace.
+         * @description Reassigns a stopped browser profile to another workspace.
          */
         post: operations["move_browser_workspace"];
         delete?: never;

@@ -81,7 +81,7 @@
   "runner_ready": "Runner ready",
   "runner_unavailable": "Runner unavailable",
   "runner_busy_hint": "A workflow run is already in progress",
-  "daemon_offline": "Daemon offline",
+  "daemon_unreachable": "Daemon unreachable",
   "daemon_unreachable_desc": "Start the local Operon daemon (:8765) to run workflows and stream live logs.",
   "error_title": "Failed to load workflow runs",
   "suite_all": "All workflows",

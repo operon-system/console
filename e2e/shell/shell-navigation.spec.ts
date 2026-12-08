@@ -3,10 +3,10 @@ import { expect, test } from '@playwright/test';
 import { mockDaemon } from '../fixtures/daemon-mock';
 
 test.describe('Shell navigation & daemon gate', () => {
-  test('redirects first-time visitor to /welcome when local daemon is offline', async ({
+  test('redirects first-time visitor to /welcome when local daemon is unreachable', async ({
     page,
   }) => {
-    await mockDaemon(page, { mode: 'offline' });
+    await mockDaemon(page, { mode: 'unreachable' });
 
     await page.goto('/browsers/index');
 

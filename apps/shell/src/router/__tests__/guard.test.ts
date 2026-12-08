@@ -35,7 +35,7 @@ vi.mock('#/utils/welcome', () => ({
   buildWelcomeLocation: vi.fn(() => '/welcome'),
   markDaemonSeen: vi.fn(),
   saveWelcomeRedirect: vi.fn(),
-  shouldRedirectOfflineVisitor: vi.fn(() => false),
+  shouldRedirectUnreachableVisitor: vi.fn(() => false),
 }));
 
 describe('createRouterGuard offline-first local session boot', () => {

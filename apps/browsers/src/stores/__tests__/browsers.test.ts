@@ -218,12 +218,12 @@ describe('useBrowsersStore', () => {
       throw new Error('Missing sampleBrowsers fixtures');
     }
 
-    const offlineProfiles = [
+    const stoppedProfiles = [
       firstBrowser,
       { ...firstBrowser, id: 'prf_3', isRunning: false },
     ];
     mockFetch.mockResolvedValue([]);
-    const launchRes = await store.batchLaunchSelected(offlineProfiles);
+    const launchRes = await store.batchLaunchSelected(stoppedProfiles);
 
     expect(launchRes).toEqual({ started: 2, total: 2 });
     const listCallsAfterLaunch = mockFetch.mock.calls.filter(

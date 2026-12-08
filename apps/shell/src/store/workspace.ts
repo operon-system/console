@@ -50,7 +50,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   const workspaces = ref<Workspace[]>([]);
   const activeWorkspaceId = ref<string>(workspaceApi.getActiveWorkspaceId());
   const isLoading = ref<boolean>(false);
-  const isOfflineFallback = ref<boolean>(false);
+  const isUnreachableFallback = ref<boolean>(false);
 
   let stopDaemonSse: (() => void) | null = null;
   let switchSeq = 0;
@@ -103,7 +103,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   }
 
   async function fetchWorkspaces(force = false) {
-    if (workspaces.value.length > 0 && !force && !isOfflineFallback.value) {
+    if (workspaces.value.length > 0 && !force && !isUnreachableFallback.value) {
       return workspaces.value;
     }
     try {
@@ -115,7 +115,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       if (syncFn) {
         const synced = await syncFn();
         workspaces.value = Array.isArray(synced.items) ? synced.items : [];
-        isOfflineFallback.value = Boolean(synced.unreachable);
+        isUnreachableFallback.value = Boolean(synced.unreachable);
         if (synced.activeWorkspaceId) {
           activeWorkspaceId.value = synced.activeWorkspaceId;
           workspaceApi.setActiveWorkspaceId(synced.activeWorkspaceId);
@@ -136,7 +136,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       } else {
         const list = await workspaceApi.listWorkspaces();
         workspaces.value = Array.isArray(list) ? list : [];
-        isOfflineFallback.value = false;
+        isUnreachableFallback.value = false;
       }
       ensureValidActiveWorkspace();
       return workspaces.value;
@@ -252,7 +252,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
           created,
           ...workspaces.value.filter((t) => t.id !== created.id),
         ];
-        isOfflineFallback.value = false;
+        isUnreachableFallback.value = false;
         setWorkspace(created.id, false);
       }
       return created;
@@ -366,7 +366,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     unbindDaemonSync();
     workspaces.value = [];
     activeWorkspaceId.value = '';
-    isOfflineFallback.value = false;
+    isUnreachableFallback.value = false;
     setBugsinkTag('workspace_id', null);
     isLoading.value = false;
   }
@@ -381,7 +381,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     deleteWorkspace,
     fetchWorkspaces,
     isLoading,
-    isOfflineFallback,
+    isUnreachableFallback,
     setWorkspace,
     unbindDaemonSync,
     updateWorkspace,

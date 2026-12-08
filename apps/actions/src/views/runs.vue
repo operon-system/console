@@ -148,7 +148,7 @@ const canRunSelected = computed(
 );
 
 const runDisabledReason = computed(() => {
-  if (!daemon.isHealthy.value) return $t('actions.daemon_offline');
+  if (!daemon.isHealthy.value) return $t('actions.daemon_unreachable');
   if (!store.runnerAvailable) return $t('actions.runner_unavailable');
   if (!selectedWorkflowRunnable.value) return $t('actions.ci_only_badge');
   if (store.isRunning || store.startingRun) {

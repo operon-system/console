@@ -102,7 +102,7 @@ describe('useWorkspaceStore Pinia store offline-first suite', () => {
       unreachable: true,
     });
     await store.fetchWorkspaces(true);
-    expect(store.isOfflineFallback).toBe(true);
+    expect(store.isUnreachableFallback).toBe(true);
     expect(store.workspaces).toEqual([]);
     expect(store.activeWorkspaceId).toBe('');
   });

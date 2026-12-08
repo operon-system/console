@@ -161,7 +161,7 @@ describe('@operon/secrets store and vxe-table view', () => {
   });
 
   it('renders error banner when daemon request fails', async () => {
-    mockFetch.mockRejectedValueOnce(new Error('Daemon offline'));
+    mockFetch.mockRejectedValueOnce(new Error('Daemon unreachable'));
     const host = document.createElement('div');
     document.body.append(host);
 
@@ -175,7 +175,7 @@ describe('@operon/secrets store and vxe-table view', () => {
     await new Promise((resolve) => setTimeout(resolve, 20));
     await nextTick();
 
-    expect(host.textContent).toContain('Daemon offline');
+    expect(host.textContent).toContain('Daemon unreachable');
 
     app.unmount();
     host.remove();

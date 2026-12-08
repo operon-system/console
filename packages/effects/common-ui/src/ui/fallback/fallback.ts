@@ -16,7 +16,7 @@ interface FallbackProps {
   /**
    * Built-in type
    */
-  status?: '403' | '404' | '500' | 'coming-soon' | 'offline';
+  status?: '403' | '404' | '500' | 'coming-soon' | 'unreachable';
   /**
    * Page notice / message
    */

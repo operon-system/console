@@ -112,9 +112,9 @@
     "forbiddenDesc": "You do not have permission to access this page.",
     "internalError": "Server error",
     "internalErrorDesc": "The server hit an error while handling your request.",
-    "offline": "Offline",
-    "offlineError": "Network error",
-    "offlineErrorDesc": "Unable to connect to the internet. Check your connection.",
+    "unreachable": "Unreachable",
+    "networkError": "Network error",
+    "networkErrorDesc": "Unable to connect to the network. Check your connection.",
     "comingSoon": "Coming soon",
     "http": {
       "requestTimeout": "The request timed out. Try again.",

@@ -116,7 +116,7 @@ describe('actions runs view with OperonVxeGrid', () => {
 
     const header = host.querySelector('[data-layout-region="page-header"]');
     expect(header).not.toBeNull();
-    expect(header?.textContent).not.toContain('actions.daemon_offline');
+    expect(header?.textContent).not.toContain('actions.daemon_unreachable');
     expect(header?.textContent).toContain('actions.runs_count');
     expect(header?.textContent).toContain('actions.run_btn');
     expect(header?.textContent).toContain('actions.clear_all_btn');

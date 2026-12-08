@@ -12,7 +12,7 @@ import {
   buildWelcomeLocation,
   markDaemonSeen,
   saveWelcomeRedirect,
-  shouldRedirectOfflineVisitor,
+  shouldRedirectUnreachableVisitor,
 } from '#/utils/welcome';
 
 import { bootstrapLocalOperatorSession } from './access';
@@ -69,7 +69,7 @@ function setupAccessGuard(router: Router) {
     }
 
     if (
-      shouldRedirectOfflineVisitor({
+      shouldRedirectUnreachableVisitor({
         currentPath: to.path,
         daemonStatus,
         isDesktop: isTauriEnvironment(),
