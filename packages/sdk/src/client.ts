@@ -32,6 +32,7 @@ import type {
   DeleteBrowserResponse,
   DeleteWorkspaceResponse,
   DriverActionResponse,
+  DriverSchemaRegistryResponse,
   ExportCookiesResponse,
   HealthResponse,
   ImportCookiesRequest,
@@ -375,6 +376,12 @@ export function createOperonClient(options: OperonClientOptions = {}) {
           request<ListDriversResponse>('/api/v1/browsers/drivers', {
             method: 'GET',
           }),
+
+        schema: (version?: string) =>
+          request<DriverSchemaRegistryResponse>(
+            `/api/v1/browsers/drivers/schema${buildQuery({ version })}`,
+            { method: 'GET' },
+          ),
 
         uninstall: (version: string) =>
           request<DriverActionResponse>(

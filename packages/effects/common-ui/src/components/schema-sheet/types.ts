@@ -50,6 +50,7 @@ export interface SchemaFieldContext<
   TRecord = any,
   TForm extends Record<string, any> = Record<string, any>,
 > {
+  actionKey?: string;
   form: TForm;
   mode: SchemaSheetMode;
   record: null | TRecord;
@@ -77,8 +78,8 @@ export interface SchemaFieldDef<
   TRecord = any,
   TForm extends Record<string, any> = Record<string, any>,
 > {
-  /** 1 = half-width in 2-col grid, 2 = full-width */
-  colSpan?: 1 | 2;
+  /** Column span inside multi-column sections */
+  colSpan?: 1 | 2 | 3;
   component: Component | SchemaComponentKey;
   componentProps?:
     | ((ctx: SchemaFieldContext<TRecord, TForm>) => Record<string, any>)
@@ -90,6 +91,7 @@ export interface SchemaFieldDef<
     record: null | TRecord,
     ctx: SchemaFieldContext<TRecord, TForm>,
   ) => any;
+  id?: string;
   label: ((ctx: SchemaFieldContext<TRecord, TForm>) => string) | string;
   loadingWhen?: (ctx: SchemaFieldContext<TRecord, TForm>) => boolean;
   name: string;
@@ -104,6 +106,7 @@ export interface SchemaFieldDef<
   rules?:
     | ((value: any, ctx: SchemaFieldContext<TRecord, TForm>) => string | true)
     | SchemaSafeParseLike;
+  testId?: string;
   visibleWhen?: (ctx: SchemaFieldContext<TRecord, TForm>) => boolean;
 }
 
@@ -112,7 +115,10 @@ export interface SchemaSectionDef<
   TForm extends Record<string, any> = Record<string, any>,
 > {
   bordered?: boolean;
-  columns?: 1 | 2;
+  collapsible?: boolean;
+  columns?: 1 | 2 | 3;
+  defaultOpen?: boolean;
+  description?: ((ctx: SchemaFieldContext<TRecord, TForm>) => string) | string;
   fields: SchemaFieldDef<TRecord, TForm>[];
   id: string;
   kind: 'descriptions' | 'form' | 'grid' | 'slot';
@@ -139,6 +145,7 @@ export interface SchemaActionDef<
   placement: 'footer-left' | 'footer-right' | 'header-bar' | 'section';
   sectionId?: string;
   submit?: boolean;
+  testId?: string;
   variant?: SchemaButtonVariant;
   visibleWhen?: (ctx: SchemaFieldContext<TRecord, TForm>) => boolean;
 }
@@ -163,6 +170,7 @@ export interface SchemaSheetDefinition<
     | string;
   defaultTab?: string;
   description?: ((ctx: SchemaFieldContext<TRecord, TForm>) => string) | string;
+  formId?: string;
   key?: string;
   metaText?: (
     ctx: SchemaFieldContext<TRecord, TForm>,
@@ -173,6 +181,7 @@ export interface SchemaSheetDefinition<
   ) => Promise<void> | void;
   sections: SchemaSectionDef<TRecord, TForm>[];
   showCloseInFooter?: boolean;
+  testId?: string;
   title: ((ctx: SchemaFieldContext<TRecord, TForm>) => string) | string;
   toInitialValues?: (record: null | TRecord, mode: SchemaSheetMode) => TForm;
   widthClass?: string;

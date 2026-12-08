@@ -19,6 +19,8 @@ import {
 } from 'vue';
 
 import {
+  Alert,
+  AlertDescription,
   Badge,
   Button,
   Sheet,
@@ -69,6 +71,8 @@ const errors = reactive<Record<string, string>>({});
 const touched = reactive<Record<string, boolean>>({});
 const activeTab = ref('');
 const submitting = ref(false);
+const submitError = ref('');
+const activeSubmitKey = ref<string | undefined>(undefined);
 const actionLoadingKey = ref<null | string>(null);
 const pendingConfirmKey = ref<null | string>(null);
 const copiedHeaderId = ref(false);
@@ -80,6 +84,7 @@ const context = computed<SchemaFieldContext>(() => ({
 }));
 
 function resetFormValues() {
+  submitError.value = '';
   for (const key of Object.keys(formState)) {
     Reflect.deleteProperty(formState, key);
   }
@@ -105,6 +110,26 @@ function resetFormValues() {
     );
   } else if (props.record && typeof props.record === 'object') {
     Object.assign(formState, props.record);
+  }
+}
+
+function syncDynamicSchemaFields() {
+  const activeFieldNames = new Set<string>();
+  for (const section of props.schema.sections) {
+    for (const field of section.fields) {
+      activeFieldNames.add(field.name);
+      if (
+        field.defaultValue !== undefined &&
+        formState[field.name] === undefined
+      ) {
+        formState[field.name] = field.defaultValue;
+      }
+    }
+  }
+  for (const errKey of Object.keys(errors)) {
+    if (!activeFieldNames.has(errKey)) {
+      Reflect.deleteProperty(errors, errKey);
+    }
   }
 }
 
@@ -136,6 +161,20 @@ watch(
     }
   },
   { immediate: true },
+);
+
+watch(
+  () => props.schema,
+  () => {
+    if (!props.open) return;
+    syncDynamicSchemaFields();
+    if (
+      tabs.value.length > 0 &&
+      !tabs.value.some((t) => t.value === activeTab.value)
+    ) {
+      activeTab.value = props.schema.defaultTab ?? tabs.value[0]?.value ?? '';
+    }
+  },
 );
 
 const visibleSections = computed(() =>
@@ -302,15 +341,24 @@ function handleUpdateField(field: SchemaFieldDef, value: unknown) {
 }
 
 async function handleSubmit(closeAfter = true) {
+  submitError.value = '';
+  const submitKey = activeSubmitKey.value;
+  activeSubmitKey.value = undefined;
   if (!validateAllFields()) return false;
   if (!props.schema.onSubmit) return true;
   submitting.value = true;
   try {
-    await props.schema.onSubmit({ ...formState }, context.value);
+    await props.schema.onSubmit(
+      { ...formState },
+      { ...context.value, actionKey: submitKey },
+    );
     if (closeAfter) {
       emit('update:open', false);
     }
     return true;
+  } catch (error) {
+    submitError.value = error instanceof Error ? error.message : String(error);
+    return false;
   } finally {
     submitting.value = false;
   }
@@ -372,6 +420,7 @@ function sectionActionsFor(sectionId: string): SchemaActionDef[] {
       modal
       :side="isSmallScreen ? 'bottom' : 'right'"
       :show-close-button="false"
+      :data-testid="schema.testId"
       :class="
         cn(
           'flex w-full flex-col gap-0 overflow-hidden p-0',
@@ -396,6 +445,7 @@ function sectionActionsFor(sectionId: string): SchemaActionDef[] {
       </SheetHeader>
 
       <form
+        :id="schema.formId"
         class="flex min-h-0 flex-1 flex-col"
         @submit.prevent="handleSubmit(true)"
       >
@@ -518,20 +568,44 @@ function sectionActionsFor(sectionId: string): SchemaActionDef[] {
             </TabsContent>
           </Tabs>
 
-          <SchemaSectionRenderer
+          <template
             v-for="section in unTabbedSections"
             :key="section.id"
-            :action-loading-key="actionLoadingKey"
-            :context="context"
-            :errors="errors"
-            :section="section"
-            :section-actions="sectionActionsFor(section.id)"
-            :submitting="submitting"
-            @action="handleAction"
-            @blur-field="handleBlurField"
-            @submit="handleSubmit(true)"
-            @update-field="handleUpdateField"
-          />
+          >
+            <slot
+              v-if="section.kind === 'slot'"
+              :name="section.slotName ?? section.id"
+              :context="context"
+              :record="record"
+              :section="section"
+              :set-field-value="
+                (fieldName: string, nextVal: any) => {
+                  formState[fieldName] = nextVal;
+                }
+              "
+            ></slot>
+            <SchemaSectionRenderer
+              v-else
+              :action-loading-key="actionLoadingKey"
+              :context="context"
+              :errors="errors"
+              :section="section"
+              :section-actions="sectionActionsFor(section.id)"
+              :submitting="submitting"
+              @action="handleAction"
+              @blur-field="handleBlurField"
+              @submit="handleSubmit(true)"
+              @update-field="handleUpdateField"
+            />
+          </template>
+
+          <Alert
+            v-if="submitError"
+            variant="destructive"
+            data-testid="schema-sheet-submit-error"
+          >
+            <AlertDescription>{{ submitError }}</AlertDescription>
+          </Alert>
         </div>
 
         <SheetFooter
@@ -592,6 +666,7 @@ function sectionActionsFor(sectionId: string): SchemaActionDef[] {
               v-for="act in footerRightActions"
               :key="act.key"
               :type="act.submit ? 'submit' : 'button'"
+              :data-testid="act.testId"
               :variant="
                 pendingConfirmKey === act.key
                   ? 'destructive'
@@ -604,7 +679,9 @@ function sectionActionsFor(sectionId: string): SchemaActionDef[] {
                 actionLoadingKey === act.key ||
                 act.disabledWhen?.(context)
               "
-              @click="!act.submit && handleAction(act)"
+              @click="
+                act.submit ? (activeSubmitKey = act.key) : handleAction(act)
+              "
             >
               <Spinner
                 v-if="

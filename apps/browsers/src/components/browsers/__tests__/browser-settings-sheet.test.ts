@@ -173,18 +173,17 @@ describe('browserSettingsSheet', () => {
       expect.objectContaining({ method: 'GET' }),
     );
 
-    const engineTypeInput = document.querySelector(
-      '[data-testid="browser-settings-engine-type"]',
-    ) as HTMLInputElement;
-    expect(engineTypeInput.value).toBe('chromium');
-    expect(engineTypeInput.readOnly).toBe(true);
-    expect(engineTypeInput.disabled).toBe(true);
-
-    const binaryInput = document.querySelector(
-      '[data-testid="browser-settings-binary-path"]',
-    ) as HTMLInputElement;
-    expect(binaryInput.value).toContain('runtimes/v148.0');
-    expect(binaryInput.readOnly).toBe(true);
+    const sheetEl = document.querySelector(
+      '[data-testid="browser-settings-sheet"]',
+    );
+    expect(sheetEl?.textContent).toContain('chromium');
+    expect(sheetEl?.textContent).toContain('Driver v148.0');
+    expect(
+      document.querySelector('[data-testid="browser-settings-engine-type"]'),
+    ).toBeNull();
+    expect(
+      document.querySelector('[data-testid="browser-settings-binary-path"]'),
+    ).toBeNull();
 
     const cpuInput = document.querySelector(
       '[data-testid="browser-settings-cpu-threads"]',

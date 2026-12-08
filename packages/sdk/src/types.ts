@@ -127,6 +127,14 @@ export type DriverReleaseItem = components['schemas']['DriverReleaseItem'];
 export type ListDriversResponse = components['schemas']['ListDriversResponse'];
 export type DriverActionResponse =
   components['schemas']['DriverActionResponse'];
+export type DriverSchemaWidget = components['schemas']['DriverSchemaWidget'];
+export type DriverFieldStorage = components['schemas']['DriverFieldStorage'];
+export type DriverFieldOption = components['schemas']['DriverFieldOption'];
+export type DriverSchemaField = components['schemas']['DriverSchemaField'];
+export type DriverCapabilitySchema =
+  components['schemas']['DriverCapabilitySchema'];
+export type DriverSchemaRegistryResponse =
+  components['schemas']['DriverSchemaRegistryResponse'];
 export type ProbeProxyRequest = components['schemas']['ProbeProxyRequest'];
 export type ProbeProxyResponse = components['schemas']['ProbeProxyResponse'];
 

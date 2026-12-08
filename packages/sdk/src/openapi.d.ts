@@ -170,6 +170,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/browsers/drivers/schema": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get dynamic fingerprint schema registry for a driver version */
+        get: operations["get_browser_driver_schema"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/browsers/drivers/{version}": {
         parameters: {
             query?: never;
@@ -1254,6 +1271,8 @@ export interface components {
             proxyForwardPort?: number | null;
             /** @description Optional linked Proxy Pool ID */
             proxyId?: string | null;
+            /** @description Optional per-profile Chromium driver version override (defaults to active driver) */
+            runtimeVersion?: string | null;
             /** @description Extra startup Chromium CLI flags */
             startupFlags: string[];
             /** @description Initial URLs opened on profile launch */
@@ -1531,6 +1550,8 @@ export interface components {
             proxyId?: string | null;
             /** @description Randomize omitted hardware, display, locale, and User-Agent fields via backend matrix (defaults to true) */
             randomize?: boolean | null;
+            /** @description Optional Chromium driver version override (omit or null to follow active driver) */
+            runtimeVersion?: string | null;
             /** @description Optional extra Chromium startup flags */
             startupFlags?: string[] | null;
             /** @description Optional startup URLs opened at launch */
@@ -1644,6 +1665,18 @@ export interface components {
             success: boolean;
             version: string;
         };
+        DriverCapabilitySchema: {
+            engine: string;
+            fields: components["schemas"]["DriverSchemaField"][];
+            notes?: string | null;
+            versionFamily: string;
+        };
+        DriverFieldOption: {
+            label: string;
+            value: string;
+        };
+        /** @enum {string} */
+        DriverFieldStorage: "typed" | "custom_param";
         DriverReleaseItem: {
             channel: string;
             installed: boolean;
@@ -1655,6 +1688,32 @@ export interface components {
             tag: string;
             version: string;
         };
+        DriverSchemaField: {
+            cliFlag?: string | null;
+            defaultValue?: unknown;
+            deprecated?: string | null;
+            description?: string | null;
+            group: string;
+            key: string;
+            label: string;
+            /** Format: double */
+            max?: number | null;
+            /** Format: double */
+            min?: number | null;
+            options?: components["schemas"]["DriverFieldOption"][] | null;
+            readOnly: boolean;
+            storage: components["schemas"]["DriverFieldStorage"];
+            widget: components["schemas"]["DriverSchemaWidget"];
+        };
+        DriverSchemaRegistryResponse: {
+            activeVersion: string;
+            schema: components["schemas"]["DriverCapabilitySchema"];
+            schemas: {
+                [key: string]: components["schemas"]["DriverCapabilitySchema"];
+            };
+        };
+        /** @enum {string} */
+        DriverSchemaWidget: "text" | "number" | "select" | "multi_toggle" | "switch" | "readonly";
         EngineSettings: {
             /** @default [] */
             extraFlags: string[];
@@ -1684,6 +1743,9 @@ export interface components {
             acceptLang?: string | null;
             brand?: string | null;
             brandVersion?: string | null;
+            customParams?: {
+                [key: string]: unknown;
+            } | null;
             /** Format: int32 */
             deviceMemoryGb?: number | null;
             /** Format: float */
@@ -1830,6 +1892,9 @@ export interface components {
         ListDriversResponse: {
             activeVersion: string;
             releases: components["schemas"]["DriverReleaseItem"][];
+            schemas?: {
+                [key: string]: components["schemas"]["DriverCapabilitySchema"];
+            };
         };
         /** @description Machine hardware and operating system identity */
         MachineInfo: {
@@ -1927,6 +1992,7 @@ export interface components {
             preset?: string | null;
             proxy?: string | null;
             proxyId?: string | null;
+            runtimeVersion?: string | null;
             startupFlags?: string[] | null;
             startupUrls?: string[] | null;
             tags?: string[] | null;
@@ -2278,6 +2344,8 @@ export interface components {
             proxy?: string | null;
             /** @description Optional Proxy Pool ID */
             proxyId?: string | null;
+            /** @description Optional Chromium driver version override */
+            runtimeVersion?: string | null;
             /** @description Optional extra Chromium startup flags */
             startupFlags?: string[] | null;
             /** @description Optional startup URLs */
@@ -2824,6 +2892,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ListDriversResponse"];
+                };
+            };
+        };
+    };
+    get_browser_driver_schema: {
+        parameters: {
+            query?: {
+                /** @description Target driver version (defaults to workspace active driver) */
+                version?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Driver schema registry and resolved capability descriptor */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DriverSchemaRegistryResponse"];
                 };
             };
         };

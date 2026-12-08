@@ -71,6 +71,8 @@ const resolvedComponentProps = computed(() => {
 
   return {
     ...extra,
+    ...(props.field.id ? { id: props.field.id } : {}),
+    ...(props.field.testId ? { 'data-testid': props.field.testId } : {}),
     ...(props.field.placeholder
       ? { placeholder: props.field.placeholder }
       : {}),
@@ -119,6 +121,7 @@ function handleKeydown(event: KeyboardEvent) {
       cn(
         'text-ui-body flex min-w-0 flex-col gap-0.5',
         field.colSpan === 2 && 'col-span-2',
+        field.colSpan === 3 && 'col-span-3',
       )
     "
   >
@@ -139,11 +142,15 @@ function handleKeydown(event: KeyboardEvent) {
   <div
     v-else
     :class="
-      cn('flex min-w-0 flex-col gap-1.5', field.colSpan === 2 && 'col-span-2')
+      cn(
+        'flex min-w-0 flex-col gap-1.5',
+        field.colSpan === 2 && 'sm:col-span-2',
+        field.colSpan === 3 && 'sm:col-span-3',
+      )
     "
   >
     <div v-if="resolvedLabel" class="flex items-center justify-between gap-2">
-      <Label class="text-ui-label font-medium">
+      <Label :for="field.id" class="text-ui-label font-medium">
         {{ resolvedLabel }}
         <span v-if="field.required && !isReadOnly" class="text-destructive">
           *

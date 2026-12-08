@@ -1,4 +1,4 @@
-import { createApp, h, nextTick } from 'vue';
+import { computed, createApp, h, nextTick, ref } from 'vue';
 
 import { describe, expect, it, vi } from 'vitest';
 
@@ -246,6 +246,144 @@ describe('schemaSheet & SchemaRegistry', () => {
     btn?.click();
     await nextTick();
     expect(onUninstall).toHaveBeenCalledWith('v138');
+
+    app.unmount();
+    host.remove();
+  });
+
+  it('supports collapsible sections, multi-select ToggleGroup, and reactive schema swaps', async () => {
+    const driverVersion = ref<'142' | '148'>('148');
+    const onSubmit = vi.fn();
+
+    const dynamicSchema = computed(() =>
+      defineSchemaSheet<Record<string, any>, Record<string, any>>({
+        onSubmit,
+        sections: [
+          {
+            fields: [
+              {
+                component: 'Input',
+                defaultValue: 'Profile A',
+                id: 'dyn-name',
+                label: 'Name',
+                name: 'name',
+                testId: 'dyn-name-input',
+              },
+              {
+                component: 'ToggleGroup',
+                componentProps: {
+                  multiple: true,
+                  options: [
+                    { label: 'Font', value: 'font' },
+                    { label: 'GPU', value: 'gpu' },
+                  ],
+                },
+                defaultValue: ['font'],
+                label: 'Disable Spoofing',
+                name: 'disableSpoofing',
+                testId: 'dyn-spoofing',
+              },
+            ],
+            id: 'core',
+            kind: 'form',
+          },
+          {
+            collapsible: true,
+            defaultOpen: false,
+            fields:
+              driverVersion.value === '142'
+                ? [
+                    {
+                      component: 'Input',
+                      defaultValue: 'NVIDIA',
+                      id: 'dyn-gpu-vendor',
+                      label: 'GPU Vendor',
+                      name: 'gpuVendor',
+                    },
+                  ]
+                : [
+                    {
+                      component: 'Input',
+                      defaultValue: '15.0.0',
+                      id: 'dyn-os-version',
+                      label: 'OS Version',
+                      name: 'osVersion',
+                    },
+                  ],
+            id: 'advanced',
+            kind: 'form',
+            title: 'Advanced Params',
+          },
+        ],
+        title: 'Dynamic Driver Form',
+      }),
+    );
+
+    const host = document.createElement('div');
+    document.body.append(host);
+    const app = createApp({
+      render: () =>
+        h(SchemaSheet, {
+          mode: 'create',
+          open: true,
+          schema: dynamicSchema.value,
+        }),
+    });
+    app.mount(host);
+    await nextTick();
+
+    // Update profile name via input event
+    const nameInput =
+      document.body.querySelector<HTMLInputElement>('[data-testid="dyn-name-input"]');
+    expect(nameInput).not.toBeNull();
+    if (nameInput) {
+      nameInput.value = 'Edited Name';
+      nameInput.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    await nextTick();
+
+    // Toggle multi-select GPU button alongside Font
+    const gpuToggle = [...document.body.querySelectorAll('button')].find(
+      (b) => b.textContent?.trim() === 'GPU',
+    );
+    gpuToggle?.click();
+    await nextTick();
+
+    // Expand collapsible section and confirm 148 field renders initially
+    expect(document.body.querySelector('#dyn-os-version')).toBeNull();
+    const toggleBtn = document.body.querySelector<HTMLButtonElement>(
+      '[data-testid="schema-section-toggle-advanced"]',
+    );
+    expect(toggleBtn).not.toBeNull();
+    toggleBtn?.click();
+    await nextTick();
+    expect(document.body.querySelector('#dyn-os-version')).not.toBeNull();
+
+    // Swap driver version from 148 -> 142 while sheet stays open
+    driverVersion.value = '142';
+    await nextTick();
+    await nextTick();
+    expect(document.body.querySelector('#dyn-os-version')).toBeNull();
+    const gpuVendorInput =
+      document.body.querySelector<HTMLInputElement>('#dyn-gpu-vendor');
+    expect(gpuVendorInput).not.toBeNull();
+    expect(gpuVendorInput?.value).toBe('NVIDIA');
+    // Typed name must not be clobbered by schema swap
+    expect(nameInput?.value).toBe('Edited Name');
+
+    const formEl = document.body.querySelector('form');
+    formEl?.dispatchEvent(new Event('submit', { cancelable: true }));
+    await Promise.resolve();
+    await nextTick();
+
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        disableSpoofing: ['font', 'gpu'],
+        gpuVendor: 'NVIDIA',
+        name: 'Edited Name',
+      }),
+      expect.objectContaining({ mode: 'create' }),
+    );
 
     app.unmount();
     host.remove();

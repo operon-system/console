@@ -6,10 +6,12 @@ import type {
   SchemaSectionDef,
 } from './types';
 
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { Button, Spinner } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
+
+import { ChevronDown, ChevronRight } from '@lucide/vue';
 
 import SchemaFieldRenderer from './schema-field-renderer.vue';
 
@@ -28,6 +30,33 @@ const emit = defineEmits<{
   submit: [];
   updateField: [field: SchemaFieldDef, value: unknown];
 }>();
+
+const isExpanded = ref(
+  props.section.collapsible ? Boolean(props.section.defaultOpen) : true,
+);
+
+watch(
+  () =>
+    `${props.section.id}:${Boolean(props.section.collapsible)}:${Boolean(props.section.defaultOpen)}`,
+  () => {
+    isExpanded.value = props.section.collapsible
+      ? Boolean(props.section.defaultOpen)
+      : true;
+  },
+);
+
+const resolvedDescription = computed(() => {
+  if (!props.section.description) return '';
+  return typeof props.section.description === 'function'
+    ? props.section.description(props.context)
+    : props.section.description;
+});
+
+const formGridClass = computed(() => {
+  if (props.section.columns === 3) return 'grid-cols-1 sm:grid-cols-3';
+  if (props.section.columns === 2) return 'grid-cols-1 sm:grid-cols-2';
+  return 'grid-cols-1';
+});
 
 const visibleFields = computed(() =>
   props.section.fields.filter((f) =>
@@ -50,91 +79,112 @@ function actionLabel(action: SchemaActionDef): string {
 
 <template>
   <section
-    v-if="visibleFields.length > 0 || visibleActions.length > 0"
+    v-if="visibleFields.length > 0 || visibleActions.length > 0 || resolvedDescription"
     class="flex flex-col gap-3"
   >
+    <button
+      v-if="section.collapsible && section.title"
+      type="button"
+      :data-testid="`schema-section-toggle-${section.id}`"
+      :aria-expanded="isExpanded"
+      class="text-muted-foreground hover:text-foreground flex items-center justify-between gap-2 text-left text-xs font-medium tracking-wide transition-colors"
+      @click="isExpanded = !isExpanded"
+    >
+      <span>{{ section.title }}</span>
+      <ChevronDown v-if="isExpanded" class="size-3.5 shrink-0" />
+      <ChevronRight v-else class="size-3.5 shrink-0" />
+    </button>
     <h3
-      v-if="section.title"
+      v-else-if="section.title"
       class="text-muted-foreground font-medium tracking-wide"
     >
       {{ section.title }}
     </h3>
 
-    <!-- Descriptions Box / Rows -->
-    <div
-      v-if="section.kind === 'descriptions'"
-      :class="
-        cn(
-          'flex flex-col gap-2',
-          section.bordered !== false && 'border-border rounded-lg border p-3',
-        )
-      "
-    >
-      <SchemaFieldRenderer
-        v-for="field in visibleFields"
-        :key="field.name"
-        layout="descriptions"
-        :context="context"
-        :disabled="submitting"
-        :error="errors[field.name]"
-        :field="field"
-        :model-value="context.form[field.name]"
-        @blur="emit('blurField', field.name)"
-        @submit="emit('submit')"
-        @update:model-value="(val) => emit('updateField', field, val)"
-      />
-    </div>
+    <template v-if="!section.collapsible || isExpanded">
+      <p
+        v-if="resolvedDescription"
+        class="text-muted-foreground text-xs leading-relaxed"
+      >
+        {{ resolvedDescription }}
+      </p>
 
-    <!-- Compact 2-Column Metadata Grid -->
-    <div
-      v-else-if="section.kind === 'grid'"
-      :class="
-        cn(
-          'grid grid-cols-2 gap-3',
-          section.bordered !== false && 'border-border rounded-lg border p-3',
-        )
-      "
-    >
-      <SchemaFieldRenderer
-        v-for="field in visibleFields"
-        :key="field.name"
-        layout="grid"
-        :context="context"
-        :disabled="submitting"
-        :error="errors[field.name]"
-        :field="field"
-        :model-value="context.form[field.name]"
-        @blur="emit('blurField', field.name)"
-        @submit="emit('submit')"
-        @update:model-value="(val) => emit('updateField', field, val)"
-      />
-    </div>
+      <!-- Descriptions Box / Rows -->
+      <div
+        v-if="section.kind === 'descriptions'"
+        :class="
+          cn(
+            'flex flex-col gap-2',
+            section.bordered !== false && 'border-border rounded-lg border p-3',
+          )
+        "
+      >
+        <SchemaFieldRenderer
+          v-for="field in visibleFields"
+          :key="field.name"
+          layout="descriptions"
+          :context="context"
+          :disabled="submitting"
+          :error="errors[field.name]"
+          :field="field"
+          :model-value="context.form[field.name]"
+          @blur="emit('blurField', field.name)"
+          @submit="emit('submit')"
+          @update:model-value="(val) => emit('updateField', field, val)"
+        />
+      </div>
 
-    <!-- Form Fields Grid -->
-    <div
-      v-else
-      :class="
-        cn(
-          'grid gap-3.5',
-          section.columns === 2 ? 'grid-cols-2' : 'grid-cols-1',
-          section.bordered && 'border-border rounded-lg border p-3',
-        )
-      "
-    >
-      <SchemaFieldRenderer
-        v-for="field in visibleFields"
-        :key="field.name"
-        layout="form"
-        :context="context"
-        :disabled="submitting"
-        :error="errors[field.name]"
-        :field="field"
-        :model-value="context.form[field.name]"
-        @blur="emit('blurField', field.name)"
-        @submit="emit('submit')"
-        @update:model-value="(val) => emit('updateField', field, val)"
-      />
-    </div>
+      <!-- Compact 2-Column Metadata Grid -->
+      <div
+        v-else-if="section.kind === 'grid'"
+        :class="
+          cn(
+            'grid grid-cols-2 gap-3',
+            section.bordered !== false && 'border-border rounded-lg border p-3',
+          )
+        "
+      >
+        <SchemaFieldRenderer
+          v-for="field in visibleFields"
+          :key="field.name"
+          layout="grid"
+          :context="context"
+          :disabled="submitting"
+          :error="errors[field.name]"
+          :field="field"
+          :model-value="context.form[field.name]"
+          @blur="emit('blurField', field.name)"
+          @submit="emit('submit')"
+          @update:model-value="(val) => emit('updateField', field, val)"
+        />
+      </div>
+
+      <!-- Form Fields Grid -->
+      <div
+        v-else
+        :class="
+          cn(
+            'grid gap-3.5',
+            formGridClass,
+            section.bordered && 'border-border rounded-lg border p-3',
+          )
+        "
+      >
+        <SchemaFieldRenderer
+          v-for="field in visibleFields"
+          :key="field.name"
+          layout="form"
+          :context="context"
+          :disabled="submitting"
+          :error="errors[field.name]"
+          :field="field"
+          :model-value="context.form[field.name]"
+          @blur="emit('blurField', field.name)"
+          @submit="emit('submit')"
+          @update:model-value="(val) => emit('updateField', field, val)"
+        />
+      </div>
+    </template>
 
     <!-- Section-scoped Actions -->
     <div v-if="visibleActions.length > 0" class="flex flex-wrap gap-2">

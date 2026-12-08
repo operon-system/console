@@ -37,6 +37,9 @@ describe('browserFormSheet proxy sync', () => {
     vi.clearAllMocks();
     mockFetch.mockImplementation(async (path: string) => {
       if (path.includes('/presets')) return [];
+      if (path.includes('/drivers')) {
+        return { activeVersion: '148.0.7778.215', releases: [], schemas: {} };
+      }
       if (path.includes('/proxies')) {
         return [
           {
@@ -241,6 +244,63 @@ describe('browserFormSheet create auto/custom & lossless edit', () => {
     vi.clearAllMocks();
     mockFetch.mockImplementation(async (path: string) => {
       if (path.includes('/presets')) return [];
+      if (path.includes('/drivers')) {
+        return {
+          activeVersion: '148.0.7778.215',
+          releases: [
+            {
+              channel: 'lts',
+              installed: true,
+              isActive: true,
+              notes: '',
+              status: 'recommended',
+              tag: '148.0.7778.215',
+              version: '148.0.7778.215',
+            },
+            {
+              channel: 'archive',
+              installed: false,
+              isActive: false,
+              notes: '',
+              status: 'deprecated',
+              tag: '142.0.7444.175',
+              version: '142.0.7444.175',
+            },
+          ],
+          schemas: {
+            '142.0.7444.175': {
+              engine: 'chromium',
+              fields: [
+                {
+                  cliFlag: '--fingerprint-platform',
+                  defaultValue: 'windows',
+                  group: 'core',
+                  key: 'osPlatform',
+                  label: 'OS platform',
+                  options: [
+                    { label: 'Windows', value: 'windows' },
+                    { label: 'macOS', value: 'macos' },
+                    { label: 'Linux', value: 'linux' },
+                  ],
+                  readOnly: false,
+                  storage: 'typed',
+                  widget: 'select',
+                },
+                {
+                  cliFlag: '--fingerprint-gpu-vendor',
+                  group: 'advanced',
+                  key: 'gpuVendor',
+                  label: 'GPU vendor (v142)',
+                  readOnly: false,
+                  storage: 'custom_param',
+                  widget: 'text',
+                },
+              ],
+              versionFamily: 'legacy-142',
+            },
+          },
+        };
+      }
       if (path.includes('/proxies')) return [];
       return {
         browser: {
@@ -300,6 +360,13 @@ describe('browserFormSheet create auto/custom & lossless edit', () => {
       ?.click();
     await nextTick();
 
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-testid="schema-section-toggle-driver-advanced"]',
+      )
+      ?.click();
+    await nextTick();
+
     setInputValue('#browser-os-version', '14.0.0');
     setInputValue('#browser-res-w', '1600');
     setInputValue('#browser-res-h', '900');
@@ -331,7 +398,7 @@ describe('browserFormSheet create auto/custom & lossless edit', () => {
     cleanup();
   });
 
-  it('losslessly preserves hidden fingerprintConfig fields when renaming in Edit mode', async () => {
+  it('renders legacy 142 customParams fields and preserves inactive customParams losslessly on Edit', async () => {
     const cleanup = mountFormSheet({
       createdAt: '2026-01-01T00:00:00Z',
       extensions: [],
@@ -339,6 +406,9 @@ describe('browserFormSheet create auto/custom & lossless edit', () => {
         acceptLang: 'en-US,en;q=0.9',
         brand: 'Edge',
         brandVersion: '148.0.7778.215',
+        customParams: {
+          gpuVendor: 'NVIDIA',
+        },
         deviceMemoryGb: 32,
         devicePixelRatio: 1.25,
         disableSpoofing: ['font'],
@@ -359,6 +429,7 @@ describe('browserFormSheet create auto/custom & lossless edit', () => {
       name: 'Original Edge',
       proxy: '',
       proxyId: null,
+      runtimeVersion: '142.0.7444.175',
       startupFlags: [],
       startupUrls: [],
       tags: [],
@@ -368,8 +439,11 @@ describe('browserFormSheet create auto/custom & lossless edit', () => {
       workspaceId: 'local-default',
     });
     await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await nextTick();
 
-    setInputValue('#browser-name', 'Renamed Edge');
+    setInputValue('#browser-custom-gpuVendor', 'AMD Radeon');
+    setInputValue('#browser-name', 'Renamed Legacy');
     await nextTick();
 
     document.body
@@ -384,11 +458,15 @@ describe('browserFormSheet create auto/custom & lossless edit', () => {
       );
       expect(patchCall).toBeDefined();
       const body = JSON.parse(patchCall?.[1]?.body);
-      expect(body.name).toBe('Renamed Edge');
+      expect(body.name).toBe('Renamed Legacy');
+      expect(body.runtimeVersion).toBe('142.0.7444.175');
       expect(body.fingerprintConfig).toMatchObject({
         acceptLang: 'en-US,en;q=0.9',
         brand: 'Edge',
         brandVersion: '148.0.7778.215',
+        customParams: {
+          gpuVendor: 'AMD Radeon',
+        },
         deviceMemoryGb: 32,
         devicePixelRatio: 1.25,
         disableSpoofing: ['font'],

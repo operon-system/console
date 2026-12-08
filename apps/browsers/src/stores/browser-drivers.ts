@@ -1,3 +1,5 @@
+import type { DriverCapabilitySchema } from '../api/browsers';
+
 import { computed, ref } from 'vue';
 
 import { createKernelDaemonClient, useKernel } from '@operon/kernel';
@@ -42,7 +44,23 @@ export const useBrowserDriversStore = defineStore('browsers:drivers', () => {
   const activeDriverVersion = computed(
     () => driversQuery.data.value?.activeVersion ?? '',
   );
+  const driverSchemas = computed<Record<string, DriverCapabilitySchema>>(
+    () => driversQuery.data.value?.schemas ?? {},
+  );
   const driversLoading = computed(() => driversQuery.isFetching.value);
+
+  function resolveDriverSchema(
+    version?: null | string,
+  ): DriverCapabilitySchema | null {
+    const clean = version?.trim();
+    if (clean && driverSchemas.value[clean]) {
+      return driverSchemas.value[clean] ?? null;
+    }
+    if (activeDriverVersion.value && driverSchemas.value[activeDriverVersion.value]) {
+      return driverSchemas.value[activeDriverVersion.value] ?? null;
+    }
+    return driverSchemas.value.__active__ ?? null;
+  }
 
   function pushDriverNotification(
     severity: 'error' | 'success',
@@ -162,11 +180,13 @@ export const useBrowserDriversStore = defineStore('browsers:drivers', () => {
     activeDriverVersion,
     applyProgressEvent,
     driverProgress,
+    driverSchemas,
     drivers,
     driversLoading,
     fetchDrivers,
     installDriver: (version: string) => installMutation.mutateAsync(version),
     pushDriverNotification,
+    resolveDriverSchema,
     uninstallDriver: (version: string) =>
       uninstallMutation.mutateAsync(version),
     useDriver: (version: string) => useMutationOp.mutateAsync(version),
