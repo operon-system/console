@@ -1,4 +1,6 @@
 import type {
+  AccessTokenListResponse,
+  AccessTokenRecord,
   AutoDetectBrowsersRequest,
   BatchDeleteBrowsersRequest,
   BatchDeleteBrowsersResponse,
@@ -16,12 +18,15 @@ import type {
   CiRunTriggerResponse,
   ClearBrowserActivityResponse,
   CloneBrowserRequest,
+  CreateAccessTokenRequest,
+  CreateAccessTokenResponse,
   CreateBrowserRequest,
   CreateBrowserResponse,
   CreateProxyRequest,
   CreateTaskRequest,
   CreateWorkspaceRequest,
   CredentialList,
+  DeleteAccessTokenResponse,
   DeleteBrowserResponse,
   DeleteWorkspaceResponse,
   DriverActionResponse,
@@ -286,6 +291,31 @@ export function createOperonClient(options: OperonClientOptions = {}) {
 
     health: (signal?: AbortSignal) =>
       request<HealthResponse>('/api/v1/health', { method: 'GET', signal }),
+
+    accessTokens: {
+      create: (body: CreateAccessTokenRequest) =>
+        request<CreateAccessTokenResponse>('/api/v1/access-tokens', {
+          body: JSON.stringify(body),
+          method: 'POST',
+        }),
+
+      list: () =>
+        request<AccessTokenListResponse>('/api/v1/access-tokens', {
+          method: 'GET',
+        }),
+
+      remove: (id: string) =>
+        request<DeleteAccessTokenResponse>(
+          `/api/v1/access-tokens/${encodeURIComponent(id)}`,
+          { method: 'DELETE' },
+        ),
+
+      revoke: (id: string) =>
+        request<AccessTokenRecord>(
+          `/api/v1/access-tokens/${encodeURIComponent(id)}/revoke`,
+          { method: 'POST' },
+        ),
+    },
 
     browsers: {
       autoDetect: (body?: AutoDetectBrowsersRequest) =>

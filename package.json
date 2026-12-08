@@ -79,7 +79,9 @@
     "build:chat": "pnpm -F @operon/chat run build",
     "dev:chat": "pnpm -F @operon/chat run dev",
     "build:secrets": "pnpm -F @operon/secrets run build",
-    "dev:secrets": "pnpm -F @operon/secrets run dev"
+    "dev:secrets": "pnpm -F @operon/secrets run dev",
+    "build:access-tokens": "pnpm -F @operon/access-tokens run build",
+    "dev:access-tokens": "pnpm -F @operon/access-tokens run dev"
   },
   "devDependencies": {
     "@operon/commitlint-config": "workspace:*",

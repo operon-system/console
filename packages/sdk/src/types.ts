@@ -47,6 +47,17 @@ export type LifecycleSettings = components['schemas']['LifecycleSettings'];
 export type UpdateLifecycleSettingsRequest =
   components['schemas']['UpdateLifecycleSettingsRequest'];
 
+// Access Tokens
+export type AccessTokenRecord = components['schemas']['AccessTokenRecord'];
+export type AccessTokenListResponse =
+  components['schemas']['AccessTokenListResponse'];
+export type CreateAccessTokenRequest =
+  components['schemas']['CreateAccessTokenRequest'];
+export type CreateAccessTokenResponse =
+  components['schemas']['CreateAccessTokenResponse'];
+export type DeleteAccessTokenResponse =
+  components['schemas']['DeleteAccessTokenResponse'];
+
 // Secrets & Credentials
 export type SecretStoreStatus = components['schemas']['SecretStoreStatus'];
 export type SecretRow = components['schemas']['SecretRow'];

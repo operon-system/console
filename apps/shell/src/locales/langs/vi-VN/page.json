@@ -110,7 +110,6 @@
     "core_kernel": "Core Kernel",
     "modules_extension": "và các module mở rộng",
     "ready": "Sẵn sàng",
-    "online": "Trực tuyến",
     "waiting": "Chờ kết nối",
     "sso_port": "Cổng SSO loopback",
     "api_latency": "Độ trễ API",
@@ -389,6 +388,10 @@
   },
   "secrets": {
     "title": "Secrets",
+    "overview": "Tổng quan"
+  },
+  "access-tokens": {
+    "title": "Access Tokens",
     "overview": "Tổng quan"
   }
 }

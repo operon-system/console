@@ -86,6 +86,16 @@ export const APP_REGISTRY: Record<string, RegisteredMicroApp> = {
     titleKey: 'page.secrets.title',
     order: 35,
   },
+  'access-tokens': {
+    id: 'access-tokens',
+    name: 'Access Tokens',
+    version: '0.1.0',
+    devPort: 5328,
+    defaultPath: 'index',
+    icon: 'lucide:key',
+    titleKey: 'page.access-tokens.title',
+    order: 36,
+  },
 };
 
 export function getRegisteredApp(id: string): RegisteredMicroApp | undefined {

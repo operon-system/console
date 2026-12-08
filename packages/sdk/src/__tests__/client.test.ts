@@ -88,6 +88,55 @@ describe('@operon/sdk client & SSE', () => {
         if (url.endsWith('/api/v1/secrets')) {
           return Response.json({ initialized: true, keyCount: 3 });
         }
+        if (url.endsWith('/api/v1/access-tokens') && init?.method === 'GET') {
+          return Response.json({
+            items: [
+              {
+                createdAt: '2026-12-08T00:00:00Z',
+                expiresAt: null,
+                id: 'atk_1',
+                lastUsedAt: null,
+                name: 'CLI',
+                revokedAt: null,
+                status: 'active',
+                tokenPrefix: 'opn_tok_test',
+              },
+            ],
+          });
+        }
+        if (
+          url.endsWith('/api/v1/access-tokens') &&
+          init?.method === 'POST'
+        ) {
+          return Response.json({
+            record: {
+              createdAt: '2026-12-08T00:00:00Z',
+              expiresAt: null,
+              id: 'atk_2',
+              lastUsedAt: null,
+              name: 'n8n',
+              revokedAt: null,
+              status: 'active',
+              tokenPrefix: 'opn_tok_live',
+            },
+            token: 'opn_tok_live_secret',
+          });
+        }
+        if (
+          url.endsWith('/api/v1/access-tokens/atk_2/revoke') &&
+          init?.method === 'POST'
+        ) {
+          return Response.json({
+            createdAt: '2026-12-08T00:00:00Z',
+            expiresAt: null,
+            id: 'atk_2',
+            lastUsedAt: null,
+            name: 'n8n',
+            revokedAt: '2026-12-08T01:00:00Z',
+            status: 'revoked',
+            tokenPrefix: 'opn_tok_live',
+          });
+        }
         if (url.endsWith('/api/v1/system/metrics')) {
           return Response.json({ cpuUsagePercent: 12.5 });
         }
@@ -146,6 +195,13 @@ describe('@operon/sdk client & SSE', () => {
 
     const secretsStatus = await client.secrets.status();
     expect(secretsStatus).toMatchObject({ initialized: true });
+
+    const tokenList = await client.accessTokens.list();
+    expect(tokenList.items).toHaveLength(1);
+    const createdToken = await client.accessTokens.create({ name: 'n8n' });
+    expect(createdToken.token).toBe('opn_tok_live_secret');
+    const revokedToken = await client.accessTokens.revoke('atk_2');
+    expect(revokedToken.status).toBe('revoked');
 
     const metrics = await client.system.metrics();
     expect(metrics).toMatchObject({ cpuUsagePercent: 12.5 });

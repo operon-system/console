@@ -110,7 +110,7 @@
     "core_kernel": "Core Kernel",
     "modules_extension": "and extension modules",
     "ready": "Ready",
-    "online": "Online",
+    "running": "Running",
     "waiting": "Waiting for connection",
     "sso_port": "SSO loopback port",
     "api_latency": "API latency",
@@ -126,7 +126,7 @@
     "service_gateway": "Local API Gateway",
     "service_gateway_desc": "Local proxy and REST gateway",
     "active": "Active",
-    "operational": "Online",
+    "operational": "Ready",
     "plugins_distribution": "Plugins distribution",
     "growth_timeline": "Workspace growth",
     "weekly_updates": "Recent updates",
@@ -389,6 +389,10 @@
   },
   "secrets": {
     "title": "Secrets",
+    "overview": "Overview"
+  },
+  "access-tokens": {
+    "title": "Access Tokens",
     "overview": "Overview"
   }
 }

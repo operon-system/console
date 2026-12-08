@@ -62,7 +62,8 @@
     "pinia": "catalog:",
     "vue": "catalog:",
     "vue-router": "catalog:",
-    "@operon/secrets": "workspace:*"
+    "@operon/secrets": "workspace:*",
+    "@operon/access-tokens": "workspace:*"
   },
   "devDependencies": {
     "@tauri-apps/cli": "catalog:",

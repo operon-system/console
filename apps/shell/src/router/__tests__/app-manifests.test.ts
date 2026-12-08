@@ -1,5 +1,6 @@
 import { createMemoryHistory, createRouter } from 'vue-router';
 
+import { accessTokensManifest } from '@operon/access-tokens';
 import { actionsManifest } from '@operon/actions';
 import { browsersManifest } from '@operon/browsers';
 import { secretsManifest } from '@operon/secrets';
@@ -78,6 +79,15 @@ describe('business application route integration', () => {
     const routes = secretsManifest.routes(t);
     const indexRoute = routes.find((route) => route.name === 'SecretsIndex');
     expect(secretsManifest.defaultPath).toBe('index');
+    expect(indexRoute?.path).toBe('index');
+  });
+
+  it('resolves the Access Tokens route under @operon/access-tokens', () => {
+    const routes = accessTokensManifest.routes(t);
+    const indexRoute = routes.find(
+      (route) => route.name === 'AccessTokensIndex',
+    );
+    expect(accessTokensManifest.defaultPath).toBe('index');
     expect(indexRoute?.path).toBe('index');
   });
 });

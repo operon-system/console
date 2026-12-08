@@ -1,0 +1,1 @@
+export { accessTokensManifest } from './manifest';

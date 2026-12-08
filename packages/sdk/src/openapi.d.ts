@@ -5,6 +5,70 @@
  */
 
 export interface paths {
+    "/api/v1/access-tokens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List access tokens
+         * @description Returns access token metadata without raw secret tokens or hashes.
+         */
+        get: operations["list_access_tokens"];
+        put?: never;
+        /**
+         * Create access token
+         * @description Issues a new revocable Bearer access token. The raw token is returned only once.
+         */
+        post: operations["create_access_token"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/access-tokens/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete access token
+         * @description Deletes an access token record from local storage.
+         */
+        delete: operations["delete_access_token"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/access-tokens/{id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revoke access token
+         * @description Marks an access token as revoked so future Bearer requests fail.
+         */
+        post: operations["revoke_access_token"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/browsers": {
         parameters: {
             query?: never;
@@ -988,6 +1052,19 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AccessTokenListResponse: {
+            items: components["schemas"]["AccessTokenRecord"][];
+        };
+        AccessTokenRecord: {
+            createdAt: string;
+            expiresAt?: string | null;
+            id: string;
+            lastUsedAt?: string | null;
+            name: string;
+            revokedAt?: string | null;
+            status: string;
+            tokenPrefix: string;
+        };
         ApiErrorResponse: {
             error: string;
             /** Format: int32 */
@@ -1068,7 +1145,7 @@ export interface components {
          *       "groupName": "default",
          *       "id": "profile_1",
          *       "isDefault": true,
-         *       "isOnline": false,
+         *       "isRunning": false,
          *       "name": "Personal Profile",
          *       "proxy": "socks5://127.0.0.1:1080",
          *       "tags": [
@@ -1110,7 +1187,7 @@ export interface components {
             /** @description Whether this profile is currently configured as the workspace default */
             isDefault: boolean;
             /** @description Whether an active browser process is currently connected */
-            isOnline: boolean;
+            isRunning: boolean;
             /** @description Timestamp (ISO/SQLite UTC) of the most recent collected activity for this profile */
             lastActivityAt?: string | null;
             /** @description User-friendly profile label */
@@ -1361,6 +1438,15 @@ export interface components {
             preserveSeed?: boolean | null;
             targetWorkspaceId?: string | null;
         };
+        CreateAccessTokenRequest: {
+            /** Format: int32 */
+            expiresInDays?: number | null;
+            name: string;
+        };
+        CreateAccessTokenResponse: {
+            record: components["schemas"]["AccessTokenRecord"];
+            token: string;
+        };
         /**
          * @description Request payload for creating a new browser profile
          * @example {
@@ -1455,6 +1541,10 @@ export interface components {
         CsvImportError: {
             reason: string;
             row: number;
+        };
+        DeleteAccessTokenResponse: {
+            id: string;
+            ok: boolean;
         };
         /** @description Confirmation returned upon deleting a browser profile */
         DeleteBrowserResponse: {
@@ -2303,6 +2393,153 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    list_access_tokens: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Access tokens list */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessTokenListResponse"];
+                };
+            };
+            /** @description Database error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    create_access_token: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAccessTokenRequest"];
+            };
+        };
+        responses: {
+            /** @description Access token created */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreateAccessTokenResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Database error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_access_token: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Access token deleted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteAccessTokenResponse"];
+                };
+            };
+            /** @description Token not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Database error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    revoke_access_token: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Access token revoked */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessTokenRecord"];
+                };
+            };
+            /** @description Token not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Database error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
     get_browsers: {
         parameters: {
             query?: {
@@ -2322,7 +2559,7 @@ export interface operations {
                 workspaceId?: string | null;
                 /** @description Optional scope ('workspace' | 'all') */
                 scope?: string | null;
-                /** @description Filter by runtime status ('online' | 'offline') */
+                /** @description Filter by browser process status ('running' | 'stopped') */
                 status?: string | null;
                 /** @description Filter by proxy presence ('true' | 'false') */
                 hasProxy?: boolean | null;
