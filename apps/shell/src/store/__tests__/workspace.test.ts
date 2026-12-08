@@ -73,7 +73,7 @@ vi.mock('#/api/core/workspace', () => ({
   })),
 }));
 
-describe('useWorkspaceStore Pinia store offline-first suite', () => {
+describe('useWorkspaceStore Pinia store local-first suite', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
     vi.clearAllMocks();

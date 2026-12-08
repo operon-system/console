@@ -55,7 +55,7 @@ function resolveRouteWithFallback(
 }
 
 /**
- * Access control router guard configuration (Offline-First Local Operator mode).
+ * Access control router guard configuration (Local-First local operator mode).
  * @param router
  */
 function setupAccessGuard(router: Router) {

@@ -426,7 +426,7 @@ import { mockDaemon } from '../fixtures/daemon-mock';
 
 test.describe('${titleName} micro-app', () => {
   test('renders /${name}/index when daemon is healthy', async ({ page }) => {
-    await mockDaemon(page, { mode: 'online' });
+    await mockDaemon(page, { mode: 'reachable' });
 
     await page.goto('/${name}/index');
     await expect(page.locator('h2')).toBeVisible();

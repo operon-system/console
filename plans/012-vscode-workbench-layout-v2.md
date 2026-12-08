@@ -68,7 +68,7 @@ All commands run from `c:\Users\ndtu6\Repository\operon\console` unless noted:
 
 | Purpose | Command | Expected on success |
 | --- | --- | --- |
-| Workspace install (after adding new package) | `pnpm install --offline` (fallback: `pnpm install`) | exit 0 |
+| Workspace install (after adding new package) | `pnpm install --local-only` (fallback: `pnpm install`) | exit 0 |
 | Auto-format new files | `pnpm exec vsh lint --format` | exit 0 |
 | Lint & format check | `pnpm lint` (`vsh lint`) | exit 0, 0 errors |
 | Architecture & circular deps | `pnpm check:architecture && pnpm check:circular` | exit 0 |
@@ -139,7 +139,7 @@ Create the new package under `packages/@core/ui-kit/vscode-layout/`:
   - `"devDependencies"`: `{ "unplugin-vue": "catalog:" }`.
 - `tsconfig.json`: exact copy of `packages/@core/ui-kit/layout-ui/tsconfig.json`.
 - `tsdown.config.ts`: exact copy of `packages/@core/ui-kit/layout-ui/tsdown.config.ts`.
-- Create minimal placeholder `src/index.ts` and run `pnpm install --offline` (or `pnpm install`).
+- Create minimal placeholder `src/index.ts` and run `pnpm install --local-only` (or `pnpm install`).
 
 **Verify**: `pnpm --filter @operon-core/vscode-layout typecheck` → exits 0.
 

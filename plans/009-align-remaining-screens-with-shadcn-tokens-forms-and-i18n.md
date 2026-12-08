@@ -20,7 +20,7 @@ Even after Plans 001–005 and 008, many screens still violate `shadcn-vue` rule
 1. `apps/system/src/views/index.vue` is 100% hardcoded English while 161 keys sit unused in `apps/system/src/locales/langs/{en-US,vi-VN}/system.json`. `task-inspector-schema.ts`, `ChatToolRichView.vue`, `browsers` schemas/dialogs/SSE logs, `workspaces/views/index.vue:134` (wrong key `workspaces.default_plan_desc`), and `analytics.ts` / `use-date-format.ts` (`'vi-VN'` hardcoded) also ship untranslated or misleading UI text alongside ~98 unused locale keys across `workspaces`/`browsers`/`tasks`.
 2. Raw Tailwind palette classes (`emerald-*`, `amber-*`, `rose-*`, `red-300`, `sky-*`, `dark:text-*`, `dark:border-neutral-*`) persist across `RunStatusIcon.vue`, `RunStepList.vue`, `browsers`, `tasks`, `workspaces`, `shell`, `drawer.vue`, and `sheet.ts`.
 3. Several panels/forms still use custom styled banners instead of `<Alert>` / `<Empty>`, dump body markup inside padded `<Card>` without `<CardHeader>`/`<CardContent>`, omit `<FieldGroup>` / `<Field>` / `<FieldError>` + `data-invalid`/`aria-invalid`, omit `<SelectGroup>` / `<ModelSelectorTrigger>`, loop `<Button>` instead of `<ToggleGroup>`, or add explicit `size-3.5 mr-1.5` classes on button icons instead of `data-icon="inline-start"`.
-4. `apps/shell/src/api/core/analytics.ts` and `analytics/index.vue` report `daemon.status: 'ready'` / `system.status: 'healthy'` unconditionally even when offline or rejected.
+4. `apps/shell/src/api/core/analytics.ts` and `analytics/index.vue` report `daemon.status: 'ready'` / `system.status: 'healthy'` unconditionally even when local-only or rejected.
 
 ## Current state
 
@@ -96,13 +96,13 @@ Sweep and replace non-`MetricCard` raw `emerald-*`, `amber-*`, `rose-*`, `red-30
 
 1. Inspect `apps/system/src/locales/langs/{en-US,vi-VN}/system.json` (161 keys): wire `apps/system/src/views/index.vue` to `$t('system.*')`, add any missing keys in both `en-US` & `vi-VN`, update `apps/system/src/views/__tests__/routing.test.ts` assertions, and prune genuinely unreferenced keys from `system.json`.
 2. Localize `apps/tasks/src/tasks/components/task-inspector-schema.ts` + update `task-inspector-sheet.test.ts`; localize `apps/browsers` schemas/dialogs/columns/SSE logs, `apps/chat` `ChatToolRichView.vue` / `use-operon-chat.ts` / `local-ops-adapter.ts` unaccented strings; fix `workspaces/views/index.vue:134` subtitle key (`workspaces.page_desc` or accurate summary).
-3. Use active i18n locale in `apps/shell/src/composables/use-date-format.ts` and `api/core/analytics.ts`, and compute real degraded/offline `system.status` and `daemon.status` from `Promise.allSettled` results + `getDaemonStatus()` in `analytics.ts` / `analytics/index.vue`.
+3. Use active i18n locale in `apps/shell/src/composables/use-date-format.ts` and `api/core/analytics.ts`, and compute real degraded/local-only `system.status` and `daemon.status` from `Promise.allSettled` results + `getDaemonStatus()` in `analytics.ts` / `analytics/index.vue`.
 4. Audit unused keys in `workspaces.json`, `browsers.json`, `tasks.json` (remember keep keys used by dynamic builders!) and prune confirmed dead entries from both `en-US` and `vi-VN`. **Verify**: `pnpm run check:i18n && pnpm run check:type && pnpm run lint && rtk bypass pnpm run test:unit` → exit 0, 100% i18n parity, all tests pass.
 
 ## Test plan
 
 - Update `apps/system/src/views/__tests__/routing.test.ts` and `apps/tasks/src/tasks/components/__tests__/task-inspector-sheet.test.ts` expectations for `$t(...)` keys.
-- Add unit tests for `analytics.ts` reporting `'degraded'` / `'offline'` when daemon is offline or API calls reject, and for `TaskInspectorSheet` `data-invalid` / `FieldError` rendering on empty title.
+- Add unit tests for `analytics.ts` reporting `'degraded'` / `'local-only'` when daemon is local-only or API calls reject, and for `TaskInspectorSheet` `data-invalid` / `FieldError` rendering on empty title.
 
 ## Done criteria
 

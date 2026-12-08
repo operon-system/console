@@ -23,7 +23,7 @@ function readStoredProfile(): UpdateUserProfileInput {
 }
 
 /**
- * Get current local operator info (Phase 1 offline-first mode).
+ * Get current local operator info (Phase 1 local-first mode).
  */
 export async function getCurrentUser(): Promise<UserInfo> {
   const stored = readStoredProfile();

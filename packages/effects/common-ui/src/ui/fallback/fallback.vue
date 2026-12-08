@@ -31,7 +31,7 @@ const IconHello = defineAsyncComponent(
   () => import('./icons/icon-coming-soon.vue'),
 );
 const IconOffline = defineAsyncComponent(
-  () => import('./icons/icon-offline.vue'),
+  () => import('./icons/icon-unreachable.vue'),
 );
 
 const titleText = computed(() => {

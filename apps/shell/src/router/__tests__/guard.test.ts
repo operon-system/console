@@ -38,7 +38,7 @@ vi.mock('#/utils/welcome', () => ({
   shouldRedirectUnreachableVisitor: vi.fn(() => false),
 }));
 
-describe('createRouterGuard offline-first local session boot', () => {
+describe('createRouterGuard local-first session boot', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
     vi.clearAllMocks();

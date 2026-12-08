@@ -2,12 +2,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { assertValidEnvironment, validateEnvironment } from '../env-validator';
 
-describe('env-validator (Offline-First)', () => {
+describe('env-validator (Local-First)', () => {
   afterEach(() => {
     vi.unstubAllEnvs();
   });
 
-  it('validates cleanly with default offline configuration', () => {
+  it('validates cleanly with default local configuration', () => {
     const result = validateEnvironment();
     expect(result.errors).toEqual([]);
   });

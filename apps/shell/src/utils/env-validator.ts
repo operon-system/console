@@ -1,5 +1,5 @@
 /**
- * Environment Validator for Offline-First Phase 1 Console
+ * Environment Validator for Local-First Phase 1 Console
  */
 
 export interface EnvValidationResult {

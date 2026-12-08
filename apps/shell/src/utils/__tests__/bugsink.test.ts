@@ -11,7 +11,7 @@ import {
   sanitizeUrl,
 } from '../bugsink';
 
-describe('local error diagnostics utility (offline-first)', () => {
+describe('local error diagnostics utility (local-first)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -78,7 +78,7 @@ describe('local error diagnostics utility (offline-first)', () => {
     });
   });
 
-  describe('offline telemetry guarantees', () => {
+  describe('local telemetry guarantees', () => {
     it('keeps external telemetry disabled and deduplicates Error instances', () => {
       expect(isTelemetryDisabled({ enabled: true })).toBe(true);
 

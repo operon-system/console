@@ -28,7 +28,7 @@ let isInitialized = false;
 let earlyInterceptionSetup = false;
 
 /**
- * External telemetry is always disabled in offline-first Operon builds.
+ * External telemetry is always disabled in local-first Operon builds.
  */
 export function isTelemetryDisabled(_customConfig?: BugsinkConfig): boolean {
   return true;

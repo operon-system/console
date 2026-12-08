@@ -33,7 +33,7 @@ Status values: `TODO` | `IN PROGRESS` | `DONE` | `BLOCKED (with one-line reason)
 
 - **Critical test suites still thin on interaction/runtime boundaries**: Playwright E2E has only 4 specs (not wired into `.github/workflows/quality.yml`) and omits `@operon/actions`, `@operon/system`, and `/auth/desktop`; Tauri native adapters (`storage-driver`, `notification-driver`, `updater`) and Rust `src-tauri` have zero unit tests; `ProxiesPanel`, `TrashPanel`, `SseMissionPanel`, `ActionsRunsView`, `Workspaces`, and `TasksTableBulkBar` lack DOM interaction tests (`Test Coverage` additions are embedded per-plan in `006`–`010`, with full Playwright CI expansion deferred).
 - **Direction spikes (`DIR-01`–`DIR-04`, available as design/spike plans on request)**:
-  1. Standardize daemon HTTP/SSE transport onto `@operon/sdk` (`subscribeOperonEvents`) + add offline fixtures to `createMockKernel()` (removes bearer token from `EventSource` URL query string in `packages/kernel/src/daemon-events.ts:48-52`).
+  1. Standardize daemon HTTP/SSE transport onto `@operon/sdk` (`subscribeOperonEvents`) + add local-only fixtures to `createMockKernel()` (removes bearer token from `EventSource` URL query string in `packages/kernel/src/daemon-events.ts:48-52`).
   2. Expose Tauri native file-picker (`openFileDialog`/`saveFileDialog`) & `get_app_environment` diagnostics via `useKernel()` for Browsers extension/cookie flows.
   3. Extend `BackgroundTasksSheet` (`apps/shell/src/components/common/background-tasks-sheet.vue`) to stream paged output for any daemon `ProcessSummary` via `sdk.system.processOutput`.
   4. Sunset legacy template scaffolding (`extraAppConfig`, `injectMetadata`, `useAppConfig`, `AboutUI`) from `internal/vite-config` & `packages/effects`.

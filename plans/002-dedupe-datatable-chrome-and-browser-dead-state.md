@@ -71,7 +71,7 @@ All three CRUD DataTable screens (`browsers`, `drivers`, and `tasks`) already co
 **Out of scope** (do NOT touch):
 
 - `apps/browsers/src/components/browsers/browser-form-sheet.vue` or color tokens inside `tasks/data/data.ts` (covered in Plan 004).
-- `apps/tasks/src/stores/sample.ts` rename/offline behavior (covered in Plan 003).
+- `apps/tasks/src/stores/sample.ts` rename/local-only behavior (covered in Plan 003).
 - `OperonTableAction` in `packages/@core/ui-kit/shadcn-ui` (leave untouched unless explicitly scoped).
 - `apps/browsers/src/components/browsers/browsers-table-metrics.vue` / `drivers-table-metrics.vue` / `tasks-table-metrics.vue` (already thin wrappers around shared `MetricCard` + `resolveTableMetricPresetKey` / `toggleTableMetricPreset`; extraction would be premature abstraction per Ponytail).
 

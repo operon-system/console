@@ -66,7 +66,7 @@ Several repo-wide dependency, CI quality-gate, scaffolder, and release-script mi
 
 ### Step 1: Patch high-severity npm advisories (if network/proxy allows lockfile refresh)
 
-Bump `axios` (`>=1.20.0`), `vue-i18n` / `@intlify/core-base` (`>=11.4.14`), and `zod` (`>=4.6.6`) in `pnpm-workspace.yaml` (using `$env:HTTP_PROXY="http://127.0.0.1:8118"; $env:HTTPS_PROXY="http://127.0.0.1:8118"` if offline behind firewall). Run `pnpm install` to refresh `pnpm-lock.yaml` cleanly (and verify `packages/effects/request` / `pnpm check:dep`). **Verify**: `pnpm audit --prod --audit-level=high` exits 0 (0 high/critical) and `pnpm run check:type && rtk bypass pnpm run test:unit` pass.
+Bump `axios` (`>=1.20.0`), `vue-i18n` / `@intlify/core-base` (`>=11.4.14`), and `zod` (`>=4.6.6`) in `pnpm-workspace.yaml` (using `$env:HTTP_PROXY="http://127.0.0.1:8118"; $env:HTTPS_PROXY="http://127.0.0.1:8118"` if local-only behind firewall). Run `pnpm install` to refresh `pnpm-lock.yaml` cleanly (and verify `packages/effects/request` / `pnpm check:dep`). **Verify**: `pnpm audit --prod --audit-level=high` exits 0 (0 high/critical) and `pnpm run check:type && rtk bypass pnpm run test:unit` pass.
 
 ### Step 2: Prune unused `shadcn-ui` deps/folders & unify `cn`
 

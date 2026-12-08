@@ -129,7 +129,7 @@ function isIgnoredBenignMessage(entry) {
   const text = entry.text || '';
   const url = entry.url || '';
 
-  // 1. Expected PNA loopback daemon probe when local Rust daemon (:8765) is offline
+  // 1. Expected PNA loopback daemon probe when local Rust daemon (:8765) is unreachable
   if (
     url.includes('127.0.0.1:8765') ||
     text.includes('127.0.0.1:8765') ||
@@ -169,7 +169,7 @@ function isIgnoredBenignMessage(entry) {
     return true;
   }
 
-  // 5. Headless test synthetic token / offline backend probes (Supabase auth / mock JWT token exchange)
+  // 5. Headless test synthetic token and local backend probes
   if (
     url.includes('/auth/v1/user') ||
     url.includes('/rest/v1/permissions') ||

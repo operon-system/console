@@ -51,7 +51,7 @@ vi.mock('#/utils/bugsink', () => ({
   setBugsinkUser: vi.fn(),
 }));
 
-describe('useAuthStore offline-first lifecycle', () => {
+describe('useAuthStore local-first lifecycle', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
     vi.clearAllMocks();
