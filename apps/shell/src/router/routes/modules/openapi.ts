@@ -10,7 +10,7 @@ const routes: RouteRecordRaw[] = [
     meta: {
       authority: ['superadmin', 'local_operator'],
       icon: 'lucide:braces',
-      order: 50,
+      order: 100,
       platform: 'all',
       plugin: 'operon',
       title: $t('page.openapi.title'),

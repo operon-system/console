@@ -7,6 +7,8 @@ import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import notificationRoutes from '#/router/routes/modules/notifications';
+import openapiRoutes from '#/router/routes/modules/openapi';
+import { APP_REGISTRY } from '#/registry/apps';
 import { useNotificationStore } from '#/store';
 
 import NotificationsView from '../index.vue';
@@ -69,11 +71,35 @@ describe('notifications route & page', () => {
     expect(notificationRoutes[0]).toMatchObject({
       meta: expect.objectContaining({
         icon: 'lucide:bell',
-        order: 45,
+        order: 50,
       }),
       name: 'Notifications',
       path: '/notifications',
     });
+  });
+
+  it('orders sidebar entries from core execution through scope, security, and system', () => {
+    const entries = [
+      ...Object.values(APP_REGISTRY).map((item) => ({
+        id: item.id,
+        order: item.order,
+      })),
+      { id: 'notifications', order: notificationRoutes[0]?.meta?.order ?? 999 },
+      { id: 'openapi', order: openapiRoutes[0]?.meta?.order ?? 999 },
+    ].sort((a, b) => a.order - b.order);
+
+    expect(entries.map((entry) => entry.id)).toEqual([
+      'chat',
+      'browsers',
+      'tasks',
+      'actions',
+      'notifications',
+      'workspaces',
+      'secrets',
+      'access-tokens',
+      'system',
+      'openapi',
+    ]);
   });
 
   it('renders notifications in vxe grid and supports mark all read and DND toggle', async () => {

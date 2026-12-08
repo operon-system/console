@@ -14,7 +14,7 @@ const routes: RouteRecordRaw[] = [
       authority: ['superadmin', 'local_operator'],
       hideChildrenInMenu: true,
       icon: appMeta?.icon || 'lucide:circle-play',
-      order: appMeta?.order || 25,
+      order: appMeta?.order || 40,
       platform: 'all',
       plugin: 'operon',
       title: $t(appMeta?.titleKey || 'page.actions.title'),

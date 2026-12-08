@@ -24,7 +24,7 @@ export const APP_REGISTRY: Record<string, RegisteredMicroApp> = {
     defaultPath: 'index',
     icon: 'lucide:radar',
     titleKey: 'page.browserCenter.title',
-    order: 10,
+    order: 20,
   },
   system: {
     id: 'system',
@@ -34,7 +34,7 @@ export const APP_REGISTRY: Record<string, RegisteredMicroApp> = {
     defaultPath: 'overview',
     icon: 'lucide:shield-check',
     titleKey: 'page.system.title',
-    order: 30,
+    order: 90,
   },
   workspaces: {
     id: 'workspaces',
@@ -44,7 +44,7 @@ export const APP_REGISTRY: Record<string, RegisteredMicroApp> = {
     defaultPath: '',
     icon: 'lucide:building-2',
     titleKey: 'page.workspaces.title',
-    order: 40,
+    order: 60,
   },
   tasks: {
     id: 'tasks',
@@ -54,7 +54,7 @@ export const APP_REGISTRY: Record<string, RegisteredMicroApp> = {
     defaultPath: 'index',
     icon: 'lucide:list-todo',
     titleKey: 'page.tasks.title',
-    order: 20,
+    order: 30,
   },
   actions: {
     id: 'actions',
@@ -64,7 +64,7 @@ export const APP_REGISTRY: Record<string, RegisteredMicroApp> = {
     defaultPath: 'runs',
     icon: 'lucide:circle-play',
     titleKey: 'page.actions.title',
-    order: 25,
+    order: 40,
   },
   chat: {
     id: 'chat',
@@ -74,7 +74,7 @@ export const APP_REGISTRY: Record<string, RegisteredMicroApp> = {
     defaultPath: '',
     icon: 'lucide:sparkles',
     titleKey: 'page.chat.title',
-    order: -1,
+    order: 10,
   },
   secrets: {
     id: 'secrets',
@@ -84,7 +84,7 @@ export const APP_REGISTRY: Record<string, RegisteredMicroApp> = {
     defaultPath: 'index',
     icon: 'lucide:key-round',
     titleKey: 'page.secrets.title',
-    order: 35,
+    order: 70,
   },
   'access-tokens': {
     id: 'access-tokens',
@@ -94,7 +94,7 @@ export const APP_REGISTRY: Record<string, RegisteredMicroApp> = {
     defaultPath: 'index',
     icon: 'lucide:key',
     titleKey: 'page.access-tokens.title',
-    order: 36,
+    order: 80,
   },
 };
 
