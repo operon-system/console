@@ -161,6 +161,7 @@ export interface SchemaSheetDefinition<
   TRecord = any,
   TForm extends Record<string, any> = Record<string, any>,
 > {
+  accordion?: boolean;
   actions?: SchemaActionDef<TRecord, TForm>[];
   badges?: (ctx: SchemaFieldContext<TRecord, TForm>) => SchemaHeaderBadge[];
   copyableId?: (

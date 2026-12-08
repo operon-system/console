@@ -216,12 +216,14 @@ watch(
         :dot="showDot"
         :do-not-disturb="notificationStore.doNotDisturb"
         :notifications="notifications"
+        :show-view-all="true"
         @clear="handleNoticeClear"
         @read="(item) => item.id && markRead(item.id)"
         @remove="(item) => item.id && remove(item.id)"
         @update:do-not-disturb="notificationStore.setDoNotDisturb($event)"
         @make-all="handleMakeAll"
         @on-click="handleClick"
+        @view-all="router.push('/notifications')"
       />
     </template>
     <template #extra>

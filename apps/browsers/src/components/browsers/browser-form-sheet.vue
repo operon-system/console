@@ -9,7 +9,11 @@ import type {
 
 import { computed, ref, watch } from 'vue';
 
-import { defineSchemaSheet, SchemaSheet, useAsyncAction } from '@operon/common-ui';
+import {
+  defineSchemaSheet,
+  SchemaSheet,
+  useAsyncAction,
+} from '@operon/common-ui';
 
 import {
   Alert,
@@ -126,6 +130,12 @@ function parseTags(raw: unknown): string[] {
     .filter(Boolean);
 }
 
+function hasConfiguredProxy(form: Record<string, any>): boolean {
+  const proxyId = String(form.proxyId ?? '').trim();
+  if (proxyId && proxyId !== '__custom__') return true;
+  return Boolean(String(form.proxy ?? '').trim());
+}
+
 function handleCustomProxyInput(
   raw: number | string,
   currentProxy: string,
@@ -137,6 +147,8 @@ function handleCustomProxyInput(
   }
   if (text.trim()) {
     setFieldValue('proxyId', '__custom__');
+  } else {
+    setFieldValue('timezone', '');
   }
 }
 
@@ -146,7 +158,9 @@ function handleProxyPoolChange(
 ) {
   const clean = String(next || '__custom__');
   setFieldValue('proxyId', clean);
-  if (clean !== '__custom__') {
+  if (clean === '__custom__') {
+    setFieldValue('timezone', '');
+  } else {
     setFieldValue('proxy', '');
     probeResult.value = null;
     probeError.value = '';
@@ -186,7 +200,11 @@ function buildEditOrCustomFingerprint(
     const cleanStr = typeof raw === 'string' ? raw.trim() : raw;
     if (cleanStr !== undefined && cleanStr !== null && cleanStr !== '') {
       customParams[field.key] = cleanStr;
-    } else if (isEditMode.value && base.customParams && field.key in base.customParams) {
+    } else if (
+      isEditMode.value &&
+      base.customParams &&
+      field.key in base.customParams
+    ) {
       customParams[field.key] = null;
     }
   }
@@ -220,10 +238,14 @@ function buildEditOrCustomFingerprint(
     ...base,
     acceptLang: pickStr('acceptLang', base.acceptLang),
     brand: pickStr('brand', base.brand),
-    customParams: Object.keys(customParams).length > 0 ? customParams : undefined,
+    customParams:
+      Object.keys(customParams).length > 0 ? customParams : undefined,
     devicePixelRatio: pickNum('devicePixelRatio', base.devicePixelRatio),
     disableSpoofing: nextSpoofing,
-    hardwareConcurrency: pickNum('hardwareConcurrency', base.hardwareConcurrency),
+    hardwareConcurrency: pickNum(
+      'hardwareConcurrency',
+      base.hardwareConcurrency,
+    ),
     lang: pickStr('lang', base.lang),
     osPlatform: pickStr('osPlatform', base.osPlatform),
     osVersion: pickStr('osVersion', base.osVersion),
@@ -324,7 +346,8 @@ const profileSchema = computed<
           : null;
       const startupUrls = parseTags(values.startupUrlsRaw);
       const cleanUa = String(values.userAgent ?? '').trim();
-      const cleanTz = String(values.timezone ?? '').trim();
+      const hasProxy = Boolean(cleanProxy || cleanProxyId);
+      const cleanTz = hasProxy ? String(values.timezone ?? '').trim() : '';
       const cleanGroup = String(values.groupName ?? '').trim() || 'default';
 
       if (ctx.record) {
@@ -605,6 +628,11 @@ const profileSchema = computed<
               nullableSentinel: '__auto__',
               options: getTimezoneOptions(),
             }),
+            description: ({ form }) =>
+              hasConfiguredProxy(form)
+                ? ''
+                : $t('browsers.timezone_direct_disabled_help'),
+            disabledWhen: ({ form }) => !hasConfiguredProxy(form),
             id: 'browser-tz',
             label: () => $t('browsers.field_timezone'),
             name: 'timezone',

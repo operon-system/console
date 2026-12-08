@@ -292,7 +292,10 @@ describe('browserFormSheet create auto/custom & lossless edit', () => {
                   key: 'gpuVendor',
                   label: 'GPU vendor (v142)',
                   options: [
-                    { label: 'Google Inc. (NVIDIA)', value: 'Google Inc. (NVIDIA)' },
+                    {
+                      label: 'Google Inc. (NVIDIA)',
+                      value: 'Google Inc. (NVIDIA)',
+                    },
                   ],
                   readOnly: false,
                   storage: 'custom_param',
@@ -477,6 +480,7 @@ describe('browserFormSheet create auto/custom & lossless edit', () => {
       const body = JSON.parse(patchCall?.[1]?.body);
       expect(body.name).toBe('Renamed Legacy');
       expect(body.runtimeVersion).toBe('142.0.7444.175');
+      expect(body.timezone).toBeNull();
       expect(body.fingerprintConfig).toMatchObject({
         acceptLang: 'en-US,en;q=0.9',
         brand: 'Edge',
@@ -498,6 +502,53 @@ describe('browserFormSheet create auto/custom & lossless edit', () => {
         webrtcMode: 'proxy_shielded',
       });
     });
+
+    cleanup();
+  });
+
+  it('disables timezone selector in Direct mode and unlocks only when a proxy is configured', async () => {
+    const cleanup = mountFormSheet({
+      createdAt: '2026-01-01T00:00:00Z',
+      extensions: [],
+      fingerprintConfig: { osPlatform: 'windows', seed: 101 },
+      groupName: 'default',
+      id: 'prf_tz_dep',
+      isDefault: false,
+      isRunning: false,
+      name: 'Direct Profile',
+      proxy: '',
+      proxyId: null,
+      startupFlags: [],
+      startupUrls: [],
+      tags: [],
+      timezone: '',
+      updatedAt: '2026-01-01T00:00:00Z',
+      userAgent: null,
+      workspaceId: 'local-default',
+    });
+    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await nextTick();
+
+    const tzEl = () =>
+      document.body.querySelector<HTMLButtonElement>('#browser-tz');
+    const tzCustomToggle = () =>
+      document.body.querySelector<HTMLButtonElement>(
+        '[data-testid="fp-timezone-custom-toggle"]',
+      );
+    expect(tzEl()).not.toBeNull();
+    expect(tzEl()?.hasAttribute('disabled')).toBe(true);
+    expect(tzCustomToggle()?.hasAttribute('disabled')).toBe(true);
+
+    setInputValue('#browser-proxy', 'http://127.0.0.1:8080');
+    await nextTick();
+    expect(tzEl()?.hasAttribute('disabled')).toBe(false);
+    expect(tzCustomToggle()?.hasAttribute('disabled')).toBe(false);
+
+    setInputValue('#browser-proxy', '');
+    await nextTick();
+    expect(tzEl()?.hasAttribute('disabled')).toBe(true);
+    expect(tzCustomToggle()?.hasAttribute('disabled')).toBe(true);
 
     cleanup();
   });

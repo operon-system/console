@@ -14,19 +14,16 @@ const t = (key: string) => key;
 
 describe('business application route integration', () => {
   it.each(['', '/system'])(
-    'resolves system screens and permissions under %s',
+    'resolves local system overview under %s',
     (prefix) => {
       const router = createRouter({
         history: createMemoryHistory(),
         routes: [{ path: prefix || '/', children: systemManifest.routes(t) }],
       });
-      const users = router.resolve(`${prefix}/users`);
-      expect(users.name).toBe('SystemUsers');
-      expect(users.meta.authority).toEqual(['superadmin']);
-      expect(users.matched.at(-1)?.props.default).toEqual({ tab: 'users' });
-      expect(
-        router.resolve(`${prefix}/audit-logs`).matched.at(-1)?.props.default,
-      ).toEqual({ tab: 'audit' });
+      const overview = router.resolve(`${prefix}/overview`);
+      expect(overview.name).toBe('SystemOverview');
+      expect(overview.meta.authority).toEqual(['superadmin', 'local_operator']);
+      expect(systemManifest.routes(t)).toHaveLength(1);
     },
   );
 

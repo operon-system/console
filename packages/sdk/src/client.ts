@@ -4,6 +4,7 @@ import type {
   AutoDetectBrowsersRequest,
   BatchCreateBrowsersRequest,
   BatchCreateBrowsersResponse,
+  BatchDeleteBrowserActivityRequest,
   BatchDeleteBrowsersRequest,
   BatchDeleteBrowsersResponse,
   BatchImportProxiesRequest,
@@ -19,6 +20,7 @@ import type {
   CiRunPayload,
   CiRunTriggerResponse,
   ClearBrowserActivityResponse,
+  ClearWorkspaceBrowserActivityQuery,
   CloneBrowserRequest,
   CreateAccessTokenRequest,
   CreateAccessTokenResponse,
@@ -43,6 +45,7 @@ import type {
   ListDriversResponse,
   ListProxiesQuery,
   ListTrashBrowsersQuery,
+  ListWorkspaceBrowserActivityQuery,
   MigrateWorkspacesRequest,
   MoveBrowserRequest,
   PatchBrowserRequest,
@@ -70,6 +73,8 @@ import type {
   SystemResponse,
   TaskMutationCountResponse,
   TaskRecord,
+  TileBrowserWindowsRequest,
+  TileBrowserWindowsResponse,
   UnbindBrowserResponse,
   UpdateBrowserRequest,
   UpdateBrowserResponse,
@@ -339,9 +344,24 @@ export function createOperonClient(options: OperonClientOptions = {}) {
           method: 'POST',
         }),
 
+      batchDeleteActivity: (body: BatchDeleteBrowserActivityRequest) =>
+        request<ClearBrowserActivityResponse>(
+          '/api/v1/browsers/activity/batch/delete',
+          {
+            body: JSON.stringify(body),
+            method: 'POST',
+          },
+        ),
+
       clearActivity: (id: string) =>
         request<ClearBrowserActivityResponse>(
           `/api/v1/browsers/${encodeURIComponent(id)}/activity`,
+          { method: 'DELETE' },
+        ),
+
+      clearWorkspaceActivity: (query?: ClearWorkspaceBrowserActivityQuery) =>
+        request<ClearBrowserActivityResponse>(
+          `/api/v1/browsers/activity${buildQuery(query ?? undefined)}`,
           { method: 'DELETE' },
         ),
 
@@ -366,6 +386,12 @@ export function createOperonClient(options: OperonClientOptions = {}) {
         }),
 
       drivers: {
+        cancel: (version: string) =>
+          request<DriverActionResponse>(
+            `/api/v1/browsers/drivers/${encodeURIComponent(version)}/cancel`,
+            { method: 'POST' },
+          ),
+
         install: (version: string) =>
           request<DriverActionResponse>(
             `/api/v1/browsers/drivers/${encodeURIComponent(version)}/install`,
@@ -443,6 +469,12 @@ export function createOperonClient(options: OperonClientOptions = {}) {
       listActivity: (id: string, limit = 100) =>
         request<BrowserActivityListResponse>(
           `/api/v1/browsers/${encodeURIComponent(id)}/activity${buildQuery({ limit })}`,
+          { method: 'GET' },
+        ),
+
+      listWorkspaceActivity: (query?: ListWorkspaceBrowserActivityQuery) =>
+        request<BrowserActivityListResponse>(
+          `/api/v1/browsers/activity${buildQuery(query ?? undefined)}`,
           { method: 'GET' },
         ),
 
@@ -525,7 +557,7 @@ export function createOperonClient(options: OperonClientOptions = {}) {
             body: JSON.stringify(body),
             method: 'POST',
           },
-          30_000,
+          300_000,
         ),
 
       stopSession: (id: string, force?: boolean) =>
@@ -535,6 +567,12 @@ export function createOperonClient(options: OperonClientOptions = {}) {
           )}`,
           { method: 'DELETE' },
         ),
+
+      tileWindows: (body: TileBrowserWindowsRequest = {}) =>
+        request<TileBrowserWindowsResponse>('/api/v1/browsers/grid/tile', {
+          body: JSON.stringify(body),
+          method: 'POST',
+        }),
 
       unbind: (id: string) =>
         request<UnbindBrowserResponse>(

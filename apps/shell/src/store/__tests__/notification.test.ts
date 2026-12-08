@@ -101,6 +101,16 @@ describe('useNotificationStore', () => {
     expect(store.unreadCount).toBe(0);
     expect(store.hasUnread).toBe(false);
 
+    const third = await store.push({ channels: ['in-app'], title: 'Third' });
+    const fourth = await store.push({ channels: ['in-app'], title: 'Fourth' });
+    expect(store.unreadCount).toBe(2);
+    if (third && fourth) {
+      store.markManyRead([third.id]);
+      expect(store.unreadCount).toBe(1);
+      store.removeMany([third.id, fourth.id]);
+      expect(store.items).toHaveLength(2);
+    }
+
     store.remove(first.id);
     expect(store.items).toHaveLength(1);
 

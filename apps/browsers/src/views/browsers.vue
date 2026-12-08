@@ -5,7 +5,10 @@ import type {
   VxeTableDefines,
 } from '@operon/common-ui';
 
-import type { BrowserProfileRecord } from '../api/browsers';
+import type {
+  BatchCreateBrowsersInput,
+  BrowserProfileRecord,
+} from '../api/browsers';
 
 import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { routeLocationKey } from 'vue-router';
@@ -78,6 +81,7 @@ import CommandCenterHud from '../components/browsers/command-center-hud.vue';
 import CookiesDialog from '../components/browsers/cookies-dialog.vue';
 import SseMissionPanel from '../components/browsers/sse-mission-panel.vue';
 import TrashPanel from '../components/browsers/trash-panel.vue';
+import ActivityPanel from '../components/browsers/activity-panel.vue';
 import DriversPanel from '../components/drivers/drivers-panel.vue';
 import ProxiesPanel from '../components/proxies/proxies-panel.vue';
 import { $t } from '../locales';
@@ -87,7 +91,7 @@ import { useProxiesStore } from '../stores/proxies';
 
 defineOptions({ name: 'BrowsersView' });
 
-type CenterPanel = 'drivers' | 'profiles' | 'proxies' | 'trash';
+type CenterPanel = 'activity' | 'drivers' | 'profiles' | 'proxies' | 'trash';
 
 const store = useBrowsersStore();
 const driversStore = useBrowserDriversStore();
@@ -127,6 +131,7 @@ function getQueryPanel(): string {
 function resolveInitialPanel(): CenterPanel {
   const queryPanel = getQueryPanel();
   if (
+    queryPanel === 'activity' ||
     queryPanel === 'drivers' ||
     queryPanel === 'proxies' ||
     queryPanel === 'trash'
@@ -229,6 +234,7 @@ watch(
       return;
     }
     if (
+      panel === 'activity' ||
       panel === 'drivers' ||
       panel === 'profiles' ||
       panel === 'proxies' ||
@@ -245,6 +251,8 @@ watch(activePanel, (panel) => {
     void proxiesStore.fetchProxies().catch(() => {});
   } else if (panel === 'trash') {
     void store.fetchTrash().catch(() => {});
+  } else if (panel === 'activity') {
+    void store.fetchWorkspaceActivity().catch(() => {});
   }
 });
 
@@ -271,22 +279,18 @@ function openCreateModal() {
 }
 
 async function handleCreateBatch(
-  count: number,
-  osPlatform: string,
-  presetId?: string,
+  payload: Omit<BatchCreateBrowsersInput, 'workspaceId'>,
 ) {
   if (batchTotal.value > 0) return;
 
   batchProgress.value = 0;
-  batchTotal.value = count;
+  batchTotal.value = payload.count;
   batchOpen.value = false;
 
   const { created, failed } = await store.createProfilesBatch(
     {
-      count,
-      namePrefix: $t('browsers.batch_name_prefix'),
-      osPlatform,
-      ...(presetId ? { preset: presetId } : {}),
+      ...payload,
+      namePrefix: payload.namePrefix || $t('browsers.batch_name_prefix'),
     },
     (done, total) => {
       batchProgress.value = done;
@@ -568,7 +572,8 @@ async function handleProbeRow(profile: BrowserProfileRecord) {
 
 async function handleBatchLaunch(rows: BrowserProfileRecord[]) {
   if (rows.length === 0) return;
-  const { skippedCap, started, total } = await store.batchLaunchSelected(rows);
+  const { skipReasons, skippedCap, started, total } =
+    await store.batchLaunchSelected(rows);
   if (total === 0) {
     pushBellNotification('warning', $t('browsers.browser_batch_all_running'));
     return;
@@ -576,6 +581,7 @@ async function handleBatchLaunch(rows: BrowserProfileRecord[]) {
   const msg =
     skippedCap > 0
       ? $t('browsers.batch_launch_partial', {
+          reason: skipReasons[0] || $t('browsers.host_limit_reached'),
           skipped: skippedCap,
           started,
           total,
@@ -767,10 +773,10 @@ const {
   fetchPage,
   filterFields,
   gridRef,
-  resolveRowActions: ({ row }) =>
+    resolveRowActions: ({ row }) =>
     createBrowserRowActionGroups(row, browserRowActions, {
       includeToggleRun: true,
-      mutating: store.isMutating(row.id),
+      mutating: store.isMutating(row.id) || store.isQueued(row.id),
     }),
   rowKey: 'id',
   storageKey: 'operon:browsers:table:vxe',
@@ -846,6 +852,13 @@ function handleCellClick(
           >
             <Trash2 />
             <span>{{ $t('browsers.cmd_tab_trash') }}</span>
+          </TabsTrigger>
+          <TabsTrigger
+            value="activity"
+            class="text-ui-label shrink-0 whitespace-nowrap"
+          >
+            <History />
+            <span>{{ $t('browsers.cmd_tab_activity') }}</span>
           </TabsTrigger>
         </TabsList>
       </template>
@@ -1051,6 +1064,13 @@ function handleCellClick(
                     {{ $t('browsers.driver_cancel_btn') }}
                   </button>
                 </div>
+                <Badge
+                  v-else-if="store.isQueued(profile.id)"
+                  variant="outline"
+                  class="text-muted-foreground font-mono text-[11px]"
+                >
+                  {{ $t('browsers.queued_badge') }}
+                </Badge>
                 <Badge v-else-if="profile.isRunning" variant="success">
                   <CheckCircle2 />
                   {{ $t('browsers.running_badge') }}
@@ -1222,7 +1242,7 @@ function handleCellClick(
                 <div class="flex justify-end" @click.stop>
                   <BrowsersTableRowActions
                     :actions="browserRowActions"
-                    :mutating="store.isMutating(profile.id)"
+                    :mutating="store.isMutating(profile.id) || store.isQueued(profile.id)"
                     :profile="profile"
                   />
                 </div>
@@ -1286,6 +1306,13 @@ function handleCellClick(
             class="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden"
           >
             <TrashPanel />
+          </TabsContent>
+
+          <TabsContent
+            value="activity"
+            class="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden"
+          >
+            <ActivityPanel @open-profile="openInspectById" />
           </TabsContent>
         </div>
       </div>

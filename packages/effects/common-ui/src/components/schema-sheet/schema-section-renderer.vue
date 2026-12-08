@@ -19,6 +19,7 @@ const props = defineProps<{
   actionLoadingKey?: null | string;
   context: SchemaFieldContext;
   errors: Record<string, string>;
+  expanded?: boolean;
   section: SchemaSectionDef;
   sectionActions?: SchemaActionDef[];
   submitting?: boolean;
@@ -28,18 +29,32 @@ const emit = defineEmits<{
   action: [action: SchemaActionDef];
   blurField: [fieldName: string];
   submit: [];
+  toggle: [sectionId: string];
   updateField: [field: SchemaFieldDef, value: unknown];
 }>();
 
-const isExpanded = ref(
+const localExpanded = ref(
   props.section.collapsible ? Boolean(props.section.defaultOpen) : true,
 );
+
+const isExpanded = computed(() => {
+  if (!props.section.collapsible) return true;
+  if (props.expanded !== undefined) return props.expanded;
+  return localExpanded.value;
+});
+
+function handleToggleSection() {
+  if (props.expanded === undefined) {
+    localExpanded.value = !localExpanded.value;
+  }
+  emit('toggle', props.section.id);
+}
 
 watch(
   () =>
     `${props.section.id}:${Boolean(props.section.collapsible)}:${Boolean(props.section.defaultOpen)}`,
   () => {
-    isExpanded.value = props.section.collapsible
+    localExpanded.value = props.section.collapsible
       ? Boolean(props.section.defaultOpen)
       : true;
   },
@@ -79,7 +94,11 @@ function actionLabel(action: SchemaActionDef): string {
 
 <template>
   <section
-    v-if="visibleFields.length > 0 || visibleActions.length > 0 || resolvedDescription"
+    v-if="
+      visibleFields.length > 0 ||
+      visibleActions.length > 0 ||
+      resolvedDescription
+    "
     class="flex flex-col gap-3"
   >
     <button
@@ -88,7 +107,7 @@ function actionLabel(action: SchemaActionDef): string {
       :data-testid="`schema-section-toggle-${section.id}`"
       :aria-expanded="isExpanded"
       class="text-muted-foreground hover:text-foreground flex items-center justify-between gap-2 text-left text-xs font-medium tracking-wide transition-colors"
-      @click="isExpanded = !isExpanded"
+      @click="handleToggleSection"
     >
       <span>{{ section.title }}</span>
       <ChevronDown v-if="isExpanded" class="size-3.5 shrink-0" />

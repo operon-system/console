@@ -280,12 +280,14 @@ async function handleInstallUpdate() {
             :dot="showDot"
             :do-not-disturb="notificationStore.doNotDisturb"
             :notifications="notifications"
+            :show-view-all="true"
             @clear="notificationStore.clear()"
             @make-all="notificationStore.markAllRead()"
             @on-click="handleNoticeClick"
             @read="(item) => item.id && notificationStore.markRead(item.id)"
             @remove="(item) => item.id && notificationStore.remove(item.id)"
             @update:do-not-disturb="notificationStore.setDoNotDisturb($event)"
+            @view-all="router.push('/notifications')"
           >
             <template #trigger>
               <Button

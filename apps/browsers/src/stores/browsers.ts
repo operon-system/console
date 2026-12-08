@@ -56,6 +56,8 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
   const detailLoading = ref(false);
   const activityLogs = ref<BrowserActivityLog[]>([]);
   const activityLoading = ref(false);
+  const workspaceActivityLogs = ref<BrowserActivityLog[]>([]);
+  const workspaceActivityLoading = ref(false);
   const silentRefreshing = ref(false);
   const presets = ref<BrowserPresetItem[]>([]);
   const trashedItems = ref<BrowserProfileRecord[]>([]);
@@ -63,6 +65,7 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
 
   const scopeMode = ref<ScopeMode>('workspace');
   const mutatingIds = ref<string[]>([]);
+  const queuedIds = ref<string[]>([]);
   const sseStatus = ref<BrowserSseStatus>('connecting');
   const lastEventAt = ref<null | string>(null);
   const liveEvents = ref<BrowserSseEvent[]>([]);
@@ -141,6 +144,14 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     return mutatingIds.value.includes(id);
   }
 
+  function isQueued(id: string): boolean {
+    return queuedIds.value.includes(id);
+  }
+
+  function cancelLaunchQueue() {
+    queuedIds.value = [];
+  }
+
   function syncDetail(list: BrowserProfileRecord[]) {
     if (detailTarget.value) {
       const refreshed = list.find((b) => b.id === detailTarget.value?.id);
@@ -197,6 +208,65 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     const res = await api.clearActivity(id);
     if (res?.success) {
       activityLogs.value = [];
+      workspaceActivityLogs.value = workspaceActivityLogs.value.filter(
+        (entry) => entry.browserId !== id,
+      );
+      await fetchBrowsers(true);
+    }
+    return res;
+  }
+
+  async function fetchWorkspaceActivity(limit = 500) {
+    workspaceActivityLoading.value = true;
+    try {
+      const wsId = activeWorkspaceId.value || undefined;
+      const res = await api.listWorkspaceActivity({
+        limit,
+        workspaceId: wsId,
+      });
+      workspaceActivityLogs.value = Array.isArray(res?.items) ? res.items : [];
+      return workspaceActivityLogs.value;
+    } catch {
+      workspaceActivityLogs.value = [];
+      return [];
+    } finally {
+      workspaceActivityLoading.value = false;
+    }
+  }
+
+  async function deleteActivityLogs(ids: number[]) {
+    if (ids.length === 0) return { deleted: 0, success: true };
+    const res = await api.batchDeleteActivity({ ids });
+    if (res?.success) {
+      const removedSet = new Set(ids);
+      workspaceActivityLogs.value = workspaceActivityLogs.value.filter(
+        (entry) => !removedSet.has(entry.id),
+      );
+      activityLogs.value = activityLogs.value.filter(
+        (entry) => !removedSet.has(entry.id),
+      );
+      await fetchBrowsers(true);
+    }
+    return res;
+  }
+
+  async function clearWorkspaceActivity(browserId?: string) {
+    const wsId = activeWorkspaceId.value || undefined;
+    const res = await api.clearWorkspaceActivity(
+      browserId ? { browserId } : { workspaceId: wsId },
+    );
+    if (res?.success) {
+      if (browserId) {
+        workspaceActivityLogs.value = workspaceActivityLogs.value.filter(
+          (entry) => entry.browserId !== browserId,
+        );
+        if (detailTarget.value?.id === browserId) {
+          activityLogs.value = [];
+        }
+      } else {
+        workspaceActivityLogs.value = [];
+        activityLogs.value = [];
+      }
       await fetchBrowsers(true);
     }
     return res;
@@ -370,7 +440,12 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
   const launchMutation = useMutation(
     {
       mutationFn: ({ id, opts }: { id: string; opts: StartSessionInput }) =>
-        withRowMutation(id, () => api.startSession(id, opts)),
+        withRowMutation(id, () =>
+          api.startSession(id, {
+            ...opts,
+            workArea: opts.workArea ?? getBrowserWorkArea(),
+          }),
+        ),
       onSuccess: async () => {
         await fetchBrowsers(true);
       },
@@ -483,21 +558,139 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     return api.probeProxy({ proxy, timeoutSecs: 5 });
   }
 
+  function getBrowserWorkArea() {
+    if (typeof window === 'undefined' || !window.screen) return undefined;
+    const scr = window.screen as Screen & {
+      availLeft?: number;
+      availTop?: number;
+    };
+    const width = Math.round(scr.availWidth || 0);
+    const height = Math.round(scr.availHeight || 0);
+    if (width < 320 || height < 240) return undefined;
+    return {
+      offsetX: Number.isFinite(scr.availLeft) ? Number(scr.availLeft) : 0,
+      offsetY: Number.isFinite(scr.availTop) ? Number(scr.availTop) : 0,
+      screenHeight: height,
+      screenWidth: width,
+    };
+  }
+
   async function batchLaunchSelected(targets: BrowserProfileRecord[] = []) {
     const stopped = targets.filter((b) => !b.isRunning);
-    if (stopped.length === 0) return { started: 0, total: 0 };
-    const outcomes = await Promise.allSettled(
-      stopped.map((profile) =>
-        withRowMutation(profile.id, () => api.startSession(profile.id, {})),
-      ),
-    );
-    const started = outcomes.filter(
-      (outcome) => outcome.status === 'fulfilled',
-    ).length;
+    if (stopped.length === 0) {
+      return {
+        errors: [],
+        skipReasons: [],
+        skippedCap: 0,
+        started: 0,
+        total: 0,
+      };
+    }
+
+    let staggerMs = 500;
+    if (stopped.length > 1) {
+      try {
+        const settings = await api.settings?.get?.();
+        const configured = settings?.resources?.launchStaggerMs;
+        if (typeof configured === 'number' && Number.isFinite(configured)) {
+          staggerMs = Math.max(0, Math.min(10_000, configured));
+        }
+      } catch {
+        // Fall back to default stagger interval when settings are temporarily unavailable.
+      }
+    }
+
+    const workArea = getBrowserWorkArea();
+    const batchIds = stopped.map((profile) => profile.id);
+    for (const id of batchIds) {
+      if (!queuedIds.value.includes(id)) {
+        queuedIds.value = [...queuedIds.value, id];
+      }
+    }
+
+    const errors: string[] = [];
+    const skipReasons: string[] = [];
+    let started = 0;
+    let skippedCap = 0;
+
+    try {
+      for (let idx = 0; idx < stopped.length; idx += 1) {
+        const profile = stopped[idx];
+        if (!profile || !queuedIds.value.includes(profile.id)) continue;
+
+        queuedIds.value = queuedIds.value.filter((id) => id !== profile.id);
+        try {
+          await withRowMutation(profile.id, () =>
+            api.startSession(profile.id, { workArea }),
+          );
+          started += 1;
+        } catch (error_) {
+          const msg =
+            error_ instanceof Error
+              ? error_.message
+              : String(error_ || 'Launch failed');
+          errors.push(msg);
+          const status = (error_ as { status?: number })?.status;
+          if (status === 429) {
+            skippedCap += 1;
+            const cleanReason = msg.replace(/^HTTP\s*429\s*:\s*/i, '').trim();
+            if (cleanReason && !skipReasons.includes(cleanReason)) {
+              skipReasons.push(cleanReason);
+            }
+          }
+        }
+
+        const hasRemainingInQueue =
+          idx < stopped.length - 1 &&
+          stopped
+            .slice(idx + 1)
+            .some((next) => queuedIds.value.includes(next.id));
+        if (hasRemainingInQueue && staggerMs > 0) {
+          await new Promise((resolve) => setTimeout(resolve, staggerMs));
+        }
+      }
+    } finally {
+      const batchSet = new Set(batchIds);
+      queuedIds.value = queuedIds.value.filter((id) => !batchSet.has(id));
+    }
+
     if (started > 0) {
       await fetchBrowsers(true);
     }
-    return { started, total: stopped.length };
+    return {
+      errors,
+      skipReasons,
+      skippedCap,
+      started,
+      total: stopped.length,
+    };
+  }
+
+  function tileRunningWindows() {
+    return api.tileWindows({ workArea: getBrowserWorkArea() });
+  }
+
+  function getLaunchDriverProgress(profile: BrowserProfileRecord) {
+    if (profile.isRunning || !isMutating(profile.id)) return null;
+    const targetVer = driversStore.resolveTargetDownloadVersion(
+      profile.runtimeVersion,
+    );
+    const direct = driversStore.driverProgress[targetVer];
+    if (
+      direct &&
+      (direct.stage === 'downloading' || direct.stage === 'extracting')
+    ) {
+      return { ...direct, version: targetVer };
+    }
+    if (!profile.runtimeVersion) {
+      const entry = Object.entries(driversStore.driverProgress).find(
+        ([, s]) => s.stage === 'downloading' || s.stage === 'extracting',
+      );
+      if (entry) {
+        return { ...entry[1], version: entry[0] };
+      }
+    }
+    return null;
   }
 
   async function batchStopSelected(targets: BrowserProfileRecord[] = []) {
@@ -623,6 +816,7 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
   }
 
   async function killAllSessions() {
+    cancelLaunchQueue();
     killingAll.value = true;
     try {
       const res = await api.killAllSessions();
@@ -807,6 +1001,7 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
 
   watch(activeWorkspaceId, () => {
     detailTarget.value = null;
+    workspaceActivityLogs.value = [];
     if (scopeMode.value === 'workspace') {
       void fetchBrowsers();
     }
@@ -824,13 +1019,16 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     batchLaunchSelected,
     batchRemoveSelected,
     batchStopSelected,
+    cancelLaunchQueue,
     clearBrowserActivity,
     clearLiveEvents,
+    clearWorkspaceActivity,
     cloneProfile: (id: string, input: CloneBrowserInput = {}) =>
       cloneMutation.mutateAsync({ id, input }),
     createProfile: (input: CreateBrowserInput) =>
       createMutation.mutateAsync(input),
     createProfilesBatch,
+    deleteActivityLogs,
     detailLoading,
     detailTarget,
     error,
@@ -839,11 +1037,14 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     fetchBrowsers,
     fetchPresets,
     fetchTrash,
+    fetchWorkspaceActivity,
+    getLaunchDriverProgress,
     importCookies,
     importCsv: (csvString: string) => importCsvMutation.mutateAsync(csvString),
     inspectBrowser,
     inspectStealth,
     isMutating,
+    isQueued,
     items,
     killAllSessions,
     killingAll,
@@ -863,6 +1064,7 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
       patchMutation.mutateAsync({ id, patch }),
     presets,
     probeProxy,
+    queuedIds,
     removeProfile: (id: string, force = false, permanent = false) =>
       removeMutation.mutateAsync({ force, id, permanent }),
     restoreProfile,
@@ -873,6 +1075,7 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     stopProfile: (id: string, force = false) =>
       stopMutation.mutateAsync({ force, id }),
     subscribeEvents,
+    tileRunningWindows,
     trashLoading,
     trashedItems,
     unbindProfile: (id: string) => unbindMutation.mutateAsync(id),
@@ -882,5 +1085,7 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
         extensions,
         id,
       }),
+    workspaceActivityLoading,
+    workspaceActivityLogs,
   };
 });

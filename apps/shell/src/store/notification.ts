@@ -190,6 +190,21 @@ export const useNotificationStore = defineStore('shell-notification', () => {
     }
   }
 
+  function markManyRead(ids: Array<number | string>) {
+    if (ids.length === 0) return;
+    const idSet = new Set(ids);
+    let changed = false;
+    for (const item of items.value) {
+      if (idSet.has(item.id) && !item.isRead) {
+        item.isRead = true;
+        changed = true;
+      }
+    }
+    if (changed) {
+      persist();
+    }
+  }
+
   function markAllRead() {
     let changed = false;
     for (const item of items.value) {
@@ -205,6 +220,16 @@ export const useNotificationStore = defineStore('shell-notification', () => {
 
   function remove(id: number | string) {
     const next = items.value.filter((item) => item.id !== id);
+    if (next.length !== items.value.length) {
+      items.value = next;
+      persist();
+    }
+  }
+
+  function removeMany(ids: Array<number | string>) {
+    if (ids.length === 0) return;
+    const idSet = new Set(ids);
+    const next = items.value.filter((item) => !idSet.has(item.id));
     if (next.length !== items.value.length) {
       items.value = next;
       persist();
@@ -244,10 +269,12 @@ export const useNotificationStore = defineStore('shell-notification', () => {
     hasUnread,
     items,
     markAllRead,
+    markManyRead,
     markRead,
     platform,
     push,
     remove,
+    removeMany,
     requestPermission,
     setDoNotDisturb,
     unreadCount,

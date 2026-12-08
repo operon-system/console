@@ -367,8 +367,9 @@ describe('schemaSheet & SchemaRegistry', () => {
       (el) => el.textContent?.trim() === 'Headless mode',
     );
     expect(headlessLabels).toHaveLength(1);
-    const nameInput =
-      document.body.querySelector<HTMLInputElement>('[data-testid="dyn-name-input"]');
+    const nameInput = document.body.querySelector<HTMLInputElement>(
+      '[data-testid="dyn-name-input"]',
+    );
     expect(nameInput).not.toBeNull();
     if (nameInput) {
       nameInput.value = 'Edited Name';
@@ -418,6 +419,167 @@ describe('schemaSheet & SchemaRegistry', () => {
       }),
       expect.objectContaining({ mode: 'create' }),
     );
+
+    app.unmount();
+    host.remove();
+  });
+
+  it('passes setFieldValue to both tabbed and untabbed custom slot sections', async () => {
+    const onSubmit = vi.fn();
+    const schema = defineSchemaSheet<Record<string, any>>({
+      onSubmit,
+      sections: [
+        {
+          fields: [
+            {
+              component: 'Input',
+              defaultValue: 'old-tabbed',
+              label: 'Tabbed Value',
+              name: 'tabbedValue',
+            },
+          ],
+          id: 'tab-fields',
+          kind: 'form',
+          tab: 'main',
+          tabLabel: 'Main',
+        },
+        {
+          fields: [],
+          id: 'tabbed-slot',
+          kind: 'slot',
+          slotName: 'tabbed-helper',
+          tab: 'main',
+          tabLabel: 'Main',
+        },
+        {
+          fields: [
+            {
+              component: 'Input',
+              defaultValue: 'old-untabbed',
+              label: 'Untabbed Value',
+              name: 'untabbedValue',
+            },
+          ],
+          id: 'root-fields',
+          kind: 'form',
+        },
+        {
+          fields: [],
+          id: 'untabbed-slot',
+          kind: 'slot',
+          slotName: 'untabbed-helper',
+        },
+      ],
+      title: 'Slot Test',
+    });
+
+    const host = document.createElement('div');
+    document.body.append(host);
+    const errors: unknown[] = [];
+    const app = createApp({
+      render: () =>
+        h(
+          SchemaSheet,
+          { mode: 'edit', open: true, schema },
+          {
+            'tabbed-helper': ({ setFieldValue }: any) =>
+              h(
+                'button',
+                {
+                  'data-testid': 'btn-tabbed-set',
+                  onClick: () => setFieldValue('tabbedValue', 'new-tabbed'),
+                  type: 'button',
+                },
+                'Set Tabbed',
+              ),
+            'untabbed-helper': ({ setFieldValue }: any) =>
+              h(
+                'button',
+                {
+                  'data-testid': 'btn-untabbed-set',
+                  onClick: () => setFieldValue('untabbedValue', 'new-untabbed'),
+                  type: 'button',
+                },
+                'Set Untabbed',
+              ),
+          },
+        ),
+    });
+    app.config.errorHandler = (err) => errors.push(err);
+    app.mount(host);
+    await nextTick();
+
+    document
+      .querySelector<HTMLButtonElement>('[data-testid="btn-tabbed-set"]')
+      ?.click();
+    document
+      .querySelector<HTMLButtonElement>('[data-testid="btn-untabbed-set"]')
+      ?.click();
+    await nextTick();
+
+    expect(errors).toEqual([]);
+    const formEl = document.body.querySelector('form');
+    formEl?.dispatchEvent(new Event('submit', { cancelable: true }));
+    await Promise.resolve();
+    await nextTick();
+
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        tabbedValue: 'new-tabbed',
+        untabbedValue: 'new-untabbed',
+      }),
+      expect.anything(),
+    );
+
+    app.unmount();
+    host.remove();
+  });
+
+  it('collapses sibling collapsible sections when accordion is enabled', async () => {
+    const schema = defineSchemaSheet({
+      accordion: true,
+      sections: [
+        {
+          collapsible: true,
+          defaultOpen: true,
+          fields: [{ component: 'Input', label: 'A', name: 'a' }],
+          id: 'sec-a',
+          kind: 'form',
+          title: 'Section A',
+        },
+        {
+          collapsible: true,
+          defaultOpen: false,
+          fields: [{ component: 'Input', label: 'B', name: 'b' }],
+          id: 'sec-b',
+          kind: 'form',
+          title: 'Section B',
+        },
+      ],
+      title: 'Accordion Sheet',
+    });
+
+    const host = document.createElement('div');
+    document.body.append(host);
+    const app = createApp({
+      render: () => h(SchemaSheet, { mode: 'edit', open: true, schema }),
+    });
+    app.mount(host);
+    await nextTick();
+
+    const toggleA = document.body.querySelector<HTMLButtonElement>(
+      '[data-testid="schema-section-toggle-sec-a"]',
+    );
+    const toggleB = document.body.querySelector<HTMLButtonElement>(
+      '[data-testid="schema-section-toggle-sec-b"]',
+    );
+    expect(toggleA?.getAttribute('aria-expanded')).toBe('true');
+    expect(toggleB?.getAttribute('aria-expanded')).toBe('false');
+
+    toggleB?.click();
+    await nextTick();
+    expect(toggleA?.getAttribute('aria-expanded')).toBe('false');
+    expect(toggleB?.getAttribute('aria-expanded')).toBe('true');
 
     app.unmount();
     host.remove();

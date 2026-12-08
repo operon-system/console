@@ -13,6 +13,7 @@ import { getBrowsersQueryClient } from './query-client';
 export interface DriverProgressState {
   downloadedBytes?: number;
   error?: string;
+  errorCode?: string;
   percent: number;
   stage: string;
   totalBytes?: number;
@@ -56,7 +57,10 @@ export const useBrowserDriversStore = defineStore('browsers:drivers', () => {
     if (clean && driverSchemas.value[clean]) {
       return driverSchemas.value[clean] ?? null;
     }
-    if (activeDriverVersion.value && driverSchemas.value[activeDriverVersion.value]) {
+    if (
+      activeDriverVersion.value &&
+      driverSchemas.value[activeDriverVersion.value]
+    ) {
       return driverSchemas.value[activeDriverVersion.value] ?? null;
     }
     return driverSchemas.value.__active__ ?? null;
@@ -128,9 +132,20 @@ export const useBrowserDriversStore = defineStore('browsers:drivers', () => {
     queryClient,
   );
 
+  function resolveTargetDownloadVersion(
+    profileRuntimeVersion?: null | string,
+  ): string {
+    const clean = profileRuntimeVersion?.trim();
+    if (clean && clean !== '__active__') {
+      return clean;
+    }
+    return activeDriverVersion.value || 'lts';
+  }
+
   function applyProgressEvent(data: {
     downloadedBytes?: number;
     error?: string;
+    errorCode?: string;
     percent?: number;
     stage?: string;
     totalBytes?: number;
@@ -146,6 +161,7 @@ export const useBrowserDriversStore = defineStore('browsers:drivers', () => {
             ? data.downloadedBytes
             : prev?.downloadedBytes,
         error: data.error,
+        errorCode: data.errorCode,
         percent: Number(data.percent ?? 0),
         stage,
         totalBytes:
@@ -173,12 +189,19 @@ export const useBrowserDriversStore = defineStore('browsers:drivers', () => {
         }),
         data.error || $t('browsers.browser_action_failed'),
       );
+    } else if (stage === 'canceled' && prev?.stage !== 'canceled') {
+      pushDriverNotification(
+        'error',
+        $t('browsers.driver_canceled_msg'),
+        `Driver v${data.version}`,
+      );
     }
   }
 
   return {
     activeDriverVersion,
     applyProgressEvent,
+    cancelDownload: (version: string) => api.cancel(version),
     driverProgress,
     driverSchemas,
     drivers,
@@ -187,6 +210,7 @@ export const useBrowserDriversStore = defineStore('browsers:drivers', () => {
     installDriver: (version: string) => installMutation.mutateAsync(version),
     pushDriverNotification,
     resolveDriverSchema,
+    resolveTargetDownloadVersion,
     uninstallDriver: (version: string) =>
       uninstallMutation.mutateAsync(version),
     useDriver: (version: string) => useMutationOp.mutateAsync(version),

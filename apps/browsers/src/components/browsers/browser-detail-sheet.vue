@@ -456,7 +456,6 @@ function eventBadgeVariant(
                 <Badge v-if="profile.isDefault" variant="secondary">
                   {{ $t('browsers.default_badge') }}
                 </Badge>
-
               </div>
             </div>
           </div>
@@ -471,7 +470,10 @@ function eventBadgeVariant(
                 @click="handleToggleRun"
               >
                 <Spinner v-if="isMutating" data-icon="inline-start" />
-                <Square v-else-if="profile.isRunning" data-icon="inline-start" />
+                <Square
+                  v-else-if="profile.isRunning"
+                  data-icon="inline-start"
+                />
                 <Play v-else data-icon="inline-start" />
                 <span>{{
                   profile.isRunning

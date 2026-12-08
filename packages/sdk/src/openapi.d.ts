@@ -93,6 +93,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/browsers/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List collected activity logs across browser profiles in a workspace
+         * @description Returns collected page visits, session start/stop lifecycle events, and stealth check logs across matching profiles (newest first).
+         */
+        get: operations["list_workspace_browser_activity"];
+        put?: never;
+        post?: never;
+        /** Clear collected activity logs across a workspace or profile */
+        delete: operations["clear_workspace_browser_activity"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/browsers/activity/batch/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Delete selected browser activity log rows by ID */
+        post: operations["batch_delete_browser_activity"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/browsers/auto-detect": {
         parameters: {
             query?: never;
@@ -204,6 +242,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/browsers/drivers/{version}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel an in-flight browser driver download */
+        post: operations["cancel_browser_driver_download"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/browsers/drivers/{version}/install": {
         parameters: {
             query?: never;
@@ -232,6 +287,23 @@ export interface paths {
         put?: never;
         /** Select active browser driver version */
         post: operations["use_browser_driver"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/browsers/grid/tile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Arrange all running browser windows across screen grid cells via CDP */
+        post: operations["tile_browser_windows"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1125,8 +1197,16 @@ export interface components {
             osPlatform?: string | null;
             /** @description Optional coherent hardware preset ID */
             preset?: string | null;
+            /** @description Optional list of custom proxy URIs assigned round-robin across generated profiles */
+            proxies?: string[] | null;
             /** @description Optional Proxy Pool ID applied to generated profiles */
             proxyId?: string | null;
+            /** @description Optional Chromium driver version override */
+            runtimeVersion?: string | null;
+            /** @description Optional initial URLs opened on launch */
+            startupUrls?: string[] | null;
+            /** @description Optional tags applied to every generated profile */
+            tags?: string[] | null;
             /** @description Optional WebRTC policy (`proxy_shielded`, `disabled`, `default`) */
             webrtcMode?: string | null;
             /** @description Optional owning workspace UUID */
@@ -1137,6 +1217,9 @@ export interface components {
             count: number;
             created: components["schemas"]["BrowserResponse"][];
             success: boolean;
+        };
+        BatchDeleteBrowserActivityRequest: {
+            ids: number[];
         };
         BatchDeleteBrowsersRequest: {
             force?: boolean | null;
@@ -1170,6 +1253,7 @@ export interface components {
         };
         BrowserActivityLog: {
             browserId: string;
+            browserName?: string | null;
             createdAt: string;
             detail?: string | null;
             eventType: string;
@@ -1178,6 +1262,7 @@ export interface components {
             tabCount?: number | null;
             title?: string | null;
             url?: string | null;
+            workspaceId?: string | null;
         };
         BrowserPresetItem: {
             browserBrand: string;
@@ -1298,6 +1383,7 @@ export interface components {
          *         "extraFlags": [],
          *         "headless": false,
          *         "runtimeVersion": null,
+         *         "startUrl": "https://www.google.com",
          *         "type": "chromium",
          *         "userAgent": null
          *       },
@@ -1357,6 +1443,7 @@ export interface components {
              *       "extraFlags": [],
              *       "headless": false,
              *       "runtimeVersion": null,
+             *       "startUrl": null,
              *       "type": "chromium",
              *       "userAgent": null
              *     }
@@ -1381,7 +1468,8 @@ export interface components {
              *       "matrix": {
              *         "columns": 3,
              *         "rows": 2
-             *       }
+             *       },
+             *       "mode": "auto"
              *     }
              */
             grid: components["schemas"]["GridSettings"];
@@ -1725,6 +1813,11 @@ export interface components {
              */
             runtimeVersion: string | null;
             /**
+             * @description Optional default URL opened when starting profiles that do not define startup URLs
+             * @default null
+             */
+            startUrl: string | null;
+            /**
              * @description Locked antidetect engine identifier ("chromium")
              * @default chromium
              */
@@ -1817,6 +1910,22 @@ export interface components {
              *     }
              */
             matrix: components["schemas"]["GridMatrix"];
+            /**
+             * @description Layout mode: "auto" (fit live window count) or "fixed" (use matrix columns x rows)
+             * @default auto
+             */
+            mode: string;
+        };
+        /** @description Optional host display work-area bounds reported by UI (`screen.avail*`). */
+        GridWorkArea: {
+            /** Format: int32 */
+            offsetX?: number | null;
+            /** Format: int32 */
+            offsetY?: number | null;
+            /** Format: int32 */
+            screenHeight?: number | null;
+            /** Format: int32 */
+            screenWidth?: number | null;
         };
         /**
          * @description Daemon health check response
@@ -2224,6 +2333,7 @@ export interface components {
             startUrl?: string | null;
             startupUrls?: string[] | null;
             viewport?: number[] | null;
+            workArea?: null | components["schemas"]["GridWorkArea"];
         };
         /** @description Response descriptor containing active browser session connection parameters */
         StartBrowserSessionResponse: {
@@ -2312,6 +2422,18 @@ export interface components {
             updatedAt: string;
             workspaceId: string;
         };
+        TileBrowserWindowsRequest: {
+            workArea?: null | components["schemas"]["GridWorkArea"];
+        };
+        TileBrowserWindowsResponse: {
+            /** Format: int32 */
+            columns: number;
+            failed: number;
+            mode: string;
+            /** Format: int32 */
+            rows: number;
+            tiled: number;
+        };
         UnbindBrowserResponse: {
             id: string;
             message: string;
@@ -2392,6 +2514,7 @@ export interface components {
             extraFlags?: string[] | null;
             headless?: boolean | null;
             runtimeVersion?: string | null;
+            startUrl?: string | null;
             type?: string | null;
             userAgent?: string | null;
         };
@@ -2415,6 +2538,7 @@ export interface components {
             display?: null | components["schemas"]["UpdateDisplaySettingsRequest"];
             enabled?: boolean | null;
             matrix?: null | components["schemas"]["UpdateGridMatrixRequest"];
+            mode?: string | null;
         };
         UpdateLifecycleSettingsRequest: {
             autoClearCacheOnStop?: boolean | null;
@@ -2768,6 +2892,97 @@ export interface operations {
             };
         };
     };
+    list_workspace_browser_activity: {
+        parameters: {
+            query?: {
+                workspaceId?: string | null;
+                browserId?: string | null;
+                eventType?: string | null;
+                /** @example 500 */
+                limit?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Workspace browser activity logs */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrowserActivityListResponse"];
+                };
+            };
+            /** @description Invalid filter ID */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    clear_workspace_browser_activity: {
+        parameters: {
+            query?: {
+                workspaceId?: string | null;
+                browserId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cleared browser activity logs */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClearBrowserActivityResponse"];
+                };
+            };
+            /** @description Invalid workspace or browser ID */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    batch_delete_browser_activity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BatchDeleteBrowserActivityRequest"];
+            };
+        };
+        responses: {
+            /** @description Deleted selected activity logs */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClearBrowserActivityResponse"];
+                };
+            };
+        };
+    };
     auto_detect_browsers: {
         parameters: {
             query?: never;
@@ -2960,6 +3175,29 @@ export interface operations {
             };
         };
     };
+    cancel_browser_driver_download: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Target driver version or active alias */
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cancellation signal delivered */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DriverActionResponse"];
+                };
+            };
+        };
+    };
     install_browser_driver: {
         parameters: {
             query?: never;
@@ -3020,6 +3258,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    tile_browser_windows: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TileBrowserWindowsRequest"];
+            };
+        };
+        responses: {
+            /** @description Running windows teleported cleanly into grid */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TileBrowserWindowsResponse"];
                 };
             };
         };

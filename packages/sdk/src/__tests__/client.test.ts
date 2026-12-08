@@ -85,10 +85,7 @@ describe('@operon/sdk client & SSE', () => {
             { status: 200 },
           );
         }
-        if (
-          url.endsWith('/api/v1/browsers/batch') &&
-          init?.method === 'POST'
-        ) {
+        if (url.endsWith('/api/v1/browsers/batch') && init?.method === 'POST') {
           return Response.json({
             count: 2,
             created: [
@@ -117,10 +114,7 @@ describe('@operon/sdk client & SSE', () => {
             ],
           });
         }
-        if (
-          url.endsWith('/api/v1/access-tokens') &&
-          init?.method === 'POST'
-        ) {
+        if (url.endsWith('/api/v1/access-tokens') && init?.method === 'POST') {
           return Response.json({
             record: {
               createdAt: '2026-12-08T00:00:00Z',

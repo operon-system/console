@@ -1,6 +1,7 @@
 import type {
   BatchCreateBrowsersRequest,
   BatchCreateBrowsersResponse,
+  BatchDeleteBrowserActivityRequest,
   BatchDeleteBrowsersResponse,
   BatchDeleteFailure,
   BrowserActivityListResponse,
@@ -8,6 +9,7 @@ import type {
   BrowserPresetItem,
   BrowserResponse,
   ClearBrowserActivityResponse,
+  ClearWorkspaceBrowserActivityQuery,
   CloneBrowserRequest,
   CreateBrowserRequest,
   CreateBrowserResponse,
@@ -22,10 +24,12 @@ import type {
   DriverSchemaWidget,
   ExportCookiesResponse,
   FingerprintConfig,
+  GridWorkArea,
   ImportCookiesRequest,
   ImportCookiesResponse,
   ImportCsvResponse,
   ListDriversResponse,
+  ListWorkspaceBrowserActivityQuery,
   MoveBrowserRequest,
   PatchBrowserRequest,
   PortableCookie,
@@ -34,14 +38,18 @@ import type {
   StartBrowserSessionRequest,
   StartBrowserSessionResponse,
   StopBrowserResponse,
+  TileBrowserWindowsRequest,
+  TileBrowserWindowsResponse,
 } from '@operon/sdk';
 
 export type {
+  BatchDeleteBrowserActivityRequest,
   BatchDeleteFailure,
   BrowserActivityListResponse,
   BrowserActivityLog,
   BrowserPresetItem,
   ClearBrowserActivityResponse,
+  ClearWorkspaceBrowserActivityQuery,
   DriverCapabilitySchema,
   DriverFieldOption,
   DriverReleaseItem,
@@ -49,6 +57,8 @@ export type {
   DriverSchemaRegistryResponse,
   DriverSchemaWidget,
   FingerprintConfig,
+  GridWorkArea,
+  ListWorkspaceBrowserActivityQuery,
 };
 
 export type BrowserProfileRecord = BrowserResponse;
@@ -65,6 +75,8 @@ export type DeleteBrowserResult = DeleteBrowserResponse;
 export type StartSessionInput = StartBrowserSessionRequest;
 export type StartSessionResult = StartBrowserSessionResponse;
 export type StopSessionResult = StopBrowserResponse;
+export type TileWindowsInput = TileBrowserWindowsRequest;
+export type TileWindowsResult = TileBrowserWindowsResponse;
 export type CloneBrowserInput = CloneBrowserRequest;
 export type MoveBrowserInput = MoveBrowserRequest;
 export type ProbeProxyInput = ProbeProxyRequest;

@@ -76,6 +76,45 @@ const activeSubmitKey = ref<string | undefined>(undefined);
 const actionLoadingKey = ref<null | string>(null);
 const pendingConfirmKey = ref<null | string>(null);
 const copiedHeaderId = ref(false);
+const openAccordionSections = ref<Record<string, null | string>>({});
+
+function syncAccordionDefaults() {
+  if (!props.schema.accordion) {
+    openAccordionSections.value = {};
+    return;
+  }
+  const next: Record<string, null | string> = {};
+  const byGroup = new Map<string, SchemaSectionDef[]>();
+  for (const sec of props.schema.sections) {
+    if (!sec.collapsible) continue;
+    const key = sec.tab || '__root__';
+    const list = byGroup.get(key) ?? [];
+    list.push(sec);
+    byGroup.set(key, list);
+  }
+  for (const [key, secs] of byGroup.entries()) {
+    const firstOpen = secs.find((s) => s.defaultOpen)?.id ?? null;
+    next[key] = firstOpen;
+  }
+  openAccordionSections.value = next;
+}
+
+function getSectionExpanded(
+  groupKey: string,
+  section: SchemaSectionDef,
+): boolean | undefined {
+  if (!props.schema.accordion || !section.collapsible) return undefined;
+  return (openAccordionSections.value[groupKey] ?? null) === section.id;
+}
+
+function handleToggleAccordionSection(groupKey: string, sectionId: string) {
+  if (!props.schema.accordion) return;
+  openAccordionSections.value = {
+    ...openAccordionSections.value,
+    [groupKey]:
+      openAccordionSections.value[groupKey] === sectionId ? null : sectionId,
+  };
+}
 
 const context = computed<SchemaFieldContext>(() => ({
   form: formState,
@@ -155,6 +194,7 @@ watch(
     pendingConfirmKey.value = null;
     if (!isOpen) return;
     resetFormValues();
+    syncAccordionDefaults();
     const openedNow = !prev || !prev[0];
     if (openedNow && tabs.value.length > 0) {
       activeTab.value = props.schema.defaultTab ?? tabs.value[0]?.value ?? '';
@@ -323,17 +363,19 @@ function handleBlurField(fieldName: string) {
   if (field) validateField(field);
 }
 
+function setFieldValue(targetName: string, nextVal: any) {
+  formState[targetName] = nextVal;
+  if (touched[targetName]) {
+    const target = findField(targetName);
+    if (target) validateField(target);
+  }
+}
+
 function handleUpdateField(field: SchemaFieldDef, value: unknown) {
   formState[field.name] = value;
   field.onValueChange?.(value, {
     ...context.value,
-    setFieldValue(targetName: string, nextVal: any) {
-      formState[targetName] = nextVal;
-      if (touched[targetName]) {
-        const target = findField(targetName);
-        if (target) validateField(target);
-      }
-    },
+    setFieldValue,
   });
   if (touched[field.name]) {
     validateField(field);
@@ -550,51 +592,49 @@ function sectionActionsFor(sectionId: string): SchemaActionDef[] {
                   :context="context"
                   :record="record"
                   :section="section"
+                  :set-field-value="setFieldValue"
                 ></slot>
                 <SchemaSectionRenderer
                   v-else
                   :action-loading-key="actionLoadingKey"
                   :context="context"
                   :errors="errors"
+                  :expanded="getSectionExpanded(tab.value, section)"
                   :section="section"
                   :section-actions="sectionActionsFor(section.id)"
                   :submitting="submitting"
                   @action="handleAction"
                   @blur-field="handleBlurField"
                   @submit="handleSubmit(true)"
+                  @toggle="(id) => handleToggleAccordionSection(tab.value, id)"
                   @update-field="handleUpdateField"
                 />
               </template>
             </TabsContent>
           </Tabs>
 
-          <template
-            v-for="section in unTabbedSections"
-            :key="section.id"
-          >
+          <template v-for="section in unTabbedSections" :key="section.id">
             <slot
               v-if="section.kind === 'slot'"
               :name="section.slotName ?? section.id"
               :context="context"
               :record="record"
               :section="section"
-              :set-field-value="
-                (fieldName: string, nextVal: any) => {
-                  formState[fieldName] = nextVal;
-                }
-              "
+              :set-field-value="setFieldValue"
             ></slot>
             <SchemaSectionRenderer
               v-else
               :action-loading-key="actionLoadingKey"
               :context="context"
               :errors="errors"
+              :expanded="getSectionExpanded('__root__', section)"
               :section="section"
               :section-actions="sectionActionsFor(section.id)"
               :submitting="submitting"
               @action="handleAction"
               @blur-field="handleBlurField"
               @submit="handleSubmit(true)"
+              @toggle="(id) => handleToggleAccordionSection('__root__', id)"
               @update-field="handleUpdateField"
             />
           </template>

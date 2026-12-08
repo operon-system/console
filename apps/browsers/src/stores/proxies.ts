@@ -15,9 +15,7 @@ export const useProxiesStore = defineStore('browsers:proxies', () => {
   const queryClient = getBrowsersQueryClient();
 
   const mutatingIds = ref<string[]>([]);
-  const activeWorkspaceId = computed(
-    () => kernel.workspace.activeId || '',
-  );
+  const activeWorkspaceId = computed(() => kernel.workspace.activeId || '');
 
   const proxiesQuery = useQuery(
     {

@@ -4,7 +4,10 @@ import type {
   SchemaSelectOption,
 } from '@operon/common-ui';
 
-import type { DriverCapabilitySchema, DriverSchemaField } from '../../api/browsers';
+import type {
+  DriverCapabilitySchema,
+  DriverSchemaField,
+} from '../../api/browsers';
 
 import { $t } from '../../locales';
 
@@ -69,49 +72,51 @@ export function getTimezoneOptions(): SchemaSelectOption[] {
   ];
 }
 
-const LOCALE_DEFAULTS: Record<string, { acceptLang: string; timezone: string }> =
-  {
-    'de-DE': {
-      acceptLang: 'de-DE,de;q=0.9,en-US;q=0.8,en;q=0.7',
-      timezone: 'Europe/Berlin',
-    },
-    'en-GB': {
-      acceptLang: 'en-GB,en-US;q=0.9,en;q=0.8',
-      timezone: 'Europe/London',
-    },
-    'en-US': {
-      acceptLang: 'en-US,en;q=0.9',
-      timezone: 'America/New_York',
-    },
-    'es-ES': {
-      acceptLang: 'es-ES,es;q=0.9,en-US;q=0.8,en;q=0.7',
-      timezone: 'Europe/Berlin',
-    },
-    'fr-FR': {
-      acceptLang: 'fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7',
-      timezone: 'Europe/Paris',
-    },
-    'ja-JP': {
-      acceptLang: 'ja-JP,ja;q=0.9,en-US;q=0.8,en;q=0.7',
-      timezone: 'Asia/Tokyo',
-    },
-    'ko-KR': {
-      acceptLang: 'ko-KR,ko;q=0.9,en-US;q=0.8,en;q=0.7',
-      timezone: 'Asia/Seoul',
-    },
-    'pt-BR': {
-      acceptLang: 'pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7',
-      timezone: 'America/New_York',
-    },
-    'vi-VN': {
-      acceptLang: 'vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7',
-      timezone: 'Asia/Ho_Chi_Minh',
-    },
-    'zh-CN': {
-      acceptLang: 'zh-CN,zh;q=0.9,en-US;q=0.8,en;q=0.7',
-      timezone: 'Asia/Shanghai',
-    },
-  };
+const LOCALE_DEFAULTS: Record<
+  string,
+  { acceptLang: string; timezone: string }
+> = {
+  'de-DE': {
+    acceptLang: 'de-DE,de;q=0.9,en-US;q=0.8,en;q=0.7',
+    timezone: 'Europe/Berlin',
+  },
+  'en-GB': {
+    acceptLang: 'en-GB,en-US;q=0.9,en;q=0.8',
+    timezone: 'Europe/London',
+  },
+  'en-US': {
+    acceptLang: 'en-US,en;q=0.9',
+    timezone: 'America/New_York',
+  },
+  'es-ES': {
+    acceptLang: 'es-ES,es;q=0.9,en-US;q=0.8,en;q=0.7',
+    timezone: 'Europe/Berlin',
+  },
+  'fr-FR': {
+    acceptLang: 'fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7',
+    timezone: 'Europe/Paris',
+  },
+  'ja-JP': {
+    acceptLang: 'ja-JP,ja;q=0.9,en-US;q=0.8,en;q=0.7',
+    timezone: 'Asia/Tokyo',
+  },
+  'ko-KR': {
+    acceptLang: 'ko-KR,ko;q=0.9,en-US;q=0.8,en;q=0.7',
+    timezone: 'Asia/Seoul',
+  },
+  'pt-BR': {
+    acceptLang: 'pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7',
+    timezone: 'America/New_York',
+  },
+  'vi-VN': {
+    acceptLang: 'vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7',
+    timezone: 'Asia/Ho_Chi_Minh',
+  },
+  'zh-CN': {
+    acceptLang: 'zh-CN,zh;q=0.9,en-US;q=0.8,en;q=0.7',
+    timezone: 'Asia/Shanghai',
+  },
+};
 
 export const FALLBACK_DRIVER_SCHEMA: DriverCapabilitySchema = {
   engine: 'chromium',
@@ -386,9 +391,7 @@ function filterOsVersionOptions(
   osPlatform: string,
 ): SchemaSelectOption[] {
   const token = osPlatform === 'macos' ? 'macos' : osPlatform;
-  const filtered = options.filter((o) =>
-    o.label.toLowerCase().includes(token),
-  );
+  const filtered = options.filter((o) => o.label.toLowerCase().includes(token));
   return filtered.length > 0 ? filtered : options;
 }
 

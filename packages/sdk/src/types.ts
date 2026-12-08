@@ -97,6 +97,11 @@ export type StartBrowserSessionRequest =
   components['schemas']['StartBrowserSessionRequest'];
 export type StartBrowserSessionResponse =
   components['schemas']['StartBrowserSessionResponse'];
+export type GridWorkArea = components['schemas']['GridWorkArea'];
+export type TileBrowserWindowsRequest =
+  components['schemas']['TileBrowserWindowsRequest'];
+export type TileBrowserWindowsResponse =
+  components['schemas']['TileBrowserWindowsResponse'];
 export type StopBrowserResponse = components['schemas']['StopBrowserResponse'];
 export type CloneBrowserRequest = components['schemas']['CloneBrowserRequest'];
 export type MoveBrowserRequest = components['schemas']['MoveBrowserRequest'];
@@ -105,6 +110,12 @@ export type BatchDeleteBrowsersRequest =
   components['schemas']['BatchDeleteBrowsersRequest'];
 export type BatchDeleteBrowsersResponse =
   components['schemas']['BatchDeleteBrowsersResponse'];
+export type BatchDeleteBrowserActivityRequest =
+  components['schemas']['BatchDeleteBrowserActivityRequest'];
+export type ListWorkspaceBrowserActivityQuery =
+  operations['list_workspace_browser_activity']['parameters']['query'];
+export type ClearWorkspaceBrowserActivityQuery =
+  operations['clear_workspace_browser_activity']['parameters']['query'];
 export type CsvImportError = components['schemas']['CsvImportError'];
 export type ImportCsvPayload = components['schemas']['ImportCsvPayload'];
 export type ImportCsvResponse = components['schemas']['ImportCsvResponse'];

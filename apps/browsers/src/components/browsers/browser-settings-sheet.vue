@@ -1,6 +1,10 @@
 <script lang="ts" setup>
 import type { SchemaSheetDefinition } from '@operon/common-ui';
-import type { BrowsersSettings, RunnerIdentityResponse } from '@operon/sdk';
+import type {
+  BrowsersSettings,
+  GridWorkArea,
+  RunnerIdentityResponse,
+} from '@operon/sdk';
 
 import { computed, ref, watch } from 'vue';
 
@@ -11,7 +15,9 @@ import {
 } from '@operon/common-ui';
 import { createKernelDaemonClient, useKernel } from '@operon/kernel';
 
-import { AlertTriangle, Cpu, Lock, RotateCcw } from '@lucide/vue';
+import { Button } from '@operon-core/shadcn-ui';
+
+import { AlertTriangle, Monitor, RotateCcw } from '@lucide/vue';
 
 import { $t } from '../../locales';
 
@@ -29,21 +35,10 @@ const { execute: executeLoad, isLoading: loading } = useAsyncAction();
 
 const loadedSettings = ref<BrowsersSettings | null>(null);
 const machineInfo = ref<null | RunnerIdentityResponse['machine']>(null);
-const activeDriverVersion = ref('');
 const loadError = ref(false);
 
 const hostThreads = computed(() =>
   Math.max(1, machineInfo.value?.cpuThreads ?? 4),
-);
-const hostCores = computed(() => Math.max(1, machineInfo.value?.cpuCores ?? 2));
-const hostRamGb = computed(() =>
-  Math.max(
-    1,
-    Math.round(
-      (machineInfo.value?.totalMemory ?? 8 * 1024 * 1024 * 1024) /
-        (1024 * 1024 * 1024),
-    ),
-  ),
 );
 const recommendedThreads = computed(() =>
   Math.min(4, Math.max(1, Math.floor(hostThreads.value / 2))),
@@ -55,6 +50,20 @@ const safeSessionLimit = computed(() => {
   const cpuCap = hostThreads.value * 2;
   return Math.max(1, Math.min(memCap, cpuCap));
 });
+
+function getCurrentScreenWorkArea(): null | Required<GridWorkArea> {
+  if (typeof window === 'undefined' || !window.screen) return null;
+  const s = window.screen as Screen & {
+    availLeft?: number;
+    availTop?: number;
+  };
+  return {
+    offsetX: Number.isFinite(s.availLeft) ? Number(s.availLeft) : 0,
+    offsetY: Number.isFinite(s.availTop) ? Number(s.availTop) : 0,
+    screenHeight: Math.max(240, Math.round(s.availHeight || 1080)),
+    screenWidth: Math.max(320, Math.round(s.availWidth || 1920)),
+  };
+}
 
 function parseIntBounded(
   raw: unknown,
@@ -86,15 +95,13 @@ async function loadSettings() {
   });
   if (result.ok && result.data) {
     loadedSettings.value = result.data;
-    const [infoRes, driversRes] = await Promise.allSettled([
-      client.value.system.info(),
-      client.value.browsers.drivers.list(),
-    ]);
-    if (infoRes.status === 'fulfilled' && infoRes.value?.machine) {
-      machineInfo.value = infoRes.value.machine;
-    }
-    if (driversRes.status === 'fulfilled' && driversRes.value) {
-      activeDriverVersion.value = driversRes.value.activeVersion || '';
+    try {
+      const infoRes = await client.value.system.info();
+      if (infoRes?.machine) {
+        machineInfo.value = infoRes.machine;
+      }
+    } catch {
+      // Optional host guardrails fall back cleanly when /system/info fails.
     }
   } else {
     loadError.value = true;
@@ -118,6 +125,7 @@ const settingsSchema = computed<
   const afterTabLabel = $t('browsers.settings_tab_after_run');
 
   return defineSchemaSheet<BrowsersSettings, Record<string, any>>({
+    accordion: true,
     actions: [
       {
         closeOnSuccess: true,
@@ -135,16 +143,6 @@ const settingsSchema = computed<
         variant: 'default',
       },
     ],
-    badges: () => {
-      const list = [{ label: 'chromium', variant: 'secondary' as const }];
-      if (activeDriverVersion.value) {
-        list.push({
-          label: `Driver v${activeDriverVersion.value}`,
-          variant: 'secondary' as const,
-        });
-      }
-      return list;
-    },
     defaultTab: 'before_run',
     description: () => $t('browsers.settings_desc'),
     formId: 'browser-settings-form',
@@ -160,18 +158,19 @@ const settingsSchema = computed<
           extraFlags: flags,
           headless: Boolean(values.headless),
           runtimeVersion: loadedSettings.value?.engine.runtimeVersion ?? null,
+          startUrl: String(values.startUrl ?? '').trim() || null,
           type: 'chromium',
           userAgent: String(values.userAgent ?? '').trim() || null,
         },
         grid: {
           behavior: {
-            autoRecycleSlots: Boolean(values.autoRecycleSlots),
-            enforceCdpBounds: Boolean(values.enforceCdpBounds),
+            autoRecycleSlots: true,
+            enforceCdpBounds: true,
             scaleFactor: parseScale(values.scaleFactor, 1),
           },
           display: {
             margin: parseIntBounded(values.margin, 8, 0),
-            monitorIndex: parseIntBounded(values.monitorIndex, 0, 0),
+            monitorIndex: loadedSettings.value?.grid.display.monitorIndex ?? 0,
             offsetX: parseSigned(values.offsetX, 0),
             offsetY: parseSigned(values.offsetY, 0),
             screenHeight: parseIntBounded(values.screenHeight, 1080, 240),
@@ -182,6 +181,8 @@ const settingsSchema = computed<
             columns: parseIntBounded(values.columns, 3, 1),
             rows: parseIntBounded(values.rows, 2, 1),
           },
+          mode:
+            String(values.gridMode || 'auto') === 'fixed' ? 'fixed' : 'auto',
         },
         lifecycle: {
           autoClearCacheOnStop: Boolean(values.autoClearCacheOnStop),
@@ -256,7 +257,9 @@ const settingsSchema = computed<
       },
       {
         bordered: true,
+        collapsible: true,
         columns: 2,
+        defaultOpen: true,
         fields: [
           {
             colSpan: 2,
@@ -265,6 +268,16 @@ const settingsSchema = computed<
             label: () => $t('browsers.settings_headless'),
             name: 'headless',
             testId: 'browser-settings-headless',
+          },
+          {
+            colSpan: 2,
+            component: 'Input',
+            help: () => $t('browsers.settings_start_url_help'),
+            id: 'bs-start-url',
+            label: () => $t('browsers.settings_start_url'),
+            name: 'startUrl',
+            placeholder: 'https://www.google.com',
+            testId: 'browser-settings-start-url',
           },
           {
             component: 'InputNumber',
@@ -312,7 +325,9 @@ const settingsSchema = computed<
       },
       {
         bordered: true,
+        collapsible: true,
         columns: 2,
+        defaultOpen: false,
         fields: [
           {
             colSpan: 2,
@@ -323,12 +338,36 @@ const settingsSchema = computed<
             testId: 'browser-settings-grid-enabled',
           },
           {
+            colSpan: 2,
+            component: 'Select',
+            componentProps: {
+              options: [
+                {
+                  label: $t('browsers.settings_grid_mode_auto'),
+                  value: 'auto',
+                },
+                {
+                  label: $t('browsers.settings_grid_mode_fixed'),
+                  value: 'fixed',
+                },
+              ],
+            },
+            defaultValue: 'auto',
+            help: () => $t('browsers.settings_grid_mode_help'),
+            id: 'bs-grid-mode',
+            label: () => $t('browsers.settings_grid_mode'),
+            name: 'gridMode',
+            testId: 'browser-settings-grid-mode',
+            visibleWhen: ({ form }) => Boolean(form.gridEnabled),
+          },
+          {
             component: 'InputNumber',
             id: 'bs-grid-cols',
             label: () => $t('browsers.settings_grid_cols'),
             name: 'columns',
             testId: 'browser-settings-columns',
-            visibleWhen: ({ form }) => Boolean(form.gridEnabled),
+            visibleWhen: ({ form }) =>
+              Boolean(form.gridEnabled) && form.gridMode === 'fixed',
           },
           {
             component: 'InputNumber',
@@ -336,7 +375,8 @@ const settingsSchema = computed<
             label: () => $t('browsers.settings_grid_rows'),
             name: 'rows',
             testId: 'browser-settings-rows',
-            visibleWhen: ({ form }) => Boolean(form.gridEnabled),
+            visibleWhen: ({ form }) =>
+              Boolean(form.gridEnabled) && form.gridMode === 'fixed',
           },
           {
             component: 'InputNumber',
@@ -360,6 +400,15 @@ const settingsSchema = computed<
         tab: 'before_run',
         tabLabel: beforeTabLabel,
         title: $t('browsers.settings_section_grid'),
+      },
+      {
+        fields: [],
+        id: 'grid-screen-helper',
+        kind: 'slot',
+        slotName: 'grid-screen-helper',
+        tab: 'before_run',
+        tabLabel: beforeTabLabel,
+        visibleWhen: ({ form }) => Boolean(form.gridEnabled),
       },
       {
         bordered: true,
@@ -388,32 +437,10 @@ const settingsSchema = computed<
           },
           {
             component: 'InputNumber',
-            help: () => $t('browsers.settings_monitor_index_help'),
-            id: 'bs-monitor-index',
-            label: () => $t('browsers.settings_monitor_index'),
-            name: 'monitorIndex',
-          },
-          {
-            colSpan: 2,
-            component: 'InputNumber',
             help: () => $t('browsers.settings_scale_factor_help'),
             id: 'bs-scale-factor',
             label: () => $t('browsers.settings_scale_factor'),
             name: 'scaleFactor',
-          },
-          {
-            component: 'Switch',
-            help: () => $t('browsers.settings_auto_recycle_help'),
-            id: 'bs-auto-recycle',
-            label: () => $t('browsers.settings_auto_recycle'),
-            name: 'autoRecycleSlots',
-          },
-          {
-            component: 'Switch',
-            help: () => $t('browsers.settings_enforce_bounds_help'),
-            id: 'bs-enforce-bounds',
-            label: () => $t('browsers.settings_enforce_bounds'),
-            name: 'enforceCdpBounds',
           },
         ],
         id: 'before-grid-fine',
@@ -425,7 +452,9 @@ const settingsSchema = computed<
       },
       {
         bordered: true,
+        collapsible: true,
         columns: 2,
+        defaultOpen: false,
         fields: [
           {
             colSpan: 2,
@@ -538,6 +567,20 @@ const settingsSchema = computed<
             label: () => $t('browsers.settings_disable_gpu'),
             name: 'disableGpu',
           },
+          {
+            component: 'InputNumber',
+            help: () => $t('browsers.settings_launch_timeout_help'),
+            id: 'bs-launch-timeout',
+            label: () => $t('browsers.settings_launch_timeout'),
+            name: 'launchTimeoutSecs',
+          },
+          {
+            component: 'InputNumber',
+            help: () => $t('browsers.settings_proxy_timeout_help'),
+            id: 'bs-proxy-timeout',
+            label: () => $t('browsers.settings_proxy_timeout'),
+            name: 'proxyProbeTimeoutSecs',
+          },
         ],
         id: 'before-network-perf',
         kind: 'form',
@@ -555,15 +598,10 @@ const settingsSchema = computed<
       },
       {
         bordered: true,
-        columns: 3,
+        collapsible: true,
+        columns: 2,
+        defaultOpen: true,
         fields: [
-          {
-            component: 'InputNumber',
-            help: () => $t('browsers.settings_launch_timeout_help'),
-            id: 'bs-launch-timeout',
-            label: () => $t('browsers.settings_launch_timeout'),
-            name: 'launchTimeoutSecs',
-          },
           {
             component: 'InputNumber',
             help: () => $t('browsers.settings_idle_timeout_help'),
@@ -573,30 +611,13 @@ const settingsSchema = computed<
           },
           {
             component: 'InputNumber',
-            help: () => $t('browsers.settings_proxy_timeout_help'),
-            id: 'bs-proxy-timeout',
-            label: () => $t('browsers.settings_proxy_timeout'),
-            name: 'proxyProbeTimeoutSecs',
-          },
-        ],
-        id: 'after-timeouts',
-        kind: 'form',
-        tab: 'after_run',
-        tabLabel: afterTabLabel,
-        title: $t('browsers.settings_cat_timeouts'),
-      },
-      {
-        bordered: true,
-        columns: 1,
-        fields: [
-          {
-            component: 'InputNumber',
             help: () => $t('browsers.settings_shutdown_timeout_help'),
             id: 'bs-shutdown-timeout',
             label: () => $t('browsers.settings_shutdown_timeout'),
             name: 'gracefulShutdownTimeoutSecs',
           },
           {
+            colSpan: 2,
             component: 'SwitchCard',
             description: () => $t('browsers.settings_clear_cache_on_stop_help'),
             label: () => $t('browsers.settings_clear_cache_on_stop'),
@@ -616,7 +637,6 @@ const settingsSchema = computed<
       autoClearCacheOnStop: Boolean(
         record?.lifecycle.autoClearCacheOnStop ?? true,
       ),
-      autoRecycleSlots: Boolean(record?.grid.behavior.autoRecycleSlots ?? true),
       blockImages: Boolean(record?.optimization.blockImages),
       bypassList: record?.network.bypassList ?? '',
       columns: String(record?.grid.matrix.columns ?? 3),
@@ -626,12 +646,12 @@ const settingsSchema = computed<
       ),
       disableGpu: Boolean(record?.optimization.disableGpu),
       diskCacheSizeMb: String(record?.optimization.diskCacheSizeMb ?? 0),
-      enforceCdpBounds: Boolean(record?.grid.behavior.enforceCdpBounds ?? true),
       extraFlags: (record?.engine.extraFlags ?? []).join(' '),
       gracefulShutdownTimeoutSecs: String(
         record?.lifecycle.gracefulShutdownTimeoutSecs ?? 5,
       ),
       gridEnabled: Boolean(record?.grid.enabled ?? true),
+      gridMode: record?.grid.mode === 'fixed' ? 'fixed' : 'auto',
       headless: Boolean(record?.engine.headless),
       idleSessionTimeoutSecs: String(
         record?.lifecycle.idleSessionTimeoutSecs ?? 0,
@@ -645,7 +665,6 @@ const settingsSchema = computed<
       ),
       maxCpuPercent: String(record?.resources.maxCpuPercent ?? 90),
       minFreeMemoryMb: String(record?.resources.minFreeMemoryMb ?? 1024),
-      monitorIndex: String(record?.grid.display.monitorIndex ?? 0),
       muteAudio: Boolean(record?.optimization.muteAudio ?? true),
       offsetX: String(record?.grid.display.offsetX ?? 0),
       offsetY: String(record?.grid.display.offsetY ?? 0),
@@ -657,6 +676,7 @@ const settingsSchema = computed<
       scaleFactor: String(record?.grid.behavior.scaleFactor ?? 1),
       screenHeight: String(record?.grid.display.screenHeight ?? 1080),
       screenWidth: String(record?.grid.display.screenWidth ?? 1920),
+      startUrl: record?.engine.startUrl ?? '',
       userAgent: record?.engine.userAgent ?? '',
       webrtcMode: record?.network.webrtcMode || 'proxy_shielded',
     }),
@@ -696,26 +716,55 @@ const settingsSchema = computed<
           {{ $t('browsers.settings_retry') }}
         </button>
       </div>
-      <div
-        v-else-if="machineInfo"
-        class="border-border bg-muted/40 text-muted-foreground flex items-center gap-2 rounded-md border px-3 py-2 text-[11px]"
-        data-testid="browser-settings-host-capacity"
-      >
-        <Cpu class="text-primary size-3.5 shrink-0" />
-        <span>
-          {{
-            $t('browsers.settings_host_capacity', {
-              cores: hostCores,
-              ramGb: hostRamGb,
-              safeSessions: safeSessionLimit,
-              threads: hostThreads,
-            })
-          }}
-        </span>
-        <span class="ml-auto inline-flex items-center gap-1 opacity-75">
-          <Lock class="size-3" />
-          chromium
-        </span>
+    </template>
+
+    <template #grid-screen-helper="{ context, setFieldValue }">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <p
+          v-if="
+            context.form.gridEnabled &&
+            context.form.gridMode === 'fixed' &&
+            Math.floor(
+              parseIntBounded(context.form.screenWidth, 1920, 320) /
+                Math.max(1, parseIntBounded(context.form.columns, 3, 1)),
+            ) < 500 &&
+            parseScale(context.form.scaleFactor, 1) >= 0.9
+          "
+          class="flex items-center gap-1 text-[11px] text-amber-600"
+          data-testid="browser-settings-grid-min-width-warn"
+        >
+          <AlertTriangle class="size-3 shrink-0" />
+          <span>
+            {{
+              $t('browsers.settings_grid_min_width_warn', {
+                width: Math.floor(
+                  parseIntBounded(context.form.screenWidth, 1920, 320) /
+                    Math.max(1, parseIntBounded(context.form.columns, 3, 1)),
+                ),
+              })
+            }}
+          </span>
+        </p>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          class="ml-auto h-7 gap-1.5 text-xs"
+          data-testid="browser-settings-detect-screen"
+          @click="
+            () => {
+              const wa = getCurrentScreenWorkArea();
+              if (!wa) return;
+              setFieldValue('screenWidth', String(wa.screenWidth));
+              setFieldValue('screenHeight', String(wa.screenHeight));
+              setFieldValue('offsetX', String(wa.offsetX));
+              setFieldValue('offsetY', String(wa.offsetY));
+            }
+          "
+        >
+          <Monitor class="size-3.5" />
+          {{ $t('browsers.settings_detect_screen') }}
+        </Button>
       </div>
     </template>
 

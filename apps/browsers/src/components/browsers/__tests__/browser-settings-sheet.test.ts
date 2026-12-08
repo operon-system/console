@@ -39,6 +39,7 @@ describe('browserSettingsSheet', () => {
       extraFlags: ['--disable-notifications'],
       headless: true,
       runtimeVersion: null,
+      startUrl: null,
       type: 'chromium',
       userAgent: 'CustomUA/1.0',
     },
@@ -61,6 +62,7 @@ describe('browserSettingsSheet', () => {
         columns: 4,
         rows: 3,
       },
+      mode: 'fixed',
     },
     lifecycle: {
       autoClearCacheOnStop: true,
@@ -154,6 +156,7 @@ describe('browserSettingsSheet', () => {
     const host = document.createElement('div');
     document.body.append(host);
 
+    const errors: unknown[] = [];
     const app = createApp({
       render() {
         return h(BrowserSettingsSheet, {
@@ -165,6 +168,7 @@ describe('browserSettingsSheet', () => {
         });
       },
     });
+    app.config.errorHandler = (err) => errors.push(err);
     app.mount(host);
     await flushUi();
 
@@ -176,8 +180,34 @@ describe('browserSettingsSheet', () => {
     const sheetEl = document.querySelector(
       '[data-testid="browser-settings-sheet"]',
     );
-    expect(sheetEl?.textContent).toContain('chromium');
-    expect(sheetEl?.textContent).toContain('Driver v148.0');
+    expect(sheetEl?.textContent).not.toContain('Driver v148.0');
+    expect(
+      document.querySelector('[data-testid="browser-settings-host-capacity"]'),
+    ).toBeNull();
+    expect(document.querySelector('#bs-monitor-index')).toBeNull();
+
+    // Accordion opens only "before-limits" initially; secondary groups start collapsed
+    const limitsToggle = document.querySelector<HTMLButtonElement>(
+      '[data-testid="schema-section-toggle-before-limits"]',
+    );
+    const gridToggle = document.querySelector<HTMLButtonElement>(
+      '[data-testid="schema-section-toggle-before-grid"]',
+    );
+    const networkToggle = document.querySelector<HTMLButtonElement>(
+      '[data-testid="schema-section-toggle-before-network-perf"]',
+    );
+    expect(limitsToggle?.getAttribute('aria-expanded')).toBe('true');
+    expect(gridToggle?.getAttribute('aria-expanded')).toBe('false');
+    expect(networkToggle?.getAttribute('aria-expanded')).toBe('false');
+
+    const startUrlInput = document.querySelector(
+      '[data-testid="browser-settings-start-url"]',
+    ) as HTMLInputElement;
+    expect(startUrlInput).not.toBeNull();
+    startUrlInput.value = 'google.com';
+    startUrlInput.dispatchEvent(new Event('input', { bubbles: true }));
+    await flushUi();
+
     const tabLabels = [...document.querySelectorAll('[role="tab"]')].map((el) =>
       el.textContent?.trim(),
     );
@@ -194,6 +224,35 @@ describe('browserSettingsSheet', () => {
       document.querySelector('[data-testid="browser-settings-binary-path"]'),
     ).toBeNull();
 
+    // Switch accordion to Grid group (collapsing Limits)
+    gridToggle?.click();
+    await flushUi();
+    expect(limitsToggle?.getAttribute('aria-expanded')).toBe('false');
+    expect(gridToggle?.getAttribute('aria-expanded')).toBe('true');
+    expect(
+      document.querySelector('[data-testid="browser-settings-grid-mode"]'),
+    ).not.toBeNull();
+
+    const colsInput = document.querySelector(
+      '[data-testid="browser-settings-columns"]',
+    ) as HTMLInputElement;
+    colsInput.value = '5';
+    colsInput.dispatchEvent(new Event('input', { bubbles: true }));
+    await flushUi();
+
+    const detectBtn = document.querySelector(
+      '[data-testid="browser-settings-detect-screen"]',
+    ) as HTMLButtonElement | null;
+    expect(detectBtn).not.toBeNull();
+    detectBtn?.click();
+    await flushUi();
+
+    // Switch accordion to Network & Performance group (collapsing Grid)
+    networkToggle?.click();
+    await flushUi();
+    expect(gridToggle?.getAttribute('aria-expanded')).toBe('false');
+    expect(networkToggle?.getAttribute('aria-expanded')).toBe('true');
+
     const cpuInput = document.querySelector(
       '[data-testid="browser-settings-cpu-threads"]',
     ) as HTMLInputElement;
@@ -207,13 +266,6 @@ describe('browserSettingsSheet', () => {
         '[data-testid="browser-settings-cpu-threads-warn"]',
       ),
     ).not.toBeNull();
-
-    const colsInput = document.querySelector(
-      '[data-testid="browser-settings-columns"]',
-    ) as HTMLInputElement;
-    colsInput.value = '5';
-    colsInput.dispatchEvent(new Event('input', { bubbles: true }));
-    await flushUi();
 
     const uaInput = document.querySelector(
       '#bs-user-agent',
@@ -236,10 +288,19 @@ describe('browserSettingsSheet', () => {
     );
     expect(putCall).toBeDefined();
     const sent = JSON.parse(String(putCall?.[1]?.body));
+    expect(errors).toEqual([]);
     expect(sent.engine.type).toBe('chromium');
+    expect(sent.engine.startUrl).toBe('google.com');
     expect(sent.engine.userAgent).toBeNull();
     expect(sent.resources.cpuThreads).toBe(16);
+    expect(sent.grid.mode).toBe('fixed');
     expect(sent.grid.matrix.columns).toBe(5);
+    expect(sent.grid.display.screenWidth).toBe(
+      Math.max(320, Math.round(window.screen.availWidth || 1920)),
+    );
+    expect(sent.grid.display.screenHeight).toBe(
+      Math.max(240, Math.round(window.screen.availHeight || 1080)),
+    );
     expect(sent.workspaceDefaults).toEqual({ 'local-default': 'prf_main' });
     expect(savedSpy).toHaveBeenCalledTimes(1);
     expect(open.value).toBe(false);
