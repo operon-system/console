@@ -825,4 +825,77 @@ describe('operon vxe-table shadcn-vue adapter', () => {
     expect(cols3.find((c) => c.field === 'status')?.width).toBe(112);
     expect(cols3.find((c) => c.field === 'actions')?.width).toBe(140);
   });
+
+  it('supports check and uncheck all hideable columns from OperonVxeToolbar', async () => {
+    const onToggleColumn = vi.fn();
+    const partialWrapper = mount(OperonVxeToolbar, {
+      attachTo: document.body,
+      props: {
+        columns: [
+          { field: 'name', fixed: 'left', title: 'Profile', visible: true },
+          { field: 'status', fixed: null, title: 'Status', visible: false },
+          {
+            field: 'actions',
+            fixed: 'right',
+            hideable: false,
+            title: 'Actions',
+            visible: true,
+          },
+        ],
+        onToggleColumn,
+      },
+    });
+
+    await partialWrapper
+      .find('[data-testid="vxe-toolbar-columns"]')
+      .trigger('click');
+    await flushPromises();
+
+    const toggleAllBtn = document.body.querySelector(
+      '[data-testid="vxe-column-toggle-all"]',
+    ) as HTMLButtonElement | null;
+    expect(toggleAllBtn?.dataset.state).toBe('indeterminate');
+
+    toggleAllBtn?.click();
+    await nextTick();
+    expect(onToggleColumn).toHaveBeenCalledTimes(1);
+    expect(onToggleColumn).toHaveBeenLastCalledWith('status', true);
+    partialWrapper.unmount();
+
+    onToggleColumn.mockClear();
+    const allVisibleWrapper = mount(OperonVxeToolbar, {
+      attachTo: document.body,
+      props: {
+        columns: [
+          { field: 'name', fixed: null, title: 'Profile', visible: true },
+          { field: 'status', fixed: null, title: 'Status', visible: true },
+          {
+            field: 'actions',
+            fixed: 'right',
+            hideable: false,
+            title: 'Actions',
+            visible: true,
+          },
+        ],
+        onToggleColumn,
+      },
+    });
+
+    await allVisibleWrapper
+      .find('[data-testid="vxe-toolbar-columns"]')
+      .trigger('click');
+    await flushPromises();
+
+    const uncheckAllBtn = document.body.querySelector(
+      '[data-testid="vxe-column-toggle-all"]',
+    ) as HTMLButtonElement | null;
+    expect(uncheckAllBtn?.dataset.state).toBe('checked');
+
+    uncheckAllBtn?.click();
+    await nextTick();
+    expect(onToggleColumn).toHaveBeenCalledTimes(2);
+    expect(onToggleColumn).toHaveBeenNthCalledWith(1, 'name', false);
+    expect(onToggleColumn).toHaveBeenNthCalledWith(2, 'status', false);
+    allVisibleWrapper.unmount();
+  });
 });

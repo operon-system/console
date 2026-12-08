@@ -169,6 +169,8 @@
     "densityNormal": "Mật độ mặc định",
     "densityComfortable": "Mật độ thoáng",
     "resetColumns": "Đặt lại cột",
+    "selectAllColumns": "Chọn tất cả cột",
+    "deselectAllColumns": "Bỏ chọn tất cả cột",
     "importCsv": "Nhập CSV",
     "exportCsv": "Xuất CSV",
     "infiniteScroll": "Cuộn vô hạn",

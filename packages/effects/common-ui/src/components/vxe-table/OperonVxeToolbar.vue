@@ -39,6 +39,7 @@ import {
   ArrowLeftToLine,
   ArrowRightToLine,
   ArrowUp,
+  Check,
   ChevronDown,
   Download,
   GripVertical,
@@ -46,6 +47,7 @@ import {
   List,
   Maximize2,
   Minimize2,
+  Minus,
   MousePointerClick,
   RefreshCw,
   RotateCcw,
@@ -153,6 +155,35 @@ const filteredColumns = computed(() => {
 const canReorderColumns = computed(
   () => !columnSearch.value.trim() && props.columns.length > 1,
 );
+
+const hideableFilteredColumns = computed(() =>
+  filteredColumns.value.filter((col) => col.hideable !== false),
+);
+
+const visibleHideableCount = computed(
+  () => hideableFilteredColumns.value.filter((col) => col.visible).length,
+);
+
+const allFilteredColumnsSelected = computed(
+  () =>
+    hideableFilteredColumns.value.length > 0 &&
+    visibleHideableCount.value === hideableFilteredColumns.value.length,
+);
+
+const toggleAllColumnsState = computed<'indeterminate' | boolean>(() => {
+  if (visibleHideableCount.value === 0) return false;
+  if (allFilteredColumnsSelected.value) return true;
+  return 'indeterminate';
+});
+
+function toggleAllFilteredColumns() {
+  const nextVisible = !allFilteredColumnsSelected.value;
+  for (const col of hideableFilteredColumns.value) {
+    if (col.visible !== nextVisible) {
+      emit('toggleColumn', col.field, nextVisible);
+    }
+  }
+}
 
 function emitReorderedFields(fromIndex: number, toIndex: number) {
   if (
@@ -554,6 +585,35 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
                   </InputGroupButton>
                 </InputGroupAddon>
               </InputGroup>
+            </div>
+
+            <div
+              v-if="hideableFilteredColumns.length > 1"
+              class="border-border flex items-center gap-2 border-b px-3.5 py-2"
+            >
+              <Checkbox
+                id="vxe-col-vis-all"
+                :model-value="toggleAllColumnsState"
+                data-testid="vxe-column-toggle-all"
+                class="data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground data-[state=indeterminate]:border-primary"
+                @update:model-value="toggleAllFilteredColumns"
+              >
+                <Minus
+                  v-if="toggleAllColumnsState === 'indeterminate'"
+                  class="size-3.5"
+                />
+                <Check v-else class="size-3.5" />
+              </Checkbox>
+              <label
+                for="vxe-col-vis-all"
+                class="text-muted-foreground hover:text-foreground min-w-0 flex-1 cursor-pointer truncate text-xs font-medium select-none"
+              >
+                {{
+                  allFilteredColumnsSelected
+                    ? $t('common.table.deselectAllColumns')
+                    : $t('common.table.selectAllColumns')
+                }}
+              </label>
             </div>
 
             <div

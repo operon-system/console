@@ -169,6 +169,8 @@
     "densityNormal": "Default density",
     "densityComfortable": "Comfortable density",
     "resetColumns": "Reset columns",
+    "selectAllColumns": "Select all columns",
+    "deselectAllColumns": "Deselect all columns",
     "importCsv": "Import CSV",
     "exportCsv": "Export CSV",
     "infiniteScroll": "Infinite scroll",
