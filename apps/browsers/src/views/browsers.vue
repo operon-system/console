@@ -5,7 +5,7 @@ import type {
   VxeTableDefines,
 } from '@operon/common-ui';
 
-import type { BrowserPresetItem, BrowserProfileRecord } from '../api/browsers';
+import type { BrowserProfileRecord } from '../api/browsers';
 
 import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { routeLocationKey } from 'vue-router';
@@ -265,42 +265,6 @@ function openCreateModal() {
   formOpen.value = true;
 }
 
-/**
- * Resolve the OS a batch profile should claim.
- *
- * A chosen preset wins because its user agent and screen metrics already
- * describe that platform; otherwise fall back to the requested OS, defaulting
- * to Windows when the user asked for a mixed batch.
- */
-function resolveOsPlatform(
-  preset: BrowserPresetItem | undefined,
-  requested: string,
-): 'linux' | 'macos' | 'windows' {
-  const fromPreset = preset?.osPlatform;
-  if (
-    fromPreset === 'linux' ||
-    fromPreset === 'macos' ||
-    fromPreset === 'windows'
-  ) {
-    return fromPreset;
-  }
-  if (
-    requested === 'linux' ||
-    requested === 'macos' ||
-    requested === 'windows'
-  ) {
-    return requested;
-  }
-  return 'windows';
-}
-
-/**
- * Create several randomized profiles in one go.
- *
- * Each profile gets a fresh PRNG seed and a coherent hardware preset so the
- * batch is not a set of identical fingerprints. The store batches the requests
- * and refreshes the list once, so the table does not re-render N times.
- */
 async function handleCreateBatch(
   count: number,
   osPlatform: string,
@@ -308,54 +272,17 @@ async function handleCreateBatch(
 ) {
   if (batchTotal.value > 0) return;
 
-  const presets =
-    store.presets.length > 0
-      ? store.presets
-      : await store.fetchPresets().catch(() => []);
-  const stamp = Date.now().toString(36).slice(-4);
-
-  const pool =
-    osPlatform === 'auto'
-      ? presets
-      : presets.filter((item) => item.osPlatform === osPlatform);
-
-  const inputs = Array.from({ length: count }, (_, index) => {
-    let preset: BrowserPresetItem | undefined;
-    if (presetId) {
-      preset = presets.find((item) => item.id === presetId);
-    } else if (pool.length > 0) {
-      preset = pool[index % pool.length];
-    }
-
-    const resolvedOs = resolveOsPlatform(preset, osPlatform);
-
-    return {
-      fingerprintConfig: {
-        deviceMemoryGb: preset?.deviceMemoryGb ?? 16,
-        devicePixelRatio: preset?.devicePixelRatio ?? 1,
-        hardwareConcurrency: preset?.hardwareConcurrency ?? 8,
-        lang: 'en-US',
-        noiseLevel: 'balanced' as const,
-        osPlatform: resolvedOs,
-        screenHeight: preset?.screenHeight ?? 1080,
-        screenWidth: preset?.screenWidth ?? 1920,
-        seed: Math.floor(100_000 + Math.random() * 9_000_000),
-        webrtcMode: 'proxy_shielded' as const,
-      },
-      groupName: 'default',
-      name: `${$t('browsers.batch_name_prefix')} ${stamp}-${index + 1}`,
-      preset: preset?.id,
-      timezone: 'Asia/Ho_Chi_Minh',
-      userAgent: preset?.userAgent,
-    };
-  });
-
   batchProgress.value = 0;
   batchTotal.value = count;
   batchOpen.value = false;
 
   const { created, failed } = await store.createProfilesBatch(
-    inputs,
+    {
+      count,
+      namePrefix: $t('browsers.batch_name_prefix'),
+      osPlatform,
+      ...(presetId ? { preset: presetId } : {}),
+    },
     (done, total) => {
       batchProgress.value = done;
       batchTotal.value = total;

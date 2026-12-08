@@ -78,6 +78,10 @@ export type CreateBrowserRequest =
   components['schemas']['CreateBrowserRequest'];
 export type CreateBrowserResponse =
   components['schemas']['CreateBrowserResponse'];
+export type BatchCreateBrowsersRequest =
+  components['schemas']['BatchCreateBrowsersRequest'];
+export type BatchCreateBrowsersResponse =
+  components['schemas']['BatchCreateBrowsersResponse'];
 export type UpdateBrowserRequest =
   components['schemas']['UpdateBrowserRequest'];
 export type UpdateBrowserResponse =

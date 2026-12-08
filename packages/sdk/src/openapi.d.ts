@@ -113,6 +113,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/browsers/batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Batch create randomized browser profiles
+         * @description Generates 1 to 50 isolated profiles on the backend with consistent OS, hardware, User-Agent, and locale matrices.
+         */
+        post: operations["batch_create_browsers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/browsers/batch/delete": {
         parameters: {
             query?: never;
@@ -1073,6 +1093,34 @@ export interface components {
         AutoDetectBrowsersRequest: {
             workspaceId?: string | null;
         };
+        /** @description Request payload for batch creating randomized browser profiles */
+        BatchCreateBrowsersRequest: {
+            /**
+             * Format: int32
+             * @description Number of profiles to generate (1..=50)
+             */
+            count: number;
+            /** @description Optional group folder name (defaults to "default") */
+            groupName?: string | null;
+            /** @description Optional display name prefix (defaults to "Profile") */
+            namePrefix?: string | null;
+            /** @description Optional OS filter (`auto`, `windows`, `macos`, `linux`) */
+            osPlatform?: string | null;
+            /** @description Optional coherent hardware preset ID */
+            preset?: string | null;
+            /** @description Optional Proxy Pool ID applied to generated profiles */
+            proxyId?: string | null;
+            /** @description Optional WebRTC policy (`proxy_shielded`, `disabled`, `default`) */
+            webrtcMode?: string | null;
+            /** @description Optional owning workspace UUID */
+            workspaceId?: string | null;
+        };
+        /** @description Response payload returned from batch browser creation */
+        BatchCreateBrowsersResponse: {
+            count: number;
+            created: components["schemas"]["BrowserResponse"][];
+            success: boolean;
+        };
         BatchDeleteBrowsersRequest: {
             force?: boolean | null;
             ids: string[];
@@ -1481,6 +1529,8 @@ export interface components {
             proxy?: string | null;
             /** @description Optional Proxy Pool ID */
             proxyId?: string | null;
+            /** @description Randomize omitted hardware, display, locale, and User-Agent fields via backend matrix (defaults to true) */
+            randomize?: boolean | null;
             /** @description Optional extra Chromium startup flags */
             startupFlags?: string[] | null;
             /** @description Optional startup URLs opened at launch */
@@ -1632,10 +1682,13 @@ export interface components {
         };
         FingerprintConfig: {
             acceptLang?: string | null;
+            brand?: string | null;
+            brandVersion?: string | null;
             /** Format: int32 */
             deviceMemoryGb?: number | null;
             /** Format: float */
             devicePixelRatio?: number | null;
+            disableSpoofing?: string[] | null;
             /** Format: int32 */
             hardwareConcurrency?: number | null;
             lang?: string | null;
@@ -2679,6 +2732,48 @@ export interface operations {
                 };
             };
             /** @description Database error during auto-detection */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    batch_create_browsers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BatchCreateBrowsersRequest"];
+            };
+        };
+        responses: {
+            /** @description Batch browser profiles created */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchCreateBrowsersResponse"];
+                };
+            };
+            /** @description Invalid count, OS platform, preset, or proxyId */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Database write error */
             500: {
                 headers: {
                     [name: string]: unknown;

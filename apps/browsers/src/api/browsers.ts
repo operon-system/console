@@ -1,4 +1,6 @@
 import type {
+  BatchCreateBrowsersRequest,
+  BatchCreateBrowsersResponse,
   BatchDeleteBrowsersResponse,
   BatchDeleteFailure,
   BrowserActivityListResponse,
@@ -44,6 +46,8 @@ export type PortableCookieRecord = PortableCookie;
 export type ExportCookiesResult = ExportCookiesResponse;
 export type ImportCookiesInput = ImportCookiesRequest;
 export type ImportCookiesResult = ImportCookiesResponse;
+export type BatchCreateBrowsersInput = BatchCreateBrowsersRequest;
+export type BatchCreateBrowsersResult = BatchCreateBrowsersResponse;
 export type CreateBrowserInput = CreateBrowserRequest;
 export type CreateBrowserResult = CreateBrowserResponse;
 export type PatchBrowserPatch = PatchBrowserRequest;

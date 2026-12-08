@@ -1,4 +1,5 @@
 import type {
+  BatchCreateBrowsersInput,
   BrowserActivityLog,
   BrowserPresetItem,
   BrowserProfileRecord,
@@ -223,34 +224,25 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
    * end. Progress is reported per item so the UI can stay responsive.
    */
   async function createProfilesBatch(
-    inputs: CreateBrowserInput[],
+    input: BatchCreateBrowsersInput,
     onProgress?: (done: number, total: number) => void,
   ): Promise<{ created: BrowserProfileRecord[]; failed: number }> {
-    const created: BrowserProfileRecord[] = [];
-    let failed = 0;
-
-    for (const [index, input] of inputs.entries()) {
-      try {
-        const res = await api.create({
-          ...input,
-          workspaceId: input.workspaceId || activeWorkspaceId.value,
-        });
-        if (res.browser) {
-          created.push(res.browser);
-        }
-      } catch {
-        failed += 1;
+    try {
+      const res = await api.batchCreate({
+        ...input,
+        workspaceId: input.workspaceId || activeWorkspaceId.value,
+      });
+      const created = res.created ?? [];
+      onProgress?.(created.length, input.count);
+      if (created.length > 0) {
+        await queryClient.invalidateQueries({ queryKey: ['browsers'] });
+        await fetchBrowsers(true);
       }
-      onProgress?.(index + 1, inputs.length);
+      return { created, failed: 0 };
+    } catch {
+      onProgress?.(0, input.count);
+      return { created: [], failed: input.count };
     }
-
-    if (created.length > 0) {
-      // Single refresh for the whole batch instead of one per profile.
-      await queryClient.invalidateQueries({ queryKey: ['browsers'] });
-      await fetchBrowsers(true);
-    }
-
-    return { created, failed };
   }
 
   function updateCachedRecord(updated: BrowserProfileRecord) {

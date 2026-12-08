@@ -85,6 +85,19 @@ describe('@operon/sdk client & SSE', () => {
             { status: 200 },
           );
         }
+        if (
+          url.endsWith('/api/v1/browsers/batch') &&
+          init?.method === 'POST'
+        ) {
+          return Response.json({
+            count: 2,
+            created: [
+              { id: 'prf_1', name: 'Batch 1' },
+              { id: 'prf_2', name: 'Batch 2' },
+            ],
+            success: true,
+          });
+        }
         if (url.endsWith('/api/v1/secrets')) {
           return Response.json({ initialized: true, keyCount: 3 });
         }
@@ -202,6 +215,13 @@ describe('@operon/sdk client & SSE', () => {
     expect(createdToken.token).toBe('opn_tok_live_secret');
     const revokedToken = await client.accessTokens.revoke('atk_2');
     expect(revokedToken.status).toBe('revoked');
+
+    const batchBrowsers = await client.browsers.batchCreate({
+      count: 2,
+      osPlatform: 'auto',
+    });
+    expect(batchBrowsers.count).toBe(2);
+    expect(batchBrowsers.created).toHaveLength(2);
 
     const metrics = await client.system.metrics();
     expect(metrics).toMatchObject({ cpuUsagePercent: 12.5 });

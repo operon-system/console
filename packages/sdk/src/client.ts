@@ -2,6 +2,8 @@ import type {
   AccessTokenListResponse,
   AccessTokenRecord,
   AutoDetectBrowsersRequest,
+  BatchCreateBrowsersRequest,
+  BatchCreateBrowsersResponse,
   BatchDeleteBrowsersRequest,
   BatchDeleteBrowsersResponse,
   BatchImportProxiesRequest,
@@ -321,6 +323,12 @@ export function createOperonClient(options: OperonClientOptions = {}) {
       autoDetect: (body?: AutoDetectBrowsersRequest) =>
         request<BrowserResponse[]>('/api/v1/browsers/auto-detect', {
           ...(body ? { body: JSON.stringify(body) } : {}),
+          method: 'POST',
+        }),
+
+      batchCreate: (body: BatchCreateBrowsersRequest) =>
+        request<BatchCreateBrowsersResponse>('/api/v1/browsers/batch', {
+          body: JSON.stringify(body),
           method: 'POST',
         }),
 

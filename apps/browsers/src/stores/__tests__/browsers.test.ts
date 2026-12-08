@@ -245,4 +245,39 @@ describe('useBrowsersStore', () => {
     );
     expect(listCallsAfterStop).toHaveLength(1);
   });
+
+  it('calls backend POST /api/v1/browsers/batch once for createProfilesBatch', async () => {
+    const store = useBrowsersStore();
+    mockFetch.mockImplementation(async (path: string, init?: RequestInit) => {
+      if (path === '/api/v1/browsers/batch' && init?.method === 'POST') {
+        return {
+          count: 3,
+          created: sampleBrowsers.slice(0, 2),
+          success: true,
+        };
+      }
+      return [];
+    });
+
+    const onProgress = vi.fn();
+    const res = await store.createProfilesBatch(
+      { count: 3, namePrefix: 'Batch', osPlatform: 'auto' },
+      onProgress,
+    );
+
+    expect(res.failed).toBe(0);
+    expect(res.created).toHaveLength(2);
+    expect(mockFetch).toHaveBeenCalledWith(
+      '/api/v1/browsers/batch',
+      expect.objectContaining({
+        body: JSON.stringify({
+          count: 3,
+          namePrefix: 'Batch',
+          osPlatform: 'auto',
+          workspaceId: 'local-default',
+        }),
+        method: 'POST',
+      }),
+    );
+  });
 });
