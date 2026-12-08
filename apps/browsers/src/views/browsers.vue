@@ -40,14 +40,18 @@ import {
 } from '@operon-core/shadcn-ui';
 
 import {
+  AlertTriangle,
   CheckCircle2,
   Cpu,
   Globe,
   History,
   Laptop,
+  LayoutGrid,
+  RotateCcw,
   Server,
   Trash2,
   Upload,
+  X,
 } from '@lucide/vue';
 
 import BatchCreateDialog from '../components/browsers/batch-create-dialog.vue';
@@ -60,6 +64,7 @@ import BrowsersTableBulkBar from '../components/browsers/browsers-table-bulk-bar
 import BrowsersTableMetrics from '../components/browsers/browsers-table-metrics.vue';
 import BrowsersTableRowActions from '../components/browsers/browsers-table-row-actions.vue';
 import {
+  createBrowserFacetExtractors,
   createBrowserFilterFields,
   createBrowserRowActionGroups,
   createBrowsersGridOptions,
@@ -395,17 +400,109 @@ async function runWithToast(
   });
 }
 
+const launchFailureBanner = ref<null | {
+  code: string;
+  message: string;
+  profile: BrowserProfileRecord;
+}>(null);
+
+function parseDriverFailureMessage(raw: string): {
+  code: string;
+  message: string;
+} {
+  if (raw.includes('DRIVER_DISK_FULL')) {
+    return {
+      code: 'DRIVER_DISK_FULL',
+      message: $t('browsers.driver_err_disk'),
+    };
+  }
+  if (raw.includes('DRIVER_CHECKSUM_MISMATCH')) {
+    return {
+      code: 'DRIVER_CHECKSUM_MISMATCH',
+      message: $t('browsers.driver_err_checksum'),
+    };
+  }
+  if (raw.includes('DRIVER_TIMEOUT')) {
+    return {
+      code: 'DRIVER_TIMEOUT',
+      message: $t('browsers.driver_err_timeout'),
+    };
+  }
+  if (raw.includes('DRIVER_DOWNLOAD_CANCELED')) {
+    return {
+      code: 'DRIVER_DOWNLOAD_CANCELED',
+      message: $t('browsers.driver_canceled_msg'),
+    };
+  }
+  if (
+    raw.includes('DRIVER_NETWORK_ERROR') ||
+    raw.includes('DRIVER_VERSION_NOT_FOUND')
+  ) {
+    return {
+      code: 'DRIVER_NETWORK_ERROR',
+      message: $t('browsers.driver_err_network'),
+    };
+  }
+  return { code: '', message: raw };
+}
+
 async function handleToggleRun(profile: BrowserProfileRecord) {
-  await runWithToast(async () => {
-    if (profile.isRunning) {
+  launchFailureBanner.value = null;
+  if (profile.isRunning) {
+    await runWithToast(async () => {
       await store.stopProfile(profile.id);
       return $t('browsers.browser_stopped_profile', {
         name: profile.name,
       });
-    }
+    });
+    return;
+  }
+
+  try {
     await store.launchProfile(profile.id);
-    return $t('browsers.browser_started_profile', {
-      name: profile.name,
+    pushBellNotification(
+      'success',
+      $t('browsers.browser_started_profile', { name: profile.name }),
+    );
+  } catch (error) {
+    const raw = error instanceof Error ? error.message : String(error);
+    const parsed = parseDriverFailureMessage(raw);
+    if (parsed.code) {
+      if (parsed.code !== 'DRIVER_DOWNLOAD_CANCELED') {
+        launchFailureBanner.value = {
+          code: parsed.code,
+          message: parsed.message,
+          profile,
+        };
+      }
+      pushBellNotification('error', `${parsed.message} · ${profile.name}`);
+    } else {
+      pushBellNotification(
+        'error',
+        `${raw || $t('browsers.browser_action_failed')} · ${profile.name}`,
+      );
+    }
+  }
+}
+
+async function handleCancelDriverLaunch(version: string) {
+  await driversStore.cancelDownload(version);
+}
+
+async function handleTileWindows() {
+  if (store.stats.running === 0) {
+    pushBellNotification('warning', $t('browsers.tile_windows_empty'));
+    return;
+  }
+  await runWithToast(async () => {
+    const res = await store.tileRunningWindows();
+    if (res.tiled === 0) {
+      return $t('browsers.tile_windows_empty');
+    }
+    return $t('browsers.tile_windows_done', {
+      cols: res.columns,
+      rows: res.rows,
+      tiled: res.tiled,
     });
   });
 }
@@ -471,17 +568,26 @@ async function handleProbeRow(profile: BrowserProfileRecord) {
 
 async function handleBatchLaunch(rows: BrowserProfileRecord[]) {
   if (rows.length === 0) return;
-  const { started, total } = await store.batchLaunchSelected(rows);
+  const { skippedCap, started, total } = await store.batchLaunchSelected(rows);
   if (total === 0) {
     pushBellNotification('warning', $t('browsers.browser_batch_all_running'));
     return;
   }
-  const msg = $t('browsers.browser_batch_started', {
-    count: started,
-    total,
-  });
-  if (started > 0) {
+  const msg =
+    skippedCap > 0
+      ? $t('browsers.batch_launch_partial', {
+          skipped: skippedCap,
+          started,
+          total,
+        })
+      : $t('browsers.browser_batch_started', {
+          count: started,
+          total,
+        });
+  if (started > 0 && skippedCap === 0) {
     pushBellNotification('success', msg);
+  } else if (started > 0) {
+    pushBellNotification('warning', msg);
   } else {
     pushBellNotification('error', msg);
   }
@@ -576,16 +682,11 @@ const browserRowActions = {
 };
 
 const gridRef = ref<null | OperonVxeGridExpose<BrowserProfileRecord>>(null);
-const filterFields = computed(() => createBrowserFilterFields());
+const filterFields = computed(() => createBrowserFilterFields(store.items));
 const toggleColumns = computed(() => createBrowserToggleColumns());
 
 const fetchPage = createClientVxeFetcher<BrowserProfileRecord>({
-  facetExtractors: {
-    platform: (b) =>
-      (b.fingerprintConfig?.osPlatform || 'windows').toLowerCase(),
-    proxy: (b) => (b.proxy?.trim() ? 'proxied' : 'direct'),
-    status: (b) => (b.isRunning ? 'running' : 'stopped'),
-  },
+  facetExtractors: createBrowserFacetExtractors(),
   getSource: () => store.items,
   matchesKeyword: (b, q) =>
     b.name.toLowerCase().includes(q) ||
@@ -595,9 +696,11 @@ const fetchPage = createClientVxeFetcher<BrowserProfileRecord>({
     (b.activeUrl || '').toLowerCase().includes(q) ||
     (b.activeTitle || '').toLowerCase().includes(q) ||
     (b.debuggingPort ? String(b.debuggingPort) : '').includes(q) ||
+    (b.pid ? String(b.pid) : '').includes(q) ||
     (b.fingerprintConfig?.osPlatform || '').toLowerCase().includes(q) ||
     (b.timezone || '').toLowerCase().includes(q) ||
-    b.tags.some((t) => t.toLowerCase().includes(q)),
+    b.tags.some((t) => t.toLowerCase().includes(q)) ||
+    b.extensions.some((ext) => ext.toLowerCase().includes(q)),
   sortExtractors: {
     activity: (b) => b.activeUrl || b.activeTitle || '',
     cpuCores: (b) => b.fingerprintConfig?.hardwareConcurrency ?? 8,
@@ -780,6 +883,60 @@ function handleCellClick(
             value="profiles"
             class="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden"
           >
+            <div
+              v-if="launchFailureBanner"
+              class="border-destructive/40 bg-destructive/10 mb-2 flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2 text-xs"
+              data-testid="driver-launch-recovery-banner"
+            >
+              <div class="flex min-w-0 items-center gap-2">
+                <AlertTriangle class="text-destructive size-4 shrink-0" />
+                <span class="font-medium">{{
+                  launchFailureBanner.profile.name
+                }}</span>
+                <span class="text-muted-foreground">{{
+                  launchFailureBanner.message
+                }}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  class="h-7 gap-1 px-2 text-xs"
+                  data-testid="driver-recovery-retry"
+                  @click="handleToggleRun(launchFailureBanner.profile)"
+                >
+                  <RotateCcw class="size-3" />
+                  {{ $t('browsers.driver_retry_btn') }}
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  class="h-7 gap-1 px-2 text-xs"
+                  data-testid="driver-recovery-open-drivers"
+                  @click="
+                    () => {
+                      activePanel = 'drivers';
+                      launchFailureBanner = null;
+                    }
+                  "
+                >
+                  <Cpu class="size-3" />
+                  {{ $t('browsers.driver_open_drivers_btn') }}
+                </Button>
+                <Button
+                  type="button"
+                  size="icon-sm"
+                  variant="ghost"
+                  class="size-6"
+                  @click="launchFailureBanner = null"
+                >
+                  <X class="size-3.5" />
+                </Button>
+              </div>
+            </div>
+
             <OperonVxeGrid
               ref="gridRef"
               class="min-h-0 flex-1"
@@ -835,6 +992,19 @@ function handleCellClick(
                       variant="outline"
                       size="icon-sm"
                       class="text-muted-foreground hover:text-foreground"
+                      data-testid="tile-windows-btn"
+                      :disabled="store.stats.running === 0"
+                      :aria-label="$t('browsers.tile_windows_btn')"
+                      :title="$t('browsers.tile_windows_btn')"
+                      @click="handleTileWindows"
+                    >
+                      <LayoutGrid />
+                    </Button>
+                    <Button
+                      v-if="daemon.isHealthy.value"
+                      variant="outline"
+                      size="icon-sm"
+                      class="text-muted-foreground hover:text-foreground"
                       :aria-label="$t('browsers.import_csv')"
                       :title="$t('browsers.import_csv')"
                       @click="importOpen = true"
@@ -857,7 +1027,31 @@ function handleCellClick(
               </template>
 
               <template #status="{ row: profile }">
-                <Badge v-if="profile.isRunning" variant="success">
+                <div
+                  v-if="store.getLaunchDriverProgress(profile)"
+                  class="flex items-center gap-1.5"
+                >
+                  <Badge variant="outline" class="font-mono text-[11px]">
+                    {{
+                      $t('browsers.driver_downloading_badge', {
+                        percent:
+                          store.getLaunchDriverProgress(profile)?.percent ?? 0,
+                      })
+                    }}
+                  </Badge>
+                  <button
+                    type="button"
+                    class="text-destructive text-[11px] hover:underline"
+                    @click.stop="
+                      handleCancelDriverLaunch(
+                        store.getLaunchDriverProgress(profile)!.version,
+                      )
+                    "
+                  >
+                    {{ $t('browsers.driver_cancel_btn') }}
+                  </button>
+                </div>
+                <Badge v-else-if="profile.isRunning" variant="success">
                   <CheckCircle2 />
                   {{ $t('browsers.running_badge') }}
                 </Badge>

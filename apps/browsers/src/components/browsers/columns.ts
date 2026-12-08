@@ -12,13 +12,21 @@ import type { BrowserRowCallbacks } from './browsers-table-row-actions.vue';
 import { VXE_DENSITY_SIZE_MAP } from '@operon/common-ui';
 
 import {
+  Activity,
   CircleDot,
+  Clock,
   Cookie,
   CopyPlus,
+  Cpu,
   Eye,
+  Globe,
+  HardDrive,
+  History,
   Laptop,
   Pencil,
   Play,
+  Puzzle,
+  Server,
   Shield,
   ShieldCheck,
   Square,
@@ -155,7 +163,177 @@ export function createBrowserToggleColumns(): VxeColumnToggleConfig[] {
   ];
 }
 
-export function createBrowserFilterFields(): TableFilterField[] {
+const DAY_MS = 24 * 60 * 60 * 1000;
+const PROXY_SCHEMES = ['http', 'https', 'socks5', 'socks5h'] as const;
+
+export function extractBrowserActivityBucket(
+  profile: BrowserProfileRecord,
+): 'browsing' | 'none' | 'recorded' {
+  if (profile.activeUrl?.trim()) return 'browsing';
+  if (
+    profile.isRunning ||
+    profile.activeTitle?.trim() ||
+    profile.lastActivityAt?.trim()
+  ) {
+    return 'recorded';
+  }
+  return 'none';
+}
+
+export function extractLastActiveBucket(
+  profile: BrowserProfileRecord,
+  nowMs = Date.now(),
+): '24h' | '7d' | 'none' | 'older' {
+  const raw = profile.lastActivityAt?.trim();
+  if (!raw) return 'none';
+  const iso = raw.includes('T') ? raw : `${raw.replace(' ', 'T')}Z`;
+  const ts = new Date(iso).getTime();
+  if (Number.isNaN(ts)) return 'none';
+  const age = Math.max(0, nowMs - ts);
+  if (age <= DAY_MS) return '24h';
+  if (age <= 7 * DAY_MS) return '7d';
+  return 'older';
+}
+
+export function extractProxyFacets(profile: BrowserProfileRecord): string[] {
+  const raw = profile.proxy?.trim();
+  if (!raw) return ['direct'];
+  const match = /^([a-z0-9]+):\/\//i.exec(raw);
+  const scheme = match?.[1]?.toLowerCase();
+  return scheme && (PROXY_SCHEMES as readonly string[]).includes(scheme)
+    ? ['proxied', scheme]
+    : ['proxied'];
+}
+
+export function createBrowserFacetExtractors(): Record<
+  string,
+  (row: BrowserProfileRecord) => string | string[] | undefined
+> {
+  return {
+    activity: (b) => extractBrowserActivityBucket(b),
+    cpuCores: (b) => String(b.fingerprintConfig?.hardwareConcurrency ?? 8),
+    debuggingPort: (b) =>
+      b.debuggingPort ? ['assigned', String(b.debuggingPort)] : ['none'],
+    extensions: (b) =>
+      b.extensions.length > 0 ? b.extensions : ['__none__'],
+    groupName: (b) => b.groupName?.trim() || 'default',
+    isDefault: (b) => (b.isDefault ? 'true' : 'false'),
+    lastActivityAt: (b) => extractLastActiveBucket(b),
+    memoryGb: (b) => String(b.fingerprintConfig?.deviceMemoryGb ?? 16),
+    pid: (b) => (b.pid ? ['active', String(b.pid)] : ['none']),
+    platform: (b) =>
+      (b.fingerprintConfig?.osPlatform || 'windows').toLowerCase(),
+    proxy: (b) => extractProxyFacets(b),
+    status: (b) => (b.isRunning ? 'running' : 'stopped'),
+    tags: (b) => (b.tags.length > 0 ? b.tags : ['__none__']),
+    timezone: (b) => b.timezone?.trim() || 'UTC',
+  };
+}
+
+function buildUniqueFilterOptions(
+  values: Iterable<string>,
+  formatLabel = (val: string) => val,
+  numericSort = false,
+) {
+  const unique = [...new Set(values)].filter(Boolean);
+  unique.sort((a, b) =>
+    numericSort
+      ? Number(a) - Number(b)
+      : a.localeCompare(b, undefined, { numeric: true }),
+  );
+  return unique.map((value) => ({ label: formatLabel(value), value }));
+}
+
+export function createBrowserFilterFields(
+  profiles: readonly BrowserProfileRecord[] = [],
+): TableFilterField[] {
+  const detectedSchemes = new Set<string>();
+  const activePorts: string[] = [];
+  const activePids: string[] = [];
+  const groups: string[] = [];
+  const cpuCores: string[] = [];
+  const memoryGb: string[] = [];
+  const allTags: string[] = [];
+  const allExtensions: string[] = [];
+  const timezones: string[] = [];
+  let hasEmptyTags = false;
+  let hasEmptyExtensions = false;
+
+  for (const profile of profiles) {
+    for (const part of extractProxyFacets(profile)) {
+      if (part !== 'proxied' && part !== 'direct') detectedSchemes.add(part);
+    }
+    if (profile.debuggingPort) activePorts.push(String(profile.debuggingPort));
+    if (profile.pid) activePids.push(String(profile.pid));
+    groups.push(profile.groupName?.trim() || 'default');
+    cpuCores.push(String(profile.fingerprintConfig?.hardwareConcurrency ?? 8));
+    memoryGb.push(String(profile.fingerprintConfig?.deviceMemoryGb ?? 16));
+    timezones.push(profile.timezone?.trim() || 'UTC');
+    if (profile.tags.length > 0) {
+      allTags.push(...profile.tags);
+    } else {
+      hasEmptyTags = true;
+    }
+    if (profile.extensions.length > 0) {
+      allExtensions.push(...profile.extensions);
+    } else {
+      hasEmptyExtensions = true;
+    }
+  }
+
+  const tagOptions = buildUniqueFilterOptions(allTags);
+  if (hasEmptyTags) {
+    tagOptions.push({
+      label: $t('browsers.browser_filter_tags_empty'),
+      value: '__none__',
+    });
+  }
+
+  const extensionOptions = buildUniqueFilterOptions(allExtensions);
+  if (hasEmptyExtensions) {
+    extensionOptions.push({
+      label: $t('browsers.browser_filter_extensions_empty'),
+      value: '__none__',
+    });
+  }
+
+  const proxyOptions: TableFilterField['options'] = [
+    {
+      icon: Shield,
+      label: $t('browsers.browser_filter_proxied'),
+      value: 'proxied',
+    },
+    {
+      icon: Wifi,
+      label: $t('browsers.browser_filter_direct'),
+      value: 'direct',
+    },
+    ...PROXY_SCHEMES.filter((scheme) => detectedSchemes.has(scheme)).map(
+      (scheme) => ({
+        label: scheme.toUpperCase(),
+        value: scheme,
+      }),
+    ),
+  ];
+
+  const portOptions: TableFilterField['options'] =
+    profiles.length === 0
+      ? []
+      : [
+          { label: $t('browsers.browser_filter_assigned'), value: 'assigned' },
+          ...buildUniqueFilterOptions(activePorts, (p) => `:${p}`, true),
+          { label: $t('browsers.browser_filter_unassigned'), value: 'none' },
+        ];
+
+  const pidOptions: TableFilterField['options'] =
+    profiles.length === 0
+      ? []
+      : [
+          { label: $t('browsers.browser_filter_pid_active'), value: 'active' },
+          ...buildUniqueFilterOptions(activePids, (p) => p, true),
+          { label: $t('browsers.browser_filter_none'), value: 'none' },
+        ];
+
   return [
     {
       columnId: 'status',
@@ -167,21 +345,43 @@ export function createBrowserFilterFields(): TableFilterField[] {
       title: $t('browsers.filter_status'),
     },
     {
-      columnId: 'proxy',
-      icon: Shield,
+      columnId: 'activity',
+      icon: History,
       options: [
         {
-          icon: Shield,
-          label: $t('browsers.browser_filter_proxied'),
-          value: 'proxied',
+          label: $t('browsers.browser_filter_activity_browsing'),
+          value: 'browsing',
         },
         {
-          icon: Wifi,
-          label: $t('browsers.browser_filter_direct'),
-          value: 'direct',
+          label: $t('browsers.browser_filter_activity_recorded'),
+          value: 'recorded',
         },
+        { label: $t('browsers.browser_filter_activity_none'), value: 'none' },
       ],
+      title: $t('browsers.col_activity'),
+    },
+    {
+      columnId: 'lastActivityAt',
+      icon: Clock,
+      options: [
+        { label: $t('browsers.browser_filter_last_24h'), value: '24h' },
+        { label: $t('browsers.browser_filter_last_7d'), value: '7d' },
+        { label: $t('browsers.browser_filter_last_older'), value: 'older' },
+        { label: $t('browsers.browser_filter_last_never'), value: 'none' },
+      ],
+      title: $t('browsers.col_last_active'),
+    },
+    {
+      columnId: 'proxy',
+      icon: Shield,
+      options: proxyOptions,
       title: $t('browsers.filter_proxy'),
+    },
+    {
+      columnId: 'groupName',
+      icon: Server,
+      options: buildUniqueFilterOptions(groups),
+      title: $t('browsers.col_group'),
     },
     {
       columnId: 'platform',
@@ -192,6 +392,57 @@ export function createBrowserFilterFields(): TableFilterField[] {
         { icon: Laptop, label: 'Linux', value: 'linux' },
       ],
       title: $t('browsers.browser_filter_platform'),
+    },
+    {
+      columnId: 'debuggingPort',
+      icon: Globe,
+      options: portOptions,
+      title: $t('browsers.col_port'),
+    },
+    {
+      columnId: 'pid',
+      icon: Activity,
+      options: pidOptions,
+      title: $t('browsers.col_pid'),
+    },
+    {
+      columnId: 'cpuCores',
+      icon: Cpu,
+      options: buildUniqueFilterOptions(cpuCores, (c) => `${c}c`, true),
+      title: $t('browsers.col_cpu'),
+    },
+    {
+      columnId: 'memoryGb',
+      icon: HardDrive,
+      options: buildUniqueFilterOptions(memoryGb, (m) => `${m} GB`, true),
+      title: $t('browsers.col_ram'),
+    },
+    {
+      columnId: 'tags',
+      icon: Star,
+      options: tagOptions,
+      title: $t('browsers.col_tags'),
+    },
+    {
+      columnId: 'extensions',
+      icon: Puzzle,
+      options: extensionOptions,
+      title: $t('browsers.col_extensions'),
+    },
+    {
+      columnId: 'isDefault',
+      icon: Star,
+      options: [
+        { label: $t('browsers.browser_filter_default_yes'), value: 'true' },
+        { label: $t('browsers.browser_filter_default_no'), value: 'false' },
+      ],
+      title: $t('browsers.col_default'),
+    },
+    {
+      columnId: 'timezone',
+      icon: Globe,
+      options: buildUniqueFilterOptions(timezones),
+      title: $t('browsers.col_timezone'),
     },
   ];
 }

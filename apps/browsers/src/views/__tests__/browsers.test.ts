@@ -1,13 +1,17 @@
 import { createApp, h, nextTick, reactive, ref } from 'vue';
 
-import { SecondarySidebarHost, setupOperonVxeTable } from '@operon/common-ui';
+import { createClientVxeFetcher, SecondarySidebarHost, setupOperonVxeTable } from '@operon/common-ui';
 import { registerSecondarySidebarHost } from '@operon/kernel';
 
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query';
 import { createPinia } from 'pinia';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { formatActivityDisplay } from '../../components/browsers/columns';
+import {
+  createBrowserFacetExtractors,
+  createBrowserFilterFields,
+  formatActivityDisplay,
+} from '../../components/browsers/columns';
 import BrowsersView from '../browsers.vue';
 
 const mockFetch = vi.fn();
@@ -90,7 +94,18 @@ const sampleBrowsers = [
 describe('browsers view with shared DataTable', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockFetch.mockResolvedValue(sampleBrowsers);
+    mockFetch.mockImplementation(async (endpoint?: string) => {
+      if (endpoint === '/api/v1/browsers/grid/tile') {
+        return {
+          columns: 2,
+          failed: 0,
+          mode: 'auto',
+          rows: 1,
+          tiled: 1,
+        };
+      }
+      return sampleBrowsers;
+    });
   });
 
   it('mounts KPI preset cards, DataTable toolbar, pagination, and profile rows', async () => {
@@ -199,6 +214,21 @@ describe('browsers view with shared DataTable', () => {
       ].find((btn) => btn.textContent?.includes('Marketing Profile'));
       expect(profileLink).toBeDefined();
     });
+
+    const tileBtn = host.querySelector<HTMLButtonElement>(
+      '[data-testid="tile-windows-btn"]',
+    );
+    expect(tileBtn).not.toBeNull();
+    expect(tileBtn?.disabled).toBe(false);
+    tileBtn?.click();
+    await nextTick();
+    await vi.waitFor(() => {
+      expect(mockFetch).toHaveBeenCalledWith(
+        '/api/v1/browsers/grid/tile',
+        expect.objectContaining({ method: 'POST' }),
+      );
+    });
+
     profileLink?.click();
     await nextTick();
     await nextTick();
@@ -227,5 +257,94 @@ describe('browsers view with shared DataTable', () => {
 
     app.unmount();
     host.remove();
+  });
+
+  it('builds dynamic filter fields and multi-value facet extractors matching all browser profile columns', async () => {
+    const richProfiles = [
+      {
+        ...sampleBrowsers[0]!,
+        extensions: ['ublock', 'metamask'],
+        lastActivityAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+        pid: null,
+        timezone: 'Asia/Ho_Chi_Minh',
+      },
+      {
+        ...sampleBrowsers[1]!,
+        extensions: [],
+        lastActivityAt: '2025-01-01 00:00:00',
+        pid: 4242,
+        timezone: 'America/Los_Angeles',
+      },
+    ];
+
+    const fields = createBrowserFilterFields(richProfiles as any);
+    expect(fields.map((f) => f.columnId)).toEqual([
+      'status',
+      'activity',
+      'lastActivityAt',
+      'proxy',
+      'groupName',
+      'platform',
+      'debuggingPort',
+      'pid',
+      'cpuCores',
+      'memoryGb',
+      'tags',
+      'extensions',
+      'isDefault',
+      'timezone',
+    ]);
+
+    expect(
+      fields.find((f) => f.columnId === 'proxy')?.options.map((o) => o.value),
+    ).toEqual(['proxied', 'direct', 'socks5']);
+    expect(
+      fields.find((f) => f.columnId === 'cpuCores')?.options.map((o) => o.value),
+    ).toEqual(['4', '8']);
+    expect(
+      fields.find((f) => f.columnId === 'tags')?.options.map((o) => o.value),
+    ).toEqual(['sea', 'vip']);
+    expect(
+      fields
+        .find((f) => f.columnId === 'extensions')
+        ?.options.map((o) => o.value),
+    ).toEqual(['metamask', 'ublock', '__none__']);
+
+    const fetcher = createClientVxeFetcher({
+      facetExtractors: createBrowserFacetExtractors(),
+      getSource: () => richProfiles as any[],
+    });
+
+    const byExt = await fetcher({
+      filters: { extensions: ['metamask'] },
+      keyword: '',
+      page: 1,
+      pageSize: 10,
+    });
+    expect(byExt.items.map((p) => p.id)).toEqual(['prf_1']);
+
+    const byScheme = await fetcher({
+      filters: { proxy: ['socks5'] },
+      keyword: '',
+      page: 1,
+      pageSize: 10,
+    });
+    expect(byScheme.items.map((p) => p.id)).toEqual(['prf_1']);
+
+    const byRecent = await fetcher({
+      filters: { lastActivityAt: ['24h'] },
+      keyword: '',
+      page: 1,
+      pageSize: 10,
+    });
+    expect(byRecent.items.map((p) => p.id)).toEqual(['prf_1']);
+
+    const byPid = await fetcher({
+      filters: { pid: ['4242'] },
+      keyword: '',
+      page: 1,
+      pageSize: 10,
+    });
+    expect(byPid.items.map((p) => p.id)).toEqual(['prf_2']);
   });
 });

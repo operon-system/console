@@ -4,14 +4,29 @@ import type {
 } from './use-operon-vxe-table';
 
 export interface ClientVxeFetcherOptions<TRow> {
-  /** Maps filter columnId -> extractor returning the facet value for a row. */
-  facetExtractors?: Record<string, (row: TRow) => string | undefined>;
+  /** Maps filter columnId -> extractor returning one or more facet values for a row. */
+  facetExtractors?: Record<
+    string,
+    (row: TRow) => string | string[] | undefined
+  >;
   /** Returns the current unpaginated list of rows. */
   getSource: () => readonly TRow[];
   /** Optional keyword predicate checked before facet filtering and slicing. */
   matchesKeyword?: (row: TRow, normalizedKeyword: string) => boolean;
   /** Optional sort value extractors keyed by column field. */
   sortExtractors?: Record<string, (row: TRow) => number | string | undefined>;
+}
+
+function normalizeFacetValues(raw: string | string[] | undefined): string[] {
+  if (!raw) return [];
+  if (typeof raw === 'string') return raw ? [raw] : [];
+  const unique: string[] = [];
+  for (const val of raw) {
+    if (val && !unique.includes(val)) {
+      unique.push(val);
+    }
+  }
+  return unique;
 }
 
 function compareSortValues(
@@ -55,8 +70,8 @@ export function createClientVxeFetcher<TRow>(
         if (key === excludeKey) continue;
         const extractor = extractors[key];
         if (!extractor) continue;
-        const actual = extractor(row);
-        if (!actual || !values.includes(actual)) {
+        const actuals = normalizeFacetValues(extractor(row));
+        if (actuals.length === 0 || !actuals.some((v) => values.includes(v))) {
           return false;
         }
       }
@@ -68,9 +83,10 @@ export function createClientVxeFetcher<TRow>(
       const counts = new Map<string, number>();
       for (const row of keywordMatched) {
         if (!matchesFilters(row, facetKey)) continue;
-        const val = extractor(row);
-        if (!val) continue;
-        counts.set(val, (counts.get(val) ?? 0) + 1);
+        const vals = normalizeFacetValues(extractor(row));
+        for (const val of vals) {
+          counts.set(val, (counts.get(val) ?? 0) + 1);
+        }
       }
       facetCounts[facetKey] = counts;
     }

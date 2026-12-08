@@ -435,6 +435,38 @@ describe('operon vxe-table shadcn-vue adapter', () => {
     expect(clampedPage.items.map((r) => r.id)).toEqual(['3']);
   });
 
+  it('supports multi-value array facetExtractors and deduplicated facetCounts', async () => {
+    const rows = [
+      { id: '1', tags: ['vip', 'sea', 'vip'] },
+      { id: '2', tags: ['sea'] },
+      { id: '3', tags: [] as string[] },
+    ];
+    const fetcher = createClientVxeFetcher({
+      facetExtractors: {
+        tags: (r) => (r.tags.length > 0 ? r.tags : ['__none__']),
+      },
+      getSource: () => rows,
+    });
+
+    const initial = await fetcher({
+      filters: {},
+      keyword: '',
+      page: 1,
+      pageSize: 10,
+    });
+    expect(initial.facetCounts?.tags?.get('vip')).toBe(1);
+    expect(initial.facetCounts?.tags?.get('sea')).toBe(2);
+    expect(initial.facetCounts?.tags?.get('__none__')).toBe(1);
+
+    const vipOnly = await fetcher({
+      filters: { tags: ['vip'] },
+      keyword: '',
+      page: 1,
+      pageSize: 10,
+    });
+    expect(vipOnly.items.map((r) => r.id)).toEqual(['1']);
+  });
+
   it('preserves selection across silentRefresh during stale loadPage and retains infiniteScroll window', async () => {
     let resolveSlowLoad!: (v: {
       items: { id: string }[];
