@@ -3,7 +3,7 @@ import type { SchemaFieldContext, SchemaFieldDef } from './types';
 
 import { computed } from 'vue';
 
-import { Label, Skeleton } from '@operon-core/shadcn-ui';
+import { Label, OperonHelpTooltip, Skeleton } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
 import { resolveSchemaComponent } from './registry';
@@ -34,6 +34,13 @@ const resolvedDescription = computed(() => {
   return typeof props.field.description === 'function'
     ? props.field.description(props.context)
     : props.field.description;
+});
+
+const resolvedHelp = computed(() => {
+  if (!props.field.help) return undefined;
+  return typeof props.field.help === 'function'
+    ? props.field.help(props.context)
+    : props.field.help;
 });
 
 const isReadOnly = computed(() =>
@@ -69,8 +76,21 @@ const resolvedComponentProps = computed(() => {
       ? props.field.componentProps(props.context)
       : (props.field.componentProps ?? {});
 
+  const helpTestId = props.field.testId
+    ? `${props.field.testId}-help`
+    : `field-help-${props.field.name}`;
+
   return {
     ...extra,
+    ...(props.field.component === 'SwitchCard'
+      ? {
+          description:
+            extra.description ?? resolvedDescription.value ?? undefined,
+          help: extra.help ?? resolvedHelp.value ?? undefined,
+          helpTestId: extra.helpTestId ?? helpTestId,
+          title: extra.title ?? resolvedLabel.value ?? '',
+        }
+      : {}),
     ...(props.field.id ? { id: props.field.id } : {}),
     ...(props.field.testId ? { 'data-testid': props.field.testId } : {}),
     ...(props.field.placeholder
@@ -138,6 +158,88 @@ function handleKeydown(event: KeyboardEvent) {
     />
   </div>
 
+  <!-- Self-labeled Hero SwitchCard (no duplicate outer label) -->
+  <div
+    v-else-if="field.component === 'SwitchCard'"
+    :class="
+      cn(
+        'flex min-w-0 flex-col gap-1.5',
+        field.colSpan === 2 && 'sm:col-span-2',
+        field.colSpan === 3 && 'sm:col-span-3',
+      )
+    "
+  >
+    <Skeleton v-if="isLoading" class="h-14 w-full" />
+    <component
+      :is="resolvedComponent"
+      v-else
+      v-bind="resolvedComponentProps"
+      :model-value="Boolean(resolvedValue)"
+      @update:model-value="handleUpdate"
+    />
+    <p v-if="error" class="text-ui-caption text-destructive">
+      {{ error }}
+    </p>
+  </div>
+
+  <!-- Compact Inline Switch Row (no outer stacked label) -->
+  <div
+    v-else-if="field.component === 'Switch'"
+    :class="
+      cn(
+        'flex min-w-0 flex-col justify-center gap-1',
+        field.colSpan === 2 && 'sm:col-span-2',
+        field.colSpan === 3 && 'sm:col-span-3',
+      )
+    "
+  >
+    <Skeleton v-if="isLoading" class="h-9 w-full" />
+    <div
+      v-else
+      class="border-border/60 bg-muted/15 flex min-h-9 items-center justify-between gap-2.5 rounded-md border px-3 py-1.5"
+    >
+      <div class="flex min-w-0 items-center gap-1.5">
+        <Label
+          :for="field.id"
+          class="text-ui-label cursor-pointer truncate font-medium"
+        >
+          {{ resolvedLabel }}
+          <span v-if="field.required && !isReadOnly" class="text-destructive">
+            *
+          </span>
+        </Label>
+        <span
+          v-if="resolvedHelp"
+          class="inline-flex shrink-0 items-center"
+          :data-testid="
+            field.testId ? `${field.testId}-help` : `field-help-${field.name}`
+          "
+        >
+          <OperonHelpTooltip
+            trigger-class="text-muted-foreground/70 hover:text-foreground size-3.5 shrink-0"
+          >
+            {{ resolvedHelp }}
+          </OperonHelpTooltip>
+        </span>
+      </div>
+      <component
+        :is="resolvedComponent"
+        v-bind="resolvedComponentProps"
+        :model-value="Boolean(resolvedValue)"
+        @update:model-value="handleUpdate"
+      />
+    </div>
+    <p
+      v-if="resolvedDescription && !error"
+      class="text-ui-caption text-muted-foreground leading-tight"
+    >
+      {{ resolvedDescription }}
+    </p>
+    <p v-if="error" class="text-ui-caption text-destructive">
+      {{ error }}
+    </p>
+  </div>
+
   <!-- Standard Form Field -->
   <div
     v-else
@@ -150,18 +252,27 @@ function handleKeydown(event: KeyboardEvent) {
     "
   >
     <div v-if="resolvedLabel" class="flex items-center justify-between gap-2">
-      <Label :for="field.id" class="text-ui-label font-medium">
-        {{ resolvedLabel }}
-        <span v-if="field.required && !isReadOnly" class="text-destructive">
-          *
+      <div class="flex min-w-0 items-center gap-1.5">
+        <Label :for="field.id" class="text-ui-label truncate font-medium">
+          {{ resolvedLabel }}
+          <span v-if="field.required && !isReadOnly" class="text-destructive">
+            *
+          </span>
+        </Label>
+        <span
+          v-if="resolvedHelp"
+          class="inline-flex shrink-0 items-center"
+          :data-testid="
+            field.testId ? `${field.testId}-help` : `field-help-${field.name}`
+          "
+        >
+          <OperonHelpTooltip
+            trigger-class="text-muted-foreground/70 hover:text-foreground size-3.5 shrink-0"
+          >
+            {{ resolvedHelp }}
+          </OperonHelpTooltip>
         </span>
-      </Label>
-      <span
-        v-if="resolvedDescription"
-        class="text-ui-caption text-muted-foreground truncate"
-      >
-        {{ resolvedDescription }}
-      </span>
+      </div>
     </div>
 
     <Skeleton v-if="isLoading" class="h-9 w-full" />
@@ -175,6 +286,12 @@ function handleKeydown(event: KeyboardEvent) {
       @update:model-value="handleUpdate"
     />
 
+    <p
+      v-if="resolvedDescription && !error"
+      class="text-ui-caption text-muted-foreground leading-tight"
+    >
+      {{ resolvedDescription }}
+    </p>
     <p v-if="error" class="text-ui-caption text-destructive">
       {{ error }}
     </p>

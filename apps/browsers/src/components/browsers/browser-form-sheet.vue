@@ -408,6 +408,7 @@ const profileSchema = computed<
             component: 'Select',
             componentProps: { options: driverVersionOptions.value },
             defaultValue: '__active__',
+            help: () => $t('browsers.field_runtime_version_help'),
             id: 'browser-runtime-version',
             label: () => $t('browsers.field_runtime_version'),
             name: 'runtimeVersion',
@@ -429,6 +430,7 @@ const profileSchema = computed<
           {
             component: 'Input',
             disabledWhen: ({ mode: m }) => m === 'edit',
+            help: () => $t('browsers.field_id_help'),
             id: 'browser-id',
             label: () => $t('browsers.field_id'),
             name: 'customId',
@@ -445,6 +447,7 @@ const profileSchema = computed<
           {
             colSpan: 2,
             component: 'Input',
+            help: () => $t('browsers.field_tags_help'),
             id: 'browser-tags',
             label: () => $t('browsers.field_tags'),
             name: 'tagsRaw',
@@ -557,6 +560,7 @@ const profileSchema = computed<
               ],
             },
             defaultValue: 'proxy_shielded',
+            help: () => $t('browsers.field_webrtc_help'),
             label: () => $t('browsers.field_webrtc'),
             name: 'autoWebrtcMode',
             visibleWhen: ({ form, mode: m }) =>
@@ -648,6 +652,7 @@ const profileSchema = computed<
         fields: [
           {
             component: 'Input',
+            help: () => $t('browsers.field_ua_help'),
             id: 'browser-ua',
             label: () => $t('browsers.field_ua'),
             name: 'userAgent',
@@ -655,6 +660,7 @@ const profileSchema = computed<
           },
           {
             component: 'Input',
+            help: () => $t('browsers.field_startup_urls_help'),
             id: 'browser-startup-urls',
             label: () => $t('browsers.field_startup_urls'),
             name: 'startupUrlsRaw',

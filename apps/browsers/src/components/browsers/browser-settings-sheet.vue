@@ -261,9 +261,7 @@ const settingsSchema = computed<
           {
             colSpan: 2,
             component: 'SwitchCard',
-            componentProps: {
-              description: $t('browsers.settings_headless_desc'),
-            },
+            description: () => $t('browsers.settings_headless_desc'),
             label: () => $t('browsers.settings_headless'),
             name: 'headless',
             testId: 'browser-settings-headless',
@@ -278,6 +276,7 @@ const settingsSchema = computed<
                   })
                 : '';
             },
+            help: () => $t('browsers.settings_max_sessions_help'),
             id: 'bs-max-sessions',
             label: () => $t('browsers.settings_max_sessions'),
             name: 'maxConcurrentSessions',
@@ -285,18 +284,21 @@ const settingsSchema = computed<
           },
           {
             component: 'InputNumber',
+            help: () => $t('browsers.settings_min_free_ram_help'),
             id: 'bs-min-free-ram',
             label: () => $t('browsers.settings_min_free_ram'),
             name: 'minFreeMemoryMb',
           },
           {
             component: 'InputNumber',
+            help: () => $t('browsers.settings_launch_stagger_help'),
             id: 'bs-launch-stagger',
             label: () => $t('browsers.settings_launch_stagger'),
             name: 'launchStaggerMs',
           },
           {
             component: 'InputNumber',
+            help: () => $t('browsers.settings_max_cpu_help'),
             id: 'bs-max-cpu',
             label: () => $t('browsers.settings_max_cpu'),
             name: 'maxCpuPercent',
@@ -315,9 +317,7 @@ const settingsSchema = computed<
           {
             colSpan: 2,
             component: 'SwitchCard',
-            componentProps: {
-              description: $t('browsers.settings_grid_enabled_desc'),
-            },
+            description: () => $t('browsers.settings_grid_enabled_desc'),
             label: () => $t('browsers.settings_grid_enabled'),
             name: 'gridEnabled',
             testId: 'browser-settings-grid-enabled',
@@ -340,6 +340,7 @@ const settingsSchema = computed<
           },
           {
             component: 'InputNumber',
+            help: () => $t('browsers.settings_screen_width_help'),
             id: 'bs-screen-width',
             label: () => $t('browsers.settings_screen_width'),
             name: 'screenWidth',
@@ -347,6 +348,7 @@ const settingsSchema = computed<
           },
           {
             component: 'InputNumber',
+            help: () => $t('browsers.settings_screen_height_help'),
             id: 'bs-screen-height',
             label: () => $t('browsers.settings_screen_height'),
             name: 'screenHeight',
@@ -379,30 +381,37 @@ const settingsSchema = computed<
           },
           {
             component: 'InputNumber',
+            help: () => $t('browsers.settings_margin_help'),
             id: 'bs-margin',
             label: () => $t('browsers.settings_margin'),
             name: 'margin',
           },
           {
             component: 'InputNumber',
+            help: () => $t('browsers.settings_monitor_index_help'),
             id: 'bs-monitor-index',
             label: () => $t('browsers.settings_monitor_index'),
             name: 'monitorIndex',
           },
           {
+            colSpan: 2,
             component: 'InputNumber',
+            help: () => $t('browsers.settings_scale_factor_help'),
             id: 'bs-scale-factor',
             label: () => $t('browsers.settings_scale_factor'),
             name: 'scaleFactor',
           },
           {
-            component: 'SwitchCard',
+            component: 'Switch',
+            help: () => $t('browsers.settings_auto_recycle_help'),
+            id: 'bs-auto-recycle',
             label: () => $t('browsers.settings_auto_recycle'),
             name: 'autoRecycleSlots',
           },
           {
-            colSpan: 2,
-            component: 'SwitchCard',
+            component: 'Switch',
+            help: () => $t('browsers.settings_enforce_bounds_help'),
+            id: 'bs-enforce-bounds',
             label: () => $t('browsers.settings_enforce_bounds'),
             name: 'enforceCdpBounds',
           },
@@ -418,6 +427,13 @@ const settingsSchema = computed<
         bordered: true,
         columns: 2,
         fields: [
+          {
+            colSpan: 2,
+            component: 'SwitchCard',
+            description: () => $t('browsers.settings_proxy_fail_closed_desc'),
+            label: () => $t('browsers.settings_proxy_fail_closed'),
+            name: 'proxyFailClosed',
+          },
           {
             component: 'Select',
             componentProps: {
@@ -436,17 +452,17 @@ const settingsSchema = computed<
                 },
               ],
             },
+            help: () => $t('browsers.settings_webrtc_mode_help'),
             id: 'bs-webrtc-mode',
             label: () => $t('browsers.settings_webrtc_mode'),
             name: 'webrtcMode',
           },
           {
-            component: 'SwitchCard',
-            componentProps: {
-              description: $t('browsers.settings_proxy_fail_closed_desc'),
-            },
-            label: () => $t('browsers.settings_proxy_fail_closed'),
-            name: 'proxyFailClosed',
+            component: 'InputNumber',
+            help: () => $t('browsers.settings_disk_cache_mb_help'),
+            id: 'bs-disk-cache',
+            label: () => $t('browsers.settings_disk_cache_mb'),
+            name: 'diskCacheSizeMb',
           },
           {
             component: 'InputNumber',
@@ -454,6 +470,7 @@ const settingsSchema = computed<
               $t('browsers.settings_cpu_threads_hint', {
                 recommended: recommendedThreads.value,
               }),
+            help: () => $t('browsers.settings_cpu_threads_help'),
             id: 'bs-cpu-threads',
             label: () => $t('browsers.settings_cpu_threads'),
             name: 'cpuThreads',
@@ -461,6 +478,7 @@ const settingsSchema = computed<
           },
           {
             component: 'InputNumber',
+            help: () => $t('browsers.settings_js_heap_help'),
             id: 'bs-js-heap',
             label: () => $t('browsers.settings_js_heap'),
             name: 'jsHeapLimitMb',
@@ -468,6 +486,7 @@ const settingsSchema = computed<
           {
             colSpan: 2,
             component: 'Input',
+            help: () => $t('browsers.settings_user_agent_help'),
             id: 'bs-user-agent',
             label: () => $t('browsers.settings_user_agent'),
             name: 'userAgent',
@@ -476,6 +495,7 @@ const settingsSchema = computed<
           {
             colSpan: 2,
             component: 'Input',
+            help: () => $t('browsers.settings_extra_flags_help'),
             id: 'bs-extra-flags',
             label: () => $t('browsers.settings_extra_flags'),
             name: 'extraFlags',
@@ -484,35 +504,37 @@ const settingsSchema = computed<
           {
             colSpan: 2,
             component: 'Input',
+            help: () => $t('browsers.settings_bypass_list_help'),
             id: 'bs-bypass-list',
             label: () => $t('browsers.settings_bypass_list'),
             name: 'bypassList',
             placeholder: $t('browsers.settings_bypass_list_ph'),
           },
           {
-            component: 'InputNumber',
-            id: 'bs-disk-cache',
-            label: () => $t('browsers.settings_disk_cache_mb'),
-            name: 'diskCacheSizeMb',
-          },
-          {
-            component: 'SwitchCard',
+            component: 'Switch',
+            help: () => $t('browsers.settings_mute_audio_help'),
+            id: 'bs-mute-audio',
             label: () => $t('browsers.settings_mute_audio'),
             name: 'muteAudio',
           },
           {
-            component: 'SwitchCard',
+            component: 'Switch',
+            help: () => $t('browsers.settings_disable_dev_shm_help'),
+            id: 'bs-disable-dev-shm',
             label: () => $t('browsers.settings_disable_dev_shm'),
             name: 'disableDevShmUsage',
           },
           {
-            component: 'SwitchCard',
+            component: 'Switch',
+            help: () => $t('browsers.settings_block_images_help'),
+            id: 'bs-block-images',
             label: () => $t('browsers.settings_block_images'),
             name: 'blockImages',
           },
           {
-            colSpan: 2,
-            component: 'SwitchCard',
+            component: 'Switch',
+            help: () => $t('browsers.settings_disable_gpu_help'),
+            id: 'bs-disable-gpu',
             label: () => $t('browsers.settings_disable_gpu'),
             name: 'disableGpu',
           },
@@ -533,23 +555,25 @@ const settingsSchema = computed<
       },
       {
         bordered: true,
-        columns: 2,
+        columns: 3,
         fields: [
           {
             component: 'InputNumber',
+            help: () => $t('browsers.settings_launch_timeout_help'),
             id: 'bs-launch-timeout',
             label: () => $t('browsers.settings_launch_timeout'),
             name: 'launchTimeoutSecs',
           },
           {
             component: 'InputNumber',
+            help: () => $t('browsers.settings_idle_timeout_help'),
             id: 'bs-idle-timeout',
             label: () => $t('browsers.settings_idle_timeout'),
             name: 'idleSessionTimeoutSecs',
           },
           {
-            colSpan: 2,
             component: 'InputNumber',
+            help: () => $t('browsers.settings_proxy_timeout_help'),
             id: 'bs-proxy-timeout',
             label: () => $t('browsers.settings_proxy_timeout'),
             name: 'proxyProbeTimeoutSecs',
@@ -567,12 +591,14 @@ const settingsSchema = computed<
         fields: [
           {
             component: 'InputNumber',
+            help: () => $t('browsers.settings_shutdown_timeout_help'),
             id: 'bs-shutdown-timeout',
             label: () => $t('browsers.settings_shutdown_timeout'),
             name: 'gracefulShutdownTimeoutSecs',
           },
           {
             component: 'SwitchCard',
+            description: () => $t('browsers.settings_clear_cache_on_stop_help'),
             label: () => $t('browsers.settings_clear_cache_on_stop'),
             name: 'autoClearCacheOnStop',
           },

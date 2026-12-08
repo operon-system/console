@@ -264,6 +264,7 @@ describe('schemaSheet & SchemaRegistry', () => {
               {
                 component: 'Input',
                 defaultValue: 'Profile A',
+                help: 'Used to recognize this browser profile.',
                 id: 'dyn-name',
                 label: 'Name',
                 name: 'name',
@@ -282,6 +283,25 @@ describe('schemaSheet & SchemaRegistry', () => {
                 label: 'Disable Spoofing',
                 name: 'disableSpoofing',
                 testId: 'dyn-spoofing',
+              },
+              {
+                component: 'Switch',
+                defaultValue: false,
+                help: 'Mute audio across tabs.',
+                id: 'dyn-mute',
+                label: 'Mute audio',
+                name: 'muteAudio',
+                testId: 'dyn-mute-switch',
+              },
+              {
+                colSpan: 2,
+                component: 'SwitchCard',
+                defaultValue: false,
+                description: 'Run without a visible browser window.',
+                help: 'Applies unless overridden.',
+                label: 'Headless mode',
+                name: 'headless',
+                testId: 'dyn-headless-card',
               },
             ],
             id: 'core',
@@ -332,7 +352,21 @@ describe('schemaSheet & SchemaRegistry', () => {
     app.mount(host);
     await nextTick();
 
-    // Update profile name via input event
+    // Update profile name via input event and verify help tooltip icon renders
+    expect(
+      document.body.querySelector('[data-testid="dyn-name-input-help"]'),
+    ).not.toBeNull();
+    // Switch renders compact inline row with help icon and SwitchCard shows single non-duplicated title
+    expect(
+      document.body.querySelector('[data-testid="dyn-mute-switch-help"]'),
+    ).not.toBeNull();
+    expect(
+      document.body.querySelector('[data-testid="dyn-headless-card-help"]'),
+    ).not.toBeNull();
+    const headlessLabels = [...document.body.querySelectorAll('label')].filter(
+      (el) => el.textContent?.trim() === 'Headless mode',
+    );
+    expect(headlessLabels).toHaveLength(1);
     const nameInput =
       document.body.querySelector<HTMLInputElement>('[data-testid="dyn-name-input"]');
     expect(nameInput).not.toBeNull();

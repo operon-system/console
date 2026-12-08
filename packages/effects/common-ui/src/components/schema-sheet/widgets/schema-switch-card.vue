@@ -3,7 +3,7 @@ import type { Component } from 'vue';
 
 import { useId } from 'vue';
 
-import { Label, Switch } from '@operon-core/shadcn-ui';
+import { Label, OperonHelpTooltip, Switch } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
 withDefaults(
@@ -11,6 +11,8 @@ withDefaults(
     activeIconClass?: string;
     description?: string;
     disabled?: boolean;
+    help?: string;
+    helpTestId?: string;
     icon?: Component;
     idleIconClass?: string;
     modelValue?: boolean;
@@ -20,6 +22,8 @@ withDefaults(
     activeIconClass: 'fill-warning text-warning',
     description: undefined,
     disabled: false,
+    help: undefined,
+    helpTestId: undefined,
     icon: undefined,
     idleIconClass: 'text-muted-foreground',
     modelValue: false,
@@ -49,10 +53,26 @@ const switchId = useId();
           )
         "
       />
-      <div class="flex flex-col">
-        <Label :for="switchId" class="text-ui-label cursor-pointer font-medium">
-          {{ title }}
-        </Label>
+      <div class="flex min-w-0 flex-col">
+        <div class="flex items-center gap-1.5">
+          <Label
+            :for="switchId"
+            class="text-ui-label cursor-pointer truncate font-medium"
+          >
+            {{ title }}
+          </Label>
+          <span
+            v-if="help"
+            class="inline-flex shrink-0 items-center"
+            :data-testid="helpTestId"
+          >
+            <OperonHelpTooltip
+              trigger-class="text-muted-foreground/70 hover:text-foreground size-3.5 shrink-0"
+            >
+              {{ help }}
+            </OperonHelpTooltip>
+          </span>
+        </div>
         <span v-if="description" class="text-ui-caption text-muted-foreground">
           {{ description }}
         </span>

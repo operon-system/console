@@ -91,6 +91,7 @@ export interface SchemaFieldDef<
     record: null | TRecord,
     ctx: SchemaFieldContext<TRecord, TForm>,
   ) => any;
+  help?: ((ctx: SchemaFieldContext<TRecord, TForm>) => string) | string;
   id?: string;
   label: ((ctx: SchemaFieldContext<TRecord, TForm>) => string) | string;
   loadingWhen?: (ctx: SchemaFieldContext<TRecord, TForm>) => boolean;

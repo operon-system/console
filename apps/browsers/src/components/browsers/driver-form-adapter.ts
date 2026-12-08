@@ -392,6 +392,25 @@ function filterOsVersionOptions(
   return filtered.length > 0 ? filtered : options;
 }
 
+const FIELD_HELP_KEYS: Record<string, string> = {
+  acceptLang: 'browsers.field_accept_lang_help',
+  brand: 'browsers.field_brand_help',
+  deviceMemoryGb: 'browsers.field_ram_help',
+  devicePixelRatio: 'browsers.field_dpr_help',
+  disableSpoofing: 'browsers.field_disable_spoofing_help',
+  lang: 'browsers.field_lang_help',
+  osVersion: 'browsers.field_os_version_help',
+  seed: 'browsers.field_seed_help',
+  webrtcMode: 'browsers.field_webrtc_help',
+};
+
+function resolveFieldHelp(field: DriverSchemaField): string | undefined {
+  if (field.deprecated) return field.deprecated;
+  const key = FIELD_HELP_KEYS[field.key];
+  if (key) return $t(key);
+  return field.description || undefined;
+}
+
 export function mapDriverFieldToSchemaDef(
   field: DriverSchemaField,
   extra?: {
@@ -405,20 +424,22 @@ export function mapDriverFieldToSchemaDef(
       ? `browser-custom-${field.key}`
       : `browser-fp-${field.key}`);
   const testId = resolveFieldTestId(field);
-  const hint = field.deprecated || field.description || undefined;
+  const help = resolveFieldHelp(field);
 
   if (field.widget === 'readonly') {
+    const badgeHelp =
+      [help, field.cliFlag].filter(Boolean).join(' · ') || undefined;
     return {
       colSpan: 1,
       component: 'BadgeValue',
       componentProps: { variant: 'secondary' },
-      description: field.cliFlag ?? undefined,
       formatValue: (_record, ctx) => {
         const current = ctx.form[formName];
         return current
           ? `${current} GB`
-          : hint || $t('browsers.field_ram_auto_hint');
+          : field.description || $t('browsers.field_ram_auto_hint');
       },
+      help: badgeHelp,
       id,
       label: resolveFieldLabel(field),
       name: formName,
@@ -479,7 +500,7 @@ export function mapDriverFieldToSchemaDef(
     component,
     componentProps,
     defaultValue: field.defaultValue ?? undefined,
-    description: hint,
+    help,
     id,
     label: resolveFieldLabel(field),
     name: formName,
