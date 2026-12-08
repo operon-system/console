@@ -17,7 +17,7 @@ vi.mock('@operon/kernel', async (importOriginal) => {
     ...actual,
     useKernel: () => ({
       api: { daemonPort: 8765, localDaemonFetch: mockFetch },
-      events: { navigate: vi.fn(), notify: vi.fn(), openLoginModal: vi.fn() },
+      events: { navigate: vi.fn(), notify: vi.fn() },
       workspace: reactive({
         activeId: 'local-default',
         activeName: 'Local Workspace',

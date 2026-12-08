@@ -79,7 +79,6 @@ describe('useBackgroundTasks daemon recovery', () => {
       },
       auth: {
         accessToken: null,
-        hasCloudAuth: false,
         isSuperadmin: false,
         roles: ['local_operator'],
         userId: 'local',
@@ -88,7 +87,6 @@ describe('useBackgroundTasks daemon recovery', () => {
       events: {
         navigate: vi.fn(),
         notify: vi.fn(),
-        openLoginModal: vi.fn(),
       },
       notifications: {
         getPermission: vi.fn(),
@@ -145,7 +143,6 @@ describe('useBackgroundTasks daemon recovery', () => {
       },
       auth: {
         accessToken: null,
-        hasCloudAuth: false,
         isSuperadmin: false,
         roles: ['local_operator'],
         userId: 'local',
@@ -154,7 +151,6 @@ describe('useBackgroundTasks daemon recovery', () => {
       events: {
         navigate: vi.fn(),
         notify: vi.fn(),
-        openLoginModal: vi.fn(),
       },
       notifications: {
         getPermission: vi.fn(),

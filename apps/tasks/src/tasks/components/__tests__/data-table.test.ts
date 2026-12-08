@@ -21,7 +21,7 @@ vi.mock('@operon/kernel', async (importOriginal) => {
           path.includes('/browsers') ? [] : mockSeedTasks,
         ),
       },
-      auth: { hasCloudAuth: false, roles: ['local_operator'] },
+      auth: { roles: ['local_operator'] },
       events: { notify: vi.fn() },
     }),
   };

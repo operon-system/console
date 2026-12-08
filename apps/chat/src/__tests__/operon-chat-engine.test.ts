@@ -33,7 +33,6 @@ function createMockKernel(): KernelContext {
     },
     auth: {
       accessToken: null,
-      hasCloudAuth: false,
       isSuperadmin: false,
       roles: ['local_operator'],
       userId: 'local-operator',
@@ -42,7 +41,6 @@ function createMockKernel(): KernelContext {
     events: {
       navigate: vi.fn(),
       notify: vi.fn(),
-      openLoginModal: vi.fn(),
     },
     notifications: {
       getPermission: vi.fn(),

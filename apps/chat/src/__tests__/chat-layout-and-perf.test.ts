@@ -25,7 +25,7 @@ describe('chat layout, bubble variants, and streaming performance', () => {
     expect(secondary).not.toContain('var(--secondary),var(--foreground)');
   });
 
-  it('keeps user bubble shrink-wrapped and aligns avatar at top without footer offset', async () => {
+  it('keeps user bubble shrink-wrapped without avatars or role headers', async () => {
     const host = document.createElement('div');
     document.body.append(host);
 
@@ -74,12 +74,8 @@ describe('chat layout, bubble variants, and streaming performance', () => {
     expect(assistantBubble.dataset.variant).toBe('ghost');
     expect(assistantBubble.className.split(/\s+/)).toContain('w-full');
 
-    const avatars = host.querySelectorAll('[data-slot="message-avatar"]');
-    for (const avatar of avatars) {
-      expect(avatar.className).toContain('self-start');
-      expect(avatar.className).not.toContain('-translate-y-8');
-      expect(avatar.className).not.toContain('self-end');
-    }
+    expect(host.querySelector('[data-slot="message-avatar"]')).toBeNull();
+    expect(host.querySelector('[data-slot="message-header"]')).toBeNull();
 
     app.unmount();
     host.remove();

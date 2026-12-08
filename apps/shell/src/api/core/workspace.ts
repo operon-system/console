@@ -265,7 +265,7 @@ export async function deleteWorkspace(
   return await activeBackend.delete(id);
 }
 
-export async function switchWorkspaceRemote(
+export async function switchLocalWorkspace(
   id: string,
 ): Promise<null | Workspace> {
   if (activeBackend.switchWorkspace) {

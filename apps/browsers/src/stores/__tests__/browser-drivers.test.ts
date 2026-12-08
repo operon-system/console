@@ -20,7 +20,6 @@ vi.mock('@operon/kernel', async (importOriginal) => {
       events: {
         navigate: vi.fn(),
         notify: mockNotify,
-        openLoginModal: vi.fn(),
       },
       notifications: {
         getPermission: vi.fn(),

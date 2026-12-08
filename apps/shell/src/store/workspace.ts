@@ -174,8 +174,8 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     }
 
     const switchFn = readOptionalApiFn<
-      typeof workspaceApi.switchWorkspaceRemote
-    >('switchWorkspaceRemote');
+      typeof workspaceApi.switchLocalWorkspace
+    >('switchLocalWorkspace');
     if (switchFn) {
       const seq = ++switchSeq;
       void switchFn(id).catch((error) => {
@@ -191,7 +191,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     }
   }
 
-  async function applyRemoteWorkspaceSwitch(id: string) {
+  async function applyDaemonWorkspaceSwitch(id: string) {
     if (!id) return;
     if (!workspaces.value.some((w) => w.id === id)) {
       await fetchWorkspaces(true);
@@ -209,7 +209,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
           event.type === 'workspace_switched' &&
           typeof event.workspaceId === 'string'
         ) {
-          void applyRemoteWorkspaceSwitch(event.workspaceId);
+          void applyDaemonWorkspaceSwitch(event.workspaceId);
         } else if (event.type === 'workspace_changed') {
           void fetchWorkspaces(true);
         }
@@ -375,7 +375,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     $reset,
     activeWorkspace,
     activeWorkspaceId,
-    applyRemoteWorkspaceSwitch,
+    applyDaemonWorkspaceSwitch,
     bindDaemonSync,
     createWorkspace,
     deleteWorkspace,

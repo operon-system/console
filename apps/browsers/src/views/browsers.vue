@@ -43,7 +43,6 @@ import {
   CheckCircle2,
   Cpu,
   Globe,
-  HardDrive,
   History,
   Laptop,
   Server,
@@ -69,7 +68,6 @@ import {
   formatActivityDisplay,
   formatBrowserTimestamp,
   formatProxyDisplay,
-  resolveBrowserSource,
 } from '../components/browsers/columns';
 import CommandCenterHud from '../components/browsers/command-center-hud.vue';
 import CookiesDialog from '../components/browsers/cookies-dialog.vue';
@@ -659,7 +657,6 @@ const fetchPage = createClientVxeFetcher<BrowserProfileRecord>({
     platform: (b) =>
       (b.fingerprintConfig?.osPlatform || 'windows').toLowerCase(),
     proxy: (b) => (b.proxy?.trim() ? 'proxied' : 'direct'),
-    source: (b) => resolveBrowserSource(b),
     status: (b) => (b.isOnline ? 'online' : 'offline'),
   },
   getSource: () => store.items,
@@ -687,7 +684,6 @@ const fetchPage = createClientVxeFetcher<BrowserProfileRecord>({
     platform: (b) =>
       (b.fingerprintConfig?.osPlatform || 'windows').toLowerCase(),
     proxy: (b) => b.proxy?.trim() || '',
-    source: (b) => resolveBrowserSource(b),
     status: (b) => (b.isOnline ? 'online' : 'offline'),
     tags: (b) => b.tags.join(', '),
     timezone: (b) => b.timezone || '',
@@ -1041,17 +1037,6 @@ function handleCellClick(
                   {{ profile.pid }}
                 </span>
                 <span v-else class="text-muted-foreground">—</span>
-              </template>
-
-              <template #source="{ row: profile }">
-                <Badge
-                  :data-source="resolveBrowserSource(profile)"
-                  variant="secondary"
-                  class="text-muted-foreground font-normal"
-                >
-                  <HardDrive />
-                  {{ $t('browsers.source_local') }}
-                </Badge>
               </template>
 
               <template #cpuCores="{ row: profile }">

@@ -57,7 +57,7 @@ vi.mock('@operon/kernel', async (importOriginal) => {
   return {
     ...actual,
     useKernel: () => ({
-      auth: { hasCloudAuth: false, roles: ['local_operator'] },
+      auth: { roles: ['local_operator'] },
       events: { notify: vi.fn() },
       workspace: mockWorkspaceState,
     }),

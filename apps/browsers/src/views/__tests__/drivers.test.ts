@@ -25,7 +25,7 @@ vi.mock('@operon/kernel', async (importOriginal) => {
     ...actual,
     useKernel: () => ({
       api: { daemonPort: 8765, localDaemonFetch: mockFetch },
-      events: { navigate: vi.fn(), notify: vi.fn(), openLoginModal: vi.fn() },
+      events: { navigate: vi.fn(), notify: vi.fn() },
       notifications: {
         getPermission: vi.fn(),
         platform: 'web',

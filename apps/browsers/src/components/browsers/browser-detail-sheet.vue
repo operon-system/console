@@ -457,9 +457,6 @@ function eventBadgeVariant(
                   {{ $t('browsers.default_badge') }}
                 </Badge>
 
-                <Badge variant="outline" class="capitalize">
-                  {{ profile.source }}
-                </Badge>
               </div>
             </div>
           </div>

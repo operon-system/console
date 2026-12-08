@@ -1,7 +1,5 @@
 {
   "title": "Hội thoại điều phối",
-  "roleUser": "Bạn",
-  "roleAssistant": "Operon Copilot",
   "threadsTitle": "Lịch sử hội thoại",
   "toggleThreads": "Đóng/mở lịch sử",
   "searchThreads": "Tìm phiên hội thoại...",

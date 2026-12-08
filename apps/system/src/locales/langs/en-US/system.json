@@ -11,7 +11,6 @@
   "card_users_value": "Multi-Workspace",
   "current_workspace_id": "Current Workspace ID:",
   "global_scope": "None (Global Scope)",
-  "mode_cloud": "Cloud Auth",
   "mode_local": "Local Runtime",
   "none_assigned": "None assigned",
   "overview_title": "System Overview & Diagnostics",

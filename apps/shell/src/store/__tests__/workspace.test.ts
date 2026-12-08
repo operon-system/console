@@ -59,7 +59,7 @@ vi.mock('#/api/core/workspace', () => ({
   getActiveWorkspaceId: vi.fn().mockReturnValue(DEFAULT_UUID),
   listWorkspaces: vi.fn(async () => [...mockWorkspacesState.list]),
   setActiveWorkspaceId: vi.fn(),
-  switchWorkspaceRemote: vi.fn(async () => null),
+  switchLocalWorkspace: vi.fn(async () => null),
   syncWorkspacesWithDaemon: vi.fn(async () => ({
     activeWorkspaceId: DEFAULT_UUID,
     items: [...mockWorkspacesState.list],
@@ -206,24 +206,24 @@ describe('useWorkspaceStore Pinia store offline-first suite', () => {
     expect(store.activeWorkspaceId).toBe(DEFAULT_UUID);
     expect(store.workspaces.some((w) => w.id === created.id)).toBe(false);
 
-    vi.mocked(workspaceApi.switchWorkspaceRemote).mockClear();
+    vi.mocked(workspaceApi.switchLocalWorkspace).mockClear();
     store.workspaces.push({
       avatar_url: null,
       created_at: '',
       created_by: 'local',
       id: '33333333-3333-4333-8333-333333333333',
       is_default: false,
-      name: 'Remote Workspace',
+      name: 'Daemon Workspace',
       slug: 'remote',
       status: 'active',
       updated_at: '',
     });
-    await store.applyRemoteWorkspaceSwitch(
+    await store.applyDaemonWorkspaceSwitch(
       '33333333-3333-4333-8333-333333333333',
     );
     expect(store.activeWorkspaceId).toBe(
       '33333333-3333-4333-8333-333333333333',
     );
-    expect(workspaceApi.switchWorkspaceRemote).not.toHaveBeenCalled();
+    expect(workspaceApi.switchLocalWorkspace).not.toHaveBeenCalled();
   });
 });

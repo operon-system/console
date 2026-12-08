@@ -69,7 +69,6 @@ export interface ListBrowsersParams {
   platform?: string;
   scope?: 'all' | 'workspace';
   search?: string;
-  source?: 'local';
   status?: 'offline' | 'online';
   workspaceId?: string;
 }

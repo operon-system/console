@@ -31,7 +31,6 @@ vi.mock('@operon/kernel', async (importOriginal) => {
       events: {
         navigate: vi.fn(),
         notify: vi.fn(),
-        openLoginModal: vi.fn(),
       },
       workspace: reactive({ activeId: 'local-default' }),
     }),

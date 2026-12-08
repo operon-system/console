@@ -29,9 +29,6 @@ export function createHostKernel(router?: Router): KernelContext {
     get accessToken() {
       return accessStore.accessToken || null;
     },
-    get hasCloudAuth() {
-      return false;
-    },
     get isSuperadmin() {
       return userStore.userRoles?.includes('superadmin') ?? false;
     },

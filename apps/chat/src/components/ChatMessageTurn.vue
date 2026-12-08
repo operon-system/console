@@ -8,8 +8,6 @@ import type { ChatCheckpointEntry } from '../types';
 import { computed, onBeforeUnmount, ref } from 'vue';
 
 import {
-  Avatar,
-  AvatarFallback,
   Bubble,
   BubbleContent,
   Button,
@@ -25,10 +23,8 @@ import {
   ConfirmationRequest,
   ConfirmationTitle,
   Message,
-  MessageAvatar,
   MessageContent,
   MessageFooter,
-  MessageHeader,
   MessageMarkdown,
   Reasoning,
   ReasoningContent,
@@ -42,7 +38,7 @@ import {
   ToolOutput,
 } from '@operon-core/shadcn-ui';
 
-import { Bot, Check, Copy, RotateCcw, User } from '@lucide/vue';
+import { Check, Copy, RotateCcw } from '@lucide/vue';
 
 import { $t } from '../locales';
 import ChatToolRichView from './ChatToolRichView.vue';
@@ -206,28 +202,7 @@ async function copyMessage() {
 <template>
   <div class="flex flex-col gap-3">
     <Message :align="isUser ? 'end' : 'start'">
-      <MessageAvatar>
-        <Avatar>
-          <AvatarFallback
-            :class="
-              isUser
-                ? 'bg-primary text-primary-foreground'
-                : 'bg-muted text-foreground'
-            "
-          >
-            <User v-if="isUser" class="size-4" />
-            <Bot v-else class="size-4" />
-          </AvatarFallback>
-        </Avatar>
-      </MessageAvatar>
-
       <MessageContent>
-        <MessageHeader>
-          <span>{{
-            isUser ? $t('chat.roleUser') : $t('chat.roleAssistant')
-          }}</span>
-        </MessageHeader>
-
         <Bubble
           :align="isUser ? 'end' : 'start'"
           :variant="isUser ? 'tinted' : 'ghost'"

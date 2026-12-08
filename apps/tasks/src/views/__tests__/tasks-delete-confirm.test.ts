@@ -26,7 +26,7 @@ vi.mock('@operon/kernel', async (importOriginal) => {
         daemonPort: 8765,
         localDaemonFetch: daemonFetchMock,
       },
-      auth: { hasCloudAuth: false, roles: ['local_operator'] },
+      auth: { roles: ['local_operator'] },
       events: { notify: vi.fn() },
     }),
   };

@@ -8,8 +8,6 @@ import { computed, ref } from 'vue';
 import {
   Keyboard,
   LayoutTemplate,
-  LogIn,
-  LogOut,
   Palette,
   Settings,
 } from '@operon/icons';
@@ -21,20 +19,12 @@ import {
   updateCustomPreferences,
   usePreferences,
 } from '@operon/preferences';
-import { useAccessStore, useUserStore } from '@operon/stores';
-
 import {
-  Badge,
-  Button,
-  Card,
-  CardContent,
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  OperonAvatar,
-  Separator,
   Tabs,
   TabsContent,
   TabsList,
@@ -106,34 +96,6 @@ const mergedDiffPreference = computed(() => {
 
   return Object.keys(result).length > 0 ? result : undefined;
 });
-
-const accessStore = useAccessStore();
-const userStore = useUserStore();
-
-const isAuthenticated = computed(() => Boolean(accessStore.accessToken));
-const accountName = computed(() =>
-  isAuthenticated.value
-    ? userStore.userInfo?.realName || userStore.userInfo?.username || 'User'
-    : $t('preferences.account.localOperator'),
-);
-const accountDesc = computed(() =>
-  isAuthenticated.value
-    ? userStore.userInfo?.username || ''
-    : $t('preferences.account.localSession'),
-);
-const accountAvatar = computed(
-  () => userStore.userInfo?.avatar || preferences.app.defaultAvatar,
-);
-
-function handleAccountSignIn() {
-  open.value = false;
-  accessStore.setLoginExpired(true);
-}
-
-function handleAccountSignOut() {
-  open.value = false;
-  emit('clearPreferencesAndLogout');
-}
 
 const tabs = computed((): SegmentedItem[] => {
   return [
@@ -229,32 +191,6 @@ function handleCustomPreferencesUpdate(updates: CustomPreferencesRecord) {
               </TabsTrigger>
             </TabsList>
           </div>
-
-          <div class="shrink-0 md:mt-auto">
-            <Separator class="mb-2 hidden md:block" />
-            <Button
-              type="button"
-              variant="ghost"
-              class="h-auto w-full justify-start gap-2.5 rounded-lg border border-transparent px-2 py-1.5 text-left font-normal hover:bg-accent/60 md:py-2"
-              :class="{
-                'bg-accent/70 border-border/50': activeTab === 'account',
-              }"
-              @click="activeTab = 'account'"
-            >
-              <OperonAvatar
-                :src="accountAvatar"
-                class="size-7 shrink-0 md:size-8"
-              />
-              <div class="hidden min-w-0 flex-1 leading-snug md:block">
-                <p class="truncate text-ui-label font-medium text-foreground">
-                  {{ accountName }}
-                </p>
-                <p class="truncate text-ui-caption text-muted-foreground">
-                  {{ accountDesc }}
-                </p>
-              </div>
-            </Button>
-          </div>
         </nav>
         <div class="min-h-0 min-w-0 flex-1 overflow-y-auto">
           <TabsContent
@@ -346,89 +282,6 @@ function handleCustomPreferencesUpdate(updates: CustomPreferencesRecord) {
             <Block :title="$t('preferences.animation.title')">
               <Animation />
             </Block>
-          </TabsContent>
-          <TabsContent
-            value="account"
-            class="mx-auto flex max-w-3xl flex-col gap-4 px-4 py-4 md:px-8 md:py-6"
-          >
-            <div>
-              <h3 class="text-base text-foreground">
-                {{ $t('preferences.account.title') }}
-              </h3>
-              <p class="mt-0.5 text-ui-label text-muted-foreground">
-                {{ $t('preferences.account.description') }}
-              </p>
-            </div>
-
-            <Card
-              class="rounded-xl border-border/60 bg-card/50 py-0 shadow-none"
-            >
-              <CardContent class="flex items-center justify-between gap-4 p-4">
-                <div class="flex min-w-0 items-center gap-3">
-                  <OperonAvatar :src="accountAvatar" class="size-11 shrink-0" />
-                  <div class="min-w-0">
-                    <div class="flex items-center gap-2">
-                      <p class="truncate text-sm font-medium text-foreground">
-                        {{ accountName }}
-                      </p>
-                      <Badge variant="outline" class="text-ui-caption">
-                        {{
-                          isAuthenticated
-                            ? 'Cloud'
-                            : $t('preferences.account.localSession')
-                        }}
-                      </Badge>
-                    </div>
-                    <p
-                      class="mt-0.5 truncate text-ui-caption text-muted-foreground"
-                    >
-                      {{
-                        isAuthenticated
-                          ? $t('preferences.account.connectedDesc')
-                          : $t('preferences.account.localOnlyDesc')
-                      }}
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card class="rounded-xl border-border/60 py-0 shadow-none">
-              <CardContent class="flex items-center justify-between gap-4 p-4">
-                <div class="min-w-0">
-                  <p class="text-sm font-medium text-foreground">
-                    {{ $t('preferences.account.cloudSession') }}
-                  </p>
-                  <p class="mt-0.5 text-muted-foreground">
-                    {{
-                      isAuthenticated
-                        ? accountDesc
-                        : $t('preferences.account.localOnlyDesc')
-                    }}
-                  </p>
-                </div>
-                <Button
-                  v-if="isAuthenticated"
-                  variant="outline"
-                  size="sm"
-                  class="shrink-0"
-                  @click="handleAccountSignOut"
-                >
-                  <LogOut data-icon="inline-start" />
-                  {{ $t('preferences.account.signOut') }}
-                </Button>
-                <Button
-                  v-else
-                  variant="default"
-                  size="sm"
-                  class="shrink-0"
-                  @click="handleAccountSignIn"
-                >
-                  <LogIn data-icon="inline-start" />
-                  {{ $t('preferences.account.signIn') }}
-                </Button>
-              </CardContent>
-            </Card>
           </TabsContent>
         </div>
       </Tabs>

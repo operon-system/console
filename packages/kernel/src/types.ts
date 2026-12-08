@@ -1,8 +1,5 @@
 export interface KernelAuthContext {
-  /** Bearer token when remote authentication is active (Phase 2 extension point) */
   accessToken: null | string;
-  /** True when a valid remote session is active (always false in Phase 1 local mode) */
-  hasCloudAuth: boolean;
   /** Active user ID or 'local-operator' */
   userId: null | string;
   /** Active workspace organization ID */
@@ -138,11 +135,11 @@ export interface KernelWorkspaceContext {
   items: KernelWorkspaceRecord[];
   /** True while workspaces are being loaded or mutated */
   isLoading: boolean;
-  /** Refresh workspace list from local store or Cloud */
+  /** Refresh workspace list from local store */
   refresh?: (force?: boolean) => Promise<KernelWorkspaceRecord[]>;
   /** Switch the host shell's active workspace */
   switchWorkspace?: (id: string) => void;
-  /** Create a new local or Cloud workspace */
+  /** Create a new local workspace */
   createWorkspace?: (
     input: CreateKernelWorkspaceInput,
   ) => Promise<KernelWorkspaceRecord>;
@@ -161,8 +158,6 @@ export interface KernelEventContext {
     type: 'error' | 'info' | 'success' | 'warning',
     message: string,
   ) => void;
-  /** Optional host hook to trigger remote sign-in (Phase 2 extension point) */
-  openLoginModal?: () => void;
   /** Navigate across routes */
   navigate: (path: string) => void;
 }

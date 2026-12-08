@@ -13,7 +13,6 @@ export function createMockKernel(
   return {
     auth: {
       accessToken: null,
-      hasCloudAuth: false,
       userId: 'local-operator',
       workspaceId: null,
       roles: ['local_operator'],
@@ -77,9 +76,6 @@ export function createMockKernel(
         console.warn(
           `[MockKernel Notification - ${type.toUpperCase()}]: ${message}`,
         );
-      },
-      openLoginModal: () => {
-        console.warn('[MockKernel] openLoginModal requested.');
       },
       navigate: (path) => {
         console.warn(`[MockKernel Navigate]: ${path}`);

@@ -7,7 +7,7 @@ import SystemView from '../index.vue';
 
 vi.mock('@operon/kernel', () => ({
   useKernel: () => ({
-    auth: { roles: [], hasCloudAuth: false },
+    auth: { roles: [] },
     events: { notify: vi.fn() },
   }),
 }));

@@ -16,7 +16,6 @@ import {
   Cookie,
   CopyPlus,
   Eye,
-  HardDrive,
   Laptop,
   Pencil,
   Play,
@@ -32,10 +31,6 @@ import {
 import { $t } from '../../locales';
 
 export type { BrowserRowCallbacks };
-
-export function resolveBrowserSource(_row: BrowserProfileRecord): 'local' {
-  return 'local';
-}
 
 /** Masks embedded `user:pass@` credentials before rendering proxy endpoints in table cells. */
 export function formatProxyDisplay(raw?: null | string): string {
@@ -134,7 +129,6 @@ export const DEFAULT_BROWSER_COLUMN_VISIBILITY: Record<string, boolean> = {
   isDefault: false,
   memoryGb: false,
   pid: false,
-  source: false,
   tags: false,
   timezone: false,
 };
@@ -151,7 +145,6 @@ export function createBrowserToggleColumns(): VxeColumnToggleConfig[] {
     { field: 'id', title: $t('browsers.col_id') },
     { field: 'debuggingPort', title: $t('browsers.col_port') },
     { field: 'pid', title: $t('browsers.col_pid') },
-    { field: 'source', title: $t('browsers.col_source') },
     { field: 'cpuCores', title: $t('browsers.col_cpu') },
     { field: 'memoryGb', title: $t('browsers.col_ram') },
     { field: 'tags', title: $t('browsers.col_tags') },
@@ -172,18 +165,6 @@ export function createBrowserFilterFields(): TableFilterField[] {
         { label: $t('browsers.status_offline'), value: 'offline' },
       ],
       title: $t('browsers.filter_status'),
-    },
-    {
-      columnId: 'source',
-      icon: HardDrive,
-      options: [
-        {
-          icon: HardDrive,
-          label: $t('browsers.source_local'),
-          value: 'local',
-        },
-      ],
-      title: $t('browsers.filter_source'),
     },
     {
       columnId: 'proxy',
@@ -398,14 +379,6 @@ export function createBrowsersGridOptions(ctx: {
         sortable: true,
         title: $t('browsers.col_pid'),
         width: 88,
-      },
-      {
-        field: 'source',
-        slots: { default: 'source' },
-        sortBy: ({ row }) => resolveBrowserSource(row),
-        sortable: true,
-        title: $t('browsers.col_source'),
-        width: 100,
       },
       {
         field: 'cpuCores',

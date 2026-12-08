@@ -294,9 +294,6 @@
   "account": {
     "title": "Account",
     "description": "Manage your Operon Cloud session and account details.",
-    "cloudSession": "Cloud Session",
-    "connectedDesc": "Signed in and synced with Operon Cloud.",
-    "localOnlyDesc": "Running in local mode without a Cloud account.",
     "localOperator": "Local Operator",
     "localSession": "Local Session",
     "signIn": "Sign In",

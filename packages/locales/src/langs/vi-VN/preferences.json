@@ -294,9 +294,6 @@
   "account": {
     "title": "Tài khoản",
     "description": "Quản lý phiên đăng nhập Operon Cloud và danh tính đồng bộ.",
-    "cloudSession": "Phiên Cloud",
-    "connectedDesc": "Đã đăng nhập và đồng bộ với Operon Cloud.",
-    "localOnlyDesc": "Đang hoạt động ở chế độ cục bộ, chưa kết nối tài khoản Cloud.",
     "localOperator": "Vận hành cục bộ",
     "localSession": "Phiên cục bộ",
     "signIn": "Đăng nhập",
