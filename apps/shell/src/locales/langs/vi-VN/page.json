@@ -301,7 +301,6 @@
     "modulesTitle": "Các module",
     "modulesDesc": "Các module sẽ tự động mở khóa sau khi kết nối Operon.",
     "moduleRequiresDaemon": "Yêu cầu Daemon",
-    "moduleRequiresCloud": "Truy cập workspace cục bộ",
     "moduleUnlocked": "Mở",
     "moduleLocked": "Cài Operon để mở khóa",
     "moduleAnalyticsDesc": "Chỉ số nền tảng, tăng trưởng workspace và thống kê hoạt động",
@@ -387,5 +386,9 @@
     "title": "OpenAPI",
     "loadError": "Không thể tải tài liệu OpenAPI.",
     "retry": "Thử lại"
+  },
+  "secrets": {
+    "title": "Secrets",
+    "overview": "Tổng quan"
   }
 }

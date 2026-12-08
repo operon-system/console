@@ -61,6 +61,16 @@
       "icon": "lucide:sparkles",
       "titleKey": "page.chat.title",
       "order": -1
+    },
+    "secrets": {
+      "id": "secrets",
+      "name": "Secrets",
+      "version": "0.1.0",
+      "devPort": 5327,
+      "defaultPath": "index",
+      "icon": "lucide:key-round",
+      "titleKey": "page.secrets.title",
+      "order": 35
     }
   }
 }

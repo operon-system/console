@@ -76,6 +76,16 @@ export const APP_REGISTRY: Record<string, RegisteredMicroApp> = {
     titleKey: 'page.chat.title',
     order: -1,
   },
+  secrets: {
+    id: 'secrets',
+    name: 'Secrets',
+    version: '0.1.0',
+    devPort: 5327,
+    defaultPath: 'index',
+    icon: 'lucide:key-round',
+    titleKey: 'page.secrets.title',
+    order: 35,
+  },
 };
 
 export function getRegisteredApp(id: string): RegisteredMicroApp | undefined {

@@ -1,0 +1,1 @@
+export { secretsManifest } from './manifest';

@@ -61,7 +61,8 @@
     "dayjs": "catalog:",
     "pinia": "catalog:",
     "vue": "catalog:",
-    "vue-router": "catalog:"
+    "vue-router": "catalog:",
+    "@operon/secrets": "workspace:*"
   },
   "devDependencies": {
     "@tauri-apps/cli": "catalog:",

@@ -2,6 +2,7 @@ import { createMemoryHistory, createRouter } from 'vue-router';
 
 import { actionsManifest } from '@operon/actions';
 import { browsersManifest } from '@operon/browsers';
+import { secretsManifest } from '@operon/secrets';
 import { systemManifest } from '@operon/system';
 import { tasksManifest } from '@operon/tasks';
 import { workspacesManifest } from '@operon/workspaces';
@@ -71,5 +72,12 @@ describe('business application route integration', () => {
     expect(actionsManifest.defaultPath).toBe('runs');
     expect(runs?.path).toBe('runs');
     expect(detail?.path).toBe('runs/:runId');
+  });
+
+  it('resolves the Secrets route under @operon/secrets', () => {
+    const routes = secretsManifest.routes(t);
+    const indexRoute = routes.find((route) => route.name === 'SecretsIndex');
+    expect(secretsManifest.defaultPath).toBe('index');
+    expect(indexRoute?.path).toBe('index');
   });
 });
