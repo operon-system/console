@@ -6,6 +6,7 @@ import type { WorkerNodeRow } from './types';
 import { ref } from 'vue';
 
 import {
+  OperonVxeFooterMetrics,
   OperonVxeGrid,
   OperonVxePagination,
   OperonVxeToolbar,
@@ -40,12 +41,13 @@ const {
   hasCustomColumnOrder,
   hasExtraFilters,
   infiniteScroll,
+  loadedCount,
   loading,
+  loadingMore,
   maximized,
   onCellChange,
   onCheckboxChange,
   onEditClosed,
-  onMenuClick,
   onScrollBoundary,
   pageSize,
   refresh,
@@ -72,15 +74,15 @@ const {
 </script>
 
 <template>
-  <Page content-class="md:p-6">
+  <Page content-class="flex min-h-0 flex-1 flex-col gap-3.5 md:p-6">
     <OperonVxeGrid
       ref="gridRef"
+      class="min-h-0 flex-1"
       :maximized="maximized"
       :options="gridOptions"
       @checkbox-change="onCheckboxChange"
       @edit-closed="onEditClosed"
       @keydown-end="onCellChange"
-      @menu-click="onMenuClick"
       @scroll-boundary="onScrollBoundary"
     >
       <template #toolbar>
@@ -160,6 +162,21 @@ const {
             </ButtonGroup>
           </template>
         </OperonVxeToolbar>
+      </template>
+
+      <template #footer>
+        <OperonVxeFooterMetrics
+          :items="[
+            {
+              key: 'all',
+              label: $t('page.dashboard.workerNodes'),
+              value: totalRows,
+            },
+          ]"
+          :loaded="loadedCount"
+          :loading="loadingMore"
+          :total="totalRows"
+        />
       </template>
 
       <template #pagination>

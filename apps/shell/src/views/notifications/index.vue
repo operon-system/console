@@ -1,5 +1,10 @@
 <script setup lang="ts">
-import type { OperonVxeGridExpose, VxeTableDefines } from '@operon/common-ui';
+import type {
+  FooterMetricItem,
+  OperonVxeGridExpose,
+  TableRowActionGroup,
+  VxeTableDefines,
+} from '@operon/common-ui';
 import type { NotificationItem } from '@operon/layouts';
 
 import type { NotificationRowCallbacks } from './columns';
@@ -12,15 +17,12 @@ import {
   createClientVxeFetcher,
   downloadCsv,
   EmptyState,
-  MetricCard,
-  OperonVxeBulkBar,
+  OperonVxeFooterMetrics,
   OperonVxeGrid,
   OperonVxePagination,
   OperonVxeToolbar,
   Page,
-  resolveFilterMetricPresetKey,
   TableRowActions,
-  toggleFilterMetricPreset,
   useOperonVxeTable,
 } from '@operon/common-ui';
 import { openWindow } from '@operon/utils';
@@ -122,6 +124,7 @@ const fetchPage = createClientVxeFetcher<NotificationItem>({
 
 const {
   applyFacetPreset,
+  bulkActions,
   clearAllFilters,
   clearFilterField,
   clearSelection,
@@ -134,9 +137,10 @@ const {
   hasExtraFilters,
   infiniteScroll,
   isFiltered,
+  loadedCount,
+  loadingMore,
   maximized,
   onCheckboxChange,
-  onMenuClick,
   onScrollBoundary,
   onSortChange,
   pageSize,
@@ -159,9 +163,34 @@ const {
   toolbarColumns,
   totalRows,
 } = useOperonVxeTable<NotificationItem>({
+  bulkActions: (): TableRowActionGroup[] => [
+    {
+      id: 'notif-actions',
+      items: [
+        {
+          disabled: unreadSelectedCount.value === 0,
+          icon: CheckCheck,
+          id: 'mark-read',
+          label: $t('page.notifications.bulkMarkRead'),
+          onSelect: () => handleMarkSelectedRead(),
+        },
+      ],
+    },
+    {
+      id: 'notif-danger',
+      items: [
+        {
+          destructive: true,
+          icon: Trash2,
+          id: 'delete',
+          label: $t('page.notifications.bulkDelete'),
+          onSelect: () => handleDeleteSelected(),
+        },
+      ],
+    },
+  ],
   columns: toggleColumns,
   createGridOptions: createNotificationsGridOptions,
-  defaultInfiniteScroll: false,
   defaultPageSize: 20,
   fetchPage,
   filterFields,
@@ -180,21 +209,46 @@ watch(
   { deep: true },
 );
 
-const metricPresets = [
-  { key: 'all' },
-  { columnId: 'status', filterValue: 'unread', key: 'unread' },
-  { columnId: 'severity', filterValue: 'warning', key: 'warning' },
-] as const;
-
-const activePresetKey = computed(() =>
-  resolveFilterMetricPresetKey(selectedFilters, metricPresets),
-);
-
-function handlePresetClick(key: 'all' | 'unread' | 'warning') {
-  const preset = metricPresets.find((p) => p.key === key);
-  if (!preset) return;
-  toggleFilterMetricPreset(preset, activePresetKey.value, applyFacetPreset);
-}
+const footerMetricItems = computed<FooterMetricItem[]>(() => [
+  {
+    icon: Bell,
+    iconClass: 'text-muted-foreground',
+    key: 'all',
+    label: $t('page.notifications.metricTotal'),
+    value: stats.value.total,
+  },
+  {
+    columnId: 'status',
+    filterValue: 'unread',
+    icon: CircleDot,
+    iconClass: 'text-primary',
+    key: 'unread',
+    label: $t('page.notifications.metricUnread'),
+    value: stats.value.unread,
+  },
+  {
+    columnId: 'severity',
+    filterValue: 'warning',
+    icon: TriangleAlert,
+    iconClass: 'text-warning',
+    key: 'warning',
+    label: $t('page.notifications.metricAlerts'),
+    value: stats.value.alerts,
+  },
+  {
+    icon: notificationStore.doNotDisturb ? BellOff : Bell,
+    iconClass: notificationStore.doNotDisturb
+      ? 'text-muted-foreground'
+      : 'text-success',
+    key: 'mode',
+    label: $t('page.notifications.metricMode'),
+    onClick: () =>
+      notificationStore.setDoNotDisturb(!notificationStore.doNotDisturb),
+    value: notificationStore.doNotDisturb
+      ? $t('page.notifications.modeMuted')
+      : $t('page.notifications.modeActive'),
+  },
+]);
 
 function handleExportCsv(rows: NotificationItem[]) {
   downloadCsv({
@@ -206,14 +260,14 @@ function handleExportCsv(rows: NotificationItem[]) {
 
 function handleMarkSelectedRead() {
   const ids = selectedRows.value
-    .filter((item) => !item.isRead)
-    .map((item) => item.id);
+    .filter((item: NotificationItem) => !item.isRead)
+    .map((item: NotificationItem) => item.id);
   notificationStore.markManyRead(ids);
   clearSelection();
 }
 
 function handleDeleteSelected() {
-  const ids = selectedRows.value.map((item) => item.id);
+  const ids = selectedRows.value.map((item: NotificationItem) => item.id);
   notificationStore.removeMany(ids);
   clearSelection();
 }
@@ -257,8 +311,8 @@ function handleCellClick(
   }
 }
 
-const unreadSelectedCount = computed(
-  () => selectedRows.value.filter((item) => !item.isRead).length,
+const unreadSelectedCount = computed<number>(
+  () => selectedRows.value.filter((item: NotificationItem) => !item.isRead).length,
 );
 </script>
 
@@ -268,21 +322,6 @@ const unreadSelectedCount = computed(
     :description="$t('page.notifications.description')"
     content-class="flex min-h-0 flex-1 flex-col gap-3.5"
   >
-    <template #header-left>
-      <div class="flex items-center gap-2">
-        <Badge variant="outline" class="font-mono text-ui-caption tabular-nums">
-          {{ stats.total }}
-        </Badge>
-        <Badge
-          v-if="stats.unread > 0"
-          variant="info"
-          class="font-mono text-ui-caption tabular-nums"
-        >
-          {{ stats.unread }} {{ $t('page.notifications.statusUnread') }}
-        </Badge>
-      </div>
-    </template>
-
     <template #header-right>
       <Button
         variant="outline"
@@ -334,58 +373,13 @@ const unreadSelectedCount = computed(
       :options="gridOptions"
       @cell-click="handleCellClick"
       @checkbox-change="onCheckboxChange"
-      @menu-click="onMenuClick"
       @scroll-boundary="onScrollBoundary"
       @sort-change="onSortChange"
     >
-      <template #metrics>
-        <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <MetricCard
-            interactive
-            :active="activePresetKey === 'all'"
-            :icon="Bell"
-            :label="$t('page.notifications.metricTotal')"
-            :value="stats.total"
-            tone="neutral"
-            @click="handlePresetClick('all')"
-          />
-          <MetricCard
-            interactive
-            :active="activePresetKey === 'unread'"
-            :icon="CircleDot"
-            :label="$t('page.notifications.metricUnread')"
-            :value="stats.unread"
-            tone="primary"
-            @click="handlePresetClick('unread')"
-          />
-          <MetricCard
-            interactive
-            :active="activePresetKey === 'warning'"
-            :icon="TriangleAlert"
-            :label="$t('page.notifications.metricAlerts')"
-            :value="stats.alerts"
-            tone="amber"
-            @click="handlePresetClick('warning')"
-          />
-          <MetricCard
-            interactive
-            :icon="notificationStore.doNotDisturb ? BellOff : Bell"
-            :label="$t('page.notifications.metricMode')"
-            :value="
-              notificationStore.doNotDisturb
-                ? $t('page.notifications.modeMuted')
-                : $t('page.notifications.modeActive')
-            "
-            :tone="notificationStore.doNotDisturb ? 'neutral' : 'emerald'"
-            @click="
-              notificationStore.setDoNotDisturb(!notificationStore.doNotDisturb)
-            "
-          />
-        </div>
-      </template>
-
       <template #toolbar>
         <OperonVxeToolbar
+          :bulk-actions="bulkActions"
+          :bulk-label="$t('common.actions')"
           :columns="toolbarColumns"
           :columns-customized="hasCustomColumnOrder"
           :context-menu-enabled="contextMenuEnabled"
@@ -395,6 +389,7 @@ const unreadSelectedCount = computed(
           :has-extra-filters="hasExtraFilters"
           :infinite-scroll="infiniteScroll"
           :maximized="maximized"
+          :on-clear-selection="clearSelection"
           :on-export-csv="() => handleExportCsv(notificationStore.items)"
           :on-refresh="() => void silentRefresh()"
           :on-toggle-context-menu="toggleContextMenu"
@@ -402,7 +397,13 @@ const unreadSelectedCount = computed(
           :on-toggle-maximize="toggleMaximize"
           :search-placeholder="$t('page.notifications.searchPlaceholder')"
           :search-value="searchQuery"
+          :selected-count="selectedRows.length"
           :selected-filters="selectedFilters"
+          :selected-label="
+            $t('page.notifications.bulkSelected', {
+              count: selectedRows.length,
+            })
+          "
           @clear-all-filters="clearAllFilters"
           @clear-filter-field="clearFilterField"
           @reorder-columns="reorderColumns"
@@ -528,6 +529,17 @@ const unreadSelectedCount = computed(
         />
       </template>
 
+      <template #footer>
+        <OperonVxeFooterMetrics
+          :items="footerMetricItems"
+          :loaded="loadedCount"
+          :loading="loadingMore"
+          :selected-filters="selectedFilters"
+          :total="totalRows"
+          @apply-preset="applyFacetPreset"
+        />
+      </template>
+
       <template #pagination>
         <OperonVxePagination
           v-if="!infiniteScroll"
@@ -540,35 +552,5 @@ const unreadSelectedCount = computed(
         />
       </template>
     </OperonVxeGrid>
-
-    <OperonVxeBulkBar
-      :count="selectedRows.length"
-      :selected-label="
-        $t('page.notifications.bulkSelected', { count: selectedRows.length })
-      "
-      @clear="clearSelection"
-    >
-      <Button
-        variant="ghost"
-        size="sm"
-        class="h-8 gap-1.5 text-xs"
-        :disabled="unreadSelectedCount === 0"
-        data-testid="bulk-mark-read-btn"
-        @click="handleMarkSelectedRead"
-      >
-        <CheckCheck class="size-3.5" />
-        <span>{{ $t('page.notifications.bulkMarkRead') }}</span>
-      </Button>
-      <Button
-        variant="ghost"
-        size="sm"
-        class="text-destructive hover:text-destructive h-8 gap-1.5 text-xs"
-        data-testid="bulk-delete-btn"
-        @click="handleDeleteSelected"
-      >
-        <Trash2 class="size-3.5" />
-        <span>{{ $t('page.notifications.bulkDelete') }}</span>
-      </Button>
-    </OperonVxeBulkBar>
   </Page>
 </template>

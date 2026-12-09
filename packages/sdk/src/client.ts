@@ -1,12 +1,14 @@
 import type {
   AccessTokenListResponse,
   AccessTokenRecord,
+  AddChatCheckpointRequest,
   AutoDetectBrowsersRequest,
   BatchCreateBrowsersRequest,
   BatchCreateBrowsersResponse,
   BatchDeleteBrowserActivityRequest,
   BatchDeleteBrowsersRequest,
   BatchDeleteBrowsersResponse,
+  BatchDeleteNotificationsRequest,
   BatchImportProxiesRequest,
   BatchImportProxiesResponse,
   BrowserActivityListResponse,
@@ -14,6 +16,9 @@ import type {
   BrowserResponse,
   BrowsersSettings,
   BulkUpdateTasksRequest,
+  ChatCheckpointsResponse,
+  ChatThreadStateResponse,
+  ChatWorkspaceStateResponse,
   CiDeleteResponse,
   CiLogsApiResponse,
   CiRunHistoryItem,
@@ -46,8 +51,11 @@ import type {
   ListProxiesQuery,
   ListTrashBrowsersQuery,
   ListWorkspaceBrowserActivityQuery,
+  MarkNotificationsReadRequest,
   MigrateWorkspacesRequest,
   MoveBrowserRequest,
+  NotificationsStateResponse,
+  OperatorProfileRecord,
   PatchBrowserRequest,
   PatchProxyRequest,
   PatchTaskRequest,
@@ -59,17 +67,22 @@ import type {
   ResetDbRequest,
   ResetDbResponse,
   RunnerIdentityResponse,
+  SaveChatThreadStateRequest,
   SecretOpResult,
   SecretStoreStatus,
   SetDefaultBrowserResponse,
+  SetNotificationsDndRequest,
   SetSecretRequest,
   SideloadExtensionPayload,
   SideloadExtensionResponse,
   StartBrowserSessionRequest,
   StartBrowserSessionResponse,
   StopBrowserResponse,
+  StoredChatThreadSummary,
+  StoredNotification,
   SwitchWorkspaceResponse,
   SystemMetricsResponse,
+  SystemMonitorsResponse,
   SystemResponse,
   TaskMutationCountResponse,
   TaskRecord,
@@ -79,6 +92,8 @@ import type {
   UpdateBrowserRequest,
   UpdateBrowserResponse,
   UpdateBrowsersSettingsRequest,
+  UpdateChatWorkspaceRequest,
+  UpdateOperatorProfileRequest,
   UpdateWorkspaceRequest,
   WorkspaceListResponse,
   WorkspaceRecord,
@@ -777,6 +792,11 @@ export function createOperonClient(options: OperonClientOptions = {}) {
           method: 'GET',
         }),
 
+      monitors: () =>
+        request<SystemMonitorsResponse>('/api/v1/system/monitors', {
+          method: 'GET',
+        }),
+
       processOutput: (runId: string, afterSeq = 0) =>
         request<ProcessOutputPage>(
           `/api/v1/system/processes/${encodeURIComponent(runId)}/output?afterSeq=${afterSeq}`,
@@ -827,6 +847,108 @@ export function createOperonClient(options: OperonClientOptions = {}) {
               method: 'PATCH',
             },
           ),
+      },
+
+      profile: {
+        get: () =>
+          request<OperatorProfileRecord>('/api/v1/system/profile', {
+            method: 'GET',
+          }),
+
+        update: (body: UpdateOperatorProfileRequest) =>
+          request<OperatorProfileRecord>('/api/v1/system/profile', {
+            body: JSON.stringify(body),
+            method: 'PUT',
+          }),
+      },
+
+      notifications: {
+        batchDelete: (ids: string[]) =>
+          request<SystemResponse>('/api/v1/system/notifications/batch-delete', {
+            body: JSON.stringify({ ids } satisfies BatchDeleteNotificationsRequest),
+            method: 'POST',
+          }),
+
+        clear: () =>
+          request<SystemResponse>('/api/v1/system/notifications', {
+            method: 'DELETE',
+          }),
+
+        list: () =>
+          request<NotificationsStateResponse>('/api/v1/system/notifications', {
+            method: 'GET',
+          }),
+
+        markRead: (payload: MarkNotificationsReadRequest) =>
+          request<SystemResponse>('/api/v1/system/notifications/read', {
+            body: JSON.stringify(payload),
+            method: 'POST',
+          }),
+
+        setDnd: (doNotDisturb: boolean) =>
+          request<SetNotificationsDndRequest>('/api/v1/system/notifications/dnd', {
+            body: JSON.stringify({ doNotDisturb }),
+            method: 'PUT',
+          }),
+
+        upsert: (item: StoredNotification) =>
+          request<StoredNotification>('/api/v1/system/notifications', {
+            body: JSON.stringify(item),
+            method: 'POST',
+          }),
+      },
+    },
+
+    chat: {
+      threads: {
+        addCheckpoint: (id: string, entry: unknown) =>
+          request<ChatCheckpointsResponse>(
+            `/api/v1/chat/threads/${encodeURIComponent(id)}/checkpoints`,
+            {
+              body: JSON.stringify({ entry } satisfies AddChatCheckpointRequest),
+              method: 'POST',
+            },
+          ),
+
+        create: (summary: StoredChatThreadSummary) =>
+          request<StoredChatThreadSummary>('/api/v1/chat/threads', {
+            body: JSON.stringify(summary),
+            method: 'POST',
+          }),
+
+        getState: (id: string) =>
+          request<ChatThreadStateResponse>(
+            `/api/v1/chat/threads/${encodeURIComponent(id)}`,
+            { method: 'GET' },
+          ),
+
+        remove: (id: string) =>
+          request<SystemResponse>(
+            `/api/v1/chat/threads/${encodeURIComponent(id)}`,
+            { method: 'DELETE' },
+          ),
+
+        saveState: (id: string, body: SaveChatThreadStateRequest) =>
+          request<SystemResponse>(
+            `/api/v1/chat/threads/${encodeURIComponent(id)}`,
+            {
+              body: JSON.stringify(body),
+              method: 'PUT',
+            },
+          ),
+      },
+
+      workspace: {
+        get: () =>
+          request<ChatWorkspaceStateResponse>('/api/v1/chat/workspace', {
+            method: 'GET',
+          }),
+
+        update: (body: UpdateChatWorkspaceRequest) =>
+          request<SystemResponse>('/api/v1/chat/workspace', {
+            body: JSON.stringify(body),
+            method: 'PUT',
+          }),
       },
     },
   };

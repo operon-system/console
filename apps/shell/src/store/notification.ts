@@ -4,8 +4,11 @@ import type {
   NotificationSeverity,
 } from '@operon/kernel';
 import type { NotificationItem } from '@operon/layouts';
+import type { StoredNotification } from '@operon/sdk';
 
 import { computed, ref } from 'vue';
+
+import { createKernelDaemonClient } from '@operon/kernel';
 
 import { toast } from '@operon-core/shadcn-ui';
 
@@ -16,62 +19,17 @@ import {
   requestNotificationPermission,
   sendDesktopNotification,
 } from '#/adapter/desktop/notification';
+import { localDaemonFetch } from '#/kernel/local-daemon-fetch';
 import { getNotificationPlatform } from '#/utils/platform';
 
-const STORAGE_KEY = 'operon-notifications';
-const DND_STORAGE_KEY = 'operon-notifications-dnd';
-const MAX_STORED_NOTIFICATIONS = 50;
+const MAX_STORED_NOTIFICATIONS = 100;
 
-function loadDoNotDisturb(): boolean {
-  try {
-    return (
-      typeof localStorage !== 'undefined' &&
-      localStorage.getItem(DND_STORAGE_KEY) === 'true'
-    );
-  } catch {
-    return false;
-  }
-}
-
-function saveDoNotDisturb(value: boolean): void {
-  try {
-    if (typeof localStorage === 'undefined') {
-      return;
-    }
-    localStorage.setItem(DND_STORAGE_KEY, String(value));
-  } catch {
-    // Ignore storage quota or restricted context errors
-  }
-}
-
-function loadStoredNotifications(): NotificationItem[] {
-  try {
-    if (typeof localStorage === 'undefined') {
-      return [];
-    }
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      return [];
-    }
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveStoredNotifications(items: NotificationItem[]): void {
-  try {
-    if (typeof localStorage === 'undefined') {
-      return;
-    }
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(items.slice(0, MAX_STORED_NOTIFICATIONS)),
-    );
-  } catch {
-    // Ignore storage quota or restricted context errors
-  }
+function createNotificationsClient() {
+  return createKernelDaemonClient({
+    daemonPort: 8765,
+    localDaemonFetch: (endpoint, options) =>
+      localDaemonFetch(endpoint, { ...options, silent: true }),
+  }).system.notifications;
 }
 
 function generateNotificationId(): string {
@@ -93,6 +51,47 @@ function formatTimestamp(): string {
   } catch {
     return new Date().toISOString();
   }
+}
+
+function fromStoredNotification(item: StoredNotification): NotificationItem {
+  return {
+    avatar: item.avatar ?? '',
+    date: item.date ?? '',
+    id: item.id,
+    isRead: Boolean(item.isRead),
+    link: item.link ?? undefined,
+    message: item.message ?? '',
+    query:
+      item.query && typeof item.query === 'object'
+        ? (item.query as Record<string, any>)
+        : undefined,
+    severity:
+      item.severity === 'error' ||
+      item.severity === 'success' ||
+      item.severity === 'warning'
+        ? item.severity
+        : 'info',
+    state:
+      item.state && typeof item.state === 'object'
+        ? (item.state as Record<string, any>)
+        : undefined,
+    title: item.title,
+  };
+}
+
+function toStoredNotification(item: NotificationItem): StoredNotification {
+  return {
+    avatar: item.avatar ?? '',
+    date: item.date ?? '',
+    id: String(item.id),
+    isRead: Boolean(item.isRead),
+    link: item.link ?? null,
+    message: item.message ?? '',
+    query: item.query ?? null,
+    severity: item.severity ?? 'info',
+    state: item.state ?? null,
+    title: item.title,
+  };
 }
 
 function dispatchToast(
@@ -122,8 +121,9 @@ function dispatchToast(
 }
 
 export const useNotificationStore = defineStore('shell-notification', () => {
-  const items = ref<NotificationItem[]>(loadStoredNotifications());
-  const doNotDisturb = ref<boolean>(loadDoNotDisturb());
+  const items = ref<NotificationItem[]>([]);
+  const doNotDisturb = ref<boolean>(false);
+  let mutatedBeforeHydrate = false;
 
   const unreadCount = computed(
     () => items.value.filter((item) => !item.isRead).length,
@@ -131,9 +131,23 @@ export const useNotificationStore = defineStore('shell-notification', () => {
   const hasUnread = computed(() => unreadCount.value > 0);
   const platform = computed(() => getNotificationPlatform());
 
-  function persist() {
-    saveStoredNotifications(items.value);
+  async function refresh(): Promise<void> {
+    try {
+      const res = await createNotificationsClient().list();
+      if (!mutatedBeforeHydrate && Array.isArray(res?.items)) {
+        items.value = res.items
+          .slice(0, MAX_STORED_NOTIFICATIONS)
+          .map(fromStoredNotification);
+      }
+      if (!mutatedBeforeHydrate && typeof res?.doNotDisturb === 'boolean') {
+        doNotDisturb.value = res.doNotDisturb;
+      }
+    } catch {
+      // Daemon might be unreachable during test/boot before startup.
+    }
   }
+
+  void refresh();
 
   async function push(
     payload: NotificationPayload,
@@ -143,6 +157,7 @@ export const useNotificationStore = defineStore('shell-notification', () => {
     let created: NotificationItem | null = null;
 
     if (channels.includes('in-app')) {
+      mutatedBeforeHydrate = true;
       const id = payload.id ?? generateNotificationId();
       created = {
         avatar: payload.icon ?? '',
@@ -160,7 +175,9 @@ export const useNotificationStore = defineStore('shell-notification', () => {
         created,
         ...items.value.filter((existing) => existing.id !== id),
       ].slice(0, MAX_STORED_NOTIFICATIONS);
-      persist();
+      void createNotificationsClient()
+        .upsert(toStoredNotification(created))
+        .catch(() => {});
     }
 
     if (channels.includes('toast') && !doNotDisturb.value) {
@@ -185,23 +202,29 @@ export const useNotificationStore = defineStore('shell-notification', () => {
   function markRead(id: number | string) {
     const target = items.value.find((item) => item.id === id);
     if (target && !target.isRead) {
+      mutatedBeforeHydrate = true;
       target.isRead = true;
-      persist();
+      void createNotificationsClient()
+        .markRead({ all: false, ids: [String(id)] })
+        .catch(() => {});
     }
   }
 
   function markManyRead(ids: Array<number | string>) {
     if (ids.length === 0) return;
     const idSet = new Set(ids);
-    let changed = false;
+    const updatedIds: string[] = [];
     for (const item of items.value) {
       if (idSet.has(item.id) && !item.isRead) {
         item.isRead = true;
-        changed = true;
+        updatedIds.push(String(item.id));
       }
     }
-    if (changed) {
-      persist();
+    if (updatedIds.length > 0) {
+      mutatedBeforeHydrate = true;
+      void createNotificationsClient()
+        .markRead({ all: false, ids: updatedIds })
+        .catch(() => {});
     }
   }
 
@@ -214,15 +237,21 @@ export const useNotificationStore = defineStore('shell-notification', () => {
       }
     }
     if (changed) {
-      persist();
+      mutatedBeforeHydrate = true;
+      void createNotificationsClient()
+        .markRead({ all: true, ids: [] })
+        .catch(() => {});
     }
   }
 
   function remove(id: number | string) {
     const next = items.value.filter((item) => item.id !== id);
     if (next.length !== items.value.length) {
+      mutatedBeforeHydrate = true;
       items.value = next;
-      persist();
+      void createNotificationsClient()
+        .batchDelete([String(id)])
+        .catch(() => {});
     }
   }
 
@@ -231,15 +260,19 @@ export const useNotificationStore = defineStore('shell-notification', () => {
     const idSet = new Set(ids);
     const next = items.value.filter((item) => !idSet.has(item.id));
     if (next.length !== items.value.length) {
+      mutatedBeforeHydrate = true;
       items.value = next;
-      persist();
+      void createNotificationsClient()
+        .batchDelete(ids.map(String))
+        .catch(() => {});
     }
   }
 
   function clear() {
     if (items.value.length > 0) {
+      mutatedBeforeHydrate = true;
       items.value = [];
-      persist();
+      void createNotificationsClient().clear().catch(() => {});
     }
   }
 
@@ -252,13 +285,15 @@ export const useNotificationStore = defineStore('shell-notification', () => {
   }
 
   function setDoNotDisturb(value: boolean) {
+    mutatedBeforeHydrate = true;
     doNotDisturb.value = value;
-    saveDoNotDisturb(value);
+    void createNotificationsClient().setDnd(value).catch(() => {});
   }
 
   function $reset() {
+    mutatedBeforeHydrate = true;
     items.value = [];
-    persist();
+    void createNotificationsClient().clear().catch(() => {});
   }
 
   return {
@@ -273,6 +308,7 @@ export const useNotificationStore = defineStore('shell-notification', () => {
     markRead,
     platform,
     push,
+    refresh,
     remove,
     removeMany,
     requestPermission,

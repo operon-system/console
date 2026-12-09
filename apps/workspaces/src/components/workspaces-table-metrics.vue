@@ -1,28 +1,33 @@
 <script setup lang="ts">
+import type { FooterMetricItem } from '@operon/common-ui';
+
 import { computed } from 'vue';
 
-import {
-  MetricCard,
-  resolveFilterMetricPresetKey,
-  toggleFilterMetricPreset,
-} from '@operon/common-ui';
+import { OperonVxeFooterMetrics } from '@operon/common-ui';
 
-import { Archive, Building2, CheckCircle2, Shield } from '@lucide/vue';
+import { Archive, Building2, CheckCircle2 } from '@lucide/vue';
 
 import { $t } from '../locales';
 
 interface Props {
   activeWorkspaceName: string;
   activeWorkspaceSlug: string;
+  loaded?: number;
+  loading?: boolean;
   selectedFilters: Record<string, string[]>;
   stats: {
     active: number;
     inactive: number;
     total: number;
   };
+  total?: number;
 }
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), {
+  loaded: undefined,
+  loading: false,
+  total: undefined,
+});
 
 const emit = defineEmits<{
   applyPreset: [columnId?: string, value?: string];
@@ -34,15 +39,14 @@ function sharePercent(count: number): number {
     : 0;
 }
 
-const cards = computed(() => [
+const items = computed<FooterMetricItem[]>(() => [
   {
     key: 'all',
     label: $t('workspaces.kpi_total'),
     icon: Building2,
     iconClass: 'text-muted-foreground',
-    tone: 'neutral' as const,
     value: props.stats.total,
-    subtext: `${props.stats.active}/${props.stats.total}`,
+    hint: `${props.stats.active}/${props.stats.total}`,
   },
   {
     key: 'active',
@@ -51,9 +55,8 @@ const cards = computed(() => [
     iconClass: 'text-success',
     columnId: 'status',
     filterValue: 'active',
-    tone: 'emerald' as const,
     value: props.stats.active,
-    subtext: `${sharePercent(props.stats.active)}%`,
+    hint: `${sharePercent(props.stats.active)}%`,
   },
   {
     key: 'archived',
@@ -62,44 +65,20 @@ const cards = computed(() => [
     iconClass: 'text-muted-foreground',
     columnId: 'status',
     filterValue: 'archived',
-    tone: 'neutral' as const,
     value: props.stats.inactive,
-    subtext: `${sharePercent(props.stats.inactive)}%`,
-  },
-  {
-    key: 'current',
-    label: $t('workspaces.kpi_active_ws'),
-    icon: Shield,
-    iconClass: 'text-primary',
-    tone: 'sky' as const,
-    value: props.activeWorkspaceName || '-',
-    subtext: props.activeWorkspaceSlug || '',
+    hint: `${sharePercent(props.stats.inactive)}%`,
   },
 ]);
-
-const activeKey = computed(() =>
-  resolveFilterMetricPresetKey(props.selectedFilters, cards.value),
-);
 </script>
 
 <template>
-  <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-    <MetricCard
-      v-for="card in cards"
-      :key="card.key"
-      interactive
-      :active="activeKey === card.key"
-      :icon="card.icon"
-      :icon-class="card.iconClass"
-      :label="card.label"
-      :subtext="card.subtext"
-      :tone="card.tone"
-      :value="card.value"
-      @click="
-        toggleFilterMetricPreset(card, activeKey, (col, val) =>
-          emit('applyPreset', col, val),
-        )
-      "
-    />
-  </div>
+  <OperonVxeFooterMetrics
+    :items="items"
+    :loaded="loaded"
+    :loading="loading"
+    :selected-filters="selectedFilters"
+    :total="total"
+    data-testid="workspaces-status-footer"
+    @apply-preset="(col, val) => emit('applyPreset', col, val)"
+  />
 </template>

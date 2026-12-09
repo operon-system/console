@@ -117,9 +117,11 @@ describe('actions runs view with OperonVxeGrid', () => {
     const header = host.querySelector('[data-layout-region="page-header"]');
     expect(header).not.toBeNull();
     expect(header?.textContent).not.toContain('actions.daemon_unreachable');
-    expect(header?.textContent).toContain('actions.runs_count');
     expect(header?.textContent).toContain('actions.run_btn');
     expect(header?.textContent).toContain('actions.clear_all_btn');
+    expect(
+      host.querySelector('[data-testid="vxe-grid-footer"]')?.textContent,
+    ).toContain('common.total');
 
     expect(host.querySelector('[data-slot="queue"]')).toBeNull();
     expect(host.querySelector('[data-slot="card"]')).toBeNull();
@@ -141,7 +143,7 @@ describe('actions runs view with OperonVxeGrid', () => {
     host.remove();
   });
 
-  it('supports checkbox selection and bulk deletion via OperonVxeBulkBar', async () => {
+  it('supports checkbox selection and bulk deletion via OperonVxeToolbar', async () => {
     mockFetch.mockImplementation(
       async (_endpoint: string, options?: RequestInit) => {
         if (options?.method === 'DELETE') {
@@ -197,16 +199,24 @@ describe('actions runs view with OperonVxeGrid', () => {
 
     expect(mockPush).not.toHaveBeenCalled();
 
+    let bulkTrigger: HTMLElement | null = null;
     await vi.waitFor(() => {
-      expect(host.textContent).toContain('actions.selected_count');
-      expect(host.textContent).toContain('actions.bulk_delete_btn');
+      bulkTrigger = host.querySelector('[data-testid="vxe-bulk-trigger"]');
+      expect(bulkTrigger).not.toBeNull();
     });
 
-    const deleteBtn = [...host.querySelectorAll('button')].find((b) =>
-      b.textContent?.includes('actions.bulk_delete_btn'),
+    (bulkTrigger as HTMLElement | null)?.dispatchEvent(
+      new PointerEvent('pointerdown', { bubbles: true, button: 0 }),
     );
-    expect(deleteBtn).toBeDefined();
-    deleteBtn?.click();
+    (bulkTrigger as HTMLElement | null)?.click();
+    await nextTick();
+    await nextTick();
+
+    const deleteItem = document.body.querySelector<HTMLElement>(
+      '[data-testid="vxe-bulk-delete"]',
+    );
+    expect(deleteItem).not.toBeNull();
+    deleteItem?.click();
 
     await vi.waitFor(() => {
       expect(mockConfirm).toHaveBeenCalledTimes(1);

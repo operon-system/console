@@ -3,6 +3,7 @@ import { nextTick, reactive } from 'vue';
 import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { useBrowserEventsStore } from '../browser-events';
 import { useBrowsersStore } from '../browsers';
 import { resetFallbackQueryClient } from '../query-client';
 
@@ -176,6 +177,7 @@ describe('useBrowsersStore', () => {
 
   it('tracks live SSE status, patches running state in-place, and stops all sessions', async () => {
     const store = useBrowsersStore();
+    const eventsStore = useBrowserEventsStore();
     await store.fetchBrowsers();
 
     store.patchRunningStateFromSse({
@@ -200,11 +202,11 @@ describe('useBrowsersStore', () => {
       '/api/v1/browsers/sessions',
       expect.objectContaining({ method: 'DELETE' }),
     );
-    expect(store.sseStatus).toBe('connecting');
-    expect(store.liveEvents).toHaveLength(1);
-    expect(store.liveEvents[0]?.action).toBe('kill_all');
-    store.clearLiveEvents();
-    expect(store.liveEvents).toEqual([]);
+    expect(eventsStore.sseStatus).toBe('connecting');
+    expect(eventsStore.liveEvents).toHaveLength(1);
+    expect(eventsStore.liveEvents[0]?.action).toBe('kill_all');
+    eventsStore.clearLiveEvents();
+    expect(eventsStore.liveEvents).toEqual([]);
   });
 
   it('batches start/stop operations with a single list refresh per batch', async () => {
@@ -225,7 +227,13 @@ describe('useBrowsersStore', () => {
     mockFetch.mockResolvedValue([]);
     const launchRes = await store.batchLaunchSelected(stoppedProfiles);
 
-    expect(launchRes).toEqual({ started: 2, total: 2 });
+    expect(launchRes).toEqual({
+      errors: [],
+      skipReasons: [],
+      skippedCap: 0,
+      started: 2,
+      total: 2,
+    });
     const listCallsAfterLaunch = mockFetch.mock.calls.filter(
       ([url]) => typeof url === 'string' && url.startsWith('/api/v1/browsers?'),
     );

@@ -7,9 +7,10 @@ import type { SecretRowCallbacks } from '../components/secrets-columns';
 import { computed, onMounted, ref, watch } from 'vue';
 
 import {
+  confirm,
   createClientVxeFetcher,
   EmptyState,
-  MetricCard,
+  OperonVxeFooterMetrics,
   OperonVxeGrid,
   OperonVxePagination,
   OperonVxeToolbar,
@@ -20,7 +21,7 @@ import {
 } from '@operon/common-ui';
 import { useKernel } from '@operon/kernel';
 
-import { Badge, Button, Card } from '@operon-core/shadcn-ui';
+import { Badge, Button } from '@operon-core/shadcn-ui';
 
 import {
   AlertTriangle,
@@ -107,8 +108,10 @@ const fetchPage = createClientVxeFetcher<SecretRow>({
 });
 
 const {
+  bulkActions,
   clearAllFilters,
   clearFilterField,
+  clearSelection,
   contextMenuEnabled,
   currentPage,
   density,
@@ -118,8 +121,10 @@ const {
   hasExtraFilters,
   infiniteScroll,
   isFiltered,
+  loadedCount,
+  loadingMore,
   maximized,
-  onMenuClick,
+  onCheckboxChange,
   onScrollBoundary,
   onSortChange,
   pageSize,
@@ -127,6 +132,7 @@ const {
   resetColumns,
   searchQuery,
   selectedFilters,
+  selectedRows,
   setCurrentPage,
   setDensity,
   setPageSize,
@@ -141,9 +147,21 @@ const {
   toolbarColumns,
   totalRows,
 } = useOperonVxeTable<SecretRow>({
+  bulkActions: ({ selectedRows: picked }) => [
+    {
+      id: 'secret-bulk',
+      items: [
+        {
+          destructive: true,
+          id: 'delete',
+          label: `${$t('common.delete')} (${picked.length})`,
+          onSelect: () => void handleBulkDelete(picked),
+        },
+      ],
+    },
+  ],
   columns: toggleColumns,
   createGridOptions: (ctx) => createSecretsGridOptions(ctx),
-  defaultInfiniteScroll: false,
   defaultPageSize: 10,
   fetchPage,
   filterFields,
@@ -176,13 +194,31 @@ function handleDeleted(name: string, message: string) {
   pushToast('success', message || $t('secrets.toast_deleted', { name }));
 }
 
+async function handleBulkDelete(targets: SecretRow[]) {
+  if (targets.length === 0) return;
+  await confirm({
+    beforeClose: async ({ isConfirm }) => {
+      if (!isConfirm) return true;
+      await Promise.allSettled(targets.map((row) => store.deleteSecret(row.name)));
+      await clearSelection();
+      pushToast('success', `${$t('common.delete')} (${targets.length})`);
+      return true;
+    },
+    cancelText: $t('common.cancel'),
+    confirmText: $t('common.delete'),
+    content: $t('secrets.delete_desc', { name: `${targets.length}` }),
+    icon: 'warning',
+    title: $t('secrets.delete_title'),
+  }).catch(() => {});
+}
+
 onMounted(() => {
   void refreshAll();
 });
 </script>
 
 <template>
-  <Page scrollable content-class="gap-4">
+  <Page content-class="flex min-h-0 flex-1 flex-col gap-3.5">
     <template #header-left>
       <Badge variant="outline" class="border-border text-muted-foreground gap-1">
         <ShieldCheck class="text-success size-3.5" />
@@ -228,54 +264,14 @@ onMounted(() => {
       class="min-h-0 flex-1"
       :maximized="maximized"
       :options="gridOptions"
-      @menu-click="onMenuClick"
+      @checkbox-change="onCheckboxChange"
       @scroll-boundary="onScrollBoundary"
       @sort-change="onSortChange"
     >
-      <template #metrics>
-        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <MetricCard
-            :icon="KeyRound"
-            icon-class="text-success"
-            :label="$t('secrets.metric_count')"
-            :subtext="$t('secrets.metric_count_sub')"
-            tone="emerald"
-            :value="store.count"
-          />
-
-          <Card class="border-border flex flex-col justify-between p-4 shadow-none">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-muted-foreground text-xs font-medium">
-                {{ $t('secrets.metric_store_path') }}
-              </span>
-              <FolderLock class="text-muted-foreground size-4" />
-            </div>
-            <div class="mt-2 flex items-center justify-between gap-2">
-              <code
-                class="text-foreground truncate font-mono text-xs"
-                :title="store.storePath"
-              >
-                {{ store.storePath || '—' }}
-              </code>
-              <Button
-                v-if="store.storePath"
-                type="button"
-                variant="ghost"
-                size="icon"
-                class="size-7 shrink-0"
-                :aria-label="$t('secrets.copy_store_path')"
-                @click="copyToClipboard(store.storePath, 'store_path')"
-              >
-                <Check v-if="copiedField === 'store_path'" class="text-success size-3.5" />
-                <Copy v-else class="size-3.5" />
-              </Button>
-            </div>
-          </Card>
-        </div>
-      </template>
-
       <template #toolbar>
         <OperonVxeToolbar
+          :bulk-actions="bulkActions"
+          :bulk-label="$t('common.actions')"
           :columns="toolbarColumns"
           :columns-customized="hasCustomColumnOrder"
           :context-menu-enabled="contextMenuEnabled"
@@ -292,6 +288,7 @@ onMounted(() => {
           :on-toggle-maximize="toggleMaximize"
           :search-placeholder="$t('secrets.search_placeholder')"
           :search-value="searchQuery"
+          :selected-count="selectedRows.length"
           :selected-filters="selectedFilters"
           @clear-all-filters="clearAllFilters"
           @clear-filter-field="clearFilterField"
@@ -373,6 +370,51 @@ onMounted(() => {
             <span>{{ $t('secrets.add_btn') }}</span>
           </Button>
         </EmptyState>
+      </template>
+
+      <template #footer>
+        <OperonVxeFooterMetrics
+          :items="[
+            {
+              icon: KeyRound,
+              iconClass: 'text-success',
+              key: 'all',
+              label: $t('secrets.metric_count'),
+              hint: $t('secrets.metric_count_sub'),
+              value: store.count,
+            },
+          ]"
+          :loaded="loadedCount"
+          :loading="loadingMore"
+          :total="totalRows"
+        >
+          <template #extra-right>
+            <div class="flex items-center gap-1.5">
+              <FolderLock class="text-muted-foreground size-3 shrink-0" />
+              <code
+                class="text-foreground max-w-[240px] truncate font-mono text-[11px]"
+                :title="store.storePath"
+              >
+                {{ store.storePath || '—' }}
+              </code>
+              <Button
+                v-if="store.storePath"
+                type="button"
+                variant="ghost"
+                size="icon-xs"
+                class="size-5 shrink-0"
+                :aria-label="$t('secrets.copy_store_path')"
+                @click="copyToClipboard(store.storePath, 'store_path')"
+              >
+                <Check
+                  v-if="copiedField === 'store_path'"
+                  class="text-success size-3"
+                />
+                <Copy v-else class="size-3" />
+              </Button>
+            </div>
+          </template>
+        </OperonVxeFooterMetrics>
       </template>
 
       <template #pagination>

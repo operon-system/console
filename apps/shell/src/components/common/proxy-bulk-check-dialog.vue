@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { VxeGridProps } from '@operon/common-ui';
+import type { OperonVxeGridExpose, VxeGridProps } from '@operon/common-ui';
 
 import type { BulkProxyCheckItem, ProxyProtocol } from './proxy-bulk-check';
 
@@ -74,8 +74,30 @@ const aliveLines = computed(() =>
   results.value.filter((r) => r.status === 'alive').map((r) => r.raw),
 );
 
+const gridRef = ref<null | OperonVxeGridExpose<BulkProxyCheckItem>>(null);
+const selectedRows = ref<BulkProxyCheckItem[]>([]);
+
+function syncSelectedRows() {
+  const grid = gridRef.value?.getGrid();
+  selectedRows.value = grid
+    ? (grid.getCheckboxRecords() as BulkProxyCheckItem[])
+    : [];
+}
+
 const gridOptions = computed<VxeGridProps<BulkProxyCheckItem>>(() => ({
+  checkboxConfig: {
+    highlight: true,
+    isShiftKey: true,
+    range: true,
+  },
   columns: [
+    {
+      align: 'center',
+      fixed: 'left',
+      headerAlign: 'center',
+      type: 'checkbox',
+      width: 42,
+    },
     {
       field: 'id',
       slots: { default: 'index' },
@@ -171,6 +193,7 @@ function handleClear() {
   if (checking.value) return;
   rawInput.value = '';
   results.value = [];
+  selectedRows.value = [];
   filter.value = 'all';
 }
 
@@ -278,21 +301,38 @@ async function copyText(text: string) {
             </span>
           </div>
 
-          <Button
-            size="sm"
-            variant="outline"
-            class="h-7 px-2.5"
-            :disabled="aliveLines.length === 0"
-            @click="copyText(aliveLines.join('\n'))"
-          >
-            <Copy data-icon="inline-start" />
-            {{ $t('page.tools.proxyCheck.copyAlive') }} ({{
-              aliveLines.length
-            }})
-          </Button>
+          <div class="flex items-center gap-1.5">
+            <Button
+              v-if="selectedRows.length > 0"
+              size="sm"
+              variant="outline"
+              class="h-7 px-2.5"
+              @click="copyText(selectedRows.map((r) => r.raw).join('\n'))"
+            >
+              <Copy data-icon="inline-start" />
+              {{ $t('common.copy') }} ({{ selectedRows.length }})
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              class="h-7 px-2.5"
+              :disabled="aliveLines.length === 0"
+              @click="copyText(aliveLines.join('\n'))"
+            >
+              <Copy data-icon="inline-start" />
+              {{ $t('page.tools.proxyCheck.copyAlive') }} ({{
+                aliveLines.length
+              }})
+            </Button>
+          </div>
         </div>
 
-        <OperonVxeGrid class="min-h-0 flex-1" :options="gridOptions">
+        <OperonVxeGrid
+          ref="gridRef"
+          class="min-h-0 flex-1"
+          :options="gridOptions"
+          @checkbox-change="syncSelectedRows"
+        >
           <template #index="{ row: item }">
             <span class="text-muted-foreground tabular-nums">
               {{ item.id + 1 }}

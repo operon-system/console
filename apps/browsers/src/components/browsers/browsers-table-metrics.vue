@@ -1,17 +1,17 @@
 <script setup lang="ts">
+import type { FooterMetricItem } from '@operon/common-ui';
+
 import { computed } from 'vue';
 
-import {
-  MetricCard,
-  resolveFilterMetricPresetKey,
-  toggleFilterMetricPreset,
-} from '@operon/common-ui';
+import { OperonVxeFooterMetrics } from '@operon/common-ui';
 
-import { CheckCircle2, Globe, Shield, Wifi } from '@lucide/vue';
+import { CheckCircle2, Shield, Wifi } from '@lucide/vue';
 
 import { $t } from '../../locales';
 
 interface Props {
+  loaded?: number;
+  loading?: boolean;
   selectedFilters: Record<string, string[]>;
   stats: {
     direct: number;
@@ -19,9 +19,14 @@ interface Props {
     running: number;
     total: number;
   };
+  total?: number;
 }
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), {
+  loaded: undefined,
+  loading: false,
+  total: undefined,
+});
 
 const emit = defineEmits<{
   applyPreset: [columnId?: string, value?: string];
@@ -33,16 +38,7 @@ function sharePercent(count: number): number {
     : 0;
 }
 
-const cards = computed(() => [
-  {
-    key: 'all',
-    label: $t('browsers.kpi_total'),
-    icon: Globe,
-    iconClass: 'text-muted-foreground',
-    tone: 'neutral' as const,
-    value: props.stats.total,
-    subtext: `${props.stats.running}/${props.stats.total}`,
-  },
+const items = computed<FooterMetricItem[]>(() => [
   {
     key: 'running',
     label: $t('browsers.kpi_running'),
@@ -50,9 +46,8 @@ const cards = computed(() => [
     iconClass: 'text-success',
     columnId: 'status',
     filterValue: 'running',
-    tone: 'emerald' as const,
     value: props.stats.running,
-    subtext: `${sharePercent(props.stats.running)}%`,
+    hint: `${sharePercent(props.stats.running)}%`,
   },
   {
     key: 'proxied',
@@ -61,9 +56,8 @@ const cards = computed(() => [
     iconClass: 'text-primary',
     columnId: 'proxy',
     filterValue: 'proxied',
-    tone: 'sky' as const,
     value: props.stats.proxied,
-    subtext: `${sharePercent(props.stats.proxied)}%`,
+    hint: `${sharePercent(props.stats.proxied)}%`,
   },
   {
     key: 'direct',
@@ -72,35 +66,20 @@ const cards = computed(() => [
     iconClass: 'text-muted-foreground',
     columnId: 'proxy',
     filterValue: 'direct',
-    tone: 'neutral' as const,
     value: props.stats.direct,
-    subtext: `${sharePercent(props.stats.direct)}%`,
+    hint: `${sharePercent(props.stats.direct)}%`,
   },
 ]);
-
-const activeKey = computed(() =>
-  resolveFilterMetricPresetKey(props.selectedFilters, cards.value),
-);
 </script>
 
 <template>
-  <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-    <MetricCard
-      v-for="card in cards"
-      :key="card.key"
-      interactive
-      :active="activeKey === card.key"
-      :icon="card.icon"
-      :icon-class="card.iconClass"
-      :label="card.label"
-      :subtext="card.subtext"
-      :tone="card.tone"
-      :value="card.value"
-      @click="
-        toggleFilterMetricPreset(card, activeKey, (col, val) =>
-          emit('applyPreset', col, val),
-        )
-      "
-    />
-  </div>
+  <OperonVxeFooterMetrics
+    :items="items"
+    :loaded="loaded"
+    :loading="loading"
+    :selected-filters="selectedFilters"
+    :total="total"
+    data-testid="browsers-status-footer"
+    @apply-preset="(col, val) => emit('applyPreset', col, val)"
+  />
 </template>

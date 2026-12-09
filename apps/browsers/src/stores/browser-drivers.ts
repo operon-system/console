@@ -8,6 +8,7 @@ import { useMutation, useQuery } from '@tanstack/vue-query';
 import { defineStore } from 'pinia';
 
 import { $t } from '../locales';
+import { useBrowserEventsStore } from './browser-events';
 import { getBrowsersQueryClient } from './query-client';
 
 export interface DriverProgressState {
@@ -24,6 +25,7 @@ const DRIVERS_QUERY_KEY = ['browser-drivers'] as const;
 export const useBrowserDriversStore = defineStore('browsers:drivers', () => {
   const kernel = useKernel();
   const api = createKernelDaemonClient(kernel.api).browsers.drivers;
+  const eventsStore = useBrowserEventsStore();
   const queryClient = getBrowsersQueryClient();
 
   const driverProgress = ref<Record<string, DriverProgressState>>({});
@@ -197,6 +199,56 @@ export const useBrowserDriversStore = defineStore('browsers:drivers', () => {
       );
     }
   }
+
+  eventsStore.onDaemonEvent((data) => {
+    if (data?.type === 'driver_download_progress' && data?.version) {
+      const version = String(data.version);
+      const prevStage = driverProgress.value[version]?.stage;
+      applyProgressEvent({ ...data, version });
+      if (
+        data.stage === 'ready' ||
+        data.stage === 'error' ||
+        prevStage !== data.stage
+      ) {
+        let severity: 'error' | 'info' | 'success' = 'info';
+        if (data.stage === 'error') severity = 'error';
+        else if (data.stage === 'ready') severity = 'success';
+        eventsStore.recordLiveEvent({
+          action: String(data.stage ?? 'downloading'),
+          category: 'driver',
+          message:
+            data.stage === 'error'
+              ? $t('browsers.sse_driver_failed', {
+                  error: data.error || 'error',
+                  version,
+                })
+              : $t('browsers.sse_driver_progress', {
+                  percent: Number(data.percent ?? 0),
+                  stage: String(data.stage ?? ''),
+                  version,
+                }),
+          severity,
+          targetId: version,
+          type: 'driver_download_progress',
+        });
+      }
+    } else if (data?.type === 'driver_changed' || data?.type === 'settings_updated') {
+      if (data.type === 'driver_changed') {
+        eventsStore.recordLiveEvent({
+          action: String(data.action ?? 'updated'),
+          category: 'driver',
+          message: $t('browsers.sse_driver_changed', {
+            action: String(data.action ?? 'updated'),
+            version: String(data.version ?? ''),
+          }).trim(),
+          severity: 'info',
+          targetId: data.version ? String(data.version) : undefined,
+          type: 'driver_changed',
+        });
+      }
+      void fetchDrivers().catch(() => {});
+    }
+  });
 
   return {
     activeDriverVersion,

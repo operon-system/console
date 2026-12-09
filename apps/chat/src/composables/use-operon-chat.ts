@@ -1,4 +1,5 @@
 import type { UIMessage } from '@tanstack/ai';
+import type { ChatClientPersistence, ChatPersistedState } from '@tanstack/ai-client';
 
 import type {
   AttachmentDraft,
@@ -8,40 +9,28 @@ import type {
   EngineSettings,
 } from '../types';
 
-import { computed, ref, shallowRef, watch } from 'vue';
+import { computed, getCurrentInstance, ref, shallowRef, watch } from 'vue';
 
-import { useDaemonHeartbeat, useKernel } from '@operon/kernel';
+import {
+  createKernelDaemonClient,
+  createMockKernel,
+  useDaemonHeartbeat,
+  useKernel,
+} from '@operon/kernel';
 
 import { toast } from '@operon-core/shadcn-ui';
 
-import { localStoragePersistence, useChat } from '@tanstack/ai-vue';
-import { tryOnScopeDispose, useDebounceFn } from '@vueuse/core';
+import { useChat } from '@tanstack/ai-vue';
+import { useDebounceFn } from '@vueuse/core';
 
 import { CHAT_MODELS } from '../ai/catalog';
 import { resolveChatConnection } from '../ai/local-ops-adapter';
 import { createOperonClientTools } from '../ai/operon-tools';
 import { $t } from '../locales';
 
-const STORAGE_THREADS_KEY = 'operon:chat:threads';
-const STORAGE_ACTIVE_THREAD_KEY = 'operon:chat:active-thread';
-const STORAGE_SETTINGS_KEY = 'operon:chat:engine-settings';
-const STORAGE_CHECKPOINTS_KEY = 'operon:chat:checkpoints';
-
-function loadJson<T>(key: string, fallback: T): T {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function saveJson(key: string, value: unknown): void {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // ignore storage quota errors
-  }
+function resolveSafeKernel(injected?: ReturnType<typeof createMockKernel>) {
+  if (injected) return injected;
+  return getCurrentInstance() ? useKernel() : createMockKernel();
 }
 
 function createThreadSummary(title = 'New Session'): ChatThreadSummary {
@@ -55,22 +44,55 @@ function createThreadSummary(title = 'New Session'): ChatThreadSummary {
   };
 }
 
-export function useChatWorkspaceState() {
-  const initialThreads = loadJson<ChatThreadSummary[]>(STORAGE_THREADS_KEY, []);
-  const threads = shallowRef<ChatThreadSummary[]>(
-    initialThreads.length > 0 ? initialThreads : [createThreadSummary()],
-  );
-  const activeThreadId = ref<string>(
-    loadJson<string>(
-      STORAGE_ACTIVE_THREAD_KEY,
-      threads.value[0]?.id ?? 'thread_default',
-    ),
-  );
+function createSqliteChatPersistence(
+  client: ReturnType<typeof createKernelDaemonClient>,
+  getThreadTitle: (threadId: string) => string | undefined,
+): ChatClientPersistence {
+  return {
+    async getItem(id: string): Promise<ChatPersistedState | null> {
+      try {
+        const res = await client.chat.threads.getState(id);
+        const state = res?.state as ChatPersistedState | null | undefined;
+        if (state && Array.isArray(state.messages)) {
+          return state;
+        }
+      } catch {
+        // Offline daemon / unmocked unit test falls back to fresh empty thread.
+      }
+      return null;
+    },
 
-  const firstThreadId = threads.value[0]?.id ?? 'thread_default';
-  if (!threads.value.some((t) => t.id === activeThreadId.value)) {
-    activeThreadId.value = firstThreadId;
-  }
+    async removeItem(id: string): Promise<void> {
+      try {
+        await client.chat.threads.remove(id);
+      } catch {
+        // Ignore offline errors cleanly.
+      }
+    },
+
+    async setItem(id: string, state: ChatPersistedState): Promise<void> {
+      try {
+        await client.chat.threads.saveState(id, {
+          state: state as unknown as Record<string, unknown>,
+          title: getThreadTitle(id) ?? null,
+        });
+      } catch {
+        // Ignore offline errors cleanly.
+      }
+    },
+  };
+}
+
+export function useChatWorkspaceState(
+  injectedKernel?: ReturnType<typeof createMockKernel>,
+) {
+  const kernel = resolveSafeKernel(injectedKernel);
+  const chatClient = createKernelDaemonClient(kernel.api).chat;
+
+  const initialThread = createThreadSummary();
+  const threads = shallowRef<ChatThreadSummary[]>([initialThread]);
+  const activeThreadId = ref<string>(initialThread.id);
+  let mutatedBeforeHydrate = false;
 
   const defaultModel = CHAT_MODELS[0] ?? {
     contextWindow: 128_000,
@@ -82,23 +104,59 @@ export function useChatWorkspaceState() {
     providerLogo: 'vercel',
   };
 
-  const settings = ref<EngineSettings>(
-    loadJson<EngineSettings>(STORAGE_SETTINGS_KEY, {
-      apiKey: '',
-      baseUrl: '',
-      customModel: '',
-      selectedModelId: defaultModel.id,
-      sseUrl: '/api/v1/chat',
-    }),
-  );
+  const settings = ref<EngineSettings>({
+    apiKey: '',
+    baseUrl: '',
+    customModel: '',
+    selectedModelId: defaultModel.id,
+    sseUrl: '/api/v1/chat',
+  });
 
   const mode = ref<ChatInteractionMode>('auto');
   const checkpointsByThread = shallowRef<Record<string, ChatCheckpointEntry[]>>(
-    loadJson<Record<string, ChatCheckpointEntry[]>>(
-      STORAGE_CHECKPOINTS_KEY,
-      {},
-    ),
+    {},
   );
+
+  async function hydrateWorkspace() {
+    try {
+      const remote = await chatClient.workspace.get();
+      if (mutatedBeforeHydrate || !remote) return;
+
+      if (Array.isArray(remote.threads) && remote.threads.length > 0) {
+        threads.value = remote.threads;
+        const resolvedActive =
+          remote.activeThreadId &&
+          remote.threads.some((t) => t.id === remote.activeThreadId)
+            ? remote.activeThreadId
+            : (remote.threads[0]?.id ?? initialThread.id);
+        activeThreadId.value = resolvedActive;
+      }
+
+      if (remote.settings) {
+        settings.value = {
+          apiKey: remote.settings.apiKey ?? '',
+          baseUrl: remote.settings.baseUrl ?? '',
+          customModel: remote.settings.customModel ?? '',
+          selectedModelId: remote.settings.selectedModelId || defaultModel.id,
+          sseUrl: remote.settings.sseUrl || '/api/v1/chat',
+        };
+      }
+
+      if (
+        remote.checkpointsByThread &&
+        typeof remote.checkpointsByThread === 'object'
+      ) {
+        checkpointsByThread.value = remote.checkpointsByThread as Record<
+          string,
+          ChatCheckpointEntry[]
+        >;
+      }
+    } catch {
+      // Daemon offline / standalone unit tests keep in-memory session cleanly.
+    }
+  }
+
+  void hydrateWorkspace();
 
   const selectedModel = computed(
     () =>
@@ -115,46 +173,35 @@ export function useChatWorkspaceState() {
     () => checkpointsByThread.value[activeThreadId.value] ?? [],
   );
 
-  const persistThreads = useDebounceFn(() => {
-    saveJson(STORAGE_THREADS_KEY, threads.value);
-  }, 250);
-  const persistActiveThread = useDebounceFn(() => {
-    saveJson(STORAGE_ACTIVE_THREAD_KEY, activeThreadId.value);
-  }, 250);
-  const persistSettings = useDebounceFn(() => {
-    saveJson(STORAGE_SETTINGS_KEY, settings.value);
-  }, 250);
-  const persistCheckpoints = useDebounceFn(() => {
-    saveJson(STORAGE_CHECKPOINTS_KEY, checkpointsByThread.value);
+  const syncActiveThreadToSqlite = useDebounceFn((id: string) => {
+    void chatClient.workspace.update({ activeThreadId: id }).catch(() => {});
+  }, 150);
+
+  const syncSettingsToSqlite = useDebounceFn((next: EngineSettings) => {
+    void chatClient.workspace
+      .update({
+        settings: {
+          apiKey: next.apiKey,
+          baseUrl: next.baseUrl,
+          customModel: next.customModel,
+          selectedModelId: next.selectedModelId,
+          sseUrl: next.sseUrl,
+        },
+      })
+      .catch(() => {});
   }, 250);
 
-  function saveMetadataNow() {
-    saveJson(STORAGE_THREADS_KEY, threads.value);
-    saveJson(STORAGE_ACTIVE_THREAD_KEY, activeThreadId.value);
-    saveJson(STORAGE_SETTINGS_KEY, settings.value);
-    saveJson(STORAGE_CHECKPOINTS_KEY, checkpointsByThread.value);
-  }
-
-  tryOnScopeDispose(() => {
-    saveMetadataNow();
+  watch(activeThreadId, (id) => {
+    void syncActiveThreadToSqlite(id);
   });
 
-  watch(threads, () => {
-    void persistThreads();
-  });
-  watch(activeThreadId, () => {
-    void persistActiveThread();
-  });
   watch(
     settings,
-    () => {
-      void persistSettings();
+    (next) => {
+      void syncSettingsToSqlite(next);
     },
     { deep: true },
   );
-  watch(checkpointsByThread, () => {
-    void persistCheckpoints();
-  });
 
   function updateActiveThreadMeta(messages: ReadonlyArray<UIMessage>) {
     const active = threads.value.find((t) => t.id === activeThreadId.value);
@@ -173,52 +220,64 @@ export function useChatWorkspaceState() {
       return;
     }
 
+    mutatedBeforeHydrate = true;
+    const updatedAt = new Date().toISOString();
     threads.value = threads.value.map((t) =>
       t.id === activeThreadId.value
         ? {
             ...t,
             messageCount: messages.length,
             title: nextTitle,
-            updatedAt: new Date().toISOString(),
+            updatedAt,
           }
         : t,
     );
   }
 
   function createNewThread() {
+    mutatedBeforeHydrate = true;
     const created = createThreadSummary();
     threads.value = [created, ...threads.value];
     activeThreadId.value = created.id;
+    void chatClient.threads.create(created).catch(() => {});
+    void chatClient.workspace
+      .update({ activeThreadId: created.id })
+      .catch(() => {});
   }
 
   function selectThread(id: string) {
+    mutatedBeforeHydrate = true;
     if (activeThreadId.value !== id) {
       activeThreadId.value = id;
     }
   }
 
   function deleteThread(id: string) {
+    mutatedBeforeHydrate = true;
     const remaining = threads.value.filter((t) => t.id !== id);
     if (id in checkpointsByThread.value) {
       const { [id]: _removed, ...restCheckpoints } = checkpointsByThread.value;
       checkpointsByThread.value = restCheckpoints;
     }
-    try {
-      localStorage.removeItem(`operon-ai:${id}`);
-    } catch {
-      // ignore
-    }
+    void chatClient.threads.remove(id).catch(() => {});
+
     if (remaining.length === 0) {
       const fresh = createThreadSummary();
       threads.value = [fresh];
       activeThreadId.value = fresh.id;
+      void chatClient.workspace
+        .update({ activeThreadId: fresh.id })
+        .catch(() => {});
     } else {
       threads.value = remaining;
       if (activeThreadId.value === id) {
-        activeThreadId.value = remaining[0]?.id ?? firstThreadId;
+        const nextId = remaining[0]?.id ?? initialThread.id;
+        activeThreadId.value = nextId;
+        void chatClient.workspace
+          .update({ activeThreadId: nextId })
+          .catch(() => {});
       }
     }
-    saveMetadataNow();
   }
 
   function addCheckpoint(
@@ -226,6 +285,7 @@ export function useChatWorkspaceState() {
     messages: ReadonlyArray<UIMessage>,
     label?: string,
   ) {
+    mutatedBeforeHydrate = true;
     const snap = structuredClone(messages) as UIMessage[];
     const prev = checkpointsByThread.value[threadId] ?? [];
     const entry: ChatCheckpointEntry = {
@@ -240,11 +300,12 @@ export function useChatWorkspaceState() {
       ...checkpointsByThread.value,
       [threadId]: [...prev, entry],
     };
-    saveMetadataNow();
+    void chatClient.threads.addCheckpoint(threadId, entry).catch(() => {});
     toast.success($t('chat.checkpointSaved', { label: entry.label }));
   }
 
   function updateEngineSettings(next: Partial<EngineSettings>) {
+    mutatedBeforeHydrate = true;
     settings.value = { ...settings.value, ...next };
   }
 
@@ -273,8 +334,10 @@ export function useOperonSession(params: {
   provider: string;
   settings: EngineSettings;
   threadId: string;
+  threadTitle?: string;
 }) {
   const kernel = useKernel();
+  const client = createKernelDaemonClient(kernel.api);
   const daemon = useDaemonHeartbeat({ intervalMs: 5000 });
   const tools = createOperonClientTools(kernel);
   const drafts = shallowRef<AttachmentDraft[]>([]);
@@ -286,7 +349,10 @@ export function useOperonSession(params: {
       params.modelName,
       params.provider,
     ),
-    persistence: localStoragePersistence({ keyPrefix: 'operon-ai:' }),
+    persistence: createSqliteChatPersistence(
+      client,
+      () => params.threadTitle,
+    ),
     threadId: params.threadId,
     tools: [...tools],
   });
@@ -313,10 +379,24 @@ export function useOperonSession(params: {
             .join('\n')}`
         : '';
 
+    const content = `${trimmed}${attachmentContext}`.trim();
     drafts.value = [];
-    await chat.sendMessage(`${trimmed}${attachmentContext}`.trim(), {
-      body: { mode: params.mode() },
-    });
+
+    const firstPromptTitle =
+      params.threadTitle && params.threadTitle !== 'New Session'
+        ? params.threadTitle
+        : trimmed.slice(0, 48) || undefined;
+    if (firstPromptTitle) {
+      // Ensure thread title updates cleanly alongside persistence.
+      void client.chat.threads
+        .saveState(params.threadId, {
+          state: { messages: chat.messages.value },
+          title: firstPromptTitle,
+        })
+        .catch(() => {});
+    }
+
+    await chat.sendMessage(content);
   }
 
   function addAttachment(draft: AttachmentDraft) {

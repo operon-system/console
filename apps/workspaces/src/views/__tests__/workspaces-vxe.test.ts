@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { createApp, h, reactive } from 'vue';
+import { createApp, h, nextTick, reactive } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 
 import { setupOperonVxeTable } from '@operon/common-ui';
@@ -148,19 +148,26 @@ describe('workspaces OperonVxeGrid view', () => {
     expect(checkboxes).toHaveLength(2);
     checkboxes[1]?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
-    let bulkDeleteBtn: HTMLButtonElement | undefined;
+    let bulkTrigger: HTMLButtonElement | null = null;
     await vi.waitFor(() => {
-      bulkDeleteBtn = [
-        ...host.querySelectorAll<HTMLButtonElement>('button'),
-      ].find(
-        (btn) =>
-          btn.textContent?.includes('workspaces.bulk_delete_btn') ||
-          btn.textContent?.includes('Delete selected'),
+      bulkTrigger = host.querySelector<HTMLButtonElement>(
+        '[data-testid="vxe-bulk-trigger"]',
       );
-      expect(bulkDeleteBtn).toBeDefined();
+      expect(bulkTrigger).not.toBeNull();
     });
 
-    bulkDeleteBtn?.click();
+    (bulkTrigger as HTMLButtonElement | null)?.dispatchEvent(
+      new PointerEvent('pointerdown', { bubbles: true, button: 0 }),
+    );
+    (bulkTrigger as HTMLButtonElement | null)?.click();
+    await nextTick();
+    await nextTick();
+
+    const bulkDeleteItem = document.body.querySelector<HTMLElement>(
+      '[data-testid="vxe-bulk-delete"]',
+    );
+    expect(bulkDeleteItem).not.toBeNull();
+    bulkDeleteItem?.click();
 
     await vi.waitFor(() => {
       expect(

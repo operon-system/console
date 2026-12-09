@@ -1,5 +1,7 @@
 import type { VNode } from 'vue';
 
+import type { OperonVxeGridExpose } from '..';
+
 import { flushPromises, mount } from '@vue/test-utils';
 import { createApp, defineComponent, h, isVNode, nextTick, ref } from 'vue';
 
@@ -8,15 +10,18 @@ import { VxeUI } from 'vxe-pc-ui';
 
 import {
   createClientVxeFetcher,
+  OperonVxeFooterMetrics,
   OperonVxeGrid,
   OperonVxePagination,
   OperonVxeToolbar,
+  resolveVxeContextMenuBinding,
   setupOperonVxeTable,
   syncOperonVxeLocale,
   syncOperonVxeTheme,
   useOperonVxeTable,
   useVxeContextMenu,
 } from '..';
+import { setActionMenuIcons, useActionMenuIcons } from '../../table-actions';
 
 function firstVNode(nodes: unknown): undefined | VNode {
   const first = Array.isArray(nodes) ? nodes[0] : nodes;
@@ -242,6 +247,17 @@ describe('operon vxe-table shadcn-vue adapter', () => {
     const bulkTrigger = wrapper.find('[data-testid="vxe-bulk-trigger"]');
     expect(bulkTrigger.exists()).toBe(true);
     expect(bulkTrigger.classes()).not.toContain('bg-primary/5');
+
+    // Open DropdownMenu bulk menu & verify children submenu + Esc clear
+    bulkTrigger.element.dispatchEvent(
+      new PointerEvent('pointerdown', { bubbles: true, button: 0 }),
+    );
+    (bulkTrigger.element as HTMLElement).click();
+    await nextTick();
+    await nextTick();
+    expect(
+      document.body.querySelector('[data-testid="vxe-bulk-enable"]'),
+    ).not.toBeNull();
     expect(
       wrapper.find('[data-testid="data-table-active-filters"]').exists(),
     ).toBe(true);
@@ -327,76 +343,49 @@ describe('operon vxe-table shadcn-vue adapter', () => {
     expect(onKeydownEnd).toHaveBeenCalledTimes(1);
   });
 
-  it('injects row actions into context menu via useVxeContextMenu when enabled', () => {
+  it('registers Shadcn context menu binding via useVxeContextMenu when enabled', () => {
     const onSave = vi.fn();
-    const onDisabled = vi.fn();
-    const onHidden = vi.fn();
 
     const ctx = useVxeContextMenu<{ id: string }>({
-      resolveActions: () => [
+      resolveActions: (row) => [
         {
           id: 'ops',
           items: [
-            { id: 'save', label: 'Save row', onSelect: onSave },
-            {
-              disabled: true,
-              id: 'revert',
-              label: 'Revert row',
-              onSelect: onDisabled,
-            },
-            { hidden: true, id: 'secret', label: 'Hidden', onSelect: onHidden },
-          ],
-        },
-        {
-          id: 'empty-group',
-          items: [
-            { hidden: true, id: 'skip', label: 'Skip', onSelect: onHidden },
+            { id: 'save', label: `Save ${row.id}`, onSelect: onSave },
+            { hidden: true, id: 'secret', label: 'Hidden' },
           ],
         },
       ],
     });
 
+    expect(ctx.enabled.value).toBe(true);
+    expect(ctx.menuConfig.value).toMatchObject({ enabled: true });
+    expect(Object.keys(ctx.menuConfig.value)).toEqual(['enabled']);
+
+    ctx.toggle();
     expect(ctx.enabled.value).toBe(false);
     expect(ctx.menuConfig.value.enabled).toBe(false);
+    const disabledBinding = resolveVxeContextMenuBinding<{ id: string }>(
+      ctx.menuConfig.value,
+    );
+    expect(disabledBinding?.enabled.value).toBe(false);
 
     ctx.toggle();
     expect(ctx.enabled.value).toBe(true);
-    expect(ctx.menuConfig.value).toMatchObject({
-      className: 'operon-vxe-context-menu',
-      enabled: true,
-      transfer: true,
+    expect(ctx.menuConfig.value).toMatchObject({ enabled: true });
+    expect(Object.keys(ctx.menuConfig.value)).toEqual(['enabled']);
+
+    const enabledBinding = resolveVxeContextMenuBinding<{ id: string }>(
+      ctx.menuConfig.value,
+    );
+    expect(enabledBinding?.enabled.value).toBe(true);
+    const clonedBinding = resolveVxeContextMenuBinding<{ id: string }>({
+      ...ctx.menuConfig.value,
     });
-
-    const menuOptions = ctx.menuConfig.value.body?.options ?? [];
-    expect(
-      ctx.menuConfig.value.visibleMethod?.({
-        $table: {} as never,
-        columns: [],
-        options: menuOptions,
-        row: { id: '1' },
-        type: 'header',
-      }),
-    ).toBe(false);
-
-    const visible = ctx.menuConfig.value.visibleMethod?.({
-      $table: {} as never,
-      columns: [],
-      options: menuOptions,
-      row: { id: '1' },
-      type: 'body',
-    });
-    expect(visible).toBe(true);
-    expect(menuOptions).toEqual([
-      [
-        { code: 'save', disabled: false, name: 'Save row', visible: true },
-        { code: 'revert', disabled: true, name: 'Revert row', visible: true },
-      ],
-    ]);
-
-    ctx.onMenuClick({ menu: { code: 'revert' } } as never);
-    expect(onDisabled).not.toHaveBeenCalled();
-
-    ctx.onMenuClick({ menu: { code: 'save' } } as never);
+    expect(clonedBinding?.enabled.value).toBe(true);
+    const resolved = enabledBinding?.resolveActions({ id: '42' }) ?? [];
+    expect(resolved[0]?.items[0]?.label).toBe('Save 42');
+    resolved[0]?.items[0]?.onSelect?.();
     expect(onSave).toHaveBeenCalledTimes(1);
   });
 
@@ -732,11 +721,9 @@ describe('operon vxe-table shadcn-vue adapter', () => {
       await nextTick();
 
       expect(
-        table.gridOptions.value.columns?.map((col) => [
-          col.field,
-          col.visible,
-          col.fixed,
-        ]),
+        table.gridOptions.value.columns
+          ?.filter((col) => col.field)
+          .map((col) => [col.field, col.visible, col.fixed]),
       ).toEqual([
         ['actions', true, undefined],
         ['status', false, undefined],
@@ -897,5 +884,621 @@ describe('operon vxe-table shadcn-vue adapter', () => {
     expect(onToggleColumn).toHaveBeenNthCalledWith(1, 'name', false);
     expect(onToggleColumn).toHaveBeenNthCalledWith(2, 'status', false);
     allVisibleWrapper.unmount();
+  });
+
+  it('injects checkbox column and range + shift selection into grids lacking explicit checkbox definitions', async () => {
+    let tableState!: ReturnType<typeof useOperonVxeTable<{ id: string; name: string }>>;
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          const gridRef = ref(null);
+          tableState = useOperonVxeTable<{ id: string; name: string }>({
+            columns: [{ field: 'name', title: 'Name' }],
+            createGridOptions: (ctx) => ({
+              columns: [{ field: 'name', title: 'Name' }],
+              data: ctx.data,
+            }),
+            fetchPage: async () => ({
+              items: [{ id: '1', name: 'Row 1' }],
+              total: 1,
+            }),
+            gridRef,
+          });
+          return () => h('div');
+        },
+      }),
+    );
+
+    await flushPromises();
+    expect(tableState.gridOptions.value.columns?.[0]).toMatchObject({
+      type: 'checkbox',
+    });
+    expect(tableState.gridOptions.value.checkboxConfig).toMatchObject({
+      highlight: true,
+      isShiftKey: true,
+      range: true,
+    });
+    wrapper.unmount();
+  });
+
+  it('opens Shadcn DropdownMenu with ActionMenuItems at right-click coordinates and syncs with showMenuIcons', async () => {
+    setActionMenuIcons(true);
+    const onEdit = vi.fn();
+    const IconStub = { template: '<svg data-testid="ctx-icon" />' };
+    let tableState!: ReturnType<typeof useOperonVxeTable<{ id: string; name: string }>>;
+    const sourceRows = ref([{ id: 'row-1', name: 'Alpha' }]);
+
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          const gridRef = ref(null);
+          tableState = useOperonVxeTable<{ id: string; name: string }>({
+            autoFetch: false,
+            columns: [{ field: 'name', title: 'Name' }],
+            createGridOptions: ({ data }) => ({
+              columns: [{ field: 'name', title: 'Name' }],
+              data,
+              rowConfig: { keyField: 'id' },
+            }),
+            defaultContextMenu: true,
+            fetchPage: async () => ({
+              items: sourceRows.value,
+              total: sourceRows.value.length,
+            }),
+            gridRef,
+            resolveRowActions: ({ row }) => [
+              {
+                id: 'primary',
+                items: [
+                  {
+                    icon: IconStub,
+                    id: 'edit',
+                    label: `Edit ${row.name}`,
+                    onSelect: () => onEdit(row.id),
+                  },
+                  {
+                    children: [{ icon: IconStub, id: 'ws-2', label: 'Team WS' }],
+                    id: 'move',
+                    label: 'Move',
+                  },
+                ],
+              },
+              {
+                id: 'danger',
+                items: [
+                  {
+                    destructive: true,
+                    icon: IconStub,
+                    id: 'delete',
+                    label: 'Delete',
+                  },
+                ],
+              },
+            ],
+          });
+          return () =>
+            h(
+              OperonVxeGrid,
+              {
+                options: tableState.gridOptions.value as never,
+                ref: gridRef,
+              },
+              {
+                empty: () => h('div', { 'data-testid': 'custom-empty' }, 'No rows'),
+              },
+            );
+        },
+      }),
+      {
+        attachTo: document.body,
+        global: {
+          plugins: [{ install: (testApp) => setupOperonVxeTable(testApp) }],
+        },
+      },
+    );
+
+    await tableState.loadPage();
+    await flushPromises();
+    await nextTick();
+
+    const bodyCell = wrapper.find('tr.vxe-body--row td');
+    expect(bodyCell.exists()).toBe(true);
+
+    const ctxEvent = new MouseEvent('contextmenu', {
+      bubbles: true,
+      cancelable: true,
+      clientX: 160,
+      clientY: 95,
+    });
+    bodyCell.element.dispatchEvent(ctxEvent);
+    await flushPromises();
+    await nextTick();
+
+    expect(ctxEvent.defaultPrevented).toBe(true);
+    // Built-in vxe DOM context menu must never mount
+    expect(
+      document.body.querySelector('.vxe-table--context-menu-wrapper'),
+    ).toBeNull();
+
+    const anchor = document.body.querySelector<HTMLElement>(
+      '[data-testid="vxe-context-menu-anchor"]',
+    );
+    expect(anchor).not.toBeNull();
+    expect(anchor?.parentElement).toBe(document.body);
+    expect(anchor?.getAttribute('style')).toContain('left: 160px');
+    expect(anchor?.getAttribute('style')).toContain('top: 95px');
+
+    const content = document.body.querySelector(
+      '[data-testid="vxe-context-menu-content"]',
+    );
+    expect(content).not.toBeNull();
+
+    const editItem = content?.querySelector<HTMLElement>(
+      '[data-testid="vxe-context-action-edit"]',
+    );
+    const moveItem = content?.querySelector<HTMLElement>(
+      '[data-testid="vxe-context-action-move"]',
+    );
+    const deleteItem = content?.querySelector<HTMLElement>(
+      '[data-testid="vxe-context-action-delete"]',
+    );
+    expect(editItem?.textContent).toContain('Edit Alpha');
+    expect(editItem?.querySelector('[data-testid="ctx-icon"]')).not.toBeNull();
+    // Sibling without icon preserves alignment spacer when menu icons are ON
+    expect(moveItem?.querySelector('span[aria-hidden="true"]')).not.toBeNull();
+    expect(deleteItem?.dataset.variant).toBe('destructive');
+
+    // Turning menu icons OFF hides all icons inside the opened context menu too
+    setActionMenuIcons(false);
+    await nextTick();
+    expect(editItem?.querySelector('[data-testid="ctx-icon"]')).toBeNull();
+    expect(moveItem?.querySelector('span[aria-hidden="true"]')).toBeNull();
+
+    editItem?.click();
+    await flushPromises();
+    expect(onEdit).toHaveBeenCalledWith('row-1');
+
+    // Second right-click while already open remounts menu cleanly at new coordinates
+    bodyCell.element.dispatchEvent(
+      new MouseEvent('contextmenu', {
+        bubbles: true,
+        cancelable: true,
+        clientX: 320,
+        clientY: 210,
+      }),
+    );
+    await flushPromises();
+    await nextTick();
+
+    const updatedAnchor = document.body.querySelector<HTMLElement>(
+      '[data-testid="vxe-context-menu-anchor"]',
+    );
+    expect(updatedAnchor?.getAttribute('style')).toContain('left: 320px');
+    expect(updatedAnchor?.getAttribute('style')).toContain('top: 210px');
+    expect(updatedAnchor?.dataset.menuKey).toBe('2');
+
+    // Re-open via right-click and verify table scroll closes the menu cleanly
+    const ctxEvent2 = new MouseEvent('contextmenu', {
+      bubbles: true,
+      cancelable: true,
+      clientX: 200,
+      clientY: 120,
+    });
+    bodyCell.element.dispatchEvent(ctxEvent2);
+    await flushPromises();
+    await nextTick();
+    expect(
+      document.body.querySelector('[data-testid="vxe-context-menu-content"]'),
+    ).not.toBeNull();
+
+    const vxeGridComp = wrapper.findComponent({ name: 'VxeGrid' });
+    vxeGridComp.vm.$emit('scroll', { scrollLeft: 0, scrollTop: 48 });
+    await flushPromises();
+    await nextTick();
+    expect(
+      document.body.querySelector('[data-testid="vxe-context-menu-content"]'),
+    ).toBeNull();
+
+    // Switching to empty state while open closes menu & prevents ghost reopen
+    bodyCell.element.dispatchEvent(
+      new MouseEvent('contextmenu', {
+        bubbles: true,
+        cancelable: true,
+        clientX: 200,
+        clientY: 120,
+      }),
+    );
+    await flushPromises();
+    await nextTick();
+    expect(
+      document.body.querySelector('[data-testid="vxe-context-menu-content"]'),
+    ).not.toBeNull();
+
+    sourceRows.value = [];
+    await tableState.loadPage();
+    await flushPromises();
+    await nextTick();
+    expect(wrapper.find('[data-testid="vxe-grid-empty"]').exists()).toBe(true);
+    expect(
+      document.body.querySelector('[data-testid="vxe-context-menu-content"]'),
+    ).toBeNull();
+
+    sourceRows.value = [{ id: 'row-2', name: 'Beta' }];
+    await tableState.loadPage();
+    await flushPromises();
+    await nextTick();
+    expect(
+      document.body.querySelector('[data-testid="vxe-context-menu-content"]'),
+    ).toBeNull();
+
+    setActionMenuIcons(true);
+    wrapper.unmount();
+    document.body.innerHTML = '';
+  });
+
+  it('toggles global action menu icons from OperonVxeToolbar columns popover', async () => {
+    setActionMenuIcons(true);
+    const { showMenuIcons } = useActionMenuIcons();
+    const wrapper = mount(OperonVxeToolbar, {
+      attachTo: document.body,
+      props: {
+        bulkActions: [
+          {
+            id: 'primary',
+            items: [
+              {
+                icon: { template: '<svg data-testid="bulk-edit" />' },
+                id: 'edit',
+                label: 'Edit',
+              },
+            ],
+          },
+        ],
+        columns: [{ field: 'name', fixed: null, title: 'Name', visible: true }],
+        onClearSelection: vi.fn(),
+        selectedCount: 2,
+      },
+    });
+
+    await wrapper.find('[data-testid="vxe-bulk-trigger"]').trigger('click');
+    await flushPromises();
+    await nextTick();
+
+    expect(
+      document.body.querySelector('[data-testid="vxe-bulk-clear"] svg'),
+    ).not.toBeNull();
+    expect(
+      document.body.querySelector('[data-testid="vxe-bulk-edit"] [data-testid="bulk-edit"]'),
+    ).not.toBeNull();
+
+    // Toggle global menu icons OFF via Columns popover
+    await wrapper
+      .find('[data-testid="vxe-toolbar-columns"]')
+      .trigger('click');
+    await flushPromises();
+
+    const toggleEl = document.body.querySelector<HTMLElement>(
+      '[data-testid="vxe-menu-icons-toggle"]',
+    );
+    expect(toggleEl).not.toBeNull();
+    toggleEl?.click();
+    await nextTick();
+
+    expect(showMenuIcons.value).toBe(false);
+
+    // Re-open bulk menu and verify both bulk item icons and clear icon are hidden
+    await wrapper.find('[data-testid="vxe-bulk-trigger"]').trigger('click');
+    await flushPromises();
+    await nextTick();
+
+    expect(
+      document.body.querySelector('[data-testid="vxe-bulk-clear"] svg'),
+    ).toBeNull();
+    expect(
+      document.body.querySelector('[data-testid="vxe-bulk-edit"] [data-testid="bulk-edit"]'),
+    ).toBeNull();
+
+    setActionMenuIcons(true);
+    wrapper.unmount();
+    document.body.innerHTML = '';
+  });
+
+  it('shows bulk actions with selection header & clear action when right-clicking a selected row, and row actions on unselected rows', async () => {
+    setActionMenuIcons(true);
+    const onBulkRun = vi.fn();
+    const onSingleEdit = vi.fn();
+    const IconStub = { template: '<svg data-testid="bulk-ctx-icon" />' };
+    let tableState!: ReturnType<
+      typeof useOperonVxeTable<{ id: string; name: string }>
+    >;
+
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          const gridRef = ref(null);
+          tableState = useOperonVxeTable<{ id: string; name: string }>({
+            autoFetch: false,
+            bulkActions: ({ selectedRows }) => [
+              {
+                id: 'bulk-ops',
+                items: [
+                  {
+                    icon: IconStub,
+                    id: 'bulk-run',
+                    label: `Run ${selectedRows.length} selected`,
+                    onSelect: () => onBulkRun(selectedRows.map((r) => r.id)),
+                  },
+                ],
+              },
+            ],
+            columns: [{ field: 'name', title: 'Name' }],
+            createGridOptions: ({ data }) => ({
+              columns: [{ field: 'name', title: 'Name' }],
+              data,
+              rowConfig: { keyField: 'id' },
+            }),
+            defaultContextMenu: true,
+            fetchPage: async () => ({
+              items: [
+                { id: 'row-1', name: 'Alpha' },
+                { id: 'row-2', name: 'Beta' },
+                { id: 'row-3', name: 'Gamma' },
+              ],
+              total: 3,
+            }),
+            gridRef,
+            resolveRowActions: ({ row }) => [
+              {
+                id: 'row-ops',
+                items: [
+                  {
+                    icon: IconStub,
+                    id: 'edit',
+                    label: `Edit ${row.name}`,
+                    onSelect: () => onSingleEdit(row.id),
+                  },
+                ],
+              },
+            ],
+          });
+          return () =>
+            h(OperonVxeGrid, {
+              onCheckboxChange: tableState.onCheckboxChange,
+              options: tableState.gridOptions.value as never,
+              ref: gridRef,
+            });
+        },
+      }),
+      {
+        attachTo: document.body,
+        global: {
+          plugins: [{ install: (testApp) => setupOperonVxeTable(testApp) }],
+        },
+      },
+    );
+
+    await tableState.loadPage();
+    await flushPromises();
+    await nextTick();
+
+    // Select row-1 & row-2, leave row-3 unselected
+    tableState.selectedRows.value = [
+      { id: 'row-1', name: 'Alpha' },
+      { id: 'row-2', name: 'Beta' },
+    ];
+    await nextTick();
+
+    const bodyRows = wrapper.findAll('tr.vxe-body--row');
+    expect(bodyRows.length).toBeGreaterThanOrEqual(3);
+
+    // 1. Right-click selected row-1 -> opens bulk context menu with header + clear-selection
+    const selectedCell = bodyRows[0]?.find('td');
+    selectedCell?.element.dispatchEvent(
+      new MouseEvent('contextmenu', {
+        bubbles: true,
+        cancelable: true,
+        clientX: 180,
+        clientY: 110,
+      }),
+    );
+    await flushPromises();
+    await nextTick();
+
+    expect(
+      document.body.querySelector('[data-testid="vxe-context-menu-header"]')
+        ?.textContent,
+    ).toContain('2 selected');
+    const bulkRunItem = document.body.querySelector<HTMLElement>(
+      '[data-testid="vxe-context-action-bulk-run"]',
+    );
+    expect(bulkRunItem?.textContent).toContain('Run 2 selected');
+    bulkRunItem?.click();
+    await flushPromises();
+    expect(onBulkRun).toHaveBeenCalledWith(['row-1', 'row-2']);
+
+    // 2. Right-click unselected row-3 -> shows row-3 single actions without selection header
+    const unselectedCell = bodyRows[2]?.find('td');
+    unselectedCell?.element.dispatchEvent(
+      new MouseEvent('contextmenu', {
+        bubbles: true,
+        cancelable: true,
+        clientX: 220,
+        clientY: 160,
+      }),
+    );
+    await flushPromises();
+    await nextTick();
+
+    expect(
+      document.body.querySelector('[data-testid="vxe-context-menu-header"]'),
+    ).toBeNull();
+    const editItem = document.body.querySelector<HTMLElement>(
+      '[data-testid="vxe-context-action-edit"]',
+    );
+    expect(editItem?.textContent).toContain('Edit Gamma');
+    editItem?.click();
+    await flushPromises();
+    expect(onSingleEdit).toHaveBeenCalledWith('row-3');
+
+    // 3. Re-open on selected row-2 and click Clear selection -> clears selectedRows
+    bodyRows[1]?.find('td').element.dispatchEvent(
+      new MouseEvent('contextmenu', {
+        bubbles: true,
+        cancelable: true,
+        clientX: 190,
+        clientY: 130,
+      }),
+    );
+    await flushPromises();
+    await nextTick();
+
+    const clearItem = document.body.querySelector<HTMLElement>(
+      '[data-testid="vxe-context-action-clear-selection"]',
+    );
+    expect(clearItem).not.toBeNull();
+    clearItem?.click();
+    await flushPromises();
+    expect(tableState.selectedRows.value).toHaveLength(0);
+
+    // 4. Closing during the nextTick remount window must not re-open a stale context menu
+    unselectedCell?.element.dispatchEvent(
+      new MouseEvent('contextmenu', {
+        bubbles: true,
+        cancelable: true,
+        clientX: 200,
+        clientY: 140,
+      }),
+    );
+    const contextMenuCmp = wrapper.findComponent({
+      name: 'OperonVxeContextMenu',
+    });
+    (contextMenuCmp.vm as { close: () => void }).close();
+    await flushPromises();
+    await nextTick();
+    expect(
+      document.body.querySelector('[data-testid="vxe-context-menu-content"]'),
+    ).toBeNull();
+
+    setActionMenuIcons(true);
+    wrapper.unmount();
+    document.body.innerHTML = '';
+  });
+
+  it('keeps #footer pinned inside grid surface across infiniteScroll and empty states', async () => {
+    const sourceRows = ref([{ id: 'r1', name: 'Alpha' }]);
+    let tableState!: ReturnType<typeof useOperonVxeTable>;
+
+    const Host = defineComponent({
+      setup() {
+        const gridRef = ref<null | OperonVxeGridExpose>(null);
+        tableState = useOperonVxeTable({
+          columns: [{ field: 'name', title: 'Name' }],
+          createGridOptions: (ctx) => ({
+            columns: [{ field: 'name', title: 'Name' }],
+            data: ctx.data,
+            height: '100%',
+            loading: ctx.loading,
+          }),
+          defaultInfiniteScroll: true,
+          defaultPageSize: 1,
+          fetchPage: createClientVxeFetcher({
+            getSource: () => sourceRows.value,
+          }),
+          gridRef,
+          rowKey: 'id',
+        });
+        return { gridRef, tableState };
+      },
+      render() {
+        return h(
+          OperonVxeGrid,
+          {
+            options: this.tableState.gridOptions.value,
+            ref: 'gridRef',
+          },
+          {
+            empty: () => h('div', 'Empty box'),
+            footer: () =>
+              h(
+                'div',
+                { 'data-testid': 'custom-status-footer' },
+                `${this.tableState.loadedCount.value}/${this.tableState.totalRows.value}|${String(this.tableState.loadingMore.value)}`,
+              ),
+          },
+        );
+      },
+    });
+
+    const wrapper = mount(Host);
+    await flushPromises();
+    await nextTick();
+
+    const surface = wrapper.find('.operon-vxe-grid--surface');
+    expect(surface.exists()).toBe(true);
+    expect(surface.classes()).toContain('flex-1');
+    expect(
+      surface.find('[data-testid="vxe-grid-footer"]').exists(),
+    ).toBe(true);
+    expect(
+      wrapper.find('[data-testid="custom-status-footer"]').text(),
+    ).toBe('1/1|false');
+
+    sourceRows.value = [];
+    await tableState.loadPage();
+    await flushPromises();
+    await nextTick();
+
+    expect(
+      wrapper.find('[data-testid="vxe-grid-empty"]').exists(),
+    ).toBe(true);
+    expect(wrapper.find('.operon-vxe-grid--surface').classes()).not.toContain(
+      'flex-1',
+    );
+    expect(
+      wrapper.find('[data-testid="custom-status-footer"]').text(),
+    ).toBe('0/0|false');
+
+    wrapper.unmount();
+  });
+
+  it('renders OperonVxeFooterMetrics cleanly and emits preset filter clicks', async () => {
+    const selectedFilters = ref<Record<string, string[]>>({});
+    const wrapper = mount(OperonVxeFooterMetrics, {
+      props: {
+        items: [
+          { key: 'all', label: 'All', value: 25 },
+          {
+            columnId: 'status',
+            filterValue: 'running',
+            key: 'running',
+            label: 'Running',
+            value: 3,
+          },
+        ],
+        loaded: 10,
+        selectedFilters: selectedFilters.value,
+        total: 25,
+      },
+    });
+
+    expect(wrapper.find('[data-testid="footer-rows-ratio"]').text()).toBe(
+      '10 / 25',
+    );
+    expect(
+      wrapper.find('[data-testid="metric-footer-all"]').classes(),
+    ).not.toContain('bg-primary/15');
+
+    await wrapper.find('[data-testid="metric-footer-running"]').trigger('click');
+    expect(wrapper.emitted('applyPreset')).toEqual([['status', 'running']]);
+
+    await wrapper.setProps({ loaded: 25, selectedFilters: { status: ['running'] }, total: 3 });
+    expect(wrapper.find('[data-testid="footer-rows-ratio"]').text()).toBe(
+      '3 / 25',
+    );
+    expect(
+      wrapper.find('[data-testid="metric-footer-running"]').classes(),
+    ).toContain('bg-primary/15');
+
+    wrapper.unmount();
   });
 });

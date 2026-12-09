@@ -9,6 +9,8 @@ import type {
   DriverSchemaField,
 } from '../../api/browsers';
 
+import { Dices } from '@lucide/vue';
+
 import { $t } from '../../locales';
 
 export const VIEWPORT_PRESET_SPECS: Array<{
@@ -27,6 +29,47 @@ export const VIEWPORT_PRESET_SPECS: Array<{
   { dpr: '2', h: 1117, label: '1728 × 1117 (MacBook Pro 16")', w: 1728 },
   { dpr: '2', h: 1600, label: '2560 × 1600 (Retina 16")', w: 2560 },
 ];
+
+const APPLE_VIEWPORTS = new Set([
+  '1440x900',
+  '1512x982',
+  '1728x1117',
+  '2560x1600',
+]);
+const NON_APPLE_VIEWPORTS = new Set([
+  '1366x768',
+  '1536x864',
+  '1600x900',
+  '1920x1080',
+  '2560x1440',
+]);
+
+export function hasFingerprintHardwareMismatch(
+  form: Record<string, any>,
+): boolean {
+  const os = String(form.fp__osPlatform || '__auto__');
+  if (os === '__auto__') return false;
+  const dpr = String(form.fp__devicePixelRatio || '__auto__');
+  const vp = String(form.viewportPreset || '__auto__');
+  if (os === 'macos') {
+    if (dpr !== '__auto__' && dpr !== '2') return true;
+    return NON_APPLE_VIEWPORTS.has(vp);
+  }
+  if (os === 'windows' || os === 'linux') {
+    if (dpr === '2') return true;
+    return APPLE_VIEWPORTS.has(vp);
+  }
+  return false;
+}
+
+export function hasManualLocaleOrTimezone(form: Record<string, any>): boolean {
+  const tz = String(form.timezone ?? '').trim();
+  const lang = String(form.fp__lang ?? '').trim();
+  const acceptLang = String(form.fp__acceptLang ?? '').trim();
+  return Boolean(
+    (tz && tz !== '__auto__') || (lang && lang !== '__auto__') || acceptLang,
+  );
+}
 
 export function resolveViewportPresetValue(
   width?: null | number | string,
@@ -69,6 +112,26 @@ export function getTimezoneOptions(): SchemaSelectOption[] {
     { label: 'Europe/Berlin (CET)', value: 'Europe/Berlin' },
     { label: 'Europe/Paris (CET)', value: 'Europe/Paris' },
     { label: 'Australia/Sydney (AEST)', value: 'Australia/Sydney' },
+  ];
+}
+
+const STATIC_LANGUAGE_OPTIONS: readonly SchemaSelectOption[] = [
+  { label: 'English (US) \u00b7 en-US', value: 'en-US' },
+  { label: 'English (UK) \u00b7 en-GB', value: 'en-GB' },
+  { label: 'Ti\u1ebfng Vi\u1ec7t \u00b7 vi-VN', value: 'vi-VN' },
+  { label: '\u65e5\u672c\u8a9e \u00b7 ja-JP', value: 'ja-JP' },
+  { label: '\ud55c\uad6d\uc5b4 \u00b7 ko-KR', value: 'ko-KR' },
+  { label: 'Deutsch \u00b7 de-DE', value: 'de-DE' },
+  { label: 'Fran\u00e7ais \u00b7 fr-FR', value: 'fr-FR' },
+  { label: 'Espa\u00f1ol \u00b7 es-ES', value: 'es-ES' },
+  { label: 'Portugu\u00eas (BR) \u00b7 pt-BR', value: 'pt-BR' },
+  { label: '\u4e2d\u6587 (\u7b80\u4f53) \u00b7 zh-CN', value: 'zh-CN' },
+];
+
+export function getLanguageOptions(): SchemaSelectOption[] {
+  return [
+    { label: $t('browsers.lang_auto'), value: '__auto__' },
+    ...STATIC_LANGUAGE_OPTIONS,
   ];
 }
 
@@ -117,6 +180,72 @@ const LOCALE_DEFAULTS: Record<
     timezone: 'Asia/Shanghai',
   },
 };
+
+const COUNTRY_TO_LOCALE: Record<string, string> = {
+  AU: 'en-US',
+  BR: 'pt-BR',
+  CA: 'en-US',
+  CN: 'zh-CN',
+  DE: 'de-DE',
+  ES: 'es-ES',
+  FR: 'fr-FR',
+  GB: 'en-GB',
+  HK: 'zh-CN',
+  JP: 'ja-JP',
+  KR: 'ko-KR',
+  SG: 'en-US',
+  TW: 'zh-CN',
+  UK: 'en-GB',
+  US: 'en-US',
+  VN: 'vi-VN',
+};
+
+const COUNTRY_TIMEZONES: Record<string, string> = {
+  AU: 'Australia/Sydney',
+  SG: 'Asia/Singapore',
+};
+
+export function resolveProxyCountryPreset(
+  country?: null | string,
+): null | { acceptLang: string; lang: string; timezone: string } {
+  const code = String(country ?? '')
+    .trim()
+    .toUpperCase();
+  if (!code) return null;
+  const lang = COUNTRY_TO_LOCALE[code];
+  if (!lang) return null;
+  const defaults = LOCALE_DEFAULTS[lang];
+  if (!defaults) return null;
+  return {
+    acceptLang: defaults.acceptLang,
+    lang,
+    timezone: COUNTRY_TIMEZONES[code] ?? defaults.timezone,
+  };
+}
+
+const FINGERPRINT_FIELD_ORDER: Record<string, number> = {
+  fp__brand: 30,
+  fp__deviceMemoryGb: 90,
+  fp__devicePixelRatio: 60,
+  fp__disableSpoofing: 100,
+  fp__hardwareConcurrency: 40,
+  fp__osPlatform: 10,
+  fp__osVersion: 20,
+  fp__screenHeight: 72,
+  fp__screenWidth: 70,
+  fp__seed: 80,
+  viewportPreset: 50,
+};
+
+export function sortFingerprintSchemaFields(
+  fields: SchemaFieldDef[],
+): SchemaFieldDef[] {
+  return [...fields].sort((a, b) => {
+    const orderA = FINGERPRINT_FIELD_ORDER[a.name] ?? 200;
+    const orderB = FINGERPRINT_FIELD_ORDER[b.name] ?? 200;
+    return orderA - orderB;
+  });
+}
 
 export const FALLBACK_DRIVER_SCHEMA: DriverCapabilitySchema = {
   engine: 'chromium',
@@ -211,14 +340,7 @@ export const FALLBACK_DRIVER_SCHEMA: DriverCapabilitySchema = {
       group: 'locale',
       key: 'lang',
       label: 'Language',
-      options: [
-        { label: 'English (US) · en-US', value: 'en-US' },
-        { label: 'English (UK) · en-GB', value: 'en-GB' },
-        { label: 'Tiếng Việt · vi-VN', value: 'vi-VN' },
-        { label: '日本語 · ja-JP', value: 'ja-JP' },
-        { label: '한국어 · ko-KR', value: 'ko-KR' },
-        { label: 'Deutsch · de-DE', value: 'de-DE' },
-      ],
+      options: STATIC_LANGUAGE_OPTIONS.slice(0, 6),
       readOnly: false,
       storage: 'typed',
       widget: 'select',
@@ -304,7 +426,7 @@ export const FALLBACK_DRIVER_SCHEMA: DriverCapabilitySchema = {
       widget: 'number',
     },
     {
-      description: 'Auto-derived (8/16/32 GB) from seed',
+      description: 'Auto (8–32 GB)',
       group: 'advanced',
       key: 'deviceMemoryGb',
       label: 'Memory (GB)',
@@ -316,22 +438,68 @@ export const FALLBACK_DRIVER_SCHEMA: DriverCapabilitySchema = {
   versionFamily: 'lts-144-148',
 };
 
-const FIELD_DOM_IDS: Record<string, string> = {
-  acceptLang: 'browser-accept-lang',
-  lang: 'browser-lang',
-  osVersion: 'browser-os-version',
-  screenHeight: 'browser-res-h',
-  screenWidth: 'browser-res-w',
-  seed: 'browser-seed',
-};
+interface DriverFieldUiDescriptor {
+  allowAuto?: boolean;
+  allowCustom?: boolean;
+  domId?: string;
+  fullWidth?: boolean;
+  helpKey?: string;
+  labelKey?: string;
+}
 
-const ALLOW_CUSTOM_KEYS = new Set([
-  'acceptLang',
-  'gpuRenderer',
-  'gpuVendor',
-  'lang',
-  'osVersion',
-]);
+const FIELD_UI_CONFIG: Record<string, DriverFieldUiDescriptor> = {
+  acceptLang: {
+    allowCustom: true,
+    domId: 'browser-accept-lang',
+    fullWidth: true,
+    helpKey: 'browsers.field_accept_lang_help',
+    labelKey: 'browsers.field_accept_lang',
+  },
+  brand: { allowAuto: true, labelKey: 'browsers.field_brand' },
+  deviceMemoryGb: {
+    helpKey: 'browsers.field_ram_help',
+    labelKey: 'browsers.field_ram',
+  },
+  devicePixelRatio: {
+    allowAuto: true,
+    helpKey: 'browsers.field_dpr_help',
+    labelKey: 'browsers.field_dpr',
+  },
+  disableSpoofing: {
+    fullWidth: true,
+    helpKey: 'browsers.field_disable_spoofing_help',
+    labelKey: 'browsers.field_disable_spoofing',
+  },
+  gpuRenderer: { allowCustom: true },
+  gpuVendor: { allowCustom: true },
+  hardwareConcurrency: { allowAuto: true, labelKey: 'browsers.field_cores' },
+  lang: {
+    allowAuto: true,
+    allowCustom: true,
+    domId: 'browser-lang',
+    fullWidth: true,
+    helpKey: 'browsers.field_lang_help',
+    labelKey: 'browsers.field_lang',
+  },
+  osPlatform: { allowAuto: true, labelKey: 'browsers.field_os' },
+  osVersion: {
+    allowAuto: true,
+    allowCustom: true,
+    domId: 'browser-os-version',
+    labelKey: 'browsers.field_os_version',
+  },
+  screenHeight: { domId: 'browser-res-h', labelKey: 'browsers.field_screen_height' },
+  screenWidth: { domId: 'browser-res-w', labelKey: 'browsers.field_screen_width' },
+  seed: {
+    domId: 'browser-seed',
+    helpKey: 'browsers.field_seed_help',
+    labelKey: 'browsers.field_seed',
+  },
+  webrtcMode: {
+    helpKey: 'browsers.field_webrtc_help',
+    labelKey: 'browsers.field_webrtc',
+  },
+};
 
 export function toDriverFieldFormName(field: DriverSchemaField): string {
   return field.storage === 'custom_param'
@@ -345,73 +513,38 @@ function resolveFieldTestId(field: DriverSchemaField): string {
   return `fp-${field.key}`;
 }
 
-function resolveFieldLabel(field: DriverSchemaField): string {
-  switch (field.key) {
-    case 'acceptLang': {
-      return $t('browsers.field_accept_lang');
-    }
-    case 'brand': {
-      return $t('browsers.field_brand');
-    }
-    case 'deviceMemoryGb': {
-      return $t('browsers.field_ram');
-    }
-    case 'devicePixelRatio': {
-      return $t('browsers.field_dpr');
-    }
-    case 'disableSpoofing': {
-      return $t('browsers.field_disable_spoofing');
-    }
-    case 'hardwareConcurrency': {
-      return $t('browsers.field_cores');
-    }
-    case 'lang': {
-      return $t('browsers.field_lang');
-    }
-    case 'osPlatform': {
-      return $t('browsers.field_os');
-    }
-    case 'osVersion': {
-      return $t('browsers.field_os_version');
-    }
-    case 'seed': {
-      return $t('browsers.field_seed');
-    }
-    case 'webrtcMode': {
-      return $t('browsers.field_webrtc');
-    }
-    default: {
-      return field.label;
-    }
-  }
+const SPOOF_LABEL_KEYS: Record<string, string> = {
+  audio: 'browsers.spoof_audio',
+  canvas: 'browsers.spoof_canvas',
+  clientrects: 'browsers.spoof_clientrects',
+  font: 'browsers.spoof_font',
+  gpu: 'browsers.spoof_gpu',
+};
+
+export function resolveSpoofTargetLabel(target: string): string {
+  const key = SPOOF_LABEL_KEYS[target];
+  return key ? $t(key) : target;
 }
 
 function filterOsVersionOptions(
   options: SchemaSelectOption[],
   osPlatform: string,
 ): SchemaSelectOption[] {
+  if (!osPlatform || osPlatform === '__auto__') return options;
   const token = osPlatform === 'macos' ? 'macos' : osPlatform;
   const filtered = options.filter((o) => o.label.toLowerCase().includes(token));
   return filtered.length > 0 ? filtered : options;
 }
 
-const FIELD_HELP_KEYS: Record<string, string> = {
-  acceptLang: 'browsers.field_accept_lang_help',
-  brand: 'browsers.field_brand_help',
-  deviceMemoryGb: 'browsers.field_ram_help',
-  devicePixelRatio: 'browsers.field_dpr_help',
-  disableSpoofing: 'browsers.field_disable_spoofing_help',
-  lang: 'browsers.field_lang_help',
-  osVersion: 'browsers.field_os_version_help',
-  seed: 'browsers.field_seed_help',
-  webrtcMode: 'browsers.field_webrtc_help',
-};
-
-function resolveFieldHelp(field: DriverSchemaField): string | undefined {
-  if (field.deprecated) return field.deprecated;
-  const key = FIELD_HELP_KEYS[field.key];
-  if (key) return $t(key);
-  return field.description || undefined;
+function withAutoOption(
+  key: string,
+  options: SchemaSelectOption[],
+): SchemaSelectOption[] {
+  if (!FIELD_UI_CONFIG[key]?.allowAuto) return options;
+  if (options.some((o) => o.value === '__auto__')) return options;
+  const autoLabel =
+    key === 'lang' ? $t('browsers.lang_auto') : $t('browsers.detail_auto');
+  return [{ label: autoLabel, value: '__auto__' }, ...options];
 }
 
 export function mapDriverFieldToSchemaDef(
@@ -420,18 +553,20 @@ export function mapDriverFieldToSchemaDef(
     visibleWhen?: (ctx: SchemaFieldContext) => boolean;
   },
 ): SchemaFieldDef {
+  const ui = FIELD_UI_CONFIG[field.key];
   const formName = toDriverFieldFormName(field);
   const id =
-    FIELD_DOM_IDS[field.key] ??
+    ui?.domId ??
     (field.storage === 'custom_param'
       ? `browser-custom-${field.key}`
       : `browser-fp-${field.key}`);
   const testId = resolveFieldTestId(field);
-  const help = resolveFieldHelp(field);
+  const label = ui?.labelKey ? $t(ui.labelKey) : field.label;
+  const help =
+    field.deprecated ||
+    (ui?.helpKey ? $t(ui.helpKey) : field.description || undefined);
 
   if (field.widget === 'readonly') {
-    const badgeHelp =
-      [help, field.cliFlag].filter(Boolean).join(' · ') || undefined;
     return {
       colSpan: 1,
       component: 'BadgeValue',
@@ -440,11 +575,11 @@ export function mapDriverFieldToSchemaDef(
         const current = ctx.form[formName];
         return current
           ? `${current} GB`
-          : field.description || $t('browsers.field_ram_auto_hint');
+          : $t('browsers.field_ram_auto_hint');
       },
-      help: badgeHelp,
+      help,
       id,
-      label: resolveFieldLabel(field),
+      label,
       name: formName,
       readOnly: true,
       testId,
@@ -457,34 +592,38 @@ export function mapDriverFieldToSchemaDef(
   if (field.widget === 'select') {
     component = 'Select';
     const baseOpts = field.options ?? [];
+    const allowAuto = Boolean(ui?.allowAuto);
     if (field.key === 'osVersion') {
       componentProps = (ctx) => ({
         allowCustom: true,
-        options: filterOsVersionOptions(
-          baseOpts,
-          String(ctx.form.fp__osPlatform || 'windows'),
+        nullableSentinel: '__auto__',
+        options: withAutoOption(
+          field.key,
+          filterOsVersionOptions(
+            baseOpts,
+            String(ctx.form.fp__osPlatform || '__auto__'),
+          ),
         ),
       });
-    } else if (field.key === 'lang') {
-      componentProps = {
-        allowCustom: true,
-        nullableSentinel: '__auto__',
-        options: [
-          { label: $t('browsers.lang_auto'), value: '__auto__' },
-          ...baseOpts,
-        ],
-      };
     } else {
       componentProps = {
-        allowCustom: ALLOW_CUSTOM_KEYS.has(field.key),
-        options: baseOpts,
+        allowCustom: Boolean(ui?.allowCustom),
+        nullableSentinel: allowAuto ? '__auto__' : undefined,
+        options: withAutoOption(field.key, baseOpts),
       };
     }
   } else if (field.widget === 'multi_toggle') {
     component = 'ToggleGroup';
+    const mappedOptions = (field.options ?? []).map((opt) => ({
+      ...opt,
+      label:
+        field.key === 'disableSpoofing'
+          ? resolveSpoofTargetLabel(String(opt.value))
+          : opt.label,
+    }));
     componentProps = {
       multiple: true,
-      options: field.options ?? [],
+      options: mappedOptions,
       testId,
     };
   } else if (field.widget === 'number') {
@@ -496,7 +635,7 @@ export function mapDriverFieldToSchemaDef(
   const isFullWidth =
     field.widget === 'multi_toggle' ||
     field.storage === 'custom_param' ||
-    field.key === 'acceptLang';
+    Boolean(ui?.fullWidth);
 
   return {
     colSpan: isFullWidth ? 2 : 1,
@@ -505,12 +644,32 @@ export function mapDriverFieldToSchemaDef(
     defaultValue: field.defaultValue ?? undefined,
     help,
     id,
-    label: resolveFieldLabel(field),
+    inlineAction:
+      field.key === 'seed'
+        ? {
+            icon: Dices,
+            label: () => $t('browsers.randomize_seed'),
+            onClick: (_ctx, setValue) => {
+              setValue(Math.floor(100_000 + Math.random() * 9_000_000));
+            },
+            testId: 'fp-seed-randomize',
+          }
+        : undefined,
+    label,
     name: formName,
+    placeholder:
+      field.key === 'seed'
+        ? $t('browsers.field_seed_ph')
+        : field.key === 'screenWidth' || field.key === 'screenHeight'
+          ? $t('browsers.detail_auto')
+          : undefined,
     onValueChange: (val, { form, setFieldValue }) => {
       if (field.key === 'osPlatform') {
-        const os = String(val || 'windows');
-        if (os === 'macos') {
+        const os = String(val || '__auto__');
+        if (os === '__auto__') {
+          setFieldValue('fp__osVersion', '__auto__');
+          setFieldValue('fp__devicePixelRatio', '__auto__');
+        } else if (os === 'macos') {
           setFieldValue('fp__osVersion', '15.3.0');
           setFieldValue('fp__devicePixelRatio', '2');
           if (form.viewportPreset === '1920x1080') {

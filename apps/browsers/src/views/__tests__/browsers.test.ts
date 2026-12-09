@@ -13,10 +13,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import BatchCreateDialog from '../../components/browsers/batch-create-dialog.vue';
 import {
+  createBrowserBulkActionGroups,
+  createBrowserSingleActionGroups,
+} from '../../components/browsers/browser-actions';
+import {
   createBrowserFacetExtractors,
   createBrowserFilterFields,
+  extractProxyFacets,
   formatActivityDisplay,
+  isProfileProxied,
+  resolveProfileProxyLabel,
 } from '../../components/browsers/columns';
+import { parseDriverFailureMessage } from '../../composables/use-browser-actions';
 import { useBrowsersStore } from '../../stores/browsers';
 import BrowsersView from '../browsers.vue';
 
@@ -113,6 +121,9 @@ describe('browsers view with shared DataTable', () => {
       if (endpoint?.startsWith('/api/v1/browsers/activity')) {
         return { items: [], total: 0 };
       }
+      if (endpoint?.startsWith('/api/v1/proxies')) {
+        return [];
+      }
       return sampleBrowsers;
     });
   });
@@ -159,7 +170,8 @@ describe('browsers view with shared DataTable', () => {
     expect(host.textContent).toContain('browsers.activity_browsing');
     expect(host.textContent).toContain('socks5://***@127.0.0.1:1080');
     expect(host.textContent).not.toContain('user:secret');
-    expect(host.textContent).toContain('Rows per page');
+    expect(host.querySelector('[data-testid="vxe-grid-footer"]')).not.toBeNull();
+    expect(host.textContent).not.toContain('Rows per page');
 
     expect(formatActivityDisplay(sampleBrowsers[0] as any)).toEqual({
       label: '',
@@ -190,6 +202,29 @@ describe('browsers view with shared DataTable', () => {
     expect(host.textContent).toContain('browsers.cmd_tab_profiles');
     expect(host.textContent).toContain('browsers.drivers_btn');
     expect(document.body.textContent).not.toContain('browsers.cmd_sse_stream');
+
+    // VS-Code style compact footer status bar hosts clickable preset metrics inside the grid surface
+    const gridFooter = host.querySelector('[data-testid="vxe-grid-footer"]');
+    expect(gridFooter).not.toBeNull();
+    const runningMetricBtn = host.querySelector<HTMLButtonElement>(
+      '[data-testid="metric-footer-running"]',
+    );
+    expect(runningMetricBtn).not.toBeNull();
+    runningMetricBtn?.click();
+    await Promise.resolve();
+    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    await nextTick();
+
+    expect(host.querySelector('tbody')?.querySelectorAll('tr').length).toBe(1);
+    expect(runningMetricBtn?.getAttribute('aria-pressed')).toBe('true');
+
+    runningMetricBtn?.click();
+    await Promise.resolve();
+    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    await nextTick();
+    expect(host.querySelector('tbody')?.querySelectorAll('tr').length).toBe(2);
 
     const auxHost = document.createElement('div');
     document.body.append(auxHost);
@@ -226,12 +261,21 @@ describe('browsers view with shared DataTable', () => {
       expect(profileLink).toBeDefined();
     });
 
-    const tileBtn = host.querySelector<HTMLButtonElement>(
-      '[data-testid="tile-windows-btn"]',
+    const gridTrigger = host.querySelector<HTMLButtonElement>(
+      '[data-testid="grid-teleport-trigger"]',
     );
-    expect(tileBtn).not.toBeNull();
-    expect(tileBtn?.disabled).toBe(false);
-    tileBtn?.click();
+    expect(gridTrigger).not.toBeNull();
+    expect(gridTrigger?.disabled).toBe(false);
+    gridTrigger?.click();
+    await nextTick();
+    const previewTileBtn = document.body.querySelector<HTMLButtonElement>(
+      '[data-testid="grid-teleport-preview-btn"]',
+    );
+    expect(previewTileBtn).not.toBeNull();
+    await vi.waitFor(() => {
+      expect(previewTileBtn?.disabled).toBe(false);
+    });
+    previewTileBtn?.click();
     await nextTick();
     await vi.waitFor(() => {
       expect(mockFetch).toHaveBeenCalledWith(
@@ -239,32 +283,29 @@ describe('browsers view with shared DataTable', () => {
         expect.objectContaining({ method: 'POST' }),
       );
     });
+    gridTrigger?.click();
+    await nextTick();
 
     profileLink?.click();
     await nextTick();
     await nextTick();
 
+    // Clicking profile row opens unified editable SchemaSheet directly (no redundant view mode)
     const sheet = document.body.querySelector('[role="dialog"]');
-    expect(sheet?.textContent).toContain('common.edit');
-    expect(sheet?.innerHTML).toContain('px-6 py-5');
+    expect(sheet?.innerHTML).toContain('px-5 py-4');
     expect(sheet?.querySelector('[aria-label="common.close"]')).not.toBeNull();
     expect(
       sheet?.querySelector('[title="browsers.detail_copy_id"]'),
     ).not.toBeNull();
-
-    // Edit opens responsive Sheet instead of centered Dialog
-    const editBtn = [
-      ...document.body.querySelectorAll<HTMLButtonElement>(
-        '[role="dialog"] button',
-      ),
-    ].find((btn) => btn.textContent?.includes('common.edit'));
-    editBtn?.click();
-    await nextTick();
-    await nextTick();
-
-    const editSheet = document.body.querySelector('[role="dialog"]');
-    expect(editSheet?.textContent).toContain('browsers.form_edit_title');
-    expect(editSheet?.innerHTML).toContain('px-5 py-4');
+    expect(
+      sheet?.querySelector('[data-testid="profile-sheet-more-btn"]'),
+    ).not.toBeNull();
+    expect(sheet?.querySelector<HTMLInputElement>('#browser-name')?.value).toBe(
+      'Marketing Profile',
+    );
+    expect(
+      sheet?.querySelector('form button[type="submit"]')?.textContent,
+    ).toContain('common.save');
 
     app.unmount();
     host.remove();
@@ -434,18 +475,36 @@ describe('browsers view with shared DataTable', () => {
     host.remove();
   });
 
-  it('submits expanded batch create fields including prefix, group, tags, driver, proxies, and startupUrls', async () => {
-    const submitted: any[] = [];
+  it('submits expanded batch create fields including prefix, group, tags, extensions, and startupUrls via store', async () => {
+    const savedCalls: Array<{
+      created: unknown[];
+      launchAfterCreate: boolean;
+    }> = [];
     const pinia = createPinia();
     const queryClient = new QueryClient();
     const open = ref(true);
     const host = document.createElement('div');
     document.body.append(host);
 
+    mockFetch.mockImplementation(async (path: string, init?: RequestInit) => {
+      if (path === '/api/v1/browsers/batch' && init?.method === 'POST') {
+        return {
+          count: 10,
+          created: [{ id: 'prf_batch_1', name: 'Shopee 1' }],
+          success: true,
+        };
+      }
+      if (path.includes('/drivers')) {
+        return { activeVersion: '148.0.7778.215', releases: [], schemas: {} };
+      }
+      return [];
+    });
+
     const app = createApp({
       render: () =>
         h(BatchCreateDialog, {
-          onSubmit: (payload: any) => submitted.push(payload),
+          onSaved: (created: unknown[], launchAfterCreate: boolean) =>
+            savedCalls.push({ created, launchAfterCreate }),
           'onUpdate:open': (v: boolean) => {
             open.value = v;
           },
@@ -473,21 +532,25 @@ describe('browsers view with shared DataTable', () => {
     setVal('#batch-prefix', 'Shopee');
     setVal('#batch-group', 'marketing');
     setVal('#batch-tags', 'q4, vn');
-    document.body
-      .querySelector<HTMLButtonElement>('[data-testid="batch-advanced-toggle"]')
-      ?.click();
-    await nextTick();
+    setVal('#batch-extensions', 'ext_a, ext_b');
     setVal('#batch-startup-urls', 'https://www.google.com, https://iphey.com');
     await nextTick();
 
     document.body
       .querySelector<HTMLButtonElement>('[data-testid="browsers-batch-submit"]')
       ?.click();
+    await new Promise((r) => setTimeout(r, 30));
     await nextTick();
 
-    expect(submitted).toHaveLength(1);
-    expect(submitted[0]).toMatchObject({
+    const batchCall = mockFetch.mock.calls.find(
+      ([path, init]) =>
+        path === '/api/v1/browsers/batch' && init?.method === 'POST',
+    );
+    expect(batchCall).toBeDefined();
+    const parsedBody = JSON.parse(String(batchCall?.[1]?.body || '{}'));
+    expect(parsedBody).toMatchObject({
       count: 10,
+      extensions: ['ext_a', 'ext_b'],
       groupName: 'marketing',
       namePrefix: 'Shopee',
       osPlatform: 'auto',
@@ -495,6 +558,307 @@ describe('browsers view with shared DataTable', () => {
       tags: ['q4', 'vn'],
       webrtcMode: 'proxy_shielded',
     });
+    expect(savedCalls).toHaveLength(1);
+    expect(open.value).toBe(false);
+
+    app.unmount();
+    host.remove();
+  });
+
+  it('builds consistent 1:1 DRY single & bulk action surfaces across row, sheet, context-menu, and vxe-bulk-trigger', () => {
+    const workspaces = [{ id: 'ws-2', name: 'Growth', slug: 'growth' }];
+    const executor = {
+      availableTargetWorkspaces: () => workspaces,
+      batchLaunch: vi.fn(),
+      batchStop: vi.fn(),
+      copyCliCommand: vi.fn(),
+      duplicate: vi.fn(),
+      duplicateBatch: vi.fn(),
+      exportCsv: vi.fn(),
+      inspectStealth: vi.fn(),
+      inspectStealthBatch: vi.fn(),
+      moveToWorkspace: vi.fn(),
+      moveToWorkspaceBatch: vi.fn(),
+      moving: ref(false),
+      probeProxy: vi.fn(),
+      probeProxyBatch: vi.fn(),
+      pushBellNotification: vi.fn(),
+      requestCliCommand: vi.fn(),
+      requestCookies: vi.fn(),
+      requestDelete: vi.fn(),
+      requestEdit: vi.fn(),
+      runWithToast: vi.fn(),
+      setDefault: vi.fn(),
+      targetWorkspacesFor: () => workspaces,
+      toggleRun: vi.fn(),
+      unbind: vi.fn(),
+      unbindBatch: vi.fn(),
+    } as any;
+
+    const poolProfile = {
+      ...sampleBrowsers[0]!,
+      proxy: null,
+      proxyId: 'px_pool_1',
+      startupUrls: [],
+    };
+    const runningProfile = {
+      ...sampleBrowsers[1]!,
+      startupUrls: [],
+    };
+
+    const rowGroups = createBrowserSingleActionGroups(poolProfile, executor, {
+      surface: 'row',
+    });
+    const rowItems = rowGroups.flatMap((g) => g.items);
+    // Single merged 'edit' item (no separate inspect) and no toggle-run inside row menu
+    expect(rowItems.some((i) => i.id === 'inspect')).toBe(false);
+    expect(rowItems.find((i) => i.id === 'toggle-run')).toBeUndefined();
+    expect(rowItems.find((i) => i.id === 'edit')?.hidden).toBe(false);
+    // Probe proxy visible even when proxyId is used without inline proxy string
+    expect(rowItems.find((i) => i.id === 'probe-proxy')?.hidden).toBe(false);
+    expect(rowItems.find((i) => i.id === 'unbind')).toBeDefined();
+    expect(
+      rowItems.find((i) => i.id === 'move-workspace')?.children,
+    ).toHaveLength(1);
+    expect(rowItems.find((i) => i.id === 'copy-cli')?.hidden).toBe(false);
+    expect(rowItems.find((i) => i.id === 'cli-command')?.hidden).toBe(false);
+    rowItems.find((i) => i.id === 'copy-cli')?.onSelect?.();
+    rowItems.find((i) => i.id === 'cli-command')?.onSelect?.();
+    expect(executor.copyCliCommand).toHaveBeenCalledWith([poolProfile]);
+    expect(executor.requestCliCommand).toHaveBeenCalledWith([poolProfile]);
+    expect(rowItems.find((i) => i.id === 'delete')?.label).toBe(
+      'browsers.action_move_trash',
+    );
+
+    const sheetGroups = createBrowserSingleActionGroups(poolProfile, executor, {
+      surface: 'sheet',
+    });
+    const sheetItems = sheetGroups.flatMap((g) => g.items);
+    expect(sheetItems.find((i) => i.id === 'edit')?.hidden).toBe(true);
+    expect(sheetItems.find((i) => i.id === 'unbind')).toBeDefined();
+    expect(
+      sheetItems.find((i) => i.id === 'move-workspace')?.children,
+    ).toHaveLength(1);
+
+    const ctxGroups = createBrowserSingleActionGroups(poolProfile, executor, {
+      surface: 'context-menu',
+    });
+    expect(ctxGroups[0]?.items[0]?.id).toBe('toggle-run');
+
+    // 1-row selection in vxe-bulk-trigger exposes 1:1 context menu actions
+    const clearSel = vi.fn();
+    const singleBulk = createBrowserBulkActionGroups(
+      [poolProfile],
+      executor,
+      clearSel,
+    ).flatMap((g) => g.items.filter((i) => !i.hidden));
+    expect(singleBulk.map((i) => i.id)).toEqual([
+      'launch',
+      'edit',
+      'cookies',
+      'stealth',
+      'probe-proxy',
+      'set-default',
+      'duplicate',
+      'unbind',
+      'move-workspace',
+      'copy-cli',
+      'cli-command',
+      'export-csv',
+      'delete',
+    ]);
+
+    // Multi-row selection hides single-only edit/cookies/set-default while keeping all batchable actions
+    const multiBulk = createBrowserBulkActionGroups(
+      [poolProfile, runningProfile],
+      executor,
+      clearSel,
+    ).flatMap((g) => g.items.filter((i) => !i.hidden));
+    expect(multiBulk.map((i) => i.id)).toEqual([
+      'launch',
+      'stop',
+      'stealth',
+      'probe-proxy',
+      'duplicate',
+      'unbind',
+      'move-workspace',
+      'copy-cli',
+      'cli-command',
+      'export-csv',
+      'delete',
+    ]);
+  });
+
+  it('treats proxyId-bound profiles as proxied across helpers, stats, and batchLaunchSelected errors', async () => {
+    const poolProxies = [
+      {
+        createdAt: '2026-01-01T00:00:00Z',
+        displayUri: 'socks5://***@10.0.0.2:1080',
+        hasPassword: true,
+        host: '10.0.0.2',
+        id: 'px_pool_1',
+        isActive: true,
+        name: 'SG Pool',
+        port: 1080,
+        protocol: 'socks5',
+        status: 'active',
+        tags: [],
+        updatedAt: '2026-01-01T00:00:00Z',
+        workspaceId: 'local-default',
+      },
+    ];
+    const poolProfile = {
+      ...sampleBrowsers[0]!,
+      proxy: null,
+      proxyId: 'px_pool_1',
+      startupUrls: [],
+    };
+    expect(isProfileProxied(poolProfile as any)).toBe(true);
+    expect(resolveProfileProxyLabel(poolProfile as any, poolProxies)).toBe(
+      'socks5://***@10.0.0.2:1080',
+    );
+    expect(extractProxyFacets(poolProfile as any, poolProxies)).toEqual([
+      'proxied',
+      'socks5',
+    ]);
+
+    const pinia = createPinia();
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const host = document.createElement('div');
+    const app = createApp({ render: () => h('div') });
+    app.use(pinia);
+    app.use(VueQueryPlugin, { queryClient });
+    app.mount(host);
+
+    mockFetch.mockImplementation(async (endpoint?: string) => {
+      if (
+        endpoint?.startsWith('/api/v1/browsers/') &&
+        endpoint.endsWith('/session')
+      ) {
+        const err = new Error(
+          'HTTP 409: PROXY_FAIL_CLOSED: Invalid proxy URI',
+        ) as Error & {
+          status?: number;
+        };
+        err.status = 409;
+        throw err;
+      }
+      if (endpoint?.startsWith('/api/v1/browsers/settings')) {
+        return { resources: { launchStaggerMs: 0 } };
+      }
+      if (endpoint?.startsWith('/api/v1/browsers')) {
+        return [
+          {
+            ...sampleBrowsers[1]!,
+            id: 'prf_direct',
+            isRunning: false,
+            proxy: null,
+          },
+          poolProfile,
+        ];
+      }
+      return [];
+    });
+
+    const store = useBrowsersStore(pinia);
+    await store.fetchBrowsers();
+    expect(store.stats).toEqual({
+      direct: 1,
+      proxied: 1,
+      running: 0,
+      total: 2,
+    });
+
+    const batchResult = await store.batchLaunchSelected([poolProfile as any]);
+    expect(batchResult.started).toBe(0);
+    expect(batchResult.total).toBe(1);
+    expect(batchResult.skipReasons[0]).toContain('PROXY_FAIL_CLOSED');
+    expect(parseDriverFailureMessage(batchResult.skipReasons[0]!).code).toBe(
+      'PROXY_FAIL_CLOSED',
+    );
+
+    app.unmount();
+  });
+
+  it('shows Test Proxy and Edit Profile CTAs on PROXY_FAIL_CLOSED single launch failure', async () => {
+    const poolProfile = {
+      ...sampleBrowsers[0]!,
+      id: 'prf_fail_closed',
+      name: 'FailClosed Profile',
+      proxy: null,
+      proxyId: 'px_pool_1',
+      startupUrls: [],
+    };
+    mockFetch.mockImplementation(async (endpoint?: string) => {
+      if (endpoint === '/api/v1/browsers/prf_fail_closed/session') {
+        throw new Error(
+          'HTTP 409: PROXY_FAIL_CLOSED: Assigned proxy unavailable',
+        );
+      }
+      if (endpoint?.startsWith('/api/v1/proxies')) {
+        return [
+          {
+            createdAt: '2026-01-01T00:00:00Z',
+            displayUri: 'socks5://10.0.0.2:1080',
+            hasPassword: false,
+            host: '10.0.0.2',
+            id: 'px_pool_1',
+            isActive: false,
+            name: 'SG Pool',
+            port: 1080,
+            protocol: 'socks5',
+          },
+        ];
+      }
+      if (endpoint?.startsWith('/api/v1/drivers')) {
+        return [];
+      }
+      if (endpoint?.startsWith('/api/v1/browsers')) {
+        return [poolProfile];
+      }
+      return [];
+    });
+
+    const host = document.createElement('div');
+    document.body.append(host);
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const app = createApp({ render: () => h(BrowsersView) });
+    setupOperonVxeTable(app);
+    app.use(createPinia());
+    app.use(VueQueryPlugin, { queryClient });
+    app.mount(host);
+
+    await Promise.resolve();
+    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await nextTick();
+
+    const runBtn = Array.from(host.querySelectorAll('button')).find((btn) =>
+      btn.textContent?.includes('browsers.action_run'),
+    ) as HTMLButtonElement | undefined;
+    expect(runBtn).toBeDefined();
+    runBtn?.click();
+    await Promise.resolve();
+    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 15));
+    await nextTick();
+
+    expect(
+      host.querySelector('[data-testid="driver-launch-recovery-banner"]'),
+    ).not.toBeNull();
+    expect(
+      host.querySelector('[data-testid="proxy-recovery-probe"]'),
+    ).not.toBeNull();
+    expect(
+      host.querySelector('[data-testid="proxy-recovery-edit"]'),
+    ).not.toBeNull();
+    expect(
+      host.querySelector('[data-testid="driver-recovery-open-drivers"]'),
+    ).toBeNull();
 
     app.unmount();
     host.remove();

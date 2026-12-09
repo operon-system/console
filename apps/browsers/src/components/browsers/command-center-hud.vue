@@ -10,8 +10,6 @@ import { $t } from '../../locales';
 import NewProfileActions from './new-profile-actions.vue';
 
 const props = defineProps<{
-  batchProgress?: number;
-  batchTotal?: number;
   daemonHealthy: boolean;
   killingAll: boolean;
   runningCount: number;
@@ -88,8 +86,6 @@ function handleKillAllClick() {
 
     <NewProfileActions
       :disabled="!daemonHealthy"
-      :progress="batchProgress"
-      :total="batchTotal"
       @create="emit('newProfile')"
       @open-batch="emit('openBatch')"
     />

@@ -13,6 +13,11 @@ import type {
 
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
 
+import { $t } from '@operon/locales';
+
+import { X } from '@lucide/vue';
+
+import { filterVisibleActionGroups } from '../table-actions';
 import { getNextFacetFilterValues } from '../table-filter';
 import { useVxeContextMenu } from './use-vxe-context-menu';
 
@@ -225,10 +230,39 @@ export function useOperonVxeTable<
   const dirtyCount = computed(() => dirtyRowKeys.value.size);
   const selectedCount = computed(() => selectedRows.value.length);
 
+  function hasSelectedBulkContext(row: TRow): boolean {
+    if (selectedRows.value.length === 0 || !options.bulkActions) {
+      return false;
+    }
+    const targetKey = getRowKey(row);
+    if (
+      !selectedRows.value.some((selected) => getRowKey(selected) === targetKey)
+    ) {
+      return false;
+    }
+    return filterVisibleActionGroups(bulkActions.value).length > 0;
+  }
+
   const contextMenu = useVxeContextMenu<TRow>({
-    enabled: savedState?.contextMenu ?? options.defaultContextMenu ?? false,
-    resolveActions: (row) =>
-      options.resolveRowActions
+    enabled: savedState?.contextMenu ?? options.defaultContextMenu ?? true,
+    resolveActions: (row) => {
+      if (hasSelectedBulkContext(row)) {
+        return [
+          ...bulkActions.value,
+          {
+            id: 'context-selection',
+            items: [
+              {
+                icon: X,
+                id: 'clear-selection',
+                label: $t('common.clearSelection'),
+                onSelect: () => void clearSelection(),
+              },
+            ],
+          },
+        ];
+      }
+      return options.resolveRowActions
         ? options.resolveRowActions({
             isRowDirty,
             onDeleteRow: (target) => void handleDeleteRow(target),
@@ -236,7 +270,12 @@ export function useOperonVxeTable<
             onSaveRow: (target) => void handleSaveRow(target),
             row,
           })
-        : [],
+        : [];
+    },
+    resolveHeaderLabel: (row) =>
+      hasSelectedBulkContext(row)
+        ? $t('common.table.selectedCount', { count: selectedRows.value.length })
+        : undefined,
   });
 
   watch(
@@ -925,11 +964,31 @@ export function useOperonVxeTable<
       onRevertRow: (row) => void handleRevertRow(row),
       onSaveRow: (row) => void handleSaveRow(row),
     });
+    const baseColumns = baseOptions.columns ?? [];
+    const hasCheckboxCol = baseColumns.some((col) => col.type === 'checkbox');
+    const columnsWithCheckbox = hasCheckboxCol
+      ? baseColumns
+      : [
+          {
+            align: 'center',
+            fixed: 'left',
+            headerAlign: 'center',
+            type: 'checkbox',
+            width: 42,
+          } as NonNullable<VxeGridProps<TRow>['columns']>[number],
+          ...baseColumns,
+        ];
     const projectedOptions: VxeGridProps<TRow> = {
       ...baseOptions,
-      columns: projectGridColumns(baseOptions.columns),
+      checkboxConfig: {
+        highlight: true,
+        isShiftKey: true,
+        range: true,
+        ...baseOptions.checkboxConfig,
+      },
+      columns: projectGridColumns(columnsWithCheckbox),
     };
-    if (!options.resolveRowActions) {
+    if (!options.resolveRowActions && !options.bulkActions) {
       return projectedOptions;
     }
     return {
@@ -986,14 +1045,15 @@ export function useOperonVxeTable<
     infiniteScroll,
     isFiltered,
     isRowDirty,
+    loadedCount: computed(() => rows.value.length),
     loading: computed(() => loading.value || saving.value),
+    loadingMore,
     loadMore,
     loadPage,
     maximized,
     onCellChange,
     onCheckboxChange,
     onEditClosed,
-    onMenuClick: contextMenu.onMenuClick,
     onScrollBoundary,
     onSortChange,
     pageSize,

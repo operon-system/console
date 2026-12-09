@@ -1,6 +1,7 @@
 {
   "help": "Help",
   "clear": "Clear",
+  "clearSelection": "Clear selection",
   "home": "Home",
 
   "back": "Back",
@@ -149,6 +150,7 @@
   "totalAmount": "Total amount",
   "table": {
     "selected": "{selected} of {total} row(s) selected.",
+    "selectedCount": "{count} selected",
     "totalRows": "{total} total row(s).",
     "rowsPerPage": "Rows per page",
     "pageOf": "Page {page} of {total}",
@@ -175,6 +177,7 @@
     "exportCsv": "Export CSV",
     "infiniteScroll": "Infinite scroll",
     "contextMenu": "Row context menu",
+    "menuIcons": "Menu icons",
     "pinLeft": "Pin left",
     "pinRight": "Pin right",
     "unpinColumn": "Unpin column"

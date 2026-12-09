@@ -15,6 +15,7 @@ import {
   confirm,
   createClientVxeFetcher,
   EmptyState,
+  OperonVxeFooterMetrics,
   OperonVxeGrid,
   OperonVxePagination,
   OperonVxeToolbar,
@@ -22,6 +23,7 @@ import {
   useOperonVxeTable,
   VXE_DENSITY_SIZE_MAP,
 } from '@operon/common-ui';
+import { useKernel } from '@operon/kernel';
 
 import {
   Badge,
@@ -41,11 +43,16 @@ import {
 
 import { Globe2, Plus, Trash2, Upload, Wifi } from '@lucide/vue';
 
+import {
+  pushBrowserNotification,
+  runSettledBatch,
+} from '../../composables/batch-runner';
 import { $t } from '../../locales';
 import { useProxiesStore } from '../../stores/proxies';
 
 defineOptions({ name: 'ProxiesPanel' });
 
+const kernel = useKernel();
 const store = useProxiesStore();
 const { execute: executeAdd, isLoading: adding } = useAsyncAction();
 const { execute: executeBulkImport, isLoading: bulkImporting } =
@@ -174,8 +181,11 @@ function buildRowActions(px: PoolProxyRecord): TableRowActionGroup[] {
 }
 
 const {
+  applyFacetPreset,
+  bulkActions,
   clearAllFilters,
   clearFilterField,
+  clearSelection,
   contextMenuEnabled,
   currentPage,
   density,
@@ -183,8 +193,10 @@ const {
   gridOptions,
   hasCustomColumnOrder,
   infiniteScroll,
+  loadedCount,
+  loadingMore,
   maximized,
-  onMenuClick,
+  onCheckboxChange,
   onScrollBoundary,
   onSortChange,
   pageSize,
@@ -192,6 +204,7 @@ const {
   resetColumns,
   searchQuery,
   selectedFilters,
+  selectedRows,
   setCurrentPage,
   setDensity,
   setPageSize,
@@ -206,9 +219,28 @@ const {
   toolbarColumns,
   totalRows,
 } = useOperonVxeTable<PoolProxyRecord>({
+  bulkActions: ({ selectedRows: picked }) => [
+    {
+      id: 'proxy-bulk',
+      items: [
+        {
+          icon: Wifi,
+          id: 'probe',
+          label: $t('browsers.test_proxy_btn'),
+          onSelect: () => void handleBulkProbe(picked),
+        },
+        {
+          destructive: true,
+          icon: Trash2,
+          id: 'delete',
+          label: $t('common.delete'),
+          onSelect: () => void handleBulkDelete(picked),
+        },
+      ],
+    },
+  ],
   columns: toggleColumns,
   createGridOptions: buildGridOptions,
-  defaultInfiniteScroll: false,
   defaultPageSize: 10,
   fetchPage,
   filterFields,
@@ -222,6 +254,31 @@ const mergedGridOptions = computed(() => ({
   ...gridOptions.value,
   loading: store.loading,
 }));
+
+const proxyFooterItems = computed(() => {
+  const alive = store.items.filter((px) => px.status === 'alive').length;
+  const dead = store.items.filter((px) => px.status === 'dead').length;
+  return [
+    {
+      columnId: 'status',
+      filterValue: 'alive',
+      icon: Wifi,
+      iconClass: 'text-success',
+      key: 'alive',
+      label: 'Alive',
+      value: alive,
+    },
+    {
+      columnId: 'status',
+      filterValue: 'dead',
+      icon: Trash2,
+      iconClass: 'text-destructive',
+      key: 'dead',
+      label: 'Dead',
+      value: dead,
+    },
+  ];
+});
 
 watch(
   () => store.items,
@@ -314,6 +371,53 @@ async function requestDelete(id: string) {
         tracking: { action: 'removeProxy', view: 'ProxiesPanel' },
       });
       return res.ok;
+    },
+    cancelText: $t('common.cancel'),
+    confirmText: $t('common.delete'),
+    content: $t('browsers.proxy_delete_confirm_desc'),
+    icon: 'warning',
+    title: $t('browsers.proxy_delete_confirm_title'),
+  }).catch(() => {});
+}
+async function handleBulkProbe(targets: PoolProxyRecord[]) {
+  if (targets.length === 0) return;
+  await runSettledBatch<PoolProxyRecord, PoolProxyRecord>({
+    eligible: targets,
+    formatMessage: (alive, total) =>
+      $t('browsers.batch_probe_done', {
+        alive,
+        dead: total - alive,
+        total,
+      }),
+    isSuccess: (res) => res.status === 'alive',
+    notify: (severity, msg) =>
+      pushBrowserNotification(kernel, severity, msg, '/browsers?panel=proxies'),
+    runMany: (px) => store.probeProxy(px.id),
+  });
+}
+
+async function handleBulkDelete(targets: PoolProxyRecord[]) {
+  if (targets.length === 0) return;
+  await confirm({
+    beforeClose: async ({ isConfirm }) => {
+      if (!isConfirm) return true;
+      const summary = await runSettledBatch({
+        eligible: targets,
+        formatMessage: (done, total) =>
+          $t('browsers.proxy_bulk_deleted_done', { done, total }),
+        notify: (severity, msg) =>
+          pushBrowserNotification(
+            kernel,
+            severity,
+            msg,
+            '/browsers?panel=proxies',
+          ),
+        runMany: (px) => store.removeProxy(px.id),
+      });
+      if (summary.succeeded > 0) {
+        await clearSelection();
+      }
+      return summary.succeeded > 0;
     },
     cancelText: $t('common.cancel'),
     confirmText: $t('common.delete'),
@@ -424,12 +528,14 @@ async function requestDelete(id: string) {
       class="min-h-0 flex-1"
       :maximized="maximized"
       :options="mergedGridOptions"
-      @menu-click="onMenuClick"
+      @checkbox-change="onCheckboxChange"
       @scroll-boundary="onScrollBoundary"
       @sort-change="onSortChange"
     >
       <template #toolbar>
         <OperonVxeToolbar
+          :bulk-actions="bulkActions"
+          :bulk-label="$t('common.actions')"
           :columns="toolbarColumns"
           :columns-customized="hasCustomColumnOrder"
           :context-menu-enabled="contextMenuEnabled"
@@ -439,13 +545,18 @@ async function requestDelete(id: string) {
           :infinite-scroll="infiniteScroll"
           :loading="store.loading"
           :maximized="maximized"
+          :on-clear-selection="clearSelection"
           :on-refresh="() => void store.fetchProxies().catch(() => {})"
           :on-toggle-context-menu="toggleContextMenu"
           :on-toggle-infinite-scroll="toggleInfiniteScroll"
           :on-toggle-maximize="toggleMaximize"
           :search-placeholder="$t('common.search')"
           :search-value="searchQuery"
+          :selected-count="selectedRows.length"
           :selected-filters="selectedFilters"
+          :selected-label="
+            $t('common.table.selectedCount', { count: selectedRows.length })
+          "
           @clear-all-filters="clearAllFilters"
           @clear-filter-field="clearFilterField"
           @reorder-columns="reorderColumns"
@@ -522,6 +633,17 @@ async function requestDelete(id: string) {
           </Button>
         </div>
       </template>
+      <template #footer>
+        <OperonVxeFooterMetrics
+          :items="proxyFooterItems"
+          :loaded="loadedCount"
+          :loading="loadingMore"
+          :selected-filters="selectedFilters"
+          :total="totalRows"
+          @apply-preset="applyFacetPreset"
+        />
+      </template>
+
       <template #pagination>
         <OperonVxePagination
           v-if="!infiniteScroll"

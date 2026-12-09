@@ -1,6 +1,7 @@
 {
   "help": "Trợ giúp",
   "clear": "Xóa",
+  "clearSelection": "Bỏ chọn",
   "home": "Trang chủ",
 
   "back": "Quay lại",
@@ -149,6 +150,7 @@
   "totalAmount": "Tổng tiền",
   "table": {
     "selected": "Đã chọn {selected} / {total} dòng.",
+    "selectedCount": "Đã chọn {count}",
     "totalRows": "Tổng {total} dòng.",
     "rowsPerPage": "Số dòng / trang",
     "pageOf": "Trang {page} / {total}",
@@ -175,6 +177,7 @@
     "exportCsv": "Xuất CSV",
     "infiniteScroll": "Cuộn vô hạn",
     "contextMenu": "Menu chuột phải",
+    "menuIcons": "Icon trong menu",
     "pinLeft": "Ghim trái",
     "pinRight": "Ghim phải",
     "unpinColumn": "Bỏ ghim cột"

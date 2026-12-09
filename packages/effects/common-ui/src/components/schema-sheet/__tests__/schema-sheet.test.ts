@@ -584,4 +584,55 @@ describe('schemaSheet & SchemaRegistry', () => {
     app.unmount();
     host.remove();
   });
+
+  it('supports embedded headless form rendering with external activeTab control', async () => {
+    const onSubmit = vi.fn();
+    const schema = defineSchemaSheet<{ name: string }>({
+      onSubmit,
+      sections: [
+        {
+          fields: [{ component: 'Input', label: 'Overview', name: 'ov' }],
+          id: 's-ov',
+          kind: 'form',
+          tab: 'overview',
+          tabLabel: 'Overview',
+        },
+        {
+          fields: [{ component: 'Input', label: 'Detail', name: 'dt' }],
+          id: 's-dt',
+          kind: 'form',
+          tab: 'detail',
+          tabLabel: 'Detail',
+        },
+      ],
+      title: 'Embedded Form',
+    });
+
+    const host = document.createElement('div');
+    document.body.append(host);
+    const activeTab = ref('detail');
+    const app = createApp({
+      render: () =>
+        h(SchemaSheet, {
+          activeTab: activeTab.value,
+          embedded: true,
+          hideTabs: true,
+          mode: 'edit',
+          'onUpdate:activeTab': (v: string) => {
+            activeTab.value = v;
+          },
+          open: true,
+          schema,
+        }),
+    });
+    app.mount(host);
+    await nextTick();
+
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+    expect(document.body.querySelectorAll('[role="tab"]')).toHaveLength(0);
+    expect(host.querySelector('form')).not.toBeNull();
+
+    app.unmount();
+    host.remove();
+  });
 });

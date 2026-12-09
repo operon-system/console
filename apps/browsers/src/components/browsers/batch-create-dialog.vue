@@ -1,476 +1,546 @@
 <script lang="ts" setup>
+import type { SchemaSheetDefinition } from '@operon/common-ui';
+
 import type {
-  BatchCreateBrowsersInput,
   BrowserPresetItem,
+  BrowserProfileRecord,
 } from '../../api/browsers';
 
-import { computed, ref, watch } from 'vue';
+import { computed } from 'vue';
+
+import { defineSchemaSheet, SchemaSheet } from '@operon/common-ui';
 
 import {
+  Alert,
+  AlertDescription,
+  Badge,
   Button,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  Field,
-  FieldDescription,
-  FieldGroup,
-  FieldLabel,
-  Input,
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Spinner,
-  Textarea,
+  ToggleGroup,
+  ToggleGroupItem,
 } from '@operon-core/shadcn-ui';
 
-import { ChevronDown, ChevronRight } from '@lucide/vue';
+import { AlertTriangle, Info, X } from '@lucide/vue';
 
 import { $t } from '../../locales';
-import { useBrowserDriversStore } from '../../stores/browser-drivers';
-import { useProxiesStore } from '../../stores/proxies';
+import {
+  BATCH_MAX_COUNT,
+  BATCH_QUICK_COUNTS,
+  buildBatchCreatePayload,
+  buildBatchInitialValues,
+  formatBatchNamePreview,
+  hasBatchConfiguredProxy,
+  parseProxyLines,
+} from './batch-create-payload';
+import PresetSummaryCard from './preset-summary-card.vue';
+import ProfileNetworkWarnings from './profile-network-warnings.vue';
+import {
+  createGroupAndTagsFields,
+  createLanguageSchemaField,
+  createStartupAndExtensionFields,
+  createTimezoneSchemaField,
+  filterPresetsByOs,
+  findPresetById,
+  getOsPlatformOptions,
+  getWebRtcOptions,
+  useBrowserProfileResources,
+} from './profile-schema-fields';
 
 defineOptions({ name: 'BatchCreateDialog' });
 
 const props = defineProps<{
-  presets: BrowserPresetItem[];
-  /** Number of profiles created so far in the running batch. */
-  progress?: number;
-  /** Total profiles requested for the running batch. */
-  total?: number;
+  presets?: BrowserPresetItem[];
 }>();
 
 const emit = defineEmits<{
-  submit: [payload: Omit<BatchCreateBrowsersInput, 'workspaceId'>];
+  saved: [created: BrowserProfileRecord[], launchAfterCreate: boolean];
 }>();
 
 const open = defineModel<boolean>('open', { default: false });
 
-const MAX_COUNT = 50;
-const DEFAULT_COUNT = 5;
+const {
+  allPresets,
+  browsersStore,
+  buildDriverVersionOptions,
+  proxiesStore,
+} = useBrowserProfileResources(open, () => props.presets);
 
-const driversStore = useBrowserDriversStore();
-const proxiesStore = useProxiesStore();
-
-const count = ref(DEFAULT_COUNT);
-const namePrefix = ref('');
-const groupName = ref('default');
-const tagsRaw = ref('');
-const osPlatform = ref('auto');
-const presetId = ref('__none__');
-const runtimeVersion = ref('__active__');
-const proxyMode = ref<'direct' | 'list' | 'pool'>('direct');
-const proxyId = ref('__none__');
-const proxiesRaw = ref('');
-const showAdvanced = ref(false);
-const webrtcMode = ref('proxy_shielded');
-const startupUrlsRaw = ref('');
-
-const isRunning = computed(
-  () => (props.progress ?? 0) > 0 && (props.progress ?? 0) < (props.total ?? 0),
-);
-
-/** Presets narrowed to the selected OS so the two fields cannot disagree. */
-const availablePresets = computed(() => {
-  if (osPlatform.value === 'auto') return props.presets;
-  return props.presets.filter((p) => p.osPlatform === osPlatform.value);
-});
-
-const installedDrivers = computed(() =>
-  driversStore.drivers.filter((r) => r.installed),
-);
-
-const countError = computed(() => {
-  const value = Number(count.value);
-  if (!Number.isFinite(value) || value < 1) {
-    return $t('browsers.batch_count_min');
+function resolveProxyRatioBanner(form: Record<string, any>): null | {
+  className: string;
+  text: string;
+  warn: boolean;
+} {
+  if (form.proxyMode === 'pool' && proxiesStore.items.length === 0) {
+    return {
+      className: '',
+      text: $t('browsers.batch_proxy_pool_empty_hint'),
+      warn: false,
+    };
   }
-  if (value > MAX_COUNT) {
-    return $t('browsers.batch_count_max', { max: MAX_COUNT });
+  if (form.proxyMode !== 'list') return null;
+  const parsed = parseProxyLines(form.proxiesRaw);
+  if (parsed.valid.length === 0) return null;
+
+  const count = Math.max(
+    1,
+    Math.min(BATCH_MAX_COUNT, Math.trunc(Number(form.count) || 1)),
+  );
+  if (parsed.valid.length === count) {
+    return {
+      className: 'border-success/30 bg-success/10 text-success',
+      text: $t('browsers.batch_proxy_ratio_equal', {
+        proxies: parsed.valid.length,
+      }),
+      warn: false,
+    };
   }
-  return '';
-});
-
-const canSubmit = computed(() => !countError.value && !isRunning.value);
-
-watch(osPlatform, () => {
-  // Drop a preset that no longer matches the chosen OS.
-  if (
-    presetId.value !== '__none__' &&
-    !availablePresets.value.some((p) => p.id === presetId.value)
-  ) {
-    presetId.value = '__none__';
+  if (parsed.valid.length > count) {
+    return {
+      className: 'border-success/30 bg-success/10 text-success',
+      text: $t('browsers.batch_proxy_ratio_unique', {
+        count,
+        proxies: parsed.valid.length,
+      }),
+      warn: false,
+    };
   }
-});
-
-watch(open, (isOpen) => {
-  if (isOpen) {
-    count.value = DEFAULT_COUNT;
-    namePrefix.value = '';
-    groupName.value = 'default';
-    tagsRaw.value = '';
-    osPlatform.value = 'auto';
-    presetId.value = '__none__';
-    runtimeVersion.value = '__active__';
-    proxyMode.value = 'direct';
-    proxyId.value = '__none__';
-    proxiesRaw.value = '';
-    showAdvanced.value = false;
-    webrtcMode.value = 'proxy_shielded';
-    startupUrlsRaw.value = '';
-    if (proxiesStore.items.length === 0) {
-      void proxiesStore.fetchProxies().catch(() => {});
-    }
-    if (driversStore.drivers.length === 0) {
-      void driversStore.fetchDrivers().catch(() => {});
-    }
-  }
-});
-
-function parseCommaList(raw: string): string[] {
-  return raw
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean);
+  return {
+    className: 'border-warning/40 bg-warning/10 text-warning',
+    text: $t('browsers.batch_proxy_ratio_shared', {
+      count,
+      per: Math.ceil(count / parsed.valid.length),
+      proxies: parsed.valid.length,
+    }),
+    warn: true,
+  };
 }
 
-function handleSubmit() {
-  if (!canSubmit.value) return;
+const batchSchema = computed<SchemaSheetDefinition<null, Record<string, any>>>(
+  () => {
+    const driverOptions = buildDriverVersionOptions({ installedOnly: true });
 
-  const cleanPrefix = namePrefix.value.trim();
-  const cleanGroup = groupName.value.trim();
-  const tags = parseCommaList(tagsRaw.value);
-  const startupUrls = parseCommaList(startupUrlsRaw.value);
-  const cleanRuntime =
-    runtimeVersion.value === '__active__' ? undefined : runtimeVersion.value;
-  const selectedPoolId =
-    proxyMode.value === 'pool' && proxyId.value !== '__none__'
-      ? proxyId.value
-      : undefined;
-  const proxyList =
-    proxyMode.value === 'list'
-      ? proxiesRaw.value
-          .split(/\r?\n/)
-          .map((s) => s.trim())
-          .filter(Boolean)
-      : [];
-
-  emit('submit', {
-    count: Number(count.value),
-    groupName: cleanGroup || undefined,
-    namePrefix: cleanPrefix || undefined,
-    osPlatform: osPlatform.value,
-    preset: presetId.value === '__none__' ? undefined : presetId.value,
-    proxies: proxyList.length > 0 ? proxyList : undefined,
-    proxyId: selectedPoolId,
-    runtimeVersion: cleanRuntime,
-    startupUrls: startupUrls.length > 0 ? startupUrls : undefined,
-    tags: tags.length > 0 ? tags : undefined,
-    webrtcMode: webrtcMode.value,
-  });
-}
+    return defineSchemaSheet<null, Record<string, any>>({
+      accordion: false,
+      actions: [
+        {
+          closeOnSuccess: true,
+          key: 'cancel',
+          label: () => $t('common.cancel'),
+          placement: 'footer-right',
+          variant: 'outline',
+        },
+        {
+          closeOnSuccess: true,
+          key: 'submit',
+          label: ({ form }) => {
+            const safeCount = Math.max(
+              0,
+              Math.min(BATCH_MAX_COUNT, Math.trunc(Number(form.count) || 0)),
+            );
+            return $t('browsers.batch_submit', { count: safeCount });
+          },
+          placement: 'footer-right',
+          submit: true,
+          testId: 'browsers-batch-submit',
+          variant: 'default',
+        },
+      ],
+      description: () => $t('browsers.batch_dialog_desc'),
+      key: 'browsers:batch-create',
+      onSubmit: async (values) => {
+        const { input, launchAfterCreate } = buildBatchCreatePayload(values);
+        const res = await browsersStore.createProfilesBatch({
+          ...input,
+          namePrefix: input.namePrefix || $t('browsers.batch_name_prefix'),
+        });
+        if (res.created.length === 0 && res.failed > 0) {
+          throw new Error(res.error || $t('browsers.batch_failed'));
+        }
+        emit('saved', res.created, launchAfterCreate);
+      },
+      sections: [
+        {
+          bordered: true,
+          collapsible: true,
+          columns: 2,
+          defaultOpen: true,
+          fields: [
+            {
+              component: 'Input',
+              componentProps: {
+                inputmode: 'numeric',
+                max: BATCH_MAX_COUNT,
+                min: 1,
+                type: 'number',
+              },
+              help: () =>
+                $t('browsers.batch_count_hint', { max: BATCH_MAX_COUNT }),
+              id: 'batch-count',
+              label: () => $t('browsers.batch_count_label'),
+              name: 'count',
+              rules: (val) => {
+                const parsed = Number(val);
+                if (!Number.isFinite(parsed) || parsed < 1) {
+                  return $t('browsers.batch_count_min');
+                }
+                if (parsed > BATCH_MAX_COUNT) {
+                  return $t('browsers.batch_count_max', {
+                    max: BATCH_MAX_COUNT,
+                  });
+                }
+                return true;
+              },
+              testId: 'batch-count',
+            },
+            {
+              component: 'Input',
+              description: ({ form }) =>
+                $t('browsers.batch_name_preview', {
+                  preview: formatBatchNamePreview(
+                    form.namePrefix,
+                    $t('browsers.batch_name_prefix'),
+                    form.count,
+                  ),
+                }),
+              id: 'batch-prefix',
+              label: () => $t('browsers.batch_prefix_label'),
+              name: 'namePrefix',
+              placeholder: $t('browsers.batch_prefix_ph'),
+              testId: 'batch-prefix',
+            },
+            ...createGroupAndTagsFields({
+              groupId: 'batch-group',
+              groupTestId: 'batch-group',
+              tagsId: 'batch-tags',
+              tagsPlaceholder: $t('browsers.batch_tags_ph'),
+              tagsTestId: 'batch-tags',
+            }),
+            ...createStartupAndExtensionFields({
+              extensionsId: 'batch-extensions',
+              extensionsTestId: 'batch-extensions',
+              startupUrlsId: 'batch-startup-urls',
+              startupUrlsPlaceholder: $t('browsers.batch_startup_urls_ph'),
+              startupUrlsTestId: 'batch-startup-urls',
+            }),
+            {
+              colSpan: 2,
+              component: 'Switch',
+              defaultValue: false,
+              help: () => $t('browsers.batch_launch_after_create_help'),
+              id: 'batch-launch-after',
+              label: () => $t('browsers.batch_launch_after_create'),
+              name: 'launchAfterCreate',
+              testId: 'batch-launch-after',
+            },
+          ],
+          id: 'sec-batch-scope',
+          kind: 'form',
+          slotName: 'batch-scope',
+          title: $t('browsers.batch_section_scope'),
+        },
+        {
+          bordered: true,
+          collapsible: true,
+          columns: 2,
+          defaultOpen: true,
+          fields: [
+            {
+              colSpan: 2,
+              component: 'ToggleGroup',
+              componentProps: {
+                options: getOsPlatformOptions(
+                  $t('browsers.batch_os_short_auto'),
+                ),
+                testId: 'batch-os',
+              },
+              defaultValue: 'auto',
+              help: () => $t('browsers.batch_os_hint'),
+              label: () => $t('browsers.batch_os_label'),
+              name: 'osPlatform',
+              onValueChange: (nextOs, { form, setFieldValue }) => {
+                const matched = filterPresetsByOs(allPresets.value, nextOs);
+                if (
+                  form.presetId !== '__none__' &&
+                  !matched.some((p) => p.id === form.presetId)
+                ) {
+                  setFieldValue('presetId', '__none__');
+                }
+              },
+            },
+            {
+              component: 'Select',
+              componentProps: ({ form }) => ({
+                options: [
+                  {
+                    label: $t('browsers.batch_preset_auto'),
+                    value: '__none__',
+                  },
+                  ...filterPresetsByOs(allPresets.value, form.osPlatform).map(
+                    (p) => ({
+                      label: p.label,
+                      value: p.id,
+                    }),
+                  ),
+                ],
+              }),
+              defaultValue: '__none__',
+              id: 'batch-preset',
+              label: () => $t('browsers.batch_preset_label'),
+              name: 'presetId',
+              testId: 'batch-preset',
+              visibleWhen: () => allPresets.value.length > 0,
+            },
+            {
+              component: 'Select',
+              componentProps: { options: driverOptions },
+              defaultValue: '__active__',
+              id: 'batch-driver',
+              label: () => $t('browsers.batch_driver_label'),
+              name: 'runtimeVersion',
+              testId: 'batch-driver',
+            },
+          ],
+          id: 'sec-batch-device',
+          kind: 'form',
+          slotName: 'batch-device',
+          title: $t('browsers.batch_section_device'),
+        },
+        {
+          bordered: true,
+          collapsible: true,
+          columns: 2,
+          defaultOpen: true,
+          fields: [
+            {
+              colSpan: 2,
+              component: 'ToggleGroup',
+              componentProps: {
+                options: [
+                  {
+                    label: $t('browsers.batch_proxy_direct_short'),
+                    value: 'direct',
+                  },
+                  {
+                    label: $t('browsers.batch_proxy_pool_short'),
+                    value: 'pool',
+                  },
+                  {
+                    label: $t('browsers.batch_proxy_list_short'),
+                    value: 'list',
+                  },
+                ],
+                testId: 'batch-proxy-mode',
+              },
+              defaultValue: 'direct',
+              label: () => $t('browsers.batch_proxy_mode_label'),
+              name: 'proxyMode',
+              onValueChange: (val, { setFieldValue }) => {
+                if (val === 'direct') {
+                  setFieldValue('timezone', '__auto__');
+                }
+              },
+            },
+            {
+              colSpan: 2,
+              component: 'Select',
+              componentProps: {
+                options: [
+                  {
+                    label: $t('browsers.batch_proxy_direct'),
+                    value: '__none__',
+                  },
+                  ...proxiesStore.items.map((px) => ({
+                    label: `${px.name || px.host} (${px.displayUri})`,
+                    value: px.id,
+                  })),
+                ],
+              },
+              defaultValue: '__none__',
+              id: 'batch-proxy-pool',
+              label: () => $t('browsers.batch_proxy_pool_label'),
+              name: 'proxyId',
+              onValueChange: (val, { setFieldValue }) => {
+                if (!val || val === '__none__') {
+                  setFieldValue('timezone', '__auto__');
+                }
+              },
+              rules: (val, { form }) => {
+                if (form.proxyMode !== 'pool') return true;
+                if (proxiesStore.items.length === 0) {
+                  return $t('browsers.batch_proxy_pool_empty_hint');
+                }
+                if (!val || val === '__none__') {
+                  return $t('browsers.batch_proxy_pool_label');
+                }
+                return true;
+              },
+              testId: 'batch-proxy-pool',
+              visibleWhen: ({ form }) =>
+                form.proxyMode === 'pool' && proxiesStore.items.length > 0,
+            },
+            {
+              colSpan: 2,
+              component: 'Textarea',
+              componentProps: {
+                class: 'font-mono text-xs',
+                rows: 4,
+              },
+              help: () => $t('browsers.batch_proxy_list_hint'),
+              id: 'batch-proxy-list',
+              label: () => $t('browsers.batch_proxy_list_label'),
+              name: 'proxiesRaw',
+              placeholder:
+                'socks5://user:pass@1.2.3.4:1080\nhttp://user:pass@5.6.7.8:8080',
+              rules: (val, { form }) => {
+                if (form.proxyMode !== 'list') return true;
+                const parsed = parseProxyLines(val);
+                const firstInvalid = parsed.invalid[0];
+                if (firstInvalid) {
+                  return $t('browsers.batch_proxy_list_invalid', {
+                    count: parsed.invalid.length,
+                    line: firstInvalid.line,
+                  });
+                }
+                if (parsed.valid.length === 0) {
+                  return $t('browsers.batch_proxy_list_empty');
+                }
+                return true;
+              },
+              testId: 'batch-proxy-list',
+              visibleWhen: ({ form }) => form.proxyMode === 'list',
+            },
+            {
+              component: 'Select',
+              componentProps: { options: getWebRtcOptions() },
+              defaultValue: 'proxy_shielded',
+              help: () => $t('browsers.field_webrtc_help'),
+              id: 'batch-webrtc',
+              label: () => $t('browsers.field_webrtc'),
+              name: 'webrtcMode',
+              testId: 'batch-webrtc',
+            },
+            createTimezoneSchemaField({
+              hasProxyFn: hasBatchConfiguredProxy,
+              id: 'batch-timezone',
+              testId: 'batch-timezone',
+            }),
+            createLanguageSchemaField({
+              id: 'batch-lang',
+              testId: 'batch-lang',
+            }),
+          ],
+          id: 'sec-batch-network',
+          kind: 'form',
+          slotName: 'batch-network',
+          title: $t('browsers.batch_section_network'),
+        },
+      ],
+      title: () => $t('browsers.batch_dialog_title'),
+      toInitialValues: () => buildBatchInitialValues(),
+      widthClass: 'sm:max-w-[580px]',
+    });
+  },
+);
 </script>
 
 <template>
-  <Dialog v-model:open="open">
-    <DialogContent class="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
-      <DialogHeader>
-        <DialogTitle>{{ $t('browsers.batch_dialog_title') }}</DialogTitle>
-        <DialogDescription>
-          {{ $t('browsers.batch_dialog_desc') }}
-        </DialogDescription>
-      </DialogHeader>
+  <SchemaSheet
+    mode="create"
+    :open="open"
+    :record="null"
+    :schema="batchSchema"
+    @update:open="(val) => (open = val)"
+  >
+    <template #header-extra>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        class="text-muted-foreground hover:text-foreground size-7 shrink-0"
+        :aria-label="$t('common.close')"
+        :title="$t('common.close')"
+        @click="open = false"
+      >
+        <X />
+      </Button>
+    </template>
 
-      <FieldGroup class="gap-3.5">
-        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Field :data-invalid="Boolean(countError) || undefined">
-            <FieldLabel for="batch-count">
-              {{ $t('browsers.batch_count_label') }}
-            </FieldLabel>
-            <Input
-              id="batch-count"
-              v-model="count"
-              type="number"
-              min="1"
-              :max="MAX_COUNT"
-              inputmode="numeric"
-              :aria-invalid="Boolean(countError) || undefined"
-              :disabled="isRunning"
-            />
-            <FieldDescription v-if="countError" class="text-destructive">
-              {{ countError }}
-            </FieldDescription>
-            <FieldDescription v-else>
-              {{ $t('browsers.batch_count_hint', { max: MAX_COUNT }) }}
-            </FieldDescription>
-          </Field>
-
-          <Field>
-            <FieldLabel for="batch-prefix">
-              {{ $t('browsers.batch_prefix_label') }}
-            </FieldLabel>
-            <Input
-              id="batch-prefix"
-              v-model="namePrefix"
-              :placeholder="$t('browsers.batch_prefix_ph')"
-              :disabled="isRunning"
-            />
-          </Field>
-
-          <Field>
-            <FieldLabel for="batch-group">
-              {{ $t('browsers.batch_group_label') }}
-            </FieldLabel>
-            <Input
-              id="batch-group"
-              v-model="groupName"
-              placeholder="default"
-              :disabled="isRunning"
-            />
-          </Field>
-
-          <Field>
-            <FieldLabel for="batch-tags">
-              {{ $t('browsers.batch_tags_label') }}
-            </FieldLabel>
-            <Input
-              id="batch-tags"
-              v-model="tagsRaw"
-              :placeholder="$t('browsers.batch_tags_ph')"
-              :disabled="isRunning"
-            />
-          </Field>
-
-          <Field>
-            <FieldLabel for="batch-os">
-              {{ $t('browsers.batch_os_label') }}
-            </FieldLabel>
-            <Select v-model="osPlatform" :disabled="isRunning">
-              <SelectTrigger id="batch-os" class="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectItem value="auto">
-                    {{ $t('browsers.batch_os_auto') }}
-                  </SelectItem>
-                  <SelectItem value="windows">Windows</SelectItem>
-                  <SelectItem value="macos">macOS</SelectItem>
-                  <SelectItem value="linux">Linux</SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </Field>
-
-          <Field v-if="availablePresets.length > 0">
-            <FieldLabel for="batch-preset">
-              {{ $t('browsers.batch_preset_label') }}
-            </FieldLabel>
-            <Select v-model="presetId" :disabled="isRunning">
-              <SelectTrigger id="batch-preset" class="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectItem value="__none__">
-                    {{ $t('browsers.batch_preset_auto') }}
-                  </SelectItem>
-                  <SelectItem
-                    v-for="preset in availablePresets"
-                    :key="preset.id"
-                    :value="preset.id"
-                  >
-                    {{ preset.label }}
-                  </SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </Field>
-
-          <Field>
-            <FieldLabel for="batch-driver">
-              {{ $t('browsers.batch_driver_label') }}
-            </FieldLabel>
-            <Select v-model="runtimeVersion" :disabled="isRunning">
-              <SelectTrigger id="batch-driver" class="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectItem value="__active__">
-                    {{
-                      $t('browsers.runtime_follow_active', {
-                        version: driversStore.activeDriverVersion || 'LTS',
-                      })
-                    }}
-                  </SelectItem>
-                  <SelectItem
-                    v-for="drv in installedDrivers"
-                    :key="drv.version"
-                    :value="drv.version"
-                  >
-                    v{{ drv.version }}
-                  </SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </Field>
-
-          <Field>
-            <FieldLabel for="batch-proxy-mode">
-              {{ $t('browsers.batch_proxy_mode_label') }}
-            </FieldLabel>
-            <Select v-model="proxyMode" :disabled="isRunning">
-              <SelectTrigger id="batch-proxy-mode" class="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectItem value="direct">
-                    {{ $t('browsers.batch_proxy_direct') }}
-                  </SelectItem>
-                  <SelectItem v-if="proxiesStore.items.length > 0" value="pool">
-                    {{ $t('browsers.batch_proxy_pool') }}
-                  </SelectItem>
-                  <SelectItem value="list">
-                    {{ $t('browsers.batch_proxy_list') }}
-                  </SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </Field>
-        </div>
-
-        <Field v-if="proxyMode === 'pool' && proxiesStore.items.length > 0">
-          <FieldLabel for="batch-proxy-pool">
-            {{ $t('browsers.batch_proxy_pool_label') }}
-          </FieldLabel>
-          <Select v-model="proxyId" :disabled="isRunning">
-            <SelectTrigger id="batch-proxy-pool" class="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                <SelectItem value="__none__">
-                  {{ $t('browsers.batch_proxy_direct') }}
-                </SelectItem>
-                <SelectItem
-                  v-for="px in proxiesStore.items"
-                  :key="px.id"
-                  :value="px.id"
-                >
-                  {{ px.name || px.host }} ({{ px.displayUri }})
-                </SelectItem>
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        </Field>
-
-        <Field v-if="proxyMode === 'list'">
-          <FieldLabel for="batch-proxy-list">
-            {{ $t('browsers.batch_proxy_list_label') }}
-          </FieldLabel>
-          <Textarea
-            id="batch-proxy-list"
-            v-model="proxiesRaw"
-            rows="3"
-            class="font-mono text-xs"
-            placeholder="socks5://user:pass@1.2.3.4:1080&#10;http://user:pass@5.6.7.8:8080"
-            :disabled="isRunning"
-          />
-          <FieldDescription>
-            {{ $t('browsers.batch_proxy_list_hint') }}
-          </FieldDescription>
-        </Field>
-
-        <div class="border-border/70 rounded-lg border px-3 py-2">
-          <button
-            type="button"
-            class="text-muted-foreground hover:text-foreground flex w-full items-center justify-between text-xs font-medium transition-colors"
-            data-testid="batch-advanced-toggle"
-            @click="showAdvanced = !showAdvanced"
-          >
-            <span>{{ $t('browsers.batch_advanced_toggle') }}</span>
-            <ChevronDown v-if="showAdvanced" class="size-3.5" />
-            <ChevronRight v-else class="size-3.5" />
-          </button>
-
-          <div
-            v-if="showAdvanced"
-            class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2"
-          >
-            <Field>
-              <FieldLabel for="batch-webrtc">
-                {{ $t('browsers.field_webrtc') }}
-              </FieldLabel>
-              <Select v-model="webrtcMode" :disabled="isRunning">
-                <SelectTrigger id="batch-webrtc" class="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    <SelectItem value="proxy_shielded">
-                      {{ $t('browsers.webrtc_proxy_shielded') }}
-                    </SelectItem>
-                    <SelectItem value="disabled">
-                      {{ $t('browsers.webrtc_disabled') }}
-                    </SelectItem>
-                    <SelectItem value="default">
-                      {{ $t('browsers.webrtc_default') }}
-                    </SelectItem>
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-            </Field>
-
-            <Field>
-              <FieldLabel for="batch-startup-urls">
-                {{ $t('browsers.field_startup_urls') }}
-              </FieldLabel>
-              <Input
-                id="batch-startup-urls"
-                v-model="startupUrlsRaw"
-                :placeholder="$t('browsers.batch_startup_urls_ph')"
-                :disabled="isRunning"
-              />
-            </Field>
-          </div>
-        </div>
-      </FieldGroup>
-
-      <DialogFooter class="gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          :disabled="isRunning"
-          @click="open = false"
+    <template #batch-scope="{ context, setFieldValue }">
+      <ToggleGroup
+        type="single"
+        variant="outline"
+        size="sm"
+        class="flex w-full"
+        :model-value="String(context.form.count ?? '')"
+        data-testid="batch-count-quick"
+        @update:model-value="
+          (val) => {
+            if (typeof val === 'string' && val) {
+              setFieldValue('count', Number(val));
+            }
+          }
+        "
+      >
+        <ToggleGroupItem
+          v-for="presetCount in BATCH_QUICK_COUNTS"
+          :key="presetCount"
+          :value="String(presetCount)"
+          :data-testid="`batch-count-quick-${presetCount}`"
+          class="data-[state=on]:border-foreground/25 data-[state=on]:bg-accent flex-1 font-mono tabular-nums data-[state=on]:font-semibold"
         >
-          {{ $t('common.cancel') }}
-        </Button>
-        <Button
-          type="button"
-          :disabled="!canSubmit"
-          data-testid="browsers-batch-submit"
-          @click="handleSubmit"
+          {{ presetCount }}
+        </ToggleGroupItem>
+      </ToggleGroup>
+    </template>
+
+    <template #batch-device-after="{ context }">
+      <PresetSummaryCard
+        :preset="findPresetById(allPresets, context.form.presetId)"
+        test-id="batch-preset-summary-card"
+      />
+    </template>
+
+    <template #batch-network-after="{ context }">
+      <div
+        v-if="
+          resolveProxyRatioBanner(context.form) ||
+          (hasBatchConfiguredProxy(context.form) &&
+            context.form.webrtcMode === 'default')
+        "
+        class="col-span-full flex flex-col gap-2"
+      >
+        <Alert
+          v-if="resolveProxyRatioBanner(context.form)"
+          :class="resolveProxyRatioBanner(context.form)?.className"
+          data-testid="batch-proxy-ratio-alert"
         >
-          <Spinner v-if="isRunning" data-icon="inline-start" />
-          <span>
-            {{
-              isRunning
-                ? $t('browsers.batch_progress', {
-                    done: progress ?? 0,
-                    total: total ?? 0,
-                  })
-                : $t('browsers.batch_submit', { count: Number(count) || 0 })
-            }}
-          </span>
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+          <AlertTriangle v-if="resolveProxyRatioBanner(context.form)?.warn" />
+          <Info v-else />
+          <AlertDescription class="flex items-center justify-between gap-2">
+            <span>{{ resolveProxyRatioBanner(context.form)?.text }}</span>
+            <Badge
+              v-if="context.form.proxyMode === 'list'"
+              variant="secondary"
+              class="shrink-0 font-mono text-[11px] tabular-nums"
+            >
+              {{ parseProxyLines(context.form.proxiesRaw).valid.length }}/{{
+                Math.max(
+                  1,
+                  Math.min(
+                    BATCH_MAX_COUNT,
+                    Math.trunc(Number(context.form.count) || 1),
+                  ),
+                )
+              }}
+            </Badge>
+          </AlertDescription>
+        </Alert>
+
+        <ProfileNetworkWarnings
+          :has-proxy="hasBatchConfiguredProxy(context.form)"
+          webrtc-leak-test-id="batch-warn-webrtc-leak"
+          :webrtc-mode="context.form.webrtcMode"
+        />
+      </div>
+    </template>
+  </SchemaSheet>
 </template>

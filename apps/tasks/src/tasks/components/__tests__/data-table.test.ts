@@ -46,7 +46,12 @@ describe('tasks overview view full DOM rendering', () => {
     expect(errors).toEqual([]);
     expect(host.textContent).toContain('All Issues');
     expect(host.textContent).toContain('Linh Nguyen');
-    expect(host.textContent).toContain('Rows per page');
+    expect(
+      host.querySelector('[data-testid="tasks-status-footer"]'),
+    ).not.toBeNull();
+    expect(
+      host.querySelector('[data-testid="footer-rows-ratio"]')?.textContent,
+    ).toContain('10 / 15');
 
     // Click "+ New Task" and verify Sheet + sticky Footer buttons render cleanly
     const newTaskBtn = [...host.querySelectorAll('button')].find((btn) =>

@@ -11,14 +11,11 @@ import {
   createClientVxeFetcher,
   downloadCsv,
   EmptyState,
-  MetricCard,
-  OperonVxeBulkBar,
+  OperonVxeFooterMetrics,
   OperonVxeGrid,
   OperonVxePagination,
   OperonVxeToolbar,
-  resolveFilterMetricPresetKey,
   TableRowActions,
-  toggleFilterMetricPreset,
   useAsyncAction,
   useOperonVxeTable,
 } from '@operon/common-ui';
@@ -36,7 +33,7 @@ import {
 } from '@lucide/vue';
 
 import { $t } from '../../locales';
-import { useBrowsersStore } from '../../stores/browsers';
+import { useBrowserActivityStore } from '../../stores/browser-activity';
 import {
   ACTIVITY_CSV_COLUMNS,
   createActivityFilterFields,
@@ -53,7 +50,7 @@ const emit = defineEmits<{
   openProfile: [browserId: string];
 }>();
 
-const store = useBrowsersStore();
+const store = useBrowserActivityStore();
 const { execute } = useAsyncAction();
 const gridRef = ref<null | OperonVxeGridExpose<BrowserActivityLog>>(null);
 
@@ -90,7 +87,11 @@ const rowActions: ActivityRowCallbacks = {
   onClearProfile: (log) => void requestClearProfile(log),
   onDeleteRow: (log) => void handleDeleteIds([log.id]),
   onOpenProfile: (browserId) => emit('openProfile', browserId),
-  onOpenUrl: (url) => window.open(url, '_blank', 'noopener,noreferrer'),
+  onOpenUrl: (url) => {
+    if (isExternalHttpUrl(url)) {
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+  },
 };
 
 const fetchPage = createClientVxeFetcher<BrowserActivityLog>({
@@ -117,6 +118,7 @@ const fetchPage = createClientVxeFetcher<BrowserActivityLog>({
 
 const {
   applyFacetPreset,
+  bulkActions,
   clearAllFilters,
   clearFilterField,
   clearSelection,
@@ -129,9 +131,10 @@ const {
   hasExtraFilters,
   infiniteScroll,
   isFiltered,
+  loadedCount,
+  loadingMore,
   maximized,
   onCheckboxChange,
-  onMenuClick,
   onScrollBoundary,
   onSortChange,
   pageSize,
@@ -154,9 +157,22 @@ const {
   toolbarColumns,
   totalRows,
 } = useOperonVxeTable<BrowserActivityLog>({
+  bulkActions: ({ selectedRows: picked }) => [
+    {
+      id: 'activity-danger',
+      items: [
+        {
+          destructive: true,
+          icon: Trash2,
+          id: 'delete',
+          label: $t('browsers.activity_panel_bulk_delete'),
+          onSelect: () => void handleDeleteIds(picked.map((r) => r.id)),
+        },
+      ],
+    },
+  ],
   columns: toggleColumns,
   createGridOptions: createActivityGridOptions,
-  defaultInfiniteScroll: false,
   defaultPageSize: 20,
   fetchPage,
   filterFields,
@@ -191,21 +207,41 @@ watch(
   },
 );
 
-const metricPresets = [
-  { key: 'all' },
-  { columnId: 'eventType', filterValue: 'page_visit', key: 'visits' },
-  { columnId: 'eventType', filterValue: 'session_start', key: 'sessions' },
-] as const;
-
-const activePresetKey = computed(() =>
-  resolveFilterMetricPresetKey(selectedFilters, metricPresets),
-);
-
-function handlePresetClick(key: 'all' | 'sessions' | 'visits') {
-  const preset = metricPresets.find((p) => p.key === key);
-  if (!preset) return;
-  toggleFilterMetricPreset(preset, activePresetKey.value, applyFacetPreset);
-}
+const footerMetricItems = computed(() => [
+  {
+    icon: History,
+    iconClass: 'text-muted-foreground',
+    key: 'all',
+    label: $t('browsers.activity_panel_kpi_total'),
+    value: stats.value.total,
+  },
+  {
+    columnId: 'eventType',
+    filterValue: 'page_visit',
+    icon: Globe,
+    iconClass: 'text-primary',
+    key: 'visits',
+    label: $t('browsers.activity_panel_kpi_visits'),
+    value: stats.value.visits,
+  },
+  {
+    columnId: 'eventType',
+    filterValue: 'session_start',
+    icon: Play,
+    iconClass: 'text-success',
+    key: 'sessions',
+    label: $t('browsers.activity_panel_kpi_sessions'),
+    value: stats.value.sessions,
+  },
+  {
+    clickable: false,
+    icon: User,
+    iconClass: 'text-muted-foreground',
+    key: 'profiles',
+    label: $t('browsers.activity_panel_kpi_profiles'),
+    value: stats.value.profiles,
+  },
+]);
 
 function handleExportCsv(rows: BrowserActivityLog[]) {
   downloadCsv({
@@ -321,50 +357,13 @@ function isExternalHttpUrl(value?: null | string): value is string {
       :maximized="maximized"
       :options="mergedGridOptions"
       @checkbox-change="onCheckboxChange"
-      @menu-click="onMenuClick"
       @scroll-boundary="onScrollBoundary"
       @sort-change="onSortChange"
     >
-      <template #metrics>
-        <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <MetricCard
-            interactive
-            :active="activePresetKey === 'all'"
-            :icon="History"
-            :label="$t('browsers.activity_panel_kpi_total')"
-            :value="stats.total"
-            tone="neutral"
-            @click="handlePresetClick('all')"
-          />
-          <MetricCard
-            interactive
-            :active="activePresetKey === 'visits'"
-            :icon="Globe"
-            :label="$t('browsers.activity_panel_kpi_visits')"
-            :value="stats.visits"
-            tone="primary"
-            @click="handlePresetClick('visits')"
-          />
-          <MetricCard
-            interactive
-            :active="activePresetKey === 'sessions'"
-            :icon="Play"
-            :label="$t('browsers.activity_panel_kpi_sessions')"
-            :value="stats.sessions"
-            tone="emerald"
-            @click="handlePresetClick('sessions')"
-          />
-          <MetricCard
-            :icon="User"
-            :label="$t('browsers.activity_panel_kpi_profiles')"
-            :value="stats.profiles"
-            tone="neutral"
-          />
-        </div>
-      </template>
-
       <template #toolbar>
         <OperonVxeToolbar
+          :bulk-actions="bulkActions"
+          :bulk-label="$t('common.actions')"
           :columns="toolbarColumns"
           :columns-customized="hasCustomColumnOrder"
           :context-menu-enabled="contextMenuEnabled"
@@ -375,6 +374,7 @@ function isExternalHttpUrl(value?: null | string): value is string {
           :infinite-scroll="infiniteScroll"
           :loading="store.workspaceActivityLoading"
           :maximized="maximized"
+          :on-clear-selection="clearSelection"
           :on-export-csv="() => handleExportCsv(store.workspaceActivityLogs)"
           :on-refresh="
             () => void store.fetchWorkspaceActivity().catch(() => {})
@@ -384,7 +384,11 @@ function isExternalHttpUrl(value?: null | string): value is string {
           :on-toggle-maximize="toggleMaximize"
           :search-placeholder="$t('browsers.activity_panel_search_ph')"
           :search-value="searchQuery"
+          :selected-count="selectedRows.length"
           :selected-filters="selectedFilters"
+          :selected-label="
+            $t('common.table.selectedCount', { count: selectedRows.length })
+          "
           @clear-all-filters="clearAllFilters"
           @clear-filter-field="clearFilterField"
           @reorder-columns="reorderColumns"
@@ -522,6 +526,17 @@ function isExternalHttpUrl(value?: null | string): value is string {
         />
       </template>
 
+      <template #footer>
+        <OperonVxeFooterMetrics
+          :items="footerMetricItems"
+          :loaded="loadedCount"
+          :loading="loadingMore"
+          :selected-filters="selectedFilters"
+          :total="totalRows"
+          @apply-preset="applyFacetPreset"
+        />
+      </template>
+
       <template #pagination>
         <OperonVxePagination
           v-if="!infiniteScroll"
@@ -534,24 +549,5 @@ function isExternalHttpUrl(value?: null | string): value is string {
         />
       </template>
     </OperonVxeGrid>
-
-    <OperonVxeBulkBar
-      :count="selectedRows.length"
-      :selected-label="
-        $t('browsers.activity_panel_selected', { count: selectedRows.length })
-      "
-      @clear="clearSelection"
-    >
-      <Button
-        variant="ghost"
-        size="sm"
-        class="text-destructive hover:text-destructive h-8 gap-1.5 text-xs"
-        data-testid="activity-bulk-delete-btn"
-        @click="handleDeleteIds(selectedRows.map((r) => r.id))"
-      >
-        <Trash2 class="size-3.5" />
-        <span>{{ $t('browsers.activity_panel_bulk_delete') }}</span>
-      </Button>
-    </OperonVxeBulkBar>
   </div>
 </template>

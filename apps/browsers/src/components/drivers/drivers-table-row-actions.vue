@@ -70,7 +70,7 @@ const actionGroups = computed(() =>
                   : undefined
               "
               :disabled="item.disabled"
-              @select="item.onSelect()"
+              @select="item.onSelect?.()"
             >
               <component :is="item.icon" v-if="item.icon" />
               <span>{{ item.label }}</span>

@@ -1,13 +1,12 @@
 import type {
   TableFilterField,
-  TableRowActionGroup,
   VxeColumnToggleConfig,
   VxeGridProps,
   VxeTableDensity,
 } from '@operon/common-ui';
 
 import type { BrowserProfileRecord } from '../../api/browsers';
-import type { BrowserRowCallbacks } from './browsers-table-row-actions.vue';
+import type { PoolProxyRecord } from '../../api/proxies';
 
 import { VXE_DENSITY_SIZE_MAP } from '@operon/common-ui';
 
@@ -15,30 +14,27 @@ import {
   Activity,
   CircleDot,
   Clock,
-  Cookie,
-  CopyPlus,
   Cpu,
-  Eye,
   Globe,
   HardDrive,
   History,
   Laptop,
-  Pencil,
-  Play,
   Puzzle,
   Server,
   Shield,
-  ShieldCheck,
-  Square,
   Star,
-  Trash2,
-  Unlink,
   Wifi,
 } from '@lucide/vue';
 
 import { $t } from '../../locales';
 
-export type { BrowserRowCallbacks };
+/** Returns true when a profile has either an inline proxy URI or a linked proxy pool entry. */
+export function isProfileProxied(profile: {
+  proxy?: null | string;
+  proxyId?: null | string;
+}): boolean {
+  return Boolean(profile.proxy?.trim() || profile.proxyId?.trim());
+}
 
 /** Masks embedded `user:pass@` credentials before rendering proxy endpoints in table cells. */
 export function formatProxyDisplay(raw?: null | string): string {
@@ -47,6 +43,31 @@ export function formatProxyDisplay(raw?: null | string): string {
     return '';
   }
   return value.replace(/:\/\/[^/@]+@/, '://***@');
+}
+
+/** Resolves the display label for either an inline proxy URI or a proxy pool entry. */
+export function resolveProfileProxyLabel(
+  profile: { proxy?: null | string; proxyId?: null | string },
+  poolProxies: readonly PoolProxyRecord[] = [],
+): string {
+  const inline = formatProxyDisplay(profile.proxy);
+  if (inline) {
+    return inline;
+  }
+  const proxyId = profile.proxyId?.trim();
+  if (!proxyId) {
+    return '';
+  }
+  const pooled = poolProxies.find((item) => item.id === proxyId);
+  if (pooled) {
+    return (
+      formatProxyDisplay(pooled.displayUri) ||
+      `${pooled.protocol}://${pooled.host}:${pooled.port}` ||
+      pooled.name?.trim() ||
+      proxyId
+    );
+  }
+  return proxyId;
 }
 
 /** Normalizes SQLite UTC timestamps (`YYYY-MM-DD HH:MM:SS`) or ISO strings into local display text. */
@@ -183,7 +204,7 @@ export function extractBrowserActivityBucket(
 export function extractLastActiveBucket(
   profile: BrowserProfileRecord,
   nowMs = Date.now(),
-): '24h' | '7d' | 'none' | 'older' {
+): '7d' | '24h' | 'none' | 'older' {
   const raw = profile.lastActivityAt?.trim();
   if (!raw) return 'none';
   const iso = raw.includes('T') ? raw : `${raw.replace(' ', 'T')}Z`;
@@ -195,8 +216,18 @@ export function extractLastActiveBucket(
   return 'older';
 }
 
-export function extractProxyFacets(profile: BrowserProfileRecord): string[] {
-  const raw = profile.proxy?.trim();
+export function extractProxyFacets(
+  profile: BrowserProfileRecord,
+  poolProxies: readonly PoolProxyRecord[] = [],
+): string[] {
+  let raw = profile.proxy?.trim();
+  if (!raw && profile.proxyId?.trim()) {
+    const pooled = poolProxies.find((item) => item.id === profile.proxyId?.trim());
+    raw =
+      pooled?.displayUri?.trim() ||
+      (pooled ? `${pooled.protocol}://${pooled.host}:${pooled.port}` : '') ||
+      profile.proxyId.trim();
+  }
   if (!raw) return ['direct'];
   const match = /^([a-z0-9]+):\/\//i.exec(raw);
   const scheme = match?.[1]?.toLowerCase();
@@ -205,10 +236,9 @@ export function extractProxyFacets(profile: BrowserProfileRecord): string[] {
     : ['proxied'];
 }
 
-export function createBrowserFacetExtractors(): Record<
-  string,
-  (row: BrowserProfileRecord) => string | string[] | undefined
-> {
+export function createBrowserFacetExtractors(
+  getPoolProxies?: () => readonly PoolProxyRecord[],
+): Record<string, (row: BrowserProfileRecord) => string | string[] | undefined> {
   return {
     activity: (b) => extractBrowserActivityBucket(b),
     cpuCores: (b) => String(b.fingerprintConfig?.hardwareConcurrency ?? 8),
@@ -223,7 +253,7 @@ export function createBrowserFacetExtractors(): Record<
     pid: (b) => (b.pid ? ['active', String(b.pid)] : ['none']),
     platform: (b) =>
       (b.fingerprintConfig?.osPlatform || 'windows').toLowerCase(),
-    proxy: (b) => extractProxyFacets(b),
+    proxy: (b) => extractProxyFacets(b, getPoolProxies?.() ?? []),
     status: (b) => (b.isRunning ? 'running' : 'stopped'),
     tags: (b) => (b.tags.length > 0 ? b.tags : ['__none__']),
     timezone: (b) => b.timezone?.trim() || 'UTC',
@@ -246,6 +276,7 @@ function buildUniqueFilterOptions(
 
 export function createBrowserFilterFields(
   profiles: readonly BrowserProfileRecord[] = [],
+  poolProxies: readonly PoolProxyRecord[] = [],
 ): TableFilterField[] {
   const detectedSchemes = new Set<string>();
   const activePorts: string[] = [];
@@ -260,7 +291,7 @@ export function createBrowserFilterFields(
   let hasEmptyExtensions = false;
 
   for (const profile of profiles) {
-    for (const part of extractProxyFacets(profile)) {
+    for (const part of extractProxyFacets(profile, poolProxies)) {
       if (part !== 'proxied' && part !== 'direct') detectedSchemes.add(part);
     }
     if (profile.debuggingPort) activePorts.push(String(profile.debuggingPort));
@@ -443,100 +474,6 @@ export function createBrowserFilterFields(
       icon: Globe,
       options: buildUniqueFilterOptions(timezones),
       title: $t('browsers.col_timezone'),
-    },
-  ];
-}
-
-export function createBrowserRowActionGroups(
-  profile: BrowserProfileRecord,
-  actions: BrowserRowCallbacks,
-  options?: { includeToggleRun?: boolean; mutating?: boolean },
-): TableRowActionGroup[] {
-  const mutating = Boolean(options?.mutating);
-  const primaryItems: TableRowActionGroup['items'] = [];
-  if (options?.includeToggleRun) {
-    primaryItems.push({
-      disabled: mutating,
-      icon: profile.isRunning ? Square : Play,
-      id: 'toggle-run',
-      label: profile.isRunning
-        ? $t('browsers.action_stop')
-        : $t('browsers.action_run'),
-      onSelect: () => actions.onToggleRun(profile),
-    });
-  }
-  primaryItems.push(
-    {
-      icon: Eye,
-      id: 'inspect',
-      label: $t('browsers.action_inspect'),
-      onSelect: () => actions.onInspect(profile),
-    },
-    {
-      icon: Pencil,
-      id: 'edit',
-      label: $t('common.edit'),
-      onSelect: () => actions.onEdit(profile),
-    },
-    {
-      icon: Cookie,
-      id: 'cookies',
-      label: $t('browsers.action_cookies'),
-      onSelect: () => actions.onCookies(profile),
-    },
-    {
-      icon: ShieldCheck,
-      id: 'stealth',
-      label: $t('browsers.action_stealth_check'),
-      onSelect: () => actions.onInspectStealth(profile),
-    },
-    {
-      hidden: !profile.proxy,
-      icon: Wifi,
-      id: 'probe-proxy',
-      label: $t('browsers.action_probe_proxy'),
-      onSelect: () => actions.onProbeProxy(profile),
-    },
-    {
-      disabled: profile.isDefault || mutating,
-      icon: Star,
-      id: 'set-default',
-      label: $t('browsers.action_set_default'),
-      onSelect: () => actions.onSetDefault(profile),
-    },
-    {
-      disabled: mutating,
-      icon: CopyPlus,
-      id: 'duplicate',
-      label: $t('browsers.action_duplicate'),
-      onSelect: () => actions.onDuplicate(profile),
-    },
-    {
-      disabled: profile.isRunning || mutating,
-      icon: Unlink,
-      id: 'unbind',
-      label: $t('browsers.browser_batch_unbind_btn'),
-      onSelect: () => actions.onUnbind(profile),
-    },
-  );
-
-  return [
-    {
-      id: 'primary',
-      items: primaryItems,
-    },
-    {
-      id: 'danger',
-      items: [
-        {
-          destructive: true,
-          disabled: mutating,
-          icon: Trash2,
-          id: 'delete',
-          label: $t('common.delete'),
-          onSelect: () => actions.onDelete(profile),
-        },
-      ],
     },
   ];
 }

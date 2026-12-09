@@ -38,7 +38,19 @@ import {
 } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
-import { Check, Copy, Globe, Plus, Star } from '@lucide/vue';
+import {
+  Check,
+  CheckCircle2,
+  Copy,
+  Download,
+  FileJson,
+  Flame,
+  Globe,
+  Plus,
+  Star,
+  Trash2,
+  UserCheck,
+} from '@lucide/vue';
 
 import { $t } from '../locales';
 import { TASK_CSV_COLUMNS, useTasksStore } from '../stores/tasks';
@@ -54,13 +66,15 @@ import {
   TASK_STATUS_MAP,
 } from '../tasks/components/columns';
 import TaskInspectorSheet from '../tasks/components/task-inspector-sheet.vue';
-import TasksTableBulkBar from '../tasks/components/tasks-table-bulk-bar.vue';
 import TasksTableMetrics from '../tasks/components/tasks-table-metrics.vue';
 import TasksTableRowActions from '../tasks/components/tasks-table-row-actions.vue';
 import {
+  assignees,
   getLabelText,
   getPriorityText,
   getStatusText,
+  priorities,
+  statuses,
 } from '../tasks/data/data';
 
 defineOptions({ name: 'TasksOverviewView' });
@@ -408,6 +422,7 @@ const fetchPage = createClientVxeFetcher<Task>({
 
 const {
   applyFacetPreset,
+  bulkActions,
   clearAllFilters,
   clearFilterField,
   clearSelection,
@@ -420,9 +435,10 @@ const {
   hasExtraFilters,
   infiniteScroll,
   isFiltered,
+  loadedCount,
+  loadingMore,
   maximized,
   onCheckboxChange,
-  onMenuClick,
   onScrollBoundary,
   onSortChange,
   pageSize,
@@ -445,10 +461,131 @@ const {
   toolbarColumns,
   totalRows,
 } = useOperonVxeTable<Task>({
+  bulkActions: ({ selectedRows: picked }) => {
+    const hasUnfinished = picked.some((t) => t.status !== 'done');
+    return [
+      {
+        id: 'task-status',
+        items: [
+          ...(hasUnfinished
+            ? [
+                {
+                  icon: Check,
+                  iconClass: 'text-success',
+                  id: 'mark-done',
+                  label: $t('tasks.action_mark_done'),
+                  onSelect: () =>
+                    void handleBulkUpdate(picked, { status: 'done' }, clearSelection),
+                },
+              ]
+            : []),
+          {
+            children: statuses.map((s) => ({
+              icon: s.icon,
+              id: `status-${s.value}`,
+              label: getStatusText(s.value, s.label),
+              onSelect: () =>
+                void handleBulkUpdate(picked, { status: s.value }, clearSelection),
+            })),
+            icon: CheckCircle2,
+            iconClass: 'text-primary',
+            id: 'set-status',
+            label: $t('tasks.col_status'),
+          },
+          {
+            children: priorities.map((p) => ({
+              icon: p.icon,
+              id: `priority-${p.value}`,
+              label: getPriorityText(p.value, p.label),
+              onSelect: () =>
+                void handleBulkUpdate(picked, { priority: p.value }, clearSelection),
+            })),
+            icon: Flame,
+            iconClass: 'text-warning',
+            id: 'set-priority',
+            label: $t('tasks.col_priority'),
+          },
+          {
+            children: assignees.map((a) => ({
+              id: `assignee-${a.value}`,
+              label: a.label,
+              onSelect: () =>
+                void handleBulkUpdate(picked, { assignee: a.value }, clearSelection),
+            })),
+            icon: UserCheck,
+            iconClass: 'text-success',
+            id: 'assign-owner',
+            label: $t('tasks.bulk_assign'),
+          },
+          ...(store.browsers.length > 0
+            ? [
+                {
+                  children: [
+                    {
+                      id: 'browser-none',
+                      label: $t('tasks.unassigned'),
+                      onSelect: () =>
+                        void handleBulkUpdate(
+                          picked,
+                          { browserId: null },
+                          clearSelection,
+                        ),
+                    },
+                    ...store.browsers.map((b) => ({
+                      icon: Globe,
+                      id: `browser-${b.id}`,
+                      label: b.name,
+                      onSelect: () =>
+                        void handleBulkUpdate(
+                          picked,
+                          { browserId: b.id },
+                          clearSelection,
+                        ),
+                    })),
+                  ],
+                  icon: Globe,
+                  iconClass: 'text-primary',
+                  id: 'assign-browser',
+                  label: $t('tasks.col_browser'),
+                },
+              ]
+            : []),
+        ],
+      },
+      {
+        id: 'task-export',
+        items: [
+          {
+            icon: Download,
+            id: 'export-csv',
+            label: 'CSV',
+            onSelect: () => handleExportCsv(picked),
+          },
+          {
+            icon: FileJson,
+            id: 'export-json',
+            label: 'JSON',
+            onSelect: () => handleExportJson(picked),
+          },
+        ],
+      },
+      {
+        id: 'task-danger',
+        items: [
+          {
+            destructive: true,
+            icon: Trash2,
+            id: 'delete',
+            label: $t('common.delete'),
+            onSelect: () => handleBulkDelete(picked, clearSelection),
+          },
+        ],
+      },
+    ];
+  },
   columns: toggleColumns,
   createGridOptions: (ctx) => createTasksGridOptions(ctx),
   defaultColumnVisibility: { label: false },
-  defaultInfiniteScroll: false,
   defaultPageSize: 10,
   exportFilename: 'operon-tasks',
   fetchPage,
@@ -491,7 +628,7 @@ function handleCellClick(params: VxeTableDefines.CellClickEventParams<Task>) {
 </script>
 
 <template>
-  <Page content-class="gap-3.5">
+  <Page content-class="flex min-h-0 flex-1 flex-col gap-3.5">
     <template #header-right>
       <Button
         size="sm"
@@ -510,20 +647,13 @@ function handleCellClick(params: VxeTableDefines.CellClickEventParams<Task>) {
       :options="gridOptions"
       @cell-click="handleCellClick"
       @checkbox-change="onCheckboxChange"
-      @menu-click="onMenuClick"
       @scroll-boundary="onScrollBoundary"
       @sort-change="onSortChange"
     >
-      <template #metrics>
-        <TasksTableMetrics
-          :metrics="store.metrics"
-          :selected-filters="selectedFilters"
-          @apply-preset="applyFacetPreset"
-        />
-      </template>
-
       <template #toolbar>
         <OperonVxeToolbar
+          :bulk-actions="bulkActions"
+          :bulk-label="$t('common.actions')"
           :columns="toolbarColumns"
           :columns-customized="hasCustomColumnOrder"
           :context-menu-enabled="contextMenuEnabled"
@@ -534,6 +664,7 @@ function handleCellClick(params: VxeTableDefines.CellClickEventParams<Task>) {
           :infinite-scroll="infiniteScroll"
           :loading="store.loading"
           :maximized="maximized"
+          :on-clear-selection="clearSelection"
           :on-export-csv="() => handleExportCsv(store.tasks)"
           :on-refresh="handleReset"
           :on-toggle-context-menu="toggleContextMenu"
@@ -541,7 +672,9 @@ function handleCellClick(params: VxeTableDefines.CellClickEventParams<Task>) {
           :on-toggle-maximize="toggleMaximize"
           :search-placeholder="$t('tasks.filter_placeholder')"
           :search-value="searchQuery"
+          :selected-count="selectedRows.length"
           :selected-filters="selectedFilters"
+          :selected-label="$t('tasks.bulk_selected')"
           @clear-all-filters="handleClearAllFilters"
           @clear-filter-field="clearFilterField"
           @reorder-columns="reorderColumns"
@@ -793,6 +926,17 @@ function handleCellClick(params: VxeTableDefines.CellClickEventParams<Task>) {
         />
       </template>
 
+      <template #footer>
+        <TasksTableMetrics
+          :loaded="loadedCount"
+          :loading="loadingMore"
+          :metrics="store.metrics"
+          :selected-filters="selectedFilters"
+          :total="totalRows"
+          @apply-preset="applyFacetPreset"
+        />
+      </template>
+
       <template #pagination>
         <OperonVxePagination
           v-if="!infiniteScroll"
@@ -805,18 +949,6 @@ function handleCellClick(params: VxeTableDefines.CellClickEventParams<Task>) {
         />
       </template>
     </OperonVxeGrid>
-
-    <TasksTableBulkBar
-      :browsers="store.browsers"
-      :selected-tasks="selectedRows"
-      @bulk-update="
-        (patch) => handleBulkUpdate(selectedRows, patch, clearSelection)
-      "
-      @bulk-delete="handleBulkDelete(selectedRows, clearSelection)"
-      @export-csv="handleExportCsv(selectedRows)"
-      @export-json="handleExportJson(selectedRows)"
-      @clear="clearSelection"
-    />
 
     <ActionUndoBar
       :dismiss-label="$t('common.close')"

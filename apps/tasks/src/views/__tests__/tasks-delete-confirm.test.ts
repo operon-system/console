@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { createApp, h } from 'vue';
+import { createApp, h, nextTick } from 'vue';
 
 import { setupOperonVxeTable } from '@operon/common-ui';
 
@@ -54,24 +54,35 @@ describe('tasks delete confirmation guard', () => {
       expect(checkbox).not.toBeNull();
     });
 
-    // Click row checkbox to show bulk bar and trigger bulk Delete button
+    // Click row checkbox to enable toolbar bulk trigger, then open dropdown and click Delete
     if (!checkbox) throw new Error('Row selection checkbox missing');
     (checkbox as HTMLElement).dispatchEvent(
       new MouseEvent('click', { bubbles: true }),
     );
 
-    let bulkDeleteBtn: HTMLButtonElement | undefined;
+    let bulkTrigger: HTMLButtonElement | null = null;
     await vi.waitFor(() => {
-      bulkDeleteBtn = [
-        ...host.querySelectorAll<HTMLButtonElement>('button'),
-      ].find(
-        (btn) =>
-          btn.textContent?.includes('Delete') ||
-          btn.textContent?.includes('common.delete'),
+      bulkTrigger = host.querySelector<HTMLButtonElement>(
+        '[data-testid="vxe-bulk-trigger"]',
       );
-      expect(bulkDeleteBtn).toBeDefined();
+      expect(bulkTrigger).not.toBeNull();
+      expect(bulkTrigger?.disabled).toBe(false);
     });
-    bulkDeleteBtn?.click();
+    (bulkTrigger as unknown as HTMLButtonElement).dispatchEvent(
+      new PointerEvent('pointerdown', { bubbles: true, button: 0 }),
+    );
+    (bulkTrigger as unknown as HTMLButtonElement).click();
+    await nextTick();
+    await nextTick();
+
+    let bulkDeleteItem: HTMLElement | null = null;
+    await vi.waitFor(() => {
+      bulkDeleteItem = document.body.querySelector<HTMLElement>(
+        '[data-testid="vxe-bulk-delete"]',
+      );
+      expect(bulkDeleteItem).not.toBeNull();
+    });
+    (bulkDeleteItem as unknown as HTMLElement).click();
 
     const deleteCallsBeforeConfirm = daemonFetchMock.mock.calls.filter(
       ([path]) => String(path).includes('/batch/delete'),

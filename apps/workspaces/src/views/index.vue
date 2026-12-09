@@ -36,7 +36,16 @@ import {
   Skeleton,
 } from '@operon-core/shadcn-ui';
 
-import { Building2, Check, Copy, Plus, RefreshCw, Shield } from '@lucide/vue';
+import {
+  Building2,
+  Check,
+  Copy,
+  Download,
+  Plus,
+  RefreshCw,
+  Shield,
+  Trash2,
+} from '@lucide/vue';
 
 import WorkspaceDeleteDialog from '../components/workspace-delete-dialog.vue';
 import WorkspaceFormSheet from '../components/workspace-form-sheet.vue';
@@ -48,7 +57,6 @@ import {
   WORKSPACE_CSV_COLUMNS,
   WORKSPACE_STATUS_MAP,
 } from '../components/workspaces-columns';
-import WorkspacesTableBulkBar from '../components/workspaces-table-bulk-bar.vue';
 import WorkspacesTableMetrics from '../components/workspaces-table-metrics.vue';
 import WorkspacesTableRowActions from '../components/workspaces-table-row-actions.vue';
 import { $t } from '../locales';
@@ -165,6 +173,7 @@ const fetchPage = createClientVxeFetcher<WorkspaceRecord>({
 
 const {
   applyFacetPreset,
+  bulkActions,
   clearAllFilters,
   clearFilterField,
   clearSelection,
@@ -177,9 +186,10 @@ const {
   hasExtraFilters,
   infiniteScroll,
   isFiltered,
+  loadedCount,
+  loadingMore,
   maximized,
   onCheckboxChange,
-  onMenuClick,
   onScrollBoundary,
   onSortChange,
   pageSize,
@@ -202,10 +212,36 @@ const {
   toolbarColumns,
   totalRows,
 } = useOperonVxeTable<WorkspaceRecord>({
+  bulkActions: ({ selectedRows: picked }) => [
+    {
+      id: 'workspace-export',
+      items: [
+        {
+          icon: Download,
+          id: 'export-csv',
+          label: 'CSV',
+          onSelect: () => handleExportCsv(picked),
+        },
+      ],
+    },
+    {
+      id: 'workspace-danger',
+      items: [
+        {
+          destructive: true,
+          disabled: picked.every((w) => w.isDefault),
+          icon: Trash2,
+          id: 'delete',
+          label: $t('workspaces.bulk_delete_btn'),
+          onSelect: () => {
+            bulkDeleteOpen.value = true;
+          },
+        },
+      ],
+    },
+  ],
   columns: toggleColumns,
   createGridOptions: (ctx) => createWorkspacesGridOptions(ctx),
-  defaultInfiniteScroll: false,
-  defaultPageSize: 10,
   exportFilename: 'operon-workspaces',
   fetchPage,
   filterFields,
@@ -278,19 +314,14 @@ function handleCellClick(
 <template>
   <Page content-class="flex min-h-0 flex-1 flex-col gap-3.5">
     <template #header-left>
-      <div class="flex items-center gap-2">
-        <Badge variant="outline" class="font-mono text-ui-caption tabular-nums">
-          {{ workspacesStore.workspaces.length }}
-        </Badge>
-        <Badge
-          v-if="workspacesStore.activeWorkspace"
-          variant="secondary"
-          class="hidden gap-1.5 text-ui-caption sm:inline-flex"
-        >
-          <Shield class="text-primary size-3" />
-          <span>{{ workspacesStore.activeWorkspace.name }}</span>
-        </Badge>
-      </div>
+      <Badge
+        v-if="workspacesStore.activeWorkspace"
+        variant="secondary"
+        class="hidden gap-1.5 text-ui-caption sm:inline-flex"
+      >
+        <Shield class="text-primary size-3" />
+        <span>{{ workspacesStore.activeWorkspace.name }}</span>
+      </Badge>
     </template>
 
     <template #header-right>
@@ -338,22 +369,13 @@ function handleCellClick(
       :options="gridOptions"
       @cell-click="handleCellClick"
       @checkbox-change="onCheckboxChange"
-      @menu-click="onMenuClick"
       @scroll-boundary="onScrollBoundary"
       @sort-change="onSortChange"
     >
-      <template #metrics>
-        <WorkspacesTableMetrics
-          :active-workspace-name="workspacesStore.activeWorkspace?.name ?? ''"
-          :active-workspace-slug="workspacesStore.activeWorkspace?.slug ?? ''"
-          :selected-filters="selectedFilters"
-          :stats="workspaceStats"
-          @apply-preset="applyFacetPreset"
-        />
-      </template>
-
       <template #toolbar>
         <OperonVxeToolbar
+          :bulk-actions="bulkActions"
+          :bulk-label="$t('common.actions')"
           :columns="toolbarColumns"
           :columns-customized="hasCustomColumnOrder"
           :context-menu-enabled="contextMenuEnabled"
@@ -364,6 +386,7 @@ function handleCellClick(
           :infinite-scroll="infiniteScroll"
           :loading="workspacesStore.isLoading"
           :maximized="maximized"
+          :on-clear-selection="clearSelection"
           :on-export-csv="() => handleExportCsv(workspacesStore.workspaces)"
           :on-refresh="() => workspacesStore.fetchWorkspaces(true)"
           :on-toggle-context-menu="toggleContextMenu"
@@ -371,7 +394,11 @@ function handleCellClick(
           :on-toggle-maximize="toggleMaximize"
           :search-placeholder="$t('workspaces.search_placeholder')"
           :search-value="searchQuery"
+          :selected-count="selectedRows.length"
           :selected-filters="selectedFilters"
+          :selected-label="
+            $t('workspaces.selected_count', { count: selectedRows.length })
+          "
           @clear-all-filters="clearAllFilters"
           @clear-filter-field="clearFilterField"
           @reorder-columns="reorderColumns"
@@ -482,6 +509,19 @@ function handleCellClick(
         />
       </template>
 
+      <template #footer>
+        <WorkspacesTableMetrics
+          :active-workspace-name="workspacesStore.activeWorkspace?.name ?? ''"
+          :active-workspace-slug="workspacesStore.activeWorkspace?.slug ?? ''"
+          :loaded="loadedCount"
+          :loading="loadingMore"
+          :selected-filters="selectedFilters"
+          :stats="workspaceStats"
+          :total="totalRows"
+          @apply-preset="applyFacetPreset"
+        />
+      </template>
+
       <template #pagination>
         <OperonVxePagination
           v-if="!infiniteScroll"
@@ -494,13 +534,6 @@ function handleCellClick(
         />
       </template>
     </OperonVxeGrid>
-
-    <WorkspacesTableBulkBar
-      :selected-workspaces="selectedRows"
-      @bulk-delete="bulkDeleteOpen = true"
-      @clear="clearSelection"
-      @export-csv="handleExportCsv(selectedRows)"
-    />
 
     <WorkspaceFormSheet v-model:open="formOpen" :target="editingTarget" />
 

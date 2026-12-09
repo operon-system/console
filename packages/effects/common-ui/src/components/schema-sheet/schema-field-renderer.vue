@@ -3,7 +3,12 @@ import type { SchemaFieldContext, SchemaFieldDef } from './types';
 
 import { computed } from 'vue';
 
-import { Label, OperonHelpTooltip, Skeleton } from '@operon-core/shadcn-ui';
+import {
+  Button,
+  Label,
+  OperonHelpTooltip,
+  Skeleton,
+} from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
 import { resolveSchemaComponent } from './registry';
@@ -36,11 +41,24 @@ const resolvedDescription = computed(() => {
     : props.field.description;
 });
 
+const resolvedDescriptionClass = computed(() => {
+  if (!props.field.descriptionClass) return undefined;
+  return typeof props.field.descriptionClass === 'function'
+    ? props.field.descriptionClass(props.context)
+    : props.field.descriptionClass;
+});
+
 const resolvedHelp = computed(() => {
   if (!props.field.help) return undefined;
   return typeof props.field.help === 'function'
     ? props.field.help(props.context)
     : props.field.help;
+});
+
+const resolvedInlineActionLabel = computed(() => {
+  const act = props.field.inlineAction;
+  if (!act) return '';
+  return typeof act.label === 'function' ? act.label(props.context) : act.label;
 });
 
 const isReadOnly = computed(() =>
@@ -231,7 +249,13 @@ function handleKeydown(event: KeyboardEvent) {
     </div>
     <p
       v-if="resolvedDescription && !error"
-      class="text-ui-caption text-muted-foreground leading-tight"
+      :data-testid="field.testId ? `${field.testId}-desc` : undefined"
+      :class="
+        cn(
+          'text-ui-caption text-muted-foreground leading-tight',
+          resolvedDescriptionClass,
+        )
+      "
     >
       {{ resolvedDescription }}
     </p>
@@ -276,6 +300,33 @@ function handleKeydown(event: KeyboardEvent) {
     </div>
 
     <Skeleton v-if="isLoading" class="h-9 w-full" />
+    <div v-else-if="field.inlineAction" class="flex items-center gap-2">
+      <component
+        :is="resolvedComponent"
+        v-bind="resolvedComponentProps"
+        class="min-w-0 flex-1"
+        :model-value="resolvedValue"
+        @blur="emit('blur')"
+        @keydown="handleKeydown"
+        @update:model-value="handleUpdate"
+      />
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        class="h-9 shrink-0 gap-1.5"
+        :data-testid="field.inlineAction.testId"
+        :disabled="isDisabled"
+        @click="field.inlineAction.onClick(context, handleUpdate)"
+      >
+        <component
+          :is="field.inlineAction.icon"
+          v-if="field.inlineAction.icon"
+          data-icon="inline-start"
+        />
+        <span>{{ resolvedInlineActionLabel }}</span>
+      </Button>
+    </div>
     <component
       :is="resolvedComponent"
       v-else
@@ -288,7 +339,13 @@ function handleKeydown(event: KeyboardEvent) {
 
     <p
       v-if="resolvedDescription && !error"
-      class="text-ui-caption text-muted-foreground leading-tight"
+      :data-testid="field.testId ? `${field.testId}-desc` : undefined"
+      :class="
+        cn(
+          'text-ui-caption text-muted-foreground leading-tight',
+          resolvedDescriptionClass,
+        )
+      "
     >
       {{ resolvedDescription }}
     </p>

@@ -8,7 +8,7 @@ import type {
 
 import { computed, ref, watch } from 'vue';
 
-import { Button, Spinner } from '@operon-core/shadcn-ui';
+import { Button, Card, Separator, Spinner } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
 import { ChevronDown, ChevronRight } from '@lucide/vue';
@@ -85,6 +85,12 @@ const visibleActions = computed(() =>
   ),
 );
 
+const isCardCollapsible = computed(() =>
+  Boolean(
+    props.section.collapsible && props.section.bordered && props.section.title,
+  ),
+);
+
 function actionLabel(action: SchemaActionDef): string {
   return typeof action.label === 'function'
     ? action.label(props.context)
@@ -93,24 +99,42 @@ function actionLabel(action: SchemaActionDef): string {
 </script>
 
 <template>
-  <section
+  <component
+    :is="isCardCollapsible ? Card : 'section'"
     v-if="
       visibleFields.length > 0 ||
       visibleActions.length > 0 ||
       resolvedDescription
     "
-    class="flex flex-col gap-3"
+    :class="
+      isCardCollapsible
+        ? 'shrink-0 gap-0 overflow-hidden py-0 shadow-none'
+        : 'flex shrink-0 flex-col gap-3'
+    "
   >
     <button
       v-if="section.collapsible && section.title"
       type="button"
       :data-testid="`schema-section-toggle-${section.id}`"
       :aria-expanded="isExpanded"
-      class="text-muted-foreground hover:text-foreground flex items-center justify-between gap-2 text-left text-xs font-medium tracking-wide transition-colors"
+      :class="
+        isCardCollapsible
+          ? 'hover:bg-muted/40 flex h-10 w-full items-center justify-between px-4 text-left text-sm font-medium transition-colors'
+          : 'text-muted-foreground hover:text-foreground flex items-center justify-between gap-2 text-left text-xs font-medium tracking-wide transition-colors'
+      "
       @click="handleToggleSection"
     >
       <span>{{ section.title }}</span>
-      <ChevronDown v-if="isExpanded" class="size-3.5 shrink-0" />
+      <ChevronDown
+        v-if="isCardCollapsible"
+        :class="
+          cn(
+            'text-muted-foreground size-4 shrink-0 transition-transform duration-150',
+            isExpanded && 'rotate-180',
+          )
+        "
+      />
+      <ChevronDown v-else-if="isExpanded" class="size-3.5 shrink-0" />
       <ChevronRight v-else class="size-3.5 shrink-0" />
     </button>
     <h3
@@ -121,117 +145,130 @@ function actionLabel(action: SchemaActionDef): string {
     </h3>
 
     <template v-if="!section.collapsible || isExpanded">
-      <p
-        v-if="resolvedDescription"
-        class="text-muted-foreground text-xs leading-relaxed"
-      >
-        {{ resolvedDescription }}
-      </p>
+      <Separator v-if="isCardCollapsible" />
+      <div :class="isCardCollapsible ? 'flex flex-col gap-3 p-4' : 'contents'">
+        <p
+          v-if="resolvedDescription"
+          class="text-muted-foreground text-xs leading-relaxed"
+        >
+          {{ resolvedDescription }}
+        </p>
 
-      <!-- Descriptions Box / Rows -->
-      <div
-        v-if="section.kind === 'descriptions'"
-        :class="
-          cn(
-            'flex flex-col gap-2',
-            section.bordered !== false && 'border-border rounded-lg border p-3',
-          )
-        "
-      >
-        <SchemaFieldRenderer
-          v-for="field in visibleFields"
-          :key="field.name"
-          layout="descriptions"
-          :context="context"
-          :disabled="submitting"
-          :error="errors[field.name]"
-          :field="field"
-          :model-value="context.form[field.name]"
-          @blur="emit('blurField', field.name)"
-          @submit="emit('submit')"
-          @update:model-value="(val) => emit('updateField', field, val)"
-        />
-      </div>
+        <!-- Descriptions Box / Rows -->
+        <div
+          v-if="section.kind === 'descriptions'"
+          :class="
+            cn(
+              'flex flex-col gap-2',
+              section.bordered !== false &&
+                !isCardCollapsible &&
+                'border-border rounded-lg border p-3',
+            )
+          "
+        >
+          <SchemaFieldRenderer
+            v-for="field in visibleFields"
+            :key="field.name"
+            layout="descriptions"
+            :context="context"
+            :disabled="submitting"
+            :error="errors[field.name]"
+            :field="field"
+            :model-value="context.form[field.name]"
+            @blur="emit('blurField', field.name)"
+            @submit="emit('submit')"
+            @update:model-value="(val) => emit('updateField', field, val)"
+          />
+        </div>
 
-      <!-- Compact 2-Column Metadata Grid -->
-      <div
-        v-else-if="section.kind === 'grid'"
-        :class="
-          cn(
-            'grid grid-cols-2 gap-3',
-            section.bordered !== false && 'border-border rounded-lg border p-3',
-          )
-        "
-      >
-        <SchemaFieldRenderer
-          v-for="field in visibleFields"
-          :key="field.name"
-          layout="grid"
-          :context="context"
-          :disabled="submitting"
-          :error="errors[field.name]"
-          :field="field"
-          :model-value="context.form[field.name]"
-          @blur="emit('blurField', field.name)"
-          @submit="emit('submit')"
-          @update:model-value="(val) => emit('updateField', field, val)"
-        />
-      </div>
+        <!-- Compact 2-Column Metadata Grid -->
+        <div
+          v-else-if="section.kind === 'grid'"
+          :class="
+            cn(
+              'grid grid-cols-2 gap-3',
+              section.bordered !== false &&
+                !isCardCollapsible &&
+                'border-border rounded-lg border p-3',
+            )
+          "
+        >
+          <SchemaFieldRenderer
+            v-for="field in visibleFields"
+            :key="field.name"
+            layout="grid"
+            :context="context"
+            :disabled="submitting"
+            :error="errors[field.name]"
+            :field="field"
+            :model-value="context.form[field.name]"
+            @blur="emit('blurField', field.name)"
+            @submit="emit('submit')"
+            @update:model-value="(val) => emit('updateField', field, val)"
+          />
+        </div>
 
-      <!-- Form Fields Grid -->
-      <div
-        v-else
-        :class="
-          cn(
-            'grid gap-3.5',
-            formGridClass,
-            section.bordered && 'border-border rounded-lg border p-3',
-          )
-        "
-      >
-        <SchemaFieldRenderer
-          v-for="field in visibleFields"
-          :key="field.name"
-          layout="form"
-          :context="context"
-          :disabled="submitting"
-          :error="errors[field.name]"
-          :field="field"
-          :model-value="context.form[field.name]"
-          @blur="emit('blurField', field.name)"
-          @submit="emit('submit')"
-          @update:model-value="(val) => emit('updateField', field, val)"
-        />
+        <!-- Form Fields Grid -->
+        <div
+          v-else
+          :class="
+            cn(
+              'grid gap-3.5',
+              formGridClass,
+              section.bordered &&
+                !isCardCollapsible &&
+                'border-border rounded-lg border p-3',
+            )
+          "
+        >
+          <div v-if="section.slotName" class="col-span-full">
+            <slot name="before-fields"></slot>
+          </div>
+          <SchemaFieldRenderer
+            v-for="field in visibleFields"
+            :key="field.name"
+            layout="form"
+            :context="context"
+            :disabled="submitting"
+            :error="errors[field.name]"
+            :field="field"
+            :model-value="context.form[field.name]"
+            @blur="emit('blurField', field.name)"
+            @submit="emit('submit')"
+            @update:model-value="(val) => emit('updateField', field, val)"
+          />
+          <slot v-if="section.slotName" name="after-fields"></slot>
+        </div>
+
+        <!-- Section-scoped Actions -->
+        <div v-if="visibleActions.length > 0" class="flex flex-wrap gap-2">
+          <Button
+            v-for="act in visibleActions"
+            :key="act.key"
+            type="button"
+            size="sm"
+            :variant="act.variant ?? 'default'"
+            :class="cn('h-8', act.class)"
+            :disabled="
+              submitting ||
+              actionLoadingKey === act.key ||
+              act.disabledWhen?.(context)
+            "
+            @click="emit('action', act)"
+          >
+            <Spinner
+              v-if="actionLoadingKey === act.key || act.loadingWhen?.(context)"
+              data-icon="inline-start"
+            />
+            <component
+              :is="act.icon"
+              v-else-if="act.icon"
+              data-icon="inline-start"
+            />
+            <span>{{ actionLabel(act) }}</span>
+          </Button>
+        </div>
       </div>
     </template>
-
-    <!-- Section-scoped Actions -->
-    <div v-if="visibleActions.length > 0" class="flex flex-wrap gap-2">
-      <Button
-        v-for="act in visibleActions"
-        :key="act.key"
-        type="button"
-        size="sm"
-        :variant="act.variant ?? 'default'"
-        :class="cn('h-8', act.class)"
-        :disabled="
-          submitting ||
-          actionLoadingKey === act.key ||
-          act.disabledWhen?.(context)
-        "
-        @click="emit('action', act)"
-      >
-        <Spinner
-          v-if="actionLoadingKey === act.key || act.loadingWhen?.(context)"
-          data-icon="inline-start"
-        />
-        <component
-          :is="act.icon"
-          v-else-if="act.icon"
-          data-icon="inline-start"
-        />
-        <span>{{ actionLabel(act) }}</span>
-      </Button>
-    </div>
-  </section>
+  </component>
 </template>

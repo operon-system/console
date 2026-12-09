@@ -406,6 +406,170 @@
         }
       }
     },
+    "/api/v1/browsers/activity": {
+      "get": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "List collected activity logs across browser profiles in a workspace",
+        "description": "Returns collected page visits, session start/stop lifecycle events, and stealth check logs across matching profiles (newest first).",
+        "operationId": "list_workspace_browser_activity",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "browserId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "eventType",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "example": 500
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Workspace browser activity logs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrowserActivityListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid filter ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Clear collected activity logs across a workspace or profile",
+        "operationId": "clear_workspace_browser_activity",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "browserId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cleared browser activity logs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClearBrowserActivityResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid workspace or browser ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/browsers/activity/batch/delete": {
+      "post": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Delete selected browser activity log rows by ID",
+        "operationId": "batch_delete_browser_activity",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchDeleteBrowserActivityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Deleted selected activity logs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClearBrowserActivityResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/browsers/auto-detect": {
       "post": {
         "tags": [
@@ -566,6 +730,41 @@
         }
       }
     },
+    "/api/v1/browsers/drivers/schema": {
+      "get": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Get dynamic fingerprint schema registry for a driver version",
+        "operationId": "get_browser_driver_schema",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "query",
+            "description": "Target driver version (defaults to workspace active driver)",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Driver schema registry and resolved capability descriptor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DriverSchemaRegistryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/browsers/drivers/{version}": {
       "delete": {
         "tags": [
@@ -611,6 +810,38 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/browsers/drivers/{version}/cancel": {
+      "post": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Cancel an in-flight browser driver download",
+        "operationId": "cancel_browser_driver_download",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "description": "Target driver version or active alias",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cancellation signal delivered",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DriverActionResponse"
                 }
               }
             }
@@ -695,6 +926,37 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/browsers/grid/tile": {
+      "post": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Arrange all running browser windows across screen grid cells via CDP",
+        "operationId": "tile_browser_windows",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TileBrowserWindowsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Running windows teleported cleanly into grid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TileBrowserWindowsResponse"
                 }
               }
             }
@@ -2080,6 +2342,301 @@
         }
       }
     },
+    "/api/v1/chat/threads": {
+      "post": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "Create or update a chat thread summary in SQLite",
+        "operationId": "create_chat_thread",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StoredChatThreadSummary"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Created chat thread",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoredChatThreadSummary"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Database write error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/chat/threads/{id}": {
+      "get": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "Load persisted TanStack AI message state for a thread from SQLite",
+        "operationId": "get_chat_thread_state",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Chat thread ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thread persisted state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatThreadStateResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Database query error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "Save persisted TanStack AI message state for a thread in SQLite",
+        "operationId": "save_chat_thread_state",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Chat thread ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveChatThreadStateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Thread state saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Database write error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "Delete a chat thread and its checkpoints from SQLite",
+        "operationId": "delete_chat_thread",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Chat thread ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thread deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Database write error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/chat/threads/{id}/checkpoints": {
+      "post": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "Append a checkpoint snapshot for a chat thread in SQLite",
+        "operationId": "add_chat_checkpoint",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Chat thread ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddChatCheckpointRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Updated thread checkpoints",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatCheckpointsResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Database write error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/chat/workspace": {
+      "get": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "Load persisted chat threads, checkpoints, active thread, and AI settings from SQLite",
+        "operationId": "get_chat_workspace",
+        "responses": {
+          "200": {
+            "description": "Chat workspace state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatWorkspaceStateResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Database query error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "Update active chat thread or AI engine settings in SQLite",
+        "operationId": "update_chat_workspace",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateChatWorkspaceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Updated chat metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Database write error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/events": {
       "get": {
         "tags": [
@@ -2810,6 +3367,250 @@
         }
       }
     },
+    "/api/v1/system/monitors": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "List connected host monitors for window grid layout",
+        "description": "Detects monitors connected to the PC, returning logical DIP work areas, bounds, primary flag, and DPI scale factors.",
+        "operationId": "get_system_monitors",
+        "responses": {
+          "200": {
+            "description": "Connected host monitors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemMonitorsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/system/notifications": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "List stored notifications and do-not-disturb flag from SQLite",
+        "operationId": "list_notifications",
+        "responses": {
+          "200": {
+            "description": "Notifications state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationsStateResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Database query error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Persist a notification item in SQLite",
+        "operationId": "upsert_notification",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StoredNotification"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Stored notification",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoredNotification"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Database write error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Clear all stored notifications from SQLite",
+        "operationId": "clear_notifications",
+        "responses": {
+          "200": {
+            "description": "All notifications cleared",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Database write error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/system/notifications/batch-delete": {
+      "post": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Delete selected notifications from SQLite",
+        "operationId": "batch_delete_notifications",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchDeleteNotificationsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Notifications removed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Database write error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/system/notifications/dnd": {
+      "put": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Set notification do-not-disturb flag in SQLite",
+        "operationId": "set_notifications_dnd",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetNotificationsDndRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "DND flag saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetNotificationsDndRequest"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Database write error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/system/notifications/read": {
+      "post": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Mark one, multiple, or all notifications as read in SQLite",
+        "operationId": "mark_notifications_read",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkNotificationsReadRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Notifications marked read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Database write error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/system/processes": {
       "get": {
         "tags": [
@@ -2949,6 +3750,76 @@
           },
           "404": {
             "description": "Process run not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/system/profile": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Get local operator profile from SQLite",
+        "operationId": "get_operator_profile",
+        "responses": {
+          "200": {
+            "description": "Operator profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperatorProfileRecord"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Database query error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Update local operator profile in SQLite",
+        "operationId": "update_operator_profile",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOperatorProfileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Updated operator profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperatorProfileRecord"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Database write error",
             "content": {
               "application/json": {
                 "schema": {
@@ -3589,6 +4460,15 @@
           }
         }
       },
+      "AddChatCheckpointRequest": {
+        "type": "object",
+        "required": [
+          "entry"
+        ],
+        "properties": {
+          "entry": {}
+        }
+      },
       "ApiErrorResponse": {
         "type": "object",
         "required": [
@@ -3630,12 +4510,29 @@
             "description": "Number of profiles to generate (1..=50)",
             "minimum": 0
           },
+          "extensions": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional unpacked extension paths or IDs applied to generated profiles"
+          },
           "groupName": {
             "type": [
               "string",
               "null"
             ],
             "description": "Optional group folder name (defaults to \"default\")"
+          },
+          "lang": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional navigator language override (e.g. `en-US`, `vi-VN`)"
           },
           "namePrefix": {
             "type": [
@@ -3658,12 +4555,56 @@
             ],
             "description": "Optional coherent hardware preset ID"
           },
+          "proxies": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional list of custom proxy URIs assigned round-robin across generated profiles"
+          },
           "proxyId": {
             "type": [
               "string",
               "null"
             ],
             "description": "Optional Proxy Pool ID applied to generated profiles"
+          },
+          "runtimeVersion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional Chromium driver version override"
+          },
+          "startupUrls": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional initial URLs opened on launch"
+          },
+          "tags": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional tags applied to every generated profile"
+          },
+          "timezone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional IANA timezone applied when a proxy is assigned"
           },
           "webrtcMode": {
             "type": [
@@ -3702,6 +4643,21 @@
           },
           "success": {
             "type": "boolean"
+          }
+        }
+      },
+      "BatchDeleteBrowserActivityRequest": {
+        "type": "object",
+        "required": [
+          "ids"
+        ],
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            }
           }
         }
       },
@@ -3771,6 +4727,17 @@
           },
           "reason": {
             "type": "string"
+          }
+        }
+      },
+      "BatchDeleteNotificationsRequest": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -3861,6 +4828,12 @@
           "browserId": {
             "type": "string"
           },
+          "browserName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "createdAt": {
             "type": "string"
           },
@@ -3891,6 +4864,12 @@
             ]
           },
           "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "workspaceId": {
             "type": [
               "string",
               "null"
@@ -4104,6 +5083,13 @@
             ],
             "description": "Optional linked Proxy Pool ID"
           },
+          "runtimeVersion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional per-profile Chromium driver version override (defaults to active driver)"
+          },
           "startupFlags": {
             "type": "array",
             "items": {
@@ -4196,6 +5182,7 @@
               "extraFlags": [],
               "headless": false,
               "runtimeVersion": null,
+              "startUrl": null,
               "type": "chromium",
               "userAgent": null
             }
@@ -4224,7 +5211,8 @@
               "matrix": {
                 "columns": 3,
                 "rows": 2
-              }
+              },
+              "mode": "auto"
             }
           },
           "lifecycle": {
@@ -4298,6 +5286,7 @@
             "extraFlags": [],
             "headless": false,
             "runtimeVersion": null,
+            "startUrl": "https://www.google.com",
             "type": "chromium",
             "userAgent": null
           },
@@ -4392,6 +5381,79 @@
               "string",
               "null"
             ]
+          }
+        }
+      },
+      "ChatCheckpointsResponse": {
+        "type": "object",
+        "required": [
+          "checkpoints"
+        ],
+        "properties": {
+          "checkpoints": {
+            "type": "array",
+            "items": {}
+          }
+        }
+      },
+      "ChatEngineSettingsRecord": {
+        "type": "object",
+        "properties": {
+          "apiKey": {
+            "type": "string"
+          },
+          "baseUrl": {
+            "type": "string"
+          },
+          "customModel": {
+            "type": "string"
+          },
+          "selectedModelId": {
+            "type": "string"
+          },
+          "sseUrl": {
+            "type": "string"
+          }
+        }
+      },
+      "ChatThreadStateResponse": {
+        "type": "object",
+        "properties": {
+          "state": {}
+        }
+      },
+      "ChatWorkspaceStateResponse": {
+        "type": "object",
+        "required": [
+          "checkpointsByThread",
+          "settings",
+          "threads"
+        ],
+        "properties": {
+          "activeThreadId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "checkpointsByThread": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {}
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "settings": {
+            "$ref": "#/components/schemas/ChatEngineSettingsRecord"
+          },
+          "threads": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StoredChatThreadSummary"
+            }
           }
         }
       },
@@ -4801,6 +5863,13 @@
             ],
             "description": "Randomize omitted hardware, display, locale, and User-Agent fields via backend matrix (defaults to true)"
           },
+          "runtimeVersion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional Chromium driver version override (omit or null to follow active driver)"
+          },
           "startupFlags": {
             "type": [
               "array",
@@ -5153,6 +6222,83 @@
           }
         }
       },
+      "DisplayMonitorInfo": {
+        "type": "object",
+        "description": "Connected host monitor geometry and DPI scaling descriptor.",
+        "required": [
+          "index",
+          "id",
+          "name",
+          "isPrimary",
+          "scaleFactor",
+          "bounds",
+          "workArea",
+          "physicalBounds",
+          "physicalWorkArea"
+        ],
+        "properties": {
+          "bounds": {
+            "$ref": "#/components/schemas/DisplayRect"
+          },
+          "id": {
+            "type": "string"
+          },
+          "index": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "isPrimary": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "physicalBounds": {
+            "$ref": "#/components/schemas/DisplayRect"
+          },
+          "physicalWorkArea": {
+            "$ref": "#/components/schemas/DisplayRect"
+          },
+          "scaleFactor": {
+            "type": "number",
+            "format": "double"
+          },
+          "workArea": {
+            "$ref": "#/components/schemas/DisplayRect"
+          }
+        }
+      },
+      "DisplayRect": {
+        "type": "object",
+        "description": "Logical or physical rectangular bounds of a display or work area.",
+        "required": [
+          "x",
+          "y",
+          "width",
+          "height"
+        ],
+        "properties": {
+          "height": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "width": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "x": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "y": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "DisplaySettings": {
         "type": "object",
         "properties": {
@@ -5211,6 +6357,56 @@
           }
         }
       },
+      "DriverCapabilitySchema": {
+        "type": "object",
+        "required": [
+          "versionFamily",
+          "engine",
+          "fields"
+        ],
+        "properties": {
+          "engine": {
+            "type": "string"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DriverSchemaField"
+            }
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "versionFamily": {
+            "type": "string"
+          }
+        }
+      },
+      "DriverFieldOption": {
+        "type": "object",
+        "required": [
+          "label",
+          "value"
+        ],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        }
+      },
+      "DriverFieldStorage": {
+        "type": "string",
+        "enum": [
+          "typed",
+          "custom_param"
+        ]
+      },
       "DriverReleaseItem": {
         "type": "object",
         "required": [
@@ -5253,6 +6449,115 @@
           }
         }
       },
+      "DriverSchemaField": {
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "storage",
+          "widget",
+          "group",
+          "readOnly"
+        ],
+        "properties": {
+          "cliFlag": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "defaultValue": {},
+          "deprecated": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "group": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "max": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "min": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "options": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/DriverFieldOption"
+            }
+          },
+          "readOnly": {
+            "type": "boolean"
+          },
+          "storage": {
+            "$ref": "#/components/schemas/DriverFieldStorage"
+          },
+          "widget": {
+            "$ref": "#/components/schemas/DriverSchemaWidget"
+          }
+        }
+      },
+      "DriverSchemaRegistryResponse": {
+        "type": "object",
+        "required": [
+          "activeVersion",
+          "schema",
+          "schemas"
+        ],
+        "properties": {
+          "activeVersion": {
+            "type": "string"
+          },
+          "schema": {
+            "$ref": "#/components/schemas/DriverCapabilitySchema"
+          },
+          "schemas": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/DriverCapabilitySchema"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "DriverSchemaWidget": {
+        "type": "string",
+        "enum": [
+          "text",
+          "number",
+          "select",
+          "multi_toggle",
+          "switch",
+          "readonly"
+        ]
+      },
       "EngineSettings": {
         "type": "object",
         "properties": {
@@ -5273,6 +6578,14 @@
               "null"
             ],
             "description": "Optional installed antidetect runtime version under ~/.operon/browser/runtimes/",
+            "default": null
+          },
+          "startUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional default URL opened when starting profiles that do not define startup URLs",
             "default": null
           },
           "type": {
@@ -5340,6 +6653,16 @@
               "string",
               "null"
             ]
+          },
+          "customParams": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            }
           },
           "deviceMemoryGb": {
             "type": [
@@ -5508,6 +6831,47 @@
               "columns": 3,
               "rows": 2
             }
+          },
+          "mode": {
+            "type": "string",
+            "description": "Layout mode: \"auto\" (fit live window count) or \"fixed\" (use matrix columns x rows)",
+            "default": "auto"
+          }
+        }
+      },
+      "GridWorkArea": {
+        "type": "object",
+        "description": "Optional host display work-area bounds reported by UI (`screen.avail*`).",
+        "properties": {
+          "offsetX": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "offsetY": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "screenHeight": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "screenWidth": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
           }
         }
       },
@@ -5695,6 +7059,15 @@
             "items": {
               "$ref": "#/components/schemas/DriverReleaseItem"
             }
+          },
+          "schemas": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/DriverCapabilitySchema"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
           }
         }
       },
@@ -5742,6 +7115,20 @@
             "format": "int64",
             "description": "Total installed physical RAM in bytes",
             "minimum": 0
+          }
+        }
+      },
+      "MarkNotificationsReadRequest": {
+        "type": "object",
+        "properties": {
+          "all": {
+            "type": "boolean"
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -5800,6 +7187,38 @@
             "type": "string",
             "description": "Default WebRTC policy: \"proxy_shielded\" | \"disabled\" | \"default\"",
             "default": "proxy_shielded"
+          }
+        }
+      },
+      "NotificationsStateResponse": {
+        "type": "object",
+        "required": [
+          "doNotDisturb",
+          "items"
+        ],
+        "properties": {
+          "doNotDisturb": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StoredNotification"
+            }
+          }
+        }
+      },
+      "OperatorProfileRecord": {
+        "type": "object",
+        "properties": {
+          "avatarUrl": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "introduction": {
+            "type": "string"
           }
         }
       },
@@ -5916,6 +7335,12 @@
             ]
           },
           "proxyId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "runtimeVersion": {
             "type": [
               "string",
               "null"
@@ -6503,6 +7928,21 @@
           }
         }
       },
+      "SaveChatThreadStateRequest": {
+        "type": "object",
+        "required": [
+          "state"
+        ],
+        "properties": {
+          "state": {},
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "SecretOpResult": {
         "type": "object",
         "required": [
@@ -6605,6 +8045,17 @@
           }
         }
       },
+      "SetNotificationsDndRequest": {
+        "type": "object",
+        "required": [
+          "doNotDisturb"
+        ],
+        "properties": {
+          "doNotDisturb": {
+            "type": "boolean"
+          }
+        }
+      },
       "SetSecretRequest": {
         "type": "object",
         "required": [
@@ -6703,6 +8154,16 @@
               "format": "int32",
               "minimum": 0
             }
+          },
+          "workArea": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GridWorkArea"
+              }
+            ]
           }
         },
         "example": {
@@ -6786,6 +8247,72 @@
           }
         }
       },
+      "StoredChatThreadSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "messageCount",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "createdAt": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "messageCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "title": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        }
+      },
+      "StoredNotification": {
+        "type": "object",
+        "required": [
+          "id",
+          "title"
+        ],
+        "properties": {
+          "avatar": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "isRead": {
+            "type": "boolean"
+          },
+          "link": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "query": {},
+          "severity": {
+            "type": "string"
+          },
+          "state": {},
+          "title": {
+            "type": "string"
+          }
+        }
+      },
       "SwitchWorkspaceRequest": {
         "type": "object",
         "required": [
@@ -6854,6 +8381,22 @@
           "cpuUsage": 12.5,
           "memoryFree": 8388608,
           "memoryTotal": 16777216
+        }
+      },
+      "SystemMonitorsResponse": {
+        "type": "object",
+        "description": "Connected PC monitors returned for visual grid placement",
+        "required": [
+          "monitors"
+        ],
+        "properties": {
+          "monitors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DisplayMonitorInfo"
+            },
+            "description": "Connected physical and logical monitor rectangles (primary first)"
+          }
         }
       },
       "SystemResponse": {
@@ -6954,6 +8497,54 @@
           }
         }
       },
+      "TileBrowserWindowsRequest": {
+        "type": "object",
+        "properties": {
+          "workArea": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GridWorkArea"
+              }
+            ]
+          }
+        }
+      },
+      "TileBrowserWindowsResponse": {
+        "type": "object",
+        "required": [
+          "tiled",
+          "failed",
+          "columns",
+          "rows",
+          "mode"
+        ],
+        "properties": {
+          "columns": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "failed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "mode": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "tiled": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
       "UnbindBrowserResponse": {
         "type": "object",
         "required": [
@@ -7032,6 +8623,13 @@
               "null"
             ],
             "description": "Optional Proxy Pool ID"
+          },
+          "runtimeVersion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional Chromium driver version override"
           },
           "startupFlags": {
             "type": [
@@ -7192,6 +8790,27 @@
           }
         }
       },
+      "UpdateChatWorkspaceRequest": {
+        "type": "object",
+        "properties": {
+          "activeThreadId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "settings": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ChatEngineSettingsRecord"
+              }
+            ]
+          }
+        }
+      },
       "UpdateDisplaySettingsRequest": {
         "type": "object",
         "properties": {
@@ -7262,6 +8881,12 @@
             ]
           },
           "runtimeVersion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "startUrl": {
             "type": [
               "string",
               "null"
@@ -7378,6 +9003,12 @@
                 "$ref": "#/components/schemas/UpdateGridMatrixRequest"
               }
             ]
+          },
+          "mode": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -7440,6 +9071,29 @@
             "minimum": 0
           },
           "webrtcMode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "UpdateOperatorProfileRequest": {
+        "type": "object",
+        "properties": {
+          "avatarUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fullName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "introduction": {
             "type": [
               "string",
               "null"

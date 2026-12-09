@@ -16,13 +16,14 @@ import {
 } from '@operon/common-ui';
 import { useDaemonHeartbeat, useKernel } from '@operon/kernel';
 
-import { Badge, Skeleton, Spinner, toast } from '@operon-core/shadcn-ui';
+import { Badge, Skeleton, Spinner } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
-import { Check, Cpu, SearchX, WifiOff } from '@lucide/vue';
+import { Check, Cpu, Download, SearchX, Trash2, WifiOff } from '@lucide/vue';
 
 import { $t } from '../../locales';
 import { useBrowserDriversStore } from '../../stores/browser-drivers';
+import { useBrowserEventsStore } from '../../stores/browser-events';
 import { useBrowsersStore } from '../../stores/browsers';
 import {
   createDriverFilterFields,
@@ -51,6 +52,7 @@ const props = withDefaults(
 const kernel = useKernel();
 const browsersStore = useBrowsersStore();
 const driversStore = useBrowserDriversStore();
+const eventsStore = useBrowserEventsStore();
 const daemon = useDaemonHeartbeat({ intervalMs: 5000 });
 
 const busyVersion = ref<null | string>(null);
@@ -87,7 +89,7 @@ async function refreshAll() {
 
 async function handleInstall(version: string) {
   try {
-    browsersStore.subscribeEvents();
+    eventsStore.subscribeEvents();
     await driversStore.installDriver(version);
   } catch (error) {
     const msg = notifyError(
@@ -142,7 +144,7 @@ const detailSchema = createDriverDetailSchema({
   getProgress: (version) => driversStore.driverProgress[version],
   hasRunningSessions: () => hasRunningSessions.value,
   isBusy: (version) => busyVersion.value === version,
-  onCopy: () => toast.success($t('common.copied')),
+  onCopy: () => kernel.events.notify('success', $t('common.copied')),
   ...rowActions,
 });
 
@@ -176,8 +178,10 @@ const fetchPage = createClientVxeFetcher<DriverReleaseItem>({
 
 const {
   applyFacetPreset,
+  bulkActions,
   clearAllFilters,
   clearFilterField,
+  clearSelection,
   contextMenuEnabled,
   currentPage,
   density,
@@ -185,8 +189,10 @@ const {
   gridOptions,
   hasCustomColumnOrder,
   infiniteScroll,
+  loadedCount,
+  loadingMore,
   maximized,
-  onMenuClick,
+  onCheckboxChange,
   onScrollBoundary,
   onSortChange,
   pageSize,
@@ -194,6 +200,7 @@ const {
   resetColumns,
   searchQuery,
   selectedFilters,
+  selectedRows,
   setCurrentPage,
   setDensity,
   setPageSize,
@@ -208,9 +215,48 @@ const {
   toolbarColumns,
   totalRows,
 } = useOperonVxeTable<DriverReleaseItem>({
+  bulkActions: ({ selectedRows: picked }) => {
+    const installable = picked.filter((d) => !d.installed);
+    const uninstallable = picked.filter((d) => d.installed && !d.isActive);
+    return [
+      {
+        id: 'driver-bulk',
+        items: [
+          ...(installable.length > 0
+            ? [
+                {
+                  icon: Download,
+                  id: 'install',
+                  label: `${$t('browsers.driver_install_btn')} (${installable.length})`,
+                  onSelect: () => {
+                    void Promise.allSettled(
+                      installable.map((d) => handleInstall(d.version)),
+                    ).then(() => clearSelection());
+                  },
+                },
+              ]
+            : []),
+          ...(uninstallable.length > 0
+            ? [
+                {
+                  destructive: true,
+                  icon: Trash2,
+                  id: 'uninstall',
+                  label: `${$t('browsers.driver_uninstall_btn')} (${uninstallable.length})`,
+                  onSelect: () => {
+                    void Promise.allSettled(
+                      uninstallable.map((d) => handleUninstall(d.version)),
+                    ).then(() => clearSelection());
+                  },
+                },
+              ]
+            : []),
+        ],
+      },
+    ];
+  },
   columns: toggleColumns,
   createGridOptions: (ctx) => createDriversGridOptions(ctx),
-  defaultInfiniteScroll: false,
   defaultPageSize: 10,
   fetchPage,
   filterFields,
@@ -237,12 +283,18 @@ watch(
 function handleCellClick(
   params: VxeTableDefines.CellClickEventParams<DriverReleaseItem>,
 ) {
-  if (params.column?.field === 'actions') return;
+  if (params.column?.type === 'checkbox' || params.column?.field === 'actions') {
+    return;
+  }
+  const target = params.$event?.target as HTMLElement | null | undefined;
+  if (target?.closest('button, a, [role="button"], .vxe-cell--checkbox')) {
+    return;
+  }
   openDriverDetail(params.row);
 }
 
 onMounted(() => {
-  browsersStore.subscribeEvents();
+  eventsStore.subscribeEvents();
   if (daemon.isHealthy.value && driversStore.drivers.length === 0) {
     void refreshAll();
   }
@@ -250,7 +302,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   if (!props.embedded) {
-    browsersStore.unsubscribeEvents();
+    eventsStore.unsubscribeEvents();
   }
 });
 
@@ -258,7 +310,7 @@ watch(
   () => daemon.isHealthy.value,
   (healthy) => {
     if (healthy) {
-      browsersStore.subscribeEvents();
+      eventsStore.subscribeEvents();
       void refreshAll();
     }
   },
@@ -314,20 +366,14 @@ watch(
       :maximized="maximized"
       :options="gridOptions"
       @cell-click="handleCellClick"
-      @menu-click="onMenuClick"
+      @checkbox-change="onCheckboxChange"
       @scroll-boundary="onScrollBoundary"
       @sort-change="onSortChange"
     >
-      <template #metrics>
-        <DriversTableMetrics
-          :drivers="driversStore.drivers"
-          :selected-filters="selectedFilters"
-          @apply-preset="applyFacetPreset"
-        />
-      </template>
-
       <template #toolbar>
         <OperonVxeToolbar
+          :bulk-actions="bulkActions"
+          :bulk-label="$t('common.actions')"
           :columns="toolbarColumns"
           :columns-customized="hasCustomColumnOrder"
           :context-menu-enabled="contextMenuEnabled"
@@ -337,13 +383,18 @@ watch(
           :infinite-scroll="infiniteScroll"
           :loading="driversStore.driversLoading"
           :maximized="maximized"
+          :on-clear-selection="clearSelection"
           :on-refresh="daemon.isHealthy.value ? refreshAll : undefined"
           :on-toggle-context-menu="toggleContextMenu"
           :on-toggle-infinite-scroll="toggleInfiniteScroll"
           :on-toggle-maximize="toggleMaximize"
           :search-placeholder="$t('browsers.drivers_filter_placeholder')"
           :search-value="searchQuery"
+          :selected-count="selectedRows.length"
           :selected-filters="selectedFilters"
+          :selected-label="
+            $t('common.table.selectedCount', { count: selectedRows.length })
+          "
           @clear-all-filters="clearAllFilters"
           @clear-filter-field="clearFilterField"
           @reorder-columns="reorderColumns"
@@ -463,6 +514,17 @@ watch(
           :icon="SearchX"
           icon-class="size-5"
           :title="$t('browsers.drivers_empty_title')"
+        />
+      </template>
+
+      <template #footer>
+        <DriversTableMetrics
+          :drivers="driversStore.drivers"
+          :loaded="loadedCount"
+          :loading="loadingMore"
+          :selected-filters="selectedFilters"
+          :total="totalRows"
+          @apply-preset="applyFacetPreset"
         />
       </template>
 

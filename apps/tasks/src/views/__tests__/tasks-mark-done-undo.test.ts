@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { createApp, h } from 'vue';
+import { createApp, h, nextTick } from 'vue';
 
 import { setupOperonVxeTable } from '@operon/common-ui';
 
@@ -74,14 +74,29 @@ describe('tasks mark done undo bar', () => {
       new MouseEvent('click', { bubbles: true }),
     );
 
-    let markDoneBtn: HTMLButtonElement | null = null;
+    let bulkTrigger: HTMLButtonElement | null = null;
     await vi.waitFor(() => {
-      markDoneBtn = host.querySelector<HTMLButtonElement>(
-        '[data-testid="tasks-bulk-mark-done"]',
+      bulkTrigger = host.querySelector<HTMLButtonElement>(
+        '[data-testid="vxe-bulk-trigger"]',
       );
-      expect(markDoneBtn).not.toBeNull();
+      expect(bulkTrigger).not.toBeNull();
+      expect(bulkTrigger?.disabled).toBe(false);
     });
-    (markDoneBtn as unknown as HTMLButtonElement).click();
+    (bulkTrigger as unknown as HTMLButtonElement).dispatchEvent(
+      new PointerEvent('pointerdown', { bubbles: true, button: 0 }),
+    );
+    (bulkTrigger as unknown as HTMLButtonElement).click();
+    await nextTick();
+    await nextTick();
+
+    let markDoneItem: HTMLElement | null = null;
+    await vi.waitFor(() => {
+      markDoneItem = document.body.querySelector<HTMLElement>(
+        '[data-testid="vxe-bulk-mark-done"]',
+      );
+      expect(markDoneItem).not.toBeNull();
+    });
+    (markDoneItem as unknown as HTMLElement).click();
 
     await vi.waitFor(() => {
       expect(daemonFetchMock.mock.calls.map(([path]) => path)).toContain(

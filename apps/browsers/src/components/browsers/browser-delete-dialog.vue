@@ -83,7 +83,7 @@ watch(open, (isOpen) => {
           :disabled="loading || (hasRunning && !forceStop)"
           @click.prevent="emit('confirm', forceStop)"
         >
-          {{ $t('common.delete') }}
+          {{ $t('browsers.action_move_trash') }}
         </AlertDialogAction>
       </AlertDialogFooter>
     </AlertDialogContent>

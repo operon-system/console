@@ -24,11 +24,13 @@ interface OperonVxePaginationProps {
   currentPage: number;
   pageSize: number;
   pageSizes?: number[];
+  showTotal?: boolean;
   total: number;
 }
 
 const props = withDefaults(defineProps<OperonVxePaginationProps>(), {
   pageSizes: () => [5, 8, 15, 30],
+  showTotal: false,
 });
 
 const emit = defineEmits<{
@@ -46,9 +48,10 @@ const canNext = computed(() => props.currentPage < pageCount.value);
 
 <template>
   <div
-    class="flex flex-col gap-3 px-1 sm:flex-row sm:items-center sm:justify-between"
+    class="flex flex-col gap-3 px-1 sm:flex-row sm:items-center"
+    :class="showTotal ? 'sm:justify-between' : 'sm:justify-end'"
   >
-    <div class="text-muted-foreground flex-1 text-ui-label">
+    <div v-if="showTotal" class="text-muted-foreground flex-1 text-ui-label">
       {{ $t('common.table.totalRows', { total }) }}
     </div>
 

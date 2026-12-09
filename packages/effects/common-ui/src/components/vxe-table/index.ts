@@ -4,7 +4,8 @@ export {
   createClientVxeFetcher,
 } from './client-fetch';
 export { registerShadcnVxeInterceptors } from './interceptors';
-export { default as OperonVxeBulkBar } from './OperonVxeBulkBar.vue';
+export { default as OperonVxeFooterMetrics } from './OperonVxeFooterMetrics.vue';
+export type { FooterMetricItem } from './OperonVxeFooterMetrics.vue';
 export { default as OperonVxeGrid } from './OperonVxeGrid.vue';
 export { default as OperonVxePagination } from './OperonVxePagination.vue';
 export { default as OperonVxeToolbar } from './OperonVxeToolbar.vue';
@@ -39,6 +40,8 @@ export {
   type VxeRowActionContext,
 } from './use-operon-vxe-table';
 export {
+  resolveVxeContextMenuBinding,
   useVxeContextMenu,
   type UseVxeContextMenuOptions,
+  type VxeContextMenuBinding,
 } from './use-vxe-context-menu';

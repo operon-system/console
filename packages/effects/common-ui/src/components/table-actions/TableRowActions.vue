@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { ButtonVariants } from '@operon-core/shadcn-ui';
+
 import type { TableRowActionGroup } from './types';
 
 import { computed } from 'vue';
@@ -7,14 +9,14 @@ import {
   Button,
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
 import { MoreHorizontal } from '@lucide/vue';
+
+import ActionMenuItems from './ActionMenuItems.vue';
+import { filterVisibleActionGroups } from './registry';
 
 const props = withDefaults(
   defineProps<{
@@ -22,24 +24,29 @@ const props = withDefaults(
     contentClass?: string;
     groups: TableRowActionGroup[];
     justify?: 'end' | 'start';
+    side?: 'bottom' | 'left' | 'right' | 'top';
+    testIdPrefix?: string;
+    triggerClass?: string;
     triggerLabel?: string;
+    triggerSize?: ButtonVariants['size'];
+    triggerTestId?: string;
+    triggerVariant?: ButtonVariants['variant'];
   }>(),
   {
     align: 'end',
     contentClass: 'min-w-44 w-max max-w-64',
     justify: 'start',
+    side: undefined,
+    testIdPrefix: 'row-action',
+    triggerClass: undefined,
     triggerLabel: 'Actions',
+    triggerSize: 'icon-xs',
+    triggerTestId: 'table-row-actions-trigger',
+    triggerVariant: 'ghost',
   },
 );
 
-const visibleGroups = computed(() =>
-  props.groups
-    .map((group) => ({
-      ...group,
-      items: group.items.filter((item) => !item.hidden),
-    }))
-    .filter((group) => group.items.length > 0),
-);
+const visibleGroups = computed(() => filterVisibleActionGroups(props.groups));
 </script>
 
 <template>
@@ -57,31 +64,24 @@ const visibleGroups = computed(() =>
     <DropdownMenu v-if="visibleGroups.length > 0">
       <DropdownMenuTrigger as-child>
         <Button
-          size="icon-xs"
-          variant="ghost"
-          data-testid="table-row-actions-trigger"
+          type="button"
+          :size="triggerSize"
+          :variant="triggerVariant"
+          :class="triggerClass"
+          :data-testid="triggerTestId"
           :aria-label="triggerLabel"
+          :title="triggerLabel"
         >
-          <MoreHorizontal />
+          <slot name="trigger-content">
+            <MoreHorizontal />
+          </slot>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent :align="align" :class="contentClass">
-        <template v-for="(group, index) in visibleGroups" :key="group.id">
-          <DropdownMenuSeparator v-if="index > 0" />
-          <DropdownMenuGroup>
-            <DropdownMenuItem
-              v-for="item in group.items"
-              :key="item.id"
-              :data-testid="`row-action-${item.id}`"
-              :disabled="item.disabled"
-              :variant="item.destructive ? 'destructive' : 'default'"
-              @select="item.onSelect()"
-            >
-              <component :is="item.icon" v-if="item.icon" />
-              <span>{{ item.label }}</span>
-            </DropdownMenuItem>
-          </DropdownMenuGroup>
-        </template>
+      <DropdownMenuContent :align="align" :side="side" :class="contentClass">
+        <ActionMenuItems
+          :groups="visibleGroups"
+          :test-id-prefix="testIdPrefix"
+        />
       </DropdownMenuContent>
     </DropdownMenu>
   </div>

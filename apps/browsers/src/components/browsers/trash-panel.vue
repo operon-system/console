@@ -14,6 +14,7 @@ import {
   confirm,
   createClientVxeFetcher,
   EmptyState,
+  OperonVxeFooterMetrics,
   OperonVxeGrid,
   OperonVxePagination,
   OperonVxeToolbar,
@@ -21,17 +22,26 @@ import {
   useOperonVxeTable,
   VXE_DENSITY_SIZE_MAP,
 } from '@operon/common-ui';
+import { useKernel } from '@operon/kernel';
 
 import { Badge, Button, Spinner } from '@operon-core/shadcn-ui';
 
 import { RotateCcw, Trash2 } from '@lucide/vue';
 
+import {
+  pushBrowserNotification,
+  runSettledBatch,
+} from '../../composables/batch-runner';
 import { $t } from '../../locales';
-import { useBrowsersStore } from '../../stores/browsers';
+import { useBrowserTrashStore } from '../../stores/browser-trash';
+import { useProxiesStore } from '../../stores/proxies';
+import { resolveProfileProxyLabel } from './columns';
 
 defineOptions({ name: 'TrashPanel' });
 
-const store = useBrowsersStore();
+const kernel = useKernel();
+const store = useBrowserTrashStore();
+const proxiesStore = useProxiesStore();
 const { execute } = useAsyncAction();
 const gridRef = ref<null | OperonVxeGridExpose<BrowserProfileRecord>>(null);
 
@@ -46,7 +56,9 @@ const fetchPage = createClientVxeFetcher<BrowserProfileRecord>({
   matchesKeyword: (item, q) =>
     item.name.toLowerCase().includes(q) ||
     item.id.toLowerCase().includes(q) ||
-    (item.proxy || '').toLowerCase().includes(q),
+    resolveProfileProxyLabel(item, proxiesStore.items)
+      .toLowerCase()
+      .includes(q),
   sortExtractors: {
     deletedAt: (item) => item.deletedAt || '',
     name: (item) => item.name,
@@ -130,20 +142,25 @@ function buildRowActions(item: BrowserProfileRecord): TableRowActionGroup[] {
 }
 
 const {
+  bulkActions,
+  clearSelection,
   contextMenuEnabled,
   currentPage,
   density,
   gridOptions,
   hasCustomColumnOrder,
   infiniteScroll,
+  loadedCount,
+  loadingMore,
   maximized,
-  onMenuClick,
+  onCheckboxChange,
   onScrollBoundary,
   onSortChange,
   pageSize,
   reorderColumns,
   resetColumns,
   searchQuery,
+  selectedRows,
   setCurrentPage,
   setDensity,
   setPageSize,
@@ -157,9 +174,28 @@ const {
   toolbarColumns,
   totalRows,
 } = useOperonVxeTable<BrowserProfileRecord>({
+  bulkActions: ({ selectedRows: picked }) => [
+    {
+      id: 'trash-bulk',
+      items: [
+        {
+          icon: RotateCcw,
+          id: 'restore',
+          label: $t('browsers.trash_restore_btn'),
+          onSelect: () => void handleBulkRestore(picked),
+        },
+        {
+          destructive: true,
+          icon: Trash2,
+          id: 'purge',
+          label: $t('browsers.trash_purge_btn'),
+          onSelect: () => void handleBulkPurge(picked),
+        },
+      ],
+    },
+  ],
   columns: toggleColumns,
   createGridOptions: buildGridOptions,
-  defaultInfiniteScroll: false,
   defaultPageSize: 10,
   fetchPage,
   gridRef,
@@ -203,19 +239,58 @@ async function requestPurge(item: { id: string; name: string }) {
   await confirm({
     beforeClose: async ({ isConfirm }) => {
       if (!isConfirm) return true;
-      const res = await execute(
-        () => store.removeProfile(item.id, true, true),
-        {
-          errorFallback: $t('browsers.browser_action_failed'),
-          success: $t('browsers.trash_purged_msg', { name: item.name }),
-          tracking: { action: 'purgeProfile', view: 'TrashPanel' },
-        },
-      );
+      const res = await execute(() => store.purgeProfile(item.id), {
+        errorFallback: $t('browsers.browser_action_failed'),
+        success: $t('browsers.trash_purged_msg', { name: item.name }),
+        tracking: { action: 'purgeProfile', view: 'TrashPanel' },
+      });
       return res.ok;
     },
     cancelText: $t('common.cancel'),
     confirmText: $t('browsers.trash_purge_btn'),
     content: $t('browsers.trash_purge_confirm_desc', { name: item.name }),
+    icon: 'warning',
+    title: $t('browsers.trash_purge_confirm_title'),
+  }).catch(() => {});
+}
+async function handleBulkRestore(targets: BrowserProfileRecord[]) {
+  if (targets.length === 0) return;
+  const summary = await runSettledBatch({
+    eligible: targets,
+    formatMessage: (done, total) =>
+      $t('browsers.trash_bulk_restored_done', { done, total }),
+    notify: (severity, msg) =>
+      pushBrowserNotification(kernel, severity, msg, '/browsers?panel=trash'),
+    runMany: (item) => store.restoreProfile(item.id),
+  });
+  if (summary.succeeded > 0) {
+    await clearSelection();
+  }
+}
+
+async function handleBulkPurge(targets: BrowserProfileRecord[]) {
+  if (targets.length === 0) return;
+  await confirm({
+    beforeClose: async ({ isConfirm }) => {
+      if (!isConfirm) return true;
+      const summary = await runSettledBatch({
+        eligible: targets,
+        formatMessage: (done, total) =>
+          $t('browsers.trash_bulk_purged_done', { done, total }),
+        notify: (severity, msg) =>
+          pushBrowserNotification(kernel, severity, msg, '/browsers?panel=trash'),
+        runMany: (item) => store.purgeProfile(item.id),
+      });
+      if (summary.succeeded > 0) {
+        await clearSelection();
+      }
+      return summary.succeeded > 0;
+    },
+    cancelText: $t('common.cancel'),
+    confirmText: $t('browsers.trash_purge_btn'),
+    content: $t('browsers.trash_purge_confirm_desc', {
+      name: `${targets.length}`,
+    }),
     icon: 'warning',
     title: $t('browsers.trash_purge_confirm_title'),
   }).catch(() => {});
@@ -236,12 +311,14 @@ async function requestPurge(item: { id: string; name: string }) {
       class="min-h-0 flex-1"
       :maximized="maximized"
       :options="mergedGridOptions"
-      @menu-click="onMenuClick"
+      @checkbox-change="onCheckboxChange"
       @scroll-boundary="onScrollBoundary"
       @sort-change="onSortChange"
     >
       <template #toolbar>
         <OperonVxeToolbar
+          :bulk-actions="bulkActions"
+          :bulk-label="$t('common.actions')"
           :columns="toolbarColumns"
           :columns-customized="hasCustomColumnOrder"
           :context-menu-enabled="contextMenuEnabled"
@@ -249,12 +326,17 @@ async function requestPurge(item: { id: string; name: string }) {
           :infinite-scroll="infiniteScroll"
           :loading="store.trashLoading"
           :maximized="maximized"
+          :on-clear-selection="clearSelection"
           :on-refresh="() => void store.fetchTrash().catch(() => {})"
           :on-toggle-context-menu="toggleContextMenu"
           :on-toggle-infinite-scroll="toggleInfiniteScroll"
           :on-toggle-maximize="toggleMaximize"
           :search-placeholder="$t('common.search')"
           :search-value="searchQuery"
+          :selected-count="selectedRows.length"
+          :selected-label="
+            $t('common.table.selectedCount', { count: selectedRows.length })
+          "
           @reorder-columns="reorderColumns"
           @reset-columns="resetColumns"
           @toggle-column="toggleColumn"
@@ -284,10 +366,15 @@ async function requestPurge(item: { id: string; name: string }) {
 
       <template #proxy="{ row: item }">
         <span class="font-mono text-xs">
-          <Badge v-if="!item.proxy" variant="outline">
+          <Badge
+            v-if="!resolveProfileProxyLabel(item, proxiesStore.items)"
+            variant="outline"
+          >
             {{ $t('browsers.direct_badge') }}
           </Badge>
-          <span v-else>{{ item.proxy }}</span>
+          <span v-else>{{
+            resolveProfileProxyLabel(item, proxiesStore.items)
+          }}</span>
         </span>
       </template>
 
@@ -325,6 +412,23 @@ async function requestPurge(item: { id: string; name: string }) {
           </Button>
         </div>
       </template>
+      <template #footer>
+        <OperonVxeFooterMetrics
+          :items="[
+            {
+              icon: Trash2,
+              iconClass: 'text-muted-foreground',
+              key: 'all',
+              label: $t('browsers.cmd_tab_trash'),
+              value: store.trashedItems.length,
+            },
+          ]"
+          :loaded="loadedCount"
+          :loading="loadingMore"
+          :total="totalRows"
+        />
+      </template>
+
       <template #pagination>
         <OperonVxePagination
           v-if="!infiniteScroll"

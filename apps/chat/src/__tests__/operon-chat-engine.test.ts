@@ -197,4 +197,37 @@ describe('@operon/chat TanStack AI engine', () => {
     state.selectThread(secondId);
     expect(state.activeCheckpoints.value).toHaveLength(1);
   });
+
+  it('keeps chat state out of browser localStorage and routes through SQLite APIs', async () => {
+    const getItemSpy = vi.fn(() => null);
+    const setItemSpy = vi.fn();
+    vi.stubGlobal('localStorage', {
+      getItem: getItemSpy,
+      removeItem: vi.fn(),
+      setItem: setItemSpy,
+    });
+    try {
+      const kernel = createMockKernel();
+      const state = useChatWorkspaceState(kernel);
+      state.createNewThread();
+      const createdId = state.activeThreadId.value;
+      state.addCheckpoint(createdId, [
+        { id: 'm1', parts: [{ content: 'hi', type: 'text' }], role: 'user' },
+      ]);
+      await Promise.resolve();
+
+      expect(getItemSpy).not.toHaveBeenCalled();
+      expect(setItemSpy).not.toHaveBeenCalled();
+      const calledEndpoints = (
+        kernel.api.localDaemonFetch as ReturnType<typeof vi.fn>
+      ).mock.calls.map(([endpoint]) => String(endpoint));
+      expect(calledEndpoints).toContain('/api/v1/chat/workspace');
+      expect(calledEndpoints).toContain('/api/v1/chat/threads');
+      expect(calledEndpoints).toContain(
+        `/api/v1/chat/threads/${createdId}/checkpoints`,
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

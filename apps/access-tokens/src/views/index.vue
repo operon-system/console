@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OperonVxeGridExpose } from '@operon/common-ui';
+import type { FooterMetricItem, OperonVxeGridExpose } from '@operon/common-ui';
 import type { AccessTokenRecord } from '@operon/sdk';
 
 import type { AccessTokenRowCallbacks } from '../components/access-tokens-columns';
@@ -7,16 +7,15 @@ import type { AccessTokenRowCallbacks } from '../components/access-tokens-column
 import { computed, onMounted, ref, watch } from 'vue';
 
 import {
+  confirm,
   createClientVxeFetcher,
   EmptyState,
-  MetricCard,
+  OperonVxeFooterMetrics,
   OperonVxeGrid,
   OperonVxePagination,
   OperonVxeToolbar,
   Page,
-  resolveFilterMetricPresetKey,
   TableRowActions,
-  toggleFilterMetricPreset,
   useClipboard,
   useOperonVxeTable,
 } from '@operon/common-ui';
@@ -127,8 +126,10 @@ const fetchPage = createClientVxeFetcher<AccessTokenRecord>({
 
 const {
   applyFacetPreset,
+  bulkActions,
   clearAllFilters,
   clearFilterField,
+  clearSelection,
   contextMenuEnabled,
   currentPage,
   density,
@@ -138,8 +139,10 @@ const {
   hasExtraFilters,
   infiniteScroll,
   isFiltered,
+  loadedCount,
+  loadingMore,
   maximized,
-  onMenuClick,
+  onCheckboxChange,
   onScrollBoundary,
   onSortChange,
   pageSize,
@@ -147,6 +150,7 @@ const {
   resetColumns,
   searchQuery,
   selectedFilters,
+  selectedRows,
   setCurrentPage,
   setDensity,
   setPageSize,
@@ -161,9 +165,33 @@ const {
   toolbarColumns,
   totalRows,
 } = useOperonVxeTable<AccessTokenRecord>({
+  bulkActions: ({ selectedRows: picked }) => {
+    const revocable = picked.filter((t) => t.status === 'active');
+    return [
+      {
+        id: 'token-bulk',
+        items: [
+          ...(revocable.length > 0
+            ? [
+                {
+                  id: 'revoke',
+                  label: `${$t('access-tokens.action_revoke')} (${revocable.length})`,
+                  onSelect: () => void handleBulkRevoke(revocable),
+                },
+              ]
+            : []),
+          {
+            destructive: true,
+            id: 'delete',
+            label: `${$t('common.delete')} (${picked.length})`,
+            onSelect: () => void handleBulkDelete(picked),
+          },
+        ],
+      },
+    ];
+  },
   columns: toggleColumns,
   createGridOptions: (ctx) => createAccessTokensGridOptions(ctx),
-  defaultInfiniteScroll: false,
   defaultPageSize: 10,
   fetchPage,
   filterFields,
@@ -174,14 +202,13 @@ const {
   storageKey: 'operon:access-tokens:table:vxe',
 });
 
-const metricCards = computed(() => [
+const footerMetrics = computed<FooterMetricItem[]>(() => [
   {
     icon: Key,
     iconClass: 'text-muted-foreground',
     key: 'all',
     label: $t('access-tokens.kpi_total'),
-    subtext: `${store.stats.active}/${store.stats.total}`,
-    tone: 'neutral' as const,
+    hint: `${store.stats.active}/${store.stats.total}`,
     value: store.stats.total,
   },
   {
@@ -191,8 +218,7 @@ const metricCards = computed(() => [
     iconClass: 'text-success',
     key: 'active',
     label: $t('access-tokens.kpi_active'),
-    subtext: $t('access-tokens.kpi_active_sub'),
-    tone: 'emerald' as const,
+    hint: $t('access-tokens.kpi_active_sub'),
     value: store.stats.active,
   },
   {
@@ -202,15 +228,10 @@ const metricCards = computed(() => [
     iconClass: 'text-muted-foreground',
     key: 'revoked',
     label: $t('access-tokens.kpi_revoked'),
-    subtext: `${store.stats.expired} ${$t('access-tokens.status_expired').toLowerCase()}`,
-    tone: 'neutral' as const,
+    hint: `${store.stats.expired} ${$t('access-tokens.status_expired').toLowerCase()}`,
     value: store.stats.revoked,
   },
 ]);
-
-const activeMetricKey = computed(() =>
-  resolveFilterMetricPresetKey(selectedFilters, metricCards.value),
-);
 
 watch(
   () => store.items,
@@ -236,13 +257,49 @@ function handleConfirmed(action: 'delete' | 'revoke', name: string) {
   );
 }
 
+async function handleBulkRevoke(targets: AccessTokenRecord[]) {
+  if (targets.length === 0) return;
+  await confirm({
+    beforeClose: async ({ isConfirm }) => {
+      if (!isConfirm) return true;
+      await Promise.allSettled(targets.map((t) => store.revokeToken(t.id)));
+      await clearSelection();
+      pushToast('success', `${$t('access-tokens.action_revoke')} (${targets.length})`);
+      return true;
+    },
+    cancelText: $t('common.cancel'),
+    confirmText: $t('access-tokens.action_revoke'),
+    content: $t('access-tokens.revoke_desc', { name: `${targets.length}` }),
+    icon: 'warning',
+    title: $t('access-tokens.revoke_title'),
+  }).catch(() => {});
+}
+
+async function handleBulkDelete(targets: AccessTokenRecord[]) {
+  if (targets.length === 0) return;
+  await confirm({
+    beforeClose: async ({ isConfirm }) => {
+      if (!isConfirm) return true;
+      await Promise.allSettled(targets.map((t) => store.deleteToken(t.id)));
+      await clearSelection();
+      pushToast('success', `${$t('common.delete')} (${targets.length})`);
+      return true;
+    },
+    cancelText: $t('common.cancel'),
+    confirmText: $t('common.delete'),
+    content: $t('access-tokens.delete_desc', { name: `${targets.length}` }),
+    icon: 'warning',
+    title: $t('access-tokens.delete_title'),
+  }).catch(() => {});
+}
+
 onMounted(() => {
   void refreshAll();
 });
 </script>
 
 <template>
-  <Page scrollable content-class="gap-4">
+  <Page content-class="flex min-h-0 flex-1 flex-col gap-3.5">
     <template #header-left>
       <Badge variant="outline" class="border-border text-muted-foreground gap-1">
         <Key class="text-primary size-3.5" />
@@ -288,34 +345,14 @@ onMounted(() => {
       class="min-h-0 flex-1"
       :maximized="maximized"
       :options="gridOptions"
-      @menu-click="onMenuClick"
+      @checkbox-change="onCheckboxChange"
       @scroll-boundary="onScrollBoundary"
       @sort-change="onSortChange"
     >
-      <template #metrics>
-        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <MetricCard
-            v-for="card in metricCards"
-            :key="card.key"
-            interactive
-            :active="activeMetricKey === card.key"
-            :icon="card.icon"
-            :icon-class="card.iconClass"
-            :label="card.label"
-            :subtext="card.subtext"
-            :tone="card.tone"
-            :value="card.value"
-            @click="
-              toggleFilterMetricPreset(card, activeMetricKey, (col, val) =>
-                applyFacetPreset(col, val),
-              )
-            "
-          />
-        </div>
-      </template>
-
       <template #toolbar>
         <OperonVxeToolbar
+          :bulk-actions="bulkActions"
+          :bulk-label="$t('common.actions')"
           :columns="toolbarColumns"
           :columns-customized="hasCustomColumnOrder"
           :context-menu-enabled="contextMenuEnabled"
@@ -332,6 +369,7 @@ onMounted(() => {
           :on-toggle-maximize="toggleMaximize"
           :search-placeholder="$t('access-tokens.search_placeholder')"
           :search-value="searchQuery"
+          :selected-count="selectedRows.length"
           :selected-filters="selectedFilters"
           @clear-all-filters="clearAllFilters"
           @clear-filter-field="clearFilterField"
@@ -439,6 +477,17 @@ onMounted(() => {
             <span>{{ $t('access-tokens.generate_btn') }}</span>
           </Button>
         </EmptyState>
+      </template>
+
+      <template #footer>
+        <OperonVxeFooterMetrics
+          :items="footerMetrics"
+          :loaded="loadedCount"
+          :loading="loadingMore"
+          :selected-filters="selectedFilters"
+          :total="totalRows"
+          @apply-preset="applyFacetPreset"
+        />
       </template>
 
       <template #pagination>

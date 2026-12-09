@@ -74,6 +74,19 @@ export interface SchemaSelectOption {
   value: string;
 }
 
+export interface SchemaFieldInlineAction<
+  TRecord = any,
+  TForm extends Record<string, any> = Record<string, any>,
+> {
+  icon?: Component;
+  label: ((ctx: SchemaFieldContext<TRecord, TForm>) => string) | string;
+  onClick: (
+    ctx: SchemaFieldContext<TRecord, TForm>,
+    setValue: (value: unknown) => void,
+  ) => void;
+  testId?: string;
+}
+
 export interface SchemaFieldDef<
   TRecord = any,
   TForm extends Record<string, any> = Record<string, any>,
@@ -86,6 +99,9 @@ export interface SchemaFieldDef<
     | Record<string, any>;
   defaultValue?: any;
   description?: ((ctx: SchemaFieldContext<TRecord, TForm>) => string) | string;
+  descriptionClass?:
+    | ((ctx: SchemaFieldContext<TRecord, TForm>) => string)
+    | string;
   disabledWhen?: (ctx: SchemaFieldContext<TRecord, TForm>) => boolean;
   formatValue?: (
     record: null | TRecord,
@@ -93,6 +109,7 @@ export interface SchemaFieldDef<
   ) => any;
   help?: ((ctx: SchemaFieldContext<TRecord, TForm>) => string) | string;
   id?: string;
+  inlineAction?: SchemaFieldInlineAction<TRecord, TForm>;
   label: ((ctx: SchemaFieldContext<TRecord, TForm>) => string) | string;
   loadingWhen?: (ctx: SchemaFieldContext<TRecord, TForm>) => boolean;
   name: string;
@@ -120,6 +137,9 @@ export interface SchemaSectionDef<
   columns?: 1 | 2 | 3;
   defaultOpen?: boolean;
   description?: ((ctx: SchemaFieldContext<TRecord, TForm>) => string) | string;
+  descriptionClass?:
+    | ((ctx: SchemaFieldContext<TRecord, TForm>) => string)
+    | string;
   fields: SchemaFieldDef<TRecord, TForm>[];
   id: string;
   kind: 'descriptions' | 'form' | 'grid' | 'slot';
@@ -172,6 +192,9 @@ export interface SchemaSheetDefinition<
     | string;
   defaultTab?: string;
   description?: ((ctx: SchemaFieldContext<TRecord, TForm>) => string) | string;
+  descriptionClass?:
+    | ((ctx: SchemaFieldContext<TRecord, TForm>) => string)
+    | string;
   formId?: string;
   key?: string;
   metaText?: (

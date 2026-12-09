@@ -7,11 +7,14 @@ import { createKernelDaemonClient, useKernel } from '@operon/kernel';
 import { useQuery } from '@tanstack/vue-query';
 import { defineStore } from 'pinia';
 
+import { $t } from '../locales';
+import { useBrowserEventsStore } from './browser-events';
 import { getBrowsersQueryClient } from './query-client';
 
 export const useProxiesStore = defineStore('browsers:proxies', () => {
   const kernel = useKernel();
   const api = createKernelDaemonClient(kernel.api).proxies;
+  const eventsStore = useBrowserEventsStore();
   const queryClient = getBrowsersQueryClient();
 
   const mutatingIds = ref<string[]>([]);
@@ -92,6 +95,24 @@ export const useProxiesStore = defineStore('browsers:proxies', () => {
       setMutating(id, false);
     }
   }
+
+  eventsStore.onDaemonEvent((data) => {
+    if (data?.type === 'proxy_changed') {
+      eventsStore.recordLiveEvent({
+        action: data.action ? String(data.action) : undefined,
+        category: 'system',
+        message: $t('browsers.sse_proxy_changed', {
+          action: String(data.action || 'updated'),
+        }),
+        severity: 'info',
+        targetId: data.id,
+        type: 'proxy_changed',
+        workspaceId:
+          typeof data.workspaceId === 'string' ? data.workspaceId : undefined,
+      });
+      void fetchProxies().catch(() => {});
+    }
+  });
 
   return {
     activeWorkspaceId,

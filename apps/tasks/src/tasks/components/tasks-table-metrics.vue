@@ -1,23 +1,17 @@
 <script setup lang="ts">
-import type { Component } from 'vue';
-
-import type { MetricCardTone } from '@operon/common-ui';
+import type { FooterMetricItem } from '@operon/common-ui';
 
 import { computed } from 'vue';
 
-import {
-  MetricCard,
-  resolveFilterMetricPresetKey,
-  toggleFilterMetricPreset,
-} from '@operon/common-ui';
-
-import { Progress } from '@operon-core/shadcn-ui';
+import { OperonVxeFooterMetrics } from '@operon/common-ui';
 
 import { CheckCircle2, Flame, Layers, Timer } from '@lucide/vue';
 
 import { $t } from '../../locales';
 
 interface TasksTableMetricsProps {
+  loaded?: number;
+  loading?: boolean;
   metrics: {
     completionRate: number;
     done: number;
@@ -26,22 +20,14 @@ interface TasksTableMetricsProps {
     total: number;
   };
   selectedFilters: Record<string, string[]>;
+  total?: number;
 }
 
-interface MetricCardConfig {
-  columnId?: 'priority' | 'status';
-  filterValue?: string;
-  icon: Component;
-  iconClass: string;
-  key: 'all' | 'done' | 'high' | 'in-progress';
-  label: string;
-  showProgress?: boolean;
-  subtext: string;
-  tone: MetricCardTone;
-  value: number | string;
-}
-
-const props = defineProps<TasksTableMetricsProps>();
+const props = withDefaults(defineProps<TasksTableMetricsProps>(), {
+  loaded: undefined,
+  loading: false,
+  total: undefined,
+});
 
 const emit = defineEmits<{
   applyPreset: [columnId?: string, value?: string];
@@ -53,26 +39,24 @@ function sharePercent(count: number): number {
     : 0;
 }
 
-const metricCards = computed<MetricCardConfig[]>(() => [
+const items = computed<FooterMetricItem[]>(() => [
   {
     key: 'all',
     label: $t('tasks.metric_all_label'),
     icon: Layers,
     iconClass: 'text-muted-foreground',
-    tone: 'neutral',
     value: props.metrics.total,
-    subtext: $t('tasks.metric_all_sub'),
+    hint: $t('tasks.metric_all_sub'),
   },
   {
     key: 'in-progress',
     label: $t('tasks.metric_in_progress_label'),
     icon: Timer,
     iconClass: 'text-primary',
-    tone: 'sky',
     columnId: 'status',
     filterValue: 'in progress',
     value: props.metrics.inProgress,
-    subtext: $t('tasks.metric_in_progress_sub', {
+    hint: $t('tasks.metric_in_progress_sub', {
       percent: sharePercent(props.metrics.inProgress),
     }),
   },
@@ -81,11 +65,10 @@ const metricCards = computed<MetricCardConfig[]>(() => [
     label: $t('tasks.metric_high_label'),
     icon: Flame,
     iconClass: 'text-destructive',
-    tone: 'rose',
     columnId: 'priority',
     filterValue: 'high',
     value: props.metrics.highPriority,
-    subtext: $t('tasks.metric_high_sub', {
+    hint: $t('tasks.metric_high_sub', {
       percent: sharePercent(props.metrics.highPriority),
     }),
   },
@@ -94,52 +77,22 @@ const metricCards = computed<MetricCardConfig[]>(() => [
     label: $t('tasks.metric_done_label'),
     icon: CheckCircle2,
     iconClass: 'text-success',
-    tone: 'emerald',
     columnId: 'status',
     filterValue: 'done',
-    showProgress: true,
     value: `${props.metrics.completionRate}%`,
-    subtext: `${props.metrics.done}/${props.metrics.total}`,
+    hint: `${props.metrics.done}/${props.metrics.total}`,
   },
 ]);
-
-const activeFilterKey = computed(() =>
-  resolveFilterMetricPresetKey(props.selectedFilters, metricCards.value),
-);
 </script>
 
 <template>
-  <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-    <MetricCard
-      v-for="card in metricCards"
-      :key="card.key"
-      interactive
-      :active="activeFilterKey === card.key"
-      :icon="card.icon"
-      :icon-class="card.iconClass"
-      :label="card.label"
-      :subtext="card.subtext"
-      :tone="card.tone"
-      :value="card.value"
-      @click="
-        toggleFilterMetricPreset(card, activeFilterKey, (col, val) =>
-          emit('applyPreset', col, val),
-        )
-      "
-    >
-      <template v-if="card.showProgress" #trailing>
-        <div class="flex flex-1 items-center justify-end gap-2">
-          <Progress
-            :model-value="metrics.completionRate"
-            class="h-1.5 max-w-16"
-          />
-          <span
-            class="font-mono text-ui-caption whitespace-nowrap text-muted-foreground tabular-nums"
-          >
-            {{ card.subtext }}
-          </span>
-        </div>
-      </template>
-    </MetricCard>
-  </div>
+  <OperonVxeFooterMetrics
+    :items="items"
+    :loaded="loaded"
+    :loading="loading"
+    :selected-filters="selectedFilters"
+    :total="total"
+    data-testid="tasks-status-footer"
+    @apply-preset="(col, val) => emit('applyPreset', col, val)"
+  />
 </template>

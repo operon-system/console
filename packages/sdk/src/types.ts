@@ -7,6 +7,10 @@ export type HealthResponse = components['schemas']['HealthResponse'];
 export type SystemResponse = components['schemas']['SystemResponse'];
 export type SystemMetricsResponse =
   components['schemas']['SystemMetricsResponse'];
+export type DisplayRect = components['schemas']['DisplayRect'];
+export type DisplayMonitorInfo = components['schemas']['DisplayMonitorInfo'];
+export type SystemMonitorsResponse =
+  components['schemas']['SystemMonitorsResponse'];
 export type MachineInfo = components['schemas']['MachineInfo'];
 export type RunnerIdentityResponse =
   components['schemas']['RunnerIdentityResponse'];
@@ -229,6 +233,37 @@ export type ProcessOutputStream = components['schemas']['OutputStream'];
 export type ProcessOutputLine = components['schemas']['OutputLine'];
 export type ProcessSummary = components['schemas']['ProcessSummary'];
 export type ProcessOutputPage = components['schemas']['ProcessOutputPage'];
+
+// Persistent SQLite Storage (Operator Profile, Notifications, AI Chat)
+export type OperatorProfileRecord =
+  components['schemas']['OperatorProfileRecord'];
+export type UpdateOperatorProfileRequest =
+  components['schemas']['UpdateOperatorProfileRequest'];
+export type StoredNotification = components['schemas']['StoredNotification'];
+export type NotificationsStateResponse =
+  components['schemas']['NotificationsStateResponse'];
+export type MarkNotificationsReadRequest =
+  components['schemas']['MarkNotificationsReadRequest'];
+export type BatchDeleteNotificationsRequest =
+  components['schemas']['BatchDeleteNotificationsRequest'];
+export type SetNotificationsDndRequest =
+  components['schemas']['SetNotificationsDndRequest'];
+export type StoredChatThreadSummary =
+  components['schemas']['StoredChatThreadSummary'];
+export type ChatEngineSettingsRecord =
+  components['schemas']['ChatEngineSettingsRecord'];
+export type ChatWorkspaceStateResponse =
+  components['schemas']['ChatWorkspaceStateResponse'];
+export type UpdateChatWorkspaceRequest =
+  components['schemas']['UpdateChatWorkspaceRequest'];
+export type SaveChatThreadStateRequest =
+  components['schemas']['SaveChatThreadStateRequest'];
+export type ChatThreadStateResponse =
+  components['schemas']['ChatThreadStateResponse'];
+export type AddChatCheckpointRequest =
+  components['schemas']['AddChatCheckpointRequest'];
+export type ChatCheckpointsResponse =
+  components['schemas']['ChatCheckpointsResponse'];
 
 // SSE
 export type OperonSseStatus = 'closed' | 'connecting' | 'error' | 'open';

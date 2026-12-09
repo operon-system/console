@@ -1,6 +1,5 @@
 import type {
   BatchCreateBrowsersInput,
-  BrowserActivityLog,
   BrowserPresetItem,
   BrowserProfileRecord,
   CloneBrowserInput,
@@ -13,67 +12,40 @@ import type {
 
 import { computed, ref, watch } from 'vue';
 
-import {
-  createKernelDaemonClient,
-  subscribeDaemonEvents,
-  useKernel,
-} from '@operon/kernel';
+import { createKernelDaemonClient, useKernel } from '@operon/kernel';
 
 import { useMutation, useQuery } from '@tanstack/vue-query';
 import { defineStore } from 'pinia';
 
+import { isProfileProxied } from '../components/browsers/columns';
 import { $t } from '../locales';
 import { useBrowserDriversStore } from './browser-drivers';
-import { useProxiesStore } from './proxies';
+import { useBrowserEventsStore } from './browser-events';
 import { getBrowsersQueryClient } from './query-client';
 
 export type ScopeMode = 'all' | 'workspace';
 
-export type BrowserSseStatus = 'connecting' | 'error' | 'open';
-
-export interface BrowserSseEvent {
-  action?: string;
-  category: 'driver' | 'session' | 'system';
-  id: string;
-  message: string;
-  severity: 'error' | 'info' | 'success' | 'warning';
-  targetId?: string;
-  timestamp: string;
-  type: string;
-  workspaceId?: string;
-}
-
-const MAX_SSE_EVENTS = 100;
-
+/**
+ * Owns browser profile CRUD, presets, launch queues, and active session lifecycle.
+ */
 export const useBrowsersStore = defineStore('browsers:profiles', () => {
   const kernel = useKernel();
   const api = createKernelDaemonClient(kernel.api).browsers;
   const driversStore = useBrowserDriversStore();
-  const proxiesStore = useProxiesStore();
+  const eventsStore = useBrowserEventsStore();
   const queryClient = getBrowsersQueryClient();
 
   const detailTarget = ref<BrowserProfileRecord | null>(null);
   const detailLoading = ref(false);
-  const activityLogs = ref<BrowserActivityLog[]>([]);
-  const activityLoading = ref(false);
-  const workspaceActivityLogs = ref<BrowserActivityLog[]>([]);
-  const workspaceActivityLoading = ref(false);
   const silentRefreshing = ref(false);
   const presets = ref<BrowserPresetItem[]>([]);
-  const trashedItems = ref<BrowserProfileRecord[]>([]);
-  const trashLoading = ref(false);
 
   const scopeMode = ref<ScopeMode>('workspace');
   const mutatingIds = ref<string[]>([]);
   const queuedIds = ref<string[]>([]);
-  const sseStatus = ref<BrowserSseStatus>('connecting');
-  const lastEventAt = ref<null | string>(null);
-  const liveEvents = ref<BrowserSseEvent[]>([]);
   const killingAll = ref(false);
 
-  let unsubscribeSse: (() => void) | null = null;
   let refreshTimer: null | ReturnType<typeof setTimeout> = null;
-  let sseSeq = 0;
 
   const activeWorkspaceId = computed(() => kernel.workspace.activeId || '');
 
@@ -120,10 +92,9 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
   const stats = computed(() => {
     const total = items.value.length;
     const running = items.value.filter((b) => b.isRunning).length;
-    const proxied = items.value.filter((b) => Boolean(b.proxy?.trim())).length;
-    const direct = total - proxied;
+    const proxied = items.value.filter((b) => isProfileProxied(b)).length;
     return {
-      direct,
+      direct: total - proxied,
       proxied,
       running,
       total,
@@ -153,11 +124,10 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
   }
 
   function syncDetail(list: BrowserProfileRecord[]) {
-    if (detailTarget.value) {
-      const refreshed = list.find((b) => b.id === detailTarget.value?.id);
-      if (refreshed) {
-        detailTarget.value = { ...detailTarget.value, ...refreshed };
-      }
+    if (!detailTarget.value) return;
+    const refreshed = list.find((b) => b.id === detailTarget.value?.id);
+    if (refreshed) {
+      detailTarget.value = { ...detailTarget.value, ...refreshed };
     }
   }
 
@@ -190,88 +160,6 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     }
   }
 
-  async function fetchBrowserActivity(id: string, limit = 50) {
-    activityLoading.value = true;
-    try {
-      const res = await api.listActivity(id, limit);
-      activityLogs.value = Array.isArray(res?.items) ? res.items : [];
-      return activityLogs.value;
-    } catch {
-      activityLogs.value = [];
-      return [];
-    } finally {
-      activityLoading.value = false;
-    }
-  }
-
-  async function clearBrowserActivity(id: string) {
-    const res = await api.clearActivity(id);
-    if (res?.success) {
-      activityLogs.value = [];
-      workspaceActivityLogs.value = workspaceActivityLogs.value.filter(
-        (entry) => entry.browserId !== id,
-      );
-      await fetchBrowsers(true);
-    }
-    return res;
-  }
-
-  async function fetchWorkspaceActivity(limit = 500) {
-    workspaceActivityLoading.value = true;
-    try {
-      const wsId = activeWorkspaceId.value || undefined;
-      const res = await api.listWorkspaceActivity({
-        limit,
-        workspaceId: wsId,
-      });
-      workspaceActivityLogs.value = Array.isArray(res?.items) ? res.items : [];
-      return workspaceActivityLogs.value;
-    } catch {
-      workspaceActivityLogs.value = [];
-      return [];
-    } finally {
-      workspaceActivityLoading.value = false;
-    }
-  }
-
-  async function deleteActivityLogs(ids: number[]) {
-    if (ids.length === 0) return { deleted: 0, success: true };
-    const res = await api.batchDeleteActivity({ ids });
-    if (res?.success) {
-      const removedSet = new Set(ids);
-      workspaceActivityLogs.value = workspaceActivityLogs.value.filter(
-        (entry) => !removedSet.has(entry.id),
-      );
-      activityLogs.value = activityLogs.value.filter(
-        (entry) => !removedSet.has(entry.id),
-      );
-      await fetchBrowsers(true);
-    }
-    return res;
-  }
-
-  async function clearWorkspaceActivity(browserId?: string) {
-    const wsId = activeWorkspaceId.value || undefined;
-    const res = await api.clearWorkspaceActivity(
-      browserId ? { browserId } : { workspaceId: wsId },
-    );
-    if (res?.success) {
-      if (browserId) {
-        workspaceActivityLogs.value = workspaceActivityLogs.value.filter(
-          (entry) => entry.browserId !== browserId,
-        );
-        if (detailTarget.value?.id === browserId) {
-          activityLogs.value = [];
-        }
-      } else {
-        workspaceActivityLogs.value = [];
-        activityLogs.value = [];
-      }
-      await fetchBrowsers(true);
-    }
-    return res;
-  }
-
   async function withRowMutation<T>(
     id: string,
     fn: () => Promise<T>,
@@ -285,18 +173,16 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
   }
 
   /**
-   * Create several profiles without refetching the list after each one.
-   *
-   * `createMutation` invalidates and refetches the whole list on every success,
-   * so calling it in a loop costs N full round-trips and N table re-renders.
-   * This runs the requests sequentially (the daemon writes to SQLite, so
-   * parallel writes would contend) and refreshes the list exactly once at the
-   * end. Progress is reported per item so the UI can stay responsive.
+   * Creates profiles in one daemon request and refreshes the profile table once.
    */
   async function createProfilesBatch(
     input: BatchCreateBrowsersInput,
     onProgress?: (done: number, total: number) => void,
-  ): Promise<{ created: BrowserProfileRecord[]; failed: number }> {
+  ): Promise<{
+    created: BrowserProfileRecord[];
+    error?: string;
+    failed: number;
+  }> {
     try {
       const res = await api.batchCreate({
         ...input,
@@ -309,9 +195,13 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
         await fetchBrowsers(true);
       }
       return { created, failed: 0 };
-    } catch {
+    } catch (error_) {
       onProgress?.(0, input.count);
-      return { created: [], failed: input.count };
+      return {
+        created: [],
+        error: error_ instanceof Error ? error_.message : String(error_),
+        failed: input.count,
+      };
     }
   }
 
@@ -367,7 +257,6 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
           browsersQueryKey.value,
           (prev) => (prev ?? []).filter((b) => b.id !== id),
         );
-        trashedItems.value = trashedItems.value.filter((b) => b.id !== id);
         if (detailTarget.value?.id === id) {
           detailTarget.value = null;
         }
@@ -383,39 +272,12 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     return presets.value;
   }
 
-  async function fetchTrash() {
-    trashLoading.value = true;
-    try {
-      const list = await api.listTrash({
-        scope: scopeMode.value,
-        workspaceId:
-          scopeMode.value === 'workspace' ? activeWorkspaceId.value : undefined,
-      });
-      trashedItems.value = Array.isArray(list) ? list : [];
-      return trashedItems.value;
-    } finally {
-      trashLoading.value = false;
-    }
+  function exportCookies(id: string, format: 'json' | 'netscape' = 'json') {
+    return api.exportCookies(id, format);
   }
 
-  async function restoreProfile(id: string) {
-    return await withRowMutation(id, async () => {
-      const restored = await api.restore(id);
-      trashedItems.value = trashedItems.value.filter((b) => b.id !== id);
-      await fetchBrowsers(true);
-      return restored;
-    });
-  }
-
-  async function exportCookies(
-    id: string,
-    format: 'json' | 'netscape' = 'json',
-  ) {
-    return await api.exportCookies(id, format);
-  }
-
-  async function importCookies(id: string, input: ImportCookiesInput) {
-    return await withRowMutation(id, () => api.importCookies(id, input));
+  function importCookies(id: string, input: ImportCookiesInput) {
+    return withRowMutation(id, () => api.importCookies(id, input));
   }
 
   async function inspectStealth(
@@ -440,12 +302,7 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
   const launchMutation = useMutation(
     {
       mutationFn: ({ id, opts }: { id: string; opts: StartSessionInput }) =>
-        withRowMutation(id, () =>
-          api.startSession(id, {
-            ...opts,
-            workArea: opts.workArea ?? getBrowserWorkArea(),
-          }),
-        ),
+        withRowMutation(id, () => api.startSession(id, opts)),
       onSuccess: async () => {
         await fetchBrowsers(true);
       },
@@ -558,23 +415,6 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     return api.probeProxy({ proxy, timeoutSecs: 5 });
   }
 
-  function getBrowserWorkArea() {
-    if (typeof window === 'undefined' || !window.screen) return undefined;
-    const scr = window.screen as Screen & {
-      availLeft?: number;
-      availTop?: number;
-    };
-    const width = Math.round(scr.availWidth || 0);
-    const height = Math.round(scr.availHeight || 0);
-    if (width < 320 || height < 240) return undefined;
-    return {
-      offsetX: Number.isFinite(scr.availLeft) ? Number(scr.availLeft) : 0,
-      offsetY: Number.isFinite(scr.availTop) ? Number(scr.availTop) : 0,
-      screenHeight: height,
-      screenWidth: width,
-    };
-  }
-
   async function batchLaunchSelected(targets: BrowserProfileRecord[] = []) {
     const stopped = targets.filter((b) => !b.isRunning);
     if (stopped.length === 0) {
@@ -596,11 +436,10 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
           staggerMs = Math.max(0, Math.min(10_000, configured));
         }
       } catch {
-        // Fall back to default stagger interval when settings are temporarily unavailable.
+        // Fall back to default stagger interval when settings are unavailable.
       }
     }
 
-    const workArea = getBrowserWorkArea();
     const batchIds = stopped.map((profile) => profile.id);
     for (const id of batchIds) {
       if (!queuedIds.value.includes(id)) {
@@ -621,7 +460,7 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
         queuedIds.value = queuedIds.value.filter((id) => id !== profile.id);
         try {
           await withRowMutation(profile.id, () =>
-            api.startSession(profile.id, { workArea }),
+            api.startSession(profile.id, {}),
           );
           started += 1;
         } catch (error_) {
@@ -633,10 +472,10 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
           const status = (error_ as { status?: number })?.status;
           if (status === 429) {
             skippedCap += 1;
-            const cleanReason = msg.replace(/^HTTP\s*429\s*:\s*/i, '').trim();
-            if (cleanReason && !skipReasons.includes(cleanReason)) {
-              skipReasons.push(cleanReason);
-            }
+          }
+          const cleanReason = msg.replace(/^HTTP\s*\d+\s*:\s*/i, '').trim();
+          if (cleanReason && !skipReasons.includes(cleanReason)) {
+            skipReasons.push(cleanReason);
           }
         }
 
@@ -666,8 +505,10 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     };
   }
 
-  function tileRunningWindows() {
-    return api.tileWindows({ workArea: getBrowserWorkArea() });
+  function tileRunningWindows(
+    overrides: Parameters<typeof api.tileWindows>[0] = {},
+  ) {
+    return api.tileWindows(overrides);
   }
 
   function getLaunchDriverProgress(profile: BrowserProfileRecord) {
@@ -720,41 +561,10 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     });
   }
 
-  function recordLiveEvent(entry: Omit<BrowserSseEvent, 'id' | 'timestamp'>) {
-    const now = new Date().toISOString();
-    sseSeq += 1;
-    lastEventAt.value = now;
-    liveEvents.value = [
-      {
-        ...entry,
-        id: `sse-${sseSeq}`,
-        timestamp: now,
-      },
-      ...liveEvents.value,
-    ].slice(0, MAX_SSE_EVENTS);
-  }
-
-  function clearLiveEvents() {
-    liveEvents.value = [];
-  }
-
   function resolveProfileWorkspaceId(id?: string): string | undefined {
     if (!id) return undefined;
     return items.value.find((b) => b.id === id)?.workspaceId;
   }
-
-  const scopedLiveEvents = computed<BrowserSseEvent[]>(() => {
-    if (scopeMode.value === 'all') {
-      return liveEvents.value;
-    }
-    return liveEvents.value.filter(
-      (evt) =>
-        evt.category === 'driver' ||
-        evt.type === 'workspace_switched' ||
-        !evt.workspaceId ||
-        evt.workspaceId === activeWorkspaceId.value,
-    );
-  });
 
   function resolveProfileLabel(id?: string): string {
     if (!id) return 'daemon';
@@ -821,7 +631,7 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     try {
       const res = await api.killAllSessions();
       patchRunningStateFromSse({ all: true, type: 'browser_stopped' });
-      recordLiveEvent({
+      eventsStore.recordLiveEvent({
         action: 'kill_all',
         category: 'session',
         message: res.message || 'Stopped all running browser sessions',
@@ -843,165 +653,89 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     }, 150);
   }
 
-  function subscribeEvents() {
-    if (unsubscribeSse) return;
-    sseStatus.value = 'connecting';
-    unsubscribeSse = subscribeDaemonEvents(kernel.api.daemonPort, {
-      onError: (nextStatus) => {
-        sseStatus.value = nextStatus;
-      },
-      onEvent: (event) => {
-        const data = event as Record<string, any>;
-        sseStatus.value = 'open';
-        if (data?.type === 'driver_download_progress' && data?.version) {
-          const version = String(data.version);
-          const prevStage = driversStore.driverProgress[version]?.stage;
-          driversStore.applyProgressEvent({ ...data, version });
-          if (
-            data.stage === 'ready' ||
-            data.stage === 'error' ||
-            prevStage !== data.stage
-          ) {
-            let severity: BrowserSseEvent['severity'] = 'info';
-            if (data.stage === 'error') {
-              severity = 'error';
-            } else if (data.stage === 'ready') {
-              severity = 'success';
-            }
-            recordLiveEvent({
-              action: String(data.stage ?? 'downloading'),
-              category: 'driver',
-              message:
-                data.stage === 'error'
-                  ? $t('browsers.sse_driver_failed', {
-                      error: data.error || 'error',
-                      version: String(data.version ?? ''),
-                    })
-                  : $t('browsers.sse_driver_progress', {
-                      percent: Number(data.percent ?? 0),
-                      stage: String(data.stage ?? ''),
-                      version: String(data.version ?? ''),
-                    }),
-              severity,
-              targetId: String(data.version),
-              type: 'driver_download_progress',
-            });
-          }
-        } else if (data?.type === 'driver_changed') {
-          recordLiveEvent({
-            action: String(data.action ?? 'updated'),
-            category: 'driver',
-            message: $t('browsers.sse_driver_changed', {
-              action: String(data.action ?? 'updated'),
-              version: String(data.version ?? ''),
-            }).trim(),
-            severity: 'info',
-            targetId: data.version ? String(data.version) : undefined,
-            type: 'driver_changed',
-          });
-          void driversStore.fetchDrivers().catch(() => {});
-        } else if (data?.type === 'browser_running') {
-          const targetWs =
-            typeof data.workspaceId === 'string'
-              ? data.workspaceId
-              : resolveProfileWorkspaceId(data.id);
-          patchRunningStateFromSse(data);
-          const label = resolveProfileLabel(data.id);
-          const portSuffix = data.debuggingPort
-            ? ` · :${data.debuggingPort}`
-            : '';
-          recordLiveEvent({
-            action: 'running',
-            category: 'session',
-            message: $t('browsers.sse_browser_running', {
-              label,
-              port: portSuffix,
-            }),
-            severity: 'success',
-            targetId: data.id,
-            type: 'browser_running',
-            workspaceId: targetWs,
-          });
-          scheduleSilentRefresh();
-        } else if (data?.type === 'browser_stopped') {
-          const targetWs =
-            typeof data.workspaceId === 'string'
-              ? data.workspaceId
-              : resolveProfileWorkspaceId(data.id);
-          patchRunningStateFromSse(data);
-          const label = data.all
-            ? $t('browsers.sse_all_sessions')
-            : resolveProfileLabel(data.id);
-          recordLiveEvent({
-            action: 'stopped',
-            category: 'session',
-            message: $t('browsers.sse_browser_stopped', { label }),
-            severity: 'warning',
-            targetId: data.id,
-            type: 'browser_stopped',
-            workspaceId: targetWs,
-          });
-          scheduleSilentRefresh();
-        } else if (
-          data?.type === 'browser_changed' ||
-          data?.type === 'proxy_changed' ||
-          data?.type === 'settings_updated' ||
-          data?.type === 'workspace_switched'
-        ) {
-          let message = $t('browsers.sse_browser_changed', {
-            action: String(data.action || 'updated'),
-            label: resolveProfileLabel(data.id),
-          });
-          if (data.type === 'workspace_switched') {
-            message = $t('browsers.sse_workspace_switched');
-          } else if (data.type === 'settings_updated') {
-            message = $t('browsers.sse_settings_updated');
-          } else if (data.type === 'proxy_changed') {
-            message = $t('browsers.sse_proxy_changed', {
-              action: String(data.action || 'updated'),
-            });
-            void proxiesStore.fetchProxies().catch(() => {});
-          }
-          const targetWs =
-            typeof data.workspaceId === 'string'
-              ? data.workspaceId
-              : resolveProfileWorkspaceId(data.id);
-          recordLiveEvent({
-            action: data.action ? String(data.action) : undefined,
-            category: data.type === 'browser_changed' ? 'session' : 'system',
-            message,
-            severity: 'info',
-            targetId: data.id,
-            type: String(data.type),
-            workspaceId: targetWs,
-          });
-          scheduleSilentRefresh();
-          if (data.type === 'settings_updated') {
-            void driversStore.fetchDrivers().catch(() => {});
-          }
-        }
-      },
-      onOpen: () => {
-        sseStatus.value = 'open';
-      },
-    });
-  }
+  eventsStore.onDaemonEvent((data) => {
+    if (data?.type === 'browser_running') {
+      const targetWs =
+        typeof data.workspaceId === 'string'
+          ? data.workspaceId
+          : resolveProfileWorkspaceId(data.id);
+      patchRunningStateFromSse(data);
+      const label = resolveProfileLabel(data.id);
+      const portSuffix = data.debuggingPort ? ` · :${data.debuggingPort}` : '';
+      eventsStore.recordLiveEvent({
+        action: 'running',
+        category: 'session',
+        message: $t('browsers.sse_browser_running', {
+          label,
+          port: portSuffix,
+        }),
+        severity: 'success',
+        targetId: data.id,
+        type: 'browser_running',
+        workspaceId: targetWs,
+      });
+      scheduleSilentRefresh();
+    } else if (data?.type === 'browser_stopped') {
+      const targetWs =
+        typeof data.workspaceId === 'string'
+          ? data.workspaceId
+          : resolveProfileWorkspaceId(data.id);
+      patchRunningStateFromSse(data);
+      const label = data.all
+        ? $t('browsers.sse_all_sessions')
+        : resolveProfileLabel(data.id);
+      eventsStore.recordLiveEvent({
+        action: 'stopped',
+        category: 'session',
+        message: $t('browsers.sse_browser_stopped', { label }),
+        severity: 'warning',
+        targetId: data.id,
+        type: 'browser_stopped',
+        workspaceId: targetWs,
+      });
+      scheduleSilentRefresh();
+    } else if (
+      data?.type === 'browser_changed' ||
+      data?.type === 'settings_updated' ||
+      data?.type === 'workspace_switched'
+    ) {
+      let message = $t('browsers.sse_browser_changed', {
+        action: String(data.action || 'updated'),
+        label: resolveProfileLabel(data.id),
+      });
+      if (data.type === 'workspace_switched') {
+        message = $t('browsers.sse_workspace_switched');
+      } else if (data.type === 'settings_updated') {
+        message = $t('browsers.sse_settings_updated');
+      }
+      const targetWs =
+        typeof data.workspaceId === 'string'
+          ? data.workspaceId
+          : resolveProfileWorkspaceId(data.id);
+      eventsStore.recordLiveEvent({
+        action: data.action ? String(data.action) : undefined,
+        category: data.type === 'browser_changed' ? 'session' : 'system',
+        message,
+        severity: 'info',
+        targetId: data.id,
+        type: String(data.type),
+        workspaceId: targetWs,
+      });
+      scheduleSilentRefresh();
+    } else if (data?.type === 'proxy_changed') {
+      scheduleSilentRefresh();
+    }
+  });
 
-  function unsubscribeEvents() {
+  function clearPendingRefresh() {
     if (refreshTimer) {
       clearTimeout(refreshTimer);
       refreshTimer = null;
     }
-    if (unsubscribeSse) {
-      unsubscribeSse();
-      unsubscribeSse = null;
-    }
-    sseStatus.value = 'connecting';
   }
 
   watch(activeWorkspaceId, () => {
     detailTarget.value = null;
-    workspaceActivityLogs.value = [];
     if (scopeMode.value === 'workspace') {
       void fetchBrowsers();
     }
@@ -1013,31 +747,23 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
 
   return {
     activeWorkspaceId,
-    activityLoading,
-    activityLogs,
     autoDetect: () => autoDetectMutation.mutateAsync(),
     batchLaunchSelected,
     batchRemoveSelected,
     batchStopSelected,
     cancelLaunchQueue,
-    clearBrowserActivity,
-    clearLiveEvents,
-    clearWorkspaceActivity,
+    clearPendingRefresh,
     cloneProfile: (id: string, input: CloneBrowserInput = {}) =>
       cloneMutation.mutateAsync({ id, input }),
     createProfile: (input: CreateBrowserInput) =>
       createMutation.mutateAsync(input),
     createProfilesBatch,
-    deleteActivityLogs,
     detailLoading,
     detailTarget,
     error,
     exportCookies,
-    fetchBrowserActivity,
     fetchBrowsers,
     fetchPresets,
-    fetchTrash,
-    fetchWorkspaceActivity,
     getLaunchDriverProgress,
     importCookies,
     importCsv: (csvString: string) => importCsvMutation.mutateAsync(csvString),
@@ -1048,10 +774,8 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     items,
     killAllSessions,
     killingAll,
-    lastEventAt,
     launchProfile: (id: string, opts: StartSessionInput = {}) =>
       launchMutation.mutateAsync({ id, opts }),
-    liveEvents,
     loading,
     makeDefaultProfile: async (id: string) => {
       await defaultMutation.mutateAsync(id);
@@ -1059,33 +783,24 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     moveProfileToWorkspace: (id: string, targetWorkspaceId: string) =>
       moveMutation.mutateAsync({ id, targetWorkspaceId }),
     mutatingIds,
-    patchRunningStateFromSse,
     patchProfile: (id: string, patch: PatchBrowserPatch) =>
       patchMutation.mutateAsync({ id, patch }),
+    patchRunningStateFromSse,
     presets,
     probeProxy,
     queuedIds,
     removeProfile: (id: string, force = false, permanent = false) =>
       removeMutation.mutateAsync({ force, id, permanent }),
-    restoreProfile,
     scopeMode,
-    scopedLiveEvents,
-    sseStatus,
     stats,
     stopProfile: (id: string, force = false) =>
       stopMutation.mutateAsync({ force, id }),
-    subscribeEvents,
     tileRunningWindows,
-    trashLoading,
-    trashedItems,
     unbindProfile: (id: string) => unbindMutation.mutateAsync(id),
-    unsubscribeEvents,
     updateExtensions: (id: string, extensions: string[]) =>
       extensionsMutation.mutateAsync({
         extensions,
         id,
       }),
-    workspaceActivityLoading,
-    workspaceActivityLogs,
   };
 });

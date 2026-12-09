@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import type { BrowserProfileRecord } from '../../api/browsers';
-import type { BrowserSseEvent, BrowserSseStatus } from '../../stores/browsers';
+import type {
+  BrowserSseEvent,
+  BrowserSseStatus,
+} from '../../stores/browser-events';
 
 import { computed, ref } from 'vue';
 

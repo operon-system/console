@@ -100,7 +100,10 @@ describe('browsers drivers DataTable view', () => {
     expect(host.textContent).toContain('v148.0.7778.215');
     expect(host.textContent).toContain('v150.0.7871.186');
     expect(host.textContent).toContain('Golden LTS Chromium');
-    expect(host.textContent).toContain('Rows per page');
+    expect(
+      host.querySelector('[data-testid="drivers-status-footer"]'),
+    ).not.toBeNull();
+    expect(host.textContent).not.toContain('Rows per page');
 
     const driversStore = useBrowserDriversStore(pinia);
     driversStore.applyProgressEvent({
@@ -126,9 +129,11 @@ describe('browsers drivers DataTable view', () => {
     const errorBadge = host.querySelector('[title="Network timeout"]');
     expect(errorBadge?.textContent).toContain('drivers_state_failed');
 
-    // Click installed LTS row cell to open SchemaSheet detail view
-    const firstCell = host.querySelector('tbody tr td') as HTMLElement | null;
-    firstCell?.click();
+    // Click installed LTS version cell (not checkbox column) to open SchemaSheet detail view
+    const versionCell = host.querySelector(
+      'tbody tr td:not(.col--checkbox)',
+    ) as HTMLElement | null;
+    versionCell?.click();
     await nextTick();
 
     expect(document.body.textContent).toContain('Golden LTS Chromium');

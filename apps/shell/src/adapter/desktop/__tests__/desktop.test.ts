@@ -11,7 +11,6 @@ import {
   toggleMaximizeWindow,
 } from '../index';
 import { sendDesktopNotification } from '../notification';
-import { getSecureItem, setSecureItem } from '../storage';
 import { checkDesktopUpdate } from '../updater';
 
 const memoryStore = new Map<string, string>();
@@ -66,18 +65,6 @@ describe('desktop native adapter suite', () => {
     it('returns null safely for native file dialogs', async () => {
       await expect(showSaveDialog()).resolves.toBeNull();
       await expect(showOpenDialog()).resolves.toBeNull();
-    });
-
-    it('persists and retrieves data via localStorage fallback', async () => {
-      await setSecureItem('test_key', { role: 'operator', level: 5 });
-      const stored = await getSecureItem<{ role: string; level: number }>(
-        'test_key',
-      );
-
-      expect(stored).toEqual({ role: 'operator', level: 5 });
-
-      const missing = await getSecureItem('non_existent', 'default-val');
-      expect(missing).toBe('default-val');
     });
 
     it('handles desktop updater check safely', async () => {

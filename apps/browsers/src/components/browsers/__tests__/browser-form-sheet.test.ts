@@ -33,6 +33,7 @@ vi.mock('@operon/kernel', async (importOriginal) => {
 
 describe('browserFormSheet proxy sync', () => {
   beforeEach(() => {
+    document.body.innerHTML = '';
     resetFallbackQueryClient();
     vi.clearAllMocks();
     mockFetch.mockImplementation(async (path: string) => {
@@ -104,6 +105,14 @@ describe('browserFormSheet proxy sync', () => {
     app.use(createPinia());
     app.use(VueQueryPlugin, { queryClient });
     app.mount(host);
+    await nextTick();
+
+    // Open Network & Locale accordion section to access proxy combobox
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-testid="schema-section-toggle-sec-network"]',
+      )
+      ?.click();
     await nextTick();
 
     // Wait for proxies fetch to mount pool combobox
@@ -240,6 +249,7 @@ function setInputValue(selector: string, value: string) {
 
 describe('browserFormSheet create auto/custom & lossless edit', () => {
   beforeEach(() => {
+    document.body.innerHTML = '';
     resetFallbackQueryClient();
     vi.clearAllMocks();
     mockFetch.mockImplementation(async (path: string) => {
@@ -331,6 +341,21 @@ describe('browserFormSheet create auto/custom & lossless edit', () => {
     setInputValue('#browser-name', 'Auto Profile');
     await nextTick();
 
+    // Auto mode hides custom ID & manual User-Agent override to keep fingerprint coherent
+    expect(document.body.querySelector('#browser-id')).toBeNull();
+    expect(document.body.querySelector('#browser-ua')).toBeNull();
+
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-testid="schema-section-toggle-sec-network"]',
+      )
+      ?.click();
+    await nextTick();
+
+    expect(
+      document.body.querySelector('[data-testid="browser-proxy-direct-hint"]'),
+    ).not.toBeNull();
+
     document.body
       .querySelector<HTMLButtonElement>('button[type="submit"]')
       ?.click();
@@ -362,14 +387,14 @@ describe('browserFormSheet create auto/custom & lossless edit', () => {
     setInputValue('#browser-name', 'Custom Override');
 
     document.body
-      .querySelector<HTMLButtonElement>('[data-testid="fp-mode-custom"]')
+      .querySelector<HTMLButtonElement>(
+        '[data-testid="schema-section-toggle-sec-fingerprint"]',
+      )
       ?.click();
     await nextTick();
 
     document.body
-      .querySelector<HTMLButtonElement>(
-        '[data-testid="schema-section-toggle-driver-advanced"]',
-      )
+      .querySelector<HTMLButtonElement>('[data-testid="fp-mode-custom"]')
       ?.click();
     await nextTick();
 
@@ -384,10 +409,27 @@ describe('browserFormSheet create auto/custom & lossless edit', () => {
     setInputValue('#browser-res-w', '1600');
     setInputValue('#browser-res-h', '900');
 
+    // Inline Seed randomize button sits directly next to #browser-seed
+    const seedInput =
+      document.body.querySelector<HTMLInputElement>('#browser-seed');
+    expect(seedInput).not.toBeNull();
+    expect(seedInput?.placeholder).toContain('field_seed_ph');
+    document.body
+      .querySelector<HTMLButtonElement>('[data-testid="fp-seed-randomize"]')
+      ?.click();
+    await nextTick();
+    expect(Number(seedInput?.value)).toBeGreaterThanOrEqual(100_000);
+
     document.body
       .querySelector<HTMLButtonElement>('[data-testid="fp-spoof-gpu"]')
       ?.click();
     await nextTick();
+
+    // Manual User-Agent override is removed; disableSpoofing triggers exposure warning
+    expect(document.body.querySelector('#browser-ua')).toBeNull();
+    expect(
+      document.body.querySelector('[data-testid="warn-disable-spoofing"]'),
+    ).not.toBeNull();
 
     document.body
       .querySelector<HTMLButtonElement>('button[type="submit"]')
@@ -455,6 +497,16 @@ describe('browserFormSheet create auto/custom & lossless edit', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     await nextTick();
 
+    setInputValue('#browser-name', 'Renamed Legacy');
+    await nextTick();
+
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-testid="schema-section-toggle-sec-fingerprint"]',
+      )
+      ?.click();
+    await nextTick();
+
     document.body
       .querySelector<HTMLButtonElement>(
         '[data-testid="fp-custom-gpuVendor-custom-toggle"]',
@@ -463,7 +515,6 @@ describe('browserFormSheet create auto/custom & lossless edit', () => {
     await nextTick();
 
     setInputValue('#browser-custom-gpuVendor', 'AMD Radeon');
-    setInputValue('#browser-name', 'Renamed Legacy');
     await nextTick();
 
     document.body
@@ -530,6 +581,13 @@ describe('browserFormSheet create auto/custom & lossless edit', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     await nextTick();
 
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-testid="schema-section-toggle-sec-network"]',
+      )
+      ?.click();
+    await nextTick();
+
     const tzEl = () =>
       document.body.querySelector<HTMLButtonElement>('#browser-tz');
     const tzCustomToggle = () =>
@@ -549,6 +607,275 @@ describe('browserFormSheet create auto/custom & lossless edit', () => {
     await nextTick();
     expect(tzEl()?.hasAttribute('disabled')).toBe(true);
     expect(tzCustomToggle()?.hasAttribute('disabled')).toBe(true);
+
+    cleanup();
+  });
+
+  it('preserves unset Auto fingerprint fields on Edit and submits extensions and startupFlags', async () => {
+    const cleanup = mountFormSheet({
+      createdAt: '2026-01-01T00:00:00Z',
+      extensions: ['ublock'],
+      fingerprintConfig: {
+        webrtcMode: 'proxy_shielded',
+      },
+      groupName: 'default',
+      id: 'prf_auto_keep',
+      isDefault: false,
+      isRunning: false,
+      name: 'Auto Keep',
+      proxy: null,
+      proxyId: null,
+      startupFlags: ['--mute-audio'],
+      startupUrls: ['https://www.google.com'],
+      tags: ['auto'],
+      timezone: null,
+      updatedAt: '2026-01-01T00:00:00Z',
+      userAgent: null,
+      workspaceId: 'local-default',
+    });
+    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await nextTick();
+
+    // No disabled ID field cluttering form body
+    expect(document.body.querySelector('#browser-id')).toBeNull();
+    // All collapsible sections retain formState; startup & extension inputs live in Overview
+    setInputValue('#browser-extensions', 'ublock, metamask');
+    setInputValue('#browser-startup-flags', '--mute-audio --disable-gpu');
+    await nextTick();
+
+    expect(
+      document.body.querySelector('[data-testid="warn-startup-flags"]'),
+    ).not.toBeNull();
+
+    document.body
+      .querySelector<HTMLButtonElement>('button[type="submit"]')
+      ?.click();
+
+    await vi.waitFor(() => {
+      const patchCall = mockFetch.mock.calls.find(
+        ([path, opts]) =>
+          String(path).includes('/api/v1/browsers/prf_auto_keep') &&
+          opts?.method === 'PATCH',
+      );
+      expect(patchCall).toBeDefined();
+      const body = JSON.parse(patchCall?.[1]?.body);
+      expect(body.extensions).toEqual(['ublock', 'metamask']);
+      expect(body.startupFlags).toEqual(['--mute-audio', '--disable-gpu']);
+      expect(body.fingerprintConfig.osPlatform).toBeUndefined();
+      expect(body.fingerprintConfig.brand).toBeUndefined();
+      expect(body.fingerprintConfig.hardwareConcurrency).toBeUndefined();
+      expect(body.fingerprintConfig.devicePixelRatio).toBeUndefined();
+      expect(body.fingerprintConfig.webrtcMode).toBe('proxy_shielded');
+    });
+
+    cleanup();
+  });
+
+  it('surfaces contextual risk warnings (WebRTC leak, hardware mismatch) and allows resetting legacy UA to auto', async () => {
+    const cleanup = mountFormSheet({
+      createdAt: '2026-01-01T00:00:00Z',
+      extensions: [],
+      fingerprintConfig: {
+        devicePixelRatio: 1,
+        osPlatform: 'macos',
+        webrtcMode: 'default',
+      },
+      groupName: 'default',
+      id: 'prf_risks',
+      isDefault: false,
+      isRunning: false,
+      name: 'Risky Profile',
+      proxy: 'http://127.0.0.1:8080',
+      proxyId: null,
+      startupFlags: [],
+      startupUrls: [],
+      tags: [],
+      timezone: 'America/New_York',
+      updatedAt: '2026-01-01T00:00:00Z',
+      userAgent: 'Mozilla/5.0 Stale/120',
+      workspaceId: 'local-default',
+    });
+    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await nextTick();
+
+    // Network section alerts when proxy + WebRTC default + manual timezone are active
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-testid="schema-section-toggle-sec-network"]',
+      )
+      ?.click();
+    await nextTick();
+    expect(
+      document.body.querySelector('[data-testid="warn-webrtc-leak"]'),
+    ).not.toBeNull();
+    expect(
+      document.body.querySelector('[data-testid="warn-proxy-locale-mismatch"]'),
+    ).not.toBeNull();
+
+    // Fingerprint section alerts for legacy manual UA & macOS + 1x DPR mismatch
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-testid="schema-section-toggle-sec-fingerprint"]',
+      )
+      ?.click();
+    await nextTick();
+    expect(
+      document.body.querySelector('[data-testid="warn-hw-mismatch"]'),
+    ).not.toBeNull();
+    expect(
+      document.body.querySelector('[data-testid="warn-legacy-ua"]'),
+    ).not.toBeNull();
+
+    // Resetting legacy UA clears manual UA to null on PATCH
+    document.body
+      .querySelector<HTMLButtonElement>('[data-testid="reset-legacy-ua-btn"]')
+      ?.click();
+    await nextTick();
+    expect(
+      document.body.querySelector('[data-testid="warn-legacy-ua"]'),
+    ).toBeNull();
+
+    document.body
+      .querySelector<HTMLButtonElement>('button[type="submit"]')
+      ?.click();
+
+    await vi.waitFor(() => {
+      const patchCall = mockFetch.mock.calls.find(
+        ([path, opts]) =>
+          String(path).includes('/api/v1/browsers/prf_risks') &&
+          opts?.method === 'PATCH',
+      );
+      expect(patchCall).toBeDefined();
+      const body = JSON.parse(patchCall?.[1]?.body);
+      expect(body.userAgent).toBeNull();
+    });
+
+    cleanup();
+  });
+
+  it('shows coherent summary card in Preset mode, keeps Language accessible in Auto mode, and applies probed proxy region', async () => {
+    mockFetch.mockImplementation(async (path: string, _opts?: { method?: string }) => {
+      if (path.includes('/presets')) {
+        return [
+          {
+            browserBrand: 'Chrome',
+            deviceMemoryGb: 16,
+            devicePixelRatio: 2,
+            hardwareConcurrency: 10,
+            id: 'macbook_pro_14',
+            label: 'MacBook Pro 14 (M3)',
+            osPlatform: 'macos',
+            osVersion: '15.3.0',
+            screenHeight: 982,
+            screenWidth: 1512,
+            secChUa: '"Chromium";v="148"',
+            secChUaMobile: false,
+            secChUaPlatform: '"macOS"',
+            userAgent: 'Mozilla/5.0 Mac',
+          },
+        ];
+      }
+      if (path.includes('/probe')) {
+        return {
+          alive: true,
+          country: 'US',
+          egressIp: '198.51.100.10',
+          protocol: 'http',
+          rttMs: 42,
+        };
+      }
+      if (path.includes('/drivers')) {
+        return { activeVersion: '148.0.7778.215', releases: [], schemas: {} };
+      }
+      if (path.includes('/proxies')) return [];
+      return {
+        browser: {
+          fingerprintConfig: {},
+          id: 'prf_preset_geo',
+          name: 'Preset Geo',
+          tags: [],
+          workspaceId: 'local-default',
+        },
+        id: 'prf_preset_geo',
+        name: 'Preset Geo',
+        tags: [],
+        workspaceId: 'local-default',
+      };
+    });
+
+    const cleanup = mountFormSheet(null);
+    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await nextTick();
+
+    setInputValue('#browser-name', 'Preset Geo');
+
+    // Network & Locale section keeps Language accessible even when Fingerprint is Auto
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-testid="schema-section-toggle-sec-network"]',
+      )
+      ?.click();
+    await nextTick();
+    expect(document.body.querySelector('#browser-lang')).not.toBeNull();
+    // Accept-Language stays hidden until Custom/Edit mode
+    expect(document.body.querySelector('#browser-accept-lang')).toBeNull();
+
+    setInputValue('#browser-proxy', 'http://198.51.100.10:8080');
+    await nextTick();
+
+    const testProxyBtn = [...document.body.querySelectorAll('button')].find(
+      (b) => b.textContent?.includes('test_proxy_btn'),
+    );
+    testProxyBtn?.click();
+    await vi.waitFor(() => {
+      expect(
+        document.body.querySelector('[data-testid="apply-proxy-region-btn"]'),
+      ).not.toBeNull();
+    });
+
+    document.body
+      .querySelector<HTMLButtonElement>('[data-testid="apply-proxy-region-btn"]')
+      ?.click();
+    await nextTick();
+
+    // Switch Fingerprint to Preset mode -> auto-picks preset, shows summary card, hides manual inputs
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-testid="schema-section-toggle-sec-fingerprint"]',
+      )
+      ?.click();
+    await nextTick();
+
+    document.body
+      .querySelector<HTMLButtonElement>('[data-testid="fp-mode-preset"]')
+      ?.click();
+    await nextTick();
+
+    const summaryCard = document.body.querySelector(
+      '[data-testid="preset-summary-card"]',
+    );
+    expect(summaryCard?.textContent).toContain('MacBook Pro 14 (M3)');
+    expect(document.body.querySelector('#browser-seed')).toBeNull();
+
+    document.body
+      .querySelector<HTMLButtonElement>('button[type="submit"]')
+      ?.click();
+
+    await vi.waitFor(() => {
+      const postCall = mockFetch.mock.calls.find(
+        ([path, opts]) =>
+          String(path).endsWith('/api/v1/browsers') && opts?.method === 'POST',
+      );
+      expect(postCall).toBeDefined();
+      const body = JSON.parse(postCall?.[1]?.body);
+      expect(body.preset).toBe('macbook_pro_14');
+      expect(body.timezone).toBe('America/New_York');
+      expect(body.fingerprintConfig.lang).toBe('en-US');
+      expect(body.fingerprintConfig.acceptLang).toBe('en-US,en;q=0.9');
+    });
 
     cleanup();
   });

@@ -146,4 +146,14 @@ describe('useNotificationStore', () => {
     expect(toastMock.info).not.toHaveBeenCalled();
     expect(toastMock.success).not.toHaveBeenCalled();
   });
+
+  it('does not write notifications or DND state into browser localStorage', async () => {
+    const setItemSpy = vi.spyOn(localStorage, 'setItem');
+    const store = useNotificationStore();
+
+    await store.push({ channels: ['in-app'], id: 'n-sqlite', title: 'Saved' });
+    store.setDoNotDisturb(true);
+
+    expect(setItemSpy).not.toHaveBeenCalled();
+  });
 });

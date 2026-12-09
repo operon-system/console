@@ -17,8 +17,11 @@ import {
   Checkbox,
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
   InputGroup,
   InputGroupAddon,
@@ -30,6 +33,7 @@ import {
   PopoverTrigger,
   Separator,
   Spinner,
+  Switch,
 } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
@@ -57,6 +61,11 @@ import {
   X,
 } from '@lucide/vue';
 
+import {
+  ActionMenuItems,
+  filterVisibleActionGroups,
+  useActionMenuIcons,
+} from '../table-actions';
 import { TableActiveFilters, TableFilterMenu } from '../table-filter';
 
 interface OperonVxeToolbarProps {
@@ -72,6 +81,7 @@ interface OperonVxeToolbarProps {
   infiniteScroll?: boolean;
   loading?: boolean;
   maximized?: boolean;
+  onClearSelection?: () => void;
   onExportCsv?: () => void;
   onRefresh?: () => void;
   onToggleContextMenu?: () => void;
@@ -90,14 +100,15 @@ const props = withDefaults(defineProps<OperonVxeToolbarProps>(), {
   bulkLabel: '',
   columns: () => [],
   columnsCustomized: false,
-  contextMenuEnabled: false,
+  contextMenuEnabled: true,
   density: 'normal',
   facetCounts: undefined,
   filterFields: () => [],
   hasExtraFilters: false,
-  infiniteScroll: false,
+  infiniteScroll: true,
   loading: false,
   maximized: false,
+  onClearSelection: undefined,
   onExportCsv: undefined,
   onRefresh: undefined,
   onToggleContextMenu: undefined,
@@ -127,6 +138,7 @@ const searchWrapperRef = ref<HTMLElement | null>(null);
 const bulkOpen = ref(false);
 const columnsOpen = ref(false);
 const columnSearch = ref('');
+const { setMenuIcons, showMenuIcons } = useActionMenuIcons();
 const draggingField = ref<null | string>(null);
 const dragOverField = ref<null | string>(null);
 
@@ -251,17 +263,11 @@ function handleColumnDragEnd() {
 }
 
 const visibleBulkGroups = computed(() =>
-  props.bulkActions
-    .map((group) => ({
-      ...group,
-      items: group.items.filter((item) => !item.hidden),
-    }))
-    .filter((group) => group.items.length > 0),
+  filterVisibleActionGroups(props.bulkActions),
 );
 
-function handleBulkAction(item: TableRowActionItem) {
+function handleBulkAction(_item: TableRowActionItem) {
   bulkOpen.value = false;
-  item.onSelect();
 }
 
 const densityIcon = computed(() => {
@@ -274,7 +280,17 @@ const densityIcon = computed(() => {
   return List;
 });
 
-function handleGlobalSlash(event: KeyboardEvent) {
+function handleGlobalKeydown(event: KeyboardEvent) {
+  if (
+    event.key === 'Escape' &&
+    props.selectedCount > 0 &&
+    props.onClearSelection &&
+    !bulkOpen.value &&
+    !document.querySelector('[data-state="open"][role="dialog"]')
+  ) {
+    props.onClearSelection();
+    return;
+  }
   if (
     event.key !== '/' ||
     event.metaKey ||
@@ -291,8 +307,10 @@ function handleGlobalSlash(event: KeyboardEvent) {
   searchWrapperRef.value.querySelector('input')?.focus();
 }
 
-onMounted(() => window.addEventListener('keydown', handleGlobalSlash));
-onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
+onMounted(() => window.addEventListener('keydown', handleGlobalKeydown));
+onBeforeUnmount(() =>
+  window.removeEventListener('keydown', handleGlobalKeydown),
+);
 </script>
 
 <template>
@@ -340,18 +358,18 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
           @toggle="(columnId, val) => emit('toggleFilter', columnId, val)"
         />
 
-        <Popover
+        <DropdownMenu
           v-if="selectedCount > 0 && visibleBulkGroups.length > 0"
           v-model:open="bulkOpen"
         >
-          <PopoverTrigger as-child>
+          <DropdownMenuTrigger as-child>
             <Button
               variant="outline"
               size="sm"
               data-testid="vxe-bulk-trigger"
               class="border-border/80 text-muted-foreground hover:text-foreground h-8 border font-normal transition-colors"
             >
-              <span>{{ bulkLabel || 'Actions' }}</span>
+              <span>{{ bulkLabel || $t('common.actions') }}</span>
               <Badge
                 variant="secondary"
                 class="bg-muted text-muted-foreground ml-1.5 h-4 min-w-4 rounded-sm px-1 text-[10px] leading-none font-medium tabular-nums"
@@ -360,39 +378,46 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
               </Badge>
               <ChevronDown data-icon="inline-end" class="opacity-60" />
             </Button>
-          </PopoverTrigger>
-          <PopoverContent align="start" class="w-44 p-1">
-            <div class="flex flex-col gap-0.5">
-              <div
-                v-if="selectedLabel"
-                class="text-muted-foreground px-2 py-1 text-[11px] font-medium"
-              >
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" class="min-w-48 w-max max-w-64">
+            <template v-if="selectedLabel">
+              <DropdownMenuLabel class="text-xs font-medium">
                 {{ selectedLabel }}
-              </div>
-              <template
-                v-for="(group, groupIndex) in visibleBulkGroups"
-                :key="group.id"
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+            </template>
+            <ActionMenuItems
+              :disabled="loading"
+              :groups="visibleBulkGroups"
+              item-class="text-xs"
+              test-id-prefix="vxe-bulk"
+              @select="handleBulkAction"
+            />
+            <template v-if="onClearSelection">
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                data-testid="vxe-bulk-clear"
+                class="text-xs"
+                @select="onClearSelection()"
               >
-                <Separator
-                  v-if="groupIndex > 0 || selectedLabel"
-                  class="my-0.5"
-                />
-                <Button
-                  v-for="item in group.items"
-                  :key="item.id"
-                  variant="ghost"
-                  size="sm"
-                  :data-testid="`vxe-bulk-${item.id}`"
-                  :disabled="loading || item.disabled"
-                  class="h-8 w-full justify-start px-2 text-xs font-normal"
-                  @click="handleBulkAction(item)"
+                <span
+                  v-if="
+                    showMenuIcons &&
+                    visibleBulkGroups.some((g) =>
+                      g.items.some((i) => Boolean(i.icon)),
+                    )
+                  "
+                  aria-hidden="true"
+                  class="inline-flex size-4 shrink-0 items-center justify-center"
                 >
-                  {{ item.label }}
-                </Button>
-              </template>
-            </div>
-          </PopoverContent>
-        </Popover>
+                  <X class="size-4" />
+                </span>
+                <span>{{ $t('common.clearSelection') }}</span>
+                <Kbd class="ml-auto text-[10px]">Esc</Kbd>
+              </DropdownMenuItem>
+            </template>
+          </DropdownMenuContent>
+        </DropdownMenu>
 
         <slot name="filters-extra"></slot>
       </div>
@@ -789,6 +814,23 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalSlash));
               class="text-muted-foreground px-3 py-8 text-center text-sm"
             >
               {{ $t('common.noMatchingRecords') }}
+            </div>
+
+            <div
+              class="border-border flex items-center justify-between gap-2 border-t px-3.5 py-2.5"
+            >
+              <label
+                for="vxe-menu-icons-toggle"
+                class="text-muted-foreground cursor-pointer text-xs font-medium select-none"
+              >
+                {{ $t('common.table.menuIcons') }}
+              </label>
+              <Switch
+                id="vxe-menu-icons-toggle"
+                :model-value="showMenuIcons"
+                data-testid="vxe-menu-icons-toggle"
+                @update:model-value="(val) => setMenuIcons(Boolean(val))"
+              />
             </div>
           </PopoverContent>
         </Popover>

@@ -273,12 +273,12 @@ describe('workerNodes page, mock API, and dirty save flow', () => {
         await nextTick();
         expect(state.infiniteScroll.value).toBe(false);
 
-        expect(state.contextMenuEnabled.value).toBe(false);
-        expect(state.gridOptions.value.menuConfig?.enabled).toBe(false);
-        state.toggleContextMenu();
-        await nextTick();
         expect(state.contextMenuEnabled.value).toBe(true);
         expect(state.gridOptions.value.menuConfig?.enabled).toBe(true);
+        state.toggleContextMenu();
+        await nextTick();
+        expect(state.contextMenuEnabled.value).toBe(false);
+        expect(state.gridOptions.value.menuConfig?.enabled).toBe(false);
 
         const gridRef2 = ref<null | OperonVxeGridExpose<WorkerNodeRow>>(null);
         const restored = useWorkerNodes(gridRef2, {
@@ -290,7 +290,7 @@ describe('workerNodes page, mock API, and dirty save flow', () => {
         expect(restored.density.value).toBe('compact');
         expect(restored.pageSize.value).toBe(50);
         expect(restored.infiniteScroll.value).toBe(false);
-        expect(restored.contextMenuEnabled.value).toBe(true);
+        expect(restored.contextMenuEnabled.value).toBe(false);
         expect(restored.columnVisibility.tier).toBe(false);
       } finally {
         if (originalStorage) {

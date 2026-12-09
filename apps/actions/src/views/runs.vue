@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type {
+  FooterMetricItem,
   OperonVxeGridExpose,
   TableFilterField,
   TableRowActionGroup,
@@ -18,7 +19,7 @@ import {
   confirm,
   createClientVxeFetcher,
   EmptyState,
-  OperonVxeBulkBar,
+  OperonVxeFooterMetrics,
   OperonVxeGrid,
   OperonVxePagination,
   OperonVxeToolbar,
@@ -336,6 +337,8 @@ function buildRunRowActions(record: WorkflowRunRecord): TableRowActionGroup[] {
 }
 
 const {
+  applyFacetPreset,
+  bulkActions,
   clearAllFilters,
   clearFilterField,
   clearSelection,
@@ -347,9 +350,10 @@ const {
   hasCustomColumnOrder,
   infiniteScroll,
   isFiltered,
+  loadedCount,
+  loadingMore,
   maximized,
   onCheckboxChange,
-  onMenuClick,
   onScrollBoundary,
   onSortChange,
   pageSize,
@@ -372,9 +376,23 @@ const {
   toolbarColumns,
   totalRows,
 } = useOperonVxeTable<WorkflowRunRecord>({
+  bulkActions: (): TableRowActionGroup[] => [
+    {
+      id: 'runs-danger',
+      items: [
+        {
+          destructive: true,
+          disabled: bulkDeleting.value || deletableSelectedRuns.value.length === 0,
+          icon: Trash2,
+          id: 'delete',
+          label: $t('actions.bulk_delete_btn'),
+          onSelect: () => void requestBulkDelete(),
+        },
+      ],
+    },
+  ],
   columns: toggleColumns,
   createGridOptions: buildRunsGridOptions,
-  defaultInfiniteScroll: false,
   defaultPageSize: 10,
   fetchPage,
   filterFields,
@@ -390,6 +408,54 @@ watch(
     void silentRefresh();
   },
 );
+
+const runFooterMetrics = computed<FooterMetricItem[]>(() => {
+  const total = store.runRecords.length;
+  let running = 0;
+  let pass = 0;
+  let fail = 0;
+  for (const r of store.runRecords) {
+    if (r.status === 'running') running += 1;
+    else if (r.status === 'pass') pass += 1;
+    else if (r.status === 'fail') fail += 1;
+  }
+  return [
+    {
+      icon: Play,
+      iconClass: 'text-muted-foreground',
+      key: 'all',
+      label: $t('common.total'),
+      value: total,
+    },
+    {
+      columnId: 'status',
+      filterValue: 'running',
+      icon: Play,
+      iconClass: 'text-primary',
+      key: 'running',
+      label: $t('actions.status_running'),
+      value: running,
+    },
+    {
+      columnId: 'status',
+      filterValue: 'pass',
+      icon: ChevronRight,
+      iconClass: 'text-success',
+      key: 'pass',
+      label: $t('actions.status_passed'),
+      value: pass,
+    },
+    {
+      columnId: 'status',
+      filterValue: 'fail',
+      icon: AlertCircle,
+      iconClass: 'text-destructive',
+      key: 'fail',
+      label: $t('actions.status_failed'),
+      value: fail,
+    },
+  ];
+});
 
 function openRun(runId: string) {
   void router?.push({ name: 'ActionsRunDetail', params: { runId } });
@@ -484,8 +550,10 @@ async function requestDeleteRecord(record: WorkflowRunRecord) {
   }).catch(() => {});
 }
 
-const deletableSelectedRuns = computed(() =>
-  selectedRows.value.filter((record) => record.status !== 'running'),
+const deletableSelectedRuns = computed<WorkflowRunRecord[]>(() =>
+  selectedRows.value.filter(
+    (record: WorkflowRunRecord) => record.status !== 'running',
+  ),
 );
 
 async function requestBulkDelete() {
@@ -498,7 +566,10 @@ async function requestBulkDelete() {
       bulkDeleting.value = true;
       try {
         const res = await executeAction(
-          () => store.deleteRuns(targets.map((record) => record.runId)),
+          () =>
+            store.deleteRuns(
+              targets.map((record: WorkflowRunRecord) => record.runId),
+            ),
           {
             errorFallback: $t('actions.delete_failed'),
             success: $t('actions.deleted_runs_ok', { count: targets.length }),
@@ -567,13 +638,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <Page content-class="gap-3.5">
-    <template #header-left>
-      <Badge variant="secondary" class="font-mono tabular-nums">
-        {{ $t('actions.runs_count', { count: store.runRecords.length }) }}
-      </Badge>
-    </template>
-
+  <Page content-class="flex min-h-0 flex-1 flex-col gap-3.5">
     <template #header-right>
       <Select v-model="selectedTarget">
         <SelectTrigger
@@ -672,12 +737,13 @@ onBeforeUnmount(() => {
       :options="gridOptions"
       @cell-click="handleRunCellClick"
       @checkbox-change="onCheckboxChange"
-      @menu-click="onMenuClick"
       @scroll-boundary="onScrollBoundary"
       @sort-change="onSortChange"
     >
       <template #toolbar>
         <OperonVxeToolbar
+          :bulk-actions="bulkActions"
+          :bulk-label="$t('common.actions')"
           :columns="toolbarColumns"
           :columns-customized="hasCustomColumnOrder"
           :context-menu-enabled="contextMenuEnabled"
@@ -687,13 +753,18 @@ onBeforeUnmount(() => {
           :infinite-scroll="infiniteScroll"
           :loading="store.loading"
           :maximized="maximized"
+          :on-clear-selection="clearSelection"
           :on-refresh="() => store.fetchLogs(false, false)"
           :on-toggle-context-menu="toggleContextMenu"
           :on-toggle-infinite-scroll="toggleInfiniteScroll"
           :on-toggle-maximize="toggleMaximize"
           :search-placeholder="$t('actions.search_runs_placeholder')"
           :search-value="searchQuery"
+          :selected-count="selectedRows.length"
           :selected-filters="selectedFilters"
+          :selected-label="
+            $t('actions.selected_count', { count: selectedRows.length })
+          "
           @clear-all-filters="clearAllFilters"
           @clear-filter-field="clearFilterField"
           @reorder-columns="reorderColumns"
@@ -812,6 +883,17 @@ onBeforeUnmount(() => {
         />
       </template>
 
+      <template #footer>
+        <OperonVxeFooterMetrics
+          :items="runFooterMetrics"
+          :loaded="loadedCount"
+          :loading="loadingMore"
+          :selected-filters="selectedFilters"
+          :total="totalRows"
+          @apply-preset="applyFacetPreset"
+        />
+      </template>
+
       <template #pagination>
         <OperonVxePagination
           v-if="!infiniteScroll"
@@ -824,25 +906,6 @@ onBeforeUnmount(() => {
         />
       </template>
     </OperonVxeGrid>
-
-    <OperonVxeBulkBar
-      :count="selectedRows.length"
-      :selected-label="
-        $t('actions.selected_count', { count: selectedRows.length })
-      "
-      @clear="clearSelection"
-    >
-      <Button
-        variant="ghost"
-        size="sm"
-        class="h-8 text-xs text-destructive hover:text-destructive"
-        :disabled="bulkDeleting || deletableSelectedRuns.length === 0"
-        @click="requestBulkDelete()"
-      >
-        <Trash2 data-icon="inline-start" />
-        <span>{{ $t('actions.bulk_delete_btn') }}</span>
-      </Button>
-    </OperonVxeBulkBar>
 
     <WorkflowSchemaDialog
       v-model:open="schemaOpen"

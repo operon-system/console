@@ -186,19 +186,24 @@ describe('browserSettingsSheet', () => {
     ).toBeNull();
     expect(document.querySelector('#bs-monitor-index')).toBeNull();
 
-    // Accordion opens only "before-limits" initially; secondary groups start collapsed
+    // Collapsibles open independently: "before-limits" starts open while secondary groups start collapsed
     const limitsToggle = document.querySelector<HTMLButtonElement>(
       '[data-testid="schema-section-toggle-before-limits"]',
     );
-    const gridToggle = document.querySelector<HTMLButtonElement>(
-      '[data-testid="schema-section-toggle-before-grid"]',
-    );
     const networkToggle = document.querySelector<HTMLButtonElement>(
-      '[data-testid="schema-section-toggle-before-network-perf"]',
+      '[data-testid="schema-section-toggle-before-network"]',
+    );
+    const perfToggle = document.querySelector<HTMLButtonElement>(
+      '[data-testid="schema-section-toggle-before-performance"]',
     );
     expect(limitsToggle?.getAttribute('aria-expanded')).toBe('true');
-    expect(gridToggle?.getAttribute('aria-expanded')).toBe('false');
+    expect(
+      document.querySelector(
+        '[data-testid="schema-section-toggle-before-grid"]',
+      ),
+    ).toBeNull();
     expect(networkToggle?.getAttribute('aria-expanded')).toBe('false');
+    expect(perfToggle?.getAttribute('aria-expanded')).toBe('false');
 
     const startUrlInput = document.querySelector(
       '[data-testid="browser-settings-start-url"]',
@@ -224,34 +229,11 @@ describe('browserSettingsSheet', () => {
       document.querySelector('[data-testid="browser-settings-binary-path"]'),
     ).toBeNull();
 
-    // Switch accordion to Grid group (collapsing Limits)
-    gridToggle?.click();
+    // Expand Performance group independently (Limits remains open too)
+    perfToggle?.click();
     await flushUi();
-    expect(limitsToggle?.getAttribute('aria-expanded')).toBe('false');
-    expect(gridToggle?.getAttribute('aria-expanded')).toBe('true');
-    expect(
-      document.querySelector('[data-testid="browser-settings-grid-mode"]'),
-    ).not.toBeNull();
-
-    const colsInput = document.querySelector(
-      '[data-testid="browser-settings-columns"]',
-    ) as HTMLInputElement;
-    colsInput.value = '5';
-    colsInput.dispatchEvent(new Event('input', { bubbles: true }));
-    await flushUi();
-
-    const detectBtn = document.querySelector(
-      '[data-testid="browser-settings-detect-screen"]',
-    ) as HTMLButtonElement | null;
-    expect(detectBtn).not.toBeNull();
-    detectBtn?.click();
-    await flushUi();
-
-    // Switch accordion to Network & Performance group (collapsing Grid)
-    networkToggle?.click();
-    await flushUi();
-    expect(gridToggle?.getAttribute('aria-expanded')).toBe('false');
-    expect(networkToggle?.getAttribute('aria-expanded')).toBe('true');
+    expect(limitsToggle?.getAttribute('aria-expanded')).toBe('true');
+    expect(perfToggle?.getAttribute('aria-expanded')).toBe('true');
 
     const cpuInput = document.querySelector(
       '[data-testid="browser-settings-cpu-threads"]',
@@ -263,7 +245,7 @@ describe('browserSettingsSheet', () => {
 
     expect(
       document.querySelector(
-        '[data-testid="browser-settings-cpu-threads-warn"]',
+        '[data-testid="browser-settings-cpu-threads-desc"]',
       ),
     ).not.toBeNull();
 
@@ -293,14 +275,8 @@ describe('browserSettingsSheet', () => {
     expect(sent.engine.startUrl).toBe('google.com');
     expect(sent.engine.userAgent).toBeNull();
     expect(sent.resources.cpuThreads).toBe(16);
-    expect(sent.grid.mode).toBe('fixed');
-    expect(sent.grid.matrix.columns).toBe(5);
-    expect(sent.grid.display.screenWidth).toBe(
-      Math.max(320, Math.round(window.screen.availWidth || 1920)),
-    );
-    expect(sent.grid.display.screenHeight).toBe(
-      Math.max(240, Math.round(window.screen.availHeight || 1080)),
-    );
+    // Existing grid config managed by GridTeleportPopover must be preserved intact on settings save
+    expect(sent.grid).toEqual(sampleSettings.grid);
     expect(sent.workspaceDefaults).toEqual({ 'local-default': 'prf_main' });
     expect(savedSpy).toHaveBeenCalledTimes(1);
     expect(open.value).toBe(false);

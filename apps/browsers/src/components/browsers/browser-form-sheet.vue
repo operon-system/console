@@ -4,72 +4,98 @@ import type { SchemaFieldDef, SchemaSheetDefinition } from '@operon/common-ui';
 import type {
   BrowserProfileRecord,
   FingerprintConfig,
-  ProbeProxyResult,
 } from '../../api/browsers';
 
 import { computed, ref, watch } from 'vue';
 
-import {
-  defineSchemaSheet,
-  SchemaSheet,
-  useAsyncAction,
-} from '@operon/common-ui';
+import { defineSchemaSheet, SchemaSheet } from '@operon/common-ui';
 
-import {
-  Alert,
-  AlertDescription,
-  Badge,
-  Button,
-  Field,
-  FieldGroup,
-  FieldLabel,
-  Input,
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Spinner,
-} from '@operon-core/shadcn-ui';
+import { Alert, AlertDescription, Button } from '@operon-core/shadcn-ui';
+import { cn } from '@operon-core/shared/utils';
 
-import { AlertTriangle, Dices, Wifi } from '@lucide/vue';
+import { AlertTriangle, X } from '@lucide/vue';
 
+import { parseDriverFailureMessage } from '../../composables/use-browser-actions';
 import { $t } from '../../locales';
-import { useBrowserDriversStore } from '../../stores/browser-drivers';
-import { useBrowsersStore } from '../../stores/browsers';
-import { useProxiesStore } from '../../stores/proxies';
+import { useBrowserActivityStore } from '../../stores/browser-activity';
+import BrowserProfileActivityTab from './browser-profile-activity-tab.vue';
+import {
+  buildCreateBrowserPayload,
+  buildPatchBrowserPayload,
+  buildProfileInitialValues,
+  hasConfiguredProxy,
+} from './browser-profile-payload';
 import {
   FALLBACK_DRIVER_SCHEMA,
-  getTimezoneOptions,
   getViewportPresetOptions,
+  hasFingerprintHardwareMismatch,
+  hasManualLocaleOrTimezone,
   mapDriverFieldToSchemaDef,
   resolveViewportPresetValue,
-  toDriverFieldFormName,
+  sortFingerprintSchemaFields,
   VIEWPORT_PRESET_SPECS,
 } from './driver-form-adapter';
+import PresetSummaryCard from './preset-summary-card.vue';
+import ProfileNetworkWarnings from './profile-network-warnings.vue';
+import ProfileProxyField from './profile-proxy-field.vue';
+import {
+  createGroupAndTagsFields,
+  createStartupAndExtensionFields,
+  createTimezoneSchemaField,
+  findPresetById,
+  getOsPlatformOptions,
+  useBrowserProfileResources,
+} from './profile-schema-fields';
+import ProfileSheetActions from './profile-sheet-actions.vue';
 
 defineOptions({ name: 'BrowserFormSheet' });
 
-const props = defineProps<{
-  target: BrowserProfileRecord | null;
-}>();
+const props = withDefaults(
+  defineProps<{
+    embedded?: boolean;
+    initialSection?: 'activity' | 'fingerprint' | 'network' | 'overview';
+    target: BrowserProfileRecord | null;
+  }>(),
+  {
+    embedded: false,
+    initialSection: 'overview',
+  },
+);
 
 const emit = defineEmits<{
-  saved: [mode: 'create' | 'restart' | 'update', name: string];
+  cancel: [];
+  cliCommand: [profile: BrowserProfileRecord];
+  cookies: [profile: BrowserProfileRecord];
+  delete: [profile: BrowserProfileRecord];
+  saved: [
+    mode: 'create' | 'restart' | 'update',
+    name: string,
+    profileId?: string,
+  ];
 }>();
 
 const open = defineModel<boolean>('open', { default: false });
 
-const store = useBrowsersStore();
-const driversStore = useBrowserDriversStore();
-const proxiesStore = useProxiesStore();
+function handleSchemaOpenUpdate(nextOpen: boolean) {
+  if (!props.embedded || nextOpen) {
+    open.value = nextOpen;
+  }
+}
+
+const {
+  allPresets,
+  browsersStore: store,
+  buildDriverVersionOptions,
+  driversStore,
+} = useBrowserProfileResources(open);
+const activityStore = useBrowserActivityStore();
 
 const baseFingerprint = ref<FingerprintConfig>({});
 const selectedRuntimeVersion = ref('__active__');
-const probeError = ref('');
-const probeResult = ref<null | ProbeProxyResult>(null);
-const { execute: executeProbe, isLoading: probing } = useAsyncAction();
+const activityOpen = ref(props.initialSection === 'activity');
+const proxyResetKey = computed(() =>
+  open.value ? `${props.target?.id ?? 'new'}:${props.initialSection}` : '',
+);
 
 const isEditMode = computed(() => Boolean(props.target));
 const mode = computed<'create' | 'edit'>(() =>
@@ -84,234 +110,162 @@ const activeDriverSchema = computed(() => {
   return driversStore.resolveDriverSchema(targetVer) ?? FALLBACK_DRIVER_SCHEMA;
 });
 
-const driverVersionOptions = computed(() => {
-  const activeVer = driversStore.activeDriverVersion;
-  const followLabel = $t('browsers.runtime_follow_active', {
-    version: activeVer || 'auto',
-  });
-  const base = [{ label: followLabel, value: '__active__' }];
-  const seen = new Set<string>();
-  const items: Array<{ label: string; value: string }> = [];
-
-  for (const rel of driversStore.drivers) {
-    if (seen.has(rel.version)) continue;
-    seen.add(rel.version);
-    const suffix = rel.installed ? ` (${rel.channel})` : ` · ${rel.status}`;
-    items.push({
-      label: `v${rel.version}${suffix}`,
-      value: rel.version,
-    });
-  }
-  const currentTargetVer = props.target?.runtimeVersion;
-  if (currentTargetVer && !seen.has(currentTargetVer)) {
-    items.unshift({ label: `v${currentTargetVer}`, value: currentTargetVer });
-  }
-  return [...base, ...items];
-});
+const driverVersionOptions = computed(() =>
+  buildDriverVersionOptions({
+    currentVersion: props.target?.runtimeVersion,
+    installedOnly: false,
+  }),
+);
 
 watch(
-  [open, () => props.target],
-  ([isOpen, target]) => {
+  [
+    open,
+    () => props.target?.id,
+    () => props.target?.runtimeVersion,
+    () => props.target?.isRunning,
+    () => props.target?.lastActivityAt,
+    () => props.initialSection,
+  ] as const,
+  ([isOpen, profileId, runtimeVer, , , initialSec], prev) => {
     if (!isOpen) return;
-    probeResult.value = null;
-    probeError.value = '';
-    selectedRuntimeVersion.value = target?.runtimeVersion || '__active__';
-    void store.fetchPresets().catch(() => {});
-    void proxiesStore.fetchProxies().catch(() => {});
-    void driversStore.fetchDrivers().catch(() => {});
+    const openedNow =
+      !prev ||
+      !prev[0] ||
+      prev[1] !== profileId ||
+      prev[5] !== initialSec;
+    if (openedNow) {
+      selectedRuntimeVersion.value = runtimeVer || '__active__';
+      activityOpen.value = initialSec === 'activity';
+    }
+    if (profileId) {
+      void activityStore.fetchBrowserActivity(profileId);
+    }
   },
   { immediate: true },
 );
 
-function parseTags(raw: unknown): string[] {
-  return String(raw ?? '')
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean);
-}
-
-function hasConfiguredProxy(form: Record<string, any>): boolean {
-  const proxyId = String(form.proxyId ?? '').trim();
-  if (proxyId && proxyId !== '__custom__') return true;
-  return Boolean(String(form.proxy ?? '').trim());
-}
-
-function handleCustomProxyInput(
-  raw: number | string,
-  currentProxy: string,
+function applyPresetToForm(
+  presetId: string,
   setFieldValue: (fieldName: string, nextVal: unknown) => void,
 ) {
-  const text = String(raw ?? '');
-  if (text !== currentProxy) {
-    setFieldValue('proxy', text);
-  }
-  if (text.trim()) {
-    setFieldValue('proxyId', '__custom__');
-  } else {
-    setFieldValue('timezone', '');
-  }
+  const matched = findPresetById(allPresets.value, presetId);
+  if (!matched) return;
+  setFieldValue('fp__osPlatform', matched.osPlatform);
+  setFieldValue('fp__osVersion', matched.osVersion);
+  setFieldValue('fp__brand', matched.browserBrand);
+  setFieldValue('fp__hardwareConcurrency', String(matched.hardwareConcurrency));
+  setFieldValue('fp__screenWidth', matched.screenWidth);
+  setFieldValue('fp__screenHeight', matched.screenHeight);
+  setFieldValue(
+    'viewportPreset',
+    resolveViewportPresetValue(matched.screenWidth, matched.screenHeight),
+  );
+  setFieldValue(
+    'fp__devicePixelRatio',
+    String(matched.devicePixelRatio || 1),
+  );
 }
 
-function handleProxyPoolChange(
-  next: unknown,
-  setFieldValue: (fieldName: string, nextVal: unknown) => void,
-) {
-  const clean = String(next || '__custom__');
-  setFieldValue('proxyId', clean);
-  if (clean === '__custom__') {
-    setFieldValue('timezone', '');
-  } else {
-    setFieldValue('proxy', '');
-    probeResult.value = null;
-    probeError.value = '';
-  }
-}
-
-async function handleProbeProxy(proxyValue: string) {
-  const clean = proxyValue.trim();
-  if (!clean) return;
-  probeResult.value = null;
-  probeError.value = '';
-  const result = await executeProbe(() => store.probeProxy(clean), {
-    errorFallback: $t('browsers.browser_action_failed'),
-    showErrorToast: false,
-    tracking: { action: 'probeProxy', view: 'BrowserFormSheet' },
-  });
-  if (result.ok) {
-    probeResult.value = result.data;
-  } else {
-    probeError.value = result.error.message;
-  }
-}
-
-function buildEditOrCustomFingerprint(
-  values: Record<string, any>,
-): FingerprintConfig {
-  const base = isEditMode.value ? baseFingerprint.value : {};
-  const activeFields = activeDriverSchema.value.fields;
-  const activeKeySet = new Set(activeFields.map((f) => f.key));
-
-  const customParams: Record<string, any> = {
-    ...base.customParams,
-  };
-  for (const field of activeFields) {
-    if (field.storage !== 'custom_param') continue;
-    const raw = values[toDriverFieldFormName(field)];
-    const cleanStr = typeof raw === 'string' ? raw.trim() : raw;
-    if (cleanStr !== undefined && cleanStr !== null && cleanStr !== '') {
-      customParams[field.key] = cleanStr;
-    } else if (
-      isEditMode.value &&
-      base.customParams &&
-      field.key in base.customParams
-    ) {
-      customParams[field.key] = null;
-    }
-  }
-
-  const pickStr = (key: string, prev?: null | string) => {
-    if (!activeKeySet.has(key)) return prev ?? undefined;
-    const raw = values[`fp__${key}`];
-    if (raw === null || raw === '__auto__') return undefined;
-    const val = String(raw ?? '').trim();
-    return val || prev || undefined;
-  };
-  const pickNum = (key: string, prev?: null | number) => {
-    if (!activeKeySet.has(key)) return prev ?? undefined;
-    const raw = values[`fp__${key}`];
-    if (raw === '' || raw === undefined || raw === null) {
-      return prev ?? undefined;
-    }
-    const parsed = Number(raw);
-    return Number.isFinite(parsed) && parsed > 0 ? parsed : (prev ?? undefined);
-  };
-
-  let nextSpoofing: string[] | undefined = base.disableSpoofing ?? undefined;
-  if (activeKeySet.has('disableSpoofing')) {
-    const arr = Array.isArray(values.fp__disableSpoofing)
-      ? values.fp__disableSpoofing.map(String)
-      : [];
-    nextSpoofing = isEditMode.value || arr.length > 0 ? arr : undefined;
-  }
-
-  return {
-    ...base,
-    acceptLang: pickStr('acceptLang', base.acceptLang),
-    brand: pickStr('brand', base.brand),
-    customParams:
-      Object.keys(customParams).length > 0 ? customParams : undefined,
-    devicePixelRatio: pickNum('devicePixelRatio', base.devicePixelRatio),
-    disableSpoofing: nextSpoofing,
-    hardwareConcurrency: pickNum(
-      'hardwareConcurrency',
-      base.hardwareConcurrency,
-    ),
-    lang: pickStr('lang', base.lang),
-    osPlatform: pickStr('osPlatform', base.osPlatform),
-    osVersion: pickStr('osVersion', base.osVersion),
-    screenHeight: pickNum('screenHeight', base.screenHeight),
-    screenWidth: pickNum('screenWidth', base.screenWidth),
-    seed: pickNum('seed', base.seed),
-    webrtcMode: pickStr('webrtcMode', base.webrtcMode),
-  };
-}
-
-const isManualOrEdit = ({
+const isCustomOrEdit = ({
   form,
   mode: sheetMode,
 }: {
   form: Record<string, any>;
   mode: string;
-}) => sheetMode === 'edit' || form.fingerprintMode !== 'auto';
+}) => sheetMode === 'edit' || form.fingerprintMode === 'custom';
+
+const NETWORK_FIELD_KEYS = new Set(['acceptLang', 'lang', 'webrtcMode']);
 
 const profileSchema = computed<
   SchemaSheetDefinition<BrowserProfileRecord, Record<string, any>>
 >(() => {
   const schemaData = activeDriverSchema.value;
-  const primaryDriverFields: SchemaFieldDef[] = [];
-  const customDriverFields: SchemaFieldDef[] = [];
-  const advancedDriverFields: SchemaFieldDef[] = [];
+  let webrtcField: SchemaFieldDef | undefined;
+  let langField: SchemaFieldDef | undefined;
+  let acceptLangField: SchemaFieldDef | undefined;
+  const fingerprintDriverFields: SchemaFieldDef[] = [];
 
   for (const field of schemaData.fields) {
-    const def = mapDriverFieldToSchemaDef(field, {
-      visibleWhen: isManualOrEdit,
-    });
-    if (field.storage === 'custom_param') {
-      customDriverFields.push(def);
-    } else if (
-      field.group === 'advanced' ||
-      field.key === 'screenWidth' ||
-      field.key === 'screenHeight'
-    ) {
-      advancedDriverFields.push(def);
-    } else {
-      primaryDriverFields.push(def);
+    if (NETWORK_FIELD_KEYS.has(field.key)) {
+      const mapped = mapDriverFieldToSchemaDef(field, {
+        visibleWhen: field.key === 'acceptLang' ? isCustomOrEdit : undefined,
+      });
+      if (field.key === 'webrtcMode') webrtcField = mapped;
+      else if (field.key === 'lang') langField = mapped;
+      else if (field.key === 'acceptLang') acceptLangField = mapped;
+      continue;
     }
+    fingerprintDriverFields.push(
+      mapDriverFieldToSchemaDef(field, {
+        visibleWhen: isCustomOrEdit,
+      }),
+    );
   }
 
+  const timezoneField = createTimezoneSchemaField({
+    hasProxyFn: hasConfiguredProxy,
+    id: 'browser-tz',
+    nullableSentinel: '__auto__',
+    testId: 'fp-timezone',
+  });
+
+  const orderedNetworkFields = [
+    webrtcField,
+    timezoneField,
+    langField,
+    acceptLangField,
+  ].filter((f): f is SchemaFieldDef => Boolean(f));
+
+  const viewportPresetField: SchemaFieldDef = {
+    component: 'Select',
+    componentProps: () => ({
+      options: getViewportPresetOptions(),
+    }),
+    defaultValue: '__auto__',
+    id: 'browser-viewport-preset',
+    label: () => $t('browsers.field_viewport_preset'),
+    name: 'viewportPreset',
+    onValueChange: (val, { form, setFieldValue }) => {
+      const str = String(val || '__auto__');
+      if (str === '__auto__') {
+        setFieldValue('fp__screenWidth', '');
+        setFieldValue('fp__screenHeight', '');
+        return;
+      }
+      if (str === '__custom__') return;
+      const matched = VIEWPORT_PRESET_SPECS.find((p) => `${p.w}x${p.h}` === str);
+      if (matched) {
+        setFieldValue('fp__screenWidth', matched.w);
+        setFieldValue('fp__screenHeight', matched.h);
+        if (matched.dpr && form.fp__osPlatform === 'macos') {
+          setFieldValue('fp__devicePixelRatio', matched.dpr);
+        }
+      }
+    },
+    testId: 'fp-viewport-preset',
+    visibleWhen: isCustomOrEdit,
+  };
+
+  const orderedFingerprintFields = sortFingerprintSchemaFields([
+    ...fingerprintDriverFields,
+    viewportPresetField,
+  ]);
+
   return defineSchemaSheet<BrowserProfileRecord, Record<string, any>>({
+    accordion: false,
     actions: [
       {
-        closeOnSuccess: true,
+        closeOnSuccess: !props.embedded,
         key: 'cancel',
         label: () => $t('common.cancel'),
+        onClick: () => {
+          emit('cancel');
+        },
         placement: 'footer-right',
         variant: 'outline',
       },
       {
-        icon: Dices,
-        key: 'randomize-seed',
-        label: () => $t('browsers.randomize_seed'),
-        onClick: ({ form }) => {
-          form.fp__seed = Math.floor(100_000 + Math.random() * 9_000_000);
-        },
-        placement: 'section',
-        sectionId: 'driver-advanced',
-        variant: 'outline',
-        visibleWhen: ({ form, mode: m }) =>
-          m === 'edit' || form.fingerprintMode !== 'auto',
-      },
-      {
+        closeOnSuccess: !props.embedded,
         key: 'save-restart',
         label: () => $t('browsers.save_restart_btn'),
         placement: 'footer-right',
@@ -321,6 +275,7 @@ const profileSchema = computed<
           m === 'edit' && Boolean(record?.isRunning),
       },
       {
+        closeOnSuccess: !props.embedded,
         key: 'submit',
         label: ({ mode: m }) =>
           m === 'edit' ? $t('common.save') : $t('browsers.form_create_title'),
@@ -329,79 +284,67 @@ const profileSchema = computed<
         variant: 'default',
       },
     ],
+    badges: ({ mode: m, record }) => {
+      if (m !== 'edit' || !record) return [];
+      const list: Array<{
+        class?: string;
+        label: string;
+        variant: 'outline' | 'secondary';
+      }> = [];
+      if (record.isRunning) {
+        list.push({
+          class: 'border-success/30 bg-success/15 text-success',
+          label: $t('browsers.running_badge'),
+          variant: 'outline',
+        });
+      }
+      if (record.isDefault) {
+        list.push({
+          label: $t('browsers.default_badge'),
+          variant: 'secondary',
+        });
+      }
+      return list;
+    },
+    copyableId: ({ mode: m, record }) =>
+      m === 'edit' && record ? record.id : undefined,
+    copyableIdTitle: () => $t('browsers.detail_copy_id'),
     key: 'browsers:profile-form',
     onSubmit: async (values, ctx) => {
-      const trimmedName = String(values.name ?? '').trim();
-      const tags = parseTags(values.tagsRaw);
-      const isCustomProxy = !values.proxyId || values.proxyId === '__custom__';
-      const cleanProxy = isCustomProxy ? String(values.proxy ?? '').trim() : '';
-      const cleanProxyId = isCustomProxy ? '' : String(values.proxyId ?? '');
-      const cleanPreset =
-        values.selectedPresetId && values.selectedPresetId !== '__none__'
-          ? String(values.selectedPresetId)
-          : undefined;
-      const cleanRuntime =
-        values.runtimeVersion && values.runtimeVersion !== '__active__'
-          ? String(values.runtimeVersion)
-          : null;
-      const startupUrls = parseTags(values.startupUrlsRaw);
-      const cleanUa = String(values.userAgent ?? '').trim();
-      const hasProxy = Boolean(cleanProxy || cleanProxyId);
-      const cleanTz = hasProxy ? String(values.timezone ?? '').trim() : '';
-      const cleanGroup = String(values.groupName ?? '').trim() || 'default';
-
       if (ctx.record) {
-        const fp = buildEditOrCustomFingerprint(values);
-        await store.patchProfile(ctx.record.id, {
-          fingerprintConfig: fp,
-          groupName: cleanGroup,
-          name: trimmedName,
-          preset: cleanPreset,
-          proxy: cleanProxy || null,
-          proxyId: cleanProxyId || null,
-          runtimeVersion: cleanRuntime,
-          startupUrls,
-          tags,
-          timezone: cleanTz || null,
-          userAgent: cleanUa || null,
-        });
+        const { name: trimmedName, payload } = buildPatchBrowserPayload(
+          values,
+          baseFingerprint.value,
+          activeDriverSchema.value.fields,
+        );
+        await store.patchProfile(ctx.record.id, payload);
         if (ctx.actionKey === 'save-restart' && ctx.record.isRunning) {
           await store.stopProfile(ctx.record.id, false);
-          await store.launchProfile(ctx.record.id);
-          emit('saved', 'restart', trimmedName);
+          try {
+            await store.launchProfile(ctx.record.id);
+          } catch (error) {
+            const raw = error instanceof Error ? error.message : String(error);
+            const parsed = parseDriverFailureMessage(raw);
+            throw new Error(parsed.message || raw);
+          }
+          emit('saved', 'restart', trimmedName, ctx.record.id);
         } else {
-          emit('saved', 'update', trimmedName);
+          emit('saved', 'update', trimmedName, ctx.record.id);
         }
         return;
       }
 
-      const isAuto = values.fingerprintMode === 'auto';
-      const fp: FingerprintConfig = isAuto
-        ? {
-            osPlatform:
-              values.autoOsPlatform && values.autoOsPlatform !== 'auto'
-                ? String(values.autoOsPlatform)
-                : undefined,
-            webrtcMode: String(values.autoWebrtcMode || 'proxy_shielded'),
-          }
-        : buildEditOrCustomFingerprint(values);
-
-      await store.createProfile({
-        fingerprintConfig: fp,
-        groupName: cleanGroup,
-        id: String(values.customId ?? '').trim() || undefined,
-        name: trimmedName,
-        preset: cleanPreset,
-        proxy: cleanProxy || undefined,
-        proxyId: cleanProxyId || undefined,
-        randomize: true,
-        runtimeVersion: cleanRuntime ?? undefined,
-        startupUrls,
-        tags,
-        timezone: cleanTz || undefined,
-        userAgent: cleanUa || undefined,
-      });
-      emit('saved', 'create', trimmedName);
+      const { name: trimmedName, payload } = buildCreateBrowserPayload(
+        values,
+        activeDriverSchema.value.fields,
+      );
+      const created = await store.createProfile(payload);
+      emit(
+        'saved',
+        'create',
+        created?.browser?.name || trimmedName || created?.id || 'Profile',
+        created?.id ?? created?.browser?.id,
+      );
     },
     sections: [
       {
@@ -414,18 +357,16 @@ const profileSchema = computed<
       },
       {
         bordered: true,
+        collapsible: true,
         columns: 2,
+        defaultOpen: props.initialSection === 'overview',
         fields: [
           {
             component: 'Input',
             id: 'browser-name',
             label: () => $t('browsers.field_name'),
             name: 'name',
-            placeholder: 'e.g. Shopee Checkout #1',
-            required: true,
-            rules: (val) =>
-              String(val ?? '').trim().length > 0 ||
-              $t('browsers.validation_name_required'),
+            placeholder: $t('browsers.field_name_ph'),
           },
           {
             component: 'Select',
@@ -440,55 +381,47 @@ const profileSchema = computed<
             },
             testId: 'browser-runtime-version',
           },
+          ...createGroupAndTagsFields({
+            groupId: 'browser-group',
+            tagsId: 'browser-tags',
+          }),
+          ...createStartupAndExtensionFields({
+            extensionsId: 'browser-extensions',
+            startupUrlsId: 'browser-startup-urls',
+          }),
+          {
+            colSpan: 2,
+            component: 'Input',
+            help: () => $t('browsers.field_startup_flags_help'),
+            id: 'browser-startup-flags',
+            label: () => $t('browsers.detail_startup_flags'),
+            name: 'startupFlagsRaw',
+            placeholder: '--mute-audio --disable-notifications',
+            visibleWhen: isCustomOrEdit,
+          },
         ],
-        id: 'identity-core',
+        id: 'sec-overview',
         kind: 'form',
+        slotName: 'overview-flags',
+        title: $t('browsers.section_profile_overview'),
       },
       {
         bordered: true,
         collapsible: true,
         columns: 2,
-        defaultOpen: false,
-        fields: [
-          {
-            component: 'Input',
-            disabledWhen: ({ mode: m }) => m === 'edit',
-            help: () => $t('browsers.field_id_help'),
-            id: 'browser-id',
-            label: () => $t('browsers.field_id'),
-            name: 'customId',
-            placeholder: 'auto-generated',
-          },
-          {
-            component: 'Input',
-            defaultValue: 'default',
-            id: 'browser-group',
-            label: () => $t('browsers.field_group'),
-            name: 'groupName',
-            placeholder: 'default',
-          },
-          {
-            colSpan: 2,
-            component: 'Input',
-            help: () => $t('browsers.field_tags_help'),
-            id: 'browser-tags',
-            label: () => $t('browsers.field_tags'),
-            name: 'tagsRaw',
-            placeholder: 'vip, sea, checkout',
-          },
-        ],
-        id: 'identity-meta',
+        defaultOpen: props.initialSection === 'network',
+        fields: orderedNetworkFields,
+        id: 'sec-network',
         kind: 'form',
-        title: $t('browsers.section_identity_meta'),
+        slotName: 'network-proxy',
+        title: $t('browsers.section_network_locale'),
       },
       {
         bordered: true,
+        collapsible: true,
         columns: 2,
-        description: () => {
-          const note = schemaData.notes;
-          if (note) return note;
-          return isEditMode.value ? '' : $t('browsers.auto_fingerprint_hint');
-        },
+        defaultOpen: props.initialSection === 'fingerprint',
+        description: schemaData.notes || undefined,
         fields: [
           {
             colSpan: 2,
@@ -505,7 +438,18 @@ const profileSchema = computed<
             label: '',
             name: 'fingerprintMode',
             onValueChange: (val, { form, setFieldValue }) => {
-              if (val !== 'preset' && form.selectedPresetId !== '__none__') {
+              if (val === 'preset') {
+                if (
+                  form.selectedPresetId === '__none__' &&
+                  allPresets.value.length > 0
+                ) {
+                  const first = allPresets.value[0];
+                  if (first) {
+                    setFieldValue('selectedPresetId', first.id);
+                    applyPresetToForm(first.id, setFieldValue);
+                  }
+                }
+              } else if (form.selectedPresetId !== '__none__') {
                 setFieldValue('selectedPresetId', '__none__');
               }
             },
@@ -516,8 +460,11 @@ const profileSchema = computed<
             component: 'Select',
             componentProps: () => ({
               options: [
-                { label: $t('browsers.preset_custom'), value: '__none__' },
-                ...store.presets.map((p) => ({ label: p.label, value: p.id })),
+                {
+                  label: $t('browsers.preset_choose_placeholder'),
+                  value: '__none__',
+                },
+                ...allPresets.value.map((p) => ({ label: p.label, value: p.id })),
               ],
             }),
             defaultValue: '__none__',
@@ -525,44 +472,19 @@ const profileSchema = computed<
             name: 'selectedPresetId',
             onValueChange: (val, { setFieldValue }) => {
               const id = String(val || '__none__');
-              if (id === '__none__') return;
-              const matched = store.presets.find((p) => p.id === id);
-              if (!matched) return;
-              setFieldValue('fp__osPlatform', matched.osPlatform);
-              setFieldValue('fp__osVersion', matched.osVersion);
-              setFieldValue('fp__brand', matched.browserBrand);
-              setFieldValue(
-                'fp__hardwareConcurrency',
-                String(matched.hardwareConcurrency),
-              );
-              setFieldValue('fp__screenWidth', matched.screenWidth);
-              setFieldValue('fp__screenHeight', matched.screenHeight);
-              setFieldValue(
-                'viewportPreset',
-                resolveViewportPresetValue(
-                  matched.screenWidth,
-                  matched.screenHeight,
-                ),
-              );
-              setFieldValue(
-                'fp__devicePixelRatio',
-                String(matched.devicePixelRatio || 1),
-              );
-              setFieldValue('userAgent', matched.userAgent);
+              if (id !== '__none__') {
+                applyPresetToForm(id, setFieldValue);
+              }
             },
+            testId: 'fp-preset-select',
             visibleWhen: ({ form, mode: m }) =>
-              store.presets.length > 0 &&
+              allPresets.value.length > 0 &&
               (m === 'edit' || form.fingerprintMode === 'preset'),
           },
           {
             component: 'Select',
             componentProps: {
-              options: [
-                { label: $t('browsers.detail_auto'), value: 'auto' },
-                { label: 'Windows', value: 'windows' },
-                { label: 'macOS', value: 'macos' },
-                { label: 'Linux', value: 'linux' },
-              ],
+              options: getOsPlatformOptions($t('browsers.detail_auto')),
             },
             defaultValue: 'auto',
             label: () => $t('browsers.field_os'),
@@ -570,229 +492,86 @@ const profileSchema = computed<
             visibleWhen: ({ form, mode: m }) =>
               m === 'create' && form.fingerprintMode === 'auto',
           },
-          {
-            component: 'Select',
-            componentProps: {
-              options: [
-                {
-                  label: $t('browsers.webrtc_proxy_shielded'),
-                  value: 'proxy_shielded',
-                },
-                { label: $t('browsers.webrtc_disabled'), value: 'disabled' },
-                { label: $t('browsers.webrtc_default'), value: 'default' },
-              ],
-            },
-            defaultValue: 'proxy_shielded',
-            help: () => $t('browsers.field_webrtc_help'),
-            label: () => $t('browsers.field_webrtc'),
-            name: 'autoWebrtcMode',
-            visibleWhen: ({ form, mode: m }) =>
-              m === 'create' && form.fingerprintMode === 'auto',
-          },
-          ...primaryDriverFields,
-          {
-            component: 'Select',
-            componentProps: () => ({
-              options: getViewportPresetOptions(),
-            }),
-            defaultValue: '__auto__',
-            id: 'browser-viewport-preset',
-            label: () => $t('browsers.field_viewport_preset'),
-            name: 'viewportPreset',
-            onValueChange: (val, { form, setFieldValue }) => {
-              const str = String(val || '__auto__');
-              if (str === '__auto__') {
-                setFieldValue('fp__screenWidth', '');
-                setFieldValue('fp__screenHeight', '');
-                return;
-              }
-              if (str === '__custom__') return;
-              const matched = VIEWPORT_PRESET_SPECS.find(
-                (p) => `${p.w}x${p.h}` === str,
-              );
-              if (matched) {
-                setFieldValue('fp__screenWidth', matched.w);
-                setFieldValue('fp__screenHeight', matched.h);
-                if (matched.dpr && form.fp__osPlatform === 'macos') {
-                  setFieldValue('fp__devicePixelRatio', matched.dpr);
-                }
-              }
-            },
-            testId: 'fp-viewport-preset',
-            visibleWhen: isManualOrEdit,
-          },
-          {
-            component: 'Select',
-            componentProps: () => ({
-              allowCustom: true,
-              nullableSentinel: '__auto__',
-              options: getTimezoneOptions(),
-            }),
-            description: ({ form }) =>
-              hasConfiguredProxy(form)
-                ? ''
-                : $t('browsers.timezone_direct_disabled_help'),
-            disabledWhen: ({ form }) => !hasConfiguredProxy(form),
-            id: 'browser-tz',
-            label: () => $t('browsers.field_timezone'),
-            name: 'timezone',
-            placeholder: $t('browsers.timezone_auto'),
-            testId: 'fp-timezone',
-            visibleWhen: isManualOrEdit,
-          },
+          ...orderedFingerprintFields,
         ],
-        id: 'fingerprint-main',
+        id: 'sec-fingerprint',
         kind: 'form',
-      },
-      {
-        bordered: true,
-        columns: 2,
-        fields: customDriverFields,
-        id: 'driver-custom',
-        kind: 'form',
-        title: $t('browsers.section_driver_legacy'),
-        visibleWhen: (ctx) =>
-          customDriverFields.length > 0 && isManualOrEdit(ctx),
-      },
-      {
-        bordered: true,
-        collapsible: true,
-        columns: 2,
-        defaultOpen: false,
-        fields: advancedDriverFields,
-        id: 'driver-advanced',
-        kind: 'form',
-        title: $t('browsers.section_driver_advanced'),
-        visibleWhen: (ctx) =>
-          advancedDriverFields.length > 0 && isManualOrEdit(ctx),
+        slotName: 'fingerprint-alerts',
+        title: $t('browsers.detail_fingerprint'),
       },
       {
         fields: [],
-        id: 'proxy-controls',
+        id: 'sec-activity',
         kind: 'slot',
-        slotName: 'proxy-controls',
-      },
-      {
-        bordered: true,
-        collapsible: true,
-        columns: 1,
-        defaultOpen: false,
-        fields: [
-          {
-            component: 'Input',
-            help: () => $t('browsers.field_ua_help'),
-            id: 'browser-ua',
-            label: () => $t('browsers.field_ua'),
-            name: 'userAgent',
-            placeholder: 'Leave blank for automatic Chromium fingerprint UA',
-          },
-          {
-            component: 'Input',
-            help: () => $t('browsers.field_startup_urls_help'),
-            id: 'browser-startup-urls',
-            label: () => $t('browsers.field_startup_urls'),
-            name: 'startupUrlsRaw',
-            placeholder: 'https://example.com, https://iphey.com',
-          },
-        ],
-        id: 'startup-advanced',
-        kind: 'form',
-        title: $t('browsers.section_startup_advanced'),
+        slotName: 'profile-activity',
+        visibleWhen: ({ mode: m, record }) =>
+          m === 'edit' && Boolean(record?.id),
       },
     ],
-    title: ({ mode: m }) =>
-      m === 'edit'
-        ? $t('browsers.form_edit_title')
-        : $t('browsers.form_create_title'),
+    title: ({ mode: m, record }) =>
+      m === 'edit' && record ? record.name : $t('browsers.form_create_title'),
     toInitialValues: (target) => {
-      if (!target) {
-        baseFingerprint.value = {};
-        return {
-          autoOsPlatform: 'auto',
-          autoWebrtcMode: 'proxy_shielded',
-          customId: '',
-          fingerprintMode: 'auto',
-          fp__brand: 'Chrome',
-          fp__devicePixelRatio: '1',
-          fp__disableSpoofing: [],
-          fp__hardwareConcurrency: '8',
-          fp__osPlatform: 'windows',
-          fp__webrtcMode: 'proxy_shielded',
-          groupName: 'default',
-          name: '',
-          proxy: '',
-          proxyId: '__custom__',
-          runtimeVersion: '__active__',
-          selectedPresetId: '__none__',
-          startupUrlsRaw: '',
-          tagsRaw: '',
-          timezone: '',
-          userAgent: '',
-          viewportPreset: '__auto__',
-        };
-      }
-
-      const fp = target.fingerprintConfig || {};
-      baseFingerprint.value = {
-        ...fp,
-        customParams: fp.customParams ? { ...fp.customParams } : undefined,
-        disableSpoofing: fp.disableSpoofing
-          ? [...fp.disableSpoofing]
-          : undefined,
-      };
-      const defaultDpr = fp.osPlatform === 'macos' ? '2' : '1';
-      const customInit: Record<string, any> = {};
-      for (const [k, v] of Object.entries(fp.customParams ?? {})) {
-        customInit[`custom__${k}`] = v;
-      }
-
-      return {
-        ...customInit,
-        customId: target.id,
-        fingerprintMode: 'custom',
-        fp__acceptLang: fp.acceptLang || '',
-        fp__brand: fp.brand || 'Chrome',
-        fp__deviceMemoryGb: fp.deviceMemoryGb,
-        fp__devicePixelRatio: fp.devicePixelRatio
-          ? String(fp.devicePixelRatio)
-          : defaultDpr,
-        fp__disableSpoofing: [...(fp.disableSpoofing ?? [])],
-        fp__hardwareConcurrency: String(fp.hardwareConcurrency || 8),
-        fp__lang: fp.lang || '',
-        fp__osPlatform: fp.osPlatform || 'windows',
-        fp__osVersion: fp.osVersion || '',
-        fp__screenHeight: fp.screenHeight ?? '',
-        fp__screenWidth: fp.screenWidth ?? '',
-        fp__seed: fp.seed ?? '',
-        fp__webrtcMode: fp.webrtcMode || 'proxy_shielded',
-        groupName: target.groupName || 'default',
-        name: target.name,
-        proxy: target.proxyId ? '' : target.proxy || '',
-        proxyId: target.proxyId || '__custom__',
-        runtimeVersion: target.runtimeVersion || '__active__',
-        selectedPresetId: '__none__',
-        startupUrlsRaw: (target.startupUrls || []).join(', '),
-        tagsRaw: target.tags.join(', '),
-        timezone: target.timezone || '',
-        userAgent: target.userAgent || '',
-        viewportPreset: resolveViewportPresetValue(
-          fp.screenWidth,
-          fp.screenHeight,
-        ),
-      };
+      const init = buildProfileInitialValues(target);
+      baseFingerprint.value = init.baseFp;
+      return init.values;
     },
-    widthClass: 'sm:max-w-[540px]',
+    widthClass: 'sm:max-w-[580px]',
   });
 });
 </script>
 
 <template>
   <SchemaSheet
-    v-model:open="open"
+    :embedded="embedded"
     :mode="mode"
+    :open="open"
     :record="target"
     :schema="profileSchema"
+    @update:open="handleSchemaOpenUpdate"
   >
+    <template #header-prefix="{ record }">
+      <span
+        v-if="record"
+        data-testid="detail-status-dot"
+        :class="
+          cn(
+            'size-2 shrink-0 rounded-full',
+            record.isRunning ? 'bg-success' : 'bg-muted-foreground/45',
+          )
+        "
+        :title="
+          record.isRunning ? $t('browsers.running_badge') : $t('common.stopped')
+        "
+        :aria-label="
+          record.isRunning ? $t('browsers.running_badge') : $t('common.stopped')
+        "
+      ></span>
+    </template>
+
+    <template #header-extra>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        class="text-muted-foreground hover:text-foreground size-7 shrink-0"
+        :aria-label="$t('common.close')"
+        :title="$t('common.close')"
+        @click="handleSchemaOpenUpdate(false)"
+      >
+        <X />
+      </Button>
+    </template>
+
+    <template #footer-left="{ record }">
+      <ProfileSheetActions
+        v-if="record"
+        :profile="record"
+        @cli-command="emit('cliCommand', $event)"
+        @cookies="emit('cookies', $event)"
+        @delete="emit('delete', $event)"
+      />
+    </template>
+
     <template #running-warning>
       <Alert class="border-warning/40 bg-warning/10 text-warning">
         <AlertTriangle />
@@ -802,89 +581,125 @@ const profileSchema = computed<
       </Alert>
     </template>
 
-    <template #proxy-controls="{ context, setFieldValue }">
-      <FieldGroup class="border-border/70 gap-3 rounded-lg border p-3.5">
-        <Field v-if="proxiesStore.items.length > 0" class="gap-1.5">
-          <FieldLabel class="text-ui-label">
-            {{ $t('browsers.field_proxy_pool') }}
-          </FieldLabel>
-          <Select
-            :model-value="String(context.form.proxyId || '__custom__')"
-            @update:model-value="
-              (val) => handleProxyPoolChange(val, setFieldValue)
-            "
-          >
-            <SelectTrigger class="text-ui-input h-9">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                <SelectItem value="__custom__">
-                  {{ $t('browsers.proxy_pool_custom') }}
-                </SelectItem>
-                <SelectItem
-                  v-for="px in proxiesStore.items"
-                  :key="px.id"
-                  :value="px.id"
-                >
-                  {{ px.name || px.host }} ({{ px.displayUri }})
-                </SelectItem>
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        </Field>
+    <template #overview-flags-after="{ context }">
+      <div
+        v-if="String(context.form.startupFlagsRaw ?? '').trim()"
+        class="col-span-full"
+      >
+        <Alert
+          class="border-warning/40 bg-warning/10 text-warning"
+          data-testid="warn-startup-flags"
+        >
+          <AlertTriangle />
+          <AlertDescription>
+            {{ $t('browsers.warn_startup_flags') }}
+          </AlertDescription>
+        </Alert>
+      </div>
+    </template>
 
-        <Field class="gap-1.5">
-          <FieldLabel for="browser-proxy" class="text-ui-label">
-            {{ $t('browsers.field_proxy') }}
-          </FieldLabel>
-          <div class="flex items-center gap-2">
-            <Input
-              id="browser-proxy"
-              :model-value="String(context.form.proxy ?? '')"
-              class="text-ui-input h-9 font-mono"
-              placeholder="socks5://127.0.0.1:1080 or http://user:pass@host:8080"
-              @update:model-value="
-                (val) =>
-                  handleCustomProxyInput(
-                    val,
-                    String(context.form.proxy ?? ''),
-                    setFieldValue,
-                  )
-              "
-            />
+    <template #network-proxy="{ context, setFieldValue }">
+      <ProfileProxyField
+        :form="context.form"
+        :reset-key="proxyResetKey"
+        :set-field-value="setFieldValue"
+      />
+    </template>
+
+    <template #network-proxy-after="{ context }">
+      <ProfileNetworkWarnings
+        :has-proxy="hasConfiguredProxy(context.form)"
+        :locale-mismatch="hasManualLocaleOrTimezone(context.form)"
+        :webrtc-mode="context.form.fp__webrtcMode"
+      />
+    </template>
+
+    <template #fingerprint-alerts-after="{ context, setFieldValue }">
+      <div
+        v-if="
+          (context.mode === 'create' &&
+            context.form.fingerprintMode === 'preset') ||
+          String(context.form.userAgent ?? '').trim() ||
+          (Array.isArray(context.form.fp__disableSpoofing) &&
+            context.form.fp__disableSpoofing.length > 0) ||
+          hasFingerprintHardwareMismatch(context.form)
+        "
+        class="col-span-full flex flex-col gap-2"
+      >
+        <template
+          v-if="
+            context.mode === 'create' &&
+            context.form.fingerprintMode === 'preset'
+          "
+        >
+          <Alert
+            v-if="allPresets.length === 0"
+            data-testid="preset-empty-alert"
+          >
+            <AlertTriangle />
+            <AlertDescription>
+              {{ $t('browsers.preset_empty_hint') }}
+            </AlertDescription>
+          </Alert>
+          <PresetSummaryCard
+            v-else
+            :preset="findPresetById(allPresets, context.form.selectedPresetId)"
+          />
+        </template>
+        <Alert
+          v-if="String(context.form.userAgent ?? '').trim()"
+          variant="destructive"
+          data-testid="warn-legacy-ua"
+        >
+          <AlertTriangle />
+          <AlertDescription class="flex items-center justify-between gap-2">
+            <span>{{ $t('browsers.warn_legacy_ua') }}</span>
             <Button
               type="button"
-              variant="outline"
               size="sm"
-              class="h-9 shrink-0 gap-1.5"
-              :disabled="probing || !String(context.form.proxy ?? '').trim()"
-              @click="handleProbeProxy(String(context.form.proxy ?? ''))"
+              variant="outline"
+              class="h-7 shrink-0 px-2.5 text-xs"
+              data-testid="reset-legacy-ua-btn"
+              @click="setFieldValue('userAgent', '')"
             >
-              <Spinner v-if="probing" data-icon="inline-start" />
-              <Wifi v-else data-icon="inline-start" />
-              <span>{{ $t('browsers.test_proxy_btn') }}</span>
+              {{ $t('browsers.warn_reset_ua_btn') }}
             </Button>
-          </div>
-          <div v-if="probeResult" class="pt-1">
-            <Badge :variant="probeResult.alive ? 'success' : 'destructive'">
-              {{
-                probeResult.alive
-                  ? $t('browsers.proxy_alive_msg', {
-                      ip: probeResult.egressIp || probeResult.protocol,
-                      rtt: probeResult.rttMs,
-                    })
-                  : $t('browsers.proxy_dead_msg', {
-                      error: probeResult.error || 'failed',
-                    })
-              }}
-            </Badge>
-          </div>
-          <p v-else-if="probeError" class="text-ui-caption text-destructive">
-            {{ probeError }}
-          </p>
-        </Field>
-      </FieldGroup>
+          </AlertDescription>
+        </Alert>
+
+        <Alert
+          v-if="
+            Array.isArray(context.form.fp__disableSpoofing) &&
+            context.form.fp__disableSpoofing.length > 0
+          "
+          variant="destructive"
+          data-testid="warn-disable-spoofing"
+        >
+          <AlertTriangle />
+          <AlertDescription>
+            {{ $t('browsers.warn_disable_spoofing') }}
+          </AlertDescription>
+        </Alert>
+
+        <Alert
+          v-if="hasFingerprintHardwareMismatch(context.form)"
+          class="border-warning/40 bg-warning/10 text-warning"
+          data-testid="warn-hw-mismatch"
+        >
+          <AlertTriangle />
+          <AlertDescription>
+            {{ $t('browsers.warn_hw_mismatch') }}
+          </AlertDescription>
+        </Alert>
+      </div>
+    </template>
+
+    <template #profile-activity="{ record }">
+      <BrowserProfileActivityTab
+        v-if="record?.id"
+        v-model:open="activityOpen"
+        :profile-id="record.id"
+      />
     </template>
   </SchemaSheet>
 </template>

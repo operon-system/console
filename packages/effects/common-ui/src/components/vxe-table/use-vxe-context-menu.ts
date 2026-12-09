@@ -1,27 +1,59 @@
-import type { VxeTableDefines, VxeTablePropTypes } from 'vxe-table';
+import type { VxeTablePropTypes } from 'vxe-table';
 
-import type { TableRowActionGroup, TableRowActionItem } from '../table-actions';
+import type { Ref } from 'vue';
+
+import type { TableRowActionGroup } from '../table-actions';
 
 import { computed, ref } from 'vue';
 
 export interface UseVxeContextMenuOptions<
   TRow extends Record<string, any> = Record<string, any>,
 > {
-  /** Initial enabled state. Defaults to false until turned on. */
+  /** Initial enabled state. Defaults to true. */
   enabled?: boolean;
   /** Resolves grouped row actions for the right-clicked row. */
   resolveActions: (row: TRow) => TableRowActionGroup[];
+  /** Resolves an optional header label above the menu (e.g. active selection count). */
+  resolveHeaderLabel?: (row: TRow) => string | undefined;
+}
+
+export interface VxeContextMenuBinding<
+  TRow extends Record<string, any> = Record<string, any>,
+> {
+  enabled: Ref<boolean>;
+  resolveActions: (row: TRow) => TableRowActionGroup[];
+  resolveHeaderLabel?: (row: TRow) => string | undefined;
+}
+
+// Enumerable symbol survives shallow object spreads while remaining invisible to vxe-table keys.
+const VXE_CONTEXT_MENU_SYMBOL = Symbol('operon:vxe-context-menu');
+
+type MenuConfigWithBinding<TRow extends Record<string, any>> =
+  VxeTablePropTypes.MenuConfig<TRow> & {
+    [VXE_CONTEXT_MENU_SYMBOL]?: VxeContextMenuBinding<TRow>;
+  };
+
+/**
+ * Resolves the Shadcn context-menu binding attached to a `menuConfig` object.
+ */
+export function resolveVxeContextMenuBinding<
+  TRow extends Record<string, any> = Record<string, any>,
+>(menuConfig: unknown): undefined | VxeContextMenuBinding<TRow> {
+  if (!menuConfig || typeof menuConfig !== 'object') {
+    return undefined;
+  }
+  return (menuConfig as MenuConfigWithBinding<TRow>)[VXE_CONTEXT_MENU_SYMBOL];
 }
 
 /**
- * Injects grouped `TableRowActionGroup[]` actions into vxe-table's right-click
- * context menu (`menuConfig` + `onMenuClick`) when enabled.
+ * Binds grouped `TableRowActionGroup[]` actions to `OperonVxeGrid`'s Shadcn
+ * right-click `<DropdownMenu>` + `<ActionMenuItems>` overlay when enabled,
+ * keeping `menuConfig` clean so `vxe-table` never mounts its own DOM menu.
  */
 export function useVxeContextMenu<
   TRow extends Record<string, any> = Record<string, any>,
 >(options: UseVxeContextMenuOptions<TRow>) {
-  const enabled = ref(options.enabled ?? false);
-  const activeItemsByCode = new Map<string, TableRowActionItem>();
+  const enabled = ref(options.enabled ?? true);
 
   function setEnabled(next: boolean) {
     enabled.value = next;
@@ -31,67 +63,19 @@ export function useVxeContextMenu<
     enabled.value = !enabled.value;
   }
 
-  const menuConfig = computed<VxeTablePropTypes.MenuConfig<TRow>>(() => {
-    if (!enabled.value) {
-      return { enabled: false };
-    }
-
-    return {
-      body: {
-        // Non-empty seed required by vxe-table before invoking visibleMethod
-        options: [[{ code: '__placeholder__', name: '' }]],
-      },
-      className: 'operon-vxe-context-menu',
-      enabled: true,
-      transfer: true,
-      visibleMethod: ({ options: menuOptions, row, type }) => {
-        if (!enabled.value || type !== 'body' || !row) {
-          return false;
-        }
-        activeItemsByCode.clear();
-        const nextGroups: VxeTableDefines.MenuFirstOption[][] = [];
-        for (const group of options.resolveActions(row)) {
-          const visibleItems = group.items.filter((item) => !item.hidden);
-          if (visibleItems.length === 0) {
-            continue;
-          }
-          nextGroups.push(
-            visibleItems.map((item) => {
-              activeItemsByCode.set(item.id, item);
-              return {
-                code: item.id,
-                disabled: Boolean(item.disabled),
-                name: item.label,
-                visible: true,
-              };
-            }),
-          );
-        }
-        if (nextGroups.length === 0) {
-          return false;
-        }
-        menuOptions.splice(0, menuOptions.length, ...nextGroups);
-        return true;
-      },
-    };
-  });
-
-  function onMenuClick(params: VxeTableDefines.MenuClickEventParams<TRow>) {
-    const code = params.menu?.code;
-    if (!code) {
-      return;
-    }
-    const item = activeItemsByCode.get(code);
-    if (!item || item.disabled) {
-      return;
-    }
-    item.onSelect();
-  }
+  const menuConfig = computed<VxeTablePropTypes.MenuConfig<TRow>>(() => ({
+    [VXE_CONTEXT_MENU_SYMBOL]: {
+      enabled,
+      resolveActions: options.resolveActions,
+      resolveHeaderLabel: options.resolveHeaderLabel,
+    },
+    enabled: enabled.value,
+  }));
 
   return {
     enabled,
     menuConfig,
-    onMenuClick,
+    resolveActions: options.resolveActions,
     setEnabled,
     toggle,
   };
