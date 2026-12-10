@@ -165,4 +165,36 @@ describe('titlebar-menubar workspace menu', () => {
       ),
     ).not.toBeNull();
   });
+
+  it('renders a flat 1-level View menu without nested Appearance submenu', async () => {
+    const host = document.createElement('div');
+    document.body.append(host);
+
+    activeApp = createApp({
+      setup() {
+        provideWorkbenchService();
+        return () => h(TitlebarMenubar);
+      },
+    });
+    activeApp.mount(host);
+    await nextTick();
+
+    const viewTrigger = [
+      ...host.querySelectorAll<HTMLElement>('[role="menuitem"]'),
+    ].find((el) => el.textContent?.includes('page.app.menu_view'));
+    expect(viewTrigger).toBeDefined();
+
+    viewTrigger?.dispatchEvent(
+      new PointerEvent('pointerdown', { bubbles: true, button: 0 }),
+    );
+    viewTrigger?.click();
+    await nextTick();
+    await nextTick();
+
+    expect(document.body.textContent).not.toContain('page.app.menu_appearance');
+    expect(document.body.textContent).toContain('page.app.menu_primary_sidebar');
+    expect(document.body.textContent).toContain('page.app.menu_panel');
+    expect(document.body.textContent).toContain('page.app.menu_terminal');
+    expect(document.body.textContent).toContain('preferences.theme.dark');
+  });
 });

@@ -20,14 +20,11 @@ import {
   MenubarRadioItem,
   MenubarSeparator,
   MenubarShortcut,
-  MenubarSub,
-  MenubarSubContent,
-  MenubarSubTrigger,
   MenubarTrigger,
 } from '@operon-core/shadcn-ui';
 import { useWorkbenchService } from '@operon-core/vscode-layout';
 
-import { ArrowRightLeft, Check, Plus, Settings, Terminal } from '@lucide/vue';
+import { Check, Plus, Settings, Terminal } from '@lucide/vue';
 
 import {
   isTauriEnvironment,
@@ -100,7 +97,7 @@ function toggleDarkTheme() {
       >
         {{ $t('page.app.menu_workspace') }}
       </MenubarTrigger>
-      <MenubarContent class="min-w-64">
+      <MenubarContent class="min-w-68">
         <div
           v-if="activeWorkspace"
           class="bg-accent/60 mx-1 my-1 flex items-center justify-between gap-2 rounded-sm px-2 py-1.5 text-sm"
@@ -117,35 +114,32 @@ function toggleDarkTheme() {
           <Check class="text-primary size-4 shrink-0" />
         </div>
 
-        <MenubarLabel class="text-muted-foreground text-xs font-medium">
-          {{ $t('page.workspace.list_title') }}
-        </MenubarLabel>
+        <template v-if="workspaces.length > 1">
+          <MenubarLabel class="text-muted-foreground text-xs font-medium">
+            {{ $t('page.workspace.switch_workspace') }}
+          </MenubarLabel>
+          <MenubarRadioGroup
+            :model-value="activeWorkspace?.id ?? ''"
+            class="max-h-52 overflow-y-auto"
+          >
+            <MenubarRadioItem
+              v-for="ws in workspaces"
+              :key="ws.id"
+              :value="ws.id"
+              :disabled="ws.status !== WORKSPACE_STATUS.ACTIVE"
+              @select="handleSelectWorkspace(ws)"
+            >
+              <span class="truncate">{{ ws.name }}</span>
+            </MenubarRadioItem>
+          </MenubarRadioGroup>
+          <MenubarSeparator />
+        </template>
 
         <MenubarGroup>
           <MenubarItem @select="handleCreateWorkspace">
             <Plus />
             <span>{{ $t('page.workspace.create_workspace') }}</span>
           </MenubarItem>
-
-          <MenubarSub v-if="workspaces.length > 1">
-            <MenubarSubTrigger class="gap-2">
-              <ArrowRightLeft class="text-muted-foreground size-4 shrink-0" />
-              <span>{{ $t('page.workspace.switch_workspace') }}</span>
-            </MenubarSubTrigger>
-            <MenubarSubContent class="min-w-52">
-              <MenubarRadioGroup :model-value="activeWorkspace?.id ?? ''">
-                <MenubarRadioItem
-                  v-for="ws in workspaces"
-                  :key="ws.id"
-                  :value="ws.id"
-                  :disabled="ws.status !== WORKSPACE_STATUS.ACTIVE"
-                  @select="handleSelectWorkspace(ws)"
-                >
-                  <span class="truncate">{{ ws.name }}</span>
-                </MenubarRadioItem>
-              </MenubarRadioGroup>
-            </MenubarSubContent>
-          </MenubarSub>
 
           <MenubarItem @select="handleManageWorkspaces">
             <Settings />
@@ -171,83 +165,77 @@ function toggleDarkTheme() {
       >
         {{ $t('page.app.menu_view') }}
       </MenubarTrigger>
-      <MenubarContent class="min-w-[230px]">
+      <MenubarContent class="min-w-72">
         <MenubarGroup>
-          <MenubarSub>
-            <MenubarSubTrigger>
-              {{ $t('page.app.menu_appearance') }}
-            </MenubarSubTrigger>
-            <MenubarSubContent class="min-w-[230px]">
-              <MenubarGroup>
-                <MenubarCheckboxItem
-                  :model-value="workbench.contextKeys.value.sidebarVisible"
-                  @update:model-value="workbench.toggleSidebar()"
-                >
-                  {{ $t('page.app.menu_primary_sidebar') }}
-                  <MenubarShortcut>{{ mod }}+B</MenubarShortcut>
-                </MenubarCheckboxItem>
-                <MenubarCheckboxItem
-                  :model-value="workbench.contextKeys.value.auxiliaryVisible"
-                  @update:model-value="workbench.toggleAuxiliary()"
-                >
-                  {{ $t('page.app.menu_secondary_sidebar') }}
-                  <MenubarShortcut>{{ mod }}+Alt+B</MenubarShortcut>
-                </MenubarCheckboxItem>
-                <MenubarCheckboxItem
-                  :model-value="workbench.contextKeys.value.panelVisible"
-                  @update:model-value="workbench.togglePanel()"
-                >
-                  {{ $t('page.app.menu_panel') }}
-                  <MenubarShortcut>{{ mod }}+J</MenubarShortcut>
-                </MenubarCheckboxItem>
-                <MenubarItem @select="workbench.openPanel('terminal')">
-                  {{ $t('page.app.menu_terminal') }}
-                  <MenubarShortcut>{{ mod }}+`</MenubarShortcut>
-                </MenubarItem>
-                <MenubarCheckboxItem
-                  :model-value="workbench.contextKeys.value.sidebarCollapsed"
-                  @update:model-value="handleToggleCollapseSidebar()"
-                >
-                  {{ $t('page.app.menu_collapse_sidebar') }}
-                </MenubarCheckboxItem>
-                <MenubarCheckboxItem
-                  :model-value="workbench.contextKeys.value.statusBarVisible"
-                  @update:model-value="workbench.toggleStatusBar()"
-                >
-                  {{ $t('page.app.menu_show_activity') }}
-                </MenubarCheckboxItem>
-                <MenubarCheckboxItem
-                  :model-value="workbench.contextKeys.value.inZenMode"
-                  @update:model-value="workbench.toggleZenMode()"
-                >
-                  {{ $t('page.app.menu_zen_mode') }}
-                </MenubarCheckboxItem>
-              </MenubarGroup>
-              <MenubarSeparator />
-              <MenubarGroup>
-                <MenubarCheckboxItem
-                  :model-value="isDark"
-                  @update:model-value="toggleDarkTheme()"
-                >
-                  {{ $t('preferences.theme.dark') }}
-                </MenubarCheckboxItem>
-              </MenubarGroup>
-            </MenubarSubContent>
-          </MenubarSub>
+          <MenubarCheckboxItem
+            :model-value="workbench.contextKeys.value.sidebarVisible"
+            @update:model-value="workbench.toggleSidebar()"
+          >
+            <span>{{ $t('page.app.menu_primary_sidebar') }}</span>
+            <MenubarShortcut>{{ mod }}+B</MenubarShortcut>
+          </MenubarCheckboxItem>
+          <MenubarCheckboxItem
+            :model-value="workbench.contextKeys.value.sidebarCollapsed"
+            @update:model-value="handleToggleCollapseSidebar()"
+          >
+            <span>{{ $t('page.app.menu_collapse_sidebar') }}</span>
+          </MenubarCheckboxItem>
+          <MenubarCheckboxItem
+            :model-value="workbench.contextKeys.value.auxiliaryVisible"
+            @update:model-value="workbench.toggleAuxiliary()"
+          >
+            <span>{{ $t('page.app.menu_secondary_sidebar') }}</span>
+            <MenubarShortcut>{{ mod }}+Alt+B</MenubarShortcut>
+          </MenubarCheckboxItem>
+          <MenubarCheckboxItem
+            :model-value="workbench.contextKeys.value.panelVisible"
+            @update:model-value="workbench.togglePanel()"
+          >
+            <span>{{ $t('page.app.menu_panel') }}</span>
+            <MenubarShortcut>{{ mod }}+J</MenubarShortcut>
+          </MenubarCheckboxItem>
+          <MenubarItem inset @select="workbench.openPanel('terminal')">
+            <span>{{ $t('page.app.menu_terminal') }}</span>
+            <MenubarShortcut>{{ mod }}+`</MenubarShortcut>
+          </MenubarItem>
         </MenubarGroup>
+
+        <MenubarSeparator />
+
+        <MenubarGroup>
+          <MenubarCheckboxItem
+            :model-value="workbench.contextKeys.value.statusBarVisible"
+            @update:model-value="workbench.toggleStatusBar()"
+          >
+            <span>{{ $t('page.app.menu_show_activity') }}</span>
+          </MenubarCheckboxItem>
+          <MenubarCheckboxItem
+            :model-value="workbench.contextKeys.value.inZenMode"
+            @update:model-value="workbench.toggleZenMode()"
+          >
+            <span>{{ $t('page.app.menu_zen_mode') }}</span>
+          </MenubarCheckboxItem>
+          <MenubarCheckboxItem
+            :model-value="isDark"
+            @update:model-value="toggleDarkTheme()"
+          >
+            <span>{{ $t('preferences.theme.dark') }}</span>
+          </MenubarCheckboxItem>
+        </MenubarGroup>
+
         <template v-if="isDesktop">
           <MenubarSeparator />
           <MenubarGroup>
-            <MenubarItem @select="zoomIn">
-              {{ $t('page.app.menu_zoom_in') }}
+            <MenubarItem inset @select="zoomIn">
+              <span>{{ $t('page.app.menu_zoom_in') }}</span>
               <MenubarShortcut>{{ mod }}=</MenubarShortcut>
             </MenubarItem>
-            <MenubarItem @select="zoomOut">
-              {{ $t('page.app.menu_zoom_out') }}
+            <MenubarItem inset @select="zoomOut">
+              <span>{{ $t('page.app.menu_zoom_out') }}</span>
               <MenubarShortcut>{{ mod }}-</MenubarShortcut>
             </MenubarItem>
-            <MenubarItem @select="resetZoom">
-              {{ $t('page.app.menu_reset_zoom') }}
+            <MenubarItem inset @select="resetZoom">
+              <span>{{ $t('page.app.menu_reset_zoom') }}</span>
               <MenubarShortcut>{{ mod }}0</MenubarShortcut>
             </MenubarItem>
           </MenubarGroup>
