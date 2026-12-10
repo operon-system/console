@@ -8,6 +8,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import {
   createClientVxeFetcher,
   EmptyState,
+  isInteractiveVxeCellTarget,
   OperonVxeGrid,
   OperonVxePagination,
   OperonVxeToolbar,
@@ -280,14 +281,10 @@ watch(
   },
 );
 
-function handleCellClick(
-  params: VxeTableDefines.CellClickEventParams<DriverReleaseItem>,
+function handleCellDblclick(
+  params: VxeTableDefines.CellDblclickEventParams<DriverReleaseItem>,
 ) {
-  if (params.column?.type === 'checkbox' || params.column?.field === 'actions') {
-    return;
-  }
-  const target = params.$event?.target as HTMLElement | null | undefined;
-  if (target?.closest('button, a, [role="button"], .vxe-cell--checkbox')) {
+  if (isInteractiveVxeCellTarget(params)) {
     return;
   }
   openDriverDetail(params.row);
@@ -344,7 +341,7 @@ watch(
       :initial-loading="driversStore.initialLoading"
       :maximized="maximized"
       :options="gridOptions"
-      @cell-click="handleCellClick"
+      @cell-dblclick="handleCellDblclick"
       @checkbox-change="onCheckboxChange"
       @scroll-boundary="onScrollBoundary"
       @sort-change="onSortChange"
@@ -388,7 +385,13 @@ watch(
 
       <template #version="{ row: item }">
         <div class="flex min-w-0 flex-col gap-0.5 py-0.5">
-          <span class="text-ui-body font-semibold">v{{ item.version }}</span>
+          <button
+            type="button"
+            class="text-ui-body w-fit cursor-pointer text-left font-semibold hover:underline"
+            @click.stop="openDriverDetail(item)"
+          >
+            v{{ item.version }}
+          </button>
           <div
             class="text-ui-caption text-muted-foreground flex flex-wrap items-center gap-1 md:hidden"
           >

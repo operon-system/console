@@ -129,6 +129,26 @@ describe('bulk-edit-schema pure registry and warning engine', () => {
       },
       tagsMode: 'remove',
     });
+
+    const clearTagsDraft = {
+      ...untouched,
+      tagsMode: 'replace',
+      tagsRaw: '',
+    };
+    expect(hasBulkChanges(clearTagsDraft)).toBe(true);
+    expect(buildBulkPatchPayload(clearTagsDraft)).toEqual({
+      patch: {
+        tags: [],
+      },
+      tagsMode: 'replace',
+    });
+    expect(
+      evaluateBulkEditWarnings({
+        draft: clearTagsDraft,
+        proxies: [],
+        targets: [makeProfile(1)],
+      }).map((w) => w.code),
+    ).toContain('clear_all_tags');
   });
 
   it('produces non-blocking warnings for running sessions, proxy-locale mismatches, direct timezones, and webrtc leak', () => {

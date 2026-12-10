@@ -25,9 +25,12 @@ import type {
   DriverSchemaField,
   DriverSchemaRegistryResponse,
   DriverSchemaWidget,
+  ExportBundleResponse,
   ExportCookiesResponse,
   FingerprintConfig,
   GridWorkArea,
+  ImportBundleRequest,
+  ImportBundleResponse,
   ImportCookiesRequest,
   ImportCookiesResponse,
   ImportCsvResponse,
@@ -69,6 +72,9 @@ export type {
 
 export type BrowserProfileRecord = BrowserResponse;
 export type PortableCookieRecord = PortableCookie;
+export type ExportBundleResult = ExportBundleResponse;
+export type ImportBundleInput = ImportBundleRequest;
+export type ImportBundleResult = ImportBundleResponse;
 export type ExportCookiesResult = ExportCookiesResponse;
 export type ImportCookiesInput = ImportCookiesRequest;
 export type ImportCookiesResult = ImportCookiesResponse;

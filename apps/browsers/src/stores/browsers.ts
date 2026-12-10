@@ -5,6 +5,7 @@ import type {
   BrowserProfileRecord,
   CloneBrowserInput,
   CreateBrowserInput,
+  ImportBundleInput,
   ImportCookiesInput,
   PatchBrowserPatch,
   ProbeProxyResult,
@@ -308,6 +309,19 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     const list = await api.listPresets();
     presets.value = Array.isArray(list) ? list : [];
     return presets.value;
+  }
+
+  function exportBundle(id: string, includeProxy = false) {
+    return withRowMutation(id, () => api.exportBundle(id, includeProxy));
+  }
+
+  async function importBundle(input: ImportBundleInput) {
+    const res = await api.importBundle({
+      ...input,
+      workspaceId: input.workspaceId ?? (activeWorkspaceId.value || undefined),
+    });
+    await fetchBrowsers(true);
+    return res;
   }
 
   function exportCookies(id: string, format: 'json' | 'netscape' = 'json') {
@@ -836,11 +850,13 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     detailLoading,
     detailTarget,
     error,
+    exportBundle,
     exportCookies,
     fetchBrowsers,
     fetchPresets,
     getLaunchDriverProgress,
     hasResolved,
+    importBundle,
     importCookies,
     importCsv: (csvString: string) => importCsvMutation.mutateAsync(csvString),
     initialLoading,

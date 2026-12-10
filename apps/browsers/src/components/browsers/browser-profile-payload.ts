@@ -12,10 +12,10 @@ import {
 } from './driver-form-adapter';
 
 export function parseCommaList(raw: unknown): string[] {
-  return String(raw ?? '')
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean);
+  const items = Array.isArray(raw)
+    ? raw.map(String)
+    : String(raw ?? '').split(',');
+  return items.map((s) => s.trim()).filter(Boolean);
 }
 
 export function parseStartupFlags(raw: unknown): string[] {
@@ -59,14 +59,17 @@ export function buildProfileFingerprint(
     }
   }
 
-  const pickStr = (key: string, prev?: null | string) => {
+  const pickStr = (key: string, prev?: null | string, clearable = false) => {
     if (!activeKeySet.has(key)) return prev ?? undefined;
     const raw = values[`fp__${key}`];
     if (raw === null || raw === undefined || raw === '__auto__') {
-      return undefined;
+      return isEditMode && clearable && prev ? '' : undefined;
     }
     const val = String(raw).trim();
-    return val || undefined;
+    if (!val) {
+      return isEditMode && clearable && prev ? '' : undefined;
+    }
+    return val;
   };
   const pickNum = (key: string, prev?: null | number) => {
     if (!activeKeySet.has(key)) return prev ?? undefined;
@@ -94,7 +97,7 @@ export function buildProfileFingerprint(
 
   return {
     ...effectiveBase,
-    acceptLang: pickStr('acceptLang', effectiveBase.acceptLang),
+    acceptLang: pickStr('acceptLang', effectiveBase.acceptLang, true),
     brand: pickStr('brand', effectiveBase.brand),
     customParams:
       Object.keys(customParams).length > 0 ? customParams : undefined,
@@ -108,7 +111,7 @@ export function buildProfileFingerprint(
       'hardwareConcurrency',
       effectiveBase.hardwareConcurrency,
     ),
-    lang: pickStr('lang', effectiveBase.lang),
+    lang: pickStr('lang', effectiveBase.lang, true),
     osPlatform: pickStr('osPlatform', effectiveBase.osPlatform),
     osVersion: pickStr('osVersion', effectiveBase.osVersion),
     screenHeight: pickNum('screenHeight', effectiveBase.screenHeight),

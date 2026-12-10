@@ -88,6 +88,8 @@ const {
   browsersStore: store,
   buildDriverVersionOptions,
   driversStore,
+  groupOptions,
+  tagSuggestions,
 } = useBrowserProfileResources(open);
 const activityStore = useBrowserActivityStore();
 const kernel = useKernel();
@@ -402,7 +404,9 @@ const profileSchema = computed<
           },
           ...createGroupAndTagsFields({
             groupId: 'browser-group',
+            groupOptions: () => groupOptions.value,
             tagsId: 'browser-tags',
+            tagSuggestions: () => tagSuggestions.value,
           }),
           {
             component: 'Select',

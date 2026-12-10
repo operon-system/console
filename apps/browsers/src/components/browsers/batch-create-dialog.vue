@@ -61,7 +61,9 @@ const {
   allPresets,
   browsersStore,
   buildDriverVersionOptions,
+  groupOptions,
   proxiesStore,
+  tagSuggestions,
 } = useBrowserProfileResources(open, () => props.presets);
 
 function resolveProxyRatioBanner(form: Record<string, any>): null | {
@@ -193,7 +195,7 @@ const batchSchema = computed<SchemaSheetDefinition<null, Record<string, any>>>(
             },
             {
               component: 'Input',
-              description: ({ form }) =>
+              help: ({ form }) =>
                 $t('browsers.batch_name_preview', {
                   preview: formatBatchNamePreview(
                     form.namePrefix,
@@ -209,9 +211,11 @@ const batchSchema = computed<SchemaSheetDefinition<null, Record<string, any>>>(
             },
             ...createGroupAndTagsFields({
               groupId: 'batch-group',
+              groupOptions: () => groupOptions.value,
               groupTestId: 'batch-group',
               tagsId: 'batch-tags',
               tagsPlaceholder: $t('browsers.batch_tags_ph'),
+              tagSuggestions: () => tagSuggestions.value,
               tagsTestId: 'batch-tags',
             }),
             ...createStartupAndExtensionFields({

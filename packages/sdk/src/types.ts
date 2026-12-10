@@ -129,6 +129,11 @@ export type CsvImportError = components['schemas']['CsvImportError'];
 export type ImportCsvPayload = components['schemas']['ImportCsvPayload'];
 export type ImportCsvResponse = components['schemas']['ImportCsvResponse'];
 export type PortableCookie = components['schemas']['PortableCookie'];
+export type ExportBundleResponse =
+  components['schemas']['ExportBundleResponse'];
+export type ImportBundleRequest = components['schemas']['ImportBundleRequest'];
+export type ImportBundleResponse =
+  components['schemas']['ImportBundleResponse'];
 export type ExportCookiesResponse =
   components['schemas']['ExportCookiesResponse'];
 export type ImportCookiesRequest =

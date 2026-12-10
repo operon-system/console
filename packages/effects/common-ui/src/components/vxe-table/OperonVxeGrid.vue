@@ -7,7 +7,7 @@ import type { VxeGridInstance, VxeGridProps, VxeTableDefines } from 'vxe-table';
 
 import type { TableRowActionGroup } from '../table-actions';
 
-import { computed, ref, useSlots, watch } from 'vue';
+import { computed, nextTick, ref, useSlots, watch } from 'vue';
 
 import { VxeGrid } from 'vxe-table';
 
@@ -16,12 +16,14 @@ import OperonVxeCheckboxHeader from './OperonVxeCheckboxHeader.vue';
 import OperonVxeContextMenu from './OperonVxeContextMenu.vue';
 import OperonVxeTableSkeleton from './OperonVxeTableSkeleton.vue';
 import { resolveVxeCheckboxHeaderBinding } from './use-vxe-checkbox-header';
+import { useVxeCellSelection } from './use-vxe-cell-selection';
 import { resolveVxeContextMenuBinding } from './use-vxe-context-menu';
 
 defineOptions({ name: 'OperonVxeGrid' });
 
 const props = withDefaults(
   defineProps<{
+    cellSelectable?: boolean;
     initialLoading?: boolean;
     maximized?: boolean;
     options: VxeGridProps<TData>;
@@ -33,6 +35,7 @@ const props = withDefaults(
     skeletonRows?: number;
   }>(),
   {
+    cellSelectable: true,
     initialLoading: undefined,
     maximized: false,
     resolveContextMenu: undefined,
@@ -44,6 +47,7 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   cellClick: [params: VxeTableDefines.CellClickEventParams<TData>];
+  cellDblclick: [params: VxeTableDefines.CellDblclickEventParams<TData>];
   cellMenu: [params: VxeTableDefines.CellMenuEventParams<TData>];
   checkboxChange: [];
   editClosed: [params: VxeTableDefines.EditClosedEventParams<TData>];
@@ -56,6 +60,22 @@ const emit = defineEmits<{
 
 const slots = useSlots();
 const gridRef = ref<null | VxeGridInstance<TData>>(null);
+const gridWrapperRef = ref<HTMLElement | null>(null);
+
+const {
+  clearSelectedCell,
+  handleWrapperKeydown,
+  resolveCellClassName,
+  selectCellFromEvent,
+  selectedCell,
+  syncDomSelection,
+} = useVxeCellSelection<TData>({
+  enabled: computed(() => props.cellSelectable),
+  gridRef,
+  onActivateCell: (params) => emit('cellDblclick', params),
+  options: computed(() => props.options),
+  wrapperRef: gridWrapperRef,
+});
 
 interface ContextMenuHandle {
   close: () => void;
@@ -137,9 +157,12 @@ const effectiveGridOptions = computed<VxeGridProps<TData>>(() => {
   const suppressLoading = Boolean(props.options.loading && !slots.loading);
   const suppressEmptyText = !hasRows.value && (showInitialArea.value || Boolean(slots.empty));
   const nextOptions: VxeGridProps<TData> =
-    suppressLoading || suppressEmptyText
+    suppressLoading || suppressEmptyText || props.cellSelectable
       ? {
           ...props.options,
+          ...(props.cellSelectable
+            ? { cellClassName: resolveCellClassName }
+            : {}),
           ...(suppressLoading ? { loading: false } : {}),
           ...(suppressEmptyText ? { emptyText: '' } : {}),
         }
@@ -152,6 +175,15 @@ const effectiveGridOptions = computed<VxeGridProps<TData>>(() => {
     menuConfig: { enabled: true },
   };
 });
+
+watch(
+  () => props.options.data,
+  () => {
+    if (selectedCell.value) {
+      void nextTick().then(syncDomSelection);
+    }
+  },
+);
 
 watch(
   () => showInitialArea.value || !hasRows.value,
@@ -240,7 +272,9 @@ function handleWrapperContextMenu(event: MouseEvent) {
 }
 
 defineExpose({
+  clearSelectedCell,
   getGrid: () => gridRef.value,
+  getSelectedCell: () => selectedCell.value,
 });
 </script>
 
@@ -253,8 +287,11 @@ defineExpose({
     <slot name="toolbar"></slot>
     <div class="operon-vxe-grid--surface flex min-h-0 flex-1 flex-col">
       <div
-        class="relative flex min-h-0 flex-1 flex-col"
+        ref="gridWrapperRef"
+        tabindex="0"
+        class="relative flex min-h-0 flex-1 flex-col outline-none"
         @contextmenu="handleWrapperContextMenu"
+        @keydown="handleWrapperKeydown"
       >
         <OperonVxeContextMenu
           v-if="contextMenuResolver || headerContextMenuResolver"
@@ -267,7 +304,13 @@ defineExpose({
         <VxeGrid
           ref="gridRef"
           v-bind="effectiveGridOptions"
-          @cell-click="(params) => emit('cellClick', params)"
+          @cell-click="
+            (params) => {
+              selectCellFromEvent(params);
+              emit('cellClick', params);
+            }
+          "
+          @cell-dblclick="(params) => emit('cellDblclick', params)"
           @cell-menu="handleCellMenu"
           @checkbox-all="emit('checkboxChange')"
           @checkbox-change="emit('checkboxChange')"
@@ -278,16 +321,23 @@ defineExpose({
           @scroll="
             (params) => {
               contextMenuRef?.close();
+              syncDomSelection();
               emit('scroll', params);
             }
           "
           @scroll-boundary="
             (params) => {
               contextMenuRef?.close();
+              syncDomSelection();
               emit('scrollBoundary', params);
             }
           "
-          @sort-change="(params) => emit('sortChange', params)"
+          @sort-change="
+            (params) => {
+              syncDomSelection();
+              emit('sortChange', params);
+            }
+          "
         >
           <template
             v-for="slotName in passthroughSlotNames"

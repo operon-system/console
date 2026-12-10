@@ -42,8 +42,11 @@ import type {
   DeleteWorkspaceResponse,
   DriverActionResponse,
   DriverSchemaRegistryResponse,
+  ExportBundleResponse,
   ExportCookiesResponse,
   HealthResponse,
+  ImportBundleRequest,
+  ImportBundleResponse,
   ImportCookiesRequest,
   ImportCookiesResponse,
   ImportCsvPayload,
@@ -446,10 +449,29 @@ export function createOperonClient(options: OperonClientOptions = {}) {
           ),
       },
 
+      exportBundle: (id: string, includeProxy = false) =>
+        request<ExportBundleResponse>(
+          `/api/v1/browsers/${encodeURIComponent(id)}/export-zip${buildQuery(
+            includeProxy ? { includeProxy: true } : undefined,
+          )}`,
+          { method: 'GET' },
+          120_000,
+        ),
+
       exportCookies: (id: string, format: 'json' | 'netscape' = 'json') =>
         request<ExportCookiesResponse>(
           `/api/v1/browsers/${encodeURIComponent(id)}/cookies${buildQuery({ format })}`,
           { method: 'GET' },
+        ),
+
+      importBundle: (body: ImportBundleRequest) =>
+        request<ImportBundleResponse>(
+          '/api/v1/browsers/import-zip',
+          {
+            body: JSON.stringify(body),
+            method: 'POST',
+          },
+          120_000,
         ),
 
       importCookies: (id: string, body: ImportCookiesRequest) =>

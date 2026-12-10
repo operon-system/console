@@ -12,21 +12,34 @@ import { computed, ref, watch } from 'vue';
 import {
   createClientVxeFetcher,
   EmptyState,
+  isInteractiveVxeCellTarget,
   OperonVxeGrid,
   OperonVxePagination,
   OperonVxeToolbar,
   useOperonVxeTable,
 } from '@operon/common-ui';
 
-import { Badge, Button, Skeleton } from '@operon-core/shadcn-ui';
+import {
+  Badge,
+  Button,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  Skeleton,
+} from '@operon-core/shadcn-ui';
 
 import {
   AlertTriangle,
   CheckCircle2,
   Cpu,
+  FileArchive,
+  FileSpreadsheet,
+  Folder,
   Globe,
   History,
   Laptop,
+  PanelRightOpen,
   Pencil,
   RotateCcw,
   Upload,
@@ -48,10 +61,16 @@ import {
   createBrowserFacetExtractors,
   createBrowserFilterFields,
   createBrowsersGridOptions,
+  createBrowserSortExtractors,
   createBrowserToggleColumns,
   DEFAULT_BROWSER_COLUMN_VISIBILITY,
   formatActivityDisplay,
+  formatBrandDisplay,
   formatBrowserTimestamp,
+  formatScreenResolution,
+  formatStartupFlagsDisplay,
+  formatStartupUrlsDisplay,
+  formatWebrtcModeLabel,
   isProfileProxied,
   resolveProfileProxyLabel,
 } from './columns';
@@ -73,6 +92,7 @@ const emit = defineEmits<{
   ];
   openDrivers: [];
   openImport: [];
+  openImportZip: [];
 }>();
 
 const store = useBrowsersStore();
@@ -88,44 +108,88 @@ const runningCdpCount = computed(
 
 const gridRef = ref<null | OperonVxeGridExpose<BrowserProfileRecord>>(null);
 const poolProxyMap = computed(() => buildPoolProxyMap(proxiesStore.items));
-const filterFields = computed(() =>
-  createBrowserFilterFields(store.items, poolProxyMap.value),
-);
+
+function buildProfileTaxonomySignature(
+  items: readonly BrowserProfileRecord[],
+): string {
+  const parts: string[] = [];
+  for (const b of items) {
+    const fp = b.fingerprintConfig;
+    parts.push(
+      `${b.groupName}|${b.tags.join(',')}|${b.extensions.join(',')}|${b.runtimeVersion ?? ''}|${b.proxyId ?? ''}|${b.proxy ?? ''}|${b.timezone ?? ''}|${b.isDefault ? '1' : '0'}|${b.debuggingPort ?? ''}|${b.pid ?? ''}|${fp?.osPlatform ?? ''}|${fp?.osVersion ?? ''}|${fp?.lang ?? ''}|${fp?.webrtcMode ?? ''}|${fp?.noiseLevel ?? ''}|${fp?.hardwareConcurrency ?? ''}|${fp?.deviceMemoryGb ?? ''}|${fp?.screenWidth ?? ''}x${fp?.screenHeight ?? ''}|${fp?.brand ?? ''}`,
+    );
+  }
+  return parts.join('\n');
+}
+
+let lastFilterSignature = '';
+let cachedFilterFields = createBrowserFilterFields([], new Map());
+const filterFields = computed(() => {
+  const proxySig = proxiesStore.items
+    .map((p) => `${p.id}:${p.protocol}:${p.host}:${p.port}:${p.displayUri}`)
+    .join(';');
+  const nextSig = `${proxySig}#${buildProfileTaxonomySignature(store.items)}`;
+  if (nextSig !== lastFilterSignature) {
+    lastFilterSignature = nextSig;
+    cachedFilterFields = createBrowserFilterFields(
+      store.items,
+      poolProxyMap.value,
+    );
+  }
+  return cachedFilterFields;
+});
 const toggleColumns = computed(() => createBrowserToggleColumns());
+
+let searchHaystackCache = new WeakMap<BrowserProfileRecord, string>();
+watch(poolProxyMap, () => {
+  searchHaystackCache = new WeakMap();
+});
+
+function getProfileSearchHaystack(b: BrowserProfileRecord): string {
+  let cached = searchHaystackCache.get(b);
+  if (cached === undefined) {
+    const fp = b.fingerprintConfig;
+    cached = [
+      b.name,
+      b.id,
+      b.groupName,
+      resolveProfileProxyLabel(b, poolProxyMap.value),
+      b.activeUrl,
+      b.activeTitle,
+      b.debuggingPort ? String(b.debuggingPort) : '',
+      b.pid ? String(b.pid) : '',
+      b.proxyForwardPort ? String(b.proxyForwardPort) : '',
+      fp?.seed ? String(fp.seed) : '',
+      fp?.osPlatform,
+      fp?.osVersion,
+      fp?.lang,
+      fp?.webrtcMode,
+      fp?.noiseLevel,
+      formatBrandDisplay(b),
+      b.userAgent,
+      b.runtimeVersion,
+      formatStartupUrlsDisplay(b),
+      formatStartupFlagsDisplay(b),
+      formatScreenResolution(b),
+      fp?.acceptLang,
+      b.wsUrl,
+      b.timezone,
+      ...b.tags,
+      ...b.extensions,
+    ]
+      .filter(Boolean)
+      .join('\0')
+      .toLowerCase();
+    searchHaystackCache.set(b, cached);
+  }
+  return cached;
+}
 
 const fetchPage = createClientVxeFetcher<BrowserProfileRecord>({
   facetExtractors: createBrowserFacetExtractors(() => poolProxyMap.value),
   getSource: () => store.items,
-  matchesKeyword: (b, q) =>
-    b.name.toLowerCase().includes(q) ||
-    b.id.toLowerCase().includes(q) ||
-    (b.groupName || '').toLowerCase().includes(q) ||
-    resolveProfileProxyLabel(b, poolProxyMap.value).toLowerCase().includes(q) ||
-    (b.activeUrl || '').toLowerCase().includes(q) ||
-    (b.activeTitle || '').toLowerCase().includes(q) ||
-    (b.debuggingPort ? String(b.debuggingPort) : '').includes(q) ||
-    (b.pid ? String(b.pid) : '').includes(q) ||
-    (b.fingerprintConfig?.osPlatform || '').toLowerCase().includes(q) ||
-    (b.timezone || '').toLowerCase().includes(q) ||
-    b.tags.some((t) => t.toLowerCase().includes(q)) ||
-    b.extensions.some((ext) => ext.toLowerCase().includes(q)),
-  sortExtractors: {
-    activity: (b) => b.activeUrl || b.activeTitle || '',
-    cpuCores: (b) => b.fingerprintConfig?.hardwareConcurrency ?? 8,
-    debuggingPort: (b) => b.debuggingPort ?? 0,
-    extensions: (b) => b.extensions.length,
-    groupName: (b) => b.groupName || 'default',
-    id: (b) => b.id,
-    isDefault: (b) => (b.isDefault ? 1 : 0),
-    memoryGb: (b) => b.fingerprintConfig?.deviceMemoryGb ?? 16,
-    pid: (b) => b.pid ?? 0,
-    platform: (b) =>
-      (b.fingerprintConfig?.osPlatform || 'windows').toLowerCase(),
-    proxy: (b) => resolveProfileProxyLabel(b, poolProxyMap.value),
-    status: (b) => (b.isRunning ? 'running' : 'stopped'),
-    tags: (b) => b.tags.join(', '),
-    timezone: (b) => b.timezone || '',
-  },
+  matchesKeyword: (b, q) => getProfileSearchHaystack(b).includes(q),
+  sortExtractors: createBrowserSortExtractors(() => poolProxyMap.value),
 });
 
 const {
@@ -216,6 +280,20 @@ const activityDisplayCache = new WeakMap<
 >();
 const timestampFormatCache = new Map<string, string>();
 
+function isGroupFilterActive(groupName?: null | string): boolean {
+  const key = (groupName?.trim() || 'default').toLowerCase();
+  return (selectedFilters.groupName ?? []).some(
+    (item) => item.toLowerCase() === key,
+  );
+}
+
+function isTagFilterActive(tag: string): boolean {
+  const key = tag.trim().toLowerCase();
+  return (selectedFilters.tags ?? []).some(
+    (item) => item.toLowerCase() === key,
+  );
+}
+
 function getRowActivityDisplay(profile: BrowserProfileRecord) {
   let cached = activityDisplayCache.get(profile);
   if (!cached) {
@@ -245,14 +323,10 @@ function getRowProxyLabel(profile: BrowserProfileRecord): string {
   return resolveProfileProxyLabel(profile, poolProxyMap.value);
 }
 
-function handleCellClick(
-  params: VxeTableDefines.CellClickEventParams<BrowserProfileRecord>,
+function handleCellDblclick(
+  params: VxeTableDefines.CellDblclickEventParams<BrowserProfileRecord>,
 ) {
-  if (params.column?.type === 'checkbox') {
-    return;
-  }
-  const target = params.$event?.target as HTMLElement | null | undefined;
-  if (target?.closest('button, a, [role="button"], .vxe-cell--checkbox')) {
+  if (isInteractiveVxeCellTarget(params)) {
     return;
   }
   emit('inspectProfile', params.row);
@@ -353,7 +427,7 @@ async function handleCancelDriverLaunch(version: string) {
       :initial-loading="store.initialLoading"
       :maximized="maximized"
       :options="mergedGridOptions"
-      @cell-click="handleCellClick"
+      @cell-dblclick="handleCellDblclick"
       @checkbox-change="onCheckboxChange"
       @scroll-boundary="onScrollBoundary"
       @sort-change="onSortChange"
@@ -401,16 +475,36 @@ async function handleCancelDriverLaunch(version: string) {
           </template>
 
           <template #actions-extra>
-            <Button
-              variant="outline"
-              size="icon-sm"
-              class="text-muted-foreground hover:text-foreground"
-              :aria-label="$t('browsers.import_csv')"
-              :title="$t('browsers.import_csv')"
-              @click="emit('openImport')"
-            >
-              <Upload />
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger as-child>
+                <Button
+                  variant="outline"
+                  size="icon-sm"
+                  class="text-muted-foreground hover:text-foreground"
+                  :aria-label="$t('browsers.import_csv')"
+                  :title="$t('browsers.import_csv')"
+                  data-testid="profiles-import-menu-btn"
+                >
+                  <Upload />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" class="w-48">
+                <DropdownMenuItem
+                  data-testid="profiles-import-csv-item"
+                  @select="emit('openImport')"
+                >
+                  <FileSpreadsheet class="size-3.5" />
+                  <span>{{ $t('browsers.import_csv_menu') }}</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  data-testid="profiles-import-zip-item"
+                  @select="emit('openImportZip')"
+                >
+                  <FileArchive class="size-3.5" />
+                  <span>{{ $t('browsers.import_zip_menu') }}</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </template>
         </OperonVxeToolbar>
       </template>
@@ -419,10 +513,13 @@ async function handleCancelDriverLaunch(version: string) {
         <button
           type="button"
           :title="profile.name"
-          class="text-foreground block max-w-full truncate text-left font-medium hover:underline"
+          class="group/name text-foreground flex w-full cursor-pointer items-center justify-between gap-1.5 text-left font-medium hover:underline"
           @click.stop="emit('inspectProfile', profile)"
         >
-          {{ profile.name }}
+          <span class="min-w-0 truncate">{{ profile.name }}</span>
+          <PanelRightOpen
+            class="text-muted-foreground size-3.5 shrink-0 opacity-0 transition-opacity group-hover/name:opacity-80"
+          />
         </button>
       </template>
 
@@ -521,12 +618,25 @@ async function handleCancelDriverLaunch(version: string) {
       </template>
 
       <template #groupName="{ row: profile }">
-        <span
+        <button
           :title="profile.groupName || 'default'"
-          class="text-muted-foreground block truncate text-ui-label"
+          :class="
+            isGroupFilterActive(profile.groupName)
+              ? 'bg-primary/15 text-primary ring-primary/30 ring-1 font-medium'
+              : 'text-foreground/85 bg-muted/60 hover:bg-accent'
+          "
+          class="inline-flex max-w-full items-center gap-1 rounded px-1.5 py-0.5 text-left text-xs transition-colors"
+          type="button"
+          @click.stop="
+            toggleFilter(
+              'groupName',
+              (profile.groupName?.trim() || 'default').toLowerCase(),
+            )
+          "
         >
-          {{ profile.groupName || 'default' }}
-        </span>
+          <Folder class="size-3 shrink-0 opacity-70" />
+          <span class="truncate">{{ profile.groupName || 'default' }}</span>
+        </button>
       </template>
 
       <template #platform="{ row: profile }">
@@ -586,13 +696,33 @@ async function handleCancelDriverLaunch(version: string) {
       </template>
 
       <template #tags="{ row: profile }">
-        <span
+        <div
           v-if="profile.tags.length > 0"
-          :title="profile.tags.join(', ')"
-          class="text-ui-caption text-muted-foreground block truncate"
+          class="flex flex-wrap items-center gap-1 overflow-hidden"
         >
-          {{ profile.tags.join(', ') }}
-        </span>
+          <button
+            v-for="tag in profile.tags.slice(0, 2)"
+            :key="tag"
+            class="inline-flex max-w-[96px] items-center rounded transition-opacity hover:opacity-80"
+            type="button"
+            @click.stop="toggleFilter('tags', tag.trim().toLowerCase())"
+          >
+            <Badge
+              :variant="isTagFilterActive(tag) ? 'default' : 'secondary'"
+              class="h-4.5 max-w-full truncate px-1.5 py-0 text-[11px] font-normal"
+            >
+              {{ tag }}
+            </Badge>
+          </button>
+          <Badge
+            v-if="profile.tags.length > 2"
+            :title="profile.tags.slice(2).join(', ')"
+            class="h-4.5 shrink-0 px-1 py-0 text-[10px] font-normal tabular-nums"
+            variant="outline"
+          >
+            +{{ profile.tags.length - 2 }}
+          </Badge>
+        </div>
         <span v-else class="text-muted-foreground">—</span>
       </template>
 
@@ -634,6 +764,206 @@ async function handleCancelDriverLaunch(version: string) {
         >
           {{ profile.timezone || 'UTC' }}
         </span>
+      </template>
+
+      <template #seed="{ row: profile }">
+        <span
+          v-if="profile.fingerprintConfig?.seed"
+          :title="String(profile.fingerprintConfig.seed)"
+          class="text-ui-caption text-muted-foreground block truncate font-mono tabular-nums"
+        >
+          {{ profile.fingerprintConfig.seed }}
+        </span>
+        <span v-else class="text-muted-foreground">—</span>
+      </template>
+
+      <template #startupUrls="{ row: profile }">
+        <span
+          v-if="formatStartupUrlsDisplay(profile)"
+          :title="formatStartupUrlsDisplay(profile)"
+          class="text-ui-caption text-foreground block truncate font-mono"
+        >
+          {{ formatStartupUrlsDisplay(profile) }}
+        </span>
+        <span v-else class="text-muted-foreground">—</span>
+      </template>
+
+      <template #runtimeVersion="{ row: profile }">
+        <Badge
+          v-if="profile.runtimeVersion"
+          variant="outline"
+          class="text-ui-caption font-mono tabular-nums"
+        >
+          v{{ profile.runtimeVersion }}
+        </Badge>
+        <span v-else class="text-muted-foreground text-ui-caption">
+          {{ $t('browsers.detail_auto') }}
+        </span>
+      </template>
+
+      <template #osVersion="{ row: profile }">
+        <span
+          v-if="profile.fingerprintConfig?.osVersion"
+          :title="profile.fingerprintConfig.osVersion"
+          class="text-ui-caption text-muted-foreground block truncate font-mono tabular-nums"
+        >
+          {{ profile.fingerprintConfig.osVersion }}
+        </span>
+        <span v-else class="text-muted-foreground text-ui-caption">
+          {{ $t('browsers.detail_auto') }}
+        </span>
+      </template>
+
+      <template #brand="{ row: profile }">
+        <span
+          v-if="formatBrandDisplay(profile)"
+          :title="formatBrandDisplay(profile)"
+          class="text-ui-caption text-muted-foreground block truncate"
+        >
+          {{ formatBrandDisplay(profile) }}
+        </span>
+        <span v-else class="text-muted-foreground text-ui-caption">
+          {{ $t('browsers.detail_auto') }}
+        </span>
+      </template>
+
+      <template #userAgent="{ row: profile }">
+        <span
+          v-if="profile.userAgent"
+          :title="profile.userAgent"
+          class="text-ui-caption text-muted-foreground block truncate font-mono"
+        >
+          {{ profile.userAgent }}
+        </span>
+        <span v-else class="text-muted-foreground text-ui-caption">
+          {{ $t('browsers.detail_auto') }}
+        </span>
+      </template>
+
+      <template #screenResolution="{ row: profile }">
+        <span
+          v-if="formatScreenResolution(profile)"
+          class="text-ui-caption text-muted-foreground font-mono tabular-nums"
+        >
+          {{ formatScreenResolution(profile) }}
+        </span>
+        <span v-else class="text-muted-foreground text-ui-caption">
+          {{ $t('browsers.detail_auto') }}
+        </span>
+      </template>
+
+      <template #devicePixelRatio="{ row: profile }">
+        <span
+          v-if="profile.fingerprintConfig?.devicePixelRatio"
+          class="text-ui-caption text-muted-foreground font-mono tabular-nums"
+        >
+          {{ profile.fingerprintConfig.devicePixelRatio }}x
+        </span>
+        <span v-else class="text-muted-foreground text-ui-caption">
+          {{ $t('browsers.detail_auto') }}
+        </span>
+      </template>
+
+      <template #acceptLang="{ row: profile }">
+        <span
+          v-if="profile.fingerprintConfig?.acceptLang"
+          :title="profile.fingerprintConfig.acceptLang"
+          class="text-ui-caption text-muted-foreground block truncate font-mono"
+        >
+          {{ profile.fingerprintConfig.acceptLang }}
+        </span>
+        <span v-else class="text-muted-foreground text-ui-caption">
+          {{ $t('browsers.detail_auto') }}
+        </span>
+      </template>
+
+      <template #webrtcMode="{ row: profile }">
+        <Badge
+          :variant="
+            profile.fingerprintConfig?.webrtcMode ? 'outline' : 'secondary'
+          "
+          class="text-ui-caption"
+        >
+          {{ formatWebrtcModeLabel(profile.fingerprintConfig?.webrtcMode) }}
+        </Badge>
+      </template>
+
+      <template #noiseLevel="{ row: profile }">
+        <Badge
+          v-if="profile.fingerprintConfig?.noiseLevel"
+          variant="outline"
+          class="text-ui-caption font-mono"
+        >
+          {{ profile.fingerprintConfig.noiseLevel }}
+        </Badge>
+        <span v-else class="text-muted-foreground text-ui-caption">
+          {{ $t('browsers.detail_auto') }}
+        </span>
+      </template>
+
+      <template #startupFlags="{ row: profile }">
+        <span
+          v-if="formatStartupFlagsDisplay(profile)"
+          :title="formatStartupFlagsDisplay(profile)"
+          class="text-ui-caption text-muted-foreground block truncate font-mono"
+        >
+          {{ formatStartupFlagsDisplay(profile) }}
+        </span>
+        <span v-else class="text-muted-foreground">—</span>
+      </template>
+
+      <template #tabCount="{ row: profile }">
+        <Badge
+          v-if="typeof profile.tabCount === 'number'"
+          variant="outline"
+          class="text-ui-caption font-mono tabular-nums"
+        >
+          {{ profile.tabCount }}
+        </Badge>
+        <span v-else class="text-muted-foreground">—</span>
+      </template>
+
+      <template #wsUrl="{ row: profile }">
+        <span
+          v-if="profile.wsUrl"
+          :title="profile.wsUrl"
+          class="text-ui-caption text-muted-foreground block truncate font-mono"
+        >
+          {{ profile.wsUrl }}
+        </span>
+        <span v-else class="text-muted-foreground">—</span>
+      </template>
+
+      <template #proxyForwardPort="{ row: profile }">
+        <span
+          v-if="profile.proxyForwardPort"
+          class="text-ui-caption text-foreground font-mono tabular-nums"
+        >
+          :{{ profile.proxyForwardPort }}
+        </span>
+        <span v-else class="text-muted-foreground">—</span>
+      </template>
+
+      <template #createdAt="{ row: profile }">
+        <span
+          v-if="profile.createdAt"
+          :title="formatRowTimestamp(profile.createdAt)"
+          class="text-ui-caption text-muted-foreground block truncate tabular-nums"
+        >
+          {{ formatRowTimestamp(profile.createdAt) }}
+        </span>
+        <span v-else class="text-muted-foreground">—</span>
+      </template>
+
+      <template #updatedAt="{ row: profile }">
+        <span
+          v-if="profile.updatedAt"
+          :title="formatRowTimestamp(profile.updatedAt)"
+          class="text-ui-caption text-muted-foreground block truncate tabular-nums"
+        >
+          {{ formatRowTimestamp(profile.updatedAt) }}
+        </span>
+        <span v-else class="text-muted-foreground">—</span>
       </template>
 
       <template #empty>

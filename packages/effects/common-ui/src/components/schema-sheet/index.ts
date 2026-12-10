@@ -24,4 +24,6 @@ export type {
   SchemaSheetDefinition,
   SchemaSheetMode,
 } from './types';
+export { default as SchemaCombobox } from './widgets/schema-combobox.vue';
 export type { SchemaProgressStatusValue } from './widgets/schema-progress-status.vue';
+export { default as SchemaTagsInput } from './widgets/schema-tags-input.vue';

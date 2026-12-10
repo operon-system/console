@@ -11,6 +11,7 @@ import {
   createClientVxeFetcher,
   downloadCsv,
   EmptyState,
+  isInteractiveVxeCellTarget,
   OperonVxeGrid,
   OperonVxePagination,
   OperonVxeToolbar,
@@ -294,17 +295,10 @@ async function confirmBulkDelete() {
   }
 }
 
-function handleCellClick(
-  params: VxeTableDefines.CellClickEventParams<WorkspaceRecord>,
+function handleCellDblclick(
+  params: VxeTableDefines.CellDblclickEventParams<WorkspaceRecord>,
 ) {
-  if (
-    params.column?.type === 'checkbox' ||
-    params.column?.field === 'actions'
-  ) {
-    return;
-  }
-  const target = params.$event?.target as HTMLElement | null | undefined;
-  if (target?.closest('button, a, [role="button"], .vxe-cell--checkbox')) {
+  if (isInteractiveVxeCellTarget(params)) {
     return;
   }
   navigateToDetail(params.row);
@@ -367,7 +361,7 @@ function handleCellClick(
       class="min-h-0 flex-1"
       :maximized="maximized"
       :options="gridOptions"
-      @cell-click="handleCellClick"
+      @cell-dblclick="handleCellDblclick"
       @checkbox-change="onCheckboxChange"
       @scroll-boundary="onScrollBoundary"
       @sort-change="onSortChange"
@@ -423,9 +417,13 @@ function handleCellClick(
           >
             <Building2 class="size-3.5" />
           </div>
-          <span class="text-foreground truncate text-sm font-medium">
+          <button
+            type="button"
+            class="text-foreground cursor-pointer truncate text-left text-sm font-medium hover:underline"
+            @click.stop="navigateToDetail(row)"
+          >
             {{ row.name }}
-          </span>
+          </button>
         </div>
       </template>
 

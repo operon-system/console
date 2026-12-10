@@ -1,4 +1,5 @@
 import type {
+  SchemaSelectOption,
   TableFilterField,
   VxeColumnToggleConfig,
   VxeGridProps,
@@ -20,11 +21,15 @@ import {
   History,
   Languages,
   Laptop,
+  Monitor,
   Puzzle,
+  Radio,
   Server,
   Shield,
+  SlidersHorizontal,
   Star,
   Wifi,
+  Wrench,
 } from '@lucide/vue';
 
 import { $t } from '../../locales';
@@ -59,6 +64,60 @@ export function buildPoolProxyMap(
     map.set(item.id, item);
   }
   return map;
+}
+
+/** Collects deduplicated workspace groups (case-insensitive) and lowercase tag suggestions sorted by usage count. */
+export function collectWorkspaceGroupAndTagStats(
+  profiles: readonly BrowserProfileRecord[],
+): {
+  groupOptions: SchemaSelectOption[];
+  tagSuggestions: SchemaSelectOption[];
+} {
+  const groupCounts = new Map<string, { count: number; label: string }>();
+  const tagCounts = new Map<string, number>();
+
+  for (const profile of profiles) {
+    const rawGroup = profile.groupName?.trim() || 'default';
+    const groupKey = rawGroup.toLowerCase();
+    const existingGroup = groupCounts.get(groupKey);
+    if (existingGroup) {
+      existingGroup.count += 1;
+    } else {
+      groupCounts.set(groupKey, { count: 1, label: rawGroup });
+    }
+
+    for (const rawTag of profile.tags ?? []) {
+      const tag = rawTag.trim().toLowerCase();
+      if (!tag) continue;
+      tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+    }
+  }
+
+  if (!groupCounts.has('default')) {
+    groupCounts.set('default', { count: 0, label: 'default' });
+  }
+
+  const groupOptions: SchemaSelectOption[] = [...groupCounts.entries()]
+    .toSorted(([aKey, aVal], [bKey, bVal]) => {
+      if (aKey === 'default') return -1;
+      if (bKey === 'default') return 1;
+      return bVal.count - aVal.count || aVal.label.localeCompare(bVal.label);
+    })
+    .map(([, entry]) => ({
+      badge: entry.count > 0 ? String(entry.count) : undefined,
+      label: entry.label,
+      value: entry.label,
+    }));
+
+  const tagSuggestions: SchemaSelectOption[] = [...tagCounts.entries()]
+    .toSorted((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([tag, count]) => ({
+      badge: String(count),
+      label: tag,
+      value: tag,
+    }));
+
+  return { groupOptions, tagSuggestions };
 }
 
 function findPoolProxy(
@@ -177,38 +236,152 @@ export function formatActivityDisplay(profile: BrowserProfileRecord): {
   };
 }
 
+/** Formats profile startup URLs into a comma-separated string. */
+export function formatStartupUrlsDisplay(profile: {
+  startupUrls?: string[];
+}): string {
+  return (profile.startupUrls ?? []).filter(Boolean).join(', ');
+}
+
+/** Formats profile startup flags into a space-separated CLI string. */
+export function formatStartupFlagsDisplay(profile: {
+  startupFlags?: string[];
+}): string {
+  return (profile.startupFlags ?? []).filter(Boolean).join(' ');
+}
+
+/** Formats fingerprint screen width and height into `WxH`. */
+export function formatScreenResolution(profile: {
+  fingerprintConfig?: {
+    screenHeight?: null | number;
+    screenWidth?: null | number;
+  };
+}): string {
+  const width = profile.fingerprintConfig?.screenWidth;
+  const height = profile.fingerprintConfig?.screenHeight;
+  if (!width || !height) {
+    return '';
+  }
+  return `${width}×${height}`;
+}
+
+/** Formats emulated browser brand and major version. */
+export function formatBrandDisplay(profile: {
+  fingerprintConfig?: {
+    brand?: null | string;
+    brandVersion?: null | string;
+  };
+}): string {
+  const brand = profile.fingerprintConfig?.brand?.trim() || '';
+  const version = profile.fingerprintConfig?.brandVersion?.trim() || '';
+  return [brand, version].filter(Boolean).join(' ');
+}
+
+/** Translates WebRTC mode keys to localized display labels. */
+export function formatWebrtcModeLabel(mode?: null | string): string {
+  switch (mode?.trim()) {
+    case 'disabled': {
+      return $t('browsers.webrtc_disabled');
+    }
+    case 'proxy_shielded': {
+      return $t('browsers.webrtc_proxy_shielded');
+    }
+    case 'default': {
+      return $t('browsers.webrtc_default');
+    }
+    default: {
+      return $t('browsers.detail_auto');
+    }
+  }
+}
+
 export const DEFAULT_BROWSER_COLUMN_VISIBILITY: Record<string, boolean> = {
+  acceptLang: false,
+  brand: false,
   cpuCores: false,
+  createdAt: false,
   debuggingPort: false,
+  devicePixelRatio: false,
   extensions: false,
   id: false,
   isDefault: false,
   memoryGb: false,
+  noiseLevel: false,
+  osVersion: false,
   pid: false,
+  proxyForwardPort: false,
+  runtimeVersion: false,
+  screenResolution: false,
+  seed: false,
+  startupFlags: false,
+  startupUrls: false,
+  tabCount: false,
   tags: false,
   timezone: false,
+  updatedAt: false,
+  userAgent: false,
+  webrtcMode: false,
+  wsUrl: false,
 };
 
+export function createBrowserSortExtractors(
+  getPoolProxies?: () => PoolProxyLookup,
+): Record<string, (row: BrowserProfileRecord) => number | string> {
+  return {
+    acceptLang: (b) => b.fingerprintConfig?.acceptLang?.trim() || '',
+    activity: (b) => b.activeUrl || b.activeTitle || '',
+    brand: (b) => formatBrandDisplay(b),
+    cpuCores: (b) => b.fingerprintConfig?.hardwareConcurrency ?? 8,
+    createdAt: (b) => b.createdAt || '',
+    debuggingPort: (b) => b.debuggingPort ?? 0,
+    devicePixelRatio: (b) => b.fingerprintConfig?.devicePixelRatio ?? 0,
+    extensions: (b) => b.extensions.length,
+    groupName: (b) => b.groupName?.trim() || 'default',
+    id: (b) => b.id,
+    isDefault: (b) => (b.isDefault ? 1 : 0),
+    lang: (b) => b.fingerprintConfig?.lang?.trim() || '',
+    lastActivityAt: (b) => b.lastActivityAt || '',
+    memoryGb: (b) => b.fingerprintConfig?.deviceMemoryGb ?? 16,
+    name: (b) => b.name || '',
+    noiseLevel: (b) => b.fingerprintConfig?.noiseLevel?.trim() || '',
+    osVersion: (b) => b.fingerprintConfig?.osVersion?.trim() || '',
+    pid: (b) => b.pid ?? 0,
+    platform: (b) =>
+      (b.fingerprintConfig?.osPlatform || 'windows').toLowerCase(),
+    proxy: (b) =>
+      resolveProfileProxyLabel(b, getPoolProxies?.() ?? []) || b.proxy?.trim() || '',
+    proxyForwardPort: (b) => b.proxyForwardPort ?? 0,
+    runtimeVersion: (b) => b.runtimeVersion?.trim() || '',
+    screenResolution: (b) => {
+      const w = b.fingerprintConfig?.screenWidth ?? 0;
+      const h = b.fingerprintConfig?.screenHeight ?? 0;
+      return w * 100_000 + h;
+    },
+    seed: (b) => b.fingerprintConfig?.seed ?? 0,
+    startupFlags: (b) => formatStartupFlagsDisplay(b),
+    startupUrls: (b) => formatStartupUrlsDisplay(b),
+    status: (b) => (b.isRunning ? 'running' : 'stopped'),
+    tabCount: (b) => b.tabCount ?? 0,
+    tags: (b) => b.tags.join(', '),
+    timezone: (b) => b.timezone?.trim() || '',
+    updatedAt: (b) => b.updatedAt || '',
+    userAgent: (b) => b.userAgent?.trim() || '',
+    webrtcMode: (b) => b.fingerprintConfig?.webrtcMode?.trim() || '',
+    wsUrl: (b) => b.wsUrl?.trim() || '',
+  };
+}
+
 export function createBrowserToggleColumns(): VxeColumnToggleConfig[] {
-  return [
-    { field: 'name', title: $t('browsers.col_profile') },
-    { field: 'status', title: $t('browsers.col_status') },
-    { field: 'activity', title: $t('browsers.col_activity') },
-    { field: 'lastActivityAt', title: $t('browsers.col_last_active') },
-    { field: 'proxy', title: $t('browsers.col_proxy') },
-    { field: 'groupName', title: $t('browsers.col_group') },
-    { field: 'platform', title: $t('browsers.col_os') },
-    { field: 'id', title: $t('browsers.col_id') },
-    { field: 'debuggingPort', title: $t('browsers.col_port') },
-    { field: 'pid', title: $t('browsers.col_pid') },
-    { field: 'cpuCores', title: $t('browsers.col_cpu') },
-    { field: 'memoryGb', title: $t('browsers.col_ram') },
-    { field: 'tags', title: $t('browsers.col_tags') },
-    { field: 'extensions', title: $t('browsers.col_extensions') },
-    { field: 'isDefault', title: $t('browsers.col_default') },
-    { field: 'lang', title: $t('browsers.col_lang') },
-    { field: 'timezone', title: $t('browsers.col_timezone') },
-  ];
+  const columns = createBrowsersGridOptions({
+    data: [],
+    density: 'normal',
+    loading: false,
+  }).columns ?? [];
+  return columns
+    .filter((col): col is { field: string; title: string } =>
+      Boolean(col.field && col.title),
+    )
+    .map((col) => ({ field: col.field, title: col.title }));
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -269,23 +442,34 @@ export function createBrowserFacetExtractors(
 ): Record<string, (row: BrowserProfileRecord) => string | string[] | undefined> {
   return {
     activity: (b) => extractBrowserActivityBucket(b),
+    brand: (b) => formatBrandDisplay(b) || 'auto',
     cpuCores: (b) => String(b.fingerprintConfig?.hardwareConcurrency ?? 8),
     debuggingPort: (b) =>
       b.debuggingPort ? ['assigned', String(b.debuggingPort)] : ['none'],
     extensions: (b) =>
       b.extensions.length > 0 ? b.extensions : ['__none__'],
-    groupName: (b) => b.groupName?.trim() || 'default',
+    groupName: (b) => (b.groupName?.trim() || 'default').toLowerCase(),
     isDefault: (b) => (b.isDefault ? 'true' : 'false'),
     lang: (b) => b.fingerprintConfig?.lang?.trim() || 'auto',
     lastActivityAt: (b) => extractLastActiveBucket(b),
     memoryGb: (b) => String(b.fingerprintConfig?.deviceMemoryGb ?? 16),
+    noiseLevel: (b) => b.fingerprintConfig?.noiseLevel?.trim() || 'auto',
+    osVersion: (b) => b.fingerprintConfig?.osVersion?.trim() || 'auto',
     pid: (b) => (b.pid ? ['active', String(b.pid)] : ['none']),
     platform: (b) =>
       (b.fingerprintConfig?.osPlatform || 'windows').toLowerCase(),
     proxy: (b) => extractProxyFacets(b, getPoolProxies?.() ?? []),
+    runtimeVersion: (b) => b.runtimeVersion?.trim() || 'auto',
+    screenResolution: (b) => formatScreenResolution(b) || 'auto',
     status: (b) => (b.isRunning ? 'running' : 'stopped'),
-    tags: (b) => (b.tags.length > 0 ? b.tags : ['__none__']),
+    tags: (b) => {
+      const normalized = b.tags
+        .map((t) => t.trim().toLowerCase())
+        .filter(Boolean);
+      return normalized.length > 0 ? normalized : ['__none__'];
+    },
     timezone: (b) => b.timezone?.trim() || 'UTC',
+    webrtcMode: (b) => b.fingerprintConfig?.webrtcMode?.trim() || 'auto',
   };
 }
 
@@ -308,15 +492,21 @@ export function createBrowserFilterFields(
   poolProxies: PoolProxyLookup = [],
 ): TableFilterField[] {
   const detectedSchemes = new Set<string>();
-  const activePorts: string[] = [];
-  const activePids: string[] = [];
-  const groups: string[] = [];
-  const cpuCores: string[] = [];
-  const memoryGb: string[] = [];
-  const allTags: string[] = [];
-  const allExtensions: string[] = [];
-  const langs: string[] = [];
-  const timezones: string[] = [];
+  const activePorts = new Set<string>();
+  const activePids = new Set<string>();
+  const groups = new Map<string, string>();
+  const cpuCores = new Set<string>();
+  const memoryGb = new Set<string>();
+  const allTags = new Set<string>();
+  const allExtensions = new Set<string>();
+  const langs = new Set<string>();
+  const timezones = new Set<string>();
+  const runtimeVersions = new Set<string>();
+  const osVersions = new Set<string>();
+  const resolutions = new Set<string>();
+  const webrtcModes = new Set<string>();
+  const noiseLevels = new Set<string>();
+  const brands = new Set<string>();
   let hasEmptyTags = false;
   let hasEmptyExtensions = false;
 
@@ -324,24 +514,39 @@ export function createBrowserFilterFields(
     for (const part of extractProxyFacets(profile, poolProxies)) {
       if (part !== 'proxied' && part !== 'direct') detectedSchemes.add(part);
     }
-    if (profile.debuggingPort) activePorts.push(String(profile.debuggingPort));
-    if (profile.pid) activePids.push(String(profile.pid));
-    groups.push(profile.groupName?.trim() || 'default');
-    cpuCores.push(String(profile.fingerprintConfig?.hardwareConcurrency ?? 8));
-    memoryGb.push(String(profile.fingerprintConfig?.deviceMemoryGb ?? 16));
-    langs.push(profile.fingerprintConfig?.lang?.trim() || 'auto');
-    timezones.push(profile.timezone?.trim() || 'UTC');
-    if (profile.tags.length > 0) {
-      allTags.push(...profile.tags);
+    if (profile.debuggingPort) activePorts.add(String(profile.debuggingPort));
+    if (profile.pid) activePids.add(String(profile.pid));
+    const rawGroup = profile.groupName?.trim() || 'default';
+    const groupKey = rawGroup.toLowerCase();
+    if (!groups.has(groupKey)) groups.set(groupKey, rawGroup);
+    cpuCores.add(String(profile.fingerprintConfig?.hardwareConcurrency ?? 8));
+    memoryGb.add(String(profile.fingerprintConfig?.deviceMemoryGb ?? 16));
+    langs.add(profile.fingerprintConfig?.lang?.trim() || 'auto');
+    timezones.add(profile.timezone?.trim() || 'UTC');
+    runtimeVersions.add(profile.runtimeVersion?.trim() || 'auto');
+    osVersions.add(profile.fingerprintConfig?.osVersion?.trim() || 'auto');
+    resolutions.add(formatScreenResolution(profile) || 'auto');
+    webrtcModes.add(profile.fingerprintConfig?.webrtcMode?.trim() || 'auto');
+    noiseLevels.add(profile.fingerprintConfig?.noiseLevel?.trim() || 'auto');
+    brands.add(formatBrandDisplay(profile) || 'auto');
+    const normalizedTags = profile.tags
+      .map((t) => t.trim().toLowerCase())
+      .filter(Boolean);
+    if (normalizedTags.length > 0) {
+      for (const tag of normalizedTags) allTags.add(tag);
     } else {
       hasEmptyTags = true;
     }
     if (profile.extensions.length > 0) {
-      allExtensions.push(...profile.extensions);
+      for (const ext of profile.extensions) allExtensions.add(ext);
     } else {
       hasEmptyExtensions = true;
     }
   }
+
+  const groupOptions = [...groups.entries()]
+    .toSorted((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true }))
+    .map(([value, label]) => ({ label, value }));
 
   const tagOptions = buildUniqueFilterOptions(allTags);
   if (hasEmptyTags) {
@@ -442,7 +647,7 @@ export function createBrowserFilterFields(
     {
       columnId: 'groupName',
       icon: Server,
-      options: buildUniqueFilterOptions(groups),
+      options: groupOptions,
       title: $t('browsers.col_group'),
     },
     {
@@ -512,6 +717,54 @@ export function createBrowserFilterFields(
       options: buildUniqueFilterOptions(timezones),
       title: $t('browsers.col_timezone'),
     },
+    {
+      columnId: 'runtimeVersion',
+      icon: Wrench,
+      options: buildUniqueFilterOptions(runtimeVersions, (val) =>
+        val === 'auto' ? $t('browsers.detail_auto') : `v${val}`,
+      ),
+      title: $t('browsers.col_runtime_version'),
+    },
+    {
+      columnId: 'osVersion',
+      icon: Laptop,
+      options: buildUniqueFilterOptions(osVersions, (val) =>
+        val === 'auto' ? $t('browsers.detail_auto') : val,
+      ),
+      title: $t('browsers.col_os_version'),
+    },
+    {
+      columnId: 'screenResolution',
+      icon: Monitor,
+      options: buildUniqueFilterOptions(resolutions, (val) =>
+        val === 'auto' ? $t('browsers.detail_auto') : val,
+      ),
+      title: $t('browsers.col_screen_resolution'),
+    },
+    {
+      columnId: 'webrtcMode',
+      icon: Radio,
+      options: buildUniqueFilterOptions(webrtcModes, (val) =>
+        val === 'auto' ? $t('browsers.detail_auto') : formatWebrtcModeLabel(val),
+      ),
+      title: $t('browsers.col_webrtc'),
+    },
+    {
+      columnId: 'noiseLevel',
+      icon: SlidersHorizontal,
+      options: buildUniqueFilterOptions(noiseLevels, (val) =>
+        val === 'auto' ? $t('browsers.detail_auto') : val,
+      ),
+      title: $t('browsers.col_noise_level'),
+    },
+    {
+      columnId: 'brand',
+      icon: Globe,
+      options: buildUniqueFilterOptions(brands, (val) =>
+        val === 'auto' ? $t('browsers.detail_auto') : val,
+      ),
+      title: $t('browsers.col_brand'),
+    },
   ];
 }
 
@@ -536,7 +789,6 @@ export function createBrowsersGridOptions(ctx: {
       {
         field: 'status',
         slots: { default: 'status' },
-        sortBy: ({ row }) => (row.isRunning ? 'running' : 'stopped'),
         sortable: true,
         title: $t('browsers.col_status'),
         width: 112,
@@ -545,14 +797,12 @@ export function createBrowsersGridOptions(ctx: {
         field: 'activity',
         minWidth: 220,
         slots: { default: 'activity' },
-        sortBy: ({ row }) => row.activeUrl || row.activeTitle || '',
         sortable: true,
         title: $t('browsers.col_activity'),
       },
       {
         field: 'lastActivityAt',
         slots: { default: 'lastActivityAt' },
-        sortBy: ({ row }) => row.lastActivityAt || '',
         sortable: true,
         title: $t('browsers.col_last_active'),
         width: 164,
@@ -561,14 +811,12 @@ export function createBrowsersGridOptions(ctx: {
         field: 'proxy',
         minWidth: 160,
         slots: { default: 'proxy' },
-        sortBy: ({ row }) => row.proxy?.trim() || '',
         sortable: true,
         title: $t('browsers.col_proxy'),
       },
       {
         field: 'groupName',
         slots: { default: 'groupName' },
-        sortBy: ({ row }) => row.groupName?.trim() || 'default',
         sortable: true,
         title: $t('browsers.col_group'),
         width: 120,
@@ -576,11 +824,142 @@ export function createBrowsersGridOptions(ctx: {
       {
         field: 'platform',
         slots: { default: 'platform' },
-        sortBy: ({ row }) =>
-          (row.fingerprintConfig?.osPlatform || 'windows').toLowerCase(),
         sortable: true,
         title: $t('browsers.col_os'),
         width: 116,
+      },
+      {
+        field: 'lang',
+        slots: { default: 'lang' },
+        sortable: true,
+        title: $t('browsers.col_lang'),
+        width: 96,
+      },
+      {
+        field: 'seed',
+        slots: { default: 'seed' },
+        sortable: true,
+        title: $t('browsers.col_seed'),
+        width: 124,
+      },
+      {
+        field: 'startupUrls',
+        minWidth: 200,
+        slots: { default: 'startupUrls' },
+        sortable: true,
+        title: $t('browsers.col_startup_urls'),
+      },
+      {
+        field: 'runtimeVersion',
+        slots: { default: 'runtimeVersion' },
+        sortable: true,
+        title: $t('browsers.col_runtime_version'),
+        width: 112,
+      },
+      {
+        field: 'osVersion',
+        slots: { default: 'osVersion' },
+        sortable: true,
+        title: $t('browsers.col_os_version'),
+        width: 124,
+      },
+      {
+        field: 'brand',
+        minWidth: 150,
+        slots: { default: 'brand' },
+        sortable: true,
+        title: $t('browsers.col_brand'),
+      },
+      {
+        field: 'userAgent',
+        minWidth: 220,
+        slots: { default: 'userAgent' },
+        sortable: true,
+        title: $t('browsers.col_user_agent'),
+      },
+      {
+        field: 'cpuCores',
+        slots: { default: 'cpuCores' },
+        sortable: true,
+        title: $t('browsers.col_cpu'),
+        width: 76,
+      },
+      {
+        field: 'memoryGb',
+        slots: { default: 'memoryGb' },
+        sortable: true,
+        title: $t('browsers.col_ram'),
+        width: 84,
+      },
+      {
+        field: 'screenResolution',
+        slots: { default: 'screenResolution' },
+        sortable: true,
+        title: $t('browsers.col_screen_resolution'),
+        width: 124,
+      },
+      {
+        field: 'devicePixelRatio',
+        slots: { default: 'devicePixelRatio' },
+        sortable: true,
+        title: $t('browsers.col_dpr'),
+        width: 88,
+      },
+      {
+        field: 'acceptLang',
+        minWidth: 140,
+        slots: { default: 'acceptLang' },
+        sortable: true,
+        title: $t('browsers.col_accept_lang'),
+      },
+      {
+        field: 'timezone',
+        slots: { default: 'timezone' },
+        sortable: true,
+        title: $t('browsers.col_timezone'),
+        width: 140,
+      },
+      {
+        field: 'webrtcMode',
+        slots: { default: 'webrtcMode' },
+        sortable: true,
+        title: $t('browsers.col_webrtc'),
+        width: 136,
+      },
+      {
+        field: 'noiseLevel',
+        slots: { default: 'noiseLevel' },
+        sortable: true,
+        title: $t('browsers.col_noise_level'),
+        width: 108,
+      },
+      {
+        field: 'startupFlags',
+        minWidth: 180,
+        slots: { default: 'startupFlags' },
+        sortable: true,
+        title: $t('browsers.col_startup_flags'),
+      },
+      {
+        field: 'extensions',
+        slots: { default: 'extensions' },
+        sortable: true,
+        title: $t('browsers.col_extensions'),
+        width: 96,
+      },
+      {
+        field: 'tags',
+        minWidth: 140,
+        slots: { default: 'tags' },
+        sortable: true,
+        title: $t('browsers.col_tags'),
+      },
+      {
+        field: 'isDefault',
+        slots: { default: 'isDefault' },
+        sortable: true,
+        title: $t('browsers.col_default'),
+        width: 96,
       },
       {
         field: 'id',
@@ -590,82 +969,58 @@ export function createBrowsersGridOptions(ctx: {
         width: 148,
       },
       {
+        field: 'tabCount',
+        slots: { default: 'tabCount' },
+        sortable: true,
+        title: $t('browsers.col_tab_count'),
+        width: 88,
+      },
+      {
         field: 'debuggingPort',
         slots: { default: 'debuggingPort' },
-        sortBy: ({ row }) => row.debuggingPort ?? 0,
         sortable: true,
         title: $t('browsers.col_port'),
         width: 96,
       },
       {
+        field: 'wsUrl',
+        minWidth: 200,
+        slots: { default: 'wsUrl' },
+        sortable: true,
+        title: $t('browsers.col_ws_url'),
+      },
+      {
         field: 'pid',
         slots: { default: 'pid' },
-        sortBy: ({ row }) => row.pid ?? 0,
         sortable: true,
         title: $t('browsers.col_pid'),
         width: 88,
       },
       {
-        field: 'cpuCores',
-        slots: { default: 'cpuCores' },
-        sortBy: ({ row }) => row.fingerprintConfig?.hardwareConcurrency ?? 8,
+        field: 'proxyForwardPort',
+        slots: { default: 'proxyForwardPort' },
         sortable: true,
-        title: $t('browsers.col_cpu'),
-        width: 76,
+        title: $t('browsers.col_proxy_forward_port'),
+        width: 120,
       },
       {
-        field: 'memoryGb',
-        slots: { default: 'memoryGb' },
-        sortBy: ({ row }) => row.fingerprintConfig?.deviceMemoryGb ?? 16,
+        field: 'createdAt',
+        slots: { default: 'createdAt' },
         sortable: true,
-        title: $t('browsers.col_ram'),
-        width: 84,
+        title: $t('browsers.col_created_at'),
+        width: 164,
       },
       {
-        field: 'tags',
-        minWidth: 140,
-        slots: { default: 'tags' },
-        sortBy: ({ row }) => row.tags.join(', '),
+        field: 'updatedAt',
+        slots: { default: 'updatedAt' },
         sortable: true,
-        title: $t('browsers.col_tags'),
-      },
-      {
-        field: 'extensions',
-        slots: { default: 'extensions' },
-        sortBy: ({ row }) => row.extensions.length,
-        sortable: true,
-        title: $t('browsers.col_extensions'),
-        width: 96,
-      },
-      {
-        field: 'isDefault',
-        slots: { default: 'isDefault' },
-        sortBy: ({ row }) => (row.isDefault ? 1 : 0),
-        sortable: true,
-        title: $t('browsers.col_default'),
-        width: 96,
-      },
-      {
-        field: 'lang',
-        slots: { default: 'lang' },
-        sortBy: ({ row }) => row.fingerprintConfig?.lang?.trim() || '',
-        sortable: true,
-        title: $t('browsers.col_lang'),
-        width: 96,
-      },
-      {
-        field: 'timezone',
-        slots: { default: 'timezone' },
-        sortBy: ({ row }) => row.timezone?.trim() || '',
-        sortable: true,
-        title: $t('browsers.col_timezone'),
-        width: 140,
+        title: $t('browsers.col_updated_at'),
+        width: 164,
       },
     ],
     data: ctx.data,
     height: '100%',
     loading: ctx.loading,
-    rowClassName: 'cursor-pointer',
     rowConfig: {
       isHover: true,
       keyField: 'id',

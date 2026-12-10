@@ -28,6 +28,7 @@ export type BuiltInSchemaComponentKey =
   | 'BadgeValue'
   | 'ByteSize'
   | 'Checkbox'
+  | 'Combobox'
   | 'CopyableCode'
   | 'Input'
   | 'InputNumber'
@@ -38,6 +39,7 @@ export type BuiltInSchemaComponentKey =
   | 'Switch'
   | 'SwitchCard'
   | 'TagList'
+  | 'TagsInput'
   | 'Text'
   | 'Textarea'
   | 'ToggleGroup';

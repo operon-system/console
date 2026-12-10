@@ -1,6 +1,10 @@
 import type { Ref } from 'vue';
 
-import type { SchemaFieldContext, SchemaFieldDef } from '@operon/common-ui';
+import type {
+  SchemaFieldContext,
+  SchemaFieldDef,
+  SchemaSelectOption,
+} from '@operon/common-ui';
 
 import type { BrowserPresetItem } from '../../api/browsers';
 
@@ -10,6 +14,7 @@ import { $t } from '../../locales';
 import { useBrowserDriversStore } from '../../stores/browser-drivers';
 import { useBrowsersStore } from '../../stores/browsers';
 import { useProxiesStore } from '../../stores/proxies';
+import { collectWorkspaceGroupAndTagStats } from './columns';
 import { getLanguageOptions, getTimezoneOptions } from './driver-form-adapter';
 
 export function filterPresetsByOs(
@@ -97,12 +102,20 @@ export function useBrowserProfileResources(
     return [...base, ...items];
   }
 
+  const taxonomyStats = computed(() =>
+    collectWorkspaceGroupAndTagStats(browsersStore.items),
+  );
+  const groupOptions = computed(() => taxonomyStats.value.groupOptions);
+  const tagSuggestions = computed(() => taxonomyStats.value.tagSuggestions);
+
   return {
     allPresets,
     browsersStore,
     buildDriverVersionOptions,
     driversStore,
+    groupOptions,
     proxiesStore,
+    tagSuggestions,
   };
 }
 
@@ -134,14 +147,23 @@ export function getWebRtcOptions() {
 
 export function createGroupAndTagsFields(opts: {
   groupId: string;
+  groupOptions?: () => SchemaSelectOption[];
   groupTestId?: string;
   tagsId: string;
   tagsPlaceholder?: string;
+  tagSuggestions?: () => SchemaSelectOption[];
   tagsTestId?: string;
 }): SchemaFieldDef[] {
   return [
     {
-      component: 'Input',
+      component: 'Combobox',
+      componentProps: () => ({
+        allowCreate: true,
+        createPrefix: $t('browsers.field_group_create_prefix'),
+        emptyText: $t('browsers.field_group_empty'),
+        options: opts.groupOptions?.() ?? [{ label: 'default', value: 'default' }],
+        searchPlaceholder: $t('browsers.field_group_search_ph'),
+      }),
       defaultValue: 'default',
       id: opts.groupId,
       label: () => $t('browsers.field_group'),
@@ -150,15 +172,34 @@ export function createGroupAndTagsFields(opts: {
       testId: opts.groupTestId,
     },
     {
-      component: 'Input',
+      component: 'TagsInput',
+      componentProps: () => ({
+        emptyText: $t('browsers.field_tags_empty'),
+        searchPlaceholder: $t('browsers.field_tags_search_ph'),
+        suggestions: opts.tagSuggestions?.() ?? [],
+        valueType: 'csv',
+      }),
       id: opts.tagsId,
       label: () => $t('browsers.field_tags'),
       name: 'tagsRaw',
-      placeholder: opts.tagsPlaceholder ?? 'vip, sea, checkout',
+      placeholder: opts.tagsPlaceholder ?? $t('browsers.field_tags_ph'),
       testId: opts.tagsTestId,
     },
   ];
 }
+
+export const STARTUP_URL_SUGGESTIONS: SchemaSelectOption[] = [
+  { badge: 'google.com', label: 'Google', value: 'https://google.com' },
+  { badge: 'facebook.com', label: 'Facebook', value: 'https://facebook.com' },
+  { badge: 'youtube.com', label: 'YouTube', value: 'https://youtube.com' },
+  { badge: 'tiktok.com', label: 'TikTok', value: 'https://tiktok.com' },
+  { badge: 'x.com', label: 'X', value: 'https://x.com' },
+  { badge: 'instagram.com', label: 'Instagram', value: 'https://instagram.com' },
+  { badge: 'amazon.com', label: 'Amazon', value: 'https://amazon.com' },
+  { badge: 'shopee.vn', label: 'Shopee', value: 'https://shopee.vn' },
+  { badge: 'mail.google.com', label: 'Gmail', value: 'https://mail.google.com' },
+  { badge: 'browserleaks.com', label: 'Check IP', value: 'https://browserleaks.com/ip' },
+];
 
 export function createStartupAndExtensionFields(opts: {
   extensionsId: string;
@@ -170,12 +211,21 @@ export function createStartupAndExtensionFields(opts: {
   return [
     {
       colSpan: 2,
-      component: 'Input',
+      component: 'TagsInput',
+      componentProps: () => ({
+        emptyText: $t('browsers.field_startup_urls_empty'),
+        inlineSuggestions: true,
+        lowercase: false,
+        maxTags: 10,
+        searchPlaceholder: $t('browsers.field_startup_urls_search_ph'),
+        suggestions: STARTUP_URL_SUGGESTIONS,
+        valueType: 'csv',
+      }),
       help: () => $t('browsers.field_startup_urls_help'),
       id: opts.startupUrlsId,
       label: () => $t('browsers.detail_startup_urls'),
       name: 'startupUrlsRaw',
-      placeholder: opts.startupUrlsPlaceholder ?? 'https://www.google.com',
+      placeholder: opts.startupUrlsPlaceholder ?? 'https://google.com',
       testId: opts.startupUrlsTestId,
     },
     {

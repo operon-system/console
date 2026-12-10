@@ -7,8 +7,10 @@ import { createActionRegistry } from '@operon/common-ui';
 
 import {
   Cookie,
+  Copy,
   CopyPlus,
   Download,
+  FileArchive,
   Pencil,
   Play,
   ShieldCheck,
@@ -18,6 +20,7 @@ import {
   Trash2,
   Unlink,
   Wifi,
+  Wrench,
 } from '@lucide/vue';
 
 import { $t } from '../../locales';
@@ -107,6 +110,14 @@ const browserActionDefinitions: ActionDefinition<
         : targets[0] && executor.duplicate(targets[0])),
   },
   {
+    disabled: ({ targets }) => targets.length === 0,
+    group: 'tools',
+    icon: Copy,
+    id: 'copy-specs',
+    label: () => $t('browsers.action_copy_specs'),
+    onSelect: ({ executor, targets }) => executor.requestCopySpecs(targets),
+  },
+  {
     children: ({ executor, mutating, surface, targets }) => {
       const singleTarget = targets[0];
       const hasProxy = targets.some((t) => Boolean(t.proxy?.trim() || t.proxyId));
@@ -141,6 +152,16 @@ const browserActionDefinitions: ActionDefinition<
           onSelect: () => executor.requestCliCommand(targets),
         },
         {
+          disabled: mutating,
+          hidden: surface === 'bulk' || !singleTarget,
+          icon: FileArchive,
+          id: 'export-zip',
+          label: $t('browsers.action_export_zip'),
+          onSelect: () => {
+            if (singleTarget) void executor.exportBundle(singleTarget);
+          },
+        },
+        {
           disabled: !anyStopped || mutating,
           icon: Unlink,
           id: 'unbind',
@@ -154,7 +175,7 @@ const browserActionDefinitions: ActionDefinition<
     },
     disabled: ({ targets }) => targets.length === 0,
     group: 'tools',
-    icon: ShieldCheck,
+    icon: Wrench,
     id: 'diagnostics',
     label: () => $t('browsers.action_group_diagnostics'),
   },

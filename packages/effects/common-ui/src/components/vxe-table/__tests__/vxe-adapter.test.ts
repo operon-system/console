@@ -10,6 +10,7 @@ import { VxeUI } from 'vxe-pc-ui';
 
 import {
   createClientVxeFetcher,
+  isInteractiveVxeCellTarget,
   OperonVxeFooterMetrics,
   OperonVxeGrid,
   OperonVxePagination,
@@ -1901,6 +1902,133 @@ describe('operon vxe-table shadcn-vue adapter', () => {
 
     expect(tableState.columnVisibility.status).toBe(true);
 
+    wrapper.unmount();
+    host.remove();
+  });
+
+  it('selects cells on click without triggering dblclick, supports arrow navigation, copy, Enter activation, and Escape clear', async () => {
+    const app = createApp({ template: '<div />' });
+    setupOperonVxeTable(app);
+
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    const originalClipboard = Object.getOwnPropertyDescriptor(
+      navigator,
+      'clipboard',
+    );
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+
+    const onCellDblclick = vi.fn();
+    const host = document.createElement('div');
+    document.body.append(host);
+
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          const gridRef = ref<null | OperonVxeGridExpose>(null);
+          const options = ref({
+            columns: [
+              { type: 'checkbox' as const, width: 48 },
+              { field: 'name', title: 'Name' },
+              { field: 'seed', title: 'Seed' },
+            ],
+            data: [
+              { id: 'r1', name: 'Alpha', seed: '101' },
+              { id: 'r2', name: 'Beta', seed: '202' },
+            ],
+            rowConfig: { keyField: 'id' },
+          });
+          return { gridRef, onCellDblclick, options };
+        },
+        template: `
+          <OperonVxeGrid
+            ref="gridRef"
+            :options="options"
+            @cell-dblclick="onCellDblclick"
+          />
+        `,
+      }),
+      {
+        attachTo: host,
+        global: {
+          components: { OperonVxeGrid },
+        },
+      },
+    );
+
+    await flushPromises();
+    await nextTick();
+
+    const firstRowCells = host.querySelectorAll<HTMLElement>(
+      'tbody tr:first-child td.vxe-body--column',
+    );
+    const checkboxCell = firstRowCells[0];
+    const nameCell = firstRowCells[1];
+    checkboxCell?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await nextTick();
+    expect(wrapper.vm.gridRef?.getSelectedCell()).toBeNull();
+
+    nameCell?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await flushPromises();
+    await nextTick();
+
+    expect(wrapper.vm.gridRef?.getSelectedCell()?.field).toBe('name');
+    expect(nameCell?.classList.contains('operon-cell--selected')).toBe(true);
+    expect(onCellDblclick).not.toHaveBeenCalled();
+
+    const focusRoot = host.querySelector<HTMLElement>('[tabindex="0"]');
+    focusRoot?.dispatchEvent(
+      new KeyboardEvent('keydown', { bubbles: true, key: 'ArrowRight' }),
+    );
+    await flushPromises();
+    await nextTick();
+    expect(wrapper.vm.gridRef?.getSelectedCell()?.field).toBe('seed');
+
+    focusRoot?.dispatchEvent(
+      new KeyboardEvent('keydown', { bubbles: true, key: 'ArrowDown' }),
+    );
+    await flushPromises();
+    await nextTick();
+    expect(wrapper.vm.gridRef?.getSelectedCell()).toMatchObject({
+      field: 'seed',
+      rowKey: 'r2',
+    });
+
+    focusRoot?.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        bubbles: true,
+        ctrlKey: true,
+        key: 'c',
+      }),
+    );
+    expect(writeText).toHaveBeenCalledWith('202');
+
+    focusRoot?.dispatchEvent(
+      new KeyboardEvent('keydown', { bubbles: true, key: 'Enter' }),
+    );
+    expect(onCellDblclick).toHaveBeenCalledTimes(1);
+
+    focusRoot?.dispatchEvent(
+      new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }),
+    );
+    await nextTick();
+    expect(wrapper.vm.gridRef?.getSelectedCell()).toBeNull();
+
+    expect(
+      isInteractiveVxeCellTarget({ column: { field: 'actions' } }),
+    ).toBe(true);
+    expect(
+      isInteractiveVxeCellTarget({ column: { editRender: { name: 'ShadcnInput' }, field: 'seed' } }),
+    ).toBe(true);
+    expect(
+      isInteractiveVxeCellTarget({ column: { field: 'seed' } }),
+    ).toBe(false);
+
+    if (originalClipboard) {
+      Object.defineProperty(navigator, 'clipboard', originalClipboard);
+    }
     wrapper.unmount();
     host.remove();
   });

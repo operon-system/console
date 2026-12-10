@@ -126,11 +126,18 @@ describe('actions runs view with OperonVxeGrid', () => {
     expect(host.querySelector('[data-slot="queue"]')).toBeNull();
     expect(host.querySelector('[data-slot="card"]')).toBeNull();
 
-    const cell = host.querySelector(
-      'tbody tr td:nth-child(2)',
+    const durationCell = host.querySelector(
+      'tbody tr td:nth-child(5)',
     ) as HTMLElement | null;
-    expect(cell).not.toBeNull();
-    cell?.click();
+    durationCell?.click();
+    await nextTick();
+    expect(mockPush).not.toHaveBeenCalled();
+
+    const runBtn = host.querySelector(
+      'tbody tr td:nth-child(2) button',
+    ) as HTMLButtonElement | null;
+    expect(runBtn).not.toBeNull();
+    runBtn?.click();
     await nextTick();
 
     expect(mockPush).toHaveBeenCalledWith({

@@ -20,7 +20,10 @@ import {
   resolveLanguagePreset,
   resolveProxyCountryPreset,
 } from './driver-form-adapter';
-import { getWebRtcOptions } from './profile-schema-fields';
+import {
+  getWebRtcOptions,
+  STARTUP_URL_SUGGESTIONS,
+} from './profile-schema-fields';
 
 export const BULK_KEEP_SENTINEL = '__keep__';
 export const BULK_CLEAR_SENTINEL = '__clear__';
@@ -35,7 +38,9 @@ export interface BulkEditWarning {
 
 export interface BulkFieldBuildDeps {
   driverVersionOptions: SchemaSelectOption[];
+  groupOptions?: SchemaSelectOption[];
   proxyOptions: SchemaSelectOption[];
+  tagSuggestions?: SchemaSelectOption[];
   workspaceOptions?: SchemaSelectOption[];
 }
 
@@ -172,9 +177,17 @@ export const BULK_FIELD_REGISTRY: readonly BulkFieldDescriptor[] = [
       const val = String(draft.groupName ?? '').trim();
       if (val) patch.groupName = val;
     },
-    buildSchemaFields: () => [
+    buildSchemaFields: (deps) => [
       {
-        component: 'Input',
+        component: 'Combobox',
+        componentProps: {
+          allowCreate: true,
+          clearable: true,
+          createPrefix: $t('browsers.field_group_create_prefix'),
+          emptyText: $t('browsers.field_group_empty'),
+          options: deps.groupOptions ?? [],
+          searchPlaceholder: $t('browsers.field_group_search_ph'),
+        },
         id: 'bulk-group',
         label: () => $t('browsers.field_group'),
         name: 'groupName',
@@ -192,11 +205,19 @@ export const BULK_FIELD_REGISTRY: readonly BulkFieldDescriptor[] = [
   {
     applyToPatch: ({ draft, patch }) => {
       const parsed = parseCommaList(draft.tagsRaw);
-      if (parsed.length > 0) patch.tags = parsed;
+      if (parsed.length > 0 || draft.tagsMode === 'replace') {
+        patch.tags = parsed;
+      }
     },
-    buildSchemaFields: () => [
+    buildSchemaFields: (deps) => [
       {
-        component: 'Input',
+        component: 'TagsInput',
+        componentProps: {
+          emptyText: $t('browsers.field_tags_empty'),
+          searchPlaceholder: $t('browsers.field_tags_search_ph'),
+          suggestions: deps.tagSuggestions ?? [],
+          valueType: 'csv',
+        },
         id: 'bulk-tags',
         label: () => $t('browsers.field_tags'),
         name: 'tagsRaw',
@@ -213,7 +234,6 @@ export const BULK_FIELD_REGISTRY: readonly BulkFieldDescriptor[] = [
           ],
         }),
         defaultValue: 'append',
-        disabledWhen: ({ form }) => !String(form.tagsRaw ?? '').trim(),
         id: 'bulk-tags-mode',
         label: () => $t('browsers.bulk_edit_tags_mode'),
         name: 'tagsMode',
@@ -221,8 +241,26 @@ export const BULK_FIELD_REGISTRY: readonly BulkFieldDescriptor[] = [
       },
     ],
     defaults: { tagsMode: 'append', tagsRaw: '' },
+    evaluateWarnings: ({ draft, targets }) => {
+      if (
+        draft.tagsMode === 'replace' &&
+        parseCommaList(draft.tagsRaw).length === 0
+      ) {
+        return [
+          {
+            code: 'clear_all_tags',
+            message: $t('browsers.bulk_edit_warn_clear_tags', {
+              count: targets.length,
+            }),
+            severity: 'warning',
+          },
+        ];
+      }
+      return [];
+    },
     formNames: ['tagsRaw', 'tagsMode'],
-    hasChange: (draft) => parseCommaList(draft.tagsRaw).length > 0,
+    hasChange: (draft) =>
+      parseCommaList(draft.tagsRaw).length > 0 || draft.tagsMode === 'replace',
     key: 'tags',
     requiresRestart: false,
     tier: 'safe',
@@ -235,7 +273,16 @@ export const BULK_FIELD_REGISTRY: readonly BulkFieldDescriptor[] = [
     buildSchemaFields: () => [
       {
         colSpan: 2,
-        component: 'Input',
+        component: 'TagsInput',
+        componentProps: {
+          emptyText: $t('browsers.field_startup_urls_empty'),
+          inlineSuggestions: true,
+          lowercase: false,
+          maxTags: 10,
+          searchPlaceholder: $t('browsers.field_startup_urls_search_ph'),
+          suggestions: STARTUP_URL_SUGGESTIONS,
+          valueType: 'csv',
+        },
         help: () => $t('browsers.field_startup_urls_help'),
         id: 'bulk-startup-urls',
         label: () => $t('browsers.detail_startup_urls'),

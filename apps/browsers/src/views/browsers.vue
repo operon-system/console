@@ -92,8 +92,14 @@ const BrowserSettingsSheet = defineAsyncComponent(
 const CliCommandDialog = defineAsyncComponent(
   () => import('../components/browsers/cli-command-dialog.vue'),
 );
+const CopySpecsDialog = defineAsyncComponent(
+  () => import('../components/browsers/copy-specs-dialog.vue'),
+);
 const CookiesDialog = defineAsyncComponent(
   () => import('../components/browsers/cookies-dialog.vue'),
+);
+const ProfileBundleImportDialog = defineAsyncComponent(
+  () => import('../components/browsers/profile-bundle-import-dialog.vue'),
 );
 const StealthAuditDialog = defineAsyncComponent(
   () => import('../components/browsers/stealth-audit-dialog.vue'),
@@ -188,7 +194,10 @@ const cookiesOpen = ref(false);
 const cookiesTarget = ref<BrowserProfileRecord | null>(null);
 const cliOpen = ref(false);
 const cliTargets = ref<BrowserProfileRecord[]>([]);
+const copySpecsOpen = ref(false);
+const copySpecsTargets = ref<BrowserProfileRecord[]>([]);
 const importOpen = ref(false);
+const importZipOpen = ref(false);
 const settingsOpen = ref(false);
 const deleteOpen = ref(false);
 const batchOpen = ref(false);
@@ -203,8 +212,10 @@ const mountedDialogs = reactive({
   bulkEdit: false,
   cli: false,
   cookies: false,
+  copySpecs: false,
   del: false,
   imp: false,
+  impZip: false,
   settings: false,
   stealth: false,
 });
@@ -215,18 +226,22 @@ watch(
     bulkEditOpen,
     cliOpen,
     cookiesOpen,
+    copySpecsOpen,
     deleteOpen,
     importOpen,
+    importZipOpen,
     settingsOpen,
     stealthOpen,
   ],
-  ([batch, bulkEdit, cli, cookies, del, imp, settings, stealth]) => {
+  ([batch, bulkEdit, cli, cookies, copySpecs, del, imp, impZip, settings, stealth]) => {
     if (batch) mountedDialogs.batch = true;
     if (bulkEdit) mountedDialogs.bulkEdit = true;
     if (cli) mountedDialogs.cli = true;
     if (cookies) mountedDialogs.cookies = true;
+    if (copySpecs) mountedDialogs.copySpecs = true;
     if (del) mountedDialogs.del = true;
     if (imp) mountedDialogs.imp = true;
+    if (impZip) mountedDialogs.impZip = true;
     if (settings) mountedDialogs.settings = true;
     if (stealth) mountedDialogs.stealth = true;
   },
@@ -384,6 +399,25 @@ function openCliModal(targets: BrowserProfileRecord[]) {
   cliOpen.value = true;
 }
 
+function openCopySpecsModal(targets: BrowserProfileRecord[]) {
+  copySpecsTargets.value = [...targets];
+  copySpecsOpen.value = true;
+}
+
+function handleBundleImported(
+  profileName: string,
+  importedCookies: number,
+  warnings: string[],
+) {
+  pushBellNotification(
+    warnings.length > 0 ? 'warning' : 'success',
+    $t('browsers.import_zip_done', {
+      cookies: importedCookies,
+      name: profileName,
+    }),
+  );
+}
+
 function handleBulkEditApplied() {
   clearSelectionFn?.();
   clearSelectionFn = null;
@@ -398,6 +432,7 @@ const browserActions = useBrowserActions({
   },
   onCliCommand: openCliModal,
   onCookies: openCookiesModal,
+  onCopySpecs: openCopySpecsModal,
   onDelete: (targets, clearSel) => {
     clearSelectionFn = clearSel ?? null;
     deleteTargets.value = [...targets];
@@ -576,6 +611,7 @@ async function handleRefreshActive() {
               @inspect-profile="openInspectSheet"
               @open-drivers="activePanel = 'drivers'"
               @open-import="importOpen = true"
+              @open-import-zip="importZipOpen = true"
             />
           </TabsContent>
 
@@ -654,6 +690,11 @@ async function handleRefreshActive() {
         @saved="handleFormSaved"
       />
       <BrowserImportCsvDialog v-if="mountedDialogs.imp" v-model:open="importOpen" />
+      <ProfileBundleImportDialog
+        v-if="mountedDialogs.impZip"
+        v-model:open="importZipOpen"
+        @imported="handleBundleImported"
+      />
       <BatchCreateDialog
         v-if="mountedDialogs.batch"
         v-model:open="batchOpen"
@@ -674,6 +715,11 @@ async function handleRefreshActive() {
         v-if="mountedDialogs.cli"
         v-model:open="cliOpen"
         :targets="cliTargets"
+      />
+      <CopySpecsDialog
+        v-if="mountedDialogs.copySpecs"
+        v-model:open="copySpecsOpen"
+        :targets="copySpecsTargets"
       />
       <BrowserDeleteDialog
         v-if="mountedDialogs.del"

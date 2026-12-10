@@ -17,6 +17,7 @@ import {
   createClientVxeFetcher,
   downloadCsv,
   EmptyState,
+  isInteractiveVxeCellTarget,
   OperonVxeFooterMetrics,
   OperonVxeGrid,
   OperonVxePagination,
@@ -291,17 +292,10 @@ async function requestClearAll() {
   }).catch(() => {});
 }
 
-function handleCellClick(
-  params: VxeTableDefines.CellClickEventParams<NotificationItem>,
+function handleCellDblclick(
+  params: VxeTableDefines.CellDblclickEventParams<NotificationItem>,
 ) {
-  if (
-    params.column?.type === 'checkbox' ||
-    params.column?.field === 'actions'
-  ) {
-    return;
-  }
-  const target = params.$event?.target as HTMLElement | null | undefined;
-  if (target?.closest('button, a, [role="button"], .vxe-cell--checkbox')) {
+  if (isInteractiveVxeCellTarget(params)) {
     return;
   }
   if (params.row.link) {
@@ -371,7 +365,7 @@ const unreadSelectedCount = computed<number>(
       class="min-h-0 flex-1"
       :maximized="maximized"
       :options="gridOptions"
-      @cell-click="handleCellClick"
+      @cell-dblclick="handleCellDblclick"
       @checkbox-change="onCheckboxChange"
       @scroll-boundary="onScrollBoundary"
       @sort-change="onSortChange"
@@ -459,12 +453,18 @@ const unreadSelectedCount = computed<number>(
       <template #title="{ row }">
         <div class="flex min-w-0 flex-col gap-0.5 py-0.5">
           <div class="flex items-center gap-1.5">
-            <span
-              class="text-foreground truncate text-sm"
+            <button
+              type="button"
+              class="text-foreground cursor-pointer truncate text-left text-sm hover:underline"
               :class="!row.isRead ? 'font-semibold' : 'font-medium'"
+              @click.stop="
+                row.link
+                  ? navigateToItem(row)
+                  : notificationStore.markRead(row.id)
+              "
             >
               {{ row.title }}
-            </span>
+            </button>
           </div>
           <span
             v-if="row.message"

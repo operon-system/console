@@ -47,8 +47,13 @@ const emit = defineEmits<{
 const open = defineModel<boolean>('open', { default: false });
 
 const kernel = useKernel();
-const { browsersStore, buildDriverVersionOptions, proxiesStore } =
-  useBrowserProfileResources(open);
+const {
+  browsersStore,
+  buildDriverVersionOptions,
+  groupOptions,
+  proxiesStore,
+  tagSuggestions,
+} = useBrowserProfileResources(open);
 
 const driverVersionOptions = computed(() =>
   buildDriverVersionOptions({ installedOnly: false }),
@@ -80,7 +85,9 @@ const visibleFieldSet = computed(() =>
 function buildTierFields(tier: 'locale_network' | 'safe'): SchemaFieldDef[] {
   const deps = {
     driverVersionOptions: driverVersionOptions.value,
+    groupOptions: groupOptions.value,
     proxyOptions: proxyOptions.value,
+    tagSuggestions: tagSuggestions.value,
     workspaceOptions: workspaceOptions.value,
   };
   const fields: SchemaFieldDef[] = [];

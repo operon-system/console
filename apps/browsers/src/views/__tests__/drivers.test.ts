@@ -131,11 +131,19 @@ describe('browsers drivers DataTable view', () => {
     const errorBadge = host.querySelector('[title="Network timeout"]');
     expect(errorBadge?.textContent).toContain('drivers_state_failed');
 
-    // Click installed LTS version cell (not checkbox column) to open SchemaSheet detail view
-    const versionCell = host.querySelector(
-      'tbody tr td:not(.col--checkbox)',
+    // Single-clicking the non-button cell selects the cell without opening the sheet;
+    // clicking the version button (or double-clicking the cell) opens detail.
+    const statusCell = host.querySelector(
+      'tbody tr td:nth-child(3)',
     ) as HTMLElement | null;
-    versionCell?.click();
+    statusCell?.click();
+    await nextTick();
+    expect(document.body.textContent).not.toContain('driver_uninstall_btn');
+
+    const versionBtn = host.querySelector(
+      'tbody tr td:not(.col--checkbox) button',
+    ) as HTMLButtonElement | null;
+    versionBtn?.click();
     await nextTick();
 
     expect(document.body.textContent).toContain('Golden LTS Chromium');

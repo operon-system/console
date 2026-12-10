@@ -11,6 +11,7 @@ import {
   downloadCsv,
   downloadJson,
   EmptyState,
+  isInteractiveVxeCellTarget,
   OperonVxeGrid,
   OperonVxePagination,
   OperonVxeToolbar,
@@ -612,15 +613,8 @@ function handleClearAllFilters() {
   clearAllFilters();
 }
 
-function handleCellClick(params: VxeTableDefines.CellClickEventParams<Task>) {
-  if (
-    params.column?.type === 'checkbox' ||
-    params.column?.field === 'actions'
-  ) {
-    return;
-  }
-  const target = params.$event?.target as HTMLElement | null | undefined;
-  if (target?.closest('button, a, [role="button"], .vxe-cell--checkbox')) {
+function handleCellDblclick(params: VxeTableDefines.CellDblclickEventParams<Task>) {
+  if (isInteractiveVxeCellTarget(params)) {
     return;
   }
   openInspectSheet(params.row);
@@ -645,7 +639,7 @@ function handleCellClick(params: VxeTableDefines.CellClickEventParams<Task>) {
       class="min-h-0 flex-1"
       :maximized="maximized"
       :options="gridOptions"
-      @cell-click="handleCellClick"
+      @cell-dblclick="handleCellDblclick"
       @checkbox-change="onCheckboxChange"
       @scroll-boundary="onScrollBoundary"
       @sort-change="onSortChange"
@@ -776,11 +770,13 @@ function handleCellClick(params: VxeTableDefines.CellClickEventParams<Task>) {
               )
             }}
           </Badge>
-          <span
-            class="text-foreground group-hover/row:text-primary max-w-[460px] truncate text-ui-label font-medium transition-colors 2xl:max-w-[680px]"
+          <button
+            type="button"
+            class="text-foreground hover:text-primary max-w-[460px] cursor-pointer truncate text-left text-ui-label font-medium transition-colors hover:underline 2xl:max-w-[680px]"
+            @click.stop="openInspectSheet(row)"
           >
             {{ row.title }}
-          </span>
+          </button>
         </div>
       </template>
 

@@ -14,8 +14,10 @@ import SchemaCopyableCode from './widgets/schema-copyable-code.vue';
 import SchemaOptionSelect from './widgets/schema-option-select.vue';
 import SchemaProgressStatus from './widgets/schema-progress-status.vue';
 import SchemaProgressSteps from './widgets/schema-progress-steps.vue';
+import SchemaCombobox from './widgets/schema-combobox.vue';
 import SchemaSwitchCard from './widgets/schema-switch-card.vue';
 import SchemaTagList from './widgets/schema-tag-list.vue';
+import SchemaTagsInput from './widgets/schema-tags-input.vue';
 import SchemaText from './widgets/schema-text.vue';
 import SchemaToggleGroup from './widgets/schema-toggle-group.vue';
 
@@ -43,8 +45,10 @@ function getBuiltinSchemaComponents(): Record<string, Component> {
       ProgressSteps: SchemaProgressSteps,
       Select: SchemaOptionSelect,
       Switch,
+      Combobox: SchemaCombobox,
       SwitchCard: SchemaSwitchCard,
       TagList: SchemaTagList,
+      TagsInput: SchemaTagsInput,
       Text: SchemaText,
       Textarea,
       ToggleGroup: SchemaToggleGroup,

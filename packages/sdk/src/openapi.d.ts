@@ -350,6 +350,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/browsers/import-zip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import a portable profile ZIP and re-encrypt cookies via local Chromium CDP */
+        post: operations["import_browser_bundle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/browsers/presets": {
         parameters: {
             query?: never;
@@ -399,7 +416,7 @@ export interface paths {
         post?: never;
         /**
          * Terminate all running browser processes
-         * @description Forcefully shuts down all managed browser processes, child workers, and zombie processes across all profiles.
+         * @description Gracefully closes managed browser sessions so cookies/storage flush cleanly, archives their directories, and sweeps any remaining zombie processes.
          */
         delete: operations["kill_all_browsers"];
         options?: never;
@@ -553,6 +570,23 @@ export interface paths {
         put?: never;
         /** Import JSON or Netscape cookies into a browser profile */
         post: operations["import_browser_cookies"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/browsers/{id}/export-zip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export portable profile bundle (.zip) with manifest, storage, and CDP plaintext cookies */
+        get: operations["export_browser_bundle"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1555,6 +1589,8 @@ export interface components {
             fingerprintConfig: components["schemas"]["FingerprintConfig"];
             /** @description Logical group/folder name */
             groupName?: string | null;
+            /** @description True if a Chromium Cookies SQLite file (or non-empty archive) exists on disk */
+            hasCookiesDb?: boolean | null;
             /** @description Unique browser profile identifier */
             id: string;
             /** @description Whether this profile is currently configured as the workspace default */
@@ -1585,6 +1621,8 @@ export interface components {
             startupFlags: string[];
             /** @description Initial URLs opened on profile launch */
             startupUrls: string[];
+            /** @description On-disk persistence mode (`dir`, `zip`, or `missing`) */
+            storageMode?: string | null;
             /** @description Number of open page tabs in the running Chromium session */
             tabCount?: number | null;
             /** @description Profile tags */
@@ -1595,6 +1633,8 @@ export interface components {
             updatedAt: string;
             /** @description Custom User-Agent header string */
             userAgent?: string | null;
+            /** @description Local Chromium `--user-data-dir` path for this profile */
+            userDataDir?: string | null;
             /** @description Owning workspace UUID identifier */
             workspaceId: string;
             /** @description Live CDP WebSocket URL while running */
@@ -2094,6 +2134,14 @@ export interface components {
             /** @default null */
             userAgent: string | null;
         };
+        ExportBundleResponse: {
+            cookieCount: number;
+            filename: string;
+            sha256: string;
+            sizeBytes: number;
+            storageIncluded: boolean;
+            zipBase64: string;
+        };
         ExportCookiesResponse: {
             browserId: string;
             content: string;
@@ -2211,6 +2259,18 @@ export interface components {
             status: string;
             /** @description Semantic version of the running daemon binary */
             version: string;
+        };
+        ImportBundleRequest: {
+            includeProxy?: boolean | null;
+            name?: string | null;
+            workspaceId?: string | null;
+            zipBase64: string;
+        };
+        ImportBundleResponse: {
+            browser: components["schemas"]["BrowserResponse"];
+            importedCookies: number;
+            success: boolean;
+            warnings: string[];
         };
         ImportCookiesRequest: {
             content?: string | null;
@@ -3704,6 +3764,30 @@ export interface operations {
             };
         };
     };
+    import_browser_bundle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportBundleRequest"];
+            };
+        };
+        responses: {
+            /** @description Imported portable browser profile */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportBundleResponse"];
+                };
+            };
+        };
+    };
     list_browser_presets: {
         parameters: {
             query?: never;
@@ -4296,6 +4380,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ImportCookiesResponse"];
+                };
+            };
+        };
+    };
+    export_browser_bundle: {
+        parameters: {
+            query?: {
+                /** @description Include unsealed proxy credentials in bundle manifest (default false) */
+                includeProxy?: boolean | null;
+            };
+            header?: never;
+            path: {
+                /** @description Browser profile ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Portable profile ZIP encoded in response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportBundleResponse"];
                 };
             };
         };

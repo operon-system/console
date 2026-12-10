@@ -19,6 +19,7 @@ import {
   confirm,
   createClientVxeFetcher,
   EmptyState,
+  isInteractiveVxeCellTarget,
   OperonVxeFooterMetrics,
   OperonVxeGrid,
   OperonVxePagination,
@@ -83,13 +84,10 @@ const clearingAll = ref(false);
 const gridRef = ref<null | OperonVxeGridExpose<WorkflowRunRecord>>(null);
 let ticker: null | ReturnType<typeof setInterval> = null;
 
-function handleRunCellClick(
-  params: VxeTableDefines.CellClickEventParams<WorkflowRunRecord>,
+function handleRunCellDblclick(
+  params: VxeTableDefines.CellDblclickEventParams<WorkflowRunRecord>,
 ) {
-  if (
-    params.column?.type === 'checkbox' ||
-    params.column?.field === 'actions'
-  ) {
+  if (isInteractiveVxeCellTarget(params)) {
     return;
   }
   openRun(params.row.runId);
@@ -735,7 +733,7 @@ onBeforeUnmount(() => {
       class="min-h-0 flex-1"
       :maximized="maximized"
       :options="gridOptions"
-      @cell-click="handleRunCellClick"
+      @cell-dblclick="handleRunCellDblclick"
       @checkbox-change="onCheckboxChange"
       @scroll-boundary="onScrollBoundary"
       @sort-change="onSortChange"
@@ -778,16 +776,26 @@ onBeforeUnmount(() => {
       </template>
 
       <template #runNumber="{ row: record }">
-        <div class="flex items-center gap-2 font-mono text-xs tabular-nums">
+        <button
+          type="button"
+          class="flex cursor-pointer items-center gap-2 font-mono text-xs tabular-nums hover:underline"
+          @click.stop="openRun(record.runId)"
+        >
           <RunStatusIcon :status="record.status" />
           <span class="font-medium">#{{ record.runNumber }}</span>
-        </div>
+        </button>
       </template>
 
       <template #runInfo="{ row: record }">
         <div class="flex flex-col gap-0.5 py-0.5">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="font-medium">{{ record.title }}</span>
+            <button
+              type="button"
+              class="cursor-pointer text-left font-medium hover:underline"
+              @click.stop="openRun(record.runId)"
+            >
+              {{ record.title }}
+            </button>
             <Badge
               v-if="record.errorCount > 0"
               variant="destructive"

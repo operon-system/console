@@ -6,7 +6,10 @@ import {
   defineSchemaSheet,
   getResourceSchema,
   registerResourceSchema,
+  resolveSchemaComponent,
+  SchemaCombobox,
   SchemaSheet,
+  SchemaTagsInput,
 } from '../index';
 
 describe('schemaSheet & SchemaRegistry', () => {
@@ -631,6 +634,116 @@ describe('schemaSheet & SchemaRegistry', () => {
     expect(document.body.querySelector('[role="dialog"]')).toBeNull();
     expect(document.body.querySelectorAll('[role="tab"]')).toHaveLength(0);
     expect(host.querySelector('form')).not.toBeNull();
+
+    app.unmount();
+    host.remove();
+  });
+
+  it('registers Combobox and TagsInput built-in widgets and supports chips/csv editing', async () => {
+    expect(resolveSchemaComponent('Combobox')).toBeDefined();
+    expect(resolveSchemaComponent('TagsInput')).toBeDefined();
+
+    const groupVal = ref('marketing');
+    const tagsCsv = ref('vip, sea');
+
+    const host = document.createElement('div');
+    document.body.append(host);
+    const app = createApp({
+      render: () =>
+        h('div', [
+          h(SchemaCombobox, {
+            modelValue: groupVal.value,
+            'onUpdate:modelValue': (v: string) => {
+              groupVal.value = v;
+            },
+            options: [
+              { badge: '4', label: 'default', value: 'default' },
+              { badge: '2', label: 'marketing', value: 'marketing' },
+            ],
+            testId: 'combo-test',
+          }),
+          h(SchemaTagsInput, {
+            modelValue: tagsCsv.value,
+            'onUpdate:modelValue': (v: string | string[]) => {
+              tagsCsv.value = Array.isArray(v) ? v.join(', ') : v;
+            },
+            suggestions: [{ badge: '3', label: 'checkout', value: 'checkout' }],
+            testId: 'tags-test',
+            valueType: 'csv',
+          }),
+        ]),
+    });
+    app.mount(host);
+    await nextTick();
+
+    const comboBtn = host.querySelector<HTMLButtonElement>(
+      '[data-testid="combo-test"]',
+    );
+    expect(comboBtn?.textContent).toContain('marketing');
+
+    const tagsHost = host.querySelector('[data-testid="tags-test"]');
+    const tagInput = tagsHost?.querySelector('input');
+    expect(tagsHost?.textContent).toContain('vip');
+    expect(tagsHost?.textContent).toContain('sea');
+
+    if (tagInput) {
+      tagInput.value = 'Checkout';
+      tagInput.dispatchEvent(new Event('input'));
+      tagInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+      await nextTick();
+    }
+    expect(tagsCsv.value).toBe('vip, sea, checkout');
+
+    const removeVip = tagsHost?.querySelector<HTMLButtonElement>(
+      'button[aria-label="Remove vip"]',
+    );
+    removeVip?.click();
+    await nextTick();
+    expect(tagsCsv.value).toBe('sea, checkout');
+
+    const urlHost = document.createElement('div');
+    document.body.append(urlHost);
+    const urlsCsv = ref('');
+    const urlApp = createApp({
+      render: () =>
+        h(SchemaTagsInput, {
+          inlineSuggestions: true,
+          lowercase: false,
+          modelValue: urlsCsv.value,
+          'onUpdate:modelValue': (v: string | string[]) => {
+            urlsCsv.value = Array.isArray(v) ? v.join(', ') : v;
+          },
+          suggestions: [
+            { label: 'Google', value: 'https://google.com' },
+            { label: 'Facebook', value: 'https://facebook.com' },
+          ],
+          testId: 'url-tags-test',
+          valueType: 'csv',
+        }),
+    });
+    urlApp.mount(urlHost);
+    await nextTick();
+
+    const quickGoogle = [...urlHost.querySelectorAll('button')].find((b) =>
+      b.textContent?.includes('Google'),
+    );
+    quickGoogle?.click();
+    await nextTick();
+    expect(urlsCsv.value).toBe('https://google.com');
+
+    const urlInput = urlHost.querySelector('input');
+    if (urlInput) {
+      urlInput.value = 'https://example.com/PathCase';
+      urlInput.dispatchEvent(new Event('input'));
+      urlInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+      await nextTick();
+    }
+    expect(urlsCsv.value).toBe(
+      'https://google.com, https://example.com/PathCase',
+    );
+
+    urlApp.unmount();
+    urlHost.remove();
 
     app.unmount();
     host.remove();

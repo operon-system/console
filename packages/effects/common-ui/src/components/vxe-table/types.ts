@@ -5,6 +5,8 @@ import type {
   VxeTableDefines,
 } from 'vxe-table';
 
+import type { VxeSelectedCell } from './use-vxe-cell-selection';
+
 export type VxeOperonLocale = 'en-US' | 'vi-VN';
 
 export type VxeTableDensity = 'comfortable' | 'compact' | 'normal';
@@ -45,7 +47,9 @@ export interface SetupOperonVxeOptions {
 export interface OperonVxeGridExpose<
   TData extends Record<string, any> = Record<string, any>,
 > {
+  clearSelectedCell: () => void;
   getGrid: () => null | VxeGridInstance<TData>;
+  getSelectedCell: () => null | VxeSelectedCell;
 }
 
 export type {

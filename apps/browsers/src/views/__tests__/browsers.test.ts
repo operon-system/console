@@ -19,9 +19,12 @@ import {
 import StealthAuditDialog from '../../components/browsers/stealth-audit-dialog.vue';
 import {
   buildPoolProxyMap,
+  collectWorkspaceGroupAndTagStats,
   createBrowserFacetExtractors,
   createBrowserFilterFields,
   createBrowsersGridOptions,
+  createBrowserToggleColumns,
+  DEFAULT_BROWSER_COLUMN_VISIBILITY,
   extractProxyFacets,
   formatActivityDisplay,
   isProfileProxied,
@@ -353,6 +356,12 @@ describe('browsers view with shared DataTable', () => {
       'isDefault',
       'lang',
       'timezone',
+      'runtimeVersion',
+      'osVersion',
+      'screenResolution',
+      'webrtcMode',
+      'noiseLevel',
+      'brand',
     ]);
 
     expect(
@@ -392,6 +401,20 @@ describe('browsers view with shared DataTable', () => {
       pageSize: 10,
     });
     expect(byScheme.items.map((p) => p.id)).toEqual(['prf_1']);
+
+    const taxonomy = collectWorkspaceGroupAndTagStats([
+      { ...richProfiles[0]!, groupName: 'Marketing', tags: ['VIP', 'sea'] },
+      { ...richProfiles[1]!, groupName: 'marketing', tags: ['vip', 'checkout'] },
+    ] as any);
+    expect(taxonomy.groupOptions.map((g) => g.value)).toEqual([
+      'default',
+      'Marketing',
+    ]);
+    expect(taxonomy.tagSuggestions.map((t) => `${t.value}:${t.badge}`)).toEqual([
+      'vip:2',
+      'checkout:1',
+      'sea:1',
+    ]);
 
     const byRecent = await fetcher({
       filters: { lastActivityAt: ['24h'] },
@@ -538,7 +561,29 @@ describe('browsers view with shared DataTable', () => {
 
     setVal('#batch-count', '10');
     setVal('#batch-prefix', 'Shopee');
-    setVal('#batch-group', 'marketing');
+
+    const groupBtn =
+      document.body.querySelector<HTMLButtonElement>('#batch-group');
+    expect(groupBtn).not.toBeNull();
+    groupBtn?.click();
+    await nextTick();
+    await nextTick();
+    const cmdInput = document.body.querySelector<HTMLInputElement>(
+      '[data-slot="command-input"]',
+    );
+    expect(cmdInput).not.toBeNull();
+    if (cmdInput) {
+      cmdInput.value = 'marketing';
+      cmdInput.dispatchEvent(new Event('input', { bubbles: true }));
+      await nextTick();
+      await nextTick();
+    }
+    const createGroupItem = [
+      ...document.body.querySelectorAll<HTMLElement>('[data-slot="command-item"]'),
+    ].find((el) => el.textContent?.includes('marketing'));
+    expect(createGroupItem).toBeDefined();
+    createGroupItem?.click();
+
     setVal('#batch-tags', 'q4, vn');
     setVal('#batch-extensions', 'ext_a, ext_b');
     setVal('#batch-startup-urls', 'https://www.google.com, https://example.com');
@@ -1231,6 +1276,13 @@ describe('browsers view with shared DataTable', () => {
         loading: false,
       }).virtualYConfig,
     ).toEqual({ enabled: true, gt: 20 });
+
+    const toggleCols = createBrowserToggleColumns();
+    expect(toggleCols.length).toBe(34);
+    expect(toggleCols.map((c) => c.field)).toContain('seed');
+    expect(toggleCols.map((c) => c.field)).toContain('startupUrls');
+    expect(DEFAULT_BROWSER_COLUMN_VISIBILITY.seed).toBe(false);
+    expect(DEFAULT_BROWSER_COLUMN_VISIBILITY.startupUrls).toBe(false);
 
     app.unmount();
   });

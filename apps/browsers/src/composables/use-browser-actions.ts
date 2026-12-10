@@ -8,6 +8,8 @@ import type {
 import { downloadCsv, useAsyncAction } from '@operon/common-ui';
 import { useKernel } from '@operon/kernel';
 
+import { downloadFileFromBlobPart } from '@operon-core/shared/utils';
+
 import { $t } from '../locales';
 import { useBrowsersStore } from '../stores/browsers';
 import { useProxiesStore } from '../stores/proxies';
@@ -33,6 +35,7 @@ export interface UseBrowserActionsHooks {
   ) => void;
   onCliCommand?: (targets: BrowserProfileRecord[]) => void;
   onCookies?: (profile: BrowserProfileRecord) => void;
+  onCopySpecs?: (targets: BrowserProfileRecord[]) => void;
   onDelete?: (
     targets: BrowserProfileRecord[],
     clearSelection?: () => void,
@@ -310,9 +313,33 @@ export function useBrowserActions(hooks: UseBrowserActionsHooks = {}) {
     );
   }
 
+  async function exportBundle(profile: BrowserProfileRecord, includeProxy = false) {
+    await runWithToast(async () => {
+      const res = await store.exportBundle(profile.id, includeProxy);
+      const binary = atob(res.zipBase64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.codePointAt(i) ?? 0;
+      }
+      downloadFileFromBlobPart({
+        fileName: res.filename,
+        source: new Blob([bytes], { type: 'application/zip' }),
+      });
+      return $t('browsers.export_zip_done', {
+        cookies: res.cookieCount,
+        name: profile.name,
+      });
+    });
+  }
+
   function requestCliCommand(targets: BrowserProfileRecord[]) {
     if (targets.length === 0) return;
     hooks.onCliCommand?.(targets);
+  }
+
+  function requestCopySpecs(targets: BrowserProfileRecord[]) {
+    if (targets.length === 0) return;
+    hooks.onCopySpecs?.(targets);
   }
 
   function requestCookies(profile: BrowserProfileRecord) {
@@ -412,6 +439,7 @@ export function useBrowserActions(hooks: UseBrowserActionsHooks = {}) {
     batchStop,
     duplicate,
     duplicateBatch,
+    exportBundle,
     exportCsv,
     inspectStealth,
     inspectStealthBatch,
@@ -421,6 +449,7 @@ export function useBrowserActions(hooks: UseBrowserActionsHooks = {}) {
     requestBulkEdit,
     requestCliCommand,
     requestCookies,
+    requestCopySpecs,
     requestDelete,
     requestEdit,
     runWithToast,
