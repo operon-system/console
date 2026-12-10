@@ -46,10 +46,36 @@ export function formatProxyDisplay(raw?: null | string): string {
   return value.replace(/:\/\/[^/@]+@/, '://***@');
 }
 
+export type PoolProxyLookup =
+  | readonly PoolProxyRecord[]
+  | ReadonlyMap<string, PoolProxyRecord>;
+
+/** Indexes pool proxies by id for O(1) lookups across table cells and filters. */
+export function buildPoolProxyMap(
+  poolProxies: readonly PoolProxyRecord[],
+): Map<string, PoolProxyRecord> {
+  const map = new Map<string, PoolProxyRecord>();
+  for (const item of poolProxies) {
+    map.set(item.id, item);
+  }
+  return map;
+}
+
+function findPoolProxy(
+  poolProxies: PoolProxyLookup,
+  proxyId: string,
+): PoolProxyRecord | undefined {
+  return poolProxies instanceof Map
+    ? poolProxies.get(proxyId)
+    : (poolProxies as readonly PoolProxyRecord[]).find(
+        (item) => item.id === proxyId,
+      );
+}
+
 /** Resolves the display label for either an inline proxy URI or a proxy pool entry. */
 export function resolveProfileProxyLabel(
   profile: { proxy?: null | string; proxyId?: null | string },
-  poolProxies: readonly PoolProxyRecord[] = [],
+  poolProxies: PoolProxyLookup = [],
 ): string {
   const inline = formatProxyDisplay(profile.proxy);
   if (inline) {
@@ -59,7 +85,7 @@ export function resolveProfileProxyLabel(
   if (!proxyId) {
     return '';
   }
-  const pooled = poolProxies.find((item) => item.id === proxyId);
+  const pooled = findPoolProxy(poolProxies, proxyId);
   if (pooled) {
     return (
       formatProxyDisplay(pooled.displayUri) ||
@@ -220,15 +246,16 @@ export function extractLastActiveBucket(
 
 export function extractProxyFacets(
   profile: BrowserProfileRecord,
-  poolProxies: readonly PoolProxyRecord[] = [],
+  poolProxies: PoolProxyLookup = [],
 ): string[] {
   let raw = profile.proxy?.trim();
   if (!raw && profile.proxyId?.trim()) {
-    const pooled = poolProxies.find((item) => item.id === profile.proxyId?.trim());
+    const proxyId = profile.proxyId.trim();
+    const pooled = findPoolProxy(poolProxies, proxyId);
     raw =
       pooled?.displayUri?.trim() ||
       (pooled ? `${pooled.protocol}://${pooled.host}:${pooled.port}` : '') ||
-      profile.proxyId.trim();
+      proxyId;
   }
   if (!raw) return ['direct'];
   const match = /^([a-z0-9]+):\/\//i.exec(raw);
@@ -239,7 +266,7 @@ export function extractProxyFacets(
 }
 
 export function createBrowserFacetExtractors(
-  getPoolProxies?: () => readonly PoolProxyRecord[],
+  getPoolProxies?: () => PoolProxyLookup,
 ): Record<string, (row: BrowserProfileRecord) => string | string[] | undefined> {
   return {
     activity: (b) => extractBrowserActivityBucket(b),
@@ -279,7 +306,7 @@ function buildUniqueFilterOptions(
 
 export function createBrowserFilterFields(
   profiles: readonly BrowserProfileRecord[] = [],
-  poolProxies: readonly PoolProxyRecord[] = [],
+  poolProxies: PoolProxyLookup = [],
 ): TableFilterField[] {
   const detectedSchemes = new Set<string>();
   const activePorts: string[] = [];
@@ -655,6 +682,10 @@ export function createBrowsersGridOptions(ctx: {
     size: VXE_DENSITY_SIZE_MAP[ctx.density],
     sortConfig: {
       remote: true,
+    },
+    virtualYConfig: {
+      enabled: true,
+      gt: 20,
     },
   };
 }

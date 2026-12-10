@@ -21,7 +21,11 @@ import {
   useOperonVxeTable,
   useVxeContextMenu,
 } from '..';
-import { setActionMenuIcons, useActionMenuIcons } from '../../table-actions';
+import {
+  setActionMenuIcons,
+  TableRowActions,
+  useActionMenuIcons,
+} from '../../table-actions';
 
 function firstVNode(nodes: unknown): undefined | VNode {
   const first = Array.isArray(nodes) ? nodes[0] : nodes;
@@ -229,9 +233,11 @@ describe('operon vxe-table shadcn-vue adapter', () => {
 
     expect(wrapper.find('.operon-vxe-grid').exists()).toBe(true);
     expect(wrapper.find('.operon-vxe-grid--surface').exists()).toBe(true);
+    expect(wrapper.find('thead').exists()).toBe(true);
     expect(wrapper.find('[data-testid="vxe-grid-loading"]').exists()).toBe(
-      true,
+      false,
     );
+    expect(wrapper.find('tbody')?.text()).toContain('Node 1');
     expect(wrapper.find('[data-testid="vxe-toolbar-refresh"]').text()).toBe('');
     expect(wrapper.find('[data-testid="vxe-toolbar-export"]').text()).toBe('');
     expect(wrapper.find('[data-testid="vxe-toolbar-maximize"]').text()).toBe(
@@ -1291,7 +1297,7 @@ describe('operon vxe-table shadcn-vue adapter', () => {
     const bodyRows = wrapper.findAll('tr.vxe-body--row');
     expect(bodyRows.length).toBeGreaterThanOrEqual(3);
 
-    // 1. Right-click selected row-1 -> opens bulk context menu with header + clear-selection
+    // 1. Right-click selected row-1 -> keeps row-1 single action at root and nests bulk actions under "2 selected" submenu
     const selectedCell = bodyRows[0]?.find('td');
     selectedCell?.element.dispatchEvent(
       new MouseEvent('contextmenu', {
@@ -1305,9 +1311,25 @@ describe('operon vxe-table shadcn-vue adapter', () => {
     await nextTick();
 
     expect(
-      document.body.querySelector('[data-testid="vxe-context-menu-header"]')
+      document.body.querySelector('[data-testid="vxe-context-menu-header"]'),
+    ).toBeNull();
+    expect(
+      document.body.querySelector('[data-testid="vxe-context-action-edit"]')
         ?.textContent,
-    ).toContain('2 selected');
+    ).toContain('Edit Alpha');
+    expect(
+      document.body.querySelector('[data-testid="vxe-context-action-bulk-run"]'),
+    ).toBeNull();
+
+    const bulkTrigger = document.body.querySelector<HTMLElement>(
+      '[data-testid="vxe-context-action-bulk-selection"]',
+    );
+    expect(bulkTrigger?.textContent).toContain('2 selected');
+    bulkTrigger?.click();
+    await flushPromises();
+    await nextTick();
+    expect(bulkTrigger?.dataset.state).toBe('open');
+
     const bulkRunItem = document.body.querySelector<HTMLElement>(
       '[data-testid="vxe-context-action-bulk-run"]',
     );
@@ -1316,7 +1338,7 @@ describe('operon vxe-table shadcn-vue adapter', () => {
     await flushPromises();
     expect(onBulkRun).toHaveBeenCalledWith(['row-1', 'row-2']);
 
-    // 2. Right-click unselected row-3 -> shows row-3 single actions without selection header
+    // 2. Right-click unselected row-3 -> shows row-3 single actions at root with bulk selection submenu still isolated
     const unselectedCell = bodyRows[2]?.find('td');
     unselectedCell?.element.dispatchEvent(
       new MouseEvent('contextmenu', {
@@ -1329,9 +1351,6 @@ describe('operon vxe-table shadcn-vue adapter', () => {
     await flushPromises();
     await nextTick();
 
-    expect(
-      document.body.querySelector('[data-testid="vxe-context-menu-header"]'),
-    ).toBeNull();
     const editItem = document.body.querySelector<HTMLElement>(
       '[data-testid="vxe-context-action-edit"]',
     );
@@ -1340,7 +1359,7 @@ describe('operon vxe-table shadcn-vue adapter', () => {
     await flushPromises();
     expect(onSingleEdit).toHaveBeenCalledWith('row-3');
 
-    // 3. Re-open on selected row-2 and click Clear selection -> clears selectedRows
+    // 3. Re-open on selected row-2, open bulk submenu, and click Clear selection -> clears selectedRows
     bodyRows[1]?.find('td').element.dispatchEvent(
       new MouseEvent('contextmenu', {
         bubbles: true,
@@ -1349,6 +1368,13 @@ describe('operon vxe-table shadcn-vue adapter', () => {
         clientY: 130,
       }),
     );
+    await flushPromises();
+    await nextTick();
+
+    const bulkTriggerAgain = document.body.querySelector<HTMLElement>(
+      '[data-testid="vxe-context-action-bulk-selection"]',
+    );
+    bulkTriggerAgain?.click();
     await flushPromises();
     await nextTick();
 
@@ -1451,9 +1477,13 @@ describe('operon vxe-table shadcn-vue adapter', () => {
     expect(
       wrapper.find('[data-testid="vxe-grid-empty"]').exists(),
     ).toBe(true);
-    expect(wrapper.find('.operon-vxe-grid--surface').classes()).not.toContain(
+    expect(wrapper.find('thead').exists()).toBe(true);
+    expect(wrapper.find('.operon-vxe-grid--surface').classes()).toContain(
       'flex-1',
     );
+    expect(
+      wrapper.find('.operon-vxe-grid--surface [data-testid="vxe-grid-footer"]').exists(),
+    ).toBe(true);
     expect(
       wrapper.find('[data-testid="custom-status-footer"]').text(),
     ).toBe('0/0|false');
@@ -1498,6 +1528,80 @@ describe('operon vxe-table shadcn-vue adapter', () => {
     expect(
       wrapper.find('[data-testid="metric-footer-running"]').classes(),
     ).toContain('bg-primary/15');
+
+    wrapper.unmount();
+  });
+
+  it('keeps gridOptions.columns referentially identical across data updates and silent refreshes', async () => {
+    const sourceRows = ref([
+      { id: '1', name: 'Node 1' },
+      { id: '2', name: 'Node 2' },
+    ]);
+    let tableState!: ReturnType<typeof useOperonVxeTable<{ id: string; name: string }>>;
+
+    const Host = defineComponent({
+      setup() {
+        const gridRef = ref<null | OperonVxeGridExpose<{ id: string; name: string }>>(null);
+        tableState = useOperonVxeTable({
+          columns: [
+            { field: 'name', title: 'Name' },
+            { field: 'id', title: 'ID' },
+          ],
+          createGridOptions: (ctx) => ({
+            columns: [{ field: 'name', title: 'Name' }],
+            data: ctx.data,
+          }),
+          fetchPage: createClientVxeFetcher({
+            getSource: () => sourceRows.value,
+          }),
+          gridRef,
+          storageKey: 'test-stable-columns',
+        });
+        return () => h('div', String(tableState.loadedCount.value));
+      },
+    });
+
+    const wrapper = mount(Host);
+    await flushPromises();
+    await nextTick();
+
+    const initialColumnsRef = tableState.gridOptions.value.columns;
+    sourceRows.value = [...sourceRows.value, { id: '3', name: 'Node 3' }];
+    await tableState.silentRefresh();
+    await flushPromises();
+    await nextTick();
+
+    expect(tableState.gridOptions.value.columns).toBe(initialColumnsRef);
+    expect(tableState.loadedCount.value).toBe(3);
+
+    wrapper.unmount();
+  });
+
+  it('defers resolveGroups execution in TableRowActions until menu trigger opens', async () => {
+    const onSelect = vi.fn();
+    const resolveGroups = vi.fn(() => [
+      {
+        id: 'primary',
+        items: [{ id: 'edit', label: 'Edit Profile', onSelect }],
+      },
+    ]);
+
+    const wrapper = mount(TableRowActions, {
+      props: {
+        resolveGroups,
+      },
+    });
+    await nextTick();
+
+    expect(resolveGroups).not.toHaveBeenCalled();
+
+    const trigger = wrapper.find('button[aria-haspopup="menu"]');
+    expect(trigger.exists()).toBe(true);
+    await trigger.trigger('click');
+    await nextTick();
+    await flushPromises();
+
+    expect(resolveGroups).toHaveBeenCalledTimes(1);
 
     wrapper.unmount();
   });

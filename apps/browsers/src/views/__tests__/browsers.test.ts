@@ -17,8 +17,10 @@ import {
   createBrowserSingleActionGroups,
 } from '../../components/browsers/browser-actions';
 import {
+  buildPoolProxyMap,
   createBrowserFacetExtractors,
   createBrowserFilterFields,
+  createBrowsersGridOptions,
   extractProxyFacets,
   formatActivityDisplay,
   isProfileProxied,
@@ -1103,6 +1105,136 @@ describe('browsers view with shared DataTable', () => {
       app.unmount();
       host.remove();
     } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('preserves store.items reference on no-op SSE patches and supports Map proxy lookup', async () => {
+    const pinia = createPinia();
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const host = document.createElement('div');
+    const app = createApp({ render: () => h('div') });
+    app.use(pinia);
+    app.use(VueQueryPlugin, { queryClient });
+    app.mount(host);
+
+    mockFetch.mockResolvedValue([sampleBrowsers[0], sampleBrowsers[1]]);
+    const store = useBrowsersStore(pinia);
+    await store.fetchBrowsers();
+
+    const initialItemsRef = store.items;
+    expect(store.stats).toEqual({
+      direct: 1,
+      proxied: 1,
+      running: 1,
+      total: 2,
+    });
+
+    store.patchRunningStateFromSse({ id: 'prf_1', type: 'browser_stopped' });
+    expect(store.items).toBe(initialItemsRef);
+
+    store.patchRunningStateFromSse({ id: 'nonexistent', type: 'browser_running' });
+    expect(store.items).toBe(initialItemsRef);
+
+    store.patchRunningStateFromSse({ id: 'prf_1', type: 'browser_running' });
+    expect(store.items).not.toBe(initialItemsRef);
+    expect(store.stats.running).toBe(2);
+
+    const proxyMap = buildPoolProxyMap([
+      {
+        createdAt: '2026-01-01T00:00:00Z',
+        displayUri: 'socks5://10.0.0.5:1080',
+        hasPassword: false,
+        host: '10.0.0.5',
+        id: 'px_fast',
+        isActive: true,
+        name: 'Fast Proxy',
+        port: 1080,
+        protocol: 'socks5',
+        status: 'ok',
+        tags: [],
+        updatedAt: '2026-01-01T00:00:00Z',
+        workspaceId: 'local-default',
+      },
+    ]);
+    expect(
+      resolveProfileProxyLabel(
+        { proxy: null, proxyId: 'px_fast' },
+        proxyMap,
+      ),
+    ).toBe('socks5://10.0.0.5:1080');
+    expect(
+      createBrowsersGridOptions({
+        data: [],
+        density: 'compact',
+        loading: false,
+      }).virtualYConfig,
+    ).toEqual({ enabled: true, gt: 20 });
+
+    app.unmount();
+  });
+
+  it('pauses activity polling when document is hidden', async () => {
+    vi.useFakeTimers();
+    const originalVisibility = Object.getOwnPropertyDescriptor(
+      document,
+      'visibilityState',
+    );
+    try {
+      let browserFetches = 0;
+      mockFetch.mockImplementation(async (endpoint?: string) => {
+        if (
+          endpoint === '/api/v1/browsers' ||
+          endpoint?.startsWith('/api/v1/browsers?')
+        ) {
+          browserFetches += 1;
+          return [sampleBrowsers[1]];
+        }
+        if (endpoint?.startsWith('/api/v1/drivers')) {
+          return { activeVersion: '148', releases: [], schemas: {} };
+        }
+        return [];
+      });
+
+      const host = document.createElement('div');
+      document.body.append(host);
+      const queryClient = new QueryClient({
+        defaultOptions: { queries: { retry: false } },
+      });
+      const app = createApp({ render: () => h(BrowsersView) });
+      setupOperonVxeTable(app);
+      app.use(createPinia());
+      app.use(VueQueryPlugin, { queryClient });
+      app.mount(host);
+
+      for (let idx = 0; idx < 6; idx += 1) {
+        await Promise.resolve();
+      }
+      await vi.advanceTimersByTimeAsync(50);
+      await nextTick();
+      const fetchesAfterMount = browserFetches;
+
+      Object.defineProperty(document, 'visibilityState', {
+        configurable: true,
+        value: 'hidden',
+      });
+      document.dispatchEvent(new Event('visibilitychange'));
+      await vi.advanceTimersByTimeAsync(20_000);
+      expect(browserFetches).toBe(fetchesAfterMount);
+
+      app.unmount();
+      host.remove();
+    } finally {
+      if (originalVisibility) {
+        Object.defineProperty(document, 'visibilityState', originalVisibility);
+      } else {
+        Object.defineProperty(document, 'visibilityState', {
+          configurable: true,
+          value: 'visible',
+        });
+      }
       vi.useRealTimers();
     }
   });

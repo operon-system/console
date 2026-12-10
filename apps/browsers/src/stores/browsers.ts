@@ -97,34 +97,41 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
       : null;
   });
 
+  const mutatingSet = computed(() => new Set(mutatingIds.value));
+  const queuedSet = computed(() => new Set(queuedIds.value));
+
   const stats = computed(() => {
-    const total = items.value.length;
-    const running = items.value.filter((b) => b.isRunning).length;
-    const proxied = items.value.filter((b) => isProfileProxied(b)).length;
+    const list = items.value;
+    let running = 0;
+    let proxied = 0;
+    for (const item of list) {
+      if (item.isRunning) running += 1;
+      if (isProfileProxied(item)) proxied += 1;
+    }
     return {
-      direct: total - proxied,
+      direct: list.length - proxied,
       proxied,
       running,
-      total,
+      total: list.length,
     };
   });
 
   function setMutating(id: string, active: boolean) {
     if (active) {
-      if (!mutatingIds.value.includes(id)) {
+      if (!mutatingSet.value.has(id)) {
         mutatingIds.value = [...mutatingIds.value, id];
       }
-    } else {
+    } else if (mutatingSet.value.has(id)) {
       mutatingIds.value = mutatingIds.value.filter((item) => item !== id);
     }
   }
 
   function isMutating(id: string): boolean {
-    return mutatingIds.value.includes(id);
+    return mutatingSet.value.has(id);
   }
 
   function isQueued(id: string): boolean {
-    return queuedIds.value.includes(id);
+    return queuedSet.value.has(id);
   }
 
   function cancelLaunchQueue() {
@@ -606,16 +613,29 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     if (data.type === 'browser_stopped' && data.all) {
       queryClient.setQueryData<BrowserProfileRecord[]>(
         browsersQueryKey.value,
-        (prev) =>
-          (prev ?? []).map((b) => ({
+        (prev) => {
+          if (
+            !prev ||
+            !prev.some(
+              (b) =>
+                b.isRunning ||
+                b.debuggingPort !== null ||
+                b.pid !== null ||
+                b.wsUrl !== null,
+            )
+          ) {
+            return prev;
+          }
+          return prev.map((b) => ({
             ...b,
             debuggingPort: null,
             isRunning: false,
             pid: null,
             wsUrl: null,
-          })),
+          }));
+        },
       );
-      if (detailTarget.value) {
+      if (detailTarget.value?.isRunning) {
         detailTarget.value = {
           ...detailTarget.value,
           debuggingPort: null,
@@ -648,8 +668,30 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
 
     queryClient.setQueryData<BrowserProfileRecord[]>(
       browsersQueryKey.value,
-      (prev) =>
-        (prev ?? []).map((b) => (b.id === targetId ? { ...b, ...patch } : b)),
+      (prev) => {
+        if (!prev) return prev;
+        const idx = prev.findIndex((b) => b.id === targetId);
+        if (idx === -1) return prev;
+        const existing = prev[idx];
+        if (!existing) return prev;
+        const nextPid = 'pid' in patch ? patch.pid : existing.pid;
+        const nextPort =
+          'debuggingPort' in patch
+            ? patch.debuggingPort
+            : existing.debuggingPort;
+        const nextWs = 'wsUrl' in patch ? patch.wsUrl : existing.wsUrl;
+        if (
+          existing.isRunning === patch.isRunning &&
+          (existing.pid ?? null) === (nextPid ?? null) &&
+          (existing.debuggingPort ?? null) === (nextPort ?? null) &&
+          (existing.wsUrl ?? null) === (nextWs ?? null)
+        ) {
+          return prev;
+        }
+        const copy = [...prev];
+        copy[idx] = { ...existing, ...patch };
+        return copy;
+      },
     );
     if (detailTarget.value?.id === targetId) {
       detailTarget.value = { ...detailTarget.value, ...patch };

@@ -45,6 +45,7 @@ import {
 import BrowsersTableMetrics from './browsers-table-metrics.vue';
 import BrowsersTableRowActions from './browsers-table-row-actions.vue';
 import {
+  buildPoolProxyMap,
   createBrowserFacetExtractors,
   createBrowserFilterFields,
   createBrowsersGridOptions,
@@ -87,19 +88,20 @@ const runningCdpCount = computed(
 );
 
 const gridRef = ref<null | OperonVxeGridExpose<BrowserProfileRecord>>(null);
+const poolProxyMap = computed(() => buildPoolProxyMap(proxiesStore.items));
 const filterFields = computed(() =>
-  createBrowserFilterFields(store.items, proxiesStore.items),
+  createBrowserFilterFields(store.items, poolProxyMap.value),
 );
 const toggleColumns = computed(() => createBrowserToggleColumns());
 
 const fetchPage = createClientVxeFetcher<BrowserProfileRecord>({
-  facetExtractors: createBrowserFacetExtractors(() => proxiesStore.items),
+  facetExtractors: createBrowserFacetExtractors(() => poolProxyMap.value),
   getSource: () => store.items,
   matchesKeyword: (b, q) =>
     b.name.toLowerCase().includes(q) ||
     b.id.toLowerCase().includes(q) ||
     (b.groupName || '').toLowerCase().includes(q) ||
-    resolveProfileProxyLabel(b, proxiesStore.items).toLowerCase().includes(q) ||
+    resolveProfileProxyLabel(b, poolProxyMap.value).toLowerCase().includes(q) ||
     (b.activeUrl || '').toLowerCase().includes(q) ||
     (b.activeTitle || '').toLowerCase().includes(q) ||
     (b.debuggingPort ? String(b.debuggingPort) : '').includes(q) ||
@@ -120,7 +122,7 @@ const fetchPage = createClientVxeFetcher<BrowserProfileRecord>({
     pid: (b) => b.pid ?? 0,
     platform: (b) =>
       (b.fingerprintConfig?.osPlatform || 'windows').toLowerCase(),
-    proxy: (b) => resolveProfileProxyLabel(b, proxiesStore.items),
+    proxy: (b) => resolveProfileProxyLabel(b, poolProxyMap.value),
     status: (b) => (b.isRunning ? 'running' : 'stopped'),
     tags: (b) => b.tags.join(', '),
     timezone: (b) => b.timezone || '',
@@ -193,12 +195,56 @@ const mergedGridOptions = computed(() => ({
   loading: store.loading && !store.initialLoading,
 }));
 
+let refreshQueued = false;
+
 watch(
   () => store.items,
   () => {
-    void silentRefresh();
+    if (refreshQueued) {
+      return;
+    }
+    refreshQueued = true;
+    queueMicrotask(() => {
+      refreshQueued = false;
+      void silentRefresh();
+    });
   },
 );
+
+const activityDisplayCache = new WeakMap<
+  BrowserProfileRecord,
+  ReturnType<typeof formatActivityDisplay>
+>();
+const timestampFormatCache = new Map<string, string>();
+
+function getRowActivityDisplay(profile: BrowserProfileRecord) {
+  let cached = activityDisplayCache.get(profile);
+  if (!cached) {
+    cached = formatActivityDisplay(profile);
+    activityDisplayCache.set(profile, cached);
+  }
+  return cached;
+}
+
+function formatRowTimestamp(raw?: null | string): string {
+  const key = raw?.trim();
+  if (!key) {
+    return '';
+  }
+  let cached = timestampFormatCache.get(key);
+  if (cached === undefined) {
+    cached = formatBrowserTimestamp(key);
+    if (timestampFormatCache.size >= 500) {
+      timestampFormatCache.clear();
+    }
+    timestampFormatCache.set(key, cached);
+  }
+  return cached;
+}
+
+function getRowProxyLabel(profile: BrowserProfileRecord): string {
+  return resolveProfileProxyLabel(profile, poolProxyMap.value);
+}
 
 function handleCellClick(
   params: VxeTableDefines.CellClickEventParams<BrowserProfileRecord>,
@@ -386,7 +432,7 @@ async function handleCancelDriverLaunch(version: string) {
 
       <template #status="{ row: profile }">
         <div
-          v-if="store.getLaunchDriverProgress(profile)"
+          v-if="profile.isRunning ? null : store.getLaunchDriverProgress(profile)"
           class="flex items-center gap-1.5"
         >
           <Badge variant="outline" class="font-mono text-[11px]">
@@ -428,22 +474,22 @@ async function handleCancelDriverLaunch(version: string) {
       <template #activity="{ row: profile }">
         <div
           v-if="profile.isRunning"
-          :title="formatActivityDisplay(profile).title"
+          :title="getRowActivityDisplay(profile).title"
           class="flex min-w-0 items-center gap-1.5"
         >
           <Globe class="text-primary size-3.5 shrink-0" />
           <span class="text-foreground truncate text-ui-label">
-            {{ formatActivityDisplay(profile).label }}
+            {{ getRowActivityDisplay(profile).label }}
           </span>
         </div>
         <div
-          v-else-if="formatActivityDisplay(profile).label"
-          :title="formatActivityDisplay(profile).title"
+          v-else-if="getRowActivityDisplay(profile).label"
+          :title="getRowActivityDisplay(profile).title"
           class="flex min-w-0 items-center gap-1.5"
         >
           <History class="text-muted-foreground size-3.5 shrink-0" />
           <span class="text-muted-foreground truncate text-ui-label">
-            {{ formatActivityDisplay(profile).label }}
+            {{ getRowActivityDisplay(profile).label }}
           </span>
         </div>
         <span v-else class="text-muted-foreground">—</span>
@@ -452,10 +498,10 @@ async function handleCancelDriverLaunch(version: string) {
       <template #lastActivityAt="{ row: profile }">
         <span
           v-if="profile.lastActivityAt"
-          :title="formatBrowserTimestamp(profile.lastActivityAt)"
+          :title="formatRowTimestamp(profile.lastActivityAt)"
           class="text-ui-caption text-muted-foreground block truncate tabular-nums"
         >
-          {{ formatBrowserTimestamp(profile.lastActivityAt) }}
+          {{ formatRowTimestamp(profile.lastActivityAt) }}
         </span>
         <span v-else class="text-muted-foreground">—</span>
       </template>
@@ -467,11 +513,11 @@ async function handleCancelDriverLaunch(version: string) {
           data-testid="proxy-cell-skeleton"
         />
         <span
-          v-else-if="resolveProfileProxyLabel(profile, proxiesStore.items)"
-          :title="resolveProfileProxyLabel(profile, proxiesStore.items)"
+          v-else-if="getRowProxyLabel(profile)"
+          :title="getRowProxyLabel(profile)"
           class="text-ui-caption text-foreground block truncate font-mono"
         >
-          {{ resolveProfileProxyLabel(profile, proxiesStore.items) }}
+          {{ getRowProxyLabel(profile) }}
         </span>
         <span v-else class="text-muted-foreground">
           {{ $t('browsers.direct_badge') }}

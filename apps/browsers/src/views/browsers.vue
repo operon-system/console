@@ -237,11 +237,25 @@ const deleteTargets = ref<BrowserProfileRecord[]>([]);
 const launchFailureBanner = ref<DriverFailureBannerPayload | null>(null);
 let clearSelectionFn: (() => void) | null = null;
 
+const isDocumentVisible = ref(
+  typeof document === 'undefined'
+    ? true
+    : document.visibilityState !== 'hidden',
+);
+
+function handleVisibilityChange() {
+  isDocumentVisible.value = document.visibilityState !== 'hidden';
+}
+
 const runningProfiles = computed(() =>
-  store.items.filter((item) => item.isRunning),
+  secondarySidebar.isOpen.value
+    ? store.items.filter((item) => item.isRunning)
+    : [],
 );
 const scopedLiveEvents = computed(() =>
-  eventsStore.filterScopedEvents(store.scopeMode, store.activeWorkspaceId),
+  secondarySidebar.isOpen.value
+    ? eventsStore.filterScopedEvents(store.scopeMode, store.activeWorkspaceId)
+    : [],
 );
 
 let activityPollTimer: null | ReturnType<typeof setInterval> = null;
@@ -254,11 +268,13 @@ function syncActivityPolling() {
   if (
     activePanel.value === 'profiles' &&
     daemon.isHealthy.value &&
-    runningProfiles.value.length > 0
+    store.stats.running > 0 &&
+    isDocumentVisible.value
   ) {
+    const intervalMs = eventsStore.sseStatus === 'open' ? 15_000 : 4000;
     activityPollTimer = setInterval(() => {
       void store.fetchBrowsers(true).catch(() => {});
-    }, 4000);
+    }, intervalMs);
   }
 }
 
@@ -266,13 +282,18 @@ watch(
   [
     activePanel,
     () => daemon.isHealthy.value,
-    () => runningProfiles.value.length,
+    () => store.stats.running > 0,
+    isDocumentVisible,
+    () => eventsStore.sseStatus,
   ],
   syncActivityPolling,
   { immediate: true },
 );
 
 onMounted(() => {
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+  }
   if (getQueryPanel() === 'live') {
     secondarySidebar.open();
   }
@@ -286,6 +307,9 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  if (typeof document !== 'undefined') {
+    document.removeEventListener('visibilitychange', handleVisibilityChange);
+  }
   if (activityPollTimer) {
     clearInterval(activityPollTimer);
     activityPollTimer = null;
@@ -589,7 +613,7 @@ async function handleRefreshActive() {
       >
         <SseMissionPanel
           :events="scopedLiveEvents"
-          :is-mutating="(id) => store.isMutating(id)"
+          :is-mutating="store.isMutating"
           :last-event-at="eventsStore.lastEventAt"
           :running-profiles="runningProfiles"
           :sse-status="eventsStore.sseStatus"

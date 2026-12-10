@@ -3,7 +3,7 @@ import type { ButtonVariants } from '@operon-core/shadcn-ui';
 
 import type { TableRowActionGroup } from './types';
 
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 
 import {
   Button,
@@ -22,8 +22,9 @@ const props = withDefaults(
   defineProps<{
     align?: 'center' | 'end' | 'start';
     contentClass?: string;
-    groups: TableRowActionGroup[];
+    groups?: TableRowActionGroup[];
     justify?: 'end' | 'start';
+    resolveGroups?: () => TableRowActionGroup[];
     side?: 'bottom' | 'left' | 'right' | 'top';
     testIdPrefix?: string;
     triggerClass?: string;
@@ -35,7 +36,9 @@ const props = withDefaults(
   {
     align: 'end',
     contentClass: 'min-w-44 w-max max-w-64',
+    groups: undefined,
     justify: 'start',
+    resolveGroups: undefined,
     side: undefined,
     testIdPrefix: 'row-action',
     triggerClass: undefined,
@@ -46,7 +49,22 @@ const props = withDefaults(
   },
 );
 
-const visibleGroups = computed(() => filterVisibleActionGroups(props.groups));
+const menuOpen = ref(false);
+
+const staticVisibleGroups = computed(() =>
+  props.groups ? filterVisibleActionGroups(props.groups) : [],
+);
+
+const hasTrigger = computed(
+  () => Boolean(props.resolveGroups) || staticVisibleGroups.value.length > 0,
+);
+
+const visibleGroups = computed(() => {
+  if (props.resolveGroups) {
+    return menuOpen.value ? filterVisibleActionGroups(props.resolveGroups()) : [];
+  }
+  return staticVisibleGroups.value;
+});
 </script>
 
 <template>
@@ -61,7 +79,7 @@ const visibleGroups = computed(() => filterVisibleActionGroups(props.groups));
   >
     <slot name="leading"></slot>
 
-    <DropdownMenu v-if="visibleGroups.length > 0">
+    <DropdownMenu v-if="hasTrigger" v-model:open="menuOpen">
       <DropdownMenuTrigger as-child>
         <Button
           type="button"
@@ -77,7 +95,12 @@ const visibleGroups = computed(() => filterVisibleActionGroups(props.groups));
           </slot>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent :align="align" :side="side" :class="contentClass">
+      <DropdownMenuContent
+        v-if="visibleGroups.length > 0 || !resolveGroups"
+        :align="align"
+        :side="side"
+        :class="contentClass"
+      >
         <ActionMenuItems
           :groups="visibleGroups"
           :test-id-prefix="testIdPrefix"

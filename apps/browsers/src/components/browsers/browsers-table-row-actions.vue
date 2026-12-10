@@ -2,8 +2,6 @@
 import type { BrowserProfileRecord } from '../../api/browsers';
 import type { BrowserActionsExecutor } from '../../composables/use-browser-actions';
 
-import { computed } from 'vue';
-
 import { TableRowActions } from '@operon/common-ui';
 
 import { createBrowserSingleActionGroups } from './browser-actions';
@@ -15,16 +13,16 @@ const props = defineProps<{
   profile: BrowserProfileRecord;
 }>();
 
-const actionGroups = computed(() =>
-  createBrowserSingleActionGroups(props.profile, props.actions, {
+function resolveActionGroups() {
+  return createBrowserSingleActionGroups(props.profile, props.actions, {
     mutating: props.mutating,
     surface: 'row',
-  }),
-);
+  });
+}
 </script>
 
 <template>
-  <TableRowActions :groups="actionGroups" justify="end">
+  <TableRowActions :resolve-groups="resolveActionGroups" justify="end">
     <template #leading>
       <ProfileRunButton
         :actions="actions"

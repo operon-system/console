@@ -15,7 +15,7 @@ import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
 
 import { $t } from '@operon/locales';
 
-import { X } from '@lucide/vue';
+import { ListChecks, X } from '@lucide/vue';
 
 import { filterVisibleActionGroups } from '../table-actions';
 import { getNextFacetFilterValues } from '../table-filter';
@@ -230,39 +230,46 @@ export function useOperonVxeTable<
   const dirtyCount = computed(() => dirtyRowKeys.value.size);
   const selectedCount = computed(() => selectedRows.value.length);
 
-  function hasSelectedBulkContext(row: TRow): boolean {
+  function buildBulkSelectionGroup(): null | TableRowActionGroup {
     if (selectedRows.value.length === 0 || !options.bulkActions) {
-      return false;
+      return null;
     }
-    const targetKey = getRowKey(row);
-    if (
-      !selectedRows.value.some((selected) => getRowKey(selected) === targetKey)
-    ) {
-      return false;
+    const visibleBulkGroups = filterVisibleActionGroups(bulkActions.value);
+    if (visibleBulkGroups.length === 0) {
+      return null;
     }
-    return filterVisibleActionGroups(bulkActions.value).length > 0;
+    return {
+      id: 'context-selection-bulk',
+      items: [
+        {
+          childGroups: [
+            ...visibleBulkGroups,
+            {
+              id: 'context-selection-clear',
+              items: [
+                {
+                  icon: X,
+                  id: 'clear-selection',
+                  label: $t('common.clearSelection'),
+                  onSelect: () => void clearSelection(),
+                },
+              ],
+            },
+          ],
+          icon: ListChecks,
+          id: 'bulk-selection',
+          label: $t('common.table.selectedCount', {
+            count: selectedRows.value.length,
+          }),
+        },
+      ],
+    };
   }
 
   const contextMenu = useVxeContextMenu<TRow>({
     enabled: savedState?.contextMenu ?? options.defaultContextMenu ?? true,
     resolveActions: (row) => {
-      if (hasSelectedBulkContext(row)) {
-        return [
-          ...bulkActions.value,
-          {
-            id: 'context-selection',
-            items: [
-              {
-                icon: X,
-                id: 'clear-selection',
-                label: $t('common.clearSelection'),
-                onSelect: () => void clearSelection(),
-              },
-            ],
-          },
-        ];
-      }
-      return options.resolveRowActions
+      const rowGroups = options.resolveRowActions
         ? options.resolveRowActions({
             isRowDirty,
             onDeleteRow: (target) => void handleDeleteRow(target),
@@ -271,11 +278,9 @@ export function useOperonVxeTable<
             row,
           })
         : [];
+      const selectionGroup = buildBulkSelectionGroup();
+      return selectionGroup ? [selectionGroup, ...rowGroups] : rowGroups;
     },
-    resolveHeaderLabel: (row) =>
-      hasSelectedBulkContext(row)
-        ? $t('common.table.selectedCount', { count: selectedRows.value.length })
-        : undefined,
   });
 
   watch(
@@ -429,9 +434,11 @@ export function useOperonVxeTable<
         if (seq !== fetchSeq) {
           return;
         }
-        await applyPersistedColumnState();
-        if (seq !== fetchSeq) {
-          return;
+        if (!silent) {
+          await applyPersistedColumnState();
+          if (seq !== fetchSeq) {
+            return;
+          }
         }
         if (silent) {
           const retainedKeys = new Set(
@@ -953,9 +960,11 @@ export function useOperonVxeTable<
     return result;
   }
 
-  const gridOptions = computed(() => {
+  const EMPTY_DATA = [] as TRow[];
+
+  const gridStructure = computed(() => {
     const baseOptions = options.createGridOptions({
-      data: rows.value,
+      data: EMPTY_DATA,
       density: density.value,
       isRowDirty,
       loading: loading.value || saving.value,
@@ -978,8 +987,9 @@ export function useOperonVxeTable<
           } as NonNullable<VxeGridProps<TRow>['columns']>[number],
           ...baseColumns,
         ];
-    const projectedOptions: VxeGridProps<TRow> = {
-      ...baseOptions,
+    const hasMenu = Boolean(options.resolveRowActions || options.bulkActions);
+    return {
+      baseOptions,
       checkboxConfig: {
         highlight: true,
         isShiftKey: true,
@@ -987,14 +997,24 @@ export function useOperonVxeTable<
         ...baseOptions.checkboxConfig,
       },
       columns: projectGridColumns(columnsWithCheckbox),
+      menuConfig: hasMenu
+        ? (baseOptions.menuConfig ?? contextMenu.menuConfig.value)
+        : undefined,
     };
-    if (!options.resolveRowActions && !options.bulkActions) {
-      return projectedOptions;
+  });
+
+  const gridOptions = computed(() => {
+    const struct = gridStructure.value;
+    const next: VxeGridProps<TRow> = {
+      ...struct.baseOptions,
+      checkboxConfig: struct.checkboxConfig,
+      columns: struct.columns,
+      data: rows.value,
+    };
+    if (struct.menuConfig) {
+      next.menuConfig = struct.menuConfig;
     }
-    return {
-      ...projectedOptions,
-      menuConfig: projectedOptions.menuConfig ?? contextMenu.menuConfig.value,
-    };
+    return next;
   });
 
   const bulkActions = computed<TableRowActionGroup[]>(() => {
