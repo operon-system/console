@@ -194,6 +194,17 @@ function toggleDarkTheme() {
                   <MenubarShortcut>{{ mod }}+Alt+B</MenubarShortcut>
                 </MenubarCheckboxItem>
                 <MenubarCheckboxItem
+                  :model-value="workbench.contextKeys.value.panelVisible"
+                  @update:model-value="workbench.togglePanel()"
+                >
+                  {{ $t('page.app.menu_panel') }}
+                  <MenubarShortcut>{{ mod }}+J</MenubarShortcut>
+                </MenubarCheckboxItem>
+                <MenubarItem @select="workbench.openPanel('terminal')">
+                  {{ $t('page.app.menu_terminal') }}
+                  <MenubarShortcut>{{ mod }}+`</MenubarShortcut>
+                </MenubarItem>
+                <MenubarCheckboxItem
                   :model-value="workbench.contextKeys.value.sidebarCollapsed"
                   @update:model-value="handleToggleCollapseSidebar()"
                 >

@@ -1,6 +1,7 @@
 import type { InjectionKey } from 'vue';
 
 import type {
+  PanelTabId,
   SidebarMode,
   WorkbenchContextKeys,
   WorkbenchService,
@@ -20,6 +21,10 @@ const MAX_SIDEBAR_WIDTH = 360;
 const DEFAULT_AUXILIARY_WIDTH = 280;
 const MIN_AUXILIARY_WIDTH = 200;
 const MAX_AUXILIARY_WIDTH = 440;
+
+const DEFAULT_PANEL_HEIGHT = 260;
+const MIN_PANEL_HEIGHT = 140;
+const MAX_PANEL_HEIGHT = 640;
 
 function clampBetween(value: number, min: number, max: number): number {
   return Math.round(Math.min(max, Math.max(min, value)));
@@ -56,6 +61,20 @@ export function createWorkbenchService(
   );
   const mobileAuxiliaryOpen = ref<boolean>(false);
 
+  const panelOpen = ref<boolean>(options.initialPanelVisible ?? false);
+  const panelHeight = ref<number>(
+    clampBetween(
+      options.initialPanelHeight ?? DEFAULT_PANEL_HEIGHT,
+      MIN_PANEL_HEIGHT,
+      MAX_PANEL_HEIGHT,
+    ),
+  );
+  const panelMaximized = ref<boolean>(false);
+  const activePanelTab = ref<PanelTabId>(
+    options.initialActivePanelTab ?? 'terminal',
+  );
+  const mobilePanelOpen = ref<boolean>(false);
+
   const statusBarVisible = ref<boolean>(
     options.initialStatusBarVisible ?? true,
   );
@@ -65,6 +84,7 @@ export function createWorkbenchService(
   const isMobile = computed(() => toValue(options.isMobile) ?? false);
   const hasSidebar = computed(() => toValue(options.hasSidebar) ?? true);
   const hasAuxiliary = computed(() => toValue(options.hasAuxiliary) ?? true);
+  const hasPanel = computed(() => toValue(options.hasPanel) ?? true);
   const commandCenterVisible = computed(
     () => toValue(options.commandCenterVisible) ?? true,
   );
@@ -76,6 +96,7 @@ export function createWorkbenchService(
     const mobile = isMobile.value;
     const sidebarEnabled = hasSidebar.value;
     const auxiliaryEnabled = hasAuxiliary.value;
+    const panelEnabled = hasPanel.value;
     const zen = inZenMode.value;
 
     const sidebarVisible = mobile
@@ -89,16 +110,24 @@ export function createWorkbenchService(
       ? auxiliaryEnabled && mobileAuxiliaryOpen.value
       : auxiliaryEnabled && !zen && auxiliaryOpen.value;
 
+    const panelVisible = mobile
+      ? panelEnabled && mobilePanelOpen.value
+      : panelEnabled && !zen && panelOpen.value;
+
     return {
       auxiliaryVisible,
       canToggleAuxiliary: auxiliaryEnabled,
+      canTogglePanel: panelEnabled,
       canToggleSidebar: sidebarEnabled,
       commandCenterVisible: commandCenterVisible.value && !zen,
       hasAuxiliary: auxiliaryEnabled,
+      hasPanel: panelEnabled,
       hasSidebar: sidebarEnabled,
       inZenMode: zen,
       isDesktop: isDesktop.value,
       isMobile: mobile,
+      panelMaximized: panelVisible && !mobile && panelMaximized.value,
+      panelVisible,
       sidebarCollapsed,
       sidebarVisible,
       statusBarVisible: statusBarVisible.value && !zen,
@@ -156,6 +185,53 @@ export function createWorkbenchService(
     );
   }
 
+  function togglePanel() {
+    if (!hasPanel.value) {
+      return;
+    }
+    if (isMobile.value) {
+      mobilePanelOpen.value = !mobilePanelOpen.value;
+      return;
+    }
+    panelOpen.value = !panelOpen.value;
+  }
+
+  function openPanel(tabId?: PanelTabId) {
+    if (!hasPanel.value) {
+      return;
+    }
+    if (tabId) {
+      activePanelTab.value = tabId;
+    }
+    if (isMobile.value) {
+      mobilePanelOpen.value = true;
+      return;
+    }
+    panelOpen.value = true;
+  }
+
+  function setActivePanelTab(tabId: PanelTabId) {
+    activePanelTab.value = tabId;
+  }
+
+  function setPanelHeight(height: number) {
+    panelHeight.value = clampBetween(
+      height,
+      MIN_PANEL_HEIGHT,
+      MAX_PANEL_HEIGHT,
+    );
+  }
+
+  function togglePanelMaximize() {
+    if (!hasPanel.value) {
+      return;
+    }
+    if (!panelOpen.value && !isMobile.value) {
+      panelOpen.value = true;
+    }
+    panelMaximized.value = !panelMaximized.value;
+  }
+
   function toggleStatusBar() {
     statusBarVisible.value = !statusBarVisible.value;
   }
@@ -165,19 +241,29 @@ export function createWorkbenchService(
   }
 
   return {
+    activePanelTab,
     auxiliaryOpen,
     auxiliaryWidth,
     contextKeys,
     inZenMode,
     mobileAuxiliaryOpen,
     mobileDrawerOpen,
+    mobilePanelOpen,
+    openPanel,
+    panelHeight,
+    panelMaximized,
+    panelOpen,
+    setActivePanelTab,
     setAuxiliaryWidth,
+    setPanelHeight,
     setSidebarMode,
     setSidebarWidth,
     sidebarMode,
     sidebarWidth,
     statusBarVisible,
     toggleAuxiliary,
+    togglePanel,
+    togglePanelMaximize,
     toggleSidebar,
     toggleStatusBar,
     toggleZenMode,

@@ -3,11 +3,12 @@ import type { GhostSashStartOptions } from '../types';
 import { ref } from 'vue';
 
 /**
- * Tracks horizontal drag resizing with a GPU-composited ghost sash and commits width on release.
+ * Tracks horizontal or vertical drag resizing with a GPU-composited ghost sash and commits size on release.
  */
 export function useGhostSash() {
   const isDragging = ref(false);
   const ghostOffsetX = ref(0);
+  const ghostOffsetY = ref(0);
   const isSnapClose = ref(false);
   let cleanup: (() => void) | null = null;
 
@@ -20,55 +21,64 @@ export function useGhostSash() {
     endDrag();
 
     const {
+      axis = options.side === 'bottom' ? 'vertical' : 'horizontal',
       collapseThreshold = 120,
-      initialWidth,
-      maxWidth,
-      minWidth,
       onCommit,
       onSnapClose,
-      side = 'left',
+      side = axis === 'vertical' ? 'bottom' : 'left',
     } = options;
 
-    const direction = side === 'right' ? -1 : 1;
-    const startX = event.clientX;
-    let rawWidth = initialWidth;
+    const initialSize = options.initialSize ?? options.initialWidth ?? 240;
+    const minSize = options.minSize ?? options.minWidth ?? 140;
+    const maxSize = options.maxSize ?? options.maxWidth ?? 640;
+
+    const isVertical = axis === 'vertical';
+    const direction = side === 'right' || side === 'bottom' ? -1 : 1;
+    const startCoord = isVertical ? event.clientY : event.clientX;
+    let rawSize = initialSize;
     const prevCursor = document.body.style.cursor;
     const prevUserSelect = document.body.style.userSelect;
 
     isDragging.value = true;
     ghostOffsetX.value = 0;
+    ghostOffsetY.value = 0;
     isSnapClose.value = false;
     document.documentElement.dataset.workbenchResizing = 'true';
-    document.body.style.cursor = 'col-resize';
+    document.body.style.cursor = isVertical ? 'row-resize' : 'col-resize';
     document.body.style.userSelect = 'none';
 
-    const clampWidth = (value: number) =>
-      Math.round(Math.min(maxWidth, Math.max(minWidth, value)));
+    const clampSize = (value: number) =>
+      Math.round(Math.min(maxSize, Math.max(minSize, value)));
 
     const onMove = (moveEvent: MouseEvent) => {
-      rawWidth = initialWidth + (moveEvent.clientX - startX) * direction;
-      if (rawWidth < collapseThreshold) {
+      const currentCoord = isVertical ? moveEvent.clientY : moveEvent.clientX;
+      rawSize = initialSize + (currentCoord - startCoord) * direction;
+
+      let offset = 0;
+      if (rawSize < collapseThreshold) {
         isSnapClose.value = true;
-        const offset = Math.max(
-          -initialWidth,
-          Math.round(rawWidth - initialWidth),
-        );
-        ghostOffsetX.value = offset * direction;
-        return;
+        offset = Math.max(-initialSize, Math.round(rawSize - initialSize)) * direction;
+      } else {
+        isSnapClose.value = false;
+        offset = (clampSize(rawSize) - initialSize) * direction;
       }
-      isSnapClose.value = false;
-      ghostOffsetX.value = (clampWidth(rawWidth) - initialWidth) * direction;
+
+      if (isVertical) {
+        ghostOffsetY.value = offset;
+      } else {
+        ghostOffsetX.value = offset;
+      }
     };
 
     const onUp = () => {
-      const shouldSnapClose = rawWidth < collapseThreshold;
-      const committedWidth = clampWidth(rawWidth);
+      const shouldSnapClose = rawSize < collapseThreshold;
+      const committedSize = clampSize(rawSize);
       endDrag();
       if (shouldSnapClose && onSnapClose) {
         onSnapClose();
         return;
       }
-      onCommit(committedWidth);
+      onCommit(committedSize);
     };
 
     window.addEventListener('mousemove', onMove);
@@ -82,6 +92,7 @@ export function useGhostSash() {
       document.body.style.userSelect = prevUserSelect;
       isDragging.value = false;
       ghostOffsetX.value = 0;
+      ghostOffsetY.value = 0;
       isSnapClose.value = false;
       cleanup = null;
     };
@@ -90,6 +101,7 @@ export function useGhostSash() {
   return {
     endDrag,
     ghostOffsetX,
+    ghostOffsetY,
     isDragging,
     isSnapClose,
     startDrag,

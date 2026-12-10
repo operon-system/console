@@ -20,6 +20,7 @@ interface Props {
   commandCenterVisible?: boolean;
   enableKeyboardShortcut?: boolean;
   hasAuxiliary?: boolean;
+  hasPanel?: boolean;
   hasSidebar?: boolean;
   isDesktop?: boolean;
   isMobile?: boolean;
@@ -41,6 +42,7 @@ const props = withDefaults(defineProps<Props>(), {
   commandCenterVisible: true,
   enableKeyboardShortcut: true,
   hasAuxiliary: true,
+  hasPanel: true,
   hasSidebar: true,
   isDesktop: false,
   isMobile: false,
@@ -60,6 +62,7 @@ const workbench: WorkbenchService =
   provideWorkbenchService({
     commandCenterVisible: () => props.commandCenterVisible,
     hasAuxiliary: () => props.hasAuxiliary,
+    hasPanel: () => props.hasPanel,
     hasSidebar: () => props.hasSidebar,
     isDesktop: () => props.isDesktop,
     isMobile: () => props.isMobile,
@@ -130,6 +133,9 @@ const cssVars = computed(() => {
     '--workbench-auxiliary-width': ctx.auxiliaryVisible
       ? `${workbench.auxiliaryWidth.value}px`
       : '0px',
+    '--workbench-panel-height': ctx.panelVisible
+      ? `${workbench.panelHeight.value}px`
+      : '0px',
     '--workbench-sidebar-width': sidebarWidthVar,
     '--workbench-statusbar-height': ctx.statusBarVisible
       ? `${props.statusbarHeight}px`
@@ -152,7 +158,40 @@ function handleKeydown(event: KeyboardEvent) {
   if (!props.enableKeyboardShortcut) {
     return;
   }
+
+  // Ctrl+` (Cmd+` on macOS) toggles the bottom panel on the Terminal tab even inside terminal inputs.
+  if (
+    (event.ctrlKey || event.metaKey) &&
+    !event.shiftKey &&
+    !event.altKey &&
+    (event.code === 'Backquote' || event.key === '`') &&
+    workbench.contextKeys.value.canTogglePanel
+  ) {
+    event.preventDefault();
+    if (
+      workbench.contextKeys.value.panelVisible &&
+      workbench.activePanelTab.value === 'terminal'
+    ) {
+      workbench.togglePanel();
+    } else {
+      workbench.openPanel('terminal');
+    }
+    return;
+  }
+
   if (isEditableTarget(event.target)) {
+    return;
+  }
+
+  if (
+    (event.ctrlKey || event.metaKey) &&
+    !event.shiftKey &&
+    !event.altKey &&
+    (event.key.toLowerCase() === 'j' || event.code === 'KeyJ') &&
+    workbench.contextKeys.value.canTogglePanel
+  ) {
+    event.preventDefault();
+    workbench.togglePanel();
     return;
   }
 
@@ -237,7 +276,15 @@ onUnmounted(() => {
           "
         >
           <slot name="sidebar"></slot>
-          <slot name="editor"></slot>
+          <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+            <div
+              v-show="!workbench.contextKeys.value.panelMaximized"
+              class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
+            >
+              <slot name="editor"></slot>
+            </div>
+            <slot name="panel"></slot>
+          </div>
         </SidebarProvider>
         <slot name="auxiliary"></slot>
       </div>

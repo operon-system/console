@@ -13,6 +13,7 @@ import {
   PopoverTrigger,
   Spinner,
 } from '@operon-core/shadcn-ui';
+import { useOptionalWorkbenchService } from '@operon-core/vscode-layout';
 
 import { Activity, ChevronRight, RefreshCw, Terminal } from '@lucide/vue';
 
@@ -31,6 +32,7 @@ const props = withDefaults(
 );
 
 const open = ref(false);
+const workbench = useOptionalWorkbenchService();
 const backgroundTasks = useBackgroundTasks({ autoStart: false });
 const {
   checkAll,
@@ -113,6 +115,10 @@ const tooltipTitle = computed(() => {
 
 function handleOpenTasksDrawer() {
   open.value = false;
+  if (workbench?.contextKeys.value.canTogglePanel) {
+    workbench.openPanel('tasks');
+    return;
+  }
   backgroundTasks.openDrawer();
 }
 </script>

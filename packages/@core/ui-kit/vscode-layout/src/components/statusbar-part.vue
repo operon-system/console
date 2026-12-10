@@ -23,16 +23,20 @@ defineOptions({
 
 const workbench = useOptionalWorkbenchService();
 
-const fallbackContext = computed(() => ({
+const fallbackContext = computed<import('../types').WorkbenchContextKeys>(() => ({
   auxiliaryVisible: false,
   canToggleAuxiliary: true,
+  canTogglePanel: true,
   canToggleSidebar: true,
   commandCenterVisible: true,
   hasAuxiliary: true,
+  hasPanel: true,
   hasSidebar: true,
   inZenMode: false,
   isDesktop: false,
   isMobile: false,
+  panelMaximized: false,
+  panelVisible: false,
   sidebarCollapsed: false,
   sidebarVisible: true,
   statusBarVisible: true,

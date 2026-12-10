@@ -1,5 +1,6 @@
 export { default as AuxiliaryBarPart } from './components/auxiliary-bar-part.vue';
 export { default as EditorAreaPart } from './components/editor-area-part.vue';
+export { default as PanelPart } from './components/panel-part.vue';
 export { default as SidebarPart } from './components/sidebar-part.vue';
 export { default as StatusBarPart } from './components/statusbar-part.vue';
 export { default as TitleBarPart } from './components/titlebar-part.vue';
@@ -20,6 +21,7 @@ export {
 export type {
   Disposer,
   GhostSashStartOptions,
+  PanelTabId,
   SidebarMode,
   StatusBarAlignment,
   StatusBarItem,

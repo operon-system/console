@@ -25,6 +25,7 @@ import { Button, OperonBackTop, Spinner } from '@operon-core/shadcn-ui';
 import {
   AuxiliaryBarPart,
   EditorAreaPart,
+  PanelPart,
   provideWorkbenchService,
   SidebarPart,
   StatusBarPart,
@@ -38,6 +39,7 @@ import { isTauriEnvironment } from '#/adapter/desktop';
 import BackgroundTasksSheet from '#/components/common/background-tasks-sheet.vue';
 import DaemonAuthDialog from '#/components/common/daemon-auth-dialog.vue';
 import ShellToolDialogs from '#/components/common/shell-tool-dialogs.vue';
+import WorkbenchPanel from '#/components/common/workbench-panel.vue';
 import { useAppUpdater } from '#/composables/use-app-updater';
 import WindowControls from '#/layouts/widgets/window-controls.vue';
 import { $t } from '#/locales';
@@ -192,6 +194,7 @@ async function handleInstallUpdate() {
     <template #titlebar>
       <TitleBarPart
         :auxiliary-toggle-label="$t('page.app.toggle_sidebar_right')"
+        :panel-toggle-label="$t('page.app.toggle_panel')"
         :sidebar-toggle-label="$t('page.app.toggle_sidebar_left')"
       >
         <template #left-brand>
@@ -264,6 +267,12 @@ async function handleInstallUpdate() {
       <EditorAreaPart>
         <RouterView />
       </EditorAreaPart>
+    </template>
+
+    <template #panel>
+      <PanelPart>
+        <WorkbenchPanel />
+      </PanelPart>
     </template>
 
     <template #auxiliary>

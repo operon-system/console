@@ -13,6 +13,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import AuxiliaryBarPart from '../components/auxiliary-bar-part.vue';
 import EditorAreaPart from '../components/editor-area-part.vue';
+import PanelPart from '../components/panel-part.vue';
 import SidebarPart from '../components/sidebar-part.vue';
 import StatusBarPart from '../components/statusbar-part.vue';
 import TitleBarPart from '../components/titlebar-part.vue';
@@ -57,6 +58,10 @@ function mountWorkbench(options: MountShellOptions = {}) {
             h(EditorAreaPart, null, {
               default: () => h('div', { id: 'test-editor' }, 'editor-body'),
               tabbar: () => h('div', { id: 'test-tabbar' }, 'tabs'),
+            }),
+          panel: () =>
+            h(PanelPart, null, {
+              default: () => h('div', { id: 'test-panel' }, 'panel-body'),
             }),
           sidebar: () =>
             h(SidebarPart, null, {
@@ -326,5 +331,69 @@ describe('workbench-shell and parts', () => {
     exitBtn?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await nextTick();
     expect(service.contextKeys.value.inZenMode).toBe(false);
+  });
+
+  it('toggles bottom panel on Terminal tab with Ctrl+` and Ctrl+J', async () => {
+    const { service } = mountWorkbench({ isMobile: false });
+    await nextTick();
+
+    expect(service.contextKeys.value.panelVisible).toBe(false);
+    expect(
+      document.querySelector('[data-testid="workbench-panel-toggle"]'),
+    ).toBeTruthy();
+
+    window.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        bubbles: true,
+        code: 'Backquote',
+        ctrlKey: true,
+        key: '`',
+      }),
+    );
+    await nextTick();
+    expect(service.contextKeys.value.panelVisible).toBe(true);
+    expect(service.activePanelTab.value).toBe('terminal');
+    expect(document.querySelector('#test-panel')).toBeTruthy();
+
+    // Pressing Ctrl+` even while focus is inside an input closes the terminal panel
+    const input = document.createElement('input');
+    document.body.append(input);
+    input.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        bubbles: true,
+        code: 'Backquote',
+        ctrlKey: true,
+        key: '`',
+      }),
+    );
+    await nextTick();
+    expect(service.contextKeys.value.panelVisible).toBe(false);
+
+    // Ctrl+J toggles panel at active tab
+    service.setActivePanelTab('services');
+    window.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        bubbles: true,
+        code: 'KeyJ',
+        ctrlKey: true,
+        key: 'j',
+      }),
+    );
+    await nextTick();
+    expect(service.contextKeys.value.panelVisible).toBe(true);
+    expect(service.activePanelTab.value).toBe('services');
+
+    // Ctrl+` when panel is on a non-terminal tab switches to terminal instead of closing
+    window.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        bubbles: true,
+        code: 'Backquote',
+        ctrlKey: true,
+        key: '`',
+      }),
+    );
+    await nextTick();
+    expect(service.contextKeys.value.panelVisible).toBe(true);
+    expect(service.activePanelTab.value).toBe('terminal');
   });
 });

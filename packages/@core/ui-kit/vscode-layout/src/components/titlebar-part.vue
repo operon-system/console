@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import { Separator } from '@operon-core/shadcn-ui';
 
-import { PanelLeft, PanelRight } from '@lucide/vue';
+import { PanelBottom, PanelLeft, PanelRight } from '@lucide/vue';
 
 import { useOptionalWorkbenchService } from '../context/workbench-context';
 import TitlebarToggleButton from './titlebar-toggle-button.vue';
 
 interface Props {
   auxiliaryToggleLabel?: string;
+  panelToggleLabel?: string;
   showAuxiliaryToggle?: boolean;
   showLayoutControls?: boolean;
+  showPanelToggle?: boolean;
   showSidebarToggle?: boolean;
   sidebarToggleLabel?: string;
 }
@@ -20,8 +22,10 @@ defineOptions({
 
 withDefaults(defineProps<Props>(), {
   auxiliaryToggleLabel: 'Toggle secondary side bar (Ctrl+Alt+B)',
+  panelToggleLabel: 'Toggle panel (Ctrl+J)',
   showAuxiliaryToggle: true,
   showLayoutControls: true,
+  showPanelToggle: true,
   showSidebarToggle: true,
   sidebarToggleLabel: 'Toggle primary side bar (Ctrl+B)',
 });
@@ -70,13 +74,28 @@ const workbench = useOptionalWorkbenchService();
       <div
         v-if="
           showLayoutControls &&
-          showAuxiliaryToggle &&
-          workbench?.contextKeys.value.canToggleAuxiliary
+          ((showPanelToggle && workbench?.contextKeys.value.canTogglePanel) ||
+            (showAuxiliaryToggle &&
+              workbench?.contextKeys.value.canToggleAuxiliary))
         "
         data-layout-region="workbench-layout-controls"
         class="hidden items-center gap-0.5 md:flex"
       >
         <TitlebarToggleButton
+          v-if="
+            showPanelToggle && workbench?.contextKeys.value.canTogglePanel
+          "
+          :active="workbench.contextKeys.value.panelVisible"
+          :icon="PanelBottom"
+          :label="panelToggleLabel"
+          test-id="workbench-panel-toggle"
+          @click="workbench.togglePanel()"
+        />
+        <TitlebarToggleButton
+          v-if="
+            showAuxiliaryToggle &&
+            workbench?.contextKeys.value.canToggleAuxiliary
+          "
           :active="workbench.contextKeys.value.auxiliaryVisible"
           :icon="PanelRight"
           :label="auxiliaryToggleLabel"
@@ -88,8 +107,9 @@ const workbench = useOptionalWorkbenchService();
       <Separator
         v-if="
           showLayoutControls &&
-          showAuxiliaryToggle &&
-          workbench?.contextKeys.value.canToggleAuxiliary &&
+          ((showPanelToggle && workbench?.contextKeys.value.canTogglePanel) ||
+            (showAuxiliaryToggle &&
+              workbench?.contextKeys.value.canToggleAuxiliary)) &&
           $slots.right
         "
         orientation="vertical"

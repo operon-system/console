@@ -27,13 +27,17 @@ describe('workbench-context', () => {
     expect(service.contextKeys.value).toEqual({
       auxiliaryVisible: false,
       canToggleAuxiliary: true,
+      canTogglePanel: true,
       canToggleSidebar: true,
       commandCenterVisible: true,
       hasAuxiliary: true,
+      hasPanel: true,
       hasSidebar: true,
       inZenMode: false,
       isDesktop: true,
       isMobile: false,
+      panelMaximized: false,
+      panelVisible: false,
       sidebarCollapsed: false,
       sidebarVisible: true,
       statusBarVisible: true,
@@ -101,11 +105,24 @@ describe('workbench-context', () => {
     service.toggleAuxiliary();
     expect(service.contextKeys.value.auxiliaryVisible).toBe(true);
 
+    service.setPanelHeight(80);
+    expect(service.panelHeight.value).toBe(140);
+    service.setPanelHeight(900);
+    expect(service.panelHeight.value).toBe(640);
+
+    service.openPanel('output');
+    expect(service.contextKeys.value.panelVisible).toBe(true);
+    expect(service.activePanelTab.value).toBe('output');
+
+    service.togglePanelMaximize();
+    expect(service.contextKeys.value.panelMaximized).toBe(true);
+
     service.toggleZenMode();
     expect(service.contextKeys.value.inZenMode).toBe(true);
     expect(service.contextKeys.value.titlebarVisible).toBe(false);
     expect(service.contextKeys.value.sidebarVisible).toBe(false);
     expect(service.contextKeys.value.auxiliaryVisible).toBe(false);
+    expect(service.contextKeys.value.panelVisible).toBe(false);
     expect(service.contextKeys.value.statusBarVisible).toBe(false);
     expect(service.contextKeys.value.commandCenterVisible).toBe(false);
 
@@ -114,6 +131,7 @@ describe('workbench-context', () => {
     expect(service.contextKeys.value.titlebarVisible).toBe(true);
     expect(service.contextKeys.value.sidebarVisible).toBe(true);
     expect(service.contextKeys.value.auxiliaryVisible).toBe(true);
+    expect(service.contextKeys.value.panelVisible).toBe(true);
     expect(service.contextKeys.value.statusBarVisible).toBe(true);
   });
 

@@ -5,7 +5,10 @@ import { useRouter } from 'vue-router';
 
 import { useBackgroundTasks } from '@operon/kernel';
 
-import { useStatusBarItem } from '@operon-core/vscode-layout';
+import {
+  useOptionalWorkbenchService,
+  useStatusBarItem,
+} from '@operon-core/vscode-layout';
 
 import { Activity, Building2, ListTodo, Tag } from '@lucide/vue';
 
@@ -27,6 +30,7 @@ const StatusBarServicesItem = defineComponent({
  */
 export function useShellStatusItems(): void {
   const router = useRouter();
+  const workbench = useOptionalWorkbenchService();
   const { healthyCount, overallStatus, totalCount } = useServiceStatuses();
   const backgroundTasks = useBackgroundTasks();
   const workspaceStore = useWorkspaceStore();
@@ -74,7 +78,13 @@ export function useShellStatusItems(): void {
       badgeCount: total,
       icon: ListTodo,
       id: 'background-tasks',
-      onClick: () => backgroundTasks.openDrawer(),
+      onClick: () => {
+        if (workbench?.contextKeys.value.canTogglePanel) {
+          workbench.openPanel('tasks');
+          return;
+        }
+        backgroundTasks.openDrawer();
+      },
       priority: 100,
       spinning: running > 0,
       text: $t('page.backgroundTasks.title'),
