@@ -1257,6 +1257,7 @@ export function useOperonVxeTable<
               align: 'center',
               fixed: 'left',
               headerAlign: 'center',
+              resizable: false,
               type: 'checkbox',
               width: 62,
             } as NonNullable<VxeGridProps<TRow>['columns']>[number],

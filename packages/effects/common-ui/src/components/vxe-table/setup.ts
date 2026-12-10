@@ -38,6 +38,9 @@ export function setupOperonVxeTable(
       table: {
         align: 'left',
         border: 'default',
+        columnConfig: {
+          resizable: true,
+        },
         editConfig: {
           showAsterisk: false,
           showIcon: false,

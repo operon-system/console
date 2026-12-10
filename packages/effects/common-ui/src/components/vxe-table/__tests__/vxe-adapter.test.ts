@@ -1796,6 +1796,9 @@ describe('operon vxe-table shadcn-vue adapter', () => {
       el.text().includes('Status'),
     );
     expect(statusHeader?.exists()).toBe(true);
+    expect(
+      statusHeader?.find('.vxe-cell--col-resizable').exists(),
+    ).toBe(true);
 
     statusHeader?.element.dispatchEvent(
       new MouseEvent('contextmenu', {
