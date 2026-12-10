@@ -504,6 +504,6 @@
   "grid_teleport_preview_btn": "Xếp thử ngay",
   "grid_save_teleport_btn": "Lưu & Xếp lưới",
   "grid_saved_msg": "Đã lưu cấu hình chia lưới",
-  "tile_windows_partial_fail": "Đã xếp {tiled} cửa sổ vào lưới {cols}×{rows}, nhưng {failed} cửa sổ gặp lỗi CDP.",
+  "tile_windows_partial_fail": "Đã xếp {tiled} cửa sổ vào lưới {cols}×{rows}; {failed} cửa sổ không thu gọn vừa ô (Chrome tối thiểu ~500 DIP — giảm Tỉ lệ zoom hoặc Lưu lưới rồi mở lại hồ sơ DPR cao).",
   "tile_windows_skipped_no_cdp": "{count} phiên đang chạy không mở cổng CDP (chế độ extension) nên không thể dời vị trí live."
 }

@@ -189,13 +189,19 @@ const previewGrid = computed(() => {
   const rawH = Math.max(1, Math.floor(availH / rows));
   const slotW = availW > 0 && availW < cols * 200 ? rawW : Math.max(200, rawW);
   const slotH = availH > 0 && availH < rows * 150 ? rawH : Math.max(150, rawH);
+  const effectiveScale =
+    Math.abs(props.scaleFactor - 1) > 0.001
+      ? activeMonitor.value.scaleFactor / Math.max(0.25, props.scaleFactor)
+      : 1;
+  const effectiveSlotW = Math.round(slotW * effectiveScale);
   return {
     cells: cols * rows,
     cols,
+    effectiveSlotW,
     rows,
     slotH,
     slotW,
-    tooNarrow: slotW < 500 && props.scaleFactor >= 0.9,
+    tooNarrow: effectiveSlotW < 500,
   };
 });
 
@@ -723,7 +729,7 @@ onBeforeUnmount(() => {
       <span>
         {{
           $t('browsers.settings_grid_min_width_warn', {
-            width: previewGrid.slotW,
+            width: previewGrid.effectiveSlotW,
           })
         }}
       </span>

@@ -504,6 +504,6 @@
   "grid_teleport_preview_btn": "Teleport preview",
   "grid_save_teleport_btn": "Save & Teleport",
   "grid_saved_msg": "Saved window grid layout",
-  "tile_windows_partial_fail": "Arranged {tiled} window(s) into {cols}×{rows}, but {failed} failed CDP resize.",
+  "tile_windows_partial_fail": "Arranged {tiled} window(s) into {cols}×{rows}; {failed} could not shrink to cell width (Chrome min ~500 DIP — lower Zoom or save Grid and relaunch HiDPI profiles).",
   "tile_windows_skipped_no_cdp": "{count} running session(s) have no CDP port (extension mode) and stay in their launch bounds."
 }

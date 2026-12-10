@@ -26,12 +26,24 @@ describe('gridRegionPicker', () => {
   function mountPicker(options?: {
     columns?: number;
     gridMode?: 'auto' | 'fixed';
+    margin?: number;
     modelValue?: {
       offsetX: number;
       offsetY: number;
       screenHeight: number;
       screenWidth: number;
     };
+    monitors?: Array<{
+      bounds: { height: number; width: number; x: number; y: number };
+      id: string;
+      index: number;
+      isPrimary: boolean;
+      name: string;
+      physicalBounds: { height: number; width: number; x: number; y: number };
+      physicalWorkArea: { height: number; width: number; x: number; y: number };
+      scaleFactor: number;
+      workArea: { height: number; width: number; x: number; y: number };
+    }>;
     rows?: number;
     scaleFactor?: number;
   }) {
@@ -57,8 +69,9 @@ describe('gridRegionPicker', () => {
         return h(GridRegionPicker, {
           columns: options?.columns ?? 3,
           gridMode: options?.gridMode ?? 'fixed',
-          margin: 8,
+          margin: options?.margin ?? 8,
           modelValue: model.value,
+          monitors: options?.monitors,
           'onUpdate:modelValue': (next) => {
             model.value = next;
             updates.push(next);
@@ -199,5 +212,64 @@ describe('gridRegionPicker', () => {
       screenWidth: Math.max(320, Math.round(window.screen.availWidth || 1920)),
     });
     app.unmount();
+  });
+
+  it('warns on effective Chromium DIP width when zoom scale exceeds 1x or OS DPI shrinks cells', async () => {
+    // 3x3 on 1920x1032 (margin 0 => 640px) at 1x zoom fits 500 DIP minimum
+    const ok1x = mountPicker({
+      columns: 3,
+      margin: 0,
+      modelValue: { offsetX: 0, offsetY: 0, screenHeight: 1032, screenWidth: 1920 },
+      rows: 3,
+      scaleFactor: 1,
+    });
+    await nextTick();
+    expect(
+      document.querySelector('[data-testid="browser-settings-grid-min-width-warn"]'),
+    ).toBeNull();
+    ok1x.app.unmount();
+    document.body.innerHTML = '';
+
+    // Same 3x3 640px slot at 1.5x zoom => 427 DIP < 500 -> warns
+    const warn15x = mountPicker({
+      columns: 3,
+      margin: 0,
+      modelValue: { offsetX: 0, offsetY: 0, screenHeight: 1032, screenWidth: 1920 },
+      rows: 3,
+      scaleFactor: 1.5,
+    });
+    await nextTick();
+    expect(
+      document.querySelector('[data-testid="browser-settings-grid-min-width-warn"]'),
+    ).not.toBeNull();
+    warn15x.app.unmount();
+    document.body.innerHTML = '';
+
+    // 150% OS scale monitor (1280 logical => 426px cell) compensated by 0.75x zoom => 852 DIP >= 500 -> clears warning
+    const okCompensated = mountPicker({
+      columns: 3,
+      margin: 0,
+      modelValue: { offsetX: 0, offsetY: 0, screenHeight: 688, screenWidth: 1280 },
+      monitors: [
+        {
+          bounds: { height: 720, width: 1280, x: 0, y: 0 },
+          id: 'DISPLAY1',
+          index: 0,
+          isPrimary: true,
+          name: 'DISPLAY1',
+          physicalBounds: { height: 1080, width: 1920, x: 0, y: 0 },
+          physicalWorkArea: { height: 1032, width: 1920, x: 0, y: 0 },
+          scaleFactor: 1.5,
+          workArea: { height: 688, width: 1280, x: 0, y: 0 },
+        },
+      ],
+      rows: 3,
+      scaleFactor: 0.75,
+    });
+    await nextTick();
+    expect(
+      document.querySelector('[data-testid="browser-settings-grid-min-width-warn"]'),
+    ).toBeNull();
+    okCompensated.app.unmount();
   });
 });
