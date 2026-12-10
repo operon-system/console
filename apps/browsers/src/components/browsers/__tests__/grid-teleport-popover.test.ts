@@ -164,7 +164,6 @@ describe('grid teleport popover visual controls and diagnostics', () => {
     const app = createApp({
       render: () =>
         h(GridTeleportPopover, {
-          daemonHealthy: true,
           runningCdpCount: 2,
           runningCount: 3,
         }),

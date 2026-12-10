@@ -19,7 +19,7 @@ import { useDaemonHeartbeat, useKernel } from '@operon/kernel';
 import { Badge, Skeleton, Spinner } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
-import { Check, Cpu, Download, SearchX, Trash2, WifiOff } from '@lucide/vue';
+import { Check, Cpu, Download, SearchX, Trash2 } from '@lucide/vue';
 
 import { $t } from '../../locales';
 import { useBrowserDriversStore } from '../../stores/browser-drivers';
@@ -295,8 +295,8 @@ function handleCellClick(
 
 onMounted(() => {
   eventsStore.subscribeEvents();
-  if (daemon.isHealthy.value && driversStore.drivers.length === 0) {
-    void refreshAll();
+  if (driversStore.drivers.length === 0) {
+    void driversStore.fetchDrivers().catch(() => {});
   }
 });
 
@@ -308,10 +308,10 @@ onBeforeUnmount(() => {
 
 watch(
   () => daemon.isHealthy.value,
-  (healthy) => {
-    if (healthy) {
+  (healthy, wasHealthy) => {
+    if (healthy && wasHealthy === false) {
       eventsStore.subscribeEvents();
-      void refreshAll();
+      void driversStore.fetchDrivers().catch(() => {});
     }
   },
 );
@@ -338,19 +338,8 @@ watch(
       </div>
     </div>
 
-    <EmptyState
-      v-if="!daemon.isHealthy.value && driversStore.drivers.length === 0"
-      class="flex-1 border border-border"
-      :description="$t('browsers.daemon_unreachable_desc')"
-      :icon="WifiOff"
-      icon-class="size-5"
-      :title="$t('browsers.daemon_unreachable_title')"
-    />
-
     <div
-      v-else-if="
-        driversStore.driversLoading && driversStore.drivers.length === 0
-      "
+      v-if="driversStore.driversLoading && driversStore.drivers.length === 0"
       class="flex flex-col gap-3"
     >
       <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -384,7 +373,7 @@ watch(
           :loading="driversStore.driversLoading"
           :maximized="maximized"
           :on-clear-selection="clearSelection"
-          :on-refresh="daemon.isHealthy.value ? refreshAll : undefined"
+          :on-refresh="refreshAll"
           :on-toggle-context-menu="toggleContextMenu"
           :on-toggle-infinite-scroll="toggleInfiniteScroll"
           :on-toggle-maximize="toggleMaximize"

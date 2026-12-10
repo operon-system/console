@@ -11,6 +11,7 @@ import DriversView from '../drivers.vue';
 
 const mockFetch = vi.fn();
 const mockPushNotification = vi.fn();
+const mockIsHealthy = ref(true);
 const mockWorkspaceState = reactive({
   activeId: 'local-default',
   activeName: 'Local Workspace',
@@ -36,7 +37,7 @@ vi.mock('@operon/kernel', async (importOriginal) => {
     }),
     useDaemonHeartbeat: () => ({
       checkNow: vi.fn(),
-      isHealthy: ref(true),
+      isHealthy: mockIsHealthy,
       isInitialChecking: ref(false),
     }),
   };
@@ -71,6 +72,7 @@ const sampleDrivers = {
 describe('browsers drivers DataTable view', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockIsHealthy.value = true;
     mockFetch.mockResolvedValue(sampleDrivers);
   });
 
@@ -138,6 +140,39 @@ describe('browsers drivers DataTable view', () => {
 
     expect(document.body.textContent).toContain('Golden LTS Chromium');
     expect(document.body.textContent).toContain('driver_uninstall_btn');
+
+    app.unmount();
+    host.remove();
+  });
+
+  it('renders drivers grid without blocking when daemon is unreachable', async () => {
+    mockIsHealthy.value = false;
+    mockFetch.mockRejectedValue(new Error('Failed to fetch'));
+
+    const host = document.createElement('div');
+    document.body.append(host);
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const app = createApp({ render: () => h(DriversView) });
+    setupOperonVxeTable(app);
+    app.use(createPinia());
+    app.use(VueQueryPlugin, { queryClient });
+    app.mount(host);
+
+    await Promise.resolve();
+    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await nextTick();
+
+    expect(mockFetch).toHaveBeenCalled();
+    expect(host.textContent).not.toContain('daemon_unreachable_title');
+    expect(host.querySelector('.operon-vxe-grid')).not.toBeNull();
+    expect(host.querySelector('[data-testid="vxe-grid-empty"]')).not.toBeNull();
+    expect(
+      host.querySelector('[data-testid="drivers-status-footer"]'),
+    ).not.toBeNull();
 
     app.unmount();
     host.remove();

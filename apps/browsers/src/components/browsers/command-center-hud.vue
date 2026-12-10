@@ -10,7 +10,6 @@ import { $t } from '../../locales';
 import NewProfileActions from './new-profile-actions.vue';
 
 const props = defineProps<{
-  daemonHealthy: boolean;
   killingAll: boolean;
   runningCount: number;
 }>();
@@ -58,7 +57,7 @@ function handleKillAllClick() {
             'border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive',
         )
       "
-      :disabled="!daemonHealthy || killingAll"
+      :disabled="killingAll"
       @click="handleKillAllClick"
     >
       <Spinner v-if="killingAll" data-icon="inline-start" />
@@ -76,7 +75,6 @@ function handleKillAllClick() {
       variant="outline"
       size="sm"
       class="h-8 shrink-0 whitespace-nowrap text-xs font-normal shadow-none"
-      :disabled="!daemonHealthy"
       data-testid="browsers-settings-btn"
       @click="emit('openSettings')"
     >
@@ -85,7 +83,6 @@ function handleKillAllClick() {
     </Button>
 
     <NewProfileActions
-      :disabled="!daemonHealthy"
       @create="emit('newProfile')"
       @open-batch="emit('openBatch')"
     />

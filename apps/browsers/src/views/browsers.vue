@@ -8,7 +8,6 @@ import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { routeLocationKey } from 'vue-router';
 
 import {
-  EmptyState,
   Page,
   SecondarySidebarPortal,
   useAsyncAction,
@@ -17,16 +16,13 @@ import { useDaemonHeartbeat, useSecondarySidebar } from '@operon/kernel';
 
 import {
   Badge,
-  Button,
-  Card,
-  Skeleton,
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
 } from '@operon-core/shadcn-ui';
 
-import { Cpu, Globe, History, Server, Trash2, WifiOff } from '@lucide/vue';
+import { Cpu, Globe, History, Server, Trash2 } from '@lucide/vue';
 
 import ActivityPanel from '../components/browsers/activity-panel.vue';
 import BatchCreateDialog from '../components/browsers/batch-create-dialog.vue';
@@ -198,10 +194,11 @@ onMounted(() => {
     secondarySidebar.open();
   }
   eventsStore.subscribeEvents();
-  if (daemon.isHealthy.value) {
-    void store.fetchBrowsers();
-    void driversStore.fetchDrivers().catch(() => {});
-    void proxiesStore.fetchProxies().catch(() => {});
+  void store.fetchBrowsers().catch(() => {});
+  void driversStore.fetchDrivers().catch(() => {});
+  void proxiesStore.fetchProxies().catch(() => {});
+  if (activePanel.value !== 'profiles') {
+    centerTabs.find((tab) => tab.id === activePanel.value)?.onActivate?.();
   }
 });
 
@@ -216,12 +213,15 @@ onBeforeUnmount(() => {
 
 watch(
   () => daemon.isHealthy.value,
-  (healthy) => {
-    if (healthy) {
+  (healthy, wasHealthy) => {
+    if (healthy && wasHealthy === false) {
       eventsStore.subscribeEvents();
-      void store.fetchBrowsers();
+      void store.fetchBrowsers().catch(() => {});
       void driversStore.fetchDrivers().catch(() => {});
       void proxiesStore.fetchProxies().catch(() => {});
+      centerTabs
+        .find((tab) => tab.id === activePanel.value)
+        ?.onActivate?.();
     }
   },
 );
@@ -240,7 +240,6 @@ watch(
 );
 
 watch(activePanel, (panel) => {
-  if (!daemon.isHealthy.value) return;
   centerTabs.find((tab) => tab.id === panel)?.onActivate?.();
 });
 
@@ -256,7 +255,7 @@ watch(
     deleteOpen.value = false;
     deleteTargets.value = [];
     clearSelectionFn?.();
-    if (daemon.isHealthy.value && activePanel.value === 'trash') {
+    if (activePanel.value === 'trash') {
       void trashStore.fetchTrash(store.scopeMode).catch(() => {});
     }
   },
@@ -424,7 +423,6 @@ async function handleRefreshActive() {
 
       <template #header-right>
         <CommandCenterHud
-          :daemon-healthy="daemon.isHealthy.value"
           :killing-all="store.killingAll"
           :running-count="store.stats.running"
           @kill-all="handleKillAll"
@@ -434,36 +432,7 @@ async function handleRefreshActive() {
         />
       </template>
 
-      <div v-if="daemon.isInitialChecking.value" class="flex flex-col gap-4">
-        <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <Card v-for="idx in 4" :key="idx" class="border-border p-4">
-            <Skeleton class="h-3.5 w-24" />
-            <Skeleton class="mt-2 h-6 w-12" />
-          </Card>
-        </div>
-        <Card class="border-border p-4">
-          <Skeleton v-for="idx in 4" :key="idx" class="mb-3 h-10 w-full" />
-        </Card>
-      </div>
-
-      <div
-        v-else-if="!daemon.isHealthy.value"
-        class="flex flex-1 flex-col items-center justify-center gap-3 py-12"
-      >
-        <EmptyState
-          :description="$t('browsers.daemon_unreachable_desc')"
-          :icon="WifiOff"
-          :title="$t('browsers.daemon_unreachable_title')"
-        />
-        <Button size="sm" variant="outline" @click="daemon.checkNow">
-          {{ $t('browsers.settings_retry') }}
-        </Button>
-      </div>
-
-      <div
-        v-else
-        class="grid min-h-0 flex-1 grid-cols-1 gap-4 transition-all duration-200"
-      >
+      <div class="grid min-h-0 flex-1 grid-cols-1 gap-4 transition-all duration-200">
         <div class="flex min-h-0 min-w-0 flex-1 flex-col">
           <TabsContent
             value="profiles"
@@ -471,7 +440,6 @@ async function handleRefreshActive() {
           >
             <ProfilesPanel
               :actions="browserActions"
-              :daemon-healthy="daemon.isHealthy.value"
               :failure-banner="launchFailureBanner"
               :on-refresh="handleRefreshActive"
               @clear-failure-banner="launchFailureBanner = null"

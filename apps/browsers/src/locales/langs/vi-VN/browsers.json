@@ -126,8 +126,6 @@
   "empty_description": "Tạo hoặc tự động dò tìm hồ sơ trình duyệt để bắt đầu.",
   "empty_filtered_title": "Không có hồ sơ trình duyệt phù hợp",
   "empty_filtered_desc": "Không có hồ sơ nào khớp với từ khóa hoặc bộ lọc hiện tại.",
-  "daemon_unreachable_title": "Daemon Operon không thể truy cập",
-  "daemon_unreachable_desc": "Hãy khởi động Operon trên máy tính (`opn daemon start`) để quản lý và khởi chạy trình duyệt cục bộ.",
   "form_create_title": "Tạo hồ sơ trình duyệt",
   "form_edit_title": "Chỉnh sửa hồ sơ trình duyệt",
   "form_running_warning": "Hồ sơ này đang chạy. Các thay đổi mạng và fingerprint sẽ áp dụng ở lần khởi chạy tiếp theo.",

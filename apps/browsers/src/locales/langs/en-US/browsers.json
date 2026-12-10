@@ -126,8 +126,6 @@
   "empty_description": "Create or auto-detect a browser profile to start.",
   "empty_filtered_title": "No matching browser profiles",
   "empty_filtered_desc": "No browser profiles match your search.",
-  "daemon_unreachable_title": "Operon daemon unreachable",
-  "daemon_unreachable_desc": "Start Operon on your computer (`opn daemon start`) to manage and launch local browsers.",
   "form_create_title": "Create browser profile",
   "form_edit_title": "Edit browser profile",
   "form_running_warning": "The browser is running. Proxy and fingerprint edits apply on the next launch.",

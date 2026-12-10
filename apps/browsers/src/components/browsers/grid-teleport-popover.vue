@@ -46,7 +46,6 @@ import GridRegionPicker from './grid-region-picker.vue';
 defineOptions({ name: 'GridTeleportPopover' });
 
 const props = defineProps<{
-  daemonHealthy: boolean;
   runningCdpCount: number;
   runningCount: number;
 }>();
@@ -178,7 +177,6 @@ const previewRunnerCount = computed(() =>
 );
 
 async function refreshMonitors() {
-  if (!props.daemonHealthy) return;
   monitorsLoading.value = true;
   try {
     const res = await client.value.system.monitors();
@@ -191,7 +189,6 @@ async function refreshMonitors() {
 }
 
 async function loadState(includeMonitors: boolean) {
-  if (!props.daemonHealthy) return;
   const loadTasks: Array<Promise<unknown>> = [
     executeLoad(() => client.value.browsers.settings.get(), {
       showErrorToast: false,
@@ -209,19 +206,8 @@ async function loadState(includeMonitors: boolean) {
 }
 
 onMounted(() => {
-  if (props.daemonHealthy) {
-    void loadState(false);
-  }
+  void loadState(false);
 });
-
-watch(
-  () => props.daemonHealthy,
-  (healthy) => {
-    if (healthy) {
-      void loadState(false);
-    }
-  },
-);
 
 watch(popoverOpen, (isOpen) => {
   if (isOpen) {
@@ -353,7 +339,6 @@ async function runTile(persist: boolean) {
         variant="outline"
         size="sm"
         class="border-border/80 text-muted-foreground hover:text-foreground h-8 shrink-0 gap-1.5 whitespace-nowrap border text-xs font-normal"
-        :disabled="!daemonHealthy"
         data-testid="grid-teleport-trigger"
       >
         <LayoutGrid data-icon="inline-start" />

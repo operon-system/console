@@ -29,6 +29,8 @@ import { useBrowsersStore } from '../../stores/browsers';
 import BrowsersView from '../browsers.vue';
 
 const mockFetch = vi.fn();
+const mockIsHealthy = ref(true);
+const mockIsInitialChecking = ref(false);
 const mockWorkspaceState = reactive({
   activeId: 'local-default',
   activeName: 'Local Workspace',
@@ -48,8 +50,8 @@ vi.mock('@operon/kernel', async (importOriginal) => {
     }),
     useDaemonHeartbeat: () => ({
       checkNow: vi.fn(),
-      isHealthy: ref(true),
-      isInitialChecking: ref(false),
+      isHealthy: mockIsHealthy,
+      isInitialChecking: mockIsInitialChecking,
     }),
   };
 });
@@ -108,6 +110,8 @@ const sampleBrowsers = [
 describe('browsers view with shared DataTable', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockIsHealthy.value = true;
+    mockIsInitialChecking.value = false;
     mockFetch.mockImplementation(async (endpoint?: string) => {
       if (endpoint === '/api/v1/browsers/grid/tile') {
         return {
@@ -859,6 +863,40 @@ describe('browsers view with shared DataTable', () => {
     expect(
       host.querySelector('[data-testid="driver-recovery-open-drivers"]'),
     ).toBeNull();
+
+    app.unmount();
+    host.remove();
+  });
+
+  it('renders full browser UI without blocking when daemon is unreachable', async () => {
+    mockIsHealthy.value = false;
+    mockIsInitialChecking.value = true;
+    mockFetch.mockRejectedValue(new Error('Failed to fetch'));
+
+    const host = document.createElement('div');
+    document.body.append(host);
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const app = createApp({ render: () => h(BrowsersView) });
+    setupOperonVxeTable(app);
+    app.use(createPinia());
+    app.use(VueQueryPlugin, { queryClient });
+    app.mount(host);
+
+    await Promise.resolve();
+    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await nextTick();
+
+    expect(mockFetch).toHaveBeenCalled();
+    expect(host.textContent).not.toContain('daemon_unreachable_title');
+    expect(host.querySelector('.operon-vxe-grid')).not.toBeNull();
+    expect(host.querySelector('[data-testid="vxe-grid-empty"]')).not.toBeNull();
+    expect(host.querySelector('[data-testid="vxe-grid-footer"]')).not.toBeNull();
+    expect(
+      host.querySelector('[data-testid="browsers-settings-btn"]'),
+    ).not.toBeNull();
 
     app.unmount();
     host.remove();

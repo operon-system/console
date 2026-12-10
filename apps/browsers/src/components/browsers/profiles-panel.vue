@@ -61,7 +61,6 @@ defineOptions({ name: 'ProfilesPanel' });
 
 const props = defineProps<{
   actions: BrowserActionsExecutor;
-  daemonHealthy: boolean;
   failureBanner: DriverFailureBannerPayload | null;
   onRefresh: () => Promise<unknown>;
 }>();
@@ -330,7 +329,7 @@ async function handleCancelDriverLaunch(version: string) {
           :loading="store.loading"
           :maximized="maximized"
           :on-clear-selection="clearSelection"
-          :on-refresh="daemonHealthy ? onRefresh : undefined"
+          :on-refresh="onRefresh"
           :on-toggle-context-menu="toggleContextMenu"
           :on-toggle-infinite-scroll="toggleInfiniteScroll"
           :on-toggle-maximize="toggleMaximize"
@@ -353,7 +352,6 @@ async function handleCancelDriverLaunch(version: string) {
         >
           <template #filters-extra>
             <GridTeleportPopover
-              :daemon-healthy="daemonHealthy"
               :running-cdp-count="runningCdpCount"
               :running-count="store.stats.running"
             />
@@ -361,7 +359,6 @@ async function handleCancelDriverLaunch(version: string) {
 
           <template #actions-extra>
             <Button
-              v-if="daemonHealthy"
               variant="outline"
               size="icon-sm"
               class="text-muted-foreground hover:text-foreground"
