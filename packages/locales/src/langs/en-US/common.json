@@ -180,7 +180,10 @@
     "menuIcons": "Menu icons",
     "pinLeft": "Pin left",
     "pinRight": "Pin right",
-    "unpinColumn": "Unpin column"
+    "unpinColumn": "Unpin column",
+    "selectAllMatching": "Select all ({count})",
+    "selectLoadedRows": "Select loaded ({count})",
+    "invertSelection": "Invert loaded"
   },
   "csv": {
     "chooseFile": "Choose .csv",

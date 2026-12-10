@@ -44,7 +44,7 @@ function handleKillAllClick() {
 
 <template>
   <div
-    class="flex w-full max-w-full flex-nowrap items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:w-auto sm:flex-wrap sm:gap-2 sm:overflow-visible"
+    class="scrollbar-none flex w-full max-w-full flex-nowrap items-center gap-1.5 overflow-x-auto sm:w-auto sm:flex-wrap sm:gap-2 sm:overflow-visible"
   >
     <Button
       v-if="runningCount > 0"

@@ -29,7 +29,7 @@ interface OperonVxePaginationProps {
 }
 
 const props = withDefaults(defineProps<OperonVxePaginationProps>(), {
-  pageSizes: () => [5, 8, 15, 30],
+  pageSizes: () => [15, 30, 50, 100, 1000],
   showTotal: false,
 });
 

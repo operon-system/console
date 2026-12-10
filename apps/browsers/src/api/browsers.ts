@@ -40,6 +40,8 @@ import type {
   ProbeProxyResponse,
   StartBrowserSessionRequest,
   StartBrowserSessionResponse,
+  StealthAuditCheckDto,
+  StealthAuditResponse,
   StopBrowserResponse,
   TileBrowserWindowsRequest,
   TileBrowserWindowsResponse,
@@ -78,6 +80,8 @@ export type PatchBrowserPatch = PatchBrowserRequest;
 export type DeleteBrowserResult = DeleteBrowserResponse;
 export type StartSessionInput = StartBrowserSessionRequest;
 export type StartSessionResult = StartBrowserSessionResponse;
+export type StealthAuditCheck = StealthAuditCheckDto;
+export type StealthAuditResult = StealthAuditResponse;
 export type StopSessionResult = StopBrowserResponse;
 export type TileWindowsInput = TileBrowserWindowsRequest;
 export type TileWindowsResult = TileBrowserWindowsResponse;

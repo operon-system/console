@@ -12,6 +12,7 @@ import { EmptyState, SecondarySidebarSection } from '@operon/common-ui';
 import {
   Badge,
   Button,
+  Skeleton,
   Spinner,
   ToggleGroup,
   ToggleGroupItem,
@@ -198,8 +199,26 @@ function resolveSessionSubtitle(profile: BrowserProfileRecord): string {
         </ToggleGroup>
       </div>
 
+      <div
+        v-if="sseStatus === 'connecting' && events.length === 0"
+        class="flex flex-col gap-2 px-3 py-2"
+        data-testid="sse-events-skeleton"
+      >
+        <div
+          v-for="idx in 3"
+          :key="idx"
+          class="flex items-start gap-2 py-1"
+        >
+          <Skeleton class="mt-1 size-1.5 shrink-0 rounded-full" />
+          <div class="flex min-w-0 flex-1 flex-col gap-1.5">
+            <Skeleton class="h-3 w-4/5 rounded-sm" />
+            <Skeleton class="h-2.5 w-1/2 rounded-sm" />
+          </div>
+        </div>
+      </div>
+
       <EmptyState
-        v-if="filteredEvents.length === 0"
+        v-else-if="filteredEvents.length === 0"
         class="px-3 py-6"
         description-class="text-xs"
         :description="$t('browsers.cmd_sse_empty')"

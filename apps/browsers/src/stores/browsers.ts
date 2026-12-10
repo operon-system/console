@@ -320,9 +320,9 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
 
   async function inspectStealth(
     id: string,
-    target: 'browserscan' | 'iphey' | 'sannysoft' = 'iphey',
+    mode: 'offline_cdp' = 'offline_cdp',
   ) {
-    const res = await withRowMutation(id, () => api.inspectStealth(id, target));
+    const res = await withRowMutation(id, () => api.inspectStealth(id, mode));
     await fetchBrowsers(true);
     return res;
   }

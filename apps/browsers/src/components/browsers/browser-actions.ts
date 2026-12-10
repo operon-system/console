@@ -6,19 +6,14 @@ import type { BrowserActionsExecutor } from '../../composables/use-browser-actio
 import { createActionRegistry } from '@operon/common-ui';
 
 import {
-  ArrowRightLeft,
   Cookie,
-  Copy,
   CopyPlus,
   Download,
-  Folder,
-  Languages,
   Pencil,
   Play,
   ShieldCheck,
   SlidersHorizontal,
   Square,
-  Star,
   Terminal,
   Trash2,
   Unlink,
@@ -26,10 +21,6 @@ import {
 } from '@lucide/vue';
 
 import { $t } from '../../locales';
-import {
-  getStaticLanguageOptions,
-  resolveLanguagePreset,
-} from './driver-form-adapter';
 
 export type BrowserActionSurface = 'bulk' | 'context-menu' | 'row' | 'sheet';
 
@@ -60,7 +51,7 @@ const browserActionDefinitions: ActionDefinition<
   },
   {
     disabled: ({ mutating }) => mutating,
-    group: 'primary',
+    group: 'session',
     id: 'toggle-run',
     label: ({ targets }) =>
       targets[0]?.isRunning
@@ -97,38 +88,12 @@ const browserActionDefinitions: ActionDefinition<
   {
     disabled: ({ mutating, targets }) => targets.length === 0 || mutating,
     group: 'primary',
-    icon: ShieldCheck,
-    id: 'stealth',
-    label: () => $t('browsers.action_stealth_check'),
-    onSelect: ({ executor, surface, targets }) =>
-      void (surface === 'bulk'
-        ? executor.inspectStealthBatch(targets)
-        : targets[0] && executor.inspectStealth(targets[0])),
-  },
-  {
-    disabled: ({ mutating }) => mutating,
-    group: 'primary',
-    hidden: ({ targets }) =>
-      !targets.some((t) => Boolean(t.proxy?.trim() || t.proxyId)),
-    icon: Wifi,
-    id: 'probe-proxy',
-    label: () => $t('browsers.action_probe_proxy'),
-    onSelect: ({ executor, surface, targets }) =>
-      void (surface === 'bulk'
-        ? executor.probeProxyBatch(targets)
-        : targets[0] && executor.probeProxy(targets[0])),
-  },
-  {
-    disabled: ({ mutating, targets }) =>
-      Boolean(targets[0]?.isDefault) || mutating,
-    group: 'primary',
-    icon: Star,
-    id: 'set-default',
-    label: () => $t('browsers.action_set_default'),
-    onSelect: ({ executor, targets }) => {
-      if (targets[0]) void executor.setDefault(targets[0]);
-    },
-    scope: 'single',
+    icon: SlidersHorizontal,
+    id: 'bulk-edit',
+    label: () => $t('browsers.action_bulk_edit'),
+    onSelect: ({ clearSelection, executor, targets }) =>
+      executor.requestBulkEdit(targets, { mode: 'full' }, clearSelection),
+    surfaces: ['bulk'],
   },
   {
     disabled: ({ mutating, targets }) => targets.length === 0 || mutating,
@@ -142,98 +107,59 @@ const browserActionDefinitions: ActionDefinition<
         : targets[0] && executor.duplicate(targets[0])),
   },
   {
-    disabled: ({ mutating, targets }) =>
-      !targets.some((t) => !t.isRunning) || mutating,
-    group: 'primary',
-    icon: Unlink,
-    id: 'unbind',
-    label: () => $t('browsers.browser_batch_unbind_btn'),
-    onSelect: ({ executor, surface, targets }) =>
-      void (surface === 'bulk'
-        ? executor.unbindBatch(targets)
-        : targets[0] && executor.unbind(targets[0])),
-  },
-  {
     children: ({ executor, mutating, surface, targets }) => {
+      const singleTarget = targets[0];
+      const hasProxy = targets.some((t) => Boolean(t.proxy?.trim() || t.proxyId));
       const anyStopped = targets.some((t) => !t.isRunning);
-      return executor.availableTargetWorkspaces(targets).map((ws) => ({
-        disabled: !anyStopped || mutating || executor.moving.value,
-        icon: Folder,
-        id: `move-workspace:${ws.id}`,
-        label: `${ws.name} (${ws.slug})`,
-        onSelect: () =>
-          void (surface === 'bulk'
-            ? executor.moveToWorkspaceBatch(targets, ws.id)
-            : targets[0] && executor.moveToWorkspace(targets[0], ws.id)),
-      }));
-    },
-    disabled: ({ executor, mutating, targets }) =>
-      !targets.some((t) => !t.isRunning) || mutating || executor.moving.value,
-    group: 'primary',
-    hidden: ({ executor, targets }) =>
-      executor.availableTargetWorkspaces(targets).length === 0,
-    icon: ArrowRightLeft,
-    id: 'move-workspace',
-    label: () => $t('browsers.action_move_workspace'),
-  },
-  {
-    disabled: ({ mutating, targets }) => targets.length === 0 || mutating,
-    group: 'primary',
-    icon: SlidersHorizontal,
-    id: 'bulk-edit',
-    label: () => $t('browsers.action_bulk_edit'),
-    onSelect: ({ clearSelection, executor, targets }) =>
-      executor.requestBulkEdit(targets, { mode: 'full' }, clearSelection),
-    surfaces: ['bulk'],
-  },
-  {
-    children: ({ clearSelection, executor, mutating, targets }) =>
-      getStaticLanguageOptions().map((opt) => ({
-        disabled: mutating,
-        id: `set-language:${opt.value}`,
-        label: opt.label,
-        onSelect: () => {
-          const preset = resolveLanguagePreset(opt.value);
-          const primary = opt.value.split('-')[0] || 'en';
-          executor.requestBulkEdit(
-            targets,
-            {
-              mode: 'language',
-              presetValues: {
-                fp__acceptLang:
-                  preset?.acceptLang ?? `${opt.value},${primary};q=0.9`,
-                fp__lang: opt.value,
-              },
-              visibleFields: ['fp__lang', 'fp__acceptLang'],
-            },
-            clearSelection,
-          );
+      return [
+        {
+          disabled: targets.length === 0 || mutating,
+          icon: ShieldCheck,
+          id: 'stealth',
+          label: $t('browsers.action_stealth_check'),
+          onSelect: () =>
+            void (surface === 'bulk'
+              ? executor.inspectStealthBatch(targets)
+              : singleTarget && executor.inspectStealth(singleTarget)),
         },
-      })),
-    disabled: ({ mutating, targets }) => targets.length === 0 || mutating,
-    group: 'primary',
-    icon: Languages,
-    id: 'set-language',
-    label: () => $t('browsers.action_set_language'),
-  },
-  {
+        {
+          disabled: mutating,
+          hidden: !hasProxy,
+          icon: Wifi,
+          id: 'probe-proxy',
+          label: $t('browsers.action_probe_proxy'),
+          onSelect: () =>
+            void (surface === 'bulk'
+              ? executor.probeProxyBatch(targets)
+              : singleTarget && executor.probeProxy(singleTarget)),
+        },
+        {
+          disabled: targets.length === 0,
+          icon: Terminal,
+          id: 'cli-command',
+          label: $t('browsers.action_cli_options'),
+          onSelect: () => executor.requestCliCommand(targets),
+        },
+        {
+          disabled: !anyStopped || mutating,
+          icon: Unlink,
+          id: 'unbind',
+          label: $t('browsers.browser_batch_unbind_btn'),
+          onSelect: () =>
+            void (surface === 'bulk'
+              ? executor.unbindBatch(targets)
+              : singleTarget && executor.unbind(singleTarget)),
+        },
+      ];
+    },
     disabled: ({ targets }) => targets.length === 0,
-    group: 'export',
-    icon: Copy,
-    id: 'copy-cli',
-    label: () => $t('browsers.action_copy_cli'),
-    onSelect: ({ executor, targets }) => executor.copyCliCommand(targets),
+    group: 'tools',
+    icon: ShieldCheck,
+    id: 'diagnostics',
+    label: () => $t('browsers.action_group_diagnostics'),
   },
   {
-    disabled: ({ targets }) => targets.length === 0,
-    group: 'export',
-    icon: Terminal,
-    id: 'cli-command',
-    label: () => $t('browsers.action_cli_options'),
-    onSelect: ({ executor, targets }) => executor.requestCliCommand(targets),
-  },
-  {
-    group: 'export',
+    group: 'tools',
     icon: Download,
     id: 'export-csv',
     label: 'CSV',
@@ -261,7 +187,7 @@ export const browserActionRegistry = createActionRegistry<
   BrowserActionSurface
 >({
   definitions: browserActionDefinitions,
-  groups: ['session', 'primary', 'export', 'danger'],
+  groups: ['session', 'primary', 'tools', 'danger'],
 });
 
 /**

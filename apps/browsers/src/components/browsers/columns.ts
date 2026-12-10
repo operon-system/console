@@ -208,7 +208,6 @@ export function createBrowserToggleColumns(): VxeColumnToggleConfig[] {
     { field: 'isDefault', title: $t('browsers.col_default') },
     { field: 'lang', title: $t('browsers.col_lang') },
     { field: 'timezone', title: $t('browsers.col_timezone') },
-    { field: 'actions', hideable: false, title: $t('browsers.col_actions') },
   ];
 }
 
@@ -660,14 +659,6 @@ export function createBrowsersGridOptions(ctx: {
         sortBy: ({ row }) => row.timezone?.trim() || '',
         sortable: true,
         title: $t('browsers.col_timezone'),
-        width: 140,
-      },
-      {
-        align: 'right',
-        field: 'actions',
-        headerAlign: 'right',
-        slots: { default: 'actions' },
-        title: $t('browsers.col_actions'),
         width: 140,
       },
     ],

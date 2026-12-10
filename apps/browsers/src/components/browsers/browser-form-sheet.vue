@@ -9,6 +9,7 @@ import type {
 import { computed, ref, watch } from 'vue';
 
 import { defineSchemaSheet, SchemaSheet } from '@operon/common-ui';
+import { useKernel } from '@operon/kernel';
 
 import { Alert, AlertDescription, Button } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
@@ -89,6 +90,14 @@ const {
   driversStore,
 } = useBrowserProfileResources(open);
 const activityStore = useBrowserActivityStore();
+const kernel = useKernel();
+
+const workspaceOptions = computed(() =>
+  (kernel.workspace.items ?? []).map((ws) => ({
+    label: `${ws.name} (${ws.slug})`,
+    value: ws.id,
+  })),
+);
 
 const baseFingerprint = ref<FingerprintConfig>({});
 const selectedRuntimeVersion = ref('__active__');
@@ -126,7 +135,9 @@ watch(
     () => props.target?.lastActivityAt,
     () => props.initialSection,
   ] as const,
-  ([isOpen, profileId, runtimeVer, , , initialSec], prev) => {
+  (next, prev) => {
+    const [isOpen, profileId, runtimeVer] = next;
+    const initialSec = next[5];
     if (!isOpen) return;
     const openedNow =
       !prev ||
@@ -318,6 +329,14 @@ const profileSchema = computed<
           activeDriverSchema.value.fields,
         );
         await store.patchProfile(ctx.record.id, payload);
+        const nextWorkspaceId = String(values.workspaceId ?? '').trim();
+        if (
+          !ctx.record.isRunning &&
+          nextWorkspaceId &&
+          nextWorkspaceId !== ctx.record.workspaceId
+        ) {
+          await store.moveProfileToWorkspace(ctx.record.id, nextWorkspaceId);
+        }
         if (ctx.actionKey === 'save-restart' && ctx.record.isRunning) {
           await store.stopProfile(ctx.record.id, false);
           try {
@@ -325,7 +344,7 @@ const profileSchema = computed<
           } catch (error) {
             const raw = error instanceof Error ? error.message : String(error);
             const parsed = parseDriverFailureMessage(raw);
-            throw new Error(parsed.message || raw);
+            throw new Error(parsed.message || raw, { cause: error });
           }
           emit('saved', 'restart', trimmedName, ctx.record.id);
         } else {
@@ -385,6 +404,19 @@ const profileSchema = computed<
             groupId: 'browser-group',
             tagsId: 'browser-tags',
           }),
+          {
+            component: 'Select',
+            componentProps: () => ({ options: workspaceOptions.value }),
+            disabledWhen: ({ record }) => Boolean(record?.isRunning),
+            help: ({ record }) =>
+              record?.isRunning ? $t('browsers.workspace_running_hint') : '',
+            id: 'browser-workspace',
+            label: () => $t('browsers.field_workspace'),
+            name: 'workspaceId',
+            testId: 'browser-workspace-select',
+            visibleWhen: ({ mode: m }) =>
+              m === 'edit' && workspaceOptions.value.length > 1,
+          },
           ...createStartupAndExtensionFields({
             extensionsId: 'browser-extensions',
             startupUrlsId: 'browser-startup-urls',

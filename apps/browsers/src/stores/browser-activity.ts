@@ -20,7 +20,11 @@ export const useBrowserActivityStore = defineStore('browsers:activity', () => {
   const activityLogs = ref<BrowserActivityLog[]>([]);
   const activityLoading = ref(false);
   const workspaceActivityLogs = ref<BrowserActivityLog[]>([]);
+  const hasResolvedWorkspace = ref(false);
   const workspaceActivityLoading = ref(false);
+  const workspaceInitialLoading = computed(
+    () => !hasResolvedWorkspace.value && workspaceActivityLogs.value.length === 0,
+  );
 
   async function fetchBrowserActivity(id: string, limit = 50) {
     activityLoading.value = true;
@@ -62,6 +66,7 @@ export const useBrowserActivityStore = defineStore('browsers:activity', () => {
       workspaceActivityLogs.value = [];
       return [];
     } finally {
+      hasResolvedWorkspace.value = true;
       workspaceActivityLoading.value = false;
     }
   }
@@ -119,5 +124,6 @@ export const useBrowserActivityStore = defineStore('browsers:activity', () => {
     fetchWorkspaceActivity,
     workspaceActivityLoading,
     workspaceActivityLogs,
+    workspaceInitialLoading,
   };
 });

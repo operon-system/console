@@ -3,7 +3,7 @@ import type { Component } from 'vue';
 
 import { computed } from 'vue';
 
-import { Spinner } from '@operon-core/shadcn-ui';
+import { Skeleton, Spinner } from '@operon-core/shadcn-ui';
 
 import {
   resolveFilterMetricPresetKey,
@@ -25,6 +25,7 @@ export interface FooterMetricItem {
 
 const props = withDefaults(
   defineProps<{
+    initialLoading?: boolean;
     items: FooterMetricItem[];
     loaded?: number;
     loading?: boolean;
@@ -32,6 +33,7 @@ const props = withDefaults(
     total?: number;
   }>(),
   {
+    initialLoading: false,
     loaded: undefined,
     loading: false,
     selectedFilters: () => ({}),
@@ -109,51 +111,42 @@ function handleClick(item: FooterMetricItem) {
     data-testid="operon-footer-metrics"
   >
     <div class="flex flex-wrap items-center gap-0.5">
-      <template v-for="item in items" :key="item.key">
-        <button
-          v-if="isInteractive(item)"
-          type="button"
-          :aria-pressed="activeKey === item.key"
-          :data-testid="`metric-footer-${item.key}`"
-          :title="
-            item.hint
-              ? `${item.label}: ${item.value} (${item.hint})`
-              : `${item.label}: ${item.value}`
-          "
-          class="inline-flex h-5 cursor-pointer items-center gap-1 rounded-xs px-1.5 text-[11px] leading-none whitespace-nowrap tabular-nums transition-colors"
-          :class="resolveButtonClass(item)"
-          @click="handleClick(item)"
-        >
-          <component
-            :is="item.icon"
-            v-if="item.icon"
-            class="size-3 shrink-0"
-            :class="item.iconClass"
-          />
-          <span>{{ item.label }}</span>
-          <span class="font-mono font-medium">{{ item.value }}</span>
-        </button>
-
-        <span
-          v-else
-          :data-testid="`metric-footer-${item.key}`"
-          :title="
-            item.hint
-              ? `${item.label}: ${item.value} (${item.hint})`
-              : `${item.label}: ${item.value}`
-          "
-          class="text-muted-foreground inline-flex h-5 items-center gap-1 px-1.5 text-[11px] leading-none whitespace-nowrap tabular-nums"
-        >
-          <component
-            :is="item.icon"
-            v-if="item.icon"
-            class="size-3 shrink-0"
-            :class="item.iconClass"
-          />
-          <span>{{ item.label }}</span>
-          <span class="font-mono font-medium">{{ item.value }}</span>
-        </span>
-      </template>
+      <component
+        :is="isInteractive(item) ? 'button' : 'span'"
+        v-for="item in items"
+        :key="item.key"
+        :type="isInteractive(item) ? 'button' : undefined"
+        :aria-pressed="isInteractive(item) ? activeKey === item.key : undefined"
+        :data-testid="`metric-footer-${item.key}`"
+        :title="
+          item.hint
+            ? `${item.label}: ${item.value} (${item.hint})`
+            : `${item.label}: ${item.value}`
+        "
+        :class="
+          isInteractive(item)
+            ? [
+                'inline-flex h-5 cursor-pointer items-center gap-1 rounded-xs px-1.5 text-[11px] leading-none whitespace-nowrap tabular-nums transition-colors',
+                resolveButtonClass(item),
+              ]
+            : 'text-muted-foreground inline-flex h-5 items-center gap-1 px-1.5 text-[11px] leading-none whitespace-nowrap tabular-nums'
+        "
+        @click="isInteractive(item) && handleClick(item)"
+      >
+        <component
+          :is="item.icon"
+          v-if="item.icon"
+          class="size-3 shrink-0"
+          :class="item.iconClass"
+        />
+        <span>{{ item.label }}</span>
+        <Skeleton
+          v-if="initialLoading"
+          class="h-3 w-5 rounded-xs"
+          :data-testid="`metric-footer-${item.key}-skeleton`"
+        />
+        <span v-else class="font-mono font-medium">{{ item.value }}</span>
+      </component>
     </div>
 
     <div class="flex flex-wrap items-center gap-2">

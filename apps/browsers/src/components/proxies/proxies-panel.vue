@@ -241,7 +241,7 @@ const {
   ],
   columns: toggleColumns,
   createGridOptions: buildGridOptions,
-  defaultPageSize: 10,
+  defaultPageSize: 1000,
   fetchPage,
   filterFields,
   gridRef,
@@ -526,6 +526,7 @@ async function handleBulkDelete(targets: PoolProxyRecord[]) {
     <OperonVxeGrid
       ref="gridRef"
       class="min-h-0 flex-1"
+      :initial-loading="store.initialLoading"
       :maximized="maximized"
       :options="mergedGridOptions"
       @checkbox-change="onCheckboxChange"
@@ -543,7 +544,7 @@ async function handleBulkDelete(targets: PoolProxyRecord[]) {
           :facet-counts="facetCounts"
           :filter-fields="filterFields"
           :infinite-scroll="infiniteScroll"
-          :loading="store.loading"
+          :loading="store.loading && !store.initialLoading"
           :maximized="maximized"
           :on-clear-selection="clearSelection"
           :on-refresh="() => void store.fetchProxies().catch(() => {})"
@@ -635,6 +636,7 @@ async function handleBulkDelete(targets: PoolProxyRecord[]) {
       </template>
       <template #footer>
         <OperonVxeFooterMetrics
+          :initial-loading="store.initialLoading"
           :items="proxyFooterItems"
           :loaded="loadedCount"
           :loading="loadingMore"

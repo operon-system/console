@@ -1,13 +1,17 @@
 export { default as ActionUndoBar } from './action-undo-bar.vue';
 export {
+  type ClientVxeFetchAll,
   type ClientVxeFetcherOptions,
   createClientVxeFetcher,
+  resolveClientVxeFetchAll,
 } from './client-fetch';
 export { registerShadcnVxeInterceptors } from './interceptors';
+export { default as OperonVxeCheckboxHeader } from './OperonVxeCheckboxHeader.vue';
 export { default as OperonVxeFooterMetrics } from './OperonVxeFooterMetrics.vue';
 export type { FooterMetricItem } from './OperonVxeFooterMetrics.vue';
 export { default as OperonVxeGrid } from './OperonVxeGrid.vue';
 export { default as OperonVxePagination } from './OperonVxePagination.vue';
+export { default as OperonVxeTableSkeleton } from './OperonVxeTableSkeleton.vue';
 export { default as OperonVxeToolbar } from './OperonVxeToolbar.vue';
 export { registerShadcnVxeRenderers } from './renderers';
 export {
@@ -39,6 +43,12 @@ export {
   type VxePageFetchResult,
   type VxeRowActionContext,
 } from './use-operon-vxe-table';
+export {
+  attachVxeCheckboxHeaderBinding,
+  resolveVxeCheckboxHeaderBinding,
+  type VxeCheckboxHeaderBinding,
+  type VxeHeaderCheckboxState,
+} from './use-vxe-checkbox-header';
 export {
   resolveVxeContextMenuBinding,
   useVxeContextMenu,

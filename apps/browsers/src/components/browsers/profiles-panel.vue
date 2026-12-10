@@ -43,7 +43,6 @@ import {
   createBrowserSingleActionGroups,
 } from './browser-actions';
 import BrowsersTableMetrics from './browsers-table-metrics.vue';
-import BrowsersTableRowActions from './browsers-table-row-actions.vue';
 import {
   buildPoolProxyMap,
   createBrowserFacetExtractors,
@@ -176,7 +175,7 @@ const {
   columns: toggleColumns,
   createGridOptions: (ctx) => createBrowsersGridOptions(ctx),
   defaultColumnVisibility: DEFAULT_BROWSER_COLUMN_VISIBILITY,
-  defaultPageSize: 10,
+  defaultPageSize: 1000,
   exportFilename: 'operon-browsers',
   fetchPage,
   filterFields,
@@ -249,10 +248,7 @@ function getRowProxyLabel(profile: BrowserProfileRecord): string {
 function handleCellClick(
   params: VxeTableDefines.CellClickEventParams<BrowserProfileRecord>,
 ) {
-  if (
-    params.column?.type === 'checkbox' ||
-    params.column?.field === 'actions'
-  ) {
+  if (params.column?.type === 'checkbox') {
     return;
   }
   const target = params.$event?.target as HTMLElement | null | undefined;
@@ -638,18 +634,6 @@ async function handleCancelDriverLaunch(version: string) {
         >
           {{ profile.timezone || 'UTC' }}
         </span>
-      </template>
-
-      <template #actions="{ row: profile }">
-        <div class="flex justify-end" @click.stop>
-          <BrowsersTableRowActions
-            :actions="actions"
-            :mutating="
-              store.isMutating(profile.id) || store.isQueued(profile.id)
-            "
-            :profile="profile"
-          />
-        </div>
       </template>
 
       <template #empty>

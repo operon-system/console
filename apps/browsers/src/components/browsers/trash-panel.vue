@@ -196,7 +196,7 @@ const {
   ],
   columns: toggleColumns,
   createGridOptions: buildGridOptions,
-  defaultPageSize: 10,
+  defaultPageSize: 1000,
   fetchPage,
   gridRef,
   resolveRowActions: ({ row }) => buildRowActions(row),
@@ -309,6 +309,7 @@ async function handleBulkPurge(targets: BrowserProfileRecord[]) {
     <OperonVxeGrid
       ref="gridRef"
       class="min-h-0 flex-1"
+      :initial-loading="store.initialLoading"
       :maximized="maximized"
       :options="mergedGridOptions"
       @checkbox-change="onCheckboxChange"
@@ -324,7 +325,7 @@ async function handleBulkPurge(targets: BrowserProfileRecord[]) {
           :context-menu-enabled="contextMenuEnabled"
           :density="density"
           :infinite-scroll="infiniteScroll"
-          :loading="store.trashLoading"
+          :loading="store.trashLoading && !store.initialLoading"
           :maximized="maximized"
           :on-clear-selection="clearSelection"
           :on-refresh="() => void store.fetchTrash().catch(() => {})"
@@ -414,6 +415,7 @@ async function handleBulkPurge(targets: BrowserProfileRecord[]) {
       </template>
       <template #footer>
         <OperonVxeFooterMetrics
+          :initial-loading="store.initialLoading"
           :items="[
             {
               icon: Trash2,

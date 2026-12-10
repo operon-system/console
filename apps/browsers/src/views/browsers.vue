@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { Component } from 'vue';
 
-import type { BrowserProfileRecord } from '../api/browsers';
+import type {
+  BrowserProfileRecord,
+  StealthAuditResult,
+} from '../api/browsers';
 import type {
   BulkEditOpenOptions,
   DriverFailureBannerPayload,
@@ -28,8 +31,6 @@ import {
 import { useDaemonHeartbeat, useSecondarySidebar } from '@operon/kernel';
 
 import {
-  Badge,
-  Skeleton,
   Tabs,
   TabsContent,
   TabsList,
@@ -94,15 +95,16 @@ const CliCommandDialog = defineAsyncComponent(
 const CookiesDialog = defineAsyncComponent(
   () => import('../components/browsers/cookies-dialog.vue'),
 );
+const StealthAuditDialog = defineAsyncComponent(
+  () => import('../components/browsers/stealth-audit-dialog.vue'),
+);
 
 type CenterPanel = 'activity' | 'drivers' | 'profiles' | 'proxies' | 'trash';
 
 interface CenterTabDefinition {
-  badge?: () => number | undefined;
   icon: Component;
   id: CenterPanel;
   label: () => string;
-  loading?: () => boolean;
   onActivate?: () => void;
   onRefresh?: () => Promise<unknown>;
 }
@@ -119,37 +121,27 @@ const { execute: executeDelete, isLoading: deleteLoading } = useAsyncAction();
 const maybeRoute = inject(routeLocationKey, null);
 const secondarySidebar = useSecondarySidebar();
 
-const installedDriverCount = computed(
-  () => driversStore.drivers.filter((d) => d.installed).length,
-);
-
 const centerTabs: readonly CenterTabDefinition[] = [
   {
-    badge: () => store.stats.total,
     icon: Globe,
     id: 'profiles',
     label: () => $t('browsers.cmd_tab_profiles'),
-    loading: () => store.initialLoading,
     onRefresh: async () => {
       await store.fetchBrowsers(store.hasResolved);
       await driversStore.fetchDrivers().catch(() => {});
     },
   },
   {
-    badge: () => proxiesStore.items.length,
     icon: Server,
     id: 'proxies',
     label: () => $t('browsers.cmd_tab_proxies'),
-    loading: () => proxiesStore.initialLoading,
     onActivate: () => void proxiesStore.fetchProxies().catch(() => {}),
     onRefresh: () => proxiesStore.fetchProxies(),
   },
   {
-    badge: () => installedDriverCount.value,
     icon: Cpu,
     id: 'drivers',
     label: () => $t('browsers.drivers_btn'),
-    loading: () => driversStore.initialLoading,
     onRefresh: () => driversStore.fetchDrivers(),
   },
   {
@@ -203,6 +195,9 @@ const batchOpen = ref(false);
 const bulkEditOpen = ref(false);
 const bulkEditTargets = ref<BrowserProfileRecord[]>([]);
 const bulkEditOptions = ref<BulkEditOpenOptions>({ mode: 'full' });
+const stealthOpen = ref(false);
+const stealthReport = ref<null | StealthAuditResult>(null);
+const stealthRerunning = ref(false);
 const mountedDialogs = reactive({
   batch: false,
   bulkEdit: false,
@@ -211,6 +206,7 @@ const mountedDialogs = reactive({
   del: false,
   imp: false,
   settings: false,
+  stealth: false,
 });
 
 watch(
@@ -222,8 +218,9 @@ watch(
     deleteOpen,
     importOpen,
     settingsOpen,
+    stealthOpen,
   ],
-  ([batch, bulkEdit, cli, cookies, del, imp, settings]) => {
+  ([batch, bulkEdit, cli, cookies, del, imp, settings, stealth]) => {
     if (batch) mountedDialogs.batch = true;
     if (bulkEdit) mountedDialogs.bulkEdit = true;
     if (cli) mountedDialogs.cli = true;
@@ -231,6 +228,7 @@ watch(
     if (del) mountedDialogs.del = true;
     if (imp) mountedDialogs.imp = true;
     if (settings) mountedDialogs.settings = true;
+    if (stealth) mountedDialogs.stealth = true;
   },
 );
 const deleteTargets = ref<BrowserProfileRecord[]>([]);
@@ -411,7 +409,22 @@ const browserActions = useBrowserActions({
   onLaunchFailure: (banner) => {
     launchFailureBanner.value = banner;
   },
+  onStealthAudit: (report) => {
+    stealthReport.value = report;
+    stealthOpen.value = true;
+  },
 });
+
+async function handleRecheckStealth(browserId: string) {
+  const profile = store.items.find((item) => item.id === browserId);
+  if (!profile) return;
+  stealthRerunning.value = true;
+  try {
+    await browserActions.inspectStealth(profile);
+  } finally {
+    stealthRerunning.value = false;
+  }
+}
 
 const { pushBellNotification, runWithToast } = browserActions;
 
@@ -534,14 +547,6 @@ async function handleRefreshActive() {
           >
             <component :is="tab.icon" />
             <span>{{ tab.label() }}</span>
-            <Skeleton
-              v-if="tab.loading?.()"
-              class="h-4 w-5 rounded-full"
-              :data-testid="`tab-badge-skeleton-${tab.id}`"
-            />
-            <Badge v-else-if="tab.badge" variant="secondary">
-              {{ tab.badge() }}
-            </Badge>
           </TabsTrigger>
         </TabsList>
       </template>
@@ -685,6 +690,13 @@ async function handleRefreshActive() {
         :targets="bulkEditTargets"
         :visible-fields="bulkEditOptions.visibleFields"
         @applied="handleBulkEditApplied"
+      />
+      <StealthAuditDialog
+        v-if="mountedDialogs.stealth"
+        v-model:open="stealthOpen"
+        :loading="stealthRerunning"
+        :report="stealthReport"
+        @recheck="handleRecheckStealth"
       />
     </Page>
   </Tabs>

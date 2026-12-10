@@ -137,6 +137,10 @@ export type ImportCookiesResponse =
   components['schemas']['ImportCookiesResponse'];
 export type InspectBrowserRequest =
   components['schemas']['InspectBrowserRequest'];
+export type StealthAuditCheckDto =
+  components['schemas']['StealthAuditCheckDto'];
+export type StealthAuditResponse =
+  components['schemas']['StealthAuditResponse'];
 export type UpdateExtensionsRequest =
   components['schemas']['UpdateExtensionsRequest'];
 export type SetDefaultBrowserResponse =

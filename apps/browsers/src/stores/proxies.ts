@@ -1,6 +1,6 @@
 import type { CreatePoolProxyInput, PoolProxyRecord } from '../api/proxies';
 
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { createKernelDaemonClient, useKernel } from '@operon/kernel';
 
@@ -17,12 +17,14 @@ export const useProxiesStore = defineStore('browsers:proxies', () => {
   const eventsStore = useBrowserEventsStore();
   const queryClient = getBrowsersQueryClient();
 
+  const hasAttemptedFetch = ref(false);
   const mutatingIds = ref<string[]>([]);
   const activeWorkspaceId = computed(() => kernel.workspace.activeId || '');
 
   const proxiesQuery = useQuery(
     {
       enabled: false,
+      placeholderData: (previousData) => previousData,
       queryFn: async () => {
         const rows = await api.list({
           workspaceId: activeWorkspaceId.value || undefined,
@@ -30,6 +32,7 @@ export const useProxiesStore = defineStore('browsers:proxies', () => {
         return Array.isArray(rows) ? rows : [];
       },
       queryKey: computed(() => ['proxies', activeWorkspaceId.value] as const),
+      staleTime: 15_000,
     },
     queryClient,
   );
@@ -37,12 +40,26 @@ export const useProxiesStore = defineStore('browsers:proxies', () => {
   const items = computed<PoolProxyRecord[]>(
     () => proxiesQuery.data.value ?? [],
   );
+  const hasResolved = computed(
+    () => hasAttemptedFetch.value || proxiesQuery.data.value !== undefined,
+  );
+  const initialLoading = computed(() => !hasResolved.value);
   const loading = computed(() => proxiesQuery.isFetching.value);
 
   async function fetchProxies() {
-    const res = await proxiesQuery.refetch();
-    return res.data ?? items.value;
+    try {
+      const res = await proxiesQuery.refetch();
+      return res.data ?? items.value;
+    } finally {
+      hasAttemptedFetch.value = true;
+    }
   }
+
+  watch(activeWorkspaceId, () => {
+    if (hasAttemptedFetch.value) {
+      void fetchProxies().catch(() => {});
+    }
+  });
 
   function setMutating(id: string, on: boolean) {
     mutatingIds.value = on
@@ -119,6 +136,8 @@ export const useProxiesStore = defineStore('browsers:proxies', () => {
     batchImport,
     createProxy,
     fetchProxies,
+    hasResolved,
+    initialLoading,
     isMutating: (id: string) => mutatingIds.value.includes(id),
     items,
     loading,

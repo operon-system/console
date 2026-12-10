@@ -1330,7 +1330,33 @@ describe('operon vxe-table shadcn-vue adapter', () => {
     bulkTrigger?.click();
     await flushPromises();
     await nextTick();
-    expect(bulkTrigger?.dataset.state).toBe('open');
+
+    // Drill-down displays Back button with submenu title and keeps menu open
+    const backBtn = document.body.querySelector<HTMLElement>(
+      '[data-testid="vxe-context-action-back"]',
+    );
+    expect(backBtn?.textContent).toContain('2 selected');
+    expect(
+      document.body.querySelector('[data-testid="vxe-context-action-edit"]'),
+    ).toBeNull();
+
+    // Clicking Back returns to root menu items without closing menu
+    backBtn?.click();
+    await flushPromises();
+    await nextTick();
+    expect(
+      document.body.querySelector('[data-testid="vxe-context-action-edit"]')
+        ?.textContent,
+    ).toContain('Edit Alpha');
+
+    // Drill into bulk submenu again and invoke bulk action
+    document.body
+      .querySelector<HTMLElement>(
+        '[data-testid="vxe-context-action-bulk-selection"]',
+      )
+      ?.click();
+    await flushPromises();
+    await nextTick();
 
     const bulkRunItem = document.body.querySelector<HTMLElement>(
       '[data-testid="vxe-context-action-bulk-run"]',

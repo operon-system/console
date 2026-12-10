@@ -17,6 +17,7 @@ import { useKernel } from '@operon/kernel';
 import { useBrowserProfileResources } from './profile-schema-fields';
 import {
   BULK_FIELD_REGISTRY,
+  BULK_KEEP_SENTINEL,
   buildBulkPatchPayload,
   createInitialBulkDraft,
   evaluateBulkEditWarnings,
@@ -53,6 +54,13 @@ const driverVersionOptions = computed(() =>
   buildDriverVersionOptions({ installedOnly: false }),
 );
 
+const workspaceOptions = computed(() =>
+  (kernel.workspace.items ?? []).map((ws) => ({
+    label: `${ws.name} (${ws.slug})`,
+    value: ws.id,
+  })),
+);
+
 const proxyOptions = computed(() =>
   proxiesStore.items.map((p) => {
     const baseLabel = p.name?.trim() || p.displayUri;
@@ -73,6 +81,7 @@ function buildTierFields(tier: 'locale_network' | 'safe'): SchemaFieldDef[] {
   const deps = {
     driverVersionOptions: driverVersionOptions.value,
     proxyOptions: proxyOptions.value,
+    workspaceOptions: workspaceOptions.value,
   };
   const fields: SchemaFieldDef[] = [];
   for (const descriptor of BULK_FIELD_REGISTRY) {
@@ -97,8 +106,9 @@ const sheetSchema = computed<
   if (safeFields.length > 0) {
     sections.push({
       bordered: true,
-      collapsible: false,
+      collapsible: true,
       columns: 2,
+      defaultOpen: true,
       fields: safeFields,
       id: 'sec-bulk-safe',
       kind: 'form',
@@ -109,8 +119,9 @@ const sheetSchema = computed<
   if (localeFields.length > 0) {
     sections.push({
       bordered: true,
-      collapsible: false,
+      collapsible: true,
       columns: 2,
+      defaultOpen: true,
       fields: localeFields,
       id: 'sec-bulk-locale',
       kind: 'form',
@@ -156,13 +167,55 @@ const sheetSchema = computed<
     onSubmit: async (values) => {
       if (props.targets.length === 0 || !hasBulkChanges(values)) return;
       const { patch, tagsMode } = buildBulkPatchPayload(values);
-      const res = await browsersStore.batchPatchProfiles({
-        ids: props.targets.map((t) => t.id),
-        patch,
-        tagsMode,
-      });
-      const updatedCount = res.updated.length;
-      const skippedCount = res.skipped.length + res.errors.length;
+      const hasPatch = Object.keys(patch).length > 0;
+      const nextWorkspaceId = String(
+        values.workspaceId ?? BULK_KEEP_SENTINEL,
+      ).trim();
+      const hasWorkspaceMove = Boolean(
+        nextWorkspaceId && nextWorkspaceId !== BULK_KEEP_SENTINEL,
+      );
+      if (!hasPatch && !hasWorkspaceMove) return;
+
+      let updatedCount = 0;
+      let skippedCount = 0;
+
+      if (hasPatch) {
+        const res = await browsersStore.batchPatchProfiles({
+          ids: props.targets.map((t) => t.id),
+          patch,
+          tagsMode,
+        });
+        updatedCount = res.updated.length;
+        skippedCount = res.skipped.length + res.errors.length;
+      }
+
+      if (hasWorkspaceMove) {
+        const eligible = props.targets.filter(
+          (t) => !t.isRunning && t.workspaceId !== nextWorkspaceId,
+        );
+        let moved = 0;
+        let moveFailed = 0;
+        for (const target of eligible) {
+          try {
+            await browsersStore.moveProfileToWorkspace(
+              target.id,
+              nextWorkspaceId,
+            );
+            moved += 1;
+          } catch {
+            moveFailed += 1;
+          }
+        }
+        const runningSkipped = props.targets.filter((t) => t.isRunning).length;
+        const wsSkipped = runningSkipped + moveFailed;
+        if (hasPatch) {
+          skippedCount = Math.max(skippedCount, wsSkipped);
+        } else {
+          updatedCount = moved;
+          skippedCount = wsSkipped;
+        }
+      }
+
       const msg =
         skippedCount > 0
           ? $t('browsers.bulk_edit_partial', {

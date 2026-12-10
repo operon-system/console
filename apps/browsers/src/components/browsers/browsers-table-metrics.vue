@@ -10,6 +10,7 @@ import { CheckCircle2, Shield, Wifi } from '@lucide/vue';
 import { $t } from '../../locales';
 
 interface Props {
+  initialLoading?: boolean;
   loaded?: number;
   loading?: boolean;
   selectedFilters: Record<string, string[]>;
@@ -23,6 +24,7 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
+  initialLoading: false,
   loaded: undefined,
   loading: false,
   total: undefined,
@@ -74,6 +76,7 @@ const items = computed<FooterMetricItem[]>(() => [
 
 <template>
   <OperonVxeFooterMetrics
+    :initial-loading="initialLoading"
     :items="items"
     :loaded="loaded"
     :loading="loading"

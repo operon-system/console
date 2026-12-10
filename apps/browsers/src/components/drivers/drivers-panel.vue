@@ -16,7 +16,7 @@ import {
 } from '@operon/common-ui';
 import { useDaemonHeartbeat, useKernel } from '@operon/kernel';
 
-import { Badge, Skeleton, Spinner } from '@operon-core/shadcn-ui';
+import { Badge, Spinner } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
 import { Check, Cpu, Download, SearchX, Trash2 } from '@lucide/vue';
@@ -257,7 +257,7 @@ const {
   },
   columns: toggleColumns,
   createGridOptions: (ctx) => createDriversGridOptions(ctx),
-  defaultPageSize: 10,
+  defaultPageSize: 1000,
   fetchPage,
   filterFields,
   gridRef,
@@ -338,20 +338,10 @@ watch(
       </div>
     </div>
 
-    <div
-      v-if="driversStore.driversLoading && driversStore.drivers.length === 0"
-      class="flex flex-col gap-3"
-    >
-      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Skeleton v-for="idx in 4" :key="idx" class="h-20 w-full rounded-xl" />
-      </div>
-      <Skeleton class="h-64 w-full rounded-xl" />
-    </div>
-
     <OperonVxeGrid
-      v-else
       ref="gridRef"
       class="min-h-0 flex-1"
+      :initial-loading="driversStore.initialLoading"
       :maximized="maximized"
       :options="gridOptions"
       @cell-click="handleCellClick"
@@ -370,7 +360,7 @@ watch(
           :facet-counts="facetCounts"
           :filter-fields="filterFields"
           :infinite-scroll="infiniteScroll"
-          :loading="driversStore.driversLoading"
+          :loading="driversStore.driversLoading && !driversStore.initialLoading"
           :maximized="maximized"
           :on-clear-selection="clearSelection"
           :on-refresh="refreshAll"
@@ -509,6 +499,7 @@ watch(
       <template #footer>
         <DriversTableMetrics
           :drivers="driversStore.drivers"
+          :initial-loading="driversStore.initialLoading"
           :loaded="loadedCount"
           :loading="loadingMore"
           :selected-filters="selectedFilters"

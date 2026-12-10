@@ -205,6 +205,7 @@ export function buildProfileInitialValues(
         fp.screenWidth,
         fp.screenHeight,
       ),
+      workspaceId: target.workspaceId || '',
     },
   };
 }

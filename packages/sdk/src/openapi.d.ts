@@ -592,7 +592,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Launch profile directly to a stealth/fingerprint verification page */
+        /** Run 100% offline CDP stealth and fingerprint consistency audit on a profile */
         post: operations["inspect_browser_stealth"];
         delete?: never;
         options?: never;
@@ -2239,8 +2239,8 @@ export interface components {
             status: string;
         };
         InspectBrowserRequest: {
-            /** @description Target check suite: 'iphey' | 'sannysoft' | 'browserscan' */
-            target?: string | null;
+            /** @description Execution mode: 'offline_cdp' (default). Kept optional for forward compatibility. */
+            mode?: string | null;
         };
         LifecycleSettings: {
             /**
@@ -2637,6 +2637,31 @@ export interface components {
             status: string;
             userDataDir?: string | null;
             wsUrl?: string | null;
+        };
+        StealthAuditCheckDto: {
+            actual: string;
+            category: string;
+            detail?: string | null;
+            expected?: string | null;
+            id: string;
+            label: string;
+            /** @description Check outcome: 'pass' | 'warn' | 'fail' */
+            status: string;
+        };
+        StealthAuditResponse: {
+            botdDetected: boolean;
+            botdKind?: string | null;
+            browserId: string;
+            checks: components["schemas"]["StealthAuditCheckDto"][];
+            failed: number;
+            /** @description 'attached_live' | 'ephemeral_headless' */
+            mode: string;
+            passed: number;
+            profileName: string;
+            /** Format: int32 */
+            score: number;
+            summary: unknown;
+            warnings: number;
         };
         /** @description Response payload when a browser process is terminated */
         StopBrowserResponse: {
@@ -4381,13 +4406,13 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Stealth inspection launched */
+            /** @description Offline CDP stealth audit completed */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StartBrowserSessionResponse"];
+                    "application/json": components["schemas"]["StealthAuditResponse"];
                 };
             };
         };

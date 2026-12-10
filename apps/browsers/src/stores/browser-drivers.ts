@@ -28,13 +28,16 @@ export const useBrowserDriversStore = defineStore('browsers:drivers', () => {
   const eventsStore = useBrowserEventsStore();
   const queryClient = getBrowsersQueryClient();
 
+  const hasAttemptedFetch = ref(false);
   const driverProgress = ref<Record<string, DriverProgressState>>({});
 
   const driversQuery = useQuery(
     {
       enabled: false,
+      placeholderData: (previousData) => previousData,
       queryFn: () => api.list(),
       queryKey: DRIVERS_QUERY_KEY,
+      staleTime: 30_000,
     },
     queryClient,
   );
@@ -50,6 +53,10 @@ export const useBrowserDriversStore = defineStore('browsers:drivers', () => {
   const driverSchemas = computed<Record<string, DriverCapabilitySchema>>(
     () => driversQuery.data.value?.schemas ?? {},
   );
+  const hasResolved = computed(
+    () => hasAttemptedFetch.value || driversQuery.data.value !== undefined,
+  );
+  const initialLoading = computed(() => !hasResolved.value);
   const driversLoading = computed(() => driversQuery.isFetching.value);
 
   function resolveDriverSchema(
@@ -87,11 +94,15 @@ export const useBrowserDriversStore = defineStore('browsers:drivers', () => {
   }
 
   async function fetchDrivers() {
-    const result = await driversQuery.refetch();
-    if (result.error) {
-      throw result.error;
+    try {
+      const result = await driversQuery.refetch();
+      if (result.error) {
+        throw result.error;
+      }
+      return result.data;
+    } finally {
+      hasAttemptedFetch.value = true;
     }
-    return result.data;
   }
 
   const installMutation = useMutation(
@@ -259,6 +270,8 @@ export const useBrowserDriversStore = defineStore('browsers:drivers', () => {
     drivers,
     driversLoading,
     fetchDrivers,
+    hasResolved,
+    initialLoading,
     installDriver: (version: string) => installMutation.mutateAsync(version),
     pushDriverNotification,
     resolveDriverSchema,

@@ -180,7 +180,10 @@
     "menuIcons": "Icon trong menu",
     "pinLeft": "Ghim trái",
     "pinRight": "Ghim phải",
-    "unpinColumn": "Bỏ ghim cột"
+    "unpinColumn": "Bỏ ghim cột",
+    "selectAllMatching": "Chọn tất cả ({count})",
+    "selectLoadedRows": "Chọn đã tải ({count})",
+    "invertSelection": "Đảo chọn đã tải"
   },
   "csv": {
     "chooseFile": "Chọn file .csv",

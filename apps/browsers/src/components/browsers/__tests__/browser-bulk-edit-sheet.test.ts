@@ -164,6 +164,22 @@ describe('bulk-edit-schema pure registry and warning engine', () => {
       targets,
     });
     expect(safeOnlyWarnings).toEqual([]);
+
+    // Workspace move marks form dirty without touching batch-patch payload and warns if any target is running
+    const wsDraft = {
+      ...createInitialBulkDraft(),
+      workspaceId: 'ws-growth',
+    };
+    expect(hasBulkChanges(wsDraft)).toBe(true);
+    expect(buildBulkPatchPayload(wsDraft).patch).toEqual({});
+    const wsWarnings = evaluateBulkEditWarnings({
+      draft: wsDraft,
+      proxies: [],
+      targets,
+    });
+    expect(wsWarnings.map((w) => w.code)).toContain(
+      'move_workspace_running_skip',
+    );
   });
 });
 
@@ -283,6 +299,20 @@ describe('browserBulkEditSheet UI flows', () => {
     expect(
       document.querySelector('[data-testid="bulk-field-lang"]'),
     ).not.toBeNull();
+
+    // Both safe and locale cards use Shadcn toggleable accordion sections independently
+    const safeToggle = document.querySelector<HTMLButtonElement>(
+      '[data-testid="schema-section-toggle-sec-bulk-safe"]',
+    );
+    const localeToggle = document.querySelector<HTMLButtonElement>(
+      '[data-testid="schema-section-toggle-sec-bulk-locale"]',
+    );
+    expect(safeToggle?.getAttribute('aria-expanded')).toBe('true');
+    expect(localeToggle?.getAttribute('aria-expanded')).toBe('true');
+    safeToggle?.click();
+    await flushUi();
+    expect(safeToggle?.getAttribute('aria-expanded')).toBe('false');
+    expect(localeToggle?.getAttribute('aria-expanded')).toBe('true');
 
     const submitBtn = document.querySelector<HTMLButtonElement>(
       '[data-testid="bulk-edit-submit"]',

@@ -32,7 +32,6 @@ import {
   PopoverContent,
   PopoverTrigger,
   Separator,
-  Spinner,
   Switch,
 } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
@@ -83,7 +82,7 @@ interface OperonVxeToolbarProps {
   maximized?: boolean;
   onClearSelection?: () => void;
   onExportCsv?: () => void;
-  onRefresh?: () => void;
+  onRefresh?: () => unknown;
   onToggleContextMenu?: () => void;
   onToggleInfiniteScroll?: () => void;
   onToggleMaximize?: () => void;
@@ -141,6 +140,19 @@ const columnSearch = ref('');
 const { setMenuIcons, showMenuIcons } = useActionMenuIcons();
 const draggingField = ref<null | string>(null);
 const dragOverField = ref<null | string>(null);
+const localRefreshing = ref(false);
+
+async function handleRefreshClick() {
+  if (!props.onRefresh || localRefreshing.value) {
+    return;
+  }
+  localRefreshing.value = true;
+  try {
+    await props.onRefresh();
+  } finally {
+    localRefreshing.value = false;
+  }
+}
 
 const canResetColumns = computed(
   () =>
@@ -387,7 +399,6 @@ onBeforeUnmount(() =>
               <DropdownMenuSeparator />
             </template>
             <ActionMenuItems
-              :disabled="loading"
               :groups="visibleBulkGroups"
               item-class="text-xs"
               test-id-prefix="vxe-bulk"
@@ -432,12 +443,11 @@ onBeforeUnmount(() =>
           data-testid="vxe-toolbar-refresh"
           class="text-muted-foreground hover:text-foreground"
           :aria-label="$t('common.refresh')"
+          :aria-busy="loading || localRefreshing"
           :title="$t('common.refresh')"
-          :disabled="loading"
-          @click="onRefresh()"
+          @click="void handleRefreshClick()"
         >
-          <Spinner v-if="loading" />
-          <RefreshCw v-else />
+          <RefreshCw :class="(loading || localRefreshing) && 'animate-spin'" />
         </Button>
 
         <Button

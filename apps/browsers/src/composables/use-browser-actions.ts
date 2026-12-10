@@ -1,19 +1,16 @@
 import type { CsvColumn } from '@operon/common-ui';
 
-import type { BrowserProfileRecord } from '../api/browsers';
+import type {
+  BrowserProfileRecord,
+  StealthAuditResult,
+} from '../api/browsers';
 
-import { computed } from 'vue';
-
-import { downloadCsv, useAsyncAction, useClipboard } from '@operon/common-ui';
+import { downloadCsv, useAsyncAction } from '@operon/common-ui';
 import { useKernel } from '@operon/kernel';
 
 import { $t } from '../locales';
 import { useBrowsersStore } from '../stores/browsers';
 import { useProxiesStore } from '../stores/proxies';
-import {
-  buildBrowserLaunchPreview,
-  createDefaultCliCommandOptions,
-} from '../utils/cli-command-builder';
 import { pushBrowserNotification, runSettledBatch } from './batch-runner';
 
 export interface DriverFailureBannerPayload {
@@ -42,6 +39,7 @@ export interface UseBrowserActionsHooks {
   ) => void;
   onEdit?: (profile: BrowserProfileRecord) => void;
   onLaunchFailure?: (payload: DriverFailureBannerPayload | null) => void;
+  onStealthAudit?: (report: StealthAuditResult) => void;
 }
 
 const BROWSER_CSV_COLUMNS: readonly CsvColumn<BrowserProfileRecord>[] = [
@@ -112,11 +110,7 @@ export function useBrowserActions(hooks: UseBrowserActionsHooks = {}) {
   const kernel = useKernel();
   const store = useBrowsersStore();
   const proxiesStore = useProxiesStore();
-  const { copyToClipboard } = useClipboard();
   const { executeAction } = useAsyncAction();
-  const { execute: executeMove, isLoading: moving } = useAsyncAction();
-
-  const workspaceItems = computed(() => kernel.workspace.items ?? []);
 
   function pushBellNotification(
     severity: 'error' | 'info' | 'success' | 'warning',
@@ -143,10 +137,6 @@ export function useBrowserActions(hooks: UseBrowserActionsHooks = {}) {
       if (pooled?.displayUri?.trim()) return pooled.displayUri.trim();
     }
     return profile.proxy?.trim() || '';
-  }
-
-  function targetWorkspacesFor(profile: BrowserProfileRecord) {
-    return workspaceItems.value.filter((ws) => ws.id !== profile.workspaceId);
   }
 
   async function toggleRun(profile: BrowserProfileRecord) {
@@ -184,14 +174,6 @@ export function useBrowserActions(hooks: UseBrowserActionsHooks = {}) {
         );
       }
     }
-  }
-
-  async function setDefault(profile: BrowserProfileRecord) {
-    if (profile.isDefault) return;
-    await runWithToast(async () => {
-      await store.makeDefaultProfile(profile.id);
-      return $t('browsers.default_set_success', { name: profile.name });
-    });
   }
 
   async function duplicate(profile: BrowserProfileRecord) {
@@ -233,26 +215,27 @@ export function useBrowserActions(hooks: UseBrowserActionsHooks = {}) {
     );
   }
 
-  async function inspectStealth(profile: BrowserProfileRecord) {
-    await runWithToast(async () => {
-      await store.inspectStealth(profile.id, 'iphey');
-      return $t('browsers.stealth_inspect_started', { name: profile.name });
-    });
+  function assertValidStealthReport(report: StealthAuditResult): void {
+    if (
+      typeof report?.score !== 'number' ||
+      !Array.isArray(report?.checks)
+    ) {
+      throw new TypeError($t('browsers.stealth_audit_stale_daemon'));
+    }
   }
 
-  async function moveToWorkspace(
-    profile: BrowserProfileRecord,
-    targetWorkspaceId: string,
-  ) {
-    if (!targetWorkspaceId || targetWorkspaceId === profile.workspaceId) return;
-    await executeMove(
-      () => store.moveProfileToWorkspace(profile.id, targetWorkspaceId),
-      {
-        errorFallback: $t('browsers.browser_action_failed'),
-        success: $t('browsers.moved_success'),
-        tracking: { action: 'moveWorkspace', view: 'BrowsersActions' },
-      },
-    );
+  async function inspectStealth(profile: BrowserProfileRecord) {
+    await runWithToast(async () => {
+      const report = await store.inspectStealth(profile.id, 'offline_cdp');
+      assertValidStealthReport(report);
+      hooks.onStealthAudit?.(report);
+      return $t('browsers.stealth_audit_done_summary', {
+        failed: report.failed,
+        name: profile.name,
+        passed: report.passed,
+        score: report.score,
+      });
+    });
   }
 
   async function batchLaunch(rows: BrowserProfileRecord[]) {
@@ -327,16 +310,6 @@ export function useBrowserActions(hooks: UseBrowserActionsHooks = {}) {
     );
   }
 
-  function copyCliCommand(targets: BrowserProfileRecord[]) {
-    if (targets.length === 0) return;
-    const command = buildBrowserLaunchPreview(
-      targets,
-      createDefaultCliCommandOptions(),
-      resolveProxyTargetUri,
-    );
-    void copyToClipboard(command, $t('browsers.cli_dialog_copy_label'));
-  }
-
   function requestCliCommand(targets: BrowserProfileRecord[]) {
     if (targets.length === 0) return;
     hooks.onCliCommand?.(targets);
@@ -364,13 +337,6 @@ export function useBrowserActions(hooks: UseBrowserActionsHooks = {}) {
 
   function requestEdit(profile: BrowserProfileRecord) {
     hooks.onEdit?.(profile);
-  }
-
-  function availableTargetWorkspaces(targets: BrowserProfileRecord[]) {
-    if (targets.length === 0) return [];
-    return workspaceItems.value.filter((ws) =>
-      targets.some((profile) => profile.workspaceId !== ws.id),
-    );
   }
 
   async function runBatchMutation<TResult>(options: {
@@ -422,43 +388,33 @@ export function useBrowserActions(hooks: UseBrowserActionsHooks = {}) {
   }
 
   async function inspectStealthBatch(rows: BrowserProfileRecord[]) {
+    let firstReport: null | StealthAuditResult = null;
     await runBatchMutation({
       eligible: rows,
       formatMessage: (count, total) =>
         $t('browsers.batch_stealth_done', { count, total }),
-      runMany: (r) => store.inspectStealth(r.id, 'iphey'),
+      runMany: async (r) => {
+        const res = await store.inspectStealth(r.id, 'offline_cdp');
+        assertValidStealthReport(res);
+        if (!firstReport) {
+          firstReport = res;
+        }
+      },
       runSingle: inspectStealth,
     });
-  }
-
-  async function moveToWorkspaceBatch(
-    rows: BrowserProfileRecord[],
-    targetWorkspaceId: string,
-  ) {
-    await runBatchMutation({
-      eligible: rows.filter(
-        (r) => !r.isRunning && r.workspaceId !== targetWorkspaceId,
-      ),
-      formatMessage: (count, total) =>
-        $t('browsers.batch_move_done', { count, total }),
-      runMany: (r) => store.moveProfileToWorkspace(r.id, targetWorkspaceId),
-      runSingle: (r) => moveToWorkspace(r, targetWorkspaceId),
-    });
+    if (firstReport) {
+      hooks.onStealthAudit?.(firstReport);
+    }
   }
 
   return {
-    availableTargetWorkspaces,
     batchLaunch,
     batchStop,
-    copyCliCommand,
     duplicate,
     duplicateBatch,
     exportCsv,
     inspectStealth,
     inspectStealthBatch,
-    moveToWorkspace,
-    moveToWorkspaceBatch,
-    moving,
     probeProxy,
     probeProxyBatch,
     pushBellNotification,
@@ -468,8 +424,6 @@ export function useBrowserActions(hooks: UseBrowserActionsHooks = {}) {
     requestDelete,
     requestEdit,
     runWithToast,
-    setDefault,
-    targetWorkspacesFor,
     toggleRun,
     unbind,
     unbindBatch,

@@ -263,30 +263,30 @@ onUnmounted(() => {
         <slot name="titlebar"></slot>
       </template>
 
-      <div class="flex min-h-0 min-w-0 flex-1 overflow-hidden">
-        <SidebarProvider
-          :is-mobile="workbench.contextKeys.value.isMobile"
-          :open="!workbench.contextKeys.value.sidebarCollapsed"
-          :open-mobile="workbench.mobileDrawerOpen.value"
-          :sidebar-width="`${workbench.sidebarWidth.value}px`"
-          :sidebar-width-icon="sidebarWidthIcon"
-          :sidebar-width-mobile="sidebarWidthMobile"
-          @update:open-mobile="
-            (value: boolean) => (workbench.mobileDrawerOpen.value = value)
-          "
+      <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+        <div
+          v-show="!workbench.contextKeys.value.panelMaximized"
+          class="flex min-h-0 min-w-0 flex-1 overflow-hidden"
         >
-          <slot name="sidebar"></slot>
-          <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-            <div
-              v-show="!workbench.contextKeys.value.panelMaximized"
-              class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
-            >
+          <SidebarProvider
+            :is-mobile="workbench.contextKeys.value.isMobile"
+            :open="!workbench.contextKeys.value.sidebarCollapsed"
+            :open-mobile="workbench.mobileDrawerOpen.value"
+            :sidebar-width="`${workbench.sidebarWidth.value}px`"
+            :sidebar-width-icon="sidebarWidthIcon"
+            :sidebar-width-mobile="sidebarWidthMobile"
+            @update:open-mobile="
+              (value: boolean) => (workbench.mobileDrawerOpen.value = value)
+            "
+          >
+            <slot name="sidebar"></slot>
+            <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
               <slot name="editor"></slot>
             </div>
-            <slot name="panel"></slot>
-          </div>
-        </SidebarProvider>
-        <slot name="auxiliary"></slot>
+          </SidebarProvider>
+          <slot name="auxiliary"></slot>
+        </div>
+        <slot name="panel"></slot>
       </div>
 
       <template v-if="workbench.contextKeys.value.statusBarVisible">

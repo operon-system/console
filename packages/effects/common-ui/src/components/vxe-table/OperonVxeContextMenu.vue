@@ -242,7 +242,7 @@ defineExpose({
       :side-offset="0"
       :align-offset="0"
       :collision-padding="8"
-      class="w-max max-w-64 min-w-44"
+      class="max-h-96 w-max max-w-64 min-w-44 overflow-y-auto"
       data-testid="vxe-context-menu-content"
     >
       <template v-if="state.headerLabel">

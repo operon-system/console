@@ -36,6 +36,7 @@ export interface BulkEditWarning {
 export interface BulkFieldBuildDeps {
   driverVersionOptions: SchemaSelectOption[];
   proxyOptions: SchemaSelectOption[];
+  workspaceOptions?: SchemaSelectOption[];
 }
 
 export interface BulkFieldDescriptor {
@@ -123,6 +124,49 @@ function countProxyLocaleMismatches(
  * Tier 1 (`locale_network`) fields attach real-time cross-check warnings.
  */
 export const BULK_FIELD_REGISTRY: readonly BulkFieldDescriptor[] = [
+  {
+    applyToPatch: () => {},
+    buildSchemaFields: (deps) => {
+      const wsOpts = deps.workspaceOptions ?? [];
+      if (wsOpts.length <= 1) return [];
+      return [
+        {
+          component: 'Select',
+          componentProps: () => ({
+            options: [keepOption(), ...wsOpts],
+          }),
+          defaultValue: BULK_KEEP_SENTINEL,
+          id: 'bulk-workspace',
+          label: () => $t('browsers.field_workspace'),
+          name: 'workspaceId',
+          testId: 'bulk-field-workspace',
+        },
+      ];
+    },
+    defaults: { workspaceId: BULK_KEEP_SENTINEL },
+    evaluateWarnings: ({ targets }) => {
+      const runningCount = targets.filter((t) => t.isRunning).length;
+      if (runningCount === 0) return [];
+      return [
+        {
+          code: 'move_workspace_running_skip',
+          message: $t('browsers.bulk_edit_move_running_warn', {
+            running: runningCount,
+            total: targets.length,
+          }),
+          severity: 'warning',
+        },
+      ];
+    },
+    formNames: ['workspaceId'],
+    hasChange: (draft) => {
+      const val = String(draft.workspaceId ?? BULK_KEEP_SENTINEL).trim();
+      return Boolean(val) && val !== BULK_KEEP_SENTINEL;
+    },
+    key: 'workspaceId',
+    requiresRestart: false,
+    tier: 'safe',
+  },
   {
     applyToPatch: ({ draft, patch }) => {
       const val = String(draft.groupName ?? '').trim();

@@ -247,7 +247,7 @@ describe('workbench-shell and parts', () => {
     expect(mobileSheet?.querySelector('#test-sidebar-menu')).toBeTruthy();
   });
 
-  it('places left sidebar toggle after brand on left and right auxiliary toggle on right', async () => {
+  it('places all three layout toggles on right titlebar controls', async () => {
     const { service } = mountWorkbench();
     await nextTick();
 
@@ -256,15 +256,26 @@ describe('workbench-shell and parts', () => {
     );
     const leftGroup = titlebar?.firstElementChild;
     const rightGroup = titlebar?.lastElementChild;
+    const layoutControls = rightGroup?.querySelector(
+      '[data-layout-region="workbench-layout-controls"]',
+    );
 
     expect(
       leftGroup?.querySelector('[data-testid="workbench-sidebar-toggle"]'),
-    ).toBeTruthy();
+    ).toBeNull();
     expect(leftGroup?.querySelector('#test-brand')).toBeTruthy();
     expect(leftGroup?.querySelector('#test-left')).toBeTruthy();
-    expect(
-      rightGroup?.querySelector('[data-testid="workbench-auxiliary-toggle"]'),
-    ).toBeTruthy();
+
+    const toggleIds = [
+      ...(layoutControls?.querySelectorAll<HTMLElement>(
+        '[data-testid^="workbench-"]',
+      ) ?? []),
+    ].map((el) => el.dataset.testid);
+    expect(toggleIds).toEqual([
+      'workbench-sidebar-toggle',
+      'workbench-panel-toggle',
+      'workbench-auxiliary-toggle',
+    ]);
 
     expect(
       document.querySelector('[data-testid="workbench-sidebar-rail-toggle"]'),
@@ -280,6 +291,28 @@ describe('workbench-shell and parts', () => {
     await nextTick();
     expect(service.contextKeys.value.auxiliaryVisible).toBe(true);
     expect(document.querySelector('#test-auxiliary')).toBeTruthy();
+  });
+
+  it('positions bottom panel justified full-width below sidebar, editor, and auxiliary row', async () => {
+    const { service } = mountWorkbench({ isMobile: false });
+    service.openPanel('terminal');
+    await nextTick();
+
+    const panel = document.querySelector<HTMLElement>(
+      '[data-layout-region="workbench-panel"]',
+    );
+    expect(panel).toBeTruthy();
+    expect(panel?.closest('[data-slot="sidebar-wrapper"]')).toBeNull();
+
+    const bodyWrapper = panel?.parentElement;
+    const upperRow = bodyWrapper?.firstElementChild as HTMLElement | null;
+    expect(upperRow?.querySelector('[data-slot="sidebar"]')).toBeTruthy();
+    expect(upperRow?.querySelector('#test-editor')).toBeTruthy();
+    expect(upperRow?.querySelector('[data-layout-region="workbench-panel"]')).toBeNull();
+
+    service.togglePanelMaximize();
+    await nextTick();
+    expect(upperRow?.style.display).toBe('none');
   });
 
   it('toggles secondary right sidebar via Ctrl+Alt+B and supports Zen Mode exit guide', async () => {

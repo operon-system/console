@@ -16,6 +16,7 @@ import {
   createBrowserBulkActionGroups,
   createBrowserSingleActionGroups,
 } from '../../components/browsers/browser-actions';
+import StealthAuditDialog from '../../components/browsers/stealth-audit-dialog.vue';
 import {
   buildPoolProxyMap,
   createBrowserFacetExtractors,
@@ -540,7 +541,7 @@ describe('browsers view with shared DataTable', () => {
     setVal('#batch-group', 'marketing');
     setVal('#batch-tags', 'q4, vn');
     setVal('#batch-extensions', 'ext_a, ext_b');
-    setVal('#batch-startup-urls', 'https://www.google.com, https://iphey.com');
+    setVal('#batch-startup-urls', 'https://www.google.com, https://example.com');
     await nextTick();
 
     document.body
@@ -561,7 +562,7 @@ describe('browsers view with shared DataTable', () => {
       groupName: 'marketing',
       namePrefix: 'Shopee',
       osPlatform: 'auto',
-      startupUrls: ['https://www.google.com', 'https://iphey.com'],
+      startupUrls: ['https://www.google.com', 'https://example.com'],
       tags: ['q4', 'vn'],
       webrtcMode: 'proxy_shielded',
     });
@@ -618,22 +619,24 @@ describe('browsers view with shared DataTable', () => {
       surface: 'row',
     });
     const rowItems = rowGroups.flatMap((g) => g.items);
-    // Single merged 'edit' item (no separate inspect) and no toggle-run inside row menu
-    expect(rowItems.some((i) => i.id === 'inspect')).toBe(false);
-    expect(rowItems.find((i) => i.id === 'toggle-run')).toBeUndefined();
-    expect(rowItems.find((i) => i.id === 'edit')?.hidden).toBe(false);
-    // Probe proxy visible even when proxyId is used without inline proxy string
-    expect(rowItems.find((i) => i.id === 'probe-proxy')?.hidden).toBe(false);
-    expect(rowItems.find((i) => i.id === 'unbind')).toBeDefined();
-    expect(
-      rowItems.find((i) => i.id === 'move-workspace')?.children,
-    ).toHaveLength(1);
-    expect(rowItems.find((i) => i.id === 'copy-cli')?.hidden).toBe(false);
-    expect(rowItems.find((i) => i.id === 'cli-command')?.hidden).toBe(false);
-    rowItems.find((i) => i.id === 'copy-cli')?.onSelect?.();
-    rowItems.find((i) => i.id === 'cli-command')?.onSelect?.();
-    expect(executor.copyCliCommand).toHaveBeenCalledWith([poolProfile]);
+    // Concise row menu: edit, cookies, duplicate, diagnostics>, delete
+    expect(rowItems.map((i) => i.id)).toEqual([
+      'edit',
+      'cookies',
+      'duplicate',
+      'diagnostics',
+      'delete',
+    ]);
+    const rowDiags =
+      rowItems.find((i) => i.id === 'diagnostics')?.children ?? [];
+    expect(rowDiags.find((i) => i.id === 'probe-proxy')?.hidden).toBe(false);
+    expect(rowDiags.find((i) => i.id === 'unbind')).toBeDefined();
+    expect(rowDiags.find((i) => i.id === 'copy-cli')).toBeUndefined();
+    expect(rowDiags.find((i) => i.id === 'cli-command')?.hidden).toBeFalsy();
+    rowDiags.find((i) => i.id === 'cli-command')?.onSelect?.();
+    rowDiags.find((i) => i.id === 'stealth')?.onSelect?.();
     expect(executor.requestCliCommand).toHaveBeenCalledWith([poolProfile]);
+    expect(executor.inspectStealth).toHaveBeenCalledWith(poolProfile);
     expect(rowItems.find((i) => i.id === 'delete')?.label).toBe(
       'browsers.action_move_trash',
     );
@@ -643,17 +646,24 @@ describe('browsers view with shared DataTable', () => {
     });
     const sheetItems = sheetGroups.flatMap((g) => g.items);
     expect(sheetItems.find((i) => i.id === 'edit')?.hidden).toBe(true);
-    expect(sheetItems.find((i) => i.id === 'unbind')).toBeDefined();
-    expect(
-      sheetItems.find((i) => i.id === 'move-workspace')?.children,
-    ).toHaveLength(1);
+    expect(sheetItems.find((i) => i.id === 'cookies')).toBeDefined();
+    const sheetDiags =
+      sheetItems.find((i) => i.id === 'diagnostics')?.children ?? [];
+    expect(sheetDiags.find((i) => i.id === 'unbind')).toBeDefined();
 
     const ctxGroups = createBrowserSingleActionGroups(poolProfile, executor, {
       surface: 'context-menu',
     });
-    expect(ctxGroups[0]?.items[0]?.id).toBe('toggle-run');
+    expect(ctxGroups.flatMap((g) => g.items).map((i) => i.id)).toEqual([
+      'toggle-run',
+      'edit',
+      'cookies',
+      'duplicate',
+      'diagnostics',
+      'delete',
+    ]);
 
-    // 1-row selection in vxe-bulk-trigger exposes 1:1 context menu actions
+    // 1-row selection in bulk menu stays concise (7 items)
     const clearSel = vi.fn();
     const singleBulk = createBrowserBulkActionGroups(
       [poolProfile],
@@ -664,21 +674,14 @@ describe('browsers view with shared DataTable', () => {
       'launch',
       'edit',
       'cookies',
-      'stealth',
-      'probe-proxy',
-      'set-default',
-      'duplicate',
-      'unbind',
-      'move-workspace',
       'bulk-edit',
-      'set-language',
-      'copy-cli',
-      'cli-command',
+      'duplicate',
+      'diagnostics',
       'export-csv',
       'delete',
     ]);
 
-    // Multi-row selection hides single-only edit/cookies/set-default while keeping all batchable actions
+    // Multi-row selection hides single-only edit/cookies while keeping batchable tools
     const multiBulk = createBrowserBulkActionGroups(
       [poolProfile, runningProfile],
       executor,
@@ -687,35 +690,88 @@ describe('browsers view with shared DataTable', () => {
     expect(multiBulk.map((i) => i.id)).toEqual([
       'launch',
       'stop',
-      'stealth',
-      'probe-proxy',
-      'duplicate',
-      'unbind',
-      'move-workspace',
       'bulk-edit',
-      'set-language',
-      'copy-cli',
-      'cli-command',
+      'duplicate',
+      'diagnostics',
       'export-csv',
       'delete',
     ]);
 
-    const viLangItem = multiBulk
-      .find((i) => i.id === 'set-language')
-      ?.children?.find((c) => c.id === 'set-language:vi-VN');
-    viLangItem?.onSelect?.();
+    multiBulk.find((i) => i.id === 'bulk-edit')?.onSelect?.();
     expect(executor.requestBulkEdit).toHaveBeenCalledWith(
       [poolProfile, runningProfile],
-      {
-        mode: 'language',
-        presetValues: {
-          fp__acceptLang: 'vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7',
-          fp__lang: 'vi-VN',
-        },
-        visibleFields: ['fp__lang', 'fp__acceptLang'],
-      },
+      { mode: 'full' },
       clearSel,
     );
+  });
+
+  it('renders offline CDP stealth audit score, BotD badge, checks, and emits recheck', async () => {
+    const onRecheck = vi.fn();
+    const host = document.createElement('div');
+    document.body.append(host);
+    const app = createApp({
+      render: () =>
+        h(StealthAuditDialog, {
+          onRecheck,
+          open: true,
+          report: {
+            botdDetected: false,
+            botdKind: null,
+            browserId: 'prf_audit_1',
+            checks: [
+              {
+                actual: 'clean (human-like)',
+                category: 'botd',
+                detail: 'Evaluated 23 signals offline',
+                expected: 'clean',
+                id: 'botd_overall',
+                label: 'FingerprintJS BotD Engine',
+                status: 'pass',
+              },
+              {
+                actual: 'Europe/London',
+                category: 'fingerprint',
+                detail: null,
+                expected: 'Europe/Berlin',
+                id: 'timezone_match',
+                label: 'Timezone Spoofing',
+                status: 'fail',
+              },
+            ],
+            failed: 1,
+            mode: 'ephemeral_headless',
+            passed: 1,
+            profileName: 'Audit Profile',
+            score: 50,
+            summary: {
+              platform: 'Linux x86_64',
+              timezone: 'Europe/London',
+              webglRenderer: 'ANGLE (Google)',
+            },
+            warnings: 0,
+          },
+        }),
+    });
+    app.mount(host);
+    await nextTick();
+
+    const dialog = document.body.querySelector(
+      '[data-testid="stealth-audit-dialog"]',
+    );
+    expect(dialog).not.toBeNull();
+    expect(dialog?.textContent).toContain('50%');
+    expect(dialog?.textContent).toContain('FingerprintJS BotD Engine');
+    expect(dialog?.textContent).toContain('Timezone Spoofing');
+
+    const recheckBtn = [...(dialog?.querySelectorAll('button') ?? [])].find(
+      (btn) => btn.textContent?.includes('stealth_audit_recheck'),
+    );
+    expect(recheckBtn).toBeDefined();
+    recheckBtn?.click();
+    expect(onRecheck).toHaveBeenCalledWith('prf_audit_1');
+
+    app.unmount();
+    host.remove();
   });
 
   it('treats proxyId-bound profiles as proxied across helpers, stats, and batchLaunchSelected errors', async () => {
@@ -866,11 +922,26 @@ describe('browsers view with shared DataTable', () => {
     await new Promise((resolve) => setTimeout(resolve, 20));
     await nextTick();
 
-    const runBtn = Array.from(host.querySelectorAll('button')).find((btn) =>
-      btn.textContent?.includes('browsers.action_run'),
-    ) as HTMLButtonElement | undefined;
-    expect(runBtn).toBeDefined();
-    runBtn?.click();
+    const dataCell = host.querySelector('tr.vxe-body--row td') as HTMLElement | null;
+    expect(dataCell).not.toBeNull();
+    dataCell?.dispatchEvent(
+      new MouseEvent('contextmenu', {
+        bubbles: true,
+        cancelable: true,
+        clientX: 120,
+        clientY: 60,
+      }),
+    );
+    await Promise.resolve();
+    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await nextTick();
+
+    const runAction = document.body.querySelector(
+      '[data-testid="vxe-context-action-toggle-run"]',
+    ) as HTMLElement | null;
+    expect(runAction).not.toBeNull();
+    runAction?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await Promise.resolve();
     await nextTick();
     await new Promise((resolve) => setTimeout(resolve, 15));
@@ -929,7 +1000,7 @@ describe('browsers view with shared DataTable', () => {
     host.remove();
   });
 
-  it('hydrates independent tab badge, table, footer, and proxy-cell skeletons without full-page blocking', async () => {
+  it('hydrates independent table, footer, and proxy-cell skeletons without tab count badges or full-page blocking', async () => {
     vi.useFakeTimers();
     try {
       let resolveBrowsers: ((value: unknown) => void) | undefined;
@@ -970,16 +1041,16 @@ describe('browsers view with shared DataTable', () => {
       app.mount(host);
       await nextTick();
 
-      // Chrome renders immediately; tab badge and footer numeric skeletons replace zeros
+      // Chrome renders immediately without tab count badges/skeletons; footer numeric skeleton replaces zeros
       expect(
         host.querySelector('[data-testid="tab-badge-skeleton-profiles"]'),
-      ).not.toBeNull();
+      ).toBeNull();
       expect(
         host.querySelector('[data-testid="tab-badge-skeleton-proxies"]'),
-      ).not.toBeNull();
+      ).toBeNull();
       expect(
         host.querySelector('[data-testid="tab-badge-skeleton-drivers"]'),
-      ).not.toBeNull();
+      ).toBeNull();
       expect(
         host.querySelector('[data-testid="metric-footer-running-skeleton"]'),
       ).not.toBeNull();
@@ -1013,12 +1084,6 @@ describe('browsers view with shared DataTable', () => {
       await nextTick();
 
       expect(
-        host.querySelector('[data-testid="tab-badge-skeleton-profiles"]'),
-      ).toBeNull();
-      expect(
-        host.querySelector('[data-testid="tab-badge-skeleton-proxies"]'),
-      ).not.toBeNull();
-      expect(
         host.querySelector('[data-testid="proxy-cell-skeleton"]'),
       ).not.toBeNull();
       expect(host.textContent).not.toContain('px_wait_1');
@@ -1048,12 +1113,6 @@ describe('browsers view with shared DataTable', () => {
         host.querySelector('[data-testid="proxy-cell-skeleton"]'),
       ).toBeNull();
       expect(host.textContent).toContain('socks5://10.8.0.1:1080');
-      expect(
-        host.querySelector('[data-testid="tab-badge-skeleton-proxies"]'),
-      ).toBeNull();
-      expect(
-        host.querySelector('[data-testid="tab-badge-skeleton-drivers"]'),
-      ).toBeNull();
 
       // Switching workspace automatically refetches proxies instead of keeping stale workspace rows
       mockFetch.mockImplementation(async (endpoint?: string) => {

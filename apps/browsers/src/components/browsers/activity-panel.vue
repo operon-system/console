@@ -173,7 +173,7 @@ const {
   ],
   columns: toggleColumns,
   createGridOptions: createActivityGridOptions,
-  defaultPageSize: 20,
+  defaultPageSize: 1000,
   fetchPage,
   filterFields,
   gridRef,
@@ -354,6 +354,7 @@ function isExternalHttpUrl(value?: null | string): value is string {
     <OperonVxeGrid
       ref="gridRef"
       class="min-h-0 flex-1"
+      :initial-loading="store.workspaceInitialLoading"
       :maximized="maximized"
       :options="mergedGridOptions"
       @checkbox-change="onCheckboxChange"
@@ -372,7 +373,7 @@ function isExternalHttpUrl(value?: null | string): value is string {
           :filter-fields="filterFields"
           :has-extra-filters="hasExtraFilters"
           :infinite-scroll="infiniteScroll"
-          :loading="store.workspaceActivityLoading"
+          :loading="store.workspaceActivityLoading && !store.workspaceInitialLoading"
           :maximized="maximized"
           :on-clear-selection="clearSelection"
           :on-export-csv="() => handleExportCsv(store.workspaceActivityLogs)"
@@ -528,6 +529,7 @@ function isExternalHttpUrl(value?: null | string): value is string {
 
       <template #footer>
         <OperonVxeFooterMetrics
+          :initial-loading="store.workspaceInitialLoading"
           :items="footerMetricItems"
           :loaded="loadedCount"
           :loading="loadingMore"

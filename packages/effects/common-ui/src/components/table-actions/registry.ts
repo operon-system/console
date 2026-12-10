@@ -57,6 +57,33 @@ export function useActionMenuIcons(): {
   };
 }
 
+function filterVisibleActionItems(
+  items: TableRowActionItem[],
+): TableRowActionItem[] {
+  return items
+    .filter((item) => !item.hidden)
+    .map((item) => {
+      const next = { ...item };
+      if (Array.isArray(item.children)) {
+        next.children = filterVisibleActionItems(item.children);
+      }
+      if (Array.isArray(item.childGroups)) {
+        next.childGroups = filterVisibleActionGroups(item.childGroups);
+      }
+      return next;
+    })
+    .filter((item) => {
+      if (Array.isArray(item.childGroups)) {
+        return item.childGroups.length > 0 || Boolean(item.onSelect);
+      }
+      return (
+        !Array.isArray(item.children) ||
+        item.children.length > 0 ||
+        Boolean(item.onSelect)
+      );
+    });
+}
+
 /**
  * Filters out hidden items (and parent items whose children are all hidden) and empty groups.
  */
@@ -66,19 +93,7 @@ export function filterVisibleActionGroups(
   return groups
     .map((group) => ({
       ...group,
-      items: group.items
-        .filter((item) => !item.hidden)
-        .map((item) => {
-          if (!Array.isArray(item.children)) return item;
-          const visibleChildren = item.children.filter((c) => !c.hidden);
-          return { ...item, children: visibleChildren };
-        })
-        .filter(
-          (item) =>
-            !Array.isArray(item.children) ||
-            item.children.length > 0 ||
-            Boolean(item.onSelect),
-        ),
+      items: filterVisibleActionItems(group.items),
     }))
     .filter((group) => group.items.length > 0);
 }

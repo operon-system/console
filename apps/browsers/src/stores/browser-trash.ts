@@ -18,7 +18,11 @@ export const useBrowserTrashStore = defineStore('browsers:trash', () => {
 
   const activeWorkspaceId = computed(() => kernel.workspace.activeId || '');
   const trashedItems = ref<BrowserProfileRecord[]>([]);
+  const hasResolved = ref(false);
   const trashLoading = ref(false);
+  const initialLoading = computed(
+    () => !hasResolved.value && trashedItems.value.length === 0,
+  );
   const mutatingIds = ref<string[]>([]);
 
   function setMutating(id: string, active: boolean) {
@@ -40,6 +44,7 @@ export const useBrowserTrashStore = defineStore('browsers:trash', () => {
       trashedItems.value = Array.isArray(list) ? list : [];
       return trashedItems.value;
     } finally {
+      hasResolved.value = true;
       trashLoading.value = false;
     }
   }
@@ -77,6 +82,8 @@ export const useBrowserTrashStore = defineStore('browsers:trash', () => {
     activeWorkspaceId,
     evictTrashed,
     fetchTrash,
+    hasResolved,
+    initialLoading,
     isMutating: (id: string) => mutatingIds.value.includes(id),
     purgeProfile,
     restoreProfile,

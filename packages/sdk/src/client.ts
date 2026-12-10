@@ -79,6 +79,7 @@ import type {
   SideloadExtensionResponse,
   StartBrowserSessionRequest,
   StartBrowserSessionResponse,
+  StealthAuditResponse,
   StopBrowserResponse,
   StoredChatThreadSummary,
   StoredNotification,
@@ -466,14 +467,11 @@ export function createOperonClient(options: OperonClientOptions = {}) {
           method: 'POST',
         }),
 
-      inspectStealth: (
-        id: string,
-        target: 'browserscan' | 'iphey' | 'sannysoft' = 'iphey',
-      ) =>
-        request<StartBrowserSessionResponse>(
+      inspectStealth: (id: string, mode: 'offline_cdp' = 'offline_cdp') =>
+        request<StealthAuditResponse>(
           `/api/v1/browsers/${encodeURIComponent(id)}/inspect`,
           {
-            body: JSON.stringify({ target }),
+            body: JSON.stringify({ mode }),
             method: 'POST',
           },
         ),
