@@ -22,8 +22,14 @@ import { ActionMenuItems, filterVisibleActionGroups } from '../table-actions';
 defineOptions({ name: 'OperonVxeContextMenu' });
 
 const props = defineProps<{
-  resolveActions: (row: TData) => TableRowActionGroup[];
+  resolveActions?: (row: TData) => TableRowActionGroup[];
+  resolveHeaderActions?: (
+    column: VxeTableDefines.ColumnInfo<TData>,
+  ) => TableRowActionGroup[];
   resolveHeaderLabel?: (row: TData) => string | undefined;
+  resolveHeaderTitle?: (
+    column: VxeTableDefines.ColumnInfo<TData>,
+  ) => string | undefined;
 }>();
 
 const canTeleportAnchor = typeof document !== 'undefined';
@@ -57,7 +63,11 @@ function close() {
 function isInsideMenu(target: EventTarget | null): boolean {
   return (
     target instanceof Element &&
-    Boolean(target.closest('[data-testid="vxe-context-menu-content"]'))
+    Boolean(
+      target.closest(
+        '[data-testid="vxe-context-menu-content"], [data-slot="dropdown-menu-sub-content"]',
+      ),
+    )
   );
 }
 
@@ -111,21 +121,28 @@ onBeforeUnmount(() => {
   close();
 });
 
+function isEditableTarget(target: EventTarget | null | undefined): boolean {
+  const el = target as HTMLElement | null | undefined;
+  return Boolean(
+    el &&
+      (['INPUT', 'TEXTAREA'].includes(el.tagName) || el.isContentEditable),
+  );
+}
+
 function resolveMenuPoint(
-  params: VxeTableDefines.CellMenuEventParams<TData>,
+  evt: Event | undefined,
+  cell: HTMLElement | undefined,
 ): undefined | { x: number; y: number } {
-  const evt = params.$event as MouseEvent | undefined;
+  const mouse = evt as MouseEvent | undefined;
   if (
-    evt &&
-    typeof evt.clientX === 'number' &&
-    typeof evt.clientY === 'number' &&
-    (evt.clientX !== 0 || evt.clientY !== 0)
+    mouse &&
+    typeof mouse.clientX === 'number' &&
+    typeof mouse.clientY === 'number' &&
+    (mouse.clientX !== 0 || mouse.clientY !== 0)
   ) {
-    return { x: evt.clientX, y: evt.clientY };
+    return { x: mouse.clientX, y: mouse.clientY };
   }
-  const rect = (
-    params.cell as HTMLElement | undefined
-  )?.getBoundingClientRect();
+  const rect = cell?.getBoundingClientRect();
   if (!rect) return undefined;
   return {
     x: Math.round(rect.left + rect.width / 2),
@@ -133,31 +150,26 @@ function resolveMenuPoint(
   };
 }
 
-async function openAtCell(params: VxeTableDefines.CellMenuEventParams<TData>) {
-  if (params.type !== 'body' || !params.row) return;
-
-  const targetEl = params.$event?.target as HTMLElement | null;
-  if (
-    targetEl &&
-    (['INPUT', 'TEXTAREA'].includes(targetEl.tagName) ||
-      targetEl.isContentEditable)
-  ) {
+async function openMenu(params: {
+  cell?: HTMLElement;
+  event?: Event;
+  groups: TableRowActionGroup[];
+  headerLabel?: string;
+}) {
+  if (isEditableTarget(params.event?.target)) {
     return;
   }
-
-  const visibleGroups = filterVisibleActionGroups(
-    props.resolveActions(params.row),
-  );
+  const visibleGroups = filterVisibleActionGroups(params.groups);
   if (visibleGroups.length === 0) return;
 
-  const point = resolveMenuPoint(params);
+  const point = resolveMenuPoint(params.event, params.cell);
   if (!point) return;
 
-  params.$event?.preventDefault?.();
+  params.event?.preventDefault?.();
   const currentSeq = ++openSeq;
   state.value = {
     groups: visibleGroups,
-    headerLabel: props.resolveHeaderLabel?.(params.row),
+    headerLabel: params.headerLabel,
     menuKey: state.value.menuKey + 1,
     open: false,
     x: point.x,
@@ -169,14 +181,47 @@ async function openAtCell(params: VxeTableDefines.CellMenuEventParams<TData>) {
   }
 }
 
+async function openAtCell(params: VxeTableDefines.CellMenuEventParams<TData>) {
+  if (!props.resolveActions || params.type !== 'body' || !params.row) return;
+  await openMenu({
+    cell: params.cell as HTMLElement | undefined,
+    event: params.$event,
+    groups: props.resolveActions(params.row),
+    headerLabel: props.resolveHeaderLabel?.(params.row),
+  });
+}
+
+async function openAtHeader(params: {
+  $event?: Event;
+  cell?: HTMLElement;
+  column?: VxeTableDefines.ColumnInfo<TData>;
+}) {
+  if (!props.resolveHeaderActions || !params.column) return;
+  const fallbackTitle = params.column.title
+    ? String(params.column.title)
+    : undefined;
+  await openMenu({
+    cell: params.cell,
+    event: params.$event,
+    groups: props.resolveHeaderActions(params.column),
+    headerLabel: props.resolveHeaderTitle?.(params.column) ?? fallbackTitle,
+  });
+}
+
 defineExpose({
   close,
   openAtCell,
+  openAtHeader,
 });
 </script>
 
 <template>
-  <DropdownMenu :key="state.menuKey" v-model:open="state.open" :modal="false">
+  <DropdownMenu
+    v-if="state.menuKey > 0"
+    :key="state.menuKey"
+    v-model:open="state.open"
+    :modal="false"
+  >
     <Teleport to="body" :disabled="!canTeleportAnchor">
       <DropdownMenuTrigger as-child>
         <span
@@ -211,6 +256,7 @@ defineExpose({
       </template>
       <ActionMenuItems
         :groups="state.groups"
+        sub-content-class="w-max max-w-64 min-w-44 max-h-96 overflow-y-auto"
         test-id-prefix="vxe-context-action"
       />
     </DropdownMenuContent>

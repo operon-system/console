@@ -486,7 +486,7 @@ describe('operon vxe-table shadcn-vue adapter', () => {
     });
 
     let table!: ReturnType<typeof useOperonVxeTable<{ id: string }>>;
-    mount(
+    const wrapper = mount(
       defineComponent({
         setup() {
           const gridRef = ref(null);
@@ -535,6 +535,8 @@ describe('operon vxe-table shadcn-vue adapter', () => {
 
     await table.silentRefresh();
     expect(table.gridOptions.value.data?.map((r) => r.id)).toEqual(['a', 'b']);
+
+    wrapper.unmount();
   });
 
   it('persists fixed left/right columns and emits icon toggles from OperonVxeToolbar', async () => {
@@ -1604,5 +1606,273 @@ describe('operon vxe-table shadcn-vue adapter', () => {
     expect(resolveGroups).toHaveBeenCalledTimes(1);
 
     wrapper.unmount();
+  });
+
+  it('renders ☑ ▾ header checkbox dropdown, selects all 1050 matching store rows beyond loaded page slice, and enables virtualYConfig', async () => {
+    const allRows = Array.from({ length: 1050 }, (_, idx) => ({
+      id: `id-${idx + 1}`,
+      name: `Profile ${idx + 1}`,
+    }));
+    const sourceRows = ref(allRows);
+    let tableState!: ReturnType<
+      typeof useOperonVxeTable<{ id: string; name: string }>
+    >;
+
+    const Host = defineComponent({
+      setup() {
+        const gridRef = ref<null | OperonVxeGridExpose<{
+          id: string;
+          name: string;
+        }>>(null);
+        tableState = useOperonVxeTable({
+          columns: [{ field: 'name', title: 'Name' }],
+          createGridOptions: (ctx) => ({
+            columns: [{ field: 'name', title: 'Name' }],
+            data: ctx.data,
+            height: 360,
+            rowConfig: { isHover: true, keyField: 'id' },
+          }),
+          defaultInfiniteScroll: false,
+          defaultPageSize: 20,
+          fetchPage: createClientVxeFetcher({
+            getSource: () => sourceRows.value,
+            matchesKeyword: (row, kw) => row.name.toLowerCase().includes(kw),
+          }),
+          gridRef,
+          rowKey: 'id',
+        });
+
+        return () =>
+          h(OperonVxeGrid, {
+            onCheckboxChange: tableState.onCheckboxChange,
+            options: tableState.gridOptions.value as never,
+            ref: gridRef,
+          });
+      },
+    });
+
+    const wrapper = mount(Host, {
+      attachTo: document.body,
+      global: {
+        plugins: [{ install: (testApp) => setupOperonVxeTable(testApp) }],
+      },
+    });
+    await flushPromises();
+    await nextTick();
+
+    expect(tableState.loadedCount.value).toBe(20);
+    expect(tableState.totalRows.value).toBe(1050);
+    expect(tableState.gridOptions.value.virtualYConfig).toMatchObject({
+      enabled: true,
+      gt: 50,
+    });
+    expect(tableState.gridOptions.value.columns?.[0]).toMatchObject({
+      type: 'checkbox',
+      width: 62,
+    });
+
+    const headerSelectAll = wrapper.find(
+      '[data-testid="vxe-header-select-all"]',
+    );
+    expect(headerSelectAll.exists()).toBe(true);
+    await headerSelectAll.trigger('click');
+    await flushPromises();
+    await nextTick();
+
+    expect(tableState.selectedRows.value).toHaveLength(1050);
+    expect(tableState.headerCheckboxState.value).toBe(true);
+
+    // Narrow to loaded 20 rows via dropdown
+    const menuTrigger = wrapper.find(
+      '[data-testid="vxe-header-select-menu-trigger"]',
+    );
+    await menuTrigger.trigger('click');
+    await flushPromises();
+    await nextTick();
+
+    const selectLoadedItem = document.body.querySelector(
+      '[data-testid="vxe-header-action-select-loaded"]',
+    ) as HTMLElement | null;
+    expect(selectLoadedItem).not.toBeNull();
+    selectLoadedItem?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await flushPromises();
+    await nextTick();
+
+    expect(tableState.selectedRows.value).toHaveLength(20);
+    expect(tableState.headerCheckboxState.value).toBe('indeterminate');
+
+    // Cross-page navigation retains selection across pages
+    tableState.setCurrentPage(2);
+    await flushPromises();
+    await nextTick();
+    expect(tableState.selectedRows.value).toHaveLength(20);
+
+    // Filter keyword and select all matching subset
+    tableState.setSearchQuery('Profile 100');
+    await flushPromises();
+    await nextTick();
+    await tableState.selectAllMatching();
+    await flushPromises();
+    expect(tableState.selectedRows.value.length).toBe(
+      allRows.filter((r) => r.name.includes('Profile 100')).length,
+    );
+    expect(tableState.headerCheckboxState.value).toBe(true);
+
+    // Header clear action clears all selections
+    await tableState.clearSelection();
+    await flushPromises();
+    expect(tableState.selectedRows.value).toHaveLength(0);
+    expect(tableState.headerCheckboxState.value).toBe(false);
+
+    wrapper.unmount();
+  });
+
+  it('opens dedicated header context menu on right-click to sort, pin, and hide columns', async () => {
+    interface TestHeaderRow {
+      id: string;
+      name: string;
+      status: string;
+    }
+    const sourceRows = ref<TestHeaderRow[]>([
+      { id: '1', name: 'Alpha', status: 'active' },
+      { id: '2', name: 'Zulu', status: 'idle' },
+    ]);
+    let tableState!: ReturnType<typeof useOperonVxeTable<TestHeaderRow>>;
+
+    const Host = defineComponent({
+      setup() {
+        const gridRef = ref<null | OperonVxeGridExpose<TestHeaderRow>>(null);
+        tableState = useOperonVxeTable<TestHeaderRow>({
+          columns: [
+            { field: 'name', title: 'Name' },
+            { field: 'status', title: 'Status' },
+          ],
+          createGridOptions: (ctx) => ({
+            columns: [
+              { field: 'name', sortable: true, title: 'Name' },
+              { field: 'status', title: 'Status' },
+            ],
+            data: ctx.data,
+            sortConfig: { remote: true },
+          }),
+          defaultContextMenu: false,
+          fetchPage: createClientVxeFetcher({
+            getSource: () => sourceRows.value,
+            sortExtractors: {
+              name: (row) => row.name,
+            },
+          }),
+          gridRef,
+          storageKey: 'test-header-context-menu',
+        });
+        return () =>
+          h(OperonVxeGrid<TestHeaderRow>, {
+            options: tableState.gridOptions.value,
+            ref: gridRef,
+            onSortChange: tableState.onSortChange,
+          });
+      },
+    });
+
+    const host = document.createElement('div');
+    document.body.append(host);
+    const wrapper = mount(Host, {
+      attachTo: host,
+      global: {
+        plugins: [
+          {
+            install(testApp) {
+              setupOperonVxeTable(testApp);
+            },
+          },
+        ],
+      },
+    });
+    await flushPromises();
+    await nextTick();
+
+    const headers = wrapper.findAll('th.vxe-header--column[colid]');
+    const statusHeader = headers.find((el) =>
+      el.text().includes('Status'),
+    );
+    expect(statusHeader?.exists()).toBe(true);
+
+    statusHeader?.element.dispatchEvent(
+      new MouseEvent('contextmenu', {
+        bubbles: true,
+        cancelable: true,
+        clientX: 120,
+        clientY: 20,
+      }),
+    );
+    await flushPromises();
+    await nextTick();
+
+    expect(
+      document.body.querySelector('[data-testid="vxe-context-menu-header"]')
+        ?.textContent,
+    ).toContain('Status');
+    const hideItem = document.body.querySelector(
+      '[data-testid="vxe-context-action-hide-column"]',
+    ) as HTMLElement | null;
+    expect(hideItem).not.toBeNull();
+    hideItem?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await flushPromises();
+    await nextTick();
+
+    expect(tableState.columnVisibility.status).toBe(false);
+
+    const nameHeader = wrapper
+      .findAll('th.vxe-header--column[colid]')
+      .find((el) => el.text().includes('Name'));
+    nameHeader?.element.dispatchEvent(
+      new MouseEvent('contextmenu', {
+        bubbles: true,
+        cancelable: true,
+        clientX: 80,
+        clientY: 20,
+      }),
+    );
+    await flushPromises();
+    await nextTick();
+
+    const hideLastItem = document.body.querySelector(
+      '[data-testid="vxe-context-action-hide-column"]',
+    ) as HTMLElement | null;
+    expect(hideLastItem?.getAttribute('aria-disabled')).toBe('true');
+
+    const sortDescItem = document.body.querySelector(
+      '[data-testid="vxe-context-action-sort-desc"]',
+    ) as HTMLElement | null;
+    expect(sortDescItem).not.toBeNull();
+    sortDescItem?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await flushPromises();
+    await nextTick();
+
+    expect(tableState.gridOptions.value.data?.[0]?.name).toBe('Zulu');
+
+    nameHeader?.element.dispatchEvent(
+      new MouseEvent('contextmenu', {
+        bubbles: true,
+        cancelable: true,
+        clientX: 80,
+        clientY: 20,
+      }),
+    );
+    await flushPromises();
+    await nextTick();
+
+    const resetItem = document.body.querySelector(
+      '[data-testid="vxe-context-action-reset-columns"]',
+    ) as HTMLElement | null;
+    expect(resetItem).not.toBeNull();
+    resetItem?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await flushPromises();
+    await nextTick();
+
+    expect(tableState.columnVisibility.status).toBe(true);
+
+    wrapper.unmount();
+    host.remove();
   });
 });

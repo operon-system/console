@@ -47,6 +47,9 @@ export function setupOperonVxeTable(
         rowConfig: {
           isHover: true,
         },
+        sortConfig: {
+          trigger: 'cell',
+        },
         stripe: false,
       },
       tooltip: {

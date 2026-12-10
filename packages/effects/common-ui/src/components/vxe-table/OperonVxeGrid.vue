@@ -9,24 +9,36 @@ import type { TableRowActionGroup } from '../table-actions';
 
 import { computed, ref, useSlots, watch } from 'vue';
 
-import { Spinner } from '@operon-core/shadcn-ui';
-
 import { VxeGrid } from 'vxe-table';
 
+import { useDelayedLoading } from '../../composables';
+import OperonVxeCheckboxHeader from './OperonVxeCheckboxHeader.vue';
 import OperonVxeContextMenu from './OperonVxeContextMenu.vue';
+import OperonVxeTableSkeleton from './OperonVxeTableSkeleton.vue';
+import { resolveVxeCheckboxHeaderBinding } from './use-vxe-checkbox-header';
 import { resolveVxeContextMenuBinding } from './use-vxe-context-menu';
 
 defineOptions({ name: 'OperonVxeGrid' });
 
 const props = withDefaults(
   defineProps<{
+    initialLoading?: boolean;
     maximized?: boolean;
     options: VxeGridProps<TData>;
     resolveContextMenu?: (row: TData) => TableRowActionGroup[];
+    resolveHeaderContextMenu?: (
+      column: VxeTableDefines.ColumnInfo<TData>,
+    ) => TableRowActionGroup[];
+    skeletonDelayMs?: number;
+    skeletonRows?: number;
   }>(),
   {
+    initialLoading: undefined,
     maximized: false,
     resolveContextMenu: undefined,
+    resolveHeaderContextMenu: undefined,
+    skeletonDelayMs: 120,
+    skeletonRows: 8,
   },
 );
 
@@ -35,6 +47,7 @@ const emit = defineEmits<{
   cellMenu: [params: VxeTableDefines.CellMenuEventParams<TData>];
   checkboxChange: [];
   editClosed: [params: VxeTableDefines.EditClosedEventParams<TData>];
+  headerCellMenu: [params: VxeTableDefines.HeaderCellMenuEventParams<TData>];
   keydownEnd: [];
   scroll: [params: VxeTableDefines.ScrollEventParams<TData>];
   scrollBoundary: [params: VxeTableDefines.ScrollBoundaryEventParams<TData>];
@@ -49,21 +62,26 @@ interface ContextMenuHandle {
   openAtCell: (
     params: VxeTableDefines.CellMenuEventParams<TData>,
   ) => Promise<void>;
+  openAtHeader: (params: {
+    $event?: Event;
+    cell?: HTMLElement;
+    column?: VxeTableDefines.ColumnInfo<TData>;
+  }) => Promise<void>;
 }
 
 const contextMenuRef = ref<ContextMenuHandle | null>(null);
+const handledHeaderContextEvents = new WeakSet<Event>();
 
-/**
- * vxe-table measures its container and writes an inline pixel height, so an
- * empty grid always stretches to the full viewport and leaves a large blank
- * panel. When there is nothing to show we render the `empty` slot on its own
- * instead, which keeps the surface at content height.
- */
-const showEmptyState = computed(
-  () =>
-    Boolean(slots.empty) &&
-    !props.options.loading &&
-    (props.options.data?.length ?? 0) === 0,
+const hasRows = computed(() => (props.options.data?.length ?? 0) > 0);
+const isInitialPending = computed(
+  () => Boolean(props.initialLoading) && !hasRows.value,
+);
+const showDelayedSkeleton = useDelayedLoading(isInitialPending, {
+  delayMs: props.skeletonDelayMs,
+  minDurationMs: 180,
+});
+const showInitialArea = computed(
+  () => !hasRows.value && (isInitialPending.value || showDelayedSkeleton.value),
 );
 
 const passthroughSlotNames = computed(() =>
@@ -71,15 +89,18 @@ const passthroughSlotNames = computed(() =>
     (name) =>
       name !== 'empty' &&
       name !== 'footer' &&
-      name !== 'loading' &&
       name !== 'metrics' &&
       name !== 'pagination' &&
+      name !== 'skeleton' &&
       name !== 'toolbar',
   ),
 );
 
 const contextMenuBinding = computed(() =>
   resolveVxeContextMenuBinding<TData>(props.options.menuConfig),
+);
+const checkboxHeaderBinding = computed(() =>
+  resolveVxeCheckboxHeaderBinding<TData>(props.options.checkboxConfig),
 );
 
 const contextMenuResolver = computed(() => {
@@ -98,21 +119,48 @@ const contextMenuHeaderResolver = computed(() => {
   return binding?.enabled.value ? binding.resolveHeaderLabel : undefined;
 });
 
+const headerContextMenuResolver = computed(
+  () =>
+    props.resolveHeaderContextMenu ??
+    contextMenuBinding.value?.resolveHeaderActions,
+);
+
+const headerContextMenuTitleResolver = computed(() =>
+  props.resolveHeaderContextMenu
+    ? undefined
+    : contextMenuBinding.value?.resolveHeaderTitle,
+);
+
 const effectiveGridOptions = computed<VxeGridProps<TData>>(() => {
-  if (!props.resolveContextMenu || props.options.menuConfig) {
-    return props.options;
+  // Keep refreshes silent (no overlay) unless the caller provides a custom #loading slot,
+  // and blank VxeGrid's fallback text when our single #empty / skeleton overlay is active.
+  const suppressLoading = Boolean(props.options.loading && !slots.loading);
+  const suppressEmptyText = !hasRows.value && (showInitialArea.value || Boolean(slots.empty));
+  const nextOptions: VxeGridProps<TData> =
+    suppressLoading || suppressEmptyText
+      ? {
+          ...props.options,
+          ...(suppressLoading ? { loading: false } : {}),
+          ...(suppressEmptyText ? { emptyText: '' } : {}),
+        }
+      : props.options;
+  if (!props.resolveContextMenu || nextOptions.menuConfig) {
+    return nextOptions;
   }
   return {
-    ...props.options,
+    ...nextOptions,
     menuConfig: { enabled: true },
   };
 });
 
-watch(showEmptyState, (isEmpty) => {
-  if (isEmpty) {
-    contextMenuRef.value?.close();
-  }
-});
+watch(
+  () => showInitialArea.value || !hasRows.value,
+  (emptyOrLoading) => {
+    if (emptyOrLoading) {
+      contextMenuRef.value?.close();
+    }
+  },
+);
 
 function handleKeydownEnd(
   params: VxeTableDefines.KeydownEndEventParams<TData>,
@@ -130,6 +178,67 @@ function handleCellMenu(params: VxeTableDefines.CellMenuEventParams<TData>) {
   }
 }
 
+function openHeaderContextMenu(params: {
+  $event?: Event;
+  cell?: HTMLElement;
+  column?: VxeTableDefines.ColumnInfo<TData>;
+}) {
+  if (!headerContextMenuResolver.value || !params.column) {
+    return;
+  }
+  if (params.$event) {
+    if (handledHeaderContextEvents.has(params.$event)) {
+      return;
+    }
+    handledHeaderContextEvents.add(params.$event);
+  }
+  void contextMenuRef.value?.openAtHeader(params);
+}
+
+/* cspell:ignore colid */
+function handleHeaderCellMenu(
+  params: VxeTableDefines.HeaderCellMenuEventParams<TData>,
+) {
+  emit('headerCellMenu', params);
+  const targetCell =
+    (params as { cell?: HTMLElement }).cell ??
+    ((params.$event?.target as HTMLElement | null)?.closest<HTMLElement>(
+      'th.vxe-header--column',
+    ) ||
+      undefined);
+  openHeaderContextMenu({
+    $event: params.$event,
+    cell: targetCell,
+    column: params.column,
+  });
+}
+
+function handleWrapperContextMenu(event: MouseEvent) {
+  if (!headerContextMenuResolver.value) {
+    return;
+  }
+  const target = event.target as HTMLElement | null;
+  const headerCell = target?.closest<HTMLElement>(
+    'th.vxe-header--column[colid]',
+  );
+  if (!headerCell) {
+    return;
+  }
+  const colId = headerCell.getAttribute('colid');
+  const column = colId
+    ? (gridRef.value?.getColumnById(colId) ??
+      gridRef.value?.getColumns().find((col) => col.id === colId))
+    : undefined;
+  if (!column) {
+    return;
+  }
+  openHeaderContextMenu({
+    $event: event,
+    cell: headerCell,
+    column,
+  });
+}
+
 defineExpose({
   getGrid: () => gridRef.value,
 });
@@ -142,23 +251,18 @@ defineExpose({
   >
     <slot name="metrics"></slot>
     <slot name="toolbar"></slot>
-    <div
-      class="operon-vxe-grid--surface flex min-h-0 flex-col"
-      :class="!showEmptyState && 'flex-1'"
-    >
+    <div class="operon-vxe-grid--surface flex min-h-0 flex-1 flex-col">
       <div
-        v-if="showEmptyState"
-        class="flex min-h-0 flex-col"
-        data-testid="vxe-grid-empty"
+        class="relative flex min-h-0 flex-1 flex-col"
+        @contextmenu="handleWrapperContextMenu"
       >
-        <slot name="empty"></slot>
-      </div>
-      <div v-else class="flex min-h-0 flex-1 flex-col">
         <OperonVxeContextMenu
-          v-if="contextMenuResolver"
+          v-if="contextMenuResolver || headerContextMenuResolver"
           ref="contextMenuRef"
           :resolve-actions="contextMenuResolver"
+          :resolve-header-actions="headerContextMenuResolver"
           :resolve-header-label="contextMenuHeaderResolver"
+          :resolve-header-title="headerContextMenuTitleResolver"
         />
         <VxeGrid
           ref="gridRef"
@@ -169,6 +273,7 @@ defineExpose({
           @checkbox-change="emit('checkboxChange')"
           @checkbox-range-end="emit('checkboxChange')"
           @edit-closed="(params) => emit('editClosed', params)"
+          @header-cell-menu="handleHeaderCellMenu"
           @keydown-end="handleKeydownEnd"
           @scroll="
             (params) => {
@@ -184,20 +289,6 @@ defineExpose({
           "
           @sort-change="(params) => emit('sortChange', params)"
         >
-          <template #loading="slotProps">
-            <slot
-              v-if="slots.loading"
-              name="loading"
-              v-bind="slotProps ?? {}"
-            ></slot>
-            <div
-              v-else
-              data-testid="vxe-grid-loading"
-              class="flex items-center justify-center"
-            >
-              <Spinner class="text-primary size-6" />
-            </div>
-          </template>
           <template
             v-for="slotName in passthroughSlotNames"
             :key="slotName"
@@ -205,7 +296,38 @@ defineExpose({
           >
             <slot :name="slotName" v-bind="slotProps ?? {}"></slot>
           </template>
+          <template
+            v-if="checkboxHeaderBinding && !slots['operon-checkbox-header']"
+            #operon-checkbox-header
+          >
+            <OperonVxeCheckboxHeader :binding="checkboxHeaderBinding" />
+          </template>
         </VxeGrid>
+
+        <div
+          v-if="showInitialArea"
+          class="bg-card absolute inset-x-0 top-[37px] bottom-0 z-10 flex flex-col overflow-hidden"
+          data-testid="vxe-grid-initial-loading"
+        >
+          <slot
+            v-if="showDelayedSkeleton && slots.skeleton"
+            name="skeleton"
+          ></slot>
+          <OperonVxeTableSkeleton
+            v-else-if="showDelayedSkeleton"
+            :columns="options.columns"
+            :rows="skeletonRows"
+            :show-header="false"
+            :size="options.size ?? undefined"
+          />
+        </div>
+        <div
+          v-else-if="!hasRows && slots.empty"
+          class="bg-card absolute inset-x-0 top-[37px] bottom-0 z-10 flex flex-col items-center justify-center overflow-hidden"
+          data-testid="vxe-grid-empty"
+        >
+          <slot name="empty"></slot>
+        </div>
       </div>
       <div
         v-if="slots.footer"

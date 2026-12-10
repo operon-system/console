@@ -1,4 +1,4 @@
-import type { VxeTablePropTypes } from 'vxe-table';
+import type { VxeTableDefines, VxeTablePropTypes } from 'vxe-table';
 
 import type { Ref } from 'vue';
 
@@ -13,8 +13,16 @@ export interface UseVxeContextMenuOptions<
   enabled?: boolean;
   /** Resolves grouped row actions for the right-clicked row. */
   resolveActions: (row: TRow) => TableRowActionGroup[];
+  /** Resolves grouped actions when right-clicking a column header cell. */
+  resolveHeaderActions?: (
+    column: VxeTableDefines.ColumnInfo<TRow>,
+  ) => TableRowActionGroup[];
   /** Resolves an optional header label above the menu (e.g. active selection count). */
   resolveHeaderLabel?: (row: TRow) => string | undefined;
+  /** Resolves an optional header label when right-clicking a column header cell. */
+  resolveHeaderTitle?: (
+    column: VxeTableDefines.ColumnInfo<TRow>,
+  ) => string | undefined;
 }
 
 export interface VxeContextMenuBinding<
@@ -22,7 +30,13 @@ export interface VxeContextMenuBinding<
 > {
   enabled: Ref<boolean>;
   resolveActions: (row: TRow) => TableRowActionGroup[];
+  resolveHeaderActions?: (
+    column: VxeTableDefines.ColumnInfo<TRow>,
+  ) => TableRowActionGroup[];
   resolveHeaderLabel?: (row: TRow) => string | undefined;
+  resolveHeaderTitle?: (
+    column: VxeTableDefines.ColumnInfo<TRow>,
+  ) => string | undefined;
 }
 
 // Enumerable symbol survives shallow object spreads while remaining invisible to vxe-table keys.
@@ -67,7 +81,9 @@ export function useVxeContextMenu<
     [VXE_CONTEXT_MENU_SYMBOL]: {
       enabled,
       resolveActions: options.resolveActions,
+      resolveHeaderActions: options.resolveHeaderActions,
       resolveHeaderLabel: options.resolveHeaderLabel,
+      resolveHeaderTitle: options.resolveHeaderTitle,
     },
     enabled: enabled.value,
   }));

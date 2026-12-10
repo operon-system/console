@@ -39,8 +39,8 @@
   --vxe-ui-input-border-color: hsl(var(--input));
   --vxe-ui-layout-background-color: transparent;
   --vxe-ui-zindex-base: 5;
-  --vxe-ui-table-view-scrollbar-width: 8px;
-  --vxe-ui-table-view-scrollbar-height: 8px;
+  --vxe-ui-table-view-scrollbar-width: 5px;
+  --vxe-ui-table-view-scrollbar-height: 5px;
 
   position: relative;
   z-index: 0;
@@ -58,6 +58,7 @@
 }
 
 .operon-vxe-grid--surface {
+  position: relative;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -75,36 +76,6 @@
 .operon-vxe-grid--surface .vxe-grid--layout-body-wrapper,
 .operon-vxe-grid--surface .vxe-grid--layout-body-content-wrapper {
   min-height: 0;
-}
-
-.operon-vxe-grid--surface .vxe-table--scroll-x-handle,
-.operon-vxe-grid--surface .vxe-table--scroll-y-handle {
-  scrollbar-color: hsl(var(--border)) transparent;
-  scrollbar-width: thin;
-}
-
-.operon-vxe-grid--surface .vxe-table--scroll-x-handle::-webkit-scrollbar,
-.operon-vxe-grid--surface .vxe-table--scroll-y-handle::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-.operon-vxe-grid--surface .vxe-table--scroll-x-handle::-webkit-scrollbar-track,
-.operon-vxe-grid--surface .vxe-table--scroll-y-handle::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.operon-vxe-grid--surface .vxe-table--scroll-x-handle::-webkit-scrollbar-thumb,
-.operon-vxe-grid--surface .vxe-table--scroll-y-handle::-webkit-scrollbar-thumb {
-  background-color: hsl(var(--border));
-  border-radius: 9999px;
-}
-
-.operon-vxe-grid--surface
-  .vxe-table--scroll-x-handle::-webkit-scrollbar-thumb:hover,
-.operon-vxe-grid--surface
-  .vxe-table--scroll-y-handle::-webkit-scrollbar-thumb:hover {
-  background-color: hsl(var(--muted-foreground) / 50%);
 }
 
 .operon-vxe-grid--surface .vxe-table--render-default {
@@ -136,6 +107,87 @@
   min-height: 36px;
   padding-right: 12px;
   padding-left: 12px;
+}
+
+.operon-vxe-grid--surface
+  .vxe-header--column:not(.col--checkbox):not(.col--seq):not(.col--radio)
+  > .vxe-cell
+  > .vxe-header-cell--wrapper {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  width: fit-content;
+  min-width: 0;
+  max-width: calc(100% + 12px);
+  padding: 3px 6px;
+  margin: 0 0 0 -6px;
+  border-radius: calc(var(--radius, 0.5rem) - 2px);
+  transition:
+    background-color 150ms cubic-bezier(0.4, 0, 0.2, 1),
+    color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.operon-vxe-grid--surface
+  .vxe-header--column.is--sortable:not(.col--checkbox):not(.col--seq):not(.col--radio)
+  > .vxe-cell
+  > .vxe-header-cell--wrapper {
+  cursor: pointer;
+}
+
+.operon-vxe-grid--surface
+  .vxe-header--column:not(.col--checkbox):not(.col--seq):not(.col--radio)
+  > .vxe-cell
+  > .vxe-header-cell--wrapper:hover {
+  color: hsl(var(--accent-foreground));
+  background-color: hsl(var(--accent));
+}
+
+.operon-vxe-grid--surface
+  .vxe-header--column.col--right:not(.col--checkbox):not(.col--seq):not(.col--radio)
+  > .vxe-cell
+  > .vxe-header-cell--wrapper {
+  margin-right: -6px;
+  margin-left: 0;
+}
+
+.operon-vxe-grid--surface
+  .vxe-header--column.col--center:not(.col--checkbox):not(.col--seq):not(.col--radio)
+  > .vxe-cell
+  > .vxe-header-cell--wrapper {
+  margin-right: 0;
+  margin-left: 0;
+}
+
+.operon-vxe-grid--surface
+  .vxe-header--column
+  .vxe-header-cell--wrapper:has(.sort--active) {
+  color: hsl(var(--foreground));
+  background-color: hsl(var(--accent) / 55%);
+}
+
+.operon-vxe-grid--surface .vxe-header--column .vxe-cell--title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.operon-vxe-grid--surface .vxe-header--column .vxe-cell--sort {
+  flex-shrink: 0;
+  padding: 0 0 0 2px;
+  opacity: 0.7;
+  transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.operon-vxe-grid--surface
+  .vxe-header--column
+  .vxe-header-cell--wrapper:hover
+  .vxe-cell--sort,
+.operon-vxe-grid--surface
+  .vxe-header--column
+  .vxe-header-cell--wrapper:has(.sort--active)
+  .vxe-cell--sort {
+  opacity: 1;
 }
 
 .operon-vxe-grid--surface .vxe-body--column {
@@ -204,10 +256,20 @@
   box-shadow: inset 0 0 0 1px hsl(var(--primary) / 45%);
 }
 
+.operon-vxe-grid--surface .vxe-table--empty-content {
+  width: 100%;
+}
+
+.operon-vxe-grid--surface
+  .vxe-table--render-default.is--empty
+  .vxe-table--empty-block {
+  min-height: 240px;
+}
+
 .operon-vxe-grid--surface .vxe-grid.is--loading > .vxe-table .vxe-loading,
 .operon-vxe-grid--surface .vxe-loading {
-  background-color: hsl(var(--background) / 60%);
-  backdrop-filter: blur(1px);
+  background-color: transparent;
+  backdrop-filter: none;
 }
 
 .operon-vxe-grid--surface .vxe-loading > .vxe-loading--chunk,

@@ -1,4 +1,4 @@
-import type { VxeGridProps } from 'vxe-table';
+import type { VxeGridProps, VxeTableDefines } from 'vxe-table';
 
 import type { ComputedRef, Ref } from 'vue';
 
@@ -15,10 +15,21 @@ import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
 
 import { $t } from '@operon/locales';
 
-import { ListChecks, X } from '@lucide/vue';
+import {
+  ArrowDown,
+  ArrowLeftToLine,
+  ArrowRightToLine,
+  ArrowUp,
+  EyeOff,
+  ListChecks,
+  RotateCcw,
+  X,
+} from '@lucide/vue';
 
 import { filterVisibleActionGroups } from '../table-actions';
 import { getNextFacetFilterValues } from '../table-filter';
+import { resolveClientVxeFetchAll } from './client-fetch';
+import { attachVxeCheckboxHeaderBinding } from './use-vxe-checkbox-header';
 import { useVxeContextMenu } from './use-vxe-context-menu';
 
 export interface VxeColumnToggleConfig {
@@ -99,6 +110,9 @@ export interface UseOperonVxeTableOptions<
   deleteBatch?: (rows: TRow[]) => Promise<void>;
   deleteRow?: (row: TRow) => Promise<void>;
   exportFilename?: string;
+  fetchAll?: (
+    params: Omit<VxePageFetchParams, 'page' | 'pageSize'>,
+  ) => Promise<TRow[]>;
   fetchPage: (params: VxePageFetchParams) => Promise<VxePageFetchResult<TRow>>;
   filterFields?: ComputedRef<TableFilterField[]> | TableFilterField[];
   gridRef: Ref<null | OperonVxeGridExpose<TRow>>;
@@ -149,10 +163,12 @@ export function useOperonVxeTable<
   const loading = ref(false);
   const loadingMore = ref(false);
   const saving = ref(false);
+  const selectingAll = ref(false);
   const maximized = ref(false);
   const sortField = ref<string | undefined>();
   const sortOrder = ref<'asc' | 'desc' | undefined>();
   let fetchSeq = 0;
+  let selectAllSeq = 0;
   const infiniteScroll = ref(
     savedState?.infiniteScroll ?? options.defaultInfiniteScroll ?? true,
   );
@@ -228,7 +244,20 @@ export function useOperonVxeTable<
   });
 
   const dirtyCount = computed(() => dirtyRowKeys.value.size);
+  const loadedCount = computed(() => rows.value.length);
   const selectedCount = computed(() => selectedRows.value.length);
+  const selectedKeys = computed(
+    () => new Set(selectedRows.value.map((row) => getRowKey(row))),
+  );
+  const headerCheckboxState = computed<'indeterminate' | boolean>(() => {
+    if (totalRows.value <= 0 || selectedRows.value.length === 0) {
+      return false;
+    }
+    if (selectedRows.value.length >= totalRows.value) {
+      return true;
+    }
+    return 'indeterminate';
+  });
 
   function buildBulkSelectionGroup(): null | TableRowActionGroup {
     if (selectedRows.value.length === 0 || !options.bulkActions) {
@@ -266,6 +295,127 @@ export function useOperonVxeTable<
     };
   }
 
+  async function applyHeaderSort(
+    field: string,
+    order: 'asc' | 'desc' | null,
+  ): Promise<void> {
+    const grid = options.gridRef.value?.getGrid();
+    if (grid) {
+      await (order ? grid.sort(field, order) : grid.clearSort());
+    }
+    onSortChange({ field, order });
+  }
+
+  function resolveColumnTitle(
+    column: VxeTableDefines.ColumnInfo<TRow>,
+  ): string | undefined {
+    const rawTitle = column.title ? String(column.title) : undefined;
+    const field = column.field;
+    if (!field) {
+      return rawTitle;
+    }
+    return (
+      toolbarColumns.value.find((col) => col.field === field)?.title ||
+      rawTitle ||
+      field
+    );
+  }
+
+  function buildHeaderContextActions(
+    column: VxeTableDefines.ColumnInfo<TRow>,
+  ): TableRowActionGroup[] {
+    const field = column.field;
+    if (!field) {
+      return [];
+    }
+    const colOption = toolbarColumns.value.find((col) => col.field === field);
+    const currentFixed = columnFixed[field] ?? column.fixed ?? null;
+    const visibleDataCols = toolbarColumns.value.filter(
+      (col) => col.visible,
+    ).length;
+    const canHide = colOption
+      ? colOption.hideable !== false && visibleDataCols > 1
+      : false;
+    const canResetColumns =
+      hasCustomColumnOrder.value ||
+      toolbarColumns.value.some((col) => !col.visible || Boolean(col.fixed));
+
+    const groups: TableRowActionGroup[] = [];
+
+    if (column.sortable) {
+      groups.push({
+        id: 'header-sort',
+        items: [
+          {
+            disabled: column.order === 'asc',
+            icon: ArrowUp,
+            id: 'sort-asc',
+            label: $t('common.table.asc'),
+            onSelect: () => void applyHeaderSort(field, 'asc'),
+          },
+          {
+            disabled: column.order === 'desc',
+            icon: ArrowDown,
+            id: 'sort-desc',
+            label: $t('common.table.desc'),
+            onSelect: () => void applyHeaderSort(field, 'desc'),
+          },
+        ],
+      });
+    }
+
+    if (colOption) {
+      groups.push({
+        id: 'header-pin',
+        items: [
+          {
+            disabled: currentFixed === 'left',
+            icon: ArrowLeftToLine,
+            id: 'pin-left',
+            label: $t('common.table.pinLeft'),
+            onSelect: () => void toggleColumnFixed(field, 'left'),
+          },
+          {
+            disabled: currentFixed === 'right',
+            icon: ArrowRightToLine,
+            id: 'pin-right',
+            label: $t('common.table.pinRight'),
+            onSelect: () => void toggleColumnFixed(field, 'right'),
+          },
+          {
+            hidden: !currentFixed,
+            icon: X,
+            id: 'unpin-column',
+            label: $t('common.table.unpinColumn'),
+            onSelect: () => void toggleColumnFixed(field, null),
+          },
+        ],
+      });
+    }
+
+    groups.push({
+      id: 'header-visibility',
+      items: [
+        {
+          disabled: !canHide,
+          icon: EyeOff,
+          id: 'hide-column',
+          label: $t('common.table.hide'),
+          onSelect: () => void toggleColumn(field, false),
+        },
+        {
+          hidden: !canResetColumns,
+          icon: RotateCcw,
+          id: 'reset-columns',
+          label: $t('common.table.resetColumns'),
+          onSelect: () => void resetColumns(),
+        },
+      ],
+    });
+
+    return groups;
+  }
+
   const contextMenu = useVxeContextMenu<TRow>({
     enabled: savedState?.contextMenu ?? options.defaultContextMenu ?? true,
     resolveActions: (row) => {
@@ -281,6 +431,8 @@ export function useOperonVxeTable<
       const selectionGroup = buildBulkSelectionGroup();
       return selectionGroup ? [selectionGroup, ...rowGroups] : rowGroups;
     },
+    resolveHeaderActions: buildHeaderContextActions,
+    resolveHeaderTitle: resolveColumnTitle,
   });
 
   watch(
@@ -344,9 +496,107 @@ export function useOperonVxeTable<
       selectedRows.value = [];
       return 0;
     }
-    const records = grid.getCheckboxRecords() as TRow[];
-    selectedRows.value = records;
-    return records.length;
+    const loadedKeys = new Set(rows.value.map((row) => getRowKey(row)));
+    const outsideLoaded = selectedRows.value.filter(
+      (row) => !loadedKeys.has(getRowKey(row)),
+    );
+    const checkedLoaded = grid.getCheckboxRecords() as TRow[];
+    selectedRows.value = [...outsideLoaded, ...checkedLoaded];
+    return selectedRows.value.length;
+  }
+
+  async function applyGridCheckboxState(keys: Set<string>): Promise<void> {
+    const grid = options.gridRef.value?.getGrid();
+    if (!grid) {
+      return;
+    }
+    await grid.clearCheckboxRow();
+    if (keys.size === 0 || rows.value.length === 0) {
+      return;
+    }
+    const toCheck = rows.value.filter((row) => keys.has(getRowKey(row)));
+    if (toCheck.length > 0) {
+      await grid.setCheckboxRow(toCheck, true);
+    }
+  }
+
+  async function resolveAllMatchingRows(): Promise<TRow[]> {
+    const queryParams: Omit<VxePageFetchParams, 'page' | 'pageSize'> = {
+      filters: { ...selectedFilters },
+      keyword: searchQuery.value,
+      sortBy: sortField.value,
+      sortOrder: sortOrder.value,
+    };
+    if (options.fetchAll) {
+      return options.fetchAll(queryParams);
+    }
+    const clientFetchAll = resolveClientVxeFetchAll(options.fetchPage);
+    if (clientFetchAll) {
+      return clientFetchAll(queryParams);
+    }
+    if (totalRows.value > 0 && rows.value.length >= totalRows.value) {
+      return [...rows.value];
+    }
+    const result = await options.fetchPage({
+      ...queryParams,
+      page: 1,
+      pageSize: Math.max(totalRows.value, rows.value.length, 1000),
+    });
+    return result.items;
+  }
+
+  async function selectAllMatching(): Promise<void> {
+    const seq = ++selectAllSeq;
+    selectingAll.value = true;
+    try {
+      const matched = await resolveAllMatchingRows();
+      if (seq !== selectAllSeq) {
+        return;
+      }
+      selectedRows.value = matched;
+      await applyGridCheckboxState(
+        new Set(matched.map((row) => getRowKey(row))),
+      );
+    } finally {
+      if (seq === selectAllSeq) {
+        selectingAll.value = false;
+      }
+    }
+  }
+
+  async function selectLoadedRows(): Promise<void> {
+    ++selectAllSeq;
+    selectingAll.value = false;
+    selectedRows.value = [...rows.value];
+    await applyGridCheckboxState(
+      new Set(rows.value.map((row) => getRowKey(row))),
+    );
+  }
+
+  async function invertLoadedSelection(): Promise<void> {
+    ++selectAllSeq;
+    selectingAll.value = false;
+    const currentKeys = new Set(
+      selectedRows.value.map((row) => getRowKey(row)),
+    );
+    const loadedKeys = new Set(rows.value.map((row) => getRowKey(row)));
+    const outsideLoaded = selectedRows.value.filter(
+      (row) => !loadedKeys.has(getRowKey(row)),
+    );
+    const toggledLoaded = rows.value.filter(
+      (row) => !currentKeys.has(getRowKey(row)),
+    );
+    selectedRows.value = [...outsideLoaded, ...toggledLoaded];
+    await applyGridCheckboxState(
+      new Set(toggledLoaded.map((row) => getRowKey(row))),
+    );
+  }
+
+  async function toggleHeaderCheckbox(nextChecked: boolean): Promise<void> {
+    if (selectingAll.value) {
+      return;
+    }
+    await (nextChecked ? selectAllMatching() : clearSelection());
   }
 
   function onCheckboxChange() {
@@ -354,6 +604,8 @@ export function useOperonVxeTable<
   }
 
   async function clearSelection() {
+    ++selectAllSeq;
+    selectingAll.value = false;
     const grid = options.gridRef.value?.getGrid();
     if (grid) {
       await grid.clearCheckboxRow();
@@ -386,7 +638,10 @@ export function useOperonVxeTable<
     }
   }
 
-  async function loadPage(silent = false): Promise<void> {
+  async function loadPage(
+    silent = false,
+    preserveSelection = silent,
+  ): Promise<void> {
     const seq = ++fetchSeq;
     if (!silent) {
       loading.value = true;
@@ -416,7 +671,7 @@ export function useOperonVxeTable<
       if (!infiniteScroll.value && currentPage.value > maxPage) {
         currentPage.value = maxPage;
         if (result.items.length === 0 && result.total > 0) {
-          return loadPage(silent);
+          return loadPage(silent, preserveSelection);
         }
       }
       rows.value = result.items;
@@ -440,28 +695,33 @@ export function useOperonVxeTable<
             return;
           }
         }
-        if (silent) {
+        if (preserveSelection && selectedRows.value.length > 0) {
           const retainedKeys = new Set(
             selectedRows.value.map((item) => getRowKey(item)),
           );
-          if (retainedKeys.size > 0) {
-            const retained = result.items.filter((item) =>
-              retainedKeys.has(getRowKey(item)),
-            );
-            if (retained.length > 0) {
-              await grid.setCheckboxRow(retained, true);
-              if (seq !== fetchSeq) {
-                return;
-              }
+          const resultByKey = new Map(
+            result.items.map((item) => [getRowKey(item), item]),
+          );
+          const allLoaded = result.items.length >= result.total;
+          const retainedRows = allLoaded
+            ? result.items.filter((item) => retainedKeys.has(getRowKey(item)))
+            : selectedRows.value.map(
+                (item) => resultByKey.get(getRowKey(item)) ?? item,
+              );
+          const retainedInView = result.items.filter((item) =>
+            retainedKeys.has(getRowKey(item)),
+          );
+          if (retainedInView.length > 0) {
+            await grid.setCheckboxRow(retainedInView, true);
+            if (seq !== fetchSeq) {
+              return;
             }
-            selectedRows.value = retained;
-          } else {
-            selectedRows.value = [];
           }
+          selectedRows.value = retainedRows;
         } else {
           selectedRows.value = [];
         }
-      } else if (!silent) {
+      } else if (!preserveSelection) {
         selectedRows.value = [];
       }
       syncDirtyState();
@@ -714,7 +974,21 @@ export function useOperonVxeTable<
         return;
       }
       syncDirtyState();
-      syncSelection();
+      const grid = options.gridRef.value?.getGrid();
+      if (grid && selectedKeys.value.size > 0) {
+        const resultByKey = new Map(
+          result.items.map((item) => [getRowKey(item), item]),
+        );
+        selectedRows.value = selectedRows.value.map(
+          (item) => resultByKey.get(getRowKey(item)) ?? item,
+        );
+        const retainedInView = merged.filter((item) =>
+          selectedKeys.value.has(getRowKey(item)),
+        );
+        if (retainedInView.length > 0) {
+          await grid.setCheckboxRow(retainedInView, true);
+        }
+      }
     } finally {
       if (seq === fetchSeq) {
         loadingMore.value = false;
@@ -760,7 +1034,7 @@ export function useOperonVxeTable<
     sortField.value = nextOrder ? params.field : undefined;
     sortOrder.value = nextOrder;
     currentPage.value = 1;
-    void loadPage();
+    void loadPage(false, true);
   }
 
   function applyFacetPreset(columnId?: string, value?: string) {
@@ -785,13 +1059,13 @@ export function useOperonVxeTable<
 
   function setCurrentPage(page: number) {
     currentPage.value = page;
-    void loadPage();
+    void loadPage(false, true);
   }
 
   function setPageSize(size: number) {
     pageSize.value = size;
     currentPage.value = 1;
-    void loadPage();
+    void loadPage(false, true);
   }
 
   async function toggleColumn(field: string, visible: boolean) {
@@ -975,31 +1249,70 @@ export function useOperonVxeTable<
     });
     const baseColumns = baseOptions.columns ?? [];
     const hasCheckboxCol = baseColumns.some((col) => col.type === 'checkbox');
-    const columnsWithCheckbox = hasCheckboxCol
-      ? baseColumns
-      : [
-          {
-            align: 'center',
-            fixed: 'left',
-            headerAlign: 'center',
-            type: 'checkbox',
-            width: 42,
-          } as NonNullable<VxeGridProps<TRow>['columns']>[number],
-          ...baseColumns,
-        ];
-    const hasMenu = Boolean(options.resolveRowActions || options.bulkActions);
-    return {
-      baseOptions,
-      checkboxConfig: {
+    const columnsWithCheckbox = (
+      hasCheckboxCol
+        ? baseColumns
+        : [
+            {
+              align: 'center',
+              fixed: 'left',
+              headerAlign: 'center',
+              type: 'checkbox',
+              width: 62,
+            } as NonNullable<VxeGridProps<TRow>['columns']>[number],
+            ...baseColumns,
+          ]
+    ).map((col) => {
+      if (col.type !== 'checkbox') {
+        return col;
+      }
+      const numericWidth = typeof col.width === 'number' ? col.width : 44;
+      return {
+        ...col,
+        slots: {
+          ...col.slots,
+          header: col.slots?.header ?? 'operon-checkbox-header',
+        },
+        width: Math.max(numericWidth, 62),
+      };
+    });
+    const hasRowMenu = Boolean(options.resolveRowActions || options.bulkActions);
+    const defaultMenuConfig = hasRowMenu
+      ? contextMenu.menuConfig.value
+      : {
+          ...contextMenu.menuConfig.value,
+          enabled: false,
+        };
+    const checkboxConfig = attachVxeCheckboxHeaderBinding(
+      {
         highlight: true,
         isShiftKey: true,
         range: true,
         ...baseOptions.checkboxConfig,
       },
+      {
+        clearSelection,
+        headerCheckboxState,
+        invertLoadedSelection,
+        loadedCount,
+        selectAllMatching,
+        selectedCount,
+        selectingAll,
+        selectLoadedRows,
+        toggleHeaderCheckbox,
+        totalRows,
+      },
+    );
+    return {
+      baseOptions,
+      checkboxConfig,
       columns: projectGridColumns(columnsWithCheckbox),
-      menuConfig: hasMenu
-        ? (baseOptions.menuConfig ?? contextMenu.menuConfig.value)
-        : undefined,
+      menuConfig: baseOptions.menuConfig ?? defaultMenuConfig,
+      virtualYConfig: {
+        enabled: true,
+        gt: 50,
+        ...baseOptions.virtualYConfig,
+      },
     };
   });
 
@@ -1010,6 +1323,7 @@ export function useOperonVxeTable<
       checkboxConfig: struct.checkboxConfig,
       columns: struct.columns,
       data: rows.value,
+      virtualYConfig: struct.virtualYConfig,
     };
     if (struct.menuConfig) {
       next.menuConfig = struct.menuConfig;
@@ -1062,10 +1376,12 @@ export function useOperonVxeTable<
     gridOptions,
     hasCustomColumnOrder,
     hasExtraFilters: computed(() => Boolean(searchQuery.value.trim())),
+    headerCheckboxState,
     infiniteScroll,
+    invertLoadedSelection,
     isFiltered,
     isRowDirty,
-    loadedCount: computed(() => rows.value.length),
+    loadedCount,
     loading: computed(() => loading.value || saving.value),
     loadingMore,
     loadMore,
@@ -1085,9 +1401,12 @@ export function useOperonVxeTable<
     saveRow: handleSaveRow,
     saving,
     searchQuery,
+    selectAllMatching,
     selectedCount,
     selectedFilters,
     selectedRows,
+    selectingAll,
+    selectLoadedRows,
     setCurrentPage,
     setDensity,
     setPageSize,
@@ -1103,6 +1422,7 @@ export function useOperonVxeTable<
     toggleColumnFixed,
     toggleContextMenu: contextMenu.toggle,
     toggleFilter,
+    toggleHeaderCheckbox,
     toggleInfiniteScroll,
     toggleMaximize,
     toolbarColumns,
