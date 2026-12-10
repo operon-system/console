@@ -41,6 +41,7 @@ import {
 
 import { pushBrowserNotification } from '../../composables/batch-runner';
 import { $t } from '../../locales';
+import { clampRegionToMonitors } from './grid-region-geometry';
 import GridRegionPicker from './grid-region-picker.vue';
 
 defineOptions({ name: 'GridTeleportPopover' });
@@ -88,7 +89,7 @@ function createDefaultDraft(): GridDraftState {
   return {
     columns: 3,
     enabled: true,
-    margin: 8,
+    margin: 0,
     mode: 'auto',
     region: {
       monitorIndex: 0,
@@ -106,7 +107,7 @@ function draftFromSettings(grid: BrowsersSettings['grid']): GridDraftState {
   return {
     columns: Math.max(1, Math.min(8, grid.matrix.columns || 3)),
     enabled: Boolean(grid.enabled),
-    margin: Math.max(0, Math.min(64, grid.display.margin ?? 8)),
+    margin: Math.max(0, Math.min(64, grid.display.margin ?? 0)),
     mode: grid.mode === 'fixed' ? 'fixed' : 'auto',
     region: {
       monitorIndex: grid.display.monitorIndex ?? 0,
@@ -176,11 +177,20 @@ const previewRunnerCount = computed(() =>
   props.runningCdpCount > 0 ? props.runningCdpCount : 4,
 );
 
+function reconcileDraftRegionWithMonitors() {
+  if (hostMonitors.value.length === 0) return;
+  draft.value = {
+    ...draft.value,
+    region: clampRegionToMonitors(draft.value.region, hostMonitors.value),
+  };
+}
+
 async function refreshMonitors() {
   monitorsLoading.value = true;
   try {
     const res = await client.value.system.monitors();
     hostMonitors.value = Array.isArray(res?.monitors) ? res.monitors : [];
+    reconcileDraftRegionWithMonitors();
   } catch {
     hostMonitors.value = [];
   } finally {
@@ -203,6 +213,7 @@ async function loadState(includeMonitors: boolean) {
     loadTasks.push(refreshMonitors());
   }
   await Promise.all(loadTasks);
+  reconcileDraftRegionWithMonitors();
 }
 
 onMounted(() => {

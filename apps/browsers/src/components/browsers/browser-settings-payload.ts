@@ -7,7 +7,7 @@ const DEFAULT_GRID_SETTINGS: BrowsersSettings['grid'] = {
     scaleFactor: 1,
   },
   display: {
-    margin: 8,
+    margin: 0,
     monitorIndex: 0,
     offsetX: 0,
     offsetY: 0,

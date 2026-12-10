@@ -118,7 +118,7 @@ describe('grid-region-geometry multi-monitor helpers', () => {
       },
     ];
 
-    // Region wholly inside shorter Monitor 2 but hanging into dead space below y=720
+    // Region wholly inside shorter Monitor 2 slides up out of dead space below workArea (680)
     const clampedM2 = clampRegionToMonitors(
       { offsetX: 1920, offsetY: 400, screenHeight: 600, screenWidth: 1280 },
       lShaped,
@@ -126,12 +126,12 @@ describe('grid-region-geometry multi-monitor helpers', () => {
     expect(clampedM2).toEqual({
       monitorIndex: 1,
       offsetX: 1920,
-      offsetY: 400,
-      screenHeight: 320,
+      offsetY: 80,
+      screenHeight: 600,
       screenWidth: 1280,
     });
 
-    // Region spanning both monitors clamps vertically to shared 0..720 band
+    // Region spanning both monitors clamps vertically to shared 0..680 workArea band
     const clampedSpan = clampRegionToMonitors(
       { offsetX: 960, offsetY: 0, screenHeight: 1080, screenWidth: 1920 },
       lShaped,
@@ -139,15 +139,27 @@ describe('grid-region-geometry multi-monitor helpers', () => {
     expect(clampedSpan.offsetX).toBe(960);
     expect(clampedSpan.screenWidth).toBe(1920);
     expect(clampedSpan.offsetY).toBe(0);
-    expect(clampedSpan.screenHeight).toBe(720);
+    expect(clampedSpan.screenHeight).toBe(680);
 
-    // Off-screen region returns onto primary monitor bounds
+    // Off-screen region returns onto primary monitor workArea bounds
     const pulledBack = clampRegionToMonitors(
       { offsetX: 5000, offsetY: 5000, screenHeight: 600, screenWidth: 800 },
       lShaped,
     );
     expect(pulledBack.offsetX).toBeGreaterThanOrEqual(0);
     expect(pulledBack.offsetX + pulledBack.screenWidth).toBeLessThanOrEqual(1920);
-    expect(pulledBack.offsetY + pulledBack.screenHeight).toBeLessThanOrEqual(1080);
+    expect(pulledBack.offsetY + pulledBack.screenHeight).toBeLessThanOrEqual(1040);
+    // Full-height workArea region shifted down +15px snaps back cleanly to offsetY=0
+    const snappedTop = clampRegionToMonitors(
+      { offsetX: 0, offsetY: 15, screenHeight: 1040, screenWidth: 1920 },
+      lShaped,
+    );
+    expect(snappedTop).toEqual({
+      monitorIndex: 0,
+      offsetX: 0,
+      offsetY: 0,
+      screenHeight: 1040,
+      screenWidth: 1920,
+    });
   });
 });

@@ -78,7 +78,7 @@ const props = withDefaults(
     columns: 3,
     disabled: false,
     gridMode: 'auto',
-    margin: 8,
+    margin: 0,
     monitors: undefined,
     monitorsLoading: false,
     onRefreshMonitors: undefined,
@@ -143,7 +143,11 @@ const worldBounds = computed<PixelRect>(() =>
 );
 
 const dragBounds = computed<PixelRect>(() =>
-  computeWorldEnvelope(visibleMonitors.value, activeRegion.value, false),
+  computeWorldEnvelope(
+    visibleMonitors.value.map((m) => ({ ...m, bounds: m.workArea })),
+    activeRegion.value,
+    false,
+  ),
 );
 
 function monitorOuterStyle(monitor: DisplayMonitorInfo) {
@@ -292,6 +296,7 @@ function onPointerMove(e: PointerEvent) {
 
   const { snapX, snapY } = computeMonitorSnapAxes(visibleMonitors.value);
   const bounds = dragBounds.value;
+  const snapThreshold = Math.max(14, Math.round(worldBounds.value.width / 80));
   const maxX = bounds.x + bounds.width;
   const maxY = bounds.y + bounds.height;
   const pt = clientToScreenCoords(e.clientX, e.clientY);
@@ -308,8 +313,8 @@ function onPointerMove(e: PointerEvent) {
     ) {
       return;
     }
-    const curX = snapCoordinate(pt.x, snapX);
-    const curY = snapCoordinate(pt.y, snapY);
+    const curX = snapCoordinate(pt.x, snapX, snapThreshold);
+    const curY = snapCoordinate(pt.y, snapY, snapThreshold);
     draftRegion.value = clampRegionToMonitors(
       clampAndNormalizeRegion(
         session.startScreenX,
@@ -325,8 +330,8 @@ function onPointerMove(e: PointerEvent) {
   }
 
   if (session.mode === 'move') {
-    const rawX = snapCoordinate(base.offsetX + dx, snapX);
-    const rawY = snapCoordinate(base.offsetY + dy, snapY);
+    const rawX = snapCoordinate(base.offsetX + dx, snapX, snapThreshold);
+    const rawY = snapCoordinate(base.offsetY + dy, snapY, snapThreshold);
     const clampedX = Math.max(
       bounds.x,
       Math.min(maxX - Math.min(base.screenWidth, bounds.width), rawX),
@@ -354,20 +359,26 @@ function onPointerMove(e: PointerEvent) {
   if (h?.includes('w')) {
     left = Math.min(
       right - MIN_REGION_W,
-      snapCoordinate(base.offsetX + dx, snapX),
+      snapCoordinate(base.offsetX + dx, snapX, snapThreshold),
     );
   }
   if (h?.includes('e')) {
-    right = Math.max(left + MIN_REGION_W, snapCoordinate(right + dx, snapX));
+    right = Math.max(
+      left + MIN_REGION_W,
+      snapCoordinate(right + dx, snapX, snapThreshold),
+    );
   }
   if (h?.includes('n')) {
     top = Math.min(
       bottom - MIN_REGION_H,
-      snapCoordinate(base.offsetY + dy, snapY),
+      snapCoordinate(base.offsetY + dy, snapY, snapThreshold),
     );
   }
   if (h?.includes('s')) {
-    bottom = Math.max(top + MIN_REGION_H, snapCoordinate(bottom + dy, snapY));
+    bottom = Math.max(
+      top + MIN_REGION_H,
+      snapCoordinate(bottom + dy, snapY, snapThreshold),
+    );
   }
 
   draftRegion.value = clampRegionToMonitors(
