@@ -22,6 +22,7 @@ import {
 import { $t } from '../../locales';
 import {
   clampAndNormalizeRegion,
+  clampRegionToMonitors,
   computeMonitorSnapAxes,
   computeWorldEnvelope,
   doesRegionSpanMixedDpi,
@@ -139,6 +140,10 @@ const worldBounds = computed<PixelRect>(() =>
     activeRegion.value,
     selectedScope.value === 'all' || outOfMonitors.value,
   ),
+);
+
+const dragBounds = computed<PixelRect>(() =>
+  computeWorldEnvelope(visibleMonitors.value, activeRegion.value, false),
 );
 
 function monitorOuterStyle(monitor: DisplayMonitorInfo) {
@@ -286,7 +291,7 @@ function onPointerMove(e: PointerEvent) {
   if (!session || session.pointerId !== e.pointerId) return;
 
   const { snapX, snapY } = computeMonitorSnapAxes(visibleMonitors.value);
-  const bounds = worldBounds.value;
+  const bounds = dragBounds.value;
   const maxX = bounds.x + bounds.width;
   const maxY = bounds.y + bounds.height;
   const pt = clientToScreenCoords(e.clientX, e.clientY);
@@ -305,13 +310,16 @@ function onPointerMove(e: PointerEvent) {
     }
     const curX = snapCoordinate(pt.x, snapX);
     const curY = snapCoordinate(pt.y, snapY);
-    draftRegion.value = clampAndNormalizeRegion(
-      session.startScreenX,
-      session.startScreenY,
-      curX,
-      curY,
-      bounds,
-      effectiveMonitors.value,
+    draftRegion.value = clampRegionToMonitors(
+      clampAndNormalizeRegion(
+        session.startScreenX,
+        session.startScreenY,
+        curX,
+        curY,
+        bounds,
+        visibleMonitors.value,
+      ),
+      visibleMonitors.value,
     );
     return;
   }
@@ -321,23 +329,19 @@ function onPointerMove(e: PointerEvent) {
     const rawY = snapCoordinate(base.offsetY + dy, snapY);
     const clampedX = Math.max(
       bounds.x,
-      Math.min(maxX - base.screenWidth, rawX),
+      Math.min(maxX - Math.min(base.screenWidth, bounds.width), rawX),
     );
     const clampedY = Math.max(
       bounds.y,
-      Math.min(maxY - base.screenHeight, rawY),
+      Math.min(maxY - Math.min(base.screenHeight, bounds.height), rawY),
     );
     const next: RegionBounds = {
       offsetX: Math.round(clampedX),
       offsetY: Math.round(clampedY),
-      screenHeight: base.screenHeight,
-      screenWidth: base.screenWidth,
+      screenHeight: Math.min(base.screenHeight, bounds.height),
+      screenWidth: Math.min(base.screenWidth, bounds.width),
     };
-    next.monitorIndex = resolveMonitorForRegion(
-      effectiveMonitors.value,
-      next,
-    ).index;
-    draftRegion.value = next;
+    draftRegion.value = clampRegionToMonitors(next, visibleMonitors.value);
     return;
   }
 
@@ -366,13 +370,16 @@ function onPointerMove(e: PointerEvent) {
     bottom = Math.max(top + MIN_REGION_H, snapCoordinate(bottom + dy, snapY));
   }
 
-  draftRegion.value = clampAndNormalizeRegion(
-    left,
-    top,
-    right,
-    bottom,
-    bounds,
-    effectiveMonitors.value,
+  draftRegion.value = clampRegionToMonitors(
+    clampAndNormalizeRegion(
+      left,
+      top,
+      right,
+      bottom,
+      bounds,
+      visibleMonitors.value,
+    ),
+    visibleMonitors.value,
   );
 }
 

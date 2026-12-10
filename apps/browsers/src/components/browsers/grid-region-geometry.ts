@@ -234,6 +234,29 @@ export function snapCoordinate(val: number, candidates: readonly number[]): numb
   return val;
 }
 
+function clampRectToBox(
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  bounds: PixelRect,
+): { offsetX: number; offsetY: number; screenHeight: number; screenWidth: number } {
+  const maxX = bounds.x + bounds.width;
+  const maxY = bounds.y + bounds.height;
+  const minW = Math.min(MIN_REGION_W, Math.max(1, bounds.width));
+  const minH = Math.min(MIN_REGION_H, Math.max(1, bounds.height));
+  const left = Math.max(bounds.x, Math.min(maxX - minW, Math.min(x1, x2)));
+  const top = Math.max(bounds.y, Math.min(maxY - minH, Math.min(y1, y2)));
+  const width = Math.max(minW, Math.min(maxX - left, Math.abs(x2 - x1)));
+  const height = Math.max(minH, Math.min(maxY - top, Math.abs(y2 - y1)));
+  return {
+    offsetX: Math.round(left),
+    offsetY: Math.round(top),
+    screenHeight: Math.round(height),
+    screenWidth: Math.round(width),
+  };
+}
+
 export function clampAndNormalizeRegion(
   x1: number,
   y1: number,
@@ -242,29 +265,64 @@ export function clampAndNormalizeRegion(
   bounds: PixelRect,
   monitors: readonly DisplayMonitorInfo[],
 ): RegionBounds {
-  const maxX = bounds.x + bounds.width;
-  const maxY = bounds.y + bounds.height;
-  const left = Math.max(
-    bounds.x,
-    Math.min(maxX - MIN_REGION_W, Math.min(x1, x2)),
-  );
-  const top = Math.max(
-    bounds.y,
-    Math.min(maxY - MIN_REGION_H, Math.min(y1, y2)),
-  );
-  const rawW = Math.abs(x2 - x1);
-  const rawH = Math.abs(y2 - y1);
-  const width = Math.max(MIN_REGION_W, Math.min(maxX - left, rawW));
-  const height = Math.max(MIN_REGION_H, Math.min(maxY - top, rawH));
-
-  const next: RegionBounds = {
-    offsetX: Math.round(left),
-    offsetY: Math.round(top),
-    screenHeight: Math.round(height),
-    screenWidth: Math.round(width),
-  };
+  const next: RegionBounds = clampRectToBox(x1, y1, x2, y2, bounds);
   next.monitorIndex = resolveMonitorForRegion(monitors, next).index;
   return next;
+}
+
+/** Keeps an interactively drawn or moved region inside real monitor bounds (no L-shaped void overhangs). */
+export function clampRegionToMonitors(
+  region: RegionBounds,
+  monitors: readonly DisplayMonitorInfo[],
+): RegionBounds {
+  if (monitors.length === 0) return region;
+  const rect = regionToRect(region);
+  const touched = monitors.filter((m) => intersectionArea(rect, m.bounds) > 0);
+  const x2 = rect.x + rect.width;
+  const y2 = rect.y + rect.height;
+
+  if (touched.length === 0) {
+    const target = resolveMonitorForRegion(monitors, region);
+    return clampAndNormalizeRegion(rect.x, rect.y, x2, y2, target.bounds, monitors);
+  }
+
+  const singleMonitor = touched[0];
+  if (touched.length === 1 && singleMonitor) {
+    return clampAndNormalizeRegion(
+      rect.x,
+      rect.y,
+      x2,
+      y2,
+      singleMonitor.bounds,
+      monitors,
+    );
+  }
+
+  const minX = Math.min(...touched.map((m) => m.bounds.x));
+  const maxRight = Math.max(...touched.map((m) => m.bounds.x + m.bounds.width));
+  const sharedTop = Math.max(...touched.map((m) => m.bounds.y));
+  const sharedBottom = Math.min(
+    ...touched.map((m) => m.bounds.y + m.bounds.height),
+  );
+
+  if (sharedBottom - sharedTop >= Math.min(MIN_REGION_H, sharedBottom - sharedTop) && sharedBottom > sharedTop) {
+    return clampAndNormalizeRegion(
+      rect.x,
+      rect.y,
+      x2,
+      y2,
+      {
+        height: sharedBottom - sharedTop,
+        width: maxRight - minX,
+        x: minX,
+        y: sharedTop,
+      },
+      monitors,
+    );
+  }
+
+  const primary = resolveMonitorForRegion(monitors, region);
+  return clampAndNormalizeRegion(rect.x, rect.y, x2, y2, primary.bounds, monitors);
 }
 
 export function presetForMonitorWorkArea(

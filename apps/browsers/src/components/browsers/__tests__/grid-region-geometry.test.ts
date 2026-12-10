@@ -3,6 +3,7 @@ import type { DisplayMonitorInfo } from '@operon/sdk';
 import { describe, expect, it } from 'vitest';
 
 import {
+  clampRegionToMonitors,
   computeWorldEnvelope,
   doesRegionSpanMixedDpi,
   isRegionOutsideMonitors,
@@ -99,5 +100,54 @@ describe('grid-region-geometry multi-monitor helpers', () => {
         screenWidth: 1200,
       }),
     ).toBe(false);
+  });
+
+  it('clamps off-screen and L-shaped dead-zone overhangs inside real monitor bounds', () => {
+    const lShaped: DisplayMonitorInfo[] = [
+      ...MONITORS.slice(0, 1),
+      {
+        bounds: { height: 720, width: 1280, x: 1920, y: 0 },
+        id: 'DISPLAY2',
+        index: 1,
+        isPrimary: false,
+        name: 'DISPLAY2',
+        physicalBounds: { height: 720, width: 1280, x: 1920, y: 0 },
+        physicalWorkArea: { height: 680, width: 1280, x: 1920, y: 0 },
+        scaleFactor: 1,
+        workArea: { height: 680, width: 1280, x: 1920, y: 0 },
+      },
+    ];
+
+    // Region wholly inside shorter Monitor 2 but hanging into dead space below y=720
+    const clampedM2 = clampRegionToMonitors(
+      { offsetX: 1920, offsetY: 400, screenHeight: 600, screenWidth: 1280 },
+      lShaped,
+    );
+    expect(clampedM2).toEqual({
+      monitorIndex: 1,
+      offsetX: 1920,
+      offsetY: 400,
+      screenHeight: 320,
+      screenWidth: 1280,
+    });
+
+    // Region spanning both monitors clamps vertically to shared 0..720 band
+    const clampedSpan = clampRegionToMonitors(
+      { offsetX: 960, offsetY: 0, screenHeight: 1080, screenWidth: 1920 },
+      lShaped,
+    );
+    expect(clampedSpan.offsetX).toBe(960);
+    expect(clampedSpan.screenWidth).toBe(1920);
+    expect(clampedSpan.offsetY).toBe(0);
+    expect(clampedSpan.screenHeight).toBe(720);
+
+    // Off-screen region returns onto primary monitor bounds
+    const pulledBack = clampRegionToMonitors(
+      { offsetX: 5000, offsetY: 5000, screenHeight: 600, screenWidth: 800 },
+      lShaped,
+    );
+    expect(pulledBack.offsetX).toBeGreaterThanOrEqual(0);
+    expect(pulledBack.offsetX + pulledBack.screenWidth).toBeLessThanOrEqual(1920);
+    expect(pulledBack.offsetY + pulledBack.screenHeight).toBeLessThanOrEqual(1080);
   });
 });
