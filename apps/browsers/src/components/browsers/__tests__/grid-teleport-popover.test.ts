@@ -25,7 +25,7 @@ vi.mock('@operon/kernel', async (importOriginal) => {
   };
 });
 
-async function flushUi(rounds = 5): Promise<void> {
+async function flushUi(rounds = 8): Promise<void> {
   for (let i = 0; i < rounds; i++) {
     await Promise.resolve();
     await nextTick();

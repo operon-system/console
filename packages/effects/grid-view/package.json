@@ -1,0 +1,30 @@
+{
+  "name": "@operon/grid-view",
+  "version": "5.8.0",
+  "homepage": "https://github.com/operon-system/console",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/operon-system/console.git",
+    "directory": "packages/effects/grid-view"
+  },
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "dependencies": {
+    "@lucide/vue": "catalog:",
+    "@operon-core/shadcn-ui": "workspace:*",
+    "@operon/sdk": "workspace:*",
+    "@tanstack/vue-query": "catalog:",
+    "@vueuse/core": "catalog:",
+    "es-toolkit": "catalog:",
+    "vue": "catalog:"
+  }
+}

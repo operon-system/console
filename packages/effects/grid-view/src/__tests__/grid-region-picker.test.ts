@@ -1,8 +1,11 @@
+// @vitest-environment happy-dom
+import type { DisplayMonitorInfo } from '@operon/sdk';
+
 import { createApp, h, nextTick, ref } from 'vue';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import GridRegionPicker from '../grid-region-picker.vue';
+import GridRegionPicker from '../GridRegionPicker.vue';
 
 function createPointerEvent(
   type: string,
@@ -33,17 +36,7 @@ describe('gridRegionPicker', () => {
       screenHeight: number;
       screenWidth: number;
     };
-    monitors?: Array<{
-      bounds: { height: number; width: number; x: number; y: number };
-      id: string;
-      index: number;
-      isPrimary: boolean;
-      name: string;
-      physicalBounds: { height: number; width: number; x: number; y: number };
-      physicalWorkArea: { height: number; width: number; x: number; y: number };
-      scaleFactor: number;
-      workArea: { height: number; width: number; x: number; y: number };
-    }>;
+    monitors?: DisplayMonitorInfo[];
     rows?: number;
     scaleFactor?: number;
   }) {
@@ -111,16 +104,9 @@ describe('gridRegionPicker', () => {
     await nextTick();
     const canvas = mockCanvasRect();
 
-    // Inverse drag: (500, 300) client => (1000, 600) screen, up-left to (150, 90) client => (300, 180) screen
-    canvas.dispatchEvent(
-      createPointerEvent('pointerdown', { clientX: 500, clientY: 300 }),
-    );
-    canvas.dispatchEvent(
-      createPointerEvent('pointermove', { clientX: 150, clientY: 90 }),
-    );
-    canvas.dispatchEvent(
-      createPointerEvent('pointerup', { clientX: 150, clientY: 90 }),
-    );
+    canvas.dispatchEvent(createPointerEvent('pointerdown', { clientX: 500, clientY: 300 }));
+    canvas.dispatchEvent(createPointerEvent('pointermove', { clientX: 150, clientY: 90 }));
+    canvas.dispatchEvent(createPointerEvent('pointerup', { clientX: 150, clientY: 90 }));
     await nextTick();
 
     expect(updates).toHaveLength(1);
@@ -132,16 +118,9 @@ describe('gridRegionPicker', () => {
       screenWidth: 700,
     });
 
-    // Tiny drag (20x20 screen units, >12px client drag threshold) clamps to min 360x260
-    canvas.dispatchEvent(
-      createPointerEvent('pointerdown', { clientX: 100, clientY: 100 }),
-    );
-    canvas.dispatchEvent(
-      createPointerEvent('pointermove', { clientX: 118, clientY: 110 }),
-    );
-    canvas.dispatchEvent(
-      createPointerEvent('pointerup', { clientX: 118, clientY: 110 }),
-    );
+    canvas.dispatchEvent(createPointerEvent('pointerdown', { clientX: 100, clientY: 100 }));
+    canvas.dispatchEvent(createPointerEvent('pointermove', { clientX: 118, clientY: 110 }));
+    canvas.dispatchEvent(createPointerEvent('pointerup', { clientX: 118, clientY: 110 }));
     await nextTick();
 
     expect(updates).toHaveLength(2);
@@ -155,26 +134,46 @@ describe('gridRegionPicker', () => {
     await nextTick();
     const canvas = mockCanvasRect();
 
-    canvas.dispatchEvent(
-      createPointerEvent('pointerdown', { clientX: 200, clientY: 200 }),
-    );
-    canvas.dispatchEvent(
-      createPointerEvent('pointermove', { clientX: 204, clientY: 203 }),
-    );
-    canvas.dispatchEvent(
-      createPointerEvent('pointerup', { clientX: 204, clientY: 203 }),
-    );
+    canvas.dispatchEvent(createPointerEvent('pointerdown', { clientX: 200, clientY: 200 }));
+    canvas.dispatchEvent(createPointerEvent('pointermove', { clientX: 204, clientY: 203 }));
+    canvas.dispatchEvent(createPointerEvent('pointerup', { clientX: 204, clientY: 203 }));
     await nextTick();
 
     expect(updates).toHaveLength(0);
     app.unmount();
   });
 
-  it('applies presets, warns on narrow slots, and shows reset button for off-screen regions', async () => {
+  it('applies presets, spans all monitors when All monitors + Full is clicked, and resets off-screen regions', async () => {
+    const monitors: DisplayMonitorInfo[] = [
+      {
+        bounds: { height: 1080, width: 1920, x: 0, y: 0 },
+        id: 'DISPLAY1',
+        index: 0,
+        isPrimary: true,
+        name: 'DISPLAY1',
+        physicalBounds: { height: 1080, width: 1920, x: 0, y: 0 },
+        physicalWorkArea: { height: 1040, width: 1920, x: 0, y: 0 },
+        scaleFactor: 1,
+        workArea: { height: 1040, width: 1920, x: 0, y: 0 },
+      },
+      {
+        bounds: { height: 1080, width: 1920, x: 1920, y: 0 },
+        id: 'DISPLAY2',
+        index: 1,
+        isPrimary: false,
+        name: 'DISPLAY2',
+        physicalBounds: { height: 1080, width: 1920, x: 1920, y: 0 },
+        physicalWorkArea: { height: 1040, width: 1920, x: 1920, y: 0 },
+        scaleFactor: 1,
+        workArea: { height: 1040, width: 1920, x: 1920, y: 0 },
+      },
+    ];
+
     const { app, updates } = mountPicker({
       columns: 4,
+      monitors,
       modelValue: {
-        offsetX: 2400,
+        offsetX: 5000,
         offsetY: 0,
         screenHeight: 600,
         screenWidth: 1200,
@@ -185,37 +184,41 @@ describe('gridRegionPicker', () => {
     await nextTick();
 
     expect(
+      document.querySelector('[data-testid="grid-region-out-of-monitors-warn"]'),
+    ).not.toBeNull();
+    expect(
       document.querySelector('[data-testid="browser-settings-grid-min-width-warn"]'),
     ).not.toBeNull();
-    const resetBtn = document.querySelector(
-      '[data-testid="grid-region-reset-screen"]',
-    ) as HTMLButtonElement | null;
-    expect(resetBtn).not.toBeNull();
 
-    const leftPreset = document.querySelector(
-      '[data-testid="grid-region-preset-left"]',
-    ) as HTMLButtonElement;
-    leftPreset.click();
-    await nextTick();
-
-    expect(updates.at(-1)?.screenWidth).toBe(
-      Math.max(360, Math.floor(Math.max(320, Math.round(window.screen.availWidth || 1920)) / 2)),
-    );
-
-    resetBtn?.click();
+    // Reset button (only rendered while out-of-monitors) returns to primary monitor workArea
+    document
+      .querySelector<HTMLButtonElement>('[data-testid="grid-region-reset-screen"]')
+      ?.click();
     await nextTick();
     expect(updates.at(-1)).toEqual({
       monitorIndex: 0,
       offsetX: 0,
       offsetY: 0,
-      screenHeight: Math.max(240, Math.round(window.screen.availHeight || 1080)),
-      screenWidth: Math.max(320, Math.round(window.screen.availWidth || 1920)),
+      screenHeight: 1040,
+      screenWidth: 1920,
+    });
+
+    // Selecting Full under default "all" monitor scope spans both monitors (3840x1040)
+    document
+      .querySelector<HTMLButtonElement>('[data-testid="grid-region-preset-full"]')
+      ?.click();
+    await nextTick();
+    expect(updates.at(-1)).toEqual({
+      monitorIndex: 0,
+      offsetX: 0,
+      offsetY: 0,
+      screenHeight: 1040,
+      screenWidth: 3840,
     });
     app.unmount();
   });
 
   it('warns on effective Chromium DIP width when zoom scale exceeds 1x or OS DPI shrinks cells', async () => {
-    // 3x3 on 1920x1032 (margin 0 => 640px) at 1x zoom fits 500 DIP minimum
     const ok1x = mountPicker({
       columns: 3,
       margin: 0,
@@ -230,7 +233,6 @@ describe('gridRegionPicker', () => {
     ok1x.app.unmount();
     document.body.innerHTML = '';
 
-    // Same 3x3 640px slot at 1.5x zoom => 427 DIP < 500 -> warns
     const warn15x = mountPicker({
       columns: 3,
       margin: 0,
@@ -245,7 +247,6 @@ describe('gridRegionPicker', () => {
     warn15x.app.unmount();
     document.body.innerHTML = '';
 
-    // 150% OS scale monitor (1280 logical => 426px cell) compensated by 0.75x zoom => 852 DIP >= 500 -> clears warning
     const okCompensated = mountPicker({
       columns: 3,
       margin: 0,

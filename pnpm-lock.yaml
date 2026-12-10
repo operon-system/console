@@ -633,6 +633,9 @@ importers:
       '@operon/common-ui':
         specifier: workspace:*
         version: link:../../packages/effects/common-ui
+      '@operon/grid-view':
+        specifier: workspace:*
+        version: link:../../packages/effects/grid-view
       '@operon/kernel':
         specifier: workspace:*
         version: link:../../packages/kernel
@@ -1698,6 +1701,30 @@ importers:
       '@vue/test-utils':
         specifier: 'catalog:'
         version: 2.4.11(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.47)(vue@3.5.47(typescript@6.0.3))
+
+  packages/effects/grid-view:
+    dependencies:
+      '@lucide/vue':
+        specifier: 'catalog:'
+        version: 1.34.0(vue@3.5.47(typescript@6.0.3))
+      '@operon-core/shadcn-ui':
+        specifier: workspace:*
+        version: link:../../@core/ui-kit/shadcn-ui
+      '@operon/sdk':
+        specifier: workspace:*
+        version: link:../../sdk
+      '@tanstack/vue-query':
+        specifier: 'catalog:'
+        version: 5.108.4(vue@3.5.47(typescript@6.0.3))
+      '@vueuse/core':
+        specifier: 'catalog:'
+        version: 14.4.0(vue@3.5.47(typescript@6.0.3))
+      es-toolkit:
+        specifier: 'catalog:'
+        version: 1.51.0
+      vue:
+        specifier: 3.5.47
+        version: 3.5.47(typescript@6.0.3)
 
   packages/effects/hooks:
     dependencies:
