@@ -1,56 +1,62 @@
 import type { StatusBarTone } from '@operon-core/vscode-layout';
 
+import { defineComponent, h, markRaw } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { useBackgroundTasks, useDaemonHeartbeat } from '@operon/kernel';
+import { useBackgroundTasks } from '@operon/kernel';
 
 import { useStatusBarItem } from '@operon-core/vscode-layout';
 
 import { Activity, Building2, ListTodo, Tag } from '@lucide/vue';
 
+import DaemonStatusPill from '#/components/common/daemon-status-pill.vue';
 import { useAppVersion } from '#/composables/use-app-version';
+import { useServiceStatuses } from '#/composables/use-service-statuses';
 import { $t } from '#/locales';
 import { useWorkspaceStore } from '#/store/workspace';
+
+const StatusBarServicesItem = defineComponent({
+  name: 'StatusBarServicesItem',
+  setup() {
+    return () => h(DaemonStatusPill, { placement: 'statusbar' });
+  },
+});
 
 /**
  * Registers shell runtime status items in the workbench status bar.
  */
 export function useShellStatusItems(): void {
   const router = useRouter();
-  const daemon = useDaemonHeartbeat({ autoStart: false });
+  const { healthyCount, overallStatus, totalCount } = useServiceStatuses();
   const backgroundTasks = useBackgroundTasks();
   const workspaceStore = useWorkspaceStore();
   const { version } = useAppVersion();
 
   useStatusBarItem(() => {
-    const status = daemon.status.value;
-    let text = $t('page.overview.daemonUnreachable');
+    const status = overallStatus.value;
+    const text = $t('page.backgroundTasks.servicesSummary', {
+      healthy: healthyCount.value,
+      total: totalCount.value,
+    });
     let tone: StatusBarTone = 'warning';
 
     if (status === 'healthy') {
-      text = $t('page.overview.daemonHealthy');
       tone = 'success';
     } else if (status === 'checking') {
-      text = $t('page.overview.daemonChecking');
       tone = 'default';
-    } else if (daemon.retryCount.value > 0) {
-      text = `${text} (#${daemon.retryCount.value})`;
     }
 
     return {
       alignment: 'left',
-      ariaLabel: `${$t('page.overview.daemonStatus')}: ${text} — ${$t('page.overview.recheckDaemon')}`,
+      ariaLabel: `${text} — ${$t('page.backgroundTasks.servicesTooltip')}`,
+      component: markRaw(StatusBarServicesItem),
       icon: Activity,
       id: 'daemon-status',
       live: true,
-      onClick: () => {
-        void daemon.checkNow(true);
-      },
       priority: 200,
-      spinning: status === 'checking',
       text,
       tone,
-      tooltip: `${$t('page.overview.daemonStatus')}: ${text}`,
+      tooltip: `${text} — ${$t('page.backgroundTasks.servicesTooltip')}`,
     };
   });
 

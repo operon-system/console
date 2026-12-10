@@ -8,7 +8,7 @@ import {
 import { describe, expect, it, vi } from 'vitest';
 
 const daemonStatus = ref<'checking' | 'healthy' | 'unreachable'>('unreachable');
-const retryCount = ref(0);
+const retryCount = ref(6);
 const runningCount = ref(0);
 const totalActiveCount = ref(0);
 const checkNow = vi.fn();
@@ -27,12 +27,19 @@ vi.mock('vue-router', () => ({
 
 vi.mock('@operon/kernel', () => ({
   useBackgroundTasks: () => ({
+    activeRunners: ref(0),
+    metrics: ref(null),
     openDrawer,
     runningCount,
     totalActiveCount,
   }),
   useDaemonHeartbeat: () => ({
     checkNow,
+    error: ref(null),
+    health: ref(null),
+    isProbing: ref(false),
+    lastCheckedAt: ref(null),
+    port: 8765,
     retryCount,
     status: daemonStatus,
   }),
@@ -49,13 +56,14 @@ vi.mock('#/composables/use-app-version', () => ({
 }));
 
 vi.mock('#/locales', () => ({
-  $t: (key: string) => key,
+  $t: (key: string, params?: Record<string, unknown>) =>
+    params ? `${key}:${JSON.stringify(params)}` : key,
 }));
 
 const { useShellStatusItems } = await import('../use-shell-status-items');
 
 describe('useShellStatusItems', () => {
-  it('registers left and right shell status items and cleans up on scope stop', async () => {
+  it('registers left and right shell status items without retry suffix and cleans up on scope stop', async () => {
     const svc = createWorkbenchService({ isDesktop: true });
     const left = useStatusBarItems('left', svc.contextKeys);
     const right = useStatusBarItems('right', svc.contextKeys);
@@ -72,6 +80,9 @@ describe('useShellStatusItems', () => {
     ]);
 
     expect(left.value[0]?.tone).toBe('warning');
+    expect(left.value[0]?.text).not.toContain('(#6)');
+    expect(left.value[0]?.text).toContain('{"healthy":0,"total":1}');
+    expect(left.value[0]?.component).toBeDefined();
     expect(right.value[0]?.text).toBe('v2.1.0');
     expect(right.value[1]?.text).toBe('Local Workspace');
 
@@ -86,13 +97,10 @@ describe('useShellStatusItems', () => {
       'background-tasks',
     ]);
     expect(left.value[0]?.tone).toBe('success');
+    expect(left.value[0]?.text).toContain('{"healthy":1,"total":1}');
     expect(left.value[1]?.badgeCount).toBe(3);
     expect(left.value[1]?.tone).toBe('info');
     expect(right.value.map((item) => item.id)).toEqual(['active-workspace']);
-
-    left.value[0]?.onClick?.();
-    expect(checkNow).toHaveBeenCalledTimes(1);
-    expect(openDrawer).not.toHaveBeenCalled();
 
     left.value[1]?.onClick?.();
     expect(openDrawer).toHaveBeenCalledTimes(1);

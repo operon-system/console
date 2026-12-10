@@ -1,44 +1,66 @@
 // @vitest-environment happy-dom
 import { createApp, h, nextTick, ref } from 'vue';
 
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import DaemonStatusPill from '../daemon-status-pill.vue';
 
 const mockStatus = ref<'checking' | 'healthy' | 'unreachable'>('healthy');
 const mockRetryCount = ref(0);
+const mockError = ref<null | string>(null);
+const mockLastCheckedAt = ref<null | number>(null);
+const mockHealth = ref<null | { version?: string }>({ version: '2.1.0' });
+const mockIsProbing = ref(false);
 const mockRunningCount = ref(0);
 const mockTotalActiveCount = ref(0);
+const mockActiveRunners = ref(0);
 const mockOpenDrawer = vi.fn();
 const mockCheckNow = vi.fn().mockResolvedValue(true);
 
 vi.mock('@operon/kernel', () => ({
   useBackgroundTasks: () => ({
+    activeRunners: mockActiveRunners,
+    metrics: ref(null),
     openDrawer: mockOpenDrawer,
     runningCount: mockRunningCount,
     totalActiveCount: mockTotalActiveCount,
   }),
   useDaemonHeartbeat: () => ({
     checkNow: mockCheckNow,
+    error: mockError,
+    health: mockHealth,
+    isProbing: mockIsProbing,
+    lastCheckedAt: mockLastCheckedAt,
+    port: 8765,
     retryCount: mockRetryCount,
     status: mockStatus,
   }),
 }));
 
 vi.mock('#/locales', () => ({
-  $t: (key: string) => key,
+  $t: (key: string, params?: Record<string, unknown>) =>
+    params ? `${key}:${JSON.stringify(params)}` : key,
 }));
 
-describe('header daemon status pill', () => {
+describe('daemon status pill and VS Code services popover', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockStatus.value = 'healthy';
     mockRetryCount.value = 0;
+    mockError.value = null;
+    mockLastCheckedAt.value = null;
+    mockHealth.value = { version: '2.1.0' };
+    mockIsProbing.value = false;
     mockRunningCount.value = 0;
     mockTotalActiveCount.value = 0;
+    mockActiveRunners.value = 0;
   });
 
-  it('stays quiet when healthy and opens background tasks drawer on click', async () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('stays quiet when healthy in header and opens services popover + background drawer', async () => {
     const host = document.createElement('div');
     document.body.append(host);
     const app = createApp({ render: () => h(DaemonStatusPill) });
@@ -50,38 +72,72 @@ describe('header daemon status pill', () => {
     );
     expect(btn).not.toBeNull();
     expect(btn?.textContent?.trim()).toBe('');
-    expect(btn?.getAttribute('title')).toContain('page.overview.daemonHealthy');
 
     mockTotalActiveCount.value = 2;
     await nextTick();
     expect(btn?.textContent).toContain('2');
 
     btn?.click();
+    await nextTick();
+
+    const popover = document.querySelector(
+      '[data-testid="services-status-popover"]',
+    );
+    expect(popover).not.toBeNull();
+    expect(popover?.textContent).toContain('127.0.0.1:8765');
+    expect(popover?.textContent).toContain('v2.1.0');
+
+    const drawerBtn = document.querySelector<HTMLButtonElement>(
+      '[data-testid="services-open-tasks-drawer"]',
+    );
+    drawerBtn?.click();
+    await nextTick();
     expect(mockOpenDrawer).toHaveBeenCalledTimes(1);
 
     app.unmount();
     host.remove();
   });
 
-  it('shows unreachable warning pill when degraded and retries connection on click', async () => {
+  it('omits (#retryCount) in statusbar trigger and shows details + recheck in popover when unreachable', async () => {
     mockStatus.value = 'unreachable';
-    mockRetryCount.value = 3;
+    mockRetryCount.value = 6;
+    mockError.value = 'Failed to fetch';
+    mockHealth.value = null;
+    mockLastCheckedAt.value = Date.now();
 
     const host = document.createElement('div');
     document.body.append(host);
-    const app = createApp({ render: () => h(DaemonStatusPill) });
+    const app = createApp({
+      render: () => h(DaemonStatusPill, { placement: 'statusbar' }),
+    });
     app.mount(host);
     await nextTick();
 
-    const btn = host.querySelector<HTMLButtonElement>(
-      '[data-testid="header-daemon-status"]',
+    const trigger = host.querySelector<HTMLButtonElement>(
+      '[data-testid="statusbar-services-trigger"]',
     );
-    expect(btn?.textContent).toContain('page.overview.daemonUnreachable');
-    expect(btn?.className).toContain('warning');
+    expect(trigger).not.toBeNull();
+    expect(trigger?.textContent).toContain('{"healthy":0,"total":1}');
+    expect(trigger?.textContent).not.toContain('(#6)');
+    expect(trigger?.className).toContain('warning');
 
-    btn?.click();
+    trigger?.click();
+    await nextTick();
+
+    const popover = document.querySelector(
+      '[data-testid="services-status-popover"]',
+    );
+    expect(popover).not.toBeNull();
+    expect(popover?.textContent).toContain('127.0.0.1:8765');
+    expect(popover?.textContent).toContain('Failed to fetch');
+    expect(popover?.textContent).toContain('opn daemon start');
+    expect(popover?.textContent).toContain('{"count":6}');
+
+    const recheckBtn = document.querySelector<HTMLButtonElement>(
+      '[data-testid="services-recheck-all"]',
+    );
+    recheckBtn?.click();
     expect(mockCheckNow).toHaveBeenCalledWith(true);
-    expect(mockOpenDrawer).not.toHaveBeenCalled();
 
     app.unmount();
     host.remove();
