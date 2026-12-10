@@ -114,6 +114,11 @@ export type BatchDeleteBrowsersRequest =
   components['schemas']['BatchDeleteBrowsersRequest'];
 export type BatchDeleteBrowsersResponse =
   components['schemas']['BatchDeleteBrowsersResponse'];
+export type BatchTagsMode = components['schemas']['BatchTagsMode'];
+export type BatchPatchBrowsersRequest =
+  components['schemas']['BatchPatchBrowsersRequest'];
+export type BatchPatchBrowsersResponse =
+  components['schemas']['BatchPatchBrowsersResponse'];
 export type BatchDeleteBrowserActivityRequest =
   components['schemas']['BatchDeleteBrowserActivityRequest'];
 export type ListWorkspaceBrowserActivityQuery =

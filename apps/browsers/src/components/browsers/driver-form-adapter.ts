@@ -128,11 +128,35 @@ const STATIC_LANGUAGE_OPTIONS: readonly SchemaSelectOption[] = [
   { label: '\u4e2d\u6587 (\u7b80\u4f53) \u00b7 zh-CN', value: 'zh-CN' },
 ];
 
+export function getStaticLanguageOptions(): readonly SchemaSelectOption[] {
+  return STATIC_LANGUAGE_OPTIONS;
+}
+
 export function getLanguageOptions(): SchemaSelectOption[] {
   return [
     { label: $t('browsers.lang_auto'), value: '__auto__' },
     ...STATIC_LANGUAGE_OPTIONS,
   ];
+}
+
+export function getAcceptLangOptions(): SchemaSelectOption[] {
+  return Object.values(LOCALE_DEFAULTS).map((entry) => ({
+    label: entry.acceptLang,
+    value: entry.acceptLang,
+  }));
+}
+
+export function resolveLanguagePreset(
+  lang: string,
+): null | { acceptLang: string; lang: string; timezone: string } {
+  const clean = lang.trim();
+  const defaults = LOCALE_DEFAULTS[clean];
+  if (!defaults) return null;
+  return {
+    acceptLang: defaults.acceptLang,
+    lang: clean,
+    timezone: defaults.timezone,
+  };
 }
 
 const LOCALE_DEFAULTS: Record<
@@ -350,17 +374,10 @@ export const FALLBACK_DRIVER_SCHEMA: DriverCapabilitySchema = {
       group: 'locale',
       key: 'acceptLang',
       label: 'Accept-Language',
-      options: [
-        { label: 'en-US,en;q=0.9', value: 'en-US,en;q=0.9' },
-        {
-          label: 'vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7',
-          value: 'vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7',
-        },
-        {
-          label: 'ja-JP,ja;q=0.9,en-US;q=0.8,en;q=0.7',
-          value: 'ja-JP,ja;q=0.9,en-US;q=0.8,en;q=0.7',
-        },
-      ],
+      options: Object.values(LOCALE_DEFAULTS).map((d) => ({
+        label: d.acceptLang,
+        value: d.acceptLang,
+      })),
       readOnly: false,
       storage: 'typed',
       widget: 'select',

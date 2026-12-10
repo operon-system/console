@@ -18,6 +18,7 @@ import {
   Globe,
   HardDrive,
   History,
+  Languages,
   Laptop,
   Puzzle,
   Server,
@@ -179,6 +180,7 @@ export function createBrowserToggleColumns(): VxeColumnToggleConfig[] {
     { field: 'tags', title: $t('browsers.col_tags') },
     { field: 'extensions', title: $t('browsers.col_extensions') },
     { field: 'isDefault', title: $t('browsers.col_default') },
+    { field: 'lang', title: $t('browsers.col_lang') },
     { field: 'timezone', title: $t('browsers.col_timezone') },
     { field: 'actions', hideable: false, title: $t('browsers.col_actions') },
   ];
@@ -248,6 +250,7 @@ export function createBrowserFacetExtractors(
       b.extensions.length > 0 ? b.extensions : ['__none__'],
     groupName: (b) => b.groupName?.trim() || 'default',
     isDefault: (b) => (b.isDefault ? 'true' : 'false'),
+    lang: (b) => b.fingerprintConfig?.lang?.trim() || 'auto',
     lastActivityAt: (b) => extractLastActiveBucket(b),
     memoryGb: (b) => String(b.fingerprintConfig?.deviceMemoryGb ?? 16),
     pid: (b) => (b.pid ? ['active', String(b.pid)] : ['none']),
@@ -286,6 +289,7 @@ export function createBrowserFilterFields(
   const memoryGb: string[] = [];
   const allTags: string[] = [];
   const allExtensions: string[] = [];
+  const langs: string[] = [];
   const timezones: string[] = [];
   let hasEmptyTags = false;
   let hasEmptyExtensions = false;
@@ -299,6 +303,7 @@ export function createBrowserFilterFields(
     groups.push(profile.groupName?.trim() || 'default');
     cpuCores.push(String(profile.fingerprintConfig?.hardwareConcurrency ?? 8));
     memoryGb.push(String(profile.fingerprintConfig?.deviceMemoryGb ?? 16));
+    langs.push(profile.fingerprintConfig?.lang?.trim() || 'auto');
     timezones.push(profile.timezone?.trim() || 'UTC');
     if (profile.tags.length > 0) {
       allTags.push(...profile.tags);
@@ -470,6 +475,12 @@ export function createBrowserFilterFields(
       title: $t('browsers.col_default'),
     },
     {
+      columnId: 'lang',
+      icon: Languages,
+      options: buildUniqueFilterOptions(langs),
+      title: $t('browsers.col_lang'),
+    },
+    {
       columnId: 'timezone',
       icon: Globe,
       options: buildUniqueFilterOptions(timezones),
@@ -606,6 +617,14 @@ export function createBrowsersGridOptions(ctx: {
         sortBy: ({ row }) => (row.isDefault ? 1 : 0),
         sortable: true,
         title: $t('browsers.col_default'),
+        width: 96,
+      },
+      {
+        field: 'lang',
+        slots: { default: 'lang' },
+        sortBy: ({ row }) => row.fingerprintConfig?.lang?.trim() || '',
+        sortable: true,
+        title: $t('browsers.col_lang'),
         width: 96,
       },
       {

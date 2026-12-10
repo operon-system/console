@@ -1,5 +1,6 @@
 import type {
   BatchCreateBrowsersInput,
+  BatchPatchBrowsersInput,
   BrowserPresetItem,
   BrowserProfileRecord,
   CloneBrowserInput,
@@ -37,6 +38,7 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
 
   const detailTarget = ref<BrowserProfileRecord | null>(null);
   const detailLoading = ref(false);
+  const hasAttemptedFetch = ref(false);
   const silentRefreshing = ref(false);
   const presets = ref<BrowserPresetItem[]>([]);
 
@@ -61,6 +63,7 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
   const browsersQuery = useQuery(
     {
       enabled: false,
+      placeholderData: (previousData) => previousData,
       queryFn: async () => {
         const list = await api.list({
           scope: scopeMode.value,
@@ -72,6 +75,7 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
         return Array.isArray(list) ? list : [];
       },
       queryKey: browsersQueryKey,
+      staleTime: 15_000,
     },
     queryClient,
   );
@@ -79,6 +83,10 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
   const items = computed<BrowserProfileRecord[]>(
     () => browsersQuery.data.value ?? [],
   );
+  const hasResolved = computed(
+    () => hasAttemptedFetch.value || browsersQuery.data.value !== undefined,
+  );
+  const initialLoading = computed(() => !hasResolved.value);
   const loading = computed(
     () => !silentRefreshing.value && browsersQuery.isFetching.value,
   );
@@ -141,6 +149,7 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
       syncDetail(list);
       return list;
     } finally {
+      hasAttemptedFetch.value = true;
       silentRefreshing.value = false;
     }
   }
@@ -215,6 +224,18 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     }
   }
 
+  function updateCachedRecords(records: BrowserProfileRecord[]) {
+    if (records.length === 0) return;
+    const map = new Map(records.map((r) => [r.id, r]));
+    queryClient.setQueryData<BrowserProfileRecord[]>(
+      browsersQueryKey.value,
+      (prev) => (prev ?? []).map((b) => map.get(b.id) ?? b),
+    );
+    if (detailTarget.value && map.has(detailTarget.value.id)) {
+      detailTarget.value = map.get(detailTarget.value.id) ?? detailTarget.value;
+    }
+  }
+
   const createMutation = useMutation(
     {
       mutationFn: (input: CreateBrowserInput) =>
@@ -236,6 +257,16 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
         withRowMutation(id, () => api.patch(id, patch)),
       onSuccess: (updated) => {
         updateCachedRecord(updated);
+      },
+    },
+    queryClient,
+  );
+
+  const batchPatchMutation = useMutation(
+    {
+      mutationFn: (input: BatchPatchBrowsersInput) => api.batchPatch(input),
+      onSuccess: (res) => {
+        updateCachedRecords(res.updated);
       },
     },
     queryClient,
@@ -749,6 +780,8 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     activeWorkspaceId,
     autoDetect: () => autoDetectMutation.mutateAsync(),
     batchLaunchSelected,
+    batchPatchProfiles: (input: BatchPatchBrowsersInput) =>
+      batchPatchMutation.mutateAsync(input),
     batchRemoveSelected,
     batchStopSelected,
     cancelLaunchQueue,
@@ -765,8 +798,10 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     fetchBrowsers,
     fetchPresets,
     getLaunchDriverProgress,
+    hasResolved,
     importCookies,
     importCsv: (csvString: string) => importCsvMutation.mutateAsync(csvString),
+    initialLoading,
     inspectBrowser,
     inspectStealth,
     isMutating,

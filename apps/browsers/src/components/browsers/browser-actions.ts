@@ -12,9 +12,11 @@ import {
   CopyPlus,
   Download,
   Folder,
+  Languages,
   Pencil,
   Play,
   ShieldCheck,
+  SlidersHorizontal,
   Square,
   Star,
   Terminal,
@@ -24,6 +26,10 @@ import {
 } from '@lucide/vue';
 
 import { $t } from '../../locales';
+import {
+  getStaticLanguageOptions,
+  resolveLanguagePreset,
+} from './driver-form-adapter';
 
 export type BrowserActionSurface = 'bulk' | 'context-menu' | 'row' | 'sheet';
 
@@ -169,6 +175,46 @@ const browserActionDefinitions: ActionDefinition<
     icon: ArrowRightLeft,
     id: 'move-workspace',
     label: () => $t('browsers.action_move_workspace'),
+  },
+  {
+    disabled: ({ mutating, targets }) => targets.length === 0 || mutating,
+    group: 'primary',
+    icon: SlidersHorizontal,
+    id: 'bulk-edit',
+    label: () => $t('browsers.action_bulk_edit'),
+    onSelect: ({ clearSelection, executor, targets }) =>
+      executor.requestBulkEdit(targets, { mode: 'full' }, clearSelection),
+    surfaces: ['bulk'],
+  },
+  {
+    children: ({ clearSelection, executor, mutating, targets }) =>
+      getStaticLanguageOptions().map((opt) => ({
+        disabled: mutating,
+        id: `set-language:${opt.value}`,
+        label: opt.label,
+        onSelect: () => {
+          const preset = resolveLanguagePreset(opt.value);
+          const primary = opt.value.split('-')[0] || 'en';
+          executor.requestBulkEdit(
+            targets,
+            {
+              mode: 'language',
+              presetValues: {
+                fp__acceptLang:
+                  preset?.acceptLang ?? `${opt.value},${primary};q=0.9`,
+                fp__lang: opt.value,
+              },
+              visibleFields: ['fp__lang', 'fp__acceptLang'],
+            },
+            clearSelection,
+          );
+        },
+      })),
+    disabled: ({ mutating, targets }) => targets.length === 0 || mutating,
+    group: 'primary',
+    icon: Languages,
+    id: 'set-language',
+    label: () => $t('browsers.action_set_language'),
   },
   {
     disabled: ({ targets }) => targets.length === 0,

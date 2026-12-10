@@ -2,12 +2,25 @@
 import type { Component } from 'vue';
 
 import type { BrowserProfileRecord } from '../api/browsers';
-import type { DriverFailureBannerPayload } from '../composables/use-browser-actions';
+import type {
+  BulkEditOpenOptions,
+  DriverFailureBannerPayload,
+} from '../composables/use-browser-actions';
 
-import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  inject,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  ref,
+  watch,
+} from 'vue';
 import { routeLocationKey } from 'vue-router';
 
 import {
+  OperonVxeTableSkeleton,
   Page,
   SecondarySidebarPortal,
   useAsyncAction,
@@ -16,6 +29,7 @@ import { useDaemonHeartbeat, useSecondarySidebar } from '@operon/kernel';
 
 import {
   Badge,
+  Skeleton,
   Tabs,
   TabsContent,
   TabsList,
@@ -24,20 +38,10 @@ import {
 
 import { Cpu, Globe, History, Server, Trash2 } from '@lucide/vue';
 
-import ActivityPanel from '../components/browsers/activity-panel.vue';
-import BatchCreateDialog from '../components/browsers/batch-create-dialog.vue';
-import BrowserDeleteDialog from '../components/browsers/browser-delete-dialog.vue';
 import BrowserFormSheet from '../components/browsers/browser-form-sheet.vue';
-import BrowserImportCsvDialog from '../components/browsers/browser-import-csv-dialog.vue';
-import BrowserSettingsSheet from '../components/browsers/browser-settings-sheet.vue';
-import CliCommandDialog from '../components/browsers/cli-command-dialog.vue';
 import CommandCenterHud from '../components/browsers/command-center-hud.vue';
-import CookiesDialog from '../components/browsers/cookies-dialog.vue';
 import ProfilesPanel from '../components/browsers/profiles-panel.vue';
 import SseMissionPanel from '../components/browsers/sse-mission-panel.vue';
-import TrashPanel from '../components/browsers/trash-panel.vue';
-import DriversPanel from '../components/drivers/drivers-panel.vue';
-import ProxiesPanel from '../components/proxies/proxies-panel.vue';
 import { useBrowserActions } from '../composables/use-browser-actions';
 import { $t } from '../locales';
 import { useBrowserActivityStore } from '../stores/browser-activity';
@@ -49,6 +53,48 @@ import { useProxiesStore } from '../stores/proxies';
 
 defineOptions({ name: 'BrowsersView' });
 
+function createAsyncPanel(loader: () => Promise<any>) {
+  return defineAsyncComponent({
+    delay: 120,
+    loader,
+    loadingComponent: OperonVxeTableSkeleton,
+  });
+}
+
+const ActivityPanel = createAsyncPanel(
+  () => import('../components/browsers/activity-panel.vue'),
+);
+const DriversPanel = createAsyncPanel(
+  () => import('../components/drivers/drivers-panel.vue'),
+);
+const ProxiesPanel = createAsyncPanel(
+  () => import('../components/proxies/proxies-panel.vue'),
+);
+const TrashPanel = createAsyncPanel(
+  () => import('../components/browsers/trash-panel.vue'),
+);
+const BatchCreateDialog = defineAsyncComponent(
+  () => import('../components/browsers/batch-create-dialog.vue'),
+);
+const BrowserBulkEditSheet = defineAsyncComponent(
+  () => import('../components/browsers/browser-bulk-edit-sheet.vue'),
+);
+const BrowserDeleteDialog = defineAsyncComponent(
+  () => import('../components/browsers/browser-delete-dialog.vue'),
+);
+const BrowserImportCsvDialog = defineAsyncComponent(
+  () => import('../components/browsers/browser-import-csv-dialog.vue'),
+);
+const BrowserSettingsSheet = defineAsyncComponent(
+  () => import('../components/browsers/browser-settings-sheet.vue'),
+);
+const CliCommandDialog = defineAsyncComponent(
+  () => import('../components/browsers/cli-command-dialog.vue'),
+);
+const CookiesDialog = defineAsyncComponent(
+  () => import('../components/browsers/cookies-dialog.vue'),
+);
+
 type CenterPanel = 'activity' | 'drivers' | 'profiles' | 'proxies' | 'trash';
 
 interface CenterTabDefinition {
@@ -56,6 +102,7 @@ interface CenterTabDefinition {
   icon: Component;
   id: CenterPanel;
   label: () => string;
+  loading?: () => boolean;
   onActivate?: () => void;
   onRefresh?: () => Promise<unknown>;
 }
@@ -82,8 +129,9 @@ const centerTabs: readonly CenterTabDefinition[] = [
     icon: Globe,
     id: 'profiles',
     label: () => $t('browsers.cmd_tab_profiles'),
+    loading: () => store.initialLoading,
     onRefresh: async () => {
-      await store.fetchBrowsers();
+      await store.fetchBrowsers(store.hasResolved);
       await driversStore.fetchDrivers().catch(() => {});
     },
   },
@@ -92,6 +140,7 @@ const centerTabs: readonly CenterTabDefinition[] = [
     icon: Server,
     id: 'proxies',
     label: () => $t('browsers.cmd_tab_proxies'),
+    loading: () => proxiesStore.initialLoading,
     onActivate: () => void proxiesStore.fetchProxies().catch(() => {}),
     onRefresh: () => proxiesStore.fetchProxies(),
   },
@@ -100,6 +149,7 @@ const centerTabs: readonly CenterTabDefinition[] = [
     icon: Cpu,
     id: 'drivers',
     label: () => $t('browsers.drivers_btn'),
+    loading: () => driversStore.initialLoading,
     onRefresh: () => driversStore.fetchDrivers(),
   },
   {
@@ -150,6 +200,39 @@ const importOpen = ref(false);
 const settingsOpen = ref(false);
 const deleteOpen = ref(false);
 const batchOpen = ref(false);
+const bulkEditOpen = ref(false);
+const bulkEditTargets = ref<BrowserProfileRecord[]>([]);
+const bulkEditOptions = ref<BulkEditOpenOptions>({ mode: 'full' });
+const mountedDialogs = reactive({
+  batch: false,
+  bulkEdit: false,
+  cli: false,
+  cookies: false,
+  del: false,
+  imp: false,
+  settings: false,
+});
+
+watch(
+  [
+    batchOpen,
+    bulkEditOpen,
+    cliOpen,
+    cookiesOpen,
+    deleteOpen,
+    importOpen,
+    settingsOpen,
+  ],
+  ([batch, bulkEdit, cli, cookies, del, imp, settings]) => {
+    if (batch) mountedDialogs.batch = true;
+    if (bulkEdit) mountedDialogs.bulkEdit = true;
+    if (cli) mountedDialogs.cli = true;
+    if (cookies) mountedDialogs.cookies = true;
+    if (del) mountedDialogs.del = true;
+    if (imp) mountedDialogs.imp = true;
+    if (settings) mountedDialogs.settings = true;
+  },
+);
 const deleteTargets = ref<BrowserProfileRecord[]>([]);
 const launchFailureBanner = ref<DriverFailureBannerPayload | null>(null);
 let clearSelectionFn: (() => void) | null = null;
@@ -194,7 +277,7 @@ onMounted(() => {
     secondarySidebar.open();
   }
   eventsStore.subscribeEvents();
-  void store.fetchBrowsers().catch(() => {});
+  void store.fetchBrowsers(store.hasResolved).catch(() => {});
   void driversStore.fetchDrivers().catch(() => {});
   void proxiesStore.fetchProxies().catch(() => {});
   if (activePanel.value !== 'profiles') {
@@ -254,6 +337,8 @@ watch(
     cliTargets.value = [];
     deleteOpen.value = false;
     deleteTargets.value = [];
+    bulkEditOpen.value = false;
+    bulkEditTargets.value = [];
     clearSelectionFn?.();
     if (activePanel.value === 'trash') {
       void trashStore.fetchTrash(store.scopeMode).catch(() => {});
@@ -277,7 +362,18 @@ function openCliModal(targets: BrowserProfileRecord[]) {
   cliOpen.value = true;
 }
 
+function handleBulkEditApplied() {
+  clearSelectionFn?.();
+  clearSelectionFn = null;
+}
+
 const browserActions = useBrowserActions({
+  onBulkEdit: (targets, options, clearSel) => {
+    clearSelectionFn = clearSel ?? null;
+    bulkEditTargets.value = [...targets];
+    bulkEditOptions.value = options ?? { mode: 'full' };
+    bulkEditOpen.value = true;
+  },
   onCliCommand: openCliModal,
   onCookies: openCookiesModal,
   onDelete: (targets, clearSel) => {
@@ -404,7 +500,7 @@ async function handleRefreshActive() {
     <Page content-class="flex min-h-0 flex-1 flex-col gap-3.5">
       <template #header-left>
         <TabsList
-          class="flex w-full max-w-full flex-nowrap items-center justify-start overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:inline-flex sm:w-fit"
+          class="scrollbar-none flex w-full max-w-full flex-nowrap items-center justify-start overflow-x-auto sm:inline-flex sm:w-fit"
         >
           <TabsTrigger
             v-for="tab in centerTabs"
@@ -414,7 +510,12 @@ async function handleRefreshActive() {
           >
             <component :is="tab.icon" />
             <span>{{ tab.label() }}</span>
-            <Badge v-if="tab.badge" variant="secondary">
+            <Skeleton
+              v-if="tab.loading?.()"
+              class="h-4 w-5 rounded-full"
+              :data-testid="`tab-badge-skeleton-${tab.id}`"
+            />
+            <Badge v-else-if="tab.badge" variant="secondary">
               {{ tab.badge() }}
             </Badge>
           </TabsTrigger>
@@ -523,23 +624,43 @@ async function handleRefreshActive() {
         "
         @saved="handleFormSaved"
       />
-      <BrowserImportCsvDialog v-model:open="importOpen" />
+      <BrowserImportCsvDialog v-if="mountedDialogs.imp" v-model:open="importOpen" />
       <BatchCreateDialog
+        v-if="mountedDialogs.batch"
         v-model:open="batchOpen"
         :presets="store.presets"
         @saved="handleBatchSaved"
       />
       <BrowserSettingsSheet
+        v-if="mountedDialogs.settings"
         v-model:open="settingsOpen"
         @saved="pushBellNotification('success', $t('browsers.settings_saved'))"
       />
-      <CookiesDialog v-model:open="cookiesOpen" :profile="cookiesTarget" />
-      <CliCommandDialog v-model:open="cliOpen" :targets="cliTargets" />
+      <CookiesDialog
+        v-if="mountedDialogs.cookies"
+        v-model:open="cookiesOpen"
+        :profile="cookiesTarget"
+      />
+      <CliCommandDialog
+        v-if="mountedDialogs.cli"
+        v-model:open="cliOpen"
+        :targets="cliTargets"
+      />
       <BrowserDeleteDialog
+        v-if="mountedDialogs.del"
         v-model:open="deleteOpen"
         :targets="deleteTargets"
         :loading="deleteLoading"
         @confirm="handleConfirmDelete"
+      />
+      <BrowserBulkEditSheet
+        v-if="mountedDialogs.bulkEdit"
+        v-model:open="bulkEditOpen"
+        :mode="bulkEditOptions.mode"
+        :preset-values="bulkEditOptions.presetValues"
+        :targets="bulkEditTargets"
+        :visible-fields="bulkEditOptions.visibleFields"
+        @applied="handleBulkEditApplied"
       />
     </Page>
   </Tabs>

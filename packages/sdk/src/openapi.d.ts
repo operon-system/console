@@ -191,6 +191,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/browsers/batch/patch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Batch partially update multiple browser profiles
+         * @description Applies a validated partial patch to multiple profiles inside one SQLite write transaction while preserving omitted fields.
+         */
+        post: operations["batch_patch_browsers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/browsers/drivers": {
         parameters: {
             query?: never;
@@ -1438,6 +1458,18 @@ export interface components {
             imported: number;
             items: components["schemas"]["ProxyResponse"][];
         };
+        BatchPatchBrowsersRequest: {
+            ids: string[];
+            patch: components["schemas"]["PatchBrowserRequest"];
+            tagsMode?: components["schemas"]["BatchTagsMode"];
+        };
+        BatchPatchBrowsersResponse: {
+            errors: components["schemas"]["BatchDeleteFailure"][];
+            skipped: components["schemas"]["BatchDeleteFailure"][];
+            updated: components["schemas"]["BrowserResponse"][];
+        };
+        /** @enum {string} */
+        BatchTagsMode: "replace" | "append" | "remove";
         BrowserActivityListResponse: {
             items: components["schemas"]["BrowserActivityLog"][];
             total: number;
@@ -1648,7 +1680,7 @@ export interface components {
              *         "scaleFactor": 1
              *       },
              *       "display": {
-             *         "margin": 8,
+             *         "margin": 0,
              *         "monitorIndex": 0,
              *         "offsetX": 0,
              *         "offsetY": 0,
@@ -1956,7 +1988,7 @@ export interface components {
         DisplaySettings: {
             /**
              * Format: int32
-             * @default 8
+             * @default 0
              */
             margin: number;
             /**
@@ -2129,7 +2161,7 @@ export interface components {
             behavior: components["schemas"]["GridBehavior"];
             /**
              * @default {
-             *       "margin": 8,
+             *       "margin": 0,
              *       "monitorIndex": 0,
              *       "offsetX": 0,
              *       "offsetY": 0,
@@ -3391,6 +3423,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BatchDeleteBrowsersResponse"];
+                };
+            };
+        };
+    };
+    batch_patch_browsers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BatchPatchBrowsersRequest"];
+            };
+        };
+        responses: {
+            /** @description Batch patch summary */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchPatchBrowsersResponse"];
+                };
+            };
+            /** @description Invalid batch size or patch fields */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };

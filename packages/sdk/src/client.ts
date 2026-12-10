@@ -11,6 +11,8 @@ import type {
   BatchDeleteNotificationsRequest,
   BatchImportProxiesRequest,
   BatchImportProxiesResponse,
+  BatchPatchBrowsersRequest,
+  BatchPatchBrowsersResponse,
   BrowserActivityListResponse,
   BrowserPresetItem,
   BrowserResponse,
@@ -355,6 +357,12 @@ export function createOperonClient(options: OperonClientOptions = {}) {
 
       batchDelete: (body: BatchDeleteBrowsersRequest) =>
         request<BatchDeleteBrowsersResponse>('/api/v1/browsers/batch/delete', {
+          body: JSON.stringify(body),
+          method: 'POST',
+        }),
+
+      batchPatch: (body: BatchPatchBrowsersRequest) =>
+        request<BatchPatchBrowsersResponse>('/api/v1/browsers/batch/patch', {
           body: JSON.stringify(body),
           method: 'POST',
         }),

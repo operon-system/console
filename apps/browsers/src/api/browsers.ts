@@ -4,6 +4,9 @@ import type {
   BatchDeleteBrowserActivityRequest,
   BatchDeleteBrowsersResponse,
   BatchDeleteFailure,
+  BatchPatchBrowsersRequest,
+  BatchPatchBrowsersResponse,
+  BatchTagsMode,
   BrowserActivityListResponse,
   BrowserActivityLog,
   BrowserPresetItem,
@@ -45,6 +48,7 @@ import type {
 export type {
   BatchDeleteBrowserActivityRequest,
   BatchDeleteFailure,
+  BatchTagsMode,
   BrowserActivityListResponse,
   BrowserActivityLog,
   BrowserPresetItem,
@@ -82,6 +86,8 @@ export type MoveBrowserInput = MoveBrowserRequest;
 export type ProbeProxyInput = ProbeProxyRequest;
 export type ProbeProxyResult = ProbeProxyResponse;
 export type BatchDeleteResult = BatchDeleteBrowsersResponse;
+export type BatchPatchBrowsersInput = BatchPatchBrowsersRequest;
+export type BatchPatchBrowsersResult = BatchPatchBrowsersResponse;
 export type ImportCsvErrorItem = CsvImportError;
 export type ImportCsvResult = ImportCsvResponse;
 export type ListDriversResult = ListDriversResponse;

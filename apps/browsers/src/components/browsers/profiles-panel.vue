@@ -18,7 +18,7 @@ import {
   useOperonVxeTable,
 } from '@operon/common-ui';
 
-import { Badge, Button } from '@operon-core/shadcn-ui';
+import { Badge, Button, Skeleton } from '@operon-core/shadcn-ui';
 
 import {
   AlertTriangle,
@@ -190,7 +190,7 @@ const {
 
 const mergedGridOptions = computed(() => ({
   ...gridOptions.value,
-  loading: store.loading,
+  loading: store.loading && !store.initialLoading,
 }));
 
 watch(
@@ -308,6 +308,7 @@ async function handleCancelDriverLaunch(version: string) {
     <OperonVxeGrid
       ref="gridRef"
       class="min-h-0 flex-1"
+      :initial-loading="store.initialLoading"
       :maximized="maximized"
       :options="mergedGridOptions"
       @cell-click="handleCellClick"
@@ -326,7 +327,7 @@ async function handleCancelDriverLaunch(version: string) {
           :facet-counts="facetCounts"
           :filter-fields="filterFields"
           :infinite-scroll="infiniteScroll"
-          :loading="store.loading"
+          :loading="store.loading && !store.initialLoading"
           :maximized="maximized"
           :on-clear-selection="clearSelection"
           :on-refresh="onRefresh"
@@ -460,8 +461,13 @@ async function handleCancelDriverLaunch(version: string) {
       </template>
 
       <template #proxy="{ row: profile }">
+        <Skeleton
+          v-if="profile.proxyId && !profile.proxy && proxiesStore.initialLoading"
+          class="h-3.5 w-28 rounded-sm"
+          data-testid="proxy-cell-skeleton"
+        />
         <span
-          v-if="resolveProfileProxyLabel(profile, proxiesStore.items)"
+          v-else-if="resolveProfileProxyLabel(profile, proxiesStore.items)"
           :title="resolveProfileProxyLabel(profile, proxiesStore.items)"
           class="text-ui-caption text-foreground block truncate font-mono"
         >
@@ -568,6 +574,17 @@ async function handleCancelDriverLaunch(version: string) {
         <span v-else class="text-muted-foreground">—</span>
       </template>
 
+      <template #lang="{ row: profile }">
+        <Badge
+          v-if="profile.fingerprintConfig?.lang"
+          variant="outline"
+          class="text-ui-caption font-mono tabular-nums"
+        >
+          {{ profile.fingerprintConfig.lang }}
+        </Badge>
+        <span v-else class="text-muted-foreground text-ui-caption">auto</span>
+      </template>
+
       <template #timezone="{ row: profile }">
         <span
           :title="profile.timezone || 'UTC'"
@@ -607,6 +624,7 @@ async function handleCancelDriverLaunch(version: string) {
 
       <template #footer>
         <BrowsersTableMetrics
+          :initial-loading="store.initialLoading"
           :loaded="loadedCount"
           :loading="loadingMore"
           :selected-filters="selectedFilters"

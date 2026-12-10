@@ -22,7 +22,18 @@ export interface DriverFailureBannerPayload {
   profile: BrowserProfileRecord;
 }
 
+export interface BulkEditOpenOptions {
+  mode?: 'full' | 'language';
+  presetValues?: Record<string, any>;
+  visibleFields?: readonly string[];
+}
+
 export interface UseBrowserActionsHooks {
+  onBulkEdit?: (
+    targets: BrowserProfileRecord[],
+    options?: BulkEditOpenOptions,
+    clearSelection?: () => void,
+  ) => void;
   onCliCommand?: (targets: BrowserProfileRecord[]) => void;
   onCookies?: (profile: BrowserProfileRecord) => void;
   onDelete?: (
@@ -342,6 +353,15 @@ export function useBrowserActions(hooks: UseBrowserActionsHooks = {}) {
     hooks.onDelete?.(targets, clearSelection);
   }
 
+  function requestBulkEdit(
+    targets: BrowserProfileRecord[],
+    options?: BulkEditOpenOptions,
+    clearSelection?: () => void,
+  ) {
+    if (targets.length === 0) return;
+    hooks.onBulkEdit?.(targets, options, clearSelection);
+  }
+
   function requestEdit(profile: BrowserProfileRecord) {
     hooks.onEdit?.(profile);
   }
@@ -442,6 +462,7 @@ export function useBrowserActions(hooks: UseBrowserActionsHooks = {}) {
     probeProxy,
     probeProxyBatch,
     pushBellNotification,
+    requestBulkEdit,
     requestCliCommand,
     requestCookies,
     requestDelete,

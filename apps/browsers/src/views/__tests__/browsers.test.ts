@@ -348,6 +348,7 @@ describe('browsers view with shared DataTable', () => {
       'tags',
       'extensions',
       'isDefault',
+      'lang',
       'timezone',
     ]);
 
@@ -587,6 +588,7 @@ describe('browsers view with shared DataTable', () => {
       probeProxy: vi.fn(),
       probeProxyBatch: vi.fn(),
       pushBellNotification: vi.fn(),
+      requestBulkEdit: vi.fn(),
       requestCliCommand: vi.fn(),
       requestCookies: vi.fn(),
       requestDelete: vi.fn(),
@@ -666,6 +668,8 @@ describe('browsers view with shared DataTable', () => {
       'duplicate',
       'unbind',
       'move-workspace',
+      'bulk-edit',
+      'set-language',
       'copy-cli',
       'cli-command',
       'export-csv',
@@ -686,11 +690,30 @@ describe('browsers view with shared DataTable', () => {
       'duplicate',
       'unbind',
       'move-workspace',
+      'bulk-edit',
+      'set-language',
       'copy-cli',
       'cli-command',
       'export-csv',
       'delete',
     ]);
+
+    const viLangItem = multiBulk
+      .find((i) => i.id === 'set-language')
+      ?.children?.find((c) => c.id === 'set-language:vi-VN');
+    viLangItem?.onSelect?.();
+    expect(executor.requestBulkEdit).toHaveBeenCalledWith(
+      [poolProfile, runningProfile],
+      {
+        mode: 'language',
+        presetValues: {
+          fp__acceptLang: 'vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7',
+          fp__lang: 'vi-VN',
+        },
+        visibleFields: ['fp__lang', 'fp__acceptLang'],
+      },
+      clearSel,
+    );
   });
 
   it('treats proxyId-bound profiles as proxied across helpers, stats, and batchLaunchSelected errors', async () => {
@@ -891,6 +914,8 @@ describe('browsers view with shared DataTable', () => {
 
     expect(mockFetch).toHaveBeenCalled();
     expect(host.textContent).not.toContain('daemon_unreachable_title');
+    expect(host.textContent).not.toContain('daemon_waiting_title');
+    expect(host.textContent).toContain('browsers.empty_title');
     expect(host.querySelector('.operon-vxe-grid')).not.toBeNull();
     expect(host.querySelector('[data-testid="vxe-grid-empty"]')).not.toBeNull();
     expect(host.querySelector('[data-testid="vxe-grid-footer"]')).not.toBeNull();
@@ -900,5 +925,185 @@ describe('browsers view with shared DataTable', () => {
 
     app.unmount();
     host.remove();
+  });
+
+  it('hydrates independent tab badge, table, footer, and proxy-cell skeletons without full-page blocking', async () => {
+    vi.useFakeTimers();
+    try {
+      let resolveBrowsers: ((value: unknown) => void) | undefined;
+      let resolveProxies: ((value: unknown) => void) | undefined;
+      let resolveDrivers: ((value: unknown) => void) | undefined;
+
+      mockFetch.mockImplementation((endpoint?: string) => {
+        if (endpoint?.startsWith('/api/v1/proxies')) {
+          return new Promise((resolve) => {
+            resolveProxies = resolve;
+          });
+        }
+        if (endpoint?.startsWith('/api/v1/drivers')) {
+          return new Promise((resolve) => {
+            resolveDrivers = resolve;
+          });
+        }
+        if (
+          endpoint === '/api/v1/browsers' ||
+          endpoint?.startsWith('/api/v1/browsers?')
+        ) {
+          return new Promise((resolve) => {
+            resolveBrowsers = resolve;
+          });
+        }
+        return Promise.resolve({});
+      });
+
+      const host = document.createElement('div');
+      document.body.append(host);
+      const queryClient = new QueryClient({
+        defaultOptions: { queries: { retry: false } },
+      });
+      const app = createApp({ render: () => h(BrowsersView) });
+      setupOperonVxeTable(app);
+      app.use(createPinia());
+      app.use(VueQueryPlugin, { queryClient });
+      app.mount(host);
+      await nextTick();
+
+      // Chrome renders immediately; tab badge and footer numeric skeletons replace zeros
+      expect(
+        host.querySelector('[data-testid="tab-badge-skeleton-profiles"]'),
+      ).not.toBeNull();
+      expect(
+        host.querySelector('[data-testid="tab-badge-skeleton-proxies"]'),
+      ).not.toBeNull();
+      expect(
+        host.querySelector('[data-testid="tab-badge-skeleton-drivers"]'),
+      ).not.toBeNull();
+      expect(
+        host.querySelector('[data-testid="metric-footer-running-skeleton"]'),
+      ).not.toBeNull();
+      expect(host.querySelector('[data-testid="vxe-grid-empty"]')).toBeNull();
+      expect(host.querySelector('thead')).not.toBeNull();
+      expect(
+        host.querySelector('[data-testid="browsers-settings-btn"]'),
+      ).not.toBeNull();
+
+      // Past 120ms anti-flicker delay, only the table body renders column-aware skeleton
+      vi.advanceTimersByTime(150);
+      await nextTick();
+      expect(
+        host.querySelector('[data-testid="vxe-grid-skeleton"]'),
+      ).not.toBeNull();
+
+      // Browsers resolves before proxies: table renders rows, proxyId cell uses micro-skeleton
+      resolveBrowsers?.([
+        {
+          ...sampleBrowsers[0],
+          id: 'prf_pool_delay',
+          name: 'Pool Wait Profile',
+          proxy: null,
+          proxyId: 'px_wait_1',
+        },
+      ]);
+      for (let idx = 0; idx < 6; idx += 1) {
+        await Promise.resolve();
+      }
+      await vi.advanceTimersByTimeAsync(220);
+      await nextTick();
+
+      expect(
+        host.querySelector('[data-testid="tab-badge-skeleton-profiles"]'),
+      ).toBeNull();
+      expect(
+        host.querySelector('[data-testid="tab-badge-skeleton-proxies"]'),
+      ).not.toBeNull();
+      expect(
+        host.querySelector('[data-testid="proxy-cell-skeleton"]'),
+      ).not.toBeNull();
+      expect(host.textContent).not.toContain('px_wait_1');
+
+      // Proxies and drivers resolve independently
+      resolveProxies?.([
+        {
+          createdAt: '2026-01-01T00:00:00Z',
+          displayUri: 'socks5://10.8.0.1:1080',
+          hasPassword: false,
+          host: '10.8.0.1',
+          id: 'px_wait_1',
+          isActive: true,
+          name: 'US Node',
+          port: 1080,
+          protocol: 'socks5',
+        },
+      ]);
+      resolveDrivers?.({ activeVersion: '148', releases: [], schemas: {} });
+      for (let idx = 0; idx < 6; idx += 1) {
+        await Promise.resolve();
+      }
+      await vi.advanceTimersByTimeAsync(10);
+      await nextTick();
+
+      expect(
+        host.querySelector('[data-testid="proxy-cell-skeleton"]'),
+      ).toBeNull();
+      expect(host.textContent).toContain('socks5://10.8.0.1:1080');
+      expect(
+        host.querySelector('[data-testid="tab-badge-skeleton-proxies"]'),
+      ).toBeNull();
+      expect(
+        host.querySelector('[data-testid="tab-badge-skeleton-drivers"]'),
+      ).toBeNull();
+
+      // Switching workspace automatically refetches proxies instead of keeping stale workspace rows
+      mockFetch.mockImplementation(async (endpoint?: string) => {
+        if (endpoint?.startsWith('/api/v1/proxies')) {
+          return endpoint.includes('workspaceId=ws-b')
+            ? [
+                {
+                  createdAt: '2026-01-01T00:00:00Z',
+                  displayUri: 'socks5://10.9.0.2:1080',
+                  hasPassword: false,
+                  host: '10.9.0.2',
+                  id: 'px_ws_b',
+                  isActive: true,
+                  name: 'WS-B Node',
+                  port: 1080,
+                  protocol: 'socks5',
+                },
+              ]
+            : [];
+        }
+        if (
+          endpoint === '/api/v1/browsers' ||
+          endpoint?.startsWith('/api/v1/browsers?')
+        ) {
+          return [
+            {
+              ...sampleBrowsers[0],
+              id: 'prf_ws_b',
+              name: 'WS-B Profile',
+              proxy: null,
+              proxyId: 'px_ws_b',
+              workspaceId: 'ws-b',
+            },
+          ];
+        }
+        return [];
+      });
+      mockWorkspaceState.activeId = 'ws-b';
+      for (let idx = 0; idx < 6; idx += 1) {
+        await Promise.resolve();
+      }
+      await vi.advanceTimersByTimeAsync(20);
+      await nextTick();
+
+      expect(host.textContent).toContain('socks5://10.9.0.2:1080');
+      expect(host.textContent).not.toContain('socks5://10.8.0.1:1080');
+      mockWorkspaceState.activeId = 'local-default';
+
+      app.unmount();
+      host.remove();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
