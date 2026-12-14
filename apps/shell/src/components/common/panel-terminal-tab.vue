@@ -31,11 +31,11 @@ interface TerminalSessionState {
   exitCode: null | number;
   fitAddon: FitAddon | null;
   id: string;
-  resizeObserver: ResizeObserver | null;
+  resizeObserver: null | ResizeObserver;
   shellLabel: string;
   socket: null | WebSocket;
   status: 'connecting' | 'disconnected' | 'ready';
-  term: XTerm | null;
+  term: null | XTerm;
 }
 
 const kernel = useKernel();
@@ -77,7 +77,10 @@ function resolveXtermTheme() {
   };
 }
 
-function sendFrame(session: TerminalSessionState, payload: Record<string, unknown>) {
+function sendFrame(
+  session: TerminalSessionState,
+  payload: Record<string, unknown>,
+) {
   if (session.socket && session.socket.readyState === WebSocket.OPEN) {
     session.socket.send(JSON.stringify(payload));
   }
@@ -99,17 +102,14 @@ function fitSession(session: TerminalSessionState) {
 
 function cleanupSessionSocket(session: TerminalSessionState) {
   if (session.socket) {
-    session.socket.onopen = null;
-    session.socket.onmessage = null;
-    session.socket.onerror = null;
-    session.socket.onclose = null;
-    if (
-      session.socket.readyState === WebSocket.OPEN ||
-      session.socket.readyState === WebSocket.CONNECTING
-    ) {
-      session.socket.close();
-    }
+    const socket = session.socket;
     session.socket = null;
+    if (
+      socket.readyState === WebSocket.OPEN ||
+      socket.readyState === WebSocket.CONNECTING
+    ) {
+      socket.close();
+    }
   }
 }
 
@@ -200,7 +200,9 @@ async function connectSession(session: TerminalSessionState) {
   session.socket = socket;
 
   socket.addEventListener('open', async () => {
+    if (session.socket !== socket) return;
     const token = await getDaemonToken().catch(() => undefined);
+    if (session.socket !== socket) return;
     sendFrame(session, {
       cols: session.term?.cols ?? 80,
       rows: session.term?.rows ?? 24,
@@ -210,7 +212,7 @@ async function connectSession(session: TerminalSessionState) {
   });
 
   socket.addEventListener('message', (event) => {
-    if (typeof event.data !== 'string') return;
+    if (session.socket !== socket || typeof event.data !== 'string') return;
     try {
       const frame = JSON.parse(event.data) as {
         code?: null | number;
@@ -245,6 +247,7 @@ async function connectSession(session: TerminalSessionState) {
   });
 
   socket.addEventListener('error', () => {
+    if (session.socket !== socket) return;
     if (session.status !== 'disconnected') {
       session.status = 'disconnected';
       session.error = $t('page.backgroundTasks.terminalDisconnected');
@@ -383,10 +386,12 @@ defineExpose({
           variant="default"
           class="flex items-center justify-between gap-2 border-warning/40 bg-warning/10 py-1.5"
         >
-          <AlertDescription class="flex min-w-0 flex-wrap items-center gap-2 text-xs text-foreground">
+          <AlertDescription
+            class="flex min-w-0 flex-wrap items-center gap-2 text-xs text-foreground"
+          >
             <span>{{
               activeSession.error ||
-                $t('page.backgroundTasks.terminalDisconnected')
+              $t('page.backgroundTasks.terminalDisconnected')
             }}</span>
             <span class="text-muted-foreground">
               {{ $t('page.backgroundTasks.terminalOfflineHint') }}
@@ -433,7 +438,9 @@ defineExpose({
           @click="createSession"
         >
           <Plus data-icon="inline-start" />
-          <span class="truncate">{{ $t('page.backgroundTasks.terminalNew') }}</span>
+          <span class="truncate">{{
+            $t('page.backgroundTasks.terminalNew')
+          }}</span>
         </Button>
         <Button
           type="button"

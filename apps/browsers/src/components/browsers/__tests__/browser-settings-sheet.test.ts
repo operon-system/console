@@ -3,6 +3,7 @@ import { createApp, h, nextTick, reactive, ref } from 'vue';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { buildBrowserSettingsInitialValues } from '../browser-settings-payload';
 import BrowserSettingsSheet from '../browser-settings-sheet.vue';
 
 const mockFetch = vi.fn();
@@ -147,6 +148,13 @@ describe('browserSettingsSheet', () => {
 
   afterEach(() => {
     document.body.innerHTML = '';
+  });
+
+  it('defaults optimization flags cleanly for normal browser playback when settings record is absent', () => {
+    const initial = buildBrowserSettingsInitialValues(null);
+    expect(initial.muteAudio).toBe(false);
+    expect(initial.blockImages).toBe(false);
+    expect(initial.disableGpu).toBe(false);
   });
 
   it('locks engine.type + binary path readonly, warns on thread excess, and submits full payload', async () => {

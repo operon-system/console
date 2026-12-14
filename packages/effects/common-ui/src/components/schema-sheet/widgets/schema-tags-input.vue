@@ -34,7 +34,6 @@ interface Props {
   valueType?: 'array' | 'csv';
 }
 
-const attrs = useAttrs();
 const props = withDefaults(defineProps<Props>(), {
   disabled: false,
   emptyText: '—',
@@ -49,11 +48,10 @@ const props = withDefaults(defineProps<Props>(), {
   testId: undefined,
   valueType: 'array',
 });
-
 const emit = defineEmits<{
   'update:modelValue': [value: string | string[]];
 }>();
-
+const attrs = useAttrs();
 const inputRef = ref<HTMLInputElement | null>(null);
 const draft = ref('');
 const suggestionsOpen = ref(false);

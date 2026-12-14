@@ -65,7 +65,11 @@ describe('gridTeleportPopover package component', () => {
 
   it('hydrates settings via Vue Query, steps controls, emits notifications, and posts preview/save tile payloads', async () => {
     const getSettings = vi.fn(async () => ({
-      behavior: { autoRecycleSlots: true, enforceCdpBounds: true, scaleFactor: 1 },
+      behavior: {
+        autoRecycleSlots: true,
+        enforceCdpBounds: true,
+        scaleFactor: 1,
+      },
       display: {
         margin: 8,
         monitorIndex: 0,
@@ -99,24 +103,48 @@ describe('gridTeleportPopover package component', () => {
     app.mount(host);
     await flushUi();
 
-    document.querySelector<HTMLButtonElement>('[data-testid="grid-teleport-trigger"]')?.click();
+    document
+      .querySelector<HTMLButtonElement>('[data-testid="grid-teleport-trigger"]')
+      ?.click();
     await flushUi();
 
-    expect(document.querySelector('[data-testid="grid-teleport-popover"]')).not.toBeNull();
-    expect(document.querySelector('[data-testid="grid-cdp-status-badge"]')).not.toBeNull();
-    expect(document.querySelector('[data-testid="grid-teleport-nocdp-alert"]')).not.toBeNull();
+    expect(
+      document.querySelector('[data-testid="grid-teleport-popover"]'),
+    ).not.toBeNull();
+    expect(
+      document.querySelector('[data-testid="grid-cdp-status-badge"]'),
+    ).not.toBeNull();
+    expect(
+      document.querySelector('[data-testid="grid-teleport-nocdp-alert"]'),
+    ).not.toBeNull();
 
-    document.querySelector<HTMLButtonElement>('[data-testid="grid-preset-2x2"]')?.click();
+    document
+      .querySelector<HTMLButtonElement>('[data-testid="grid-preset-2x2"]')
+      ?.click();
     await flushUi();
-    document.querySelector<HTMLButtonElement>('[data-testid="grid-cols-inc"]')?.click();
+    document
+      .querySelector<HTMLButtonElement>('[data-testid="grid-cols-inc"]')
+      ?.click();
     await flushUi();
-    document.querySelector<HTMLButtonElement>('[data-testid="grid-margin-inc"]')?.click();
+    document
+      .querySelector<HTMLButtonElement>('[data-testid="grid-margin-inc"]')
+      ?.click();
     await flushUi();
-    document.querySelector<HTMLButtonElement>('[data-testid="grid-monitor-chip-1"]')?.click();
+    document
+      .querySelector<HTMLButtonElement>('[data-testid="grid-monitor-chip-1"]')
+      ?.click();
     await flushUi();
 
-    expect(document.querySelector('[data-testid="grid-cols-val"]')?.textContent?.trim()).toBe('3');
-    expect(document.querySelector('[data-testid="grid-margin-val"]')?.textContent?.trim()).toBe('12');
+    expect(
+      document
+        .querySelector('[data-testid="grid-cols-val"]')
+        ?.textContent?.trim(),
+    ).toBe('3');
+    expect(
+      document
+        .querySelector('[data-testid="grid-margin-val"]')
+        ?.textContent?.trim(),
+    ).toBe('12');
 
     nextTileResponse = {
       columns: 3,
@@ -126,7 +154,11 @@ describe('gridTeleportPopover package component', () => {
       skippedNoCdp: 1,
       tiled: 1,
     };
-    document.querySelector<HTMLButtonElement>('[data-testid="grid-teleport-preview-btn"]')?.click();
+    document
+      .querySelector<HTMLButtonElement>(
+        '[data-testid="grid-teleport-preview-btn"]',
+      )
+      ?.click();
     await flushUi();
 
     expect(tileWindows).toHaveBeenCalledTimes(1);
@@ -144,8 +176,12 @@ describe('gridTeleportPopover package component', () => {
         screenWidth: 2048,
       },
     });
-    expect(notify).toHaveBeenLastCalledWith(expect.objectContaining({ type: 'warning' }));
-    expect(document.querySelector('[data-testid="grid-teleport-error-alert"]')).not.toBeNull();
+    expect(notify).toHaveBeenLastCalledWith(
+      expect.objectContaining({ type: 'warning' }),
+    );
+    expect(
+      document.querySelector('[data-testid="grid-teleport-error-alert"]'),
+    ).not.toBeNull();
 
     nextTileResponse = {
       columns: 3,
@@ -155,12 +191,16 @@ describe('gridTeleportPopover package component', () => {
       skippedNoCdp: 1,
       tiled: 2,
     };
-    document.querySelector<HTMLButtonElement>('[data-testid="grid-save-apply-btn"]')?.click();
+    document
+      .querySelector<HTMLButtonElement>('[data-testid="grid-save-apply-btn"]')
+      ?.click();
     await flushUi();
 
     expect(tileWindows).toHaveBeenCalledTimes(2);
     expect(tileWindows.mock.calls[1]?.[0]).toMatchObject({ persist: true });
-    expect(notify).toHaveBeenLastCalledWith(expect.objectContaining({ type: 'success' }));
+    expect(notify).toHaveBeenLastCalledWith(
+      expect.objectContaining({ type: 'success' }),
+    );
 
     app.unmount();
     host.remove();

@@ -38,18 +38,23 @@ function classifyEventChannel(type: string): Exclude<OutputChannel, 'all'> {
   return 'browser';
 }
 
-function formatEventLine(rawType: string, payload: Record<string, unknown>): string {
+function formatEventLine(
+  rawType: string,
+  payload: Record<string, unknown>,
+): string {
   const ts = new Date().toLocaleTimeString([], {
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',
   });
-  const detail =
-    typeof payload.message === 'string'
-      ? payload.message
-      : typeof payload.text === 'string'
-        ? payload.text
-        : JSON.stringify(payload);
+  let detail: string;
+  if (typeof payload.message === 'string') {
+    detail = payload.message;
+  } else if (typeof payload.text === 'string') {
+    detail = payload.text;
+  } else {
+    detail = JSON.stringify(payload);
+  }
   return `[${ts}] [${rawType}] ${detail}`;
 }
 

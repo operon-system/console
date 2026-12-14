@@ -94,9 +94,8 @@ export const MINIMAL_SPEC_FIELDS: readonly CopySpecFieldKey[] = [
   'hasCookiesDb',
 ];
 
-export const ALL_SPEC_FIELDS: readonly CopySpecFieldKey[] = COPY_SPEC_FIELDS.map(
-  (f) => f.key,
-);
+export const ALL_SPEC_FIELDS: readonly CopySpecFieldKey[] =
+  COPY_SPEC_FIELDS.map((f) => f.key);
 
 const VALID_FIELD_SET = new Set<string>(ALL_SPEC_FIELDS);
 
@@ -334,7 +333,12 @@ export function formatBrowserSpecLine(
 
   if (options.format === 'json') {
     return JSON.stringify(
-      buildRowObject(profile, orderedKeys, resolveProxyUri, options.redactProxy),
+      buildRowObject(
+        profile,
+        orderedKeys,
+        resolveProxyUri,
+        options.redactProxy,
+      ),
     );
   }
 
@@ -389,7 +393,12 @@ export function buildBrowserSpecsOutput(
     }
     return JSON.stringify(
       targets.map((target) =>
-        buildRowObject(target, orderedKeys, resolveProxyUri, options.redactProxy),
+        buildRowObject(
+          target,
+          orderedKeys,
+          resolveProxyUri,
+          options.redactProxy,
+        ),
       ),
       null,
       2,

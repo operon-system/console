@@ -243,7 +243,10 @@ export const useBrowserDriversStore = defineStore('browsers:drivers', () => {
           type: 'driver_download_progress',
         });
       }
-    } else if (data?.type === 'driver_changed' || data?.type === 'settings_updated') {
+    } else if (
+      data?.type === 'driver_changed' ||
+      data?.type === 'settings_updated'
+    ) {
       if (data.type === 'driver_changed') {
         eventsStore.recordLiveEvent({
           action: String(data.action ?? 'updated'),

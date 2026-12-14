@@ -126,9 +126,7 @@ export const useTasksStore = defineStore('tasks:tasks', () => {
     }
   }
 
-  const activeWorkspaceId = computed(
-    () => kernel?.workspace?.activeId || '',
-  );
+  const activeWorkspaceId = computed(() => kernel?.workspace?.activeId || '');
 
   const metrics = computed(() => {
     const total = tasks.value.length;

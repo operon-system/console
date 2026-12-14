@@ -16,7 +16,7 @@ export interface GrowthPoint {
 export interface RealAnalyticsData {
   daemon: {
     loopbackPort: number;
-    status: 'unreachable' | 'ready' | 'standby';
+    status: 'ready' | 'standby' | 'unreachable';
   };
   plugins: {
     coreCount: number;

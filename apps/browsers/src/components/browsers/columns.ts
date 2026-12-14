@@ -52,8 +52,8 @@ export function formatProxyDisplay(raw?: null | string): string {
 }
 
 export type PoolProxyLookup =
-  | readonly PoolProxyRecord[]
-  | ReadonlyMap<string, PoolProxyRecord>;
+  | ReadonlyMap<string, PoolProxyRecord>
+  | readonly PoolProxyRecord[];
 
 /** Indexes pool proxies by id for O(1) lookups across table cells and filters. */
 export function buildPoolProxyMap(
@@ -349,7 +349,9 @@ export function createBrowserSortExtractors(
     platform: (b) =>
       (b.fingerprintConfig?.osPlatform || 'windows').toLowerCase(),
     proxy: (b) =>
-      resolveProfileProxyLabel(b, getPoolProxies?.() ?? []) || b.proxy?.trim() || '',
+      resolveProfileProxyLabel(b, getPoolProxies?.() ?? []) ||
+      b.proxy?.trim() ||
+      '',
     proxyForwardPort: (b) => b.proxyForwardPort ?? 0,
     runtimeVersion: (b) => b.runtimeVersion?.trim() || '',
     screenResolution: (b) => {
@@ -372,11 +374,12 @@ export function createBrowserSortExtractors(
 }
 
 export function createBrowserToggleColumns(): VxeColumnToggleConfig[] {
-  const columns = createBrowsersGridOptions({
-    data: [],
-    density: 'normal',
-    loading: false,
-  }).columns ?? [];
+  const columns =
+    createBrowsersGridOptions({
+      data: [],
+      density: 'normal',
+      loading: false,
+    }).columns ?? [];
   return columns
     .filter((col): col is { field: string; title: string } =>
       Boolean(col.field && col.title),
@@ -439,15 +442,17 @@ export function extractProxyFacets(
 
 export function createBrowserFacetExtractors(
   getPoolProxies?: () => PoolProxyLookup,
-): Record<string, (row: BrowserProfileRecord) => string | string[] | undefined> {
+): Record<
+  string,
+  (row: BrowserProfileRecord) => string | string[] | undefined
+> {
   return {
     activity: (b) => extractBrowserActivityBucket(b),
     brand: (b) => formatBrandDisplay(b) || 'auto',
     cpuCores: (b) => String(b.fingerprintConfig?.hardwareConcurrency ?? 8),
     debuggingPort: (b) =>
       b.debuggingPort ? ['assigned', String(b.debuggingPort)] : ['none'],
-    extensions: (b) =>
-      b.extensions.length > 0 ? b.extensions : ['__none__'],
+    extensions: (b) => (b.extensions.length > 0 ? b.extensions : ['__none__']),
     groupName: (b) => (b.groupName?.trim() || 'default').toLowerCase(),
     isDefault: (b) => (b.isDefault ? 'true' : 'false'),
     lang: (b) => b.fingerprintConfig?.lang?.trim() || 'auto',
@@ -745,7 +750,9 @@ export function createBrowserFilterFields(
       columnId: 'webrtcMode',
       icon: Radio,
       options: buildUniqueFilterOptions(webrtcModes, (val) =>
-        val === 'auto' ? $t('browsers.detail_auto') : formatWebrtcModeLabel(val),
+        val === 'auto'
+          ? $t('browsers.detail_auto')
+          : formatWebrtcModeLabel(val),
       ),
       title: $t('browsers.col_webrtc'),
     },
@@ -778,7 +785,14 @@ export function createBrowsersGridOptions(ctx: {
       highlight: true,
     },
     columns: [
-      { type: 'checkbox', width: 42 },
+      {
+        align: 'center',
+        fixed: 'left',
+        headerAlign: 'center',
+        resizable: false,
+        type: 'checkbox',
+        width: 62,
+      },
       {
         field: 'name',
         minWidth: 180,
@@ -791,7 +805,7 @@ export function createBrowsersGridOptions(ctx: {
         slots: { default: 'status' },
         sortable: true,
         title: $t('browsers.col_status'),
-        width: 112,
+        width: 120,
       },
       {
         field: 'activity',
@@ -826,14 +840,14 @@ export function createBrowsersGridOptions(ctx: {
         slots: { default: 'platform' },
         sortable: true,
         title: $t('browsers.col_os'),
-        width: 116,
+        width: 136,
       },
       {
         field: 'lang',
         slots: { default: 'lang' },
         sortable: true,
         title: $t('browsers.col_lang'),
-        width: 96,
+        width: 114,
       },
       {
         field: 'seed',
@@ -861,11 +875,11 @@ export function createBrowsersGridOptions(ctx: {
         slots: { default: 'osVersion' },
         sortable: true,
         title: $t('browsers.col_os_version'),
-        width: 124,
+        width: 132,
       },
       {
         field: 'brand',
-        minWidth: 150,
+        minWidth: 176,
         slots: { default: 'brand' },
         sortable: true,
         title: $t('browsers.col_brand'),
@@ -882,28 +896,28 @@ export function createBrowsersGridOptions(ctx: {
         slots: { default: 'cpuCores' },
         sortable: true,
         title: $t('browsers.col_cpu'),
-        width: 76,
+        width: 84,
       },
       {
         field: 'memoryGb',
         slots: { default: 'memoryGb' },
         sortable: true,
         title: $t('browsers.col_ram'),
-        width: 84,
+        width: 88,
       },
       {
         field: 'screenResolution',
         slots: { default: 'screenResolution' },
         sortable: true,
         title: $t('browsers.col_screen_resolution'),
-        width: 124,
+        width: 132,
       },
       {
         field: 'devicePixelRatio',
         slots: { default: 'devicePixelRatio' },
         sortable: true,
         title: $t('browsers.col_dpr'),
-        width: 88,
+        width: 112,
       },
       {
         field: 'acceptLang',
@@ -931,7 +945,7 @@ export function createBrowsersGridOptions(ctx: {
         slots: { default: 'noiseLevel' },
         sortable: true,
         title: $t('browsers.col_noise_level'),
-        width: 108,
+        width: 116,
       },
       {
         field: 'startupFlags',
@@ -945,7 +959,7 @@ export function createBrowsersGridOptions(ctx: {
         slots: { default: 'extensions' },
         sortable: true,
         title: $t('browsers.col_extensions'),
-        width: 96,
+        width: 108,
       },
       {
         field: 'tags',
@@ -959,7 +973,7 @@ export function createBrowsersGridOptions(ctx: {
         slots: { default: 'isDefault' },
         sortable: true,
         title: $t('browsers.col_default'),
-        width: 96,
+        width: 108,
       },
       {
         field: 'id',
@@ -973,14 +987,14 @@ export function createBrowsersGridOptions(ctx: {
         slots: { default: 'tabCount' },
         sortable: true,
         title: $t('browsers.col_tab_count'),
-        width: 88,
+        width: 96,
       },
       {
         field: 'debuggingPort',
         slots: { default: 'debuggingPort' },
         sortable: true,
         title: $t('browsers.col_port'),
-        width: 96,
+        width: 112,
       },
       {
         field: 'wsUrl',
@@ -1001,7 +1015,7 @@ export function createBrowsersGridOptions(ctx: {
         slots: { default: 'proxyForwardPort' },
         sortable: true,
         title: $t('browsers.col_proxy_forward_port'),
-        width: 120,
+        width: 156,
       },
       {
         field: 'createdAt',

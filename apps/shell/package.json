@@ -30,6 +30,7 @@
     "@operon-core/shadcn-ui": "workspace:*",
     "@operon-core/vscode-layout": "workspace:*",
     "@operon/access": "workspace:*",
+    "@operon/access-tokens": "workspace:*",
     "@operon/actions": "workspace:*",
     "@operon/browsers": "workspace:*",
     "@operon/chat": "workspace:*",
@@ -42,6 +43,7 @@
     "@operon/locales": "workspace:*",
     "@operon/preferences": "workspace:*",
     "@operon/sdk": "workspace:*",
+    "@operon/secrets": "workspace:*",
     "@operon/stores": "workspace:*",
     "@operon/styles": "workspace:*",
     "@operon/system": "workspace:*",
@@ -49,7 +51,7 @@
     "@operon/types": "workspace:*",
     "@operon/utils": "workspace:*",
     "@operon/workspaces": "workspace:*",
-    "@scalar/api-reference": "^1.87.0",
+    "@scalar/api-reference": "catalog:",
     "@tanstack/vue-query": "catalog:",
     "@tauri-apps/api": "catalog:",
     "@tauri-apps/plugin-dialog": "catalog:",
@@ -62,9 +64,7 @@
     "dayjs": "catalog:",
     "pinia": "catalog:",
     "vue": "catalog:",
-    "vue-router": "catalog:",
-    "@operon/secrets": "workspace:*",
-    "@operon/access-tokens": "workspace:*"
+    "vue-router": "catalog:"
   },
   "devDependencies": {
     "@tauri-apps/cli": "catalog:",

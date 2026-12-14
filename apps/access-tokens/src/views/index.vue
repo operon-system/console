@@ -264,7 +264,10 @@ async function handleBulkRevoke(targets: AccessTokenRecord[]) {
       if (!isConfirm) return true;
       await Promise.allSettled(targets.map((t) => store.revokeToken(t.id)));
       await clearSelection();
-      pushToast('success', `${$t('access-tokens.action_revoke')} (${targets.length})`);
+      pushToast(
+        'success',
+        `${$t('access-tokens.action_revoke')} (${targets.length})`,
+      );
       return true;
     },
     cancelText: $t('common.cancel'),
@@ -301,7 +304,10 @@ onMounted(() => {
 <template>
   <Page content-class="flex min-h-0 flex-1 flex-col gap-3.5">
     <template #header-left>
-      <Badge variant="outline" class="border-border text-muted-foreground gap-1">
+      <Badge
+        variant="outline"
+        class="border-border text-muted-foreground gap-1"
+      >
         <Key class="text-primary size-3.5" />
         <span>Bearer opn_tok_</span>
       </Badge>
@@ -395,7 +401,10 @@ onMounted(() => {
           @click.stop="copyPrefix(row)"
         >
           <span>{{ row.tokenPrefix }}...</span>
-          <Check v-if="copiedField === `prefix:${row.id}`" class="text-success size-3" />
+          <Check
+            v-if="copiedField === `prefix:${row.id}`"
+            class="text-success size-3"
+          />
           <Copy
             v-else
             class="size-3 opacity-0 transition-opacity group-hover/prefix:opacity-70"
@@ -425,13 +434,21 @@ onMounted(() => {
 
       <template #expiresAt="{ row }">
         <span class="text-muted-foreground text-xs tabular-nums">
-          {{ row.expiresAt ? formatDate(row.expiresAt) : $t('access-tokens.exp_never') }}
+          {{
+            row.expiresAt
+              ? formatDate(row.expiresAt)
+              : $t('access-tokens.exp_never')
+          }}
         </span>
       </template>
 
       <template #lastUsedAt="{ row }">
         <span class="text-muted-foreground text-xs tabular-nums">
-          {{ row.lastUsedAt ? formatDate(row.lastUsedAt) : $t('access-tokens.never_used') }}
+          {{
+            row.lastUsedAt
+              ? formatDate(row.lastUsedAt)
+              : $t('access-tokens.never_used')
+          }}
         </span>
       </template>
 

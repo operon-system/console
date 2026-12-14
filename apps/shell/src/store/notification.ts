@@ -137,7 +137,7 @@ export const useNotificationStore = defineStore('shell-notification', () => {
       if (!mutatedBeforeHydrate && Array.isArray(res?.items)) {
         items.value = res.items
           .slice(0, MAX_STORED_NOTIFICATIONS)
-          .map(fromStoredNotification);
+          .map((item) => fromStoredNotification(item));
       }
       if (!mutatedBeforeHydrate && typeof res?.doNotDisturb === 'boolean') {
         doNotDisturb.value = res.doNotDisturb;
@@ -272,7 +272,9 @@ export const useNotificationStore = defineStore('shell-notification', () => {
     if (items.value.length > 0) {
       mutatedBeforeHydrate = true;
       items.value = [];
-      void createNotificationsClient().clear().catch(() => {});
+      void createNotificationsClient()
+        .clear()
+        .catch(() => {});
     }
   }
 
@@ -287,13 +289,17 @@ export const useNotificationStore = defineStore('shell-notification', () => {
   function setDoNotDisturb(value: boolean) {
     mutatedBeforeHydrate = true;
     doNotDisturb.value = value;
-    void createNotificationsClient().setDnd(value).catch(() => {});
+    void createNotificationsClient()
+      .setDnd(value)
+      .catch(() => {});
   }
 
   function $reset() {
     mutatedBeforeHydrate = true;
     items.value = [];
-    void createNotificationsClient().clear().catch(() => {});
+    void createNotificationsClient()
+      .clear()
+      .catch(() => {});
   }
 
   return {

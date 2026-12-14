@@ -1,11 +1,16 @@
 <script lang="ts" setup>
-import type { SchemaFieldDef, SchemaSectionDef, SchemaSheetDefinition } from '@operon/common-ui';
+import type {
+  SchemaFieldDef,
+  SchemaSectionDef,
+  SchemaSheetDefinition,
+} from '@operon/common-ui';
 
 import type { BrowserProfileRecord } from '../../api/browsers';
 
 import { computed } from 'vue';
 
 import { defineSchemaSheet, SchemaSheet } from '@operon/common-ui';
+import { useKernel } from '@operon/kernel';
 
 import { Alert, AlertDescription, Button } from '@operon-core/shadcn-ui';
 
@@ -13,16 +18,15 @@ import { AlertTriangle, X } from '@lucide/vue';
 
 import { pushBrowserNotification } from '../../composables/batch-runner';
 import { $t } from '../../locales';
-import { useKernel } from '@operon/kernel';
-import { useBrowserProfileResources } from './profile-schema-fields';
 import {
+  buildBulkPatchPayload,
   BULK_FIELD_REGISTRY,
   BULK_KEEP_SENTINEL,
-  buildBulkPatchPayload,
   createInitialBulkDraft,
   evaluateBulkEditWarnings,
   hasBulkChanges,
 } from './bulk-edit-schema';
+import { useBrowserProfileResources } from './profile-schema-fields';
 
 defineOptions({ name: 'BrowserBulkEditSheet' });
 

@@ -104,9 +104,15 @@ describe('gridRegionPicker', () => {
     await nextTick();
     const canvas = mockCanvasRect();
 
-    canvas.dispatchEvent(createPointerEvent('pointerdown', { clientX: 500, clientY: 300 }));
-    canvas.dispatchEvent(createPointerEvent('pointermove', { clientX: 150, clientY: 90 }));
-    canvas.dispatchEvent(createPointerEvent('pointerup', { clientX: 150, clientY: 90 }));
+    canvas.dispatchEvent(
+      createPointerEvent('pointerdown', { clientX: 500, clientY: 300 }),
+    );
+    canvas.dispatchEvent(
+      createPointerEvent('pointermove', { clientX: 150, clientY: 90 }),
+    );
+    canvas.dispatchEvent(
+      createPointerEvent('pointerup', { clientX: 150, clientY: 90 }),
+    );
     await nextTick();
 
     expect(updates).toHaveLength(1);
@@ -118,9 +124,15 @@ describe('gridRegionPicker', () => {
       screenWidth: 700,
     });
 
-    canvas.dispatchEvent(createPointerEvent('pointerdown', { clientX: 100, clientY: 100 }));
-    canvas.dispatchEvent(createPointerEvent('pointermove', { clientX: 118, clientY: 110 }));
-    canvas.dispatchEvent(createPointerEvent('pointerup', { clientX: 118, clientY: 110 }));
+    canvas.dispatchEvent(
+      createPointerEvent('pointerdown', { clientX: 100, clientY: 100 }),
+    );
+    canvas.dispatchEvent(
+      createPointerEvent('pointermove', { clientX: 118, clientY: 110 }),
+    );
+    canvas.dispatchEvent(
+      createPointerEvent('pointerup', { clientX: 118, clientY: 110 }),
+    );
     await nextTick();
 
     expect(updates).toHaveLength(2);
@@ -134,9 +146,15 @@ describe('gridRegionPicker', () => {
     await nextTick();
     const canvas = mockCanvasRect();
 
-    canvas.dispatchEvent(createPointerEvent('pointerdown', { clientX: 200, clientY: 200 }));
-    canvas.dispatchEvent(createPointerEvent('pointermove', { clientX: 204, clientY: 203 }));
-    canvas.dispatchEvent(createPointerEvent('pointerup', { clientX: 204, clientY: 203 }));
+    canvas.dispatchEvent(
+      createPointerEvent('pointerdown', { clientX: 200, clientY: 200 }),
+    );
+    canvas.dispatchEvent(
+      createPointerEvent('pointermove', { clientX: 204, clientY: 203 }),
+    );
+    canvas.dispatchEvent(
+      createPointerEvent('pointerup', { clientX: 204, clientY: 203 }),
+    );
     await nextTick();
 
     expect(updates).toHaveLength(0);
@@ -184,15 +202,21 @@ describe('gridRegionPicker', () => {
     await nextTick();
 
     expect(
-      document.querySelector('[data-testid="grid-region-out-of-monitors-warn"]'),
+      document.querySelector(
+        '[data-testid="grid-region-out-of-monitors-warn"]',
+      ),
     ).not.toBeNull();
     expect(
-      document.querySelector('[data-testid="browser-settings-grid-min-width-warn"]'),
+      document.querySelector(
+        '[data-testid="browser-settings-grid-min-width-warn"]',
+      ),
     ).not.toBeNull();
 
     // Reset button (only rendered while out-of-monitors) returns to primary monitor workArea
     document
-      .querySelector<HTMLButtonElement>('[data-testid="grid-region-reset-screen"]')
+      .querySelector<HTMLButtonElement>(
+        '[data-testid="grid-region-reset-screen"]',
+      )
       ?.click();
     await nextTick();
     expect(updates.at(-1)).toEqual({
@@ -205,7 +229,9 @@ describe('gridRegionPicker', () => {
 
     // Selecting Full under default "all" monitor scope spans both monitors (3840x1040)
     document
-      .querySelector<HTMLButtonElement>('[data-testid="grid-region-preset-full"]')
+      .querySelector<HTMLButtonElement>(
+        '[data-testid="grid-region-preset-full"]',
+      )
       ?.click();
     await nextTick();
     expect(updates.at(-1)).toEqual({
@@ -222,13 +248,20 @@ describe('gridRegionPicker', () => {
     const ok1x = mountPicker({
       columns: 3,
       margin: 0,
-      modelValue: { offsetX: 0, offsetY: 0, screenHeight: 1032, screenWidth: 1920 },
+      modelValue: {
+        offsetX: 0,
+        offsetY: 0,
+        screenHeight: 1032,
+        screenWidth: 1920,
+      },
       rows: 3,
       scaleFactor: 1,
     });
     await nextTick();
     expect(
-      document.querySelector('[data-testid="browser-settings-grid-min-width-warn"]'),
+      document.querySelector(
+        '[data-testid="browser-settings-grid-min-width-warn"]',
+      ),
     ).toBeNull();
     ok1x.app.unmount();
     document.body.innerHTML = '';
@@ -236,13 +269,20 @@ describe('gridRegionPicker', () => {
     const warn15x = mountPicker({
       columns: 3,
       margin: 0,
-      modelValue: { offsetX: 0, offsetY: 0, screenHeight: 1032, screenWidth: 1920 },
+      modelValue: {
+        offsetX: 0,
+        offsetY: 0,
+        screenHeight: 1032,
+        screenWidth: 1920,
+      },
       rows: 3,
       scaleFactor: 1.5,
     });
     await nextTick();
     expect(
-      document.querySelector('[data-testid="browser-settings-grid-min-width-warn"]'),
+      document.querySelector(
+        '[data-testid="browser-settings-grid-min-width-warn"]',
+      ),
     ).not.toBeNull();
     warn15x.app.unmount();
     document.body.innerHTML = '';
@@ -250,7 +290,12 @@ describe('gridRegionPicker', () => {
     const okCompensated = mountPicker({
       columns: 3,
       margin: 0,
-      modelValue: { offsetX: 0, offsetY: 0, screenHeight: 688, screenWidth: 1280 },
+      modelValue: {
+        offsetX: 0,
+        offsetY: 0,
+        screenHeight: 688,
+        screenWidth: 1280,
+      },
       monitors: [
         {
           bounds: { height: 720, width: 1280, x: 0, y: 0 },
@@ -269,7 +314,9 @@ describe('gridRegionPicker', () => {
     });
     await nextTick();
     expect(
-      document.querySelector('[data-testid="browser-settings-grid-min-width-warn"]'),
+      document.querySelector(
+        '[data-testid="browser-settings-grid-min-width-warn"]',
+      ),
     ).toBeNull();
     okCompensated.app.unmount();
   });

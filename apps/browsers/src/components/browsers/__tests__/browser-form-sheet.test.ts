@@ -756,54 +756,56 @@ describe('browserFormSheet create auto/custom & lossless edit', () => {
   });
 
   it('shows coherent summary card in Preset mode, keeps Language accessible in Auto mode, and applies probed proxy region', async () => {
-    mockFetch.mockImplementation(async (path: string, _opts?: { method?: string }) => {
-      if (path.includes('/presets')) {
-        return [
-          {
-            browserBrand: 'Chrome',
-            deviceMemoryGb: 16,
-            devicePixelRatio: 2,
-            hardwareConcurrency: 10,
-            id: 'macbook_pro_14',
-            label: 'MacBook Pro 14 (M3)',
-            osPlatform: 'macos',
-            osVersion: '15.3.0',
-            screenHeight: 982,
-            screenWidth: 1512,
-            secChUa: '"Chromium";v="148"',
-            secChUaMobile: false,
-            secChUaPlatform: '"macOS"',
-            userAgent: 'Mozilla/5.0 Mac',
-          },
-        ];
-      }
-      if (path.includes('/probe')) {
+    mockFetch.mockImplementation(
+      async (path: string, _opts?: { method?: string }) => {
+        if (path.includes('/presets')) {
+          return [
+            {
+              browserBrand: 'Chrome',
+              deviceMemoryGb: 16,
+              devicePixelRatio: 2,
+              hardwareConcurrency: 10,
+              id: 'macbook_pro_14',
+              label: 'MacBook Pro 14 (M3)',
+              osPlatform: 'macos',
+              osVersion: '15.3.0',
+              screenHeight: 982,
+              screenWidth: 1512,
+              secChUa: '"Chromium";v="148"',
+              secChUaMobile: false,
+              secChUaPlatform: '"macOS"',
+              userAgent: 'Mozilla/5.0 Mac',
+            },
+          ];
+        }
+        if (path.includes('/probe')) {
+          return {
+            alive: true,
+            country: 'US',
+            egressIp: '198.51.100.10',
+            protocol: 'http',
+            rttMs: 42,
+          };
+        }
+        if (path.includes('/drivers')) {
+          return { activeVersion: '148.0.7778.215', releases: [], schemas: {} };
+        }
+        if (path.includes('/proxies')) return [];
         return {
-          alive: true,
-          country: 'US',
-          egressIp: '198.51.100.10',
-          protocol: 'http',
-          rttMs: 42,
-        };
-      }
-      if (path.includes('/drivers')) {
-        return { activeVersion: '148.0.7778.215', releases: [], schemas: {} };
-      }
-      if (path.includes('/proxies')) return [];
-      return {
-        browser: {
-          fingerprintConfig: {},
+          browser: {
+            fingerprintConfig: {},
+            id: 'prf_preset_geo',
+            name: 'Preset Geo',
+            tags: [],
+            workspaceId: 'local-default',
+          },
           id: 'prf_preset_geo',
           name: 'Preset Geo',
           tags: [],
           workspaceId: 'local-default',
-        },
-        id: 'prf_preset_geo',
-        name: 'Preset Geo',
-        tags: [],
-        workspaceId: 'local-default',
-      };
-    });
+        };
+      },
+    );
 
     const cleanup = mountFormSheet(null);
     await nextTick();
@@ -837,7 +839,9 @@ describe('browserFormSheet create auto/custom & lossless edit', () => {
     });
 
     document.body
-      .querySelector<HTMLButtonElement>('[data-testid="apply-proxy-region-btn"]')
+      .querySelector<HTMLButtonElement>(
+        '[data-testid="apply-proxy-region-btn"]',
+      )
       ?.click();
     await nextTick();
 

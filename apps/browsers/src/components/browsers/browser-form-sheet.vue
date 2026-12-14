@@ -16,13 +16,11 @@ import { cn } from '@operon-core/shared/utils';
 
 import { AlertTriangle, X } from '@lucide/vue';
 
-import { parseDriverFailureMessage } from '../../composables/use-browser-actions';
 import { $t } from '../../locales';
 import { useBrowserActivityStore } from '../../stores/browser-activity';
+import BrowserLiveTabsPanel from './browser-live-tabs-panel.vue';
 import BrowserProfileActivityTab from './browser-profile-activity-tab.vue';
 import {
-  buildCreateBrowserPayload,
-  buildPatchBrowserPayload,
   buildProfileInitialValues,
   hasConfiguredProxy,
 } from './browser-profile-payload';
@@ -32,7 +30,6 @@ import {
   hasFingerprintHardwareMismatch,
   hasManualLocaleOrTimezone,
   mapDriverFieldToSchemaDef,
-  resolveViewportPresetValue,
   sortFingerprintSchemaFields,
   VIEWPORT_PRESET_SPECS,
 } from './driver-form-adapter';
@@ -48,6 +45,10 @@ import {
   useBrowserProfileResources,
 } from './profile-schema-fields';
 import ProfileSheetActions from './profile-sheet-actions.vue';
+import {
+  applyPresetValuesToForm,
+  submitBrowserProfileForm,
+} from './use-browser-form-actions';
 
 defineOptions({ name: 'BrowserFormSheet' });
 
@@ -142,10 +143,7 @@ watch(
     const initialSec = next[5];
     if (!isOpen) return;
     const openedNow =
-      !prev ||
-      !prev[0] ||
-      prev[1] !== profileId ||
-      prev[5] !== initialSec;
+      !prev || !prev[0] || prev[1] !== profileId || prev[5] !== initialSec;
     if (openedNow) {
       selectedRuntimeVersion.value = runtimeVer || '__active__';
       activityOpen.value = initialSec === 'activity';
@@ -161,22 +159,7 @@ function applyPresetToForm(
   presetId: string,
   setFieldValue: (fieldName: string, nextVal: unknown) => void,
 ) {
-  const matched = findPresetById(allPresets.value, presetId);
-  if (!matched) return;
-  setFieldValue('fp__osPlatform', matched.osPlatform);
-  setFieldValue('fp__osVersion', matched.osVersion);
-  setFieldValue('fp__brand', matched.browserBrand);
-  setFieldValue('fp__hardwareConcurrency', String(matched.hardwareConcurrency));
-  setFieldValue('fp__screenWidth', matched.screenWidth);
-  setFieldValue('fp__screenHeight', matched.screenHeight);
-  setFieldValue(
-    'viewportPreset',
-    resolveViewportPresetValue(matched.screenWidth, matched.screenHeight),
-  );
-  setFieldValue(
-    'fp__devicePixelRatio',
-    String(matched.devicePixelRatio || 1),
-  );
+  applyPresetValuesToForm(allPresets.value, presetId, setFieldValue);
 }
 
 const isCustomOrEdit = ({
@@ -246,7 +229,9 @@ const profileSchema = computed<
         return;
       }
       if (str === '__custom__') return;
-      const matched = VIEWPORT_PRESET_SPECS.find((p) => `${p.w}x${p.h}` === str);
+      const matched = VIEWPORT_PRESET_SPECS.find(
+        (p) => `${p.w}x${p.h}` === str,
+      );
       if (matched) {
         setFieldValue('fp__screenWidth', matched.w);
         setFieldValue('fp__screenHeight', matched.h);
@@ -324,48 +309,17 @@ const profileSchema = computed<
     copyableIdTitle: () => $t('browsers.detail_copy_id'),
     key: 'browsers:profile-form',
     onSubmit: async (values, ctx) => {
-      if (ctx.record) {
-        const { name: trimmedName, payload } = buildPatchBrowserPayload(
-          values,
-          baseFingerprint.value,
-          activeDriverSchema.value.fields,
-        );
-        await store.patchProfile(ctx.record.id, payload);
-        const nextWorkspaceId = String(values.workspaceId ?? '').trim();
-        if (
-          !ctx.record.isRunning &&
-          nextWorkspaceId &&
-          nextWorkspaceId !== ctx.record.workspaceId
-        ) {
-          await store.moveProfileToWorkspace(ctx.record.id, nextWorkspaceId);
-        }
-        if (ctx.actionKey === 'save-restart' && ctx.record.isRunning) {
-          await store.stopProfile(ctx.record.id, false);
-          try {
-            await store.launchProfile(ctx.record.id);
-          } catch (error) {
-            const raw = error instanceof Error ? error.message : String(error);
-            const parsed = parseDriverFailureMessage(raw);
-            throw new Error(parsed.message || raw, { cause: error });
-          }
-          emit('saved', 'restart', trimmedName, ctx.record.id);
-        } else {
-          emit('saved', 'update', trimmedName, ctx.record.id);
-        }
-        return;
-      }
-
-      const { name: trimmedName, payload } = buildCreateBrowserPayload(
+      await submitBrowserProfileForm({
+        actionKey: ctx.actionKey,
+        baseFingerprint: baseFingerprint.value,
+        driverFields: activeDriverSchema.value.fields,
+        onSaved: (modeName, profileName, profileId) => {
+          emit('saved', modeName, profileName, profileId);
+        },
+        record: ctx.record,
+        store,
         values,
-        activeDriverSchema.value.fields,
-      );
-      const created = await store.createProfile(payload);
-      emit(
-        'saved',
-        'create',
-        created?.browser?.name || trimmedName || created?.id || 'Profile',
-        created?.id ?? created?.browser?.id,
-      );
+      });
     },
     sections: [
       {
@@ -500,7 +454,10 @@ const profileSchema = computed<
                   label: $t('browsers.preset_choose_placeholder'),
                   value: '__none__',
                 },
-                ...allPresets.value.map((p) => ({ label: p.label, value: p.id })),
+                ...allPresets.value.map((p) => ({
+                  label: p.label,
+                  value: p.id,
+                })),
               ],
             }),
             defaultValue: '__none__',
@@ -534,6 +491,14 @@ const profileSchema = computed<
         kind: 'form',
         slotName: 'fingerprint-alerts',
         title: $t('browsers.detail_fingerprint'),
+      },
+      {
+        fields: [],
+        id: 'sec-live-tabs',
+        kind: 'slot',
+        slotName: 'live-tabs',
+        visibleWhen: ({ mode: m, record }) =>
+          m === 'edit' && Boolean(record?.isRunning),
       },
       {
         fields: [],
@@ -728,6 +693,10 @@ const profileSchema = computed<
           </AlertDescription>
         </Alert>
       </div>
+    </template>
+
+    <template #live-tabs="{ record }">
+      <BrowserLiveTabsPanel v-if="record?.isRunning" :profile="record" />
     </template>
 
     <template #profile-activity="{ record }">

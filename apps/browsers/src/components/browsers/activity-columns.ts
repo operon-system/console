@@ -120,7 +120,7 @@ export function createActivityFilterFields(
       label,
       value: id,
     }))
-    .sort((a, b) => a.label.localeCompare(b.label));
+    .toSorted((a, b) => a.label.localeCompare(b.label));
 
   return [
     {

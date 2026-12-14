@@ -5,12 +5,7 @@ import type { SegmentedItem } from '@operon-core/shadcn-ui';
 
 import { computed, ref } from 'vue';
 
-import {
-  Keyboard,
-  LayoutTemplate,
-  Palette,
-  Settings,
-} from '@operon/icons';
+import { Keyboard, LayoutTemplate, Palette, Settings } from '@operon/icons';
 import { $t, loadLocaleMessages } from '@operon/locales';
 import {
   clearCache,
@@ -19,6 +14,7 @@ import {
   updateCustomPreferences,
   usePreferences,
 } from '@operon/preferences';
+
 import {
   Dialog,
   DialogContent,

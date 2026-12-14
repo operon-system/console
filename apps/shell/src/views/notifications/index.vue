@@ -306,7 +306,8 @@ function handleCellDblclick(
 }
 
 const unreadSelectedCount = computed<number>(
-  () => selectedRows.value.filter((item: NotificationItem) => !item.isRead).length,
+  () =>
+    selectedRows.value.filter((item: NotificationItem) => !item.isRead).length,
 );
 </script>
 

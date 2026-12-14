@@ -33,9 +33,7 @@ export const useSecretsStore = defineStore('secrets:secrets', () => {
   const loading = ref(false);
   const errorMessage = ref<null | string>(null);
 
-  const count = computed(
-    () => status.value?.local_count ?? items.value.length,
-  );
+  const count = computed(() => status.value?.local_count ?? items.value.length);
   const storePath = computed(() => status.value?.store_path ?? '');
 
   async function fetchAll(): Promise<void> {
@@ -66,7 +64,9 @@ export const useSecretsStore = defineStore('secrets:secrets', () => {
     }
   }
 
-  async function saveSecret(payload: SetSecretRequest): Promise<SecretOpResult> {
+  async function saveSecret(
+    payload: SetSecretRequest,
+  ): Promise<SecretOpResult> {
     if (!api) {
       throw new Error('Daemon client unavailable');
     }

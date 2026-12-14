@@ -102,7 +102,10 @@ function createBackgroundMonitor(api: KernelApiContext) {
 
   function attach() {
     subscribers += 1;
-    if (subscribers === 1 && getDaemonStatus(api.daemonPort) !== 'unreachable') {
+    if (
+      subscribers === 1 &&
+      getDaemonStatus(api.daemonPort) !== 'unreachable'
+    ) {
       ensureEventSource();
       void refresh(true);
     }

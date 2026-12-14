@@ -2,6 +2,7 @@ import type { CsvColumn } from '@operon/common-ui';
 
 import type {
   BrowserProfileRecord,
+  StartSessionInput,
   StealthAuditResult,
 } from '../api/browsers';
 
@@ -28,6 +29,7 @@ export interface BulkEditOpenOptions {
 }
 
 export interface UseBrowserActionsHooks {
+  onBatchNavigate?: (targets: BrowserProfileRecord[]) => void;
   onBulkEdit?: (
     targets: BrowserProfileRecord[],
     options?: BulkEditOpenOptions,
@@ -42,6 +44,8 @@ export interface UseBrowserActionsHooks {
   ) => void;
   onEdit?: (profile: BrowserProfileRecord) => void;
   onLaunchFailure?: (payload: DriverFailureBannerPayload | null) => void;
+  onLaunchWithUrl?: (profile: BrowserProfileRecord) => void;
+  onSnapshot?: (targets: BrowserProfileRecord[]) => void;
   onStealthAudit?: (report: StealthAuditResult) => void;
 }
 
@@ -142,7 +146,10 @@ export function useBrowserActions(hooks: UseBrowserActionsHooks = {}) {
     return profile.proxy?.trim() || '';
   }
 
-  async function toggleRun(profile: BrowserProfileRecord) {
+  async function toggleRun(
+    profile: BrowserProfileRecord,
+    launchOpts: StartSessionInput = {},
+  ) {
     hooks.onLaunchFailure?.(null);
     if (profile.isRunning) {
       await runWithToast(async () => {
@@ -153,7 +160,7 @@ export function useBrowserActions(hooks: UseBrowserActionsHooks = {}) {
     }
 
     try {
-      await store.launchProfile(profile.id);
+      await store.launchProfile(profile.id, launchOpts);
       pushBellNotification(
         'success',
         $t('browsers.browser_started_profile', { name: profile.name }),
@@ -177,6 +184,68 @@ export function useBrowserActions(hooks: UseBrowserActionsHooks = {}) {
         );
       }
     }
+  }
+
+  async function focusProfile(profile: BrowserProfileRecord) {
+    if (!profile.isRunning) return;
+    await runWithToast(async () => {
+      await store.focusProfile(profile.id);
+      return $t('browsers.focus_window_done', { name: profile.name });
+    });
+  }
+
+  async function runWindowArrangement(
+    rows: BrowserProfileRecord[],
+    windowState: 'minimized' | 'normal',
+  ) {
+    const runningIds = rows.filter((r) => r.isRunning).map((r) => r.id);
+    if (runningIds.length === 0) {
+      pushBellNotification(
+        'warning',
+        $t('browsers.browser_batch_none_running'),
+      );
+      return;
+    }
+    const workArea =
+      typeof window === 'undefined'
+        ? undefined
+        : {
+            offsetX: Math.round(
+              (window.screen as Screen & { availLeft?: number }).availLeft ?? 0,
+            ),
+            offsetY: Math.round(
+              (window.screen as Screen & { availTop?: number }).availTop ?? 0,
+            ),
+            screenHeight: Math.round(
+              window.screen.availHeight || window.innerHeight || 1080,
+            ),
+            screenWidth: Math.round(
+              window.screen.availWidth || window.innerWidth || 1920,
+            ),
+          };
+    await runWithToast(async () => {
+      const res = await store.tileRunningWindows({
+        browserIds: runningIds,
+        windowState,
+        ...(windowState === 'normal' && workArea ? { workArea } : {}),
+      });
+      if (windowState === 'minimized') {
+        return $t('browsers.minimize_windows_done', { count: res.tiled });
+      }
+      return $t('browsers.tile_windows_done', {
+        cols: res.columns,
+        rows: res.rows,
+        tiled: res.tiled,
+      });
+    });
+  }
+
+  async function tileSelected(rows: BrowserProfileRecord[]) {
+    await runWindowArrangement(rows, 'normal');
+  }
+
+  async function minimizeWindows(rows: BrowserProfileRecord[]) {
+    await runWindowArrangement(rows, 'minimized');
   }
 
   async function duplicate(profile: BrowserProfileRecord) {
@@ -219,10 +288,7 @@ export function useBrowserActions(hooks: UseBrowserActionsHooks = {}) {
   }
 
   function assertValidStealthReport(report: StealthAuditResult): void {
-    if (
-      typeof report?.score !== 'number' ||
-      !Array.isArray(report?.checks)
-    ) {
+    if (typeof report?.score !== 'number' || !Array.isArray(report?.checks)) {
       throw new TypeError($t('browsers.stealth_audit_stale_daemon'));
     }
   }
@@ -313,7 +379,10 @@ export function useBrowserActions(hooks: UseBrowserActionsHooks = {}) {
     );
   }
 
-  async function exportBundle(profile: BrowserProfileRecord, includeProxy = false) {
+  async function exportBundle(
+    profile: BrowserProfileRecord,
+    includeProxy = false,
+  ) {
     await runWithToast(async () => {
       const res = await store.exportBundle(profile.id, includeProxy);
       const binary = atob(res.zipBase64);
@@ -328,6 +397,69 @@ export function useBrowserActions(hooks: UseBrowserActionsHooks = {}) {
       return $t('browsers.export_zip_done', {
         cookies: res.cookieCount,
         name: profile.name,
+      });
+    });
+  }
+
+  function requestBatchNavigate(targets: BrowserProfileRecord[]) {
+    if (targets.length === 0) return;
+    hooks.onBatchNavigate?.(targets);
+  }
+
+  function requestLaunchWithUrl(profile: BrowserProfileRecord) {
+    hooks.onLaunchWithUrl?.(profile);
+  }
+
+  function requestSnapshot(targets: BrowserProfileRecord[]) {
+    if (targets.length === 0) return;
+    hooks.onSnapshot?.(targets);
+  }
+
+  async function clearStorage(profile: BrowserProfileRecord) {
+    if (!profile.isRunning) return;
+    await runWithToast(async () => {
+      await store.clearProfileStorage(profile.id, { includeCookies: false });
+      return $t('browsers.clear_storage_done', { name: profile.name });
+    });
+  }
+
+  async function clearStorageBatch(rows: BrowserProfileRecord[]) {
+    await runBatchMutation({
+      eligible: rows.filter((r) => r.isRunning),
+      formatMessage: (count, total) =>
+        $t('browsers.batch_clear_storage_done', { count, total }),
+      runMany: (r) =>
+        store.clearProfileStorage(r.id, { includeCookies: false }),
+      runSingle: clearStorage,
+    });
+  }
+
+  async function batchNavigate(payload: {
+    action: 'goto' | 'reload';
+    newTab: boolean;
+    targets: BrowserProfileRecord[];
+    url?: string;
+  }) {
+    const runningIds = payload.targets
+      .filter((t) => t.isRunning)
+      .map((t) => t.id);
+    if (runningIds.length === 0) {
+      pushBellNotification(
+        'warning',
+        $t('browsers.browser_batch_none_running'),
+      );
+      return;
+    }
+    await runWithToast(async () => {
+      const res = await store.batchNavigateProfiles({
+        action: payload.action,
+        browserIds: runningIds,
+        newTab: payload.newTab,
+        ...(payload.url ? { url: payload.url } : {}),
+      });
+      return $t('browsers.batch_nav_done', {
+        succeeded: res.succeeded,
+        total: res.succeeded + res.failed,
       });
     });
   }
@@ -436,23 +568,32 @@ export function useBrowserActions(hooks: UseBrowserActionsHooks = {}) {
 
   return {
     batchLaunch,
+    batchNavigate,
     batchStop,
+    clearStorage,
+    clearStorageBatch,
     duplicate,
     duplicateBatch,
     exportBundle,
     exportCsv,
+    focusProfile,
     inspectStealth,
     inspectStealthBatch,
+    minimizeWindows,
     probeProxy,
     probeProxyBatch,
     pushBellNotification,
+    requestBatchNavigate,
     requestBulkEdit,
     requestCliCommand,
     requestCookies,
     requestCopySpecs,
     requestDelete,
     requestEdit,
+    requestLaunchWithUrl,
+    requestSnapshot,
     runWithToast,
+    tileSelected,
     toggleRun,
     unbind,
     unbindBatch,

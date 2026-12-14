@@ -11,12 +11,19 @@ import type {
   BatchDeleteNotificationsRequest,
   BatchImportProxiesRequest,
   BatchImportProxiesResponse,
+  BatchNavigateBrowsersRequest,
+  BatchNavigateBrowsersResponse,
   BatchPatchBrowsersRequest,
   BatchPatchBrowsersResponse,
   BrowserActivityListResponse,
   BrowserPresetItem,
   BrowserResponse,
+  BrowserScreenshotResponse,
   BrowsersSettings,
+  BrowserSyncStatusResponse,
+  BrowserTabActionRequest,
+  BrowserTabActionResponse,
+  BrowserTabsResponse,
   BulkUpdateTasksRequest,
   ChatCheckpointsResponse,
   ChatThreadStateResponse,
@@ -27,6 +34,8 @@ import type {
   CiRunPayload,
   CiRunTriggerResponse,
   ClearBrowserActivityResponse,
+  ClearBrowserStorageRequest,
+  ClearBrowserStorageResponse,
   ClearWorkspaceBrowserActivityQuery,
   CloneBrowserRequest,
   CreateAccessTokenRequest,
@@ -42,8 +51,11 @@ import type {
   DeleteWorkspaceResponse,
   DriverActionResponse,
   DriverSchemaRegistryResponse,
+  EvaluateBrowserScriptRequest,
+  EvaluateBrowserScriptResponse,
   ExportBundleResponse,
   ExportCookiesResponse,
+  FocusBrowserResponse,
   HealthResponse,
   ImportBundleRequest,
   ImportBundleResponse,
@@ -82,6 +94,7 @@ import type {
   SideloadExtensionResponse,
   StartBrowserSessionRequest,
   StartBrowserSessionResponse,
+  StartBrowserSyncRequest,
   StealthAuditResponse,
   StopBrowserResponse,
   StoredChatThreadSummary,
@@ -359,6 +372,54 @@ export function createOperonClient(options: OperonClientOptions = {}) {
           method: 'POST',
         }),
 
+      batchNavigate: (body: BatchNavigateBrowsersRequest) =>
+        request<BatchNavigateBrowsersResponse>(
+          '/api/v1/browsers/batch/navigate',
+          {
+            body: JSON.stringify(body),
+            method: 'POST',
+          },
+          30_000,
+        ),
+
+      captureScreenshot: (
+        id: string,
+        query?: {
+          format?: 'jpeg' | 'png';
+          fullPage?: boolean;
+          quality?: number;
+          targetId?: string;
+        },
+      ) =>
+        request<BrowserScreenshotResponse>(
+          `/api/v1/browsers/${encodeURIComponent(id)}/screenshot${buildQuery({
+            ...query,
+            _t: Date.now(),
+          })}`,
+          { cache: 'no-store', method: 'GET' },
+          30_000,
+        ),
+
+      clearStorage: (id: string, body: ClearBrowserStorageRequest = {}) =>
+        request<ClearBrowserStorageResponse>(
+          `/api/v1/browsers/${encodeURIComponent(id)}/storage/clear`,
+          {
+            body: JSON.stringify(body),
+            method: 'POST',
+          },
+          30_000,
+        ),
+
+      evaluate: (id: string, body: EvaluateBrowserScriptRequest) =>
+        request<EvaluateBrowserScriptResponse>(
+          `/api/v1/browsers/${encodeURIComponent(id)}/evaluate`,
+          {
+            body: JSON.stringify(body),
+            method: 'POST',
+          },
+          30_000,
+        ),
+
       batchDelete: (body: BatchDeleteBrowsersRequest) =>
         request<BatchDeleteBrowsersResponse>('/api/v1/browsers/batch/delete', {
           body: JSON.stringify(body),
@@ -464,6 +525,12 @@ export function createOperonClient(options: OperonClientOptions = {}) {
           { method: 'GET' },
         ),
 
+      focus: (id: string) =>
+        request<FocusBrowserResponse>(
+          `/api/v1/browsers/${encodeURIComponent(id)}/focus`,
+          { method: 'POST' },
+        ),
+
       importBundle: (body: ImportBundleRequest) =>
         request<ImportBundleResponse>(
           '/api/v1/browsers/import-zip',
@@ -525,6 +592,34 @@ export function createOperonClient(options: OperonClientOptions = {}) {
         request<BrowserPresetItem[]>('/api/v1/browsers/presets', {
           method: 'GET',
         }),
+
+      listTabs: (id: string) =>
+        request<BrowserTabsResponse>(
+          `/api/v1/browsers/${encodeURIComponent(id)}/tabs`,
+          { method: 'GET' },
+        ),
+
+      operateTab: (id: string, body: BrowserTabActionRequest) =>
+        request<BrowserTabActionResponse>(
+          `/api/v1/browsers/${encodeURIComponent(id)}/tabs`,
+          {
+            body: JSON.stringify(body),
+            method: 'POST',
+          },
+          30_000,
+        ),
+
+      activateTab: (id: string, targetId: string) =>
+        request<BrowserTabActionResponse>(
+          `/api/v1/browsers/${encodeURIComponent(id)}/tabs/${encodeURIComponent(targetId)}/activate`,
+          { method: 'POST' },
+        ),
+
+      closeTab: (id: string, targetId: string) =>
+        request<BrowserTabActionResponse>(
+          `/api/v1/browsers/${encodeURIComponent(id)}/tabs/${encodeURIComponent(targetId)}`,
+          { method: 'DELETE' },
+        ),
 
       listTrash: (query?: ListTrashBrowsersQuery) =>
         request<BrowserResponse[]>(
@@ -592,6 +687,22 @@ export function createOperonClient(options: OperonClientOptions = {}) {
             method: 'POST',
           },
         ),
+
+      getSyncStatus: () =>
+        request<BrowserSyncStatusResponse>('/api/v1/browsers/sync', {
+          method: 'GET',
+        }),
+
+      startSync: (body: StartBrowserSyncRequest) =>
+        request<BrowserSyncStatusResponse>('/api/v1/browsers/sync/start', {
+          body: JSON.stringify(body),
+          method: 'POST',
+        }),
+
+      stopSync: () =>
+        request<BrowserSyncStatusResponse>('/api/v1/browsers/sync/stop', {
+          method: 'POST',
+        }),
 
       startSession: (id: string, body: StartBrowserSessionRequest = {}) =>
         request<StartBrowserSessionResponse>(
@@ -893,7 +1004,9 @@ export function createOperonClient(options: OperonClientOptions = {}) {
       notifications: {
         batchDelete: (ids: string[]) =>
           request<SystemResponse>('/api/v1/system/notifications/batch-delete', {
-            body: JSON.stringify({ ids } satisfies BatchDeleteNotificationsRequest),
+            body: JSON.stringify({
+              ids,
+            } satisfies BatchDeleteNotificationsRequest),
             method: 'POST',
           }),
 
@@ -914,10 +1027,13 @@ export function createOperonClient(options: OperonClientOptions = {}) {
           }),
 
         setDnd: (doNotDisturb: boolean) =>
-          request<SetNotificationsDndRequest>('/api/v1/system/notifications/dnd', {
-            body: JSON.stringify({ doNotDisturb }),
-            method: 'PUT',
-          }),
+          request<SetNotificationsDndRequest>(
+            '/api/v1/system/notifications/dnd',
+            {
+              body: JSON.stringify({ doNotDisturb }),
+              method: 'PUT',
+            },
+          ),
 
         upsert: (item: StoredNotification) =>
           request<StoredNotification>('/api/v1/system/notifications', {
@@ -933,7 +1049,9 @@ export function createOperonClient(options: OperonClientOptions = {}) {
           request<ChatCheckpointsResponse>(
             `/api/v1/chat/threads/${encodeURIComponent(id)}/checkpoints`,
             {
-              body: JSON.stringify({ entry } satisfies AddChatCheckpointRequest),
+              body: JSON.stringify({
+                entry,
+              } satisfies AddChatCheckpointRequest),
               method: 'POST',
             },
           ),

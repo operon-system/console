@@ -30,9 +30,7 @@ import {
 } from '@operon-core/shadcn-ui';
 
 import {
-  AlertTriangle,
   CheckCircle2,
-  Cpu,
   FileArchive,
   FileSpreadsheet,
   Folder,
@@ -40,13 +38,10 @@ import {
   History,
   Laptop,
   PanelRightOpen,
-  Pencil,
-  RotateCcw,
   Upload,
-  Wifi,
-  X,
 } from '@lucide/vue';
 
+import { isCdpSessionReady } from '../../api/browsers';
 import { $t } from '../../locales';
 import { useBrowserDriversStore } from '../../stores/browser-drivers';
 import { useBrowsersStore } from '../../stores/browsers';
@@ -59,22 +54,25 @@ import BrowsersTableMetrics from './browsers-table-metrics.vue';
 import {
   buildPoolProxyMap,
   createBrowserFacetExtractors,
-  createBrowserFilterFields,
   createBrowsersGridOptions,
   createBrowserSortExtractors,
   createBrowserToggleColumns,
   DEFAULT_BROWSER_COLUMN_VISIBILITY,
-  formatActivityDisplay,
   formatBrandDisplay,
-  formatBrowserTimestamp,
   formatScreenResolution,
   formatStartupFlagsDisplay,
   formatStartupUrlsDisplay,
   formatWebrtcModeLabel,
-  isProfileProxied,
   resolveProfileProxyLabel,
 } from './columns';
 import GridTeleportPopover from './grid-teleport-popover.vue';
+import ProfileFailureBanner from './profile-failure-banner.vue';
+import {
+  createProfileDisplayCaches,
+  createProfilesFilterCache,
+  createProfilesSearchCache,
+} from './profile-table-helpers';
+import SyncControlPopover from './sync-control-popover.vue';
 
 defineOptions({ name: 'ProfilesPanel' });
 
@@ -100,90 +98,21 @@ const driversStore = useBrowserDriversStore();
 const proxiesStore = useProxiesStore();
 
 const runningCdpCount = computed(
-  () =>
-    store.items.filter(
-      (b) => b.isRunning && b.wsUrl && !b.wsUrl.startsWith('zero-port'),
-    ).length,
+  () => store.items.filter((b) => isCdpSessionReady(b)).length,
 );
 
 const gridRef = ref<null | OperonVxeGridExpose<BrowserProfileRecord>>(null);
 const poolProxyMap = computed(() => buildPoolProxyMap(proxiesStore.items));
 
-function buildProfileTaxonomySignature(
-  items: readonly BrowserProfileRecord[],
-): string {
-  const parts: string[] = [];
-  for (const b of items) {
-    const fp = b.fingerprintConfig;
-    parts.push(
-      `${b.groupName}|${b.tags.join(',')}|${b.extensions.join(',')}|${b.runtimeVersion ?? ''}|${b.proxyId ?? ''}|${b.proxy ?? ''}|${b.timezone ?? ''}|${b.isDefault ? '1' : '0'}|${b.debuggingPort ?? ''}|${b.pid ?? ''}|${fp?.osPlatform ?? ''}|${fp?.osVersion ?? ''}|${fp?.lang ?? ''}|${fp?.webrtcMode ?? ''}|${fp?.noiseLevel ?? ''}|${fp?.hardwareConcurrency ?? ''}|${fp?.deviceMemoryGb ?? ''}|${fp?.screenWidth ?? ''}x${fp?.screenHeight ?? ''}|${fp?.brand ?? ''}`,
-    );
-  }
-  return parts.join('\n');
-}
-
-let lastFilterSignature = '';
-let cachedFilterFields = createBrowserFilterFields([], new Map());
-const filterFields = computed(() => {
-  const proxySig = proxiesStore.items
-    .map((p) => `${p.id}:${p.protocol}:${p.host}:${p.port}:${p.displayUri}`)
-    .join(';');
-  const nextSig = `${proxySig}#${buildProfileTaxonomySignature(store.items)}`;
-  if (nextSig !== lastFilterSignature) {
-    lastFilterSignature = nextSig;
-    cachedFilterFields = createBrowserFilterFields(
-      store.items,
-      poolProxyMap.value,
-    );
-  }
-  return cachedFilterFields;
-});
+const getFilterFields = createProfilesFilterCache();
+const filterFields = computed(() =>
+  getFilterFields(store.items, proxiesStore.items, poolProxyMap.value),
+);
 const toggleColumns = computed(() => createBrowserToggleColumns());
 
-let searchHaystackCache = new WeakMap<BrowserProfileRecord, string>();
-watch(poolProxyMap, () => {
-  searchHaystackCache = new WeakMap();
-});
-
-function getProfileSearchHaystack(b: BrowserProfileRecord): string {
-  let cached = searchHaystackCache.get(b);
-  if (cached === undefined) {
-    const fp = b.fingerprintConfig;
-    cached = [
-      b.name,
-      b.id,
-      b.groupName,
-      resolveProfileProxyLabel(b, poolProxyMap.value),
-      b.activeUrl,
-      b.activeTitle,
-      b.debuggingPort ? String(b.debuggingPort) : '',
-      b.pid ? String(b.pid) : '',
-      b.proxyForwardPort ? String(b.proxyForwardPort) : '',
-      fp?.seed ? String(fp.seed) : '',
-      fp?.osPlatform,
-      fp?.osVersion,
-      fp?.lang,
-      fp?.webrtcMode,
-      fp?.noiseLevel,
-      formatBrandDisplay(b),
-      b.userAgent,
-      b.runtimeVersion,
-      formatStartupUrlsDisplay(b),
-      formatStartupFlagsDisplay(b),
-      formatScreenResolution(b),
-      fp?.acceptLang,
-      b.wsUrl,
-      b.timezone,
-      ...b.tags,
-      ...b.extensions,
-    ]
-      .filter(Boolean)
-      .join('\0')
-      .toLowerCase();
-    searchHaystackCache.set(b, cached);
-  }
-  return cached;
-}
+const { getHaystack: getProfileSearchHaystack, invalidate: invalidateSearch } =
+  createProfilesSearchCache(() => poolProxyMap.value);
+watch(poolProxyMap, invalidateSearch);
 
 const fetchPage = createClientVxeFetcher<BrowserProfileRecord>({
   facetExtractors: createBrowserFacetExtractors(() => poolProxyMap.value),
@@ -274,11 +203,8 @@ watch(
   },
 );
 
-const activityDisplayCache = new WeakMap<
-  BrowserProfileRecord,
-  ReturnType<typeof formatActivityDisplay>
->();
-const timestampFormatCache = new Map<string, string>();
+const { formatRowTimestamp, getRowActivityDisplay } =
+  createProfileDisplayCaches();
 
 function isGroupFilterActive(groupName?: null | string): boolean {
   const key = (groupName?.trim() || 'default').toLowerCase();
@@ -292,31 +218,6 @@ function isTagFilterActive(tag: string): boolean {
   return (selectedFilters.tags ?? []).some(
     (item) => item.toLowerCase() === key,
   );
-}
-
-function getRowActivityDisplay(profile: BrowserProfileRecord) {
-  let cached = activityDisplayCache.get(profile);
-  if (!cached) {
-    cached = formatActivityDisplay(profile);
-    activityDisplayCache.set(profile, cached);
-  }
-  return cached;
-}
-
-function formatRowTimestamp(raw?: null | string): string {
-  const key = raw?.trim();
-  if (!key) {
-    return '';
-  }
-  let cached = timestampFormatCache.get(key);
-  if (cached === undefined) {
-    cached = formatBrowserTimestamp(key);
-    if (timestampFormatCache.size >= 500) {
-      timestampFormatCache.clear();
-    }
-    timestampFormatCache.set(key, cached);
-  }
-  return cached;
 }
 
 function getRowProxyLabel(profile: BrowserProfileRecord): string {
@@ -339,87 +240,14 @@ async function handleCancelDriverLaunch(version: string) {
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
-    <div
+    <ProfileFailureBanner
       v-if="failureBanner"
-      class="border-destructive/40 bg-destructive/10 mb-2 flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2 text-xs"
-      data-testid="driver-launch-recovery-banner"
-    >
-      <div class="flex min-w-0 items-center gap-2">
-        <AlertTriangle class="text-destructive size-4 shrink-0" />
-        <span class="font-medium">{{ failureBanner.profile.name }}</span>
-        <span class="text-muted-foreground">{{ failureBanner.message }}</span>
-      </div>
-      <div class="flex items-center gap-1.5">
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          class="h-7 gap-1 px-2 text-xs"
-          data-testid="driver-recovery-retry"
-          @click="actions.toggleRun(failureBanner.profile)"
-        >
-          <RotateCcw class="size-3" />
-          {{ $t('browsers.driver_retry_btn') }}
-        </Button>
-        <template v-if="failureBanner.code === 'PROXY_FAIL_CLOSED'">
-          <Button
-            v-if="isProfileProxied(failureBanner.profile)"
-            type="button"
-            size="sm"
-            variant="outline"
-            class="h-7 gap-1 px-2 text-xs"
-            data-testid="proxy-recovery-probe"
-            @click="actions.probeProxy(failureBanner.profile)"
-          >
-            <Wifi class="size-3" />
-            {{ $t('browsers.action_probe_proxy') }}
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            class="h-7 gap-1 px-2 text-xs"
-            data-testid="proxy-recovery-edit"
-            @click="
-              () => {
-                const target = failureBanner?.profile;
-                emit('clearFailureBanner');
-                if (target) emit('inspectProfile', target, 'network');
-              }
-            "
-          >
-            <Pencil class="size-3" />
-            {{ $t('browsers.edit_profile_btn') }}
-          </Button>
-        </template>
-        <Button
-          v-else
-          type="button"
-          size="sm"
-          variant="outline"
-          class="h-7 gap-1 px-2 text-xs"
-          data-testid="driver-recovery-open-drivers"
-          @click="
-            () => {
-              emit('openDrivers');
-              emit('clearFailureBanner');
-            }
-          "
-        >
-          <Cpu class="size-3" />
-          {{ $t('browsers.driver_open_drivers_btn') }}
-        </Button>
-        <Button
-          type="button"
-          size="icon-sm"
-          variant="ghost"
-          class="size-6"
-          @click="emit('clearFailureBanner')"
-        >
-          <X class="size-3.5" />
-        </Button>
-      </div>
-    </div>
+      :actions="actions"
+      :banner="failureBanner"
+      @clear="emit('clearFailureBanner')"
+      @inspect-network="(target) => emit('inspectProfile', target, 'network')"
+      @open-drivers="emit('openDrivers')"
+    />
 
     <OperonVxeGrid
       ref="gridRef"
@@ -471,6 +299,9 @@ async function handleCancelDriverLaunch(version: string) {
             <GridTeleportPopover
               :running-cdp-count="runningCdpCount"
               :running-count="store.stats.running"
+            />
+            <SyncControlPopover
+              :selected-ids="selectedRows.map((row) => row.id)"
             />
           </template>
 
@@ -525,7 +356,9 @@ async function handleCancelDriverLaunch(version: string) {
 
       <template #status="{ row: profile }">
         <div
-          v-if="profile.isRunning ? null : store.getLaunchDriverProgress(profile)"
+          v-if="
+            profile.isRunning ? null : store.getLaunchDriverProgress(profile)
+          "
           class="flex items-center gap-1.5"
         >
           <Badge variant="outline" class="font-mono text-[11px]">
@@ -601,7 +434,9 @@ async function handleCancelDriverLaunch(version: string) {
 
       <template #proxy="{ row: profile }">
         <Skeleton
-          v-if="profile.proxyId && !profile.proxy && proxiesStore.initialLoading"
+          v-if="
+            profile.proxyId && !profile.proxy && proxiesStore.initialLoading
+          "
           class="h-3.5 w-28 rounded-sm"
           data-testid="proxy-cell-skeleton"
         />

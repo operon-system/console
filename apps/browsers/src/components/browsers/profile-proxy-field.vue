@@ -54,10 +54,12 @@ watch(
 );
 
 const customProxy = computed(() => String(props.form.proxy ?? ''));
-const selectedProxyId = computed(() => String(props.form.proxyId || '__custom__'));
+const selectedProxyId = computed(() =>
+  String(props.form.proxyId || '__custom__'),
+);
 const selectedPoolProxy = computed(() =>
   selectedProxyId.value && selectedProxyId.value !== '__custom__'
-    ? proxiesStore.items.find((p) => p.id === selectedProxyId.value) ?? null
+    ? (proxiesStore.items.find((p) => p.id === selectedProxyId.value) ?? null)
     : null,
 );
 const canProbe = computed(() =>
@@ -107,12 +109,15 @@ async function handleProbe() {
       if (rawUri) {
         return await store.probeProxy(rawUri);
       }
-      const updated = await proxiesStore.probeProxy(poolItem!.id);
+      if (!poolItem) {
+        throw new Error($t('browsers.browser_action_failed'));
+      }
+      const updated = await proxiesStore.probeProxy(poolItem.id);
       return {
         alive: updated.status === 'alive',
         country: updated.countryCode ?? null,
         egressIp: updated.host,
-        error: updated.status !== 'alive' ? updated.status : null,
+        error: updated.status === 'alive' ? null : updated.status,
         protocol: updated.protocol,
         proxyUrl: updated.displayUri,
         rttMs: updated.latencyMs ?? 0,

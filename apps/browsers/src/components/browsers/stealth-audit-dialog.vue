@@ -122,7 +122,11 @@ onBeforeUnmount(() => {
 });
 
 async function copyCertificateJson() {
-  if (!props.report || typeof navigator === 'undefined' || !navigator.clipboard) {
+  if (
+    !props.report ||
+    typeof navigator === 'undefined' ||
+    !navigator.clipboard
+  ) {
     return;
   }
   const payload = {
@@ -331,7 +335,9 @@ function statusLabel(status: string) {
         </div>
 
         <Tabs v-model="activeCategory" class="w-full">
-          <TabsList class="scrollbar-none flex w-full justify-start overflow-x-auto">
+          <TabsList
+            class="scrollbar-none flex w-full justify-start overflow-x-auto"
+          >
             <TabsTrigger
               v-for="cat in categories"
               :key="cat.id"
@@ -345,7 +351,9 @@ function statusLabel(status: string) {
 
         <div class="min-h-0 flex-1 overflow-y-auto rounded-md border">
           <table class="w-full text-left text-xs">
-            <thead class="bg-muted/50 text-muted-foreground sticky top-0 border-b">
+            <thead
+              class="bg-muted/50 text-muted-foreground sticky top-0 border-b"
+            >
               <tr>
                 <th class="px-3 py-2 font-medium">
                   {{ $t('browsers.stealth_audit_col_check') }}
@@ -393,7 +401,9 @@ function statusLabel(status: string) {
                 <td class="max-w-[220px] px-3 py-2 font-mono break-all">
                   {{ check.actual || '—' }}
                 </td>
-                <td class="text-muted-foreground max-w-[160px] px-3 py-2 font-mono break-all">
+                <td
+                  class="text-muted-foreground max-w-[160px] px-3 py-2 font-mono break-all"
+                >
                   {{ check.expected || '—' }}
                 </td>
               </tr>

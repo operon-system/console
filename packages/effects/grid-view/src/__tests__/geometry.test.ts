@@ -162,8 +162,12 @@ describe('grid-view geometry helpers', () => {
       lShaped,
     );
     expect(pulledBack.offsetX).toBeGreaterThanOrEqual(0);
-    expect(pulledBack.offsetX + pulledBack.screenWidth).toBeLessThanOrEqual(1920);
-    expect(pulledBack.offsetY + pulledBack.screenHeight).toBeLessThanOrEqual(1040);
+    expect(pulledBack.offsetX + pulledBack.screenWidth).toBeLessThanOrEqual(
+      1920,
+    );
+    expect(pulledBack.offsetY + pulledBack.screenHeight).toBeLessThanOrEqual(
+      1040,
+    );
 
     const snappedTop = clampRegionToMonitors(
       { offsetX: 0, offsetY: 15, screenHeight: 1040, screenWidth: 1920 },

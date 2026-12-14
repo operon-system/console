@@ -143,7 +143,10 @@ async function handleSubmit() {
               class="h-7 shrink-0 gap-1"
               @click="copyToClipboard(createdToken.token, 'raw_token')"
             >
-              <Check v-if="copiedField === 'raw_token'" class="text-success size-3.5" />
+              <Check
+                v-if="copiedField === 'raw_token'"
+                class="text-success size-3.5"
+              />
               <Copy v-else class="size-3.5" />
               <span>{{ $t('access-tokens.copy_token') }}</span>
             </Button>
@@ -151,7 +154,9 @@ async function handleSubmit() {
         </Field>
 
         <Field>
-          <FieldLabel>{{ $t('access-tokens.field_bearer_example') }}</FieldLabel>
+          <FieldLabel>
+            {{ $t('access-tokens.field_bearer_example') }}
+          </FieldLabel>
           <div
             class="border-border bg-muted/40 flex items-center justify-between gap-2 rounded-md border px-3 py-2"
           >
@@ -166,7 +171,10 @@ async function handleSubmit() {
               :aria-label="$t('access-tokens.copy_example')"
               @click="copyToClipboard(curlSnippet, 'curl_snippet')"
             >
-              <Check v-if="copiedField === 'curl_snippet'" class="text-success size-3.5" />
+              <Check
+                v-if="copiedField === 'curl_snippet'"
+                class="text-success size-3.5"
+              />
               <Copy v-else class="size-3.5" />
             </Button>
           </div>
@@ -179,7 +187,11 @@ async function handleSubmit() {
         </SheetFooter>
       </div>
 
-      <form v-else class="flex flex-1 flex-col gap-4 py-4" @submit.prevent="handleSubmit">
+      <form
+        v-else
+        class="flex flex-1 flex-col gap-4 py-4"
+        @submit.prevent="handleSubmit"
+      >
         <Field :data-invalid="Boolean(displayedError && !nameInput.trim())">
           <FieldLabel for="access-token-name">
             {{ $t('access-tokens.field_name') }}
@@ -203,11 +215,21 @@ async function handleSubmit() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="7">{{ $t('access-tokens.exp_7d') }}</SelectItem>
-              <SelectItem value="30">{{ $t('access-tokens.exp_30d') }}</SelectItem>
-              <SelectItem value="90">{{ $t('access-tokens.exp_90d') }}</SelectItem>
-              <SelectItem value="365">{{ $t('access-tokens.exp_365d') }}</SelectItem>
-              <SelectItem value="never">{{ $t('access-tokens.exp_never') }}</SelectItem>
+              <SelectItem value="7">
+                {{ $t('access-tokens.exp_7d') }}
+              </SelectItem>
+              <SelectItem value="30">
+                {{ $t('access-tokens.exp_30d') }}
+              </SelectItem>
+              <SelectItem value="90">
+                {{ $t('access-tokens.exp_90d') }}
+              </SelectItem>
+              <SelectItem value="365">
+                {{ $t('access-tokens.exp_365d') }}
+              </SelectItem>
+              <SelectItem value="never">
+                {{ $t('access-tokens.exp_never') }}
+              </SelectItem>
             </SelectContent>
           </Select>
           <FieldError v-if="displayedError">{{ displayedError }}</FieldError>
@@ -222,10 +244,7 @@ async function handleSubmit() {
           >
             {{ $t('common.cancel') }}
           </Button>
-          <Button
-            type="submit"
-            :disabled="isLoading || !nameInput.trim()"
-          >
+          <Button type="submit" :disabled="isLoading || !nameInput.trim()">
             {{ $t('access-tokens.generate_btn') }}
           </Button>
         </SheetFooter>

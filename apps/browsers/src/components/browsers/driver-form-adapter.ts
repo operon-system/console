@@ -116,16 +116,16 @@ export function getTimezoneOptions(): SchemaSelectOption[] {
 }
 
 const STATIC_LANGUAGE_OPTIONS: readonly SchemaSelectOption[] = [
-  { label: 'English (US) \u00b7 en-US', value: 'en-US' },
-  { label: 'English (UK) \u00b7 en-GB', value: 'en-GB' },
-  { label: 'Ti\u1ebfng Vi\u1ec7t \u00b7 vi-VN', value: 'vi-VN' },
-  { label: '\u65e5\u672c\u8a9e \u00b7 ja-JP', value: 'ja-JP' },
-  { label: '\ud55c\uad6d\uc5b4 \u00b7 ko-KR', value: 'ko-KR' },
-  { label: 'Deutsch \u00b7 de-DE', value: 'de-DE' },
-  { label: 'Fran\u00e7ais \u00b7 fr-FR', value: 'fr-FR' },
-  { label: 'Espa\u00f1ol \u00b7 es-ES', value: 'es-ES' },
-  { label: 'Portugu\u00eas (BR) \u00b7 pt-BR', value: 'pt-BR' },
-  { label: '\u4e2d\u6587 (\u7b80\u4f53) \u00b7 zh-CN', value: 'zh-CN' },
+  { label: 'English (US) \u00B7 en-US', value: 'en-US' },
+  { label: 'English (UK) \u00B7 en-GB', value: 'en-GB' },
+  { label: 'Ti\u1EBFng Vi\u1EC7t \u00B7 vi-VN', value: 'vi-VN' },
+  { label: '\u65E5\u672C\u8A9E \u00B7 ja-JP', value: 'ja-JP' },
+  { label: '\uD55C\uAD6D\uC5B4 \u00B7 ko-KR', value: 'ko-KR' },
+  { label: 'Deutsch \u00B7 de-DE', value: 'de-DE' },
+  { label: 'Fran\u00E7ais \u00B7 fr-FR', value: 'fr-FR' },
+  { label: 'Espa\u00F1ol \u00B7 es-ES', value: 'es-ES' },
+  { label: 'Portugu\u00EAs (BR) \u00B7 pt-BR', value: 'pt-BR' },
+  { label: '\u4E2D\u6587 (\u7B80\u4F53) \u00B7 zh-CN', value: 'zh-CN' },
 ];
 
 export function getStaticLanguageOptions(): readonly SchemaSelectOption[] {
@@ -264,11 +264,19 @@ const FINGERPRINT_FIELD_ORDER: Record<string, number> = {
 export function sortFingerprintSchemaFields(
   fields: SchemaFieldDef[],
 ): SchemaFieldDef[] {
-  return [...fields].sort((a, b) => {
+  return fields.toSorted((a, b) => {
     const orderA = FINGERPRINT_FIELD_ORDER[a.name] ?? 200;
     const orderB = FINGERPRINT_FIELD_ORDER[b.name] ?? 200;
     return orderA - orderB;
   });
+}
+
+function resolveNumericPlaceholder(key: string): string | undefined {
+  if (key === 'seed') return $t('browsers.field_seed_ph');
+  if (key === 'screenWidth' || key === 'screenHeight') {
+    return $t('browsers.detail_auto');
+  }
+  return undefined;
 }
 
 export const FALLBACK_DRIVER_SCHEMA: DriverCapabilitySchema = {
@@ -505,8 +513,14 @@ const FIELD_UI_CONFIG: Record<string, DriverFieldUiDescriptor> = {
     domId: 'browser-os-version',
     labelKey: 'browsers.field_os_version',
   },
-  screenHeight: { domId: 'browser-res-h', labelKey: 'browsers.field_screen_height' },
-  screenWidth: { domId: 'browser-res-w', labelKey: 'browsers.field_screen_width' },
+  screenHeight: {
+    domId: 'browser-res-h',
+    labelKey: 'browsers.field_screen_height',
+  },
+  screenWidth: {
+    domId: 'browser-res-w',
+    labelKey: 'browsers.field_screen_width',
+  },
   seed: {
     domId: 'browser-seed',
     helpKey: 'browsers.field_seed_help',
@@ -590,9 +604,7 @@ export function mapDriverFieldToSchemaDef(
       componentProps: { variant: 'secondary' },
       formatValue: (_record, ctx) => {
         const current = ctx.form[formName];
-        return current
-          ? `${current} GB`
-          : $t('browsers.field_ram_auto_hint');
+        return current ? `${current} GB` : $t('browsers.field_ram_auto_hint');
       },
       help,
       id,
@@ -610,25 +622,24 @@ export function mapDriverFieldToSchemaDef(
     component = 'Select';
     const baseOpts = field.options ?? [];
     const allowAuto = Boolean(ui?.allowAuto);
-    if (field.key === 'osVersion') {
-      componentProps = (ctx) => ({
-        allowCustom: true,
-        nullableSentinel: '__auto__',
-        options: withAutoOption(
-          field.key,
-          filterOsVersionOptions(
-            baseOpts,
-            String(ctx.form.fp__osPlatform || '__auto__'),
-          ),
-        ),
-      });
-    } else {
-      componentProps = {
-        allowCustom: Boolean(ui?.allowCustom),
-        nullableSentinel: allowAuto ? '__auto__' : undefined,
-        options: withAutoOption(field.key, baseOpts),
-      };
-    }
+    componentProps =
+      field.key === 'osVersion'
+        ? (ctx) => ({
+            allowCustom: true,
+            nullableSentinel: '__auto__',
+            options: withAutoOption(
+              field.key,
+              filterOsVersionOptions(
+                baseOpts,
+                String(ctx.form.fp__osPlatform || '__auto__'),
+              ),
+            ),
+          })
+        : {
+            allowCustom: Boolean(ui?.allowCustom),
+            nullableSentinel: allowAuto ? '__auto__' : undefined,
+            options: withAutoOption(field.key, baseOpts),
+          };
   } else if (field.widget === 'multi_toggle') {
     component = 'ToggleGroup';
     const mappedOptions = (field.options ?? []).map((opt) => ({
@@ -674,12 +685,7 @@ export function mapDriverFieldToSchemaDef(
         : undefined,
     label,
     name: formName,
-    placeholder:
-      field.key === 'seed'
-        ? $t('browsers.field_seed_ph')
-        : field.key === 'screenWidth' || field.key === 'screenHeight'
-          ? $t('browsers.detail_auto')
-          : undefined,
+    placeholder: resolveNumericPlaceholder(field.key),
     onValueChange: (val, { form, setFieldValue }) => {
       if (field.key === 'osPlatform') {
         const os = String(val || '__auto__');

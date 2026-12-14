@@ -54,10 +54,11 @@ export function useGhostSash() {
       const currentCoord = isVertical ? moveEvent.clientY : moveEvent.clientX;
       rawSize = initialSize + (currentCoord - startCoord) * direction;
 
-      let offset = 0;
+      let offset: number;
       if (rawSize < collapseThreshold) {
         isSnapClose.value = true;
-        offset = Math.max(-initialSize, Math.round(rawSize - initialSize)) * direction;
+        offset =
+          Math.max(-initialSize, Math.round(rawSize - initialSize)) * direction;
       } else {
         isSnapClose.value = false;
         offset = (clampSize(rawSize) - initialSize) * direction;

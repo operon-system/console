@@ -373,7 +373,9 @@ function isExternalHttpUrl(value?: null | string): value is string {
           :filter-fields="filterFields"
           :has-extra-filters="hasExtraFilters"
           :infinite-scroll="infiniteScroll"
-          :loading="store.workspaceActivityLoading && !store.workspaceInitialLoading"
+          :loading="
+            store.workspaceActivityLoading && !store.workspaceInitialLoading
+          "
           :maximized="maximized"
           :on-clear-selection="clearSelection"
           :on-export-csv="() => handleExportCsv(store.workspaceActivityLogs)"

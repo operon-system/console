@@ -49,15 +49,21 @@ export async function runSettledBatch<TItem, TResult>(options: {
     return { failed: 0, succeeded: 1, total: 1 };
   }
 
-  const outcomes = await Promise.allSettled(eligible.map(options.runMany));
+  const outcomes = await Promise.allSettled(
+    eligible.map((item) => options.runMany(item)),
+  );
   const check = options.isSuccess ?? (() => true);
   const succeeded = outcomes.filter(
     (outcome) => outcome.status === 'fulfilled' && check(outcome.value),
   ).length;
   const total = eligible.length;
   const failed = total - succeeded;
-  const severity: NotificationSeverity =
-    succeeded === total ? 'success' : succeeded > 0 ? 'warning' : 'error';
+  let severity: NotificationSeverity = 'error';
+  if (succeeded === total) {
+    severity = 'success';
+  } else if (succeeded > 0) {
+    severity = 'warning';
+  }
 
   options.notify(severity, options.formatMessage(succeeded, total));
   return { failed, succeeded, total };

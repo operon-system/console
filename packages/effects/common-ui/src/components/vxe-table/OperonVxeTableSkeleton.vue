@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import type { CSSProperties } from 'vue';
 import type { VxeGridProps, VxeGridPropTypes } from 'vxe-table';
+
+import type { CSSProperties } from 'vue';
 
 import { computed } from 'vue';
 
@@ -24,11 +25,11 @@ const props = withDefaults(
 );
 
 const ROW_HEIGHT_CLASS: Record<string, string> = {
-    default: 'h-[44px]',
-    medium: 'h-[52px]',
-    mini: 'h-[38px]',
-    small: 'h-[46px]',
-  };
+  default: 'h-[44px]',
+  medium: 'h-[52px]',
+  mini: 'h-[38px]',
+  small: 'h-[46px]',
+};
 
 const PILL_FIELDS = new Set(['actions', 'extensions', 'isDefault', 'status']);
 const WIDTH_PATTERN = ['w-3/5', 'w-4/5', 'w-2/3', 'w-1/2', 'w-3/4'] as const;
@@ -115,16 +116,15 @@ function resolveCellBarClass(
           v-if="col.type === 'checkbox'"
           class="border-border/80 bg-background/60 size-3.5 rounded-[3px] border"
         ></div>
-        <span
-          v-else
-          class="text-muted-foreground truncate text-xs font-medium"
-        >
+        <span v-else class="text-muted-foreground truncate text-xs font-medium">
           {{ col.title || '' }}
         </span>
       </div>
     </div>
 
-    <div class="divide-border/60 flex min-h-0 flex-1 flex-col divide-y overflow-hidden">
+    <div
+      class="divide-border/60 flex min-h-0 flex-1 flex-col divide-y overflow-hidden"
+    >
       <div
         v-for="rowIdx in rows"
         :key="rowIdx"

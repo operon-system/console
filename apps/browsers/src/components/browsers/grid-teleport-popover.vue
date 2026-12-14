@@ -1,5 +1,9 @@
 <script lang="ts" setup>
-import type { GridNotifyEvent, GridViewClient, GridViewLabels } from '@operon/grid-view';
+import type {
+  GridNotifyEvent,
+  GridViewClient,
+  GridViewLabels,
+} from '@operon/grid-view';
 
 import { computed } from 'vue';
 

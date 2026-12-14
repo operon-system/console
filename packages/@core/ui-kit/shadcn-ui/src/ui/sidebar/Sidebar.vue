@@ -14,7 +14,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from '../sheet';
-import { useOptionalSidebar, SIDEBAR_WIDTH_MOBILE } from './utils';
+import { SIDEBAR_WIDTH_MOBILE, useOptionalSidebar } from './utils';
 
 interface SidebarProps {
   class?: HTMLAttributes['class'];

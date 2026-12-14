@@ -23,7 +23,8 @@ export const useBrowserActivityStore = defineStore('browsers:activity', () => {
   const hasResolvedWorkspace = ref(false);
   const workspaceActivityLoading = ref(false);
   const workspaceInitialLoading = computed(
-    () => !hasResolvedWorkspace.value && workspaceActivityLogs.value.length === 0,
+    () =>
+      !hasResolvedWorkspace.value && workspaceActivityLogs.value.length === 0,
   );
 
   async function fetchBrowserActivity(id: string, limit = 50) {

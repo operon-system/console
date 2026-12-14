@@ -15,6 +15,7 @@ import {
   OperonVxeGrid,
   OperonVxePagination,
   OperonVxeToolbar,
+  readVxeCellText,
   resolveVxeContextMenuBinding,
   setupOperonVxeTable,
   syncOperonVxeLocale,
@@ -896,7 +897,9 @@ describe('operon vxe-table shadcn-vue adapter', () => {
   });
 
   it('injects checkbox column and range + shift selection into grids lacking explicit checkbox definitions', async () => {
-    let tableState!: ReturnType<typeof useOperonVxeTable<{ id: string; name: string }>>;
+    let tableState!: ReturnType<
+      typeof useOperonVxeTable<{ id: string; name: string }>
+    >;
     const wrapper = mount(
       defineComponent({
         setup() {
@@ -934,7 +937,9 @@ describe('operon vxe-table shadcn-vue adapter', () => {
     setActionMenuIcons(true);
     const onEdit = vi.fn();
     const IconStub = { template: '<svg data-testid="ctx-icon" />' };
-    let tableState!: ReturnType<typeof useOperonVxeTable<{ id: string; name: string }>>;
+    let tableState!: ReturnType<
+      typeof useOperonVxeTable<{ id: string; name: string }>
+    >;
     const sourceRows = ref([{ id: 'row-1', name: 'Alpha' }]);
 
     const wrapper = mount(
@@ -966,7 +971,9 @@ describe('operon vxe-table shadcn-vue adapter', () => {
                     onSelect: () => onEdit(row.id),
                   },
                   {
-                    children: [{ icon: IconStub, id: 'ws-2', label: 'Team WS' }],
+                    children: [
+                      { icon: IconStub, id: 'ws-2', label: 'Team WS' },
+                    ],
                     id: 'move',
                     label: 'Move',
                   },
@@ -993,7 +1000,8 @@ describe('operon vxe-table shadcn-vue adapter', () => {
                 ref: gridRef,
               },
               {
-                empty: () => h('div', { 'data-testid': 'custom-empty' }, 'No rows'),
+                empty: () =>
+                  h('div', { 'data-testid': 'custom-empty' }, 'No rows'),
               },
             );
         },
@@ -1177,13 +1185,13 @@ describe('operon vxe-table shadcn-vue adapter', () => {
       document.body.querySelector('[data-testid="vxe-bulk-clear"] svg'),
     ).not.toBeNull();
     expect(
-      document.body.querySelector('[data-testid="vxe-bulk-edit"] [data-testid="bulk-edit"]'),
+      document.body.querySelector(
+        '[data-testid="vxe-bulk-edit"] [data-testid="bulk-edit"]',
+      ),
     ).not.toBeNull();
 
     // Toggle global menu icons OFF via Columns popover
-    await wrapper
-      .find('[data-testid="vxe-toolbar-columns"]')
-      .trigger('click');
+    await wrapper.find('[data-testid="vxe-toolbar-columns"]').trigger('click');
     await flushPromises();
 
     const toggleEl = document.body.querySelector<HTMLElement>(
@@ -1204,7 +1212,9 @@ describe('operon vxe-table shadcn-vue adapter', () => {
       document.body.querySelector('[data-testid="vxe-bulk-clear"] svg'),
     ).toBeNull();
     expect(
-      document.body.querySelector('[data-testid="vxe-bulk-edit"] [data-testid="bulk-edit"]'),
+      document.body.querySelector(
+        '[data-testid="vxe-bulk-edit"] [data-testid="bulk-edit"]',
+      ),
     ).toBeNull();
 
     setActionMenuIcons(true);
@@ -1321,7 +1331,9 @@ describe('operon vxe-table shadcn-vue adapter', () => {
         ?.textContent,
     ).toContain('Edit Alpha');
     expect(
-      document.body.querySelector('[data-testid="vxe-context-action-bulk-run"]'),
+      document.body.querySelector(
+        '[data-testid="vxe-context-action-bulk-run"]',
+      ),
     ).toBeNull();
 
     const bulkTrigger = document.body.querySelector<HTMLElement>(
@@ -1491,31 +1503,29 @@ describe('operon vxe-table shadcn-vue adapter', () => {
     const surface = wrapper.find('.operon-vxe-grid--surface');
     expect(surface.exists()).toBe(true);
     expect(surface.classes()).toContain('flex-1');
-    expect(
-      surface.find('[data-testid="vxe-grid-footer"]').exists(),
-    ).toBe(true);
-    expect(
-      wrapper.find('[data-testid="custom-status-footer"]').text(),
-    ).toBe('1/1|false');
+    expect(surface.find('[data-testid="vxe-grid-footer"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="custom-status-footer"]').text()).toBe(
+      '1/1|false',
+    );
 
     sourceRows.value = [];
     await tableState.loadPage();
     await flushPromises();
     await nextTick();
 
-    expect(
-      wrapper.find('[data-testid="vxe-grid-empty"]').exists(),
-    ).toBe(true);
+    expect(wrapper.find('[data-testid="vxe-grid-empty"]').exists()).toBe(true);
     expect(wrapper.find('thead').exists()).toBe(true);
     expect(wrapper.find('.operon-vxe-grid--surface').classes()).toContain(
       'flex-1',
     );
     expect(
-      wrapper.find('.operon-vxe-grid--surface [data-testid="vxe-grid-footer"]').exists(),
+      wrapper
+        .find('.operon-vxe-grid--surface [data-testid="vxe-grid-footer"]')
+        .exists(),
     ).toBe(true);
-    expect(
-      wrapper.find('[data-testid="custom-status-footer"]').text(),
-    ).toBe('0/0|false');
+    expect(wrapper.find('[data-testid="custom-status-footer"]').text()).toBe(
+      '0/0|false',
+    );
 
     wrapper.unmount();
   });
@@ -1547,10 +1557,16 @@ describe('operon vxe-table shadcn-vue adapter', () => {
       wrapper.find('[data-testid="metric-footer-all"]').classes(),
     ).not.toContain('bg-primary/15');
 
-    await wrapper.find('[data-testid="metric-footer-running"]').trigger('click');
+    await wrapper
+      .find('[data-testid="metric-footer-running"]')
+      .trigger('click');
     expect(wrapper.emitted('applyPreset')).toEqual([['status', 'running']]);
 
-    await wrapper.setProps({ loaded: 25, selectedFilters: { status: ['running'] }, total: 3 });
+    await wrapper.setProps({
+      loaded: 25,
+      selectedFilters: { status: ['running'] },
+      total: 3,
+    });
     expect(wrapper.find('[data-testid="footer-rows-ratio"]').text()).toBe(
       '3 / 25',
     );
@@ -1566,11 +1582,16 @@ describe('operon vxe-table shadcn-vue adapter', () => {
       { id: '1', name: 'Node 1' },
       { id: '2', name: 'Node 2' },
     ]);
-    let tableState!: ReturnType<typeof useOperonVxeTable<{ id: string; name: string }>>;
+    let tableState!: ReturnType<
+      typeof useOperonVxeTable<{ id: string; name: string }>
+    >;
 
     const Host = defineComponent({
       setup() {
-        const gridRef = ref<null | OperonVxeGridExpose<{ id: string; name: string }>>(null);
+        const gridRef = ref<null | OperonVxeGridExpose<{
+          id: string;
+          name: string;
+        }>>(null);
         tableState = useOperonVxeTable({
           columns: [
             { field: 'name', title: 'Name' },
@@ -1819,13 +1840,9 @@ describe('operon vxe-table shadcn-vue adapter', () => {
     await nextTick();
 
     const headers = wrapper.findAll('th.vxe-header--column[colid]');
-    const statusHeader = headers.find((el) =>
-      el.text().includes('Status'),
-    );
+    const statusHeader = headers.find((el) => el.text().includes('Status'));
     expect(statusHeader?.exists()).toBe(true);
-    expect(
-      statusHeader?.find('.vxe-cell--col-resizable').exists(),
-    ).toBe(true);
+    expect(statusHeader?.find('.vxe-cell--col-resizable').exists()).toBe(true);
 
     statusHeader?.element.dispatchEvent(
       new MouseEvent('contextmenu', {
@@ -1907,9 +1924,6 @@ describe('operon vxe-table shadcn-vue adapter', () => {
   });
 
   it('selects cells on click without triggering dblclick, supports arrow navigation, copy, Enter activation, and Escape clear', async () => {
-    const app = createApp({ template: '<div />' });
-    setupOperonVxeTable(app);
-
     const writeText = vi.fn().mockResolvedValue(undefined);
     const originalClipboard = Object.getOwnPropertyDescriptor(
       navigator,
@@ -1954,6 +1968,13 @@ describe('operon vxe-table shadcn-vue adapter', () => {
         attachTo: host,
         global: {
           components: { OperonVxeGrid },
+          plugins: [
+            {
+              install(testApp) {
+                setupOperonVxeTable(testApp);
+              },
+            },
+          ],
         },
       },
     );
@@ -1964,7 +1985,12 @@ describe('operon vxe-table shadcn-vue adapter', () => {
     const firstRowCells = host.querySelectorAll<HTMLElement>(
       'tbody tr:first-child td.vxe-body--column',
     );
+    const checkboxHeader = host.querySelector<HTMLElement>(
+      'thead th.vxe-header--column.col--checkbox',
+    );
+    expect(checkboxHeader?.classList.contains('col--center')).toBe(true);
     const checkboxCell = firstRowCells[0];
+    expect(checkboxCell?.classList.contains('col--center')).toBe(true);
     const nameCell = firstRowCells[1];
     checkboxCell?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await nextTick();
@@ -2016,15 +2042,119 @@ describe('operon vxe-table shadcn-vue adapter', () => {
     await nextTick();
     expect(wrapper.vm.gridRef?.getSelectedCell()).toBeNull();
 
+    expect(isInteractiveVxeCellTarget({ column: { field: 'actions' } })).toBe(
+      true,
+    );
     expect(
-      isInteractiveVxeCellTarget({ column: { field: 'actions' } }),
+      isInteractiveVxeCellTarget({
+        column: { editRender: { name: 'ShadcnInput' }, field: 'seed' },
+      }),
     ).toBe(true);
+    expect(isInteractiveVxeCellTarget({ column: { field: 'seed' } })).toBe(
+      false,
+    );
+
+    if (originalClipboard) {
+      Object.defineProperty(navigator, 'clipboard', originalClipboard);
+    }
+    wrapper.unmount();
+    host.remove();
+  });
+
+  it('adds Copy cell action to right-click context menu and ignores empty placeholder dashes', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    const originalClipboard = Object.getOwnPropertyDescriptor(
+      navigator,
+      'clipboard',
+    );
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+
+    const host = document.createElement('div');
+    document.body.append(host);
+
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          const gridRef = ref<null | OperonVxeGridExpose>(null);
+          const options = ref({
+            columns: [
+              { field: 'domain', title: 'Domain' },
+              { field: 'proxy', title: 'Proxy' },
+            ],
+            data: [
+              { id: 'r1', domain: 'google.com', proxy: null },
+              {
+                id: 'r2',
+                domain: 'facebook.com',
+                proxy: 'socks5://127.0.0.1:1080',
+              },
+            ],
+            rowConfig: { keyField: 'id' },
+          });
+          return { gridRef, options };
+        },
+        template: '<OperonVxeGrid ref="gridRef" :options="options" />',
+      }),
+      {
+        attachTo: host,
+        global: {
+          components: { OperonVxeGrid },
+          plugins: [
+            {
+              install(testApp) {
+                setupOperonVxeTable(testApp);
+              },
+            },
+          ],
+        },
+      },
+    );
+
+    await flushPromises();
+    await nextTick();
+
+    const firstRowCells = host.querySelectorAll<HTMLElement>(
+      'tbody tr:first-child td.vxe-body--column',
+    );
+    const domainCell = firstRowCells[0];
+    domainCell?.dispatchEvent(
+      new MouseEvent('contextmenu', {
+        bubbles: true,
+        cancelable: true,
+        clientX: 180,
+        clientY: 100,
+      }),
+    );
+    await flushPromises();
+    await nextTick();
+
+    expect(wrapper.vm.gridRef?.getSelectedCell()?.field).toBe('domain');
+    const copyCellItem = document.body.querySelector<HTMLElement>(
+      '[data-testid="vxe-context-action-copy-cell"]',
+    );
+    expect(copyCellItem).not.toBeNull();
+    copyCellItem?.click();
+    await flushPromises();
+    expect(writeText).toHaveBeenCalledWith('google.com');
+
+    const emptyCellEl = document.createElement('td');
+    emptyCellEl.textContent = '—';
     expect(
-      isInteractiveVxeCellTarget({ column: { editRender: { name: 'ShadcnInput' }, field: 'seed' } }),
-    ).toBe(true);
+      readVxeCellText({
+        cellEl: emptyCellEl,
+        column: { field: 'proxy', id: 'proxy', visible: true } as any,
+        row: { id: 'r1', proxy: null },
+      }),
+    ).toBe('');
     expect(
-      isInteractiveVxeCellTarget({ column: { field: 'seed' } }),
-    ).toBe(false);
+      readVxeCellText({
+        column: { field: 'tags', id: 'tags', visible: true } as any,
+        row: { id: 'r1', tags: ['fb', 'warm'] },
+      }),
+    ).toBe('fb, warm');
 
     if (originalClipboard) {
       Object.defineProperty(navigator, 'clipboard', originalClipboard);

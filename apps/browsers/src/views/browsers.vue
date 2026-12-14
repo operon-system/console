@@ -1,10 +1,7 @@
 <script lang="ts" setup>
 import type { Component } from 'vue';
 
-import type {
-  BrowserProfileRecord,
-  StealthAuditResult,
-} from '../api/browsers';
+import type { BrowserProfileRecord, StealthAuditResult } from '../api/browsers';
 import type {
   BulkEditOpenOptions,
   DriverFailureBannerPayload,
@@ -77,6 +74,9 @@ const TrashPanel = createAsyncPanel(
 const BatchCreateDialog = defineAsyncComponent(
   () => import('../components/browsers/batch-create-dialog.vue'),
 );
+const BatchNavigateDialog = defineAsyncComponent(
+  () => import('../components/browsers/batch-navigate-dialog.vue'),
+);
 const BrowserBulkEditSheet = defineAsyncComponent(
   () => import('../components/browsers/browser-bulk-edit-sheet.vue'),
 );
@@ -97,6 +97,9 @@ const CopySpecsDialog = defineAsyncComponent(
 );
 const CookiesDialog = defineAsyncComponent(
   () => import('../components/browsers/cookies-dialog.vue'),
+);
+const LiveSnapshotDialog = defineAsyncComponent(
+  () => import('../components/browsers/live-snapshot-dialog.vue'),
 );
 const ProfileBundleImportDialog = defineAsyncComponent(
   () => import('../components/browsers/profile-bundle-import-dialog.vue'),
@@ -201,14 +204,20 @@ const importZipOpen = ref(false);
 const settingsOpen = ref(false);
 const deleteOpen = ref(false);
 const batchOpen = ref(false);
+const batchNavOpen = ref(false);
+const batchNavTargets = ref<BrowserProfileRecord[]>([]);
+const batchNavLaunchTarget = ref<BrowserProfileRecord | null>(null);
 const bulkEditOpen = ref(false);
 const bulkEditTargets = ref<BrowserProfileRecord[]>([]);
 const bulkEditOptions = ref<BulkEditOpenOptions>({ mode: 'full' });
 const stealthOpen = ref(false);
 const stealthReport = ref<null | StealthAuditResult>(null);
 const stealthRerunning = ref(false);
+const snapshotOpen = ref(false);
+const snapshotTargets = ref<BrowserProfileRecord[]>([]);
 const mountedDialogs = reactive({
   batch: false,
+  batchNav: false,
   bulkEdit: false,
   cli: false,
   cookies: false,
@@ -217,12 +226,14 @@ const mountedDialogs = reactive({
   imp: false,
   impZip: false,
   settings: false,
+  snapshot: false,
   stealth: false,
 });
 
 watch(
   [
     batchOpen,
+    batchNavOpen,
     bulkEditOpen,
     cliOpen,
     cookiesOpen,
@@ -231,10 +242,25 @@ watch(
     importOpen,
     importZipOpen,
     settingsOpen,
+    snapshotOpen,
     stealthOpen,
   ],
-  ([batch, bulkEdit, cli, cookies, copySpecs, del, imp, impZip, settings, stealth]) => {
+  ([
+    batch,
+    batchNav,
+    bulkEdit,
+    cli,
+    cookies,
+    copySpecs,
+    del,
+    imp,
+    impZip,
+    settings,
+    snapshot,
+    stealth,
+  ]) => {
     if (batch) mountedDialogs.batch = true;
+    if (batchNav) mountedDialogs.batchNav = true;
     if (bulkEdit) mountedDialogs.bulkEdit = true;
     if (cli) mountedDialogs.cli = true;
     if (cookies) mountedDialogs.cookies = true;
@@ -243,6 +269,7 @@ watch(
     if (imp) mountedDialogs.imp = true;
     if (impZip) mountedDialogs.impZip = true;
     if (settings) mountedDialogs.settings = true;
+    if (snapshot) mountedDialogs.snapshot = true;
     if (stealth) mountedDialogs.stealth = true;
   },
 );
@@ -339,9 +366,7 @@ watch(
       void store.fetchBrowsers().catch(() => {});
       void driversStore.fetchDrivers().catch(() => {});
       void proxiesStore.fetchProxies().catch(() => {});
-      centerTabs
-        .find((tab) => tab.id === activePanel.value)
-        ?.onActivate?.();
+      centerTabs.find((tab) => tab.id === activePanel.value)?.onActivate?.();
     }
   },
 );
@@ -424,6 +449,11 @@ function handleBulkEditApplied() {
 }
 
 const browserActions = useBrowserActions({
+  onBatchNavigate: (targets) => {
+    batchNavLaunchTarget.value = null;
+    batchNavTargets.value = [...targets];
+    batchNavOpen.value = true;
+  },
   onBulkEdit: (targets, options, clearSel) => {
     clearSelectionFn = clearSel ?? null;
     bulkEditTargets.value = [...targets];
@@ -443,6 +473,15 @@ const browserActions = useBrowserActions({
   },
   onLaunchFailure: (banner) => {
     launchFailureBanner.value = banner;
+  },
+  onLaunchWithUrl: (profile) => {
+    batchNavLaunchTarget.value = profile;
+    batchNavTargets.value = [];
+    batchNavOpen.value = true;
+  },
+  onSnapshot: (targets) => {
+    snapshotTargets.value = [...targets];
+    snapshotOpen.value = true;
   },
   onStealthAudit: (report) => {
     stealthReport.value = report;
@@ -589,7 +628,9 @@ async function handleRefreshActive() {
       <template #header-right>
         <CommandCenterHud
           :killing-all="store.killingAll"
+          :queued-count="store.queuedIds.length"
           :running-count="store.stats.running"
+          @cancel-queue="store.cancelLaunchQueue()"
           @kill-all="handleKillAll"
           @new-profile="openCreateModal"
           @open-batch="batchOpen = true"
@@ -597,7 +638,9 @@ async function handleRefreshActive() {
         />
       </template>
 
-      <div class="grid min-h-0 flex-1 grid-cols-1 gap-4 transition-all duration-200">
+      <div
+        class="grid min-h-0 flex-1 grid-cols-1 gap-4 transition-all duration-200"
+      >
         <div class="flex min-h-0 min-w-0 flex-1 flex-col">
           <TabsContent
             value="profiles"
@@ -659,6 +702,7 @@ async function handleRefreshActive() {
           :running-profiles="runningProfiles"
           :sse-status="eventsStore.sseStatus"
           @clear-events="eventsStore.clearLiveEvents()"
+          @focus-profile="browserActions.focusProfile"
           @inspect-profile="openInspectSheet"
           @inspect-target-id="openInspectById"
           @stop-profile="browserActions.toggleRun"
@@ -689,7 +733,10 @@ async function handleRefreshActive() {
         "
         @saved="handleFormSaved"
       />
-      <BrowserImportCsvDialog v-if="mountedDialogs.imp" v-model:open="importOpen" />
+      <BrowserImportCsvDialog
+        v-if="mountedDialogs.imp"
+        v-model:open="importOpen"
+      />
       <ProfileBundleImportDialog
         v-if="mountedDialogs.impZip"
         v-model:open="importZipOpen"
@@ -700,6 +747,17 @@ async function handleRefreshActive() {
         v-model:open="batchOpen"
         :presets="store.presets"
         @saved="handleBatchSaved"
+      />
+      <BatchNavigateDialog
+        v-if="mountedDialogs.batchNav"
+        v-model:open="batchNavOpen"
+        :launch-target="batchNavLaunchTarget"
+        :targets="batchNavTargets"
+        @batch-submit="(payload) => void browserActions.batchNavigate(payload)"
+        @launch-submit="
+          (profile, url) =>
+            void browserActions.toggleRun(profile, { startUrl: url })
+        "
       />
       <BrowserSettingsSheet
         v-if="mountedDialogs.settings"
@@ -743,6 +801,12 @@ async function handleRefreshActive() {
         :loading="stealthRerunning"
         :report="stealthReport"
         @recheck="handleRecheckStealth"
+      />
+      <LiveSnapshotDialog
+        v-if="mountedDialogs.snapshot"
+        v-model:open="snapshotOpen"
+        :targets="snapshotTargets"
+        @focus-profile="(profile) => void browserActions.focusProfile(profile)"
       />
     </Page>
   </Tabs>

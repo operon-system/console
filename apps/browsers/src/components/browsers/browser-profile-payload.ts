@@ -74,12 +74,7 @@ export function buildProfileFingerprint(
   const pickNum = (key: string, prev?: null | number) => {
     if (!activeKeySet.has(key)) return prev ?? undefined;
     const raw = values[`fp__${key}`];
-    if (
-      raw === '' ||
-      raw === undefined ||
-      raw === null ||
-      raw === '__auto__'
-    ) {
+    if (raw === '' || raw === undefined || raw === null || raw === '__auto__') {
       return undefined;
     }
     const parsed = Number(raw);
@@ -261,7 +256,12 @@ export function buildPatchBrowserPayload(
     name: n.trimmedName,
     payload: {
       extensions: n.extensions,
-      fingerprintConfig: buildProfileFingerprint(values, base, activeFields, true),
+      fingerprintConfig: buildProfileFingerprint(
+        values,
+        base,
+        activeFields,
+        true,
+      ),
       groupName: n.cleanGroup,
       name: n.trimmedName,
       preset: n.cleanPreset,

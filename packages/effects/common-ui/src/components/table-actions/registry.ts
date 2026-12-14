@@ -204,7 +204,8 @@ export function createActionRegistry<
         typeof def.iconClass === 'function'
           ? def.iconClass(ctx)
           : def.iconClass;
-      const label = typeof def.label === 'function' ? def.label(ctx) : def.label;
+      const label =
+        typeof def.label === 'function' ? def.label(ctx) : def.label;
       const children = def.children?.(ctx);
 
       const item: TableRowActionItem = {

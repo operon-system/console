@@ -134,7 +134,8 @@ function handleOpenTasksDrawer() {
         data-testid="statusbar-services-trigger"
         :title="tooltipTitle"
         :aria-label="tooltipTitle"
-        :class="['min-w-0 shrink px-2 font-normal', statusBarToneClass()]"
+        class="min-w-0 shrink px-2 font-normal"
+        :class="[statusBarToneClass()]"
       >
         <Spinner v-if="isCheckingAny" class="size-3" data-icon="inline-start" />
         <Activity v-else data-icon="inline-start" />
@@ -168,7 +169,9 @@ function handleOpenTasksDrawer() {
           <span class="relative inline-flex size-4 items-center justify-center">
             <Activity
               class="size-4"
-              :class="[backgroundTasks.runningCount.value > 0 && 'text-primary']"
+              :class="[
+                backgroundTasks.runningCount.value > 0 && 'text-primary',
+              ]"
             />
             <span
               class="ring-header absolute -right-0.5 -bottom-0.5 size-1.5 rounded-full ring-2"
@@ -194,14 +197,15 @@ function handleOpenTasksDrawer() {
       class="w-[340px] p-0"
       data-testid="services-status-popover"
     >
-      <div
-        class="flex items-center justify-between gap-2 border-b px-3 py-2"
-      >
+      <div class="flex items-center justify-between gap-2 border-b px-3 py-2">
         <div class="flex items-center gap-2">
           <span class="text-xs font-semibold">
             {{ $t('page.backgroundTasks.servicesTitle') }}
           </span>
-          <Badge variant="secondary" class="h-4 px-1.5 text-[10px] tabular-nums">
+          <Badge
+            variant="secondary"
+            class="h-4 px-1.5 text-[10px] tabular-nums"
+          >
             {{ healthyCount }}/{{ totalCount }}
           </Badge>
         </div>
@@ -215,7 +219,10 @@ function handleOpenTasksDrawer() {
           data-testid="services-recheck-all"
           @click="checkAll"
         >
-          <RefreshCw class="size-3.5" :class="isCheckingAny && 'animate-spin'" />
+          <RefreshCw
+            class="size-3.5"
+            :class="isCheckingAny && 'animate-spin'"
+          />
         </Button>
       </div>
 
@@ -297,7 +304,9 @@ function handleOpenTasksDrawer() {
               v-if="svc.checkedAt || (svc.retryCount ?? 0) > 0"
               class="text-muted-foreground flex flex-wrap items-center gap-2 tabular-nums"
             >
-              <span v-if="svc.checkedAt">{{ formatCheckedAt(svc.checkedAt) }}</span>
+              <span v-if="svc.checkedAt">{{
+                formatCheckedAt(svc.checkedAt)
+              }}</span>
               <span v-if="(svc.retryCount ?? 0) > 0">
                 {{
                   $t('page.backgroundTasks.serviceRetryHint', {

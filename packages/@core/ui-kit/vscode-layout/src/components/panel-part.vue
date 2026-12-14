@@ -93,7 +93,9 @@ onUnmounted(() => {
     >
       <SheetHeader class="sr-only">
         <SheetTitle>Workbench Panel</SheetTitle>
-        <SheetDescription>Terminal, logs, tasks, and services.</SheetDescription>
+        <SheetDescription>
+          Terminal, logs, tasks, and services.
+        </SheetDescription>
       </SheetHeader>
       <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
         <slot></slot>
@@ -105,7 +107,9 @@ onUnmounted(() => {
     v-else-if="hasBeenOpened"
     v-show="isVisible"
     data-layout-region="workbench-panel"
-    :style="isMaximized ? undefined : { height: `${workbench.panelHeight.value}px` }"
+    :style="
+      isMaximized ? undefined : { height: `${workbench.panelHeight.value}px` }
+    "
     :class="isMaximized ? 'min-h-0 flex-1' : 'shrink-0'"
     class="relative flex min-w-0 flex-col border-t border-sidebar-border/60 bg-sidebar text-sidebar-foreground [contain:layout_style]"
   >

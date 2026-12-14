@@ -4,6 +4,7 @@ import type { VxeCheckboxHeaderBinding } from './use-vxe-checkbox-header';
 import { computed } from 'vue';
 
 import { $t } from '@operon/locales';
+
 import {
   Checkbox,
   DropdownMenu,
@@ -35,7 +36,9 @@ const selected = computed(() => props.binding.selectedCount.value);
 const busy = computed(() => props.binding.selectingAll.value);
 
 function handleCheckboxUpdate(next: 'indeterminate' | boolean) {
-  void props.binding.toggleHeaderCheckbox(next === true || next === 'indeterminate');
+  void props.binding.toggleHeaderCheckbox(
+    next === true || next === 'indeterminate',
+  );
 }
 </script>
 
@@ -82,7 +85,9 @@ function handleCheckboxUpdate(next: 'indeterminate' | boolean) {
           @select="() => void binding.selectAllMatching()"
         >
           <Check class="size-3.5 opacity-75" />
-          <span>{{ $t('common.table.selectAllMatching', { count: total }) }}</span>
+          <span>{{
+            $t('common.table.selectAllMatching', { count: total })
+          }}</span>
         </DropdownMenuItem>
         <DropdownMenuItem
           v-if="loaded < total"

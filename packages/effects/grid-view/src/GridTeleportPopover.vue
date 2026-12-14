@@ -40,7 +40,12 @@ import {
   Minus,
   Plus,
 } from '@lucide/vue';
-import { QueryClient, VUE_QUERY_CLIENT, useMutation, useQuery } from '@tanstack/vue-query';
+import {
+  QueryClient,
+  useMutation,
+  useQuery,
+  VUE_QUERY_CLIENT,
+} from '@tanstack/vue-query';
 import { clamp } from 'es-toolkit';
 
 import { clampRegionToMonitors } from './geometry';
@@ -76,20 +81,34 @@ function resolveQueryClient(): QueryClient {
   return (
     inject<null | QueryClient>(VUE_QUERY_CLIENT, null) ??
     new QueryClient({
-      defaultOptions: { queries: { refetchOnWindowFocus: false, retry: false } },
+      defaultOptions: {
+        queries: { refetchOnWindowFocus: false, retry: false },
+      },
     })
   );
 }
 
 function createDefaultDraft(): GridDraftState {
-  const availW = typeof window !== 'undefined' && window.screen?.availWidth > 320 ? Math.round(window.screen.availWidth) : 1920;
-  const availH = typeof window !== 'undefined' && window.screen?.availHeight > 240 ? Math.round(window.screen.availHeight) : 1080;
+  const availW =
+    typeof window !== 'undefined' && window.screen?.availWidth > 320
+      ? Math.round(window.screen.availWidth)
+      : 1920;
+  const availH =
+    typeof window !== 'undefined' && window.screen?.availHeight > 240
+      ? Math.round(window.screen.availHeight)
+      : 1080;
   return {
     columns: 3,
     enabled: true,
     margin: 0,
     mode: 'auto',
-    region: { monitorIndex: 0, offsetX: 0, offsetY: 0, screenHeight: availH, screenWidth: availW },
+    region: {
+      monitorIndex: 0,
+      offsetX: 0,
+      offsetY: 0,
+      screenHeight: availH,
+      screenWidth: availW,
+    },
     rows: 2,
     scaleFactor: 1,
   };
@@ -113,7 +132,11 @@ function draftFromSettings(grid: BrowsersSettings['grid']): GridDraftState {
   };
 }
 
-function stepArrayValue(steps: number[], current: number, delta: -1 | 1): number {
+function stepArrayValue(
+  steps: number[],
+  current: number,
+  delta: -1 | 1,
+): number {
   let closestIdx = 0;
   let bestDiff = Infinity;
   for (const [idx, step] of steps.entries()) {
@@ -209,21 +232,36 @@ const tileMutation = useMutation(
     },
     onError: (err) => {
       emit('notify', {
-        message: err instanceof Error && err.message ? err.message : labels.value.actionFailed,
+        message:
+          err instanceof Error && err.message
+            ? err.message
+            : labels.value.actionFailed,
         type: 'error',
       });
     },
     onSuccess: (res, { persist }) => {
       lastTileResult.value = res;
-      if (persist) void queryClient.invalidateQueries({ queryKey: ['operon', 'grid-view', 'settings'] });
+      if (persist)
+        void queryClient.invalidateQueries({
+          queryKey: ['operon', 'grid-view', 'settings'],
+        });
       if (res.failed > 0) {
         emit('notify', {
-          message: labels.value.tilePartialFail({ cols: res.columns, failed: res.failed, rows: res.rows, tiled: res.tiled }),
+          message: labels.value.tilePartialFail({
+            cols: res.columns,
+            failed: res.failed,
+            rows: res.rows,
+            tiled: res.tiled,
+          }),
           type: 'warning',
         });
       } else if (res.tiled > 0) {
         emit('notify', {
-          message: labels.value.tileSuccess({ cols: res.columns, rows: res.rows, tiled: res.tiled }),
+          message: labels.value.tileSuccess({
+            cols: res.columns,
+            rows: res.rows,
+            tiled: res.tiled,
+          }),
           type: 'success',
         });
       } else {
@@ -237,26 +275,39 @@ const tileMutation = useMutation(
   queryClient,
 );
 
-const busy = computed(() => tileMutation.isPending.value || settingsQuery.isFetching.value);
+const busy = computed(
+  () => tileMutation.isPending.value || settingsQuery.isFetching.value,
+);
 const triggerLabel = computed(() => {
-  if (!draft.value.enabled) return `${labels.value.triggerLabel} · ${labels.value.offBadge}`;
-  if (draft.value.mode === 'fixed') return `${labels.value.triggerLabel} · ${draft.value.columns}×${draft.value.rows}`;
+  if (!draft.value.enabled)
+    return `${labels.value.triggerLabel} · ${labels.value.offBadge}`;
+  if (draft.value.mode === 'fixed')
+    return `${labels.value.triggerLabel} · ${draft.value.columns}×${draft.value.rows}`;
   return `${labels.value.triggerLabel} · ${labels.value.autoBadge}`;
 });
 
 const activePresetKey = computed<string | undefined>(() => {
   if (draft.value.mode === 'auto') return 'auto';
   return MATRIX_PRESETS.find(
-    (p) => p.mode === 'fixed' && p.cols === draft.value.columns && p.rows === draft.value.rows,
+    (p) =>
+      p.mode === 'fixed' &&
+      p.cols === draft.value.columns &&
+      p.rows === draft.value.rows,
   )?.id;
 });
 
 function applyMatrixPreset(presetId: unknown) {
   const found = MATRIX_PRESETS.find((p) => p.id === presetId);
   if (!found) return;
-  draft.value = found.mode === 'auto'
-    ? { ...draft.value, mode: 'auto' }
-    : { ...draft.value, columns: found.cols ?? draft.value.columns, mode: 'fixed', rows: found.rows ?? draft.value.rows };
+  draft.value =
+    found.mode === 'auto'
+      ? { ...draft.value, mode: 'auto' }
+      : {
+          ...draft.value,
+          columns: found.cols ?? draft.value.columns,
+          mode: 'fixed',
+          rows: found.rows ?? draft.value.rows,
+        };
 }
 
 const STEPPERS = computed(() => [
@@ -266,7 +317,12 @@ const STEPPERS = computed(() => [
     display: String(draft.value.columns),
     key: 'cols',
     label: labels.value.columns,
-    step: (d: -1 | 1) => (draft.value = { ...draft.value, columns: clamp(draft.value.columns + d, 1, 8), mode: 'fixed' }),
+    step: (d: -1 | 1) =>
+      (draft.value = {
+        ...draft.value,
+        columns: clamp(draft.value.columns + d, 1, 8),
+        mode: 'fixed',
+      }),
   },
   {
     atMax: draft.value.rows >= 8,
@@ -274,7 +330,12 @@ const STEPPERS = computed(() => [
     display: String(draft.value.rows),
     key: 'rows',
     label: labels.value.rows,
-    step: (d: -1 | 1) => (draft.value = { ...draft.value, mode: 'fixed', rows: clamp(draft.value.rows + d, 1, 8) }),
+    step: (d: -1 | 1) =>
+      (draft.value = {
+        ...draft.value,
+        mode: 'fixed',
+        rows: clamp(draft.value.rows + d, 1, 8),
+      }),
   },
   {
     atMax: draft.value.margin >= 24,
@@ -282,7 +343,11 @@ const STEPPERS = computed(() => [
     display: String(draft.value.margin),
     key: 'margin',
     label: labels.value.margin,
-    step: (d: -1 | 1) => (draft.value = { ...draft.value, margin: stepArrayValue(MARGIN_STEPS, draft.value.margin, d) }),
+    step: (d: -1 | 1) =>
+      (draft.value = {
+        ...draft.value,
+        margin: stepArrayValue(MARGIN_STEPS, draft.value.margin, d),
+      }),
   },
   {
     atMax: draft.value.scaleFactor >= 1.5,
@@ -290,7 +355,11 @@ const STEPPERS = computed(() => [
     display: `${draft.value.scaleFactor}x`,
     key: 'scale',
     label: labels.value.scaleFactor,
-    step: (d: -1 | 1) => (draft.value = { ...draft.value, scaleFactor: stepArrayValue(SCALE_STEPS, draft.value.scaleFactor, d) }),
+    step: (d: -1 | 1) =>
+      (draft.value = {
+        ...draft.value,
+        scaleFactor: stepArrayValue(SCALE_STEPS, draft.value.scaleFactor, d),
+      }),
   },
 ]);
 </script>
@@ -307,48 +376,107 @@ const STEPPERS = computed(() => [
       >
         <LayoutGrid data-icon="inline-start" />
         <span>{{ triggerLabel }}</span>
-        <Badge v-if="runningCount > 0" variant="secondary" class="bg-muted text-muted-foreground h-4 min-w-4 rounded-sm px-1 text-[10px] leading-none font-medium tabular-nums">
+        <Badge
+          v-if="runningCount > 0"
+          variant="secondary"
+          class="bg-muted text-muted-foreground h-4 min-w-4 rounded-sm px-1 text-[10px] leading-none font-medium tabular-nums"
+        >
           {{ runningCount }}
         </Badge>
         <ChevronDown data-icon="inline-end" class="opacity-60" />
       </Button>
     </PopoverTrigger>
 
-    <PopoverContent align="start" :side-offset="6" class="w-[520px] max-w-[calc(100vw-2rem)] p-4" data-testid="grid-teleport-popover">
+    <PopoverContent
+      align="start"
+      :side-offset="6"
+      class="w-[520px] max-w-[calc(100vw-2rem)] p-4"
+      data-testid="grid-teleport-popover"
+    >
       <div class="flex flex-col gap-3.5">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <LayoutGrid class="text-primary size-4 shrink-0" />
             <span class="text-sm font-semibold">{{ labels.popoverTitle }}</span>
-            <Badge variant="secondary" class="h-5 px-1.5 text-[11px] font-medium tabular-nums" data-testid="grid-cdp-status-badge">
+            <Badge
+              variant="secondary"
+              class="h-5 px-1.5 text-[11px] font-medium tabular-nums"
+              data-testid="grid-cdp-status-badge"
+            >
               {{ labels.cdpReadyBadge(runningCdpCount, runningCount) }}
             </Badge>
           </div>
           <div class="flex items-center gap-2">
-            <Label for="grid-popover-enabled" class="text-muted-foreground cursor-pointer text-xs">
+            <Label
+              for="grid-popover-enabled"
+              class="text-muted-foreground cursor-pointer text-xs"
+            >
               {{ labels.autoEnable }}
             </Label>
-            <Switch id="grid-popover-enabled" v-model="draft.enabled" data-testid="grid-popover-enabled" />
+            <Switch
+              id="grid-popover-enabled"
+              v-model="draft.enabled"
+              data-testid="grid-popover-enabled"
+            />
           </div>
         </div>
 
-        <ToggleGroup type="single" variant="outline" size="sm" class="flex-wrap justify-start" :model-value="activePresetKey" @update:model-value="applyMatrixPreset">
-          <ToggleGroupItem v-for="preset in MATRIX_PRESETS" :key="preset.id" :value="preset.id" :data-testid="`grid-preset-${preset.id}`">
-            {{ preset.id === 'auto' ? labels.autoBadge : `${preset.cols}×${preset.rows}` }}
+        <ToggleGroup
+          type="single"
+          variant="outline"
+          size="sm"
+          class="flex-wrap justify-start"
+          :model-value="activePresetKey"
+          @update:model-value="applyMatrixPreset"
+        >
+          <ToggleGroupItem
+            v-for="preset in MATRIX_PRESETS"
+            :key="preset.id"
+            :value="preset.id"
+            :data-testid="`grid-preset-${preset.id}`"
+          >
+            {{
+              preset.id === 'auto'
+                ? labels.autoBadge
+                : `${preset.cols}×${preset.rows}`
+            }}
           </ToggleGroupItem>
         </ToggleGroup>
 
         <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-          <div v-for="item in STEPPERS" :key="item.key" class="flex flex-col gap-1">
-            <span class="text-muted-foreground text-[11px]">{{ item.label }}</span>
+          <div
+            v-for="item in STEPPERS"
+            :key="item.key"
+            class="flex flex-col gap-1"
+          >
+            <span class="text-muted-foreground text-[11px]">{{
+              item.label
+            }}</span>
             <ButtonGroup>
-              <Button type="button" variant="outline" size="icon-xs" :disabled="item.atMin" :data-testid="`grid-${item.key}-dec`" @click="item.step(-1)">
+              <Button
+                type="button"
+                variant="outline"
+                size="icon-xs"
+                :disabled="item.atMin"
+                :data-testid="`grid-${item.key}-dec`"
+                @click="item.step(-1)"
+              >
                 <Minus />
               </Button>
-              <ButtonGroupText class="min-w-8 justify-center px-1.5 text-xs font-medium tabular-nums" :data-testid="`grid-${item.key}-val`">
+              <ButtonGroupText
+                class="min-w-8 justify-center px-1.5 text-xs font-medium tabular-nums"
+                :data-testid="`grid-${item.key}-val`"
+              >
                 {{ item.display }}
               </ButtonGroupText>
-              <Button type="button" variant="outline" size="icon-xs" :disabled="item.atMax" :data-testid="`grid-${item.key}-inc`" @click="item.step(1)">
+              <Button
+                type="button"
+                variant="outline"
+                size="icon-xs"
+                :disabled="item.atMax"
+                :data-testid="`grid-${item.key}-inc`"
+                @click="item.step(1)"
+              >
                 <Plus />
               </Button>
             </ButtonGroup>
@@ -364,33 +492,78 @@ const STEPPERS = computed(() => [
           :margin="draft.margin"
           :monitors="hostMonitors"
           :monitors-loading="monitorsQuery.isFetching.value"
-          :on-refresh-monitors="() => monitorsQuery.refetch().then(() => undefined)"
+          :on-refresh-monitors="
+            () => monitorsQuery.refetch().then(() => undefined)
+          "
           :rows="draft.rows"
           :scale-factor="draft.scaleFactor"
         />
 
-        <Alert v-if="lastTileResult && lastTileResult.failed > 0" variant="destructive" data-testid="grid-teleport-error-alert">
+        <Alert
+          v-if="lastTileResult && lastTileResult.failed > 0"
+          variant="destructive"
+          data-testid="grid-teleport-error-alert"
+        >
           <AlertTriangle />
           <AlertDescription>
-            {{ labels.tilePartialFail({ cols: lastTileResult.columns, failed: lastTileResult.failed, rows: lastTileResult.rows, tiled: lastTileResult.tiled }) }}
+            {{
+              labels.tilePartialFail({
+                cols: lastTileResult.columns,
+                failed: lastTileResult.failed,
+                rows: lastTileResult.rows,
+                tiled: lastTileResult.tiled,
+              })
+            }}
           </AlertDescription>
         </Alert>
 
-        <Alert v-if="(lastTileResult && lastTileResult.skippedNoCdp > 0) || (runningCount > 0 && runningCdpCount < runningCount)" data-testid="grid-teleport-nocdp-alert">
+        <Alert
+          v-if="
+            (lastTileResult && lastTileResult.skippedNoCdp > 0) ||
+            (runningCount > 0 && runningCdpCount < runningCount)
+          "
+          data-testid="grid-teleport-nocdp-alert"
+        >
           <AlertTriangle />
           <AlertDescription>
-            {{ labels.tileSkippedNoCdp(lastTileResult?.skippedNoCdp ?? Math.max(0, runningCount - runningCdpCount)) }}
+            {{
+              labels.tileSkippedNoCdp(
+                lastTileResult?.skippedNoCdp ??
+                  Math.max(0, runningCount - runningCdpCount),
+              )
+            }}
           </AlertDescription>
         </Alert>
 
-        <div class="border-border flex items-center justify-end gap-2 border-t pt-3">
-          <Button type="button" variant="outline" size="sm" :disabled="busy || runningCount === 0" data-testid="grid-teleport-preview-btn" @click="tileMutation.mutate({ persist: false })">
-            <Spinner v-if="tileMutation.isPending.value" data-icon="inline-start" />
+        <div
+          class="border-border flex items-center justify-end gap-2 border-t pt-3"
+        >
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            :disabled="busy || runningCount === 0"
+            data-testid="grid-teleport-preview-btn"
+            @click="tileMutation.mutate({ persist: false })"
+          >
+            <Spinner
+              v-if="tileMutation.isPending.value"
+              data-icon="inline-start"
+            />
             <LayoutGrid v-else data-icon="inline-start" />
             <span>{{ labels.previewBtn }}</span>
           </Button>
-          <Button type="button" size="sm" :disabled="busy" data-testid="grid-save-apply-btn" @click="tileMutation.mutate({ persist: true })">
-            <Spinner v-if="tileMutation.isPending.value" data-icon="inline-start" />
+          <Button
+            type="button"
+            size="sm"
+            :disabled="busy"
+            data-testid="grid-save-apply-btn"
+            @click="tileMutation.mutate({ persist: true })"
+          >
+            <Spinner
+              v-if="tileMutation.isPending.value"
+              data-icon="inline-start"
+            />
             <Check v-else data-icon="inline-start" />
             <span>{{ labels.saveApplyBtn }}</span>
           </Button>

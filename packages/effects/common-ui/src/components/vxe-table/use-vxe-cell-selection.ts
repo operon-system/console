@@ -1,7 +1,12 @@
-import type { Ref } from 'vue';
 import type { VxeGridInstance, VxeGridProps, VxeTableDefines } from 'vxe-table';
 
+import type { Ref } from 'vue';
+
 import { nextTick, ref } from 'vue';
+
+import { $t } from '@operon/locales';
+
+import { useClipboard } from '../../composables';
 
 export interface VxeSelectedCell {
   columnId: string;
@@ -47,7 +52,7 @@ export function isInteractiveVxeCellTarget(params: {
   return Boolean(target?.closest(INTERACTIVE_TARGET_SELECTOR));
 }
 
-function isSelectableColumn<TData extends Record<string, any>>(
+export function isSelectableColumn<TData extends Record<string, any>>(
   column: null | undefined | VxeTableDefines.ColumnInfo<TData>,
 ): column is VxeTableDefines.ColumnInfo<TData> {
   if (!column) {
@@ -61,6 +66,43 @@ function isSelectableColumn<TData extends Record<string, any>>(
   );
 }
 
+/**
+ * Extracts normalized copyable text from a table cell DOM node or row record.
+ * Treats empty placeholder dashes (`—`) as empty when underlying data is missing.
+ */
+export function readVxeCellText<TData extends Record<string, any>>(params: {
+  cellEl?: HTMLElement | null;
+  column?: null | VxeTableDefines.ColumnInfo<TData>;
+  row?: null | TData;
+}): string {
+  if (!isSelectableColumn(params.column)) {
+    return '';
+  }
+  const field = params.column.field || params.column.id;
+  const raw = field && params.row ? params.row[field] : undefined;
+  if (Array.isArray(raw)) {
+    return raw.length > 0 ? raw.map(String).join(', ') : '';
+  }
+  const rawDom =
+    params.cellEl?.innerText?.trim() ||
+    params.cellEl?.textContent?.trim() ||
+    '';
+  const domText = rawDom.replaceAll(/\s+/g, ' ').trim();
+  if (domText) {
+    if (
+      (domText === '—' || domText === '-') &&
+      (raw === null || raw === undefined || raw === '')
+    ) {
+      return '';
+    }
+    return domText;
+  }
+  if (raw === null || raw === undefined) {
+    return '';
+  }
+  return String(raw);
+}
+
 function escapeSelectorValue(value: string): string {
   if (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') {
     return CSS.escape(value);
@@ -69,7 +111,7 @@ function escapeSelectorValue(value: string): string {
 }
 
 function resolveRowKey<TData extends Record<string, any>>(
-  row: TData | null | undefined,
+  row: null | TData | undefined,
   grid: null | VxeGridInstance<TData>,
   keyField: string,
 ): string {
@@ -92,13 +134,14 @@ export function useVxeCellSelection<
   TData extends Record<string, any> = Record<string, any>,
 >(opts: UseVxeCellSelectionOptions<TData>) {
   const selectedCell = ref<null | VxeSelectedCell>(null);
+  const { copyToClipboard } = useClipboard();
 
   function getKeyField(): string {
     return String(opts.options.value.rowConfig?.keyField ?? 'id');
   }
 
   function isCellSelected(
-    row: TData | null | undefined,
+    row: null | TData | undefined,
     column: null | undefined | VxeTableDefines.ColumnInfo<TData>,
   ): boolean {
     const active = selectedCell.value;
@@ -119,8 +162,7 @@ export function useVxeCellSelection<
     >[0],
   ): string {
     const caller = opts.options.value.cellClassName;
-    const base =
-      typeof caller === 'function' ? caller(params) : (caller ?? '');
+    const base = typeof caller === 'function' ? caller(params) : (caller ?? '');
     if (!isCellSelected(params.row, params.column)) {
       return base ? String(base) : '';
     }
@@ -188,22 +230,29 @@ export function useVxeCellSelection<
     return opts.options.value.data ?? [];
   }
 
-  function readSelectedCellText(row: TData, active: VxeSelectedCell): string {
+  function readSelectedCellText(
+    row: TData,
+    active: VxeSelectedCell,
+    column?: VxeTableDefines.ColumnInfo<TData>,
+  ): string {
     const root = opts.wrapperRef.value;
+    let cellEl: HTMLElement | null = null;
     if (root) {
       const rowSel = `tr.vxe-body--row[rowid="${escapeSelectorValue(active.rowKey)}"]`;
       const colSel = `td.vxe-body--column[colid="${escapeSelectorValue(active.columnId)}"]`;
-      const cellEl = root.querySelector<HTMLElement>(`${rowSel} ${colSel}`);
-      const text = cellEl?.textContent?.trim();
-      if (text) {
-        return text;
-      }
+      cellEl = root.querySelector<HTMLElement>(`${rowSel} ${colSel}`);
     }
-    const raw = row[active.field];
-    if (raw === null || raw === undefined) {
-      return '';
-    }
-    return Array.isArray(raw) ? raw.join(', ') : String(raw);
+    return readVxeCellText({
+      cellEl,
+      column:
+        column ??
+        ({
+          field: active.field,
+          id: active.columnId,
+          visible: true,
+        } as VxeTableDefines.ColumnInfo<TData>),
+      row,
+    });
   }
 
   function handleWrapperKeydown(event: KeyboardEvent) {
@@ -249,9 +298,13 @@ export function useVxeCellSelection<
         if (!activeRow) {
           return;
         }
-        const text = readSelectedCellText(activeRow, active);
+        const activeCol = cols[colIdx];
+        const text = readSelectedCellText(activeRow, active, activeCol);
         if (text) {
-          void navigator.clipboard?.writeText(text)?.catch(() => {});
+          const label =
+            (activeCol?.title ? String(activeCol.title).trim() : '') ||
+            $t('common.content');
+          void copyToClipboard(text, label);
         }
       }
       return;

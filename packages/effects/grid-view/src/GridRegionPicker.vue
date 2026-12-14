@@ -12,12 +12,7 @@ import { computed, ref } from 'vue';
 
 import { Badge, Button, Spinner } from '@operon-core/shadcn-ui';
 
-import {
-  AlertTriangle,
-  Maximize2,
-  Monitor,
-  RefreshCw,
-} from '@lucide/vue';
+import { AlertTriangle, Maximize2, Monitor, RefreshCw } from '@lucide/vue';
 import { useEventListener } from '@vueuse/core';
 import { clamp } from 'es-toolkit';
 
@@ -114,8 +109,12 @@ const dragSession = ref<DragSession | null>(null);
 const draftRegion = ref<null | RegionBounds>(null);
 const selectedScope = ref<'all' | number>('all');
 
-const effectiveMonitors = computed(() => resolveEffectiveMonitors(props.monitors));
-const primaryMonitor = computed(() => findPrimaryMonitor(effectiveMonitors.value));
+const effectiveMonitors = computed(() =>
+  resolveEffectiveMonitors(props.monitors),
+);
+const primaryMonitor = computed(() =>
+  findPrimaryMonitor(effectiveMonitors.value),
+);
 const activeRegion = computed(() => draftRegion.value ?? props.modelValue);
 const activeMonitor = computed(() =>
   resolveMonitorForRegion(effectiveMonitors.value, activeRegion.value),
@@ -125,7 +124,9 @@ const visibleMonitors = computed(() => {
   if (effectiveMonitors.value.length <= 1 || selectedScope.value === 'all') {
     return effectiveMonitors.value;
   }
-  const found = effectiveMonitors.value.find((m) => m.index === selectedScope.value);
+  const found = effectiveMonitors.value.find(
+    (m) => m.index === selectedScope.value,
+  );
   return found ? [found] : effectiveMonitors.value;
 });
 
@@ -185,20 +186,29 @@ function selectMonitorScope(target: 'all' | number) {
   }
 }
 
-function clientToScreenCoords(clientX: number, clientY: number): { x: number; y: number } {
+function clientToScreenCoords(
+  clientX: number,
+  clientY: number,
+): { x: number; y: number } {
   const el = canvasRef.value;
   if (!el) return { x: 0, y: 0 };
   const rect = el.getBoundingClientRect();
   const w = worldBounds.value;
-  const rx = rect.width > 0 ? clamp((clientX - rect.left) / rect.width, 0, 1) : 0;
-  const ry = rect.height > 0 ? clamp((clientY - rect.top) / rect.height, 0, 1) : 0;
+  const rx =
+    rect.width > 0 ? clamp((clientX - rect.left) / rect.width, 0, 1) : 0;
+  const ry =
+    rect.height > 0 ? clamp((clientY - rect.top) / rect.height, 0, 1) : 0;
   return {
     x: Math.round(w.x + rx * w.width),
     y: Math.round(w.y + ry * w.height),
   };
 }
 
-function startInteraction(mode: DragMode, e: PointerEvent, handle?: DragHandle) {
+function startInteraction(
+  mode: DragMode,
+  e: PointerEvent,
+  handle?: DragHandle,
+) {
   if (props.disabled || !canvasRef.value) return;
   e.preventDefault();
   e.stopPropagation();
@@ -233,7 +243,12 @@ function onPointerMove(e: PointerEvent) {
   const base = session.startRegion;
 
   if (session.mode === 'draw') {
-    if (Math.hypot(e.clientX - session.startClientX, e.clientY - session.startClientY) < MICRO_CLICK_PX) {
+    if (
+      Math.hypot(
+        e.clientX - session.startClientX,
+        e.clientY - session.startClientY,
+      ) < MICRO_CLICK_PX
+    ) {
       return;
     }
     draftRegion.value = clampRegionToMonitors(
@@ -254,8 +269,20 @@ function onPointerMove(e: PointerEvent) {
     const w = Math.min(base.screenWidth, bounds.width);
     const h = Math.min(base.screenHeight, bounds.height);
     const next: RegionBounds = {
-      offsetX: Math.round(clamp(snapCoordinate(base.offsetX + dx, snapX, snapThreshold), bounds.x, bounds.x + bounds.width - w)),
-      offsetY: Math.round(clamp(snapCoordinate(base.offsetY + dy, snapY, snapThreshold), bounds.y, bounds.y + bounds.height - h)),
+      offsetX: Math.round(
+        clamp(
+          snapCoordinate(base.offsetX + dx, snapX, snapThreshold),
+          bounds.x,
+          bounds.x + bounds.width - w,
+        ),
+      ),
+      offsetY: Math.round(
+        clamp(
+          snapCoordinate(base.offsetY + dy, snapY, snapThreshold),
+          bounds.y,
+          bounds.y + bounds.height - h,
+        ),
+      ),
       screenHeight: h,
       screenWidth: w,
     };
@@ -268,13 +295,36 @@ function onPointerMove(e: PointerEvent) {
   let right = base.offsetX + base.screenWidth;
   let bottom = base.offsetY + base.screenHeight;
   const h = session.handle;
-  if (h?.includes('w')) left = Math.min(right - MIN_REGION_W, snapCoordinate(left + dx, snapX, snapThreshold));
-  if (h?.includes('e')) right = Math.max(left + MIN_REGION_W, snapCoordinate(right + dx, snapX, snapThreshold));
-  if (h?.includes('n')) top = Math.min(bottom - MIN_REGION_H, snapCoordinate(top + dy, snapY, snapThreshold));
-  if (h?.includes('s')) bottom = Math.max(top + MIN_REGION_H, snapCoordinate(bottom + dy, snapY, snapThreshold));
+  if (h?.includes('w'))
+    left = Math.min(
+      right - MIN_REGION_W,
+      snapCoordinate(left + dx, snapX, snapThreshold),
+    );
+  if (h?.includes('e'))
+    right = Math.max(
+      left + MIN_REGION_W,
+      snapCoordinate(right + dx, snapX, snapThreshold),
+    );
+  if (h?.includes('n'))
+    top = Math.min(
+      bottom - MIN_REGION_H,
+      snapCoordinate(top + dy, snapY, snapThreshold),
+    );
+  if (h?.includes('s'))
+    bottom = Math.max(
+      top + MIN_REGION_H,
+      snapCoordinate(bottom + dy, snapY, snapThreshold),
+    );
 
   draftRegion.value = clampRegionToMonitors(
-    clampAndNormalizeRegion(left, top, right, bottom, bounds, visibleMonitors.value),
+    clampAndNormalizeRegion(
+      left,
+      top,
+      right,
+      bottom,
+      bounds,
+      visibleMonitors.value,
+    ),
     visibleMonitors.value,
   );
 }
@@ -296,11 +346,18 @@ function finishInteraction(e?: PointerEvent, commit = true) {
   if (
     e &&
     session.mode === 'draw' &&
-    Math.hypot(e.clientX - session.startClientX, e.clientY - session.startClientY) < MICRO_CLICK_PX
+    Math.hypot(
+      e.clientX - session.startClientX,
+      e.clientY - session.startClientY,
+    ) < MICRO_CLICK_PX
   ) {
     const pt = clientToScreenCoords(e.clientX, e.clientY);
     const clicked = visibleMonitors.value.find(
-      (m) => pt.x >= m.bounds.x && pt.x <= m.bounds.x + m.bounds.width && pt.y >= m.bounds.y && pt.y <= m.bounds.y + m.bounds.height,
+      (m) =>
+        pt.x >= m.bounds.x &&
+        pt.x <= m.bounds.x + m.bounds.width &&
+        pt.y >= m.bounds.y &&
+        pt.y <= m.bounds.y + m.bounds.height,
     );
     if (clicked && clicked.index !== activeMonitor.value.index) {
       emit('update:modelValue', presetForMonitorWorkArea(clicked, 'full'));
@@ -310,38 +367,75 @@ function finishInteraction(e?: PointerEvent, commit = true) {
   if (next) emit('update:modelValue', next);
 }
 
-useEventListener(typeof window === 'undefined' ? undefined : window, 'pointercancel', () => finishInteraction(undefined, false));
+useEventListener(
+  typeof window === 'undefined' ? undefined : window,
+  'pointercancel',
+  () => finishInteraction(undefined, false),
+);
 
 function applyPreset(preset: RegionPreset) {
   if (props.disabled) return;
-  if (preset === 'full' && selectedScope.value === 'all' && effectiveMonitors.value.length > 1) {
-    emit('update:modelValue', presetForAllMonitorsWorkArea(effectiveMonitors.value));
+  if (
+    preset === 'full' &&
+    selectedScope.value === 'all' &&
+    effectiveMonitors.value.length > 1
+  ) {
+    emit(
+      'update:modelValue',
+      presetForAllMonitorsWorkArea(effectiveMonitors.value),
+    );
     return;
   }
   const target =
     selectedScope.value === 'all'
       ? activeMonitor.value
-      : (effectiveMonitors.value.find((m) => m.index === selectedScope.value) ?? activeMonitor.value);
+      : (effectiveMonitors.value.find((m) => m.index === selectedScope.value) ??
+        activeMonitor.value);
   emit('update:modelValue', presetForMonitorWorkArea(target, preset));
 }
 
 function resetToPrimaryMonitor() {
   if (props.disabled) return;
-  selectedScope.value = effectiveMonitors.value.length > 1 ? 'all' : primaryMonitor.value.index;
-  emit('update:modelValue', presetForMonitorWorkArea(primaryMonitor.value, 'full'));
+  selectedScope.value =
+    effectiveMonitors.value.length > 1 ? 'all' : primaryMonitor.value.index;
+  emit(
+    'update:modelValue',
+    presetForMonitorWorkArea(primaryMonitor.value, 'full'),
+  );
 }
 
-const REGION_PRESETS = computed<Array<{ id: RegionPreset; label: string; testId: string }>>(() => [
-  { id: 'full', label: labels.value.presetFull, testId: 'grid-region-preset-full' },
-  { id: 'leftHalf', label: labels.value.presetLeft, testId: 'grid-region-preset-left' },
-  { id: 'rightHalf', label: labels.value.presetRight, testId: 'grid-region-preset-right' },
-  { id: 'bottomRight', label: labels.value.presetCorner, testId: 'grid-region-preset-corner' },
+const REGION_PRESETS = computed<
+  Array<{ id: RegionPreset; label: string; testId: string }>
+>(() => [
+  {
+    id: 'full',
+    label: labels.value.presetFull,
+    testId: 'grid-region-preset-full',
+  },
+  {
+    id: 'leftHalf',
+    label: labels.value.presetLeft,
+    testId: 'grid-region-preset-left',
+  },
+  {
+    id: 'rightHalf',
+    label: labels.value.presetRight,
+    testId: 'grid-region-preset-right',
+  },
+  {
+    id: 'bottomRight',
+    label: labels.value.presetCorner,
+    testId: 'grid-region-preset-corner',
+  },
 ]);
 </script>
 
 <template>
   <div class="flex flex-col gap-2.5 select-none">
-    <div class="flex flex-wrap items-center justify-between gap-1.5" data-testid="grid-monitor-selector">
+    <div
+      class="flex flex-wrap items-center justify-between gap-1.5"
+      data-testid="grid-monitor-selector"
+    >
       <div class="flex flex-wrap items-center gap-1">
         <Button
           v-if="effectiveMonitors.length > 1"
@@ -359,14 +453,23 @@ const REGION_PRESETS = computed<Array<{ id: RegionPreset; label: string; testId:
           :key="monitor.id + monitor.index"
           type="button"
           size="sm"
-          :variant="selectedScope === monitor.index || (selectedScope === 'all' && activeMonitor.index === monitor.index) ? 'secondary' : 'outline'"
+          :variant="
+            selectedScope === monitor.index ||
+            (selectedScope === 'all' && activeMonitor.index === monitor.index)
+              ? 'secondary'
+              : 'outline'
+          "
           class="h-7 gap-1 px-2 text-xs"
           :data-testid="`grid-monitor-chip-${monitor.index}`"
           @click="selectMonitorScope(monitor.index)"
         >
           <Monitor class="size-3 shrink-0" />
           <span>{{ formatMonitorChipLabel(monitor) }}</span>
-          <Badge v-if="monitor.isPrimary" variant="outline" class="border-primary/40 text-primary h-4 px-1 text-[10px] leading-none">
+          <Badge
+            v-if="monitor.isPrimary"
+            variant="outline"
+            class="border-primary/40 text-primary h-4 px-1 text-[10px] leading-none"
+          >
             {{ labels.monitorPrimary }}
           </Badge>
         </Button>
@@ -390,10 +493,18 @@ const REGION_PRESETS = computed<Array<{ id: RegionPreset; label: string; testId:
 
     <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
       <span class="text-muted-foreground">
-        {{ labels.regionSummary({ h: activeRegion.screenHeight, w: activeRegion.screenWidth, x: activeRegion.offsetX, y: activeRegion.offsetY }) }}
+        {{
+          labels.regionSummary({
+            h: activeRegion.screenHeight,
+            w: activeRegion.screenWidth,
+            x: activeRegion.offsetX,
+            y: activeRegion.offsetY,
+          })
+        }}
       </span>
       <span class="text-muted-foreground font-mono text-[11px] tabular-nums">
-        {{ previewGrid.cols }}×{{ previewGrid.rows }} · {{ previewGrid.slotW }}×{{ previewGrid.slotH }}px
+        {{ previewGrid.cols }}×{{ previewGrid.rows }} ·
+        {{ previewGrid.slotW }}×{{ previewGrid.slotH }}px
       </span>
     </div>
 
@@ -401,13 +512,19 @@ const REGION_PRESETS = computed<Array<{ id: RegionPreset; label: string; testId:
       ref="canvasRef"
       data-testid="grid-region-canvas"
       class="bg-muted/30 border-border relative w-full overflow-hidden rounded-lg border"
-      :style="{ aspectRatio: `${worldBounds.width} / ${worldBounds.height}`, touchAction: 'none' }"
+      :style="{
+        aspectRatio: `${worldBounds.width} / ${worldBounds.height}`,
+        touchAction: 'none',
+      }"
       @pointerdown="(e) => startInteraction('draw', e)"
       @pointermove="onPointerMove"
       @pointerup="(e) => finishInteraction(e, true)"
       @pointercancel="(e) => finishInteraction(e, false)"
     >
-      <template v-for="monitor in visibleMonitors" :key="`rect-${monitor.id}-${monitor.index}`">
+      <template
+        v-for="monitor in visibleMonitors"
+        :key="`rect-${monitor.id}-${monitor.index}`"
+      >
         <div
           class="border-border/50 bg-muted/50 pointer-events-none absolute border border-dashed"
           :data-testid="`grid-monitor-bounds-${monitor.index}`"
@@ -415,12 +532,19 @@ const REGION_PRESETS = computed<Array<{ id: RegionPreset; label: string; testId:
         ></div>
         <div
           class="bg-background/70 pointer-events-none absolute border transition-colors"
-          :class="monitor.index === activeMonitor.index ? 'border-primary/40' : 'border-border/60'"
+          :class="
+            monitor.index === activeMonitor.index
+              ? 'border-primary/40'
+              : 'border-border/60'
+          "
           :data-testid="`grid-monitor-workarea-${monitor.index}`"
           :style="toPercentRect(monitor.workArea, worldBounds)"
         >
-          <span class="text-muted-foreground/80 absolute top-1 left-1.5 font-mono text-[10px]">
-            {{ labels.monitorItem(monitor.index + 1) }} · {{ monitor.workArea.width }}×{{ monitor.workArea.height }}
+          <span
+            class="text-muted-foreground/80 absolute top-1 left-1.5 font-mono text-[10px]"
+          >
+            {{ labels.monitorItem(monitor.index + 1) }} ·
+            {{ monitor.workArea.width }}×{{ monitor.workArea.height }}
           </span>
         </div>
       </template>
@@ -428,13 +552,21 @@ const REGION_PRESETS = computed<Array<{ id: RegionPreset; label: string; testId:
       <div
         data-testid="grid-region-box"
         class="absolute rounded-sm border-2 transition-colors"
-        :class="[previewGrid.tooNarrow ? 'border-amber-500 bg-amber-500/10' : 'border-primary bg-primary/10', disabled ? 'opacity-60' : 'cursor-move']"
+        :class="[
+          previewGrid.tooNarrow
+            ? 'border-amber-500 bg-amber-500/10'
+            : 'border-primary bg-primary/10',
+          disabled ? 'opacity-60' : 'cursor-move',
+        ]"
         :style="selectionStyle"
         @pointerdown="(e) => startInteraction('move', e)"
       >
         <div
           class="pointer-events-none grid h-full w-full gap-1 p-1"
-          :style="{ gridTemplateColumns: `repeat(${previewGrid.cols}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${previewGrid.rows}, minmax(0, 1fr))` }"
+          :style="{
+            gridTemplateColumns: `repeat(${previewGrid.cols}, minmax(0, 1fr))`,
+            gridTemplateRows: `repeat(${previewGrid.rows}, minmax(0, 1fr))`,
+          }"
         >
           <div
             v-for="idx in previewGrid.cells"
@@ -486,15 +618,27 @@ const REGION_PRESETS = computed<Array<{ id: RegionPreset; label: string; testId:
       </Button>
     </div>
 
-    <p v-if="outOfMonitors" class="flex items-center gap-1 text-[11px] text-amber-600 dark:text-amber-400" data-testid="grid-region-out-of-monitors-warn">
+    <p
+      v-if="outOfMonitors"
+      class="flex items-center gap-1 text-[11px] text-amber-600 dark:text-amber-400"
+      data-testid="grid-region-out-of-monitors-warn"
+    >
       <AlertTriangle class="size-3 shrink-0" />
       <span>{{ labels.outOfMonitorsWarn }}</span>
     </p>
-    <p v-if="mixedDpiSpan" class="flex items-center gap-1 text-[11px] text-amber-600 dark:text-amber-400" data-testid="grid-region-mixed-dpi-warn">
+    <p
+      v-if="mixedDpiSpan"
+      class="flex items-center gap-1 text-[11px] text-amber-600 dark:text-amber-400"
+      data-testid="grid-region-mixed-dpi-warn"
+    >
       <AlertTriangle class="size-3 shrink-0" />
       <span>{{ labels.mixedDpiWarn }}</span>
     </p>
-    <p v-if="previewGrid.tooNarrow" class="flex items-center gap-1 text-[11px] text-amber-600 dark:text-amber-400" data-testid="browser-settings-grid-min-width-warn">
+    <p
+      v-if="previewGrid.tooNarrow"
+      class="flex items-center gap-1 text-[11px] text-amber-600 dark:text-amber-400"
+      data-testid="browser-settings-grid-min-width-warn"
+    >
       <AlertTriangle class="size-3 shrink-0" />
       <span>{{ labels.minWidthWarn(previewGrid.effectiveSlotW) }}</span>
     </p>

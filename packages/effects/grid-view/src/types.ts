@@ -49,7 +49,7 @@ export interface GridNotifyEvent {
 
 export interface GridViewClient {
   getMonitors: () => Promise<readonly DisplayMonitorInfo[]>;
-  getSettings: () => Promise<null | BrowsersSettings['grid']>;
+  getSettings: () => Promise<BrowsersSettings['grid'] | null>;
   tileWindows: (
     payload: TileBrowserWindowsRequest,
   ) => Promise<TileBrowserWindowsResponse>;
@@ -95,7 +95,11 @@ export interface GridViewLabels {
     tiled: number;
   }) => string;
   tileSkippedNoCdp: (count: number) => string;
-  tileSuccess: (params: { cols: number; rows: number; tiled: number }) => string;
+  tileSuccess: (params: {
+    cols: number;
+    rows: number;
+    tiled: number;
+  }) => string;
   triggerLabel: string;
 }
 

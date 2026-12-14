@@ -101,6 +101,36 @@ export type StartBrowserSessionRequest =
   components['schemas']['StartBrowserSessionRequest'];
 export type StartBrowserSessionResponse =
   components['schemas']['StartBrowserSessionResponse'];
+export type FocusBrowserResponse =
+  components['schemas']['FocusBrowserResponse'];
+export type BrowserTabItem = components['schemas']['BrowserTabItem'];
+export type BrowserTabsResponse = components['schemas']['BrowserTabsResponse'];
+export type BrowserTabActionRequest =
+  components['schemas']['BrowserTabActionRequest'];
+export type BrowserTabActionResponse =
+  components['schemas']['BrowserTabActionResponse'];
+export type BatchNavigateBrowsersRequest =
+  components['schemas']['BatchNavigateBrowsersRequest'];
+export type BatchNavigateItemResult =
+  components['schemas']['BatchNavigateItemResult'];
+export type BatchNavigateBrowsersResponse =
+  components['schemas']['BatchNavigateBrowsersResponse'];
+export type BrowserScreenshotResponse =
+  components['schemas']['BrowserScreenshotResponse'];
+export type ClearBrowserStorageRequest =
+  components['schemas']['ClearBrowserStorageRequest'];
+export type ClearBrowserStorageResponse =
+  components['schemas']['ClearBrowserStorageResponse'];
+export type EvaluateBrowserScriptRequest =
+  components['schemas']['EvaluateBrowserScriptRequest'];
+export type EvaluateBrowserScriptResponse =
+  components['schemas']['EvaluateBrowserScriptResponse'];
+export type BrowserSyncOptionsDto =
+  components['schemas']['BrowserSyncOptionsDto'];
+export type StartBrowserSyncRequest =
+  components['schemas']['StartBrowserSyncRequest'];
+export type BrowserSyncStatusResponse =
+  components['schemas']['BrowserSyncStatusResponse'];
 export type GridWorkArea = components['schemas']['GridWorkArea'];
 export type TileBrowserWindowsRequest =
   components['schemas']['TileBrowserWindowsRequest'];

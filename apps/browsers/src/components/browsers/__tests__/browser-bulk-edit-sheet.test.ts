@@ -2,15 +2,15 @@
 import type { BrowserProfileRecord } from '../../../api/browsers';
 import type { PoolProxyRecord } from '../../../api/proxies';
 
-import { createPinia, setActivePinia } from 'pinia';
 import { createApp, h, nextTick, reactive } from 'vue';
 
+import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import BrowserBulkEditSheet from '../browser-bulk-edit-sheet.vue';
 import {
-  BULK_KEEP_SENTINEL,
   buildBulkPatchPayload,
+  BULK_KEEP_SENTINEL,
   createInitialBulkDraft,
   evaluateBulkEditWarnings,
   hasBulkChanges,
@@ -149,6 +149,38 @@ describe('bulk-edit-schema pure registry and warning engine', () => {
         targets: [makeProfile(1)],
       }).map((w) => w.code),
     ).toContain('clear_all_tags');
+
+    const clearUrlsDraft = {
+      ...untouched,
+      startupUrlsMode: '__clear__',
+      startupUrlsRaw: 'https://google.com',
+    };
+    expect(hasBulkChanges(clearUrlsDraft)).toBe(true);
+    expect(buildBulkPatchPayload(clearUrlsDraft)).toEqual({
+      patch: {
+        startupUrls: [],
+      },
+      tagsMode: 'append',
+    });
+    expect(
+      evaluateBulkEditWarnings({
+        draft: clearUrlsDraft,
+        proxies: [],
+        targets: [makeProfile(1), makeProfile(2)],
+      }).map((w) => w.code),
+    ).toContain('clear_all_startup_urls');
+
+    const replaceUrlsDraft = {
+      ...untouched,
+      startupUrlsRaw: 'https://x.com, https://github.com',
+    };
+    expect(hasBulkChanges(replaceUrlsDraft)).toBe(true);
+    expect(buildBulkPatchPayload(replaceUrlsDraft)).toEqual({
+      patch: {
+        startupUrls: ['https://x.com', 'https://github.com'],
+      },
+      tagsMode: 'append',
+    });
   });
 
   it('produces non-blocking warnings for running sessions, proxy-locale mismatches, direct timezones, and webrtc leak', () => {
@@ -211,7 +243,10 @@ describe('browserBulkEditSheet UI flows', () => {
 
     mockFetch.mockImplementation(
       async (endpoint: string, init?: RequestInit) => {
-        if (endpoint === '/api/v1/browsers/batch/patch' && init?.method === 'POST') {
+        if (
+          endpoint === '/api/v1/browsers/batch/patch' &&
+          init?.method === 'POST'
+        ) {
           const parsed = JSON.parse(String(init.body));
           return {
             errors: [],
@@ -263,7 +298,9 @@ describe('browserBulkEditSheet UI flows', () => {
       document.querySelector('[data-testid="bulk-field-group"]'),
     ).toBeNull();
     expect(
-      document.querySelector('[data-testid="bulk-warn-running_restart_required"]'),
+      document.querySelector(
+        '[data-testid="bulk-warn-running_restart_required"]',
+      ),
     ).not.toBeNull();
 
     const submitBtn = document.querySelector<HTMLButtonElement>(

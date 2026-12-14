@@ -56,13 +56,13 @@ vi.mock('#/locales', () => ({
 
 vi.mock('@operon-core/shadcn-ui', () => ({
   Button: defineComponent({
-    name: 'Button',
+    name: 'MockButton',
     setup(_, { slots }) {
       return () => h('button', slots.default?.());
     },
   }),
   Skeleton: defineComponent({
-    name: 'Skeleton',
+    name: 'MockSkeleton',
     setup() {
       return () => h('div', { 'data-testid': 'skeleton' });
     },

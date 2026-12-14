@@ -16,7 +16,9 @@ const {
   subscribeMock,
 } = vi.hoisted(() => ({
   clearProcessesMock: vi.fn(),
-  daemonStatusRef: { value: 'unreachable' as 'checking' | 'healthy' | 'unreachable' },
+  daemonStatusRef: {
+    value: 'unreachable' as 'checking' | 'healthy' | 'unreachable',
+  },
   killAllSessionsMock: vi.fn(),
   listProcessesMock: vi.fn(async () => []),
   metricsMock: vi.fn(async () => ({ activeRunners: 0 })),

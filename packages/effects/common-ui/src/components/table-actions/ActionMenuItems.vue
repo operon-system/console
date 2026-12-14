@@ -58,7 +58,9 @@ const currentSubmenu = computed(() =>
 );
 
 const activeGroups = computed(() =>
-  currentSubmenu.value ? resolveChildGroups(currentSubmenu.value) : props.groups,
+  currentSubmenu.value
+    ? resolveChildGroups(currentSubmenu.value)
+    : props.groups,
 );
 
 const effectiveShowIcons = computed(() =>
@@ -100,10 +102,7 @@ function handleSelect(item: TableRowActionItem) {
 </script>
 
 <template>
-  <div
-    v-if="currentSubmenu"
-    class="border-border mb-1 border-b px-1 py-0.5"
-  >
+  <div v-if="currentSubmenu" class="border-border mb-1 border-b px-1 py-0.5">
     <button
       :aria-label="currentSubmenu.label"
       class="hover:bg-accent hover:text-accent-foreground flex w-full items-center gap-1.5 rounded-sm px-1.5 py-1 text-xs font-medium transition-colors"

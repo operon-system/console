@@ -38,12 +38,20 @@ export function readFallbackScreenMonitor(): DisplayMonitorInfo {
   };
   const availW = Math.max(320, Math.round(scr.availWidth || 1920));
   const availH = Math.max(240, Math.round(scr.availHeight || 1080));
-  const availX = Number.isFinite(scr.availLeft) ? Math.round(Number(scr.availLeft)) : 0;
-  const availY = Number.isFinite(scr.availTop) ? Math.round(Number(scr.availTop)) : 0;
+  const availX = Number.isFinite(scr.availLeft)
+    ? Math.round(Number(scr.availLeft))
+    : 0;
+  const availY = Number.isFinite(scr.availTop)
+    ? Math.round(Number(scr.availTop))
+    : 0;
   const fullW = Math.max(availW, Math.round(scr.width || availW));
   const fullH = Math.max(availH, Math.round(scr.height || availH));
-  const outerX = Number.isFinite(scr.left) ? Math.round(Number(scr.left)) : availX;
-  const outerY = Number.isFinite(scr.top) ? Math.round(Number(scr.top)) : Math.min(0, availY);
+  const outerX = Number.isFinite(scr.left)
+    ? Math.round(Number(scr.left))
+    : availX;
+  const outerY = Number.isFinite(scr.top)
+    ? Math.round(Number(scr.top))
+    : Math.min(0, availY);
   const scaleFactor = Number.isFinite(window.devicePixelRatio)
     ? Math.max(1, Number(window.devicePixelRatio.toFixed(2)))
     : 1;
@@ -179,8 +187,20 @@ export function computeMonitorSnapAxes(
   const ys: number[] = [];
   for (const m of monitors) {
     const { workArea: wa, bounds: b } = m;
-    xs.push(wa.x, wa.x + Math.floor(wa.width / 2), wa.x + wa.width, b.x, b.x + b.width);
-    ys.push(wa.y, wa.y + Math.floor(wa.height / 2), wa.y + wa.height, b.y, b.y + b.height);
+    xs.push(
+      wa.x,
+      wa.x + Math.floor(wa.width / 2),
+      wa.x + wa.width,
+      b.x,
+      b.x + b.width,
+    );
+    ys.push(
+      wa.y,
+      wa.y + Math.floor(wa.height / 2),
+      wa.y + wa.height,
+      b.y,
+      b.y + b.height,
+    );
   }
   return { snapX: uniq(xs), snapY: uniq(ys) };
 }
@@ -254,11 +274,15 @@ export function clampAndNormalizeRegion(
 
 function resolveSpanningWorkBand(
   touched: readonly DisplayMonitorInfo[],
-): PixelRect | null {
+): null | PixelRect {
   const minX = Math.min(...touched.map((m) => m.workArea.x));
-  const maxRight = Math.max(...touched.map((m) => m.workArea.x + m.workArea.width));
+  const maxRight = Math.max(
+    ...touched.map((m) => m.workArea.x + m.workArea.width),
+  );
   const sharedTop = Math.max(...touched.map((m) => m.workArea.y));
-  const sharedBottom = Math.min(...touched.map((m) => m.workArea.y + m.workArea.height));
+  const sharedBottom = Math.min(
+    ...touched.map((m) => m.workArea.y + m.workArea.height),
+  );
   if (sharedBottom > sharedTop && maxRight > minX) {
     return {
       height: sharedBottom - sharedTop,
@@ -375,7 +399,9 @@ export function doesRegionSpanMixedDpi(
   region: RegionBounds,
 ): boolean {
   const rect = regionToRect(region);
-  const touched = monitors.filter((m) => intersectionArea(rect, m.bounds) > 100);
+  const touched = monitors.filter(
+    (m) => intersectionArea(rect, m.bounds) > 100,
+  );
   if (touched.length <= 1) return false;
   return uniq(touched.map((m) => m.scaleFactor.toFixed(2))).length > 1;
 }

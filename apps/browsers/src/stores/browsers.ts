@@ -1,14 +1,19 @@
 import type {
   BatchCreateBrowsersInput,
+  BatchNavigateBrowsersRequest,
   BatchPatchBrowsersInput,
   BrowserPresetItem,
   BrowserProfileRecord,
+  BrowserSyncStatus,
+  BrowserTabActionRequest,
+  ClearBrowserStorageRequest,
   CloneBrowserInput,
   CreateBrowserInput,
   ImportBundleInput,
   ImportCookiesInput,
   PatchBrowserPatch,
   ProbeProxyResult,
+  StartBrowserSyncInput,
   StartSessionInput,
 } from '../api/browsers';
 
@@ -47,6 +52,20 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
   const mutatingIds = ref<string[]>([]);
   const queuedIds = ref<string[]>([]);
   const killingAll = ref(false);
+  const syncState = ref<BrowserSyncStatus>({
+    active: false,
+    masterId: null,
+    multiTabWarning: null,
+    options: {
+      mirrorKeyboard: true,
+      mirrorMouse: true,
+      mirrorNavigation: false,
+      mirrorScroll: true,
+    },
+    slaveIds: [],
+    startedAt: null,
+    tabMode: 'single_tab',
+  });
 
   let refreshTimer: null | ReturnType<typeof setTimeout> = null;
 
@@ -563,6 +582,67 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     return api.tileWindows(overrides);
   }
 
+  function focusProfile(id: string) {
+    return api.focus(id);
+  }
+
+  function listProfileTabs(id: string) {
+    return api.listTabs(id);
+  }
+
+  function operateProfileTab(id: string, body: BrowserTabActionRequest) {
+    return api.operateTab(id, body);
+  }
+
+  function activateProfileTab(id: string, targetId: string) {
+    return api.activateTab(id, targetId);
+  }
+
+  function closeProfileTab(id: string, targetId: string) {
+    return api.closeTab(id, targetId);
+  }
+
+  function batchNavigateProfiles(body: BatchNavigateBrowsersRequest) {
+    return api.batchNavigate(body);
+  }
+
+  function captureProfileScreenshot(
+    id: string,
+    query?: {
+      format?: 'jpeg' | 'png';
+      fullPage?: boolean;
+      quality?: number;
+      targetId?: string;
+    },
+  ) {
+    return api.captureScreenshot(id, query);
+  }
+
+  function clearProfileStorage(
+    id: string,
+    body: ClearBrowserStorageRequest = {},
+  ) {
+    return api.clearStorage(id, body);
+  }
+
+  async function fetchSyncStatus() {
+    const res = await api.getSyncStatus();
+    syncState.value = res;
+    return res;
+  }
+
+  async function startSync(body: StartBrowserSyncInput) {
+    const res = await api.startSync(body);
+    syncState.value = res;
+    return res;
+  }
+
+  async function stopSync() {
+    const res = await api.stopSync();
+    syncState.value = res;
+    return res;
+  }
+
   function getLaunchDriverProgress(profile: BrowserProfileRecord) {
     if (profile.isRunning || !isMutating(profile.id)) return null;
     const targetVer = driversStore.resolveTargetDownloadVersion(
@@ -811,6 +891,18 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
       scheduleSilentRefresh();
     } else if (data?.type === 'proxy_changed') {
       scheduleSilentRefresh();
+    } else if (data?.type === 'browser_sync_updated') {
+      syncState.value = {
+        ...syncState.value,
+        active: Boolean(data.active),
+        masterId: typeof data.masterId === 'string' ? data.masterId : null,
+        multiTabWarning:
+          typeof data.multiTabWarning === 'string'
+            ? data.multiTabWarning
+            : null,
+        slaveIds: Array.isArray(data.slaveIds) ? data.slaveIds.map(String) : [],
+        tabMode: typeof data.tabMode === 'string' ? data.tabMode : 'single_tab',
+      };
     }
   });
 
@@ -834,16 +926,21 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
 
   return {
     activeWorkspaceId,
+    activateProfileTab,
     autoDetect: () => autoDetectMutation.mutateAsync(),
     batchLaunchSelected,
+    batchNavigateProfiles,
     batchPatchProfiles: (input: BatchPatchBrowsersInput) =>
       batchPatchMutation.mutateAsync(input),
     batchRemoveSelected,
     batchStopSelected,
     cancelLaunchQueue,
+    captureProfileScreenshot,
     clearPendingRefresh,
+    clearProfileStorage,
     cloneProfile: (id: string, input: CloneBrowserInput = {}) =>
       cloneMutation.mutateAsync({ id, input }),
+    closeProfileTab,
     createProfile: (input: CreateBrowserInput) =>
       createMutation.mutateAsync(input),
     createProfilesBatch,
@@ -854,6 +951,8 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     exportCookies,
     fetchBrowsers,
     fetchPresets,
+    fetchSyncStatus,
+    focusProfile,
     getLaunchDriverProgress,
     hasResolved,
     importBundle,
@@ -869,6 +968,7 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     killingAll,
     launchProfile: (id: string, opts: StartSessionInput = {}) =>
       launchMutation.mutateAsync({ id, opts }),
+    listProfileTabs,
     loading,
     makeDefaultProfile: async (id: string) => {
       await defaultMutation.mutateAsync(id);
@@ -876,6 +976,7 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     moveProfileToWorkspace: (id: string, targetWorkspaceId: string) =>
       moveMutation.mutateAsync({ id, targetWorkspaceId }),
     mutatingIds,
+    operateProfileTab,
     patchProfile: (id: string, patch: PatchBrowserPatch) =>
       patchMutation.mutateAsync({ id, patch }),
     patchRunningStateFromSse,
@@ -885,9 +986,12 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     removeProfile: (id: string, force = false, permanent = false) =>
       removeMutation.mutateAsync({ force, id, permanent }),
     scopeMode,
+    startSync,
     stats,
     stopProfile: (id: string, force = false) =>
       stopMutation.mutateAsync({ force, id }),
+    stopSync,
+    syncState,
     tileRunningWindows,
     unbindProfile: (id: string) => unbindMutation.mutateAsync(id),
     updateExtensions: (id: string, extensions: string[]) =>

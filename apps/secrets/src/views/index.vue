@@ -199,7 +199,9 @@ async function handleBulkDelete(targets: SecretRow[]) {
   await confirm({
     beforeClose: async ({ isConfirm }) => {
       if (!isConfirm) return true;
-      await Promise.allSettled(targets.map((row) => store.deleteSecret(row.name)));
+      await Promise.allSettled(
+        targets.map((row) => store.deleteSecret(row.name)),
+      );
       await clearSelection();
       pushToast('success', `${$t('common.delete')} (${targets.length})`);
       return true;
@@ -220,7 +222,10 @@ onMounted(() => {
 <template>
   <Page content-class="flex min-h-0 flex-1 flex-col gap-3.5">
     <template #header-left>
-      <Badge variant="outline" class="border-border text-muted-foreground gap-1">
+      <Badge
+        variant="outline"
+        class="border-border text-muted-foreground gap-1"
+      >
         <ShieldCheck class="text-success size-3.5" />
         <span>AES-256-GCM</span>
       </Badge>

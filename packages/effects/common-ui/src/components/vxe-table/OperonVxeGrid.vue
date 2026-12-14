@@ -7,7 +7,15 @@ import type { VxeGridInstance, VxeGridProps, VxeTableDefines } from 'vxe-table';
 
 import type { TableRowActionGroup } from '../table-actions';
 
-import { computed, nextTick, ref, useSlots, watch } from 'vue';
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  useSlots,
+  watch,
+} from 'vue';
 
 import { VxeGrid } from 'vxe-table';
 
@@ -15,8 +23,8 @@ import { useDelayedLoading } from '../../composables';
 import OperonVxeCheckboxHeader from './OperonVxeCheckboxHeader.vue';
 import OperonVxeContextMenu from './OperonVxeContextMenu.vue';
 import OperonVxeTableSkeleton from './OperonVxeTableSkeleton.vue';
-import { resolveVxeCheckboxHeaderBinding } from './use-vxe-checkbox-header';
 import { useVxeCellSelection } from './use-vxe-cell-selection';
+import { resolveVxeCheckboxHeaderBinding } from './use-vxe-checkbox-header';
 import { resolveVxeContextMenuBinding } from './use-vxe-context-menu';
 
 defineOptions({ name: 'OperonVxeGrid' });
@@ -61,6 +69,33 @@ const emit = defineEmits<{
 const slots = useSlots();
 const gridRef = ref<null | VxeGridInstance<TData>>(null);
 const gridWrapperRef = ref<HTMLElement | null>(null);
+const headerOffsetPx = ref(37);
+let headerResizeObserver: null | ResizeObserver = null;
+
+function syncHeaderOffset() {
+  const headerEl = gridWrapperRef.value?.querySelector<HTMLElement>(
+    '.vxe-table--header-wrapper',
+  );
+  if (headerEl && headerEl.offsetHeight > 0) {
+    headerOffsetPx.value = headerEl.offsetHeight;
+  }
+}
+
+onMounted(() => {
+  syncHeaderOffset();
+  const headerEl = gridWrapperRef.value?.querySelector<HTMLElement>(
+    '.vxe-table--header-wrapper',
+  );
+  if (headerEl && typeof ResizeObserver !== 'undefined') {
+    headerResizeObserver = new ResizeObserver(syncHeaderOffset);
+    headerResizeObserver.observe(headerEl);
+  }
+});
+
+onBeforeUnmount(() => {
+  headerResizeObserver?.disconnect();
+  headerResizeObserver = null;
+});
 
 const {
   clearSelectedCell,
@@ -155,11 +190,30 @@ const effectiveGridOptions = computed<VxeGridProps<TData>>(() => {
   // Keep refreshes silent (no overlay) unless the caller provides a custom #loading slot,
   // and blank VxeGrid's fallback text when our single #empty / skeleton overlay is active.
   const suppressLoading = Boolean(props.options.loading && !slots.loading);
-  const suppressEmptyText = !hasRows.value && (showInitialArea.value || Boolean(slots.empty));
+  const suppressEmptyText =
+    !hasRows.value && (showInitialArea.value || Boolean(slots.empty));
+  const baseCols = props.options.columns;
+  const normalizedColumns = baseCols?.some(
+    (col) => col.type === 'checkbox' && (!col.align || !col.headerAlign),
+  )
+    ? baseCols.map((col) =>
+        col.type === 'checkbox'
+          ? {
+              ...col,
+              align: col.align ?? 'center',
+              headerAlign: col.headerAlign ?? 'center',
+            }
+          : col,
+      )
+    : undefined;
   const nextOptions: VxeGridProps<TData> =
-    suppressLoading || suppressEmptyText || props.cellSelectable
+    suppressLoading ||
+    suppressEmptyText ||
+    props.cellSelectable ||
+    normalizedColumns
       ? {
           ...props.options,
+          ...(normalizedColumns ? { columns: normalizedColumns } : {}),
           ...(props.cellSelectable
             ? { cellClassName: resolveCellClassName }
             : {}),
@@ -167,7 +221,9 @@ const effectiveGridOptions = computed<VxeGridProps<TData>>(() => {
           ...(suppressEmptyText ? { emptyText: '' } : {}),
         }
       : props.options;
-  if (!props.resolveContextMenu || nextOptions.menuConfig) {
+  const shouldAutoEnableMenu =
+    Boolean(props.resolveContextMenu) || props.cellSelectable;
+  if (!shouldAutoEnableMenu || nextOptions.menuConfig) {
     return nextOptions;
   }
   return {
@@ -205,7 +261,15 @@ function handleKeydownEnd(
 
 function handleCellMenu(params: VxeTableDefines.CellMenuEventParams<TData>) {
   emit('cellMenu', params);
-  if (contextMenuResolver.value) {
+  if (props.cellSelectable) {
+    selectCellFromEvent(
+      params as unknown as VxeTableDefines.CellClickEventParams<TData>,
+    );
+  }
+  if (
+    contextMenuResolver.value ||
+    (props.cellSelectable && props.options.menuConfig?.enabled !== false)
+  ) {
     void contextMenuRef.value?.openAtCell(params);
   }
 }
@@ -294,8 +358,14 @@ defineExpose({
         @keydown="handleWrapperKeydown"
       >
         <OperonVxeContextMenu
-          v-if="contextMenuResolver || headerContextMenuResolver"
+          v-if="
+            contextMenuResolver ||
+            headerContextMenuResolver ||
+            (props.cellSelectable &&
+              props.options.menuConfig?.enabled !== false)
+          "
           ref="contextMenuRef"
+          :cell-copy-enabled="props.cellSelectable"
           :resolve-actions="contextMenuResolver"
           :resolve-header-actions="headerContextMenuResolver"
           :resolve-header-label="contextMenuHeaderResolver"
@@ -356,7 +426,8 @@ defineExpose({
 
         <div
           v-if="showInitialArea"
-          class="bg-card absolute inset-x-0 top-[37px] bottom-0 z-10 flex flex-col overflow-hidden"
+          :style="{ top: `${headerOffsetPx}px` }"
+          class="bg-card absolute inset-x-0 bottom-0 z-10 flex flex-col overflow-hidden"
           data-testid="vxe-grid-initial-loading"
         >
           <slot
@@ -373,7 +444,8 @@ defineExpose({
         </div>
         <div
           v-else-if="!hasRows && slots.empty"
-          class="bg-card absolute inset-x-0 top-[37px] bottom-0 z-10 flex flex-col items-center justify-center overflow-hidden"
+          :style="{ top: `${headerOffsetPx}px` }"
+          class="bg-card absolute inset-x-0 bottom-0 z-10 flex flex-col items-center justify-center overflow-hidden"
           data-testid="vxe-grid-empty"
         >
           <slot name="empty"></slot>

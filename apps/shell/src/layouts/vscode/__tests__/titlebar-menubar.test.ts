@@ -192,7 +192,9 @@ describe('titlebar-menubar workspace menu', () => {
     await nextTick();
 
     expect(document.body.textContent).not.toContain('page.app.menu_appearance');
-    expect(document.body.textContent).toContain('page.app.menu_primary_sidebar');
+    expect(document.body.textContent).toContain(
+      'page.app.menu_primary_sidebar',
+    );
     expect(document.body.textContent).toContain('page.app.menu_panel');
     expect(document.body.textContent).toContain('page.app.menu_terminal');
     expect(document.body.textContent).toContain('preferences.theme.dark');

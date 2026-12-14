@@ -1,11 +1,7 @@
 <script lang="ts" setup>
 import { computed, ref, watch } from 'vue';
 
-import {
-  EmptyState,
-  useAsyncAction,
-  useClipboard,
-} from '@operon/common-ui';
+import { EmptyState, useAsyncAction, useClipboard } from '@operon/common-ui';
 
 import {
   Badge,
@@ -74,13 +70,16 @@ function copyText(key: string, value?: null | string) {
 
 async function handleClearActivity() {
   if (!props.profileId) return;
-  await executeClearActivity(() => store.clearBrowserActivity(props.profileId), {
-    errorFallback: $t('browsers.browser_action_failed'),
-    tracking: {
-      action: 'clearBrowserActivity',
-      view: 'BrowserProfileActivityTab',
+  await executeClearActivity(
+    () => store.clearBrowserActivity(props.profileId),
+    {
+      errorFallback: $t('browsers.browser_action_failed'),
+      tracking: {
+        action: 'clearBrowserActivity',
+        view: 'BrowserProfileActivityTab',
+      },
     },
-  });
+  );
 }
 
 function handleActivityFilterChange(value: unknown) {
@@ -162,7 +161,10 @@ function eventBadgeVariant(eventType: string) {
                 :disabled="store.activityLoading"
                 @click="store.fetchBrowserActivity(profileId)"
               >
-                <Spinner v-if="store.activityLoading" data-icon="inline-start" />
+                <Spinner
+                  v-if="store.activityLoading"
+                  data-icon="inline-start"
+                />
                 <RefreshCw v-else data-icon="inline-start" />
                 <span>{{ $t('common.refresh') }}</span>
               </Button>
@@ -216,7 +218,10 @@ function eventBadgeVariant(eventType: string) {
                 class="border-border bg-background text-muted-foreground absolute top-0.5 -left-[29px] flex size-4 items-center justify-center rounded-full border"
                 aria-hidden="true"
               >
-                <component :is="eventTypeIcon(item.eventType)" class="size-2.5" />
+                <component
+                  :is="eventTypeIcon(item.eventType)"
+                  class="size-2.5"
+                />
               </span>
 
               <div class="flex items-center justify-between gap-2">
@@ -240,7 +245,9 @@ function eventBadgeVariant(eventType: string) {
                     }}
                   </Badge>
                 </div>
-                <span class="text-muted-foreground shrink-0 text-xs tabular-nums">
+                <span
+                  class="text-muted-foreground shrink-0 text-xs tabular-nums"
+                >
                   {{ formatBrowserTimestamp(item.createdAt) }}
                 </span>
               </div>
@@ -271,7 +278,10 @@ function eventBadgeVariant(eventType: string) {
                   :title="$t('common.copy')"
                   @click="copyText(`act-${item.id}`, item.url)"
                 >
-                  <Check v-if="isCopied(`act-${item.id}`)" class="text-success" />
+                  <Check
+                    v-if="isCopied(`act-${item.id}`)"
+                    class="text-success"
+                  />
                   <Copy v-else />
                 </Button>
               </div>

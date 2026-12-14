@@ -1,5 +1,8 @@
 import type { UIMessage } from '@tanstack/ai';
-import type { ChatClientPersistence, ChatPersistedState } from '@tanstack/ai-client';
+import type {
+  ChatClientPersistence,
+  ChatPersistedState,
+} from '@tanstack/ai-client';
 
 import type {
   AttachmentDraft,
@@ -349,10 +352,7 @@ export function useOperonSession(params: {
       params.modelName,
       params.provider,
     ),
-    persistence: createSqliteChatPersistence(
-      client,
-      () => params.threadTitle,
-    ),
+    persistence: createSqliteChatPersistence(client, () => params.threadTitle),
     threadId: params.threadId,
     tools: [...tools],
   });

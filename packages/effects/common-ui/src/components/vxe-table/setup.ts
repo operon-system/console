@@ -47,6 +47,9 @@ export function setupOperonVxeTable(
         },
         footerAlign: 'left',
         headerAlign: 'left',
+        headerCellConfig: {
+          height: 36,
+        },
         rowConfig: {
           isHover: true,
         },

@@ -193,8 +193,7 @@ describe('@operon/secrets store and vxe-table view', () => {
         h(SecretFormSheet, {
           open: true,
           targetName: 'API_TOKEN',
-          onSaved: (name: string, msg: string) =>
-            savedEvents.push([name, msg]),
+          onSaved: (name: string, msg: string) => savedEvents.push([name, msg]),
         }),
     });
     formApp.use(createPinia());

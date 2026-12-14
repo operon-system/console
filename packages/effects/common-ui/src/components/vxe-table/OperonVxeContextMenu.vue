@@ -5,9 +5,11 @@
 >
 import type { VxeTableDefines } from 'vxe-table';
 
-import type { TableRowActionGroup } from '../table-actions';
+import type { TableRowActionGroup, TableRowActionItem } from '../table-actions';
 
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue';
+
+import { $t } from '@operon/locales';
 
 import {
   DropdownMenu,
@@ -17,20 +19,36 @@ import {
   DropdownMenuTrigger,
 } from '@operon-core/shadcn-ui';
 
+import { Copy } from '@lucide/vue';
+
+import { useClipboard } from '../../composables';
 import { ActionMenuItems, filterVisibleActionGroups } from '../table-actions';
+import { isSelectableColumn, readVxeCellText } from './use-vxe-cell-selection';
 
 defineOptions({ name: 'OperonVxeContextMenu' });
 
-const props = defineProps<{
-  resolveActions?: (row: TData) => TableRowActionGroup[];
-  resolveHeaderActions?: (
-    column: VxeTableDefines.ColumnInfo<TData>,
-  ) => TableRowActionGroup[];
-  resolveHeaderLabel?: (row: TData) => string | undefined;
-  resolveHeaderTitle?: (
-    column: VxeTableDefines.ColumnInfo<TData>,
-  ) => string | undefined;
-}>();
+const props = withDefaults(
+  defineProps<{
+    cellCopyEnabled?: boolean;
+    resolveActions?: (row: TData) => TableRowActionGroup[];
+    resolveHeaderActions?: (
+      column: VxeTableDefines.ColumnInfo<TData>,
+    ) => TableRowActionGroup[];
+    resolveHeaderLabel?: (row: TData) => string | undefined;
+    resolveHeaderTitle?: (
+      column: VxeTableDefines.ColumnInfo<TData>,
+    ) => string | undefined;
+  }>(),
+  {
+    cellCopyEnabled: true,
+    resolveActions: undefined,
+    resolveHeaderActions: undefined,
+    resolveHeaderLabel: undefined,
+    resolveHeaderTitle: undefined,
+  },
+);
+
+const { copyToClipboard } = useClipboard();
 
 const canTeleportAnchor = typeof document !== 'undefined';
 
@@ -124,8 +142,7 @@ onBeforeUnmount(() => {
 function isEditableTarget(target: EventTarget | null | undefined): boolean {
   const el = target as HTMLElement | null | undefined;
   return Boolean(
-    el &&
-      (['INPUT', 'TEXTAREA'].includes(el.tagName) || el.isContentEditable),
+    el && (['INPUT', 'TEXTAREA'].includes(el.tagName) || el.isContentEditable),
   );
 }
 
@@ -181,12 +198,66 @@ async function openMenu(params: {
   }
 }
 
+function mergeCopyCellGroup(
+  groups: TableRowActionGroup[],
+  copyCellItem: TableRowActionItem,
+): TableRowActionGroup[] {
+  const toolsIdx = groups.findIndex((g) => g.id === 'tools');
+  if (toolsIdx >= 0) {
+    return groups.map((group, idx) =>
+      idx === toolsIdx
+        ? { ...group, items: [copyCellItem, ...group.items] }
+        : group,
+    );
+  }
+  const next = [...groups];
+  const dangerIdx = next.findIndex((g) => g.id === 'danger');
+  const cellGroup: TableRowActionGroup = {
+    id: 'cell-clipboard',
+    items: [copyCellItem],
+  };
+  if (dangerIdx >= 0) {
+    next.splice(dangerIdx, 0, cellGroup);
+  } else {
+    next.push(cellGroup);
+  }
+  return next;
+}
+
 async function openAtCell(params: VxeTableDefines.CellMenuEventParams<TData>) {
-  if (!props.resolveActions || params.type !== 'body' || !params.row) return;
+  if (params.type !== 'body' || !params.row) return;
+  const baseGroups = props.resolveActions
+    ? props.resolveActions(params.row)
+    : [];
+  const cellEl = params.cell as HTMLElement | undefined;
+  let groups = baseGroups;
+  if (props.cellCopyEnabled && isSelectableColumn(params.column)) {
+    const cellText = readVxeCellText({
+      cellEl,
+      column: params.column,
+      row: params.row,
+    });
+    const colTitle =
+      (params.column?.title ? String(params.column.title).trim() : '') ||
+      $t('common.content');
+    const copyCellItem: TableRowActionItem = {
+      disabled: !cellText,
+      icon: Copy,
+      id: 'copy-cell',
+      label: $t('common.table.copyCell'),
+      onSelect: () => {
+        if (cellText) {
+          void copyToClipboard(cellText, colTitle);
+        }
+      },
+    };
+    groups = mergeCopyCellGroup(baseGroups, copyCellItem);
+  }
+  if (groups.length === 0) return;
   await openMenu({
-    cell: params.cell as HTMLElement | undefined,
+    cell: cellEl,
     event: params.$event,
-    groups: props.resolveActions(params.row),
+    groups,
     headerLabel: props.resolveHeaderLabel?.(params.row),
   });
 }

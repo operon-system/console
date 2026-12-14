@@ -87,7 +87,7 @@ vi.mock('@operon/kernel', () => ({
   }),
 }));
 
-describe('WorkbenchPanel', () => {
+describe('workbenchPanel', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockProcesses.value = [];
@@ -125,7 +125,9 @@ describe('WorkbenchPanel', () => {
     expect(
       host.querySelector('[data-testid="panel-tab-output"]'),
     ).not.toBeNull();
-    expect(host.querySelector('[data-testid="panel-tab-tasks"]')).not.toBeNull();
+    expect(
+      host.querySelector('[data-testid="panel-tab-tasks"]'),
+    ).not.toBeNull();
     expect(
       host.querySelector('[data-testid="panel-tab-services"]'),
     ).not.toBeNull();
@@ -136,7 +138,9 @@ describe('WorkbenchPanel', () => {
     // Switch to services tab -> renders Services tab with daemon offline detail cleanly
     captured.setActivePanelTab('services');
     await nextTick();
-    const servicesTab = host.querySelector('[data-testid="panel-services-tab"]');
+    const servicesTab = host.querySelector(
+      '[data-testid="panel-services-tab"]',
+    );
     expect(servicesTab).not.toBeNull();
     expect(servicesTab?.textContent).toContain('127.0.0.1:8765');
     expect(servicesTab?.textContent).toContain('opn daemon start');
@@ -144,13 +148,17 @@ describe('WorkbenchPanel', () => {
     // Switch to tasks tab -> triggers refresh cleanly
     captured.setActivePanelTab('tasks');
     await nextTick();
-    expect(host.querySelector('[data-testid="panel-tasks-tab"]')).not.toBeNull();
+    expect(
+      host.querySelector('[data-testid="panel-tasks-tab"]'),
+    ).not.toBeNull();
     expect(mockRefresh).toHaveBeenCalledWith(true);
 
     // Switch to output tab
     captured.setActivePanelTab('output');
     await nextTick();
-    expect(host.querySelector('[data-testid="panel-output-tab"]')).not.toBeNull();
+    expect(
+      host.querySelector('[data-testid="panel-output-tab"]'),
+    ).not.toBeNull();
 
     // Maximize & close buttons update workbench state
     host

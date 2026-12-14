@@ -709,6 +709,48 @@
         }
       }
     },
+    "/api/v1/browsers/batch/patch": {
+      "post": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Batch partially update multiple browser profiles",
+        "description": "Applies a validated partial patch to multiple profiles inside one SQLite write transaction while preserving omitted fields.",
+        "operationId": "batch_patch_browsers",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchPatchBrowsersRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Batch patch summary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchPatchBrowsersResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid batch size or patch fields",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/browsers/drivers": {
       "get": {
         "tags": [
@@ -996,6 +1038,37 @@
         }
       }
     },
+    "/api/v1/browsers/import-zip": {
+      "post": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Import a portable profile ZIP and re-encrypt cookies via local Chromium CDP",
+        "operationId": "import_browser_bundle",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportBundleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Imported portable browser profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportBundleResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/browsers/presets": {
       "get": {
         "tags": [
@@ -1068,7 +1141,7 @@
           "Browsers"
         ],
         "summary": "Terminate all running browser processes",
-        "description": "Forcefully shuts down all managed browser processes, child workers, and zombie processes across all profiles.",
+        "description": "Gracefully closes managed browser sessions so cookies/storage flush cleanly, archives their directories, and sweeps any remaining zombie processes.",
         "operationId": "kill_all_browsers",
         "responses": {
           "200": {
@@ -1809,6 +1882,50 @@
         }
       }
     },
+    "/api/v1/browsers/{id}/export-zip": {
+      "get": {
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Export portable profile bundle (.zip) with manifest, storage, and CDP plaintext cookies",
+        "operationId": "export_browser_bundle",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Browser profile ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "includeProxy",
+            "in": "query",
+            "description": "Include unsealed proxy credentials in bundle manifest (default false)",
+            "required": false,
+            "schema": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Portable profile ZIP encoded in response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportBundleResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/browsers/{id}/extensions": {
       "put": {
         "tags": [
@@ -1938,7 +2055,7 @@
         "tags": [
           "Browsers"
         ],
-        "summary": "Launch profile directly to a stealth/fingerprint verification page",
+        "summary": "Run 100% offline CDP stealth and fingerprint consistency audit on a profile",
         "operationId": "inspect_browser_stealth",
         "parameters": [
           {
@@ -1963,11 +2080,11 @@
         },
         "responses": {
           "200": {
-            "description": "Stealth inspection launched",
+            "description": "Offline CDP stealth audit completed",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StartBrowserSessionResponse"
+                  "$ref": "#/components/schemas/StealthAuditResponse"
                 }
               }
             }
@@ -2132,6 +2249,16 @@
           },
           "400": {
             "description": "Invalid browser ID or configuration error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Browser profile not found",
             "content": {
               "application/json": {
                 "schema": {
@@ -4797,6 +4924,63 @@
           }
         }
       },
+      "BatchPatchBrowsersRequest": {
+        "type": "object",
+        "required": [
+          "ids",
+          "patch"
+        ],
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "patch": {
+            "$ref": "#/components/schemas/PatchBrowserRequest"
+          },
+          "tagsMode": {
+            "$ref": "#/components/schemas/BatchTagsMode"
+          }
+        }
+      },
+      "BatchPatchBrowsersResponse": {
+        "type": "object",
+        "required": [
+          "updated",
+          "skipped",
+          "errors"
+        ],
+        "properties": {
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BatchDeleteFailure"
+            }
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BatchDeleteFailure"
+            }
+          },
+          "updated": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BrowserResponse"
+            }
+          }
+        }
+      },
+      "BatchTagsMode": {
+        "type": "string",
+        "enum": [
+          "replace",
+          "append",
+          "remove"
+        ]
+      },
       "BrowserActivityListResponse": {
         "type": "object",
         "required": [
@@ -5028,6 +5212,13 @@
             ],
             "description": "Logical group/folder name"
           },
+          "hasCookiesDb": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "True if a Chromium Cookies SQLite file (or non-empty archive) exists on disk"
+          },
           "id": {
             "type": "string",
             "description": "Unique browser profile identifier"
@@ -5104,6 +5295,13 @@
             },
             "description": "Initial URLs opened on profile launch"
           },
+          "storageMode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "On-disk persistence mode (`dir`, `zip`, or `missing`)"
+          },
           "tabCount": {
             "type": [
               "integer",
@@ -5136,6 +5334,13 @@
               "null"
             ],
             "description": "Custom User-Agent header string"
+          },
+          "userDataDir": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Local Chromium `--user-data-dir` path for this profile"
           },
           "workspaceId": {
             "type": "string",
@@ -5200,7 +5405,7 @@
                 "scaleFactor": 1.0
               },
               "display": {
-                "margin": 8,
+                "margin": 0,
                 "monitorIndex": 0,
                 "offsetX": 0,
                 "offsetY": 0,
@@ -5252,7 +5457,7 @@
               "disableDevShmUsage": true,
               "disableGpu": false,
               "diskCacheSizeMb": 0,
-              "muteAudio": true
+              "muteAudio": false
             }
           },
           "resources": {
@@ -5327,7 +5532,7 @@
             "disableDevShmUsage": true,
             "disableGpu": false,
             "diskCacheSizeMb": 0,
-            "muteAudio": true
+            "muteAudio": false
           },
           "resources": {
             "cpuThreads": 0,
@@ -6305,7 +6510,7 @@
           "margin": {
             "type": "integer",
             "format": "int32",
-            "default": 8,
+            "default": 0,
             "minimum": 0
           },
           "monitorIndex": {
@@ -6602,6 +6807,39 @@
           }
         }
       },
+      "ExportBundleResponse": {
+        "type": "object",
+        "required": [
+          "filename",
+          "sha256",
+          "sizeBytes",
+          "cookieCount",
+          "storageIncluded",
+          "zipBase64"
+        ],
+        "properties": {
+          "cookieCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "filename": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "storageIncluded": {
+            "type": "boolean"
+          },
+          "zipBase64": {
+            "type": "string"
+          }
+        }
+      },
       "ExportCookiesResponse": {
         "type": "object",
         "required": [
@@ -6809,7 +7047,7 @@
               }
             ],
             "default": {
-              "margin": 8,
+              "margin": 0,
               "monitorIndex": 0,
               "offsetX": 0,
               "offsetY": 0,
@@ -6901,6 +7139,62 @@
           "message": "Daemon is running",
           "status": "ok",
           "version": "1.0.0"
+        }
+      },
+      "ImportBundleRequest": {
+        "type": "object",
+        "required": [
+          "zipBase64"
+        ],
+        "properties": {
+          "includeProxy": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "workspaceId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "zipBase64": {
+            "type": "string"
+          }
+        }
+      },
+      "ImportBundleResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "browser",
+          "importedCookies",
+          "warnings"
+        ],
+        "properties": {
+          "browser": {
+            "$ref": "#/components/schemas/BrowserResponse"
+          },
+          "importedCookies": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
         }
       },
       "ImportCookiesRequest": {
@@ -7004,12 +7298,12 @@
       "InspectBrowserRequest": {
         "type": "object",
         "properties": {
-          "target": {
+          "mode": {
             "type": [
               "string",
               "null"
             ],
-            "description": "Target check suite: 'iphey' | 'sannysoft' | 'browserscan'"
+            "description": "Execution mode: 'offline_cdp' (default). Kept optional for forward compatibility."
           }
         }
       },
@@ -7250,7 +7544,7 @@
           "muteAudio": {
             "type": "boolean",
             "description": "Safe antidetect flag: mute audio output (--mute-audio)",
-            "default": true
+            "default": false
           }
         }
       },
@@ -8231,6 +8525,106 @@
           }
         }
       },
+      "StealthAuditCheckDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "category",
+          "label",
+          "status",
+          "actual"
+        ],
+        "properties": {
+          "actual": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "detail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "expected": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "description": "Check outcome: 'pass' | 'warn' | 'fail'"
+          }
+        }
+      },
+      "StealthAuditResponse": {
+        "type": "object",
+        "required": [
+          "browserId",
+          "profileName",
+          "mode",
+          "score",
+          "passed",
+          "warnings",
+          "failed",
+          "botdDetected",
+          "checks",
+          "summary"
+        ],
+        "properties": {
+          "botdDetected": {
+            "type": "boolean"
+          },
+          "botdKind": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "browserId": {
+            "type": "string"
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StealthAuditCheckDto"
+            }
+          },
+          "failed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "mode": {
+            "type": "string",
+            "description": "'attached_live' | 'ephemeral_headless'"
+          },
+          "passed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "profileName": {
+            "type": "string"
+          },
+          "score": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "summary": {},
+          "warnings": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
       "StopBrowserResponse": {
         "type": "object",
         "description": "Response payload when a browser process is terminated",
@@ -8500,6 +8894,63 @@
       "TileBrowserWindowsRequest": {
         "type": "object",
         "properties": {
+          "columns": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "enabled": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "margin": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "mode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "monitorIndex": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "persist": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "rows": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "scaleFactor": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
           "workArea": {
             "oneOf": [
               {
@@ -8517,6 +8968,7 @@
         "required": [
           "tiled",
           "failed",
+          "skippedNoCdp",
           "columns",
           "rows",
           "mode"
@@ -8537,6 +8989,10 @@
           "rows": {
             "type": "integer",
             "format": "int32",
+            "minimum": 0
+          },
+          "skippedNoCdp": {
+            "type": "integer",
             "minimum": 0
           },
           "tiled": {

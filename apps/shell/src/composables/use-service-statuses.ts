@@ -1,5 +1,6 @@
-import type { DaemonStatus } from '@operon/kernel';
 import type { ComputedRef } from 'vue';
+
+import type { DaemonStatus } from '@operon/kernel';
 
 import { computed } from 'vue';
 

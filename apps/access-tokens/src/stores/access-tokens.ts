@@ -64,9 +64,7 @@ export const useAccessTokensStore = defineStore('access-tokens:tokens', () => {
       items.value = Array.isArray(response.items) ? response.items : [];
     } catch (error) {
       errorMessage.value =
-        error instanceof Error
-          ? error.message
-          : 'Failed to load access tokens';
+        error instanceof Error ? error.message : 'Failed to load access tokens';
       throw error;
     } finally {
       loading.value = false;

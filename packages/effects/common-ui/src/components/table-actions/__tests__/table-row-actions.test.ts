@@ -170,8 +170,12 @@ describe('tableRowActions', () => {
     await flushPromises();
     await nextTick();
 
-    const editItem = document.body.querySelector('[data-testid="row-action-edit"]');
-    const plainItem = document.body.querySelector('[data-testid="row-action-plain"]');
+    const editItem = document.body.querySelector(
+      '[data-testid="row-action-edit"]',
+    );
+    const plainItem = document.body.querySelector(
+      '[data-testid="row-action-plain"]',
+    );
     expect(editItem?.querySelector('[data-testid="edit-svg"]')).not.toBeNull();
     // Sibling without an icon reserves a matching empty 16px slot for alignment
     expect(plainItem?.querySelector('span[aria-hidden="true"]')).not.toBeNull();

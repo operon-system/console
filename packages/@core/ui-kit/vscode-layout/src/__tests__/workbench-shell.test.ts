@@ -308,7 +308,9 @@ describe('workbench-shell and parts', () => {
     const upperRow = bodyWrapper?.firstElementChild as HTMLElement | null;
     expect(upperRow?.querySelector('[data-slot="sidebar"]')).toBeTruthy();
     expect(upperRow?.querySelector('#test-editor')).toBeTruthy();
-    expect(upperRow?.querySelector('[data-layout-region="workbench-panel"]')).toBeNull();
+    expect(
+      upperRow?.querySelector('[data-layout-region="workbench-panel"]'),
+    ).toBeNull();
 
     service.togglePanelMaximize();
     await nextTick();

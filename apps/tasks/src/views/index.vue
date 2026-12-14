@@ -1,26 +1,21 @@
 <script lang="ts" setup>
 import type { OperonVxeGridExpose, VxeTableDefines } from '@operon/common-ui';
 
-import type { Task, TaskDraft } from '../tasks/data/schema';
+import type { Task } from '../tasks/data/schema';
 
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 import {
   ActionUndoBar,
-  createClientVxeFetcher,
-  downloadCsv,
-  downloadJson,
   EmptyState,
   isInteractiveVxeCellTarget,
   OperonVxeGrid,
   OperonVxePagination,
   OperonVxeToolbar,
   Page,
-  useAsyncAction,
-  useClipboard,
   useOperonVxeTable,
 } from '@operon/common-ui';
-import { useDaemonHeartbeat, useKernel } from '@operon/kernel';
+import { useDaemonHeartbeat } from '@operon/kernel';
 
 import {
   AlertDialog,
@@ -39,22 +34,11 @@ import {
 } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
-import {
-  Check,
-  CheckCircle2,
-  Copy,
-  Download,
-  FileJson,
-  Flame,
-  Globe,
-  Plus,
-  Star,
-  Trash2,
-  UserCheck,
-} from '@lucide/vue';
+import { Check, Copy, Globe, Plus, Star } from '@lucide/vue';
 
+import { useTasksOverviewActions } from '../composables/use-tasks-overview';
 import { $t } from '../locales';
-import { TASK_CSV_COLUMNS, useTasksStore } from '../stores/tasks';
+import { useTasksStore } from '../stores/tasks';
 import {
   createTaskFilterFields,
   createTaskRowActionGroups,
@@ -63,28 +47,25 @@ import {
   TASK_ASSIGNEE_MAP,
   TASK_LABEL_MAP,
   TASK_PRIORITY_MAP,
-  TASK_PRIORITY_RANK,
   TASK_STATUS_MAP,
 } from '../tasks/components/columns';
 import TaskInspectorSheet from '../tasks/components/task-inspector-sheet.vue';
+import {
+  buildTaskBulkActionGroups,
+  createTasksFetcher,
+} from '../tasks/components/task-table-config';
 import TasksTableMetrics from '../tasks/components/tasks-table-metrics.vue';
 import TasksTableRowActions from '../tasks/components/tasks-table-row-actions.vue';
 import {
-  assignees,
   getLabelText,
   getPriorityText,
   getStatusText,
-  priorities,
-  statuses,
 } from '../tasks/data/data';
 
 defineOptions({ name: 'TasksOverviewView' });
 
 const store = useTasksStore();
-const kernel = useKernel();
 const daemon = useDaemonHeartbeat();
-const { execute } = useAsyncAction();
-const { copiedField: copiedId, copyToClipboard } = useClipboard();
 
 const favoritesOnly = ref(false);
 const visibleTasks = computed(() =>
@@ -93,54 +74,30 @@ const visibleTasks = computed(() =>
     : store.tasks,
 );
 
-const inspectorOpen = ref(false);
-const inspectorMode = ref<'create' | 'edit'>('edit');
-const activeTaskId = ref<null | string>(null);
-const activeTask = computed<null | Task>(() =>
-  activeTaskId.value
-    ? (store.tasks.find((t) => t.id === activeTaskId.value) ?? null)
-    : null,
-);
-
-function openCreateSheet() {
-  inspectorMode.value = 'create';
-  activeTaskId.value = null;
-  inspectorOpen.value = true;
-}
-
-function openInspectSheet(task: Task) {
-  inspectorMode.value = 'edit';
-  activeTaskId.value = task.id;
-  inspectorOpen.value = true;
-}
-
-async function copyTaskId(id: string) {
-  await copyToClipboard(id, id);
-}
-
-function handleExportCsv(rows: Task[]) {
-  downloadCsv({
-    columns: TASK_CSV_COLUMNS,
-    filename: 'operon-tasks.csv',
-    rows,
-  });
-  void kernel.notifications?.push?.({
-    channels: ['in-app'],
-    link: '/tasks',
-    severity: 'success',
-    title: $t('tasks.toast_exported_csv', { count: rows.length }),
-  });
-}
-
-function handleExportJson(rows: Task[]) {
-  downloadJson('operon-tasks.json', rows);
-  void kernel.notifications?.push?.({
-    channels: ['in-app'],
-    link: '/tasks',
-    severity: 'success',
-    title: $t('tasks.toast_exported_json', { count: rows.length }),
-  });
-}
+const {
+  activeTask,
+  confirmDeleteTasks,
+  copiedId,
+  deleteDialogOpen,
+  deleting,
+  handleBulkDelete,
+  handleBulkUpdate,
+  handleCreate,
+  handleDeleteSingle,
+  handleExportCsv,
+  handleExportJson,
+  handleReset,
+  handleSave,
+  handleUndoMarkDone,
+  inspectorMode,
+  inspectorOpen,
+  openCreateSheet,
+  openInspectSheet,
+  pendingDelete,
+  rowActions,
+  undoDone,
+  undoingDone,
+} = useTasksOverviewActions();
 
 onMounted(() => {
   store.subscribeEvents();
@@ -162,264 +119,11 @@ watch(
   },
 );
 
-const pendingDelete = ref<null | {
-  clearSelection?: () => void;
-  ids: string[];
-}>(null);
-const deleteDialogOpen = ref(false);
-const deleting = ref(false);
-
-async function runWithTaskToast<T>(
-  action: () => Promise<T>,
-  onSuccess: (res: T) => null | { message: string },
-  fallbackErrorKey: string,
-): Promise<boolean> {
-  const result = await execute(action, {
-    errorFallback: $t(fallbackErrorKey),
-    success: (res) => onSuccess(res)?.message ?? '',
-    tracking: { action: fallbackErrorKey, view: 'TasksOverview' },
-  });
-  return result.ok;
-}
-
-async function handleCreate(draft: TaskDraft) {
-  await runWithTaskToast(
-    () => store.createTaskPersisted(draft),
-    (created) => ({
-      message: $t('tasks.toast_created', {
-        id: created.id,
-        title: created.title,
-      }),
-    }),
-    'tasks.toast_create_failed',
-  );
-}
-
-async function handleSave(id: string, draft: TaskDraft) {
-  await runWithTaskToast(
-    () => store.updateTaskPersisted(id, draft),
-    () => ({ message: $t('tasks.toast_saved', { id }) }),
-    'tasks.toast_update_failed',
-  );
-}
-
-function handleDeleteSingle(id: string) {
-  pendingDelete.value = { ids: [id] };
-  deleteDialogOpen.value = true;
-}
-
-interface TaskUndoSnapshot {
-  id: string;
-  progress: number;
-  status: Task['status'];
-}
-
-const undoDone = ref<null | {
-  count: number;
-  key: number;
-  snapshots: TaskUndoSnapshot[];
-}>(null);
-const undoingDone = ref(false);
-let undoDoneSeq = 0;
-
-async function markTasksDone(targets: Task[], afterCommit?: () => void) {
-  const pending = targets.filter((t) => t.status !== 'done');
-  if (pending.length === 0) return;
-
-  const snapshots: TaskUndoSnapshot[] = pending.map((t) => ({
-    id: t.id,
-    progress: t.progress,
-    status: t.status,
-  }));
-
-  const result = await execute(
-    () =>
-      store.bulkUpdatePersisted(
-        snapshots.map((s) => s.id),
-        { status: 'done' },
-      ),
-    {
-      errorFallback:
-        pending.length === 1
-          ? $t('tasks.toast_update_failed')
-          : $t('tasks.toast_updates_failed'),
-      tracking: { action: 'tasks.mark_done', view: 'TasksOverview' },
-    },
-  );
-  if (!result.ok) return;
-
-  afterCommit?.();
-  undoDoneSeq += 1;
-  undoDone.value = {
-    count: snapshots.length,
-    key: undoDoneSeq,
-    snapshots,
-  };
-}
-
-async function handleUndoMarkDone() {
-  const batch = undoDone.value;
-  if (!batch || undoingDone.value) return;
-  undoingDone.value = true;
-  try {
-    const result = await execute(
-      () =>
-        Promise.all(
-          batch.snapshots.map((snap) =>
-            store.updateTaskPersisted(snap.id, {
-              progress: snap.progress,
-              status: snap.status,
-            }),
-          ),
-        ),
-      {
-        errorFallback: $t('tasks.toast_undo_failed'),
-        tracking: { action: 'tasks.undo_done', view: 'TasksOverview' },
-      },
-    );
-    if (result.ok) {
-      undoDone.value = null;
-    }
-  } finally {
-    undoingDone.value = false;
-  }
-}
-
-async function handleBulkUpdate(
-  rows: Task[],
-  patch: Partial<
-    Pick<Task, 'assignee' | 'browserId' | 'label' | 'priority' | 'status'>
-  >,
-  afterDone?: () => void,
-) {
-  if (patch.status === 'done') {
-    await markTasksDone(rows, afterDone);
-    return;
-  }
-  const ids = rows.map((t) => t.id);
-  if (ids.length === 0) return;
-  await runWithTaskToast(
-    () => store.bulkUpdatePersisted(ids, patch),
-    (updated) => ({
-      message: $t('tasks.toast_bulk_updated', { count: updated }),
-    }),
-    'tasks.toast_updates_failed',
-  );
-}
-
-function handleBulkDelete(rows: Task[], clear: () => void) {
-  const ids = rows.map((t) => t.id);
-  if (ids.length === 0) return;
-  pendingDelete.value = { clearSelection: clear, ids };
-  deleteDialogOpen.value = true;
-}
-
-async function confirmDeleteTasks() {
-  const target = pendingDelete.value;
-  if (!target || target.ids.length === 0) return;
-  deleting.value = true;
-  try {
-    const isSingle = target.ids.length === 1;
-    await runWithTaskToast(
-      () => store.deleteTasksPersisted(target.ids),
-      (deleted) => {
-        target.clearSelection?.();
-        return {
-          message: isSingle
-            ? $t('tasks.toast_deleted', { id: target.ids[0] ?? '' })
-            : $t('tasks.toast_bulk_deleted', { count: deleted }),
-        };
-      },
-      isSingle ? 'tasks.toast_delete_failed' : 'tasks.toast_deletes_failed',
-    );
-  } finally {
-    deleting.value = false;
-    deleteDialogOpen.value = false;
-    pendingDelete.value = null;
-  }
-}
-
-async function handleReset() {
-  await runWithTaskToast(
-    () => store.syncFromDaemon(),
-    () => ({ message: $t('tasks.toast_reset_synced') }),
-    'common.error',
-  );
-}
-
-const rowActions = {
-  onCopyId: copyTaskId,
-  onDelete: handleDeleteSingle,
-  onDuplicate: async (id: string) => {
-    await runWithTaskToast(
-      () => store.duplicateTaskPersisted(id),
-      (copy) =>
-        copy
-          ? { message: $t('tasks.toast_duplicated', { id: copy.id }) }
-          : null,
-      'tasks.toast_duplicate_failed',
-    );
-  },
-  onInspect: openInspectSheet,
-  onQuickUpdate: async (
-    id: string,
-    patch: Partial<
-      Pick<Task, 'assignee' | 'browserId' | 'label' | 'priority' | 'status'>
-    >,
-  ) => {
-    if (patch.status === 'done') {
-      const target = store.tasks.find((t) => t.id === id);
-      if (target) {
-        await markTasksDone([target]);
-      }
-      return;
-    }
-    await runWithTaskToast(
-      () => store.bulkUpdatePersisted([id], patch),
-      () => ({ message: $t('tasks.toast_quick_updated', { id }) }),
-      'tasks.toast_update_failed',
-    );
-  },
-  onToggleFavorite: async (id: string) => {
-    await runWithTaskToast(
-      () => store.toggleFavoritePersisted(id),
-      (pinned) => ({
-        message: pinned
-          ? $t('tasks.toast_pinned', { id })
-          : $t('tasks.toast_unpinned', { id }),
-      }),
-      'tasks.toast_favorite_failed',
-    );
-  },
-};
-
 const gridRef = ref<null | OperonVxeGridExpose<Task>>(null);
 const filterFields = computed(() => createTaskFilterFields(store.browsers));
 const toggleColumns = createTaskToggleColumns();
 
-const fetchPage = createClientVxeFetcher<Task>({
-  facetExtractors: {
-    assignee: (t) => t.assignee,
-    browserId: (t) => t.browserId ?? '__unassigned__',
-    label: (t) => t.label,
-    priority: (t) => t.priority,
-    status: (t) => t.status,
-  },
-  getSource: () => visibleTasks.value,
-  matchesKeyword: (t, q) => {
-    const owner = TASK_ASSIGNEE_MAP.get(t.assignee)?.label ?? '';
-    return (
-      t.title.toLowerCase().includes(q) ||
-      t.id.toLowerCase().includes(q) ||
-      t.label.toLowerCase().includes(q) ||
-      owner.toLowerCase().includes(q)
-    );
-  },
-  sortExtractors: {
-    browserId: (t) => t.browserName || t.browserId || '',
-    priority: (t) => TASK_PRIORITY_RANK.get(t.priority) ?? 0,
-  },
-});
+const fetchPage = createTasksFetcher(() => visibleTasks.value);
 
 const {
   applyFacetPreset,
@@ -462,128 +166,18 @@ const {
   toolbarColumns,
   totalRows,
 } = useOperonVxeTable<Task>({
-  bulkActions: ({ selectedRows: picked }) => {
-    const hasUnfinished = picked.some((t) => t.status !== 'done');
-    return [
-      {
-        id: 'task-status',
-        items: [
-          ...(hasUnfinished
-            ? [
-                {
-                  icon: Check,
-                  iconClass: 'text-success',
-                  id: 'mark-done',
-                  label: $t('tasks.action_mark_done'),
-                  onSelect: () =>
-                    void handleBulkUpdate(picked, { status: 'done' }, clearSelection),
-                },
-              ]
-            : []),
-          {
-            children: statuses.map((s) => ({
-              icon: s.icon,
-              id: `status-${s.value}`,
-              label: getStatusText(s.value, s.label),
-              onSelect: () =>
-                void handleBulkUpdate(picked, { status: s.value }, clearSelection),
-            })),
-            icon: CheckCircle2,
-            iconClass: 'text-primary',
-            id: 'set-status',
-            label: $t('tasks.col_status'),
-          },
-          {
-            children: priorities.map((p) => ({
-              icon: p.icon,
-              id: `priority-${p.value}`,
-              label: getPriorityText(p.value, p.label),
-              onSelect: () =>
-                void handleBulkUpdate(picked, { priority: p.value }, clearSelection),
-            })),
-            icon: Flame,
-            iconClass: 'text-warning',
-            id: 'set-priority',
-            label: $t('tasks.col_priority'),
-          },
-          {
-            children: assignees.map((a) => ({
-              id: `assignee-${a.value}`,
-              label: a.label,
-              onSelect: () =>
-                void handleBulkUpdate(picked, { assignee: a.value }, clearSelection),
-            })),
-            icon: UserCheck,
-            iconClass: 'text-success',
-            id: 'assign-owner',
-            label: $t('tasks.bulk_assign'),
-          },
-          ...(store.browsers.length > 0
-            ? [
-                {
-                  children: [
-                    {
-                      id: 'browser-none',
-                      label: $t('tasks.unassigned'),
-                      onSelect: () =>
-                        void handleBulkUpdate(
-                          picked,
-                          { browserId: null },
-                          clearSelection,
-                        ),
-                    },
-                    ...store.browsers.map((b) => ({
-                      icon: Globe,
-                      id: `browser-${b.id}`,
-                      label: b.name,
-                      onSelect: () =>
-                        void handleBulkUpdate(
-                          picked,
-                          { browserId: b.id },
-                          clearSelection,
-                        ),
-                    })),
-                  ],
-                  icon: Globe,
-                  iconClass: 'text-primary',
-                  id: 'assign-browser',
-                  label: $t('tasks.col_browser'),
-                },
-              ]
-            : []),
-        ],
+  bulkActions: ({ selectedRows: picked }) =>
+    buildTaskBulkActionGroups({
+      browsers: store.browsers,
+      clearSelection: () => {
+        void clearSelection();
       },
-      {
-        id: 'task-export',
-        items: [
-          {
-            icon: Download,
-            id: 'export-csv',
-            label: 'CSV',
-            onSelect: () => handleExportCsv(picked),
-          },
-          {
-            icon: FileJson,
-            id: 'export-json',
-            label: 'JSON',
-            onSelect: () => handleExportJson(picked),
-          },
-        ],
-      },
-      {
-        id: 'task-danger',
-        items: [
-          {
-            destructive: true,
-            icon: Trash2,
-            id: 'delete',
-            label: $t('common.delete'),
-            onSelect: () => handleBulkDelete(picked, clearSelection),
-          },
-        ],
-      },
-    ];
-  },
+      onBulkDelete: handleBulkDelete,
+      onBulkUpdate: handleBulkUpdate,
+      onExportCsv: handleExportCsv,
+      onExportJson: handleExportJson,
+      picked,
+    }),
   columns: toggleColumns,
   createGridOptions: (ctx) => createTasksGridOptions(ctx),
   defaultColumnVisibility: { label: false },
@@ -613,7 +207,9 @@ function handleClearAllFilters() {
   clearAllFilters();
 }
 
-function handleCellDblclick(params: VxeTableDefines.CellDblclickEventParams<Task>) {
+function handleCellDblclick(
+  params: VxeTableDefines.CellDblclickEventParams<Task>,
+) {
   if (isInteractiveVxeCellTarget(params)) {
     return;
   }

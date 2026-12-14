@@ -1,12 +1,8 @@
 <script lang="ts" setup>
 import type {
-  FooterMetricItem,
   OperonVxeGridExpose,
-  TableFilterField,
   TableRowActionGroup,
-  VxeGridProps,
   VxeTableDefines,
-  VxeTableDensity,
 } from '@operon/common-ui';
 
 import type { CiSuiteTarget, WorkflowSchema } from '../api/ci-logs';
@@ -17,7 +13,6 @@ import { useRouter } from 'vue-router';
 
 import {
   confirm,
-  createClientVxeFetcher,
   EmptyState,
   isInteractiveVxeCellTarget,
   OperonVxeFooterMetrics,
@@ -27,7 +22,6 @@ import {
   Page,
   useAsyncAction,
   useOperonVxeTable,
-  VXE_DENSITY_SIZE_MAP,
 } from '@operon/common-ui';
 import { useDaemonHeartbeat } from '@operon/kernel';
 
@@ -57,6 +51,14 @@ import {
   Trash2,
 } from '@lucide/vue';
 
+import {
+  buildRunFooterMetrics,
+  buildRunRowActions,
+  buildRunsGridOptions,
+  createRunsFetcher,
+  createRunsFilterFields,
+  createRunsToggleColumns,
+} from '../components/runs-columns';
 import RunStatusIcon from '../components/RunStatusIcon.vue';
 import WorkflowSchemaDialog from '../components/WorkflowSchemaDialog.vue';
 import { $t } from '../locales';
@@ -156,183 +158,13 @@ const runDisabledReason = computed(() => {
   return undefined;
 });
 
-const toggleColumns = computed(() => [
-  { field: 'runNumber', title: '#' },
-  { field: 'title', title: $t('actions.col_run') },
-  { field: 'gitRef', title: $t('actions.col_ref') },
-  { field: 'durationSeconds', title: $t('actions.col_duration') },
-  { field: 'startedAt', title: $t('actions.col_when') },
-]);
+const toggleColumns = computed(() => createRunsToggleColumns());
 
-const workflowFilterOptions = computed(() => {
-  const seen = new Map<string, string>();
-  for (const wf of store.verificationWorkflows) {
-    seen.set(wf.id, wf.name);
-  }
-  for (const record of store.runRecords) {
-    const key = record.workflowId || record.target;
-    if (key && !seen.has(key)) {
-      seen.set(key, key);
-    }
-  }
-  return [...seen.entries()].map(([value, label]) => ({ label, value }));
-});
+const filterFields = computed(() =>
+  createRunsFilterFields(store.verificationWorkflows, store.runRecords),
+);
 
-const filterFields = computed<TableFilterField[]>(() => {
-  const fields: TableFilterField[] = [
-    {
-      columnId: 'status',
-      options: [
-        { label: $t('actions.status_running'), value: 'running' },
-        { label: $t('actions.status_passed'), value: 'pass' },
-        { label: $t('actions.status_failed'), value: 'fail' },
-        { label: $t('actions.status_stopped'), value: 'stopped' },
-      ],
-      title: $t('common.status'),
-    },
-  ];
-  if (workflowFilterOptions.value.length > 0) {
-    fields.push({
-      columnId: 'workflow',
-      options: workflowFilterOptions.value,
-      title: $t('actions.col_run'),
-    });
-  }
-  return fields;
-});
-
-const fetchPage = createClientVxeFetcher<WorkflowRunRecord>({
-  facetExtractors: {
-    status: (record) => record.status,
-    workflow: (record) => record.workflowId || record.target,
-  },
-  getSource: () => store.runRecords,
-  matchesKeyword: (record, q) => {
-    const num = `#${record.runNumber}`;
-    return (
-      num.includes(q) ||
-      record.title.toLowerCase().includes(q) ||
-      record.target.toLowerCase().includes(q) ||
-      record.gitRef.toLowerCase().includes(q)
-    );
-  },
-  sortExtractors: {
-    durationSeconds: (record) => record.durationSeconds ?? 0,
-    runNumber: (record) => record.runNumber,
-    startedAt: (record) => record.startedAt || '',
-  },
-});
-
-function buildRunsGridOptions(ctx: {
-  data: WorkflowRunRecord[];
-  density: VxeTableDensity;
-  loading: boolean;
-}): VxeGridProps<WorkflowRunRecord> {
-  return {
-    checkboxConfig: {
-      checkMethod: ({ row }) => row.status !== 'running',
-      highlight: true,
-    },
-    columns: [
-      { type: 'checkbox', width: 42 },
-      {
-        field: 'runNumber',
-        slots: { default: 'runNumber' },
-        sortable: true,
-        title: '#',
-        width: 78,
-      },
-      {
-        field: 'title',
-        minWidth: 240,
-        slots: { default: 'runInfo' },
-        title: $t('actions.col_run'),
-      },
-      {
-        field: 'gitRef',
-        minWidth: 120,
-        slots: { default: 'gitRef' },
-        title: $t('actions.col_ref'),
-      },
-      {
-        field: 'durationSeconds',
-        slots: { default: 'duration' },
-        sortable: true,
-        title: $t('actions.col_duration'),
-        width: 96,
-      },
-      {
-        field: 'startedAt',
-        slots: { default: 'startedAt' },
-        sortable: true,
-        title: $t('actions.col_when'),
-        width: 112,
-      },
-      {
-        align: 'right',
-        field: 'actions',
-        headerAlign: 'right',
-        slots: { default: 'actions' },
-        title: $t('actions.col_actions'),
-        width: 112,
-      },
-    ],
-    data: ctx.data,
-    height: '100%',
-    loading: ctx.loading,
-    rowClassName: 'cursor-pointer',
-    rowConfig: { isHover: true, keyField: 'runId' },
-    size: VXE_DENSITY_SIZE_MAP[ctx.density],
-    sortConfig: { remote: true },
-  };
-}
-
-function buildRunRowActions(record: WorkflowRunRecord): TableRowActionGroup[] {
-  const primaryItems: TableRowActionGroup['items'] = [
-    {
-      icon: ChevronRight,
-      id: 'inspect',
-      label: $t('actions.open_run_btn'),
-      onSelect: () => openRun(record.runId),
-    },
-  ];
-  if (record.status === 'running' && store.canStopActiveRun) {
-    primaryItems.push({
-      destructive: true,
-      icon: Square,
-      id: 'stop',
-      label: $t('actions.stop_btn'),
-      onSelect: () => void handleStopRun(record.runId),
-    });
-  } else if (store.runnerAvailable) {
-    primaryItems.push({
-      disabled: store.isRunning || store.startingRun,
-      icon: RotateCcw,
-      id: 'rerun',
-      label: $t('actions.rerun_btn'),
-      onSelect: () => handleRerunRecord(record),
-    });
-  }
-  const groups: TableRowActionGroup[] = [
-    { id: 'primary', items: primaryItems },
-  ];
-  if (record.status !== 'running') {
-    groups.push({
-      id: 'danger',
-      items: [
-        {
-          destructive: true,
-          disabled: deletingRunId.value === record.runId,
-          icon: Trash2,
-          id: 'delete',
-          label: $t('actions.delete_run_btn'),
-          onSelect: () => void requestDeleteRecord(record),
-        },
-      ],
-    });
-  }
-  return groups;
-}
+const fetchPage = createRunsFetcher(() => store.runRecords);
 
 const {
   applyFacetPreset,
@@ -380,7 +212,8 @@ const {
       items: [
         {
           destructive: true,
-          disabled: bulkDeleting.value || deletableSelectedRuns.value.length === 0,
+          disabled:
+            bulkDeleting.value || deletableSelectedRuns.value.length === 0,
           icon: Trash2,
           id: 'delete',
           label: $t('actions.bulk_delete_btn'),
@@ -395,7 +228,17 @@ const {
   fetchPage,
   filterFields,
   gridRef,
-  resolveRowActions: ({ row }) => buildRunRowActions(row),
+  resolveRowActions: ({ row }) =>
+    buildRunRowActions(row, {
+      canStopActiveRun: store.canStopActiveRun,
+      deletingRunId: deletingRunId.value,
+      onDelete: (rec) => void requestDeleteRecord(rec),
+      onOpen: openRun,
+      onRerun: handleRerunRecord,
+      onStop: (id) => void handleStopRun(id),
+      runnerAvailable: store.runnerAvailable,
+      runnerBusy: store.isRunning || store.startingRun,
+    }),
   rowKey: 'runId',
   storageKey: 'operon:actions:runs:table:vxe',
 });
@@ -407,53 +250,9 @@ watch(
   },
 );
 
-const runFooterMetrics = computed<FooterMetricItem[]>(() => {
-  const total = store.runRecords.length;
-  let running = 0;
-  let pass = 0;
-  let fail = 0;
-  for (const r of store.runRecords) {
-    if (r.status === 'running') running += 1;
-    else if (r.status === 'pass') pass += 1;
-    else if (r.status === 'fail') fail += 1;
-  }
-  return [
-    {
-      icon: Play,
-      iconClass: 'text-muted-foreground',
-      key: 'all',
-      label: $t('common.total'),
-      value: total,
-    },
-    {
-      columnId: 'status',
-      filterValue: 'running',
-      icon: Play,
-      iconClass: 'text-primary',
-      key: 'running',
-      label: $t('actions.status_running'),
-      value: running,
-    },
-    {
-      columnId: 'status',
-      filterValue: 'pass',
-      icon: ChevronRight,
-      iconClass: 'text-success',
-      key: 'pass',
-      label: $t('actions.status_passed'),
-      value: pass,
-    },
-    {
-      columnId: 'status',
-      filterValue: 'fail',
-      icon: AlertCircle,
-      iconClass: 'text-destructive',
-      key: 'fail',
-      label: $t('actions.status_failed'),
-      value: fail,
-    },
-  ];
-});
+const runFooterMetrics = computed(() =>
+  buildRunFooterMetrics(store.runRecords),
+);
 
 function openRun(runId: string) {
   void router?.push({ name: 'ActionsRunDetail', params: { runId } });

@@ -4,6 +4,9 @@ import type {
   BatchDeleteBrowserActivityRequest,
   BatchDeleteBrowsersResponse,
   BatchDeleteFailure,
+  BatchNavigateBrowsersRequest,
+  BatchNavigateBrowsersResponse,
+  BatchNavigateItemResult,
   BatchPatchBrowsersRequest,
   BatchPatchBrowsersResponse,
   BatchTagsMode,
@@ -11,7 +14,16 @@ import type {
   BrowserActivityLog,
   BrowserPresetItem,
   BrowserResponse,
+  BrowserScreenshotResponse,
+  BrowserSyncOptionsDto,
+  BrowserSyncStatusResponse,
+  BrowserTabActionRequest,
+  BrowserTabActionResponse,
+  BrowserTabItem,
+  BrowserTabsResponse,
   ClearBrowserActivityResponse,
+  ClearBrowserStorageRequest,
+  ClearBrowserStorageResponse,
   ClearWorkspaceBrowserActivityQuery,
   CloneBrowserRequest,
   CreateBrowserRequest,
@@ -28,6 +40,7 @@ import type {
   ExportBundleResponse,
   ExportCookiesResponse,
   FingerprintConfig,
+  FocusBrowserResponse,
   GridWorkArea,
   ImportBundleRequest,
   ImportBundleResponse,
@@ -43,6 +56,7 @@ import type {
   ProbeProxyResponse,
   StartBrowserSessionRequest,
   StartBrowserSessionResponse,
+  StartBrowserSyncRequest,
   StealthAuditCheckDto,
   StealthAuditResponse,
   StopBrowserResponse,
@@ -53,11 +67,23 @@ import type {
 export type {
   BatchDeleteBrowserActivityRequest,
   BatchDeleteFailure,
+  BatchNavigateBrowsersRequest,
+  BatchNavigateBrowsersResponse,
+  BatchNavigateItemResult,
   BatchTagsMode,
   BrowserActivityListResponse,
   BrowserActivityLog,
   BrowserPresetItem,
+  BrowserScreenshotResponse,
+  BrowserSyncOptionsDto,
+  BrowserSyncStatusResponse,
+  BrowserTabActionRequest,
+  BrowserTabActionResponse,
+  BrowserTabItem,
+  BrowserTabsResponse,
   ClearBrowserActivityResponse,
+  ClearBrowserStorageRequest,
+  ClearBrowserStorageResponse,
   ClearWorkspaceBrowserActivityQuery,
   DriverCapabilitySchema,
   DriverFieldOption,
@@ -86,6 +112,10 @@ export type PatchBrowserPatch = PatchBrowserRequest;
 export type DeleteBrowserResult = DeleteBrowserResponse;
 export type StartSessionInput = StartBrowserSessionRequest;
 export type StartSessionResult = StartBrowserSessionResponse;
+export type BrowserSyncOptions = BrowserSyncOptionsDto;
+export type BrowserSyncStatus = BrowserSyncStatusResponse;
+export type StartBrowserSyncInput = StartBrowserSyncRequest;
+export type FocusBrowserResult = FocusBrowserResponse;
 export type StealthAuditCheck = StealthAuditCheckDto;
 export type StealthAuditResult = StealthAuditResponse;
 export type StopSessionResult = StopBrowserResponse;
@@ -102,6 +132,16 @@ export type ImportCsvErrorItem = CsvImportError;
 export type ImportCsvResult = ImportCsvResponse;
 export type ListDriversResult = ListDriversResponse;
 export type DriverActionResult = DriverActionResponse;
+
+export function isCdpSessionReady(
+  profile: Pick<BrowserProfileRecord, 'debuggingPort' | 'isRunning' | 'wsUrl'>,
+): boolean {
+  return (
+    Boolean(profile.isRunning) &&
+    (Boolean(profile.debuggingPort) || Boolean(profile.wsUrl)) &&
+    !profile.wsUrl?.startsWith('zero-port')
+  );
+}
 
 export interface ListBrowsersParams {
   group?: string;

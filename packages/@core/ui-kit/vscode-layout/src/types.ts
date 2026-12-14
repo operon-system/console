@@ -13,7 +13,12 @@ export type StatusBarTone =
 
 export type Disposer = () => void;
 
-export type PanelTabId = 'output' | 'services' | 'tasks' | 'terminal' | (string & {});
+export type PanelTabId =
+  | 'output'
+  | 'services'
+  | 'tasks'
+  | 'terminal'
+  | (string & {});
 
 export interface WorkbenchContextKeys {
   auxiliaryVisible: boolean;

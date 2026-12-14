@@ -117,7 +117,9 @@ describe('copy-specs-builder & CopySpecsDialog', () => {
     const csvSingle = formatBrowserSpecLine(p, opts, (row) => row.proxy);
     expect(csvSingle).not.toContain('\n');
     expect(csvSingle).not.toContain('s3cr3t');
-    expect(csvSingle).toContain('prf_0a3611223344,Hồ sơ 0a36-1,stopped,zip,true');
+    expect(csvSingle).toContain(
+      'prf_0a3611223344,Hồ sơ 0a36-1,stopped,zip,true',
+    );
     expect(csvSingle).toContain('socks5://***@127.0.0.1:1080');
 
     const csvOneRow = buildBrowserSpecsOutput([p], opts, (row) => row.proxy);
@@ -143,9 +145,9 @@ describe('copy-specs-builder & CopySpecsDialog', () => {
       (row) => row.proxy,
     );
     expect(csvMulti.split('\n')).toEqual([
-      'id,name,tags,proxy',
-      'prf_0a3611223344,Hồ sơ 0a36-1,"fb, warm",socks5://alice:s3cr3t@127.0.0.1:1080',
-      'prf_second,"Second, VIP","fb, warm",socks5://alice:s3cr3t@127.0.0.1:1080',
+      'id,name,proxy,tags',
+      'prf_0a3611223344,Hồ sơ 0a36-1,socks5://alice:s3cr3t@127.0.0.1:1080,"fb, warm"',
+      'prf_second,"Second, VIP",socks5://alice:s3cr3t@127.0.0.1:1080,fb',
     ]);
 
     // Custom pipe delimiter always outputs line 1 header in CSV mode
@@ -239,10 +241,12 @@ describe('copy-specs-builder & CopySpecsDialog', () => {
     const previewEl = document.body.querySelector<HTMLElement>(
       '[data-testid="copy-specs-output"]',
     );
-    expect(previewEl?.getAttribute('data-wrap')).toBeNull();
-    expect(previewEl?.getAttribute('data-numbered')).toBe('true');
+    expect(previewEl?.dataset.wrap).toBeUndefined();
+    expect(previewEl?.dataset.numbered).toBe('true');
     expect(outputEl()).toContain('id,name,status');
-    expect(outputEl()).toContain('prf_0a3611223344,Hồ sơ 0a36-1,stopped,zip,true');
+    expect(outputEl()).toContain(
+      'prf_0a3611223344,Hồ sơ 0a36-1,stopped,zip,true',
+    );
     expect(outputEl()).not.toContain('s3cr3t');
 
     const delimInput = document.body.querySelector<HTMLInputElement>(

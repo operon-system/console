@@ -89,7 +89,7 @@ export function buildBrowserSettingsInitialValues(
     maxConcurrentSessions: String(record?.resources.maxConcurrentSessions ?? 0),
     maxCpuPercent: String(record?.resources.maxCpuPercent ?? 90),
     minFreeMemoryMb: String(record?.resources.minFreeMemoryMb ?? 1024),
-    muteAudio: Boolean(record?.optimization.muteAudio ?? true),
+    muteAudio: Boolean(record?.optimization.muteAudio),
     proxyFailClosed: Boolean(record?.network.proxyFailClosed ?? true),
     proxyProbeTimeoutSecs: String(record?.network.proxyProbeTimeoutSecs ?? 10),
     startUrl: record?.engine.startUrl ?? '',

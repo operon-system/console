@@ -6,11 +6,17 @@ import type { BrowserActionsExecutor } from '../../composables/use-browser-actio
 import { createActionRegistry } from '@operon/common-ui';
 
 import {
+  Camera,
+  Compass,
   Cookie,
   Copy,
   CopyPlus,
   Download,
+  Eraser,
   FileArchive,
+  LayoutGrid,
+  LocateFixed,
+  Minimize2,
   Pencil,
   Play,
   ShieldCheck,
@@ -68,6 +74,48 @@ const browserActionDefinitions: ActionDefinition<
     surfaces: ['context-menu'],
   },
   {
+    disabled: ({ mutating }) => mutating,
+    group: 'session',
+    hidden: ({ targets }) => !targets[0]?.isRunning,
+    icon: LocateFixed,
+    id: 'focus-window',
+    label: () => $t('browsers.action_focus_window'),
+    onSelect: ({ executor, targets }) => {
+      if (targets[0]) void executor.focusProfile(targets[0]);
+    },
+    scope: 'single',
+  },
+  {
+    disabled: ({ mutating }) => mutating,
+    group: 'session',
+    hidden: ({ targets }) => !targets.some((t) => t.isRunning),
+    icon: Compass,
+    id: 'batch-navigate',
+    label: () => $t('browsers.action_batch_navigate'),
+    onSelect: ({ executor, targets }) => executor.requestBatchNavigate(targets),
+    surfaces: ['bulk'],
+  },
+  {
+    disabled: ({ mutating }) => mutating,
+    group: 'session',
+    hidden: ({ targets }) => !targets.some((t) => t.isRunning),
+    icon: LayoutGrid,
+    id: 'tile-selected',
+    label: () => $t('browsers.action_tile_selected'),
+    onSelect: ({ executor, targets }) => void executor.tileSelected(targets),
+    surfaces: ['bulk'],
+  },
+  {
+    disabled: ({ mutating }) => mutating,
+    group: 'session',
+    hidden: ({ targets }) => !targets.some((t) => t.isRunning),
+    icon: Minimize2,
+    id: 'minimize-windows',
+    label: () => $t('browsers.action_minimize_windows'),
+    onSelect: ({ executor, targets }) => void executor.minimizeWindows(targets),
+    surfaces: ['bulk'],
+  },
+  {
     group: 'primary',
     hidden: ({ surface }) => surface === 'sheet',
     icon: Pencil,
@@ -120,9 +168,31 @@ const browserActionDefinitions: ActionDefinition<
   {
     children: ({ executor, mutating, surface, targets }) => {
       const singleTarget = targets[0];
-      const hasProxy = targets.some((t) => Boolean(t.proxy?.trim() || t.proxyId));
+      const hasProxy = targets.some((t) =>
+        Boolean(t.proxy?.trim() || t.proxyId),
+      );
+      const anyRunning = targets.some((t) => t.isRunning);
       const anyStopped = targets.some((t) => !t.isRunning);
       return [
+        {
+          disabled: targets.length === 0 || mutating,
+          hidden: !anyRunning,
+          icon: Camera,
+          id: 'snapshot',
+          label: $t('browsers.action_snapshot'),
+          onSelect: () => executor.requestSnapshot(targets),
+        },
+        {
+          disabled: targets.length === 0 || mutating,
+          hidden: !anyRunning,
+          icon: Eraser,
+          id: 'clear-storage',
+          label: $t('browsers.action_clear_storage'),
+          onSelect: () =>
+            void (surface === 'bulk'
+              ? executor.clearStorageBatch(targets)
+              : singleTarget && executor.clearStorage(singleTarget)),
+        },
         {
           disabled: targets.length === 0 || mutating,
           icon: ShieldCheck,

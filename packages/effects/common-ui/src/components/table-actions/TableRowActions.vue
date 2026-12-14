@@ -61,7 +61,9 @@ const hasTrigger = computed(
 
 const visibleGroups = computed(() => {
   if (props.resolveGroups) {
-    return menuOpen.value ? filterVisibleActionGroups(props.resolveGroups()) : [];
+    return menuOpen.value
+      ? filterVisibleActionGroups(props.resolveGroups())
+      : [];
   }
   return staticVisibleGroups.value;
 });

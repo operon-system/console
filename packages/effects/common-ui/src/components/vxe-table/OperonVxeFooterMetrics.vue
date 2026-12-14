@@ -82,8 +82,7 @@ function isInteractive(item: FooterMetricItem): boolean {
 }
 
 function resolveButtonClass(item: FooterMetricItem): string {
-  const isSelectedFilter =
-    activeKey.value === item.key && item.key !== 'all';
+  const isSelectedFilter = activeKey.value === item.key && item.key !== 'all';
   if (isSelectedFilter) {
     return 'bg-primary/15 text-foreground font-medium ring-1 ring-primary/25';
   }

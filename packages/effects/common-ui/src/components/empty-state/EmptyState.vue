@@ -31,6 +31,7 @@ export interface EmptyStateProps {
 defineOptions({ name: 'EmptyState' });
 
 const props = withDefaults(defineProps<EmptyStateProps>(), {
+  class: undefined,
   description: undefined,
   descriptionClass: undefined,
   icon: undefined,

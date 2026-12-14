@@ -34,10 +34,15 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from '@operon-core/shadcn-ui';
-
 import { downloadFileFromBlobPart } from '@operon-core/shared/utils';
 
-import { Check, Copy, Download, RotateCcw, SlidersHorizontal } from '@lucide/vue';
+import {
+  Check,
+  Copy,
+  Download,
+  RotateCcw,
+  SlidersHorizontal,
+} from '@lucide/vue';
 
 import { $t } from '../../locales';
 import { useProxiesStore } from '../../stores/proxies';
@@ -75,7 +80,9 @@ watch(
   { deep: true },
 );
 
-function resolveProxyUri(profile: BrowserProfileRecord): null | string | undefined {
+function resolveProxyUri(
+  profile: BrowserProfileRecord,
+): null | string | undefined {
   if (profile.proxyId) {
     const pooled = proxiesStore.items.find((p) => p.id === profile.proxyId);
     if (pooled?.displayUri?.trim()) return pooled.displayUri.trim();
@@ -142,7 +149,10 @@ function setDelimiterPreset(val: unknown) {
   }
 }
 
-function toggleField(key: CopySpecFieldKey, checked: boolean | 'indeterminate') {
+function toggleField(
+  key: CopySpecFieldKey,
+  checked: 'indeterminate' | boolean,
+) {
   const isChecked = checked === true;
   const set = new Set(options.value.fields);
   if (isChecked) {
@@ -191,7 +201,11 @@ async function handleCopy() {
                   })
             }}
           </DialogTitle>
-          <Badge v-if="isBatch" variant="secondary" class="shrink-0 tabular-nums">
+          <Badge
+            v-if="isBatch"
+            variant="secondary"
+            class="shrink-0 tabular-nums"
+          >
             {{ targets.length }}
           </Badge>
         </div>
@@ -209,7 +223,10 @@ async function handleCopy() {
             :model-value="activePreset"
             @update:model-value="setPreset"
           >
-            <ToggleGroupItem value="agent" data-testid="copy-specs-preset-agent">
+            <ToggleGroupItem
+              value="agent"
+              data-testid="copy-specs-preset-agent"
+            >
               {{ $t('browsers.copy_specs_preset_agent') }}
             </ToggleGroupItem>
             <ToggleGroupItem
@@ -261,7 +278,9 @@ async function handleCopy() {
           </CodeBlockHeader>
           <CodeBlockContent
             :wrap="false"
-            :line-numbers="options.format === 'csv' || options.format === 'json' || isBatch"
+            :line-numbers="
+              options.format === 'csv' || options.format === 'json' || isBatch
+            "
             class="max-h-44 w-full min-w-0 overflow-x-auto text-xs"
             data-testid="copy-specs-output"
           >

@@ -161,7 +161,9 @@ export function createGroupAndTagsFields(opts: {
         allowCreate: true,
         createPrefix: $t('browsers.field_group_create_prefix'),
         emptyText: $t('browsers.field_group_empty'),
-        options: opts.groupOptions?.() ?? [{ label: 'default', value: 'default' }],
+        options: opts.groupOptions?.() ?? [
+          { label: 'default', value: 'default' },
+        ],
         searchPlaceholder: $t('browsers.field_group_search_ph'),
       }),
       defaultValue: 'default',
@@ -194,11 +196,23 @@ export const STARTUP_URL_SUGGESTIONS: SchemaSelectOption[] = [
   { badge: 'youtube.com', label: 'YouTube', value: 'https://youtube.com' },
   { badge: 'tiktok.com', label: 'TikTok', value: 'https://tiktok.com' },
   { badge: 'x.com', label: 'X', value: 'https://x.com' },
-  { badge: 'instagram.com', label: 'Instagram', value: 'https://instagram.com' },
+  {
+    badge: 'instagram.com',
+    label: 'Instagram',
+    value: 'https://instagram.com',
+  },
   { badge: 'amazon.com', label: 'Amazon', value: 'https://amazon.com' },
   { badge: 'shopee.vn', label: 'Shopee', value: 'https://shopee.vn' },
-  { badge: 'mail.google.com', label: 'Gmail', value: 'https://mail.google.com' },
-  { badge: 'browserleaks.com', label: 'Check IP', value: 'https://browserleaks.com/ip' },
+  {
+    badge: 'mail.google.com',
+    label: 'Gmail',
+    value: 'https://mail.google.com',
+  },
+  {
+    badge: 'browserleaks.com',
+    label: 'Check IP',
+    value: 'https://browserleaks.com/ip',
+  },
 ];
 
 export function createStartupAndExtensionFields(opts: {
@@ -260,9 +274,7 @@ export function createTimezoneSchemaField(opts: {
     defaultValue: opts.nullableSentinel ? undefined : '__auto__',
     disabledWhen: ({ form }: SchemaFieldContext) => !opts.hasProxyFn(form),
     help: ({ form }: SchemaFieldContext) =>
-      opts.hasProxyFn(form)
-        ? ''
-        : $t('browsers.timezone_direct_disabled_help'),
+      opts.hasProxyFn(form) ? '' : $t('browsers.timezone_direct_disabled_help'),
     id: opts.id,
     label: () => $t('browsers.field_timezone'),
     name: 'timezone',

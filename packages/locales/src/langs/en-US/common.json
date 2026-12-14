@@ -181,6 +181,7 @@
     "pinLeft": "Pin left",
     "pinRight": "Pin right",
     "unpinColumn": "Unpin column",
+    "copyCell": "Copy cell",
     "selectAllMatching": "Select all ({count})",
     "selectLoadedRows": "Select loaded ({count})",
     "invertSelection": "Invert loaded"

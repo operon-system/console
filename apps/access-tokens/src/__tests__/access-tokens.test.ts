@@ -99,9 +99,7 @@ function setupMockDaemon() {
       return rows.find((row) => row.id === id);
     }
     if (path.startsWith('/api/v1/access-tokens/') && method === 'DELETE') {
-      const id = decodeURIComponent(
-        path.replace('/api/v1/access-tokens/', ''),
-      );
+      const id = decodeURIComponent(path.replace('/api/v1/access-tokens/', ''));
       rows = rows.filter((row) => row.id !== id);
       return { id, ok: true };
     }

@@ -4,17 +4,24 @@ import { ref, watch } from 'vue';
 import { Button, Spinner } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
-import { OctagonX, Settings2 } from '@lucide/vue';
+import { OctagonX, Settings2, XCircle } from '@lucide/vue';
 
 import { $t } from '../../locales';
 import NewProfileActions from './new-profile-actions.vue';
 
-const props = defineProps<{
-  killingAll: boolean;
-  runningCount: number;
-}>();
+const props = withDefaults(
+  defineProps<{
+    killingAll: boolean;
+    queuedCount?: number;
+    runningCount: number;
+  }>(),
+  {
+    queuedCount: 0,
+  },
+);
 
 const emit = defineEmits<{
+  cancelQueue: [];
   killAll: [];
   newProfile: [];
   openBatch: [];
@@ -46,6 +53,20 @@ function handleKillAllClick() {
   <div
     class="scrollbar-none flex w-full max-w-full flex-nowrap items-center gap-1.5 overflow-x-auto sm:w-auto sm:flex-wrap sm:gap-2 sm:overflow-visible"
   >
+    <Button
+      v-if="queuedCount > 0"
+      variant="outline"
+      size="sm"
+      class="border-warning/40 text-warning hover:bg-warning/10 hover:text-warning h-8 shrink-0 whitespace-nowrap text-xs font-normal shadow-none"
+      data-testid="browsers-cancel-queue-btn"
+      @click="emit('cancelQueue')"
+    >
+      <XCircle data-icon="inline-start" />
+      <span>
+        {{ $t('browsers.cmd_cancel_queue', { count: queuedCount }) }}
+      </span>
+    </Button>
+
     <Button
       v-if="runningCount > 0"
       :variant="confirmKillAll ? 'destructive' : 'outline'"

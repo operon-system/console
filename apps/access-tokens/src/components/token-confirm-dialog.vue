@@ -102,7 +102,9 @@ async function handleConfirm() {
         class="border-border bg-muted/40 flex items-center justify-between rounded-md border px-3 py-2 text-xs"
       >
         <span class="font-medium">{{ target.name }}</span>
-        <code class="text-muted-foreground font-mono">{{ target.tokenPrefix }}...</code>
+        <code class="text-muted-foreground font-mono"
+          >{{ target.tokenPrefix }}...</code
+        >
       </div>
 
       <AlertDialogFooter>
@@ -115,9 +117,7 @@ async function handleConfirm() {
           @click.prevent="handleConfirm"
         >
           {{
-            isRevoke
-              ? $t('access-tokens.action_revoke')
-              : $t('common.delete')
+            isRevoke ? $t('access-tokens.action_revoke') : $t('common.delete')
           }}
         </AlertDialogAction>
       </AlertDialogFooter>

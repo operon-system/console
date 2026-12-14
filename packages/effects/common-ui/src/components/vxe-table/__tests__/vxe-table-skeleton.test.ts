@@ -25,11 +25,11 @@ describe('component-level vxe skeleton, always-on thead, and silent refresh', ()
   it('suppresses skeleton on fast responses under delay threshold', () => {
     const active = ref(true);
     const scope = effectScope();
-    let visible = ref(false);
-
-    scope.run(() => {
-      visible = useDelayedLoading(active, { delayMs: 120, minDurationMs: 180 });
-    });
+    const visible = scope.run(() =>
+      useDelayedLoading(active, { delayMs: 120, minDurationMs: 180 }),
+    );
+    expect(visible).toBeDefined();
+    if (!visible) return;
 
     expect(visible.value).toBe(false);
     vi.advanceTimersByTime(60);
@@ -44,11 +44,11 @@ describe('component-level vxe skeleton, always-on thead, and silent refresh', ()
   it('activates skeleton after delay and holds minimum duration once shown', () => {
     const active = ref(true);
     const scope = effectScope();
-    let visible = ref(false);
-
-    scope.run(() => {
-      visible = useDelayedLoading(active, { delayMs: 120, minDurationMs: 180 });
-    });
+    const visible = scope.run(() =>
+      useDelayedLoading(active, { delayMs: 120, minDurationMs: 180 }),
+    );
+    expect(visible).toBeDefined();
+    if (!visible) return;
 
     vi.advanceTimersByTime(125);
     expect(visible.value).toBe(true);

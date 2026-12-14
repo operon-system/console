@@ -15,12 +15,6 @@ export { default as OperonVxeTableSkeleton } from './OperonVxeTableSkeleton.vue'
 export { default as OperonVxeToolbar } from './OperonVxeToolbar.vue';
 export { registerShadcnVxeRenderers } from './renderers';
 export {
-  isInteractiveVxeCellTarget,
-  useVxeCellSelection,
-  type UseVxeCellSelectionOptions,
-  type VxeSelectedCell,
-} from './use-vxe-cell-selection';
-export {
   setupOperonVxeTable,
   syncOperonVxeLocale,
   syncOperonVxeTheme,
@@ -49,6 +43,13 @@ export {
   type VxePageFetchResult,
   type VxeRowActionContext,
 } from './use-operon-vxe-table';
+export {
+  isInteractiveVxeCellTarget,
+  readVxeCellText,
+  useVxeCellSelection,
+  type UseVxeCellSelectionOptions,
+  type VxeSelectedCell,
+} from './use-vxe-cell-selection';
 export {
   attachVxeCheckboxHeaderBinding,
   resolveVxeCheckboxHeaderBinding,

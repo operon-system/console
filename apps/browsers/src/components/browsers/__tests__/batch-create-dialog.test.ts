@@ -95,7 +95,7 @@ describe('batch-create-payload helpers', () => {
   });
 });
 
-describe('BatchCreateDialog SchemaSheet UX', () => {
+describe('batchCreateDialog SchemaSheet UX', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
     resetFallbackQueryClient();
@@ -164,7 +164,9 @@ describe('BatchCreateDialog SchemaSheet UX', () => {
 
     // Validation blocks submit cleanly without calling backend
     expect(
-      mockFetch.mock.calls.some(([p]) => String(p) === '/api/v1/browsers/batch'),
+      mockFetch.mock.calls.some(
+        ([p]) => String(p) === '/api/v1/browsers/batch',
+      ),
     ).toBe(false);
     expect(open.value).toBe(true);
 

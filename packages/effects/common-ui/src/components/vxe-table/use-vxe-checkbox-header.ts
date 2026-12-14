@@ -28,7 +28,9 @@ type CheckboxConfigWithBinding<TRow extends Record<string, any>> =
  * Attaches header-checkbox state and full-dataset selection handlers onto `checkboxConfig`
  * via an enumerable Symbol so shallow spreads keep it while vxe-table ignores it.
  */
-export function attachVxeCheckboxHeaderBinding<TRow extends Record<string, any>>(
+export function attachVxeCheckboxHeaderBinding<
+  TRow extends Record<string, any>,
+>(
   checkboxConfig: VxeTablePropTypes.CheckboxConfig<TRow>,
   binding: VxeCheckboxHeaderBinding,
 ): VxeTablePropTypes.CheckboxConfig<TRow> {

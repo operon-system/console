@@ -89,12 +89,7 @@ async function handleSubmit() {
   );
 
   if (res) {
-    emit(
-      'imported',
-      res.browser.name,
-      res.importedCookies,
-      res.warnings ?? [],
-    );
+    emit('imported', res.browser.name, res.importedCookies, res.warnings ?? []);
     open.value = false;
   } else {
     errorText.value = $t('browsers.import_zip_failed');
@@ -128,11 +123,9 @@ async function handleSubmit() {
             type="file"
             @change="handleFileChange"
           />
-          <span
-            v-if="selectedFile"
-            class="text-muted-foreground text-xs"
-          >
-            {{ selectedFile.name }} · {{ Math.round(selectedFile.size / 1024) }} KB
+          <span v-if="selectedFile" class="text-muted-foreground text-xs">
+            {{ selectedFile.name }} ·
+            {{ Math.round(selectedFile.size / 1024) }} KB
           </span>
         </Field>
 
@@ -166,11 +159,7 @@ async function handleSubmit() {
       </FieldGroup>
 
       <DialogFooter>
-        <Button
-          variant="outline"
-          type="button"
-          @click="open = false"
-        >
+        <Button variant="outline" type="button" @click="open = false">
           {{ $t('common.cancel') }}
         </Button>
         <Button

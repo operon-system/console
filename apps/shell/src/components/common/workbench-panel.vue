@@ -124,10 +124,7 @@ watch(
         >
           <Server class="size-3.5" />
           <span>{{ $t('page.backgroundTasks.panelServices') }}</span>
-          <Badge
-            variant="secondary"
-            class="h-4 px-1 text-[10px] tabular-nums"
-          >
+          <Badge variant="secondary" class="h-4 px-1 text-[10px] tabular-nums">
             {{ healthyCount }}/{{ totalCount }}
           </Badge>
         </TabsTrigger>

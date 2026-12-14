@@ -6,9 +6,9 @@ import { setupOperonVxeTable } from '@operon/common-ui';
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { APP_REGISTRY } from '#/registry/apps';
 import notificationRoutes from '#/router/routes/modules/notifications';
 import openapiRoutes from '#/router/routes/modules/openapi';
-import { APP_REGISTRY } from '#/registry/apps';
 import { useNotificationStore } from '#/store';
 
 import NotificationsView from '../index.vue';
@@ -86,7 +86,7 @@ describe('notifications route & page', () => {
       })),
       { id: 'notifications', order: notificationRoutes[0]?.meta?.order ?? 999 },
       { id: 'openapi', order: openapiRoutes[0]?.meta?.order ?? 999 },
-    ].sort((a, b) => a.order - b.order);
+    ].toSorted((a, b) => a.order - b.order);
 
     expect(entries.map((entry) => entry.id)).toEqual([
       'chat',

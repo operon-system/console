@@ -16,7 +16,6 @@ import {
   createBrowserBulkActionGroups,
   createBrowserSingleActionGroups,
 } from '../../components/browsers/browser-actions';
-import StealthAuditDialog from '../../components/browsers/stealth-audit-dialog.vue';
 import {
   buildPoolProxyMap,
   collectWorkspaceGroupAndTagStats,
@@ -30,6 +29,7 @@ import {
   isProfileProxied,
   resolveProfileProxyLabel,
 } from '../../components/browsers/columns';
+import StealthAuditDialog from '../../components/browsers/stealth-audit-dialog.vue';
 import { parseDriverFailureMessage } from '../../composables/use-browser-actions';
 import { useBrowsersStore } from '../../stores/browsers';
 import BrowsersView from '../browsers.vue';
@@ -62,56 +62,57 @@ vi.mock('@operon/kernel', async (importOriginal) => {
   };
 });
 
-const sampleBrowsers = [
-  {
-    createdAt: '2026-01-01T00:00:00Z',
-    extensions: [],
-    fingerprintConfig: {
-      deviceMemoryGb: 16,
-      hardwareConcurrency: 8,
-      osPlatform: 'windows',
-      seed: 101,
-    },
-    groupName: 'marketing',
-    id: 'prf_1',
-    isDefault: true,
-    isRunning: false,
-    name: 'Marketing Profile',
-    proxy: 'socks5://user:secret@127.0.0.1:1080',
-    startupFlags: [],
-    tags: ['sea'],
-    workspaceId: 'local-default',
-    timezone: 'UTC',
-    updatedAt: '2026-01-01T00:00:00Z',
-    userAgent: null,
+const firstSampleBrowser = {
+  createdAt: '2026-01-01T00:00:00Z',
+  extensions: [],
+  fingerprintConfig: {
+    deviceMemoryGb: 16,
+    hardwareConcurrency: 8,
+    osPlatform: 'windows',
+    seed: 101,
   },
-  {
-    activeTitle: 'Google',
-    activeUrl: 'https://www.google.com/search?q=operon',
-    createdAt: '2026-01-02T00:00:00Z',
-    debuggingPort: 61_139,
-    extensions: [],
-    tabCount: 2,
-    fingerprintConfig: {
-      deviceMemoryGb: 8,
-      hardwareConcurrency: 4,
-      osPlatform: 'macos',
-      seed: 202,
-    },
-    groupName: 'qa',
-    id: 'prf_2',
-    isDefault: false,
-    isRunning: true,
-    name: 'QA Running',
-    proxy: null,
-    startupFlags: [],
-    tags: ['vip'],
-    workspaceId: 'local-default',
-    timezone: 'UTC',
-    updatedAt: '2026-01-02T00:00:00Z',
-    userAgent: null,
+  groupName: 'marketing',
+  id: 'prf_1',
+  isDefault: true,
+  isRunning: false,
+  name: 'Marketing Profile',
+  proxy: 'socks5://user:secret@127.0.0.1:1080',
+  startupFlags: [],
+  tags: ['sea'],
+  workspaceId: 'local-default',
+  timezone: 'UTC',
+  updatedAt: '2026-01-01T00:00:00Z',
+  userAgent: null,
+};
+
+const secondSampleBrowser = {
+  activeTitle: 'Google',
+  activeUrl: 'https://www.google.com/search?q=operon',
+  createdAt: '2026-01-02T00:00:00Z',
+  debuggingPort: 61_139,
+  extensions: [],
+  tabCount: 2,
+  fingerprintConfig: {
+    deviceMemoryGb: 8,
+    hardwareConcurrency: 4,
+    osPlatform: 'macos',
+    seed: 202,
   },
-];
+  groupName: 'qa',
+  id: 'prf_2',
+  isDefault: false,
+  isRunning: true,
+  name: 'QA Running',
+  proxy: null,
+  startupFlags: [],
+  tags: ['vip'],
+  workspaceId: 'local-default',
+  timezone: 'UTC',
+  updatedAt: '2026-01-02T00:00:00Z',
+  userAgent: null,
+};
+
+const sampleBrowsers = [firstSampleBrowser, secondSampleBrowser];
 
 describe('browsers view with shared DataTable', () => {
   beforeEach(() => {
@@ -180,7 +181,9 @@ describe('browsers view with shared DataTable', () => {
     expect(host.textContent).toContain('browsers.activity_browsing');
     expect(host.textContent).toContain('socks5://***@127.0.0.1:1080');
     expect(host.textContent).not.toContain('user:secret');
-    expect(host.querySelector('[data-testid="vxe-grid-footer"]')).not.toBeNull();
+    expect(
+      host.querySelector('[data-testid="vxe-grid-footer"]'),
+    ).not.toBeNull();
     expect(host.textContent).not.toContain('Rows per page');
 
     expect(formatActivityDisplay(sampleBrowsers[0] as any)).toEqual({
@@ -322,22 +325,21 @@ describe('browsers view with shared DataTable', () => {
   });
 
   it('builds dynamic filter fields and multi-value facet extractors matching all browser profile columns', async () => {
-    const richProfiles = [
-      {
-        ...sampleBrowsers[0]!,
-        extensions: ['ublock', 'metamask'],
-        lastActivityAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-        pid: null,
-        timezone: 'Asia/Ho_Chi_Minh',
-      },
-      {
-        ...sampleBrowsers[1]!,
-        extensions: [],
-        lastActivityAt: '2025-01-01 00:00:00',
-        pid: 4242,
-        timezone: 'America/Los_Angeles',
-      },
-    ];
+    const richFirst = {
+      ...firstSampleBrowser,
+      extensions: ['ublock', 'metamask'],
+      lastActivityAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+      pid: null,
+      timezone: 'Asia/Ho_Chi_Minh',
+    };
+    const richSecond = {
+      ...secondSampleBrowser,
+      extensions: [],
+      lastActivityAt: '2025-01-01 00:00:00',
+      pid: 4242,
+      timezone: 'America/Los_Angeles',
+    };
+    const richProfiles = [richFirst, richSecond];
 
     const fields = createBrowserFilterFields(richProfiles as any);
     expect(fields.map((f) => f.columnId)).toEqual([
@@ -403,18 +405,20 @@ describe('browsers view with shared DataTable', () => {
     expect(byScheme.items.map((p) => p.id)).toEqual(['prf_1']);
 
     const taxonomy = collectWorkspaceGroupAndTagStats([
-      { ...richProfiles[0]!, groupName: 'Marketing', tags: ['VIP', 'sea'] },
-      { ...richProfiles[1]!, groupName: 'marketing', tags: ['vip', 'checkout'] },
+      { ...richFirst, groupName: 'Marketing', tags: ['VIP', 'sea'] },
+      {
+        ...richSecond,
+        groupName: 'marketing',
+        tags: ['vip', 'checkout'],
+      },
     ] as any);
     expect(taxonomy.groupOptions.map((g) => g.value)).toEqual([
       'default',
       'Marketing',
     ]);
-    expect(taxonomy.tagSuggestions.map((t) => `${t.value}:${t.badge}`)).toEqual([
-      'vip:2',
-      'checkout:1',
-      'sea:1',
-    ]);
+    expect(taxonomy.tagSuggestions.map((t) => `${t.value}:${t.badge}`)).toEqual(
+      ['vip:2', 'checkout:1', 'sea:1'],
+    );
 
     const byRecent = await fetcher({
       filters: { lastActivityAt: ['24h'] },
@@ -483,9 +487,9 @@ describe('browsers view with shared DataTable', () => {
     app.mount(host);
 
     const targets = [
-      { ...sampleBrowsers[0]!, id: 'prf_1', isRunning: false },
-      { ...sampleBrowsers[0]!, id: 'prf_2', isRunning: false },
-      { ...sampleBrowsers[0]!, id: 'prf_3', isRunning: false },
+      { ...firstSampleBrowser, id: 'prf_1', isRunning: false },
+      { ...firstSampleBrowser, id: 'prf_2', isRunning: false },
+      { ...firstSampleBrowser, id: 'prf_3', isRunning: false },
     ];
     const promise = store.batchLaunchSelected(targets as any);
     await vi.waitFor(() => {
@@ -579,14 +583,19 @@ describe('browsers view with shared DataTable', () => {
       await nextTick();
     }
     const createGroupItem = [
-      ...document.body.querySelectorAll<HTMLElement>('[data-slot="command-item"]'),
+      ...document.body.querySelectorAll<HTMLElement>(
+        '[data-slot="command-item"]',
+      ),
     ].find((el) => el.textContent?.includes('marketing'));
     expect(createGroupItem).toBeDefined();
     createGroupItem?.click();
 
     setVal('#batch-tags', 'q4, vn');
     setVal('#batch-extensions', 'ext_a, ext_b');
-    setVal('#batch-startup-urls', 'https://www.google.com, https://example.com');
+    setVal(
+      '#batch-startup-urls',
+      'https://www.google.com, https://example.com',
+    );
     await nextTick();
 
     document.body
@@ -623,55 +632,77 @@ describe('browsers view with shared DataTable', () => {
     const executor = {
       availableTargetWorkspaces: () => workspaces,
       batchLaunch: vi.fn(),
+      batchNavigate: vi.fn(),
       batchStop: vi.fn(),
+      clearStorage: vi.fn(),
+      clearStorageBatch: vi.fn(),
       copyCliCommand: vi.fn(),
       duplicate: vi.fn(),
       duplicateBatch: vi.fn(),
       exportCsv: vi.fn(),
+      focusProfile: vi.fn(),
       inspectStealth: vi.fn(),
       inspectStealthBatch: vi.fn(),
+      minimizeWindows: vi.fn(),
       moveToWorkspace: vi.fn(),
       moveToWorkspaceBatch: vi.fn(),
       moving: ref(false),
       probeProxy: vi.fn(),
       probeProxyBatch: vi.fn(),
       pushBellNotification: vi.fn(),
+      requestBatchNavigate: vi.fn(),
       requestBulkEdit: vi.fn(),
       requestCliCommand: vi.fn(),
       requestCookies: vi.fn(),
       requestDelete: vi.fn(),
       requestEdit: vi.fn(),
+      requestLaunchWithUrl: vi.fn(),
+      requestSnapshot: vi.fn(),
       runWithToast: vi.fn(),
       setDefault: vi.fn(),
       targetWorkspacesFor: () => workspaces,
+      tileSelected: vi.fn(),
       toggleRun: vi.fn(),
       unbind: vi.fn(),
       unbindBatch: vi.fn(),
     } as any;
 
     const poolProfile = {
-      ...sampleBrowsers[0]!,
+      ...firstSampleBrowser,
       proxy: null,
       proxyId: 'px_pool_1',
       startupUrls: [],
     };
     const runningProfile = {
-      ...sampleBrowsers[1]!,
+      ...secondSampleBrowser,
       startupUrls: [],
     };
 
     const rowGroups = createBrowserSingleActionGroups(poolProfile, executor, {
       surface: 'row',
     });
-    const rowItems = rowGroups.flatMap((g) => g.items);
-    // Concise row menu: edit, cookies, duplicate, diagnostics>, delete
+    const rowItems = rowGroups.flatMap((g) => g.items.filter((i) => !i.hidden));
+    // Concise row menu for stopped profile: edit, cookies, duplicate, copy-specs, diagnostics>, delete
     expect(rowItems.map((i) => i.id)).toEqual([
       'edit',
       'cookies',
       'duplicate',
+      'copy-specs',
       'diagnostics',
       'delete',
     ]);
+    const runningRowItems = createBrowserSingleActionGroups(
+      runningProfile,
+      executor,
+      { surface: 'row' },
+    ).flatMap((g) => g.items.filter((i) => !i.hidden));
+    expect(runningRowItems.map((i) => i.id)).toContain('focus-window');
+    const runningDiags =
+      runningRowItems.find((i) => i.id === 'diagnostics')?.children ?? [];
+    expect(runningDiags.find((i) => i.id === 'snapshot')?.hidden).toBe(false);
+    expect(runningDiags.find((i) => i.id === 'clear-storage')?.hidden).toBe(
+      false,
+    );
     const rowDiags =
       rowItems.find((i) => i.id === 'diagnostics')?.children ?? [];
     expect(rowDiags.find((i) => i.id === 'probe-proxy')?.hidden).toBe(false);
@@ -699,16 +730,21 @@ describe('browsers view with shared DataTable', () => {
     const ctxGroups = createBrowserSingleActionGroups(poolProfile, executor, {
       surface: 'context-menu',
     });
-    expect(ctxGroups.flatMap((g) => g.items).map((i) => i.id)).toEqual([
+    expect(
+      ctxGroups
+        .flatMap((g) => g.items.filter((i) => !i.hidden))
+        .map((i) => i.id),
+    ).toEqual([
       'toggle-run',
       'edit',
       'cookies',
       'duplicate',
+      'copy-specs',
       'diagnostics',
       'delete',
     ]);
 
-    // 1-row selection in bulk menu stays concise (7 items)
+    // 1-row selection in bulk menu stays concise (copy-specs promoted to root level)
     const clearSel = vi.fn();
     const singleBulk = createBrowserBulkActionGroups(
       [poolProfile],
@@ -721,6 +757,7 @@ describe('browsers view with shared DataTable', () => {
       'cookies',
       'bulk-edit',
       'duplicate',
+      'copy-specs',
       'diagnostics',
       'export-csv',
       'delete',
@@ -735,11 +772,32 @@ describe('browsers view with shared DataTable', () => {
     expect(multiBulk.map((i) => i.id)).toEqual([
       'launch',
       'stop',
+      'batch-navigate',
+      'tile-selected',
+      'minimize-windows',
       'bulk-edit',
       'duplicate',
+      'copy-specs',
       'diagnostics',
       'export-csv',
       'delete',
+    ]);
+
+    multiBulk.find((i) => i.id === 'batch-navigate')?.onSelect?.();
+    expect(executor.requestBatchNavigate).toHaveBeenCalledWith([
+      poolProfile,
+      runningProfile,
+    ]);
+
+    multiBulk.find((i) => i.id === 'tile-selected')?.onSelect?.();
+    expect(executor.tileSelected).toHaveBeenCalledWith([
+      poolProfile,
+      runningProfile,
+    ]);
+    multiBulk.find((i) => i.id === 'minimize-windows')?.onSelect?.();
+    expect(executor.minimizeWindows).toHaveBeenCalledWith([
+      poolProfile,
+      runningProfile,
     ]);
 
     multiBulk.find((i) => i.id === 'bulk-edit')?.onSelect?.();
@@ -838,7 +896,7 @@ describe('browsers view with shared DataTable', () => {
       },
     ];
     const poolProfile = {
-      ...sampleBrowsers[0]!,
+      ...firstSampleBrowser,
       proxy: null,
       proxyId: 'px_pool_1',
       startupUrls: [],
@@ -881,7 +939,7 @@ describe('browsers view with shared DataTable', () => {
       if (endpoint?.startsWith('/api/v1/browsers')) {
         return [
           {
-            ...sampleBrowsers[1]!,
+            ...secondSampleBrowser,
             id: 'prf_direct',
             isRunning: false,
             proxy: null,
@@ -904,8 +962,9 @@ describe('browsers view with shared DataTable', () => {
     const batchResult = await store.batchLaunchSelected([poolProfile as any]);
     expect(batchResult.started).toBe(0);
     expect(batchResult.total).toBe(1);
-    expect(batchResult.skipReasons[0]).toContain('PROXY_FAIL_CLOSED');
-    expect(parseDriverFailureMessage(batchResult.skipReasons[0]!).code).toBe(
+    const [firstReason = ''] = batchResult.skipReasons;
+    expect(firstReason).toContain('PROXY_FAIL_CLOSED');
+    expect(parseDriverFailureMessage(firstReason).code).toBe(
       'PROXY_FAIL_CLOSED',
     );
 
@@ -914,7 +973,7 @@ describe('browsers view with shared DataTable', () => {
 
   it('shows Test Proxy and Edit Profile CTAs on PROXY_FAIL_CLOSED single launch failure', async () => {
     const poolProfile = {
-      ...sampleBrowsers[0]!,
+      ...firstSampleBrowser,
       id: 'prf_fail_closed',
       name: 'FailClosed Profile',
       proxy: null,
@@ -967,7 +1026,9 @@ describe('browsers view with shared DataTable', () => {
     await new Promise((resolve) => setTimeout(resolve, 20));
     await nextTick();
 
-    const dataCell = host.querySelector('tr.vxe-body--row td') as HTMLElement | null;
+    const dataCell = host.querySelector(
+      'tr.vxe-body--row td',
+    ) as HTMLElement | null;
     expect(dataCell).not.toBeNull();
     dataCell?.dispatchEvent(
       new MouseEvent('contextmenu', {
@@ -1036,7 +1097,9 @@ describe('browsers view with shared DataTable', () => {
     expect(host.textContent).toContain('browsers.empty_title');
     expect(host.querySelector('.operon-vxe-grid')).not.toBeNull();
     expect(host.querySelector('[data-testid="vxe-grid-empty"]')).not.toBeNull();
-    expect(host.querySelector('[data-testid="vxe-grid-footer"]')).not.toBeNull();
+    expect(
+      host.querySelector('[data-testid="vxe-grid-footer"]'),
+    ).not.toBeNull();
     expect(
       host.querySelector('[data-testid="browsers-settings-btn"]'),
     ).not.toBeNull();
@@ -1239,7 +1302,10 @@ describe('browsers view with shared DataTable', () => {
     store.patchRunningStateFromSse({ id: 'prf_1', type: 'browser_stopped' });
     expect(store.items).toBe(initialItemsRef);
 
-    store.patchRunningStateFromSse({ id: 'nonexistent', type: 'browser_running' });
+    store.patchRunningStateFromSse({
+      id: 'nonexistent',
+      type: 'browser_running',
+    });
     expect(store.items).toBe(initialItemsRef);
 
     store.patchRunningStateFromSse({ id: 'prf_1', type: 'browser_running' });
@@ -1264,10 +1330,7 @@ describe('browsers view with shared DataTable', () => {
       },
     ]);
     expect(
-      resolveProfileProxyLabel(
-        { proxy: null, proxyId: 'px_fast' },
-        proxyMap,
-      ),
+      resolveProfileProxyLabel({ proxy: null, proxyId: 'px_fast' }, proxyMap),
     ).toBe('socks5://10.0.0.5:1080');
     expect(
       createBrowsersGridOptions({

@@ -1270,6 +1270,10 @@ export function useOperonVxeTable<
       const numericWidth = typeof col.width === 'number' ? col.width : 44;
       return {
         ...col,
+        align: col.align ?? 'center',
+        fixed: col.fixed ?? 'left',
+        headerAlign: col.headerAlign ?? 'center',
+        resizable: col.resizable ?? false,
         slots: {
           ...col.slots,
           header: col.slots?.header ?? 'operon-checkbox-header',
@@ -1277,7 +1281,9 @@ export function useOperonVxeTable<
         width: Math.max(numericWidth, 62),
       };
     });
-    const hasRowMenu = Boolean(options.resolveRowActions || options.bulkActions);
+    const hasRowMenu = Boolean(
+      options.resolveRowActions || options.bulkActions,
+    );
     const defaultMenuConfig = hasRowMenu
       ? contextMenu.menuConfig.value
       : {

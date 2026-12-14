@@ -219,7 +219,9 @@ async function handleKillBrowsers() {
                   class="size-4 shrink-0 text-destructive"
                 />
                 <CirclePause v-else class="size-4 shrink-0 text-warning" />
-                <span class="truncate text-xs font-medium">{{ proc.label }}</span>
+                <span class="truncate text-xs font-medium">{{
+                  proc.label
+                }}</span>
               </div>
 
               <div class="flex shrink-0 items-center gap-1.5">

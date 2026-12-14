@@ -82,9 +82,9 @@ describe('welcome daemon & redirect helpers', () => {
     };
 
     expect(shouldRedirectUnreachableVisitor(base)).toBe(true);
-    expect(shouldRedirectUnreachableVisitor({ ...base, isSignedIn: true })).toBe(
-      false,
-    );
+    expect(
+      shouldRedirectUnreachableVisitor({ ...base, isSignedIn: true }),
+    ).toBe(false);
     expect(shouldRedirectUnreachableVisitor({ ...base, isDesktop: true })).toBe(
       false,
     );

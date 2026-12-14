@@ -96,14 +96,23 @@ async function handleSubmit() {
     <SheetContent class="flex flex-col sm:max-w-md">
       <SheetHeader>
         <SheetTitle>
-          {{ isEdit ? $t('secrets.form_edit_title') : $t('secrets.form_add_title') }}
+          {{
+            isEdit
+              ? $t('secrets.form_edit_title')
+              : $t('secrets.form_add_title')
+          }}
         </SheetTitle>
         <SheetDescription>
-          {{ isEdit ? $t('secrets.form_edit_desc') : $t('secrets.form_add_desc') }}
+          {{
+            isEdit ? $t('secrets.form_edit_desc') : $t('secrets.form_add_desc')
+          }}
         </SheetDescription>
       </SheetHeader>
 
-      <form class="flex flex-1 flex-col gap-4 py-4" @submit.prevent="handleSubmit">
+      <form
+        class="flex flex-1 flex-col gap-4 py-4"
+        @submit.prevent="handleSubmit"
+      >
         <Field :data-invalid="Boolean(displayedError && !nameInput.trim())">
           <FieldLabel for="secret-name-input">
             {{ $t('secrets.field_name') }}

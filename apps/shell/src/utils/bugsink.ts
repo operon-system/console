@@ -276,4 +276,7 @@ export function setBugsinkUser(
   },
 ) {}
 
-export function setBugsinkTag(_key: string, _value: null | string | undefined) {}
+export function setBugsinkTag(
+  _key: string,
+  _value: null | string | undefined,
+) {}

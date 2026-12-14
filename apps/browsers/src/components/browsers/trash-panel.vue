@@ -278,7 +278,12 @@ async function handleBulkPurge(targets: BrowserProfileRecord[]) {
         formatMessage: (done, total) =>
           $t('browsers.trash_bulk_purged_done', { done, total }),
         notify: (severity, msg) =>
-          pushBrowserNotification(kernel, severity, msg, '/browsers?panel=trash'),
+          pushBrowserNotification(
+            kernel,
+            severity,
+            msg,
+            '/browsers?panel=trash',
+          ),
         runMany: (item) => store.purgeProfile(item.id),
       });
       if (summary.succeeded > 0) {

@@ -237,7 +237,9 @@ describe('trash and proxies panels with OperonVxeGrid', () => {
     });
 
     host
-      .querySelector<HTMLButtonElement>('[data-testid="apply-proxy-region-btn"]')
+      .querySelector<HTMLButtonElement>(
+        '[data-testid="apply-proxy-region-btn"]',
+      )
       ?.click();
     await nextTick();
 

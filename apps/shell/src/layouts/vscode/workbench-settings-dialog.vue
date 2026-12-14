@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import type { LanguageOption } from '@operon/constants';
-import type { SupportedLanguagesType } from '@operon/locales';
-import type { BuiltinThemePreset } from '@operon/preferences';
-import type { BuiltinThemeType, ThemeModeType } from '@operon/types';
+
+import type { CategoryId, ScopeTab } from './settings-registry';
 
 import type { Workspace } from '#/api/core/workspace';
 
@@ -12,88 +11,44 @@ import { useRouter } from 'vue-router';
 import { onSupportLanguagesChange, WORKSPACE_STATUS } from '@operon/constants';
 import { loadLocaleMessages } from '@operon/locales';
 import {
-  BUILT_IN_THEME_PRESETS,
   preferences,
   resetPreferences,
-  updatePreferences,
   usePreferences,
 } from '@operon/preferences';
 import { useUserStore } from '@operon/stores';
 import { isWindowsOs } from '@operon/utils';
 
 import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-  Badge,
   Button,
-  Checkbox,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogTitle,
-  Input,
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
-  Kbd,
-  KbdGroup,
-  Label,
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  ToggleGroup,
-  ToggleGroupItem,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@operon-core/shadcn-ui';
 import { useOptionalWorkbenchService } from '@operon-core/vscode-layout';
 
-import {
-  Building2,
-  Check,
-  LockKeyhole,
-  LogOut,
-  PlusCircle,
-  RotateCcw,
-  Search,
-  Settings,
-  User,
-  X,
-} from '@lucide/vue';
+import { RotateCcw, Search, Settings, X } from '@lucide/vue';
 
 import { updateUserProfile } from '#/api/core/user';
 import WorkspaceCreateSheet from '#/components/common/workspace-create-sheet.vue';
 import { $t } from '#/locales';
 import { useWorkspaceStore } from '#/store/workspace';
 
+import SettingsEntryControl from './settings-entry-control.vue';
+import {
+  buildSettingsEntries,
+  buildSettingsTocCategories,
+  filterScopeEntries,
+  getShortcutRows,
+} from './settings-registry';
 import VscodeSettingItem from './vscode-setting-item.vue';
-
-type ScopeTab = 'user' | 'workspace';
-type CategoryId =
-  | 'account'
-  | 'appearance'
-  | 'common'
-  | 'shortcuts'
-  | 'workbench'
-  | 'workspace';
-
-interface SettingEntryMeta {
-  categoryId: Exclude<CategoryId, 'common'>;
-  categoryLabel: string;
-  description: string;
-  id: string;
-  isCommon?: boolean;
-  modified: boolean;
-  reset?: () => Promise<void> | void;
-  scope: ScopeTab;
-  title: string;
-}
 
 interface Props {
   collapsed?: boolean;
@@ -113,7 +68,7 @@ const router = useRouter();
 const userStore = useUserStore();
 const workspaceStore = useWorkspaceStore();
 const workbench = useOptionalWorkbenchService();
-const { diffPreference, isDark } = usePreferences();
+const { diffPreference } = usePreferences();
 
 const open = ref(false);
 const createWorkspaceOpen = ref(false);
@@ -142,32 +97,10 @@ const initials = computed(() => displayName.value.slice(0, 2).toUpperCase());
 
 const activeWorkspace = computed(() => workspaceStore.activeWorkspace);
 const workspaces = computed(() => workspaceStore.workspaces);
-
-const radiusOptions = ['0', '0.25', '0.5', '0.75', '1'] as const;
-const fontSizeOptions = ['15', '16', '18', '20'] as const;
-const themeModeOptions = computed<{ label: string; value: ThemeModeType }[]>(
-  () => [
-    { label: $t('preferences.theme.light'), value: 'light' },
-    { label: $t('preferences.theme.dark'), value: 'dark' },
-    { label: $t('preferences.followSystem'), value: 'auto' },
-  ],
-);
-
-const shortcutRows = computed(() => [
-  { keys: `${modKey.value}+B`, label: $t('page.app.menu_primary_sidebar') },
-  {
-    keys: `${modKey.value}+Alt+B`,
-    label: $t('page.app.menu_secondary_sidebar'),
-  },
-  { keys: `${modKey.value}+K`, label: $t('ui.widgets.search.title') },
-  { keys: `${modKey.value}+,`, label: $t('preferences.settingsTitle') },
-  { keys: 'Esc × 2', label: $t('page.app.menu_zen_mode') },
-]);
+const shortcutRows = computed(() => getShortcutRows(modKey.value));
 
 watch(open, (isOpen) => {
-  if (!isOpen) {
-    return;
-  }
+  if (!isOpen) return;
   operatorNameInput.value = displayName.value;
   void workspaceStore.fetchWorkspaces();
 });
@@ -176,212 +109,37 @@ watch(activeScope, (scope) => {
   activeCategory.value = scope === 'workspace' ? 'workspace' : 'common';
 });
 
-const allEntries = computed<SettingEntryMeta[]>(() => {
-  const diff = diffPreference.value;
-  const ctx = workbench?.contextKeys.value;
-
-  return [
-    {
-      categoryId: 'workspace',
-      categoryLabel: $t('page.app.settings_cat_workspace'),
-      description: $t('page.app.settings_desc_workspace'),
-      id: 'workspace.selected',
-      isCommon: true,
-      modified: Boolean(
-        activeWorkspace.value && !activeWorkspace.value.is_default,
-      ),
-      scope: 'workspace',
-      title: $t('page.app.settings_workspace_section'),
-    },
-    {
-      categoryId: 'account',
-      categoryLabel: $t('page.app.settings_cat_account'),
-      description: $t('page.app.settings_desc_operator'),
-      id: 'account.operatorName',
-      isCommon: true,
-      modified: displayName.value !== 'Local Operator',
-      scope: 'user',
-      title: $t('page.app.settings_display_name'),
-    },
-    {
-      categoryId: 'account',
-      categoryLabel: $t('page.app.settings_cat_account'),
-      description: $t('page.app.settings_desc_session'),
-      id: 'account.session',
-      modified: false,
-      scope: 'user',
-      title: $t('page.app.settings_account_section'),
-    },
-    {
-      categoryId: 'appearance',
-      categoryLabel: $t('page.app.settings_cat_appearance'),
-      description: $t('page.app.settings_desc_theme'),
-      id: 'appearance.themeMode',
-      isCommon: true,
-      modified: Boolean(diff?.theme?.mode),
-      reset: () => updatePreferences({ theme: { mode: 'dark' } }),
-      scope: 'user',
-      title: $t('preferences.theme.title'),
-    },
-    {
-      categoryId: 'appearance',
-      categoryLabel: $t('page.app.settings_cat_appearance'),
-      description: $t('page.app.settings_desc_accent'),
-      id: 'appearance.builtinTheme',
-      modified: Boolean(diff?.theme?.builtinType),
-      reset: () => updatePreferences({ theme: { builtinType: 'default' } }),
-      scope: 'user',
-      title: $t('preferences.theme.builtin.title'),
-    },
-    {
-      categoryId: 'appearance',
-      categoryLabel: $t('page.app.settings_cat_appearance'),
-      description: $t('page.app.settings_desc_font_size'),
-      id: 'appearance.fontSize',
-      modified: Boolean(diff?.theme?.fontSize),
-      reset: () => updatePreferences({ theme: { fontSize: 16 } }),
-      scope: 'user',
-      title: $t('preferences.theme.fontSize'),
-    },
-    {
-      categoryId: 'appearance',
-      categoryLabel: $t('page.app.settings_cat_appearance'),
-      description: $t('page.app.settings_desc_radius'),
-      id: 'appearance.radius',
-      modified: Boolean(diff?.theme?.radius),
-      reset: () => updatePreferences({ theme: { radius: '0.5' } }),
-      scope: 'user',
-      title: $t('preferences.theme.radius'),
-    },
-    {
-      categoryId: 'workbench',
-      categoryLabel: $t('page.app.settings_cat_workbench'),
-      description: $t('page.app.settings_desc_language'),
-      id: 'workbench.language',
-      isCommon: true,
-      modified: Boolean(diff?.app?.locale),
-      scope: 'user',
-      title: $t('preferences.language'),
-    },
-    {
-      categoryId: 'workbench',
-      categoryLabel: $t('page.app.settings_cat_workbench'),
-      description: $t('page.app.settings_desc_sidebar_rail'),
-      id: 'workbench.sidebarRail',
-      modified: Boolean(ctx?.sidebarCollapsed),
-      reset: () => workbench?.setSidebarMode('expanded'),
-      scope: 'workspace',
-      title: $t('page.app.menu_collapse_sidebar'),
-    },
-    {
-      categoryId: 'workbench',
-      categoryLabel: $t('page.app.settings_cat_workbench'),
-      description: $t('page.app.settings_desc_statusbar'),
-      id: 'workbench.statusBar',
-      modified: ctx ? !ctx.statusBarVisible : false,
-      reset: () => {
-        if (workbench && !workbench.contextKeys.value.statusBarVisible) {
-          workbench.toggleStatusBar();
-        }
-      },
-      scope: 'workspace',
-      title: $t('page.app.menu_show_activity'),
-    },
-    {
-      categoryId: 'workbench',
-      categoryLabel: $t('page.app.settings_cat_workbench'),
-      description: $t('page.app.settings_desc_animations'),
-      id: 'workbench.animations',
-      modified: Boolean(diff?.transition?.enable),
-      reset: () => updatePreferences({ transition: { enable: true } }),
-      scope: 'user',
-      title: $t('preferences.animation.transition'),
-    },
-    {
-      categoryId: 'shortcuts',
-      categoryLabel: $t('page.app.settings_cat_shortcuts'),
-      description: $t('page.app.settings_desc_shortcuts'),
-      id: 'shortcuts.reference',
-      modified: false,
-      scope: 'user',
-      title: $t('preferences.shortcutKeys.global'),
-    },
-  ];
-});
+const allEntries = computed(() =>
+  buildSettingsEntries({
+    activeWorkspace: activeWorkspace.value,
+    diff: diffPreference.value,
+    displayName: displayName.value,
+    workbench,
+  }),
+);
 
 const hasAnyModified = computed(() =>
   Boolean(diffPreference.value && Object.keys(diffPreference.value).length > 0),
 );
 
-const scopeEntries = computed(() => {
-  const q = searchQuery.value.trim().toLowerCase();
-  const isSearching = q.length > 0 || modifiedOnly.value;
+const scopeEntries = computed(() =>
+  filterScopeEntries({
+    activeCategory: activeCategory.value,
+    activeScope: activeScope.value,
+    allEntries: allEntries.value,
+    modifiedOnly: modifiedOnly.value,
+    searchQuery: searchQuery.value,
+  }),
+);
 
-  return allEntries.value.filter((entry) => {
-    if (
-      !isSearching &&
-      activeScope.value !== entry.scope &&
-      !(activeCategory.value === 'common' && entry.isCommon)
-    ) {
-      return false;
-    }
-    if (modifiedOnly.value && !entry.modified) {
-      return false;
-    }
-    if (q) {
-      const hay =
-        `${entry.categoryLabel} ${entry.title} ${entry.description}`.toLowerCase();
-      return hay.includes(q);
-    }
-    return true;
-  });
-});
-
-const tocCategories = computed(() => {
-  const defs: { id: CategoryId; label: string; scope: 'all' | ScopeTab }[] = [
-    { id: 'common', label: $t('page.app.settings_cat_common'), scope: 'user' },
-    {
-      id: 'account',
-      label: $t('page.app.settings_cat_account'),
-      scope: 'user',
-    },
-    {
-      id: 'workspace',
-      label: $t('page.app.settings_cat_workspace'),
-      scope: 'workspace',
-    },
-    {
-      id: 'appearance',
-      label: $t('page.app.settings_cat_appearance'),
-      scope: 'user',
-    },
-    {
-      id: 'workbench',
-      label: $t('page.app.settings_cat_workbench'),
-      scope: 'all',
-    },
-    {
-      id: 'shortcuts',
-      label: $t('page.app.settings_cat_shortcuts'),
-      scope: 'user',
-    },
-  ];
-
-  const isFiltering = searchQuery.value.trim().length > 0 || modifiedOnly.value;
-
-  return defs
-    .filter(
-      (cat) =>
-        isFiltering || cat.scope === 'all' || cat.scope === activeScope.value,
-    )
-    .map((cat) => {
-      const count = scopeEntries.value.filter((entry) =>
-        cat.id === 'common' ? entry.isCommon : entry.categoryId === cat.id,
-      ).length;
-      return { ...cat, count };
-    })
-    .filter((cat) => !isFiltering || cat.count > 0);
-});
+const tocCategories = computed(() =>
+  buildSettingsTocCategories({
+    activeScope: activeScope.value,
+    modifiedOnly: modifiedOnly.value,
+    scopeEntries: scopeEntries.value,
+    searchQuery: searchQuery.value,
+  }),
+);
 
 const visibleEntries = computed(() => {
   const q = searchQuery.value.trim();
@@ -401,13 +159,6 @@ function selectTocCategory(id: CategoryId) {
   if (searchQuery.value.trim()) {
     searchQuery.value = '';
   }
-}
-
-function getWorkspacePlanLabel(workspace: Workspace): string {
-  if (workspace.id.startsWith('local-')) {
-    return 'local';
-  }
-  return String(workspace.metadata?.plan || 'free');
 }
 
 function handleSelectWorkspace(workspace: Workspace) {
@@ -434,49 +185,6 @@ async function handleSaveOperatorName() {
   } finally {
     savingName.value = false;
   }
-}
-
-function handleThemeModeChange(val: unknown) {
-  if (typeof val !== 'string' || !val) return;
-  updatePreferences({ theme: { mode: val as ThemeModeType } });
-}
-
-function handleBuiltinThemeChange(val: unknown) {
-  if (typeof val !== 'string' || !val) return;
-  const preset = BUILT_IN_THEME_PRESETS.find(
-    (item: BuiltinThemePreset) => item.type === val,
-  );
-  const nextColor =
-    (isDark.value && preset?.darkPrimaryColor) ||
-    preset?.primaryColor ||
-    preset?.color;
-  updatePreferences({
-    theme: {
-      builtinType: val as BuiltinThemeType,
-      ...(nextColor ? { colorPrimary: nextColor } : {}),
-    },
-  });
-}
-
-function handleFontSizeChange(val: unknown) {
-  if (typeof val !== 'string' || !val) return;
-  const size = Number(val);
-  if (Number.isFinite(size)) {
-    updatePreferences({ theme: { fontSize: size } });
-  }
-}
-
-function handleRadiusChange(val: unknown) {
-  if (typeof val === 'string' && val) {
-    updatePreferences({ theme: { radius: val } });
-  }
-}
-
-async function handleLocaleChange(val: unknown) {
-  if (typeof val !== 'string' || !val) return;
-  const locale = val as SupportedLanguagesType;
-  updatePreferences({ app: { locale } });
-  await loadLocaleMessages(locale);
 }
 
 function handleNavigate(path: string) {
@@ -714,368 +422,25 @@ onUnmounted(() => {
               :resettable="Boolean(entry.reset)"
               @reset="entry.reset?.()"
             >
-              <template v-if="entry.id === 'workspace.selected'">
-                <div class="flex flex-col gap-2">
-                  <div class="flex flex-col gap-1">
-                    <button
-                      v-for="workspace in workspaces"
-                      :key="workspace.id"
-                      type="button"
-                      :data-testid="`vscode-settings-workspace-${workspace.id}`"
-                      :disabled="workspace.status !== WORKSPACE_STATUS.ACTIVE"
-                      class="flex w-full max-w-md items-center justify-between gap-2 rounded-md border px-2.5 py-1.5 text-left text-[13px] transition-colors outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 disabled:opacity-50"
-                      :class="
-                        workspace.id === activeWorkspace?.id
-                          ? 'border-primary/60 bg-primary/5 text-foreground'
-                          : 'border-border/60 bg-background/40 text-foreground hover:bg-accent'
-                      "
-                      @click="handleSelectWorkspace(workspace)"
-                    >
-                      <span class="flex min-w-0 items-center gap-2">
-                        <span
-                          class="size-2 shrink-0 rounded-full"
-                          :class="
-                            workspace.id === activeWorkspace?.id
-                              ? 'bg-success'
-                              : 'bg-muted-foreground/40'
-                          "
-                        ></span>
-                        <span class="truncate font-medium">
-                          {{ workspace.name }}
-                        </span>
-                        <span class="truncate text-xs text-muted-foreground">
-                          {{ workspace.slug || 'local' }}
-                        </span>
-                      </span>
-                      <span class="flex shrink-0 items-center gap-1.5">
-                        <Badge variant="outline" class="capitalize">
-                          {{ getWorkspacePlanLabel(workspace) }}
-                        </Badge>
-                        <Check
-                          v-if="workspace.id === activeWorkspace?.id"
-                          class="size-3.5 text-primary"
-                        />
-                      </span>
-                    </button>
-                  </div>
-
-                  <div class="flex flex-wrap items-center gap-2 pt-1">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="xs"
-                      data-testid="vscode-settings-create-workspace"
-                      @click="handleOpenCreateWorkspace"
-                    >
-                      <PlusCircle data-icon="inline-start" />
-                      <span>{{ $t('page.workspace.create_workspace') }}</span>
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="xs"
-                      @click="handleNavigate('/workspaces')"
-                    >
-                      <Building2 data-icon="inline-start" />
-                      <span>{{ $t('page.workspace.manage_workspaces') }}</span>
-                    </Button>
-                  </div>
-                </div>
-              </template>
-
-              <template v-else-if="entry.id === 'account.operatorName'">
-                <div class="flex max-w-md items-center gap-2">
-                  <Input
-                    v-model="operatorNameInput"
-                    data-testid="vscode-settings-operator-input"
-                    :placeholder="$t('page.app.settings_display_name')"
-                    :aria-label="$t('page.app.settings_display_name')"
-                    class="h-8 flex-1 text-[13px]"
-                    @keydown.enter="handleSaveOperatorName"
-                  />
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    data-testid="vscode-settings-operator-save"
-                    :disabled="
-                      savingName ||
-                      !operatorNameInput.trim() ||
-                      operatorNameInput.trim() === displayName
-                    "
-                    @click="handleSaveOperatorName"
-                  >
-                    <Check data-icon="inline-start" />
-                    <span>{{
-                      $t('page.workerNodes.actions.saveChanges')
-                    }}</span>
-                  </Button>
-                </div>
-              </template>
-
-              <template v-else-if="entry.id === 'account.session'">
-                <div
-                  class="flex flex-wrap items-center justify-between gap-3 max-w-lg"
-                >
-                  <div class="flex min-w-0 items-center gap-2.5">
-                    <Avatar class="size-8 shrink-0">
-                      <AvatarImage
-                        v-if="avatar"
-                        :src="avatar"
-                        :alt="displayName"
-                      />
-                      <AvatarFallback class="text-xs">
-                        {{ initials }}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div class="min-w-0">
-                      <div class="flex items-center gap-1.5">
-                        <span
-                          class="truncate text-[13px] font-medium text-foreground"
-                        >
-                          {{ displayName }}
-                        </span>
-                        <Badge variant="outline">
-                          Local
-                        </Badge>
-                      </div>
-                      <p class="truncate text-xs text-muted-foreground">
-                        @{{ username }}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="xs"
-                      @click="handleNavigate('/profile')"
-                    >
-                      <User data-icon="inline-start" />
-                      <span>{{ $t('page.auth.profile') }}</span>
-                    </Button>
-                    <Button
-                      v-if="preferences.widget.lockScreen"
-                      type="button"
-                      variant="outline"
-                      size="xs"
-                      @click="handleOpenLockScreen"
-                    >
-                      <LockKeyhole data-icon="inline-start" />
-                      <span>{{ $t('ui.widgets.lockScreen.title') }}</span>
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="xs"
-                      @click="handleLogout"
-                    >
-                      <LogOut data-icon="inline-start" />
-                      <span>{{ $t('common.logout') }}</span>
-                    </Button>
-                  </div>
-                </div>
-              </template>
-
-              <template v-else-if="entry.id === 'appearance.themeMode'">
-                <Select
-                  :model-value="preferences.theme.mode"
-                  @update:model-value="handleThemeModeChange"
-                >
-                  <SelectTrigger class="h-8 w-56 text-[13px]">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      <SelectItem
-                        v-for="item in themeModeOptions"
-                        :key="item.value"
-                        :value="item.value"
-                      >
-                        {{ item.label }}
-                      </SelectItem>
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-              </template>
-
-              <template v-else-if="entry.id === 'appearance.builtinTheme'">
-                <Select
-                  :model-value="preferences.theme.builtinType"
-                  @update:model-value="handleBuiltinThemeChange"
-                >
-                  <SelectTrigger class="h-8 w-56 text-[13px]">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      <SelectItem
-                        v-for="preset in BUILT_IN_THEME_PRESETS"
-                        :key="preset.type"
-                        :value="preset.type"
-                      >
-                        <span class="flex items-center gap-2 capitalize">
-                          <span
-                            class="size-3 shrink-0 rounded-full border border-border/60"
-                            :style="{ backgroundColor: preset.color }"
-                          ></span>
-                          <span>{{ preset.type }}</span>
-                        </span>
-                      </SelectItem>
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-              </template>
-
-              <template v-else-if="entry.id === 'appearance.fontSize'">
-                <ToggleGroup
-                  :model-value="String(preferences.theme.fontSize)"
-                  type="single"
-                  size="sm"
-                  variant="outline"
-                  @update:model-value="handleFontSizeChange"
-                >
-                  <ToggleGroupItem
-                    v-for="size in fontSizeOptions"
-                    :key="size"
-                    :value="size"
-                    class="px-3 text-xs"
-                  >
-                    {{ size }}px
-                  </ToggleGroupItem>
-                </ToggleGroup>
-              </template>
-
-              <template v-else-if="entry.id === 'appearance.radius'">
-                <ToggleGroup
-                  :model-value="preferences.theme.radius"
-                  type="single"
-                  size="sm"
-                  variant="outline"
-                  @update:model-value="handleRadiusChange"
-                >
-                  <ToggleGroupItem
-                    v-for="r in radiusOptions"
-                    :key="r"
-                    :value="r"
-                    class="px-3 text-xs"
-                  >
-                    {{ r }}
-                  </ToggleGroupItem>
-                </ToggleGroup>
-              </template>
-
-              <template v-else-if="entry.id === 'workbench.language'">
-                <Select
-                  :model-value="preferences.app.locale"
-                  @update:model-value="handleLocaleChange"
-                >
-                  <SelectTrigger class="h-8 w-56 text-[13px]">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      <SelectItem
-                        v-for="lang in languageOptions"
-                        :key="lang.value"
-                        :value="lang.value"
-                      >
-                        {{ lang.label }}
-                      </SelectItem>
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-              </template>
-
-              <template v-else-if="entry.id === 'workbench.sidebarRail'">
-                <div class="flex items-center gap-2">
-                  <Checkbox
-                    id="setting-workbench-sidebar-rail"
-                    :model-value="
-                      Boolean(workbench?.contextKeys.value.sidebarCollapsed)
-                    "
-                    @update:model-value="
-                      (checked) => {
-                        workbench?.setSidebarMode(
-                          checked === true ? 'rail' : 'expanded',
-                        );
-                      }
-                    "
-                  />
-                  <Label
-                    for="setting-workbench-sidebar-rail"
-                    class="cursor-pointer text-[13px] font-normal"
-                  >
-                    {{ $t('page.app.menu_collapse_sidebar') }}
-                  </Label>
-                </div>
-              </template>
-
-              <template v-else-if="entry.id === 'workbench.statusBar'">
-                <div class="flex items-center gap-2">
-                  <Checkbox
-                    id="setting-workbench-statusbar"
-                    :model-value="
-                      Boolean(workbench?.contextKeys.value.statusBarVisible)
-                    "
-                    @update:model-value="
-                      (checked) => {
-                        const next = checked === true;
-                        if (
-                          workbench &&
-                          next !== workbench.contextKeys.value.statusBarVisible
-                        ) {
-                          workbench.toggleStatusBar();
-                        }
-                      }
-                    "
-                  />
-                  <Label
-                    for="setting-workbench-statusbar"
-                    class="cursor-pointer text-[13px] font-normal"
-                  >
-                    {{ $t('page.app.menu_show_activity') }}
-                  </Label>
-                </div>
-              </template>
-
-              <template v-else-if="entry.id === 'workbench.animations'">
-                <div class="flex items-center gap-2">
-                  <Checkbox
-                    id="setting-workbench-animations"
-                    :model-value="preferences.transition.enable"
-                    @update:model-value="
-                      (checked) => {
-                        updatePreferences({
-                          transition: { enable: checked === true },
-                        });
-                      }
-                    "
-                  />
-                  <Label
-                    for="setting-workbench-animations"
-                    class="cursor-pointer text-[13px] font-normal"
-                  >
-                    {{ $t('preferences.animation.transition') }}
-                  </Label>
-                </div>
-              </template>
-
-              <template v-else-if="entry.id === 'shortcuts.reference'">
-                <div class="flex max-w-md flex-col divide-y divide-border/50">
-                  <div
-                    v-for="item in shortcutRows"
-                    :key="item.keys"
-                    class="flex items-center justify-between py-1.5 text-xs"
-                  >
-                    <span class="text-muted-foreground">{{ item.label }}</span>
-                    <KbdGroup>
-                      <Kbd>{{ item.keys }}</Kbd>
-                    </KbdGroup>
-                  </div>
-                </div>
-              </template>
+              <SettingsEntryControl
+                v-model:operator-name="operatorNameInput"
+                :active-workspace="activeWorkspace"
+                :avatar="avatar"
+                :display-name="displayName"
+                :entry-id="entry.id"
+                :initials="initials"
+                :language-options="languageOptions"
+                :saving-name="savingName"
+                :shortcut-rows="shortcutRows"
+                :username="username"
+                :workspaces="workspaces"
+                @logout="handleLogout"
+                @navigate="handleNavigate"
+                @open-create-workspace="handleOpenCreateWorkspace"
+                @open-lock-screen="handleOpenLockScreen"
+                @save-operator-name="handleSaveOperatorName"
+                @select-workspace="handleSelectWorkspace"
+              />
             </VscodeSettingItem>
           </div>
         </div>

@@ -157,7 +157,9 @@ function formatCheckedAt(ts?: null | number): string {
               v-if="svc.checkedAt || (svc.retryCount ?? 0) > 0"
               class="flex flex-wrap items-center gap-2 text-muted-foreground tabular-nums"
             >
-              <span v-if="svc.checkedAt">{{ formatCheckedAt(svc.checkedAt) }}</span>
+              <span v-if="svc.checkedAt">{{
+                formatCheckedAt(svc.checkedAt)
+              }}</span>
               <span v-if="(svc.retryCount ?? 0) > 0">
                 {{
                   $t('page.backgroundTasks.serviceRetryHint', {

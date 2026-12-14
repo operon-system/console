@@ -19,7 +19,7 @@ import {
 } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
-import { Activity, Eye, Radio, Square, Trash2 } from '@lucide/vue';
+import { Activity, Eye, LocateFixed, Radio, Square, Trash2 } from '@lucide/vue';
 
 import { $t } from '../../locales';
 import { formatActivityDisplay } from './columns';
@@ -34,6 +34,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   clearEvents: [];
+  focusProfile: [profile: BrowserProfileRecord];
   inspectProfile: [profile: BrowserProfileRecord];
   inspectTargetId: [id: string];
   stopProfile: [profile: BrowserProfileRecord];
@@ -127,6 +128,15 @@ function resolveSessionSubtitle(profile: BrowserProfileRecord): string {
             <Button
               size="icon-xs"
               variant="ghost"
+              :aria-label="$t('browsers.action_focus_window')"
+              :title="$t('browsers.action_focus_window')"
+              @click="emit('focusProfile', profile)"
+            >
+              <LocateFixed />
+            </Button>
+            <Button
+              size="icon-xs"
+              variant="ghost"
               :aria-label="$t('browsers.action_inspect')"
               :title="$t('browsers.action_inspect')"
               @click="emit('inspectProfile', profile)"
@@ -204,11 +214,7 @@ function resolveSessionSubtitle(profile: BrowserProfileRecord): string {
         class="flex flex-col gap-2 px-3 py-2"
         data-testid="sse-events-skeleton"
       >
-        <div
-          v-for="idx in 3"
-          :key="idx"
-          class="flex items-start gap-2 py-1"
-        >
+        <div v-for="idx in 3" :key="idx" class="flex items-start gap-2 py-1">
           <Skeleton class="mt-1 size-1.5 shrink-0 rounded-full" />
           <div class="flex min-w-0 flex-1 flex-col gap-1.5">
             <Skeleton class="h-3 w-4/5 rounded-sm" />

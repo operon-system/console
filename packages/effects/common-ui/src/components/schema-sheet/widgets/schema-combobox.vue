@@ -40,7 +40,6 @@ defineOptions({
   inheritAttrs: false,
 });
 
-const attrs = useAttrs();
 const props = withDefaults(defineProps<Props>(), {
   allowCreate: true,
   clearable: false,
@@ -55,11 +54,10 @@ const props = withDefaults(defineProps<Props>(), {
   testId: undefined,
   triggerClass: undefined,
 });
-
 const emit = defineEmits<{
   'update:modelValue': [value: string];
 }>();
-
+const attrs = useAttrs();
 const open = ref(false);
 const searchQuery = ref('');
 
@@ -129,16 +127,16 @@ function onSearchInput(event: Event) {
             props.triggerClass,
           )
         "
-        :data-testid="props.testId ?? (attrs['data-testid'] as string | undefined)"
+        :data-testid="
+          props.testId ?? (attrs['data-testid'] as string | undefined)
+        "
         :disabled="props.disabled"
         role="combobox"
         type="button"
         variant="outline"
       >
         <span class="flex min-w-0 items-center gap-1.5 truncate">
-          <span class="truncate">{{
-            displayLabel || props.placeholder
-          }}</span>
+          <span class="truncate">{{ displayLabel || props.placeholder }}</span>
           <Badge
             v-if="matchedOption?.badge"
             class="h-4 px-1 text-[10px] font-normal tabular-nums"
@@ -193,9 +191,7 @@ function onSearchInput(event: Event) {
               </Badge>
             </CommandItem>
           </CommandGroup>
-          <CommandSeparator
-            v-if="canCreate && props.options.length > 0"
-          />
+          <CommandSeparator v-if="canCreate && props.options.length > 0" />
           <CommandGroup v-if="canCreate">
             <CommandItem
               :value="`__create__:${normalizedSearch}`"

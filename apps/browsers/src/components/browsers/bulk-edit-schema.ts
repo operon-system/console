@@ -9,10 +9,7 @@ import type {
 import type { PoolProxyRecord } from '../../api/proxies';
 
 import { $t } from '../../locales';
-import {
-  parseCommaList,
-  parseStartupFlags,
-} from './browser-profile-payload';
+import { parseCommaList, parseStartupFlags } from './browser-profile-payload';
 import {
   getAcceptLangOptions,
   getStaticLanguageOptions,
@@ -107,7 +104,8 @@ function countProxyLocaleMismatches(
     const expected = resolveProxyCountryPreset(pool?.countryCode);
     if (!expected) continue;
 
-    const effectiveLang = opts.overrideLang || target.fingerprintConfig?.lang || '';
+    const effectiveLang =
+      opts.overrideLang || target.fingerprintConfig?.lang || '';
     const effectiveTz = opts.overrideTz || target.timezone || '';
     const langConflict =
       Boolean(effectiveLang) &&
@@ -267,10 +265,44 @@ export const BULK_FIELD_REGISTRY: readonly BulkFieldDescriptor[] = [
   },
   {
     applyToPatch: ({ draft, patch }) => {
+      const mode = String(draft.startupUrlsMode ?? BULK_KEEP_SENTINEL);
       const urls = parseCommaList(draft.startupUrlsRaw);
-      if (urls.length > 0) patch.startupUrls = urls;
+      if (mode === BULK_CLEAR_SENTINEL) {
+        patch.startupUrls = [];
+        return;
+      }
+      if (mode === 'replace' || urls.length > 0) {
+        patch.startupUrls = urls;
+      }
     },
     buildSchemaFields: () => [
+      {
+        colSpan: 2,
+        component: 'Select',
+        componentProps: () => ({
+          options: [
+            keepOption(),
+            {
+              label: $t('browsers.bulk_edit_urls_replace'),
+              value: 'replace',
+            },
+            {
+              label: $t('browsers.bulk_edit_urls_clear'),
+              value: BULK_CLEAR_SENTINEL,
+            },
+          ],
+        }),
+        defaultValue: BULK_KEEP_SENTINEL,
+        id: 'bulk-startup-urls-mode',
+        label: () => $t('browsers.bulk_edit_urls_mode'),
+        name: 'startupUrlsMode',
+        onValueChange: (val, { setFieldValue }) => {
+          if (val === BULK_CLEAR_SENTINEL || val === BULK_KEEP_SENTINEL) {
+            setFieldValue('startupUrlsRaw', '');
+          }
+        },
+        testId: 'bulk-field-startup-urls-mode',
+      },
       {
         colSpan: 2,
         component: 'TagsInput',
@@ -287,13 +319,48 @@ export const BULK_FIELD_REGISTRY: readonly BulkFieldDescriptor[] = [
         id: 'bulk-startup-urls',
         label: () => $t('browsers.detail_startup_urls'),
         name: 'startupUrlsRaw',
-        placeholder: $t('browsers.bulk_edit_keep_ph'),
+        onValueChange: (val, { form, setFieldValue }) => {
+          if (
+            parseCommaList(val).length > 0 &&
+            form.startupUrlsMode === BULK_KEEP_SENTINEL
+          ) {
+            setFieldValue('startupUrlsMode', 'replace');
+          }
+        },
+        placeholder: $t('browsers.bulk_edit_urls_ph'),
         testId: 'bulk-field-startup-urls',
+        visibleWhen: ({ form }) => form.startupUrlsMode !== BULK_CLEAR_SENTINEL,
       },
     ],
-    defaults: { startupUrlsRaw: '' },
-    formNames: ['startupUrlsRaw'],
-    hasChange: (draft) => parseCommaList(draft.startupUrlsRaw).length > 0,
+    defaults: { startupUrlsMode: BULK_KEEP_SENTINEL, startupUrlsRaw: '' },
+    evaluateWarnings: ({ draft, targets }) => {
+      const mode = String(draft.startupUrlsMode ?? BULK_KEEP_SENTINEL);
+      const urls = parseCommaList(draft.startupUrlsRaw);
+      if (
+        mode === BULK_CLEAR_SENTINEL ||
+        (mode === 'replace' && urls.length === 0)
+      ) {
+        return [
+          {
+            code: 'clear_all_startup_urls',
+            message: $t('browsers.bulk_edit_warn_clear_urls', {
+              count: targets.length,
+            }),
+            severity: 'warning',
+          },
+        ];
+      }
+      return [];
+    },
+    formNames: ['startupUrlsMode', 'startupUrlsRaw'],
+    hasChange: (draft) => {
+      const mode = String(draft.startupUrlsMode ?? BULK_KEEP_SENTINEL);
+      return (
+        mode === BULK_CLEAR_SENTINEL ||
+        mode === 'replace' ||
+        parseCommaList(draft.startupUrlsRaw).length > 0
+      );
+    },
     key: 'startupUrls',
     requiresRestart: true,
     tier: 'safe',
