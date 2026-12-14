@@ -45,11 +45,11 @@ import {
 } from '@lucide/vue';
 
 import { $t } from '../locales';
-import { displayStepDuration } from '../utils/ci-formatters';
 import {
   extractErrorTrace,
   splitHighlightSegments,
 } from '../utils/ci-log-parser';
+import LiveElapsedText from './LiveElapsedText.vue';
 import RunStatusIcon from './RunStatusIcon.vue';
 
 defineOptions({ name: 'RunStepList' });
@@ -57,7 +57,6 @@ defineOptions({ name: 'RunStepList' });
 const props = defineProps<{
   activeJob: CiLogRun;
   hasActiveFilter: boolean;
-  nowMs: number;
   searchMatcher: null | RegExp;
   steps: Array<{ filteredLines: CiLogLine[]; step: CiStepBlock }>;
 }>();
@@ -188,7 +187,12 @@ function visibleFilteredLines(
                   step.status === 'running' && 'font-medium text-primary',
                 ]"
               >
-                {{ displayStepDuration(step, activeJob, nowMs) }}
+                <LiveElapsedText
+                  :fallback="step.status === 'stopped' ? '—' : '...'"
+                  :running="step.status === 'running'"
+                  :seconds="step.seconds"
+                  :started-at="step.startedAt ?? activeJob.timestamp"
+                />
               </span>
               <ChevronDown
                 class="size-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-180"

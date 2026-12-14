@@ -113,12 +113,16 @@ export function useProcessStream(
     }
   }
 
-  function handleSsePayload(raw: string) {
+  function handleSsePayload(rawOrPayload: Record<string, unknown> | string) {
     let payload: Record<string, unknown>;
-    try {
-      payload = JSON.parse(raw) as Record<string, unknown>;
-    } catch {
-      return;
+    if (typeof rawOrPayload === 'string') {
+      try {
+        payload = JSON.parse(rawOrPayload) as Record<string, unknown>;
+      } catch {
+        return;
+      }
+    } else {
+      payload = rawOrPayload;
     }
 
     const type = payload.type;
@@ -162,8 +166,8 @@ export function useProcessStream(
         connected.value = false;
         sawError = true;
       },
-      onEvent: (_event, raw) => {
-        handleSsePayload(raw);
+      onEvent: (event) => {
+        handleSsePayload(event as Record<string, unknown>);
       },
       onOpen: () => {
         connected.value = true;

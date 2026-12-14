@@ -1,6 +1,6 @@
 import type { Ref } from 'vue';
 
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue';
 
 import { useBrowserDriversStore } from '../stores/browser-drivers';
 import { useBrowserEventsStore } from '../stores/browser-events';
@@ -29,6 +29,7 @@ export function useBrowserLiveSync(options: UseBrowserLiveSyncOptions) {
       ? true
       : document.visibilityState !== 'hidden',
   );
+  const isViewActive = ref(true);
 
   let activityPollTimer: null | ReturnType<typeof setInterval> = null;
 
@@ -46,12 +47,13 @@ export function useBrowserLiveSync(options: UseBrowserLiveSyncOptions) {
   function syncActivityPolling() {
     clearActivityPoll();
     if (
+      isViewActive.value &&
       options.activePanel.value === 'profiles' &&
       options.isDaemonHealthy.value &&
       store.stats.running > 0 &&
       isDocumentVisible.value
     ) {
-      const intervalMs = eventsStore.sseStatus === 'open' ? 15_000 : 4000;
+      const intervalMs = eventsStore.sseStatus === 'open' ? 30_000 : 5000;
       activityPollTimer = setInterval(() => {
         void store.fetchBrowsers(true).catch(() => {});
       }, intervalMs);
@@ -60,6 +62,7 @@ export function useBrowserLiveSync(options: UseBrowserLiveSyncOptions) {
 
   watch(
     [
+      isViewActive,
       options.activePanel,
       () => options.isDaemonHealthy.value,
       () => store.stats.running > 0,
@@ -92,6 +95,18 @@ export function useBrowserLiveSync(options: UseBrowserLiveSyncOptions) {
     void driversStore.fetchDrivers().catch(() => {});
     void proxiesStore.fetchProxies().catch(() => {});
     options.onMountActivate?.();
+  });
+
+  onActivated(() => {
+    isViewActive.value = true;
+    eventsStore.subscribeEvents();
+  });
+
+  onDeactivated(() => {
+    isViewActive.value = false;
+    clearActivityPoll();
+    store.clearPendingRefresh();
+    eventsStore.unsubscribeEvents();
   });
 
   onBeforeUnmount(() => {

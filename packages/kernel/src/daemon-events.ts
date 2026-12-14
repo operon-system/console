@@ -59,9 +59,15 @@ function ensureHubSource(port: number, hub: DaemonSseHub) {
           listener.onOpen?.();
         }
       }
-      const rawData = JSON.stringify(parsed);
+      let rawData: null | string = null;
       for (const listener of hub.listeners) {
-        listener.onEvent?.(parsed, rawData);
+        if (!listener.onEvent) continue;
+        if (listener.onEvent.length > 1) {
+          rawData ??= JSON.stringify(parsed);
+          listener.onEvent(parsed, rawData);
+        } else {
+          (listener.onEvent as (event: OperonEvent) => void)(parsed);
+        }
       }
     },
     onStatusChange: (nextStatus) => {

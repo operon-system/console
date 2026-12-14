@@ -101,6 +101,7 @@ const {
   clearSelectedCell,
   handleWrapperKeydown,
   resolveCellClassName,
+  scheduleSyncDomSelection,
   selectCellFromEvent,
   selectedCell,
   syncDomSelection,
@@ -391,14 +392,14 @@ defineExpose({
           @scroll="
             (params) => {
               contextMenuRef?.close();
-              syncDomSelection();
+              scheduleSyncDomSelection();
               emit('scroll', params);
             }
           "
           @scroll-boundary="
             (params) => {
               contextMenuRef?.close();
-              syncDomSelection();
+              scheduleSyncDomSelection();
               emit('scrollBoundary', params);
             }
           "

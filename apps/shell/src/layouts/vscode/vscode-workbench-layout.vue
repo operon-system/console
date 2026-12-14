@@ -2,7 +2,7 @@
 import type { NotificationItem } from '@operon/layouts';
 import type { MenuRecordRaw } from '@operon/types';
 
-import { computed, onMounted, onUnmounted, watch } from 'vue';
+import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, watch } from 'vue';
 import { RouterView, useRoute, useRouter } from 'vue-router';
 
 import { ELEMENT_ID_LAYOUT_SCROLL } from '@operon/constants';
@@ -18,7 +18,7 @@ import {
 } from '@operon/layouts';
 import { preferences, usePreferences } from '@operon/preferences';
 import { useAccessStore, useUserStore } from '@operon/stores';
-import { cloneDeep, isHttpUrl, mapTree, openWindow } from '@operon/utils';
+import { isHttpUrl, mapTree, openWindow } from '@operon/utils';
 
 import { Menu } from '@operon-core/menu-ui';
 import { Button, OperonBackTop, Spinner } from '@operon-core/shadcn-ui';
@@ -39,7 +39,6 @@ import { isTauriEnvironment } from '#/adapter/desktop';
 import BackgroundTasksSheet from '#/components/common/background-tasks-sheet.vue';
 import DaemonAuthDialog from '#/components/common/daemon-auth-dialog.vue';
 import ShellToolDialogs from '#/components/common/shell-tool-dialogs.vue';
-import WorkbenchPanel from '#/components/common/workbench-panel.vue';
 import { useAppUpdater } from '#/composables/use-app-updater';
 import WindowControls from '#/layouts/widgets/window-controls.vue';
 import { $t } from '#/locales';
@@ -51,6 +50,17 @@ import TitlebarLogoMenu from './titlebar-logo-menu.vue';
 import TitlebarMenubar from './titlebar-menubar.vue';
 import { useShellStatusItems } from './use-shell-status-items';
 import WorkbenchSettingsDialog from './workbench-settings-dialog.vue';
+
+const WorkbenchPanel = defineAsyncComponent(
+  () => import('#/components/common/workbench-panel.vue'),
+);
+
+const KEEP_ALIVE_VIEWS = [
+  'BrowsersView',
+  'TasksOverviewView',
+  'ActionsRunsView',
+  'NotificationsView',
+];
 
 defineOptions({ name: 'VscodeWorkbenchLayout' });
 
@@ -67,6 +77,7 @@ const { installUpdate, isUpdating, updateAvailable } = useAppUpdater();
 
 const isDesktop = isTauriEnvironment();
 const layoutScrollTarget = `#${ELEMENT_ID_LAYOUT_SCROLL}`;
+const panelHasOpened = ref(false);
 
 const workbench = provideWorkbenchService({
   commandCenterVisible: true,
@@ -121,9 +132,19 @@ useShellStatusItems();
 
 const translatedMenus = computed<MenuRecordRaw[]>(() =>
   mapTree(accessStore.accessMenus, (item) => ({
-    ...cloneDeep(item),
+    ...item,
     name: $t(item.name),
   })),
+);
+
+watch(
+  () => workbench.contextKeys.value.panelVisible,
+  (visible) => {
+    if (visible) {
+      panelHasOpened.value = true;
+    }
+  },
+  { immediate: true },
 );
 
 const activeMenuPath = computed(
@@ -265,13 +286,17 @@ async function handleInstallUpdate() {
 
     <template #editor>
       <EditorAreaPart>
-        <RouterView />
+        <RouterView v-slot="{ Component, route: viewRoute }">
+          <KeepAlive :include="KEEP_ALIVE_VIEWS" :max="4">
+            <component :is="Component" :key="viewRoute.path" />
+          </KeepAlive>
+        </RouterView>
       </EditorAreaPart>
     </template>
 
     <template #panel>
       <PanelPart>
-        <WorkbenchPanel />
+        <WorkbenchPanel v-if="panelHasOpened" />
       </PanelPart>
     </template>
 

@@ -43,16 +43,25 @@ function normalizeCarriageReturns(raw: string): string {
 }
 
 const normalizedState = computed(() => {
-  const clean = normalizeCarriageReturns(output.value);
+  const raw = output.value;
   if (showAllLines.value || props.maxLines <= 0) {
-    return { text: clean, totalLines: 0, truncated: false };
+    return {
+      text: normalizeCarriageReturns(raw),
+      totalLines: 0,
+      truncated: false,
+    };
   }
-  const lines = clean.split('\n');
+  const lines = raw.split(/\r?\n/);
   if (lines.length <= props.maxLines) {
-    return { text: clean, totalLines: lines.length, truncated: false };
+    return {
+      text: normalizeCarriageReturns(raw),
+      totalLines: lines.length,
+      truncated: false,
+    };
   }
+  const tail = lines.slice(-props.maxLines).join('\n');
   return {
-    text: lines.slice(-props.maxLines).join('\n'),
+    text: normalizeCarriageReturns(tail),
     totalLines: lines.length,
     truncated: true,
   };

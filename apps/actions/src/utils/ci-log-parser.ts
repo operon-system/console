@@ -470,6 +470,30 @@ function finalizeInactiveJob(job: CiLogRun, isActive: boolean): CiLogRun {
   };
 }
 
+function buildParsedJob(opts: {
+  cache: Record<string, CiCacheEntry>;
+  cacheKey?: string;
+  content: string;
+  isActive: boolean;
+  logFile: string;
+  suite: string;
+  updatedAt: string;
+}): CiLogRun {
+  return finalizeInactiveJob(
+    parseCiLogFile(
+      {
+        content: opts.content,
+        name: opts.logFile,
+        sizeBytes: opts.content.length,
+        suite: opts.suite,
+        updatedAt: opts.updatedAt,
+      },
+      opts.cache[opts.cacheKey ?? opts.suite] ?? null,
+    ),
+    opts.isActive,
+  );
+}
+
 export function parseWorkflowRunJobs(
   rawContent: string,
   logFile: string,
@@ -483,36 +507,20 @@ export function parseWorkflowRunJobs(
   const entries = Object.entries(sections);
   if (entries.length > 0) {
     return entries.map(([suite, content]) =>
-      finalizeInactiveJob(
-        parseCiLogFile(
-          {
-            content,
-            name: logFile,
-            sizeBytes: content.length,
-            suite,
-            updatedAt,
-          },
-          cache[suite] ?? null,
-        ),
-        isActive,
-      ),
+      buildParsedJob({ cache, content, isActive, logFile, suite, updatedAt }),
     );
   }
 
   return [
-    finalizeInactiveJob(
-      parseCiLogFile(
-        {
-          content: rawContent,
-          name: logFile,
-          sizeBytes: rawContent.length,
-          suite: fallbackTarget || 'run',
-          updatedAt,
-        },
-        cache[fallbackTarget] ?? null,
-      ),
+    buildParsedJob({
+      cache,
+      cacheKey: fallbackTarget,
+      content: rawContent,
       isActive,
-    ),
+      logFile,
+      suite: fallbackTarget || 'run',
+      updatedAt,
+    }),
   ];
 }
 

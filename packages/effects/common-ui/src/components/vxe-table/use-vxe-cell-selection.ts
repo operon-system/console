@@ -2,7 +2,7 @@ import type { VxeGridInstance, VxeGridProps, VxeTableDefines } from 'vxe-table';
 
 import type { Ref } from 'vue';
 
-import { nextTick, ref } from 'vue';
+import { nextTick, onBeforeUnmount, ref } from 'vue';
 
 import { $t } from '@operon/locales';
 
@@ -135,6 +135,8 @@ export function useVxeCellSelection<
 >(opts: UseVxeCellSelectionOptions<TData>) {
   const selectedCell = ref<null | VxeSelectedCell>(null);
   const { copyToClipboard } = useClipboard();
+  let hasDomSelection = false;
+  let scrollSyncRaf: null | number = null;
 
   function getKeyField(): string {
     return String(opts.options.value.rowConfig?.keyField ?? 'id');
@@ -172,23 +174,61 @@ export function useVxeCellSelection<
   }
 
   function syncDomSelection() {
+    const active = selectedCell.value;
+    if (!opts.enabled.value || !active) {
+      if (!hasDomSelection) {
+        return;
+      }
+      const root = opts.wrapperRef.value;
+      if (root) {
+        for (const el of root.querySelectorAll('td.operon-cell--selected')) {
+          el.classList.remove('col--selected', 'operon-cell--selected');
+        }
+      }
+      hasDomSelection = false;
+      return;
+    }
     const root = opts.wrapperRef.value;
     if (!root) {
       return;
     }
-    for (const el of root.querySelectorAll('td.operon-cell--selected')) {
-      el.classList.remove('col--selected', 'operon-cell--selected');
-    }
-    const active = selectedCell.value;
-    if (!opts.enabled.value || !active) {
-      return;
+    if (hasDomSelection) {
+      for (const el of root.querySelectorAll('td.operon-cell--selected')) {
+        el.classList.remove('col--selected', 'operon-cell--selected');
+      }
     }
     const rowSel = `tr.vxe-body--row[rowid="${escapeSelectorValue(active.rowKey)}"]`;
     const colSel = `td.vxe-body--column[colid="${escapeSelectorValue(active.columnId)}"]`;
-    for (const cell of root.querySelectorAll(`${rowSel} ${colSel}`)) {
+    const cells = root.querySelectorAll(`${rowSel} ${colSel}`);
+    for (const cell of cells) {
       cell.classList.add('col--selected', 'operon-cell--selected');
     }
+    hasDomSelection = cells.length > 0;
   }
+
+  function scheduleSyncDomSelection() {
+    if (!selectedCell.value && !hasDomSelection) {
+      return;
+    }
+    if (typeof requestAnimationFrame !== 'function') {
+      syncDomSelection();
+      return;
+    }
+    if (scrollSyncRaf !== null) {
+      return;
+    }
+    scrollSyncRaf = requestAnimationFrame(() => {
+      scrollSyncRaf = null;
+      syncDomSelection();
+    });
+  }
+
+  onBeforeUnmount(() => {
+    if (scrollSyncRaf !== null && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(scrollSyncRaf);
+      scrollSyncRaf = null;
+    }
+  });
 
   function selectCellFromEvent(
     params: VxeTableDefines.CellClickEventParams<TData>,
@@ -395,6 +435,7 @@ export function useVxeCellSelection<
     clearSelectedCell,
     handleWrapperKeydown,
     resolveCellClassName,
+    scheduleSyncDomSelection,
     selectCellFromEvent,
     selectedCell,
     syncDomSelection,

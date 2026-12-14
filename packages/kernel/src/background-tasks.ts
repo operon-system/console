@@ -37,6 +37,15 @@ function createBackgroundMonitor(api: KernelApiContext) {
 
   let subscribers = 0;
   let unsubscribeEvents: (() => void) | null = null;
+  let refreshTimer: null | ReturnType<typeof setTimeout> = null;
+
+  function scheduleRefresh() {
+    if (refreshTimer) return;
+    refreshTimer = setTimeout(() => {
+      refreshTimer = null;
+      void refresh(true);
+    }, 250);
+  }
 
   function upsertSummary(incoming: ProcessSummary) {
     const idx = processes.value.findIndex((p) => p.runId === incoming.runId);
@@ -88,13 +97,17 @@ function createBackgroundMonitor(api: KernelApiContext) {
           parsed.type === 'browser_running' ||
           parsed.type === 'browser_stopped'
         ) {
-          void refresh(true);
+          scheduleRefresh();
         }
       },
     });
   }
 
   function disconnect() {
+    if (refreshTimer) {
+      clearTimeout(refreshTimer);
+      refreshTimer = null;
+    }
     if (!unsubscribeEvents) return;
     unsubscribeEvents();
     unsubscribeEvents = null;

@@ -444,6 +444,7 @@ async function handleRefreshActive() {
       </SecondarySidebarPortal>
 
       <BrowserFormSheet
+        v-if="mountedDialogs.formSheet"
         v-model:open="profileSheetOpen"
         :initial-section="profileSheetSection"
         :target="store.detailTarget"

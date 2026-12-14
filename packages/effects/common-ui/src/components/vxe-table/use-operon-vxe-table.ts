@@ -635,7 +635,7 @@ export function useOperonVxeTable<
       data: EMPTY_DATA,
       density: density.value,
       isRowDirty,
-      loading: loading.value || saving.value,
+      loading: false,
       onCellChange,
       onDeleteRow: (row) => void handleDeleteRow(row),
       onRevertRow: (row) => void handleRevertRow(row),
@@ -698,6 +698,7 @@ export function useOperonVxeTable<
       checkboxConfig: struct.checkboxConfig,
       columns: struct.columns,
       data: rows.value,
+      loading: loading.value || saving.value,
       virtualYConfig: struct.virtualYConfig,
     };
     if (struct.menuConfig) {

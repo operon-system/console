@@ -12,7 +12,6 @@ import { initStores } from '@operon/stores';
 import '@operon/styles';
 
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query';
-import { useTitle } from '@vueuse/core';
 
 import { createHostKernel } from '#/kernel/host-kernel';
 import { $t, setupI18n } from '#/locales';
@@ -120,15 +119,14 @@ async function bootstrap(namespace: string) {
   // Register access control directives
   registerAccessDirective(app);
 
-  // Dynamically update document title
+  // Dynamically update document title without leaking per-navigation watchers
   watchEffect(() => {
-    if (preferences.app.dynamicTitle) {
+    if (preferences.app.dynamicTitle && typeof document !== 'undefined') {
       const routeTitle = router.currentRoute.value.meta?.title;
       const translatedTitle =
         typeof routeTitle === 'string' ? $t(routeTitle) : '';
-      const pageTitle =
+      document.title =
         (translatedTitle ? `${translatedTitle} - ` : '') + preferences.app.name;
-      useTitle(pageTitle);
     }
   });
 

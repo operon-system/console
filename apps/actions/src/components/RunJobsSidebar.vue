@@ -18,7 +18,7 @@ import {
 import { CircleDashed, LayoutList } from '@lucide/vue';
 
 import { $t } from '../locales';
-import { displayRunDuration } from '../utils/ci-formatters';
+import LiveElapsedText from './LiveElapsedText.vue';
 import RunStatusIcon from './RunStatusIcon.vue';
 
 defineOptions({ name: 'RunJobsSidebar' });
@@ -27,7 +27,6 @@ defineProps<{
   activeJobKey: string;
   ciOnlyJobs: ReadonlyArray<{ id: string; name: string }>;
   jobs: ReadonlyArray<CiLogRun>;
-  nowMs: number;
   summaryTabKey: string;
 }>();
 
@@ -101,7 +100,11 @@ const emit = defineEmits<{
                 </div>
               </div>
               <span class="text-muted-foreground shrink-0 text-xs tabular-nums">
-                {{ displayRunDuration(job, nowMs) }}
+                <LiveElapsedText
+                  :running="job.status === 'running'"
+                  :seconds="job.totalSeconds"
+                  :started-at="job.timestamp"
+                />
               </span>
             </button>
           </QueueItem>

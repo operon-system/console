@@ -168,7 +168,7 @@ const {
   columns: toggleColumns,
   createGridOptions: (ctx) => createBrowsersGridOptions(ctx),
   defaultColumnVisibility: DEFAULT_BROWSER_COLUMN_VISIBILITY,
-  defaultPageSize: 1000,
+  defaultPageSize: 50,
   exportFilename: 'operon-browsers',
   fetchPage,
   filterFields,
@@ -186,6 +186,27 @@ const mergedGridOptions = computed(() => ({
   ...gridOptions.value,
   loading: store.loading && !store.initialLoading,
 }));
+
+const selectedIds = computed(() => selectedRows.value.map((row) => row.id));
+
+const launchProgressById = computed(() => {
+  const map = new Map<
+    string,
+    NonNullable<ReturnType<typeof store.getLaunchDriverProgress>>
+  >();
+  if (store.mutatingIds.length === 0) {
+    return map;
+  }
+  for (const id of store.mutatingIds) {
+    const profile = store.items.find((item) => item.id === id);
+    if (!profile || profile.isRunning) continue;
+    const prog = store.getLaunchDriverProgress(profile);
+    if (prog) {
+      map.set(id, prog);
+    }
+  }
+  return map;
+});
 
 let refreshQueued = false;
 
@@ -301,7 +322,7 @@ async function handleCancelDriverLaunch(version: string) {
               :running-count="store.stats.running"
             />
             <SyncControlPopover
-              :selected-ids="selectedRows.map((row) => row.id)"
+              :selected-ids="selectedIds"
             />
           </template>
 
@@ -356,15 +377,13 @@ async function handleCancelDriverLaunch(version: string) {
 
       <template #status="{ row: profile }">
         <div
-          v-if="
-            profile.isRunning ? null : store.getLaunchDriverProgress(profile)
-          "
+          v-if="!profile.isRunning && launchProgressById.has(profile.id)"
           class="flex items-center gap-1.5"
         >
           <Badge variant="outline" class="font-mono text-[11px]">
             {{
               $t('browsers.driver_downloading_badge', {
-                percent: store.getLaunchDriverProgress(profile)?.percent ?? 0,
+                percent: launchProgressById.get(profile.id)?.percent ?? 0,
               })
             }}
           </Badge>
@@ -373,7 +392,7 @@ async function handleCancelDriverLaunch(version: string) {
             class="text-destructive text-[11px] hover:underline"
             @click.stop="
               handleCancelDriverLaunch(
-                store.getLaunchDriverProgress(profile)!.version,
+                launchProgressById.get(profile.id)!.version,
               )
             "
           >

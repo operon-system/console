@@ -54,6 +54,7 @@ import {
   X,
 } from '@lucide/vue';
 
+import LiveElapsedText from '../components/LiveElapsedText.vue';
 import RunJobsSidebar from '../components/RunJobsSidebar.vue';
 import RunRawLogDialog from '../components/RunRawLogDialog.vue';
 import RunStatusIcon from '../components/RunStatusIcon.vue';
@@ -62,8 +63,6 @@ import WorkflowSchemaDialog from '../components/WorkflowSchemaDialog.vue';
 import { $t } from '../locales';
 import { ALL_FILTER_VALUE, useCiLogsStore } from '../stores/ci-logs';
 import {
-  displayRecordDuration,
-  displayRunDuration,
   formatRunTimestamp,
   statusBadgeVariant,
 } from '../utils/ci-formatters';
@@ -83,8 +82,6 @@ const activeJobKey = ref(SUMMARY_TAB);
 const rawLogOpen = ref(false);
 const schemaOpen = ref(false);
 const deletingRun = ref(false);
-const nowMs = ref(Date.now());
-let elapsedTimer: null | ReturnType<typeof setInterval> = null;
 
 const runIdParam = computed(() => {
   const param = route?.params?.runId ?? route?.params?.suite;
@@ -178,27 +175,6 @@ const jobSummaryData = computed(() => {
 function percentOf(part: number, total: number): number {
   return total > 0 ? Math.round((part / total) * 100) : 0;
 }
-
-const isActiveStreaming = computed(
-  () => store.isRunning || record.value?.status === 'running',
-);
-
-watch(
-  isActiveStreaming,
-  (active) => {
-    if (elapsedTimer) {
-      clearInterval(elapsedTimer);
-      elapsedTimer = null;
-    }
-    if (active) {
-      nowMs.value = Date.now();
-      elapsedTimer = setInterval(() => {
-        nowMs.value = Date.now();
-      }, 1000);
-    }
-  },
-  { immediate: true },
-);
 
 async function triggerWorkflowAndNavigate(
   payload: { jobId?: string; suite?: CiSuiteTarget; workflowId?: string },
@@ -336,10 +312,6 @@ watch(runIdParam, (nextId) => {
 });
 
 onBeforeUnmount(() => {
-  if (elapsedTimer) {
-    clearInterval(elapsedTimer);
-    elapsedTimer = null;
-  }
   store.releaseStream();
   window.removeEventListener('keydown', handleGlobalKeydown);
 });
@@ -453,7 +425,6 @@ onBeforeUnmount(() => {
         v-model:active-job-key="activeJobKey"
         :ci-only-jobs="ciOnlyJobs"
         :jobs="record.jobs"
-        :now-ms="nowMs"
         :summary-tab-key="SUMMARY_TAB"
       />
 
@@ -469,7 +440,11 @@ onBeforeUnmount(() => {
                 <RunStatusIcon :status="record.status" />
                 <span class="font-medium">{{ record.title }}</span>
                 <span class="text-xs text-muted-foreground tabular-nums">
-                  {{ displayRecordDuration(record, nowMs) }}
+                  <LiveElapsedText
+                    :running="record.status === 'running'"
+                    :seconds="record.durationSeconds"
+                    :started-at="record.startedAt"
+                  />
                 </span>
                 <span
                   v-if="formatRunTimestamp(record.startedAt)"
@@ -515,7 +490,11 @@ onBeforeUnmount(() => {
                     {{ $t('actions.step_err', { count: job.errorCount }) }}
                   </Badge>
                   <span class="text-xs text-muted-foreground tabular-nums">
-                    {{ displayRunDuration(job, nowMs) }}
+                    <LiveElapsedText
+                      :running="job.status === 'running'"
+                      :seconds="job.totalSeconds"
+                      :started-at="job.timestamp"
+                    />
                   </span>
                 </div>
               </CardContent>
@@ -539,7 +518,12 @@ onBeforeUnmount(() => {
                   {{ activeJob.status }}
                 </Badge>
                 <span class="text-xs text-muted-foreground tabular-nums">
-                  {{ displayRunDuration(activeJob, nowMs) }} ·
+                  <LiveElapsedText
+                    :running="activeJob.status === 'running'"
+                    :seconds="activeJob.totalSeconds"
+                    :started-at="activeJob.timestamp"
+                  />
+                  ·
                   {{
                     $t('actions.lines_count', { count: activeJob.lineCount })
                   }}
@@ -751,7 +735,6 @@ onBeforeUnmount(() => {
             v-else
             :active-job="activeJob"
             :has-active-filter="hasActiveFilter"
-            :now-ms="nowMs"
             :search-matcher="store.searchMatcher"
             :steps="visibleSteps"
           />

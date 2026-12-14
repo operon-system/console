@@ -4,16 +4,14 @@ import type {
   SchemaSelectOption,
 } from '@operon/common-ui';
 
-import type {
-  DriverCapabilitySchema,
-  DriverSchemaField,
-} from '../../api/browsers';
+import type { DriverSchemaField } from '../../api/browsers';
 
 import { Dices } from '@lucide/vue';
 
 import { $t } from '../../locales';
-import { LOCALE_DEFAULTS, STATIC_LANGUAGE_OPTIONS } from './locale-presets';
+import { LOCALE_DEFAULTS } from './locale-presets';
 
+export { FALLBACK_DRIVER_SCHEMA } from './driver-fallback-schema';
 export * from './locale-presets';
 
 export const VIEWPORT_PRESET_SPECS: Array<{
@@ -130,189 +128,15 @@ function resolveNumericPlaceholder(key: string): string | undefined {
   return undefined;
 }
 
-export const FALLBACK_DRIVER_SCHEMA: DriverCapabilitySchema = {
-  engine: 'chromium',
-  fields: [
-    {
-      cliFlag: '--fingerprint-platform',
-      defaultValue: 'windows',
-      group: 'core',
-      key: 'osPlatform',
-      label: 'OS platform',
-      options: [
-        { label: 'Windows', value: 'windows' },
-        { label: 'macOS', value: 'macos' },
-        { label: 'Linux', value: 'linux' },
-      ],
-      readOnly: false,
-      storage: 'typed',
-      widget: 'select',
-    },
-    {
-      defaultValue: 'proxy_shielded',
-      group: 'core',
-      key: 'webrtcMode',
-      label: 'WebRTC mode',
-      options: [
-        { label: 'Proxy Shielded', value: 'proxy_shielded' },
-        { label: 'Disabled', value: 'disabled' },
-        { label: 'Default', value: 'default' },
-      ],
-      readOnly: false,
-      storage: 'typed',
-      widget: 'select',
-    },
-    {
-      cliFlag: '--fingerprint-brand',
-      defaultValue: 'Chrome',
-      group: 'core',
-      key: 'brand',
-      label: 'Browser brand',
-      options: [
-        { label: 'Chrome', value: 'Chrome' },
-        { label: 'Edge', value: 'Edge' },
-        { label: 'Opera', value: 'Opera' },
-        { label: 'Vivaldi', value: 'Vivaldi' },
-      ],
-      readOnly: false,
-      storage: 'typed',
-      widget: 'select',
-    },
-    {
-      cliFlag: '--fingerprint-hardware-concurrency',
-      defaultValue: '8',
-      group: 'core',
-      key: 'hardwareConcurrency',
-      label: 'CPU cores',
-      options: [
-        { label: '4', value: '4' },
-        { label: '6', value: '6' },
-        { label: '8', value: '8' },
-        { label: '10', value: '10' },
-        { label: '12', value: '12' },
-        { label: '16', value: '16' },
-      ],
-      readOnly: false,
-      storage: 'typed',
-      widget: 'select',
-    },
-    {
-      cliFlag: '--window-size',
-      group: 'core',
-      key: 'screenWidth',
-      label: 'Screen width',
-      max: 7680,
-      min: 320,
-      readOnly: false,
-      storage: 'typed',
-      widget: 'number',
-    },
-    {
-      cliFlag: '--window-size',
-      group: 'core',
-      key: 'screenHeight',
-      label: 'Screen height',
-      max: 4320,
-      min: 320,
-      readOnly: false,
-      storage: 'typed',
-      widget: 'number',
-    },
-    {
-      cliFlag: '--lang',
-      group: 'locale',
-      key: 'lang',
-      label: 'Language',
-      options: STATIC_LANGUAGE_OPTIONS.slice(0, 6),
-      readOnly: false,
-      storage: 'typed',
-      widget: 'select',
-    },
-    {
-      cliFlag: '--accept-lang',
-      group: 'locale',
-      key: 'acceptLang',
-      label: 'Accept-Language',
-      options: Object.values(LOCALE_DEFAULTS).map((d) => ({
-        label: d.acceptLang,
-        value: d.acceptLang,
-      })),
-      readOnly: false,
-      storage: 'typed',
-      widget: 'select',
-    },
-    {
-      cliFlag: '--disable-spoofing',
-      defaultValue: [],
-      group: 'spoofing',
-      key: 'disableSpoofing',
-      label: 'Disable spoofing targets',
-      options: [
-        { label: 'Font', value: 'font' },
-        { label: 'Audio', value: 'audio' },
-        { label: 'Canvas', value: 'canvas' },
-        { label: 'ClientRects', value: 'clientrects' },
-        { label: 'GPU', value: 'gpu' },
-      ],
-      readOnly: false,
-      storage: 'typed',
-      widget: 'multi_toggle',
-    },
-    {
-      cliFlag: '--fingerprint-platform-version',
-      group: 'advanced',
-      key: 'osVersion',
-      label: 'OS version',
-      options: [
-        { label: '15.0.0 (Windows 11 24H2)', value: '15.0.0' },
-        { label: '14.0.0 (Windows 11 23H2)', value: '14.0.0' },
-        { label: '10.0.0 (Windows 10)', value: '10.0.0' },
-        { label: '15.3.0 (macOS Sequoia)', value: '15.3.0' },
-        { label: '14.7.0 (macOS Sonoma)', value: '14.7.0' },
-        { label: '6.8.0 (Linux Ubuntu LTS)', value: '6.8.0' },
-      ],
-      readOnly: false,
-      storage: 'typed',
-      widget: 'select',
-    },
-    {
-      cliFlag: '--force-device-scale-factor',
-      defaultValue: '1',
-      group: 'advanced',
-      key: 'devicePixelRatio',
-      label: 'Display scale (DPR)',
-      options: [
-        { label: '1x', value: '1' },
-        { label: '1.25x', value: '1.25' },
-        { label: '1.5x', value: '1.5' },
-        { label: '2x (Retina)', value: '2' },
-      ],
-      readOnly: false,
-      storage: 'typed',
-      widget: 'select',
-    },
-    {
-      cliFlag: '--fingerprint',
-      group: 'advanced',
-      key: 'seed',
-      label: 'PRNG seed',
-      min: 1,
-      readOnly: false,
-      storage: 'typed',
-      widget: 'number',
-    },
-    {
-      description: 'Auto (8–32 GB)',
-      group: 'advanced',
-      key: 'deviceMemoryGb',
-      label: 'Memory (GB)',
-      readOnly: true,
-      storage: 'typed',
-      widget: 'readonly',
-    },
-  ],
-  versionFamily: 'lts-144-148',
-};
+const DEFAULT_OS_PLATFORM_PRESET = { dpr: '1', osVersion: '15.0.0' } as const;
+
+const OS_PLATFORM_DEFAULTS: Record<string, { dpr: string; osVersion: string }> =
+  {
+    __auto__: { dpr: '__auto__', osVersion: '__auto__' },
+    linux: { dpr: '1', osVersion: '6.8.0' },
+    macos: { dpr: '2', osVersion: '15.3.0' },
+    windows: DEFAULT_OS_PLATFORM_PRESET,
+  };
 
 interface DriverFieldUiDescriptor {
   allowAuto?: boolean;
@@ -540,23 +364,13 @@ export function mapDriverFieldToSchemaDef(
     onValueChange: (val, { form, setFieldValue }) => {
       if (field.key === 'osPlatform') {
         const os = String(val || '__auto__');
-        if (os === '__auto__') {
-          setFieldValue('fp__osVersion', '__auto__');
-          setFieldValue('fp__devicePixelRatio', '__auto__');
-        } else if (os === 'macos') {
-          setFieldValue('fp__osVersion', '15.3.0');
-          setFieldValue('fp__devicePixelRatio', '2');
-          if (form.viewportPreset === '1920x1080') {
-            setFieldValue('viewportPreset', '1440x900');
-            setFieldValue('fp__screenWidth', 1440);
-            setFieldValue('fp__screenHeight', 900);
-          }
-        } else if (os === 'linux') {
-          setFieldValue('fp__osVersion', '6.8.0');
-          setFieldValue('fp__devicePixelRatio', '1');
-        } else {
-          setFieldValue('fp__osVersion', '15.0.0');
-          setFieldValue('fp__devicePixelRatio', '1');
+        const preset = OS_PLATFORM_DEFAULTS[os] ?? DEFAULT_OS_PLATFORM_PRESET;
+        setFieldValue('fp__osVersion', preset.osVersion);
+        setFieldValue('fp__devicePixelRatio', preset.dpr);
+        if (os === 'macos' && form.viewportPreset === '1920x1080') {
+          setFieldValue('viewportPreset', '1440x900');
+          setFieldValue('fp__screenWidth', 1440);
+          setFieldValue('fp__screenHeight', 900);
         }
       } else if (field.key === 'lang' && typeof val === 'string') {
         const preset = LOCALE_DEFAULTS[val];

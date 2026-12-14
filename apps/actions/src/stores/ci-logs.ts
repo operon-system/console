@@ -117,7 +117,7 @@ export const useCiLogsStore = defineStore('operon:ci-logs', () => {
   }
 
   const processStream = useProcessStream(kernel.api, {
-    batchMs: 60,
+    batchMs: 220,
     kind: 'ci',
     onExit: (summary) => {
       runningSuites.value = [];
