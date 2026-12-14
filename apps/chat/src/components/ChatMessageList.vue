@@ -3,7 +3,7 @@ import type { UIMessage } from '@tanstack/ai';
 
 import type { ChatCheckpointEntry } from '../types';
 
-import { nextTick, onBeforeUnmount, onMounted, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, watch } from 'vue';
 
 import {
   Alert,
@@ -44,9 +44,24 @@ const emit = defineEmits<{
 
 const { scrollToEnd } = useMessageScroller();
 
+const EMPTY_CHECKPOINTS: ChatCheckpointEntry[] = [];
+
+const checkpointsByIndex = computed(() => {
+  const map = new Map<number, ChatCheckpointEntry[]>();
+  for (const cp of props.checkpoints) {
+    const idx = cp.messageCount - 1;
+    const list = map.get(idx);
+    if (list) {
+      list.push(cp);
+    } else {
+      map.set(idx, [cp]);
+    }
+  }
+  return map;
+});
+
 function checkpointsForIndex(idx: number): ChatCheckpointEntry[] {
-  const count = idx + 1;
-  return props.checkpoints.filter((c) => c.messageCount === count);
+  return checkpointsByIndex.value.get(idx) ?? EMPTY_CHECKPOINTS;
 }
 
 let scrollFrame: number | undefined;
@@ -124,7 +139,7 @@ watch(
           <ChatMessageTurn
             :checkpoints-after-turn="checkpointsForIndex(idx)"
             :is-last="idx === messages.length - 1"
-            :is-streaming="isLoading"
+            :is-streaming="isLoading && idx === messages.length - 1"
             :message="msg"
             @approve-interrupt="emit('approveInterrupt', $event)"
             @launch-browser="emit('launchBrowser', $event)"

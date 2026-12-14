@@ -294,11 +294,11 @@ describe('@operon/sdk client & SSE', () => {
           start(controller) {
             controller.enqueue(
               encoder.encode(
-                'id: evt-42\nevent: browser\ndata: {"type":"browser_on',
+                'id: evt-42\nevent: browser\ndata: {"type":"browser_run',
               ),
             );
             controller.enqueue(
-              encoder.encode('line","id":"prf_1"}\n\n: keepalive\n\n'),
+              encoder.encode('ning","id":"prf_1"}\n\n: keepalive\n\n'),
             );
             controller.close();
           },

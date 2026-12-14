@@ -60,6 +60,14 @@ const { copiedField: copiedId, copyToClipboard } = useClipboard();
 const { execute } = useAsyncAction();
 
 const formOpen = ref(false);
+const formMounted = ref(false);
+watch(
+  formOpen,
+  (isOpen) => {
+    if (isOpen) formMounted.value = true;
+  },
+  { flush: 'sync' },
+);
 const editingTarget = ref<null | WorkspaceRecord>(null);
 const deleteOpen = ref(false);
 const deletingTarget = ref<null | WorkspaceRecord>(null);
@@ -526,7 +534,11 @@ function handleCellDblclick(
       </template>
     </OperonVxeGrid>
 
-    <WorkspaceFormSheet v-model:open="formOpen" :target="editingTarget" />
+    <WorkspaceFormSheet
+      v-if="formMounted"
+      v-model:open="formOpen"
+      :target="editingTarget"
+    />
 
     <WorkspaceDeleteDialog v-model:open="deleteOpen" :target="deletingTarget" />
   </Page>

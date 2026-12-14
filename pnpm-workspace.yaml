@@ -54,7 +54,6 @@ catalog:
   '@playwright/test': ^1.65.1
   '@pnpm/workspace.read-manifest': ^1000.3.1
   '@scalar/api-reference': ^1.87.0
-  '@sentry/vue': ^11.8.0
   '@stylistic/stylelint-plugin': ^5.2.1
   '@tailwindcss/typography': ^0.5.20
   '@tailwindcss/vite': ^4.3.3
@@ -71,7 +70,6 @@ catalog:
   '@tauri-apps/plugin-dialog': ^2.2.0
   '@tauri-apps/plugin-notification': ^2.2.0
   '@tauri-apps/plugin-process': ^2.2.0
-  '@tauri-apps/plugin-store': ^2.2.0
   '@tauri-apps/plugin-updater': ^2.2.0
   '@tsdown/css': ^0.22.14
   '@types/html-minifier-terser': ^7.0.2

@@ -59,6 +59,14 @@ const daemon = useDaemonHeartbeat({ intervalMs: 5000 });
 const busyVersion = ref<null | string>(null);
 const inspectedVersion = ref<null | string>(null);
 const detailOpen = ref(false);
+const detailMounted = ref(false);
+watch(
+  detailOpen,
+  (isOpen) => {
+    if (isOpen) detailMounted.value = true;
+  },
+  { flush: 'sync' },
+);
 const hasRunningSessions = computed(() => browsersStore.stats.running > 0);
 const inspectedDriver = computed(
   () =>
@@ -525,6 +533,7 @@ watch(
     </OperonVxeGrid>
 
     <SchemaSheet
+      v-if="detailMounted"
       v-model:open="detailOpen"
       mode="view"
       :close-label="$t('common.close')"

@@ -103,12 +103,28 @@ export function createProfilesSearchCache(
   return { getHaystack, invalidate };
 }
 
-export function createProfileDisplayCaches() {
+export function createProfileDisplayCaches(
+  getPoolProxyMap?: () => Map<string, PoolProxyRecord>,
+) {
   const activityDisplayCache = new WeakMap<
     BrowserProfileRecord,
     ReturnType<typeof formatActivityDisplay>
   >();
+  let proxyLabelCache = new WeakMap<BrowserProfileRecord, string>();
   const timestampFormatCache = new Map<string, string>();
+
+  function invalidateProxyLabels() {
+    proxyLabelCache = new WeakMap();
+  }
+
+  function getRowProxyLabel(profile: BrowserProfileRecord): string {
+    let cached = proxyLabelCache.get(profile);
+    if (cached === undefined) {
+      cached = resolveProfileProxyLabel(profile, getPoolProxyMap?.() ?? []);
+      proxyLabelCache.set(profile, cached);
+    }
+    return cached;
+  }
 
   function getRowActivityDisplay(profile: BrowserProfileRecord) {
     let cached = activityDisplayCache.get(profile);
@@ -135,5 +151,10 @@ export function createProfileDisplayCaches() {
     return cached;
   }
 
-  return { formatRowTimestamp, getRowActivityDisplay };
+  return {
+    formatRowTimestamp,
+    getRowActivityDisplay,
+    getRowProxyLabel,
+    invalidateProxyLabels,
+  };
 }

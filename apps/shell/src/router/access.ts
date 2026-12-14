@@ -20,7 +20,8 @@ import { filterRoutesByPlugins } from './plugin-gate';
 const forbiddenComponent = () => import('#/views/_core/fallback/forbidden.vue');
 
 async function generateAccess(options: GenerateMenuAndRoutesOptions) {
-  const pageMap: ComponentRecordType = import.meta.glob('../views/**/*.vue');
+  // accessMode is local 'frontend'; routes use explicit lazy imports rather than backend pageMap lookup.
+  const pageMap: ComponentRecordType = {};
 
   const layoutMap: ComponentRecordType = {
     BasicLayout,

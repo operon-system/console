@@ -63,7 +63,6 @@ import {
   formatStartupFlagsDisplay,
   formatStartupUrlsDisplay,
   formatWebrtcModeLabel,
-  resolveProfileProxyLabel,
 } from './columns';
 import GridTeleportPopover from './grid-teleport-popover.vue';
 import ProfileFailureBanner from './profile-failure-banner.vue';
@@ -112,7 +111,18 @@ const toggleColumns = computed(() => createBrowserToggleColumns());
 
 const { getHaystack: getProfileSearchHaystack, invalidate: invalidateSearch } =
   createProfilesSearchCache(() => poolProxyMap.value);
-watch(poolProxyMap, invalidateSearch);
+
+const {
+  formatRowTimestamp,
+  getRowActivityDisplay,
+  getRowProxyLabel,
+  invalidateProxyLabels,
+} = createProfileDisplayCaches(() => poolProxyMap.value);
+
+watch(poolProxyMap, () => {
+  invalidateSearch();
+  invalidateProxyLabels();
+});
 
 const fetchPage = createClientVxeFetcher<BrowserProfileRecord>({
   facetExtractors: createBrowserFacetExtractors(() => poolProxyMap.value),
@@ -224,9 +234,6 @@ watch(
   },
 );
 
-const { formatRowTimestamp, getRowActivityDisplay } =
-  createProfileDisplayCaches();
-
 function isGroupFilterActive(groupName?: null | string): boolean {
   const key = (groupName?.trim() || 'default').toLowerCase();
   return (selectedFilters.groupName ?? []).some(
@@ -239,10 +246,6 @@ function isTagFilterActive(tag: string): boolean {
   return (selectedFilters.tags ?? []).some(
     (item) => item.toLowerCase() === key,
   );
-}
-
-function getRowProxyLabel(profile: BrowserProfileRecord): string {
-  return resolveProfileProxyLabel(profile, poolProxyMap.value);
 }
 
 function handleCellDblclick(

@@ -85,6 +85,11 @@ function parseToolArgs(call: ToolCallPart): unknown {
   return parseJsonSafe(call.arguments);
 }
 
+const parsedToolCache = new Map<
+  string,
+  { argsRaw: string; input: unknown; outRaw: string; output: unknown }
+>();
+
 const toolMetaByCallId = computed(() => {
   const resultsByCallId = new Map<string, ToolResultPart>();
   for (const part of props.message.parts) {
@@ -127,11 +132,25 @@ const toolMetaByCallId = computed(() => {
       rawContent = JSON.stringify(part.output);
     }
 
+    const argsRaw = part.arguments ?? '';
+    const prev = parsedToolCache.get(part.id);
+    const input =
+      part.input !== undefined
+        ? part.input
+        : prev && prev.argsRaw === argsRaw
+          ? prev.input
+          : parseToolArgs(part);
+    const output =
+      prev && prev.outRaw === rawContent
+        ? prev.output
+        : parseJsonSafe(rawContent);
+    parsedToolCache.set(part.id, { argsRaw, input, outRaw: rawContent, output });
+
     meta.set(part.id, {
       approval,
       error: res?.error,
-      input: parseToolArgs(part),
-      output: parseJsonSafe(rawContent),
+      input,
+      output,
       rawContent,
       state,
     });
@@ -182,6 +201,7 @@ let copyResetTimer: ReturnType<typeof setTimeout> | undefined;
 
 onBeforeUnmount(() => {
   clearTimeout(copyResetTimer);
+  parsedToolCache.clear();
 });
 
 async function copyMessage() {

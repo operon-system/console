@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { useClipboard } from '@operon/common-ui';
@@ -37,6 +37,14 @@ const isCurrentActive = computed(
 );
 
 const editOpen = ref(false);
+const editMounted = ref(false);
+watch(
+  editOpen,
+  (isOpen) => {
+    if (isOpen) editMounted.value = true;
+  },
+  { flush: 'sync' },
+);
 const deleteOpen = ref(false);
 
 onMounted(() => {
@@ -163,7 +171,11 @@ async function copyWorkspaceId() {
       </Card>
     </div>
 
-    <WorkspaceFormSheet v-model:open="editOpen" :target="workspace" />
+    <WorkspaceFormSheet
+      v-if="editMounted"
+      v-model:open="editOpen"
+      :target="workspace"
+    />
 
     <WorkspaceDeleteDialog
       v-model:open="deleteOpen"

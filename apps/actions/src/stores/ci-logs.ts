@@ -214,40 +214,62 @@ export const useCiLogsStore = defineStore('operon:ci-logs', () => {
       return rawRuns.value;
     }
 
-    const mergedFiles = [...rawFiles.value];
+    const existingBySuite = new Map(rawFiles.value.map((f) => [f.suite, f]));
+    const liveFiles: CiLogFileEntry[] = [];
     const nowIso = new Date().toISOString();
     const activeSet = new Set(runningSuites.value);
+
     for (const [suite, liveContent] of sectionEntries) {
       activeSet.add(suite);
-      const existingIdx = mergedFiles.findIndex((f) => f.suite === suite);
-      const existing =
-        existingIdx === -1 ? undefined : mergedFiles[existingIdx];
-      if (existing) {
-        if (liveContent.length >= existing.content.length) {
-          mergedFiles[existingIdx] = {
-            ...existing,
-            content: liveContent,
-            sizeBytes: liveContent.length,
-            updatedAt: nowIso,
-          };
-        }
-      } else {
-        mergedFiles.push({
-          content: liveContent,
-          name: `ci-${suite}.log`,
-          sizeBytes: liveContent.length,
-          suite,
-          updatedAt: nowIso,
-        });
+      const existing = existingBySuite.get(suite);
+      if (existing && liveContent.length < existing.content.length) {
+        continue;
       }
+      liveFiles.push(
+        existing
+          ? {
+              ...existing,
+              content: liveContent,
+              sizeBytes: liveContent.length,
+              updatedAt: nowIso,
+            }
+          : {
+              content: liveContent,
+              name: `ci-${suite}.log`,
+              sizeBytes: liveContent.length,
+              suite,
+              updatedAt: nowIso,
+            },
+      );
     }
 
-    return parseCiLogsResponse({
+    if (liveFiles.length === 0) {
+      return rawRuns.value;
+    }
+
+    const parsedLive = parseCiLogsResponse({
       cache: rawCache.value,
-      files: mergedFiles,
+      files: liveFiles,
       logsDir: logsDir.value,
       runningSuites: [...activeSet],
     });
+    const liveBySuite = new Map(parsedLive.map((r) => [r.suite, r]));
+    const merged: CiLogRun[] = rawRuns.value.map((run) => {
+      const updated = liveBySuite.get(run.suite);
+      if (updated) {
+        liveBySuite.delete(run.suite);
+        return updated;
+      }
+      return run;
+    });
+    if (liveBySuite.size > 0) {
+      for (const added of parsedLive) {
+        if (liveBySuite.has(added.suite)) {
+          merged.push(added);
+        }
+      }
+    }
+    return merged;
   });
 
   const activeRun = computed<CiLogRun | null>(() => {

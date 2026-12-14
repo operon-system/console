@@ -51,6 +51,8 @@ import TitlebarMenubar from './titlebar-menubar.vue';
 import { useShellStatusItems } from './use-shell-status-items';
 import WorkbenchSettingsDialog from './workbench-settings-dialog.vue';
 
+defineOptions({ name: 'VscodeWorkbenchLayout' });
+
 const WorkbenchPanel = defineAsyncComponent(
   () => import('#/components/common/workbench-panel.vue'),
 );
@@ -61,8 +63,6 @@ const KEEP_ALIVE_VIEWS = [
   'ActionsRunsView',
   'NotificationsView',
 ];
-
-defineOptions({ name: 'VscodeWorkbenchLayout' });
 
 const route = useRoute();
 const router = useRouter();

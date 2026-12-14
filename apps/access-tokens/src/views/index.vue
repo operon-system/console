@@ -54,6 +54,14 @@ const { copiedField, copyToClipboard } = useClipboard();
 
 const gridRef = ref<null | OperonVxeGridExpose<AccessTokenRecord>>(null);
 const createOpen = ref(false);
+const createMounted = ref(false);
+watch(
+  createOpen,
+  (isOpen) => {
+    if (isOpen) createMounted.value = true;
+  },
+  { flush: 'sync' },
+);
 const confirmOpen = ref(false);
 const confirmAction = ref<'delete' | 'revoke'>('revoke');
 const confirmTarget = ref<AccessTokenRecord | null>(null);
@@ -520,7 +528,7 @@ onMounted(() => {
       </template>
     </OperonVxeGrid>
 
-    <TokenCreateSheet v-model:open="createOpen" />
+    <TokenCreateSheet v-if="createMounted" v-model:open="createOpen" />
 
     <TokenConfirmDialog
       v-model:open="confirmOpen"

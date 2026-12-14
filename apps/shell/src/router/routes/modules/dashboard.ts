@@ -6,20 +6,6 @@ import { $t } from '#/locales';
 
 const routes: RouteRecordRaw[] = [
   {
-    name: 'WorkerNodes',
-    path: '/worker-nodes',
-    alias: '/dashboard/worker-nodes',
-    component: () => import('#/views/dashboard/worker-nodes/index.vue'),
-    meta: {
-      hideInMenu: true,
-      icon: 'lucide:table',
-      order: 28,
-      platform: 'all',
-      plugin: 'identity',
-      title: $t('page.dashboard.workerNodes'),
-    },
-  },
-  {
     meta: {
       hideChildrenInMenu: true,
       hideInMenu: true,

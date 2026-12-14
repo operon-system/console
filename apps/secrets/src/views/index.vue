@@ -52,6 +52,14 @@ const { copiedField, copyToClipboard } = useClipboard();
 
 const gridRef = ref<null | OperonVxeGridExpose<SecretRow>>(null);
 const formOpen = ref(false);
+const formMounted = ref(false);
+watch(
+  formOpen,
+  (isOpen) => {
+    if (isOpen) formMounted.value = true;
+  },
+  { flush: 'sync' },
+);
 const editingName = ref<null | string>(null);
 const deleteOpen = ref(false);
 const deletingName = ref<null | string>(null);
@@ -436,6 +444,7 @@ onMounted(() => {
     </OperonVxeGrid>
 
     <SecretFormSheet
+      v-if="formMounted"
       v-model:open="formOpen"
       :target-name="editingName"
       @saved="handleSaved"

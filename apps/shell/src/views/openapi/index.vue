@@ -3,6 +3,7 @@ import type { ReferenceProps } from '@scalar/api-reference';
 
 import {
   computed,
+  defineAsyncComponent,
   onBeforeUnmount,
   onMounted,
   ref,
@@ -16,7 +17,6 @@ import { usePreferences } from '@operon/preferences';
 import { Button, Skeleton } from '@operon-core/shadcn-ui';
 
 import { RotateCw } from '@lucide/vue';
-import { ApiReference } from '@scalar/api-reference';
 
 import { getDaemonToken } from '#/kernel/daemon-token';
 import { $t } from '#/locales';
@@ -24,6 +24,10 @@ import { $t } from '#/locales';
 import '@scalar/api-reference/style.css';
 
 defineOptions({ name: 'OpenApiReference' });
+
+const ApiReference = defineAsyncComponent(() =>
+  import('@scalar/api-reference').then((m) => m.ApiReference),
+);
 
 const DAEMON_SPEC_PATH = '/api-docs/openapi.json';
 const FALLBACK_SPEC_URL = '/openapi.json';
