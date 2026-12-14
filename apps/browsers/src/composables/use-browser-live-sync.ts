@@ -1,6 +1,13 @@
 import type { Ref } from 'vue';
 
-import { onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue';
+import {
+  onActivated,
+  onBeforeUnmount,
+  onDeactivated,
+  onMounted,
+  ref,
+  watch,
+} from 'vue';
 
 import { useBrowserDriversStore } from '../stores/browser-drivers';
 import { useBrowserEventsStore } from '../stores/browser-events';

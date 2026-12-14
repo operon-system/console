@@ -2,7 +2,14 @@
 import type { NotificationItem } from '@operon/layouts';
 import type { MenuRecordRaw } from '@operon/types';
 
-import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, watch } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onMounted,
+  onUnmounted,
+  ref,
+  watch,
+} from 'vue';
 import { RouterView, useRoute, useRouter } from 'vue-router';
 
 import { ELEMENT_ID_LAYOUT_SCROLL } from '@operon/constants';

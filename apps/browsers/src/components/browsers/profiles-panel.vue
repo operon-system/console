@@ -324,9 +324,7 @@ async function handleCancelDriverLaunch(version: string) {
               :running-cdp-count="runningCdpCount"
               :running-count="store.stats.running"
             />
-            <SyncControlPopover
-              :selected-ids="selectedIds"
-            />
+            <SyncControlPopover :selected-ids="selectedIds" />
           </template>
 
           <template #actions-extra>

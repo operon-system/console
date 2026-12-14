@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 
-import { computeElapsedSeconds, formatLiveSeconds } from '../utils/ci-log-parser';
+import {
+  computeElapsedSeconds,
+  formatLiveSeconds,
+} from '../utils/ci-log-parser';
 
 defineOptions({ name: 'LiveElapsedText' });
 

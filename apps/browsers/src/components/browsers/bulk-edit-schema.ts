@@ -606,7 +606,7 @@ export const BULK_FIELD_REGISTRY: readonly BulkFieldDescriptor[] = [
     hasChange: (draft) =>
       Boolean(
         readNonKeepValue(draft.fp__lang) ||
-          readNonKeepValue(draft.fp__acceptLang),
+        readNonKeepValue(draft.fp__acceptLang),
       ),
     key: 'lang',
     requiresRestart: true,

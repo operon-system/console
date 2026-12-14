@@ -134,17 +134,24 @@ const toolMetaByCallId = computed(() => {
 
     const argsRaw = part.arguments ?? '';
     const prev = parsedToolCache.get(part.id);
-    const input =
-      part.input !== undefined
-        ? part.input
-        : prev && prev.argsRaw === argsRaw
-          ? prev.input
-          : parseToolArgs(part);
+    let input: unknown;
+    if (part.input !== undefined) {
+      input = part.input;
+    } else if (prev && prev.argsRaw === argsRaw) {
+      input = prev.input;
+    } else {
+      input = parseToolArgs(part);
+    }
     const output =
       prev && prev.outRaw === rawContent
         ? prev.output
         : parseJsonSafe(rawContent);
-    parsedToolCache.set(part.id, { argsRaw, input, outRaw: rawContent, output });
+    parsedToolCache.set(part.id, {
+      argsRaw,
+      input,
+      outRaw: rawContent,
+      output,
+    });
 
     meta.set(part.id, {
       approval,

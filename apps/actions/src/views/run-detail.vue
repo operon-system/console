@@ -62,10 +62,7 @@ import RunStepList from '../components/RunStepList.vue';
 import WorkflowSchemaDialog from '../components/WorkflowSchemaDialog.vue';
 import { $t } from '../locales';
 import { ALL_FILTER_VALUE, useCiLogsStore } from '../stores/ci-logs';
-import {
-  formatRunTimestamp,
-  statusBadgeVariant,
-} from '../utils/ci-formatters';
+import { formatRunTimestamp, statusBadgeVariant } from '../utils/ci-formatters';
 
 defineOptions({ name: 'ActionsRunDetailView' });
 
