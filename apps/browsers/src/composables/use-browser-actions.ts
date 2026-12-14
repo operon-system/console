@@ -1,5 +1,3 @@
-import type { CsvColumn } from '@operon/common-ui';
-
 import type {
   BrowserProfileRecord,
   StartSessionInput,
@@ -15,6 +13,16 @@ import { $t } from '../locales';
 import { useBrowsersStore } from '../stores/browsers';
 import { useProxiesStore } from '../stores/proxies';
 import { pushBrowserNotification, runSettledBatch } from './batch-runner';
+import {
+  assertValidStealthReport,
+  BROWSER_CSV_COLUMNS,
+  decodeBase64ToBytes,
+  formatBatchLaunchNotification,
+  parseDriverFailureMessage,
+  readScreenWorkArea,
+} from './browser-action-helpers';
+
+export { parseDriverFailureMessage } from './browser-action-helpers';
 
 export interface DriverFailureBannerPayload {
   code: string;
@@ -47,66 +55,6 @@ export interface UseBrowserActionsHooks {
   onLaunchWithUrl?: (profile: BrowserProfileRecord) => void;
   onSnapshot?: (targets: BrowserProfileRecord[]) => void;
   onStealthAudit?: (report: StealthAuditResult) => void;
-}
-
-const BROWSER_CSV_COLUMNS: readonly CsvColumn<BrowserProfileRecord>[] = [
-  { key: 'id' },
-  { key: 'name' },
-  { key: 'userAgent' },
-  { key: 'timezone' },
-  { key: 'proxy' },
-  { header: 'group', key: 'groupName' },
-  {
-    format: (tags) => (Array.isArray(tags) ? tags.join('|') : ''),
-    key: 'tags',
-  },
-  { key: 'workspaceId' },
-];
-
-export function parseDriverFailureMessage(raw: string): {
-  code: string;
-  message: string;
-} {
-  if (raw.includes('DRIVER_DISK_FULL')) {
-    return {
-      code: 'DRIVER_DISK_FULL',
-      message: $t('browsers.driver_err_disk'),
-    };
-  }
-  if (raw.includes('DRIVER_CHECKSUM_MISMATCH')) {
-    return {
-      code: 'DRIVER_CHECKSUM_MISMATCH',
-      message: $t('browsers.driver_err_checksum'),
-    };
-  }
-  if (raw.includes('DRIVER_TIMEOUT')) {
-    return {
-      code: 'DRIVER_TIMEOUT',
-      message: $t('browsers.driver_err_timeout'),
-    };
-  }
-  if (raw.includes('DRIVER_DOWNLOAD_CANCELED')) {
-    return {
-      code: 'DRIVER_DOWNLOAD_CANCELED',
-      message: $t('browsers.driver_canceled_msg'),
-    };
-  }
-  if (
-    raw.includes('DRIVER_NETWORK_ERROR') ||
-    raw.includes('DRIVER_VERSION_NOT_FOUND')
-  ) {
-    return {
-      code: 'DRIVER_NETWORK_ERROR',
-      message: $t('browsers.driver_err_network'),
-    };
-  }
-  if (raw.includes('PROXY_FAIL_CLOSED')) {
-    return {
-      code: 'PROXY_FAIL_CLOSED',
-      message: $t('browsers.proxy_fail_closed_msg'),
-    };
-  }
-  return { code: '', message: raw };
 }
 
 /**
@@ -206,23 +154,7 @@ export function useBrowserActions(hooks: UseBrowserActionsHooks = {}) {
       );
       return;
     }
-    const workArea =
-      typeof window === 'undefined'
-        ? undefined
-        : {
-            offsetX: Math.round(
-              (window.screen as Screen & { availLeft?: number }).availLeft ?? 0,
-            ),
-            offsetY: Math.round(
-              (window.screen as Screen & { availTop?: number }).availTop ?? 0,
-            ),
-            screenHeight: Math.round(
-              window.screen.availHeight || window.innerHeight || 1080,
-            ),
-            screenWidth: Math.round(
-              window.screen.availWidth || window.innerWidth || 1920,
-            ),
-          };
+    const workArea = readScreenWorkArea();
     await runWithToast(async () => {
       const res = await store.tileRunningWindows({
         browserIds: runningIds,
@@ -287,12 +219,6 @@ export function useBrowserActions(hooks: UseBrowserActionsHooks = {}) {
     );
   }
 
-  function assertValidStealthReport(report: StealthAuditResult): void {
-    if (typeof report?.score !== 'number' || !Array.isArray(report?.checks)) {
-      throw new TypeError($t('browsers.stealth_audit_stale_daemon'));
-    }
-  }
-
   async function inspectStealth(profile: BrowserProfileRecord) {
     await runWithToast(async () => {
       const report = await store.inspectStealth(profile.id, 'offline_cdp');
@@ -309,40 +235,9 @@ export function useBrowserActions(hooks: UseBrowserActionsHooks = {}) {
 
   async function batchLaunch(rows: BrowserProfileRecord[]) {
     if (rows.length === 0) return;
-    const { errors, skipReasons, started, total } =
-      await store.batchLaunchSelected(rows);
-    if (total === 0) {
-      pushBellNotification('warning', $t('browsers.browser_batch_all_running'));
-      return;
-    }
-    const failed = Math.max(0, total - started);
-    const firstRawReason = skipReasons[0] || errors[0] || '';
-    const parsedReason = firstRawReason
-      ? parseDriverFailureMessage(firstRawReason)
-      : { code: '', message: '' };
-    const reasonText =
-      parsedReason.message ||
-      firstRawReason ||
-      $t('browsers.host_limit_reached');
-    const msg =
-      failed > 0
-        ? $t('browsers.batch_launch_partial', {
-            reason: reasonText,
-            skipped: failed,
-            started,
-            total,
-          })
-        : $t('browsers.browser_batch_started', {
-            count: started,
-            total,
-          });
-    if (started > 0 && failed === 0) {
-      pushBellNotification('success', msg);
-    } else if (started > 0) {
-      pushBellNotification('warning', msg);
-    } else {
-      pushBellNotification('error', msg);
-    }
+    const summary = await store.batchLaunchSelected(rows);
+    const { message, severity } = formatBatchLaunchNotification(summary);
+    pushBellNotification(severity, message);
   }
 
   async function batchStop(rows: BrowserProfileRecord[]) {
@@ -385,11 +280,7 @@ export function useBrowserActions(hooks: UseBrowserActionsHooks = {}) {
   ) {
     await runWithToast(async () => {
       const res = await store.exportBundle(profile.id, includeProxy);
-      const binary = atob(res.zipBase64);
-      const bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i++) {
-        bytes[i] = binary.codePointAt(i) ?? 0;
-      }
+      const bytes = decodeBase64ToBytes(res.zipBase64);
       downloadFileFromBlobPart({
         fileName: res.filename,
         source: new Blob([bytes], { type: 'application/zip' }),

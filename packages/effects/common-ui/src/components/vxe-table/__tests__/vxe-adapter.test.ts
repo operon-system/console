@@ -273,6 +273,7 @@ describe('operon vxe-table shadcn-vue adapter', () => {
     expect(grid?.getTableData().fullData).toEqual([
       expect.objectContaining({ id: '1', name: 'Node 1' }),
     ]);
+    wrapper.unmount();
   });
 
   it('drops stale loadMore/loadPage responses and emits keydownEnd only for Delete/Backspace', async () => {
@@ -2138,6 +2139,7 @@ describe('operon vxe-table shadcn-vue adapter', () => {
     expect(copyCellItem).not.toBeNull();
     copyCellItem?.click();
     await flushPromises();
+    await nextTick();
     expect(writeText).toHaveBeenCalledWith('google.com');
 
     const emptyCellEl = document.createElement('td');

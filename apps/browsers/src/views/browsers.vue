@@ -1,29 +1,15 @@
 <script lang="ts" setup>
 import type { Component } from 'vue';
 
-import type { BrowserProfileRecord, StealthAuditResult } from '../api/browsers';
-import type {
-  BulkEditOpenOptions,
-  DriverFailureBannerPayload,
-} from '../composables/use-browser-actions';
+import type { BrowserProfileRecord } from '../api/browsers';
 
-import {
-  computed,
-  defineAsyncComponent,
-  inject,
-  onBeforeUnmount,
-  onMounted,
-  reactive,
-  ref,
-  watch,
-} from 'vue';
+import { computed, defineAsyncComponent, inject, ref, watch } from 'vue';
 import { routeLocationKey } from 'vue-router';
 
 import {
   OperonVxeTableSkeleton,
   Page,
   SecondarySidebarPortal,
-  useAsyncAction,
 } from '@operon/common-ui';
 import { useDaemonHeartbeat, useSecondarySidebar } from '@operon/kernel';
 
@@ -41,6 +27,8 @@ import CommandCenterHud from '../components/browsers/command-center-hud.vue';
 import ProfilesPanel from '../components/browsers/profiles-panel.vue';
 import SseMissionPanel from '../components/browsers/sse-mission-panel.vue';
 import { useBrowserActions } from '../composables/use-browser-actions';
+import { useBrowserDialogs } from '../composables/use-browser-dialogs';
+import { useBrowserLiveSync } from '../composables/use-browser-live-sync';
 import { $t } from '../locales';
 import { useBrowserActivityStore } from '../stores/browser-activity';
 import { useBrowserDriversStore } from '../stores/browser-drivers';
@@ -126,7 +114,6 @@ const activityStore = useBrowserActivityStore();
 const eventsStore = useBrowserEventsStore();
 
 const daemon = useDaemonHeartbeat({ intervalMs: 5000 });
-const { execute: executeDelete, isLoading: deleteLoading } = useAsyncAction();
 const maybeRoute = inject(routeLocationKey, null);
 const secondarySidebar = useSecondarySidebar();
 
@@ -189,103 +176,52 @@ function resolveInitialPanel(): CenterPanel {
 }
 
 const activePanel = ref<CenterPanel>(resolveInitialPanel());
-const profileSheetOpen = ref(false);
-const profileSheetSection = ref<
-  'activity' | 'fingerprint' | 'network' | 'overview'
->('overview');
-const cookiesOpen = ref(false);
-const cookiesTarget = ref<BrowserProfileRecord | null>(null);
-const cliOpen = ref(false);
-const cliTargets = ref<BrowserProfileRecord[]>([]);
-const copySpecsOpen = ref(false);
-const copySpecsTargets = ref<BrowserProfileRecord[]>([]);
-const importOpen = ref(false);
-const importZipOpen = ref(false);
-const settingsOpen = ref(false);
-const deleteOpen = ref(false);
-const batchOpen = ref(false);
-const batchNavOpen = ref(false);
-const batchNavTargets = ref<BrowserProfileRecord[]>([]);
-const batchNavLaunchTarget = ref<BrowserProfileRecord | null>(null);
-const bulkEditOpen = ref(false);
-const bulkEditTargets = ref<BrowserProfileRecord[]>([]);
-const bulkEditOptions = ref<BulkEditOpenOptions>({ mode: 'full' });
-const stealthOpen = ref(false);
-const stealthReport = ref<null | StealthAuditResult>(null);
-const stealthRerunning = ref(false);
-const snapshotOpen = ref(false);
-const snapshotTargets = ref<BrowserProfileRecord[]>([]);
-const mountedDialogs = reactive({
-  batch: false,
-  batchNav: false,
-  bulkEdit: false,
-  cli: false,
-  cookies: false,
-  copySpecs: false,
-  del: false,
-  imp: false,
-  impZip: false,
-  settings: false,
-  snapshot: false,
-  stealth: false,
-});
 
-watch(
-  [
-    batchOpen,
-    batchNavOpen,
-    bulkEditOpen,
-    cliOpen,
-    cookiesOpen,
-    copySpecsOpen,
-    deleteOpen,
-    importOpen,
-    importZipOpen,
-    settingsOpen,
-    snapshotOpen,
-    stealthOpen,
-  ],
-  ([
-    batch,
-    batchNav,
-    bulkEdit,
-    cli,
-    cookies,
-    copySpecs,
-    del,
-    imp,
-    impZip,
-    settings,
-    snapshot,
-    stealth,
-  ]) => {
-    if (batch) mountedDialogs.batch = true;
-    if (batchNav) mountedDialogs.batchNav = true;
-    if (bulkEdit) mountedDialogs.bulkEdit = true;
-    if (cli) mountedDialogs.cli = true;
-    if (cookies) mountedDialogs.cookies = true;
-    if (copySpecs) mountedDialogs.copySpecs = true;
-    if (del) mountedDialogs.del = true;
-    if (imp) mountedDialogs.imp = true;
-    if (impZip) mountedDialogs.impZip = true;
-    if (settings) mountedDialogs.settings = true;
-    if (snapshot) mountedDialogs.snapshot = true;
-    if (stealth) mountedDialogs.stealth = true;
+const {
+  actionsHooks,
+  batchNavLaunchTarget,
+  batchNavOpen,
+  batchNavTargets,
+  batchOpen,
+  bulkEditOpen,
+  bulkEditOptions,
+  bulkEditTargets,
+  cliOpen,
+  cliTargets,
+  confirmDelete,
+  cookiesOpen,
+  cookiesTarget,
+  copySpecsOpen,
+  copySpecsTargets,
+  deleteLoading,
+  deleteOpen,
+  deleteTargets,
+  handleBulkEditApplied,
+  importOpen,
+  importZipOpen,
+  launchFailureBanner,
+  mountedDialogs,
+  openCliModal,
+  openCookiesModal,
+  openCreateModal,
+  openInspectById,
+  openInspectSheet,
+  profileSheetOpen,
+  profileSheetSection,
+  recheckStealth,
+  settingsOpen,
+  snapshotOpen,
+  snapshotTargets,
+  stealthOpen,
+  stealthReport,
+  stealthRerunning,
+} = useBrowserDialogs({
+  onWorkspaceReset: () => {
+    if (activePanel.value === 'trash') {
+      void trashStore.fetchTrash(store.scopeMode).catch(() => {});
+    }
   },
-);
-const deleteTargets = ref<BrowserProfileRecord[]>([]);
-const launchFailureBanner = ref<DriverFailureBannerPayload | null>(null);
-let clearSelectionFn: (() => void) | null = null;
-
-const isDocumentVisible = ref(
-  typeof document === 'undefined'
-    ? true
-    : document.visibilityState !== 'hidden',
-);
-
-function handleVisibilityChange() {
-  isDocumentVisible.value = document.visibilityState !== 'hidden';
-}
+});
 
 const runningProfiles = computed(() =>
   secondarySidebar.isOpen.value
@@ -298,78 +234,21 @@ const scopedLiveEvents = computed(() =>
     : [],
 );
 
-let activityPollTimer: null | ReturnType<typeof setInterval> = null;
-
-function syncActivityPolling() {
-  if (activityPollTimer) {
-    clearInterval(activityPollTimer);
-    activityPollTimer = null;
-  }
-  if (
-    activePanel.value === 'profiles' &&
-    daemon.isHealthy.value &&
-    store.stats.running > 0 &&
-    isDocumentVisible.value
-  ) {
-    const intervalMs = eventsStore.sseStatus === 'open' ? 15_000 : 4000;
-    activityPollTimer = setInterval(() => {
-      void store.fetchBrowsers(true).catch(() => {});
-    }, intervalMs);
-  }
-}
-
-watch(
-  [
-    activePanel,
-    () => daemon.isHealthy.value,
-    () => store.stats.running > 0,
-    isDocumentVisible,
-    () => eventsStore.sseStatus,
-  ],
-  syncActivityPolling,
-  { immediate: true },
-);
-
-onMounted(() => {
-  if (typeof document !== 'undefined') {
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-  }
-  if (getQueryPanel() === 'live') {
-    secondarySidebar.open();
-  }
-  eventsStore.subscribeEvents();
-  void store.fetchBrowsers(store.hasResolved).catch(() => {});
-  void driversStore.fetchDrivers().catch(() => {});
-  void proxiesStore.fetchProxies().catch(() => {});
-  if (activePanel.value !== 'profiles') {
-    centerTabs.find((tab) => tab.id === activePanel.value)?.onActivate?.();
-  }
-});
-
-onBeforeUnmount(() => {
-  if (typeof document !== 'undefined') {
-    document.removeEventListener('visibilitychange', handleVisibilityChange);
-  }
-  if (activityPollTimer) {
-    clearInterval(activityPollTimer);
-    activityPollTimer = null;
-  }
-  store.clearPendingRefresh();
-  eventsStore.unsubscribeEvents();
-});
-
-watch(
-  () => daemon.isHealthy.value,
-  (healthy, wasHealthy) => {
-    if (healthy && wasHealthy === false) {
-      eventsStore.subscribeEvents();
-      void store.fetchBrowsers().catch(() => {});
-      void driversStore.fetchDrivers().catch(() => {});
-      void proxiesStore.fetchProxies().catch(() => {});
+useBrowserLiveSync({
+  activePanel,
+  isDaemonHealthy: daemon.isHealthy,
+  onMountActivate: () => {
+    if (getQueryPanel() === 'live') {
+      secondarySidebar.open();
+    }
+    if (activePanel.value !== 'profiles') {
       centerTabs.find((tab) => tab.id === activePanel.value)?.onActivate?.();
     }
   },
-);
+  onReconnectActivate: () => {
+    centerTabs.find((tab) => tab.id === activePanel.value)?.onActivate?.();
+  },
+});
 
 watch(
   () => maybeRoute?.query?.panel,
@@ -388,47 +267,6 @@ watch(activePanel, (panel) => {
   centerTabs.find((tab) => tab.id === panel)?.onActivate?.();
 });
 
-watch(
-  () => store.activeWorkspaceId,
-  () => {
-    profileSheetOpen.value = false;
-    store.detailTarget = null;
-    cookiesOpen.value = false;
-    cookiesTarget.value = null;
-    cliOpen.value = false;
-    cliTargets.value = [];
-    deleteOpen.value = false;
-    deleteTargets.value = [];
-    bulkEditOpen.value = false;
-    bulkEditTargets.value = [];
-    clearSelectionFn?.();
-    if (activePanel.value === 'trash') {
-      void trashStore.fetchTrash(store.scopeMode).catch(() => {});
-    }
-  },
-);
-
-function openCreateModal() {
-  store.detailTarget = null;
-  profileSheetSection.value = 'overview';
-  profileSheetOpen.value = true;
-}
-
-function openCookiesModal(profile: BrowserProfileRecord) {
-  cookiesTarget.value = profile;
-  cookiesOpen.value = true;
-}
-
-function openCliModal(targets: BrowserProfileRecord[]) {
-  cliTargets.value = [...targets];
-  cliOpen.value = true;
-}
-
-function openCopySpecsModal(targets: BrowserProfileRecord[]) {
-  copySpecsTargets.value = [...targets];
-  copySpecsOpen.value = true;
-}
-
 function handleBundleImported(
   profileName: string,
   importedCookies: number,
@@ -443,61 +281,10 @@ function handleBundleImported(
   );
 }
 
-function handleBulkEditApplied() {
-  clearSelectionFn?.();
-  clearSelectionFn = null;
-}
-
-const browserActions = useBrowserActions({
-  onBatchNavigate: (targets) => {
-    batchNavLaunchTarget.value = null;
-    batchNavTargets.value = [...targets];
-    batchNavOpen.value = true;
-  },
-  onBulkEdit: (targets, options, clearSel) => {
-    clearSelectionFn = clearSel ?? null;
-    bulkEditTargets.value = [...targets];
-    bulkEditOptions.value = options ?? { mode: 'full' };
-    bulkEditOpen.value = true;
-  },
-  onCliCommand: openCliModal,
-  onCookies: openCookiesModal,
-  onCopySpecs: openCopySpecsModal,
-  onDelete: (targets, clearSel) => {
-    clearSelectionFn = clearSel ?? null;
-    deleteTargets.value = [...targets];
-    deleteOpen.value = true;
-  },
-  onEdit: (profile) => {
-    void openInspectSheet(profile, 'overview');
-  },
-  onLaunchFailure: (banner) => {
-    launchFailureBanner.value = banner;
-  },
-  onLaunchWithUrl: (profile) => {
-    batchNavLaunchTarget.value = profile;
-    batchNavTargets.value = [];
-    batchNavOpen.value = true;
-  },
-  onSnapshot: (targets) => {
-    snapshotTargets.value = [...targets];
-    snapshotOpen.value = true;
-  },
-  onStealthAudit: (report) => {
-    stealthReport.value = report;
-    stealthOpen.value = true;
-  },
-});
+const browserActions = useBrowserActions(actionsHooks);
 
 async function handleRecheckStealth(browserId: string) {
-  const profile = store.items.find((item) => item.id === browserId);
-  if (!profile) return;
-  stealthRerunning.value = true;
-  try {
-    await browserActions.inspectStealth(profile);
-  } finally {
-    stealthRerunning.value = false;
-  }
+  await recheckStealth(browserId, browserActions.inspectStealth);
 }
 
 const { pushBellNotification, runWithToast } = browserActions;
@@ -517,65 +304,12 @@ function handleBatchSaved(
   }
 }
 
-async function openInspectSheet(
-  profile: BrowserProfileRecord,
-  section: 'activity' | 'fingerprint' | 'network' | 'overview' = 'overview',
-) {
-  store.detailTarget = profile;
-  profileSheetSection.value = section;
-  profileSheetOpen.value = true;
-  try {
-    await store.inspectBrowser(profile.id);
-  } catch {
-    // retain table snapshot on detail fetch error
-  }
-}
-
-async function openInspectById(id: string) {
-  const existing = store.items.find((b) => b.id === id);
-  if (existing) {
-    await openInspectSheet(existing);
-  }
-}
-
 function openSingleDelete(profile: BrowserProfileRecord) {
   browserActions.requestDelete([profile]);
 }
 
 async function handleConfirmDelete(force: boolean) {
-  if (deleteTargets.value.length === 0) return;
-  const targets = deleteTargets.value;
-  const result = await executeDelete(
-    async () => {
-      if (targets.length === 1 && targets[0]) {
-        await store.removeProfile(targets[0].id, force);
-        pushBellNotification(
-          'success',
-          $t('browsers.deleted_success', { name: targets[0].name }),
-        );
-        return;
-      }
-      const res = await store.batchRemoveSelected(
-        force,
-        targets.map((p) => p.id),
-      );
-      clearSelectionFn?.();
-      clearSelectionFn = null;
-      const msg = `${res.deleted.length} deleted, ${res.skipped.length} skipped`;
-      if (res.deleted.length > 0) {
-        pushBellNotification('success', msg);
-      } else {
-        pushBellNotification('warning', msg);
-      }
-    },
-    {
-      errorFallback: $t('browsers.browser_action_failed'),
-      tracking: { action: 'deleteProfiles', view: 'BrowsersView' },
-    },
-  );
-  if (result.ok) {
-    deleteOpen.value = false;
-  }
+  await confirmDelete(force, pushBellNotification);
 }
 
 function handleFormSaved(mode: 'create' | 'restart' | 'update', name: string) {

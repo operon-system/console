@@ -17,25 +17,11 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
   Label,
-  Queue,
-  QueueItem,
-  QueueItemContent,
-  QueueItemDescription,
-  QueueList,
-  QueueSection,
-  QueueSectionContent,
-  QueueSectionLabel,
-  QueueSectionTrigger,
   Select,
   SelectContent,
   SelectGroup,
@@ -48,12 +34,6 @@ import {
   Tabs,
   TabsList,
   TabsTrigger,
-  Terminal,
-  TerminalActions,
-  TerminalContent,
-  TerminalCopyButton,
-  TerminalHeader,
-  TerminalTitle,
   TestResults,
   TestResultsHeader,
   TestResultsProgress,
@@ -63,11 +43,9 @@ import {
 import {
   AlertCircle,
   ArrowLeft,
-  CircleDashed,
   FileCode2,
   FileText,
   FilterX,
-  LayoutList,
   RotateCcw,
   Search,
   Square,
@@ -76,6 +54,8 @@ import {
   X,
 } from '@lucide/vue';
 
+import RunJobsSidebar from '../components/RunJobsSidebar.vue';
+import RunRawLogDialog from '../components/RunRawLogDialog.vue';
 import RunStatusIcon from '../components/RunStatusIcon.vue';
 import RunStepList from '../components/RunStepList.vue';
 import WorkflowSchemaDialog from '../components/WorkflowSchemaDialog.vue';
@@ -220,45 +200,51 @@ watch(
   { immediate: true },
 );
 
+async function triggerWorkflowAndNavigate(
+  payload: { jobId?: string; suite?: CiSuiteTarget; workflowId?: string },
+  options: { replace?: boolean; suiteLabel: string; trackingAction: string },
+): Promise<boolean> {
+  const result = await executeAction(() => store.runWorkflow(payload), {
+    errorFallback: $t('actions.run_failed'),
+    notifyLink: (runId) =>
+      runId ? `/actions/runs/${encodeURIComponent(runId)}` : undefined,
+    success: $t('actions.run_started', { suite: options.suiteLabel }),
+    tracking: { action: options.trackingAction, view: 'ActionsRunDetail' },
+  });
+  if (!result.ok) return false;
+  if (result.data) {
+    const target = {
+      name: 'ActionsRunDetail',
+      params: { runId: result.data },
+    };
+    await (options.replace ? router?.replace(target) : router?.push(target));
+  }
+  return true;
+}
+
 async function handleRerun() {
   const rec = record.value;
   if (!rec) return;
   const payload = rec.workflowId
     ? { jobId: rec.jobId ?? undefined, workflowId: rec.workflowId }
     : { suite: (rec.target || 'all') as CiSuiteTarget };
-  const result = await executeAction(() => store.runWorkflow(payload), {
-    errorFallback: $t('actions.run_failed'),
-    notifyLink: (runId) =>
-      runId ? `/actions/runs/${encodeURIComponent(runId)}` : undefined,
-    success: $t('actions.run_started', { suite: rec.title }),
-    tracking: { action: 'rerunWorkflow', view: 'ActionsRunDetail' },
+  await triggerWorkflowAndNavigate(payload, {
+    replace: true,
+    suiteLabel: rec.title,
+    trackingAction: 'rerunWorkflow',
   });
-  if (result.ok && result.data) {
-    await router?.replace({
-      name: 'ActionsRunDetail',
-      params: { runId: result.data },
-    });
-  }
 }
 
 async function handleRunSchemaJob(payload: {
   jobId: string;
   workflowId: string;
 }) {
-  const result = await executeAction(() => store.runWorkflow(payload), {
-    errorFallback: $t('actions.run_failed'),
-    notifyLink: (runId) =>
-      runId ? `/actions/runs/${encodeURIComponent(runId)}` : undefined,
-    success: $t('actions.run_started', { suite: payload.jobId }),
-    tracking: { action: 'runSchemaJob', view: 'ActionsRunDetail' },
+  const ok = await triggerWorkflowAndNavigate(payload, {
+    suiteLabel: payload.jobId,
+    trackingAction: 'runSchemaJob',
   });
-  if (!result.ok) return;
-  schemaOpen.value = false;
-  if (result.data) {
-    await router?.push({
-      name: 'ActionsRunDetail',
-      params: { runId: result.data },
-    });
+  if (ok) {
+    schemaOpen.value = false;
   }
 }
 
@@ -463,103 +449,13 @@ onBeforeUnmount(() => {
       v-else-if="record"
       class="grid items-start gap-4 lg:grid-cols-[248px_1px_minmax(0,1fr)]"
     >
-      <!-- Left Summary & Jobs Sidebar -->
-      <Queue class="gap-1.5 p-2 shadow-none">
-        <QueueList class="pr-0">
-          <QueueItem
-            class="w-full py-1.5"
-            :class="[
-              activeJobKey === SUMMARY_TAB
-                ? 'bg-accent text-accent-foreground hover:bg-accent'
-                : '',
-            ]"
-          >
-            <button
-              type="button"
-              class="flex w-full cursor-pointer items-center justify-between gap-2 text-left"
-              @click="activeJobKey = SUMMARY_TAB"
-            >
-              <div class="flex items-center gap-2">
-                <LayoutList class="size-4 shrink-0 text-primary" />
-                <QueueItemContent class="font-medium">
-                  {{ $t('actions.summary_nav') }}
-                </QueueItemContent>
-              </div>
-              <Badge variant="secondary" class="tabular-nums">
-                {{ record.jobs.length }}
-              </Badge>
-            </button>
-          </QueueItem>
-        </QueueList>
-
-        <QueueSection default-open>
-          <QueueSectionTrigger class="px-2.5 py-1.5">
-            <QueueSectionLabel
-              :count="record.jobs.length"
-              :label="$t('actions.jobs_nav')"
-            />
-          </QueueSectionTrigger>
-          <QueueSectionContent>
-            <QueueList class="mt-1 pr-0">
-              <QueueItem
-                v-for="job in record.jobs"
-                :key="job.suite"
-                class="w-full py-1.5"
-                :class="[
-                  activeJobKey === job.suite
-                    ? 'bg-accent text-accent-foreground hover:bg-accent'
-                    : '',
-                ]"
-              >
-                <button
-                  type="button"
-                  class="flex w-full cursor-pointer items-center justify-between gap-2 text-left"
-                  @click="activeJobKey = job.suite"
-                >
-                  <div class="flex min-w-0 items-center gap-2">
-                    <RunStatusIcon :status="job.status" />
-                    <div class="flex min-w-0 flex-col">
-                      <QueueItemContent class="truncate font-medium capitalize">
-                        {{ job.suite }}
-                      </QueueItemContent>
-                      <QueueItemDescription class="text-xs tabular-nums">
-                        {{
-                          $t('actions.steps_count', { count: job.steps.length })
-                        }}
-                      </QueueItemDescription>
-                    </div>
-                  </div>
-                  <span
-                    class="shrink-0 text-xs text-muted-foreground tabular-nums"
-                  >
-                    {{ displayRunDuration(job, nowMs) }}
-                  </span>
-                </button>
-              </QueueItem>
-
-              <QueueItem
-                v-for="skippedJob in ciOnlyJobs"
-                :key="skippedJob.id"
-                class="w-full py-1.5 opacity-60"
-              >
-                <div class="flex w-full items-center justify-between gap-2">
-                  <div class="flex min-w-0 items-center gap-2">
-                    <CircleDashed
-                      class="size-4 shrink-0 text-muted-foreground"
-                    />
-                    <QueueItemContent class="truncate text-xs">
-                      {{ skippedJob.name }}
-                    </QueueItemContent>
-                  </div>
-                  <Badge variant="outline" class="shrink-0 text-xs">
-                    {{ $t('actions.ci_only_badge') }}
-                  </Badge>
-                </div>
-              </QueueItem>
-            </QueueList>
-          </QueueSectionContent>
-        </QueueSection>
-      </Queue>
+      <RunJobsSidebar
+        v-model:active-job-key="activeJobKey"
+        :ci-only-jobs="ciOnlyJobs"
+        :jobs="record.jobs"
+        :now-ms="nowMs"
+        :summary-tab-key="SUMMARY_TAB"
+      />
 
       <Separator orientation="vertical" class="hidden self-stretch lg:block" />
 
@@ -871,31 +767,12 @@ onBeforeUnmount(() => {
       :title="$t('actions.run_not_found')"
     />
 
-    <Dialog v-if="record" v-model:open="rawLogOpen">
-      <DialogContent class="sm:max-w-4xl">
-        <DialogHeader>
-          <DialogTitle>
-            {{ record.logFile || $t('actions.view_raw_btn') }}
-          </DialogTitle>
-          <DialogDescription>
-            {{ $t('actions.raw_log_desc') }}
-          </DialogDescription>
-        </DialogHeader>
-        <Terminal :output="record.rawContent" :auto-scroll="false">
-          <TerminalHeader>
-            <TerminalTitle class="text-xs">
-              {{ record.logFile || $t('actions.view_raw_btn') }}
-            </TerminalTitle>
-            <TerminalActions>
-              <TerminalCopyButton />
-            </TerminalActions>
-          </TerminalHeader>
-          <TerminalContent
-            class="max-h-[65vh] p-3 font-mono text-xs leading-5"
-          />
-        </Terminal>
-      </DialogContent>
-    </Dialog>
+    <RunRawLogDialog
+      v-if="record"
+      v-model:open="rawLogOpen"
+      :log-file="record.logFile"
+      :raw-content="record.rawContent"
+    />
 
     <WorkflowSchemaDialog
       v-model:open="schemaOpen"

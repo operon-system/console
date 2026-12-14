@@ -16,7 +16,7 @@ import {
   getTimezoneOptions,
   resolveLanguagePreset,
   resolveProxyCountryPreset,
-} from './driver-form-adapter';
+} from './locale-presets';
 import {
   getWebRtcOptions,
   STARTUP_URL_SUGGESTIONS,
@@ -121,6 +121,40 @@ function countProxyLocaleMismatches(
   return mismatched;
 }
 
+function readNonKeepValue(raw: unknown): string | undefined {
+  const val = String(raw ?? BULK_KEEP_SENTINEL).trim();
+  return val && val !== BULK_KEEP_SENTINEL ? val : undefined;
+}
+
+function resolveAcceptLangFallback(lang: string): string {
+  const preset = resolveLanguagePreset(lang);
+  const primary = lang.split('-')[0] || 'en';
+  return preset?.acceptLang ?? `${lang},${primary};q=0.9`;
+}
+
+function buildProxyLocaleMismatchWarning(
+  targets: BrowserProfileRecord[],
+  proxiesById: Map<string, PoolProxyRecord>,
+  opts: {
+    draft: Record<string, any>;
+    overrideLang?: string;
+    overrideTz?: string;
+  },
+): BulkEditWarning[] {
+  const mismatches = countProxyLocaleMismatches(targets, proxiesById, opts);
+  return mismatches > 0
+    ? [
+        {
+          code: 'proxy_locale_mismatch',
+          message: $t('browsers.bulk_edit_warn_proxy_locale', {
+            count: mismatches,
+          }),
+          severity: 'warning',
+        },
+      ]
+    : [];
+}
+
 /**
  * Declarative, Open-Closed registry of fields supported in bulk editing.
  * Tier 0 (`safe`) fields do not touch hardware/navigator/network identity vectors.
@@ -162,10 +196,7 @@ export const BULK_FIELD_REGISTRY: readonly BulkFieldDescriptor[] = [
       ];
     },
     formNames: ['workspaceId'],
-    hasChange: (draft) => {
-      const val = String(draft.workspaceId ?? BULK_KEEP_SENTINEL).trim();
-      return Boolean(val) && val !== BULK_KEEP_SENTINEL;
-    },
+    hasChange: (draft) => Boolean(readNonKeepValue(draft.workspaceId)),
     key: 'workspaceId',
     requiresRestart: false,
     tier: 'safe',
@@ -498,53 +529,30 @@ export const BULK_FIELD_REGISTRY: readonly BulkFieldDescriptor[] = [
           severity: 'warning',
         });
       }
-      const overrideLang =
-        String(draft.fp__lang ?? BULK_KEEP_SENTINEL) === BULK_KEEP_SENTINEL
-          ? undefined
-          : String(draft.fp__lang);
-      const overrideTz =
-        String(draft.timezone ?? BULK_KEEP_SENTINEL) === BULK_KEEP_SENTINEL
-          ? undefined
-          : String(draft.timezone);
-      const mismatches = countProxyLocaleMismatches(targets, proxiesById, {
-        draft,
-        overrideLang,
-        overrideTz,
-      });
-      if (mismatches > 0) {
-        warnings.push({
-          code: 'proxy_locale_mismatch',
-          message: $t('browsers.bulk_edit_warn_proxy_locale', {
-            count: mismatches,
-          }),
-          severity: 'warning',
-        });
-      }
+      const overrideLang = readNonKeepValue(draft.fp__lang);
+      const overrideTz = readNonKeepValue(draft.timezone);
+      warnings.push(
+        ...buildProxyLocaleMismatchWarning(targets, proxiesById, {
+          draft,
+          overrideLang,
+          overrideTz,
+        }),
+      );
       return warnings;
     },
     formNames: ['proxyId'],
-    hasChange: (draft) =>
-      String(draft.proxyId ?? BULK_KEEP_SENTINEL) !== BULK_KEEP_SENTINEL,
+    hasChange: (draft) => Boolean(readNonKeepValue(draft.proxyId)),
     key: 'proxyId',
     requiresRestart: true,
     tier: 'locale_network',
   },
   {
     applyToPatch: ({ draft, fpPatch }) => {
-      const rawLang = String(draft.fp__lang ?? BULK_KEEP_SENTINEL).trim();
-      if (!rawLang || rawLang === BULK_KEEP_SENTINEL) return;
+      const rawLang = readNonKeepValue(draft.fp__lang);
+      if (!rawLang) return;
       fpPatch.lang = rawLang;
-      const explicitAccept = String(
-        draft.fp__acceptLang ?? BULK_KEEP_SENTINEL,
-      ).trim();
-      if (explicitAccept && explicitAccept !== BULK_KEEP_SENTINEL) {
-        fpPatch.acceptLang = explicitAccept;
-      } else {
-        const preset = resolveLanguagePreset(rawLang);
-        const primary = rawLang.split('-')[0] || 'en';
-        fpPatch.acceptLang =
-          preset?.acceptLang ?? `${rawLang},${primary};q=0.9`;
-      }
+      const explicitAccept = readNonKeepValue(draft.fp__acceptLang);
+      fpPatch.acceptLang = explicitAccept ?? resolveAcceptLangFallback(rawLang);
     },
     buildSchemaFields: () => [
       {
@@ -559,17 +567,12 @@ export const BULK_FIELD_REGISTRY: readonly BulkFieldDescriptor[] = [
         label: () => $t('browsers.field_lang'),
         name: 'fp__lang',
         onValueChange: (val, { setFieldValue }) => {
-          const str = String(val || BULK_KEEP_SENTINEL);
-          if (str === BULK_KEEP_SENTINEL) {
+          const str = readNonKeepValue(val);
+          if (!str) {
             setFieldValue('fp__acceptLang', BULK_KEEP_SENTINEL);
             return;
           }
-          const preset = resolveLanguagePreset(str);
-          const primary = str.split('-')[0] || 'en';
-          setFieldValue(
-            'fp__acceptLang',
-            preset?.acceptLang ?? `${str},${primary};q=0.9`,
-          );
+          setFieldValue('fp__acceptLang', resolveAcceptLangFallback(str));
         },
         testId: 'bulk-field-lang',
       },
@@ -592,64 +595,43 @@ export const BULK_FIELD_REGISTRY: readonly BulkFieldDescriptor[] = [
       fp__lang: BULK_KEEP_SENTINEL,
     },
     evaluateWarnings: ({ draft, proxiesById, targets }) => {
-      const lang = String(draft.fp__lang ?? BULK_KEEP_SENTINEL).trim();
-      if (!lang || lang === BULK_KEEP_SENTINEL) return [];
-      const mismatches = countProxyLocaleMismatches(targets, proxiesById, {
+      const lang = readNonKeepValue(draft.fp__lang);
+      if (!lang) return [];
+      return buildProxyLocaleMismatchWarning(targets, proxiesById, {
         draft,
         overrideLang: lang,
       });
-      return mismatches > 0
-        ? [
-            {
-              code: 'proxy_locale_mismatch',
-              message: $t('browsers.bulk_edit_warn_proxy_locale', {
-                count: mismatches,
-              }),
-              severity: 'warning',
-            },
-          ]
-        : [];
     },
     formNames: ['fp__lang', 'fp__acceptLang'],
-    hasChange: (draft) => {
-      const lang = String(draft.fp__lang ?? BULK_KEEP_SENTINEL).trim();
-      const acceptLang = String(
-        draft.fp__acceptLang ?? BULK_KEEP_SENTINEL,
-      ).trim();
-      return (
-        (Boolean(lang) && lang !== BULK_KEEP_SENTINEL) ||
-        (Boolean(acceptLang) && acceptLang !== BULK_KEEP_SENTINEL)
-      );
-    },
+    hasChange: (draft) =>
+      Boolean(
+        readNonKeepValue(draft.fp__lang) ||
+          readNonKeepValue(draft.fp__acceptLang),
+      ),
     key: 'lang',
     requiresRestart: true,
     tier: 'locale_network',
   },
   {
     applyToPatch: ({ draft, fpPatch }) => {
-      const langChanged =
-        String(draft.fp__lang ?? BULK_KEEP_SENTINEL) !== BULK_KEEP_SENTINEL;
-      if (langChanged) return;
-      const acceptLang = String(
-        draft.fp__acceptLang ?? BULK_KEEP_SENTINEL,
-      ).trim();
-      if (acceptLang && acceptLang !== BULK_KEEP_SENTINEL) {
+      if (readNonKeepValue(draft.fp__lang)) return;
+      const acceptLang = readNonKeepValue(draft.fp__acceptLang);
+      if (acceptLang) {
         fpPatch.acceptLang = acceptLang;
       }
     },
     buildSchemaFields: () => [],
     defaults: {},
     formNames: [],
-    hasChange: (draft) =>
-      String(draft.fp__acceptLang ?? BULK_KEEP_SENTINEL) !== BULK_KEEP_SENTINEL,
+    hasChange: (draft) => Boolean(readNonKeepValue(draft.fp__acceptLang)),
     key: 'acceptLangStandalone',
     requiresRestart: true,
     tier: 'locale_network',
   },
   {
     applyToPatch: ({ draft, patch }) => {
-      const tz = String(draft.timezone ?? BULK_KEEP_SENTINEL).trim();
-      if (!tz || tz === BULK_KEEP_SENTINEL) return;
+      const tz = readNonKeepValue(draft.timezone);
+      if (!tz) return;
       patch.timezone = tz === '__auto__' ? null : tz;
     },
     buildSchemaFields: () => [
@@ -668,8 +650,8 @@ export const BULK_FIELD_REGISTRY: readonly BulkFieldDescriptor[] = [
     ],
     defaults: { timezone: BULK_KEEP_SENTINEL },
     evaluateWarnings: ({ draft, proxiesById, targets }) => {
-      const tz = String(draft.timezone ?? BULK_KEEP_SENTINEL).trim();
-      if (!tz || tz === BULK_KEEP_SENTINEL || tz === '__auto__') return [];
+      const tz = readNonKeepValue(draft.timezone);
+      if (!tz || tz === '__auto__') return [];
       const warnings: BulkEditWarning[] = [];
       const directCount = targets.filter(
         (t) => !targetHasEffectiveProxy(t, draft),
@@ -683,34 +665,24 @@ export const BULK_FIELD_REGISTRY: readonly BulkFieldDescriptor[] = [
           severity: 'warning',
         });
       }
-      const mismatches = countProxyLocaleMismatches(targets, proxiesById, {
-        draft,
-        overrideTz: tz,
-      });
-      if (mismatches > 0) {
-        warnings.push({
-          code: 'proxy_locale_mismatch',
-          message: $t('browsers.bulk_edit_warn_proxy_locale', {
-            count: mismatches,
-          }),
-          severity: 'warning',
-        });
-      }
+      warnings.push(
+        ...buildProxyLocaleMismatchWarning(targets, proxiesById, {
+          draft,
+          overrideTz: tz,
+        }),
+      );
       return warnings;
     },
     formNames: ['timezone'],
-    hasChange: (draft) => {
-      const tz = String(draft.timezone ?? BULK_KEEP_SENTINEL).trim();
-      return Boolean(tz) && tz !== BULK_KEEP_SENTINEL;
-    },
+    hasChange: (draft) => Boolean(readNonKeepValue(draft.timezone)),
     key: 'timezone',
     requiresRestart: true,
     tier: 'locale_network',
   },
   {
     applyToPatch: ({ draft, fpPatch }) => {
-      const val = String(draft.fp__webrtcMode ?? BULK_KEEP_SENTINEL).trim();
-      if (val && val !== BULK_KEEP_SENTINEL) {
+      const val = readNonKeepValue(draft.fp__webrtcMode);
+      if (val) {
         fpPatch.webrtcMode = val;
       }
     },
@@ -745,10 +717,7 @@ export const BULK_FIELD_REGISTRY: readonly BulkFieldDescriptor[] = [
         : [];
     },
     formNames: ['fp__webrtcMode'],
-    hasChange: (draft) => {
-      const val = String(draft.fp__webrtcMode ?? BULK_KEEP_SENTINEL).trim();
-      return Boolean(val) && val !== BULK_KEEP_SENTINEL;
-    },
+    hasChange: (draft) => Boolean(readNonKeepValue(draft.fp__webrtcMode)),
     key: 'webrtcMode',
     requiresRestart: true,
     tier: 'locale_network',

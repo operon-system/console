@@ -8,6 +8,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import {
+  confirm,
   createClientVxeFetcher,
   downloadCsv,
   EmptyState,
@@ -22,20 +23,7 @@ import {
 } from '@operon/common-ui';
 import { useKernel } from '@operon/kernel';
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  Badge,
-  Button,
-  Card,
-  Skeleton,
-} from '@operon-core/shadcn-ui';
+import { Badge, Button, Card, Skeleton } from '@operon-core/shadcn-ui';
 
 import {
   Building2,
@@ -75,8 +63,6 @@ const formOpen = ref(false);
 const editingTarget = ref<null | WorkspaceRecord>(null);
 const deleteOpen = ref(false);
 const deletingTarget = ref<null | WorkspaceRecord>(null);
-const bulkDeleteOpen = ref(false);
-const bulkDeleting = ref(false);
 
 onMounted(() => {
   void workspacesStore.fetchWorkspaces();
@@ -235,7 +221,7 @@ const {
           id: 'delete',
           label: $t('workspaces.bulk_delete_btn'),
           onSelect: () => {
-            bulkDeleteOpen.value = true;
+            void requestBulkDelete();
           },
         },
       ],
@@ -268,31 +254,38 @@ const deletableSelected = computed(() =>
   selectedRows.value.filter((w) => !w.isDefault),
 );
 
-async function confirmBulkDelete() {
-  if (deletableSelected.value.length === 0) return;
-  bulkDeleting.value = true;
-  try {
-    const targets = [...deletableSelected.value];
-    const result = await execute(
-      async () => {
-        for (const item of targets) {
-          await workspacesStore.deleteWorkspace(item.id);
-        }
-        return targets.length;
-      },
-      {
-        errorFallback: $t('workspaces.workspace_delete_failed'),
-        success: (count) => $t('workspaces.bulk_delete_done', { count }),
-        tracking: { action: 'confirmBulkDelete', view: 'Workspaces' },
-      },
-    );
-    if (result.ok) {
-      bulkDeleteOpen.value = false;
-      clearSelection();
-    }
-  } finally {
-    bulkDeleting.value = false;
-  }
+async function requestBulkDelete() {
+  const targets = [...deletableSelected.value];
+  if (targets.length === 0) return;
+  await confirm({
+    beforeClose: async ({ isConfirm }) => {
+      if (!isConfirm) return true;
+      const result = await execute(
+        async () => {
+          for (const item of targets) {
+            await workspacesStore.deleteWorkspace(item.id);
+          }
+          return targets.length;
+        },
+        {
+          errorFallback: $t('workspaces.workspace_delete_failed'),
+          success: (count) => $t('workspaces.bulk_delete_done', { count }),
+          tracking: { action: 'confirmBulkDelete', view: 'Workspaces' },
+        },
+      );
+      if (result.ok) {
+        await clearSelection();
+      }
+      return result.ok;
+    },
+    cancelText: $t('common.cancel'),
+    confirmText: $t('common.delete'),
+    content: $t('workspaces.bulk_delete_confirm_desc', {
+      count: targets.length,
+    }),
+    icon: 'warning',
+    title: $t('workspaces.bulk_delete_confirm_title'),
+  }).catch(() => {});
 }
 
 function handleCellDblclick(
@@ -536,41 +529,5 @@ function handleCellDblclick(
     <WorkspaceFormSheet v-model:open="formOpen" :target="editingTarget" />
 
     <WorkspaceDeleteDialog v-model:open="deleteOpen" :target="deletingTarget" />
-
-    <AlertDialog
-      :open="bulkDeleteOpen"
-      @update:open="
-        (open: boolean) => {
-          if (!bulkDeleting) bulkDeleteOpen = open;
-        }
-      "
-    >
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>
-            {{ $t('workspaces.bulk_delete_confirm_title') }}
-          </AlertDialogTitle>
-          <AlertDialogDescription>
-            {{
-              $t('workspaces.bulk_delete_confirm_desc', {
-                count: deletableSelected.length,
-              })
-            }}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel :disabled="bulkDeleting">
-            {{ $t('common.cancel') }}
-          </AlertDialogCancel>
-          <AlertDialogAction
-            variant="destructive"
-            :disabled="bulkDeleting"
-            @click.prevent="confirmBulkDelete"
-          >
-            {{ $t('common.delete') }}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
   </Page>
 </template>

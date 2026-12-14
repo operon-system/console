@@ -25,9 +25,14 @@ import { useMutation, useQuery } from '@tanstack/vue-query';
 import { defineStore } from 'pinia';
 
 import { isProfileProxied } from '../components/browsers/columns';
-import { $t } from '../locales';
+import {
+  runBatchCreateProfiles,
+  runBatchStopProfiles,
+  runStaggeredBatchLaunch,
+} from './browser-batch-ops';
 import { useBrowserDriversStore } from './browser-drivers';
 import { useBrowserEventsStore } from './browser-events';
+import { attachBrowserDaemonEventSync } from './browser-sse-sync';
 import { getBrowsersQueryClient } from './query-client';
 
 export type ScopeMode = 'all' | 'workspace';
@@ -208,37 +213,18 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     }
   }
 
-  /**
-   * Creates profiles in one daemon request and refreshes the profile table once.
-   */
   async function createProfilesBatch(
     input: BatchCreateBrowsersInput,
     onProgress?: (done: number, total: number) => void,
-  ): Promise<{
-    created: BrowserProfileRecord[];
-    error?: string;
-    failed: number;
-  }> {
-    try {
-      const res = await api.batchCreate({
-        ...input,
-        workspaceId: input.workspaceId || activeWorkspaceId.value,
-      });
-      const created = res.created ?? [];
-      onProgress?.(created.length, input.count);
-      if (created.length > 0) {
-        await queryClient.invalidateQueries({ queryKey: ['browsers'] });
-        await fetchBrowsers(true);
-      }
-      return { created, failed: 0 };
-    } catch (error_) {
-      onProgress?.(0, input.count);
-      return {
-        created: [],
-        error: error_ instanceof Error ? error_.message : String(error_),
-        failed: input.count,
-      };
-    }
+  ) {
+    return await runBatchCreateProfiles({
+      activeWorkspaceId: activeWorkspaceId.value,
+      api,
+      fetchBrowsers,
+      input,
+      onProgress,
+      queryClient,
+    });
   }
 
   function updateCachedRecord(updated: BrowserProfileRecord) {
@@ -487,93 +473,13 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
   }
 
   async function batchLaunchSelected(targets: BrowserProfileRecord[] = []) {
-    const stopped = targets.filter((b) => !b.isRunning);
-    if (stopped.length === 0) {
-      return {
-        errors: [],
-        skipReasons: [],
-        skippedCap: 0,
-        started: 0,
-        total: 0,
-      };
-    }
-
-    let staggerMs = 500;
-    if (stopped.length > 1) {
-      try {
-        const settings = await api.settings?.get?.();
-        const configured = settings?.resources?.launchStaggerMs;
-        if (typeof configured === 'number' && Number.isFinite(configured)) {
-          staggerMs = Math.max(0, Math.min(10_000, configured));
-        }
-      } catch {
-        // Fall back to default stagger interval when settings are unavailable.
-      }
-    }
-
-    const batchIds = stopped.map((profile) => profile.id);
-    for (const id of batchIds) {
-      if (!queuedIds.value.includes(id)) {
-        queuedIds.value = [...queuedIds.value, id];
-      }
-    }
-
-    const errors: string[] = [];
-    const skipReasons: string[] = [];
-    let started = 0;
-    let skippedCap = 0;
-
-    try {
-      for (let idx = 0; idx < stopped.length; idx += 1) {
-        const profile = stopped[idx];
-        if (!profile || !queuedIds.value.includes(profile.id)) continue;
-
-        queuedIds.value = queuedIds.value.filter((id) => id !== profile.id);
-        try {
-          await withRowMutation(profile.id, () =>
-            api.startSession(profile.id, {}),
-          );
-          started += 1;
-        } catch (error_) {
-          const msg =
-            error_ instanceof Error
-              ? error_.message
-              : String(error_ || 'Launch failed');
-          errors.push(msg);
-          const status = (error_ as { status?: number })?.status;
-          if (status === 429) {
-            skippedCap += 1;
-          }
-          const cleanReason = msg.replace(/^HTTP\s*\d+\s*:\s*/i, '').trim();
-          if (cleanReason && !skipReasons.includes(cleanReason)) {
-            skipReasons.push(cleanReason);
-          }
-        }
-
-        const hasRemainingInQueue =
-          idx < stopped.length - 1 &&
-          stopped
-            .slice(idx + 1)
-            .some((next) => queuedIds.value.includes(next.id));
-        if (hasRemainingInQueue && staggerMs > 0) {
-          await new Promise((resolve) => setTimeout(resolve, staggerMs));
-        }
-      }
-    } finally {
-      const batchSet = new Set(batchIds);
-      queuedIds.value = queuedIds.value.filter((id) => !batchSet.has(id));
-    }
-
-    if (started > 0) {
-      await fetchBrowsers(true);
-    }
-    return {
-      errors,
-      skipReasons,
-      skippedCap,
-      started,
-      total: stopped.length,
-    };
+    return await runStaggeredBatchLaunch({
+      api,
+      fetchBrowsers,
+      queuedIds,
+      targets,
+      withRowMutation,
+    });
   }
 
   function tileRunningWindows(
@@ -667,20 +573,12 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
   }
 
   async function batchStopSelected(targets: BrowserProfileRecord[] = []) {
-    const running = targets.filter((b) => b.isRunning);
-    if (running.length === 0) return { stopped: 0, total: 0 };
-    const outcomes = await Promise.allSettled(
-      running.map((profile) =>
-        withRowMutation(profile.id, () => api.stopSession(profile.id, false)),
-      ),
-    );
-    const stopped = outcomes.filter(
-      (outcome) => outcome.status === 'fulfilled',
-    ).length;
-    if (stopped > 0) {
-      await fetchBrowsers(true);
-    }
-    return { stopped, total: running.length };
+    return await runBatchStopProfiles({
+      api,
+      fetchBrowsers,
+      targets,
+      withRowMutation,
+    });
   }
 
   async function batchRemoveSelected(force = false, targetIds: string[] = []) {
@@ -693,104 +591,23 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     });
   }
 
-  function resolveProfileWorkspaceId(id?: string): string | undefined {
-    if (!id) return undefined;
-    return items.value.find((b) => b.id === id)?.workspaceId;
+  function scheduleSilentRefresh() {
+    if (refreshTimer) clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(() => {
+      void queryClient.invalidateQueries({ queryKey: ['browsers'] });
+      void fetchBrowsers(true);
+    }, 150);
   }
 
-  function resolveProfileLabel(id?: string): string {
-    if (!id) return 'daemon';
-    return items.value.find((b) => b.id === id)?.name || id;
-  }
-
-  function patchRunningStateFromSse(data: Record<string, any>) {
-    if (data.type === 'browser_stopped' && data.all) {
-      queryClient.setQueryData<BrowserProfileRecord[]>(
-        browsersQueryKey.value,
-        (prev) => {
-          if (
-            !prev ||
-            !prev.some(
-              (b) =>
-                b.isRunning ||
-                b.debuggingPort !== null ||
-                b.pid !== null ||
-                b.wsUrl !== null,
-            )
-          ) {
-            return prev;
-          }
-          return prev.map((b) => ({
-            ...b,
-            debuggingPort: null,
-            isRunning: false,
-            pid: null,
-            wsUrl: null,
-          }));
-        },
-      );
-      if (detailTarget.value?.isRunning) {
-        detailTarget.value = {
-          ...detailTarget.value,
-          debuggingPort: null,
-          isRunning: false,
-          pid: null,
-          wsUrl: null,
-        };
-      }
-      return;
-    }
-
-    const targetId = typeof data.id === 'string' ? data.id : '';
-    if (!targetId) return;
-    const isRunning = data.type === 'browser_running';
-    const patch: Partial<BrowserProfileRecord> = isRunning
-      ? {
-          isRunning: true,
-          ...(typeof data.pid === 'number' ? { pid: data.pid } : {}),
-          ...(typeof data.debuggingPort === 'number'
-            ? { debuggingPort: data.debuggingPort }
-            : {}),
-          ...(typeof data.wsUrl === 'string' ? { wsUrl: data.wsUrl } : {}),
-        }
-      : {
-          debuggingPort: null,
-          isRunning: false,
-          pid: null,
-          wsUrl: null,
-        };
-
-    queryClient.setQueryData<BrowserProfileRecord[]>(
-      browsersQueryKey.value,
-      (prev) => {
-        if (!prev) return prev;
-        const idx = prev.findIndex((b) => b.id === targetId);
-        if (idx === -1) return prev;
-        const existing = prev[idx];
-        if (!existing) return prev;
-        const nextPid = 'pid' in patch ? patch.pid : existing.pid;
-        const nextPort =
-          'debuggingPort' in patch
-            ? patch.debuggingPort
-            : existing.debuggingPort;
-        const nextWs = 'wsUrl' in patch ? patch.wsUrl : existing.wsUrl;
-        if (
-          existing.isRunning === patch.isRunning &&
-          (existing.pid ?? null) === (nextPid ?? null) &&
-          (existing.debuggingPort ?? null) === (nextPort ?? null) &&
-          (existing.wsUrl ?? null) === (nextWs ?? null)
-        ) {
-          return prev;
-        }
-        const copy = [...prev];
-        copy[idx] = { ...existing, ...patch };
-        return copy;
-      },
-    );
-    if (detailTarget.value?.id === targetId) {
-      detailTarget.value = { ...detailTarget.value, ...patch };
-    }
-  }
+  const { patchRunningStateFromSse } = attachBrowserDaemonEventSync({
+    browsersQueryKey,
+    detailTarget,
+    eventsStore,
+    items,
+    queryClient,
+    scheduleSilentRefresh,
+    syncState,
+  });
 
   async function killAllSessions() {
     cancelLaunchQueue();
@@ -811,100 +628,6 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
       killingAll.value = false;
     }
   }
-
-  function scheduleSilentRefresh() {
-    if (refreshTimer) clearTimeout(refreshTimer);
-    refreshTimer = setTimeout(() => {
-      void queryClient.invalidateQueries({ queryKey: ['browsers'] });
-      void fetchBrowsers(true);
-    }, 150);
-  }
-
-  eventsStore.onDaemonEvent((data) => {
-    if (data?.type === 'browser_running') {
-      const targetWs =
-        typeof data.workspaceId === 'string'
-          ? data.workspaceId
-          : resolveProfileWorkspaceId(data.id);
-      patchRunningStateFromSse(data);
-      const label = resolveProfileLabel(data.id);
-      const portSuffix = data.debuggingPort ? ` · :${data.debuggingPort}` : '';
-      eventsStore.recordLiveEvent({
-        action: 'running',
-        category: 'session',
-        message: $t('browsers.sse_browser_running', {
-          label,
-          port: portSuffix,
-        }),
-        severity: 'success',
-        targetId: data.id,
-        type: 'browser_running',
-        workspaceId: targetWs,
-      });
-      scheduleSilentRefresh();
-    } else if (data?.type === 'browser_stopped') {
-      const targetWs =
-        typeof data.workspaceId === 'string'
-          ? data.workspaceId
-          : resolveProfileWorkspaceId(data.id);
-      patchRunningStateFromSse(data);
-      const label = data.all
-        ? $t('browsers.sse_all_sessions')
-        : resolveProfileLabel(data.id);
-      eventsStore.recordLiveEvent({
-        action: 'stopped',
-        category: 'session',
-        message: $t('browsers.sse_browser_stopped', { label }),
-        severity: 'warning',
-        targetId: data.id,
-        type: 'browser_stopped',
-        workspaceId: targetWs,
-      });
-      scheduleSilentRefresh();
-    } else if (
-      data?.type === 'browser_changed' ||
-      data?.type === 'settings_updated' ||
-      data?.type === 'workspace_switched'
-    ) {
-      let message = $t('browsers.sse_browser_changed', {
-        action: String(data.action || 'updated'),
-        label: resolveProfileLabel(data.id),
-      });
-      if (data.type === 'workspace_switched') {
-        message = $t('browsers.sse_workspace_switched');
-      } else if (data.type === 'settings_updated') {
-        message = $t('browsers.sse_settings_updated');
-      }
-      const targetWs =
-        typeof data.workspaceId === 'string'
-          ? data.workspaceId
-          : resolveProfileWorkspaceId(data.id);
-      eventsStore.recordLiveEvent({
-        action: data.action ? String(data.action) : undefined,
-        category: data.type === 'browser_changed' ? 'session' : 'system',
-        message,
-        severity: 'info',
-        targetId: data.id,
-        type: String(data.type),
-        workspaceId: targetWs,
-      });
-      scheduleSilentRefresh();
-    } else if (data?.type === 'proxy_changed') {
-      scheduleSilentRefresh();
-    } else if (data?.type === 'browser_sync_updated') {
-      syncState.value = {
-        ...syncState.value,
-        active: Boolean(data.active),
-        masterId: typeof data.masterId === 'string' ? data.masterId : null,
-        multiTabWarning:
-          typeof data.multiTabWarning === 'string'
-            ? data.multiTabWarning
-            : null,
-        slaveIds: Array.isArray(data.slaveIds) ? data.slaveIds.map(String) : [],
-        tabMode: typeof data.tabMode === 'string' ? data.tabMode : 'single_tab',
-      };
-    }
-  });
 
   function clearPendingRefresh() {
     if (refreshTimer) {

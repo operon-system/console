@@ -1,11 +1,5 @@
 <script setup lang="ts">
-import type {
-  OperonVxeGridExpose,
-  TableFilterField,
-  TableRowActionGroup,
-  VxeGridProps,
-  VxeTableDensity,
-} from '@operon/common-ui';
+import type { OperonVxeGridExpose } from '@operon/common-ui';
 
 import type { PoolProxyRecord } from '../../api/proxies';
 
@@ -21,7 +15,6 @@ import {
   OperonVxeToolbar,
   useAsyncAction,
   useOperonVxeTable,
-  VXE_DENSITY_SIZE_MAP,
 } from '@operon/common-ui';
 import { useKernel } from '@operon/kernel';
 
@@ -49,6 +42,14 @@ import {
 } from '../../composables/batch-runner';
 import { $t } from '../../locales';
 import { useProxiesStore } from '../../stores/proxies';
+import {
+  createProxyBulkActions,
+  createProxyFilterFields,
+  createProxyFooterItems,
+  createProxyGridOptions,
+  createProxyRowActions,
+  createProxyToggleColumns,
+} from './proxies-table-config';
 
 defineOptions({ name: 'ProxiesPanel' });
 
@@ -66,25 +67,9 @@ const bulkText = ref('');
 const bulkProtocol = ref('socks5');
 const gridRef = ref<null | OperonVxeGridExpose<PoolProxyRecord>>(null);
 
-const toggleColumns = computed(() => [
-  { field: 'name', title: $t('browsers.col_profile') },
-  { field: 'displayUri', title: $t('browsers.col_proxy') },
-  { field: 'status', title: $t('browsers.col_status') },
-]);
+const toggleColumns = computed(() => createProxyToggleColumns());
 
-const filterFields = computed<TableFilterField[]>(() => {
-  const statuses = [
-    ...new Set(store.items.map((px) => px.status).filter(Boolean)),
-  ].toSorted();
-  if (statuses.length === 0) return [];
-  return [
-    {
-      columnId: 'status',
-      options: statuses.map((value) => ({ label: value, value })),
-      title: $t('browsers.col_status'),
-    },
-  ];
-});
+const filterFields = computed(() => createProxyFilterFields(store.items));
 
 const fetchPage = createClientVxeFetcher<PoolProxyRecord>({
   facetExtractors: {
@@ -103,82 +88,6 @@ const fetchPage = createClientVxeFetcher<PoolProxyRecord>({
     status: (px) => px.status,
   },
 });
-
-function buildGridOptions(ctx: {
-  data: PoolProxyRecord[];
-  density: VxeTableDensity;
-  loading: boolean;
-}): VxeGridProps<PoolProxyRecord> {
-  return {
-    columns: [
-      {
-        field: 'name',
-        minWidth: 180,
-        slots: { default: 'profile' },
-        sortable: true,
-        title: $t('browsers.col_profile'),
-      },
-      {
-        field: 'displayUri',
-        minWidth: 200,
-        slots: { default: 'proxy' },
-        sortable: true,
-        title: $t('browsers.col_proxy'),
-      },
-      {
-        field: 'status',
-        minWidth: 140,
-        slots: { default: 'status' },
-        sortable: true,
-        title: $t('browsers.col_status'),
-      },
-      {
-        align: 'right',
-        field: 'actions',
-        headerAlign: 'right',
-        slots: { default: 'actions' },
-        title: $t('browsers.col_actions'),
-        width: 150,
-      },
-    ],
-    data: ctx.data,
-    height: '100%',
-    loading: ctx.loading,
-    rowConfig: { isHover: true, keyField: 'id' },
-    size: VXE_DENSITY_SIZE_MAP[ctx.density],
-    sortConfig: { remote: true },
-  };
-}
-
-function buildRowActions(px: PoolProxyRecord): TableRowActionGroup[] {
-  return [
-    {
-      id: 'primary',
-      items: [
-        {
-          disabled: store.isMutating(px.id),
-          icon: Wifi,
-          id: 'probe',
-          label: $t('browsers.test_proxy_btn'),
-          onSelect: () => void handleProbe(px.id),
-        },
-      ],
-    },
-    {
-      id: 'danger',
-      items: [
-        {
-          destructive: true,
-          disabled: store.isMutating(px.id),
-          icon: Trash2,
-          id: 'delete',
-          label: $t('common.delete'),
-          onSelect: () => void requestDelete(px.id),
-        },
-      ],
-    },
-  ];
-}
 
 const {
   applyFacetPreset,
@@ -219,33 +128,23 @@ const {
   toolbarColumns,
   totalRows,
 } = useOperonVxeTable<PoolProxyRecord>({
-  bulkActions: ({ selectedRows: picked }) => [
-    {
-      id: 'proxy-bulk',
-      items: [
-        {
-          icon: Wifi,
-          id: 'probe',
-          label: $t('browsers.test_proxy_btn'),
-          onSelect: () => void handleBulkProbe(picked),
-        },
-        {
-          destructive: true,
-          icon: Trash2,
-          id: 'delete',
-          label: $t('common.delete'),
-          onSelect: () => void handleBulkDelete(picked),
-        },
-      ],
-    },
-  ],
+  bulkActions: ({ selectedRows: picked }) =>
+    createProxyBulkActions(picked, {
+      onBulkDelete: (rows) => void handleBulkDelete(rows),
+      onBulkProbe: (rows) => void handleBulkProbe(rows),
+    }),
   columns: toggleColumns,
-  createGridOptions: buildGridOptions,
+  createGridOptions: createProxyGridOptions,
   defaultPageSize: 1000,
   fetchPage,
   filterFields,
   gridRef,
-  resolveRowActions: ({ row }) => buildRowActions(row),
+  resolveRowActions: ({ row }) =>
+    createProxyRowActions(row, {
+      isMutating: (id) => store.isMutating(id),
+      onDelete: (id) => void requestDelete(id),
+      onProbe: (id) => void handleProbe(id),
+    }),
   rowKey: 'id',
   storageKey: 'operon:proxies:table:vxe',
 });
@@ -255,30 +154,7 @@ const mergedGridOptions = computed(() => ({
   loading: store.loading,
 }));
 
-const proxyFooterItems = computed(() => {
-  const alive = store.items.filter((px) => px.status === 'alive').length;
-  const dead = store.items.filter((px) => px.status === 'dead').length;
-  return [
-    {
-      columnId: 'status',
-      filterValue: 'alive',
-      icon: Wifi,
-      iconClass: 'text-success',
-      key: 'alive',
-      label: 'Alive',
-      value: alive,
-    },
-    {
-      columnId: 'status',
-      filterValue: 'dead',
-      icon: Trash2,
-      iconClass: 'text-destructive',
-      key: 'dead',
-      label: 'Dead',
-      value: dead,
-    },
-  ];
-});
+const proxyFooterItems = computed(() => createProxyFooterItems(store.items));
 
 watch(
   () => store.items,
