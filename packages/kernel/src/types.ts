@@ -12,19 +12,19 @@ export interface KernelAuthContext {
   username?: string;
 }
 
-/** Public local daemon request options. */
-export interface DaemonFetchOptions extends RequestInit {
+/** Public local gateway request options. */
+export interface GatewayFetchOptions extends RequestInit {
   silent?: boolean;
 }
 
 export interface KernelApiContext {
-  /** Client for invoking device-local CLI daemon (opn) on port 8765 */
-  localDaemonFetch: <T = unknown>(
+  /** Client for invoking device-local CLI gateway (opn) on port 8765 */
+  localGatewayFetch: <T = unknown>(
     endpoint: string,
-    options?: DaemonFetchOptions,
+    options?: GatewayFetchOptions,
   ) => Promise<T>;
-  /** Base URL / port of local daemon (default: 8765) */
-  daemonPort: number;
+  /** Base URL / port of local gateway (default: 8765) */
+  gatewayPort: number;
 }
 
 export type NotificationPlatform = 'pwa' | 'tauri' | 'web';

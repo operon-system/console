@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 
-import { subscribeDaemonEvents, useKernel } from '@operon/kernel';
+import { subscribeGatewayEvents, useKernel } from '@operon/kernel';
 
 import {
   Terminal,
@@ -75,7 +75,7 @@ function clearOutput() {
 }
 
 onMounted(() => {
-  unsubscribe = subscribeDaemonEvents(kernel.api.daemonPort || 8765, {
+  unsubscribe = subscribeGatewayEvents(kernel.api.gatewayPort || 8765, {
     onEvent: (event) => {
       const payload = event as Record<string, unknown>;
       const type = String(payload.type || 'event');

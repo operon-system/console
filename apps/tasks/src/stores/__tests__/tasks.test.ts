@@ -12,7 +12,7 @@ vi.mock('@operon/kernel', async (importOriginal) => {
   return {
     ...actual,
     useKernel: () => ({
-      api: { daemonPort: 8765, localDaemonFetch: mockFetch },
+      api: { gatewayPort: 8765, localGatewayFetch: mockFetch },
       workspace: { activeId: 'local-default' },
     }),
   };
@@ -62,7 +62,7 @@ describe('tasks store', () => {
     expect(store.tasks).toHaveLength(100);
   });
 
-  it('populates tasks from daemon and records syncError instead of fake seed rows on failure', async () => {
+  it('populates tasks from gateway and records syncError instead of fake seed rows on failure', async () => {
     const sample = hydrateSeedTasks().slice(0, 2);
     mockFetch.mockImplementation(async (path: string) =>
       path.includes('/browsers') ? [] : sample,
@@ -83,13 +83,13 @@ describe('tasks store', () => {
     const host = document.createElement('div');
     app.mount(host);
 
-    await store.syncFromDaemon();
+    await store.syncFromGateway();
     expect(store.syncError).toBeNull();
     expect(store.tasks).toHaveLength(2);
-    expect(store.isDaemonBacked).toBe(true);
+    expect(store.isGatewayBacked).toBe(true);
 
     mockFetch.mockRejectedValueOnce(new Error('Connection refused'));
-    await expect(store.syncFromDaemon()).rejects.toThrow('Connection refused');
+    await expect(store.syncFromGateway()).rejects.toThrow('Connection refused');
     expect(store.syncError).toBe('Connection refused');
 
     app.unmount();

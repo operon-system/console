@@ -247,7 +247,7 @@ export function useTasksOverviewActions() {
 
   async function handleReset() {
     await runWithTaskToast(
-      () => store.syncFromDaemon(),
+      () => store.syncFromGateway(),
       () => ({ message: $t('tasks.toast_reset_synced') }),
       'common.error',
     );

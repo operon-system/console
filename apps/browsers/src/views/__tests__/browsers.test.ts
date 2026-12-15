@@ -50,11 +50,11 @@ vi.mock('@operon/kernel', async (importOriginal) => {
   return {
     ...actual,
     useKernel: () => ({
-      api: { daemonPort: 8765, localDaemonFetch: mockFetch },
+      api: { gatewayPort: 8765, localGatewayFetch: mockFetch },
       events: { navigate: vi.fn(), notify: vi.fn() },
       workspace: mockWorkspaceState,
     }),
-    useDaemonHeartbeat: () => ({
+    useGatewayHeartbeat: () => ({
       checkNow: vi.fn(),
       isHealthy: mockIsHealthy,
       isInitialChecking: mockIsInitialChecking,
@@ -1070,7 +1070,7 @@ describe('browsers view with shared DataTable', () => {
     host.remove();
   });
 
-  it('renders full browser UI without blocking when daemon is unreachable', async () => {
+  it('renders full browser UI without blocking when gateway is unreachable', async () => {
     mockIsHealthy.value = false;
     mockIsInitialChecking.value = true;
     mockFetch.mockRejectedValue(new Error('Failed to fetch'));
@@ -1092,8 +1092,8 @@ describe('browsers view with shared DataTable', () => {
     await nextTick();
 
     expect(mockFetch).toHaveBeenCalled();
-    expect(host.textContent).not.toContain('daemon_unreachable_title');
-    expect(host.textContent).not.toContain('daemon_waiting_title');
+    expect(host.textContent).not.toContain('gateway_unreachable_title');
+    expect(host.textContent).not.toContain('gateway_waiting_title');
     expect(host.textContent).toContain('browsers.empty_title');
     expect(host.querySelector('.operon-vxe-grid')).not.toBeNull();
     expect(host.querySelector('[data-testid="vxe-grid-empty"]')).not.toBeNull();

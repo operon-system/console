@@ -5,9 +5,9 @@ import type { KernelApiContext } from './types';
 
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
-import { createKernelDaemonClient } from './client';
-import { subscribeDaemonEvents } from './daemon-events';
-import { getDaemonStatus, isNetworkUnreachableError } from './heartbeat';
+import { createKernelGatewayClient } from './client';
+import { subscribeGatewayEvents } from './gateway-events';
+import { getGatewayStatus, isNetworkUnreachableError } from './heartbeat';
 import { useKernel } from './tokens';
 
 export type SystemMetricsSummary = SystemMetricsResponse;
@@ -17,7 +17,7 @@ type BackgroundMonitor = ReturnType<typeof createBackgroundMonitor>;
 const backgroundMonitors = new Map<number, BackgroundMonitor>();
 
 function createBackgroundMonitor(api: KernelApiContext) {
-  const sdk = createKernelDaemonClient(api);
+  const sdk = createKernelGatewayClient(api);
   const drawerOpen = ref(false);
   const processes = ref<ProcessSummary[]>([]);
   const metrics = ref<null | SystemMetricsSummary>(null);
@@ -59,7 +59,7 @@ function createBackgroundMonitor(api: KernelApiContext) {
   }
 
   async function refresh(includeMetrics = true) {
-    if (getDaemonStatus(api.daemonPort) === 'unreachable') {
+    if (getGatewayStatus(api.gatewayPort) === 'unreachable') {
       return;
     }
     loading.value = true;
@@ -76,7 +76,7 @@ function createBackgroundMonitor(api: KernelApiContext) {
         lastError.value =
           error instanceof Error
             ? error.message
-            : 'Failed to load daemon tasks';
+            : 'Failed to load gateway tasks';
       }
     } finally {
       loading.value = false;
@@ -85,7 +85,7 @@ function createBackgroundMonitor(api: KernelApiContext) {
 
   function ensureEventSource() {
     if (unsubscribeEvents) return;
-    unsubscribeEvents = subscribeDaemonEvents(api.daemonPort, {
+    unsubscribeEvents = subscribeGatewayEvents(api.gatewayPort, {
       onEvent: (parsed) => {
         if (
           (parsed.type === 'process_started' ||
@@ -117,7 +117,7 @@ function createBackgroundMonitor(api: KernelApiContext) {
     subscribers += 1;
     if (
       subscribers === 1 &&
-      getDaemonStatus(api.daemonPort) !== 'unreachable'
+      getGatewayStatus(api.gatewayPort) !== 'unreachable'
     ) {
       ensureEventSource();
       void refresh(true);
@@ -125,7 +125,7 @@ function createBackgroundMonitor(api: KernelApiContext) {
   }
 
   const stopStatusWatch = watch(
-    () => getDaemonStatus(api.daemonPort),
+    () => getGatewayStatus(api.gatewayPort),
     (status, prevStatus) => {
       if (subscribers === 0) return;
       if (status === 'unreachable') {
@@ -142,7 +142,7 @@ function createBackgroundMonitor(api: KernelApiContext) {
     if (subscribers === 0) {
       disconnect();
       stopStatusWatch();
-      backgroundMonitors.delete(api.daemonPort);
+      backgroundMonitors.delete(api.gatewayPort);
     }
   }
 
@@ -219,10 +219,10 @@ function createBackgroundMonitor(api: KernelApiContext) {
 
 export function useBackgroundTasks(options: { autoStart?: boolean } = {}) {
   const kernel = useKernel();
-  let monitor = backgroundMonitors.get(kernel.api.daemonPort);
+  let monitor = backgroundMonitors.get(kernel.api.gatewayPort);
   if (!monitor) {
     monitor = createBackgroundMonitor(kernel.api);
-    backgroundMonitors.set(kernel.api.daemonPort, monitor);
+    backgroundMonitors.set(kernel.api.gatewayPort, monitor);
   }
 
   if (options.autoStart !== false) {

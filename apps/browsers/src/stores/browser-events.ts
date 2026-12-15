@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue';
 
-import { subscribeDaemonEvents, useKernel } from '@operon/kernel';
+import { subscribeGatewayEvents, useKernel } from '@operon/kernel';
 
 import { defineStore } from 'pinia';
 
@@ -18,12 +18,12 @@ export interface BrowserSseEvent {
   workspaceId?: string;
 }
 
-export type DaemonSseListener = (data: Record<string, any>) => void;
+export type GatewaySseListener = (data: Record<string, any>) => void;
 
 const MAX_SSE_EVENTS = 100;
 
 /**
- * Owns the shared daemon Server-Sent Events connection and telemetry log buffer.
+ * Owns the shared gateway Server-Sent Events connection and telemetry log buffer.
  * Domain stores (`browsers`, `browser-drivers`, `proxies`) register handlers here
  * instead of coupling to one monolithic store (Dependency Inversion).
  */
@@ -34,7 +34,7 @@ export const useBrowserEventsStore = defineStore('browsers:events', () => {
   const lastEventAt = ref<null | string>(null);
   const liveEvents = ref<BrowserSseEvent[]>([]);
 
-  const listeners = new Set<DaemonSseListener>();
+  const listeners = new Set<GatewaySseListener>();
   let unsubscribeSse: (() => void) | null = null;
   let sseSeq = 0;
 
@@ -72,7 +72,7 @@ export const useBrowserEventsStore = defineStore('browsers:events', () => {
     );
   }
 
-  function onDaemonEvent(listener: DaemonSseListener): () => void {
+  function onGatewayEvent(listener: GatewaySseListener): () => void {
     listeners.add(listener);
     return () => {
       listeners.delete(listener);
@@ -82,7 +82,7 @@ export const useBrowserEventsStore = defineStore('browsers:events', () => {
   function subscribeEvents() {
     if (unsubscribeSse) return;
     sseStatus.value = 'connecting';
-    unsubscribeSse = subscribeDaemonEvents(kernel.api.daemonPort, {
+    unsubscribeSse = subscribeGatewayEvents(kernel.api.gatewayPort, {
       onError: (nextStatus) => {
         sseStatus.value = nextStatus;
       },
@@ -115,7 +115,7 @@ export const useBrowserEventsStore = defineStore('browsers:events', () => {
     filterScopedEvents,
     lastEventAt,
     liveEvents,
-    onDaemonEvent,
+    onGatewayEvent,
     recordLiveEvent,
     sseStatus,
     subscribeEvents,

@@ -8,7 +8,7 @@ import { KernelApiError } from './errors';
 export function createMockKernel(
   overrides?: Partial<KernelContext>,
 ): KernelContext {
-  const defaultDaemonPort = 8765;
+  const defaultGatewayPort = 8765;
 
   return {
     auth: {
@@ -21,15 +21,15 @@ export function createMockKernel(
       ...overrides?.auth,
     },
     api: {
-      daemonPort: defaultDaemonPort,
-      localDaemonFetch: async <T = unknown>(
+      gatewayPort: defaultGatewayPort,
+      localGatewayFetch: async <T = unknown>(
         endpoint: string,
         options?: RequestInit & { silent?: boolean },
       ) => {
         const method = options?.method || 'GET';
         const url = endpoint.startsWith('http')
           ? endpoint
-          : `http://127.0.0.1:${defaultDaemonPort}${endpoint}`;
+          : `http://127.0.0.1:${defaultGatewayPort}${endpoint}`;
         let res: Response;
         try {
           res = await fetch(url, options);
@@ -37,13 +37,13 @@ export function createMockKernel(
           throw new KernelApiError(
             error instanceof Error && error.message
               ? error.message
-              : 'Local daemon request failed',
+              : 'Local gateway request failed',
             0,
             {
               cause: error,
               endpoint,
               method,
-              scope: 'daemon',
+              scope: 'gateway',
               silent: options?.silent,
             },
           );
@@ -53,13 +53,13 @@ export function createMockKernel(
           const msg =
             err?.message ||
             err?.error ||
-            `Local daemon responded with HTTP ${res.status}`;
+            `Local gateway responded with HTTP ${res.status}`;
           throw new KernelApiError(msg, res.status, {
             code: err?.code,
             details: err?.details,
             endpoint,
             method,
-            scope: 'daemon',
+            scope: 'gateway',
             silent: options?.silent,
           });
         }

@@ -144,7 +144,7 @@ describe('workbench-shell and parts', () => {
       }),
       registerStatusBarItem({
         alignment: 'left',
-        id: 'daemon',
+        id: 'gateway',
         priority: 200,
         text: 'Connected',
         tone: 'success',
@@ -170,7 +170,7 @@ describe('workbench-shell and parts', () => {
         ...(statusbar?.querySelectorAll<HTMLElement>('[data-status-item]') ??
           []),
       ].map((el) => el.dataset.statusItem);
-      expect(renderedIds).toEqual(['daemon', 'tasks', 'version']);
+      expect(renderedIds).toEqual(['gateway', 'tasks', 'version']);
 
       const tasksBtn = statusbar?.querySelector('[data-status-item="tasks"]');
       expect(tasksBtn?.textContent).toContain('Tasks');

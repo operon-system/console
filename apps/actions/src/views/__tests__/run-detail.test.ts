@@ -18,13 +18,13 @@ vi.mock('@operon/kernel', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@operon/kernel')>();
   return {
     ...actual,
-    useDaemonHeartbeat: () => ({
+    useGatewayHeartbeat: () => ({
       checkNow: vi.fn(),
       isHealthy: ref(true),
       isInitialChecking: ref(false),
     }),
     useKernel: () => ({
-      api: { daemonPort: 8765, localDaemonFetch: mockFetch },
+      api: { gatewayPort: 8765, localGatewayFetch: mockFetch },
       events: { navigate: vi.fn(), notify: vi.fn() },
     }),
   };

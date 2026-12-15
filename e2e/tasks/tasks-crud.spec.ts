@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
 
-import { mockDaemon } from '../fixtures/daemon-mock';
+import { mockGateway } from '../fixtures/gateway-mock';
 
 test.describe('Tasks CRUD', () => {
   test('creates and deletes a task via inspector sheet', async ({ page }) => {
-    await mockDaemon(page, { mode: 'reachable' });
+    await mockGateway(page, { mode: 'reachable' });
 
     await page.goto('/tasks/index');
     await expect(page.getByText('Verify baseline browser run')).toBeVisible();

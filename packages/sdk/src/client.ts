@@ -123,9 +123,9 @@ import { buildQuery, createSdkRequest } from './transport';
 
 export {
   type AuthTokenProvider,
-  createDaemonEndpointFetch,
-  type DaemonEndpointInvoker,
-  DEFAULT_DAEMON_URL,
+  createGatewayEndpointFetch,
+  type GatewayEndpointInvoker,
+  DEFAULT_GATEWAY_URL,
   OperonApiError,
   type OperonClientOptions,
   resolveClientHeaders,

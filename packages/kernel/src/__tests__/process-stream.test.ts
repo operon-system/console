@@ -6,11 +6,11 @@ import { KernelApiError } from '../errors';
 import { useProcessStream } from '../process-stream';
 
 function createMockApi(
-  fetchImpl: KernelApiContext['localDaemonFetch'],
+  fetchImpl: KernelApiContext['localGatewayFetch'],
 ): KernelApiContext {
   return {
-    daemonPort: 8765,
-    localDaemonFetch: fetchImpl,
+    gatewayPort: 8765,
+    localGatewayFetch: fetchImpl,
   };
 }
 

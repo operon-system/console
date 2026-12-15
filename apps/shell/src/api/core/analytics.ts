@@ -1,7 +1,7 @@
 import type { SystemPlugin } from './system';
 import type { Workspace } from './workspace';
 
-import { getDaemonStatus } from '@operon/kernel';
+import { getGatewayStatus } from '@operon/kernel';
 import { i18n } from '@operon/locales';
 
 import { listSystemPlugins } from './system';
@@ -14,7 +14,7 @@ export interface GrowthPoint {
 }
 
 export interface RealAnalyticsData {
-  daemon: {
+  gateway: {
     loopbackPort: number;
     status: 'ready' | 'standby' | 'unreachable';
   };
@@ -38,10 +38,10 @@ export interface RealAnalyticsData {
 }
 
 /**
- * Collect and aggregate local workspace, plugin, and daemon telemetry.
+ * Collect and aggregate local workspace, plugin, and gateway telemetry.
  */
 export async function getRealAnalyticsData(
-  daemonPort = 8765,
+  gatewayPort = 8765,
 ): Promise<RealAnalyticsData> {
   const startTime = performance.now();
 
@@ -66,12 +66,12 @@ export async function getRealAnalyticsData(
     systemStatus = 'degraded';
   }
 
-  const rawDaemonStatus = getDaemonStatus(daemonPort);
-  let daemonStatus: RealAnalyticsData['daemon']['status'] = 'unreachable';
-  if (rawDaemonStatus === 'healthy') {
-    daemonStatus = 'ready';
-  } else if (rawDaemonStatus === 'checking') {
-    daemonStatus = 'standby';
+  const rawGatewayStatus = getGatewayStatus(gatewayPort);
+  let gatewayStatus: RealAnalyticsData['gateway']['status'] = 'unreachable';
+  if (rawGatewayStatus === 'healthy') {
+    gatewayStatus = 'ready';
+  } else if (rawGatewayStatus === 'checking') {
+    gatewayStatus = 'standby';
   }
 
   // Growth timeline
@@ -103,9 +103,9 @@ export async function getRealAnalyticsData(
   const moduleCount = plugins.filter((p) => !(p.is_core ?? p.is_system)).length;
 
   return {
-    daemon: {
-      loopbackPort: daemonPort,
-      status: daemonStatus,
+    gateway: {
+      loopbackPort: gatewayPort,
+      status: gatewayStatus,
     },
     plugins: {
       coreCount,
@@ -114,7 +114,7 @@ export async function getRealAnalyticsData(
       total: plugins.length,
     },
     system: {
-      edgeProvider: 'Local Loopback Daemon',
+      edgeProvider: 'Local Loopback Gateway',
       latencyMs: Math.max(12, latencyMs),
       status: systemStatus,
     },

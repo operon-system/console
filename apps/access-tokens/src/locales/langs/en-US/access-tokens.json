@@ -26,7 +26,7 @@
   "empty_filter_desc": "Try another search keyword or clear active filters.",
   "clear_filters": "Clear filters",
   "form_title": "Generate access token",
-  "form_desc": "Create a Bearer token for calling the local daemon API.",
+  "form_desc": "Create a Bearer token for calling the local gateway API.",
   "field_name": "Token name",
   "field_name_placeholder": "Local n8n Worker",
   "field_name_hint": "A clear label so you remember where this token is used.",

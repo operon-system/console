@@ -55,7 +55,7 @@ const emit = defineEmits<{
   launchBrowser: [profileId: string];
   reload: [];
   restoreCheckpoint: [checkpointId: string];
-  retryDaemon: [];
+  retryGateway: [];
 }>();
 
 const copied = ref(false);
@@ -353,7 +353,7 @@ async function copyMessage() {
                   :raw-content="getToolMeta(part).rawContent"
                   :tool-name="part.name"
                   @launch-browser="emit('launchBrowser', $event)"
-                  @retry-daemon="emit('retryDaemon')"
+                  @retry-gateway="emit('retryGateway')"
                 />
               </div>
 

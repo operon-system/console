@@ -46,7 +46,7 @@
   - Lines `690-701`:
     ```vue
       <!-- Loading Skeleton on Initial Heartbeat -->
-      <div v-if="daemon.isInitialChecking.value" class="flex flex-col gap-4">
+      <div v-if="gateway.isInitialChecking.value" class="flex flex-col gap-4">
         <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <Card v-for="idx in 4" :key="idx" class="border-border p-4">
             <Skeleton class="h-3.5 w-24" />
@@ -97,7 +97,7 @@
 
 - `packages/@core/ui-kit/shadcn-ui/src/components/shimmer/Shimmer.vue` (keep existing `motion-v` component backward-compatible for `ai-elements`)
 - `apps/shell`, `apps/chat`, `apps/tasks`, `apps/workspaces`
-- Any change to Pinia store contracts or daemon API calls (`useBrowsersStore`, `useBrowserDriversStore`, `useProxiesStore`)
+- Any change to Pinia store contracts or gateway API calls (`useBrowsersStore`, `useBrowserDriversStore`, `useProxiesStore`)
 - `packages/effects/common-ui/src/components/page/page.vue` or `OperonVxeToolbar.vue` (already use `min-w-0` + `flex-wrap` properly; fix belongs inside `browsers.vue`'s `#header-left`/`#header-right` callers)
 
 ## Git workflow
@@ -178,7 +178,7 @@ Add `shadcn-vue` CSS shimmer utilities to `packages/@core/base/design/src/css/ui
 
 Add exact matching keys to BOTH `apps/browsers/src/locales/langs/en-US/browsers.json` and `apps/browsers/src/locales/langs/vi-VN/browsers.json`:
 
-- `daemon_connecting`: `"Checking local browser daemon..."` / `"Đang kết nối daemon trình duyệt cục bộ..."`
+- `gateway_connecting`: `"Checking local browser gateway..."` / `"Đang kết nối gateway trình duyệt cục bộ..."`
 - `status_mutating`: `"Updating..."` / `"Đang xử lý..."`
 - `drivers_loading_label`: `"Loading Chrome/Chromium releases..."` / `"Đang tải danh sách phiên bản trình duyệt..."`
 - `sse_reconnecting`: `"Reconnecting live stream..."` / `"Đang kết nối lại luồng sự kiện..."`
@@ -205,7 +205,7 @@ In `apps/browsers/src/views/browsers.vue`:
    <div class="flex items-center gap-2 text-xs text-muted-foreground">
      <span class="size-2 shrink-0 rounded-full bg-primary/60 animate-pulse"></span>
      <span class="shimmer motion-reduce:shimmer-none font-medium">
-       {{ $t('browsers.daemon_connecting') }}
+       {{ $t('browsers.gateway_connecting') }}
      </span>
    </div>
    ```
@@ -225,7 +225,7 @@ In `apps/browsers/src/views/browsers.vue`:
 Model tests after `apps/browsers/src/views/__tests__/browsers.test.ts` and `apps/browsers/src/views/__tests__/drivers.test.ts`:
 
 1. In `apps/browsers/src/views/__tests__/browsers.test.ts`:
-   - Add test asserting initial heartbeat state renders `[data-testid]` / `.shimmer` loading status (`$t('browsers.daemon_connecting')`).
+   - Add test asserting initial heartbeat state renders `[data-testid]` / `.shimmer` loading status (`$t('browsers.gateway_connecting')`).
    - Add test asserting `<TabsList>` uses horizontal scroll classes (`overflow-x-auto`, `flex-nowrap`) rather than `grid-cols-5` and each `<TabsTrigger>` includes `shrink-0`.
    - Add test asserting mutating a profile renders `.shimmer` status badge (`status_mutating`).
 2. In `apps/browsers/src/views/__tests__/drivers.test.ts`:

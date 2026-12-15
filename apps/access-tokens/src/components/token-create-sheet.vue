@@ -49,14 +49,14 @@ const expirationInput = ref('30');
 const validationError = ref('');
 const createdToken = ref<CreateAccessTokenResponse | null>(null);
 
-const daemonPort = computed(() => kernel.api?.daemonPort || 8765);
+const gatewayPort = computed(() => kernel.api?.gatewayPort || 8765);
 const displayedError = computed(
   () => validationError.value || error.value?.message || '',
 );
 
 const curlSnippet = computed(() => {
   const token = createdToken.value?.token ?? '';
-  return `curl -H "Authorization: Bearer ${token}" http://127.0.0.1:${daemonPort.value}/api/v1/browsers`;
+  return `curl -H "Authorization: Bearer ${token}" http://127.0.0.1:${gatewayPort.value}/api/v1/browsers`;
 });
 
 watch(

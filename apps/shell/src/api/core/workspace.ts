@@ -5,9 +5,9 @@ import type {
 } from '@operon/sdk';
 
 import { STORAGE_KEYS, WORKSPACE_STATUS } from '@operon/constants';
-import { createKernelDaemonClient, KernelApiError } from '@operon/kernel';
+import { createKernelGatewayClient, KernelApiError } from '@operon/kernel';
 
-import { localDaemonFetch } from '#/kernel/local-daemon-fetch';
+import { localGatewayFetch } from '#/kernel/local-gateway-fetch';
 
 export { WORKSPACE_STATUS };
 export type { WorkspaceStatus };
@@ -92,31 +92,31 @@ function fromSdkRecord(record: SdkWorkspaceRecord): Workspace {
   };
 }
 
-function createSilentDaemonClient() {
-  return createKernelDaemonClient({
-    daemonPort: 8765,
-    localDaemonFetch: (endpoint, options) =>
-      localDaemonFetch(endpoint, { ...options, silent: true }),
+function createSilentGatewayClient() {
+  return createKernelGatewayClient({
+    gatewayPort: 8765,
+    localGatewayFetch: (endpoint, options) =>
+      localGatewayFetch(endpoint, { ...options, silent: true }),
   });
 }
 
-function isDaemonUnavailableError(error: unknown): boolean {
+function isGatewayUnavailableError(error: unknown): boolean {
   if (error instanceof KernelApiError) {
     return error.status === 0 || error.status === 401;
   }
   return error instanceof TypeError;
 }
 
-function rethrowDaemonError(error: unknown): never {
+function rethrowGatewayError(error: unknown): never {
   if (error instanceof KernelApiError && error.status === 0) {
-    throw new Error('Start the local Operon daemon to manage workspaces.');
+    throw new Error('Start the local Operon gateway to manage workspaces.');
   }
   throw error;
 }
 
-async function syncFromDaemonBackend(): Promise<WorkspaceSyncResult> {
+async function syncFromGatewayBackend(): Promise<WorkspaceSyncResult> {
   try {
-    const client = createSilentDaemonClient().system.workspaces;
+    const client = createSilentGatewayClient().system.workspaces;
     const response = await client.list();
 
     const items = Array.isArray(response?.items)
@@ -135,7 +135,7 @@ async function syncFromDaemonBackend(): Promise<WorkspaceSyncResult> {
       unreachable: false,
     };
   } catch (error) {
-    if (!isDaemonUnavailableError(error)) {
+    if (!isGatewayUnavailableError(error)) {
       throw error;
     }
     setActiveWorkspaceId('');
@@ -147,19 +147,19 @@ async function syncFromDaemonBackend(): Promise<WorkspaceSyncResult> {
   }
 }
 
-export const daemonWorkspaceBackend: WorkspaceBackend = {
+export const gatewayWorkspaceBackend: WorkspaceBackend = {
   async list(): Promise<Workspace[]> {
-    const result = await syncFromDaemonBackend();
+    const result = await syncFromGatewayBackend();
     return result.items;
   },
 
   async sync(): Promise<WorkspaceSyncResult> {
-    return await syncFromDaemonBackend();
+    return await syncFromGatewayBackend();
   },
 
   async create(data: CreateWorkspaceInput): Promise<Workspace> {
     try {
-      const created = await createSilentDaemonClient().system.workspaces.create(
+      const created = await createSilentGatewayClient().system.workspaces.create(
         {
           name: data.name,
           slug: data.slug,
@@ -167,13 +167,13 @@ export const daemonWorkspaceBackend: WorkspaceBackend = {
       );
       return fromSdkRecord(created);
     } catch (error) {
-      rethrowDaemonError(error);
+      rethrowGatewayError(error);
     }
   },
 
   async update(id: string, data: UpdateWorkspaceInput): Promise<Workspace> {
     try {
-      const updated = await createSilentDaemonClient().system.workspaces.update(
+      const updated = await createSilentGatewayClient().system.workspaces.update(
         id,
         {
           name: data.name,
@@ -183,31 +183,31 @@ export const daemonWorkspaceBackend: WorkspaceBackend = {
       );
       return fromSdkRecord(updated);
     } catch (error) {
-      rethrowDaemonError(error);
+      rethrowGatewayError(error);
     }
   },
 
   async delete(id: string): Promise<DeleteWorkspaceResponse> {
     try {
-      return await createSilentDaemonClient().system.workspaces.remove(id);
+      return await createSilentGatewayClient().system.workspaces.remove(id);
     } catch (error) {
-      rethrowDaemonError(error);
+      rethrowGatewayError(error);
     }
   },
 
   async switchWorkspace(id: string): Promise<Workspace> {
     try {
       const res =
-        await createSilentDaemonClient().system.workspaces.switchWorkspace(id);
+        await createSilentGatewayClient().system.workspaces.switchWorkspace(id);
       setActiveWorkspaceId(res.activeWorkspaceId);
       return fromSdkRecord(res.workspace);
     } catch (error) {
-      rethrowDaemonError(error);
+      rethrowGatewayError(error);
     }
   },
 };
 
-let activeBackend: WorkspaceBackend = daemonWorkspaceBackend;
+let activeBackend: WorkspaceBackend = gatewayWorkspaceBackend;
 
 export function setWorkspaceBackend(backend: WorkspaceBackend): void {
   activeBackend = backend;
@@ -217,7 +217,7 @@ export function getWorkspaceBackend(): WorkspaceBackend {
   return activeBackend;
 }
 
-export async function syncWorkspacesWithDaemon(): Promise<WorkspaceSyncResult> {
+export async function syncWorkspacesWithGateway(): Promise<WorkspaceSyncResult> {
   if (activeBackend.sync) {
     return await activeBackend.sync();
   }

@@ -70,7 +70,7 @@ const {
 } = useAnalyticsMetrics();
 
 const kpiCards = computed<KpiCardItem[]>(() => {
-  const { daemon, plugins, system, workspaces } = analyticsData.value;
+  const { gateway, plugins, system, workspaces } = analyticsData.value;
   return [
     {
       badgeClass: 'shrink-0 bg-primary/10 text-primary hover:bg-primary/15',
@@ -101,17 +101,17 @@ const kpiCards = computed<KpiCardItem[]>(() => {
     },
     {
       badgeClass:
-        STATUS_BADGE_CLASS_MAP[daemon.status] ?? 'shrink-0 text-destructive',
-      badgeText: daemon.status,
+        STATUS_BADGE_CLASS_MAP[gateway.status] ?? 'shrink-0 text-destructive',
+      badgeText: gateway.status,
       badgeVariant: 'secondary',
-      cardTestId: 'kpi-card-daemon',
+      cardTestId: 'kpi-card-gateway',
       icon: Terminal,
       iconWrapperClass: 'bg-muted text-muted-foreground',
-      label: $t('page.analytics.metric_daemon'),
-      value: daemon.loopbackPort,
+      label: $t('page.analytics.metric_gateway'),
+      value: gateway.loopbackPort,
       valueClass:
         'truncate text-base font-bold tracking-tight text-foreground sm:text-lg',
-      valueTestId: 'kpi-daemon-port',
+      valueTestId: 'kpi-gateway-port',
     },
     {
       badgeClass:

@@ -2,48 +2,48 @@ import type { AuthTokenProvider, OperonEvent } from '@operon/sdk';
 
 import { subscribeOperonEvents } from '@operon/sdk';
 
-export type DaemonSseStatus = 'connecting' | 'error' | 'open';
+export type GatewaySseStatus = 'connecting' | 'error' | 'open';
 
-export interface DaemonEventListener {
-  onError?: (status: DaemonSseStatus) => void;
+export interface GatewayEventListener {
+  onError?: (status: GatewaySseStatus) => void;
   onEvent?: (event: OperonEvent, rawData: string) => void;
   onOpen?: () => void;
 }
 
-interface DaemonSseHub {
-  listeners: Set<DaemonEventListener>;
-  status: DaemonSseStatus;
+interface GatewaySseHub {
+  listeners: Set<GatewayEventListener>;
+  status: GatewaySseStatus;
   stop: (() => void) | null;
 }
 
 let cachedTokenResolver: AuthTokenProvider | null = null;
 
 /**
- * Registers a token reader for the loopback bearer token so shared daemon
+ * Registers a token reader for the loopback bearer token so shared gateway
  * SSE subscriptions authenticate via the `Authorization: Bearer` header.
  */
-export function registerDaemonTokenResolver(
+export function registerGatewayTokenResolver(
   resolver: AuthTokenProvider | null,
 ): void {
   cachedTokenResolver = resolver;
 }
 
-const daemonSseHubs = new Map<number, DaemonSseHub>();
+const gatewaySseHubs = new Map<number, GatewaySseHub>();
 
-function getOrCreateHub(port: number): DaemonSseHub {
-  let hub = daemonSseHubs.get(port);
+function getOrCreateHub(port: number): GatewaySseHub {
+  let hub = gatewaySseHubs.get(port);
   if (!hub) {
     hub = {
       listeners: new Set(),
       status: 'connecting',
       stop: null,
     };
-    daemonSseHubs.set(port, hub);
+    gatewaySseHubs.set(port, hub);
   }
   return hub;
 }
 
-function ensureHubSource(port: number, hub: DaemonSseHub) {
+function ensureHubSource(port: number, hub: GatewaySseHub) {
   if (typeof fetch === 'undefined' || hub.stop) return;
   hub.status = 'connecting';
   hub.stop = subscribeOperonEvents({
@@ -88,12 +88,12 @@ function ensureHubSource(port: number, hub: DaemonSseHub) {
 }
 
 /**
- * Subscribe to the device-local daemon SSE stream via a single multiplexed
+ * Subscribe to the device-local gateway SSE stream via a single multiplexed
  * authenticated fetch stream per port. Avoids browser HTTP/1.1 connection exhaustion.
  */
-export function subscribeDaemonEvents(
+export function subscribeGatewayEvents(
   port: number,
-  listener: DaemonEventListener,
+  listener: GatewayEventListener,
 ): () => void {
   const hub = getOrCreateHub(port);
   hub.listeners.add(listener);
@@ -109,7 +109,7 @@ export function subscribeDaemonEvents(
       hub.stop?.();
       hub.stop = null;
       hub.status = 'connecting';
-      daemonSseHubs.delete(port);
+      gatewaySseHubs.delete(port);
     }
   };
 }

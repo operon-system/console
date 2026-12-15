@@ -3,7 +3,7 @@ import type { ChatModelOption, SlashCommandDef } from '../types';
 export const CHAT_MODELS: ChatModelOption[] = [
   {
     contextWindow: 128_000,
-    description: 'Built-in daemon & workspace operations engine (zero latency)',
+    description: 'Built-in gateway & workspace operations engine (zero latency)',
     id: 'operon-ops-v1',
     model: 'operon-ops-v1',
     name: 'Operon Ops Copilot',
@@ -41,27 +41,27 @@ export const CHAT_MODELS: ChatModelOption[] = [
 
 export const SLASH_COMMANDS: SlashCommandDef[] = [
   {
-    command: '/daemon',
-    descriptionKey: 'chat.cmd.daemon',
-    group: 'daemon',
-    prompt: '/daemon',
+    command: '/gateway',
+    descriptionKey: 'chat.cmd.gateway',
+    group: 'gateway',
+    prompt: '/gateway',
   },
   {
     command: '/browsers',
     descriptionKey: 'chat.cmd.browsers',
-    group: 'daemon',
+    group: 'gateway',
     prompt: '/browsers',
   },
   {
     command: '/tasks',
     descriptionKey: 'chat.cmd.tasks',
-    group: 'daemon',
+    group: 'gateway',
     prompt: '/tasks',
   },
   {
     command: '/ci',
     descriptionKey: 'chat.cmd.ci',
-    group: 'daemon',
+    group: 'gateway',
     prompt: '/ci',
   },
   {

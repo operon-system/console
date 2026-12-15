@@ -61,7 +61,7 @@ export function mapRawPlugin(raw: Record<string, unknown>): SystemPlugin {
 export async function listSystemPlugins(): Promise<SystemPlugin[]> {
   return [
     mapRawPlugin({
-      description: 'Core local daemon & browser sandbox engine',
+      description: 'Core local gateway & browser sandbox engine',
       id: 'operon',
       name: 'Operon Core',
       version: '1.0.0',

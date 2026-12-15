@@ -101,7 +101,7 @@ export function patchBrowserRunningStateFromSse(options: {
   }
 }
 
-export function attachBrowserDaemonEventSync(options: {
+export function attachBrowserGatewayEventSync(options: {
   browsersQueryKey: ComputedRef<readonly unknown[]>;
   detailTarget: Ref<BrowserProfileRecord | null>;
   eventsStore: ReturnType<typeof useBrowserEventsStore>;
@@ -126,7 +126,7 @@ export function attachBrowserDaemonEventSync(options: {
   }
 
   function resolveProfileLabel(id?: string): string {
-    if (!id) return 'daemon';
+    if (!id) return 'gateway';
     return items.value.find((b) => b.id === id)?.name || id;
   }
 
@@ -139,7 +139,7 @@ export function attachBrowserDaemonEventSync(options: {
     });
   }
 
-  eventsStore.onDaemonEvent((data) => {
+  eventsStore.onGatewayEvent((data) => {
     if (!data?.type) return;
 
     if (data.type === 'browser_running') {

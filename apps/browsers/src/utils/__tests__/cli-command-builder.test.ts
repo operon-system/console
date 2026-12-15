@@ -19,7 +19,7 @@ const BASE_PROFILE = {
 };
 
 describe('cli-command-builder', () => {
-  it('generates minimal daemon launch command by default', () => {
+  it('generates minimal gateway launch command by default', () => {
     const opts = createDefaultCliCommandOptions('pwsh');
     expect(buildBrowserLaunchCommand(BASE_PROFILE, opts)).toBe(
       'opn browser launch prf_alpha01',

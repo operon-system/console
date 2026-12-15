@@ -4,8 +4,8 @@ import type { KernelApiContext } from './types';
 
 import { computed, ref } from 'vue';
 
-import { createKernelDaemonClient } from './client';
-import { subscribeDaemonEvents } from './daemon-events';
+import { createKernelGatewayClient } from './client';
+import { subscribeGatewayEvents } from './gateway-events';
 import { KernelApiError } from './errors';
 import { isNetworkUnreachableError } from './heartbeat';
 
@@ -27,14 +27,14 @@ export interface ProcessStreamOptions {
 }
 
 /**
- * Reusable daemon stdout/stderr streaming controller backed by `/api/v1/events`
+ * Reusable gateway stdout/stderr streaming controller backed by `/api/v1/events`
  * SSE deltas and `/api/v1/system/processes/{runId}/output` cursor recovery.
  */
 export function useProcessStream(
   api: KernelApiContext,
   options: ProcessStreamOptions = {},
 ) {
-  const sdk = createKernelDaemonClient(api);
+  const sdk = createKernelGatewayClient(api);
   const batchMs = options.batchMs ?? 60;
 
   const activeRunId = ref<null | string>(null);
@@ -161,7 +161,7 @@ export function useProcessStream(
 
   function ensureEventSource() {
     if (unsubscribeEvents) return;
-    unsubscribeEvents = subscribeDaemonEvents(api.daemonPort, {
+    unsubscribeEvents = subscribeGatewayEvents(api.gatewayPort, {
       onError: () => {
         connected.value = false;
         sawError = true;

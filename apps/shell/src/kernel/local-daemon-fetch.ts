@@ -1,4 +1,4 @@
-import type { DaemonFetchOptions } from '@operon/kernel';
+import type { GatewayFetchOptions } from '@operon/kernel';
 
 import { KernelApiError } from '@operon/kernel';
 import { resolveClientHeaders } from '@operon/sdk';
@@ -6,27 +6,27 @@ import { resolveClientHeaders } from '@operon/sdk';
 import { captureError } from '#/utils/bugsink';
 
 import {
-  clearStoredWebDaemonToken,
-  getDaemonToken,
-  refreshDaemonToken,
-  setDaemonAuthRequired,
-} from './daemon-token';
+  clearStoredWebGatewayToken,
+  getGatewayToken,
+  refreshGatewayToken,
+  setGatewayAuthRequired,
+} from './gateway-token';
 
 /**
- * Shared Host Shell fetcher for loopback Operon daemon HTTP endpoints.
- * Injects the ephemeral daemon token, retries once on 401 token rotation,
+ * Shared Host Shell fetcher for loopback Operon gateway HTTP endpoints.
+ * Injects the ephemeral gateway token, retries once on 401 token rotation,
  * attaches explicit `KernelApiError` context, and reports 5xx/network failures.
  */
-export async function localDaemonFetch<T = unknown>(
+export async function localGatewayFetch<T = unknown>(
   endpoint: string,
-  options?: DaemonFetchOptions,
-  daemonPort = 8765,
+  options?: GatewayFetchOptions,
+  gatewayPort = 8765,
 ): Promise<T> {
   const { silent, ...fetchOptions } = options ?? {};
   const method = fetchOptions.method || 'GET';
   const url = endpoint.startsWith('http')
     ? endpoint
-    : `http://127.0.0.1:${daemonPort}${endpoint}`;
+    : `http://127.0.0.1:${gatewayPort}${endpoint}`;
 
   const execute = async (token?: string) => {
     const headers = await resolveClientHeaders(
@@ -43,11 +43,11 @@ export async function localDaemonFetch<T = unknown>(
 
   let res: Response;
   try {
-    const initialToken = await getDaemonToken();
+    const initialToken = await getGatewayToken();
     res = await execute(initialToken);
     if (res.status === 401) {
-      clearStoredWebDaemonToken();
-      const renewed = await refreshDaemonToken();
+      clearStoredWebGatewayToken();
+      const renewed = await refreshGatewayToken();
       if (renewed && renewed !== initialToken) {
         res = await execute(renewed);
       }
@@ -56,19 +56,19 @@ export async function localDaemonFetch<T = unknown>(
     const msg =
       error instanceof Error && error.message
         ? error.message
-        : 'Local daemon request failed';
+        : 'Local gateway request failed';
     const apiError = new KernelApiError(msg, 0, {
       cause: error,
       endpoint,
       method,
-      scope: 'daemon',
+      scope: 'gateway',
       silent,
     });
     if (!silent && !(error instanceof Error && error.name === 'AbortError')) {
       captureError(apiError, {
         endpoint,
         method,
-        phase: 'daemon_network',
+        phase: 'gateway_network',
       });
     }
     throw apiError;
@@ -76,17 +76,17 @@ export async function localDaemonFetch<T = unknown>(
 
   if (!res.ok) {
     if (res.status === 401) {
-      setDaemonAuthRequired(true);
+      setGatewayAuthRequired(true);
     }
     const err = await res.json().catch(() => ({}));
     const msg =
-      err?.message || err?.error || `Local daemon error: ${res.status}`;
+      err?.message || err?.error || `Local gateway error: ${res.status}`;
     const apiError = new KernelApiError(msg, res.status, {
       code: err?.code,
       details: err?.details,
       endpoint,
       method,
-      scope: 'daemon',
+      scope: 'gateway',
       silent,
     });
     if (!silent && res.status >= 500) {
@@ -94,14 +94,14 @@ export async function localDaemonFetch<T = unknown>(
         code: err?.code,
         endpoint,
         method,
-        phase: 'daemon_http',
+        phase: 'gateway_http',
         status: res.status,
       });
     }
     throw apiError;
   }
 
-  setDaemonAuthRequired(false);
+  setGatewayAuthRequired(false);
 
   if (res.status === 204) {
     return undefined as T;

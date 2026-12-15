@@ -25,7 +25,7 @@ Several destructive UI flows still execute irreversibly on a single click withou
   - `apps/browsers/src/components/proxies/proxies-panel.vue:115-125,290-298` — trash button immediately calls `store.removeProxy(id)`.
   - Manual `<AlertDialogAction class="bg-destructive text-destructive-foreground ...">` instead of `variant="destructive"` (or missing variant) in `apps/actions/src/views/{runs.vue:773,804-805,run-detail.vue:918-919}`, `apps/browsers/src/components/browsers/browser-delete-dialog.vue:81-82`, `apps/workspaces/src/components/workspace-delete-dialog.vue:109-110`, `apps/chat/src/components/ChatThreadSidebar.vue:181`.
 - **Async/perf hazards in micro-apps**:
-  - `apps/browsers/src/stores/proxies.ts:99-101` — unconditional store-level `watch(activeWorkspaceId, () => fetchProxies())` fires requests even when Proxies tab is closed or daemon is local-only.
+  - `apps/browsers/src/stores/proxies.ts:99-101` — unconditional store-level `watch(activeWorkspaceId, () => fetchProxies())` fires requests even when Proxies tab is closed or gateway is local-only.
   - `apps/browsers/src/components/browsers/cookies-dialog.vue:95-99` — `navigator.clipboard.writeText(...)` lacks `try/catch`.
   - `apps/actions/src/components/RunStepList.vue:121-123,193-218` — recomputes `stepErrorTrace` (up to 4× per failed step) and joins lines on every 1s `nowMs` timer tick.
   - `apps/chat/src/ai/local-ops-adapter.ts:590-624` — `reader.read()` loop lacks `try/finally { reader.releaseLock(); }` and cancel on abort; `apps/chat/src/composables/use-operon-chat.ts:117-130,165-207` lacks unmount flush / immediate persist on `deleteThread`/`addCheckpoint`.
@@ -36,7 +36,7 @@ Several destructive UI flows still execute irreversibly on a single click withou
   - `packages/effects/common-ui/src/ui/profile/{notification-setting,security-setting}.vue` are 52-line identical duplicates using legacy `FormField` / `space-y-*`.
   - `packages/effects/layouts/src/widgets/preferences/blocks/{input-item,number-field-item}.vue` use `<Button>` instead of `<InputGroupButton>`, omit `inheritAttrs: false`, and repeat `<TooltipProvider>` blocks across 4 block items.
   - `packages/stores/src/modules/access.ts:53-71` reimplements `findMenuByPath` instead of importing `findMenuByPath` from `@operon/utils` (or verify `@operon/stores` allowed deps in `check-architecture.mjs`).
-  - `packages/effects/request` (`@operon/request`) has 0 consumers; `apps/shell/src/components/common/spline-robot-banner.vue`, `apps/shell/src/layouts/widgets/dashboard-titlebar.vue`, `apps/shell/src/utils/pagination.ts` (+ test) are unused; `daemon-connection-dialog.vue` & `proxy-bulk-check-dialog.vue` duplicate `navigator.clipboard`; `workspace-create-dialog.vue:48-56` duplicates `normalizeSlug`; `layouts/basic.vue:126` & `api/core/auth.ts:251` use raw `window.open` instead of `openWindow`.
+  - `packages/effects/request` (`@operon/request`) has 0 consumers; `apps/shell/src/components/common/spline-robot-banner.vue`, `apps/shell/src/layouts/widgets/dashboard-titlebar.vue`, `apps/shell/src/utils/pagination.ts` (+ test) are unused; `gateway-connection-dialog.vue` & `proxy-bulk-check-dialog.vue` duplicate `navigator.clipboard`; `workspace-create-dialog.vue:48-56` duplicates `normalizeSlug`; `layouts/basic.vue:126` & `api/core/auth.ts:251` use raw `window.open` instead of `openWindow`.
 
 ## Commands you will need
 
@@ -61,7 +61,7 @@ Several destructive UI flows still execute irreversibly on a single click withou
 - `packages/effects/layouts/src/widgets/preferences/blocks/` (`input-item.vue`, `number-field-item.vue`, optional shared tip helper if ≥3 copies remain)
 - `packages/stores/src/modules/access.ts` (check architecture rules before importing `@operon/utils`, or skip cleanly if forbidden)
 - Delete dead files: `packages/effects/request/` (update root/lockfile refs if needed and verify `check:dep`/`pnpm check:type`), `apps/shell/src/components/common/spline-robot-banner.vue`, `apps/shell/src/layouts/widgets/dashboard-titlebar.vue`, `apps/shell/src/utils/pagination.ts`, `apps/shell/src/utils/__tests__/pagination.test.ts`
-- `apps/shell/src/components/common/{daemon-connection-dialog.vue,proxy-bulk-check-dialog.vue,workspace-create-dialog.vue}`, `apps/shell/src/layouts/basic.vue`, `apps/shell/src/api/core/auth.ts`, `apps/shell/src/store/workspace.ts`
+- `apps/shell/src/components/common/{gateway-connection-dialog.vue,proxy-bulk-check-dialog.vue,workspace-create-dialog.vue}`, `apps/shell/src/layouts/basic.vue`, `apps/shell/src/api/core/auth.ts`, `apps/shell/src/store/workspace.ts`
 
 **Out of scope**:
 
@@ -82,7 +82,7 @@ Several destructive UI flows still execute irreversibly on a single click withou
 
 ### Step 2: Fix Browsers `proxies` store watcher, Actions `RunStepList` & duplicated dialogs, and Chat stream cleanup
 
-1. Remove the unconditional `watch(activeWorkspaceId, ...)` in `apps/browsers/src/stores/proxies.ts:99-101`; instead clear `items.value = []` on workspace change (or reload inside `proxies-panel.vue` / `browsers.vue`'s `activePanel === 'proxies' && daemon.isHealthy` watch).
+1. Remove the unconditional `watch(activeWorkspaceId, ...)` in `apps/browsers/src/stores/proxies.ts:99-101`; instead clear `items.value = []` on workspace change (or reload inside `proxies-panel.vue` / `browsers.vue`'s `activePanel === 'proxies' && gateway.isHealthy` watch).
 2. In `apps/actions/src/components/RunStepList.vue`, memoize `stepMetaByKey` (`computed` mapping step name/index -> `filteredLines`, `outputText`, `errorTrace`, `hasFrames`) so `nowMs` 1s ticks no longer rescan logs; extract shared `<RunDeleteAlertDialog>` component (used by both `runs.vue` and `run-detail.vue`).
 3. In `apps/chat/src/ai/local-ops-adapter.ts:590-624`, wrap the `reader.read()` loop in `try { ... } finally { try { await reader.cancel(); } catch {} reader.releaseLock(); }`; in `apps/chat/src/composables/use-operon-chat.ts`, add `persistMetadata.flush()` in `deleteThread`, `addCheckpoint`, and `onBeforeUnmount`; delete the 4 unused interfaces in `apps/chat/src/types.ts:62-115`. **Verify**: `pnpm -F @operon/actions typecheck && pnpm -F @operon/browsers typecheck && pnpm -F @operon/chat typecheck` → exit 0.
 
@@ -90,7 +90,7 @@ Several destructive UI flows still execute irreversibly on a single click withou
 
 1. Check callers of `NotificationSetting` & `SecuritySetting` in `packages/effects/common-ui/src/ui/profile/`: migrate them to `FieldGroup`/`Field`/`FieldLabel`/`FieldDescription` without `FormField` or `space-y-*` (sharing one reusable switch-list `SwitchSettingList.vue` component internally while keeping public exports intact if referenced).
 2. In `packages/effects/layouts/src/widgets/preferences/blocks/`: switch clear `<Button>` in `input-item.vue:88` to `<InputGroupButton size="icon-xs">`, add `defineOptions({ inheritAttrs: false, name: 'PreferenceNumberFieldItem' })` + `v-bind="$attrs"` on `<NumberField>` in `number-field-item.vue`, and deduplicate the repeated help tooltip trigger if cleanly parameterized.
-3. In `apps/shell`: switch `daemon-connection-dialog.vue` & `proxy-bulk-check-dialog.vue` to `#/composables`'s `useClipboard`, import `normalizeSlug` from `store/workspace.ts` in `workspace-create-dialog.vue`, switch `window.open` in `basic.vue` & `api/core/auth.ts` to `openWindow`.
+3. In `apps/shell`: switch `gateway-connection-dialog.vue` & `proxy-bulk-check-dialog.vue` to `#/composables`'s `useClipboard`, import `normalizeSlug` from `store/workspace.ts` in `workspace-create-dialog.vue`, switch `window.open` in `basic.vue` & `api/core/auth.ts` to `openWindow`.
 4. Check `pnpm run check:architecture` before replacing `findMenu` in `packages/stores/src/modules/access.ts` with `findMenuByPath` from `@operon/utils` (skip this sub-item cleanly if `@operon/stores` cannot depend on `@operon/utils`). **Verify**: `pnpm run check:architecture && pnpm run check:circular && pnpm -F @operon/common-ui typecheck && pnpm -F @operon/layouts typecheck && pnpm -F @operon/shell typecheck` → exit 0.
 
 ### Step 4: Prune dead modules (`spline-robot-banner`, `dashboard-titlebar`, `pagination`, `@operon/request`)

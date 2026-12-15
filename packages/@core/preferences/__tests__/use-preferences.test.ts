@@ -184,7 +184,7 @@ describe('usePreferences - anti-lockout safeguards', () => {
     expect(diffPreference.value).toBeUndefined();
   });
 
-  it('strips legacy tenantSelector, injects daemonStatus, and supports header-left/header-right preferences position', async () => {
+  it('strips legacy tenantSelector, injects gatewayStatus, and supports header-left/header-right preferences position', async () => {
     const { PreferenceManager } = await import('../src/preferences');
     const manager = new PreferenceManager();
     (manager as any).loadFromCache = async () => ({
@@ -198,7 +198,7 @@ describe('usePreferences - anti-lockout safeguards', () => {
     expect(order).not.toContain('tenantSelector');
     expect(order).not.toContain('unknownLegacyKey');
     expect(order).toContain('workspaceSelector');
-    expect(order).toContain('daemonStatus');
+    expect(order).toContain('gatewayStatus');
 
     const { preferencesButtonPosition } = usePreferences();
     preferencesManager.updatePreferences({

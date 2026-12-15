@@ -19,7 +19,7 @@ vi.mock('@operon/kernel', async (importOriginal) => {
   return {
     ...actual,
     useKernel: () => ({
-      api: { daemonPort: 8765, localDaemonFetch: mockFetch },
+      api: { gatewayPort: 8765, localGatewayFetch: mockFetch },
       events: { navigate: vi.fn(), notify: mockNotify },
       notifications: { push: mockPushNotification },
     }),
@@ -37,7 +37,7 @@ interface MockTokenRow {
   tokenPrefix: string;
 }
 
-function setupMockDaemon() {
+function setupMockGateway() {
   let rows: MockTokenRow[] = [
     {
       createdAt: '2026-12-08T00:00:00Z',
@@ -111,7 +111,7 @@ describe('@operon/access-tokens store and vxe-table view', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     setActivePinia(createPinia());
-    setupMockDaemon();
+    setupMockGateway();
   });
 
   it('manages create, list, revoke, and delete through OpenAPI client', async () => {

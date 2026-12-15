@@ -129,7 +129,7 @@ function isIgnoredBenignMessage(entry) {
   const text = entry.text || '';
   const url = entry.url || '';
 
-  // 1. Expected PNA loopback daemon probe when local Rust daemon (:8765) is unreachable
+  // 1. Expected PNA loopback gateway probe when local Rust gateway (:8765) is unreachable
   if (
     url.includes('127.0.0.1:8765') ||
     text.includes('127.0.0.1:8765') ||

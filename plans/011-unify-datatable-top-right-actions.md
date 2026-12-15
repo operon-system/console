@@ -126,7 +126,7 @@ Every table view currently duplicates `Refresh`, `Import CSV`, and `Export CSV` 
    - Keep `Stop All`, `+ New Profile`, and `Telemetry Rail`.
 3. In `apps/browsers/src/views/browsers.vue`:
    - Remove `@refresh` and `@import-csv` (and `:loading` if removed) from `<CommandCenterHud>`.
-   - Pass `:actions-disabled="!daemon.isHealthy.value"`, `:refreshing="store.loading"`, `:on-refresh="handleRefresh"`, `:on-import-csv="() => (importCsvOpen = true)"` to `<BrowsersTableToolbar>`.
+   - Pass `:actions-disabled="!gateway.isHealthy.value"`, `:refreshing="store.loading"`, `:on-refresh="handleRefresh"`, `:on-import-csv="() => (importCsvOpen = true)"` to `<BrowsersTableToolbar>`.
 
 **Verify**: `pnpm --filter @operon/browsers typecheck` → exit 0.
 
@@ -136,7 +136,7 @@ Every table view currently duplicates `Refresh`, `Import CSV`, and `Export CSV` 
    - Accept optional `actionsDisabled?: boolean`, `onRefresh?: () => void`, `refreshing?: boolean` props and forward them to `<DataTableToolbar>`.
 2. In `apps/browsers/src/components/drivers/drivers-panel.vue`:
    - Remove the standalone `Refresh` `<Button>` from the panel header (`lines 190-202`) and unused `RefreshCw` import.
-   - Pass `:actions-disabled="!daemon.isHealthy.value"`, `:refreshing="driversStore.driversLoading"`, `:on-refresh="refreshAll"` to `<DriversTableToolbar>`.
+   - Pass `:actions-disabled="!gateway.isHealthy.value"`, `:refreshing="driversStore.driversLoading"`, `:on-refresh="refreshAll"` to `<DriversTableToolbar>`.
 
 **Verify**: `pnpm check:type && pnpm check:i18n` → exit 0.
 

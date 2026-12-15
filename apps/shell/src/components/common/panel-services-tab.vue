@@ -30,10 +30,10 @@ function statusDotClass(status: RuntimeServiceStatus['status']): string {
 function statusText(status: RuntimeServiceStatus['status']): string {
   switch (status) {
     case 'healthy': {
-      return $t('page.overview.daemonHealthy');
+      return $t('page.overview.gatewayHealthy');
     }
     case 'checking': {
-      return $t('page.overview.daemonChecking');
+      return $t('page.overview.gatewayChecking');
     }
     default: {
       return $t('page.backgroundTasks.serviceOffline');
@@ -79,7 +79,7 @@ function formatCheckedAt(ts?: null | number): string {
           data-icon="inline-start"
           :class="isCheckingAny && 'animate-spin'"
         />
-        <span>{{ $t('page.overview.recheckDaemon') }}</span>
+        <span>{{ $t('page.overview.recheckGateway') }}</span>
       </Button>
     </div>
 
@@ -130,7 +130,7 @@ function formatCheckedAt(ts?: null | number): string {
                 v-if="svc.onCheck"
                 size="icon-xs"
                 variant="ghost"
-                :aria-label="$t('page.overview.recheckDaemon')"
+                :aria-label="$t('page.overview.recheckGateway')"
                 :disabled="svc.isChecking"
                 @click="svc.onCheck()"
               >

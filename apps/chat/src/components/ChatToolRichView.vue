@@ -78,7 +78,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   launchBrowser: [profileId: string];
-  retryDaemon: [];
+  retryGateway: [];
 }>();
 
 const parsed = computed<null | Record<string, any>>(() => {
@@ -123,20 +123,20 @@ const ciRunningCount = computed(() =>
     : 0,
 );
 
-const daemonUnreachable = computed(
+const gatewayUnreachable = computed(
   () =>
-    props.toolName === 'inspect_daemon_health' &&
+    props.toolName === 'inspect_gateway_health' &&
     parsed.value?.reachable === false,
 );
 
-const daemonReachableTerminal = computed(() => {
-  if (props.toolName !== 'inspect_daemon_health' || !parsed.value?.reachable) {
+const gatewayReachableTerminal = computed(() => {
+  if (props.toolName !== 'inspect_gateway_health' || !parsed.value?.reachable) {
     return '';
   }
   const h = parsed.value.health ?? {};
   const m = parsed.value.metrics ?? {};
   return [
-    `$ opn daemon status --port ${parsed.value.port ?? 8765}`,
+    `$ opn gateway status --port ${parsed.value.port ?? 8765}`,
     `status: ${h.status ?? 'ok'} | version: ${h.version ?? 'dev'}`,
     `active_runners: ${m.activeRunners ?? 0} | cpu: ${typeof m.cpuUsage === 'number' ? `${m.cpuUsage.toFixed(1)}%` : 'n/a'}`,
   ].join('\n');
@@ -163,15 +163,15 @@ const daemonReachableTerminal = computed(() => {
       </StackTraceContent>
     </StackTrace>
 
-    <!-- Daemon Unreachable Recovery Plan + Citations -->
-    <template v-else-if="daemonUnreachable">
+    <!-- Gateway Unreachable Recovery Plan + Citations -->
+    <template v-else-if="gatewayUnreachable">
       <Plan :default-open="true">
         <PlanHeader>
           <div class="flex flex-col gap-1">
-            <PlanTitle>{{ $t('chat.daemonRecoveryTitle') }}</PlanTitle>
+            <PlanTitle>{{ $t('chat.gatewayRecoveryTitle') }}</PlanTitle>
             <PlanDescription>
               {{
-                $t('chat.daemonRecoveryDesc', {
+                $t('chat.gatewayRecoveryDesc', {
                   port: parsed?.port ?? 8765,
                 })
               }}
@@ -182,10 +182,10 @@ const daemonReachableTerminal = computed(() => {
         <PlanContent>
           <Terminal
             :auto-scroll="false"
-            :output="`opn daemon start --port ${parsed?.port ?? 8765}`"
+            :output="`opn gateway start --port ${parsed?.port ?? 8765}`"
           >
             <TerminalHeader>
-              <TerminalTitle>opn daemon start</TerminalTitle>
+              <TerminalTitle>opn gateway start</TerminalTitle>
               <TerminalActions>
                 <TerminalCopyButton />
               </TerminalActions>
@@ -195,7 +195,7 @@ const daemonReachableTerminal = computed(() => {
         </PlanContent>
         <PlanFooter>
           <PlanAction>
-            <Button type="button" size="sm" @click="emit('retryDaemon')">
+            <Button type="button" size="sm" @click="emit('retryGateway')">
               {{ $t('chat.retryHealthProbe') }}
             </Button>
           </PlanAction>
@@ -215,8 +215,8 @@ const daemonReachableTerminal = computed(() => {
             />
             <InlineCitationCardBody>
               <InlineCitationSource
-                :description="$t('chat.daemonHealthEndpointDesc')"
-                :title="$t('chat.daemonGatewayTitle')"
+                :description="$t('chat.gatewayHealthEndpointDesc')"
+                :title="$t('chat.gatewayGatewayTitle')"
                 url="http://127.0.0.1:8765/api/v1/health"
               />
             </InlineCitationCardBody>
@@ -225,14 +225,14 @@ const daemonReachableTerminal = computed(() => {
       </div>
     </template>
 
-    <!-- Daemon Reachable Live Terminal -->
+    <!-- Gateway Reachable Live Terminal -->
     <Terminal
-      v-else-if="daemonReachableTerminal"
+      v-else-if="gatewayReachableTerminal"
       :auto-scroll="false"
-      :output="daemonReachableTerminal"
+      :output="gatewayReachableTerminal"
     >
       <TerminalHeader>
-        <TerminalTitle>opn daemon status</TerminalTitle>
+        <TerminalTitle>opn gateway status</TerminalTitle>
         <div class="flex items-center gap-2">
           <TerminalStatus />
           <TerminalActions>
@@ -327,7 +327,7 @@ const daemonReachableTerminal = computed(() => {
         <SourcesContent>
           <Source
             href="http://127.0.0.1:8765/api/v1/system/ci-logs"
-            :title="$t('chat.daemonCiLogsTitle')"
+            :title="$t('chat.gatewayCiLogsTitle')"
           />
         </SourcesContent>
       </Sources>

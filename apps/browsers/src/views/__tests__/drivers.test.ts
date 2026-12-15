@@ -25,7 +25,7 @@ vi.mock('@operon/kernel', async (importOriginal) => {
   return {
     ...actual,
     useKernel: () => ({
-      api: { daemonPort: 8765, localDaemonFetch: mockFetch },
+      api: { gatewayPort: 8765, localGatewayFetch: mockFetch },
       events: { navigate: vi.fn(), notify: vi.fn() },
       notifications: {
         getPermission: vi.fn(),
@@ -35,7 +35,7 @@ vi.mock('@operon/kernel', async (importOriginal) => {
       },
       workspace: mockWorkspaceState,
     }),
-    useDaemonHeartbeat: () => ({
+    useGatewayHeartbeat: () => ({
       checkNow: vi.fn(),
       isHealthy: mockIsHealthy,
       isInitialChecking: ref(false),
@@ -153,7 +153,7 @@ describe('browsers drivers DataTable view', () => {
     host.remove();
   });
 
-  it('renders drivers grid without blocking when daemon is unreachable', async () => {
+  it('renders drivers grid without blocking when gateway is unreachable', async () => {
     mockIsHealthy.value = false;
     mockFetch.mockRejectedValue(new Error('Failed to fetch'));
 
@@ -175,7 +175,7 @@ describe('browsers drivers DataTable view', () => {
     await nextTick();
 
     expect(mockFetch).toHaveBeenCalled();
-    expect(host.textContent).not.toContain('daemon_unreachable_title');
+    expect(host.textContent).not.toContain('gateway_unreachable_title');
     expect(host.querySelector('.operon-vxe-grid')).not.toBeNull();
     expect(host.querySelector('[data-testid="vxe-grid-empty"]')).not.toBeNull();
     expect(

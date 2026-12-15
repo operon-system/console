@@ -1,23 +1,23 @@
 import { ref } from 'vue';
 
-const WEB_DAEMON_TOKEN_STORAGE_KEY = 'operon:daemon-token';
-const HASH_TOKEN_PARAM = 'daemonToken';
+const WEB_GATEWAY_TOKEN_STORAGE_KEY = 'operon:gateway-token';
+const HASH_TOKEN_PARAM = 'gatewayToken';
 
 let cachedToken: null | string = null;
 let inflightRead: null | Promise<string | undefined> = null;
 
 /**
  * Reactive flag raised when a non-Tauri web runtime receives HTTP 401 from
- * the local daemon so the host shell can prompt the user to pair a token.
+ * the local gateway so the host shell can prompt the user to pair a token.
  */
-export const daemonAuthRequired = ref(false);
+export const gatewayAuthRequired = ref(false);
 
 export function isTauriRuntime(): boolean {
   return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 }
 
-export function setDaemonAuthRequired(required: boolean): void {
-  daemonAuthRequired.value = required && !isTauriRuntime();
+export function setGatewayAuthRequired(required: boolean): void {
+  gatewayAuthRequired.value = required && !isTauriRuntime();
 }
 
 function getSessionStorage(): null | Storage {
@@ -29,54 +29,54 @@ function getSessionStorage(): null | Storage {
   }
 }
 
-function readWebStoredDaemonToken(): string | undefined {
+function readWebStoredGatewayToken(): string | undefined {
   const storage = getSessionStorage();
   if (!storage) return undefined;
   try {
-    const clean = storage.getItem(WEB_DAEMON_TOKEN_STORAGE_KEY)?.trim();
+    const clean = storage.getItem(WEB_GATEWAY_TOKEN_STORAGE_KEY)?.trim();
     return clean || undefined;
   } catch {
     return undefined;
   }
 }
 
-function writeWebStoredDaemonToken(token: string): void {
+function writeWebStoredGatewayToken(token: string): void {
   const storage = getSessionStorage();
   if (!storage) return;
   try {
-    storage.setItem(WEB_DAEMON_TOKEN_STORAGE_KEY, token);
+    storage.setItem(WEB_GATEWAY_TOKEN_STORAGE_KEY, token);
   } catch {
     // ignore storage quota / privacy mode restrictions
   }
 }
 
-export function clearStoredWebDaemonToken(): void {
+export function clearStoredWebGatewayToken(): void {
   cachedToken = null;
   const storage = getSessionStorage();
   if (!storage) return;
   try {
-    storage.removeItem(WEB_DAEMON_TOKEN_STORAGE_KEY);
+    storage.removeItem(WEB_GATEWAY_TOKEN_STORAGE_KEY);
   } catch {
     // ignore storage errors
   }
 }
 
-export function setWebDaemonToken(token: string): void {
+export function setWebGatewayToken(token: string): void {
   const clean = token.trim();
   if (!clean) {
-    clearStoredWebDaemonToken();
+    clearStoredWebGatewayToken();
     return;
   }
-  writeWebStoredDaemonToken(clean);
+  writeWebStoredGatewayToken(clean);
   cachedToken = clean;
-  daemonAuthRequired.value = false;
+  gatewayAuthRequired.value = false;
 }
 
 /**
- * Extracts `#daemonToken=<token>` passed by `opn desk --web`, stores it in
+ * Extracts `#gatewayToken=<token>` passed by `opn desk --web`, stores it in
  * `sessionStorage`, and strips the parameter from the address bar immediately.
  */
-function consumeHashDaemonToken(): string | undefined {
+function consumeHashGatewayToken(): string | undefined {
   if (typeof window === 'undefined') return undefined;
   const hash = window.location.hash;
   if (!hash || !hash.includes(`${HASH_TOKEN_PARAM}=`)) return undefined;
@@ -86,7 +86,7 @@ function consumeHashDaemonToken(): string | undefined {
   const clean = params.get(HASH_TOKEN_PARAM)?.trim();
   if (!clean) return undefined;
 
-  writeWebStoredDaemonToken(clean);
+  writeWebStoredGatewayToken(clean);
 
   try {
     params.delete(HASH_TOKEN_PARAM);
@@ -108,11 +108,11 @@ function isLoopbackHost(): boolean {
   );
 }
 
-export function getCachedDaemonToken(): string | undefined {
+export function getCachedGatewayToken(): string | undefined {
   return cachedToken ?? undefined;
 }
 
-export function clearDaemonToken(): void {
+export function clearGatewayToken(): void {
   cachedToken = null;
 }
 
@@ -120,7 +120,7 @@ async function fetchBridgeToken(): Promise<string | undefined> {
   if (isTauriRuntime()) {
     try {
       const { invoke } = await import('@tauri-apps/api/core');
-      const token = await invoke<null | string>('get_daemon_token');
+      const token = await invoke<null | string>('get_gateway_token');
       const clean = token?.trim();
       if (clean) return clean;
     } catch {
@@ -128,10 +128,10 @@ async function fetchBridgeToken(): Promise<string | undefined> {
     }
   }
 
-  const hashToken = consumeHashDaemonToken();
+  const hashToken = consumeHashGatewayToken();
   if (hashToken) return hashToken;
 
-  const storedToken = readWebStoredDaemonToken();
+  const storedToken = readWebStoredGatewayToken();
   if (storedToken) return storedToken;
 
   const isTestEnv = import.meta.env?.MODE === 'test';
@@ -142,7 +142,7 @@ async function fetchBridgeToken(): Promise<string | undefined> {
     typeof fetch !== 'undefined'
   ) {
     try {
-      const res = await fetch('/__operon/daemon-token', {
+      const res = await fetch('/__operon/gateway-token', {
         cache: 'no-store',
         method: 'GET',
       });
@@ -159,7 +159,7 @@ async function fetchBridgeToken(): Promise<string | undefined> {
   return undefined;
 }
 
-export async function refreshDaemonToken(): Promise<string | undefined> {
+export async function refreshGatewayToken(): Promise<string | undefined> {
   if (inflightRead) return inflightRead;
   cachedToken = null;
   inflightRead = (async () => {
@@ -174,8 +174,8 @@ export async function refreshDaemonToken(): Promise<string | undefined> {
   return inflightRead;
 }
 
-export async function getDaemonToken(): Promise<string | undefined> {
+export async function getGatewayToken(): Promise<string | undefined> {
   if (cachedToken) return cachedToken;
   if (inflightRead) return inflightRead;
-  return refreshDaemonToken();
+  return refreshGatewayToken();
 }

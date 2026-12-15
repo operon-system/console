@@ -5,7 +5,7 @@ import { DEFAULT_HOME_PATH } from '@operon/constants';
 import { sanitizeRedirectPath } from '#/utils/security';
 
 const WELCOME_DISMISSED_KEY = 'operon:welcome-dismissed';
-const DAEMON_SEEN_KEY = 'operon:daemon-seen';
+const GATEWAY_SEEN_KEY = 'operon:gateway-seen';
 const WELCOME_REDIRECT_KEY = 'operon:welcome-redirect';
 
 /**
@@ -33,23 +33,23 @@ export function setShowWelcomeOnStartup(show: boolean): void {
 }
 
 /**
- * Returns true once this browser has successfully connected to a local Operon daemon.
+ * Returns true once this browser has successfully connected to a local Operon gateway.
  */
-export function hasDaemonSeen(): boolean {
+export function hasGatewaySeen(): boolean {
   if (typeof window === 'undefined' || !window.localStorage) {
     return false;
   }
-  return window.localStorage.getItem(DAEMON_SEEN_KEY) === 'true';
+  return window.localStorage.getItem(GATEWAY_SEEN_KEY) === 'true';
 }
 
 /**
- * Marks that this browser has connected to a local Operon daemon before.
+ * Marks that this browser has connected to a local Operon gateway before.
  */
-export function markDaemonSeen(): void {
+export function markGatewaySeen(): void {
   if (typeof window === 'undefined' || !window.localStorage) {
     return;
   }
-  window.localStorage.setItem(DAEMON_SEEN_KEY, 'true');
+  window.localStorage.setItem(GATEWAY_SEEN_KEY, 'true');
 }
 
 /**
@@ -57,14 +57,14 @@ export function markDaemonSeen(): void {
  */
 export function shouldRedirectUnreachableVisitor(opts: {
   currentPath: string;
-  daemonStatus: string;
+  gatewayStatus: string;
   hasConnectedInSession?: boolean;
   isDesktop: boolean;
   isSignedIn: boolean;
 }): boolean {
   if (
     opts.isDesktop ||
-    opts.daemonStatus !== 'unreachable' ||
+    opts.gatewayStatus !== 'unreachable' ||
     opts.currentPath === '/welcome' ||
     opts.currentPath.startsWith('/auth') ||
     opts.isSignedIn ||
@@ -72,7 +72,7 @@ export function shouldRedirectUnreachableVisitor(opts: {
   ) {
     return false;
   }
-  return !hasDaemonSeen() && shouldShowWelcomeOnStartup();
+  return !hasGatewaySeen() && shouldShowWelcomeOnStartup();
 }
 
 function normalizeAppRedirect(rawPath: unknown): null | string {

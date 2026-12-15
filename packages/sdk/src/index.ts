@@ -1,9 +1,9 @@
 export {
   type AuthTokenProvider,
-  createDaemonEndpointFetch,
+  createGatewayEndpointFetch,
   createOperonClient,
-  type DaemonEndpointInvoker,
-  DEFAULT_DAEMON_URL,
+  type GatewayEndpointInvoker,
+  DEFAULT_GATEWAY_URL,
   OperonApiError,
   type OperonClient,
   type OperonClientOptions,

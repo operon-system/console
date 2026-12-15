@@ -11,14 +11,14 @@ import {
   watch,
 } from 'vue';
 
-import { useDaemonHeartbeat, useKernel } from '@operon/kernel';
+import { useGatewayHeartbeat, useKernel } from '@operon/kernel';
 import { usePreferences } from '@operon/preferences';
 
 import { Button, Skeleton } from '@operon-core/shadcn-ui';
 
 import { RotateCw } from '@lucide/vue';
 
-import { getDaemonToken } from '#/kernel/daemon-token';
+import { getGatewayToken } from '#/kernel/gateway-token';
 import { $t } from '#/locales';
 
 import '@scalar/api-reference/style.css';
@@ -29,7 +29,7 @@ const ApiReference = defineAsyncComponent(() =>
   import('@scalar/api-reference').then((m) => m.ApiReference),
 );
 
-const DAEMON_SPEC_PATH = '/api-docs/openapi.json';
+const GATEWAY_SPEC_PATH = '/api-docs/openapi.json';
 const FALLBACK_SPEC_URL = '/openapi.json';
 const LIVE_SPEC_TIMEOUT_MS = 1500;
 
@@ -46,10 +46,10 @@ const CUSTOM_SCALAR_CSS = `
 `;
 
 const kernel = useKernel();
-const daemon = useDaemonHeartbeat({ autoStart: false });
+const gateway = useGatewayHeartbeat({ autoStart: false });
 const { isDark } = usePreferences();
 
-const daemonPort = computed(() => kernel.api.daemonPort || 8765);
+const gatewayPort = computed(() => kernel.api.gatewayPort || 8765);
 const loading = ref(true);
 const loadFailed = ref(false);
 const specSource = ref<'fallback' | 'live' | null>(null);
@@ -58,12 +58,12 @@ const specVersion = ref(0);
 
 let activeLoadId = 0;
 
-function isLocalDaemonTarget(rawUrl: string): boolean {
+function isLocalGatewayTarget(rawUrl: string): boolean {
   try {
     const parsed = new URL(rawUrl);
     return (
       (parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost') &&
-      Number(parsed.port || 80) === daemonPort.value
+      Number(parsed.port || 80) === gatewayPort.value
     );
   } catch {
     return false;
@@ -99,7 +99,7 @@ async function loadSpec() {
   loading.value = true;
   loadFailed.value = false;
 
-  const liveUrl = `http://127.0.0.1:${daemonPort.value}${DAEMON_SPEC_PATH}`;
+  const liveUrl = `http://127.0.0.1:${gatewayPort.value}${GATEWAY_SPEC_PATH}`;
   const liveSpec = await fetchSpecJson(liveUrl, LIVE_SPEC_TIMEOUT_MS);
   if (loadId !== activeLoadId) return;
 
@@ -142,12 +142,12 @@ const scalarConfig = computed<ReferenceProps['configuration']>(() => ({
   layout: 'modern',
   onRequestBuilt: async ({ request }) => {
     if (
-      !isLocalDaemonTarget(request.url) ||
+      !isLocalGatewayTarget(request.url) ||
       request.headers.has('Authorization')
     ) {
       return;
     }
-    const token = await getDaemonToken();
+    const token = await getGatewayToken();
     if (token) {
       request.headers.set('Authorization', `Bearer ${token}`);
     }
@@ -155,8 +155,8 @@ const scalarConfig = computed<ReferenceProps['configuration']>(() => ({
   persistAuth: true,
   servers: [
     {
-      description: 'Local Daemon Gateway Server',
-      url: `http://127.0.0.1:${daemonPort.value}`,
+      description: 'Local Gateway Gateway Server',
+      url: `http://127.0.0.1:${gatewayPort.value}`,
     },
   ],
   showDeveloperTools: 'never',
@@ -167,7 +167,7 @@ const scalarConfig = computed<ReferenceProps['configuration']>(() => ({
 }));
 
 watch(
-  () => daemon.isHealthy.value,
+  () => gateway.isHealthy.value,
   (healthy, wasHealthy) => {
     if (healthy && !wasHealthy && specSource.value !== 'live') {
       void loadSpec();

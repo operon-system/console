@@ -8,7 +8,7 @@ import type { StoredNotification } from '@operon/sdk';
 
 import { computed, ref } from 'vue';
 
-import { createKernelDaemonClient } from '@operon/kernel';
+import { createKernelGatewayClient } from '@operon/kernel';
 
 import { toast } from '@operon-core/shadcn-ui';
 
@@ -19,16 +19,16 @@ import {
   requestNotificationPermission,
   sendDesktopNotification,
 } from '#/adapter/desktop/notification';
-import { localDaemonFetch } from '#/kernel/local-daemon-fetch';
+import { localGatewayFetch } from '#/kernel/local-gateway-fetch';
 import { getNotificationPlatform } from '#/utils/platform';
 
 const MAX_STORED_NOTIFICATIONS = 100;
 
 function createNotificationsClient() {
-  return createKernelDaemonClient({
-    daemonPort: 8765,
-    localDaemonFetch: (endpoint, options) =>
-      localDaemonFetch(endpoint, { ...options, silent: true }),
+  return createKernelGatewayClient({
+    gatewayPort: 8765,
+    localGatewayFetch: (endpoint, options) =>
+      localGatewayFetch(endpoint, { ...options, silent: true }),
   }).system.notifications;
 }
 
@@ -143,7 +143,7 @@ export const useNotificationStore = defineStore('shell-notification', () => {
         doNotDisturb.value = res.doNotDisturb;
       }
     } catch {
-      // Daemon might be unreachable during test/boot before startup.
+      // Gateway might be unreachable during test/boot before startup.
     }
   }
 

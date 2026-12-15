@@ -35,13 +35,13 @@ vi.mock('@operon/kernel', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@operon/kernel')>();
   return {
     ...actual,
-    useDaemonHeartbeat: () => ({
+    useGatewayHeartbeat: () => ({
       checkNow: vi.fn(),
       isHealthy: ref(true),
       isInitialChecking: ref(false),
     }),
     useKernel: () => ({
-      api: { daemonPort: 8765, localDaemonFetch: mockFetch },
+      api: { gatewayPort: 8765, localGatewayFetch: mockFetch },
       events: { navigate: vi.fn(), notify: vi.fn() },
     }),
   };
@@ -116,7 +116,7 @@ describe('actions runs view with OperonVxeGrid', () => {
 
     const header = host.querySelector('[data-layout-region="page-header"]');
     expect(header).not.toBeNull();
-    expect(header?.textContent).not.toContain('actions.daemon_unreachable');
+    expect(header?.textContent).not.toContain('actions.gateway_unreachable');
     expect(header?.textContent).toContain('actions.run_btn');
     expect(header?.textContent).toContain('actions.clear_all_btn');
     expect(

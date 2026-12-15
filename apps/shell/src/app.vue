@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { useDaemonHeartbeat } from '@operon/kernel';
+import { useGatewayHeartbeat } from '@operon/kernel';
 import { preferences, usePreferences } from '@operon/preferences';
 import { useAccessStore } from '@operon/stores';
 
@@ -26,7 +26,7 @@ import DesktopShell from '#/layouts/widgets/desktop-shell.vue';
 import WindowControls from '#/layouts/widgets/window-controls.vue';
 import {
   buildWelcomeLocation,
-  markDaemonSeen,
+  markGatewaySeen,
   saveWelcomeRedirect,
   shouldRedirectUnreachableVisitor,
 } from '#/utils/welcome';
@@ -59,17 +59,17 @@ const showStandaloneWindowStrip = computed(
         record.name === 'Welcome' || record.name === 'FallbackNotFound',
     ),
 );
-const daemon = useDaemonHeartbeat({ intervalMs: 8000 });
+const gateway = useGatewayHeartbeat({ intervalMs: 8000 });
 
 const hasConnectedInSession = ref(false);
 
 useGlobalShortcuts(isDesktop);
 
 watch(
-  [daemon.status, () => route.path],
+  [gateway.status, () => route.path],
   ([status, currentPath]) => {
     if (status === 'healthy') {
-      markDaemonSeen();
+      markGatewaySeen();
       hasConnectedInSession.value = true;
       return;
     }
@@ -82,7 +82,7 @@ watch(
     if (
       shouldRedirectUnreachableVisitor({
         currentPath,
-        daemonStatus: status,
+        gatewayStatus: status,
         hasConnectedInSession: hasConnectedInSession.value,
         isDesktop,
         isSignedIn: Boolean(accessStore.accessToken),

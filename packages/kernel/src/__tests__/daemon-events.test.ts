@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
-  registerDaemonTokenResolver,
-  subscribeDaemonEvents,
-} from '../daemon-events';
+  registerGatewayTokenResolver,
+  subscribeGatewayEvents,
+} from '../gateway-events';
 
-describe('subscribeDaemonEvents shared SSE hub', () => {
+describe('subscribeGatewayEvents shared SSE hub', () => {
   afterEach(() => {
-    registerDaemonTokenResolver(null);
+    registerGatewayTokenResolver(null);
     vi.unstubAllGlobals();
   });
 
@@ -46,14 +46,14 @@ describe('subscribeDaemonEvents shared SSE hub', () => {
     );
 
     vi.stubGlobal('fetch', fetchMock);
-    registerDaemonTokenResolver(async () => 'ephemeral-boot-token');
+    registerGatewayTokenResolver(async () => 'ephemeral-boot-token');
 
     const eventsA: string[] = [];
     const eventsB: string[] = [];
     let openedA = false;
     let openedB = false;
 
-    const unsubA = subscribeDaemonEvents(8765, {
+    const unsubA = subscribeGatewayEvents(8765, {
       onEvent: (evt) => eventsA.push(evt.type),
       onOpen: () => {
         openedA = true;
@@ -64,7 +64,7 @@ describe('subscribeDaemonEvents shared SSE hub', () => {
       expect(openedA).toBe(true);
     });
 
-    const unsubB = subscribeDaemonEvents(8765, {
+    const unsubB = subscribeGatewayEvents(8765, {
       onEvent: (evt) => eventsB.push(evt.type),
       onOpen: () => {
         openedB = true;

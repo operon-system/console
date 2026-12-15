@@ -12,7 +12,7 @@ import {
 
 import { Activity, Building2, ListTodo, Tag } from '@lucide/vue';
 
-import DaemonStatusPill from '#/components/common/daemon-status-pill.vue';
+import GatewayStatusPill from '#/components/common/gateway-status-pill.vue';
 import { useAppVersion } from '#/composables/use-app-version';
 import { useServiceStatuses } from '#/composables/use-service-statuses';
 import { $t } from '#/locales';
@@ -21,7 +21,7 @@ import { useWorkspaceStore } from '#/store/workspace';
 const StatusBarServicesItem = defineComponent({
   name: 'StatusBarServicesItem',
   setup() {
-    return () => h(DaemonStatusPill, { placement: 'statusbar' });
+    return () => h(GatewayStatusPill, { placement: 'statusbar' });
   },
 });
 
@@ -55,7 +55,7 @@ export function useShellStatusItems(): void {
       ariaLabel: `${text} — ${$t('page.backgroundTasks.servicesTooltip')}`,
       component: markRaw(StatusBarServicesItem),
       icon: Activity,
-      id: 'daemon-status',
+      id: 'gateway-status',
       live: true,
       priority: 200,
       text,

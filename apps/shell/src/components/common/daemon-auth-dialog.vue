@@ -22,22 +22,22 @@ import { Copy, KeyRound } from '@lucide/vue';
 
 import { useClipboard } from '#/composables';
 import {
-  daemonAuthRequired,
-  setDaemonAuthRequired,
-  setWebDaemonToken,
-} from '#/kernel/daemon-token';
+  gatewayAuthRequired,
+  setGatewayAuthRequired,
+  setWebGatewayToken,
+} from '#/kernel/gateway-token';
 import { $t } from '#/locales';
 import { useNotificationStore } from '#/store/notification';
 
-defineOptions({ name: 'DaemonAuthDialog' });
+defineOptions({ name: 'GatewayAuthDialog' });
 
 const props = withDefaults(
   defineProps<{
-    daemonPort?: number;
+    gatewayPort?: number;
     reloadOnPair?: boolean;
   }>(),
   {
-    daemonPort: 8765,
+    gatewayPort: 8765,
     reloadOnPair: () => import.meta.env?.MODE !== 'test',
   },
 );
@@ -54,23 +54,23 @@ const submitting = ref(false);
 
 const readTokenCommand = computed(() => {
   if (typeof navigator !== 'undefined' && /Win/i.test(navigator.platform)) {
-    return String.raw`type %USERPROFILE%\.operon\daemon\daemon.token`;
+    return String.raw`type %USERPROFILE%\.operon\gateway\gateway.token`;
   }
-  return 'cat ~/.operon/daemon/daemon.token';
+  return 'cat ~/.operon/gateway/gateway.token';
 });
 
-watch(daemonAuthRequired, (isOpen) => {
+watch(gatewayAuthRequired, (isOpen) => {
   if (isOpen) {
     errorMessage.value = '';
   }
 });
 
 function handleOpenChange(nextOpen: boolean) {
-  setDaemonAuthRequired(nextOpen);
+  setGatewayAuthRequired(nextOpen);
 }
 
 async function handleCopyCommand() {
-  await copyToClipboard(readTokenCommand.value, $t('page.daemon.pairTitle'));
+  await copyToClipboard(readTokenCommand.value, $t('page.gateway.pairTitle'));
 }
 
 async function handleConnect() {
@@ -82,7 +82,7 @@ async function handleConnect() {
 
   try {
     const res = await fetch(
-      `http://127.0.0.1:${props.daemonPort}/api/v1/system/info`,
+      `http://127.0.0.1:${props.gatewayPort}/api/v1/system/info`,
       {
         cache: 'no-store',
         headers: {
@@ -93,30 +93,30 @@ async function handleConnect() {
     );
 
     if (res.status === 401) {
-      errorMessage.value = $t('page.daemon.pairInvalidToken');
+      errorMessage.value = $t('page.gateway.pairInvalidToken');
       return;
     }
 
     if (!res.ok) {
-      errorMessage.value = $t('page.daemon.pairRequestFailed', {
+      errorMessage.value = $t('page.gateway.pairRequestFailed', {
         status: res.status,
       });
       return;
     }
 
-    setWebDaemonToken(clean);
+    setWebGatewayToken(clean);
     tokenInput.value = '';
     void useNotificationStore().push({
       channels: ['in-app'],
       severity: 'success',
-      title: $t('page.daemon.pairSuccess'),
+      title: $t('page.gateway.pairSuccess'),
     });
     emit('paired', clean);
     if (props.reloadOnPair && typeof window !== 'undefined') {
       window.location.reload();
     }
   } catch {
-    errorMessage.value = $t('page.daemon.pairDaemonUnreachable');
+    errorMessage.value = $t('page.gateway.pairGatewayUnreachable');
   } finally {
     submitting.value = false;
   }
@@ -124,17 +124,17 @@ async function handleConnect() {
 </script>
 
 <template>
-  <Dialog :open="daemonAuthRequired" @update:open="handleOpenChange">
+  <Dialog :open="gatewayAuthRequired" @update:open="handleOpenChange">
     <DialogContent class="flex flex-col gap-4 sm:max-w-md">
       <DialogHeader>
         <DialogTitle class="flex items-center gap-2">
           <KeyRound class="size-4 text-primary" />
           <span>
-            {{ $t('page.daemon.pairTitle') }}
+            {{ $t('page.gateway.pairTitle') }}
           </span>
         </DialogTitle>
         <DialogDescription>
-          {{ $t('page.daemon.pairDescription') }}
+          {{ $t('page.gateway.pairDescription') }}
         </DialogDescription>
       </DialogHeader>
 
@@ -142,7 +142,7 @@ async function handleConnect() {
         <FieldGroup class="gap-3">
           <Field class="gap-1.5">
             <FieldLabel class="text-xs font-medium">
-              {{ $t('page.daemon.pairCommandLabel') }}
+              {{ $t('page.gateway.pairCommandLabel') }}
             </FieldLabel>
             <div class="flex items-center gap-2">
               <code
@@ -154,7 +154,7 @@ async function handleConnect() {
                 type="button"
                 variant="outline"
                 size="sm"
-                :aria-label="$t('page.daemon.pairCopyCommand')"
+                :aria-label="$t('page.gateway.pairCopyCommand')"
                 @click="handleCopyCommand"
               >
                 <Copy data-icon="inline-start" />
@@ -164,19 +164,19 @@ async function handleConnect() {
           </Field>
 
           <Field class="gap-1.5">
-            <FieldLabel for="daemon-token-input" class="text-xs font-medium">
-              {{ $t('page.daemon.pairTokenLabel') }}
+            <FieldLabel for="gateway-token-input" class="text-xs font-medium">
+              {{ $t('page.gateway.pairTokenLabel') }}
             </FieldLabel>
             <Input
-              id="daemon-token-input"
+              id="gateway-token-input"
               v-model="tokenInput"
               type="password"
               autocomplete="off"
               :disabled="submitting"
-              :placeholder="$t('page.daemon.pairTokenPlaceholder')"
+              :placeholder="$t('page.gateway.pairTokenPlaceholder')"
             />
             <FieldDescription>
-              {{ $t('page.daemon.pairTokenHint') }}
+              {{ $t('page.gateway.pairTokenHint') }}
             </FieldDescription>
             <FieldError v-if="errorMessage">
               {{ errorMessage }}
@@ -191,15 +191,15 @@ async function handleConnect() {
             :disabled="submitting"
             @click="handleOpenChange(false)"
           >
-            {{ $t('page.daemon.pairCancel') }}
+            {{ $t('page.gateway.pairCancel') }}
           </Button>
           <Button type="submit" :disabled="submitting || !tokenInput.trim()">
             <Spinner v-if="submitting" data-icon="inline-start" />
             <KeyRound v-else data-icon="inline-start" />
             {{
               submitting
-                ? $t('page.daemon.pairConnecting')
-                : $t('page.daemon.pairConnect')
+                ? $t('page.gateway.pairConnecting')
+                : $t('page.gateway.pairConnect')
             }}
           </Button>
         </DialogFooter>

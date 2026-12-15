@@ -53,7 +53,7 @@ describe('chat routing and scroll-to-bottom behavior', () => {
     expect(textarea).not.toBeNull();
     if (!textarea) return;
 
-    textarea.value = 'check daemon status';
+    textarea.value = 'check gateway status';
     textarea.dispatchEvent(new Event('input', { bubbles: true }));
     await nextTick();
 
@@ -75,7 +75,7 @@ describe('chat routing and scroll-to-bottom behavior', () => {
       }),
     );
     await nextTick();
-    expect(onSubmit).toHaveBeenCalledWith('check daemon status');
+    expect(onSubmit).toHaveBeenCalledWith('check gateway status');
 
     app.unmount();
     host.remove();

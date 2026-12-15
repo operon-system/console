@@ -2,7 +2,7 @@ import type { CreatePoolProxyInput, PoolProxyRecord } from '../api/proxies';
 
 import { computed, ref, watch } from 'vue';
 
-import { createKernelDaemonClient, useKernel } from '@operon/kernel';
+import { createKernelGatewayClient, useKernel } from '@operon/kernel';
 
 import { useQuery } from '@tanstack/vue-query';
 import { defineStore } from 'pinia';
@@ -13,7 +13,7 @@ import { getBrowsersQueryClient } from './query-client';
 
 export const useProxiesStore = defineStore('browsers:proxies', () => {
   const kernel = useKernel();
-  const api = createKernelDaemonClient(kernel.api).proxies;
+  const api = createKernelGatewayClient(kernel.api).proxies;
   const eventsStore = useBrowserEventsStore();
   const queryClient = getBrowsersQueryClient();
 
@@ -113,7 +113,7 @@ export const useProxiesStore = defineStore('browsers:proxies', () => {
     }
   }
 
-  eventsStore.onDaemonEvent((data) => {
+  eventsStore.onGatewayEvent((data) => {
     if (data?.type === 'proxy_changed') {
       eventsStore.recordLiveEvent({
         action: data.action ? String(data.action) : undefined,

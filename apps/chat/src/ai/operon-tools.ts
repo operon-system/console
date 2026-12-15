@@ -6,23 +6,23 @@ import { z } from 'zod';
 const emptySchema = z.object({});
 
 export function createOperonClientTools(kernel: KernelContext) {
-  const inspectDaemonHealthDef = toolDefinition({
+  const inspectGatewayHealthDef = toolDefinition({
     description:
-      'Check local Operon daemon (:8765) health, version, system CPU/RAM metrics, and active runners.',
+      'Check local Operon gateway (:8765) health, version, system CPU/RAM metrics, and active runners.',
     inputSchema: emptySchema,
-    name: 'inspect_daemon_health',
+    name: 'inspect_gateway_health',
   });
 
-  const inspectDaemonHealth = inspectDaemonHealthDef.client(async () => {
+  const inspectGatewayHealth = inspectGatewayHealthDef.client(async () => {
     try {
       const [health, metrics] = await Promise.all([
-        kernel.api.localDaemonFetch<{
+        kernel.api.localGatewayFetch<{
           message?: string;
           status: string;
           version?: string;
         }>('/api/v1/health'),
         kernel.api
-          .localDaemonFetch<{
+          .localGatewayFetch<{
             activeRunners?: number;
             cpuUsage?: number;
             memoryFree?: number;
@@ -34,21 +34,21 @@ export function createOperonClientTools(kernel: KernelContext) {
         health,
         metrics,
         reachable: health?.status === 'ok',
-        port: kernel.api.daemonPort,
+        port: kernel.api.gatewayPort,
       };
     } catch (error) {
       return {
         error: error instanceof Error ? error.message : String(error),
         reachable: false,
-        port: kernel.api.daemonPort,
-        startCommand: 'opn daemon start',
+        port: kernel.api.gatewayPort,
+        startCommand: 'opn gateway start',
       };
     }
   });
 
   const listBrowserProfilesDef = toolDefinition({
     description:
-      'List managed anti-detect browser profiles in the active workspace from the local daemon.',
+      'List managed anti-detect browser profiles in the active workspace from the local gateway.',
     inputSchema: emptySchema,
     name: 'list_browser_profiles',
   });
@@ -58,7 +58,7 @@ export function createOperonClientTools(kernel: KernelContext) {
     const params: Record<string, string> = { scope: 'workspace' };
     if (workspaceId) params.workspaceId = workspaceId;
     const qs = new URLSearchParams(params).toString();
-    const items = await kernel.api.localDaemonFetch<
+    const items = await kernel.api.localGatewayFetch<
       Array<Record<string, unknown>>
     >(`/api/v1/browsers?${qs}`);
     return {
@@ -78,7 +78,7 @@ export function createOperonClientTools(kernel: KernelContext) {
 
   const launchBrowserProfile = launchBrowserProfileDef.client(
     async ({ profileId }) => {
-      const res = await kernel.api.localDaemonFetch<Record<string, unknown>>(
+      const res = await kernel.api.localGatewayFetch<Record<string, unknown>>(
         `/api/v1/browsers/${encodeURIComponent(profileId)}/start`,
         {
           body: JSON.stringify({}),
@@ -99,7 +99,7 @@ export function createOperonClientTools(kernel: KernelContext) {
   });
 
   const stopAllBrowsers = stopAllBrowsersDef.client(async () => {
-    const res = await kernel.api.localDaemonFetch<Record<string, unknown>>(
+    const res = await kernel.api.localGatewayFetch<Record<string, unknown>>(
       '/api/v1/browsers/sessions',
       { method: 'DELETE' },
     );
@@ -108,7 +108,7 @@ export function createOperonClientTools(kernel: KernelContext) {
 
   const listTasksDef = toolDefinition({
     description:
-      'Fetch tasks and browser assignments for the active workspace from the local daemon.',
+      'Fetch tasks and browser assignments for the active workspace from the local gateway.',
     inputSchema: emptySchema,
     name: 'list_tasks',
   });
@@ -118,7 +118,7 @@ export function createOperonClientTools(kernel: KernelContext) {
     const qs = workspaceId
       ? `?${new URLSearchParams({ workspaceId }).toString()}`
       : '';
-    const tasks = await kernel.api.localDaemonFetch<
+    const tasks = await kernel.api.localGatewayFetch<
       Array<Record<string, unknown>>
     >(`/api/v1/tasks${qs}`);
     return {
@@ -130,7 +130,7 @@ export function createOperonClientTools(kernel: KernelContext) {
 
   const probeProxyDef = toolDefinition({
     description:
-      'Probe an HTTP or SOCKS5 proxy via the local daemon to verify exit IP and latency.',
+      'Probe an HTTP or SOCKS5 proxy via the local gateway to verify exit IP and latency.',
     inputSchema: z.object({
       proxy: z.string().min(3),
     }),
@@ -138,7 +138,7 @@ export function createOperonClientTools(kernel: KernelContext) {
   });
 
   const probeProxy = probeProxyDef.client(async ({ proxy }) => {
-    const result = await kernel.api.localDaemonFetch<Record<string, unknown>>(
+    const result = await kernel.api.localGatewayFetch<Record<string, unknown>>(
       '/api/v1/browsers/proxy/probe',
       {
         body: JSON.stringify({ proxy }),
@@ -157,7 +157,7 @@ export function createOperonClientTools(kernel: KernelContext) {
   });
 
   const inspectCiRuns = inspectCiRunsDef.client(async () => {
-    return await kernel.api.localDaemonFetch<Record<string, unknown>>(
+    return await kernel.api.localGatewayFetch<Record<string, unknown>>(
       '/api/v1/system/ci-logs',
     );
   });
@@ -188,7 +188,7 @@ export function createOperonClientTools(kernel: KernelContext) {
   });
 
   return [
-    inspectDaemonHealth,
+    inspectGatewayHealth,
     listBrowserProfiles,
     launchBrowserProfile,
     stopAllBrowsers,

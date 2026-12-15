@@ -20,7 +20,7 @@ vi.mock('@operon/kernel', async (importOriginal) => {
   return {
     ...actual,
     useKernel: () => ({
-      api: { daemonPort: 8765, localDaemonFetch: mockFetch },
+      api: { gatewayPort: 8765, localGatewayFetch: mockFetch },
       events: { navigate: vi.fn(), notify: mockNotify },
       workspace: reactive({
         activeId: 'local-default',
@@ -30,7 +30,7 @@ vi.mock('@operon/kernel', async (importOriginal) => {
         items: [],
       }),
     }),
-    useDaemonHeartbeat: () => ({
+    useGatewayHeartbeat: () => ({
       checkNow: vi.fn(),
       isHealthy: ref(true),
       isInitialChecking: ref(false),

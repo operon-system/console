@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
 
-import { mockDaemon } from '../fixtures/daemon-mock';
+import { mockGateway } from '../fixtures/gateway-mock';
 
 test.describe('Chat micro-app', () => {
-  test('renders /chat and redirects /dashboard/overview when daemon is healthy', async ({
+  test('renders /chat and redirects /dashboard/overview when gateway is healthy', async ({
     page,
   }) => {
-    await mockDaemon(page, { mode: 'reachable' });
+    await mockGateway(page, { mode: 'reachable' });
 
     await page.goto('/chat');
     await expect(page).toHaveURL(/\/chat$/);

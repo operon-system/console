@@ -16,14 +16,14 @@ import { useProxiesStore } from '../stores/proxies';
 
 export interface UseBrowserLiveSyncOptions {
   activePanel: Ref<string>;
-  isDaemonHealthy: Ref<boolean>;
+  isGatewayHealthy: Ref<boolean>;
   onMountActivate?: () => void;
   onReconnectActivate?: () => void;
 }
 
 /**
- * Coordinates daemon SSE subscription, visibility-aware running activity polling,
- * and automatic re-hydration when the local daemon transitions back to healthy.
+ * Coordinates gateway SSE subscription, visibility-aware running activity polling,
+ * and automatic re-hydration when the local gateway transitions back to healthy.
  */
 export function useBrowserLiveSync(options: UseBrowserLiveSyncOptions) {
   const store = useBrowsersStore();
@@ -56,7 +56,7 @@ export function useBrowserLiveSync(options: UseBrowserLiveSyncOptions) {
     if (
       isViewActive.value &&
       options.activePanel.value === 'profiles' &&
-      options.isDaemonHealthy.value &&
+      options.isGatewayHealthy.value &&
       store.stats.running > 0 &&
       isDocumentVisible.value
     ) {
@@ -71,7 +71,7 @@ export function useBrowserLiveSync(options: UseBrowserLiveSyncOptions) {
     [
       isViewActive,
       options.activePanel,
-      () => options.isDaemonHealthy.value,
+      () => options.isGatewayHealthy.value,
       () => store.stats.running > 0,
       isDocumentVisible,
       () => eventsStore.sseStatus,
@@ -81,7 +81,7 @@ export function useBrowserLiveSync(options: UseBrowserLiveSyncOptions) {
   );
 
   watch(
-    () => options.isDaemonHealthy.value,
+    () => options.isGatewayHealthy.value,
     (healthy, wasHealthy) => {
       if (healthy && wasHealthy === false) {
         eventsStore.subscribeEvents();

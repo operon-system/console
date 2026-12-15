@@ -6,15 +6,15 @@ import type { Workspace } from '#/api/core/workspace';
 
 import { reactive } from 'vue';
 
-import { registerDaemonTokenResolver } from '@operon/kernel';
+import { registerGatewayTokenResolver } from '@operon/kernel';
 import { useAccessStore, useUserStore } from '@operon/stores';
 
 import { getActiveWorkspaceId } from '#/api';
 import { useNotificationStore } from '#/store/notification';
 import { useWorkspaceStore } from '#/store/workspace';
 
-import { getDaemonToken } from './daemon-token';
-import { localDaemonFetch } from './local-daemon-fetch';
+import { getGatewayToken } from './gateway-token';
+import { localGatewayFetch } from './local-gateway-fetch';
 
 /**
  * Creates the real Host Kernel Context wired into Desktop's runtime.
@@ -48,16 +48,16 @@ export function createHostKernel(router?: Router): KernelContext {
     },
   });
 
-  const daemonPort = 8765;
-  registerDaemonTokenResolver(getDaemonToken);
-  void getDaemonToken();
+  const gatewayPort = 8765;
+  registerGatewayTokenResolver(getGatewayToken);
+  void getGatewayToken();
 
   const api = {
-    daemonPort,
-    localDaemonFetch: <T = unknown>(
+    gatewayPort,
+    localGatewayFetch: <T = unknown>(
       endpoint: string,
-      options?: Parameters<KernelContext['api']['localDaemonFetch']>[1],
-    ) => localDaemonFetch<T>(endpoint, options, daemonPort),
+      options?: Parameters<KernelContext['api']['localGatewayFetch']>[1],
+    ) => localGatewayFetch<T>(endpoint, options, gatewayPort),
   };
 
   const events = {

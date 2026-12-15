@@ -201,7 +201,7 @@ function warningText(code: CliCommandWarningCode): string {
     case 'force_auth_proxy': {
       return $t('browsers.cli_warn_force_auth_proxy');
     }
-    case 'foreground_daemon': {
+    case 'foreground_gateway': {
       return $t('browsers.cli_warn_foreground');
     }
     case 'redacted_proxy': {

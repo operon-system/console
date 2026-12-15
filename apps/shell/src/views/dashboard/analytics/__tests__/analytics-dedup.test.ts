@@ -31,7 +31,7 @@ vi.mock('#/composables', () => ({
 
 vi.mock('#/api', () => ({
   getRealAnalyticsData: vi.fn().mockResolvedValue({
-    daemon: { loopbackPort: 8765, status: 'ready' },
+    gateway: { loopbackPort: 8765, status: 'ready' },
     plugins: { coreCount: 8, items: [], moduleCount: 4, total: 12 },
     system: {
       edgeProvider: 'Local Pages',
@@ -130,13 +130,13 @@ describe('enterprise UI information deduplication (SPEC-ui-information-deduplica
     expect(container.textContent).not.toContain('page.analytics.plan_pro');
     expect(container.textContent).not.toContain('page.analytics.plan_free');
 
-    // Daemon card shows port :8765 as primary metric without repeating local daemon in Infrastructure Services
-    const daemonPortEl = container.querySelector(
-      '[data-testid="kpi-daemon-port"]',
+    // Gateway card shows port :8765 as primary metric without repeating local gateway in Infrastructure Services
+    const gatewayPortEl = container.querySelector(
+      '[data-testid="kpi-gateway-port"]',
     );
-    expect(daemonPortEl?.textContent?.trim()).toContain('8765');
+    expect(gatewayPortEl?.textContent?.trim()).toContain('8765');
     expect(container.textContent).not.toContain(
-      'page.analytics.desktop_daemon',
+      'page.analytics.desktop_gateway',
     );
 
     app.unmount();

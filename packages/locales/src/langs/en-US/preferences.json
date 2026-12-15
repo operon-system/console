@@ -215,7 +215,7 @@
     "sidebarHeader": "Sidebar Header",
     "logo": "Logo",
     "workspaceSelector": "Select workspace",
-    "daemonStatus": "Daemon & Tasks",
+    "gatewayStatus": "Gateway & Tasks",
     "breadcrumb": "Breadcrumb",
     "userDropdown": "User menu",
     "hidden": "Hidden",
@@ -289,7 +289,7 @@
     "systemUi": "System UI",
     "previewTitle": "Live Preview",
     "previewSample": "Clean hierarchy with Vietnamese diacritics: Quản lý tự động hóa trình duyệt.",
-    "previewMono": "opn-daemon · healthy · latency: 14ms · 0123456789"
+    "previewMono": "opn-gateway · healthy · latency: 14ms · 0123456789"
   },
   "account": {
     "title": "Account",

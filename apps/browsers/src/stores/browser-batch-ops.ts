@@ -2,14 +2,14 @@ import type { QueryClient } from '@tanstack/vue-query';
 
 import type { Ref } from 'vue';
 
-import type { createKernelDaemonClient } from '@operon/kernel';
+import type { createKernelGatewayClient } from '@operon/kernel';
 
 import type {
   BatchCreateBrowsersInput,
   BrowserProfileRecord,
 } from '../api/browsers';
 
-type BrowsersApi = ReturnType<typeof createKernelDaemonClient>['browsers'];
+type BrowsersApi = ReturnType<typeof createKernelGatewayClient>['browsers'];
 
 export async function runBatchCreateProfiles(options: {
   activeWorkspaceId: string;

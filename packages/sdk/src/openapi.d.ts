@@ -825,7 +825,7 @@ export interface paths {
     put?: never;
     /**
      * Set default browser profile for its workspace
-     * @description Updates per-workspace default browser profile in daemon settings.
+     * @description Updates per-workspace default browser profile in gateway settings.
      */
     post: operations['set_default_browser'];
     delete?: never;
@@ -1022,8 +1022,8 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * Check daemon health status
-     * @description Returns active operational health status, daemon version, and server readiness for clients.
+     * Check gateway health status
+     * @description Returns active operational health status, gateway version, and server readiness for clients.
      */
     get: operations['get_health'];
     put?: never;
@@ -2535,9 +2535,9 @@ export interface components {
       screenWidth?: number | null;
     };
     /**
-     * @description Daemon health check response
+     * @description Gateway health check response
      * @example {
-     *       "message": "Daemon is running",
+     *       "message": "Gateway is running",
      *       "status": "ok",
      *       "version": "1.0.0"
      *     }
@@ -2547,7 +2547,7 @@ export interface components {
       message: string;
       /** @description Overall operational status ("ok", "degraded") */
       status: string;
-      /** @description Semantic version of the running daemon binary */
+      /** @description Semantic version of the running gateway binary */
       version: string;
     };
     ImportBundleRequest: {
@@ -2894,14 +2894,14 @@ export interface components {
       protocol: string;
       /**
        * Format: int32
-       * @description Daemon listening port
+       * @description Gateway listening port
        */
       serverPort: number;
       /** @description Service identifier name */
       service: string;
       /** @description Runner operational lifecycle status */
       status: string;
-      /** @description Version of operon daemon */
+      /** @description Version of operon gateway */
       version: string;
     };
     SaveChatThreadStateRequest: {
@@ -5828,7 +5828,7 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
-      /** @description Daemon is healthy and accepting requests */
+      /** @description Gateway is healthy and accepting requests */
       200: {
         headers: {
           [name: string]: unknown;

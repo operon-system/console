@@ -422,11 +422,11 @@ writeFileSync(
   e2eFilePath,
   `import { expect, test } from '@playwright/test';
 
-import { mockDaemon } from '../fixtures/daemon-mock';
+import { mockGateway } from '../fixtures/gateway-mock';
 
 test.describe('${titleName} micro-app', () => {
-  test('renders /${name}/index when daemon is healthy', async ({ page }) => {
-    await mockDaemon(page, { mode: 'reachable' });
+  test('renders /${name}/index when gateway is healthy', async ({ page }) => {
+    await mockGateway(page, { mode: 'reachable' });
 
     await page.goto('/${name}/index');
     await expect(page.locator('h2')).toBeVisible();

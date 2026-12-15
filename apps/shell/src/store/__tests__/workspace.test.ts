@@ -60,7 +60,7 @@ vi.mock('#/api/core/workspace', () => ({
   listWorkspaces: vi.fn(async () => [...mockWorkspacesState.list]),
   setActiveWorkspaceId: vi.fn(),
   switchLocalWorkspace: vi.fn(async () => null),
-  syncWorkspacesWithDaemon: vi.fn(async () => ({
+  syncWorkspacesWithGateway: vi.fn(async () => ({
     activeWorkspaceId: DEFAULT_UUID,
     items: [...mockWorkspacesState.list],
     unreachable: false,
@@ -86,7 +86,7 @@ describe('useWorkspaceStore Pinia store local-first suite', () => {
     expect(store.activeWorkspace).toBeNull();
   });
 
-  it('fetchWorkspaces populates store from WorkspaceBackend and clears activeId when daemon is unreachable', async () => {
+  it('fetchWorkspaces populates store from WorkspaceBackend and clears activeId when gateway is unreachable', async () => {
     const store = useWorkspaceStore();
     const result = await store.fetchWorkspaces();
 
@@ -96,7 +96,7 @@ describe('useWorkspaceStore Pinia store local-first suite', () => {
     expect(store.activeWorkspace?.name).toBe('Local Workspace');
 
     const workspaceApi = await import('#/api/core/workspace');
-    vi.mocked(workspaceApi.syncWorkspacesWithDaemon).mockResolvedValueOnce({
+    vi.mocked(workspaceApi.syncWorkspacesWithGateway).mockResolvedValueOnce({
       activeWorkspaceId: '',
       items: [],
       unreachable: true,
@@ -176,7 +176,7 @@ describe('useWorkspaceStore Pinia store local-first suite', () => {
     expect(store.activeWorkspaceId).toBe(DEFAULT_UUID);
   });
 
-  it('propagates daemon conflict when deleting workspace with running browsers and handles remote SSE switch', async () => {
+  it('propagates gateway conflict when deleting workspace with running browsers and handles remote SSE switch', async () => {
     const store = useWorkspaceStore();
     await store.fetchWorkspaces();
     const created = await store.createWorkspace({
@@ -213,12 +213,12 @@ describe('useWorkspaceStore Pinia store local-first suite', () => {
       created_by: 'local',
       id: '33333333-3333-4333-8333-333333333333',
       is_default: false,
-      name: 'Daemon Workspace',
+      name: 'Gateway Workspace',
       slug: 'remote',
       status: 'active',
       updated_at: '',
     });
-    await store.applyDaemonWorkspaceSwitch(
+    await store.applyGatewayWorkspaceSwitch(
       '33333333-3333-4333-8333-333333333333',
     );
     expect(store.activeWorkspaceId).toBe(

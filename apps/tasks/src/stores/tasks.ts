@@ -8,8 +8,8 @@ import { computed, ref } from 'vue';
 
 import { toCsvString } from '@operon/common-ui';
 import {
-  createKernelDaemonClient,
-  subscribeDaemonEvents,
+  createKernelGatewayClient,
+  subscribeGatewayEvents,
   useKernel,
 } from '@operon/kernel';
 
@@ -77,16 +77,16 @@ function tryUseKernel() {
 
 export const useTasksStore = defineStore('tasks:tasks', () => {
   const kernel = tryUseKernel();
-  const daemonApi: KernelApiContext | null =
-    kernel?.api && typeof kernel.api.localDaemonFetch === 'function'
+  const gatewayApi: KernelApiContext | null =
+    kernel?.api && typeof kernel.api.localGatewayFetch === 'function'
       ? kernel.api
       : null;
-  const api = daemonApi ? createKernelDaemonClient(daemonApi) : null;
+  const api = gatewayApi ? createKernelGatewayClient(gatewayApi) : null;
 
   const tasks = ref<Task[]>([]);
   const browsers = ref<LinkedBrowserOption[]>([]);
   const loading = ref(false);
-  const isDaemonBacked = ref(false);
+  const isGatewayBacked = ref(false);
   const syncError = ref<null | string>(null);
   let seq = 9000;
   let unsubscribeSse: (() => void) | null = null;
@@ -95,14 +95,14 @@ export const useTasksStore = defineStore('tasks:tasks', () => {
   function scheduleSync() {
     if (refreshTimer) clearTimeout(refreshTimer);
     refreshTimer = setTimeout(() => {
-      void syncFromDaemon().catch(() => {});
+      void syncFromGateway().catch(() => {});
     }, 150);
   }
 
   function subscribeEvents() {
     if (!api || unsubscribeSse) return;
-    const port = daemonApi?.daemonPort || 8765;
-    unsubscribeSse = subscribeDaemonEvents(port, {
+    const port = gatewayApi?.gatewayPort || 8765;
+    unsubscribeSse = subscribeGatewayEvents(port, {
       onEvent: (data) => {
         if (
           data?.type === 'task_changed' ||
@@ -165,7 +165,7 @@ export const useTasksStore = defineStore('tasks:tasks', () => {
     return browsers.value.find((b) => b.id === browserId)?.name ?? null;
   }
 
-  async function syncFromDaemon() {
+  async function syncFromGateway() {
     if (!api) return;
     loading.value = true;
     syncError.value = null;
@@ -179,10 +179,10 @@ export const useTasksStore = defineStore('tasks:tasks', () => {
       ]);
       tasks.value = Array.isArray(taskList) ? taskList : [];
       browsers.value = Array.isArray(browserList) ? browserList : [];
-      isDaemonBacked.value = true;
+      isGatewayBacked.value = true;
     } catch (error) {
       syncError.value =
-        error instanceof Error ? error.message : 'Daemon unreachable';
+        error instanceof Error ? error.message : 'Gateway unreachable';
       throw error;
     } finally {
       loading.value = false;
@@ -203,17 +203,17 @@ export const useTasksStore = defineStore('tasks:tasks', () => {
     return created;
   }
 
-  function assertDaemonReady() {
-    if (!api || !isDaemonBacked.value) {
+  function assertGatewayReady() {
+    if (!api || !isGatewayBacked.value) {
       throw new Error(
-        'Local daemon is unreachable; reconnect before saving tasks.',
+        'Local gateway is unreachable; reconnect before saving tasks.',
       );
     }
     return api;
   }
 
   async function createTaskPersisted(draft: TaskDraft): Promise<Task> {
-    const client = assertDaemonReady();
+    const client = assertGatewayReady();
     const created = await client.tasks.create({
       ...draft,
       workspaceId: activeWorkspaceId.value,
@@ -260,7 +260,7 @@ export const useTasksStore = defineStore('tasks:tasks', () => {
     id: string,
     patch: Partial<TaskDraft>,
   ): Promise<Task | undefined> {
-    const client = assertDaemonReady();
+    const client = assertGatewayReady();
     const updated = await client.tasks.patch(id, patch);
     tasks.value = tasks.value.map((t) => (t.id === id ? updated : t));
     return updated;
@@ -283,7 +283,7 @@ export const useTasksStore = defineStore('tasks:tasks', () => {
   }
 
   async function duplicateTaskPersisted(id: string): Promise<Task | undefined> {
-    const client = assertDaemonReady();
+    const client = assertGatewayReady();
     const source = tasks.value.find((task) => task.id === id);
     if (!source) return undefined;
     const created = await client.tasks.create({
@@ -355,7 +355,7 @@ export const useTasksStore = defineStore('tasks:tasks', () => {
       Pick<Task, 'assignee' | 'browserId' | 'label' | 'priority' | 'status'>
     >,
   ): Promise<number> {
-    const client = assertDaemonReady();
+    const client = assertGatewayReady();
     const { count } = await client.tasks.bulkUpdate({ ids, ...patch });
     bulkUpdate(ids, patch);
     return count;
@@ -369,7 +369,7 @@ export const useTasksStore = defineStore('tasks:tasks', () => {
   }
 
   async function deleteTasksPersisted(ids: string[]): Promise<number> {
-    const client = assertDaemonReady();
+    const client = assertGatewayReady();
     const { count } = await client.tasks.batchDelete(ids);
     deleteTasks(ids);
     return count;
@@ -390,13 +390,13 @@ export const useTasksStore = defineStore('tasks:tasks', () => {
     deleteTasksPersisted,
     duplicateTask,
     duplicateTaskPersisted,
-    isDaemonBacked,
+    isGatewayBacked,
     loading,
     metrics,
     resetTasks,
     subscribeEvents,
     syncError,
-    syncFromDaemon,
+    syncFromGateway,
     tasks,
     toggleFavorite,
     toggleFavoritePersisted,

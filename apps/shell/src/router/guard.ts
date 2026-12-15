@@ -1,7 +1,7 @@
 import type { Router } from 'vue-router';
 
 import { DEFAULT_HOME_PATH } from '@operon/constants';
-import { getDaemonStatus } from '@operon/kernel';
+import { getGatewayStatus } from '@operon/kernel';
 import { preferences } from '@operon/preferences';
 import { useAccessStore, useUserStore } from '@operon/stores';
 import { startProgress, stopProgress } from '@operon/utils';
@@ -10,7 +10,7 @@ import { isTauriEnvironment } from '#/adapter/desktop';
 import { accessRoutes, coreRouteNames } from '#/router/routes';
 import {
   buildWelcomeLocation,
-  markDaemonSeen,
+  markGatewaySeen,
   saveWelcomeRedirect,
   shouldRedirectUnreachableVisitor,
 } from '#/utils/welcome';
@@ -63,15 +63,15 @@ function setupAccessGuard(router: Router) {
     const accessStore = useAccessStore();
     const userStore = useUserStore();
 
-    const daemonStatus = getDaemonStatus();
-    if (daemonStatus === 'healthy') {
-      markDaemonSeen();
+    const gatewayStatus = getGatewayStatus();
+    if (gatewayStatus === 'healthy') {
+      markGatewaySeen();
     }
 
     if (
       shouldRedirectUnreachableVisitor({
         currentPath: to.path,
-        daemonStatus,
+        gatewayStatus,
         isDesktop: isTauriEnvironment(),
         isSignedIn: false,
       })

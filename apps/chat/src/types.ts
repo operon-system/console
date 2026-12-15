@@ -30,7 +30,7 @@ export interface SlashCommandDef {
   autoSubmit?: boolean;
   command: string;
   descriptionKey: string;
-  group: 'control' | 'daemon' | 'operations';
+  group: 'control' | 'gateway' | 'operations';
   hint?: string;
   prompt: string;
 }

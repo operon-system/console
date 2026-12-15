@@ -2,7 +2,7 @@ import type { BrowserProfileRecord } from '../api/browsers';
 
 import { computed, ref } from 'vue';
 
-import { createKernelDaemonClient, useKernel } from '@operon/kernel';
+import { createKernelGatewayClient, useKernel } from '@operon/kernel';
 
 import { defineStore } from 'pinia';
 
@@ -13,7 +13,7 @@ import { getBrowsersQueryClient } from './query-client';
  */
 export const useBrowserTrashStore = defineStore('browsers:trash', () => {
   const kernel = useKernel();
-  const api = createKernelDaemonClient(kernel.api).browsers;
+  const api = createKernelGatewayClient(kernel.api).browsers;
   const queryClient = getBrowsersQueryClient();
 
   const activeWorkspaceId = computed(() => kernel.workspace.activeId || '');

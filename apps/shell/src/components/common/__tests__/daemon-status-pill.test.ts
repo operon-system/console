@@ -3,7 +3,7 @@ import { createApp, h, nextTick, ref } from 'vue';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import DaemonStatusPill from '../daemon-status-pill.vue';
+import GatewayStatusPill from '../gateway-status-pill.vue';
 
 const mockStatus = ref<'checking' | 'healthy' | 'unreachable'>('healthy');
 const mockRetryCount = ref(0);
@@ -25,7 +25,7 @@ vi.mock('@operon/kernel', () => ({
     runningCount: mockRunningCount,
     totalActiveCount: mockTotalActiveCount,
   }),
-  useDaemonHeartbeat: () => ({
+  useGatewayHeartbeat: () => ({
     checkNow: mockCheckNow,
     error: mockError,
     health: mockHealth,
@@ -42,7 +42,7 @@ vi.mock('#/locales', () => ({
     params ? `${key}:${JSON.stringify(params)}` : key,
 }));
 
-describe('daemon status pill and VS Code services popover', () => {
+describe('gateway status pill and VS Code services popover', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockStatus.value = 'healthy';
@@ -63,12 +63,12 @@ describe('daemon status pill and VS Code services popover', () => {
   it('stays quiet when healthy in header and opens services popover + background drawer', async () => {
     const host = document.createElement('div');
     document.body.append(host);
-    const app = createApp({ render: () => h(DaemonStatusPill) });
+    const app = createApp({ render: () => h(GatewayStatusPill) });
     app.mount(host);
     await nextTick();
 
     const btn = host.querySelector<HTMLButtonElement>(
-      '[data-testid="header-daemon-status"]',
+      '[data-testid="header-gateway-status"]',
     );
     expect(btn).not.toBeNull();
     expect(btn?.textContent?.trim()).toBe('');
@@ -108,7 +108,7 @@ describe('daemon status pill and VS Code services popover', () => {
     const host = document.createElement('div');
     document.body.append(host);
     const app = createApp({
-      render: () => h(DaemonStatusPill, { placement: 'statusbar' }),
+      render: () => h(GatewayStatusPill, { placement: 'statusbar' }),
     });
     app.mount(host);
     await nextTick();
@@ -130,7 +130,7 @@ describe('daemon status pill and VS Code services popover', () => {
     expect(popover).not.toBeNull();
     expect(popover?.textContent).toContain('127.0.0.1:8765');
     expect(popover?.textContent).toContain('Failed to fetch');
-    expect(popover?.textContent).toContain('opn daemon start');
+    expect(popover?.textContent).toContain('opn gateway start');
     expect(popover?.textContent).toContain('{"count":6}');
 
     const recheckBtn = document.querySelector<HTMLButtonElement>(

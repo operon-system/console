@@ -1,7 +1,7 @@
 import type { AuthTokenProvider } from './client';
 import type { OperonEvent, OperonSseStatus } from './types';
 
-import { DEFAULT_DAEMON_URL, resolveClientHeaders } from './client';
+import { DEFAULT_GATEWAY_URL, resolveClientHeaders } from './client';
 
 export interface SubscribeEventsOptions {
   baseUrl?: string;
@@ -64,14 +64,14 @@ function waitAbortable(ms: number, signal?: AbortSignal): Promise<void> {
 }
 
 /**
- * Subscribe to the Operon daemon `/api/v1/events` SSE stream via standard fetch.
+ * Subscribe to the Operon gateway `/api/v1/events` SSE stream via standard fetch.
  * Tracks `id:` / `Last-Event-ID` across exponential backoff reconnects and works
  * in both Node.js (VS Code Extension Host) and browser contexts.
  */
 export function subscribeOperonEvents(
   options: SubscribeEventsOptions,
 ): () => void {
-  const baseUrl = (options.baseUrl || DEFAULT_DAEMON_URL).replace(/\/+$/, '');
+  const baseUrl = (options.baseUrl || DEFAULT_GATEWAY_URL).replace(/\/+$/, '');
   const fetchFn = options.fetch ?? globalThis.fetch;
   const initialDelay = options.reconnectDelayMs ?? 1500;
   const maxDelay = options.maxReconnectDelayMs ?? 15_000;

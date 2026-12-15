@@ -8,7 +8,7 @@ import type {
 
 import { computed, ref } from 'vue';
 
-import { createKernelDaemonClient, useKernel } from '@operon/kernel';
+import { createKernelGatewayClient, useKernel } from '@operon/kernel';
 
 import { defineStore } from 'pinia';
 
@@ -22,11 +22,11 @@ function tryUseKernel() {
 
 export const useSecretsStore = defineStore('secrets:secrets', () => {
   const kernel = tryUseKernel();
-  const daemonApi: KernelApiContext | null =
-    kernel?.api && typeof kernel.api.localDaemonFetch === 'function'
+  const gatewayApi: KernelApiContext | null =
+    kernel?.api && typeof kernel.api.localGatewayFetch === 'function'
       ? kernel.api
       : null;
-  const api = daemonApi ? createKernelDaemonClient(daemonApi) : null;
+  const api = gatewayApi ? createKernelGatewayClient(gatewayApi) : null;
 
   const status = ref<null | SecretStoreStatus>(null);
   const items = ref<SecretRow[]>([]);
@@ -40,7 +40,7 @@ export const useSecretsStore = defineStore('secrets:secrets', () => {
     if (!api) {
       status.value = null;
       items.value = [];
-      errorMessage.value = 'Daemon client unavailable';
+      errorMessage.value = 'Gateway client unavailable';
       return;
     }
 
@@ -68,7 +68,7 @@ export const useSecretsStore = defineStore('secrets:secrets', () => {
     payload: SetSecretRequest,
   ): Promise<SecretOpResult> {
     if (!api) {
-      throw new Error('Daemon client unavailable');
+      throw new Error('Gateway client unavailable');
     }
     const trimmedName = payload.name.trim();
     if (!trimmedName) {
@@ -84,7 +84,7 @@ export const useSecretsStore = defineStore('secrets:secrets', () => {
 
   async function deleteSecret(name: string): Promise<SecretOpResult> {
     if (!api) {
-      throw new Error('Daemon client unavailable');
+      throw new Error('Gateway client unavailable');
     }
     const result = await api.secrets.credentials.remove(name);
     await fetchAll();

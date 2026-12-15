@@ -12,8 +12,8 @@ import { useChatWorkspaceState } from '../composables/use-operon-chat';
 function createMockKernel(): KernelContext {
   return {
     api: {
-      daemonPort: 8765,
-      localDaemonFetch: vi.fn(async (endpoint: string) => {
+      gatewayPort: 8765,
+      localGatewayFetch: vi.fn(async (endpoint: string) => {
         if (endpoint === '/api/v1/health') {
           return { message: 'ok', status: 'ok', version: '5.8.0' };
         }
@@ -29,7 +29,7 @@ function createMockKernel(): KernelContext {
           return [{ id: 'prf_1', name: 'Ops Alpha', status: 'idle' }];
         }
         return {};
-      }) as KernelContext['api']['localDaemonFetch'],
+      }) as KernelContext['api']['localGatewayFetch'],
     },
     auth: {
       accessToken: null,
@@ -79,7 +79,7 @@ describe('@operon/chat TanStack AI engine', () => {
     const kernel = createMockKernel();
     const tools = createOperonClientTools(kernel);
 
-    const healthTool = tools.find((t) => t.name === 'inspect_daemon_health');
+    const healthTool = tools.find((t) => t.name === 'inspect_gateway_health');
     const killTool = tools.find((t) => t.name === 'stop_all_browsers');
 
     expect(healthTool).toBeDefined();
@@ -93,7 +93,7 @@ describe('@operon/chat TanStack AI engine', () => {
     const browsersTool = tools.find((t) => t.name === 'list_browser_profiles');
     const brRes = (await browsersTool?.execute?.({})) as Record<string, any>;
     expect(brRes.workspaceId).toBe('local-default');
-    expect(kernel.api.localDaemonFetch).toHaveBeenCalledWith(
+    expect(kernel.api.localGatewayFetch).toHaveBeenCalledWith(
       '/api/v1/browsers?scope=workspace&workspaceId=local-default',
     );
   });
@@ -219,7 +219,7 @@ describe('@operon/chat TanStack AI engine', () => {
       expect(getItemSpy).not.toHaveBeenCalled();
       expect(setItemSpy).not.toHaveBeenCalled();
       const calledEndpoints = (
-        kernel.api.localDaemonFetch as ReturnType<typeof vi.fn>
+        kernel.api.localGatewayFetch as ReturnType<typeof vi.fn>
       ).mock.calls.map(([endpoint]) => String(endpoint));
       expect(calledEndpoints).toContain('/api/v1/chat/workspace');
       expect(calledEndpoints).toContain('/api/v1/chat/threads');

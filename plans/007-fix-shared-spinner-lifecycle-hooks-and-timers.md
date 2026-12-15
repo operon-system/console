@@ -19,7 +19,7 @@ Shared UI primitives and hooks across `packages/@core` and `packages/effects` cu
 
 1. `@operon-core/shadcn-ui` re-exports `components/spinner/spinner.vue` (an invisible `size-full` overlay `OperonSpinner`) as `Spinner` instead of `ui/spinner/Spinner.vue` (`Loader2Icon`), breaking loading indicators in `TimezoneButton`, `ChatComposer`, `analytics-loading-state`, and `callback.vue`.
 2. Four layout widgets register `onUnmounted(...)` _inside_ `onMounted(...)`, where Vue 3 ignores lifecycle hooks — leaking global `window` listeners permanently.
-3. `icon-picker` caches rejected fetches forever in `PENDING_REQUESTS`, `CheckUpdates` leaks duplicate `setInterval` timers on tab focus, `ForgetPassword`/`OperonIconButton`/`OperonPinInput`/`OperonCheckButtonGroup` drop or misuse loading props, `drawer.vue`/`schema-sheet.vue`/`alert.vue` lack in-flight close guards, `background-tasks` stays disconnected if daemon boots late, and `draggable-list.vue` eagerly bundles `sortablejs` on initial page load.
+3. `icon-picker` caches rejected fetches forever in `PENDING_REQUESTS`, `CheckUpdates` leaks duplicate `setInterval` timers on tab focus, `ForgetPassword`/`OperonIconButton`/`OperonPinInput`/`OperonCheckButtonGroup` drop or misuse loading props, `drawer.vue`/`schema-sheet.vue`/`alert.vue` lack in-flight close guards, `background-tasks` stays disconnected if gateway boots late, and `draggable-list.vue` eagerly bundles `sortablejs` on initial page load.
 
 ## Current state
 
@@ -44,7 +44,7 @@ export * from './ui';
 - `packages/@core/ui-kit/shadcn-ui/src/components/button/icon-button.vue:46-72` & `check-button-group.vue:26-31,122` — `icon-button` drops `:loading="loading"`; `check-button-group` leaks group-only props via incomplete `objectOmit`.
 - `packages/effects/layouts/src/widgets/check-updates/check-updates.vue:97-125` — `start()` never calls `stop()` before creating a new `setInterval`, and restarts polling even when update dialog is `open`.
 - `packages/@core/ui-kit/popup-ui/src/drawer/drawer.vue:190`, `alert/alert.vue:130-145,193-195`, `packages/effects/common-ui/src/components/schema-sheet/schema-sheet.vue:193-195,350-355` — missing `!submitting` / `!loading` close guards, uncancelled copy timeout in `schema-sheet.vue`, dynamic `justify-${buttonAlign}` in `alert.vue`.
-- `packages/kernel/src/background-tasks.ts:56-120` & `packages/kernel/src/daemon-events.ts:48-52` — `attach()` skips SSE when daemon starts local-only and ignores local-only→healthy transitions; early `EventSource` can miss token before `getDaemonToken()` resolves.
+- `packages/kernel/src/background-tasks.ts:56-120` & `packages/kernel/src/gateway-events.ts:48-52` — `attach()` skips SSE when gateway starts local-only and ignores local-only→healthy transitions; early `EventSource` can miss token before `getGatewayToken()` resolves.
 - `packages/effects/hooks/src/use-watermark.ts:6,72-77`, `packages/@core/ui-kit/tabs-ui/src/use-tabs-drag.ts:100-123`, `packages/@core/ui-kit/tabs-ui/src/use-tabs-view-scroll.ts:61-79` — singleton boolean cleanup bug, missing unmount check after `await nextTick()`, missing null guard on `viewportEl`.
 - `packages/effects/layouts/src/widgets/preferences/blocks/draggable-list.vue:9` — eager top-level `import Sortable from 'sortablejs'` instead of `@operon-core/composables`'s lazy `useSortable`.
 
@@ -99,16 +99,16 @@ export * from './ui';
 
 1. In `packages/effects/common-ui/src/components/icon-picker/icons.ts`, check `if (!res.ok) throw new Error(...)`, wrap timeout and `PENDING_REQUESTS[prefix]` cleanup inside `finally` (`clearTimeout(timeoutId); Reflect.deleteProperty(PENDING_REQUESTS, prefix);`).
 2. Guard `@update:open` with `!submitting` in `drawer.vue:190` and `schema-sheet.vue:350` (track & clear `copiedHeaderId` timeout on unmount in `schema-sheet.vue`), and early-return in `alert.vue` `handleOpenChange` when `loading.value` is true + replace dynamic `justify-${buttonAlign}` with a static class map (`{ start: 'justify-start', center: 'justify-center', end: 'justify-end' }`).
-3. In `packages/kernel/src/background-tasks.ts`, subscribe/watch daemon status transitions while `subscribers > 0` so going `local-only -> healthy` triggers `ensureEventSource()` + `refresh(true)` (and going `local-only` calls `disconnect()`). Also ensure `daemon-events` passes token asynchronously or reconnects once token loads if missing on cold start. **Verify**: `pnpm -F @operon/common-ui typecheck && pnpm -F @operon-core/popup-ui typecheck && pnpm -F @operon/kernel typecheck` → exit 0.
+3. In `packages/kernel/src/background-tasks.ts`, subscribe/watch gateway status transitions while `subscribers > 0` so going `local-only -> healthy` triggers `ensureEventSource()` + `refresh(true)` (and going `local-only` calls `disconnect()`). Also ensure `gateway-events` passes token asynchronously or reconnects once token loads if missing on cold start. **Verify**: `pnpm -F @operon/common-ui typecheck && pnpm -F @operon-core/popup-ui typecheck && pnpm -F @operon/kernel typecheck` → exit 0.
 
 ### Step 4: Add targeted regression tests & run full package checks
 
-Add unit tests for: `fetchIconsData` retrying after failed fetch (`icon-picker.test.ts`), `TimezoneButton` rendering inline `<svg>` spinner (not overlay), `OperonPinInput` not showing loading spinner during countdown, `background-tasks` attaching SSE on daemon local-only -> healthy recovery, and `CheckUpdates` not duplicating intervals. **Verify**: `pnpm run check:type && pnpm run lint && rtk bypass pnpm run test:unit` → exit 0, all pass.
+Add unit tests for: `fetchIconsData` retrying after failed fetch (`icon-picker.test.ts`), `TimezoneButton` rendering inline `<svg>` spinner (not overlay), `OperonPinInput` not showing loading spinner during countdown, `background-tasks` attaching SSE on gateway local-only -> healthy recovery, and `CheckUpdates` not duplicating intervals. **Verify**: `pnpm run check:type && pnpm run lint && rtk bypass pnpm run test:unit` → exit 0, all pass.
 
 ## Test plan
 
 - `packages/effects/common-ui/src/components/icon-picker/__tests__/icon-picker.test.ts` — add test asserting rejected fetch clears `PENDING_REQUESTS` and subsequent call retries.
-- `packages/kernel/src/__tests__/background-tasks.test.ts` (create) — test `attach()` connects when daemon recovers from local-only to healthy and `detach()` disconnects.
+- `packages/kernel/src/__tests__/background-tasks.test.ts` (create) — test `attach()` connects when gateway recovers from local-only to healthy and `detach()` disconnects.
 - `packages/effects/layouts/src/widgets/__tests__/check-updates-and-spinner.test.ts` (create) — test `Spinner` inline rendering on `TimezoneButton` + single interval on `visibilitychange` in `CheckUpdates`.
 
 ## Done criteria

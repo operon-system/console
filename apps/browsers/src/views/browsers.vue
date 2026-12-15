@@ -11,7 +11,7 @@ import {
   Page,
   SecondarySidebarPortal,
 } from '@operon/common-ui';
-import { useDaemonHeartbeat, useSecondarySidebar } from '@operon/kernel';
+import { useGatewayHeartbeat, useSecondarySidebar } from '@operon/kernel';
 
 import {
   Tabs,
@@ -113,7 +113,7 @@ const trashStore = useBrowserTrashStore();
 const activityStore = useBrowserActivityStore();
 const eventsStore = useBrowserEventsStore();
 
-const daemon = useDaemonHeartbeat({ intervalMs: 5000 });
+const gateway = useGatewayHeartbeat({ intervalMs: 5000 });
 const maybeRoute = inject(routeLocationKey, null);
 const secondarySidebar = useSecondarySidebar();
 
@@ -236,7 +236,7 @@ const scopedLiveEvents = computed(() =>
 
 useBrowserLiveSync({
   activePanel,
-  isDaemonHealthy: daemon.isHealthy,
+  isGatewayHealthy: gateway.isHealthy,
   onMountActivate: () => {
     if (getQueryPanel() === 'live') {
       secondarySidebar.open();

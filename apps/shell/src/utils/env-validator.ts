@@ -11,20 +11,20 @@ export function validateEnvironment(): EnvValidationResult {
   const errors: string[] = [];
   const warnings: string[] = [];
 
-  const daemonPort = import.meta.env.VITE_DAEMON_PORT?.trim();
-  if (daemonPort) {
-    const parsed = Number(daemonPort);
+  const gatewayPort = import.meta.env.VITE_GATEWAY_PORT?.trim();
+  if (gatewayPort) {
+    const parsed = Number(gatewayPort);
     if (!Number.isInteger(parsed) || parsed < 1024 || parsed > 65_535) {
       errors.push(
-        `VITE_DAEMON_PORT must be a valid port between 1024 and 65535. Received: "${daemonPort}"`,
+        `VITE_GATEWAY_PORT must be a valid port between 1024 and 65535. Received: "${gatewayPort}"`,
       );
     }
   }
 
-  const daemonUrl = import.meta.env.VITE_DAEMON_URL?.trim();
-  if (daemonUrl && !/^https?:\/\//i.test(daemonUrl)) {
+  const gatewayUrl = import.meta.env.VITE_GATEWAY_URL?.trim();
+  if (gatewayUrl && !/^https?:\/\//i.test(gatewayUrl)) {
     errors.push(
-      `VITE_DAEMON_URL must be a valid HTTP/HTTPS URL. Received: "${daemonUrl}"`,
+      `VITE_GATEWAY_URL must be a valid HTTP/HTTPS URL. Received: "${gatewayUrl}"`,
     );
   }
 

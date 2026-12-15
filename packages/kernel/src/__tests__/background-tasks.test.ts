@@ -8,7 +8,7 @@ import { KERNEL_INJECTION_KEY } from '../tokens';
 
 const {
   clearProcessesMock,
-  daemonStatusRef,
+  gatewayStatusRef,
   killAllSessionsMock,
   listProcessesMock,
   metricsMock,
@@ -16,7 +16,7 @@ const {
   subscribeMock,
 } = vi.hoisted(() => ({
   clearProcessesMock: vi.fn(),
-  daemonStatusRef: {
+  gatewayStatusRef: {
     value: 'unreachable' as 'checking' | 'healthy' | 'unreachable',
   },
   killAllSessionsMock: vi.fn(),
@@ -26,20 +26,20 @@ const {
   subscribeMock: vi.fn(() => vi.fn()),
 }));
 const statusRef = ref<'checking' | 'healthy' | 'unreachable'>(
-  daemonStatusRef.value,
+  gatewayStatusRef.value,
 );
 
-vi.mock('../daemon-events', () => ({
-  subscribeDaemonEvents: subscribeMock,
+vi.mock('../gateway-events', () => ({
+  subscribeGatewayEvents: subscribeMock,
 }));
 
 vi.mock('../heartbeat', () => ({
-  getDaemonStatus: () => statusRef.value,
+  getGatewayStatus: () => statusRef.value,
   isNetworkUnreachableError: () => false,
 }));
 
 vi.mock('@operon/sdk', () => ({
-  createDaemonEndpointFetch: () => vi.fn(),
+  createGatewayEndpointFetch: () => vi.fn(),
   createOperonClient: () => ({
     browsers: { killAllSessions: killAllSessionsMock },
     system: {
@@ -51,7 +51,7 @@ vi.mock('@operon/sdk', () => ({
   }),
 }));
 
-describe('useBackgroundTasks daemon recovery', () => {
+describe('useBackgroundTasks gateway recovery', () => {
   beforeEach(() => {
     statusRef.value = 'unreachable';
     vi.clearAllMocks();
@@ -61,7 +61,7 @@ describe('useBackgroundTasks daemon recovery', () => {
     document.body.innerHTML = '';
   });
 
-  it('connects SSE and refreshes automatically when daemon transitions from unreachable to healthy', async () => {
+  it('connects SSE and refreshes automatically when gateway transitions from unreachable to healthy', async () => {
     const host = document.createElement('div');
     document.body.append(host);
 
@@ -76,8 +76,8 @@ describe('useBackgroundTasks daemon recovery', () => {
     const app = createApp(Comp);
     app.provide(KERNEL_INJECTION_KEY, {
       api: {
-        daemonPort: 9876,
-        localDaemonFetch: vi.fn(),
+        gatewayPort: 9876,
+        localGatewayFetch: vi.fn(),
       },
       auth: {
         accessToken: null,
@@ -140,8 +140,8 @@ describe('useBackgroundTasks daemon recovery', () => {
     const app = createApp(Comp);
     app.provide(KERNEL_INJECTION_KEY, {
       api: {
-        daemonPort: 9877,
-        localDaemonFetch: vi.fn(),
+        gatewayPort: 9877,
+        localGatewayFetch: vi.fn(),
       },
       auth: {
         accessToken: null,

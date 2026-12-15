@@ -1,6 +1,6 @@
 export * from './background-tasks';
 export * from './client';
-export * from './daemon-events';
+export * from './gateway-events';
 export * from './errors';
 export * from './heartbeat';
 export * from './mock';

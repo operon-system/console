@@ -8,7 +8,7 @@ import type {
 
 import { computed, ref } from 'vue';
 
-import { createKernelDaemonClient, useKernel } from '@operon/kernel';
+import { createKernelGatewayClient, useKernel } from '@operon/kernel';
 
 import { defineStore } from 'pinia';
 
@@ -22,11 +22,11 @@ function tryUseKernel() {
 
 export const useAccessTokensStore = defineStore('access-tokens:tokens', () => {
   const kernel = tryUseKernel();
-  const daemonApi: KernelApiContext | null =
-    kernel?.api && typeof kernel.api.localDaemonFetch === 'function'
+  const gatewayApi: KernelApiContext | null =
+    kernel?.api && typeof kernel.api.localGatewayFetch === 'function'
       ? kernel.api
       : null;
-  const api = daemonApi ? createKernelDaemonClient(daemonApi) : null;
+  const api = gatewayApi ? createKernelGatewayClient(gatewayApi) : null;
 
   const items = ref<AccessTokenRecord[]>([]);
   const loading = ref(false);
@@ -53,7 +53,7 @@ export const useAccessTokensStore = defineStore('access-tokens:tokens', () => {
   async function fetchAll(): Promise<void> {
     if (!api) {
       items.value = [];
-      errorMessage.value = 'Daemon client unavailable';
+      errorMessage.value = 'Gateway client unavailable';
       return;
     }
 
@@ -75,7 +75,7 @@ export const useAccessTokensStore = defineStore('access-tokens:tokens', () => {
     payload: CreateAccessTokenRequest,
   ): Promise<CreateAccessTokenResponse> {
     if (!api) {
-      throw new Error('Daemon client unavailable');
+      throw new Error('Gateway client unavailable');
     }
     const trimmedName = payload.name.trim();
     if (!trimmedName) {
@@ -91,7 +91,7 @@ export const useAccessTokensStore = defineStore('access-tokens:tokens', () => {
 
   async function revokeToken(id: string): Promise<AccessTokenRecord> {
     if (!api) {
-      throw new Error('Daemon client unavailable');
+      throw new Error('Gateway client unavailable');
     }
     const updated = await api.accessTokens.revoke(id);
     await fetchAll();
@@ -100,7 +100,7 @@ export const useAccessTokensStore = defineStore('access-tokens:tokens', () => {
 
   async function deleteToken(id: string): Promise<DeleteAccessTokenResponse> {
     if (!api) {
-      throw new Error('Daemon client unavailable');
+      throw new Error('Gateway client unavailable');
     }
     const removed = await api.accessTokens.remove(id);
     await fetchAll();

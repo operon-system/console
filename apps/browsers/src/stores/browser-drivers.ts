@@ -2,7 +2,7 @@ import type { DriverCapabilitySchema } from '../api/browsers';
 
 import { computed, ref } from 'vue';
 
-import { createKernelDaemonClient, useKernel } from '@operon/kernel';
+import { createKernelGatewayClient, useKernel } from '@operon/kernel';
 
 import { useMutation, useQuery } from '@tanstack/vue-query';
 import { defineStore } from 'pinia';
@@ -24,7 +24,7 @@ const DRIVERS_QUERY_KEY = ['browser-drivers'] as const;
 
 export const useBrowserDriversStore = defineStore('browsers:drivers', () => {
   const kernel = useKernel();
-  const api = createKernelDaemonClient(kernel.api).browsers.drivers;
+  const api = createKernelGatewayClient(kernel.api).browsers.drivers;
   const eventsStore = useBrowserEventsStore();
   const queryClient = getBrowsersQueryClient();
 
@@ -211,7 +211,7 @@ export const useBrowserDriversStore = defineStore('browsers:drivers', () => {
     }
   }
 
-  eventsStore.onDaemonEvent((data) => {
+  eventsStore.onGatewayEvent((data) => {
     if (data?.type === 'driver_download_progress' && data?.version) {
       const version = String(data.version);
       const prevStage = driverProgress.value[version]?.stage;

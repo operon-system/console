@@ -13,7 +13,7 @@ const OPS_HELP_MARKDOWN = [
   '### Operon Command Copilot',
   'I can inspect and run your **Local Execution Plane** (`127.0.0.1:8765`) and **Local Workspaces** directly inside this thread:',
   '',
-  '- `/daemon` — Check daemon health, version, CPU/RAM & active runners',
+  '- `/gateway` — Check gateway health, version, CPU/RAM & active runners',
   '- `/browsers` — List anti-detect browser profiles & launch sessions',
   '- `/tasks` — Inspect SQLite task assignments',
   '- `/probe socks5://127.0.0.1:1080` — Verify proxy exit IP & latency',
@@ -48,15 +48,15 @@ const TOOL_SUMMARY_FORMATTERS: Record<string, ToolSummaryFormatter> = {
       'You can inspect live logs or trigger suites from the Actions module.',
     ].join('\n');
   },
-  inspect_daemon_health(parsed) {
+  inspect_gateway_health(parsed) {
     if (!parsed.reachable) {
       return [
-        `### Local Daemon Unreachable (\`:${parsed.port ?? 8765}\`)`,
+        `### Local Gateway Unreachable (\`:${parsed.port ?? 8765}\`)`,
         parsed.error ? `Error: \`${String(parsed.error)}\`` : '',
         '',
-        'Start your local Operon daemon to unlock browser isolation, tasks, and proxy probing:',
+        'Start your local Operon gateway to unlock browser isolation, tasks, and proxy probing:',
         '',
-        '```bash\nopn daemon start\n```',
+        '```bash\nopn gateway start\n```',
       ]
         .filter(Boolean)
         .join('\n');
@@ -70,7 +70,7 @@ const TOOL_SUMMARY_FORMATTERS: Record<string, ToolSummaryFormatter> = {
       ? (metrics.memoryTotal / 1024 ** 3).toFixed(1)
       : '—';
     return [
-      `### Local Daemon Healthy (\`:${parsed.port ?? 8765}\`)`,
+      `### Local Gateway Healthy (\`:${parsed.port ?? 8765}\`)`,
       `- **Version**: \`${parsed.health?.version ?? 'unknown'}\``,
       `- **Active Runners**: \`${metrics.activeRunners ?? 0}\``,
       `- **CPU Usage**: \`${typeof metrics.cpuUsage === 'number' ? `${metrics.cpuUsage.toFixed(1)}%` : '—'}\``,
@@ -83,7 +83,7 @@ const TOOL_SUMMARY_FORMATTERS: Record<string, ToolSummaryFormatter> = {
   list_browser_profiles(parsed) {
     const profiles = Array.isArray(parsed.profiles) ? parsed.profiles : [];
     if (profiles.length === 0) {
-      return 'No browser profiles found on local daemon. Use `/browsers` or open **Browser Profiles** to create one.';
+      return 'No browser profiles found on local gateway. Use `/browsers` or open **Browser Profiles** to create one.';
     }
     const rows = profiles
       .slice(0, 8)
@@ -184,8 +184,8 @@ const OPS_INTENT_RULES: readonly OpsIntentRule[] = [
         ? {
             args: {},
             reasoning:
-              'Delegating multi-plane diagnostic check to Diagnostics Subagent, then probing local daemon metrics on port 8765.',
-            toolName: 'inspect_daemon_health',
+              'Delegating multi-plane diagnostic check to Diagnostics Subagent, then probing local gateway metrics on port 8765.',
+            toolName: 'inspect_gateway_health',
             withSubagent: true,
           }
         : null,
@@ -210,7 +210,7 @@ const OPS_INTENT_RULES: readonly OpsIntentRule[] = [
       return proxy
         ? {
             args: { proxy },
-            reasoning: `Routing proxy connectivity check through local daemon for "${proxy}".`,
+            reasoning: `Routing proxy connectivity check through local gateway for "${proxy}".`,
             toolName: 'probe_proxy',
           }
         : null;
@@ -218,13 +218,13 @@ const OPS_INTENT_RULES: readonly OpsIntentRule[] = [
   },
   {
     match: (normalized) =>
-      normalized.startsWith('/daemon') ||
-      /daemon|health|trang\s+thai|metrics|cpu|8765/.test(normalized)
+      normalized.startsWith('/gateway') ||
+      /gateway|health|trang\s+thai|metrics|cpu|8765/.test(normalized)
         ? {
             args: {},
             reasoning:
-              'Checking local daemon health (/api/v1/health) and host metrics (/api/v1/system/metrics) on loopback :8765.',
-            toolName: 'inspect_daemon_health',
+              'Checking local gateway health (/api/v1/health) and host metrics (/api/v1/system/metrics) on loopback :8765.',
+            toolName: 'inspect_gateway_health',
           }
         : null,
   },
@@ -235,7 +235,7 @@ const OPS_INTENT_RULES: readonly OpsIntentRule[] = [
         ? {
             args: {},
             reasoning:
-              'Querying managed anti-detect browser profiles from local daemon (/api/v1/browsers).',
+              'Querying managed anti-detect browser profiles from local gateway (/api/v1/browsers).',
             toolName: 'list_browser_profiles',
           }
         : null,

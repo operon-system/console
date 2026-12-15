@@ -15,7 +15,7 @@ import {
   SchemaSheet,
   useOperonVxeTable,
 } from '@operon/common-ui';
-import { useDaemonHeartbeat, useKernel } from '@operon/kernel';
+import { useGatewayHeartbeat, useKernel } from '@operon/kernel';
 
 import { Badge, Spinner } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
@@ -54,7 +54,7 @@ const kernel = useKernel();
 const browsersStore = useBrowsersStore();
 const driversStore = useBrowserDriversStore();
 const eventsStore = useBrowserEventsStore();
-const daemon = useDaemonHeartbeat({ intervalMs: 5000 });
+const gateway = useGatewayHeartbeat({ intervalMs: 5000 });
 
 const busyVersion = ref<null | string>(null);
 const inspectedVersion = ref<null | string>(null);
@@ -312,7 +312,7 @@ onBeforeUnmount(() => {
 });
 
 watch(
-  () => daemon.isHealthy.value,
+  () => gateway.isHealthy.value,
   (healthy, wasHealthy) => {
     if (healthy && wasHealthy === false) {
       eventsStore.subscribeEvents();

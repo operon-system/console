@@ -58,7 +58,7 @@ const sides = computed(() => [
 ]);
 
 /**
- * Screen-reader announcement for items flagged `live` (e.g. daemon health).
+ * Screen-reader announcement for items flagged `live` (e.g. gateway health).
  * Kept out of the buttons so the accessible name stays stable.
  */
 const liveAnnouncement = computed(() =>

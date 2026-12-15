@@ -72,7 +72,7 @@ vi.mock('../preferences/blocks/draggable-list.vue', () => ({
 
 const WIDGET_KEY_TO_FIELD: Record<string, keyof WidgetPreferences> = {
   breadcrumb: 'breadcrumbButtonPosition',
-  daemonStatus: 'daemonStatusButtonPosition',
+  gatewayStatus: 'gatewayStatusButtonPosition',
   fullscreen: 'fullscreenButtonPosition',
   globalSearch: 'globalSearchButtonPosition',
   languageToggle: 'languageToggleButtonPosition',

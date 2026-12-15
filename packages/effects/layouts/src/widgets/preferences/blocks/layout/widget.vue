@@ -43,7 +43,7 @@ const sidebarAndHeaderOnlyKeys = new Set([
   'workspaceSelector',
 ]);
 
-const headerOnlyKeys = new Set(['breadcrumb', 'daemonStatus', 'userDropdown']);
+const headerOnlyKeys = new Set(['breadcrumb', 'gatewayStatus', 'userDropdown']);
 
 const sidebarHeaderOnlyPositionItems = computed((): SelectOption[] => [
   { label: $t('preferences.widget.sidebarHeader'), value: 'sidebar-header' },
@@ -52,7 +52,7 @@ const sidebarHeaderOnlyPositionItems = computed((): SelectOption[] => [
 
 const labelMap: Record<string, string> = {
   breadcrumb: 'preferences.widget.breadcrumb',
-  daemonStatus: 'preferences.widget.daemonStatus',
+  gatewayStatus: 'preferences.widget.gatewayStatus',
   fullscreen: 'preferences.widget.fullscreen',
   globalSearch: 'preferences.widget.globalSearch',
   languageToggle: 'preferences.widget.languageToggle',
@@ -71,7 +71,7 @@ const labelMap: Record<string, string> = {
 
 const WIDGET_POSITION_FIELD_MAP = {
   breadcrumb: 'breadcrumbButtonPosition',
-  daemonStatus: 'daemonStatusButtonPosition',
+  gatewayStatus: 'gatewayStatusButtonPosition',
   fullscreen: 'fullscreenButtonPosition',
   globalSearch: 'globalSearchButtonPosition',
   languageToggle: 'languageToggleButtonPosition',

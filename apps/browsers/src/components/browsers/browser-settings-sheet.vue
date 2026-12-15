@@ -5,7 +5,7 @@ import type { BrowsersSettings, RunnerIdentityResponse } from '@operon/sdk';
 import { computed, ref, watch } from 'vue';
 
 import { SchemaSheet, useAsyncAction } from '@operon/common-ui';
-import { createKernelDaemonClient, useKernel } from '@operon/kernel';
+import { createKernelGatewayClient, useKernel } from '@operon/kernel';
 
 import {
   Alert,
@@ -32,7 +32,7 @@ const emit = defineEmits<{
 const open = defineModel<boolean>('open', { default: false });
 
 const kernel = useKernel();
-const client = computed(() => createKernelDaemonClient(kernel.api));
+const client = computed(() => createKernelGatewayClient(kernel.api));
 const { execute: executeLoad, isLoading: loading } = useAsyncAction();
 
 const loadedSettings = ref<BrowsersSettings | null>(null);

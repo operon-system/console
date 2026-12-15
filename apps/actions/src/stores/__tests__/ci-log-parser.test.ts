@@ -25,8 +25,8 @@ vi.mock('@operon/kernel', async (importOriginal) => {
     ...actual,
     useKernel: () => ({
       api: {
-        daemonPort: 8765,
-        localDaemonFetch: mockFetch,
+        gatewayPort: 8765,
+        localGatewayFetch: mockFetch,
       },
       events: {
         navigate: vi.fn(),
@@ -215,7 +215,7 @@ describe('ci-log-parser & store', () => {
     store.disposeStream();
   });
 
-  it('reconciles interrupted log files to stopped when daemon reports no active suites', () => {
+  it('reconciles interrupted log files to stopped when gateway reports no active suites', () => {
     const runs = parseCiLogsResponse({
       logsDir: 'C:/repo/.logs',
       cache: {},

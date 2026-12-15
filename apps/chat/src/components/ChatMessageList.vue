@@ -39,7 +39,7 @@ const emit = defineEmits<{
   launchBrowser: [profileId: string];
   reload: [];
   restoreCheckpoint: [id: string];
-  retryDaemon: [];
+  retryGateway: [];
 }>();
 
 const { scrollToEnd } = useMessageScroller();
@@ -145,7 +145,7 @@ watch(
             @launch-browser="emit('launchBrowser', $event)"
             @reload="emit('reload')"
             @restore-checkpoint="emit('restoreCheckpoint', $event)"
-            @retry-daemon="emit('retryDaemon')"
+            @retry-gateway="emit('retryGateway')"
           />
         </MessageScrollerItem>
 

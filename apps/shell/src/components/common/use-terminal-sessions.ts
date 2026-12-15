@@ -10,10 +10,10 @@ import {
   watch,
 } from 'vue';
 
-import { useDaemonHeartbeat, useKernel } from '@operon/kernel';
+import { useGatewayHeartbeat, useKernel } from '@operon/kernel';
 import { usePreferences } from '@operon/preferences';
 
-import { getDaemonToken } from '#/kernel/daemon-token';
+import { getGatewayToken } from '#/kernel/gateway-token';
 import { $t } from '#/locales';
 
 export interface TerminalSessionState {
@@ -31,11 +31,11 @@ export interface TerminalSessionState {
 
 /**
  * Manages multi-tab xterm.js terminal instances, WebSocket auth/stream frames,
- * ResizeObserver fitting, and daemon reconnect handling for PanelTerminalTab.
+ * ResizeObserver fitting, and gateway reconnect handling for PanelTerminalTab.
  */
 export function useTerminalSessions() {
   const kernel = useKernel();
-  const daemon = useDaemonHeartbeat({ autoStart: false });
+  const gateway = useGatewayHeartbeat({ autoStart: false });
   const { isDark } = usePreferences();
 
   const sessions = ref<TerminalSessionState[]>([]);
@@ -196,7 +196,7 @@ export function useTerminalSessions() {
       return;
     }
 
-    const port = kernel.api.daemonPort || 8765;
+    const port = kernel.api.gatewayPort || 8765;
     const cols = session.term?.cols ?? 80;
     const rows = session.term?.rows ?? 24;
     const socket = new WebSocket(
@@ -206,7 +206,7 @@ export function useTerminalSessions() {
 
     socket.addEventListener('open', async () => {
       if (session.socket !== socket) return;
-      const token = await getDaemonToken().catch(() => undefined);
+      const token = await getGatewayToken().catch(() => undefined);
       if (session.socket !== socket) return;
       sendFrame(session, {
         cols: session.term?.cols ?? 80,
@@ -342,7 +342,7 @@ export function useTerminalSessions() {
   });
 
   watch(
-    () => daemon.isHealthy.value,
+    () => gateway.isHealthy.value,
     (healthy, wasHealthy) => {
       if (
         healthy &&

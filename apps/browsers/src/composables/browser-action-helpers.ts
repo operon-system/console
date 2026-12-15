@@ -92,7 +92,7 @@ export function readScreenWorkArea() {
 
 export function assertValidStealthReport(report: StealthAuditResult): void {
   if (typeof report?.score !== 'number' || !Array.isArray(report?.checks)) {
-    throw new TypeError($t('browsers.stealth_audit_stale_daemon'));
+    throw new TypeError($t('browsers.stealth_audit_stale_gateway'));
   }
 }
 

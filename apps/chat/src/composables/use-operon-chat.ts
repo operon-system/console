@@ -15,9 +15,9 @@ import type {
 import { computed, getCurrentInstance, ref, shallowRef, watch } from 'vue';
 
 import {
-  createKernelDaemonClient,
+  createKernelGatewayClient,
   createMockKernel,
-  useDaemonHeartbeat,
+  useGatewayHeartbeat,
   useKernel,
 } from '@operon/kernel';
 
@@ -48,7 +48,7 @@ function createThreadSummary(title = 'New Session'): ChatThreadSummary {
 }
 
 function createSqliteChatPersistence(
-  client: ReturnType<typeof createKernelDaemonClient>,
+  client: ReturnType<typeof createKernelGatewayClient>,
   getThreadTitle: (threadId: string) => string | undefined,
 ): ChatClientPersistence {
   return {
@@ -60,7 +60,7 @@ function createSqliteChatPersistence(
           return state;
         }
       } catch {
-        // Offline daemon / unmocked unit test falls back to fresh empty thread.
+        // Offline gateway / unmocked unit test falls back to fresh empty thread.
       }
       return null;
     },
@@ -90,7 +90,7 @@ export function useChatWorkspaceState(
   injectedKernel?: ReturnType<typeof createMockKernel>,
 ) {
   const kernel = resolveSafeKernel(injectedKernel);
-  const chatClient = createKernelDaemonClient(kernel.api).chat;
+  const chatClient = createKernelGatewayClient(kernel.api).chat;
 
   const initialThread = createThreadSummary();
   const threads = shallowRef<ChatThreadSummary[]>([initialThread]);
@@ -99,7 +99,7 @@ export function useChatWorkspaceState(
 
   const defaultModel = CHAT_MODELS[0] ?? {
     contextWindow: 128_000,
-    description: 'Built-in daemon & workspace operations engine',
+    description: 'Built-in gateway & workspace operations engine',
     id: 'operon-ops-v1',
     model: 'operon-ops-v1',
     name: 'Operon Ops Copilot',
@@ -155,7 +155,7 @@ export function useChatWorkspaceState(
         >;
       }
     } catch {
-      // Daemon offline / standalone unit tests keep in-memory session cleanly.
+      // Gateway offline / standalone unit tests keep in-memory session cleanly.
     }
   }
 
@@ -340,8 +340,8 @@ export function useOperonSession(params: {
   threadTitle?: string;
 }) {
   const kernel = useKernel();
-  const client = createKernelDaemonClient(kernel.api);
-  const daemon = useDaemonHeartbeat({ intervalMs: 5000 });
+  const client = createKernelGatewayClient(kernel.api);
+  const gateway = useGatewayHeartbeat({ intervalMs: 5000 });
   const tools = createOperonClientTools(kernel);
   const drafts = shallowRef<AttachmentDraft[]>([]);
 
@@ -410,7 +410,7 @@ export function useOperonSession(params: {
   return {
     addAttachment,
     chat,
-    daemon,
+    gateway,
     drafts,
     kernel,
     removeAttachment,

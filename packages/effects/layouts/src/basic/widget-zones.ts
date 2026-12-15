@@ -116,9 +116,9 @@ const WIDGET_REGISTRY: Record<string, WidgetDefinition> = {
     slotName: 'workspace-selector',
     visibleWhen: () => true,
   },
-  daemonStatus: {
-    position: (p) => p.widget.daemonStatusButtonPosition,
-    slotName: 'daemon-status',
+  gatewayStatus: {
+    position: (p) => p.widget.gatewayStatusButtonPosition,
+    slotName: 'gateway-status',
     visibleWhen: () => true,
   },
 };

@@ -1,22 +1,22 @@
 import { expect, test } from '@playwright/test';
 
-import { mockDaemon } from '../fixtures/daemon-mock';
+import { mockGateway } from '../fixtures/gateway-mock';
 
-test.describe('Shell navigation & daemon gate', () => {
-  test('redirects first-time visitor to /welcome when local daemon is unreachable', async ({
+test.describe('Shell navigation & gateway gate', () => {
+  test('redirects first-time visitor to /welcome when local gateway is unreachable', async ({
     page,
   }) => {
-    await mockDaemon(page, { mode: 'unreachable' });
+    await mockGateway(page, { mode: 'unreachable' });
 
     await page.goto('/browsers/index');
 
     await expect(page).toHaveURL(/\/welcome/);
   });
 
-  test('boots into local operator mode when daemon is healthy and navigates core views', async ({
+  test('boots into local operator mode when gateway is healthy and navigates core views', async ({
     page,
   }) => {
-    await mockDaemon(page, { mode: 'reachable' });
+    await mockGateway(page, { mode: 'reachable' });
 
     await page.goto('/chat');
     await expect(page).not.toHaveURL(/\/auth\/login/);

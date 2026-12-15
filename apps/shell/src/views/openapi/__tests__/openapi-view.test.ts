@@ -38,16 +38,16 @@ vi.mock('@scalar/api-reference', () => ({
 vi.mock('@scalar/api-reference/style.css', () => ({}));
 
 vi.mock('@operon/kernel', () => ({
-  useDaemonHeartbeat: () => ({ isHealthy: mockIsHealthy }),
-  useKernel: () => ({ api: { daemonPort: 8765 } }),
+  useGatewayHeartbeat: () => ({ isHealthy: mockIsHealthy }),
+  useKernel: () => ({ api: { gatewayPort: 8765 } }),
 }));
 
 vi.mock('@operon/preferences', () => ({
   usePreferences: () => ({ isDark: ref(mockIsDark.value) }),
 }));
 
-vi.mock('#/kernel/daemon-token', () => ({
-  getDaemonToken: vi.fn(async () => 'test-daemon-token'),
+vi.mock('#/kernel/gateway-token', () => ({
+  getGatewayToken: vi.fn(async () => 'test-gateway-token'),
 }));
 
 vi.mock('#/locales', () => ({
@@ -109,8 +109,8 @@ describe('openApi route and scalar view', () => {
     expect(openApiRoutes[0]?.meta?.icon).toBe('lucide:braces');
   });
 
-  it('prefers live daemon spec and injects bearer token for loopback requests', async () => {
-    const liveSpec = { info: { title: 'Live Daemon API' }, openapi: '3.1.0' };
+  it('prefers live gateway spec and injects bearer token for loopback requests', async () => {
+    const liveSpec = { info: { title: 'Live Gateway API' }, openapi: '3.1.0' };
     const fetchMock = vi.fn(async (input: string) => {
       expect(input).toBe('http://127.0.0.1:8765/api-docs/openapi.json');
       return Response.json(liveSpec, { status: 200 });
@@ -140,7 +140,7 @@ describe('openApi route and scalar view', () => {
     const localReq = new Request('http://127.0.0.1:8765/api/v1/health');
     await onRequestBuilt({ request: localReq });
     expect(localReq.headers.get('Authorization')).toBe(
-      'Bearer test-daemon-token',
+      'Bearer test-gateway-token',
     );
 
     const externalReq = new Request('https://example.com/public');
@@ -150,7 +150,7 @@ describe('openApi route and scalar view', () => {
     mounted.unmount();
   });
 
-  it('falls back to bundled /openapi.json when daemon is unreachable', async () => {
+  it('falls back to bundled /openapi.json when gateway is unreachable', async () => {
     const fallbackSpec = { info: { title: 'Bundled API' }, openapi: '3.1.0' };
     const fetchMock = vi.fn(async (input: string) => {
       if (input.startsWith('http://127.0.0.1:8765')) {

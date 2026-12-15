@@ -23,7 +23,7 @@ import {
   useAsyncAction,
   useOperonVxeTable,
 } from '@operon/common-ui';
-import { useDaemonHeartbeat } from '@operon/kernel';
+import { useGatewayHeartbeat } from '@operon/kernel';
 
 import {
   Alert,
@@ -72,7 +72,7 @@ import {
 defineOptions({ name: 'ActionsRunsView' });
 
 const router = useRouter();
-const daemon = useDaemonHeartbeat({ autoStart: false });
+const gateway = useGatewayHeartbeat({ autoStart: false });
 const store = useCiLogsStore();
 store.retainStream();
 const { execute: executeAction } = useAsyncAction();
@@ -96,7 +96,7 @@ function handleRunCellDblclick(
 }
 
 watch(
-  () => daemon.isHealthy.value,
+  () => gateway.isHealthy.value,
   (healthy, wasHealthy) => {
     if (healthy && wasHealthy === false) {
       void store.fetchLogs(true, false);
@@ -141,7 +141,7 @@ const selectedWorkflowRunnable = computed(() => {
 
 const canRunSelected = computed(
   () =>
-    daemon.isHealthy.value &&
+    gateway.isHealthy.value &&
     store.runnerAvailable &&
     !store.isRunning &&
     !store.startingRun &&
@@ -149,7 +149,7 @@ const canRunSelected = computed(
 );
 
 const runDisabledReason = computed(() => {
-  if (!daemon.isHealthy.value) return $t('actions.daemon_unreachable');
+  if (!gateway.isHealthy.value) return $t('actions.gateway_unreachable');
   if (!store.runnerAvailable) return $t('actions.runner_unavailable');
   if (!selectedWorkflowRunnable.value) return $t('actions.ci_only_badge');
   if (store.isRunning || store.startingRun) {
@@ -717,7 +717,7 @@ onBeforeUnmount(() => {
     <WorkflowSchemaDialog
       v-model:open="schemaOpen"
       :workflow="selectedWorkflow"
-      :can-run="daemon.isHealthy.value && store.runnerAvailable"
+      :can-run="gateway.isHealthy.value && store.runnerAvailable"
       :disabled="store.isRunning || store.startingRun"
       @run-job="
         ({ jobId, workflowId }) =>

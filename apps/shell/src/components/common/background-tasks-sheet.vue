@@ -5,7 +5,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { EmptyState, useAsyncAction } from '@operon/common-ui';
-import { useBackgroundTasks, useDaemonHeartbeat } from '@operon/kernel';
+import { useBackgroundTasks, useGatewayHeartbeat } from '@operon/kernel';
 
 import {
   Badge,
@@ -40,7 +40,7 @@ import { $t } from '#/locales';
 defineOptions({ name: 'BackgroundTasksSheet' });
 
 const router = useRouter();
-const daemon = useDaemonHeartbeat({ autoStart: false });
+const gateway = useGatewayHeartbeat({ autoStart: false });
 const tasks = useBackgroundTasks({ autoStart: false });
 const { executeAction } = useAsyncAction();
 
@@ -179,7 +179,7 @@ async function handleKillBrowsers() {
       </SheetHeader>
 
       <div class="flex flex-1 flex-col gap-4 overflow-y-auto px-5 py-4">
-        <!-- Daemon & Background Services -->
+        <!-- Gateway & Background Services -->
         <div class="flex flex-col gap-2">
           <h3
             class="text-xs font-medium tracking-wide text-muted-foreground uppercase"
@@ -193,25 +193,25 @@ async function handleKillBrowsers() {
                 <div class="flex items-center gap-2">
                   <Server class="size-4 shrink-0 text-primary" />
                   <span class="text-sm font-medium">
-                    {{ $t('page.backgroundTasks.daemonService') }}
+                    {{ $t('page.backgroundTasks.gatewayService') }}
                   </span>
                   <Badge
-                    v-if="daemon.health.value?.version"
+                    v-if="gateway.health.value?.version"
                     variant="outline"
                     class="font-mono"
                   >
-                    v{{ daemon.health.value.version }}
+                    v{{ gateway.health.value.version }}
                   </Badge>
                 </div>
                 <Badge
                   :variant="
-                    daemon.status.value === 'healthy' ? 'default' : 'secondary'
+                    gateway.status.value === 'healthy' ? 'default' : 'secondary'
                   "
                 >
                   {{
-                    daemon.status.value === 'healthy'
-                      ? $t('page.overview.daemonHealthy')
-                      : $t('page.overview.daemonUnreachable')
+                    gateway.status.value === 'healthy'
+                      ? $t('page.overview.gatewayHealthy')
+                      : $t('page.overview.gatewayUnreachable')
                   }}
                 </Badge>
               </div>

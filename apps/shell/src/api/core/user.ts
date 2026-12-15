@@ -1,9 +1,9 @@
 import type { UserInfo } from '@operon/types';
 
 import { DEFAULT_HOME_PATH } from '@operon/constants';
-import { createKernelDaemonClient } from '@operon/kernel';
+import { createKernelGatewayClient } from '@operon/kernel';
 
-import { localDaemonFetch } from '#/kernel/local-daemon-fetch';
+import { localGatewayFetch } from '#/kernel/local-gateway-fetch';
 
 export interface UpdateUserProfileInput {
   avatar_url?: string;
@@ -12,15 +12,15 @@ export interface UpdateUserProfileInput {
 }
 
 function createSilentProfileClient() {
-  return createKernelDaemonClient({
-    daemonPort: 8765,
-    localDaemonFetch: (endpoint, options) =>
-      localDaemonFetch(endpoint, { ...options, silent: true }),
+  return createKernelGatewayClient({
+    gatewayPort: 8765,
+    localGatewayFetch: (endpoint, options) =>
+      localGatewayFetch(endpoint, { ...options, silent: true }),
   }).system.profile;
 }
 
 /**
- * Get current local operator info from SQLite (operon.sqlite via local daemon).
+ * Get current local operator info from SQLite (operon.sqlite via local gateway).
  */
 export async function getCurrentUser(): Promise<UserInfo> {
   let stored: UpdateUserProfileInput = {};
@@ -32,7 +32,7 @@ export async function getCurrentUser(): Promise<UserInfo> {
       introduction: profile.introduction,
     };
   } catch {
-    // Graceful default before daemon startup completes.
+    // Graceful default before gateway startup completes.
   }
 
   return {

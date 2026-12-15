@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useCiLogsStore } from '../ci-logs';
 
-const mockLocalDaemonFetch = vi.fn();
+const mockLocalGatewayFetch = vi.fn();
 const mockAttachRun = vi.fn(async () => {});
 const mockDisconnect = vi.fn();
 const mockPushNotification = vi.fn();
@@ -20,8 +20,8 @@ vi.mock('@operon/kernel', async (importOriginal) => {
     ...actual,
     useKernel: () => ({
       api: {
-        daemonPort: 8765,
-        localDaemonFetch: mockLocalDaemonFetch,
+        gatewayPort: 8765,
+        localGatewayFetch: mockLocalGatewayFetch,
       },
       events: {
         navigate: vi.fn(),
@@ -63,7 +63,7 @@ describe('useCiLogsStore reactive workflow run creation', () => {
 
   it('shows a running workflow record immediately before history.json is flushed on disk', async () => {
     let historyReady = false;
-    mockLocalDaemonFetch.mockImplementation(
+    mockLocalGatewayFetch.mockImplementation(
       async (endpoint: string, init?: RequestInit) => {
         if (endpoint.startsWith('/api/v1/system/ci-logs')) {
           return {
@@ -128,7 +128,7 @@ describe('useCiLogsStore reactive workflow run creation', () => {
     expect(store.runRecords[0]?.runId).toBe('run-live-1');
     expect(store.runRecords[0]?.jobsCount).toBe(4);
 
-    mockLocalDaemonFetch.mockRejectedValueOnce(new Error('Runner busy (409)'));
+    mockLocalGatewayFetch.mockRejectedValueOnce(new Error('Runner busy (409)'));
     await expect(store.runWorkflow({ suite: 'all' })).rejects.toThrow(
       'Runner busy (409)',
     );

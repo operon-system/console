@@ -43,7 +43,7 @@ Creating a lean, greenfield **`@operon-core/vscode-layout`** package (`packages/
   - `console/apps/shell/src/router/routes/core.ts:8,26,49`: imports `BasicLayout` **directly from `'#/layouts/basic.vue'`** instead of `'#/layouts'`, and defines standalone routes (`Welcome`, `FallbackNotFound`) that do not wrap `BasicLayout`.
   - `console/apps/shell/src/router/access.ts:14,25-28`: maps `layoutMap = { BasicLayout, IFrameView }` imported from `'#/layouts'`.
   - `console/apps/shell/src/layouts/widgets/window-controls.vue:46-50`: uses `isTauriEnvironment()`, `minimizeWindow()`, `toggleMaximizeWindow()`, `closeWindow()` from `#/adapter/desktop`.
-  - `console/apps/shell/src/components/common/daemon-status-pill.vue:14-15`: uses `useDaemonHeartbeat({ autoStart: false })` and `useBackgroundTasks()` from `@operon/kernel`.
+  - `console/apps/shell/src/components/common/gateway-status-pill.vue:14-15`: uses `useGatewayHeartbeat({ autoStart: false })` and `useBackgroundTasks()` from `@operon/kernel`.
 - **DOM ID contracts required by existing modals, drawers, and scroll helpers** (`packages/@core/base/shared/src/constants/globals.ts:13-15`):
   - `ELEMENT_ID_MAIN_CONTENT = '__operon_main_content'` (portal target for `@operon-core/popup-ui` `Modal` & `Drawer` `appendToMain`).
   - `ELEMENT_ID_LAYOUT_SCROLL = '__operon_layout_scroll'` (target for scroll lock and `BackTop`).
@@ -278,14 +278,14 @@ Keep `apps/shell/src/layouts/basic.vue`, `packages/@core/ui-kit/layout-ui`, and 
    - Lightweight `h-7` trigger built with `@operon-core/shadcn-ui` `<DropdownMenu>` + `<Button variant="ghost" size="icon-xs">` + `<Avatar><AvatarImage /><AvatarFallback>...</AvatarFallback></Avatar>` + `<DropdownMenuContent>` with `<DropdownMenuGroup>` items (Profile, Docs, GitHub, Log Out), ensuring zero height overflow inside `h-9` TitleBar.
 6. `apps/shell/src/layouts/vscode/use-shell-status-items.ts`:
    - Registers live StatusBar items via `useStatusBarItem`:
-     - Left: `daemon-status` (from `useDaemonHeartbeat` — reactive icon, tone, tooltip, click triggers reconnect or opens `BackgroundTasksSheet`) and `background-tasks` count when `> 0`.
+     - Left: `gateway-status` (from `useGatewayHeartbeat` — reactive icon, tone, tooltip, click triggers reconnect or opens `BackgroundTasksSheet`) and `background-tasks` count when `> 0`.
      - Right: `active-workspace` indicator & `app-version`.
    - Unit test in `apps/shell/src/layouts/vscode/__tests__/shell-status-items.test.ts`.
 7. `apps/shell/src/layouts/vscode/vscode-workbench-layout.vue`:
    - Composes `WorkbenchShell`, `TitleBarPart`, `SidebarPart`, `EditorAreaPart`, `StatusBarPart` from `@operon-core/vscode-layout`:
      - Top (`TitleBarPart`): `OperonLogo` (`@operon-core/shadcn-ui`), `titlebar-menubar.vue`, `command-center.vue`, `ToggleSidebar` `<Button variant="ghost" size="icon-xs">`, `Notification` (imported read-only from `@operon/layouts` with `<template #trigger><Button variant="ghost" size="icon-xs">...</Button></template>`), `workbench-user-menu.vue`, and `WindowControls` (`#/layouts/widgets/window-controls.vue`) when `isDesktop`.
      - Left Sidebar (`SidebarPart`): reuses `@operon-core/menu-ui`'s `<Menu>` driven by `useAccessStore().accessMenus` (preserving hierarchical routes, `lucide:*` icons, active highlighting, and collapsed tooltips without rewriting recursive menu code).
-     - Main & Extras (`EditorAreaPart` + `#extra`): `<RouterView />`, `<ShellToolDialogs />`, `<BackgroundTasksSheet />`, `<DaemonAuthDialog />`, `LockScreen` (`@operon/layouts`), `<OperonBackTop />` (`@operon-core/shadcn-ui`).
+     - Main & Extras (`EditorAreaPart` + `#extra`): `<RouterView />`, `<ShellToolDialogs />`, `<BackgroundTasksSheet />`, `<GatewayAuthDialog />`, `LockScreen` (`@operon/layouts`), `<OperonBackTop />` (`@operon-core/shadcn-ui`).
 8. Routing & Shell Switch:
    - `apps/shell/src/layouts/index.ts`: keep exported name `BasicLayout`:
      ```ts

@@ -42,8 +42,8 @@ vi.mock('@operon/preferences', () => ({
   usePreferences: () => ({ isDark: ref(true) }),
 }));
 
-vi.mock('#/kernel/daemon-token', () => ({
-  getDaemonToken: vi.fn().mockResolvedValue('tok-test'),
+vi.mock('#/kernel/gateway-token', () => ({
+  getGatewayToken: vi.fn().mockResolvedValue('tok-test'),
 }));
 
 vi.mock('#/locales', () => ({
@@ -56,7 +56,7 @@ vi.mock('vue-router', () => ({
 }));
 
 vi.mock('@operon/kernel', () => ({
-  subscribeDaemonEvents: () => () => {},
+  subscribeGatewayEvents: () => () => {},
   useBackgroundTasks: () => ({
     activeRunners: ref(0),
     clearFinished: vi.fn(),
@@ -71,7 +71,7 @@ vi.mock('@operon/kernel', () => ({
     runningCount: ref(0),
     totalActiveCount: ref(0),
   }),
-  useDaemonHeartbeat: () => ({
+  useGatewayHeartbeat: () => ({
     checkNow: mockCheckNow,
     error: ref('Failed to fetch'),
     health: ref(null),
@@ -83,7 +83,7 @@ vi.mock('@operon/kernel', () => ({
     status: ref<'checking' | 'healthy' | 'unreachable'>('unreachable'),
   }),
   useKernel: () => ({
-    api: { daemonPort: 8765 },
+    api: { gatewayPort: 8765 },
   }),
 }));
 
@@ -135,7 +135,7 @@ describe('workbenchPanel', () => {
       host.querySelector('[data-testid="panel-terminal-tab"]'),
     ).not.toBeNull();
 
-    // Switch to services tab -> renders Services tab with daemon offline detail cleanly
+    // Switch to services tab -> renders Services tab with gateway offline detail cleanly
     captured.setActivePanelTab('services');
     await nextTick();
     const servicesTab = host.querySelector(
@@ -143,7 +143,7 @@ describe('workbenchPanel', () => {
     );
     expect(servicesTab).not.toBeNull();
     expect(servicesTab?.textContent).toContain('127.0.0.1:8765');
-    expect(servicesTab?.textContent).toContain('opn daemon start');
+    expect(servicesTab?.textContent).toContain('opn gateway start');
 
     // Switch to tasks tab -> triggers refresh cleanly
     captured.setActivePanelTab('tasks');

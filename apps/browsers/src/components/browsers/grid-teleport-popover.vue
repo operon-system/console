@@ -8,7 +8,7 @@ import type {
 import { computed } from 'vue';
 
 import { GridTeleportPopover } from '@operon/grid-view';
-import { createKernelDaemonClient, useKernel } from '@operon/kernel';
+import { createKernelGatewayClient, useKernel } from '@operon/kernel';
 
 import { pushBrowserNotification } from '../../composables/batch-runner';
 import { $t } from '../../locales';
@@ -21,7 +21,7 @@ defineProps<{
 }>();
 
 const kernel = useKernel();
-const kernelClient = computed(() => createKernelDaemonClient(kernel.api));
+const kernelClient = computed(() => createKernelGatewayClient(kernel.api));
 
 const gridClient: GridViewClient = {
   getMonitors: async () => {

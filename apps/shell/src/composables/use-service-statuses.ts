@@ -1,10 +1,10 @@
 import type { ComputedRef } from 'vue';
 
-import type { DaemonStatus } from '@operon/kernel';
+import type { GatewayStatus } from '@operon/kernel';
 
 import { computed } from 'vue';
 
-import { useBackgroundTasks, useDaemonHeartbeat } from '@operon/kernel';
+import { useBackgroundTasks, useGatewayHeartbeat } from '@operon/kernel';
 
 import { $t } from '#/locales';
 
@@ -19,7 +19,7 @@ export interface RuntimeServiceStatus {
   name: string;
   onCheck?: () => Promise<unknown> | unknown;
   retryCount?: number;
-  status: DaemonStatus;
+  status: GatewayStatus;
   version?: null | string;
 }
 
@@ -27,7 +27,7 @@ export interface ServiceStatusSummary {
   checkAll: () => Promise<void>;
   healthyCount: ComputedRef<number>;
   isCheckingAny: ComputedRef<boolean>;
-  overallStatus: ComputedRef<DaemonStatus>;
+  overallStatus: ComputedRef<GatewayStatus>;
   services: ComputedRef<RuntimeServiceStatus[]>;
   totalCount: ComputedRef<number>;
 }
@@ -36,12 +36,12 @@ export interface ServiceStatusSummary {
  * Aggregates connection and health details for callable runtime services.
  */
 export function useServiceStatuses(): ServiceStatusSummary {
-  const daemon = useDaemonHeartbeat({ autoStart: false });
+  const gateway = useGatewayHeartbeat({ autoStart: false });
   const tasks = useBackgroundTasks({ autoStart: false });
 
   const services = computed<RuntimeServiceStatus[]>(() => {
-    const port = daemon.port ?? 8765;
-    const status = daemon.status.value;
+    const port = gateway.port ?? 8765;
+    const status = gateway.status.value;
     const metrics = tasks.metrics?.value;
     let detail: string | undefined;
 
@@ -65,18 +65,18 @@ export function useServiceStatuses(): ServiceStatusSummary {
 
     return [
       {
-        checkedAt: daemon.lastCheckedAt?.value ?? null,
-        commandHint: status === 'unreachable' ? 'opn daemon start' : undefined,
+        checkedAt: gateway.lastCheckedAt?.value ?? null,
+        commandHint: status === 'unreachable' ? 'opn gateway start' : undefined,
         detail,
         endpoint: `127.0.0.1:${port}`,
-        error: daemon.error?.value ?? null,
-        id: 'local-daemon',
-        isChecking: daemon.isProbing?.value ?? status === 'checking',
-        name: $t('page.backgroundTasks.daemonName'),
-        onCheck: () => daemon.checkNow(true),
-        retryCount: daemon.retryCount?.value ?? 0,
+        error: gateway.error?.value ?? null,
+        id: 'local-gateway',
+        isChecking: gateway.isProbing?.value ?? status === 'checking',
+        name: $t('page.backgroundTasks.gatewayName'),
+        onCheck: () => gateway.checkNow(true),
+        retryCount: gateway.retryCount?.value ?? 0,
         status,
-        version: daemon.health?.value?.version ?? null,
+        version: gateway.health?.value?.version ?? null,
       },
     ];
   });
@@ -88,7 +88,7 @@ export function useServiceStatuses(): ServiceStatusSummary {
   const isCheckingAny = computed(() =>
     services.value.some((svc) => svc.isChecking || svc.status === 'checking'),
   );
-  const overallStatus = computed<DaemonStatus>(() => {
+  const overallStatus = computed<GatewayStatus>(() => {
     if (services.value.some((svc) => svc.status === 'unreachable')) {
       return 'unreachable';
     }

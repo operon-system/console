@@ -1,6 +1,6 @@
-export const DEFAULT_DAEMON_URL = 'http://127.0.0.1:8765';
+export const DEFAULT_GATEWAY_URL = 'http://127.0.0.1:8765';
 
-export type DaemonEndpointInvoker = (
+export type GatewayEndpointInvoker = (
   endpoint: string,
   options?: RequestInit,
 ) => Promise<unknown>;
@@ -30,11 +30,11 @@ export class OperonApiError extends Error {
 }
 
 /**
- * Adapts a host `(endpoint, options?) => Promise<unknown>` invoker (such as `KernelApiContext.localDaemonFetch`)
+ * Adapts a host `(endpoint, options?) => Promise<unknown>` invoker (such as `KernelApiContext.localGatewayFetch`)
  * to standard `fetch` so micro-apps share `createOperonClient` without losing test mocks.
  */
-export function createDaemonEndpointFetch(
-  invoke: DaemonEndpointInvoker,
+export function createGatewayEndpointFetch(
+  invoke: GatewayEndpointInvoker,
 ): typeof globalThis.fetch {
   return (async (input: RequestInfo | URL, init?: RequestInit) => {
     init?.signal?.throwIfAborted?.();
@@ -153,7 +153,7 @@ export function createSdkRequest(options: OperonClientOptions = {}): {
   baseUrl: string;
   request: OperonRequestFn;
 } {
-  const baseUrl = (options.baseUrl || DEFAULT_DAEMON_URL).replace(/\/+$/, '');
+  const baseUrl = (options.baseUrl || DEFAULT_GATEWAY_URL).replace(/\/+$/, '');
   const fetchFn = options.fetch ?? globalThis.fetch;
   const timeoutMs = options.timeoutMs ?? 5000;
 

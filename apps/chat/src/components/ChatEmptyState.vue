@@ -36,8 +36,8 @@ const emit = defineEmits<{
 const quickPrompts = computed(() => [
   {
     icon: Activity,
-    label: $t('chat.quickDaemon'),
-    prompt: '/daemon',
+    label: $t('chat.quickGateway'),
+    prompt: '/gateway',
   },
   {
     icon: Zap,

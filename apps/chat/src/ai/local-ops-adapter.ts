@@ -168,7 +168,7 @@ export function createOperonOpsConnection(): ConnectConnectionAdapter {
     if (intent.withSubagent) {
       const subId = uid('subagent');
       yield {
-        description: 'Inspecting Daemon, Browser Pool, and CI Telemetry',
+        description: 'Inspecting Gateway, Browser Pool, and CI Telemetry',
         name: 'Diagnostics Subagent',
         parentMessageId: assistantMsgId,
         subagentRunId: subId,

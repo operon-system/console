@@ -173,12 +173,12 @@ class PreferenceManager {
         const logoIndex = order.indexOf('logo');
         order.splice(logoIndex === -1 ? 0 : logoIndex + 1, 0, 'sidebarToggle');
       }
-      if (!order.includes('daemonStatus')) {
+      if (!order.includes('gatewayStatus')) {
         const notifIndex = order.indexOf('notification');
         order.splice(
           notifIndex === -1 ? order.length : notifIndex,
           0,
-          'daemonStatus',
+          'gatewayStatus',
         );
       }
       if (!order.includes('userDropdown')) order.push('userDropdown');

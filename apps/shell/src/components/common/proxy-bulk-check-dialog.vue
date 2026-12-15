@@ -7,8 +7,8 @@ import { computed, ref, watch } from 'vue';
 
 import { OperonVxeGrid } from '@operon/common-ui';
 import {
-  createKernelDaemonClient,
-  useDaemonHeartbeat,
+  createKernelGatewayClient,
+  useGatewayHeartbeat,
   useKernel,
 } from '@operon/kernel';
 
@@ -47,7 +47,7 @@ defineOptions({ name: 'ProxyBulkCheckDialog' });
 const open = defineModel<boolean>('open', { default: false });
 
 const kernel = useKernel();
-const daemon = useDaemonHeartbeat({ intervalMs: 5000 });
+const gateway = useGatewayHeartbeat({ intervalMs: 5000 });
 
 const rawInput = ref('');
 const defaultProtocol = ref<ProxyProtocol>('http');
@@ -144,8 +144,8 @@ watch(open, (isOpen) => {
 });
 
 async function handleCheck() {
-  if (!daemon.isHealthy.value) {
-    toast.error($t('page.tools.proxyCheck.daemonUnreachable'));
+  if (!gateway.isHealthy.value) {
+    toast.error($t('page.tools.proxyCheck.gatewayUnreachable'));
     return;
   }
   const entries = parseProxyLines(rawInput.value, defaultProtocol.value);
@@ -160,7 +160,7 @@ async function handleCheck() {
   checking.value = true;
   filter.value = 'all';
 
-  const client = createKernelDaemonClient(kernel.api);
+  const client = createKernelGatewayClient(kernel.api);
 
   try {
     await runBulkProxyCheck(
@@ -415,7 +415,7 @@ async function copyText(text: string) {
           <Button
             v-else
             size="sm"
-            :disabled="!daemon.isHealthy.value || !rawInput.trim()"
+            :disabled="!gateway.isHealthy.value || !rawInput.trim()"
             @click="handleCheck"
           >
             <Play data-icon="inline-start" />

@@ -33,7 +33,7 @@ vi.mock('#/router/routes', () => ({
 
 vi.mock('#/utils/welcome', () => ({
   buildWelcomeLocation: vi.fn(() => '/welcome'),
-  markDaemonSeen: vi.fn(),
+  markGatewaySeen: vi.fn(),
   saveWelcomeRedirect: vi.fn(),
   shouldRedirectUnreachableVisitor: vi.fn(() => false),
 }));

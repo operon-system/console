@@ -3,7 +3,7 @@ import type { Workspace, WorkspaceStatus } from '#/api/core/workspace';
 import { computed, ref } from 'vue';
 
 import { WORKSPACE_STATUS } from '@operon/constants';
-import { KernelApiError, subscribeDaemonEvents } from '@operon/kernel';
+import { KernelApiError, subscribeGatewayEvents } from '@operon/kernel';
 
 import { defineStore } from 'pinia';
 
@@ -38,7 +38,7 @@ export function normalizeSlug(raw: string): string {
 
 function formatWorkspaceError(error: unknown, fallback: string): Error {
   if (error instanceof KernelApiError && error.status === 0) {
-    return new Error($t('page.workspace.daemon_required'));
+    return new Error($t('page.workspace.gateway_required'));
   }
   if (error instanceof Error) {
     return error;
@@ -52,7 +52,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   const isLoading = ref<boolean>(false);
   const isUnreachableFallback = ref<boolean>(false);
 
-  let stopDaemonSse: (() => void) | null = null;
+  let stopGatewaySse: (() => void) | null = null;
   let switchSeq = 0;
 
   const activeWorkspace = computed<null | Workspace>(() => {
@@ -110,8 +110,8 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       isLoading.value = true;
       const prevActiveId = activeWorkspaceId.value;
       const syncFn = readOptionalApiFn<
-        typeof workspaceApi.syncWorkspacesWithDaemon
-      >('syncWorkspacesWithDaemon');
+        typeof workspaceApi.syncWorkspacesWithGateway
+      >('syncWorkspacesWithGateway');
       if (syncFn) {
         const synced = await syncFn();
         workspaces.value = Array.isArray(synced.items) ? synced.items : [];
@@ -191,7 +191,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     }
   }
 
-  async function applyDaemonWorkspaceSwitch(id: string) {
+  async function applyGatewayWorkspaceSwitch(id: string) {
     if (!id) return;
     if (!workspaces.value.some((w) => w.id === id)) {
       await fetchWorkspaces(true);
@@ -201,15 +201,15 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     }
   }
 
-  function bindDaemonSync(daemonPort = 8765) {
-    if (stopDaemonSse || typeof fetch === 'undefined') return;
-    stopDaemonSse = subscribeDaemonEvents(daemonPort, {
+  function bindGatewaySync(gatewayPort = 8765) {
+    if (stopGatewaySse || typeof fetch === 'undefined') return;
+    stopGatewaySse = subscribeGatewayEvents(gatewayPort, {
       onEvent: (event) => {
         if (
           event.type === 'workspace_switched' &&
           typeof event.workspaceId === 'string'
         ) {
-          void applyDaemonWorkspaceSwitch(event.workspaceId);
+          void applyGatewayWorkspaceSwitch(event.workspaceId);
         } else if (event.type === 'workspace_changed') {
           void fetchWorkspaces(true);
         }
@@ -220,10 +220,10 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     });
   }
 
-  function unbindDaemonSync() {
-    if (stopDaemonSse) {
-      stopDaemonSse();
-      stopDaemonSse = null;
+  function unbindGatewaySync() {
+    if (stopGatewaySse) {
+      stopGatewaySse();
+      stopGatewaySse = null;
     }
   }
 
@@ -344,7 +344,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     const next = workspaces.value.filter((t) => t.id !== id);
     workspaces.value = next;
 
-    const nextActiveFromDaemon =
+    const nextActiveFromGateway =
       deletedResponse &&
       typeof deletedResponse === 'object' &&
       'activeWorkspaceId' in deletedResponse
@@ -353,7 +353,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
 
     if (activeWorkspaceId.value === id) {
       const fallback =
-        next.find((t) => t.id === nextActiveFromDaemon) ||
+        next.find((t) => t.id === nextActiveFromGateway) ||
         next.find((t) => t.status === WORKSPACE_STATUS.ACTIVE) ||
         next[0];
       if (fallback) {
@@ -363,7 +363,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   }
 
   function $reset() {
-    unbindDaemonSync();
+    unbindGatewaySync();
     workspaces.value = [];
     activeWorkspaceId.value = '';
     isUnreachableFallback.value = false;
@@ -375,15 +375,15 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     $reset,
     activeWorkspace,
     activeWorkspaceId,
-    applyDaemonWorkspaceSwitch,
-    bindDaemonSync,
+    applyGatewayWorkspaceSwitch,
+    bindGatewaySync,
     createWorkspace,
     deleteWorkspace,
     fetchWorkspaces,
     isLoading,
     isUnreachableFallback,
     setWorkspace,
-    unbindDaemonSync,
+    unbindGatewaySync,
     updateWorkspace,
     workspaces,
   };

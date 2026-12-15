@@ -88,7 +88,7 @@
   "toast_unpinned": "Đã bỏ ghim {id}",
   "toast_favorite_failed": "Không thể cập nhật mục yêu thích",
   "toast_quick_updated": "Đã cập nhật {id}",
-  "toast_sync_failed": "Không thể đồng bộ tác vụ từ daemon",
+  "toast_sync_failed": "Không thể đồng bộ tác vụ từ gateway",
   "delete_confirm_title": "Xóa các tác vụ đã chọn?",
   "delete_confirm_single": "Thao tác này xóa vĩnh viễn tác vụ {id}.",
   "delete_confirm_bulk": "Thao tác này xóa vĩnh viễn {count} tác vụ đã chọn.",

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 
 import {
-  createDaemonEndpointFetch,
+  createGatewayEndpointFetch,
   createOperonClient,
   OperonApiError,
   subscribeOperonEvents,
@@ -44,7 +44,7 @@ describe('@operon/sdk client & SSE', () => {
     expect(uncovered).toEqual([]);
   });
 
-  it('calls typed daemon endpoints, injects bearer token, and handles empty 204 bodies', async () => {
+  it('calls typed gateway endpoints, injects bearer token, and handles empty 204 bodies', async () => {
     const fetchMock = vi
       .fn()
       .mockImplementation(async (url: string, init?: RequestInit) => {
@@ -231,7 +231,7 @@ describe('@operon/sdk client & SSE', () => {
     );
   });
 
-  it('adapts kernel localDaemonFetch into standard fetch, forwarding AbortSignal without double JSON serialization', async () => {
+  it('adapts kernel localGatewayFetch into standard fetch, forwarding AbortSignal without double JSON serialization', async () => {
     const parseSpy = vi.spyOn(JSON, 'parse');
     const driversPayload = { activeVersion: '148', releases: [] };
     const invoker = vi.fn(async (endpoint: string) => {
@@ -242,7 +242,7 @@ describe('@operon/sdk client & SSE', () => {
     });
 
     const client = createOperonClient({
-      fetch: createDaemonEndpointFetch(invoker),
+      fetch: createGatewayEndpointFetch(invoker),
     });
 
     const drivers = await client.browsers.drivers.list();
@@ -270,7 +270,7 @@ describe('@operon/sdk client & SSE', () => {
     const abortController = new AbortController();
     const pendingInvoker = vi.fn(() => new Promise<never>(() => {}));
     const abortClient = createOperonClient({
-      fetch: createDaemonEndpointFetch(pendingInvoker),
+      fetch: createGatewayEndpointFetch(pendingInvoker),
     });
     const healthPromise = abortClient.health(abortController.signal);
     abortController.abort();

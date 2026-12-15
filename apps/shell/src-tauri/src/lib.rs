@@ -133,8 +133,8 @@ async fn append_log(level: String, message: String) -> Result<(), String> {
 }
 
 #[tauri::command]
-async fn get_daemon_token() -> Result<Option<String>, String> {
-    if let Ok(explicit) = std::env::var("OPERON_DAEMON_TOKEN") {
+async fn get_gateway_token() -> Result<Option<String>, String> {
+    if let Ok(explicit) = std::env::var("OPERON_GATEWAY_TOKEN") {
         let trimmed = explicit.trim();
         if !trimmed.is_empty() {
             return Ok(Some(trimmed.to_string()));
@@ -150,7 +150,7 @@ async fn get_daemon_token() -> Result<Option<String>, String> {
                 .unwrap_or_else(|_| ".".to_string());
             std::path::PathBuf::from(home).join(".operon")
         });
-    let token_path = base.join("daemon").join("daemon.token");
+    let token_path = base.join("gateway").join("gateway.token");
     match std::fs::read_to_string(&token_path) {
         Ok(raw) => {
             let trimmed = raw.trim();
@@ -188,7 +188,7 @@ pub fn run() {
     #[cfg(debug_assertions)]
     let builder = builder.invoke_handler(tauri::generate_handler![
         get_app_environment,
-        get_daemon_token,
+        get_gateway_token,
         show_main_window,
         toggle_devtools,
         open_devtools,
@@ -199,7 +199,7 @@ pub fn run() {
     #[cfg(not(debug_assertions))]
     let builder = builder.invoke_handler(tauri::generate_handler![
         get_app_environment,
-        get_daemon_token,
+        get_gateway_token,
         show_main_window,
         get_log_path,
         append_log

@@ -43,7 +43,7 @@ export interface MockTaskRecord {
   workspaceId: string;
 }
 
-export interface DaemonMockOptions {
+export interface GatewayMockOptions {
   initialBrowsers?: MockBrowserProfile[];
   initialTasks?: MockTaskRecord[];
   mode?: 'reachable' | 'unreachable';
@@ -93,10 +93,10 @@ export const DEFAULT_MOCK_TASK: MockTaskRecord = {
 };
 
 /**
- * Intercepts loopback daemon calls (`127.0.0.1:8765`) for fast, deterministic E2E tests
+ * Intercepts loopback gateway calls (`127.0.0.1:8765`) for fast, deterministic E2E tests
  * without touching the developer's local SQLite database.
  */
-export async function mockDaemon(page: Page, options: DaemonMockOptions = {}) {
+export async function mockGateway(page: Page, options: GatewayMockOptions = {}) {
   const mode = options.mode ?? 'reachable';
   const browsers: MockBrowserProfile[] = structuredClone(
     options.initialBrowsers ?? [DEFAULT_MOCK_BROWSER],
@@ -125,7 +125,7 @@ export async function mockDaemon(page: Page, options: DaemonMockOptions = {}) {
       });
 
     if (pathname === '/api/v1/health') {
-      return json({ service: 'daemon', status: 'ok', version: '1.2.4' });
+      return json({ service: 'gateway', status: 'ok', version: '1.2.4' });
     }
 
     if (pathname === '/api/v1/events') {

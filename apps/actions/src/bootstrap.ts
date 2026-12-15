@@ -40,7 +40,7 @@ export async function bootstrap(namespace = 'operon-actions-dev') {
   const mockKernel = createMockKernel({
     api: {
       ...fallbackKernel.api,
-      localDaemonFetch: async <T = unknown>(
+      localGatewayFetch: async <T = unknown>(
         endpoint: string,
         options?: RequestInit,
       ) => {
@@ -64,7 +64,7 @@ export async function bootstrap(namespace = 'operon-actions-dev') {
           }
           return payload as T;
         }
-        return fallbackKernel.api.localDaemonFetch<T>(endpoint, options);
+        return fallbackKernel.api.localGatewayFetch<T>(endpoint, options);
       },
     },
   });

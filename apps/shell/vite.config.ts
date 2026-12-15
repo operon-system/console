@@ -7,13 +7,13 @@ import { defineConfig } from '@operon/vite-config';
 
 import { loadEnv } from 'vite';
 
-function readDevDaemonToken(): null | string {
-  const explicit = process.env.OPERON_DAEMON_TOKEN?.trim();
+function readDevGatewayToken(): null | string {
+  const explicit = process.env.OPERON_GATEWAY_TOKEN?.trim();
   if (explicit) return explicit;
 
   const dataDir = process.env.DATA_DIR?.trim();
   const baseDir = dataDir || path.join(os.homedir(), '.operon');
-  const tokenPath = path.join(baseDir, 'daemon', 'daemon.token');
+  const tokenPath = path.join(baseDir, 'gateway', 'gateway.token');
   try {
     const raw = fs.readFileSync(tokenPath, 'utf8').trim();
     return raw || null;
@@ -82,7 +82,7 @@ export default defineConfig(async ({ mode }) => {
         },
         {
           configureServer(server) {
-            server.middlewares.use('/__operon/daemon-token', (req, res) => {
+            server.middlewares.use('/__operon/gateway-token', (req, res) => {
               const addr = req.socket?.remoteAddress || '';
               const isLoopback =
                 addr === '127.0.0.1' ||
@@ -95,10 +95,10 @@ export default defineConfig(async ({ mode }) => {
               }
               res.setHeader('Cache-Control', 'no-store');
               res.setHeader('Content-Type', 'application/json');
-              res.end(JSON.stringify({ token: readDevDaemonToken() }));
+              res.end(JSON.stringify({ token: readDevGatewayToken() }));
             });
           },
-          name: 'operon-daemon-token-bridge',
+          name: 'operon-gateway-token-bridge',
         },
       ],
       resolve: {

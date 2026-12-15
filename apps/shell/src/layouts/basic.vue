@@ -6,7 +6,7 @@ import { useRouter } from 'vue-router';
 
 import { useWatermark } from '@operon/hooks';
 import { BookOpenText, SvgGithubIcon } from '@operon/icons';
-import { useDaemonHeartbeat } from '@operon/kernel';
+import { useGatewayHeartbeat } from '@operon/kernel';
 import {
   BasicLayout,
   LockScreen,
@@ -18,8 +18,8 @@ import { useUserStore } from '@operon/stores';
 import { openWindow } from '@operon/utils';
 
 import BackgroundTasksSheet from '#/components/common/background-tasks-sheet.vue';
-import DaemonAuthDialog from '#/components/common/daemon-auth-dialog.vue';
-import DaemonStatusPill from '#/components/common/daemon-status-pill.vue';
+import GatewayAuthDialog from '#/components/common/gateway-auth-dialog.vue';
+import GatewayStatusPill from '#/components/common/gateway-status-pill.vue';
 import ShellToolDialogs from '#/components/common/shell-tool-dialogs.vue';
 import WorkspaceSelector from '#/components/common/workspace-selector.vue';
 import { $t } from '#/locales';
@@ -30,7 +30,7 @@ const userStore = useUserStore();
 const authStore = useAuthStore();
 const notificationStore = useNotificationStore();
 const workspaceStore = useWorkspaceStore();
-const daemon = useDaemonHeartbeat({ autoStart: false });
+const gateway = useGatewayHeartbeat({ autoStart: false });
 const { destroyWatermark, updateWatermark } = useWatermark();
 const { isDark } = usePreferences();
 
@@ -38,12 +38,12 @@ const notifications = computed(() => notificationStore.items);
 const showDot = computed(() => notificationStore.hasUnread);
 
 onMounted(() => {
-  workspaceStore.bindDaemonSync();
-  void workspaceStore.fetchWorkspaces(daemon.isHealthy.value);
+  workspaceStore.bindGatewaySync();
+  void workspaceStore.fetchWorkspaces(gateway.isHealthy.value);
 });
 
 watch(
-  () => daemon.isHealthy.value,
+  () => gateway.isHealthy.value,
   (healthy) => {
     if (healthy) {
       void workspaceStore.fetchWorkspaces(true);
@@ -52,7 +52,7 @@ watch(
 );
 
 onUnmounted(() => {
-  workspaceStore.unbindDaemonSync();
+  workspaceStore.unbindGatewaySync();
 });
 
 const menus = computed(() => [
@@ -208,8 +208,8 @@ watch(
         @logout="handleLogout"
       />
     </template>
-    <template #daemon-status>
-      <DaemonStatusPill />
+    <template #gateway-status>
+      <GatewayStatusPill />
     </template>
     <template #notification>
       <Notification
@@ -229,7 +229,7 @@ watch(
     <template #extra>
       <ShellToolDialogs />
       <BackgroundTasksSheet />
-      <DaemonAuthDialog />
+      <GatewayAuthDialog />
     </template>
     <template #lock-screen>
       <LockScreen :avatar @to-login="handleLogout" />

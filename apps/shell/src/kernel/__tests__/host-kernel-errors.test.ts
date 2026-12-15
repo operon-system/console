@@ -13,11 +13,11 @@ vi.mock('#/api', () => ({
   getActiveWorkspaceId: vi.fn(() => 'local-default'),
 }));
 
-vi.mock('#/kernel/daemon-token', () => ({
-  clearStoredWebDaemonToken: vi.fn(),
-  getDaemonToken: vi.fn(async () => 'test-token'),
-  refreshDaemonToken: vi.fn(async () => undefined),
-  setDaemonAuthRequired: vi.fn(),
+vi.mock('#/kernel/gateway-token', () => ({
+  clearStoredWebGatewayToken: vi.fn(),
+  getGatewayToken: vi.fn(async () => 'test-token'),
+  refreshGatewayToken: vi.fn(async () => undefined),
+  setGatewayAuthRequired: vi.fn(),
 }));
 
 vi.mock('#/store/notification', () => ({
@@ -37,7 +37,7 @@ vi.mock('@operon/stores', () => ({
   useUserStore: () => ({ userInfo: null }),
 }));
 
-describe('localDaemonFetch explicit error handling & telemetry', () => {
+describe('localGatewayFetch explicit error handling & telemetry', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
     vi.restoreAllMocks();
@@ -52,8 +52,8 @@ describe('localDaemonFetch explicit error handling & telemetry', () => {
       vi.fn().mockResolvedValueOnce(
         Response.json(
           {
-            code: 'DAEMON_UNAUTHORIZED',
-            error: 'Unauthorized: valid local daemon token required',
+            code: 'GATEWAY_UNAUTHORIZED',
+            error: 'Unauthorized: valid local gateway token required',
           },
           { status: 401 },
         ),
@@ -61,13 +61,13 @@ describe('localDaemonFetch explicit error handling & telemetry', () => {
     );
 
     await expect(
-      kernel.api.localDaemonFetch('/api/v1/tasks'),
+      kernel.api.localGatewayFetch('/api/v1/tasks'),
     ).rejects.toMatchObject({
-      code: 'DAEMON_UNAUTHORIZED',
+      code: 'GATEWAY_UNAUTHORIZED',
       endpoint: '/api/v1/tasks',
-      message: 'Unauthorized: valid local daemon token required',
+      message: 'Unauthorized: valid local gateway token required',
       method: 'GET',
-      scope: 'daemon',
+      scope: 'gateway',
       status: 401,
     });
     expect(mockCaptureError).not.toHaveBeenCalled();
@@ -82,7 +82,7 @@ describe('localDaemonFetch explicit error handling & telemetry', () => {
         Response.json(
           {
             code: 'WORKER_CRASH',
-            error: 'Daemon worker panicked',
+            error: 'Gateway worker panicked',
           },
           { status: 503 },
         ),
@@ -90,23 +90,23 @@ describe('localDaemonFetch explicit error handling & telemetry', () => {
     );
 
     await expect(
-      kernel.api.localDaemonFetch('/api/v1/tasks', { method: 'POST' }),
+      kernel.api.localGatewayFetch('/api/v1/tasks', { method: 'POST' }),
     ).rejects.toBeInstanceOf(KernelApiError);
 
     expect(mockCaptureError).toHaveBeenCalledWith(
       expect.objectContaining({
         code: 'WORKER_CRASH',
         endpoint: '/api/v1/tasks',
-        message: 'Daemon worker panicked',
+        message: 'Gateway worker panicked',
         method: 'POST',
-        scope: 'daemon',
+        scope: 'gateway',
         status: 503,
       }),
       {
         code: 'WORKER_CRASH',
         endpoint: '/api/v1/tasks',
         method: 'POST',
-        phase: 'daemon_http',
+        phase: 'gateway_http',
         status: 503,
       },
     );
@@ -120,14 +120,14 @@ describe('localDaemonFetch explicit error handling & telemetry', () => {
       .mockRejectedValueOnce(new TypeError('Failed to fetch'));
     vi.stubGlobal('fetch', fetchMock);
 
-    await expect(kernel.api.localDaemonFetch('/api/v1/tasks')).rejects.toThrow(
+    await expect(kernel.api.localGatewayFetch('/api/v1/tasks')).rejects.toThrow(
       'Failed to fetch',
     );
     expect(mockCaptureError).toHaveBeenCalledTimes(1);
 
     mockCaptureError.mockReset();
     await expect(
-      kernel.api.localDaemonFetch('/api/v1/tasks', { silent: true }),
+      kernel.api.localGatewayFetch('/api/v1/tasks', { silent: true }),
     ).rejects.toThrow('Failed to fetch');
     expect(mockCaptureError).not.toHaveBeenCalled();
   });

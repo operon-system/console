@@ -7,7 +7,7 @@ import {
 
 import { describe, expect, it, vi } from 'vitest';
 
-const daemonStatus = ref<'checking' | 'healthy' | 'unreachable'>('unreachable');
+const gatewayStatus = ref<'checking' | 'healthy' | 'unreachable'>('unreachable');
 const retryCount = ref(6);
 const runningCount = ref(0);
 const totalActiveCount = ref(0);
@@ -33,7 +33,7 @@ vi.mock('@operon/kernel', () => ({
     runningCount,
     totalActiveCount,
   }),
-  useDaemonHeartbeat: () => ({
+  useGatewayHeartbeat: () => ({
     checkNow,
     error: ref(null),
     health: ref(null),
@@ -41,7 +41,7 @@ vi.mock('@operon/kernel', () => ({
     lastCheckedAt: ref(null),
     port: 8765,
     retryCount,
-    status: daemonStatus,
+    status: gatewayStatus,
   }),
 }));
 
@@ -73,7 +73,7 @@ describe('useShellStatusItems', () => {
       useShellStatusItems();
     });
 
-    expect(left.value.map((item) => item.id)).toEqual(['daemon-status']);
+    expect(left.value.map((item) => item.id)).toEqual(['gateway-status']);
     expect(right.value.map((item) => item.id)).toEqual([
       'app-version',
       'active-workspace',
@@ -86,14 +86,14 @@ describe('useShellStatusItems', () => {
     expect(right.value[0]?.text).toBe('v2.1.0');
     expect(right.value[1]?.text).toBe('Local Workspace');
 
-    daemonStatus.value = 'healthy';
+    gatewayStatus.value = 'healthy';
     runningCount.value = 2;
     totalActiveCount.value = 3;
     version.value = '';
     await nextTick();
 
     expect(left.value.map((item) => item.id)).toEqual([
-      'daemon-status',
+      'gateway-status',
       'background-tasks',
     ]);
     expect(left.value[0]?.tone).toBe('success');
@@ -107,7 +107,7 @@ describe('useShellStatusItems', () => {
 
     totalActiveCount.value = 0;
     await nextTick();
-    expect(left.value.map((item) => item.id)).toEqual(['daemon-status']);
+    expect(left.value.map((item) => item.id)).toEqual(['gateway-status']);
 
     scope.stop();
     expect(left.value).toEqual([]);

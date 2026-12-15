@@ -17,7 +17,7 @@ import type {
 import { computed, ref } from 'vue';
 
 import {
-  createKernelDaemonClient,
+  createKernelGatewayClient,
   isNetworkUnreachableError,
   useKernel,
   useProcessStream,
@@ -44,7 +44,7 @@ export const ALL_FILTER_VALUE = '__all__';
 
 export const useCiLogsStore = defineStore('operon:ci-logs', () => {
   const kernel = useKernel();
-  const api = createKernelDaemonClient(kernel.api).system.ciLogs;
+  const api = createKernelGatewayClient(kernel.api).system.ciLogs;
 
   const logsDir = ref<null | string>(null);
   const rawRuns = ref<CiLogRun[]>([]);

@@ -36,7 +36,7 @@
   "runs": "Runs",
   "campaign": "Campaign",
   "campaigns": "Campaigns",
-  "daemon": "Daemon",
+  "gateway": "Gateway",
   "node": "Node",
   "nodes": "Nodes",
   "cluster": "Cluster",

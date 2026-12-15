@@ -26,7 +26,7 @@
   "empty_filter_desc": "Thử từ khóa khác hoặc xóa bộ lọc.",
   "clear_filters": "Xóa bộ lọc",
   "form_title": "Tạo access token",
-  "form_desc": "Tạo Bearer token để gọi API daemon cục bộ.",
+  "form_desc": "Tạo Bearer token để gọi API gateway cục bộ.",
   "field_name": "Tên token",
   "field_name_placeholder": "Local n8n Worker",
   "field_name_hint": "Đặt tên rõ ràng để dễ nhận biết nơi sử dụng token.",

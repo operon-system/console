@@ -3,9 +3,9 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
   buildWelcomeLocation,
   clearWelcomeRedirect,
-  hasDaemonSeen,
+  hasGatewaySeen,
   hasPendingWelcomeRedirect,
-  markDaemonSeen,
+  markGatewaySeen,
   resolveWelcomeRedirect,
   saveWelcomeRedirect,
   setShowWelcomeOnStartup,
@@ -30,7 +30,7 @@ function createMemoryStorage(): Storage {
   };
 }
 
-describe('welcome daemon & redirect helpers', () => {
+describe('welcome gateway & redirect helpers', () => {
   beforeEach(() => {
     Object.defineProperty(window, 'localStorage', {
       configurable: true,
@@ -42,10 +42,10 @@ describe('welcome daemon & redirect helpers', () => {
     });
   });
 
-  it('tracks whether the local Operon daemon was ever seen', () => {
-    expect(hasDaemonSeen()).toBe(false);
-    markDaemonSeen();
-    expect(hasDaemonSeen()).toBe(true);
+  it('tracks whether the local Operon gateway was ever seen', () => {
+    expect(hasGatewaySeen()).toBe(false);
+    markGatewaySeen();
+    expect(hasGatewaySeen()).toBe(true);
   });
 
   it('caches and resolves safe deep-link redirect paths across query & session cache', () => {
@@ -73,10 +73,10 @@ describe('welcome daemon & redirect helpers', () => {
     });
   });
 
-  it('skips welcome redirect for signed-in users or once dismissed/daemon-seen', () => {
+  it('skips welcome redirect for signed-in users or once dismissed/gateway-seen', () => {
     const base = {
       currentPath: '/chat',
-      daemonStatus: 'unreachable',
+      gatewayStatus: 'unreachable',
       isDesktop: false,
       isSignedIn: false,
     };
@@ -96,7 +96,7 @@ describe('welcome daemon & redirect helpers', () => {
     expect(shouldRedirectUnreachableVisitor(base)).toBe(false);
 
     setShowWelcomeOnStartup(true);
-    markDaemonSeen();
+    markGatewaySeen();
     expect(shouldRedirectUnreachableVisitor(base)).toBe(false);
   });
 });

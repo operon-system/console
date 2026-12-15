@@ -19,7 +19,7 @@ vi.mock('@operon/kernel', async (importOriginal) => {
   return {
     ...actual,
     useKernel: () => ({
-      api: { daemonPort: 8765, localDaemonFetch: mockFetch },
+      api: { gatewayPort: 8765, localGatewayFetch: mockFetch },
       events: { navigate: vi.fn(), notify: mockNotify },
       notifications: { push: mockPushNotification },
     }),
@@ -160,8 +160,8 @@ describe('@operon/secrets store and vxe-table view', () => {
     host.remove();
   });
 
-  it('renders error banner when daemon request fails', async () => {
-    mockFetch.mockRejectedValueOnce(new Error('Daemon unreachable'));
+  it('renders error banner when gateway request fails', async () => {
+    mockFetch.mockRejectedValueOnce(new Error('Gateway unreachable'));
     const host = document.createElement('div');
     document.body.append(host);
 
@@ -175,7 +175,7 @@ describe('@operon/secrets store and vxe-table view', () => {
     await new Promise((resolve) => setTimeout(resolve, 20));
     await nextTick();
 
-    expect(host.textContent).toContain('Daemon unreachable');
+    expect(host.textContent).toContain('Gateway unreachable');
 
     app.unmount();
     host.remove();

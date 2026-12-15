@@ -36,7 +36,7 @@ describe('chat layout, bubble variants, and streaming performance', () => {
     };
     const assistantMsg: UIMessage = {
       id: 'a1',
-      parts: [{ content: 'Daemon reachable', type: 'text' }],
+      parts: [{ content: 'Gateway reachable', type: 'text' }],
       role: 'assistant',
     };
 
@@ -129,7 +129,7 @@ describe('chat layout, bubble variants, and streaming performance', () => {
     const state = useChatWorkspaceState();
     const userMsg: UIMessage = {
       id: 'u1',
-      parts: [{ content: 'check daemon', type: 'text' }],
+      parts: [{ content: 'check gateway', type: 'text' }],
       role: 'user',
     };
 
@@ -147,7 +147,7 @@ describe('chat layout, bubble variants, and streaming performance', () => {
       userMsg,
       {
         id: 'a1',
-        parts: [{ content: 'Checking local daemon health...', type: 'text' }],
+        parts: [{ content: 'Checking local gateway health...', type: 'text' }],
         role: 'assistant',
       },
     ]);

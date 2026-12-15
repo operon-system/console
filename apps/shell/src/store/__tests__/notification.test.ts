@@ -68,7 +68,7 @@ describe('useNotificationStore', () => {
     const store = useNotificationStore();
 
     await store.push({
-      body: 'Daemon unreachable',
+      body: 'Gateway unreachable',
       channels: ['in-app', 'native'],
       severity: 'warning',
       title: 'Bridge Warning',
@@ -78,7 +78,7 @@ describe('useNotificationStore', () => {
     expect(toastMock.warning).not.toHaveBeenCalled();
     expect(sendDesktopNotificationMock).toHaveBeenCalledWith(
       expect.objectContaining({
-        body: 'Daemon unreachable',
+        body: 'Gateway unreachable',
         title: 'Bridge Warning',
       }),
     );

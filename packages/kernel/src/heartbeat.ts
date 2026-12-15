@@ -6,19 +6,19 @@ import { createOperonClient } from '@operon/sdk';
 
 import { useKernel } from './tokens';
 
-export type DaemonStatus = 'checking' | 'healthy' | 'unreachable';
+export type GatewayStatus = 'checking' | 'healthy' | 'unreachable';
 
-export type DaemonHealth = HealthResponse;
+export type GatewayHealth = HealthResponse;
 
-export interface DaemonInstallInfo {
+export interface GatewayInstallInfo {
   command: string;
   platform: 'unix' | 'windows';
   releasesUrl: string;
 }
 
-export function getDaemonInstallInfo(
+export function getGatewayInstallInfo(
   repo = 'operon-system/operon',
-): DaemonInstallInfo {
+): GatewayInstallInfo {
   const isWindows =
     typeof navigator !== 'undefined' &&
     navigator.userAgent.toLowerCase().includes('windows');
@@ -32,30 +32,30 @@ export function getDaemonInstallInfo(
   };
 }
 
-export interface DaemonHeartbeatOptions {
+export interface GatewayHeartbeatOptions {
   /** Start polling automatically on mount (default: true) */
   autoStart?: boolean;
   /** Polling interval in milliseconds (default: 5000) */
   intervalMs?: number;
-  /** Override daemon port (defaults to kernel.api.daemonPort or 8765) */
+  /** Override gateway port (defaults to kernel.api.gatewayPort or 8765) */
   port?: number;
   /** Per-request timeout in milliseconds (default: 2000) */
   timeoutMs?: number;
 }
 
-type DaemonMonitor = ReturnType<typeof createDaemonMonitor>;
+type GatewayMonitor = ReturnType<typeof createGatewayMonitor>;
 
-const daemonMonitors = new Map<number, DaemonMonitor>();
+const gatewayMonitors = new Map<number, GatewayMonitor>();
 
-function createDaemonMonitor(
+function createGatewayMonitor(
   port: number,
   initialIntervalMs: number,
   initialTimeoutMs: number,
 ) {
   let intervalMs = initialIntervalMs;
   let timeoutMs = initialTimeoutMs;
-  const status = ref<DaemonStatus>('checking');
-  const health = ref<DaemonHealth | null>(null);
+  const status = ref<GatewayStatus>('checking');
+  const health = ref<GatewayHealth | null>(null);
   const lastCheckedAt = ref<null | number>(null);
   const lastError = ref<null | string>(null);
   const retryCount = ref(0);
@@ -115,7 +115,7 @@ function createDaemonMonitor(
       const data = await sdk.health(controller.signal);
       if (data?.status !== 'ok') {
         throw new Error(
-          `Unexpected daemon status: ${data?.status ?? 'unknown'}`,
+          `Unexpected gateway status: ${data?.status ?? 'unknown'}`,
         );
       }
       health.value = data;
@@ -135,7 +135,7 @@ function createDaemonMonitor(
       health.value = null;
       status.value = 'unreachable';
       lastError.value =
-        error instanceof Error ? error.message : 'Local daemon unreachable';
+        error instanceof Error ? error.message : 'Local gateway unreachable';
       retryCount.value += 1;
       lastCheckedAt.value = Date.now();
       return false;
@@ -200,7 +200,7 @@ function createDaemonMonitor(
     if (subscriberCount === 0) {
       detachWindowListeners();
       stop();
-      daemonMonitors.delete(port);
+      gatewayMonitors.delete(port);
     }
   }
 
@@ -237,30 +237,30 @@ export function isNetworkUnreachableError(err: unknown): boolean {
 }
 
 /**
- * Returns the latest cached status for the device-local Operon daemon monitor on `port`.
+ * Returns the latest cached status for the device-local Operon gateway monitor on `port`.
  */
-export function getDaemonStatus(port = 8765): DaemonStatus {
-  return daemonMonitors.get(port)?.status.value ?? 'checking';
+export function getGatewayStatus(port = 8765): GatewayStatus {
+  return gatewayMonitors.get(port)?.status.value ?? 'checking';
 }
 
 /**
- * Polls the device-local Operon daemon (`GET /api/v1/health`) on loopback
- * to determine whether the daemon is healthy and ready for UI interaction.
- * Shares a singleton monitor per daemon port so multiple UI surfaces stay in sync.
+ * Polls the device-local Operon gateway (`GET /api/v1/health`) on loopback
+ * to determine whether the gateway is healthy and ready for UI interaction.
+ * Shares a singleton monitor per gateway port so multiple UI surfaces stay in sync.
  */
-export function useDaemonHeartbeat(options: DaemonHeartbeatOptions = {}) {
+export function useGatewayHeartbeat(options: GatewayHeartbeatOptions = {}) {
   const kernel = useKernel();
-  const port = options.port ?? kernel.api.daemonPort ?? 8765;
+  const port = options.port ?? kernel.api.gatewayPort ?? 8765;
   const intervalMs = options.intervalMs ?? 5000;
   const timeoutMs = options.timeoutMs ?? 2000;
   const autoStart = options.autoStart ?? true;
 
-  let monitor = daemonMonitors.get(port);
+  let monitor = gatewayMonitors.get(port);
   if (monitor) {
     monitor.configure(options.intervalMs, options.timeoutMs);
   } else {
-    monitor = createDaemonMonitor(port, intervalMs, timeoutMs);
-    daemonMonitors.set(port, monitor);
+    monitor = createGatewayMonitor(port, intervalMs, timeoutMs);
+    gatewayMonitors.set(port, monitor);
   }
 
   if (autoStart) {

@@ -15,7 +15,7 @@ import {
   Page,
   useOperonVxeTable,
 } from '@operon/common-ui';
-import { useDaemonHeartbeat } from '@operon/kernel';
+import { useGatewayHeartbeat } from '@operon/kernel';
 
 import {
   AlertDialog,
@@ -65,7 +65,7 @@ import {
 defineOptions({ name: 'TasksOverviewView' });
 
 const store = useTasksStore();
-const daemon = useDaemonHeartbeat();
+const gateway = useGatewayHeartbeat();
 
 const favoritesOnly = ref(false);
 const visibleTasks = computed(() =>
@@ -101,7 +101,7 @@ const {
 
 onMounted(() => {
   store.subscribeEvents();
-  void store.syncFromDaemon().catch(() => {
+  void store.syncFromGateway().catch(() => {
     // Error captured cleanly in store.syncError banner
   });
 });
@@ -111,10 +111,10 @@ onBeforeUnmount(() => {
 });
 
 watch(
-  [() => daemon.isHealthy.value, () => store.activeWorkspaceId],
+  [() => gateway.isHealthy.value, () => store.activeWorkspaceId],
   ([healthy], [prevHealthy, prevWs]) => {
     if (healthy && (!prevHealthy || store.activeWorkspaceId !== prevWs)) {
-      void store.syncFromDaemon().catch(() => {});
+      void store.syncFromGateway().catch(() => {});
     }
   },
 );

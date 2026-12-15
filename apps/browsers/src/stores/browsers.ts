@@ -19,7 +19,7 @@ import type {
 
 import { computed, ref, watch } from 'vue';
 
-import { createKernelDaemonClient, useKernel } from '@operon/kernel';
+import { createKernelGatewayClient, useKernel } from '@operon/kernel';
 
 import { useMutation, useQuery } from '@tanstack/vue-query';
 import { defineStore } from 'pinia';
@@ -32,7 +32,7 @@ import {
 } from './browser-batch-ops';
 import { useBrowserDriversStore } from './browser-drivers';
 import { useBrowserEventsStore } from './browser-events';
-import { attachBrowserDaemonEventSync } from './browser-sse-sync';
+import { attachBrowserGatewayEventSync } from './browser-sse-sync';
 import { getBrowsersQueryClient } from './query-client';
 
 export type ScopeMode = 'all' | 'workspace';
@@ -42,7 +42,7 @@ export type ScopeMode = 'all' | 'workspace';
  */
 export const useBrowsersStore = defineStore('browsers:profiles', () => {
   const kernel = useKernel();
-  const api = createKernelDaemonClient(kernel.api).browsers;
+  const api = createKernelGatewayClient(kernel.api).browsers;
   const driversStore = useBrowserDriversStore();
   const eventsStore = useBrowserEventsStore();
   const queryClient = getBrowsersQueryClient();
@@ -599,7 +599,7 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
     }, 150);
   }
 
-  const { patchRunningStateFromSse } = attachBrowserDaemonEventSync({
+  const { patchRunningStateFromSse } = attachBrowserGatewayEventSync({
     browsersQueryKey,
     detailTarget,
     eventsStore,

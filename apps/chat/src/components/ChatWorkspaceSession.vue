@@ -108,7 +108,7 @@ function handleApproveInterrupt(approved: boolean) {
           @launch-browser="handleSubmitPrompt(`/start-browser ${$event}`)"
           @reload="session.chat.reload()"
           @restore-checkpoint="handleRestoreCheckpoint"
-          @retry-daemon="handleSubmitPrompt('/daemon')"
+          @retry-gateway="handleSubmitPrompt('/gateway')"
         />
       </MessageScrollerProvider>
     </div>

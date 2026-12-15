@@ -7,7 +7,7 @@ export const LOGIN_PATH = '/auth/login';
 
 /**
  * Default home path for all platforms (Web & Desktop).
- * Operon AI Chat workspace and daemon readiness surface.
+ * Operon AI Chat workspace and gateway readiness surface.
  */
 export const DEFAULT_HOME_PATH = '/chat';
 

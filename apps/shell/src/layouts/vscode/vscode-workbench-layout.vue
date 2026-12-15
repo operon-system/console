@@ -15,7 +15,7 @@ import { RouterView, useRoute, useRouter } from 'vue-router';
 import { ELEMENT_ID_LAYOUT_SCROLL } from '@operon/constants';
 import {
   registerSecondarySidebarHost,
-  useDaemonHeartbeat,
+  useGatewayHeartbeat,
 } from '@operon/kernel';
 import {
   CheckUpdates,
@@ -44,7 +44,7 @@ import { Bell, BellOff } from '@lucide/vue';
 
 import { isTauriEnvironment } from '#/adapter/desktop';
 import BackgroundTasksSheet from '#/components/common/background-tasks-sheet.vue';
-import DaemonAuthDialog from '#/components/common/daemon-auth-dialog.vue';
+import GatewayAuthDialog from '#/components/common/gateway-auth-dialog.vue';
 import ShellToolDialogs from '#/components/common/shell-tool-dialogs.vue';
 import { useAppUpdater } from '#/composables/use-app-updater';
 import WindowControls from '#/layouts/widgets/window-controls.vue';
@@ -78,7 +78,7 @@ const userStore = useUserStore();
 const authStore = useAuthStore();
 const notificationStore = useNotificationStore();
 const workspaceStore = useWorkspaceStore();
-const daemon = useDaemonHeartbeat({ autoStart: false });
+const gateway = useGatewayHeartbeat({ autoStart: false });
 const { isDark, isMobile } = usePreferences();
 const { installUpdate, isUpdating, updateAvailable } = useAppUpdater();
 
@@ -117,12 +117,12 @@ const unregisterSecondarySidebar = registerSecondarySidebarHost({
 });
 
 onMounted(() => {
-  workspaceStore.bindDaemonSync();
-  void workspaceStore.fetchWorkspaces(daemon.isHealthy.value);
+  workspaceStore.bindGatewaySync();
+  void workspaceStore.fetchWorkspaces(gateway.isHealthy.value);
 });
 
 watch(
-  () => daemon.isHealthy.value,
+  () => gateway.isHealthy.value,
   (healthy) => {
     if (healthy) {
       void workspaceStore.fetchWorkspaces(true);
@@ -132,7 +132,7 @@ watch(
 
 onUnmounted(() => {
   unregisterSecondarySidebar();
-  workspaceStore.unbindDaemonSync();
+  workspaceStore.unbindGatewaySync();
 });
 
 useShellStatusItems();
@@ -360,7 +360,7 @@ async function handleInstallUpdate() {
     <template #extra>
       <ShellToolDialogs />
       <BackgroundTasksSheet />
-      <DaemonAuthDialog />
+      <GatewayAuthDialog />
 
       <CheckUpdates
         v-if="preferences.app.enableCheckUpdates"

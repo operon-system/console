@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
 
-import { mockDaemon } from '../fixtures/daemon-mock';
+import { mockGateway } from '../fixtures/gateway-mock';
 
 test.describe('Browser profile CRUD', () => {
   test('creates and deletes a browser profile via UI', async ({ page }) => {
-    await mockDaemon(page, { mode: 'reachable' });
+    await mockGateway(page, { mode: 'reachable' });
 
     await page.goto('/browsers/index');
     await expect(page.getByText('Alpha Browser')).toBeVisible();

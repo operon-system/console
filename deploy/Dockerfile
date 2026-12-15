@@ -20,8 +20,8 @@ COPY scripts ./scripts
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
 # Build shell
-ARG VITE_DAEMON_PORT=8765
-ENV VITE_DAEMON_PORT=$VITE_DAEMON_PORT
+ARG VITE_GATEWAY_PORT=8765
+ENV VITE_GATEWAY_PORT=$VITE_GATEWAY_PORT
 RUN pnpm --filter @operon/shell build
 
 # Production Stage: Nginx Alpine
@@ -40,4 +40,4 @@ EXPOSE 80
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
   CMD wget --quiet --tries=1 --spider http://127.0.0.1:80/ || exit 1
 
-CMD ["nginx", "-g", "daemon off;"]
+CMD ["nginx", "-g", "gateway off;"]

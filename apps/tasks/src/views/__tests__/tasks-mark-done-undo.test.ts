@@ -13,8 +13,8 @@ const seedTasks = hydrateSeedTasks()
   .filter((t) => t.status !== 'done')
   .slice(0, 3);
 
-const { daemonFetchMock } = vi.hoisted(() => ({
-  daemonFetchMock: vi.fn(async (path: string, init?: { body?: string }) => {
+const { gatewayFetchMock } = vi.hoisted(() => ({
+  gatewayFetchMock: vi.fn(async (path: string, init?: { body?: string }) => {
     if (path.includes('/browsers')) return [];
     if (path.includes('/tasks/bulk')) return { count: 1 };
     if (init?.body) {
@@ -36,8 +36,8 @@ vi.mock('@operon/kernel', async (importOriginal) => {
     ...actual,
     useKernel: () => ({
       api: {
-        daemonPort: 8765,
-        localDaemonFetch: daemonFetchMock,
+        gatewayPort: 8765,
+        localGatewayFetch: gatewayFetchMock,
       },
       auth: { roles: ['local_operator'] },
       events: { notify: vi.fn() },
@@ -99,7 +99,7 @@ describe('tasks mark done undo bar', () => {
     (markDoneItem as unknown as HTMLElement).click();
 
     await vi.waitFor(() => {
-      expect(daemonFetchMock.mock.calls.map(([path]) => path)).toContain(
+      expect(gatewayFetchMock.mock.calls.map(([path]) => path)).toContain(
         '/api/v1/tasks/bulk',
       );
     });
@@ -121,7 +121,7 @@ describe('tasks mark done undo bar', () => {
     (undoBtn as unknown as HTMLButtonElement).click();
 
     await vi.waitFor(() => {
-      const patchCall = daemonFetchMock.mock.calls.find(
+      const patchCall = gatewayFetchMock.mock.calls.find(
         ([path, init]) =>
           String(path).endsWith(`/api/v1/tasks/${first.id}`) &&
           Boolean(init?.body),

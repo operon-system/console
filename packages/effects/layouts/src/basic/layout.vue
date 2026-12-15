@@ -309,8 +309,8 @@ const headerSlots = computed(() => {
         <template v-if="$slots['workspace-selector']" #workspace-selector>
           <slot :collapsed="false" name="workspace-selector"></slot>
         </template>
-        <template v-if="$slots['daemon-status']" #daemon-status>
-          <slot name="daemon-status"></slot>
+        <template v-if="$slots['gateway-status']" #gateway-status>
+          <slot name="gateway-status"></slot>
         </template>
         <template #notification>
           <slot name="notification"></slot>

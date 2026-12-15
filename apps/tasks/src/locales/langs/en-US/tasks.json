@@ -88,7 +88,7 @@
   "toast_unpinned": "Unpinned {id}",
   "toast_favorite_failed": "Failed to update favorite",
   "toast_quick_updated": "Updated {id}",
-  "toast_sync_failed": "Failed to sync tasks from daemon",
+  "toast_sync_failed": "Failed to sync tasks from gateway",
   "delete_confirm_title": "Delete selected tasks?",
   "delete_confirm_single": "This action permanently deletes task {id}.",
   "delete_confirm_bulk": "This action permanently deletes {count} selected tasks.",

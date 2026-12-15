@@ -9,8 +9,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { hydrateSeedTasks } from '../../stores/tasks';
 import TasksOverviewView from '../index.vue';
 
-const { daemonFetchMock } = vi.hoisted(() => ({
-  daemonFetchMock: vi.fn(async (path: string) => {
+const { gatewayFetchMock } = vi.hoisted(() => ({
+  gatewayFetchMock: vi.fn(async (path: string) => {
     if (path.includes('/browsers')) return [];
     if (path.includes('/batch/delete')) return { count: 1 };
     return hydrateSeedTasks().slice(0, 3);
@@ -23,8 +23,8 @@ vi.mock('@operon/kernel', async (importOriginal) => {
     ...actual,
     useKernel: () => ({
       api: {
-        daemonPort: 8765,
-        localDaemonFetch: daemonFetchMock,
+        gatewayPort: 8765,
+        localGatewayFetch: gatewayFetchMock,
       },
       auth: { roles: ['local_operator'] },
       events: { notify: vi.fn() },
@@ -84,7 +84,7 @@ describe('tasks delete confirmation guard', () => {
     });
     (bulkDeleteItem as unknown as HTMLElement).click();
 
-    const deleteCallsBeforeConfirm = daemonFetchMock.mock.calls.filter(
+    const deleteCallsBeforeConfirm = gatewayFetchMock.mock.calls.filter(
       ([path]) => String(path).includes('/batch/delete'),
     );
     expect(deleteCallsBeforeConfirm).toHaveLength(0);
@@ -103,7 +103,7 @@ describe('tasks delete confirmation guard', () => {
     confirmBtn?.click();
 
     await vi.waitFor(() => {
-      expect(daemonFetchMock.mock.calls.map(([path]) => path)).toContain(
+      expect(gatewayFetchMock.mock.calls.map(([path]) => path)).toContain(
         '/api/v1/tasks/batch/delete',
       );
     });

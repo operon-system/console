@@ -23,7 +23,7 @@ export interface BrowserCliCommandOptions {
 export type CliCommandWarningCode =
   | 'cdp_extension_conflict'
   | 'force_auth_proxy'
-  | 'foreground_daemon'
+  | 'foreground_gateway'
   | 'redacted_proxy';
 
 const SAFE_BARE_ARG_RE = /^[\w./:@=+-]+$/;
@@ -233,7 +233,7 @@ export function getCliCommandWarnings<T extends CliCommandProfile>(
 ): CliCommandWarningCode[] {
   const warnings: CliCommandWarningCode[] = [];
   if (options.foreground) {
-    warnings.push('foreground_daemon');
+    warnings.push('foreground_gateway');
   }
   if (options.launchMode === 'extension' && options.cdp) {
     warnings.push('cdp_extension_conflict');

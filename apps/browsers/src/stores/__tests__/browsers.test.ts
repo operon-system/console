@@ -22,8 +22,8 @@ vi.mock('@operon/kernel', async (importOriginal) => {
     ...actual,
     useKernel: () => ({
       api: {
-        daemonPort: 8765,
-        localDaemonFetch: mockFetch,
+        gatewayPort: 8765,
+        localGatewayFetch: mockFetch,
       },
       events: {
         navigate: vi.fn(),
@@ -123,7 +123,7 @@ describe('useBrowsersStore', () => {
     );
   });
 
-  it('creates, patches, and deletes browser profiles against daemon API', async () => {
+  it('creates, patches, and deletes browser profiles against gateway API', async () => {
     const store = useBrowsersStore();
     await store.fetchBrowsers();
 

@@ -20,7 +20,7 @@ import { Activity, ChevronRight, RefreshCw, Terminal } from '@lucide/vue';
 import { useServiceStatuses } from '#/composables/use-service-statuses';
 import { $t } from '#/locales';
 
-defineOptions({ name: 'DaemonStatusPill' });
+defineOptions({ name: 'GatewayStatusPill' });
 
 const props = withDefaults(
   defineProps<{
@@ -70,10 +70,10 @@ function statusDotClass(status: RuntimeServiceStatus['status']): string {
 function statusText(status: RuntimeServiceStatus['status']): string {
   switch (status) {
     case 'healthy': {
-      return $t('page.overview.daemonHealthy');
+      return $t('page.overview.gatewayHealthy');
     }
     case 'checking': {
-      return $t('page.overview.daemonChecking');
+      return $t('page.overview.gatewayChecking');
     }
     default: {
       return $t('page.backgroundTasks.serviceOffline');
@@ -146,7 +146,7 @@ function handleOpenTasksDrawer() {
         v-else
         type="button"
         size="sm"
-        data-testid="header-daemon-status"
+        data-testid="header-gateway-status"
         :variant="isUnreachable ? 'outline' : 'ghost'"
         :title="tooltipTitle"
         :aria-label="tooltipTitle"
@@ -213,8 +213,8 @@ function handleOpenTasksDrawer() {
           type="button"
           size="icon-xs"
           variant="ghost"
-          :aria-label="$t('page.overview.recheckDaemon')"
-          :title="$t('page.overview.recheckDaemon')"
+          :aria-label="$t('page.overview.recheckGateway')"
+          :title="$t('page.overview.recheckGateway')"
           :disabled="isCheckingAny"
           data-testid="services-recheck-all"
           @click="checkAll"
@@ -274,7 +274,7 @@ function handleOpenTasksDrawer() {
                 type="button"
                 size="icon-xs"
                 variant="ghost"
-                :aria-label="$t('page.overview.recheckDaemon')"
+                :aria-label="$t('page.overview.recheckGateway')"
                 :disabled="svc.isChecking"
                 @click="svc.onCheck()"
               >

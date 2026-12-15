@@ -16,8 +16,8 @@ vi.mock('@operon/kernel', async (importOriginal) => {
     ...actual,
     useKernel: () => ({
       api: {
-        daemonPort: 8765,
-        localDaemonFetch: vi.fn(async (path: string) =>
+        gatewayPort: 8765,
+        localGatewayFetch: vi.fn(async (path: string) =>
           path.includes('/browsers') ? [] : mockSeedTasks,
         ),
       },

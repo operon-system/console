@@ -215,7 +215,7 @@
     "sidebarHeader": "Đầu thanh bên",
     "logo": "Logo",
     "workspaceSelector": "Chọn workspace",
-    "daemonStatus": "Daemon & Tác vụ",
+    "gatewayStatus": "Gateway & Tác vụ",
     "breadcrumb": "Điều hướng (Breadcrumb)",
     "userDropdown": "Menu người dùng",
     "hidden": "Ẩn",
@@ -289,7 +289,7 @@
     "systemUi": "System UI",
     "previewTitle": "Xem trước trực tiếp",
     "previewSample": "Phân cấp chữ và dấu tiếng Việt hiển thị rõ nét: Quản lý tự động hóa trình duyệt.",
-    "previewMono": "opn-daemon · ổn định · độ trễ: 14ms · 0123456789"
+    "previewMono": "opn-gateway · ổn định · độ trễ: 14ms · 0123456789"
   },
   "account": {
     "title": "Tài khoản",
