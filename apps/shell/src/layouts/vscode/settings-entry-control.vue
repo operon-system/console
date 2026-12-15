@@ -184,7 +184,7 @@ const themeModeOptions = computed(() => getThemeModeOptions());
         @click="emit('saveOperatorName')"
       >
         <Check data-icon="inline-start" />
-        <span>{{ $t('page.workerNodes.actions.saveChanges') }}</span>
+        <span>{{ $t('common.save') }}</span>
       </Button>
     </div>
   </template>

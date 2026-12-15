@@ -28,7 +28,7 @@ vi.mock('#/store/workspace', () => ({
   useWorkspaceStore: () => ({ activeWorkspaceId: 'local-default' }),
 }));
 
-vi.mock('#/utils/bugsink', () => ({
+vi.mock('#/utils/error-handler', () => ({
   captureError: (...args: any[]) => mockCaptureError(...args),
 }));
 

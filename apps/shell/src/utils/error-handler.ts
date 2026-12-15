@@ -1,13 +1,6 @@
 import type { App, ComponentPublicInstance } from 'vue';
 import type { Router } from 'vue-router';
 
-export interface BugsinkConfig {
-  dsn?: string;
-  enabled?: boolean;
-  environment?: string;
-  release?: string;
-}
-
 export type SeverityLevel = 'debug' | 'error' | 'fatal' | 'info' | 'warning';
 
 export interface LocalBreadcrumb {
@@ -18,8 +11,6 @@ export interface LocalBreadcrumb {
   type?: string;
 }
 
-export const DEFAULT_BUGSINK_DSN = '';
-
 const MAX_BREADCRUMBS = 50;
 const capturedErrors = new WeakSet<object>();
 const localBreadcrumbs: LocalBreadcrumb[] = [];
@@ -28,16 +19,9 @@ let isInitialized = false;
 let earlyInterceptionSetup = false;
 
 /**
- * External telemetry is always disabled in local-first Operon builds.
- */
-export function isTelemetryDisabled(_customConfig?: BugsinkConfig): boolean {
-  return true;
-}
-
-/**
  * Check if local error handler setup has completed.
  */
-export function isBugsinkReady(): boolean {
+export function isErrorHandlerReady(): boolean {
   return isInitialized;
 }
 
@@ -156,11 +140,7 @@ export function initEarlyErrorInterception() {
 /**
  * Initialize local-only Vue 3 error logging (no external network transmission).
  */
-export function initBugsink(
-  app: App,
-  router?: Router,
-  _customConfig?: BugsinkConfig,
-) {
+export function initErrorHandler(app: App, router?: Router) {
   installVueErrorHandler(app);
   isInitialized = true;
 
@@ -265,18 +245,3 @@ export function addNetworkBreadcrumb(data: {
     // Fail-safe
   }
 }
-
-export function setBugsinkUser(
-  _user: null | {
-    email?: string;
-    realName?: string;
-    roles?: string[];
-    userId?: string;
-    username?: string;
-  },
-) {}
-
-export function setBugsinkTag(
-  _key: string,
-  _value: null | string | undefined,
-) {}

@@ -8,7 +8,7 @@ import { toast } from '@operon-core/shadcn-ui';
 
 import { getRealAnalyticsData } from '#/api';
 import { $t } from '#/locales';
-import { captureError } from '#/utils/bugsink';
+import { captureError } from '#/utils/error-handler';
 
 const INITIAL_ANALYTICS_DATA: RealAnalyticsData = {
   gateway: { loopbackPort: 8765, status: 'ready' },

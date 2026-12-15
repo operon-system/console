@@ -10,7 +10,7 @@ import { defineStore } from 'pinia';
 import * as workspaceApi from '#/api/core/workspace';
 import { $t } from '#/locales';
 import { useNotificationStore } from '#/store/notification';
-import { captureError, setBugsinkTag } from '#/utils/bugsink';
+import { captureError } from '#/utils/error-handler';
 
 function readOptionalApiFn<T>(key: string): null | T {
   if (!Object.hasOwn(workspaceApi, key)) {
@@ -65,7 +65,6 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   });
 
   function emitWorkspaceChanged(id: string, target?: Workspace) {
-    setBugsinkTag('workspace_id', id);
     if (typeof window !== 'undefined') {
       window.dispatchEvent(
         new CustomEvent('opn:workspace-changed', {
@@ -94,11 +93,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         workspaces.value[0];
       if (fallback?.id) {
         applyLocalActiveWorkspace(fallback.id);
-        return;
       }
-    }
-    if (activeWorkspaceId.value) {
-      setBugsinkTag('workspace_id', activeWorkspaceId.value);
     }
   }
 
@@ -128,7 +123,6 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         } else if (synced.unreachable) {
           activeWorkspaceId.value = '';
           workspaceApi.setActiveWorkspaceId('');
-          setBugsinkTag('workspace_id', null);
           if (prevActiveId) {
             emitWorkspaceChanged('');
           }
@@ -367,7 +361,6 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     workspaces.value = [];
     activeWorkspaceId.value = '';
     isUnreachableFallback.value = false;
-    setBugsinkTag('workspace_id', null);
     isLoading.value = false;
   }
 

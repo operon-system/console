@@ -25,34 +25,23 @@ import { router } from './router';
 import {
   addBreadcrumb,
   captureError,
-  initBugsink,
-  setBugsinkTag,
-} from './utils/bugsink';
+  initErrorHandler,
+} from './utils/error-handler';
 
-function registerEnvironmentTelemetry(): void {
+function registerEnvironmentListeners(): void {
   if (typeof window === 'undefined') {
     return;
   }
 
-  const isPwa = window.matchMedia('(display-mode: standalone)').matches;
-  setBugsinkTag('pwa', isPwa ? 'true' : 'false');
-  setBugsinkTag('screen', `${window.innerWidth}x${window.innerHeight}`);
-  setBugsinkTag('networkConnected', navigator.onLine ? 'true' : 'false');
-
-  const handleConnectivity = (
-    connected: boolean,
-    level: 'info' | 'warning',
-    message: string,
-  ) => {
-    setBugsinkTag('networkConnected', connected ? 'true' : 'false');
+  const handleConnectivity = (level: 'info' | 'warning', message: string) => {
     addBreadcrumb({ category: 'network', level, message });
   };
 
   window.addEventListener('online', () =>
-    handleConnectivity(true, 'info', 'Network connection restored'),
+    handleConnectivity('info', 'Network connection restored'),
   );
   window.addEventListener('offline', () =>
-    handleConnectivity(false, 'warning', 'Network connection lost'),
+    handleConnectivity('warning', 'Network connection lost'),
   );
 }
 
@@ -105,8 +94,8 @@ async function bootstrap(namespace: string) {
     app.runWithContext(() => createHostKernel(router)),
   );
 
-  // Initialize Bugsink (Sentry-compatible) error tracking and host Bell notification routing
-  initBugsink(app, router);
+  // Initialize local Vue error logging and host Bell notification routing
+  initErrorHandler(app, router);
   setActionTelemetryReporter(captureError);
   app.runWithContext(() => {
     const notificationStore = useNotificationStore();
@@ -114,7 +103,7 @@ async function bootstrap(namespace: string) {
       void notificationStore.push(payload);
     });
   });
-  registerEnvironmentTelemetry();
+  registerEnvironmentListeners();
 
   // Register access control directives
   registerAccessDirective(app);

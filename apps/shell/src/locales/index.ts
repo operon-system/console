@@ -15,7 +15,7 @@ import { preferences } from '@operon/preferences';
 
 import dayjs from 'dayjs';
 
-import { captureMessage } from '../utils/bugsink';
+import { captureMessage } from '../utils/error-handler';
 
 const modules = import.meta.glob('./langs/**/*.json');
 

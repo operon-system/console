@@ -3,7 +3,7 @@ import type { GatewayFetchOptions } from '@operon/kernel';
 import { KernelApiError } from '@operon/kernel';
 import { resolveClientHeaders } from '@operon/sdk';
 
-import { captureError } from '#/utils/bugsink';
+import { captureError } from '#/utils/error-handler';
 
 import {
   clearStoredWebGatewayToken,

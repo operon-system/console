@@ -33,9 +33,8 @@ vi.mock('#/locales', () => ({
   $t: (key: string, params?: any) => `${key}:${JSON.stringify(params || {})}`,
 }));
 
-vi.mock('#/utils/bugsink', () => ({
+vi.mock('#/utils/error-handler', () => ({
   captureError: vi.fn(),
-  setBugsinkTag: vi.fn(),
 }));
 
 vi.mock('#/api/core/workspace', () => ({

@@ -7,12 +7,12 @@ import {
   overridesPreferences,
   typographyPreferencesExtension,
 } from './preferences';
+import { assertValidEnvironment } from './utils/env-validator';
 import {
   captureError,
   captureMessage,
   initEarlyErrorInterception,
-} from './utils/bugsink';
-import { assertValidEnvironment } from './utils/env-validator';
+} from './utils/error-handler';
 
 // Early intercept all unhandled promise rejections and global runtime/resource errors
 if (typeof window !== 'undefined') {

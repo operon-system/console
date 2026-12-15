@@ -3,7 +3,7 @@
  * Safe abstractions over Tauri v2 APIs with zero-crash web browser fallbacks.
  */
 
-import { sanitizeUrl } from '#/utils/bugsink';
+import { sanitizeUrl } from '#/utils/error-handler';
 import { isTauriEnvironment } from '#/utils/platform';
 
 function redactLogText(input: string): string {

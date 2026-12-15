@@ -46,9 +46,8 @@ vi.mock('#/api', () => ({
   getCurrentUser: mocks.getCurrentUser,
 }));
 
-vi.mock('#/utils/bugsink', () => ({
+vi.mock('#/utils/error-handler', () => ({
   captureError: vi.fn(),
-  setBugsinkUser: vi.fn(),
 }));
 
 describe('useAuthStore local-first lifecycle', () => {

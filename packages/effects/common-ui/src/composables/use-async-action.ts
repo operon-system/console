@@ -29,8 +29,8 @@ let telemetryReporter: ActionTelemetryReporter | null = null;
 let notificationReporter: ActionNotificationReporter | null = null;
 
 /**
- * Registers the host-level telemetry hook (e.g. Bugsink `captureError`)
- * once at app bootstrap so `@operon/common-ui` stays decoupled from Sentry.
+ * Registers the host-level error logging hook (e.g. local `captureError`)
+ * once at app bootstrap so `@operon/common-ui` stays decoupled from host handlers.
  */
 export function setActionTelemetryReporter(
   reporter: ActionTelemetryReporter | null,

@@ -11,7 +11,7 @@ import {
 } from '../gateway-token';
 import { localGatewayFetch } from '../local-gateway-fetch';
 
-vi.mock('#/utils/bugsink', () => ({
+vi.mock('#/utils/error-handler', () => ({
   captureError: vi.fn(),
 }));
 

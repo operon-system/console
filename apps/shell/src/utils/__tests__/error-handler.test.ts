@@ -5,11 +5,10 @@ import {
   captureError,
   captureMessage,
   getLocalBreadcrumbs,
-  initBugsink,
-  isBugsinkReady,
-  isTelemetryDisabled,
+  initErrorHandler,
+  isErrorHandlerReady,
   sanitizeUrl,
-} from '../bugsink';
+} from '../error-handler';
 
 describe('local error diagnostics utility (local-first)', () => {
   beforeEach(() => {
@@ -78,13 +77,11 @@ describe('local error diagnostics utility (local-first)', () => {
     });
   });
 
-  describe('local telemetry guarantees', () => {
-    it('keeps external telemetry disabled and deduplicates Error instances', () => {
-      expect(isTelemetryDisabled({ enabled: true })).toBe(true);
-
+  describe('local error recording guarantees', () => {
+    it('initializes local Vue error handler and deduplicates Error instances', () => {
       const dummyApp = { config: {}, use: vi.fn() } as any;
-      initBugsink(dummyApp);
-      expect(isBugsinkReady()).toBe(true);
+      initErrorHandler(dummyApp);
+      expect(isErrorHandlerReady()).toBe(true);
 
       const err = new Error('Test unique error');
       const countBefore = getLocalBreadcrumbs().length;

@@ -10,7 +10,6 @@ import { clearAccessCache, getCurrentUser } from '#/api';
 import { router as appRouter } from '#/router';
 import { bootstrapLocalOperatorSession } from '#/router/access';
 import { accessRoutes } from '#/router/routes';
-import { setBugsinkUser } from '#/utils/bugsink';
 
 export const useAuthStore = defineStore('auth', () => {
   const accessStore = useAccessStore();
@@ -18,7 +17,6 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function logout(redirect: boolean = true) {
     clearAccessCache();
-    setBugsinkUser(null);
     resetAllStores();
     accessStore.setLoginExpired(false);
 
@@ -32,13 +30,11 @@ export const useAuthStore = defineStore('auth', () => {
   async function fetchUserInfo(): Promise<UserInfo> {
     const userInfo = await getCurrentUser();
     userStore.setUserInfo(userInfo);
-    setBugsinkUser(userInfo);
     return userInfo;
   }
 
   function $reset() {
     clearAccessCache();
-    setBugsinkUser(null);
   }
 
   return {
