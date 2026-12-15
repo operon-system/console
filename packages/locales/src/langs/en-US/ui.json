@@ -29,23 +29,6 @@
     "select": "Select",
     "upload": "Click to upload"
   },
-  "captcha": {
-    "title": "Complete the security check",
-    "sliderSuccessText": "Passed",
-    "sliderDefaultText": "Slider and drag",
-    "alt": "Supports img tag src attribute value",
-    "sliderRotateDefaultTip": "Click picture to refresh",
-    "sliderTranslateDefaultTip": "Click picture to refresh",
-    "sliderRotateFailTip": "Check failed",
-    "sliderRotateSuccessTip": "Passed in {0} seconds",
-    "sliderTranslateFailTip": "Check failed",
-    "sliderTranslateSuccessTip": "Passed in {0} seconds",
-    "refreshAriaLabel": "Refresh captcha",
-    "confirmAriaLabel": "Confirm selection",
-    "confirm": "Confirm",
-    "pointAriaLabel": "Click point",
-    "clickInOrder": "Click in order"
-  },
   "iconPicker": {
     "placeholder": "Select an icon",
     "search": "Search icon..."

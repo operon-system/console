@@ -128,29 +128,7 @@ function usePreferences() {
   );
 
   /**
-   * Whether auth page layout is left panel
-   */
-  const authPanelLeft = computed(() => {
-    return appPreferences.value.authPageLayout === 'panel-left';
-  });
-
-  /**
-   * Whether auth page layout is right panel
-   */
-  const authPanelRight = computed(() => {
-    return appPreferences.value.authPageLayout === 'panel-right';
-  });
-
-  /**
-   * Whether auth page layout is center panel
-   */
-  const authPanelCenter = computed(() => {
-    return appPreferences.value.authPageLayout === 'panel-center';
-  });
-
-  /**
    * Whether content area is maximized
-   * Excluding full-content mode
    */
   const contentIsMaximize = computed(() => {
     const headerIsHidden = preferences.header.hidden;
@@ -249,9 +227,6 @@ function usePreferences() {
   });
 
   return {
-    authPanelCenter,
-    authPanelLeft,
-    authPanelRight,
     contentIsMaximize,
     customPreferences,
     diffPreference,

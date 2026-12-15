@@ -11,11 +11,8 @@ export const overridesPreferences = defineOverridesPreferences({
   app: {
     defaultHomePath: DEFAULT_HOME_PATH,
     enablePreferences: true,
-    enableRefreshToken: true,
     locale: 'en-US',
-    loginExpiredMode: 'modal',
     name: 'Operon',
-    authPageLayout: 'panel-right',
     layout: 'header-sidebar-nav',
     preferencesButtonPosition: 'user-dropdown',
   },

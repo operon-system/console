@@ -7,7 +7,6 @@ export * from './chart-area';
 export * from './chart-donut';
 export * from './checkbox';
 export * from './context-menu';
-export * from './count-to-animator';
 export * from './descriptions';
 export * from './dropdown-menu';
 export * from './expandable-arrow';

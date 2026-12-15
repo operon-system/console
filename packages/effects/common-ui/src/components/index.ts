@@ -22,7 +22,6 @@ export {
   OperonCheckbox,
   OperonCheckButtonGroup,
   OperonContextMenu,
-  OperonCountToAnimator,
   OperonDescriptions,
   OperonDescriptionsItem,
   OperonFullScreen,

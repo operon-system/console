@@ -1,6 +1,5 @@
 import type {
   AccessModeType,
-  AuthPageLayoutType,
   BreadcrumbStyleType,
   BuiltinThemeType,
   ContentCompactType,
@@ -8,7 +7,6 @@ import type {
   LayoutHeaderMenuAlignType,
   LayoutHeaderModeType,
   LayoutType,
-  LoginExpiredModeType,
   NavigationStyleType,
   PageTransitionType,
   PreferencesButtonPositionType,
@@ -98,8 +96,6 @@ interface PreferencesExtension<
 interface AppPreferences {
   /** Access control mode */
   accessMode: AccessModeType;
-  /** Auth page layout */
-  authPageLayout: AuthPageLayoutType;
   /** Check updates polling interval */
   checkUpdatesInterval: number;
   /** Whether grayscale mode is active */
@@ -135,10 +131,6 @@ interface AppPreferences {
   /** Whether to show preferences */
   enablePreferences: boolean;
   /**
-   * Whether to enable refreshToken
-   */
-  enableRefreshToken: boolean;
-  /**
    * Whether preferences navbar is sticky
    */
   enableStickyPreferencesNavigationBar: boolean;
@@ -148,8 +140,6 @@ interface AppPreferences {
   layout: LayoutType;
   /** Supported languages */
   locale: SupportedLanguagesType;
-  /** Login expiration mode */
-  loginExpiredMode: LoginExpiredModeType;
   /** Application name */
   name: string;
   /** Preferences button position */

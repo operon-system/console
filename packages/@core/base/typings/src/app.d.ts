@@ -50,13 +50,6 @@ type LayoutHeaderModeType = 'fixed' | 'static';
 type LayoutHeaderMenuAlignType = 'center' | 'end' | 'start';
 
 /**
- * Login expiration mode
- * modal: Modal dialog mode
- * page: Full page redirect mode
- */
-type LoginExpiredModeType = 'modal' | 'page';
-
-/**
  * Breadcrumb style
  * background: Filled background
  * normal: Default minimal
@@ -93,14 +86,6 @@ type TabsStyleType = 'brisk' | 'card' | 'chrome' | 'plain';
 type PageTransitionType = 'fade' | 'fade-down' | 'fade-slide' | 'fade-up';
 
 /**
- * Page transition animation
- * panel-center: Center layout
- * panel-left: Left layout
- * panel-right: Right layout
- */
-type AuthPageLayoutType = 'panel-center' | 'panel-left' | 'panel-right';
-
-/**
  * Timezone option
  */
 interface TimezoneOption {
@@ -111,14 +96,12 @@ interface TimezoneOption {
 
 export type {
   AccessModeType,
-  AuthPageLayoutType,
   BreadcrumbStyleType,
   BuiltinThemeType,
   ContentCompactType,
   LayoutHeaderMenuAlignType,
   LayoutHeaderModeType,
   LayoutType,
-  LoginExpiredModeType,
   NavigationStyleType,
   PageTransitionType,
   PreferencesButtonPositionType,

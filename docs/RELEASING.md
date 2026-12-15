@@ -4,30 +4,30 @@ GitHub Releases stores immutable binaries; the `release-state` branch stores the
 
 ## Sources of truth
 
-- `release/version.json`: product version (`pnpm release:version 5.8.1` syncs root, shell, Tauri, and Cargo manifests).
+- `release/version.json`: product version (`pnpm release:version 5.8.1` syncs root, workbench, Tauri, and Cargo manifests).
 - `subsystem.json`: pinned `operon-system/operon` commit.
 - `release/config.json`: repo, platforms, Rust toolchain, retention.
 - `release-state/registry.json`: published tags, hashes, status (`active` / `revoked` / `archived`), channel pointers, audit history.
 
 ## CI/CD workflows
 
-Automated push/tag builds run centrally in parent repository `operon-system/operon` (`.github/workflows/console-*.yml`). Inside `console/.github/workflows/`, there are **6** workflows (reused via `workflow_call` or triggered manually via `workflow_dispatch`):
+Automated builds, releases, and governance run centrally in parent repository `operon-system/operon` (`.github/workflows/console-*.yml`). Inside `console/.github/workflows/`, only [quality.yml](../.github/workflows/quality.yml) is kept for standalone submodule PR checks and reusable `workflow_call`:
 
-| Workflow | Trigger (in `console/`) | Role |
+| Workflow | Location & Trigger | Role |
 | --- | --- | --- |
-| `quality.yml` | `pull_request`, `workflow_call`, `workflow_dispatch` | Reusable `Frontend quality` gate (`pnpm release:check`, checks, lint, unit tests) |
-| `preview-build.yml` | `pull_request` (same-repo), `workflow_dispatch` | Unsigned portable `.zip` preview (7d) |
-| `deploy-pages.yml` | `workflow_dispatch` | Manual fallback (primary deploy on `main` runs in `operon/.github/workflows/console-deploy-pages.yml`) |
-| `release.yml` | `workflow_dispatch` | Manual fallback (primary nightly/beta/stable release runs in `operon/.github/workflows/console-release.yml`) |
-| `release-prepare.yml` | `workflow_dispatch` | Manual fallback (primary runs in `operon/.github/workflows/console-release-prepare.yml`) |
-| `release-manage.yml` | `workflow_dispatch`, `schedule` (Sun 04:17 UTC `prune`) | Channel `promote`, `revoke`, `reconcile`, and nightly `prune` (primary schedule/dispatch also mirrored in `operon/.github/workflows/console-release-manage.yml`) |
+| `quality.yml` | `console/` (`pull_request`, `workflow_call`, `workflow_dispatch`) | Reusable `Frontend quality` gate (`pnpm release:check`, checks, lint, unit tests) |
+| `console-preview-build.yml` | `operon/` (`pull_request`, `workflow_dispatch`) | Unsigned portable `.zip` preview (7d) |
+| `console-deploy-pages.yml` | `operon/` (`push` to `main`, `workflow_dispatch`) | Builds `apps/welcome` and deploys to Cloudflare Pages (`operon.tuquet.com`) |
+| `console-release.yml` | `operon/` (`workflow_dispatch`) | Signed Windows installer, Web bundle (`web.zip`), Minisign signatures, and `release-state` update |
+| `console-release-prepare.yml` | `operon/` (`workflow_dispatch`) | Version bump PR + quality dispatch |
+| `console-release-manage.yml` | `operon/` (`workflow_dispatch`, `schedule` Sun 04:17 UTC `prune`) | Channel `promote`, `revoke`, `reconcile`, and nightly `prune` |
 
 ### 1. PR & Post-Merge (`main`) Flow
 
 ```mermaid
 flowchart LR
   PR["Pull Request -> main"] --> Q_PR["Quality (quality.yml)<br/>Required status check"]
-  PR --> PREV["Desktop preview (preview-build.yml)<br/>Unsigned portable .zip (7d)"]
+  PR --> PREV["Desktop preview (console-preview-build.yml)<br/>Unsigned portable .zip (7d)"]
 
   Q_PR -- "Checks pass -> Merge" --> MAIN["Push / Merge -> main"]
 
@@ -54,7 +54,7 @@ flowchart LR
   GATE -- "stable (Admin Approval)" --> PUB_STABLE["Job 3: Publish (release-stable)<br/>Advances updates/stable/latest.json"]
 ```
 
-### 3. Release Governance Flow (`release-manage.yml`)
+### 3. Release Governance Flow (`console-release-manage.yml`)
 
 ```mermaid
 flowchart LR
@@ -67,7 +67,7 @@ flowchart LR
 
 ## Creating a beta or stable release
 
-1. Run **Prepare product release** (`release-prepare.yml`) with `5.8.1` or `5.9.0-beta.1`, then merge the generated PR once checks pass.
+1. Run **Prepare product release** (`operon/.github/workflows/console-release-prepare.yml`) with `5.8.1` or `5.9.0-beta.1`, then merge the generated PR once checks pass.
 2. Tag the merged `main` commit (must match `release/version.json`; never re-tag an existing version):
    ```sh
    git fetch origin main && git tag console-v5.8.1 origin/main && git spush origin console-v5.8.1
@@ -86,13 +86,13 @@ Channel feeds (`https://raw.githubusercontent.com/operon-system/operon/release-s
 
 ## Channel operations & repo bootstrap
 
-- **Manage releases** (`release-manage.yml`):
+- **Manage releases** (`console-release-manage.yml`):
   - `promote`: advance a channel to an existing tag (no downgrades; no prereleases on `stable`).
   - `revoke`: clear channel pointers and mark release revoked (requires `reason`; ship a higher patch to update installed clients).
   - `reconcile`: register an already-published GitHub release after a state-branch failure.
   - `prune`: keep $\ge 14$ nightlies and 30 days of builds; `stable`, `beta`, and active channel targets are never pruned.
 - **One-time repo setup** (idempotent): `node scripts/release/configure-github.mjs --apply`
-  - Required secrets: `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, plus variables `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
+  - Required secrets: `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`.
 
 ## Local updater simulation
 

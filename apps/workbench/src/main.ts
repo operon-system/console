@@ -1,5 +1,5 @@
 import { $t } from '@operon/locales';
-import { initPreferences, updatePreferences } from '@operon/preferences';
+import { initPreferences } from '@operon/preferences';
 import { unmountGlobalLoading } from '@operon/utils';
 
 import { initDesktopLoggingAndShortcuts } from './adapter/desktop';
@@ -66,14 +66,6 @@ async function initApplication() {
       namespace,
       overrides: overridesPreferences,
     });
-    if (overridesPreferences.app) {
-      updatePreferences({
-        app: {
-          enableRefreshToken: overridesPreferences.app.enableRefreshToken,
-          loginExpiredMode: overridesPreferences.app.loginExpiredMode,
-        },
-      });
-    }
 
     // Bootstrap and mount Vue application logic and views
     const { bootstrap } = await import('./bootstrap');

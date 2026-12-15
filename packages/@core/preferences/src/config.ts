@@ -3,7 +3,6 @@ import type { Preferences } from './types';
 const defaultPreferences: Preferences = {
   app: {
     accessMode: 'frontend',
-    authPageLayout: 'panel-right',
     checkUpdatesInterval: 1,
     colorGrayMode: false,
     colorWeakMode: false,
@@ -21,12 +20,10 @@ const defaultPreferences: Preferences = {
     enableCheckUpdates: false,
     enableCopyPreferences: true,
     enablePreferences: true,
-    enableRefreshToken: false,
     enableStickyPreferencesNavigationBar: true,
     isMobile: false,
     layout: 'sidebar-nav',
     locale: 'en-US',
-    loginExpiredMode: 'page',
     name: 'Operon',
     preferencesButtonPosition: 'auto',
     timezone: 'Asia/Ho_Chi_Minh',

@@ -4,7 +4,6 @@ exports[`defaultPreferences immutability test > should not modify the config obj
 {
   "app": {
     "accessMode": "frontend",
-    "authPageLayout": "panel-right",
     "checkUpdatesInterval": 1,
     "colorGrayMode": false,
     "colorWeakMode": false,
@@ -22,12 +21,10 @@ exports[`defaultPreferences immutability test > should not modify the config obj
     "enableCheckUpdates": false,
     "enableCopyPreferences": true,
     "enablePreferences": true,
-    "enableRefreshToken": false,
     "enableStickyPreferencesNavigationBar": true,
     "isMobile": false,
     "layout": "sidebar-nav",
     "locale": "en-US",
-    "loginExpiredMode": "page",
     "name": "Operon",
     "preferencesButtonPosition": "auto",
     "timezone": "Asia/Ho_Chi_Minh",
