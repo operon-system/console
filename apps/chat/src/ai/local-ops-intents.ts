@@ -322,7 +322,10 @@ const OPS_INTENT_RULES: readonly OpsIntentRule[] = [
   },
   {
     match: (normalized, rawPrompt) => {
-      if (!normalized.startsWith('/skills') && !/\bskill|ky\s+nang/.test(normalized)) {
+      if (
+        !normalized.startsWith('/skills') &&
+        !/\bskill|ky\s+nang/.test(normalized)
+      ) {
         return null;
       }
       const q = rawPrompt.replace(/^\/skills?\s*/i, '').trim() || undefined;

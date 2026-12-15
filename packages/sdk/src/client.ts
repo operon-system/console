@@ -927,10 +927,11 @@ export function createOperonClient(options: OperonClientOptions = {}) {
           { method: 'GET' },
         ),
 
-      remove: (id: string) =>
-        request<SystemResponse>(`/api/v1/skills/${encodeURIComponent(id)}`, {
-          method: 'DELETE',
-        }),
+      remove: (id: string, query?: { workspaceId?: string }) =>
+        request<SystemResponse>(
+          `/api/v1/skills/${encodeURIComponent(id)}${buildQuery({ ...query })}`,
+          { method: 'DELETE' },
+        ),
 
       save: (body: SaveSkillRequest) =>
         request<SkillRecord>('/api/v1/skills', {

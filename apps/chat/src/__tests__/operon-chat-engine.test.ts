@@ -294,7 +294,9 @@ describe('@operon/chat TanStack AI engine', () => {
     const recallSessions = tools.find((t) => t.name === 'recall_sessions');
     const listMemory = tools.find((t) => t.name === 'list_workspace_memory');
     const saveMemory = tools.find((t) => t.name === 'save_workspace_memory');
-    const deleteMemory = tools.find((t) => t.name === 'delete_workspace_memory');
+    const deleteMemory = tools.find(
+      (t) => t.name === 'delete_workspace_memory',
+    );
 
     const listed = (await listSkills?.execute?.({})) as Record<string, any>;
     expect(listed.count).toBe(1);
@@ -325,7 +327,10 @@ describe('@operon/chat TanStack AI engine', () => {
     const memList = (await listMemory?.execute?.({})) as Record<string, any>;
     expect(memList.maxChars).toBe(8000);
 
-    await saveMemory?.execute?.({ category: 'rule', content: 'Always verify proxy' });
+    await saveMemory?.execute?.({
+      category: 'rule',
+      content: 'Always verify proxy',
+    });
     await deleteMemory?.execute?.({ id: 'mem_1' });
 
     const recallIntent = resolveOpsIntent('/recall proxy-eu-04');

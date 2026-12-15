@@ -100,7 +100,7 @@ export function useChatWorkspaceState(
 
   const initialThread = createThreadSummary(
     'New Session',
-    kernel.workspace.activeId || '',
+    kernel.workspace.activeId || 'ws_default',
   );
   const threads = shallowRef<ChatThreadSummary[]>([initialThread]);
   const activeThreadId = ref<string>(initialThread.id);
@@ -250,7 +250,7 @@ export function useChatWorkspaceState(
     mutatedBeforeHydrate = true;
     const created = createThreadSummary(
       'New Session',
-      kernel.workspace.activeId || '',
+      kernel.workspace.activeId || 'ws_default',
     );
     threads.value = [created, ...threads.value];
     activeThreadId.value = created.id;
@@ -279,9 +279,15 @@ export function useChatWorkspaceState(
     void chatClient.threads.remove(id).catch(() => {});
 
     if (remaining.length === 0) {
-      const fresh = createThreadSummary();
+      const fresh = createThreadSummary(
+        'New Session',
+        kernel.workspace.activeId || 'ws_default',
+      );
       threads.value = [fresh];
       activeThreadId.value = fresh.id;
+      void chatClient.threads
+        .create({ ...fresh, workspaceId: fresh.workspaceId ?? 'ws_default' })
+        .catch(() => {});
       void chatClient.workspace
         .update({ activeThreadId: fresh.id })
         .catch(() => {});
@@ -376,7 +382,7 @@ export function useOperonSession(params: {
           .slice(0, 20)
           .map(
             (s) =>
-              `- ${s.slug} (v${s.version}): ${s.description || s.name}${s.triggers.length ? ` [triggers: ${s.triggers.join(', ')}]` : ''}`,
+              `- ${s.slug} (v${s.version}): ${s.description || s.name}${s.triggers.length > 0 ? ` [triggers: ${s.triggers.join(', ')}]` : ''}`,
           );
         sections.push(`Workspace skills catalog:\n${lines.join('\n')}`);
       }
@@ -412,7 +418,7 @@ export function useOperonSession(params: {
     persistence: createSqliteChatPersistence(
       client,
       () => params.threadTitle,
-      () => kernel.workspace.activeId || '',
+      () => kernel.workspace.activeId || 'ws_default',
     ),
     threadId: params.threadId,
     tools: [...tools],
@@ -453,6 +459,7 @@ export function useOperonSession(params: {
         .saveState(params.threadId, {
           state: { messages: chat.messages.value },
           title: firstPromptTitle,
+          workspaceId: kernel.workspace.activeId || 'ws_default',
         })
         .catch(() => {});
     }

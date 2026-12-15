@@ -34,14 +34,8 @@ import {
   toast,
 } from '@operon-core/shadcn-ui';
 
-import {
-  BookOpen,
-  Brain,
-  Pin,
-  Plus,
-  Search,
-  Trash2,
-} from '@lucide/vue';
+import { BookOpen, Brain, Pin, Plus, Search, Trash2 } from '@lucide/vue';
+import { useDebounceFn } from '@vueuse/core';
 
 import { $t } from '../locales';
 
@@ -56,12 +50,12 @@ const client = createKernelGatewayClient(kernel.api);
 const workspaceId = computed(() => kernel.workspace.activeId || 'ws_default');
 
 const activeTab = ref<'memory' | 'skills'>('skills');
-const loading = ref(false);
 
 const skillQuery = ref('');
 const skills = ref<SkillSummary[]>([]);
 const selectedSkill = ref<null | SkillRecord>(null);
 const skillFormOpen = ref(false);
+const editingSkillId = ref<null | string>(null);
 const draftSlug = ref('');
 const draftName = ref('');
 const draftDesc = ref('');
@@ -98,13 +92,12 @@ async function loadMemories() {
 }
 
 async function refreshAll() {
-  loading.value = true;
-  try {
-    await Promise.all([loadSkills(), loadMemories()]);
-  } finally {
-    loading.value = false;
-  }
+  await Promise.all([loadSkills(), loadMemories()]);
 }
+
+const debouncedLoadSkills = useDebounceFn(() => {
+  if (open.value) void loadSkills();
+}, 200);
 
 watch(
   [open, workspaceId],
@@ -117,7 +110,7 @@ watch(
 );
 
 watch(skillQuery, () => {
-  if (open.value) void loadSkills();
+  void debouncedLoadSkills();
 });
 
 async function openSkillDetail(summary: SkillSummary) {
@@ -131,6 +124,7 @@ async function openSkillDetail(summary: SkillSummary) {
 }
 
 function startNewSkill() {
+  editingSkillId.value = null;
   selectedSkill.value = null;
   draftSlug.value = '';
   draftName.value = '';
@@ -142,12 +136,17 @@ function startNewSkill() {
 
 function startEditSelectedSkill() {
   if (!selectedSkill.value) return;
+  editingSkillId.value = selectedSkill.value.id;
   draftSlug.value = selectedSkill.value.slug;
   draftName.value = selectedSkill.value.name;
   draftDesc.value = selectedSkill.value.description;
   draftTriggers.value = selectedSkill.value.triggers.join(', ');
   draftBody.value = selectedSkill.value.body;
   skillFormOpen.value = true;
+}
+
+function showError(error: unknown) {
+  toast.error(error instanceof Error ? error.message : String(error));
 }
 
 async function saveSkillForm() {
@@ -162,45 +161,60 @@ async function saveSkillForm() {
     .filter(Boolean);
 
   try {
-    const saved = await client.skills.save({
-      body,
-      description: draftDesc.value.trim(),
-      enabled: true,
-      name,
-      slug,
-      triggers,
-      workspaceId: workspaceId.value,
-    });
+    const saved = editingSkillId.value
+      ? await client.skills.update(editingSkillId.value, {
+          body,
+          description: draftDesc.value.trim(),
+          name,
+          slug,
+          triggers,
+          workspaceId: workspaceId.value,
+        })
+      : await client.skills.save({
+          body,
+          description: draftDesc.value.trim(),
+          enabled: true,
+          name,
+          slug,
+          triggers,
+          workspaceId: workspaceId.value,
+        });
     selectedSkill.value = saved;
+    editingSkillId.value = null;
     skillFormOpen.value = false;
     await loadSkills();
     emit('updated');
-    toast.success($t('chat.skillSaved', { slug: saved.slug, version: saved.version }));
-  } catch (err) {
-    toast.error(err instanceof Error ? err.message : String(err));
+    toast.success(
+      $t('chat.skillSaved', { slug: saved.slug, version: saved.version }),
+    );
+  } catch (error) {
+    showError(error);
   }
 }
 
 async function toggleSkillEnabled(skill: SkillSummary, enabled: boolean) {
   try {
-    await client.skills.update(skill.id, { enabled });
+    await client.skills.update(skill.id, {
+      enabled,
+      workspaceId: workspaceId.value,
+    });
     await loadSkills();
     emit('updated');
-  } catch (err) {
-    toast.error(err instanceof Error ? err.message : String(err));
+  } catch (error) {
+    showError(error);
   }
 }
 
 async function removeSkill(id: string) {
   try {
-    await client.skills.remove(id);
+    await client.skills.remove(id, { workspaceId: workspaceId.value });
     if (selectedSkill.value?.id === id) {
       selectedSkill.value = null;
     }
     await loadSkills();
     emit('updated');
-  } catch (err) {
-    toast.error(err instanceof Error ? err.message : String(err));
+  } catch (error) {
+    showError(error);
   }
 }
 
@@ -219,8 +233,8 @@ async function addMemory() {
     await loadMemories();
     emit('updated');
     toast.success($t('chat.memorySaved'));
-  } catch (err) {
-    toast.error(err instanceof Error ? err.message : String(err));
+  } catch (error) {
+    showError(error);
   }
 }
 
@@ -229,8 +243,8 @@ async function togglePinMemory(entry: WorkspaceMemoryRecord) {
     await client.memory.update(entry.id, { pinned: !entry.pinned });
     await loadMemories();
     emit('updated');
-  } catch (err) {
-    toast.error(err instanceof Error ? err.message : String(err));
+  } catch (error) {
+    showError(error);
   }
 }
 
@@ -239,8 +253,8 @@ async function removeMemory(id: string) {
     await client.memory.remove(id);
     await loadMemories();
     emit('updated');
-  } catch (err) {
-    toast.error(err instanceof Error ? err.message : String(err));
+  } catch (error) {
+    showError(error);
   }
 }
 </script>
@@ -370,14 +384,19 @@ async function removeMemory(id: string) {
                     <span class="truncate font-medium text-foreground">
                       {{ skill.name }}
                     </span>
-                    <span class="truncate font-mono text-[11px] text-muted-foreground">
-                      {{ skill.slug }} · v{{ skill.version }} · {{ skill.usageCount }}x
+                    <span
+                      class="truncate font-mono text-[11px] text-muted-foreground"
+                    >
+                      {{ skill.slug }} · v{{ skill.version }} ·
+                      {{ skill.usageCount }}x
                     </span>
                   </button>
                   <div class="flex shrink-0 items-center gap-1">
                     <Switch
                       :model-value="skill.enabled"
-                      @update:model-value="toggleSkillEnabled(skill, Boolean($event))"
+                      @update:model-value="
+                        toggleSkillEnabled(skill, Boolean($event))
+                      "
                     />
                     <Button
                       size="icon-xs"
@@ -406,7 +425,9 @@ async function removeMemory(id: string) {
                     <div class="truncate text-sm font-semibold text-foreground">
                       {{ selectedSkill.name }}
                     </div>
-                    <div class="truncate font-mono text-[11px] text-muted-foreground">
+                    <div
+                      class="truncate font-mono text-[11px] text-muted-foreground"
+                    >
                       {{ selectedSkill.filePath }}
                     </div>
                   </div>
@@ -437,7 +458,7 @@ async function removeMemory(id: string) {
                 </div>
                 <pre
                   class="overflow-x-auto rounded-md border border-border/60 bg-background/80 p-2.5 font-mono text-[11px] whitespace-pre-wrap text-foreground"
-                >{{ selectedSkill.body }}</pre>
+                  >{{ selectedSkill.body }}</pre>
               </div>
             </ScrollArea>
           </div>
@@ -447,7 +468,9 @@ async function removeMemory(id: string) {
           value="memory"
           class="mt-3 flex min-h-0 flex-1 flex-col gap-3"
         >
-          <div class="flex flex-col gap-2 rounded-lg border border-border bg-muted/20 p-3">
+          <div
+            class="flex flex-col gap-2 rounded-lg border border-border bg-muted/20 p-3"
+          >
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="text-xs font-medium text-foreground">
                 {{ $t('chat.addMemoryTitle') }}
@@ -532,9 +555,7 @@ async function removeMemory(id: string) {
                     <Pin
                       class="size-3.5"
                       :class="
-                        entry.pinned
-                          ? 'text-primary'
-                          : 'text-muted-foreground'
+                        entry.pinned ? 'text-primary' : 'text-muted-foreground'
                       "
                     />
                   </Button>
