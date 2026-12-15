@@ -4,5 +4,5 @@ Access Tokens micro-app (`access-tokens:*` Pinia stores, `src/manifest.ts` route
 
 ```sh
 pnpm dev:access-tokens   # Standalone mock-host sandbox (port 5328)
-pnpm dev:shell    # Embedded at /access-tokens
+pnpm dev:workbench # Embedded at /access-tokens
 ```

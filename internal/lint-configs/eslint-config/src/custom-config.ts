@@ -138,7 +138,7 @@ const customConfig: Linter.Config[] = [
               },
               {
                 group: [
-                  'shell',
+                  'workbench',
                   'actions',
                   'browsers',
                   'chat',
@@ -173,14 +173,14 @@ const customConfig: Linter.Config[] = [
             {
               group: [
                 '**/apps/**',
-                '@operon/shell',
+                '@operon/workbench',
                 '@operon/system',
                 '@operon/browsers',
                 '@operon/chat',
                 '@operon/tasks',
                 '@operon/actions',
                 '@operon/workspaces',
-                '@operon/shell/**',
+                '@operon/workbench/**',
                 '@operon/system/**',
                 '@operon/browsers/**',
                 '@operon/chat/**',

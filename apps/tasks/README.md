@@ -4,5 +4,5 @@ Task management micro-app (`tasks:*` Pinia stores, `src/manifest.ts` routes, `us
 
 ```sh
 pnpm dev:tasks   # Standalone mock-host sandbox (port 5324)
-pnpm dev:shell   # Embedded at /tasks
+pnpm dev:workbench # Embedded at /tasks
 ```

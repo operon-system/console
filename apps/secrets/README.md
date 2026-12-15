@@ -4,5 +4,5 @@ Secrets micro-app (`secrets:*` Pinia stores, `src/manifest.ts` routes, `useKerne
 
 ```sh
 pnpm dev:secrets   # Standalone mock-host sandbox (port 5327)
-pnpm dev:shell    # Embedded at /secrets
+pnpm dev:workbench # Embedded at /secrets
 ```

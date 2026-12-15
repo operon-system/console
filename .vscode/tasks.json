@@ -5,7 +5,7 @@
       "label": "local: <web> dev",
       "type": "shell",
       "command": "pnpm",
-      "args": ["-F", "@operon/shell", "dev"],
+      "args": ["-F", "@operon/workbench", "dev"],
       "isBackground": true,
       "group": {
         "kind": "build",
@@ -74,7 +74,7 @@
       "label": "local: <tauri> dev",
       "type": "shell",
       "command": "pnpm",
-      "args": ["-F", "@operon/shell", "tauri:dev"],
+      "args": ["-F", "@operon/workbench", "tauri:dev"],
       "isBackground": true,
       "presentation": {
         "reveal": "always",
@@ -99,7 +99,7 @@
       "label": "local: <tauri> build:exe",
       "type": "shell",
       "command": "pnpm",
-      "args": ["-F", "@operon/shell", "tauri:build:exe"],
+      "args": ["-F", "@operon/workbench", "tauri:build:exe"],
       "presentation": {
         "reveal": "always",
         "panel": "shared",
@@ -238,7 +238,7 @@
       "label": "local: <web> build",
       "type": "shell",
       "command": "pnpm",
-      "args": ["-F", "@operon/shell", "build"],
+      "args": ["-F", "@operon/workbench", "build"],
       "presentation": {
         "reveal": "always",
         "panel": "shared",

@@ -32,10 +32,10 @@ if (isMain(import.meta.url)) {
     'add',
     'release/version.json',
     'package.json',
-    'apps/shell/package.json',
-    'apps/shell/src-tauri/tauri.conf.json',
-    'apps/shell/src-tauri/Cargo.toml',
-    'apps/shell/src-tauri/Cargo.lock',
+    'apps/workbench/package.json',
+    'apps/workbench/src-tauri/tauri.conf.json',
+    'apps/workbench/src-tauri/Cargo.toml',
+    'apps/workbench/src-tauri/Cargo.lock',
   );
   git('commit', '-m', `chore(release): prepare v${version}`);
   git('push', 'origin', `HEAD:refs/heads/${branch}`);

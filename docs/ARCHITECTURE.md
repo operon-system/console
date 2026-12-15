@@ -6,9 +6,9 @@
 
 | Path | Owns |
 | --- | --- |
-| `apps/shell` | Auth, session, layout, top-level routes, access guards, desktop adapters, `@operon/kernel` host |
+| `apps/workbench` | Auth, session, layout, top-level routes, access guards, desktop adapters, `@operon/kernel` host |
 | `apps/{actions,browsers,chat,system,tasks,workspaces}` | Domain screens, Pinia stores, child route manifests (`src/manifest.ts`) |
-| `e2e/{fixtures,shell,browsers,tasks}/` | Playwright UI E2E tests running against `apps/shell` (`pnpm test:e2e`) |
+| `e2e/{fixtures,shell,browsers,tasks}/` | Playwright UI E2E tests running against `apps/workbench` (`pnpm test:e2e`) |
 | `packages/kernel` | Typed host contract (`useKernel()`, `KERNEL_INJECTION_KEY`), mock host, `KernelApiError` |
 | `packages/@core` | Base types, UI primitives, `shadcn-ui` |
 | `packages/effects` | Shared layouts, hooks, higher-level UI |
@@ -20,8 +20,8 @@ Enforced by `pnpm check:architecture`, `pnpm check:circular`, and ESLint:
 
 - Follow UI tokens, typography roles, and the canonical z-index ladder in [SPEC-0101](../../docs/specs/01-foundations/01-design-system.md).
 
-- `apps/shell` may import micro-app manifests (`@operon/<app>`).
-- Micro-apps consume host services via `useKernel()` and shared packages; never import `apps/shell` or another micro-app.
+- `apps/workbench` may import micro-app manifests (`@operon/<app>`).
+- Micro-apps consume host services via `useKernel()` and shared packages; never import `apps/workbench` or another micro-app.
 - `packages/*` must not import `apps/*`; `@operon-core/*` must not depend on `@operon/*`.
 - Every source package must expose a `typecheck` script (`pnpm check:type-coverage`).
 

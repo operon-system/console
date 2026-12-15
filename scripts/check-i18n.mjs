@@ -142,7 +142,7 @@ export function auditI18n(options = {}) {
   const namespacePattern = [
     'page',
     ...CORE_NAMESPACES,
-    ...appNames.filter((app) => app !== 'shell'),
+    ...appNames.filter((app) => app !== 'workbench'),
   ].join('|');
   const keyPatterns = [
     /(?:\$t|\bt)\(\s*["'`]([a-zA-Z0-9_.-]+)["'`]/gs,
@@ -189,7 +189,7 @@ export function auditI18n(options = {}) {
 
         // Enforce scoped locale ownership across apps
         const [topNs, subNs] = key.split('.');
-        if (sourceApp && sourceApp !== 'shell') {
+        if (sourceApp && sourceApp !== 'workbench') {
           const isAllowed =
             CORE_NAMESPACES.has(topNs) ||
             topNs === sourceApp ||
@@ -198,7 +198,7 @@ export function auditI18n(options = {}) {
             crossScopeLeaks.push({ file: relFile, key, sourceApp });
           }
         } else if (
-          sourceApp === 'shell' &&
+          sourceApp === 'workbench' &&
           !CORE_NAMESPACES.has(topNs) &&
           topNs !== 'page'
         ) {

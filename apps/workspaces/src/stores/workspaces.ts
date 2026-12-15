@@ -14,7 +14,7 @@ export type WorkspaceRecord = KernelWorkspaceRecord;
 
 /**
  * Kernel-backed Pinia store for @operon/workspaces.
- * Reads and mutates the host shell's reactive workspace context without importing apps/shell.
+ * Reads and mutates the host workbench's reactive workspace context without importing apps/workbench.
  */
 export const useWorkspacesStore = defineStore('workspaces:store', () => {
   const kernel = useKernel();

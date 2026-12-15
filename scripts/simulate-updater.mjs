@@ -349,7 +349,7 @@ Usage:
 Options:
   --port <number>       Local mock updater port (default: 4567)
   --version <semver>    Simulated update target version (default: 5.9.0)
-  --apply-config        Temporarily patch apps/shell/src-tauri/tauri.conf.json
+  --apply-config        Temporarily patch apps/workbench/src-tauri/tauri.conf.json
   --server-only         Keep the mock feed server running (for testing with desktop app)
   --dry-run             Generate and verify artifacts without starting server
   --help, -h            Show this help manual
@@ -423,7 +423,7 @@ Options:
   if (applyConfig) {
     const tauriConfigPath = resolve(
       root,
-      'apps/shell/src-tauri/tauri.conf.json',
+      'apps/workbench/src-tauri/tauri.conf.json',
     );
     console.log(
       '🔧 [Config] Patching tauri.conf.json with simulated feed endpoint and pubkey...',

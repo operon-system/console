@@ -6,9 +6,9 @@ The sidebar is split across three layers so layout primitives remain stateless w
 
 | Layer | File | Responsibility |
 | --- | --- | --- |
-| **Host Shell** | `apps/shell/src/layouts/basic.vue` | Injects `WorkspaceSelector` into `#sidebar-header` when authenticated. |
-| **Host Defaults** | `apps/shell/src/preferences.ts` | Overrides defaults (`layout: 'sidebar-nav'`, `width: 210`, `preferencesButtonPosition: 'header'`). |
-| **Desktop Containment** | `apps/shell/src/layouts/widgets/desktop-shell.vue` | Wraps viewport with CSS `contain: layout` (DOM positioning, not security isolation) so `position: fixed` sidebars stay below `DesktopTitlebar` without offset math. |
+| **Host Shell** | `apps/workbench/src/layouts/basic.vue` | Injects `WorkspaceSelector` into `#sidebar-header` when authenticated. |
+| **Host Defaults** | `apps/workbench/src/preferences.ts` | Overrides defaults (`layout: 'sidebar-nav'`, `width: 210`, `preferencesButtonPosition: 'header'`). |
+| **Desktop Containment** | `apps/workbench/src/layouts/widgets/desktop-shell.vue` | Wraps viewport with CSS `contain: layout` (DOM positioning, not security isolation) so `position: fixed` sidebars stay below `DesktopTitlebar` without offset math. |
 | **Layout Wrapper** | `packages/effects/layouts/src/basic/layout.vue` | (`BasicLayout`) Binds `preferences.sidebar`, splits `accessStore.accessMenus` via `useMixedMenu`, forwards `#sidebar-header` / `#sidebar-footer`, and hosts singleton `GlobalSearch` + `Preferences` modals in `#extra`. |
 | **Layout Coordinator** | `packages/@core/ui-kit/layout-ui/src/operon-layout.vue` | (`OperonAdminLayout`) Computes sidebar width, `marginTop`, `zIndex`, header/main offsets, and mobile mask (`data-layout-region="sidebar-mask"`). |
 | **Sidebar Primitive** | `packages/@core/ui-kit/layout-ui/src/components/layout-sidebar.vue` | (`LayoutSidebar`) Pure props/`v-model` `<aside data-layout-region="sidebar">` using natural `flex flex-col h-full` regions (`sidebar-header`, `flex-1` scrollbar, `sidebar-footer`), `clip-path` collapse, hover-expand, and drag-resize. |

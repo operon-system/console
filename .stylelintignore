@@ -6,6 +6,6 @@ coverage
 .claude
 .agent
 .agents
-apps/shell/src-tauri/**
+apps/workbench/src-tauri/**
 **/src-tauri/**
 **/target/**

@@ -4,5 +4,5 @@ Multi-workspace management micro-app (`workspaces:*` Pinia stores, `src/manifest
 
 ```sh
 pnpm dev:workspaces   # Standalone mock-host sandbox (port 5323)
-pnpm dev:shell     # Embedded at /workspaces
+pnpm dev:workbench # Embedded at /workspaces
 ```

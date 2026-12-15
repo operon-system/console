@@ -4,7 +4,7 @@ Use the Node version in `.node-version` and the `packageManager` pnpm version in
 
 ## Web & standalone micro-apps
 
-Web mode needs neither Rust nor the private desktop subsystem. Configure `apps/shell/.env` (never commit secrets).
+Web mode needs neither Rust nor the private desktop subsystem. Configure `apps/workbench/.env` (never commit secrets).
 
 ```sh
 pnpm install --frozen-lockfile

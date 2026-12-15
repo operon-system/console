@@ -13,7 +13,10 @@ export function violatesBoundary(source, target) {
   const targetApp = to.match(/^apps\/([^/]+)/)?.[1];
   if (from.startsWith('packages/') && targetApp) return true;
   return Boolean(
-    sourceApp && sourceApp !== 'shell' && targetApp && targetApp !== sourceApp,
+    sourceApp &&
+    sourceApp !== 'workbench' &&
+    targetApp &&
+    targetApp !== sourceApp,
   );
 }
 

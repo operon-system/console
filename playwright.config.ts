@@ -29,7 +29,7 @@ export default defineConfig({
     ? undefined
     : {
         command:
-          'pnpm --filter @operon/shell exec vite --mode development --port 5329 --strictPort',
+          'pnpm --filter @operon/workbench exec vite --mode development --port 5329 --strictPort',
         reuseExistingServer: !isCI,
         timeout: 60_000,
         url: baseURL,

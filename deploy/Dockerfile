@@ -19,10 +19,10 @@ COPY scripts ./scripts
 # Install dependencies using cache mount
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
-# Build shell
+# Build workbench
 ARG VITE_GATEWAY_PORT=8765
 ENV VITE_GATEWAY_PORT=$VITE_GATEWAY_PORT
-RUN pnpm --filter @operon/shell build
+RUN pnpm --filter @operon/workbench build
 
 # Production Stage: Nginx Alpine
 FROM nginx:stable-alpine AS production
@@ -30,7 +30,7 @@ FROM nginx:stable-alpine AS production
 RUN rm -rf /etc/nginx/conf.d/default.conf
 
 # Copy build artifacts
-COPY --from=builder /app/apps/shell/dist /usr/share/nginx/html
+COPY --from=builder /app/apps/workbench/dist /usr/share/nginx/html
 
 # Copy nginx config
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf

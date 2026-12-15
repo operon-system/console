@@ -75,12 +75,12 @@ export function syncVersion(version, { canonical = false } = {}) {
   parseVersion(version);
   for (const file of [
     'package.json',
-    'apps/shell/package.json',
-    'apps/shell/src-tauri/tauri.conf.json',
+    'apps/workbench/package.json',
+    'apps/workbench/src-tauri/tauri.conf.json',
   ]) {
     writeJson(file, { ...readJson(file), version });
   }
-  const cargoPath = resolve(root, 'apps/shell/src-tauri/Cargo.toml');
+  const cargoPath = resolve(root, 'apps/workbench/src-tauri/Cargo.toml');
   writeFileSync(
     cargoPath,
     readFileSync(cargoPath, 'utf8').replace(
@@ -88,7 +88,7 @@ export function syncVersion(version, { canonical = false } = {}) {
       `$1${version}$2`,
     ),
   );
-  const lockPath = resolve(root, 'apps/shell/src-tauri/Cargo.lock');
+  const lockPath = resolve(root, 'apps/workbench/src-tauri/Cargo.lock');
   const lock = readFileSync(lockPath, 'utf8');
   if (!/name = "desktop"\r?\nversion = "/.test(lock))
     throw new Error('desktop entry missing from Cargo.lock');
@@ -106,15 +106,15 @@ export function assertVersions() {
   parseVersion(product.version);
   const values = [
     'package.json',
-    'apps/shell/package.json',
-    'apps/shell/src-tauri/tauri.conf.json',
+    'apps/workbench/package.json',
+    'apps/workbench/src-tauri/tauri.conf.json',
   ].map((file) => [file, readJson(file).version]);
   const cargo = readFileSync(
-    resolve(root, 'apps/shell/src-tauri/Cargo.toml'),
+    resolve(root, 'apps/workbench/src-tauri/Cargo.toml'),
     'utf8',
   ).match(/^version = "([^"]+)"/m)?.[1];
   const lock = readFileSync(
-    resolve(root, 'apps/shell/src-tauri/Cargo.lock'),
+    resolve(root, 'apps/workbench/src-tauri/Cargo.lock'),
     'utf8',
   ).match(/name = "desktop"\r?\nversion = "([^"]+)"/)?.[1];
   for (const [file, version] of [

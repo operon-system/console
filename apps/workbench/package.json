@@ -1,11 +1,11 @@
 {
-  "name": "@operon/shell",
+  "name": "@operon/workbench",
   "version": "5.8.0",
   "homepage": "https://operon.com",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/operon/console.git",
-    "directory": "apps/shell"
+    "directory": "apps/workbench"
   },
   "license": "MIT",
   "author": "operon",

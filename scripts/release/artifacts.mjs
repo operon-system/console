@@ -115,8 +115,8 @@ export function updaterManifest(manifest) {
 
 export async function verifyReleaseDirectory(
   directory,
-  publicKey = readJson('apps/shell/src-tauri/tauri.conf.json').plugins.updater
-    .pubkey,
+  publicKey = readJson('apps/workbench/src-tauri/tauri.conf.json').plugins
+    .updater.pubkey,
 ) {
   const manifest = JSON.parse(
     await readFile(join(directory, 'release-manifest.json'), 'utf8'),
@@ -180,7 +180,7 @@ export async function packageRelease({
   binaryDirectory,
   outputDirectory,
   context,
-  webDirectory = resolve(root, 'apps/shell/dist'),
+  webDirectory = resolve(root, 'apps/workbench/dist'),
 }) {
   if (context.repository !== config.repository)
     throw new Error('Unexpected release repository');
@@ -338,7 +338,7 @@ if (isMain(import.meta.url)) {
     const binaryDirectory = resolve(
       root,
       process.env.RELEASE_BINARY_DIR ??
-        'apps/shell/src-tauri/target/x86_64-pc-windows-msvc/release',
+        'apps/workbench/src-tauri/target/x86_64-pc-windows-msvc/release',
     );
     await (process.argv.includes('--preview')
       ? packagePreview(binaryDirectory, directory)

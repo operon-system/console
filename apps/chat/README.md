@@ -4,5 +4,5 @@ Chat micro-app (`chat:*` Pinia stores, `src/manifest.ts` routes, `useKernel()` h
 
 ```sh
 pnpm dev:chat   # Standalone mock-host sandbox (port 5326)
-pnpm dev:shell    # Embedded at /chat
+pnpm dev:workbench # Embedded at /chat
 ```

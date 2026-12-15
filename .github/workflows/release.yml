@@ -40,7 +40,7 @@ jobs:
           pnpm desktop:check
           pnpm release:prepare
       - name: Build signed updater artifacts
-        working-directory: console/apps/shell
+        working-directory: console/apps/workbench
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
@@ -58,7 +58,7 @@ jobs:
         run: |
           pnpm release:package
           pnpm release:verify
-          Remove-Item -Recurse -Force apps/shell/src-tauri/target/x86_64-pc-windows-msvc/release/bundle, apps/shell/src-tauri/target/x86_64-pc-windows-msvc/release/desktop.exe, apps/shell/src-tauri/target/x86_64-pc-windows-msvc/release/Operon.exe -ErrorAction SilentlyContinue
+          Remove-Item -Recurse -Force apps/workbench/src-tauri/target/x86_64-pc-windows-msvc/release/bundle, apps/workbench/src-tauri/target/x86_64-pc-windows-msvc/release/desktop.exe, apps/workbench/src-tauri/target/x86_64-pc-windows-msvc/release/Operon.exe -ErrorAction SilentlyContinue
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: release-${{ steps.release.outputs.tag }}

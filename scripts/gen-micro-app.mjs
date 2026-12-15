@@ -202,7 +202,7 @@ ${titleName} micro-app (\`${name}:*\` Pinia stores, \`src/manifest.ts\` routes, 
 
 \`\`\`sh
 pnpm dev:${name}   # Standalone mock-host sandbox (port ${nextPort})
-pnpm dev:shell    # Embedded at /${name}
+pnpm dev:workbench # Embedded at /${name}
 \`\`\`
 `,
 );
@@ -436,8 +436,8 @@ test.describe('${titleName} micro-app', () => {
   'utf8',
 );
 
-// 3. Register in Host Shell (apps/shell/package.json)
-const shellPkgPath = join(root, 'apps', 'shell', 'package.json');
+// 3. Register in Host Workbench (apps/workbench/package.json)
+const shellPkgPath = join(root, 'apps', 'workbench', 'package.json');
 const shellPkg = JSON.parse(readFileSync(shellPkgPath, 'utf8'));
 shellPkg.dependencies[`@operon/${name}`] = 'workspace:*';
 writeFileSync(shellPkgPath, `${JSON.stringify(shellPkg, null, 2)}\n`, 'utf8');
@@ -446,7 +446,7 @@ writeFileSync(shellPkgPath, `${JSON.stringify(shellPkg, null, 2)}\n`, 'utf8');
 const shellRoutePath = join(
   root,
   'apps',
-  'shell',
+  'workbench',
   'src',
   'router',
   'routes',
@@ -478,7 +478,7 @@ export default defineMicroAppRouteModule({
 const manifestJsonPath = join(
   root,
   'apps',
-  'shell',
+  'workbench',
   'public',
   'apps.manifest.json',
 );
@@ -504,7 +504,7 @@ if (existsSync(manifestJsonPath)) {
 const appsRegistryPath = join(
   root,
   'apps',
-  'shell',
+  'workbench',
   'src',
   'registry',
   'apps.ts',
@@ -538,7 +538,7 @@ for (const [lang, titleTranslation] of [
   const i18nPath = join(
     root,
     'apps',
-    'shell',
+    'workbench',
     'src',
     'locales',
     'langs',
@@ -570,5 +570,5 @@ console.log(
   `  👉 Standalone Dev:    pnpm dev:${name} (http://localhost:${nextPort})`,
 );
 console.log(
-  `  👉 Shell Integrated:  pnpm dev:shell (http://localhost:5320/${name})`,
+  `  👉 Workbench Integrated: pnpm dev:workbench (http://localhost:5320/${name})`,
 );

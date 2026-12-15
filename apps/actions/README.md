@@ -4,5 +4,5 @@ Actions micro-app (`src/manifest.ts` routes, `useKernel()` host kernel).
 
 ```sh
 pnpm dev:actions   # Standalone mock-host sandbox (port 5325)
-pnpm dev:shell     # Embedded at /actions
+pnpm dev:workbench # Embedded at /actions
 ```

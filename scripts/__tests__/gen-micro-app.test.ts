@@ -12,7 +12,7 @@ describe('gen-micro-app CLI Scaffolder', () => {
   const shellRoutePath = join(
     sandboxDir,
     'apps',
-    'shell',
+    'workbench',
     'src',
     'router',
     'routes',
@@ -22,24 +22,34 @@ describe('gen-micro-app CLI Scaffolder', () => {
 
   beforeEach(() => {
     rmSync(sandboxDir, { force: true, recursive: true });
-    mkdirSync(join(sandboxDir, 'apps', 'shell', 'public'), { recursive: true });
-    mkdirSync(join(sandboxDir, 'apps', 'shell', 'src', 'registry'), {
+    mkdirSync(join(sandboxDir, 'apps', 'workbench', 'public'), {
+      recursive: true,
+    });
+    mkdirSync(join(sandboxDir, 'apps', 'workbench', 'src', 'registry'), {
       recursive: true,
     });
     mkdirSync(
-      join(sandboxDir, 'apps', 'shell', 'src', 'router', 'routes', 'modules'),
+      join(
+        sandboxDir,
+        'apps',
+        'workbench',
+        'src',
+        'router',
+        'routes',
+        'modules',
+      ),
       {
         recursive: true,
       },
     );
     mkdirSync(
-      join(sandboxDir, 'apps', 'shell', 'src', 'locales', 'langs', 'en-US'),
+      join(sandboxDir, 'apps', 'workbench', 'src', 'locales', 'langs', 'en-US'),
       {
         recursive: true,
       },
     );
     mkdirSync(
-      join(sandboxDir, 'apps', 'shell', 'src', 'locales', 'langs', 'vi-VN'),
+      join(sandboxDir, 'apps', 'workbench', 'src', 'locales', 'langs', 'vi-VN'),
       {
         recursive: true,
       },
@@ -47,22 +57,22 @@ describe('gen-micro-app CLI Scaffolder', () => {
 
     // Seed mock structure in sandbox
     cpSync(
-      join(repoRoot, 'apps', 'shell', 'package.json'),
-      join(sandboxDir, 'apps', 'shell', 'package.json'),
+      join(repoRoot, 'apps', 'workbench', 'package.json'),
+      join(sandboxDir, 'apps', 'workbench', 'package.json'),
     );
     cpSync(
-      join(repoRoot, 'apps', 'shell', 'public', 'apps.manifest.json'),
-      join(sandboxDir, 'apps', 'shell', 'public', 'apps.manifest.json'),
+      join(repoRoot, 'apps', 'workbench', 'public', 'apps.manifest.json'),
+      join(sandboxDir, 'apps', 'workbench', 'public', 'apps.manifest.json'),
     );
     cpSync(
-      join(repoRoot, 'apps', 'shell', 'src', 'registry', 'apps.ts'),
-      join(sandboxDir, 'apps', 'shell', 'src', 'registry', 'apps.ts'),
+      join(repoRoot, 'apps', 'workbench', 'src', 'registry', 'apps.ts'),
+      join(sandboxDir, 'apps', 'workbench', 'src', 'registry', 'apps.ts'),
     );
     cpSync(
       join(
         repoRoot,
         'apps',
-        'shell',
+        'workbench',
         'src',
         'locales',
         'langs',
@@ -72,7 +82,7 @@ describe('gen-micro-app CLI Scaffolder', () => {
       join(
         sandboxDir,
         'apps',
-        'shell',
+        'workbench',
         'src',
         'locales',
         'langs',
@@ -84,7 +94,7 @@ describe('gen-micro-app CLI Scaffolder', () => {
       join(
         repoRoot,
         'apps',
-        'shell',
+        'workbench',
         'src',
         'locales',
         'langs',
@@ -94,7 +104,7 @@ describe('gen-micro-app CLI Scaffolder', () => {
       join(
         sandboxDir,
         'apps',
-        'shell',
+        'workbench',
         'src',
         'locales',
         'langs',
@@ -184,7 +194,7 @@ describe('gen-micro-app CLI Scaffolder', () => {
     expect(viewSrc).toContain('Badge');
 
     const registrySrc = readFileSync(
-      join(sandboxDir, 'apps', 'shell', 'src', 'registry', 'apps.ts'),
+      join(sandboxDir, 'apps', 'workbench', 'src', 'registry', 'apps.ts'),
       'utf8',
     );
     expect(registrySrc).toContain(`'${testAppName}':`);

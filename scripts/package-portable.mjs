@@ -8,7 +8,7 @@ import { readJson, root } from './release/common.mjs';
 const binaryDirectory = resolve(
   root,
   process.env.RELEASE_BINARY_DIR ??
-    'apps/shell/src-tauri/target/x86_64-pc-windows-msvc/release',
+    'apps/workbench/src-tauri/target/x86_64-pc-windows-msvc/release',
 );
 const outputDirectory = resolve(
   root,
