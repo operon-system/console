@@ -1,0 +1,92 @@
+@keyframes welcome-beam-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes welcome-shimmer-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+
+  35%,
+  100% {
+    transform: translateX(240%) skewX(-18deg);
+  }
+}
+
+.welcome-border-beam {
+  position: relative;
+  padding: 1px;
+  overflow: hidden;
+  border-radius: 1rem;
+}
+
+.welcome-border-beam::before {
+  position: absolute;
+  inset: -120%;
+  content: '';
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 260deg,
+    hsl(var(--primary) / 85%) 315deg,
+    transparent 360deg
+  );
+  animation: welcome-beam-spin 7s linear infinite;
+}
+
+.welcome-shimmer-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.welcome-shimmer-btn::after {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 45%;
+  pointer-events: none;
+  content: '';
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(255 255 255 / 24%),
+    transparent
+  );
+  animation: welcome-shimmer-sweep 4.2s ease-in-out infinite;
+}
+
+.welcome-spotlight-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.welcome-spotlight-card::before {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: '';
+  background: radial-gradient(
+    420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    hsl(var(--primary) / 12%),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.welcome-spotlight-card:hover::before {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-border-beam::before,
+  .welcome-shimmer-btn::after {
+    animation: none;
+  }
+}

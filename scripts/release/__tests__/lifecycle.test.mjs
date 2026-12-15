@@ -271,6 +271,18 @@ describe('signed release artifacts', () => {
     expect(() =>
       validateManifest({ ...manifestFixture(), tag: 'v0.0.0' }),
     ).toThrow(/.+/);
+
+    const withWeb = manifestFixture();
+    withWeb.artifacts.push({
+      name: 'Operon-5.8.1-web.zip',
+      kind: 'web',
+      platform: 'any',
+      size: 2048,
+      sha256: 'd'.repeat(64),
+      url: artifactUrl(withWeb.tag, 'Operon-5.8.1-web.zip'),
+    });
+    expect(() => validateManifest(withWeb)).not.toThrow();
+    expect(updaterManifest(withWeb).platforms.any).toBeUndefined();
   });
   it('verifies the entire release directory and rejects stale files or a changed updater', async () => {
     const directory = await mkdtemp(join(tmpdir(), 'operon-artifact-test-'));

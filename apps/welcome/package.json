@@ -1,0 +1,35 @@
+{
+  "name": "@operon/welcome",
+  "version": "5.8.0",
+  "private": true,
+  "homepage": "https://operon.tuquet.com",
+  "license": "MIT",
+  "author": "operon",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite --port 5329 --host",
+    "preview": "vite preview",
+    "typecheck": "vue-tsc --noEmit --skipLibCheck"
+  },
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "dependencies": {
+    "@lucide/vue": "catalog:",
+    "@operon-core/shadcn-ui": "workspace:*",
+    "@operon/common-ui": "workspace:*",
+    "@operon/locales": "workspace:*",
+    "@operon/preferences": "workspace:*",
+    "@operon/styles": "workspace:*",
+    "@operon/types": "workspace:*",
+    "@operon/utils": "workspace:*",
+    "vue": "catalog:",
+    "vue-router": "catalog:"
+  },
+  "devDependencies": {
+    "@operon/vite-config": "workspace:*",
+    "vite": "catalog:",
+    "vue-tsc": "catalog:"
+  }
+}

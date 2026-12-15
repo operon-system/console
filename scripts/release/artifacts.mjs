@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import {
   copyFile,
   mkdir,
@@ -66,7 +67,10 @@ export function validateManifest(manifest) {
     )
       throw new Error('Invalid release artifact metadata');
     names.add(artifact.name);
-    if (
+    if (artifact.kind === 'web') {
+      if (!['any', ...config.platforms].includes(artifact.platform))
+        throw new Error('Invalid web release platform');
+    } else if (
       !config.platforms.includes(artifact.platform) ||
       !['installer', 'portable'].includes(artifact.kind)
     )
@@ -74,6 +78,11 @@ export function validateManifest(manifest) {
     if (artifact.kind === 'installer' && !artifact.signature)
       throw new Error('Updater installer signature is missing');
   }
+  const webArtifacts = manifest.artifacts.filter(
+    (artifact) => artifact.kind === 'web',
+  );
+  if (webArtifacts.length > 1)
+    throw new Error('Expected at most one web artifact');
   for (const platform of config.platforms) {
     for (const kind of ['installer', 'portable']) {
       if (
@@ -171,6 +180,7 @@ export async function packageRelease({
   binaryDirectory,
   outputDirectory,
   context,
+  webDirectory = resolve(root, 'apps/shell/dist'),
 }) {
   if (context.repository !== config.repository)
     throw new Error('Unexpected release repository');
@@ -225,6 +235,31 @@ export async function packageRelease({
       ...(kind === 'installer'
         ? { signature: await readText(`${file}.sig`) }
         : {}),
+    });
+  }
+  if (existsSync(join(webDirectory, 'index.html'))) {
+    const webName = `Operon-${context.version}-web.zip`;
+    execFileSync(
+      'tar',
+      [
+        '-a',
+        '-c',
+        '-f',
+        join(outputDirectory, webName),
+        '-C',
+        webDirectory,
+        '.',
+      ],
+      { stdio: 'inherit' },
+    );
+    const webFile = join(outputDirectory, webName);
+    artifacts.push({
+      name: webName,
+      kind: 'web',
+      platform: 'any',
+      size: await fileSize(webFile),
+      sha256: await fileDigest(webFile),
+      url: artifactUrl(context.tag, webName),
     });
   }
   const manifest = {
