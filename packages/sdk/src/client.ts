@@ -27,6 +27,7 @@ import type {
   BrowserTabsResponse,
   BulkUpdateTasksRequest,
   ChatCheckpointsResponse,
+  ChatRecallResponse,
   ChatThreadStateResponse,
   ChatWorkspaceStateResponse,
   CiDeleteResponse,
@@ -45,6 +46,7 @@ import type {
   CreateBrowserResponse,
   CreateProxyRequest,
   CreateTaskRequest,
+  CreateWorkspaceMemoryRequest,
   CreateWorkspaceRequest,
   CredentialList,
   DeleteAccessTokenResponse,
@@ -57,6 +59,7 @@ import type {
   ExportBundleResponse,
   ExportCookiesResponse,
   FocusBrowserResponse,
+  GetSkillQuery,
   HealthResponse,
   ImportBundleRequest,
   ImportBundleResponse,
@@ -67,6 +70,7 @@ import type {
   ListBrowsersQuery,
   ListDriversResponse,
   ListProxiesQuery,
+  ListSkillsQuery,
   ListTrashBrowsersQuery,
   ListWorkspaceBrowserActivityQuery,
   MarkNotificationsReadRequest,
@@ -82,10 +86,10 @@ import type {
   ProcessOutputPage,
   ProcessSummary,
   ProxyResponse,
-  ResetDbRequest,
-  ResetDbResponse,
+  RecallChatQuery,
   RunnerIdentityResponse,
   SaveChatThreadStateRequest,
+  SaveSkillRequest,
   SecretOpResult,
   SecretStoreStatus,
   SetDefaultBrowserResponse,
@@ -93,6 +97,8 @@ import type {
   SetSecretRequest,
   SideloadExtensionPayload,
   SideloadExtensionResponse,
+  SkillListResponse,
+  SkillRecord,
   StartBrowserSessionRequest,
   StartBrowserSessionResponse,
   StartBrowserSyncRequest,
@@ -114,8 +120,12 @@ import type {
   UpdateBrowsersSettingsRequest,
   UpdateChatWorkspaceRequest,
   UpdateOperatorProfileRequest,
+  UpdateSkillRequest,
+  UpdateWorkspaceMemoryRequest,
   UpdateWorkspaceRequest,
   WorkspaceListResponse,
+  WorkspaceMemoryListResponse,
+  WorkspaceMemoryRecord,
   WorkspaceRecord,
 } from './types';
 
@@ -715,12 +725,6 @@ export function createOperonClient(options: OperonClientOptions = {}) {
           method: 'DELETE',
         }),
 
-      dbReset: (body: ResetDbRequest = {}) =>
-        request<ResetDbResponse>('/api/v1/system/db/reset', {
-          body: JSON.stringify(body),
-          method: 'POST',
-        }),
-
       info: () =>
         request<RunnerIdentityResponse>('/api/v1/system/info', {
           method: 'GET',
@@ -902,6 +906,71 @@ export function createOperonClient(options: OperonClientOptions = {}) {
             method: 'PUT',
           }),
       },
+
+      recall: (query: RecallChatQuery) =>
+        request<ChatRecallResponse>(
+          `/api/v1/chat/recall${buildQuery({ ...query })}`,
+          { method: 'GET' },
+        ),
+    },
+
+    skills: {
+      get: (id: string, query?: GetSkillQuery) =>
+        request<SkillRecord>(
+          `/api/v1/skills/${encodeURIComponent(id)}${buildQuery({ ...query })}`,
+          { method: 'GET' },
+        ),
+
+      list: (query?: ListSkillsQuery) =>
+        request<SkillListResponse>(
+          `/api/v1/skills${buildQuery({ ...query })}`,
+          { method: 'GET' },
+        ),
+
+      remove: (id: string) =>
+        request<SystemResponse>(`/api/v1/skills/${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+        }),
+
+      save: (body: SaveSkillRequest) =>
+        request<SkillRecord>('/api/v1/skills', {
+          body: JSON.stringify(body),
+          method: 'POST',
+        }),
+
+      update: (id: string, body: UpdateSkillRequest) =>
+        request<SkillRecord>(`/api/v1/skills/${encodeURIComponent(id)}`, {
+          body: JSON.stringify(body),
+          method: 'PUT',
+        }),
+    },
+
+    memory: {
+      create: (body: CreateWorkspaceMemoryRequest) =>
+        request<WorkspaceMemoryRecord>('/api/v1/memory', {
+          body: JSON.stringify(body),
+          method: 'POST',
+        }),
+
+      list: (workspaceId: string) =>
+        request<WorkspaceMemoryListResponse>(
+          `/api/v1/memory${buildQuery({ workspaceId })}`,
+          { method: 'GET' },
+        ),
+
+      remove: (id: string) =>
+        request<SystemResponse>(`/api/v1/memory/${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+        }),
+
+      update: (id: string, body: UpdateWorkspaceMemoryRequest) =>
+        request<WorkspaceMemoryRecord>(
+          `/api/v1/memory/${encodeURIComponent(id)}`,
+          {
+            body: JSON.stringify(body),
+            method: 'PUT',
+          },
+        ),
     },
   };
 }

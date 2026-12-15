@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import type { SupportedLanguagesType } from '@operon/locales';
 
-import { computed, ref } from 'vue';
+import type { CopyStatus } from './components/QuickstartTerminal.vue';
+
+import { computed, onBeforeUnmount, ref } from 'vue';
 
 import {
   preferences,
@@ -15,6 +17,12 @@ import {
   Button,
   Card,
   CardContent,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
   Select,
   SelectContent,
   SelectItem,
@@ -22,6 +30,7 @@ import {
 } from '@operon-core/shadcn-ui';
 
 import {
+  AlertCircle,
   ArrowUpRight,
   Bot,
   Check,
@@ -32,11 +41,15 @@ import {
   Globe,
   Layers,
   LockKeyhole,
+  Moon,
   ShieldCheck,
+  Sun,
+  Terminal,
   Zap,
 } from '@lucide/vue';
 
 import { $t, loadLocaleMessages } from '#/locales';
+import { copyToClipboard } from '#/utils/clipboard';
 
 import ConsolePreview from './components/ConsolePreview.vue';
 import QuickstartTerminal from './components/QuickstartTerminal.vue';
@@ -47,6 +60,7 @@ const DOCS_URL = 'https://docs.tuquet.com';
 const GITHUB_URL = 'https://github.com/operon-system/operon';
 const RELEASES_URL = 'https://github.com/operon-system/operon/releases';
 const LOCAL_CONSOLE_URL = 'http://localhost:5320';
+const LOCAL_CONSOLE_CMD = 'opn web';
 const RELEASE_DOWNLOAD_BASE = `${GITHUB_URL}/releases/latest/download`;
 
 const INSTALL_COMMANDS = {
@@ -59,8 +73,20 @@ const isWindowsHost =
   navigator.userAgent.toLowerCase().includes('windows');
 
 const { isDark } = usePreferences();
-const copied = ref(false);
+const copyStatus = ref<CopyStatus>('idle');
+const consoleDialogOpen = ref(false);
+const consoleCmdCopied = ref(false);
 let copyResetTimer: ReturnType<typeof setTimeout> | undefined;
+let dialogCopyTimer: ReturnType<typeof setTimeout> | undefined;
+
+onBeforeUnmount(() => {
+  if (copyResetTimer) {
+    clearTimeout(copyResetTimer);
+  }
+  if (dialogCopyTimer) {
+    clearTimeout(dialogCopyTimer);
+  }
+});
 
 const currentLocale = computed<SupportedLanguagesType>(() =>
   preferences.app.locale === 'vi-VN' ? 'vi-VN' : 'en-US',
@@ -75,6 +101,16 @@ const logoSrc = computed(() =>
 const primaryInstallCommand = computed(() =>
   isWindowsHost ? INSTALL_COMMANDS.windows : INSTALL_COMMANDS.unix,
 );
+
+const heroCopyLabel = computed(() => {
+  if (copyStatus.value === 'copied') {
+    return $t('welcome.ctaCopiedCli');
+  }
+  if (copyStatus.value === 'failed') {
+    return $t('welcome.ctaCopyFailed');
+  }
+  return $t('welcome.ctaCopyCli');
+});
 
 const proofItems = computed(() => [
   $t('welcome.proof1'),
@@ -130,19 +166,41 @@ const bentoCards = computed(() => [
 async function copyInstallCommand(
   command: string = primaryInstallCommand.value,
 ) {
-  try {
-    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(command);
-    }
-  } finally {
-    copied.value = true;
-    if (copyResetTimer) {
-      clearTimeout(copyResetTimer);
-    }
-    copyResetTimer = setTimeout(() => {
-      copied.value = false;
-    }, 2200);
+  const ok = await copyToClipboard(command);
+  copyStatus.value = ok ? 'copied' : 'failed';
+  if (copyResetTimer) {
+    clearTimeout(copyResetTimer);
   }
+  copyResetTimer = setTimeout(() => {
+    copyStatus.value = 'idle';
+  }, 2200);
+}
+
+async function copyLocalConsoleCommand() {
+  const ok = await copyToClipboard(LOCAL_CONSOLE_CMD);
+  if (!ok) {
+    return;
+  }
+  consoleCmdCopied.value = true;
+  if (dialogCopyTimer) {
+    clearTimeout(dialogCopyTimer);
+  }
+  dialogCopyTimer = setTimeout(() => {
+    consoleCmdCopied.value = false;
+  }, 2000);
+}
+
+function toggleTheme() {
+  updatePreferences({
+    theme: {
+      mode: isDark.value ? 'light' : 'dark',
+    },
+  });
+}
+
+function openLocalConsolePage() {
+  consoleDialogOpen.value = false;
+  openWindow(LOCAL_CONSOLE_URL, { target: '_blank' });
 }
 
 async function handleLocaleChange(value: unknown) {
@@ -173,7 +231,7 @@ function handleSpotlightMove(event: MouseEvent) {
   >
     <div
       aria-hidden="true"
-      class="pointer-events-none absolute inset-x-0 top-0 h-[34rem] bg-[radial-gradient(ellipse_75%_60%_at_50%_-15%,hsl(var(--primary)/0.16),transparent_70%)]"
+      class="pointer-events-none absolute inset-x-0 top-0 h-[34rem] bg-[radial-gradient(ellipse_75%_60%_at_50%_-15%,hsl(var(--primary)/0.14),transparent_70%)]"
     ></div>
 
     <header
@@ -199,7 +257,7 @@ function handleSpotlightMove(event: MouseEvent) {
           </Badge>
         </div>
 
-        <div class="flex items-center gap-2 sm:gap-2.5">
+        <div class="flex items-center gap-1.5 sm:gap-2.5">
           <Button
             size="sm"
             variant="ghost"
@@ -217,6 +275,17 @@ function handleSpotlightMove(event: MouseEvent) {
           >
             <span>{{ $t('welcome.navGithub') }}</span>
             <ExternalLink class="size-3.5" />
+          </Button>
+
+          <Button
+            size="icon"
+            variant="outline"
+            :aria-label="$t('welcome.themeToggleAria')"
+            class="size-8 border-border/70 bg-card/60 shadow-none"
+            @click="toggleTheme"
+          >
+            <Sun v-if="isDark" class="size-3.5" />
+            <Moon v-else class="size-3.5" />
           </Button>
 
           <Select
@@ -248,7 +317,7 @@ function handleSpotlightMove(event: MouseEvent) {
             size="sm"
             variant="outline"
             class="h-8 gap-1 shadow-none"
-            @click="openWindow(LOCAL_CONSOLE_URL, { target: '_blank' })"
+            @click="consoleDialogOpen = true"
           >
             <span>{{ $t('welcome.navOpenLocal') }}</span>
             <ArrowUpRight class="size-3.5" />
@@ -283,23 +352,18 @@ function handleSpotlightMove(event: MouseEvent) {
           </p>
 
           <div class="mt-8 flex flex-wrap items-center gap-3">
-            <Button
-              size="lg"
-              class="welcome-shimmer-btn gap-2"
-              @click="copyInstallCommand()"
-            >
-              <Check v-if="copied" class="size-4" />
+            <Button size="lg" class="gap-2" @click="copyInstallCommand()">
+              <Check v-if="copyStatus === 'copied'" class="size-4" />
+              <AlertCircle v-else-if="copyStatus === 'failed'" class="size-4" />
               <Copy v-else class="size-4" />
-              <span>{{
-                copied ? $t('welcome.ctaCopiedCli') : $t('welcome.ctaCopyCli')
-              }}</span>
+              <span>{{ heroCopyLabel }}</span>
             </Button>
 
             <Button
               size="lg"
               variant="outline"
               class="gap-1.5 shadow-none"
-              @click="openWindow(LOCAL_CONSOLE_URL, { target: '_blank' })"
+              @click="consoleDialogOpen = true"
             >
               <span>{{ $t('welcome.ctaOpenLocal') }}</span>
               <ArrowUpRight class="size-4" />
@@ -333,7 +397,7 @@ function handleSpotlightMove(event: MouseEvent) {
         <div class="lg:col-span-6">
           <QuickstartTerminal
             :commands="INSTALL_COMMANDS"
-            :copied="copied"
+            :copy-status="copyStatus"
             @copy="copyInstallCommand"
           />
         </div>
@@ -436,5 +500,57 @@ function handleSpotlightMove(event: MouseEvent) {
         </div>
       </div>
     </footer>
+
+    <Dialog v-model:open="consoleDialogOpen">
+      <DialogContent class="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{{ $t('welcome.consoleDialogTitle') }}</DialogTitle>
+          <DialogDescription>
+            {{ $t('welcome.consoleDialogDesc') }}
+          </DialogDescription>
+        </DialogHeader>
+
+        <div class="flex flex-col gap-3 text-xs text-muted-foreground">
+          <p>{{ $t('welcome.consoleDialogStep1') }}</p>
+          <div
+            class="flex items-center justify-between gap-2 rounded-lg border border-border/70 bg-muted/40 px-3 py-2 font-mono text-foreground"
+          >
+            <div class="flex items-center gap-2">
+              <Terminal class="size-3.5 text-primary" />
+              <code>$ {{ LOCAL_CONSOLE_CMD }}</code>
+            </div>
+            <Button
+              size="sm"
+              variant="ghost"
+              :aria-label="$t('welcome.copyAria')"
+              class="h-7 gap-1 px-2 text-xs"
+              @click="copyLocalConsoleCommand"
+            >
+              <Check v-if="consoleCmdCopied" class="size-3 text-primary" />
+              <Copy v-else class="size-3" />
+              <span>{{
+                consoleCmdCopied
+                  ? $t('welcome.copiedLabel')
+                  : $t('welcome.copyLabel')
+              }}</span>
+            </Button>
+          </div>
+          <p>{{ $t('welcome.consoleDialogStep2') }}</p>
+          <p class="rounded-md bg-muted/30 px-3 py-2">
+            {{ $t('welcome.consoleDialogDockerNote') }}
+          </p>
+        </div>
+
+        <DialogFooter class="gap-2 sm:gap-0">
+          <Button variant="outline" @click="consoleDialogOpen = false">
+            {{ $t('welcome.consoleDialogCancel') }}
+          </Button>
+          <Button class="gap-1.5" @click="openLocalConsolePage">
+            <span>{{ $t('welcome.consoleDialogConfirm') }}</span>
+            <ArrowUpRight class="size-4" />
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>

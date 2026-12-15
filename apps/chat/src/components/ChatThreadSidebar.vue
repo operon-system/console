@@ -1,9 +1,14 @@
 <script setup lang="ts">
-import type { ChatThreadSummary } from '../types';
+import type { ChatRecallMatch, ChatThreadSummary } from '../types';
 
-import { computed, ref } from 'vue';
+import { computed, getCurrentInstance, ref, watch } from 'vue';
 
 import { confirm, EmptyState } from '@operon/common-ui';
+import {
+  createKernelGatewayClient,
+  createMockKernel,
+  useKernel,
+} from '@operon/kernel';
 
 import {
   Badge,
@@ -15,6 +20,7 @@ import {
 } from '@operon-core/shadcn-ui';
 
 import { MessageSquare, Plus, Search, Trash2 } from '@lucide/vue';
+import { useDebounceFn } from '@vueuse/core';
 
 import { $t } from '../locales';
 
@@ -29,7 +35,37 @@ const emit = defineEmits<{
   select: [id: string];
 }>();
 
+const kernel = getCurrentInstance() ? useKernel() : createMockKernel();
+const client = createKernelGatewayClient(kernel.api);
+
 const query = ref('');
+const recallMatches = ref<ChatRecallMatch[] | null>(null);
+
+const runFtsRecall = useDebounceFn(async (raw: string) => {
+  const q = raw.trim();
+  if (q.length < 2) {
+    recallMatches.value = null;
+    return;
+  }
+  try {
+    const res = await client.chat.recall({
+      limit: 20,
+      q,
+      workspaceId: kernel.workspace.activeId || undefined,
+    });
+    recallMatches.value = res.matches;
+  } catch {
+    recallMatches.value = null;
+  }
+}, 220);
+
+watch(query, (next) => {
+  if (!next.trim()) {
+    recallMatches.value = null;
+    return;
+  }
+  void runFtsRecall(next);
+});
 
 async function requestDelete(id: string) {
   await confirm({
@@ -45,9 +81,24 @@ async function requestDelete(id: string) {
   }).catch(() => {});
 }
 
-const filteredThreads = computed(() => {
+interface SidebarThreadRow extends ChatThreadSummary {
+  snippet?: string;
+}
+
+const filteredThreads = computed<SidebarThreadRow[]>(() => {
   const q = query.value.trim().toLowerCase();
   if (!q) return props.threads;
+  if (recallMatches.value !== null) {
+    return recallMatches.value.map((m) => ({
+      createdAt: m.updatedAt,
+      id: m.threadId,
+      messageCount: m.messageCount,
+      snippet: m.snippet,
+      title: m.title,
+      updatedAt: m.updatedAt,
+      workspaceId: m.workspaceId,
+    }));
+  }
   return props.threads.filter((t) => t.title.toLowerCase().includes(q));
 });
 </script>
@@ -116,6 +167,12 @@ const filteredThreads = computed(() => {
           >
             <span class="truncate font-medium text-foreground">
               {{ thread.title }}
+            </span>
+            <span
+              v-if="thread.snippet"
+              class="line-clamp-2 text-[11px] text-muted-foreground"
+            >
+              {{ thread.snippet }}
             </span>
             <span
               class="flex items-center gap-1.5 text-xs text-muted-foreground"

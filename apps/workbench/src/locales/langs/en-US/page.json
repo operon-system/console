@@ -9,11 +9,6 @@
     "appLoadErrorDesc": "The application failed to start. Reload the page.",
     "appReloadBtn": "Reload"
   },
-  "dashboard": {
-    "title": "Dashboard",
-    "overview": "Overview",
-    "analytics": "Analytics"
-  },
   "browserCenter": {
     "desc": "Manage browser profiles and fingerprints",
     "title": "Browsers"
@@ -46,51 +41,6 @@
     "auditLogs_desc": "Security events and user actions",
     "roles": "Roles & permissions",
     "roles_desc": "Roles and access permissions"
-  },
-  "analytics": {
-    "title": "Platform analytics",
-    "description": "Usage stats, workspaces, and service health",
-    "badge": "Real-time metrics",
-    "refresh": "Refresh",
-    "metric_workspaces": "Workspaces",
-    "metric_plugins": "Active plugins",
-    "metric_gateway": "Gateway",
-    "metric_latency": "API latency",
-    "core_suffix": "core / modules",
-    "total_workspaces": "Total workspaces",
-    "active_workspaces": "Active",
-    "system_plugins": "System plugins",
-    "core_kernel": "Core Kernel",
-    "modules_extension": "and extension modules",
-    "ready": "Ready",
-    "running": "Running",
-    "waiting": "Waiting for connection",
-    "sso_port": "SSO loopback port",
-    "api_latency": "API latency",
-    "healthy_infra": "All systems ready",
-    "services_title": "Core services",
-    "services_desc": "Status of local services and gateways",
-    "service_database": "Local database",
-    "service_database_desc": "Local SQLite database",
-    "edge_delivery": "Edge delivery",
-    "desktop_gateway": "Local Gateway",
-    "desktop_gateway_desc": "Local Operon gateway",
-    "ready_to_pair": "Ready to pair",
-    "service_gateway": "Local API Gateway",
-    "service_gateway_desc": "Local proxy and REST gateway",
-    "active": "Active",
-    "operational": "Ready",
-    "plugins_distribution": "Plugins distribution",
-    "growth_timeline": "Workspace growth",
-    "weekly_updates": "Recent updates",
-    "actual": "Actual",
-    "service_modules": "Service modules",
-    "records_count": "+{count} records",
-    "active_node": "Active Workspace Node",
-    "workspace_capacity": "Workspace Capacity",
-    "capacity_active": "{active} / {total} active",
-    "total_badge": "Total: {count}",
-    "core_invariants": "System Rules"
   },
   "workspace": {
     "title": "Workspace management",
@@ -258,7 +208,6 @@
     "moduleRequiresGateway": "Requires Gateway",
     "moduleUnlocked": "Open",
     "moduleLocked": "Install Operon first",
-    "moduleAnalyticsDesc": "Workspace counts and activity stats",
     "moduleTasksDesc": "Demo page for task UI components",
     "moduleWorkspacesDesc": "Manage workspaces and team accounts"
   },
@@ -341,11 +290,6 @@
   "chat": {
     "title": "Chat",
     "overview": "Overview"
-  },
-  "openapi": {
-    "title": "OpenAPI",
-    "loadError": "Unable to load OpenAPI specification.",
-    "retry": "Retry"
   },
   "secrets": {
     "title": "Secrets",

@@ -253,6 +253,7 @@ export function resolveChatConnection(
   selectedModelId: string,
   modelName: string,
   provider: string,
+  getSystemContext?: () => string,
 ): ConnectConnectionAdapter {
   switch (provider) {
     case 'byok-openai':
@@ -267,6 +268,7 @@ export function resolveChatConnection(
               : 'https://api.openai.com/v1'),
         },
         modelName || selectedModelId,
+        getSystemContext,
       );
     }
     case 'sse-gateway': {

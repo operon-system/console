@@ -471,15 +471,15 @@ async function runConsoleGate() {
     });
 
     const jwt = createSuperadminJwt();
-    currentRoute = '/dashboard/analytics';
+    currentRoute = '/chat';
     await page.goto(
       `${TARGET_URL}/auth/callback#access_token=${jwt}&refresh_token=mock_refresh`,
       { timeout: 35_000, waitUntil: 'domcontentloaded' },
     );
     await page.waitForTimeout(2500);
     await checkViteOverlay();
-    verifiedRoutes.push('/dashboard/analytics');
-    console.log('  ✓ /dashboard/analytics');
+    verifiedRoutes.push('/chat');
+    console.log('  ✓ /chat');
 
     const protectedRoutes = [
       '/workspaces',

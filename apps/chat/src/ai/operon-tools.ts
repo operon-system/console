@@ -1,5 +1,7 @@
 import type { KernelContext } from '@operon/kernel';
 
+import { createKernelGatewayClient } from '@operon/kernel';
+
 import { toolDefinition } from '@tanstack/ai';
 import { z } from 'zod';
 
@@ -187,6 +189,138 @@ export function createOperonClientTools(kernel: KernelContext) {
     };
   });
 
+  const gatewayClient = createKernelGatewayClient(kernel.api);
+  const resolveWorkspaceId = () => kernel.workspace.activeId || 'ws_default';
+
+  const listSkillsDef = toolDefinition({
+    description:
+      'List compact metadata for workspace SKILL.md procedures or search skills via SQLite FTS5.',
+    inputSchema: z.object({
+      enabledOnly: z.boolean().optional(),
+      q: z.string().optional(),
+    }),
+    name: 'list_skills',
+  });
+
+  const listSkills = listSkillsDef.client(async ({ enabledOnly, q }) => {
+    const res = await gatewayClient.skills.list({
+      enabledOnly,
+      q: q?.trim() || undefined,
+      workspaceId: resolveWorkspaceId(),
+    });
+    return { count: res.skills.length, skills: res.skills };
+  });
+
+  const loadSkillDef = toolDefinition({
+    description:
+      'Load the full SKILL.md body of a workspace skill by ID or slug on demand.',
+    inputSchema: z.object({
+      idOrSlug: z.string().min(1),
+    }),
+    name: 'load_skill',
+  });
+
+  const loadSkill = loadSkillDef.client(async ({ idOrSlug }) => {
+    return await gatewayClient.skills.get(idOrSlug.trim(), {
+      trackUsage: true,
+      workspaceId: resolveWorkspaceId(),
+    });
+  });
+
+  const saveSkillDef = toolDefinition({
+    description:
+      'Create or refine a portable workspace SKILL.md procedure after completing a repeatable task.',
+    inputSchema: z.object({
+      body: z.string().min(1),
+      description: z.string().optional(),
+      enabled: z.boolean().optional(),
+      name: z.string().min(1),
+      slug: z.string().min(1),
+      triggers: z.array(z.string()).optional(),
+    }),
+    name: 'save_skill',
+  });
+
+  const saveSkill = saveSkillDef.client(
+    async ({ body, description, enabled, name, slug, triggers }) => {
+      return await gatewayClient.skills.save({
+        body,
+        description: description ?? '',
+        enabled: enabled ?? true,
+        name,
+        slug,
+        triggers: triggers ?? [],
+        workspaceId: resolveWorkspaceId(),
+      });
+    },
+  );
+
+  const recallSessionsDef = toolDefinition({
+    description:
+      'Search past local chat threads and message bodies via SQLite FTS5.',
+    inputSchema: z.object({
+      limit: z.number().int().min(1).max(30).optional(),
+      q: z.string().min(1),
+    }),
+    name: 'recall_sessions',
+  });
+
+  const recallSessions = recallSessionsDef.client(async ({ limit, q }) => {
+    const res = await gatewayClient.chat.recall({
+      limit: limit ?? 10,
+      q: q.trim(),
+      workspaceId: resolveWorkspaceId(),
+    });
+    return { count: res.matches.length, matches: res.matches };
+  });
+
+  const listWorkspaceMemoryDef = toolDefinition({
+    description:
+      'Read curated, character-bounded memory entries for the active workspace.',
+    inputSchema: emptySchema,
+    name: 'list_workspace_memory',
+  });
+
+  const listWorkspaceMemory = listWorkspaceMemoryDef.client(async () => {
+    return await gatewayClient.memory.list(resolveWorkspaceId());
+  });
+
+  const saveWorkspaceMemoryDef = toolDefinition({
+    description:
+      'Save a concise workspace fact, preference, or rule in bounded local SQLite memory.',
+    inputSchema: z.object({
+      category: z.enum(['fact', 'preference', 'rule']).optional(),
+      content: z.string().min(1),
+      pinned: z.boolean().optional(),
+    }),
+    name: 'save_workspace_memory',
+  });
+
+  const saveWorkspaceMemory = saveWorkspaceMemoryDef.client(
+    async ({ category, content, pinned }) => {
+      return await gatewayClient.memory.create({
+        category: category ?? 'fact',
+        content,
+        pinned: pinned ?? false,
+        workspaceId: resolveWorkspaceId(),
+      });
+    },
+  );
+
+  const deleteWorkspaceMemoryDef = toolDefinition({
+    description: 'Delete a workspace memory entry by ID.',
+    inputSchema: z.object({
+      id: z.string().min(1),
+    }),
+    name: 'delete_workspace_memory',
+  });
+
+  const deleteWorkspaceMemory = deleteWorkspaceMemoryDef.client(
+    async ({ id }) => {
+      return await gatewayClient.memory.remove(id.trim());
+    },
+  );
+
   return [
     inspectGatewayHealth,
     listBrowserProfiles,
@@ -196,5 +330,12 @@ export function createOperonClientTools(kernel: KernelContext) {
     probeProxy,
     inspectCiRuns,
     manageWorkspaces,
+    listSkills,
+    loadSkill,
+    saveSkill,
+    recallSessions,
+    listWorkspaceMemory,
+    saveWorkspaceMemory,
+    deleteWorkspaceMemory,
   ] as const;
 }

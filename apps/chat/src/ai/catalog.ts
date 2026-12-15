@@ -86,6 +86,26 @@ export const SLASH_COMMANDS: SlashCommandDef[] = [
     prompt: '/subagent',
   },
   {
+    command: '/skills',
+    descriptionKey: 'chat.cmd.skills',
+    group: 'operations',
+    prompt: '/skills',
+  },
+  {
+    command: '/memory',
+    descriptionKey: 'chat.cmd.memory',
+    group: 'operations',
+    prompt: '/memory',
+  },
+  {
+    autoSubmit: false,
+    command: '/recall',
+    descriptionKey: 'chat.cmd.recall',
+    group: 'operations',
+    hint: 'proxy-eu-04',
+    prompt: '/recall ',
+  },
+  {
     command: '/stop-browsers',
     descriptionKey: 'chat.cmd.stopBrowsers',
     group: 'control',

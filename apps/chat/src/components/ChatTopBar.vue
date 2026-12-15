@@ -23,9 +23,10 @@ import {
   TooltipTrigger,
 } from '@operon-core/shadcn-ui';
 
-import { BookmarkPlus, PanelLeft, Plus, Settings2 } from '@lucide/vue';
+import { BookmarkPlus, Brain, PanelLeft, Plus, Settings2 } from '@lucide/vue';
 
 import { $t } from '../locales';
+import ChatKnowledgeDialog from './ChatKnowledgeDialog.vue';
 
 const props = defineProps<{
   canSaveCheckpoint: boolean;
@@ -34,6 +35,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
+  knowledgeUpdated: [];
   newChat: [];
   saveCheckpoint: [];
   toggleSidebar: [];
@@ -41,6 +43,7 @@ const emit = defineEmits<{
 }>();
 
 const configOpen = ref(false);
+const knowledgeOpen = ref(false);
 const draftBaseUrl = ref(props.settings.baseUrl);
 const draftModel = ref(props.settings.customModel);
 const draftApiKey = ref(props.settings.apiKey);
@@ -94,6 +97,24 @@ function saveSettings() {
               type="button"
               variant="ghost"
               size="icon-sm"
+              :title="$t('chat.knowledgeTitle')"
+              @click="knowledgeOpen = true"
+            >
+              <Brain />
+              <span class="sr-only">{{ $t('chat.knowledgeTitle') }}</span>
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>{{ $t('chat.knowledgeTitle') }}</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger as-child>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
               :disabled="!canSaveCheckpoint"
               @click="emit('saveCheckpoint')"
             >
@@ -104,6 +125,11 @@ function saveSettings() {
           <TooltipContent>{{ $t('chat.saveCheckpoint') }}</TooltipContent>
         </Tooltip>
       </TooltipProvider>
+
+      <ChatKnowledgeDialog
+        v-model:open="knowledgeOpen"
+        @updated="emit('knowledgeUpdated')"
+      />
 
       <Dialog v-model:open="configOpen">
         <DialogTrigger as-child>

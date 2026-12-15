@@ -9,11 +9,6 @@
     "appLoadErrorDesc": "Đã xảy ra lỗi khi khởi động ứng dụng. Vui lòng tải lại trang để thử lại.",
     "appReloadBtn": "Tải lại"
   },
-  "dashboard": {
-    "title": "Bảng điều khiển",
-    "overview": "Tổng quan",
-    "analytics": "Phân tích"
-  },
   "browserCenter": {
     "desc": "Quản lý profile và vân tay trình duyệt anti-detect",
     "title": "Browsers"
@@ -46,51 +41,6 @@
     "auditLogs_desc": "Lịch sử bảo mật, hoạt động người dùng và tác vụ hệ thống",
     "roles": "Vai trò & quyền hạn",
     "roles_desc": "Mô hình kiểm soát truy cập và phân quyền hệ thống"
-  },
-  "analytics": {
-    "title": "Phân tích nền tảng",
-    "description": "Dữ liệu vận hành, phân bố workspace và hạ tầng thời gian thực",
-    "badge": "Chỉ số thời gian thực",
-    "refresh": "Làm mới",
-    "metric_workspaces": "Workspaces",
-    "metric_plugins": "Plugin hoạt động",
-    "metric_gateway": "Cổng Gateway",
-    "metric_latency": "Độ trễ API",
-    "core_suffix": "core / module",
-    "total_workspaces": "Tổng workspace",
-    "active_workspaces": "Đang hoạt động",
-    "system_plugins": "Plugin hệ thống",
-    "core_kernel": "Core Kernel",
-    "modules_extension": "và các module mở rộng",
-    "ready": "Sẵn sàng",
-    "running": "Đang chạy",
-    "waiting": "Chờ kết nối",
-    "sso_port": "Cổng SSO loopback",
-    "api_latency": "Độ trễ API",
-    "healthy_infra": "Hạ tầng vận hành ổn định",
-    "services_title": "Dịch vụ hạ tầng",
-    "services_desc": "Trạng thái vận hành của dịch vụ cục bộ và cổng kết nối",
-    "service_database": "Cơ sở dữ liệu cục bộ",
-    "service_database_desc": "Cơ sở dữ liệu SQLite cục bộ",
-    "edge_delivery": "Giao tiếp cục bộ",
-    "desktop_gateway": "Local Gateway",
-    "desktop_gateway_desc": "Gateway Operon trên máy",
-    "ready_to_pair": "Sẵn sàng kết nối",
-    "service_gateway": "Local API Gateway",
-    "service_gateway_desc": "Cổng kết nối REST & proxy cục bộ",
-    "active": "Đang hoạt động",
-    "operational": "Hoạt động tốt",
-    "plugins_distribution": "Phân bổ plugins",
-    "growth_timeline": "Tăng trưởng workspace",
-    "weekly_updates": "Cập nhật gần đây",
-    "actual": "Thực tế",
-    "service_modules": "Module dịch vụ",
-    "records_count": "+{count} bản ghi",
-    "active_node": "Node Workspace đang hoạt động",
-    "workspace_capacity": "Công suất Workspace",
-    "capacity_active": "{active} / {total} hoạt động",
-    "total_badge": "Tổng: {count}",
-    "core_invariants": "Các thành phần cốt lõi hệ thống"
   },
   "workspace": {
     "title": "Quản lý Workspace",
@@ -258,7 +208,6 @@
     "moduleRequiresGateway": "Yêu cầu Gateway",
     "moduleUnlocked": "Mở",
     "moduleLocked": "Cài Operon để mở khóa",
-    "moduleAnalyticsDesc": "Chỉ số nền tảng, tăng trưởng workspace và thống kê hoạt động",
     "moduleTasksDesc": "Môi trường thử nghiệm tương tác cho UI component và quy trình",
     "moduleWorkspacesDesc": "Quản lý workspace, tổ chức và tài khoản nhóm"
   },
@@ -341,11 +290,6 @@
   "chat": {
     "title": "Chat",
     "overview": "Tổng quan"
-  },
-  "openapi": {
-    "title": "OpenAPI",
-    "loadError": "Không thể tải tài liệu OpenAPI.",
-    "retry": "Thử lại"
   },
   "secrets": {
     "title": "Secrets",

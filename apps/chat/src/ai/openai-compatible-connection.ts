@@ -31,6 +31,7 @@ function createMessageId(): string {
 export function createOpenAiCompatibleConnection(
   settings: EngineSettings,
   model: string,
+  getSystemContext?: () => string,
 ): ConnectConnectionAdapter {
   return stream(async function* (messages, _data, signal, input) {
     const baseUrl = settings.baseUrl.replace(/\/+$/, '');
@@ -57,9 +58,14 @@ export function createOpenAiCompatibleConnection(
       }),
     );
 
+    const systemContext = getSystemContext?.().trim();
+    const requestMessages = systemContext
+      ? [{ content: systemContext, role: 'system' }, ...formattedMessages]
+      : formattedMessages;
+
     const res = await fetch(endpoint, {
       body: JSON.stringify({
-        messages: formattedMessages,
+        messages: requestMessages,
         model: settings.customModel.trim() || model,
         stream: true,
       }),

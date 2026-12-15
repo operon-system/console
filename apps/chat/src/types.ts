@@ -1,5 +1,13 @@
 import type { UIMessage } from '@tanstack/ai';
 
+export type {
+  ChatRecallMatch,
+  SkillRecord,
+  SkillSummary,
+  WorkspaceMemoryListResponse,
+  WorkspaceMemoryRecord,
+} from '@operon/kernel';
+
 export type ChatInteractionMode = 'ask' | 'auto' | 'ops';
 
 export type EngineProviderId =
@@ -49,6 +57,7 @@ export interface ChatThreadSummary {
   messageCount: number;
   title: string;
   updatedAt: string;
+  workspaceId?: string;
 }
 
 export interface AttachmentDraft {

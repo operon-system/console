@@ -36,7 +36,10 @@ function resolveSafeKernel(injected?: ReturnType<typeof createMockKernel>) {
   return getCurrentInstance() ? useKernel() : createMockKernel();
 }
 
-function createThreadSummary(title = 'New Session'): ChatThreadSummary {
+function createThreadSummary(
+  title = 'New Session',
+  workspaceId = '',
+): ChatThreadSummary {
   const now = new Date().toISOString();
   return {
     createdAt: now,
@@ -44,12 +47,14 @@ function createThreadSummary(title = 'New Session'): ChatThreadSummary {
     messageCount: 0,
     title,
     updatedAt: now,
+    workspaceId,
   };
 }
 
 function createSqliteChatPersistence(
   client: ReturnType<typeof createKernelGatewayClient>,
   getThreadTitle: (threadId: string) => string | undefined,
+  getWorkspaceId: () => string,
 ): ChatClientPersistence {
   return {
     async getItem(id: string): Promise<ChatPersistedState | null> {
@@ -78,6 +83,7 @@ function createSqliteChatPersistence(
         await client.chat.threads.saveState(id, {
           state: state as unknown as Record<string, unknown>,
           title: getThreadTitle(id) ?? null,
+          workspaceId: getWorkspaceId() || null,
         });
       } catch {
         // Ignore offline errors cleanly.
@@ -92,7 +98,10 @@ export function useChatWorkspaceState(
   const kernel = resolveSafeKernel(injectedKernel);
   const chatClient = createKernelGatewayClient(kernel.api).chat;
 
-  const initialThread = createThreadSummary();
+  const initialThread = createThreadSummary(
+    'New Session',
+    kernel.workspace.activeId || '',
+  );
   const threads = shallowRef<ChatThreadSummary[]>([initialThread]);
   const activeThreadId = ref<string>(initialThread.id);
   let mutatedBeforeHydrate = false;
@@ -239,10 +248,15 @@ export function useChatWorkspaceState(
 
   function createNewThread() {
     mutatedBeforeHydrate = true;
-    const created = createThreadSummary();
+    const created = createThreadSummary(
+      'New Session',
+      kernel.workspace.activeId || '',
+    );
     threads.value = [created, ...threads.value];
     activeThreadId.value = created.id;
-    void chatClient.threads.create(created).catch(() => {});
+    void chatClient.threads
+      .create({ ...created, workspaceId: created.workspaceId ?? '' })
+      .catch(() => {});
     void chatClient.workspace
       .update({ activeThreadId: created.id })
       .catch(() => {});
@@ -345,14 +359,61 @@ export function useOperonSession(params: {
   const tools = createOperonClientTools(kernel);
   const drafts = shallowRef<AttachmentDraft[]>([]);
 
+  const systemContext = ref('');
+
+  async function refreshKnowledgeContext() {
+    const wsId = kernel.workspace.activeId || 'ws_default';
+    try {
+      const [skillRes, memRes] = await Promise.all([
+        client.skills.list({ enabledOnly: true, workspaceId: wsId }),
+        client.memory.list(wsId),
+      ]);
+      const sections: string[] = [
+        `Active workspace: ${kernel.workspace.activeName || wsId} (${wsId}). Use load_skill to read full SKILL.md procedures only when relevant, and save_skill to save or refine repeatable procedures.`,
+      ];
+      if (skillRes.skills.length > 0) {
+        const lines = skillRes.skills
+          .slice(0, 20)
+          .map(
+            (s) =>
+              `- ${s.slug} (v${s.version}): ${s.description || s.name}${s.triggers.length ? ` [triggers: ${s.triggers.join(', ')}]` : ''}`,
+          );
+        sections.push(`Workspace skills catalog:\n${lines.join('\n')}`);
+      }
+      if (memRes.entries.length > 0) {
+        const lines = memRes.entries.map(
+          (m) => `- [${m.category}${m.pinned ? ':pinned' : ''}] ${m.content}`,
+        );
+        sections.push(`Workspace memory:\n${lines.join('\n')}`);
+      }
+      systemContext.value = sections.join('\n\n');
+    } catch {
+      // Gateway offline keeps empty prompt context.
+    }
+  }
+
+  void refreshKnowledgeContext();
+
+  watch(
+    () => kernel.workspace.activeId,
+    () => {
+      void refreshKnowledgeContext();
+    },
+  );
+
   const chat = useChat({
     connection: resolveChatConnection(
       params.settings,
       params.modelId,
       params.modelName,
       params.provider,
+      () => systemContext.value,
     ),
-    persistence: createSqliteChatPersistence(client, () => params.threadTitle),
+    persistence: createSqliteChatPersistence(
+      client,
+      () => params.threadTitle,
+      () => kernel.workspace.activeId || '',
+    ),
     threadId: params.threadId,
     tools: [...tools],
   });
@@ -413,6 +474,7 @@ export function useOperonSession(params: {
     gateway,
     drafts,
     kernel,
+    refreshKnowledgeContext,
     removeAttachment,
     submitPrompt,
   };

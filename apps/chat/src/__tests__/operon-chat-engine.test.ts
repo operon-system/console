@@ -6,6 +6,7 @@ import { EventType } from '@tanstack/ai';
 import { describe, expect, it, vi } from 'vitest';
 
 import { createOperonOpsConnection } from '../ai/local-ops-adapter';
+import { resolveOpsIntent } from '../ai/local-ops-intents';
 import { createOperonClientTools } from '../ai/operon-tools';
 import { useChatWorkspaceState } from '../composables/use-operon-chat';
 
@@ -27,6 +28,58 @@ function createMockKernel(): KernelContext {
         }
         if (endpoint.startsWith('/api/v1/browsers')) {
           return [{ id: 'prf_1', name: 'Ops Alpha', status: 'idle' }];
+        }
+        if (endpoint.startsWith('/api/v1/skills?')) {
+          return {
+            skills: [
+              {
+                createdAt: '2026-12-15T00:00:00Z',
+                description: 'Verify SOCKS5 latency',
+                enabled: true,
+                filePath: 'data/skills/local-default/proxy-audit/SKILL.md',
+                id: 'skl_1',
+                name: 'Proxy Audit',
+                slug: 'proxy-audit',
+                sourceThreadId: null,
+                triggers: ['proxy'],
+                updatedAt: '2026-12-15T00:00:00Z',
+                usageCount: 0,
+                version: 1,
+                workspaceId: 'local-default',
+              },
+            ],
+          };
+        }
+        if (endpoint.startsWith('/api/v1/skills/')) {
+          return {
+            body: '## Steps\n1. Probe proxy',
+            id: 'skl_1',
+            slug: 'proxy-audit',
+            usageCount: 1,
+          };
+        }
+        if (endpoint === '/api/v1/skills') {
+          return { id: 'skl_2', slug: 'login-check', version: 1 };
+        }
+        if (endpoint.startsWith('/api/v1/chat/recall')) {
+          return {
+            matches: [
+              {
+                messageCount: 2,
+                snippet: 'Verify [proxy-eu-04]',
+                threadId: 'thread_1',
+                title: 'Morning Check',
+                updatedAt: '2026-12-15T00:00:00Z',
+                workspaceId: 'local-default',
+              },
+            ],
+          };
+        }
+        if (endpoint.startsWith('/api/v1/memory?')) {
+          return { entries: [], maxChars: 8000, totalChars: 0 };
+        }
+        if (endpoint.startsWith('/api/v1/memory')) {
+          return { id: 'mem_1', success: true };
         }
         return {};
       }) as KernelContext['api']['localGatewayFetch'],
@@ -229,5 +282,54 @@ describe('@operon/chat TanStack AI engine', () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  it('wires workspace skills, FTS5 session recall, and bounded memory tools', async () => {
+    const kernel = createMockKernel();
+    const tools = createOperonClientTools(kernel);
+
+    const listSkills = tools.find((t) => t.name === 'list_skills');
+    const loadSkill = tools.find((t) => t.name === 'load_skill');
+    const saveSkill = tools.find((t) => t.name === 'save_skill');
+    const recallSessions = tools.find((t) => t.name === 'recall_sessions');
+    const listMemory = tools.find((t) => t.name === 'list_workspace_memory');
+    const saveMemory = tools.find((t) => t.name === 'save_workspace_memory');
+    const deleteMemory = tools.find((t) => t.name === 'delete_workspace_memory');
+
+    const listed = (await listSkills?.execute?.({})) as Record<string, any>;
+    expect(listed.count).toBe(1);
+    expect(listed.skills[0].slug).toBe('proxy-audit');
+
+    const loaded = (await loadSkill?.execute?.({
+      idOrSlug: 'proxy-audit',
+    })) as Record<string, any>;
+    expect(loaded.body).toContain('Probe proxy');
+    expect(kernel.api.localGatewayFetch).toHaveBeenCalledWith(
+      '/api/v1/skills/proxy-audit?trackUsage=true&workspaceId=local-default',
+      expect.objectContaining({ method: 'GET' }),
+    );
+
+    const saved = (await saveSkill?.execute?.({
+      body: '## Steps',
+      name: 'Login Check',
+      slug: 'login-check',
+    })) as Record<string, any>;
+    expect(saved.slug).toBe('login-check');
+
+    const recalled = (await recallSessions?.execute?.({
+      q: 'proxy-eu-04',
+    })) as Record<string, any>;
+    expect(recalled.count).toBe(1);
+    expect(recalled.matches[0].threadId).toBe('thread_1');
+
+    const memList = (await listMemory?.execute?.({})) as Record<string, any>;
+    expect(memList.maxChars).toBe(8000);
+
+    await saveMemory?.execute?.({ category: 'rule', content: 'Always verify proxy' });
+    await deleteMemory?.execute?.({ id: 'mem_1' });
+
+    const recallIntent = resolveOpsIntent('/recall proxy-eu-04');
+    expect(recallIntent.toolName).toBe('recall_sessions');
+    expect(recallIntent.args).toEqual({ q: 'proxy-eu-04' });
   });
 });

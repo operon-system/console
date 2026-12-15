@@ -19,6 +19,9 @@ const OPS_HELP_MARKDOWN = [
   '- `/probe socks5://127.0.0.1:1080` — Verify proxy exit IP & latency',
   '- `/ci` — Inspect Actions / Local CI suite results',
   '- `/workspaces` — List or switch active workspace',
+  '- `/skills` — List portable SKILL.md procedures in the active workspace',
+  '- `/memory` — Inspect bounded workspace memory notes',
+  '- `/recall <query>` — Search past local sessions via SQLite FTS5',
   '- `/subagent` — Run a delegated multi-step diagnostics subagent',
   '- `/stop-browsers` — Kill all Chromium sessions *(requires approval)*',
   '',
@@ -127,6 +130,46 @@ const TOOL_SUMMARY_FORMATTERS: Record<string, ToolSummaryFormatter> = {
       JSON.stringify(parsed.result ?? parsed, null, 2),
       '```',
     ].join('\n');
+  },
+  list_skills(parsed) {
+    const skills = Array.isArray(parsed.skills) ? parsed.skills : [];
+    if (skills.length === 0) {
+      return 'No workspace skills saved yet. Save reusable procedures in **Skills & Memory** or call `save_skill`.';
+    }
+    const rows = skills
+      .slice(0, 12)
+      .map(
+        (s: any) =>
+          `- **${s.name || s.slug}** (\`${s.slug}\`, v${s.version ?? 1}, used ${s.usageCount ?? 0}x) — ${s.description || 'No description'}`,
+      )
+      .join('\n');
+    return `### Workspace Skills (${parsed.count ?? skills.length})\n${rows}`;
+  },
+  list_workspace_memory(parsed) {
+    const entries = Array.isArray(parsed.entries) ? parsed.entries : [];
+    const budget = `${parsed.totalChars ?? 0} / ${parsed.maxChars ?? 8000} chars`;
+    if (entries.length === 0) {
+      return `No saved memory notes in this workspace (${budget}).`;
+    }
+    const rows = entries
+      .slice(0, 12)
+      .map((m: any) => `- [${m.category ?? 'fact'}] ${m.content ?? ''}`)
+      .join('\n');
+    return `### Workspace Memory (${budget})\n${rows}`;
+  },
+  recall_sessions(parsed) {
+    const matches = Array.isArray(parsed.matches) ? parsed.matches : [];
+    if (matches.length === 0) {
+      return 'No matching sessions found in SQLite FTS5 index.';
+    }
+    const rows = matches
+      .slice(0, 10)
+      .map(
+        (m: any) =>
+          `- **${m.title || m.threadId}** (${m.messageCount ?? 0} msgs): ${m.snippet ?? ''}`,
+      )
+      .join('\n');
+    return `### Session Recall (${parsed.count ?? matches.length})\n${rows}`;
   },
   stop_all_browsers() {
     return 'All running managed Chromium sessions have been terminated.';
@@ -261,6 +304,44 @@ const OPS_INTENT_RULES: readonly OpsIntentRule[] = [
             reasoning:
               'Inspecting local CI run cache, archived logs, and runner availability (/api/v1/system/ci-logs).',
             toolName: 'inspect_ci_runs',
+          }
+        : null,
+  },
+  {
+    match: (normalized, rawPrompt) => {
+      if (!normalized.startsWith('/recall')) return null;
+      const q = rawPrompt.replace(/^\/recall\s*/i, '').trim();
+      return q
+        ? {
+            args: { q },
+            reasoning: `Searching past local chat sessions via SQLite FTS5 for "${q}".`,
+            toolName: 'recall_sessions',
+          }
+        : null;
+    },
+  },
+  {
+    match: (normalized, rawPrompt) => {
+      if (!normalized.startsWith('/skills') && !/\bskill|ky\s+nang/.test(normalized)) {
+        return null;
+      }
+      const q = rawPrompt.replace(/^\/skills?\s*/i, '').trim() || undefined;
+      return {
+        args: q ? { q } : {},
+        reasoning:
+          'Loading compact workspace SKILL.md catalog from local gateway (/api/v1/skills).',
+        toolName: 'list_skills',
+      };
+    },
+  },
+  {
+    match: (normalized) =>
+      normalized.startsWith('/memory') || /\bmemory|bo\s+nho/.test(normalized)
+        ? {
+            args: {},
+            reasoning:
+              'Reading bounded workspace memory entries from local SQLite (/api/v1/memory).',
+            toolName: 'list_workspace_memory',
           }
         : null,
   },

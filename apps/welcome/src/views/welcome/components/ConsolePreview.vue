@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { onBeforeUnmount, ref } from 'vue';
 
 import {
   Badge,
+  Button,
   Card,
   CardContent,
   Tabs,
@@ -11,11 +12,43 @@ import {
   TabsTrigger,
 } from '@operon-core/shadcn-ui';
 
-import { Bot, Globe, LockKeyhole, ShieldCheck } from '@lucide/vue';
+import { Bot, Check, Copy, Globe, LockKeyhole, ShieldCheck } from '@lucide/vue';
 
 import { $t } from '#/locales';
+import { copyToClipboard } from '#/utils/clipboard';
+
+const MCP_CONFIG_SNIPPET = `{
+  "mcpServers": {
+    "operon": {
+      "command": "opn",
+      "args": ["mcp"]
+    }
+  }
+}`;
 
 const activePreviewTab = ref<'agent' | 'profiles' | 'vault'>('profiles');
+const mcpCopied = ref(false);
+let mcpCopyTimer: ReturnType<typeof setTimeout> | undefined;
+
+onBeforeUnmount(() => {
+  if (mcpCopyTimer) {
+    clearTimeout(mcpCopyTimer);
+  }
+});
+
+async function copyMcpConfig() {
+  const ok = await copyToClipboard(MCP_CONFIG_SNIPPET);
+  if (!ok) {
+    return;
+  }
+  mcpCopied.value = true;
+  if (mcpCopyTimer) {
+    clearTimeout(mcpCopyTimer);
+  }
+  mcpCopyTimer = setTimeout(() => {
+    mcpCopied.value = false;
+  }, 2000);
+}
 </script>
 
 <template>
@@ -130,45 +163,111 @@ const activePreviewTab = ref<'agent' | 'profiles' | 'vault'>('profiles');
           </TabsContent>
 
           <TabsContent value="agent" class="mt-0 flex flex-col gap-4">
-            <div class="flex flex-col gap-3">
-              <div
-                class="ml-auto max-w-xl rounded-xl border border-primary/25 bg-primary/10 px-4 py-2.5 text-xs text-foreground"
-              >
-                {{ $t('welcome.previewChatPrompt') }}
+            <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+              <div class="flex flex-col gap-3 lg:col-span-7">
+                <div
+                  class="ml-auto max-w-xl rounded-xl border border-primary/25 bg-primary/10 px-4 py-2.5 text-xs text-foreground"
+                >
+                  {{ $t('welcome.previewChatPrompt') }}
+                </div>
+                <div
+                  class="mr-auto flex max-w-2xl items-start gap-2.5 rounded-xl border border-border/60 bg-muted/30 px-4 py-3 text-xs text-muted-foreground"
+                >
+                  <Bot class="mt-0.5 size-4 shrink-0 text-primary" />
+                  <span>{{ $t('welcome.previewChatReply') }}</span>
+                </div>
               </div>
+
               <div
-                class="mr-auto flex max-w-2xl items-start gap-2.5 rounded-xl border border-border/60 bg-muted/30 px-4 py-3 text-xs text-muted-foreground"
+                class="flex flex-col gap-2 rounded-xl border border-border/60 bg-muted/25 p-3.5 lg:col-span-5"
               >
-                <Bot class="mt-0.5 size-4 shrink-0 text-primary" />
-                <span>{{ $t('welcome.previewChatReply') }}</span>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-medium text-foreground">
+                    {{ $t('welcome.previewMcpSnippetLabel') }}
+                  </span>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    :aria-label="$t('welcome.previewMcpCopyAria')"
+                    class="h-7 gap-1 px-2 text-xs"
+                    @click="copyMcpConfig"
+                  >
+                    <Check v-if="mcpCopied" class="size-3 text-primary" />
+                    <Copy v-else class="size-3" />
+                    <span>{{
+                      mcpCopied
+                        ? $t('welcome.copiedLabel')
+                        : $t('welcome.copyLabel')
+                    }}</span>
+                  </Button>
+                </div>
+                <pre
+                  class="overflow-x-auto rounded-lg border border-border/60 bg-background/80 p-3 font-mono text-[11px] leading-relaxed text-foreground"
+                ><code>{{ MCP_CONFIG_SNIPPET }}</code></pre>
               </div>
             </div>
 
             <div
-              class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/60 bg-muted/20 p-3.5 text-xs text-muted-foreground"
+              class="rounded-lg border border-border/60 bg-muted/20 p-3.5 text-xs text-muted-foreground"
             >
-              <span>{{ $t('welcome.previewAgentNote') }}</span>
-              <Badge variant="secondary" class="shrink-0">
-                {{ $t('welcome.previewRoadmapBadge') }}
-              </Badge>
+              {{ $t('welcome.previewAgentNote') }}
             </div>
           </TabsContent>
 
-          <TabsContent value="vault" class="mt-0 flex flex-col gap-2.5">
-            <div
-              class="rounded-lg border border-border/60 bg-muted/25 px-4 py-3 font-mono text-xs text-foreground"
-            >
-              {{ $t('welcome.previewVaultRow1') }}
-            </div>
-            <div
-              class="rounded-lg border border-border/60 bg-muted/25 px-4 py-3 font-mono text-xs text-foreground"
-            >
-              {{ $t('welcome.previewVaultRow2') }}
-            </div>
-            <div
-              class="rounded-lg border border-primary/30 bg-primary/10 px-4 py-3 font-mono text-xs text-foreground"
-            >
-              {{ $t('welcome.previewVaultRow3') }}
+          <TabsContent value="vault" class="mt-0">
+            <div class="overflow-x-auto rounded-lg border border-border/60">
+              <table class="w-full text-left text-xs">
+                <thead
+                  class="border-b border-border/60 bg-muted/30 text-muted-foreground"
+                >
+                  <tr>
+                    <th class="px-4 py-2.5 font-medium">
+                      {{ $t('welcome.previewVaultColName') }}
+                    </th>
+                    <th class="px-4 py-2.5 font-medium">
+                      {{ $t('welcome.previewVaultColScope') }}
+                    </th>
+                    <th class="px-4 py-2.5 font-medium">
+                      {{ $t('welcome.previewVaultColRule') }}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-border/50">
+                  <tr class="bg-muted/15">
+                    <td class="px-4 py-3 font-medium text-foreground">
+                      {{ $t('welcome.previewVaultRow1Name') }}
+                    </td>
+                    <td class="px-4 py-3 font-mono text-muted-foreground">
+                      {{ $t('welcome.previewVaultRow1Scope') }}
+                    </td>
+                    <td class="px-4 py-3 text-muted-foreground">
+                      {{ $t('welcome.previewVaultRow1Rule') }}
+                    </td>
+                  </tr>
+                  <tr class="bg-muted/15">
+                    <td class="px-4 py-3 font-medium text-foreground">
+                      {{ $t('welcome.previewVaultRow2Name') }}
+                    </td>
+                    <td class="px-4 py-3 font-mono text-muted-foreground">
+                      {{ $t('welcome.previewVaultRow2Scope') }}
+                    </td>
+                    <td class="px-4 py-3 text-muted-foreground">
+                      {{ $t('welcome.previewVaultRow2Rule') }}
+                    </td>
+                  </tr>
+                  <tr class="bg-primary/5">
+                    <td class="px-4 py-3 font-medium text-foreground">
+                      {{ $t('welcome.previewVaultRow3Name') }}
+                    </td>
+                    <td class="px-4 py-3 font-mono text-foreground">
+                      {{ $t('welcome.previewVaultRow3Scope') }}
+                    </td>
+                    <td class="px-4 py-3 text-foreground">
+                      {{ $t('welcome.previewVaultRow3Rule') }}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </TabsContent>
         </Tabs>

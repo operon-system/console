@@ -10,15 +10,16 @@ import {
   TabsTrigger,
 } from '@operon-core/shadcn-ui';
 
-import { Check, Copy, Terminal } from '@lucide/vue';
+import { AlertCircle, Check, Copy, Terminal } from '@lucide/vue';
 
 import { $t } from '#/locales';
 
 export type InstallPlatform = 'unix' | 'windows';
+export type CopyStatus = 'copied' | 'failed' | 'idle';
 
 const props = defineProps<{
   commands: Record<InstallPlatform, string>;
-  copied: boolean;
+  copyStatus: CopyStatus;
 }>();
 
 const emit = defineEmits<{
@@ -31,12 +32,22 @@ const isWindowsHost =
 
 const activeTab = ref<InstallPlatform>(isWindowsHost ? 'windows' : 'unix');
 const activeCommand = computed(() => props.commands[activeTab.value]);
+
+const copyButtonLabel = computed(() => {
+  if (props.copyStatus === 'copied') {
+    return $t('welcome.copiedLabel');
+  }
+  if (props.copyStatus === 'failed') {
+    return $t('welcome.copyFailedLabel');
+  }
+  return $t('welcome.copyLabel');
+});
 </script>
 
 <template>
-  <div id="quickstart-cli" class="welcome-border-beam shadow-xl">
+  <div id="quickstart-cli" class="welcome-terminal-frame">
     <div
-      class="relative flex flex-col gap-4 rounded-[calc(1rem-1px)] border border-border/70 bg-card/95 p-5 backdrop-blur-md"
+      class="relative flex flex-col gap-4 rounded-2xl border border-border/80 bg-card/95 p-5 backdrop-blur-md"
     >
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
@@ -54,14 +65,7 @@ const activeCommand = computed(() => props.commands[activeTab.value]);
           variant="outline"
           class="gap-1.5 rounded-full border-primary/30 bg-primary/10 px-2.5 py-0.5 text-[11px] font-medium text-primary"
         >
-          <span class="relative flex size-2">
-            <span
-              class="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-75"
-            ></span>
-            <span
-              class="relative inline-flex size-2 rounded-full bg-primary"
-            ></span>
-          </span>
+          <span class="size-1.5 rounded-full bg-primary"></span>
           <span>{{ $t('welcome.terminalCallout') }}</span>
         </Badge>
       </div>
@@ -81,14 +85,19 @@ const activeCommand = computed(() => props.commands[activeTab.value]);
             size="sm"
             variant="secondary"
             :aria-label="$t('welcome.copyAria')"
-            class="welcome-shimmer-btn h-8 gap-1.5 px-3 text-xs font-medium"
+            class="h-8 gap-1.5 px-3 text-xs font-medium"
             @click="emit('copy', activeCommand)"
           >
-            <Check v-if="props.copied" class="size-3.5 text-primary" />
+            <Check
+              v-if="props.copyStatus === 'copied'"
+              class="size-3.5 text-primary"
+            />
+            <AlertCircle
+              v-else-if="props.copyStatus === 'failed'"
+              class="size-3.5 text-destructive"
+            />
             <Copy v-else class="size-3.5" />
-            <span>{{
-              props.copied ? $t('welcome.copiedLabel') : $t('welcome.copyLabel')
-            }}</span>
+            <span>{{ copyButtonLabel }}</span>
           </Button>
         </div>
 

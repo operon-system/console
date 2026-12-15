@@ -14,9 +14,6 @@ export type SystemMonitorsResponse =
 export type MachineInfo = components['schemas']['MachineInfo'];
 export type RunnerIdentityResponse =
   components['schemas']['RunnerIdentityResponse'];
-export type SeedSummary = components['schemas']['SeedSummary'];
-export type ResetDbRequest = components['schemas']['ResetDbRequest'];
-export type ResetDbResponse = components['schemas']['ResetDbResponse'];
 
 // Browsers Settings
 export type BrowsersSettings = components['schemas']['BrowsersSettings'];
@@ -308,6 +305,40 @@ export type AddChatCheckpointRequest =
   components['schemas']['AddChatCheckpointRequest'];
 export type ChatCheckpointsResponse =
   components['schemas']['ChatCheckpointsResponse'];
+export type ChatRecallMatch = components['schemas']['ChatRecallMatch'];
+export type ChatRecallResponse = components['schemas']['ChatRecallResponse'];
+
+// Workspace Skills & Bounded Memory (SPEC-0205, SPEC-0206)
+export type SkillSummary = components['schemas']['SkillSummary'];
+export type SkillRecord = components['schemas']['SkillRecord'];
+export type SkillListResponse = components['schemas']['SkillListResponse'];
+export type SaveSkillRequest = components['schemas']['SaveSkillRequest'];
+export type UpdateSkillRequest = components['schemas']['UpdateSkillRequest'];
+export type WorkspaceMemoryRecord =
+  components['schemas']['WorkspaceMemoryRecord'];
+export type WorkspaceMemoryListResponse =
+  components['schemas']['WorkspaceMemoryListResponse'];
+export type CreateWorkspaceMemoryRequest =
+  components['schemas']['CreateWorkspaceMemoryRequest'];
+export type UpdateWorkspaceMemoryRequest =
+  components['schemas']['UpdateWorkspaceMemoryRequest'];
+
+export interface ListSkillsQuery {
+  enabledOnly?: boolean;
+  q?: string;
+  workspaceId?: string;
+}
+
+export interface GetSkillQuery {
+  trackUsage?: boolean;
+  workspaceId?: string;
+}
+
+export interface RecallChatQuery {
+  limit?: number;
+  q: string;
+  workspaceId?: string;
+}
 
 // SSE
 export type OperonSseStatus = 'closed' | 'connecting' | 'error' | 'open';

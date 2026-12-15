@@ -1,4 +1,3 @@
-export * from './api-component';
 export * from './csv';
 export * from './empty-state';
 export * from './icon-picker';
@@ -9,7 +8,6 @@ export * from './schema-sheet';
 export * from './secondary-sidebar';
 export * from './table-actions';
 export * from './table-filter';
-export * from './tree';
 export * from './vxe-table';
 export * from '@operon-core/form-ui';
 export * from '@operon-core/popup-ui';
@@ -41,7 +39,6 @@ export type {
   DescriptionsItemType,
   DescriptionsProps,
   DescriptionsSize,
-  FlattenedItem,
   TableActionProps,
 } from '@operon-core/shadcn-ui';
 export { globalShareState } from '@operon-core/shared/global-state';

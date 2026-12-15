@@ -1,8 +1,23 @@
-import type { OperonClient } from '@operon/sdk';
+import type {
+  ChatRecallMatch,
+  OperonClient,
+  SkillRecord,
+  SkillSummary,
+  WorkspaceMemoryListResponse,
+  WorkspaceMemoryRecord,
+} from '@operon/sdk';
 
 import type { KernelApiContext } from './types';
 
 import { createGatewayEndpointFetch, createOperonClient } from '@operon/sdk';
+
+export type {
+  ChatRecallMatch,
+  SkillRecord,
+  SkillSummary,
+  WorkspaceMemoryListResponse,
+  WorkspaceMemoryRecord,
+};
 
 /**
  * Creates a typed Operon gateway SDK client backed by the host kernel's

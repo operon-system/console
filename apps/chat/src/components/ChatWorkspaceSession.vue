@@ -77,6 +77,7 @@ function handleApproveInterrupt(approved: boolean) {
       :can-save-checkpoint="messages.length > 0 && !isLoading"
       :settings="settings"
       :thread-title="threadTitle"
+      @knowledge-updated="session.refreshKnowledgeContext()"
       @new-chat="emit('newChat')"
       @save-checkpoint="emit('saveCheckpoint', messages)"
       @toggle-sidebar="emit('toggleSidebar')"

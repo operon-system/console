@@ -51,7 +51,6 @@
     "@operon/types": "workspace:*",
     "@operon/utils": "workspace:*",
     "@operon/workspaces": "workspace:*",
-    "@scalar/api-reference": "catalog:",
     "@tanstack/vue-query": "catalog:",
     "@tauri-apps/api": "catalog:",
     "@tauri-apps/plugin-dialog": "catalog:",

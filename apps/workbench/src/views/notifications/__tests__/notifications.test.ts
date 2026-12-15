@@ -8,7 +8,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { APP_REGISTRY } from '#/registry/apps';
 import notificationRoutes from '#/router/routes/modules/notifications';
-import openapiRoutes from '#/router/routes/modules/openapi';
 import { useNotificationStore } from '#/store';
 
 import NotificationsView from '../index.vue';
@@ -85,7 +84,6 @@ describe('notifications route & page', () => {
         order: item.order,
       })),
       { id: 'notifications', order: notificationRoutes[0]?.meta?.order ?? 999 },
-      { id: 'openapi', order: openapiRoutes[0]?.meta?.order ?? 999 },
     ].toSorted((a, b) => a.order - b.order);
 
     expect(entries.map((entry) => entry.id)).toEqual([
@@ -98,7 +96,6 @@ describe('notifications route & page', () => {
       'secrets',
       'access-tokens',
       'system',
-      'openapi',
     ]);
   });
 
