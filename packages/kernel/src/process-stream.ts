@@ -5,8 +5,8 @@ import type { KernelApiContext } from './types';
 import { computed, ref } from 'vue';
 
 import { createKernelGatewayClient } from './client';
-import { subscribeGatewayEvents } from './gateway-events';
 import { KernelApiError } from './errors';
+import { subscribeGatewayEvents } from './gateway-events';
 import { isNetworkUnreachableError } from './heartbeat';
 
 export type {

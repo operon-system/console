@@ -40,7 +40,6 @@
   "node": "Node",
   "nodes": "Nodes",
   "cluster": "Cluster",
-  "gateway": "Gateway",
   "database": "Database",
   "storage": "Storage",
   "webhook": "Webhook",

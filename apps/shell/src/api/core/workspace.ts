@@ -159,12 +159,11 @@ export const gatewayWorkspaceBackend: WorkspaceBackend = {
 
   async create(data: CreateWorkspaceInput): Promise<Workspace> {
     try {
-      const created = await createSilentGatewayClient().system.workspaces.create(
-        {
+      const created =
+        await createSilentGatewayClient().system.workspaces.create({
           name: data.name,
           slug: data.slug,
-        },
-      );
+        });
       return fromSdkRecord(created);
     } catch (error) {
       rethrowGatewayError(error);
@@ -173,14 +172,12 @@ export const gatewayWorkspaceBackend: WorkspaceBackend = {
 
   async update(id: string, data: UpdateWorkspaceInput): Promise<Workspace> {
     try {
-      const updated = await createSilentGatewayClient().system.workspaces.update(
-        id,
-        {
+      const updated =
+        await createSilentGatewayClient().system.workspaces.update(id, {
           name: data.name,
           slug: data.slug,
           status: data.status,
-        },
-      );
+        });
       return fromSdkRecord(updated);
     } catch (error) {
       rethrowGatewayError(error);

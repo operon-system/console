@@ -96,7 +96,10 @@ export const DEFAULT_MOCK_TASK: MockTaskRecord = {
  * Intercepts loopback gateway calls (`127.0.0.1:8765`) for fast, deterministic E2E tests
  * without touching the developer's local SQLite database.
  */
-export async function mockGateway(page: Page, options: GatewayMockOptions = {}) {
+export async function mockGateway(
+  page: Page,
+  options: GatewayMockOptions = {},
+) {
   const mode = options.mode ?? 'reachable';
   const browsers: MockBrowserProfile[] = structuredClone(
     options.initialBrowsers ?? [DEFAULT_MOCK_BROWSER],

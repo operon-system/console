@@ -1,4 +1,4 @@
-export type ErrorScope = 'action' | 'ai' | 'auth' | 'gateway' | 'desktop';
+export type ErrorScope = 'action' | 'ai' | 'auth' | 'desktop' | 'gateway';
 
 export interface KernelApiErrorContext {
   cause?: unknown;

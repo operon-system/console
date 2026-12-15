@@ -40,7 +40,6 @@
   "node": "Nút mạng",
   "nodes": "Nút mạng",
   "cluster": "Cụm hệ thống",
-  "gateway": "Cổng kết nối",
   "database": "Cơ sở dữ liệu",
   "storage": "Lưu trữ",
   "webhook": "Webhook",

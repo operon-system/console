@@ -7,7 +7,9 @@ import {
 
 import { describe, expect, it, vi } from 'vitest';
 
-const gatewayStatus = ref<'checking' | 'healthy' | 'unreachable'>('unreachable');
+const gatewayStatus = ref<'checking' | 'healthy' | 'unreachable'>(
+  'unreachable',
+);
 const retryCount = ref(6);
 const runningCount = ref(0);
 const totalActiveCount = ref(0);

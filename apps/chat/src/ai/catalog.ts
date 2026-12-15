@@ -3,7 +3,8 @@ import type { ChatModelOption, SlashCommandDef } from '../types';
 export const CHAT_MODELS: ChatModelOption[] = [
   {
     contextWindow: 128_000,
-    description: 'Built-in gateway & workspace operations engine (zero latency)',
+    description:
+      'Built-in gateway & workspace operations engine (zero latency)',
     id: 'operon-ops-v1',
     model: 'operon-ops-v1',
     name: 'Operon Ops Copilot',
