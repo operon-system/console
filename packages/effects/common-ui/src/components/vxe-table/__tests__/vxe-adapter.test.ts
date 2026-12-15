@@ -1503,7 +1503,7 @@ describe('operon vxe-table shadcn-vue adapter', () => {
 
     const surface = wrapper.find('.operon-vxe-grid--surface');
     expect(surface.exists()).toBe(true);
-    expect(surface.classes()).toContain('flex-1');
+    expect(surface.classes()).toContain('flex-initial');
     expect(surface.find('[data-testid="vxe-grid-footer"]').exists()).toBe(true);
     expect(wrapper.find('[data-testid="custom-status-footer"]').text()).toBe(
       '1/1|false',
@@ -1517,8 +1517,9 @@ describe('operon vxe-table shadcn-vue adapter', () => {
     expect(wrapper.find('[data-testid="vxe-grid-empty"]').exists()).toBe(true);
     expect(wrapper.find('thead').exists()).toBe(true);
     expect(wrapper.find('.operon-vxe-grid--surface').classes()).toContain(
-      'flex-1',
+      'flex-initial',
     );
+    expect(wrapper.find('.operon-vxe-grid--auto-height').exists()).toBe(true);
     expect(
       wrapper
         .find('.operon-vxe-grid--surface [data-testid="vxe-grid-footer"]')
@@ -1526,6 +1527,56 @@ describe('operon vxe-table shadcn-vue adapter', () => {
     ).toBe(true);
     expect(wrapper.find('[data-testid="custom-status-footer"]').text()).toBe(
       '0/0|false',
+    );
+
+    wrapper.unmount();
+  });
+
+  it('uses compact min-height when empty and reverts to flex-1 when maximized', async () => {
+    const maximized = ref(false);
+    const rows = ref<Array<{ id: string; name: string }>>([]);
+
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return { maximized, rows };
+        },
+        render() {
+          return h(
+            OperonVxeGrid,
+            {
+              maximized: this.maximized,
+              options: {
+                columns: [{ field: 'name', title: 'Name' }],
+                data: this.rows,
+                height: '100%',
+              },
+            },
+            {
+              empty: () => h('div', 'Empty box'),
+            },
+          );
+        },
+      }),
+    );
+
+    await flushPromises();
+    await nextTick();
+
+    const gridWrapper = wrapper.find('[tabindex="0"]');
+    expect(wrapper.find('.operon-vxe-grid--auto-height').exists()).toBe(true);
+    expect(gridWrapper.classes()).toContain('min-h-[260px]');
+
+    rows.value = [{ id: '1', name: 'Row 1' }];
+    await nextTick();
+    expect(gridWrapper.classes()).not.toContain('min-h-[260px]');
+
+    maximized.value = true;
+    await nextTick();
+    expect(wrapper.find('.operon-vxe-grid--maximized').exists()).toBe(true);
+    expect(wrapper.find('.operon-vxe-grid--auto-height').exists()).toBe(false);
+    expect(wrapper.find('.operon-vxe-grid--surface').classes()).toContain(
+      'flex-1',
     );
 
     wrapper.unmount();
@@ -1919,6 +1970,120 @@ describe('operon vxe-table shadcn-vue adapter', () => {
     await nextTick();
 
     expect(tableState.columnVisibility.status).toBe(true);
+
+    wrapper.unmount();
+    host.remove();
+  });
+
+  it('supports Move left, Move right, Move to start, and Move to end in header context menu', async () => {
+    let tableState!: ReturnType<typeof useOperonVxeTable>;
+
+    const Host = defineComponent({
+      setup() {
+        const gridRef = ref<null | OperonVxeGridExpose>(null);
+        tableState = useOperonVxeTable({
+          columns: [
+            { field: 'name', title: 'Name' },
+            { field: 'secret', title: 'Secret' },
+            { field: 'status', title: 'Status' },
+            { field: 'owner', title: 'Owner' },
+          ],
+          createGridOptions: (ctx) => ({
+            columns: [
+              { field: 'name', title: 'Name' },
+              { field: 'secret', title: 'Secret' },
+              { field: 'status', title: 'Status' },
+              { field: 'owner', title: 'Owner' },
+            ],
+            data: ctx.data,
+          }),
+          defaultColumnVisibility: { secret: false },
+          fetchPage: createClientVxeFetcher({
+            getSource: () => [{ id: '1', name: 'Alpha', status: 'ok' }],
+          }),
+          gridRef,
+        });
+        return { gridRef, tableState };
+      },
+      render() {
+        return h(OperonVxeGrid, {
+          options: this.tableState.gridOptions.value,
+          ref: 'gridRef',
+        });
+      },
+    });
+
+    const host = document.createElement('div');
+    document.body.append(host);
+    const wrapper = mount(Host, {
+      attachTo: host,
+      global: {
+        plugins: [
+          {
+            install(testApp) {
+              setupOperonVxeTable(testApp);
+            },
+          },
+        ],
+      },
+    });
+    await flushPromises();
+    await nextTick();
+
+    const openHeaderMenu = async (title: string) => {
+      const targetHeader = wrapper
+        .findAll('th.vxe-header--column[colid]')
+        .find((el) => el.text().includes(title));
+      expect(targetHeader?.exists()).toBe(true);
+      targetHeader?.element.dispatchEvent(
+        new MouseEvent('contextmenu', {
+          bubbles: true,
+          cancelable: true,
+          clientX: 80,
+          clientY: 20,
+        }),
+      );
+      await flushPromises();
+      await nextTick();
+    };
+
+    await openHeaderMenu('Name');
+    const moveLeftDisabled = document.body.querySelector(
+      '[data-testid="vxe-context-action-move-left"]',
+    ) as HTMLElement | null;
+    const moveStartDisabled = document.body.querySelector(
+      '[data-testid="vxe-context-action-move-start"]',
+    ) as HTMLElement | null;
+    const moveRight = document.body.querySelector(
+      '[data-testid="vxe-context-action-move-right"]',
+    ) as HTMLElement | null;
+
+    expect(moveLeftDisabled?.dataset.disabled).toBeDefined();
+    expect(moveStartDisabled?.dataset.disabled).toBeDefined();
+    expect(moveRight?.dataset.disabled).toBeUndefined();
+
+    // Moving Name right skips hidden Secret and puts Name after Status.
+    moveRight?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await flushPromises();
+    await nextTick();
+
+    const visibleAfterRight = tableState.toolbarColumns.value
+      .filter((col) => col.visible)
+      .map((col) => col.field);
+    expect(visibleAfterRight).toEqual(['status', 'name', 'owner']);
+
+    await openHeaderMenu('Status');
+    const moveEnd = document.body.querySelector(
+      '[data-testid="vxe-context-action-move-end"]',
+    ) as HTMLElement | null;
+    moveEnd?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await flushPromises();
+    await nextTick();
+
+    const visibleAfterEnd = tableState.toolbarColumns.value
+      .filter((col) => col.visible)
+      .map((col) => col.field);
+    expect(visibleAfterEnd).toEqual(['name', 'owner', 'status']);
 
     wrapper.unmount();
     host.remove();

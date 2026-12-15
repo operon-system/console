@@ -67,10 +67,24 @@ const emit = defineEmits<{
 }>();
 
 const slots = useSlots();
+const rootRef = ref<HTMLElement | null>(null);
+const surfaceRef = ref<HTMLElement | null>(null);
 const gridRef = ref<null | VxeGridInstance<TData>>(null);
 const gridWrapperRef = ref<HTMLElement | null>(null);
+const footerRef = ref<HTMLElement | null>(null);
 const headerOffsetPx = ref(37);
+const availableMaxHeightPx = ref<number | undefined>(undefined);
 let headerResizeObserver: null | ResizeObserver = null;
+let layoutResizeObserver: null | ResizeObserver = null;
+
+const isAutoHeight = computed(
+  () =>
+    !props.maximized &&
+    (props.options.height === undefined ||
+      props.options.height === '100%' ||
+      props.options.height === 'auto') &&
+    props.options.maxHeight === undefined,
+);
 
 function syncHeaderOffset() {
   const headerEl = gridWrapperRef.value?.querySelector<HTMLElement>(
@@ -81,8 +95,61 @@ function syncHeaderOffset() {
   }
 }
 
+function syncAvailableGridMaxHeight() {
+  const rootEl = rootRef.value;
+  const surfaceEl = surfaceRef.value;
+  if (!rootEl || !surfaceEl || !isAutoHeight.value) {
+    availableMaxHeightPx.value = undefined;
+    return;
+  }
+  const rootHeight = rootEl.clientHeight;
+  if (rootHeight <= 0) {
+    return;
+  }
+  const rowGap = Number.parseFloat(getComputedStyle(rootEl).rowGap || '0') || 0;
+  let occupied = 0;
+  let visibleChildren = 0;
+  for (const child of Array.from(rootEl.children)) {
+    if (!(child instanceof HTMLElement)) {
+      continue;
+    }
+    if (child.offsetHeight > 0 || child === surfaceEl) {
+      visibleChildren += 1;
+    }
+    if (child !== surfaceEl) {
+      occupied += child.offsetHeight;
+    }
+  }
+  const totalGaps = Math.max(0, visibleChildren - 1) * rowGap;
+  const footerHeight = footerRef.value?.offsetHeight ?? 0;
+  const surfaceBorders = 2;
+  const ceiling = Math.floor(
+    rootHeight - occupied - totalGaps - footerHeight - surfaceBorders,
+  );
+  if (ceiling > 0) {
+    availableMaxHeightPx.value = Math.max(160, ceiling);
+  }
+}
+
+function observeLayoutSiblings() {
+  if (!layoutResizeObserver || !rootRef.value) {
+    return;
+  }
+  layoutResizeObserver.disconnect();
+  layoutResizeObserver.observe(rootRef.value);
+  for (const child of Array.from(rootRef.value.children)) {
+    if (child instanceof HTMLElement && child !== surfaceRef.value) {
+      layoutResizeObserver.observe(child);
+    }
+  }
+  if (footerRef.value) {
+    layoutResizeObserver.observe(footerRef.value);
+  }
+}
+
 onMounted(() => {
   syncHeaderOffset();
+  syncAvailableGridMaxHeight();
   const headerEl = gridWrapperRef.value?.querySelector<HTMLElement>(
     '.vxe-table--header-wrapper',
   );
@@ -90,11 +157,17 @@ onMounted(() => {
     headerResizeObserver = new ResizeObserver(syncHeaderOffset);
     headerResizeObserver.observe(headerEl);
   }
+  if (typeof ResizeObserver !== 'undefined') {
+    layoutResizeObserver = new ResizeObserver(syncAvailableGridMaxHeight);
+    observeLayoutSiblings();
+  }
 });
 
 onBeforeUnmount(() => {
   headerResizeObserver?.disconnect();
   headerResizeObserver = null;
+  layoutResizeObserver?.disconnect();
+  layoutResizeObserver = null;
 });
 
 const {
@@ -207,13 +280,20 @@ const effectiveGridOptions = computed<VxeGridProps<TData>>(() => {
           : col,
       )
     : undefined;
-  const nextOptions: VxeGridProps<TData> =
+  const baseOptions: VxeGridProps<TData> =
     suppressLoading ||
     suppressEmptyText ||
     props.cellSelectable ||
-    normalizedColumns
+    normalizedColumns ||
+    isAutoHeight.value
       ? {
           ...props.options,
+          ...(isAutoHeight.value
+            ? {
+                height: undefined,
+                maxHeight: availableMaxHeightPx.value ?? '100%',
+              }
+            : {}),
           ...(normalizedColumns ? { columns: normalizedColumns } : {}),
           ...(props.cellSelectable
             ? { cellClassName: resolveCellClassName }
@@ -224,14 +304,29 @@ const effectiveGridOptions = computed<VxeGridProps<TData>>(() => {
       : props.options;
   const shouldAutoEnableMenu =
     Boolean(props.resolveContextMenu) || props.cellSelectable;
-  if (!shouldAutoEnableMenu || nextOptions.menuConfig) {
-    return nextOptions;
+  if (!shouldAutoEnableMenu || baseOptions.menuConfig) {
+    return baseOptions;
   }
   return {
-    ...nextOptions,
+    ...baseOptions,
     menuConfig: { enabled: true },
   };
 });
+
+watch(
+  () => [
+    isAutoHeight.value,
+    hasRows.value,
+    Boolean(slots.footer),
+    Boolean(slots.pagination),
+  ],
+  () => {
+    void nextTick().then(() => {
+      observeLayoutSiblings();
+      syncAvailableGridMaxHeight();
+    });
+  },
+);
 
 watch(
   () => props.options.data,
@@ -345,16 +440,28 @@ defineExpose({
 
 <template>
   <div
+    ref="rootRef"
     class="operon-vxe-grid flex min-h-0 flex-1 flex-col gap-3"
-    :class="maximized && 'operon-vxe-grid--maximized'"
+    :class="[
+      maximized && 'operon-vxe-grid--maximized',
+      isAutoHeight && 'operon-vxe-grid--auto-height',
+    ]"
   >
     <slot name="metrics"></slot>
     <slot name="toolbar"></slot>
-    <div class="operon-vxe-grid--surface flex min-h-0 flex-1 flex-col">
+    <div
+      ref="surfaceRef"
+      class="operon-vxe-grid--surface flex min-h-0 flex-col"
+      :class="isAutoHeight ? 'flex-initial' : 'flex-1'"
+    >
       <div
         ref="gridWrapperRef"
         tabindex="0"
-        class="relative flex min-h-0 flex-1 flex-col outline-none"
+        class="relative flex min-h-0 flex-col outline-none"
+        :class="[
+          isAutoHeight ? 'flex-initial' : 'flex-1',
+          isAutoHeight && !hasRows && 'min-h-[260px]',
+        ]"
         @contextmenu="handleWrapperContextMenu"
         @keydown="handleWrapperKeydown"
       >
@@ -454,6 +561,7 @@ defineExpose({
       </div>
       <div
         v-if="slots.footer"
+        ref="footerRef"
         class="border-border/80 bg-muted/25 text-muted-foreground flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t px-2 py-0.5 text-xs"
         data-testid="vxe-grid-footer"
       >

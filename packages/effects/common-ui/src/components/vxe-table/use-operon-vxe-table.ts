@@ -270,6 +270,7 @@ export function useOperonVxeTable<
         columnFixed,
         hasCustomColumnOrder: hasCustomColumnOrder.value,
         onApplySort: (field, order) => void applyHeaderSort(field, order),
+        onReorderColumns: reorderColumns,
         onResetColumns: () => void resetColumns(),
         onToggleColumn: (field, visible) => void toggleColumn(field, visible),
         onToggleColumnFixed: (field, fixed) =>

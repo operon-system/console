@@ -73,6 +73,12 @@
   min-height: 0;
 }
 
+.operon-vxe-grid--auto-height .operon-vxe-grid--surface .vxe-grid {
+  flex: 0 1 auto;
+  height: auto;
+  min-height: 0;
+}
+
 .operon-vxe-grid--surface .vxe-grid--layout-body-wrapper,
 .operon-vxe-grid--surface .vxe-grid--layout-body-content-wrapper {
   min-height: 0;

@@ -6,7 +6,6 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import {
   Badge,
   Button,
-  Card,
   CardContent,
   CardFooter,
   CardHeader,
@@ -20,9 +19,9 @@ import {
 
 import { AlertCircle, Check, Copy, Terminal } from '@lucide/vue';
 
+import SpotlightCard from '#/components/SpotlightCard.vue';
 import { $t } from '#/locales';
 import { detectClientOs } from '#/utils/platform';
-import { handleSpotlightMove } from '#/utils/spotlight';
 
 export type InstallPlatform = 'unix' | 'windows';
 export type CopyStatus = 'copied' | 'failed' | 'idle';
@@ -123,10 +122,11 @@ const quickCommands = computed(() => [
 </script>
 
 <template>
-  <Card
+  <SpotlightCard
     id="quickstart-cli"
-    class="landing-terminal-frame landing-spotlight-card scroll-mt-24"
-    @mousemove="handleSpotlightMove"
+    class="landing-terminal-frame scroll-mt-24"
+    glow-color="blue"
+    outer-glow
   >
     <CardHeader class="flex flex-row items-center justify-between gap-2 pb-3">
       <CardTitle class="flex items-center gap-2 text-xs font-medium">
@@ -209,5 +209,5 @@ const quickCommands = computed(() => [
         {{ $t('landing.termFootnote') }}
       </p>
     </CardFooter>
-  </Card>
+  </SpotlightCard>
 </template>

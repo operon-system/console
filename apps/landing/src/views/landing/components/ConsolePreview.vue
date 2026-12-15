@@ -3,7 +3,6 @@ import { computed } from 'vue';
 
 import {
   Badge,
-  Card,
   CardContent,
   CardHeader,
   Separator,
@@ -15,8 +14,8 @@ import {
 
 import { Bot, Globe, LockKeyhole, Terminal } from '@lucide/vue';
 
+import SpotlightCard from '#/components/SpotlightCard.vue';
 import { $t } from '#/locales';
-import { handleSpotlightMove } from '#/utils/spotlight';
 
 import AgentBrowserExecution from './AgentBrowserExecution.vue';
 import AgentGlowupOverview from './AgentGlowupOverview.vue';
@@ -70,10 +69,7 @@ const showcaseTabs = computed(() => [
       </h2>
     </div>
 
-    <Card
-      class="landing-spotlight-card gap-0 overflow-hidden py-0"
-      @mousemove="handleSpotlightMove"
-    >
+    <SpotlightCard class="gap-0 overflow-hidden py-0" glow-color="primary">
       <Tabs v-model="activePreviewTab" class="flex flex-col gap-0">
         <CardHeader
           class="flex flex-col gap-3 bg-muted/25 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6"
@@ -117,6 +113,6 @@ const showcaseTabs = computed(() => [
           </TabsContent>
         </CardContent>
       </Tabs>
-    </Card>
+    </SpotlightCard>
   </section>
 </template>

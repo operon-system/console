@@ -1,6 +1,6 @@
 [package]
 name = "desktop"
-version = "5.8.0"
+version = "5.8.1"
 description = "Operon - Unified Management & Operations Console"
 authors = ["operon"]
 edition = "2021"

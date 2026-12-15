@@ -7,9 +7,13 @@ import { $t } from '@operon/locales';
 
 import {
   ArrowDown,
+  ArrowLeft,
   ArrowLeftToLine,
+  ArrowRight,
   ArrowRightToLine,
   ArrowUp,
+  ChevronFirst,
+  ChevronLast,
   EyeOff,
   ListChecks,
   RotateCcw,
@@ -74,13 +78,56 @@ export function resolveVxeColumnTitle<TRow extends Record<string, any>>(
   );
 }
 
-/** Builds right-click header context menu actions (sort, pin left/right, hide, reset). */
+/** Computes next column field order after shifting a column relative to visible columns. */
+export function moveVxeColumnField(
+  toolbarColumns: readonly VxeShadcnColumnOption[],
+  field: string,
+  direction: 'end' | 'left' | 'right' | 'start',
+): string[] {
+  const allFields = toolbarColumns.map((col) => col.field);
+  const visibleFields = toolbarColumns
+    .filter((col) => col.visible)
+    .map((col) => col.field);
+  const visibleIndex = visibleFields.indexOf(field);
+  if (visibleIndex === -1 || visibleFields.length <= 1) {
+    return allFields;
+  }
+
+  const remaining = allFields.filter((item) => item !== field);
+  if (direction === 'start') {
+    return [field, ...remaining];
+  }
+  if (direction === 'end') {
+    return [...remaining, field];
+  }
+
+  const neighborField =
+    direction === 'left'
+      ? visibleFields[visibleIndex - 1]
+      : visibleFields[visibleIndex + 1];
+  if (!neighborField) {
+    return allFields;
+  }
+  const neighborIdx = remaining.indexOf(neighborField);
+  if (neighborIdx === -1) {
+    return allFields;
+  }
+  const insertAt = direction === 'left' ? neighborIdx : neighborIdx + 1;
+  return [
+    ...remaining.slice(0, insertAt),
+    field,
+    ...remaining.slice(insertAt),
+  ];
+}
+
+/** Builds right-click header context menu actions (sort, pin, move, hide, reset). */
 export function buildVxeHeaderContextActions<TRow extends Record<string, any>>(
   column: VxeTableDefines.ColumnInfo<TRow>,
   ctx: {
     columnFixed: Record<string, VxeColumnFixed>;
     hasCustomColumnOrder: boolean;
     onApplySort: (field: string, order: 'asc' | 'desc' | null) => void;
+    onReorderColumns?: (nextOrder: string[]) => void;
     onResetColumns: () => void;
     onToggleColumn: (field: string, visible: boolean) => void;
     onToggleColumnFixed: (field: string, fixed: VxeColumnFixed) => void;
@@ -93,11 +140,14 @@ export function buildVxeHeaderContextActions<TRow extends Record<string, any>>(
   }
   const colOption = ctx.toolbarColumns.find((col) => col.field === field);
   const currentFixed = ctx.columnFixed[field] ?? column.fixed ?? null;
-  const visibleDataCols = ctx.toolbarColumns.filter(
-    (col) => col.visible,
-  ).length;
+  const visibleFields = ctx.toolbarColumns
+    .filter((col) => col.visible)
+    .map((col) => col.field);
+  const visibleIndex = visibleFields.indexOf(field);
+  const atStart = visibleIndex <= 0;
+  const atEnd = visibleIndex === -1 || visibleIndex >= visibleFields.length - 1;
   const canHide = colOption
-    ? colOption.hideable !== false && visibleDataCols > 1
+    ? colOption.hideable !== false && visibleFields.length > 1
     : false;
   const canResetColumns =
     ctx.hasCustomColumnOrder ||
@@ -151,6 +201,47 @@ export function buildVxeHeaderContextActions<TRow extends Record<string, any>>(
           id: 'unpin-column',
           label: $t('common.table.unpinColumn'),
           onSelect: () => ctx.onToggleColumnFixed(field, null),
+        },
+      ],
+    });
+  }
+
+  if (colOption && ctx.onReorderColumns) {
+    const applyMove = (direction: 'end' | 'left' | 'right' | 'start') => {
+      ctx.onReorderColumns?.(
+        moveVxeColumnField(ctx.toolbarColumns, field, direction),
+      );
+    };
+    groups.push({
+      id: 'header-move',
+      items: [
+        {
+          disabled: atStart,
+          icon: ArrowLeft,
+          id: 'move-left',
+          label: $t('common.table.moveLeft'),
+          onSelect: () => applyMove('left'),
+        },
+        {
+          disabled: atEnd,
+          icon: ArrowRight,
+          id: 'move-right',
+          label: $t('common.table.moveRight'),
+          onSelect: () => applyMove('right'),
+        },
+        {
+          disabled: atStart,
+          icon: ChevronFirst,
+          id: 'move-start',
+          label: $t('common.table.moveToStart'),
+          onSelect: () => applyMove('start'),
+        },
+        {
+          disabled: atEnd,
+          icon: ChevronLast,
+          id: 'move-end',
+          label: $t('common.table.moveToEnd'),
+          onSelect: () => applyMove('end'),
         },
       ],
     });
