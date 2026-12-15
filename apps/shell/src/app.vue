@@ -1,10 +1,9 @@
 <script lang="ts" setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { computed, onBeforeUnmount, onMounted, watch } from 'vue';
+import { useRoute } from 'vue-router';
 
 import { useGatewayHeartbeat } from '@operon/kernel';
 import { preferences, usePreferences } from '@operon/preferences';
-import { useAccessStore } from '@operon/stores';
 
 import { Toaster } from '@operon-core/shadcn-ui';
 
@@ -24,20 +23,12 @@ import { useGlobalShortcuts } from '#/composables/use-global-shortcuts';
 import { isVscodeLayoutEnabled } from '#/layouts/vscode/flag';
 import DesktopShell from '#/layouts/widgets/desktop-shell.vue';
 import WindowControls from '#/layouts/widgets/window-controls.vue';
-import {
-  buildWelcomeLocation,
-  markGatewaySeen,
-  saveWelcomeRedirect,
-  shouldRedirectUnreachableVisitor,
-} from '#/utils/welcome';
 
 defineOptions({ name: 'App' });
 
 const route = useRoute();
-const router = useRouter();
 
 const { isDark } = usePreferences();
-const accessStore = useAccessStore();
 
 watch(
   [isDark, () => preferences.app.locale],
@@ -54,46 +45,11 @@ const showStandaloneWindowStrip = computed(
   () =>
     isDesktop &&
     vscodeLayoutEnabled &&
-    route.matched.some(
-      (record) =>
-        record.name === 'Welcome' || record.name === 'FallbackNotFound',
-    ),
+    route.matched.some((record) => record.name === 'FallbackNotFound'),
 );
-const gateway = useGatewayHeartbeat({ intervalMs: 8000 });
-
-const hasConnectedInSession = ref(false);
+useGatewayHeartbeat({ intervalMs: 8000 });
 
 useGlobalShortcuts(isDesktop);
-
-watch(
-  [gateway.status, () => route.path],
-  ([status, currentPath]) => {
-    if (status === 'healthy') {
-      markGatewaySeen();
-      hasConnectedInSession.value = true;
-      return;
-    }
-
-    if (isDesktop || status !== 'unreachable' || currentPath === '/welcome') {
-      return;
-    }
-
-    // First-time, unauthenticated visitor whose local engine is unreachable -> redirect & cache destination
-    if (
-      shouldRedirectUnreachableVisitor({
-        currentPath,
-        gatewayStatus: status,
-        hasConnectedInSession: hasConnectedInSession.value,
-        isDesktop,
-        isSignedIn: Boolean(accessStore.accessToken),
-      })
-    ) {
-      saveWelcomeRedirect(route.fullPath);
-      void router.replace(buildWelcomeLocation(route.fullPath));
-    }
-  },
-  { immediate: true },
-);
 
 let isAppUnmounted = false;
 let stopTrayUpdater: (() => void) | null = null;

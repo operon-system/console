@@ -65,13 +65,6 @@ const menus = computed(() => [
   },
   {
     handler: () => {
-      router.push({ name: 'Welcome' });
-    },
-    icon: 'lucide:sparkles',
-    text: $t('page.welcome.title'),
-  },
-  {
-    handler: () => {
       openWindow('https://github.com/operon-system/operon#readme', {
         target: '_blank',
       });

@@ -44,18 +44,6 @@ const coreRoutes: RouteRecordRaw[] = [
       },
     ],
   },
-  {
-    component: () => import('#/views/_core/welcome/index.vue'),
-    meta: {
-      hideInBreadcrumb: true,
-      hideInMenu: true,
-      hideInTab: true,
-      ignoreAccess: true,
-      title: $t('page.welcome.title'),
-    },
-    name: 'Welcome',
-    path: '/welcome',
-  },
 ];
 
 export { coreRoutes, fallbackNotFoundRoute };

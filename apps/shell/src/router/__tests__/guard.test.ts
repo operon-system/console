@@ -27,15 +27,8 @@ vi.mock('#/router/access', () => ({
 
 vi.mock('#/router/routes', () => ({
   accessRoutes: [],
-  coreRouteNames: ['FallbackNotFound', 'Welcome'],
+  coreRouteNames: ['FallbackNotFound'],
   routes: [],
-}));
-
-vi.mock('#/utils/welcome', () => ({
-  buildWelcomeLocation: vi.fn(() => '/welcome'),
-  markGatewaySeen: vi.fn(),
-  saveWelcomeRedirect: vi.fn(),
-  shouldRedirectUnreachableVisitor: vi.fn(() => false),
 }));
 
 describe('createRouterGuard local-first session boot', () => {
