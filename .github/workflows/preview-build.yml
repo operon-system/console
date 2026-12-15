@@ -32,8 +32,6 @@ jobs:
       - name: Build preview without release signing credentials
         working-directory: console/apps/workbench
         env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           OPERON_SKIP_WINRES: '1'
         shell: pwsh
         run: |

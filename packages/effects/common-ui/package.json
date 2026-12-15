@@ -30,7 +30,6 @@
     "@lucide/vue": "catalog:",
     "@operon-core/form-ui": "workspace:*",
     "@operon-core/popup-ui": "workspace:*",
-    "@operon-core/preferences": "workspace:*",
     "@operon-core/shadcn-ui": "workspace:*",
     "@operon-core/shared": "workspace:*",
     "@operon/constants": "workspace:*",

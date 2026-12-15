@@ -1701,9 +1701,6 @@ importers:
       '@operon-core/popup-ui':
         specifier: workspace:*
         version: link:../../@core/ui-kit/popup-ui
-      '@operon-core/preferences':
-        specifier: workspace:*
-        version: link:../../@core/preferences
       '@operon-core/shadcn-ui':
         specifier: workspace:*
         version: link:../../@core/ui-kit/shadcn-ui
