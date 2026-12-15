@@ -17,7 +17,7 @@ Automated builds, releases, and governance run centrally in parent repository `o
 | --- | --- | --- |
 | `quality.yml` | `console/` (`pull_request`, `workflow_call`, `workflow_dispatch`) | Reusable `Frontend quality` gate (`pnpm release:check`, checks, lint, unit tests) |
 | `console-preview-build.yml` | `operon/` (`pull_request`, `workflow_dispatch`) | Unsigned portable `.zip` preview (7d) |
-| `console-deploy-pages.yml` | `operon/` (`push` to `main`, `workflow_dispatch`) | Builds `apps/welcome` and deploys to Cloudflare Pages (`operon.tuquet.com`) |
+| `console-deploy-pages.yml` | `operon/` (`push` to `main`, `workflow_dispatch`) | Builds `apps/landing` and deploys to Cloudflare Pages (`operon.tuquet.com`) |
 | `console-release.yml` | `operon/` (`workflow_dispatch`) | Signed Windows installer, Web bundle (`web.zip`), Minisign signatures, and `release-state` update |
 | `console-release-prepare.yml` | `operon/` (`workflow_dispatch`) | Version bump PR + quality dispatch |
 | `console-release-manage.yml` | `operon/` (`workflow_dispatch`, `schedule` Sun 04:17 UTC `prune`) | Channel `promote`, `revoke`, `reconcile`, and nightly `prune` |

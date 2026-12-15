@@ -8,18 +8,18 @@ import { setupStandaloneI18n } from './locales';
 
 import './styles/effects.css';
 
-export function createWelcomeRoutes() {
-  const WelcomeView = () => import('./views/welcome/index.vue');
+export function createLandingRoutes() {
+  const LandingView = () => import('./views/landing/index.vue');
   return [
     {
-      component: WelcomeView,
-      name: 'WelcomeHome',
+      component: LandingView,
+      name: 'LandingHome',
       path: '/',
     },
     {
-      component: WelcomeView,
-      name: 'WelcomeAlias',
-      path: '/welcome',
+      component: LandingView,
+      name: 'LandingAlias',
+      path: '/landing',
     },
     {
       path: '/:pathMatch(.*)*',
@@ -28,7 +28,7 @@ export function createWelcomeRoutes() {
   ];
 }
 
-export async function bootstrap(namespace = 'operon-welcome') {
+export async function bootstrap(namespace = 'operon-landing') {
   await initPreferences({
     namespace,
   });
@@ -38,7 +38,7 @@ export async function bootstrap(namespace = 'operon-welcome') {
 
   const router = createRouter({
     history: createWebHistory(),
-    routes: createWelcomeRoutes(),
+    routes: createLandingRoutes(),
   });
 
   app.use(router);
