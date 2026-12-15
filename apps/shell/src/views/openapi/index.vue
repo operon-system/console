@@ -155,7 +155,7 @@ const scalarConfig = computed<ReferenceProps['configuration']>(() => ({
   persistAuth: true,
   servers: [
     {
-      description: 'Local Gateway Gateway Server',
+      description: 'Local Gateway Server',
       url: `http://127.0.0.1:${gatewayPort.value}`,
     },
   ],

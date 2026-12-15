@@ -101,7 +101,7 @@
     "refresh": "Refresh",
     "metric_workspaces": "Workspaces",
     "metric_plugins": "Active plugins",
-    "metric_gateway": "Gateway gateway",
+    "metric_gateway": "Gateway",
     "metric_latency": "API latency",
     "core_suffix": "core / modules",
     "total_workspaces": "Total workspaces",

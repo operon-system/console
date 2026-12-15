@@ -130,9 +130,9 @@ exports[`defaultPreferences immutability test > should not modify the config obj
   },
   "widget": {
     "breadcrumbButtonPosition": "header-left",
-    "gatewayStatusButtonPosition": "header-right",
     "fullscreen": true,
     "fullscreenButtonPosition": "header",
+    "gatewayStatusButtonPosition": "header-right",
     "globalSearch": true,
     "globalSearchButtonPosition": "header",
     "languageToggle": true,

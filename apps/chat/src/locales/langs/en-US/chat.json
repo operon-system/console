@@ -65,7 +65,7 @@
   "retryHealthProbe": "Retry Health Probe",
   "referenceEndpoint": "Reference endpoint:",
   "gatewayHealthEndpointDesc": "Operon CLI & Local Gateway BFF HTTP Health Endpoint",
-  "gatewayGatewayTitle": "Local Gateway Gateway",
+  "gatewayGatewayTitle": "Local Gateway",
   "startAction": "Start",
   "tasksQueueLabel": "Tasks Queue",
   "ciActiveCount": "{count} active",
