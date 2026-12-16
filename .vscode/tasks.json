@@ -19,53 +19,144 @@
       "problemMatcher": []
     },
     {
-      "label": "local: <web> dev:browsers",
+      "label": "dev: access-tokens",
       "type": "shell",
       "command": "pnpm",
-      "args": ["run", "dev:browsers"],
+      "args": ["-F", "@operon/access-tokens", "dev"],
       "isBackground": true,
       "presentation": {
         "reveal": "always",
-        "panel": "shared",
+        "panel": "dedicated",
         "clear": true
       },
       "problemMatcher": []
     },
     {
-      "label": "local: <web> dev:system",
+      "label": "dev: actions",
       "type": "shell",
       "command": "pnpm",
-      "args": ["run", "dev:system"],
+      "args": ["-F", "@operon/actions", "dev"],
       "isBackground": true,
       "presentation": {
         "reveal": "always",
-        "panel": "shared",
+        "panel": "dedicated",
         "clear": true
       },
       "problemMatcher": []
     },
     {
-      "label": "local: <web> dev:workspaces",
+      "label": "dev: browsers",
       "type": "shell",
       "command": "pnpm",
-      "args": ["run", "dev:workspaces"],
+      "args": ["-F", "@operon/browsers", "dev"],
       "isBackground": true,
       "presentation": {
         "reveal": "always",
-        "panel": "shared",
+        "panel": "dedicated",
         "clear": true
       },
       "problemMatcher": []
     },
     {
-      "label": "local: <web> dev:tasks",
+      "label": "dev: chat",
       "type": "shell",
       "command": "pnpm",
-      "args": ["run", "dev:tasks"],
+      "args": ["-F", "@operon/chat", "dev"],
       "isBackground": true,
       "presentation": {
         "reveal": "always",
-        "panel": "shared",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "dev: landing",
+      "type": "shell",
+      "command": "pnpm",
+      "args": ["-F", "@operon/landing", "dev"],
+      "isBackground": true,
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "dev: secrets",
+      "type": "shell",
+      "command": "pnpm",
+      "args": ["-F", "@operon/secrets", "dev"],
+      "isBackground": true,
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "dev: system",
+      "type": "shell",
+      "command": "pnpm",
+      "args": ["-F", "@operon/system", "dev"],
+      "isBackground": true,
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "dev: tasks",
+      "type": "shell",
+      "command": "pnpm",
+      "args": ["-F", "@operon/tasks", "dev"],
+      "isBackground": true,
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "dev: workbench",
+      "type": "shell",
+      "command": "pnpm",
+      "args": ["-F", "@operon/workbench", "dev"],
+      "isBackground": true,
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "dev: workflows",
+      "type": "shell",
+      "command": "pnpm",
+      "args": ["-F", "@operon/workflows", "dev"],
+      "isBackground": true,
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "dev: workspaces",
+      "type": "shell",
+      "command": "pnpm",
+      "args": ["-F", "@operon/workspaces", "dev"],
+      "isBackground": true,
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
         "clear": true
       },
       "problemMatcher": []
