@@ -56,8 +56,8 @@ const steps = computed(() => [
     icon: MousePointerClick,
     payload: `{
   "tool": "devtools_mcp_capture",
-  "target": "button[data-action='checkout']",
-  "state": "ready"
+  "target": "post_comment_block",
+  "params": ["post_url", "comment_text"]
 }`,
     title: $t('landing.execStep2Title'),
   },
@@ -66,7 +66,7 @@ const steps = computed(() => [
     description: $t('landing.execStep3Desc'),
     icon: GitBranch,
     payload: `{
-  "node": "n8n_branch",
+  "block": "facebook.comment",
   "if_layout_changed": "self_heal",
   "next": "confirm_gate"
 }`,
@@ -77,7 +77,7 @@ const steps = computed(() => [
     description: $t('landing.execStep4Desc'),
     icon: BookCheck,
     payload: `{
-  "playbook": "storefront_checkout_v2",
+  "uniqueId": "fb.comment.v2",
   "targets": 6,
   "mode": "local_only"
 }`,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 import { Badge, Button, CardContent } from '@operon-core/shadcn-ui';
 
@@ -10,9 +10,10 @@ import {
   ChevronRight,
   FolderLock,
   GitBranch,
+  RotateCcw,
   ShieldAlert,
   ShieldCheck,
-  Terminal,
+  Sparkles,
 } from '@lucide/vue';
 
 import SpotlightCard from '#/components/SpotlightCard.vue';
@@ -20,9 +21,65 @@ import { $t } from '#/locales';
 
 defineOptions({ name: 'HeroCarousel' });
 
+type PromptPresetKey = 'facebook' | 'portal';
+
 const activeIndex = ref(0);
 const isPaused = ref(false);
+const activePrompt = ref<PromptPresetKey>('facebook');
+const pipelineStage = ref(3);
 let rotateTimer: ReturnType<typeof setInterval> | undefined;
+let stageTimer: ReturnType<typeof setInterval> | undefined;
+
+const promptPresets = computed(() => ({
+  facebook: {
+    label: $t('landing.heroPrompt1Chip'),
+    prompt: $t('landing.heroPrompt1Text'),
+    steps: [
+      {
+        badge: 'DOM',
+        label: $t('landing.heroPrompt1Step1'),
+      },
+      {
+        badge: 'post_url, text',
+        label: $t('landing.heroPrompt1Step2'),
+      },
+      {
+        badge: 'block',
+        label: $t('landing.heroPrompt1Step3'),
+      },
+      {
+        badge: 'fb.comment.v2',
+        label: $t('landing.heroPrompt1Step4'),
+      },
+    ],
+  },
+  portal: {
+    label: $t('landing.heroPrompt2Chip'),
+    prompt: $t('landing.heroPrompt2Text'),
+    steps: [
+      {
+        badge: 'DOM',
+        label: $t('landing.heroPrompt2Step1'),
+      },
+      {
+        badge: 'date_range, csv',
+        label: $t('landing.heroPrompt2Step2'),
+      },
+      {
+        badge: 'block',
+        label: $t('landing.heroPrompt2Step3'),
+      },
+      {
+        badge: 'portal.export.v2',
+        label: $t('landing.heroPrompt2Step4'),
+      },
+    ],
+  },
+}));
+
+const currentPromptFlow = computed(
+  () => promptPresets.value[activePrompt.value],
+);
 
 const slides = computed(() => [
   {
@@ -67,6 +124,38 @@ const activeSlide = computed(
   () => slides.value[activeIndex.value] ?? slides.value[0],
 );
 
+function clearStageTimer() {
+  if (stageTimer) {
+    clearInterval(stageTimer);
+    stageTimer = undefined;
+  }
+}
+
+function replayPromptPipeline() {
+  clearStageTimer();
+  if (
+    typeof window === 'undefined' ||
+    (typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  ) {
+    pipelineStage.value = 3;
+    return;
+  }
+  pipelineStage.value = 0;
+  stageTimer = setInterval(() => {
+    if (pipelineStage.value >= 3) {
+      clearStageTimer();
+      return;
+    }
+    pipelineStage.value += 1;
+  }, 850);
+}
+
+function selectPromptPreset(key: PromptPresetKey) {
+  activePrompt.value = key;
+  replayPromptPipeline();
+}
+
 function prevSlide() {
   activeIndex.value =
     (activeIndex.value - 1 + slides.value.length) % slides.value.length;
@@ -80,7 +169,14 @@ function selectSlide(idx: number) {
   activeIndex.value = idx;
 }
 
+watch(activeIndex, (nextVal) => {
+  if (nextVal === 0) {
+    replayPromptPipeline();
+  }
+});
+
 onMounted(() => {
+  replayPromptPipeline();
   if (typeof window === 'undefined') {
     return;
   }
@@ -94,10 +190,11 @@ onMounted(() => {
     if (!isPaused.value) {
       nextSlide();
     }
-  }, 5200);
+  }, 6200);
 });
 
 onBeforeUnmount(() => {
+  clearStageTimer();
   if (rotateTimer) {
     clearInterval(rotateTimer);
     rotateTimer = undefined;
@@ -169,7 +266,7 @@ onBeforeUnmount(() => {
     <!-- Active Slide Body -->
     <CardContent
       v-if="activeSlide"
-      class="grid min-h-[250px] grid-cols-1 gap-6 p-5 sm:p-7 lg:grid-cols-12"
+      class="grid min-h-[280px] grid-cols-1 gap-6 p-5 sm:p-7 lg:grid-cols-12"
     >
       <div class="flex flex-col justify-between gap-4 lg:col-span-5">
         <div class="flex flex-col gap-3">
@@ -200,70 +297,106 @@ onBeforeUnmount(() => {
 
       <!-- Visual Preview per Slide -->
       <div
-        class="flex flex-col justify-center rounded-xl border border-border/70 bg-muted/25 p-4 font-mono text-xs lg:col-span-7"
+        class="flex flex-col justify-center rounded-xl border border-border/70 bg-muted/25 p-4 text-xs lg:col-span-7"
       >
+        <!-- Slide 1: Prompt-to-Block Live Pipeline -->
         <div v-if="activeSlide.id === 'agent'" class="flex flex-col gap-2.5">
-          <div
-            class="flex items-center justify-between border-b border-border/60 pb-2 text-[11px]"
-          >
-            <span
-              class="flex items-center gap-1.5 font-semibold text-foreground"
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <Button
+                v-for="key in ['facebook', 'portal'] as const"
+                :key="key"
+                size="sm"
+                :variant="activePrompt === key ? 'secondary' : 'ghost'"
+                class="h-6 px-2 text-[11px]"
+                @click="selectPromptPreset(key)"
+              >
+                {{ promptPresets[key].label }}
+              </Button>
+            </div>
+            <Button
+              size="sm"
+              variant="ghost"
+              class="h-6 px-2 font-mono text-[10px] text-muted-foreground"
+              @click="replayPromptPipeline"
             >
-              <Terminal class="size-3.5 text-primary" />
-              <span>Storefront-US · 127.0.0.1:51093</span>
-            </span>
-            <Badge variant="outline" class="text-[10px]">DevTools MCP</Badge>
+              <RotateCcw class="size-3" />
+              <span>{{ $t('landing.heroPromptReplay') }}</span>
+            </Button>
           </div>
+
           <div
-            class="flex items-center justify-between rounded-md bg-card px-3 py-2"
+            class="flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground"
           >
-            <span class="text-muted-foreground"
-              >1. open_profile("Storefront-US")</span
+            <Sparkles class="size-3.5 shrink-0 text-primary" />
+            <span class="font-medium">{{ currentPromptFlow.prompt }}</span>
+          </div>
+
+          <div class="flex flex-col gap-1.5 font-mono text-[11px]">
+            <button
+              v-for="(step, sIdx) in currentPromptFlow.steps"
+              :key="step.badge"
+              type="button"
+              class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-md border px-3 py-1.5 text-left transition-colors"
+              :class="[
+                sIdx === pipelineStage &&
+                  'border-primary/50 bg-card text-foreground',
+                sIdx < pipelineStage &&
+                  'border-border/60 bg-card text-foreground',
+                sIdx > pipelineStage &&
+                  'border-border/40 bg-card/40 text-muted-foreground opacity-65',
+              ]"
+              @click="pipelineStage = sIdx"
             >
-            <Badge variant="secondary" class="text-[10px]">isolated</Badge>
-          </div>
-          <div
-            class="flex items-center justify-between rounded-md bg-card px-3 py-2"
-          >
-            <span class="text-muted-foreground"
-              >2. fill_secret("vault://merchant_key")</span
-            >
-            <Badge variant="secondary" class="text-[10px]">masked</Badge>
-          </div>
-          <div
-            class="flex items-center justify-between rounded-md border border-primary/40 bg-card px-3 py-2"
-          >
-            <span class="text-foreground">3. confirm_checkout_submit()</span>
-            <Badge variant="outline" class="text-[10px]">gate ready</Badge>
+              <span class="flex min-w-0 items-center gap-2">
+                <Check
+                  v-if="sIdx <= pipelineStage"
+                  class="size-3 shrink-0 text-emerald-500"
+                />
+                <span
+                  v-else
+                  class="size-2 shrink-0 rounded-full bg-border"
+                ></span>
+                <span class="truncate">{{ step.label }}</span>
+              </span>
+              <Badge
+                :variant="
+                  sIdx === 3 && pipelineStage === 3 ? 'default' : 'outline'
+                "
+                class="shrink-0 font-mono text-[10px]"
+              >
+                {{ step.badge }}
+              </Badge>
+            </button>
           </div>
         </div>
 
         <div
           v-else-if="activeSlide.id === 'isolation'"
-          class="flex flex-col gap-2.5"
+          class="flex flex-col gap-2.5 font-mono"
         >
           <div
             class="flex items-center justify-between rounded-md border border-border/60 bg-card px-3 py-2"
           >
-            <span class="text-foreground"
-              >~/.operon/data/browsers/prf_5356a9</span
-            >
+            <span class="text-foreground">
+              ~/.operon/data/browsers/prf_5356a9
+            </span>
             <Badge variant="secondary" class="text-[10px]">US Proxy OK</Badge>
           </div>
           <div
             class="flex items-center justify-between rounded-md border border-border/60 bg-card px-3 py-2"
           >
-            <span class="text-foreground"
-              >~/.operon/data/browsers/prf_8b21c4</span
-            >
+            <span class="text-foreground">
+              ~/.operon/data/browsers/prf_8b21c4
+            </span>
             <Badge variant="secondary" class="text-[10px]">EU Proxy OK</Badge>
           </div>
           <div
             class="flex items-center justify-between rounded-md border border-destructive/40 bg-card px-3 py-2"
           >
-            <span class="text-foreground"
-              >~/.operon/data/browsers/prf_04d9e2</span
-            >
+            <span class="text-foreground">
+              ~/.operon/data/browsers/prf_04d9e2
+            </span>
             <Badge variant="destructive" class="text-[10px]">
               Proxy Drop · Stopped
             </Badge>
@@ -272,34 +405,34 @@ onBeforeUnmount(() => {
 
         <div
           v-else-if="activeSlide.id === 'self-heal'"
-          class="flex flex-col gap-2.5"
+          class="flex flex-col gap-2.5 font-mono"
         >
           <div
             class="flex items-center justify-between text-[11px] text-muted-foreground"
           >
-            <span>playbook: portal_sync</span>
+            <span>uniqueId: fb.comment.v2</span>
             <Badge variant="secondary" class="text-[10px]">v1 -> v2</Badge>
           </div>
           <div
             class="rounded-md border border-border/60 bg-card px-3 py-2 text-muted-foreground line-through"
           >
-            - target: button#submit-legacy (not found)
+            - target: form div[role='textbox'] (shifted)
           </div>
           <div
             class="rounded-md border border-primary/40 bg-card px-3 py-2 text-foreground"
           >
-            + target: [data-action="confirm-order"] (captured via MCP)
+            + target: [aria-label='Write a comment'] (self-healed)
           </div>
           <div class="text-[11px] text-muted-foreground">
-            Saved updated selector to local workspace skills.
+            Saved updated action block selector to local workspace.
           </div>
         </div>
 
-        <div v-else class="flex flex-col gap-2.5">
+        <div v-else class="flex flex-col gap-2.5 font-mono">
           <div class="flex items-center justify-between text-[11px]">
-            <span class="text-muted-foreground"
-              >MCP clients: Cursor · Claude · Hermes</span
-            >
+            <span class="text-muted-foreground">
+              MCP clients: Cursor · Claude · Hermes
+            </span>
             <Badge variant="outline" class="text-[10px]">revocable token</Badge>
           </div>
           <div

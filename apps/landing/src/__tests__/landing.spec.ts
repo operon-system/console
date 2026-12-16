@@ -113,6 +113,15 @@ describe('@operon/landing UI primitives and sections', () => {
     expect(view.host.querySelector('.landing-spotlight-beam')).not.toBeNull();
     expect(view.host.textContent).not.toContain('Open Web Console');
     expect(view.host.textContent).toContain(enLanding.heroSlide1Title);
+    expect(view.host.textContent).toContain(enLanding.heroPrompt1Step1);
+    expect(view.host.textContent).toContain('fb.comment.v2');
+
+    const portalPresetBtn = [...view.host.querySelectorAll('button')].find(
+      (btn) => btn.textContent?.includes(enLanding.heroPrompt2Chip),
+    );
+    portalPresetBtn?.click();
+    await nextTick();
+    expect(view.host.textContent).toContain('portal.export.v2');
 
     const firstBtn = view.host.querySelector('button');
     firstBtn?.click();
