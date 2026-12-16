@@ -9,6 +9,30 @@ export function createMockKernel(
   overrides?: Partial<KernelContext>,
 ): KernelContext {
   const defaultGatewayPort = 8765;
+  let devTokenPromise: null | Promise<null | string> = null;
+
+  async function resolveDevToken(): Promise<null | string> {
+    if (overrides?.auth?.accessToken) {
+      return overrides.auth.accessToken;
+    }
+    if (typeof window === 'undefined') {
+      return null;
+    }
+    if (!devTokenPromise) {
+      devTokenPromise = fetch('/__operon/gateway-token', {
+        cache: 'no-store',
+      })
+        .then(async (res) => {
+          if (!res.ok) return null;
+          const data = (await res.json().catch(() => null)) as null | {
+            token?: null | string;
+          };
+          return data?.token?.trim() || null;
+        })
+        .catch(() => null);
+    }
+    return devTokenPromise;
+  }
 
   return {
     auth: {
@@ -30,9 +54,16 @@ export function createMockKernel(
         const url = endpoint.startsWith('http')
           ? endpoint
           : `http://127.0.0.1:${defaultGatewayPort}${endpoint}`;
+        const headers = new Headers(options?.headers);
+        if (!headers.has('Authorization')) {
+          const token = await resolveDevToken();
+          if (token) {
+            headers.set('Authorization', `Bearer ${token}`);
+          }
+        }
         let res: Response;
         try {
-          res = await fetch(url, options);
+          res = await fetch(url, { ...options, headers });
         } catch (error) {
           throw new KernelApiError(
             error instanceof Error && error.message

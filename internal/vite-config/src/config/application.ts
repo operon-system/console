@@ -1,7 +1,9 @@
-import type { CSSOptions, UserConfig } from 'vite';
+import type { CSSOptions, Plugin, UserConfig } from 'vite';
 
 import type { DefineApplicationOptions } from '../typing';
 
+import fs from 'node:fs';
+import os from 'node:os';
 import path, { relative } from 'node:path';
 
 import { findMonorepoRoot } from '@operon/node-utils';
@@ -44,6 +46,10 @@ function defineApplicationConfig(userConfigPromise?: DefineApplicationOptions) {
       ...envConfig,
       ...application,
     });
+
+    if (!isBuild) {
+      plugins.push(createGatewayTokenBridgePlugin());
+    }
 
     const { injectGlobalScss = true } = application;
 
@@ -109,6 +115,42 @@ function createCssOptions(injectGlobalScss = true): CSSOptions {
           },
         }
       : {},
+  };
+}
+
+function readDevGatewayToken(): null | string {
+  const explicit = process.env.OPERON_GATEWAY_TOKEN?.trim();
+  if (explicit) return explicit;
+
+  const dataDir = process.env.DATA_DIR?.trim();
+  const baseDir = dataDir || path.join(os.homedir(), '.operon');
+  const tokenPath = path.join(baseDir, 'gateway', 'gateway.token');
+  try {
+    const raw = fs.readFileSync(tokenPath, 'utf8').trim();
+    return raw || null;
+  } catch {
+    return null;
+  }
+}
+
+function createGatewayTokenBridgePlugin(): Plugin {
+  return {
+    configureServer(server) {
+      server.middlewares.use('/__operon/gateway-token', (req, res) => {
+        const addr = req.socket?.remoteAddress || '';
+        const isLoopback =
+          addr === '127.0.0.1' || addr === '::1' || addr === '::ffff:127.0.0.1';
+        if (!isLoopback) {
+          res.statusCode = 403;
+          res.end('Forbidden');
+          return;
+        }
+        res.setHeader('Cache-Control', 'no-store');
+        res.setHeader('Content-Type', 'application/json');
+        res.end(JSON.stringify({ token: readDevGatewayToken() }));
+      });
+    },
+    name: 'operon-gateway-token-bridge',
   };
 }
 

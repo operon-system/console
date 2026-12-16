@@ -104,9 +104,11 @@ makeFile(
       dependencies: {
         '@lucide/vue': 'catalog:',
         '@operon-core/shadcn-ui': 'workspace:*',
+        '@operon/common-ui': 'workspace:*',
         '@operon/kernel': 'workspace:*',
         '@operon/locales': 'workspace:*',
         '@operon/preferences': 'workspace:*',
+        '@operon/sdk': 'workspace:*',
         '@operon/styles': 'workspace:*',
         '@operon/types': 'workspace:*',
         pinia: 'catalog:',
@@ -128,15 +130,14 @@ makeFile(
   'tsconfig.json',
   `${JSON.stringify(
     {
-      extends: '@operon/tsconfig/vue-app.json',
-      include: ['src/**/*', 'src/**/*.vue'],
+      $schema: 'https://json.schemastore.org/tsconfig',
+      extends: '@operon/tsconfig/web-app.json',
       compilerOptions: {
-        composite: true,
-        baseUrl: '.',
         paths: {
           '#/*': ['./src/*'],
         },
       },
+      include: ['src/**/*.ts', 'src/**/*.tsx', 'src/**/*.vue'],
     },
     null,
     2,
@@ -290,8 +291,9 @@ makeFile(
   `import { createApp, h } from 'vue';
 import { createRouter, createWebHistory, RouterView } from 'vue-router';
 
+import { setupOperonVxeTable } from '@operon/common-ui';
 import { createMockKernel, KERNEL_INJECTION_KEY } from '@operon/kernel';
-import { initPreferences } from '@operon/preferences';
+import { initPreferences, preferences } from '@operon/preferences';
 import '@operon/styles';
 
 import { createPinia } from 'pinia';
@@ -305,6 +307,10 @@ export async function bootstrap(namespace = 'operon-${name}-dev') {
   });
 
   const app = createApp({ render: () => h(RouterView) });
+  setupOperonVxeTable(app, {
+    dark: preferences.theme.mode === 'dark',
+    locale: preferences.app.locale === 'vi-VN' ? 'vi-VN' : 'en-US',
+  });
   await setupStandaloneI18n(app);
 
   const pinia = createPinia();
@@ -371,6 +377,7 @@ makeFile(
 makeFile(
   'src/views/index.vue',
   `<script lang="ts" setup>
+import { Page } from '@operon/common-ui';
 import { useKernel } from '@operon/kernel';
 
 import {
@@ -390,7 +397,7 @@ const kernel = useKernel();
 </script>
 
 <template>
-  <div class="flex flex-col gap-4 p-6">
+  <Page content-class="flex min-h-0 flex-1 flex-col gap-3.5" scrollable>
     <Card class="border-border shadow-none">
       <CardHeader class="flex flex-row items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
@@ -410,7 +417,7 @@ const kernel = useKernel();
       </CardHeader>
       <CardContent />
     </Card>
-  </div>
+  </Page>
 </template>
 `,
 );
@@ -440,6 +447,11 @@ test.describe('${titleName} micro-app', () => {
 const shellPkgPath = join(root, 'apps', 'workbench', 'package.json');
 const shellPkg = JSON.parse(readFileSync(shellPkgPath, 'utf8'));
 shellPkg.dependencies[`@operon/${name}`] = 'workspace:*';
+shellPkg.dependencies = Object.fromEntries(
+  Object.entries(shellPkg.dependencies).toSorted(([a], [b]) =>
+    a.localeCompare(b),
+  ),
+);
 writeFileSync(shellPkgPath, `${JSON.stringify(shellPkg, null, 2)}\n`, 'utf8');
 
 // 4. Create Route Module in Host Shell
@@ -561,6 +573,30 @@ const rootPkg = JSON.parse(readFileSync(rootPkgPath, 'utf8'));
 rootPkg.scripts[`build:${name}`] = `pnpm -F @operon/${name} run build`;
 rootPkg.scripts[`dev:${name}`] = `pnpm -F @operon/${name} run dev`;
 writeFileSync(rootPkgPath, `${JSON.stringify(rootPkg, null, 2)}\n`, 'utf8');
+
+// 8. Register dev:<name> in root operon/.vscode/tasks.json (outside sandbox tests)
+const rootTasksPath = join(root, '..', '.vscode', 'tasks.json');
+const taskLabel = `dev: ${name}`;
+if (!process.env.OPERON_ROOT && existsSync(rootTasksPath)) {
+  const tasksDoc = JSON.parse(readFileSync(rootTasksPath, 'utf8'));
+  const hasTask = tasksDoc.tasks?.some((t) => t.label === taskLabel);
+  if (!hasTask && Array.isArray(tasksDoc.tasks)) {
+    tasksDoc.tasks.push({
+      label: taskLabel,
+      type: 'shell',
+      command: `pnpm -F @operon/${name} dev`,
+      options: { cwd: `\${workspaceFolder}/console` },
+      isBackground: true,
+      presentation: { panel: 'dedicated' },
+      problemMatcher: [],
+    });
+    writeFileSync(
+      rootTasksPath,
+      `${JSON.stringify(tasksDoc, null, 2)}\n`,
+      'utf8',
+    );
+  }
+}
 
 console.log(`\n✨ Micro-app "@operon/${name}" created successfully!`);
 console.log(`  📂 Location: apps/${name}`);
