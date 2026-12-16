@@ -56,8 +56,8 @@ const steps = computed(() => [
     icon: MousePointerClick,
     payload: `{
   "tool": "devtools_mcp_capture",
-  "target": "post_comment_block",
-  "params": ["post_url", "comment_text"]
+  "target": "form[data-flow='invoice_sync']",
+  "params": ["account_id", "period"]
 }`,
     title: $t('landing.execStep2Title'),
   },
@@ -66,9 +66,9 @@ const steps = computed(() => [
     description: $t('landing.execStep3Desc'),
     icon: GitBranch,
     payload: `{
-  "block": "facebook.comment",
-  "if_layout_changed": "self_heal",
-  "next": "confirm_gate"
+  "node": "n8n_branch",
+  "on_ui_change": "auto_repair",
+  "next": "export_csv"
 }`,
     title: $t('landing.execStep3Title'),
   },
@@ -77,7 +77,7 @@ const steps = computed(() => [
     description: $t('landing.execStep4Desc'),
     icon: BookCheck,
     payload: `{
-  "uniqueId": "fb.comment.v2",
+  "playbook": "portal_invoice_v2",
   "targets": 6,
   "mode": "local_only"
 }`,

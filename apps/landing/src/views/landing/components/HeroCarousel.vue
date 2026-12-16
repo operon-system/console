@@ -8,10 +8,8 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
-  FolderLock,
-  GitBranch,
+  Layers,
   RotateCcw,
-  ShieldAlert,
   ShieldCheck,
   Sparkles,
 } from '@lucide/vue';
@@ -95,8 +93,8 @@ const slides = computed(() => [
     badge: $t('landing.heroSlide2Badge'),
     bullets: [$t('landing.heroSlide2Bullet1'), $t('landing.heroSlide2Bullet2')],
     desc: $t('landing.heroSlide2Desc'),
-    icon: FolderLock,
-    id: 'isolation',
+    icon: Layers,
+    id: 'scale',
     tab: $t('landing.heroSlide2Tab'),
     title: $t('landing.heroSlide2Title'),
   },
@@ -104,19 +102,10 @@ const slides = computed(() => [
     badge: $t('landing.heroSlide3Badge'),
     bullets: [$t('landing.heroSlide3Bullet1'), $t('landing.heroSlide3Bullet2')],
     desc: $t('landing.heroSlide3Desc'),
-    icon: GitBranch,
-    id: 'self-heal',
+    icon: ShieldCheck,
+    id: 'harness',
     tab: $t('landing.heroSlide3Tab'),
     title: $t('landing.heroSlide3Title'),
-  },
-  {
-    badge: $t('landing.heroSlide4Badge'),
-    bullets: [$t('landing.heroSlide4Bullet1'), $t('landing.heroSlide4Bullet2')],
-    desc: $t('landing.heroSlide4Desc'),
-    icon: ShieldCheck,
-    id: 'gate',
-    tab: $t('landing.heroSlide4Tab'),
-    title: $t('landing.heroSlide4Title'),
   },
 ]);
 
@@ -371,85 +360,67 @@ onBeforeUnmount(() => {
           </div>
         </div>
 
+        <!-- Slide 2: Batch Scale & Admission Control -->
         <div
-          v-else-if="activeSlide.id === 'isolation'"
+          v-else-if="activeSlide.id === 'scale'"
           class="flex flex-col gap-2.5 font-mono"
         >
           <div
-            class="flex items-center justify-between rounded-md border border-border/60 bg-card px-3 py-2"
+            class="flex items-center justify-between border-b border-border/60 pb-2 text-[11px] text-muted-foreground"
           >
-            <span class="text-foreground">
-              ~/.operon/data/browsers/prf_5356a9
-            </span>
-            <Badge variant="secondary" class="text-[10px]">US Proxy OK</Badge>
-          </div>
-          <div
-            class="flex items-center justify-between rounded-md border border-border/60 bg-card px-3 py-2"
-          >
-            <span class="text-foreground">
-              ~/.operon/data/browsers/prf_8b21c4
-            </span>
-            <Badge variant="secondary" class="text-[10px]">EU Proxy OK</Badge>
-          </div>
-          <div
-            class="flex items-center justify-between rounded-md border border-destructive/40 bg-card px-3 py-2"
-          >
-            <span class="text-foreground">
-              ~/.operon/data/browsers/prf_04d9e2
-            </span>
-            <Badge variant="destructive" class="text-[10px]">
-              Proxy Drop · Stopped
+            <span>$ opn browser tile --grid 3x3 --batch 9</span>
+            <Badge variant="secondary" class="text-[10px]">
+              0px gap · capped
             </Badge>
           </div>
+          <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+            <div
+              v-for="slot in [
+                'US-01',
+                'US-02',
+                'EU-01',
+                'EU-02',
+                'JP-01',
+                'SG-01',
+              ]"
+              :key="slot"
+              class="flex items-center justify-between rounded-md border border-border/60 bg-card px-2.5 py-2"
+            >
+              <span class="text-foreground">{{ slot }}</span>
+              <span class="size-2 rounded-full bg-emerald-500"></span>
+            </div>
+          </div>
+          <div
+            class="flex items-center justify-between rounded-md bg-card px-3 py-2 text-[11px] text-muted-foreground"
+          >
+            <span>Concurrent cap: 6 / 9 queued safely</span>
+            <Badge variant="outline" class="text-[10px]">RAM Guard</Badge>
+          </div>
         </div>
 
-        <div
-          v-else-if="activeSlide.id === 'self-heal'"
-          class="flex flex-col gap-2.5 font-mono"
-        >
-          <div
-            class="flex items-center justify-between text-[11px] text-muted-foreground"
-          >
-            <span>uniqueId: fb.comment.v2</span>
-            <Badge variant="secondary" class="text-[10px]">v1 -> v2</Badge>
-          </div>
-          <div
-            class="rounded-md border border-border/60 bg-card px-3 py-2 text-muted-foreground line-through"
-          >
-            - target: form div[role='textbox'] (shifted)
-          </div>
-          <div
-            class="rounded-md border border-primary/40 bg-card px-3 py-2 text-foreground"
-          >
-            + target: [aria-label='Write a comment'] (self-healed)
-          </div>
-          <div class="text-[11px] text-muted-foreground">
-            Saved updated action block selector to local workspace.
-          </div>
-        </div>
-
+        <!-- Slide 3: Agent Harness Runtime Boundary -->
         <div v-else class="flex flex-col gap-2.5 font-mono">
-          <div class="flex items-center justify-between text-[11px]">
-            <span class="text-muted-foreground">
-              MCP clients: Cursor · Claude · Hermes
-            </span>
-            <Badge variant="outline" class="text-[10px]">revocable token</Badge>
-          </div>
           <div
-            class="flex items-center justify-between rounded-md border border-amber-500/40 bg-card px-3 py-2.5"
+            class="flex items-center justify-between rounded-md border border-border/60 bg-card px-3 py-2"
           >
-            <span class="flex items-center gap-2 text-foreground">
-              <ShieldAlert class="size-3.5 text-amber-500" />
-              <span>{{ $t('landing.bentoGateStep3') }}</span>
-            </span>
-            <Badge variant="outline" class="text-[10px]">
-              {{ $t('landing.bentoGatePaused') }}
+            <span class="text-foreground">MCP Bridge (stdio · 127.0.0.1)</span>
+            <Badge variant="secondary" class="text-[10px]">
+              Cursor · Claude
             </Badge>
           </div>
           <div
-            class="rounded-md bg-card px-3 py-2 text-[11px] text-muted-foreground"
+            class="flex items-center justify-between rounded-md border border-border/60 bg-card px-3 py-2"
           >
-            AES-256 disk vault · zero cloud sync
+            <span class="text-foreground">Credentials Injection</span>
+            <Badge variant="outline" class="text-[10px]">
+              Local Vault Only
+            </Badge>
+          </div>
+          <div
+            class="flex items-center justify-between rounded-md border border-primary/40 bg-card px-3 py-2"
+          >
+            <span class="text-foreground">Risky Step Policy</span>
+            <Badge variant="default" class="text-[10px]">Human Confirm</Badge>
           </div>
         </div>
       </div>

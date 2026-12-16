@@ -40,33 +40,33 @@ interface ProfileSandbox {
 
 const DEFAULT_SANDBOX: ProfileSandbox = {
   cdp: '127.0.0.1:51093',
-  folder: '~/.operon/data/browsers/prf_5356a9',
-  id: 'us',
-  name: 'Storefront-US',
-  osTag: 'MacIntel · US',
+  folder: '~/.operon/data/browsers/macos_arm64',
+  id: 'macos',
+  name: 'macOS Sandbox',
+  osTag: 'Apple M3 · 1512x982',
   proxyHealthy: true,
-  seed: '--fingerprint=7137395 · Canvas/Audio fixed',
+  seed: '--fingerprint=7137395 · WebGL Apple GPU',
 };
 
 const PROFILE_SANDBOXES: ProfileSandbox[] = [
   DEFAULT_SANDBOX,
   {
     cdp: '127.0.0.1:51408',
-    folder: '~/.operon/data/browsers/prf_8b21c4',
-    id: 'eu',
-    name: 'Campaign-EU',
-    osTag: 'Win32 · DE',
+    folder: '~/.operon/data/browsers/win11_x64',
+    id: 'win11',
+    name: 'Windows Sandbox',
+    osTag: 'Win32 · 1920x1080',
     proxyHealthy: true,
-    seed: '--fingerprint=4920184 · Canvas/Audio fixed',
+    seed: '--fingerprint=4920184 · Direct3D RTX',
   },
   {
     cdp: 'stopped',
-    folder: '~/.operon/data/browsers/prf_04d9e2',
-    id: 'qa',
-    name: 'QA-Monitor-04',
-    osTag: 'Win32 · JP',
+    folder: '~/.operon/data/browsers/guard_drop',
+    id: 'guard',
+    name: 'Fail-Closed Guard',
+    osTag: 'Proxy Timeout · Blocked',
     proxyHealthy: false,
-    seed: '--fingerprint=9031522 · Canvas/Audio fixed',
+    seed: '--fingerprint=9031522 · Launch halted',
   },
 ];
 
@@ -86,7 +86,7 @@ const TILED_WINDOWS: TiledWindow[] = [
 
 type GateState = 'approved' | 'denied' | 'paused';
 
-const selectedProfileId = ref('us');
+const selectedProfileId = ref('macos');
 const syncPulseCount = ref(1);
 const syncAnimating = ref(false);
 const gateState = ref<GateState>('paused');
@@ -267,9 +267,9 @@ onBeforeUnmount(() => {
                         d="M 4 22 C 52 22 60 60 116 60"
                         fill="none"
                         stroke="currentColor"
-                        :stroke-width="activeProfile.id === 'us' ? 1.8 : 1"
+                        :stroke-width="activeProfile.id === 'macos' ? 1.8 : 1"
                         :class="[
-                          activeProfile.id === 'us'
+                          activeProfile.id === 'macos'
                             ? 'landing-orbit-dash text-primary'
                             : 'text-border',
                         ]"
@@ -278,9 +278,9 @@ onBeforeUnmount(() => {
                         d="M 4 60 L 116 60"
                         fill="none"
                         stroke="currentColor"
-                        :stroke-width="activeProfile.id === 'eu' ? 1.8 : 1"
+                        :stroke-width="activeProfile.id === 'win11' ? 1.8 : 1"
                         :class="[
-                          activeProfile.id === 'eu'
+                          activeProfile.id === 'win11'
                             ? 'landing-orbit-dash text-primary'
                             : 'text-border',
                         ]"
@@ -289,9 +289,9 @@ onBeforeUnmount(() => {
                         d="M 4 98 C 52 98 60 60 116 60"
                         fill="none"
                         stroke="currentColor"
-                        :stroke-width="activeProfile.id === 'qa' ? 1.8 : 1"
+                        :stroke-width="activeProfile.id === 'guard' ? 1.8 : 1"
                         :class="[
-                          activeProfile.id === 'qa'
+                          activeProfile.id === 'guard'
                             ? 'landing-orbit-dash text-destructive'
                             : 'text-border',
                         ]"

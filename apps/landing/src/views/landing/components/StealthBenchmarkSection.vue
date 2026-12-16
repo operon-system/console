@@ -317,7 +317,7 @@ const activeSuite = computed(
             >
               <span class="flex items-center gap-1.5 text-foreground">
                 <Terminal class="size-3.5 text-primary" />
-                <span>$ opn browser stealth Storefront-US</span>
+                <span>$ opn browser stealth work-01</span>
               </span>
               <span>{{ $t('landing.stealthOfflineBadge') }}</span>
             </div>

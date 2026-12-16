@@ -50,14 +50,6 @@ const emit = defineEmits<{
           <span>{{ $t('landing.navGithub') }}</span>
           <ExternalLink data-icon="inline-end" />
         </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          @click="emit('openExternal', 'releases')"
-        >
-          <span>{{ $t('landing.navReleases') }}</span>
-          <ExternalLink data-icon="inline-end" />
-        </Button>
       </div>
     </div>
   </footer>
