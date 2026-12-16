@@ -11,9 +11,11 @@ import SpotlightCard from '../components/SpotlightCard.vue';
 import enLanding from '../locales/langs/en-US/landing.json';
 import viLanding from '../locales/langs/vi-VN/landing.json';
 import { detectClientOs, getPrioritizedOsList } from '../utils/platform';
+import BrowserIsolationOverview from '../views/landing/components/BrowserIsolationOverview.vue';
 import FaqSection from '../views/landing/components/FaqSection.vue';
 import FeaturesBentoSection from '../views/landing/components/FeaturesBentoSection.vue';
 import LandingHero from '../views/landing/components/LandingHero.vue';
+import StealthBenchmarkSection from '../views/landing/components/StealthBenchmarkSection.vue';
 import TestimonialsSection from '../views/landing/components/TestimonialsSection.vue';
 
 vi.mock('#/locales', () => ({
@@ -220,5 +222,28 @@ describe('@operon/landing UI primitives and sections', () => {
     expect(rightItems).toHaveLength(3);
     expect(faq.host.textContent).toContain(enLanding.faq6Q);
     faq.unmount();
+  });
+
+  it('shows Bot Detected on standard browser toggle and StealthBenchmarkSection checker matrix', async () => {
+    const isolation = mountComponent(BrowserIsolationOverview);
+    expect(isolation.host.textContent).toContain(enLanding.browserBotClean);
+
+    const stdBtn = [...isolation.host.querySelectorAll('button')].find((btn) =>
+      btn.textContent?.includes(enLanding.browserCompareStdTitle),
+    );
+    stdBtn?.click();
+    await nextTick();
+    expect(isolation.host.textContent).toContain(enLanding.browserBotDetected);
+    isolation.unmount();
+
+    const stealth = mountComponent(StealthBenchmarkSection);
+    expect(stealth.host.textContent).toContain('FingerprintJS BotD');
+    const creepBtn = [...stealth.host.querySelectorAll('button')].find((btn) =>
+      btn.textContent?.includes('CreepJS'),
+    );
+    creepBtn?.click();
+    await nextTick();
+    expect(stealth.host.textContent).toContain('Grade A+');
+    stealth.unmount();
   });
 });

@@ -30,6 +30,7 @@ import LandingFooter from './components/LandingFooter.vue';
 import LandingHeader from './components/LandingHeader.vue';
 import LandingHero from './components/LandingHero.vue';
 import QuickstartTerminal from './components/QuickstartTerminal.vue';
+import StealthBenchmarkSection from './components/StealthBenchmarkSection.vue';
 import TestimonialsSection from './components/TestimonialsSection.vue';
 
 defineOptions({ name: 'LandingPage' });
@@ -196,6 +197,8 @@ async function handleLocaleChange(value: unknown) {
       <ConsolePreview v-model:active-tab="activePreviewTab" />
 
       <FeaturesBentoSection />
+
+      <StealthBenchmarkSection />
 
       <TestimonialsSection />
 

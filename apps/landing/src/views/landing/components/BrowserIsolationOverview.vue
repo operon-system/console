@@ -226,6 +226,19 @@ function handleModeChange(value: unknown) {
             }}
           </span>
         </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-muted-foreground">
+            {{ $t('landing.browserFieldBot') }}
+          </span>
+          <Badge :variant="mode === 'operon' ? 'secondary' : 'destructive'">
+            {{
+              mode === 'operon'
+                ? $t('landing.browserBotClean')
+                : $t('landing.browserBotDetected')
+            }}
+          </Badge>
+        </div>
       </div>
     </div>
   </div>
