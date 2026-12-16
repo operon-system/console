@@ -3,17 +3,12 @@ import type { CopyStatus } from './QuickstartTerminal.vue';
 
 import { Badge, Button } from '@operon-core/shadcn-ui';
 
-import {
-  AlertCircle,
-  ArrowUpRight,
-  Check,
-  Copy,
-  Download,
-  Zap,
-} from '@lucide/vue';
+import { AlertCircle, Check, Copy, Download, Zap } from '@lucide/vue';
 
 import SpotlightBeam from '#/components/SpotlightBeam.vue';
 import { $t } from '#/locales';
+
+import HeroCarousel from './HeroCarousel.vue';
 
 defineOptions({ name: 'LandingHero' });
 
@@ -25,7 +20,6 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   copyInstall: [];
-  openLocalConsole: [];
   openReleases: [];
 }>();
 </script>
@@ -81,19 +75,14 @@ const emit = defineEmits<{
             <span>{{ props.heroCopyLabel }}</span>
           </Button>
 
-          <Button size="lg" variant="outline" @click="emit('openLocalConsole')">
-            <span>{{ $t('landing.ctaOpenLocal') }}</span>
-            <ArrowUpRight data-icon="inline-end" />
-          </Button>
-
-          <Button size="lg" variant="ghost" @click="emit('openReleases')">
+          <Button size="lg" variant="outline" @click="emit('openReleases')">
             <Download data-icon="inline-start" />
             <span>{{ props.desktopCtaLabel }}</span>
           </Button>
         </div>
 
         <div
-          class="flex flex-wrap items-center justify-center gap-2 pt-2 text-xs text-muted-foreground"
+          class="flex flex-wrap items-center justify-center gap-2 pt-1 text-xs text-muted-foreground"
         >
           <Badge variant="secondary" class="font-normal">
             {{ $t('landing.heroPillar1') }}
@@ -107,7 +96,7 @@ const emit = defineEmits<{
         </div>
       </div>
 
-      <slot></slot>
+      <HeroCarousel />
     </div>
   </section>
 </template>

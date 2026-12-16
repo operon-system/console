@@ -101,7 +101,7 @@ describe('@operon/landing UI primitives and sections', () => {
     view.unmount();
   });
 
-  it('renders SpotlightBeam inside LandingHero with action triggers', async () => {
+  it('renders SpotlightBeam and HeroCarousel inside LandingHero without Open Web Console button', async () => {
     const onCopy = vi.fn();
     const view = mountComponent(LandingHero, {
       copyStatus: 'idle',
@@ -111,10 +111,20 @@ describe('@operon/landing UI primitives and sections', () => {
     });
 
     expect(view.host.querySelector('.landing-spotlight-beam')).not.toBeNull();
+    expect(view.host.textContent).not.toContain('Open Web Console');
+    expect(view.host.textContent).toContain(enLanding.heroSlide1Title);
+
     const firstBtn = view.host.querySelector('button');
     firstBtn?.click();
     await nextTick();
     expect(onCopy).toHaveBeenCalledTimes(1);
+
+    const nextSlideBtn = view.host.querySelector<HTMLButtonElement>(
+      'button[aria-label="Next slide"]',
+    );
+    nextSlideBtn?.click();
+    await nextTick();
+    expect(view.host.textContent).toContain(enLanding.heroSlide2Title);
     view.unmount();
   });
 

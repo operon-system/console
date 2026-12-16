@@ -13,6 +13,8 @@ import {
 } from '@operon/preferences';
 import { openWindow } from '@operon/utils';
 
+import { Badge } from '@operon-core/shadcn-ui';
+
 import { $t, loadLocaleMessages } from '#/locales';
 import { copyToClipboard } from '#/utils/clipboard';
 import {
@@ -27,7 +29,6 @@ import FeaturesBentoSection from './components/FeaturesBentoSection.vue';
 import LandingFooter from './components/LandingFooter.vue';
 import LandingHeader from './components/LandingHeader.vue';
 import LandingHero from './components/LandingHero.vue';
-import LocalConsoleDialog from './components/LocalConsoleDialog.vue';
 import QuickstartTerminal from './components/QuickstartTerminal.vue';
 import TestimonialsSection from './components/TestimonialsSection.vue';
 
@@ -39,8 +40,6 @@ const EXTERNAL_URLS = {
   releases: 'https://github.com/operon-system/operon/releases',
 } as const;
 
-const LOCAL_CONSOLE_URL = 'http://localhost:5320';
-const LOCAL_CONSOLE_CMD = 'opn web';
 const RELEASE_DOWNLOAD_BASE = `${EXTERNAL_URLS.releases}/latest/download`;
 
 const INSTALL_COMMANDS = {
@@ -53,17 +52,11 @@ const clientOs = detectClientOs();
 const { isDark } = usePreferences();
 const activePreviewTab = ref<PreviewTabKey>('agent-browser');
 const copyStatus = ref<CopyStatus>('idle');
-const consoleDialogOpen = ref(false);
-const consoleCmdCopied = ref(false);
 let copyResetTimer: ReturnType<typeof setTimeout> | undefined;
-let dialogCopyTimer: ReturnType<typeof setTimeout> | undefined;
 
 onBeforeUnmount(() => {
   if (copyResetTimer) {
     clearTimeout(copyResetTimer);
-  }
-  if (dialogCopyTimer) {
-    clearTimeout(dialogCopyTimer);
   }
 });
 
@@ -110,20 +103,6 @@ async function copyInstallCommand(
   }, 2200);
 }
 
-async function copyLocalConsoleCommand() {
-  const ok = await copyToClipboard(LOCAL_CONSOLE_CMD);
-  if (!ok) {
-    return;
-  }
-  consoleCmdCopied.value = true;
-  if (dialogCopyTimer) {
-    clearTimeout(dialogCopyTimer);
-  }
-  dialogCopyTimer = setTimeout(() => {
-    consoleCmdCopied.value = false;
-  }, 2000);
-}
-
 function toggleTheme() {
   updatePreferences({
     theme: {
@@ -134,11 +113,6 @@ function toggleTheme() {
 
 function openExternalLink(target: keyof typeof EXTERNAL_URLS) {
   openWindow(EXTERNAL_URLS[target], { target: '_blank' });
-}
-
-function openLocalConsolePage() {
-  consoleDialogOpen.value = false;
-  openWindow(LOCAL_CONSOLE_URL, { target: '_blank' });
 }
 
 function scrollToTarget(targetId: string, previewTab?: PreviewTabKey) {
@@ -185,10 +159,31 @@ async function handleLocaleChange(value: unknown) {
         :desktop-cta-label="desktopCtaLabel"
         :hero-copy-label="heroCopyLabel"
         @copy-install="copyInstallCommand()"
-        @open-local-console="consoleDialogOpen = true"
         @open-releases="openExternalLink('releases')"
+      />
+
+      <section
+        id="quickstart"
+        data-section="quickstart"
+        class="w-full scroll-mt-20 border-b border-border/50 bg-muted/20 py-14 sm:py-20"
       >
-        <div id="quickstart" class="w-full max-w-4xl scroll-mt-20">
+        <div
+          class="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 sm:px-8 lg:px-10"
+        >
+          <div class="flex flex-col items-center gap-2 text-center">
+            <Badge variant="outline" class="w-fit">
+              {{ $t('landing.terminalCallout') }}
+            </Badge>
+            <h2
+              class="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
+            >
+              {{ $t('landing.quickstartTitle') }}
+            </h2>
+            <p class="max-w-xl text-sm text-muted-foreground">
+              {{ $t('landing.quickstartSubtitle') }}
+            </p>
+          </div>
+
           <QuickstartTerminal
             :client-os="clientOs"
             :commands="INSTALL_COMMANDS"
@@ -196,7 +191,7 @@ async function handleLocaleChange(value: unknown) {
             @copy="copyInstallCommand"
           />
         </div>
-      </LandingHero>
+      </section>
 
       <ConsolePreview v-model:active-tab="activePreviewTab" />
 
@@ -210,14 +205,6 @@ async function handleLocaleChange(value: unknown) {
     <LandingFooter
       :prioritized-os-links="prioritizedOsLinks"
       @open-external="openExternalLink"
-    />
-
-    <LocalConsoleDialog
-      v-model:open="consoleDialogOpen"
-      :command-copied="consoleCmdCopied"
-      :local-command="LOCAL_CONSOLE_CMD"
-      @confirm-open="openLocalConsolePage"
-      @copy-command="copyLocalConsoleCommand"
     />
   </div>
 </template>

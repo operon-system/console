@@ -121,7 +121,7 @@ const emit = defineEmits<{
 
         <Separator orientation="vertical" class="hidden h-4 sm:inline-block" />
 
-        <Button size="sm" @click="emit('navigate', 'quickstart-cli')">
+        <Button size="sm" @click="emit('navigate', 'quickstart')">
           <Download data-icon="inline-start" />
           <span>{{ $t('landing.navGetOperon') }}</span>
         </Button>
