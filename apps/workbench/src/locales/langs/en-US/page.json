@@ -335,5 +335,9 @@
     "bulkDelete": "Delete",
     "emptyTitle": "No notifications",
     "emptyDesc": "Alerts and activity notices from local workflows will appear here."
+  },
+  "workflows": {
+    "title": "Workflows",
+    "overview": "Overview"
   }
 }

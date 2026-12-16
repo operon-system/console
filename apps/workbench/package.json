@@ -50,6 +50,7 @@
     "@operon/tasks": "workspace:*",
     "@operon/types": "workspace:*",
     "@operon/utils": "workspace:*",
+    "@operon/workflows": "workspace:*",
     "@operon/workspaces": "workspace:*",
     "@tanstack/vue-query": "catalog:",
     "@tauri-apps/api": "catalog:",

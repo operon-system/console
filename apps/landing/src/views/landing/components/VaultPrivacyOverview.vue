@@ -68,7 +68,9 @@ const allProtected = computed(() => activeCount.value === 3);
 </script>
 
 <template>
-  <div class="grid grid-cols-1 lg:grid-cols-12">
+  <div
+    class="grid h-full grid-cols-1 grid-rows-[auto_1fr] lg:grid-cols-12 lg:grid-rows-none"
+  >
     <div class="flex flex-col gap-4 p-4 sm:p-6 lg:col-span-7">
       <ItemGroup>
         <template v-for="(ctrl, index) in vaultControls" :key="ctrl.id">

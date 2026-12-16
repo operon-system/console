@@ -69,6 +69,263 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/automation/blocks': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List saved action blocks for a workspace */
+    get: operations['list_action_blocks'];
+    put?: never;
+    /** Create or update an action block by uniqueId */
+    post: operations['upsert_action_block'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/automation/blocks/draft-from-prompt': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Generate a starter action block from a plain-language prompt */
+    post: operations['draft_action_block_prompt'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/automation/blocks/record/start': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Attach an Isolated World recorder to a profile */
+    post: operations['start_block_recording'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/automation/blocks/record/stop': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Stop CDP recording and save captured steps as a parameterized action block */
+    post: operations['stop_block_recording'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/automation/blocks/record/{browser_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Poll captured events from an active browser recorder */
+    get: operations['poll_block_recording'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/automation/blocks/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete an action block from a workspace */
+    delete: operations['delete_action_block'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/automation/blocks/{id}/promote': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Promote staged v2 candidate selectors to active version */
+    post: operations['promote_action_block_heal'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/automation/blocks/{id}/rollback': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Discard staged v2 candidate selectors and keep current v1 active */
+    post: operations['discard_action_block_heal'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/automation/blocks/{id}/self-heal': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Stage a v2 self-heal candidate selector for an action block step */
+    post: operations['self_heal_action_block'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/automation/runs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List workflow execution runs for a workspace */
+    get: operations['list_workflow_runs'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/automation/runs/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Inspect a single workflow run with logs and any pending approval gate */
+    get: operations['get_workflow_run'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/automation/runs/{id}/approve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Approve or block a paused approval gate on a running workflow job */
+    post: operations['approve_workflow_run'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/automation/workflows': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List workflow pipelines for a workspace */
+    get: operations['list_workflows'];
+    put?: never;
+    /** Create or update a workflow pipeline */
+    post: operations['upsert_workflow'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/automation/workflows/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete a workflow definition */
+    delete: operations['delete_workflow'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/automation/workflows/{id}/run': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Queue a workflow across one or more same-workspace browser profiles */
+    post: operations['run_workflow'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/browsers': {
     parameters: {
       query?: never;
@@ -1668,6 +1925,57 @@ export interface components {
       status: string;
       tokenPrefix: string;
     };
+    ActionBlockDto: {
+      /** Format: int64 */
+      activeVersion: number;
+      candidateSteps?: components['schemas']['ActionStep'][] | null;
+      /** Format: int64 */
+      candidateVersion?: number | null;
+      createdAt: string;
+      description: string;
+      domainPattern: string;
+      id: string;
+      isSensitive: boolean;
+      name: string;
+      paramsSchema: components['schemas']['ActionParamField'][];
+      steps: components['schemas']['ActionStep'][];
+      uniqueId: string;
+      updatedAt: string;
+      /** Format: int64 */
+      version: number;
+      workspaceId: string;
+    };
+    ActionBlockListResponse: {
+      blocks: components['schemas']['ActionBlockDto'][];
+    };
+    ActionParamField: {
+      defaultValue?: string | null;
+      kind?: string;
+      name: string;
+      required?: boolean;
+      secret?: boolean;
+    };
+    ActionStep: {
+      extractKey?: string | null;
+      fallbacks?: string[];
+      id: string;
+      isSensitive?: boolean;
+      kind: components['schemas']['ActionStepKind'];
+      label: string;
+      selector?: string | null;
+      /** Format: int64 */
+      timeoutMs?: number | null;
+      url?: string | null;
+      value?: string | null;
+    };
+    /** @enum {string} */
+    ActionStepKind:
+      | 'navigate'
+      | 'click'
+      | 'type'
+      | 'wait'
+      | 'extract'
+      | 'approval_gate';
     AddChatCheckpointRequest: {
       entry: unknown;
     };
@@ -1676,8 +1984,36 @@ export interface components {
       /** Format: int32 */
       status: number;
     };
+    ApproveRunRequest: {
+      /** @description Accepted values: "allow" or "block". */
+      decision: string;
+      reason?: string | null;
+      workspaceId: string;
+    };
     AutoDetectBrowsersRequest: {
       workspaceId?: string | null;
+    };
+    AutomationRunDto: {
+      browserId?: string | null;
+      createdAt: string;
+      id: string;
+      logs?: components['schemas']['AutomationRunLogDto'][];
+      name: string;
+      pendingGate?: null | components['schemas']['PendingGateInfo'];
+      status: string;
+      updatedAt: string;
+      workflowId?: string | null;
+      workspaceId: string;
+    };
+    AutomationRunListResponse: {
+      runs: components['schemas']['AutomationRunDto'][];
+    };
+    AutomationRunLogDto: {
+      createdAt: string;
+      /** Format: int64 */
+      id: number;
+      logType: string;
+      message: string;
     };
     /** @description Request payload for batch creating randomized browser profiles */
     BatchCreateBrowsersRequest: {
@@ -2853,6 +3189,13 @@ export interface components {
       status?: string | null;
       title?: string | null;
     };
+    PendingGateInfo: {
+      actionKind: string;
+      requestedAt: string;
+      stepId: string;
+      stepLabel: string;
+      targetPreview: string;
+    };
     PortableCookie: {
       domain: string;
       /** Format: double */
@@ -2906,6 +3249,21 @@ export interface components {
       startedAt: string;
       status: components['schemas']['ProcessStatus'];
     };
+    PromptDraftRequest: {
+      prompt: string;
+      targetUrl?: string | null;
+      uniqueId?: string | null;
+      workspaceId: string;
+    };
+    PromptDraftResponse: {
+      description: string;
+      domainPattern: string;
+      isSensitive: boolean;
+      name: string;
+      paramsSchema: components['schemas']['ActionParamField'][];
+      steps: components['schemas']['ActionStep'][];
+      uniqueId: string;
+    };
     ProxyResponse: {
       countryCode?: string | null;
       createdAt: string;
@@ -2924,6 +3282,25 @@ export interface components {
       tags: string[];
       updatedAt: string;
       username?: string | null;
+      workspaceId: string;
+    };
+    RecordedEventDto: {
+      fallbacks: string[];
+      isSensitive: boolean;
+      kind: string;
+      selector: string;
+      tag: string;
+      textPreview: string;
+      /** Format: int64 */
+      timestampMs: number;
+      url: string;
+      valuePreview?: string | null;
+    };
+    RecordingSessionResponse: {
+      active: boolean;
+      browserId: string;
+      events: components['schemas']['RecordedEventDto'][];
+      sessionId: string;
       workspaceId: string;
     };
     ResourceSettings: {
@@ -2963,6 +3340,18 @@ export interface components {
        * @default 1024
        */
       minFreeMemoryMb: number;
+    };
+    RunWorkflowRequest: {
+      browserIds: string[];
+      headless?: boolean | null;
+      params?: {
+        [key: string]: string;
+      };
+      workspaceId: string;
+    };
+    RunWorkflowResponse: {
+      runIds: string[];
+      status: string;
     };
     /** @description Runner service and machine identity response */
     RunnerIdentityResponse: {
@@ -3013,6 +3402,14 @@ export interface components {
     SecretStoreStatus: {
       local_count: number;
       store_path: string;
+    };
+    SelfHealRequest: {
+      browserId?: string | null;
+      hint?: string | null;
+      proposedFallbacks?: string[] | null;
+      proposedSelector?: string | null;
+      stepId: string;
+      workspaceId: string;
     };
     SetDefaultBrowserResponse: {
       defaultProfileId: string;
@@ -3118,6 +3515,11 @@ export interface components {
       options?: null | components['schemas']['BrowserSyncOptionsDto'];
       slaveIds: string[];
     };
+    StartRecordingRequest: {
+      browserId: string;
+      startUrl?: string | null;
+      workspaceId: string;
+    };
     StealthAuditCheckDto: {
       actual: string;
       category: string;
@@ -3147,6 +3549,13 @@ export interface components {
     StopBrowserResponse: {
       message: string;
       status: string;
+    };
+    StopRecordingRequest: {
+      browserId: string;
+      description?: string;
+      name: string;
+      uniqueId: string;
+      workspaceId: string;
     };
     StoredChatThreadSummary: {
       createdAt: string;
@@ -3446,8 +3855,45 @@ export interface components {
       slug?: string | null;
       status?: string | null;
     };
+    UpsertActionBlockRequest: {
+      description?: string;
+      domainPattern?: string;
+      isSensitive?: boolean;
+      name: string;
+      paramsSchema?: components['schemas']['ActionParamField'][];
+      steps: components['schemas']['ActionStep'][];
+      uniqueId: string;
+      workspaceId: string;
+    };
+    UpsertWorkflowRequest: {
+      description?: string;
+      failClosed?: boolean;
+      /** Format: int64 */
+      maxConcurrency?: number;
+      name: string;
+      paramsSchema?: components['schemas']['ActionParamField'][];
+      pipeline: components['schemas']['WorkflowStage'][];
+      slug: string;
+      workspaceId: string;
+    };
     /** @enum {string} */
     WorkflowCategory: 'ci' | 'deploy' | 'preview' | 'release';
+    WorkflowDefinitionDto: {
+      createdAt: string;
+      description: string;
+      failClosed: boolean;
+      id: string;
+      /** Format: int64 */
+      maxConcurrency: number;
+      name: string;
+      paramsSchema: components['schemas']['ActionParamField'][];
+      pipeline: components['schemas']['WorkflowStage'][];
+      slug: string;
+      updatedAt: string;
+      /** Format: int64 */
+      version: number;
+      workspaceId: string;
+    };
     WorkflowJobSchema: {
       id: string;
       localSuite?: string | null;
@@ -3457,6 +3903,9 @@ export interface components {
       steps: components['schemas']['WorkflowStepSchema'][];
       workingDirectory?: string | null;
     };
+    WorkflowListResponse: {
+      workflows: components['schemas']['WorkflowDefinitionDto'][];
+    };
     WorkflowSchema: {
       category: components['schemas']['WorkflowCategory'];
       file: string;
@@ -3464,6 +3913,15 @@ export interface components {
       jobs: components['schemas']['WorkflowJobSchema'][];
       name: string;
       triggers: string[];
+    };
+    WorkflowStage: {
+      blockId: string;
+      id: string;
+      label?: string;
+      params?: {
+        [key: string]: string;
+      };
+      requireApproval?: boolean;
     };
     /** @enum {string} */
     WorkflowStepKind: 'run' | 'uses';
@@ -3494,6 +3952,9 @@ export interface components {
       pinned: boolean;
       sourceThreadId?: string | null;
       updatedAt: string;
+      workspaceId: string;
+    };
+    WorkspaceQuery: {
       workspaceId: string;
     };
     WorkspaceRecord: {
@@ -3654,6 +4115,578 @@ export interface operations {
       };
       /** @description Database error */
       500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponse'];
+        };
+      };
+    };
+  };
+  list_action_blocks: {
+    parameters: {
+      query: {
+        workspaceId: string;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Workspace action blocks */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ActionBlockListResponse'];
+        };
+      };
+      /** @description Missing workspaceId */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponse'];
+        };
+      };
+    };
+  };
+  upsert_action_block: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpsertActionBlockRequest'];
+      };
+    };
+    responses: {
+      /** @description Saved action block */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ActionBlockDto'];
+        };
+      };
+      /** @description Validation failed */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponse'];
+        };
+      };
+    };
+  };
+  draft_action_block_prompt: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PromptDraftRequest'];
+      };
+    };
+    responses: {
+      /** @description Generated action block draft */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PromptDraftResponse'];
+        };
+      };
+      /** @description Invalid prompt request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponse'];
+        };
+      };
+    };
+  };
+  start_block_recording: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['StartRecordingRequest'];
+      };
+    };
+    responses: {
+      /** @description Recording active */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RecordingSessionResponse'];
+        };
+      };
+      /** @description Workspace mismatch or proxy fail-closed */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponse'];
+        };
+      };
+    };
+  };
+  stop_block_recording: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['StopRecordingRequest'];
+      };
+    };
+    responses: {
+      /** @description Saved recorded action block */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ActionBlockDto'];
+        };
+      };
+      /** @description Recording session not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponse'];
+        };
+      };
+    };
+  };
+  poll_block_recording: {
+    parameters: {
+      query: {
+        workspaceId: string;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        /** @description Profile ID being recorded */
+        browser_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Current recorded event list */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RecordingSessionResponse'];
+        };
+      };
+      /** @description Recording session not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponse'];
+        };
+      };
+    };
+  };
+  delete_action_block: {
+    parameters: {
+      query: {
+        workspaceId: string;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        /** @description Block ID or uniqueId */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Action block deleted */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SystemResponse'];
+        };
+      };
+      /** @description Action block not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponse'];
+        };
+      };
+    };
+  };
+  promote_action_block_heal: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Block ID or uniqueId */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['WorkspaceQuery'];
+      };
+    };
+    responses: {
+      /** @description Updated action block */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ActionBlockDto'];
+        };
+      };
+      /** @description Action block not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponse'];
+        };
+      };
+    };
+  };
+  discard_action_block_heal: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Block ID or uniqueId */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['WorkspaceQuery'];
+      };
+    };
+    responses: {
+      /** @description Action block with candidate discarded */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ActionBlockDto'];
+        };
+      };
+      /** @description Action block not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponse'];
+        };
+      };
+    };
+  };
+  self_heal_action_block: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Block ID or uniqueId */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SelfHealRequest'];
+      };
+    };
+    responses: {
+      /** @description Block with staged candidate v2 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ActionBlockDto'];
+        };
+      };
+      /** @description Action block or step not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponse'];
+        };
+      };
+    };
+  };
+  list_workflow_runs: {
+    parameters: {
+      query: {
+        workspaceId: string;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Workflow run list */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AutomationRunListResponse'];
+        };
+      };
+    };
+  };
+  get_workflow_run: {
+    parameters: {
+      query: {
+        workspaceId: string;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        /** @description Run job ID */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Workflow run detail */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AutomationRunDto'];
+        };
+      };
+      /** @description Run not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponse'];
+        };
+      };
+    };
+  };
+  approve_workflow_run: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Run job ID */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ApproveRunRequest'];
+      };
+    };
+    responses: {
+      /** @description Updated run status */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AutomationRunDto'];
+        };
+      };
+      /** @description Run is not awaiting approval */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponse'];
+        };
+      };
+    };
+  };
+  list_workflows: {
+    parameters: {
+      query: {
+        workspaceId: string;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Workflow list */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['WorkflowListResponse'];
+        };
+      };
+      /** @description Missing workspaceId */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponse'];
+        };
+      };
+    };
+  };
+  upsert_workflow: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpsertWorkflowRequest'];
+      };
+    };
+    responses: {
+      /** @description Saved workflow definition */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['WorkflowDefinitionDto'];
+        };
+      };
+      /** @description Validation failed */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponse'];
+        };
+      };
+    };
+  };
+  delete_workflow: {
+    parameters: {
+      query: {
+        workspaceId: string;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        /** @description Workflow ID or slug */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Workflow deleted */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SystemResponse'];
+        };
+      };
+      /** @description Workflow not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponse'];
+        };
+      };
+    };
+  };
+  run_workflow: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Workflow ID or slug */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RunWorkflowRequest'];
+      };
+    };
+    responses: {
+      /** @description Workflow runs queued */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RunWorkflowResponse'];
+        };
+      };
+      /** @description Cross-workspace ownership conflict */
+      409: {
         headers: {
           [name: string]: unknown;
         };

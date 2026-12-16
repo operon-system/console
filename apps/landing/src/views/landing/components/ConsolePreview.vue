@@ -28,6 +28,13 @@ const activePreviewTab = defineModel<PreviewTabKey>('activeTab', {
   default: 'agent-browser',
 });
 
+const PREVIEW_COMPONENTS = {
+  agent: AgentGlowupOverview,
+  'agent-browser': AgentBrowserExecution,
+  profiles: BrowserIsolationOverview,
+  vault: VaultPrivacyOverview,
+} as const;
+
 const showcaseTabs = computed(() => [
   {
     icon: Terminal,
@@ -98,21 +105,16 @@ const showcaseTabs = computed(() => [
 
           <Separator />
 
-          <CardContent class="p-0">
-            <TabsContent value="agent-browser" class="mt-0 landing-tab-panel">
-              <AgentBrowserExecution />
-            </TabsContent>
-
-            <TabsContent value="profiles" class="mt-0 landing-tab-panel">
-              <BrowserIsolationOverview />
-            </TabsContent>
-
-            <TabsContent value="agent" class="mt-0 landing-tab-panel">
-              <AgentGlowupOverview />
-            </TabsContent>
-
-            <TabsContent value="vault" class="mt-0 landing-tab-panel">
-              <VaultPrivacyOverview />
+          <CardContent class="grid p-0">
+            <TabsContent
+              v-for="tab in showcaseTabs"
+              :key="tab.value"
+              :value="tab.value"
+              force-mount
+              :inert="activePreviewTab !== tab.value || undefined"
+              class="landing-tab-stack landing-tab-panel col-start-1 row-start-1 mt-0 h-full transition-opacity duration-200 data-[state=active]:z-10 data-[state=active]:opacity-100 data-[state=inactive]:pointer-events-none data-[state=inactive]:invisible data-[state=inactive]:opacity-0"
+            >
+              <component :is="PREVIEW_COMPONENTS[tab.value]" />
             </TabsContent>
           </CardContent>
         </Tabs>

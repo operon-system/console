@@ -340,6 +340,41 @@ export interface RecallChatQuery {
   workspaceId?: string;
 }
 
+// Hybrid Action-Block Workflows (SPEC-0305)
+export type ActionStepKind = components['schemas']['ActionStepKind'];
+export type ActionStep = components['schemas']['ActionStep'];
+export type ActionParamField = components['schemas']['ActionParamField'];
+export type ActionBlockDto = components['schemas']['ActionBlockDto'];
+export type UpsertActionBlockRequest =
+  components['schemas']['UpsertActionBlockRequest'];
+export type ActionBlockListResponse =
+  components['schemas']['ActionBlockListResponse'];
+export type PromptDraftRequest = components['schemas']['PromptDraftRequest'];
+export type PromptDraftResponse = components['schemas']['PromptDraftResponse'];
+export type StartRecordingRequest =
+  components['schemas']['StartRecordingRequest'];
+export type StopRecordingRequest =
+  components['schemas']['StopRecordingRequest'];
+export type RecordedEventDto = components['schemas']['RecordedEventDto'];
+export type RecordingSessionResponse =
+  components['schemas']['RecordingSessionResponse'];
+export type WorkflowStage = components['schemas']['WorkflowStage'];
+export type WorkflowDefinitionDto =
+  components['schemas']['WorkflowDefinitionDto'];
+export type UpsertWorkflowRequest =
+  components['schemas']['UpsertWorkflowRequest'];
+export type WorkflowListResponse =
+  components['schemas']['WorkflowListResponse'];
+export type RunWorkflowRequest = components['schemas']['RunWorkflowRequest'];
+export type RunWorkflowResponse = components['schemas']['RunWorkflowResponse'];
+export type PendingGateInfo = components['schemas']['PendingGateInfo'];
+export type AutomationRunLogDto = components['schemas']['AutomationRunLogDto'];
+export type AutomationRunDto = components['schemas']['AutomationRunDto'];
+export type AutomationRunListResponse =
+  components['schemas']['AutomationRunListResponse'];
+export type ApproveRunRequest = components['schemas']['ApproveRunRequest'];
+export type SelfHealRequest = components['schemas']['SelfHealRequest'];
+
 // SSE
 export type OperonSseStatus = 'closed' | 'connecting' | 'error' | 'open';
 

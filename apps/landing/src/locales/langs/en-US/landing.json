@@ -41,7 +41,7 @@
   "heroSlide2Tab": "Batch Scale",
   "heroSlide2Badge": "3x3 Grid & Caps",
   "heroSlide2Title": "Run parallel profiles without slowing your host",
-  "heroSlide2Desc": "Tile active browser windows cleanly on screen and let local admission caps queue batches safely within your CPU and RAM budget.",
+  "heroSlide2Desc": "Tile active browser windows on screen and let local admission caps queue batches safely within your CPU and RAM budget.",
   "heroSlide2Bullet1": "Configurable window grid and live input mirroring",
   "heroSlide2Bullet2": "Queue limits prevent host RAM spikes during batch runs",
   "heroSlide3Tab": "Safe Harness",

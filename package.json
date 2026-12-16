@@ -83,7 +83,9 @@
     "build:secrets": "pnpm -F @operon/secrets run build",
     "dev:secrets": "pnpm -F @operon/secrets run dev",
     "build:access-tokens": "pnpm -F @operon/access-tokens run build",
-    "dev:access-tokens": "pnpm -F @operon/access-tokens run dev"
+    "dev:access-tokens": "pnpm -F @operon/access-tokens run dev",
+    "build:workflows": "pnpm -F @operon/workflows run build",
+    "dev:workflows": "pnpm -F @operon/workflows run dev"
   },
   "devDependencies": {
     "@operon/commitlint-config": "workspace:*",

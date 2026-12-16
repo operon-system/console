@@ -2,8 +2,13 @@ import type { OperonClientOptions } from './transport';
 import type {
   AccessTokenListResponse,
   AccessTokenRecord,
+  ActionBlockDto,
+  ActionBlockListResponse,
   AddChatCheckpointRequest,
+  ApproveRunRequest,
   AutoDetectBrowsersRequest,
+  AutomationRunDto,
+  AutomationRunListResponse,
   BatchCreateBrowsersRequest,
   BatchCreateBrowsersResponse,
   BatchDeleteBrowserActivityRequest,
@@ -85,13 +90,19 @@ import type {
   ProbeProxyResponse,
   ProcessOutputPage,
   ProcessSummary,
+  PromptDraftRequest,
+  PromptDraftResponse,
   ProxyResponse,
   RecallChatQuery,
+  RecordingSessionResponse,
   RunnerIdentityResponse,
+  RunWorkflowRequest,
+  RunWorkflowResponse,
   SaveChatThreadStateRequest,
   SaveSkillRequest,
   SecretOpResult,
   SecretStoreStatus,
+  SelfHealRequest,
   SetDefaultBrowserResponse,
   SetNotificationsDndRequest,
   SetSecretRequest,
@@ -102,8 +113,10 @@ import type {
   StartBrowserSessionRequest,
   StartBrowserSessionResponse,
   StartBrowserSyncRequest,
+  StartRecordingRequest,
   StealthAuditResponse,
   StopBrowserResponse,
+  StopRecordingRequest,
   StoredChatThreadSummary,
   StoredNotification,
   SwitchWorkspaceResponse,
@@ -123,6 +136,10 @@ import type {
   UpdateSkillRequest,
   UpdateWorkspaceMemoryRequest,
   UpdateWorkspaceRequest,
+  UpsertActionBlockRequest,
+  UpsertWorkflowRequest,
+  WorkflowDefinitionDto,
+  WorkflowListResponse,
   WorkspaceListResponse,
   WorkspaceMemoryListResponse,
   WorkspaceMemoryRecord,
@@ -972,6 +989,137 @@ export function createOperonClient(options: OperonClientOptions = {}) {
             method: 'PUT',
           },
         ),
+    },
+
+    automation: {
+      blocks: {
+        draftFromPrompt: (body: PromptDraftRequest) =>
+          request<PromptDraftResponse>(
+            '/api/v1/automation/blocks/draft-from-prompt',
+            {
+              body: JSON.stringify(body),
+              method: 'POST',
+            },
+          ),
+
+        list: (workspaceId: string) =>
+          request<ActionBlockListResponse>(
+            `/api/v1/automation/blocks${buildQuery({ workspaceId })}`,
+            { method: 'GET' },
+          ),
+
+        pollRecording: (browserId: string, workspaceId: string) =>
+          request<RecordingSessionResponse>(
+            `/api/v1/automation/blocks/record/${encodeURIComponent(browserId)}${buildQuery({ workspaceId })}`,
+            { method: 'GET' },
+          ),
+
+        promote: (id: string, workspaceId: string) =>
+          request<ActionBlockDto>(
+            `/api/v1/automation/blocks/${encodeURIComponent(id)}/promote`,
+            {
+              body: JSON.stringify({ workspaceId }),
+              method: 'POST',
+            },
+          ),
+
+        remove: (id: string, workspaceId: string) =>
+          request<SystemResponse>(
+            `/api/v1/automation/blocks/${encodeURIComponent(id)}${buildQuery({ workspaceId })}`,
+            { method: 'DELETE' },
+          ),
+
+        rollback: (id: string, workspaceId: string) =>
+          request<ActionBlockDto>(
+            `/api/v1/automation/blocks/${encodeURIComponent(id)}/rollback`,
+            {
+              body: JSON.stringify({ workspaceId }),
+              method: 'POST',
+            },
+          ),
+
+        selfHeal: (id: string, body: SelfHealRequest) =>
+          request<ActionBlockDto>(
+            `/api/v1/automation/blocks/${encodeURIComponent(id)}/self-heal`,
+            {
+              body: JSON.stringify(body),
+              method: 'POST',
+            },
+          ),
+
+        startRecording: (body: StartRecordingRequest) =>
+          request<RecordingSessionResponse>(
+            '/api/v1/automation/blocks/record/start',
+            {
+              body: JSON.stringify(body),
+              method: 'POST',
+            },
+          ),
+
+        stopRecording: (body: StopRecordingRequest) =>
+          request<ActionBlockDto>('/api/v1/automation/blocks/record/stop', {
+            body: JSON.stringify(body),
+            method: 'POST',
+          }),
+
+        upsert: (body: UpsertActionBlockRequest) =>
+          request<ActionBlockDto>('/api/v1/automation/blocks', {
+            body: JSON.stringify(body),
+            method: 'POST',
+          }),
+      },
+
+      runs: {
+        approve: (id: string, body: ApproveRunRequest) =>
+          request<AutomationRunDto>(
+            `/api/v1/automation/runs/${encodeURIComponent(id)}/approve`,
+            {
+              body: JSON.stringify(body),
+              method: 'POST',
+            },
+          ),
+
+        get: (id: string, workspaceId: string) =>
+          request<AutomationRunDto>(
+            `/api/v1/automation/runs/${encodeURIComponent(id)}${buildQuery({ workspaceId })}`,
+            { method: 'GET' },
+          ),
+
+        list: (workspaceId: string, limit?: number) =>
+          request<AutomationRunListResponse>(
+            `/api/v1/automation/runs${buildQuery({ limit, workspaceId })}`,
+            { method: 'GET' },
+          ),
+      },
+
+      workflows: {
+        list: (workspaceId: string) =>
+          request<WorkflowListResponse>(
+            `/api/v1/automation/workflows${buildQuery({ workspaceId })}`,
+            { method: 'GET' },
+          ),
+
+        remove: (id: string, workspaceId: string) =>
+          request<SystemResponse>(
+            `/api/v1/automation/workflows/${encodeURIComponent(id)}${buildQuery({ workspaceId })}`,
+            { method: 'DELETE' },
+          ),
+
+        run: (id: string, body: RunWorkflowRequest) =>
+          request<RunWorkflowResponse>(
+            `/api/v1/automation/workflows/${encodeURIComponent(id)}/run`,
+            {
+              body: JSON.stringify(body),
+              method: 'POST',
+            },
+          ),
+
+        upsert: (body: UpsertWorkflowRequest) =>
+          request<WorkflowDefinitionDto>('/api/v1/automation/workflows', {
+            body: JSON.stringify(body),
+            method: 'POST',
+          }),
+      },
     },
   };
 }

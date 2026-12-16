@@ -1,0 +1,177 @@
+import { createApp, h, nextTick } from 'vue';
+
+import { setupOperonVxeTable } from '@operon/common-ui';
+
+import { createPinia, setActivePinia } from 'pinia';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { useWorkflowsStore } from '../stores/workflows';
+import WorkflowsIndexView from '../views/index.vue';
+
+const mockFetch = vi.fn();
+const mockNotify = vi.fn();
+
+vi.mock('@operon/kernel', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@operon/kernel')>();
+  return {
+    ...actual,
+    useKernel: () => ({
+      api: { gatewayPort: 8765, localGatewayFetch: mockFetch },
+      auth: { workspaceId: 'ws_1' },
+      events: { navigate: vi.fn(), notify: mockNotify },
+      workspace: { activeId: 'ws_1' },
+    }),
+  };
+});
+
+describe('@operon/workflows store and UI', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia());
+    mockFetch.mockReset();
+    mockNotify.mockReset();
+  });
+
+  it('loads workspace blocks, workflows, runs, and browsers with workspaceId query', async () => {
+    mockFetch.mockImplementation(async (endpoint: string) => {
+      if (endpoint.startsWith('/api/v1/automation/blocks')) {
+        return {
+          blocks: [
+            {
+              activeVersion: 1,
+              candidateSteps: null,
+              candidateVersion: 2,
+              createdAt: '2026-12-16T00:00:00Z',
+              description: 'Comment post',
+              domainPattern: 'facebook.com',
+              id: 'blk_1',
+              isSensitive: true,
+              name: 'FB Comment',
+              paramsSchema: [],
+              steps: [],
+              uniqueId: 'fb.comment.v1',
+              updatedAt: '2026-12-16T00:00:00Z',
+              version: 1,
+              workspaceId: 'ws_1',
+            },
+          ],
+        };
+      }
+      if (endpoint.startsWith('/api/v1/automation/workflows')) {
+        return { workflows: [] };
+      }
+      if (endpoint.startsWith('/api/v1/automation/runs')) {
+        return {
+          runs: [
+            {
+              browserId: 'prf_1',
+              createdAt: '2026-12-16T00:00:00Z',
+              id: 'run_1',
+              logs: [],
+              name: 'Batch Comment',
+              pendingGate: {
+                actionKind: 'approval_gate',
+                requestedAt: '2026-12-16T00:00:00Z',
+                stepId: 'gate_1',
+                stepLabel: 'Confirm comment submit',
+                targetPreview: 'button[type=submit]',
+              },
+              status: 'awaiting_approval',
+              updatedAt: '2026-12-16T00:00:00Z',
+              workflowId: 'wf_1',
+              workspaceId: 'ws_1',
+            },
+          ],
+        };
+      }
+      if (endpoint.startsWith('/api/v1/browsers')) {
+        return [
+          {
+            id: 'prf_1',
+            isRunning: true,
+            name: 'Profile 1',
+            workspaceId: 'ws_1',
+          },
+        ];
+      }
+      return {};
+    });
+
+    const store = useWorkflowsStore();
+    await store.loadAll();
+
+    expect(store.blocks).toHaveLength(1);
+    expect(store.pendingGateCount).toBe(1);
+    expect(store.profiles).toHaveLength(1);
+    expect(mockFetch).toHaveBeenCalledWith(
+      '/api/v1/automation/blocks?workspaceId=ws_1',
+      undefined,
+    );
+  });
+
+  it('supports prompt drafting, recording lifecycle, promote/rollback, and approval gates', async () => {
+    mockFetch.mockResolvedValue({
+      active: true,
+      activeVersion: 2,
+      browserId: 'prf_1',
+      events: [],
+      id: 'blk_1',
+      logs: [],
+      name: 'Comment Flow',
+      pendingGate: null,
+      runIds: ['run_1'],
+      sessionId: 'rec_1',
+      status: 'running',
+      steps: [],
+      uniqueId: 'fb.comment.v1',
+      workspaceId: 'ws_1',
+    });
+
+    const store = useWorkflowsStore();
+    await store.draftFromPrompt(
+      'Collect comment blocks',
+      'https://facebook.com',
+    );
+    await store.startRecording('prf_1', 'https://facebook.com');
+    await store.pollRecording('prf_1');
+    await store.stopRecording('prf_1', 'fb.comment.v1', 'FB Comment');
+    await store.promoteHeal('blk_1');
+    await store.discardHeal('blk_1');
+    await store.runWorkflow('batch-flow', ['prf_1']);
+    await store.approveRun('run_1', 'allow');
+
+    expect(mockFetch).toHaveBeenCalledWith(
+      '/api/v1/automation/blocks/draft-from-prompt',
+      expect.objectContaining({ method: 'POST' }),
+    );
+    expect(mockFetch).toHaveBeenCalledWith(
+      '/api/v1/automation/runs/run_1/approve',
+      expect.objectContaining({
+        body: JSON.stringify({
+          decision: 'allow',
+          reason: undefined,
+          workspaceId: 'ws_1',
+        }),
+        method: 'POST',
+      }),
+    );
+  });
+
+  it('mounts WorkflowsIndexView and displays tabs cleanly', async () => {
+    mockFetch.mockResolvedValue({ blocks: [], runs: [], workflows: [] });
+    const host = document.createElement('div');
+    document.body.append(host);
+
+    const app = createApp({ render: () => h(WorkflowsIndexView) });
+    setupOperonVxeTable(app);
+    app.config.globalProperties.$t = (key: string) => key;
+    app.use(createPinia());
+    app.mount(host);
+    await nextTick();
+    await nextTick();
+
+    expect(host.textContent).toContain('workflows.title');
+    expect(host.textContent).toContain('workflows.tabBuilder');
+    app.unmount();
+    host.remove();
+  });
+});

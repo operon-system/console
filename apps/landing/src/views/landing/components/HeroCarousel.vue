@@ -109,10 +109,6 @@ const slides = computed(() => [
   },
 ]);
 
-const activeSlide = computed(
-  () => slides.value[activeIndex.value] ?? slides.value[0],
-);
-
 function clearStageTimer() {
   if (stageTimer) {
     clearInterval(stageTimer);
@@ -252,175 +248,188 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <!-- Active Slide Body -->
-    <CardContent
-      v-if="activeSlide"
-      class="grid min-h-[280px] grid-cols-1 gap-6 p-5 sm:p-7 lg:grid-cols-12"
-    >
-      <div class="flex flex-col justify-between gap-4 lg:col-span-5">
-        <div class="flex flex-col gap-3">
-          <Badge variant="secondary" class="w-fit font-mono text-[11px]">
-            {{ activeSlide.badge }}
-          </Badge>
-          <h2
-            class="text-lg font-semibold tracking-tight text-foreground sm:text-xl"
-          >
-            {{ activeSlide.title }}
-          </h2>
-          <p class="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-            {{ activeSlide.desc }}
-          </p>
+    <!-- Active Slide Body (CSS Grid overlay keeps height fixed to tallest slide) -->
+    <CardContent class="grid p-0">
+      <div
+        v-for="(slide, idx) in slides"
+        :key="slide.id"
+        role="tabpanel"
+        :inert="idx !== activeIndex || undefined"
+        :aria-hidden="idx !== activeIndex || undefined"
+        class="col-start-1 row-start-1 grid grid-cols-1 grid-rows-[auto_1fr] gap-6 p-5 transition-opacity duration-200 sm:p-7 lg:grid-cols-12 lg:grid-rows-none"
+        :class="[
+          idx === activeIndex
+            ? 'z-10 opacity-100'
+            : 'pointer-events-none invisible opacity-0',
+        ]"
+      >
+        <div class="flex flex-col justify-between gap-4 lg:col-span-5">
+          <div class="flex flex-col gap-3">
+            <Badge variant="secondary" class="w-fit font-mono text-[11px]">
+              {{ slide.badge }}
+            </Badge>
+            <h2
+              class="text-lg font-semibold tracking-tight text-foreground sm:text-xl"
+            >
+              {{ slide.title }}
+            </h2>
+            <p class="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+              {{ slide.desc }}
+            </p>
+          </div>
+
+          <ul class="flex flex-col gap-2 text-xs text-foreground">
+            <li
+              v-for="bullet in slide.bullets"
+              :key="bullet"
+              class="flex items-center gap-2"
+            >
+              <Check class="size-3.5 shrink-0 text-primary" />
+              <span>{{ bullet }}</span>
+            </li>
+          </ul>
         </div>
 
-        <ul class="flex flex-col gap-2 text-xs text-foreground">
-          <li
-            v-for="bullet in activeSlide.bullets"
-            :key="bullet"
-            class="flex items-center gap-2"
-          >
-            <Check class="size-3.5 shrink-0 text-primary" />
-            <span>{{ bullet }}</span>
-          </li>
-        </ul>
-      </div>
-
-      <!-- Visual Preview per Slide -->
-      <div
-        class="flex flex-col justify-center rounded-xl border border-border/70 bg-muted/25 p-4 text-xs lg:col-span-7"
-      >
-        <!-- Slide 1: Prompt-to-Block Live Pipeline -->
-        <div v-if="activeSlide.id === 'agent'" class="flex flex-col gap-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5">
+        <!-- Visual Preview per Slide -->
+        <div
+          class="flex flex-col justify-center rounded-xl border border-border/70 bg-muted/25 p-4 text-xs lg:col-span-7"
+        >
+          <!-- Slide 1: Prompt-to-Block Live Pipeline -->
+          <div v-if="slide.id === 'agent'" class="flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <Button
+                  v-for="key in ['facebook', 'portal'] as const"
+                  :key="key"
+                  size="sm"
+                  :variant="activePrompt === key ? 'secondary' : 'ghost'"
+                  class="h-6 px-2 text-[11px]"
+                  @click="selectPromptPreset(key)"
+                >
+                  {{ promptPresets[key].label }}
+                </Button>
+              </div>
               <Button
-                v-for="key in ['facebook', 'portal'] as const"
-                :key="key"
                 size="sm"
-                :variant="activePrompt === key ? 'secondary' : 'ghost'"
-                class="h-6 px-2 text-[11px]"
-                @click="selectPromptPreset(key)"
+                variant="ghost"
+                class="h-6 px-2 font-mono text-[10px] text-muted-foreground"
+                @click="replayPromptPipeline"
               >
-                {{ promptPresets[key].label }}
+                <RotateCcw class="size-3" />
+                <span>{{ $t('landing.heroPromptReplay') }}</span>
               </Button>
             </div>
-            <Button
-              size="sm"
-              variant="ghost"
-              class="h-6 px-2 font-mono text-[10px] text-muted-foreground"
-              @click="replayPromptPipeline"
-            >
-              <RotateCcw class="size-3" />
-              <span>{{ $t('landing.heroPromptReplay') }}</span>
-            </Button>
-          </div>
 
-          <div
-            class="flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground"
-          >
-            <Sparkles class="size-3.5 shrink-0 text-primary" />
-            <span class="font-medium">{{ currentPromptFlow.prompt }}</span>
-          </div>
-
-          <div class="flex flex-col gap-1.5 font-mono text-[11px]">
-            <button
-              v-for="(step, sIdx) in currentPromptFlow.steps"
-              :key="step.badge"
-              type="button"
-              class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-md border px-3 py-1.5 text-left transition-colors"
-              :class="[
-                sIdx === pipelineStage &&
-                  'border-primary/50 bg-card text-foreground',
-                sIdx < pipelineStage &&
-                  'border-border/60 bg-card text-foreground',
-                sIdx > pipelineStage &&
-                  'border-border/40 bg-card/40 text-muted-foreground opacity-65',
-              ]"
-              @click="pipelineStage = sIdx"
-            >
-              <span class="flex min-w-0 items-center gap-2">
-                <Check
-                  v-if="sIdx <= pipelineStage"
-                  class="size-3 shrink-0 text-emerald-500"
-                />
-                <span
-                  v-else
-                  class="size-2 shrink-0 rounded-full bg-border"
-                ></span>
-                <span class="truncate">{{ step.label }}</span>
-              </span>
-              <Badge
-                :variant="
-                  sIdx === 3 && pipelineStage === 3 ? 'default' : 'outline'
-                "
-                class="shrink-0 font-mono text-[10px]"
-              >
-                {{ step.badge }}
-              </Badge>
-            </button>
-          </div>
-        </div>
-
-        <!-- Slide 2: Batch Scale & Admission Control -->
-        <div
-          v-else-if="activeSlide.id === 'scale'"
-          class="flex flex-col gap-2.5 font-mono"
-        >
-          <div
-            class="flex items-center justify-between border-b border-border/60 pb-2 text-[11px] text-muted-foreground"
-          >
-            <span>$ opn browser tile --grid 3x3 --batch 9</span>
-            <Badge variant="secondary" class="text-[10px]">
-              0px gap · capped
-            </Badge>
-          </div>
-          <div class="grid grid-cols-3 gap-1.5 text-[11px]">
             <div
-              v-for="slot in [
-                'US-01',
-                'US-02',
-                'EU-01',
-                'EU-02',
-                'JP-01',
-                'SG-01',
-              ]"
-              :key="slot"
-              class="flex items-center justify-between rounded-md border border-border/60 bg-card px-2.5 py-2"
+              class="flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground"
             >
-              <span class="text-foreground">{{ slot }}</span>
-              <span class="size-2 rounded-full bg-emerald-500"></span>
+              <Sparkles class="size-3.5 shrink-0 text-primary" />
+              <span class="font-medium">{{ currentPromptFlow.prompt }}</span>
+            </div>
+
+            <div class="flex flex-col gap-1.5 font-mono text-[11px]">
+              <button
+                v-for="(step, sIdx) in currentPromptFlow.steps"
+                :key="step.badge"
+                type="button"
+                class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-md border px-3 py-1.5 text-left transition-colors"
+                :class="[
+                  sIdx === pipelineStage &&
+                    'border-primary/50 bg-card text-foreground',
+                  sIdx < pipelineStage &&
+                    'border-border/60 bg-card text-foreground',
+                  sIdx > pipelineStage &&
+                    'border-border/40 bg-card/40 text-muted-foreground opacity-65',
+                ]"
+                @click="pipelineStage = sIdx"
+              >
+                <span class="flex min-w-0 items-center gap-2">
+                  <Check
+                    v-if="sIdx <= pipelineStage"
+                    class="size-3 shrink-0 text-emerald-500"
+                  />
+                  <span
+                    v-else
+                    class="size-2 shrink-0 rounded-full bg-border"
+                  ></span>
+                  <span class="truncate">{{ step.label }}</span>
+                </span>
+                <Badge
+                  :variant="
+                    sIdx === 3 && pipelineStage === 3 ? 'default' : 'outline'
+                  "
+                  class="shrink-0 font-mono text-[10px]"
+                >
+                  {{ step.badge }}
+                </Badge>
+              </button>
             </div>
           </div>
-          <div
-            class="flex items-center justify-between rounded-md bg-card px-3 py-2 text-[11px] text-muted-foreground"
-          >
-            <span>Concurrent cap: 6 / 9 queued safely</span>
-            <Badge variant="outline" class="text-[10px]">RAM Guard</Badge>
-          </div>
-        </div>
 
-        <!-- Slide 3: Agent Harness Runtime Boundary -->
-        <div v-else class="flex flex-col gap-2.5 font-mono">
+          <!-- Slide 2: Batch Scale & Admission Control -->
           <div
-            class="flex items-center justify-between rounded-md border border-border/60 bg-card px-3 py-2"
+            v-else-if="slide.id === 'scale'"
+            class="flex flex-col gap-2.5 font-mono"
           >
-            <span class="text-foreground">MCP Bridge (stdio · 127.0.0.1)</span>
-            <Badge variant="secondary" class="text-[10px]">
-              Cursor · Claude
-            </Badge>
+            <div
+              class="flex items-center justify-between border-b border-border/60 pb-2 text-[11px] text-muted-foreground"
+            >
+              <span>$ opn browser tile --grid 3x3 --batch 9</span>
+              <Badge variant="secondary" class="text-[10px]">
+                0px gap · capped
+              </Badge>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+              <div
+                v-for="slot in [
+                  'US-01',
+                  'US-02',
+                  'EU-01',
+                  'EU-02',
+                  'JP-01',
+                  'SG-01',
+                ]"
+                :key="slot"
+                class="flex items-center justify-between rounded-md border border-border/60 bg-card px-2.5 py-2"
+              >
+                <span class="text-foreground">{{ slot }}</span>
+                <span class="size-2 rounded-full bg-emerald-500"></span>
+              </div>
+            </div>
+            <div
+              class="flex items-center justify-between rounded-md bg-card px-3 py-2 text-[11px] text-muted-foreground"
+            >
+              <span>Concurrent cap: 6 / 9 queued safely</span>
+              <Badge variant="outline" class="text-[10px]">RAM Guard</Badge>
+            </div>
           </div>
-          <div
-            class="flex items-center justify-between rounded-md border border-border/60 bg-card px-3 py-2"
-          >
-            <span class="text-foreground">Credentials Injection</span>
-            <Badge variant="outline" class="text-[10px]">
-              Local Vault Only
-            </Badge>
-          </div>
-          <div
-            class="flex items-center justify-between rounded-md border border-primary/40 bg-card px-3 py-2"
-          >
-            <span class="text-foreground">Risky Step Policy</span>
-            <Badge variant="default" class="text-[10px]">Human Confirm</Badge>
+
+          <!-- Slide 3: Agent Harness Runtime Boundary -->
+          <div v-else class="flex flex-col gap-2.5 font-mono">
+            <div
+              class="flex items-center justify-between rounded-md border border-border/60 bg-card px-3 py-2"
+            >
+              <span class="text-foreground"
+                >MCP Bridge (stdio · 127.0.0.1)</span
+              >
+              <Badge variant="secondary" class="text-[10px]">
+                Cursor · Claude
+              </Badge>
+            </div>
+            <div
+              class="flex items-center justify-between rounded-md border border-border/60 bg-card px-3 py-2"
+            >
+              <span class="text-foreground">Credentials Injection</span>
+              <Badge variant="outline" class="text-[10px]">
+                Local Vault Only
+              </Badge>
+            </div>
+            <div
+              class="flex items-center justify-between rounded-md border border-primary/40 bg-card px-3 py-2"
+            >
+              <span class="text-foreground">Risky Step Policy</span>
+              <Badge variant="default" class="text-[10px]">Human Confirm</Badge>
+            </div>
           </div>
         </div>
       </div>

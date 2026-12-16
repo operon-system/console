@@ -335,5 +335,9 @@
     "bulkDelete": "Xóa",
     "emptyTitle": "Chưa có thông báo nào",
     "emptyDesc": "Thông báo từ các tác vụ và hệ thống sẽ hiển thị tại đây."
+  },
+  "workflows": {
+    "title": "Workflows",
+    "overview": "Tổng quan"
   }
 }

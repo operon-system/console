@@ -91,6 +91,7 @@ describe('notifications route & page', () => {
       'browsers',
       'tasks',
       'actions',
+      'workflows',
       'notifications',
       'workspaces',
       'secrets',

@@ -96,6 +96,16 @@ export const APP_REGISTRY: Record<string, RegisteredMicroApp> = {
     titleKey: 'page.access-tokens.title',
     order: 80,
   },
+  workflows: {
+    id: 'workflows',
+    name: 'Workflows',
+    version: '0.1.0',
+    devPort: 5330,
+    defaultPath: 'index',
+    icon: 'lucide:layers',
+    titleKey: 'page.workflows.title',
+    order: 50,
+  },
 };
 
 export function getRegisteredApp(id: string): RegisteredMicroApp | undefined {

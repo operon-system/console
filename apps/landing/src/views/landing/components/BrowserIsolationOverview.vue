@@ -82,7 +82,9 @@ function handleModeChange(value: unknown) {
 </script>
 
 <template>
-  <div class="grid grid-cols-1 lg:grid-cols-12">
+  <div
+    class="grid h-full grid-cols-1 grid-rows-[auto_1fr] lg:grid-cols-12 lg:grid-rows-none"
+  >
     <div class="flex flex-col gap-4 p-4 sm:p-6 lg:col-span-7">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <ToggleGroup

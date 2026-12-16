@@ -123,7 +123,13 @@
   transform: translateX(2px);
 }
 
-/* 5. Tab Panel Crossfade & Terminal Typing Cursor */
+/* 5. Tab Panel Crossfade, Ghost Grid Stack & Terminal Typing Cursor */
+@layer base {
+  .landing-tab-stack[hidden] {
+    display: block !important;
+  }
+}
+
 .landing-tab-panel[data-state='active'] {
   animation: landing-panel-enter 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
