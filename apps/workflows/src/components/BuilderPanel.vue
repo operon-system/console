@@ -267,7 +267,7 @@ async function handleSaveWorkflow() {
 </script>
 
 <template>
-  <div class="grid gap-4 lg:grid-cols-2">
+  <div class="grid gap-4 pb-6 lg:grid-cols-2">
     <Card class="border-border shadow-none">
       <CardHeader>
         <div class="flex items-center gap-2">

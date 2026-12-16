@@ -156,7 +156,7 @@ describe('@operon/workflows store and UI', () => {
     );
   });
 
-  it('mounts WorkflowsIndexView and displays tabs cleanly', async () => {
+  it('mounts WorkflowsIndexView inside Page shell and displays all 4 header tabs', async () => {
     mockFetch.mockResolvedValue({ blocks: [], runs: [], workflows: [] });
     const host = document.createElement('div');
     document.body.append(host);
@@ -169,8 +169,16 @@ describe('@operon/workflows store and UI', () => {
     await nextTick();
     await nextTick();
 
-    expect(host.textContent).toContain('workflows.title');
+    expect(
+      host.querySelector('[data-layout-region="page-header"]'),
+    ).not.toBeNull();
+    expect(
+      host.querySelector('[data-layout-region="page-content"]'),
+    ).not.toBeNull();
+    expect(host.textContent).toContain('workflows.tabWorkflows');
+    expect(host.textContent).toContain('workflows.tabBlocks');
     expect(host.textContent).toContain('workflows.tabBuilder');
+    expect(host.textContent).toContain('workflows.tabRuns');
     app.unmount();
     host.remove();
   });

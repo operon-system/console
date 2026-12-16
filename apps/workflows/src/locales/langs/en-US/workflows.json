@@ -89,5 +89,13 @@
   "selectProfilePlaceholder": "Select browser profile...",
   "selectBlockPlaceholder": "Select action block...",
   "runSelectedAction": "Run",
-  "failClosedYes": "Strict"
+  "failClosedYes": "Strict",
+  "tabWorkflows": "Workflows",
+  "tabBlocks": "Action Blocks",
+  "colStatus": "Status",
+  "colProfile": "Profile",
+  "searchBlocks": "Search action blocks...",
+  "searchRuns": "Search runs...",
+  "newWorkflowAction": "Builder",
+  "selectRunHint": "Select a run row to inspect masked logs."
 }

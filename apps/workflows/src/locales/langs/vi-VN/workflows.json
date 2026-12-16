@@ -89,5 +89,13 @@
   "selectProfilePlaceholder": "Chọn hồ sơ trình duyệt...",
   "selectBlockPlaceholder": "Chọn action block...",
   "runSelectedAction": "Chạy",
-  "failClosedYes": "Chặt chẽ"
+  "failClosedYes": "Chặt chẽ",
+  "tabWorkflows": "Workflows",
+  "tabBlocks": "Action Blocks",
+  "colStatus": "Trạng thái",
+  "colProfile": "Hồ sơ",
+  "searchBlocks": "Tìm action block...",
+  "searchRuns": "Tìm lượt chạy...",
+  "newWorkflowAction": "Tạo mới",
+  "selectRunHint": "Chọn một lượt chạy để xem nhật ký đã che bí mật."
 }

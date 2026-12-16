@@ -4,7 +4,11 @@ import type {
   VxeGridProps,
   VxeTableDensity,
 } from '@operon/common-ui';
-import type { ActionBlockDto, WorkflowDefinitionDto } from '@operon/sdk';
+import type {
+  ActionBlockDto,
+  AutomationRunDto,
+  WorkflowDefinitionDto,
+} from '@operon/sdk';
 
 import { VXE_DENSITY_SIZE_MAP } from '@operon/common-ui';
 
@@ -25,6 +29,24 @@ export function createWorkflowToggleColumns(): VxeColumnToggleConfig[] {
     { field: 'stages', title: $t('workflows.colStages') },
     { field: 'maxConcurrency', title: $t('workflows.colConcurrency') },
     { field: 'failClosed', title: $t('workflows.colFailClosed') },
+    { field: 'updatedAt', title: $t('workflows.colUpdated') },
+  ];
+}
+
+export function createActionBlockToggleColumns(): VxeColumnToggleConfig[] {
+  return [
+    { field: 'uniqueId', title: $t('workflows.colUniqueId') },
+    { field: 'name', title: $t('workflows.colName') },
+    { field: 'domainPattern', title: $t('workflows.colDomain') },
+    { field: 'version', title: $t('workflows.colVersion') },
+  ];
+}
+
+export function createRunToggleColumns(): VxeColumnToggleConfig[] {
+  return [
+    { field: 'name', title: $t('workflows.colName') },
+    { field: 'status', title: $t('workflows.colStatus') },
+    { field: 'browserId', title: $t('workflows.colProfile') },
     { field: 'updatedAt', title: $t('workflows.colUpdated') },
   ];
 }
@@ -136,25 +158,25 @@ export function createActionBlocksGridOptions(ctx: {
     columns: [
       {
         field: 'uniqueId',
-        minWidth: 170,
+        minWidth: 180,
         slots: { default: 'uniqueId' },
         sortable: true,
         title: $t('workflows.colUniqueId'),
       },
       {
         field: 'name',
-        minWidth: 160,
+        minWidth: 170,
         sortable: true,
         title: $t('workflows.colName'),
       },
       {
         field: 'domainPattern',
-        minWidth: 130,
+        minWidth: 140,
         title: $t('workflows.colDomain'),
       },
       {
         field: 'version',
-        minWidth: 220,
+        minWidth: 230,
         slots: { default: 'version' },
         title: $t('workflows.colVersion'),
       },
@@ -171,6 +193,48 @@ export function createActionBlocksGridOptions(ctx: {
     data: ctx.data,
     loading: ctx.loading,
     rowConfig: { isHover: true, keyField: 'id' },
+    size: VXE_DENSITY_SIZE_MAP[ctx.density],
+  };
+}
+
+export function createRunsGridOptions(ctx: {
+  data: AutomationRunDto[];
+  density: VxeTableDensity;
+  loading: boolean;
+}): VxeGridProps<AutomationRunDto> {
+  return {
+    columns: [
+      {
+        field: 'name',
+        minWidth: 180,
+        slots: { default: 'name' },
+        sortable: true,
+        title: $t('workflows.colName'),
+      },
+      {
+        field: 'status',
+        slots: { default: 'status' },
+        sortable: true,
+        title: $t('workflows.colStatus'),
+        width: 150,
+      },
+      {
+        field: 'browserId',
+        minWidth: 120,
+        slots: { default: 'browserId' },
+        title: $t('workflows.colProfile'),
+      },
+      {
+        field: 'updatedAt',
+        minWidth: 145,
+        slots: { default: 'updatedAt' },
+        sortable: true,
+        title: $t('workflows.colUpdated'),
+      },
+    ],
+    data: ctx.data,
+    loading: ctx.loading,
+    rowConfig: { isCurrent: true, isHover: true, keyField: 'id' },
     size: VXE_DENSITY_SIZE_MAP[ctx.density],
   };
 }
