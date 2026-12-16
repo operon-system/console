@@ -62,12 +62,11 @@ const stories = computed(() => [
 
 const marqueeColumns = computed(() => {
   const list = stories.value;
-  return [
-    [list[0]!, list[1]!, list[2]!],
-    [list[3]!, list[4]!, list[5]!],
-    [list[1]!, list[3]!, list[5]!],
-    [list[0]!, list[2]!, list[4]!],
-  ];
+  const pick = (indices: number[]) =>
+    indices
+      .map((i) => list[i])
+      .filter((item): item is (typeof list)[number] => item !== undefined);
+  return [pick([0, 1, 2]), pick([3, 4, 5]), pick([1, 3, 5]), pick([0, 2, 4])];
 });
 </script>
 

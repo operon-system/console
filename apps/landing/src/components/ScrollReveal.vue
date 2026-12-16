@@ -14,6 +14,7 @@ const props = withDefaults(
     threshold?: number;
   }>(),
   {
+    class: undefined,
     delayMs: 0,
     threshold: 0.12,
   },

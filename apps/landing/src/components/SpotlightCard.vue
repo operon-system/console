@@ -24,6 +24,7 @@ const props = withDefaults(
     outerGlow?: boolean;
   }>(),
   {
+    class: undefined,
     glowColor: 'primary',
     outerGlow: false,
   },

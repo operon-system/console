@@ -124,11 +124,28 @@ const scrubIndex = ref(3);
 const hubHoverPaused = ref(false);
 let hubCycleTimer: ReturnType<typeof setInterval> | undefined;
 
+const DEFAULT_HUB_TOOL: HubTool = {
+  id: 'cdp',
+  key: 'CDP Driver',
+  path: 'M 64 38 L 116 38 L 116 64 L 136 64',
+  x: 20,
+  y: 26,
+};
+
+const DEFAULT_SCRUB_POINT: ScrubberPoint = {
+  badgeKey: 'landing.bentoScrubStep4',
+  risk: 94,
+  stepKey: '4. Gate',
+  x: 262,
+  y: 26,
+};
+
 const activeHubTool = computed(
-  () => HUB_TOOLS[activeHubIndex.value] ?? HUB_TOOLS[0]!,
+  () => HUB_TOOLS[activeHubIndex.value] ?? HUB_TOOLS[0] ?? DEFAULT_HUB_TOOL,
 );
 const activeScrubPoint = computed(
-  () => SCRUB_POINTS[scrubIndex.value] ?? SCRUB_POINTS[3]!,
+  () =>
+    SCRUB_POINTS[scrubIndex.value] ?? SCRUB_POINTS[3] ?? DEFAULT_SCRUB_POINT,
 );
 
 function startHubCycle() {
@@ -289,7 +306,8 @@ function handleScrubMove(event: PointerEvent) {
                       fill="none"
                       stroke="currentColor"
                       :stroke-width="selectedProfileId === node.id ? 1.8 : 1.1"
-                      class="landing-orbit-dash transition-colors" :class="[
+                      class="landing-orbit-dash transition-colors"
+                      :class="[
                         selectedProfileId === node.id
                           ? 'text-primary'
                           : 'text-border',

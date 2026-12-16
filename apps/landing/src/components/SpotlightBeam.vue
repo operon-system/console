@@ -14,6 +14,7 @@ const props = withDefaults(
     fillOpacity?: number | string;
   }>(),
   {
+    class: undefined,
     fill: 'currentColor',
     fillOpacity: 0.21,
   },

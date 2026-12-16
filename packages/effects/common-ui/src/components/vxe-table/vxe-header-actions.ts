@@ -113,11 +113,7 @@ export function moveVxeColumnField(
     return allFields;
   }
   const insertAt = direction === 'left' ? neighborIdx : neighborIdx + 1;
-  return [
-    ...remaining.slice(0, insertAt),
-    field,
-    ...remaining.slice(insertAt),
-  ];
+  return [...remaining.slice(0, insertAt), field, ...remaining.slice(insertAt)];
 }
 
 /** Builds right-click header context menu actions (sort, pin, move, hide, reset). */

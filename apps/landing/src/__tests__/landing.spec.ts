@@ -1,11 +1,46 @@
+import { createApp, nextTick } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { createLandingRoutes } from '../bootstrap';
+import Marquee from '../components/Marquee.vue';
+import ScrollReveal from '../components/ScrollReveal.vue';
+import SpotlightBeam from '../components/SpotlightBeam.vue';
+import SpotlightCard from '../components/SpotlightCard.vue';
 import enLanding from '../locales/langs/en-US/landing.json';
 import viLanding from '../locales/langs/vi-VN/landing.json';
 import { detectClientOs, getPrioritizedOsList } from '../utils/platform';
+import FaqSection from '../views/landing/components/FaqSection.vue';
+import FeaturesBentoSection from '../views/landing/components/FeaturesBentoSection.vue';
+import LandingHero from '../views/landing/components/LandingHero.vue';
+import TestimonialsSection from '../views/landing/components/TestimonialsSection.vue';
+
+vi.mock('#/locales', () => ({
+  $t: (key: string) => {
+    const subKey = key.replace(/^landing\./, '') as keyof typeof enLanding;
+    return enLanding[subKey] ?? key;
+  },
+  loadLocaleMessages: vi.fn(async () => {}),
+}));
+
+function mountComponent(
+  component: Parameters<typeof createApp>[0],
+  props: Record<string, unknown> = {},
+) {
+  const host = document.createElement('div');
+  document.body.append(host);
+  const app = createApp(component, props);
+  app.mount(host);
+  return {
+    app,
+    host,
+    unmount() {
+      app.unmount();
+      host.remove();
+    },
+  };
+}
 
 describe('@operon/landing standalone routing', () => {
   it('resolves root, /landing, and fallback redirect cleanly for public deployment', () => {
@@ -50,5 +85,107 @@ describe('@operon/landing standalone routing', () => {
     );
     expect(getPrioritizedOsList('macos')).toBe('macOS · Windows · Linux');
     expect(getPrioritizedOsList('linux')).toBe('Linux · macOS · Windows');
+  });
+});
+
+describe('@operon/landing UI primitives and sections', () => {
+  it('renders SpotlightCard with data-glow attributes and optional outer halo', () => {
+    const view = mountComponent(SpotlightCard, {
+      glowColor: 'emerald',
+      outerGlow: true,
+    });
+    const card = view.host.querySelector<HTMLElement>('[data-slot="card"]');
+
+    expect(card?.dataset.glow).toBe('true');
+    expect(view.host.querySelector('.landing-spotlight-outer')).not.toBeNull();
+    view.unmount();
+  });
+
+  it('renders SpotlightBeam inside LandingHero with action triggers', async () => {
+    const onCopy = vi.fn();
+    const view = mountComponent(LandingHero, {
+      copyStatus: 'idle',
+      desktopCtaLabel: 'Download for Windows',
+      heroCopyLabel: 'Copy Install Command',
+      onCopyInstall: onCopy,
+    });
+
+    expect(view.host.querySelector('.landing-spotlight-beam')).not.toBeNull();
+    const firstBtn = view.host.querySelector('button');
+    firstBtn?.click();
+    await nextTick();
+    expect(onCopy).toHaveBeenCalledTimes(1);
+    view.unmount();
+  });
+
+  it('renders SpotlightBeam and ScrollReveal cleanly when IntersectionObserver is absent', async () => {
+    const beam = mountComponent(SpotlightBeam);
+    expect(beam.host.querySelector('svg ellipse')).not.toBeNull();
+    beam.unmount();
+
+    const originalObserver = window.IntersectionObserver;
+    vi.stubGlobal('IntersectionObserver', undefined);
+    try {
+      const reveal = mountComponent(ScrollReveal, { delayMs: 40 });
+      await nextTick();
+      const revealEl = reveal.host.querySelector<HTMLElement>(
+        '.landing-scroll-reveal',
+      );
+      expect(revealEl?.dataset.revealed).toBe('true');
+      reveal.unmount();
+    } finally {
+      vi.stubGlobal('IntersectionObserver', originalObserver);
+    }
+  });
+
+  it('renders Marquee vertical/reverse tracks and TestimonialsSection columns', () => {
+    const marquee = mountComponent(Marquee, {
+      repeat: 3,
+      reverse: true,
+      vertical: true,
+    });
+    const tracks = marquee.host.querySelectorAll('.landing-marquee-track');
+    expect(tracks).toHaveLength(3);
+    expect(tracks[0]?.classList.contains('landing-marquee-vertical')).toBe(
+      true,
+    );
+    expect(tracks[0]?.classList.contains('landing-marquee-reverse')).toBe(true);
+    marquee.unmount();
+
+    const stories = mountComponent(TestimonialsSection);
+    expect(stories.host.textContent).toContain(enLanding.storiesTitle);
+    expect(stories.host.querySelectorAll('.landing-3d-stage').length).toBe(1);
+    stories.unmount();
+  });
+
+  it('renders FeaturesBentoSection live diagrams and updates active hub node on click', async () => {
+    const features = mountComponent(FeaturesBentoSection);
+    expect(features.host.textContent).toContain('OPN CORE');
+    expect(features.host.textContent).toContain('GATE');
+
+    const proxyNode = [...features.host.querySelectorAll('text')].find(
+      (node) => node.textContent?.trim() === 'Proxy Pool',
+    );
+    proxyNode?.parentElement?.dispatchEvent(
+      new MouseEvent('click', { bubbles: true }),
+    );
+    await nextTick();
+    expect(features.host.textContent).toContain('syncing · Proxy Pool');
+    features.unmount();
+  });
+
+  it('renders FaqSection split symmetrically across two accordion columns', () => {
+    const faq = mountComponent(FaqSection);
+    const leftItems = faq.host.querySelectorAll(
+      '[data-faq-col="left"] [data-slot="accordion-item"]',
+    );
+    const rightItems = faq.host.querySelectorAll(
+      '[data-faq-col="right"] [data-slot="accordion-item"]',
+    );
+
+    expect(leftItems).toHaveLength(3);
+    expect(rightItems).toHaveLength(3);
+    expect(faq.host.textContent).toContain(enLanding.faq6Q);
+    faq.unmount();
   });
 });

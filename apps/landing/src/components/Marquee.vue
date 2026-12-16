@@ -18,6 +18,7 @@ const props = withDefaults(
     vertical?: boolean;
   }>(),
   {
+    class: undefined,
     duration: '36s',
     gap: '1rem',
     pauseOnHover: true,
