@@ -67,6 +67,11 @@ import {
 import GridTeleportPopover from './grid-teleport-popover.vue';
 import ProfileFailureBanner from './profile-failure-banner.vue';
 import {
+  formatSessionPillText,
+  formatSessionTooltip,
+  sessionStatusTone,
+} from './session-status-helpers';
+import {
   createProfileDisplayCaches,
   createProfilesFilterCache,
   createProfilesSearchCache,
@@ -415,6 +420,34 @@ async function handleCancelDriverLaunch(version: string) {
           <span class="bg-muted-foreground/50 size-1.5 rounded-full"></span>
           {{ $t('browsers.idle_badge') }}
         </Badge>
+      </template>
+
+      <template #sessionChecks="{ row: profile }">
+        <div
+          v-if="profile.sessionChecks && profile.sessionChecks.length > 0"
+          class="flex flex-wrap items-center gap-1"
+        >
+          <span
+            v-for="chk in profile.sessionChecks.slice(0, 3)"
+            :key="chk.domain"
+            :class="sessionStatusTone(chk.statusCode).badgeClass"
+            :title="formatSessionTooltip(chk)"
+            class="inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium leading-none"
+          >
+            <span
+              :class="sessionStatusTone(chk.statusCode).dotClass"
+              class="size-1.5 rounded-full"
+            />
+            {{ formatSessionPillText(chk) }}
+          </span>
+          <span
+            v-if="profile.sessionChecks.length > 3"
+            class="text-muted-foreground font-mono text-[10px]"
+          >
+            +{{ profile.sessionChecks.length - 3 }}
+          </span>
+        </div>
+        <span v-else class="text-muted-foreground text-xs">—</span>
       </template>
 
       <template #activity="{ row: profile }">

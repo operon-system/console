@@ -53,6 +53,7 @@ export interface UseBrowserActionsHooks {
   onEdit?: (profile: BrowserProfileRecord) => void;
   onLaunchFailure?: (payload: DriverFailureBannerPayload | null) => void;
   onLaunchWithUrl?: (profile: BrowserProfileRecord) => void;
+  onLiveCheck?: (targets: BrowserProfileRecord[]) => void;
   onSnapshot?: (targets: BrowserProfileRecord[]) => void;
   onStealthAudit?: (report: StealthAuditResult) => void;
 }
@@ -457,6 +458,10 @@ export function useBrowserActions(hooks: UseBrowserActionsHooks = {}) {
     }
   }
 
+  function requestLiveCheck(targets: BrowserProfileRecord[]) {
+    hooks.onLiveCheck?.(targets);
+  }
+
   return {
     batchLaunch,
     batchNavigate,
@@ -482,6 +487,7 @@ export function useBrowserActions(hooks: UseBrowserActionsHooks = {}) {
     requestDelete,
     requestEdit,
     requestLaunchWithUrl,
+    requestLiveCheck,
     requestSnapshot,
     runWithToast,
     tileSelected,

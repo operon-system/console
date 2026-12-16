@@ -20,7 +20,7 @@ import {
   TabsTrigger,
 } from '@operon-core/shadcn-ui';
 
-import { Cpu, Globe, History, Server, Trash2 } from '@lucide/vue';
+import { Cpu, Globe, History, Server, ShieldCheck, Trash2 } from '@lucide/vue';
 
 import BrowserFormSheet from '../components/browsers/browser-form-sheet.vue';
 import CommandCenterHud from '../components/browsers/command-center-hud.vue';
@@ -33,6 +33,7 @@ import { $t } from '../locales';
 import { useBrowserActivityStore } from '../stores/browser-activity';
 import { useBrowserDriversStore } from '../stores/browser-drivers';
 import { useBrowserEventsStore } from '../stores/browser-events';
+import { useBrowserSessionsStore } from '../stores/browser-sessions';
 import { useBrowserTrashStore } from '../stores/browser-trash';
 import { useBrowsersStore } from '../stores/browsers';
 import { useProxiesStore } from '../stores/proxies';
@@ -55,6 +56,9 @@ const DriversPanel = createAsyncPanel(
 );
 const ProxiesPanel = createAsyncPanel(
   () => import('../components/proxies/proxies-panel.vue'),
+);
+const SessionsPanel = createAsyncPanel(
+  () => import('../components/browsers/sessions-panel.vue'),
 );
 const TrashPanel = createAsyncPanel(
   () => import('../components/browsers/trash-panel.vue'),
@@ -89,6 +93,9 @@ const CookiesDialog = defineAsyncComponent(
 const LiveSnapshotDialog = defineAsyncComponent(
   () => import('../components/browsers/live-snapshot-dialog.vue'),
 );
+const LiveCheckDialog = defineAsyncComponent(
+  () => import('../components/browsers/live-check-dialog.vue'),
+);
 const ProfileBundleImportDialog = defineAsyncComponent(
   () => import('../components/browsers/profile-bundle-import-dialog.vue'),
 );
@@ -96,7 +103,13 @@ const StealthAuditDialog = defineAsyncComponent(
   () => import('../components/browsers/stealth-audit-dialog.vue'),
 );
 
-type CenterPanel = 'activity' | 'drivers' | 'profiles' | 'proxies' | 'trash';
+type CenterPanel =
+  | 'activity'
+  | 'drivers'
+  | 'profiles'
+  | 'proxies'
+  | 'sessions'
+  | 'trash';
 
 interface CenterTabDefinition {
   icon: Component;
@@ -111,6 +124,7 @@ const driversStore = useBrowserDriversStore();
 const proxiesStore = useProxiesStore();
 const trashStore = useBrowserTrashStore();
 const activityStore = useBrowserActivityStore();
+const sessionsStore = useBrowserSessionsStore();
 const eventsStore = useBrowserEventsStore();
 
 const gateway = useGatewayHeartbeat({ intervalMs: 5000 });
@@ -126,6 +140,13 @@ const centerTabs: readonly CenterTabDefinition[] = [
       await store.fetchBrowsers(store.hasResolved);
       await driversStore.fetchDrivers().catch(() => {});
     },
+  },
+  {
+    icon: ShieldCheck,
+    id: 'sessions',
+    label: () => $t('browsers.cmd_tab_sessions'),
+    onActivate: () => void sessionsStore.fetchSessions().catch(() => {}),
+    onRefresh: () => sessionsStore.fetchSessions(),
   },
   {
     icon: Server,
@@ -200,6 +221,8 @@ const {
   importOpen,
   importZipOpen,
   launchFailureBanner,
+  liveCheckOpen,
+  liveCheckTargets,
   mountedDialogs,
   openCliModal,
   openCookiesModal,
@@ -419,6 +442,20 @@ async function handleRefreshActive() {
           >
             <ActivityPanel @open-profile="openInspectById" />
           </TabsContent>
+
+          <TabsContent
+            value="sessions"
+            class="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden"
+          >
+            <SessionsPanel
+              @launch-profile="
+                (id: string) => {
+                  const target = store.items.find((b) => b.id === id);
+                  if (target) void browserActions.toggleRun(target);
+                }
+              "
+            />
+          </TabsContent>
         </div>
       </div>
 
@@ -542,6 +579,11 @@ async function handleRefreshActive() {
         v-model:open="snapshotOpen"
         :targets="snapshotTargets"
         @focus-profile="(profile) => void browserActions.focusProfile(profile)"
+      />
+      <LiveCheckDialog
+        v-if="mountedDialogs.liveCheck"
+        v-model:open="liveCheckOpen"
+        :targets="liveCheckTargets"
       />
     </Page>
   </Tabs>

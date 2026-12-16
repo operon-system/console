@@ -89,6 +89,12 @@ export function createBrowsersGridOptions(ctx: {
         width: 120,
       },
       {
+        field: 'sessionChecks',
+        minWidth: 135,
+        slots: { default: 'sessionChecks' },
+        title: $t('browsers.col_sessions'),
+      },
+      {
         field: 'activity',
         minWidth: 220,
         slots: { default: 'activity' },
