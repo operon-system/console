@@ -55,62 +55,71 @@ const rightFaqs = computed(() => faqItems.value.slice(splitIndex.value));
   <section
     id="faq"
     data-section="faq"
-    class="flex scroll-mt-20 flex-col gap-10"
+    class="w-full scroll-mt-20 border-t border-border/50 bg-muted/25 py-14 sm:py-20"
   >
-    <ScrollReveal
-      class="mx-auto flex max-w-2xl flex-col items-center text-center"
+    <div
+      class="mx-auto flex w-full max-w-7xl flex-col gap-10 px-4 sm:px-8 lg:px-10"
     >
-      <p class="text-xs font-medium tracking-[0.22em] text-primary uppercase">
-        {{ $t('landing.faqBadge') }}
-      </p>
-      <h2
-        class="mt-3 text-balance text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
+      <ScrollReveal
+        class="mx-auto flex max-w-2xl flex-col items-center text-center"
       >
-        {{ $t('landing.faqTitle') }}
-      </h2>
-      <p class="mt-3 text-pretty text-sm text-muted-foreground">
-        {{ $t('landing.faqSubtitle') }}
-      </p>
-    </ScrollReveal>
-
-    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-10">
-      <Accordion type="single" collapsible class="w-full" data-faq-col="left">
-        <ScrollReveal
-          v-for="(faq, idx) in leftFaqs"
-          :key="faq.value"
-          :delay-ms="idx * 50"
+        <p class="text-xs font-medium tracking-[0.22em] text-primary uppercase">
+          {{ $t('landing.faqBadge') }}
+        </p>
+        <h2
+          class="mt-3 text-balance text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
         >
-          <AccordionItem :value="faq.value">
-            <AccordionTrigger class="py-4 text-left text-sm font-medium">
-              {{ faq.question }}
-            </AccordionTrigger>
-            <AccordionContent
-              class="pt-0 pb-4 text-xs leading-relaxed text-muted-foreground"
-            >
-              {{ faq.answer }}
-            </AccordionContent>
-          </AccordionItem>
-        </ScrollReveal>
-      </Accordion>
+          {{ $t('landing.faqTitle') }}
+        </h2>
+        <p class="mt-3 text-pretty text-sm text-muted-foreground">
+          {{ $t('landing.faqSubtitle') }}
+        </p>
+      </ScrollReveal>
 
-      <Accordion type="single" collapsible class="w-full" data-faq-col="right">
-        <ScrollReveal
-          v-for="(faq, idx) in rightFaqs"
-          :key="faq.value"
-          :delay-ms="(idx + leftFaqs.length) * 50"
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-10">
+        <Accordion type="single" collapsible class="w-full" data-faq-col="left">
+          <ScrollReveal
+            v-for="(faq, idx) in leftFaqs"
+            :key="faq.value"
+            :delay-ms="idx * 50"
+          >
+            <AccordionItem :value="faq.value">
+              <AccordionTrigger class="py-4 text-left text-sm font-medium">
+                {{ faq.question }}
+              </AccordionTrigger>
+              <AccordionContent
+                class="pt-0 pb-4 text-xs leading-relaxed text-muted-foreground"
+              >
+                {{ faq.answer }}
+              </AccordionContent>
+            </AccordionItem>
+          </ScrollReveal>
+        </Accordion>
+
+        <Accordion
+          type="single"
+          collapsible
+          class="w-full"
+          data-faq-col="right"
         >
-          <AccordionItem :value="faq.value">
-            <AccordionTrigger class="py-4 text-left text-sm font-medium">
-              {{ faq.question }}
-            </AccordionTrigger>
-            <AccordionContent
-              class="pt-0 pb-4 text-xs leading-relaxed text-muted-foreground"
-            >
-              {{ faq.answer }}
-            </AccordionContent>
-          </AccordionItem>
-        </ScrollReveal>
-      </Accordion>
+          <ScrollReveal
+            v-for="(faq, idx) in rightFaqs"
+            :key="faq.value"
+            :delay-ms="(idx + leftFaqs.length) * 50"
+          >
+            <AccordionItem :value="faq.value">
+              <AccordionTrigger class="py-4 text-left text-sm font-medium">
+                {{ faq.question }}
+              </AccordionTrigger>
+              <AccordionContent
+                class="pt-0 pb-4 text-xs leading-relaxed text-muted-foreground"
+              >
+                {{ faq.answer }}
+              </AccordionContent>
+            </AccordionItem>
+          </ScrollReveal>
+        </Accordion>
+      </div>
     </div>
   </section>
 </template>

@@ -19,9 +19,9 @@ const emit = defineEmits<{
 <template>
   <Separator />
 
-  <footer id="footer" data-section="footer">
+  <footer id="footer" data-section="footer" class="w-full bg-muted/30">
     <div
-      class="mx-auto flex w-full max-w-6xl flex-col items-start justify-between gap-3 px-4 py-5 text-ui-caption text-muted-foreground sm:flex-row sm:items-center sm:px-6"
+      class="mx-auto flex w-full max-w-7xl flex-col items-start justify-between gap-3 px-4 py-6 text-ui-caption text-muted-foreground sm:flex-row sm:items-center sm:px-8 lg:px-10"
     >
       <div class="flex flex-wrap items-center gap-2">
         <span class="font-medium text-foreground">Operon</span>

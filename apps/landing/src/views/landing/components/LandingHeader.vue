@@ -44,7 +44,7 @@ const emit = defineEmits<{
     class="sticky top-0 z-20 border-b border-border/60 bg-background/85 backdrop-blur-md"
   >
     <div
-      class="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6"
+      class="mx-auto flex h-14 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-8 lg:px-10"
     >
       <a
         href="#"

@@ -74,9 +74,11 @@ const marqueeColumns = computed(() => {
   <section
     id="stories"
     data-section="stories"
-    class="flex scroll-mt-20 flex-col gap-6"
+    class="flex w-full scroll-mt-20 flex-col gap-8 bg-background py-14 sm:py-20"
   >
-    <ScrollReveal class="flex flex-col gap-2">
+    <ScrollReveal
+      class="mx-auto flex w-full max-w-7xl flex-col gap-2 px-4 sm:px-8 lg:px-10"
+    >
       <Badge variant="outline" class="w-fit">
         {{ $t('landing.storiesBadge') }}
       </Badge>
@@ -90,119 +92,125 @@ const marqueeColumns = computed(() => {
       </p>
     </ScrollReveal>
 
-    <!-- Mobile flat marquee -->
-    <div
-      class="relative overflow-hidden rounded-xl border border-border/70 bg-card/30 py-3 md:hidden"
-    >
-      <Marquee pause-on-hover :repeat="2" duration="28s">
-        <Card
-          v-for="item in stories"
-          :key="`mob-${item.handle}`"
-          class="w-64 shrink-0 py-4"
-        >
-          <CardContent class="flex flex-col gap-3 px-4 py-0">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5">
-                <Avatar class="size-8">
-                  <AvatarFallback class="font-mono text-xs">
-                    {{ item.initials }}
-                  </AvatarFallback>
-                </Avatar>
-                <div class="flex flex-col">
-                  <span class="text-xs font-medium text-foreground">
-                    {{ item.name }}
-                  </span>
-                  <span class="font-mono text-[11px] text-muted-foreground">
-                    {{ item.handle }}
-                  </span>
-                </div>
-              </div>
-              <Badge variant="secondary" class="font-mono text-[10px]">
-                {{ item.tag }}
-              </Badge>
-            </div>
-            <p class="text-xs leading-relaxed text-muted-foreground">
-              {{ item.body }}
-            </p>
-          </CardContent>
-        </Card>
-      </Marquee>
+    <div class="mx-auto w-full max-w-7xl px-4 sm:px-8 lg:px-10">
+      <!-- Mobile flat marquee -->
       <div
-        aria-hidden="true"
-        class="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-background to-transparent"
-      ></div>
-      <div
-        aria-hidden="true"
-        class="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-background to-transparent"
-      ></div>
-    </div>
-
-    <!-- Desktop 3D tilted marquee stage -->
-    <div
-      class="relative hidden h-[24rem] w-full flex-row items-center justify-center overflow-hidden rounded-xl border border-border/70 bg-card/30 [perspective:360px] md:flex"
-    >
-      <div class="landing-3d-stage flex flex-row items-center gap-4">
-        <Marquee
-          v-for="(col, colIdx) in marqueeColumns"
-          :key="colIdx"
-          vertical
-          pause-on-hover
-          :reverse="colIdx % 2 === 1"
-          :repeat="3"
-          :duration="colIdx % 2 === 0 ? '36s' : '42s'"
-        >
+        class="relative overflow-hidden rounded-xl border border-border/70 bg-card/30 py-3 md:hidden"
+      >
+        <Marquee pause-on-hover :repeat="2" duration="28s">
           <Card
-            v-for="item in col"
-            :key="`${colIdx}-${item.handle}`"
-            class="w-64 py-4"
+            v-for="item in stories"
+            :key="`mob-${item.handle}`"
+            class="w-64 shrink-0 py-4"
           >
             <CardContent class="flex flex-col gap-3 px-4 py-0">
               <div class="flex items-center justify-between gap-2">
-                <div class="flex min-w-0 items-center gap-2.5">
-                  <Avatar class="size-8 shrink-0">
+                <div class="flex items-center gap-2.5">
+                  <Avatar class="size-8">
                     <AvatarFallback class="font-mono text-xs">
                       {{ item.initials }}
                     </AvatarFallback>
                   </Avatar>
-                  <div class="flex min-w-0 flex-col">
-                    <span class="truncate text-xs font-medium text-foreground">
+                  <div class="flex flex-col">
+                    <span class="text-xs font-medium text-foreground">
                       {{ item.name }}
                     </span>
-                    <span
-                      class="truncate font-mono text-[11px] text-muted-foreground"
-                    >
+                    <span class="font-mono text-[11px] text-muted-foreground">
                       {{ item.handle }}
                     </span>
                   </div>
                 </div>
-                <Badge variant="outline" class="font-mono text-[10px]">
+                <Badge variant="secondary" class="font-mono text-[10px]">
                   {{ item.tag }}
                 </Badge>
               </div>
-              <blockquote class="text-xs leading-relaxed text-muted-foreground">
+              <p class="text-xs leading-relaxed text-muted-foreground">
                 {{ item.body }}
-              </blockquote>
+              </p>
             </CardContent>
           </Card>
         </Marquee>
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-background to-transparent"
+        ></div>
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-background to-transparent"
+        ></div>
       </div>
 
+      <!-- Desktop 3D tilted marquee stage -->
       <div
-        aria-hidden="true"
-        class="pointer-events-none absolute inset-x-0 top-0 h-1/4 bg-gradient-to-b from-background to-transparent"
-      ></div>
-      <div
-        aria-hidden="true"
-        class="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-background to-transparent"
-      ></div>
-      <div
-        aria-hidden="true"
-        class="pointer-events-none absolute inset-y-0 left-0 w-1/5 bg-gradient-to-r from-background to-transparent"
-      ></div>
-      <div
-        aria-hidden="true"
-        class="pointer-events-none absolute inset-y-0 right-0 w-1/5 bg-gradient-to-l from-background to-transparent"
-      ></div>
+        class="relative hidden h-[24rem] w-full flex-row items-center justify-center overflow-hidden rounded-xl border border-border/70 bg-card/30 [perspective:360px] md:flex"
+      >
+        <div class="landing-3d-stage flex flex-row items-center gap-4">
+          <Marquee
+            v-for="(col, colIdx) in marqueeColumns"
+            :key="colIdx"
+            vertical
+            pause-on-hover
+            :reverse="colIdx % 2 === 1"
+            :repeat="3"
+            :duration="colIdx % 2 === 0 ? '36s' : '42s'"
+          >
+            <Card
+              v-for="item in col"
+              :key="`${colIdx}-${item.handle}`"
+              class="w-64 py-4"
+            >
+              <CardContent class="flex flex-col gap-3 px-4 py-0">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex min-w-0 items-center gap-2.5">
+                    <Avatar class="size-8 shrink-0">
+                      <AvatarFallback class="font-mono text-xs">
+                        {{ item.initials }}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div class="flex min-w-0 flex-col">
+                      <span
+                        class="truncate text-xs font-medium text-foreground"
+                      >
+                        {{ item.name }}
+                      </span>
+                      <span
+                        class="truncate font-mono text-[11px] text-muted-foreground"
+                      >
+                        {{ item.handle }}
+                      </span>
+                    </div>
+                  </div>
+                  <Badge variant="outline" class="font-mono text-[10px]">
+                    {{ item.tag }}
+                  </Badge>
+                </div>
+                <blockquote
+                  class="text-xs leading-relaxed text-muted-foreground"
+                >
+                  {{ item.body }}
+                </blockquote>
+              </CardContent>
+            </Card>
+          </Marquee>
+        </div>
+
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-x-0 top-0 h-1/4 bg-gradient-to-b from-background to-transparent"
+        ></div>
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-background to-transparent"
+        ></div>
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-y-0 left-0 w-1/5 bg-gradient-to-r from-background to-transparent"
+        ></div>
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-y-0 right-0 w-1/5 bg-gradient-to-l from-background to-transparent"
+        ></div>
+      </div>
     </div>
   </section>
 </template>

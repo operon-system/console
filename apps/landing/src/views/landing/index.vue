@@ -179,30 +179,32 @@ async function handleLocaleChange(value: unknown) {
       @toggle-theme="toggleTheme"
     />
 
-    <main
-      class="relative mx-auto flex w-full max-w-6xl flex-1 flex-col gap-16 px-4 py-10 sm:gap-20 sm:px-6 sm:py-16"
-    >
-      <LandingHero
-        :copy-status="copyStatus"
-        :desktop-cta-label="desktopCtaLabel"
-        :hero-copy-label="heroCopyLabel"
-        @copy-install="copyInstallCommand()"
-        @open-local-console="consoleDialogOpen = true"
-        @open-releases="openExternalLink('releases')"
-      />
-
-      <section
-        id="quickstart"
-        data-section="quickstart"
-        class="mx-auto w-full max-w-3xl scroll-mt-20"
+    <main class="relative flex w-full flex-1 flex-col">
+      <div
+        class="relative w-full overflow-x-clip border-b border-border/50 bg-[radial-gradient(ellipse_75%_55%_at_50%_-5%,hsl(var(--primary)/0.12),transparent_70%)]"
       >
-        <QuickstartTerminal
-          :client-os="clientOs"
-          :commands="INSTALL_COMMANDS"
+        <LandingHero
           :copy-status="copyStatus"
-          @copy="copyInstallCommand"
+          :desktop-cta-label="desktopCtaLabel"
+          :hero-copy-label="heroCopyLabel"
+          @copy-install="copyInstallCommand()"
+          @open-local-console="consoleDialogOpen = true"
+          @open-releases="openExternalLink('releases')"
         />
-      </section>
+
+        <section
+          id="quickstart"
+          data-section="quickstart"
+          class="relative z-10 mx-auto w-full max-w-4xl scroll-mt-20 px-4 pb-12 sm:px-8 sm:pb-16 lg:px-10 lg:pb-20"
+        >
+          <QuickstartTerminal
+            :client-os="clientOs"
+            :commands="INSTALL_COMMANDS"
+            :copy-status="copyStatus"
+            @copy="copyInstallCommand"
+          />
+        </section>
+      </div>
 
       <ConsolePreview v-model:active-tab="activePreviewTab" />
 

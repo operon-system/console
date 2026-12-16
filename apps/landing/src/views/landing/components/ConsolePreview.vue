@@ -56,63 +56,67 @@ const showcaseTabs = computed(() => [
   <section
     id="showcase"
     data-section="showcase"
-    class="flex scroll-mt-20 flex-col gap-6"
+    class="w-full scroll-mt-20 bg-background py-14 sm:py-20"
   >
-    <div class="flex flex-col gap-2">
-      <Badge variant="outline" class="w-fit">
-        {{ $t('landing.previewBadge') }}
-      </Badge>
-      <h2
-        class="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
-      >
-        {{ $t('landing.previewTitle') }}
-      </h2>
-    </div>
-
-    <SpotlightCard class="gap-0 overflow-hidden py-0" glow-color="primary">
-      <Tabs v-model="activePreviewTab" class="flex flex-col gap-0">
-        <CardHeader
-          class="flex flex-col gap-3 bg-muted/25 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6"
+    <div
+      class="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 sm:px-8 lg:px-10"
+    >
+      <div class="flex flex-col gap-2">
+        <Badge variant="outline" class="w-fit">
+          {{ $t('landing.previewBadge') }}
+        </Badge>
+        <h2
+          class="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
         >
-          <Badge variant="outline" class="w-fit font-mono text-xs">
-            {{ $t('landing.previewVaultRow3Scope') }}
-          </Badge>
+          {{ $t('landing.previewTitle') }}
+        </h2>
+      </div>
 
-          <TabsList
-            class="grid h-auto w-full grid-cols-2 sm:w-auto sm:grid-cols-4"
+      <SpotlightCard class="gap-0 overflow-hidden py-0" glow-color="primary">
+        <Tabs v-model="activePreviewTab" class="flex flex-col gap-0">
+          <CardHeader
+            class="flex flex-col gap-3 bg-muted/25 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6"
           >
-            <TabsTrigger
-              v-for="tab in showcaseTabs"
-              :key="tab.value"
-              :value="tab.value"
-              class="flex items-center justify-center gap-1.5"
+            <Badge variant="outline" class="w-fit font-mono text-xs">
+              {{ $t('landing.previewVaultRow3Scope') }}
+            </Badge>
+
+            <TabsList
+              class="grid h-auto w-full grid-cols-2 sm:w-auto sm:grid-cols-4"
             >
-              <component :is="tab.icon" />
-              <span class="truncate">{{ tab.title }}</span>
-            </TabsTrigger>
-          </TabsList>
-        </CardHeader>
+              <TabsTrigger
+                v-for="tab in showcaseTabs"
+                :key="tab.value"
+                :value="tab.value"
+                class="flex items-center justify-center gap-1.5"
+              >
+                <component :is="tab.icon" />
+                <span class="truncate">{{ tab.title }}</span>
+              </TabsTrigger>
+            </TabsList>
+          </CardHeader>
 
-        <Separator />
+          <Separator />
 
-        <CardContent class="p-0">
-          <TabsContent value="agent-browser" class="mt-0 landing-tab-panel">
-            <AgentBrowserExecution />
-          </TabsContent>
+          <CardContent class="p-0">
+            <TabsContent value="agent-browser" class="mt-0 landing-tab-panel">
+              <AgentBrowserExecution />
+            </TabsContent>
 
-          <TabsContent value="profiles" class="mt-0 landing-tab-panel">
-            <BrowserIsolationOverview />
-          </TabsContent>
+            <TabsContent value="profiles" class="mt-0 landing-tab-panel">
+              <BrowserIsolationOverview />
+            </TabsContent>
 
-          <TabsContent value="agent" class="mt-0 landing-tab-panel">
-            <AgentGlowupOverview />
-          </TabsContent>
+            <TabsContent value="agent" class="mt-0 landing-tab-panel">
+              <AgentGlowupOverview />
+            </TabsContent>
 
-          <TabsContent value="vault" class="mt-0 landing-tab-panel">
-            <VaultPrivacyOverview />
-          </TabsContent>
-        </CardContent>
-      </Tabs>
-    </SpotlightCard>
+            <TabsContent value="vault" class="mt-0 landing-tab-panel">
+              <VaultPrivacyOverview />
+            </TabsContent>
+          </CardContent>
+        </Tabs>
+      </SpotlightCard>
+    </div>
   </section>
 </template>

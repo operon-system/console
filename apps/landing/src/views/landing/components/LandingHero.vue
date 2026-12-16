@@ -34,17 +34,17 @@ const emit = defineEmits<{
   <section
     id="hero"
     data-section="hero"
-    class="relative flex w-full flex-col items-center overflow-x-clip py-6 text-center sm:py-12"
+    class="relative flex w-full flex-col items-center px-4 pt-12 pb-10 text-center sm:px-8 sm:pt-16 sm:pb-14 lg:px-10 lg:pt-20"
   >
     <div
       aria-hidden="true"
-      class="landing-hero-grid pointer-events-none absolute -inset-x-6 -top-12 bottom-0 opacity-75"
+      class="landing-hero-grid pointer-events-none absolute inset-0 opacity-75"
     ></div>
 
     <SpotlightBeam class="-top-28 left-1/2 md:-top-20" />
 
     <div
-      class="relative z-10 mx-auto flex max-w-3xl flex-col items-center gap-6"
+      class="relative z-10 mx-auto flex max-w-4xl flex-col items-center gap-6"
     >
       <Badge
         variant="outline"
