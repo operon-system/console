@@ -158,19 +158,33 @@ describe('@operon/landing UI primitives and sections', () => {
     stories.unmount();
   });
 
-  it('renders FeaturesBentoSection live diagrams and updates active hub node on click', async () => {
+  it('renders FeaturesBentoSection interactive isolation inspector, window sync, and approval gate', async () => {
     const features = mountComponent(FeaturesBentoSection);
-    expect(features.host.textContent).toContain('OPN CORE');
-    expect(features.host.textContent).toContain('GATE');
+    expect(features.host.textContent).toContain(
+      '~/.operon/data/browsers/prf_5356a9',
+    );
+    expect(features.host.textContent).toContain('2x2 Live Mirror');
 
-    const proxyNode = [...features.host.querySelectorAll('text')].find(
-      (node) => node.textContent?.trim() === 'Proxy Pool',
+    const qaBtn = [...features.host.querySelectorAll('button')].find((btn) =>
+      btn.textContent?.includes('QA-Monitor-04'),
     );
-    proxyNode?.parentElement?.dispatchEvent(
-      new MouseEvent('click', { bubbles: true }),
-    );
+    qaBtn?.click();
     await nextTick();
-    expect(features.host.textContent).toContain('syncing · Proxy Pool');
+    expect(features.host.textContent).toContain(enLanding.bentoCoreFail);
+
+    const mirrorBtn = [...features.host.querySelectorAll('button')].find(
+      (btn) => btn.textContent?.includes(enLanding.bentoSyncActionLabel),
+    );
+    mirrorBtn?.click();
+    await nextTick();
+    expect(features.host.textContent).toContain('#2');
+
+    const approveBtn = [...features.host.querySelectorAll('button')].find(
+      (btn) => btn.textContent?.includes(enLanding.bentoGateApproveBtn),
+    );
+    approveBtn?.click();
+    await nextTick();
+    expect(features.host.textContent).toContain(enLanding.bentoGateApproved);
     features.unmount();
   });
 

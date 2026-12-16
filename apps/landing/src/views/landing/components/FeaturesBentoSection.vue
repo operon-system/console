@@ -3,13 +3,24 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 
 import {
   Badge,
+  Button,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
 } from '@operon-core/shadcn-ui';
 
-import { Cpu, Layers, ShieldCheck } from '@lucide/vue';
+import {
+  Check,
+  Cpu,
+  FolderLock,
+  Layers,
+  MousePointerClick,
+  RotateCcw,
+  ShieldAlert,
+  ShieldCheck,
+  X,
+} from '@lucide/vue';
 
 import ScrollReveal from '#/components/ScrollReveal.vue';
 import SpotlightCard from '#/components/SpotlightCard.vue';
@@ -17,793 +28,624 @@ import { $t } from '#/locales';
 
 defineOptions({ name: 'FeaturesBentoSection' });
 
-interface ProfileNode {
+interface ProfileSandbox {
+  cdp: string;
+  folder: string;
   id: string;
-  label: string;
-  path: string;
-  y: number;
+  name: string;
+  osTag: string;
+  proxyHealthy: boolean;
+  seed: string;
 }
 
-const PROFILE_NODES: ProfileNode[] = [
+const DEFAULT_SANDBOX: ProfileSandbox = {
+  cdp: '127.0.0.1:51093',
+  folder: '~/.operon/data/browsers/prf_5356a9',
+  id: 'us',
+  name: 'Storefront-US',
+  osTag: 'MacIntel · US',
+  proxyHealthy: true,
+  seed: '--fingerprint=7137395 · Canvas/Audio fixed',
+};
+
+const PROFILE_SANDBOXES: ProfileSandbox[] = [
+  DEFAULT_SANDBOX,
   {
-    id: 'us',
-    label: 'Storefront-US',
-    path: 'M 142 36 C 210 36 226 82 288 82',
-    y: 36,
+    cdp: '127.0.0.1:51408',
+    folder: '~/.operon/data/browsers/prf_8b21c4',
+    id: 'eu',
+    name: 'Campaign-EU',
+    osTag: 'Win32 · DE',
+    proxyHealthy: true,
+    seed: '--fingerprint=4920184 · Canvas/Audio fixed',
   },
-  { id: 'eu', label: 'Campaign-EU', path: 'M 142 82 L 288 82', y: 82 },
   {
+    cdp: 'stopped',
+    folder: '~/.operon/data/browsers/prf_04d9e2',
     id: 'qa',
-    label: 'QA-Monitor-04',
-    path: 'M 142 128 C 210 128 226 82 288 82',
-    y: 128,
+    name: 'QA-Monitor-04',
+    osTag: 'Win32 · JP',
+    proxyHealthy: false,
+    seed: '--fingerprint=9031522 · Canvas/Audio fixed',
   },
 ];
 
-interface HubTool {
+interface TiledWindow {
   id: string;
-  key: string;
-  path: string;
-  x: number;
-  y: number;
+  isLeader?: boolean;
+  label: string;
+  profile: string;
 }
 
-const HUB_TOOLS: HubTool[] = [
-  {
-    id: 'chromium',
-    key: 'Chromium',
-    path: 'M 64 38 L 116 38 L 116 70 L 136 70',
-    x: 20,
-    y: 24,
-  },
-  {
-    id: 'mcp',
-    key: 'DevTools MCP',
-    path: 'M 236 38 L 184 38 L 184 70 L 164 70',
-    x: 212,
-    y: 24,
-  },
-  {
-    id: 'proxy',
-    key: 'Proxy Pool',
-    path: 'M 64 102 L 116 102 L 116 70 L 136 70',
-    x: 20,
-    y: 88,
-  },
-  {
-    id: 'vault',
-    key: 'AES Vault',
-    path: 'M 236 102 L 184 102 L 184 70 L 164 70',
-    x: 212,
-    y: 88,
-  },
+const TILED_WINDOWS: TiledWindow[] = [
+  { id: 'w1', isLeader: true, label: 'Win 1', profile: 'US-01' },
+  { id: 'w2', label: 'Win 2', profile: 'EU-02' },
+  { id: 'w3', label: 'Win 3', profile: 'JP-03' },
+  { id: 'w4', label: 'Win 4', profile: 'UK-04' },
 ];
 
-interface ScrubberPoint {
-  badgeKey: string;
-  risk: number;
-  stepKey: string;
-  x: number;
-  y: number;
-}
+type GateState = 'approved' | 'denied' | 'paused';
 
-const SCRUB_POINTS: ScrubberPoint[] = [
-  {
-    badgeKey: 'landing.bentoScrubStep1',
-    risk: 18,
-    stepKey: '1. Launch',
-    x: 32,
-    y: 98,
-  },
-  {
-    badgeKey: 'landing.bentoScrubStep2',
-    risk: 36,
-    stepKey: '2. Session',
-    x: 108,
-    y: 78,
-  },
-  {
-    badgeKey: 'landing.bentoScrubStep3',
-    risk: 62,
-    stepKey: '3. Form',
-    x: 184,
-    y: 56,
-  },
-  {
-    badgeKey: 'landing.bentoScrubStep4',
-    risk: 94,
-    stepKey: '4. Gate',
-    x: 262,
-    y: 26,
-  },
-];
+const selectedProfileId = ref('us');
+const syncPulseCount = ref(1);
+const syncAnimating = ref(false);
+const gateState = ref<GateState>('paused');
 
-const selectedProfileId = ref<string>('us');
-const activeHubIndex = ref(1);
-const scrubIndex = ref(3);
-const hubHoverPaused = ref(false);
-let hubCycleTimer: ReturnType<typeof setInterval> | undefined;
+let syncTimer: ReturnType<typeof setInterval> | undefined;
+let pulseResetTimer: ReturnType<typeof setTimeout> | undefined;
 
-const DEFAULT_HUB_TOOL: HubTool = {
-  id: 'cdp',
-  key: 'CDP Driver',
-  path: 'M 64 38 L 116 38 L 116 64 L 136 64',
-  x: 20,
-  y: 26,
-};
-
-const DEFAULT_SCRUB_POINT: ScrubberPoint = {
-  badgeKey: 'landing.bentoScrubStep4',
-  risk: 94,
-  stepKey: '4. Gate',
-  x: 262,
-  y: 26,
-};
-
-const activeHubTool = computed(
-  () => HUB_TOOLS[activeHubIndex.value] ?? HUB_TOOLS[0] ?? DEFAULT_HUB_TOOL,
-);
-const activeScrubPoint = computed(
+const activeProfile = computed(
   () =>
-    SCRUB_POINTS[scrubIndex.value] ?? SCRUB_POINTS[3] ?? DEFAULT_SCRUB_POINT,
+    PROFILE_SANDBOXES.find((item) => item.id === selectedProfileId.value) ??
+    DEFAULT_SANDBOX,
 );
 
-function startHubCycle() {
+function triggerWindowSync() {
+  syncPulseCount.value += 1;
+  syncAnimating.value = true;
+  if (pulseResetTimer) {
+    clearTimeout(pulseResetTimer);
+  }
+  pulseResetTimer = setTimeout(() => {
+    syncAnimating.value = false;
+  }, 550);
+}
+
+onMounted(() => {
   if (typeof window === 'undefined') {
     return;
   }
   const reducedMotion =
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reducedMotion) {
-    return;
+  if (!reducedMotion) {
+    syncTimer = setInterval(() => {
+      syncPulseCount.value = (syncPulseCount.value % 9) + 1;
+      syncAnimating.value = true;
+      if (pulseResetTimer) {
+        clearTimeout(pulseResetTimer);
+      }
+      pulseResetTimer = setTimeout(() => {
+        syncAnimating.value = false;
+      }, 500);
+    }, 2800);
   }
-  hubCycleTimer = setInterval(() => {
-    if (!hubHoverPaused.value) {
-      activeHubIndex.value = (activeHubIndex.value + 1) % HUB_TOOLS.length;
-    }
-  }, 2400);
-}
-
-onMounted(() => {
-  startHubCycle();
 });
 
 onBeforeUnmount(() => {
-  if (hubCycleTimer) {
-    clearInterval(hubCycleTimer);
-    hubCycleTimer = undefined;
+  if (syncTimer) {
+    clearInterval(syncTimer);
+    syncTimer = undefined;
+  }
+  if (pulseResetTimer) {
+    clearTimeout(pulseResetTimer);
+    pulseResetTimer = undefined;
   }
 });
-
-function handleScrubMove(event: PointerEvent) {
-  const target = event.currentTarget;
-  if (!(target instanceof SVGSVGElement)) {
-    return;
-  }
-  const rect = target.getBoundingClientRect();
-  if (rect.width <= 0) {
-    return;
-  }
-  const ratio = Math.min(
-    Math.max((event.clientX - rect.left) / rect.width, 0),
-    1,
-  );
-  const svgX = ratio * 300;
-  let closestIdx = 0;
-  let minDistance = Number.POSITIVE_INFINITY;
-  for (const [idx, point] of SCRUB_POINTS.entries()) {
-    const dist = Math.abs(point.x - svgX);
-    if (dist < minDistance) {
-      minDistance = dist;
-      closestIdx = idx;
-    }
-  }
-  scrubIndex.value = closestIdx;
-}
 </script>
 
 <template>
   <section
     id="features"
     data-section="features"
-    class="flex scroll-mt-20 flex-col gap-6"
+    class="w-full scroll-mt-20 border-y border-border/50 bg-muted/25 py-14 sm:py-20"
   >
-    <div class="flex flex-col gap-2">
-      <Badge variant="outline" class="w-fit">
-        {{ $t('landing.bentoBadge') }}
-      </Badge>
-      <h2
-        class="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
-      >
-        {{ $t('landing.bentoTitle') }}
-      </h2>
-    </div>
+    <div
+      class="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 sm:px-8 lg:px-10"
+    >
+      <div class="flex flex-col gap-2">
+        <Badge variant="outline" class="w-fit">
+          {{ $t('landing.bentoBadge') }}
+        </Badge>
+        <h2
+          class="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
+        >
+          {{ $t('landing.bentoTitle') }}
+        </h2>
+      </div>
 
-    <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
-      <!-- Card 1 (Wide): Isolated Profile Fleet & Multi-Window Sync -->
-      <ScrollReveal class="md:col-span-2">
-        <div class="landing-bento-frame">
-          <span
-            aria-hidden="true"
-            class="landing-bento-corner landing-bento-corner-tl"
-          ></span>
-          <span
-            aria-hidden="true"
-            class="landing-bento-corner landing-bento-corner-tr"
-          ></span>
-          <span
-            aria-hidden="true"
-            class="landing-bento-corner landing-bento-corner-bl"
-          ></span>
-          <span
-            aria-hidden="true"
-            class="landing-bento-corner landing-bento-corner-br"
-          ></span>
+      <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <!-- Card 1 (Wide): Custom Chromium Core Process Isolation -->
+        <ScrollReveal class="md:col-span-2">
+          <div class="landing-bento-frame">
+            <span
+              aria-hidden="true"
+              class="landing-bento-corner landing-bento-corner-tl"
+            ></span>
+            <span
+              aria-hidden="true"
+              class="landing-bento-corner landing-bento-corner-tr"
+            ></span>
+            <span
+              aria-hidden="true"
+              class="landing-bento-corner landing-bento-corner-bl"
+            ></span>
+            <span
+              aria-hidden="true"
+              class="landing-bento-corner landing-bento-corner-br"
+            ></span>
 
-          <SpotlightCard class="gap-4 py-5" glow-color="primary">
-            <CardHeader class="gap-2 pb-0">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5">
-                  <div
-                    class="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary"
-                  >
-                    <Cpu class="size-4" />
+            <SpotlightCard class="gap-4 py-5" glow-color="primary">
+              <CardHeader class="gap-2 pb-0">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5">
+                    <div
+                      class="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary"
+                    >
+                      <Cpu class="size-4" />
+                    </div>
+                    <CardTitle class="text-sm font-semibold sm:text-base">
+                      {{ $t('landing.bento1Title') }}
+                    </CardTitle>
                   </div>
-                  <CardTitle class="text-sm font-semibold sm:text-base">
-                    {{ $t('landing.bento1Title') }}
-                  </CardTitle>
+                  <Badge variant="outline" class="font-mono text-[11px]">
+                    {{ $t('landing.bentoOrbitTag') }}
+                  </Badge>
                 </div>
-                <Badge variant="outline" class="font-mono text-[11px]">
-                  {{ $t('landing.bentoOrbitTag') }}
-                </Badge>
-              </div>
-              <CardDescription class="text-xs leading-relaxed">
-                {{ $t('landing.bento1Desc') }}
-              </CardDescription>
-            </CardHeader>
+                <CardDescription class="text-xs leading-relaxed">
+                  {{ $t('landing.bento1Desc') }}
+                </CardDescription>
+              </CardHeader>
 
-            <CardContent class="pt-0">
-              <div class="rounded-lg border border-border/70 bg-muted/25 p-3">
-                <svg
-                  viewBox="0 0 640 164"
-                  class="h-auto w-full select-none"
-                  role="img"
-                  :aria-label="$t('landing.bento1Title')"
+              <CardContent class="pt-0">
+                <div
+                  class="grid grid-cols-1 items-stretch gap-4 rounded-lg border border-border/70 bg-muted/25 p-3.5 lg:grid-cols-12"
                 >
-                  <defs>
-                    <radialGradient id="opn-hub-glow" cx="50%" cy="50%" r="50%">
-                      <stop
-                        offset="0%"
-                        stop-color="currentColor"
-                        stop-opacity="0.16"
-                      />
-                      <stop
-                        offset="100%"
-                        stop-color="currentColor"
-                        stop-opacity="0"
-                      />
-                    </radialGradient>
-                  </defs>
-
-                  <circle
-                    cx="330"
-                    cy="82"
-                    r="66"
-                    fill="url(#opn-hub-glow)"
-                    class="text-primary"
-                  />
-
-                  <g
-                    v-for="node in PROFILE_NODES"
-                    :key="node.id"
-                    class="cursor-pointer"
-                    @mouseenter="selectedProfileId = node.id"
-                    @click="selectedProfileId = node.id"
-                  >
-                    <path
-                      :d="node.path"
-                      fill="none"
-                      stroke="currentColor"
-                      :stroke-width="selectedProfileId === node.id ? 1.8 : 1.1"
-                      class="landing-orbit-dash transition-colors"
-                      :class="[
-                        selectedProfileId === node.id
-                          ? 'text-primary'
-                          : 'text-border',
-                      ]"
-                    />
-                    <rect
-                      x="18"
-                      :y="node.y - 16"
-                      width="124"
-                      height="32"
-                      rx="8"
-                      fill="hsl(var(--card))"
-                      stroke="currentColor"
-                      :stroke-width="selectedProfileId === node.id ? 1.5 : 1"
-                      :class="
-                        selectedProfileId === node.id
-                          ? 'text-primary'
-                          : 'text-border'
+                  <!-- Profile Selector Stack -->
+                  <div class="flex flex-col justify-center gap-2 lg:col-span-4">
+                    <button
+                      v-for="profile in PROFILE_SANDBOXES"
+                      :key="profile.id"
+                      type="button"
+                      :data-active="
+                        activeProfile.id === profile.id || undefined
                       "
-                    />
-                    <circle
-                      cx="33"
-                      :cy="node.y"
-                      r="3.5"
-                      class="fill-emerald-500"
-                    />
-                    <circle
-                      v-if="selectedProfileId === node.id"
-                      cx="33"
-                      :cy="node.y"
-                      r="5"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.2"
-                      class="landing-orbit-pulse text-emerald-500"
-                    />
-                    <text
-                      x="45"
-                      :y="node.y + 4"
-                      fill="hsl(var(--foreground))"
-                      class="font-mono text-[10.5px] font-medium"
+                      class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border border-border/70 bg-card px-3 py-2.5 text-left transition-colors hover:border-foreground/30 data-active:border-primary data-active:bg-background"
+                      @click="selectedProfileId = profile.id"
+                      @mouseenter="selectedProfileId = profile.id"
                     >
-                      {{ node.label }}
-                    </text>
-                  </g>
+                      <div class="flex min-w-0 items-center gap-2.5">
+                        <span
+                          class="size-2 shrink-0 rounded-full"
+                          :class="
+                            profile.proxyHealthy
+                              ? 'bg-emerald-500'
+                              : 'bg-destructive'
+                          "
+                        ></span>
+                        <div class="flex min-w-0 flex-col">
+                          <span
+                            class="truncate font-mono text-xs font-medium text-foreground"
+                          >
+                            {{ profile.name }}
+                          </span>
+                          <span
+                            class="truncate font-mono text-[10px] text-muted-foreground"
+                          >
+                            {{ profile.osTag }}
+                          </span>
+                        </div>
+                      </div>
+                      <Badge
+                        :variant="
+                          profile.proxyHealthy ? 'secondary' : 'destructive'
+                        "
+                        class="shrink-0 font-mono text-[10px]"
+                      >
+                        {{ profile.proxyHealthy ? 'OK' : 'DROP' }}
+                      </Badge>
+                    </button>
+                  </div>
 
-                  <!-- Output lane to stacked window grid report -->
-                  <path
-                    d="M 372 82 L 462 82"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.4"
-                    class="landing-orbit-dash text-primary"
-                  />
+                  <!-- Animated Connector SVG -->
+                  <div
+                    aria-hidden="true"
+                    class="hidden items-center justify-center lg:col-span-2 lg:flex"
+                  >
+                    <svg viewBox="0 0 120 120" class="h-28 w-full">
+                      <path
+                        d="M 4 22 C 52 22 60 60 116 60"
+                        fill="none"
+                        stroke="currentColor"
+                        :stroke-width="activeProfile.id === 'us' ? 1.8 : 1"
+                        :class="[
+                          activeProfile.id === 'us'
+                            ? 'landing-orbit-dash text-primary'
+                            : 'text-border',
+                        ]"
+                      />
+                      <path
+                        d="M 4 60 L 116 60"
+                        fill="none"
+                        stroke="currentColor"
+                        :stroke-width="activeProfile.id === 'eu' ? 1.8 : 1"
+                        :class="[
+                          activeProfile.id === 'eu'
+                            ? 'landing-orbit-dash text-primary'
+                            : 'text-border',
+                        ]"
+                      />
+                      <path
+                        d="M 4 98 C 52 98 60 60 116 60"
+                        fill="none"
+                        stroke="currentColor"
+                        :stroke-width="activeProfile.id === 'qa' ? 1.8 : 1"
+                        :class="[
+                          activeProfile.id === 'qa'
+                            ? 'landing-orbit-dash text-destructive'
+                            : 'text-border',
+                        ]"
+                      />
+                    </svg>
+                  </div>
 
-                  <!-- Central Gateway Hub -->
-                  <g>
-                    <rect
-                      x="288"
-                      y="58"
-                      width="84"
-                      height="48"
-                      rx="10"
-                      fill="hsl(var(--background))"
-                      stroke="hsl(var(--border))"
-                      stroke-width="1.2"
-                    />
-                    <text
-                      x="330"
-                      y="79"
-                      text-anchor="middle"
-                      fill="hsl(var(--foreground))"
-                      class="font-mono text-[11px] font-semibold tracking-wide"
+                  <!-- Chromium Runtime Inspector Panel -->
+                  <div
+                    class="flex flex-col justify-between gap-3 rounded-lg border border-border bg-card p-3.5 lg:col-span-6"
+                  >
+                    <div
+                      class="flex items-center justify-between gap-2 border-b border-border/60 pb-2.5"
                     >
-                      OPN CORE
-                    </text>
-                    <text
-                      x="330"
-                      y="95"
-                      text-anchor="middle"
-                      fill="hsl(var(--muted-foreground))"
-                      class="font-mono text-[9px]"
-                    >
-                      ISOLATED
-                    </text>
-                  </g>
+                      <div class="flex items-center gap-2">
+                        <FolderLock class="size-3.5 text-primary" />
+                        <span
+                          class="font-mono text-xs font-semibold text-foreground"
+                        >
+                          {{ activeProfile.name }}
+                        </span>
+                      </div>
+                      <Badge
+                        :variant="
+                          activeProfile.proxyHealthy
+                            ? 'secondary'
+                            : 'destructive'
+                        "
+                        class="font-mono text-[10px]"
+                      >
+                        {{
+                          activeProfile.proxyHealthy
+                            ? $t('landing.bentoCorePass')
+                            : $t('landing.bentoCoreFail')
+                        }}
+                      </Badge>
+                    </div>
 
-                  <!-- Stacked Grid Report Sheet -->
-                  <g>
-                    <rect
-                      x="472"
-                      y="24"
-                      width="148"
-                      height="112"
-                      rx="9"
-                      fill="hsl(var(--muted))"
-                      stroke="hsl(var(--border))"
-                      stroke-width="1"
-                      transform="rotate(2.5 546 80)"
-                    />
-                    <rect
-                      x="462"
-                      y="28"
-                      width="148"
-                      height="112"
-                      rx="9"
-                      fill="hsl(var(--card))"
-                      stroke="hsl(var(--border))"
-                      stroke-width="1.2"
-                    />
-                    <text
-                      x="476"
-                      y="47"
-                      fill="hsl(var(--muted-foreground))"
-                      class="font-mono text-[9px] font-medium"
+                    <div class="flex flex-col gap-2 font-mono text-[11px]">
+                      <div class="flex items-center justify-between gap-3">
+                        <span class="shrink-0 text-muted-foreground">
+                          {{ $t('landing.bentoCoreFolderLabel') }}
+                        </span>
+                        <span class="truncate text-foreground">
+                          {{ activeProfile.folder }}
+                        </span>
+                      </div>
+
+                      <div class="flex items-center justify-between gap-3">
+                        <span class="shrink-0 text-muted-foreground">
+                          {{ $t('landing.bentoCoreSeedLabel') }}
+                        </span>
+                        <span class="truncate text-foreground">
+                          {{ activeProfile.seed }}
+                        </span>
+                      </div>
+
+                      <div class="flex items-center justify-between gap-3">
+                        <span class="shrink-0 text-muted-foreground">
+                          {{ $t('landing.bentoCoreCdpLabel') }}
+                        </span>
+                        <span
+                          class="truncate"
+                          :class="
+                            activeProfile.proxyHealthy
+                              ? 'text-foreground'
+                              : 'text-destructive'
+                          "
+                        >
+                          {{ activeProfile.cdp }}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </SpotlightCard>
+          </div>
+        </ScrollReveal>
+
+        <!-- Card 2: Multi-Window Sync 2x2 Interactive Grid -->
+        <ScrollReveal :delay-ms="80">
+          <div class="landing-bento-frame h-full">
+            <span
+              aria-hidden="true"
+              class="landing-bento-corner landing-bento-corner-tl"
+            ></span>
+            <span
+              aria-hidden="true"
+              class="landing-bento-corner landing-bento-corner-tr"
+            ></span>
+            <span
+              aria-hidden="true"
+              class="landing-bento-corner landing-bento-corner-bl"
+            ></span>
+            <span
+              aria-hidden="true"
+              class="landing-bento-corner landing-bento-corner-br"
+            ></span>
+
+            <SpotlightCard class="h-full gap-4 py-5" glow-color="emerald">
+              <CardHeader class="gap-2 pb-0">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5">
+                    <div
+                      class="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary"
                     >
-                      GRID 3x3 · LOCAL
-                    </text>
-                    <rect
-                      x="476"
-                      y="56"
-                      width="36"
-                      height="24"
-                      rx="4"
-                      fill="hsl(var(--primary) / 14%)"
-                      stroke="hsl(var(--primary) / 45%)"
-                    />
-                    <rect
-                      x="518"
-                      y="56"
-                      width="36"
-                      height="24"
-                      rx="4"
-                      fill="hsl(var(--muted))"
-                      stroke="hsl(var(--border))"
-                    />
-                    <rect
-                      x="560"
-                      y="56"
-                      width="36"
-                      height="24"
-                      rx="4"
-                      fill="hsl(var(--muted))"
-                      stroke="hsl(var(--border))"
-                    />
-                    <rect
-                      x="476"
-                      y="86"
-                      width="120"
-                      height="8"
-                      rx="3"
-                      fill="hsl(var(--muted))"
-                    />
-                    <rect
-                      x="476"
-                      y="102"
-                      width="88"
-                      height="8"
-                      rx="3"
-                      fill="hsl(var(--primary) / 28%)"
-                    />
-                    <text
-                      x="476"
-                      y="126"
-                      fill="hsl(var(--foreground))"
-                      class="font-mono text-[9.5px] font-medium"
-                    >
-                      {{
-                        PROFILE_NODES.find((p) => p.id === selectedProfileId)
-                          ?.label
+                      <Layers class="size-4" />
+                    </div>
+                    <CardTitle class="text-sm font-semibold">
+                      {{ $t('landing.bento2Title') }}
+                    </CardTitle>
+                  </div>
+                  <Badge variant="secondary" class="font-mono text-[10px]">
+                    {{ $t('landing.bentoSyncBadge') }}
+                  </Badge>
+                </div>
+                <CardDescription class="text-xs leading-relaxed">
+                  {{ $t('landing.bento2Desc') }}
+                </CardDescription>
+              </CardHeader>
+
+              <CardContent class="mt-auto pt-0">
+                <div
+                  class="flex flex-col gap-2.5 rounded-lg border border-border/70 bg-muted/25 p-3"
+                >
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-mono text-[10px] text-muted-foreground">
+                      {{ $t('landing.bentoSyncActiveStatus') }} · #{{
+                        syncPulseCount
                       }}
-                    </text>
-                  </g>
-                </svg>
-              </div>
-            </CardContent>
-          </SpotlightCard>
-        </div>
-      </ScrollReveal>
-
-      <!-- Card 2: Multi-Window & Local MCP Hub -->
-      <ScrollReveal :delay-ms="80">
-        <div class="landing-bento-frame h-full">
-          <span
-            aria-hidden="true"
-            class="landing-bento-corner landing-bento-corner-tl"
-          ></span>
-          <span
-            aria-hidden="true"
-            class="landing-bento-corner landing-bento-corner-tr"
-          ></span>
-          <span
-            aria-hidden="true"
-            class="landing-bento-corner landing-bento-corner-bl"
-          ></span>
-          <span
-            aria-hidden="true"
-            class="landing-bento-corner landing-bento-corner-br"
-          ></span>
-
-          <SpotlightCard class="h-full gap-4 py-5" glow-color="emerald">
-            <CardHeader class="gap-2 pb-0">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5">
-                  <div
-                    class="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary"
-                  >
-                    <Layers class="size-4" />
+                    </span>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      class="h-6 px-2 font-mono text-[10px]"
+                      @click="triggerWindowSync"
+                    >
+                      <MousePointerClick class="size-3" />
+                      <span>{{ $t('landing.bentoSyncActionLabel') }}</span>
+                    </Button>
                   </div>
-                  <CardTitle class="text-sm font-semibold">
-                    {{ $t('landing.bento2Title') }}
-                  </CardTitle>
-                </div>
-                <Badge variant="secondary" class="font-mono text-[10px]">
-                  {{ $t('landing.bentoHubSyncPrefix') }} ·
-                  {{ activeHubTool.key }}
-                </Badge>
-              </div>
-              <CardDescription class="text-xs leading-relaxed">
-                {{ $t('landing.bento2Desc') }}
-              </CardDescription>
-            </CardHeader>
 
-            <CardContent class="mt-auto pt-0">
-              <div
-                class="rounded-lg border border-border/70 bg-muted/25 p-3"
-                @mouseenter="hubHoverPaused = true"
-                @mouseleave="hubHoverPaused = false"
-              >
-                <svg
-                  viewBox="0 0 300 132"
-                  class="h-auto w-full select-none"
-                  role="img"
-                  :aria-label="$t('landing.bento2Title')"
-                >
-                  <g v-for="(tool, idx) in HUB_TOOLS" :key="tool.id">
-                    <path
-                      :d="tool.path"
-                      fill="none"
-                      stroke="currentColor"
-                      :stroke-width="activeHubIndex === idx ? 1.8 : 1"
-                      :class="
-                        activeHubIndex === idx ? 'text-primary' : 'text-border'
-                      "
-                    />
-                    <circle
-                      v-if="activeHubIndex === idx"
-                      r="3"
-                      class="fill-primary"
-                    >
-                      <animateMotion
-                        dur="1.15s"
-                        repeatCount="indefinite"
-                        :path="tool.path"
-                      />
-                    </circle>
-                  </g>
-
-                  <!-- Central OPN Hub -->
-                  <rect
-                    x="136"
-                    y="54"
-                    width="28"
-                    height="28"
-                    rx="7"
-                    fill="hsl(var(--background))"
-                    stroke="hsl(var(--primary))"
-                    stroke-width="1.3"
-                  />
-                  <text
-                    x="150"
-                    y="72"
-                    text-anchor="middle"
-                    fill="hsl(var(--foreground))"
-                    class="font-mono text-[10px] font-bold"
-                  >
-                    OPN
-                  </text>
-
-                  <!-- Tool Nodes -->
-                  <g
-                    v-for="(tool, idx) in HUB_TOOLS"
-                    :key="`box-${tool.id}`"
-                    class="cursor-pointer"
-                    @click="activeHubIndex = idx"
-                    @mouseenter="activeHubIndex = idx"
-                  >
-                    <rect
-                      :x="tool.x"
-                      :y="tool.y"
-                      width="68"
-                      height="26"
-                      rx="6"
-                      fill="hsl(var(--card))"
-                      stroke="currentColor"
-                      :stroke-width="activeHubIndex === idx ? 1.5 : 1"
-                      :class="
-                        activeHubIndex === idx ? 'text-primary' : 'text-border'
-                      "
-                    />
-                    <text
-                      :x="tool.x + 34"
-                      :y="tool.y + 16.5"
-                      text-anchor="middle"
-                      fill="hsl(var(--foreground))"
-                      class="font-mono text-[9.5px] font-medium"
-                    >
-                      {{ tool.key }}
-                    </text>
-                  </g>
-                </svg>
-              </div>
-            </CardContent>
-          </SpotlightCard>
-        </div>
-      </ScrollReveal>
-
-      <!-- Card 3: Approval Gates & Scrubbable Risk Checkpoints -->
-      <ScrollReveal :delay-ms="140">
-        <div class="landing-bento-frame h-full">
-          <span
-            aria-hidden="true"
-            class="landing-bento-corner landing-bento-corner-tl"
-          ></span>
-          <span
-            aria-hidden="true"
-            class="landing-bento-corner landing-bento-corner-tr"
-          ></span>
-          <span
-            aria-hidden="true"
-            class="landing-bento-corner landing-bento-corner-bl"
-          ></span>
-          <span
-            aria-hidden="true"
-            class="landing-bento-corner landing-bento-corner-br"
-          ></span>
-
-          <SpotlightCard class="h-full gap-4 py-5" glow-color="amber">
-            <CardHeader class="gap-2 pb-0">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5">
+                  <!-- 2x2 Tiled Browser Grid (0 gap desktop style) -->
                   <div
-                    class="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary"
+                    class="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-border bg-border"
                   >
-                    <ShieldCheck class="size-4" />
+                    <div
+                      v-for="win in TILED_WINDOWS"
+                      :key="win.id"
+                      class="flex flex-col gap-2 bg-card p-2.5 transition-colors"
+                      :class="syncAnimating && 'bg-primary/5'"
+                    >
+                      <div
+                        class="flex items-center justify-between gap-1 font-mono text-[10px]"
+                      >
+                        <span class="font-medium text-foreground">
+                          {{ win.profile }}
+                        </span>
+                        <Badge
+                          :variant="win.isLeader ? 'default' : 'outline'"
+                          class="h-4 px-1.5 text-[9px]"
+                        >
+                          {{
+                            win.isLeader
+                              ? $t('landing.bentoSyncLeaderTag')
+                              : win.label
+                          }}
+                        </Badge>
+                      </div>
+
+                      <div
+                        class="flex items-center justify-between rounded border border-border/70 bg-muted/40 px-2 py-1 font-mono text-[10px]"
+                      >
+                        <span class="truncate text-muted-foreground">
+                          click #{{ syncPulseCount }}
+                        </span>
+                        <span
+                          class="size-2 shrink-0 rounded-full transition-transform duration-300"
+                          :class="
+                            syncAnimating
+                              ? 'scale-125 bg-emerald-500'
+                              : 'bg-primary/60'
+                          "
+                        ></span>
+                      </div>
+                    </div>
                   </div>
-                  <CardTitle class="text-sm font-semibold">
-                    {{ $t('landing.bento3Title') }}
-                  </CardTitle>
                 </div>
-                <Badge variant="outline" class="font-mono text-[10px]">
-                  {{ $t(activeScrubPoint.badgeKey) }}
-                </Badge>
-              </div>
-              <CardDescription class="text-xs leading-relaxed">
-                {{ $t('landing.bento3Desc') }}
-              </CardDescription>
-            </CardHeader>
+              </CardContent>
+            </SpotlightCard>
+          </div>
+        </ScrollReveal>
 
-            <CardContent class="mt-auto pt-0">
-              <div class="rounded-lg border border-border/70 bg-muted/25 p-3">
-                <svg
-                  viewBox="0 0 300 132"
-                  class="h-auto w-full cursor-crosshair select-none"
-                  role="img"
-                  :aria-label="$t('landing.bento3Title')"
-                  @pointermove="handleScrubMove"
-                  @pointerleave="scrubIndex = 3"
+        <!-- Card 3: Approval Gates Interactive Checkpoint -->
+        <ScrollReveal :delay-ms="140">
+          <div class="landing-bento-frame h-full">
+            <span
+              aria-hidden="true"
+              class="landing-bento-corner landing-bento-corner-tl"
+            ></span>
+            <span
+              aria-hidden="true"
+              class="landing-bento-corner landing-bento-corner-tr"
+            ></span>
+            <span
+              aria-hidden="true"
+              class="landing-bento-corner landing-bento-corner-bl"
+            ></span>
+            <span
+              aria-hidden="true"
+              class="landing-bento-corner landing-bento-corner-br"
+            ></span>
+
+            <SpotlightCard class="h-full gap-4 py-5" glow-color="amber">
+              <CardHeader class="gap-2 pb-0">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5">
+                    <div
+                      class="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary"
+                    >
+                      <ShieldCheck class="size-4" />
+                    </div>
+                    <CardTitle class="text-sm font-semibold">
+                      {{ $t('landing.bento3Title') }}
+                    </CardTitle>
+                  </div>
+                  <Badge variant="outline" class="font-mono text-[10px]">
+                    {{ $t('landing.bentoGateBadge') }}
+                  </Badge>
+                </div>
+                <CardDescription class="text-xs leading-relaxed">
+                  {{ $t('landing.bento3Desc') }}
+                </CardDescription>
+              </CardHeader>
+
+              <CardContent class="mt-auto pt-0">
+                <div
+                  class="flex flex-col gap-2 rounded-lg border border-border/70 bg-muted/25 p-3 font-mono text-[11px]"
                 >
-                  <defs>
-                    <linearGradient
-                      id="opn-gate-area"
-                      x1="0"
-                      y1="0"
-                      x2="0"
-                      y2="1"
+                  <div
+                    class="flex items-center justify-between rounded-md border border-border/60 bg-card px-2.5 py-1.5"
+                  >
+                    <span class="truncate text-muted-foreground">
+                      1. {{ $t('landing.bentoGateStep1') }}
+                    </span>
+                    <Badge variant="secondary" class="text-[9px]">
+                      {{ $t('landing.bentoGateAuto') }}
+                    </Badge>
+                  </div>
+
+                  <div
+                    class="flex items-center justify-between rounded-md border border-border/60 bg-card px-2.5 py-1.5"
+                  >
+                    <span class="truncate text-muted-foreground">
+                      2. {{ $t('landing.bentoGateStep2') }}
+                    </span>
+                    <Badge variant="secondary" class="text-[9px]">
+                      {{ $t('landing.bentoGateAuto') }}
+                    </Badge>
+                  </div>
+
+                  <!-- Interactive Human Gate Card -->
+                  <div
+                    class="flex flex-col gap-2 rounded-md border p-2.5 transition-colors"
+                    :class="[
+                      gateState === 'paused' && 'border-amber-500/50 bg-card',
+                      gateState === 'approved' &&
+                        'border-emerald-500/50 bg-card',
+                      gateState === 'denied' && 'border-destructive/50 bg-card',
+                    ]"
+                  >
+                    <div class="flex items-center justify-between gap-2">
+                      <span
+                        class="flex items-center gap-1.5 font-medium text-foreground"
+                      >
+                        <ShieldAlert
+                          v-if="gateState === 'paused'"
+                          class="size-3.5 text-amber-500"
+                        />
+                        <Check
+                          v-else-if="gateState === 'approved'"
+                          class="size-3.5 text-emerald-500"
+                        />
+                        <X v-else class="size-3.5 text-destructive" />
+                        <span class="truncate">
+                          3. {{ $t('landing.bentoGateStep3') }}
+                        </span>
+                      </span>
+                      <Badge
+                        :variant="
+                          gateState === 'paused'
+                            ? 'outline'
+                            : gateState === 'approved'
+                              ? 'secondary'
+                              : 'destructive'
+                        "
+                        class="shrink-0 text-[9px]"
+                      >
+                        {{
+                          gateState === 'paused'
+                            ? $t('landing.bentoGatePaused')
+                            : gateState === 'approved'
+                              ? $t('landing.bentoGateApproved')
+                              : $t('landing.bentoGateDenied')
+                        }}
+                      </Badge>
+                    </div>
+
+                    <div
+                      class="flex flex-wrap items-center justify-between gap-2"
                     >
-                      <stop
-                        offset="0%"
-                        stop-color="currentColor"
-                        stop-opacity="0.22"
-                      />
-                      <stop
-                        offset="100%"
-                        stop-color="currentColor"
-                        stop-opacity="0"
-                      />
-                    </linearGradient>
-                  </defs>
+                      <span class="font-sans text-[11px] text-muted-foreground">
+                        {{ $t('landing.bentoGatePrompt') }}
+                      </span>
 
-                  <!-- Gridlines -->
-                  <line
-                    v-for="y in [34, 68, 102]"
-                    :key="y"
-                    x1="16"
-                    :y1="y"
-                    x2="284"
-                    :y2="y"
-                    stroke="hsl(var(--border))"
-                    stroke-width="1"
-                  />
-
-                  <!-- Gate Threshold Divider -->
-                  <line
-                    x1="224"
-                    y1="14"
-                    x2="224"
-                    y2="110"
-                    stroke="hsl(var(--muted-foreground))"
-                    stroke-dasharray="3 3"
-                    stroke-width="1"
-                  />
-                  <text
-                    x="228"
-                    y="22"
-                    fill="hsl(var(--muted-foreground))"
-                    class="font-mono text-[8.5px]"
-                  >
-                    GATE
-                  </text>
-
-                  <!-- Curve & Area -->
-                  <path
-                    d="M 32 98 C 68 92, 82 82, 108 78 C 138 72, 158 64, 184 56 C 214 46, 238 34, 262 26 L 262 110 L 32 110 Z"
-                    fill="url(#opn-gate-area)"
-                    class="text-primary"
-                  />
-                  <path
-                    d="M 32 98 C 68 92, 82 82, 108 78 C 138 72, 158 64, 184 56 C 214 46, 238 34, 262 26"
-                    fill="none"
-                    stroke="hsl(var(--foreground))"
-                    stroke-width="1.8"
-                    stroke-linecap="round"
-                  />
-
-                  <!-- Interactive Vertical Crosshair & Active Node -->
-                  <line
-                    :x1="activeScrubPoint.x"
-                    y1="14"
-                    :x2="activeScrubPoint.x"
-                    y2="110"
-                    stroke="hsl(var(--primary))"
-                    stroke-width="1.1"
-                  />
-                  <circle
-                    :cx="activeScrubPoint.x"
-                    :cy="activeScrubPoint.y"
-                    r="4.5"
-                    fill="hsl(var(--background))"
-                    stroke="hsl(var(--foreground))"
-                    stroke-width="2"
-                  />
-
-                  <!-- Inverted Pill Readout -->
-                  <g
-                    :transform="`translate(${Math.min(activeScrubPoint.x - 28, 206)}, ${Math.max(activeScrubPoint.y - 24, 6)})`"
-                  >
-                    <rect
-                      width="76"
-                      height="17"
-                      rx="4"
-                      fill="hsl(var(--foreground))"
-                    />
-                    <text
-                      x="38"
-                      y="11.5"
-                      text-anchor="middle"
-                      fill="hsl(var(--background))"
-                      class="font-mono text-[8.5px] font-semibold"
-                    >
-                      {{ activeScrubPoint.stepKey }}
-                    </text>
-                  </g>
-
-                  <!-- Axis Step Labels -->
-                  <text
-                    v-for="pt in SCRUB_POINTS"
-                    :key="pt.stepKey"
-                    :x="pt.x"
-                    y="124"
-                    text-anchor="middle"
-                    :fill="
-                      activeScrubPoint.stepKey === pt.stepKey
-                        ? 'hsl(var(--foreground))'
-                        : 'hsl(var(--muted-foreground))'
-                    "
-                    class="font-mono text-[8.5px]"
-                  >
-                    {{ pt.stepKey }}
-                  </text>
-                </svg>
-              </div>
-            </CardContent>
-          </SpotlightCard>
-        </div>
-      </ScrollReveal>
+                      <div
+                        v-if="gateState === 'paused'"
+                        class="flex items-center gap-1.5"
+                      >
+                        <Button
+                          size="sm"
+                          class="h-6 px-2 text-[10px]"
+                          @click="gateState = 'approved'"
+                        >
+                          {{ $t('landing.bentoGateApproveBtn') }}
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          class="h-6 px-2 text-[10px]"
+                          @click="gateState = 'denied'"
+                        >
+                          {{ $t('landing.bentoGateDenyBtn') }}
+                        </Button>
+                      </div>
+                      <Button
+                        v-else
+                        size="sm"
+                        variant="ghost"
+                        class="h-6 px-2 text-[10px]"
+                        @click="gateState = 'paused'"
+                      >
+                        <RotateCcw class="size-3" />
+                        <span>{{ $t('landing.bentoGateResetBtn') }}</span>
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </SpotlightCard>
+          </div>
+        </ScrollReveal>
+      </div>
     </div>
   </section>
 </template>
