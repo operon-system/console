@@ -76,6 +76,15 @@ const browserActionDefinitions: ActionDefinition<
   {
     disabled: ({ mutating }) => mutating,
     group: 'session',
+    icon: ShieldCheck,
+    id: 'live-check',
+    label: () => $t('browsers.action_live_check'),
+    onSelect: ({ executor, targets }) => executor.requestLiveCheck(targets),
+    surfaces: ['bulk', 'context-menu'],
+  },
+  {
+    disabled: ({ mutating }) => mutating,
+    group: 'session',
     hidden: ({ targets }) => !targets[0]?.isRunning,
     icon: LocateFixed,
     id: 'focus-window',

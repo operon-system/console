@@ -736,6 +736,7 @@ describe('browsers view with shared DataTable', () => {
         .map((i) => i.id),
     ).toEqual([
       'toggle-run',
+      'live-check',
       'edit',
       'cookies',
       'duplicate',
@@ -753,6 +754,7 @@ describe('browsers view with shared DataTable', () => {
     ).flatMap((g) => g.items.filter((i) => !i.hidden));
     expect(singleBulk.map((i) => i.id)).toEqual([
       'launch',
+      'live-check',
       'edit',
       'cookies',
       'bulk-edit',
@@ -772,6 +774,7 @@ describe('browsers view with shared DataTable', () => {
     expect(multiBulk.map((i) => i.id)).toEqual([
       'launch',
       'stop',
+      'live-check',
       'batch-navigate',
       'tile-selected',
       'minimize-windows',
@@ -1341,7 +1344,8 @@ describe('browsers view with shared DataTable', () => {
     ).toEqual({ enabled: true, gt: 20 });
 
     const toggleCols = createBrowserToggleColumns();
-    expect(toggleCols.length).toBe(34);
+    expect(toggleCols.length).toBe(35);
+    expect(toggleCols.map((c) => c.field)).toContain('sessionChecks');
     expect(toggleCols.map((c) => c.field)).toContain('seed');
     expect(toggleCols.map((c) => c.field)).toContain('startupUrls');
     expect(DEFAULT_BROWSER_COLUMN_VISIBILITY.seed).toBe(false);

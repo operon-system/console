@@ -96,7 +96,53 @@ export type {
   ListWorkspaceBrowserActivityQuery,
 };
 
-export type BrowserProfileRecord = BrowserResponse;
+export interface BrowserSessionCheckRecord {
+  accountHint?: null | string;
+  browserId: string;
+  checkedAt: string;
+  checkpointId?: null | string;
+  detail?: null | string;
+  domain: string;
+  platformCode: string;
+  status: string;
+  statusCode: number;
+}
+
+export interface BrowserSessionRow extends BrowserSessionCheckRecord {
+  browserName: string;
+  proxy?: null | string;
+  workspaceId: string;
+}
+
+export interface LiveCheckPreset {
+  checkUrl: string;
+  domain: string;
+  id: string;
+  label: string;
+  requiredCookies: string[];
+  shortLabel: string;
+}
+
+export interface LiveCheckRequest {
+  domains?: string[];
+  mode?: 'auto' | 'selected';
+  offlineOnly?: boolean;
+}
+
+export interface BatchLiveCheckRequest extends LiveCheckRequest {
+  concurrency?: number;
+  ids: string[];
+}
+
+export interface ProfileLiveCheckResult {
+  browserId: string;
+  browserName: string;
+  checks: BrowserSessionCheckRecord[];
+}
+
+export type BrowserProfileRecord = BrowserResponse & {
+  sessionChecks?: BrowserSessionCheckRecord[];
+};
 export type PortableCookieRecord = PortableCookie;
 export type ExportBundleResult = ExportBundleResponse;
 export type ImportBundleInput = ImportBundleRequest;

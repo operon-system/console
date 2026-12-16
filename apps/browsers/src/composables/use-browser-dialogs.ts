@@ -57,6 +57,8 @@ export function useBrowserDialogs(options: { onWorkspaceReset?: () => void }) {
   const stealthRerunning = ref(false);
   const snapshotOpen = ref(false);
   const snapshotTargets = ref<BrowserProfileRecord[]>([]);
+  const liveCheckOpen = ref(false);
+  const liveCheckTargets = ref<BrowserProfileRecord[]>([]);
   const launchFailureBanner = ref<DriverFailureBannerPayload | null>(null);
 
   let clearSelectionFn: (() => void) | null = null;
@@ -72,6 +74,7 @@ export function useBrowserDialogs(options: { onWorkspaceReset?: () => void }) {
     formSheet: false,
     imp: false,
     impZip: false,
+    liveCheck: false,
     settings: false,
     snapshot: false,
     stealth: false,
@@ -88,6 +91,7 @@ export function useBrowserDialogs(options: { onWorkspaceReset?: () => void }) {
     formSheet: profileSheetOpen,
     imp: importOpen,
     impZip: importZipOpen,
+    liveCheck: liveCheckOpen,
     settings: settingsOpen,
     snapshot: snapshotOpen,
     stealth: stealthOpen,
@@ -250,6 +254,10 @@ export function useBrowserDialogs(options: { onWorkspaceReset?: () => void }) {
       batchNavTargets.value = [];
       batchNavOpen.value = true;
     },
+    onLiveCheck: (targets) => {
+      liveCheckTargets.value = [...targets];
+      liveCheckOpen.value = true;
+    },
     onSnapshot: (targets) => {
       snapshotTargets.value = [...targets];
       snapshotOpen.value = true;
@@ -283,6 +291,8 @@ export function useBrowserDialogs(options: { onWorkspaceReset?: () => void }) {
     importOpen,
     importZipOpen,
     launchFailureBanner,
+    liveCheckOpen,
+    liveCheckTargets,
     mountedDialogs,
     openCliModal,
     openCookiesModal,
