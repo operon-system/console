@@ -7,10 +7,6 @@ import {
   Badge,
   Button,
   CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-  Separator,
   Tabs,
   TabsContent,
   TabsList,
@@ -43,7 +39,9 @@ const activeTab = ref<InstallPlatform>(
 );
 const activeCommand = computed(() => props.commands[activeTab.value]);
 const typedCommand = ref(activeCommand.value);
+const copiedSubCmd = ref<null | string>(null);
 let typingTimer: ReturnType<typeof setInterval> | undefined;
+let subCmdTimer: ReturnType<typeof setTimeout> | undefined;
 
 const platformTabs = computed(() => {
   const unixLabel =
@@ -101,6 +99,9 @@ watch(activeCommand, (nextCommand) => {
 
 onBeforeUnmount(() => {
   clearTypingTimer();
+  if (subCmdTimer) {
+    clearTimeout(subCmdTimer);
+  }
 });
 
 const copyButtonLabel = computed(() => {
@@ -114,45 +115,60 @@ const copyButtonLabel = computed(() => {
 });
 
 const quickCommands = computed(() => [
-  { cmd: '$ opn web', comment: $t('landing.termLine1') },
-  { cmd: '$ opn desk', comment: $t('landing.termLine2') },
-  { cmd: '$ opn mcp', comment: $t('landing.termLine3') },
-  { cmd: '$ opn browser launch work', comment: $t('landing.termLine4') },
+  { cmd: 'opn web', comment: $t('landing.termLine1') },
+  { cmd: 'opn desk', comment: $t('landing.termLine2') },
+  { cmd: 'opn mcp', comment: $t('landing.termLine3') },
+  { cmd: 'opn browser launch work', comment: $t('landing.termLine4') },
 ]);
+
+function copyQuickCommand(cmd: string) {
+  emit('copy', cmd);
+  copiedSubCmd.value = cmd;
+  if (subCmdTimer) {
+    clearTimeout(subCmdTimer);
+  }
+  subCmdTimer = setTimeout(() => {
+    copiedSubCmd.value = null;
+  }, 1600);
+}
 </script>
 
 <template>
   <SpotlightCard
     id="quickstart-cli"
-    class="landing-terminal-frame scroll-mt-24"
+    class="landing-terminal-frame scroll-mt-24 gap-0 bg-card/85 py-0 text-left backdrop-blur-md"
     glow-color="blue"
     outer-glow
   >
-    <CardHeader class="flex flex-row items-center justify-between gap-2 pb-3">
-      <CardTitle class="flex items-center gap-2 text-xs font-medium">
-        <Terminal class="size-4 text-primary" />
-        <span>{{ $t('landing.terminalTitle') }}</span>
-      </CardTitle>
-      <Badge variant="secondary">{{ $t('landing.terminalCallout') }}</Badge>
-    </CardHeader>
+    <CardContent class="flex flex-col gap-3 p-3.5 sm:p-4">
+      <Tabs v-model="activeTab" class="flex flex-col gap-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <TabsList class="grid h-8 grid-cols-2 p-0.5">
+              <TabsTrigger
+                v-for="tab in platformTabs"
+                :key="tab.key"
+                :value="tab.key"
+                class="h-7 px-3 text-xs"
+              >
+                {{ tab.label }}
+              </TabsTrigger>
+            </TabsList>
 
-    <CardContent class="flex flex-col gap-4">
-      <Tabs v-model="activeTab" class="flex flex-col gap-3">
-        <div class="flex items-center justify-between gap-2">
-          <TabsList class="grid w-full max-w-[230px] grid-cols-2">
-            <TabsTrigger
-              v-for="tab in platformTabs"
-              :key="tab.key"
-              :value="tab.key"
+            <Badge
+              variant="outline"
+              class="hidden gap-1.5 text-[11px] font-normal text-muted-foreground sm:inline-flex"
             >
-              {{ tab.label }}
-            </TabsTrigger>
-          </TabsList>
+              <Terminal class="size-3 text-primary" />
+              <span>{{ $t('landing.terminalCallout') }}</span>
+            </Badge>
+          </div>
 
           <Button
             size="sm"
             variant="secondary"
             :aria-label="$t('landing.copyAria')"
+            class="h-8 text-xs"
             @click="emit('copy', activeCommand)"
           >
             <Check
@@ -172,11 +188,12 @@ const quickCommands = computed(() => [
           v-for="tab in platformTabs"
           :key="tab.key"
           :value="tab.key"
+          class="mt-0"
         >
           <button
             type="button"
             :aria-label="$t('landing.copyAria')"
-            class="flex w-full cursor-pointer items-center gap-2 overflow-x-auto rounded-lg bg-muted/60 px-3.5 py-3 text-left font-mono text-xs text-foreground transition-colors hover:bg-muted/80"
+            class="flex w-full cursor-pointer items-center gap-2 overflow-x-auto rounded-lg border border-border/70 bg-muted/60 px-3.5 py-2.5 text-left font-mono text-xs text-foreground transition-colors hover:border-primary/40 hover:bg-muted/80"
             @click="emit('copy', props.commands[tab.key])"
           >
             <span class="shrink-0 text-primary">{{ tab.prompt }}</span>
@@ -187,27 +204,34 @@ const quickCommands = computed(() => [
         </TabsContent>
       </Tabs>
 
-      <Separator />
-
-      <div class="flex flex-col gap-1 font-mono text-xs">
-        <div
+      <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-4">
+        <button
           v-for="(item, idx) in quickCommands"
           :key="item.cmd"
-          class="landing-interactive-row landing-terminal-line flex flex-wrap items-baseline justify-between gap-2 px-2 py-1.5"
-          :style="{ animationDelay: `${260 + idx * 110}ms` }"
+          type="button"
+          :title="item.comment"
+          :style="{ animationDelay: `${220 + idx * 80}ms` }"
+          class="landing-interactive-row landing-terminal-line group flex flex-col gap-0.5 rounded-lg border border-border/50 bg-background/50 px-2.5 py-2 text-left transition-colors hover:border-primary/40 hover:bg-muted/50"
+          @click="copyQuickCommand(item.cmd)"
         >
-          <span class="text-foreground">{{ item.cmd }}</span>
-          <span class="text-[11px] text-muted-foreground">
-            # {{ item.comment }}
+          <div
+            class="flex items-center justify-between gap-1.5 font-mono text-[11px]"
+          >
+            <span class="truncate text-foreground">$ {{ item.cmd }}</span>
+            <Check
+              v-if="copiedSubCmd === item.cmd"
+              class="size-3 shrink-0 text-primary"
+            />
+            <Copy
+              v-else
+              class="size-3 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
+            />
+          </div>
+          <span class="truncate text-[11px] text-muted-foreground">
+            {{ item.comment }}
           </span>
-        </div>
+        </button>
       </div>
     </CardContent>
-
-    <CardFooter class="pt-0">
-      <p class="text-xs text-muted-foreground">
-        {{ $t('landing.termFootnote') }}
-      </p>
-    </CardFooter>
   </SpotlightCard>
 </template>

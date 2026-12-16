@@ -180,31 +180,23 @@ async function handleLocaleChange(value: unknown) {
     />
 
     <main class="relative flex w-full flex-1 flex-col">
-      <div
-        class="relative w-full overflow-x-clip border-b border-border/50 bg-[radial-gradient(ellipse_75%_55%_at_50%_-5%,hsl(var(--primary)/0.12),transparent_70%)]"
+      <LandingHero
+        :copy-status="copyStatus"
+        :desktop-cta-label="desktopCtaLabel"
+        :hero-copy-label="heroCopyLabel"
+        @copy-install="copyInstallCommand()"
+        @open-local-console="consoleDialogOpen = true"
+        @open-releases="openExternalLink('releases')"
       >
-        <LandingHero
-          :copy-status="copyStatus"
-          :desktop-cta-label="desktopCtaLabel"
-          :hero-copy-label="heroCopyLabel"
-          @copy-install="copyInstallCommand()"
-          @open-local-console="consoleDialogOpen = true"
-          @open-releases="openExternalLink('releases')"
-        />
-
-        <section
-          id="quickstart"
-          data-section="quickstart"
-          class="relative z-10 mx-auto w-full max-w-4xl scroll-mt-20 px-4 pb-12 sm:px-8 sm:pb-16 lg:px-10 lg:pb-20"
-        >
+        <div id="quickstart" class="w-full max-w-4xl scroll-mt-20">
           <QuickstartTerminal
             :client-os="clientOs"
             :commands="INSTALL_COMMANDS"
             :copy-status="copyStatus"
             @copy="copyInstallCommand"
           />
-        </section>
-      </div>
+        </div>
+      </LandingHero>
 
       <ConsolePreview v-model:active-tab="activePreviewTab" />
 
