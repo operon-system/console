@@ -1,6 +1,7 @@
 import type { KernelContext } from './types';
 
 import { KernelApiError } from './errors';
+import { registerGatewayTokenResolver } from './gateway-events';
 
 /**
  * Creates a mock Kernel Context for standalone micro-app development and testing.
@@ -33,6 +34,11 @@ export function createMockKernel(
     }
     return devTokenPromise;
   }
+
+  registerGatewayTokenResolver(async () => {
+    const token = await resolveDevToken();
+    return token ?? undefined;
+  });
 
   return {
     auth: {

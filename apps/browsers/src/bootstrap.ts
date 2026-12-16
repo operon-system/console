@@ -6,6 +6,7 @@ import { createMockKernel, KERNEL_INJECTION_KEY } from '@operon/kernel';
 import { initPreferences, preferences } from '@operon/preferences';
 import '@operon/styles';
 
+import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query';
 import { createPinia } from 'pinia';
 
 import { $t, setupStandaloneI18n } from './locales';
@@ -40,6 +41,7 @@ export async function bootstrap(namespace = 'operon-browsers-dev') {
   const mockKernel = createMockKernel();
   app.provide(KERNEL_INJECTION_KEY, mockKernel);
 
+  app.use(VueQueryPlugin, { queryClient: new QueryClient() });
   app.use(pinia);
   app.use(router);
   await router.isReady();
