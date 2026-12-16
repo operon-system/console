@@ -2,23 +2,6 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "local: <web> dev",
-      "type": "shell",
-      "command": "pnpm",
-      "args": ["-F", "@operon/workbench", "dev"],
-      "isBackground": true,
-      "group": {
-        "kind": "build",
-        "isDefault": true
-      },
-      "presentation": {
-        "reveal": "always",
-        "panel": "shared",
-        "clear": true
-      },
-      "problemMatcher": []
-    },
-    {
       "label": "dev: access-tokens",
       "type": "shell",
       "command": "pnpm",
@@ -128,6 +111,10 @@
       "command": "pnpm",
       "args": ["-F", "@operon/workbench", "dev"],
       "isBackground": true,
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
       "presentation": {
         "reveal": "always",
         "panel": "dedicated",

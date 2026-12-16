@@ -50,7 +50,6 @@
     "dev:workbench": "pnpm -F @operon/workbench run dev",
     "dev:system": "pnpm -F @operon/system run dev",
     "dev:tasks": "pnpm -F @operon/tasks run dev",
-    "dev:web": "pnpm -F @operon/workbench run dev",
     "dev:workspaces": "pnpm -F @operon/workspaces run dev",
     "dev:landing": "pnpm -F @operon/landing run dev",
     "format": "vsh lint --format",
