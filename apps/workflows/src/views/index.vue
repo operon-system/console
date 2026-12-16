@@ -18,7 +18,7 @@ import {
   Activity,
   Blocks,
   Layers,
-  Plus,
+  MessageSquare,
   RefreshCw,
   Sparkles,
 } from '@lucide/vue';
@@ -103,21 +103,9 @@ onMounted(() => {
 
       <template #header-right>
         <div class="flex items-center gap-2">
-          <Badge variant="outline">
-            {{
-              $t('workflows.workspaceBadge', {
-                id: store.activeWorkspaceId,
-              })
-            }}
-          </Badge>
-          <Button
-            v-if="activeTab !== 'builder'"
-            size="sm"
-            variant="default"
-            @click="activeTab = 'builder'"
-          >
-            <Plus class="mr-1 size-3.5" />
-            {{ $t('workflows.newWorkflowAction') }}
+          <Button size="sm" variant="outline" @click="store.openAgentChat()">
+            <MessageSquare class="mr-1.5 size-3.5" />
+            {{ $t('workflows.openChatAction') }}
           </Button>
           <Button
             :disabled="store.loading"

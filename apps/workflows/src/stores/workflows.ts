@@ -11,6 +11,8 @@ import type {
   RecordingSessionResponse,
   RunWorkflowRequest,
   RunWorkflowResponse,
+  SkillListResponse,
+  SkillSummary,
   StartRecordingRequest,
   StopRecordingRequest,
   UpsertActionBlockRequest,
@@ -52,6 +54,7 @@ export const useWorkflowsStore = defineStore('workflows:automation', () => {
   const runs = ref<AutomationRunDto[]>([]);
   const selectedRun = ref<AutomationRunDto | null>(null);
   const profiles = ref<WorkspaceBrowserItem[]>([]);
+  const skills = ref<SkillSummary[]>([]);
   const recording = ref<null | RecordingSessionResponse>(null);
   const loading = ref(false);
   const errorMessage = ref<null | string>(null);
@@ -72,6 +75,10 @@ export const useWorkflowsStore = defineStore('workflows:automation', () => {
     kernel?.events?.notify?.(type, message);
   }
 
+  function openAgentChat() {
+    kernel?.events?.navigate?.('/chat');
+  }
+
   async function request<T>(endpoint: string, init?: RequestInit): Promise<T> {
     if (!api) {
       throw new Error('Gateway client unavailable outside host shell');
@@ -85,23 +92,28 @@ export const useWorkflowsStore = defineStore('workflows:automation', () => {
     errorMessage.value = null;
     const ws = encodeURIComponent(activeWorkspaceId.value);
     try {
-      const [blocksRes, wfRes, runsRes, browsersRes] = await Promise.all([
-        request<ActionBlockListResponse>(
-          `/api/v1/automation/blocks?workspaceId=${ws}`,
-        ),
-        request<WorkflowListResponse>(
-          `/api/v1/automation/workflows?workspaceId=${ws}`,
-        ),
-        request<AutomationRunListResponse>(
-          `/api/v1/automation/runs?workspaceId=${ws}&limit=40`,
-        ),
-        request<BrowserResponse[]>(`/api/v1/browsers?workspaceId=${ws}`).catch(
-          () => [] as BrowserResponse[],
-        ),
-      ]);
+      const [blocksRes, wfRes, runsRes, browsersRes, skillsRes] =
+        await Promise.all([
+          request<ActionBlockListResponse>(
+            `/api/v1/automation/blocks?workspaceId=${ws}`,
+          ),
+          request<WorkflowListResponse>(
+            `/api/v1/automation/workflows?workspaceId=${ws}`,
+          ),
+          request<AutomationRunListResponse>(
+            `/api/v1/automation/runs?workspaceId=${ws}&limit=40`,
+          ),
+          request<BrowserResponse[]>(
+            `/api/v1/browsers?workspaceId=${ws}`,
+          ).catch(() => [] as BrowserResponse[]),
+          request<SkillListResponse>(`/api/v1/skills?workspaceId=${ws}`).catch(
+            () => ({ skills: [] }) as SkillListResponse,
+          ),
+        ]);
       blocks.value = blocksRes.blocks ?? [];
       workflows.value = wfRes.workflows ?? [];
       runs.value = runsRes.runs ?? [];
+      skills.value = skillsRes.skills ?? [];
       profiles.value = (Array.isArray(browsersRes) ? browsersRes : []).map(
         (b) => ({
           id: b.id,
@@ -337,6 +349,7 @@ export const useWorkflowsStore = defineStore('workflows:automation', () => {
     loadAll,
     loading,
     notify,
+    openAgentChat,
     pendingGateCount,
     pollRecording,
     profiles,
@@ -347,6 +360,7 @@ export const useWorkflowsStore = defineStore('workflows:automation', () => {
     saveActionBlock,
     saveWorkflow,
     selectedRun,
+    skills,
     startRecording,
     stopRecording,
     workflows,

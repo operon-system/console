@@ -5,6 +5,7 @@ import { setupOperonVxeTable } from '@operon/common-ui';
 import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import BuilderPanel from '../components/BuilderPanel.vue';
 import { useWorkflowsStore } from '../stores/workflows';
 import WorkflowsIndexView from '../views/index.vue';
 
@@ -93,6 +94,21 @@ describe('@operon/workflows store and UI', () => {
           },
         ];
       }
+      if (endpoint.startsWith('/api/v1/skills')) {
+        return {
+          skills: [
+            {
+              description: 'Collect and replay Facebook blocks',
+              enabled: true,
+              id: 'sk_1',
+              name: 'FB Harness Skill',
+              slug: 'fb-harness',
+              usageCount: 3,
+              version: 1,
+            },
+          ],
+        };
+      }
       return {};
     });
 
@@ -179,6 +195,45 @@ describe('@operon/workflows store and UI', () => {
     expect(host.textContent).toContain('workflows.tabBlocks');
     expect(host.textContent).toContain('workflows.tabBuilder');
     expect(host.textContent).toContain('workflows.tabRuns');
+    expect(host.textContent).not.toContain(
+      '00000000-0000-4000-8000-000000000001',
+    );
+    app.unmount();
+    host.remove();
+  });
+
+  it('renders MCP server config, sample prompts, and workspace skills in BuilderPanel', async () => {
+    mockFetch.mockResolvedValue({
+      skills: [
+        {
+          description: 'Collect FB blocks',
+          enabled: true,
+          id: 'sk_1',
+          name: 'FB Harness Skill',
+          slug: 'fb-harness',
+          usageCount: 1,
+          version: 1,
+        },
+      ],
+    });
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    const store = useWorkflowsStore();
+    await store.loadAll();
+
+    const host = document.createElement('div');
+    document.body.append(host);
+    const app = createApp({ render: () => h(BuilderPanel) });
+    setupOperonVxeTable(app);
+    app.config.globalProperties.$t = (key: string) => key;
+    app.use(pinia);
+    app.mount(host);
+    await nextTick();
+
+    expect(host.textContent).toContain('workflows.samplePromptsTitle');
+    expect(host.textContent).toContain('workflows.mcpTitle');
+    expect(host.textContent).toContain('workflow_block_draft');
+    expect(host.textContent).toContain('FB Harness Skill');
     app.unmount();
     host.remove();
   });
