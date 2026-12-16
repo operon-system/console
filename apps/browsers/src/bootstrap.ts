@@ -39,6 +39,7 @@ export async function bootstrap(namespace = 'operon-browsers-dev') {
 
   // Standalone dev mock kernel
   const mockKernel = createMockKernel();
+  await mockKernel.workspace.refresh?.();
   app.provide(KERNEL_INJECTION_KEY, mockKernel);
 
   app.use(VueQueryPlugin, { queryClient: new QueryClient() });

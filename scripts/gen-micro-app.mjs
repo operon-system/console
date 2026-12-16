@@ -327,6 +327,7 @@ export async function bootstrap(namespace = 'operon-${name}-dev') {
   });
 
   const mockKernel = createMockKernel();
+  await mockKernel.workspace.refresh?.();
   app.provide(KERNEL_INJECTION_KEY, mockKernel);
 
   app.use(pinia);
