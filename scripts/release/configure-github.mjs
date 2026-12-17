@@ -15,9 +15,6 @@ if (isMain(import.meta.url)) {
     );
     process.exit(0);
   }
-  const viewer = JSON.parse(
-    execFileSync('gh', ['api', 'user'], { encoding: 'utf8' }),
-  );
   await github('immutable-releases', { method: 'PUT' });
   await github('actions/permissions/workflow', {
     method: 'PUT',
@@ -29,18 +26,10 @@ if (isMain(import.meta.url)) {
   for (const environment of [
     'release-build',
     'release-stable',
-    'release-prerelease',
-    'release-management',
   ]) {
     await github(`environments/${environment}`, {
       method: 'PUT',
       body: {
-        ...(environment === 'release-stable'
-          ? {
-              reviewers: [{ type: 'User', id: viewer.id }],
-              prevent_self_review: false,
-            }
-          : {}),
         deployment_branch_policy: {
           protected_branches: false,
           custom_branch_policies: true,
