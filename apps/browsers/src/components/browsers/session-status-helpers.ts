@@ -54,14 +54,15 @@ export function sessionStatusTone(statusCode: number): {
     };
   }
   return {
-    badgeClass:
-      'border-destructive/35 bg-destructive/10 text-destructive',
+    badgeClass: 'border-destructive/35 bg-destructive/10 text-destructive',
     dotClass: 'bg-destructive',
     labelKey: 'browsers.session_status_error',
   };
 }
 
-export function formatSessionPillText(check: BrowserSessionCheckRecord): string {
+export function formatSessionPillText(
+  check: BrowserSessionCheckRecord,
+): string {
   const short = shortDomainLabel(check.domain);
   if (check.statusCode === 403 && check.platformCode.startsWith('FB_CP_')) {
     return `${short}:${check.platformCode.replace('FB_CP_', '')}`;

@@ -248,7 +248,11 @@ async function main() {
 
   const { name, nextPort } = scaffoldMicroApp({ headerPrinted, rawName, root });
   printStep('OK', 'created', `apps/${name} (port ${nextPort})`);
-  printStep('INFO', 'standalone', `pnpm dev:${name} (http://localhost:${nextPort})`);
+  printStep(
+    'INFO',
+    'standalone',
+    `pnpm dev:${name} (http://localhost:${nextPort})`,
+  );
   printStep(
     'INFO',
     'workbench',

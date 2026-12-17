@@ -4,6 +4,7 @@ import type { Component } from 'vue';
 import { computed } from 'vue';
 
 import { $t } from '@operon/locales';
+
 import { Skeleton, Spinner } from '@operon-core/shadcn-ui';
 
 import {

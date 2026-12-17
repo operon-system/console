@@ -448,6 +448,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/browsers/batch/live-check': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Run bounded-concurrency multi-domain live session checks across multiple profiles */
+    post: operations['batch_live_check_browsers'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/browsers/batch/navigate': {
     parameters: {
       query?: never;
@@ -641,6 +658,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/browsers/live-check/presets': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List built-in multi-domain live check presets */
+    get: operations['list_live_check_presets'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/browsers/presets': {
     parameters: {
       query?: never;
@@ -685,7 +719,8 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    get?: never;
+    /** List persisted multi-domain session check rows across profiles */
+    get: operations['list_browser_sessions'];
     put?: never;
     post?: never;
     /**
@@ -987,6 +1022,23 @@ export interface paths {
     put?: never;
     /** Run 100% offline CDP stealth and fingerprint consistency audit on a profile */
     post: operations['inspect_browser_stealth'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/browsers/{id}/live-check': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Run two-tier multi-domain live session check for a single profile */
+    post: operations['live_check_browser'];
     delete?: never;
     options?: never;
     head?: never;
@@ -2089,6 +2141,13 @@ export interface components {
       imported: number;
       items: components['schemas']['ProxyResponse'][];
     };
+    BatchLiveCheckRequest: {
+      concurrency?: number | null;
+      domains?: string[];
+      ids: string[];
+      mode?: string | null;
+      offlineOnly?: boolean | null;
+    };
     BatchNavigateBrowsersRequest: {
       action?: string | null;
       browserIds: string[];
@@ -2231,6 +2290,8 @@ export interface components {
       proxyId?: string | null;
       /** @description Optional per-profile Chromium driver version override (defaults to active driver) */
       runtimeVersion?: string | null;
+      /** @description Persisted multi-domain live session check results keyed by domain */
+      sessionChecks?: components['schemas']['BrowserSessionCheckRecord'][];
       /** @description Extra startup Chromium CLI flags */
       startupFlags: string[];
       /** @description Initial URLs opened on profile launch */
@@ -2264,6 +2325,35 @@ export interface components {
       targetId: string;
       /** Format: int32 */
       width?: number | null;
+    };
+    /** @description Normalized session check state persisted per `(browser_id, domain)`. */
+    BrowserSessionCheckRecord: {
+      accountHint?: string | null;
+      browserId: string;
+      checkedAt: string;
+      checkpointId?: string | null;
+      detail?: string | null;
+      domain: string;
+      platformCode: string;
+      status: string;
+      /** Format: int32 */
+      statusCode: number;
+    };
+    /** @description Flattened `(browser x domain)` row for the Sessions table view. */
+    BrowserSessionRow: {
+      accountHint?: string | null;
+      browserId: string;
+      browserName: string;
+      checkedAt: string;
+      checkpointId?: string | null;
+      detail?: string | null;
+      domain: string;
+      platformCode: string;
+      proxy?: string | null;
+      status: string;
+      /** Format: int32 */
+      statusCode: number;
+      workspaceId: string;
     };
     BrowserSyncOptionsDto: {
       mirrorKeyboard?: boolean;
@@ -3051,6 +3141,22 @@ export interface components {
         [key: string]: components['schemas']['DriverCapabilitySchema'];
       };
     };
+    LiveCheckPreset: {
+      checkUrl: string;
+      domain: string;
+      id: string;
+      label: string;
+      requiredCookies: string[];
+      shortLabel: string;
+    };
+    LiveCheckRequest: {
+      /** @description Domains or preset IDs or URLs to verify (e.g. ["facebook.com", "tiktok"]). */
+      domains?: string[];
+      /** @description "auto" inspects domains with existing cookies; "selected" checks requested domains (defaults to facebook.com if empty). */
+      mode?: string | null;
+      /** @description If true, only inspects local cookie DB without launching a headless session (returns 100 unverified or 404 no_session). */
+      offlineOnly?: boolean | null;
+    };
     /** @description Machine hardware and operating system identity */
     MachineInfo: {
       /** @description CPU hardware architecture */
@@ -3248,6 +3354,11 @@ export interface components {
       runId: string;
       startedAt: string;
       status: components['schemas']['ProcessStatus'];
+    };
+    ProfileLiveCheckResult: {
+      browserId: string;
+      browserName: string;
+      checks: components['schemas']['BrowserSessionCheckRecord'][];
     };
     PromptDraftRequest: {
       prompt: string;
@@ -5002,6 +5113,30 @@ export interface operations {
       };
     };
   };
+  batch_live_check_browsers: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['BatchLiveCheckRequest'];
+      };
+    };
+    responses: {
+      /** @description Batch live check results */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ProfileLiveCheckResult'][];
+        };
+      };
+    };
+  };
   batch_navigate_browsers: {
     parameters: {
       query?: never;
@@ -5320,6 +5455,26 @@ export interface operations {
       };
     };
   };
+  list_live_check_presets: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Built-in live check presets */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['LiveCheckPreset'][];
+        };
+      };
+    };
+  };
   list_browser_presets: {
     parameters: {
       query?: never;
@@ -5369,6 +5524,32 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['ApiErrorResponse'];
+        };
+      };
+    };
+  };
+  list_browser_sessions: {
+    parameters: {
+      query?: {
+        workspaceId?: string | null;
+        domain?: string | null;
+        statusCode?: number | null;
+        platformCode?: string | null;
+        search?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Flattened browser x domain session rows */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['BrowserSessionRow'][];
         };
       };
     };
@@ -6232,6 +6413,33 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['StealthAuditResponse'];
+        };
+      };
+    };
+  };
+  live_check_browser: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Browser profile ID */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LiveCheckRequest'];
+      };
+    };
+    responses: {
+      /** @description Profile session check results */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ProfileLiveCheckResult'];
         };
       };
     };

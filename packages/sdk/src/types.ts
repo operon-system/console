@@ -83,6 +83,12 @@ export type BatchCreateBrowsersRequest =
   components['schemas']['BatchCreateBrowsersRequest'];
 export type BatchCreateBrowsersResponse =
   components['schemas']['BatchCreateBrowsersResponse'];
+export type BatchLiveCheckRequest =
+  components['schemas']['BatchLiveCheckRequest'];
+export type LiveCheckPreset = components['schemas']['LiveCheckPreset'];
+export type LiveCheckRequest = components['schemas']['LiveCheckRequest'];
+export type ProfileLiveCheckResult =
+  components['schemas']['ProfileLiveCheckResult'];
 export type UpdateBrowserRequest =
   components['schemas']['UpdateBrowserRequest'];
 export type UpdateBrowserResponse =

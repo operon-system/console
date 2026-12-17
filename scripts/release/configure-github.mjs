@@ -23,10 +23,7 @@ if (isMain(import.meta.url)) {
       can_approve_pull_request_reviews: true,
     },
   });
-  for (const environment of [
-    'release-build',
-    'release-stable',
-  ]) {
+  for (const environment of ['release-build', 'release-stable']) {
     await github(`environments/${environment}`, {
       method: 'PUT',
       body: {

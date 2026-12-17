@@ -52,7 +52,10 @@ const platformFilter = ref('__all__');
 const filteredRows = computed<BrowserSessionGridRow[]>(() => {
   return sessionsStore.rows
     .filter((row) => {
-      if (domainFilter.value !== '__all__' && row.domain !== domainFilter.value) {
+      if (
+        domainFilter.value !== '__all__' &&
+        row.domain !== domainFilter.value
+      ) {
         return false;
       }
       if (
@@ -73,10 +76,10 @@ const filteredRows = computed<BrowserSessionGridRow[]>(() => {
 });
 
 const domainOptions = computed(() =>
-  [...new Set(sessionsStore.rows.map((r) => r.domain))].sort(),
+  [...new Set(sessionsStore.rows.map((r) => r.domain))].toSorted(),
 );
 const platformOptions = computed(() =>
-  [...new Set(sessionsStore.rows.map((r) => r.platformCode))].sort(),
+  [...new Set(sessionsStore.rows.map((r) => r.platformCode))].toSorted(),
 );
 
 function createSessionsGridOptions(ctx: {
@@ -311,11 +314,7 @@ function openProfileBrowser(browserId: string) {
                   <SelectItem value="__all__">
                     {{ $t('browsers.filter_all_platform_codes') }}
                   </SelectItem>
-                  <SelectItem
-                    v-for="p in platformOptions"
-                    :key="p"
-                    :value="p"
-                  >
+                  <SelectItem v-for="p in platformOptions" :key="p" :value="p">
                     {{ p }}
                   </SelectItem>
                 </SelectContent>
@@ -346,7 +345,7 @@ function openProfileBrowser(browserId: string) {
           <span
             :class="sessionStatusTone(row.statusCode).dotClass"
             class="size-1.5 rounded-full"
-          />
+          ></span>
           {{ row.statusCode }} ·
           {{ $t(sessionStatusTone(row.statusCode).labelKey) }}
         </Badge>

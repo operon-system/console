@@ -17,6 +17,7 @@ import type {
   BatchDeleteNotificationsRequest,
   BatchImportProxiesRequest,
   BatchImportProxiesResponse,
+  BatchLiveCheckRequest,
   BatchNavigateBrowsersRequest,
   BatchNavigateBrowsersResponse,
   BatchPatchBrowsersRequest,
@@ -78,6 +79,8 @@ import type {
   ListSkillsQuery,
   ListTrashBrowsersQuery,
   ListWorkspaceBrowserActivityQuery,
+  LiveCheckPreset,
+  LiveCheckRequest,
   MarkNotificationsReadRequest,
   MigrateWorkspacesRequest,
   MoveBrowserRequest,
@@ -90,6 +93,7 @@ import type {
   ProbeProxyResponse,
   ProcessOutputPage,
   ProcessSummary,
+  ProfileLiveCheckResult,
   PromptDraftRequest,
   PromptDraftResponse,
   ProxyResponse,
@@ -425,6 +429,31 @@ export function createOperonClient(options: OperonClientOptions = {}) {
         request<BrowserPresetItem[]>('/api/v1/browsers/presets', {
           method: 'GET',
         }),
+
+      listLiveCheckPresets: () =>
+        request<LiveCheckPreset[]>('/api/v1/browsers/live-check/presets', {
+          method: 'GET',
+        }),
+
+      liveCheck: (id: string, body: LiveCheckRequest) =>
+        request<ProfileLiveCheckResult>(
+          `/api/v1/browsers/${encodeURIComponent(id)}/live-check`,
+          {
+            body: JSON.stringify(body),
+            method: 'POST',
+          },
+          60_000,
+        ),
+
+      batchLiveCheck: (body: BatchLiveCheckRequest) =>
+        request<ProfileLiveCheckResult[]>(
+          '/api/v1/browsers/batch/live-check',
+          {
+            body: JSON.stringify(body),
+            method: 'POST',
+          },
+          120_000,
+        ),
 
       listTabs: (id: string) =>
         request<BrowserTabsResponse>(

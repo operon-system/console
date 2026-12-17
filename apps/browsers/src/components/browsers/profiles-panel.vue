@@ -67,15 +67,15 @@ import {
 import GridTeleportPopover from './grid-teleport-popover.vue';
 import ProfileFailureBanner from './profile-failure-banner.vue';
 import {
-  formatSessionPillText,
-  formatSessionTooltip,
-  sessionStatusTone,
-} from './session-status-helpers';
-import {
   createProfileDisplayCaches,
   createProfilesFilterCache,
   createProfilesSearchCache,
 } from './profile-table-helpers';
+import {
+  formatSessionPillText,
+  formatSessionTooltip,
+  sessionStatusTone,
+} from './session-status-helpers';
 import SyncControlPopover from './sync-control-popover.vue';
 
 defineOptions({ name: 'ProfilesPanel' });
@@ -437,7 +437,7 @@ async function handleCancelDriverLaunch(version: string) {
             <span
               :class="sessionStatusTone(chk.statusCode).dotClass"
               class="size-1.5 rounded-full"
-            />
+            ></span>
             {{ formatSessionPillText(chk) }}
           </span>
           <span

@@ -164,7 +164,7 @@ async function handleRun() {
             </Label>
             <Input
               v-model="customDomain"
-              placeholder="x.com hoặc https://example.com/me"
+              :placeholder="$t('browsers.live_check_custom_domain_ph')"
             />
           </div>
         </div>

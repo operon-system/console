@@ -42,7 +42,7 @@ export const useBrowserSessionsStore = defineStore('browsers:sessions', () => {
     for (const next of checks) {
       map.set(next.domain, next);
     }
-    target.sessionChecks = [...map.values()].sort((a, b) =>
+    target.sessionChecks = [...map.values()].toSorted((a, b) =>
       a.domain.localeCompare(b.domain),
     );
   }
@@ -62,7 +62,8 @@ export const useBrowserSessionsStore = defineStore('browsers:sessions', () => {
         (idx === -1 ? browserId : rows.value[idx]?.browserName) ||
         browserId,
       proxy:
-        profile?.proxy ?? (idx === -1 ? null : (rows.value[idx]?.proxy ?? null)),
+        profile?.proxy ??
+        (idx === -1 ? null : (rows.value[idx]?.proxy ?? null)),
       workspaceId:
         profile?.workspaceId ||
         (idx === -1 ? activeWorkspaceId.value : rows.value[idx]?.workspaceId) ||
@@ -142,10 +143,11 @@ export const useBrowserSessionsStore = defineStore('browsers:sessions', () => {
     checking.value = true;
     try {
       let results: ProfileLiveCheckResult[];
-      if (ids.length === 1) {
+      const [firstId] = ids;
+      if (ids.length === 1 && firstId) {
         const single =
           await kernel.api.localGatewayFetch<ProfileLiveCheckResult>(
-            `/api/v1/browsers/${encodeURIComponent(ids[0]!)}/live-check`,
+            `/api/v1/browsers/${encodeURIComponent(firstId)}/live-check`,
             {
               body: JSON.stringify(payload),
               headers: { 'Content-Type': 'application/json' },

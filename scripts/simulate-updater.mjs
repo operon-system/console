@@ -427,11 +427,7 @@ Options:
   // Step 3: Start mock feed server
   const server = await startMockUpdaterServer({ outputDir, port, updater });
   printStep('OK', 'mock-server', `http://127.0.0.1:${port}/latest.json`);
-  printStep(
-    'INFO',
-    'installer',
-    updater.platforms['windows-x86_64'].url,
-  );
+  printStep('INFO', 'installer', updater.platforms['windows-x86_64'].url);
 
   let restoreConfig = null;
   if (applyConfig) {
@@ -470,14 +466,12 @@ Options:
   });
 
   // Step 4: Run client check
-  const result = await withSpinner(
-    'Running client update verification…',
-    () =>
-      simulateClientCheck({
-        currentVersion,
-        port,
-        pubKey: keypair.encodedPublicKey,
-      }),
+  const result = await withSpinner('Running client update verification…', () =>
+    simulateClientCheck({
+      currentVersion,
+      port,
+      pubKey: keypair.encodedPublicKey,
+    }),
   );
 
   printStep(

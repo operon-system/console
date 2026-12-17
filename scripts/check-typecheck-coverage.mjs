@@ -56,8 +56,6 @@ if (missing.length > 0) {
     );
     printOutro(coveredCount, 0, Date.now() - startedAt);
   } else {
-    console.log(
-      `Typecheck coverage: ${coveredCount} source packages covered.`,
-    );
+    console.log(`Typecheck coverage: ${coveredCount} source packages covered.`);
   }
 }

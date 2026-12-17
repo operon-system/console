@@ -15,7 +15,8 @@ export function isInteractiveTTY() {
   );
 }
 
-const color = (code, s) => (isInteractiveTTY() ? `\u001B[${code}m${s}\u001B[0m` : s);
+const color = (code, s) =>
+  isInteractiveTTY() ? `\u001B[${code}m${s}\u001B[0m` : s;
 
 export const tone = {
   amber: (s) => color('38;2;251;191;36', s),
@@ -57,17 +58,22 @@ const STEP_ICONS = {
 
 export function printStep(status, label, detail = '') {
   const rail = isInteractiveTTY() ? `${tone.dim('│')}  ` : '';
-  const icon = (STEP_ICONS[status]?.() ?? tone.cyan('•'));
+  const icon = STEP_ICONS[status]?.() ?? tone.cyan('•');
   const suffix = detail ? ` ${detail}` : '';
-  console.log(`${rail}${icon}  ${tone.bold(String(label).padEnd(16))}${suffix}`);
+  console.log(
+    `${rail}${icon}  ${tone.bold(String(label).padEnd(16))}${suffix}`,
+  );
 }
 
 export function printOutro(okCount, failCount, totalMs) {
   if (!isInteractiveTTY()) return;
   const parts = [tone.green(`✓ ${okCount} passed`)];
   if (failCount > 0) parts.push(tone.red(`✗ ${failCount} failed`));
-  if (typeof totalMs === 'number') parts.push(tone.dim(formatDuration(totalMs)));
-  console.log(`${tone.dim('│')}\n${tone.dim('└')}  ${parts.join(tone.dim('  ·  '))}\n`);
+  if (typeof totalMs === 'number')
+    parts.push(tone.dim(formatDuration(totalMs)));
+  console.log(
+    `${tone.dim('│')}\n${tone.dim('└')}  ${parts.join(tone.dim('  ·  '))}\n`,
+  );
 }
 
 export async function withSpinner(message, fn, { silent = false } = {}) {
@@ -80,7 +86,9 @@ export async function withSpinner(message, fn, { silent = false } = {}) {
   const render = () => {
     const frame = tone.cyan(FRAMES[idx % FRAMES.length]);
     const elapsed = tone.dim(formatDuration(performance.now() - startedAt));
-    process.stdout.write(`\r\u001B[2K${tone.dim('│')}  ${frame}  ${message} ${elapsed}`);
+    process.stdout.write(
+      `\r\u001B[2K${tone.dim('│')}  ${frame}  ${message} ${elapsed}`,
+    );
     idx += 1;
   };
   process.stdout.write('\u001B[?25l');
@@ -136,7 +144,9 @@ export function parseCliArgs(
   } catch (error) {
     if (error?.code === 'ERR_PARSE_ARGS_INVALID_OPTION_VALUE') {
       const optName = error.message.match(/Option '(--[^\s<']+)/)?.[1] ?? '';
-      throw new Error(`Missing value for option '${optName}'`, { cause: error });
+      throw new Error(`Missing value for option '${optName}'`, {
+        cause: error,
+      });
     }
     throw error;
   }
