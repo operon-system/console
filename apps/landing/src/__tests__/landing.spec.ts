@@ -407,15 +407,26 @@ describe('@operon/landing UI primitives and sections', () => {
   it('renders FeaturesBentoSection interactive window sync and AES-256 Vault + MCP card', async () => {
     const features = mountComponent(FeaturesBentoSection);
     expect(features.host.textContent).toContain('2x2 Live Mirror');
+    expect(features.host.textContent).toContain('sku: PRO-2026');
     expect(features.host.textContent).toContain('3 / 3');
+    expect(features.host.textContent).toContain('{{secrets@portal_key}}');
     expect(features.host.textContent).toContain('"mcpServers"');
+
+    const applyStep = features.host.querySelector<HTMLButtonElement>(
+      '[data-testid="bento-sync-step-apply"]',
+    );
+    applyStep?.click();
+    await nextTick();
+    expect(features.host.textContent).toContain('code: VIP-30');
+    expect(features.host.textContent).toContain('30% off · Synced');
 
     const mirrorBtn = features.host.querySelector<HTMLButtonElement>(
       '[data-testid="bento-sync-trigger-btn"]',
     );
     mirrorBtn?.click();
     await nextTick();
-    expect(features.host.textContent).toContain('#2');
+    expect(features.host.textContent).toContain('shop.local/done');
+    expect(features.host.textContent).toContain('#3');
 
     const vaultSwitch = features.host.querySelector<HTMLButtonElement>(
       '[data-testid="bento-vault-switch-vault"]',
@@ -423,45 +434,53 @@ describe('@operon/landing UI primitives and sections', () => {
     vaultSwitch?.click();
     await nextTick();
     expect(features.host.textContent).toContain('2 / 3');
+    expect(features.host.textContent).toContain(enLanding.vaultAlertWarnTitle);
     features.unmount();
   });
 
-  it('renders HybridInteractionSection switching modes, targets, and human takeover cleanly', async () => {
+  it('renders HybridInteractionSection anti-bot proof matrix, mouse modes, and human takeover cleanly', async () => {
     const view = mountComponent(HybridInteractionSection);
     expect(view.host.textContent).toContain(enLanding.interTitle);
-    expect(view.host.textContent).toContain(enLanding.interPain1Title);
-    expect(view.host.textContent).toContain(enLanding.interSol1Title);
+    expect(view.host.textContent).toContain('FingerprintJS BotD');
+    expect(view.host.textContent).toContain('navigator.webdriver');
     expect(view.host.textContent).toContain(enLanding.interStatusOperon);
 
-    const legacyBtn = [...view.host.querySelectorAll('button')].find((btn) =>
-      btn.textContent?.includes(enLanding.interModeLegacy),
+    const creepBtn = view.host.querySelector<HTMLButtonElement>(
+      '[data-testid="stealth-suite-creepjs"]',
+    );
+    creepBtn?.click();
+    await nextTick();
+    expect(view.host.textContent).toContain('Grade A+');
+    expect(view.host.textContent).toContain('WebGL Vendor / Renderer');
+
+    const legacyBtn = view.host.querySelector<HTMLButtonElement>(
+      '[data-testid="interaction-mode-legacy-btn"]',
     );
     legacyBtn?.click();
     await nextTick();
     expect(view.host.textContent).toContain(enLanding.interStatusLegacy);
     expect(view.host.textContent).toContain('ERR_NO_DOM_NODE');
 
-    const domBtn = [...view.host.querySelectorAll('button')].find((btn) =>
-      btn.textContent?.includes(enLanding.interTargetDom),
+    const domBtn = view.host.querySelector<HTMLButtonElement>(
+      '[data-testid="interaction-target-dom"]',
     );
     domBtn?.click();
     await nextTick();
     expect(view.host.textContent).toContain('button.btn-e8f2a');
 
-    const operonBtn = [...view.host.querySelectorAll('button')].find((btn) =>
-      btn.textContent?.includes(enLanding.interModeOperon),
+    const operonBtn = view.host.querySelector<HTMLButtonElement>(
+      '[data-testid="interaction-mode-operon-btn"]',
     );
     operonBtn?.click();
     await nextTick();
-    expect(view.host.textContent).toContain('Input.dispatchMouseEvent');
+    expect(view.host.textContent).toContain('isTrusted: true');
 
-    const takeoverBtn = [...view.host.querySelectorAll('button')].find((btn) =>
-      btn.textContent?.includes(enLanding.interTakeoverBtn),
+    const takeoverBtn = view.host.querySelector<HTMLButtonElement>(
+      '[data-testid="interaction-takeover-btn"]',
     );
     takeoverBtn?.click();
     await nextTick();
     expect(view.host.textContent).toContain(enLanding.interTakeoverBanner);
-    expect(view.host.textContent).toContain('FingerprintJS BotD');
     expect(view.host.textContent).toContain('$ opn browser stealth work-01');
     view.unmount();
   });
@@ -638,8 +657,10 @@ describe('@operon/landing UI primitives and sections', () => {
     for (const id of [
       'features-section',
       'bento-sync-card',
+      'bento-sync-step-fill',
       'bento-sync-trigger-btn',
       'bento-vault-card',
+      'bento-vault-preview',
       'bento-vault-switch-vault',
       'bento-mcp-copy-btn',
     ]) {
@@ -652,13 +673,14 @@ describe('@operon/landing UI primitives and sections', () => {
     const interaction = mountComponent(HybridInteractionSection);
     for (const id of [
       'interaction-section',
+      'stealth-matrix-card',
+      'stealth-suite-botd',
+      'stealth-probe-1',
       'interaction-mode-operon-btn',
       'interaction-mode-legacy-btn',
       'interaction-takeover-btn',
       'interaction-target-canvas',
       'interaction-viewport',
-      'interaction-stealth-strip',
-      'stealth-strip-botd',
     ]) {
       expect(
         interaction.host.querySelector(`[data-testid="${id}"]`),

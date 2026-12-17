@@ -1,36 +1,17 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 
-import {
-  Badge,
-  Button,
-  CardContent,
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemGroup,
-  ItemMedia,
-  ItemSeparator,
-  ItemTitle,
-} from '@operon-core/shadcn-ui';
+import { Badge, Button, CardContent, Separator } from '@operon-core/shadcn-ui';
 
 import {
-  Activity,
-  AlertTriangle,
   CheckCircle2,
   Crosshair,
-  EyeOff,
   Hand,
-  Layers,
-  MousePointer2,
   Pause,
   Play,
   RotateCcw,
-  ScanEye,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
   Terminal,
 } from '@lucide/vue';
 
@@ -41,12 +22,31 @@ import { $t } from '#/locales';
 defineOptions({ name: 'HybridInteractionSection' });
 
 type EngineMode = 'legacy' | 'operon';
+type SuiteId =
+  | 'botd'
+  | 'browserleaks'
+  | 'creepjs'
+  | 'pixelscan'
+  | 'rebrowser'
+  | 'sannysoft';
 type TargetKind = 'canvas' | 'dom' | 'iframe';
-type SolutionLayer = 'bezier' | 'cdp' | 'grounding' | 'takeover';
 
 interface Point {
   x: number;
   y: number;
+}
+
+interface CheckSuite {
+  categoryKey: string;
+  id: SuiteId;
+  name: string;
+  probes: Array<{
+    operonValue: string;
+    signal: string;
+    standardValue: string;
+  }>;
+  score: string;
+  summaryKey: string;
 }
 
 interface TargetConfig {
@@ -64,6 +64,155 @@ interface TargetConfig {
   visionLabel: string;
 }
 
+const DEFAULT_SUITE: CheckSuite = {
+  categoryKey: 'landing.stealthCatBotd',
+  id: 'botd',
+  name: 'FingerprintJS BotD',
+  probes: [
+    {
+      operonValue: 'clean (0 signals)',
+      signal: 'BotD Engine (23 checks)',
+      standardValue: 'automation detected',
+    },
+    {
+      operonValue: 'false (native getter)',
+      signal: 'navigator.webdriver',
+      standardValue: 'true (flagged)',
+    },
+    {
+      operonValue: 'consistent native UA',
+      signal: 'Headless / UA tokens',
+      standardValue: 'HeadlessChrome leak',
+    },
+  ],
+  score: 'Clean · 23/23',
+  summaryKey: 'landing.stealthSuiteBotdDesc',
+};
+
+const CHECK_SUITES: CheckSuite[] = [
+  DEFAULT_SUITE,
+  {
+    categoryKey: 'landing.stealthCatWorker',
+    id: 'creepjs',
+    name: 'CreepJS',
+    probes: [
+      {
+        operonValue: 'match main thread',
+        signal: 'Worker & Font Hash',
+        standardValue: 'thread mismatch',
+      },
+      {
+        operonValue: 'native GPU renderer',
+        signal: 'WebGL Vendor / Renderer',
+        standardValue: 'SwiftShader flagged',
+      },
+      {
+        operonValue: 'consistent per profile',
+        signal: 'ClientRects & Audio',
+        standardValue: 'host shared hash',
+      },
+    ],
+    score: 'Grade A+',
+    summaryKey: 'landing.stealthSuiteCreepDesc',
+  },
+  {
+    categoryKey: 'landing.stealthCatCdp',
+    id: 'rebrowser',
+    name: 'Rebrowser CDP',
+    probes: [
+      {
+        operonValue: 'zero stack leak',
+        signal: 'Runtime.enable Stack',
+        standardValue: 'Error().stack leaked',
+      },
+      {
+        operonValue: 'intact native proto',
+        signal: 'Function.toString Probe',
+        standardValue: 'patched prototype',
+      },
+      {
+        operonValue: 'isolated context',
+        signal: 'Execution World Leak',
+        standardValue: 'global hook visible',
+      },
+    ],
+    score: '0 CDP Leaks',
+    summaryKey: 'landing.stealthSuiteRebrowserDesc',
+  },
+  {
+    categoryKey: 'landing.stealthCatLeak',
+    id: 'pixelscan',
+    name: 'Pixelscan',
+    probes: [
+      {
+        operonValue: 'aligned OS & Hints',
+        signal: 'User-Agent vs Sec-CH',
+        standardValue: 'platform mismatch',
+      },
+      {
+        operonValue: 'matched proxy geo',
+        signal: 'Timezone & Intl Locale',
+        standardValue: 'host TZ exposed',
+      },
+      {
+        operonValue: 'steady per folder',
+        signal: 'Canvas Seed Stability',
+        standardValue: 'no isolation',
+      },
+    ],
+    score: 'Consistent',
+    summaryKey: 'landing.stealthSuitePixelDesc',
+  },
+  {
+    categoryKey: 'landing.stealthCatNetwork',
+    id: 'browserleaks',
+    name: 'BrowserLeaks',
+    probes: [
+      {
+        operonValue: 'verified proxy route',
+        signal: 'WebRTC & IP Check',
+        standardValue: 'local IP leaked',
+      },
+      {
+        operonValue: 'unique per workspace',
+        signal: 'Canvas & Audio Fingerprint',
+        standardValue: 'identical across tabs',
+      },
+      {
+        operonValue: 'matched hardware seed',
+        signal: 'Hardware Concurrency',
+        standardValue: 'raw host specs',
+      },
+    ],
+    score: 'Isolated',
+    summaryKey: 'landing.stealthSuiteLeaksDesc',
+  },
+  {
+    categoryKey: 'landing.stealthCatDriver',
+    id: 'sannysoft',
+    name: 'Sannysoft',
+    probes: [
+      {
+        operonValue: 'passed (undefined)',
+        signal: 'WebDriver & cdc_ Tokens',
+        standardValue: 'failed (detected)',
+      },
+      {
+        operonValue: 'native plugin array',
+        signal: 'Plugins & MimeTypes',
+        standardValue: 'empty headless list',
+      },
+      {
+        operonValue: 'standard outer dims',
+        signal: 'Window Outer / Inner Size',
+        standardValue: '0x0 headless frame',
+      },
+    ],
+    score: 'Passed',
+    summaryKey: 'landing.stealthSuiteSannyDesc',
+  },
+];
+
 const TARGET_MAP: Record<TargetKind, TargetConfig> = {
   canvas: {
     boxHeight: 36,
@@ -77,7 +226,7 @@ const TARGET_MAP: Record<TargetKind, TargetConfig> = {
     p2: { x: 224, y: 152 },
     p3: { x: 292, y: 100 },
     tagKey: 'landing.interTargetCanvas',
-    visionLabel: 'Vision bbox · (292, 100)',
+    visionLabel: 'isTrusted: true · (292, 100)',
   },
   dom: {
     boxHeight: 32,
@@ -91,7 +240,7 @@ const TARGET_MAP: Record<TargetKind, TargetConfig> = {
     p2: { x: 214, y: 92 },
     p3: { x: 300, y: 52 },
     tagKey: 'landing.interTargetDom',
-    visionLabel: 'AXTree role=button · (300, 52)',
+    visionLabel: 'isTrusted: true · (300, 52)',
   },
   iframe: {
     boxHeight: 32,
@@ -105,7 +254,7 @@ const TARGET_MAP: Record<TargetKind, TargetConfig> = {
     p2: { x: 218, y: 88 },
     p3: { x: 292, y: 154 },
     tagKey: 'landing.interTargetIframe',
-    visionLabel: 'Vision + HITL Gate · (292, 154)',
+    visionLabel: 'isTrusted: true · OTP Gate (292, 154)',
   },
 };
 
@@ -115,112 +264,19 @@ const TARGET_LIST: TargetConfig[] = [
   TARGET_MAP.iframe,
 ];
 
+const selectedSuiteId = ref<SuiteId>(DEFAULT_SUITE.id);
 const activeMode = ref<EngineMode>('operon');
 const activeTargetId = ref<TargetKind>('canvas');
-const activeSolution = ref<SolutionLayer>('grounding');
 const humanTakeover = ref(false);
 const animProgress = ref(1);
 
 let animFrameId: number | undefined;
 
-const painCards = computed(() => [
-  {
-    badge: $t('landing.interPain1Badge'),
-    desc: $t('landing.interPain1Desc'),
-    icon: EyeOff,
-    title: $t('landing.interPain1Title'),
-  },
-  {
-    badge: $t('landing.interPain2Badge'),
-    desc: $t('landing.interPain2Desc'),
-    icon: ShieldAlert,
-    title: $t('landing.interPain2Title'),
-  },
-  {
-    badge: $t('landing.interPain3Badge'),
-    desc: $t('landing.interPain3Desc'),
-    icon: AlertTriangle,
-    title: $t('landing.interPain3Title'),
-  },
-]);
-
-const solutionItems = computed<
-  Array<{
-    badge: string;
-    desc: string;
-    icon: typeof ScanEye;
-    id: SolutionLayer;
-    title: string;
-  }>
->(() => [
-  {
-    badge: $t('landing.interSol1Badge'),
-    desc: $t('landing.interSol1Desc'),
-    icon: ScanEye,
-    id: 'grounding',
-    title: $t('landing.interSol1Title'),
-  },
-  {
-    badge: $t('landing.interSol2Badge'),
-    desc: $t('landing.interSol2Desc'),
-    icon: MousePointer2,
-    id: 'cdp',
-    title: $t('landing.interSol2Title'),
-  },
-  {
-    badge: $t('landing.interSol3Badge'),
-    desc: $t('landing.interSol3Desc'),
-    icon: Activity,
-    id: 'bezier',
-    title: $t('landing.interSol3Title'),
-  },
-  {
-    badge: $t('landing.interSol4Badge'),
-    desc: $t('landing.interSol4Desc'),
-    icon: Hand,
-    id: 'takeover',
-    title: $t('landing.interSol4Title'),
-  },
-]);
-
-const STEALTH_STRIP_CHECKS = [
-  {
-    categoryKey: 'landing.stealthCatBotd',
-    id: 'botd',
-    name: 'FingerprintJS BotD',
-    score: 'Clean · 23/23',
-  },
-  {
-    categoryKey: 'landing.stealthCatWorker',
-    id: 'creepjs',
-    name: 'CreepJS',
-    score: 'Grade A+',
-  },
-  {
-    categoryKey: 'landing.stealthCatCdp',
-    id: 'rebrowser',
-    name: 'Rebrowser CDP',
-    score: '0 CDP Leaks',
-  },
-  {
-    categoryKey: 'landing.stealthCatLeak',
-    id: 'pixelscan',
-    name: 'Pixelscan',
-    score: 'Consistent',
-  },
-  {
-    categoryKey: 'landing.stealthCatNetwork',
-    id: 'browserleaks',
-    name: 'BrowserLeaks',
-    score: 'Isolated',
-  },
-  {
-    categoryKey: 'landing.stealthCatDriver',
-    id: 'sannysoft',
-    name: 'Sannysoft',
-    score: 'Passed',
-  },
-] as const;
+const activeSuite = computed(
+  () =>
+    CHECK_SUITES.find((suite) => suite.id === selectedSuiteId.value) ??
+    DEFAULT_SUITE,
+);
 
 const currentTarget = computed(() => TARGET_MAP[activeTargetId.value]);
 
@@ -258,7 +314,6 @@ const legacySvgPath = computed(() => {
   return `M ${p0.x} ${p0.y} L ${p3.x} ${p3.y}`;
 });
 
-// Sample dots evenly in time (t) evaluated with easeInOutCubic to show Fitts acceleration
 const fittsSampleDots = computed(() => {
   const target = currentTarget.value;
   const total = 15;
@@ -293,24 +348,14 @@ const viewportStatusText = computed(() => {
   return $t('landing.interStatusOperon');
 });
 
-const cdpTraceLine = computed(() => {
-  if (humanTakeover.value) {
-    return $t('landing.interTraceTakeover');
-  }
-  if (activeMode.value === 'legacy') {
-    return currentTarget.value.legacySelector;
-  }
-  return `Input.dispatchMouseEvent(mouseMoved -> mousePressed -> mouseReleased) · ${currentTarget.value.visionLabel}`;
-});
-
-const cdpFlagsLine = computed(() => {
+const viewportReadoutLine = computed(() => {
   if (humanTakeover.value) {
     return $t('landing.interFlagsTakeover');
   }
   if (activeMode.value === 'legacy') {
-    return $t('landing.interFlagsLegacy');
+    return `${currentTarget.value.legacySelector} · ${$t('landing.interFlagsLegacy')}`;
   }
-  return $t('landing.interFlagsOperon');
+  return `${currentTarget.value.visionLabel} · ${$t('landing.interFlagsOperon')}`;
 });
 
 function stopAnimation() {
@@ -354,32 +399,9 @@ function replayTrajectory() {
 
 function selectTarget(targetId: TargetKind) {
   activeTargetId.value = targetId;
-  if (targetId === 'iframe') {
-    activeSolution.value = 'takeover';
-  } else if (targetId === 'canvas') {
-    activeSolution.value = 'grounding';
-  }
   if (!humanTakeover.value) {
     replayTrajectory();
   }
-}
-
-function selectSolution(layer: SolutionLayer) {
-  activeSolution.value = layer;
-  activeMode.value = 'operon';
-  if (layer === 'takeover') {
-    humanTakeover.value = true;
-    animProgress.value = 0.56;
-    stopAnimation();
-    return;
-  }
-  humanTakeover.value = false;
-  if (layer === 'grounding') {
-    activeTargetId.value = 'canvas';
-  } else if (layer === 'cdp') {
-    activeTargetId.value = 'dom';
-  }
-  replayTrajectory();
 }
 
 function setMode(mode: EngineMode) {
@@ -393,7 +415,6 @@ function toggleTakeover() {
   if (humanTakeover.value) {
     stopAnimation();
     animProgress.value = 0.56;
-    activeSolution.value = 'takeover';
   } else {
     replayTrajectory();
   }
@@ -416,12 +437,12 @@ onBeforeUnmount(() => {
     class="w-full scroll-mt-20 border-b border-border/50 bg-background py-14 sm:py-20"
   >
     <div
-      class="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 sm:px-8 lg:px-10"
+      class="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 sm:px-8 lg:px-10"
     >
       <ScrollReveal class="flex flex-col gap-2">
         <Badge variant="outline" class="w-fit">
-          <Sparkles data-icon="inline-start" />
-          <span>{{ $t('landing.interBadge') }}</span>
+          <ShieldCheck data-icon="inline-start" />
+          <span>{{ $t('landing.stealthBadge') }}</span>
         </Badge>
         <h2
           data-testid="interaction-title"
@@ -434,35 +455,6 @@ onBeforeUnmount(() => {
         </p>
       </ScrollReveal>
 
-      <!-- 3 Pain Points of Traditional Automation -->
-      <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
-        <div
-          v-for="(pain, painIdx) in painCards"
-          :key="pain.title"
-          :data-testid="`interaction-pain-${painIdx + 1}`"
-          class="flex flex-col gap-2 rounded-xl border border-border/70 bg-muted/25 p-4"
-        >
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 text-foreground">
-              <component
-                :is="pain.icon"
-                class="size-4 shrink-0 text-muted-foreground"
-              />
-              <span class="text-xs font-semibold sm:text-sm">
-                {{ pain.title }}
-              </span>
-            </div>
-            <Badge variant="outline" class="shrink-0 font-mono text-[10px]">
-              {{ pain.badge }}
-            </Badge>
-          </div>
-          <p class="text-xs leading-relaxed text-muted-foreground">
-            {{ pain.desc }}
-          </p>
-        </div>
-      </div>
-
-      <!-- Interactive Hybrid Grounding + Native CDP + Bézier + HITL Stage -->
       <SpotlightCard
         class="gap-0 overflow-hidden py-0"
         glow-color="neutral"
@@ -471,86 +463,138 @@ onBeforeUnmount(() => {
         <CardContent
           class="grid grid-cols-1 grid-rows-[auto_1fr] p-0 lg:grid-cols-12 lg:grid-rows-none"
         >
-          <!-- Left: 4 Core Technical Solutions -->
+          <!-- Left: Verified Anti-Bot Check Suites & Passed Signals -->
           <div
-            class="flex flex-col justify-between gap-4 border-b border-border/60 p-5 sm:p-6 lg:col-span-5 lg:border-r lg:border-b-0"
+            data-testid="stealth-matrix-card"
+            class="flex min-w-0 flex-col justify-between gap-4 border-b border-border/60 p-5 sm:p-6 lg:col-span-6 lg:border-r lg:border-b-0"
           >
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <Layers class="size-4 text-primary" />
-                <span class="text-sm font-semibold text-foreground">
-                  {{ $t('landing.interSolutionsHeading') }}
+                <ShieldCheck class="size-4 text-primary" />
+                <span
+                  data-testid="stealth-matrix-title"
+                  class="text-sm font-semibold text-foreground"
+                >
+                  {{ activeSuite.name }}
                 </span>
               </div>
-              <Badge variant="secondary" class="font-mono text-[10px]">
-                {{ $t('landing.interSolutionsTag') }}
+              <Badge
+                data-testid="stealth-matrix-score"
+                variant="secondary"
+                class="font-mono text-xs"
+              >
+                {{ activeSuite.score }}
               </Badge>
             </div>
 
-            <ItemGroup>
-              <template v-for="(sol, idx) in solutionItems" :key="sol.id">
-                <ItemSeparator v-if="idx > 0" />
-                <Item
-                  as="button"
-                  type="button"
-                  size="sm"
-                  :data-testid="`interaction-solution-${sol.id}`"
-                  :data-active="activeSolution === sol.id || undefined"
-                  class="landing-interactive-row w-full text-left data-active:bg-muted/70"
-                  @click="selectSolution(sol.id)"
+            <!-- 6 Checker Suite Selector Grid -->
+            <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              <button
+                v-for="suite in CHECK_SUITES"
+                :key="suite.id"
+                type="button"
+                :data-testid="`stealth-suite-${suite.id}`"
+                :data-active="activeSuite.id === suite.id || undefined"
+                class="flex min-w-0 cursor-pointer flex-col justify-between gap-1 rounded-lg border border-border/70 bg-card p-2.5 text-left transition-colors hover:border-foreground/30 data-active:border-primary data-active:bg-muted/40"
+                @click="selectedSuiteId = suite.id"
+              >
+                <div class="flex items-center justify-between gap-1">
+                  <span class="truncate text-xs font-medium text-foreground">
+                    {{ suite.name }}
+                  </span>
+                  <CheckCircle2 class="size-3 shrink-0 text-primary" />
+                </div>
+                <span
+                  class="truncate font-mono text-[10px] text-muted-foreground"
                 >
-                  <ItemMedia variant="icon">
-                    <component :is="sol.icon" />
-                  </ItemMedia>
-                  <ItemContent>
-                    <ItemTitle class="text-xs font-medium">
-                      {{ idx + 1 }}. {{ sol.title }}
-                    </ItemTitle>
-                    <ItemDescription class="text-xs leading-relaxed">
-                      {{ sol.desc }}
-                    </ItemDescription>
-                  </ItemContent>
-                  <ItemActions class="hidden sm:flex">
-                    <Badge
-                      :variant="
-                        activeSolution === sol.id ? 'default' : 'outline'
-                      "
-                      class="font-mono text-[10px]"
-                    >
-                      {{ sol.badge }}
-                    </Badge>
-                  </ItemActions>
-                </Item>
-              </template>
-            </ItemGroup>
+                  {{ suite.score }}
+                </span>
+              </button>
+            </div>
+
+            <!-- Passed Signals Table for Selected Checker -->
+            <div class="flex flex-col gap-2">
+              <p class="text-xs leading-relaxed text-muted-foreground">
+                {{ $t(activeSuite.summaryKey) }}
+              </p>
+
+              <div
+                class="hidden gap-2 px-2 pt-1 font-mono text-[10px] text-muted-foreground uppercase sm:grid sm:grid-cols-12"
+              >
+                <span class="col-span-4">
+                  {{ $t('landing.stealthColSignal') }}
+                </span>
+                <span class="col-span-4">
+                  {{ $t('landing.stealthColStandard') }}
+                </span>
+                <span class="col-span-4">
+                  {{ $t('landing.stealthColOperon') }}
+                </span>
+              </div>
+
+              <Separator />
+
+              <div
+                v-for="(probe, probeIdx) in activeSuite.probes"
+                :key="probe.signal"
+                :data-testid="`stealth-probe-${probeIdx + 1}`"
+                class="flex flex-col gap-1.5 rounded-lg border border-border/60 bg-muted/25 px-3 py-2.5 text-xs sm:grid sm:grid-cols-12 sm:items-center sm:gap-2 sm:px-2.5 sm:py-2"
+              >
+                <span
+                  class="font-medium text-foreground sm:col-span-4 sm:truncate"
+                >
+                  {{ probe.signal }}
+                </span>
+                <div
+                  class="flex flex-wrap items-center justify-between gap-2 sm:contents"
+                >
+                  <span
+                    class="flex min-w-0 items-center gap-1 font-mono text-[11px] text-muted-foreground sm:col-span-4"
+                  >
+                    <ShieldAlert class="size-3 shrink-0" />
+                    <span class="sm:truncate">{{ probe.standardValue }}</span>
+                  </span>
+                  <span
+                    class="flex min-w-0 items-center gap-1 font-mono text-[11px] font-medium text-foreground sm:col-span-4"
+                  >
+                    <CheckCircle2 class="size-3 shrink-0 text-primary" />
+                    <span class="sm:truncate">{{ probe.operonValue }}</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/60 bg-muted/35 px-3 py-2 font-mono text-[11px] text-muted-foreground"
+            >
+              <span class="flex items-center gap-1.5 text-foreground">
+                <Terminal class="size-3.5 text-primary" />
+                <span>$ opn browser stealth work-01</span>
+              </span>
+              <span>{{ $t('landing.stealthOfflineBadge') }}</span>
+            </div>
           </div>
 
-          <!-- Right: Embedded Viewport & Live Ghost Cursor Canvas -->
+          <!-- Right: Interactive Human Mouse & Live Takeover Viewport -->
           <div
-            class="flex flex-col justify-between gap-4 bg-muted/15 p-5 sm:p-6 lg:col-span-7"
+            class="flex min-w-0 flex-col justify-between gap-4 bg-muted/15 p-5 sm:p-6 lg:col-span-6"
           >
-            <!-- Viewport Header & Mode / Takeover Controls -->
             <div
               class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/70 bg-card px-3 py-2"
             >
-              <div class="flex items-center gap-2">
-                <Badge
-                  data-testid="interaction-status-badge"
-                  :variant="
-                    humanTakeover
-                      ? 'secondary'
-                      : activeMode === 'operon'
-                        ? 'default'
-                        : 'destructive'
-                  "
-                  class="font-mono text-[10px]"
-                >
-                  {{ viewportStatusText }}
-                </Badge>
-                <span class="font-mono text-[11px] text-muted-foreground">
-                  ops-portal.local
-                </span>
-              </div>
+              <Badge
+                data-testid="interaction-status-badge"
+                :variant="
+                  humanTakeover
+                    ? 'secondary'
+                    : activeMode === 'operon'
+                      ? 'default'
+                      : 'destructive'
+                "
+                class="font-mono text-[10px]"
+              >
+                {{ viewportStatusText }}
+              </Badge>
 
               <div class="flex flex-wrap items-center gap-1.5">
                 <div
@@ -603,12 +647,10 @@ onBeforeUnmount(() => {
                   @click="replayTrajectory"
                 >
                   <RotateCcw class="size-3" />
-                  <span>{{ $t('landing.interReplayBtn') }}</span>
                 </Button>
               </div>
             </div>
 
-            <!-- Surface Selector Pills -->
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-1.5">
                 <Button
@@ -635,19 +677,16 @@ onBeforeUnmount(() => {
               </span>
             </div>
 
-            <!-- Fixed-height Simulated Chromium Viewport with Trajectory & Ghost Cursor -->
             <div
               data-testid="interaction-viewport"
               class="relative h-56 w-full overflow-hidden rounded-lg border border-border/80 bg-card"
             >
-              <!-- Subtle App Wireframe + <canvas> Chart + Unlabeled Icon Area -->
               <svg
                 viewBox="0 0 380 210"
                 class="h-full w-full select-none"
                 role="img"
                 :aria-label="$t('landing.interViewportAria')"
               >
-                <!-- Left Panel Mock (Nav / Metrics) -->
                 <rect
                   x="16"
                   y="16"
@@ -682,7 +721,6 @@ onBeforeUnmount(() => {
                   class="fill-muted-foreground/20"
                 />
 
-                <!-- Target 1: DOM / AXTree Button (top right) -->
                 <rect
                   x="252"
                   y="36"
@@ -703,7 +741,6 @@ onBeforeUnmount(() => {
                   Export CSV
                 </text>
 
-                <!-- Target 2: <canvas> Interactive Bar/Line Zone (middle right) -->
                 <rect
                   x="140"
                   y="78"
@@ -738,7 +775,6 @@ onBeforeUnmount(() => {
                 />
                 <circle cx="292" cy="100" r="4" class="fill-foreground" />
 
-                <!-- Target 3: Cross-origin Iframe / OTP Icon Zone (bottom right) -->
                 <rect
                   x="140"
                   y="138"
@@ -773,7 +809,6 @@ onBeforeUnmount(() => {
                   Verify OTP
                 </text>
 
-                <!-- Active Grounding Bounding Box Highlight -->
                 <rect
                   :x="currentTarget.boxX - 3"
                   :y="currentTarget.boxY - 3"
@@ -790,7 +825,6 @@ onBeforeUnmount(() => {
                   stroke-dasharray="4 3"
                 />
 
-                <!-- Trajectory Path -->
                 <path
                   v-if="activeMode === 'operon'"
                   :d="bezierSvgPath"
@@ -808,7 +842,6 @@ onBeforeUnmount(() => {
                   stroke-dasharray="2 3"
                 />
 
-                <!-- Fitts's Law Easing Sample Dots (Operon Mode) -->
                 <template v-if="activeMode === 'operon'">
                   <circle
                     v-for="(dot, dIdx) in fittsSampleDots"
@@ -820,7 +853,6 @@ onBeforeUnmount(() => {
                   />
                 </template>
 
-                <!-- Hover Arrival Ring when Ghost Cursor lands on target -->
                 <circle
                   v-if="activeMode === 'operon' && targetArrived"
                   :cx="currentTarget.p3.x"
@@ -831,7 +863,6 @@ onBeforeUnmount(() => {
                   stroke-width="1.5"
                 />
 
-                <!-- Ghost Cursor Overlay (hidden in Legacy headless mode) -->
                 <g
                   v-if="activeMode === 'operon'"
                   :transform="`translate(${cursorPosition.x}, ${cursorPosition.y})`"
@@ -851,7 +882,6 @@ onBeforeUnmount(() => {
                 </g>
               </svg>
 
-              <!-- Human-in-the-Loop Takeover Overlay Banner -->
               <div
                 v-if="humanTakeover"
                 data-testid="interaction-takeover-banner"
@@ -875,73 +905,15 @@ onBeforeUnmount(() => {
               </div>
             </div>
 
-            <!-- Live CDP Event / Integrity Readout -->
             <div
               data-testid="interaction-cdp-trace"
-              class="flex flex-col gap-1 rounded-lg border border-border/70 bg-card px-3 py-2.5 font-mono text-[11px]"
+              class="truncate rounded-lg border border-border/70 bg-card px-3 py-2 font-mono text-[11px] text-foreground"
             >
-              <div class="truncate text-foreground">
-                {{ cdpTraceLine }}
-              </div>
-              <div class="truncate text-muted-foreground">
-                {{ cdpFlagsLine }}
-              </div>
+              {{ viewportReadoutLine }}
             </div>
           </div>
         </CardContent>
       </SpotlightCard>
-
-      <!-- Compact Verified Anti-Detect Checkers Strip -->
-      <div
-        data-testid="interaction-stealth-strip"
-        class="flex flex-col gap-3 rounded-xl border border-border/70 bg-muted/20 p-4"
-      >
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div
-            class="flex items-center gap-2 text-xs font-medium text-foreground"
-          >
-            <ShieldCheck class="size-4 text-primary" />
-            <span>{{ $t('landing.stealthTitle') }}</span>
-          </div>
-          <div
-            class="flex flex-wrap items-center gap-2 font-mono text-[11px] text-muted-foreground"
-          >
-            <span class="flex items-center gap-1.5 text-foreground">
-              <Terminal class="size-3.5 text-primary" />
-              <span>$ opn browser stealth work-01</span>
-            </span>
-            <Badge variant="outline" class="font-mono text-[10px]">
-              {{ $t('landing.stealthOfflineBadge') }}
-            </Badge>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-          <div
-            v-for="item in STEALTH_STRIP_CHECKS"
-            :key="item.id"
-            :data-testid="`stealth-strip-${item.id}`"
-            class="flex flex-col justify-between gap-1.5 rounded-lg border border-border/70 bg-card p-2.5"
-          >
-            <div class="flex items-center justify-between gap-1">
-              <span class="truncate text-xs font-medium text-foreground">
-                {{ item.name }}
-              </span>
-              <CheckCircle2 class="size-3.5 shrink-0 text-primary" />
-            </div>
-            <div
-              class="flex items-center justify-between gap-1 font-mono text-[10px]"
-            >
-              <span class="truncate text-muted-foreground">
-                {{ $t(item.categoryKey) }}
-              </span>
-              <span class="shrink-0 font-medium text-foreground">
-                {{ item.score }}
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
   </section>
 </template>

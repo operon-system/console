@@ -26,6 +26,8 @@ import {
 } from '@operon-core/shadcn-ui';
 
 import {
+  Bot,
+  Globe,
   KeyRound,
   Layers,
   LockKeyhole,
@@ -41,6 +43,8 @@ import { $t } from '#/locales';
 
 defineOptions({ name: 'FeaturesBentoSection' });
 
+type SyncActionId = 'apply' | 'confirm' | 'fill';
+
 interface TiledWindow {
   id: string;
   isLeader?: boolean;
@@ -55,6 +59,9 @@ const TILED_WINDOWS: TiledWindow[] = [
   { id: 'w4', label: 'Win 4', profile: 'UK-04' },
 ];
 
+const SYNC_ACTION_ORDER: SyncActionId[] = ['fill', 'apply', 'confirm'];
+const MCP_SECRET_REF = '{{secrets@portal_key}}';
+
 const MCP_CONFIG_SNIPPET = `{
   "mcpServers": {
     "operon": {
@@ -64,6 +71,7 @@ const MCP_CONFIG_SNIPPET = `{
   }
 }`;
 
+const activeSyncAction = ref<SyncActionId>('fill');
 const syncPulseCount = ref(1);
 const syncAnimating = ref(false);
 const guardrails = reactive({
@@ -71,6 +79,34 @@ const guardrails = reactive({
   origin: true,
   vault: true,
 });
+
+const syncScenarios = computed(() => ({
+  apply: {
+    btnText: $t('landing.bentoSyncBtnApply'),
+    inputText: 'code: VIP-30',
+    label: $t('landing.bentoSyncStep2'),
+    statusText: $t('landing.bentoSyncStateApplied'),
+    url: 'shop.local/cart',
+  },
+  confirm: {
+    btnText: $t('landing.bentoSyncBtnConfirm'),
+    inputText: 'code: VIP-30',
+    label: $t('landing.bentoSyncStep3'),
+    statusText: $t('landing.bentoSyncStateSaved'),
+    url: 'shop.local/done',
+  },
+  fill: {
+    btnText: $t('landing.bentoSyncBtnFill'),
+    inputText: 'sku: PRO-2026',
+    label: $t('landing.bentoSyncStep1'),
+    statusText: $t('landing.bentoSyncStateTyped'),
+    url: 'shop.local/cart',
+  },
+}));
+
+const currentSyncView = computed(
+  () => syncScenarios.value[activeSyncAction.value],
+);
 
 const vaultControls = computed(() => [
   {
@@ -107,7 +143,7 @@ const allProtected = computed(() => activeCount.value === 3);
 let syncTimer: ReturnType<typeof setInterval> | undefined;
 let pulseResetTimer: ReturnType<typeof setTimeout> | undefined;
 
-function triggerWindowSync() {
+function pulseWindows() {
   syncPulseCount.value += 1;
   syncAnimating.value = true;
   if (pulseResetTimer) {
@@ -116,6 +152,19 @@ function triggerWindowSync() {
   pulseResetTimer = setTimeout(() => {
     syncAnimating.value = false;
   }, 550);
+}
+
+function selectSyncStep(stepId: SyncActionId) {
+  activeSyncAction.value = stepId;
+  pulseWindows();
+}
+
+function triggerWindowSync() {
+  const nextIndex =
+    (SYNC_ACTION_ORDER.indexOf(activeSyncAction.value) + 1) %
+    SYNC_ACTION_ORDER.length;
+  activeSyncAction.value = SYNC_ACTION_ORDER[nextIndex] ?? 'fill';
+  pulseWindows();
 }
 
 onMounted(() => {
@@ -127,15 +176,8 @@ onMounted(() => {
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!reducedMotion) {
     syncTimer = setInterval(() => {
-      syncPulseCount.value = (syncPulseCount.value % 9) + 1;
-      syncAnimating.value = true;
-      if (pulseResetTimer) {
-        clearTimeout(pulseResetTimer);
-      }
-      pulseResetTimer = setTimeout(() => {
-        syncAnimating.value = false;
-      }, 500);
-    }, 2800);
+      triggerWindowSync();
+    }, 3400);
   }
 });
 
@@ -174,7 +216,7 @@ onBeforeUnmount(() => {
       </div>
 
       <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
-        <!-- Card 1: Multi-Window Sync 2x2 Interactive Grid -->
+        <!-- Card 1: Multi-Window Sync 2x2 Interactive Mini Browsers -->
         <ScrollReveal>
           <div class="landing-bento-frame h-full">
             <span
@@ -220,19 +262,29 @@ onBeforeUnmount(() => {
                 </CardDescription>
               </CardHeader>
 
-              <CardContent class="mt-auto pt-0">
+              <CardContent class="flex flex-1 flex-col pt-0">
                 <div
-                  class="flex flex-col gap-2.5 rounded-lg border border-border/70 bg-muted/25 p-3"
+                  class="flex flex-1 flex-col justify-between gap-3 rounded-lg border border-border/70 bg-muted/25 p-3"
                 >
-                  <div class="flex items-center justify-between gap-2">
-                    <span
-                      data-testid="bento-sync-status"
-                      class="font-mono text-[10px] text-muted-foreground"
-                    >
-                      {{ $t('landing.bentoSyncActiveStatus') }} · #{{
-                        syncPulseCount
-                      }}
-                    </span>
+                  <!-- Interactive Mirror Controls -->
+                  <div
+                    class="flex flex-wrap items-center justify-between gap-2"
+                  >
+                    <div class="flex flex-wrap items-center gap-1">
+                      <Button
+                        v-for="stepKey in SYNC_ACTION_ORDER"
+                        :key="stepKey"
+                        size="sm"
+                        :variant="
+                          activeSyncAction === stepKey ? 'secondary' : 'ghost'
+                        "
+                        :data-testid="`bento-sync-step-${stepKey}`"
+                        class="h-6 px-2 text-[10px]"
+                        @click="selectSyncStep(stepKey)"
+                      >
+                        {{ syncScenarios[stepKey].label }}
+                      </Button>
+                    </div>
                     <Button
                       size="sm"
                       variant="outline"
@@ -245,26 +297,34 @@ onBeforeUnmount(() => {
                     </Button>
                   </div>
 
-                  <!-- 2x2 Tiled Browser Grid -->
-                  <div
-                    class="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-border bg-border"
-                  >
+                  <!-- 2x2 Simulated Tiled Browser Windows -->
+                  <div class="grid flex-1 grid-cols-1 gap-2 sm:grid-cols-2">
                     <div
                       v-for="win in TILED_WINDOWS"
                       :key="win.id"
                       :data-testid="`bento-sync-tile-${win.id}`"
-                      class="flex flex-col gap-2 bg-card p-2.5 transition-colors"
-                      :class="syncAnimating && 'bg-primary/5'"
+                      class="flex flex-col justify-between gap-2 rounded-lg border bg-card p-2.5 transition-colors"
+                      :class="[
+                        win.isLeader ? 'border-primary/60' : 'border-border/70',
+                        syncAnimating && 'bg-primary/5',
+                      ]"
                     >
+                      <!-- Mini Window Chrome Bar -->
                       <div
-                        class="flex items-center justify-between gap-1 font-mono text-[10px]"
+                        class="flex items-center justify-between gap-1.5 border-b border-border/50 pb-1.5 font-mono text-[10px]"
                       >
-                        <span class="font-medium text-foreground">
-                          {{ win.profile }}
-                        </span>
+                        <div class="flex min-w-0 items-center gap-1.5">
+                          <Globe class="size-3 shrink-0 text-primary" />
+                          <span class="font-semibold text-foreground">
+                            {{ win.profile }}
+                          </span>
+                          <span class="truncate text-muted-foreground">
+                            {{ currentSyncView.url }}
+                          </span>
+                        </div>
                         <Badge
                           :variant="win.isLeader ? 'default' : 'outline'"
-                          class="h-4 px-1.5 text-[9px]"
+                          class="h-4 shrink-0 px-1.5 text-[9px]"
                         >
                           {{
                             win.isLeader
@@ -274,22 +334,48 @@ onBeforeUnmount(() => {
                         </Badge>
                       </div>
 
-                      <div
-                        class="flex items-center justify-between rounded border border-border/70 bg-muted/40 px-2 py-1 font-mono text-[10px]"
-                      >
-                        <span class="truncate text-muted-foreground">
-                          click #{{ syncPulseCount }}
-                        </span>
-                        <span
-                          class="size-2 shrink-0 rounded-full transition-transform duration-300"
-                          :class="
-                            syncAnimating
-                              ? 'scale-125 bg-primary'
-                              : 'bg-muted-foreground/45'
-                          "
-                        ></span>
+                      <!-- Mini Synchronized Page Content -->
+                      <div class="flex flex-col gap-1.5 font-mono text-[10px]">
+                        <div
+                          class="flex items-center justify-between gap-1.5 rounded border border-border/70 bg-muted/45 px-2 py-1"
+                        >
+                          <span class="truncate text-foreground">
+                            {{ currentSyncView.inputText }}
+                          </span>
+                          <span
+                            class="shrink-0 rounded bg-primary/15 px-1.5 py-0.5 text-[9px] font-medium text-primary"
+                          >
+                            {{ currentSyncView.btnText }}
+                          </span>
+                        </div>
+                        <div
+                          class="flex items-center justify-between gap-1 text-[10px]"
+                        >
+                          <span class="truncate text-muted-foreground">
+                            {{ currentSyncView.statusText }}
+                          </span>
+                          <span
+                            class="size-1.5 shrink-0 rounded-full transition-transform duration-300"
+                            :class="
+                              syncAnimating
+                                ? 'scale-150 bg-primary'
+                                : 'bg-primary/70'
+                            "
+                          ></span>
+                        </div>
                       </div>
                     </div>
+                  </div>
+
+                  <div
+                    class="flex items-center justify-between gap-2 px-0.5 font-mono text-[10px] text-muted-foreground"
+                  >
+                    <span data-testid="bento-sync-status">
+                      {{ $t('landing.bentoSyncActiveStatus') }} · #{{
+                        syncPulseCount
+                      }}
+                    </span>
+                    <span>{{ $t('landing.bentoSyncMirrorHint') }}</span>
                   </div>
                 </div>
               </CardContent>
@@ -353,7 +439,9 @@ onBeforeUnmount(() => {
                 </CardDescription>
               </CardHeader>
 
-              <CardContent class="mt-auto flex flex-col gap-3 pt-0">
+              <CardContent
+                class="flex flex-1 flex-col justify-between gap-3 pt-0"
+              >
                 <ItemGroup
                   class="rounded-lg border border-border/70 bg-muted/25 p-1.5"
                 >
@@ -389,6 +477,43 @@ onBeforeUnmount(() => {
                     </Item>
                   </template>
                 </ItemGroup>
+
+                <!-- AI vs Local Browser Split Boundary Readout -->
+                <div
+                  data-testid="bento-vault-preview"
+                  class="flex flex-col gap-1.5 rounded-lg border px-3 py-2 font-mono text-[11px]"
+                  :class="
+                    allProtected
+                      ? 'border-border/70 bg-card text-foreground'
+                      : 'border-destructive/50 bg-destructive/5 text-destructive'
+                  "
+                >
+                  <div class="flex items-center justify-between gap-2">
+                    <span
+                      class="flex items-center gap-1.5 text-muted-foreground"
+                    >
+                      <Bot class="size-3.5 shrink-0 text-primary" />
+                      <span>{{ $t('landing.bentoVaultAiSeesLabel') }}</span>
+                    </span>
+                    <code class="truncate font-semibold">
+                      {{
+                        allProtected
+                          ? MCP_SECRET_REF
+                          : $t('landing.vaultAlertWarnTitle')
+                      }}
+                    </code>
+                  </div>
+                  <div
+                    class="flex items-center justify-between gap-2 text-[10px]"
+                  >
+                    <span class="text-muted-foreground">
+                      {{ $t('landing.bentoVaultLocalLabel') }}
+                    </span>
+                    <span class="truncate">
+                      {{ $t('landing.bentoVaultLocalValue') }}
+                    </span>
+                  </div>
+                </div>
 
                 <CodeBlock variant="default" size="sm">
                   <CodeBlockHeader>
