@@ -49,17 +49,27 @@ const platformTabs = computed(() => {
       ? $t('landing.tabLinuxFirst')
       : $t('landing.tabUnix');
   const winTab = {
+    badge: $t('landing.termShellBadgeWindows'),
+    hint: $t('landing.termShellHintWindows'),
     key: 'windows' as const,
     label: $t('landing.tabWindows'),
-    prompt: '>',
+    prompt: 'PS>',
   };
   const unixTab = {
+    badge: $t('landing.termShellBadgeUnix'),
+    hint: $t('landing.termShellHintUnix'),
     key: 'unix' as const,
     label: unixLabel,
     prompt: '$',
   };
   return resolvedOs.value === 'windows' ? [winTab, unixTab] : [unixTab, winTab];
 });
+
+const activeTabMeta = computed(
+  () =>
+    platformTabs.value.find((tab) => tab.key === activeTab.value) ??
+    platformTabs.value[0],
+);
 
 function clearTypingTimer() {
   if (typingTimer) {
@@ -143,24 +153,25 @@ function copyQuickCommand(cmd: string) {
     <CardContent class="flex flex-col gap-3 p-3.5 sm:p-4">
       <Tabs v-model="activeTab" class="flex flex-col gap-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5">
-            <TabsList class="grid h-8 grid-cols-2 p-0.5">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <TabsList class="inline-flex h-auto min-h-8 w-auto p-0.5">
               <TabsTrigger
                 v-for="tab in platformTabs"
                 :key="tab.key"
                 :value="tab.key"
-                class="h-7 px-3 text-xs"
+                class="h-7 px-3 text-xs whitespace-nowrap"
               >
                 {{ tab.label }}
               </TabsTrigger>
             </TabsList>
 
             <Badge
+              v-if="activeTabMeta"
               variant="outline"
-              class="hidden gap-1.5 text-[11px] font-normal text-muted-foreground sm:inline-flex"
+              class="hidden gap-1.5 font-mono text-[11px] font-normal text-muted-foreground sm:inline-flex"
             >
               <Terminal class="size-3 text-primary" />
-              <span>{{ $t('landing.terminalCallout') }}</span>
+              <span>{{ activeTabMeta.badge }}</span>
             </Badge>
           </div>
 
@@ -184,24 +195,34 @@ function copyQuickCommand(cmd: string) {
           </Button>
         </div>
 
-        <TabsContent
-          v-for="tab in platformTabs"
-          :key="tab.key"
-          :value="tab.key"
-          class="mt-0"
-        >
-          <button
-            type="button"
-            :aria-label="$t('landing.copyAria')"
-            class="flex w-full cursor-pointer items-center gap-2 overflow-x-auto rounded-lg border border-border/70 bg-muted/60 px-3.5 py-2.5 text-left font-mono text-xs text-foreground transition-colors hover:border-primary/40 hover:bg-muted/80"
-            @click="emit('copy', props.commands[tab.key])"
+        <div class="grid">
+          <TabsContent
+            v-for="tab in platformTabs"
+            :key="tab.key"
+            :value="tab.key"
+            force-mount
+            :inert="activeTab !== tab.key || undefined"
+            class="landing-tab-stack col-start-1 row-start-1 mt-0 transition-opacity duration-200 data-[state=active]:z-10 data-[state=active]:opacity-100 data-[state=inactive]:pointer-events-none data-[state=inactive]:invisible data-[state=inactive]:opacity-0"
           >
-            <span class="shrink-0 text-primary">{{ tab.prompt }}</span>
-            <code class="whitespace-nowrap">
-              {{ typedCommand }}<span class="landing-terminal-cursor"></span>
-            </code>
-          </button>
-        </TabsContent>
+            <div class="flex flex-col gap-2">
+              <button
+                type="button"
+                :aria-label="$t('landing.copyAria')"
+                class="flex w-full cursor-pointer items-center gap-2 overflow-x-auto rounded-lg border border-border/70 bg-muted/60 px-3.5 py-2.5 text-left font-mono text-xs text-foreground transition-colors hover:border-primary/40 hover:bg-muted/80"
+                @click="emit('copy', props.commands[tab.key])"
+              >
+                <span class="shrink-0 text-primary">{{ tab.prompt }}</span>
+                <code class="whitespace-nowrap">
+                  {{ typedCommand
+                  }}<span class="landing-terminal-cursor"></span>
+                </code>
+              </button>
+              <p class="px-1 text-[11px] leading-relaxed text-muted-foreground">
+                {{ tab.hint }}
+              </p>
+            </div>
+          </TabsContent>
+        </div>
       </Tabs>
 
       <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-4">

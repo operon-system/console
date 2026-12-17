@@ -23,6 +23,8 @@ import { Download, ExternalLink, Globe, Menu, Moon, Sun } from '@lucide/vue';
 
 import { $t } from '#/locales';
 
+import ReleaseStatusMenu from './ReleaseStatusMenu.vue';
+
 defineOptions({ name: 'LandingHeader' });
 
 const props = defineProps<{
@@ -46,17 +48,20 @@ const emit = defineEmits<{
     <div
       class="mx-auto flex h-14 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-8 lg:px-10"
     >
-      <a
-        href="#"
-        class="flex shrink-0 items-center gap-2.5 text-sm font-semibold tracking-tight text-foreground"
-      >
-        <img
-          :src="props.logoSrc"
-          alt="Operon"
-          class="size-6 shrink-0 rounded-md object-contain"
-        />
-        <span>Operon</span>
-      </a>
+      <div class="flex shrink-0 items-center gap-2.5">
+        <a
+          href="#"
+          class="flex shrink-0 items-center gap-2.5 text-sm font-semibold tracking-tight text-foreground"
+        >
+          <img
+            :src="props.logoSrc"
+            alt="Operon"
+            class="size-6 shrink-0 rounded-md object-contain"
+          />
+          <span>Operon</span>
+        </a>
+        <ReleaseStatusMenu :current-locale="props.currentLocale" />
+      </div>
 
       <nav
         aria-label="Primary navigation"

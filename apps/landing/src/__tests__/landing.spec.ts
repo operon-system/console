@@ -8,12 +8,17 @@ import Marquee from '../components/Marquee.vue';
 import ScrollReveal from '../components/ScrollReveal.vue';
 import SpotlightBeam from '../components/SpotlightBeam.vue';
 import SpotlightCard from '../components/SpotlightCard.vue';
+import {
+  parseReleaseStreams,
+  summarizeWorkflowRuns,
+} from '../composables/useReleaseFeed';
 import enLanding from '../locales/langs/en-US/landing.json';
 import viLanding from '../locales/langs/vi-VN/landing.json';
 import { detectClientOs, getPrioritizedOsList } from '../utils/platform';
 import BrowserIsolationOverview from '../views/landing/components/BrowserIsolationOverview.vue';
 import FaqSection from '../views/landing/components/FaqSection.vue';
 import FeaturesBentoSection from '../views/landing/components/FeaturesBentoSection.vue';
+import LandingHeader from '../views/landing/components/LandingHeader.vue';
 import LandingHero from '../views/landing/components/LandingHero.vue';
 import StealthBenchmarkSection from '../views/landing/components/StealthBenchmarkSection.vue';
 import TestimonialsSection from '../views/landing/components/TestimonialsSection.vue';
@@ -245,5 +250,67 @@ describe('@operon/landing UI primitives and sections', () => {
     await nextTick();
     expect(stealth.host.textContent).toContain('Grade A+');
     stealth.unmount();
+  });
+
+  it('parses CLI + Desktop versions, summarizes build health, and renders version pill in header', () => {
+    const streams = parseReleaseStreams(
+      [
+        { prerelease: true, tag_name: 'console-v5.9.0-beta.1' },
+        {
+          html_url:
+            'https://github.com/operon-system/operon/releases/tag/console-v5.8.2',
+          published_at: '2026-12-17T06:00:00Z',
+          tag_name: 'console-v5.8.2',
+        },
+        {
+          published_at: '2026-12-17T05:55:00Z',
+          tag_name: 'core-v1.2.7',
+        },
+      ],
+      { version: '5.8.1' },
+    );
+    expect(streams.desktop?.version).toBe('5.8.2');
+    expect(streams.cli?.version).toBe('1.2.7');
+
+    const building = summarizeWorkflowRuns([
+      { name: 'Release: Operon CLI', status: 'in_progress' },
+      {
+        conclusion: 'success',
+        name: 'Deploy: console pages',
+        status: 'completed',
+      },
+    ]);
+    expect(building.overall).toBe('building');
+
+    const failed = summarizeWorkflowRuns([
+      {
+        conclusion: 'failure',
+        name: 'Release: Operon CLI',
+        status: 'completed',
+      },
+      {
+        conclusion: 'success',
+        name: 'Deploy: console pages',
+        status: 'completed',
+      },
+    ]);
+    expect(failed.overall).toBe('failed');
+
+    const fetchMock = vi.fn(async () => ({
+      json: async () => ({ version: '5.8.2' }),
+      ok: true,
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const header = mountComponent(LandingHeader, {
+      currentLocale: 'en-US',
+      isDark: true,
+      logoSrc: '/logo.svg',
+    });
+    expect(
+      header.host.querySelector('[data-testid="release-status-trigger"]'),
+    ).not.toBeNull();
+    header.unmount();
+    vi.unstubAllGlobals();
   });
 });
