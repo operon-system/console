@@ -1,6 +1,8 @@
 # Operon Console
 
-Web `host shell` and Tauri v2 Desktop app (Vue 3, Shadcn UI, TypeScript).
+Web host shell, kernel, micro-app modules, and Tauri v2 Desktop app for Operon.
+
+Connects to the local Operon gateway at `http://127.0.0.1:8765`.
 
 ## Quick start
 
