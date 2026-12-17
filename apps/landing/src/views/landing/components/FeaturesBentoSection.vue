@@ -8,6 +8,17 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  Confirmation,
+  ConfirmationAccepted,
+  ConfirmationAction,
+  ConfirmationActions,
+  ConfirmationRejected,
+  ConfirmationRequest,
+  ConfirmationTitle,
+  Queue,
+  QueueItem,
+  QueueItemContent,
+  QueueItemIndicator,
 } from '@operon-core/shadcn-ui';
 
 import {
@@ -90,6 +101,22 @@ const selectedProfileId = ref('macos');
 const syncPulseCount = ref(1);
 const syncAnimating = ref(false);
 const gateState = ref<GateState>('paused');
+
+const gateApproval = computed(() => ({
+  approved:
+    gateState.value === 'approved'
+      ? true
+      : gateState.value === 'denied'
+        ? false
+        : undefined,
+  id: 'landing-gate-submit',
+}));
+
+const gateAiState = computed(() => {
+  if (gateState.value === 'approved') return 'approval-responded' as const;
+  if (gateState.value === 'denied') return 'output-denied' as const;
+  return 'approval-requested' as const;
+});
 
 let syncTimer: ReturnType<typeof setInterval> | undefined;
 let pulseResetTimer: ReturnType<typeof setTimeout> | undefined;
@@ -532,52 +559,65 @@ onBeforeUnmount(() => {
                 <div
                   class="flex flex-col gap-2 rounded-lg border border-border/70 bg-muted/25 p-3 font-mono text-[11px]"
                 >
-                  <div
-                    class="flex items-center justify-between rounded-md border border-border/60 bg-card px-2.5 py-1.5"
-                  >
-                    <span class="truncate text-muted-foreground">
-                      1. {{ $t('landing.bentoGateStep1') }}
-                    </span>
-                    <Badge variant="secondary" class="text-[9px]">
-                      {{ $t('landing.bentoGateAuto') }}
-                    </Badge>
-                  </div>
+                  <Queue class="border-border/60 bg-card/90 p-1.5 shadow-none">
+                    <ul class="flex flex-col gap-0.5">
+                      <QueueItem class="px-2 py-1 text-xs">
+                        <div class="flex items-center justify-between gap-2">
+                          <div class="flex min-w-0 items-center gap-2">
+                            <QueueItemIndicator completed />
+                            <QueueItemContent completed class="truncate text-xs">
+                              1. {{ $t('landing.bentoGateStep1') }}
+                            </QueueItemContent>
+                          </div>
+                          <Badge variant="secondary" class="shrink-0 text-[9px]">
+                            {{ $t('landing.bentoGateAuto') }}
+                          </Badge>
+                        </div>
+                      </QueueItem>
+                      <QueueItem class="px-2 py-1 text-xs">
+                        <div class="flex items-center justify-between gap-2">
+                          <div class="flex min-w-0 items-center gap-2">
+                            <QueueItemIndicator completed />
+                            <QueueItemContent completed class="truncate text-xs">
+                              2. {{ $t('landing.bentoGateStep2') }}
+                            </QueueItemContent>
+                          </div>
+                          <Badge variant="secondary" class="shrink-0 text-[9px]">
+                            {{ $t('landing.bentoGateAuto') }}
+                          </Badge>
+                        </div>
+                      </QueueItem>
+                    </ul>
+                  </Queue>
 
-                  <div
-                    class="flex items-center justify-between rounded-md border border-border/60 bg-card px-2.5 py-1.5"
-                  >
-                    <span class="truncate text-muted-foreground">
-                      2. {{ $t('landing.bentoGateStep2') }}
-                    </span>
-                    <Badge variant="secondary" class="text-[9px]">
-                      {{ $t('landing.bentoGateAuto') }}
-                    </Badge>
-                  </div>
-
-                  <!-- Interactive Human Gate Card -->
-                  <div
-                    class="flex flex-col gap-2 rounded-md border p-2.5 transition-colors"
+                  <!-- AI Elements Confirmation Gate -->
+                  <Confirmation
+                    :approval="gateApproval"
+                    :state="gateAiState"
+                    class="gap-2 bg-card p-2.5"
                     :class="[
-                      gateState === 'paused' && 'border-amber-500/50 bg-card',
-                      gateState === 'approved' &&
-                        'border-emerald-500/50 bg-card',
-                      gateState === 'denied' && 'border-destructive/50 bg-card',
+                      gateState === 'paused' && 'border-amber-500/50',
+                      gateState === 'approved' && 'border-emerald-500/50',
+                      gateState === 'denied' && 'border-destructive/50',
                     ]"
                   >
-                    <div class="flex items-center justify-between gap-2">
-                      <span
-                        class="flex items-center gap-1.5 font-medium text-foreground"
-                      >
+                    <ConfirmationTitle
+                      class="flex items-center justify-between gap-2 font-sans text-xs font-medium text-foreground"
+                    >
+                      <span class="flex min-w-0 items-center gap-1.5">
                         <ShieldAlert
                           v-if="gateState === 'paused'"
-                          class="size-3.5 text-amber-500"
+                          class="size-3.5 shrink-0 text-amber-500"
                         />
                         <Check
                           v-else-if="gateState === 'approved'"
-                          class="size-3.5 text-emerald-500"
+                          class="size-3.5 shrink-0 text-emerald-500"
                         />
-                        <X v-else class="size-3.5 text-destructive" />
-                        <span class="truncate">
+                        <X v-else class="size-3.5 shrink-0 text-destructive" />
+                        <span
+                          class="truncate"
+                          :class="{ shimmer: gateState === 'paused' }"
+                        >
                           3. {{ $t('landing.bentoGateStep3') }}
                         </span>
                       </span>
@@ -589,7 +629,7 @@ onBeforeUnmount(() => {
                               ? 'secondary'
                               : 'destructive'
                         "
-                        class="shrink-0 text-[9px]"
+                        class="shrink-0 font-mono text-[9px]"
                       >
                         {{
                           gateState === 'paused'
@@ -599,47 +639,79 @@ onBeforeUnmount(() => {
                               : $t('landing.bentoGateDenied')
                         }}
                       </Badge>
-                    </div>
+                    </ConfirmationTitle>
 
-                    <div
-                      class="flex flex-wrap items-center justify-between gap-2"
-                    >
-                      <span class="font-sans text-[11px] text-muted-foreground">
-                        {{ $t('landing.bentoGatePrompt') }}
-                      </span>
-
+                    <ConfirmationRequest>
                       <div
-                        v-if="gateState === 'paused'"
-                        class="flex items-center gap-1.5"
+                        class="flex flex-wrap items-center justify-between gap-2"
                       >
-                        <Button
-                          size="sm"
-                          class="h-6 px-2 text-[10px]"
-                          @click="gateState = 'approved'"
+                        <span
+                          class="font-sans text-[11px] text-muted-foreground"
                         >
-                          {{ $t('landing.bentoGateApproveBtn') }}
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          class="h-6 px-2 text-[10px]"
-                          @click="gateState = 'denied'"
-                        >
-                          {{ $t('landing.bentoGateDenyBtn') }}
-                        </Button>
+                          {{ $t('landing.bentoGatePrompt') }}
+                        </span>
+                        <ConfirmationActions>
+                          <ConfirmationAction
+                            size="sm"
+                            class="h-6 px-2 text-[10px]"
+                            @click="gateState = 'approved'"
+                          >
+                            {{ $t('landing.bentoGateApproveBtn') }}
+                          </ConfirmationAction>
+                          <ConfirmationAction
+                            size="sm"
+                            variant="outline"
+                            class="h-6 px-2 text-[10px]"
+                            @click="gateState = 'denied'"
+                          >
+                            {{ $t('landing.bentoGateDenyBtn') }}
+                          </ConfirmationAction>
+                        </ConfirmationActions>
                       </div>
-                      <Button
-                        v-else
-                        size="sm"
-                        variant="ghost"
-                        class="h-6 px-2 text-[10px]"
-                        @click="gateState = 'paused'"
+                    </ConfirmationRequest>
+
+                    <ConfirmationAccepted>
+                      <div
+                        class="flex flex-wrap items-center justify-between gap-2"
                       >
-                        <RotateCcw class="size-3" />
-                        <span>{{ $t('landing.bentoGateResetBtn') }}</span>
-                      </Button>
-                    </div>
-                  </div>
+                        <span
+                          class="font-sans text-[11px] text-muted-foreground"
+                        >
+                          {{ $t('landing.bentoGatePrompt') }}
+                        </span>
+                        <ConfirmationAction
+                          size="sm"
+                          variant="ghost"
+                          class="h-6 px-2 text-[10px]"
+                          @click="gateState = 'paused'"
+                        >
+                          <RotateCcw data-icon="inline-start" />
+                          <span>{{ $t('landing.bentoGateResetBtn') }}</span>
+                        </ConfirmationAction>
+                      </div>
+                    </ConfirmationAccepted>
+
+                    <ConfirmationRejected>
+                      <div
+                        class="flex flex-wrap items-center justify-between gap-2"
+                      >
+                        <span
+                          class="font-sans text-[11px] text-muted-foreground"
+                        >
+                          {{ $t('landing.bentoGatePrompt') }}
+                        </span>
+                        <ConfirmationAction
+                          size="sm"
+                          variant="ghost"
+                          class="h-6 px-2 text-[10px]"
+                          @click="gateState = 'paused'"
+                        >
+                          <RotateCcw data-icon="inline-start" />
+                          <span>{{ $t('landing.bentoGateResetBtn') }}</span>
+                        </ConfirmationAction>
+                      </div>
+                    </ConfirmationRejected>
+                  </Confirmation>
                 </div>
               </CardContent>
             </SpotlightCard>

@@ -116,7 +116,7 @@ function handleScenarioChange(value: unknown) {
                 <TraceIcon>
                   <Sparkles />
                 </TraceIcon>
-                <TraceTitle class="text-xs">
+                <TraceTitle class="shimmer text-xs">
                   {{ scenarioContent.trace }}
                 </TraceTitle>
               </TraceLine>

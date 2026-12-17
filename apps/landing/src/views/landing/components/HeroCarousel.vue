@@ -1,9 +1,29 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
-import { Badge, Button, CardContent } from '@operon-core/shadcn-ui';
+import {
+  Badge,
+  Button,
+  CardContent,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupTextarea,
+  Queue,
+  QueueItem,
+  QueueItemContent,
+  QueueItemIndicator,
+  QueueList,
+  QueueSection,
+  QueueSectionContent,
+  QueueSectionLabel,
+  QueueSectionTrigger,
+  Suggestion,
+  Suggestions,
+} from '@operon-core/shadcn-ui';
 
 import {
+  ArrowUp,
   Bot,
   Check,
   ChevronLeft,
@@ -79,6 +99,24 @@ const currentPromptFlow = computed(
   () => promptPresets.value[activePrompt.value],
 );
 
+const draftPrompt = ref(currentPromptFlow.value.prompt);
+
+watch(
+  () => currentPromptFlow.value.prompt,
+  (nextPrompt) => {
+    draftPrompt.value = nextPrompt;
+  },
+);
+
+const BATCH_PROFILES = [
+  { id: 'US-01', running: true, task: 'Checkout sync · mirror active' },
+  { id: 'US-02', running: true, task: 'Order export · CDP attached' },
+  { id: 'EU-01', running: true, task: 'Inventory audit · proxy OK' },
+  { id: 'EU-02', running: false, task: 'Waiting admission slot' },
+  { id: 'JP-01', running: false, task: 'Waiting admission slot' },
+  { id: 'SG-01', running: false, task: 'Waiting admission slot' },
+] as const;
+
 const slides = computed(() => [
   {
     badge: $t('landing.heroSlide1Badge'),
@@ -138,6 +176,15 @@ function replayPromptPipeline() {
 
 function selectPromptPreset(key: PromptPresetKey) {
   activePrompt.value = key;
+  draftPrompt.value = promptPresets.value[key].prompt;
+  replayPromptPipeline();
+}
+
+function submitPromptInput() {
+  const nextText = draftPrompt.value.trim();
+  if (!nextText) {
+    draftPrompt.value = currentPromptFlow.value.prompt;
+  }
   replayPromptPipeline();
 }
 
@@ -294,79 +341,131 @@ onBeforeUnmount(() => {
         <div
           class="flex flex-col justify-center rounded-xl border border-border/70 bg-muted/25 p-4 text-xs lg:col-span-7"
         >
-          <!-- Slide 1: Prompt-to-Block Live Pipeline -->
-          <div v-if="slide.id === 'agent'" class="flex flex-col gap-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5">
-                <Button
-                  v-for="key in ['facebook', 'portal'] as const"
-                  :key="key"
-                  size="sm"
-                  :variant="activePrompt === key ? 'secondary' : 'ghost'"
-                  class="h-6 px-2 text-[11px]"
-                  @click="selectPromptPreset(key)"
-                >
-                  {{ promptPresets[key].label }}
-                </Button>
-              </div>
-              <Button
-                size="sm"
-                variant="ghost"
-                class="h-6 px-2 font-mono text-[10px] text-muted-foreground"
-                @click="replayPromptPipeline"
-              >
-                <RotateCcw class="size-3" />
-                <span>{{ $t('landing.heroPromptReplay') }}</span>
-              </Button>
-            </div>
+          <!-- Slide 1: Queue + Prompt Input Live Pipeline -->
+          <div v-if="slide.id === 'agent'" class="flex flex-col gap-2">
+            <Suggestions class="scroll-fade-x pb-0.5">
+              <Suggestion
+                v-for="key in ['facebook', 'portal'] as const"
+                :key="key"
+                :suggestion="promptPresets[key].label"
+                :variant="activePrompt === key ? 'secondary' : 'outline'"
+                class="h-6 px-2.5 text-[11px]"
+                @click="selectPromptPreset(key)"
+              />
+            </Suggestions>
 
-            <div
-              class="flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground"
-            >
-              <Sparkles class="size-3.5 shrink-0 text-primary" />
-              <span class="font-medium">{{ currentPromptFlow.prompt }}</span>
-            </div>
-
-            <div class="flex flex-col gap-1.5 font-mono text-[11px]">
-              <button
-                v-for="(step, sIdx) in currentPromptFlow.steps"
-                :key="step.badge"
-                type="button"
-                class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-md border px-3 py-1.5 text-left transition-colors"
-                :class="[
-                  sIdx === pipelineStage &&
-                    'border-primary/50 bg-card text-foreground',
-                  sIdx < pipelineStage &&
-                    'border-border/60 bg-card text-foreground',
-                  sIdx > pipelineStage &&
-                    'border-border/40 bg-card/40 text-muted-foreground opacity-65',
-                ]"
-                @click="pipelineStage = sIdx"
+            <div class="flex flex-col">
+              <Queue
+                class="rounded-b-none border-b-0 bg-card/85 px-2.5 pt-2 pb-1.5 shadow-none"
               >
-                <span class="flex min-w-0 items-center gap-2">
-                  <Check
-                    v-if="sIdx <= pipelineStage"
-                    class="size-3 shrink-0 text-emerald-500"
+                <QueueSection default-open>
+                  <QueueSectionTrigger
+                    class="bg-transparent px-1.5 py-1 text-[11px] hover:bg-muted/50"
+                  >
+                    <QueueSectionLabel
+                      :count="currentPromptFlow.steps.length"
+                      :label="$t('landing.heroQueueRunningLabel')"
+                    />
+                  </QueueSectionTrigger>
+                  <QueueSectionContent>
+                    <ul class="mt-1 flex flex-col gap-0.5 font-mono text-[11px]">
+                      <QueueItem
+                        v-for="(step, sIdx) in currentPromptFlow.steps"
+                        :key="step.badge"
+                        class="cursor-pointer px-2 py-1"
+                        @click="pipelineStage = sIdx"
+                      >
+                        <div class="flex items-center justify-between gap-2">
+                          <div class="flex min-w-0 items-center gap-2">
+                            <QueueItemIndicator
+                              :completed="sIdx < pipelineStage"
+                              :class="[
+                                sIdx === pipelineStage &&
+                                  pipelineStage < 3 &&
+                                  'animate-pulse border-primary bg-primary',
+                                sIdx === pipelineStage &&
+                                  pipelineStage === 3 &&
+                                  'border-primary bg-primary',
+                              ]"
+                            />
+                            <QueueItemContent
+                              :completed="sIdx < pipelineStage"
+                              class="truncate text-[11px]"
+                              :class="{
+                                shimmer:
+                                  sIdx === pipelineStage && pipelineStage < 3,
+                                'font-medium text-foreground':
+                                  sIdx === pipelineStage,
+                              }"
+                            >
+                              {{ step.label }}
+                            </QueueItemContent>
+                          </div>
+                          <Badge
+                            :variant="
+                              sIdx === 3 && pipelineStage === 3
+                                ? 'default'
+                                : 'outline'
+                            "
+                            class="shrink-0 font-mono text-[10px]"
+                          >
+                            {{ step.badge }}
+                          </Badge>
+                        </div>
+                      </QueueItem>
+                    </ul>
+                  </QueueSectionContent>
+                </QueueSection>
+              </Queue>
+
+              <form @submit.prevent="submitPromptInput">
+                <InputGroup class="rounded-t-none bg-background/95 shadow-none">
+                  <InputGroupTextarea
+                    v-model="draftPrompt"
+                    rows="1"
+                    class="min-h-9 py-2 text-xs"
+                    :placeholder="$t('landing.heroPromptPlaceholder')"
+                    @keydown.enter.exact.prevent="submitPromptInput"
                   />
-                  <span
-                    v-else
-                    class="size-2 shrink-0 rounded-full bg-border"
-                  ></span>
-                  <span class="truncate">{{ step.label }}</span>
-                </span>
-                <Badge
-                  :variant="
-                    sIdx === 3 && pipelineStage === 3 ? 'default' : 'outline'
-                  "
-                  class="shrink-0 font-mono text-[10px]"
-                >
-                  {{ step.badge }}
-                </Badge>
-              </button>
+                  <InputGroupAddon
+                    align="block-end"
+                    class="justify-between border-t border-border/50 pt-1.5 pb-1.5"
+                  >
+                    <Badge
+                      variant="secondary"
+                      class="gap-1 font-mono text-[10px]"
+                    >
+                      <Sparkles class="size-3 text-primary" />
+                      <span>work-01</span>
+                    </Badge>
+
+                    <div class="flex items-center gap-1">
+                      <InputGroupButton
+                        type="button"
+                        size="xs"
+                        variant="ghost"
+                        class="font-mono text-[10px] text-muted-foreground"
+                        @click="replayPromptPipeline"
+                      >
+                        <RotateCcw data-icon="inline-start" />
+                        <span>{{ $t('landing.heroPromptReplay') }}</span>
+                      </InputGroupButton>
+                      <InputGroupButton
+                        type="submit"
+                        size="icon-xs"
+                        variant="default"
+                        :aria-label="$t('landing.heroPromptRunAria')"
+                      >
+                        <ArrowUp />
+                      </InputGroupButton>
+                    </div>
+                  </InputGroupAddon>
+                </InputGroup>
+              </form>
             </div>
           </div>
 
-          <!-- Slide 2: Batch Scale & Admission Control -->
+          <!-- Slide 2: Batch Scale & Admission Queue -->
           <div
             v-else-if="slide.id === 'scale'"
             class="flex flex-col gap-2.5 font-mono"
@@ -379,27 +478,49 @@ onBeforeUnmount(() => {
                 0px gap · capped
               </Badge>
             </div>
-            <div class="grid grid-cols-3 gap-1.5 text-[11px]">
-              <div
-                v-for="slot in [
-                  'US-01',
-                  'US-02',
-                  'EU-01',
-                  'EU-02',
-                  'JP-01',
-                  'SG-01',
-                ]"
-                :key="slot"
-                class="flex items-center justify-between rounded-md border border-border/60 bg-card px-2.5 py-2"
+            <Queue class="bg-card/85 px-2.5 py-2 shadow-none">
+              <QueueList
+                class="scroll-fade-y mt-0 [&_[data-slot=scroll-area-viewport]]:max-h-[156px]"
               >
-                <span class="text-foreground">{{ slot }}</span>
-                <span class="size-2 rounded-full bg-emerald-500"></span>
-              </div>
-            </div>
+                <QueueItem
+                  v-for="slot in BATCH_PROFILES"
+                  :key="slot.id"
+                  class="px-2 py-1"
+                >
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex min-w-0 items-center gap-2">
+                      <QueueItemIndicator
+                        :class="
+                          slot.running
+                            ? 'animate-pulse border-primary bg-primary'
+                            : undefined
+                        "
+                      />
+                      <QueueItemContent
+                        class="truncate text-[11px]"
+                        :class="{ shimmer: slot.running }"
+                      >
+                        {{ slot.id }} · {{ slot.task }}
+                      </QueueItemContent>
+                    </div>
+                    <Badge
+                      :variant="slot.running ? 'secondary' : 'outline'"
+                      class="shrink-0 font-mono text-[10px]"
+                    >
+                      {{
+                        slot.running
+                          ? $t('landing.heroScaleRunning')
+                          : $t('landing.heroScaleQueued')
+                      }}
+                    </Badge>
+                  </div>
+                </QueueItem>
+              </QueueList>
+            </Queue>
             <div
               class="flex items-center justify-between rounded-md bg-card px-3 py-2 text-[11px] text-muted-foreground"
             >
-              <span>Concurrent cap: 6 / 9 queued safely</span>
+              <span>Concurrent cap: 3 active · 3 queued</span>
               <Badge variant="outline" class="text-[10px]">RAM Guard</Badge>
             </div>
           </div>

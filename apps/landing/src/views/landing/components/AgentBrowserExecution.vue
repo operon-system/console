@@ -173,7 +173,10 @@ function nextStep() {
             <TraceIcon>
               <component :is="currentStep.icon" />
             </TraceIcon>
-            <TraceTitle class="font-medium text-foreground">
+            <TraceTitle
+              class="font-medium text-foreground"
+              :class="{ shimmer: activeIndex < 3 }"
+            >
               {{ currentStep.title }}
             </TraceTitle>
           </TraceLine>
