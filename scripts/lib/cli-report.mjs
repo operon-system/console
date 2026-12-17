@@ -2,6 +2,7 @@ import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 
 const FRAMES = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
 
@@ -112,41 +113,51 @@ export function parseCliArgs(
   argv,
   { allowPositionals = true, booleanFlags = [], valueFlags = [] } = {},
 ) {
-  const boolSet = new Set(['--help', '-h', ...booleanFlags]);
-  const valSet = new Set(valueFlags);
+  const shortSet = new Set(
+    [...booleanFlags, ...valueFlags]
+      .filter((f) => /^-[^-]$/.test(f))
+      .map((f) => f.slice(1)),
+  );
+  const options = { help: { short: 'h', type: 'boolean' } };
+  const register = (list, type) => {
+    for (const raw of list) {
+      if (!raw.startsWith('--')) continue;
+      const key = raw.slice(2);
+      const short = shortSet.has(key[0]) ? key[0] : undefined;
+      options[key] = short ? { short, type } : { type };
+    }
+  };
+  register(booleanFlags, 'boolean');
+  register(valueFlags, 'string');
+
+  let res;
+  try {
+    res = parseArgs({ allowPositionals, args: argv, options, strict: true });
+  } catch (error) {
+    if (error?.code === 'ERR_PARSE_ARGS_INVALID_OPTION_VALUE') {
+      const optName = error.message.match(/Option '(--[^\s<']+)/)?.[1] ?? '';
+      throw new Error(`Missing value for option '${optName}'`, { cause: error });
+    }
+    throw error;
+  }
+
   const flags = new Set();
   const values = {};
-  const positionals = [];
-
-  for (let i = 0; i < argv.length; i += 1) {
-    const arg = argv[i];
-    if (arg.startsWith('-') && arg !== '-') {
-      const eqIdx = arg.indexOf('=');
-      const name = eqIdx > 0 ? arg.slice(0, eqIdx) : arg;
-      if (boolSet.has(name) && eqIdx === -1) {
-        flags.add(name);
-      } else if (valSet.has(name)) {
-        const val = eqIdx > 0 ? arg.slice(eqIdx + 1) : argv[i + 1];
-        if (!val || (eqIdx === -1 && val.startsWith('-'))) {
-          throw new Error(`Missing value for option '${name}'`);
-        }
-        values[name] = val;
-        if (eqIdx === -1) i += 1;
-      } else {
-        throw new Error(`Unknown option '${name}'`);
+  for (const [key, val] of Object.entries(res.values)) {
+    const flag = `--${key}`;
+    if (typeof val === 'boolean' && val) flags.add(flag);
+    if (typeof val === 'string') {
+      if (!val || val.startsWith('-')) {
+        throw new Error(`Missing value for option '${flag}'`);
       }
-    } else {
-      if (!allowPositionals) {
-        throw new Error(`Unexpected argument '${arg}'`);
-      }
-      positionals.push(arg);
+      values[flag] = val;
     }
   }
 
   return {
     flags,
-    help: flags.has('-h') || flags.has('--help'),
-    positionals,
+    help: Boolean(res.values.help),
+    positionals: res.positionals,
     values,
   };
 }
