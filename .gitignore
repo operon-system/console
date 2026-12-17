@@ -46,6 +46,7 @@ vite.config.mts.*
 vite.config.mjs.*
 vite.config.js.*
 vite.config.ts.*
+!scripts/templates/**/*.tpl
 
 # Editor directories and files
 .idea
