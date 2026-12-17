@@ -5,7 +5,7 @@ import { computed } from 'vue';
 
 import { OperonVxeFooterMetrics } from '@operon/common-ui';
 
-import { CheckCircle2, Globe, Shield, Wifi } from '@lucide/vue';
+import { CheckCircle2, Shield, Wifi } from '@lucide/vue';
 
 import { $t } from '../../locales';
 
@@ -41,13 +41,6 @@ function sharePercent(count: number): number {
 }
 
 const items = computed<FooterMetricItem[]>(() => [
-  {
-    key: 'all',
-    label: $t('browsers.kpi_total'),
-    icon: Globe,
-    iconClass: 'text-muted-foreground',
-    value: props.stats.total,
-  },
   {
     key: 'running',
     label: $t('browsers.kpi_running'),

@@ -1626,6 +1626,15 @@ describe('operon vxe-table shadcn-vue adapter', () => {
       wrapper.find('[data-testid="metric-footer-running"]').classes(),
     ).toContain('bg-primary/15');
 
+    await wrapper.setProps({
+      loaded: 25,
+      selectedFilters: {},
+      total: 25,
+    });
+    expect(wrapper.find('[data-testid="footer-rows-ratio"]').text()).toContain(
+      '25',
+    );
+
     wrapper.unmount();
   });
 

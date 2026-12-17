@@ -3,6 +3,7 @@ import type { Component } from 'vue';
 
 import { computed } from 'vue';
 
+import { $t } from '@operon/locales';
 import { Skeleton, Spinner } from '@operon-core/shadcn-ui';
 
 import {
@@ -71,7 +72,7 @@ const ratioText = computed(() => {
   ) {
     return `${props.total} / ${allSourceTotal.value}`;
   }
-  return '';
+  return `${$t('common.total')} ${props.total}`;
 });
 
 function isInteractive(item: FooterMetricItem): boolean {
