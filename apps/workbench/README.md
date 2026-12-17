@@ -7,4 +7,4 @@ pnpm dev:workbench  # Web (port 5320)
 pnpm dev:desktop    # Tauri desktop
 ```
 
-See [Architecture](../../docs/ARCHITECTURE.md) and [Development](../../docs/DEVELOPMENT.md).
+See [Architecture](../../../docs/console/ARCHITECTURE.md) and [Development](../../../docs/console/DEVELOPMENT.md).

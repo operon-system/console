@@ -1,6 +1,6 @@
 # Contributing
 
-1. Branch from `main`, keep changes focused, and respect [architecture boundaries](../docs/ARCHITECTURE.md).
+1. Branch from `main`, keep changes focused, and respect [architecture boundaries](../../docs/console/ARCHITECTURE.md).
 2. Verify locally before opening a PR:
    ```sh
    pnpm check && pnpm lint && pnpm test:unit
