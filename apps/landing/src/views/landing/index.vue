@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { SupportedLanguagesType } from '@operon/locales';
 
-import type { PreviewTabKey } from './components/ConsolePreview.vue';
 import type { CopyStatus } from './components/QuickstartTerminal.vue';
 
 import { computed, onBeforeUnmount, ref } from 'vue';
@@ -23,15 +22,14 @@ import {
   getPrioritizedOsList,
 } from '#/utils/platform';
 
-import ConsolePreview from './components/ConsolePreview.vue';
 import FaqSection from './components/FaqSection.vue';
 import FeaturesBentoSection from './components/FeaturesBentoSection.vue';
+import HeroCarousel from './components/HeroCarousel.vue';
+import HybridInteractionSection from './components/HybridInteractionSection.vue';
 import LandingFooter from './components/LandingFooter.vue';
 import LandingHeader from './components/LandingHeader.vue';
 import LandingHero from './components/LandingHero.vue';
 import QuickstartTerminal from './components/QuickstartTerminal.vue';
-import StealthBenchmarkSection from './components/StealthBenchmarkSection.vue';
-import TestimonialsSection from './components/TestimonialsSection.vue';
 
 defineOptions({ name: 'LandingPage' });
 
@@ -51,7 +49,6 @@ const INSTALL_COMMANDS = {
 const clientOs = detectClientOs();
 
 const { isDark } = usePreferences();
-const activePreviewTab = ref<PreviewTabKey>('agent-browser');
 const copyStatus = ref<CopyStatus>('idle');
 let copyResetTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -116,10 +113,7 @@ function openExternalLink(target: keyof typeof EXTERNAL_URLS) {
   openWindow(EXTERNAL_URLS[target], { target: '_blank' });
 }
 
-function scrollToTarget(targetId: string, previewTab?: PreviewTabKey) {
-  if (previewTab) {
-    activePreviewTab.value = previewTab;
-  }
+function scrollToTarget(targetId: string) {
   if (typeof document === 'undefined') {
     return;
   }
@@ -142,6 +136,7 @@ async function handleLocaleChange(value: unknown) {
 
 <template>
   <div
+    data-testid="landing-page"
     class="relative flex min-h-dvh w-full flex-col overflow-x-clip bg-background text-foreground"
   >
     <LandingHeader
@@ -154,7 +149,10 @@ async function handleLocaleChange(value: unknown) {
       @toggle-theme="toggleTheme"
     />
 
-    <main class="relative flex w-full flex-1 flex-col">
+    <main
+      data-testid="landing-main"
+      class="relative flex w-full flex-1 flex-col"
+    >
       <LandingHero
         :copy-status="copyStatus"
         :desktop-cta-label="desktopCtaLabel"
@@ -166,16 +164,18 @@ async function handleLocaleChange(value: unknown) {
       <section
         id="quickstart"
         data-section="quickstart"
+        data-testid="quickstart-section"
         class="w-full scroll-mt-20 border-b border-border/50 bg-muted/20 py-14 sm:py-20"
       >
         <div
-          class="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 sm:px-8 lg:px-10"
+          class="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 sm:px-8 lg:px-10"
         >
           <div class="flex flex-col items-center gap-2 text-center">
             <Badge variant="outline" class="w-fit">
               {{ $t('landing.terminalCallout') }}
             </Badge>
             <h2
+              data-testid="quickstart-title"
               class="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
             >
               {{ $t('landing.quickstartTitle') }}
@@ -194,13 +194,22 @@ async function handleLocaleChange(value: unknown) {
         </div>
       </section>
 
-      <ConsolePreview v-model:active-tab="activePreviewTab" />
+      <section
+        id="hero-carousel"
+        data-section="hero-carousel"
+        data-testid="hero-carousel-section"
+        class="w-full border-b border-border/50 bg-background py-12 sm:py-16"
+      >
+        <div
+          class="mx-auto flex w-full max-w-7xl justify-center px-4 sm:px-8 lg:px-10"
+        >
+          <HeroCarousel />
+        </div>
+      </section>
 
       <FeaturesBentoSection />
 
-      <StealthBenchmarkSection />
-
-      <TestimonialsSection />
+      <HybridInteractionSection />
 
       <FaqSection />
     </main>

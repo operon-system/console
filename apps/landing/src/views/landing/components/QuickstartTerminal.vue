@@ -146,6 +146,7 @@ function copyQuickCommand(cmd: string) {
 <template>
   <SpotlightCard
     id="quickstart-cli"
+    data-testid="quickstart-terminal"
     class="landing-terminal-frame scroll-mt-24 gap-0 bg-card/85 py-0 text-left backdrop-blur-md"
     glow-color="neutral"
     outer-glow
@@ -159,6 +160,7 @@ function copyQuickCommand(cmd: string) {
                 v-for="tab in platformTabs"
                 :key="tab.key"
                 :value="tab.key"
+                :data-testid="`quickstart-tab-${tab.key}`"
                 class="h-7 px-3 text-xs whitespace-nowrap"
               >
                 {{ tab.label }}
@@ -178,6 +180,7 @@ function copyQuickCommand(cmd: string) {
           <Button
             size="sm"
             variant="secondary"
+            data-testid="quickstart-copy-btn"
             :aria-label="$t('landing.copyAria')"
             class="h-8 text-xs"
             @click="emit('copy', activeCommand)"
@@ -200,6 +203,7 @@ function copyQuickCommand(cmd: string) {
             v-for="tab in platformTabs"
             :key="tab.key"
             :value="tab.key"
+            :data-testid="`quickstart-panel-${tab.key}`"
             force-mount
             :inert="activeTab !== tab.key || undefined"
             class="landing-tab-stack col-start-1 row-start-1 mt-0 transition-opacity duration-200 data-[state=active]:z-10 data-[state=active]:opacity-100 data-[state=inactive]:pointer-events-none data-[state=inactive]:invisible data-[state=inactive]:opacity-0"
@@ -207,6 +211,7 @@ function copyQuickCommand(cmd: string) {
             <div class="flex flex-col gap-2">
               <button
                 type="button"
+                :data-testid="`quickstart-command-btn-${tab.key}`"
                 :aria-label="$t('landing.copyAria')"
                 class="flex w-full cursor-pointer items-center gap-2 overflow-x-auto rounded-lg border border-border/70 bg-muted/60 px-3.5 py-2.5 text-left font-mono text-xs text-foreground transition-colors hover:border-primary/40 hover:bg-muted/80"
                 @click="emit('copy', props.commands[tab.key])"
@@ -230,6 +235,7 @@ function copyQuickCommand(cmd: string) {
           v-for="(item, idx) in quickCommands"
           :key="item.cmd"
           type="button"
+          :data-testid="`quickstart-quick-cmd-${idx + 1}`"
           :title="item.comment"
           :style="{ animationDelay: `${220 + idx * 80}ms` }"
           class="landing-interactive-row landing-terminal-line group flex flex-col gap-0.5 rounded-lg border border-border/50 bg-background/50 px-2.5 py-2 text-left transition-colors hover:border-primary/40 hover:bg-muted/50"

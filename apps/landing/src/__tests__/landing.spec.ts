@@ -4,7 +4,6 @@ import { createMemoryHistory, createRouter } from 'vue-router';
 import { describe, expect, it, vi } from 'vitest';
 
 import { createLandingRoutes } from '../bootstrap';
-import Marquee from '../components/Marquee.vue';
 import ScrollReveal from '../components/ScrollReveal.vue';
 import SpotlightBeam from '../components/SpotlightBeam.vue';
 import SpotlightCard from '../components/SpotlightCard.vue';
@@ -15,18 +14,25 @@ import {
 import enLanding from '../locales/langs/en-US/landing.json';
 import viLanding from '../locales/langs/vi-VN/landing.json';
 import { detectClientOs, getPrioritizedOsList } from '../utils/platform';
-import BrowserIsolationOverview from '../views/landing/components/BrowserIsolationOverview.vue';
 import FaqSection from '../views/landing/components/FaqSection.vue';
 import FeaturesBentoSection from '../views/landing/components/FeaturesBentoSection.vue';
+import HeroCarousel from '../views/landing/components/HeroCarousel.vue';
+import HybridInteractionSection from '../views/landing/components/HybridInteractionSection.vue';
+import LandingFooter from '../views/landing/components/LandingFooter.vue';
 import LandingHeader from '../views/landing/components/LandingHeader.vue';
 import LandingHero from '../views/landing/components/LandingHero.vue';
-import StealthBenchmarkSection from '../views/landing/components/StealthBenchmarkSection.vue';
-import TestimonialsSection from '../views/landing/components/TestimonialsSection.vue';
+import QuickstartTerminal from '../views/landing/components/QuickstartTerminal.vue';
 
 vi.mock('#/locales', () => ({
-  $t: (key: string) => {
+  $t: (key: string, params?: Record<string, unknown>) => {
     const subKey = key.replace(/^landing\./, '') as keyof typeof enLanding;
-    return enLanding[subKey] ?? key;
+    let text = enLanding[subKey] ?? key;
+    if (params) {
+      for (const [paramKey, paramValue] of Object.entries(params)) {
+        text = text.replaceAll(`{${paramKey}}`, String(paramValue));
+      }
+    }
+    return text;
   },
   loadLocaleMessages: vi.fn(async () => {}),
 }));
@@ -81,6 +87,8 @@ describe('@operon/landing standalone routing', () => {
       expect(viVal).not.toContain('—');
       expect(enVal).not.toContain(';');
       expect(viVal).not.toContain(';');
+      expect(enVal.toLowerCase()).not.toContain('data-testid');
+      expect(viVal.toLowerCase()).not.toContain('data-testid');
     }
   });
 
@@ -108,39 +116,271 @@ describe('@operon/landing UI primitives and sections', () => {
     view.unmount();
   });
 
-  it('renders SpotlightBeam and HeroCarousel inside LandingHero without Open Web Console button', async () => {
+  it('renders SpotlightBeam inside LandingHero and HeroCarousel independently without Open Web Console button', async () => {
     const onCopy = vi.fn();
-    const view = mountComponent(LandingHero, {
+    const heroView = mountComponent(LandingHero, {
       copyStatus: 'idle',
       desktopCtaLabel: 'Download for Windows',
       heroCopyLabel: 'Copy Install Command',
       onCopyInstall: onCopy,
     });
 
-    expect(view.host.querySelector('.landing-spotlight-beam')).not.toBeNull();
-    expect(view.host.textContent).not.toContain('Open Web Console');
-    expect(view.host.textContent).toContain(enLanding.heroSlide1Title);
-    expect(view.host.textContent).toContain(enLanding.heroPrompt1Step1);
-    expect(view.host.textContent).toContain('fb.comment.v2');
-
-    const portalPresetBtn = [...view.host.querySelectorAll('button')].find(
-      (btn) => btn.textContent?.includes(enLanding.heroPrompt2Chip),
-    );
-    portalPresetBtn?.click();
-    await nextTick();
-    expect(view.host.textContent).toContain('portal.export.v2');
-
-    const firstBtn = view.host.querySelector('button');
+    expect(
+      heroView.host.querySelector('.landing-spotlight-beam'),
+    ).not.toBeNull();
+    expect(heroView.host.textContent).not.toContain('Open Web Console');
+    const firstBtn = heroView.host.querySelector('button');
     firstBtn?.click();
     await nextTick();
     expect(onCopy).toHaveBeenCalledTimes(1);
+    heroView.unmount();
 
+    const view = mountComponent(HeroCarousel);
+    const getCounterText = () =>
+      view.host
+        .querySelector('[data-testid="hero-carousel-counter"]')
+        ?.textContent?.trim();
+
+    expect(getCounterText()).toBe('1 / 4');
+
+    // Slide 1 (discovery)
+    expect(view.host.textContent).toContain(enLanding.heroSlide1Title);
+    expect(view.host.textContent).toContain(enLanding.heroPrompt1Step1);
+    expect(view.host.textContent).toContain('0 tokens');
+    expect(view.host.textContent).toContain('button[aria-label="Export CSV"]');
+    expect(enLanding.heroPrompt1Text).not.toContain('portal.sync.v2');
+    expect(enLanding.heroPrompt2Text).not.toContain('portal.export.v2');
+    expect(view.host.textContent).toContain('portal.sync.v2');
+    expect(view.host.textContent).toContain('ops-portal.local');
+
+    view.host
+      .querySelector<HTMLButtonElement>(
+        '[data-testid="hero-prompt-preset-portal"]',
+      )
+      ?.click();
+    await nextTick();
+    expect(view.host.textContent).toContain('vendor-audit.local');
+    expect(view.host.textContent).toContain('portal.export.v2');
+    expect(view.host.textContent).toContain('input[name="invoice_month"]');
+
+    // Advance through all 4 slides via Next button
     const nextSlideBtn = view.host.querySelector<HTMLButtonElement>(
-      'button[aria-label="Next slide"]',
+      '[data-testid="hero-carousel-next-btn"]',
     );
     nextSlideBtn?.click();
     await nextTick();
+    expect(getCounterText()).toBe('2 / 4');
     expect(view.host.textContent).toContain(enLanding.heroSlide2Title);
+
+    // Slide 2 (blocks)
+    const syncBlockItem = view.host.querySelector<HTMLButtonElement>(
+      '[data-testid="hero-block-item-sync"]',
+    );
+    const blockDetail = view.host.querySelector<HTMLElement>(
+      '[data-testid="hero-block-detail"]',
+    );
+    expect(syncBlockItem?.dataset.active).toBe('true');
+    expect(blockDetail?.textContent).toContain('sheet.sync_rows');
+    expect(blockDetail?.textContent).toContain('67%');
+    expect(blockDetail?.textContent).toContain('4/6');
+
+    view.host
+      .querySelector<HTMLButtonElement>(
+        '[data-testid="hero-block-simulate-pass-btn"]',
+      )
+      ?.click();
+    await nextTick();
+    expect(blockDetail?.textContent).toContain('5/7');
+    expect(blockDetail?.textContent).toContain('71%');
+
+    const blockHealBtn = view.host.querySelector<HTMLButtonElement>(
+      '[data-testid="hero-block-simulate-heal-btn"]',
+    );
+    blockHealBtn?.click();
+    await nextTick();
+    expect(syncBlockItem?.textContent).toContain(
+      enLanding.heroBlockStatusHealed,
+    );
+    expect(blockDetail?.textContent).toContain(
+      'button[aria-label="Sync Sheet"]',
+    );
+
+    view.host
+      .querySelector<HTMLButtonElement>('[data-testid="hero-block-reset-btn"]')
+      ?.click();
+    await nextTick();
+    expect(blockDetail?.textContent).toContain('4/6');
+    expect(blockDetail?.textContent).toContain('67%');
+
+    view.host
+      .querySelector<HTMLButtonElement>(
+        '[data-testid="hero-block-item-export"]',
+      )
+      ?.click();
+    await nextTick();
+    expect(blockDetail?.textContent).toContain(
+      'button[aria-label="Export CSV"]',
+    );
+    blockHealBtn?.click();
+    await nextTick();
+    expect(blockDetail?.textContent).toContain('a[download="orders_w50.csv"]');
+    blockHealBtn?.click();
+    await nextTick();
+    expect(blockDetail?.textContent).toContain(
+      'button[aria-label="Export CSV"]',
+    );
+
+    // Advance to Slide 3 (workflow)
+    nextSlideBtn?.click();
+    await nextTick();
+    expect(getCounterText()).toBe('3 / 4');
+
+    const workflowPanel = view.host.querySelector<HTMLElement>(
+      '[data-testid="hero-carousel-panel-workflow"]',
+    );
+    expect(workflowPanel?.textContent).toContain(enLanding.heroChainStep1Title);
+    expect(workflowPanel?.textContent).toContain(enLanding.heroChainStep2Title);
+    expect(workflowPanel?.textContent).toContain('orders_w50.csv');
+    expect(workflowPanel?.textContent).toContain(enLanding.heroChainStep2Done);
+    expect(workflowPanel?.textContent).toContain('96%');
+
+    const chainStepBtn = view.host.querySelector<HTMLButtonElement>(
+      '[data-testid="hero-chain-step-btn"]',
+    );
+    view.host
+      .querySelector<HTMLButtonElement>(
+        '[data-testid="hero-chain-node-export"]',
+      )
+      ?.click();
+    await nextTick();
+    expect(workflowPanel?.textContent).toContain(
+      enLanding.heroChainStep2HealBadge,
+    );
+    expect(workflowPanel?.textContent).not.toContain(
+      enLanding.heroChainStep2ErrBadge,
+    );
+
+    chainStepBtn?.click();
+    await nextTick();
+    expect(workflowPanel?.textContent).toContain(
+      enLanding.heroChainStep3Active,
+    );
+    expect(workflowPanel?.textContent).not.toContain(
+      enLanding.heroChainStep2ErrBadge,
+    );
+
+    chainStepBtn?.click();
+    await nextTick();
+    expect(workflowPanel?.textContent).toContain(enLanding.heroChainStep4Done);
+    expect(workflowPanel?.textContent).toContain(enLanding.heroChainStep2Done);
+
+    const workflowV1Btn = view.host.querySelector<HTMLButtonElement>(
+      '[data-testid="hero-workflow-version-v1"]',
+    );
+    const workflowV2Btn = view.host.querySelector<HTMLButtonElement>(
+      '[data-testid="hero-workflow-version-v2"]',
+    );
+    workflowV1Btn?.click();
+    await nextTick();
+    expect(workflowPanel?.textContent).toContain('62%');
+    expect(workflowPanel?.textContent).toContain(
+      enLanding.heroChainStep2ErrBadge,
+    );
+    expect(workflowPanel?.textContent).not.toContain(
+      enLanding.heroChainStep2Done,
+    );
+
+    chainStepBtn?.click();
+    await nextTick();
+    expect(workflowPanel?.textContent).toContain(
+      enLanding.heroChainStep1Active,
+    );
+    expect(workflowPanel?.textContent).not.toContain(
+      enLanding.heroChainStep2Done,
+    );
+    expect(workflowPanel?.textContent).not.toContain(
+      enLanding.heroChainStep4Done,
+    );
+
+    chainStepBtn?.click();
+    await nextTick();
+    expect(workflowPanel?.textContent).toContain(
+      enLanding.heroChainStep2ErrBadge,
+    );
+    expect(workflowPanel?.textContent).not.toContain(
+      enLanding.heroChainStep4Done,
+    );
+
+    workflowV2Btn?.click();
+    await nextTick();
+    expect(workflowPanel?.textContent).toContain(enLanding.heroChainStep2Done);
+    expect(workflowPanel?.textContent).toContain(enLanding.heroChainStep4Done);
+
+    // Advance to Slide 4 (harness)
+    nextSlideBtn?.click();
+    await nextTick();
+    expect(getCounterText()).toBe('4 / 4');
+
+    const harnessPanel = view.host.querySelector<HTMLElement>(
+      '[data-testid="hero-carousel-panel-harness"]',
+    );
+    const harnessJobStatus = view.host.querySelector<HTMLElement>(
+      '[data-testid="hero-harness-job-status"]',
+    );
+    expect(harnessPanel?.textContent).toContain('finance-ops');
+    expect(harnessPanel?.textContent).toContain('ops-us-01');
+    expect(harnessPanel?.textContent).toContain('eu-vendor-02');
+    expect(harnessJobStatus?.textContent?.trim()).toBe(
+      enLanding.heroHarnessJobPaused,
+    );
+
+    view.host
+      .querySelector<HTMLButtonElement>(
+        '[data-testid="hero-harness-approve-btn"]',
+      )
+      ?.click();
+    await nextTick();
+    expect(harnessJobStatus?.textContent?.trim()).toBe(
+      enLanding.heroHarnessJobResumed,
+    );
+    expect(harnessPanel?.textContent).toContain(
+      enLanding.heroHarnessApprovedOut,
+    );
+
+    view.host
+      .querySelector<HTMLButtonElement>(
+        '[data-testid="hero-harness-reset-approved-btn"]',
+      )
+      ?.click();
+    await nextTick();
+    expect(harnessJobStatus?.textContent?.trim()).toBe(
+      enLanding.heroHarnessJobPaused,
+    );
+
+    view.host
+      .querySelector<HTMLButtonElement>('[data-testid="hero-harness-deny-btn"]')
+      ?.click();
+    await nextTick();
+    expect(harnessJobStatus?.textContent?.trim()).toBe(
+      enLanding.heroHarnessJobStopped,
+    );
+    expect(harnessPanel?.textContent).toContain(enLanding.heroHarnessDeniedOut);
+
+    // Direct tab clicks cycle cleanly across all 4 tabs
+    for (const [tabId, expectedCounter] of [
+      ['discovery', '1 / 4'],
+      ['blocks', '2 / 4'],
+      ['workflow', '3 / 4'],
+      ['harness', '4 / 4'],
+    ] as const) {
+      const tabBtn = view.host.querySelector<HTMLButtonElement>(
+        `[data-testid="hero-carousel-tab-${tabId}"]`,
+      );
+      tabBtn?.click();
+      await nextTick();
+      expect(tabBtn?.getAttribute('aria-selected')).toBe('true');
+      expect(getCounterText()).toBe(expectedCounter);
+    }
     view.unmount();
   });
 
@@ -164,54 +404,66 @@ describe('@operon/landing UI primitives and sections', () => {
     }
   });
 
-  it('renders Marquee vertical/reverse tracks and TestimonialsSection columns', () => {
-    const marquee = mountComponent(Marquee, {
-      repeat: 3,
-      reverse: true,
-      vertical: true,
-    });
-    const tracks = marquee.host.querySelectorAll('.landing-marquee-track');
-    expect(tracks).toHaveLength(3);
-    expect(tracks[0]?.classList.contains('landing-marquee-vertical')).toBe(
-      true,
-    );
-    expect(tracks[0]?.classList.contains('landing-marquee-reverse')).toBe(true);
-    marquee.unmount();
-
-    const stories = mountComponent(TestimonialsSection);
-    expect(stories.host.textContent).toContain(enLanding.storiesTitle);
-    expect(stories.host.querySelectorAll('.landing-3d-stage').length).toBe(1);
-    stories.unmount();
-  });
-
-  it('renders FeaturesBentoSection interactive isolation inspector, window sync, and approval gate', async () => {
+  it('renders FeaturesBentoSection interactive window sync and AES-256 Vault + MCP card', async () => {
     const features = mountComponent(FeaturesBentoSection);
-    expect(features.host.textContent).toContain(
-      '~/.operon/data/browsers/macos_arm64',
-    );
     expect(features.host.textContent).toContain('2x2 Live Mirror');
+    expect(features.host.textContent).toContain('3 / 3');
+    expect(features.host.textContent).toContain('"mcpServers"');
 
-    const guardBtn = [...features.host.querySelectorAll('button')].find((btn) =>
-      btn.textContent?.includes('Fail-Closed Guard'),
-    );
-    guardBtn?.click();
-    await nextTick();
-    expect(features.host.textContent).toContain(enLanding.bentoCoreFail);
-
-    const mirrorBtn = [...features.host.querySelectorAll('button')].find(
-      (btn) => btn.textContent?.includes(enLanding.bentoSyncActionLabel),
+    const mirrorBtn = features.host.querySelector<HTMLButtonElement>(
+      '[data-testid="bento-sync-trigger-btn"]',
     );
     mirrorBtn?.click();
     await nextTick();
     expect(features.host.textContent).toContain('#2');
 
-    const approveBtn = [...features.host.querySelectorAll('button')].find(
-      (btn) => btn.textContent?.includes(enLanding.bentoGateApproveBtn),
+    const vaultSwitch = features.host.querySelector<HTMLButtonElement>(
+      '[data-testid="bento-vault-switch-vault"]',
     );
-    approveBtn?.click();
+    vaultSwitch?.click();
     await nextTick();
-    expect(features.host.textContent).toContain(enLanding.bentoGateApproved);
+    expect(features.host.textContent).toContain('2 / 3');
     features.unmount();
+  });
+
+  it('renders HybridInteractionSection switching modes, targets, and human takeover cleanly', async () => {
+    const view = mountComponent(HybridInteractionSection);
+    expect(view.host.textContent).toContain(enLanding.interTitle);
+    expect(view.host.textContent).toContain(enLanding.interPain1Title);
+    expect(view.host.textContent).toContain(enLanding.interSol1Title);
+    expect(view.host.textContent).toContain(enLanding.interStatusOperon);
+
+    const legacyBtn = [...view.host.querySelectorAll('button')].find((btn) =>
+      btn.textContent?.includes(enLanding.interModeLegacy),
+    );
+    legacyBtn?.click();
+    await nextTick();
+    expect(view.host.textContent).toContain(enLanding.interStatusLegacy);
+    expect(view.host.textContent).toContain('ERR_NO_DOM_NODE');
+
+    const domBtn = [...view.host.querySelectorAll('button')].find((btn) =>
+      btn.textContent?.includes(enLanding.interTargetDom),
+    );
+    domBtn?.click();
+    await nextTick();
+    expect(view.host.textContent).toContain('button.btn-e8f2a');
+
+    const operonBtn = [...view.host.querySelectorAll('button')].find((btn) =>
+      btn.textContent?.includes(enLanding.interModeOperon),
+    );
+    operonBtn?.click();
+    await nextTick();
+    expect(view.host.textContent).toContain('Input.dispatchMouseEvent');
+
+    const takeoverBtn = [...view.host.querySelectorAll('button')].find((btn) =>
+      btn.textContent?.includes(enLanding.interTakeoverBtn),
+    );
+    takeoverBtn?.click();
+    await nextTick();
+    expect(view.host.textContent).toContain(enLanding.interTakeoverBanner);
+    expect(view.host.textContent).toContain('FingerprintJS BotD');
+    expect(view.host.textContent).toContain('$ opn browser stealth work-01');
+    view.unmount();
   });
 
   it('renders FaqSection split symmetrically across two accordion columns', () => {
@@ -227,29 +479,6 @@ describe('@operon/landing UI primitives and sections', () => {
     expect(rightItems).toHaveLength(3);
     expect(faq.host.textContent).toContain(enLanding.faq6Q);
     faq.unmount();
-  });
-
-  it('shows Bot Detected on standard browser toggle and StealthBenchmarkSection checker matrix', async () => {
-    const isolation = mountComponent(BrowserIsolationOverview);
-    expect(isolation.host.textContent).toContain(enLanding.browserBotClean);
-
-    const stdBtn = [...isolation.host.querySelectorAll('button')].find((btn) =>
-      btn.textContent?.includes(enLanding.browserCompareStdTitle),
-    );
-    stdBtn?.click();
-    await nextTick();
-    expect(isolation.host.textContent).toContain(enLanding.browserBotDetected);
-    isolation.unmount();
-
-    const stealth = mountComponent(StealthBenchmarkSection);
-    expect(stealth.host.textContent).toContain('FingerprintJS BotD');
-    const creepBtn = [...stealth.host.querySelectorAll('button')].find((btn) =>
-      btn.textContent?.includes('CreepJS'),
-    );
-    creepBtn?.click();
-    await nextTick();
-    expect(stealth.host.textContent).toContain('Grade A+');
-    stealth.unmount();
   });
 
   it('parses CLI + Desktop versions, summarizes build health, and renders version pill in header', () => {
@@ -302,11 +531,18 @@ describe('@operon/landing UI primitives and sections', () => {
     }));
     vi.stubGlobal('fetch', fetchMock);
 
+    const onNavigate = vi.fn();
     const header = mountComponent(LandingHeader, {
       currentLocale: 'en-US',
       isDark: true,
       logoSrc: '/logo.svg',
+      onNavigate,
     });
+    const securityBtn = header.host.querySelector<HTMLButtonElement>(
+      '[data-testid="header-nav-security"]',
+    );
+    securityBtn?.click();
+    expect(onNavigate).toHaveBeenCalledWith('vault');
     const releaseTrigger = header.host.querySelector<HTMLElement>(
       '[data-testid="release-status-trigger"]',
     );
@@ -325,10 +561,134 @@ describe('@operon/landing UI primitives and sections', () => {
     expect(desktopControls?.classList.contains('md:flex')).toBe(true);
 
     const mobileMenuBtn = header.host.querySelector<HTMLElement>(
-      `button[aria-label="${enLanding.navMenuAria}"]`,
+      '[data-testid="mobile-menu-trigger"]',
     );
     expect(mobileMenuBtn?.classList.contains('md:hidden')).toBe(true);
+    expect(
+      header.host.querySelector('[data-testid="landing-header"]'),
+    ).not.toBeNull();
+    expect(
+      header.host.querySelector('[data-testid="header-get-operon-btn"]'),
+    ).not.toBeNull();
     header.unmount();
     vi.unstubAllGlobals();
+  });
+
+  it('exposes stable data-testid selectors across landing sections and interactive controls', () => {
+    const hero = mountComponent(LandingHero, {
+      copyStatus: 'idle',
+      desktopCtaLabel: 'Download for Windows',
+      heroCopyLabel: 'Copy Install Command',
+    });
+    for (const id of [
+      'hero-section',
+      'hero-title',
+      'hero-copy-install-btn',
+      'hero-download-btn',
+    ]) {
+      expect(hero.host.querySelector(`[data-testid="${id}"]`)).not.toBeNull();
+    }
+    hero.unmount();
+
+    const carousel = mountComponent(HeroCarousel);
+    for (const id of [
+      'hero-carousel',
+      'hero-carousel-tab-discovery',
+      'hero-carousel-tab-blocks',
+      'hero-carousel-tab-workflow',
+      'hero-carousel-tab-harness',
+      'hero-carousel-next-btn',
+      'hero-carousel-install-link',
+      'hero-prompt-input',
+      'hero-block-item-sync',
+      'hero-block-item-export',
+      'hero-block-simulate-pass-btn',
+      'hero-workflow-version-v1',
+      'hero-workflow-version-v2',
+      'hero-chain-run-btn',
+      'hero-harness-profile-finance-ops',
+      'hero-harness-job-status',
+    ]) {
+      expect(
+        carousel.host.querySelector(`[data-testid="${id}"]`),
+      ).not.toBeNull();
+    }
+    carousel.unmount();
+
+    const terminal = mountComponent(QuickstartTerminal, {
+      clientOs: 'windows',
+      commands: { unix: 'curl | sh', windows: 'irm | iex' },
+      copyStatus: 'idle',
+    });
+    for (const id of [
+      'quickstart-terminal',
+      'quickstart-tab-windows',
+      'quickstart-tab-unix',
+      'quickstart-copy-btn',
+      'quickstart-command-btn-windows',
+      'quickstart-quick-cmd-1',
+    ]) {
+      expect(
+        terminal.host.querySelector(`[data-testid="${id}"]`),
+      ).not.toBeNull();
+    }
+    terminal.unmount();
+
+    const features = mountComponent(FeaturesBentoSection);
+    for (const id of [
+      'features-section',
+      'bento-sync-card',
+      'bento-sync-trigger-btn',
+      'bento-vault-card',
+      'bento-vault-switch-vault',
+      'bento-mcp-copy-btn',
+    ]) {
+      expect(
+        features.host.querySelector(`[data-testid="${id}"]`),
+      ).not.toBeNull();
+    }
+    features.unmount();
+
+    const interaction = mountComponent(HybridInteractionSection);
+    for (const id of [
+      'interaction-section',
+      'interaction-mode-operon-btn',
+      'interaction-mode-legacy-btn',
+      'interaction-takeover-btn',
+      'interaction-target-canvas',
+      'interaction-viewport',
+      'interaction-stealth-strip',
+      'stealth-strip-botd',
+    ]) {
+      expect(
+        interaction.host.querySelector(`[data-testid="${id}"]`),
+      ).not.toBeNull();
+    }
+    interaction.unmount();
+
+    const faq = mountComponent(FaqSection);
+    expect(
+      faq.host.querySelector('[data-testid="faq-section"]'),
+    ).not.toBeNull();
+    expect(
+      faq.host.querySelector('[data-testid="faq-col-left"]'),
+    ).not.toBeNull();
+    expect(
+      faq.host.querySelector('[data-testid="faq-trigger-faq-1"]'),
+    ).not.toBeNull();
+    faq.unmount();
+
+    const footer = mountComponent(LandingFooter, {
+      prioritizedOsLinks: 'Windows · macOS · Linux',
+    });
+    for (const id of [
+      'landing-footer',
+      'footer-releases-btn',
+      'footer-docs-btn',
+      'footer-github-btn',
+    ]) {
+      expect(footer.host.querySelector(`[data-testid="${id}"]`)).not.toBeNull();
+    }
+    footer.unmount();
   });
 });

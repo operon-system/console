@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import type { SupportedLanguagesType } from '@operon/locales';
 
-import type { PreviewTabKey } from './ConsolePreview.vue';
-
 import {
   Button,
   DropdownMenu,
@@ -38,7 +36,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   changeLocale: [value: unknown];
-  navigate: [targetId: string, previewTab?: PreviewTabKey];
+  navigate: [targetId: string];
   openExternal: [url: 'docs' | 'github' | 'releases'];
   toggleTheme: [];
 }>();
@@ -46,6 +44,7 @@ const emit = defineEmits<{
 
 <template>
   <header
+    data-testid="landing-header"
     class="sticky top-0 z-20 border-b border-border/60 bg-background/85 backdrop-blur-md"
   >
     <div
@@ -54,6 +53,7 @@ const emit = defineEmits<{
       <div class="flex shrink-0 items-center gap-2.5">
         <a
           href="#"
+          data-testid="header-brand-link"
           class="flex shrink-0 items-center gap-2.5 text-sm font-semibold tracking-tight text-foreground"
         >
           <img
@@ -70,22 +70,39 @@ const emit = defineEmits<{
 
       <nav
         aria-label="Primary navigation"
+        data-testid="header-nav"
         class="hidden items-center gap-1 md:flex"
       >
-        <Button size="sm" variant="ghost" @click="emit('navigate', 'features')">
+        <Button
+          size="sm"
+          variant="ghost"
+          data-testid="header-nav-features"
+          @click="emit('navigate', 'features')"
+        >
           {{ $t('landing.navArchitecture') }}
         </Button>
         <Button
           size="sm"
           variant="ghost"
-          @click="emit('navigate', 'showcase', 'vault')"
+          data-testid="header-nav-security"
+          @click="emit('navigate', 'vault')"
         >
           {{ $t('landing.navSecurity') }}
         </Button>
-        <Button size="sm" variant="ghost" @click="emit('navigate', 'faq')">
+        <Button
+          size="sm"
+          variant="ghost"
+          data-testid="header-nav-faq"
+          @click="emit('navigate', 'faq')"
+        >
           {{ $t('landing.navFaq') }}
         </Button>
-        <Button size="sm" variant="ghost" @click="emit('openExternal', 'docs')">
+        <Button
+          size="sm"
+          variant="ghost"
+          data-testid="header-nav-docs"
+          @click="emit('openExternal', 'docs')"
+        >
           <span>{{ $t('landing.navDocs') }}</span>
           <ExternalLink data-icon="inline-end" />
         </Button>
@@ -99,6 +116,7 @@ const emit = defineEmits<{
           <Button
             size="icon"
             variant="outline"
+            data-testid="header-theme-toggle"
             :aria-label="$t('landing.themeToggleAria')"
             @click="emit('toggleTheme')"
           >
@@ -111,6 +129,7 @@ const emit = defineEmits<{
             @update:model-value="emit('changeLocale', $event)"
           >
             <SelectTrigger
+              data-testid="header-locale-trigger"
               :aria-label="$t('landing.localeLabel')"
               class="h-8 w-[76px] gap-1.5 text-xs font-medium"
             >
@@ -123,10 +142,10 @@ const emit = defineEmits<{
             </SelectTrigger>
             <SelectContent align="end">
               <SelectGroup>
-                <SelectItem value="en-US">
+                <SelectItem value="en-US" data-testid="header-locale-option-en">
                   {{ $t('landing.localeEn') }}
                 </SelectItem>
-                <SelectItem value="vi-VN">
+                <SelectItem value="vi-VN" data-testid="header-locale-option-vi">
                   {{ $t('landing.localeVi') }}
                 </SelectItem>
               </SelectGroup>
@@ -138,6 +157,7 @@ const emit = defineEmits<{
 
         <Button
           size="sm"
+          data-testid="header-get-operon-btn"
           class="px-2.5 sm:px-3"
           @click="emit('navigate', 'quickstart')"
         >
@@ -150,33 +170,56 @@ const emit = defineEmits<{
             <Button
               size="icon"
               variant="outline"
+              data-testid="mobile-menu-trigger"
               :aria-label="$t('landing.navMenuAria')"
               class="md:hidden"
             >
               <Menu />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" class="w-56">
+          <DropdownMenuContent
+            align="end"
+            data-testid="mobile-menu-content"
+            class="w-56"
+          >
             <DropdownMenuGroup>
-              <DropdownMenuItem @click="emit('navigate', 'features')">
+              <DropdownMenuItem
+                data-testid="mobile-nav-features"
+                @click="emit('navigate', 'features')"
+              >
                 {{ $t('landing.navArchitecture') }}
               </DropdownMenuItem>
-              <DropdownMenuItem @click="emit('navigate', 'showcase', 'vault')">
+              <DropdownMenuItem
+                data-testid="mobile-nav-security"
+                @click="emit('navigate', 'vault')"
+              >
                 {{ $t('landing.navSecurity') }}
               </DropdownMenuItem>
-              <DropdownMenuItem @click="emit('navigate', 'faq')">
+              <DropdownMenuItem
+                data-testid="mobile-nav-faq"
+                @click="emit('navigate', 'faq')"
+              >
                 {{ $t('landing.navFaq') }}
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem @click="emit('openExternal', 'docs')">
+              <DropdownMenuItem
+                data-testid="mobile-nav-docs"
+                @click="emit('openExternal', 'docs')"
+              >
                 {{ $t('landing.navDocs') }}
               </DropdownMenuItem>
-              <DropdownMenuItem @click="emit('openExternal', 'releases')">
+              <DropdownMenuItem
+                data-testid="mobile-nav-releases"
+                @click="emit('openExternal', 'releases')"
+              >
                 {{ $t('landing.navReleases') }}
               </DropdownMenuItem>
-              <DropdownMenuItem @click="emit('openExternal', 'github')">
+              <DropdownMenuItem
+                data-testid="mobile-nav-github"
+                @click="emit('openExternal', 'github')"
+              >
                 {{ $t('landing.navGithub') }}
               </DropdownMenuItem>
             </DropdownMenuGroup>
@@ -185,7 +228,10 @@ const emit = defineEmits<{
               <DropdownMenuLabel>
                 {{ $t('landing.navPreferencesLabel') }}
               </DropdownMenuLabel>
-              <DropdownMenuItem @click="emit('toggleTheme')">
+              <DropdownMenuItem
+                data-testid="mobile-theme-toggle"
+                @click="emit('toggleTheme')"
+              >
                 <Sun v-if="props.isDark" />
                 <Moon v-else />
                 <span>{{
@@ -200,10 +246,16 @@ const emit = defineEmits<{
               :model-value="props.currentLocale"
               @update:model-value="emit('changeLocale', $event)"
             >
-              <DropdownMenuRadioItem value="en-US">
+              <DropdownMenuRadioItem
+                value="en-US"
+                data-testid="mobile-locale-option-en"
+              >
                 {{ $t('landing.localeEn') }}
               </DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="vi-VN">
+              <DropdownMenuRadioItem
+                value="vi-VN"
+                data-testid="mobile-locale-option-vi"
+              >
                 {{ $t('landing.localeVi') }}
               </DropdownMenuRadioItem>
             </DropdownMenuRadioGroup>

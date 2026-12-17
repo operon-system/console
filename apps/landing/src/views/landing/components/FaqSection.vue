@@ -55,6 +55,7 @@ const rightFaqs = computed(() => faqItems.value.slice(splitIndex.value));
   <section
     id="faq"
     data-section="faq"
+    data-testid="faq-section"
     class="w-full scroll-mt-20 border-t border-border/50 bg-muted/25 py-14 sm:py-20"
   >
     <div
@@ -67,6 +68,7 @@ const rightFaqs = computed(() => faqItems.value.slice(splitIndex.value));
           {{ $t('landing.faqBadge') }}
         </p>
         <h2
+          data-testid="faq-title"
           class="mt-3 text-balance text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
         >
           {{ $t('landing.faqTitle') }}
@@ -77,14 +79,26 @@ const rightFaqs = computed(() => faqItems.value.slice(splitIndex.value));
       </ScrollReveal>
 
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-10">
-        <Accordion type="single" collapsible class="w-full" data-faq-col="left">
+        <Accordion
+          type="single"
+          collapsible
+          class="w-full"
+          data-faq-col="left"
+          data-testid="faq-col-left"
+        >
           <ScrollReveal
             v-for="(faq, idx) in leftFaqs"
             :key="faq.value"
             :delay-ms="idx * 50"
           >
-            <AccordionItem :value="faq.value">
-              <AccordionTrigger class="py-4 text-left text-sm font-medium">
+            <AccordionItem
+              :value="faq.value"
+              :data-testid="`faq-item-${faq.value}`"
+            >
+              <AccordionTrigger
+                :data-testid="`faq-trigger-${faq.value}`"
+                class="py-4 text-left text-sm font-medium"
+              >
                 {{ faq.question }}
               </AccordionTrigger>
               <AccordionContent
@@ -101,14 +115,21 @@ const rightFaqs = computed(() => faqItems.value.slice(splitIndex.value));
           collapsible
           class="w-full"
           data-faq-col="right"
+          data-testid="faq-col-right"
         >
           <ScrollReveal
             v-for="(faq, idx) in rightFaqs"
             :key="faq.value"
             :delay-ms="(idx + leftFaqs.length) * 50"
           >
-            <AccordionItem :value="faq.value">
-              <AccordionTrigger class="py-4 text-left text-sm font-medium">
+            <AccordionItem
+              :value="faq.value"
+              :data-testid="`faq-item-${faq.value}`"
+            >
+              <AccordionTrigger
+                :data-testid="`faq-trigger-${faq.value}`"
+                class="py-4 text-left text-sm font-medium"
+              >
                 {{ faq.question }}
               </AccordionTrigger>
               <AccordionContent

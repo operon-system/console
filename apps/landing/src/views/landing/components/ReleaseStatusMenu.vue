@@ -103,9 +103,16 @@ const badgeVariantMap: Record<
       </Button>
     </PopoverTrigger>
 
-    <PopoverContent align="start" class="w-80 p-0 sm:w-96">
+    <PopoverContent
+      align="start"
+      data-testid="release-status-popover"
+      class="w-80 p-0 sm:w-96"
+    >
       <div class="flex items-center justify-between gap-2 px-3.5 py-2.5">
-        <div class="flex items-center gap-2 text-xs font-semibold">
+        <div
+          data-testid="release-status-headline"
+          class="flex items-center gap-2 text-xs font-semibold"
+        >
           <span
             class="size-2 shrink-0 rounded-full"
             :class="dotClassMap[overallState]"
@@ -116,6 +123,7 @@ const badgeVariantMap: Record<
         <Button
           size="icon"
           variant="ghost"
+          data-testid="release-status-refresh-btn"
           class="size-7"
           :disabled="loading"
           :aria-label="$t('landing.releaseRefreshAria')"
@@ -132,6 +140,7 @@ const badgeVariantMap: Record<
           :href="snapshot?.desktop?.url || GITHUB_RELEASES_URL"
           target="_blank"
           rel="noopener noreferrer"
+          data-testid="release-card-desktop"
           class="group flex flex-col gap-1 rounded-lg border border-border/70 bg-muted/25 p-2.5 transition-colors hover:border-border hover:bg-muted/50"
         >
           <div class="flex items-center justify-between text-[11px]">
@@ -162,6 +171,7 @@ const badgeVariantMap: Record<
           :href="snapshot?.cli?.url || GITHUB_RELEASES_URL"
           target="_blank"
           rel="noopener noreferrer"
+          data-testid="release-card-cli"
           class="group flex flex-col gap-1 rounded-lg border border-border/70 bg-muted/25 p-2.5 transition-colors hover:border-border hover:bg-muted/50"
         >
           <div class="flex items-center justify-between text-[11px]">
@@ -199,14 +209,16 @@ const badgeVariantMap: Record<
 
         <div
           v-if="snapshot?.workflows.length"
+          data-testid="release-workflows-list"
           class="flex flex-col divide-y divide-border/50 rounded-lg border border-border/60 bg-background"
         >
           <a
-            v-for="wf in snapshot.workflows"
+            v-for="(wf, wfIdx) in snapshot.workflows"
             :key="wf.name"
             :href="wf.url"
             target="_blank"
             rel="noopener noreferrer"
+            :data-testid="`release-workflow-item-${wfIdx + 1}`"
             class="flex items-center justify-between gap-2 px-2.5 py-2 text-xs transition-colors hover:bg-muted/40"
           >
             <div class="flex min-w-0 items-center gap-2">
@@ -245,6 +257,7 @@ const badgeVariantMap: Record<
 
         <div
           v-else
+          data-testid="release-workflows-empty"
           class="rounded-lg border border-dashed border-border/70 px-3 py-2.5 text-center text-xs text-muted-foreground"
         >
           {{
@@ -264,6 +277,7 @@ const badgeVariantMap: Record<
           :href="GITHUB_RELEASES_URL"
           target="_blank"
           rel="noopener noreferrer"
+          data-testid="release-footer-releases-link"
           class="inline-flex items-center gap-1 font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
           <span>{{ $t('landing.navReleases') }}</span>
@@ -274,6 +288,7 @@ const badgeVariantMap: Record<
           :href="RELEASE_FEED_URL"
           target="_blank"
           rel="noopener noreferrer"
+          data-testid="release-footer-feed-link"
           class="inline-flex items-center gap-1 font-mono font-medium text-primary transition-opacity hover:opacity-80"
         >
           <span>release.tuquet.com</span>

@@ -19,7 +19,12 @@ const emit = defineEmits<{
 <template>
   <Separator />
 
-  <footer id="footer" data-section="footer" class="w-full bg-muted/30">
+  <footer
+    id="footer"
+    data-section="footer"
+    data-testid="landing-footer"
+    class="w-full bg-muted/30"
+  >
     <div
       class="mx-auto flex w-full max-w-7xl flex-col items-start justify-between gap-3 px-4 py-6 text-ui-caption text-muted-foreground sm:flex-row sm:items-center sm:px-8 lg:px-10"
     >
@@ -33,18 +38,25 @@ const emit = defineEmits<{
         <Button
           size="sm"
           variant="ghost"
+          data-testid="footer-releases-btn"
           @click="emit('openExternal', 'releases')"
         >
           <span>{{ props.prioritizedOsLinks }}</span>
           <ExternalLink data-icon="inline-end" />
         </Button>
-        <Button size="sm" variant="ghost" @click="emit('openExternal', 'docs')">
+        <Button
+          size="sm"
+          variant="ghost"
+          data-testid="footer-docs-btn"
+          @click="emit('openExternal', 'docs')"
+        >
           <span>{{ $t('landing.navDocs') }}</span>
           <ExternalLink data-icon="inline-end" />
         </Button>
         <Button
           size="sm"
           variant="ghost"
+          data-testid="footer-github-btn"
           @click="emit('openExternal', 'github')"
         >
           <span>{{ $t('landing.navGithub') }}</span>
