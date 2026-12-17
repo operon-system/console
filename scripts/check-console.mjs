@@ -7,6 +7,16 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
 
+import {
+  isInteractiveTTY,
+  parseCliArgs,
+  printHeader,
+  printOutro,
+  printStep,
+} from './lib/cli-report.mjs';
+
+const HELP = 'Usage: node scripts/check-console.mjs [-h|--help]';
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');
 const webAdminDir = path.join(repoRoot, 'apps', 'workbench');
@@ -520,23 +530,42 @@ async function runConsoleGate() {
   const elapsed = ((Date.now() - startTime) / 1000).toFixed(2);
 
   if (issues.length > 0) {
-    console.error(
-      `\n❌ [CONSOLE GATE FAILED] Detected ${issues.length} runtime console/page issue(s) across ${verifiedRoutes.length} routes (${elapsed}s):`,
+    printStep(
+      'FAIL',
+      'console-gate',
+      `${issues.length} runtime issue(s) across ${verifiedRoutes.length} routes (${elapsed}s)`,
     );
     for (const [idx, issue] of issues.entries()) {
       console.error(
         `  ${idx + 1}. [${issue.kind}] (${issue.route}) ${issue.text}`,
       );
     }
+    printOutro(verifiedRoutes.length, issues.length, Date.now() - startTime);
     process.exit(1);
   }
 
-  console.log(
-    `\n✅ [CONSOLE GATE PASSED] ${verifiedRoutes.length}/22 routes verified headlessly in ${elapsed}s | 0 console warnings | 0 console errors | 0 page errors`,
-  );
+  if (isInteractiveTTY()) {
+    printStep(
+      'OK',
+      'console-gate',
+      `${verifiedRoutes.length} routes verified (${elapsed}s, 0 errors)`,
+    );
+    printOutro(verifiedRoutes.length, 0, Date.now() - startTime);
+  } else {
+    console.log(
+      `\n[CONSOLE GATE PASSED] ${verifiedRoutes.length}/22 routes verified headlessly in ${elapsed}s | 0 console warnings | 0 console errors | 0 page errors`,
+    );
+  }
 }
 
+const parsed = parseCliArgs(process.argv.slice(2), { allowPositionals: false });
+if (parsed.help) {
+  console.log(HELP);
+  process.exit(0);
+}
+
+printHeader('CONSOLE GATE', `${TARGET_URL} · Playwright Route Audit`);
 runConsoleGate().catch((error) => {
-  console.error('💥 [CONSOLE GATE FATAL]', error);
+  console.error('[CONSOLE GATE FATAL]', error);
   process.exit(1);
 });

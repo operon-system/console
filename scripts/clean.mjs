@@ -1,141 +1,120 @@
 import { promises as fs } from 'node:fs';
-import { join, normalize } from 'node:path';
+import { join, normalize, relative } from 'node:path';
+
+import {
+  parseCliArgs,
+  printHeader,
+  printOutro,
+  printStep,
+  tone,
+  withSpinner,
+} from './lib/cli-report.mjs';
 
 const rootDir = process.cwd();
-
-// Control concurrency to avoid creating too many parallel tasks
 const CONCURRENCY_LIMIT = 10;
-
-// Directories to skip during cleanup
 const SKIP_DIRS = new Set(['.DS_Store', '.git', '.idea', '.vscode']);
+const HELP =
+  'Usage: node scripts/clean.mjs [--del-lock] [--dry-run] [-h|--help]';
 
-/**
- * Process individual file or directory item
- * @param {string} currentDir - Current directory path
- * @param {string} item - File or directory name
- * @param {string[]} targets - List of targets to delete
- * @param {number} _depth - Current recursion depth
- * @returns {Promise<boolean>} - Whether further recursion is needed
- */
-async function processItem(currentDir, item, targets, _depth) {
-  // Skip special directories
-  if (SKIP_DIRS.has(item)) {
-    return false;
-  }
+async function processItem(currentDir, item, targets, { dryRun, stats }) {
+  if (SKIP_DIRS.has(item)) return false;
+
+  const itemPath = normalize(join(currentDir, item));
+  if (!targets.includes(item)) return true;
 
   try {
-    const itemPath = normalize(join(currentDir, item));
-
-    if (targets.includes(item)) {
-      // Delete directly when matching target directory or file
-      await fs.rm(itemPath, { force: true, recursive: true });
-      console.log(`✅ Deleted: ${itemPath}`);
-      return false; // Deleted, no recursion needed
-    }
-
-    // Use readdir withFileTypes option to avoid extra lstat calls
-    return true; // May need recursion, decided by caller
-  } catch (error) {
-    // More detailed error info
-    if (error.code === 'ENOENT') {
-      // File does not exist, may have been deleted already (expected)
-      return false;
-    } else if (error.code === 'EPERM' || error.code === 'EACCES') {
-      console.error(`❌ Permission denied: ${item} in ${currentDir}`);
+    if (dryRun) {
+      printStep('INFO', 'would-clean', relative(rootDir, itemPath) || itemPath);
     } else {
-      console.error(
-        `❌ Error handling item ${item} in ${currentDir}: ${error.message}`,
-      );
+      await fs.rm(itemPath, { force: true, recursive: true });
     }
-    return false;
+    stats.removed += 1;
+  } catch (error) {
+    if (error.code !== 'ENOENT') {
+      stats.errors += 1;
+      printStep('FAIL', item, `${currentDir}: ${error.message}`);
+    }
   }
+  return false;
 }
 
-/**
- * Recursively find and delete target directories (concurrency-optimized version)
- * @param {string} currentDir - Current traversed directory path
- * @param {string[]} targets - List of targets to delete
- * @param {number} depth - Current recursion depth to avoid exceeding limit
- */
-async function cleanTargetsRecursively(currentDir, targets, depth = 0) {
-  // Limit recursion depth to avoid infinite recursion
-  if (depth > 10) {
-    console.warn(`Max recursion depth reached at: ${currentDir}`);
-    return;
-  }
+async function cleanTargetsRecursively(
+  currentDir,
+  targets,
+  options,
+  depth = 0,
+) {
+  if (depth > 10) return;
 
   let dirents;
   try {
-    // Use withFileTypes option to fetch file types at once, avoiding subsequent lstat calls
     dirents = await fs.readdir(currentDir, { withFileTypes: true });
-  } catch (error) {
-    // If directory cannot be read, it may be deleted or permissions insufficient
-    console.warn(`Cannot read directory ${currentDir}: ${error.message}`);
+  } catch {
     return;
   }
 
-  // Process in batches to control concurrency
   for (let i = 0; i < dirents.length; i += CONCURRENCY_LIMIT) {
     const batch = dirents.slice(i, i + CONCURRENCY_LIMIT);
-
-    const tasks = batch.map(async (dirent) => {
-      const item = dirent.name;
-      const shouldRecurse = await processItem(currentDir, item, targets, depth);
-
-      // If directory and not deleted, process recursively
-      if (shouldRecurse && dirent.isDirectory()) {
-        const itemPath = normalize(join(currentDir, item));
-        return cleanTargetsRecursively(itemPath, targets, depth + 1);
-      }
-
-      return null;
-    });
-
-    // Execute current batch tasks concurrently
-    const results = await Promise.allSettled(tasks);
-
-    // Check for failed tasks (optional: for debugging)
-    const failedTasks = results.filter(
-      (result) => result.status === 'rejected',
+    await Promise.allSettled(
+      batch.map(async (dirent) => {
+        const shouldRecurse = await processItem(
+          currentDir,
+          dirent.name,
+          targets,
+          options,
+        );
+        if (shouldRecurse && dirent.isDirectory()) {
+          await cleanTargetsRecursively(
+            normalize(join(currentDir, dirent.name)),
+            targets,
+            options,
+            depth + 1,
+          );
+        }
+      }),
     );
-    if (failedTasks.length > 0) {
-      console.warn(
-        `${failedTasks.length} tasks failed in batch starting at index ${i} in directory: ${currentDir}`,
-      );
-    }
   }
 }
 
-(async function startCleanup() {
-  // Directory and file names to delete
-  const targets = ['node_modules', 'dist', '.turbo', 'dist.zip'];
-  const deleteLockFile = process.argv.includes('--del-lock');
-  const cleanupTargets = [...targets];
-
-  if (deleteLockFile) {
-    cleanupTargets.push('pnpm-lock.yaml');
+async function main() {
+  const parsed = parseCliArgs(process.argv.slice(2), {
+    allowPositionals: false,
+    booleanFlags: ['--del-lock', '--dry-run'],
+  });
+  if (parsed.help) {
+    console.log(HELP);
+    return 0;
   }
 
-  console.log(
-    `🚀 Starting cleanup of targets: ${cleanupTargets.join(', ')} from root: ${rootDir}`,
+  const dryRun = parsed.flags.has('--dry-run');
+  const targets = ['node_modules', 'dist', '.turbo', 'dist.zip'];
+  if (parsed.flags.has('--del-lock')) targets.push('pnpm-lock.yaml');
+
+  const startedAt = Date.now();
+  const stats = { errors: 0, removed: 0 };
+  printHeader(
+    'CLEAN',
+    `${dryRun ? 'Dry-run · ' : ''}${targets.join(', ')} ${tone.dim(`(${rootDir})`)}`,
   );
 
-  const startTime = Date.now();
+  await withSpinner(
+    dryRun ? 'Scanning cleanup targets…' : 'Removing build & cache artifacts…',
+    () => cleanTargetsRecursively(rootDir, targets, { dryRun, stats }),
+    { silent: dryRun },
+  );
 
-  try {
-    // Count number of targets to delete first
-    console.log('📊 Scanning for cleanup targets...');
+  printStep(
+    stats.errors > 0 ? 'WARN' : 'OK',
+    dryRun ? 'dry-run' : 'cleaned',
+    `${stats.removed} target(s) ${dryRun ? 'matched' : 'removed'}`,
+  );
+  printOutro(stats.removed, stats.errors, Date.now() - startedAt);
+  return stats.errors > 0 ? 1 : 0;
+}
 
-    await cleanTargetsRecursively(rootDir, cleanupTargets);
-
-    const endTime = Date.now();
-    const duration = (endTime - startTime) / 1000;
-
-    console.log(
-      `✨ Cleanup process completed successfully in ${duration.toFixed(2)}s`,
-    );
-  } catch (error) {
-    console.error(`💥 Unexpected error during cleanup: ${error.message}`);
+main()
+  .then((code) => process.exit(code))
+  .catch((error) => {
+    console.error(`Cleanup error: ${error.message}`);
     process.exit(1);
-  }
-})();
+  });

@@ -4,7 +4,17 @@ import { fileURLToPath } from 'node:url';
 
 import ts from 'typescript';
 
+import {
+  isInteractiveTTY,
+  parseCliArgs,
+  printHeader,
+  printOutro,
+  printStep,
+  withSpinner,
+} from './lib/cli-report.mjs';
 import { workspacePackages } from './workspace-packages.mjs';
+
+const HELP = 'Usage: node scripts/check-architecture.mjs [-h|--help]';
 
 export function violatesBoundary(source, target) {
   const from = source.replaceAll('\\', '/');
@@ -133,9 +143,28 @@ if (
   process.argv[1] &&
   resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
-  const errors = await checkArchitecture();
+  const parsed = parseCliArgs(process.argv.slice(2), {
+    allowPositionals: false,
+  });
+  if (parsed.help) {
+    console.log(HELP);
+    process.exit(0);
+  }
+
+  const startedAt = Date.now();
+  printHeader('ARCHITECTURE', 'App & Package Boundary Guard');
+  const errors = await withSpinner('Scanning module imports…', () =>
+    checkArchitecture(),
+  );
   if (errors.length > 0) {
+    printStep('FAIL', 'boundaries', `${errors.length} violation(s)`);
     console.error(`Architecture violations:\n${errors.join('\n')}`);
+    printOutro(0, errors.length, Date.now() - startedAt);
     process.exitCode = 1;
-  } else console.log('Architecture boundaries passed.');
+  } else if (isInteractiveTTY()) {
+    printStep('OK', 'boundaries', 'Zero cross-app or upward imports');
+    printOutro(1, 0, Date.now() - startedAt);
+  } else {
+    console.log('Architecture boundaries passed.');
+  }
 }

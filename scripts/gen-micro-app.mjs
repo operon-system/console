@@ -7,11 +7,42 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join, resolve } from 'node:path';
+import readline from 'node:readline/promises';
+
+import {
+  isInteractiveTTY,
+  parseCliArgs,
+  printHeader,
+  printOutro,
+  printStep,
+} from './lib/cli-report.mjs';
+
+const HELP = 'Usage: pnpm gen:app <app-name> [-h|--help]';
+
+const parsed = parseCliArgs(process.argv.slice(2));
+if (parsed.help) {
+  console.log(HELP);
+  process.exit(0);
+}
 
 const root = process.env.OPERON_ROOT
   ? resolve(process.env.OPERON_ROOT)
   : process.cwd();
-const rawName = process.argv[2]?.trim();
+let rawName = parsed.positionals[0]?.trim();
+
+if (!rawName && isInteractiveTTY() && process.stdin.isTTY) {
+  printHeader('GEN MICRO-APP', 'Scaffold apps/<name>');
+  const rl = readline.createInterface({
+    input: process.stdin,
+    output: process.stdout,
+  });
+  try {
+    const answer = await rl.question('│  Micro-app name (e.g. workflows): ');
+    rawName = answer.trim();
+  } finally {
+    rl.close();
+  }
+}
 
 if (!rawName) {
   console.error('[Error] Please provide a micro-app name:');
@@ -59,9 +90,8 @@ for (const app of existingApps) {
 }
 
 const nextPort = maxPort + 1;
-console.log(
-  `[Scaffold] Creating micro-app "@operon/${name}" on dev port ${nextPort}...`,
-);
+printHeader('GEN MICRO-APP', `@operon/${name} -> port ${nextPort}`);
+printStep('INFO', 'scaffold', `apps/${name} (http://localhost:${nextPort})`);
 
 // Helper to create directory & file
 function makeFile(relPath, content) {
@@ -599,13 +629,11 @@ if (!process.env.OPERON_ROOT && existsSync(rootTasksPath)) {
   }
 }
 
-console.log(`\n✨ Micro-app "@operon/${name}" created successfully!`);
-console.log(`  📂 Location: apps/${name}`);
-console.log(`  🌐 Dev Port: ${nextPort}`);
-console.log(`\nCommands to run:`);
-console.log(
-  `  👉 Standalone Dev:    pnpm dev:${name} (http://localhost:${nextPort})`,
+printStep('OK', 'created', `apps/${name} (port ${nextPort})`);
+printStep('INFO', 'standalone', `pnpm dev:${name} (http://localhost:${nextPort})`);
+printStep(
+  'INFO',
+  'workbench',
+  `pnpm dev:workbench (http://localhost:5320/${name})`,
 );
-console.log(
-  `  👉 Workbench Integrated: pnpm dev:workbench (http://localhost:5320/${name})`,
-);
+printOutro(1, 0);

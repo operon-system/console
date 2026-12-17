@@ -7,6 +7,14 @@ import { createServer } from 'node:http';
 import { join, resolve } from 'node:path';
 
 import {
+  isMain,
+  parseCliArgs,
+  printHeader,
+  printOutro,
+  printStep,
+  withSpinner,
+} from './lib/cli-report.mjs';
+import {
   channelFor,
   compareVersions,
   config,
@@ -337,8 +345,12 @@ export function patchTauriConfig(tauriConfigPath, { port, pubKey }) {
 }
 
 async function main() {
-  const args = process.argv.slice(2);
-  if (args.includes('--help') || args.includes('-h')) {
+  const parsed = parseCliArgs(process.argv.slice(2), {
+    allowPositionals: false,
+    booleanFlags: ['--apply-config', '--server-only', '--dry-run'],
+    valueFlags: ['--port', '--version'],
+  });
+  if (parsed.help) {
     console.log(`
 Operon Console Local Updater Simulator
 ======================================
@@ -357,17 +369,19 @@ Options:
     return;
   }
 
-  const portIndex = args.indexOf('--port');
-  const port =
-    portIndex === -1 ? 4567 : Number.parseInt(args[portIndex + 1], 10);
+  const port = parsed.values['--port']
+    ? Number.parseInt(parsed.values['--port'], 10)
+    : 4567;
+  if (!Number.isInteger(port) || port <= 0) {
+    throw new Error(`Invalid port: ${parsed.values['--port']}`);
+  }
 
   const currentVersion = readJson('release/version.json').version;
-  const versionIndex = args.indexOf('--version');
-  const version = versionIndex === -1 ? '5.9.0' : args[versionIndex + 1];
+  const version = parsed.values['--version'] ?? '5.9.0';
 
-  const applyConfig = args.includes('--apply-config');
-  const serverOnly = args.includes('--server-only');
-  const dryRun = args.includes('--dry-run');
+  const applyConfig = parsed.flags.has('--apply-config');
+  const serverOnly = parsed.flags.has('--server-only');
+  const dryRun = parsed.flags.has('--dry-run');
 
   let modeName = 'E2E Simulator';
   if (serverOnly) {
@@ -376,47 +390,47 @@ Options:
     modeName = 'Dry Run';
   }
 
-  console.log('===========================================================');
-  console.log('       OPERON TAURI UPDATER - LOCAL SIMULATION HARNESS     ');
-  console.log('===========================================================');
-  console.log(`• Current App Version   : v${currentVersion}`);
-  console.log(`• Simulated New Version : v${version}`);
-  console.log(`• Mock Server Port      : ${port}`);
-  console.log(`• Mode                  : ${modeName}`);
-  console.log('-----------------------------------------------------------');
+  const startedAt = Date.now();
+  printHeader(
+    'UPDATER SIM',
+    `v${currentVersion} -> v${version} · port ${port} · ${modeName}`,
+  );
 
   // Step 1: Generate Minisign keypair
-  console.log('🔑 [Step 1/4] Generating simulated Minisign Ed25519 keypair...');
   const keypair = generateMinisignKeypair();
-  console.log(`  Public Key: ${keypair.encodedPublicKey.slice(0, 48)}...`);
+  printStep(
+    'OK',
+    'minisign',
+    `Ed25519 keypair (${keypair.encodedPublicKey.slice(0, 28)}…)`,
+  );
 
   // Step 2: Build simulated release package
   const outputDir = resolve(root, '.temp/updater-simulation');
-  console.log(
-    `📦 [Step 2/4] Packaging mock release artifacts into: ${outputDir}`,
+  const { updater } = await withSpinner(
+    `Packaging mock release into ${outputDir}…`,
+    () =>
+      createSimulatedRelease({
+        keypair,
+        outputDir,
+        port,
+        version,
+      }),
   );
-  const { updater } = await createSimulatedRelease({
-    keypair,
-    outputDir,
-    port,
-    version,
-  });
+  printStep('OK', 'package', `Generated mock artifacts in ${outputDir}`);
 
   if (dryRun) {
-    console.log(
-      '✅ [Dry Run] Release artifacts generated and verified successfully.',
-    );
+    printStep('OK', 'dry-run', 'Release artifacts generated and verified.');
+    printOutro(2, 0, Date.now() - startedAt);
     return;
   }
 
   // Step 3: Start mock feed server
-  console.log(
-    `🚀 [Step 3/4] Starting local HTTP mock updater server at http://127.0.0.1:${port}...`,
-  );
   const server = await startMockUpdaterServer({ outputDir, port, updater });
-  console.log(`  Feed Endpoint     : http://127.0.0.1:${port}/latest.json`);
-  console.log(
-    `  Installer Download: ${updater.platforms['windows-x86_64'].url}`,
+  printStep('OK', 'mock-server', `http://127.0.0.1:${port}/latest.json`);
+  printStep(
+    'INFO',
+    'installer',
+    updater.platforms['windows-x86_64'].url,
   );
 
   let restoreConfig = null;
@@ -456,41 +470,35 @@ Options:
   });
 
   // Step 4: Run client check
-  console.log('🧪 [Step 4/4] Running automated Client Update Verification...');
-  const result = await simulateClientCheck({
-    currentVersion,
-    port,
-    pubKey: keypair.encodedPublicKey,
-  });
+  const result = await withSpinner(
+    'Running client update verification…',
+    () =>
+      simulateClientCheck({
+        currentVersion,
+        port,
+        pubKey: keypair.encodedPublicKey,
+      }),
+  );
 
-  console.log('-----------------------------------------------------------');
-  console.log('🎉 [RESULT] LOCAL UPDATER SIMULATION HOÀN THÀNH THÀNH CÔNG!');
-  console.log(`• Update Available : ${result.available}`);
-  console.log(`• Target Version   : v${result.version}`);
-  console.log('-----------------------------------------------------------');
+  printStep(
+    'OK',
+    'client-check',
+    `available=${result.available} · target=v${result.version}`,
+  );
+  printOutro(4, 0, Date.now() - startedAt);
 
   if (serverOnly || applyConfig) {
-    console.log('\n💡 [Desktop App Live Test]');
-    console.log('Máy chủ mock updater vẫn đang chạy ngầm.');
-    console.log('Bạn có thể mở một terminal khác và chạy:');
-    console.log('  pnpm dev:desktop');
     console.log(
-      'Khi app desktop mở lên, hãy bấm "Check for updates" để kiểm tra.',
-    );
-    console.log(
-      'Bấm Ctrl+C bất cứ lúc nào để dừng server và phục hồi cấu hình gốc.\n',
+      'Mock updater server running. Start `pnpm dev:desktop` and trigger "Check for updates". Press Ctrl+C to stop.\n',
     );
   } else {
     await cleanup();
   }
 }
 
-if (
-  process.argv[1] &&
-  resolve(process.argv[1]) === resolve(root, 'scripts/simulate-updater.mjs')
-) {
+if (isMain(import.meta.url)) {
   main().catch((error) => {
-    console.error('❌ [Simulator Error]', error);
+    console.error('[Simulator Error]', error);
     process.exit(1);
   });
 }

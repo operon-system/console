@@ -3,6 +3,17 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
+import {
+  isInteractiveTTY,
+  parseCliArgs,
+  printHeader,
+  printOutro,
+  printStep,
+  withSpinner,
+} from './lib/cli-report.mjs';
+
+const HELP = 'Usage: node scripts/check-i18n.mjs [-h|--help]';
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
 
@@ -367,8 +378,29 @@ if (
   process.argv[1] &&
   path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
-  const result = auditI18n();
+  const parsed = parseCliArgs(process.argv.slice(2), {
+    allowPositionals: false,
+  });
+  if (parsed.help) {
+    console.log(HELP);
+    process.exit(0);
+  }
+
+  const startedAt = Date.now();
+  printHeader('I18N AUDIT', 'en-US <-> vi-VN Parity & Scope Guard');
+  const result = await withSpinner('Auditing locale keys & templates…', () =>
+    auditI18n(),
+  );
   if (result.hasError) {
+    printOutro(0, 1, Date.now() - startedAt);
     process.exit(1);
+  }
+  if (isInteractiveTTY()) {
+    printStep(
+      'OK',
+      'i18n',
+      `${result.enKeysCount} keys · ${result.totalReferencedCount} calls verified`,
+    );
+    printOutro(1, 0, Date.now() - startedAt);
   }
 }
