@@ -102,13 +102,14 @@ const syncPulseCount = ref(1);
 const syncAnimating = ref(false);
 const gateState = ref<GateState>('paused');
 
+const GATE_APPROVAL_MAP: Record<GateState, boolean | undefined> = {
+  approved: true,
+  denied: false,
+  paused: undefined,
+};
+
 const gateApproval = computed(() => ({
-  approved:
-    gateState.value === 'approved'
-      ? true
-      : gateState.value === 'denied'
-        ? false
-        : undefined,
+  approved: GATE_APPROVAL_MAP[gateState.value],
   id: 'landing-gate-submit',
 }));
 
@@ -565,11 +566,17 @@ onBeforeUnmount(() => {
                         <div class="flex items-center justify-between gap-2">
                           <div class="flex min-w-0 items-center gap-2">
                             <QueueItemIndicator completed />
-                            <QueueItemContent completed class="truncate text-xs">
+                            <QueueItemContent
+                              completed
+                              class="truncate text-xs"
+                            >
                               1. {{ $t('landing.bentoGateStep1') }}
                             </QueueItemContent>
                           </div>
-                          <Badge variant="secondary" class="shrink-0 text-[9px]">
+                          <Badge
+                            variant="secondary"
+                            class="shrink-0 text-[9px]"
+                          >
                             {{ $t('landing.bentoGateAuto') }}
                           </Badge>
                         </div>
@@ -578,11 +585,17 @@ onBeforeUnmount(() => {
                         <div class="flex items-center justify-between gap-2">
                           <div class="flex min-w-0 items-center gap-2">
                             <QueueItemIndicator completed />
-                            <QueueItemContent completed class="truncate text-xs">
+                            <QueueItemContent
+                              completed
+                              class="truncate text-xs"
+                            >
                               2. {{ $t('landing.bentoGateStep2') }}
                             </QueueItemContent>
                           </div>
-                          <Badge variant="secondary" class="shrink-0 text-[9px]">
+                          <Badge
+                            variant="secondary"
+                            class="shrink-0 text-[9px]"
+                          >
                             {{ $t('landing.bentoGateAuto') }}
                           </Badge>
                         </div>

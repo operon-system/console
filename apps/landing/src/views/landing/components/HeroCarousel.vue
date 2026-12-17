@@ -368,7 +368,9 @@ onBeforeUnmount(() => {
                     />
                   </QueueSectionTrigger>
                   <QueueSectionContent>
-                    <ul class="mt-1 flex flex-col gap-0.5 font-mono text-[11px]">
+                    <ul
+                      class="mt-1 flex flex-col gap-0.5 font-mono text-[11px]"
+                    >
                       <QueueItem
                         v-for="(step, sIdx) in currentPromptFlow.steps"
                         :key="step.badge"
