@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { Point } from '#/utils/bezier';
+
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 
 import { Badge, Button, CardContent, Separator } from '@operon-core/shadcn-ui';
@@ -18,6 +20,7 @@ import {
 import ScrollReveal from '#/components/ScrollReveal.vue';
 import SpotlightCard from '#/components/SpotlightCard.vue';
 import { $t } from '#/locales';
+import { easeInOutCubic, evaluateCubicBezier } from '#/utils/bezier';
 
 defineOptions({ name: 'HybridInteractionSection' });
 
@@ -30,11 +33,6 @@ type SuiteId =
   | 'rebrowser'
   | 'sannysoft';
 type TargetKind = 'canvas' | 'dom' | 'iframe';
-
-interface Point {
-  x: number;
-  y: number;
-}
 
 interface CheckSuite {
   categoryKey: string;
@@ -271,6 +269,8 @@ const humanTakeover = ref(false);
 const animProgress = ref(1);
 
 let animFrameId: number | undefined;
+let autoTargetTimer: ReturnType<typeof setInterval> | undefined;
+let resumeTargetTimer: ReturnType<typeof setTimeout> | undefined;
 
 const activeSuite = computed(
   () =>
@@ -279,30 +279,6 @@ const activeSuite = computed(
 );
 
 const currentTarget = computed(() => TARGET_MAP[activeTargetId.value]);
-
-function easeInOutCubic(t: number): number {
-  return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
-}
-
-function evaluateCubicBezier(target: TargetConfig, t: number): Point {
-  const u = 1 - t;
-  const tt = t * t;
-  const uu = u * u;
-  const uuu = uu * u;
-  const ttt = tt * t;
-  return {
-    x:
-      uuu * target.p0.x +
-      3 * uu * t * target.p1.x +
-      3 * u * tt * target.p2.x +
-      ttt * target.p3.x,
-    y:
-      uuu * target.p0.y +
-      3 * uu * t * target.p1.y +
-      3 * u * tt * target.p2.y +
-      ttt * target.p3.y,
-  };
-}
 
 const bezierSvgPath = computed(() => {
   const { p0, p1, p2, p3 } = currentTarget.value;
@@ -315,23 +291,23 @@ const legacySvgPath = computed(() => {
 });
 
 const fittsSampleDots = computed(() => {
-  const target = currentTarget.value;
+  const { p0, p1, p2, p3 } = currentTarget.value;
   const total = 15;
   const points: Point[] = [];
   for (let i = 0; i <= total; i += 1) {
     const tEased = easeInOutCubic(i / total);
-    points.push(evaluateCubicBezier(target, tEased));
+    points.push(evaluateCubicBezier(p0, p1, p2, p3, tEased));
   }
   return points;
 });
 
 const cursorPosition = computed<Point>(() => {
-  const target = currentTarget.value;
+  const { p0, p1, p2, p3 } = currentTarget.value;
   if (activeMode.value === 'legacy') {
-    return animProgress.value < 0.5 ? target.p0 : target.p3;
+    return animProgress.value < 0.5 ? p0 : p3;
   }
   const tEased = easeInOutCubic(animProgress.value);
-  return evaluateCubicBezier(target, tEased);
+  return evaluateCubicBezier(p0, p1, p2, p3, tEased);
 });
 
 const targetArrived = computed(
@@ -397,8 +373,49 @@ function replayTrajectory() {
   animFrameId = window.requestAnimationFrame(tick);
 }
 
+function clearAutoTargetTimers() {
+  if (autoTargetTimer) {
+    clearInterval(autoTargetTimer);
+    autoTargetTimer = undefined;
+  }
+  if (resumeTargetTimer) {
+    clearTimeout(resumeTargetTimer);
+    resumeTargetTimer = undefined;
+  }
+}
+
+function advanceTargetCycle() {
+  if (humanTakeover.value) return;
+  const idx = TARGET_LIST.findIndex(
+    (target) => target.id === activeTargetId.value,
+  );
+  const nextTarget = TARGET_LIST[(idx + 1) % TARGET_LIST.length];
+  if (nextTarget) {
+    activeTargetId.value = nextTarget.id;
+    replayTrajectory();
+  }
+}
+
+function startTargetCycle() {
+  if (typeof window === 'undefined') return;
+  const reducedMotion =
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reducedMotion) return;
+  clearAutoTargetTimers();
+  autoTargetTimer = setInterval(advanceTargetCycle, 2600);
+}
+
+function scheduleTargetResume() {
+  clearAutoTargetTimers();
+  if (typeof window !== 'undefined' && !humanTakeover.value) {
+    resumeTargetTimer = setTimeout(startTargetCycle, 7000);
+  }
+}
+
 function selectTarget(targetId: TargetKind) {
   activeTargetId.value = targetId;
+  scheduleTargetResume();
   if (!humanTakeover.value) {
     replayTrajectory();
   }
@@ -408,23 +425,28 @@ function setMode(mode: EngineMode) {
   activeMode.value = mode;
   humanTakeover.value = false;
   replayTrajectory();
+  scheduleTargetResume();
 }
 
 function toggleTakeover() {
   humanTakeover.value = !humanTakeover.value;
   if (humanTakeover.value) {
+    clearAutoTargetTimers();
     stopAnimation();
     animProgress.value = 0.56;
   } else {
     replayTrajectory();
+    scheduleTargetResume();
   }
 }
 
 onMounted(() => {
-  animProgress.value = 1;
+  replayTrajectory();
+  startTargetCycle();
 });
 
 onBeforeUnmount(() => {
+  clearAutoTargetTimers();
   stopAnimation();
 });
 </script>
@@ -829,7 +851,7 @@ onBeforeUnmount(() => {
                   v-if="activeMode === 'operon'"
                   :d="bezierSvgPath"
                   fill="none"
-                  class="stroke-foreground/55"
+                  class="stroke-emerald-500/70 dark:stroke-emerald-400/75"
                   stroke-width="1.75"
                   stroke-dasharray="4 3"
                 />
@@ -849,7 +871,7 @@ onBeforeUnmount(() => {
                     :cx="dot.x"
                     :cy="dot.y"
                     r="2"
-                    class="fill-foreground/65"
+                    class="fill-emerald-500/85 dark:fill-emerald-400/90"
                   />
                 </template>
 

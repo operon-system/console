@@ -128,8 +128,37 @@ describe('@operon/landing UI primitives and sections', () => {
     expect(
       heroView.host.querySelector('.landing-spotlight-beam'),
     ).not.toBeNull();
+    const frame = heroView.host.querySelector<HTMLElement>(
+      '[data-testid="hero-agent-browser-frame"]',
+    );
+    expect(frame).not.toBeNull();
+    const stage = heroView.host.querySelector<HTMLElement>(
+      '[data-testid="particle-agent-stage"]',
+    );
+    expect(stage).not.toBeNull();
+    expect(stage?.classList.contains('bg-transparent')).toBe(true);
     expect(heroView.host.textContent).not.toContain('Open Web Console');
-    const firstBtn = heroView.host.querySelector('button');
+
+    for (const [id, expectedLabel] of [
+      ['running', enLanding.heroAgentStateRunning],
+      ['warning', enLanding.heroAgentStateWarning],
+      ['error', enLanding.heroAgentStateError],
+      ['thinking', enLanding.heroAgentStateThinking],
+    ] as const) {
+      const btn = heroView.host.querySelector<HTMLButtonElement>(
+        `[data-testid="hero-agent-state-${id}"]`,
+      );
+      btn?.click();
+      await nextTick();
+      expect(btn?.getAttribute('aria-checked')).toBe('true');
+      expect(
+        heroView.host.querySelector('[data-testid="hero-agent-state-label"]')
+          ?.textContent,
+      ).toContain(expectedLabel);
+    }
+    const firstBtn = heroView.host.querySelector<HTMLButtonElement>(
+      '[data-testid="hero-copy-install-btn"]',
+    );
     firstBtn?.click();
     await nextTick();
     expect(onCopy).toHaveBeenCalledTimes(1);
@@ -604,6 +633,13 @@ describe('@operon/landing UI primitives and sections', () => {
       'hero-title',
       'hero-copy-install-btn',
       'hero-download-btn',
+      'hero-agent-browser-frame',
+      'particle-agent-stage',
+      'hero-agent-state-idle',
+      'hero-agent-state-running',
+      'hero-agent-state-thinking',
+      'hero-agent-state-warning',
+      'hero-agent-state-error',
     ]) {
       expect(hero.host.querySelector(`[data-testid="${id}"]`)).not.toBeNull();
     }
