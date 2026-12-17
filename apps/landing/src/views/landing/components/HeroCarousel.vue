@@ -237,7 +237,7 @@ onBeforeUnmount(() => {
 <template>
   <SpotlightCard
     class="w-full max-w-5xl gap-0 overflow-hidden bg-card/90 py-0 text-left backdrop-blur-md"
-    glow-color="primary"
+    glow-color="neutral"
     outer-glow
     @mouseenter="isPaused = true"
     @mouseleave="isPaused = false"

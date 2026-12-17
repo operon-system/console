@@ -9,6 +9,9 @@ import {
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   Select,
@@ -46,7 +49,7 @@ const emit = defineEmits<{
     class="sticky top-0 z-20 border-b border-border/60 bg-background/85 backdrop-blur-md"
   >
     <div
-      class="mx-auto flex h-14 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-8 lg:px-10"
+      class="mx-auto flex h-14 w-full max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-8 lg:px-10"
     >
       <div class="flex shrink-0 items-center gap-2.5">
         <a
@@ -60,7 +63,9 @@ const emit = defineEmits<{
           />
           <span>Operon</span>
         </a>
-        <ReleaseStatusMenu :current-locale="props.currentLocale" />
+        <div class="hidden sm:inline-flex">
+          <ReleaseStatusMenu :current-locale="props.currentLocale" />
+        </div>
       </div>
 
       <nav
@@ -87,46 +92,55 @@ const emit = defineEmits<{
       </nav>
 
       <div class="flex items-center gap-2">
-        <Button
-          size="icon"
-          variant="outline"
-          :aria-label="$t('landing.themeToggleAria')"
-          @click="emit('toggleTheme')"
+        <div
+          data-testid="desktop-header-controls"
+          class="hidden items-center gap-2 md:flex"
         >
-          <Sun v-if="props.isDark" />
-          <Moon v-else />
-        </Button>
-
-        <Select
-          :model-value="props.currentLocale"
-          @update:model-value="emit('changeLocale', $event)"
-        >
-          <SelectTrigger
-            :aria-label="$t('landing.localeLabel')"
-            class="h-8 w-[76px] gap-1.5 text-xs font-medium"
+          <Button
+            size="icon"
+            variant="outline"
+            :aria-label="$t('landing.themeToggleAria')"
+            @click="emit('toggleTheme')"
           >
-            <Globe class="size-3.5 shrink-0 text-muted-foreground" />
-            <span>{{
-              props.currentLocale === 'vi-VN'
-                ? $t('landing.localeViCode')
-                : $t('landing.localeEnCode')
-            }}</span>
-          </SelectTrigger>
-          <SelectContent align="end">
-            <SelectGroup>
-              <SelectItem value="en-US">
-                {{ $t('landing.localeEn') }}
-              </SelectItem>
-              <SelectItem value="vi-VN">
-                {{ $t('landing.localeVi') }}
-              </SelectItem>
-            </SelectGroup>
-          </SelectContent>
-        </Select>
+            <Sun v-if="props.isDark" />
+            <Moon v-else />
+          </Button>
 
-        <Separator orientation="vertical" class="hidden h-4 sm:inline-block" />
+          <Select
+            :model-value="props.currentLocale"
+            @update:model-value="emit('changeLocale', $event)"
+          >
+            <SelectTrigger
+              :aria-label="$t('landing.localeLabel')"
+              class="h-8 w-[76px] gap-1.5 text-xs font-medium"
+            >
+              <Globe class="size-3.5 shrink-0 text-muted-foreground" />
+              <span>{{
+                props.currentLocale === 'vi-VN'
+                  ? $t('landing.localeViCode')
+                  : $t('landing.localeEnCode')
+              }}</span>
+            </SelectTrigger>
+            <SelectContent align="end">
+              <SelectGroup>
+                <SelectItem value="en-US">
+                  {{ $t('landing.localeEn') }}
+                </SelectItem>
+                <SelectItem value="vi-VN">
+                  {{ $t('landing.localeVi') }}
+                </SelectItem>
+              </SelectGroup>
+            </SelectContent>
+          </Select>
 
-        <Button size="sm" @click="emit('navigate', 'quickstart')">
+          <Separator orientation="vertical" class="h-4" />
+        </div>
+
+        <Button
+          size="sm"
+          class="px-2.5 sm:px-3"
+          @click="emit('navigate', 'quickstart')"
+        >
           <Download data-icon="inline-start" />
           <span>{{ $t('landing.navGetOperon') }}</span>
         </Button>
@@ -142,7 +156,7 @@ const emit = defineEmits<{
               <Menu />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" class="w-44">
+          <DropdownMenuContent align="end" class="w-56">
             <DropdownMenuGroup>
               <DropdownMenuItem @click="emit('navigate', 'features')">
                 {{ $t('landing.navArchitecture') }}
@@ -166,6 +180,33 @@ const emit = defineEmits<{
                 {{ $t('landing.navGithub') }}
               </DropdownMenuItem>
             </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>
+                {{ $t('landing.navPreferencesLabel') }}
+              </DropdownMenuLabel>
+              <DropdownMenuItem @click="emit('toggleTheme')">
+                <Sun v-if="props.isDark" />
+                <Moon v-else />
+                <span>{{
+                  props.isDark
+                    ? $t('landing.navThemeLight')
+                    : $t('landing.navThemeDark')
+                }}</span>
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuRadioGroup
+              :model-value="props.currentLocale"
+              @update:model-value="emit('changeLocale', $event)"
+            >
+              <DropdownMenuRadioItem value="en-US">
+                {{ $t('landing.localeEn') }}
+              </DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="vi-VN">
+                {{ $t('landing.localeVi') }}
+              </DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

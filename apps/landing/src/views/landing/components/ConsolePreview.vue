@@ -79,7 +79,7 @@ const showcaseTabs = computed(() => [
         </h2>
       </div>
 
-      <SpotlightCard class="gap-0 overflow-hidden py-0" glow-color="primary">
+      <SpotlightCard class="gap-0 overflow-hidden py-0" glow-color="neutral">
         <Tabs v-model="activePreviewTab" class="flex flex-col gap-0">
           <CardHeader
             class="flex flex-col gap-3 bg-muted/25 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6"

@@ -1,7 +1,24 @@
+/* 0. Neutral Chart Tokens (shadcn-vue Neutral preset) */
+:root {
+  --chart-1: 0 0% 20%;
+  --chart-2: 0 0% 35%;
+  --chart-3: 0 0% 50%;
+  --chart-4: 0 0% 65%;
+  --chart-5: 0 0% 80%;
+}
+
+.dark {
+  --chart-1: 0 0% 88%;
+  --chart-2: 0 0% 72%;
+  --chart-3: 0 0% 56%;
+  --chart-4: 0 0% 40%;
+  --chart-5: 0 0% 26%;
+}
+
 /* 1. Quickstart Terminal Elevation */
 .landing-terminal-frame {
   border-radius: 0.75rem;
-  box-shadow: 0 20px 50px -24px hsl(var(--primary) / 18%);
+  box-shadow: 0 20px 50px -24px hsl(var(--foreground) / 10%);
 }
 
 /* 2. Hero Spotlight Beam & Ambient Grid (@manuarora700/spotlight) */
@@ -48,7 +65,7 @@
   overflow: hidden;
   background-image: radial-gradient(
     360px circle at var(--spot-x) var(--spot-y),
-    hsl(var(--spot-hue) calc(var(--spot-sat, 75) * 1%) 60% / 7%),
+    hsl(var(--foreground) / 4%),
     transparent 70%
   );
   transition:
@@ -76,7 +93,7 @@
   background-image: radial-gradient(
     calc(var(--spot-size) * 0.85) calc(var(--spot-size) * 0.85) at var(--spot-x)
       var(--spot-y),
-    hsl(var(--spot-hue) calc(var(--spot-sat, 75) * 1%) 56% / 55%),
+    hsl(var(--foreground) / 28%),
     transparent 100%
   );
 }
@@ -85,7 +102,7 @@
   background-image: radial-gradient(
     calc(var(--spot-size) * 0.48) calc(var(--spot-size) * 0.48) at var(--spot-x)
       var(--spot-y),
-    hsl(var(--foreground) / 36%),
+    hsl(var(--foreground) / 16%),
     transparent 100%
   );
 }
@@ -96,7 +113,7 @@
   pointer-events: none;
   background-image: radial-gradient(
     220px circle at var(--spot-x) var(--spot-y),
-    hsl(var(--spot-hue) calc(var(--spot-sat, 75) * 1%) 60% / 14%),
+    hsl(var(--foreground) / 6%),
     transparent 80%
   );
   border-radius: inherit;

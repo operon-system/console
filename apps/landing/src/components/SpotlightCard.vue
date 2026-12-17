@@ -25,7 +25,7 @@ const props = withDefaults(
   }>(),
   {
     class: undefined,
-    glowColor: 'primary',
+    glowColor: 'neutral',
     outerGlow: false,
   },
 );
@@ -34,12 +34,12 @@ const GLOW_PRESETS: Record<
   SpotlightGlowColor,
   { base: number; sat: number; spread: number }
 > = {
-  amber: { base: 36, sat: 90, spread: 40 },
-  blue: { base: 215, sat: 90, spread: 60 },
-  emerald: { base: 152, sat: 80, spread: 45 },
-  neutral: { base: 220, sat: 12, spread: 0 },
-  primary: { base: 220, sat: 75, spread: 90 },
-  red: { base: 0, sat: 84, spread: 35 },
+  amber: { base: 0, sat: 0, spread: 0 },
+  blue: { base: 0, sat: 0, spread: 0 },
+  emerald: { base: 0, sat: 0, spread: 0 },
+  neutral: { base: 0, sat: 0, spread: 0 },
+  primary: { base: 0, sat: 0, spread: 0 },
+  red: { base: 0, sat: 0, spread: 0 },
 };
 
 const cardRef = useTemplateRef<HTMLElement>('cardRef');

@@ -245,7 +245,7 @@ const activeSuite = computed(
         <!-- Live Comparison Matrix for Selected Checker -->
         <SpotlightCard
           class="gap-0 overflow-hidden py-0 lg:col-span-6"
-          glow-color="emerald"
+          glow-color="neutral"
           outer-glow
         >
           <CardHeader
@@ -298,15 +298,15 @@ const activeSuite = computed(
                   {{ probe.signal }}
                 </span>
                 <span
-                  class="col-span-4 flex items-center gap-1.5 font-mono text-[11px] text-destructive"
+                  class="col-span-4 flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground"
                 >
                   <ShieldAlert class="size-3 shrink-0" />
                   <span class="truncate">{{ probe.standardValue }}</span>
                 </span>
                 <span
-                  class="col-span-4 flex items-center gap-1.5 font-mono text-[11px] text-foreground"
+                  class="col-span-4 flex items-center gap-1.5 font-mono text-[11px] font-medium text-foreground"
                 >
-                  <CheckCircle2 class="size-3 shrink-0 text-emerald-500" />
+                  <CheckCircle2 class="size-3 shrink-0 text-foreground" />
                   <span class="truncate">{{ probe.operonValue }}</span>
                 </span>
               </div>

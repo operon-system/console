@@ -1,7 +1,11 @@
 import { createApp, h } from 'vue';
 import { createRouter, createWebHistory, RouterView } from 'vue-router';
 
-import { initPreferences } from '@operon/preferences';
+import {
+  initPreferences,
+  preferences,
+  updatePreferences,
+} from '@operon/preferences';
 import '@operon/styles';
 
 import { setupStandaloneI18n } from './locales';
@@ -31,7 +35,22 @@ export function createLandingRoutes() {
 export async function bootstrap(namespace = 'operon-landing') {
   await initPreferences({
     namespace,
+    overrides: {
+      theme: {
+        builtinType: 'neutral',
+        colorPrimary: 'hsl(0 0% 9%)',
+      },
+    },
   });
+
+  if (preferences.theme.builtinType !== 'neutral') {
+    updatePreferences({
+      theme: {
+        builtinType: 'neutral',
+        colorPrimary: 'hsl(0 0% 9%)',
+      },
+    });
+  }
 
   const app = createApp({ render: () => h(RouterView) });
   await setupStandaloneI18n(app);

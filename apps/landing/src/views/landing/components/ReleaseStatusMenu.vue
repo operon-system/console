@@ -44,10 +44,10 @@ const { loading, overallState, refresh, snapshot, versionLabel } =
   useReleaseFeed();
 
 const dotClassMap: Record<OverallBuildState, string> = {
-  building: 'bg-amber-500',
-  failed: 'bg-rose-500',
-  loading: 'bg-muted-foreground/50',
-  success: 'bg-emerald-500',
+  building: 'bg-muted-foreground',
+  failed: 'bg-destructive',
+  loading: 'bg-muted-foreground/45',
+  success: 'bg-foreground',
 };
 
 const headlineKeyMap: Record<OverallBuildState, string> = {
@@ -68,18 +68,15 @@ const triggerPillText = computed(
   () => versionLabel.value || $t('landing.releaseMenuFallback'),
 );
 
-function badgeClassForStatus(status: WorkflowStatusKind): string {
-  if (status === 'success') {
-    return 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400';
-  }
-  if (status === 'building') {
-    return 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400';
-  }
-  if (status === 'failed') {
-    return 'border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400';
-  }
-  return 'border-border bg-muted text-muted-foreground';
-}
+const badgeVariantMap: Record<
+  WorkflowStatusKind,
+  'destructive' | 'outline' | 'secondary'
+> = {
+  building: 'outline',
+  failed: 'destructive',
+  success: 'secondary',
+  unknown: 'outline',
+};
 </script>
 
 <template>
@@ -95,7 +92,7 @@ function badgeClassForStatus(status: WorkflowStatusKind): string {
         <span class="relative flex size-2 shrink-0">
           <span
             v-if="overallState === 'building'"
-            class="absolute inline-flex size-full animate-ping rounded-full bg-amber-500 opacity-75"
+            class="absolute inline-flex size-full animate-ping rounded-full bg-muted-foreground opacity-60"
           ></span>
           <span
             class="relative inline-flex size-2 rounded-full"
@@ -215,13 +212,13 @@ function badgeClassForStatus(status: WorkflowStatusKind): string {
             <div class="flex min-w-0 items-center gap-2">
               <Loader2
                 v-if="wf.status === 'building'"
-                class="size-3.5 shrink-0 animate-spin text-amber-500"
+                class="size-3.5 shrink-0 animate-spin text-muted-foreground"
               />
               <XCircle
                 v-else-if="wf.status === 'failed'"
-                class="size-3.5 shrink-0 text-rose-500"
+                class="size-3.5 shrink-0 text-destructive"
               />
-              <CheckCircle2 v-else class="size-3.5 shrink-0 text-emerald-500" />
+              <CheckCircle2 v-else class="size-3.5 shrink-0 text-foreground" />
 
               <div class="min-w-0">
                 <div class="truncate font-medium text-foreground">
@@ -238,9 +235,8 @@ function badgeClassForStatus(status: WorkflowStatusKind): string {
             </div>
 
             <Badge
-              variant="outline"
+              :variant="badgeVariantMap[wf.status]"
               class="shrink-0 px-1.5 py-0 text-[10px] font-medium"
-              :class="badgeClassForStatus(wf.status)"
             >
               {{ $t(workflowLabelMap[wf.status]) }}
             </Badge>

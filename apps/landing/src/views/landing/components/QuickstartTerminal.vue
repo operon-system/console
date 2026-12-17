@@ -147,7 +147,7 @@ function copyQuickCommand(cmd: string) {
   <SpotlightCard
     id="quickstart-cli"
     class="landing-terminal-frame scroll-mt-24 gap-0 bg-card/85 py-0 text-left backdrop-blur-md"
-    glow-color="blue"
+    glow-color="neutral"
     outer-glow
   >
     <CardContent class="flex flex-col gap-3 p-3.5 sm:p-4">

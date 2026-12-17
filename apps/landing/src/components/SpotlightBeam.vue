@@ -31,7 +31,7 @@ const filterId = `landing-spotlight-${useId()}`;
     xmlns="http://www.w3.org/2000/svg"
     :class="
       cn(
-        'landing-spotlight-beam pointer-events-none absolute z-[1] h-[155%] w-[138%] text-primary/65 opacity-0 lg:w-[84%] dark:text-foreground',
+        'landing-spotlight-beam pointer-events-none absolute z-[1] h-[155%] w-[138%] text-foreground/15 opacity-0 lg:w-[84%] dark:text-foreground/35',
         props.class,
       )
     "

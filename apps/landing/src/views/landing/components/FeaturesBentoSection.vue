@@ -213,7 +213,7 @@ onBeforeUnmount(() => {
               class="landing-bento-corner landing-bento-corner-br"
             ></span>
 
-            <SpotlightCard class="gap-4 py-5" glow-color="primary">
+            <SpotlightCard class="gap-4 py-5" glow-color="neutral">
               <CardHeader class="gap-2 pb-0">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="flex items-center gap-2.5">
@@ -257,7 +257,7 @@ onBeforeUnmount(() => {
                           class="size-2 shrink-0 rounded-full"
                           :class="
                             profile.proxyHealthy
-                              ? 'bg-emerald-500'
+                              ? 'bg-primary'
                               : 'bg-destructive'
                           "
                         ></span>
@@ -420,7 +420,7 @@ onBeforeUnmount(() => {
               class="landing-bento-corner landing-bento-corner-br"
             ></span>
 
-            <SpotlightCard class="h-full gap-4 py-5" glow-color="emerald">
+            <SpotlightCard class="h-full gap-4 py-5" glow-color="neutral">
               <CardHeader class="gap-2 pb-0">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2.5">
@@ -501,8 +501,8 @@ onBeforeUnmount(() => {
                           class="size-2 shrink-0 rounded-full transition-transform duration-300"
                           :class="
                             syncAnimating
-                              ? 'scale-125 bg-emerald-500'
-                              : 'bg-primary/60'
+                              ? 'scale-125 bg-primary'
+                              : 'bg-muted-foreground/45'
                           "
                         ></span>
                       </div>
@@ -534,7 +534,7 @@ onBeforeUnmount(() => {
               class="landing-bento-corner landing-bento-corner-br"
             ></span>
 
-            <SpotlightCard class="h-full gap-4 py-5" glow-color="amber">
+            <SpotlightCard class="h-full gap-4 py-5" glow-color="neutral">
               <CardHeader class="gap-2 pb-0">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2.5">
@@ -609,8 +609,8 @@ onBeforeUnmount(() => {
                     :state="gateAiState"
                     class="gap-2 bg-card p-2.5"
                     :class="[
-                      gateState === 'paused' && 'border-amber-500/50',
-                      gateState === 'approved' && 'border-emerald-500/50',
+                      gateState === 'paused' && 'border-border',
+                      gateState === 'approved' && 'border-primary/40',
                       gateState === 'denied' && 'border-destructive/50',
                     ]"
                   >
@@ -620,11 +620,11 @@ onBeforeUnmount(() => {
                       <span class="flex min-w-0 items-center gap-1.5">
                         <ShieldAlert
                           v-if="gateState === 'paused'"
-                          class="size-3.5 shrink-0 text-amber-500"
+                          class="size-3.5 shrink-0 text-muted-foreground"
                         />
                         <Check
                           v-else-if="gateState === 'approved'"
-                          class="size-3.5 shrink-0 text-emerald-500"
+                          class="size-3.5 shrink-0 text-foreground"
                         />
                         <X v-else class="size-3.5 shrink-0 text-destructive" />
                         <span

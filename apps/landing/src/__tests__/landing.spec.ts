@@ -307,9 +307,27 @@ describe('@operon/landing UI primitives and sections', () => {
       isDark: true,
       logoSrc: '/logo.svg',
     });
+    const releaseTrigger = header.host.querySelector<HTMLElement>(
+      '[data-testid="release-status-trigger"]',
+    );
+    expect(releaseTrigger).not.toBeNull();
+    expect(releaseTrigger?.parentElement?.classList.contains('hidden')).toBe(
+      true,
+    );
     expect(
-      header.host.querySelector('[data-testid="release-status-trigger"]'),
-    ).not.toBeNull();
+      releaseTrigger?.parentElement?.classList.contains('sm:inline-flex'),
+    ).toBe(true);
+
+    const desktopControls = header.host.querySelector<HTMLElement>(
+      '[data-testid="desktop-header-controls"]',
+    );
+    expect(desktopControls?.classList.contains('hidden')).toBe(true);
+    expect(desktopControls?.classList.contains('md:flex')).toBe(true);
+
+    const mobileMenuBtn = header.host.querySelector<HTMLElement>(
+      `button[aria-label="${enLanding.navMenuAria}"]`,
+    );
+    expect(mobileMenuBtn?.classList.contains('md:hidden')).toBe(true);
     header.unmount();
     vi.unstubAllGlobals();
   });
