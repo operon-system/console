@@ -286,72 +286,51 @@ export function auditI18n(options = {}) {
     console.log('============================================================');
   }
 
+  const errorSections = [
+    {
+      format: (k) => `  - ${k}`,
+      items: missingInVi,
+      title: 'Keys present in en-US but missing in vi-VN:',
+    },
+    {
+      format: (k) => `  - ${k}`,
+      items: missingInEn,
+      title: 'Keys present in vi-VN but missing in en-US:',
+    },
+    {
+      format: (item) =>
+        `  - ${item.key} in ${item.file} (en-US: ${item.enExists}, vi-VN: ${item.viExists})`,
+      items: missingUsedKeys,
+      title: 'Referenced i18n keys missing from locale files:',
+    },
+    {
+      format: (leak) =>
+        `  - ${leak.key} referenced in ${leak.file} (app "${leak.sourceApp}" cannot read sibling/shell private namespaces)`,
+      items: crossScopeLeaks,
+      title: 'Cross-app locale scope violation detected:',
+    },
+    {
+      format: (leak) => `  - ${leak.file}:${leak.line}: ${leak.text}`,
+      items: hardcodedVnLeaks,
+      title: 'Hardcoded Vietnamese text found in source files:',
+    },
+    {
+      footer: "  Fix: reword the message or escape with {'{'} / {'}'}.",
+      format: (leak) => `  - ${leak.locale} · ${leak.key}: ${leak.value}`,
+      items: interpolationLeaks,
+      title:
+        'Locale messages contain raw `{{ }}` — vue-i18n will throw at render:',
+    },
+  ];
+
   let hasError = false;
-
-  if (missingInVi.length > 0) {
+  for (const section of errorSections) {
+    if (section.items.length === 0) continue;
     hasError = true;
     if (!silent) {
-      console.error('\n[ERROR] Keys present in en-US but missing in vi-VN:');
-      for (const k of missingInVi) console.error(`  - ${k}`);
-    }
-  }
-
-  if (missingInEn.length > 0) {
-    hasError = true;
-    if (!silent) {
-      console.error('\n[ERROR] Keys present in vi-VN but missing in en-US:');
-      for (const k of missingInEn) console.error(`  - ${k}`);
-    }
-  }
-
-  if (missingUsedKeys.length > 0) {
-    hasError = true;
-    if (!silent) {
-      console.error(
-        '\n[ERROR] Referenced i18n keys missing from locale files:',
-      );
-      for (const item of missingUsedKeys) {
-        console.error(
-          `  - ${item.key} in ${item.file} (en-US: ${item.enExists}, vi-VN: ${item.viExists})`,
-        );
-      }
-    }
-  }
-
-  if (crossScopeLeaks.length > 0) {
-    hasError = true;
-    if (!silent) {
-      console.error('\n[ERROR] Cross-app locale scope violation detected:');
-      for (const leak of crossScopeLeaks) {
-        console.error(
-          `  - ${leak.key} referenced in ${leak.file} (app "${leak.sourceApp}" cannot read sibling/shell private namespaces)`,
-        );
-      }
-    }
-  }
-
-  if (hardcodedVnLeaks.length > 0) {
-    hasError = true;
-    if (!silent) {
-      console.error(
-        '\n[ERROR] Hardcoded Vietnamese text found in source files:',
-      );
-      for (const leak of hardcodedVnLeaks) {
-        console.error(`  - ${leak.file}:${leak.line}: ${leak.text}`);
-      }
-    }
-  }
-
-  if (interpolationLeaks.length > 0) {
-    hasError = true;
-    if (!silent) {
-      console.error(
-        '\n[ERROR] Locale messages contain raw `{{ }}` — vue-i18n will throw at render:',
-      );
-      for (const leak of interpolationLeaks) {
-        console.error(`  - ${leak.locale} · ${leak.key}: ${leak.value}`);
-      }
-      console.error("  Fix: reword the message or escape with {'{'} / {'}'}.");
+      console.error(`\n[ERROR] ${section.title}`);
+      for (const item of section.items) console.error(section.format(item));
+      if (section.footer) console.error(section.footer);
     }
   }
 

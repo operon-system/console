@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   isInteractiveTTY,
+  isMain,
   parseCliArgs,
   printHeader,
   printOutro,
@@ -13,28 +14,20 @@ import {
 
 const HELP = 'Usage: node scripts/check-desktop.mjs [-h|--help]';
 
-const parsed = parseCliArgs(process.argv.slice(2), { allowPositionals: false });
-if (parsed.help) {
-  console.log(HELP);
-  process.exit(0);
-}
+/**
+ * Verify Rust toolchain, subsystem checkout revision, and clean git status.
+ */
+export function checkDesktopPrerequisites({
+  subsystemPath = new URL('../subsystem.json', import.meta.url),
+} = {}) {
+  const subsystem = JSON.parse(readFileSync(subsystemPath, 'utf8'));
+  const directory = resolve(
+    fileURLToPath(new URL('..', import.meta.url)),
+    subsystem.path,
+  );
 
-const subsystem = JSON.parse(
-  readFileSync(new URL('../subsystem.json', import.meta.url), 'utf8'),
-);
-const directory = resolve(
-  fileURLToPath(new URL('..', import.meta.url)),
-  subsystem.path,
-);
-
-const startedAt = Date.now();
-printHeader('DESKTOP CHECK', 'Rust & Pinned Subsystem');
-
-try {
   for (const executable of ['rustc', 'cargo'])
     execFileSync(executable, ['--version'], { stdio: 'pipe' });
-  printStep('OK', 'toolchain', 'rustc + cargo available');
-
   if (!existsSync(resolve(directory, 'crates/cli/Cargo.toml')))
     throw new Error(
       `Missing subsystem at ${directory}. Clone ${subsystem.repository} there.`,
@@ -46,8 +39,6 @@ try {
     throw new Error(
       `Subsystem revision is ${revision}; expected ${subsystem.revision}. Checkout the pinned revision before building.`,
     );
-  printStep('OK', 'revision', revision.slice(0, 12));
-
   const changes = execFileSync(
     'git',
     ['-C', directory, 'status', '--porcelain'],
@@ -57,15 +48,41 @@ try {
     throw new Error(
       'Subsystem has local changes. Use a clean checkout for a reproducible desktop build.',
     );
-  printStep('OK', 'git-status', 'clean');
 
-  if (isInteractiveTTY()) {
-    printOutro(3, 0, Date.now() - startedAt);
-  } else {
-    console.log(`Desktop prerequisites passed (${revision}).`);
+  return { directory, revision };
+}
+
+function main() {
+  const parsed = parseCliArgs(process.argv.slice(2), {
+    allowPositionals: false,
+  });
+  if (parsed.help) {
+    console.log(HELP);
+    return 0;
   }
-} catch (error) {
-  printStep('FAIL', 'desktop', error.message);
-  printOutro(0, 1, Date.now() - startedAt);
-  process.exitCode = 1;
+
+  const startedAt = Date.now();
+  printHeader('DESKTOP CHECK', 'Rust & Pinned Subsystem');
+
+  try {
+    const { revision } = checkDesktopPrerequisites();
+    printStep('OK', 'toolchain', 'rustc + cargo available');
+    printStep('OK', 'revision', revision.slice(0, 12));
+    printStep('OK', 'git-status', 'clean');
+
+    if (isInteractiveTTY()) {
+      printOutro(3, 0, Date.now() - startedAt);
+    } else {
+      console.log(`Desktop prerequisites passed (${revision}).`);
+    }
+    return 0;
+  } catch (error) {
+    printStep('FAIL', 'desktop', error.message);
+    printOutro(0, 1, Date.now() - startedAt);
+    return 1;
+  }
+}
+
+if (isMain(import.meta.url)) {
+  process.exitCode = main();
 }

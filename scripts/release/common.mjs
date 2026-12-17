@@ -71,13 +71,15 @@ export function channelUrl(channel) {
   return `https://raw.githubusercontent.com/${config.repository}/${config.stateBranch}/updates/${channel}/latest.json`;
 }
 
+const VERSION_JSON_FILES = [
+  'package.json',
+  'apps/workbench/package.json',
+  'apps/workbench/src-tauri/tauri.conf.json',
+];
+
 export function syncVersion(version, { canonical = false } = {}) {
   parseVersion(version);
-  for (const file of [
-    'package.json',
-    'apps/workbench/package.json',
-    'apps/workbench/src-tauri/tauri.conf.json',
-  ]) {
+  for (const file of VERSION_JSON_FILES) {
     writeJson(file, { ...readJson(file), version });
   }
   const cargoPath = resolve(root, 'apps/workbench/src-tauri/Cargo.toml');
@@ -104,11 +106,10 @@ export function syncVersion(version, { canonical = false } = {}) {
 
 export function assertVersions() {
   parseVersion(product.version);
-  const values = [
-    'package.json',
-    'apps/workbench/package.json',
-    'apps/workbench/src-tauri/tauri.conf.json',
-  ].map((file) => [file, readJson(file).version]);
+  const values = VERSION_JSON_FILES.map((file) => [
+    file,
+    readJson(file).version,
+  ]);
   const cargo = readFileSync(
     resolve(root, 'apps/workbench/src-tauri/Cargo.toml'),
     'utf8',
