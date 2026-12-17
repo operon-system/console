@@ -29,9 +29,11 @@ const root = process.env.OPERON_ROOT
   ? resolve(process.env.OPERON_ROOT)
   : process.cwd();
 let rawName = parsed.positionals[0]?.trim();
+let headerPrinted = false;
 
 if (!rawName && isInteractiveTTY() && process.stdin.isTTY) {
   printHeader('GEN MICRO-APP', 'Scaffold apps/<name>');
+  headerPrinted = true;
   const rl = readline.createInterface({
     input: process.stdin,
     output: process.stdout,
@@ -90,7 +92,9 @@ for (const app of existingApps) {
 }
 
 const nextPort = maxPort + 1;
-printHeader('GEN MICRO-APP', `@operon/${name} -> port ${nextPort}`);
+if (!headerPrinted) {
+  printHeader('GEN MICRO-APP', `@operon/${name} -> port ${nextPort}`);
+}
 printStep('INFO', 'scaffold', `apps/${name} (http://localhost:${nextPort})`);
 
 // Helper to create directory & file

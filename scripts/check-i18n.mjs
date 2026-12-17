@@ -9,7 +9,6 @@ import {
   printHeader,
   printOutro,
   printStep,
-  withSpinner,
 } from './lib/cli-report.mjs';
 
 const HELP = 'Usage: node scripts/check-i18n.mjs [-h|--help]';
@@ -388,9 +387,7 @@ if (
 
   const startedAt = Date.now();
   printHeader('I18N AUDIT', 'en-US <-> vi-VN Parity & Scope Guard');
-  const result = await withSpinner('Auditing locale keys & templates…', () =>
-    auditI18n(),
-  );
+  const result = auditI18n();
   if (result.hasError) {
     printOutro(0, 1, Date.now() - startedAt);
     process.exit(1);

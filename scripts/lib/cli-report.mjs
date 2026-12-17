@@ -75,15 +75,23 @@ export async function withSpinner(message, fn, { silent = false } = {}) {
   }
   let idx = 0;
   const startedAt = performance.now();
-  process.stdout.write('\u001B[?25l');
+  const restoreCursor = () => process.stdout.write('\u001B[?25h');
   const render = () => {
     const frame = tone.cyan(FRAMES[idx % FRAMES.length]);
     const elapsed = tone.dim(formatDuration(performance.now() - startedAt));
     process.stdout.write(`\r\u001B[2K${tone.dim('│')}  ${frame}  ${message} ${elapsed}`);
     idx += 1;
   };
+  process.stdout.write('\u001B[?25l');
   render();
   const timer = setInterval(render, 70);
+  const onSigint = () => {
+    clearInterval(timer);
+    process.stdout.write('\r\u001B[2K');
+    restoreCursor();
+    process.exit(130);
+  };
+  process.once('SIGINT', onSigint);
   try {
     const res = await fn();
     clearInterval(timer);
@@ -94,7 +102,9 @@ export async function withSpinner(message, fn, { silent = false } = {}) {
     process.stdout.write('\r\u001B[2K');
     throw error;
   } finally {
-    process.stdout.write('\u001B[?25h');
+    clearInterval(timer);
+    process.removeListener('SIGINT', onSigint);
+    restoreCursor();
   }
 }
 
