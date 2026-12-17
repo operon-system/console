@@ -126,13 +126,20 @@ describe('release versions', () => {
     expect(compareVersions('5.8.1-beta.2', '5.8.1-beta.2')).toBe(0);
     expect(compareVersions('5.8.1-beta.2', '5.8.1-beta.2.1')).toBe(-1);
   });
-  it('requires tags to match committed product versions', () => {
-    expect(() =>
+  it('derives version directly from console-v* tags and rejects invalid tags', () => {
+    expect(
       releaseIdentity({ version: '5.8.1', ref: 'refs/tags/console-v5.8.2' }),
+    ).toEqual({
+      version: '5.8.2',
+      tag: 'console-v5.8.2',
+      channel: 'stable',
+    });
+    expect(() =>
+      releaseIdentity({ version: '5.8.1', ref: 'refs/tags/v5.8.2' }),
     ).toThrow(/.+/);
     expect(
       releaseIdentity({
-        version: '5.9.0-beta.1',
+        version: '5.8.1',
         ref: 'refs/tags/console-v5.9.0-beta.1',
       }).channel,
     ).toBe('beta');

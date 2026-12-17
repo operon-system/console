@@ -17,15 +17,19 @@ import {
 } from './common.mjs';
 
 export function releaseIdentity({ version, ref, runNumber, attempt = '1' }) {
-  parseVersion(version);
   if (ref.startsWith('refs/tags/')) {
     const tag = ref.slice('refs/tags/'.length);
-    if (tag !== `console-v${version}` || channelFor(version) === 'nightly')
-      throw new Error(
-        'Release tag must match the committed stable/beta product version',
-      );
-    return { version, tag, channel: channelFor(version) };
+    if (!tag.startsWith('console-v')) {
+      throw new Error('Release tag must start with console-v');
+    }
+    const tagVersion = tag.slice('console-v'.length);
+    parseVersion(tagVersion);
+    if (channelFor(tagVersion) === 'nightly') {
+      throw new Error('Release tags cannot use the nightly prerelease channel');
+    }
+    return { version: tagVersion, tag, channel: channelFor(tagVersion) };
   }
+  parseVersion(version);
   if (ref !== 'refs/heads/main')
     throw new Error('Nightly builds must originate from main');
   if (!/^\d+$/.test(runNumber) || !/^\d+$/.test(attempt))
