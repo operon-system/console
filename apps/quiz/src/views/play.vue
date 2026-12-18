@@ -241,10 +241,8 @@ onBeforeUnmount(() => {
           size="sm"
         >
           <CodeBlockContent class="text-xs">
-{{
-            currentQuestion.mediaContent
-          }}
-</CodeBlockContent>
+            {{ currentQuestion.mediaContent }}
+          </CodeBlockContent>
         </CodeBlock>
 
         <img

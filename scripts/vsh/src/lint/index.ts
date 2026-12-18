@@ -1,6 +1,6 @@
 import type { CAC } from 'cac';
 
-import { availableParallelism, totalmem } from 'node:os';
+import { availableParallelism } from 'node:os';
 
 import { colors, execa } from '@operon/node-utils';
 
@@ -10,22 +10,12 @@ interface LintCommandOptions {
    */
   format?: boolean;
   /**
-   * Number of threads for oxfmt and oxlint (default: 2).
+   * Number of threads for oxfmt and oxlint (default: host cores).
    */
   threads?: number;
 }
 
-/**
- * CPU logical core threshold: 4 cores.
- * - Below or equal: treated as low-spec machine, commands run serially to avoid resource spikes.
- */
-const CPU_CORE_THRESHOLD = 4;
-
-/**
- * Total physical memory threshold: 12 GB.
- * Avoids Windows standby-memory false negatives in os.freemem().
- */
-const TOTAL_MEMORY_THRESHOLD = 12 * 1024 ** 3;
+const LOW_CORE_THRESHOLD = 2;
 
 /**
  * Single command: executable filename + arguments array.
@@ -103,15 +93,8 @@ async function runParallel(commands: Command[]) {
 }
 
 async function runLint({ format, threads }: LintCommandOptions) {
-  // process.env.FORCE_COLOR = '3';
   const cpuCores = availableParallelism();
-
-  // Scale threads on capable hosts; explicit --threads flag takes precedence.
-  const defaultThreads =
-    cpuCores > CPU_CORE_THRESHOLD && totalmem() >= TOTAL_MEMORY_THRESHOLD
-      ? Math.min(6, Math.max(4, Math.floor(cpuCores / 2)))
-      : 2;
-  const threadsArg = `--threads=${threads || defaultThreads}`;
+  const threadsArg = `--threads=${threads || cpuCores}`;
 
   if (format) {
     await runSerial([
@@ -130,9 +113,8 @@ async function runLint({ format, threads }: LintCommandOptions) {
     ['stylelint', ['**/*.{vue,css,less,scss}', '--cache']],
   ];
 
-  // Low-spec machines (fewer CPU cores) run serially to avoid spikes;
-  // high-spec machines run in parallel to shorten total duration.
-  await (cpuCores <= CPU_CORE_THRESHOLD
+  // Throttle to serial only on low-core hosts (or see skills/low-ram-vps for <=4GB VPS flags).
+  await (cpuCores <= LOW_CORE_THRESHOLD
     ? runSerial(commands)
     : runParallel(commands));
 }

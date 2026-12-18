@@ -122,10 +122,8 @@ async function handleGenerate() {
 
           <Field>
             <FieldLabel for="quiz-ai-count">
-{{
-              $t('quiz.aiCount')
-            }}
-</FieldLabel>
+              {{ $t('quiz.aiCount') }}
+            </FieldLabel>
             <Input
               id="quiz-ai-count"
               v-model="form.count"
