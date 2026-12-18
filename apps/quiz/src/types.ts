@@ -1,0 +1,124 @@
+// Quiz & spaced-practice records stored in the browser (IndexedDB via Dexie).
+
+export interface QuizQuestionRecord {
+  correctIndices: number[];
+  durationSeconds: number;
+  explanation: string;
+  id: string;
+  lastReviewedAt?: null | string;
+  mediaContent: string;
+  mediaType: 'code' | 'image_data' | 'none' | string;
+  nextReviewAt?: null | string;
+  options: string[];
+  orderNo: number;
+  points: number;
+  question: string;
+  questionType: 'multi' | 'single' | 'survey' | string;
+  quizId: string;
+  wrongCount: number;
+}
+
+export interface QuizSummaryRecord {
+  attemptCount: number;
+  category: string;
+  createdAt: string;
+  description: string;
+  difficulty: string;
+  id: string;
+  lastScorePct?: null | number;
+  mistakesCount: number;
+  questionCount: number;
+  source: string;
+  title: string;
+  updatedAt: string;
+  workspaceId?: string;
+}
+
+export interface QuizDetailRecord {
+  category: string;
+  createdAt: string;
+  description: string;
+  difficulty: string;
+  id: string;
+  questions: QuizQuestionRecord[];
+  source: string;
+  title: string;
+  updatedAt: string;
+  workspaceId?: string;
+}
+
+export interface UpsertQuizQuestionInput {
+  correctIndices: number[];
+  durationSeconds?: number;
+  explanation?: string;
+  mediaContent?: string;
+  mediaType?: 'code' | 'image_data' | 'none' | string;
+  options: string[];
+  points?: number;
+  question: string;
+  questionType?: 'multi' | 'single' | 'survey' | string;
+}
+
+export interface CreateQuizRequest {
+  category?: string;
+  description?: string;
+  difficulty?: string;
+  id?: string;
+  questions: UpsertQuizQuestionInput[];
+  source?: string;
+  title: string;
+}
+
+export interface ImportQuizRequest {
+  category?: string;
+  content: string;
+  description?: string;
+  difficulty?: string;
+  format: 'csv' | 'json';
+  title: string;
+}
+
+export interface QuizResponseInput {
+  questionId: string;
+  responseMs?: number;
+  selectedIndices: number[];
+}
+
+export interface SubmitQuizAttemptRequest {
+  answers: QuizResponseInput[];
+  durationMs?: number;
+  mode?: 'review_mistakes' | 'solo';
+}
+
+export interface QuizAttemptRecord {
+  accuracyPct: number;
+  completedAt: string;
+  correctCount: number;
+  durationMs: number;
+  id: string;
+  maxScore: number;
+  mode: string;
+  quizId: string;
+  score: number;
+  startedAt: string;
+  totalQuestions: number;
+  workspaceId?: string;
+}
+
+export interface QuizResponseDetailRecord {
+  correctIndices: number[];
+  explanation: string;
+  isCorrect: boolean;
+  maxPoints: number;
+  options: string[];
+  pointsEarned: number;
+  question: string;
+  questionId: string;
+  responseMs: number;
+  selectedIndices: number[];
+}
+
+export interface QuizAttemptResultRecord {
+  attempt: QuizAttemptRecord;
+  responses: QuizResponseDetailRecord[];
+}

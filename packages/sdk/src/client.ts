@@ -51,14 +51,12 @@ import type {
   CreateBrowserRequest,
   CreateBrowserResponse,
   CreateProxyRequest,
-  CreateQuizRequest,
   CreateTaskRequest,
   CreateWorkspaceMemoryRequest,
   CreateWorkspaceRequest,
   CredentialList,
   DeleteAccessTokenResponse,
   DeleteBrowserResponse,
-  DeleteQuizResponse,
   DeleteWorkspaceResponse,
   DriverActionResponse,
   DriverSchemaRegistryResponse,
@@ -67,7 +65,6 @@ import type {
   ExportBundleResponse,
   ExportCookiesResponse,
   FocusBrowserResponse,
-  GenerateQuizRequest,
   GetSkillQuery,
   HealthResponse,
   ImportBundleRequest,
@@ -76,7 +73,6 @@ import type {
   ImportCookiesResponse,
   ImportCsvPayload,
   ImportCsvResponse,
-  ImportQuizRequest,
   ListBrowsersQuery,
   ListDriversResponse,
   ListProxiesQuery,
@@ -101,11 +97,6 @@ import type {
   PromptDraftRequest,
   PromptDraftResponse,
   ProxyResponse,
-  QuizAttemptRecord,
-  QuizAttemptResultRecord,
-  QuizDetailRecord,
-  QuizQuestionRecord,
-  QuizSummaryRecord,
   RecallChatQuery,
   RecordingSessionResponse,
   RunnerIdentityResponse,
@@ -132,7 +123,6 @@ import type {
   StopRecordingRequest,
   StoredChatThreadSummary,
   StoredNotification,
-  SubmitQuizAttemptRequest,
   SwitchWorkspaceResponse,
   SystemMetricsResponse,
   SystemMonitorsResponse,
@@ -147,7 +137,6 @@ import type {
   UpdateBrowsersSettingsRequest,
   UpdateChatWorkspaceRequest,
   UpdateOperatorProfileRequest,
-  UpdateQuizRequest,
   UpdateSkillRequest,
   UpdateWorkspaceMemoryRequest,
   UpdateWorkspaceRequest,
@@ -1160,69 +1149,6 @@ export function createOperonClient(options: OperonClientOptions = {}) {
             method: 'POST',
           }),
       },
-    },
-
-    quizzes: {
-      create: (body: CreateQuizRequest) =>
-        request<QuizDetailRecord>('/api/v1/quizzes', {
-          body: JSON.stringify(body),
-          method: 'POST',
-        }),
-
-      generate: (body: GenerateQuizRequest) =>
-        request<QuizDetailRecord>('/api/v1/quizzes/generate', {
-          body: JSON.stringify(body),
-          method: 'POST',
-        }),
-
-      get: (id: string) =>
-        request<QuizDetailRecord>(`/api/v1/quizzes/${encodeURIComponent(id)}`, {
-          method: 'GET',
-        }),
-
-      importQuiz: (body: ImportQuizRequest) =>
-        request<QuizDetailRecord>('/api/v1/quizzes/import', {
-          body: JSON.stringify(body),
-          method: 'POST',
-        }),
-
-      list: (params?: { search?: string; workspaceId?: string }) =>
-        request<QuizSummaryRecord[]>(`/api/v1/quizzes${buildQuery(params)}`, {
-          method: 'GET',
-        }),
-
-      listAttempts: (id: string) =>
-        request<QuizAttemptRecord[]>(
-          `/api/v1/quizzes/${encodeURIComponent(id)}/attempts`,
-          { method: 'GET' },
-        ),
-
-      listMistakes: (id: string) =>
-        request<QuizQuestionRecord[]>(
-          `/api/v1/quizzes/${encodeURIComponent(id)}/mistakes`,
-          { method: 'GET' },
-        ),
-
-      remove: (id: string) =>
-        request<DeleteQuizResponse>(
-          `/api/v1/quizzes/${encodeURIComponent(id)}`,
-          { method: 'DELETE' },
-        ),
-
-      submitAttempt: (id: string, body: SubmitQuizAttemptRequest) =>
-        request<QuizAttemptResultRecord>(
-          `/api/v1/quizzes/${encodeURIComponent(id)}/attempts`,
-          {
-            body: JSON.stringify(body),
-            method: 'POST',
-          },
-        ),
-
-      update: (id: string, body: UpdateQuizRequest) =>
-        request<QuizDetailRecord>(`/api/v1/quizzes/${encodeURIComponent(id)}`, {
-          body: JSON.stringify(body),
-          method: 'PUT',
-        }),
     },
   };
 }

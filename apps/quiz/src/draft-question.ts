@@ -1,4 +1,4 @@
-import type { QuizQuestionRecord } from '@operon/sdk';
+import type { QuizQuestionRecord } from './types';
 
 export interface DraftQuestion {
   correctIndex: string;

@@ -53,8 +53,6 @@ describe('@operon/quiz micro-app', () => {
     setActivePinia(pinia);
     const store = useQuizStore(pinia);
     vi.spyOn(store, 'fetchQuizzes').mockResolvedValue();
-    vi.spyOn(store, 'fetchSecretNames').mockResolvedValue();
-    vi.spyOn(store, 'subscribeEvents').mockImplementation(() => {});
 
     const router = createRouter({
       history: createMemoryHistory(),

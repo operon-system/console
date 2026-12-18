@@ -1,7 +1,7 @@
 <script lang="ts" setup>
-import type { QuizSummaryRecord } from '@operon/sdk';
+import type { QuizSummaryRecord } from '../types';
 
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { confirm, EmptyState, Page } from '@operon/common-ui';
@@ -27,12 +27,10 @@ import {
   Plus,
   RefreshCw,
   RotateCcw,
-  Sparkles,
   Trash2,
   Upload,
 } from '@lucide/vue';
 
-import QuizAiSheet from '../components/QuizAiSheet.vue';
 import QuizCreateSheet from '../components/QuizCreateSheet.vue';
 import QuizImportDialog from '../components/QuizImportDialog.vue';
 import { $t } from '../locales';
@@ -47,7 +45,6 @@ const kernel = useKernel();
 const search = ref('');
 const importOpen = ref(false);
 const createOpen = ref(false);
-const aiOpen = ref(false);
 
 const filteredQuizzes = computed(() => {
   const q = search.value.trim().toLowerCase();
@@ -113,12 +110,7 @@ async function refresh() {
 }
 
 onMounted(() => {
-  store.subscribeEvents();
   void refresh();
-});
-
-onBeforeUnmount(() => {
-  store.unsubscribeEvents();
 });
 </script>
 
@@ -143,10 +135,6 @@ onBeforeUnmount(() => {
           :class="{ 'animate-spin': store.loading }"
         />
         <span>{{ $t('quiz.refresh') }}</span>
-      </Button>
-      <Button variant="outline" size="sm" @click="aiOpen = true">
-        <Sparkles data-icon="inline-start" />
-        <span>{{ $t('quiz.aiBtn') }}</span>
       </Button>
       <Button variant="outline" size="sm" @click="importOpen = true">
         <Upload data-icon="inline-start" />
@@ -318,13 +306,6 @@ onBeforeUnmount(() => {
     <QuizCreateSheet
       v-model:open="createOpen"
       @created="() => notify('success', $t('quiz.quizCreated'))"
-    />
-    <QuizAiSheet
-      v-model:open="aiOpen"
-      @generated="
-        (_title, count) =>
-          notify('success', $t('quiz.quizGenerated', { count }))
-      "
     />
   </Page>
 </template>

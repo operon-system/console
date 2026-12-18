@@ -32,9 +32,9 @@
     "@operon/kernel": "workspace:*",
     "@operon/locales": "workspace:*",
     "@operon/preferences": "workspace:*",
-    "@operon/sdk": "workspace:*",
     "@operon/styles": "workspace:*",
     "@operon/types": "workspace:*",
+    "dexie": "catalog:",
     "pinia": "catalog:",
     "vue": "catalog:",
     "vue-router": "catalog:"

@@ -101,6 +101,7 @@ catalog:
   czg: ^1.14.0
   dayjs: ^1.11.21
   defu: ^6.1.7
+  dexie: ^4.4.7
   dotenv: ^17.4.2
   es-toolkit: ^1.51.0
   eslint: ^10.10.0
@@ -114,6 +115,7 @@ catalog:
   eslint-plugin-vue: ^10.10.0
   eslint-plugin-yml: ^3.6.0
   execa: ^10.0.0
+  fake-indexeddb: ^6.2.9
   globals: ^17.7.0
   happy-dom: ^20.14.5
   html-minifier-terser: ^7.2.0

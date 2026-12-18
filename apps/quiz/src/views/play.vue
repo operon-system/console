@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { QuizQuestionRecord, QuizResponseInput } from '@operon/sdk';
+import type { QuizQuestionRecord, QuizResponseInput } from '../types';
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
