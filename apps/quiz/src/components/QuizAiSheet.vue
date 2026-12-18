@@ -65,8 +65,7 @@ async function handleGenerate() {
       language: form.language,
       model: form.model.trim() || 'llama3.2',
       save: true,
-      secretName:
-        form.secretName === '__none__' ? undefined : form.secretName,
+      secretName: form.secretName === '__none__' ? undefined : form.secretName,
       topic: form.topic.trim(),
     });
     if (created) {
@@ -84,7 +83,9 @@ async function handleGenerate() {
 
 <template>
   <Sheet v-model:open="open">
-    <SheetContent class="flex w-full flex-col gap-4 overflow-y-auto sm:max-w-lg">
+    <SheetContent
+      class="flex w-full flex-col gap-4 overflow-y-auto sm:max-w-lg"
+    >
       <SheetHeader>
         <SheetTitle>{{ $t('quiz.aiTitle') }}</SheetTitle>
         <SheetDescription>{{ $t('quiz.aiDesc') }}</SheetDescription>
@@ -120,7 +121,11 @@ async function handleGenerate() {
           </Field>
 
           <Field>
-            <FieldLabel for="quiz-ai-count">{{ $t('quiz.aiCount') }}</FieldLabel>
+            <FieldLabel for="quiz-ai-count">
+{{
+              $t('quiz.aiCount')
+            }}
+</FieldLabel>
             <Input
               id="quiz-ai-count"
               v-model="form.count"

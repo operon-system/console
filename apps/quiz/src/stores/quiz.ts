@@ -187,7 +187,11 @@ export const useQuizStore = defineStore('quiz:store', () => {
       workspaceId: activeWorkspaceId.value || undefined,
     });
     lastResult.value = result;
-    await Promise.allSettled([fetchQuizzes(), loadAttempts(quizId), loadMistakes(quizId)]);
+    await Promise.allSettled([
+      fetchQuizzes(),
+      loadAttempts(quizId),
+      loadMistakes(quizId),
+    ]);
     return result;
   }
 

@@ -1187,10 +1187,9 @@ export function createOperonClient(options: OperonClientOptions = {}) {
         }),
 
       list: (params?: { search?: string; workspaceId?: string }) =>
-        request<QuizSummaryRecord[]>(
-          `/api/v1/quizzes${buildQuery(params)}`,
-          { method: 'GET' },
-        ),
+        request<QuizSummaryRecord[]>(`/api/v1/quizzes${buildQuery(params)}`, {
+          method: 'GET',
+        }),
 
       listAttempts: (id: string) =>
         request<QuizAttemptRecord[]>(

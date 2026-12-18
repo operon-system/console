@@ -43,7 +43,10 @@ onMounted(async () => {
 </script>
 
 <template>
-  <Page content-class="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4" scrollable>
+  <Page
+    content-class="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4"
+    scrollable
+  >
     <template #header-left>
       <Button
         size="sm"
@@ -68,7 +71,9 @@ onMounted(async () => {
         "
       >
         <RotateCcw data-icon="inline-start" />
-        <span>{{ $t('quiz.reviewMistakes') }} ({{ store.mistakes.length }})</span>
+        <span
+          >{{ $t('quiz.reviewMistakes') }} ({{ store.mistakes.length }})</span
+        >
       </Button>
     </template>
 

@@ -3,7 +3,8 @@
   "globalDependencies": [
     "pnpm-lock.yaml",
     "**/.env.*local",
-    "**/tsconfig*.json",
+    "tsconfig.json",
+    "internal/tsconfig/*.json",
     "internal/node-utils/*.json",
     "internal/node-utils/src/**/*.ts",
     "internal/vite-config/*.json",
@@ -12,7 +13,6 @@
     "scripts/*/src/**/*.json"
   ],
   "globalEnv": ["NODE_ENV"],
-  "concurrency": "1",
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
@@ -43,6 +43,8 @@
       "persistent": true
     },
     "typecheck": {
+      "dependsOn": ["^typecheck"],
+      "inputs": ["src/**", "tsconfig.json", "package.json"],
       "outputs": []
     }
   }

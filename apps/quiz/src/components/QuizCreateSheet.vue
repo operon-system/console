@@ -89,7 +89,7 @@ async function handleSave() {
         .filter((entry) => entry.text.length > 0);
       const selectedRawIdx = Number.parseInt(q.correctIndex, 10);
       const mappedIdx = kept.findIndex((entry) => entry.idx === selectedRawIdx);
-      const safeIdx = mappedIdx >= 0 ? mappedIdx : 0;
+      const safeIdx = Math.max(mappedIdx, 0);
       const cleanedOpts = kept.map((entry) => entry.text);
       return {
         correctIndices:
@@ -137,7 +137,9 @@ async function handleSave() {
 
 <template>
   <Sheet v-model:open="open">
-    <SheetContent class="flex w-full flex-col gap-4 overflow-y-auto sm:max-w-2xl">
+    <SheetContent
+      class="flex w-full flex-col gap-4 overflow-y-auto sm:max-w-2xl"
+    >
       <SheetHeader>
         <SheetTitle>{{ $t('quiz.createTitle') }}</SheetTitle>
         <SheetDescription>{{ $t('quiz.createDesc') }}</SheetDescription>
@@ -220,9 +222,7 @@ async function handleSave() {
                   />
                   <Input
                     v-model="item.options[optIdx - 1]"
-                    :placeholder="
-                      $t('quiz.optionPlaceholder', { n: optIdx })
-                    "
+                    :placeholder="$t('quiz.optionPlaceholder', { n: optIdx })"
                   />
                 </div>
               </Field>

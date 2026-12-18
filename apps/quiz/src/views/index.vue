@@ -233,11 +233,15 @@ onBeforeUnmount(() => {
           <Separator />
           <div class="grid grid-cols-3 gap-2 text-xs">
             <div>
-              <div class="text-muted-foreground">{{ $t('quiz.colQuestions') }}</div>
+              <div class="text-muted-foreground">
+                {{ $t('quiz.colQuestions') }}
+              </div>
               <div class="font-medium">{{ quiz.questionCount }}</div>
             </div>
             <div>
-              <div class="text-muted-foreground">{{ $t('quiz.colMistakes') }}</div>
+              <div class="text-muted-foreground">
+                {{ $t('quiz.colMistakes') }}
+              </div>
               <div
                 class="font-medium"
                 :class="quiz.mistakesCount > 0 ? 'text-destructive' : ''"
@@ -246,7 +250,9 @@ onBeforeUnmount(() => {
               </div>
             </div>
             <div>
-              <div class="text-muted-foreground">{{ $t('quiz.colLastScore') }}</div>
+              <div class="text-muted-foreground">
+                {{ $t('quiz.colLastScore') }}
+              </div>
               <div class="font-medium">
                 {{
                   quiz.lastScorePct === null || quiz.lastScorePct === undefined
@@ -311,7 +317,8 @@ onBeforeUnmount(() => {
     <QuizAiSheet
       v-model:open="aiOpen"
       @generated="
-        (_title, count) => notify('success', $t('quiz.quizGenerated', { count }))
+        (_title, count) =>
+          notify('success', $t('quiz.quizGenerated', { count }))
       "
     />
   </Page>

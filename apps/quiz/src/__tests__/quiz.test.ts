@@ -123,6 +123,8 @@ describe('@operon/quiz micro-app', () => {
     });
     await new Promise((resolve) => setTimeout(resolve, 0));
 
-    expect(wrapper.text()).toContain('All questions in this quiz are mastered.');
+    expect(wrapper.text()).toContain(
+      'All questions in this quiz are mastered.',
+    );
   });
 });

@@ -1,6 +1,6 @@
 import type { CAC } from 'cac';
 
-import { availableParallelism, freemem } from 'node:os';
+import { availableParallelism, totalmem } from 'node:os';
 
 import { colors, execa } from '@operon/node-utils';
 
@@ -22,11 +22,10 @@ interface LintCommandOptions {
 const CPU_CORE_THRESHOLD = 4;
 
 /**
- * Available memory threshold: 8 GB.
- * Only when free and available memory exceed thresholds,
- * default threads for oxfmt / oxlint increase to 4, otherwise 2.
+ * Total physical memory threshold: 12 GB.
+ * Avoids Windows standby-memory false negatives in os.freemem().
  */
-const FREE_MEMORY_THRESHOLD = 8 * 1024 ** 3;
+const TOTAL_MEMORY_THRESHOLD = 12 * 1024 ** 3;
 
 /**
  * Single command: executable filename + arguments array.
@@ -107,10 +106,11 @@ async function runLint({ format, threads }: LintCommandOptions) {
   // process.env.FORCE_COLOR = '3';
   const cpuCores = availableParallelism();
 
-  // When CPU cores and available memory are sufficient, default threads increase to 4, otherwise 2;
-  // explicit --threads flag takes precedence.
+  // Scale threads on capable hosts; explicit --threads flag takes precedence.
   const defaultThreads =
-    cpuCores > CPU_CORE_THRESHOLD && freemem() > FREE_MEMORY_THRESHOLD ? 4 : 2;
+    cpuCores > CPU_CORE_THRESHOLD && totalmem() >= TOTAL_MEMORY_THRESHOLD
+      ? Math.min(6, Math.max(4, Math.floor(cpuCores / 2)))
+      : 2;
   const threadsArg = `--threads=${threads || defaultThreads}`;
 
   if (format) {

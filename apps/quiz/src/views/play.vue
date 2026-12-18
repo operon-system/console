@@ -78,9 +78,7 @@ const isCurrentCorrect = computed(() => {
 });
 const progressPct = computed(() => {
   if (questions.value.length === 0) return 0;
-  return Math.round(
-    ((currentIndex.value + 1) / questions.value.length) * 100,
-  );
+  return Math.round(((currentIndex.value + 1) / questions.value.length) * 100);
 });
 
 function selectOption(optIdx: number) {
@@ -159,11 +157,10 @@ onMounted(async () => {
   window.addEventListener('keydown', handleKeydown);
   const detail = await store.openQuiz(quizId.value);
   if (!detail) return;
-  if (mode.value === 'review_mistakes') {
-    questions.value = await store.loadMistakes(quizId.value);
-  } else {
-    questions.value = detail.questions;
-  }
+  questions.value =
+    mode.value === 'review_mistakes'
+      ? await store.loadMistakes(quizId.value)
+      : detail.questions;
   runStartedAt.value = Date.now();
   questionStartedAt.value = Date.now();
 });
@@ -174,7 +171,10 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <Page content-class="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4" scrollable>
+  <Page
+    content-class="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4"
+    scrollable
+  >
     <template #header-left>
       <Button
         size="sm"
@@ -214,7 +214,9 @@ onBeforeUnmount(() => {
 
     <Card v-else-if="currentQuestion">
       <CardHeader class="gap-3">
-        <div class="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+        <div
+          class="flex items-center justify-between gap-2 text-xs text-muted-foreground"
+        >
           <span>{{ store.activeQuiz?.title }}</span>
           <span>
             {{
@@ -234,12 +236,15 @@ onBeforeUnmount(() => {
       <CardContent class="flex flex-col gap-4">
         <CodeBlock
           v-if="
-            currentQuestion.mediaType === 'code' &&
-            currentQuestion.mediaContent
+            currentQuestion.mediaType === 'code' && currentQuestion.mediaContent
           "
           size="sm"
         >
-          <CodeBlockContent class="text-xs">{{ currentQuestion.mediaContent }}</CodeBlockContent>
+          <CodeBlockContent class="text-xs">
+{{
+            currentQuestion.mediaContent
+          }}
+</CodeBlockContent>
         </CodeBlock>
 
         <img
@@ -289,9 +294,7 @@ onBeforeUnmount(() => {
           <XCircle v-else />
           <AlertTitle>
             {{
-              isCurrentCorrect
-                ? $t('quiz.correctBadge')
-                : $t('quiz.wrongBadge')
+              isCurrentCorrect ? $t('quiz.correctBadge') : $t('quiz.wrongBadge')
             }}
           </AlertTitle>
           <AlertDescription v-if="currentQuestion.explanation">
