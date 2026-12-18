@@ -91,6 +91,16 @@
       "icon": "lucide:layers",
       "titleKey": "page.workflows.title",
       "order": 50
+    },
+    "quiz": {
+      "id": "quiz",
+      "name": "Quiz",
+      "version": "0.1.0",
+      "devPort": 5331,
+      "defaultPath": "index",
+      "icon": "lucide:book-open-check",
+      "titleKey": "page.quiz.title",
+      "order": 55
     }
   }
 }

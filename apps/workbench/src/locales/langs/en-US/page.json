@@ -339,5 +339,9 @@
   "workflows": {
     "title": "Workflows",
     "overview": "Overview"
+  },
+  "quiz": {
+    "title": "Quiz",
+    "overview": "Overview"
   }
 }

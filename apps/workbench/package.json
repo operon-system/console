@@ -42,6 +42,7 @@
     "@operon/layouts": "workspace:*",
     "@operon/locales": "workspace:*",
     "@operon/preferences": "workspace:*",
+    "@operon/quiz": "workspace:*",
     "@operon/sdk": "workspace:*",
     "@operon/secrets": "workspace:*",
     "@operon/stores": "workspace:*",

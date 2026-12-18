@@ -3,6 +3,7 @@ import { createMemoryHistory, createRouter } from 'vue-router';
 import { accessTokensManifest } from '@operon/access-tokens';
 import { actionsManifest } from '@operon/actions';
 import { browsersManifest } from '@operon/browsers';
+import { quizManifest } from '@operon/quiz';
 import { secretsManifest } from '@operon/secrets';
 import { systemManifest } from '@operon/system';
 import { tasksManifest } from '@operon/tasks';
@@ -86,5 +87,16 @@ describe('business application route integration', () => {
     );
     expect(accessTokensManifest.defaultPath).toBe('index');
     expect(indexRoute?.path).toBe('index');
+  });
+
+  it('resolves the Quiz routes under @operon/quiz', () => {
+    const routes = quizManifest.routes(t);
+    const indexRoute = routes.find((route) => route.name === 'QuizIndex');
+    const playRoute = routes.find((route) => route.name === 'QuizPlay');
+    const resultsRoute = routes.find((route) => route.name === 'QuizResults');
+    expect(quizManifest.defaultPath).toBe('index');
+    expect(indexRoute?.path).toBe('index');
+    expect(playRoute?.path).toBe('play/:id');
+    expect(resultsRoute?.path).toBe('results/:id');
   });
 });

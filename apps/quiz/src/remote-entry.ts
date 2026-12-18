@@ -1,0 +1,1 @@
+export { quizManifest } from './manifest';

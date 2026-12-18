@@ -339,5 +339,9 @@
   "workflows": {
     "title": "Workflows",
     "overview": "Tổng quan"
+  },
+  "quiz": {
+    "title": "Quiz",
+    "overview": "Tổng quan"
   }
 }
