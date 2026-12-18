@@ -550,7 +550,8 @@ export const useBrowsersStore = defineStore('browsers:profiles', () => {
   }
 
   function getLaunchDriverProgress(profile: BrowserProfileRecord) {
-    if (profile.isRunning || !isMutating(profile.id)) return null;
+    if (profile.isRunning || (!isMutating(profile.id) && !isQueued(profile.id)))
+      return null;
     const targetVer = driversStore.resolveTargetDownloadVersion(
       profile.runtimeVersion,
     );

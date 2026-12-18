@@ -229,6 +229,7 @@ describe('useBrowsersStore', () => {
 
     expect(launchRes).toEqual({
       errors: [],
+      firstFailure: null,
       skipReasons: [],
       skippedCap: 0,
       started: 2,

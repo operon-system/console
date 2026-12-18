@@ -379,6 +379,7 @@
   "driver_open_drivers_btn": "Mở Drivers",
   "driver_canceled_msg": "Đã hủy tải Driver",
   "driver_err_network": "Lỗi mạng khi tải Driver",
+  "driver_err_version_not_found": "Không tìm thấy phiên bản Driver trong danh sách phát hành",
   "driver_err_disk": "Không đủ dung lượng ổ đĩa để lưu Driver",
   "driver_err_checksum": "Kiểm tra toàn vẹn file Driver thất bại",
   "driver_err_timeout": "Tải Driver quá thời gian chờ",

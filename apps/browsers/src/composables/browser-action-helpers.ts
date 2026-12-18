@@ -44,9 +44,14 @@ const DRIVER_ERROR_RULES: readonly {
     patterns: ['DRIVER_DOWNLOAD_CANCELED'],
   },
   {
+    code: 'DRIVER_VERSION_NOT_FOUND',
+    key: 'browsers.driver_err_version_not_found',
+    patterns: ['DRIVER_VERSION_NOT_FOUND'],
+  },
+  {
     code: 'DRIVER_NETWORK_ERROR',
     key: 'browsers.driver_err_network',
-    patterns: ['DRIVER_NETWORK_ERROR', 'DRIVER_VERSION_NOT_FOUND'],
+    patterns: ['DRIVER_NETWORK_ERROR'],
   },
   {
     code: 'PROXY_FAIL_CLOSED',

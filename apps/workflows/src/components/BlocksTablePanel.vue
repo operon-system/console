@@ -104,6 +104,16 @@ async function handleRollback(uniqueId: string, activeVer: number) {
   }
 }
 
+function formatScoreBadge(row: ActionBlockDto) {
+  const runs = row.runCount ?? 0;
+  const passed = row.passCount ?? 0;
+  if (runs <= 0) {
+    return { label: '—', pct: null };
+  }
+  const pct = Math.round((passed / runs) * 100);
+  return { label: `${passed}/${runs} · ${pct}%`, pct };
+}
+
 watch(
   () => store.blocks,
   () => {
@@ -152,6 +162,21 @@ watch(
             {{ $t('workflows.sensitiveTag') }}
           </Badge>
         </div>
+      </template>
+
+      <template #score="{ row }">
+        <Badge
+          :variant="
+            formatScoreBadge(row).pct === null
+              ? 'secondary'
+              : (formatScoreBadge(row).pct ?? 0) >= 80
+                ? 'outline'
+                : 'destructive'
+          "
+          class="font-mono text-[11px]"
+        >
+          {{ formatScoreBadge(row).label }}
+        </Badge>
       </template>
 
       <template #version="{ row }">

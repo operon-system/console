@@ -236,7 +236,18 @@ export function useBrowserActions(hooks: UseBrowserActionsHooks = {}) {
 
   async function batchLaunch(rows: BrowserProfileRecord[]) {
     if (rows.length === 0) return;
+    hooks.onLaunchFailure?.(null);
     const summary = await store.batchLaunchSelected(rows);
+    if (summary.firstFailure) {
+      const parsed = parseDriverFailureMessage(summary.firstFailure.rawError);
+      if (parsed.code && parsed.code !== 'DRIVER_DOWNLOAD_CANCELED') {
+        hooks.onLaunchFailure?.({
+          code: parsed.code,
+          message: parsed.message,
+          profile: summary.firstFailure.profile,
+        });
+      }
+    }
     const { message, severity } = formatBatchLaunchNotification(summary);
     pushBellNotification(severity, message);
   }

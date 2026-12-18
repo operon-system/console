@@ -379,6 +379,7 @@
   "driver_open_drivers_btn": "Open Drivers",
   "driver_canceled_msg": "Driver download canceled",
   "driver_err_network": "Network error while downloading driver",
+  "driver_err_version_not_found": "Requested driver version was not found in manifest",
   "driver_err_disk": "Insufficient disk space for driver download",
   "driver_err_checksum": "Driver file verification failed",
   "driver_err_timeout": "Driver download timed out",

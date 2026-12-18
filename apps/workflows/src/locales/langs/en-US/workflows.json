@@ -82,6 +82,7 @@
   "colActions": "Actions",
   "colUniqueId": "Unique ID",
   "colDomain": "Domain",
+  "colScore": "Score",
   "colVersion": "Version",
   "searchWorkflows": "Search workflows...",
   "searchProfiles": "Search browser profiles...",

@@ -38,6 +38,7 @@ export function createActionBlockToggleColumns(): VxeColumnToggleConfig[] {
     { field: 'uniqueId', title: $t('workflows.colUniqueId') },
     { field: 'name', title: $t('workflows.colName') },
     { field: 'domainPattern', title: $t('workflows.colDomain') },
+    { field: 'passCount', title: $t('workflows.colScore') },
     { field: 'version', title: $t('workflows.colVersion') },
   ];
 }
@@ -173,6 +174,14 @@ export function createActionBlocksGridOptions(ctx: {
         field: 'domainPattern',
         minWidth: 140,
         title: $t('workflows.colDomain'),
+      },
+      {
+        align: 'center',
+        field: 'passCount',
+        minWidth: 120,
+        slots: { default: 'score' },
+        sortable: true,
+        title: $t('workflows.colScore'),
       },
       {
         field: 'version',

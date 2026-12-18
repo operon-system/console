@@ -21,16 +21,20 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
   Input,
+  Switch,
 } from '@operon-core/shadcn-ui';
 
 import {
   ChevronDown,
   CircleDot,
   Copy,
+  Layers,
   MessageSquare,
   Plug,
+  Plus,
   Sparkles,
   Square,
+  Trash2,
   Wrench,
 } from '@lucide/vue';
 
@@ -47,6 +51,87 @@ const selectedBrowserId = ref('');
 const recordUniqueId = ref('recorded.block.v1');
 const recordName = ref('Recorded Block');
 const recorderBusy = ref(false);
+
+interface ComposerStage {
+  blockId: string;
+  id: string;
+  requireApproval: boolean;
+}
+
+const workflowSlug = ref('');
+const workflowName = ref('');
+const workflowConcurrency = ref(2);
+const composerStages = ref<ComposerStage[]>([
+  { blockId: '', id: 'stage_1', requireApproval: false },
+]);
+const composerBusy = ref(false);
+
+const blockOptions = computed(() =>
+  store.blocks.map((blk) => ({
+    label: `${blk.name} (${blk.uniqueId})`,
+    value: blk.id,
+  })),
+);
+
+function addComposerStage() {
+  composerStages.value = [
+    ...composerStages.value,
+    {
+      blockId: store.blocks[0]?.id ?? '',
+      id: `stage_${composerStages.value.length + 1}`,
+      requireApproval: false,
+    },
+  ];
+}
+
+function removeComposerStage(idx: number) {
+  if (composerStages.value.length <= 1) return;
+  composerStages.value = composerStages.value.filter((_, i) => i !== idx);
+}
+
+async function handleSaveWorkflow() {
+  const slug = workflowSlug.value.trim();
+  const name = workflowName.value.trim();
+  const stages = composerStages.value
+    .filter((s) => s.blockId.trim().length > 0)
+    .map((s, idx) => {
+      const blk = store.blocks.find((b) => b.id === s.blockId);
+      return {
+        blockId: s.blockId,
+        id: s.id || `stage_${idx + 1}`,
+        label: blk?.name ?? s.blockId,
+        params: {},
+        requireApproval: s.requireApproval,
+      };
+    });
+  if (!slug || !name || stages.length === 0) return;
+
+  composerBusy.value = true;
+  try {
+    const saved = await store.saveWorkflow({
+      description: '',
+      failClosed: true,
+      maxConcurrency: Math.max(1, Math.min(32, workflowConcurrency.value || 2)),
+      name,
+      paramsSchema: [],
+      pipeline: stages,
+      slug,
+    });
+    store.notify(
+      'success',
+      $t('workflows.savedWorkflowToast', { slug: saved.slug }),
+    );
+    workflowSlug.value = '';
+    workflowName.value = '';
+  } catch (error) {
+    store.notify(
+      'error',
+      error instanceof Error ? error.message : String(error),
+    );
+  } finally {
+    composerBusy.value = false;
+  }
+}
 
 const effectiveProfileId = computed(
   () => selectedBrowserId.value || store.profiles[0]?.id || '',
@@ -101,7 +186,7 @@ const mcpTools = [
   'workflow_run_status',
   'workflow_run_approve',
   'browser_interact',
-  'browser_snapshot',
+  'browser_screenshot',
 ];
 
 async function handleCopyPrompt(text: string) {
@@ -168,6 +253,91 @@ async function handleStopRecording() {
 <template>
   <div class="grid gap-4 pb-6 lg:grid-cols-12">
     <div class="flex flex-col gap-4 lg:col-span-7">
+      <Card
+        class="border-border shadow-none"
+        data-testid="workflow-pipeline-composer"
+      >
+        <CardHeader>
+          <div class="flex items-center gap-2">
+            <Layers class="text-primary size-4" />
+            <CardTitle class="text-base">
+              {{ $t('workflows.pipelineTitle') }}
+            </CardTitle>
+          </div>
+          <CardDescription>
+            {{ $t('workflows.pipelineDesc') }}
+          </CardDescription>
+        </CardHeader>
+        <CardContent class="flex flex-col gap-3">
+          <div class="grid gap-2 sm:grid-cols-3">
+            <Input
+              v-model="workflowSlug"
+              :placeholder="$t('workflows.workflowSlugLabel')"
+            />
+            <Input
+              v-model="workflowName"
+              :placeholder="$t('workflows.workflowNameLabel')"
+            />
+            <Input
+              v-model.number="workflowConcurrency"
+              min="1"
+              max="32"
+              type="number"
+              :placeholder="$t('workflows.maxConcurrencyLabel')"
+            />
+          </div>
+
+          <div
+            v-for="(stage, idx) in composerStages"
+            :key="stage.id"
+            class="border-border bg-muted/20 flex flex-wrap items-center justify-between gap-2 rounded-md border p-2.5"
+          >
+            <div class="min-w-[180px] flex-1">
+              <OperonSelect
+                v-model="stage.blockId"
+                :options="blockOptions"
+                :placeholder="
+                  store.blocks.length === 0
+                    ? $t('workflows.emptyBlocks')
+                    : $t('workflows.selectBlockPlaceholder')
+                "
+              />
+            </div>
+            <label class="flex items-center gap-1.5 text-xs">
+              <Switch v-model="stage.requireApproval" />
+              <span>{{ $t('workflows.stageGateLabel') }}</span>
+            </label>
+            <Button
+              :disabled="composerStages.length <= 1"
+              size="icon-sm"
+              variant="ghost"
+              @click="removeComposerStage(idx)"
+            >
+              <Trash2 class="size-3.5" />
+            </Button>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <Button size="sm" variant="outline" @click="addComposerStage">
+              <Plus class="mr-1 size-3.5" />
+              {{ $t('workflows.addStage') }}
+            </Button>
+            <Button
+              :disabled="
+                composerBusy ||
+                !workflowSlug.trim() ||
+                !workflowName.trim() ||
+                !composerStages.some((s) => s.blockId)
+              "
+              size="sm"
+              @click="handleSaveWorkflow"
+            >
+              {{ $t('workflows.saveWorkflow') }}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
       <Card class="border-border shadow-none">
         <CardHeader>
           <div class="flex items-center gap-2">

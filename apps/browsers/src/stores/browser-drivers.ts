@@ -99,6 +99,19 @@ export const useBrowserDriversStore = defineStore('browsers:drivers', () => {
       if (result.error) {
         throw result.error;
       }
+      const activeDownloads = result.data?.activeDownloads ?? [];
+      if (activeDownloads.length > 0) {
+        const nextProgress = { ...driverProgress.value };
+        for (const item of activeDownloads) {
+          nextProgress[item.version] = {
+            downloadedBytes: item.downloadedBytes,
+            percent: item.percent,
+            stage: item.stage,
+            totalBytes: item.totalBytes,
+          };
+        }
+        driverProgress.value = nextProgress;
+      }
       return result.data;
     } finally {
       hasAttemptedFetch.value = true;

@@ -1988,8 +1988,13 @@ export interface components {
       domainPattern: string;
       id: string;
       isSensitive: boolean;
+      lastRunAt?: string | null;
       name: string;
       paramsSchema: components['schemas']['ActionParamField'][];
+      /** Format: int64 */
+      passCount: number;
+      /** Format: int64 */
+      runCount: number;
       steps: components['schemas']['ActionStep'][];
       uniqueId: string;
       updatedAt: string;
@@ -2014,20 +2019,37 @@ export interface components {
       isSensitive?: boolean;
       kind: components['schemas']['ActionStepKind'];
       label: string;
+      /** Format: int32 */
+      maxRetries?: number | null;
       selector?: string | null;
       /** Format: int64 */
       timeoutMs?: number | null;
       url?: string | null;
       value?: string | null;
+      /** Format: double */
+      x?: number | null;
+      /** Format: double */
+      y?: number | null;
     };
     /** @enum {string} */
     ActionStepKind:
       | 'navigate'
       | 'click'
+      | 'vision_click'
       | 'type'
       | 'wait'
       | 'extract'
       | 'approval_gate';
+    ActiveDriverDownloadItem: {
+      /** Format: int64 */
+      downloadedBytes: number;
+      /** Format: int32 */
+      percent: number;
+      stage: string;
+      /** Format: int64 */
+      totalBytes: number;
+      version: string;
+    };
     AddChatCheckpointRequest: {
       entry: unknown;
     };
@@ -3135,6 +3157,7 @@ export interface components {
       launchTimeoutSecs: number;
     };
     ListDriversResponse: {
+      activeDownloads?: components['schemas']['ActiveDriverDownloadItem'][];
       activeVersion: string;
       releases: components['schemas']['DriverReleaseItem'][];
       schemas?: {
@@ -3621,6 +3644,7 @@ export interface components {
       wsUrl?: string | null;
     };
     StartBrowserSyncRequest: {
+      groupId?: string | null;
       leaderTargetId?: string | null;
       masterId: string;
       options?: null | components['schemas']['BrowserSyncOptionsDto'];
@@ -4029,6 +4053,8 @@ export interface components {
       blockId: string;
       id: string;
       label?: string;
+      /** Format: int32 */
+      maxRetries?: number;
       params?: {
         [key: string]: string;
       };

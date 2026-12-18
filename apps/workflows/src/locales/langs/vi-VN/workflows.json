@@ -82,6 +82,7 @@
   "colActions": "Thao tác",
   "colUniqueId": "Unique ID",
   "colDomain": "Tên miền",
+  "colScore": "Độ tin cậy",
   "colVersion": "Phiên bản",
   "searchWorkflows": "Tìm workflow...",
   "searchProfiles": "Tìm hồ sơ trình duyệt...",

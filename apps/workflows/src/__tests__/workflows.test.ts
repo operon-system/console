@@ -230,10 +230,36 @@ describe('@operon/workflows store and UI', () => {
     app.mount(host);
     await nextTick();
 
+    expect(host.textContent).toContain('workflows.pipelineTitle');
+    expect(host.textContent).toContain('workflows.saveWorkflow');
     expect(host.textContent).toContain('workflows.samplePromptsTitle');
     expect(host.textContent).toContain('workflows.mcpTitle');
     expect(host.textContent).toContain('workflow_block_draft');
+    expect(host.textContent).toContain('browser_screenshot');
     expect(host.textContent).toContain('FB Harness Skill');
+
+    await store.saveWorkflow({
+      description: '',
+      failClosed: true,
+      maxConcurrency: 2,
+      name: 'Chain Flow',
+      paramsSchema: [],
+      pipeline: [
+        {
+          blockId: 'blk_1',
+          id: 'stage_1',
+          label: 'FB Comment',
+          maxRetries: 0,
+          params: {},
+          requireApproval: true,
+        },
+      ],
+      slug: 'chain-flow',
+    });
+    expect(mockFetch).toHaveBeenCalledWith(
+      '/api/v1/automation/workflows',
+      expect.objectContaining({ method: 'POST' }),
+    );
     app.unmount();
     host.remove();
   });

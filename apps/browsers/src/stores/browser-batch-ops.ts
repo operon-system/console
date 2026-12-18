@@ -65,6 +65,7 @@ export async function runStaggeredBatchLaunch(options: {
   if (stopped.length === 0) {
     return {
       errors: [],
+      firstFailure: null,
       skipReasons: [],
       skippedCap: 0,
       started: 0,
@@ -94,6 +95,10 @@ export async function runStaggeredBatchLaunch(options: {
 
   const errors: string[] = [];
   const skipReasons: string[] = [];
+  let firstFailure: null | {
+    profile: BrowserProfileRecord;
+    rawError: string;
+  } = null;
   let started = 0;
   let skippedCap = 0;
 
@@ -114,6 +119,9 @@ export async function runStaggeredBatchLaunch(options: {
             ? error_.message
             : String(error_ || 'Launch failed');
         errors.push(msg);
+        if (!firstFailure) {
+          firstFailure = { profile, rawError: msg };
+        }
         const status = (error_ as { status?: number })?.status;
         if (status === 429) {
           skippedCap += 1;
@@ -143,6 +151,7 @@ export async function runStaggeredBatchLaunch(options: {
   }
   return {
     errors,
+    firstFailure,
     skipReasons,
     skippedCap,
     started,
