@@ -22,7 +22,7 @@
     "build": "cross-env NODE_OPTIONS=--max-old-space-size=3072 node scripts/turbo-exec.mjs build",
     "build:access-tokens": "pnpm -F @operon/access-tokens run build",
     "build:actions": "pnpm -F @operon/actions run build",
-    "build:analyze": "node scripts/turbo-exec.mjs build:analyze",
+    "build:analyze": "turbo build:analyze --concurrency=2",
     "build:browsers": "pnpm -F @operon/browsers run build",
     "build:chat": "pnpm -F @operon/chat run build",
     "build:desktop": "pnpm -F @operon/workbench run tauri:build",
