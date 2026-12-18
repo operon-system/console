@@ -82,5 +82,9 @@
   "quizDeleted": "Đã xóa bài quiz.",
   "quizCreated": "Đã lưu bài quiz mới.",
   "quizImported": "Đã nhập {count} câu hỏi.",
-  "quizGenerated": "Đã tạo quiz gồm {count} câu hỏi."
+  "quizGenerated": "Đã tạo quiz gồm {count} câu hỏi.",
+  "loadFailed": "Không tải được bài quiz này.",
+  "submitFailed": "Không lưu được câu trả lời. Hãy thử lại.",
+  "createErrEmptyCorrect": "Câu {n}: chọn một đáp án đã nhập làm đáp án đúng.",
+  "createErrNoQuestions": "Thêm ít nhất một câu hỏi có từ 2 đáp án trở lên."
 }

@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { DraftQuestion } from '../draft-question';
+
 import { reactive, ref } from 'vue';
 
 import {
@@ -30,17 +32,9 @@ import {
 
 import { Plus, Save, Trash2, XCircle } from '@lucide/vue';
 
+import { buildDraftQuestions } from '../draft-question';
 import { $t } from '../locales';
 import { useQuizStore } from '../stores/quiz';
-
-interface DraftQuestion {
-  correctIndex: string;
-  explanation: string;
-  mediaContent: string;
-  options: [string, string, string, string];
-  question: string;
-  questionType: 'multi' | 'single' | 'survey';
-}
 
 const emit = defineEmits<{
   created: [title: string];
@@ -55,7 +49,6 @@ function emptyDraftQuestion(): DraftQuestion {
     mediaContent: '',
     options: ['', '', '', ''],
     question: '',
-    questionType: 'single',
   };
 }
 
@@ -82,32 +75,20 @@ function removeQuestion(index: number) {
 }
 
 async function handleSave() {
-  const validQuestions = questions.value
-    .map((q) => {
-      const kept = q.options
-        .map((opt, optIdx) => ({ idx: optIdx, text: opt.trim() }))
-        .filter((entry) => entry.text.length > 0);
-      const selectedRawIdx = Number.parseInt(q.correctIndex, 10);
-      const mappedIdx = kept.findIndex((entry) => entry.idx === selectedRawIdx);
-      const safeIdx = Math.max(mappedIdx, 0);
-      const cleanedOpts = kept.map((entry) => entry.text);
-      return {
-        correctIndices:
-          q.questionType === 'survey'
-            ? cleanedOpts.map((_, idx) => idx)
-            : [safeIdx],
-        explanation: q.explanation.trim(),
-        mediaContent: q.mediaContent.trim(),
-        mediaType: q.mediaContent.trim() ? 'code' : 'none',
-        options: cleanedOpts,
-        points: 1,
-        question: q.question.trim(),
-        questionType: q.questionType,
-      };
-    })
-    .filter((q) => q.question.length > 0 && q.options.length >= 2);
-
-  if (!meta.title.trim() || validQuestions.length === 0) return;
+  if (!meta.title.trim()) return;
+  const { emptyCorrect, questions: validQuestions } = buildDraftQuestions(
+    questions.value,
+  );
+  if (emptyCorrect.length > 0) {
+    errMsg.value = $t('quiz.createErrEmptyCorrect', {
+      n: emptyCorrect.join(', '),
+    });
+    return;
+  }
+  if (validQuestions.length === 0) {
+    errMsg.value = $t('quiz.createErrNoQuestions');
+    return;
+  }
 
   saving.value = true;
   errMsg.value = null;

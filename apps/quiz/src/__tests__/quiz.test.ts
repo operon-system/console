@@ -4,6 +4,7 @@ import { createMemoryHistory, createRouter } from 'vue-router';
 import { createPinia, setActivePinia } from 'pinia';
 import { describe, expect, it, vi } from 'vitest';
 
+import { buildDraftQuestions, isAnswerCorrect } from '../draft-question';
 import { quizManifest } from '../manifest';
 import { useQuizStore } from '../stores/quiz';
 import QuizIndexView from '../views/index.vue';
@@ -126,5 +127,49 @@ describe('@operon/quiz micro-app', () => {
     expect(wrapper.text()).toContain(
       'All questions in this quiz are mastered.',
     );
+  });
+
+  it('rejects a draft whose ticked option has no text', () => {
+    const { emptyCorrect, questions } = buildDraftQuestions([
+      {
+        correctIndex: '2',
+        explanation: '',
+        mediaContent: '',
+        options: ['Alpha', 'Beta', '', ''],
+        question: 'Pick one',
+      },
+    ]);
+    expect(questions).toEqual([]);
+    expect(emptyCorrect).toEqual([1]);
+  });
+
+  it('maps the correct option after empty options are removed', () => {
+    const { emptyCorrect, questions } = buildDraftQuestions([
+      {
+        correctIndex: '2',
+        explanation: '',
+        mediaContent: '',
+        options: ['Alpha', '', 'Gamma', ''],
+        question: 'Pick one',
+      },
+    ]);
+    expect(emptyCorrect).toEqual([]);
+    expect(questions[0]?.options).toEqual(['Alpha', 'Gamma']);
+    expect(questions[0]?.correctIndices).toEqual([1]);
+  });
+
+  it('checks answers independent of selection order', () => {
+    const multi = { correctIndices: [0, 2], questionType: 'multi' };
+    expect(isAnswerCorrect(multi, [2, 0])).toBe(true);
+    expect(isAnswerCorrect(multi, [0])).toBe(false);
+    expect(
+      isAnswerCorrect({ correctIndices: [1], questionType: 'single' }, [0]),
+    ).toBe(false);
+    expect(
+      isAnswerCorrect({ correctIndices: [1], questionType: 'survey' }, []),
+    ).toBe(false);
+    expect(
+      isAnswerCorrect({ correctIndices: [1], questionType: 'survey' }, [0]),
+    ).toBe(true);
   });
 });

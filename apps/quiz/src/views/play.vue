@@ -31,6 +31,7 @@ import {
   XCircle,
 } from '@lucide/vue';
 
+import { isAnswerCorrect } from '../draft-question';
 import { $t } from '../locales';
 import { useQuizStore } from '../stores/quiz';
 
@@ -53,6 +54,8 @@ const questionStartedAt = ref(Date.now());
 const runStartedAt = ref(Date.now());
 const responseMsMap = ref<Record<string, number>>({});
 const submitting = ref(false);
+const loadError = ref<null | string>(null);
+const submitError = ref<null | string>(null);
 
 const currentQuestion = computed(() => questions.value[currentIndex.value]);
 const isChecked = computed(() =>
@@ -68,13 +71,7 @@ const currentSelected = computed(() =>
 const isCurrentCorrect = computed(() => {
   const q = currentQuestion.value;
   if (!q) return false;
-  if (q.questionType === 'survey') return currentSelected.value.length > 0;
-  const expected = [...q.correctIndices].toSorted((a, b) => a - b);
-  const picked = [...currentSelected.value].toSorted((a, b) => a - b);
-  return (
-    expected.length === picked.length &&
-    expected.every((val, idx) => val === picked[idx])
-  );
+  return isAnswerCorrect(q, currentSelected.value);
 });
 const progressPct = computed(() => {
   if (questions.value.length === 0) return 0;
@@ -113,6 +110,7 @@ async function advanceOrFinish() {
   }
 
   submitting.value = true;
+  submitError.value = null;
   try {
     const answers: QuizResponseInput[] = questions.value.map((q) => ({
       questionId: q.id,
@@ -125,18 +123,28 @@ async function advanceOrFinish() {
       Date.now() - runStartedAt.value,
       answers,
     );
-    void router.push({
-      name: 'QuizResults',
-      params: { id: quizId.value },
-    });
+  } catch (error) {
+    submitError.value = error instanceof Error ? error.message : String(error);
+    return;
   } finally {
     submitting.value = false;
   }
+  void router.push({
+    name: 'QuizResults',
+    params: { id: quizId.value },
+  });
 }
 
 function handleKeydown(event: KeyboardEvent) {
   const q = currentQuestion.value;
   if (!q) return;
+  const target = event.target as HTMLElement | null;
+  if (
+    target &&
+    ['BUTTON', 'INPUT', 'SELECT', 'TEXTAREA'].includes(target.tagName)
+  ) {
+    return;
+  }
   if (['1', '2', '3', '4', '5'].includes(event.key)) {
     const idx = Number.parseInt(event.key, 10) - 1;
     if (idx < q.options.length) {
@@ -155,12 +163,17 @@ function handleKeydown(event: KeyboardEvent) {
 
 onMounted(async () => {
   window.addEventListener('keydown', handleKeydown);
-  const detail = await store.openQuiz(quizId.value);
-  if (!detail) return;
-  questions.value =
-    mode.value === 'review_mistakes'
-      ? await store.loadMistakes(quizId.value)
-      : detail.questions;
+  try {
+    const detail = await store.openQuiz(quizId.value);
+    if (!detail) return;
+    questions.value =
+      mode.value === 'review_mistakes'
+        ? await store.loadMistakes(quizId.value)
+        : detail.questions;
+  } catch (error) {
+    loadError.value = error instanceof Error ? error.message : String(error);
+    return;
+  }
   runStartedAt.value = Date.now();
   questionStartedAt.value = Date.now();
 });
@@ -197,7 +210,27 @@ onBeforeUnmount(() => {
     </template>
 
     <div
-      v-if="questions.length === 0"
+      v-if="loadError"
+      class="flex flex-1 flex-col gap-3 rounded-xl border border-border/70 bg-card p-6"
+    >
+      <Alert variant="destructive">
+        <XCircle />
+        <AlertTitle>{{ $t('quiz.loadFailed') }}</AlertTitle>
+        <AlertDescription>{{ loadError }}</AlertDescription>
+      </Alert>
+      <Button
+        size="sm"
+        variant="outline"
+        class="self-start"
+        @click="router.push({ name: 'QuizIndex' })"
+      >
+        <RotateCcw data-icon="inline-start" />
+        <span>{{ $t('quiz.backToLibrary') }}</span>
+      </Button>
+    </div>
+
+    <div
+      v-else-if="questions.length === 0"
       class="flex flex-1 items-center justify-center rounded-xl border border-border/70 bg-card p-6"
     >
       <EmptyState :title="$t('quiz.noMistakesLeft')">
@@ -298,6 +331,12 @@ onBeforeUnmount(() => {
           <AlertDescription v-if="currentQuestion.explanation">
             {{ currentQuestion.explanation }}
           </AlertDescription>
+        </Alert>
+
+        <Alert v-if="submitError" variant="destructive">
+          <XCircle />
+          <AlertTitle>{{ $t('quiz.submitFailed') }}</AlertTitle>
+          <AlertDescription>{{ submitError }}</AlertDescription>
         </Alert>
       </CardContent>
 

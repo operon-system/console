@@ -91,7 +91,12 @@ async function handleDelete(quiz: QuizSummaryRecord) {
   await confirm({
     beforeClose: async ({ isConfirm }) => {
       if (!isConfirm) return true;
-      await store.deleteQuiz(quiz.id);
+      try {
+        await store.deleteQuiz(quiz.id);
+      } catch (error) {
+        notify('error', error instanceof Error ? error.message : String(error));
+        return false;
+      }
       notify('success', $t('quiz.quizDeleted'));
       return true;
     },

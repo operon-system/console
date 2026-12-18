@@ -82,5 +82,9 @@
   "quizDeleted": "Deleted quiz.",
   "quizCreated": "Saved new quiz.",
   "quizImported": "Imported {count} questions.",
-  "quizGenerated": "Generated quiz with {count} questions."
+  "quizGenerated": "Generated quiz with {count} questions.",
+  "loadFailed": "Could not load this quiz.",
+  "submitFailed": "Could not save your answers. Try again.",
+  "createErrEmptyCorrect": "Question {n}: pick an option that has text as the correct answer.",
+  "createErrNoQuestions": "Add at least one question with 2 or more options."
 }
