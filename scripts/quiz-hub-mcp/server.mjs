@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Minimal stdio MCP server for the quiz hub: reads/writes Supabase `quiz_packs`
 // with the project secret key from the environment (never shipped to browsers).
+import { readFileSync } from 'node:fs';
 import readline from 'node:readline';
 
 import { validatePackQuestions } from '@operon/quiz-core';
@@ -45,6 +46,52 @@ function assertSlug(id) {
     );
   }
   return id;
+}
+
+function stableStringify(value) {
+  if (Array.isArray(value))
+    return `[${value.map((v) => stableStringify(v)).join(',')}]`;
+  if (value && typeof value === 'object') {
+    const keys = Object.keys(value).toSorted();
+    return `{${keys.map((k) => `${JSON.stringify(k)}:${stableStringify(value[k])}`).join(',')}}`;
+  }
+  return JSON.stringify(value);
+}
+
+function normalizePackInput(a) {
+  const id = assertSlug(a.id);
+  if (typeof a.title !== 'string' || !a.title.trim()) {
+    throw new Error('title is required.');
+  }
+  const { errors, questions } = validatePackQuestions(a.questions);
+  if (errors.length > 0) {
+    throw new Error(`Pack validation failed:\n- ${errors.join('\n- ')}`);
+  }
+  return {
+    category: (a.category ?? 'general').trim() || 'general',
+    description: (a.description ?? '').trim(),
+    difficulty: ['easy', 'hard'].includes(a.difficulty)
+      ? a.difficulty
+      : 'medium',
+    id,
+    language: (a.language ?? 'en').trim() || 'en',
+    published: a.published === undefined ? null : Boolean(a.published),
+    question_count: questions.length,
+    questions,
+    title: a.title.trim(),
+  };
+}
+
+function comparablePayload(payload) {
+  return {
+    category: payload.category,
+    description: payload.description,
+    difficulty: payload.difficulty,
+    language: payload.language,
+    question_count: payload.question_count,
+    questions: payload.questions,
+    title: payload.title,
+  };
 }
 
 const TOOLS = [
@@ -129,34 +176,18 @@ async function callTool(name, args) {
     return rows[0];
   }
   if (name === 'quiz_pack_upsert') {
-    const id = assertSlug(a.id);
-    if (typeof a.title !== 'string' || !a.title.trim()) {
-      throw new Error('title is required.');
-    }
-    const { errors, questions } = validatePackQuestions(a.questions);
-    if (errors.length > 0) {
-      throw new Error(`Pack validation failed:\n- ${errors.join('\n- ')}`);
-    }
+    const payload = normalizePackInput(a);
     const existing = await rest(
       'GET',
-      `quiz_packs?id=eq.${encodeURIComponent(id)}&select=id,version,published`,
+      `quiz_packs?id=eq.${encodeURIComponent(payload.id)}&select=id,version,published`,
     );
     const current = existing?.[0];
     const row = {
-      category: (a.category ?? 'general').trim() || 'general',
-      description: (a.description ?? '').trim(),
-      difficulty: ['easy', 'hard'].includes(a.difficulty)
-        ? a.difficulty
-        : 'medium',
-      id,
-      language: (a.language ?? 'en').trim() || 'en',
+      ...payload,
       published:
-        a.published === undefined
+        payload.published === null
           ? Boolean(current?.published ?? false)
-          : Boolean(a.published),
-      question_count: questions.length,
-      questions,
-      title: a.title.trim(),
+          : payload.published,
       updated_at: new Date().toISOString(),
       version: current ? current.version + 1 : 1,
     };
@@ -236,36 +267,107 @@ async function handle(msg) {
   });
 }
 
-const rl = readline.createInterface({ input: process.stdin });
-rl.on('line', async (line) => {
-  const trimmed = line.trim();
-  if (!trimmed) return;
-  let msg;
-  try {
-    msg = JSON.parse(trimmed);
-  } catch {
-    send({
-      error: { code: -32_700, message: 'Parse error' },
-      id: null,
-      jsonrpc: '2.0',
-    });
-    return;
-  }
-  try {
-    const result = await handle(msg);
-    if (result !== undefined && msg.id !== undefined) {
-      send({ id: msg.id, jsonrpc: '2.0', result });
+async function cliPublish(files) {
+  if (files.length === 0)
+    throw new Error('Usage: server.mjs publish <pack.json...>');
+  for (const file of files) {
+    const raw = JSON.parse(readFileSync(file, 'utf8'));
+    const payload = normalizePackInput(raw);
+    const existing = await rest(
+      'GET',
+      `quiz_packs?id=eq.${encodeURIComponent(payload.id)}&select=*`,
+    );
+    const current = existing?.[0];
+    const same =
+      current &&
+      Boolean(current.published) ===
+        Boolean(payload.published ?? current.published) &&
+      stableStringify(comparablePayload(payload)) ===
+        stableStringify(comparablePayload(current));
+    if (same) {
+      console.log(`unchanged ${payload.id} v${current.version}`);
+      continue;
     }
+    const row = {
+      ...payload,
+      published:
+        payload.published === null
+          ? Boolean(current?.published ?? false)
+          : payload.published,
+      updated_at: new Date().toISOString(),
+      version: current ? current.version + 1 : 1,
+    };
+    const saved = await rest(
+      'POST',
+      'quiz_packs?on_conflict=id&select=id,version,question_count,published',
+      {
+        body: row,
+        prefer: 'resolution=merge-duplicates,return=representation',
+      },
+    );
+    const out = saved?.[0] ?? row;
+    console.log(
+      `published ${out.id} v${out.version} (${out.question_count} questions)`,
+    );
+  }
+}
+
+function cliValidate(files) {
+  if (files.length === 0)
+    throw new Error('Usage: server.mjs validate <pack.json...>');
+  const seen = new Set();
+  for (const file of files) {
+    const raw = JSON.parse(readFileSync(file, 'utf8'));
+    const payload = normalizePackInput(raw);
+    if (seen.has(payload.id))
+      throw new Error(`Duplicate pack id '${payload.id}'.`);
+    seen.add(payload.id);
+    console.log(`ok ${payload.id} (${payload.question_count} questions)`);
+  }
+}
+
+const cliMode = process.argv[2];
+if (cliMode === 'publish' || cliMode === 'validate') {
+  const files = process.argv.slice(3);
+  try {
+    if (cliMode === 'publish') await cliPublish(files);
+    else cliValidate(files);
   } catch (error) {
-    if (msg.id !== undefined) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
+  }
+} else {
+  const rl = readline.createInterface({ input: process.stdin });
+  rl.on('line', async (line) => {
+    const trimmed = line.trim();
+    if (!trimmed) return;
+    let msg;
+    try {
+      msg = JSON.parse(trimmed);
+    } catch {
       send({
-        error: {
-          code: error.code ?? -32_603,
-          message: error.message ?? String(error),
-        },
-        id: msg.id,
+        error: { code: -32_700, message: 'Parse error' },
+        id: null,
         jsonrpc: '2.0',
       });
+      return;
     }
-  }
-});
+    try {
+      const result = await handle(msg);
+      if (result !== undefined && msg.id !== undefined) {
+        send({ id: msg.id, jsonrpc: '2.0', result });
+      }
+    } catch (error) {
+      if (msg.id !== undefined) {
+        send({
+          error: {
+            code: error.code ?? -32_603,
+            message: error.message ?? String(error),
+          },
+          id: msg.id,
+          jsonrpc: '2.0',
+        });
+      }
+    }
+  });
+}
