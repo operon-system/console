@@ -1,10 +1,12 @@
 import { mount } from '@vue/test-utils';
 import { createMemoryHistory, createRouter } from 'vue-router';
 
+import { isAnswerCorrect } from '@operon/quiz-core';
+
 import { createPinia, setActivePinia } from 'pinia';
 import { describe, expect, it, vi } from 'vitest';
 
-import { buildDraftQuestions, isAnswerCorrect } from '../draft-question';
+import { buildDraftQuestions } from '../draft-question';
 import { quizManifest } from '../manifest';
 import { useQuizStore } from '../stores/quiz';
 import QuizIndexView from '../views/index.vue';
@@ -16,6 +18,7 @@ describe('@operon/quiz micro-app', () => {
     const routes = quizManifest.routes(t);
     expect(routes.map((r) => r.name)).toEqual([
       'QuizIndex',
+      'QuizHub',
       'QuizPlay',
       'QuizResults',
     ]);

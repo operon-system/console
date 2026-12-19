@@ -1,6 +1,6 @@
 import type { Table } from 'dexie';
 
-import type { QuizAttemptRecord, QuizQuestionRecord } from './types';
+import type { QuizAttemptRecord, QuizQuestionRecord } from '@operon/quiz-core';
 
 import Dexie from 'dexie';
 
@@ -30,9 +30,17 @@ export interface QuizMetaRow {
   value: string;
 }
 
+export interface PackRow {
+  id: string;
+  installedAt: string;
+  quizId: string;
+  version: number;
+}
+
 export class QuizDatabase extends Dexie {
   attempts!: Table<QuizAttemptRecord, string>;
   meta!: Table<QuizMetaRow, string>;
+  packs!: Table<PackRow, string>;
   questions!: Table<QuizQuestionRecord, string>;
   quizzes!: Table<QuizRow, string>;
   responses!: Table<QuizResponseRow, string>;
@@ -45,6 +53,9 @@ export class QuizDatabase extends Dexie {
       questions: 'id, quizId, [quizId+orderNo], wrongCount',
       quizzes: 'id, category, updatedAt',
       responses: 'id, attemptId, quizId, questionId',
+    });
+    this.version(2).stores({
+      packs: 'id, quizId',
     });
   }
 }

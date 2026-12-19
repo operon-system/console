@@ -1,11 +1,15 @@
+import { parseQuizCsvQuestions } from '@operon/quiz-core';
+
 import { describe, expect, it } from 'vitest';
 
 import { QuizDatabase } from '../db';
-import { parseQuizCsvQuestions } from '../quiz-logic';
 import {
   createQuiz,
   deleteQuiz,
   getQuiz,
+  installPack,
+  listAttempts,
+  listInstalledPacks,
   listMistakes,
   listQuizzes,
   submitAttempt,
@@ -116,6 +120,70 @@ describe('quiz repository (Dexie / IndexedDB)', () => {
 
     await deleteQuiz(created.id, db);
     expect(await getQuiz(created.id, db)).toBeNull();
+    db.close();
+  });
+
+  it('installs a hub pack and keeps review state across a version update', async () => {
+    const db = makeDb();
+    const base = {
+      category: 'rust',
+      description: 'd',
+      difficulty: 'medium',
+      id: 'rust-pack',
+      language: 'en',
+      title: 'Rust Pack',
+    };
+    const first = await installPack(
+      {
+        ...base,
+        questions: [
+          { correctIndices: [0], options: ['A', 'B'], question: 'Q1' },
+          { correctIndices: [0], options: ['C', 'D'], question: 'Q2' },
+        ],
+        version: 1,
+      },
+      db,
+    );
+    expect(first.quizId).toBe('quiz_pack_rust-pack');
+
+    const quizV1 = await getQuiz(first.quizId, db);
+    const [q1, q2] = quizV1?.questions ?? [];
+    if (!q1 || !q2) throw new Error('expected two questions');
+
+    await submitAttempt(
+      first.quizId,
+      {
+        answers: [
+          { questionId: q1.id, responseMs: 100, selectedIndices: [1] },
+          { questionId: q2.id, responseMs: 100, selectedIndices: [0] },
+        ],
+        durationMs: 1000,
+        mode: 'solo',
+      },
+      db,
+    );
+
+    await installPack(
+      {
+        ...base,
+        questions: [
+          { correctIndices: [0], options: ['A', 'B'], question: 'Q1' },
+          { correctIndices: [1], options: ['E', 'F'], question: 'Q3' },
+        ],
+        version: 2,
+      },
+      db,
+    );
+
+    const quizV2 = await getQuiz(first.quizId, db);
+    expect(quizV2?.questions.map((q) => q.question)).toEqual(['Q1', 'Q3']);
+    expect(quizV2?.questions[0]?.id).toBe(q1.id);
+    expect(quizV2?.questions[0]?.wrongCount).toBe(1);
+    expect(quizV2?.questions[1]?.wrongCount).toBe(0);
+    expect(quizV2?.source).toBe('hub:rust-pack@2');
+    expect(await listAttempts(first.quizId, db)).toHaveLength(1);
+    const packs = await listInstalledPacks(db);
+    expect(packs[0]?.version).toBe(2);
     db.close();
   });
 });

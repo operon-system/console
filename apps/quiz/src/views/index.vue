@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { QuizSummaryRecord } from '../types';
+import type { QuizSummaryRecord } from '@operon/quiz-core';
 
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -23,6 +23,7 @@ import {
 import {
   BarChart3,
   BookOpenCheck,
+  CloudDownload,
   Play,
   Plus,
   RefreshCw,
@@ -124,6 +125,14 @@ onMounted(() => {
     </template>
 
     <template #header-right>
+      <Button
+        variant="outline"
+        size="sm"
+        @click="router.push({ name: 'QuizHub' })"
+      >
+        <CloudDownload data-icon="inline-start" />
+        <span>{{ $t('quiz.hubTitle') }}</span>
+      </Button>
       <Button
         variant="outline"
         size="sm"

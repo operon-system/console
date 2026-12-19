@@ -1,6 +1,5 @@
 import type { Table } from 'dexie';
 
-import type { QuizDatabase, QuizRow } from './db';
 import type {
   CreateQuizRequest,
   ImportQuizRequest,
@@ -11,15 +10,19 @@ import type {
   QuizResponseDetailRecord,
   QuizSummaryRecord,
   SubmitQuizAttemptRequest,
-} from './types';
+} from '@operon/quiz-core';
 
-import { quizDb } from './db';
+import type { PackRow, QuizDatabase, QuizRow } from './db';
+
 import {
   normalizeDifficulty,
   parseQuizCsvQuestions,
   parseQuizJsonQuestions,
   sanitizeQuestion,
-} from './quiz-logic';
+  validatePackQuestions,
+} from '@operon/quiz-core';
+
+import { quizDb } from './db';
 
 function nowIso(): string {
   return new Date().toISOString();
@@ -184,13 +187,14 @@ export async function deleteQuiz(
 ): Promise<void> {
   await db.transaction(
     'rw',
-    [db.quizzes, db.questions, db.attempts, db.responses],
+    [db.quizzes, db.questions, db.attempts, db.responses, db.packs],
     async () => {
       const existing = await db.quizzes.get(id);
       if (!existing) throw new Error('Quiz not found.');
       await db.questions.where('quizId').equals(id).delete();
       await db.attempts.where('quizId').equals(id).delete();
       await db.responses.where('quizId').equals(id).delete();
+      await db.packs.where('quizId').equals(id).delete();
       await db.quizzes.delete(id);
     },
   );
@@ -339,4 +343,102 @@ export async function submitAttempt(
   );
 
   return { attempt, responses };
+}
+
+export interface HubPackInput {
+  category: string;
+  description: string;
+  difficulty: string;
+  id: string;
+  language: string;
+  questions: unknown;
+  title: string;
+  version: number;
+}
+
+export interface HubPackSummary {
+  category: string;
+  description: string;
+  difficulty: string;
+  id: string;
+  language: string;
+  questionCount: number;
+  title: string;
+  updatedAt: string;
+  version: number;
+}
+
+export async function listInstalledPacks(
+  db: QuizDatabase = quizDb,
+): Promise<PackRow[]> {
+  return db.packs.toArray();
+}
+
+function questionMergeKey(question: QuizQuestionRecord): string {
+  return `${question.question.trim().toLowerCase()}|${[
+    ...question.correctIndices,
+  ]
+    .toSorted((a, b) => a - b)
+    .join(',')}`;
+}
+
+/** Installs or updates a hub pack. Existing review state is kept for questions whose text and answer key did not change. */
+export async function installPack(
+  pack: HubPackInput,
+  db: QuizDatabase = quizDb,
+): Promise<{ quizId: string; version: number }> {
+  const { errors, questions } = validatePackQuestions(pack.questions);
+  if (errors.length > 0) {
+    throw new Error(`Pack validation failed: ${errors.join('; ')}`);
+  }
+  const quizId = `quiz_pack_${pack.id}`;
+  const timestamp = nowIso();
+
+  await db.transaction('rw', [db.quizzes, db.questions, db.packs], async () => {
+    const existingQuiz = await db.quizzes.get(quizId);
+    const oldQuestions = await db.questions
+      .where('quizId')
+      .equals(quizId)
+      .toArray();
+    const oldByKey = new Map(oldQuestions.map((q) => [questionMergeKey(q), q]));
+    const newQuestions: QuizQuestionRecord[] = questions.map((raw, idx) => {
+      const q = sanitizeQuestion(raw);
+      const candidate = {
+        ...q,
+        id: '',
+        orderNo: idx,
+        quizId,
+        wrongCount: 0,
+      } as QuizQuestionRecord;
+      const old = oldByKey.get(questionMergeKey(candidate));
+      return {
+        ...candidate,
+        id: old?.id ?? newId('qq'),
+        lastReviewedAt: old?.lastReviewedAt ?? null,
+        nextReviewAt: old?.nextReviewAt ?? null,
+        wrongCount: old?.wrongCount ?? 0,
+      };
+    });
+
+    await db.questions.where('quizId').equals(quizId).delete();
+    await db.questions.bulkPut(newQuestions);
+    await db.quizzes.put({
+      category: pack.category.trim() || 'general',
+      createdAt: existingQuiz?.createdAt ?? timestamp,
+      description: pack.description.trim(),
+      difficulty: normalizeDifficulty(pack.difficulty),
+      id: quizId,
+      source: `hub:${pack.id}@${pack.version}`,
+      title: pack.title.trim(),
+      updatedAt: timestamp,
+    });
+    await db.packs.put({
+      id: pack.id,
+      installedAt: timestamp,
+      quizId,
+      version: pack.version,
+    });
+  });
+
+  return { quizId, version: pack.version };
 }

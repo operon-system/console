@@ -1,10 +1,11 @@
 <script lang="ts" setup>
-import type { QuizQuestionRecord, QuizResponseInput } from '../types';
+import type { QuizQuestionRecord, QuizResponseInput } from '@operon/quiz-core';
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { EmptyState, Page } from '@operon/common-ui';
+import { isAnswerCorrect } from '@operon/quiz-core';
 
 import {
   Alert,
@@ -31,7 +32,6 @@ import {
   XCircle,
 } from '@lucide/vue';
 
-import { isAnswerCorrect } from '../draft-question';
 import { $t } from '../locales';
 import { useQuizStore } from '../stores/quiz';
 

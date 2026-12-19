@@ -1,4 +1,4 @@
-import type { UpsertQuizQuestionInput } from './types';
+import type { QuizQuestionRecord, UpsertQuizQuestionInput } from './types';
 
 export function normalizeQuestionType(raw?: string): string {
   const value = (raw ?? '').trim().toLowerCase();
@@ -234,4 +234,166 @@ export function parseQuizJsonQuestions(
     }
     return raw as UpsertQuizQuestionInput;
   });
+}
+
+export function isAnswerCorrect(
+  question: Pick<QuizQuestionRecord, 'correctIndices' | 'questionType'>,
+  selected: number[],
+): boolean {
+  if (question.questionType === 'survey') return selected.length > 0;
+  const expected = [...question.correctIndices].toSorted((a, b) => a - b);
+  const picked = [...selected].toSorted((a, b) => a - b);
+  return (
+    expected.length === picked.length &&
+    expected.every((val, idx) => val === picked[idx])
+  );
+}
+
+export interface PackValidationResult {
+  errors: string[];
+  questions: UpsertQuizQuestionInput[];
+}
+
+const MAX_PACK_QUESTIONS = 500;
+const MAX_MEDIA_CONTENT_CHARS = 64 * 1024;
+const VALID_TYPES = new Set([
+  'multi',
+  'multiple',
+  'multiple answer',
+  'single',
+  'single answer',
+  'survey',
+]);
+
+/** Strict validation for hub packs: rejects bad questions instead of silently fixing them. */
+export function validatePackQuestions(raw: unknown): PackValidationResult {
+  const errors: string[] = [];
+  const questions: UpsertQuizQuestionInput[] = [];
+  if (!Array.isArray(raw)) {
+    return { errors: ['questions must be an array'], questions };
+  }
+  if (raw.length === 0) {
+    return { errors: ['questions must not be empty'], questions };
+  }
+  if (raw.length > MAX_PACK_QUESTIONS) {
+    return {
+      errors: [`questions must contain at most ${MAX_PACK_QUESTIONS} items`],
+      questions,
+    };
+  }
+  const seen = new Set<string>();
+
+  raw.forEach((item, idx) => {
+    const n = idx + 1;
+    const q = (item ?? {}) as Record<string, unknown>;
+    if (typeof q.question !== 'string' || q.question.trim().length === 0) {
+      errors.push(`question ${n}: text is required`);
+      return;
+    }
+    const questionText = q.question.trim();
+    const dedupeKey = questionText.toLowerCase();
+    if (seen.has(dedupeKey)) {
+      errors.push(`question ${n}: duplicate question text`);
+      return;
+    }
+    seen.add(dedupeKey);
+
+    if (!Array.isArray(q.options)) {
+      errors.push(`question ${n}: options must be an array`);
+      return;
+    }
+    const options = q.options
+      .filter((opt): opt is string => typeof opt === 'string')
+      .map((opt) => opt.trim())
+      .filter((opt) => opt.length > 0);
+    if (options.length !== q.options.length) {
+      errors.push(`question ${n}: options must be non-empty strings`);
+      return;
+    }
+    if (options.length < 2 || options.length > 5) {
+      errors.push(`question ${n}: needs 2 to 5 options`);
+      return;
+    }
+
+    const rawType =
+      typeof q.questionType === 'string' ? q.questionType : 'single';
+    const typeKey = rawType.trim().toLowerCase();
+    if (!VALID_TYPES.has(typeKey)) {
+      errors.push(`question ${n}: unsupported questionType '${rawType}'`);
+      return;
+    }
+    const questionType = normalizeQuestionType(rawType);
+
+    const rawIndices = Array.isArray(q.correctIndices) ? q.correctIndices : [];
+    const validIndices = rawIndices.filter(
+      (v): v is number =>
+        typeof v === 'number' &&
+        Number.isInteger(v) &&
+        v >= 0 &&
+        v < options.length,
+    );
+    if (validIndices.length !== rawIndices.length) {
+      errors.push(
+        `question ${n}: correctIndices must be integers between 0 and ${options.length - 1}`,
+      );
+      return;
+    }
+    if (questionType !== 'survey' && validIndices.length === 0) {
+      errors.push(`question ${n}: at least one correct answer is required`);
+      return;
+    }
+
+    if (
+      q.points !== undefined &&
+      (typeof q.points !== 'number' ||
+        !Number.isInteger(q.points) ||
+        q.points < 1 ||
+        q.points > 20)
+    ) {
+      errors.push(`question ${n}: points must be an integer from 1 to 20`);
+      return;
+    }
+    if (
+      q.durationSeconds !== undefined &&
+      (typeof q.durationSeconds !== 'number' ||
+        !Number.isInteger(q.durationSeconds) ||
+        q.durationSeconds < 10 ||
+        q.durationSeconds > 600)
+    ) {
+      errors.push(
+        `question ${n}: durationSeconds must be an integer from 10 to 600`,
+      );
+      return;
+    }
+    const mediaType = typeof q.mediaType === 'string' ? q.mediaType : 'none';
+    if (!['code', 'image_data', 'none'].includes(mediaType.toLowerCase())) {
+      errors.push(`question ${n}: mediaType must be none, code or image_data`);
+      return;
+    }
+    const mediaContent =
+      typeof q.mediaContent === 'string' ? q.mediaContent : '';
+    if (mediaContent.length > MAX_MEDIA_CONTENT_CHARS) {
+      errors.push(
+        `question ${n}: mediaContent exceeds ${MAX_MEDIA_CONTENT_CHARS} characters`,
+      );
+      return;
+    }
+
+    questions.push(
+      sanitizeQuestion({
+        correctIndices: validIndices,
+        durationSeconds:
+          typeof q.durationSeconds === 'number' ? q.durationSeconds : undefined,
+        explanation: typeof q.explanation === 'string' ? q.explanation : '',
+        mediaContent,
+        mediaType,
+        options,
+        points: typeof q.points === 'number' ? q.points : undefined,
+        question: questionText,
+        questionType,
+      }),
+    );
+  });
+
+  return { errors, questions };
 }

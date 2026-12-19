@@ -810,6 +810,9 @@ importers:
       '@operon/preferences':
         specifier: workspace:*
         version: link:../../packages/preferences
+      '@operon/quiz-core':
+        specifier: workspace:*
+        version: link:../../packages/quiz-core
       '@operon/styles':
         specifier: workspace:*
         version: link:../../packages/styles
@@ -2011,6 +2014,8 @@ importers:
         specifier: workspace:*
         version: link:../@core/base/typings
 
+  packages/quiz-core: {}
+
   packages/sdk:
     devDependencies:
       openapi-typescript:
@@ -2079,6 +2084,12 @@ importers:
       vue-router:
         specifier: 'catalog:'
         version: 5.2.0(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(pinia@4.0.3(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.47(typescript@6.0.3)))(rolldown@1.2.13)(rollup@4.62.5)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.0(supports-color@10.2.2))(sass-embedded@1.103.1)(sass@1.103.1)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1))(vue@3.5.47(typescript@6.0.3))
+
+  scripts/quiz-hub-mcp:
+    dependencies:
+      '@operon/quiz-core':
+        specifier: workspace:*
+        version: link:../../packages/quiz-core
 
   scripts/turbo-run:
     dependencies:

@@ -74,5 +74,16 @@
   "loadFailed": "Không tải được bài quiz này.",
   "submitFailed": "Không lưu được câu trả lời. Hãy thử lại.",
   "createErrEmptyCorrect": "Câu {n}: chọn một đáp án đã nhập làm đáp án đúng.",
-  "createErrNoQuestions": "Thêm ít nhất một câu hỏi có từ 2 đáp án trở lên."
+  "createErrNoQuestions": "Thêm ít nhất một câu hỏi có từ 2 đáp án trở lên.",
+  "hubTitle": "Kho quiz",
+  "hubDesc": "Tải các bộ quiz có sẵn về trình duyệt này.",
+  "hubUnavailable": "Kho quiz chưa được cấu hình.",
+  "hubInstall": "Cài đặt",
+  "hubUpdate": "Cập nhật",
+  "hubInstalled": "Đã cài",
+  "hubInstalledMsg": "Đã cài {title}.",
+  "hubEmpty": "Chưa có bộ quiz nào được xuất bản.",
+  "hubVersion": "v{version}",
+  "hubQuestions": "{count} câu hỏi",
+  "hubErrorTitle": "Không tải được kho quiz"
 }

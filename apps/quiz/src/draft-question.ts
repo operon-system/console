@@ -1,5 +1,3 @@
-import type { QuizQuestionRecord } from './types';
-
 export interface DraftQuestion {
   correctIndex: string;
   explanation: string;
@@ -17,19 +15,6 @@ export interface DraftQuestionInput {
   points: number;
   question: string;
   questionType: 'single';
-}
-
-export function isAnswerCorrect(
-  question: Pick<QuizQuestionRecord, 'correctIndices' | 'questionType'>,
-  selected: number[],
-): boolean {
-  if (question.questionType === 'survey') return selected.length > 0;
-  const expected = [...question.correctIndices].toSorted((a, b) => a - b);
-  const picked = [...selected].toSorted((a, b) => a - b);
-  return (
-    expected.length === picked.length &&
-    expected.every((val, idx) => val === picked[idx])
-  );
 }
 
 /** Turns draft questions into payload questions; reports drafts whose ticked option has no text. */

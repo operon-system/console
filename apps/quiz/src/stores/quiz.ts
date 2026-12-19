@@ -7,7 +7,9 @@ import type {
   QuizQuestionRecord,
   QuizSummaryRecord,
   SubmitQuizAttemptRequest,
-} from '../types';
+} from '@operon/quiz-core';
+
+import type { HubPackInput } from '../quiz-repo';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +20,9 @@ import {
   deleteQuiz as deleteQuizInDb,
   getQuiz,
   importQuiz as importQuizInDb,
+  installPack as installPackInDb,
   listAttempts,
+  listInstalledPacks,
   listMistakes,
   listQuizzes,
   submitAttempt as submitAttemptInDb,
@@ -84,6 +88,16 @@ export const useQuizStore = defineStore('quiz:store', () => {
     return created;
   }
 
+  async function installPack(pack: HubPackInput) {
+    const result = await installPackInDb(pack);
+    await fetchQuizzes();
+    return result;
+  }
+
+  async function loadInstalledPacks() {
+    return listInstalledPacks();
+  }
+
   async function deleteQuiz(id: string) {
     await deleteQuizInDb(id);
     quizzes.value = quizzes.value.filter((q) => q.id !== id);
@@ -127,8 +141,10 @@ export const useQuizStore = defineStore('quiz:store', () => {
     error,
     fetchQuizzes,
     importQuiz,
+    installPack,
     lastResult,
     loadAttempts,
+    loadInstalledPacks,
     loadMistakes,
     loading,
     mistakes,

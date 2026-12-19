@@ -1,0 +1,94 @@
+import type { HubPackInput, HubPackSummary } from './quiz-repo';
+
+interface SupabaseCatalogRow {
+  category: string;
+  description: string;
+  difficulty: string;
+  id: string;
+  language: string;
+  question_count: number;
+  title: string;
+  updated_at: string;
+  version: number;
+}
+
+interface SupabasePackRow extends SupabaseCatalogRow {
+  questions: unknown;
+}
+
+const CATALOG_COLUMNS =
+  'id,title,description,category,difficulty,language,version,question_count,updated_at';
+const MAX_PACK_BYTES = 400_000;
+
+function hubConfig(): null | { key: string; url: string } {
+  const url = (import.meta.env.VITE_QUIZ_HUB_URL ?? '')
+    .trim()
+    .replace(/\/+$/, '');
+  const key = (import.meta.env.VITE_QUIZ_HUB_KEY ?? '').trim();
+  return url && key ? { key, url } : null;
+}
+
+export function isHubConfigured(): boolean {
+  return hubConfig() !== null;
+}
+
+async function hubGet(query: string): Promise<unknown> {
+  const config = hubConfig();
+  if (!config) throw new Error('Quiz Hub is not configured.');
+  const res = await fetch(`${config.url}/rest/v1/${query}`, {
+    headers: {
+      apikey: config.key,
+      Authorization: `Bearer ${config.key}`,
+    },
+  });
+  if (!res.ok) {
+    const detail = await res.text().catch(() => '');
+    throw new Error(
+      `Quiz Hub request failed (${res.status})${detail ? `: ${detail.slice(0, 120)}` : ''}`,
+    );
+  }
+  return res.json();
+}
+
+function toSummary(row: SupabaseCatalogRow): HubPackSummary {
+  return {
+    category: row.category,
+    description: row.description,
+    difficulty: row.difficulty,
+    id: row.id,
+    language: row.language,
+    questionCount: row.question_count,
+    title: row.title,
+    updatedAt: row.updated_at,
+    version: row.version,
+  };
+}
+
+export async function fetchHubCatalog(): Promise<HubPackSummary[]> {
+  const rows = (await hubGet(
+    `quiz_packs?published=eq.true&select=${CATALOG_COLUMNS}&order=updated_at.desc`,
+  )) as SupabaseCatalogRow[];
+  return (Array.isArray(rows) ? rows : []).map((row) => toSummary(row));
+}
+
+export async function fetchHubPack(id: string): Promise<HubPackInput> {
+  const rows = (await hubGet(
+    `quiz_packs?id=eq.${encodeURIComponent(id)}&published=eq.true&select=${CATALOG_COLUMNS},questions`,
+  )) as SupabasePackRow[];
+  const row = rows?.[0];
+  if (!row) throw new Error('Pack not found.');
+  const serialized = JSON.stringify(row.questions ?? []);
+  if (serialized.length > MAX_PACK_BYTES) {
+    throw new Error('Pack is too large to install.');
+  }
+  return {
+    category: row.category,
+    description: row.description,
+    difficulty: row.difficulty,
+    id: row.id,
+    language: row.language,
+    questions: row.questions,
+    title: row.title,
+    version: row.version,
+  };
+}

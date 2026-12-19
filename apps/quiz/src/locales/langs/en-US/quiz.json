@@ -74,5 +74,16 @@
   "loadFailed": "Could not load this quiz.",
   "submitFailed": "Could not save your answers. Try again.",
   "createErrEmptyCorrect": "Question {n}: pick an option that has text as the correct answer.",
-  "createErrNoQuestions": "Add at least one question with 2 or more options."
+  "createErrNoQuestions": "Add at least one question with 2 or more options.",
+  "hubTitle": "Quiz Hub",
+  "hubDesc": "Download ready-made quiz packs into this browser.",
+  "hubUnavailable": "Quiz Hub is not configured.",
+  "hubInstall": "Install",
+  "hubUpdate": "Update",
+  "hubInstalled": "Installed",
+  "hubInstalledMsg": "Installed {title}.",
+  "hubEmpty": "No packs published yet.",
+  "hubVersion": "v{version}",
+  "hubQuestions": "{count} questions",
+  "hubErrorTitle": "Quiz Hub request failed"
 }
