@@ -185,7 +185,7 @@ onBeforeUnmount(() => {
 
 <template>
   <Page
-    content-class="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4"
+    content-class="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col gap-4"
     scrollable
   >
     <template #header-left>
@@ -199,7 +199,7 @@ onBeforeUnmount(() => {
       </Button>
     </template>
 
-    <template #header-actions>
+    <template #header-right>
       <Badge variant="outline">
         {{
           mode === 'review_mistakes'

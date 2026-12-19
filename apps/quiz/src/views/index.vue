@@ -123,7 +123,7 @@ onMounted(() => {
       </div>
     </template>
 
-    <template #header-actions>
+    <template #header-right>
       <Button
         variant="outline"
         size="sm"

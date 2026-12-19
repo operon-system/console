@@ -44,7 +44,7 @@ onMounted(async () => {
 
 <template>
   <Page
-    content-class="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4"
+    content-class="mx-auto flex min-h-0 w-full max-w-4xl flex-1 flex-col gap-4"
     scrollable
   >
     <template #header-left>
@@ -58,7 +58,7 @@ onMounted(async () => {
       </Button>
     </template>
 
-    <template #header-actions>
+    <template #header-right>
       <Button
         v-if="store.mistakes.length > 0"
         size="sm"
