@@ -307,5 +307,20 @@
   "installReopenBtn": "Cài app",
   "moreActions": "Tùy chọn khác",
   "readAloudFailed": "Không đọc được trên trình duyệt này. Kiểm tra âm lượng hoặc giọng đọc hệ thống.",
-  "readAloudNoVoice": "Thiết bị chưa có giọng đọc tiếng Việt. Hãy cài giọng Việt trong cài đặt máy hoặc mở bằng Edge."
+  "readAloudNoVoice": "Thiết bị chưa có giọng đọc tiếng Việt. Hãy cài giọng Việt trong cài đặt máy hoặc mở bằng Edge.",
+  "installInAppTitle": "Mở bằng trình duyệt ngoài",
+  "installInAppSteps": "Trình duyệt trong Zalo/Facebook không cài được app offline. Bấm ⋯ → Mở bằng trình duyệt, hoặc chép link.",
+  "installLinkCopied": "Đã chép link. Dán vào Chrome, Edge hoặc Safari.",
+  "voiceGuideBtn": "Hướng dẫn",
+  "voiceGuideTitle": "Bật giọng đọc tiếng Việt",
+  "voiceGuideDesc": "Làm theo hướng dẫn đúng thiết bị bên dưới rồi tải lại trang để nghe đọc câu hỏi.",
+  "voiceGuideEdgeTitle": "Microsoft Edge (khuyên dùng nhất)",
+  "voiceGuideEdgeDesc": "Có sẵn giọng Việt tự nhiên (HoaiMy / NamMinh), mở link là đọc được ngay không cần cài thêm.",
+  "voiceGuideWindowsTitle": "Windows (Chrome)",
+  "voiceGuideWindowsDesc": "Vào Settings → Time & language → Speech → Add voices → chọn Tiếng Việt (Vietnamese), rồi mở lại Chrome.",
+  "voiceGuideAndroidTitle": "Android (Chrome)",
+  "voiceGuideAndroidDesc": "Vào Cài đặt → Quản lý chung (hoặc Hệ thống) → Văn bản thành giọng nói → Google → Dữ liệu giọng nói → tải Tiếng Việt.",
+  "voiceGuideIosTitle": "iPhone / iPad (Safari)",
+  "voiceGuideIosDesc": "Vào Cài đặt → Trợ năng → Nội dung đọc → Giọng nói → chọn Tiếng Việt (Linh).",
+  "voiceGuideCopyLink": "Chép link mở bằng Edge"
 }

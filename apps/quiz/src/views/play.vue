@@ -51,6 +51,7 @@ import {
   XCircle,
 } from '@lucide/vue';
 
+import QuizVoiceGuideDialog from '../components/QuizVoiceGuideDialog.vue';
 import { $t } from '../locales';
 import { useQuizStore } from '../stores/quiz';
 import {
@@ -108,6 +109,7 @@ const submitting = ref(false);
 const loading = ref(true);
 const quizNotFound = ref(false);
 const soundEnabled = ref(isSoundEnabled());
+const voiceGuideOpen = ref(false);
 const loadError = ref<null | string>(null);
 const submitError = ref<null | string>(null);
 const nowTick = ref(Date.now());
@@ -286,11 +288,27 @@ function toggleReadAloud() {
     },
     {
       onError: () => {
-        toast.info($t('quiz.readAloudFailed'));
+        toast.info($t('quiz.readAloudFailed'), {
+          action: {
+            label: $t('quiz.voiceGuideBtn'),
+            onClick: () => {
+              voiceGuideOpen.value = true;
+            },
+          },
+          duration: 8000,
+        });
       },
       onMissingVoice: (targetLang) => {
         if (targetLang.toLowerCase().startsWith('vi')) {
-          toast.info($t('quiz.readAloudNoVoice'));
+          toast.info($t('quiz.readAloudNoVoice'), {
+            action: {
+              label: $t('quiz.voiceGuideBtn'),
+              onClick: () => {
+                voiceGuideOpen.value = true;
+              },
+            },
+            duration: 8000,
+          });
         }
       },
     },
@@ -758,7 +776,7 @@ onBeforeUnmount(() => {
 
     <Card
       v-else-if="currentQuestion && currentItem"
-      class="min-w-0 gap-0 overflow-hidden py-0"
+      class="min-w-0 shrink-0 gap-0 overflow-visible py-0"
     >
       <Transition
         mode="out-in"
@@ -1116,5 +1134,7 @@ onBeforeUnmount(() => {
         </Button>
       </CardFooter>
     </Card>
+
+    <QuizVoiceGuideDialog v-model:open="voiceGuideOpen" />
   </Page>
 </template>

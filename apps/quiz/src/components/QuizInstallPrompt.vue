@@ -1,13 +1,21 @@
 <script lang="ts" setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
-import { Button, Card } from '@operon-core/shadcn-ui';
+import { Button, Card, toast } from '@operon-core/shadcn-ui';
 
-import { Download, Share, SquarePlus, X } from '@lucide/vue';
+import {
+  Copy,
+  Download,
+  ExternalLink,
+  Share,
+  SquarePlus,
+  X,
+} from '@lucide/vue';
 
 import { $t } from '../locales';
 import {
   dismissInstallPrompt,
+  isInAppBrowser,
   isInstallDismissed,
   isIosSafari,
   isStandaloneDisplayMode,
@@ -38,13 +46,31 @@ const APP_ICON_SRC = '/pwa-192x192.png';
 
 const deferredPrompt = ref<BeforeInstallPromptEvent | null>(null);
 const iosMode = ref(false);
+const inAppMode = ref(false);
 const installed = ref(false);
 const dismissed = ref(false);
 const manualOpen = ref(false);
 
 const eligible = computed(
-  () => !installed.value && (deferredPrompt.value !== null || iosMode.value),
+  () =>
+    !installed.value &&
+    (deferredPrompt.value !== null || iosMode.value || inAppMode.value),
 );
+
+const promptTitle = computed(() => {
+  if (deferredPrompt.value) return $t('quiz.installTitle');
+  if (inAppMode.value) return $t('quiz.installInAppTitle');
+  return $t('quiz.installIosTitle');
+});
+
+async function copyCurrentUrl() {
+  try {
+    await globalThis.navigator.clipboard?.writeText(globalThis.location.href);
+    toast.success($t('quiz.installLinkCopied'));
+  } catch {
+    toast.info(globalThis.location.href);
+  }
+}
 
 const visible = computed(() => {
   if (!eligible.value) return false;
@@ -109,6 +135,7 @@ onMounted(() => {
   installed.value = isStandaloneDisplayMode();
   if (installed.value) return;
 
+  inAppMode.value = isInAppBrowser();
   iosMode.value = isIosSafari();
   dismissed.value = isInstallDismissed();
   globalThis.window.addEventListener(
@@ -131,9 +158,7 @@ onBeforeUnmount(() => {
   <Card
     v-if="visible"
     role="region"
-    :aria-label="
-      deferredPrompt ? $t('quiz.installTitle') : $t('quiz.installIosTitle')
-    "
+    :aria-label="promptTitle"
     data-testid="quiz-install-prompt"
     class="fixed right-3 bottom-24 left-3 z-30 mx-auto max-w-sm border-border bg-popover p-3.5 shadow-xl"
     :class="{ 'lg:hidden': !manualOpen }"
@@ -149,11 +174,7 @@ onBeforeUnmount(() => {
       <div class="min-w-0 flex-1 space-y-1">
         <div class="flex items-start justify-between gap-2">
           <p class="text-sm leading-snug font-semibold text-foreground">
-            {{
-              deferredPrompt
-                ? $t('quiz.installTitle')
-                : $t('quiz.installIosTitle')
-            }}
+            {{ promptTitle }}
           </p>
           <Button
             type="button"
@@ -194,6 +215,37 @@ onBeforeUnmount(() => {
               @click="dismiss"
             >
               {{ $t('quiz.installLater') }}
+            </Button>
+          </div>
+        </template>
+
+        <template v-else-if="inAppMode">
+          <p class="text-xs leading-relaxed text-muted-foreground">
+            <ExternalLink
+              class="mr-1 inline size-3.5 align-text-bottom text-primary"
+            />
+            <span>{{ $t('quiz.installInAppSteps') }}</span>
+          </p>
+          <div class="flex items-center gap-2 pt-1.5">
+            <Button
+              type="button"
+              size="sm"
+              class="min-h-9 flex-1"
+              data-testid="quiz-install-copy-link"
+              @click="copyCurrentUrl"
+            >
+              <Copy data-icon="inline-start" />
+              <span>{{ $t('quiz.importCopyLink') }}</span>
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              class="min-h-9"
+              data-testid="quiz-install-done"
+              @click="dismiss"
+            >
+              {{ $t('quiz.installDone') }}
             </Button>
           </div>
         </template>

@@ -4,6 +4,7 @@ import {
   dismissInstallPrompt,
   INSTALL_DISMISS_KEY,
   INSTALL_DISMISS_TTL_MS,
+  isInAppBrowser,
   isInstallDismissed,
   isIosSafari,
   isStandaloneDisplayMode,
@@ -123,5 +124,20 @@ describe('pwa-install helpers', () => {
       navigator: { standalone: false },
     } as unknown as Window;
     expect(isStandaloneDisplayMode(mockBrowserWindow)).toBe(false);
+  });
+
+  it('detects Zalo/Facebook/Messenger in-app WebViews and excludes them from iOS Safari', () => {
+    const zaloIosUa =
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Safari/604.1 Zalo/24.04';
+    const fbIosUa =
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/21E219 [FBAN/FBIOS;FBAV/458.0.0.0]';
+    const androidChromeUa =
+      'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36';
+
+    expect(isInAppBrowser(zaloIosUa)).toBe(true);
+    expect(isInAppBrowser(fbIosUa)).toBe(true);
+    expect(isInAppBrowser(androidChromeUa)).toBe(false);
+    expect(isIosSafari(zaloIosUa, 5)).toBe(false);
+    expect(isIosSafari(fbIosUa, 5)).toBe(false);
   });
 });

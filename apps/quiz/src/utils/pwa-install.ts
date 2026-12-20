@@ -20,11 +20,22 @@ export function isStandaloneDisplayMode(win?: Window): boolean {
   return mediaStandalone || iosStandalone;
 }
 
+// cspell:ignore Zalo FBAN FBAV Bytedance
+/** Detects embedded WebViews (Zalo, Facebook, Messenger, Instagram, TikTok) that block PWA install. */
+export function isInAppBrowser(ua?: string): boolean {
+  const userAgent = ua ?? globalThis.navigator?.userAgent ?? '';
+  return /(Zalo|FBAN|FBAV|Messenger|Instagram|Line\/|Bytedance|musical_ly)/i.test(
+    userAgent,
+  );
+}
+
 /** Matches Safari on iPhone, iPod, iPad (including iPadOS desktop-mode UA), excluding third-party iOS browsers. */
 export function isIosSafari(ua?: string, maxTouchPoints?: number): boolean {
   const nav = globalThis.navigator;
   const userAgent = ua ?? nav?.userAgent ?? '';
   const touchPoints = maxTouchPoints ?? nav?.maxTouchPoints ?? 0;
+
+  if (isInAppBrowser(userAgent)) return false;
 
   const isIosDevice =
     /(iPhone|iPod|iPad)/i.test(userAgent) ||

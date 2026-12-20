@@ -307,5 +307,20 @@
   "installReopenBtn": "Install app",
   "moreActions": "More options",
   "readAloudFailed": "Couldn't read aloud on this browser. Check sound or system TTS voices.",
-  "readAloudNoVoice": "No Vietnamese voice found on this device. Install one in system settings or try Microsoft Edge."
+  "readAloudNoVoice": "No Vietnamese voice found on this device. Install one in system settings or try Microsoft Edge.",
+  "installInAppTitle": "Open in browser to install",
+  "installInAppSteps": "In-app browsers (Zalo/Facebook) can't install offline apps. Tap ⋯ → Open in browser, or copy the link.",
+  "installLinkCopied": "Link copied. Paste it in Chrome, Edge, or Safari.",
+  "voiceGuideBtn": "Setup guide",
+  "voiceGuideTitle": "Enable Vietnamese read-aloud",
+  "voiceGuideDesc": "Follow these quick steps for your device, then reopen or refresh the page.",
+  "voiceGuideEdgeTitle": "Microsoft Edge (recommended)",
+  "voiceGuideEdgeDesc": "Built-in natural Vietnamese voices (HoaiMy / NamMinh) work right away — no setup needed.",
+  "voiceGuideWindowsTitle": "Windows (Chrome)",
+  "voiceGuideWindowsDesc": "Open Settings → Time & language → Speech → Add voices → Vietnamese, then restart Chrome.",
+  "voiceGuideAndroidTitle": "Android (Chrome)",
+  "voiceGuideAndroidDesc": "Open Settings → System (or General management) → Text-to-speech → Google → Install voice data → Vietnamese.",
+  "voiceGuideIosTitle": "iPhone / iPad (Safari)",
+  "voiceGuideIosDesc": "Open Settings → Accessibility → Spoken Content → Voices → Vietnamese (Linh).",
+  "voiceGuideCopyLink": "Copy link"
 }
