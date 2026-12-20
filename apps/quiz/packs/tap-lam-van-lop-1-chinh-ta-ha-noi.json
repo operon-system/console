@@ -8,7 +8,7 @@
   "published": true,
   "questions": [
     {
-      "question": "Chọn từ viết ĐÚNG chính tả:",
+      "question": "Từ nào viết ĐÚNG chính tả chỉ người dạy học (gi / d / r)?",
       "questionType": "single",
       "options": [
         "kô giáo",
@@ -24,7 +24,7 @@
       "durationSeconds": 45
     },
     {
-      "question": "Chọn từ viết ĐÚNG để chỉ màu sắc:",
+      "question": "Từ nào viết ĐÚNG chính tả chỉ màu sắc (s / x)?",
       "questionType": "single",
       "options": [
         "xanh biết",
@@ -40,7 +40,7 @@
       "durationSeconds": 45
     },
     {
-      "question": "Chọn từ viết ĐÚNG chính tả:",
+      "question": "Từ nào viết ĐÚNG chính tả hoạt động trong lớp (ng / ngh)?",
       "questionType": "single",
       "options": [
         "nghe dảng",
@@ -56,7 +56,7 @@
       "durationSeconds": 45
     },
     {
-      "question": "Chọn từ viết ĐÚNG chính tả (dấu hỏi / ngã):",
+      "question": "Từ nào viết ĐÚNG chính tả (dấu hỏi / ngã) chỉ đồ dùng học tập?",
       "questionType": "single",
       "options": [
         "vở viết",
@@ -72,7 +72,7 @@
       "durationSeconds": 45
     },
     {
-      "question": "Chọn từ viết ĐÚNG chính tả:",
+      "question": "Từ nào viết ĐÚNG chính tả đồ chơi thả trên bầu trời (d / r / gi)?",
       "questionType": "single",
       "options": [
         "cánh dìu",
@@ -88,7 +88,7 @@
       "durationSeconds": 45
     },
     {
-      "question": "Từ nào viết ĐÚNG chính tả về Hà Nội?",
+      "question": "Từ nào viết ĐÚNG chính tả tên hồ nổi tiếng ở Hà Nội?",
       "questionType": "single",
       "options": [
         "Hồ Ghươm",
@@ -99,12 +99,12 @@
       "correctIndices": [
         3
       ],
-      "explanation": "Tên riêng Hồ Gươm viết hoa hai chữ cái đầu và vần ươm.",
+      "explanation": "Tên riêng Hồ Gươm viết với vần ươm.",
       "points": 1,
       "durationSeconds": 45
     },
     {
-      "question": "Từ nào viết ĐÚNG chính tả?",
+      "question": "Từ nào viết ĐÚNG chính tả tả không khí vui tươi (r / d / gi)?",
       "questionType": "single",
       "options": [
         "giộn giàng",
@@ -120,7 +120,7 @@
       "durationSeconds": 45
     },
     {
-      "question": "Từ nào viết ĐÚNG chính tả?",
+      "question": "Từ nào viết ĐÚNG chính tả tên loài chim nhỏ (s / x)?",
       "questionType": "single",
       "options": [
         "chim xẻ",
@@ -136,7 +136,7 @@
       "durationSeconds": 45
     },
     {
-      "question": "Từ nào viết ĐÚNG chính tả?",
+      "question": "Từ nào viết ĐÚNG chính tả khi nói về đồ dùng học tập (s / x)?",
       "questionType": "single",
       "options": [
         "quyển xách",
@@ -169,7 +169,7 @@
       "durationSeconds": 60
     },
     {
-      "question": "Chọn từ viết ĐÚNG chính tả:",
+      "question": "Từ nào viết ĐÚNG chính tả tên một mùa trong năm (s / x)?",
       "questionType": "single",
       "options": [
         "mùa sâm",
@@ -185,7 +185,7 @@
       "durationSeconds": 45
     },
     {
-      "question": "Chọn từ viết ĐÚNG chính tả:",
+      "question": "Từ nào viết ĐÚNG chính tả tên một loại quả (c / k / qu)?",
       "questionType": "single",
       "options": [
         "quả na",
@@ -201,7 +201,7 @@
       "durationSeconds": 45
     },
     {
-      "question": "Chọn từ viết ĐÚNG chính tả:",
+      "question": "Từ nào viết ĐÚNG chính tả tả giọng nói (d / r / gi)?",
       "questionType": "single",
       "options": [
         "dịu giàng",
@@ -234,7 +234,7 @@
       "durationSeconds": 60
     },
     {
-      "question": "Chọn từ viết ĐÚNG chính tả:",
+      "question": "Từ nào viết ĐÚNG chính tả chỉ đức tính tốt (ch / tr)?",
       "questionType": "single",
       "options": [
         "chăm chĩ",
@@ -250,7 +250,7 @@
       "durationSeconds": 45
     },
     {
-      "question": "Từ nào viết ĐÚNG chính tả?",
+      "question": "Từ nào viết ĐÚNG chính tả về âm thanh ở trường (tr / ch)?",
       "questionType": "single",
       "options": [
         "chống trường",
@@ -266,7 +266,7 @@
       "durationSeconds": 45
     },
     {
-      "question": "Từ nào viết ĐÚNG chính tả?",
+      "question": "Từ nào viết ĐÚNG chính tả chỉ lời nói (l / n)?",
       "questionType": "single",
       "options": [
         "lói năng",
@@ -282,7 +282,7 @@
       "durationSeconds": 45
     },
     {
-      "question": "Từ nào viết ĐÚNG chính tả?",
+      "question": "Từ nào viết ĐÚNG chính tả tên con vật (ng / ngh)?",
       "questionType": "single",
       "options": [
         "con nghé",
@@ -298,7 +298,7 @@
       "durationSeconds": 45
     },
     {
-      "question": "Từ nào viết ĐÚNG chính tả?",
+      "question": "Từ nào viết ĐÚNG chính tả khi vào lớp (s / x)?",
       "questionType": "single",
       "options": [
         "sếp hàng",
@@ -314,7 +314,7 @@
       "durationSeconds": 45
     },
     {
-      "question": "Từ nào viết ĐÚNG chính tả?",
+      "question": "Từ nào viết ĐÚNG chính tả giữ vệ sinh cá nhân (dấu hỏi / ngã)?",
       "questionType": "single",
       "options": [
         "dửa tay",
@@ -330,7 +330,7 @@
       "durationSeconds": 45
     },
     {
-      "question": "Chọn từ viết ĐÚNG chính tả:",
+      "question": "Từ nào viết ĐÚNG chính tả hoạt động học tập (l / n)?",
       "questionType": "single",
       "options": [
         "nàm bày",
@@ -346,7 +346,7 @@
       "durationSeconds": 45
     },
     {
-      "question": "Từ nào viết ĐÚNG chính tả?",
+      "question": "Từ nào viết ĐÚNG chính tả về tác phẩm hội họa (tr / ch)?",
       "questionType": "single",
       "options": [
         "bức trăn",
@@ -379,7 +379,7 @@
       "durationSeconds": 60
     },
     {
-      "question": "Từ nào viết ĐÚNG chính tả (phân biệt l / n)?",
+      "question": "Từ nào viết ĐÚNG chính tả chỉ phòng học (l / n)?",
       "questionType": "single",
       "options": [
         "lớp học",
@@ -395,7 +395,7 @@
       "durationSeconds": 45
     },
     {
-      "question": "Chọn từ viết ĐÚNG chính tả:",
+      "question": "Từ nào viết ĐÚNG chính tả trên bầu trời đêm (s / x)?",
       "questionType": "single",
       "options": [
         "ngôi xao",
@@ -411,7 +411,7 @@
       "durationSeconds": 45
     },
     {
-      "question": "Chọn từ viết ĐÚNG chính tả (dấu hỏi / ngã):",
+      "question": "Từ nào viết ĐÚNG chính tả (dấu hỏi / ngã): \"sạch ...\"?",
       "questionType": "single",
       "options": [
         "xạch sẽ",
@@ -427,7 +427,7 @@
       "durationSeconds": 45
     },
     {
-      "question": "Từ nào viết ĐÚNG chính tả (phân biệt l / n)?",
+      "question": "Từ nào viết ĐÚNG chính tả về thời tiết (l / n)?",
       "questionType": "single",
       "options": [
         "nắng sớm",
@@ -443,7 +443,7 @@
       "durationSeconds": 45
     },
     {
-      "question": "Chọn từ viết ĐÚNG chính tả:",
+      "question": "Từ nào viết ĐÚNG chính tả về việc bảo vệ đồ dùng (gi / d / r)?",
       "questionType": "single",
       "options": [
         "rữ rìn",
@@ -459,7 +459,7 @@
       "durationSeconds": 45
     },
     {
-      "question": "Từ nào viết ĐÚNG chính tả?",
+      "question": "Từ nào viết ĐÚNG chính tả (quy tắc c / k)?",
       "questionType": "single",
       "options": [
         "kể chuyện",
@@ -475,7 +475,7 @@
       "durationSeconds": 45
     },
     {
-      "question": "Từ nào viết ĐÚNG chính tả khi nói về đồ vật?",
+      "question": "Từ nào viết ĐÚNG chính tả khi nói về chỗ ngồi (g / gh)?",
       "questionType": "single",
       "options": [
         "kái ghế",
