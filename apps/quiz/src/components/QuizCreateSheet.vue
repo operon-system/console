@@ -1,7 +1,9 @@
 <script lang="ts" setup>
+import type { QuizDetailRecord } from '@operon/quiz-core';
+
 import type { DraftQuestion } from '../draft-question';
 
-import { nextTick, reactive, ref } from 'vue';
+import { computed, nextTick, reactive, ref, watch } from 'vue';
 
 import {
   Alert,
@@ -42,11 +44,18 @@ import { buildDraftQuestions } from '../draft-question';
 import { $t } from '../locales';
 import { useQuizStore } from '../stores/quiz';
 
+const props = defineProps<{
+  editingQuiz?: null | QuizDetailRecord;
+}>();
+
 const emit = defineEmits<{
   created: [title: string, id: string];
+  updated: [title: string, id: string];
 }>();
 
 const open = defineModel<boolean>('open', { default: false });
+
+const isEditing = computed(() => Boolean(props.editingQuiz));
 
 interface DraftQuestionRow {
   draft: DraftQuestion;
@@ -84,6 +93,52 @@ const meta = reactive({
 
 const questions = ref<DraftQuestionRow[]>([createDraftRow()]);
 
+function resetForm() {
+  meta.title = '';
+  meta.category = 'general';
+  meta.description = '';
+  meta.difficulty = 'medium';
+  questions.value = [createDraftRow()];
+  errMsg.value = null;
+}
+
+watch(
+  [open, () => props.editingQuiz],
+  ([isOpen, quiz]) => {
+    if (!isOpen) return;
+    errMsg.value = null;
+    if (!quiz) {
+      resetForm();
+      return;
+    }
+    meta.title = quiz.title;
+    meta.category = quiz.category || 'general';
+    meta.description = quiz.description ?? '';
+    meta.difficulty = quiz.difficulty || 'medium';
+    questions.value = quiz.questions.map((q) => {
+      const opts: [string, string, string, string] = [
+        q.options[0] ?? '',
+        q.options[1] ?? '',
+        q.options[2] ?? '',
+        q.options[3] ?? '',
+      ];
+      const key = nextQuestionKey;
+      nextQuestionKey += 1;
+      return {
+        draft: {
+          correctIndex: String(q.correctIndices[0] ?? 0),
+          explanation: q.explanation ?? '',
+          mediaContent: q.mediaType === 'code' ? q.mediaContent : '',
+          options: opts,
+          question: q.question,
+        },
+        key,
+      };
+    });
+  },
+  { immediate: true },
+);
+
 async function addQuestion() {
   const row = createDraftRow();
   questions.value.push(row);
@@ -120,19 +175,25 @@ async function handleSave() {
   saving.value = true;
   errMsg.value = null;
   try {
-    const created = await store.createQuiz({
+    const payload = {
       category: meta.category.trim() || 'general',
       description: meta.description.trim(),
       difficulty: meta.difficulty,
       questions: validQuestions,
-      source: 'manual',
+      source: props.editingQuiz?.source || 'manual',
       title: meta.title.trim(),
-    });
+    };
+    if (props.editingQuiz) {
+      const updated = await store.updateQuiz(props.editingQuiz.id, payload);
+      emit('updated', updated.title, updated.id);
+      resetForm();
+      open.value = false;
+      return;
+    }
+    const created = await store.createQuiz(payload);
     if (created) {
       emit('created', created.title, created.id);
-      meta.title = '';
-      meta.description = '';
-      questions.value = [createDraftRow()];
+      resetForm();
       open.value = false;
     }
   } catch (error) {
@@ -149,7 +210,9 @@ async function handleSave() {
       <SheetHeader
         class="shrink-0 border-b border-border/70 pt-5 pr-12 pb-4 pl-5 sm:pl-6"
       >
-        <SheetTitle>{{ $t('quiz.createTitle') }}</SheetTitle>
+        <SheetTitle>
+          {{ isEditing ? $t('quiz.editQuizTitle') : $t('quiz.createTitle') }}
+        </SheetTitle>
         <SheetDescription>{{ $t('quiz.createDesc') }}</SheetDescription>
       </SheetHeader>
 

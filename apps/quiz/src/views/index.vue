@@ -1,9 +1,13 @@
 <script lang="ts" setup>
-import { inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import type { QuizDetailRecord } from '@operon/quiz-core';
+
+import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { Page } from '@operon/common-ui';
 import { useKernel } from '@operon/kernel';
+import { loadLocaleMessages } from '@operon/locales';
+import { preferences, updatePreferences } from '@operon/preferences';
 
 import {
   Button,
@@ -18,7 +22,9 @@ import {
   BookOpenCheck,
   CloudDownload,
   HelpCircle,
+  Moon,
   Plus,
+  Sun,
   Upload,
 } from '@lucide/vue';
 
@@ -60,8 +66,39 @@ const activeTab = ref<'hub' | 'library'>(
 );
 const importOpen = ref(false);
 const createOpen = ref(false);
+const editingQuiz = ref<null | QuizDetailRecord>(null);
 const guideOpen = ref(false);
+const isDark = computed(() => preferences.theme.mode === 'dark');
+const currentLangLabel = computed(() =>
+  preferences.app.locale === 'vi-VN' ? 'VI' : 'EN',
+);
 let mounted = true;
+
+function toggleTheme() {
+  const next = isDark.value ? 'light' : 'dark';
+  updatePreferences({ theme: { mode: next } });
+  document.documentElement.classList.toggle('dark', next === 'dark');
+}
+
+async function toggleLocale() {
+  const next = preferences.app.locale === 'vi-VN' ? 'en-US' : 'vi-VN';
+  updatePreferences({ app: { locale: next } });
+  await loadLocaleMessages(next);
+}
+
+function openCreate() {
+  editingQuiz.value = null;
+  createOpen.value = true;
+}
+
+function openEdit(quiz: QuizDetailRecord) {
+  editingQuiz.value = quiz;
+  createOpen.value = true;
+}
+
+watch(createOpen, (isOpen) => {
+  if (!isOpen) editingQuiz.value = null;
+});
 
 watch(
   () => route.name,
@@ -144,6 +181,31 @@ function notify(
 
       <template #header-right>
         <Button
+          v-if="isStandalone"
+          variant="ghost"
+          size="sm"
+          class="h-9 shrink-0 px-2 font-mono text-xs"
+          :aria-label="$t('quiz.toggleLangLabel')"
+          :title="$t('quiz.toggleLangLabel')"
+          data-testid="quiz-lang-toggle"
+          @click="toggleLocale"
+        >
+          {{ currentLangLabel }}
+        </Button>
+        <Button
+          v-if="isStandalone"
+          variant="ghost"
+          size="icon"
+          class="size-9 shrink-0"
+          :aria-label="$t('quiz.toggleThemeLabel')"
+          :title="$t('quiz.toggleThemeLabel')"
+          data-testid="quiz-theme-toggle"
+          @click="toggleTheme"
+        >
+          <Sun v-if="isDark" class="size-4" />
+          <Moon v-else class="size-4" />
+        </Button>
+        <Button
           variant="outline"
           size="sm"
           class="size-9 shrink-0 px-0 sm:h-9 sm:w-auto sm:px-3"
@@ -159,7 +221,7 @@ function notify(
           class="size-9 shrink-0 px-0 sm:h-9 sm:w-auto sm:px-3"
           :aria-label="$t('quiz.newQuiz')"
           :title="$t('quiz.newQuiz')"
-          @click="createOpen = true"
+          @click="openCreate"
         >
           <Plus />
           <span class="hidden sm:inline">{{ $t('quiz.newQuiz') }}</span>
@@ -172,7 +234,8 @@ function notify(
       >
         <QuizLibraryPanel
           @browse-hub="activeTab = 'hub'"
-          @create="createOpen = true"
+          @create="openCreate"
+          @edit="openEdit"
           @import="importOpen = true"
           @notify="notify"
         />
@@ -206,10 +269,24 @@ function notify(
       />
       <QuizCreateSheet
         v-model:open="createOpen"
+        :editing-quiz="editingQuiz"
         @created="
           (title, id) => {
             activeTab = 'library';
             notify('success', $t('quiz.quizCreated'), {
+              action: {
+                label: $t('quiz.startNow'),
+                onClick: () => startQuiz(id),
+              },
+              description: title,
+              duration: 6000,
+            });
+          }
+        "
+        @updated="
+          (title, id) => {
+            activeTab = 'library';
+            notify('success', $t('quiz.quizUpdated'), {
               action: {
                 label: $t('quiz.startNow'),
                 onClick: () => startQuiz(id),

@@ -220,6 +220,92 @@ export function clearPlaySession(storageKey: string): void {
   }
 }
 
+export interface InProgressSessionSummary {
+  count?: number;
+  currentIndex: number;
+  mode: 'review_mistakes' | 'solo';
+  savedAt: number;
+  shuffle: boolean;
+  storageKey: string;
+  total: number;
+}
+
+/** Finds the freshest valid in-progress session saved in localStorage for a quiz. */
+export function findInProgressSession(
+  quizId: string,
+  nowMs = Date.now(),
+): InProgressSessionSummary | null {
+  const storage = globalThis.localStorage;
+  if (!storage) return null;
+  const prefix = `${PLAY_SESSION_STORAGE_PREFIX}${quizId}:`;
+  let freshest: InProgressSessionSummary | null = null;
+  try {
+    for (let i = 0; i < storage.length; i += 1) {
+      const key = storage.key(i);
+      if (!key || !key.startsWith(prefix)) continue;
+      const raw = storage.getItem(key);
+      if (!raw) continue;
+      const parsed = JSON.parse(raw) as Partial<PersistedPlaySession>;
+      if (
+        typeof parsed.savedAt !== 'number' ||
+        nowMs - parsed.savedAt > PLAY_SESSION_TTL_MS ||
+        !Array.isArray(parsed.items) ||
+        parsed.items.length === 0
+      ) {
+        continue;
+      }
+      const parts = key.slice(prefix.length).split(':');
+      const mode: 'review_mistakes' | 'solo' =
+        parts[0] === 'review_mistakes' ? 'review_mistakes' : 'solo';
+      const countPart = parts[1];
+      const count =
+        countPart && countPart !== 'all'
+          ? Number.parseInt(countPart, 10)
+          : undefined;
+      const shuffle = parts[2] === '1';
+      const candidate: InProgressSessionSummary = {
+        count: Number.isInteger(count) && (count ?? 0) > 0 ? count : undefined,
+        currentIndex:
+          typeof parsed.currentIndex === 'number' &&
+          Number.isInteger(parsed.currentIndex)
+            ? Math.min(
+                Math.max(0, parsed.currentIndex),
+                parsed.items.length - 1,
+              )
+            : 0,
+        mode,
+        savedAt: parsed.savedAt,
+        shuffle,
+        storageKey: key,
+        total: parsed.items.length,
+      };
+      if (!freshest || candidate.savedAt > freshest.savedAt) {
+        freshest = candidate;
+      }
+    }
+  } catch {
+    return null;
+  }
+  return freshest;
+}
+
+/** Removes all saved in-progress sessions for a quiz. */
+export function clearQuizSessions(quizId: string): void {
+  const storage = globalThis.localStorage;
+  if (!storage) return;
+  const prefix = `${PLAY_SESSION_STORAGE_PREFIX}${quizId}:`;
+  try {
+    const keysToRemove: string[] = [];
+    for (let i = 0; i < storage.length; i += 1) {
+      const key = storage.key(i);
+      if (key?.startsWith(prefix)) keysToRemove.push(key);
+    }
+    for (const key of keysToRemove) storage.removeItem(key);
+  } catch {
+    // Ignore storage failures.
+  }
+}
+
 /** Restores an in-progress session when valid and fresh; clears stale/corrupt entries. */
 export function loadPlaySession(
   storageKey: string,

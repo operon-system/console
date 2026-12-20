@@ -304,7 +304,7 @@ export function createHubGridOptions(ctx: {
         resizable: false,
         slots: { default: 'actions' },
         title: $t('quiz.hubColAction'),
-        width: 140,
+        width: 168,
       },
     ],
     data: ctx.data,

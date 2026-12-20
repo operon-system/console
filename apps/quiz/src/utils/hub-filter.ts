@@ -1,4 +1,4 @@
-/* cspell:ignore phuong thuc duong gdpt hinh khoi giac suat viet */
+/* cspell:ignore phuong thuc duong gdpt hinh khoi giac suat viet chinh doc hieu tap lam van */
 import type { HubPackSummary } from '../quiz-repo';
 
 export const KNOWN_CATEGORY_I18N_KEYS: Record<string, string> = {
@@ -13,9 +13,11 @@ export const KNOWN_CATEGORY_I18N_KEYS: Record<string, string> = {
 export const KNOWN_TAG_I18N_KEYS: Record<string, string> = {
   'bat-phuong-trinh': 'quiz.hubTagBatPhuongTrinh',
   'can-thuc': 'quiz.hubTagCanThuc',
+  'chinh-ta': 'quiz.hubTagChinhTa',
   'da-thuc': 'quiz.hubTagDaThuc',
   'dai-so': 'quiz.hubTagDaiSo',
   'de-kiem-tra': 'quiz.hubTagDeKiemTra',
+  'doc-hieu': 'quiz.hubTagDocHieu',
   'duong-tron': 'quiz.hubTagDuongTron',
   'gdpt-2018': 'quiz.hubTagGdpt2018',
   'ha-noi': 'quiz.hubTagHaNoi',
@@ -24,12 +26,15 @@ export const KNOWN_TAG_I18N_KEYS: Record<string, string> = {
   'hinh-hoc': 'quiz.hubTagHinhHoc',
   'hinh-khoi': 'quiz.hubTagHinhKhoi',
   java: 'quiz.hubTagJava',
+  'lop-1': 'quiz.hubTagLop1',
   'on-thi-vao-10': 'quiz.hubTagOnThiVao10',
   'so-huu-ti': 'quiz.hubTagSoHuuTi',
   'so-thuc': 'quiz.hubTagSoThuc',
   'tam-giac': 'quiz.hubTagTamGiac',
+  'tap-lam-van': 'quiz.hubTagTapLamVan',
   'thong-ke-xac-suat': 'quiz.hubTagThongKeXacSuat',
   'ti-le-thuc': 'quiz.hubTagTiLeThuc',
+  'tieng-viet-lop-1': 'quiz.hubTagTiengVietLop1',
   'toan-lop-1': 'quiz.hubTagToanLop1',
   'toan-lop-7': 'quiz.hubTagToanLop7',
   'toan-lop-9': 'quiz.hubTagToanLop9',

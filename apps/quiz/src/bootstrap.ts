@@ -1,4 +1,4 @@
-import { createApp, Fragment, h } from 'vue';
+import { computed, createApp, defineComponent, Fragment, h } from 'vue';
 import { createRouter, createWebHistory, RouterView } from 'vue-router';
 
 import { setupOperonVxeTable } from '@operon/common-ui';
@@ -41,7 +41,9 @@ function dispatchToast(
   }
 }
 
-export async function bootstrap(namespace = 'operon-quiz-dev') {
+export async function bootstrap(
+  namespace = import.meta.env.PROD ? 'operon-quiz' : 'operon-quiz-dev',
+) {
   await initPreferences({
     namespace,
   });
@@ -51,40 +53,48 @@ export async function bootstrap(namespace = 'operon-quiz-dev') {
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(max-width: 767px)').matches;
 
-  const app = createApp({
-    render: () =>
-      h(Fragment, null, [
-        h(RouterView),
-        h(Toaster, {
-          closeButton: true,
-          offset: isNarrow ? 12 : 52,
-          position: isNarrow ? 'top-center' : 'bottom-center',
-          style: {
-            '--normal-bg': 'hsl(var(--popover))',
-            '--normal-border': 'hsl(var(--border))',
-            '--normal-text': 'hsl(var(--popover-foreground))',
-          },
-          theme: preferences.theme.mode === 'dark' ? 'dark' : 'light',
-          toastOptions: {
-            actionButtonStyle: {
-              background: 'hsl(var(--primary))',
-              borderRadius: '0.375rem',
-              color: 'hsl(var(--primary-foreground))',
-              fontSize: '0.75rem',
-              fontWeight: '600',
-              height: '2rem',
-              padding: '0 0.75rem',
-            },
+  const RootShell = defineComponent({
+    name: 'QuizStandaloneRoot',
+    setup() {
+      const toastTheme = computed<'dark' | 'light'>(() =>
+        preferences.theme.mode === 'dark' ? 'dark' : 'light',
+      );
+      return () =>
+        h(Fragment, null, [
+          h(RouterView),
+          h(Toaster, {
+            closeButton: true,
+            offset: isNarrow ? 12 : 52,
+            position: isNarrow ? 'top-center' : 'bottom-center',
             style: {
-              background: 'hsl(var(--popover))',
-              border: '1px solid hsl(var(--border))',
-              boxShadow: '0 12px 32px rgba(0, 0, 0, 0.35)',
-              color: 'hsl(var(--popover-foreground))',
+              '--normal-bg': 'hsl(var(--popover))',
+              '--normal-border': 'hsl(var(--border))',
+              '--normal-text': 'hsl(var(--popover-foreground))',
             },
-          },
-        }),
-      ]),
+            theme: toastTheme.value,
+            toastOptions: {
+              actionButtonStyle: {
+                background: 'hsl(var(--primary))',
+                borderRadius: '0.375rem',
+                color: 'hsl(var(--primary-foreground))',
+                fontSize: '0.75rem',
+                fontWeight: '600',
+                height: '2rem',
+                padding: '0 0.75rem',
+              },
+              style: {
+                background: 'hsl(var(--popover))',
+                border: '1px solid hsl(var(--border))',
+                boxShadow: '0 12px 32px rgba(0, 0, 0, 0.35)',
+                color: 'hsl(var(--popover-foreground))',
+              },
+            },
+          }),
+        ]);
+    },
   });
+
+  const app = createApp(RootShell);
   setupOperonVxeTable(app, {
     dark: preferences.theme.mode === 'dark',
     locale: preferences.app.locale === 'vi-VN' ? 'vi-VN' : 'en-US',

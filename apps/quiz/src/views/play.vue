@@ -21,8 +21,15 @@ import {
   CardTitle,
   CodeBlock,
   CodeBlockContent,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
   Progress,
   Skeleton,
+  toast,
 } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
@@ -94,17 +101,59 @@ const soundEnabled = ref(isSoundEnabled());
 const loadError = ref<null | string>(null);
 const submitError = ref<null | string>(null);
 const nowTick = ref(Date.now());
+const countdownMinutes = ref(0);
+let timeUpNotified = false;
 let timerInterval: null | ReturnType<typeof setInterval> = null;
 
-const elapsedDisplay = computed(() =>
-  formatElapsedTimer(nowTick.value - runStartedAt.value),
+const COUNTDOWN_PRESETS = [0, 5, 10, 15, 30, 45] as const;
+
+const elapsedMs = computed(() =>
+  Math.max(0, nowTick.value - runStartedAt.value),
 );
+const remainingMs = computed(() =>
+  countdownMinutes.value > 0
+    ? Math.max(0, countdownMinutes.value * 60_000 - elapsedMs.value)
+    : 0,
+);
+const isTimeLow = computed(
+  () =>
+    countdownMinutes.value > 0 &&
+    remainingMs.value > 0 &&
+    remainingMs.value <= 60_000,
+);
+const isTimeUp = computed(
+  () => countdownMinutes.value > 0 && remainingMs.value === 0,
+);
+const timerDisplay = computed(() =>
+  countdownMinutes.value > 0
+    ? formatElapsedTimer(remainingMs.value)
+    : formatElapsedTimer(elapsedMs.value),
+);
+
+function setTimerMode(minutes: number) {
+  countdownMinutes.value = minutes;
+  timeUpNotified = false;
+  if (minutes > 0) {
+    runStartedAt.value = Date.now();
+    nowTick.value = Date.now();
+  }
+}
 
 function startTimer() {
   if (timerInterval !== null) clearInterval(timerInterval);
   nowTick.value = Date.now();
   timerInterval = setInterval(() => {
     nowTick.value = Date.now();
+    if (
+      countdownMinutes.value > 0 &&
+      !timeUpNotified &&
+      nowTick.value - runStartedAt.value >= countdownMinutes.value * 60_000
+    ) {
+      timeUpNotified = true;
+      toast.warning($t('quiz.timerUpTitle'), {
+        description: $t('quiz.timerUpDesc'),
+      });
+    }
   }, 1000);
 }
 
@@ -163,6 +212,27 @@ const progressPct = computed(() => {
     ((currentIndex.value + 1) / sessionItems.value.length) * 100,
   );
 });
+const liveScore = computed(() => {
+  let correct = 0;
+  let wrong = 0;
+  for (const item of sessionItems.value) {
+    if (!checkedMap.value[item.question.id]) continue;
+    const selected = selectedMap.value[item.question.id] ?? [];
+    if (isDisplayedAnswerCorrect(item, selected)) {
+      correct += 1;
+    } else {
+      wrong += 1;
+    }
+  }
+  return { correct, wrong };
+});
+
+function goPrevious() {
+  if (currentIndex.value <= 0) return;
+  currentIndex.value -= 1;
+  persistSession();
+  scrollPageToTop();
+}
 
 function onToggleSound() {
   soundEnabled.value = toggleSound();
@@ -303,6 +373,16 @@ function handleKeydown(event: KeyboardEvent) {
     selectOption(letterIdx);
     return;
   }
+  if (event.key === 'ArrowLeft') {
+    if (currentIndex.value > 0) goPrevious();
+    return;
+  }
+  if (event.key === 'ArrowRight') {
+    if (isChecked.value && !submitting.value) {
+      void advanceOrFinish();
+    }
+    return;
+  }
   if (event.key === 'Enter') {
     if (target && ['A', 'BUTTON'].includes(target.tagName)) {
       return;
@@ -382,16 +462,46 @@ onBeforeUnmount(() => {
     </template>
 
     <template #header-right>
-      <Badge
-        v-if="!loading && sessionItems.length > 0"
-        variant="outline"
-        class="shrink-0 gap-1.5 font-mono text-xs tabular-nums"
-        data-testid="quiz-play-timer"
-        :aria-label="$t('quiz.timeSpentLabel')"
-      >
-        <Clock class="size-3.5 text-muted-foreground" />
-        <span>{{ elapsedDisplay }}</span>
-      </Badge>
+      <DropdownMenu v-if="!loading && sessionItems.length > 0">
+        <DropdownMenuTrigger as-child>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            class="h-8 shrink-0 gap-1.5 font-mono text-xs tabular-nums"
+            :class="
+              (isTimeLow || isTimeUp) &&
+              'border-destructive/60 text-destructive'
+            "
+            data-testid="quiz-play-timer"
+            :aria-label="$t('quiz.timerModeLabel')"
+          >
+            <Clock class="size-3.5" />
+            <span>{{ timerDisplay }}</span>
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" class="w-44">
+          <DropdownMenuLabel class="text-xs">
+            {{ $t('quiz.timerModeLabel') }}
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            v-for="mins in COUNTDOWN_PRESETS"
+            :key="mins"
+            class="justify-between text-xs"
+            @select="setTimerMode(mins)"
+          >
+            <span>
+              {{
+                mins === 0
+                  ? $t('quiz.timerStopwatch')
+                  : $t('quiz.timerMinutes', { minutes: mins })
+              }}
+            </span>
+            <Check v-if="countdownMinutes === mins" class="size-3.5" />
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
       <Button
         type="button"
         variant="ghost"
@@ -530,7 +640,7 @@ onBeforeUnmount(() => {
             </div>
             <Progress :model-value="progressPct" />
             <CardTitle
-              class="pt-1.5 text-base leading-relaxed sm:pt-2 sm:text-xl sm:leading-snug"
+              class="pt-1.5 text-base leading-relaxed break-words [overflow-wrap:anywhere] sm:pt-2 sm:text-xl sm:leading-snug"
             >
               {{ currentQuestion.question }}
             </CardTitle>
@@ -546,7 +656,7 @@ onBeforeUnmount(() => {
               "
               size="sm"
             >
-              <CodeBlockContent class="text-xs sm:text-sm">
+              <CodeBlockContent wrap class="text-xs sm:text-sm">
                 {{ currentQuestion.mediaContent }}
               </CodeBlockContent>
             </CodeBlock>
@@ -561,7 +671,7 @@ onBeforeUnmount(() => {
               class="mx-auto max-h-48 w-auto rounded-xl border border-border bg-slate-50 object-contain p-2 dark:bg-slate-200/95 sm:max-h-64"
             />
 
-            <div class="flex items-center gap-2">
+            <div class="flex items-center justify-between gap-2">
               <Badge
                 :variant="isMultiSelect ? 'secondary' : 'outline'"
                 class="gap-1.5 text-xs font-medium"
@@ -570,6 +680,22 @@ onBeforeUnmount(() => {
                 <CircleDot v-else class="size-3.5" />
                 <span>{{ selectionHint }}</span>
               </Badge>
+              <div
+                v-if="liveScore.correct > 0 || liveScore.wrong > 0"
+                class="flex items-center gap-1.5 text-xs font-medium tabular-nums"
+                data-testid="quiz-live-score"
+              >
+                <span
+                  class="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400"
+                >
+                  <CheckCircle2 class="size-3.5" />
+                  {{ liveScore.correct }}
+                </span>
+                <span class="inline-flex items-center gap-1 text-destructive">
+                  <XCircle class="size-3.5" />
+                  {{ liveScore.wrong }}
+                </span>
+              </div>
             </div>
 
             <div
@@ -654,9 +780,10 @@ onBeforeUnmount(() => {
                 >
                   {{ optionLetter(optIdx) }}
                 </Badge>
-                <span class="flex-1 text-base leading-snug sm:text-lg">{{
-                  option
-                }}</span>
+                <span
+                  class="min-w-0 flex-1 text-base leading-snug break-words [overflow-wrap:anywhere] sm:text-lg"
+                  >{{ option }}</span
+                >
               </Button>
             </div>
 
@@ -694,12 +821,31 @@ onBeforeUnmount(() => {
       </Transition>
 
       <CardFooter
-        class="sticky bottom-0 z-10 flex justify-end gap-2 rounded-b-xl border-t border-border/60 bg-card/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:px-6 [.border-t]:pt-3"
+        class="sticky bottom-0 z-10 flex items-center justify-between gap-2 rounded-b-xl border-t border-border/60 bg-card/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:px-6 [.border-t]:pt-3"
       >
+        <div class="flex items-center gap-2">
+          <Button
+            v-if="currentIndex > 0"
+            type="button"
+            variant="outline"
+            class="h-12 shrink-0 touch-manipulation px-3.5 sm:px-4"
+            @click="goPrevious"
+          >
+            <ArrowLeft data-icon="inline-start" />
+            <span class="hidden sm:inline">{{ $t('quiz.prevQuestion') }}</span>
+          </Button>
+          <span
+            class="hidden text-xs text-muted-foreground lg:inline"
+            data-testid="quiz-shortcut-hint"
+          >
+            {{ $t('quiz.shortcutHint') }}
+          </span>
+        </div>
+
         <Button
           v-if="!isChecked"
           type="button"
-          class="h-12 w-full text-base font-semibold touch-manipulation transition-transform active:scale-[0.98] sm:w-auto sm:min-w-44"
+          class="h-12 flex-1 text-base font-semibold touch-manipulation transition-transform active:scale-[0.98] sm:w-auto sm:min-w-44 sm:flex-none"
           :disabled="currentSelected.length === 0"
           @click="checkCurrent"
         >
@@ -708,7 +854,7 @@ onBeforeUnmount(() => {
         <Button
           v-else
           type="button"
-          class="h-12 w-full text-base font-semibold touch-manipulation transition-transform active:scale-[0.98] sm:w-auto sm:min-w-44"
+          class="h-12 flex-1 text-base font-semibold touch-manipulation transition-transform active:scale-[0.98] sm:w-auto sm:min-w-44 sm:flex-none"
           :disabled="submitting"
           @click="advanceOrFinish"
         >

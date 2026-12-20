@@ -18,6 +18,7 @@ import { defineStore } from 'pinia';
 import {
   createQuiz as createQuizInDb,
   deleteQuiz as deleteQuizInDb,
+  getLatestAttemptResult,
   getQuiz,
   importQuiz as importQuizInDb,
   installPack as installPackInDb,
@@ -26,6 +27,7 @@ import {
   listMistakes,
   listQuizzes,
   submitAttempt as submitAttemptInDb,
+  updateQuiz as updateQuizInDb,
 } from '../quiz-repo';
 
 export const useQuizStore = defineStore('quiz:store', () => {
@@ -82,6 +84,15 @@ export const useQuizStore = defineStore('quiz:store', () => {
     return created;
   }
 
+  async function updateQuiz(id: string, payload: CreateQuizRequest) {
+    const updated = await updateQuizInDb(id, payload);
+    if (activeQuiz.value?.id === id) {
+      activeQuiz.value = updated;
+    }
+    await fetchQuizzes();
+    return updated;
+  }
+
   async function importQuiz(payload: ImportQuizRequest) {
     const created = await importQuizInDb(payload);
     await fetchQuizzes();
@@ -133,6 +144,14 @@ export const useQuizStore = defineStore('quiz:store', () => {
     return mistakes.value;
   }
 
+  async function loadLatestResult(quizId: string) {
+    const latest = await getLatestAttemptResult(quizId);
+    if (latest) {
+      lastResult.value = latest;
+    }
+    return latest;
+  }
+
   return {
     activeQuiz,
     attempts,
@@ -145,6 +164,7 @@ export const useQuizStore = defineStore('quiz:store', () => {
     lastResult,
     loadAttempts,
     loadInstalledPacks,
+    loadLatestResult,
     loadMistakes,
     loading,
     mistakes,
@@ -152,5 +172,6 @@ export const useQuizStore = defineStore('quiz:store', () => {
     quizzes,
     stats,
     submitAttempt,
+    updateQuiz,
   };
 });

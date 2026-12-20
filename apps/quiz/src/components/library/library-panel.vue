@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import type { OperonVxeGridExpose, VxeTableDefines } from '@operon/common-ui';
-import type { QuizSummaryRecord } from '@operon/quiz-core';
+import type { QuizDetailRecord, QuizSummaryRecord } from '@operon/quiz-core';
+
+import type { InProgressSessionSummary } from '../../utils/session';
 
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
@@ -35,6 +37,8 @@ import {
 import {
   BarChart3,
   CloudDownload,
+  Download,
+  Pencil,
   Play,
   Plus,
   RefreshCw,
@@ -47,7 +51,13 @@ import {
 
 import { $t } from '../../locales';
 import { useQuizStore } from '../../stores/quiz';
-import { defaultQuizCount, QUICK_SESSION_COUNTS } from '../../utils/session';
+import { exportQuizFile } from '../../utils/export';
+import {
+  clearQuizSessions,
+  defaultQuizCount,
+  findInProgressSession,
+  QUICK_SESSION_COUNTS,
+} from '../../utils/session';
 import {
   categoryLabel,
   difficultyLabel,
@@ -74,6 +84,7 @@ defineOptions({ name: 'QuizLibraryPanel' });
 const emit = defineEmits<{
   browseHub: [];
   create: [];
+  edit: [quiz: QuizDetailRecord];
   import: [];
   notify: [severity: 'error' | 'info' | 'success', title: string];
 }>();
@@ -83,7 +94,67 @@ const store = useQuizStore();
 const isDesktopOrTablet = useIsDesktopOrTablet();
 const gridRef = ref<null | OperonVxeGridExpose<QuizSummaryRecord>>(null);
 const selectedCounts = ref<Record<string, number>>({});
+const inProgressMap = ref<Record<string, InProgressSessionSummary | null>>({});
 const initialLoading = ref(true);
+
+function refreshInProgressMap() {
+  const next: Record<string, InProgressSessionSummary | null> = {};
+  for (const q of store.quizzes) {
+    next[q.id] = findInProgressSession(q.id);
+  }
+  inProgressMap.value = next;
+}
+
+function resumeQuiz(quiz: QuizSummaryRecord) {
+  const session = inProgressMap.value[quiz.id];
+  if (!session) {
+    playQuiz(quiz, 'solo');
+    return;
+  }
+  const query: Record<string, string> = {};
+  if (session.mode === 'review_mistakes') {
+    query.mode = 'review_mistakes';
+  }
+  if (session.count !== undefined) {
+    query.count = String(session.count);
+  }
+  if (session.shuffle) {
+    query.shuffle = '1';
+  }
+  void router.push({
+    name: 'QuizPlay',
+    params: { id: quiz.id },
+    query: Object.keys(query).length > 0 ? query : undefined,
+  });
+}
+
+async function handleEdit(quiz: QuizSummaryRecord) {
+  try {
+    const detail = await store.openQuiz(quiz.id);
+    if (detail) emit('edit', detail);
+  } catch (error) {
+    emit(
+      'notify',
+      'error',
+      error instanceof Error ? error.message : String(error),
+    );
+  }
+}
+
+async function handleExport(quiz: QuizSummaryRecord, format: 'csv' | 'json') {
+  try {
+    const detail = await store.openQuiz(quiz.id);
+    if (!detail) return;
+    exportQuizFile(detail, format);
+    emit('notify', 'success', $t('quiz.exportSuccess', { title: quiz.title }));
+  } catch (error) {
+    emit(
+      'notify',
+      'error',
+      error instanceof Error ? error.message : String(error),
+    );
+  }
+}
 
 function availableCountOptions(totalQuestions: number): number[] {
   const presets = QUICK_SESSION_COUNTS.filter((n) => n < totalQuestions);
@@ -136,6 +207,8 @@ async function handleDelete(quiz: QuizSummaryRecord) {
       if (!isConfirm) return true;
       try {
         await store.deleteQuiz(quiz.id);
+        clearQuizSessions(quiz.id);
+        refreshInProgressMap();
       } catch (error) {
         emit(
           'notify',
@@ -197,6 +270,9 @@ async function handleBulkDelete(
 
 const rowCallbacks = {
   onDelete: handleDelete,
+  onEdit: (quiz: QuizSummaryRecord) => void handleEdit(quiz),
+  onExport: (quiz: QuizSummaryRecord, format: 'csv' | 'json') =>
+    void handleExport(quiz, format),
   onPlay: playQuiz,
   onResults: viewResults,
 };
@@ -299,6 +375,7 @@ function handleCellDblclick(
 async function refresh() {
   try {
     await store.fetchQuizzes();
+    refreshInProgressMap();
     await silentRefresh();
   } catch {
     // Store error renders inline.
@@ -310,6 +387,7 @@ async function refresh() {
 watch(
   () => store.quizzes,
   () => {
+    refreshInProgressMap();
     queueMicrotask(() => {
       void silentRefresh();
     });
@@ -389,14 +467,28 @@ onMounted(() => {
             class="size-7 shrink-0 rounded-md object-contain"
           />
           <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-            <button
-              type="button"
-              :title="quiz.title"
-              class="w-full cursor-pointer truncate text-left text-sm font-semibold hover:underline"
-              @click.stop="playQuiz(quiz, 'solo')"
-            >
-              {{ quiz.title }}
-            </button>
+            <div class="flex min-w-0 items-center gap-1.5">
+              <button
+                type="button"
+                :title="quiz.title"
+                class="cursor-pointer truncate text-left text-sm font-semibold hover:underline"
+                @click.stop="resumeQuiz(quiz)"
+              >
+                {{ quiz.title }}
+              </button>
+              <Badge
+                v-if="inProgressMap[quiz.id]"
+                variant="secondary"
+                class="shrink-0 px-1.5 py-0 text-[10px] font-medium tabular-nums"
+              >
+                {{
+                  $t('quiz.inProgressBadge', {
+                    current: (inProgressMap[quiz.id]?.currentIndex ?? 0) + 1,
+                    total: inProgressMap[quiz.id]?.total ?? quiz.questionCount,
+                  })
+                }}
+              </Badge>
+            </div>
             <span
               v-if="quiz.description"
               :title="quiz.description"
@@ -520,10 +612,14 @@ onMounted(() => {
             <Button
               size="sm"
               class="h-7 px-2.5 text-xs"
-              @click.stop="playQuiz(quiz, 'solo')"
+              @click.stop="resumeQuiz(quiz)"
             >
               <Play data-icon="inline-start" />
-              <span>{{ $t('quiz.playSolo') }}</span>
+              <span>{{
+                inProgressMap[quiz.id]
+                  ? $t('quiz.continueQuiz')
+                  : $t('quiz.playSolo')
+              }}</span>
             </Button>
           </template>
         </TableRowActions>
@@ -725,6 +821,20 @@ onMounted(() => {
                     >
                       {{ difficultyLabel(quiz.difficulty) }}
                     </button>
+                    <Badge
+                      v-if="inProgressMap[quiz.id]"
+                      variant="secondary"
+                      class="px-1.5 py-0 text-[10px] font-medium tabular-nums"
+                    >
+                      {{
+                        $t('quiz.inProgressBadge', {
+                          current:
+                            (inProgressMap[quiz.id]?.currentIndex ?? 0) + 1,
+                          total:
+                            inProgressMap[quiz.id]?.total ?? quiz.questionCount,
+                        })
+                      }}
+                    </Badge>
                   </div>
                 </div>
               </div>
@@ -804,10 +914,14 @@ onMounted(() => {
                 <Button
                   size="sm"
                   class="min-h-11 min-w-[112px] flex-1 touch-manipulation"
-                  @click="playQuiz(quiz, 'solo')"
+                  @click="resumeQuiz(quiz)"
                 >
                   <Play data-icon="inline-start" />
-                  <span class="truncate">{{ $t('quiz.playSolo') }}</span>
+                  <span class="truncate">{{
+                    inProgressMap[quiz.id]
+                      ? $t('quiz.continueQuiz')
+                      : $t('quiz.playSolo')
+                  }}</span>
                 </Button>
                 <Button
                   v-if="quiz.mistakesCount > 0"
@@ -820,7 +934,27 @@ onMounted(() => {
                   <span class="truncate">{{ $t('quiz.reviewMistakes') }}</span>
                 </Button>
               </div>
-              <div class="flex shrink-0 items-center gap-1">
+              <div class="flex shrink-0 items-center gap-0.5">
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  class="size-10"
+                  :title="$t('quiz.editQuiz')"
+                  :aria-label="$t('quiz.editQuiz')"
+                  @click="handleEdit(quiz)"
+                >
+                  <Pencil />
+                </Button>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  class="size-10"
+                  :title="$t('quiz.exportCsv')"
+                  :aria-label="$t('quiz.exportCsv')"
+                  @click="handleExport(quiz, 'csv')"
+                >
+                  <Download />
+                </Button>
                 <Button
                   size="icon"
                   variant="ghost"

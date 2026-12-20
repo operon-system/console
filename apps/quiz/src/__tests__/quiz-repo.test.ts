@@ -6,6 +6,7 @@ import { QuizDatabase } from '../db';
 import {
   createQuiz,
   deleteQuiz,
+  getLatestAttemptResult,
   getQuiz,
   installPack,
   listAttempts,
@@ -13,6 +14,7 @@ import {
   listMistakes,
   listQuizzes,
   submitAttempt,
+  updateQuiz,
 } from '../quiz-repo';
 
 let dbSeq = 0;
@@ -185,6 +187,63 @@ describe('quiz repository (Dexie / IndexedDB)', () => {
     expect(await listAttempts(first.quizId, db)).toHaveLength(1);
     const packs = await listInstalledPacks(db);
     expect(packs[0]?.version).toBe(2);
+    db.close();
+  });
+
+  it('updates quiz content and rebuilds latest attempt result from Dexie', async () => {
+    const db = makeDb();
+    const created = await createQuiz(
+      {
+        category: 'general',
+        description: 'v1',
+        difficulty: 'easy',
+        questions: [
+          { correctIndices: [0], options: ['A', 'B'], question: 'Old Q?' },
+        ],
+        source: 'manual',
+        title: 'Old Title',
+      },
+      db,
+    );
+    const updated = await updateQuiz(
+      created.id,
+      {
+        category: 'java',
+        description: 'v2',
+        difficulty: 'hard',
+        questions: [
+          {
+            correctIndices: [1],
+            explanation: 'Because B',
+            options: ['X', 'Y'],
+            question: 'New Q?',
+          },
+        ],
+        source: 'manual',
+        title: 'New Title',
+      },
+      db,
+    );
+    expect(updated.title).toBe('New Title');
+    expect(updated.questions[0]?.question).toBe('New Q?');
+    const q = updated.questions[0];
+    if (!q) throw new Error('missing updated question');
+
+    await submitAttempt(
+      created.id,
+      {
+        answers: [{ questionId: q.id, responseMs: 1200, selectedIndices: [0] }],
+        durationMs: 4200,
+        mode: 'solo',
+      },
+      db,
+    );
+    const latest = await getLatestAttemptResult(created.id, db);
+    expect(latest).not.toBeNull();
+    expect(latest?.attempt.durationMs).toBe(4200);
+    expect(latest?.responses).toHaveLength(1);
+    expect(latest?.responses[0]?.isCorrect).toBe(false);
+    expect(latest?.responses[0]?.explanation).toBe('Because B');
     db.close();
   });
 });

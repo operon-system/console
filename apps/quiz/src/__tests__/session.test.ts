@@ -6,7 +6,9 @@ import {
   buildPlaySession,
   buildPlaySessionStorageKey,
   clearPlaySession,
+  clearQuizSessions,
   defaultQuizCount,
+  findInProgressSession,
   formatElapsedTimer,
   isDisplayedAnswerCorrect,
   isDisplayedOptionCorrect,
@@ -219,5 +221,54 @@ describe('play session persistence across reload', () => {
       i === 0 ? { ...q, options: ['Only 1', 'Only 2'] } : q,
     );
     expect(loadPlaySession(key, mutatedPool, 2000)).toBeNull();
+  });
+
+  it('finds the freshest in-progress session for a quiz and clears all sessions', () => {
+    const pool = makeQuestions(6);
+    const items = buildPlaySession(pool, { count: 4, shuffle: true });
+    const k1 = buildPlaySessionStorageKey('quiz-9', 'solo', {
+      count: 4,
+      shuffle: true,
+    });
+    const k2 = buildPlaySessionStorageKey('quiz-9', 'review_mistakes', {
+      shuffle: false,
+    });
+    savePlaySession(
+      k1,
+      {
+        checkedMap: {},
+        currentIndex: 1,
+        elapsedMs: 1000,
+        items,
+        responseMsMap: {},
+        selectedMap: {},
+        totalAvailable: 6,
+      },
+      1000,
+    );
+    savePlaySession(
+      k2,
+      {
+        checkedMap: {},
+        currentIndex: 2,
+        elapsedMs: 2000,
+        items: items.slice(0, 3),
+        responseMsMap: {},
+        selectedMap: {},
+        totalAvailable: 3,
+      },
+      5000,
+    );
+
+    const found = findInProgressSession('quiz-9', 6000);
+    expect(found).toMatchObject({
+      currentIndex: 2,
+      mode: 'review_mistakes',
+      shuffle: false,
+      total: 3,
+    });
+
+    clearQuizSessions('quiz-9');
+    expect(findInProgressSession('quiz-9', 6000)).toBeNull();
   });
 });

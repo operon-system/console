@@ -14,8 +14,10 @@ import {
   CheckCircle2,
   CircleDot,
   Clock,
+  Download,
   Folder,
   Hash,
+  Pencil,
   Play,
   RotateCcw,
   Shuffle,
@@ -39,6 +41,8 @@ import {
 
 export interface LibraryRowCallbacks {
   onDelete: (quiz: QuizSummaryRecord) => void;
+  onEdit: (quiz: QuizSummaryRecord) => void;
+  onExport: (quiz: QuizSummaryRecord, format: 'csv' | 'json') => void;
   onPlay: (
     quiz: QuizSummaryRecord,
     mode: 'review_mistakes' | 'solo',
@@ -259,6 +263,24 @@ export function createLibraryRowActionGroups(
           id: 'results',
           label: $t('quiz.viewResults'),
           onSelect: () => actions.onResults(quiz),
+        },
+        {
+          icon: Pencil,
+          id: 'edit',
+          label: $t('quiz.editQuiz'),
+          onSelect: () => actions.onEdit(quiz),
+        },
+        {
+          icon: Download,
+          id: 'export-csv',
+          label: $t('quiz.exportCsv'),
+          onSelect: () => actions.onExport(quiz, 'csv'),
+        },
+        {
+          icon: Download,
+          id: 'export-json',
+          label: $t('quiz.exportJson'),
+          onSelect: () => actions.onExport(quiz, 'json'),
         },
       ],
     },

@@ -158,6 +158,50 @@ export async function createQuiz(
   return { ...quiz, questions };
 }
 
+export async function updateQuiz(
+  id: string,
+  request: CreateQuizRequest,
+  db: QuizDatabase = quizDb,
+): Promise<QuizDetailRecord> {
+  const existing = await db.quizzes.get(id);
+  if (!existing) throw new Error('Quiz not found.');
+  const title = request.title.trim();
+  if (!title) {
+    throw new Error('Quiz title cannot be empty. Enter a title for the quiz.');
+  }
+  if (request.questions.length === 0) {
+    throw new Error('A quiz must contain at least one question.');
+  }
+  const timestamp = nowIso();
+  const quiz: QuizRow = {
+    ...existing,
+    category: request.category?.trim() || 'general',
+    description: request.description?.trim() ?? '',
+    difficulty: normalizeDifficulty(request.difficulty),
+    title,
+    updatedAt: timestamp,
+  };
+  const questions: QuizQuestionRecord[] = request.questions.map((raw, idx) => {
+    const q = sanitizeQuestion(raw);
+    return {
+      ...q,
+      id: newId('qq'),
+      lastReviewedAt: null,
+      nextReviewAt: null,
+      orderNo: idx,
+      quizId: id,
+      wrongCount: 0,
+    };
+  });
+
+  await db.transaction('rw', [db.quizzes, db.questions], async () => {
+    await db.quizzes.put(quiz);
+    await db.questions.where('quizId').equals(id).delete();
+    await db.questions.bulkPut(questions);
+  });
+  return { ...quiz, questions };
+}
+
 export async function importQuiz(
   request: ImportQuizRequest,
   db: QuizDatabase = quizDb,
@@ -224,6 +268,39 @@ export async function listAttempts(
   return rows
     .toSorted((a, b) => b.completedAt.localeCompare(a.completedAt))
     .slice(0, 30);
+}
+
+/** Rebuilds the latest completed attempt with full question breakdown from IndexedDB. */
+export async function getLatestAttemptResult(
+  quizId: string,
+  db: QuizDatabase = quizDb,
+): Promise<null | QuizAttemptResultRecord> {
+  const attempts = await listAttempts(quizId, db);
+  const latest = attempts[0];
+  if (!latest) return null;
+  const [questions, responseRows] = await Promise.all([
+    db.questions.where('quizId').equals(quizId).toArray(),
+    db.responses.where('attemptId').equals(latest.id).toArray(),
+  ]);
+  const questionMap = new Map(questions.map((q) => [q.id, q]));
+  const responses: QuizResponseDetailRecord[] = [];
+  for (const row of responseRows) {
+    const q = questionMap.get(row.questionId);
+    if (!q) continue;
+    responses.push({
+      correctIndices: q.correctIndices,
+      explanation: q.explanation,
+      isCorrect: row.isCorrect,
+      maxPoints: q.points,
+      options: q.options,
+      pointsEarned: row.isCorrect ? q.points : 0,
+      question: q.question,
+      questionId: q.id,
+      responseMs: row.responseMs,
+      selectedIndices: row.selectedIndices,
+    });
+  }
+  return { attempt: latest, responses };
 }
 
 export async function submitAttempt(

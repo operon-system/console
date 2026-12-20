@@ -16,12 +16,22 @@ import {
   CardHeader,
   CardTitle,
   Skeleton,
+  toast,
 } from '@operon-core/shadcn-ui';
 
-import { ArrowLeft, CheckCircle2, Play, RotateCcw, XCircle } from '@lucide/vue';
+import {
+  ArrowLeft,
+  Check,
+  CheckCircle2,
+  Copy,
+  Play,
+  RotateCcw,
+  XCircle,
+} from '@lucide/vue';
 
 import { $t } from '../locales';
 import { useQuizStore } from '../stores/quiz';
+import { formatElapsedTimer } from '../utils/session';
 
 defineOptions({ name: 'QuizResultsView' });
 
@@ -30,9 +40,19 @@ const router = useRouter();
 const store = useQuizStore();
 
 const loading = ref(true);
+const breakdownFilter = ref<'all' | 'wrong'>('all');
+const copiedSummary = ref(false);
 const quizId = computed(() => String(route.params.id ?? ''));
 const result = computed(() =>
   store.lastResult?.attempt.quizId === quizId.value ? store.lastResult : null,
+);
+const wrongResponses = computed(
+  () => result.value?.responses.filter((item) => !item.isCorrect) ?? [],
+);
+const visibleResponses = computed(() =>
+  breakdownFilter.value === 'wrong'
+    ? wrongResponses.value
+    : (result.value?.responses ?? []),
 );
 const canPlayAgainRandom = computed(
   () =>
@@ -47,16 +67,43 @@ function attemptModeLabel(mode: string): string {
     : $t('quiz.playSolo');
 }
 
-function playAgainRandom() {
-  const query: Record<string, string> = { shuffle: '1' };
+function playAgain() {
+  const query: Record<string, string> = {};
+  if (canPlayAgainRandom.value) {
+    query.shuffle = '1';
+  }
   if (typeof route.query.count === 'string') {
     query.count = route.query.count;
   }
   void router.push({
     name: 'QuizPlay',
     params: { id: quizId.value },
-    query,
+    query: Object.keys(query).length > 0 ? query : undefined,
   });
+}
+
+async function copySummary() {
+  const r = result.value;
+  if (!r) return;
+  const title = store.activeQuiz?.title ?? $t('quiz.title');
+  const timeText = formatElapsedTimer(r.attempt.durationMs);
+  const text = $t('quiz.copyResultTemplate', {
+    accuracy: r.attempt.accuracyPct,
+    max: r.attempt.maxScore,
+    score: r.attempt.score,
+    time: timeText,
+    title,
+  });
+  try {
+    await navigator.clipboard.writeText(text);
+    copiedSummary.value = true;
+    toast.success($t('quiz.resultCopied'));
+    setTimeout(() => {
+      copiedSummary.value = false;
+    }, 1800);
+  } catch {
+    toast.error($t('quiz.resultCopyFailed'));
+  }
 }
 
 onMounted(async () => {
@@ -67,6 +114,9 @@ onMounted(async () => {
       store.loadAttempts(quizId.value),
       store.loadMistakes(quizId.value),
     ]);
+    if (store.lastResult?.attempt.quizId !== quizId.value) {
+      await store.loadLatestResult(quizId.value);
+    }
   } finally {
     loading.value = false;
   }
@@ -91,14 +141,30 @@ onMounted(async () => {
 
     <template #header-right>
       <Button
-        v-if="canPlayAgainRandom"
+        v-if="result"
         size="sm"
         variant="outline"
         class="min-h-9 touch-manipulation"
-        @click="playAgainRandom"
+        @click="copySummary"
+      >
+        <Check v-if="copiedSummary" data-icon="inline-start" />
+        <Copy v-else data-icon="inline-start" />
+        <span class="hidden sm:inline">{{ $t('quiz.copyResultBtn') }}</span>
+      </Button>
+      <Button
+        size="sm"
+        variant="outline"
+        class="min-h-9 touch-manipulation"
+        @click="playAgain"
       >
         <Play data-icon="inline-start" />
-        <span>{{ $t('quiz.playAgainRandom') }}</span>
+        <span>
+          {{
+            canPlayAgainRandom
+              ? $t('quiz.playAgainRandom')
+              : $t('quiz.retryQuiz')
+          }}
+        </span>
       </Button>
       <Button
         v-if="store.mistakes.length > 0"
@@ -113,9 +179,9 @@ onMounted(async () => {
         "
       >
         <RotateCcw data-icon="inline-start" />
-        <span
-          >{{ $t('quiz.reviewMistakes') }} ({{ store.mistakes.length }})</span
-        >
+        <span>
+          {{ $t('quiz.reviewMistakes') }} ({{ store.mistakes.length }})
+        </span>
       </Button>
     </template>
 
@@ -153,19 +219,47 @@ onMounted(async () => {
             <CardDescription class="text-xs">
               {{ $t('quiz.timeSpentLabel') }}
             </CardDescription>
-            <CardTitle class="text-lg tabular-nums sm:text-2xl">
-              {{ Math.round(result.attempt.durationMs / 1000) }}s
+            <CardTitle class="text-lg font-mono tabular-nums sm:text-2xl">
+              {{ formatElapsedTimer(result.attempt.durationMs) }}
             </CardTitle>
           </CardHeader>
         </Card>
       </div>
 
       <div v-if="result" class="flex flex-col gap-3">
-        <h2 class="text-sm font-semibold text-foreground">
-          {{ $t('quiz.questionBreakdown') }}
-        </h2>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold text-foreground">
+            {{ $t('quiz.questionBreakdown') }}
+          </h2>
+          <div class="flex items-center gap-1.5">
+            <Button
+              size="sm"
+              class="h-8 px-2.5 text-xs"
+              :variant="breakdownFilter === 'all' ? 'default' : 'outline'"
+              @click="breakdownFilter = 'all'"
+            >
+              {{ $t('quiz.allLabel') }} ({{ result.responses.length }})
+            </Button>
+            <Button
+              size="sm"
+              class="h-8 px-2.5 text-xs"
+              :variant="breakdownFilter === 'wrong' ? 'default' : 'outline'"
+              @click="breakdownFilter = 'wrong'"
+            >
+              {{ $t('quiz.wrongOnlyFilter') }} ({{ wrongResponses.length }})
+            </Button>
+          </div>
+        </div>
+
+        <EmptyState
+          v-if="visibleResponses.length === 0"
+          class="min-h-[120px]"
+          :title="$t('quiz.noMistakesLeft')"
+        />
+
         <Alert
-          v-for="item in result.responses"
+          v-for="item in visibleResponses"
+          v-else
           :key="item.questionId"
           :variant="item.isCorrect ? 'default' : 'destructive'"
           :class="
@@ -236,8 +330,8 @@ onMounted(async () => {
               <Badge variant="secondary" class="tabular-nums">
                 {{ attempt.accuracyPct }}%
               </Badge>
-              <span class="text-muted-foreground tabular-nums">
-                {{ Math.round(attempt.durationMs / 1000) }}s
+              <span class="font-mono text-muted-foreground tabular-nums">
+                {{ formatElapsedTimer(attempt.durationMs) }}
               </span>
             </div>
           </div>

@@ -1,8 +1,12 @@
 <script lang="ts" setup>
-import type { OperonVxeGridExpose, VxeTableDefines } from '@operon/common-ui';
+import type {
+  OperonVxeGridExpose,
+  TableRowActionGroup,
+  VxeTableDefines,
+} from '@operon/common-ui';
 
 import type { PackRow } from '../../db';
-import type { HubPackSummary } from '../../quiz-repo';
+import type { HubPackInput, HubPackSummary } from '../../quiz-repo';
 
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
@@ -29,11 +33,17 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
   Skeleton,
   Spinner,
 } from '@operon-core/shadcn-ui';
 
-import { CloudDownload, Play, RefreshCw, X, XCircle } from '@lucide/vue';
+import { CloudDownload, Eye, Play, RefreshCw, X, XCircle } from '@lucide/vue';
 
 import {
   fetchHubCatalog,
@@ -95,6 +105,33 @@ const installingIds = ref<string[]>([]);
 const error = ref<null | string>(null);
 const packs = ref<HubPackSummary[]>([]);
 const installed = ref<Record<string, PackRow>>({});
+const previewOpen = ref(false);
+const previewLoading = ref(false);
+const previewError = ref<null | string>(null);
+const previewSummary = ref<HubPackSummary | null>(null);
+const previewDetail = ref<HubPackInput | null>(null);
+
+const previewQuestions = computed(() => {
+  const list = previewDetail.value?.questions;
+  if (!Array.isArray(list)) return [];
+  return list.slice(0, 3) as { options?: string[]; question?: string }[];
+});
+
+async function openPreview(item: HubPackSummary) {
+  previewSummary.value = item;
+  previewDetail.value = null;
+  previewError.value = null;
+  previewOpen.value = true;
+  previewLoading.value = true;
+  try {
+    previewDetail.value = await fetchHubPack(item.id);
+  } catch (error_) {
+    previewError.value =
+      error_ instanceof Error ? error_.message : $t('quiz.previewFailed');
+  } finally {
+    previewLoading.value = false;
+  }
+}
 
 function isInstalling(id: string): boolean {
   return installingIds.value.includes(id);
@@ -264,7 +301,16 @@ const {
   gridRef,
   resolveRowActions: ({ row }) => {
     const st = packState(row);
-    const items = [];
+    const items: TableRowActionGroup['items'] = [
+      {
+        icon: Eye,
+        id: 'preview',
+        label: $t('quiz.previewQuiz'),
+        onSelect: () => {
+          void openPreview(row);
+        },
+      },
+    ];
     if (st !== 'installed') {
       items.push({
         disabled: isInstalling(row.id),
@@ -531,28 +577,40 @@ onMounted(() => {
       </template>
 
       <template #actions="{ row }">
-        <Button
-          v-if="packState(row) === 'installed'"
-          size="sm"
-          variant="secondary"
-          class="h-7 px-2.5 text-xs"
-          @click.stop="playInstalled(row)"
-        >
-          <Play data-icon="inline-start" />
-          <span>{{ $t('quiz.playSolo') }}</span>
-        </Button>
-        <Button
-          v-else
-          size="sm"
-          class="h-7 px-2.5 text-xs"
-          :disabled="isInstalling(row.id)"
-          :variant="packState(row) === 'update' ? 'default' : 'outline'"
-          @click.stop="install(row)"
-        >
-          <Spinner v-if="isInstalling(row.id)" data-icon="inline-start" />
-          <CloudDownload v-else data-icon="inline-start" />
-          <span>{{ actionLabel(row) }}</span>
-        </Button>
+        <div class="flex items-center justify-end gap-1">
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            class="size-7 text-muted-foreground hover:text-foreground"
+            :aria-label="$t('quiz.previewQuiz')"
+            :title="$t('quiz.previewQuiz')"
+            @click.stop="openPreview(row)"
+          >
+            <Eye class="size-3.5" />
+          </Button>
+          <Button
+            v-if="packState(row) === 'installed'"
+            size="sm"
+            variant="secondary"
+            class="h-7 px-2.5 text-xs"
+            @click.stop="playInstalled(row)"
+          >
+            <Play data-icon="inline-start" />
+            <span>{{ $t('quiz.playSolo') }}</span>
+          </Button>
+          <Button
+            v-else
+            size="sm"
+            class="h-7 px-2.5 text-xs"
+            :disabled="isInstalling(row.id)"
+            :variant="packState(row) === 'update' ? 'default' : 'outline'"
+            @click.stop="install(row)"
+          >
+            <Spinner v-if="isInstalling(row.id)" data-icon="inline-start" />
+            <CloudDownload v-else data-icon="inline-start" />
+            <span>{{ actionLabel(row) }}</span>
+          </Button>
+        </div>
       </template>
 
       <template #empty>
@@ -736,6 +794,16 @@ onMounted(() => {
 
             <CardFooter class="flex min-w-0 items-center gap-2 px-4">
               <Button
+                size="icon"
+                variant="outline"
+                class="size-11 shrink-0 touch-manipulation"
+                :aria-label="$t('quiz.previewQuiz')"
+                :title="$t('quiz.previewQuiz')"
+                @click="openPreview(row)"
+              >
+                <Eye />
+              </Button>
+              <Button
                 v-if="installed[row.id]"
                 size="sm"
                 variant="secondary"
@@ -787,5 +855,115 @@ onMounted(() => {
         />
       </div>
     </div>
+
+    <Dialog v-model:open="previewOpen">
+      <DialogContent class="max-h-[85vh] gap-4 overflow-y-auto sm:max-w-lg">
+        <DialogHeader v-if="previewSummary" class="pr-8 text-left">
+          <div class="flex items-start gap-3">
+            <img
+              v-if="resolvePackLogo(previewSummary)"
+              :src="resolvePackLogo(previewSummary) || undefined"
+              alt=""
+              aria-hidden="true"
+              class="mt-0.5 size-9 shrink-0 rounded-lg object-contain"
+            />
+            <div class="min-w-0 flex-1 space-y-1">
+              <DialogTitle class="break-words text-base leading-snug">
+                {{ previewSummary.title }}
+              </DialogTitle>
+              <DialogDescription class="text-xs">
+                {{
+                  $t('quiz.hubQuestions', {
+                    count: previewSummary.questionCount,
+                  })
+                }}
+                · {{ difficultyLabel(previewSummary.difficulty) }} ·
+                {{ categoryLabel(previewSummary.category) }}
+              </DialogDescription>
+            </div>
+          </div>
+          <p
+            v-if="previewSummary.description"
+            class="pt-2 text-xs leading-relaxed text-muted-foreground"
+          >
+            {{ previewSummary.description }}
+          </p>
+        </DialogHeader>
+
+        <div v-if="previewLoading" class="flex flex-col gap-2">
+          <Skeleton v-for="i in 3" :key="i" class="h-16 w-full rounded-lg" />
+        </div>
+        <Alert v-else-if="previewError" variant="destructive">
+          <XCircle />
+          <AlertDescription>{{ previewError }}</AlertDescription>
+        </Alert>
+        <div v-else-if="previewQuestions.length > 0" class="space-y-2.5">
+          <div class="text-xs font-medium text-muted-foreground">
+            {{
+              $t('quiz.previewSampleHeading', {
+                shown: previewQuestions.length,
+                total: previewSummary?.questionCount ?? previewQuestions.length,
+              })
+            }}
+          </div>
+          <div
+            v-for="(item, idx) in previewQuestions"
+            :key="idx"
+            class="space-y-1.5 rounded-lg border border-border/70 bg-muted/20 p-3 text-xs"
+          >
+            <div class="font-medium leading-snug">
+              {{ idx + 1 }}. {{ item.question }}
+            </div>
+            <ul
+              v-if="Array.isArray(item.options)"
+              class="space-y-0.5 pl-4 text-muted-foreground"
+            >
+              <li
+                v-for="(opt, oIdx) in item.options.slice(0, 4)"
+                :key="oIdx"
+                class="list-disc"
+              >
+                {{ opt }}
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <DialogFooter
+          v-if="previewSummary"
+          class="flex-row items-center justify-end gap-2"
+        >
+          <Button
+            v-if="installed[previewSummary.id]"
+            size="sm"
+            variant="secondary"
+            @click="
+              previewOpen = false;
+              playInstalled(previewSummary);
+            "
+          >
+            <Play data-icon="inline-start" />
+            <span>{{ $t('quiz.playSolo') }}</span>
+          </Button>
+          <Button
+            v-if="packState(previewSummary) !== 'installed'"
+            size="sm"
+            :disabled="isInstalling(previewSummary.id)"
+            @click="
+              void install(previewSummary).then((ok) => {
+                if (ok) previewOpen = false;
+              })
+            "
+          >
+            <Spinner
+              v-if="isInstalling(previewSummary.id)"
+              data-icon="inline-start"
+            />
+            <CloudDownload v-else data-icon="inline-start" />
+            <span>{{ actionLabel(previewSummary) }}</span>
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
