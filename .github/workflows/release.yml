@@ -1,0 +1,128 @@
+name: 'Release: Console (Desktop & Web)'
+
+on:
+  push:
+    tags:
+      - 'console-v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-console-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  quality:
+    name: Quality
+    uses: ./.github/workflows/ci-console.yml
+
+  build:
+    name: Signed Windows x64 & Web bundle
+    needs: quality
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    environment: release-build
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      channel: ${{ steps.release.outputs.channel }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup-desktop
+        with:
+          save-cache: 'true'
+          cache-bundler-tools: 'true'
+      - name: Verify checkout and prepare release identity
+        id: release
+        env:
+          # Cross-repo PAT (contents:write on operon-system/operon): resolves the
+          # operon main commit pinning this console commit and is reused by publish.
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Missing RELEASE_TOKEN secret (fine-grained PAT with Contents: Read and write on operon-system/operon)"
+            exit 1
+          fi
+          pnpm tauri:check
+          pnpm release:prepare
+      - name: Build static web console bundle
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+        run: pnpm build:workbench
+      - name: Build signed updater artifacts
+        working-directory: apps/workbench
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          OPERON_SKIP_WINRES: '1'
+        shell: pwsh
+        run: |
+          Remove-Item -Recurse -Force src-tauri/target/x86_64-pc-windows-msvc/release/bundle, src-tauri/target/x86_64-pc-windows-msvc/release/desktop.exe, src-tauri/target/x86_64-pc-windows-msvc/release/Operon.exe -ErrorAction SilentlyContinue
+          $configPath = (Resolve-Path ../../.temp/release/tauri.json).Path
+          pnpm tauri build --ci --target x86_64-pc-windows-msvc --bundles nsis --config $configPath -- --locked
+      - name: Package and verify signatures, checksums and manifests
+        shell: pwsh
+        run: |
+          pnpm release:package
+          pnpm release:verify
+          Remove-Item -Recurse -Force apps/workbench/src-tauri/target/x86_64-pc-windows-msvc/release/bundle, apps/workbench/src-tauri/target/x86_64-pc-windows-msvc/release/desktop.exe, apps/workbench/src-tauri/target/x86_64-pc-windows-msvc/release/Operon.exe -ErrorAction SilentlyContinue
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-${{ steps.release.outputs.tag }}
+          path: dist-release/
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    name: Publish immutable release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: release-registry
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .node-version
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release-${{ needs.build.outputs.tag }}
+          path: dist-release
+      - name: Verify and publish draft, then advance channel
+        env:
+          # Must be a PAT with contents:write on operon-system/operon: releases,
+          # tags and the release-state branch live in the umbrella repository.
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: node scripts/release/publish.mjs
+
+  notify:
+    name: Notify Telegram
+    needs: [quality, build, publish]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Checkout Notify Action
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          sparse-checkout: .github/actions/notify-telegram
+          persist-credentials: false
+      - name: Send Telegram Notification
+        uses: ./.github/actions/notify-telegram
+        with:
+          bot-token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          chat-id: ${{ secrets.TELEGRAM_CHAT_ID || vars.TELEGRAM_CHAT_ID }}
+          announcement-chat-id: ${{ secrets.TELEGRAM_ANNOUNCEMENT_CHAT_ID || vars.TELEGRAM_ANNOUNCEMENT_CHAT_ID }}
+          component: Operon Console
+          tag: ${{ needs.build.outputs.tag || github.ref_name }}
+          channel: ${{ needs.build.outputs.channel }}
+          stages: quality=${{ needs.quality.result }},build=${{ needs.build.result }},publish=${{ needs.publish.result }}

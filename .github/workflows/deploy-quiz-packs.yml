@@ -1,4 +1,4 @@
-name: 'Publish: quiz packs'
+name: 'Deploy: Quiz Packs'
 
 on:
   push:
@@ -7,21 +7,21 @@ on:
       - 'apps/quiz/packs/**'
       - 'apps/quiz/supabase/migrations/**'
       - 'scripts/quiz-hub-mcp/**'
-      - '.github/workflows/quiz-packs-publish.yml'
+      - '.github/workflows/deploy-quiz-packs.yml'
   pull_request:
     branches: [main]
     paths:
       - 'apps/quiz/packs/**'
       - 'apps/quiz/supabase/migrations/**'
       - 'scripts/quiz-hub-mcp/**'
-      - '.github/workflows/quiz-packs-publish.yml'
+      - '.github/workflows/deploy-quiz-packs.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: publish-quiz-packs
+  group: deploy-quiz-packs
   cancel-in-progress: false
 
 jobs:
@@ -57,6 +57,10 @@ jobs:
     needs: validate
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    env:
+      # `secrets` is not an allowed context in `if:` expressions, so the token is
+      # hoisted to job-level env and the step condition tests the env var.
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
     steps:
       - name: Checkout console
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -79,9 +83,8 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Deploy Supabase migrations (optional)
-        if: ${{ secrets.SUPABASE_ACCESS_TOKEN != '' && vars.SUPABASE_PROJECT_REF != '' }}
+        if: env.SUPABASE_ACCESS_TOKEN != '' && vars.SUPABASE_PROJECT_REF != ''
         env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
         run: |
           npx --yes supabase@latest link --project-ref "$SUPABASE_PROJECT_REF" --workdir apps/quiz

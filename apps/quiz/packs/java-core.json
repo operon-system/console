@@ -16,9 +16,7 @@
         "Hash codes",
         "UTF-8 byte length"
       ],
-      "correctIndices": [
-        0
-      ],
+      "correctIndices": [0],
       "explanation": "== compares references for objects. Use equals() to compare string content.",
       "points": 1
     },
@@ -31,24 +29,15 @@
         "Because Java has no mutable char arrays",
         "Because garbage collection requires it"
       ],
-      "correctIndices": [
-        0
-      ],
+      "correctIndices": [0],
       "explanation": "Immutability makes string-pool sharing, safe hashCode caching and lock-free sharing across threads possible.",
       "points": 1
     },
     {
       "question": "What does this code print? Integer a = 127, b = 127; Integer c = 128, d = 128; System.out.println((a == b) + \" \" + (c == d));",
       "questionType": "single",
-      "options": [
-        "true false",
-        "true true",
-        "false false",
-        "false true"
-      ],
-      "correctIndices": [
-        0
-      ],
+      "options": ["true false", "true true", "false false", "false true"],
+      "correctIndices": [0],
       "explanation": "Autoboxing uses Integer.valueOf, which caches -128..127. 127 is the same cached object; 128 is not, so == is false.",
       "points": 2
     },
@@ -61,9 +50,7 @@
         "ArrayIndexOutOfBoundsException",
         "OutOfMemoryError"
       ],
-      "correctIndices": [
-        0
-      ],
+      "correctIndices": [0],
       "explanation": "Checked exceptions extend Exception (not RuntimeException) and must be caught or declared. The others are unchecked.",
       "points": 1
     },
@@ -76,11 +63,7 @@
         "Resources are closed only when no exception is thrown",
         "The catch block can be omitted"
       ],
-      "correctIndices": [
-        0,
-        1,
-        3
-      ],
+      "correctIndices": [0, 1, 3],
       "explanation": "Resources must be AutoCloseable, are closed in reverse order whether or not an exception is thrown, and catch/finally are optional.",
       "points": 2
     },
@@ -93,24 +76,15 @@
         "Multiple null keys but no null values",
         "One null key and one null value"
       ],
-      "correctIndices": [
-        0
-      ],
+      "correctIndices": [0],
       "explanation": "HashMap permits one null key and any number of null values; ConcurrentHashMap permits neither.",
       "points": 1
     },
     {
       "question": "Which collection offers O(1) random access by index?",
       "questionType": "single",
-      "options": [
-        "ArrayList",
-        "LinkedList",
-        "HashSet",
-        "ArrayDeque"
-      ],
-      "correctIndices": [
-        0
-      ],
+      "options": ["ArrayList", "LinkedList", "HashSet", "ArrayDeque"],
+      "correctIndices": [0],
       "explanation": "ArrayList is backed by an array, so get(i) is constant time. LinkedList walks the list, so get(i) is O(n).",
       "points": 1
     },
@@ -124,11 +98,7 @@
         "instance fields",
         "constructors"
       ],
-      "correctIndices": [
-        0,
-        1,
-        2
-      ],
+      "correctIndices": [0, 1, 2],
       "explanation": "Since Java 8 interfaces can have default and static methods; Java 9 added private methods. Fields are implicitly public static final and interfaces have no constructors.",
       "points": 2
     },
@@ -141,9 +111,7 @@
         "Abstract classes cannot declare fields",
         "All interface methods are abstract"
       ],
-      "correctIndices": [
-        0
-      ],
+      "correctIndices": [0],
       "explanation": "Java has single class inheritance but multiple interface implementation. Interfaces cannot have constructors and can have default/static methods.",
       "points": 1
     },
@@ -157,11 +125,7 @@
         "final methods always run faster",
         "final classes cannot implement interfaces"
       ],
-      "correctIndices": [
-        0,
-        1,
-        2
-      ],
+      "correctIndices": [0, 1, 2],
       "explanation": "final restricts extension, overriding, or reassignment. It says nothing about speed or interface implementation.",
       "points": 2
     },
@@ -174,9 +138,7 @@
         "They are stored in the object header",
         "They are replaced by Object for primitives"
       ],
-      "correctIndices": [
-        0
-      ],
+      "correctIndices": [0],
       "explanation": "Generics are checked at compile time and mostly erased at runtime, so new T() and instanceof List<String> are not allowed.",
       "points": 1
     },
@@ -189,9 +151,7 @@
         "When the stream is created",
         "When the stream is garbage collected"
       ],
-      "correctIndices": [
-        0
-      ],
+      "correctIndices": [0],
       "explanation": "Intermediate operations are lazy; nothing runs until a terminal operation such as collect, forEach or count.",
       "points": 1
     },
@@ -204,9 +164,7 @@
         "A compile error",
         "NoSuchElementException"
       ],
-      "correctIndices": [
-        0
-      ],
+      "correctIndices": [0],
       "explanation": "List.of returns an immutable list; mutating methods throw UnsupportedOperationException at runtime.",
       "points": 1
     },
@@ -219,9 +177,7 @@
         "Their fields are mutable by default",
         "They cannot implement interfaces"
       ],
-      "correctIndices": [
-        0
-      ],
+      "correctIndices": [0],
       "explanation": "A record is a final class extending java.lang.Record with component accessors, equals, hashCode and toString; its fields are private final, and it can implement interfaces.",
       "points": 1
     },
@@ -234,9 +190,7 @@
         "Declaring class fields without a type",
         "Declaring method parameters without a type"
       ],
-      "correctIndices": [
-        0
-      ],
+      "correctIndices": [0],
       "explanation": "var is just syntax: the compiler infers the local variable type at compile time. It cannot be used for fields or parameters.",
       "points": 1
     },
@@ -249,9 +203,7 @@
         "Prevents serialization",
         "Locks the class during class loading"
       ],
-      "correctIndices": [
-        0
-      ],
+      "correctIndices": [0],
       "explanation": "A sealed type lists its permitted subclasses, which must be final, sealed, or non-sealed.",
       "points": 1
     },
@@ -264,9 +216,7 @@
         "It translates bytecode back to Java source",
         "It only interprets bytecode without optimizing"
       ],
-      "correctIndices": [
-        0
-      ],
+      "correctIndices": [0],
       "explanation": "HotSpot profiles execution and compiles frequently executed bytecode to native code for speed.",
       "points": 1
     },
@@ -280,10 +230,7 @@
         "It can be applied to local variables",
         "It replaces synchronization for compound operations"
       ],
-      "correctIndices": [
-        0,
-        2
-      ],
+      "correctIndices": [0, 2],
       "explanation": "volatile gives visibility and ordering for single reads/writes, not atomicity of compound operations like count++; it applies to fields only.",
       "points": 2
     },
@@ -296,9 +243,7 @@
         "They only work on static methods",
         "They make long computations run in parallel"
       ],
-      "correctIndices": [
-        0
-      ],
+      "correctIndices": [0],
       "explanation": "Java intrinsic monitors are reentrant; synchronized serializes access rather than parallelizing it.",
       "points": 1
     },
@@ -311,9 +256,7 @@
         "HashMap requires keys to be Serializable",
         "HashMap forces keys to be thread-safe"
       ],
-      "correctIndices": [
-        0
-      ],
+      "correctIndices": [0],
       "explanation": "HashMap stores the key in the bucket computed from its hashCode at insert time; mutating the key can make get() look in the wrong bucket.",
       "points": 1
     },
@@ -326,9 +269,7 @@
         "Returns Optional.empty()",
         "Returns a default value"
       ],
-      "correctIndices": [
-        0
-      ],
+      "correctIndices": [0],
       "explanation": "get() throws NoSuchElementException when empty; prefer orElse, orElseGet or orElseThrow.",
       "points": 1
     },
@@ -341,9 +282,7 @@
         "awaitTermination()",
         "cancel()"
       ],
-      "correctIndices": [
-        0
-      ],
+      "correctIndices": [0],
       "explanation": "shutdown() stops accepting new tasks and lets queued tasks finish. shutdownNow() interrupts running tasks and drops queued ones.",
       "points": 1
     },
@@ -356,39 +295,23 @@
         "The calling thread",
         "A cached thread pool created on demand"
       ],
-      "correctIndices": [
-        0
-      ],
+      "correctIndices": [0],
       "explanation": "Default async execution uses ForkJoinPool.commonPool(); pass an explicit Executor for control.",
       "points": 1
     },
     {
       "question": "Which Java version finalized virtual threads (JEP 444)?",
       "questionType": "single",
-      "options": [
-        "Java 21",
-        "Java 17",
-        "Java 11",
-        "Java 8"
-      ],
-      "correctIndices": [
-        0
-      ],
+      "options": ["Java 21", "Java 17", "Java 11", "Java 8"],
+      "correctIndices": [0],
       "explanation": "Virtual threads were finalized in Java 21; they are lightweight threads well suited to blocking I/O.",
       "points": 1
     },
     {
       "question": "What does String s1 = \"java\"; String s2 = new String(\"java\"); System.out.println(s1 == s2); print?",
       "questionType": "single",
-      "options": [
-        "false",
-        "true",
-        "Compile error",
-        "NullPointerException"
-      ],
-      "correctIndices": [
-        0
-      ],
+      "options": ["false", "true", "Compile error", "NullPointerException"],
+      "correctIndices": [0],
       "explanation": "s1 points to the interned literal in the string pool; new String creates a separate object, so references differ.",
       "points": 1
     },
@@ -401,24 +324,15 @@
         "It is thread-safe and synchronized",
         "Its instances are stored in the string pool"
       ],
-      "correctIndices": [
-        0
-      ],
+      "correctIndices": [0],
       "explanation": "StringBuilder is mutable and unsynchronized (fast single-threaded building); StringBuffer is the synchronized variant.",
       "points": 1
     },
     {
       "question": "What is the value of 10 / 3 in Java when both operands are int?",
       "questionType": "single",
-      "options": [
-        "3",
-        "3.33",
-        "4",
-        "ArithmeticException"
-      ],
-      "correctIndices": [
-        0
-      ],
+      "options": ["3", "3.33", "4", "ArithmeticException"],
+      "correctIndices": [0],
       "explanation": "Integer division truncates toward zero. Use 10.0 / 3 for a floating-point result.",
       "points": 1
     },
@@ -431,9 +345,7 @@
         "They only work with int values",
         "They cannot use enum constants"
       ],
-      "correctIndices": [
-        0
-      ],
+      "correctIndices": [0],
       "explanation": "A switch expression returns a value, and arrow (->) labels do not fall through so break is unnecessary.",
       "points": 1
     },
@@ -446,9 +358,7 @@
         "Whether the string is interned",
         "Whether the string has uppercase letters"
       ],
-      "correctIndices": [
-        0
-      ],
+      "correctIndices": [0],
       "explanation": "isEmpty() returns true only for length 0; isBlank() (Java 11+) also returns true for strings of only whitespace.",
       "points": 1
     }

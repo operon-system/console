@@ -1,5 +1,6 @@
 {
   "repository": "operon-system/operon",
+  "sourceRepository": "operon-system/console",
   "stateBranch": "release-state",
   "platforms": ["windows-x86_64"],
   "nightlyRetention": {
