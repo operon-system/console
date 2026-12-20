@@ -1,0 +1,397 @@
+{
+  "id": "toan-lop-1-toan-loi-van-tu-duy",
+  "title": "Toán lớp 1: Toán lời văn & Tư duy",
+  "description": "Giải toán có lời văn, tìm quy luật dãy số và câu đố tư duy logic lớp 1.",
+  "category": "toan-lop-1",
+  "difficulty": "hard",
+  "language": "vi",
+  "published": true,
+  "questions": [
+    {
+      "question": "Lớp 1A trồng được 20 cây xanh, lớp 1B trồng được 30 cây xanh. Cả hai lớp trồng được mấy cây?",
+      "questionType": "single",
+      "options": [
+        "40 cây xanh",
+        "50 cây xanh",
+        "60 cây xanh",
+        "10 cây xanh"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "20 + 30 = 50 cây xanh.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Một hộp có 24 chiếc bánh, cả nhà đã ăn hết 12 chiếc. Trong hộp còn lại mấy chiếc bánh?",
+      "questionType": "single",
+      "options": [
+        "36 chiếc bánh",
+        "10 chiếc bánh",
+        "12 chiếc bánh",
+        "14 chiếc bánh"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "24 - 12 = 12 chiếc bánh.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Số nhỏ nhất có hai chữ số giống nhau là số nào?",
+      "questionType": "single",
+      "options": [
+        "11",
+        "10",
+        "99",
+        "22"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Các số có hai chữ số giống nhau là 11, 22, 33... Nhỏ nhất là 11.",
+      "points": 3,
+      "durationSeconds": 75
+    },
+    {
+      "question": "Tìm số tiếp theo: 5, 10, 15, 20, ?",
+      "questionType": "single",
+      "options": [
+        "21",
+        "24",
+        "25",
+        "30"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Mỗi số tăng thêm 5 đơn vị: 20 + 5 = 25.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Hoa có 9 nhãn vở, Hà có 14 nhãn vở. Hà có nhiều hơn Hoa mấy nhãn vở?",
+      "questionType": "single",
+      "options": [
+        "23 nhãn vở",
+        "5 nhãn vở",
+        "4 nhãn vở",
+        "6 nhãn vở"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "14 - 9 = 5 nhãn vở.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Xếp hàng: Trước An có 3 bạn, sau An có 4 bạn. Hàng đó có tất cả mấy bạn?",
+      "questionType": "single",
+      "options": [
+        "9 bạn",
+        "6 bạn",
+        "7 bạn",
+        "8 bạn"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "Tính cả An nữa: 3 + 1 + 4 = 8 bạn.",
+      "points": 3,
+      "durationSeconds": 75
+    },
+    {
+      "question": "Nam có 14 quyển vở, mẹ mua thêm cho Nam 5 quyển vở nữa. Nam có tất cả mấy quyển vở?",
+      "questionType": "single",
+      "options": [
+        "9 quyển vở",
+        "20 quyển vở",
+        "19 quyển vở",
+        "18 quyển vở"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "14 + 5 = 19 quyển vở.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Mẹ nuôi 10 con gà mái và 8 con gà trống. Nhà mẹ có tất cả mấy con gà?",
+      "questionType": "single",
+      "options": [
+        "18 con gà",
+        "2 con gà",
+        "19 con gà",
+        "16 con gà"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "10 + 8 = 18 con gà.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Điền số còn thiếu: 10, 20, 30, ?, 50",
+      "questionType": "single",
+      "options": [
+        "40",
+        "60",
+        "35",
+        "45"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Đây là dãy số tròn chục tăng dần: 30 rồi đến 40.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Lan hái được 12 bông hoa, Mai hái được 7 bông hoa. Cả hai bạn hái được bao nhiêu bông hoa?",
+      "questionType": "single",
+      "options": [
+        "18 bông hoa",
+        "19 bông hoa",
+        "20 bông hoa",
+        "5 bông hoa"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "12 + 7 = 19 bông hoa.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Xe buýt chở 25 người, đến bến có 5 người xuống xe. Trên xe còn lại mấy người?",
+      "questionType": "single",
+      "options": [
+        "20 người",
+        "21 người",
+        "15 người",
+        "30 người"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "25 - 5 = 20 người.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Điền số vào dấu ?: 1, 3, 5, ?, 9",
+      "questionType": "single",
+      "options": [
+        "6",
+        "7",
+        "8",
+        "4"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "Mỗi số tăng thêm 2 đơn vị: 5 + 2 = 7.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Hiện nay anh 8 tuổi, em 5 tuổi. Khi em 7 tuổi thì anh mấy tuổi?",
+      "questionType": "single",
+      "options": [
+        "10 tuổi",
+        "8 tuổi",
+        "12 tuổi",
+        "9 tuổi"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Em tăng thêm 2 tuổi (5 → 7) nên anh cũng tăng 2 tuổi: 8 + 2 = 10 tuổi.",
+      "points": 3,
+      "durationSeconds": 75
+    },
+    {
+      "question": "An gấp được 7 chiếc thuyền, Minh gấp được nhiều hơn An 3 chiếc. Minh gấp được mấy chiếc thuyền?",
+      "questionType": "single",
+      "options": [
+        "10 chiếc thuyền",
+        "9 chiếc thuyền",
+        "11 chiếc thuyền",
+        "4 chiếc thuyền"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Nhiều hơn 3 chiếc: 7 + 3 = 10 chiếc thuyền.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Tổ Một có 15 bạn, trong đó có 5 bạn nữ. Tổ Một có bao nhiêu bạn nam?",
+      "questionType": "single",
+      "options": [
+        "11 bạn nam",
+        "9 bạn nam",
+        "10 bạn nam",
+        "20 bạn nam"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "15 - 5 = 10 bạn nam.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Bình có 18 viên bi, Bình cho em 6 viên bi. Bình còn lại bao nhiêu viên bi?",
+      "questionType": "single",
+      "options": [
+        "11 viên bi",
+        "13 viên bi",
+        "12 viên bi",
+        "24 viên bi"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "18 - 6 = 12 viên bi.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Điền số vào dấu ?: 90, 80, 70, ?, 50",
+      "questionType": "single",
+      "options": [
+        "65",
+        "40",
+        "55",
+        "60"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "Dãy số tròn chục giảm dần: 70 giảm 10 còn 60.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Tìm số còn thiếu: 10, 8, 6, ?, 2",
+      "questionType": "single",
+      "options": [
+        "0",
+        "5",
+        "4",
+        "3"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Mỗi số giảm đi 2 đơn vị: 6 - 2 = 4.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Lấy số lớn nhất có 1 chữ số cộng với số bé nhất có 2 chữ số được kết quả là:",
+      "questionType": "single",
+      "options": [
+        "10",
+        "20",
+        "19",
+        "18"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Số lớn nhất có 1 chữ số là 9; số bé nhất có 2 chữ số là 10. 9 + 10 = 19.",
+      "points": 3,
+      "durationSeconds": 75
+    },
+    {
+      "question": "Chọn TẤT CẢ các số có 2 chữ số giống nhau:",
+      "questionType": "multi",
+      "options": [
+        "77",
+        "27",
+        "70",
+        "22"
+      ],
+      "correctIndices": [
+        0,
+        3
+      ],
+      "explanation": "22 và 77 có chữ số hàng chục và hàng đơn vị giống nhau.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Tìm số tiếp theo của dãy: 2, 4, 6, ?, 10",
+      "questionType": "single",
+      "options": [
+        "5",
+        "8",
+        "9",
+        "7"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "Mỗi số tăng thêm 2 đơn vị: 6 + 2 = 8.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Quyển truyện có 45 trang, bé đã đọc được 25 trang. Bé còn phải đọc mấy trang nữa?",
+      "questionType": "single",
+      "options": [
+        "20 trang",
+        "25 trang",
+        "70 trang",
+        "15 trang"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "45 - 25 = 20 trang.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Chọn TẤT CẢ các câu trả lời ĐÚNG:",
+      "questionType": "multi",
+      "options": [
+        "Số liền sau 19 là 20",
+        "10 là số có 1 chữ số",
+        "1 tuần có 7 ngày",
+        "5 + 4 = 10"
+      ],
+      "correctIndices": [
+        0,
+        2
+      ],
+      "explanation": "1 tuần có 7 ngày và số liền sau 19 là 20 đều đúng.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Bà có 16 quả cam, bà biếu ông bà ngoại 6 quả và cho bé 4 quả. Bà còn lại mấy quả cam?",
+      "questionType": "single",
+      "options": [
+        "10 quả cam",
+        "4 quả cam",
+        "12 quả cam",
+        "6 quả cam"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "16 - 6 = 10, rồi 10 - 4 = 6 quả cam.",
+      "points": 2,
+      "durationSeconds": 60
+    }
+  ]
+}

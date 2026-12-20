@@ -1,0 +1,427 @@
+{
+  "id": "toan-lop-1-hinh-hoc-truc-quan",
+  "title": "Toán lớp 1: Hình học & Vị trí trực quan",
+  "description": "Nhận biết hình tròn, vuông, tam giác, chữ nhật, khối lập phương và vị trí trong không gian.",
+  "category": "toan-lop-1",
+  "difficulty": "easy",
+  "language": "vi",
+  "published": true,
+  "questions": [
+    {
+      "question": "Viên gạch lát nền có 4 cạnh bằng nhau là dạng hình gì?",
+      "questionType": "single",
+      "options": [
+        "Hình vuông",
+        "Hình tròn",
+        "Hình tam giác",
+        "Hình chữ nhật"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "4 cạnh bằng nhau là đặc điểm của hình vuông.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Chiếc khăn quàng đỏ khi gấp phẳng thường có dạng hình gì?",
+      "questionType": "single",
+      "options": [
+        "Hình tam giác",
+        "Hình vuông",
+        "Hình tròn",
+        "Hình chữ nhật"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Khăn quàng đỏ có 3 cạnh, dạng hình tam giác.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Quyển vở học sinh thường có dạng hình gì?",
+      "questionType": "single",
+      "options": [
+        "Khối lập phương",
+        "Hình tròn",
+        "Hình chữ nhật",
+        "Hình tam giác"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Trang bìa quyển vở có 2 cạnh dài và 2 cạnh ngắn, dạng hình chữ nhật.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Khối hình giống hộp sữa / hộp bút dưới đây gọi là gì?",
+      "questionType": "single",
+      "options": [
+        "Khối lập phương",
+        "Hình tròn",
+        "Hình chữ nhật",
+        "Khối hộp chữ nhật"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "Khối hộp chữ nhật có các mặt là hình chữ nhật.",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 120'%3E%3Cpolygon points='45,20 125,20 105,42 25,42' fill='%23fcd34d' stroke='%23b45309' stroke-width='2'/%3E%3Crect x='25' y='42' width='80' height='54' fill='%23fbbf24' stroke='%23b45309' stroke-width='2'/%3E%3Cpolygon points='105,42 125,20 125,74 105,96' fill='%23f59e0b' stroke='%23b45309' stroke-width='2'/%3E%3C/svg%3E"
+    },
+    {
+      "question": "Trong 3 hình dưới đây, hình nào nằm Ở GIỮA?",
+      "questionType": "single",
+      "options": [
+        "Hình vuông xanh",
+        "Hình tròn đỏ",
+        "Hình tam giác xanh lá",
+        "Không có hình nào"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Hình vuông xanh nằm giữa hình tròn đỏ và hình tam giác.",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 210 80'%3E%3Ccircle cx='40' cy='40' r='18' fill='%23ef4444'/%3E%3Crect x='87' y='22' width='36' height='36' fill='%233b82f6'/%3E%3Cpolygon points='170,20 150,58 190,58' fill='%2310b981'/%3E%3C/svg%3E"
+    },
+    {
+      "question": "Lá cờ Tổ quốc hình chữ nhật có mấy cạnh?",
+      "questionType": "single",
+      "options": [
+        "2 cạnh",
+        "3 cạnh",
+        "5 cạnh",
+        "4 cạnh"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "Hình chữ nhật có 4 cạnh.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Hình màu cam dưới đây là hình gì?",
+      "questionType": "single",
+      "options": [
+        "Hình tam giác",
+        "Hình chữ nhật",
+        "Hình vuông",
+        "Hình tròn"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "Hình chữ nhật có 2 cạnh dài bằng nhau và 2 cạnh ngắn bằng nhau.",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 110'%3E%3Crect x='15' y='24' width='130' height='62' fill='%23f59e0b' stroke='%2392400e' stroke-width='3'/%3E%3C/svg%3E"
+    },
+    {
+      "question": "Hình tam giác màu tím đang quay ngược là hình có mấy cạnh?",
+      "questionType": "single",
+      "options": [
+        "2 cạnh",
+        "5 cạnh",
+        "3 cạnh",
+        "4 cạnh"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Dù xoay theo hướng nào, hình tam giác luôn có đúng 3 cạnh.",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpolygon points='20,24 100,24 60,98' fill='%238b5cf6' stroke='%235b21b6' stroke-width='3'/%3E%3C/svg%3E"
+    },
+    {
+      "question": "Đoàn tàu trong hình có mấy bánh xe hình tròn?",
+      "questionType": "single",
+      "options": [
+        "3 hình tròn",
+        "2 hình tròn",
+        "5 hình tròn",
+        "4 hình tròn"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Có 3 bánh xe hình tròn màu xám ở phía dưới.",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 110'%3E%3Crect x='20' y='30' width='90' height='45' fill='%233b82f6' stroke='%231e293b' stroke-width='2'/%3E%3Crect x='115' y='45' width='55' height='30' fill='%2310b981' stroke='%231e293b' stroke-width='2'/%3E%3Ccircle cx='45' cy='85' r='12' fill='%23334155'/%3E%3Ccircle cx='85' cy='85' r='12' fill='%23334155'/%3E%3Ccircle cx='145' cy='85' r='12' fill='%23334155'/%3E%3C/svg%3E"
+    },
+    {
+      "question": "Chia đôi hình vuông theo đường chéo, ta thấy mấy hình tam giác?",
+      "questionType": "single",
+      "options": [
+        "3 hình tam giác",
+        "1 hình tam giác",
+        "2 hình tam giác",
+        "4 hình tam giác"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Đường chéo chia hình vuông thành đúng 2 hình tam giác.",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect x='20' y='20' width='80' height='80' fill='%23bbf7d0' stroke='%2315803d' stroke-width='2.5'/%3E%3Cline x1='20' y1='20' x2='100' y2='100' stroke='%2315803d' stroke-width='2.5'/%3E%3C/svg%3E"
+    },
+    {
+      "question": "Hình vuông có mấy cạnh bằng nhau?",
+      "questionType": "single",
+      "options": [
+        "5 cạnh",
+        "3 cạnh",
+        "2 cạnh",
+        "4 cạnh"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "Hình vuông luôn có 4 cạnh bằng nhau.",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect x='25' y='25' width='70' height='70' fill='%2306b6d4' stroke='%23155e75' stroke-width='3'/%3E%3C/svg%3E"
+    },
+    {
+      "question": "Chọn TẤT CẢ các hình có đúng 4 cạnh:",
+      "questionType": "multi",
+      "options": [
+        "Hình tam giác",
+        "Hình tròn",
+        "Hình chữ nhật",
+        "Hình vuông"
+      ],
+      "correctIndices": [
+        2,
+        3
+      ],
+      "explanation": "Cả hình vuông và hình chữ nhật đều có 4 cạnh.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Hai hình vuông nhỏ ghép cạnh nhau tạo thành 1 hình lớn. Có tất cả mấy hình vuông?",
+      "questionType": "single",
+      "options": [
+        "1 hình vuông",
+        "2 hình vuông",
+        "4 hình vuông",
+        "3 hình vuông"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "Có 2 hình vuông nhỏ, khi ghép cạnh nhau sẽ tạo thành 1 hình chữ nhật lớn (không phải hình vuông).",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 100'%3E%3Crect x='20' y='20' width='60' height='60' fill='%23bfdbfe' stroke='%231d4ed8' stroke-width='2.5'/%3E%3Crect x='80' y='20' width='60' height='60' fill='%23bfdbfe' stroke='%231d4ed8' stroke-width='2.5'/%3E%3C/svg%3E"
+    },
+    {
+      "question": "Mặt đồng hồ treo tường hình tròn có dạng hình gì?",
+      "questionType": "single",
+      "options": [
+        "Hình chữ nhật",
+        "Hình tròn",
+        "Hình vuông",
+        "Hình tam giác"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "Mặt đồng hồ tròn có dạng hình tròn.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Ngôi nhà trong hình có mấy hình tam giác?",
+      "questionType": "single",
+      "options": [
+        "0 hình tam giác",
+        "3 hình tam giác",
+        "2 hình tam giác",
+        "1 hình tam giác"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "Phần mái nhà màu đỏ là 1 hình tam giác.",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 150'%3E%3Cpolygon points='80,15 25,65 135,65' fill='%23ef4444' stroke='%231e293b' stroke-width='2'/%3E%3Crect x='35' y='65' width='90' height='70' fill='%23fef08a' stroke='%231e293b' stroke-width='2'/%3E%3Crect x='68' y='95' width='24' height='40' fill='%2393c5fd' stroke='%231e293b' stroke-width='2'/%3E%3C/svg%3E"
+    },
+    {
+      "question": "Chọn TẤT CẢ những vật có dạng hình tròn:",
+      "questionType": "multi",
+      "options": [
+        "Quyển vở",
+        "Đồng xu",
+        "Mặt đồng hồ tròn",
+        "Biển báo tam giác"
+      ],
+      "correctIndices": [
+        1,
+        2
+      ],
+      "explanation": "Mặt đồng hồ tròn và đồng xu có dạng hình tròn.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Đồ vật nào sau đây có dạng khối lập phương?",
+      "questionType": "single",
+      "options": [
+        "Con xúc xắc",
+        "Quả bóng đá",
+        "Chiếc cốc",
+        "Quyển sách dày"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Con xúc xắc có 6 mặt vuông bằng nhau.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Quan sát hình: Hình tròn màu đỏ nằm ở bên nào của hình vuông xanh?",
+      "questionType": "single",
+      "options": [
+        "Bên trái",
+        "Bên phải",
+        "Phía dưới",
+        "Phía trên"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Nhìn từ trái sang phải, hình tròn đỏ đứng bên trái hình vuông xanh.",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 90'%3E%3Ccircle cx='45' cy='45' r='22' fill='%23ef4444'/%3E%3Crect x='105' y='23' width='44' height='44' fill='%233b82f6'/%3E%3C/svg%3E"
+    },
+    {
+      "question": "Quan sát hình: Hình tam giác nằm ở vị trí nào so với hình vuông cam?",
+      "questionType": "single",
+      "options": [
+        "Bên trái",
+        "Bên phải",
+        "Phía dưới",
+        "Phía trên"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "Hình tam giác xanh nằm ở phía trên hình vuông cam.",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'%3E%3Cpolygon points='60,12 32,56 88,56' fill='%2310b981'/%3E%3Crect x='36' y='74' width='48' height='48' fill='%23f59e0b'/%3E%3C/svg%3E"
+    },
+    {
+      "question": "Hình màu xanh lá cây dưới đây là hình gì?",
+      "questionType": "single",
+      "options": [
+        "Hình chữ nhật",
+        "Hình vuông",
+        "Hình tam giác",
+        "Hình tròn"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Hình tam giác có 3 cạnh và 3 đỉnh.",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpolygon points='60,16 18,98 102,98' fill='%2310b981' stroke='%23065f46' stroke-width='3'/%3E%3C/svg%3E"
+    },
+    {
+      "question": "Bánh xe đạp có dạng hình gì?",
+      "questionType": "single",
+      "options": [
+        "Hình tam giác",
+        "Hình tròn",
+        "Hình chữ nhật",
+        "Hình vuông"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "Bánh xe đạp có dạng hình tròn để lăn dễ dàng.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Hình màu xanh dương dưới đây là hình gì?",
+      "questionType": "single",
+      "options": [
+        "Hình vuông",
+        "Hình chữ nhật",
+        "Hình tròn",
+        "Hình tam giác"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Hình vuông có 4 cạnh dài bằng nhau và 4 góc vuông.",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect x='22' y='22' width='76' height='76' fill='%233b82f6' stroke='%231e40af' stroke-width='3'/%3E%3C/svg%3E"
+    },
+    {
+      "question": "Đây là hình gì?",
+      "questionType": "single",
+      "options": [
+        "Hình tròn",
+        "Hình vuông",
+        "Hình tam giác",
+        "Hình chữ nhật"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Hình tròn có đường bao cong khép kín, không có cạnh góc.",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='44' fill='%23ef4444' stroke='%23991b1b' stroke-width='3'/%3E%3C/svg%3E"
+    },
+    {
+      "question": "Khối hình dưới đây (giống con xúc xắc) gọi là gì?",
+      "questionType": "single",
+      "options": [
+        "Hình tròn",
+        "Hình tam giác",
+        "Khối hộp chữ nhật",
+        "Khối lập phương"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "Khối lập phương có 6 mặt đều là hình vuông bằng nhau.",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpolygon points='60,16 100,36 60,56 20,36' fill='%2393c5fd' stroke='%231d4ed8' stroke-width='2'/%3E%3Cpolygon points='20,36 60,56 60,102 20,82' fill='%2360a5fa' stroke='%231d4ed8' stroke-width='2'/%3E%3Cpolygon points='60,56 100,36 100,82 60,102' fill='%233b82f6' stroke='%231d4ed8' stroke-width='2'/%3E%3C/svg%3E"
+    }
+  ]
+}

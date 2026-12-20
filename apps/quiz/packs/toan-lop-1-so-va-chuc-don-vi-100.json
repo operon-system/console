@@ -1,0 +1,429 @@
+{
+  "id": "toan-lop-1-so-va-chuc-don-vi-100",
+  "title": "Toán lớp 1: Số đến 100 & Chục - Đơn vị",
+  "description": "Đọc viết số có 2 chữ số, tách chục - đơn vị, số liền trước/sau và so sánh đến 100.",
+  "category": "toan-lop-1",
+  "difficulty": "medium",
+  "language": "vi",
+  "published": true,
+  "questions": [
+    {
+      "question": "Chọn TẤT CẢ các số lớn hơn 65:",
+      "questionType": "multi",
+      "options": [
+        "90",
+        "72",
+        "59",
+        "65"
+      ],
+      "correctIndices": [
+        0,
+        1
+      ],
+      "explanation": "72 > 65 và 90 > 65.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Trong các số 82, 28, 65, 91, số nào LỚN NHẤT?",
+      "questionType": "single",
+      "options": [
+        "28",
+        "82",
+        "65",
+        "91"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "Số 91 có hàng chục là 9 (lớn nhất).",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Số gồm 3 chục và 8 đơn vị là số nào?",
+      "questionType": "single",
+      "options": [
+        "48",
+        "11",
+        "38",
+        "83"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Viết hàng chục (3) trước, hàng đơn vị (8) sau được số 38.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Số liền trước của số 40 là số nào?",
+      "questionType": "single",
+      "options": [
+        "39",
+        "38",
+        "30",
+        "41"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Đếm lùi 1 đơn vị từ 40: 40 - 1 = 39.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Trong các số 34, 19, 43, 27, số nào BÉ NHẤT?",
+      "questionType": "single",
+      "options": [
+        "27",
+        "43",
+        "19",
+        "34"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Số 19 có hàng chục là 1 (bé nhất).",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Số \"chín mươi mốt\" được viết là:",
+      "questionType": "single",
+      "options": [
+        "901",
+        "90",
+        "19",
+        "91"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "9 chục và 1 đơn vị viết là 91.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Điền dấu thích hợp: 73 ... 78",
+      "questionType": "single",
+      "options": [
+        "<",
+        ">",
+        "="
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Cùng có 7 chục, so sánh hàng đơn vị: 3 < 8 nên 73 < 78.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Chọn TẤT CẢ các số tròn chục:",
+      "questionType": "multi",
+      "options": [
+        "80",
+        "30",
+        "35",
+        "18"
+      ],
+      "correctIndices": [
+        0,
+        1
+      ],
+      "explanation": "Số tròn chục có chữ số hàng đơn vị là 0: 30 và 80.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Có bao nhiêu số tròn chục có 2 chữ số (từ 10 đến 90)?",
+      "questionType": "single",
+      "options": [
+        "8 số",
+        "10 số",
+        "11 số",
+        "9 số"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "Đó là các số: 10, 20, 30, 40, 50, 60, 70, 80, 90 (9 số).",
+      "points": 2,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Số gồm 9 chục và 5 đơn vị là số nào?",
+      "questionType": "single",
+      "options": [
+        "14",
+        "59",
+        "105",
+        "95"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "Viết hàng chục (9) trước, hàng đơn vị (5) sau được số 95.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Số \"ba mươi lăm\" được viết là:",
+      "questionType": "single",
+      "options": [
+        "305",
+        "34",
+        "35",
+        "53"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "3 chục và 5 đơn vị viết là 35.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Số 21 đọc là:",
+      "questionType": "single",
+      "options": [
+        "Hai mươi một",
+        "Mười hai",
+        "Hai mươi mốt",
+        "Hai một"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Số 21 đọc đúng chuẩn là hai mươi mốt.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Số 48 đọc là:",
+      "questionType": "single",
+      "options": [
+        "Bốn mươi bốn",
+        "Bốn tám",
+        "Tám mươi bốn",
+        "Bốn mươi tám"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "48 đọc là bốn mươi tám.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Chọn TẤT CẢ các số có chữ số hàng chục bằng 4:",
+      "questionType": "multi",
+      "options": [
+        "49",
+        "54",
+        "14",
+        "41"
+      ],
+      "correctIndices": [
+        0,
+        3
+      ],
+      "explanation": "41 và 49 có chữ số hàng chục là 4. Còn 14 và 54 có hàng đơn vị là 4.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Số 50 gồm mấy chục và mấy đơn vị?",
+      "questionType": "single",
+      "options": [
+        "5 chục và 0 đơn vị",
+        "5 chục và 5 đơn vị",
+        "0 chục và 5 đơn vị",
+        "50 chục và 0 đơn vị"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Chữ số hàng chục là 5, hàng đơn vị là 0.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Số 83 gồm mấy chục và mấy đơn vị?",
+      "questionType": "single",
+      "options": [
+        "8 chục và 8 đơn vị",
+        "3 chục và 8 đơn vị",
+        "80 chục và 3 đơn vị",
+        "8 chục và 3 đơn vị"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "Chữ số hàng chục là 8, hàng đơn vị là 3.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Số bé nhất có 2 chữ số là số nào?",
+      "questionType": "single",
+      "options": [
+        "10",
+        "11",
+        "9",
+        "1"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Từ 0 đến 9 có 1 chữ số; số đầu tiên có 2 chữ số là 10.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Điền dấu thích hợp: 54 ... 45",
+      "questionType": "single",
+      "options": [
+        "<",
+        "=",
+        ">"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "So sánh hàng chục: 5 chục > 4 chục nên 54 > 45.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Số gồm 6 chục và 2 đơn vị là số nào?",
+      "questionType": "single",
+      "options": [
+        "26",
+        "62",
+        "72",
+        "8"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "Viết hàng chục (6) trước, hàng đơn vị (2) sau được số 62.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Số liền trước của số 100 là số nào?",
+      "questionType": "single",
+      "options": [
+        "10",
+        "90",
+        "99",
+        "98"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "99 rồi đến 100.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Số 60 đọc là:",
+      "questionType": "single",
+      "options": [
+        "Mười sáu",
+        "Sáu chục không",
+        "Sáu mươi",
+        "Sáu không"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "60 là số tròn chục, đọc là sáu mươi.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Số liền sau của số 69 là số nào?",
+      "questionType": "single",
+      "options": [
+        "71",
+        "68",
+        "70",
+        "60"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Đếm thêm 1 đơn vị sau 69 là 70.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Số \"bảy mươi tư\" được viết là:",
+      "questionType": "single",
+      "options": [
+        "74",
+        "75",
+        "47",
+        "704"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "7 chục và 4 đơn vị viết là 74.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Chọn TẤT CẢ các số bé hơn 30:",
+      "questionType": "multi",
+      "options": [
+        "15",
+        "42",
+        "30",
+        "29"
+      ],
+      "correctIndices": [
+        0,
+        3
+      ],
+      "explanation": "15 < 30 và 29 < 30.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Số 47 gồm mấy chục và mấy đơn vị?",
+      "questionType": "single",
+      "options": [
+        "4 chục và 0 đơn vị",
+        "7 chục và 4 đơn vị",
+        "4 chục và 7 đơn vị",
+        "40 chục và 7 đơn vị"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Chữ số hàng chục là 4, hàng đơn vị là 7.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Số lớn nhất có 2 chữ số là số nào?",
+      "questionType": "single",
+      "options": [
+        "100",
+        "98",
+        "99",
+        "90"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "99 là số lớn nhất có 2 chữ số (100 có 3 chữ số).",
+      "points": 1,
+      "durationSeconds": 45
+    }
+  ]
+}
