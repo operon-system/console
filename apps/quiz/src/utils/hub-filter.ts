@@ -1,3 +1,4 @@
+/* cspell:ignore phuong thuc duong gdpt hinh khoi giac suat viet */
 import type { HubPackSummary } from '../quiz-repo';
 
 export const KNOWN_TAG_I18N_KEYS: Record<string, string> = {
