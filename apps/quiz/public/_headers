@@ -9,3 +9,7 @@
 
 /css/*
   Cache-Control: public, max-age=31536000, immutable
+
+/templates/*.csv
+  Content-Type: text/csv; charset=utf-8
+  Cache-Control: public, max-age=3600
