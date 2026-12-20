@@ -1,8 +1,8 @@
 {
   "$schema": "./quiz-pack.schema.json",
   "id": "java-jvm-concurrency-vi",
-  "title": "Java JVM, GC & Concurrency (VN–EN)",
-  "description": "Ôn tập phỏng vấn Java nâng cao bằng tiếng Việt kèm thuật ngữ gốc: Heap/Stack/Metaspace, G1GC/ZGC, volatile, synchronized, ThreadPoolExecutor, CompletableFuture và Virtual Threads.",
+  "title": "Java nâng cao: JVM, GC & Concurrency",
+  "description": "20 câu hỏi tiếng Việt kèm thuật ngữ gốc về Heap/Stack/Metaspace, G1GC/ZGC, volatile, synchronized, ThreadPoolExecutor, CompletableFuture và Virtual Threads. Dành cho phỏng vấn Java nâng cao. Có giải thích sau mỗi câu.",
   "category": "java",
   "difficulty": "hard",
   "language": "vi",

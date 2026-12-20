@@ -2,7 +2,7 @@
   "$schema": "./quiz-pack.schema.json",
   "id": "toan-lop-7-thu-thap-du-lieu-va-xac-suat",
   "title": "Toán lớp 7: Thu thập dữ liệu, Biểu đồ & Xác suất",
-  "description": "Chuyên đề phân loại dữ liệu, biểu đồ hình quạt tròn, biểu đồ đoạn thẳng, biến cố ngẫu nhiên và xác suất theo GDPT 2018.",
+  "description": "Chuyên đề phân loại dữ liệu, biểu đồ hình quạt tròn, biểu đồ đoạn thẳng, biến cố ngẫu nhiên và xác suất theo GDPT 2018. Có giải thích sau mỗi câu.",
   "category": "toan-lop-7",
   "difficulty": "easy",
   "language": "vi",

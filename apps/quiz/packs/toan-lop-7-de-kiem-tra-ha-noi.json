@@ -2,7 +2,7 @@
   "$schema": "./quiz-pack.schema.json",
   "id": "toan-lop-7-de-kiem-tra-ha-noi",
   "title": "Toán lớp 7: Đề tổng hợp kiểm tra Hà Nội",
-  "description": "Bộ 30 câu hỏi tổng hợp Đại số, Hình học, Thống kê & Xác suất chuẩn cấu trúc đề kiểm tra giữa kì và cuối kì tại các trường THCS Hà Nội (GDPT 2018).",
+  "description": "30 câu tổng hợp Đại số, Hình học, Thống kê & Xác suất, mô phỏng đề kiểm tra giữa kì và cuối kì lớp 7 (GDPT 2018), sát kiểu đề các trường THCS Hà Nội. Có giải thích sau mỗi câu.",
   "category": "toan-lop-7",
   "difficulty": "hard",
   "language": "vi",

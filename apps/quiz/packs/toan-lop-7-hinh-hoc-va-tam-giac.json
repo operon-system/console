@@ -2,7 +2,7 @@
   "$schema": "./quiz-pack.schema.json",
   "id": "toan-lop-7-hinh-hoc-va-tam-giac",
   "title": "Toán lớp 7: Hình khối, Góc, Song song & Tam giác",
-  "description": "Chuyên đề hình hộp chữ nhật, hình lăng trụ đứng, góc kề bù/đối đỉnh, hai đường thẳng song song, tam giác bằng nhau, tam giác cân và các đường đồng quy.",
+  "description": "Chuyên đề hình hộp chữ nhật, hình lăng trụ đứng, góc kề bù/đối đỉnh, hai đường thẳng song song, tam giác bằng nhau, tam giác cân và các đường đồng quy. Có giải thích sau mỗi câu.",
   "category": "toan-lop-7",
   "difficulty": "medium",
   "language": "vi",

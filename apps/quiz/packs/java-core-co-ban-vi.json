@@ -1,8 +1,8 @@
 {
   "$schema": "./quiz-pack.schema.json",
   "id": "java-core-co-ban-vi",
-  "title": "Java Core: Ngôn ngữ, OOP & Collections (VN–EN)",
-  "description": "Ôn tập Java Core bằng tiếng Việt đan xen thuật ngữ tiếng Anh: String Pool, OOP, equals/hashCode, Exceptions, Collections, Generics và Stream API.",
+  "title": "Java Core: Ngôn ngữ, OOP & Collections",
+  "description": "20 câu hỏi tiếng Việt kèm thuật ngữ tiếng Anh: String Pool, OOP, equals/hashCode, Exceptions, Collections, Generics và Stream API. Phù hợp ôn phỏng vấn Java cơ bản. Có giải thích sau mỗi câu.",
   "category": "java",
   "difficulty": "medium",
   "language": "vi",

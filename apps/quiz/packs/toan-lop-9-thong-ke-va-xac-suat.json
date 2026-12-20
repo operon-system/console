@@ -1,8 +1,8 @@
 {
   "$schema": "./quiz-pack.schema.json",
   "id": "toan-lop-9-thong-ke-va-xac-suat",
-  "title": "Toán lớp 9: Thống kê & Xác suất (GDPT 2018)",
-  "description": "Chuyên đề bảng tần số, tần số tương đối, biểu đồ tần số ghép nhóm, phép thử ngẫu nhiên và xác suất cổ điển.",
+  "title": "Toán lớp 9: Thống kê & Xác suất",
+  "description": "Chuyên đề bảng tần số, tần số tương đối, biểu đồ tần số ghép nhóm, phép thử ngẫu nhiên và xác suất cổ điển. Có giải thích sau mỗi câu.",
   "category": "toan-lop-9",
   "difficulty": "easy",
   "language": "vi",

@@ -2,7 +2,7 @@
   "$schema": "./quiz-pack.schema.json",
   "id": "toan-lop-9-ham-so-bac-hai-va-viet",
   "title": "Toán lớp 9: Hàm số y = ax² & Định lí Vi-ét",
-  "description": "Chuyên đề hàm số bậc hai y = ax² (a ≠ 0), tương giao parabol - đường thẳng, phương trình bậc hai và ứng dụng Định lí Vi-ét.",
+  "description": "Chuyên đề hàm số bậc hai y = ax² (a ≠ 0), tương giao parabol - đường thẳng, phương trình bậc hai và ứng dụng Định lí Vi-ét. Có giải thích sau mỗi câu.",
   "category": "toan-lop-9",
   "difficulty": "medium",
   "language": "vi",

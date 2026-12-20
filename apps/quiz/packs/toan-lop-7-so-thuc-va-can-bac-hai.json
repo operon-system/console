@@ -2,7 +2,7 @@
   "$schema": "./quiz-pack.schema.json",
   "id": "toan-lop-7-so-thuc-va-can-bac-hai",
   "title": "Toán lớp 7: Số thực & Căn bậc hai số học",
-  "description": "Chuyên đề số thập phân hữu hạn và vô hạn tuần hoàn, làm tròn số, số vô tỉ, căn bậc hai số học, tập hợp số thực ℝ và giá trị tuyệt đối.",
+  "description": "Chuyên đề số thập phân hữu hạn và vô hạn tuần hoàn, làm tròn số, số vô tỉ, căn bậc hai số học, tập hợp số thực ℝ và giá trị tuyệt đối. Có giải thích sau mỗi câu.",
   "category": "toan-lop-7",
   "difficulty": "medium",
   "language": "vi",

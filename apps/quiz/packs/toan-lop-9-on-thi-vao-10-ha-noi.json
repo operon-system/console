@@ -2,7 +2,7 @@
   "$schema": "./quiz-pack.schema.json",
   "id": "toan-lop-9-on-thi-vao-10-ha-noi",
   "title": "Toán lớp 9: Đề tổng hợp ôn thi vào 10 Hà Nội",
-  "description": "Bộ 30 câu hỏi tổng hợp Đại số, Hình học, Thống kê & Xác suất bám sát cấu trúc đề tuyển sinh vào lớp 10 THPT Hà Nội (GDPT 2018).",
+  "description": "30 câu tổng hợp Đại số, Hình học, Thống kê & Xác suất, bám sát cấu trúc đề tuyển sinh vào lớp 10 THPT Hà Nội (GDPT 2018). Có giải thích sau mỗi câu.",
   "category": "toan-lop-9",
   "difficulty": "hard",
   "language": "vi",

@@ -1,12 +1,12 @@
 {
   "id": "java-core",
-  "title": "Java Core Essentials",
-  "description": "Core Java language, collections, generics, streams, JVM and concurrency fundamentals. Grows over time.",
+  "title": "Java Core: Kiến thức nền tảng (tiếng Anh)",
+  "description": "29 câu hỏi Java Core bằng tiếng Anh (kèm giải thích): String, OOP, Collections, Generics, Stream, JVM và đa luồng. Dành cho người Việt luyện phỏng vấn và làm quen thuật ngữ tiếng Anh.",
   "category": "java",
   "difficulty": "medium",
   "language": "en",
   "published": true,
-  "tags": ["java"],
+  "tags": ["java", "core-java", "oop", "interview"],
   "logo": "/logos/java.svg",
   "questions": [
     {

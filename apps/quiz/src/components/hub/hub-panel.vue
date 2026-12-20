@@ -60,6 +60,7 @@ import {
 } from '../../hub-client';
 import { $t } from '../../locales';
 import { useQuizStore } from '../../stores/quiz';
+import { resetDocumentSeo, setDocumentSeo } from '../../utils/seo';
 import {
   categoryLabel,
   difficultyLabel,
@@ -126,12 +127,16 @@ const previewQuestions = computed(() => {
   return list.slice(0, 3) as { options?: string[]; question?: string }[];
 });
 
-async function copyShareLink(item: HubPackSummary) {
+function packShareUrl(item: HubPackSummary): string {
   const origin =
     globalThis.window === undefined
       ? 'https://quiz.tuquet.com'
       : window.location.origin;
-  const url = `${origin}/hub?pack=${encodeURIComponent(item.id)}`;
+  return `${origin}/hub?pack=${encodeURIComponent(item.id)}`;
+}
+
+async function copyShareLink(item: HubPackSummary) {
+  const url = packShareUrl(item);
   try {
     await navigator.clipboard?.writeText(url);
     emit('notify', 'success', $t('quiz.shareLinkCopied'));
@@ -146,6 +151,11 @@ async function openPreview(item: HubPackSummary) {
   previewError.value = null;
   previewOpen.value = true;
   previewLoading.value = true;
+  setDocumentSeo({
+    description: item.description,
+    title: `${item.title} – Operon Quiz`,
+    url: packShareUrl(item),
+  });
   try {
     previewDetail.value = await fetchHubPack(item.id);
   } catch (error_) {
@@ -408,6 +418,10 @@ watch(installed, () => {
   queueMicrotask(() => {
     void silentRefresh();
   });
+});
+
+watch(previewOpen, (open) => {
+  if (!open) resetDocumentSeo();
 });
 
 onMounted(() => {
