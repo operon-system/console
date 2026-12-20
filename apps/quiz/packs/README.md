@@ -1,5 +1,7 @@
 # Quiz pack IDs, slugs & SEO
 
+<!-- cspell:ignore phep -->
+
 Every pack has a canonical `id` and an optional SEO alias `slug`.
 
 ## 1. Two ID families
@@ -34,7 +36,7 @@ Conventions:
 - Prefer topic words users actually search for (e.g. `java-core`, `on-thi-vao-10`, `tim-loi`) over internal codes (`v2`, `pack-01`).
 - Keep scope suffixes meaningful: `-10`, `-100` for number range/total count where the pack uses them consistently.
 
-## 3. SEO behaviour
+## 3. SEO behavior
 
 - Share URL: `https://quiz.tuquet.com/pack/<slug>` (SPA fallback rewrites unknown paths to `index.html`).
 - `?pack=<id|slug>` on `/hub` remains supported for old links and resolves by `id` **or** `slug`.
