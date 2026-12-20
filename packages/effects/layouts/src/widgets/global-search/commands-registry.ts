@@ -249,7 +249,10 @@ export function getBuiltinCommands(): CommandAction[] {
       icon: markRaw(BookOpenText),
       keywords: ['docs', 'manual', 'guide', 'help', 'tài liệu', 'hướng dẫn'],
       handler: () => {
-        window.open('https://docs.operon.com', '_blank');
+        window.open(
+          'https://github.com/operon-system/operon/tree/main/docs',
+          '_blank',
+        );
       },
     },
     {
@@ -259,7 +262,7 @@ export function getBuiltinCommands(): CommandAction[] {
       icon: markRaw(SvgGithubIcon),
       keywords: ['github', 'git', 'source', 'repository', 'mã nguồn'],
       handler: () => {
-        window.open('https://github.com/operon/console', '_blank');
+        window.open('https://github.com/operon-system/console', '_blank');
       },
     },
   ];

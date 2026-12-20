@@ -26,7 +26,7 @@ export const overridesPreferences = defineOverridesPreferences({
   },
   copyright: {
     companyName: 'operon',
-    companySiteLink: 'https://operon.com',
+    companySiteLink: 'https://operon.tuquet.com',
     date: '2026',
     enable: true,
     icp: '',

@@ -40,7 +40,7 @@ const defaultPreferences: Preferences = {
   },
   copyright: {
     companyName: 'Operon',
-    companySiteLink: 'https://operon.com',
+    companySiteLink: 'https://operon.tuquet.com',
     date: '2026',
     enable: true,
     icp: '',

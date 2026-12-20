@@ -1,49 +1,5 @@
-# EXAMPLE USAGE:
-#
-#   Refer for explanation to following link:
-#   https://lefthook.dev/configuration/
-#
-# pre-push:
-#   jobs:
-#     - name: packages audit
-#       tags:
-#         - frontend
-#         - security
-#       run: yarn audit
-#
-#     - name: gems audit
-#       tags:
-#         - backend
-#         - security
-#       run: bundle audit
-#
-# pre-commit:
-#   parallel: true
-#   jobs:
-#     - run: yarn eslint {staged_files}
-#       glob: "*.{js,ts,jsx,tsx}"
-#
-#     - name: rubocop
-#       glob: "*.rb"
-#       exclude:
-#         - config/application.rb
-#         - config/routes.rb
-#       run: bundle exec rubocop --force-exclusion {all_files}
-#
-#     - name: govet
-#       files: git ls-files -m
-#       glob: "*.go"
-#       run: go vet {files}
-#
-#     - script: "hello.js"
-#       runner: node
-#
-#     - script: "hello.go"
-#       runner: go run
-
 pre-commit:
-  # Execute serially (no parallel) to avoid CPU/memory spikes on low-spec machines when running alongside check:type.
-  # lint only checks staged files and automatically stages fixes, greatly reducing load; check:type still requires full run.
+  # Execute serially to avoid CPU/memory spikes on low-spec hosts.
   jobs:
     - name: oxlint
       glob: '*.{js,jsx,ts,tsx,vue,cjs,mjs,cts,mts}'
@@ -62,6 +18,7 @@ pre-commit:
       run: pnpm exec stylelint --fix {staged_files}
       stage_fixed: true
     - name: checkI18n
+      glob: '{apps,packages}/**/*.{vue,ts,tsx,json}'
       run: pnpm run check:i18n
     - name: validateQuizPacks
       glob: 'apps/quiz/packs/*.json'
@@ -69,6 +26,7 @@ pre-commit:
         - 'apps/quiz/packs/*.schema.json'
       run: node scripts/quiz-hub-mcp/server.mjs validate {staged_files}
     - name: checkType
+      glob: '{apps,packages,internal,scripts}/**/*.{ts,tsx,vue,json}'
       run: pnpm check:type
 
 post-merge:

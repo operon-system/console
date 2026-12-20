@@ -2,11 +2,11 @@
   "name": "@operon/tailwind-config",
   "version": "5.8.0",
   "private": true,
-  "homepage": "https://github.com/operon/console",
-  "bugs": "https://github.com/operon/console/issues",
+  "homepage": "https://github.com/operon-system/console",
+  "bugs": "https://github.com/operon-system/console/issues",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/operon/console.git",
+    "url": "git+https://github.com/operon-system/console.git",
     "directory": "internal/tailwind-config"
   },
   "license": "MIT",

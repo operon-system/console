@@ -1,7 +1,7 @@
 {
-  "name": "Admin",
-  "short_name": "Admin",
-  "description": "Admin - Unified Management & Operations Console (console.operon.com)",
+  "name": "Operon",
+  "short_name": "Operon",
+  "description": "Operon Local Management & Operations Console",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#09090b",

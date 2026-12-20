@@ -24,15 +24,15 @@ async function viteLicensePlugin(
       handler(_options, bundle) {
         const date = dateUtil().format('YYYY-MM-DD ');
         const copyrightText = `/*!
-  * Admin
+  * Operon Console
   * Version: ${version}
   * Author: operon
-  * Copyright (C) 2024 Operon
+  * Copyright (C) 2026 Operon
   * License: MIT License
   * Description: ${description}
   * Date Created: ${date}
   * Homepage: ${homepage}
-  * Contact: dev@operon.com
+  * Contact: contact@tuquet.com
 */
               `.trim();
 

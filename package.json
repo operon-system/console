@@ -39,7 +39,7 @@
     "check:circular": "vsh check-circular",
     "check:console": "node ./scripts/check-console.mjs",
     "check:cspell": "cspell lint \"**/*.ts\" \"**/README.md\" --no-progress",
-    "check:dep": "vsh check-dep",
+    "check:dep": "node ./scripts/vsh/node_modules/knip/bin/knip.js --config knip.json --include dependencies --no-config-hints",
     "check:i18n": "node ./scripts/check-i18n.mjs",
     "check:type": "pnpm run check:type-coverage && node scripts/turbo-exec.mjs typecheck",
     "check:type-coverage": "node scripts/check-typecheck-coverage.mjs",

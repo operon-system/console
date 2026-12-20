@@ -1,0 +1,19 @@
+{
+  "ignore": ["dist/**", "docs/**", "node_modules/**", "public/**"],
+  "ignoreBinaries": [],
+  "ignoreDependencies": [
+    "@fontsource/inter",
+    "@fontsource/jetbrains-mono",
+    "@fontsource/roboto",
+    "@operon-core/design",
+    "@operon/commitlint-config",
+    "@operon/eslint-config",
+    "@operon/stylelint-config",
+    "@operon/tailwind-config",
+    "@operon/vite-config",
+    "@operon/oxlint-config",
+    "playwright",
+    "tailwindcss"
+  ],
+  "ignoreWorkspaces": ["internal/lint-configs/*", "scripts/*"]
+}

@@ -21,6 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
         with:
@@ -30,9 +31,11 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - name: Fetch operon OpenAPI spec
+        env:
+          OPERON_OPENAPI_REF: 7d5544ce4a9737d816050f7d14bdd94f84de5e51
         run: |
           mkdir -p ../operon-openapi/crates/cli
-          curl -fsSL https://raw.githubusercontent.com/operon-system/operon/main/crates/cli/openapi.json \
+          curl -fsSL "https://raw.githubusercontent.com/operon-system/operon/${OPERON_OPENAPI_REF}/crates/cli/openapi.json" \
             -o ../operon-openapi/crates/cli/openapi.json
       - run: pnpm install --frozen-lockfile
       - name: Restore Turborepo cache
@@ -51,12 +54,42 @@ jobs:
           pnpm check:circular
       - name: Workspace types
         run: pnpm check:type
+      - name: Restore lint caches
+        id: lint-cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            .eslintcache
+            .stylelintcache
+          key: ${{ runner.os }}-lint-${{ hashFiles('pnpm-lock.yaml', 'internal/lint-configs/**') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-lint-${{ hashFiles('pnpm-lock.yaml', 'internal/lint-configs/**') }}-
+            ${{ runner.os }}-lint-
       - name: Lint
         run: pnpm lint
+      - name: Save lint caches
+        if: github.ref == 'refs/heads/main' && steps.lint-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            .eslintcache
+            .stylelintcache
+          key: ${{ runner.os }}-lint-${{ hashFiles('pnpm-lock.yaml', 'internal/lint-configs/**') }}-${{ github.sha }}
       - name: Translations
         run: pnpm check:i18n
       - name: Spelling
-        run: pnpm check:cspell
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            mapfile -t FILES < <(git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" -- '*.ts' '**/README.md')
+            if [ "${#FILES[@]}" -eq 0 ]; then
+              echo "No changed .ts or README.md files for cspell."
+              exit 0
+            fi
+            pnpm exec cspell lint --no-progress "${FILES[@]}"
+          else
+            pnpm check:cspell
+          fi
       - name: Unit tests
         env:
           OPERON_OPENAPI: ${{ github.workspace }}/../operon-openapi/crates/cli/openapi.json

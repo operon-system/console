@@ -8,7 +8,7 @@ const isTauri = Boolean(process.env.TAURI_ENV_PLATFORM);
 
 export default defineConfig(async ({ mode }) => {
   const appTitle =
-    loadEnv(mode, process.cwd(), 'VITE_').VITE_APP_TITLE ?? 'Tuquet Console';
+    loadEnv(mode, process.cwd(), 'VITE_').VITE_APP_TITLE ?? 'Operon Console';
 
   return {
     application: {
@@ -23,8 +23,7 @@ export default defineConfig(async ({ mode }) => {
             },
             manifest: {
               background_color: '#09090b',
-              description:
-                'Admin - Unified Management & Operations Console (console.operon.com)',
+              description: 'Operon Local Management & Operations Console',
               display: 'standalone',
               icons: [
                 {
@@ -44,8 +43,8 @@ export default defineConfig(async ({ mode }) => {
                   type: 'image/png',
                 },
               ],
-              name: 'Admin',
-              short_name: 'Admin',
+              name: 'Operon',
+              short_name: 'Operon',
               theme_color: '#09090b',
             },
           },
