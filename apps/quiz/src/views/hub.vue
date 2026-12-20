@@ -1,11 +1,13 @@
 <script lang="ts" setup>
+import type { VxeGridProps } from '@operon/common-ui';
+
 import type { PackRow } from '../db';
 import type { HubPackSummary } from '../quiz-repo';
 
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { EmptyState, Page } from '@operon/common-ui';
+import { EmptyState, OperonVxeGrid, Page } from '@operon/common-ui';
 import { useKernel } from '@operon/kernel';
 
 import {
@@ -14,12 +16,6 @@ import {
   AlertTitle,
   Badge,
   Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
   Input,
   Spinner,
 } from '@operon-core/shadcn-ui';
@@ -34,12 +30,14 @@ import {
   XCircle,
 } from '@lucide/vue';
 
+import QuizMenuDrawer from '../components/QuizMenuDrawer.vue';
 import { fetchHubCatalog, fetchHubPack, isHubConfigured } from '../hub-client';
 import { $t } from '../locales';
 import { useQuizStore } from '../stores/quiz';
 import {
   collectHubTags,
   filterHubPacks,
+  KNOWN_CATEGORY_I18N_KEYS,
   KNOWN_TAG_I18N_KEYS,
 } from '../utils/hub-filter';
 
@@ -72,6 +70,18 @@ const DIFFICULTY_OPTIONS: {
 function tagLabel(tag: string): string {
   const key = KNOWN_TAG_I18N_KEYS[tag];
   return key ? $t(key) : tag;
+}
+
+function categoryLabel(category: string): string {
+  const key = KNOWN_CATEGORY_I18N_KEYS[category];
+  return key ? $t(key) : category.replaceAll('-', ' ');
+}
+
+function difficultyLabel(difficulty: string): string {
+  if (difficulty === 'easy') return $t('quiz.aiEasy');
+  if (difficulty === 'medium') return $t('quiz.aiMedium');
+  if (difficulty === 'hard') return $t('quiz.aiHard');
+  return difficulty;
 }
 
 const availableTags = computed(() => collectHubTags(packs.value));
@@ -131,6 +141,54 @@ function actionLabel(item: HubPackSummary): string {
   return $t('quiz.hubInstalled');
 }
 
+const gridOptions = computed<VxeGridProps<HubPackSummary>>(() => ({
+  columns: [
+    {
+      field: 'title',
+      minWidth: 220,
+      slots: { default: 'quiz' },
+      sortable: true,
+      title: $t('quiz.hubColQuiz'),
+    },
+    {
+      align: 'right',
+      className: 'hidden sm:table-cell',
+      field: 'questionCount',
+      headerAlign: 'right',
+      headerClassName: 'hidden sm:table-cell',
+      slots: { default: 'questions' },
+      sortable: true,
+      title: $t('quiz.hubColQuestions'),
+      width: 110,
+    },
+    {
+      className: 'hidden md:table-cell',
+      field: 'version',
+      headerClassName: 'hidden md:table-cell',
+      slots: { default: 'status' },
+      title: $t('quiz.hubColStatus'),
+      width: 150,
+    },
+    {
+      align: 'right',
+      field: 'actions',
+      headerAlign: 'right',
+      slots: { default: 'actions' },
+      title: $t('quiz.hubColAction'),
+      width: 150,
+    },
+  ],
+  data: filteredPacks.value,
+  height: 'auto',
+  loading: loading.value,
+  rowClassName: 'group/row',
+  rowConfig: {
+    isHover: true,
+    keyField: 'id',
+  },
+  size: 'medium',
+}));
+
 async function load() {
   if (!configured) return;
   loading.value = true;
@@ -182,18 +240,21 @@ onMounted(() => {
 <template>
   <Page
     content-class="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col gap-4"
-    scrollable
   >
     <template #header-left>
+      <QuizMenuDrawer current="hub" @refresh="load" />
       <Button
         size="sm"
         variant="ghost"
+        class="hidden sm:inline-flex"
         @click="router.push({ name: 'QuizIndex' })"
       >
         <ArrowLeft data-icon="inline-start" />
         <span>{{ $t('quiz.backToLibrary') }}</span>
       </Button>
-      <span class="text-sm font-semibold">{{ $t('quiz.hubTitle') }}</span>
+      <span class="truncate text-sm font-semibold">
+        {{ $t('quiz.hubTitle') }}
+      </span>
     </template>
 
     <template #header-right>
@@ -207,7 +268,7 @@ onMounted(() => {
           data-icon="inline-start"
           :class="{ 'animate-spin': loading }"
         />
-        <span>{{ $t('quiz.refresh') }}</span>
+        <span class="hidden sm:inline">{{ $t('quiz.refresh') }}</span>
       </Button>
     </template>
 
@@ -279,14 +340,14 @@ onMounted(() => {
 
           <div
             v-if="availableTags.length > 0"
-            class="flex flex-wrap items-center gap-1.5"
+            class="-mx-1 flex items-center gap-1.5 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
           >
             <Tag class="mr-0.5 size-3.5 shrink-0 text-muted-foreground" />
             <Button
               type="button"
               size="sm"
               :variant="selectedTags.length === 0 ? 'secondary' : 'outline'"
-              class="h-7 rounded-full px-2.5 text-xs"
+              class="h-7 shrink-0 rounded-full px-2.5 text-xs"
               @click="selectedTags = []"
             >
               {{ $t('quiz.hubFilterAll') }}
@@ -299,7 +360,7 @@ onMounted(() => {
               :variant="
                 selectedTags.includes(entry.tag) ? 'default' : 'outline'
               "
-              class="h-7 rounded-full px-2.5 text-xs"
+              class="h-7 shrink-0 rounded-full px-2.5 text-xs"
               @click="toggleTag(entry.tag)"
             >
               <span>{{ tagLabel(entry.tag) }}</span>
@@ -334,88 +395,91 @@ onMounted(() => {
 
         <div
           v-else
-          class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3"
+          class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-border/70 bg-card p-2 sm:p-3"
         >
-          <Card
-            v-for="item in filteredPacks"
-            :key="item.id"
-            class="flex flex-col justify-between"
-          >
-            <CardHeader class="gap-2">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <Badge variant="outline">{{ item.category }}</Badge>
-                <div class="flex items-center gap-1.5">
-                  <Badge variant="secondary">{{ item.difficulty }}</Badge>
-                  <Badge variant="outline">
-                    {{ $t('quiz.hubVersion', { version: item.version }) }}
+          <OperonVxeGrid class="min-h-0 flex-1" :options="gridOptions">
+            <template #quiz="{ row }">
+              <div class="flex min-w-0 flex-col gap-1.5 py-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-sm leading-tight font-semibold">
+                    {{ row.title }}
+                  </span>
+                  <Badge variant="outline" class="text-[11px] font-normal">
+                    {{ categoryLabel(row.category) }}
+                  </Badge>
+                  <Badge variant="secondary" class="text-[11px] font-normal">
+                    {{ difficultyLabel(row.difficulty) }}
                   </Badge>
                 </div>
-              </div>
-              <CardTitle class="text-base">{{ item.title }}</CardTitle>
-              <CardDescription
-                v-if="item.description"
-                class="line-clamp-2 text-xs"
-              >
-                {{ item.description }}
-              </CardDescription>
-            </CardHeader>
-
-            <CardContent
-              class="flex flex-col gap-2 text-xs text-muted-foreground"
-            >
-              <span>
-                {{ $t('quiz.hubQuestions', { count: item.questionCount }) }}
-              </span>
-              <div
-                v-if="item.tags.length > 0"
-                class="flex flex-wrap items-center gap-1"
-              >
-                <button
-                  v-for="tag in item.tags.slice(0, 5)"
-                  :key="tag"
-                  type="button"
-                  class="cursor-pointer"
-                  @click="toggleTag(tag)"
+                <p
+                  v-if="row.description"
+                  class="line-clamp-2 text-xs text-muted-foreground"
                 >
+                  {{ row.description }}
+                </p>
+                <div class="flex flex-wrap items-center gap-1">
                   <Badge
-                    :variant="
-                      selectedTags.includes(tag) ? 'default' : 'secondary'
-                    "
-                    class="text-[11px] font-normal"
+                    v-for="tag in row.tags.slice(0, 3)"
+                    :key="tag"
+                    variant="outline"
+                    class="text-[11px] font-normal text-muted-foreground"
                   >
                     #{{ tagLabel(tag) }}
                   </Badge>
-                </button>
+                  <Badge
+                    v-if="row.tags.length > 3"
+                    variant="outline"
+                    class="text-[11px] font-normal"
+                  >
+                    +{{ row.tags.length - 3 }}
+                  </Badge>
+                  <span class="text-[11px] text-muted-foreground sm:hidden">
+                    {{ $t('quiz.hubQuestions', { count: row.questionCount }) }}
+                    ·
+                    {{ $t('quiz.hubVersion', { version: row.version }) }}
+                  </span>
+                </div>
+              </div>
+            </template>
+
+            <template #questions="{ row }">
+              <span class="text-sm tabular-nums">{{ row.questionCount }}</span>
+            </template>
+
+            <template #status="{ row }">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs text-muted-foreground">
+                  {{ $t('quiz.hubVersion', { version: row.version }) }}
+                </span>
                 <Badge
-                  v-if="item.tags.length > 5"
-                  variant="outline"
-                  class="text-[11px]"
+                  v-if="isInstalled(row)"
+                  variant="secondary"
+                  class="text-[11px] font-normal"
                 >
-                  +{{ item.tags.length - 5 }}
+                  {{ $t('quiz.hubInstalled') }}
                 </Badge>
               </div>
-            </CardContent>
+            </template>
 
-            <CardFooter class="justify-end">
+            <template #actions="{ row }">
               <Button
                 size="sm"
                 class="min-h-11 w-full touch-manipulation sm:min-h-9 sm:w-auto"
                 :disabled="
-                  installingId !== null ||
-                  (isInstalled(item) && !hasUpdate(item))
+                  installingId !== null || (isInstalled(row) && !hasUpdate(row))
                 "
-                :variant="hasUpdate(item) ? 'default' : 'outline'"
-                @click="install(item)"
+                :variant="hasUpdate(row) ? 'default' : 'outline'"
+                @click="install(row)"
               >
                 <Spinner
-                  v-if="installingId === item.id"
+                  v-if="installingId === row.id"
                   data-icon="inline-start"
                 />
                 <CloudDownload v-else data-icon="inline-start" />
-                <span>{{ actionLabel(item) }}</span>
+                <span>{{ actionLabel(row) }}</span>
               </Button>
-            </CardFooter>
-          </Card>
+            </template>
+          </OperonVxeGrid>
         </div>
       </template>
     </template>

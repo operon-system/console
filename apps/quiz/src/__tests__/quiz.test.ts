@@ -1,6 +1,8 @@
 import { mount } from '@vue/test-utils';
+import { createApp, h, nextTick } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 
+import { setupOperonVxeTable } from '@operon/common-ui';
 import { isAnswerCorrect } from '@operon/quiz-core';
 
 import { createPinia, setActivePinia } from 'pinia';
@@ -75,7 +77,8 @@ describe('@operon/quiz micro-app', () => {
     });
 
     expect(wrapper.text()).toContain('No practice quizzes yet');
-    expect(wrapper.text()).toContain('Import CSV / JSON');
+    expect(wrapper.text()).toContain('Create quiz');
+    expect(wrapper.text()).toContain('Import');
   });
 
   it('shows empty state in review_mistakes mode when zero mistakes remain', async () => {
@@ -268,17 +271,33 @@ describe('@operon/quiz micro-app', () => {
     await router.push('/hub');
     await router.isReady();
 
-    const wrapper = mount(QuizHubView, {
-      global: { plugins: [pinia, router] },
-    });
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    const host = document.createElement('div');
+    document.body.append(host);
+    const app = createApp({ render: () => h(QuizHubView) });
+    setupOperonVxeTable(app);
+    app.use(pinia);
+    app.use(router);
+    app.mount(host);
+    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await nextTick();
 
-    expect(wrapper.text()).toContain('Toán 9: Căn thức');
-    expect(wrapper.text()).toContain('Java Core');
+    expect(host.textContent).toContain('Toán 9: Căn thức');
+    expect(host.textContent).toContain('Java Core');
 
-    await wrapper.find('input').setValue('can thuc');
-    expect(wrapper.text()).toContain('Toán 9: Căn thức');
-    expect(wrapper.text()).not.toContain('Java Core');
+    const searchInput = host.querySelector('input');
+    if (!searchInput) throw new Error('missing hub search input');
+    searchInput.value = 'can thuc';
+    searchInput.dispatchEvent(new Event('input'));
+    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await nextTick();
+
+    expect(host.textContent).toContain('Toán 9: Căn thức');
+    expect(host.textContent).not.toContain('Java Core');
+
+    app.unmount();
+    host.remove();
   });
 
   it('detects stale dynamic import errors and guards reload loops', () => {

@@ -59,11 +59,11 @@ test.describe('Quiz Hub live verification', () => {
     }
 
     const firstInstallBtn = page
-      .getByRole('button', { name: /Install|Cài đặt/i })
+      .getByRole('button', { name: /^(Download|Tải về)$/i })
       .first();
     await firstInstallBtn.click();
     await expect(
-      page.getByRole('button', { name: /Installed|Đã cài/i }).first(),
+      page.getByRole('button', { name: /^(Downloaded|Đã tải)$/i }).first(),
     ).toBeVisible();
 
     expect(failedApiCalls).toEqual([]);

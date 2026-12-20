@@ -1,6 +1,15 @@
 /* cspell:ignore phuong thuc duong gdpt hinh khoi giac suat viet */
 import type { HubPackSummary } from '../quiz-repo';
 
+export const KNOWN_CATEGORY_I18N_KEYS: Record<string, string> = {
+  general: 'quiz.hubCategoryGeneral',
+  java: 'quiz.hubCategoryJava',
+  'tap-lam-van-lop-1': 'quiz.hubCategoryTapLamVanLop1',
+  'toan-lop-1': 'quiz.hubCategoryToanLop1',
+  'toan-lop-7': 'quiz.hubCategoryToanLop7',
+  'toan-lop-9': 'quiz.hubCategoryToanLop9',
+};
+
 export const KNOWN_TAG_I18N_KEYS: Record<string, string> = {
   'bat-phuong-trinh': 'quiz.hubTagBatPhuongTrinh',
   'can-thuc': 'quiz.hubTagCanThuc',

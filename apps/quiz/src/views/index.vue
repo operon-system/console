@@ -34,6 +34,7 @@ import {
 
 import QuizCreateSheet from '../components/QuizCreateSheet.vue';
 import QuizImportDialog from '../components/QuizImportDialog.vue';
+import QuizMenuDrawer from '../components/QuizMenuDrawer.vue';
 import { $t } from '../locales';
 import { useQuizStore } from '../stores/quiz';
 import { normalizeSearchText } from '../utils/hub-filter';
@@ -152,9 +153,17 @@ onMounted(() => {
 <template>
   <Page content-class="flex min-h-0 flex-1 flex-col gap-4" scrollable>
     <template #header-left>
-      <div class="flex items-center gap-2">
-        <BookOpenCheck class="size-4 text-primary" />
-        <span class="text-sm font-semibold">{{ $t('quiz.title') }}</span>
+      <QuizMenuDrawer
+        current="index"
+        @create="createOpen = true"
+        @import="importOpen = true"
+        @refresh="refresh"
+      />
+      <div class="flex min-w-0 items-center gap-2">
+        <BookOpenCheck class="size-4 shrink-0 text-primary" />
+        <span class="truncate text-sm font-semibold">
+          {{ $t('quiz.title') }}
+        </span>
       </div>
     </template>
 
@@ -162,7 +171,7 @@ onMounted(() => {
       <Button
         variant="outline"
         size="sm"
-        class="min-h-9"
+        class="hidden min-h-9 sm:inline-flex"
         @click="router.push({ name: 'QuizHub' })"
       >
         <CloudDownload data-icon="inline-start" />
@@ -171,7 +180,7 @@ onMounted(() => {
       <Button
         variant="outline"
         size="sm"
-        class="min-h-9"
+        class="hidden min-h-9 sm:inline-flex"
         :disabled="store.loading"
         :aria-label="$t('quiz.refresh')"
         @click="refresh"
@@ -180,19 +189,24 @@ onMounted(() => {
           data-icon="inline-start"
           :class="{ 'animate-spin': store.loading }"
         />
-        <span class="hidden sm:inline">{{ $t('quiz.refresh') }}</span>
+        <span>{{ $t('quiz.refresh') }}</span>
       </Button>
       <Button
         variant="outline"
         size="sm"
-        class="min-h-9"
+        class="hidden min-h-9 sm:inline-flex"
         :aria-label="$t('quiz.importBtn')"
         @click="importOpen = true"
       >
         <Upload data-icon="inline-start" />
-        <span class="hidden sm:inline">{{ $t('quiz.importBtn') }}</span>
+        <span>{{ $t('quiz.importBtn') }}</span>
       </Button>
-      <Button size="sm" class="min-h-9" @click="createOpen = true">
+      <Button
+        size="sm"
+        class="min-h-9"
+        :aria-label="$t('quiz.newQuiz')"
+        @click="createOpen = true"
+      >
         <Plus data-icon="inline-start" />
         <span class="hidden sm:inline">{{ $t('quiz.newQuiz') }}</span>
       </Button>

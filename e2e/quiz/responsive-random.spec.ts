@@ -14,10 +14,22 @@ const PACK_100_PATH = join(
 
 async function importPack100(page: import('@playwright/test').Page) {
   const pack = JSON.parse(readFileSync(PACK_100_PATH, 'utf8'));
-  await page
-    .getByRole('button', { name: /Import CSV \/ JSON|Nhập CSV/i })
-    .first()
-    .click();
+  const importBtn = page
+    .getByRole('button', { name: /^(Import|Nhập đề)$/i })
+    .first();
+  if (await importBtn.isVisible().catch(() => false)) {
+    await importBtn.click();
+  } else {
+    // Small screens keep secondary actions inside the drawer menu.
+    await page
+      .getByRole('button', { name: /^(Menu|Trình đơn)$/i })
+      .first()
+      .click();
+    await page
+      .getByRole('button', { name: /^(Import|Nhập đề)$/i })
+      .first()
+      .click();
+  }
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
 
