@@ -1,6 +1,7 @@
 {
   "$schema": "./quiz-pack.schema.json",
   "id": "java-jvm-concurrency-vi",
+  "slug": "java-jvm-concurrency-vi",
   "title": "Java nâng cao: JVM, GC & Concurrency",
   "description": "30 câu trắc nghiệm tiếng Việt về JVM, GC và lập trình đa luồng Java (Java 21+). Kèm 5 bài học có ẩn dụ thực tế, 20 thẻ thuật ngữ, bảng so sánh, gợi ý và giải thích vì sao đáp án sai.",
   "category": "java",

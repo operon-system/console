@@ -302,6 +302,7 @@ export interface NormalizedQuizPack {
   lessons?: QuizLesson[];
   question_count: number;
   questions: NormalizedQuizQuestion[];
+  slug?: string;
   tags: string[];
   terms?: QuizTermCard[];
   title: string;
@@ -313,6 +314,14 @@ export interface QuizPackValidationOptions {
 }
 
 export const PACK_SLUG_RE = /^[a-z0-9][a-z0-9-]{1,63}$/;
+/**
+ * Pack id accepts either:
+ * - an alias slug (curated, doubles as SEO slug), or
+ * - an opaque UUID v4, or
+ * - an opaque 21-char nanoid (URL-safe alphabet).
+ */
+export const PACK_ID_RE =
+  /^(?:[a-z0-9][a-z0-9-]{1,63}|[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}|[A-Za-z0-9_-]{21})$/;
 export const TAG_SLUG_RE = /^[a-z0-9][a-z0-9-]{0,31}$/;
 export const MAX_PACK_BYTES = 400_000;
 export const MAX_LOGO_CHARS = 16_384;
@@ -337,6 +346,7 @@ const VALID_PACK_KEYS = new Set([
   'logo',
   'published',
   'questions',
+  'slug',
   'tags',
   'terms',
   'title',
@@ -913,15 +923,32 @@ export function validateQuizPack(
       throw new Error(`Unknown pack field '${key}'.`);
     }
   }
-  if (typeof obj.id !== 'string' || !PACK_SLUG_RE.test(obj.id)) {
+  if (typeof obj.id !== 'string' || !PACK_ID_RE.test(obj.id)) {
     throw new Error(
-      'id must be a lowercase slug (a-z, 0-9, dash), 2-64 chars, e.g. rust-async-basics',
+      'id must be an alias slug (a-z, 0-9, dash; 2-64 chars), a lowercase UUID v4, or a 21-char nanoid.',
     );
   }
-  if (options.expectedId && obj.id !== options.expectedId) {
+  if (
+    obj.slug !== undefined &&
+    (typeof obj.slug !== 'string' || !PACK_SLUG_RE.test(obj.slug.trim()))
+  ) {
     throw new Error(
-      `Pack id '${obj.id}' must match file name '${options.expectedId}.json'.`,
+      'slug must be a lowercase SEO alias slug (a-z, 0-9, dash), 2-64 chars.',
     );
+  }
+  const slug =
+    typeof obj.slug === 'string' && obj.slug.trim()
+      ? obj.slug.trim()
+      : undefined;
+  if (options.expectedId) {
+    const matchesFile =
+      obj.id === options.expectedId ||
+      (slug !== undefined && slug === options.expectedId);
+    if (!matchesFile) {
+      throw new Error(
+        `Pack id '${obj.id}'${slug ? ` (slug '${slug}')` : ''} must match file name '${options.expectedId}.json'.`,
+      );
+    }
   }
   if (typeof obj.title !== 'string' || !obj.title.trim()) {
     throw new Error('title is required.');
@@ -994,6 +1021,7 @@ export function validateQuizPack(
     published: obj.published === undefined ? null : obj.published,
     question_count: normalizedQuestions.length,
     questions: normalizedQuestions,
+    ...(slug ? { slug } : {}),
     tags,
     ...(terms.length > 0 ? { terms } : {}),
     title: obj.title.trim(),

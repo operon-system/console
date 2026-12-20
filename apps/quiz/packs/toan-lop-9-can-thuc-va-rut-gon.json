@@ -1,6 +1,7 @@
 {
   "$schema": "./quiz-pack.schema.json",
   "id": "toan-lop-9-can-thuc-va-rut-gon",
+  "slug": "toan-lop-9-can-thuc-va-rut-gon",
   "title": "Toán lớp 9: Căn thức & Rút gọn biểu thức",
   "description": "Chuyên đề căn bậc hai, căn bậc ba, điều kiện xác định, rút gọn và bài toán phụ thi vào 10 Hà Nội. Có giải thích sau mỗi câu.",
   "category": "toan-lop-9",

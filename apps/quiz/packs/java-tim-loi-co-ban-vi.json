@@ -1,6 +1,7 @@
 {
   "$schema": "./quiz-pack.schema.json",
   "id": "java-tim-loi-co-ban-vi",
+  "slug": "java-tim-loi-co-ban-vi",
   "title": "Java Core: Tìm lỗi trong mã nguồn (VN)",
   "description": "12 câu truy vết lỗi thường gặp trong Java: NullPointerException khi unboxing, so chuỗi bằng `==`, sửa collection khi đang duyệt, `BigDecimal` sai số, race condition, deadlock, `List.of` bất biến, rò rỉ tài nguyên, `Optional`. Kèm bài học cách đọc lỗi, thẻ thuật ngữ ngoại lệ thường gặp và giải thích từng dòng.",
   "category": "java",

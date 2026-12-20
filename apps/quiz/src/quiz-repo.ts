@@ -608,6 +608,7 @@ export interface HubPackInput {
   lessons?: unknown[];
   logo?: string;
   questions: unknown;
+  slug?: string;
   tags?: string[];
   terms?: unknown[];
   title: string;
@@ -618,10 +619,12 @@ export interface HubPackSummary {
   category: string;
   description: string;
   difficulty: string;
+  hasLearning?: boolean;
   id: string;
   language: string;
   logo?: string;
   questionCount: number;
+  slug?: string;
   tags: string[];
   title: string;
   updatedAt: string;

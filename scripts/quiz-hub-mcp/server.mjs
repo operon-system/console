@@ -7,7 +7,7 @@ import readline from 'node:readline';
 
 import {
   MAX_PACK_BYTES,
-  PACK_SLUG_RE,
+  PACK_ID_RE,
   validateQuizPack,
 } from '@operon/quiz-core';
 
@@ -52,9 +52,9 @@ async function rest(method, path, { allowAnon = false, body, prefer } = {}) {
 }
 
 function assertSlug(id) {
-  if (typeof id !== 'string' || !PACK_SLUG_RE.test(id)) {
+  if (typeof id !== 'string' || !PACK_ID_RE.test(id)) {
     throw new Error(
-      'id must be a lowercase slug (a-z, 0-9, dash), 2-64 chars, e.g. rust-async-basics',
+      'id must be an alias slug, a lowercase UUID v4, or a 21-char nanoid',
     );
   }
   return id;
@@ -85,6 +85,7 @@ function comparablePayload(payload) {
     logo: payload.logo,
     question_count: payload.question_count,
     questions: payload.questions,
+    slug: payload.slug ?? '',
     tags: payload.tags,
     terms: payload.terms ?? [],
     title: payload.title,

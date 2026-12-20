@@ -1,6 +1,7 @@
 {
   "$schema": "./quiz-pack.schema.json",
   "id": "toan-lop-9-he-phuong-trinh-va-bpt",
+  "slug": "toan-lop-9-he-phuong-trinh-va-bpt",
   "title": "Toán lớp 9: Hệ phương trình & Bất phương trình",
   "description": "Chuyên đề phương trình, hệ phương trình bậc nhất hai ẩn, bất phương trình bậc nhất một ẩn và giải toán thực tế. Có giải thích sau mỗi câu.",
   "category": "toan-lop-9",

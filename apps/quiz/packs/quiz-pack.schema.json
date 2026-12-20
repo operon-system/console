@@ -13,8 +13,10 @@
     },
     "id": {
       "type": "string",
-      "pattern": "^[a-z0-9][a-z0-9-]{1,63}$",
-      "description": "Lowercase slug (a-z, 0-9, -), 2-64 chars, must match the filename without .json."
+      "minLength": 2,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{1,63}$",
+      "description": "Canonical immutable pack id. Either an alias slug (kebab-case, e.g. java-core-co-ban-vi; doubles as SEO slug), a lowercase UUID v4, or a 21-char nanoid."
     },
     "title": {
       "type": "string",
@@ -92,6 +94,11 @@
         "$ref": "#/$defs/comparison"
       },
       "description": "Optional side-by-side concept comparisons."
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,63}$",
+      "description": "Optional SEO alias slug used in public URLs (/pack/<slug>). Required for opaque IDs (UUID/nanoid) if the pack should be shareable/searchable; defaults to id for alias slugs. Must be globally unique."
     }
   },
   "$defs": {

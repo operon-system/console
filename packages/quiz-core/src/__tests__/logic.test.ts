@@ -220,3 +220,41 @@ describe('validatePackQuestions', () => {
     ).toThrow(/exceeds/);
   });
 });
+
+describe('pack id families and SEO slug', () => {
+  const base = (extra: Record<string, unknown>) => ({
+    questions: [{ correctIndices: [0], options: ['1', '2'], question: 'Q' }],
+    title: 'T',
+    ...extra,
+  });
+
+  it('accepts alias slug, UUID v4 and 21-char nanoid ids', () => {
+    expect(validateQuizPack(base({ id: 'java-core-vi' })).id).toBe(
+      'java-core-vi',
+    );
+    const uuid = '3f2c1a4e-8b7d-4c6f-9a1e-2b3c4d5e6f70';
+    expect(validateQuizPack(base({ id: uuid })).id).toBe(uuid);
+    const nanoid = 'V1StGXR8_Z5jdHi6B-myT';
+    expect(validateQuizPack(base({ id: nanoid })).id).toBe(nanoid);
+    expect(() => validateQuizPack(base({ id: 'Bad_ID' }))).toThrow(
+      /id must be/,
+    );
+  });
+
+  it('validates and returns slug, and lets file name match slug for opaque ids', () => {
+    const uuid = '3f2c1a4e-8b7d-4c6f-9a1e-2b3c4d5e6f70';
+    const pack = validateQuizPack(
+      base({ id: uuid, slug: 'java-core-tim-loi-vi' }),
+      { expectedId: 'java-core-tim-loi-vi' },
+    );
+    expect(pack.slug).toBe('java-core-tim-loi-vi');
+    expect(() =>
+      validateQuizPack(base({ id: uuid, slug: 'Bad Slug' })),
+    ).toThrow(/slug must be/);
+    expect(() =>
+      validateQuizPack(base({ id: uuid, slug: 'other-slug' }), {
+        expectedId: 'java-core-tim-loi-vi',
+      }),
+    ).toThrow(/must match file name/);
+  });
+});

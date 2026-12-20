@@ -132,7 +132,7 @@ function packShareUrl(item: HubPackSummary): string {
     globalThis.window === undefined
       ? 'https://quiz.tuquet.com'
       : window.location.origin;
-  return `${origin}/hub?pack=${encodeURIComponent(item.id)}`;
+  return `${origin}/pack/${encodeURIComponent(item.slug || item.id)}`;
 }
 
 async function copyShareLink(item: HubPackSummary) {
@@ -400,10 +400,16 @@ async function load() {
       installedRows.map((row) => [row.id, row]),
     );
     await silentRefresh();
-    const sharedPackId =
-      typeof route.query.pack === 'string' ? route.query.pack.trim() : '';
-    if (sharedPackId && !previewOpen.value) {
-      const target = catalog.find((p) => p.id === sharedPackId);
+    let sharedKey = '';
+    if (typeof route.params.slug === 'string') {
+      sharedKey = route.params.slug.trim();
+    } else if (typeof route.query.pack === 'string') {
+      sharedKey = route.query.pack.trim();
+    }
+    if (sharedKey && !previewOpen.value) {
+      const target = catalog.find(
+        (p) => p.slug === sharedKey || p.id === sharedKey,
+      );
       if (target) void openPreview(target);
     }
   } catch (error_) {

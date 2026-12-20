@@ -1,6 +1,7 @@
 {
   "$schema": "./quiz-pack.schema.json",
   "id": "java-core-co-ban-vi",
+  "slug": "java-core-co-ban-vi",
   "title": "Java Core: Ngôn ngữ, OOP & Collections",
   "description": "30 câu trắc nghiệm tiếng Việt về Java Core: kiểu dữ liệu, `==`/`equals`, String, OOP, Collections, Generics, Stream, Optional. Kèm 5 bài học có ẩn dụ thực tế, 15 thẻ thuật ngữ, bảng so sánh, gợi ý và giải thích vì sao đáp án sai.",
   "category": "java",

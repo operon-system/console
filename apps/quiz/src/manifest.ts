@@ -32,6 +32,17 @@ export const quizManifest = {
         path: 'hub',
       },
       {
+        component: () => import('./views/hub.vue'),
+        meta: {
+          authority: ['superadmin', 'local_operator'],
+          hideInMenu: true,
+          plugin: 'operon',
+          title: t('page.quiz.title'),
+        },
+        name: 'QuizPack',
+        path: 'pack/:slug',
+      },
+      {
         component: () => import('./views/play.vue'),
         meta: {
           authority: ['superadmin', 'local_operator'],

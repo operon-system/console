@@ -2,27 +2,29 @@ import type { HubPackInput, HubPackSummary } from './quiz-repo';
 
 interface SupabaseCatalogRow {
   category: string;
+  comparisons?: unknown;
   description: string;
   difficulty: string;
   id: string;
   language: string;
+  lessons?: unknown;
   logo?: null | string;
   question_count: number;
+  slug?: null | string;
   tags?: null | string[];
+  terms?: unknown;
   title: string;
   updated_at: string;
   version: number;
 }
 
 interface SupabasePackRow extends SupabaseCatalogRow {
-  comparisons?: unknown;
-  lessons?: unknown;
   questions: unknown;
-  terms?: unknown;
 }
 
 const CATALOG_COLUMNS =
-  'id,title,description,category,difficulty,language,logo,tags,version,question_count,updated_at';
+  'id,slug,title,description,category,difficulty,language,logo,tags,version,question_count,updated_at';
+const CATALOG_WITH_LEARNING_COLUMNS = `${CATALOG_COLUMNS},lessons,terms,comparisons`;
 const MAX_PACK_BYTES = 400_000;
 
 function hubConfig(): null | { key: string; url: string } {
@@ -55,15 +57,25 @@ async function hubGet(query: string): Promise<unknown> {
   return res.json();
 }
 
+function hasLearningContent(row: SupabaseCatalogRow): boolean {
+  return (
+    (Array.isArray(row.lessons) && row.lessons.length > 0) ||
+    (Array.isArray(row.terms) && row.terms.length > 0) ||
+    (Array.isArray(row.comparisons) && row.comparisons.length > 0)
+  );
+}
+
 function toSummary(row: SupabaseCatalogRow): HubPackSummary {
   return {
     category: row.category,
     description: row.description,
     difficulty: row.difficulty,
+    hasLearning: hasLearningContent(row),
     id: row.id,
     language: row.language,
     logo: typeof row.logo === 'string' ? row.logo : '',
     questionCount: row.question_count,
+    slug: typeof row.slug === 'string' ? row.slug : '',
     tags: Array.isArray(row.tags) ? row.tags : [],
     title: row.title,
     updatedAt: row.updated_at,
@@ -73,15 +85,28 @@ function toSummary(row: SupabaseCatalogRow): HubPackSummary {
 
 export async function fetchHubCatalog(): Promise<HubPackSummary[]> {
   const rows = (await hubGet(
-    `quiz_packs?published=eq.true&select=${CATALOG_COLUMNS}&order=updated_at.desc`,
+    `quiz_packs?published=eq.true&select=${CATALOG_WITH_LEARNING_COLUMNS}&order=updated_at.desc`,
   )) as SupabaseCatalogRow[];
   return (Array.isArray(rows) ? rows : []).map((row) => toSummary(row));
 }
 
-export async function fetchHubPack(id: string): Promise<HubPackInput> {
-  const rows = (await hubGet(
-    `quiz_packs?id=eq.${encodeURIComponent(id)}&published=eq.true&select=${CATALOG_COLUMNS},questions,lessons,terms,comparisons`,
+async function hubPackRows(key: string): Promise<SupabasePackRow[]> {
+  const encoded = encodeURIComponent(key);
+  return (await hubGet(
+    `quiz_packs?id=eq.${encoded}&published=eq.true&select=${CATALOG_COLUMNS},questions,lessons,terms,comparisons`,
   )) as SupabasePackRow[];
+}
+
+async function hubPackRowsBySlug(slug: string): Promise<SupabasePackRow[]> {
+  const encoded = encodeURIComponent(slug);
+  return (await hubGet(
+    `quiz_packs?slug=eq.${encoded}&published=eq.true&select=${CATALOG_COLUMNS},questions,lessons,terms,comparisons`,
+  )) as SupabasePackRow[];
+}
+
+export async function fetchHubPack(idOrSlug: string): Promise<HubPackInput> {
+  let rows = await hubPackRows(idOrSlug);
+  if (!rows?.[0]) rows = await hubPackRowsBySlug(idOrSlug);
   const row = rows?.[0];
   if (!row) throw new Error('Pack not found.');
   const serialized = JSON.stringify(row.questions ?? []);
@@ -96,6 +121,7 @@ export async function fetchHubPack(id: string): Promise<HubPackInput> {
     language: row.language,
     logo: typeof row.logo === 'string' ? row.logo : '',
     questions: row.questions,
+    slug: typeof row.slug === 'string' ? row.slug : '',
     tags: Array.isArray(row.tags) ? row.tags : [],
     title: row.title,
     version: row.version,

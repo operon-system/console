@@ -1,5 +1,6 @@
 {
   "id": "java-core",
+  "slug": "java-core",
   "title": "Java Core: Kiến thức nền tảng (tiếng Anh)",
   "description": "29 câu hỏi Java Core bằng tiếng Anh (kèm giải thích): String, OOP, Collections, Generics, Stream, JVM và đa luồng. Dành cho người Việt luyện phỏng vấn và làm quen thuật ngữ tiếng Anh.",
   "category": "java",

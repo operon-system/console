@@ -31,6 +31,7 @@ describe('@operon/quiz micro-app', () => {
     expect(routes.map((r) => r.name)).toEqual([
       'QuizIndex',
       'QuizHub',
+      'QuizPack',
       'QuizPlay',
       'QuizResults',
     ]);
