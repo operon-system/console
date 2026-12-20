@@ -1,192 +1,383 @@
 {
   "id": "toan-lop-1-dem-va-so-sanh-10",
   "title": "Toán lớp 1: Đếm & So sánh số (0–10)",
-  "description": "Nhận biết số, đếm hình trực quan, tách gộp số và so sánh trong phạm vi 10.",
+  "description": "Đếm hình trực quan, tách gộp số, đếm trong khoảng và so sánh biểu thức phạm vi 10.",
   "category": "toan-lop-1",
   "difficulty": "easy",
   "language": "vi",
   "published": true,
   "questions": [
     {
-      "question": "Điền dấu thích hợp vào chỗ chấm: 8 ... 5",
+      "question": "Đếm xem có bao nhiêu quả bóng bay? 🎈🎈🎈🎈🎈🎈🎈",
       "questionType": "single",
-      "options": ["=", ">", "<"],
-      "correctIndices": [1],
-      "explanation": "8 lớn hơn 5 nên điền dấu >.",
-      "points": 1,
-      "durationSeconds": 45
-    },
-    {
-      "question": "Đếm xem có bao nhiêu quả dâu tây? 🍓🍓🍓🍓🍓",
-      "questionType": "single",
-      "options": ["8", "3", "5", "6"],
-      "correctIndices": [2],
-      "explanation": "Đếm lần lượt từ 1 đến 5: có 5 quả dâu tây.",
-      "points": 1,
-      "durationSeconds": 45
-    },
-    {
-      "question": "Trong khung có tất cả bao nhiêu hình vuông xanh?",
-      "questionType": "single",
-      "options": ["6", "8", "9", "10"],
-      "correctIndices": [1],
-      "explanation": "Hàng trên có 5 hình, hàng dưới có 3 hình. Tổng cộng có 8 hình vuông xanh.",
-      "points": 1,
-      "durationSeconds": 45,
-      "mediaType": "image_data",
-      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 105'%3E%3Crect width='220' height='105' rx='12' fill='%23f8fafc' stroke='%23cbd5e1' stroke-width='2'/%3E%3Crect x='18' y='20' width='24' height='24' rx='4' fill='%233b82f6'/%3E%3Crect x='58' y='20' width='24' height='24' rx='4' fill='%233b82f6'/%3E%3Crect x='98' y='20' width='24' height='24' rx='4' fill='%233b82f6'/%3E%3Crect x='138' y='20' width='24' height='24' rx='4' fill='%233b82f6'/%3E%3Crect x='178' y='20' width='24' height='24' rx='4' fill='%233b82f6'/%3E%3Crect x='18' y='62' width='24' height='24' rx='4' fill='%233b82f6'/%3E%3Crect x='58' y='62' width='24' height='24' rx='4' fill='%233b82f6'/%3E%3Crect x='98' y='62' width='24' height='24' rx='4' fill='%233b82f6'/%3E%3C/svg%3E"
-    },
-    {
-      "question": "Số nào đứng ngay SAU số 6 khi đếm từ 0 đến 10?",
-      "questionType": "single",
-      "options": ["7", "5", "4", "8"],
-      "correctIndices": [0],
-      "explanation": "Đếm: 5, 6, 7. Số đứng ngay sau số 6 là 7.",
-      "points": 1,
-      "durationSeconds": 45
-    },
-    {
-      "question": "Điền số còn thiếu vào dãy: 1, 2, 3, ..., 5",
-      "questionType": "single",
-      "options": ["6", "7", "4", "0"],
-      "correctIndices": [2],
-      "explanation": "Đếm xuôi từng đơn vị: 1, 2, 3, 4, 5.",
-      "points": 1,
-      "durationSeconds": 45
-    },
-    {
-      "question": "Đếm xem có bao nhiêu chiếc ô tô? 🚗🚗🚗🚗🚗🚗🚗🚗",
-      "questionType": "single",
-      "options": ["9", "7", "8", "6"],
-      "correctIndices": [2],
-      "explanation": "Đếm lần lượt từ 1 đến 8: có 8 chiếc ô tô.",
+      "options": [
+        "7",
+        "8",
+        "9",
+        "10"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Đếm lần lượt từ 1 đến 7: có 7 quả bóng bay.",
       "points": 1,
       "durationSeconds": 45
     },
     {
       "question": "Điền dấu thích hợp vào chỗ chấm: 6 ... 6",
       "questionType": "single",
-      "options": ["<", ">", "="],
-      "correctIndices": [2],
+      "options": [
+        ">",
+        "<",
+        "="
+      ],
+      "correctIndices": [
+        2
+      ],
       "explanation": "6 bằng 6 nên điền dấu =.",
-      "points": 1,
-      "durationSeconds": 45
-    },
-    {
-      "question": "Đếm xem có bao nhiêu bông hoa? 🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸",
-      "questionType": "single",
-      "options": ["7", "10", "8", "9"],
-      "correctIndices": [1],
-      "explanation": "Đếm lần lượt từ 1 đến 10: có 10 bông hoa.",
-      "points": 1,
-      "durationSeconds": 45
-    },
-    {
-      "question": "Đếm xem có bao nhiêu quả táo? 🍎🍎🍎🍎🍎🍎",
-      "questionType": "single",
-      "options": ["8", "6", "4", "7"],
-      "correctIndices": [1],
-      "explanation": "Đếm lần lượt từ 1 đến 6: có 6 quả táo.",
-      "points": 1,
-      "durationSeconds": 45
-    },
-    {
-      "question": "Đếm xem có bao nhiêu quả bóng bay? 🎈🎈🎈🎈🎈🎈🎈",
-      "questionType": "single",
-      "options": ["9", "7", "5", "10"],
-      "correctIndices": [1],
-      "explanation": "Đếm lần lượt từ 1 đến 7: có 7 quả bóng bay.",
-      "points": 1,
-      "durationSeconds": 45
-    },
-    {
-      "question": "Số 7 gồm 2 và mấy?",
-      "questionType": "single",
-      "options": ["6", "3", "5", "4"],
-      "correctIndices": [2],
-      "explanation": "Vì 2 và 5 gộp lại được 7.",
-      "points": 1,
-      "durationSeconds": 45
-    },
-    {
-      "question": "Đếm xem có bao nhiêu chú gà con? 🐥🐥🐥🐥",
-      "questionType": "single",
-      "options": ["1", "2", "4", "7"],
-      "correctIndices": [2],
-      "explanation": "Đếm lần lượt từ 1 đến 4: có 4 chú gà con.",
       "points": 1,
       "durationSeconds": 45
     },
     {
       "question": "Số 8 gồm 3 và mấy?",
       "questionType": "single",
-      "options": ["2", "5", "6", "4"],
-      "correctIndices": [1],
+      "options": [
+        "5",
+        "2",
+        "4",
+        "6"
+      ],
+      "correctIndices": [
+        0
+      ],
       "explanation": "Vì 3 và 5 gộp lại được 8.",
       "points": 1,
       "durationSeconds": 45
     },
     {
+      "question": "Trong khung có tất cả bao nhiêu hình tròn đỏ?",
+      "questionType": "single",
+      "options": [
+        "6",
+        "5",
+        "8",
+        "3"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "Hàng trên có 5 hình, hàng dưới có 0 hình. Tổng cộng có 5 hình tròn đỏ.",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 64'%3E%3Crect width='220' height='64' rx='12' fill='%23f8fafc' stroke='%23cbd5e1' stroke-width='2'/%3E%3Ccircle cx='30' cy='32' r='13' fill='%23ef4444'/%3E%3Ccircle cx='70' cy='32' r='13' fill='%23ef4444'/%3E%3Ccircle cx='110' cy='32' r='13' fill='%23ef4444'/%3E%3Ccircle cx='150' cy='32' r='13' fill='%23ef4444'/%3E%3Ccircle cx='190' cy='32' r='13' fill='%23ef4444'/%3E%3C/svg%3E"
+    },
+    {
+      "question": "Quan sát 2 nhóm hình tròn: Nhóm đỏ nhiều hơn nhóm xanh mấy hình?",
+      "questionType": "single",
+      "options": [
+        "2 hình",
+        "5 hình",
+        "4 hình",
+        "3 hình"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "Nhóm đỏ có 8 hình, nhóm xanh có 5 hình. 8 - 5 = 3 hình.",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 250 112'%3E%3Crect x='6' y='6' width='112' height='100' rx='10' fill='%23fef2f2' stroke='%23fca5a5' stroke-width='2'/%3E%3Crect x='132' y='6' width='112' height='100' rx='10' fill='%23eff6ff' stroke='%2393c5fd' stroke-width='2'/%3E%3Ccircle cx='36' cy='28' r='10' fill='%23ef4444'/%3E%3Ccircle cx='64' cy='28' r='10' fill='%23ef4444'/%3E%3Ccircle cx='92' cy='28' r='10' fill='%23ef4444'/%3E%3Ccircle cx='36' cy='58' r='10' fill='%23ef4444'/%3E%3Ccircle cx='64' cy='58' r='10' fill='%23ef4444'/%3E%3Ccircle cx='92' cy='58' r='10' fill='%23ef4444'/%3E%3Ccircle cx='36' cy='88' r='10' fill='%23ef4444'/%3E%3Ccircle cx='64' cy='88' r='10' fill='%23ef4444'/%3E%3Ccircle cx='162' cy='28' r='10' fill='%233b82f6'/%3E%3Ccircle cx='190' cy='28' r='10' fill='%233b82f6'/%3E%3Ccircle cx='218' cy='28' r='10' fill='%233b82f6'/%3E%3Ccircle cx='162' cy='58' r='10' fill='%233b82f6'/%3E%3Ccircle cx='190' cy='58' r='10' fill='%233b82f6'/%3E%3C/svg%3E"
+    },
+    {
+      "question": "Số 7 gồm 2 và mấy?",
+      "questionType": "single",
+      "options": [
+        "5",
+        "4",
+        "3",
+        "6"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Vì 2 và 5 gộp lại được 7.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Điền dấu thích hợp: 3 + 4 ... 5 + 2",
+      "questionType": "single",
+      "options": [
+        ">",
+        "=",
+        "<"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "Vế trái: 3 + 4 = 7. Vế phải: 5 + 2 = 7. Vì 7 = 7 nên điền dấu =.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Trong các số 9, 4, 7, 1, số nào BÉ NHẤT?",
+      "questionType": "single",
+      "options": [
+        "1",
+        "7",
+        "9",
+        "4"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "So sánh 1 < 4 < 7 < 9 nên số bé nhất là 1.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Đếm xem có bao nhiêu chú gà con? 🐥🐥🐥🐥",
+      "questionType": "single",
+      "options": [
+        "2",
+        "7",
+        "4",
+        "6"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Đếm lần lượt từ 1 đến 4: có 4 chú gà con.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Số nào đứng ngay TRƯỚC số 9?",
+      "questionType": "single",
+      "options": [
+        "7",
+        "10",
+        "8",
+        "6"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Đếm: 7, 8, 9. Số đứng ngay trước số 9 là 8.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Đếm số chấm tròn cả 2 ô cộng lại: Có tất cả bao nhiêu chấm tròn?",
+      "questionType": "single",
+      "options": [
+        "9 chấm",
+        "8 chấm",
+        "10 chấm",
+        "7 chấm"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Ô trái có 7 chấm, ô phải có 3 chấm. 7 + 3 = 10 chấm.",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 250 112'%3E%3Crect x='6' y='6' width='112' height='100' rx='10' fill='%23fef2f2' stroke='%23fca5a5' stroke-width='2'/%3E%3Crect x='132' y='6' width='112' height='100' rx='10' fill='%23eff6ff' stroke='%2393c5fd' stroke-width='2'/%3E%3Ccircle cx='36' cy='28' r='10' fill='%23ef4444'/%3E%3Ccircle cx='64' cy='28' r='10' fill='%23ef4444'/%3E%3Ccircle cx='92' cy='28' r='10' fill='%23ef4444'/%3E%3Ccircle cx='36' cy='58' r='10' fill='%23ef4444'/%3E%3Ccircle cx='64' cy='58' r='10' fill='%23ef4444'/%3E%3Ccircle cx='92' cy='58' r='10' fill='%23ef4444'/%3E%3Ccircle cx='36' cy='88' r='10' fill='%23ef4444'/%3E%3Ccircle cx='162' cy='28' r='10' fill='%233b82f6'/%3E%3Ccircle cx='190' cy='28' r='10' fill='%233b82f6'/%3E%3Ccircle cx='218' cy='28' r='10' fill='%233b82f6'/%3E%3C/svg%3E"
+    },
+    {
+      "question": "Đếm xem có bao nhiêu quả táo? 🍎🍎🍎🍎🍎🍎",
+      "questionType": "single",
+      "options": [
+        "6",
+        "3",
+        "7",
+        "5"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Đếm lần lượt từ 1 đến 6: có 6 quả táo.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Điền dấu thích hợp: 5 + 3 ... 2 + 4",
+      "questionType": "single",
+      "options": [
+        ">",
+        "<",
+        "="
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Vế trái: 5 + 3 = 8. Vế phải: 2 + 4 = 6. Vì 8 > 6 nên điền dấu >.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
       "question": "Số nào nằm ở giữa số 4 và số 6?",
       "questionType": "single",
-      "options": ["3", "5", "7", "8"],
-      "correctIndices": [1],
+      "options": [
+        "8",
+        "7",
+        "5",
+        "3"
+      ],
+      "correctIndices": [
+        2
+      ],
       "explanation": "Theo thứ tự 4, 5, 6 thì số ở giữa là 5.",
       "points": 1,
       "durationSeconds": 45
     },
     {
-      "question": "Trong khung có tất cả bao nhiêu hình tam giác?",
+      "question": "Có bao nhiêu số tự nhiên LỚN HƠN 3 và BÉ HƠN 8?",
       "questionType": "single",
-      "options": ["6", "9", "4", "7"],
-      "correctIndices": [3],
-      "explanation": "Hàng trên có 5 hình, hàng dưới có 2 hình. Tổng cộng có 7 hình tam giác.",
-      "points": 1,
-      "durationSeconds": 45,
-      "mediaType": "image_data",
-      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 105'%3E%3Crect width='220' height='105' rx='12' fill='%23f8fafc' stroke='%23cbd5e1' stroke-width='2'/%3E%3Cpolygon points='30,18 16,44 44,44' fill='%2310b981'/%3E%3Cpolygon points='70,18 56,44 84,44' fill='%2310b981'/%3E%3Cpolygon points='110,18 96,44 124,44' fill='%2310b981'/%3E%3Cpolygon points='150,18 136,44 164,44' fill='%2310b981'/%3E%3Cpolygon points='190,18 176,44 204,44' fill='%2310b981'/%3E%3Cpolygon points='30,60 16,86 44,86' fill='%2310b981'/%3E%3Cpolygon points='70,60 56,86 84,86' fill='%2310b981'/%3E%3C/svg%3E"
+      "options": [
+        "2 số",
+        "5 số",
+        "3 số",
+        "4 số"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "Các số lớn hơn 3 và bé hơn 8 là: 4, 5, 6, 7 (gồm 4 số).",
+      "points": 2,
+      "durationSeconds": 45
     },
     {
-      "question": "Đếm xem có bao nhiêu con cá? 🐟🐟🐟",
+      "question": "Gộp 6 và 4 được số mấy?",
       "questionType": "single",
-      "options": ["0", "4", "3", "6"],
-      "correctIndices": [2],
-      "explanation": "Đếm lần lượt từ 1 đến 3: có 3 con cá.",
+      "options": [
+        "9",
+        "8",
+        "10",
+        "7"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "6 thêm 4 bằng 10.",
       "points": 1,
       "durationSeconds": 45
     },
     {
-      "question": "Đếm xem có bao nhiêu ngôi sao? ⭐⭐⭐⭐⭐⭐⭐⭐⭐",
+      "question": "Đếm xem có bao nhiêu chiếc ô tô? 🚗🚗🚗🚗🚗🚗🚗🚗",
       "questionType": "single",
-      "options": ["9", "7", "10", "6"],
-      "correctIndices": [0],
-      "explanation": "Đếm lần lượt từ 1 đến 9: có 9 ngôi sao.",
+      "options": [
+        "10",
+        "6",
+        "7",
+        "8"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "Đếm lần lượt từ 1 đến 8: có 8 chiếc ô tô.",
       "points": 1,
       "durationSeconds": 45
     },
     {
-      "question": "Chọn TẤT CẢ các số LỚN HƠN 6:",
+      "question": "Chọn TẤT CẢ các số lớn hơn 3 và bé hơn 8:",
       "questionType": "multi",
-      "options": ["6", "4", "9", "7"],
-      "correctIndices": [2, 3],
-      "explanation": "7 và 9 đều lớn hơn 6. Số 6 bằng 6, không lớn hơn 6.",
+      "options": [
+        "6",
+        "4",
+        "3",
+        "8",
+        "7"
+      ],
+      "correctIndices": [
+        0,
+        1,
+        4
+      ],
+      "explanation": "4, 6, 7 nằm trong khoảng lớn hơn 3 và bé hơn 8.",
       "points": 2,
       "durationSeconds": 60
     },
     {
-      "question": "Điền dấu thích hợp vào chỗ chấm: 7 ... 9",
+      "question": "Đếm xem có bao nhiêu bông hoa? 🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸",
       "questionType": "single",
-      "options": ["<", "=", ">"],
-      "correctIndices": [0],
-      "explanation": "7 bé hơn 9 nên điền dấu <.",
+      "options": [
+        "8",
+        "9",
+        "7",
+        "10"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "Đếm lần lượt từ 1 đến 10: có 10 bông hoa.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Sắp xếp các số 9, 2, 7, 4 theo thứ tự từ BÉ đến LỚN, số nào đứng thứ hai?",
+      "questionType": "single",
+      "options": [
+        "7",
+        "2",
+        "4",
+        "9"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Thứ tự từ bé đến lớn: 2, 4, 7, 9 → số đứng thứ hai là 4.",
+      "points": 2,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Chọn TẤT CẢ các số BÉ HƠN 4:",
+      "questionType": "multi",
+      "options": [
+        "3",
+        "1",
+        "7",
+        "4"
+      ],
+      "correctIndices": [
+        0,
+        1
+      ],
+      "explanation": "1 và 3 đều bé hơn 4.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Điền số còn thiếu vào dãy: 1, 2, 3, ..., 5",
+      "questionType": "single",
+      "options": [
+        "6",
+        "7",
+        "0",
+        "4"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "Đếm xuôi từng đơn vị: 1, 2, 3, 4, 5.",
       "points": 1,
       "durationSeconds": 45
     },
     {
       "question": "Trong các số 3, 8, 5, 2, số nào LỚN NHẤT?",
       "questionType": "single",
-      "options": ["3", "5", "8", "2"],
-      "correctIndices": [2],
+      "options": [
+        "8",
+        "2",
+        "5",
+        "3"
+      ],
+      "correctIndices": [
+        0
+      ],
       "explanation": "So sánh 2 < 3 < 5 < 8 nên số lớn nhất là 8.",
       "points": 1,
       "durationSeconds": 45
@@ -194,53 +385,175 @@
     {
       "question": "Số 9 gồm 4 và mấy?",
       "questionType": "single",
-      "options": ["6", "3", "5", "7"],
-      "correctIndices": [2],
+      "options": [
+        "6",
+        "3",
+        "5",
+        "7"
+      ],
+      "correctIndices": [
+        2
+      ],
       "explanation": "Vì 4 và 5 gộp lại được 9.",
-      "points": 1,
-      "durationSeconds": 45
-    },
-    {
-      "question": "Trong các số 9, 4, 7, 1, số nào BÉ NHẤT?",
-      "questionType": "single",
-      "options": ["7", "4", "1", "9"],
-      "correctIndices": [2],
-      "explanation": "So sánh 1 < 4 < 7 < 9 nên số bé nhất là 1.",
-      "points": 1,
-      "durationSeconds": 45
-    },
-    {
-      "question": "Gộp 6 và 4 được số mấy?",
-      "questionType": "single",
-      "options": ["10", "7", "9", "8"],
-      "correctIndices": [0],
-      "explanation": "6 thêm 4 bằng 10.",
       "points": 1,
       "durationSeconds": 45
     },
     {
       "question": "Điền dấu thích hợp vào chỗ chấm: 10 ... 4",
       "questionType": "single",
-      "options": ["<", ">", "="],
-      "correctIndices": [1],
+      "options": [
+        "=",
+        "<",
+        ">"
+      ],
+      "correctIndices": [
+        2
+      ],
       "explanation": "10 lớn hơn 4 nên điền dấu >.",
       "points": 1,
       "durationSeconds": 45
     },
     {
-      "question": "Số nào đứng ngay TRƯỚC số 9?",
+      "question": "Đếm xem có bao nhiêu quả dâu tây? 🍓🍓🍓🍓🍓",
       "questionType": "single",
-      "options": ["7", "6", "10", "8"],
-      "correctIndices": [3],
-      "explanation": "Đếm: 7, 8, 9. Số đứng ngay trước số 9 là 8.",
+      "options": [
+        "3",
+        "5",
+        "6",
+        "7"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "Đếm lần lượt từ 1 đến 5: có 5 quả dâu tây.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Có bao nhiêu số tự nhiên BÉ HƠN 6 (kể cả số 0)?",
+      "questionType": "single",
+      "options": [
+        "5 số",
+        "7 số",
+        "4 số",
+        "6 số"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "Các số bé hơn 6 là: 0, 1, 2, 3, 4, 5 (gồm 6 số).",
+      "points": 2,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Điền dấu thích hợp vào chỗ chấm: 8 ... 5",
+      "questionType": "single",
+      "options": [
+        "<",
+        "=",
+        ">"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "8 lớn hơn 5 nên điền dấu >.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Chọn TẤT CẢ các số LỚN HƠN 6:",
+      "questionType": "multi",
+      "options": [
+        "9",
+        "6",
+        "7",
+        "4"
+      ],
+      "correctIndices": [
+        0,
+        2
+      ],
+      "explanation": "7 và 9 đều lớn hơn 6. Số 6 bằng 6, không lớn hơn 6.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Số nào đứng ngay SAU số 6 khi đếm từ 0 đến 10?",
+      "questionType": "single",
+      "options": [
+        "7",
+        "4",
+        "8",
+        "5"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Đếm: 5, 6, 7. Số đứng ngay sau số 6 là 7.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Trong khung có tất cả bao nhiêu hình tam giác?",
+      "questionType": "single",
+      "options": [
+        "8",
+        "10",
+        "5",
+        "7"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "Hàng trên có 5 hình, hàng dưới có 2 hình. Tổng cộng có 7 hình tam giác.",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 105'%3E%3Crect width='220' height='105' rx='12' fill='%23f8fafc' stroke='%23cbd5e1' stroke-width='2'/%3E%3Cpolygon points='30,18 16,44 44,44' fill='%2310b981'/%3E%3Cpolygon points='70,18 56,44 84,44' fill='%2310b981'/%3E%3Cpolygon points='110,18 96,44 124,44' fill='%2310b981'/%3E%3Cpolygon points='150,18 136,44 164,44' fill='%2310b981'/%3E%3Cpolygon points='190,18 176,44 204,44' fill='%2310b981'/%3E%3Cpolygon points='30,60 16,86 44,86' fill='%2310b981'/%3E%3Cpolygon points='70,60 56,86 84,86' fill='%2310b981'/%3E%3C/svg%3E"
+    },
+    {
+      "question": "Đếm xem có bao nhiêu ngôi sao? ⭐⭐⭐⭐⭐⭐⭐⭐⭐",
+      "questionType": "single",
+      "options": [
+        "8",
+        "7",
+        "10",
+        "9"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "Đếm lần lượt từ 1 đến 9: có 9 ngôi sao.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Điền dấu thích hợp vào chỗ chấm: 7 ... 9",
+      "questionType": "single",
+      "options": [
+        "<",
+        ">",
+        "="
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "7 bé hơn 9 nên điền dấu <.",
       "points": 1,
       "durationSeconds": 45
     },
     {
       "question": "Trong khung có tất cả bao nhiêu hình tròn vàng?",
       "questionType": "single",
-      "options": ["8", "9", "6", "10"],
-      "correctIndices": [1],
+      "options": [
+        "7",
+        "8",
+        "9",
+        "10"
+      ],
+      "correctIndices": [
+        2
+      ],
       "explanation": "Hàng trên có 5 hình, hàng dưới có 4 hình. Tổng cộng có 9 hình tròn vàng.",
       "points": 1,
       "durationSeconds": 45,
@@ -248,24 +561,56 @@
       "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 105'%3E%3Crect width='220' height='105' rx='12' fill='%23f8fafc' stroke='%23cbd5e1' stroke-width='2'/%3E%3Ccircle cx='30' cy='32' r='13' fill='%23f59e0b'/%3E%3Ccircle cx='70' cy='32' r='13' fill='%23f59e0b'/%3E%3Ccircle cx='110' cy='32' r='13' fill='%23f59e0b'/%3E%3Ccircle cx='150' cy='32' r='13' fill='%23f59e0b'/%3E%3Ccircle cx='190' cy='32' r='13' fill='%23f59e0b'/%3E%3Ccircle cx='30' cy='74' r='13' fill='%23f59e0b'/%3E%3Ccircle cx='70' cy='74' r='13' fill='%23f59e0b'/%3E%3Ccircle cx='110' cy='74' r='13' fill='%23f59e0b'/%3E%3Ccircle cx='150' cy='74' r='13' fill='%23f59e0b'/%3E%3C/svg%3E"
     },
     {
-      "question": "Chọn TẤT CẢ các số BÉ HƠN 4:",
-      "questionType": "multi",
-      "options": ["4", "1", "3", "7"],
-      "correctIndices": [1, 2],
-      "explanation": "1 và 3 đều bé hơn 4.",
-      "points": 2,
-      "durationSeconds": 60
-    },
-    {
-      "question": "Trong khung có tất cả bao nhiêu hình tròn đỏ?",
+      "question": "Trong khung có tất cả bao nhiêu hình vuông xanh?",
       "questionType": "single",
-      "options": ["4", "8", "5", "6"],
-      "correctIndices": [2],
-      "explanation": "Hàng trên có 5 hình, hàng dưới có 0 hình. Tổng cộng có 5 hình tròn đỏ.",
+      "options": [
+        "8",
+        "9",
+        "6",
+        "5"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Hàng trên có 5 hình, hàng dưới có 3 hình. Tổng cộng có 8 hình vuông xanh.",
       "points": 1,
       "durationSeconds": 45,
       "mediaType": "image_data",
-      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 64'%3E%3Crect width='220' height='64' rx='12' fill='%23f8fafc' stroke='%23cbd5e1' stroke-width='2'/%3E%3Ccircle cx='30' cy='32' r='13' fill='%23ef4444'/%3E%3Ccircle cx='70' cy='32' r='13' fill='%23ef4444'/%3E%3Ccircle cx='110' cy='32' r='13' fill='%23ef4444'/%3E%3Ccircle cx='150' cy='32' r='13' fill='%23ef4444'/%3E%3Ccircle cx='190' cy='32' r='13' fill='%23ef4444'/%3E%3C/svg%3E"
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 105'%3E%3Crect width='220' height='105' rx='12' fill='%23f8fafc' stroke='%23cbd5e1' stroke-width='2'/%3E%3Crect x='18' y='20' width='24' height='24' rx='4' fill='%233b82f6'/%3E%3Crect x='58' y='20' width='24' height='24' rx='4' fill='%233b82f6'/%3E%3Crect x='98' y='20' width='24' height='24' rx='4' fill='%233b82f6'/%3E%3Crect x='138' y='20' width='24' height='24' rx='4' fill='%233b82f6'/%3E%3Crect x='178' y='20' width='24' height='24' rx='4' fill='%233b82f6'/%3E%3Crect x='18' y='62' width='24' height='24' rx='4' fill='%233b82f6'/%3E%3Crect x='58' y='62' width='24' height='24' rx='4' fill='%233b82f6'/%3E%3Crect x='98' y='62' width='24' height='24' rx='4' fill='%233b82f6'/%3E%3C/svg%3E"
+    },
+    {
+      "question": "Quan sát 2 nhóm hình tròn: Nhóm xanh ít hơn nhóm đỏ mấy hình?",
+      "questionType": "single",
+      "options": [
+        "1 hình",
+        "3 hình",
+        "2 hình",
+        "4 hình"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Nhóm đỏ có 6 hình, nhóm xanh có 4 hình. 6 - 4 = 2 hình.",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 250 112'%3E%3Crect x='6' y='6' width='112' height='100' rx='10' fill='%23fef2f2' stroke='%23fca5a5' stroke-width='2'/%3E%3Crect x='132' y='6' width='112' height='100' rx='10' fill='%23eff6ff' stroke='%2393c5fd' stroke-width='2'/%3E%3Ccircle cx='36' cy='28' r='10' fill='%23ef4444'/%3E%3Ccircle cx='64' cy='28' r='10' fill='%23ef4444'/%3E%3Ccircle cx='92' cy='28' r='10' fill='%23ef4444'/%3E%3Ccircle cx='36' cy='58' r='10' fill='%23ef4444'/%3E%3Ccircle cx='64' cy='58' r='10' fill='%23ef4444'/%3E%3Ccircle cx='92' cy='58' r='10' fill='%23ef4444'/%3E%3Ccircle cx='162' cy='28' r='10' fill='%233b82f6'/%3E%3Ccircle cx='190' cy='28' r='10' fill='%233b82f6'/%3E%3Ccircle cx='218' cy='28' r='10' fill='%233b82f6'/%3E%3Ccircle cx='162' cy='58' r='10' fill='%233b82f6'/%3E%3C/svg%3E"
+    },
+    {
+      "question": "Đếm xem có bao nhiêu con cá? 🐟🐟🐟",
+      "questionType": "single",
+      "options": [
+        "3",
+        "5",
+        "6",
+        "2"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Đếm lần lượt từ 1 đến 3: có 3 con cá.",
+      "points": 1,
+      "durationSeconds": 45
     }
   ]
 }

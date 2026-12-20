@@ -36,6 +36,8 @@ import QuizCreateSheet from '../components/QuizCreateSheet.vue';
 import QuizImportDialog from '../components/QuizImportDialog.vue';
 import { $t } from '../locales';
 import { useQuizStore } from '../stores/quiz';
+import { normalizeSearchText } from '../utils/hub-filter';
+import { defaultQuizCount, QUICK_SESSION_COUNTS } from '../utils/session';
 
 defineOptions({ name: 'QuizIndexView' });
 
@@ -46,16 +48,35 @@ const kernel = useKernel();
 const search = ref('');
 const importOpen = ref(false);
 const createOpen = ref(false);
+const selectedCounts = ref<Record<string, number>>({});
+
+function availableCountOptions(totalQuestions: number): number[] {
+  const presets = QUICK_SESSION_COUNTS.filter((n) => n < totalQuestions);
+  return presets.length > 0 ? [...presets, 0] : [];
+}
+
+function getSelectedCount(quiz: QuizSummaryRecord): number {
+  return selectedCounts.value[quiz.id] ?? defaultQuizCount(quiz.questionCount);
+}
+
+function setSelectedCount(quizId: string, count: number) {
+  selectedCounts.value = { ...selectedCounts.value, [quizId]: count };
+}
 
 const filteredQuizzes = computed(() => {
-  const q = search.value.trim().toLowerCase();
-  if (!q) return store.quizzes;
-  return store.quizzes.filter(
-    (item) =>
-      item.title.toLowerCase().includes(q) ||
-      item.category.toLowerCase().includes(q) ||
-      item.description.toLowerCase().includes(q),
-  );
+  const tokens = normalizeSearchText(search.value).split(/\s+/).filter(Boolean);
+  if (tokens.length === 0) return store.quizzes;
+  return store.quizzes.filter((item) => {
+    const haystack = normalizeSearchText(
+      [
+        item.title,
+        item.category,
+        item.description,
+        ...(item.tags ?? []),
+      ].join(' '),
+    );
+    return tokens.every((token) => haystack.includes(token));
+  });
 });
 
 function notify(severity: 'error' | 'info' | 'success', title: string) {
@@ -71,10 +92,26 @@ function notify(severity: 'error' | 'info' | 'success', title: string) {
 }
 
 function playQuiz(quiz: QuizSummaryRecord, mode: 'review_mistakes' | 'solo') {
+  if (mode === 'review_mistakes') {
+    void router.push({
+      name: 'QuizPlay',
+      params: { id: quiz.id },
+      query: { mode: 'review_mistakes' },
+    });
+    return;
+  }
+  const count = getSelectedCount(quiz);
+  const query: Record<string, string> = {};
+  if (count > 0) {
+    query.count = String(count);
+    query.shuffle = '1';
+  } else if (quiz.questionCount > 20) {
+    query.shuffle = '1';
+  }
   void router.push({
     name: 'QuizPlay',
     params: { id: quiz.id },
-    query: mode === 'review_mistakes' ? { mode: 'review_mistakes' } : undefined,
+    query: Object.keys(query).length > 0 ? query : undefined,
   });
 }
 
@@ -128,6 +165,7 @@ onMounted(() => {
       <Button
         variant="outline"
         size="sm"
+        class="min-h-9"
         @click="router.push({ name: 'QuizHub' })"
       >
         <CloudDownload data-icon="inline-start" />
@@ -136,44 +174,60 @@ onMounted(() => {
       <Button
         variant="outline"
         size="sm"
+        class="min-h-9"
         :disabled="store.loading"
+        :aria-label="$t('quiz.refresh')"
         @click="refresh"
       >
         <RefreshCw
           data-icon="inline-start"
           :class="{ 'animate-spin': store.loading }"
         />
-        <span>{{ $t('quiz.refresh') }}</span>
+        <span class="hidden sm:inline">{{ $t('quiz.refresh') }}</span>
       </Button>
-      <Button variant="outline" size="sm" @click="importOpen = true">
+      <Button
+        variant="outline"
+        size="sm"
+        class="min-h-9"
+        :aria-label="$t('quiz.importBtn')"
+        @click="importOpen = true"
+      >
         <Upload data-icon="inline-start" />
-        <span>{{ $t('quiz.importBtn') }}</span>
+        <span class="hidden sm:inline">{{ $t('quiz.importBtn') }}</span>
       </Button>
-      <Button size="sm" @click="createOpen = true">
+      <Button size="sm" class="min-h-9" @click="createOpen = true">
         <Plus data-icon="inline-start" />
-        <span>{{ $t('quiz.newQuiz') }}</span>
+        <span class="hidden sm:inline">{{ $t('quiz.newQuiz') }}</span>
       </Button>
     </template>
 
-    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+    <div class="grid grid-cols-3 gap-2 sm:gap-3">
       <Card>
-        <CardHeader class="pb-2">
-          <CardDescription>{{ $t('quiz.kpiTotalQuizzes') }}</CardDescription>
-          <CardTitle class="text-2xl">{{ store.stats.totalQuizzes }}</CardTitle>
+        <CardHeader class="p-3 sm:p-6 sm:pb-2">
+          <CardDescription class="text-xs">{{
+            $t('quiz.kpiTotalQuizzes')
+          }}</CardDescription>
+          <CardTitle class="text-lg sm:text-2xl">{{
+            store.stats.totalQuizzes
+          }}</CardTitle>
         </CardHeader>
       </Card>
       <Card>
-        <CardHeader class="pb-2">
-          <CardDescription>{{ $t('quiz.kpiTotalQuestions') }}</CardDescription>
-          <CardTitle class="text-2xl">
+        <CardHeader class="p-3 sm:p-6 sm:pb-2">
+          <CardDescription class="text-xs">{{
+            $t('quiz.kpiTotalQuestions')
+          }}</CardDescription>
+          <CardTitle class="text-lg sm:text-2xl">
             {{ store.stats.totalQuestions }}
           </CardTitle>
         </CardHeader>
       </Card>
       <Card>
-        <CardHeader class="pb-2">
-          <CardDescription>{{ $t('quiz.kpiDueReview') }}</CardDescription>
-          <CardTitle class="text-2xl text-primary">
+        <CardHeader class="p-3 sm:p-6 sm:pb-2">
+          <CardDescription class="text-xs">{{
+            $t('quiz.kpiDueReview')
+          }}</CardDescription>
+          <CardTitle class="text-lg text-primary sm:text-2xl">
             {{ store.stats.dueReview }}
           </CardTitle>
         </CardHeader>
@@ -183,7 +237,7 @@ onMounted(() => {
     <div class="flex flex-wrap items-center justify-between gap-3">
       <Input
         v-model="search"
-        class="max-w-sm"
+        class="w-full sm:max-w-sm"
         :placeholder="$t('quiz.searchPlaceholder')"
       />
     </div>
@@ -211,7 +265,10 @@ onMounted(() => {
       </EmptyState>
     </div>
 
-    <div v-else class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+    <div
+      v-else
+      class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3"
+    >
       <Card
         v-for="quiz in filteredQuizzes"
         :key="quiz.id"
@@ -264,11 +321,35 @@ onMounted(() => {
               </div>
             </div>
           </div>
+          <div
+            v-if="availableCountOptions(quiz.questionCount).length > 0"
+            class="flex flex-wrap items-center gap-1.5 pt-1"
+          >
+            <Button
+              v-for="opt in availableCountOptions(quiz.questionCount)"
+              :key="opt"
+              type="button"
+              size="sm"
+              :variant="getSelectedCount(quiz) === opt ? 'default' : 'outline'"
+              class="min-h-8 touch-manipulation px-2.5 text-xs"
+              @click="setSelectedCount(quiz.id, opt)"
+            >
+              {{
+                opt === 0
+                  ? $t('quiz.countAll')
+                  : $t('quiz.questionCountOption', { count: opt })
+              }}
+            </Button>
+          </div>
         </CardContent>
 
         <CardFooter class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <Button size="sm" @click="playQuiz(quiz, 'solo')">
+          <div class="flex flex-1 flex-wrap items-center gap-2 sm:flex-initial">
+            <Button
+              size="sm"
+              class="min-h-11 flex-1 touch-manipulation sm:min-h-9 sm:flex-initial"
+              @click="playQuiz(quiz, 'solo')"
+            >
               <Play data-icon="inline-start" />
               <span>{{ $t('quiz.playSolo') }}</span>
             </Button>
@@ -276,6 +357,7 @@ onMounted(() => {
               v-if="quiz.mistakesCount > 0"
               size="sm"
               variant="outline"
+              class="min-h-11 flex-1 touch-manipulation sm:min-h-9 sm:flex-initial"
               @click="playQuiz(quiz, 'review_mistakes')"
             >
               <RotateCcw data-icon="inline-start" />

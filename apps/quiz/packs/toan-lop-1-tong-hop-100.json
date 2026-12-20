@@ -1,0 +1,1623 @@
+{
+  "id": "toan-lop-1-tong-hop-100",
+  "title": "Toán lớp 1: Ngân hàng 100 câu tổng hợp",
+  "description": "100 câu hỏi tổng hợp toàn bộ Toán lớp 1 (kèm đếm & so sánh nâng cao), phù hợp luyện tập ngẫu nhiên 20/30/40 câu.",
+  "category": "toan-lop-1",
+  "difficulty": "medium",
+  "language": "vi",
+  "published": true,
+  "questions": [
+    {
+      "question": "Sắp xếp 8, 3, 10, 5 từ LỚN đến BÉ, số đứng thứ hai là:",
+      "questionType": "single",
+      "options": [
+        "10",
+        "5",
+        "3",
+        "8"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "Thứ tự từ lớn đến bé: 10, 8, 5, 3 → số đứng thứ hai là 8.",
+      "points": 2,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Tính kết quả: 86 - 5 = ?",
+      "questionType": "single",
+      "options": [
+        "78",
+        "91",
+        "80",
+        "81"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "86 - 5 = 81.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Tính nhẩm nhanh: 7 - 4 = ?",
+      "questionType": "single",
+      "options": [
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "7 - 4 = 3.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Tính kết quả: 62 + 7 = ?",
+      "questionType": "single",
+      "options": [
+        "67",
+        "79",
+        "66",
+        "69"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "62 + 7 = 69.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Tính nhẩm nhanh: 3 + 6 = ?",
+      "questionType": "single",
+      "options": [
+        "8",
+        "10",
+        "6",
+        "9"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "3 + 6 = 9.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Tính giá trị biểu thức: 8 - 4 + 5 = ?",
+      "questionType": "single",
+      "options": [
+        "10",
+        "7",
+        "9",
+        "8"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Tính từ trái sang phải: 8 - 4 + 5 = 9.",
+      "points": 2,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Tính kết quả: 21 + 34 = ?",
+      "questionType": "single",
+      "options": [
+        "57",
+        "55",
+        "53",
+        "45"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "21 + 34 = 55.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Xếp hàng: Trước Bình có 4 bạn, sau Bình có 5 bạn. Hàng đó có tất cả mấy bạn?",
+      "questionType": "single",
+      "options": [
+        "10 bạn",
+        "9 bạn",
+        "8 bạn",
+        "11 bạn"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Tính cả Bình: 4 + 1 + 5 = 10 bạn.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Điền dấu thích hợp: 2 + 6 ... 5 + 4",
+      "questionType": "single",
+      "options": [
+        ">",
+        "<",
+        "="
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "Vế trái: 2 + 6 = 8. Vế phải: 5 + 4 = 9. Vì 8 < 9 nên điền dấu <.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Chọn TẤT CẢ các số lớn hơn 50 và bé hơn 80:",
+      "questionType": "multi",
+      "options": [
+        "55",
+        "48",
+        "72",
+        "80"
+      ],
+      "correctIndices": [
+        0,
+        2
+      ],
+      "explanation": "55 và 72 nằm trong khoảng từ 51 đến 79.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Điền số vào dấu ?: 2 + ? = 9",
+      "questionType": "single",
+      "options": [
+        "9",
+        "8",
+        "7",
+        "4"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Thay 7 vào dấu ? được 2 + 7 = 9.",
+      "points": 2,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Hình nào có 4 cạnh dài bằng nhau?",
+      "questionType": "single",
+      "options": [
+        "Hình tròn",
+        "Hình tam giác",
+        "Hình vuông",
+        "Hình chữ nhật"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Hình vuông có 4 cạnh bằng nhau.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Ngôi nhà gồm mái tam giác, thân vuông và cửa chữ nhật. Có mấy hình tròn?",
+      "questionType": "single",
+      "options": [
+        "2 hình tròn",
+        "0 hình tròn",
+        "3 hình tròn",
+        "1 hình tròn"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "Các bộ phận đều là tam giác, vuông, chữ nhật nên có 0 hình tròn.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Tính kết quả: 43 + 25 = ?",
+      "questionType": "single",
+      "options": [
+        "65",
+        "78",
+        "68",
+        "66"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "43 + 25 = 68.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Con xúc xắc có dạng khối hình gì?",
+      "questionType": "single",
+      "options": [
+        "Hình tròn",
+        "Khối lập phương",
+        "Hình tam giác",
+        "Khối hộp chữ nhật"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "Con xúc xắc có 6 mặt vuông bằng nhau, là khối lập phương.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Chọn TẤT CẢ các số điền vào dấu ? để: 10 - ? > 6",
+      "questionType": "multi",
+      "options": [
+        "5",
+        "1",
+        "2",
+        "4",
+        "3"
+      ],
+      "correctIndices": [
+        1,
+        2,
+        4
+      ],
+      "explanation": "10-1=9, 10-2=8, 10-3=7 đều lớn hơn 6.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Có bao nhiêu số tự nhiên bé hơn 10 và lớn hơn 6?",
+      "questionType": "single",
+      "options": [
+        "4 số",
+        "2 số",
+        "5 số",
+        "3 số"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "Đó là các số: 7, 8, 9 (3 số).",
+      "points": 2,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Tính kết quả: 59 - 9 = ?",
+      "questionType": "single",
+      "options": [
+        "50",
+        "51",
+        "47",
+        "53"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "59 - 9 = 50.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Hôm nay là Chủ nhật. Hôm qua là thứ mấy?",
+      "questionType": "single",
+      "options": [
+        "Thứ Năm",
+        "Thứ Hai",
+        "Thứ Bảy",
+        "Thứ Sáu"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Trước Chủ nhật là thứ Bảy.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Điền dấu so sánh: 67 ... 76",
+      "questionType": "single",
+      "options": [
+        ">",
+        "=",
+        "<"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "6 chục < 7 chục nên 67 < 76.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Lấy số tròn chục bé nhất cộng với số lớn nhất có 1 chữ số được:",
+      "questionType": "single",
+      "options": [
+        "10",
+        "99",
+        "19",
+        "20"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "10 + 9 = 19.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Có bao nhiêu số tự nhiên lớn hơn 4 và bé hơn 9?",
+      "questionType": "single",
+      "options": [
+        "3 số",
+        "5 số",
+        "4 số",
+        "6 số"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Đó là các số: 5, 6, 7, 8 (4 số).",
+      "points": 2,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Điền số còn thiếu: 20, 30, 40, ?, 60",
+      "questionType": "single",
+      "options": [
+        "45",
+        "70",
+        "55",
+        "50"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "Dãy số tròn chục tăng dần → 50.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Hình nào có 3 cạnh và 3 đỉnh?",
+      "questionType": "single",
+      "options": [
+        "Hình chữ nhật",
+        "Hình vuông",
+        "Hình tam giác",
+        "Hình tròn"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Hình tam giác luôn có 3 cạnh và 3 đỉnh.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Trong khung có bao nhiêu hình vuông xanh dương?",
+      "questionType": "single",
+      "options": [
+        "10",
+        "7",
+        "9",
+        "8"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Có 2 hàng, mỗi hàng 5 hình vuông → 5 + 5 = 10 hình.",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 105'%3E%3Crect width='220' height='105' rx='12' fill='%23f8fafc' stroke='%23cbd5e1' stroke-width='2'/%3E%3Crect x='18' y='20' width='24' height='24' rx='4' fill='%233b82f6'/%3E%3Crect x='58' y='20' width='24' height='24' rx='4' fill='%233b82f6'/%3E%3Crect x='98' y='20' width='24' height='24' rx='4' fill='%233b82f6'/%3E%3Crect x='138' y='20' width='24' height='24' rx='4' fill='%233b82f6'/%3E%3Crect x='178' y='20' width='24' height='24' rx='4' fill='%233b82f6'/%3E%3Crect x='18' y='62' width='24' height='24' rx='4' fill='%233b82f6'/%3E%3Crect x='58' y='62' width='24' height='24' rx='4' fill='%233b82f6'/%3E%3Crect x='98' y='62' width='24' height='24' rx='4' fill='%233b82f6'/%3E%3Crect x='138' y='62' width='24' height='24' rx='4' fill='%233b82f6'/%3E%3Crect x='178' y='62' width='24' height='24' rx='4' fill='%233b82f6'/%3E%3C/svg%3E"
+    },
+    {
+      "question": "Tính nhẩm nhanh: 10 - 7 = ?",
+      "questionType": "single",
+      "options": [
+        "4",
+        "3",
+        "6",
+        "0"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "10 - 7 = 3.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Giờ ăn tối của gia đình bé. Đồng hồ chỉ mấy giờ?",
+      "questionType": "single",
+      "options": [
+        "7 giờ",
+        "12 giờ",
+        "6 giờ",
+        "8 giờ"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Kim ngắn chỉ số 7, kim dài chỉ số 12 → 7 giờ.",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='54' fill='%23ffffff' stroke='%23334155' stroke-width='4'/%3E%3Ctext x='80.0' y='28.9' text-anchor='middle' font-size='10' font-weight='bold' font-family='sans-serif' fill='%231e293b'%3E1%3C/text%3E%3Ctext x='94.6' y='43.5' text-anchor='middle' font-size='10' font-weight='bold' font-family='sans-serif' fill='%231e293b'%3E2%3C/text%3E%3Ctext x='100.0' y='63.5' text-anchor='middle' font-size='10' font-weight='bold' font-family='sans-serif' fill='%231e293b'%3E3%3C/text%3E%3Ctext x='94.6' y='83.5' text-anchor='middle' font-size='10' font-weight='bold' font-family='sans-serif' fill='%231e293b'%3E4%3C/text%3E%3Ctext x='80.0' y='98.1' text-anchor='middle' font-size='10' font-weight='bold' font-family='sans-serif' fill='%231e293b'%3E5%3C/text%3E%3Ctext x='60.0' y='103.5' text-anchor='middle' font-size='10' font-weight='bold' font-family='sans-serif' fill='%231e293b'%3E6%3C/text%3E%3Ctext x='40.0' y='98.1' text-anchor='middle' font-size='10' font-weight='bold' font-family='sans-serif' fill='%231e293b'%3E7%3C/text%3E%3Ctext x='25.4' y='83.5' text-anchor='middle' font-size='10' font-weight='bold' font-family='sans-serif' fill='%231e293b'%3E8%3C/text%3E%3Ctext x='20.0' y='63.5' text-anchor='middle' font-size='10' font-weight='bold' font-family='sans-serif' fill='%231e293b'%3E9%3C/text%3E%3Ctext x='25.4' y='43.5' text-anchor='middle' font-size='10' font-weight='bold' font-family='sans-serif' fill='%231e293b'%3E10%3C/text%3E%3Ctext x='40.0' y='28.9' text-anchor='middle' font-size='10' font-weight='bold' font-family='sans-serif' fill='%231e293b'%3E11%3C/text%3E%3Ctext x='60.0' y='23.5' text-anchor='middle' font-size='10' font-weight='bold' font-family='sans-serif' fill='%231e293b'%3E12%3C/text%3E%3Cline x1='60' y1='60' x2='60' y2='24' stroke='%230f172a' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='60' y1='60' x2='47.0' y2='82.5' stroke='%23ef4444' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='60' cy='60' r='4' fill='%230f172a'/%3E%3C/svg%3E"
+    },
+    {
+      "question": "Tính nhẩm nhanh: 9 - 6 = ?",
+      "questionType": "single",
+      "options": [
+        "2",
+        "1",
+        "5",
+        "3"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "9 - 6 = 3.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Số 35 đọc là:",
+      "questionType": "single",
+      "options": [
+        "Ba mươi lăm",
+        "Ba lăm",
+        "Năm mươi ba",
+        "Ba mươi năm"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Số 35 đọc chuẩn là ba mươi lăm.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Điền dấu thích hợp: 54 + 12 ... 88 - 20",
+      "questionType": "single",
+      "options": [
+        "=",
+        ">",
+        "<"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Vế trái: 54 + 12 = 66. Vế phải: 88 - 20 = 68. Vì 66 < 68 nên điền dấu <.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Tính giá trị biểu thức: 10 - 2 - 5 = ?",
+      "questionType": "single",
+      "options": [
+        "2",
+        "0",
+        "3",
+        "1"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Tính từ trái sang phải: 10 - 2 - 5 = 3.",
+      "points": 2,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Điền số vào dấu ?: ? - 5 = 4",
+      "questionType": "single",
+      "options": [
+        "6",
+        "9",
+        "10",
+        "7"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "Thay 9 vào dấu ? được 9 - 5 = 4.",
+      "points": 2,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Tính độ dài: 28 cm - 6 cm = ?",
+      "questionType": "single",
+      "options": [
+        "34 cm",
+        "21 cm",
+        "22 cm",
+        "23 cm"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "28 - 6 = 22 cm.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Số liền sau của 79 là số nào?",
+      "questionType": "single",
+      "options": [
+        "80",
+        "81",
+        "78",
+        "70"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "79 thêm 1 bằng 80.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Số gồm 7 chục và 4 đơn vị viết là:",
+      "questionType": "single",
+      "options": [
+        "70",
+        "75",
+        "74",
+        "47"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Hàng chục là 7, hàng đơn vị là 4 → 74.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Quan sát 2 nhóm chấm: Tổng số chấm ở cả hai ô là bao nhiêu?",
+      "questionType": "single",
+      "options": [
+        "11",
+        "10",
+        "9",
+        "12"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Ô đỏ có 6 chấm, ô xanh có 5 chấm. 6 + 5 = 11 chấm.",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 250 112'%3E%3Crect x='6' y='6' width='112' height='100' rx='10' fill='%23fef2f2' stroke='%23fca5a5' stroke-width='2'/%3E%3Crect x='132' y='6' width='112' height='100' rx='10' fill='%23eff6ff' stroke='%2393c5fd' stroke-width='2'/%3E%3Ccircle cx='36' cy='28' r='10' fill='%23ef4444'/%3E%3Ccircle cx='64' cy='28' r='10' fill='%23ef4444'/%3E%3Ccircle cx='92' cy='28' r='10' fill='%23ef4444'/%3E%3Ccircle cx='36' cy='58' r='10' fill='%23ef4444'/%3E%3Ccircle cx='64' cy='58' r='10' fill='%23ef4444'/%3E%3Ccircle cx='92' cy='58' r='10' fill='%23ef4444'/%3E%3Ccircle cx='162' cy='28' r='10' fill='%233b82f6'/%3E%3Ccircle cx='190' cy='28' r='10' fill='%233b82f6'/%3E%3Ccircle cx='218' cy='28' r='10' fill='%233b82f6'/%3E%3Ccircle cx='162' cy='58' r='10' fill='%233b82f6'/%3E%3Ccircle cx='190' cy='58' r='10' fill='%233b82f6'/%3E%3C/svg%3E"
+    },
+    {
+      "question": "Điền dấu thích hợp: 6 - 2 ... 9 - 5",
+      "questionType": "single",
+      "options": [
+        "<",
+        "=",
+        ">"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "Vế trái: 6 - 2 = 4. Vế phải: 9 - 5 = 4. Vì 4 = 4 nên điền dấu =.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Tính kết quả: 77 - 35 = ?",
+      "questionType": "single",
+      "options": [
+        "45",
+        "32",
+        "42",
+        "44"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "77 - 35 = 42.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Số liền trước của 60 là số nào?",
+      "questionType": "single",
+      "options": [
+        "61",
+        "50",
+        "58",
+        "59"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "60 bớt 1 còn 59.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Điền dấu so sánh: 85 ... 82",
+      "questionType": "single",
+      "options": [
+        ">",
+        "<",
+        "="
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Cùng 8 chục, 5 đơn vị > 2 đơn vị nên 85 > 82.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Tính nhẩm nhanh: 8 - 5 = ?",
+      "questionType": "single",
+      "options": [
+        "6",
+        "1",
+        "4",
+        "3"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "8 - 5 = 3.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Điền dấu thích hợp: 8 - 4 ... 2 + 3",
+      "questionType": "single",
+      "options": [
+        ">",
+        "<",
+        "="
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "Vế trái: 8 - 4 = 4. Vế phải: 2 + 3 = 5. Vì 4 < 5 nên điền dấu <.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Tính nhẩm nhanh: 10 - 1 = ?",
+      "questionType": "single",
+      "options": [
+        "8",
+        "9",
+        "10",
+        "6"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "10 - 1 = 9.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Chọn TẤT CẢ các số điền vào dấu ? để: 3 + ? < 7",
+      "questionType": "multi",
+      "options": [
+        "3",
+        "4",
+        "2",
+        "1",
+        "5"
+      ],
+      "correctIndices": [
+        0,
+        2,
+        3
+      ],
+      "explanation": "3+1=4, 3+2=5, 3+3=6 đều bé hơn 7; còn 3+4=7.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Điền dấu thích hợp: 4 + 5 ... 3 + 6",
+      "questionType": "single",
+      "options": [
+        ">",
+        "<",
+        "="
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Vế trái: 4 + 5 = 9. Vế phải: 3 + 6 = 9. Vì 9 = 9 nên điền dấu =.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Số gồm 5 chục và 9 đơn vị viết là:",
+      "questionType": "single",
+      "options": [
+        "50",
+        "69",
+        "95",
+        "59"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "Hàng chục là 5, hàng đơn vị là 9 → 59.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Điền dấu thích hợp: 31 + 26 ... 79 - 22",
+      "questionType": "single",
+      "options": [
+        "<",
+        ">",
+        "="
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Vế trái: 31 + 26 = 57. Vế phải: 79 - 22 = 57. Vì 57 = 57 nên điền dấu =.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Đếm nhanh xem có bao nhiêu chú bướm: 🦋🦋🦋🦋🦋🦋",
+      "questionType": "single",
+      "options": [
+        "4",
+        "3",
+        "7",
+        "6"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "Đếm lần lượt từng hình từ 1 đến 6: có 6 chú bướm.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Điền dấu thích hợp: 25 + 14 ... 50 - 15",
+      "questionType": "single",
+      "options": [
+        ">",
+        "<",
+        "="
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Vế trái: 25 + 14 = 39. Vế phải: 50 - 15 = 35. Vì 39 > 35 nên điền dấu >.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Băng giấy xanh trên thước đo được dài mấy cm?",
+      "questionType": "single",
+      "options": [
+        "8 cm",
+        "5 cm",
+        "6 cm",
+        "7 cm"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Đầu băng giấy chạm vạch 6 nên dài 6 cm.",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 306 94'%3E%3Crect width='306' height='94' rx='10' fill='%23f8fafc' stroke='%23cbd5e1' stroke-width='2'/%3E%3Crect x='20' y='24' width='132' height='14' rx='3' fill='%2310b981' stroke='%23047857' stroke-width='1.5'/%3E%3Crect x='10' y='52' width='286' height='34' rx='4' fill='%23fef3c7' stroke='%23d97706' stroke-width='1.5'/%3E%3Cline x1='20' y1='52' x2='20' y2='66' stroke='%23334155' stroke-width='2'/%3E%3Ctext x='20' y='80' text-anchor='middle' font-size='10' font-family='sans-serif' fill='%230f172a'%3E0%3C/text%3E%3Cline x1='42' y1='52' x2='42' y2='66' stroke='%23334155' stroke-width='2'/%3E%3Ctext x='42' y='80' text-anchor='middle' font-size='10' font-family='sans-serif' fill='%230f172a'%3E1%3C/text%3E%3Cline x1='64' y1='52' x2='64' y2='66' stroke='%23334155' stroke-width='2'/%3E%3Ctext x='64' y='80' text-anchor='middle' font-size='10' font-family='sans-serif' fill='%230f172a'%3E2%3C/text%3E%3Cline x1='86' y1='52' x2='86' y2='66' stroke='%23334155' stroke-width='2'/%3E%3Ctext x='86' y='80' text-anchor='middle' font-size='10' font-family='sans-serif' fill='%230f172a'%3E3%3C/text%3E%3Cline x1='108' y1='52' x2='108' y2='66' stroke='%23334155' stroke-width='2'/%3E%3Ctext x='108' y='80' text-anchor='middle' font-size='10' font-family='sans-serif' fill='%230f172a'%3E4%3C/text%3E%3Cline x1='130' y1='52' x2='130' y2='66' stroke='%23334155' stroke-width='2'/%3E%3Ctext x='130' y='80' text-anchor='middle' font-size='10' font-family='sans-serif' fill='%230f172a'%3E5%3C/text%3E%3Cline x1='152' y1='52' x2='152' y2='66' stroke='%23334155' stroke-width='2'/%3E%3Ctext x='152' y='80' text-anchor='middle' font-size='10' font-family='sans-serif' fill='%230f172a'%3E6%3C/text%3E%3Cline x1='174' y1='52' x2='174' y2='66' stroke='%23334155' stroke-width='2'/%3E%3Ctext x='174' y='80' text-anchor='middle' font-size='10' font-family='sans-serif' fill='%230f172a'%3E7%3C/text%3E%3Cline x1='196' y1='52' x2='196' y2='66' stroke='%23334155' stroke-width='2'/%3E%3Ctext x='196' y='80' text-anchor='middle' font-size='10' font-family='sans-serif' fill='%230f172a'%3E8%3C/text%3E%3Cline x1='218' y1='52' x2='218' y2='66' stroke='%23334155' stroke-width='2'/%3E%3Ctext x='218' y='80' text-anchor='middle' font-size='10' font-family='sans-serif' fill='%230f172a'%3E9%3C/text%3E%3Cline x1='240' y1='52' x2='240' y2='66' stroke='%23334155' stroke-width='2'/%3E%3Ctext x='240' y='80' text-anchor='middle' font-size='10' font-family='sans-serif' fill='%230f172a'%3E10%3C/text%3E%3Cline x1='262' y1='52' x2='262' y2='66' stroke='%23334155' stroke-width='2'/%3E%3Ctext x='262' y='80' text-anchor='middle' font-size='10' font-family='sans-serif' fill='%230f172a'%3E11%3C/text%3E%3Cline x1='284' y1='52' x2='284' y2='66' stroke='%23334155' stroke-width='2'/%3E%3Ctext x='284' y='80' text-anchor='middle' font-size='10' font-family='sans-serif' fill='%230f172a'%3E12%3C/text%3E%3Ctext x='290' y='80' font-size='9' font-family='sans-serif' fill='%2392400e'%3Ecm%3C/text%3E%3C/svg%3E"
+    },
+    {
+      "question": "Tính nhẩm nhanh: 4 + 6 = ?",
+      "questionType": "single",
+      "options": [
+        "0",
+        "7",
+        "9",
+        "10"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "4 + 6 = 10.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Có 10 chấm tròn, gạch bỏ 3 chấm. Còn lại mấy chấm tròn?",
+      "questionType": "single",
+      "options": [
+        "5",
+        "8",
+        "7",
+        "6"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "10 - 3 = 7 chấm tròn.",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 105'%3E%3Crect width='220' height='105' rx='12' fill='%23f8fafc' stroke='%23cbd5e1' stroke-width='2'/%3E%3Ccircle cx='30' cy='32' r='13' fill='%238b5cf6' opacity='1'/%3E%3Ccircle cx='70' cy='32' r='13' fill='%238b5cf6' opacity='1'/%3E%3Ccircle cx='110' cy='32' r='13' fill='%238b5cf6' opacity='1'/%3E%3Ccircle cx='150' cy='32' r='13' fill='%238b5cf6' opacity='1'/%3E%3Ccircle cx='190' cy='32' r='13' fill='%238b5cf6' opacity='1'/%3E%3Ccircle cx='30' cy='74' r='13' fill='%238b5cf6' opacity='1'/%3E%3Ccircle cx='70' cy='74' r='13' fill='%238b5cf6' opacity='1'/%3E%3Ccircle cx='110' cy='74' r='13' fill='%238b5cf6' opacity='0.4'/%3E%3Cline x1='96' y1='60' x2='124' y2='88' stroke='%23ef4444' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='150' cy='74' r='13' fill='%238b5cf6' opacity='0.4'/%3E%3Cline x1='136' y1='60' x2='164' y2='88' stroke='%23ef4444' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='190' cy='74' r='13' fill='%238b5cf6' opacity='0.4'/%3E%3Cline x1='176' y1='60' x2='204' y2='88' stroke='%23ef4444' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E"
+    },
+    {
+      "question": "Điền dấu thích hợp: 5 + 3 ... 2 + 4",
+      "questionType": "single",
+      "options": [
+        "<",
+        "=",
+        ">"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Vế trái: 5 + 3 = 8. Vế phải: 2 + 4 = 6. Vì 8 > 6 nên điền dấu >.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Hôm nay là thứ Hai. Ngày mai là thứ mấy?",
+      "questionType": "single",
+      "options": [
+        "Thứ Tư",
+        "Thứ Ba",
+        "Chủ nhật",
+        "Thứ Năm"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "Sau thứ Hai là thứ Ba.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Tính kết quả: 89 - 46 = ?",
+      "questionType": "single",
+      "options": [
+        "33",
+        "41",
+        "43",
+        "40"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "89 - 46 = 43.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Tính nhẩm nhanh: 2 + 7 = ?",
+      "questionType": "single",
+      "options": [
+        "7",
+        "9",
+        "8",
+        "10"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "2 + 7 = 9.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Điền dấu thích hợp: 40 + 30 ... 90 - 20",
+      "questionType": "single",
+      "options": [
+        ">",
+        "<",
+        "="
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Vế trái: 40 + 30 = 70. Vế phải: 90 - 20 = 70. Vì 70 = 70 nên điền dấu =.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Điền dấu thích hợp: 45 + 23 ... 34 + 30",
+      "questionType": "single",
+      "options": [
+        "<",
+        "=",
+        ">"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Vế trái: 45 + 23 = 68. Vế phải: 34 + 30 = 64. Vì 68 > 64 nên điền dấu >.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Minh có 16 viên bi, Hùng có 10 viên bi. Minh có nhiều hơn Hùng mấy viên bi?",
+      "questionType": "single",
+      "options": [
+        "26 viên bi",
+        "5 viên bi",
+        "6 viên bi",
+        "7 viên bi"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "16 - 10 = 6 viên bi.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Trong các số 25, 18, 31, 40, số BÉ NHẤT là:",
+      "questionType": "single",
+      "options": [
+        "18",
+        "31",
+        "40",
+        "25"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "18 có hàng chục là 1 (bé nhất).",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Điền dấu thích hợp: 9 - 3 ... 4 + 1",
+      "questionType": "single",
+      "options": [
+        "=",
+        "<",
+        ">"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Vế trái: 9 - 3 = 6. Vế phải: 4 + 1 = 5. Vì 6 > 5 nên điền dấu >.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Buổi sáng bé thức dậy ăn sáng lúc mấy giờ? (Xem đồng hồ)",
+      "questionType": "single",
+      "options": [
+        "12 giờ",
+        "6 giờ",
+        "7 giờ",
+        "5 giờ"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "Kim ngắn chỉ số 6, kim dài chỉ số 12 → 6 giờ.",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='54' fill='%23ffffff' stroke='%23334155' stroke-width='4'/%3E%3Ctext x='80.0' y='28.9' text-anchor='middle' font-size='10' font-weight='bold' font-family='sans-serif' fill='%231e293b'%3E1%3C/text%3E%3Ctext x='94.6' y='43.5' text-anchor='middle' font-size='10' font-weight='bold' font-family='sans-serif' fill='%231e293b'%3E2%3C/text%3E%3Ctext x='100.0' y='63.5' text-anchor='middle' font-size='10' font-weight='bold' font-family='sans-serif' fill='%231e293b'%3E3%3C/text%3E%3Ctext x='94.6' y='83.5' text-anchor='middle' font-size='10' font-weight='bold' font-family='sans-serif' fill='%231e293b'%3E4%3C/text%3E%3Ctext x='80.0' y='98.1' text-anchor='middle' font-size='10' font-weight='bold' font-family='sans-serif' fill='%231e293b'%3E5%3C/text%3E%3Ctext x='60.0' y='103.5' text-anchor='middle' font-size='10' font-weight='bold' font-family='sans-serif' fill='%231e293b'%3E6%3C/text%3E%3Ctext x='40.0' y='98.1' text-anchor='middle' font-size='10' font-weight='bold' font-family='sans-serif' fill='%231e293b'%3E7%3C/text%3E%3Ctext x='25.4' y='83.5' text-anchor='middle' font-size='10' font-weight='bold' font-family='sans-serif' fill='%231e293b'%3E8%3C/text%3E%3Ctext x='20.0' y='63.5' text-anchor='middle' font-size='10' font-weight='bold' font-family='sans-serif' fill='%231e293b'%3E9%3C/text%3E%3Ctext x='25.4' y='43.5' text-anchor='middle' font-size='10' font-weight='bold' font-family='sans-serif' fill='%231e293b'%3E10%3C/text%3E%3Ctext x='40.0' y='28.9' text-anchor='middle' font-size='10' font-weight='bold' font-family='sans-serif' fill='%231e293b'%3E11%3C/text%3E%3Ctext x='60.0' y='23.5' text-anchor='middle' font-size='10' font-weight='bold' font-family='sans-serif' fill='%231e293b'%3E12%3C/text%3E%3Cline x1='60' y1='60' x2='60' y2='24' stroke='%230f172a' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='60' y1='60' x2='60.0' y2='86.0' stroke='%23ef4444' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='60' cy='60' r='4' fill='%230f172a'/%3E%3C/svg%3E"
+    },
+    {
+      "question": "Đếm nhanh xem có bao nhiêu quả táo xanh: 🍏🍏🍏🍏🍏🍏🍏",
+      "questionType": "single",
+      "options": [
+        "4",
+        "10",
+        "6",
+        "7"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "Đếm lần lượt từng hình từ 1 đến 7: có 7 quả táo xanh.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Tính giá trị biểu thức: 6 + 3 - 4 = ?",
+      "questionType": "single",
+      "options": [
+        "5",
+        "7",
+        "6",
+        "8"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Tính từ trái sang phải: 6 + 3 - 4 = 5.",
+      "points": 2,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Tính: 40 + 30 - 20 = ?",
+      "questionType": "single",
+      "options": [
+        "49",
+        "51",
+        "53",
+        "50"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "40 + 30 = 70, rồi 70 - 20 = 50.",
+      "points": 2,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Số 86 gồm mấy chục và mấy đơn vị?",
+      "questionType": "single",
+      "options": [
+        "8 chục và 0 đơn vị",
+        "80 chục và 6 đơn vị",
+        "6 chục và 8 đơn vị",
+        "8 chục và 6 đơn vị"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "86 có hàng chục là 8, hàng đơn vị là 6.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Số liền sau của 99 là số nào?",
+      "questionType": "single",
+      "options": [
+        "10",
+        "100",
+        "90",
+        "98"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "99 thêm 1 bằng 100.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Trong bãi có 27 chiếc xe máy, 12 chiếc đã đi ra. Còn lại mấy chiếc xe máy?",
+      "questionType": "single",
+      "options": [
+        "14 chiếc",
+        "16 chiếc",
+        "39 chiếc",
+        "15 chiếc"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "27 - 12 = 15 chiếc.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Tính: 20 + 15 + 10 = ?",
+      "questionType": "single",
+      "options": [
+        "48",
+        "35",
+        "44",
+        "45"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "20 + 15 = 35, rồi 35 + 10 = 45.",
+      "points": 2,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Chiếc bút chì trên thước đo được dài mấy cm?",
+      "questionType": "single",
+      "options": [
+        "7 cm",
+        "8 cm",
+        "9 cm",
+        "6 cm"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "Đầu bút chạm vạch 8 từ vạch 0 nên dài 8 cm.",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 306 94'%3E%3Crect width='306' height='94' rx='10' fill='%23f8fafc' stroke='%23cbd5e1' stroke-width='2'/%3E%3Crect x='20' y='24' width='166' height='14' rx='2' fill='%23f59e0b' stroke='%23b45309' stroke-width='1.5'/%3E%3Cpolygon points='186,24 196,31 186,38' fill='%23fde68a' stroke='%23b45309' stroke-width='1.5'/%3E%3Crect x='10' y='52' width='286' height='34' rx='4' fill='%23fef3c7' stroke='%23d97706' stroke-width='1.5'/%3E%3Cline x1='20' y1='52' x2='20' y2='66' stroke='%23334155' stroke-width='2'/%3E%3Ctext x='20' y='80' text-anchor='middle' font-size='10' font-family='sans-serif' fill='%230f172a'%3E0%3C/text%3E%3Cline x1='42' y1='52' x2='42' y2='66' stroke='%23334155' stroke-width='2'/%3E%3Ctext x='42' y='80' text-anchor='middle' font-size='10' font-family='sans-serif' fill='%230f172a'%3E1%3C/text%3E%3Cline x1='64' y1='52' x2='64' y2='66' stroke='%23334155' stroke-width='2'/%3E%3Ctext x='64' y='80' text-anchor='middle' font-size='10' font-family='sans-serif' fill='%230f172a'%3E2%3C/text%3E%3Cline x1='86' y1='52' x2='86' y2='66' stroke='%23334155' stroke-width='2'/%3E%3Ctext x='86' y='80' text-anchor='middle' font-size='10' font-family='sans-serif' fill='%230f172a'%3E3%3C/text%3E%3Cline x1='108' y1='52' x2='108' y2='66' stroke='%23334155' stroke-width='2'/%3E%3Ctext x='108' y='80' text-anchor='middle' font-size='10' font-family='sans-serif' fill='%230f172a'%3E4%3C/text%3E%3Cline x1='130' y1='52' x2='130' y2='66' stroke='%23334155' stroke-width='2'/%3E%3Ctext x='130' y='80' text-anchor='middle' font-size='10' font-family='sans-serif' fill='%230f172a'%3E5%3C/text%3E%3Cline x1='152' y1='52' x2='152' y2='66' stroke='%23334155' stroke-width='2'/%3E%3Ctext x='152' y='80' text-anchor='middle' font-size='10' font-family='sans-serif' fill='%230f172a'%3E6%3C/text%3E%3Cline x1='174' y1='52' x2='174' y2='66' stroke='%23334155' stroke-width='2'/%3E%3Ctext x='174' y='80' text-anchor='middle' font-size='10' font-family='sans-serif' fill='%230f172a'%3E7%3C/text%3E%3Cline x1='196' y1='52' x2='196' y2='66' stroke='%23334155' stroke-width='2'/%3E%3Ctext x='196' y='80' text-anchor='middle' font-size='10' font-family='sans-serif' fill='%230f172a'%3E8%3C/text%3E%3Cline x1='218' y1='52' x2='218' y2='66' stroke='%23334155' stroke-width='2'/%3E%3Ctext x='218' y='80' text-anchor='middle' font-size='10' font-family='sans-serif' fill='%230f172a'%3E9%3C/text%3E%3Cline x1='240' y1='52' x2='240' y2='66' stroke='%23334155' stroke-width='2'/%3E%3Ctext x='240' y='80' text-anchor='middle' font-size='10' font-family='sans-serif' fill='%230f172a'%3E10%3C/text%3E%3Cline x1='262' y1='52' x2='262' y2='66' stroke='%23334155' stroke-width='2'/%3E%3Ctext x='262' y='80' text-anchor='middle' font-size='10' font-family='sans-serif' fill='%230f172a'%3E11%3C/text%3E%3Cline x1='284' y1='52' x2='284' y2='66' stroke='%23334155' stroke-width='2'/%3E%3Ctext x='284' y='80' text-anchor='middle' font-size='10' font-family='sans-serif' fill='%230f172a'%3E12%3C/text%3E%3Ctext x='290' y='80' font-size='9' font-family='sans-serif' fill='%2392400e'%3Ecm%3C/text%3E%3C/svg%3E"
+    },
+    {
+      "question": "Số lớn nhất có 2 chữ số khác nhau là:",
+      "questionType": "single",
+      "options": [
+        "89",
+        "100",
+        "99",
+        "98"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "Số lớn nhất có 2 chữ số là 99, nhưng 2 chữ số phải khác nhau nên là 98.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Số nào đứng ngay giữa hai số 7 và 9?",
+      "questionType": "single",
+      "options": [
+        "7",
+        "6",
+        "10",
+        "8"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "Theo thứ tự 7, 8, 9 thì số ở giữa là 8.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Tìm số điền vào dấu ?: 41 + ? = 67",
+      "questionType": "single",
+      "options": [
+        "29",
+        "23",
+        "26",
+        "27"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "67 - 41 = 26.",
+      "points": 2,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Tính độ dài: 14 cm + 5 cm = ?",
+      "questionType": "single",
+      "options": [
+        "19 cm",
+        "20 cm",
+        "9 cm",
+        "18 cm"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "14 + 5 = 19, giữ nguyên đơn vị cm.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Điền dấu thích hợp: 68 - 24 ... 22 + 23",
+      "questionType": "single",
+      "options": [
+        "<",
+        ">",
+        "="
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Vế trái: 68 - 24 = 44. Vế phải: 22 + 23 = 45. Vì 44 < 45 nên điền dấu <.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Mẹ hái 35 quả cam, biếu bà 15 quả. Mẹ còn lại mấy quả cam?",
+      "questionType": "single",
+      "options": [
+        "50 quả cam",
+        "10 quả cam",
+        "25 quả cam",
+        "20 quả cam"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "35 - 15 = 20 quả cam.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Tìm số điền vào dấu ?: 85 - ? = 32",
+      "questionType": "single",
+      "options": [
+        "52",
+        "53",
+        "63",
+        "55"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "85 - 32 = 53.",
+      "points": 2,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Có 9 chấm tròn, gạch bỏ 4 chấm. Còn lại mấy chấm tròn?",
+      "questionType": "single",
+      "options": [
+        "3",
+        "6",
+        "4",
+        "5"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "9 - 4 = 5 chấm tròn.",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 105'%3E%3Crect width='220' height='105' rx='12' fill='%23f8fafc' stroke='%23cbd5e1' stroke-width='2'/%3E%3Ccircle cx='30' cy='32' r='13' fill='%2310b981' opacity='1'/%3E%3Ccircle cx='70' cy='32' r='13' fill='%2310b981' opacity='1'/%3E%3Ccircle cx='110' cy='32' r='13' fill='%2310b981' opacity='1'/%3E%3Ccircle cx='150' cy='32' r='13' fill='%2310b981' opacity='1'/%3E%3Ccircle cx='190' cy='32' r='13' fill='%2310b981' opacity='1'/%3E%3Ccircle cx='30' cy='74' r='13' fill='%2310b981' opacity='0.4'/%3E%3Cline x1='16' y1='60' x2='44' y2='88' stroke='%23ef4444' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='70' cy='74' r='13' fill='%2310b981' opacity='0.4'/%3E%3Cline x1='56' y1='60' x2='84' y2='88' stroke='%23ef4444' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='110' cy='74' r='13' fill='%2310b981' opacity='0.4'/%3E%3Cline x1='96' y1='60' x2='124' y2='88' stroke='%23ef4444' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='150' cy='74' r='13' fill='%2310b981' opacity='0.4'/%3E%3Cline x1='136' y1='60' x2='164' y2='88' stroke='%23ef4444' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E"
+    },
+    {
+      "question": "Tính nhẩm nhanh: 5 + 3 = ?",
+      "questionType": "single",
+      "options": [
+        "5",
+        "6",
+        "8",
+        "9"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "5 + 3 = 8.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Tính giá trị biểu thức: 3 + 4 + 2 = ?",
+      "questionType": "single",
+      "options": [
+        "9",
+        "6",
+        "7",
+        "8"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Tính từ trái sang phải: 3 + 4 + 2 = 9.",
+      "points": 2,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Trong các số 49, 94, 71, 88, số LỚN NHẤT là:",
+      "questionType": "single",
+      "options": [
+        "88",
+        "71",
+        "49",
+        "94"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "94 có hàng chục là 9 (lớn nhất).",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Điền dấu thích hợp: 7 + 2 ... 10 - 2",
+      "questionType": "single",
+      "options": [
+        "<",
+        ">",
+        "="
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "Vế trái: 7 + 2 = 9. Vế phải: 10 - 2 = 8. Vì 9 > 8 nên điền dấu >.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Điền số vào dấu ?: ? + 6 = 10",
+      "questionType": "single",
+      "options": [
+        "4",
+        "2",
+        "5",
+        "3"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Thay 4 vào dấu ? được 4 + 6 = 10.",
+      "points": 2,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Đếm nhanh xem có bao nhiêu chú ong: 🐝🐝🐝🐝🐝🐝🐝🐝",
+      "questionType": "single",
+      "options": [
+        "9",
+        "6",
+        "7",
+        "8"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "Đếm lần lượt từng hình từ 1 đến 8: có 8 chú ong.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Trong hình dưới đây, nhóm chấm đỏ nhiều hơn nhóm chấm xanh mấy chấm?",
+      "questionType": "single",
+      "options": [
+        "5 chấm",
+        "4 chấm",
+        "3 chấm",
+        "2 chấm"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "Nhóm đỏ có 9 chấm, nhóm xanh có 5 chấm. 9 - 5 = 4 chấm.",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 250 112'%3E%3Crect x='6' y='6' width='112' height='100' rx='10' fill='%23fef2f2' stroke='%23fca5a5' stroke-width='2'/%3E%3Crect x='132' y='6' width='112' height='100' rx='10' fill='%23eff6ff' stroke='%2393c5fd' stroke-width='2'/%3E%3Ccircle cx='36' cy='28' r='10' fill='%23ef4444'/%3E%3Ccircle cx='64' cy='28' r='10' fill='%23ef4444'/%3E%3Ccircle cx='92' cy='28' r='10' fill='%23ef4444'/%3E%3Ccircle cx='36' cy='58' r='10' fill='%23ef4444'/%3E%3Ccircle cx='64' cy='58' r='10' fill='%23ef4444'/%3E%3Ccircle cx='92' cy='58' r='10' fill='%23ef4444'/%3E%3Ccircle cx='36' cy='88' r='10' fill='%23ef4444'/%3E%3Ccircle cx='64' cy='88' r='10' fill='%23ef4444'/%3E%3Ccircle cx='92' cy='88' r='10' fill='%23ef4444'/%3E%3Ccircle cx='162' cy='28' r='10' fill='%233b82f6'/%3E%3Ccircle cx='190' cy='28' r='10' fill='%233b82f6'/%3E%3Ccircle cx='218' cy='28' r='10' fill='%233b82f6'/%3E%3Ccircle cx='162' cy='58' r='10' fill='%233b82f6'/%3E%3Ccircle cx='190' cy='58' r='10' fill='%233b82f6'/%3E%3C/svg%3E"
+    },
+    {
+      "question": "Tìm số tiếp theo của dãy: 3, 6, 9, 12, ?",
+      "questionType": "single",
+      "options": [
+        "13",
+        "15",
+        "16",
+        "14"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "Mỗi số tăng thêm 3 đơn vị: 12 + 3 = 15.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Điền dấu thích hợp: 10 - 2 ... 3 + 5",
+      "questionType": "single",
+      "options": [
+        "=",
+        "<",
+        ">"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Vế trái: 10 - 2 = 8. Vế phải: 3 + 5 = 8. Vì 8 = 8 nên điền dấu =.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Lớp 1B có 18 bạn nam và 11 bạn nữ. Lớp 1B có tất cả bao nhiêu bạn?",
+      "questionType": "single",
+      "options": [
+        "29 bạn",
+        "28 bạn",
+        "7 bạn",
+        "30 bạn"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "18 + 11 = 29 bạn.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Trong khung có bao nhiêu hình tam giác xanh?",
+      "questionType": "single",
+      "options": [
+        "7",
+        "4",
+        "5",
+        "6"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "Hàng trên có 5 tam giác, hàng dưới có 1 tam giác → tổng 6 hình.",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 105'%3E%3Crect width='220' height='105' rx='12' fill='%23f8fafc' stroke='%23cbd5e1' stroke-width='2'/%3E%3Cpolygon points='30,18 16,44 44,44' fill='%2310b981'/%3E%3Cpolygon points='70,18 56,44 84,44' fill='%2310b981'/%3E%3Cpolygon points='110,18 96,44 124,44' fill='%2310b981'/%3E%3Cpolygon points='150,18 136,44 164,44' fill='%2310b981'/%3E%3Cpolygon points='190,18 176,44 204,44' fill='%2310b981'/%3E%3Cpolygon points='30,60 16,86 44,86' fill='%2310b981'/%3E%3C/svg%3E"
+    },
+    {
+      "question": "Số \"tám mươi tư\" viết là:",
+      "questionType": "single",
+      "options": [
+        "85",
+        "84",
+        "804",
+        "48"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "Tám mươi tư viết là 84.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Tính kết quả: 40 + 50 = ?",
+      "questionType": "single",
+      "options": [
+        "91",
+        "90",
+        "88",
+        "87"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "40 + 50 = 90.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Tính kết quả: 35 + 4 = ?",
+      "questionType": "single",
+      "options": [
+        "29",
+        "39",
+        "36",
+        "37"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "35 + 4 = 39.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Chọn TẤT CẢ các số có chữ số hàng đơn vị bằng 5:",
+      "questionType": "multi",
+      "options": [
+        "52",
+        "85",
+        "50",
+        "25"
+      ],
+      "correctIndices": [
+        1,
+        3
+      ],
+      "explanation": "25 và 85 có chữ số tận cùng (hàng đơn vị) là 5.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Tính kết quả: 70 - 40 = ?",
+      "questionType": "single",
+      "options": [
+        "28",
+        "29",
+        "30",
+        "32"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "70 - 40 = 30.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Tính nhẩm nhanh: 6 + 2 = ?",
+      "questionType": "single",
+      "options": [
+        "5",
+        "10",
+        "7",
+        "8"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "6 + 2 = 8.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Điền số vào dấu ?: 9 - ? = 3",
+      "questionType": "single",
+      "options": [
+        "4",
+        "6",
+        "9",
+        "3"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "Thay 6 vào dấu ? được 9 - 6 = 3.",
+      "points": 2,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Đếm nhanh xem có bao nhiêu quả dâu: 🍓🍓🍓🍓🍓🍓🍓🍓🍓",
+      "questionType": "single",
+      "options": [
+        "8",
+        "6",
+        "7",
+        "9"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "Đếm lần lượt từng hình từ 1 đến 9: có 9 quả dâu.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Hoa có 11 nhãn vở, Lan có 8 nhãn vở. Cả hai bạn có tất cả mấy nhãn vở?",
+      "questionType": "single",
+      "options": [
+        "18 nhãn vở",
+        "19 nhãn vở",
+        "20 nhãn vở",
+        "3 nhãn vở"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "11 + 8 = 19 nhãn vở.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Tìm số tiếp theo của dãy giảm: 18, 16, 14, 12, ?",
+      "questionType": "single",
+      "options": [
+        "9",
+        "8",
+        "10",
+        "11"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Mỗi số giảm 2 đơn vị: 12 - 2 = 10.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Một tuần có 5 ngày đi học (thứ Hai đến thứ Sáu) và mấy ngày nghỉ cuối tuần?",
+      "questionType": "single",
+      "options": [
+        "1 ngày",
+        "2 ngày",
+        "3 ngày",
+        "4 ngày"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "Cuối tuần gồm thứ Bảy và Chủ nhật (2 ngày).",
+      "points": 1,
+      "durationSeconds": 45
+    }
+  ]
+}

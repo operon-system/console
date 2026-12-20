@@ -17,7 +17,7 @@ import {
   CardTitle,
 } from '@operon-core/shadcn-ui';
 
-import { ArrowLeft, CheckCircle2, RotateCcw, XCircle } from '@lucide/vue';
+import { ArrowLeft, CheckCircle2, Play, RotateCcw, XCircle } from '@lucide/vue';
 
 import { $t } from '../locales';
 import { useQuizStore } from '../stores/quiz';
@@ -32,6 +32,24 @@ const quizId = computed(() => String(route.params.id ?? ''));
 const result = computed(() =>
   store.lastResult?.attempt.quizId === quizId.value ? store.lastResult : null,
 );
+const canPlayAgainRandom = computed(
+  () =>
+    route.query.shuffle === '1' ||
+    route.query.shuffle === 'true' ||
+    typeof route.query.count === 'string',
+);
+
+function playAgainRandom() {
+  const query: Record<string, string> = { shuffle: '1' };
+  if (typeof route.query.count === 'string') {
+    query.count = route.query.count;
+  }
+  void router.push({
+    name: 'QuizPlay',
+    params: { id: quizId.value },
+    query,
+  });
+}
 
 onMounted(async () => {
   await Promise.allSettled([
@@ -60,8 +78,19 @@ onMounted(async () => {
 
     <template #header-right>
       <Button
+        v-if="canPlayAgainRandom"
+        size="sm"
+        variant="outline"
+        class="min-h-9 touch-manipulation"
+        @click="playAgainRandom"
+      >
+        <Play data-icon="inline-start" />
+        <span>{{ $t('quiz.playAgainRandom') }}</span>
+      </Button>
+      <Button
         v-if="store.mistakes.length > 0"
         size="sm"
+        class="min-h-9 touch-manipulation"
         @click="
           router.push({
             name: 'QuizPlay',
@@ -77,27 +106,33 @@ onMounted(async () => {
       </Button>
     </template>
 
-    <div v-if="result" class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+    <div v-if="result" class="grid grid-cols-3 gap-2 sm:gap-3">
       <Card>
-        <CardHeader class="pb-2">
-          <CardDescription>{{ $t('quiz.accuracyLabel') }}</CardDescription>
-          <CardTitle class="text-2xl">
+        <CardHeader class="p-3 sm:p-6 sm:pb-2">
+          <CardDescription class="text-xs">{{
+            $t('quiz.accuracyLabel')
+          }}</CardDescription>
+          <CardTitle class="text-lg sm:text-2xl">
             {{ result.attempt.accuracyPct }}%
           </CardTitle>
         </CardHeader>
       </Card>
       <Card>
-        <CardHeader class="pb-2">
-          <CardDescription>{{ $t('quiz.scoreLabel') }}</CardDescription>
-          <CardTitle class="text-2xl">
+        <CardHeader class="p-3 sm:p-6 sm:pb-2">
+          <CardDescription class="text-xs">{{
+            $t('quiz.scoreLabel')
+          }}</CardDescription>
+          <CardTitle class="text-lg sm:text-2xl">
             {{ result.attempt.score }} / {{ result.attempt.maxScore }}
           </CardTitle>
         </CardHeader>
       </Card>
       <Card>
-        <CardHeader class="pb-2">
-          <CardDescription>{{ $t('quiz.timeSpentLabel') }}</CardDescription>
-          <CardTitle class="text-2xl">
+        <CardHeader class="p-3 sm:p-6 sm:pb-2">
+          <CardDescription class="text-xs">{{
+            $t('quiz.timeSpentLabel')
+          }}</CardDescription>
+          <CardTitle class="text-lg sm:text-2xl">
             {{ Math.round(result.attempt.durationMs / 1000) }}s
           </CardTitle>
         </CardHeader>
