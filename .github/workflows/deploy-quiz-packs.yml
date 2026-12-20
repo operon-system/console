@@ -16,6 +16,12 @@ on:
       - 'scripts/quiz-hub-mcp/**'
       - '.github/workflows/deploy-quiz-packs.yml'
   workflow_dispatch:
+    inputs:
+      run_migrations:
+        description: 'Run supabase db push --remote before publishing packs'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -85,8 +91,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Deploy Supabase migrations (optional)
-        if: env.SUPABASE_ACCESS_TOKEN != '' && vars.SUPABASE_PROJECT_REF != ''
+      - name: Deploy Supabase migrations (manual)
+        if: github.event_name == 'workflow_dispatch' && inputs.run_migrations && env.SUPABASE_ACCESS_TOKEN != '' && vars.SUPABASE_PROJECT_REF != ''
         env:
           SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
         run: |
