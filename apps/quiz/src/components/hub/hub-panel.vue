@@ -606,76 +606,42 @@ onMounted(() => {
             :key="row.id"
             class="flex min-w-0 flex-col justify-between gap-3 overflow-hidden py-3.5"
           >
-            <CardHeader class="min-w-0 gap-2 px-4">
-              <div class="flex min-w-0 flex-wrap items-center gap-1.5">
+            <CardHeader class="min-w-0 gap-1.5 px-4">
+              <CardTitle class="break-words text-base leading-snug">
+                {{ row.title }}
+              </CardTitle>
+              <div
+                class="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground"
+              >
+                <span class="tabular-nums">
+                  {{ $t('quiz.hubQuestions', { count: row.questionCount }) }}
+                </span>
+                <span aria-hidden="true">·</span>
                 <button
                   type="button"
-                  class="inline-flex max-w-full cursor-pointer items-center"
-                  @click="toggleFilter('category', row.category || 'general')"
-                >
-                  <Badge
-                    variant="outline"
-                    class="max-w-full truncate text-[11px] font-normal"
-                  >
-                    {{ categoryLabel(row.category) }}
-                  </Badge>
-                </button>
-                <button
-                  type="button"
-                  class="inline-flex max-w-full cursor-pointer items-center"
+                  class="cursor-pointer transition-colors hover:text-foreground hover:underline"
                   @click="
                     toggleFilter('difficulty', row.difficulty || 'medium')
                   "
                 >
-                  <Badge
-                    :variant="difficultyVariant(row.difficulty)"
-                    class="text-[11px] font-normal"
-                  >
-                    {{ difficultyLabel(row.difficulty) }}
-                  </Badge>
+                  {{ difficultyLabel(row.difficulty) }}
                 </button>
-                <span class="text-[11px] text-muted-foreground tabular-nums">
-                  {{ $t('quiz.hubQuestions', { count: row.questionCount }) }} ·
-                  {{ $t('quiz.hubVersion', { version: row.version }) }}
-                </span>
+                <span aria-hidden="true">·</span>
+                <button
+                  type="button"
+                  class="max-w-full cursor-pointer truncate transition-colors hover:text-foreground hover:underline"
+                  @click="toggleFilter('category', row.category || 'general')"
+                >
+                  {{ categoryLabel(row.category) }}
+                </button>
               </div>
-              <CardTitle class="break-words text-sm leading-snug">
-                {{ row.title }}
-              </CardTitle>
               <CardDescription
                 v-if="row.description"
-                class="line-clamp-2 break-words text-xs"
+                class="line-clamp-2 break-words pt-0.5 text-xs"
               >
                 {{ row.description }}
               </CardDescription>
             </CardHeader>
-
-            <CardContent
-              v-if="row.tags.length > 0"
-              class="flex min-w-0 flex-wrap items-center gap-1 px-4"
-            >
-              <button
-                v-for="tag in row.tags.slice(0, 3)"
-                :key="tag"
-                type="button"
-                class="inline-flex max-w-full cursor-pointer items-center"
-                @click="toggleFilter('tags', tag.trim().toLowerCase())"
-              >
-                <Badge
-                  variant="outline"
-                  class="max-w-full truncate text-[11px] font-normal text-muted-foreground"
-                >
-                  #{{ tagLabel(tag) }}
-                </Badge>
-              </button>
-              <Badge
-                v-if="row.tags.length > 3"
-                variant="outline"
-                class="text-[11px] font-normal tabular-nums"
-              >
-                +{{ row.tags.length - 3 }}
-              </Badge>
-            </CardContent>
 
             <CardFooter class="flex min-w-0 items-center gap-2 px-4">
               <Button

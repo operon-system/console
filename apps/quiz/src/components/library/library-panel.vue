@@ -668,47 +668,34 @@ onMounted(() => {
             :key="quiz.id"
             class="flex min-w-0 flex-col justify-between gap-3 overflow-hidden py-3.5"
           >
-            <CardHeader class="min-w-0 gap-2 px-4">
-              <div class="flex min-w-0 flex-wrap items-center gap-1.5">
+            <CardHeader class="min-w-0 gap-1.5 px-4">
+              <CardTitle class="break-words text-base leading-snug">
+                {{ quiz.title }}
+              </CardTitle>
+              <div
+                class="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground"
+              >
                 <button
                   type="button"
-                  class="inline-flex max-w-full cursor-pointer items-center"
+                  class="max-w-full cursor-pointer truncate transition-colors hover:text-foreground hover:underline"
                   @click="toggleFilter('category', quiz.category || 'general')"
                 >
-                  <Badge
-                    variant="outline"
-                    class="max-w-full truncate text-[11px] font-normal"
-                  >
-                    {{ categoryLabel(quiz.category) }}
-                  </Badge>
+                  {{ categoryLabel(quiz.category) }}
                 </button>
+                <span aria-hidden="true">·</span>
                 <button
                   type="button"
-                  class="inline-flex max-w-full cursor-pointer items-center"
+                  class="cursor-pointer transition-colors hover:text-foreground hover:underline"
                   @click="
                     toggleFilter('difficulty', quiz.difficulty || 'medium')
                   "
                 >
-                  <Badge
-                    :variant="difficultyVariant(quiz.difficulty)"
-                    class="text-[11px] font-normal"
-                  >
-                    {{ difficultyLabel(quiz.difficulty) }}
-                  </Badge>
+                  {{ difficultyLabel(quiz.difficulty) }}
                 </button>
-                <Badge
-                  variant="outline"
-                  class="font-mono text-[11px] font-normal"
-                >
-                  {{ quiz.source.toUpperCase() }}
-                </Badge>
               </div>
-              <CardTitle class="break-words text-sm leading-snug">
-                {{ quiz.title }}
-              </CardTitle>
               <CardDescription
                 v-if="quiz.description"
-                class="line-clamp-2 break-words text-xs"
+                class="line-clamp-2 break-words pt-0.5 text-xs"
               >
                 {{ quiz.description }}
               </CardDescription>
