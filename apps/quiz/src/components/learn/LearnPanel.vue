@@ -34,6 +34,7 @@ import { CloudDownload, XCircle } from '@lucide/vue';
 
 import { $t } from '../../locales';
 import { useQuizStore } from '../../stores/quiz';
+import InlineCodeText from '../InlineCodeText.vue';
 
 const emit = defineEmits<{
   browseHub: [];
@@ -298,7 +299,7 @@ onMounted(async () => {
           </CardHeader>
           <CardContent class="flex flex-col gap-2.5 px-4">
             <p class="text-sm leading-relaxed whitespace-pre-line">
-              {{ entry.lesson.summary }}
+              <InlineCodeText :text="entry.lesson.summary" />
             </p>
             <Alert
               v-if="entry.lesson.analogy"
@@ -308,7 +309,7 @@ onMounted(async () => {
                 <span class="font-semibold">
                   {{ $t('quiz.learnAnalogyLabel') }}:
                 </span>
-                <span>{{ entry.lesson.analogy }}</span>
+                <InlineCodeText :text="entry.lesson.analogy" />
               </AlertDescription>
             </Alert>
             <CodeBlock v-if="entry.lesson.code" size="sm">
@@ -395,7 +396,7 @@ onMounted(async () => {
             <template v-else>
               <div class="text-base font-semibold">{{ currentTerm.term }}</div>
               <p class="text-sm leading-relaxed">
-                {{ currentTerm.definition }}
+                <InlineCodeText :text="currentTerm.definition" />
               </p>
               <Alert
                 v-if="currentTerm.analogy"

@@ -42,6 +42,7 @@ import {
   BarChart3,
   CloudDownload,
   Download,
+  Flame,
   Pencil,
   Play,
   Plus,
@@ -65,6 +66,7 @@ import {
   findInProgressSession,
   QUICK_SESSION_COUNTS,
 } from '../../utils/session';
+import { getStreakSummary } from '../../utils/streak';
 import QuizBackupDialog from '../QuizBackupDialog.vue';
 import QuizPrintDialog from '../QuizPrintDialog.vue';
 import QuizSessionDialog from '../QuizSessionDialog.vue';
@@ -111,6 +113,12 @@ const printQuizDetail = ref<null | QuizDetailRecord>(null);
 const sessionOpen = ref(false);
 const sessionQuizSummary = ref<null | QuizSummaryRecord>(null);
 const backupOpen = ref(false);
+const streak = computed(() => {
+  // Re-evaluate whenever quiz attempts refresh store.quizzes.
+  void store.quizzes.length;
+  void store.lastResult?.attempt.id;
+  return getStreakSummary();
+});
 
 function openCustomSession(quiz: QuizSummaryRecord) {
   sessionQuizSummary.value = quiz;
@@ -796,6 +804,27 @@ onMounted(() => {
       </div>
 
       <div class="min-h-0 flex-1 overflow-y-auto pb-1">
+        <div
+          v-if="streak.streakDays > 0 || streak.todayQuestions > 0"
+          class="mb-2 flex items-center"
+        >
+          <Badge
+            variant="secondary"
+            class="gap-1.5 font-normal tabular-nums"
+            data-testid="quiz-streak-badge"
+          >
+            <Flame class="size-3.5 text-amber-500" />
+            <span>
+              {{
+                $t('quiz.streakBadge', {
+                  days: streak.streakDays,
+                  today: streak.todayQuestions,
+                })
+              }}
+            </span>
+          </Badge>
+        </div>
+
         <div
           v-if="initialLoading && displayedRows.length === 0"
           class="grid grid-cols-1 gap-3 sm:grid-cols-2"

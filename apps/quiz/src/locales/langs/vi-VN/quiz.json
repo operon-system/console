@@ -348,5 +348,13 @@
   "learnConfuseLabel": "Dễ nhầm với",
   "learnExampleLabel": "Ví dụ",
   "learnTermsCount": "{n} thuật ngữ",
-  "learnPathDesc": "Hiểu trước rồi mới luyện đúng các câu của chủ đề đó."
+  "learnPathDesc": "Hiểu trước rồi mới luyện đúng các câu của chủ đề đó.",
+  "filterHasLessons": "Có bài học",
+  "filterQuizOnly": "Chỉ câu hỏi",
+  "shareQrTitle": "Chia sẻ link / mã QR",
+  "shareQrBtn": "Chia sẻ / QR",
+  "shareDownloadQr": "Lưu mã QR",
+  "saveScoreCard": "Ảnh điểm",
+  "scoreCardSaved": "Đã lưu ảnh kết quả.",
+  "streakBadge": "Chuỗi {days} ngày · {today} câu hôm nay"
 }

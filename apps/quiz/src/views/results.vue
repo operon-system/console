@@ -26,13 +26,16 @@ import {
   Check,
   CheckCircle2,
   Copy,
+  ImageDown,
   Play,
   RotateCcw,
   XCircle,
 } from '@lucide/vue';
 
+import InlineCodeText from '../components/InlineCodeText.vue';
 import { $t } from '../locales';
 import { useQuizStore } from '../stores/quiz';
+import { shareOrDownloadScoreCard } from '../utils/score-card';
 import { formatElapsedTimer } from '../utils/session';
 
 defineOptions({ name: 'QuizResultsView' });
@@ -108,6 +111,35 @@ async function copySummary() {
   }
 }
 
+async function saveScoreCard() {
+  const r = result.value;
+  if (!r) return;
+  try {
+    const outcome = await shareOrDownloadScoreCard({
+      accuracyPct: r.attempt.accuracyPct,
+      dateLabel: new Intl.DateTimeFormat(undefined, {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+      }).format(Date.parse(r.attempt.completedAt)),
+      labels: {
+        accuracy: $t('quiz.accuracyLabel'),
+        score: $t('quiz.scoreLabel'),
+        time: $t('quiz.timeSpentLabel'),
+      },
+      maxScore: r.attempt.maxScore,
+      score: r.attempt.score,
+      timeText: formatElapsedTimer(r.attempt.durationMs),
+      title: store.activeQuiz?.title ?? $t('quiz.title'),
+    });
+    if (outcome === 'downloaded') {
+      toast.success($t('quiz.scoreCardSaved'));
+    }
+  } catch {
+    toast.error($t('quiz.resultCopyFailed'));
+  }
+}
+
 onMounted(async () => {
   loading.value = true;
   try {
@@ -142,6 +174,19 @@ onMounted(async () => {
     </template>
 
     <template #header-right>
+      <Button
+        v-if="result"
+        size="sm"
+        variant="outline"
+        class="min-h-9 touch-manipulation"
+        :aria-label="$t('quiz.saveScoreCard')"
+        :title="$t('quiz.saveScoreCard')"
+        data-testid="quiz-save-score-card"
+        @click="saveScoreCard"
+      >
+        <ImageDown data-icon="inline-start" />
+        <span class="hidden sm:inline">{{ $t('quiz.saveScoreCard') }}</span>
+      </Button>
       <Button
         v-if="result"
         size="sm"
@@ -272,27 +317,33 @@ onMounted(async () => {
         >
           <CheckCircle2 v-if="item.isCorrect" />
           <XCircle v-else />
-          <AlertTitle>{{ item.question }}</AlertTitle>
+          <AlertTitle><InlineCodeText :text="item.question" /></AlertTitle>
           <AlertDescription class="flex flex-col gap-1">
             <span>
               {{ $t('quiz.yourAnswer') }}:
-              {{
-                item.selectedIndices
-                  .map((i) => item.options[i] ?? '')
-                  .filter(Boolean)
-                  .join(', ') || '—'
-              }}
+              <InlineCodeText
+                :text="
+                  item.selectedIndices
+                    .map((i) => item.options[i] ?? '')
+                    .filter(Boolean)
+                    .join(', ') || '—'
+                "
+              />
             </span>
             <span v-if="!item.isCorrect">
               {{ $t('quiz.correctAnswer') }}:
-              {{
-                item.correctIndices
-                  .map((i) => item.options[i] ?? '')
-                  .filter(Boolean)
-                  .join(', ')
-              }}
+              <InlineCodeText
+                :text="
+                  item.correctIndices
+                    .map((i) => item.options[i] ?? '')
+                    .filter(Boolean)
+                    .join(', ')
+                "
+              />
             </span>
-            <span v-if="item.explanation">{{ item.explanation }}</span>
+            <span v-if="item.explanation">
+              <InlineCodeText :text="item.explanation" />
+            </span>
           </AlertDescription>
         </Alert>
       </div>

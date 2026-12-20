@@ -46,8 +46,9 @@ import {
 import {
   CloudDownload,
   Eye,
-  Link2,
+  GraduationCap,
   Play,
+  QrCode,
   RefreshCw,
   X,
   XCircle,
@@ -61,6 +62,7 @@ import {
 import { $t } from '../../locales';
 import { useQuizStore } from '../../stores/quiz';
 import { resetDocumentSeo, setDocumentSeo } from '../../utils/seo';
+import QuizShareDialog from '../QuizShareDialog.vue';
 import {
   categoryLabel,
   difficultyLabel,
@@ -120,6 +122,13 @@ const previewLoading = ref(false);
 const previewError = ref<null | string>(null);
 const previewSummary = ref<HubPackSummary | null>(null);
 const previewDetail = ref<HubPackInput | null>(null);
+const shareOpen = ref(false);
+const shareTarget = ref<{ title: string; url: string }>({ title: '', url: '' });
+
+function openShareDialog(item: HubPackSummary) {
+  shareTarget.value = { title: item.title, url: packShareUrl(item) };
+  shareOpen.value = true;
+}
 
 const previewQuestions = computed(() => {
   const list = previewDetail.value?.questions;
@@ -133,16 +142,6 @@ function packShareUrl(item: HubPackSummary): string {
       ? 'https://quiz.tuquet.com'
       : window.location.origin;
   return `${origin}/pack/${encodeURIComponent(item.slug || item.id)}`;
-}
-
-async function copyShareLink(item: HubPackSummary) {
-  const url = packShareUrl(item);
-  try {
-    await navigator.clipboard?.writeText(url);
-    emit('notify', 'success', $t('quiz.shareLinkCopied'));
-  } catch {
-    emit('notify', 'info', url);
-  }
 }
 
 async function openPreview(item: HubPackSummary) {
@@ -341,6 +340,14 @@ const {
         label: $t('quiz.previewQuiz'),
         onSelect: () => {
           void openPreview(row);
+        },
+      },
+      {
+        icon: QrCode,
+        id: 'share-qr',
+        label: $t('quiz.shareQrBtn'),
+        onSelect: () => {
+          openShareDialog(row);
         },
       },
     ];
@@ -830,6 +837,14 @@ onMounted(() => {
                     >
                       {{ categoryLabel(row.category) }}
                     </button>
+                    <Badge
+                      v-if="row.hasLearning"
+                      variant="secondary"
+                      class="ml-0.5 gap-1 px-1.5 py-0 text-[10px] font-medium"
+                    >
+                      <GraduationCap class="size-3" />
+                      <span>{{ $t('quiz.filterHasLessons') }}</span>
+                    </Badge>
                   </div>
                 </div>
               </div>
@@ -851,6 +866,17 @@ onMounted(() => {
                 @click="openPreview(row)"
               >
                 <Eye />
+              </Button>
+              <Button
+                size="icon"
+                variant="outline"
+                class="size-11 shrink-0 touch-manipulation"
+                :aria-label="$t('quiz.shareQrBtn')"
+                :title="$t('quiz.shareQrBtn')"
+                data-testid="hub-card-share-qr"
+                @click="openShareDialog(row)"
+              >
+                <QrCode />
               </Button>
               <Button
                 v-if="installed[row.id]"
@@ -1004,10 +1030,10 @@ onMounted(() => {
           <Button
             size="sm"
             variant="ghost"
-            @click="copyShareLink(previewSummary)"
+            @click="openShareDialog(previewSummary)"
           >
-            <Link2 data-icon="inline-start" />
-            <span>{{ $t('quiz.copyShareLink') }}</span>
+            <QrCode data-icon="inline-start" />
+            <span>{{ $t('quiz.shareQrBtn') }}</span>
           </Button>
           <div class="flex items-center gap-2">
             <Button
@@ -1043,5 +1069,11 @@ onMounted(() => {
         </DialogFooter>
       </DialogContent>
     </Dialog>
+
+    <QuizShareDialog
+      v-model:open="shareOpen"
+      :title="shareTarget.title"
+      :url="shareTarget.url"
+    />
   </div>
 </template>

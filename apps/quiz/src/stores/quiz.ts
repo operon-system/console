@@ -33,6 +33,7 @@ import {
   submitAttempt as submitAttemptInDb,
   updateQuiz as updateQuizInDb,
 } from '../quiz-repo';
+import { recordStreakActivity } from '../utils/streak';
 
 export const useQuizStore = defineStore('quiz:store', () => {
   const quizzes = ref<QuizSummaryRecord[]>([]);
@@ -148,6 +149,7 @@ export const useQuizStore = defineStore('quiz:store', () => {
       mode,
     });
     lastResult.value = result;
+    recordStreakActivity(answers.length);
     await Promise.allSettled([
       fetchQuizzes(),
       loadAttempts(quizId),

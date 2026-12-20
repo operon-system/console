@@ -16,6 +16,7 @@ import {
   CloudDownload,
   Folder,
   Globe,
+  GraduationCap,
   Hash,
   RefreshCw,
   SlidersHorizontal,
@@ -60,6 +61,7 @@ export function createHubFacetExtractors(
     category: (p) => p.category || 'general',
     difficulty: (p) => p.difficulty || 'medium',
     language: (p) => p.language || 'vi',
+    learning: (p) => (p.hasLearning ? 'yes' : 'no'),
     questionBucket: (p) => questionCountBucket(p.questionCount),
     state: (p) => resolveHubPackState(p, getInstalled()),
     tags: (p) => {
@@ -169,6 +171,22 @@ export function createHubFilterFields(
       icon: Hash,
       options: questionBucketOptions(),
       title: $t('quiz.colSize'),
+    },
+    {
+      columnId: 'learning',
+      icon: GraduationCap,
+      options: [
+        {
+          icon: GraduationCap,
+          label: $t('quiz.filterHasLessons'),
+          value: 'yes',
+        },
+        {
+          label: $t('quiz.filterQuizOnly'),
+          value: 'no',
+        },
+      ],
+      title: $t('quiz.tabLearn'),
     },
   ];
 

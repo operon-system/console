@@ -348,5 +348,13 @@
   "learnConfuseLabel": "Do not confuse",
   "learnExampleLabel": "Example",
   "learnTermsCount": "{n} terms",
-  "learnPathDesc": "Understand first, then practise only the questions for that topic."
+  "learnPathDesc": "Understand first, then practise only the questions for that topic.",
+  "filterHasLessons": "Has lessons",
+  "filterQuizOnly": "Quiz only",
+  "shareQrTitle": "Share quiz link / QR",
+  "shareQrBtn": "Share / QR",
+  "shareDownloadQr": "Save QR",
+  "saveScoreCard": "Score image",
+  "scoreCardSaved": "Score card saved.",
+  "streakBadge": "{days}d streak · {today} Qs today"
 }

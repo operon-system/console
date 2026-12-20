@@ -51,6 +51,7 @@ import {
   XCircle,
 } from '@lucide/vue';
 
+import InlineCodeText from '../components/InlineCodeText.vue';
 import QuizVoiceGuideDialog from '../components/QuizVoiceGuideDialog.vue';
 import { $t } from '../locales';
 import { useQuizStore } from '../stores/quiz';
@@ -865,7 +866,7 @@ onBeforeUnmount(() => {
             <CardTitle
               class="w-full min-w-0 pt-1.5 text-base leading-relaxed break-words [overflow-wrap:anywhere] sm:pt-2 sm:text-xl sm:leading-snug"
             >
-              {{ currentQuestion.question }}
+              <InlineCodeText :text="currentQuestion.question" />
             </CardTitle>
           </CardHeader>
 
@@ -1078,8 +1079,8 @@ onBeforeUnmount(() => {
                 </Badge>
                 <span
                   class="min-w-0 flex-1 text-base leading-snug break-words [overflow-wrap:anywhere] sm:text-lg"
-                  >{{ option }}</span
-                >
+                  ><InlineCodeText :text="option"
+                /></span>
               </Button>
             </div>
 
@@ -1103,15 +1104,17 @@ onBeforeUnmount(() => {
                 }}
               </AlertTitle>
               <AlertDescription v-if="currentQuestion.explanation">
-                <div>{{ currentQuestion.explanation }}</div>
+                <div>
+                  <InlineCodeText :text="currentQuestion.explanation" />
+                </div>
                 <ul
                   v-if="wrongOptionNotes.length > 0"
-                  class="mt-2 list-disc space-y-1 pl-4 text-sm"
+                  class="mt-2 flex list-disc flex-col gap-1 pl-4 text-sm"
                   data-testid="quiz-wrong-notes"
                 >
                   <li v-for="item in wrongOptionNotes" :key="item.idx">
                     <strong>{{ optionLetter(item.idx) }}.</strong>
-                    {{ item.note }}
+                    <InlineCodeText :text="item.note" />
                   </li>
                 </ul>
               </AlertDescription>
@@ -1123,7 +1126,7 @@ onBeforeUnmount(() => {
               data-testid="quiz-analogy"
             >
               <span class="font-semibold">{{ $t('quiz.analogyLabel') }}: </span>
-              <span>{{ currentAnalogy }}</span>
+              <InlineCodeText :text="currentAnalogy" />
             </div>
 
             <div
@@ -1132,12 +1135,12 @@ onBeforeUnmount(() => {
               data-testid="quiz-trace"
             >
               <div class="mb-1 font-semibold">{{ $t('quiz.traceLabel') }}</div>
-              <ul class="space-y-1">
+              <ul class="flex flex-col gap-1">
                 <li v-for="step in currentTrace" :key="step.line">
                   <Badge variant="outline" class="mr-1.5 font-mono text-[11px]">
                     {{ $t('quiz.traceLine', { line: step.line }) }}
                   </Badge>
-                  <span>{{ step.note }}</span>
+                  <InlineCodeText :text="step.note" />
                 </li>
               </ul>
             </div>
