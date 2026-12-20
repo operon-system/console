@@ -24,6 +24,8 @@ import {
   SelectTrigger,
   SelectValue,
   Switch,
+  ToggleGroup,
+  ToggleGroupItem,
 } from '@operon-core/shadcn-ui';
 
 import { Play } from '@lucide/vue';
@@ -106,28 +108,30 @@ function handleStart() {
           <FieldLabel for="session-count">
             {{ $t('quiz.importAiCount') }}
           </FieldLabel>
-          <div class="flex flex-wrap gap-1.5 pb-1.5">
-            <Button
+          <ToggleGroup
+            type="single"
+            variant="outline"
+            size="sm"
+            class="flex flex-wrap justify-start pb-1.5"
+            :model-value="String(form.count)"
+            @update:model-value="
+              (val) => {
+                if (val !== undefined && val !== '') form.count = Number(val);
+              }
+            "
+          >
+            <ToggleGroupItem
               v-for="n in PRESETS.filter((p) => p < (quiz?.questionCount ?? 0))"
               :key="n"
-              type="button"
-              size="sm"
-              class="h-8 px-2.5 text-xs"
-              :variant="form.count === n ? 'default' : 'outline'"
-              @click="form.count = n"
+              :value="String(n)"
+              class="h-8 px-2.5 text-xs tabular-nums"
             >
               {{ n }}
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              class="h-8 px-2.5 text-xs"
-              :variant="form.count === 0 ? 'default' : 'outline'"
-              @click="form.count = 0"
-            >
+            </ToggleGroupItem>
+            <ToggleGroupItem value="0" class="h-8 px-2.5 text-xs">
               {{ $t('quiz.countAll') }}
-            </Button>
-          </div>
+            </ToggleGroupItem>
+          </ToggleGroup>
           <Input
             id="session-count"
             v-model.number="form.count"
@@ -210,21 +214,25 @@ function handleStart() {
           />
         </Field>
 
-        <div
-          class="flex flex-col gap-2.5 rounded-lg border border-border/70 p-3"
-        >
-          <label class="flex items-center justify-between gap-2 text-sm">
-            <span>{{ $t('quiz.shuffleQuestions') }}</span>
-            <Switch v-model="form.shuffleQuestions" />
-          </label>
-          <label class="flex items-center justify-between gap-2 text-sm">
-            <span>{{ $t('quiz.shuffleOptions') }}</span>
-            <Switch v-model="form.shuffleOptions" />
-          </label>
-          <label class="flex items-center justify-between gap-2 text-sm">
-            <span>{{ $t('quiz.examModeLabel') }}</span>
-            <Switch v-model="form.examMode" />
-          </label>
+        <div class="flex flex-col gap-3 rounded-lg border border-border/70 p-3">
+          <Field orientation="horizontal" class="items-center justify-between">
+            <FieldLabel for="session-shuffle-q" class="font-normal">
+              {{ $t('quiz.shuffleQuestions') }}
+            </FieldLabel>
+            <Switch id="session-shuffle-q" v-model="form.shuffleQuestions" />
+          </Field>
+          <Field orientation="horizontal" class="items-center justify-between">
+            <FieldLabel for="session-shuffle-o" class="font-normal">
+              {{ $t('quiz.shuffleOptions') }}
+            </FieldLabel>
+            <Switch id="session-shuffle-o" v-model="form.shuffleOptions" />
+          </Field>
+          <Field orientation="horizontal" class="items-center justify-between">
+            <FieldLabel for="session-exam-mode" class="font-normal">
+              {{ $t('quiz.examModeLabel') }}
+            </FieldLabel>
+            <Switch id="session-exam-mode" v-model="form.examMode" />
+          </Field>
         </div>
       </FieldGroup>
 

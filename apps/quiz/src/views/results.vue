@@ -17,6 +17,8 @@ import {
   CardTitle,
   Skeleton,
   toast,
+  ToggleGroup,
+  ToggleGroupItem,
 } from '@operon-core/shadcn-ui';
 
 import {
@@ -231,24 +233,24 @@ onMounted(async () => {
           <h2 class="text-sm font-semibold text-foreground">
             {{ $t('quiz.questionBreakdown') }}
           </h2>
-          <div class="flex items-center gap-1.5">
-            <Button
-              size="sm"
-              class="h-8 px-2.5 text-xs"
-              :variant="breakdownFilter === 'all' ? 'default' : 'outline'"
-              @click="breakdownFilter = 'all'"
-            >
+          <ToggleGroup
+            type="single"
+            variant="outline"
+            size="sm"
+            :model-value="breakdownFilter"
+            @update:model-value="
+              (val) => {
+                if (val === 'all' || val === 'wrong') breakdownFilter = val;
+              }
+            "
+          >
+            <ToggleGroupItem value="all" class="h-8 px-2.5 text-xs">
               {{ $t('quiz.allLabel') }} ({{ result.responses.length }})
-            </Button>
-            <Button
-              size="sm"
-              class="h-8 px-2.5 text-xs"
-              :variant="breakdownFilter === 'wrong' ? 'default' : 'outline'"
-              @click="breakdownFilter = 'wrong'"
-            >
+            </ToggleGroupItem>
+            <ToggleGroupItem value="wrong" class="h-8 px-2.5 text-xs">
               {{ $t('quiz.wrongOnlyFilter') }} ({{ wrongResponses.length }})
-            </Button>
-          </div>
+            </ToggleGroupItem>
+          </ToggleGroup>
         </div>
 
         <EmptyState

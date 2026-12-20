@@ -20,6 +20,9 @@ import {
   FieldLegend,
   FieldSet,
   Input,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
   RadioGroup,
   RadioGroupItem,
   Select,
@@ -333,16 +336,16 @@ async function handleSave() {
         <Separator />
 
         <div class="flex flex-col gap-4">
-          <div v-if="questions.length > 5" class="relative">
-            <Search
-              class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-            />
-            <Input
+          <InputGroup v-if="questions.length > 5">
+            <InputGroupAddon>
+              <Search />
+            </InputGroupAddon>
+            <InputGroupInput
               v-model="questionFilter"
-              class="min-h-10 pl-9"
+              class="min-h-10"
               :placeholder="$t('quiz.searchQuestionsPlaceholder')"
             />
-          </div>
+          </InputGroup>
 
           <Card
             v-for="{ idx, row } in filteredQuestions"
@@ -365,7 +368,7 @@ async function handleSave() {
                   :title="$t('quiz.duplicateQuestion')"
                   @click="duplicateQuestion(idx)"
                 >
-                  <Copy class="size-4" />
+                  <Copy />
                 </Button>
                 <Button
                   v-if="questions.length > 1"

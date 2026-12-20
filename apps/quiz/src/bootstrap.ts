@@ -63,7 +63,7 @@ export async function bootstrap(
         h(Fragment, null, [
           h(RouterView),
           h(Toaster, {
-            closeButton: true,
+            closeButton: false,
             offset: isNarrow ? 12 : 52,
             position: isNarrow ? 'top-center' : 'bottom-center',
             style: {

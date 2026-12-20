@@ -124,28 +124,35 @@ function handlePrint() {
           />
         </Field>
 
-        <div
-          class="flex flex-col gap-2.5 rounded-lg border border-border/70 p-3"
-        >
-          <label class="flex items-center justify-between gap-2 text-sm">
-            <span>{{ $t('quiz.shuffleQuestions') }}</span>
-            <Switch v-model="form.shuffleQuestions" />
-          </label>
-          <label class="flex items-center justify-between gap-2 text-sm">
-            <span>{{ $t('quiz.shuffleOptions') }}</span>
-            <Switch v-model="form.shuffleOptions" />
-          </label>
-          <label class="flex items-center justify-between gap-2 text-sm">
-            <span>{{ $t('quiz.printIncludeKey') }}</span>
-            <Switch v-model="form.includeAnswerKey" />
-          </label>
-          <label
+        <div class="flex flex-col gap-3 rounded-lg border border-border/70 p-3">
+          <Field orientation="horizontal" class="items-center justify-between">
+            <FieldLabel for="print-shuffle-q" class="font-normal">
+              {{ $t('quiz.shuffleQuestions') }}
+            </FieldLabel>
+            <Switch id="print-shuffle-q" v-model="form.shuffleQuestions" />
+          </Field>
+          <Field orientation="horizontal" class="items-center justify-between">
+            <FieldLabel for="print-shuffle-o" class="font-normal">
+              {{ $t('quiz.shuffleOptions') }}
+            </FieldLabel>
+            <Switch id="print-shuffle-o" v-model="form.shuffleOptions" />
+          </Field>
+          <Field orientation="horizontal" class="items-center justify-between">
+            <FieldLabel for="print-include-key" class="font-normal">
+              {{ $t('quiz.printIncludeKey') }}
+            </FieldLabel>
+            <Switch id="print-include-key" v-model="form.includeAnswerKey" />
+          </Field>
+          <Field
             v-if="form.includeAnswerKey"
-            class="flex items-center justify-between gap-2 text-sm"
+            orientation="horizontal"
+            class="items-center justify-between"
           >
-            <span>{{ $t('quiz.printIncludeExplanations') }}</span>
-            <Switch v-model="form.includeExplanations" />
-          </label>
+            <FieldLabel for="print-include-exp" class="font-normal">
+              {{ $t('quiz.printIncludeExplanations') }}
+            </FieldLabel>
+            <Switch id="print-include-exp" v-model="form.includeExplanations" />
+          </Field>
         </div>
       </FieldGroup>
 

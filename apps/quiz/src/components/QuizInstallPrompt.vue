@@ -171,7 +171,7 @@ onBeforeUnmount(() => {
         height="40"
         class="size-10 shrink-0 rounded-xl border border-border/60"
       />
-      <div class="min-w-0 flex-1 space-y-1">
+      <div class="flex min-w-0 flex-1 flex-col gap-1">
         <div class="flex items-start justify-between gap-2">
           <p class="text-sm leading-snug font-semibold text-foreground">
             {{ promptTitle }}

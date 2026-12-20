@@ -910,7 +910,7 @@ onMounted(() => {
               aria-hidden="true"
               class="mt-0.5 size-9 shrink-0 rounded-lg object-contain"
             />
-            <div class="min-w-0 flex-1 space-y-1">
+            <div class="flex min-w-0 flex-1 flex-col gap-1">
               <DialogTitle class="break-words text-base leading-snug">
                 {{ previewSummary.title }}
               </DialogTitle>
@@ -931,20 +931,22 @@ onMounted(() => {
           >
             {{ previewSummary.description }}
           </p>
-          <p
+          <Alert
             v-if="
               packState(previewSummary) === 'update' &&
               installed[previewSummary.id]
             "
-            class="mt-2 rounded-md border border-primary/30 bg-primary/10 px-2.5 py-1.5 text-xs text-primary"
+            class="mt-2 border-primary/30 bg-primary/10 py-2 text-primary"
           >
-            {{
-              $t('quiz.updateKeepsProgress', {
-                new: previewSummary.version,
-                old: installed[previewSummary.id]?.version ?? 1,
-              })
-            }}
-          </p>
+            <AlertDescription class="text-xs text-primary">
+              {{
+                $t('quiz.updateKeepsProgress', {
+                  new: previewSummary.version,
+                  old: installed[previewSummary.id]?.version ?? 1,
+                })
+              }}
+            </AlertDescription>
+          </Alert>
         </DialogHeader>
 
         <div v-if="previewLoading" class="flex flex-col gap-2">
@@ -954,7 +956,10 @@ onMounted(() => {
           <XCircle />
           <AlertDescription>{{ previewError }}</AlertDescription>
         </Alert>
-        <div v-else-if="previewQuestions.length > 0" class="space-y-2.5">
+        <div
+          v-else-if="previewQuestions.length > 0"
+          class="flex flex-col gap-2.5"
+        >
           <div class="text-xs font-medium text-muted-foreground">
             {{
               $t('quiz.previewSampleHeading', {
@@ -966,14 +971,14 @@ onMounted(() => {
           <div
             v-for="(item, idx) in previewQuestions"
             :key="idx"
-            class="space-y-1.5 rounded-lg border border-border/70 bg-muted/20 p-3 text-xs"
+            class="flex flex-col gap-1.5 rounded-lg border border-border/70 bg-muted/20 p-3 text-xs"
           >
             <div class="font-medium leading-snug">
               {{ idx + 1 }}. {{ item.question }}
             </div>
             <ul
               v-if="Array.isArray(item.options)"
-              class="space-y-0.5 pl-4 text-muted-foreground"
+              class="flex flex-col gap-0.5 pl-4 text-muted-foreground"
             >
               <li
                 v-for="(opt, oIdx) in item.options.slice(0, 4)"

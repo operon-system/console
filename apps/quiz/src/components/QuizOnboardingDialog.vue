@@ -111,7 +111,7 @@ function handleInstallApp() {
           >
             <component :is="step.icon" class="size-4" />
           </div>
-          <div class="min-w-0 flex-1 space-y-0.5">
+          <div class="flex min-w-0 flex-1 flex-col gap-0.5">
             <div class="text-sm font-medium leading-snug">
               {{ step.num }}. {{ $t(step.titleKey) }}
             </div>

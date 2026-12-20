@@ -72,9 +72,13 @@ const router = useRouter();
 const kernel = useKernel();
 const isStandalone = inject(QUIZ_STANDALONE_KEY, false);
 
-const activeTab = ref<'hub' | 'learn' | 'library'>(
-  route.name === 'QuizHub' ? 'hub' : props.initialTab,
-);
+function resolveInitialTab(): 'hub' | 'learn' | 'library' {
+  if (route.name === 'QuizHub') return 'hub';
+  if (route.query.tab === 'learn') return 'learn';
+  return props.initialTab;
+}
+
+const activeTab = ref<'hub' | 'learn' | 'library'>(resolveInitialTab());
 const importOpen = ref(false);
 const createOpen = ref(false);
 const editingQuiz = ref<null | QuizDetailRecord>(null);
@@ -116,17 +120,28 @@ watch(createOpen, (isOpen) => {
 });
 
 watch(
-  () => route.name,
-  (name) => {
+  () => [route.name, route.query.tab] as const,
+  ([name, tabQuery]) => {
     if (name === 'QuizHub') activeTab.value = 'hub';
-    else if (name === 'QuizIndex') activeTab.value = 'library';
+    else if (name === 'QuizIndex') {
+      activeTab.value = tabQuery === 'learn' ? 'learn' : 'library';
+    }
   },
 );
 
 watch(activeTab, (tab) => {
-  const targetName = tab === 'hub' ? 'QuizHub' : 'QuizIndex';
-  if (route.name !== targetName && router.hasRoute(targetName)) {
-    void router.replace({ name: targetName });
+  if (tab === 'hub') {
+    if (route.name !== 'QuizHub' && router.hasRoute('QuizHub')) {
+      void router.replace({ name: 'QuizHub' });
+    }
+    return;
+  }
+  const nextQuery = tab === 'learn' ? { tab: 'learn' } : {};
+  const needsUpdate =
+    route.name !== 'QuizIndex' ||
+    (tab === 'learn' ? route.query.tab !== 'learn' : Boolean(route.query.tab));
+  if (needsUpdate && router.hasRoute('QuizIndex')) {
+    void router.replace({ name: 'QuizIndex', query: nextQuery });
   }
 });
 
@@ -186,23 +201,23 @@ function notify(
         >
           <TabsTrigger
             value="library"
-            class="justify-center gap-1.5 whitespace-nowrap sm:shrink-0"
+            class="justify-center gap-1.5 px-1.5 text-xs whitespace-nowrap sm:shrink-0 sm:px-3 sm:text-sm"
           >
-            <BookOpenCheck class="size-3.5 shrink-0" />
+            <BookOpenCheck class="hidden size-3.5 shrink-0 sm:block" />
             <span>{{ $t('quiz.tabLibrary') }}</span>
           </TabsTrigger>
           <TabsTrigger
             value="hub"
-            class="justify-center gap-1.5 whitespace-nowrap sm:shrink-0"
+            class="justify-center gap-1.5 px-1.5 text-xs whitespace-nowrap sm:shrink-0 sm:px-3 sm:text-sm"
           >
-            <CloudDownload class="size-3.5 shrink-0" />
+            <CloudDownload class="hidden size-3.5 shrink-0 sm:block" />
             <span>{{ $t('quiz.tabHub') }}</span>
           </TabsTrigger>
           <TabsTrigger
             value="learn"
-            class="justify-center gap-1.5 whitespace-nowrap sm:shrink-0"
+            class="justify-center gap-1.5 px-1.5 text-xs whitespace-nowrap sm:shrink-0 sm:px-3 sm:text-sm"
           >
-            <GraduationCap class="size-3.5 shrink-0" />
+            <GraduationCap class="hidden size-3.5 shrink-0 sm:block" />
             <span>{{ $t('quiz.tabLearn') }}</span>
           </TabsTrigger>
         </TabsList>
@@ -329,7 +344,7 @@ function notify(
         value="learn"
         class="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden"
       >
-        <LearnPanel />
+        <LearnPanel @browse-hub="activeTab = 'hub'" />
       </TabsContent>
 
       <QuizImportDialog

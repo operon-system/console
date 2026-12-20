@@ -677,19 +677,29 @@ onBeforeUnmount(() => {
             <div class="flex flex-col gap-3.5 sm:flex-row sm:items-end">
               <Field class="sm:flex-1">
                 <FieldLabel>{{ $t('quiz.importAiCount') }}</FieldLabel>
-                <div class="flex flex-nowrap items-center gap-1.5">
-                  <Button
+                <ToggleGroup
+                  type="single"
+                  variant="outline"
+                  size="sm"
+                  class="flex flex-nowrap justify-start"
+                  :model-value="String(aiForm.count)"
+                  @update:model-value="
+                    (val) => {
+                      if (val !== undefined && val !== '') {
+                        aiForm.count = Number(val);
+                      }
+                    }
+                  "
+                >
+                  <ToggleGroupItem
                     v-for="n in AI_COUNT_OPTIONS"
                     :key="n"
-                    type="button"
-                    size="sm"
-                    :variant="aiForm.count === n ? 'default' : 'outline'"
+                    :value="String(n)"
                     class="min-h-10 min-w-10 px-2.5 text-xs tabular-nums"
-                    @click="aiForm.count = n"
                   >
                     {{ n }}
-                  </Button>
-                </div>
+                  </ToggleGroupItem>
+                </ToggleGroup>
               </Field>
 
               <Field class="sm:w-36 sm:shrink-0">
