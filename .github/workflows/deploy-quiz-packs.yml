@@ -16,12 +16,6 @@ on:
       - 'scripts/quiz-hub-mcp/**'
       - '.github/workflows/deploy-quiz-packs.yml'
   workflow_dispatch:
-    inputs:
-      run_migrations:
-        description: 'Run supabase db push --remote before publishing packs'
-        required: false
-        type: boolean
-        default: false
 
 permissions:
   contents: read

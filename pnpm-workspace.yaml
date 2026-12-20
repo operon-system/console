@@ -25,7 +25,7 @@ strictPeerDependencies: false
 autoInstallPeers: true
 dedupePeerDependents: true
 verifyDepsBeforeRun: false
-minimumReleaseAge: 0
+minimumReleaseAge: 1440
 
 overrides:
   '@ast-grep/napi': 'catalog:'

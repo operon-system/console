@@ -1,6 +1,8 @@
 name: 'CI: Console'
 
 on:
+  push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
   workflow_call:
