@@ -28,7 +28,6 @@
     "build:desktop": "pnpm -F @operon/workbench run tauri:build",
     "build:desktop:exe": "pnpm -F @operon/workbench run tauri:build:exe",
     "build:landing": "pnpm -F @operon/landing run build",
-    "build:local": "bash ./scripts/build-local.sh",
     "build:secrets": "pnpm -F @operon/secrets run build",
     "build:system": "pnpm -F @operon/system run build",
     "build:tasks": "pnpm -F @operon/tasks run build",
@@ -62,14 +61,12 @@
     "dev:workspaces": "pnpm -F @operon/workspaces run dev",
     "format": "vsh lint --format",
     "gen:app": "node scripts/gen-micro-app.mjs",
-    "gen:micro-app": "node scripts/gen-micro-app.mjs",
     "lint": "vsh lint",
     "postinstall": "pnpm -r run --if-present stub",
     "preinstall": "node -e \"if(!/pnpm/.test(process.env.npm_execpath||'')){console.error('Use pnpm.');process.exit(1)}\"",
-    "prepare": "is-ci || pnpm exec lefthook install --force || true",
+    "prepare": "is-ci || pnpm exec lefthook install --force",
     "preview": "turbo-run preview",
     "publint": "vsh publint",
-    "reinstall": "pnpm run clean -- --del-lock && pnpm install",
     "release:check": "node scripts/release/version.mjs --check",
     "release:package": "node scripts/package-portable.mjs",
     "release:prepare": "node scripts/release/prepare.mjs",
@@ -82,7 +79,6 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:unit": "vitest run --dom",
-    "update:deps": "npx taze -r -w",
     "updater:simulate": "node scripts/simulate-updater.mjs",
     "build:quiz": "pnpm -F @operon/quiz run build",
     "dev:quiz": "pnpm -F @operon/quiz run dev",
@@ -128,7 +124,7 @@
   },
   "engines": {
     "node": ">=20.18.0",
-    "pnpm": ">=9.0.0"
+    "pnpm": ">=11.0.0"
   },
   "packageManager": "pnpm@11.16.0"
 }

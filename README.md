@@ -8,10 +8,14 @@ Connects to the local Operon gateway at `http://127.0.0.1:8765`.
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm dev
+pnpm dev          # http://localhost:5320
+pnpm check:type
+pnpm test:unit
 ```
 
 ## Guides
+
+The `../docs/*` links below resolve when checked out inside the umbrella [`operon`](https://github.com/operon-system/operon) repo.
 
 - [Architecture & boundaries](../docs/console/ARCHITECTURE.md)
 - [Sidebar & layout architecture](../docs/console/SIDEBAR.md)
