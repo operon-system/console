@@ -26,7 +26,12 @@
       "topic": "basics",
       "level": "recognize",
       "hint": "Nhớ lại: `==` làm việc với địa chỉ ô nhớ của đối tượng.",
-      "analogy": "Hai tờ phiếu giống hệt nội dung nhưng ghi địa chỉ nhà khác nhau thì không phải cùng một nhà."
+      "analogy": "Hai tờ phiếu giống hệt nội dung nhưng ghi địa chỉ nhà khác nhau thì không phải cùng một nhà.",
+      "optionExplanations": {
+        "1": "`equals()` mới so nội dung; `==` chỉ so địa chỉ tham chiếu.",
+        "2": "`hashCode()` là phương thức, `==` không gọi nó.",
+        "3": "`==` không đo độ dài byte."
+      }
     },
     {
       "question": "Vì sao `String` trong Java được thiết kế bất biến?",
@@ -44,7 +49,12 @@
       "topic": "string",
       "level": "recognize",
       "hint": "Nếu ai đó sửa được nội dung `String` thì các nơi dùng chung chuỗi đó sẽ bị ảnh hưởng ra sao?",
-      "analogy": "Kho xe buýt dùng chung: xe không được sửa thì nhiều tuyến mới dám dùng chung một xe."
+      "analogy": "Kho xe buýt dùng chung: xe không được sửa thì nhiều tuyến mới dám dùng chung một xe.",
+      "optionExplanations": {
+        "1": "Vị trí lưu literal không phải lý do thiết kế bất biến.",
+        "2": "Java có mảng `char[]`/`byte[]` thay đổi được, chỉ `String` mới bất biến.",
+        "3": "Bộ thu gom rác không bắt buộc điều này; bất biến là quyết định thiết kế của lớp `String`."
+      }
     },
     {
       "question": "Đoạn mã sau in ra kết quả gì?",
@@ -59,7 +69,26 @@
       "topic": "basics",
       "level": "understand",
       "hint": "`Integer.valueOf()` có lưu sẵn các giá trị nhỏ hay không?",
-      "analogy": "Chai nước trong ngăn lạnh đã lấy sẵn: hai người xin cùng nhãn thì nhận cùng chai."
+      "analogy": "Chai nước trong ngăn lạnh đã lấy sẵn: hai người xin cùng nhãn thì nhận cùng chai.",
+      "optionExplanations": {
+        "1": "`128` nằm ngoài bộ nhớ đệm -128..127 nên `c == d` là `false`.",
+        "2": "`127` nằm trong bộ nhớ đệm nên `a == b` là `true`.",
+        "3": "Ngược lại: `127` cùng đối tượng (true), `128` khác đối tượng (false)."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "`a` và `b` cùng trỏ tới đối tượng `127` lấy từ bộ nhớ đệm của `Integer.valueOf()`."
+        },
+        {
+          "line": 2,
+          "note": "`128` nằm ngoài dải cache nên `c` và `d` là hai đối tượng mới khác nhau."
+        },
+        {
+          "line": 3,
+          "note": "So sánh tham chiếu: `a == b` là `true`, `c == d` là `false`."
+        }
+      ]
     },
     {
       "question": "Lớp nào sau đây là checked exception (bắt buộc `try/catch` hoặc khai báo `throws`)?",
@@ -77,7 +106,12 @@
       "topic": "exceptions",
       "level": "recognize",
       "hint": "`RuntimeException` và `Error` không bắt buộc xử lý tại lúc biên dịch.",
-      "analogy": "Biển báo hiệu giao thông bắt buộc nhìn (checked) khác biển ghi chú tại công trường (unchecked)."
+      "analogy": "Biển báo hiệu giao thông bắt buộc nhìn (checked) khác biển ghi chú tại công trường (unchecked).",
+      "optionExplanations": {
+        "1": "`NullPointerException` là unchecked (kế thừa `RuntimeException`).",
+        "2": "`IllegalArgumentException` là unchecked.",
+        "3": "`OutOfMemoryError` là `Error`, không bắt buộc khai báo."
+      }
     },
     {
       "question": "Những phát biểu nào đúng về `try-with-resources` trong Java?",
@@ -95,7 +129,10 @@
       "topic": "exceptions",
       "level": "understand",
       "hint": "`try-with-resources` gọi `close()` ngay khi rời khối lệnh, kể cả khi có lỗi.",
-      "analogy": "Thuê đồ phải trả: ra khỏi phòng là tự trả, dù có làm đổ nước hay không."
+      "analogy": "Thuê đồ phải trả: ra khỏi phòng là tự trả, dù có làm đổ nước hay không.",
+      "optionExplanations": {
+        "2": "Khối try-with-resources luôn đóng tài nguyên kể cả khi có exception."
+      }
     },
     {
       "question": "`HashMap` cho phép lưu khóa `null` và giá trị `null` như thế nào?",
@@ -113,7 +150,12 @@
       "topic": "collections",
       "level": "recognize",
       "hint": "`ConcurrentHashMap` khắt khe hơn `HashMap` ở điểm nào?",
-      "analogy": "Tủ hồ sơ cho phép một ngăn trống có nhãn đặc biệt, nhưng tủ dùng chung nhiều người thì không."
+      "analogy": "Tủ hồ sơ cho phép một ngăn trống có nhãn đặc biệt, nhưng tủ dùng chung nhiều người thì không.",
+      "optionExplanations": {
+        "1": "Sai: `HashMap` cho phép cả khóa null lẫn giá trị null; `ConcurrentHashMap` mới không cho.",
+        "2": "Sai: chỉ có tối đa 1 khóa null (không phải nhiều).",
+        "3": "Sai: số giá trị null không giới hạn."
+      }
     },
     {
       "question": "Điều gì xảy ra nếu bạn ghi đè `equals()` nhưng KHÔNG ghi đè `hashCode()` khi đưa đối tượng vào `HashMap` / `HashSet`?",
@@ -131,7 +173,12 @@
       "topic": "collections",
       "level": "understand",
       "hint": "Bảng băm tìm đối tượng bằng cách tra `hashCode()` trước rồi mới so `equals()`.",
-      "analogy": "Tìm hồ sơ theo số ngăn trước; sai số ngăn thì có bằng nội dung cũng không thấy."
+      "analogy": "Tìm hồ sơ theo số ngăn trước; sai số ngăn thì có bằng nội dung cũng không thấy.",
+      "optionExplanations": {
+        "1": "Không có lỗi biên dịch: đây là lỗi logic theo quy ước `equals`/`hashCode`.",
+        "2": "`HashMap` tra theo bucket trước nên hai hashCode khác nhau không gặp nhau.",
+        "3": "Không có ngoại lệ nào được ném lúc tạo `HashMap` vì lý do này."
+      }
     },
     {
       "question": "Khi nào `HashMap` trong Java 8+ chuyển một bucket dạng danh sách liên kết sang cây đỏ-đen?",
@@ -149,7 +196,12 @@
       "topic": "collections",
       "level": "apply",
       "hint": "Điều kiện chuyển cây cần cả số phần tử trong ngăn và kích thước bảng.",
-      "analogy": "Ngăn có 8 hồ sơ xếp chồng thì bắt đầu đổi cách xếp; nhưng bảng còn quá nhỏ thì nới bảng trước đã."
+      "analogy": "Ngăn có 8 hồ sơ xếp chồng thì bắt đầu đổi cách xếp; nhưng bảng còn quá nhỏ thì nới bảng trước đã.",
+      "optionExplanations": {
+        "1": "Kích thước vượt 16 chỉ khiến bảng resize; treeify cần bucket đủ 8 phần tử.",
+        "2": "Kiểu khóa không quyết định treeify.",
+        "3": "Hệ số tải quyết định thời điểm resize, không quyết định treeify."
+      }
     },
     {
       "question": "Khác biệt chính giữa `ArrayList` và `LinkedList` là gì?",
@@ -167,7 +219,12 @@
       "topic": "collections",
       "level": "recognize",
       "hint": "`ArrayList` nằm trên một mảng liên tiếp trong bộ nhớ.",
-      "analogy": "Dãy ghế đánh số: nhảy thẳng tới ghế số i; đoàn tàu nối toa muốn tới toa i phải đi qua từng toa."
+      "analogy": "Dãy ghế đánh số: nhảy thẳng tới ghế số i; đoàn tàu nối toa muốn tới toa i phải đi qua từng toa.",
+      "optionExplanations": {
+        "1": "Sai: `LinkedList` chỉ nhanh ở chèn/xoá đầu-cuối; truy cập giữa rất chậm.",
+        "2": "Cả hai đều không an toàn đa luồng mặc định.",
+        "3": "`LinkedList` vẫn cho phép phần tử trùng lặp."
+      }
     },
     {
       "question": "Tại sao `StringBuilder` thường nhanh hơn phép nối chuỗi bằng `+` trong vòng lặp?",
@@ -185,7 +242,12 @@
       "topic": "string",
       "level": "understand",
       "hint": "`String` là bất biến nên mỗi lần nối `+` sinh ra chuỗi mới.",
-      "analogy": "Thay vì viết lại cả tờ giấy mỗi lần thêm chữ, hãy dùng bảng viết phấn xoá được."
+      "analogy": "Thay vì viết lại cả tờ giấy mỗi lần thêm chữ, hãy dùng bảng viết phấn xoá được.",
+      "optionExplanations": {
+        "1": "`StringBuilder` không đồng bộ hóa; `StringBuffer` mới synchronized.",
+        "2": "Cả hai đều làm việc trên dữ liệu ở Heap; bộ đệm của `StringBuilder` cũng nằm trên Heap.",
+        "3": "`StringBuilder` không nén GZIP."
+      }
     },
     {
       "question": "Khác nhau cốt lõi giữa `abstract class` và `interface` từ Java 8 trở đi?",
@@ -203,7 +265,10 @@
       "topic": "oop",
       "level": "understand",
       "hint": "Từ Java 8 `interface` đã có `default`/`static`, nhưng vẫn không giữ trạng thái đối tượng.",
-      "analogy": "Công ty mẫu (lớp trừu tượng) có tài sản riêng; hợp đồng ngành nghề chỉ quy định phải làm gì."
+      "analogy": "Công ty mẫu (lớp trừu tượng) có tài sản riêng; hợp đồng ngành nghề chỉ quy định phải làm gì.",
+      "optionExplanations": {
+        "2": "Từ Java 8 `interface` có `default`/`static` (và `private` từ Java 9)."
+      }
     },
     {
       "question": "Trong Java Generics, quy tắc `PECS` (`Producer Extends, Consumer Super`) có nghĩa là gì?",
@@ -221,7 +286,12 @@
       "topic": "generics",
       "level": "understand",
       "hint": "PECS: Producer chỉ đưa ra (extends), Consumer chỉ nhận vào (super).",
-      "analogy": "Hộp chỉ để lấy ra (extends) và hộp chỉ để bỏ vào (super)."
+      "analogy": "Hộp chỉ để lấy ra (extends) và hộp chỉ để bỏ vào (super).",
+      "optionExplanations": {
+        "1": "PECS ngược: `extends` cho đọc, `super` cho ghi.",
+        "2": "`extends`/`super` không liên quan lớp hay interface.",
+        "3": "Generics kiểm tra lúc biên dịch, không phải lúc chạy."
+      }
     },
     {
       "question": "`Type erasure` (xóa kiểu) trong Java Generics gây ra hệ quả nào?",
@@ -239,7 +309,12 @@
       "topic": "generics",
       "level": "apply",
       "hint": "Tham số kiểu bị xoá sau khi biên dịch; bytecode không còn giữ `String` hay `Integer`.",
-      "analogy": "Nhãn ghi kích thước bị bóc khỏi thùng trước khi giao hàng, người nhận chỉ thấy thùng chung."
+      "analogy": "Nhãn ghi kích thước bị bóc khỏi thùng trước khi giao hàng, người nhận chỉ thấy thùng chung.",
+      "optionExplanations": {
+        "1": "Wildcard hợp lệ khi biên dịch.",
+        "2": "Generics không chuyển sang mảng nguyên thủy.",
+        "3": "JVM không chậm gấp đôi vì lý do này; không dùng reflection mỗi lần `add`."
+      }
     },
     {
       "question": "Phát biểu nào đúng về `Stream API` trong Java?",
@@ -257,7 +332,10 @@
       "topic": "stream",
       "level": "understand",
       "hint": "Stream không sửa danh sách gốc; thao tác trung gian chưa chạy cho tới khi có thao tác kết thúc.",
-      "analogy": "Dây chuyền nhà máy: lắp các trạm xong mới bấm nút vận hành."
+      "analogy": "Dây chuyền nhà máy: lắp các trạm xong mới bấm nút vận hành.",
+      "optionExplanations": {
+        "2": "Stream không sửa nguồn dữ liệu."
+      }
     },
     {
       "question": "Đoạn mã sau gặp vấn đề gì khi duyệt và xóa phần tử trong `ArrayList`?",
@@ -277,7 +355,26 @@
       "topic": "collections",
       "level": "apply",
       "hint": "Duyệt bằng for-each đang dựa trên `Iterator`; sửa danh sách trực tiếp làm số phiên bản lệch.",
-      "analogy": "Đang điểm danh theo danh sách cũ mà ai đó lại xé và thêm tên giữa lúc điểm danh."
+      "analogy": "Đang điểm danh theo danh sách cũ mà ai đó lại xé và thêm tên giữa lúc điểm danh.",
+      "optionExplanations": {
+        "1": "Không xóa sạch: vòng lặp ném lỗi ngay khi sửa danh sách.",
+        "2": "Mã hợp lệ về cú pháp, biên dịch bình thường.",
+        "3": "Sai: `ArrayList` iterator kiểm tra `modCount` và ném lỗi khi bị sửa ngoài."
+      },
+      "trace": [
+        {
+          "line": 2,
+          "note": "Vòng lặp for-each lấy `Iterator` của `ArrayList`; iterator ghi nhớ `expectedModCount`."
+        },
+        {
+          "line": 4,
+          "note": "`names.remove(n)` sửa danh sách trực tiếp, làm `modCount` tăng lên lệch với `expectedModCount`."
+        },
+        {
+          "line": 5,
+          "note": "Lần `next()` kế tiếp phát hiện lệch và ném `ConcurrentModificationException`."
+        }
+      ]
     },
     {
       "question": "`record` từ Java 16 tự động sinh những gì cho bạn?",
@@ -295,7 +392,12 @@
       "topic": "oop",
       "level": "recognize",
       "hint": "`record` sinh sẵn hàm truy cập kiểu `x()`, không phải `getX()`.",
-      "analogy": "Phiếu thông tin in cứng một lần: đọc được, không sửa được."
+      "analogy": "Phiếu thông tin in cứng một lần: đọc được, không sửa được.",
+      "optionExplanations": {
+        "1": "`record` không sinh setter/getter `getX()`; nó sinh hàm truy cập kiểu `x()`.",
+        "2": "`record` không liên quan SQL/REST.",
+        "3": "`record` là lớp `final`, không phải `abstract`, không kế thừa lớp khác."
+      }
     },
     {
       "question": "Nên dùng `Optional<T>` như thế nào cho đúng chuẩn?",
@@ -313,7 +415,12 @@
       "topic": "generics-stream",
       "level": "understand",
       "hint": "`Optional` nhằm nói rõ 'có thể không có giá trị' ở giá trị trả về.",
-      "analogy": "Phong bì có thể trống, thay vì tờ giấy ghi 'không có gì'."
+      "analogy": "Phong bì có thể trống, thay vì tờ giấy ghi 'không có gì'.",
+      "optionExplanations": {
+        "1": "Không nên dùng `Optional` làm trường lưu trữ trong Entity/DTO.",
+        "2": "Không nên dùng `Optional` làm tham số hàm.",
+        "3": "Gọi `.get()` liên tục dễ ném `NoSuchElementException`."
+      }
     },
     {
       "question": "`BigDecimal` nên được khởi tạo như thế nào để tránh sai số dấu phẩy động?",
@@ -331,7 +438,12 @@
       "topic": "basics",
       "level": "understand",
       "hint": "Số thập phân `0.1` trong hệ nhị phân là số vô hạn tuần hoàn.",
-      "analogy": "Cắt bánh chia 10 phần bằng dao nhĩ: luôn dư một chút, cộng nhiều lần sẽ lệch."
+      "analogy": "Cắt bánh chia 10 phần bằng dao nhĩ: luôn dư một chút, cộng nhiều lần sẽ lệch.",
+      "optionExplanations": {
+        "1": "`new BigDecimal(0.1)` mang sai số nhị phân của `double`.",
+        "2": "Ép sang `float` còn tệ hơn, `float` chỉ có 24 bit chính xác.",
+        "3": "`double` không chính xác tuyệt đối cho tiền tệ."
+      }
     },
     {
       "question": "Từ khóa `final` trong Java có ý nghĩa khác nhau khi gắn vào biến, phương thức và lớp?",
@@ -349,7 +461,12 @@
       "topic": "oop",
       "level": "understand",
       "hint": "`final` với tham chiếu chỉ cấm trỏ sang đối tượng khác, không đóng băng nội dung đối tượng.",
-      "analogy": "Chìa khóa `final` gắn chặt vào một nhà, nhưng đồ đạc bên trong nhà vẫn thay đổi được."
+      "analogy": "Chìa khóa `final` gắn chặt vào một nhà, nhưng đồ đạc bên trong nhà vẫn thay đổi được.",
+      "optionExplanations": {
+        "1": "`final` chỉ cố định tham chiếu, không đóng băng nội dung đối tượng.",
+        "2": "Lớp `final` vẫn có hàm khởi tạo.",
+        "3": "`final` cấm ghi đè (override), không cấm nạp chồng (overload)."
+      }
     },
     {
       "question": "Khác biệt giữa `Comparable` và `Comparator` là gì?",
@@ -367,7 +484,12 @@
       "topic": "oop",
       "level": "recognize",
       "hint": "`Comparable` ghi thứ tự ngay trong lớp; `Comparator` là bộ quy tắc sắp xếp bên ngoài.",
-      "analogy": "Sản phẩm in sẵn hạn dùng (tự nhiên) khác thuê nhân viên xếp theo tiêu chí bạn chọn."
+      "analogy": "Sản phẩm in sẵn hạn dùng (tự nhiên) khác thuê nhân viên xếp theo tiêu chí bạn chọn.",
+      "optionExplanations": {
+        "1": "`Comparator` so sánh được mọi kiểu, không chỉ số nguyên.",
+        "2": "Ngược lại: `Comparable` ở `java.lang`, `Comparator` ở `java.util`.",
+        "3": "Hai interface khác mục đích và không thay thế 1-1."
+      }
     },
     {
       "question": "Khác nhau cơ bản giữa kiểu nguyên thủy (`int`, `long`) và lớp wrapper (`Integer`, `Long`) là gì?",

@@ -41,8 +41,8 @@ const lessons = computed(() =>
 );
 const terms = computed(() =>
   packs.value.flatMap((pack) =>
-    pack.terms.map((term, idx) => ({
-      key: `${pack.quizId}-${idx}`,
+    pack.terms.map((term) => ({
+      key: `${pack.quizId}::${term.term}`,
       term,
     })),
   ),
@@ -66,7 +66,31 @@ const orderedTerms = computed(() => {
 });
 const termIndex = ref(0);
 const termFlipped = ref(false);
-const knownSet = ref<Set<string>>(new Set());
+const KNOWN_STORAGE_KEY = 'operon-quiz-learn-known-v1';
+
+function loadKnownKeys(): Set<string> {
+  try {
+    const raw = localStorage.getItem(KNOWN_STORAGE_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    return new Set(
+      Array.isArray(parsed)
+        ? parsed.filter((v): v is string => typeof v === 'string')
+        : [],
+    );
+  } catch {
+    return new Set();
+  }
+}
+
+function saveKnownKeys(keys: Set<string>) {
+  try {
+    localStorage.setItem(KNOWN_STORAGE_KEY, JSON.stringify([...keys]));
+  } catch {
+    // ignore storage failures (private mode, quota)
+  }
+}
+
+const knownSet = ref<Set<string>>(loadKnownKeys());
 const currentTermEntry = computed(
   () => orderedTerms.value[termIndex.value] ?? null,
 );
@@ -116,7 +140,9 @@ function gotoTerm(idx: number) {
 function markKnown() {
   const entry = orderedTerms.value[termIndex.value];
   if (!entry) return;
-  knownSet.value = new Set([...knownSet.value, entry.key]);
+  const next = new Set([...knownSet.value, entry.key]);
+  knownSet.value = next;
+  saveKnownKeys(next);
   if (knownCount.value >= orderedTerms.value.length) return;
   nextTerm();
 }
