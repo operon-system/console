@@ -10,6 +10,7 @@ import { createPinia } from 'pinia';
 
 import { $t, setupStandaloneI18n } from './locales';
 import { quizManifest } from './manifest';
+import { installChunkRecovery } from './utils/chunk-recovery';
 
 export async function bootstrap(namespace = 'operon-quiz-dev') {
   await initPreferences({
@@ -39,6 +40,8 @@ export async function bootstrap(namespace = 'operon-quiz-dev') {
   const mockKernel = createMockKernel();
   await mockKernel.workspace.refresh?.();
   app.provide(KERNEL_INJECTION_KEY, mockKernel);
+
+  installChunkRecovery(router);
 
   app.use(pinia);
   app.use(router);

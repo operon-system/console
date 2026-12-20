@@ -10,6 +10,7 @@ import { buildDraftQuestions } from '../draft-question';
 import * as hubClient from '../hub-client';
 import { quizManifest } from '../manifest';
 import { useQuizStore } from '../stores/quiz';
+import { isStaleChunkError, reloadOnStaleChunk } from '../utils/chunk-recovery';
 import { collectHubTags, filterHubPacks } from '../utils/hub-filter';
 import QuizHubView from '../views/hub.vue';
 import QuizIndexView from '../views/index.vue';
@@ -278,5 +279,31 @@ describe('@operon/quiz micro-app', () => {
     await wrapper.find('input').setValue('can thuc');
     expect(wrapper.text()).toContain('Toán 9: Căn thức');
     expect(wrapper.text()).not.toContain('Java Core');
+  });
+
+  it('detects stale dynamic import errors and guards reload loops', () => {
+    expect(
+      isStaleChunkError(
+        new TypeError(
+          'Failed to fetch dynamically imported module: https://quiz.tuquet.com/js/results-Cm_ZuXfx.js',
+        ),
+      ),
+    ).toBe(true);
+    expect(isStaleChunkError(new Error('Network offline'))).toBe(false);
+
+    window.sessionStorage.clear();
+    const navigate = vi.fn();
+    const reload = vi.fn();
+    expect(reloadOnStaleChunk('/results/quiz_pack_1', navigate, reload)).toBe(
+      true,
+    );
+    expect(navigate).toHaveBeenCalledWith('/results/quiz_pack_1');
+    expect(reload).not.toHaveBeenCalled();
+
+    // Immediate second call within cooldown should be suppressed to prevent reload loops.
+    expect(reloadOnStaleChunk('/results/quiz_pack_1', navigate, reload)).toBe(
+      false,
+    );
+    expect(navigate).toHaveBeenCalledTimes(1);
   });
 });
