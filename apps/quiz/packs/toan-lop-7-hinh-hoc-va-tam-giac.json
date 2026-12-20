@@ -1,0 +1,286 @@
+{
+  "$schema": "./quiz-pack.schema.json",
+  "id": "toan-lop-7-hinh-hoc-va-tam-giac",
+  "title": "Toán lớp 7: Hình khối, Góc, Song song & Tam giác",
+  "description": "Chuyên đề hình hộp chữ nhật, hình lăng trụ đứng, góc kề bù/đối đỉnh, hai đường thẳng song song, tam giác bằng nhau, tam giác cân và các đường đồng quy.",
+  "category": "toan-lop-7",
+  "difficulty": "medium",
+  "language": "vi",
+  "published": true,
+  "tags": [
+    "toan-lop-7",
+    "gdpt-2018",
+    "ha-noi",
+    "de-kiem-tra",
+    "hinh-hoc",
+    "tam-giac",
+    "hinh-khoi"
+  ],
+  "questions": [
+    {
+      "question": "Hai góc đối đỉnh luôn có tính chất nào?",
+      "questionType": "single",
+      "options": ["Bằng nhau", "Tổng bằng 90°", "Tổng bằng 180°", "Kề nhau"],
+      "correctIndices": [0],
+      "explanation": "Theo tính chất góc đối đỉnh: hai góc đối đỉnh thì bằng nhau.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Tổng số đo của hai góc kề bù luôn bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["90°", "120°", "180°", "360°"],
+      "correctIndices": [2],
+      "explanation": "Hai góc kề bù có một cạnh chung, hai cạnh còn lại là hai tia đối nhau nên tổng số đo bằng 180°.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Cho ∠xOy = 70°, tia Oz là tia phân giác của ∠xOy. Số đo góc ∠xOz bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["20°", "35°", "70°", "140°"],
+      "correctIndices": [1],
+      "explanation": "Tia phân giác chia góc thành hai góc bằng nhau: ∠xOz = 70° / 2 = 35°.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Nếu đường thẳng c cắt hai đường thẳng a và b, tạo thành một cặp góc so le trong bằng nhau thì kết luận nào ĐÚNG?",
+      "questionType": "single",
+      "options": ["a // b", "a ⊥ b", "a trùng b", "a cắt b"],
+      "correctIndices": [0],
+      "explanation": "Theo dấu hiệu nhận biết hai đường thẳng song song: nếu có một cặp góc so le trong bằng nhau thì hai đường thẳng đó song song.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Theo tiên đề Euclid, qua một điểm nằm ngoài một đường thẳng cho trước có bao nhiêu đường thẳng song song với đường thẳng đó?",
+      "questionType": "single",
+      "options": ["0", "1", "2", "Vô số"],
+      "correctIndices": [1],
+      "explanation": "Tiên đề Euclid khẳng định: qua một điểm nằm ngoài đường thẳng chỉ có duy nhất một đường thẳng song song với đường thẳng đó.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Tổng số đo ba góc trong một tam giác luôn bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["90°", "120°", "180°", "360°"],
+      "correctIndices": [2],
+      "explanation": "Theo định lí tổng ba góc của một tam giác: tổng ba góc trong một tam giác bằng 180°.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Cho tam giác ABC có ∠A = 50° và ∠B = 65°. Số đo góc ∠C bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["55°", "65°", "75°", "115°"],
+      "correctIndices": [1],
+      "explanation": "∠C = 180° - (50° + 65°) = 65°.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Cho tam giác ABC vuông tại A có ∠B = 38°. Số đo góc ∠C bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["38°", "42°", "52°", "62°"],
+      "correctIndices": [2],
+      "explanation": "Trong tam giác vuông, hai góc nhọn phụ nhau: ∠C = 90° - 38° = 52°.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Cho tam giác ABC cân tại A có góc ở đỉnh ∠A = 80°. Số đo góc ở đáy ∠B bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["50°", "40°", "80°", "100°"],
+      "correctIndices": [0],
+      "explanation": "Tam giác cân tại A có ∠B = ∠C = (180° - 80°) / 2 = 50°.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Cho tam giác MNP cân tại M có góc ở đáy ∠N = 70°. Số đo góc ở đỉnh ∠M bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["35°", "40°", "55°", "70°"],
+      "correctIndices": [1],
+      "explanation": "Vì ∠P = ∠N = 70° nên ∠M = 180° - 2 · 70° = 40°.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Số đo mỗi góc trong một tam giác đều bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["45°", "50°", "60°", "90°"],
+      "correctIndices": [2],
+      "explanation": "Tam giác đều có ba góc bằng nhau nên mỗi góc bằng 180° / 3 = 60°.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Cho ∆ABC = ∆DEF. Biết AB = 5 cm và ∠E = 60°. Khẳng định nào sau đây ĐÚNG?",
+      "questionType": "single",
+      "options": [
+        "DE = 5 cm và ∠B = 60°",
+        "EF = 5 cm và ∠B = 60°",
+        "DE = 5 cm và ∠A = 60°",
+        "DF = 5 cm và ∠C = 60°"
+      ],
+      "correctIndices": [0],
+      "explanation": "Theo đúng thứ tự đỉnh tương ứng A↔D, B↔E, C↔F ta có DE = AB = 5 cm và ∠B = ∠E = 60°.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Bộ ba độ dài đoạn thẳng nào sau đây CÓ THỂ là độ dài ba cạnh của một tam giác?",
+      "questionType": "single",
+      "options": [
+        "1 cm; 2 cm; 3 cm",
+        "2 cm; 3 cm; 6 cm",
+        "4 cm; 5 cm; 10 cm",
+        "3 cm; 4 cm; 5 cm"
+      ],
+      "correctIndices": [3],
+      "explanation": "Theo bất đẳng thức tam giác, tổng hai cạnh nhỏ hơn phải lớn hơn cạnh lớn nhất: 3 + 4 = 7 > 5.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Tam giác ABC có AB = 3 cm và AC = 7 cm. Độ dài cạnh BC có thể nhận giá trị nào dưới đây?",
+      "questionType": "single",
+      "options": ["3 cm", "4 cm", "8 cm", "10 cm"],
+      "correctIndices": [2],
+      "explanation": "Theo bất đẳng thức tam giác: 7 - 3 < BC < 7 + 3, tức 4 < BC < 10. Chỉ có 8 cm thỏa mãn.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Trong tam giác ABC có AB < AC < BC. Thứ tự đúng của các góc theo chiều tăng dần là gì?",
+      "questionType": "single",
+      "options": [
+        "∠C < ∠B < ∠A",
+        "∠A < ∠B < ∠C",
+        "∠B < ∠C < ∠A",
+        "∠C < ∠A < ∠B"
+      ],
+      "correctIndices": [0],
+      "explanation": "Trong một tam giác, góc đối diện với cạnh lớn hơn là góc lớn hơn. Vì AB < AC < BC nên ∠C < ∠B < ∠A.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Đường thẳng vuông góc với một đoạn thẳng tại trung điểm của nó được gọi là gì?",
+      "questionType": "single",
+      "options": [
+        "Đường phân giác",
+        "Đường trung trực",
+        "Đường trung tuyến",
+        "Đường cao"
+      ],
+      "correctIndices": [1],
+      "explanation": "Đường trung trực của đoạn thẳng là đường thẳng vuông góc với đoạn thẳng tại trung điểm của đoạn thẳng đó.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Giao điểm của ba đường trung tuyến trong một tam giác gọi là gì?",
+      "questionType": "single",
+      "options": [
+        "Trực tâm",
+        "Tâm đường tròn ngoại tiếp",
+        "Trọng tâm",
+        "Tâm đường tròn nội tiếp"
+      ],
+      "correctIndices": [2],
+      "explanation": "Ba đường trung tuyến của một tam giác đồng quy tại trọng tâm của tam giác đó.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Cho tam giác ABC có đường trung tuyến AM = 9 cm và G là trọng tâm. Độ dài đoạn AG bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["3 cm", "4,5 cm", "6 cm", "7,5 cm"],
+      "correctIndices": [2],
+      "explanation": "Trọng tâm cách mỗi đỉnh một khoảng bằng 2/3 độ dài đường trung tuyến đi qua đỉnh đó: AG = (2/3) · 9 = 6 cm.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Giao điểm của ba đường phân giác trong một tam giác có tính chất nào?",
+      "questionType": "single",
+      "options": [
+        "Cách đều ba cạnh của tam giác",
+        "Cách đều ba đỉnh của tam giác",
+        "Là trung điểm của một cạnh",
+        "Luôn nằm ngoài tam giác"
+      ],
+      "correctIndices": [0],
+      "explanation": "Giao điểm ba đường phân giác trong tam giác cách đều ba cạnh của tam giác đó.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Giao điểm của ba đường trung trực trong một tam giác có tính chất nào?",
+      "questionType": "single",
+      "options": [
+        "Cách đều ba cạnh của tam giác",
+        "Cách đều ba đỉnh của tam giác",
+        "Luôn nằm trên một cạnh của tam giác",
+        "Chia mỗi đường cao theo tỉ lệ 2 : 1"
+      ],
+      "correctIndices": [1],
+      "explanation": "Giao điểm ba đường trung trực cách đều ba đỉnh của tam giác đó.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Một hình lập phương có độ dài cạnh a = 4 cm. Thể tích của hình lập phương đó bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["16 cm³", "48 cm³", "64 cm³", "96 cm³"],
+      "correctIndices": [2],
+      "explanation": "Thể tích hình lập phương V = a³ = 4³ = 64 (cm³).",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Diện tích toàn phần của một hình lập phương có cạnh 5 cm bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["25 cm²", "100 cm²", "125 cm²", "150 cm²"],
+      "correctIndices": [3],
+      "explanation": "Hình lập phương có 6 mặt vuông bằng nhau, nên S_tp = 6 · 5² = 150 (cm²).",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Một hình hộp chữ nhật có ba kích thước là 5 cm, 4 cm và 3 cm. Thể tích của hình hộp chữ nhật đó bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["47 cm³", "60 cm³", "94 cm³", "120 cm³"],
+      "correctIndices": [1],
+      "explanation": "Thể tích hình hộp chữ nhật V = a · b · c = 5 · 4 · 3 = 60 (cm³).",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Một hình lăng trụ đứng tam giác có diện tích đáy bằng 12 cm² và chiều cao bằng 8 cm. Thể tích của hình lăng trụ đứng đó bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["32 cm³", "48 cm³", "96 cm³", "192 cm³"],
+      "correctIndices": [2],
+      "explanation": "Thể tích hình lăng trụ đứng V = S_đáy · h = 12 · 8 = 96 (cm³).",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Chọn TẤT CẢ các trường hợp bằng nhau của hai tam giác thường:",
+      "questionType": "multi",
+      "options": [
+        "Cạnh - cạnh - cạnh (c.c.c)",
+        "Cạnh - góc - cạnh (c.g.c)",
+        "Góc - cạnh - góc (g.c.g)",
+        "Góc - góc - góc (g.g.g)"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "Hai tam giác bằng nhau theo 3 trường hợp c.c.c, c.g.c hoặc g.c.g. Trường hợp g.g.g không kết luận được hai tam giác bằng nhau.",
+      "points": 2,
+      "durationSeconds": 60
+    }
+  ]
+}

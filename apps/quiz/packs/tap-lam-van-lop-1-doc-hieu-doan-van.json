@@ -1,0 +1,463 @@
+{
+  "id": "tap-lam-van-lop-1-doc-hieu-doan-van",
+  "title": "Tập làm văn lớp 1 (Hà Nội): Đọc hiểu đoạn văn ngắn",
+  "description": "Đọc đoạn văn ngắn về gia đình, trường học, Hồ Gươm, Hà Nội và trả lời câu hỏi.",
+  "category": "tap-lam-van-lop-1",
+  "difficulty": "medium",
+  "language": "vi",
+  "published": true,
+  "questions": [
+    {
+      "question": "Đọc đoạn văn: \"Chiều mát, ông dẫn bé ra công viên Thống Nhất thả diều. Cánh diều bay cao vút trên nền trời xanh.\" — Hai ông cháu thả diều ở đâu?",
+      "questionType": "single",
+      "options": [
+        "Trong nhà bếp",
+        "Ở sân bay",
+        "Công viên Thống Nhất",
+        "Trong thư viện"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Đoạn văn nêu: \"ông dẫn bé ra công viên Thống Nhất thả diều.\"",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Đọc đoạn văn: \"Mùa hè đến, hoa phượng nở đỏ rực một góc sân. Tiếng ve kêu râm ran báo hiệu kỳ nghỉ hè sắp tới.\" — Tiếng ve kêu báo hiệu điều gì?",
+      "questionType": "single",
+      "options": [
+        "Tết Nguyên đán",
+        "Kỳ nghỉ hè sắp tới",
+        "Mùa đông lạnh giá",
+        "Ngày khai giảng"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "Câu cuối đoạn văn viết: \"báo hiệu kỳ nghỉ hè sắp tới.\"",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Đọc đoạn văn: \"Giữa sân trường em có một cây bàng già. Mùa hè, tán lá bàng xòe rộng như chiếc ô xanh mát che nắng cho chúng em.\" — Tác giả ví tán lá bàng giống cái gì?",
+      "questionType": "single",
+      "options": [
+        "Chiếc ô xanh mát",
+        "Cây bút chì",
+        "Đám mây trắng",
+        "Ngọn núi cao"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Đoạn văn viết: \"tán lá bàng xòe rộng như chiếc ô xanh mát\".",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Đọc đoạn văn: \"Mùa xuân về, vườn hoa Hà Nội nở rộ. Nào là hoa đào hồng thắm, hoa cúc vàng tươi và hoa hồng đỏ rực.\" — Chọn TẤT CẢ các loài hoa có trong đoạn văn:",
+      "questionType": "multi",
+      "options": [
+        "Hoa hồng",
+        "Hoa phượng",
+        "Hoa cúc",
+        "Hoa đào"
+      ],
+      "correctIndices": [
+        0,
+        2,
+        3
+      ],
+      "explanation": "Đoạn văn nhắc tới hoa đào, hoa cúc và hoa hồng (hoa phượng nở mùa hè).",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Đọc đoạn văn: \"Quyển truyện tranh có nhiều hình vẽ ngộ nghĩnh. Em đọc xong liền cất gọn lên giá sách để không bị quăn mép.\" — Vì sao em cất sách lên giá ngay sau khi đọc?",
+      "questionType": "single",
+      "options": [
+        "Vì sách quá nặng",
+        "Vì trời sắp mưa",
+        "Để giấu không cho ai xem",
+        "Để sách không bị quăn mép"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "Đoạn văn viết: \"cất gọn lên giá sách để không bị quăn mép.\"",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Đọc đoạn văn: \"Hồ Gươm đẹp nhất vào buổi sáng. Mặt hồ xanh biếc, cây liễu rủ bóng bên bờ và cầu Thê Húc đỏ rực.\" — Chọn TẤT CẢ hình ảnh có trong đoạn văn:",
+      "questionType": "multi",
+      "options": [
+        "Mặt hồ xanh biếc",
+        "Tuyết rơi trắng xóa",
+        "Cầu Thê Húc đỏ rực",
+        "Đoàn tàu cao tốc"
+      ],
+      "correctIndices": [
+        0,
+        2
+      ],
+      "explanation": "Đoạn văn tả mặt hồ xanh biếc, cây liễu và cầu Thê Húc đỏ rực.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Đọc đoạn văn: \"Trên đường đi học, em thấy bác lao công đang quét dọn sạch sẽ vỉa hè. Em vội bỏ vỏ bánh vào đúng thùng rác.\" — Việc làm của bạn nhỏ thể hiện điều gì?",
+      "questionType": "single",
+      "options": [
+        "Thích vứt rác bừa bãi",
+        "Biết giữ gìn vệ sinh chung",
+        "Đi học muộn",
+        "Quên làm bài tập"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "Bỏ vỏ bánh vào đúng thùng rác là ý thức giữ gìn vệ sinh môi trường.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Đọc đoạn văn: \"Chú gà trống nhà bà em có bộ lông sặc sỡ. Sáng nào chú cũng cất tiếng gáy ò ó o đánh thức cả xóm.\" — Chú gà trống gáy vào lúc nào?",
+      "questionType": "single",
+      "options": [
+        "Buổi sáng",
+        "Nửa đêm",
+        "Buổi trưa",
+        "Buổi tối"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Đoạn văn nói: \"Sáng nào chú cũng cất tiếng gáy ò ó o...\".",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Đọc đoạn văn: \"Chiếc cặp sách màu xanh dương là món quà mẹ tặng em nhân ngày khai trường. Em luôn giữ cặp sạch sẽ.\" — Ai đã tặng chiếc cặp sách cho em?",
+      "questionType": "single",
+      "options": [
+        "Mẹ tặng em",
+        "Anh trai tặng",
+        "Bạn thân tặng",
+        "Bà ngoại tặng"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Câu đầu nêu rõ: \"là món quà mẹ tặng em nhân ngày khai trường\".",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Đọc đoạn văn: \"Cây cầu Thê Húc cong cong như con tôm, sơn màu đỏ son rực rỡ, dẫn vào đền Ngọc Sơn.\" — Cầu Thê Húc có màu gì?",
+      "questionType": "single",
+      "options": [
+        "Màu xanh lá",
+        "Màu trắng tinh",
+        "Màu tím nhạt",
+        "Màu đỏ son"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "Đoạn văn miêu tả cầu Thê Húc \"sơn màu đỏ son rực rỡ\".",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Đọc đoạn văn: \"Ngày Tết, bố em ra vườn hoa Nhật Tân chọn một cành đào phai thật đẹp. Cánh hoa hồng nhạt nở rộ làm phòng khách thêm ấm áp.\" — Bố chọn hoa đào ở đâu?",
+      "questionType": "single",
+      "options": [
+        "Thư viện",
+        "Bãi biển",
+        "Vườn hoa Nhật Tân",
+        "Sân vận động"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Đoạn văn nêu: \"bố em ra vườn hoa Nhật Tân chọn một cành đào phai\".",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Đọc đoạn văn: \"Ông nội em rất thích trồng cây. Góc sân nhỏ nhà ông luôn xanh tươi với khóm hồng, giàn mướp và chậu cúc vàng.\" — Ông nội trồng cây ở đâu?",
+      "questionType": "single",
+      "options": [
+        "Ngoài công viên",
+        "Trên mái nhà",
+        "Ở góc sân nhỏ nhà ông",
+        "Trong lớp học"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Đoạn văn viết: \"Góc sân nhỏ nhà ông luôn xanh tươi...\".",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Đọc đoạn văn: \"Hằng ngày, trước khi đi ngủ, em luôn tự gấp quần áo và soạn sách vở cho ngày mai.\" — Bạn nhỏ trong đoạn văn có đức tính gì?",
+      "questionType": "single",
+      "options": [
+        "Tự giác, ngăn nắp",
+        "Lười biếng",
+        "Hay quên đồ",
+        "Nóng vội"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Tự gấp quần áo và soạn sách vở thể hiện sự tự giác, ngăn nắp.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Đọc đoạn văn: \"Cây bút chì gỗ màu vàng là người bạn thân của em. Nhờ bút chì, em viết được những dòng chữ đầu tiên.\" — Trong đoạn văn, cái gì được gọi là \"người bạn thân\"?",
+      "questionType": "single",
+      "options": [
+        "Chiếc thước kẻ",
+        "Đôi dép mới",
+        "Chiếc bảng con",
+        "Cây bút chì gỗ màu vàng"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "Câu đầu nêu rõ: \"Cây bút chì gỗ màu vàng là người bạn thân của em.\"",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Đọc đoạn văn: \"Hồ Gươm nằm giữa lòng Thủ đô Hà Nội. Mặt hồ quanh năm xanh biếc. Giữa hồ có Tháp Rùa cổ kính.\" — Tháp Rùa nằm ở đâu?",
+      "questionType": "single",
+      "options": [
+        "Trong sân trường",
+        "Bên bờ biển",
+        "Giữa Hồ Gươm",
+        "Trên đỉnh núi"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Đoạn văn nêu: \"Giữa hồ có Tháp Rùa cổ kính.\"",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Đọc đoạn văn: \"Sáng thứ Hai, sân trường em rộn ràng tiếng cười nói. Các bạn học sinh mặc đồng phục gọn gàng, xếp hàng ngay ngắn chào cờ.\" — Các bạn học sinh chào cờ vào sáng thứ mấy?",
+      "questionType": "single",
+      "options": [
+        "Sáng Chủ nhật",
+        "Sáng thứ Sáu",
+        "Sáng thứ Hai",
+        "Buổi chiều thứ Hai"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Câu đầu đoạn văn nêu rõ: Sáng thứ Hai.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Đọc đoạn văn: \"Những chú chim sẻ đậu trên hàng cây xanh phố cổ. Chúng hót líu lo chào đón bình minh.\" — Đàn chim sẻ hót vào thời điểm nào trong ngày?",
+      "questionType": "single",
+      "options": [
+        "Buổi trưa nắng gắt",
+        "Buổi sáng sớm (bình minh)",
+        "Buổi tối muộn",
+        "Nửa đêm"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "Bình minh là lúc mặt trời vừa mọc vào buổi sáng sớm.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Đọc đoạn văn: \"Bác bảo vệ trường em hiền hậu lắm. Sáng nào bác cũng đứng ở cổng trường nhắc chúng em đi vào lớp cẩn thận.\" — Từ nào miêu tả tính cách bác bảo vệ?",
+      "questionType": "single",
+      "options": [
+        "Hiền hậu",
+        "Ít nói",
+        "Khó tính",
+        "Hung dữ"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Câu đầu đoạn văn viết: \"Bác bảo vệ trường em hiền hậu lắm.\"",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Đọc đoạn văn: \"Mùa thu Hà Nội thật dễ chịu. Gió heo may thổi nhẹ, hương hoa sữa thơm ngát trên những con phố nhỏ.\" — Loài hoa nào tỏa hương trên phố Hà Nội mùa thu?",
+      "questionType": "single",
+      "options": [
+        "Hoa phượng",
+        "Hoa sữa",
+        "Hoa đào",
+        "Hoa sen"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "Đoạn văn viết: \"hương hoa sữa thơm ngát trên những con phố nhỏ\".",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Đọc đoạn văn: \"Sau cơn mưa rào, bầu trời trong vắt. Cầu vồng bảy sắc hiện ra thật rực rỡ phía chân trời.\" — Cầu vồng xuất hiện vào lúc nào?",
+      "questionType": "single",
+      "options": [
+        "Giữa đêm khuya",
+        "Trong lớp học",
+        "Trước khi mặt trời mọc",
+        "Sau cơn mưa rào"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "Câu đầu viết: \"Sau cơn mưa rào, bầu trời trong vắt. Cầu vồng bảy sắc hiện ra...\".",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Đọc đoạn văn: \"Bé Minh rất chăm chỉ. Sáng bé tự đánh răng rửa mặt, ăn sáng rồi đeo cặp đi học đúng giờ.\" — Chọn TẤT CẢ việc tốt bé Minh đã làm:",
+      "questionType": "multi",
+      "options": [
+        "Tự đánh răng rửa mặt",
+        "Bỏ bữa sáng",
+        "Ngủ dậy muộn",
+        "Đi học đúng giờ"
+      ],
+      "correctIndices": [
+        0,
+        3
+      ],
+      "explanation": "Bé Minh tự vệ sinh cá nhân, ăn sáng và đi học đúng giờ.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Đọc đoạn văn: \"Nhà em nuôi một chú mèo mướp. Chú có đôi mắt tròn xoe như hai hòn bi ve và rất thích sưởi nắng.\" — Đôi mắt chú mèo được ví với gì?",
+      "questionType": "single",
+      "options": [
+        "Hai chiếc lá",
+        "Hai ngôi sao nhỏ",
+        "Hai hòn bi ve",
+        "Hai quả bóng đá"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Đoạn văn viết: \"đôi mắt tròn xoe như hai hòn bi ve\".",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Đọc đoạn văn: \"Tối đến, cả gia đình em quây quần bên mâm cơm ấm cúng. Em kể cho bố mẹ nghe chuyện vui ở lớp.\" — Bữa cơm tối của gia đình em như thế nào?",
+      "questionType": "single",
+      "options": [
+        "Vội vàng không nói chuyện",
+        "Ồn ào cãi vã",
+        "Lạnh lẽo, vắng vẻ",
+        "Ấm cúng, vui vẻ"
+      ],
+      "correctIndices": [
+        3
+      ],
+      "explanation": "Mọi người quây quần bên mâm cơm ấm cúng và kể chuyện vui.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Đọc đoạn văn: \"Hôm nay là sinh nhật bà. Em tự tay vẽ một bức tranh bông hoa hướng dương tặng bà. Bà cười rất vui và ôm em vào lòng.\" — Em tặng bà món quà gì?",
+      "questionType": "single",
+      "options": [
+        "Một chậu cây",
+        "Một quyển truyện",
+        "Bức tranh bông hoa hướng dương",
+        "Một chiếc đồng hồ"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Đoạn văn kể: \"Em tự tay vẽ một bức tranh bông hoa hướng dương tặng bà.\"",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Đọc đoạn văn: \"Giờ tập đọc, cả lớp 1A ngồi thẳng lưng, đọc bài đồng thanh vang khắp dãy hành lang.\" — Các bạn lớp 1A đọc bài với tư thế như thế nào?",
+      "questionType": "single",
+      "options": [
+        "Nằm trên bàn",
+        "Ngồi thẳng lưng",
+        "Đứng chạy quanh lớp",
+        "Cúi sát mặt xuống ghế"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "Đoạn văn nêu: \"cả lớp 1A ngồi thẳng lưng\".",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Đọc đoạn văn: \"Bàn tay mẹ thật khéo léo. Mẹ nấu những bữa cơm ngon và khâu lại chiếc cúc áo bị tuột cho em.\" — Đoạn văn nói về tình cảm và sự chăm sóc của ai?",
+      "questionType": "single",
+      "options": [
+        "Của bạn cùng bàn",
+        "Của chú mèo",
+        "Của mẹ dành cho em",
+        "Của bác bảo vệ"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Cả đoạn văn kể về bàn tay khéo léo và việc làm của mẹ.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Đọc đoạn văn: \"Cô giáo lớp 1 của em tên là Lan. Cô có giọng nói dịu dàng và luôn cầm tay uốn nắn từng nét chữ cho chúng em.\" — Cô giáo Lan đã làm gì cho học sinh?",
+      "questionType": "single",
+      "options": [
+        "Uốn nắn từng nét chữ",
+        "Mua cặp sách mới",
+        "Kể chuyện cổ tích mỗi tối",
+        "Trồng hoa hồng"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Đoạn văn nói cô luôn cầm tay uốn nắn từng nét chữ cho học sinh.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Đọc đoạn văn: \"Sáng Chủ nhật, bố đưa em vào Lăng viếng Bác Hồ. Quảng trường Ba Đình rộng lớn và sạch đẹp.\" — Em cùng bố đi đâu vào sáng Chủ nhật?",
+      "questionType": "single",
+      "options": [
+        "Đi đá bóng",
+        "Vào Lăng viếng Bác Hồ",
+        "Đi xem phim",
+        "Đi siêu thị mua kẹo"
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "Đoạn văn kể: \"Sáng Chủ nhật, bố đưa em vào Lăng viếng Bác Hồ.\"",
+      "points": 2,
+      "durationSeconds": 60
+    }
+  ]
+}

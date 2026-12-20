@@ -1,0 +1,298 @@
+{
+  "$schema": "./quiz-pack.schema.json",
+  "id": "toan-lop-7-de-kiem-tra-ha-noi",
+  "title": "Toán lớp 7: Đề tổng hợp kiểm tra Hà Nội",
+  "description": "Bộ 30 câu hỏi tổng hợp Đại số, Hình học, Thống kê & Xác suất chuẩn cấu trúc đề kiểm tra giữa kì và cuối kì tại các trường THCS Hà Nội (GDPT 2018).",
+  "category": "toan-lop-7",
+  "difficulty": "hard",
+  "language": "vi",
+  "published": true,
+  "tags": ["toan-lop-7", "gdpt-2018", "ha-noi", "de-kiem-tra", "tong-hop"],
+  "questions": [
+    {
+      "question": "Giá trị của biểu thức -3/5 + 2/5 · (-1/2) bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["1/10", "-4/5", "-2/5", "4/5"],
+      "correctIndices": [1],
+      "explanation": "Thực hiện phép nhân trước: 2/5 · (-1/2) = -1/5. Sau đó cộng: -3/5 + (-1/5) = -4/5.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Giá trị của biểu thức (-1/3)² · 9 - 2⁰ bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["0", "1", "2", "-2"],
+      "correctIndices": [0],
+      "explanation": "(-1/3)² · 9 - 2⁰ = (1/9) · 9 - 1 = 1 - 1 = 0.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Tìm x biết 3/4 - 2x = 1/2:",
+      "questionType": "single",
+      "options": ["x = 1/4", "x = -1/8", "x = 1/8", "x = 5/8"],
+      "correctIndices": [2],
+      "explanation": "2x = 3/4 - 1/2 = 1/4 ⇒ x = (1/4) : 2 = 1/8.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Rút gọn biểu thức (2⁷ · 9²) / (6⁴ · 4) ta được kết quả nào?",
+      "questionType": "single",
+      "options": ["1", "2", "3", "4"],
+      "correctIndices": [1],
+      "explanation": "Viết theo cơ số 2 và 3: (2⁷ · 3⁴) / (2⁴ · 3⁴ · 2²) = (2⁷ · 3⁴) / (2⁶ · 3⁴) = 2.",
+      "points": 2,
+      "durationSeconds": 75
+    },
+    {
+      "question": "Số đối của số thực -√7 là số nào?",
+      "questionType": "single",
+      "options": ["√7", "-√7", "1/√7", "7"],
+      "correctIndices": [0],
+      "explanation": "Số đối của -√7 là -(-√7) = √7.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Làm tròn số 2,71828 đến hàng phần nghìn ta được số nào?",
+      "questionType": "single",
+      "options": ["2,71", "2,72", "2,718", "2,719"],
+      "correctIndices": [2],
+      "explanation": "Chữ số ở hàng phần chục nghìn là 2 < 5 nên làm tròn đến hàng phần nghìn được 2,718.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Giá trị của biểu thức √49 - √(16/25) + |-0,8| bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["5,4", "6,2", "8,6", "7"],
+      "correctIndices": [3],
+      "explanation": "√49 = 7, √(16/25) = 4/5 = 0,8, |-0,8| = 0,8. Vậy 7 - 0,8 + 0,8 = 7.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Chọn TẤT CẢ các giá trị x thỏa mãn |x + 1/2| = 3/2:",
+      "questionType": "multi",
+      "options": ["x = 1", "x = -1", "x = -2", "x = 2"],
+      "correctIndices": [0, 2],
+      "explanation": "Ta có x + 1/2 = 3/2 (x = 1) hoặc x + 1/2 = -3/2 (x = -2).",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Một cuốn sách tham khảo có giá bìa 120.000 đồng được nhà sách giảm giá 15%. Số tiền người mua phải trả là bao nhiêu?",
+      "questionType": "single",
+      "options": [
+        "100.000 đồng",
+        "102.000 đồng",
+        "105.000 đồng",
+        "108.000 đồng"
+      ],
+      "correctIndices": [1],
+      "explanation": "Số tiền phải trả là 120.000 · (100% - 15%) = 120.000 · 0,85 = 102.000 đồng.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Cho x/5 = y/3 và 2x - y = 14. Tổng x + y bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["8", "12", "16", "20"],
+      "correctIndices": [2],
+      "explanation": "Áp dụng tính chất dãy tỉ số bằng nhau: x/5 = y/3 = (2x - y)/(2·5 - 3) = 14/7 = 2. Suy ra x = 10, y = 6 ⇒ x + y = 16.",
+      "points": 2,
+      "durationSeconds": 75
+    },
+    {
+      "question": "Ba lớp 7A, 7B, 7C quyên góp sách cũ với số lượng tỉ lệ với 4; 5; 6. Biết lớp 7C quyên góp nhiều hơn lớp 7A là 24 quyển. Tổng số sách cả ba lớp quyên góp được là bao nhiêu?",
+      "questionType": "single",
+      "options": ["120 quyển", "150 quyển", "180 quyển", "210 quyển"],
+      "correctIndices": [2],
+      "explanation": "Gọi số sách của 7A, 7B, 7C là a, b, c. Ta có a/4 = b/5 = c/6 = (c - a)/(6 - 4) = 24/2 = 12. Tổng là 12 · (4 + 5 + 6) = 180 (quyển).",
+      "points": 2,
+      "durationSeconds": 90
+    },
+    {
+      "question": "Hai đại lượng x và y tỉ lệ nghịch với nhau. Khi x = 4 thì y = 15. Khi x = 10 thì y bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["5", "6", "8", "37,5"],
+      "correctIndices": [1],
+      "explanation": "Vì x, y tỉ lệ nghịch nên 4 · 15 = 10 · y ⇒ y = 60 / 10 = 6.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Để san lấp một mặt bằng, 12 máy xúc làm việc liên tục trong 8 ngày. Nếu muốn hoàn thành trong 6 ngày (năng suất các máy như nhau) thì cần TĂNG THÊM bao nhiêu máy xúc?",
+      "questionType": "single",
+      "options": ["4 máy", "6 máy", "16 máy", "18 máy"],
+      "correctIndices": [0],
+      "explanation": "Số máy cần dùng để làm xong trong 6 ngày là (12 · 8) / 6 = 16 máy. Vậy cần tăng thêm 16 - 12 = 4 máy.",
+      "points": 2,
+      "durationSeconds": 75
+    },
+    {
+      "question": "Bậc của đa thức M(x) = 3x⁴ - 5x² + 7x - 3x⁴ + 1 bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["1", "2", "4", "7"],
+      "correctIndices": [1],
+      "explanation": "Thu gọn trước khi tìm bậc: M(x) = (3x⁴ - 3x⁴) - 5x² + 7x + 1 = -5x² + 7x + 1, nên bậc của M(x) là 2.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Giá trị của đa thức P(x) = x³ - 2x² + x - 5 tại x = -1 bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["-5", "-7", "-8", "-9"],
+      "correctIndices": [3],
+      "explanation": "P(-1) = (-1)³ - 2·(-1)² + (-1) - 5 = -1 - 2 - 1 - 5 = -9.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Cho A(x) = 3x² - 4x + 5 và B(x) = 3x² + 2x - 1. Đa thức A(x) - B(x) là gì?",
+      "questionType": "single",
+      "options": ["-2x + 4", "-6x + 4", "-6x + 6", "6x² - 2x + 4"],
+      "correctIndices": [2],
+      "explanation": "A(x) - B(x) = (3x² - 3x²) + (-4x - 2x) + (5 - (-1)) = -6x + 6.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Nghiệm của đa thức P(x) = 3x + 12 là giá trị nào?",
+      "questionType": "single",
+      "options": ["x = -4", "x = 4", "x = -9", "x = 9"],
+      "correctIndices": [0],
+      "explanation": "3x + 12 = 0 ⇔ 3x = -12 ⇔ x = -4.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Kết quả của phép nhân (2x - 1)(x + 4) là đa thức nào?",
+      "questionType": "single",
+      "options": [
+        "2x² + 9x - 4",
+        "2x² + 7x - 4",
+        "2x² - 7x - 4",
+        "2x² + 7x + 4"
+      ],
+      "correctIndices": [1],
+      "explanation": "(2x - 1)(x + 4) = 2x² + 8x - x - 4 = 2x² + 7x - 4.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Đường thẳng c cắt hai đường thẳng song song a và b. Nếu một góc tạo bởi c và a có số đo 65° thì góc đồng vị với nó tạo bởi c và b có số đo bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["25°", "65°", "115°", "130°"],
+      "correctIndices": [1],
+      "explanation": "Một đường thẳng cắt hai đường thẳng song song thì các góc đồng vị bằng nhau, nên góc đồng vị cũng bằng 65°.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Cho hai góc kề bù ∠AOB và ∠BOC sao cho ∠AOB = 2 · ∠BOC. Số đo góc ∠AOB bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["60°", "90°", "120°", "150°"],
+      "correctIndices": [2],
+      "explanation": "Vì ∠AOB + ∠BOC = 180° và ∠AOB = 2·∠BOC nên 3·∠BOC = 180° ⇒ ∠BOC = 60°, suy ra ∠AOB = 120°.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Tam giác ABC có ∠A = 70° và ∠B - ∠C = 20°. Số đo góc ∠B bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["45°", "65°", "75°", "85°"],
+      "correctIndices": [1],
+      "explanation": "Ta có ∠B + ∠C = 180° - 70° = 110° và ∠B - ∠C = 20°. Cộng hai đẳng thức: 2·∠B = 130° ⇒ ∠B = 65°.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Tam giác ABC cân tại A có AB = 7 cm và BC = 3 cm. Chu vi của tam giác ABC bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["13 cm", "16 cm", "17 cm", "21 cm"],
+      "correctIndices": [2],
+      "explanation": "Vì tam giác cân tại A nên AC = AB = 7 cm (thỏa 7 + 3 > 7). Chu vi là 7 + 7 + 3 = 17 (cm).",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Một tam giác cân có độ dài hai cạnh là 3 cm và 8 cm. Độ dài cạnh còn lại của tam giác đó bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["3 cm", "5 cm", "8 cm", "11 cm"],
+      "correctIndices": [2],
+      "explanation": "Nếu cạnh còn lại là 3 cm thì 3 + 3 = 6 < 8 (trái với bất đẳng thức tam giác). Vậy cạnh còn lại phải là 8 cm.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Cho ∆ABC = ∆MNP. Biết chu vi tam giác ABC bằng 24 cm, MN = 6 cm và NP = 8 cm. Độ dài cạnh AC bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["6 cm", "8 cm", "9 cm", "10 cm"],
+      "correctIndices": [3],
+      "explanation": "Vì ∆ABC = ∆MNP nên AB = MN = 6 cm và BC = NP = 8 cm. Do đó AC = 24 - (6 + 8) = 10 cm.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Cho tam giác ABC có G là trọng tâm, AM là đường trung tuyến và AG = 8 cm. Độ dài đoạn GM bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["2 cm", "4 cm", "6 cm", "12 cm"],
+      "correctIndices": [1],
+      "explanation": "Vì G là trọng tâm nên AG = 2/3 AM và GM = 1/3 AM, tức AG = 2 · GM ⇒ GM = 8 / 2 = 4 cm.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Một bể cá hình hộp chữ nhật không nắp có chiều dài 60 cm, chiều rộng 40 cm và chiều cao 50 cm. Tổng diện tích kính dùng để làm đáy và bốn mặt xung quanh bể là bao nhiêu?",
+      "questionType": "single",
+      "options": ["10.000 cm²", "12.000 cm²", "12.400 cm²", "14.800 cm²"],
+      "correctIndices": [2],
+      "explanation": "Diện tích xung quanh: 2·(60 + 40)·50 = 10.000 cm². Diện tích 1 mặt đáy: 60·40 = 2.400 cm². Tổng là 12.400 cm².",
+      "points": 2,
+      "durationSeconds": 75
+    },
+    {
+      "question": "Một hộp quà hình lăng trụ đứng tứ giác có đáy là hình thang với hai đáy 6 cm, 10 cm, chiều cao đáy 4 cm và chiều cao lăng trụ bằng 12 cm. Thể tích của hộp quà bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["192 cm³", "288 cm³", "320 cm³", "384 cm³"],
+      "correctIndices": [3],
+      "explanation": "Diện tích đáy hình thang: S_đáy = (6 + 10) · 4 / 2 = 32 cm². Thể tích lăng trụ: V = 32 · 12 = 384 cm³.",
+      "points": 2,
+      "durationSeconds": 75
+    },
+    {
+      "question": "Biểu đồ hình quạt tròn thống kê xếp loại học lực của 360 học sinh khối 7 cho thấy: Tốt chiếm 35%, Khá chiếm 45%, Đạt chiếm 15%, còn lại là Chưa đạt. Số học sinh xếp loại Chưa đạt là bao nhiêu?",
+      "questionType": "single",
+      "options": ["15", "18", "20", "36"],
+      "correctIndices": [1],
+      "explanation": "Tỉ lệ Chưa đạt là 100% - (35% + 45% + 15%) = 5%. Số học sinh Chưa đạt là 360 · 5% = 18 (học sinh).",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Một túi có 12 viên bi cùng kích thước gồm 5 bi đỏ, 4 bi xanh và 3 bi vàng. Lấy ngẫu nhiên 1 viên bi. Xác suất để lấy được viên bi KHÔNG phải màu đỏ bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["5/12", "1/3", "7/12", "3/4"],
+      "correctIndices": [2],
+      "explanation": "Số bi không phải màu đỏ gồm 4 bi xanh và 3 bi vàng (7 viên). Xác suất là 7/12.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Chọn TẤT CẢ các khẳng định ĐÚNG về hình học phẳng:",
+      "questionType": "multi",
+      "options": [
+        "Hai đường thẳng phân biệt cùng vuông góc với đường thẳng thứ ba thì song song với nhau",
+        "Hai tam giác vuông có hai cạnh góc vuông bằng nhau từng đôi một thì bằng nhau",
+        "Trọng tâm của tam giác luôn cách đều ba cạnh của tam giác",
+        "Trong một tam giác, độ dài một cạnh luôn nhỏ hơn tổng độ dài hai cạnh còn lại"
+      ],
+      "correctIndices": [0, 1, 3],
+      "explanation": "Ba khẳng định 1, 2, 4 đúng. Giao điểm ba đường phân giác mới cách đều ba cạnh của tam giác, còn trọng tâm là giao điểm ba đường trung tuyến.",
+      "points": 2,
+      "durationSeconds": 60
+    }
+  ]
+}

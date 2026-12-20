@@ -1,0 +1,251 @@
+{
+  "$schema": "./quiz-pack.schema.json",
+  "id": "toan-lop-7-ti-le-thuc-va-da-thuc",
+  "title": "Toán lớp 7: Tỉ lệ thức, Đại lượng tỉ lệ & Đa thức",
+  "description": "Chuyên đề tỉ lệ thức, dãy tỉ số bằng nhau, đại lượng tỉ lệ thuận/nghịch, biểu thức đại số và các phép tính đa thức một biến.",
+  "category": "toan-lop-7",
+  "difficulty": "medium",
+  "language": "vi",
+  "published": true,
+  "tags": [
+    "toan-lop-7",
+    "gdpt-2018",
+    "ha-noi",
+    "de-kiem-tra",
+    "dai-so",
+    "ti-le-thuc",
+    "da-thuc"
+  ],
+  "questions": [
+    {
+      "question": "Từ đẳng thức 2 · 6 = 3 · 4, tỉ lệ thức nào sau đây ĐÚNG?",
+      "questionType": "single",
+      "options": ["2/3 = 4/6", "2/4 = 6/3", "2/6 = 3/4", "3/2 = 4/6"],
+      "correctIndices": [0],
+      "explanation": "Kiểm tra tích chéo: 2 · 6 = 3 · 4 = 12, nên 2/3 = 4/6 đúng.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Tìm x biết x / 6 = 5 / 3:",
+      "questionType": "single",
+      "options": ["x = 2,5", "x = 8", "x = 10", "x = 15"],
+      "correctIndices": [2],
+      "explanation": "Từ x / 6 = 5 / 3 suy ra x = (6 · 5) / 3 = 10.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Tìm x biết (-4) / x = 2 / 5:",
+      "questionType": "single",
+      "options": ["x = 10", "x = -10", "x = -8/5", "x = -20"],
+      "correctIndices": [1],
+      "explanation": "Từ (-4) / x = 2 / 5 suy ra 2x = (-4) · 5 = -20 ⇒ x = -10.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Cho x/3 = y/5 và x + y = 16. Cặp giá trị (x; y) là bao nhiêu?",
+      "questionType": "single",
+      "options": ["(3; 5)", "(5; 11)", "(6; 10)", "(10; 6)"],
+      "correctIndices": [2],
+      "explanation": "Áp dụng tính chất dãy tỉ số bằng nhau: x/3 = y/5 = (x + y)/(3 + 5) = 16/8 = 2. Suy ra x = 6, y = 10.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Cho x/4 = y/7 và y - x = 12. Giá trị của x bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["x = 4", "x = 12", "x = 28", "x = 16"],
+      "correctIndices": [3],
+      "explanation": "Ta có x/4 = y/7 = (y - x)/(7 - 4) = 12/3 = 4, suy ra x = 4 · 4 = 16.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Số viên bi của ba bạn An, Bình, Chi tỉ lệ với 2; 3; 5. Biết tổng số bi của cả ba bạn là 40 viên, số viên bi của bạn Chi là bao nhiêu?",
+      "questionType": "single",
+      "options": ["8 viên", "12 viên", "20 viên", "24 viên"],
+      "correctIndices": [2],
+      "explanation": "Gọi số bi lần lượt là a, b, c. Ta có a/2 = b/3 = c/5 = (a + b + c)/(2 + 3 + 5) = 40/10 = 4. Vậy c = 4 · 5 = 20 (viên).",
+      "points": 2,
+      "durationSeconds": 75
+    },
+    {
+      "question": "Cho đại lượng y tỉ lệ thuận với đại lượng x theo hệ số tỉ lệ k = -3. Khi x = 4 thì giá trị của y bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["12", "-12", "-3/4", "3/4"],
+      "correctIndices": [1],
+      "explanation": "Vì y tỉ lệ thuận với x theo hệ số k = -3 nên y = -3x. Khi x = 4 thì y = -3 · 4 = -12.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Cho đại lượng y tỉ lệ thuận với x. Biết khi x = 2 thì y = 10. Hệ số tỉ lệ của y đối với x bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["5", "1/5", "20", "8"],
+      "correctIndices": [0],
+      "explanation": "Hệ số tỉ lệ k = y / x = 10 / 2 = 5.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Cho đại lượng y tỉ lệ nghịch với x theo hệ số tỉ lệ a = 24. Khi x = -6 thì giá trị của y bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["4", "-4", "-144", "-1/4"],
+      "correctIndices": [1],
+      "explanation": "Vì x · y = a = 24 nên khi x = -6 thì y = 24 / (-6) = -4.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Một đội 6 công nhân hoàn thành một công việc trong 10 ngày. Hỏi 15 công nhân (cùng năng suất) hoàn thành công việc đó trong bao nhiêu ngày?",
+      "questionType": "single",
+      "options": ["4 ngày", "5 ngày", "6 ngày", "25 ngày"],
+      "correctIndices": [0],
+      "explanation": "Số công nhân và thời gian hoàn thành là hai đại lượng tỉ lệ nghịch: 6 · 10 = 15 · t ⇒ t = 60 / 15 = 4 (ngày).",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Biết 5 mét dây đồng nặng 450 g. Hỏi 8 mét dây đồng cùng loại nặng bao nhiêu gam?",
+      "questionType": "single",
+      "options": ["640 g", "700 g", "720 g", "800 g"],
+      "correctIndices": [2],
+      "explanation": "Chiều dài và khối lượng tỉ lệ thuận với nhau: (450 / 5) · 8 = 90 · 8 = 720 (g).",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Giá trị của biểu thức 2x² - 3x + 1 tại x = -2 bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["3", "11", "13", "15"],
+      "correctIndices": [3],
+      "explanation": "Thay x = -2: 2·(-2)² - 3·(-2) + 1 = 8 + 6 + 1 = 15.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Biểu thức nào sau đây là đa thức một biến?",
+      "questionType": "single",
+      "options": ["3x² - 5x + 1", "x + y", "2/x + 1", "√x - 3"],
+      "correctIndices": [0],
+      "explanation": "3x² - 5x + 1 là tổng các đơn thức của cùng một biến x với số mũ tự nhiên.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Bậc của đa thức P(x) = 4x³ - 2x⁵ + 7x - 9 bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["3", "4", "5", "9"],
+      "correctIndices": [2],
+      "explanation": "Số mũ cao nhất của biến x trong đa thức thu gọn P(x) là 5 (hệ số -2 ≠ 0), nên bậc là 5.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Hệ số cao nhất và hệ số tự do của đa thức Q(x) = -3x⁴ + 5x² - x + 8 lần lượt là bao nhiêu?",
+      "questionType": "single",
+      "options": ["3 và 8", "-3 và 8", "8 và -3", "5 và 8"],
+      "correctIndices": [1],
+      "explanation": "Hệ số cao nhất là hệ số của lũy thừa bậc cao nhất (-3x⁴ ⇒ -3); hệ số tự do là hạng tử không chứa biến (8).",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Thu gọn đa thức A(x) = 3x² - 5x + 2x² + 5x - 4 ta được kết quả nào?",
+      "questionType": "single",
+      "options": ["5x² - 4", "5x² + 10x - 4", "6x² - 4", "5x² - 10x - 4"],
+      "correctIndices": [0],
+      "explanation": "A(x) = (3x² + 2x²) + (-5x + 5x) - 4 = 5x² - 4.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Cho hai đa thức P(x) = 2x² + 3x - 1 và Q(x) = x² - 3x + 5. Tổng P(x) + Q(x) là đa thức nào?",
+      "questionType": "single",
+      "options": ["3x² + 6x + 4", "x² + 4", "3x² + 4", "3x² - 4"],
+      "correctIndices": [2],
+      "explanation": "P(x) + Q(x) = (2x² + x²) + (3x - 3x) + (-1 + 5) = 3x² + 4.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Cho P(x) = 5x² - 2x + 3 và Q(x) = 2x² + 3x - 1. Hiệu P(x) - Q(x) là đa thức nào?",
+      "questionType": "single",
+      "options": ["3x² + x + 2", "3x² - 5x + 4", "3x² - 5x + 2", "3x² + x + 4"],
+      "correctIndices": [1],
+      "explanation": "P(x) - Q(x) = (5x² - 2x²) + (-2x - 3x) + (3 - (-1)) = 3x² - 5x + 4.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Kết quả của phép nhân 2x · (3x² - 4x + 1) là đa thức nào?",
+      "questionType": "single",
+      "options": [
+        "6x³ - 8x² + 2x",
+        "6x² - 8x + 2",
+        "6x³ - 4x + 1",
+        "5x³ - 2x² + 3x"
+      ],
+      "correctIndices": [0],
+      "explanation": "2x · 3x² - 2x · 4x + 2x · 1 = 6x³ - 8x² + 2x.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Kết quả của phép nhân (x - 2)(x + 3) là đa thức nào?",
+      "questionType": "single",
+      "options": ["x² - x - 6", "x² + 5x - 6", "x² + x + 6", "x² + x - 6"],
+      "correctIndices": [3],
+      "explanation": "(x - 2)(x + 3) = x² + 3x - 2x - 6 = x² + x - 6.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Thương của phép chia (6x³ - 4x² + 2x) : (2x) với x ≠ 0 là đa thức nào?",
+      "questionType": "single",
+      "options": ["3x² - 2x", "3x² - 2x + 1", "3x³ - 2x² + 1", "3x² - 4x + 1"],
+      "correctIndices": [1],
+      "explanation": "Chia từng hạng tử cho 2x được 6x³/(2x) - 4x²/(2x) + 2x/(2x) = 3x² - 2x + 1.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Nghiệm của đa thức f(x) = 2x - 6 là giá trị nào?",
+      "questionType": "single",
+      "options": ["x = -3", "x = 2", "x = 3", "x = 6"],
+      "correctIndices": [2],
+      "explanation": "f(x) = 0 ⇔ 2x - 6 = 0 ⇔ x = 3.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Chọn TẤT CẢ các nghiệm của đa thức g(x) = x² - 9:",
+      "questionType": "multi",
+      "options": ["x = 9", "x = 3", "x = -9", "x = -3"],
+      "correctIndices": [1, 3],
+      "explanation": "g(3) = 3² - 9 = 0 và g(-3) = (-3)² - 9 = 0.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Đa thức h(x) = x² + 4 có bao nhiêu nghiệm thực?",
+      "questionType": "single",
+      "options": ["0", "1", "2", "Vô số"],
+      "correctIndices": [0],
+      "explanation": "Vì x² ≥ 0 nên x² + 4 ≥ 4 > 0 với mọi x ∈ ℝ, do đó đa thức không có nghiệm thực.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Một hình chữ nhật có chiều dài là x + 3 (cm) và chiều rộng là x (cm) (với x > 0). Biểu thức biểu thị chu vi của hình chữ nhật đó là gì?",
+      "questionType": "single",
+      "options": ["2x + 3 (cm)", "x² + 3x (cm)", "4x + 6 (cm)", "4x + 3 (cm)"],
+      "correctIndices": [2],
+      "explanation": "Chu vi hình chữ nhật là 2 · ((x + 3) + x) = 2 · (2x + 3) = 4x + 6 (cm).",
+      "points": 1,
+      "durationSeconds": 45
+    }
+  ]
+}

@@ -1,0 +1,265 @@
+{
+  "$schema": "./quiz-pack.schema.json",
+  "id": "toan-lop-7-so-huu-ti",
+  "title": "Toán lớp 7: Số hữu tỉ",
+  "description": "Chuyên đề tập hợp số hữu tỉ ℚ, so sánh, các phép tính cộng trừ nhân chia, lũy thừa với số mũ tự nhiên và bài toán thực tế.",
+  "category": "toan-lop-7",
+  "difficulty": "easy",
+  "language": "vi",
+  "published": true,
+  "tags": [
+    "toan-lop-7",
+    "gdpt-2018",
+    "ha-noi",
+    "de-kiem-tra",
+    "dai-so",
+    "so-huu-ti"
+  ],
+  "questions": [
+    {
+      "question": "Cách viết nào sau đây KHÔNG biểu diễn một số hữu tỉ?",
+      "questionType": "single",
+      "options": ["1/0", "0,75", "-3", "2 1/5"],
+      "correctIndices": [0],
+      "explanation": "Số hữu tỉ là số viết được dưới dạng phân số a/b với a, b ∈ ℤ và b ≠ 0; mẫu số không thể bằng 0.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Số đối của số hữu tỉ -3/5 là số nào?",
+      "questionType": "single",
+      "options": ["-5/3", "3/5", "5/3", "-3/5"],
+      "correctIndices": [1],
+      "explanation": "Số đối của -3/5 là -(-3/5) = 3/5.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Số nghịch đảo của số hữu tỉ -2/7 là số nào?",
+      "questionType": "single",
+      "options": ["2/7", "7/2", "-7/2", "-2/7"],
+      "correctIndices": [2],
+      "explanation": "Hai số nghịch đảo có tích bằng 1, nên nghịch đảo của -2/7 là -7/2.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "So sánh nào sau đây ĐÚNG?",
+      "questionType": "single",
+      "options": ["-3/4 < -5/6", "-3/4 > -5/6", "-3/4 = -5/6", "-3/4 ≤ -5/6"],
+      "correctIndices": [1],
+      "explanation": "Quy đồng mẫu dương: -3/4 = -9/12 và -5/6 = -10/12. Vì -9 > -10 nên -3/4 > -5/6.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Kết quả của phép tính -2/3 + 5/6 bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["1/6", "-1/6", "1/2", "-3/2"],
+      "correctIndices": [0],
+      "explanation": "-2/3 + 5/6 = -4/6 + 5/6 = 1/6.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Kết quả của phép tính 3/4 - (-1/2) bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["1/4", "-1/4", "5/4", "3/8"],
+      "correctIndices": [2],
+      "explanation": "3/4 - (-1/2) = 3/4 + 2/4 = 5/4.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Giá trị của tích (-5/8) · (4/15) bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["1/6", "-1/6", "-1/3", "-2/3"],
+      "correctIndices": [1],
+      "explanation": "(-5/8) · (4/15) = -20/120 = -1/6.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Kết quả của phép chia (-3/7) : (9/14) bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["-27/98", "2/3", "-3/2", "-2/3"],
+      "correctIndices": [3],
+      "explanation": "(-3/7) : (9/14) = (-3/7) · (14/9) = -2/3.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Tìm x biết x + 1/3 = -1/2:",
+      "questionType": "single",
+      "options": ["x = 1/6", "x = -5/6", "x = -1/6", "x = 5/6"],
+      "correctIndices": [1],
+      "explanation": "x = -1/2 - 1/3 = -3/6 - 2/6 = -5/6.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Tìm x biết (2/5)x - 1/5 = 3/5:",
+      "questionType": "single",
+      "options": ["x = 1", "x = 3/2", "x = 2", "x = 4"],
+      "correctIndices": [2],
+      "explanation": "(2/5)x = 3/5 + 1/5 = 4/5 ⇒ x = (4/5) : (2/5) = 2.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Giá trị của lũy thừa (-2/3)² bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["4/9", "-4/9", "4/6", "-4/3"],
+      "correctIndices": [0],
+      "explanation": "(-2/3)² = (-2/3) · (-2/3) = 4/9.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Giá trị của lũy thừa (-1/2)³ bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["1/8", "-1/6", "1/6", "-1/8"],
+      "correctIndices": [3],
+      "explanation": "(-1/2)³ = (-1)³ / 2³ = -1/8.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Giá trị của biểu thức (2⁵ · 2³) / 2⁶ bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["2", "4", "8", "16"],
+      "correctIndices": [1],
+      "explanation": "(2⁵ · 2³) / 2⁶ = 2⁸ / 2⁶ = 2² = 4.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Giá trị của biểu thức (3/4)⁰ + (-1)⁵ bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["0", "1", "2", "-2"],
+      "correctIndices": [0],
+      "explanation": "Với x ≠ 0 thì x⁰ = 1, còn (-1)⁵ = -1. Vậy 1 + (-1) = 0.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Giá trị của biểu thức (5⁴ · 2⁴) / 10³ bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["1", "5", "10", "100"],
+      "correctIndices": [2],
+      "explanation": "5⁴ · 2⁴ = (5 · 2)⁴ = 10⁴. Suy ra 10⁴ / 10³ = 10.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Tìm số tự nhiên x biết (1/2)^x = 1/32:",
+      "questionType": "single",
+      "options": ["x = 3", "x = 4", "x = 5", "x = 6"],
+      "correctIndices": [2],
+      "explanation": "Vì 1/32 = (1/2)⁵ nên x = 5.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Tính hợp lí giá trị của biểu thức 3/7 · (-5/9) + 3/7 · (-4/9) ta được kết quả nào?",
+      "questionType": "single",
+      "options": ["3/7", "-3/7", "-1", "0"],
+      "correctIndices": [1],
+      "explanation": "Đặt thừa số chung 3/7: 3/7 · (-5/9 - 4/9) = 3/7 · (-1) = -3/7.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Áp dụng quy tắc dấu ngoặc cho biểu thức a - (b - c + d) ta được biểu thức nào?",
+      "questionType": "single",
+      "options": [
+        "a - b - c + d",
+        "a - b + c + d",
+        "a - b + c - d",
+        "a + b - c - d"
+      ],
+      "correctIndices": [2],
+      "explanation": "Khi bỏ dấu ngoặc có dấu '-' đứng trước, ta đổi dấu tất cả các số hạng trong ngoặc: a - b + c - d.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Giá trị của biểu thức 1/2 - (1/3 + 1/2) bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["-1/3", "1/3", "-2/3", "4/3"],
+      "correctIndices": [0],
+      "explanation": "1/2 - 1/3 - 1/2 = (1/2 - 1/2) - 1/3 = -1/3.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Giá trị của biểu thức 12 : (3 - 1)² + 5 bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["6", "7", "11", "8"],
+      "correctIndices": [3],
+      "explanation": "Thực hiện trong ngoặc trước, rồi lũy thừa, chia, cộng: 12 : 2² + 5 = 12 : 4 + 5 = 3 + 5 = 8.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Giá trị của biểu thức (-0,5) · 4/5 + 1,4 bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["0,8", "1", "1,2", "1,8"],
+      "correctIndices": [1],
+      "explanation": "-0,5 · 4/5 + 1,4 = -1/2 · 4/5 + 7/5 = -2/5 + 7/5 = 5/5 = 1.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Chọn TẤT CẢ các giá trị x thỏa mãn (x - 1/2)² = 1/9:",
+      "questionType": "multi",
+      "options": ["x = 5/6", "x = -5/6", "x = 1/6", "x = -1/6"],
+      "correctIndices": [0, 2],
+      "explanation": "Ta có x - 1/2 = 1/3 (x = 5/6) hoặc x - 1/2 = -1/3 (x = 1/6).",
+      "points": 2,
+      "durationSeconds": 75
+    },
+    {
+      "question": "Một cửa hàng giảm giá 20% cho một chiếc áo có giá niêm yết 250.000 đồng. Giá chiếc áo sau khi giảm là bao nhiêu?",
+      "questionType": "single",
+      "options": [
+        "180.000 đồng",
+        "200.000 đồng",
+        "220.000 đồng",
+        "230.000 đồng"
+      ],
+      "correctIndices": [1],
+      "explanation": "Giá sau khi giảm là 250.000 · (100% - 20%) = 250.000 · 0,8 = 200.000 đồng.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Bác Minh gửi tiết kiệm 20 triệu đồng kì hạn 1 năm với lãi suất 6%/năm. Sau 1 năm, tổng số tiền cả gốc và lãi bác nhận được là bao nhiêu?",
+      "questionType": "single",
+      "options": [
+        "20,6 triệu đồng",
+        "21 triệu đồng",
+        "21,2 triệu đồng",
+        "22 triệu đồng"
+      ],
+      "correctIndices": [2],
+      "explanation": "Tiền lãi sau 1 năm là 20 · 6% = 1,2 triệu đồng. Tổng số tiền là 20 + 1,2 = 21,2 triệu đồng.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Chọn TẤT CẢ các khẳng định ĐÚNG về số hữu tỉ:",
+      "questionType": "multi",
+      "options": [
+        "Mọi số nguyên đều là số hữu tỉ",
+        "Số 0 vừa là số hữu tỉ dương vừa là số hữu tỉ âm",
+        "Với m, n ∈ ℕ thì xᵐ · xⁿ = x^(m + n)",
+        "Với m, n ∈ ℕ thì (xᵐ)ⁿ = x^(m + n)"
+      ],
+      "correctIndices": [0, 2],
+      "explanation": "Mọi số nguyên a = a/1 đều là số hữu tỉ và xᵐ·xⁿ = x^(m+n). Số 0 không phải số dương cũng không phải số âm, còn (xᵐ)ⁿ = x^(m·n).",
+      "points": 2,
+      "durationSeconds": 60
+    }
+  ]
+}

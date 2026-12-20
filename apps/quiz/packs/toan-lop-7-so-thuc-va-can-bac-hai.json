@@ -1,0 +1,250 @@
+{
+  "$schema": "./quiz-pack.schema.json",
+  "id": "toan-lop-7-so-thuc-va-can-bac-hai",
+  "title": "Toán lớp 7: Số thực & Căn bậc hai số học",
+  "description": "Chuyên đề số thập phân hữu hạn và vô hạn tuần hoàn, làm tròn số, số vô tỉ, căn bậc hai số học, tập hợp số thực ℝ và giá trị tuyệt đối.",
+  "category": "toan-lop-7",
+  "difficulty": "medium",
+  "language": "vi",
+  "published": true,
+  "tags": [
+    "toan-lop-7",
+    "gdpt-2018",
+    "ha-noi",
+    "de-kiem-tra",
+    "dai-so",
+    "so-thuc"
+  ],
+  "questions": [
+    {
+      "question": "Phân số tối giản nào sau đây viết được dưới dạng số thập phân hữu hạn?",
+      "questionType": "single",
+      "options": ["7/20", "5/12", "4/15", "7/30"],
+      "correctIndices": [0],
+      "explanation": "Mẫu số 20 = 2² · 5 chỉ có ước nguyên tố là 2 và 5 nên 7/20 = 0,35 là số thập phân hữu hạn.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Viết phân số 5/11 dưới dạng số thập phân vô hạn tuần hoàn ta được kết quả nào?",
+      "questionType": "single",
+      "options": ["0,(4)", "0,(45)", "0,4(5)", "0,(54)"],
+      "correctIndices": [1],
+      "explanation": "Chia 5 cho 11 được 0,454545... = 0,(45).",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Số thập phân vô hạn tuần hoàn 0,(3) viết dưới dạng phân số tối giản là gì?",
+      "questionType": "single",
+      "options": ["3/10", "3/100", "1/3", "1/9"],
+      "correctIndices": [2],
+      "explanation": "Ta có 0,(3) = 3 · 0,(1) = 3 · (1/9) = 1/3.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Làm tròn số 12,348 đến hàng phần mười ta được số nào?",
+      "questionType": "single",
+      "options": ["12,3", "12,4", "12,35", "12"],
+      "correctIndices": [0],
+      "explanation": "Chữ số ngay sau hàng phần mười là 4 < 5 nên giữ nguyên chữ số 3, được 12,3.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Làm tròn số 3,14159 với độ chính xác d = 0,005 ta được kết quả nào?",
+      "questionType": "single",
+      "options": ["3,1", "3,14", "3,142", "3,1416"],
+      "correctIndices": [1],
+      "explanation": "Độ chính xác d = 0,005 ứng với làm tròn đến hàng phần trăm: 3,14159 ≈ 3,14.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Làm tròn số 47.820 đến hàng nghìn ta được kết quả nào?",
+      "questionType": "single",
+      "options": ["47.000", "47.800", "48.000", "50.000"],
+      "correctIndices": [2],
+      "explanation": "Chữ số hàng trăm là 8 ≥ 5 nên làm tròn lên thành 48.000.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Số nào sau đây là số vô tỉ?",
+      "questionType": "single",
+      "options": ["√2", "√9", "-3/4", "0,(2)"],
+      "correctIndices": [0],
+      "explanation": "√2 ≈ 1,41421356... là số thập phân vô hạn không tuần hoàn, tức là số vô tỉ.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Căn bậc hai số học của 64 bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["-8", "8", "±8", "32"],
+      "correctIndices": [1],
+      "explanation": "Căn bậc hai số học của số dương a là số dương x sao cho x² = a; vì 8 > 0 và 8² = 64 nên √64 = 8.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Căn bậc hai số học của 0,25 bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["0,05", "0,25", "0,5", "±0,5"],
+      "correctIndices": [2],
+      "explanation": "Vì 0,5 > 0 và 0,5² = 0,25 nên √0,25 = 0,5.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Số nào sau đây KHÔNG có căn bậc hai số học?",
+      "questionType": "single",
+      "options": ["0", "1", "5", "-9"],
+      "correctIndices": [3],
+      "explanation": "Số âm không có căn bậc hai số học vì bình phương của mọi số thực đều không âm.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Giá trị của biểu thức √16 + √25 - √9 bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["4", "6", "8", "12"],
+      "correctIndices": [1],
+      "explanation": "√16 + √25 - √9 = 4 + 5 - 3 = 6.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Giá trị của biểu thức √(4/9) · √(81/16) bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["3/4", "2/3", "3/2", "9/8"],
+      "correctIndices": [2],
+      "explanation": "√(4/9) = 2/3 và √(81/16) = 9/4. Tích bằng (2/3) · (9/4) = 3/2.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Tìm số thực x ≥ 0 biết √x = 7:",
+      "questionType": "single",
+      "options": ["x = √7", "x = 14", "x = 21", "x = 49"],
+      "correctIndices": [3],
+      "explanation": "√x = 7 ⇒ x = 7² = 49.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "So sánh nào sau đây ĐÚNG?",
+      "questionType": "single",
+      "options": ["√15 < 4", "√15 > 4", "√15 = 4", "√15 ≥ 4"],
+      "correctIndices": [0],
+      "explanation": "Vì 15 < 16 nên √15 < √16 = 4.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Giá trị tuyệt đối |-3,5| bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["-3,5", "3,5", "0", "±3,5"],
+      "correctIndices": [1],
+      "explanation": "Giá trị tuyệt đối của một số âm là số đối của nó: |-3,5| = 3,5.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Giá trị của |-√5| bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["-√5", "5", "√5", "-5"],
+      "correctIndices": [2],
+      "explanation": "Vì -√5 < 0 nên |-√5| = √5.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Chọn TẤT CẢ các số thực x thỏa mãn |x| = 4:",
+      "questionType": "multi",
+      "options": ["x = 4", "x = 2", "x = -4", "x = -2"],
+      "correctIndices": [0, 2],
+      "explanation": "|x| = 4 có hai giá trị thỏa mãn là x = 4 và x = -4.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Chọn TẤT CẢ các giá trị x thỏa mãn |x - 2| = 5:",
+      "questionType": "multi",
+      "options": ["x = 3", "x = 7", "x = -7", "x = -3"],
+      "correctIndices": [1, 3],
+      "explanation": "Ta có x - 2 = 5 (x = 7) hoặc x - 2 = -5 (x = -3).",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Tìm x biết |2x + 1| = 0:",
+      "questionType": "single",
+      "options": ["x = -1/2", "x = 1/2", "x = -1", "x = 0"],
+      "correctIndices": [0],
+      "explanation": "|A| = 0 ⇔ A = 0, tức 2x + 1 = 0 ⇔ x = -1/2.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Phương trình |x + 3| = -2 có bao nhiêu nghiệm?",
+      "questionType": "single",
+      "options": ["0", "1", "2", "Vô số"],
+      "correctIndices": [0],
+      "explanation": "Vì |x + 3| ≥ 0 với mọi x ∈ ℝ nên không thể bằng -2.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Giá trị của biểu thức |-4| + √36 - |-2| bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["4", "6", "8", "12"],
+      "correctIndices": [2],
+      "explanation": "|-4| + √36 - |-2| = 4 + 6 - 2 = 8.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Tất cả các số thực x thỏa mãn x² = 121 là gì?",
+      "questionType": "single",
+      "options": ["x = 11", "x = -11", "x = 60,5", "x = 11 hoặc x = -11"],
+      "correctIndices": [3],
+      "explanation": "Vì 11² = 121 và (-11)² = 121 nên x = 11 hoặc x = -11.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Một hình vuông có diện tích bằng 144 cm². Độ dài cạnh của hình vuông đó bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["11 cm", "12 cm", "14 cm", "36 cm"],
+      "correctIndices": [1],
+      "explanation": "Độ dài cạnh là √144 = 12 (cm).",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Ước lượng kết quả của phép tính 49,8 · 20,1 bằng cách làm tròn mỗi thừa số đến hàng đơn vị trước khi nhân ta được kết quả nào?",
+      "questionType": "single",
+      "options": ["980", "990", "1000", "1020"],
+      "correctIndices": [2],
+      "explanation": "Làm tròn 49,8 ≈ 50 và 20,1 ≈ 20, ta được tích ước lượng 50 · 20 = 1000.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Chọn TẤT CẢ các khẳng định ĐÚNG về tập hợp số thực ℝ:",
+      "questionType": "multi",
+      "options": [
+        "Mọi số hữu tỉ đều là số thực",
+        "Mọi số vô tỉ đều là số thực",
+        "Tập hợp số thực chỉ gồm số thực dương và số thực âm",
+        "Trên trục số, hai số đối nhau cách đều điểm gốc 0"
+      ],
+      "correctIndices": [0, 1, 3],
+      "explanation": "Số thực gồm số hữu tỉ và số vô tỉ (gồm số thực dương, số thực âm và số 0). Trên trục số, hai số đối nhau cách đều điểm 0.",
+      "points": 2,
+      "durationSeconds": 60
+    }
+  ]
+}
