@@ -1,0 +1,250 @@
+{
+  "$schema": "./quiz-pack.schema.json",
+  "id": "toan-lop-9-can-thuc-va-rut-gon",
+  "title": "Toán lớp 9: Căn thức & Rút gọn biểu thức",
+  "description": "Chuyên đề căn bậc hai, căn bậc ba, điều kiện xác định, rút gọn và bài toán phụ thi vào 10 Hà Nội.",
+  "category": "toan-lop-9",
+  "difficulty": "medium",
+  "language": "vi",
+  "published": true,
+  "tags": [
+    "toan-lop-9",
+    "gdpt-2018",
+    "ha-noi",
+    "on-thi-vao-10",
+    "dai-so",
+    "can-thuc"
+  ],
+  "questions": [
+    {
+      "question": "Điều kiện xác định của biểu thức √(2x - 6) là gì?",
+      "questionType": "single",
+      "options": ["x > 3", "x ≥ 3", "x ≥ -3", "x ≤ 3"],
+      "correctIndices": [1],
+      "explanation": "Biểu thức √A xác định khi A ≥ 0, tức 2x - 6 ≥ 0 ⇔ x ≥ 3.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Điều kiện xác định của biểu thức 1 / √(5 - x) là gì?",
+      "questionType": "single",
+      "options": ["x ≤ 5", "x > 5", "x < 5", "x ≠ 5"],
+      "correctIndices": [2],
+      "explanation": "Vì √(5 - x) nằm ở mẫu nên cần 5 - x > 0 ⇔ x < 5.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Biểu thức √(x - 1) + 1/(x - 4) xác định khi nào?",
+      "questionType": "single",
+      "options": ["x ≥ 1 và x ≠ 4", "x > 1 và x ≠ 4", "x ≥ 1", "x ≥ 4"],
+      "correctIndices": [0],
+      "explanation": "Cần x - 1 ≥ 0 và x - 4 ≠ 0, suy ra x ≥ 1 và x ≠ 4.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Giá trị của biểu thức √49 - √16 + √9 bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["4", "6", "8", "14"],
+      "correctIndices": [1],
+      "explanation": "√49 - √16 + √9 = 7 - 4 + 3 = 6.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Kết quả rút gọn biểu thức √((2 - √5)²) là gì?",
+      "questionType": "single",
+      "options": ["2 - √5", "2 + √5", "√5 - 2", "-2 - √5"],
+      "correctIndices": [2],
+      "explanation": "√((2 - √5)²) = |2 - √5|. Vì 2 = √4 < √5 nên 2 - √5 < 0, do đó |2 - √5| = √5 - 2.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Với x < 2, biểu thức √(x² - 4x + 4) bằng biểu thức nào sau đây?",
+      "questionType": "single",
+      "options": ["x - 2", "x + 2", "-x - 2", "2 - x"],
+      "correctIndices": [3],
+      "explanation": "√(x² - 4x + 4) = √((x - 2)²) = |x - 2|. Vì x < 2 nên x - 2 < 0, suy ra |x - 2| = 2 - x.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Rút gọn biểu thức √27 - √12 + √48 ta được kết quả nào?",
+      "questionType": "single",
+      "options": ["3√3", "5√3", "7√3", "9√3"],
+      "correctIndices": [1],
+      "explanation": "√27 - √12 + √48 = 3√3 - 2√3 + 4√3 = 5√3.",
+      "points": 1,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Trục căn thức ở mẫu của biểu thức 6 / (√5 - √2) ta được kết quả nào?",
+      "questionType": "single",
+      "options": ["2(√5 + √2)", "2(√5 - √2)", "3(√5 + √2)", "6(√5 + √2)"],
+      "correctIndices": [0],
+      "explanation": "Nhân cả tử và mẫu với (√5 + √2): 6(√5 + √2) / (5 - 2) = 2(√5 + √2).",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Giá trị của biểu thức (√14 - √7) / (√2 - 1) bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["√2", "7", "√7", "√7 - 1"],
+      "correctIndices": [2],
+      "explanation": "Tử số bằng √7(√2 - 1), rút gọn với mẫu (√2 - 1) được √7.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Giá trị của biểu thức ∛(-27) + ∛8 - ∛125 bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["-6", "-4", "0", "4"],
+      "correctIndices": [0],
+      "explanation": "∛(-27) = -3, ∛8 = 2, ∛125 = 5. Tổng là -3 + 2 - 5 = -6.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Nghiệm của phương trình √(x - 3) = 4 là giá trị nào?",
+      "questionType": "single",
+      "options": ["x = 7", "x = 13", "x = 16", "x = 19"],
+      "correctIndices": [3],
+      "explanation": "Với x ≥ 3, bình phương hai vế: x - 3 = 16 ⇔ x = 19 (thỏa mãn).",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Chọn TẤT CẢ các nghiệm của phương trình √(x² - 6x + 9) = 5:",
+      "questionType": "multi",
+      "options": ["x = 8", "x = 2", "x = -2", "x = -8"],
+      "correctIndices": [0, 2],
+      "explanation": "Phương trình tương đương |x - 3| = 5, suy ra x - 3 = 5 (x = 8) hoặc x - 3 = -5 (x = -2).",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Nghiệm của phương trình ∛(2x + 1) = -3 là giá trị nào?",
+      "questionType": "single",
+      "options": ["x = -5", "x = -14", "x = 13", "x = -13"],
+      "correctIndices": [1],
+      "explanation": "Lập phương hai vế: 2x + 1 = (-3)³ = -27 ⇔ 2x = -28 ⇔ x = -14.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "So sánh nào sau đây ĐÚNG?",
+      "questionType": "single",
+      "options": ["3√2 < 2√5", "3√2 > 2√5", "3√2 = 2√5", "3√2 ≥ 2√5"],
+      "correctIndices": [0],
+      "explanation": "3√2 = √18 và 2√5 = √20. Vì 18 < 20 nên √18 < √20, tức 3√2 < 2√5.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Đưa thừa số ra ngoài dấu căn của √(18x²) với x < 0 ta được kết quả nào?",
+      "questionType": "single",
+      "options": ["3x√2", "9x√2", "-3x√2", "-9x√2"],
+      "correctIndices": [2],
+      "explanation": "√(18x²) = 3|x|√2. Vì x < 0 nên |x| = -x, kết quả là -3x√2.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Đưa thừa số vào trong dấu căn của biểu thức -2√3 ta được kết quả nào?",
+      "questionType": "single",
+      "options": ["√(-12)", "-√12", "√12", "-√6"],
+      "correctIndices": [1],
+      "explanation": "Vì -2 < 0 nên giữ dấu âm ở ngoài: -2√3 = -√(2² · 3) = -√12.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Rút gọn biểu thức A = (1/(√x - 1) - 1/(√x + 1)) · (x - 1) với x ≥ 0, x ≠ 1 ta được kết quả nào?",
+      "questionType": "single",
+      "options": ["2√x", "-2", "2", "√x + 1"],
+      "correctIndices": [2],
+      "explanation": "1/(√x - 1) - 1/(√x + 1) = (√x + 1 - √x + 1)/(x - 1) = 2/(x - 1). Nhân với (x - 1) được 2.",
+      "points": 2,
+      "durationSeconds": 90
+    },
+    {
+      "question": "Cho B = (√x + 1) / (√x - 2) với x ≥ 0, x ≠ 4. Giá trị của B tại x = 9 bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["2", "3", "10/7", "4"],
+      "correctIndices": [3],
+      "explanation": "Thay x = 9 (thỏa mãn ĐKXĐ): √9 = 3, nên B = (3 + 1)/(3 - 2) = 4.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Cho P = (√x + 2) / (√x - 1) với x ≥ 0, x ≠ 1. Có bao nhiêu giá trị nguyên của x để P nhận giá trị nguyên?",
+      "questionType": "single",
+      "options": ["2", "3", "4", "Vô số"],
+      "correctIndices": [1],
+      "explanation": "P = 1 + 3/(√x - 1). Vì x ∈ ℤ và √x ∈ ℚ nên √x ∈ ℤ, suy ra (√x - 1) là ước nguyên của 3: {-3, -1, 1, 3}. Với √x ≥ 0 ta được √x ∈ {0, 2, 4} ⇒ x ∈ {0, 4, 16}. Có 3 giá trị.",
+      "points": 3,
+      "durationSeconds": 120
+    },
+    {
+      "question": "Cho Q = 4 / (√x + 2) với x ≥ 0. Giá trị lớn nhất của Q là bao nhiêu?",
+      "questionType": "single",
+      "options": ["1", "2", "4", "Không có giá trị lớn nhất"],
+      "correctIndices": [1],
+      "explanation": "Với mọi x ≥ 0 thì √x ≥ 0 ⇒ √x + 2 ≥ 2 ⇒ Q ≤ 4/2 = 2. Dấu '=' xảy ra khi x = 0.",
+      "points": 2,
+      "durationSeconds": 75
+    },
+    {
+      "question": "Cho M = (√x - 1) / (√x + 3) với x ≥ 0. Tất cả các giá trị của x để M < 1/2 là gì?",
+      "questionType": "single",
+      "options": ["0 ≤ x < 25", "x < 25", "0 ≤ x ≤ 25", "x > 25"],
+      "correctIndices": [0],
+      "explanation": "M - 1/2 = (2√x - 2 - √x - 3) / (2(√x + 3)) = (√x - 5) / (2(√x + 3)) < 0. Vì mẫu dương nên √x < 5 ⇔ 0 ≤ x < 25.",
+      "points": 2,
+      "durationSeconds": 90
+    },
+    {
+      "question": "Cho N = (x + 9) / √x với x > 0. Giá trị nhỏ nhất của N bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["3", "5", "6", "9"],
+      "correctIndices": [2],
+      "explanation": "N = √x + 9/√x. Áp dụng bất đẳng thức Cô-si cho hai số dương: √x + 9/√x ≥ 2√(√x · 9/√x) = 6. Dấu '=' khi √x = 3 ⇔ x = 9.",
+      "points": 3,
+      "durationSeconds": 90
+    },
+    {
+      "question": "Giá trị của tổng 1/(√2 + 1) + 1/(√3 + √2) + 1/(√4 + √3) bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["1", "2", "√3 - 1", "3"],
+      "correctIndices": [0],
+      "explanation": "Trục căn từng phân thức được (√2 - 1) + (√3 - √2) + (√4 - √3) = √4 - 1 = 2 - 1 = 1.",
+      "points": 2,
+      "durationSeconds": 75
+    },
+    {
+      "question": "Biểu thức √(x² + 1) xác định với những giá trị nào của x?",
+      "questionType": "single",
+      "options": ["x ≥ 1", "x ≥ -1", "x ≠ 0", "Với mọi x ∈ ℝ"],
+      "correctIndices": [3],
+      "explanation": "Vì x² ≥ 0 nên x² + 1 ≥ 1 > 0 với mọi số thực x.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Với a ≥ 0 và b > 0, chọn TẤT CẢ các đẳng thức ĐÚNG:",
+      "questionType": "multi",
+      "options": [
+        "√(a · b) = √a · √b",
+        "√(a / b) = √a / √b",
+        "√(a + b) = √a + √b",
+        "√(a²) = -a"
+      ],
+      "correctIndices": [0, 1],
+      "explanation": "Với a ≥ 0, b > 0 thì √(ab) = √a·√b và √(a/b) = √a/√b đúng. Còn √(a+b) ≠ √a + √b (khi a, b > 0) và √(a²) = a.",
+      "points": 2,
+      "durationSeconds": 60
+    }
+  ]
+}

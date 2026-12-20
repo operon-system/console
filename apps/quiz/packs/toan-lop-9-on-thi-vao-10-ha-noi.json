@@ -1,0 +1,298 @@
+{
+  "$schema": "./quiz-pack.schema.json",
+  "id": "toan-lop-9-on-thi-vao-10-ha-noi",
+  "title": "Toán lớp 9: Đề tổng hợp ôn thi vào 10 Hà Nội",
+  "description": "Bộ 30 câu hỏi tổng hợp Đại số, Hình học, Thống kê & Xác suất bám sát cấu trúc đề tuyển sinh vào lớp 10 THPT Hà Nội (GDPT 2018).",
+  "category": "toan-lop-9",
+  "difficulty": "hard",
+  "language": "vi",
+  "published": true,
+  "tags": ["toan-lop-9", "gdpt-2018", "ha-noi", "on-thi-vao-10", "tong-hop"],
+  "questions": [
+    {
+      "question": "Điều kiện xác định của biểu thức √(4 - 2x) là gì?",
+      "questionType": "single",
+      "options": ["x ≥ 2", "x ≤ 2", "x < 2", "x ≤ -2"],
+      "correctIndices": [1],
+      "explanation": "Biểu thức xác định khi 4 - 2x ≥ 0 ⇔ 2x ≤ 4 ⇔ x ≤ 2.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Giá trị của biểu thức √((√3 - 2)²) + √3 bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["2√3 - 2", "2 - 2√3", "2", "-2"],
+      "correctIndices": [2],
+      "explanation": "Vì √3 < 2 nên √((√3 - 2)²) = |√3 - 2| = 2 - √3. Cộng thêm √3 được kết quả bằng 2.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Cho biểu thức A = (√x + 3) / (√x - 2) với x ≥ 0, x ≠ 4. Giá trị của A khi x = 16 bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["7/2", "19/14", "5/2", "3/2"],
+      "correctIndices": [0],
+      "explanation": "Thay x = 16 (thỏa mãn ĐKXĐ): √16 = 4, nên A = (4 + 3)/(4 - 2) = 7/2.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Rút gọn biểu thức B = (2/(√x - 2) - 4/(x - 4)) · (√x + 2) với x ≥ 0, x ≠ 4 ta được kết quả nào?",
+      "questionType": "single",
+      "options": [
+        "2 / (√x - 2)",
+        "2√x / (√x - 2)",
+        "2√x / (√x + 2)",
+        "√x / (√x - 2)"
+      ],
+      "correctIndices": [1],
+      "explanation": "Quy đồng trong ngoặc: [2(√x + 2) - 4] / [(√x - 2)(√x + 2)] = 2√x / [(√x - 2)(√x + 2)]. Nhân với (√x + 2) được 2√x / (√x - 2).",
+      "points": 2,
+      "durationSeconds": 90
+    },
+    {
+      "question": "Cho biểu thức P = (√x + 5) / (√x + 1) với x ≥ 0. Giá trị lớn nhất của P là bao nhiêu?",
+      "questionType": "single",
+      "options": ["1", "4", "5", "6"],
+      "correctIndices": [2],
+      "explanation": "P = 1 + 4/(√x + 1). Vì √x ≥ 0 nên √x + 1 ≥ 1 ⇒ 4/(√x + 1) ≤ 4 ⇒ P ≤ 5. Dấu '=' xảy ra khi x = 0.",
+      "points": 2,
+      "durationSeconds": 75
+    },
+    {
+      "question": "Cho Q = (√x - 2) / (√x + 1) với x ≥ 0. Giá trị nguyên nhỏ nhất của x để Q > 0 là bao nhiêu?",
+      "questionType": "single",
+      "options": ["2", "3", "4", "5"],
+      "correctIndices": [3],
+      "explanation": "Vì √x + 1 > 0 nên Q > 0 ⇔ √x - 2 > 0 ⇔ x > 4. Số nguyên nhỏ nhất lớn hơn 4 là 5.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Nghiệm của phương trình √(9x + 9) - 2√(x + 1) = 4 là giá trị nào?",
+      "questionType": "single",
+      "options": ["x = 3", "x = 12", "x = 15", "x = 17"],
+      "correctIndices": [2],
+      "explanation": "ĐK: x ≥ -1. Phương trình trở thành 3√(x + 1) - 2√(x + 1) = 4 ⇔ √(x + 1) = 4 ⇔ x + 1 = 16 ⇔ x = 15.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Nghiệm (x; y) của hệ phương trình { x + 3y = 7 ; 2x - y = 0 } là cặp số nào?",
+      "questionType": "single",
+      "options": ["(1; 2)", "(2; 1)", "(4; 1)", "(-1; -2)"],
+      "correctIndices": [0],
+      "explanation": "Từ 2x - y = 0 suy ra y = 2x. Thay vào phương trình đầu: x + 6x = 7 ⇒ x = 1, suy ra y = 2.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Đường thẳng y = ax + b song song với đường thẳng y = 2x - 1 và đi qua điểm M(1; 5). Giá trị của a + b bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["3", "4", "5", "7"],
+      "correctIndices": [2],
+      "explanation": "Vì song song với y = 2x - 1 nên a = 2 (và b ≠ -1). Thay M(1; 5): 5 = 2·1 + b ⇒ b = 3. Vậy a + b = 5.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Nghiệm (x; y) của hệ phương trình { 1/x + 1/y = 5/6 ; 1/x - 1/y = 1/6 } là cặp số nào?",
+      "questionType": "single",
+      "options": ["(3; 2)", "(2; 3)", "(1/2; 1/3)", "(6; 1)"],
+      "correctIndices": [1],
+      "explanation": "Cộng hai phương trình: 2/x = 1 ⇒ x = 2. Suy ra 1/y = 5/6 - 1/2 = 1/3 ⇒ y = 3.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Một phân xưởng theo kế hoạch phải may 1200 bộ quần áo trong một số ngày quy định. Do cải tiến kỹ thuật, mỗi ngày xưởng may vượt mức 20 bộ nên hoàn thành kế hoạch sớm 2 ngày. Theo kế hoạch, mỗi ngày xưởng may bao nhiêu bộ?",
+      "questionType": "single",
+      "options": ["80 bộ", "100 bộ", "120 bộ", "150 bộ"],
+      "correctIndices": [1],
+      "explanation": "Gọi năng suất kế hoạch là x (bộ/ngày, x > 0). Ta có 1200/x - 1200/(x + 20) = 2 ⇔ x² + 20x - 12000 = 0 ⇒ x = 100 (bộ/ngày).",
+      "points": 3,
+      "durationSeconds": 120
+    },
+    {
+      "question": "Hai ô tô khởi hành cùng lúc từ A và B cách nhau 180 km, đi ngược chiều nhau và gặp nhau sau 2 giờ. Biết vận tốc xe đi từ A lớn hơn xe đi từ B là 10 km/h. Vận tốc của xe đi từ A bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["40 km/h", "45 km/h", "50 km/h", "55 km/h"],
+      "correctIndices": [2],
+      "explanation": "Tổng vận tốc hai xe là 180 / 2 = 90 km/h. Ta có v_A + v_B = 90 và v_A - v_B = 10 ⇒ v_A = 50 km/h.",
+      "points": 2,
+      "durationSeconds": 75
+    },
+    {
+      "question": "Một mảnh đất hình chữ nhật có chiều dài hơn chiều rộng 4 m và có diện tích bằng 96 m². Chu vi của mảnh đất đó là bao nhiêu?",
+      "questionType": "single",
+      "options": ["36 m", "40 m", "44 m", "48 m"],
+      "correctIndices": [1],
+      "explanation": "Gọi chiều rộng là x (m, x > 0). Ta có x(x + 4) = 96 ⇔ x² + 4x - 96 = 0 ⇒ x = 8 m, chiều dài 12 m. Chu vi là 2·(8 + 12) = 40 m.",
+      "points": 2,
+      "durationSeconds": 90
+    },
+    {
+      "question": "Tập nghiệm của bất phương trình (2x - 3)/4 - (x + 1)/3 > 1 là gì?",
+      "questionType": "single",
+      "options": ["x > 25", "x < 12,5", "x > 6,5", "x > 12,5"],
+      "correctIndices": [3],
+      "explanation": "Nhân hai vế với 12: 3(2x - 3) - 4(x + 1) > 12 ⇔ 2x - 13 > 12 ⇔ 2x > 25 ⇔ x > 12,5.",
+      "points": 2,
+      "durationSeconds": 75
+    },
+    {
+      "question": "Tọa độ các giao điểm của parabol (P): y = -x² và đường thẳng (d): y = x - 2 là cặp điểm nào?",
+      "questionType": "single",
+      "options": [
+        "(1; -1) và (-2; -4)",
+        "(-1; -1) và (2; -4)",
+        "(1; 1) và (-2; 4)",
+        "(1; -1) và (2; 0)"
+      ],
+      "correctIndices": [0],
+      "explanation": "Phương trình hoành độ giao điểm: -x² = x - 2 ⇔ x² + x - 2 = 0 ⇒ x = 1 (y = -1) hoặc x = -2 (y = -4).",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Cho phương trình x² - 2(m - 1)x + m² - 5 = 0. Giá trị của m để phương trình có hai nghiệm phân biệt x₁, x₂ thỏa mãn x₁ + x₂ = x₁·x₂ là gì?",
+      "questionType": "single",
+      "options": ["m = -1", "m = 3", "m = -1 hoặc m = 3", "m = 1"],
+      "correctIndices": [0],
+      "explanation": "Điều kiện có 2 nghiệm phân biệt: Δ' = -2m + 6 > 0 ⇔ m < 3. Từ 2(m - 1) = m² - 5 ⇔ m² - 2m - 3 = 0 được m = -1 (nhận) hoặc m = 3 (loại vì Δ' = 0).",
+      "points": 3,
+      "durationSeconds": 120
+    },
+    {
+      "question": "Cho phương trình x² - 5x + m = 0 có hai nghiệm x₁, x₂ thỏa mãn x₁ - x₂ = 3. Giá trị của m bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["m = 2", "m = 3", "m = 4", "m = 6"],
+      "correctIndices": [2],
+      "explanation": "Kết hợp x₁ + x₂ = 5 và x₁ - x₂ = 3 được x₁ = 4, x₂ = 1. Do đó m = x₁·x₂ = 4.",
+      "points": 2,
+      "durationSeconds": 75
+    },
+    {
+      "question": "Cho tam giác ABC vuông tại A, đường cao AH. Biết AB = 6 cm, AC = 8 cm. Độ dài đường cao AH bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["4,2 cm", "4,8 cm", "5,0 cm", "6,4 cm"],
+      "correctIndices": [1],
+      "explanation": "Cạnh huyền BC = √(6² + 8²) = 10 cm. Suy ra AH = (AB · AC) / BC = 48 / 10 = 4,8 cm.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Từ đỉnh một ngọn hải đăng cao 45 m so với mực nước biển, người ta nhìn thấy một con tàu dưới góc hạ 30° so với phương nằm ngang. Khoảng cách từ chân hải đăng đến con tàu gần nhất với giá trị nào?",
+      "questionType": "single",
+      "options": ["26 m", "64 m", "78 m", "90 m"],
+      "correctIndices": [2],
+      "explanation": "Khoảng cách d thỏa mãn tan(30°) = 45 / d ⇒ d = 45 / (1/√3) = 45√3 ≈ 77,9 m, gần nhất với 78 m.",
+      "points": 2,
+      "durationSeconds": 75
+    },
+    {
+      "question": "Cho đường tròn (O; 5 cm) và điểm M thỏa mãn OM = 13 cm. Kẻ hai tiếp tuyến MA, MB tới đường tròn (A, B là tiếp điểm). Diện tích tứ giác MAOB bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["30 cm²", "32,5 cm²", "50 cm²", "60 cm²"],
+      "correctIndices": [3],
+      "explanation": "MA = √(13² - 5²) = 12 cm. Tứ giác MAOB gồm hai tam giác vuông bằng nhau OAM và OBM, nên S = 2 · (1/2 · 5 · 12) = 60 cm².",
+      "points": 2,
+      "durationSeconds": 75
+    },
+    {
+      "question": "Trên đường tròn (O), góc nội tiếp ∠BAC = 40° cùng chắn cung nhỏ BC. Số đo góc ở tâm ∠BOC bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["40°", "80°", "100°", "140°"],
+      "correctIndices": [1],
+      "explanation": "Trong một đường tròn, góc ở tâm bằng hai lần góc nội tiếp cùng chắn một cung: ∠BOC = 2 · 40° = 80°.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Cho tứ giác ABCD nội tiếp đường tròn (O) có ∠BAD = 80°. Số đo góc ∠BCD bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["80°", "90°", "100°", "110°"],
+      "correctIndices": [2],
+      "explanation": "Hai góc đối của tứ giác nội tiếp bù nhau nên ∠BCD = 180° - 80° = 100°.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Một bánh xe hình tròn bán kính R = 35 cm. Lấy π ≈ 22/7, khi bánh xe lăn tròn được 10 vòng thì đi được quãng đường dài bao nhiêu mét?",
+      "questionType": "single",
+      "options": ["11 m", "22 m", "35 m", "44 m"],
+      "correctIndices": [1],
+      "explanation": "Chu vi 1 vòng là C = 2πR ≈ 2 · (22/7) · 35 = 220 cm = 2,2 m. Sau 10 vòng đi được 2,2 · 10 = 22 m.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Một hộp sữa hình trụ có đường kính đáy 8 cm và chiều cao 10 cm. Diện tích nhãn giấy dán kín xung quanh hộp (không tính phần mép dán) bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["40π cm²", "60π cm²", "80π cm²", "160π cm²"],
+      "correctIndices": [2],
+      "explanation": "Bán kính đáy r = 8 / 2 = 4 cm. Diện tích xung quanh S_xq = 2πrh = 2π · 4 · 10 = 80π (cm²).",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Một chiếc mũ hình nón có đường kính đáy 20 cm và độ dài đường sinh l = 26 cm. Chiều cao của chiếc mũ bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["16 cm", "18 cm", "20 cm", "24 cm"],
+      "correctIndices": [3],
+      "explanation": "Bán kính đáy r = 10 cm. Chiều cao h = √(l² - r²) = √(26² - 10²) = √576 = 24 cm.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Một viên bi sắt hình cầu có bán kính 2 cm được nung chảy để đúc thành các viên bi nhỏ hình cầu có bán kính 1 cm (hao hụt không đáng kể). Số viên bi nhỏ đúc được là bao nhiêu?",
+      "questionType": "single",
+      "options": ["2", "4", "8", "16"],
+      "correctIndices": [2],
+      "explanation": "Tỉ số thể tích bằng lập phương tỉ số bán kính: V_lớn / V_nhỏ = (2 / 1)³ = 8 viên.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Khảo sát thời gian tự học mỗi ngày của 50 học sinh lớp 9, có 18 em học từ 2 giờ trở lên. Tần số tương đối của nhóm học sinh này là bao nhiêu?",
+      "questionType": "single",
+      "options": ["18%", "36%", "40%", "64%"],
+      "correctIndices": [1],
+      "explanation": "Tần số tương đối bằng (18 / 50) · 100% = 36%.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Lớp 9B có 40 học sinh. Thống kê điểm Toán giữa kì thấy nhóm điểm [8; 10] có tần số tương đối là 30%. Số học sinh đạt từ 8 điểm trở lên là bao nhiêu?",
+      "questionType": "single",
+      "options": ["12", "15", "18", "28"],
+      "correctIndices": [0],
+      "explanation": "Số học sinh bằng 40 · 30% = 12 (học sinh).",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Một túi đựng 20 tấm thẻ giống nhau đánh số từ 1 đến 20. Rút ngẫu nhiên 1 thẻ. Xác suất để rút được thẻ ghi số chia hết cho 4 là bao nhiêu?",
+      "questionType": "single",
+      "options": ["1/4", "1/5", "3/20", "3/10"],
+      "correctIndices": [0],
+      "explanation": "Các số chia hết cho 4 từ 1 đến 20 là {4, 8, 12, 16, 20} (5 số). Xác suất bằng 5/20 = 1/4.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Chọn TẤT CẢ các khẳng định ĐÚNG về hàm số y = ax² (a ≠ 0) và phương trình bậc hai ax² + bx + c = 0 (a ≠ 0):",
+      "questionType": "multi",
+      "options": [
+        "Đồ thị hàm số y = ax² luôn đi qua gốc tọa độ O(0; 0)",
+        "Đồ thị hàm số y = ax² nhận trục tung Oy làm trục đối xứng",
+        "Nếu a·c < 0 thì phương trình ax² + bx + c = 0 luôn có hai nghiệm trái dấu",
+        "Hàm số y = -2x² đạt giá trị nhỏ nhất bằng 0 tại x = 0"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "Ba khẳng định đầu đúng; riêng hàm số y = -2x² có a = -2 < 0 nên đạt giá trị LỚN NHẤT bằng 0 tại x = 0.",
+      "points": 2,
+      "durationSeconds": 75
+    }
+  ]
+}

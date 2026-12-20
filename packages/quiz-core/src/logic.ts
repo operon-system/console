@@ -263,6 +263,7 @@ export interface NormalizedQuizPack {
   published: boolean | null;
   question_count: number;
   questions: Required<UpsertQuizQuestionInput>[];
+  tags: string[];
   title: string;
 }
 
@@ -272,7 +273,9 @@ export interface QuizPackValidationOptions {
 }
 
 export const PACK_SLUG_RE = /^[a-z0-9][a-z0-9-]{1,63}$/;
+export const TAG_SLUG_RE = /^[a-z0-9][a-z0-9-]{0,31}$/;
 export const MAX_PACK_BYTES = 400_000;
+const MAX_PACK_TAGS = 10;
 const LANGUAGE_RE = /^[a-z]{2}(?:-[A-Za-z0-9]{2,8})?$/;
 const MAX_PACK_QUESTIONS = 500;
 const MAX_MEDIA_CONTENT_CHARS = 64 * 1024;
@@ -286,6 +289,7 @@ const VALID_PACK_KEYS = new Set([
   'language',
   'published',
   'questions',
+  'tags',
   'title',
 ]);
 const VALID_QUESTION_KEYS = new Set([
@@ -491,6 +495,35 @@ export function validatePackQuestions(raw: unknown): PackValidationResult {
   return { errors, questions };
 }
 
+function normalizePackTags(raw: unknown): string[] {
+  if (raw === undefined) return [];
+  if (!Array.isArray(raw)) {
+    throw new TypeError('tags must be an array of lowercase tag slugs.');
+  }
+  const seen = new Set<string>();
+  const tags: string[] = [];
+  for (const item of raw) {
+    if (typeof item !== 'string') {
+      throw new TypeError('tags must contain only strings.');
+    }
+    const slug = item.trim().toLowerCase();
+    if (!TAG_SLUG_RE.test(slug)) {
+      throw new Error(
+        `Invalid tag '${item}'. Tags must match ^[a-z0-9][a-z0-9-]{0,31}$.`,
+      );
+    }
+    if (seen.has(slug)) {
+      throw new Error(`Duplicate tag '${slug}' is not allowed.`);
+    }
+    seen.add(slug);
+    tags.push(slug);
+  }
+  if (tags.length > MAX_PACK_TAGS) {
+    throw new Error(`tags must contain at most ${MAX_PACK_TAGS} items.`);
+  }
+  return tags;
+}
+
 /** Validates and normalizes a complete quiz pack file or MCP payload. */
 export function validateQuizPack(
   raw: unknown,
@@ -542,6 +575,7 @@ export function validateQuizPack(
   if (obj.published !== undefined && typeof obj.published !== 'boolean') {
     throw new TypeError('published must be a boolean.');
   }
+  const tags = normalizePackTags(obj.tags);
 
   const { errors, questions } = validatePackQuestions(obj.questions);
   if (errors.length > 0) {
@@ -578,6 +612,7 @@ export function validateQuizPack(
     published: obj.published === undefined ? null : obj.published,
     question_count: normalizedQuestions.length,
     questions: normalizedQuestions,
+    tags,
     title: obj.title.trim(),
   };
 }

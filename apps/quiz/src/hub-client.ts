@@ -7,6 +7,7 @@ interface SupabaseCatalogRow {
   id: string;
   language: string;
   question_count: number;
+  tags?: null | string[];
   title: string;
   updated_at: string;
   version: number;
@@ -17,7 +18,7 @@ interface SupabasePackRow extends SupabaseCatalogRow {
 }
 
 const CATALOG_COLUMNS =
-  'id,title,description,category,difficulty,language,version,question_count,updated_at';
+  'id,title,description,category,difficulty,language,tags,version,question_count,updated_at';
 const MAX_PACK_BYTES = 400_000;
 
 function hubConfig(): null | { key: string; url: string } {
@@ -58,6 +59,7 @@ function toSummary(row: SupabaseCatalogRow): HubPackSummary {
     id: row.id,
     language: row.language,
     questionCount: row.question_count,
+    tags: Array.isArray(row.tags) ? row.tags : [],
     title: row.title,
     updatedAt: row.updated_at,
     version: row.version,
@@ -88,6 +90,7 @@ export async function fetchHubPack(id: string): Promise<HubPackInput> {
     id: row.id,
     language: row.language,
     questions: row.questions,
+    tags: Array.isArray(row.tags) ? row.tags : [],
     title: row.title,
     version: row.version,
   };

@@ -1,0 +1,214 @@
+{
+  "$schema": "./quiz-pack.schema.json",
+  "id": "toan-lop-9-thong-ke-va-xac-suat",
+  "title": "Toán lớp 9: Thống kê & Xác suất (GDPT 2018)",
+  "description": "Chuyên đề bảng tần số, tần số tương đối, biểu đồ tần số ghép nhóm, phép thử ngẫu nhiên và xác suất cổ điển.",
+  "category": "toan-lop-9",
+  "difficulty": "easy",
+  "language": "vi",
+  "published": true,
+  "tags": [
+    "toan-lop-9",
+    "gdpt-2018",
+    "ha-noi",
+    "on-thi-vao-10",
+    "thong-ke-xac-suat"
+  ],
+  "questions": [
+    {
+      "question": "Tổng các tần số tương đối của tất cả các giá trị trong một mẫu số liệu luôn bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["10%", "50%", "100%", "Tùy thuộc kích thước mẫu"],
+      "correctIndices": [2],
+      "explanation": "Tổng các tần số tương đối luôn bằng 1 (tức 100%).",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Khảo sát 40 học sinh về phương tiện đến trường, có 14 bạn đi xe buýt. Tần số tương đối của nhóm học sinh đi xe buýt bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["28%", "35%", "40%", "14%"],
+      "correctIndices": [1],
+      "explanation": "Tần số tương đối f = (14 / 40) · 100% = 35%.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Lớp 9A có 50 học sinh. Trong đợt kiểm tra, nhóm học sinh đạt điểm Giỏi chiếm 24%. Số học sinh đạt điểm Giỏi của lớp 9A là bao nhiêu?",
+      "questionType": "single",
+      "options": ["12", "14", "15", "24"],
+      "correctIndices": [0],
+      "explanation": "Số học sinh đạt điểm Giỏi là 50 · 24% = 12 (học sinh).",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Trong biểu đồ hình quạt tròn biểu diễn bảng tần số tương đối, nhóm đối tượng chiếm 25% tương ứng với hình quạt có góc ở tâm bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["45°", "90°", "100°", "120°"],
+      "correctIndices": [1],
+      "explanation": "Số đo góc ở tâm bằng 360° · 25% = 90°.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Một mẫu số liệu ghép nhóm có cỡ mẫu N = 80 và tần số tương đối của nhóm [10; 20) là 15%. Tần số của nhóm [10; 20) là bao nhiêu?",
+      "questionType": "single",
+      "options": ["8", "10", "12", "15"],
+      "correctIndices": [2],
+      "explanation": "Tần số m = N · f = 80 · 15% = 12.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Khi ghép số liệu thành các nhóm liên tiếp dạng [a; b), [b; c), giá trị bằng đúng b được xếp vào nhóm nào?",
+      "questionType": "single",
+      "options": [
+        "Nhóm [a; b)",
+        "Nhóm [b; c)",
+        "Cả hai nhóm",
+        "Bị loại khỏi mẫu"
+      ],
+      "correctIndices": [1],
+      "explanation": "Kí hiệu nửa khoảng [a; b) gồm các giá trị thỏa mãn a ≤ x < b, nên x = b thuộc nhóm [b; c).",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Phép thử ngẫu nhiên là phép thử có đặc điểm nào?",
+      "questionType": "single",
+      "options": [
+        "Không thể biết trước kết quả dù biết tập hợp các kết quả có thể xảy ra",
+        "Luôn cho ra một kết quả cố định duy nhất",
+        "Không thể liệt kê bất kỳ kết quả nào",
+        "Chỉ có tối đa hai kết quả"
+      ],
+      "correctIndices": [0],
+      "explanation": "Phép thử ngẫu nhiên là phép thử mà ta không đoán trước được kết quả cụ thể, nhưng biết tập hợp các kết quả có thể xảy ra.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Tung một đồng xu cân đối và đồng chất một lần. Số phần tử của không gian mẫu Ω bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["2", "1", "3", "4"],
+      "correctIndices": [0],
+      "explanation": "Không gian mẫu Ω = {N; S} gồm 2 phần tử.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Gieo đồng thời hai đồng xu cân đối và đồng chất. Xác suất để có ít nhất một đồng xu xuất hiện mặt ngửa (N) là bao nhiêu?",
+      "questionType": "single",
+      "options": ["1/4", "1/2", "2/3", "3/4"],
+      "correctIndices": [3],
+      "explanation": "Không gian mẫu Ω = {NN, NS, SN, SS} có 4 kết quả đồng khả năng. Có 3 kết quả có ít nhất một mặt ngửa là {NN, NS, SN}, nên P = 3/4.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Gieo một con xúc xắc cân đối và đồng chất 6 mặt một lần. Xác suất để mặt xuất hiện có số chấm là số nguyên tố bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["1/3", "1/2", "2/3", "5/6"],
+      "correctIndices": [1],
+      "explanation": "Từ 1 đến 6 có 3 số nguyên tố là 2, 3, 5. Xác suất bằng 3/6 = 1/2.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Gieo một con xúc xắc cân đối 6 mặt một lần. Xác suất để số chấm xuất hiện chia hết cho 3 là bao nhiêu?",
+      "questionType": "single",
+      "options": ["1/3", "1/6", "1/2", "2/3"],
+      "correctIndices": [0],
+      "explanation": "Các mặt chia hết cho 3 là {3; 6} (2 kết quả), nên xác suất là 2/6 = 1/3.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Gieo đồng thời hai con xúc xắc cân đối và đồng chất. Số phần tử của không gian mẫu Ω bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["12", "18", "36", "64"],
+      "correctIndices": [2],
+      "explanation": "Mỗi xúc xắc có 6 mặt nên có 6 · 6 = 36 cặp kết quả có thể xảy ra.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Gieo đồng thời hai con xúc xắc cân đối và đồng chất. Xác suất để tổng số chấm trên hai mặt bằng 7 là bao nhiêu?",
+      "questionType": "single",
+      "options": ["1/12", "1/6", "5/36", "7/36"],
+      "correctIndices": [1],
+      "explanation": "Có 6 cặp có tổng bằng 7 là (1;6), (2;5), (3;4), (4;3), (5;2), (6;1) trên tổng số 36 cặp, nên P = 6/36 = 1/6.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Gieo đồng thời hai con xúc xắc cân đối và đồng chất. Xác suất để hai con xúc xắc xuất hiện cùng một số chấm là bao nhiêu?",
+      "questionType": "single",
+      "options": ["1/36", "1/6", "1/12", "1/3"],
+      "correctIndices": [1],
+      "explanation": "Có 6 kết quả thuận lợi là (1;1), (2;2), (3;3), (4;4), (5;5), (6;6), nên P = 6/36 = 1/6.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Một hộp kín đựng 4 viên bi đỏ, 3 viên bi xanh và 5 viên bi vàng có cùng kích thước. Lấy ngẫu nhiên 1 viên bi. Xác suất lấy được viên bi màu xanh là bao nhiêu?",
+      "questionType": "single",
+      "options": ["1/4", "1/3", "3/10", "5/12"],
+      "correctIndices": [0],
+      "explanation": "Tổng số bi là 4 + 3 + 5 = 12 viên. Xác suất lấy được bi xanh là 3/12 = 1/4.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Một hộp có 15 tấm thẻ giống nhau được đánh số từ 1 đến 15. Rút ngẫu nhiên 1 tấm thẻ. Xác suất rút được thẻ ghi số lẻ bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["1/2", "7/15", "8/15", "9/15"],
+      "correctIndices": [2],
+      "explanation": "Từ 1 đến 15 có 8 số lẻ (1, 3, 5, 7, 9, 11, 13, 15), nên P = 8/15.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Viết ngẫu nhiên một số tự nhiên có hai chữ số. Không gian mẫu Ω có bao nhiêu phần tử?",
+      "questionType": "single",
+      "options": ["89", "99", "100", "90"],
+      "correctIndices": [3],
+      "explanation": "Các số tự nhiên có hai chữ số là từ 10 đến 99, gồm 99 - 10 + 1 = 90 số.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Chọn ngẫu nhiên một số tự nhiên có hai chữ số. Xác suất để chọn được một số tròn chục là bao nhiêu?",
+      "questionType": "single",
+      "options": ["1/10", "1/9", "9/100", "1/5"],
+      "correctIndices": [0],
+      "explanation": "Có 9 số tròn chục có hai chữ số (10, 20, ..., 90) trên tổng số 90 số, nên P = 9/90 = 1/10.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Chọn ngẫu nhiên một chữ cái trong từ HANOI. Xác suất để chọn được một chữ cái là nguyên âm bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["2/5", "1/2", "3/5", "4/5"],
+      "correctIndices": [2],
+      "explanation": "Từ HANOI có 5 chữ cái, trong đó có 3 nguyên âm là A, O, I. Vậy xác suất là 3/5.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Chọn TẤT CẢ các khẳng định ĐÚNG về xác suất P(A) của biến cố A:",
+      "questionType": "multi",
+      "options": [
+        "0 ≤ P(A) ≤ 1",
+        "Biến cố chắc chắn có xác suất bằng 1",
+        "Biến cố không thể có xác suất bằng 0",
+        "Khi các kết quả đồng khả năng, P(A) = n(Ω) / n(A)"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "Xác suất luôn thỏa 0 ≤ P(A) ≤ 1; biến cố chắc chắn có P = 1, biến cố không thể có P = 0. Công thức đúng là P(A) = n(A) / n(Ω).",
+      "points": 2,
+      "durationSeconds": 60
+    }
+  ]
+}

@@ -160,4 +160,29 @@ describe('validatePackQuestions', () => {
       ),
     ).toThrow(/exceeds 10 bytes/);
   });
+
+  it('validates and normalizes pack tags', () => {
+    const base = {
+      id: 'math-g9',
+      questions: [{ correctIndices: [0], options: ['1', '2'], question: 'Q' }],
+      title: 'T',
+    };
+    expect(validateQuizPack(base).tags).toEqual([]);
+    expect(
+      validateQuizPack({ ...base, tags: [' toan-lop-9 ', 'Ha-Noi'] }).tags,
+    ).toEqual(['toan-lop-9', 'ha-noi']);
+
+    expect(() => validateQuizPack({ ...base, tags: ['bad tag!'] })).toThrow(
+      /Invalid tag/,
+    );
+    expect(() =>
+      validateQuizPack({ ...base, tags: ['ha-noi', 'Ha-Noi'] }),
+    ).toThrow(/Duplicate tag/);
+    expect(() =>
+      validateQuizPack({
+        ...base,
+        tags: Array.from({ length: 11 }, (_, i) => `tag-${i}`),
+      }),
+    ).toThrow(/at most 10/);
+  });
 });

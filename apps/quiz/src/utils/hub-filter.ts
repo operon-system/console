@@ -1,0 +1,92 @@
+import type { HubPackSummary } from '../quiz-repo';
+
+export const KNOWN_TAG_I18N_KEYS: Record<string, string> = {
+  'bat-phuong-trinh': 'quiz.hubTagBatPhuongTrinh',
+  'can-thuc': 'quiz.hubTagCanThuc',
+  'dai-so': 'quiz.hubTagDaiSo',
+  'duong-tron': 'quiz.hubTagDuongTron',
+  'gdpt-2018': 'quiz.hubTagGdpt2018',
+  'ha-noi': 'quiz.hubTagHaNoi',
+  'ham-so': 'quiz.hubTagHamSo',
+  'he-phuong-trinh': 'quiz.hubTagHePhuongTrinh',
+  'hinh-hoc': 'quiz.hubTagHinhHoc',
+  'hinh-khoi': 'quiz.hubTagHinhKhoi',
+  java: 'quiz.hubTagJava',
+  'on-thi-vao-10': 'quiz.hubTagOnThiVao10',
+  'thong-ke-xac-suat': 'quiz.hubTagThongKeXacSuat',
+  'toan-lop-1': 'quiz.hubTagToanLop1',
+  'toan-lop-9': 'quiz.hubTagToanLop9',
+  'tong-hop': 'quiz.hubTagTongHop',
+  viet: 'quiz.hubTagViet',
+};
+
+export interface HubTagStat {
+  count: number;
+  tag: string;
+}
+
+export interface FilterHubPacksOptions {
+  difficulty?: string;
+  search?: string;
+  selectedTags?: readonly string[];
+  tagLabel?: (tag: string) => string;
+}
+
+/** Normalizes text for Vietnamese diacritic-insensitive and punctuation-tolerant matching. */
+export function normalizeSearchText(value: string): string {
+  return value
+    .normalize('NFD')
+    .replaceAll(/\p{Diacritic}/gu, '')
+    .replaceAll(/[\u0110\u0111]/g, 'd')
+    .trim()
+    .toLowerCase();
+}
+
+export function collectHubTags(packs: readonly HubPackSummary[]): HubTagStat[] {
+  const counts = new Map<string, number>();
+  for (const pack of packs) {
+    for (const tag of pack.tags) {
+      counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    }
+  }
+  return [...counts.entries()]
+    .map(([tag, count]) => ({ count, tag }))
+    .toSorted((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
+}
+
+export function filterHubPacks(
+  packs: readonly HubPackSummary[],
+  options: FilterHubPacksOptions,
+): HubPackSummary[] {
+  const difficulty = options.difficulty?.trim().toLowerCase() ?? '';
+  const selectedTags = (options.selectedTags ?? []).map((t) =>
+    t.trim().toLowerCase(),
+  );
+  const tokens = normalizeSearchText(options.search ?? '')
+    .split(/\s+/)
+    .filter(Boolean);
+
+  return packs.filter((pack) => {
+    if (difficulty && difficulty !== 'all' && pack.difficulty !== difficulty) {
+      return false;
+    }
+    if (selectedTags.length > 0) {
+      const packTags = new Set(pack.tags.map((t) => t.toLowerCase()));
+      if (!selectedTags.every((tag) => packTags.has(tag))) {
+        return false;
+      }
+    }
+    if (tokens.length > 0) {
+      const tagLabels = pack.tags.map((tag) =>
+        options.tagLabel ? `${tag} ${options.tagLabel(tag)}` : tag,
+      );
+      const haystack = normalizeSearchText(
+        [pack.title, pack.description, pack.category, ...tagLabels].join(' '),
+      );
+      if (!tokens.every((token) => haystack.includes(token))) {
+        return false;
+      }
+    }
+    return true;
+  });
+}

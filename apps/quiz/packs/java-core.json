@@ -6,6 +6,7 @@
   "difficulty": "medium",
   "language": "en",
   "published": true,
+  "tags": ["java"],
   "questions": [
     {
       "question": "What does == compare when used on two String variables?",

@@ -131,6 +131,7 @@ describe('quiz repository (Dexie / IndexedDB)', () => {
       difficulty: 'medium',
       id: 'rust-pack',
       language: 'en',
+      tags: ['rust', 'async'],
       title: 'Rust Pack',
     };
     const first = await installPack(

@@ -11,6 +11,7 @@ export interface QuizRow {
   difficulty: string;
   id: string;
   source: string;
+  tags?: string[];
   title: string;
   updatedAt: string;
 }
@@ -56,6 +57,9 @@ export class QuizDatabase extends Dexie {
     });
     this.version(2).stores({
       packs: 'id, quizId',
+    });
+    this.version(3).stores({
+      quizzes: 'id, category, updatedAt',
     });
   }
 }

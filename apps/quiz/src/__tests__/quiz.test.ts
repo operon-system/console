@@ -7,8 +7,11 @@ import { createPinia, setActivePinia } from 'pinia';
 import { describe, expect, it, vi } from 'vitest';
 
 import { buildDraftQuestions } from '../draft-question';
+import * as hubClient from '../hub-client';
 import { quizManifest } from '../manifest';
 import { useQuizStore } from '../stores/quiz';
+import { collectHubTags, filterHubPacks } from '../utils/hub-filter';
+import QuizHubView from '../views/hub.vue';
 import QuizIndexView from '../views/index.vue';
 import QuizPlayView from '../views/play.vue';
 
@@ -172,5 +175,108 @@ describe('@operon/quiz micro-app', () => {
     expect(
       isAnswerCorrect({ correctIndices: [1], questionType: 'survey' }, [0]),
     ).toBe(true);
+  });
+
+  it('filters hub packs by Vietnamese accent-insensitive search, tags, and difficulty', () => {
+    const packs = [
+      {
+        category: 'toan-lop-9',
+        description: 'Rút gọn biểu thức chứa căn bậc hai',
+        difficulty: 'medium',
+        id: 'toan-lop-9-can-thuc-va-rut-gon',
+        language: 'vi',
+        questionCount: 25,
+        tags: ['toan-lop-9', 'ha-noi', 'can-thuc'],
+        title: 'Toán lớp 9: Căn thức & Rút gọn',
+        updatedAt: '2026-12-20',
+        version: 1,
+      },
+      {
+        category: 'toan-lop-9',
+        description: 'Đường tròn và hình khối tròn xoay',
+        difficulty: 'hard',
+        id: 'toan-lop-9-hinh-hoc-duong-tron-va-khoi',
+        language: 'vi',
+        questionCount: 25,
+        tags: ['toan-lop-9', 'ha-noi', 'duong-tron'],
+        title: 'Toán lớp 9: Đường tròn',
+        updatedAt: '2026-12-20',
+        version: 1,
+      },
+    ];
+
+    expect(collectHubTags(packs)).toEqual([
+      { count: 2, tag: 'ha-noi' },
+      { count: 2, tag: 'toan-lop-9' },
+      { count: 1, tag: 'can-thuc' },
+      { count: 1, tag: 'duong-tron' },
+    ]);
+
+    expect(
+      filterHubPacks(packs, { search: 'duong tron' }).map((p) => p.id),
+    ).toEqual(['toan-lop-9-hinh-hoc-duong-tron-va-khoi']);
+
+    expect(
+      filterHubPacks(packs, {
+        difficulty: 'medium',
+        selectedTags: ['ha-noi', 'can-thuc'],
+      }).map((p) => p.id),
+    ).toEqual(['toan-lop-9-can-thuc-va-rut-gon']);
+  });
+
+  it('renders QuizHubView with tag chips and filters interactively', async () => {
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    const store = useQuizStore(pinia);
+    vi.spyOn(store, 'loadInstalledPacks').mockResolvedValue([]);
+    vi.spyOn(hubClient, 'isHubConfigured').mockReturnValue(true);
+    vi.spyOn(hubClient, 'fetchHubCatalog').mockResolvedValue([
+      {
+        category: 'toan-lop-9',
+        description: 'Ôn thi vào 10 Hà Nội',
+        difficulty: 'medium',
+        id: 'toan-lop-9-can-thuc-va-rut-gon',
+        language: 'vi',
+        questionCount: 25,
+        tags: ['toan-lop-9', 'ha-noi', 'can-thuc'],
+        title: 'Toán 9: Căn thức',
+        updatedAt: '2026-12-20',
+        version: 1,
+      },
+      {
+        category: 'java',
+        description: 'Core Java basics',
+        difficulty: 'easy',
+        id: 'java-core',
+        language: 'en',
+        questionCount: 29,
+        tags: ['java'],
+        title: 'Java Core',
+        updatedAt: '2026-12-20',
+        version: 1,
+      },
+    ]);
+
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { component: QuizIndexView, name: 'QuizIndex', path: '/' },
+        { component: QuizHubView, name: 'QuizHub', path: '/hub' },
+      ],
+    });
+    await router.push('/hub');
+    await router.isReady();
+
+    const wrapper = mount(QuizHubView, {
+      global: { plugins: [pinia, router] },
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(wrapper.text()).toContain('Toán 9: Căn thức');
+    expect(wrapper.text()).toContain('Java Core');
+
+    await wrapper.find('input').setValue('can thuc');
+    expect(wrapper.text()).toContain('Toán 9: Căn thức');
+    expect(wrapper.text()).not.toContain('Java Core');
   });
 });

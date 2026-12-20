@@ -36,6 +36,7 @@ import QuizCreateSheet from '../components/QuizCreateSheet.vue';
 import QuizImportDialog from '../components/QuizImportDialog.vue';
 import { $t } from '../locales';
 import { useQuizStore } from '../stores/quiz';
+import { normalizeSearchText } from '../utils/hub-filter';
 import { defaultQuizCount, QUICK_SESSION_COUNTS } from '../utils/session';
 
 defineOptions({ name: 'QuizIndexView' });
@@ -63,14 +64,16 @@ function setSelectedCount(quizId: string, count: number) {
 }
 
 const filteredQuizzes = computed(() => {
-  const q = search.value.trim().toLowerCase();
-  if (!q) return store.quizzes;
-  return store.quizzes.filter(
-    (item) =>
-      item.title.toLowerCase().includes(q) ||
-      item.category.toLowerCase().includes(q) ||
-      item.description.toLowerCase().includes(q),
-  );
+  const tokens = normalizeSearchText(search.value).split(/\s+/).filter(Boolean);
+  if (tokens.length === 0) return store.quizzes;
+  return store.quizzes.filter((item) => {
+    const haystack = normalizeSearchText(
+      [item.title, item.category, item.description, ...(item.tags ?? [])].join(
+        ' ',
+      ),
+    );
+    return tokens.every((token) => haystack.includes(token));
+  });
 });
 
 function notify(severity: 'error' | 'info' | 'success', title: string) {

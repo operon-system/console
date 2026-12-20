@@ -1,0 +1,271 @@
+{
+  "$schema": "./quiz-pack.schema.json",
+  "id": "toan-lop-9-he-phuong-trinh-va-bpt",
+  "title": "Toán lớp 9: Hệ phương trình & Bất phương trình",
+  "description": "Chuyên đề phương trình, hệ phương trình bậc nhất hai ẩn, bất phương trình bậc nhất một ẩn và giải toán thực tế.",
+  "category": "toan-lop-9",
+  "difficulty": "medium",
+  "language": "vi",
+  "published": true,
+  "tags": [
+    "toan-lop-9",
+    "gdpt-2018",
+    "ha-noi",
+    "on-thi-vao-10",
+    "dai-so",
+    "he-phuong-trinh",
+    "bat-phuong-trinh"
+  ],
+  "questions": [
+    {
+      "question": "Phương trình nào sau đây là phương trình bậc nhất hai ẩn?",
+      "questionType": "single",
+      "options": ["2x - 3y = 1", "x² + y = 1", "0x + 0y = 5", "xy = 2"],
+      "correctIndices": [0],
+      "explanation": "Phương trình bậc nhất hai ẩn có dạng ax + by = c với a ≠ 0 hoặc b ≠ 0; chỉ có 2x - 3y = 1 thỏa mãn.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Cặp số nào sau đây là một nghiệm của phương trình 3x - 2y = 7?",
+      "questionType": "single",
+      "options": ["(1; 2)", "(3; 1)", "(2; 1)", "(0; 3)"],
+      "correctIndices": [1],
+      "explanation": "Thay x = 3, y = 1 vào vế trái: 3·3 - 2·1 = 7 (bằng vế phải).",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Nghiệm (x; y) của hệ phương trình { 2x + y = 5 ; x - y = 1 } là cặp số nào?",
+      "questionType": "single",
+      "options": ["(2; 1)", "(1; 2)", "(3; -1)", "(2; -1)"],
+      "correctIndices": [0],
+      "explanation": "Cộng hai phương trình theo vế: 3x = 6 ⇒ x = 2. Thay vào x - y = 1 được y = 1.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Nghiệm (x; y) của hệ phương trình { 3x + 2y = 8 ; x + 2y = 4 } là cặp số nào?",
+      "questionType": "single",
+      "options": ["(1; 2)", "(2; 2)", "(2; 1)", "(4; 0)"],
+      "correctIndices": [2],
+      "explanation": "Trừ phương trình thứ nhất cho phương trình thứ hai theo vế: 2x = 4 ⇒ x = 2, suy ra 2y = 4 - 2 = 2 ⇒ y = 1.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Hệ phương trình { 2x - y = 3 ; 4x - 2y = 5 } có bao nhiêu nghiệm?",
+      "questionType": "single",
+      "options": ["1 nghiệm duy nhất", "2 nghiệm", "Vô nghiệm", "Vô số nghiệm"],
+      "correctIndices": [2],
+      "explanation": "Nhân phương trình đầu với 2 được 4x - 2y = 6, mâu thuẫn với 4x - 2y = 5 nên hệ vô nghiệm.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Hệ phương trình { x + 2y = 3 ; 2x + 4y = 6 } có tính chất nghiệm nào?",
+      "questionType": "single",
+      "options": [
+        "Vô nghiệm",
+        "Có nghiệm duy nhất (1; 1)",
+        "Có đúng 2 nghiệm",
+        "Có vô số nghiệm"
+      ],
+      "correctIndices": [3],
+      "explanation": "Hai phương trình tương đương nhau nên hệ có vô số nghiệm.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Giá trị của m để hệ { mx + y = 3 ; 2x + y = 5 } có nghiệm duy nhất là gì?",
+      "questionType": "single",
+      "options": ["m = 2", "m ≠ 2", "m ≠ -2", "m ≠ 0"],
+      "correctIndices": [1],
+      "explanation": "Hệ có nghiệm duy nhất khi hai đường thẳng cắt nhau, tức m/2 ≠ 1/1 ⇔ m ≠ 2.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Đường thẳng y = ax + b đi qua hai điểm A(1; 3) và B(2; 5). Giá trị của (a; b) là cặp số nào?",
+      "questionType": "single",
+      "options": [
+        "a = 2; b = 1",
+        "a = 1; b = 2",
+        "a = 2; b = -1",
+        "a = 3; b = 0"
+      ],
+      "correctIndices": [0],
+      "explanation": "Thay tọa độ A, B được hệ { a + b = 3 ; 2a + b = 5 }. Trừ theo vế được a = 2, b = 1.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Tập nghiệm của phương trình (2x - 4)(x + 3) = 0 là gì?",
+      "questionType": "single",
+      "options": ["{2; 3}", "{-3; 2}", "{-2; 3}", "{-3; -2}"],
+      "correctIndices": [1],
+      "explanation": "Phương trình tích cho 2x - 4 = 0 (x = 2) hoặc x + 3 = 0 (x = -3).",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Số nghiệm của phương trình x/(x - 2) + 2/(x + 2) = (x² + 4)/(x² - 4) là bao nhiêu?",
+      "questionType": "single",
+      "options": ["2", "1", "Vô số", "0"],
+      "correctIndices": [3],
+      "explanation": "ĐKXĐ: x ≠ ±2. Quy đồng được x(x + 2) + 2(x - 2) = x² + 4 ⇔ 4x = 8 ⇔ x = 2 (loại vì vi phạm ĐKXĐ). Vậy phương trình vô nghiệm.",
+      "points": 2,
+      "durationSeconds": 75
+    },
+    {
+      "question": "Cho a < b. Khẳng định nào sau đây SAI?",
+      "questionType": "single",
+      "options": ["a + 3 < b + 3", "2a < 2b", "-3a < -3b", "a - 5 < b - 5"],
+      "correctIndices": [2],
+      "explanation": "Khi nhân hai vế của bất đẳng thức với số âm (-3), phải đổi chiều: -3a > -3b.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Tập nghiệm của bất phương trình 3x - 9 ≥ 0 là gì?",
+      "questionType": "single",
+      "options": ["x > 3", "x ≥ 3", "x ≤ 3", "x ≥ -3"],
+      "correctIndices": [1],
+      "explanation": "3x - 9 ≥ 0 ⇔ 3x ≥ 9 ⇔ x ≥ 3.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Nghiệm của bất phương trình -2x + 6 > 0 là gì?",
+      "questionType": "single",
+      "options": ["x < 3", "x > 3", "x ≤ 3", "x < -3"],
+      "correctIndices": [0],
+      "explanation": "-2x > -6, chia cả hai vế cho -2 (đổi chiều) được x < 3.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Nghiệm nguyên lớn nhất của bất phương trình 5 - 2x > -3 là số nào?",
+      "questionType": "single",
+      "options": ["4", "2", "3", "5"],
+      "correctIndices": [2],
+      "explanation": "5 - 2x > -3 ⇔ -2x > -8 ⇔ x < 4. Số nguyên lớn nhất nhỏ hơn 4 là 3.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Bất phương trình (x - 1)/2 ≤ (2x + 1)/3 có nghiệm là gì?",
+      "questionType": "single",
+      "options": ["x ≤ -5", "x ≥ 5", "x ≤ 5", "x ≥ -5"],
+      "correctIndices": [3],
+      "explanation": "Nhân cả hai vế với 6: 3(x - 1) ≤ 2(2x + 1) ⇔ 3x - 3 ≤ 4x + 2 ⇔ -x ≤ 5 ⇔ x ≥ -5.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Một xe máy đi từ A đến B với vận tốc 40 km/h, lúc về từ B về A đi với vận tốc 50 km/h nên thời gian về ít hơn thời gian đi là 30 phút. Quãng đường AB dài bao nhiêu km?",
+      "questionType": "single",
+      "options": ["80 km", "90 km", "100 km", "120 km"],
+      "correctIndices": [2],
+      "explanation": "Gọi AB là s (km, s > 0). Đổi 30 phút = 1/2 giờ. Ta có s/40 - s/50 = 1/2 ⇔ s/200 = 1/2 ⇔ s = 100 (km).",
+      "points": 2,
+      "durationSeconds": 90
+    },
+    {
+      "question": "Một số tự nhiên có hai chữ số có tổng hai chữ số bằng 9. Nếu đổi chỗ hai chữ số cho nhau thì được số mới lớn hơn số ban đầu 27 đơn vị. Số ban đầu là số nào?",
+      "questionType": "single",
+      "options": ["27", "36", "45", "63"],
+      "correctIndices": [1],
+      "explanation": "Gọi số ban đầu là 10a + b. Ta có a + b = 9 và (10b + a) - (10a + b) = 27 ⇒ b - a = 3. Suy ra a = 3, b = 6, số cần tìm là 36.",
+      "points": 2,
+      "durationSeconds": 90
+    },
+    {
+      "question": "Hai vòi nước cùng chảy vào bể cạn sau 6 giờ thì đầy bể. Nếu mở vòi 1 chảy trong 2 giờ rồi khóa lại và mở vòi 2 chảy trong 3 giờ thì được 2/5 bể. Hỏi vòi 1 chảy một mình sau bao lâu thì đầy bể?",
+      "questionType": "single",
+      "options": ["10 giờ", "12 giờ", "15 giờ", "18 giờ"],
+      "correctIndices": [0],
+      "explanation": "Gọi thời gian vòi 1, vòi 2 chảy riêng đầy bể là x, y (giờ). Ta có 1/x + 1/y = 1/6 và 2/x + 3/y = 2/5. Suy ra 1/x = 3(1/6) - 2/5 = 1/2 - 2/5 = 1/10 ⇒ x = 10 (giờ).",
+      "points": 3,
+      "durationSeconds": 120
+    },
+    {
+      "question": "Tổng giá niêm yết của một chiếc ba lô và một đôi giày là 800.000 đồng. Khi khuyến mãi, ba lô giảm 10% và giày giảm 20% nên khách chỉ phải trả 670.000 đồng. Giá niêm yết của đôi giày là bao nhiêu?",
+      "questionType": "single",
+      "options": [
+        "300.000 đồng",
+        "400.000 đồng",
+        "500.000 đồng",
+        "600.000 đồng"
+      ],
+      "correctIndices": [2],
+      "explanation": "Gọi giá ba lô và giày lần lượt là x, y (nghìn đồng). Ta có x + y = 800 và 0,9x + 0,8y = 670 ⇒ 0,1y = 50 ⇒ y = 500 (nghìn đồng).",
+      "points": 2,
+      "durationSeconds": 90
+    },
+    {
+      "question": "Bạn An có 150.000 đồng để mua 1 quyển vở giá 18.000 đồng và một số chiếc bút giá 6.000 đồng/chiếc. Bạn An mua được tối đa bao nhiêu chiếc bút?",
+      "questionType": "single",
+      "options": ["21", "22", "23", "25"],
+      "correctIndices": [1],
+      "explanation": "Gọi số bút là x (x ∈ ℕ). Ta có 18.000 + 6.000x ≤ 150.000 ⇔ 6x ≤ 132 ⇔ x ≤ 22. Vậy mua được tối đa 22 chiếc.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Cân bằng phương trình hóa học x Al + y O₂ → 2 Al₂O₃ bằng cách giải hệ phương trình, ta được cặp hệ số (x; y) nào?",
+      "questionType": "single",
+      "options": [
+        "x = 2; y = 3",
+        "x = 4; y = 2",
+        "x = 4; y = 3",
+        "x = 3; y = 2"
+      ],
+      "correctIndices": [2],
+      "explanation": "Bảo toàn số nguyên tử Al: x = 2·2 = 4. Bảo toàn số nguyên tử O: 2y = 2·3 ⇒ y = 3.",
+      "points": 1,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Cho hệ phương trình { x + y = 5 ; 2x - y = 4 } có nghiệm (x₀; y₀). Giá trị của x₀² + y₀² bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["10", "13", "17", "25"],
+      "correctIndices": [1],
+      "explanation": "Cộng hai phương trình: 3x = 9 ⇒ x₀ = 3, suy ra y₀ = 2. Vậy x₀² + y₀² = 3² + 2² = 13.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Một ca nô đi xuôi dòng 36 km và ngược dòng 24 km hết tổng cộng 4 giờ. Biết vận tốc dòng nước là 3 km/h và vận tốc thực của ca nô là v (km/h, v > 3). Phương trình nào mô tả đúng bài toán?",
+      "questionType": "single",
+      "options": [
+        "36/(v + 3) + 24/(v - 3) = 4",
+        "36/(v - 3) + 24/(v + 3) = 4",
+        "36/(v + 3) - 24/(v - 3) = 4",
+        "36/v + 24/v = 4"
+      ],
+      "correctIndices": [0],
+      "explanation": "Vận tốc xuôi dòng là v + 3, ngược dòng là v - 3. Tổng thời gian là 36/(v + 3) + 24/(v - 3) = 4.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Hệ phương trình { x + 2y = 5 ; 3x - y = 1 } có nghiệm (x; y). Tổng x + y bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["1", "2", "3", "4"],
+      "correctIndices": [2],
+      "explanation": "Từ phương trình hai: y = 3x - 1. Thay vào phương trình đầu: x + 2(3x - 1) = 5 ⇔ 7x = 7 ⇒ x = 1, y = 2. Tổng x + y = 3.",
+      "points": 1,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Chọn TẤT CẢ các giá trị là nghiệm của bất phương trình 3x - 2 < 2x + 3:",
+      "questionType": "multi",
+      "options": ["x = 0", "x = 4", "x = 5", "x = 7"],
+      "correctIndices": [0, 1],
+      "explanation": "3x - 2 < 2x + 3 ⇔ x < 5. Trong các đáp án trên chỉ có 0 < 5 và 4 < 5 thỏa mãn.",
+      "points": 2,
+      "durationSeconds": 45
+    }
+  ]
+}

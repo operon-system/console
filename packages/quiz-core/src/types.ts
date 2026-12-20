@@ -29,6 +29,7 @@ export interface QuizSummaryRecord {
   mistakesCount: number;
   questionCount: number;
   source: string;
+  tags?: string[];
   title: string;
   updatedAt: string;
   workspaceId?: string;
@@ -42,6 +43,7 @@ export interface QuizDetailRecord {
   id: string;
   questions: QuizQuestionRecord[];
   source: string;
+  tags?: string[];
   title: string;
   updatedAt: string;
   workspaceId?: string;
@@ -66,6 +68,7 @@ export interface CreateQuizRequest {
   id?: string;
   questions: UpsertQuizQuestionInput[];
   source?: string;
+  tags?: string[];
   title: string;
 }
 
@@ -75,6 +78,7 @@ export interface ImportQuizRequest {
   description?: string;
   difficulty?: string;
   format: 'csv' | 'json';
+  tags?: string[];
   title: string;
 }
 

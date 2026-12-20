@@ -1,0 +1,286 @@
+{
+  "$schema": "./quiz-pack.schema.json",
+  "id": "toan-lop-9-ham-so-bac-hai-va-viet",
+  "title": "Toán lớp 9: Hàm số y = ax² & Định lí Vi-ét",
+  "description": "Chuyên đề hàm số bậc hai y = ax² (a ≠ 0), tương giao parabol - đường thẳng, phương trình bậc hai và ứng dụng Định lí Vi-ét.",
+  "category": "toan-lop-9",
+  "difficulty": "medium",
+  "language": "vi",
+  "published": true,
+  "tags": [
+    "toan-lop-9",
+    "gdpt-2018",
+    "ha-noi",
+    "on-thi-vao-10",
+    "dai-so",
+    "ham-so",
+    "viet"
+  ],
+  "questions": [
+    {
+      "question": "Điểm nào sau đây thuộc đồ thị hàm số y = -2x²?",
+      "questionType": "single",
+      "options": ["A(-1; -2)", "B(1; 2)", "C(2; -4)", "D(-2; 8)"],
+      "correctIndices": [0],
+      "explanation": "Thay x = -1 vào y = -2x² được y = -2·(-1)² = -2, nên A(-1; -2) thuộc đồ thị.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Đồ thị hàm số y = (m - 1)x² đi qua điểm M(2; 12) khi m bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["m = 2", "m = 3", "m = 4", "m = 5"],
+      "correctIndices": [2],
+      "explanation": "Thay x = 2, y = 12 vào hàm số: 12 = (m - 1)·2² ⇔ 4(m - 1) = 12 ⇔ m - 1 = 3 ⇔ m = 4.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Hàm số y = 3x² đồng biến trên khoảng nào?",
+      "questionType": "single",
+      "options": ["x < 0", "x > 0", "Với mọi x ∈ ℝ", "x > 3"],
+      "correctIndices": [1],
+      "explanation": "Với a = 3 > 0, hàm số y = ax² đồng biến khi x > 0 và nghịch biến khi x < 0.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Cho hàm số y = -5x². Khẳng định nào sau đây ĐÚNG?",
+      "questionType": "single",
+      "options": [
+        "Giá trị lớn nhất của hàm số là 0 tại x = 0",
+        "Giá trị nhỏ nhất của hàm số là 0 tại x = 0",
+        "Hàm số đồng biến khi x > 0",
+        "Đồ thị nằm phía trên trục hoành"
+      ],
+      "correctIndices": [0],
+      "explanation": "Vì -5x² ≤ 0 với mọi x ∈ ℝ nên hàm số đạt giá trị lớn nhất bằng 0 tại x = 0.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Chọn TẤT CẢ các hoành độ giao điểm của parabol (P): y = x² và đường thẳng (d): y = 2x + 3:",
+      "questionType": "multi",
+      "options": ["x = -3", "x = -1", "x = 1", "x = 3"],
+      "correctIndices": [1, 3],
+      "explanation": "Phương trình hoành độ giao điểm: x² = 2x + 3 ⇔ x² - 2x - 3 = 0 ⇔ (x - 3)(x + 1) = 0, suy ra x = -1 và x = 3.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Parabol (P): y = x² và đường thẳng (d): y = 4x - 4 có bao nhiêu điểm chung?",
+      "questionType": "single",
+      "options": ["0", "1", "2", "3"],
+      "correctIndices": [1],
+      "explanation": "Phương trình hoành độ giao điểm: x² - 4x + 4 = 0 ⇔ (x - 2)² = 0 có nghiệm kép x = 2, nên (d) tiếp xúc (P) tại 1 điểm chung.",
+      "points": 1,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Đường thẳng (d): y = x + m tiếp xúc với parabol (P): y = x² khi m bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["m = 1/4", "m = -1/2", "m = -1/4", "m = 1"],
+      "correctIndices": [2],
+      "explanation": "Xét x² - x - m = 0. Để (d) tiếp xúc (P) thì Δ = (-1)² - 4·1·(-m) = 1 + 4m = 0 ⇔ m = -1/4.",
+      "points": 2,
+      "durationSeconds": 75
+    },
+    {
+      "question": "Biệt thức Δ của phương trình bậc hai 2x² - 5x + 2 = 0 bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["41", "9", "17", "25"],
+      "correctIndices": [1],
+      "explanation": "Δ = b² - 4ac = (-5)² - 4·2·2 = 25 - 16 = 9.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Tập nghiệm của phương trình x² - 7x + 10 = 0 là gì?",
+      "questionType": "single",
+      "options": ["{2; 5}", "{-2; -5}", "{-2; 5}", "{1; 10}"],
+      "correctIndices": [0],
+      "explanation": "x² - 7x + 10 = (x - 2)(x - 5) = 0, nên tập nghiệm là {2; 5}.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Cho phương trình 2x² + 6x - 5 = 0 có hai nghiệm x₁, x₂. Tổng S = x₁ + x₂ và tích P = x₁·x₂ lần lượt là bao nhiêu?",
+      "questionType": "single",
+      "options": [
+        "S = 3; P = -5/2",
+        "S = -6; P = -5",
+        "S = -3; P = 5/2",
+        "S = -3; P = -5/2"
+      ],
+      "correctIndices": [3],
+      "explanation": "Theo định lí Vi-ét: S = -b/a = -6/2 = -3 và P = c/a = -5/2.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Cho phương trình x² - 5x + 3 = 0 có hai nghiệm phân biệt x₁, x₂. Chọn TẤT CẢ các khẳng định ĐÚNG:",
+      "questionType": "multi",
+      "options": [
+        "x₁ + x₂ = 5",
+        "x₁·x₂ = -3",
+        "x₁² + x₂² = 19",
+        "1/x₁ + 1/x₂ = 3/5"
+      ],
+      "correctIndices": [0, 2],
+      "explanation": "Theo Vi-ét: x₁ + x₂ = 5 và x₁·x₂ = 3. Suy ra x₁² + x₂² = 5² - 2·3 = 19, còn 1/x₁ + 1/x₂ = 5/3.",
+      "points": 2,
+      "durationSeconds": 75
+    },
+    {
+      "question": "Nếu phương trình bậc hai ax² + bx + c = 0 (a ≠ 0) có a + b + c = 0 thì hai nghiệm của phương trình là gì?",
+      "questionType": "single",
+      "options": [
+        "x₁ = -1; x₂ = -c/a",
+        "x₁ = 1; x₂ = c/a",
+        "x₁ = 1; x₂ = -c/a",
+        "x₁ = -1; x₂ = c/a"
+      ],
+      "correctIndices": [1],
+      "explanation": "Theo hệ quả nhẩm nghiệm: khi a + b + c = 0 thì x₁ = 1 và x₂ = c/a.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Nghiệm của phương trình 2025x² - 2026x + 1 = 0 là gì?",
+      "questionType": "single",
+      "options": [
+        "x₁ = -1; x₂ = -1/2025",
+        "x₁ = 1; x₂ = -1/2025",
+        "x₁ = 1; x₂ = 1/2025",
+        "x₁ = -1; x₂ = 1/2025"
+      ],
+      "correctIndices": [2],
+      "explanation": "Ta có a + b + c = 2025 - 2026 + 1 = 0 nên x₁ = 1 và x₂ = c/a = 1/2025.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Nghiệm của phương trình 3x² + 7x + 4 = 0 là gì?",
+      "questionType": "single",
+      "options": [
+        "x₁ = -1; x₂ = -4/3",
+        "x₁ = 1; x₂ = 4/3",
+        "x₁ = -1; x₂ = 4/3",
+        "x₁ = 1; x₂ = -4/3"
+      ],
+      "correctIndices": [0],
+      "explanation": "Ta có a - b + c = 3 - 7 + 4 = 0 nên x₁ = -1 và x₂ = -c/a = -4/3.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Hai số có tổng bằng 7 và tích bằng 12 là nghiệm của phương trình nào?",
+      "questionType": "single",
+      "options": [
+        "x² + 7x + 12 = 0",
+        "x² - 7x + 12 = 0",
+        "x² - 12x + 7 = 0",
+        "x² - 7x - 12 = 0"
+      ],
+      "correctIndices": [1],
+      "explanation": "Hai số có tổng S = 7 và tích P = 12 là nghiệm của phương trình x² - Sx + P = 0, tức x² - 7x + 12 = 0.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Phương trình x² - 2x + m = 0 có hai nghiệm phân biệt khi và chỉ khi nào?",
+      "questionType": "single",
+      "options": ["m < 1", "m ≤ 1", "m > 1", "m ≥ 1"],
+      "correctIndices": [0],
+      "explanation": "Ta có Δ' = (-1)² - 1·m = 1 - m. Để có hai nghiệm phân biệt cần Δ' > 0 ⇔ m < 1.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Giá trị của m để phương trình x² - 2(m + 1)x + m² = 0 có nghiệm kép là gì?",
+      "questionType": "single",
+      "options": ["m = 1/2", "m = 0", "m = -1/2", "m = -1"],
+      "correctIndices": [2],
+      "explanation": "Δ' = (m + 1)² - m² = 2m + 1. Phương trình có nghiệm kép khi Δ' = 0 ⇔ 2m + 1 = 0 ⇔ m = -1/2.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Cho phương trình x² - 4x + m - 1 = 0 có hai nghiệm x₁, x₂ thỏa mãn x₁² + x₂² = 10. Giá trị của m bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["m = 3", "m = 4", "m = 5", "m = 6"],
+      "correctIndices": [1],
+      "explanation": "Điều kiện có nghiệm: Δ' = 5 - m ≥ 0 ⇔ m ≤ 5. Ta có x₁² + x₂² = (x₁ + x₂)² - 2x₁x₂ = 16 - 2(m - 1) = 18 - 2m = 10 ⇒ m = 4 (thỏa mãn).",
+      "points": 2,
+      "durationSeconds": 90
+    },
+    {
+      "question": "Cho phương trình x² - 6x + m = 0 có hai nghiệm phân biệt x₁, x₂ khác 0 thỏa mãn 1/x₁ + 1/x₂ = 3/2. Giá trị của m bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["m = 2", "m = 3", "m = 4", "m = 9"],
+      "correctIndices": [2],
+      "explanation": "Điều kiện có hai nghiệm phân biệt: Δ' = 9 - m > 0 ⇔ m < 9 và m ≠ 0. Ta có (x₁ + x₂)/(x₁x₂) = 6/m = 3/2 ⇒ m = 4 (thỏa mãn).",
+      "points": 2,
+      "durationSeconds": 90
+    },
+    {
+      "question": "Cho phương trình x² - 2mx + m² - 1 = 0. Khẳng định nào sau đây ĐÚNG với mọi giá trị thực của m?",
+      "questionType": "single",
+      "options": [
+        "Phương trình luôn vô nghiệm",
+        "Phương trình luôn có nghiệm kép",
+        "Phương trình luôn có hai nghiệm trái dấu",
+        "Phương trình luôn có hai nghiệm phân biệt"
+      ],
+      "correctIndices": [3],
+      "explanation": "Ta có Δ' = m² - (m² - 1) = 1 > 0 với mọi m ∈ ℝ, nên phương trình luôn có hai nghiệm phân biệt.",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Phương trình x² - (m - 1)x - m = 0 có hai nghiệm trái dấu khi nào?",
+      "questionType": "single",
+      "options": ["m < 0", "m > 0", "m > 1", "m ≠ -1"],
+      "correctIndices": [1],
+      "explanation": "Phương trình ax² + bx + c = 0 có hai nghiệm trái dấu khi a·c < 0, tức 1·(-m) < 0 ⇔ m > 0.",
+      "points": 1,
+      "durationSeconds": 45
+    },
+    {
+      "question": "Một cổng vòm hình parabol có dạng y = -(1/2)x² (trục Oy là trục đối xứng, đỉnh ở gốc tọa độ). Biết chiều rộng mặt đáy của cổng là 4 m, chiều cao của cổng bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["2 m", "4 m", "6 m", "8 m"],
+      "correctIndices": [0],
+      "explanation": "Hai chân cổng ứng với x = -2 và x = 2. Thay x = 2 vào y = -(1/2)·2² = -2, suy ra chiều cao cổng là 2 m.",
+      "points": 2,
+      "durationSeconds": 75
+    },
+    {
+      "question": "Một quả bóng được ném lên cao, độ cao h (mét) sau t giây được cho bởi công thức h(t) = -5t² + 20t. Sau bao lâu kể từ lúc ném thì quả bóng chạm đất?",
+      "questionType": "single",
+      "options": ["2 giây", "3 giây", "4 giây", "5 giây"],
+      "correctIndices": [2],
+      "explanation": "Bóng chạm đất khi h(t) = 0 (t > 0): -5t² + 20t = 0 ⇔ -5t(t - 4) = 0 ⇒ t = 4 (giây).",
+      "points": 2,
+      "durationSeconds": 60
+    },
+    {
+      "question": "Một mảnh vườn hình chữ nhật có chu vi 34 m và diện tích 60 m². Chiều dài của mảnh vườn bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["8 m", "10 m", "11 m", "12 m"],
+      "correctIndices": [3],
+      "explanation": "Nửa chu vi là 17 m. Hai kích thước là nghiệm của x² - 17x + 60 = 0 ⇔ (x - 5)(x - 12) = 0, nên chiều dài là 12 m.",
+      "points": 2,
+      "durationSeconds": 75
+    },
+    {
+      "question": "Phương trình x² - 2x + 5 = 0 có bao nhiêu nghiệm thực?",
+      "questionType": "single",
+      "options": ["0", "1", "2", "Vô số"],
+      "correctIndices": [0],
+      "explanation": "Δ' = (-1)² - 1·5 = -4 < 0 nên phương trình vô nghiệm thực.",
+      "points": 1,
+      "durationSeconds": 45
+    }
+  ]
+}

@@ -70,7 +70,8 @@ export async function listQuizzes(
         !needle ||
         q.title.toLowerCase().includes(needle) ||
         q.description.toLowerCase().includes(needle) ||
-        q.category.toLowerCase().includes(needle),
+        q.category.toLowerCase().includes(needle) ||
+        (q.tags ?? []).some((tag) => tag.toLowerCase().includes(needle)),
     )
     .map((quiz) => {
       const own = questions.filter((q) => q.quizId === quiz.id);
@@ -92,6 +93,7 @@ export async function listQuizzes(
         mistakesCount: own.filter((q) => q.wrongCount > 0).length,
         questionCount: own.length,
         source: quiz.source,
+        tags: quiz.tags ?? [],
         title: quiz.title,
         updatedAt: quiz.updatedAt,
       };
@@ -129,6 +131,8 @@ export async function createQuiz(
     difficulty: normalizeDifficulty(request.difficulty),
     id,
     source: request.source?.trim() || 'manual',
+    tags:
+      request.tags?.map((t) => t.trim().toLowerCase()).filter(Boolean) ?? [],
     title,
     updatedAt: timestamp,
   };
@@ -352,6 +356,7 @@ export interface HubPackInput {
   id: string;
   language: string;
   questions: unknown;
+  tags?: string[];
   title: string;
   version: number;
 }
@@ -363,6 +368,7 @@ export interface HubPackSummary {
   id: string;
   language: string;
   questionCount: number;
+  tags: string[];
   title: string;
   updatedAt: string;
   version: number;
@@ -429,6 +435,7 @@ export async function installPack(
       difficulty: normalizeDifficulty(pack.difficulty),
       id: quizId,
       source: `hub:${pack.id}@${pack.version}`,
+      tags: pack.tags ?? [],
       title: pack.title.trim(),
       updatedAt: timestamp,
     });
