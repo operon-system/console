@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://operon.tuquet.com/sitemap.xml

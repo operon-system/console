@@ -7,8 +7,13 @@
       name="description"
       content="Operon is a local-first Agent Harness for multi-workspace Chromium profiles, fail-closed proxies, self-healing DevTools MCP workflows, AES-256 local secrets, and approval gates."
     />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#09090b" />
+    <link rel="canonical" href="https://operon.tuquet.com/" />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://operon.tuquet.com" />
+    <meta property="og:site_name" content="Operon" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="https://operon.tuquet.com/" />
     <meta
       property="og:title"
       content="Operon: Local Agent Harness for Multi-Workspace Browsers"
@@ -17,7 +22,26 @@
       property="og:description"
       content="Keep client and QA browser workspaces strictly separate, avoid IP exposure on proxy drops, adapt workflows when pages change, and gate sensitive AI actions locally."
     />
-    <meta name="twitter:card" content="summary" />
+    <meta
+      property="og:image"
+      content="https://operon.tuquet.com/og-image.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/png" />
+    <meta
+      property="og:image:alt"
+      content="Operon — Local-first browser automation with approval gates"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:image"
+      content="https://operon.tuquet.com/og-image.png"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="Operon — Local-first browser automation with approval gates"
+    />
     <meta
       name="twitter:title"
       content="Operon: Local Agent Harness for Multi-Workspace Browsers"
@@ -29,6 +53,50 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate icon" href="/favicon.ico" />
     <title>Operon: Local Agent Harness for Multi-Workspace Browsers</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@id": "https://operon.tuquet.com/#website",
+            "@type": "WebSite",
+            "description": "Local-first agent harness for multi-workspace Chromium profiles, fail-closed proxies, DevTools MCP workflows and local approval gates.",
+            "inLanguage": "en",
+            "name": "Operon",
+            "url": "https://operon.tuquet.com/"
+          },
+          {
+            "@id": "https://operon.tuquet.com/#app",
+            "@type": "SoftwareApplication",
+            "applicationCategory": "DeveloperApplication",
+            "description": "Operon is a local-first agent harness: keep client and QA browser workspaces separate, fail closed when a proxy drops, adapt DevTools MCP workflows when pages change, and gate sensitive actions locally.",
+            "featureList": [
+              "Multi-workspace Chromium profiles",
+              "Fail-closed proxies",
+              "Self-healing DevTools MCP workflows",
+              "AES-256 local secrets",
+              "Local approval gates"
+            ],
+            "inLanguage": "en",
+            "isAccessibleForFree": true,
+            "name": "Operon",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "operatingSystem": "Windows, macOS, Linux",
+            "publisher": {
+              "@type": "Organization",
+              "name": "Operon",
+              "sameAs": ["https://github.com/operon-system/operon"],
+              "url": "https://github.com/operon-system/operon"
+            },
+            "url": "https://operon.tuquet.com/"
+          }
+        ]
+      }
+    </script>
   </head>
   <body class="bg-background text-foreground antialiased min-h-screen">
     <div id="app" class="min-h-screen w-full flex flex-col"></div>
