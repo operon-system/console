@@ -8,6 +8,11 @@ import { isAnswerCorrect } from '@operon/quiz-core';
 import { createPinia, setActivePinia } from 'pinia';
 import { describe, expect, it, vi } from 'vitest';
 
+import {
+  difficultyLabel,
+  matchesDiacriticFreeTokens,
+  questionCountBucket,
+} from '../components/table/quiz-filter-helpers';
 import { buildDraftQuestions } from '../draft-question';
 import * as hubClient from '../hub-client';
 import { quizManifest } from '../manifest';
@@ -70,15 +75,23 @@ describe('@operon/quiz micro-app', () => {
     await router.push('/');
     await router.isReady();
 
-    const wrapper = mount(QuizIndexView, {
-      global: {
-        plugins: [pinia, router],
-      },
-    });
+    const host = document.createElement('div');
+    document.body.append(host);
+    const app = createApp({ render: () => h(QuizIndexView) });
+    setupOperonVxeTable(app);
+    app.use(pinia);
+    app.use(router);
+    app.mount(host);
+    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await nextTick();
 
-    expect(wrapper.text()).toContain('No practice quizzes yet');
-    expect(wrapper.text()).toContain('Create quiz');
-    expect(wrapper.text()).toContain('Import');
+    expect(host.textContent).toContain('No practice quizzes yet');
+    expect(host.textContent).toContain('Create quiz');
+    expect(host.textContent).toContain('Import');
+
+    app.unmount();
+    host.remove();
   });
 
   it('shows empty state in review_mistakes mode when zero mistakes remain', async () => {
@@ -324,5 +337,22 @@ describe('@operon/quiz micro-app', () => {
       false,
     );
     expect(navigate).toHaveBeenCalledTimes(1);
+  });
+
+  it('buckets quiz question counts and matches Vietnamese diacritic-free keywords', () => {
+    expect(questionCountBucket(10)).toBe('small');
+    expect(questionCountBucket(20)).toBe('small');
+    expect(questionCountBucket(21)).toBe('medium');
+    expect(questionCountBucket(50)).toBe('medium');
+    expect(questionCountBucket(100)).toBe('large');
+    expect(difficultyLabel('easy')).toBe('Easy');
+    expect(difficultyLabel('medium')).toBe('Medium');
+    expect(difficultyLabel('hard')).toBe('Hard');
+    expect(
+      matchesDiacriticFreeTokens(['Toán lớp 9: Đường tròn'], 'toan duong tron'),
+    ).toBe(true);
+    expect(
+      matchesDiacriticFreeTokens(['Toán lớp 9: Đường tròn'], 'xac suat'),
+    ).toBe(false);
   });
 });

@@ -1,13 +1,18 @@
 import type { QuizQuestionRecord } from '@operon/quiz-core';
 
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   buildPlaySession,
+  buildPlaySessionStorageKey,
+  clearPlaySession,
   defaultQuizCount,
+  formatElapsedTimer,
   isDisplayedAnswerCorrect,
   isDisplayedOptionCorrect,
+  loadPlaySession,
   parsePlaySessionOptions,
+  savePlaySession,
   toOriginalIndices,
 } from '../utils/session';
 
@@ -95,5 +100,124 @@ describe('quiz random session helper', () => {
     });
     expect(defaultQuizCount(100)).toBe(20);
     expect(defaultQuizCount(35)).toBe(0);
+    expect(formatElapsedTimer(0)).toBe('00:00');
+    expect(formatElapsedTimer(65_000)).toBe('01:05');
+    expect(formatElapsedTimer(3_723_000)).toBe('1:02:03');
+  });
+});
+
+describe('play session persistence across reload', () => {
+  let storage: Map<string, string>;
+
+  beforeEach(() => {
+    storage = new Map();
+    vi.stubGlobal('localStorage', {
+      clear: () => storage.clear(),
+      getItem: (key: string) => storage.get(key) ?? null,
+      key: (idx: number) => [...storage.keys()][idx] ?? null,
+      get length() {
+        return storage.size;
+      },
+      removeItem: (key: string) => {
+        storage.delete(key);
+      },
+      setItem: (key: string, value: string) => {
+        storage.set(key, String(value));
+      },
+    });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('saves and restores exact shuffled items, optionOrder, progress, and clears cleanly', () => {
+    const pool = makeQuestions(10);
+    const items = buildPlaySession(
+      pool,
+      { count: 5, shuffle: true },
+      makeSeededRng(7),
+    );
+    const key = buildPlaySessionStorageKey('quiz-1', 'solo', {
+      count: 5,
+      shuffle: true,
+    });
+    const firstId = items[0]?.question.id ?? '';
+    expect(firstId).not.toBe('');
+
+    savePlaySession(
+      key,
+      {
+        checkedMap: { [firstId]: true },
+        currentIndex: 2,
+        elapsedMs: 12_345,
+        items,
+        responseMsMap: { [firstId]: 1500 },
+        selectedMap: { [firstId]: [1] },
+        totalAvailable: 10,
+      },
+      1_000_000,
+    );
+
+    const restored = loadPlaySession(key, pool, 1_010_000);
+    expect(restored).not.toBeNull();
+    expect(restored?.currentIndex).toBe(2);
+    expect(restored?.elapsedMs).toBe(12_345);
+    expect(restored?.totalAvailable).toBe(10);
+    expect(restored?.selectedMap).toEqual({ [firstId]: [1] });
+    expect(restored?.checkedMap).toEqual({ [firstId]: true });
+    expect(restored?.items.map((i) => i.question.id)).toEqual(
+      items.map((i) => i.question.id),
+    );
+    expect(restored?.items.map((i) => i.optionOrder)).toEqual(
+      items.map((i) => i.optionOrder),
+    );
+
+    clearPlaySession(key);
+    expect(loadPlaySession(key, pool, 1_010_000)).toBeNull();
+  });
+
+  it('discards expired or mismatched sessions safely', () => {
+    const pool = makeQuestions(4);
+    const items = buildPlaySession(pool, { shuffle: false });
+    const key = buildPlaySessionStorageKey('quiz-1', 'solo', {
+      shuffle: false,
+    });
+
+    savePlaySession(
+      key,
+      {
+        checkedMap: {},
+        currentIndex: 1,
+        elapsedMs: 500,
+        items,
+        responseMsMap: {},
+        selectedMap: {},
+        totalAvailable: 4,
+      },
+      1000,
+    );
+
+    // Expired (> 24h)
+    expect(loadPlaySession(key, pool, 1000 + 25 * 60 * 60 * 1000)).toBeNull();
+
+    // Option length changed on live quiz
+    savePlaySession(
+      key,
+      {
+        checkedMap: {},
+        currentIndex: 1,
+        elapsedMs: 500,
+        items,
+        responseMsMap: {},
+        selectedMap: {},
+        totalAvailable: 4,
+      },
+      1000,
+    );
+    const mutatedPool = pool.map((q, i) =>
+      i === 0 ? { ...q, options: ['Only 1', 'Only 2'] } : q,
+    );
+    expect(loadPlaySession(key, mutatedPool, 2000)).toBeNull();
   });
 });

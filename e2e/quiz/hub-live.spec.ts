@@ -55,7 +55,9 @@ test.describe('Quiz Hub live verification', () => {
     const packs = publishedLocalPacks();
     expect(packs.length).toBeGreaterThan(0);
     for (const pack of packs) {
-      await expect(page.getByText(pack.title, { exact: false })).toBeVisible();
+      await expect(
+        page.getByText(pack.title, { exact: false }).first(),
+      ).toBeVisible();
     }
 
     const firstInstallBtn = page

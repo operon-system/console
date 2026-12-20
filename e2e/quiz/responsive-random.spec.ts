@@ -17,20 +17,8 @@ async function importPack100(page: import('@playwright/test').Page) {
   const importBtn = page
     .getByRole('button', { name: /^(Import|Nhập đề)$/i })
     .first();
-  const menuBtn = page
-    .getByRole('button', { name: /^(Menu|Trình đơn)$/i })
-    .first();
-  await importBtn.or(menuBtn).first().waitFor({ state: 'visible' });
-  if (await importBtn.isVisible().catch(() => false)) {
-    await importBtn.click();
-  } else {
-    // Small screens keep secondary actions inside the drawer menu.
-    await menuBtn.click();
-    await page
-      .getByRole('button', { name: /^(Import|Nhập đề)$/i })
-      .first()
-      .click();
-  }
+  await importBtn.waitFor({ state: 'visible' });
+  await importBtn.click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
 
@@ -43,7 +31,7 @@ async function importPack100(page: import('@playwright/test').Page) {
   await dialog
     .getByRole('button', { name: /Import Quiz|Lưu vào kho Quiz/i })
     .click();
-  await expect(page.getByText(pack.title)).toBeVisible();
+  await expect(page.getByText(pack.title).first()).toBeVisible();
 }
 
 test.describe('Quiz mobile & iPad responsive + 20/30/40 random mode', () => {

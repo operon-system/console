@@ -1,0 +1,852 @@
+<script lang="ts" setup>
+import type { OperonVxeGridExpose, VxeTableDefines } from '@operon/common-ui';
+import type { QuizSummaryRecord } from '@operon/quiz-core';
+
+import { computed, onMounted, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
+
+import {
+  confirm,
+  createClientVxeFetcher,
+  EmptyState,
+  isInteractiveVxeCellTarget,
+  OperonVxeGrid,
+  OperonVxePagination,
+  OperonVxeToolbar,
+  TableRowActions,
+  useOperonVxeTable,
+} from '@operon/common-ui';
+
+import {
+  Alert,
+  AlertDescription,
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  Separator,
+  Skeleton,
+} from '@operon-core/shadcn-ui';
+
+import {
+  BarChart3,
+  Play,
+  Plus,
+  RefreshCw,
+  RotateCcw,
+  Trash2,
+  Upload,
+  X,
+  XCircle,
+} from '@lucide/vue';
+
+import { $t } from '../../locales';
+import { useQuizStore } from '../../stores/quiz';
+import { defaultQuizCount, QUICK_SESSION_COUNTS } from '../../utils/session';
+import {
+  categoryLabel,
+  difficultyLabel,
+  difficultyVariant,
+  formatShortDate,
+  tagLabel,
+  useIsDesktopOrTablet,
+} from '../table/quiz-filter-helpers';
+import {
+  createLibraryFacetExtractors,
+  createLibraryFilterFields,
+  createLibraryGridOptions,
+  createLibraryRowActionGroups,
+  createLibrarySortExtractors,
+  createLibraryToggleColumns,
+  DEFAULT_LIBRARY_COLUMN_VISIBILITY,
+  matchesLibraryKeyword,
+} from './columns';
+import LibraryTableMetrics from './library-table-metrics.vue';
+
+defineOptions({ name: 'QuizLibraryPanel' });
+
+const emit = defineEmits<{
+  create: [];
+  import: [];
+  notify: [severity: 'error' | 'info' | 'success', title: string];
+}>();
+
+const router = useRouter();
+const store = useQuizStore();
+const isDesktopOrTablet = useIsDesktopOrTablet();
+const gridRef = ref<null | OperonVxeGridExpose<QuizSummaryRecord>>(null);
+const selectedCounts = ref<Record<string, number>>({});
+const initialLoading = ref(true);
+
+function availableCountOptions(totalQuestions: number): number[] {
+  const presets = QUICK_SESSION_COUNTS.filter((n) => n < totalQuestions);
+  return presets.length > 0 ? [...presets, 0] : [];
+}
+
+function getSelectedCount(quiz: QuizSummaryRecord): number {
+  return selectedCounts.value[quiz.id] ?? defaultQuizCount(quiz.questionCount);
+}
+
+function setSelectedCount(quizId: string, count: number) {
+  selectedCounts.value = { ...selectedCounts.value, [quizId]: count };
+}
+
+function playQuiz(
+  quiz: QuizSummaryRecord,
+  mode: 'review_mistakes' | 'solo',
+  explicitCount?: number,
+) {
+  if (mode === 'review_mistakes') {
+    void router.push({
+      name: 'QuizPlay',
+      params: { id: quiz.id },
+      query: { mode: 'review_mistakes' },
+    });
+    return;
+  }
+  const count = explicitCount ?? getSelectedCount(quiz);
+  const query: Record<string, string> = {};
+  if (count > 0) {
+    query.count = String(count);
+    query.shuffle = '1';
+  } else if (quiz.questionCount > 20) {
+    query.shuffle = '1';
+  }
+  void router.push({
+    name: 'QuizPlay',
+    params: { id: quiz.id },
+    query: Object.keys(query).length > 0 ? query : undefined,
+  });
+}
+
+function viewResults(quiz: QuizSummaryRecord) {
+  void router.push({ name: 'QuizResults', params: { id: quiz.id } });
+}
+
+async function handleDelete(quiz: QuizSummaryRecord) {
+  await confirm({
+    beforeClose: async ({ isConfirm }) => {
+      if (!isConfirm) return true;
+      try {
+        await store.deleteQuiz(quiz.id);
+      } catch (error) {
+        emit(
+          'notify',
+          'error',
+          error instanceof Error ? error.message : String(error),
+        );
+        return false;
+      }
+      emit('notify', 'success', $t('quiz.quizDeleted'));
+      return true;
+    },
+    cancelText: $t('common.cancel'),
+    confirmText: $t('quiz.deleteQuiz'),
+    content: $t('quiz.confirmDeleteDesc'),
+    icon: 'warning',
+    title: $t('quiz.confirmDeleteTitle'),
+  }).catch(() => {});
+}
+
+async function handleBulkDelete(
+  picked: QuizSummaryRecord[],
+  onDone: () => void,
+) {
+  if (picked.length === 0) return;
+  await confirm({
+    beforeClose: async ({ isConfirm }) => {
+      if (!isConfirm) return true;
+      const results = await Promise.allSettled(
+        picked.map((quiz) => store.deleteQuiz(quiz.id)),
+      );
+      const deleted = results.filter((r) => r.status === 'fulfilled').length;
+      if (deleted > 0) {
+        emit(
+          'notify',
+          'success',
+          $t('quiz.bulkDeletedMsg', { count: deleted }),
+        );
+      }
+      const failed = results.find((r) => r.status === 'rejected');
+      if (failed && failed.status === 'rejected') {
+        emit(
+          'notify',
+          'error',
+          failed.reason instanceof Error
+            ? failed.reason.message
+            : String(failed.reason),
+        );
+      }
+      onDone();
+      return true;
+    },
+    cancelText: $t('common.cancel'),
+    confirmText: $t('quiz.deleteQuiz'),
+    content: $t('quiz.bulkDeleteConfirmDesc'),
+    icon: 'warning',
+    title: $t('quiz.bulkDeleteConfirmTitle', { count: picked.length }),
+  }).catch(() => {});
+}
+
+const rowCallbacks = {
+  onDelete: handleDelete,
+  onPlay: playQuiz,
+  onResults: viewResults,
+};
+
+const filterFields = computed(() => createLibraryFilterFields(store.quizzes));
+const toggleColumns = computed(() => createLibraryToggleColumns());
+
+const fetchPage = createClientVxeFetcher<QuizSummaryRecord>({
+  facetExtractors: createLibraryFacetExtractors(),
+  getSource: () => store.quizzes,
+  matchesKeyword: matchesLibraryKeyword,
+  sortExtractors: createLibrarySortExtractors(),
+});
+
+const {
+  applyFacetPreset,
+  bulkActions,
+  clearAllFilters,
+  clearFilterField,
+  clearSelection,
+  contextMenuEnabled,
+  currentPage,
+  density,
+  facetCounts,
+  gridOptions,
+  hasCustomColumnOrder,
+  infiniteScroll,
+  isFiltered,
+  loadedCount,
+  loadingMore,
+  maximized,
+  onCheckboxChange,
+  onScrollBoundary,
+  onSortChange,
+  pageSize,
+  reorderColumns,
+  resetColumns,
+  searchQuery,
+  selectedFilters,
+  selectedRows,
+  setCurrentPage,
+  setDensity,
+  setPageSize,
+  setSearchQuery,
+  silentRefresh,
+  toggleColumn,
+  toggleColumnFixed,
+  toggleContextMenu,
+  toggleFilter,
+  toggleInfiniteScroll,
+  toggleMaximize,
+  toolbarColumns,
+  totalRows,
+} = useOperonVxeTable<QuizSummaryRecord>({
+  bulkActions: ({ clearSelection: clearSel, selectedRows: picked }) => [
+    {
+      id: 'library-bulk',
+      items: [
+        {
+          destructive: true,
+          icon: Trash2,
+          id: 'delete-selected',
+          label: $t('quiz.deleteSelectedLabel', { count: picked.length }),
+          onSelect: () => {
+            void handleBulkDelete(picked, () => {
+              void clearSel();
+            });
+          },
+        },
+      ],
+    },
+  ],
+  columns: toggleColumns,
+  createGridOptions: (ctx) => createLibraryGridOptions(ctx),
+  defaultColumnVisibility: DEFAULT_LIBRARY_COLUMN_VISIBILITY,
+  defaultPageSize: 20,
+  fetchPage,
+  filterFields,
+  gridRef,
+  resolveRowActions: ({ row }) =>
+    createLibraryRowActionGroups(row, rowCallbacks),
+  rowKey: 'id',
+  storageKey: 'operon:quiz:library:table:vxe',
+});
+
+const displayedRows = computed(() => gridOptions.value.data ?? []);
+
+const mergedGridOptions = computed(() => ({
+  ...gridOptions.value,
+  loading: store.loading && !initialLoading.value,
+}));
+
+function handleCellDblclick(
+  params: VxeTableDefines.CellDblclickEventParams<QuizSummaryRecord>,
+) {
+  if (isInteractiveVxeCellTarget(params)) return;
+  playQuiz(params.row, 'solo');
+}
+
+async function refresh() {
+  try {
+    await store.fetchQuizzes();
+    await silentRefresh();
+  } catch {
+    // Store error renders inline.
+  } finally {
+    initialLoading.value = false;
+  }
+}
+
+watch(
+  () => store.quizzes,
+  () => {
+    queueMicrotask(() => {
+      void silentRefresh();
+    });
+  },
+);
+
+onMounted(() => {
+  void refresh();
+});
+</script>
+
+<template>
+  <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden">
+    <Alert v-if="store.error" variant="destructive" aria-live="polite">
+      <XCircle />
+      <AlertDescription class="break-words">{{ store.error }}</AlertDescription>
+    </Alert>
+
+    <!-- Desktop / iPad (>= 640px): unified OperonVxeGrid matching Browser page -->
+    <OperonVxeGrid
+      v-if="isDesktopOrTablet"
+      ref="gridRef"
+      class="min-h-0 flex-1"
+      :initial-loading="initialLoading"
+      :maximized="maximized"
+      :options="mergedGridOptions"
+      @cell-dblclick="handleCellDblclick"
+      @checkbox-change="onCheckboxChange"
+      @scroll-boundary="onScrollBoundary"
+      @sort-change="onSortChange"
+    >
+      <template #toolbar>
+        <OperonVxeToolbar
+          :bulk-actions="bulkActions"
+          :bulk-label="$t('common.actions')"
+          :columns="toolbarColumns"
+          :columns-customized="hasCustomColumnOrder"
+          :context-menu-enabled="contextMenuEnabled"
+          :density="density"
+          :facet-counts="facetCounts"
+          :filter-fields="filterFields"
+          :infinite-scroll="infiniteScroll"
+          :loading="store.loading && !initialLoading"
+          :maximized="maximized"
+          :on-clear-selection="clearSelection"
+          :on-refresh="refresh"
+          :on-toggle-context-menu="toggleContextMenu"
+          :on-toggle-infinite-scroll="toggleInfiniteScroll"
+          :on-toggle-maximize="toggleMaximize"
+          :search-placeholder="$t('quiz.searchPlaceholder')"
+          :search-value="searchQuery"
+          :selected-count="selectedRows.length"
+          :selected-filters="selectedFilters"
+          :selected-label="
+            $t('common.table.selectedCount', { count: selectedRows.length })
+          "
+          @clear-all-filters="clearAllFilters"
+          @clear-filter-field="clearFilterField"
+          @reorder-columns="reorderColumns"
+          @reset-columns="resetColumns"
+          @toggle-column="toggleColumn"
+          @toggle-column-fixed="toggleColumnFixed"
+          @toggle-filter="toggleFilter"
+          @update:density="setDensity"
+          @update:search-value="setSearchQuery"
+        />
+      </template>
+
+      <template #title="{ row: quiz }">
+        <div class="flex min-w-0 flex-col gap-0.5 py-0.5">
+          <button
+            type="button"
+            :title="quiz.title"
+            class="w-full cursor-pointer truncate text-left text-sm font-semibold hover:underline"
+            @click.stop="playQuiz(quiz, 'solo')"
+          >
+            {{ quiz.title }}
+          </button>
+          <span
+            v-if="quiz.description"
+            :title="quiz.description"
+            class="truncate text-xs text-muted-foreground"
+          >
+            {{ quiz.description }}
+          </span>
+        </div>
+      </template>
+
+      <template #category="{ row: quiz }">
+        <button
+          type="button"
+          class="inline-flex max-w-full cursor-pointer items-center"
+          @click.stop="toggleFilter('category', quiz.category || 'general')"
+        >
+          <Badge variant="outline" class="max-w-full truncate font-normal">
+            {{ categoryLabel(quiz.category) }}
+          </Badge>
+        </button>
+      </template>
+
+      <template #difficulty="{ row: quiz }">
+        <button
+          type="button"
+          class="inline-flex max-w-full cursor-pointer items-center"
+          @click.stop="toggleFilter('difficulty', quiz.difficulty || 'medium')"
+        >
+          <Badge
+            :variant="difficultyVariant(quiz.difficulty)"
+            class="font-normal"
+          >
+            {{ difficultyLabel(quiz.difficulty) }}
+          </Badge>
+        </button>
+      </template>
+
+      <template #questionCount="{ row: quiz }">
+        <span class="tabular-nums">{{ quiz.questionCount }}</span>
+      </template>
+
+      <template #mistakesCount="{ row: quiz }">
+        <button
+          v-if="quiz.mistakesCount > 0"
+          type="button"
+          class="cursor-pointer font-medium text-destructive tabular-nums hover:underline"
+          @click.stop="toggleFilter('status', 'due_review')"
+        >
+          {{ quiz.mistakesCount }}
+        </button>
+        <span v-else class="text-muted-foreground tabular-nums">0</span>
+      </template>
+
+      <template #lastScorePct="{ row: quiz }">
+        <span class="tabular-nums">
+          {{
+            quiz.lastScorePct === null || quiz.lastScorePct === undefined
+              ? '—'
+              : `${quiz.lastScorePct}%`
+          }}
+        </span>
+      </template>
+
+      <template #source="{ row: quiz }">
+        <Badge variant="outline" class="font-mono text-[11px] font-normal">
+          {{ quiz.source.toUpperCase() }}
+        </Badge>
+      </template>
+
+      <template #tags="{ row: quiz }">
+        <div
+          v-if="(quiz.tags ?? []).length > 0"
+          class="flex flex-wrap items-center gap-1 overflow-hidden"
+        >
+          <button
+            v-for="tag in (quiz.tags ?? []).slice(0, 2)"
+            :key="tag"
+            type="button"
+            class="inline-flex max-w-[96px] cursor-pointer items-center"
+            @click.stop="toggleFilter('tags', tag.trim().toLowerCase())"
+          >
+            <Badge
+              variant="secondary"
+              class="max-w-full truncate px-1.5 py-0 text-[11px] font-normal"
+            >
+              #{{ tagLabel(tag) }}
+            </Badge>
+          </button>
+          <Badge
+            v-if="(quiz.tags ?? []).length > 2"
+            variant="outline"
+            class="px-1 py-0 text-[10px] font-normal tabular-nums"
+          >
+            +{{ (quiz.tags ?? []).length - 2 }}
+          </Badge>
+        </div>
+        <span v-else class="text-muted-foreground">—</span>
+      </template>
+
+      <template #attemptCount="{ row: quiz }">
+        <span class="tabular-nums">{{ quiz.attemptCount }}</span>
+      </template>
+
+      <template #updatedAt="{ row: quiz }">
+        <span class="text-xs text-muted-foreground tabular-nums">
+          {{ formatShortDate(quiz.updatedAt) }}
+        </span>
+      </template>
+
+      <template #actions="{ row: quiz }">
+        <TableRowActions
+          justify="end"
+          :resolve-groups="
+            () => createLibraryRowActionGroups(quiz, rowCallbacks)
+          "
+          :trigger-label="$t('common.actions')"
+          trigger-size="icon-sm"
+        >
+          <template #leading>
+            <Button
+              size="sm"
+              class="h-7 px-2.5 text-xs"
+              @click.stop="playQuiz(quiz, 'solo')"
+            >
+              <Play data-icon="inline-start" />
+              <span>{{ $t('quiz.playSolo') }}</span>
+            </Button>
+          </template>
+        </TableRowActions>
+      </template>
+
+      <template #empty>
+        <EmptyState
+          class="min-h-[220px]"
+          :description="
+            isFiltered ? $t('quiz.hubFilterEmptyDesc') : $t('quiz.emptyDesc')
+          "
+          :title="
+            isFiltered ? $t('quiz.hubFilterEmptyTitle') : $t('quiz.emptyTitle')
+          "
+        >
+          <Button
+            v-if="isFiltered"
+            size="sm"
+            variant="outline"
+            @click="clearAllFilters"
+          >
+            <X data-icon="inline-start" />
+            <span>{{ $t('quiz.hubFilterClear') }}</span>
+          </Button>
+          <div v-else class="flex flex-wrap items-center justify-center gap-2">
+            <Button size="sm" variant="outline" @click="emit('import')">
+              <Upload data-icon="inline-start" />
+              <span>{{ $t('quiz.importBtn') }}</span>
+            </Button>
+            <Button size="sm" @click="emit('create')">
+              <Plus data-icon="inline-start" />
+              <span>{{ $t('quiz.newQuiz') }}</span>
+            </Button>
+          </div>
+        </EmptyState>
+      </template>
+
+      <template #footer>
+        <LibraryTableMetrics
+          :initial-loading="initialLoading"
+          :loaded="loadedCount"
+          :loading="loadingMore"
+          :quizzes="store.quizzes"
+          :selected-filters="selectedFilters"
+          :total="totalRows"
+          @apply-preset="applyFacetPreset"
+        />
+      </template>
+
+      <template #pagination>
+        <OperonVxePagination
+          v-if="!infiniteScroll"
+          :current-page="currentPage"
+          :page-size="pageSize"
+          :page-sizes="[10, 20, 30, 50]"
+          :total="totalRows"
+          @update:current-page="setCurrentPage"
+          @update:page-size="setPageSize"
+        />
+      </template>
+    </OperonVxeGrid>
+
+    <!-- Mobile & iPad portrait (< 1024px): 1-col / 2-col Card grid sharing the same toolbar/filter state -->
+    <div v-else class="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden">
+      <div class="shrink-0">
+        <OperonVxeToolbar
+          :columns="[]"
+          :facet-counts="facetCounts"
+          :filter-fields="filterFields"
+          :loading="store.loading && !initialLoading"
+          :search-placeholder="$t('quiz.searchPlaceholder')"
+          :search-value="searchQuery"
+          :selected-filters="selectedFilters"
+          :show-density="false"
+          @clear-all-filters="clearAllFilters"
+          @clear-filter-field="clearFilterField"
+          @toggle-filter="toggleFilter"
+          @update:search-value="setSearchQuery"
+        >
+          <template #filters-extra>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-sm"
+              class="text-muted-foreground hover:text-foreground"
+              :aria-label="$t('quiz.refresh')"
+              :title="$t('quiz.refresh')"
+              :disabled="store.loading"
+              @click="refresh"
+            >
+              <RefreshCw :class="store.loading && 'animate-spin'" />
+            </Button>
+          </template>
+        </OperonVxeToolbar>
+      </div>
+
+      <div class="min-h-0 flex-1 overflow-y-auto pb-1">
+        <div
+          v-if="initialLoading && displayedRows.length === 0"
+          class="grid grid-cols-1 gap-3 sm:grid-cols-2"
+        >
+          <Card v-for="i in 3" :key="i" class="gap-3 py-4">
+            <CardHeader class="gap-2 px-4">
+              <Skeleton class="h-5 w-28" />
+              <Skeleton class="h-5 w-4/5" />
+            </CardHeader>
+            <CardContent class="px-4">
+              <Skeleton class="h-9 w-full" />
+            </CardContent>
+          </Card>
+        </div>
+
+        <div
+          v-else-if="displayedRows.length === 0"
+          class="flex h-full min-h-[240px] items-center justify-center rounded-xl border border-border/70 bg-card p-5"
+        >
+          <EmptyState
+            :description="
+              isFiltered ? $t('quiz.hubFilterEmptyDesc') : $t('quiz.emptyDesc')
+            "
+            :title="
+              isFiltered
+                ? $t('quiz.hubFilterEmptyTitle')
+                : $t('quiz.emptyTitle')
+            "
+          >
+            <Button
+              v-if="isFiltered"
+              size="sm"
+              variant="outline"
+              @click="clearAllFilters"
+            >
+              <X data-icon="inline-start" />
+              <span>{{ $t('quiz.hubFilterClear') }}</span>
+            </Button>
+            <div
+              v-else
+              class="flex flex-wrap items-center justify-center gap-2"
+            >
+              <Button size="sm" variant="outline" @click="emit('import')">
+                <Upload data-icon="inline-start" />
+                <span>{{ $t('quiz.importBtn') }}</span>
+              </Button>
+              <Button size="sm" @click="emit('create')">
+                <Plus data-icon="inline-start" />
+                <span>{{ $t('quiz.newQuiz') }}</span>
+              </Button>
+            </div>
+          </EmptyState>
+        </div>
+
+        <div v-else class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <Card
+            v-for="quiz in displayedRows"
+            :key="quiz.id"
+            class="flex min-w-0 flex-col justify-between gap-3 overflow-hidden py-3.5"
+          >
+            <CardHeader class="min-w-0 gap-2 px-4">
+              <div class="flex min-w-0 flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  class="inline-flex max-w-full cursor-pointer items-center"
+                  @click="toggleFilter('category', quiz.category || 'general')"
+                >
+                  <Badge
+                    variant="outline"
+                    class="max-w-full truncate text-[11px] font-normal"
+                  >
+                    {{ categoryLabel(quiz.category) }}
+                  </Badge>
+                </button>
+                <button
+                  type="button"
+                  class="inline-flex max-w-full cursor-pointer items-center"
+                  @click="
+                    toggleFilter('difficulty', quiz.difficulty || 'medium')
+                  "
+                >
+                  <Badge
+                    :variant="difficultyVariant(quiz.difficulty)"
+                    class="text-[11px] font-normal"
+                  >
+                    {{ difficultyLabel(quiz.difficulty) }}
+                  </Badge>
+                </button>
+                <Badge
+                  variant="outline"
+                  class="font-mono text-[11px] font-normal"
+                >
+                  {{ quiz.source.toUpperCase() }}
+                </Badge>
+              </div>
+              <CardTitle class="break-words text-sm leading-snug">
+                {{ quiz.title }}
+              </CardTitle>
+              <CardDescription
+                v-if="quiz.description"
+                class="line-clamp-2 break-words text-xs"
+              >
+                {{ quiz.description }}
+              </CardDescription>
+            </CardHeader>
+
+            <CardContent class="flex min-w-0 flex-col gap-3 px-4">
+              <Separator />
+              <div class="grid grid-cols-3 gap-2 text-xs">
+                <div class="min-w-0">
+                  <div class="truncate text-muted-foreground">
+                    {{ $t('quiz.colQuestions') }}
+                  </div>
+                  <div class="font-medium tabular-nums">
+                    {{ quiz.questionCount }}
+                  </div>
+                </div>
+                <div class="min-w-0">
+                  <div class="truncate text-muted-foreground">
+                    {{ $t('quiz.colMistakes') }}
+                  </div>
+                  <div
+                    class="font-medium tabular-nums"
+                    :class="quiz.mistakesCount > 0 ? 'text-destructive' : ''"
+                  >
+                    {{ quiz.mistakesCount }}
+                  </div>
+                </div>
+                <div class="min-w-0">
+                  <div class="truncate text-muted-foreground">
+                    {{ $t('quiz.colLastScore') }}
+                  </div>
+                  <div class="font-medium tabular-nums">
+                    {{
+                      quiz.lastScorePct === null ||
+                      quiz.lastScorePct === undefined
+                        ? '—'
+                        : `${quiz.lastScorePct}%`
+                    }}
+                  </div>
+                </div>
+              </div>
+
+              <div
+                v-if="availableCountOptions(quiz.questionCount).length > 0"
+                class="flex flex-wrap items-center gap-1.5"
+              >
+                <Button
+                  v-for="opt in availableCountOptions(quiz.questionCount)"
+                  :key="opt"
+                  type="button"
+                  size="sm"
+                  :variant="
+                    getSelectedCount(quiz) === opt ? 'default' : 'outline'
+                  "
+                  class="min-h-9 touch-manipulation px-2.5 text-xs"
+                  @click="setSelectedCount(quiz.id, opt)"
+                >
+                  {{
+                    opt === 0
+                      ? $t('quiz.countAll')
+                      : $t('quiz.questionCountOption', { count: opt })
+                  }}
+                </Button>
+              </div>
+            </CardContent>
+
+            <CardFooter
+              class="flex min-w-0 flex-wrap items-center justify-between gap-2 px-4"
+            >
+              <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                <Button
+                  size="sm"
+                  class="min-h-11 min-w-[112px] flex-1 touch-manipulation"
+                  @click="playQuiz(quiz, 'solo')"
+                >
+                  <Play data-icon="inline-start" />
+                  <span class="truncate">{{ $t('quiz.playSolo') }}</span>
+                </Button>
+                <Button
+                  v-if="quiz.mistakesCount > 0"
+                  size="sm"
+                  variant="outline"
+                  class="min-h-11 min-w-[112px] flex-1 touch-manipulation"
+                  @click="playQuiz(quiz, 'review_mistakes')"
+                >
+                  <RotateCcw data-icon="inline-start" />
+                  <span class="truncate">{{ $t('quiz.reviewMistakes') }}</span>
+                </Button>
+              </div>
+              <div class="flex shrink-0 items-center gap-1">
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  class="size-10"
+                  :title="$t('quiz.viewResults')"
+                  :aria-label="$t('quiz.viewResults')"
+                  @click="viewResults(quiz)"
+                >
+                  <BarChart3 />
+                </Button>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  class="size-10 text-muted-foreground hover:text-destructive"
+                  :title="$t('quiz.deleteQuiz')"
+                  :aria-label="$t('quiz.deleteQuiz')"
+                  @click="handleDelete(quiz)"
+                >
+                  <Trash2 />
+                </Button>
+              </div>
+            </CardFooter>
+          </Card>
+        </div>
+      </div>
+
+      <div
+        class="flex shrink-0 flex-col gap-2 rounded-lg border border-border/70 bg-card px-3 py-2"
+      >
+        <LibraryTableMetrics
+          :initial-loading="initialLoading"
+          :loaded="loadedCount"
+          :loading="loadingMore"
+          :quizzes="store.quizzes"
+          :selected-filters="selectedFilters"
+          :total="totalRows"
+          @apply-preset="applyFacetPreset"
+        />
+        <OperonVxePagination
+          v-if="totalRows > pageSize"
+          :current-page="currentPage"
+          :page-size="pageSize"
+          :page-sizes="[10, 20, 30, 50]"
+          :total="totalRows"
+          @update:current-page="setCurrentPage"
+          @update:page-size="setPageSize"
+        />
+      </div>
+    </div>
+  </div>
+</template>

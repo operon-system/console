@@ -33,6 +33,7 @@ import {
   CheckCircle2,
   CheckSquare,
   CircleDot,
+  Clock,
   RotateCcw,
   Volume2,
   VolumeX,
@@ -43,9 +44,14 @@ import { $t } from '../locales';
 import { useQuizStore } from '../stores/quiz';
 import {
   buildPlaySession,
+  buildPlaySessionStorageKey,
+  clearPlaySession,
+  formatElapsedTimer,
   isDisplayedAnswerCorrect,
   isDisplayedOptionCorrect,
+  loadPlaySession,
   parsePlaySessionOptions,
+  savePlaySession,
   toOriginalIndices,
 } from '../utils/session';
 import {
@@ -69,6 +75,9 @@ const mode = computed<'review_mistakes' | 'solo'>(() =>
   route.query.mode === 'review_mistakes' ? 'review_mistakes' : 'solo',
 );
 const sessionOptions = computed(() => parsePlaySessionOptions(route.query));
+const sessionStorageKey = computed(() =>
+  buildPlaySessionStorageKey(quizId.value, mode.value, sessionOptions.value),
+);
 
 const sessionItems = ref<PlayQuestionItem[]>([]);
 const totalAvailable = ref(0);
@@ -84,6 +93,27 @@ const quizNotFound = ref(false);
 const soundEnabled = ref(isSoundEnabled());
 const loadError = ref<null | string>(null);
 const submitError = ref<null | string>(null);
+const nowTick = ref(Date.now());
+let timerInterval: null | ReturnType<typeof setInterval> = null;
+
+const elapsedDisplay = computed(() =>
+  formatElapsedTimer(nowTick.value - runStartedAt.value),
+);
+
+function startTimer() {
+  if (timerInterval !== null) clearInterval(timerInterval);
+  nowTick.value = Date.now();
+  timerInterval = setInterval(() => {
+    nowTick.value = Date.now();
+  }, 1000);
+}
+
+function stopTimer() {
+  if (timerInterval !== null) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+}
 
 const currentItem = computed(() => sessionItems.value[currentIndex.value]);
 const currentQuestion = computed(() => currentItem.value?.question);
@@ -152,6 +182,19 @@ function scrollPageToTop() {
   });
 }
 
+function persistSession() {
+  if (sessionItems.value.length === 0) return;
+  savePlaySession(sessionStorageKey.value, {
+    checkedMap: checkedMap.value,
+    currentIndex: currentIndex.value,
+    elapsedMs: Date.now() - runStartedAt.value,
+    items: sessionItems.value,
+    responseMsMap: responseMsMap.value,
+    selectedMap: selectedMap.value,
+    totalAvailable: totalAvailable.value,
+  });
+}
+
 function selectOption(optIdx: number) {
   const q = currentQuestion.value;
   if (!q || isChecked.value) return;
@@ -162,10 +205,12 @@ function selectOption(optIdx: number) {
       ? existing.filter((x) => x !== optIdx)
       : [...existing, optIdx];
     playSelect();
+    persistSession();
     return;
   }
   selectedMap.value[q.id] = [optIdx];
   playSelect();
+  persistSession();
 }
 
 function checkCurrent() {
@@ -182,6 +227,7 @@ function checkCurrent() {
   } else {
     playWrong();
   }
+  persistSession();
 }
 
 async function advanceOrFinish() {
@@ -189,6 +235,7 @@ async function advanceOrFinish() {
     playNext();
     currentIndex.value += 1;
     questionStartedAt.value = Date.now();
+    persistSession();
     scrollPageToTop();
     return;
   }
@@ -216,6 +263,8 @@ async function advanceOrFinish() {
   } finally {
     submitting.value = false;
   }
+  clearPlaySession(sessionStorageKey.value);
+  stopTimer();
   playComplete();
   const resultsQuery: Record<string, string> = {};
   if (typeof route.query.count === 'string') {
@@ -280,22 +329,37 @@ onMounted(async () => {
       mode.value === 'review_mistakes'
         ? await store.loadMistakes(quizId.value)
         : detail.questions;
+    const restored = loadPlaySession(sessionStorageKey.value, rawQuestions);
+    if (restored) {
+      sessionItems.value = restored.items;
+      totalAvailable.value = restored.totalAvailable;
+      currentIndex.value = restored.currentIndex;
+      selectedMap.value = restored.selectedMap;
+      checkedMap.value = restored.checkedMap;
+      responseMsMap.value = restored.responseMsMap;
+      runStartedAt.value = Date.now() - restored.elapsedMs;
+      questionStartedAt.value = Date.now();
+      startTimer();
+      return;
+    }
     totalAvailable.value = rawQuestions.length;
     sessionItems.value =
       mode.value === 'review_mistakes'
         ? buildPlaySession(rawQuestions, { shuffle: false })
         : buildPlaySession(rawQuestions, sessionOptions.value);
+    runStartedAt.value = Date.now();
+    questionStartedAt.value = Date.now();
+    startTimer();
+    persistSession();
   } catch (error) {
     loadError.value = error instanceof Error ? error.message : String(error);
-    return;
   } finally {
     loading.value = false;
   }
-  runStartedAt.value = Date.now();
-  questionStartedAt.value = Date.now();
 });
 
 onBeforeUnmount(() => {
+  stopTimer();
   window.removeEventListener('keydown', handleKeydown);
 });
 </script>
@@ -318,6 +382,16 @@ onBeforeUnmount(() => {
     </template>
 
     <template #header-right>
+      <Badge
+        v-if="!loading && sessionItems.length > 0"
+        variant="outline"
+        class="shrink-0 gap-1.5 font-mono text-xs tabular-nums"
+        data-testid="quiz-play-timer"
+        :aria-label="$t('quiz.timeSpentLabel')"
+      >
+        <Clock class="size-3.5 text-muted-foreground" />
+        <span>{{ elapsedDisplay }}</span>
+      </Badge>
       <Button
         type="button"
         variant="ghost"
@@ -339,6 +413,7 @@ onBeforeUnmount(() => {
           sessionOptions.shuffle
         "
         variant="secondary"
+        class="hidden shrink-0 sm:inline-flex"
       >
         {{
           $t('quiz.randomModeBadge', {
@@ -347,7 +422,7 @@ onBeforeUnmount(() => {
           })
         }}
       </Badge>
-      <Badge variant="outline">
+      <Badge variant="outline" class="hidden shrink-0 md:inline-flex">
         {{
           mode === 'review_mistakes'
             ? $t('quiz.reviewMistakes')
