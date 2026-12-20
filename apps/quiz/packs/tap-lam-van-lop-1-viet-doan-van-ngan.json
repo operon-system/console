@@ -19,7 +19,7 @@
       "correctIndices": [1],
       "explanation": "Câu tiếp theo cần miêu tả không khí rộn ràng trên sân trường ngày khai giảng.",
       "points": 2,
-      "durationSeconds": 60
+      "durationSeconds": 90
     },
     {
       "question": "Câu nào thích hợp nhất để mở đầu đoạn văn kể về một việc tốt em đã làm?",
@@ -33,7 +33,7 @@
       "correctIndices": [3],
       "explanation": "Câu mở đầu nêu rõ thời gian và việc tốt cụ thể em đã làm.",
       "points": 2,
-      "durationSeconds": 60
+      "durationSeconds": 90
     },
     {
       "question": "Khi đọc lại bài văn của mình trước khi nộp cho cô giáo, em cần kiểm tra điều gì?",
@@ -47,7 +47,7 @@
       "correctIndices": [1],
       "explanation": "Đọc soát lại giúp sửa kịp lỗi chính tả, viết hoa và dấu câu.",
       "points": 2,
-      "durationSeconds": 60
+      "durationSeconds": 90
     },
     {
       "question": "Hoàn thành đoạn văn kể về mẹ: \"Mẹ em là cô giáo. Hằng ngày, mẹ chuẩn bị bữa sáng rồi đưa em tới trường. ...\" — Câu kết nào hay nhất?",
@@ -61,10 +61,10 @@
       "correctIndices": [1],
       "explanation": "Câu kết đoạn kể về người thân nên bày tỏ tình cảm yêu thương và lời hứa ngoan ngoãn.",
       "points": 2,
-      "durationSeconds": 60
+      "durationSeconds": 90
     },
     {
-      "question": "Câu văn nào viết SINH ĐỘNG, GIÀU HÌNH ẢNH hơn khi tả ông mặt trời?",
+      "question": "Câu văn nào tả ông mặt trời HAY hơn?",
       "questionType": "single",
       "options": [
         "Ông mặt trời tròn xoe như chiếc đĩa vàng, tỏa nắng ấm khắp sân trường.",
@@ -73,9 +73,9 @@
         "Mặt trời ở trên trời."
       ],
       "correctIndices": [0],
-      "explanation": "Biết dùng so sánh (\"tròn xoe như chiếc đĩa vàng\") và từ gợi tả giúp câu văn hay hơn.",
+      "explanation": "Câu có hình ảnh so sánh (\"tròn xoe như chiếc đĩa vàng\") nên hay hơn.",
       "points": 2,
-      "durationSeconds": 60
+      "durationSeconds": 90
     },
     {
       "question": "Hoàn thành đoạn văn tả cây xanh: \"Trước sân nhà em có một cây bàng. ... Em rất thích ra hóng mát dưới gốc cây.\" Câu nào điền vào chỗ ... hợp lý nhất?",
@@ -89,7 +89,7 @@
       "correctIndices": [0],
       "explanation": "Câu giữa phải tả đặc điểm của cây bàng để nối mạch văn từ mở đầu đến kết đoạn.",
       "points": 2,
-      "durationSeconds": 60
+      "durationSeconds": 90
     },
     {
       "question": "Khi viết 3–4 câu giới thiệu về bản thân với cô giáo và các bạn, em nên viết ý nào ĐẦU TIÊN?",
@@ -103,7 +103,7 @@
       "correctIndices": [2],
       "explanation": "Khi giới thiệu bản thân, cần nêu tên, tuổi và lớp học đầu tiên.",
       "points": 2,
-      "durationSeconds": 60
+      "durationSeconds": 90
     },
     {
       "question": "Chọn TẤT CẢ các câu văn viết HAY khi tả cảnh Hồ Gươm (Hà Nội):",
@@ -117,7 +117,7 @@
       "correctIndices": [0, 3],
       "explanation": "So sánh mặt hồ như tấm gương và tả cầu Thê Húc uốn cong giúp bài văn sinh động.",
       "points": 2,
-      "durationSeconds": 60
+      "durationSeconds": 90
     },
     {
       "question": "Quan sát tranh chú mèo con: Câu văn nào tả ĐÚNG đặc điểm chú mèo trong tranh?",
@@ -131,7 +131,7 @@
       "correctIndices": [2],
       "explanation": "Trong tranh, mèo con có lông vàng cam, hai tai nhọn, râu dài và mũi hồng.",
       "points": 2,
-      "durationSeconds": 60,
+      "durationSeconds": 90,
       "mediaType": "image_data",
       "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 130'%3E%3Crect width='150' height='130' rx='12' fill='%23fff7ed'/%3E%3Cpolygon points='46,42 36,18 62,32' fill='%23fdba74' stroke='%239a3412' stroke-width='2'/%3E%3Cpolygon points='104,42 114,18 88,32' fill='%23fdba74' stroke='%239a3412' stroke-width='2'/%3E%3Ccircle cx='75' cy='62' r='32' fill='%23fed7aa' stroke='%239a3412' stroke-width='2'/%3E%3Ccircle cx='62' cy='56' r='4' fill='%231e293b'/%3E%3Ccircle cx='88' cy='56' r='4' fill='%231e293b'/%3E%3Cpolygon points='71,65 79,65 75,71' fill='%23ec4899'/%3E%3Cline x1='36' y1='64' x2='52' y2='66' stroke='%239a3412' stroke-width='1.5'/%3E%3Cline x1='36' y1='72' x2='52' y2='70' stroke='%239a3412' stroke-width='1.5'/%3E%3Cline x1='98' y1='66' x2='114' y2='64' stroke='%239a3412' stroke-width='1.5'/%3E%3Cline x1='98' y1='70' x2='114' y2='72' stroke='%239a3412' stroke-width='1.5'/%3E%3Cellipse cx='75' cy='106' rx='26' ry='14' fill='%23fdba74' stroke='%239a3412' stroke-width='2'/%3E%3C/svg%3E"
     },
@@ -147,7 +147,7 @@
       "correctIndices": [2],
       "explanation": "Đầu câu (\"Bé\") và tên riêng (\"Mai\") phải viết hoa.",
       "points": 2,
-      "durationSeconds": 60
+      "durationSeconds": 90
     },
     {
       "question": "Hoàn thành câu văn tả cảnh phố phường Hà Nội dịp Tết: \"Trên đường phố, mọi người tấp nập đi mua ... để trang trí nhà cửa.\"",
@@ -161,7 +161,7 @@
       "correctIndices": [3],
       "explanation": "Hoa đào và cây quất là hình ảnh quen thuộc ngày Tết ở Hà Nội.",
       "points": 2,
-      "durationSeconds": 60
+      "durationSeconds": 90
     },
     {
       "question": "Để viết một đoạn văn ngắn (3–4 câu) TẢ CÔ GIÁO LỚP 1, em nên chọn TẤT CẢ những ý nào?",
@@ -175,10 +175,10 @@
       "correctIndices": [0, 1, 3],
       "explanation": "Đoạn văn tả cô giáo gồm: giới thiệu cô, tả nét đẹp/hoạt động dạy học và tình cảm của em.",
       "points": 2,
-      "durationSeconds": 60
+      "durationSeconds": 90
     },
     {
-      "question": "Câu văn nào dưới đây bị LẶP TỪ không hay khi viết văn?",
+      "question": "Câu văn nào dưới đây viết chưa hay vì lặp lại từ quá nhiều?",
       "questionType": "single",
       "options": [
         "Sáng nay, bầu trời Hà Nội trong xanh và mát mẻ.",
@@ -187,9 +187,9 @@
         "Mẹ em nấu cơm rất ngon và mẹ em rất thương em và mẹ em luôn chăm sóc em."
       ],
       "correctIndices": [3],
-      "explanation": "Lặp cụm từ \"mẹ em\" liên tiếp 3 lần trong một câu làm câu văn nặng nề.",
+      "explanation": "Câu này lặp \"mẹ em\" 3 lần nên đọc rất nặng nề.",
       "points": 2,
-      "durationSeconds": 60
+      "durationSeconds": 90
     },
     {
       "question": "Quan sát tranh bông hoa hướng dương: Câu văn nào tả ĐÚNG bông hoa?",
@@ -203,7 +203,7 @@
       "correctIndices": [3],
       "explanation": "Tranh vẽ hoa hướng dương nhụy nâu, cánh vàng tươi và thân xanh có lá.",
       "points": 2,
-      "durationSeconds": 60,
+      "durationSeconds": 90,
       "mediaType": "image_data",
       "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 140'%3E%3Crect width='140' height='140' rx='12' fill='%23f0fdf4'/%3E%3Cline x1='70' y1='60' x2='70' y2='128' stroke='%2316a34a' stroke-width='6' stroke-linecap='round'/%3E%3Cellipse cx='52' cy='96' rx='14' ry='7' fill='%2322c55e'/%3E%3Cellipse cx='88' cy='104' rx='14' ry='7' fill='%2322c55e'/%3E%3Ccircle cx='70' cy='34' r='10' fill='%23facc15'/%3E%3Ccircle cx='90' cy='46' r='10' fill='%23facc15'/%3E%3Ccircle cx='90' cy='68' r='10' fill='%23facc15'/%3E%3Ccircle cx='70' cy='78' r='10' fill='%23facc15'/%3E%3Ccircle cx='50' cy='68' r='10' fill='%23facc15'/%3E%3Ccircle cx='50' cy='46' r='10' fill='%23facc15'/%3E%3Ccircle cx='70' cy='56' r='16' fill='%2378350f'/%3E%3C/svg%3E"
     },
@@ -219,12 +219,12 @@
       "correctIndices": [3],
       "explanation": "Chạy ra cọ đầu vào chân mừng rỡ là hoạt động sống động, giàu cảm xúc.",
       "points": 2,
-      "durationSeconds": 60,
+      "durationSeconds": 90,
       "mediaType": "image_data",
       "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 130'%3E%3Crect width='150' height='130' rx='12' fill='%23fff7ed'/%3E%3Cpolygon points='46,42 36,18 62,32' fill='%23fdba74' stroke='%239a3412' stroke-width='2'/%3E%3Cpolygon points='104,42 114,18 88,32' fill='%23fdba74' stroke='%239a3412' stroke-width='2'/%3E%3Ccircle cx='75' cy='62' r='32' fill='%23fed7aa' stroke='%239a3412' stroke-width='2'/%3E%3Ccircle cx='62' cy='56' r='4' fill='%231e293b'/%3E%3Ccircle cx='88' cy='56' r='4' fill='%231e293b'/%3E%3Cpolygon points='71,65 79,65 75,71' fill='%23ec4899'/%3E%3Cline x1='36' y1='64' x2='52' y2='66' stroke='%239a3412' stroke-width='1.5'/%3E%3Cline x1='36' y1='72' x2='52' y2='70' stroke='%239a3412' stroke-width='1.5'/%3E%3Cline x1='98' y1='66' x2='114' y2='64' stroke='%239a3412' stroke-width='1.5'/%3E%3Cline x1='98' y1='70' x2='114' y2='72' stroke='%239a3412' stroke-width='1.5'/%3E%3Cellipse cx='75' cy='106' rx='26' ry='14' fill='%23fdba74' stroke='%239a3412' stroke-width='2'/%3E%3C/svg%3E"
     },
     {
-      "question": "Khi viết đoạn văn tả chiếc cặp sách, câu KẾT ĐOẠN nào hay và phù hợp nhất?",
+      "question": "Khi viết đoạn văn tả chiếc cặp sách, câu KẾT BÀI nào hay và phù hợp nhất?",
       "questionType": "single",
       "options": [
         "Em rất yêu quý chiếc cặp sách và luôn giữ gìn cặp thật sạch sẽ.",
@@ -233,9 +233,9 @@
         "Chiếc cặp có quai đeo."
       ],
       "correctIndices": [0],
-      "explanation": "Câu kết đoạn thường nêu tình cảm yêu quý và lời hứa giữ gìn đồ dùng.",
+      "explanation": "Câu kết thường nêu tình cảm yêu quý và lời hứa giữ gìn đồ dùng.",
       "points": 2,
-      "durationSeconds": 60,
+      "durationSeconds": 90,
       "mediaType": "image_data",
       "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 130'%3E%3Crect width='140' height='130' rx='12' fill='%23f8fafc'/%3E%3Cpath d='M52,28 C52,14 88,14 88,28' fill='none' stroke='%231d4ed8' stroke-width='5'/%3E%3Crect x='34' y='28' width='72' height='82' rx='14' fill='%233b82f6' stroke='%231e40af' stroke-width='2.5'/%3E%3Crect x='34' y='28' width='72' height='36' rx='12' fill='%2360a5fa' stroke='%231e40af' stroke-width='2'/%3E%3Crect x='48' y='72' width='44' height='26' rx='6' fill='%23fde047' stroke='%23ca8a04' stroke-width='2'/%3E%3Ccircle cx='70' cy='54' r='5' fill='%23ffffff'/%3E%3C/svg%3E"
     },
@@ -251,7 +251,7 @@
       "correctIndices": [0],
       "explanation": "Bắt đầu bằng câu giới thiệu (2), sau đó tả chi tiết (3), cuối cùng nêu tình cảm (1).",
       "points": 2,
-      "durationSeconds": 75
+      "durationSeconds": 90
     },
     {
       "question": "Câu văn nào dưới đây miêu tả ĐÚNG âm thanh buổi sáng ở làng quê hoặc công viên?",
@@ -265,7 +265,7 @@
       "correctIndices": [2],
       "explanation": "\"líu lo\" và \"xào xạc\" là hai từ gợi tả âm thanh rất hay.",
       "points": 2,
-      "durationSeconds": 60
+      "durationSeconds": 90
     },
     {
       "question": "Câu nào dùng từ \"chăm chú\" ĐÚNG ngữ cảnh trong bài văn tả bạn học?",
@@ -279,7 +279,7 @@
       "correctIndices": [3],
       "explanation": "\"Chăm chú\" tả thái độ tập trung cao khi nghe giảng hoặc đọc sách.",
       "points": 2,
-      "durationSeconds": 60
+      "durationSeconds": 90
     },
     {
       "question": "Quan sát tranh Hồ Gươm: Câu văn nào MỞ ĐẦU hay nhất cho đoạn văn kể về Hồ Gươm?",
@@ -293,7 +293,7 @@
       "correctIndices": [2],
       "explanation": "Câu mở đầu hay cần giới thiệu được hoàn cảnh và địa điểm Hồ Gươm.",
       "points": 2,
-      "durationSeconds": 60,
+      "durationSeconds": 90,
       "mediaType": "image_data",
       "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 130'%3E%3Crect width='240' height='130' rx='12' fill='%23e0f2fe'/%3E%3Ccircle cx='42' cy='28' r='14' fill='%23fde047'/%3E%3Crect x='0' y='82' width='240' height='48' fill='%2334d399'/%3E%3Cellipse cx='120' cy='84' rx='56' ry='10' fill='%2386efac'/%3E%3Crect x='98' y='58' width='44' height='24' fill='%23fef3c7' stroke='%2392400e' stroke-width='1.5'/%3E%3Crect x='104' y='44' width='32' height='14' fill='%23fef3c7' stroke='%2392400e' stroke-width='1.5'/%3E%3Cpolygon points='100,44 120,28 140,44' fill='%23d97706'/%3E%3Cpath d='M165,86 Q198,64 232,86' fill='none' stroke='%23ef4444' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E"
     },
@@ -309,7 +309,7 @@
       "correctIndices": [3],
       "explanation": "Câu chúc dùng từ \"kính chúc\", \"ạ\" thể hiện sự ngoan ngoãn, lễ phép với ông bà.",
       "points": 2,
-      "durationSeconds": 60
+      "durationSeconds": 90
     },
     {
       "question": "Quan sát tranh Hồ Gươm: Câu văn nào TẢ ĐÚNG cây cầu dẫn vào đền Ngọc Sơn?",
@@ -323,7 +323,7 @@
       "correctIndices": [3],
       "explanation": "Quan sát tranh: cầu Thê Húc có dáng cong và màu đỏ nổi bật trên mặt hồ xanh.",
       "points": 2,
-      "durationSeconds": 60,
+      "durationSeconds": 90,
       "mediaType": "image_data",
       "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 130'%3E%3Crect width='240' height='130' rx='12' fill='%23e0f2fe'/%3E%3Ccircle cx='42' cy='28' r='14' fill='%23fde047'/%3E%3Crect x='0' y='82' width='240' height='48' fill='%2334d399'/%3E%3Cellipse cx='120' cy='84' rx='56' ry='10' fill='%2386efac'/%3E%3Crect x='98' y='58' width='44' height='24' fill='%23fef3c7' stroke='%2392400e' stroke-width='1.5'/%3E%3Crect x='104' y='44' width='32' height='14' fill='%23fef3c7' stroke='%2392400e' stroke-width='1.5'/%3E%3Cpolygon points='100,44 120,28 140,44' fill='%23d97706'/%3E%3Cpath d='M165,86 Q198,64 232,86' fill='none' stroke='%23ef4444' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E"
     },
@@ -339,7 +339,7 @@
       "correctIndices": [2],
       "explanation": "Kết hợp tả ngoại hình (màu lông) và hoạt động giúp bài văn sinh động.",
       "points": 2,
-      "durationSeconds": 60
+      "durationSeconds": 90
     },
     {
       "question": "Sắp xếp 3 câu sau thành đoạn văn kể về giờ ra chơi:\n(1) Sau giờ học căng thẳng, chúng em được ra sân chơi rất vui.\n(2) Khi tiếng trống báo vào lớp, bạn nào cũng nhanh nhẹn xếp hàng.\n(3) Các bạn nữ chơi nhảy dây, còn các bạn nam đá cầu.",
@@ -353,7 +353,7 @@
       "correctIndices": [3],
       "explanation": "Mở đầu là giờ ra chơi (1) → kể hoạt động vui chơi (3) → kết thúc khi trống vào lớp (2).",
       "points": 2,
-      "durationSeconds": 75
+      "durationSeconds": 90
     },
     {
       "question": "Quan sát tranh chiếc cặp sách: Câu văn nào tả ĐÚNG hình dáng, màu sắc của cặp?",
@@ -367,7 +367,7 @@
       "correctIndices": [2],
       "explanation": "Tranh vẽ chiếc cặp màu xanh dương và ngăn túi nhỏ màu vàng nổi bật.",
       "points": 2,
-      "durationSeconds": 60,
+      "durationSeconds": 90,
       "mediaType": "image_data",
       "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 130'%3E%3Crect width='140' height='130' rx='12' fill='%23f8fafc'/%3E%3Cpath d='M52,28 C52,14 88,14 88,28' fill='none' stroke='%231d4ed8' stroke-width='5'/%3E%3Crect x='34' y='28' width='72' height='82' rx='14' fill='%233b82f6' stroke='%231e40af' stroke-width='2.5'/%3E%3Crect x='34' y='28' width='72' height='36' rx='12' fill='%2360a5fa' stroke='%231e40af' stroke-width='2'/%3E%3Crect x='48' y='72' width='44' height='26' rx='6' fill='%23fde047' stroke='%23ca8a04' stroke-width='2'/%3E%3Ccircle cx='70' cy='54' r='5' fill='%23ffffff'/%3E%3C/svg%3E"
     },
@@ -383,10 +383,10 @@
       "correctIndices": [3],
       "explanation": "Công viên Thủ Lệ nổi tiếng có vườn thú, phù hợp với việc đi ngắm các con vật.",
       "points": 2,
-      "durationSeconds": 60
+      "durationSeconds": 90
     },
     {
-      "question": "Dòng nào dưới đây CHƯA PHẢI LÀ MỘT CÂU hoàn chỉnh (còn thiếu hoạt động/đặc điểm)?",
+      "question": "Câu nào dưới đây viết CHƯA ĐỦ Ý (mới chỉ nêu tên sự vật, chưa nói sự vật đó thế nào)?",
       "questionType": "single",
       "options": [
         "Vườn hoa của ông rất thơm và đẹp.",
@@ -395,9 +395,9 @@
         "Những bông hoa cúc nở vàng tươi trong vườn của ông."
       ],
       "correctIndices": [2],
-      "explanation": "\"Những bông hoa cúc vàng tươi trong vườn của ông.\" mới chỉ là cụm từ nêu sự vật, chưa có vị ngữ (làm gì / như thế nào).",
+      "explanation": "\"Những bông hoa cúc vàng tươi trong vườn của ông.\" mới chỉ nêu tên sự vật, chưa nói rõ các bông hoa thế nào.",
       "points": 2,
-      "durationSeconds": 60
+      "durationSeconds": 90
     },
     {
       "question": "Để viết đoạn văn KỂ VỀ GIA ĐÌNH EM, em có thể viết TẤT CẢ những ý nào?",
@@ -411,7 +411,7 @@
       "correctIndices": [0, 2, 3],
       "explanation": "Kể về gia đình cần nêu thành viên, sinh hoạt chung ấm áp và tình cảm gắn bó.",
       "points": 2,
-      "durationSeconds": 60
+      "durationSeconds": 90
     }
   ],
   "tags": ["tieng-viet-lop-1", "lop-1", "tap-lam-van", "ha-noi", "gdpt-2018"]

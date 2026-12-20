@@ -127,7 +127,7 @@
       "questionType": "single",
       "options": ["cao ngất", "trắng muốt", "ồn ào", "chua loét"],
       "correctIndices": [1],
-      "explanation": "Lông mèo mềm mịn hợp với từ miêu tả trắng muốt.",
+      "explanation": "Chú mèo có bộ lông trắng như cục bông nên từ cần điền là \"trắng muốt\".",
       "points": 1,
       "durationSeconds": 45
     },
@@ -146,7 +146,7 @@
       "durationSeconds": 45
     },
     {
-      "question": "Câu nào viết ĐÚNG ngữ pháp và rõ nghĩa nhất?",
+      "question": "Câu nào viết ĐÚNG và rõ nghĩa nhất?",
       "questionType": "single",
       "options": [
         "Chú chó nhỏ vẫy đuôi mừng em đi học về.",
@@ -155,7 +155,7 @@
         "Vẫy đuôi mừng em đi học về chú chó."
       ],
       "correctIndices": [0],
-      "explanation": "Câu có đủ chủ ngữ \"Chú chó nhỏ\" và vị ngữ rõ ràng.",
+      "explanation": "Câu \"Chú chó nhỏ vẫy đuôi mừng em đi học về.\" rõ nghĩa và đúng trật tự.",
       "points": 1,
       "durationSeconds": 45
     },
@@ -269,7 +269,7 @@
       "durationSeconds": 45
     },
     {
-      "question": "Điền từ vào chỗ trống: \"Quyển sách Tiếng Việt giúp em biết đọc và ... nhiều điều hay.\"",
+      "question": "Điền từ vào chỗ trống: \"Quyển sách Tiếng Việt giúp em biết đọc, ... và hiểu thêm nhiều điều hay.\"",
       "questionType": "single",
       "options": ["biết quên", "biết viết", "biết ngủ", "biết khóc"],
       "correctIndices": [1],

@@ -202,7 +202,7 @@
       "durationSeconds": 45
     },
     {
-      "question": "Từ nào viết ĐÚNG chính tả về tác phẩm hội họa (tr / ch)?",
+      "question": "Từ nào viết ĐÚNG chính tả chỉ bức vẽ (tr / ch)?",
       "questionType": "single",
       "options": ["bức trăn", "bức chanh", "bức tranh", "bứt tranh"],
       "correctIndices": [2],
