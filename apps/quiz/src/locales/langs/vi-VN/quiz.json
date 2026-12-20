@@ -295,5 +295,14 @@
   "backupRestoredMsg": "Đã khôi phục {quizzes} bộ đề ({questions} câu hỏi).",
   "copyShareLink": "Chép link chia sẻ",
   "shareLinkCopied": "Đã sao chép link chia sẻ.",
-  "updateKeepsProgress": "Cập nhật từ v{old} lên v{new} vẫn giữ nguyên câu sai & lịch sử đã ôn."
+  "updateKeepsProgress": "Cập nhật từ v{old} lên v{new} vẫn giữ nguyên câu sai & lịch sử đã ôn.",
+  "installTitle": "Cài Operon Quiz",
+  "installDesc": "Mở thẳng từ màn hình chính, học offline mọi lúc.",
+  "installBtn": "Cài ngay",
+  "installLater": "Để sau",
+  "installIosTitle": "Thêm vào màn hình chính",
+  "installIosSteps": "Bấm Chia sẻ → Thêm vào MH chính",
+  "installDone": "Đã hiểu",
+  "installAcceptedMsg": "Đã cài Operon Quiz vào thiết bị.",
+  "installReopenBtn": "Cài app"
 }

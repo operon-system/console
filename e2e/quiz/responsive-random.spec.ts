@@ -48,6 +48,10 @@ test.describe('Quiz mobile & iPad responsive + 20/30/40 random mode', () => {
     const page = await context.newPage();
     await page.addInitScript(() => {
       globalThis.localStorage.setItem('operon-quiz-onboarding:v1', '1');
+      globalThis.localStorage.setItem(
+        'operon-quiz-install-dismissed-at:v1',
+        String(Date.now()),
+      );
     });
     await page.goto(`${STANDALONE_URL}/index`);
     await importPack100(page);
@@ -103,6 +107,10 @@ test.describe('Quiz mobile & iPad responsive + 20/30/40 random mode', () => {
     const page = await context.newPage();
     await page.addInitScript(() => {
       globalThis.localStorage.setItem('operon-quiz-onboarding:v1', '1');
+      globalThis.localStorage.setItem(
+        'operon-quiz-install-dismissed-at:v1',
+        String(Date.now()),
+      );
     });
     await page.goto(`${STANDALONE_URL}/index`);
     await importPack100(page);

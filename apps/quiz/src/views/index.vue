@@ -32,6 +32,7 @@ import QuizHubPanel from '../components/hub/hub-panel.vue';
 import QuizLibraryPanel from '../components/library/library-panel.vue';
 import QuizCreateSheet from '../components/QuizCreateSheet.vue';
 import QuizImportDialog from '../components/QuizImportDialog.vue';
+import QuizInstallPrompt from '../components/QuizInstallPrompt.vue';
 import QuizOnboardingDialog from '../components/QuizOnboardingDialog.vue';
 import { $t } from '../locales';
 import { hasSeenOnboarding, QUIZ_STANDALONE_KEY } from '../utils/onboarding';
@@ -68,6 +69,10 @@ const importOpen = ref(false);
 const createOpen = ref(false);
 const editingQuiz = ref<null | QuizDetailRecord>(null);
 const guideOpen = ref(false);
+const canInstallApp = ref(false);
+const installPromptRef = ref<InstanceType<typeof QuizInstallPrompt> | null>(
+  null,
+);
 const isDark = computed(() => preferences.theme.mode === 'dark');
 const currentLangLabel = computed(() =>
   preferences.app.locale === 'vi-VN' ? 'VI' : 'EN',
@@ -312,11 +317,21 @@ function notify(
       />
       <QuizOnboardingDialog
         v-model:open="guideOpen"
+        :can-install="isStandalone && canInstallApp"
         @browse-hub="activeTab = 'hub'"
         @import="importOpen = true"
+        @install-app="installPromptRef?.reopen()"
       />
     </Page>
   </Tabs>
+
+  <QuizInstallPrompt
+    v-if="isStandalone"
+    ref="installPromptRef"
+    :blocked-by-dialog="guideOpen || importOpen || createOpen"
+    @accepted="notify('success', $t('quiz.installAcceptedMsg'))"
+    @eligible-change="(value) => (canInstallApp = value)"
+  />
 
   <Button
     type="button"

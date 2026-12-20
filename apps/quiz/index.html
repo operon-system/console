@@ -9,11 +9,29 @@
     <title>Operon Quiz — Luyện trắc nghiệm offline</title>
     <meta
       name="description"
-      content="Kho đề trắc nghiệm miễn phí (Toán lớp 1–9, Tiếng Việt, Java, Rust) chạy offline 100%, hỗ trợ nhập CSV/JSON và ôn lại câu sai."
+      content="Kho đề trắc nghiệm miễn phí (Toán lớp 1–9, Tiếng Việt, Java) chạy offline 100%, hỗ trợ nhập CSV/JSON, ôn lại câu sai và chia sẻ link bộ đề."
     />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="author" content="Operon" />
+    <link rel="canonical" href="https://quiz.tuquet.com/" />
+    <link
+      rel="preconnect"
+      href="https://dswhacsoaxgpfnkaxnhz.supabase.co"
+      crossorigin
+    />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:locale:alternate" content="en_US" />
     <meta name="theme-color" content="#18181b" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="Operon Quiz" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/pwa-192x192.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Operon Quiz" />
     <meta
@@ -22,16 +40,74 @@
     />
     <meta
       property="og:description"
-      content="Tải bộ đề Toán, Tiếng Việt, Java, Rust hoặc tự nhập CSV/JSON để ôn tập ngay trên trình duyệt — không cần đăng nhập."
+      content="Tải bộ đề Toán, Tiếng Việt, Java hoặc tự nhập CSV/JSON để ôn tập ngay trên trình duyệt — không cần đăng nhập."
     />
     <meta property="og:url" content="https://quiz.tuquet.com" />
-    <meta property="og:image" content="https://quiz.tuquet.com/pwa-512x512.png" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://quiz.tuquet.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/png" />
+    <meta
+      property="og:image:alt"
+      content="Operon Quiz — luyện trắc nghiệm offline: Toán, Tiếng Việt, Java"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Operon Quiz" />
     <meta
       name="twitter:description"
-      content="Practice Math, Vietnamese, Java, Rust & custom CSV/JSON quizzes offline."
+      content="Practice Math, Vietnamese, Java & custom CSV/JSON quizzes offline."
     />
+    <meta name="twitter:image" content="https://quiz.tuquet.com/og-image.png" />
+    <meta
+      name="twitter:image:alt"
+      content="Operon Quiz — luyện trắc nghiệm offline: Toán, Tiếng Việt, Java"
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@id": "https://quiz.tuquet.com/#website",
+            "@type": "WebSite",
+            "description": "Kho đề trắc nghiệm miễn phí cho Toán lớp 1–9, Tiếng Việt lớp 1 và Java; chạy offline, không cần đăng nhập.",
+            "inLanguage": "vi",
+            "name": "Operon Quiz",
+            "url": "https://quiz.tuquet.com/"
+          },
+          {
+            "@id": "https://quiz.tuquet.com/#app",
+            "@type": "WebApplication",
+            "applicationCategory": "EducationalApplication",
+            "browserRequirements": "Requires JavaScript",
+            "description": "Luyện trắc nghiệm offline trên trình duyệt: tải bộ đề có sẵn hoặc nhập CSV/JSON, làm nhanh 20/30/40 câu, ôn lại câu sai và cài như ứng dụng.",
+            "featureList": [
+              "Bộ đề Toán lớp 1–9, Tiếng Việt lớp 1 và Java",
+              "Chạy offline, không cần đăng nhập",
+              "Làm nhanh 20/30/40 câu ngẫu nhiên",
+              "Ôn lại câu sai",
+              "Nhập CSV/JSON",
+              "Chia sẻ link bộ đề",
+              "Cài đặt như ứng dụng (PWA)"
+            ],
+            "inLanguage": ["vi", "en"],
+            "isAccessibleForFree": true,
+            "name": "Operon Quiz",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "VND"
+            },
+            "operatingSystem": "Any",
+            "publisher": {
+              "@type": "Organization",
+              "name": "Operon",
+              "url": "https://operon.tuquet.com/"
+            },
+            "url": "https://quiz.tuquet.com/"
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="app" class="h-dvh overflow-hidden"></div>

@@ -11,16 +11,33 @@ import {
   DialogTitle,
 } from '@operon-core/shadcn-ui';
 
-import { BookOpenCheck, CloudDownload, Info, Play, Upload } from '@lucide/vue';
+import {
+  BookOpenCheck,
+  CloudDownload,
+  Download,
+  Info,
+  Play,
+  Upload,
+} from '@lucide/vue';
 
 import { $t } from '../locales';
 import { markOnboardingSeen } from '../utils/onboarding';
 
 defineOptions({ name: 'QuizOnboardingDialog' });
 
+withDefaults(
+  defineProps<{
+    canInstall?: boolean;
+  }>(),
+  {
+    canInstall: false,
+  },
+);
+
 const emit = defineEmits<{
   browseHub: [];
   import: [];
+  installApp: [];
 }>();
 
 const open = defineModel<boolean>('open', { default: false });
@@ -63,6 +80,12 @@ function handleImport() {
   open.value = false;
   emit('import');
 }
+
+function handleInstallApp() {
+  markOnboardingSeen();
+  open.value = false;
+  emit('installApp');
+}
 </script>
 
 <template>
@@ -103,7 +126,17 @@ function handleImport() {
         class="flex items-start gap-2 rounded-md bg-muted/50 px-3 py-2 text-xs text-muted-foreground"
       >
         <Info class="mt-0.5 size-3.5 shrink-0" />
-        <span>{{ $t('quiz.guideOfflineNote') }}</span>
+        <span class="flex-1">{{ $t('quiz.guideOfflineNote') }}</span>
+        <button
+          v-if="canInstall"
+          type="button"
+          class="inline-flex shrink-0 items-center gap-1 font-medium text-primary underline-offset-4 hover:underline"
+          data-testid="quiz-guide-install-btn"
+          @click="handleInstallApp"
+        >
+          <Download class="size-3.5" />
+          <span>{{ $t('quiz.installReopenBtn') }}</span>
+        </button>
       </div>
 
       <DialogFooter class="flex-col-reverse gap-2 sm:flex-row sm:justify-end">

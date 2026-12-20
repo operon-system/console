@@ -295,5 +295,14 @@
   "backupRestoredMsg": "Restored {quizzes} quizzes ({questions} questions).",
   "copyShareLink": "Copy share link",
   "shareLinkCopied": "Share link copied.",
-  "updateKeepsProgress": "Updating from v{old} to v{new} keeps your mistakes and history."
+  "updateKeepsProgress": "Updating from v{old} to v{new} keeps your mistakes and history.",
+  "installTitle": "Install Operon Quiz",
+  "installDesc": "Open from your home screen and practice offline anytime.",
+  "installBtn": "Install now",
+  "installLater": "Later",
+  "installIosTitle": "Add to Home Screen",
+  "installIosSteps": "Tap Share → Add to Home Screen",
+  "installDone": "Got it",
+  "installAcceptedMsg": "Operon Quiz added to your device.",
+  "installReopenBtn": "Install app"
 }
