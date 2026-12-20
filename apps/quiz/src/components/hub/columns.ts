@@ -314,6 +314,6 @@ export function createHubGridOptions(ctx: {
     rowConfig: { isHover: true, keyField: 'id' },
     size: VXE_DENSITY_SIZE_MAP[ctx.density],
     sortConfig: { remote: true },
-    virtualYConfig: { enabled: true, gt: 20 },
+    virtualYConfig: { enabled: true, gt: 100 },
   };
 }
