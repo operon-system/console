@@ -108,10 +108,12 @@ function handleClick(item: FooterMetricItem) {
 
 <template>
   <div
-    class="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-0.5"
+    class="flex w-full flex-nowrap items-center justify-between gap-x-2"
     data-testid="operon-footer-metrics"
   >
-    <div class="flex flex-wrap items-center gap-0.5">
+    <div
+      class="flex min-w-0 flex-1 flex-nowrap items-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
       <component
         :is="isInteractive(item) ? 'button' : 'span'"
         v-for="item in items"
@@ -127,17 +129,17 @@ function handleClick(item: FooterMetricItem) {
         :class="
           isInteractive(item)
             ? [
-                'inline-flex h-5 cursor-pointer items-center gap-1 rounded-xs px-1.5 text-[11px] leading-none whitespace-nowrap tabular-nums transition-colors',
+                'inline-flex h-5 shrink-0 cursor-pointer items-center gap-1 rounded-xs px-1 text-[11px] leading-none whitespace-nowrap tabular-nums transition-colors sm:px-1.5',
                 resolveButtonClass(item),
               ]
-            : 'text-muted-foreground inline-flex h-5 items-center gap-1 px-1.5 text-[11px] leading-none whitespace-nowrap tabular-nums'
+            : 'text-muted-foreground inline-flex h-5 shrink-0 items-center gap-1 px-1 text-[11px] leading-none whitespace-nowrap tabular-nums sm:px-1.5'
         "
         @click="isInteractive(item) && handleClick(item)"
       >
         <component
           :is="item.icon"
           v-if="item.icon"
-          class="size-3 shrink-0"
+          class="hidden size-3 shrink-0 sm:block"
           :class="item.iconClass"
         />
         <span>{{ item.label }}</span>
@@ -150,7 +152,7 @@ function handleClick(item: FooterMetricItem) {
       </component>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2">
+    <div class="flex shrink-0 items-center gap-2 whitespace-nowrap">
       <slot name="extra-right"></slot>
       <div
         v-if="loading || ratioText"
