@@ -154,8 +154,8 @@
     "totalRows": "{total} total row(s).",
     "rowsPerPage": "Rows per page",
     "pageOf": "Page {page} of {total}",
-    "columns": "Settings columns",
-    "toggleColumns": "Settings columns",
+    "columns": "Columns",
+    "toggleColumns": "Show/hide columns",
     "searchColumns": "Search columns...",
     "moveColumnUp": "Move column up",
     "moveColumnDown": "Move column down",
@@ -167,9 +167,9 @@
     "clearAllFilters": "Clear all filters",
     "emptyTitle": "No matching records",
     "emptyDesc": "No records match your search.",
-    "densityCompact": "Compact density",
-    "densityNormal": "Default density",
-    "densityComfortable": "Comfortable density",
+    "densityCompact": "Compact",
+    "densityNormal": "Default",
+    "densityComfortable": "Comfortable",
     "resetColumns": "Reset columns",
     "selectAllColumns": "Select all columns",
     "deselectAllColumns": "Deselect all columns",
@@ -188,7 +188,7 @@
     "copyCell": "Copy cell",
     "selectAllMatching": "Select all ({count})",
     "selectLoadedRows": "Select loaded ({count})",
-    "invertSelection": "Invert loaded"
+    "invertSelection": "Invert selection"
   },
   "csv": {
     "chooseFile": "Choose .csv",

@@ -88,7 +88,7 @@ describe('@operon/quiz micro-app', () => {
     await nextTick();
 
     expect(host.textContent).toContain('No practice quizzes yet');
-    expect(host.textContent).toContain('Browse Library');
+    expect(host.textContent).toContain('Browse library');
     expect(host.textContent).toContain('Create quiz');
     expect(host.textContent).toContain('Import');
 
@@ -150,9 +150,7 @@ describe('@operon/quiz micro-app', () => {
     });
     await new Promise((resolve) => setTimeout(resolve, 0));
 
-    expect(wrapper.text()).toContain(
-      'All questions in this quiz are mastered.',
-    );
+    expect(wrapper.text()).toContain('All questions mastered.');
   });
 
   it('rejects a draft whose ticked option has no text', () => {
@@ -445,9 +443,9 @@ describe('@operon/quiz micro-app', () => {
     const dialog = document.body.querySelector('[role="dialog"]');
     if (!dialog) throw new Error('missing onboarding dialog');
     const browseBtn = [...dialog.querySelectorAll('button')].find((b) =>
-      b.textContent?.includes('Browse Library'),
+      b.textContent?.includes('Browse library'),
     );
-    if (!browseBtn) throw new Error('missing dialog Browse Library button');
+    if (!browseBtn) throw new Error('missing dialog Browse library button');
     browseBtn.click();
     await nextTick();
     await new Promise((resolve) => setTimeout(resolve, 20));

@@ -72,7 +72,7 @@ test.describe('Quiz Hub live verification', () => {
       page.getByRole('button', { name: /^(Start now|Làm bài ngay)$/i }).first(),
     ).toBeVisible();
     await expect(
-      page.getByRole('button', { name: /^(Play Solo|Làm bài)$/i }).first(),
+      page.getByRole('button', { name: /^(Start|Làm bài)$/i }).first(),
     ).toBeVisible();
 
     expect(failedApiCalls).toEqual([]);

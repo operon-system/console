@@ -28,9 +28,7 @@ async function importPack100(page: import('@playwright/test').Page) {
   await dialog
     .locator('#quiz-import-content')
     .fill(JSON.stringify(pack.questions));
-  await dialog
-    .getByRole('button', { name: /Import Quiz|Lưu vào kho Quiz/i })
-    .click();
+  await dialog.getByRole('button', { name: /^(Import|Nhập đề)$/i }).click();
   await expect(page.getByText(pack.title).first()).toBeVisible();
 }
 
@@ -72,7 +70,7 @@ test.describe('Quiz mobile & iPad responsive + 20/30/40 random mode', () => {
 
     await page.getByRole('button', { name: /30 Qs|30 câu/i }).click();
     await page
-      .getByRole('button', { name: /Play Solo|Làm bài/i })
+      .getByRole('button', { name: /Start|Play Solo|Làm bài/i })
       .first()
       .click();
 
@@ -111,7 +109,7 @@ test.describe('Quiz mobile & iPad responsive + 20/30/40 random mode', () => {
 
     // Default count for 100-question pack is 20 random questions
     await page
-      .getByRole('button', { name: /Play Solo|Làm bài/i })
+      .getByRole('button', { name: /Start|Play Solo|Làm bài/i })
       .first()
       .click();
     await expect(page).toHaveURL(/count=20/);
