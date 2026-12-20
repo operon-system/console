@@ -1,0 +1,8 @@
+{
+  "json.schemas": [
+    {
+      "fileMatch": ["apps/quiz/packs/*.json", "!apps/quiz/packs/*.schema.json"],
+      "url": "./apps/quiz/packs/quiz-pack.schema.json"
+    }
+  ]
+}

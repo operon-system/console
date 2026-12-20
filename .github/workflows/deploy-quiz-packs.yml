@@ -49,8 +49,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Run @operon/quiz-core tests
+        run: pnpm test:unit packages/quiz-core apps/quiz
+
       - name: Validate packs
-        run: node scripts/quiz-hub-mcp/server.mjs validate apps/quiz/packs/*.json
+        run: pnpm quiz:validate
 
   publish:
     name: Publish quiz packs
@@ -88,10 +91,51 @@ jobs:
           SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
         run: |
           npx --yes supabase@latest link --project-ref "$SUPABASE_PROJECT_REF" --workdir apps/quiz
-          npx --yes supabase@latest db push --workdir apps/quiz
+          npx --yes supabase@latest db push --workdir apps/quiz --remote
 
       - name: Publish changed packs
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL || vars.VITE_QUIZ_HUB_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-        run: node scripts/quiz-hub-mcp/server.mjs publish apps/quiz/packs/*.json
+        run: node scripts/quiz-hub-mcp/server.mjs publish apps/quiz/packs
+
+  verify:
+    name: Verify Supabase & Live Hub
+    needs: publish
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout console
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        with:
+          package_json_file: package.json
+
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify public Supabase catalog (anon RLS)
+        env:
+          VITE_QUIZ_HUB_URL: ${{ vars.VITE_QUIZ_HUB_URL || vars.SUPABASE_URL }}
+          VITE_QUIZ_HUB_KEY: ${{ vars.VITE_QUIZ_HUB_KEY }}
+        run: pnpm quiz:verify-remote
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install chromium --with-deps
+
+      - name: Verify live Quiz Hub output (quiz.tuquet.com/hub)
+        env:
+          PLAYWRIGHT_BASE_URL: https://quiz.tuquet.com
+          QUIZ_HUB_LIVE_URL: https://quiz.tuquet.com
+        run: pnpm exec playwright test e2e/quiz/hub-live.spec.ts

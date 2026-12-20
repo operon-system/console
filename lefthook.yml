@@ -63,6 +63,11 @@ pre-commit:
       stage_fixed: true
     - name: checkI18n
       run: pnpm run check:i18n
+    - name: validateQuizPacks
+      glob: 'apps/quiz/packs/*.json'
+      exclude:
+        - 'apps/quiz/packs/*.schema.json'
+      run: node scripts/quiz-hub-mcp/server.mjs validate {staged_files}
     - name: checkType
       run: pnpm check:type
 

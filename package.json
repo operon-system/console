@@ -85,7 +85,10 @@
     "update:deps": "npx taze -r -w",
     "updater:simulate": "node scripts/simulate-updater.mjs",
     "build:quiz": "pnpm -F @operon/quiz run build",
-    "dev:quiz": "pnpm -F @operon/quiz run dev"
+    "dev:quiz": "pnpm -F @operon/quiz run dev",
+    "quiz:publish:dry": "node scripts/quiz-hub-mcp/server.mjs publish --dry-run apps/quiz/packs",
+    "quiz:validate": "node scripts/quiz-hub-mcp/server.mjs validate apps/quiz/packs",
+    "quiz:verify-remote": "node scripts/quiz-hub-mcp/server.mjs verify-remote apps/quiz/packs"
   },
   "devDependencies": {
     "@operon/commitlint-config": "workspace:*",

@@ -1,28 +1,44 @@
 #!/usr/bin/env node
 // Minimal stdio MCP server for the quiz hub: reads/writes Supabase `quiz_packs`
 // with the project secret key from the environment (never shipped to browsers).
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { basename, join } from 'node:path';
 import readline from 'node:readline';
 
-import { validatePackQuestions } from '@operon/quiz-core';
+import {
+  MAX_PACK_BYTES,
+  PACK_SLUG_RE,
+  validateQuizPack,
+} from '@operon/quiz-core';
 
 const SERVER_INFO = { name: 'quiz-hub', version: '0.1.0' };
 const PROTOCOL_VERSION = '2025-06-18';
-const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,63}$/;
 
-function envConfig() {
-  const url = (process.env.SUPABASE_URL ?? '').trim().replace(/\/+$/, '');
-  const key = (process.env.SUPABASE_SECRET_KEY ?? '').trim();
+function envConfig({ allowAnon = false } = {}) {
+  const url = (
+    process.env.SUPABASE_URL ??
+    process.env.VITE_QUIZ_HUB_URL ??
+    ''
+  )
+    .trim()
+    .replace(/\/+$/, '');
+  const key = (
+    allowAnon
+      ? (process.env.VITE_QUIZ_HUB_KEY ?? process.env.SUPABASE_SECRET_KEY ?? '')
+      : (process.env.SUPABASE_SECRET_KEY ?? '')
+  ).trim();
   if (!url || !key) {
     throw new Error(
-      'SUPABASE_URL and SUPABASE_SECRET_KEY must be set for the quiz-hub MCP server.',
+      allowAnon
+        ? 'VITE_QUIZ_HUB_URL (or SUPABASE_URL) and VITE_QUIZ_HUB_KEY must be set.'
+        : 'SUPABASE_URL (or VITE_QUIZ_HUB_URL) and SUPABASE_SECRET_KEY must be set.',
     );
   }
   return { key, url };
 }
 
-async function rest(method, path, { body, prefer } = {}) {
-  const { key, url } = envConfig();
+async function rest(method, path, { allowAnon = false, body, prefer } = {}) {
+  const { key, url } = envConfig({ allowAnon });
   const headers = {
     apikey: key,
     Authorization: `Bearer ${key}`,
@@ -40,7 +56,7 @@ async function rest(method, path, { body, prefer } = {}) {
 }
 
 function assertSlug(id) {
-  if (typeof id !== 'string' || !SLUG_RE.test(id)) {
+  if (typeof id !== 'string' || !PACK_SLUG_RE.test(id)) {
     throw new Error(
       'id must be a lowercase slug (a-z, 0-9, dash), 2-64 chars, e.g. rust-async-basics',
     );
@@ -58,28 +74,8 @@ function stableStringify(value) {
   return JSON.stringify(value);
 }
 
-function normalizePackInput(a) {
-  const id = assertSlug(a.id);
-  if (typeof a.title !== 'string' || !a.title.trim()) {
-    throw new Error('title is required.');
-  }
-  const { errors, questions } = validatePackQuestions(a.questions);
-  if (errors.length > 0) {
-    throw new Error(`Pack validation failed:\n- ${errors.join('\n- ')}`);
-  }
-  return {
-    category: (a.category ?? 'general').trim() || 'general',
-    description: (a.description ?? '').trim(),
-    difficulty: ['easy', 'hard'].includes(a.difficulty)
-      ? a.difficulty
-      : 'medium',
-    id,
-    language: (a.language ?? 'en').trim() || 'en',
-    published: a.published === undefined ? null : Boolean(a.published),
-    question_count: questions.length,
-    questions,
-    title: a.title.trim(),
-  };
+function normalizePackInput(a, expectedId) {
+  return validateQuizPack(a, { expectedId, maxBytes: MAX_PACK_BYTES });
 }
 
 function comparablePayload(payload) {
@@ -267,12 +263,48 @@ async function handle(msg) {
   });
 }
 
-async function cliPublish(files) {
-  if (files.length === 0)
-    throw new Error('Usage: server.mjs publish <pack.json...>');
-  for (const file of files) {
+function resolvePackFiles(inputs) {
+  const files = [];
+  for (const target of inputs) {
+    const stat = statSync(target, { throwIfNoEntry: false });
+    if (stat?.isDirectory()) {
+      for (const entry of readdirSync(target).toSorted()) {
+        if (entry.endsWith('.json') && !entry.endsWith('.schema.json')) {
+          files.push(join(target, entry));
+        }
+      }
+    } else if (stat?.isFile()) {
+      if (!target.endsWith('.schema.json')) files.push(target);
+    } else {
+      throw new Error(`Path not found: ${target}`);
+    }
+  }
+  return files;
+}
+
+function loadAndValidatePacks(inputs) {
+  const files = resolvePackFiles(inputs);
+  if (files.length === 0) {
+    throw new Error('No quiz pack JSON files found.');
+  }
+  const seen = new Set();
+  return files.map((file) => {
     const raw = JSON.parse(readFileSync(file, 'utf8'));
-    const payload = normalizePackInput(raw);
+    const expectedId = basename(file, '.json');
+    const payload = normalizePackInput(raw, expectedId);
+    if (seen.has(payload.id)) {
+      throw new Error(`Duplicate pack id '${payload.id}'.`);
+    }
+    seen.add(payload.id);
+    return { file, payload };
+  });
+}
+
+async function cliPublish(args) {
+  const dryRun = args.includes('--dry-run');
+  const inputs = args.filter((arg) => arg !== '--dry-run');
+  const packs = loadAndValidatePacks(inputs);
+  for (const { payload } of packs) {
     const existing = await rest(
       'GET',
       `quiz_packs?id=eq.${encodeURIComponent(payload.id)}&select=*`,
@@ -288,6 +320,12 @@ async function cliPublish(files) {
       console.log(`unchanged ${payload.id} v${current.version}`);
       continue;
     }
+    const nextVersion = current ? current.version + 1 : 1;
+    if (dryRun) {
+      const action = current ? `bump v${current.version} -> v${nextVersion}` : 'create v1';
+      console.log(`[dry-run] ${action} ${payload.id} (${payload.question_count} questions)`);
+      continue;
+    }
     const row = {
       ...payload,
       published:
@@ -295,7 +333,7 @@ async function cliPublish(files) {
           ? Boolean(current?.published ?? false)
           : payload.published,
       updated_at: new Date().toISOString(),
-      version: current ? current.version + 1 : 1,
+      version: nextVersion,
     };
     const saved = await rest(
       'POST',
@@ -312,26 +350,65 @@ async function cliPublish(files) {
   }
 }
 
-function cliValidate(files) {
-  if (files.length === 0)
-    throw new Error('Usage: server.mjs validate <pack.json...>');
-  const seen = new Set();
-  for (const file of files) {
-    const raw = JSON.parse(readFileSync(file, 'utf8'));
-    const payload = normalizePackInput(raw);
-    if (seen.has(payload.id))
-      throw new Error(`Duplicate pack id '${payload.id}'.`);
-    seen.add(payload.id);
+function cliValidate(inputs) {
+  const packs = loadAndValidatePacks(inputs);
+  for (const { payload } of packs) {
     console.log(`ok ${payload.id} (${payload.question_count} questions)`);
   }
 }
 
+async function cliVerifyRemote(inputs) {
+  const packs = loadAndValidatePacks(inputs);
+  const catalog = await rest(
+    'GET',
+    'quiz_packs?published=eq.true&select=id,title,question_count,version,updated_at',
+    { allowAnon: true },
+  );
+  const byId = new Map((Array.isArray(catalog) ? catalog : []).map((row) => [row.id, row]));
+
+  for (const { payload } of packs) {
+    const remote = byId.get(payload.id);
+    if (payload.published === true) {
+      if (!remote) {
+        throw new Error(`Published pack '${payload.id}' is missing from public Supabase API.`);
+      }
+      if (remote.question_count !== payload.question_count) {
+        throw new Error(
+          `Pack '${payload.id}' question_count mismatch: local=${payload.question_count}, remote=${remote.question_count}`,
+        );
+      }
+      if (remote.title !== payload.title) {
+        throw new Error(
+          `Pack '${payload.id}' title mismatch: local='${payload.title}', remote='${remote.title}'`,
+        );
+      }
+      const detail = await rest(
+        'GET',
+        `quiz_packs?id=eq.${encodeURIComponent(payload.id)}&published=eq.true&select=id,questions`,
+        { allowAnon: true },
+      );
+      const serialized = JSON.stringify(detail?.[0]?.questions ?? []);
+      if (serialized.length > MAX_PACK_BYTES) {
+        throw new Error(`Remote pack '${payload.id}' exceeds ${MAX_PACK_BYTES} bytes.`);
+      }
+      console.log(`verified ${payload.id} v${remote.version} (${remote.question_count} questions)`);
+    } else if (payload.published === false && remote) {
+      throw new Error(`Unpublished pack '${payload.id}' is unexpectedly exposed on public API.`);
+    }
+  }
+}
+
 const cliMode = process.argv[2];
-if (cliMode === 'publish' || cliMode === 'validate') {
-  const files = process.argv.slice(3);
+if (
+  cliMode === 'publish' ||
+  cliMode === 'validate' ||
+  cliMode === 'verify-remote'
+) {
+  const args = process.argv.slice(3);
   try {
-    if (cliMode === 'publish') await cliPublish(files);
-    else cliValidate(files);
+    if (cliMode === 'publish') await cliPublish(args);
+    else if (cliMode === 'verify-remote') await cliVerifyRemote(args);
+    else cliValidate(args);
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exitCode = 1;

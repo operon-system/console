@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { validatePackQuestions } from '../logic';
+import { validatePackQuestions, validateQuizPack } from '../logic';
 
 describe('validatePackQuestions', () => {
   it('accepts a well-formed pack and sanitizes it', () => {
@@ -69,5 +69,95 @@ describe('validatePackQuestions', () => {
     expect(validatePackQuestions('nope').errors[0]).toContain(
       'must be an array',
     );
+  });
+
+  it('enforces single-choice exact answer count, unique options/indices, media rules, and unknown fields', () => {
+    const res = validatePackQuestions([
+      { correctIndices: [0, 1], options: ['A', 'B'], question: 'Q1' },
+      { correctIndices: [0], options: ['Same', 'same'], question: 'Q2' },
+      {
+        correctIndices: [0, 0],
+        options: ['A', 'B'],
+        question: 'Q3',
+        questionType: 'multi',
+      },
+      {
+        correctIndices: [0],
+        mediaContent: 'https://example.com/a.png',
+        mediaType: 'image_data',
+        options: ['A', 'B'],
+        question: 'Q4',
+      },
+      {
+        correctIndex: [0],
+        correctIndices: [0],
+        options: ['A', 'B'],
+        question: 'Q5',
+      },
+    ]);
+    expect(res.errors).toEqual([
+      'question 1: single choice must have exactly 1 correct answer',
+      'question 2: duplicate options are not allowed',
+      'question 3: duplicate correctIndices are not allowed',
+      'question 4: image_data mediaContent must be a data:image/ URI',
+      "question 5: unknown field 'correctIndex'",
+    ]);
+  });
+
+  it('validates complete quiz pack metadata, expectedId, difficulty, and maxBytes', () => {
+    const valid = validateQuizPack(
+      {
+        $schema: './quiz-pack.schema.json',
+        category: 'math',
+        difficulty: 'easy',
+        id: 'math-g1',
+        language: 'vi',
+        published: true,
+        questions: [
+          { correctIndices: [0], options: ['1', '2'], question: '1+0?' },
+        ],
+        title: 'Math G1',
+      },
+      { expectedId: 'math-g1' },
+    );
+    expect(valid.id).toBe('math-g1');
+    expect(valid.question_count).toBe(1);
+
+    expect(() =>
+      validateQuizPack(
+        {
+          id: 'math-g1',
+          questions: [
+            { correctIndices: [0], options: ['1', '2'], question: 'Q' },
+          ],
+          title: 'T',
+        },
+        { expectedId: 'other-id' },
+      ),
+    ).toThrow(/must match file name/);
+
+    expect(() =>
+      validateQuizPack({
+        difficulty: 'insane',
+        id: 'math-g1',
+        questions: [
+          { correctIndices: [0], options: ['1', '2'], question: 'Q' },
+        ],
+        title: 'T',
+      }),
+    ).toThrow(/difficulty/);
+
+    expect(() =>
+      validateQuizPack(
+        {
+          id: 'math-g1',
+          questions: [
+            { correctIndices: [0], options: ['1', '2'], question: 'Q' },
+          ],
+          title: 'T',
+        },
+        { maxBytes: 10 },
+      ),
+    ).toThrow(/exceeds 10 bytes/);
   });
 });

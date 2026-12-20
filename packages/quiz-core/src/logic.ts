@@ -254,8 +254,51 @@ export interface PackValidationResult {
   questions: UpsertQuizQuestionInput[];
 }
 
+export interface NormalizedQuizPack {
+  category: string;
+  description: string;
+  difficulty: 'easy' | 'hard' | 'medium';
+  id: string;
+  language: string;
+  published: boolean | null;
+  question_count: number;
+  questions: Required<UpsertQuizQuestionInput>[];
+  title: string;
+}
+
+export interface QuizPackValidationOptions {
+  expectedId?: string;
+  maxBytes?: number;
+}
+
+export const PACK_SLUG_RE = /^[a-z0-9][a-z0-9-]{1,63}$/;
+export const MAX_PACK_BYTES = 400_000;
+const LANGUAGE_RE = /^[a-z]{2}(?:-[A-Za-z0-9]{2,8})?$/;
 const MAX_PACK_QUESTIONS = 500;
 const MAX_MEDIA_CONTENT_CHARS = 64 * 1024;
+const VALID_DIFFICULTIES = new Set(['easy', 'hard', 'medium']);
+const VALID_PACK_KEYS = new Set([
+  '$schema',
+  'category',
+  'description',
+  'difficulty',
+  'id',
+  'language',
+  'published',
+  'questions',
+  'title',
+]);
+const VALID_QUESTION_KEYS = new Set([
+  'correctIndices',
+  'durationSeconds',
+  'explanation',
+  'mediaContent',
+  'mediaType',
+  'options',
+  'points',
+  'question',
+  'questionType',
+]);
 const VALID_TYPES = new Set([
   'multi',
   'multiple',
@@ -285,7 +328,17 @@ export function validatePackQuestions(raw: unknown): PackValidationResult {
 
   raw.forEach((item, idx) => {
     const n = idx + 1;
-    const q = (item ?? {}) as Record<string, unknown>;
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+      errors.push(`question ${n}: must be an object`);
+      return;
+    }
+    const q = item as Record<string, unknown>;
+    for (const key of Object.keys(q)) {
+      if (!VALID_QUESTION_KEYS.has(key)) {
+        errors.push(`question ${n}: unknown field '${key}'`);
+        return;
+      }
+    }
     if (typeof q.question !== 'string' || q.question.trim().length === 0) {
       errors.push(`question ${n}: text is required`);
       return;
@@ -314,6 +367,11 @@ export function validatePackQuestions(raw: unknown): PackValidationResult {
       errors.push(`question ${n}: needs 2 to 5 options`);
       return;
     }
+    const optionKeys = new Set(options.map((opt) => opt.toLowerCase()));
+    if (optionKeys.size !== options.length) {
+      errors.push(`question ${n}: duplicate options are not allowed`);
+      return;
+    }
 
     const rawType =
       typeof q.questionType === 'string' ? q.questionType : 'single';
@@ -325,6 +383,10 @@ export function validatePackQuestions(raw: unknown): PackValidationResult {
     const questionType = normalizeQuestionType(rawType);
 
     const rawIndices = Array.isArray(q.correctIndices) ? q.correctIndices : [];
+    if (q.correctIndices !== undefined && !Array.isArray(q.correctIndices)) {
+      errors.push(`question ${n}: correctIndices must be an array`);
+      return;
+    }
     const validIndices = rawIndices.filter(
       (v): v is number =>
         typeof v === 'number' &&
@@ -338,7 +400,19 @@ export function validatePackQuestions(raw: unknown): PackValidationResult {
       );
       return;
     }
-    if (questionType !== 'survey' && validIndices.length === 0) {
+    if (new Set(validIndices).size !== validIndices.length) {
+      errors.push(`question ${n}: duplicate correctIndices are not allowed`);
+      return;
+    }
+    if (questionType === 'single' && validIndices.length !== 1) {
+      errors.push(
+        validIndices.length === 0
+          ? `question ${n}: at least one correct answer is required`
+          : `question ${n}: single choice must have exactly 1 correct answer`,
+      );
+      return;
+    }
+    if (questionType === 'multi' && validIndices.length === 0) {
       errors.push(`question ${n}: at least one correct answer is required`);
       return;
     }
@@ -365,16 +439,35 @@ export function validatePackQuestions(raw: unknown): PackValidationResult {
       );
       return;
     }
-    const mediaType = typeof q.mediaType === 'string' ? q.mediaType : 'none';
-    if (!['code', 'image_data', 'none'].includes(mediaType.toLowerCase())) {
+    const rawMediaType =
+      typeof q.mediaType === 'string'
+        ? q.mediaType.trim().toLowerCase()
+        : 'none';
+    if (!['code', 'image_data', 'none'].includes(rawMediaType)) {
       errors.push(`question ${n}: mediaType must be none, code or image_data`);
       return;
     }
     const mediaContent =
-      typeof q.mediaContent === 'string' ? q.mediaContent : '';
+      typeof q.mediaContent === 'string' ? q.mediaContent.trim() : '';
     if (mediaContent.length > MAX_MEDIA_CONTENT_CHARS) {
       errors.push(
         `question ${n}: mediaContent exceeds ${MAX_MEDIA_CONTENT_CHARS} characters`,
+      );
+      return;
+    }
+    if (rawMediaType === 'image_data' && !/^data:image\//i.test(mediaContent)) {
+      errors.push(
+        `question ${n}: image_data mediaContent must be a data:image/ URI`,
+      );
+      return;
+    }
+    if (rawMediaType === 'code' && mediaContent.length === 0) {
+      errors.push(`question ${n}: code mediaContent must not be empty`);
+      return;
+    }
+    if (rawMediaType === 'none' && mediaContent.length > 0) {
+      errors.push(
+        `question ${n}: mediaContent must be empty when mediaType is none`,
       );
       return;
     }
@@ -386,7 +479,7 @@ export function validatePackQuestions(raw: unknown): PackValidationResult {
           typeof q.durationSeconds === 'number' ? q.durationSeconds : undefined,
         explanation: typeof q.explanation === 'string' ? q.explanation : '',
         mediaContent,
-        mediaType,
+        mediaType: rawMediaType,
         options,
         points: typeof q.points === 'number' ? q.points : undefined,
         question: questionText,
@@ -396,4 +489,95 @@ export function validatePackQuestions(raw: unknown): PackValidationResult {
   });
 
   return { errors, questions };
+}
+
+/** Validates and normalizes a complete quiz pack file or MCP payload. */
+export function validateQuizPack(
+  raw: unknown,
+  options: QuizPackValidationOptions = {},
+): NormalizedQuizPack {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    throw new Error('Pack must be a JSON object.');
+  }
+  const obj = raw as Record<string, unknown>;
+  for (const key of Object.keys(obj)) {
+    if (!VALID_PACK_KEYS.has(key)) {
+      throw new Error(`Unknown pack field '${key}'.`);
+    }
+  }
+  if (typeof obj.id !== 'string' || !PACK_SLUG_RE.test(obj.id)) {
+    throw new Error(
+      'id must be a lowercase slug (a-z, 0-9, dash), 2-64 chars, e.g. rust-async-basics',
+    );
+  }
+  if (options.expectedId && obj.id !== options.expectedId) {
+    throw new Error(
+      `Pack id '${obj.id}' must match file name '${options.expectedId}.json'.`,
+    );
+  }
+  if (typeof obj.title !== 'string' || !obj.title.trim()) {
+    throw new Error('title is required.');
+  }
+  if (obj.description !== undefined && typeof obj.description !== 'string') {
+    throw new TypeError('description must be a string.');
+  }
+  if (obj.category !== undefined && typeof obj.category !== 'string') {
+    throw new TypeError('category must be a string.');
+  }
+  if (
+    obj.difficulty !== undefined &&
+    (typeof obj.difficulty !== 'string' ||
+      !VALID_DIFFICULTIES.has(obj.difficulty.trim().toLowerCase()))
+  ) {
+    throw new Error("difficulty must be 'easy', 'medium', or 'hard'.");
+  }
+  if (
+    obj.language !== undefined &&
+    (typeof obj.language !== 'string' || !LANGUAGE_RE.test(obj.language.trim()))
+  ) {
+    throw new Error(
+      "language must be a valid language tag, e.g. 'en' or 'vi'.",
+    );
+  }
+  if (obj.published !== undefined && typeof obj.published !== 'boolean') {
+    throw new TypeError('published must be a boolean.');
+  }
+
+  const { errors, questions } = validatePackQuestions(obj.questions);
+  if (errors.length > 0) {
+    throw new Error(`Pack validation failed:\n- ${errors.join('\n- ')}`);
+  }
+
+  const normalizedQuestions = questions.map((q) => sanitizeQuestion(q));
+  const maxBytes = options.maxBytes ?? MAX_PACK_BYTES;
+  const serializedBytes = new TextEncoder().encode(
+    JSON.stringify(normalizedQuestions),
+  ).length;
+  if (serializedBytes > maxBytes) {
+    throw new Error(
+      `Pack questions payload (${serializedBytes} bytes) exceeds ${maxBytes} bytes limit.`,
+    );
+  }
+
+  return {
+    category:
+      typeof obj.category === 'string' && obj.category.trim()
+        ? obj.category.trim()
+        : 'general',
+    description:
+      typeof obj.description === 'string' ? obj.description.trim() : '',
+    difficulty:
+      typeof obj.difficulty === 'string'
+        ? (obj.difficulty.trim().toLowerCase() as 'easy' | 'hard' | 'medium')
+        : 'medium',
+    id: obj.id,
+    language:
+      typeof obj.language === 'string' && obj.language.trim()
+        ? obj.language.trim()
+        : 'en',
+    published: obj.published === undefined ? null : obj.published,
+    question_count: normalizedQuestions.length,
+    questions: normalizedQuestions,
+    title: obj.title.trim(),
+  };
 }
