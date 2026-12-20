@@ -97,7 +97,7 @@ export function exportQuizFile(
   if (format === 'csv') {
     downloadTextFile(
       `${base}.csv`,
-      buildQuizCsv(quiz),
+      `\uFEFF${buildQuizCsv(quiz)}`,
       'text/csv;charset=utf-8',
     );
     return;

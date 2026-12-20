@@ -8,12 +8,36 @@ export interface PlayQuestionItem {
   question: QuizQuestionRecord;
 }
 
+export type PlaySourceMode = 'all' | 'mistakes' | 'unseen';
+
 export interface PlaySessionOptions {
   count?: number;
+  examMode?: boolean;
+  limitMinutes?: number;
+  seed?: string;
   shuffle?: boolean;
+  shuffleOptions?: boolean;
+  shuffleQuestions?: boolean;
+  source?: PlaySourceMode;
 }
 
 export const QUICK_SESSION_COUNTS = [20, 30, 40] as const;
+
+/** Deterministic seeded PRNG (Mulberry32) so matching exam codes generate identical papers. */
+export function createSeededRng(seedText: string): () => number {
+  let h = 2_166_136_261;
+  for (let i = 0; i < seedText.length; i += 1) {
+    h ^= seedText.codePointAt(i) ?? 0;
+    h = Math.imul(h, 16_777_619);
+  }
+  let state = h >>> 0;
+  return () => {
+    state = (state + 0x6d_2b_79_f5) >>> 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
+  };
+}
 
 function shuffleArray<T>(items: readonly T[], rng: () => number): T[] {
   const copy = [...items];
@@ -29,14 +53,19 @@ function shuffleArray<T>(items: readonly T[], rng: () => number): T[] {
   return copy;
 }
 
-/** Builds a solo or subset play session, optionally shuffling questions and options. */
+/** Builds a solo, filtered, or seeded play session with independent question/option shuffling. */
 export function buildPlaySession(
   questions: readonly QuizQuestionRecord[],
   options: PlaySessionOptions = {},
-  rng: () => number = Math.random,
+  rng?: () => number,
 ): PlayQuestionItem[] {
-  const shouldShuffle = Boolean(options.shuffle);
-  const ordered = shouldShuffle ? shuffleArray(questions, rng) : [...questions];
+  const activeRng =
+    rng ?? (options.seed ? createSeededRng(options.seed) : Math.random);
+  const shuffleQ = options.shuffleQuestions ?? Boolean(options.shuffle);
+  const shuffleO = options.shuffleOptions ?? Boolean(options.shuffle);
+  const ordered = shuffleQ
+    ? shuffleArray(questions, activeRng)
+    : [...questions];
   const limit =
     typeof options.count === 'number' &&
     Number.isInteger(options.count) &&
@@ -48,7 +77,7 @@ export function buildPlaySession(
   return ordered.slice(0, limit).map((question) => {
     const baseOrder = question.options.map((_, idx) => idx);
     return {
-      optionOrder: shouldShuffle ? shuffleArray(baseOrder, rng) : baseOrder,
+      optionOrder: shuffleO ? shuffleArray(baseOrder, activeRng) : baseOrder,
       question,
     };
   });
@@ -91,7 +120,7 @@ export function isDisplayedOptionCorrect(
   );
 }
 
-/** Parses `count` and `shuffle` URL query params safely. */
+/** Parses session configuration URL query params safely while staying backward-compatible with `shuffle=1`. */
 export function parsePlaySessionOptions(
   query: Record<string, unknown>,
 ): PlaySessionOptions {
@@ -101,9 +130,62 @@ export function parsePlaySessionOptions(
       : Number.NaN;
   const count =
     Number.isInteger(rawCount) && rawCount > 0 ? rawCount : undefined;
-  const shuffleFlag =
+  const legacyShuffle =
     query.shuffle === '1' || query.shuffle === 'true' || count !== undefined;
-  return { count, shuffle: shuffleFlag };
+  const shuffleQuestions =
+    typeof query.shuffleQ === 'string'
+      ? query.shuffleQ === '1' || query.shuffleQ === 'true'
+      : legacyShuffle;
+  const shuffleOptions =
+    typeof query.shuffleO === 'string'
+      ? query.shuffleO === '1' || query.shuffleO === 'true'
+      : legacyShuffle;
+  const rawLimit =
+    typeof query.limit === 'string'
+      ? Number.parseInt(query.limit, 10)
+      : Number.NaN;
+  const limitMinutes =
+    Number.isInteger(rawLimit) && rawLimit > 0 ? rawLimit : undefined;
+  const seed =
+    typeof query.seed === 'string' && query.seed.trim()
+      ? query.seed.trim().slice(0, 24)
+      : undefined;
+  const source: PlaySourceMode =
+    query.source === 'mistakes' || query.source === 'unseen'
+      ? query.source
+      : 'all';
+  const examMode = query.exam === '1' || query.exam === 'true';
+  return {
+    count,
+    examMode: examMode || undefined,
+    limitMinutes,
+    seed,
+    shuffle: shuffleQuestions || shuffleOptions,
+    shuffleOptions,
+    shuffleQuestions,
+    source: source === 'all' ? undefined : source,
+  };
+}
+
+export function buildPlayQueryParams(
+  options: PlaySessionOptions,
+): Record<string, string> {
+  const q: Record<string, string> = {};
+  if (options.count && options.count > 0) q.count = String(options.count);
+  if (options.shuffleQuestions !== undefined) {
+    q.shuffleQ = options.shuffleQuestions ? '1' : '0';
+  }
+  if (options.shuffleOptions !== undefined) {
+    q.shuffleO = options.shuffleOptions ? '1' : '0';
+  }
+  if (options.shuffleQuestions || options.shuffleOptions) q.shuffle = '1';
+  if (options.source && options.source !== 'all') q.source = options.source;
+  if (options.examMode) q.exam = '1';
+  if (options.seed?.trim()) q.seed = options.seed.trim();
+  if (options.limitMinutes && options.limitMinutes > 0) {
+    q.limit = String(options.limitMinutes);
+  }
+  return q;
 }
 
 /** Formats elapsed quiz duration as MM:SS (or H:MM:SS after 1 hour). */
@@ -131,6 +213,7 @@ export interface PersistedPlaySession {
   checkedMap: Record<string, boolean>;
   currentIndex: number;
   elapsedMs: number;
+  flaggedMap?: Record<string, boolean>;
   items: { optionOrder: number[]; questionId: string }[];
   responseMsMap: Record<string, number>;
   savedAt: number;
@@ -142,6 +225,7 @@ export interface RestoredPlaySession {
   checkedMap: Record<string, boolean>;
   currentIndex: number;
   elapsedMs: number;
+  flaggedMap: Record<string, boolean>;
   items: PlayQuestionItem[];
   responseMsMap: Record<string, number>;
   selectedMap: Record<string, number[]>;
@@ -155,7 +239,16 @@ export function buildPlaySessionStorageKey(
 ): string {
   const countPart = options.count ?? 'all';
   const shufflePart = options.shuffle ? '1' : '0';
-  return `${PLAY_SESSION_STORAGE_PREFIX}${quizId}:${mode}:${countPart}:${shufflePart}`;
+  const extra = [
+    options.examMode ? 'ex1' : '',
+    options.source && options.source !== 'all' ? options.source : '',
+    options.seed ? `s${options.seed}` : '',
+  ]
+    .filter(Boolean)
+    .join('-');
+  return extra
+    ? `${PLAY_SESSION_STORAGE_PREFIX}${quizId}:${mode}:${countPart}:${shufflePart}:${extra}`
+    : `${PLAY_SESSION_STORAGE_PREFIX}${quizId}:${mode}:${countPart}:${shufflePart}`;
 }
 
 function isValidOptionOrder(
@@ -185,6 +278,7 @@ export function savePlaySession(
     checkedMap: Record<string, boolean>;
     currentIndex: number;
     elapsedMs: number;
+    flaggedMap?: Record<string, boolean>;
     items: readonly PlayQuestionItem[];
     responseMsMap: Record<string, number>;
     selectedMap: Record<string, number[]>;
@@ -197,6 +291,7 @@ export function savePlaySession(
       checkedMap: session.checkedMap,
       currentIndex: session.currentIndex,
       elapsedMs: Math.max(0, Math.round(session.elapsedMs)),
+      flaggedMap: session.flaggedMap ?? {},
       items: session.items.map((item) => ({
         optionOrder: [...item.optionOrder],
         questionId: item.question.id,
@@ -369,6 +464,10 @@ export function loadPlaySession(
         parsed.elapsedMs >= 0
           ? parsed.elapsedMs
           : 0,
+      flaggedMap:
+        parsed.flaggedMap && typeof parsed.flaggedMap === 'object'
+          ? parsed.flaggedMap
+          : {},
       items,
       responseMsMap:
         parsed.responseMsMap && typeof parsed.responseMsMap === 'object'

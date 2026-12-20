@@ -6,7 +6,7 @@
   "difficulty": "medium",
   "language": "vi",
   "published": true,
-  "tags": ["toan-lop-1", "gdpt-2018"],
+  "tags": ["lop-1", "toan-lop-1", "gdpt-2018"],
   "questions": [
     {
       "question": "Điền dấu thích hợp: 42 + 31 ... 95 - 22",

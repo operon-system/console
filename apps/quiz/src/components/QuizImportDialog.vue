@@ -71,6 +71,7 @@ import {
 
 const emit = defineEmits<{
   imported: [title: string, count: number, id: string];
+  merged: [title: string, added: number, skipped: number, id: string];
 }>();
 
 const open = defineModel<boolean>('open', { default: false });
@@ -101,14 +102,18 @@ const form = reactive<{
   content: string;
   difficulty: string;
   format: ImportFormat;
+  targetQuizId: string;
   title: string;
 }>({
   category: 'general',
   content: '',
   difficulty: 'medium',
   format: 'csv',
+  targetQuizId: '__new__',
   title: '',
 });
+
+const isAppending = computed(() => form.targetQuizId !== '__new__');
 
 const aiForm = reactive<{
   count: number;
@@ -294,11 +299,31 @@ async function jumpToPasteFromAi() {
 }
 
 async function handleSubmit() {
-  if (!form.title.trim() || !form.content.trim()) return;
+  if (!form.content.trim()) return;
+  if (!isAppending.value && !form.title.trim()) return;
   submitting.value = true;
   errMsg.value = null;
   try {
     const cleaned = stripCodeFences(form.content);
+    if (isAppending.value) {
+      const merged = await store.appendQuizQuestions(form.targetQuizId, {
+        content: cleaned,
+        format: form.format,
+      });
+      emit(
+        'merged',
+        merged.quiz.title,
+        merged.addedCount,
+        merged.skippedCount,
+        merged.quiz.id,
+      );
+      form.content = '';
+      form.targetQuizId = '__new__';
+      previewOpen.value = false;
+      activeTab.value = 'paste';
+      open.value = false;
+      return;
+    }
     const created = await store.importQuiz({
       category: form.category.trim() || 'general',
       content: cleaned,
@@ -404,7 +429,32 @@ onBeforeUnmount(() => {
           </div>
 
           <FieldGroup class="gap-3.5">
-            <Field>
+            <Field v-if="store.quizzes.length > 0">
+              <FieldLabel for="quiz-import-target">
+                {{ $t('quiz.importTargetLabel') }}
+              </FieldLabel>
+              <Select v-model="form.targetQuizId">
+                <SelectTrigger id="quiz-import-target" class="min-h-10">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="__new__">
+                      {{ $t('quiz.importTargetNew') }}
+                    </SelectItem>
+                    <SelectItem
+                      v-for="q in store.quizzes"
+                      :key="q.id"
+                      :value="q.id"
+                    >
+                      {{ q.title }} ({{ q.questionCount }})
+                    </SelectItem>
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </Field>
+
+            <Field v-if="!isAppending">
               <FieldLabel for="quiz-import-title">
                 {{ $t('quiz.importQuizTitle') }}
               </FieldLabel>
@@ -416,7 +466,10 @@ onBeforeUnmount(() => {
               />
             </Field>
 
-            <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            <div
+              v-if="!isAppending"
+              class="grid grid-cols-1 gap-3.5 sm:grid-cols-2"
+            >
               <Field>
                 <FieldLabel for="quiz-import-category">
                   {{ $t('quiz.importQuizCategory') }}
@@ -744,7 +797,11 @@ onBeforeUnmount(() => {
           <Button
             type="button"
             class="min-h-10"
-            :disabled="submitting || !form.title.trim() || !form.content.trim()"
+            :disabled="
+              submitting ||
+              !form.content.trim() ||
+              (!isAppending && !form.title.trim())
+            "
             @click="handleSubmit"
           >
             <Spinner v-if="submitting" data-icon="inline-start" />

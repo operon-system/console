@@ -4,10 +4,14 @@ import { describe, expect, it } from 'vitest';
 
 import { QuizDatabase } from '../db';
 import {
+  appendQuizQuestions,
   createQuiz,
   deleteQuiz,
+  exportAllQuizData,
+  getAnsweredQuestionIds,
   getLatestAttemptResult,
   getQuiz,
+  importAllQuizData,
   installPack,
   listAttempts,
   listInstalledPacks,
@@ -244,6 +248,59 @@ describe('quiz repository (Dexie / IndexedDB)', () => {
     expect(latest?.responses).toHaveLength(1);
     expect(latest?.responses[0]?.isCorrect).toBe(false);
     expect(latest?.responses[0]?.explanation).toBe('Because B');
+
+    // Editing explanation keeps the exact same question id & wrongCount
+    const edited = await updateQuiz(
+      created.id,
+      {
+        category: 'java',
+        description: 'v3',
+        difficulty: 'hard',
+        questions: [
+          {
+            correctIndices: [1],
+            explanation: 'Updated explanation',
+            id: q.id,
+            options: ['X', 'Y'],
+            question: 'New Q?',
+          },
+        ],
+        source: 'manual',
+        title: 'New Title',
+      },
+      db,
+    );
+    expect(edited.questions[0]?.id).toBe(q.id);
+    expect(edited.questions[0]?.wrongCount).toBe(1);
+    expect(edited.questions[0]?.explanation).toBe('Updated explanation');
+
+    // Appending questions skips duplicates and tracks answered IDs
+    const appended = await appendQuizQuestions(
+      created.id,
+      {
+        content: JSON.stringify([
+          { correctIndices: [1], options: ['X', 'Y'], question: 'New Q?' },
+          { correctIndices: [0], options: ['1', '2'], question: 'Added Q?' },
+        ]),
+        format: 'json',
+      },
+      db,
+    );
+    expect(appended.addedCount).toBe(1);
+    expect(appended.skippedCount).toBe(1);
+    expect(appended.quiz.questions).toHaveLength(2);
+    const answeredIds = await getAnsweredQuestionIds(created.id, db);
+    expect(answeredIds.has(q.id)).toBe(true);
+
+    // Full backup export/restore round-trip into a fresh database
+    const backup = await exportAllQuizData(db);
+    const db2 = makeDb();
+    const restored = await importAllQuizData(backup, db2);
+    expect(restored.quizzes).toBe(1);
+    expect(restored.questions).toBe(2);
+    const restoredQuiz = await getQuiz(created.id, db2);
+    expect(restoredQuiz?.title).toBe('New Title');
     db.close();
+    db2.close();
   });
 });

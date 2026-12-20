@@ -6,7 +6,7 @@
   "difficulty": "medium",
   "language": "vi",
   "published": true,
-  "tags": ["toan-lop-1", "gdpt-2018"],
+  "tags": ["lop-1", "toan-lop-1", "gdpt-2018"],
   "questions": [
     {
       "question": "Chọn TẤT CẢ các số lớn hơn 65:",

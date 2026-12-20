@@ -266,6 +266,19 @@ function notify(
             });
           }
         "
+        @merged="
+          (title, added, skipped, id) => {
+            activeTab = 'library';
+            notify('success', $t('quiz.importMergedMsg', { added, skipped }), {
+              action: {
+                label: $t('quiz.startNow'),
+                onClick: () => startQuiz(id),
+              },
+              description: title,
+              duration: 6000,
+            });
+          }
+        "
       />
       <QuizCreateSheet
         v-model:open="createOpen"

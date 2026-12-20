@@ -3,10 +3,12 @@ import type { QuizQuestionRecord } from '@operon/quiz-core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  buildPlayQueryParams,
   buildPlaySession,
   buildPlaySessionStorageKey,
   clearPlaySession,
   clearQuizSessions,
+  createSeededRng,
   defaultQuizCount,
   findInProgressSession,
   formatElapsedTimer,
@@ -94,12 +96,56 @@ describe('quiz random session helper', () => {
 
     expect(parsePlaySessionOptions({ count: '30', shuffle: '1' })).toEqual({
       count: 30,
+      examMode: undefined,
+      limitMinutes: undefined,
+      seed: undefined,
       shuffle: true,
+      shuffleOptions: true,
+      shuffleQuestions: true,
+      source: undefined,
     });
     expect(parsePlaySessionOptions({ count: 'invalid' })).toEqual({
       count: undefined,
+      examMode: undefined,
+      limitMinutes: undefined,
+      seed: undefined,
       shuffle: false,
+      shuffleOptions: false,
+      shuffleQuestions: false,
+      source: undefined,
     });
+    const customQuery = buildPlayQueryParams({
+      count: 15,
+      examMode: true,
+      limitMinutes: 20,
+      seed: '101',
+      shuffleOptions: false,
+      shuffleQuestions: true,
+      source: 'unseen',
+    });
+    expect(parsePlaySessionOptions(customQuery)).toMatchObject({
+      count: 15,
+      examMode: true,
+      limitMinutes: 20,
+      seed: '101',
+      shuffleOptions: false,
+      shuffleQuestions: true,
+      source: 'unseen',
+    });
+    // Seeded sessions produce identical papers and independent option shuffling
+    const s1 = buildPlaySession(pool, {
+      seed: '101',
+      shuffleOptions: false,
+      shuffleQuestions: true,
+    });
+    const s2 = buildPlaySession(pool, {
+      seed: '101',
+      shuffleOptions: false,
+      shuffleQuestions: true,
+    });
+    expect(s1.map((i) => i.question.id)).toEqual(s2.map((i) => i.question.id));
+    expect(s1[0]?.optionOrder).toEqual([0, 1, 2, 3]);
+    expect(createSeededRng('abc')()).toBe(createSeededRng('abc')());
     expect(defaultQuizCount(100)).toBe(20);
     expect(defaultQuizCount(35)).toBe(0);
     expect(formatElapsedTimer(0)).toBe('00:00');
@@ -153,6 +199,7 @@ describe('play session persistence across reload', () => {
         checkedMap: { [firstId]: true },
         currentIndex: 2,
         elapsedMs: 12_345,
+        flaggedMap: { [firstId]: true },
         items,
         responseMsMap: { [firstId]: 1500 },
         selectedMap: { [firstId]: [1] },
@@ -165,6 +212,7 @@ describe('play session persistence across reload', () => {
     expect(restored).not.toBeNull();
     expect(restored?.currentIndex).toBe(2);
     expect(restored?.elapsedMs).toBe(12_345);
+    expect(restored?.flaggedMap).toEqual({ [firstId]: true });
     expect(restored?.totalAvailable).toBe(10);
     expect(restored?.selectedMap).toEqual({ [firstId]: [1] });
     expect(restored?.checkedMap).toEqual({ [firstId]: true });

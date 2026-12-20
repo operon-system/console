@@ -158,9 +158,13 @@ export async function createQuiz(
   return { ...quiz, questions };
 }
 
+export interface UpdateQuizInput extends Omit<CreateQuizRequest, 'questions'> {
+  questions: (CreateQuizRequest['questions'][number] & { id?: string })[];
+}
+
 export async function updateQuiz(
   id: string,
-  request: CreateQuizRequest,
+  request: UpdateQuizInput,
   db: QuizDatabase = quizDb,
 ): Promise<QuizDetailRecord> {
   const existing = await db.quizzes.get(id);
@@ -172,6 +176,15 @@ export async function updateQuiz(
   if (request.questions.length === 0) {
     throw new Error('A quiz must contain at least one question.');
   }
+  const existingQuestions = await db.questions
+    .where('quizId')
+    .equals(id)
+    .toArray();
+  const byId = new Map(existingQuestions.map((q) => [q.id, q]));
+  const byText = new Map(
+    existingQuestions.map((q) => [q.question.trim().toLowerCase(), q]),
+  );
+  const keptIds = new Set<string>();
   const timestamp = nowIso();
   const quiz: QuizRow = {
     ...existing,
@@ -183,23 +196,180 @@ export async function updateQuiz(
   };
   const questions: QuizQuestionRecord[] = request.questions.map((raw, idx) => {
     const q = sanitizeQuestion(raw);
+    const match =
+      (raw.id ? byId.get(raw.id) : undefined) ??
+      byText.get(q.question.trim().toLowerCase());
+    const preserve = match && !keptIds.has(match.id) ? match : undefined;
+    const finalId = preserve?.id ?? newId('qq');
+    keptIds.add(finalId);
     return {
+      ...q,
+      id: finalId,
+      lastReviewedAt: preserve?.lastReviewedAt ?? null,
+      nextReviewAt: preserve?.nextReviewAt ?? null,
+      orderNo: idx,
+      quizId: id,
+      wrongCount: preserve?.wrongCount ?? 0,
+    };
+  });
+  const staleIds = existingQuestions
+    .map((q) => q.id)
+    .filter((qid) => !keptIds.has(qid));
+
+  await db.transaction('rw', [db.quizzes, db.questions], async () => {
+    await db.quizzes.put(quiz);
+    if (staleIds.length > 0) {
+      await db.questions.bulkDelete(staleIds);
+    }
+    await db.questions.bulkPut(questions);
+  });
+  return { ...quiz, questions };
+}
+
+export interface AppendQuizResult {
+  addedCount: number;
+  quiz: QuizDetailRecord;
+  skippedCount: number;
+}
+
+/** Appends CSV or JSON questions into an existing quiz, skipping exact text duplicates. */
+export async function appendQuizQuestions(
+  quizId: string,
+  payload: { content: string; format: string },
+  db: QuizDatabase = quizDb,
+): Promise<AppendQuizResult> {
+  const existing = await getQuiz(quizId, db);
+  if (!existing) throw new Error('Quiz not found.');
+  const format = payload.format.trim().toLowerCase();
+  let rawQuestions;
+  if (format === 'csv') {
+    rawQuestions = parseQuizCsvQuestions(payload.content);
+  } else if (format === 'json') {
+    rawQuestions = parseQuizJsonQuestions(payload.content);
+  } else {
+    throw new Error("Unsupported import format. Use 'csv' or 'json'.");
+  }
+  if (rawQuestions.length === 0) {
+    throw new Error('Imported payload produced zero questions.');
+  }
+  const seen = new Set(
+    existing.questions.map((q) => q.question.trim().toLowerCase()),
+  );
+  const toInsert: QuizQuestionRecord[] = [];
+  let skippedCount = 0;
+  let orderNo = existing.questions.length;
+  for (const raw of rawQuestions) {
+    const q = sanitizeQuestion(raw);
+    const key = q.question.trim().toLowerCase();
+    if (seen.has(key)) {
+      skippedCount += 1;
+      continue;
+    }
+    seen.add(key);
+    toInsert.push({
       ...q,
       id: newId('qq'),
       lastReviewedAt: null,
       nextReviewAt: null,
-      orderNo: idx,
-      quizId: id,
+      orderNo,
+      quizId,
       wrongCount: 0,
-    };
-  });
-
+    });
+    orderNo += 1;
+  }
+  const updatedAt = nowIso();
   await db.transaction('rw', [db.quizzes, db.questions], async () => {
-    await db.quizzes.put(quiz);
-    await db.questions.where('quizId').equals(id).delete();
-    await db.questions.bulkPut(questions);
+    if (toInsert.length > 0) {
+      await db.questions.bulkPut(toInsert);
+      await db.quizzes.update(quizId, { updatedAt });
+    }
   });
-  return { ...quiz, questions };
+  const quiz = await getQuiz(quizId, db);
+  if (!quiz) throw new Error('Quiz not found.');
+  return { addedCount: toInsert.length, quiz, skippedCount };
+}
+
+export async function getAnsweredQuestionIds(
+  quizId: string,
+  db: QuizDatabase = quizDb,
+): Promise<Set<string>> {
+  const rows = await db.responses.where('quizId').equals(quizId).toArray();
+  return new Set(rows.map((r) => r.questionId));
+}
+
+export interface QuizBackupPayload {
+  attempts: QuizAttemptRecord[];
+  exportedAt: string;
+  packs: PackRow[];
+  questions: QuizQuestionRecord[];
+  quizzes: QuizRow[];
+  responses: {
+    attemptId: string;
+    id: string;
+    isCorrect: boolean;
+    questionId: string;
+    quizId: string;
+    responseMs: number;
+    selectedIndices: number[];
+  }[];
+  version: 1;
+}
+
+export async function exportAllQuizData(
+  db: QuizDatabase = quizDb,
+): Promise<QuizBackupPayload> {
+  const [quizzes, questions, attempts, responses, packs] = await Promise.all([
+    db.quizzes.toArray(),
+    db.questions.toArray(),
+    db.attempts.toArray(),
+    db.responses.toArray(),
+    db.packs.toArray(),
+  ]);
+  return {
+    attempts,
+    exportedAt: nowIso(),
+    packs,
+    questions,
+    quizzes,
+    responses,
+    version: 1,
+  };
+}
+
+/** Merges a full JSON backup back into IndexedDB without wiping unrelated quizzes. */
+export async function importAllQuizData(
+  raw: unknown,
+  db: QuizDatabase = quizDb,
+): Promise<{ quizzes: number; questions: number }> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    throw new Error('Invalid backup file.');
+  }
+  const data = raw as Partial<QuizBackupPayload>;
+  if (!Array.isArray(data.quizzes) || !Array.isArray(data.questions)) {
+    throw new TypeError('Backup file is missing quizzes or questions.');
+  }
+  const attempts = Array.isArray(data.attempts) ? data.attempts : [];
+  const responses = Array.isArray(data.responses) ? data.responses : [];
+  const packs = Array.isArray(data.packs) ? data.packs : [];
+  await db.transaction(
+    'rw',
+    [db.quizzes, db.questions, db.attempts, db.responses, db.packs],
+    async () => {
+      if (data.quizzes && data.quizzes.length > 0) {
+        await db.quizzes.bulkPut(data.quizzes);
+      }
+      if (data.questions && data.questions.length > 0) {
+        await db.questions.bulkPut(data.questions);
+      }
+      if (attempts.length > 0) await db.attempts.bulkPut(attempts);
+      if (responses.length > 0) await db.responses.bulkPut(responses);
+      if (packs.length > 0) await db.packs.bulkPut(packs);
+    },
+  );
+  return {
+    questions: data.questions.length,
+    quizzes: data.quizzes.length,
+  };
 }
 
 export async function importQuiz(

@@ -19,6 +19,7 @@ import {
   Hash,
   Pencil,
   Play,
+  Printer,
   RotateCcw,
   Shuffle,
   SlidersHorizontal,
@@ -40,6 +41,7 @@ import {
 } from '../table/quiz-filter-helpers';
 
 export interface LibraryRowCallbacks {
+  onCustomSession: (quiz: QuizSummaryRecord) => void;
   onDelete: (quiz: QuizSummaryRecord) => void;
   onEdit: (quiz: QuizSummaryRecord) => void;
   onExport: (quiz: QuizSummaryRecord, format: 'csv' | 'json') => void;
@@ -48,6 +50,7 @@ export interface LibraryRowCallbacks {
     mode: 'review_mistakes' | 'solo',
     count?: number,
   ) => void;
+  onPrint: (quiz: QuizSummaryRecord) => void;
   onResults: (quiz: QuizSummaryRecord) => void;
 }
 
@@ -243,12 +246,20 @@ export function createLibraryRowActionGroups(
     });
   }
 
-  const presetItems: TableRowActionGroup['items'] = presets.map((count) => ({
-    icon: Shuffle,
-    id: `random-${count}`,
-    label: $t('quiz.playRandomPreset', { count }),
-    onSelect: () => actions.onPlay(quiz, 'solo', count),
-  }));
+  const presetItems: TableRowActionGroup['items'] = [
+    ...presets.map((count) => ({
+      icon: Shuffle,
+      id: `random-${count}`,
+      label: $t('quiz.playRandomPreset', { count }),
+      onSelect: () => actions.onPlay(quiz, 'solo', count),
+    })),
+    {
+      icon: SlidersHorizontal,
+      id: 'custom-session',
+      label: $t('quiz.customSessionTitle'),
+      onSelect: () => actions.onCustomSession(quiz),
+    },
+  ];
 
   const groups: TableRowActionGroup[] = [{ id: 'play', items: playItems }];
   if (presetItems.length > 0) {
@@ -269,6 +280,12 @@ export function createLibraryRowActionGroups(
           id: 'edit',
           label: $t('quiz.editQuiz'),
           onSelect: () => actions.onEdit(quiz),
+        },
+        {
+          icon: Printer,
+          id: 'print',
+          label: $t('quiz.printWorksheet'),
+          onSelect: () => actions.onPrint(quiz),
         },
         {
           icon: Download,

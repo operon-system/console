@@ -7,7 +7,14 @@
   "difficulty": "hard",
   "language": "vi",
   "published": true,
-  "tags": ["toan-lop-9", "gdpt-2018", "ha-noi", "on-thi-vao-10", "tong-hop"],
+  "tags": [
+    "lop-9",
+    "toan-lop-9",
+    "gdpt-2018",
+    "ha-noi",
+    "on-thi-vao-10",
+    "tong-hop"
+  ],
   "questions": [
     {
       "question": "Điều kiện xác định của biểu thức √(4 - 2x) là gì?",

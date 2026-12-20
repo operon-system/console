@@ -9,17 +9,21 @@ import type {
   SubmitQuizAttemptRequest,
 } from '@operon/quiz-core';
 
-import type { HubPackInput } from '../quiz-repo';
+import type { HubPackInput, UpdateQuizInput } from '../quiz-repo';
 
 import { computed, ref } from 'vue';
 
 import { defineStore } from 'pinia';
 
 import {
+  appendQuizQuestions as appendQuizQuestionsInDb,
   createQuiz as createQuizInDb,
   deleteQuiz as deleteQuizInDb,
+  exportAllQuizData,
+  getAnsweredQuestionIds,
   getLatestAttemptResult,
   getQuiz,
+  importAllQuizData as importAllQuizDataInDb,
   importQuiz as importQuizInDb,
   installPack as installPackInDb,
   listAttempts,
@@ -84,13 +88,31 @@ export const useQuizStore = defineStore('quiz:store', () => {
     return created;
   }
 
-  async function updateQuiz(id: string, payload: CreateQuizRequest) {
+  async function updateQuiz(id: string, payload: UpdateQuizInput) {
     const updated = await updateQuizInDb(id, payload);
     if (activeQuiz.value?.id === id) {
       activeQuiz.value = updated;
     }
     await fetchQuizzes();
     return updated;
+  }
+
+  async function appendQuizQuestions(
+    quizId: string,
+    payload: { content: string; format: string },
+  ) {
+    const result = await appendQuizQuestionsInDb(quizId, payload);
+    if (activeQuiz.value?.id === quizId) {
+      activeQuiz.value = result.quiz;
+    }
+    await fetchQuizzes();
+    return result;
+  }
+
+  async function importAllQuizData(raw: unknown) {
+    const summary = await importAllQuizDataInDb(raw);
+    await fetchQuizzes();
+    return summary;
   }
 
   async function importQuiz(payload: ImportQuizRequest) {
@@ -154,11 +176,15 @@ export const useQuizStore = defineStore('quiz:store', () => {
 
   return {
     activeQuiz,
+    appendQuizQuestions,
     attempts,
     createQuiz,
     deleteQuiz,
     error,
+    exportAllQuizData,
     fetchQuizzes,
+    getAnsweredQuestionIds,
+    importAllQuizData,
     importQuiz,
     installPack,
     lastResult,

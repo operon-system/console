@@ -6,7 +6,8 @@ import type { PlayQuestionItem } from '../utils/session';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { EmptyState, Page } from '@operon/common-ui';
+import { confirm, EmptyState, Page } from '@operon/common-ui';
+import { preferences } from '@operon/preferences';
 
 import {
   Alert,
@@ -41,6 +42,9 @@ import {
   CheckSquare,
   CircleDot,
   Clock,
+  Flag,
+  LayoutGrid,
+  MessageSquareWarning,
   RotateCcw,
   Volume2,
   VolumeX,
@@ -70,6 +74,7 @@ import {
   playWrong,
   toggleSound,
 } from '../utils/sound';
+import { isSpeechSupported, speakText, stopSpeech } from '../utils/speech';
 
 defineOptions({ name: 'QuizPlayView' });
 
@@ -91,6 +96,11 @@ const totalAvailable = ref(0);
 const currentIndex = ref(0);
 const selectedMap = ref<Record<string, number[]>>({});
 const checkedMap = ref<Record<string, boolean>>({});
+const flaggedMap = ref<Record<string, boolean>>({});
+const showGrid = ref(false);
+const speaking = ref(false);
+const speechAvailable = isSpeechSupported();
+const isExamMode = computed(() => Boolean(sessionOptions.value.examMode));
 const questionStartedAt = ref(Date.now());
 const runStartedAt = ref(Date.now());
 const responseMsMap = ref<Record<string, number>>({});
@@ -238,6 +248,81 @@ function onToggleSound() {
   soundEnabled.value = toggleSound();
 }
 
+function toggleFlagCurrent() {
+  const q = currentQuestion.value;
+  if (!q) return;
+  flaggedMap.value[q.id] = !flaggedMap.value[q.id];
+  persistSession();
+}
+
+function jumpToQuestion(idx: number) {
+  if (idx < 0 || idx >= sessionItems.value.length) return;
+  stopSpeech();
+  speaking.value = false;
+  currentIndex.value = idx;
+  questionStartedAt.value = Date.now();
+  showGrid.value = false;
+  persistSession();
+  scrollPageToTop();
+}
+
+function toggleReadAloud() {
+  if (speaking.value) {
+    stopSpeech();
+    speaking.value = false;
+    return;
+  }
+  const q = currentQuestion.value;
+  if (!q) return;
+  const optsText = displayOptions.value
+    .map((o, i) => `${optionLetter(i)}. ${o}`)
+    .join('. ');
+  const lang = preferences.app.locale === 'vi-VN' ? 'vi-VN' : 'en-US';
+  speaking.value = speakText(`${q.question}. ${optsText}`, lang, () => {
+    speaking.value = false;
+  });
+}
+
+async function reportCurrentQuestion() {
+  const q = currentQuestion.value;
+  if (!q) return;
+  const report = [
+    `Quiz ID: ${quizId.value}`,
+    `Quiz: ${store.activeQuiz?.title ?? ''}`,
+    `Question #${currentIndex.value + 1}: ${q.question}`,
+    `Options: ${q.options.join(' | ')}`,
+  ].join('\n');
+  try {
+    await navigator.clipboard?.writeText(report);
+    toast.success($t('quiz.reportCopiedMsg'));
+  } catch {
+    toast.info(report);
+  }
+}
+
+function gridButtonClass(item: PlayQuestionItem, idx: number): string {
+  const qid = item.question.id;
+  const isActive = idx === currentIndex.value;
+  const isFlagged = Boolean(flaggedMap.value[qid]);
+  const isDone = Boolean(checkedMap.value[qid]);
+  const hasAnswer = (selectedMap.value[qid]?.length ?? 0) > 0;
+  let stateClass =
+    'bg-background border-border hover:bg-accent text-muted-foreground';
+  if (!isExamMode.value && isDone) {
+    stateClass = isDisplayedAnswerCorrect(item, selectedMap.value[qid] ?? [])
+      ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+      : 'bg-destructive/15 border-destructive/60 text-destructive';
+  } else if (hasAnswer) {
+    stateClass = 'bg-primary/15 border-primary/50 text-primary';
+  }
+  return cn(
+    'relative flex h-8 min-w-8 items-center justify-center rounded-md border text-xs font-medium tabular-nums transition-colors',
+    isActive && 'ring-offset-background ring-primary ring-2 ring-offset-1',
+    stateClass,
+    isFlagged && 'border-amber-500/80',
+  );
+}
+
 function scrollPageToTop() {
   const scroller = document.querySelector<HTMLElement>(
     '[data-layout-region="page-content"]',
@@ -258,6 +343,7 @@ function persistSession() {
     checkedMap: checkedMap.value,
     currentIndex: currentIndex.value,
     elapsedMs: Date.now() - runStartedAt.value,
+    flaggedMap: flaggedMap.value,
     items: sessionItems.value,
     responseMsMap: responseMsMap.value,
     selectedMap: selectedMap.value,
@@ -300,16 +386,7 @@ function checkCurrent() {
   persistSession();
 }
 
-async function advanceOrFinish() {
-  if (currentIndex.value + 1 < sessionItems.value.length) {
-    playNext();
-    currentIndex.value += 1;
-    questionStartedAt.value = Date.now();
-    persistSession();
-    scrollPageToTop();
-    return;
-  }
-
+async function submitSessionNow() {
   submitting.value = true;
   submitError.value = null;
   try {
@@ -335,6 +412,7 @@ async function advanceOrFinish() {
   }
   clearPlaySession(sessionStorageKey.value);
   stopTimer();
+  stopSpeech();
   playComplete();
   const resultsQuery: Record<string, string> = {};
   if (typeof route.query.count === 'string') {
@@ -348,6 +426,41 @@ async function advanceOrFinish() {
     params: { id: quizId.value },
     query: Object.keys(resultsQuery).length > 0 ? resultsQuery : undefined,
   });
+}
+
+async function advanceOrFinish() {
+  stopSpeech();
+  speaking.value = false;
+  if (currentIndex.value + 1 < sessionItems.value.length) {
+    playNext();
+    currentIndex.value += 1;
+    questionStartedAt.value = Date.now();
+    persistSession();
+    scrollPageToTop();
+    return;
+  }
+
+  if (isExamMode.value) {
+    const unanswered = sessionItems.value.filter(
+      (item) => (selectedMap.value[item.question.id]?.length ?? 0) === 0,
+    ).length;
+    if (unanswered > 0) {
+      let confirmed = false;
+      await confirm({
+        beforeClose: ({ isConfirm }) => {
+          confirmed = Boolean(isConfirm);
+          return true;
+        },
+        cancelText: $t('common.cancel'),
+        confirmText: $t('quiz.submitExam'),
+        content: $t('quiz.unansweredConfirmDesc', { count: unanswered }),
+        icon: 'warning',
+        title: $t('quiz.unansweredConfirmTitle'),
+      }).catch(() => {});
+      if (!confirmed) return;
+    }
+  }
+  await submitSessionNow();
 }
 
 function handleKeydown(event: KeyboardEvent) {
@@ -378,7 +491,7 @@ function handleKeydown(event: KeyboardEvent) {
     return;
   }
   if (event.key === 'ArrowRight') {
-    if (isChecked.value && !submitting.value) {
+    if ((isChecked.value || isExamMode.value) && !submitting.value) {
       void advanceOrFinish();
     }
     return;
@@ -387,7 +500,9 @@ function handleKeydown(event: KeyboardEvent) {
     if (target && ['A', 'BUTTON'].includes(target.tagName)) {
       return;
     }
-    if (!isChecked.value && currentSelected.value.length > 0) {
+    if (isExamMode.value && !submitting.value) {
+      void advanceOrFinish();
+    } else if (!isChecked.value && currentSelected.value.length > 0) {
       checkCurrent();
     } else if (isChecked.value && !submitting.value) {
       void advanceOrFinish();
@@ -405,10 +520,23 @@ onMounted(async () => {
       quizNotFound.value = true;
       return;
     }
-    const rawQuestions =
-      mode.value === 'review_mistakes'
+    let rawQuestions =
+      mode.value === 'review_mistakes' ||
+      sessionOptions.value.source === 'mistakes'
         ? await store.loadMistakes(quizId.value)
         : detail.questions;
+    if (
+      mode.value !== 'review_mistakes' &&
+      sessionOptions.value.source === 'unseen'
+    ) {
+      const answeredIds = await store.getAnsweredQuestionIds(quizId.value);
+      const unseen = rawQuestions.filter((q) => !answeredIds.has(q.id));
+      const seen = rawQuestions.filter((q) => answeredIds.has(q.id));
+      rawQuestions = [...unseen, ...seen];
+    }
+    if (sessionOptions.value.limitMinutes) {
+      countdownMinutes.value = sessionOptions.value.limitMinutes;
+    }
     const restored = loadPlaySession(sessionStorageKey.value, rawQuestions);
     if (restored) {
       sessionItems.value = restored.items;
@@ -416,6 +544,7 @@ onMounted(async () => {
       currentIndex.value = restored.currentIndex;
       selectedMap.value = restored.selectedMap;
       checkedMap.value = restored.checkedMap;
+      flaggedMap.value = restored.flaggedMap;
       responseMsMap.value = restored.responseMsMap;
       runStartedAt.value = Date.now() - restored.elapsedMs;
       questionStartedAt.value = Date.now();
@@ -440,6 +569,7 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   stopTimer();
+  stopSpeech();
   window.removeEventListener('keydown', handleKeydown);
 });
 </script>
@@ -536,7 +666,9 @@ onBeforeUnmount(() => {
         {{
           mode === 'review_mistakes'
             ? $t('quiz.reviewMistakes')
-            : $t('quiz.playSolo')
+            : isExamMode
+              ? $t('quiz.examBadge')
+              : $t('quiz.playSolo')
         }}
       </Badge>
     </template>
@@ -629,21 +761,101 @@ onBeforeUnmount(() => {
               class="flex items-center justify-between gap-2 text-xs text-muted-foreground sm:text-sm"
             >
               <span class="truncate">{{ store.activeQuiz?.title }}</span>
-              <span class="shrink-0 font-medium tabular-nums">
-                {{
-                  $t('quiz.questionProgress', {
-                    current: currentIndex + 1,
-                    total: sessionItems.length,
-                  })
-                }}
-              </span>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                class="h-7 shrink-0 gap-1 px-2 text-xs font-medium tabular-nums"
+                :aria-expanded="showGrid"
+                data-testid="quiz-grid-toggle"
+                @click="showGrid = !showGrid"
+              >
+                <LayoutGrid class="size-3.5" />
+                <span>
+                  {{
+                    $t('quiz.questionProgress', {
+                      current: currentIndex + 1,
+                      total: sessionItems.length,
+                    })
+                  }}
+                </span>
+              </Button>
+            </div>
+            <div
+              v-if="showGrid"
+              class="flex flex-wrap gap-1.5 rounded-lg border border-border/70 bg-muted/20 p-2"
+              data-testid="quiz-question-grid"
+            >
+              <button
+                v-for="(item, idx) in sessionItems"
+                :key="item.question.id"
+                type="button"
+                :class="gridButtonClass(item, idx)"
+                @click="jumpToQuestion(idx)"
+              >
+                {{ idx + 1 }}
+                <span
+                  v-if="flaggedMap[item.question.id]"
+                  class="absolute -top-1 -right-1 size-2 rounded-full bg-amber-500"
+                ></span>
+              </button>
             </div>
             <Progress :model-value="progressPct" />
-            <CardTitle
-              class="pt-1.5 text-base leading-relaxed break-words [overflow-wrap:anywhere] sm:pt-2 sm:text-xl sm:leading-snug"
-            >
-              {{ currentQuestion.question }}
-            </CardTitle>
+            <div class="flex items-start justify-between gap-2 pt-1.5 sm:pt-2">
+              <CardTitle
+                class="flex-1 text-base leading-relaxed break-words [overflow-wrap:anywhere] sm:text-xl sm:leading-snug"
+              >
+                {{ currentQuestion.question }}
+              </CardTitle>
+              <div class="flex shrink-0 items-center gap-1">
+                <Button
+                  v-if="speechAvailable"
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  class="size-8"
+                  :aria-label="
+                    speaking ? $t('quiz.stopReading') : $t('quiz.readAloud')
+                  "
+                  :title="
+                    speaking ? $t('quiz.stopReading') : $t('quiz.readAloud')
+                  "
+                  @click="toggleReadAloud"
+                >
+                  <VolumeX v-if="speaking" class="size-4 text-primary" />
+                  <Volume2 v-else class="size-4 text-muted-foreground" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  class="size-8"
+                  :class="
+                    flaggedMap[currentQuestion.id]
+                      ? 'text-amber-500'
+                      : 'text-muted-foreground'
+                  "
+                  :aria-label="$t('quiz.flagQuestion')"
+                  :aria-pressed="Boolean(flaggedMap[currentQuestion.id])"
+                  :title="$t('quiz.flagQuestion')"
+                  data-testid="quiz-flag-btn"
+                  @click="toggleFlagCurrent"
+                >
+                  <Flag class="size-4" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  class="size-8 text-muted-foreground hover:text-foreground"
+                  :aria-label="$t('quiz.reportQuestion')"
+                  :title="$t('quiz.reportQuestion')"
+                  @click="reportCurrentQuestion"
+                >
+                  <MessageSquareWarning class="size-4" />
+                </Button>
+              </div>
+            </div>
           </CardHeader>
 
           <CardContent
@@ -681,7 +893,9 @@ onBeforeUnmount(() => {
                 <span>{{ selectionHint }}</span>
               </Badge>
               <div
-                v-if="liveScore.correct > 0 || liveScore.wrong > 0"
+                v-if="
+                  !isExamMode && (liveScore.correct > 0 || liveScore.wrong > 0)
+                "
                 class="flex items-center gap-1.5 text-xs font-medium tabular-nums"
                 data-testid="quiz-live-score"
               >
@@ -843,7 +1057,23 @@ onBeforeUnmount(() => {
         </div>
 
         <Button
-          v-if="!isChecked"
+          v-if="isExamMode"
+          type="button"
+          class="h-12 flex-1 text-base font-semibold touch-manipulation transition-transform active:scale-[0.98] sm:w-auto sm:min-w-44 sm:flex-none"
+          :disabled="submitting"
+          @click="advanceOrFinish"
+        >
+          <span>
+            {{
+              currentIndex + 1 < sessionItems.length
+                ? $t('quiz.nextQuestion')
+                : $t('quiz.submitExam')
+            }}
+          </span>
+          <ArrowRight data-icon="inline-end" />
+        </Button>
+        <Button
+          v-else-if="!isChecked"
           type="button"
           class="h-12 flex-1 text-base font-semibold touch-manipulation transition-transform active:scale-[0.98] sm:w-auto sm:min-w-44 sm:flex-none"
           :disabled="currentSelected.length === 0"

@@ -7,7 +7,14 @@
   "difficulty": "hard",
   "language": "vi",
   "published": true,
-  "tags": ["toan-lop-7", "gdpt-2018", "ha-noi", "de-kiem-tra", "tong-hop"],
+  "tags": [
+    "lop-7",
+    "toan-lop-7",
+    "gdpt-2018",
+    "ha-noi",
+    "de-kiem-tra",
+    "tong-hop"
+  ],
   "questions": [
     {
       "question": "Giá trị của biểu thức -3/5 + 2/5 · (-1/2) bằng bao nhiêu?",

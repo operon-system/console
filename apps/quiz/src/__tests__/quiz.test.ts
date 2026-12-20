@@ -180,6 +180,33 @@ describe('@operon/quiz micro-app', () => {
     expect(emptyCorrect).toEqual([]);
     expect(questions[0]?.options).toEqual(['Alpha', 'Gamma']);
     expect(questions[0]?.correctIndices).toEqual([1]);
+
+    const multiRes = buildDraftQuestions([
+      {
+        correctIndex: '0',
+        correctIndices: [0, 4],
+        explanation: 'Both A and E',
+        id: 'qq-keep-1',
+        mediaContent: '',
+        options: ['A', '', 'C', 'D', 'E'],
+        question: 'Pick multi',
+        questionType: 'multi',
+      },
+      {
+        correctIndex: '0',
+        explanation: '',
+        mediaContent: '',
+        options: ['Yes', 'No'],
+        question: 'How do you feel?',
+        questionType: 'survey',
+      },
+    ]);
+    expect(multiRes.emptyCorrect).toEqual([]);
+    expect(multiRes.questions[0]?.id).toBe('qq-keep-1');
+    expect(multiRes.questions[0]?.questionType).toBe('multi');
+    expect(multiRes.questions[0]?.options).toEqual(['A', 'C', 'D', 'E']);
+    expect(multiRes.questions[0]?.correctIndices).toEqual([0, 3]);
+    expect(multiRes.questions[1]?.questionType).toBe('survey');
   });
 
   it('checks answers independent of selection order', () => {

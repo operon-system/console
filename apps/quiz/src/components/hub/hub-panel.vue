@@ -9,7 +9,7 @@ import type { PackRow } from '../../db';
 import type { HubPackInput, HubPackSummary } from '../../quiz-repo';
 
 import { computed, onMounted, ref, watch } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 
 import {
   createClientVxeFetcher,
@@ -43,7 +43,15 @@ import {
   Spinner,
 } from '@operon-core/shadcn-ui';
 
-import { CloudDownload, Eye, Play, RefreshCw, X, XCircle } from '@lucide/vue';
+import {
+  CloudDownload,
+  Eye,
+  Link2,
+  Play,
+  RefreshCw,
+  X,
+  XCircle,
+} from '@lucide/vue';
 
 import {
   fetchHubCatalog,
@@ -93,6 +101,7 @@ const emit = defineEmits<{
   ];
 }>();
 
+const route = useRoute();
 const router = useRouter();
 const store = useQuizStore();
 const isDesktopOrTablet = useIsDesktopOrTablet();
@@ -116,6 +125,20 @@ const previewQuestions = computed(() => {
   if (!Array.isArray(list)) return [];
   return list.slice(0, 3) as { options?: string[]; question?: string }[];
 });
+
+async function copyShareLink(item: HubPackSummary) {
+  const origin =
+    globalThis.window === undefined
+      ? 'https://quiz.tuquet.com'
+      : window.location.origin;
+  const url = `${origin}/hub?pack=${encodeURIComponent(item.id)}`;
+  try {
+    await navigator.clipboard?.writeText(url);
+    emit('notify', 'success', $t('quiz.shareLinkCopied'));
+  } catch {
+    emit('notify', 'info', url);
+  }
+}
 
 async function openPreview(item: HubPackSummary) {
   previewSummary.value = item;
@@ -367,6 +390,12 @@ async function load() {
       installedRows.map((row) => [row.id, row]),
     );
     await silentRefresh();
+    const sharedPackId =
+      typeof route.query.pack === 'string' ? route.query.pack.trim() : '';
+    if (sharedPackId && !previewOpen.value) {
+      const target = catalog.find((p) => p.id === sharedPackId);
+      if (target) void openPreview(target);
+    }
   } catch (error_) {
     error.value = error_ instanceof Error ? error_.message : String(error_);
   } finally {
@@ -888,6 +917,20 @@ onMounted(() => {
           >
             {{ previewSummary.description }}
           </p>
+          <p
+            v-if="
+              packState(previewSummary) === 'update' &&
+              installed[previewSummary.id]
+            "
+            class="mt-2 rounded-md border border-primary/30 bg-primary/10 px-2.5 py-1.5 text-xs text-primary"
+          >
+            {{
+              $t('quiz.updateKeepsProgress', {
+                new: previewSummary.version,
+                old: installed[previewSummary.id]?.version ?? 1,
+              })
+            }}
+          </p>
         </DialogHeader>
 
         <div v-if="previewLoading" class="flex flex-col gap-2">
@@ -931,37 +974,47 @@ onMounted(() => {
 
         <DialogFooter
           v-if="previewSummary"
-          class="flex-row items-center justify-end gap-2"
+          class="flex-row flex-wrap items-center justify-between gap-2"
         >
           <Button
-            v-if="installed[previewSummary.id]"
             size="sm"
-            variant="secondary"
-            @click="
-              previewOpen = false;
-              playInstalled(previewSummary);
-            "
+            variant="ghost"
+            @click="copyShareLink(previewSummary)"
           >
-            <Play data-icon="inline-start" />
-            <span>{{ $t('quiz.playSolo') }}</span>
+            <Link2 data-icon="inline-start" />
+            <span>{{ $t('quiz.copyShareLink') }}</span>
           </Button>
-          <Button
-            v-if="packState(previewSummary) !== 'installed'"
-            size="sm"
-            :disabled="isInstalling(previewSummary.id)"
-            @click="
-              void install(previewSummary).then((ok) => {
-                if (ok) previewOpen = false;
-              })
-            "
-          >
-            <Spinner
-              v-if="isInstalling(previewSummary.id)"
-              data-icon="inline-start"
-            />
-            <CloudDownload v-else data-icon="inline-start" />
-            <span>{{ actionLabel(previewSummary) }}</span>
-          </Button>
+          <div class="flex items-center gap-2">
+            <Button
+              v-if="installed[previewSummary.id]"
+              size="sm"
+              variant="secondary"
+              @click="
+                previewOpen = false;
+                playInstalled(previewSummary);
+              "
+            >
+              <Play data-icon="inline-start" />
+              <span>{{ $t('quiz.playSolo') }}</span>
+            </Button>
+            <Button
+              v-if="packState(previewSummary) !== 'installed'"
+              size="sm"
+              :disabled="isInstalling(previewSummary.id)"
+              @click="
+                void install(previewSummary).then((ok) => {
+                  if (ok) previewOpen = false;
+                })
+              "
+            >
+              <Spinner
+                v-if="isInstalling(previewSummary.id)"
+                data-icon="inline-start"
+              />
+              <CloudDownload v-else data-icon="inline-start" />
+              <span>{{ actionLabel(previewSummary) }}</span>
+            </Button>
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>

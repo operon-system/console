@@ -2,7 +2,10 @@
 import type { OperonVxeGridExpose, VxeTableDefines } from '@operon/common-ui';
 import type { QuizDetailRecord, QuizSummaryRecord } from '@operon/quiz-core';
 
-import type { InProgressSessionSummary } from '../../utils/session';
+import type {
+  InProgressSessionSummary,
+  PlaySessionOptions,
+} from '../../utils/session';
 
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
@@ -35,14 +38,17 @@ import {
 } from '@operon-core/shadcn-ui';
 
 import {
+  Archive,
   BarChart3,
   CloudDownload,
   Download,
   Pencil,
   Play,
   Plus,
+  Printer,
   RefreshCw,
   RotateCcw,
+  SlidersHorizontal,
   Trash2,
   Upload,
   X,
@@ -53,11 +59,15 @@ import { $t } from '../../locales';
 import { useQuizStore } from '../../stores/quiz';
 import { exportQuizFile } from '../../utils/export';
 import {
+  buildPlayQueryParams,
   clearQuizSessions,
   defaultQuizCount,
   findInProgressSession,
   QUICK_SESSION_COUNTS,
 } from '../../utils/session';
+import QuizBackupDialog from '../QuizBackupDialog.vue';
+import QuizPrintDialog from '../QuizPrintDialog.vue';
+import QuizSessionDialog from '../QuizSessionDialog.vue';
 import {
   categoryLabel,
   difficultyLabel,
@@ -96,6 +106,43 @@ const gridRef = ref<null | OperonVxeGridExpose<QuizSummaryRecord>>(null);
 const selectedCounts = ref<Record<string, number>>({});
 const inProgressMap = ref<Record<string, InProgressSessionSummary | null>>({});
 const initialLoading = ref(true);
+const printOpen = ref(false);
+const printQuizDetail = ref<null | QuizDetailRecord>(null);
+const sessionOpen = ref(false);
+const sessionQuizSummary = ref<null | QuizSummaryRecord>(null);
+const backupOpen = ref(false);
+
+function openCustomSession(quiz: QuizSummaryRecord) {
+  sessionQuizSummary.value = quiz;
+  sessionOpen.value = true;
+}
+
+function startCustomSession(
+  quiz: QuizSummaryRecord,
+  options: PlaySessionOptions,
+) {
+  const query = buildPlayQueryParams(options);
+  void router.push({
+    name: 'QuizPlay',
+    params: { id: quiz.id },
+    query: Object.keys(query).length > 0 ? query : undefined,
+  });
+}
+
+async function handlePrint(quiz: QuizSummaryRecord) {
+  try {
+    const detail = await store.openQuiz(quiz.id);
+    if (!detail) return;
+    printQuizDetail.value = detail;
+    printOpen.value = true;
+  } catch (error) {
+    emit(
+      'notify',
+      'error',
+      error instanceof Error ? error.message : String(error),
+    );
+  }
+}
 
 function refreshInProgressMap() {
   const next: Record<string, InProgressSessionSummary | null> = {};
@@ -269,11 +316,13 @@ async function handleBulkDelete(
 }
 
 const rowCallbacks = {
+  onCustomSession: openCustomSession,
   onDelete: handleDelete,
   onEdit: (quiz: QuizSummaryRecord) => void handleEdit(quiz),
   onExport: (quiz: QuizSummaryRecord, format: 'csv' | 'json') =>
     void handleExport(quiz, format),
   onPlay: playQuiz,
+  onPrint: (quiz: QuizSummaryRecord) => void handlePrint(quiz),
   onResults: viewResults,
 };
 
@@ -453,7 +502,22 @@ onMounted(() => {
           @toggle-filter="toggleFilter"
           @update:density="setDensity"
           @update:search-value="setSearchQuery"
-        />
+        >
+          <template #filters-extra>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-sm"
+              class="text-muted-foreground hover:text-foreground"
+              :aria-label="$t('quiz.backupBtn')"
+              :title="$t('quiz.backupBtn')"
+              data-testid="quiz-backup-btn"
+              @click="backupOpen = true"
+            >
+              <Archive />
+            </Button>
+          </template>
+        </OperonVxeToolbar>
       </template>
 
       <template #title="{ row: quiz }">
@@ -709,6 +773,17 @@ onMounted(() => {
               variant="outline"
               size="icon-sm"
               class="text-muted-foreground hover:text-foreground"
+              :aria-label="$t('quiz.backupBtn')"
+              :title="$t('quiz.backupBtn')"
+              @click="backupOpen = true"
+            >
+              <Archive />
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-sm"
+              class="text-muted-foreground hover:text-foreground"
               :aria-label="$t('quiz.refresh')"
               :title="$t('quiz.refresh')"
               :disabled="store.loading"
@@ -939,6 +1014,26 @@ onMounted(() => {
                   size="icon"
                   variant="ghost"
                   class="size-10"
+                  :title="$t('quiz.customSessionTitle')"
+                  :aria-label="$t('quiz.customSessionTitle')"
+                  @click="openCustomSession(quiz)"
+                >
+                  <SlidersHorizontal />
+                </Button>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  class="size-10"
+                  :title="$t('quiz.printWorksheet')"
+                  :aria-label="$t('quiz.printWorksheet')"
+                  @click="handlePrint(quiz)"
+                >
+                  <Printer />
+                </Button>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  class="size-10"
                   :title="$t('quiz.editQuiz')"
                   :aria-label="$t('quiz.editQuiz')"
                   @click="handleEdit(quiz)"
@@ -1004,5 +1099,16 @@ onMounted(() => {
         />
       </div>
     </div>
+
+    <QuizPrintDialog v-model:open="printOpen" :quiz="printQuizDetail" />
+    <QuizSessionDialog
+      v-model:open="sessionOpen"
+      :quiz="sessionQuizSummary"
+      @start="startCustomSession"
+    />
+    <QuizBackupDialog
+      v-model:open="backupOpen"
+      @notify="(sev, title) => emit('notify', sev, title)"
+    />
   </div>
 </template>
