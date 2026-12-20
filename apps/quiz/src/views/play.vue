@@ -583,7 +583,7 @@ onBeforeUnmount(() => {
       <Button
         size="sm"
         variant="ghost"
-        class="min-h-9"
+        class="-ml-2 min-h-9"
         @click="router.push({ name: 'QuizIndex' })"
       >
         <ArrowLeft data-icon="inline-start" />
@@ -598,7 +598,7 @@ onBeforeUnmount(() => {
             type="button"
             variant="outline"
             size="sm"
-            class="h-8 shrink-0 gap-1.5 font-mono text-xs tabular-nums"
+            class="h-9 shrink-0 gap-1.5 font-mono text-xs tabular-nums"
             :class="
               (isTimeLow || isTimeUp) &&
               'border-destructive/60 text-destructive'
@@ -744,7 +744,7 @@ onBeforeUnmount(() => {
 
     <Card
       v-else-if="currentQuestion && currentItem"
-      class="gap-0 overflow-visible py-0"
+      class="min-w-0 gap-0 overflow-hidden py-0"
     >
       <Transition
         mode="out-in"
@@ -755,12 +755,14 @@ onBeforeUnmount(() => {
         leave-from-class="translate-x-0 opacity-100"
         leave-to-class="-translate-x-2 opacity-0"
       >
-        <div :key="currentQuestion.id" class="flex flex-col">
-          <CardHeader class="gap-2.5 p-4 sm:gap-3 sm:p-6">
+        <div :key="currentQuestion.id" class="flex min-w-0 flex-col">
+          <CardHeader class="flex min-w-0 flex-col gap-2.5 p-4 sm:gap-3 sm:p-6">
             <div
-              class="flex items-center justify-between gap-2 text-xs text-muted-foreground sm:text-sm"
+              class="flex w-full min-w-0 items-center justify-between gap-2 text-xs text-muted-foreground sm:text-sm"
             >
-              <span class="truncate">{{ store.activeQuiz?.title }}</span>
+              <span class="min-w-0 truncate">{{
+                store.activeQuiz?.title
+              }}</span>
               <Button
                 type="button"
                 size="sm"
@@ -801,9 +803,11 @@ onBeforeUnmount(() => {
               </button>
             </div>
             <Progress :model-value="progressPct" />
-            <div class="flex items-start justify-between gap-2 pt-1.5 sm:pt-2">
+            <div
+              class="flex w-full min-w-0 items-start justify-between gap-2 pt-1.5 sm:pt-2"
+            >
               <CardTitle
-                class="flex-1 text-base leading-relaxed break-words [overflow-wrap:anywhere] sm:text-xl sm:leading-snug"
+                class="min-w-0 flex-1 text-base leading-relaxed break-words [overflow-wrap:anywhere] sm:text-xl sm:leading-snug"
               >
                 {{ currentQuestion.question }}
               </CardTitle>

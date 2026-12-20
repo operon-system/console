@@ -304,5 +304,6 @@
   "installIosSteps": "Bấm Chia sẻ → Thêm vào MH chính",
   "installDone": "Đã hiểu",
   "installAcceptedMsg": "Đã cài Operon Quiz vào thiết bị.",
-  "installReopenBtn": "Cài app"
+  "installReopenBtn": "Cài app",
+  "moreActions": "Tùy chọn khác"
 }

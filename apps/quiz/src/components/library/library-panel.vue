@@ -982,13 +982,11 @@ onMounted(() => {
               </div>
             </CardContent>
 
-            <CardFooter
-              class="flex min-w-0 flex-wrap items-center justify-between gap-2 px-4"
-            >
-              <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+            <CardFooter class="flex min-w-0 flex-col gap-2 px-4">
+              <div class="flex w-full min-w-0 items-center gap-2">
                 <Button
                   size="sm"
-                  class="min-h-11 min-w-[112px] flex-1 touch-manipulation"
+                  class="min-h-10 min-w-0 flex-1 touch-manipulation"
                   @click="resumeQuiz(quiz)"
                 >
                   <Play data-icon="inline-start" />
@@ -1002,18 +1000,20 @@ onMounted(() => {
                   v-if="quiz.mistakesCount > 0"
                   size="sm"
                   variant="outline"
-                  class="min-h-11 min-w-[112px] flex-1 touch-manipulation"
+                  class="min-h-10 min-w-0 flex-1 touch-manipulation"
                   @click="playQuiz(quiz, 'review_mistakes')"
                 >
                   <RotateCcw data-icon="inline-start" />
                   <span class="truncate">{{ $t('quiz.reviewMistakes') }}</span>
                 </Button>
               </div>
-              <div class="flex shrink-0 items-center gap-0.5">
+              <div
+                class="flex w-full items-center justify-between border-t border-border/50 pt-2"
+              >
                 <Button
                   size="icon"
                   variant="ghost"
-                  class="size-10"
+                  class="size-9 touch-manipulation text-muted-foreground hover:text-foreground"
                   :title="$t('quiz.customSessionTitle')"
                   :aria-label="$t('quiz.customSessionTitle')"
                   @click="openCustomSession(quiz)"
@@ -1023,7 +1023,7 @@ onMounted(() => {
                 <Button
                   size="icon"
                   variant="ghost"
-                  class="size-10"
+                  class="size-9 touch-manipulation text-muted-foreground hover:text-foreground"
                   :title="$t('quiz.printWorksheet')"
                   :aria-label="$t('quiz.printWorksheet')"
                   @click="handlePrint(quiz)"
@@ -1033,7 +1033,7 @@ onMounted(() => {
                 <Button
                   size="icon"
                   variant="ghost"
-                  class="size-10"
+                  class="size-9 touch-manipulation text-muted-foreground hover:text-foreground"
                   :title="$t('quiz.editQuiz')"
                   :aria-label="$t('quiz.editQuiz')"
                   @click="handleEdit(quiz)"
@@ -1043,7 +1043,7 @@ onMounted(() => {
                 <Button
                   size="icon"
                   variant="ghost"
-                  class="size-10"
+                  class="size-9 touch-manipulation text-muted-foreground hover:text-foreground"
                   :title="$t('quiz.exportCsv')"
                   :aria-label="$t('quiz.exportCsv')"
                   @click="handleExport(quiz, 'csv')"
@@ -1053,7 +1053,7 @@ onMounted(() => {
                 <Button
                   size="icon"
                   variant="ghost"
-                  class="size-10"
+                  class="size-9 touch-manipulation text-muted-foreground hover:text-foreground"
                   :title="$t('quiz.viewResults')"
                   :aria-label="$t('quiz.viewResults')"
                   @click="viewResults(quiz)"
@@ -1063,7 +1063,7 @@ onMounted(() => {
                 <Button
                   size="icon"
                   variant="ghost"
-                  class="size-10 text-muted-foreground hover:text-destructive"
+                  class="size-9 touch-manipulation text-muted-foreground hover:text-destructive"
                   :title="$t('quiz.deleteQuiz')"
                   :aria-label="$t('quiz.deleteQuiz')"
                   @click="handleDelete(quiz)"

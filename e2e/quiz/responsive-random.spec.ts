@@ -17,8 +17,13 @@ async function importPack100(page: import('@playwright/test').Page) {
   const importBtn = page
     .getByRole('button', { name: /^(Import|Nhập đề)$/i })
     .first();
-  await importBtn.waitFor({ state: 'visible' });
-  await importBtn.click();
+  if (await importBtn.isVisible().catch(() => false)) {
+    await importBtn.click();
+  } else {
+    // On phones secondary actions live in the header overflow menu.
+    await page.getByTestId('quiz-more-actions').click();
+    await page.getByRole('menuitem', { name: /^(Import|Nhập đề)$/i }).click();
+  }
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
 

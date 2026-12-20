@@ -108,11 +108,11 @@ function handleClick(item: FooterMetricItem) {
 
 <template>
   <div
-    class="flex w-full flex-nowrap items-center justify-between gap-x-2"
+    class="flex w-full items-stretch sm:items-center sm:justify-between sm:gap-x-2"
     data-testid="operon-footer-metrics"
   >
     <div
-      class="flex min-w-0 flex-1 flex-nowrap items-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      class="flex min-w-0 flex-1 items-stretch sm:flex-nowrap sm:items-center sm:gap-0.5 sm:overflow-x-auto sm:[scrollbar-width:none] sm:[&::-webkit-scrollbar]:hidden"
     >
       <component
         :is="isInteractive(item) ? 'button' : 'span'"
@@ -129,10 +129,10 @@ function handleClick(item: FooterMetricItem) {
         :class="
           isInteractive(item)
             ? [
-                'inline-flex h-5 shrink-0 cursor-pointer items-center gap-1 rounded-xs px-1 text-[11px] leading-none whitespace-nowrap tabular-nums transition-colors sm:px-1.5',
+                'flex h-auto min-w-0 flex-1 cursor-pointer flex-col-reverse items-center justify-center gap-0.5 rounded-md border-l border-border/50 px-1 py-1.5 text-center leading-none transition-colors first:border-l-0 sm:h-5 sm:flex-none sm:flex-row sm:items-center sm:justify-start sm:gap-1 sm:border-0 sm:px-1.5 sm:py-0 sm:text-left',
                 resolveButtonClass(item),
               ]
-            : 'text-muted-foreground inline-flex h-5 shrink-0 items-center gap-1 px-1 text-[11px] leading-none whitespace-nowrap tabular-nums sm:px-1.5'
+            : 'text-muted-foreground flex h-auto min-w-0 flex-1 flex-col-reverse items-center justify-center gap-0.5 border-l border-border/50 px-1 py-1.5 text-center leading-none sm:h-5 sm:flex-none sm:flex-row sm:items-center sm:justify-start sm:gap-1 sm:border-0 sm:px-1.5 sm:py-0 sm:text-left'
         "
         @click="isInteractive(item) && handleClick(item)"
       >
@@ -142,21 +142,34 @@ function handleClick(item: FooterMetricItem) {
           class="hidden size-3 shrink-0 sm:block"
           :class="item.iconClass"
         />
-        <span>{{ item.label }}</span>
+        <span
+          class="text-[10.5px] leading-tight font-normal sm:text-[11px] sm:leading-none sm:whitespace-nowrap"
+          >{{ item.label }}</span
+        >
         <Skeleton
           v-if="initialLoading"
-          class="h-3 w-5 rounded-xs"
+          class="h-3.5 w-6 rounded-xs sm:h-3 sm:w-5"
           :data-testid="`metric-footer-${item.key}-skeleton`"
         />
-        <span v-else class="font-mono font-medium">{{ item.value }}</span>
+        <span
+          v-else
+          class="font-mono text-sm leading-none font-semibold tabular-nums sm:text-[11px] sm:font-medium"
+          >{{ item.value }}</span
+        >
       </component>
     </div>
 
-    <div class="flex shrink-0 items-center gap-2 whitespace-nowrap">
+    <div
+      :class="
+        $slots['extra-right']
+          ? 'flex shrink-0 items-center gap-2 pl-2 whitespace-nowrap sm:pl-0'
+          : 'hidden shrink-0 items-center gap-2 whitespace-nowrap sm:flex'
+      "
+    >
       <slot name="extra-right"></slot>
       <div
         v-if="loading || ratioText"
-        class="text-muted-foreground flex items-center gap-1.5 font-mono text-[11px] tabular-nums"
+        class="text-muted-foreground hidden items-center gap-1.5 font-mono text-[11px] tabular-nums sm:flex"
         data-testid="footer-rows-ratio"
       >
         <Spinner v-if="loading" class="size-3" />

@@ -304,5 +304,6 @@
   "installIosSteps": "Tap Share → Add to Home Screen",
   "installDone": "Got it",
   "installAcceptedMsg": "Operon Quiz added to your device.",
-  "installReopenBtn": "Install app"
+  "installReopenBtn": "Install app",
+  "moreActions": "More options"
 }

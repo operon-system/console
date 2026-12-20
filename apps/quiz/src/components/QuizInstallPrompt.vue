@@ -135,7 +135,7 @@ onBeforeUnmount(() => {
       deferredPrompt ? $t('quiz.installTitle') : $t('quiz.installIosTitle')
     "
     data-testid="quiz-install-prompt"
-    class="fixed right-3 bottom-36 left-3 z-30 mx-auto max-w-sm border-border bg-popover p-3.5 shadow-xl"
+    class="fixed right-3 bottom-24 left-3 z-30 mx-auto max-w-sm border-border bg-popover p-3.5 shadow-xl"
     :class="{ 'lg:hidden': !manualOpen }"
   >
     <div class="flex items-start gap-3">
