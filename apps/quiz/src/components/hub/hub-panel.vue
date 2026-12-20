@@ -204,7 +204,7 @@ const {
   columns: toggleColumns,
   createGridOptions: (ctx) => createHubGridOptions(ctx),
   defaultColumnVisibility: DEFAULT_HUB_COLUMN_VISIBILITY,
-  defaultPageSize: 20,
+  defaultPageSize: 50,
   fetchPage,
   filterFields,
   gridRef,
