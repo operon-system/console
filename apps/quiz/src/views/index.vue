@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { ref, watch } from 'vue';
+import { inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { Page } from '@operon/common-ui';
@@ -11,15 +11,33 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
+  toast,
 } from '@operon-core/shadcn-ui';
 
-import { BookOpenCheck, CloudDownload, Plus, Upload } from '@lucide/vue';
+import {
+  BookOpenCheck,
+  CloudDownload,
+  HelpCircle,
+  Plus,
+  Upload,
+} from '@lucide/vue';
 
 import QuizHubPanel from '../components/hub/hub-panel.vue';
 import QuizLibraryPanel from '../components/library/library-panel.vue';
 import QuizCreateSheet from '../components/QuizCreateSheet.vue';
 import QuizImportDialog from '../components/QuizImportDialog.vue';
+import QuizOnboardingDialog from '../components/QuizOnboardingDialog.vue';
 import { $t } from '../locales';
+import { hasSeenOnboarding, QUIZ_STANDALONE_KEY } from '../utils/onboarding';
+
+interface QuizToastOptions {
+  action?: {
+    label: string;
+    onClick: () => void;
+  };
+  description?: string;
+  duration?: number;
+}
 
 defineOptions({ name: 'QuizIndexView' });
 
@@ -35,12 +53,15 @@ const props = withDefaults(
 const route = useRoute();
 const router = useRouter();
 const kernel = useKernel();
+const isStandalone = inject(QUIZ_STANDALONE_KEY, false);
 
 const activeTab = ref<'hub' | 'library'>(
   route.name === 'QuizHub' ? 'hub' : props.initialTab,
 );
 const importOpen = ref(false);
 const createOpen = ref(false);
+const guideOpen = ref(false);
+let mounted = true;
 
 watch(
   () => route.name,
@@ -57,7 +78,35 @@ watch(activeTab, (tab) => {
   }
 });
 
-function notify(severity: 'error' | 'info' | 'success', title: string) {
+onMounted(() => {
+  if (isStandalone && !hasSeenOnboarding()) {
+    queueMicrotask(() => {
+      if (mounted) guideOpen.value = true;
+    });
+  }
+});
+
+onBeforeUnmount(() => {
+  mounted = false;
+});
+
+function startQuiz(quizId: string) {
+  void router.push({ name: 'QuizPlay', params: { id: quizId } });
+}
+
+function notify(
+  severity: 'error' | 'info' | 'success',
+  title: string,
+  options?: QuizToastOptions,
+) {
+  if (options?.action || options?.description || options?.duration) {
+    toast[severity](title, {
+      action: options.action,
+      description: options.description,
+      duration: options.duration,
+    });
+    return;
+  }
   if (kernel.notifications?.push) {
     void kernel.notifications.push({
       channels: ['toast'],
@@ -122,6 +171,7 @@ function notify(severity: 'error' | 'info' | 'success', title: string) {
         class="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden"
       >
         <QuizLibraryPanel
+          @browse-hub="activeTab = 'hub'"
           @create="createOpen = true"
           @import="importOpen = true"
           @notify="notify"
@@ -132,27 +182,62 @@ function notify(severity: 'error' | 'info' | 'success', title: string) {
         value="hub"
         class="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden"
       >
-        <QuizHubPanel @notify="notify" />
+        <QuizHubPanel
+          @browse-library="activeTab = 'library'"
+          @notify="notify"
+        />
       </TabsContent>
 
       <QuizImportDialog
         v-model:open="importOpen"
         @imported="
-          (_title, count) => {
+          (title, count, id) => {
             activeTab = 'library';
-            notify('success', $t('quiz.quizImported', { count }));
+            notify('success', $t('quiz.quizImported', { count }), {
+              action: {
+                label: $t('quiz.startNow'),
+                onClick: () => startQuiz(id),
+              },
+              description: title,
+              duration: 6000,
+            });
           }
         "
       />
       <QuizCreateSheet
         v-model:open="createOpen"
         @created="
-          () => {
+          (title, id) => {
             activeTab = 'library';
-            notify('success', $t('quiz.quizCreated'));
+            notify('success', $t('quiz.quizCreated'), {
+              action: {
+                label: $t('quiz.startNow'),
+                onClick: () => startQuiz(id),
+              },
+              description: title,
+              duration: 6000,
+            });
           }
         "
       />
+      <QuizOnboardingDialog
+        v-model:open="guideOpen"
+        @browse-hub="activeTab = 'hub'"
+        @import="importOpen = true"
+      />
     </Page>
   </Tabs>
+
+  <Button
+    type="button"
+    variant="outline"
+    size="icon"
+    class="fixed right-4 bottom-24 z-40 size-10 rounded-full border-border/80 bg-background/95 shadow-lg backdrop-blur-sm hover:bg-accent sm:right-5 sm:bottom-14"
+    :aria-label="$t('quiz.guideButtonLabel')"
+    :title="$t('quiz.guideButtonLabel')"
+    data-testid="quiz-guide-fab"
+    @click="guideOpen = true"
+  >
+    <HelpCircle class="size-5" />
+  </Button>
 </template>

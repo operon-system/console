@@ -34,6 +34,7 @@ import {
 
 import {
   BarChart3,
+  CloudDownload,
   Play,
   Plus,
   RefreshCw,
@@ -71,6 +72,7 @@ import LibraryTableMetrics from './library-table-metrics.vue';
 defineOptions({ name: 'QuizLibraryPanel' });
 
 const emit = defineEmits<{
+  browseHub: [];
   create: [];
   import: [];
   notify: [severity: 'error' | 'info' | 'success', title: string];
@@ -547,11 +549,15 @@ onMounted(() => {
             <span>{{ $t('quiz.hubFilterClear') }}</span>
           </Button>
           <div v-else class="flex flex-wrap items-center justify-center gap-2">
+            <Button size="sm" @click="emit('browseHub')">
+              <CloudDownload data-icon="inline-start" />
+              <span>{{ $t('quiz.browseHub') }}</span>
+            </Button>
             <Button size="sm" variant="outline" @click="emit('import')">
               <Upload data-icon="inline-start" />
               <span>{{ $t('quiz.importBtn') }}</span>
             </Button>
-            <Button size="sm" @click="emit('create')">
+            <Button size="sm" variant="outline" @click="emit('create')">
               <Plus data-icon="inline-start" />
               <span>{{ $t('quiz.newQuiz') }}</span>
             </Button>
@@ -661,11 +667,15 @@ onMounted(() => {
               v-else
               class="flex flex-wrap items-center justify-center gap-2"
             >
+              <Button size="sm" @click="emit('browseHub')">
+                <CloudDownload data-icon="inline-start" />
+                <span>{{ $t('quiz.browseHub') }}</span>
+              </Button>
               <Button size="sm" variant="outline" @click="emit('import')">
                 <Upload data-icon="inline-start" />
                 <span>{{ $t('quiz.importBtn') }}</span>
               </Button>
-              <Button size="sm" @click="emit('create')">
+              <Button size="sm" variant="outline" @click="emit('create')">
                 <Plus data-icon="inline-start" />
                 <span>{{ $t('quiz.newQuiz') }}</span>
               </Button>

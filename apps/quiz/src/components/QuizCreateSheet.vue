@@ -43,7 +43,7 @@ import { $t } from '../locales';
 import { useQuizStore } from '../stores/quiz';
 
 const emit = defineEmits<{
-  created: [title: string];
+  created: [title: string, id: string];
 }>();
 
 const open = defineModel<boolean>('open', { default: false });
@@ -129,7 +129,7 @@ async function handleSave() {
       title: meta.title.trim(),
     });
     if (created) {
-      emit('created', created.title);
+      emit('created', created.title, created.id);
       meta.title = '';
       meta.description = '';
       questions.value = [createDraftRow()];

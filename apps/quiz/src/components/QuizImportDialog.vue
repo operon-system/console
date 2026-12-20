@@ -70,7 +70,7 @@ import {
 } from '../utils/import-helper';
 
 const emit = defineEmits<{
-  imported: [title: string, count: number];
+  imported: [title: string, count: number, id: string];
 }>();
 
 const open = defineModel<boolean>('open', { default: false });
@@ -307,7 +307,7 @@ async function handleSubmit() {
       title: form.title.trim(),
     });
     if (created) {
-      emit('imported', created.title, created.questions.length);
+      emit('imported', created.title, created.questions.length, created.id);
       form.title = '';
       form.content = '';
       previewOpen.value = false;

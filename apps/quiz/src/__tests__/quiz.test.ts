@@ -88,8 +88,12 @@ describe('@operon/quiz micro-app', () => {
     await nextTick();
 
     expect(host.textContent).toContain('No practice quizzes yet');
+    expect(host.textContent).toContain('Browse Library');
     expect(host.textContent).toContain('Create quiz');
     expect(host.textContent).toContain('Import');
+
+    const guideFab = host.querySelector('[data-testid="quiz-guide-fab"]');
+    expect(guideFab).not.toBeNull();
 
     app.unmount();
     host.remove();
@@ -393,5 +397,66 @@ describe('@operon/quiz micro-app', () => {
     expect(
       resolvePackLogo({ category: 'history', tags: ['world'] }),
     ).toBeNull();
+  });
+
+  it('auto-opens onboarding dialog only in standalone mode until dismissed', async () => {
+    const storeMap = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      clear: () => storeMap.clear(),
+      getItem: (k: string) => storeMap.get(k) ?? null,
+      removeItem: (k: string) => {
+        storeMap.delete(k);
+      },
+      setItem: (k: string, v: string) => {
+        storeMap.set(k, String(v));
+      },
+    });
+
+    const { ONBOARDING_STORAGE_KEY, QUIZ_STANDALONE_KEY } =
+      await import('../utils/onboarding');
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    const store = useQuizStore(pinia);
+    vi.spyOn(store, 'fetchQuizzes').mockResolvedValue();
+
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { component: QuizIndexView, name: 'QuizIndex', path: '/' },
+        { component: QuizHubView, name: 'QuizHub', path: '/hub' },
+      ],
+    });
+    await router.push('/');
+    await router.isReady();
+
+    const host = document.createElement('div');
+    document.body.append(host);
+    const app = createApp({ render: () => h(QuizIndexView) });
+    setupOperonVxeTable(app);
+    app.provide(QUIZ_STANDALONE_KEY, true);
+    app.use(pinia);
+    app.use(router);
+    app.mount(host);
+    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await nextTick();
+
+    expect(document.body.textContent).toContain('Quick start in 3 steps');
+    const dialog = document.body.querySelector('[role="dialog"]');
+    if (!dialog) throw new Error('missing onboarding dialog');
+    const browseBtn = [...dialog.querySelectorAll('button')].find((b) =>
+      b.textContent?.includes('Browse Library'),
+    );
+    if (!browseBtn) throw new Error('missing dialog Browse Library button');
+    browseBtn.click();
+    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await nextTick();
+
+    expect(storeMap.get(ONBOARDING_STORAGE_KEY)).toBe('1');
+    expect(router.currentRoute.value.name).toBe('QuizHub');
+
+    app.unmount();
+    host.remove();
   });
 });

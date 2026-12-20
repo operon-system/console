@@ -63,10 +63,24 @@ import {
 } from './columns';
 import HubTableMetrics from './hub-table-metrics.vue';
 
+interface QuizToastOptions {
+  action?: {
+    label: string;
+    onClick: () => void;
+  };
+  description?: string;
+  duration?: number;
+}
+
 defineOptions({ name: 'QuizHubPanel' });
 
 const emit = defineEmits<{
-  notify: [severity: 'error' | 'info' | 'success', title: string];
+  browseLibrary: [];
+  notify: [
+    severity: 'error' | 'info' | 'success',
+    title: string,
+    options?: QuizToastOptions,
+  ];
 }>();
 
 const router = useRouter();
@@ -113,8 +127,11 @@ const fetchPage = createClientVxeFetcher<HubPackSummary>({
   sortExtractors: createHubSortExtractors(() => installed.value),
 });
 
-async function install(item: HubPackSummary) {
-  if (isInstalling(item.id)) return;
+async function install(
+  item: HubPackSummary,
+  options?: { silent?: boolean },
+): Promise<boolean> {
+  if (isInstalling(item.id)) return false;
   installingIds.value = [...installingIds.value, item.id];
   error.value = null;
   try {
@@ -129,13 +146,30 @@ async function install(item: HubPackSummary) {
         version: result.version,
       },
     };
-    emit(
-      'notify',
-      'success',
-      $t('quiz.hubInstalledMsg', { title: item.title }),
-    );
+    if (!options?.silent) {
+      emit(
+        'notify',
+        'success',
+        $t('quiz.hubInstalledMsg', { title: item.title }),
+        {
+          action: {
+            label: $t('quiz.startNow'),
+            onClick: () => {
+              void router.push({
+                name: 'QuizPlay',
+                params: { id: result.quizId },
+              });
+            },
+          },
+          description: $t('quiz.hubInstalledHint'),
+          duration: 6000,
+        },
+      );
+    }
+    return true;
   } catch (error_) {
     error.value = error_ instanceof Error ? error_.message : String(error_);
+    return false;
   } finally {
     installingIds.value = installingIds.value.filter((id) => id !== item.id);
   }
@@ -193,9 +227,28 @@ const {
             id: 'bulk-download',
             label: $t('quiz.bulkDownloadLabel', { count: downloadable.length }),
             onSelect: () => {
-              void Promise.allSettled(downloadable.map((p) => install(p))).then(
-                () => clearSel(),
-              );
+              void Promise.allSettled(
+                downloadable.map((p) => install(p, { silent: true })),
+              ).then((results) => {
+                const count = results.filter(
+                  (r) => r.status === 'fulfilled' && r.value,
+                ).length;
+                if (count > 0) {
+                  emit(
+                    'notify',
+                    'success',
+                    $t('quiz.bulkInstalledMsg', { count }),
+                    {
+                      action: {
+                        label: $t('quiz.viewMyQuizzes'),
+                        onClick: () => emit('browseLibrary'),
+                      },
+                      duration: 6000,
+                    },
+                  );
+                }
+                clearSel();
+              });
             },
           },
         ],
@@ -479,9 +532,20 @@ onMounted(() => {
 
       <template #actions="{ row }">
         <Button
+          v-if="packState(row) === 'installed'"
+          size="sm"
+          variant="secondary"
+          class="h-7 px-2.5 text-xs"
+          @click.stop="playInstalled(row)"
+        >
+          <Play data-icon="inline-start" />
+          <span>{{ $t('quiz.playSolo') }}</span>
+        </Button>
+        <Button
+          v-else
           size="sm"
           class="h-7 px-2.5 text-xs"
-          :disabled="isInstalling(row.id) || packState(row) === 'installed'"
+          :disabled="isInstalling(row.id)"
           :variant="packState(row) === 'update' ? 'default' : 'outline'"
           @click.stop="install(row)"
         >

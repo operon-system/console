@@ -48,6 +48,10 @@ test.describe('Quiz Hub live verification', () => {
         res.request().method() === 'GET',
     );
 
+    await page.addInitScript(() => {
+      globalThis.localStorage.setItem('operon-quiz-onboarding:v1', '1');
+    });
+
     await page.goto(`${LIVE_URL}/hub`);
     const catalogRes = await catalogPromise;
     expect(catalogRes.status()).toBe(200);
@@ -65,7 +69,10 @@ test.describe('Quiz Hub live verification', () => {
       .first();
     await firstInstallBtn.click();
     await expect(
-      page.getByRole('button', { name: /^(Downloaded|Đã tải)$/i }).first(),
+      page.getByRole('button', { name: /^(Start now|Làm bài ngay)$/i }).first(),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: /^(Play Solo|Làm bài)$/i }).first(),
     ).toBeVisible();
 
     expect(failedApiCalls).toEqual([]);
