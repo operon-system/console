@@ -91,13 +91,25 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Deploy Supabase migrations (manual)
-        if: github.event_name == 'workflow_dispatch' && inputs.run_migrations && env.SUPABASE_ACCESS_TOKEN != '' && vars.SUPABASE_PROJECT_REF != ''
+      - name: Apply Supabase quiz migrations & reload schema cache
+        if: env.SUPABASE_ACCESS_TOKEN != '' && vars.SUPABASE_PROJECT_REF != ''
         env:
           SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
         run: |
-          npx --yes supabase@latest link --project-ref "$SUPABASE_PROJECT_REF" --workdir apps/quiz
-          npx --yes supabase@latest db push --workdir apps/quiz --remote
+          for file in apps/quiz/supabase/migrations/*.sql; do
+            echo "Applying $file..."
+            jq -Rs '{query: .}' "$file" | curl -fsS -X POST \
+              "https://api.supabase.com/v1/projects/${SUPABASE_PROJECT_REF}/database/query" \
+              -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" \
+              -H "Content-Type: application/json" \
+              -d @- > /dev/null
+          done
+          curl -fsS -X POST \
+            "https://api.supabase.com/v1/projects/${SUPABASE_PROJECT_REF}/database/query" \
+            -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" \
+            -H "Content-Type: application/json" \
+            -d '{"query":"NOTIFY pgrst, '\''reload schema'\'';"}' > /dev/null
+          sleep 2
 
       - name: Publish changed packs
         env:
