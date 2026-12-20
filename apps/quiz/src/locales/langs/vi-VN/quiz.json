@@ -21,7 +21,7 @@
   "viewResults": "Kết quả",
   "deleteQuiz": "Xóa",
   "confirmDeleteTitle": "Xóa bài quiz?",
-  "confirmDeleteDesc": "Hành động này sẽ xóa bộ câu hỏi và lịch sử làm bài khỏi SQLite trên máy.",
+  "confirmDeleteDesc": "Hành động này sẽ xóa bộ câu hỏi và lịch sử làm bài khỏi thiết bị này.",
   "emptyTitle": "Chưa có bộ đề nào",
   "emptyDesc": "Tạo bộ đề mới hoặc nhập file CSV / JSON để bắt đầu.",
   "importTitle": "Nhập Quiz từ CSV / JSON",
@@ -134,5 +134,13 @@
   "hubCategoryTapLamVanLop1": "Tiếng Việt lớp 1",
   "hubCategoryToanLop1": "Toán lớp 1",
   "hubCategoryToanLop7": "Toán lớp 7",
-  "hubCategoryToanLop9": "Toán lớp 9"
+  "hubCategoryToanLop9": "Toán lớp 9",
+  "soundOn": "Đang bật âm thanh",
+  "soundOff": "Đang tắt âm thanh",
+  "quizDescLabel": "Mô tả (tùy chọn)",
+  "quizNotFound": "Không tìm thấy bộ đề này.",
+  "questionAttachmentAlt": "Hình minh họa câu hỏi",
+  "noAttemptsYet": "Chưa có lượt làm bài nào.",
+  "fileReadFailed": "Không thể đọc tệp đã chọn.",
+  "selectCorrectOptionAria": "Chọn đáp án {n} làm đáp án đúng"
 }

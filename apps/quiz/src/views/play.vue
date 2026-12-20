@@ -22,6 +22,7 @@ import {
   CodeBlock,
   CodeBlockContent,
   Progress,
+  Skeleton,
 } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
@@ -33,6 +34,8 @@ import {
   CheckSquare,
   CircleDot,
   RotateCcw,
+  Volume2,
+  VolumeX,
   XCircle,
 } from '@lucide/vue';
 
@@ -45,6 +48,15 @@ import {
   parsePlaySessionOptions,
   toOriginalIndices,
 } from '../utils/session';
+import {
+  isSoundEnabled,
+  playComplete,
+  playCorrect,
+  playNext,
+  playSelect,
+  playWrong,
+  toggleSound,
+} from '../utils/sound';
 
 defineOptions({ name: 'QuizPlayView' });
 
@@ -67,6 +79,9 @@ const questionStartedAt = ref(Date.now());
 const runStartedAt = ref(Date.now());
 const responseMsMap = ref<Record<string, number>>({});
 const submitting = ref(false);
+const loading = ref(true);
+const quizNotFound = ref(false);
+const soundEnabled = ref(isSoundEnabled());
 const loadError = ref<null | string>(null);
 const submitError = ref<null | string>(null);
 
@@ -119,6 +134,24 @@ const progressPct = computed(() => {
   );
 });
 
+function onToggleSound() {
+  soundEnabled.value = toggleSound();
+}
+
+function scrollPageToTop() {
+  const scroller = document.querySelector<HTMLElement>(
+    '[data-layout-region="page-content"]',
+  );
+  if (!scroller) return;
+  const reduceMotion = globalThis.matchMedia?.(
+    '(prefers-reduced-motion: reduce)',
+  ).matches;
+  scroller.scrollTo({
+    behavior: reduceMotion ? 'auto' : 'smooth',
+    top: 0,
+  });
+}
+
 function selectOption(optIdx: number) {
   const q = currentQuestion.value;
   if (!q || isChecked.value) return;
@@ -128,25 +161,35 @@ function selectOption(optIdx: number) {
     selectedMap.value[q.id] = existing.includes(optIdx)
       ? existing.filter((x) => x !== optIdx)
       : [...existing, optIdx];
+    playSelect();
     return;
   }
   selectedMap.value[q.id] = [optIdx];
+  playSelect();
 }
 
 function checkCurrent() {
+  const item = currentItem.value;
   const q = currentQuestion.value;
-  if (!q || currentSelected.value.length === 0) return;
+  if (!item || !q || currentSelected.value.length === 0) return;
   responseMsMap.value[q.id] = Math.max(
     100,
     Date.now() - questionStartedAt.value,
   );
   checkedMap.value[q.id] = true;
+  if (isDisplayedAnswerCorrect(item, currentSelected.value)) {
+    playCorrect();
+  } else {
+    playWrong();
+  }
 }
 
 async function advanceOrFinish() {
   if (currentIndex.value + 1 < sessionItems.value.length) {
+    playNext();
     currentIndex.value += 1;
     questionStartedAt.value = Date.now();
+    scrollPageToTop();
     return;
   }
 
@@ -173,6 +216,7 @@ async function advanceOrFinish() {
   } finally {
     submitting.value = false;
   }
+  playComplete();
   const resultsQuery: Record<string, string> = {};
   if (typeof route.query.count === 'string') {
     resultsQuery.count = route.query.count;
@@ -189,11 +233,12 @@ async function advanceOrFinish() {
 
 function handleKeydown(event: KeyboardEvent) {
   const q = currentQuestion.value;
-  if (!q) return;
+  if (!q || event.metaKey || event.ctrlKey || event.altKey) return;
   const target = event.target as HTMLElement | null;
   if (
     target &&
-    ['BUTTON', 'INPUT', 'SELECT', 'TEXTAREA'].includes(target.tagName)
+    (['INPUT', 'SELECT', 'TEXTAREA'].includes(target.tagName) ||
+      target.isContentEditable)
   ) {
     return;
   }
@@ -210,6 +255,9 @@ function handleKeydown(event: KeyboardEvent) {
     return;
   }
   if (event.key === 'Enter') {
+    if (target && ['A', 'BUTTON'].includes(target.tagName)) {
+      return;
+    }
     if (!isChecked.value && currentSelected.value.length > 0) {
       checkCurrent();
     } else if (isChecked.value && !submitting.value) {
@@ -220,9 +268,14 @@ function handleKeydown(event: KeyboardEvent) {
 
 onMounted(async () => {
   window.addEventListener('keydown', handleKeydown);
+  loading.value = true;
+  quizNotFound.value = false;
   try {
     const detail = await store.openQuiz(quizId.value);
-    if (!detail) return;
+    if (!detail) {
+      quizNotFound.value = true;
+      return;
+    }
     const rawQuestions =
       mode.value === 'review_mistakes'
         ? await store.loadMistakes(quizId.value)
@@ -235,6 +288,8 @@ onMounted(async () => {
   } catch (error) {
     loadError.value = error instanceof Error ? error.message : String(error);
     return;
+  } finally {
+    loading.value = false;
   }
   runStartedAt.value = Date.now();
   questionStartedAt.value = Date.now();
@@ -263,8 +318,26 @@ onBeforeUnmount(() => {
     </template>
 
     <template #header-right>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        class="size-9 shrink-0 touch-manipulation"
+        :aria-label="soundEnabled ? $t('quiz.soundOn') : $t('quiz.soundOff')"
+        :aria-pressed="soundEnabled"
+        :title="soundEnabled ? $t('quiz.soundOn') : $t('quiz.soundOff')"
+        @click="onToggleSound"
+      >
+        <Volume2 v-if="soundEnabled" />
+        <VolumeX v-else class="text-muted-foreground" />
+      </Button>
       <Badge
-        v-if="mode !== 'review_mistakes' && sessionOptions.shuffle"
+        v-if="
+          !loading &&
+          sessionItems.length > 0 &&
+          mode !== 'review_mistakes' &&
+          sessionOptions.shuffle
+        "
         variant="secondary"
       >
         {{
@@ -283,8 +356,25 @@ onBeforeUnmount(() => {
       </Badge>
     </template>
 
+    <Card v-if="loading" class="gap-4 py-5 sm:py-6">
+      <CardHeader class="gap-3 px-4 sm:px-6">
+        <div class="flex items-center justify-between gap-2">
+          <Skeleton class="h-4 w-40" />
+          <Skeleton class="h-4 w-20" />
+        </div>
+        <Skeleton class="h-2 w-full" />
+        <Skeleton class="mt-2 h-7 w-4/5" />
+      </CardHeader>
+      <CardContent class="flex flex-col gap-3 px-4 sm:px-6">
+        <Skeleton class="h-14 w-full" />
+        <Skeleton class="h-14 w-full" />
+        <Skeleton class="h-14 w-full" />
+        <Skeleton class="h-14 w-full" />
+      </CardContent>
+    </Card>
+
     <div
-      v-if="loadError"
+      v-else-if="loadError"
       class="flex flex-1 flex-col gap-3 rounded-xl border border-border/70 bg-card p-6"
     >
       <Alert variant="destructive">
@@ -304,6 +394,22 @@ onBeforeUnmount(() => {
     </div>
 
     <div
+      v-else-if="quizNotFound"
+      class="flex flex-1 items-center justify-center rounded-xl border border-border/70 bg-card p-6"
+    >
+      <EmptyState :title="$t('quiz.quizNotFound')">
+        <Button
+          size="sm"
+          variant="outline"
+          @click="router.push({ name: 'QuizIndex' })"
+        >
+          <RotateCcw data-icon="inline-start" />
+          <span>{{ $t('quiz.backToLibrary') }}</span>
+        </Button>
+      </EmptyState>
+    </div>
+
+    <div
       v-else-if="sessionItems.length === 0"
       class="flex flex-1 items-center justify-center rounded-xl border border-border/70 bg-card p-6"
     >
@@ -319,162 +425,206 @@ onBeforeUnmount(() => {
       </EmptyState>
     </div>
 
-    <Card v-else-if="currentQuestion && currentItem" class="overflow-visible">
-      <CardHeader class="gap-2.5 p-4 sm:gap-3 sm:p-6">
-        <div
-          class="flex items-center justify-between gap-2 text-xs text-muted-foreground sm:text-sm"
-        >
-          <span class="truncate">{{ store.activeQuiz?.title }}</span>
-          <span class="shrink-0 font-medium">
-            {{
-              $t('quiz.questionProgress', {
-                current: currentIndex + 1,
-                total: sessionItems.length,
-              })
-            }}
-          </span>
-        </div>
-        <Progress :model-value="progressPct" />
-        <CardTitle
-          class="pt-1.5 text-base leading-relaxed sm:pt-2 sm:text-xl sm:leading-snug"
-        >
-          {{ currentQuestion.question }}
-        </CardTitle>
-      </CardHeader>
-
-      <CardContent
-        class="flex flex-col gap-3.5 p-4 pt-0 sm:gap-4 sm:p-6 sm:pt-0"
+    <Card
+      v-else-if="currentQuestion && currentItem"
+      class="gap-0 overflow-visible py-0"
+    >
+      <Transition
+        mode="out-in"
+        enter-active-class="transition duration-200 ease-out motion-reduce:transition-none"
+        enter-from-class="translate-x-2 opacity-0"
+        enter-to-class="translate-x-0 opacity-100"
+        leave-active-class="transition duration-100 ease-in motion-reduce:transition-none"
+        leave-from-class="translate-x-0 opacity-100"
+        leave-to-class="-translate-x-2 opacity-0"
       >
-        <CodeBlock
-          v-if="
-            currentQuestion.mediaType === 'code' && currentQuestion.mediaContent
-          "
-          size="sm"
-        >
-          <CodeBlockContent class="text-xs sm:text-sm">
-            {{ currentQuestion.mediaContent }}
-          </CodeBlockContent>
-        </CodeBlock>
+        <div :key="currentQuestion.id" class="flex flex-col">
+          <CardHeader class="gap-2.5 p-4 sm:gap-3 sm:p-6">
+            <div
+              class="flex items-center justify-between gap-2 text-xs text-muted-foreground sm:text-sm"
+            >
+              <span class="truncate">{{ store.activeQuiz?.title }}</span>
+              <span class="shrink-0 font-medium tabular-nums">
+                {{
+                  $t('quiz.questionProgress', {
+                    current: currentIndex + 1,
+                    total: sessionItems.length,
+                  })
+                }}
+              </span>
+            </div>
+            <Progress :model-value="progressPct" />
+            <CardTitle
+              class="pt-1.5 text-base leading-relaxed sm:pt-2 sm:text-xl sm:leading-snug"
+            >
+              {{ currentQuestion.question }}
+            </CardTitle>
+          </CardHeader>
 
-        <img
-          v-else-if="
-            currentQuestion.mediaType === 'image_data' &&
-            currentQuestion.mediaContent
-          "
-          :src="currentQuestion.mediaContent"
-          alt="Question attachment"
-          class="mx-auto max-h-48 w-auto rounded-xl border border-border bg-white object-contain p-2 sm:max-h-64"
-        />
-
-        <div class="flex items-center gap-2">
-          <Badge
-            :variant="isMultiSelect ? 'secondary' : 'outline'"
-            class="gap-1.5 text-xs font-medium"
+          <CardContent
+            class="flex flex-col gap-3.5 p-4 pt-0 sm:gap-4 sm:p-6 sm:pt-0"
           >
-            <CheckSquare v-if="isMultiSelect" class="size-3.5" />
-            <CircleDot v-else class="size-3.5" />
-            <span>{{ selectionHint }}</span>
-          </Badge>
-        </div>
+            <CodeBlock
+              v-if="
+                currentQuestion.mediaType === 'code' &&
+                currentQuestion.mediaContent
+              "
+              size="sm"
+            >
+              <CodeBlockContent class="text-xs sm:text-sm">
+                {{ currentQuestion.mediaContent }}
+              </CodeBlockContent>
+            </CodeBlock>
 
-        <div
-          :class="
-            useTwoColumns
-              ? 'grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3'
-              : 'flex flex-col gap-2.5 sm:gap-3'
-          "
-        >
-          <Button
-            v-for="(option, optIdx) in displayOptions"
-            :key="optIdx"
-            type="button"
-            variant="outline"
-            :aria-pressed="currentSelected.includes(optIdx)"
-            :class="
-              cn(
-                'h-auto min-h-13 w-full justify-start gap-3 px-3.5 py-3 text-left whitespace-normal touch-manipulation active:scale-[0.99] sm:min-h-14 sm:px-4 sm:py-3.5',
-                !isChecked &&
-                  currentSelected.includes(optIdx) &&
-                  'border-primary bg-primary/10 text-foreground ring-2 ring-primary/30',
-                isChecked &&
-                  isDisplayedOptionCorrect(currentItem, optIdx) &&
-                  'border-primary bg-primary/10 ring-1 ring-primary/30',
-                isChecked &&
-                  currentSelected.includes(optIdx) &&
-                  !isDisplayedOptionCorrect(currentItem, optIdx) &&
-                  'border-destructive bg-destructive/10 ring-1 ring-destructive/30',
-              )
-            "
-            @click="selectOption(optIdx)"
-          >
-            <span
+            <img
+              v-else-if="
+                currentQuestion.mediaType === 'image_data' &&
+                currentQuestion.mediaContent
+              "
+              :src="currentQuestion.mediaContent"
+              :alt="$t('quiz.questionAttachmentAlt')"
+              class="mx-auto max-h-48 w-auto rounded-xl border border-border bg-slate-50 object-contain p-2 dark:bg-slate-200/95 sm:max-h-64"
+            />
+
+            <div class="flex items-center gap-2">
+              <Badge
+                :variant="isMultiSelect ? 'secondary' : 'outline'"
+                class="gap-1.5 text-xs font-medium"
+              >
+                <CheckSquare v-if="isMultiSelect" class="size-3.5" />
+                <CircleDot v-else class="size-3.5" />
+                <span>{{ selectionHint }}</span>
+              </Badge>
+            </div>
+
+            <div
               :class="
-                cn(
-                  'flex size-5 shrink-0 items-center justify-center border-2 transition-colors',
-                  isMultiSelect ? 'rounded-md' : 'rounded-full',
-                  currentSelected.includes(optIdx)
-                    ? 'border-primary bg-primary text-primary-foreground'
-                    : 'border-muted-foreground/40 bg-background',
-                )
+                useTwoColumns
+                  ? 'grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3'
+                  : 'flex flex-col gap-2.5 sm:gap-3'
               "
             >
-              <Check
-                v-if="isMultiSelect && currentSelected.includes(optIdx)"
-                class="size-3.5 stroke-[3]"
-              />
-              <span
-                v-else-if="!isMultiSelect && currentSelected.includes(optIdx)"
-                class="size-2 rounded-full bg-primary-foreground"
-              ></span>
-            </span>
-            <Badge
-              variant="outline"
+              <Button
+                v-for="(option, optIdx) in displayOptions"
+                :key="`${currentQuestion.id}-${optIdx}`"
+                type="button"
+                variant="outline"
+                :aria-disabled="isChecked"
+                :aria-pressed="currentSelected.includes(optIdx)"
+                :class="
+                  cn(
+                    'h-auto min-h-13 w-full justify-start gap-3 px-3.5 py-3 text-left whitespace-normal touch-manipulation active:scale-[0.99] sm:min-h-14 sm:px-4 sm:py-3.5',
+                    isChecked && 'cursor-default hover:bg-transparent',
+                    !isChecked &&
+                      currentSelected.includes(optIdx) &&
+                      'border-primary bg-primary/10 text-foreground ring-2 ring-primary/30 hover:bg-primary/10',
+                    isChecked &&
+                      isDisplayedOptionCorrect(currentItem, optIdx) &&
+                      'border-emerald-500 bg-emerald-500/10 text-foreground ring-1 ring-emerald-500/30 hover:bg-emerald-500/10',
+                    isChecked &&
+                      currentSelected.includes(optIdx) &&
+                      !isDisplayedOptionCorrect(currentItem, optIdx) &&
+                      'border-destructive bg-destructive/10 text-foreground ring-1 ring-destructive/30 hover:bg-destructive/10',
+                  )
+                "
+                @click="selectOption(optIdx)"
+              >
+                <span
+                  aria-hidden="true"
+                  :class="
+                    cn(
+                      'flex size-5 shrink-0 items-center justify-center border-2 transition-colors',
+                      isMultiSelect ? 'rounded-md' : 'rounded-full',
+                      currentSelected.includes(optIdx)
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-muted-foreground/40 bg-background',
+                      isChecked &&
+                        isDisplayedOptionCorrect(currentItem, optIdx) &&
+                        'border-emerald-600 bg-emerald-600 text-white',
+                      isChecked &&
+                        currentSelected.includes(optIdx) &&
+                        !isDisplayedOptionCorrect(currentItem, optIdx) &&
+                        'border-destructive bg-destructive text-white',
+                    )
+                  "
+                >
+                  <Check
+                    v-if="
+                      (isMultiSelect && currentSelected.includes(optIdx)) ||
+                      (isChecked &&
+                        isDisplayedOptionCorrect(currentItem, optIdx))
+                    "
+                    class="size-3.5 stroke-[3]"
+                  />
+                  <span
+                    v-else-if="
+                      !isMultiSelect && currentSelected.includes(optIdx)
+                    "
+                    class="size-2 rounded-full bg-current"
+                  ></span>
+                </span>
+                <Badge
+                  variant="outline"
+                  :class="
+                    cn(
+                      'size-7 shrink-0 justify-center font-mono text-xs font-semibold sm:size-8 sm:text-sm',
+                      currentSelected.includes(optIdx) &&
+                        !isChecked &&
+                        'border-primary/60 bg-primary/15 text-primary',
+                      isChecked &&
+                        isDisplayedOptionCorrect(currentItem, optIdx) &&
+                        'border-emerald-500/60 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+                    )
+                  "
+                >
+                  {{ optionLetter(optIdx) }}
+                </Badge>
+                <span class="flex-1 text-base leading-snug sm:text-lg">{{
+                  option
+                }}</span>
+              </Button>
+            </div>
+
+            <Alert
+              v-if="isChecked"
+              aria-live="polite"
+              :variant="isCurrentCorrect ? 'default' : 'destructive'"
               :class="
-                cn(
-                  'size-7 shrink-0 justify-center font-mono text-xs font-semibold sm:size-8 sm:text-sm',
-                  currentSelected.includes(optIdx) &&
-                    'border-primary/60 bg-primary/15 text-primary',
-                )
+                isCurrentCorrect
+                  ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200 *:data-[slot=alert-description]:text-emerald-800/90 dark:*:data-[slot=alert-description]:text-emerald-200/90'
+                  : ''
               "
             >
-              {{ optionLetter(optIdx) }}
-            </Badge>
-            <span class="flex-1 text-base leading-snug sm:text-lg">{{
-              option
-            }}</span>
-          </Button>
+              <CheckCircle2 v-if="isCurrentCorrect" />
+              <XCircle v-else />
+              <AlertTitle>
+                {{
+                  isCurrentCorrect
+                    ? $t('quiz.correctBadge')
+                    : $t('quiz.wrongBadge')
+                }}
+              </AlertTitle>
+              <AlertDescription v-if="currentQuestion.explanation">
+                {{ currentQuestion.explanation }}
+              </AlertDescription>
+            </Alert>
+
+            <Alert v-if="submitError" variant="destructive" aria-live="polite">
+              <XCircle />
+              <AlertTitle>{{ $t('quiz.submitFailed') }}</AlertTitle>
+              <AlertDescription>{{ submitError }}</AlertDescription>
+            </Alert>
+          </CardContent>
         </div>
-
-        <Alert
-          v-if="isChecked"
-          :variant="isCurrentCorrect ? 'default' : 'destructive'"
-        >
-          <CheckCircle2 v-if="isCurrentCorrect" />
-          <XCircle v-else />
-          <AlertTitle>
-            {{
-              isCurrentCorrect ? $t('quiz.correctBadge') : $t('quiz.wrongBadge')
-            }}
-          </AlertTitle>
-          <AlertDescription v-if="currentQuestion.explanation">
-            {{ currentQuestion.explanation }}
-          </AlertDescription>
-        </Alert>
-
-        <Alert v-if="submitError" variant="destructive">
-          <XCircle />
-          <AlertTitle>{{ $t('quiz.submitFailed') }}</AlertTitle>
-          <AlertDescription>{{ submitError }}</AlertDescription>
-        </Alert>
-      </CardContent>
+      </Transition>
 
       <CardFooter
-        class="sticky bottom-0 z-10 flex justify-end gap-2 border-t border-border/60 bg-card/95 px-4 py-3 backdrop-blur pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6"
+        class="sticky bottom-0 z-10 flex justify-end gap-2 rounded-b-xl border-t border-border/60 bg-card/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:px-6 [.border-t]:pt-3"
       >
         <Button
           v-if="!isChecked"
           type="button"
-          class="h-12 w-full text-base font-semibold touch-manipulation sm:w-auto sm:min-w-44"
+          class="h-12 w-full text-base font-semibold touch-manipulation transition-transform active:scale-[0.98] sm:w-auto sm:min-w-44"
           :disabled="currentSelected.length === 0"
           @click="checkCurrent"
         >
@@ -483,7 +633,7 @@ onBeforeUnmount(() => {
         <Button
           v-else
           type="button"
-          class="h-12 w-full text-base font-semibold touch-manipulation sm:w-auto sm:min-w-44"
+          class="h-12 w-full text-base font-semibold touch-manipulation transition-transform active:scale-[0.98] sm:w-auto sm:min-w-44"
           :disabled="submitting"
           @click="advanceOrFinish"
         >

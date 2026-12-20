@@ -58,7 +58,7 @@ function run(action: 'create' | 'import' | 'refresh') {
   <Button
     variant="ghost"
     size="icon"
-    class="size-9 shrink-0 md:hidden"
+    class="size-10 shrink-0 md:hidden"
     :aria-label="$t('quiz.menuTitle')"
     :title="$t('quiz.menuTitle')"
     @click="open = true"
@@ -67,32 +67,34 @@ function run(action: 'create' | 'import' | 'refresh') {
   </Button>
 
   <Sheet v-model:open="open">
-    <SheetContent side="left" class="flex w-72 max-w-[85vw] flex-col gap-3 p-0">
-      <SheetHeader class="px-4 pt-4">
+    <SheetContent side="left" class="flex w-72 max-w-[85vw] flex-col gap-0 p-0">
+      <SheetHeader class="border-b border-border/70 px-5 pt-5 pr-12 pb-4">
         <SheetTitle>{{ $t('quiz.menuTitle') }}</SheetTitle>
         <SheetDescription class="sr-only">
           {{ $t('quiz.menuDesc') }}
         </SheetDescription>
       </SheetHeader>
 
-      <nav class="flex flex-col gap-1 px-2 pb-4">
+      <nav
+        class="flex flex-col gap-1 px-3 py-3 pb-[max(1rem,env(safe-area-inset-bottom))]"
+      >
         <Button
           variant="ghost"
-          class="h-11 justify-start gap-2 px-3"
+          class="h-11 justify-start gap-2.5 px-3"
           :class="props.current === 'index' ? 'bg-muted font-semibold' : ''"
           @click="navigate('QuizIndex')"
         >
-          <BookOpenCheck class="size-4 shrink-0" />
+          <BookOpenCheck data-icon="inline-start" />
           <span>{{ $t('quiz.backToLibrary') }}</span>
         </Button>
 
         <Button
           variant="ghost"
-          class="h-11 justify-start gap-2 px-3"
+          class="h-11 justify-start gap-2.5 px-3"
           :class="props.current === 'hub' ? 'bg-muted font-semibold' : ''"
           @click="navigate('QuizHub')"
         >
-          <CloudDownload class="size-4 shrink-0" />
+          <CloudDownload data-icon="inline-start" />
           <span>{{ $t('quiz.hubTitle') }}</span>
         </Button>
 
@@ -101,29 +103,29 @@ function run(action: 'create' | 'import' | 'refresh') {
         <template v-if="props.current === 'index'">
           <Button
             variant="ghost"
-            class="h-11 justify-start gap-2 px-3"
+            class="h-11 justify-start gap-2.5 px-3"
             @click="run('create')"
           >
-            <Plus class="size-4 shrink-0" />
+            <Plus data-icon="inline-start" />
             <span>{{ $t('quiz.newQuiz') }}</span>
           </Button>
 
           <Button
             variant="ghost"
-            class="h-11 justify-start gap-2 px-3"
+            class="h-11 justify-start gap-2.5 px-3"
             @click="run('import')"
           >
-            <Upload class="size-4 shrink-0" />
+            <Upload data-icon="inline-start" />
             <span>{{ $t('quiz.importBtn') }}</span>
           </Button>
         </template>
 
         <Button
           variant="ghost"
-          class="h-11 justify-start gap-2 px-3"
+          class="h-11 justify-start gap-2.5 px-3"
           @click="run('refresh')"
         >
-          <RefreshCw class="size-4 shrink-0" />
+          <RefreshCw data-icon="inline-start" />
           <span>{{ $t('quiz.refresh') }}</span>
         </Button>
       </nav>

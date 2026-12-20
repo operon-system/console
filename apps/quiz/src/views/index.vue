@@ -8,6 +8,8 @@ import { confirm, EmptyState, Page } from '@operon/common-ui';
 import { useKernel } from '@operon/kernel';
 
 import {
+  Alert,
+  AlertDescription,
   Badge,
   Button,
   Card,
@@ -18,6 +20,7 @@ import {
   CardTitle,
   Input,
   Separator,
+  Skeleton,
 } from '@operon-core/shadcn-ui';
 
 import {
@@ -30,6 +33,7 @@ import {
   RotateCcw,
   Trash2,
   Upload,
+  XCircle,
 } from '@lucide/vue';
 
 import QuizCreateSheet from '../components/QuizCreateSheet.vue';
@@ -62,6 +66,13 @@ function getSelectedCount(quiz: QuizSummaryRecord): number {
 
 function setSelectedCount(quizId: string, count: number) {
   selectedCounts.value = { ...selectedCounts.value, [quizId]: count };
+}
+
+function difficultyLabel(difficulty: string): string {
+  if (difficulty === 'easy') return $t('quiz.aiEasy');
+  if (difficulty === 'medium') return $t('quiz.aiMedium');
+  if (difficulty === 'hard') return $t('quiz.aiHard');
+  return difficulty;
 }
 
 const filteredQuizzes = computed(() => {
@@ -203,42 +214,42 @@ onMounted(() => {
       </Button>
       <Button
         size="sm"
-        class="min-h-9"
+        class="size-9 px-0 sm:h-9 sm:w-auto sm:px-3"
         :aria-label="$t('quiz.newQuiz')"
         @click="createOpen = true"
       >
-        <Plus data-icon="inline-start" />
+        <Plus />
         <span class="hidden sm:inline">{{ $t('quiz.newQuiz') }}</span>
       </Button>
     </template>
 
     <div class="grid grid-cols-3 gap-2 sm:gap-3">
-      <Card>
-        <CardHeader class="p-3 sm:p-6 sm:pb-2">
+      <Card class="gap-0 py-0">
+        <CardHeader class="gap-1 p-3 sm:p-5">
           <CardDescription class="text-xs">
             {{ $t('quiz.kpiTotalQuizzes') }}
           </CardDescription>
-          <CardTitle class="text-lg sm:text-2xl">
+          <CardTitle class="text-lg tabular-nums sm:text-2xl">
             {{ store.stats.totalQuizzes }}
           </CardTitle>
         </CardHeader>
       </Card>
-      <Card>
-        <CardHeader class="p-3 sm:p-6 sm:pb-2">
+      <Card class="gap-0 py-0">
+        <CardHeader class="gap-1 p-3 sm:p-5">
           <CardDescription class="text-xs">
             {{ $t('quiz.kpiTotalQuestions') }}
           </CardDescription>
-          <CardTitle class="text-lg sm:text-2xl">
+          <CardTitle class="text-lg tabular-nums sm:text-2xl">
             {{ store.stats.totalQuestions }}
           </CardTitle>
         </CardHeader>
       </Card>
-      <Card>
-        <CardHeader class="p-3 sm:p-6 sm:pb-2">
+      <Card class="gap-0 py-0">
+        <CardHeader class="gap-1 p-3 sm:p-5">
           <CardDescription class="text-xs">
             {{ $t('quiz.kpiDueReview') }}
           </CardDescription>
-          <CardTitle class="text-lg text-primary sm:text-2xl">
+          <CardTitle class="text-lg text-primary tabular-nums sm:text-2xl">
             {{ store.stats.dueReview }}
           </CardTitle>
         </CardHeader>
@@ -253,10 +264,33 @@ onMounted(() => {
       />
     </div>
 
-    <p v-if="store.error" class="text-destructive text-xs">{{ store.error }}</p>
+    <Alert v-if="store.error" variant="destructive" aria-live="polite">
+      <XCircle />
+      <AlertDescription>{{ store.error }}</AlertDescription>
+    </Alert>
 
     <div
-      v-if="filteredQuizzes.length === 0"
+      v-if="store.loading && store.quizzes.length === 0"
+      class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3"
+    >
+      <Card v-for="i in 3" :key="i" class="gap-4 py-4 sm:py-5">
+        <CardHeader class="gap-2 px-4 sm:px-5">
+          <Skeleton class="h-5 w-24" />
+          <Skeleton class="h-5 w-4/5" />
+          <Skeleton class="h-4 w-full" />
+        </CardHeader>
+        <CardContent class="flex flex-col gap-3 px-4 sm:px-5">
+          <Separator />
+          <Skeleton class="h-9 w-full" />
+        </CardContent>
+        <CardFooter class="px-4 sm:px-5">
+          <Skeleton class="h-9 w-28" />
+        </CardFooter>
+      </Card>
+    </div>
+
+    <div
+      v-else-if="filteredQuizzes.length === 0"
       class="flex flex-1 items-center justify-center rounded-xl border border-border/70 bg-card p-6"
     >
       <EmptyState
@@ -283,13 +317,15 @@ onMounted(() => {
       <Card
         v-for="quiz in filteredQuizzes"
         :key="quiz.id"
-        class="flex flex-col justify-between"
+        class="flex flex-col justify-between gap-4 py-4 sm:py-5"
       >
-        <CardHeader class="gap-2">
+        <CardHeader class="gap-2 px-4 sm:px-5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <Badge variant="outline">{{ quiz.category }}</Badge>
             <div class="flex items-center gap-1.5">
-              <Badge variant="secondary">{{ quiz.difficulty }}</Badge>
+              <Badge variant="secondary">
+                {{ difficultyLabel(quiz.difficulty) }}
+              </Badge>
               <Badge variant="outline">{{ quiz.source.toUpperCase() }}</Badge>
             </div>
           </div>
@@ -299,21 +335,23 @@ onMounted(() => {
           </CardDescription>
         </CardHeader>
 
-        <CardContent class="flex flex-col gap-3">
+        <CardContent class="flex flex-col gap-3 px-4 sm:px-5">
           <Separator />
           <div class="grid grid-cols-3 gap-2 text-xs">
             <div>
               <div class="text-muted-foreground">
                 {{ $t('quiz.colQuestions') }}
               </div>
-              <div class="font-medium">{{ quiz.questionCount }}</div>
+              <div class="font-medium tabular-nums">
+                {{ quiz.questionCount }}
+              </div>
             </div>
             <div>
               <div class="text-muted-foreground">
                 {{ $t('quiz.colMistakes') }}
               </div>
               <div
-                class="font-medium"
+                class="font-medium tabular-nums"
                 :class="quiz.mistakesCount > 0 ? 'text-destructive' : ''"
               >
                 {{ quiz.mistakesCount }}
@@ -323,7 +361,7 @@ onMounted(() => {
               <div class="text-muted-foreground">
                 {{ $t('quiz.colLastScore') }}
               </div>
-              <div class="font-medium">
+              <div class="font-medium tabular-nums">
                 {{
                   quiz.lastScorePct === null || quiz.lastScorePct === undefined
                     ? '—'
@@ -342,7 +380,7 @@ onMounted(() => {
               type="button"
               size="sm"
               :variant="getSelectedCount(quiz) === opt ? 'default' : 'outline'"
-              class="min-h-8 touch-manipulation px-2.5 text-xs"
+              class="min-h-9 touch-manipulation px-2.5 text-xs sm:min-h-8"
               @click="setSelectedCount(quiz.id, opt)"
             >
               {{
@@ -354,7 +392,9 @@ onMounted(() => {
           </div>
         </CardContent>
 
-        <CardFooter class="flex flex-wrap items-center justify-between gap-2">
+        <CardFooter
+          class="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5"
+        >
           <div class="flex flex-1 flex-wrap items-center gap-2 sm:flex-initial">
             <Button
               size="sm"
@@ -379,6 +419,7 @@ onMounted(() => {
             <Button
               size="icon-sm"
               variant="ghost"
+              class="size-10 sm:size-8"
               :title="$t('quiz.viewResults')"
               :aria-label="$t('quiz.viewResults')"
               @click="viewResults(quiz)"
@@ -388,6 +429,7 @@ onMounted(() => {
             <Button
               size="icon-sm"
               variant="ghost"
+              class="size-10 text-muted-foreground hover:text-destructive sm:size-8"
               :title="$t('quiz.deleteQuiz')"
               :aria-label="$t('quiz.deleteQuiz')"
               @click="handleDelete(quiz)"

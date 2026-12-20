@@ -17,6 +17,7 @@ import {
   Badge,
   Button,
   Input,
+  Skeleton,
   Spinner,
 } from '@operon-core/shadcn-ui';
 
@@ -286,7 +287,17 @@ onMounted(() => {
       </Alert>
 
       <div
-        v-if="!loading && packs.length === 0"
+        v-if="loading && packs.length === 0"
+        class="flex flex-col gap-3 rounded-xl border border-border/70 bg-card p-4"
+      >
+        <Skeleton class="h-10 w-full max-w-md" />
+        <Skeleton class="h-14 w-full" />
+        <Skeleton class="h-14 w-full" />
+        <Skeleton class="h-14 w-full" />
+      </div>
+
+      <div
+        v-else-if="!loading && packs.length === 0"
         class="flex flex-1 items-center justify-center rounded-xl border border-border/70 bg-card p-6"
       >
         <EmptyState :title="$t('quiz.hubEmpty')" />
@@ -319,7 +330,7 @@ onMounted(() => {
                 :variant="
                   selectedDifficulty === opt.value ? 'default' : 'outline'
                 "
-                class="h-8 px-2.5 text-xs"
+                class="min-h-9 px-2.5 text-xs sm:min-h-8"
                 @click="selectedDifficulty = opt.value"
               >
                 {{ $t(opt.labelKey) }}
@@ -329,10 +340,10 @@ onMounted(() => {
                 type="button"
                 size="sm"
                 variant="ghost"
-                class="h-8 gap-1 px-2 text-xs text-muted-foreground"
+                class="min-h-9 px-2 text-xs text-muted-foreground sm:min-h-8"
                 @click="clearFilters"
               >
-                <X class="size-3.5" />
+                <X data-icon="inline-start" />
                 <span>{{ $t('quiz.hubFilterClear') }}</span>
               </Button>
             </div>
@@ -347,7 +358,7 @@ onMounted(() => {
               type="button"
               size="sm"
               :variant="selectedTags.length === 0 ? 'secondary' : 'outline'"
-              class="h-7 shrink-0 rounded-full px-2.5 text-xs"
+              class="min-h-9 shrink-0 rounded-full px-2.5 text-xs sm:min-h-7"
               @click="selectedTags = []"
             >
               {{ $t('quiz.hubFilterAll') }}
@@ -360,7 +371,7 @@ onMounted(() => {
               :variant="
                 selectedTags.includes(entry.tag) ? 'default' : 'outline'
               "
-              class="h-7 shrink-0 rounded-full px-2.5 text-xs"
+              class="min-h-9 shrink-0 rounded-full px-2.5 text-xs sm:min-h-7"
               @click="toggleTag(entry.tag)"
             >
               <span>{{ tagLabel(entry.tag) }}</span>

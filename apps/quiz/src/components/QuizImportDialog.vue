@@ -15,6 +15,12 @@ import {
   FieldGroup,
   FieldLabel,
   Input,
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Spinner,
   Textarea,
   ToggleGroup,
@@ -76,13 +82,18 @@ async function handleFileSelect(event: Event) {
   const input = event.target as HTMLInputElement;
   const file = input.files?.[0];
   if (!file) return;
-  form.content = await file.text();
-  if (!form.title.trim()) {
-    form.title = file.name.replace(/\.(csv|json)$/i, '');
+  try {
+    form.content = await file.text();
+    if (!form.title.trim()) {
+      form.title = file.name.replace(/\.(csv|json)$/i, '');
+    }
+    form.format = file.name.toLowerCase().endsWith('.json') ? 'json' : 'csv';
+    errMsg.value = null;
+  } catch {
+    errMsg.value = $t('quiz.fileReadFailed');
+  } finally {
+    input.value = '';
   }
-  form.format = file.name.toLowerCase().endsWith('.json') ? 'json' : 'csv';
-  errMsg.value = null;
-  input.value = '';
 }
 
 async function handleSubmit() {
@@ -155,23 +166,48 @@ async function handleSubmit() {
         </div>
       </div>
 
-      <FieldGroup>
-        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Field>
-            <FieldLabel for="quiz-import-title">
-              {{ $t('quiz.importQuizTitle') }}
-            </FieldLabel>
-            <Input
-              id="quiz-import-title"
-              v-model="form.title"
-              placeholder="SQLite WAL & Rust Async"
-            />
-          </Field>
+      <FieldGroup class="gap-4">
+        <Field>
+          <FieldLabel for="quiz-import-title">
+            {{ $t('quiz.importQuizTitle') }}
+          </FieldLabel>
+          <Input
+            id="quiz-import-title"
+            v-model="form.title"
+            class="min-h-10"
+            placeholder="SQLite WAL & Rust Async"
+          />
+        </Field>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field>
             <FieldLabel for="quiz-import-category">
               {{ $t('quiz.importQuizCategory') }}
             </FieldLabel>
-            <Input id="quiz-import-category" v-model="form.category" />
+            <Input
+              id="quiz-import-category"
+              v-model="form.category"
+              class="min-h-10"
+            />
+          </Field>
+          <Field>
+            <FieldLabel for="quiz-import-difficulty">
+              {{ $t('quiz.aiDifficulty') }}
+            </FieldLabel>
+            <Select v-model="form.difficulty">
+              <SelectTrigger id="quiz-import-difficulty" class="min-h-10">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem value="easy">{{ $t('quiz.aiEasy') }}</SelectItem>
+                  <SelectItem value="medium">
+                    {{ $t('quiz.aiMedium') }}
+                  </SelectItem>
+                  <SelectItem value="hard">{{ $t('quiz.aiHard') }}</SelectItem>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
           </Field>
         </div>
 
@@ -189,17 +225,23 @@ async function handleSubmit() {
         </Field>
       </FieldGroup>
 
-      <Alert v-if="errMsg" variant="destructive">
+      <Alert v-if="errMsg" variant="destructive" aria-live="polite">
         <XCircle />
         <AlertDescription>{{ errMsg }}</AlertDescription>
       </Alert>
 
-      <DialogFooter>
-        <Button type="button" variant="outline" @click="open = false">
+      <DialogFooter class="gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          class="min-h-10"
+          @click="open = false"
+        >
           {{ $t('common.cancel') }}
         </Button>
         <Button
           type="button"
+          class="min-h-10"
           :disabled="submitting || !form.title.trim() || !form.content.trim()"
           @click="handleSubmit"
         >

@@ -21,7 +21,7 @@
   "viewResults": "Results",
   "deleteQuiz": "Delete",
   "confirmDeleteTitle": "Delete quiz?",
-  "confirmDeleteDesc": "This removes the quiz, questions, and saved attempt history from local SQLite.",
+  "confirmDeleteDesc": "This removes the quiz, questions, and saved attempt history from this device.",
   "emptyTitle": "No practice quizzes yet",
   "emptyDesc": "Create a quiz or import a CSV / JSON file to get started.",
   "importTitle": "Import Quiz (CSV / JSON)",
@@ -134,5 +134,13 @@
   "hubCategoryTapLamVanLop1": "Vietnamese – Grade 1",
   "hubCategoryToanLop1": "Math – Grade 1",
   "hubCategoryToanLop7": "Math – Grade 7",
-  "hubCategoryToanLop9": "Math – Grade 9"
+  "hubCategoryToanLop9": "Math – Grade 9",
+  "soundOn": "Sound on",
+  "soundOff": "Sound muted",
+  "quizDescLabel": "Description (optional)",
+  "quizNotFound": "Quiz not found.",
+  "questionAttachmentAlt": "Question illustration",
+  "noAttemptsYet": "No attempts yet.",
+  "fileReadFailed": "Could not read the selected file.",
+  "selectCorrectOptionAria": "Mark option {n} as correct"
 }

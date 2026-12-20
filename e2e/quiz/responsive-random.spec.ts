@@ -17,14 +17,15 @@ async function importPack100(page: import('@playwright/test').Page) {
   const importBtn = page
     .getByRole('button', { name: /^(Import|Nhập đề)$/i })
     .first();
+  const menuBtn = page
+    .getByRole('button', { name: /^(Menu|Trình đơn)$/i })
+    .first();
+  await importBtn.or(menuBtn).first().waitFor({ state: 'visible' });
   if (await importBtn.isVisible().catch(() => false)) {
     await importBtn.click();
   } else {
     // Small screens keep secondary actions inside the drawer menu.
-    await page
-      .getByRole('button', { name: /^(Menu|Trình đơn)$/i })
-      .first()
-      .click();
+    await menuBtn.click();
     await page
       .getByRole('button', { name: /^(Import|Nhập đề)$/i })
       .first()
