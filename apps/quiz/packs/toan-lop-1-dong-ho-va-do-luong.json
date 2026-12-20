@@ -10,15 +10,8 @@
     {
       "question": "Chữ viết tắt của đơn vị đo độ dài \"xăng-ti-mét\" là gì?",
       "questionType": "single",
-      "options": [
-        "m",
-        "km",
-        "kg",
-        "cm"
-      ],
-      "correctIndices": [
-        3
-      ],
+      "options": ["m", "km", "kg", "cm"],
+      "correctIndices": [3],
       "explanation": "Xăng-ti-mét viết tắt là cm.",
       "points": 1,
       "durationSeconds": 45
@@ -26,15 +19,8 @@
     {
       "question": "Giờ học vẽ buổi chiều bắt đầu. Đồng hồ đang chỉ mấy giờ?",
       "questionType": "single",
-      "options": [
-        "3 giờ",
-        "9 giờ",
-        "12 giờ",
-        "6 giờ"
-      ],
-      "correctIndices": [
-        0
-      ],
+      "options": ["3 giờ", "9 giờ", "12 giờ", "6 giờ"],
+      "correctIndices": [0],
       "explanation": "Kim ngắn màu đỏ chỉ số 3, kim dài chỉ số 12 → 3 giờ.",
       "points": 1,
       "durationSeconds": 45,
@@ -44,16 +30,8 @@
     {
       "question": "Chọn TẤT CẢ những ngày nghỉ cuối tuần của học sinh:",
       "questionType": "multi",
-      "options": [
-        "Thứ Bảy",
-        "Chủ nhật",
-        "Thứ Hai",
-        "Thứ Năm"
-      ],
-      "correctIndices": [
-        0,
-        1
-      ],
+      "options": ["Thứ Bảy", "Chủ nhật", "Thứ Hai", "Thứ Năm"],
+      "correctIndices": [0, 1],
       "explanation": "Thứ Bảy và Chủ nhật là hai ngày cuối tuần.",
       "points": 2,
       "durationSeconds": 60
@@ -61,15 +39,8 @@
     {
       "question": "Buổi chiều tối cả nhà chuẩn bị ăn cơm. Đồng hồ chỉ mấy giờ?",
       "questionType": "single",
-      "options": [
-        "7 giờ",
-        "12 giờ",
-        "6 giờ",
-        "5 giờ"
-      ],
-      "correctIndices": [
-        2
-      ],
+      "options": ["7 giờ", "12 giờ", "6 giờ", "5 giờ"],
+      "correctIndices": [2],
       "explanation": "Kim ngắn chỉ số 6, kim dài chỉ số 12 → 6 giờ.",
       "points": 1,
       "durationSeconds": 45,
@@ -79,15 +50,8 @@
     {
       "question": "Tính: 16 cm - 4 cm = ?",
       "questionType": "single",
-      "options": [
-        "11 cm",
-        "20 cm",
-        "12 cm",
-        "13 cm"
-      ],
-      "correctIndices": [
-        2
-      ],
+      "options": ["11 cm", "20 cm", "12 cm", "13 cm"],
+      "correctIndices": [2],
       "explanation": "16 - 4 = 12, kết quả là 12 cm.",
       "points": 1,
       "durationSeconds": 45
@@ -95,15 +59,8 @@
     {
       "question": "Bé tan học về nhà. Quan sát đồng hồ và cho biết mấy giờ?",
       "questionType": "single",
-      "options": [
-        "4 giờ",
-        "8 giờ",
-        "5 giờ",
-        "12 giờ"
-      ],
-      "correctIndices": [
-        0
-      ],
+      "options": ["4 giờ", "8 giờ", "5 giờ", "12 giờ"],
+      "correctIndices": [0],
       "explanation": "Kim ngắn chỉ số 4, kim dài chỉ số 12 → 4 giờ.",
       "points": 1,
       "durationSeconds": 45,
@@ -113,15 +70,8 @@
     {
       "question": "Hôm nay là thứ Bảy. Hôm qua là thứ mấy?",
       "questionType": "single",
-      "options": [
-        "Thứ Sáu",
-        "Thứ Hai",
-        "Thứ Năm",
-        "Chủ nhật"
-      ],
-      "correctIndices": [
-        0
-      ],
+      "options": ["Thứ Sáu", "Thứ Hai", "Thứ Năm", "Chủ nhật"],
+      "correctIndices": [0],
       "explanation": "Trước thứ Bảy là thứ Sáu.",
       "points": 1,
       "durationSeconds": 45
@@ -129,15 +79,8 @@
     {
       "question": "Đến giờ ăn trưa rồi! Đồng hồ trong hình đang chỉ mấy giờ?",
       "questionType": "single",
-      "options": [
-        "1 giờ",
-        "6 giờ",
-        "12 giờ",
-        "11 giờ"
-      ],
-      "correctIndices": [
-        2
-      ],
+      "options": ["1 giờ", "6 giờ", "12 giờ", "11 giờ"],
+      "correctIndices": [2],
       "explanation": "Cả hai kim đều chỉ thẳng số 12 → 12 giờ.",
       "points": 1,
       "durationSeconds": 45,
@@ -147,15 +90,8 @@
     {
       "question": "Bé đi học buổi sáng vào lúc 7 giờ. Thời điểm đó là sáng hay tối?",
       "questionType": "single",
-      "options": [
-        "Buổi trưa",
-        "Buổi sáng",
-        "Nửa đêm",
-        "Buổi tối"
-      ],
-      "correctIndices": [
-        1
-      ],
+      "options": ["Buổi trưa", "Buổi sáng", "Nửa đêm", "Buổi tối"],
+      "correctIndices": [1],
       "explanation": "7 giờ bé thức dậy đi học là 7 giờ sáng.",
       "points": 1,
       "durationSeconds": 45
@@ -163,15 +99,8 @@
     {
       "question": "Đầu giờ chiều bé thức dậy sau giấc ngủ trưa. Đồng hồ chỉ mấy giờ?",
       "questionType": "single",
-      "options": [
-        "2 giờ",
-        "1 giờ",
-        "12 giờ",
-        "11 giờ"
-      ],
-      "correctIndices": [
-        1
-      ],
+      "options": ["2 giờ", "1 giờ", "12 giờ", "11 giờ"],
+      "correctIndices": [1],
       "explanation": "Kim ngắn chỉ số 1, kim dài chỉ số 12 → 1 giờ.",
       "points": 1,
       "durationSeconds": 45,
@@ -181,16 +110,8 @@
     {
       "question": "Chọn TẤT CẢ các phép tính độ dài có kết quả bằng 10 cm:",
       "questionType": "multi",
-      "options": [
-        "12 cm - 3 cm",
-        "6 cm + 4 cm",
-        "15 cm - 5 cm",
-        "7 cm + 2 cm"
-      ],
-      "correctIndices": [
-        1,
-        2
-      ],
+      "options": ["12 cm - 3 cm", "6 cm + 4 cm", "15 cm - 5 cm", "7 cm + 2 cm"],
+      "correctIndices": [1, 2],
       "explanation": "6 cm + 4 cm = 10 cm và 15 cm - 5 cm = 10 cm.",
       "points": 2,
       "durationSeconds": 60
@@ -198,15 +119,8 @@
     {
       "question": "Tính: 8 cm + 5 cm = ?",
       "questionType": "single",
-      "options": [
-        "3 cm",
-        "14 cm",
-        "12 cm",
-        "13 cm"
-      ],
-      "correctIndices": [
-        3
-      ],
+      "options": ["3 cm", "14 cm", "12 cm", "13 cm"],
+      "correctIndices": [3],
       "explanation": "8 + 5 = 13, giữ nguyên đơn vị cm → 13 cm.",
       "points": 1,
       "durationSeconds": 45
@@ -214,15 +128,8 @@
     {
       "question": "Băng giấy màu xanh dài bao nhiêu cm?",
       "questionType": "single",
-      "options": [
-        "7 cm",
-        "4 cm",
-        "6 cm",
-        "5 cm"
-      ],
-      "correctIndices": [
-        3
-      ],
+      "options": ["7 cm", "4 cm", "6 cm", "5 cm"],
+      "correctIndices": [3],
       "explanation": "Đầu bên trái ở vạch 0, đầu bên phải chạm vạch 5 nên dài 5 cm.",
       "points": 1,
       "durationSeconds": 45,
@@ -232,15 +139,8 @@
     {
       "question": "Chiếc bút chì trong hình dài bao nhiêu xăng-ti-mét?",
       "questionType": "single",
-      "options": [
-        "8 cm",
-        "7 cm",
-        "6 cm",
-        "5 cm"
-      ],
-      "correctIndices": [
-        1
-      ],
+      "options": ["8 cm", "7 cm", "6 cm", "5 cm"],
+      "correctIndices": [1],
       "explanation": "Đầu bên trái ở vạch 0, đầu bên phải chạm vạch 7 nên dài 7 cm.",
       "points": 1,
       "durationSeconds": 45,
@@ -250,15 +150,8 @@
     {
       "question": "Sau ngày Chủ nhật là thứ mấy?",
       "questionType": "single",
-      "options": [
-        "Thứ Bảy",
-        "Thứ Tư",
-        "Thứ Ba",
-        "Thứ Hai"
-      ],
-      "correctIndices": [
-        3
-      ],
+      "options": ["Thứ Bảy", "Thứ Tư", "Thứ Ba", "Thứ Hai"],
+      "correctIndices": [3],
       "explanation": "Hết Chủ nhật sẽ sang thứ Hai đầu tuần mới.",
       "points": 1,
       "durationSeconds": 45
@@ -266,15 +159,8 @@
     {
       "question": "Băng giấy đỏ dài 10 cm, băng giấy xanh dài 6 cm. Cả hai băng giấy dài bao nhiêu cm?",
       "questionType": "single",
-      "options": [
-        "15 cm",
-        "16 cm",
-        "4 cm",
-        "14 cm"
-      ],
-      "correctIndices": [
-        1
-      ],
+      "options": ["15 cm", "16 cm", "4 cm", "14 cm"],
+      "correctIndices": [1],
       "explanation": "10 cm + 6 cm = 16 cm.",
       "points": 1,
       "durationSeconds": 45
@@ -282,15 +168,8 @@
     {
       "question": "Hôm nay là thứ Tư. Ngày mai là thứ mấy?",
       "questionType": "single",
-      "options": [
-        "Thứ Sáu",
-        "Thứ Ba",
-        "Chủ nhật",
-        "Thứ Năm"
-      ],
-      "correctIndices": [
-        3
-      ],
+      "options": ["Thứ Sáu", "Thứ Ba", "Chủ nhật", "Thứ Năm"],
+      "correctIndices": [3],
       "explanation": "Sau thứ Tư là thứ Năm.",
       "points": 1,
       "durationSeconds": 45
@@ -298,15 +177,8 @@
     {
       "question": "Đêm đã khuya, đồng hồ treo tường đang chỉ mấy giờ?",
       "questionType": "single",
-      "options": [
-        "8 giờ",
-        "2 giờ",
-        "10 giờ",
-        "12 giờ"
-      ],
-      "correctIndices": [
-        2
-      ],
+      "options": ["8 giờ", "2 giờ", "10 giờ", "12 giờ"],
+      "correctIndices": [2],
       "explanation": "Kim ngắn chỉ số 10, kim dài chỉ số 12 → 10 giờ.",
       "points": 1,
       "durationSeconds": 45,
@@ -316,15 +188,8 @@
     {
       "question": "Giờ ra chơi buổi sáng của lớp 1A. Đồng hồ chỉ mấy giờ?",
       "questionType": "single",
-      "options": [
-        "6 giờ",
-        "9 giờ",
-        "12 giờ",
-        "3 giờ"
-      ],
-      "correctIndices": [
-        1
-      ],
+      "options": ["6 giờ", "9 giờ", "12 giờ", "3 giờ"],
+      "correctIndices": [1],
       "explanation": "Kim ngắn chỉ số 9, kim dài chỉ số 12 → 9 giờ.",
       "points": 1,
       "durationSeconds": 45,
@@ -334,15 +199,8 @@
     {
       "question": "Sợi dây dài 18 cm, cắt đi 5 cm. Sợi dây còn lại dài bao nhiêu cm?",
       "questionType": "single",
-      "options": [
-        "12 cm",
-        "13 cm",
-        "23 cm",
-        "14 cm"
-      ],
-      "correctIndices": [
-        1
-      ],
+      "options": ["12 cm", "13 cm", "23 cm", "14 cm"],
+      "correctIndices": [1],
       "explanation": "18 cm - 5 cm = 13 cm.",
       "points": 1,
       "durationSeconds": 45
@@ -350,15 +208,8 @@
     {
       "question": "Sáng sớm bé chuẩn bị đi học. Đồng hồ đang chỉ mấy giờ?",
       "questionType": "single",
-      "options": [
-        "12 giờ",
-        "5 giờ",
-        "7 giờ",
-        "8 giờ"
-      ],
-      "correctIndices": [
-        2
-      ],
+      "options": ["12 giờ", "5 giờ", "7 giờ", "8 giờ"],
+      "correctIndices": [2],
       "explanation": "Kim ngắn chỉ số 7, kim dài chỉ số 12 → 7 giờ.",
       "points": 1,
       "durationSeconds": 45,
@@ -368,15 +219,8 @@
     {
       "question": "Đo chiều dài băng giấy xanh trên thước:",
       "questionType": "single",
-      "options": [
-        "11 cm",
-        "8 cm",
-        "10 cm",
-        "9 cm"
-      ],
-      "correctIndices": [
-        2
-      ],
+      "options": ["11 cm", "8 cm", "10 cm", "9 cm"],
+      "correctIndices": [2],
       "explanation": "Đầu bên trái ở vạch 0, đầu bên phải chạm vạch 10 nên dài 10 cm.",
       "points": 1,
       "durationSeconds": 45,
@@ -386,15 +230,8 @@
     {
       "question": "Đo trên thước: chiếc bút chì này dài mấy cm?",
       "questionType": "single",
-      "options": [
-        "7 cm",
-        "8 cm",
-        "10 cm",
-        "9 cm"
-      ],
-      "correctIndices": [
-        3
-      ],
+      "options": ["7 cm", "8 cm", "10 cm", "9 cm"],
+      "correctIndices": [3],
       "explanation": "Đầu bên trái ở vạch 0, đầu bên phải chạm vạch 9 nên dài 9 cm.",
       "points": 1,
       "durationSeconds": 45,
@@ -404,15 +241,8 @@
     {
       "question": "Một tuần lễ có bao nhiêu ngày?",
       "questionType": "single",
-      "options": [
-        "6 ngày",
-        "7 ngày",
-        "5 ngày",
-        "10 ngày"
-      ],
-      "correctIndices": [
-        1
-      ],
+      "options": ["6 ngày", "7 ngày", "5 ngày", "10 ngày"],
+      "correctIndices": [1],
       "explanation": "Một tuần gồm 7 ngày: từ thứ Hai đến Chủ nhật.",
       "points": 1,
       "durationSeconds": 45

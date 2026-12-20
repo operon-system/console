@@ -10,16 +10,8 @@
     {
       "question": "Chọn TẤT CẢ phép tính có kết quả bằng 7:",
       "questionType": "multi",
-      "options": [
-        "2 + 5",
-        "3 + 4",
-        "4 + 4",
-        "1 + 5"
-      ],
-      "correctIndices": [
-        0,
-        1
-      ],
+      "options": ["2 + 5", "3 + 4", "4 + 4", "1 + 5"],
+      "correctIndices": [0, 1],
       "explanation": "2 + 5 = 7 và 3 + 4 = 7.",
       "points": 2,
       "durationSeconds": 60
@@ -27,15 +19,8 @@
     {
       "question": "Kết quả của phép tính 0 + 7 là bao nhiêu?",
       "questionType": "single",
-      "options": [
-        "4",
-        "7",
-        "10",
-        "8"
-      ],
-      "correctIndices": [
-        1
-      ],
+      "options": ["4", "7", "10", "8"],
+      "correctIndices": [1],
       "explanation": "Số nào cộng với 0 cũng bằng chính số đó: 0 + 7 = 7.",
       "points": 1,
       "durationSeconds": 45
@@ -43,15 +28,8 @@
     {
       "question": "Kết quả của phép tính 7 + 3 là bao nhiêu?",
       "questionType": "single",
-      "options": [
-        "0",
-        "10",
-        "8",
-        "9"
-      ],
-      "correctIndices": [
-        1
-      ],
+      "options": ["0", "10", "8", "9"],
+      "correctIndices": [1],
       "explanation": "7 thêm 3 bằng 10.",
       "points": 1,
       "durationSeconds": 45
@@ -59,15 +37,8 @@
     {
       "question": "Kết quả của phép tính 4 + 4 là bao nhiêu?",
       "questionType": "single",
-      "options": [
-        "8",
-        "7",
-        "10",
-        "5"
-      ],
-      "correctIndices": [
-        0
-      ],
+      "options": ["8", "7", "10", "5"],
+      "correctIndices": [0],
       "explanation": "4 thêm 4 bằng 8.",
       "points": 1,
       "durationSeconds": 45
@@ -75,15 +46,8 @@
     {
       "question": "Tính tổng số quả bóng: 🎈🎈🎈🎈🎈 + 🎈🎈🎈🎈🎈",
       "questionType": "single",
-      "options": [
-        "7",
-        "9",
-        "8",
-        "10"
-      ],
-      "correctIndices": [
-        3
-      ],
+      "options": ["7", "9", "8", "10"],
+      "correctIndices": [3],
       "explanation": "5 cộng 5 bằng 10 quả bóng.",
       "points": 1,
       "durationSeconds": 45
@@ -91,16 +55,8 @@
     {
       "question": "Chọn TẤT CẢ phép tính có kết quả bằng 8:",
       "questionType": "multi",
-      "options": [
-        "3 + 5",
-        "4 + 4",
-        "6 + 3",
-        "2 + 5"
-      ],
-      "correctIndices": [
-        0,
-        1
-      ],
+      "options": ["3 + 5", "4 + 4", "6 + 3", "2 + 5"],
+      "correctIndices": [0, 1],
       "explanation": "3 + 5 = 8 và 4 + 4 = 8.",
       "points": 2,
       "durationSeconds": 60
@@ -108,15 +64,8 @@
     {
       "question": "Tính tổng số con gà: 🐥🐥 + 🐥🐥🐥🐥🐥🐥",
       "questionType": "single",
-      "options": [
-        "6",
-        "7",
-        "8",
-        "10"
-      ],
-      "correctIndices": [
-        2
-      ],
+      "options": ["6", "7", "8", "10"],
+      "correctIndices": [2],
       "explanation": "2 cộng 6 bằng 8 con gà.",
       "points": 1,
       "durationSeconds": 45
@@ -124,15 +73,8 @@
     {
       "question": "Kết quả của phép tính 9 + 0 là bao nhiêu?",
       "questionType": "single",
-      "options": [
-        "9",
-        "7",
-        "8",
-        "10"
-      ],
-      "correctIndices": [
-        0
-      ],
+      "options": ["9", "7", "8", "10"],
+      "correctIndices": [0],
       "explanation": "Số nào cộng với 0 cũng bằng chính số đó: 9 + 0 = 9.",
       "points": 1,
       "durationSeconds": 45
@@ -140,15 +82,8 @@
     {
       "question": "Kết quả của phép tính 6 + 3 là bao nhiêu?",
       "questionType": "single",
-      "options": [
-        "6",
-        "9",
-        "10",
-        "7"
-      ],
-      "correctIndices": [
-        1
-      ],
+      "options": ["6", "9", "10", "7"],
+      "correctIndices": [1],
       "explanation": "6 thêm 3 bằng 9.",
       "points": 1,
       "durationSeconds": 45
@@ -156,14 +91,8 @@
     {
       "question": "Điền dấu thích hợp: 2 + 6 ... 8",
       "questionType": "single",
-      "options": [
-        "<",
-        "=",
-        ">"
-      ],
-      "correctIndices": [
-        1
-      ],
+      "options": ["<", "=", ">"],
+      "correctIndices": [1],
       "explanation": "Tính 2 + 6 = 8, so sánh 8 = 8.",
       "points": 1,
       "durationSeconds": 45
@@ -171,15 +100,8 @@
     {
       "question": "Số nào điền vào dấu ? để phép tính đúng: 4 + ? = 10",
       "questionType": "single",
-      "options": [
-        "7",
-        "4",
-        "3",
-        "6"
-      ],
-      "correctIndices": [
-        1
-      ],
+      "options": ["7", "4", "3", "6"],
+      "correctIndices": [1],
       "explanation": "Vì 4 + 4 = 10.",
       "points": 1,
       "durationSeconds": 45
@@ -187,15 +109,8 @@
     {
       "question": "Tính tổng số ngôi sao: 🌟🌟🌟🌟🌟 + 🌟🌟🌟🌟",
       "questionType": "single",
-      "options": [
-        "10",
-        "8",
-        "7",
-        "9"
-      ],
-      "correctIndices": [
-        3
-      ],
+      "options": ["10", "8", "7", "9"],
+      "correctIndices": [3],
       "explanation": "5 cộng 4 bằng 9 ngôi sao.",
       "points": 1,
       "durationSeconds": 45
@@ -203,16 +118,8 @@
     {
       "question": "Chọn TẤT CẢ phép tính có kết quả bằng 10:",
       "questionType": "multi",
-      "options": [
-        "6 + 4",
-        "7 + 2",
-        "8 + 1",
-        "5 + 5"
-      ],
-      "correctIndices": [
-        0,
-        3
-      ],
+      "options": ["6 + 4", "7 + 2", "8 + 1", "5 + 5"],
+      "correctIndices": [0, 3],
       "explanation": "6 + 4 = 10 và 5 + 5 = 10; còn 7 + 2 = 9, 8 + 1 = 9.",
       "points": 2,
       "durationSeconds": 60
@@ -220,14 +127,8 @@
     {
       "question": "Điền dấu thích hợp: 3 + 4 ... 6",
       "questionType": "single",
-      "options": [
-        "<",
-        "=",
-        ">"
-      ],
-      "correctIndices": [
-        2
-      ],
+      "options": ["<", "=", ">"],
+      "correctIndices": [2],
       "explanation": "Tính 3 + 4 = 7, so sánh 7 > 6.",
       "points": 1,
       "durationSeconds": 45
@@ -235,15 +136,8 @@
     {
       "question": "Số nào điền vào dấu ? để phép tính đúng: 3 + ? = 8",
       "questionType": "single",
-      "options": [
-        "0",
-        "5",
-        "3",
-        "2"
-      ],
-      "correctIndices": [
-        2
-      ],
+      "options": ["0", "5", "3", "2"],
+      "correctIndices": [2],
       "explanation": "Vì 3 + 3 = 8.",
       "points": 1,
       "durationSeconds": 45
@@ -251,15 +145,8 @@
     {
       "question": "Kết quả của phép tính 2 + 5 là bao nhiêu?",
       "questionType": "single",
-      "options": [
-        "6",
-        "7",
-        "10",
-        "9"
-      ],
-      "correctIndices": [
-        1
-      ],
+      "options": ["6", "7", "10", "9"],
+      "correctIndices": [1],
       "explanation": "2 thêm 5 bằng 7.",
       "points": 1,
       "durationSeconds": 45
@@ -267,15 +154,8 @@
     {
       "question": "An có 4 viên bi, Bình cho An thêm 5 viên bi. An có tất cả mấy viên bi?",
       "questionType": "single",
-      "options": [
-        "1 viên bi",
-        "9 viên bi",
-        "10 viên bi",
-        "8 viên bi"
-      ],
-      "correctIndices": [
-        1
-      ],
+      "options": ["1 viên bi", "9 viên bi", "10 viên bi", "8 viên bi"],
+      "correctIndices": [1],
       "explanation": "Thêm vào là phép cộng: 4 + 5 = 9 viên bi.",
       "points": 2,
       "durationSeconds": 45
@@ -283,15 +163,8 @@
     {
       "question": "Số nào điền vào dấu ? để phép tính đúng: 6 + ? = 9",
       "questionType": "single",
-      "options": [
-        "3",
-        "4",
-        "6",
-        "7"
-      ],
-      "correctIndices": [
-        2
-      ],
+      "options": ["3", "4", "6", "7"],
+      "correctIndices": [2],
       "explanation": "Vì 6 + 6 = 9.",
       "points": 1,
       "durationSeconds": 45
@@ -299,15 +172,8 @@
     {
       "question": "Tính tổng số quả táo: 🍎🍎🍎 + 🍎🍎",
       "questionType": "single",
-      "options": [
-        "3",
-        "7",
-        "8",
-        "5"
-      ],
-      "correctIndices": [
-        3
-      ],
+      "options": ["3", "7", "8", "5"],
+      "correctIndices": [3],
       "explanation": "3 cộng 2 bằng 5 quả táo.",
       "points": 1,
       "durationSeconds": 45
@@ -315,15 +181,8 @@
     {
       "question": "Số nào điền vào dấu ? để phép tính đúng: ? + 3 = 8",
       "questionType": "single",
-      "options": [
-        "7",
-        "6",
-        "5",
-        "4"
-      ],
-      "correctIndices": [
-        2
-      ],
+      "options": ["7", "6", "5", "4"],
+      "correctIndices": [2],
       "explanation": "Vì 5 + 3 = 8.",
       "points": 1,
       "durationSeconds": 45
@@ -331,15 +190,8 @@
     {
       "question": "Tính tổng số viên kẹo: 🍬🍬🍬🍬 + 🍬🍬🍬",
       "questionType": "single",
-      "options": [
-        "9",
-        "5",
-        "10",
-        "7"
-      ],
-      "correctIndices": [
-        3
-      ],
+      "options": ["9", "5", "10", "7"],
+      "correctIndices": [3],
       "explanation": "4 cộng 3 bằng 7 viên kẹo.",
       "points": 1,
       "durationSeconds": 45
@@ -347,15 +199,8 @@
     {
       "question": "Số nào điền vào dấu ? để phép tính đúng: ? + 5 = 7",
       "questionType": "single",
-      "options": [
-        "2",
-        "0",
-        "3",
-        "1"
-      ],
-      "correctIndices": [
-        0
-      ],
+      "options": ["2", "0", "3", "1"],
+      "correctIndices": [0],
       "explanation": "Vì 2 + 5 = 7.",
       "points": 1,
       "durationSeconds": 45
@@ -363,15 +208,8 @@
     {
       "question": "Trong giỏ có 3 quả cam và 4 quả quýt. Trong giỏ có tất cả mấy quả?",
       "questionType": "single",
-      "options": [
-        "7 quả",
-        "6 quả",
-        "1 quả",
-        "8 quả"
-      ],
-      "correctIndices": [
-        0
-      ],
+      "options": ["7 quả", "6 quả", "1 quả", "8 quả"],
+      "correctIndices": [0],
       "explanation": "Tính tổng: 3 + 4 = 7 quả.",
       "points": 2,
       "durationSeconds": 45
@@ -379,14 +217,8 @@
     {
       "question": "Điền dấu thích hợp: 5 + 5 ... 9",
       "questionType": "single",
-      "options": [
-        "=",
-        "<",
-        ">"
-      ],
-      "correctIndices": [
-        2
-      ],
+      "options": ["=", "<", ">"],
+      "correctIndices": [2],
       "explanation": "Tính 5 + 5 = 10, so sánh 10 > 9.",
       "points": 1,
       "durationSeconds": 45
@@ -394,15 +226,8 @@
     {
       "question": "Số nào điền vào dấu ? để phép tính đúng: ? + 5 = 6",
       "questionType": "single",
-      "options": [
-        "4",
-        "1",
-        "2",
-        "0"
-      ],
-      "correctIndices": [
-        1
-      ],
+      "options": ["4", "1", "2", "0"],
+      "correctIndices": [1],
       "explanation": "Vì 1 + 5 = 6.",
       "points": 1,
       "durationSeconds": 45
@@ -410,15 +235,8 @@
     {
       "question": "Kết quả của phép tính 1 + 8 là bao nhiêu?",
       "questionType": "single",
-      "options": [
-        "7",
-        "9",
-        "8",
-        "6"
-      ],
-      "correctIndices": [
-        1
-      ],
+      "options": ["7", "9", "8", "6"],
+      "correctIndices": [1],
       "explanation": "1 thêm 8 bằng 9.",
       "points": 1,
       "durationSeconds": 45
@@ -426,15 +244,8 @@
     {
       "question": "Kết quả của phép tính 3 + 5 là bao nhiêu?",
       "questionType": "single",
-      "options": [
-        "8",
-        "9",
-        "6",
-        "10"
-      ],
-      "correctIndices": [
-        0
-      ],
+      "options": ["8", "9", "6", "10"],
+      "correctIndices": [0],
       "explanation": "3 thêm 5 bằng 8.",
       "points": 1,
       "durationSeconds": 45
@@ -442,14 +253,8 @@
     {
       "question": "Điền dấu thích hợp: 4 + 3 ... 8",
       "questionType": "single",
-      "options": [
-        ">",
-        "<",
-        "="
-      ],
-      "correctIndices": [
-        1
-      ],
+      "options": [">", "<", "="],
+      "correctIndices": [1],
       "explanation": "Tính 4 + 3 = 7, so sánh 7 < 8.",
       "points": 1,
       "durationSeconds": 45

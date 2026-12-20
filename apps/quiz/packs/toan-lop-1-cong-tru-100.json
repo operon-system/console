@@ -10,15 +10,8 @@
     {
       "question": "Tìm số điền vào dấu ?: 32 + ? = 45",
       "questionType": "single",
-      "options": [
-        "13",
-        "11",
-        "14",
-        "15"
-      ],
-      "correctIndices": [
-        0
-      ],
+      "options": ["13", "11", "14", "15"],
+      "correctIndices": [0],
       "explanation": "45 - 32 = 13, nên số cần điền là 13.",
       "points": 2,
       "durationSeconds": 45
@@ -26,15 +19,8 @@
     {
       "question": "Tính: 53 + 6 = ?",
       "questionType": "single",
-      "options": [
-        "49",
-        "69",
-        "59",
-        "62"
-      ],
-      "correctIndices": [
-        2
-      ],
+      "options": ["49", "69", "59", "62"],
+      "correctIndices": [2],
       "explanation": "53 + 6 = 59.",
       "points": 1,
       "durationSeconds": 45
@@ -42,15 +28,8 @@
     {
       "question": "Tính nhẩm: 80 - 50 = ?",
       "questionType": "single",
-      "options": [
-        "33",
-        "31",
-        "29",
-        "30"
-      ],
-      "correctIndices": [
-        3
-      ],
+      "options": ["33", "31", "29", "30"],
+      "correctIndices": [3],
       "explanation": "8 chục trừ 5 chục bằng 3 chục (30).",
       "points": 1,
       "durationSeconds": 45
@@ -58,16 +37,8 @@
     {
       "question": "Chọn TẤT CẢ các phép tính có kết quả bằng 48:",
       "questionType": "multi",
-      "options": [
-        "24 + 24",
-        "58 - 8",
-        "40 + 8",
-        "32 + 15"
-      ],
-      "correctIndices": [
-        0,
-        2
-      ],
+      "options": ["24 + 24", "58 - 8", "40 + 8", "32 + 15"],
+      "correctIndices": [0, 2],
       "explanation": "40 + 8 = 48 và 24 + 24 = 48.",
       "points": 2,
       "durationSeconds": 60
@@ -75,15 +46,8 @@
     {
       "question": "Tính: 30 + 7 = ?",
       "questionType": "single",
-      "options": [
-        "36",
-        "47",
-        "40",
-        "37"
-      ],
-      "correctIndices": [
-        3
-      ],
+      "options": ["36", "47", "40", "37"],
+      "correctIndices": [3],
       "explanation": "30 + 7 = 37.",
       "points": 1,
       "durationSeconds": 45
@@ -91,15 +55,8 @@
     {
       "question": "Tìm số điền vào dấu ?: ? - 20 = 40",
       "questionType": "single",
-      "options": [
-        "70",
-        "63",
-        "57",
-        "60"
-      ],
-      "correctIndices": [
-        3
-      ],
+      "options": ["70", "63", "57", "60"],
+      "correctIndices": [3],
       "explanation": "60 - 20 = 40.",
       "points": 2,
       "durationSeconds": 45
@@ -107,15 +64,8 @@
     {
       "question": "Tính nhẩm: 90 - 30 = ?",
       "questionType": "single",
-      "options": [
-        "62",
-        "70",
-        "60",
-        "58"
-      ],
-      "correctIndices": [
-        2
-      ],
+      "options": ["62", "70", "60", "58"],
+      "correctIndices": [2],
       "explanation": "9 chục trừ 3 chục bằng 6 chục (60).",
       "points": 1,
       "durationSeconds": 45
@@ -123,15 +73,8 @@
     {
       "question": "Đặt tính rồi tính: 95 - 42 = ?",
       "questionType": "single",
-      "options": [
-        "53",
-        "63",
-        "51",
-        "54"
-      ],
-      "correctIndices": [
-        0
-      ],
+      "options": ["53", "63", "51", "54"],
+      "correctIndices": [0],
       "explanation": "Tính hàng đơn vị rồi hàng chục: 95 - 42 = 53.",
       "points": 2,
       "durationSeconds": 45
@@ -139,15 +82,8 @@
     {
       "question": "Tính: 67 - 7 = ?",
       "questionType": "single",
-      "options": [
-        "70",
-        "62",
-        "57",
-        "60"
-      ],
-      "correctIndices": [
-        3
-      ],
+      "options": ["70", "62", "57", "60"],
+      "correctIndices": [3],
       "explanation": "67 - 7 = 60.",
       "points": 1,
       "durationSeconds": 45
@@ -155,15 +91,8 @@
     {
       "question": "Tính: 48 - 5 = ?",
       "questionType": "single",
-      "options": [
-        "40",
-        "43",
-        "42",
-        "33"
-      ],
-      "correctIndices": [
-        1
-      ],
+      "options": ["40", "43", "42", "33"],
+      "correctIndices": [1],
       "explanation": "48 - 5 = 43.",
       "points": 1,
       "durationSeconds": 45
@@ -171,15 +100,8 @@
     {
       "question": "Tìm số điền vào dấu ?: 75 - ? = 50",
       "questionType": "single",
-      "options": [
-        "15",
-        "28",
-        "25",
-        "26"
-      ],
-      "correctIndices": [
-        2
-      ],
+      "options": ["15", "28", "25", "26"],
+      "correctIndices": [2],
       "explanation": "75 - 25 = 50.",
       "points": 2,
       "durationSeconds": 45
@@ -187,15 +109,8 @@
     {
       "question": "Tính nhẩm: 30 + 40 = ?",
       "questionType": "single",
-      "options": [
-        "69",
-        "80",
-        "70",
-        "67"
-      ],
-      "correctIndices": [
-        2
-      ],
+      "options": ["69", "80", "70", "67"],
+      "correctIndices": [2],
       "explanation": "3 chục cộng 4 chục bằng 7 chục (70).",
       "points": 1,
       "durationSeconds": 45
@@ -203,15 +118,8 @@
     {
       "question": "Đặt tính rồi tính: 23 + 14 = ?",
       "questionType": "single",
-      "options": [
-        "37",
-        "36",
-        "35",
-        "40"
-      ],
-      "correctIndices": [
-        0
-      ],
+      "options": ["37", "36", "35", "40"],
+      "correctIndices": [0],
       "explanation": "Tính hàng đơn vị rồi hàng chục: 23 + 14 = 37.",
       "points": 2,
       "durationSeconds": 45
@@ -219,16 +127,8 @@
     {
       "question": "Chọn TẤT CẢ các phép tính có kết quả LỚN HƠN 60:",
       "questionType": "multi",
-      "options": [
-        "30 + 20",
-        "75 - 25",
-        "42 + 25",
-        "90 - 20"
-      ],
-      "correctIndices": [
-        2,
-        3
-      ],
+      "options": ["30 + 20", "75 - 25", "42 + 25", "90 - 20"],
+      "correctIndices": [2, 3],
       "explanation": "42 + 25 = 67 và 90 - 20 = 70 đều lớn hơn 60.",
       "points": 2,
       "durationSeconds": 60
@@ -236,15 +136,8 @@
     {
       "question": "Đặt tính rồi tính: 69 - 18 = ?",
       "questionType": "single",
-      "options": [
-        "50",
-        "51",
-        "49",
-        "52"
-      ],
-      "correctIndices": [
-        1
-      ],
+      "options": ["50", "51", "49", "52"],
+      "correctIndices": [1],
       "explanation": "Tính hàng đơn vị rồi hàng chục: 69 - 18 = 51.",
       "points": 2,
       "durationSeconds": 45
@@ -252,15 +145,8 @@
     {
       "question": "Tính: 71 + 8 = ?",
       "questionType": "single",
-      "options": [
-        "79",
-        "82",
-        "77",
-        "81"
-      ],
-      "correctIndices": [
-        0
-      ],
+      "options": ["79", "82", "77", "81"],
+      "correctIndices": [0],
       "explanation": "71 + 8 = 79.",
       "points": 1,
       "durationSeconds": 45
@@ -268,15 +154,8 @@
     {
       "question": "Tính: 30 + 20 + 15 = ?",
       "questionType": "single",
-      "options": [
-        "65",
-        "55",
-        "75",
-        "45"
-      ],
-      "correctIndices": [
-        0
-      ],
+      "options": ["65", "55", "75", "45"],
+      "correctIndices": [0],
       "explanation": "30 + 20 = 50, sau đó 50 + 15 = 65.",
       "points": 2,
       "durationSeconds": 45
@@ -284,15 +163,8 @@
     {
       "question": "Tính: 24 + 5 = ?",
       "questionType": "single",
-      "options": [
-        "30",
-        "29",
-        "39",
-        "27"
-      ],
-      "correctIndices": [
-        1
-      ],
+      "options": ["30", "29", "39", "27"],
+      "correctIndices": [1],
       "explanation": "24 + 5 = 29.",
       "points": 1,
       "durationSeconds": 45
@@ -300,15 +172,8 @@
     {
       "question": "Đặt tính rồi tính: 64 + 25 = ?",
       "questionType": "single",
-      "options": [
-        "90",
-        "92",
-        "89",
-        "91"
-      ],
-      "correctIndices": [
-        2
-      ],
+      "options": ["90", "92", "89", "91"],
+      "correctIndices": [2],
       "explanation": "Tính hàng đơn vị rồi hàng chục: 64 + 25 = 89.",
       "points": 2,
       "durationSeconds": 45
@@ -316,15 +181,8 @@
     {
       "question": "Tính: 89 - 4 = ?",
       "questionType": "single",
-      "options": [
-        "87",
-        "88",
-        "95",
-        "85"
-      ],
-      "correctIndices": [
-        3
-      ],
+      "options": ["87", "88", "95", "85"],
+      "correctIndices": [3],
       "explanation": "89 - 4 = 85.",
       "points": 1,
       "durationSeconds": 45
@@ -332,16 +190,8 @@
     {
       "question": "Chọn TẤT CẢ các phép tính có kết quả bằng 50:",
       "questionType": "multi",
-      "options": [
-        "20 + 30",
-        "40 + 20",
-        "75 - 25",
-        "80 - 20"
-      ],
-      "correctIndices": [
-        0,
-        2
-      ],
+      "options": ["20 + 30", "40 + 20", "75 - 25", "80 - 20"],
+      "correctIndices": [0, 2],
       "explanation": "20 + 30 = 50 và 75 - 25 = 50.",
       "points": 2,
       "durationSeconds": 60
@@ -349,14 +199,8 @@
     {
       "question": "Điền dấu thích hợp: 50 + 20 ... 80 - 10",
       "questionType": "single",
-      "options": [
-        "<",
-        "=",
-        ">"
-      ],
-      "correctIndices": [
-        1
-      ],
+      "options": ["<", "=", ">"],
+      "correctIndices": [1],
       "explanation": "50 + 20 = 70 và 80 - 10 = 70 nên hai vế bằng nhau (=).",
       "points": 2,
       "durationSeconds": 45
@@ -364,15 +208,8 @@
     {
       "question": "Đặt tính rồi tính: 86 - 34 = ?",
       "questionType": "single",
-      "options": [
-        "52",
-        "55",
-        "51",
-        "53"
-      ],
-      "correctIndices": [
-        0
-      ],
+      "options": ["52", "55", "51", "53"],
+      "correctIndices": [0],
       "explanation": "Tính hàng đơn vị rồi hàng chục: 86 - 34 = 52.",
       "points": 2,
       "durationSeconds": 45
@@ -380,15 +217,8 @@
     {
       "question": "Đặt tính rồi tính: 45 + 32 = ?",
       "questionType": "single",
-      "options": [
-        "67",
-        "77",
-        "87",
-        "75"
-      ],
-      "correctIndices": [
-        1
-      ],
+      "options": ["67", "77", "87", "75"],
+      "correctIndices": [1],
       "explanation": "Tính hàng đơn vị rồi hàng chục: 45 + 32 = 77.",
       "points": 2,
       "durationSeconds": 45
@@ -396,15 +226,8 @@
     {
       "question": "Đặt tính rồi tính: 78 - 25 = ?",
       "questionType": "single",
-      "options": [
-        "53",
-        "54",
-        "43",
-        "63"
-      ],
-      "correctIndices": [
-        0
-      ],
+      "options": ["53", "54", "43", "63"],
+      "correctIndices": [0],
       "explanation": "Tính hàng đơn vị rồi hàng chục: 78 - 25 = 53.",
       "points": 2,
       "durationSeconds": 45
@@ -412,15 +235,8 @@
     {
       "question": "Đặt tính rồi tính: 51 + 28 = ?",
       "questionType": "single",
-      "options": [
-        "81",
-        "77",
-        "82",
-        "79"
-      ],
-      "correctIndices": [
-        3
-      ],
+      "options": ["81", "77", "82", "79"],
+      "correctIndices": [3],
       "explanation": "Tính hàng đơn vị rồi hàng chục: 51 + 28 = 79.",
       "points": 2,
       "durationSeconds": 45
@@ -428,15 +244,8 @@
     {
       "question": "Tính nhẩm: 20 + 60 = ?",
       "questionType": "single",
-      "options": [
-        "80",
-        "79",
-        "83",
-        "70"
-      ],
-      "correctIndices": [
-        0
-      ],
+      "options": ["80", "79", "83", "70"],
+      "correctIndices": [0],
       "explanation": "2 chục cộng 6 chục bằng 8 chục (80).",
       "points": 1,
       "durationSeconds": 45
@@ -444,15 +253,8 @@
     {
       "question": "Tính nhẩm: 50 + 50 = ?",
       "questionType": "single",
-      "options": [
-        "90",
-        "99",
-        "100",
-        "97"
-      ],
-      "correctIndices": [
-        2
-      ],
+      "options": ["90", "99", "100", "97"],
+      "correctIndices": [2],
       "explanation": "5 chục cộng 5 chục bằng 10 chục (100).",
       "points": 1,
       "durationSeconds": 45

@@ -20,6 +20,15 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+      # @operon/sdk contract test compares the SDK client with the gateway spec
+      # owned by the operon repo (public), so fetch just that file in CI.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: operon-system/operon
+          ref: main
+          sparse-checkout: crates/cli/openapi.json
+          path: .operon-openapi
+          persist-credentials: false
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
         with:
           package_json_file: package.json
@@ -51,6 +60,8 @@ jobs:
       - name: Spelling
         run: pnpm check:cspell
       - name: Unit tests
+        env:
+          OPERON_OPENAPI: ${{ github.workspace }}/.operon-openapi/crates/cli/openapi.json
         run: pnpm test:unit
       - name: Dependency declarations
         run: pnpm check:dep

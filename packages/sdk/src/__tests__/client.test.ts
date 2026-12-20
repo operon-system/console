@@ -12,10 +12,11 @@ import {
 } from '../index';
 
 const sdkTestDir = dirname(fileURLToPath(import.meta.url));
-const openapiPath = resolve(
-  sdkTestDir,
-  '../../../../../crates/cli/openapi.json',
-);
+// Standalone console checkouts (CI) provide the operon spec via OPERON_OPENAPI;
+// inside the operon umbrella submodule the sibling path is used directly.
+const openapiPath =
+  process.env.OPERON_OPENAPI ??
+  resolve(sdkTestDir, '../../../../../crates/cli/openapi.json');
 const clientSourcePath = resolve(sdkTestDir, '../client.ts');
 
 describe('@operon/sdk client & SSE', () => {

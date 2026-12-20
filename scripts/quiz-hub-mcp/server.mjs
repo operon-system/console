@@ -15,11 +15,7 @@ const SERVER_INFO = { name: 'quiz-hub', version: '0.1.0' };
 const PROTOCOL_VERSION = '2025-06-18';
 
 function envConfig({ allowAnon = false } = {}) {
-  const url = (
-    process.env.SUPABASE_URL ??
-    process.env.VITE_QUIZ_HUB_URL ??
-    ''
-  )
+  const url = (process.env.SUPABASE_URL ?? process.env.VITE_QUIZ_HUB_URL ?? '')
     .trim()
     .replace(/\/+$/, '');
   const key = (
@@ -322,8 +318,12 @@ async function cliPublish(args) {
     }
     const nextVersion = current ? current.version + 1 : 1;
     if (dryRun) {
-      const action = current ? `bump v${current.version} -> v${nextVersion}` : 'create v1';
-      console.log(`[dry-run] ${action} ${payload.id} (${payload.question_count} questions)`);
+      const action = current
+        ? `bump v${current.version} -> v${nextVersion}`
+        : 'create v1';
+      console.log(
+        `[dry-run] ${action} ${payload.id} (${payload.question_count} questions)`,
+      );
       continue;
     }
     const row = {
@@ -364,13 +364,17 @@ async function cliVerifyRemote(inputs) {
     'quiz_packs?published=eq.true&select=id,title,question_count,version,updated_at',
     { allowAnon: true },
   );
-  const byId = new Map((Array.isArray(catalog) ? catalog : []).map((row) => [row.id, row]));
+  const byId = new Map(
+    (Array.isArray(catalog) ? catalog : []).map((row) => [row.id, row]),
+  );
 
   for (const { payload } of packs) {
     const remote = byId.get(payload.id);
     if (payload.published === true) {
       if (!remote) {
-        throw new Error(`Published pack '${payload.id}' is missing from public Supabase API.`);
+        throw new Error(
+          `Published pack '${payload.id}' is missing from public Supabase API.`,
+        );
       }
       if (remote.question_count !== payload.question_count) {
         throw new Error(
@@ -389,11 +393,17 @@ async function cliVerifyRemote(inputs) {
       );
       const serialized = JSON.stringify(detail?.[0]?.questions ?? []);
       if (serialized.length > MAX_PACK_BYTES) {
-        throw new Error(`Remote pack '${payload.id}' exceeds ${MAX_PACK_BYTES} bytes.`);
+        throw new Error(
+          `Remote pack '${payload.id}' exceeds ${MAX_PACK_BYTES} bytes.`,
+        );
       }
-      console.log(`verified ${payload.id} v${remote.version} (${remote.question_count} questions)`);
+      console.log(
+        `verified ${payload.id} v${remote.version} (${remote.question_count} questions)`,
+      );
     } else if (payload.published === false && remote) {
-      throw new Error(`Unpublished pack '${payload.id}' is unexpectedly exposed on public API.`);
+      throw new Error(
+        `Unpublished pack '${payload.id}' is unexpectedly exposed on public API.`,
+      );
     }
   }
 }
