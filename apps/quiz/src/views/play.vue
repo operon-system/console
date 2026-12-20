@@ -204,9 +204,7 @@ function handleKeydown(event: KeyboardEvent) {
     }
     return;
   }
-  const letterIdx = ['a', 'b', 'c', 'd', 'e'].indexOf(
-    event.key.toLowerCase(),
-  );
+  const letterIdx = ['a', 'b', 'c', 'd', 'e'].indexOf(event.key.toLowerCase());
   if (letterIdx !== -1 && letterIdx < q.options.length) {
     selectOption(letterIdx);
     return;
@@ -265,7 +263,10 @@ onBeforeUnmount(() => {
     </template>
 
     <template #header-right>
-      <Badge v-if="mode !== 'review_mistakes' && sessionOptions.shuffle" variant="secondary">
+      <Badge
+        v-if="mode !== 'review_mistakes' && sessionOptions.shuffle"
+        variant="secondary"
+      >
         {{
           $t('quiz.randomModeBadge', {
             count: sessionItems.length,
@@ -334,12 +335,16 @@ onBeforeUnmount(() => {
           </span>
         </div>
         <Progress :model-value="progressPct" />
-        <CardTitle class="pt-1.5 text-base leading-relaxed sm:pt-2 sm:text-xl sm:leading-snug">
+        <CardTitle
+          class="pt-1.5 text-base leading-relaxed sm:pt-2 sm:text-xl sm:leading-snug"
+        >
           {{ currentQuestion.question }}
         </CardTitle>
       </CardHeader>
 
-      <CardContent class="flex flex-col gap-3.5 p-4 pt-0 sm:gap-4 sm:p-6 sm:pt-0">
+      <CardContent
+        class="flex flex-col gap-3.5 p-4 pt-0 sm:gap-4 sm:p-6 sm:pt-0"
+      >
         <CodeBlock
           v-if="
             currentQuestion.mediaType === 'code' && currentQuestion.mediaContent
@@ -420,7 +425,7 @@ onBeforeUnmount(() => {
               <span
                 v-else-if="!isMultiSelect && currentSelected.includes(optIdx)"
                 class="size-2 rounded-full bg-primary-foreground"
-              />
+              ></span>
             </span>
             <Badge
               variant="outline"

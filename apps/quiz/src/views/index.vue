@@ -201,19 +201,19 @@ onMounted(() => {
     <div class="grid grid-cols-3 gap-2 sm:gap-3">
       <Card>
         <CardHeader class="p-3 sm:p-6 sm:pb-2">
-          <CardDescription class="text-xs">{{
-            $t('quiz.kpiTotalQuizzes')
-          }}</CardDescription>
-          <CardTitle class="text-lg sm:text-2xl">{{
-            store.stats.totalQuizzes
-          }}</CardTitle>
+          <CardDescription class="text-xs">
+            {{ $t('quiz.kpiTotalQuizzes') }}
+          </CardDescription>
+          <CardTitle class="text-lg sm:text-2xl">
+            {{ store.stats.totalQuizzes }}
+          </CardTitle>
         </CardHeader>
       </Card>
       <Card>
         <CardHeader class="p-3 sm:p-6 sm:pb-2">
-          <CardDescription class="text-xs">{{
-            $t('quiz.kpiTotalQuestions')
-          }}</CardDescription>
+          <CardDescription class="text-xs">
+            {{ $t('quiz.kpiTotalQuestions') }}
+          </CardDescription>
           <CardTitle class="text-lg sm:text-2xl">
             {{ store.stats.totalQuestions }}
           </CardTitle>
@@ -221,9 +221,9 @@ onMounted(() => {
       </Card>
       <Card>
         <CardHeader class="p-3 sm:p-6 sm:pb-2">
-          <CardDescription class="text-xs">{{
-            $t('quiz.kpiDueReview')
-          }}</CardDescription>
+          <CardDescription class="text-xs">
+            {{ $t('quiz.kpiDueReview') }}
+          </CardDescription>
           <CardTitle class="text-lg text-primary sm:text-2xl">
             {{ store.stats.dueReview }}
           </CardTitle>

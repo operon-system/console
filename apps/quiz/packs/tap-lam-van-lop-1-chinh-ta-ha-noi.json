@@ -10,15 +10,8 @@
     {
       "question": "Từ nào viết ĐÚNG chính tả chỉ người dạy học (gi / d / r)?",
       "questionType": "single",
-      "options": [
-        "kô giáo",
-        "cô giáo",
-        "cô dáo",
-        "cô ráo"
-      ],
-      "correctIndices": [
-        1
-      ],
+      "options": ["kô giáo", "cô giáo", "cô dáo", "cô ráo"],
+      "correctIndices": [1],
       "explanation": "Từ đúng là cô giáo (âm đầu gi).",
       "points": 1,
       "durationSeconds": 45
@@ -26,15 +19,8 @@
     {
       "question": "Từ nào viết ĐÚNG chính tả chỉ màu sắc (s / x)?",
       "questionType": "single",
-      "options": [
-        "xanh biết",
-        "xanh biếc",
-        "sanh biếc",
-        "sanh biết"
-      ],
-      "correctIndices": [
-        1
-      ],
+      "options": ["xanh biết", "xanh biếc", "sanh biếc", "sanh biết"],
+      "correctIndices": [1],
       "explanation": "Âm đầu x và vần iêc: xanh biếc.",
       "points": 1,
       "durationSeconds": 45
@@ -42,15 +28,8 @@
     {
       "question": "Từ nào viết ĐÚNG chính tả hoạt động trong lớp (ng / ngh)?",
       "questionType": "single",
-      "options": [
-        "nghe dảng",
-        "nghe giảng",
-        "nge giảng",
-        "nghe rảng"
-      ],
-      "correctIndices": [
-        1
-      ],
+      "options": ["nghe dảng", "nghe giảng", "nge giảng", "nghe rảng"],
+      "correctIndices": [1],
       "explanation": "Quy tắc: ngh đứng trước i, e, ê → nghe giảng.",
       "points": 1,
       "durationSeconds": 45
@@ -58,15 +37,8 @@
     {
       "question": "Từ nào viết ĐÚNG chính tả (dấu hỏi / ngã) chỉ đồ dùng học tập?",
       "questionType": "single",
-      "options": [
-        "vở viết",
-        "vở riết",
-        "vỡ viết",
-        "vỡ viếc"
-      ],
-      "correctIndices": [
-        0
-      ],
+      "options": ["vở viết", "vở riết", "vỡ viết", "vỡ viếc"],
+      "correctIndices": [0],
       "explanation": "Quyển vở dùng dấu hỏi: vở viết.",
       "points": 1,
       "durationSeconds": 45
@@ -74,15 +46,8 @@
     {
       "question": "Từ nào viết ĐÚNG chính tả đồ chơi thả trên bầu trời (d / r / gi)?",
       "questionType": "single",
-      "options": [
-        "cánh dìu",
-        "cánh giều",
-        "cánh diều",
-        "cánh riều"
-      ],
-      "correctIndices": [
-        2
-      ],
+      "options": ["cánh dìu", "cánh giều", "cánh diều", "cánh riều"],
+      "correctIndices": [2],
       "explanation": "Cánh diều viết với d và vần iêu.",
       "points": 1,
       "durationSeconds": 45
@@ -90,15 +55,8 @@
     {
       "question": "Từ nào viết ĐÚNG chính tả tên hồ nổi tiếng ở Hà Nội?",
       "questionType": "single",
-      "options": [
-        "Hồ Ghươm",
-        "Hồ Cươm",
-        "Hồ Gưm",
-        "Hồ Gươm"
-      ],
-      "correctIndices": [
-        3
-      ],
+      "options": ["Hồ Ghươm", "Hồ Cươm", "Hồ Gưm", "Hồ Gươm"],
+      "correctIndices": [3],
       "explanation": "Tên riêng Hồ Gươm viết với vần ươm.",
       "points": 1,
       "durationSeconds": 45
@@ -106,15 +64,8 @@
     {
       "question": "Từ nào viết ĐÚNG chính tả tả không khí vui tươi (r / d / gi)?",
       "questionType": "single",
-      "options": [
-        "giộn giàng",
-        "rộn ràng",
-        "dộn dàng",
-        "rộn dàng"
-      ],
-      "correctIndices": [
-        1
-      ],
+      "options": ["giộn giàng", "rộn ràng", "dộn dàng", "rộn dàng"],
+      "correctIndices": [1],
       "explanation": "Từ đúng là rộn ràng (đều bắt đầu bằng r).",
       "points": 1,
       "durationSeconds": 45
@@ -122,15 +73,8 @@
     {
       "question": "Từ nào viết ĐÚNG chính tả tên loài chim nhỏ (s / x)?",
       "questionType": "single",
-      "options": [
-        "chim xẻ",
-        "trim sẻ",
-        "chim sẽ",
-        "chim sẻ"
-      ],
-      "correctIndices": [
-        3
-      ],
+      "options": ["chim xẻ", "trim sẻ", "chim sẽ", "chim sẻ"],
+      "correctIndices": [3],
       "explanation": "Chim sẻ viết với s và dấu hỏi.",
       "points": 1,
       "durationSeconds": 45
@@ -138,15 +82,8 @@
     {
       "question": "Từ nào viết ĐÚNG chính tả khi nói về đồ dùng học tập (s / x)?",
       "questionType": "single",
-      "options": [
-        "quyển xách",
-        "quyển sách",
-        "quyển sác",
-        "quển sách"
-      ],
-      "correctIndices": [
-        1
-      ],
+      "options": ["quyển xách", "quyển sách", "quyển sác", "quển sách"],
+      "correctIndices": [1],
       "explanation": "Âm đầu là s: quyển sách.",
       "points": 1,
       "durationSeconds": 45
@@ -154,16 +91,8 @@
     {
       "question": "Chọn TẤT CẢ các từ viết ĐÚNG chính tả (quy tắc g / gh, ng / ngh):",
       "questionType": "multi",
-      "options": [
-        "ghế gỗ",
-        "nghe nhạc",
-        "nge nhạc",
-        "gế gỗ"
-      ],
-      "correctIndices": [
-        0,
-        1
-      ],
+      "options": ["ghế gỗ", "nghe nhạc", "nge nhạc", "gế gỗ"],
+      "correctIndices": [0, 1],
       "explanation": "gh và ngh đi với i, e, ê nên \"ghế gỗ\", \"nghe nhạc\" viết đúng.",
       "points": 2,
       "durationSeconds": 60
@@ -171,15 +100,8 @@
     {
       "question": "Từ nào viết ĐÚNG chính tả tên một mùa trong năm (s / x)?",
       "questionType": "single",
-      "options": [
-        "mùa sâm",
-        "mùa xân",
-        "mùa suân",
-        "mùa xuân"
-      ],
-      "correctIndices": [
-        3
-      ],
+      "options": ["mùa sâm", "mùa xân", "mùa suân", "mùa xuân"],
+      "correctIndices": [3],
       "explanation": "Mùa xuân viết với âm đầu x.",
       "points": 1,
       "durationSeconds": 45
@@ -187,15 +109,8 @@
     {
       "question": "Từ nào viết ĐÚNG chính tả tên một loại quả (c / k / qu)?",
       "questionType": "single",
-      "options": [
-        "quả na",
-        "kủa na",
-        "cuả na",
-        "quả la"
-      ],
-      "correctIndices": [
-        0
-      ],
+      "options": ["quả na", "kủa na", "cuả na", "quả la"],
+      "correctIndices": [0],
       "explanation": "Quả na viết với qu và n.",
       "points": 1,
       "durationSeconds": 45
@@ -203,15 +118,8 @@
     {
       "question": "Từ nào viết ĐÚNG chính tả tả giọng nói (d / r / gi)?",
       "questionType": "single",
-      "options": [
-        "dịu giàng",
-        "rịu dàng",
-        "giịu dàng",
-        "dịu dàng"
-      ],
-      "correctIndices": [
-        3
-      ],
+      "options": ["dịu giàng", "rịu dàng", "giịu dàng", "dịu dàng"],
+      "correctIndices": [3],
       "explanation": "Từ đúng là dịu dàng (đều bắt đầu bằng d).",
       "points": 1,
       "durationSeconds": 45
@@ -219,16 +127,8 @@
     {
       "question": "Chọn TẤT CẢ các từ viết ĐÚNG chính tả (s / x):",
       "questionType": "multi",
-      "options": [
-        "xinh xắn",
-        "sinh sắn",
-        "ánh sáng",
-        "ánh xáng"
-      ],
-      "correctIndices": [
-        0,
-        2
-      ],
+      "options": ["xinh xắn", "sinh sắn", "ánh sáng", "ánh xáng"],
+      "correctIndices": [0, 2],
       "explanation": "Ánh sáng dùng s, xinh xắn dùng x.",
       "points": 2,
       "durationSeconds": 60
@@ -236,15 +136,8 @@
     {
       "question": "Từ nào viết ĐÚNG chính tả chỉ đức tính tốt (ch / tr)?",
       "questionType": "single",
-      "options": [
-        "chăm chĩ",
-        "chăm chỉ",
-        "trăm chỉ",
-        "chăm tri"
-      ],
-      "correctIndices": [
-        1
-      ],
+      "options": ["chăm chĩ", "chăm chỉ", "trăm chỉ", "chăm tri"],
+      "correctIndices": [1],
       "explanation": "Âm đầu ch, dấu hỏi: chăm chỉ.",
       "points": 1,
       "durationSeconds": 45
@@ -258,9 +151,7 @@
         "trống chường",
         "chống chường"
       ],
-      "correctIndices": [
-        1
-      ],
+      "correctIndices": [1],
       "explanation": "Trống trường đều bắt đầu bằng tr.",
       "points": 1,
       "durationSeconds": 45
@@ -268,15 +159,8 @@
     {
       "question": "Từ nào viết ĐÚNG chính tả chỉ lời nói (l / n)?",
       "questionType": "single",
-      "options": [
-        "lói năng",
-        "nói lăng",
-        "nói năng",
-        "lói lăng"
-      ],
-      "correctIndices": [
-        2
-      ],
+      "options": ["lói năng", "nói lăng", "nói năng", "lói lăng"],
+      "correctIndices": [2],
       "explanation": "Từ đúng là nói năng (cả hai tiếng bắt đầu bằng n).",
       "points": 1,
       "durationSeconds": 45
@@ -284,15 +168,8 @@
     {
       "question": "Từ nào viết ĐÚNG chính tả tên con vật (ng / ngh)?",
       "questionType": "single",
-      "options": [
-        "con nghé",
-        "con ghé",
-        "con ngé",
-        "kon nghé"
-      ],
-      "correctIndices": [
-        0
-      ],
+      "options": ["con nghé", "con ghé", "con ngé", "kon nghé"],
+      "correctIndices": [0],
       "explanation": "Quy tắc: ngh đứng trước e → con nghé.",
       "points": 1,
       "durationSeconds": 45
@@ -300,15 +177,8 @@
     {
       "question": "Từ nào viết ĐÚNG chính tả khi vào lớp (s / x)?",
       "questionType": "single",
-      "options": [
-        "sếp hàng",
-        "xếp hàn",
-        "xếp hàng",
-        "sếp hàn"
-      ],
-      "correctIndices": [
-        2
-      ],
+      "options": ["sếp hàng", "xếp hàn", "xếp hàng", "sếp hàn"],
+      "correctIndices": [2],
       "explanation": "Xếp hàng viết với âm đầu x.",
       "points": 1,
       "durationSeconds": 45
@@ -316,15 +186,8 @@
     {
       "question": "Từ nào viết ĐÚNG chính tả giữ vệ sinh cá nhân (dấu hỏi / ngã)?",
       "questionType": "single",
-      "options": [
-        "dửa tay",
-        "rữa tay",
-        "giửa tay",
-        "rửa tay"
-      ],
-      "correctIndices": [
-        3
-      ],
+      "options": ["dửa tay", "rữa tay", "giửa tay", "rửa tay"],
+      "correctIndices": [3],
       "explanation": "Rửa tay viết với r và dấu hỏi.",
       "points": 1,
       "durationSeconds": 45
@@ -332,15 +195,8 @@
     {
       "question": "Từ nào viết ĐÚNG chính tả hoạt động học tập (l / n)?",
       "questionType": "single",
-      "options": [
-        "nàm bày",
-        "nàm bài",
-        "làm bài",
-        "làm bày"
-      ],
-      "correctIndices": [
-        2
-      ],
+      "options": ["nàm bày", "nàm bài", "làm bài", "làm bày"],
+      "correctIndices": [2],
       "explanation": "Từ đúng là làm bài (âm đầu l).",
       "points": 1,
       "durationSeconds": 45
@@ -348,15 +204,8 @@
     {
       "question": "Từ nào viết ĐÚNG chính tả về tác phẩm hội họa (tr / ch)?",
       "questionType": "single",
-      "options": [
-        "bức trăn",
-        "bức chanh",
-        "bức tranh",
-        "bứt tranh"
-      ],
-      "correctIndices": [
-        2
-      ],
+      "options": ["bức trăn", "bức chanh", "bức tranh", "bứt tranh"],
+      "correctIndices": [2],
       "explanation": "Bức tranh viết với tr và vần anh.",
       "points": 1,
       "durationSeconds": 45
@@ -364,16 +213,8 @@
     {
       "question": "Chọn TẤT CẢ các từ viết ĐÚNG chính tả (l / n):",
       "questionType": "multi",
-      "options": [
-        "nước ngọt",
-        "núa non",
-        "lúa non",
-        "lước ngọt"
-      ],
-      "correctIndices": [
-        0,
-        2
-      ],
+      "options": ["nước ngọt", "núa non", "lúa non", "lước ngọt"],
+      "correctIndices": [0, 2],
       "explanation": "Lúa non (l - n) và nước ngọt (n - ng) viết đúng chính tả.",
       "points": 2,
       "durationSeconds": 60
@@ -381,15 +222,8 @@
     {
       "question": "Từ nào viết ĐÚNG chính tả chỉ phòng học (l / n)?",
       "questionType": "single",
-      "options": [
-        "lớp học",
-        "nớp hộc",
-        "nớp học",
-        "lớp hộc"
-      ],
-      "correctIndices": [
-        0
-      ],
+      "options": ["lớp học", "nớp hộc", "nớp học", "lớp hộc"],
+      "correctIndices": [0],
       "explanation": "Từ đúng là lớp học (âm đầu l).",
       "points": 1,
       "durationSeconds": 45
@@ -397,15 +231,8 @@
     {
       "question": "Từ nào viết ĐÚNG chính tả trên bầu trời đêm (s / x)?",
       "questionType": "single",
-      "options": [
-        "ngôi xao",
-        "ngôi sau",
-        "nghôi sao",
-        "ngôi sao"
-      ],
-      "correctIndices": [
-        3
-      ],
+      "options": ["ngôi xao", "ngôi sau", "nghôi sao", "ngôi sao"],
+      "correctIndices": [3],
       "explanation": "Ngôi sao viết với âm đầu s.",
       "points": 1,
       "durationSeconds": 45
@@ -413,15 +240,8 @@
     {
       "question": "Từ nào viết ĐÚNG chính tả (dấu hỏi / ngã): \"sạch ...\"?",
       "questionType": "single",
-      "options": [
-        "xạch sẽ",
-        "sạch sẽ",
-        "sạch sẻ",
-        "sạch xẽ"
-      ],
-      "correctIndices": [
-        1
-      ],
+      "options": ["xạch sẽ", "sạch sẽ", "sạch sẻ", "sạch xẽ"],
+      "correctIndices": [1],
       "explanation": "Dấu ngã ở tiếng \"sẽ\": sạch sẽ.",
       "points": 1,
       "durationSeconds": 45
@@ -429,15 +249,8 @@
     {
       "question": "Từ nào viết ĐÚNG chính tả về thời tiết (l / n)?",
       "questionType": "single",
-      "options": [
-        "nắng sớm",
-        "nắng xớm",
-        "lắng xớm",
-        "lắng sớm"
-      ],
-      "correctIndices": [
-        0
-      ],
+      "options": ["nắng sớm", "nắng xớm", "lắng xớm", "lắng sớm"],
+      "correctIndices": [0],
       "explanation": "Buổi sáng có ánh nắng (âm n) và sớm (âm s) → nắng sớm.",
       "points": 1,
       "durationSeconds": 45
@@ -445,15 +258,8 @@
     {
       "question": "Từ nào viết ĐÚNG chính tả về việc bảo vệ đồ dùng (gi / d / r)?",
       "questionType": "single",
-      "options": [
-        "rữ rìn",
-        "giữ dìn",
-        "giữ gìn",
-        "dữ dìn"
-      ],
-      "correctIndices": [
-        2
-      ],
+      "options": ["rữ rìn", "giữ dìn", "giữ gìn", "dữ dìn"],
+      "correctIndices": [2],
       "explanation": "Từ đúng là giữ gìn (đều dùng gi và dấu ngã/huyền).",
       "points": 1,
       "durationSeconds": 45
@@ -461,15 +267,8 @@
     {
       "question": "Từ nào viết ĐÚNG chính tả (quy tắc c / k)?",
       "questionType": "single",
-      "options": [
-        "kể chuyện",
-        "kẽ chuyện",
-        "kể chuện",
-        "cể chuyện"
-      ],
-      "correctIndices": [
-        0
-      ],
+      "options": ["kể chuyện", "kẽ chuyện", "kể chuện", "cể chuyện"],
+      "correctIndices": [0],
       "explanation": "Quy tắc: k đứng trước i, e, ê → kể chuyện.",
       "points": 1,
       "durationSeconds": 45
@@ -477,15 +276,8 @@
     {
       "question": "Từ nào viết ĐÚNG chính tả khi nói về chỗ ngồi (g / gh)?",
       "questionType": "single",
-      "options": [
-        "kái ghế",
-        "cái ghế",
-        "cái gế",
-        "cái nghế"
-      ],
-      "correctIndices": [
-        1
-      ],
+      "options": ["kái ghế", "cái ghế", "cái gế", "cái nghế"],
+      "correctIndices": [1],
       "explanation": "Quy tắc: gh đứng trước i, e, ê → cái ghế.",
       "points": 1,
       "durationSeconds": 45

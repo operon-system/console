@@ -4,7 +4,9 @@ import { fileURLToPath } from 'node:url';
 
 import { expect, test } from '@playwright/test';
 
-const STANDALONE_URL = (process.env.QUIZ_STANDALONE_URL ?? '').trim().replace(/\/+$/, '');
+const STANDALONE_URL = (process.env.QUIZ_STANDALONE_URL ?? '')
+  .trim()
+  .replace(/\/+$/, '');
 const PACK_100_PATH = join(
   dirname(fileURLToPath(import.meta.url)),
   '../../apps/quiz/packs/toan-lop-1-tong-hop-100.json',
@@ -12,15 +14,22 @@ const PACK_100_PATH = join(
 
 async function importPack100(page: import('@playwright/test').Page) {
   const pack = JSON.parse(readFileSync(PACK_100_PATH, 'utf8'));
-  await page.getByRole('button', { name: /Import CSV \/ JSON|Nhập CSV/i }).first().click();
+  await page
+    .getByRole('button', { name: /Import CSV \/ JSON|Nhập CSV/i })
+    .first()
+    .click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
 
   await dialog.getByText('JSON', { exact: true }).click();
   await dialog.locator('#quiz-import-title').fill(pack.title);
   await dialog.locator('#quiz-import-category').fill(pack.category);
-  await dialog.locator('#quiz-import-content').fill(JSON.stringify(pack.questions));
-  await dialog.getByRole('button', { name: /Import Quiz|Lưu vào kho Quiz/i }).click();
+  await dialog
+    .locator('#quiz-import-content')
+    .fill(JSON.stringify(pack.questions));
+  await dialog
+    .getByRole('button', { name: /Import Quiz|Lưu vào kho Quiz/i })
+    .click();
   await expect(page.getByText(pack.title)).toBeVisible();
 }
 
@@ -47,17 +56,31 @@ test.describe('Quiz mobile & iPad responsive + 20/30/40 random mode', () => {
     expect(overflowIndex).toBe(true);
 
     // Count selector pills 20 / 30 / 40 / All should appear on 100-question card
-    await expect(page.getByRole('button', { name: /20 Qs|20 câu/i })).toBeVisible();
-    await expect(page.getByRole('button', { name: /30 Qs|30 câu/i })).toBeVisible();
-    await expect(page.getByRole('button', { name: /40 Qs|40 câu/i })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: /20 Qs|20 câu/i }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: /30 Qs|30 câu/i }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: /40 Qs|40 câu/i }),
+    ).toBeVisible();
 
     await page.getByRole('button', { name: /30 Qs|30 câu/i }).click();
-    await page.getByRole('button', { name: /Play Solo|Làm bài/i }).first().click();
+    await page
+      .getByRole('button', { name: /Play Solo|Làm bài/i })
+      .first()
+      .click();
 
     await expect(page).toHaveURL(/count=30/);
-    await expect(page.getByText(/1 \/ 30|Question 1 of 30|Câu 1 \/ 30/i)).toBeVisible();
+    await expect(
+      page.getByText(/1 \/ 30|Question 1 of 30|Câu 1 \/ 30/i),
+    ).toBeVisible();
 
-    const firstOption = page.locator('button').filter({ hasText: /^A/ }).first();
+    const firstOption = page
+      .locator('button')
+      .filter({ hasText: /^A/ })
+      .first();
     const box = await firstOption.boundingBox();
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(48);
 
@@ -80,11 +103,18 @@ test.describe('Quiz mobile & iPad responsive + 20/30/40 random mode', () => {
     await importPack100(page);
 
     // Default count for 100-question pack is 20 random questions
-    await page.getByRole('button', { name: /Play Solo|Làm bài/i }).first().click();
+    await page
+      .getByRole('button', { name: /Play Solo|Làm bài/i })
+      .first()
+      .click();
     await expect(page).toHaveURL(/count=20/);
-    await expect(page.getByText(/1 \/ 20|Question 1 of 20|Câu 1 \/ 20/i)).toBeVisible();
+    await expect(
+      page.getByText(/1 \/ 20|Question 1 of 20|Câu 1 \/ 20/i),
+    ).toBeVisible();
 
-    const checkBtn = page.getByRole('button', { name: /Check Answer|Kiểm tra đáp án/i });
+    const checkBtn = page.getByRole('button', {
+      name: /Check Answer|Kiểm tra đáp án/i,
+    });
     await expect(checkBtn).toBeVisible();
     const ctaBox = await checkBtn.boundingBox();
     expect(ctaBox?.height ?? 0).toBeGreaterThanOrEqual(44);

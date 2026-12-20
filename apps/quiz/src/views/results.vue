@@ -109,9 +109,9 @@ onMounted(async () => {
     <div v-if="result" class="grid grid-cols-3 gap-2 sm:gap-3">
       <Card>
         <CardHeader class="p-3 sm:p-6 sm:pb-2">
-          <CardDescription class="text-xs">{{
-            $t('quiz.accuracyLabel')
-          }}</CardDescription>
+          <CardDescription class="text-xs">
+            {{ $t('quiz.accuracyLabel') }}
+          </CardDescription>
           <CardTitle class="text-lg sm:text-2xl">
             {{ result.attempt.accuracyPct }}%
           </CardTitle>
@@ -119,9 +119,9 @@ onMounted(async () => {
       </Card>
       <Card>
         <CardHeader class="p-3 sm:p-6 sm:pb-2">
-          <CardDescription class="text-xs">{{
-            $t('quiz.scoreLabel')
-          }}</CardDescription>
+          <CardDescription class="text-xs">
+            {{ $t('quiz.scoreLabel') }}
+          </CardDescription>
           <CardTitle class="text-lg sm:text-2xl">
             {{ result.attempt.score }} / {{ result.attempt.maxScore }}
           </CardTitle>
@@ -129,9 +129,9 @@ onMounted(async () => {
       </Card>
       <Card>
         <CardHeader class="p-3 sm:p-6 sm:pb-2">
-          <CardDescription class="text-xs">{{
-            $t('quiz.timeSpentLabel')
-          }}</CardDescription>
+          <CardDescription class="text-xs">
+            {{ $t('quiz.timeSpentLabel') }}
+          </CardDescription>
           <CardTitle class="text-lg sm:text-2xl">
             {{ Math.round(result.attempt.durationMs / 1000) }}s
           </CardTitle>

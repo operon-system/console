@@ -17,9 +17,7 @@ jobs:
   build:
     name: Unsigned PR preview
     if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.label.name == 'preview-desktop' &&
-      github.event.pull_request.head.repo.full_name == github.repository)
+      github.event_name == 'workflow_dispatch' || (github.event.label.name == 'preview-desktop' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4

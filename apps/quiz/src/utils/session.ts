@@ -36,9 +36,7 @@ export function buildPlaySession(
   rng: () => number = Math.random,
 ): PlayQuestionItem[] {
   const shouldShuffle = Boolean(options.shuffle);
-  const ordered = shouldShuffle
-    ? shuffleArray(questions, rng)
-    : [...questions];
+  const ordered = shouldShuffle ? shuffleArray(questions, rng) : [...questions];
   const limit =
     typeof options.count === 'number' &&
     Number.isInteger(options.count) &&
@@ -98,7 +96,9 @@ export function parsePlaySessionOptions(
   query: Record<string, unknown>,
 ): PlaySessionOptions {
   const rawCount =
-    typeof query.count === 'string' ? Number.parseInt(query.count, 10) : Number.NaN;
+    typeof query.count === 'string'
+      ? Number.parseInt(query.count, 10)
+      : Number.NaN;
   const count =
     Number.isInteger(rawCount) && rawCount > 0 ? rawCount : undefined;
   const shuffleFlag =

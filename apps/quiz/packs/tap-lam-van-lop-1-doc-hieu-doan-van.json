@@ -16,10 +16,7 @@
         "Tự đánh răng rửa mặt",
         "Ngủ dậy muộn"
       ],
-      "correctIndices": [
-        0,
-        2
-      ],
+      "correctIndices": [0, 2],
       "explanation": "Bé Minh tự vệ sinh cá nhân, ăn sáng và đi học đúng giờ.",
       "points": 2,
       "durationSeconds": 60
@@ -33,9 +30,7 @@
         "Ngồi thẳng lưng",
         "Nằm trên bàn"
       ],
-      "correctIndices": [
-        2
-      ],
+      "correctIndices": [2],
       "explanation": "Đoạn văn nêu: \"cả lớp 1A ngồi thẳng lưng\".",
       "points": 2,
       "durationSeconds": 60
@@ -43,17 +38,8 @@
     {
       "question": "Đọc đoạn văn: \"Mùa xuân về, vườn hoa Hà Nội nở rộ. Nào là hoa đào hồng thắm, hoa cúc vàng tươi và hoa hồng đỏ rực.\" — Chọn TẤT CẢ các loài hoa có trong đoạn văn:",
       "questionType": "multi",
-      "options": [
-        "Hoa cúc",
-        "Hoa đào",
-        "Hoa hồng",
-        "Hoa phượng"
-      ],
-      "correctIndices": [
-        0,
-        1,
-        2
-      ],
+      "options": ["Hoa cúc", "Hoa đào", "Hoa hồng", "Hoa phượng"],
+      "correctIndices": [0, 1, 2],
       "explanation": "Đoạn văn nhắc tới hoa đào, hoa cúc và hoa hồng (hoa phượng nở mùa hè).",
       "points": 2,
       "durationSeconds": 60
@@ -67,9 +53,7 @@
         "Buổi trưa nắng gắt",
         "Buổi sáng sớm (bình minh)"
       ],
-      "correctIndices": [
-        3
-      ],
+      "correctIndices": [3],
       "explanation": "Bình minh là lúc mặt trời vừa mọc vào buổi sáng sớm.",
       "points": 2,
       "durationSeconds": 60
@@ -83,9 +67,7 @@
         "Uốn nắn từng nét chữ",
         "Trồng hoa hồng"
       ],
-      "correctIndices": [
-        2
-      ],
+      "correctIndices": [2],
       "explanation": "Đoạn văn nói cô luôn cầm tay uốn nắn từng nét chữ cho học sinh.",
       "points": 2,
       "durationSeconds": 60
@@ -99,9 +81,7 @@
         "Mẹ tặng em",
         "Bà ngoại tặng"
       ],
-      "correctIndices": [
-        2
-      ],
+      "correctIndices": [2],
       "explanation": "Câu đầu nêu rõ: \"là món quà mẹ tặng em nhân ngày khai trường\".",
       "points": 2,
       "durationSeconds": 60
@@ -115,9 +95,7 @@
         "Đi học muộn",
         "Thích vứt rác bừa bãi"
       ],
-      "correctIndices": [
-        0
-      ],
+      "correctIndices": [0],
       "explanation": "Bỏ vỏ bánh vào đúng thùng rác là ý thức giữ gìn vệ sinh môi trường.",
       "points": 2,
       "durationSeconds": 60
@@ -131,9 +109,7 @@
         "Của chú mèo",
         "Của bác bảo vệ"
       ],
-      "correctIndices": [
-        1
-      ],
+      "correctIndices": [1],
       "explanation": "Cả đoạn văn kể về bàn tay khéo léo và việc làm của mẹ.",
       "points": 2,
       "durationSeconds": 60
@@ -147,9 +123,7 @@
         "Trong lớp học",
         "Trên mái nhà"
       ],
-      "correctIndices": [
-        0
-      ],
+      "correctIndices": [0],
       "explanation": "Đoạn văn viết: \"Góc sân nhỏ nhà ông luôn xanh tươi...\".",
       "points": 2,
       "durationSeconds": 60
@@ -157,15 +131,8 @@
     {
       "question": "Đọc đoạn văn: \"Mùa thu Hà Nội thật dễ chịu. Gió heo may thổi nhẹ, hương hoa sữa thơm ngát trên những con phố nhỏ.\" — Loài hoa nào tỏa hương trên phố Hà Nội mùa thu?",
       "questionType": "single",
-      "options": [
-        "Hoa sữa",
-        "Hoa sen",
-        "Hoa phượng",
-        "Hoa đào"
-      ],
-      "correctIndices": [
-        0
-      ],
+      "options": ["Hoa sữa", "Hoa sen", "Hoa phượng", "Hoa đào"],
+      "correctIndices": [0],
       "explanation": "Đoạn văn viết: \"hương hoa sữa thơm ngát trên những con phố nhỏ\".",
       "points": 2,
       "durationSeconds": 60
@@ -179,9 +146,7 @@
         "Đám mây trắng",
         "Cây bút chì"
       ],
-      "correctIndices": [
-        1
-      ],
+      "correctIndices": [1],
       "explanation": "Đoạn văn viết: \"tán lá bàng xòe rộng như chiếc ô xanh mát\".",
       "points": 2,
       "durationSeconds": 60
@@ -189,15 +154,8 @@
     {
       "question": "Đọc đoạn văn: \"Chú gà trống nhà bà em có bộ lông sặc sỡ. Sáng nào chú cũng cất tiếng gáy ò ó o đánh thức cả xóm.\" — Chú gà trống gáy vào lúc nào?",
       "questionType": "single",
-      "options": [
-        "Buổi trưa",
-        "Buổi tối",
-        "Nửa đêm",
-        "Buổi sáng"
-      ],
-      "correctIndices": [
-        3
-      ],
+      "options": ["Buổi trưa", "Buổi tối", "Nửa đêm", "Buổi sáng"],
+      "correctIndices": [3],
       "explanation": "Đoạn văn nói: \"Sáng nào chú cũng cất tiếng gáy ò ó o...\".",
       "points": 2,
       "durationSeconds": 60
@@ -211,9 +169,7 @@
         "Để sách không bị quăn mép",
         "Vì trời sắp mưa"
       ],
-      "correctIndices": [
-        2
-      ],
+      "correctIndices": [2],
       "explanation": "Đoạn văn viết: \"cất gọn lên giá sách để không bị quăn mép.\"",
       "points": 2,
       "durationSeconds": 60
@@ -227,10 +183,7 @@
         "Đoàn tàu cao tốc",
         "Cầu Thê Húc đỏ rực"
       ],
-      "correctIndices": [
-        0,
-        3
-      ],
+      "correctIndices": [0, 3],
       "explanation": "Đoạn văn tả mặt hồ xanh biếc, cây liễu và cầu Thê Húc đỏ rực.",
       "points": 2,
       "durationSeconds": 60
@@ -238,15 +191,8 @@
     {
       "question": "Đọc đoạn văn: \"Ngày Tết, bố em ra vườn hoa Nhật Tân chọn một cành đào phai thật đẹp. Cánh hoa hồng nhạt nở rộ làm phòng khách thêm ấm áp.\" — Bố chọn hoa đào ở đâu?",
       "questionType": "single",
-      "options": [
-        "Sân vận động",
-        "Thư viện",
-        "Bãi biển",
-        "Vườn hoa Nhật Tân"
-      ],
-      "correctIndices": [
-        3
-      ],
+      "options": ["Sân vận động", "Thư viện", "Bãi biển", "Vườn hoa Nhật Tân"],
+      "correctIndices": [3],
       "explanation": "Đoạn văn nêu: \"bố em ra vườn hoa Nhật Tân chọn một cành đào phai\".",
       "points": 2,
       "durationSeconds": 60
@@ -260,9 +206,7 @@
         "Hai ngôi sao nhỏ",
         "Hai quả bóng đá"
       ],
-      "correctIndices": [
-        0
-      ],
+      "correctIndices": [0],
       "explanation": "Đoạn văn viết: \"đôi mắt tròn xoe như hai hòn bi ve\".",
       "points": 2,
       "durationSeconds": 60
@@ -276,9 +220,7 @@
         "Đôi dép mới",
         "Chiếc thước kẻ"
       ],
-      "correctIndices": [
-        0
-      ],
+      "correctIndices": [0],
       "explanation": "Câu đầu nêu rõ: \"Cây bút chì gỗ màu vàng là người bạn thân của em.\"",
       "points": 2,
       "durationSeconds": 60
@@ -292,9 +234,7 @@
         "Trong nhà bếp",
         "Công viên Thống Nhất"
       ],
-      "correctIndices": [
-        3
-      ],
+      "correctIndices": [3],
       "explanation": "Đoạn văn nêu: \"ông dẫn bé ra công viên Thống Nhất thả diều.\"",
       "points": 2,
       "durationSeconds": 60
@@ -302,15 +242,8 @@
     {
       "question": "Đọc đoạn văn: \"Hằng ngày, trước khi đi ngủ, em luôn tự gấp quần áo và soạn sách vở cho ngày mai.\" — Bạn nhỏ trong đoạn văn có đức tính gì?",
       "questionType": "single",
-      "options": [
-        "Tự giác, ngăn nắp",
-        "Hay quên đồ",
-        "Lười biếng",
-        "Nóng vội"
-      ],
-      "correctIndices": [
-        0
-      ],
+      "options": ["Tự giác, ngăn nắp", "Hay quên đồ", "Lười biếng", "Nóng vội"],
+      "correctIndices": [0],
       "explanation": "Tự gấp quần áo và soạn sách vở thể hiện sự tự giác, ngăn nắp.",
       "points": 2,
       "durationSeconds": 60
@@ -324,9 +257,7 @@
         "Màu tím nhạt",
         "Màu đỏ son"
       ],
-      "correctIndices": [
-        3
-      ],
+      "correctIndices": [3],
       "explanation": "Đoạn văn miêu tả cầu Thê Húc \"sơn màu đỏ son rực rỡ\".",
       "points": 2,
       "durationSeconds": 60
@@ -340,9 +271,7 @@
         "Sáng Chủ nhật",
         "Buổi chiều thứ Hai"
       ],
-      "correctIndices": [
-        1
-      ],
+      "correctIndices": [1],
       "explanation": "Câu đầu đoạn văn nêu rõ: Sáng thứ Hai.",
       "points": 2,
       "durationSeconds": 60
@@ -356,9 +285,7 @@
         "Vội vàng không nói chuyện",
         "Ấm cúng, vui vẻ"
       ],
-      "correctIndices": [
-        3
-      ],
+      "correctIndices": [3],
       "explanation": "Mọi người quây quần bên mâm cơm ấm cúng và kể chuyện vui.",
       "points": 2,
       "durationSeconds": 60
@@ -372,9 +299,7 @@
         "Giữa đêm khuya",
         "Trong lớp học"
       ],
-      "correctIndices": [
-        1
-      ],
+      "correctIndices": [1],
       "explanation": "Câu đầu viết: \"Sau cơn mưa rào, bầu trời trong vắt. Cầu vồng bảy sắc hiện ra...\".",
       "points": 2,
       "durationSeconds": 60
@@ -388,9 +313,7 @@
         "Đi xem phim",
         "Vào Lăng viếng Bác Hồ"
       ],
-      "correctIndices": [
-        3
-      ],
+      "correctIndices": [3],
       "explanation": "Đoạn văn kể: \"Sáng Chủ nhật, bố đưa em vào Lăng viếng Bác Hồ.\"",
       "points": 2,
       "durationSeconds": 60
@@ -404,9 +327,7 @@
         "Một quyển truyện",
         "Một chiếc đồng hồ"
       ],
-      "correctIndices": [
-        1
-      ],
+      "correctIndices": [1],
       "explanation": "Đoạn văn kể: \"Em tự tay vẽ một bức tranh bông hoa hướng dương tặng bà.\"",
       "points": 2,
       "durationSeconds": 60
@@ -420,9 +341,7 @@
         "Trong sân trường",
         "Bên bờ biển"
       ],
-      "correctIndices": [
-        0
-      ],
+      "correctIndices": [0],
       "explanation": "Đoạn văn nêu: \"Giữa hồ có Tháp Rùa cổ kính.\"",
       "points": 2,
       "durationSeconds": 60
@@ -436,9 +355,7 @@
         "Tết Nguyên đán",
         "Kỳ nghỉ hè sắp tới"
       ],
-      "correctIndices": [
-        3
-      ],
+      "correctIndices": [3],
       "explanation": "Câu cuối đoạn văn viết: \"báo hiệu kỳ nghỉ hè sắp tới.\"",
       "points": 2,
       "durationSeconds": 60
@@ -446,15 +363,8 @@
     {
       "question": "Đọc đoạn văn: \"Bác bảo vệ trường em hiền hậu lắm. Sáng nào bác cũng đứng ở cổng trường nhắc chúng em đi vào lớp cẩn thận.\" — Từ nào miêu tả tính cách bác bảo vệ?",
       "questionType": "single",
-      "options": [
-        "Ít nói",
-        "Khó tính",
-        "Hiền hậu",
-        "Hung dữ"
-      ],
-      "correctIndices": [
-        2
-      ],
+      "options": ["Ít nói", "Khó tính", "Hiền hậu", "Hung dữ"],
+      "correctIndices": [2],
       "explanation": "Câu đầu đoạn văn viết: \"Bác bảo vệ trường em hiền hậu lắm.\"",
       "points": 2,
       "durationSeconds": 60
