@@ -6,6 +6,7 @@ interface SupabaseCatalogRow {
   difficulty: string;
   id: string;
   language: string;
+  logo?: null | string;
   question_count: number;
   tags?: null | string[];
   title: string;
@@ -18,7 +19,7 @@ interface SupabasePackRow extends SupabaseCatalogRow {
 }
 
 const CATALOG_COLUMNS =
-  'id,title,description,category,difficulty,language,tags,version,question_count,updated_at';
+  'id,title,description,category,difficulty,language,logo,tags,version,question_count,updated_at';
 const MAX_PACK_BYTES = 400_000;
 
 function hubConfig(): null | { key: string; url: string } {
@@ -58,6 +59,7 @@ function toSummary(row: SupabaseCatalogRow): HubPackSummary {
     difficulty: row.difficulty,
     id: row.id,
     language: row.language,
+    logo: typeof row.logo === 'string' ? row.logo : '',
     questionCount: row.question_count,
     tags: Array.isArray(row.tags) ? row.tags : [],
     title: row.title,
@@ -89,6 +91,7 @@ export async function fetchHubPack(id: string): Promise<HubPackInput> {
     difficulty: row.difficulty,
     id: row.id,
     language: row.language,
+    logo: typeof row.logo === 'string' ? row.logo : '',
     questions: row.questions,
     tags: Array.isArray(row.tags) ? row.tags : [],
     title: row.title,

@@ -47,6 +47,7 @@ import {
   difficultyLabel,
   difficultyVariant,
   formatShortDate,
+  resolvePackLogo,
   tagLabel,
   useIsDesktopOrTablet,
 } from '../table/quiz-filter-helpers';
@@ -351,18 +352,28 @@ onMounted(() => {
       </template>
 
       <template #title="{ row }">
-        <div class="flex min-w-0 flex-col gap-0.5 py-0.5">
-          <span :title="row.title" class="truncate text-sm font-semibold">
-            {{ row.title }}
-          </span>
-          <div class="flex min-w-0 items-center gap-1.5">
-            <span
-              v-if="row.description"
-              :title="row.description"
-              class="truncate text-xs text-muted-foreground"
-            >
-              {{ row.description }}
+        <div class="flex min-w-0 items-center gap-2.5 py-0.5">
+          <img
+            v-if="resolvePackLogo(row)"
+            :src="resolvePackLogo(row) || undefined"
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            class="size-7 shrink-0 rounded-md object-contain"
+          />
+          <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span :title="row.title" class="truncate text-sm font-semibold">
+              {{ row.title }}
             </span>
+            <div class="flex min-w-0 items-center gap-1.5">
+              <span
+                v-if="row.description"
+                :title="row.description"
+                class="truncate text-xs text-muted-foreground"
+              >
+                {{ row.description }}
+              </span>
+            </div>
           </div>
         </div>
       </template>
@@ -607,33 +618,49 @@ onMounted(() => {
             class="flex min-w-0 flex-col justify-between gap-3 overflow-hidden py-3.5"
           >
             <CardHeader class="min-w-0 gap-1.5 px-4">
-              <CardTitle class="break-words text-base leading-snug">
-                {{ row.title }}
-              </CardTitle>
-              <div
-                class="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground"
-              >
-                <span class="tabular-nums">
-                  {{ $t('quiz.hubQuestions', { count: row.questionCount }) }}
-                </span>
-                <span aria-hidden="true">·</span>
-                <button
-                  type="button"
-                  class="cursor-pointer transition-colors hover:text-foreground hover:underline"
-                  @click="
-                    toggleFilter('difficulty', row.difficulty || 'medium')
-                  "
-                >
-                  {{ difficultyLabel(row.difficulty) }}
-                </button>
-                <span aria-hidden="true">·</span>
-                <button
-                  type="button"
-                  class="max-w-full cursor-pointer truncate transition-colors hover:text-foreground hover:underline"
-                  @click="toggleFilter('category', row.category || 'general')"
-                >
-                  {{ categoryLabel(row.category) }}
-                </button>
+              <div class="flex min-w-0 items-start gap-3">
+                <img
+                  v-if="resolvePackLogo(row)"
+                  :src="resolvePackLogo(row) || undefined"
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
+                  class="mt-0.5 size-9 shrink-0 rounded-lg object-contain"
+                />
+                <div class="flex min-w-0 flex-1 flex-col gap-1">
+                  <CardTitle class="break-words text-base leading-snug">
+                    {{ row.title }}
+                  </CardTitle>
+                  <div
+                    class="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground"
+                  >
+                    <span class="tabular-nums">
+                      {{
+                        $t('quiz.hubQuestions', { count: row.questionCount })
+                      }}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <button
+                      type="button"
+                      class="cursor-pointer transition-colors hover:text-foreground hover:underline"
+                      @click="
+                        toggleFilter('difficulty', row.difficulty || 'medium')
+                      "
+                    >
+                      {{ difficultyLabel(row.difficulty) }}
+                    </button>
+                    <span aria-hidden="true">·</span>
+                    <button
+                      type="button"
+                      class="max-w-full cursor-pointer truncate transition-colors hover:text-foreground hover:underline"
+                      @click="
+                        toggleFilter('category', row.category || 'general')
+                      "
+                    >
+                      {{ categoryLabel(row.category) }}
+                    </button>
+                  </div>
+                </div>
               </div>
               <CardDescription
                 v-if="row.description"

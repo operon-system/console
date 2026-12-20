@@ -52,6 +52,7 @@ import {
   difficultyLabel,
   difficultyVariant,
   formatShortDate,
+  resolvePackLogo,
   tagLabel,
   useIsDesktopOrTablet,
 } from '../table/quiz-filter-helpers';
@@ -376,22 +377,32 @@ onMounted(() => {
       </template>
 
       <template #title="{ row: quiz }">
-        <div class="flex min-w-0 flex-col gap-0.5 py-0.5">
-          <button
-            type="button"
-            :title="quiz.title"
-            class="w-full cursor-pointer truncate text-left text-sm font-semibold hover:underline"
-            @click.stop="playQuiz(quiz, 'solo')"
-          >
-            {{ quiz.title }}
-          </button>
-          <span
-            v-if="quiz.description"
-            :title="quiz.description"
-            class="truncate text-xs text-muted-foreground"
-          >
-            {{ quiz.description }}
-          </span>
+        <div class="flex min-w-0 items-center gap-2.5 py-0.5">
+          <img
+            v-if="resolvePackLogo(quiz)"
+            :src="resolvePackLogo(quiz) || undefined"
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            class="size-7 shrink-0 rounded-md object-contain"
+          />
+          <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+            <button
+              type="button"
+              :title="quiz.title"
+              class="w-full cursor-pointer truncate text-left text-sm font-semibold hover:underline"
+              @click.stop="playQuiz(quiz, 'solo')"
+            >
+              {{ quiz.title }}
+            </button>
+            <span
+              v-if="quiz.description"
+              :title="quiz.description"
+              class="truncate text-xs text-muted-foreground"
+            >
+              {{ quiz.description }}
+            </span>
+          </div>
         </div>
       </template>
 
@@ -669,29 +680,43 @@ onMounted(() => {
             class="flex min-w-0 flex-col justify-between gap-3 overflow-hidden py-3.5"
           >
             <CardHeader class="min-w-0 gap-1.5 px-4">
-              <CardTitle class="break-words text-base leading-snug">
-                {{ quiz.title }}
-              </CardTitle>
-              <div
-                class="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground"
-              >
-                <button
-                  type="button"
-                  class="max-w-full cursor-pointer truncate transition-colors hover:text-foreground hover:underline"
-                  @click="toggleFilter('category', quiz.category || 'general')"
-                >
-                  {{ categoryLabel(quiz.category) }}
-                </button>
-                <span aria-hidden="true">·</span>
-                <button
-                  type="button"
-                  class="cursor-pointer transition-colors hover:text-foreground hover:underline"
-                  @click="
-                    toggleFilter('difficulty', quiz.difficulty || 'medium')
-                  "
-                >
-                  {{ difficultyLabel(quiz.difficulty) }}
-                </button>
+              <div class="flex min-w-0 items-start gap-3">
+                <img
+                  v-if="resolvePackLogo(quiz)"
+                  :src="resolvePackLogo(quiz) || undefined"
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
+                  class="mt-0.5 size-9 shrink-0 rounded-lg object-contain"
+                />
+                <div class="flex min-w-0 flex-1 flex-col gap-1">
+                  <CardTitle class="break-words text-base leading-snug">
+                    {{ quiz.title }}
+                  </CardTitle>
+                  <div
+                    class="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground"
+                  >
+                    <button
+                      type="button"
+                      class="max-w-full cursor-pointer truncate transition-colors hover:text-foreground hover:underline"
+                      @click="
+                        toggleFilter('category', quiz.category || 'general')
+                      "
+                    >
+                      {{ categoryLabel(quiz.category) }}
+                    </button>
+                    <span aria-hidden="true">·</span>
+                    <button
+                      type="button"
+                      class="cursor-pointer transition-colors hover:text-foreground hover:underline"
+                      @click="
+                        toggleFilter('difficulty', quiz.difficulty || 'medium')
+                      "
+                    >
+                      {{ difficultyLabel(quiz.difficulty) }}
+                    </button>
+                  </div>
+                </div>
               </div>
               <CardDescription
                 v-if="quiz.description"

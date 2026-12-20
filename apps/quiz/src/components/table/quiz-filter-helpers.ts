@@ -88,6 +88,59 @@ export function formatShortDate(iso?: null | string): string {
   }).format(ts);
 }
 
+const SAFE_LOCAL_LOGO_RE = /^\/logos\/[a-z0-9-]+\.svg$/;
+const SAFE_DATA_LOGO_RE = /^data:image\/(svg\+xml|png|webp)[;,]/i;
+const UNSAFE_SVG_RE =
+  /<script\b|<foreignobject\b|\bon[a-z]+\s*=|javascript:|vbscript:/i;
+
+function isSafeLogo(raw: string): boolean {
+  if (SAFE_LOCAL_LOGO_RE.test(raw)) return true;
+  if (!SAFE_DATA_LOGO_RE.test(raw)) return false;
+  if (!/^data:image\/svg\+xml/i.test(raw)) return true;
+  const commaIdx = raw.indexOf(',');
+  if (commaIdx === -1) return false;
+  const meta = raw.slice(0, commaIdx);
+  const body = raw.slice(commaIdx + 1);
+  try {
+    const decoded = /;base64$/i.test(meta)
+      ? atob(body)
+      : decodeURIComponent(body);
+    return !UNSAFE_SVG_RE.test(decoded);
+  } catch {
+    return false;
+  }
+}
+
+const LOGO_FALLBACK_RULES: readonly { logo: string; match: RegExp }[] = [
+  { logo: '/logos/java.svg', match: /\bjava\b/i },
+  { logo: '/logos/python.svg', match: /\b(python|py)\b/i },
+  { logo: '/logos/rust.svg', match: /\brust\b/i },
+  {
+    logo: '/logos/nodejs.svg',
+    match: /\b(node|nodejs|node-js|javascript|typescript)\b/i,
+  },
+  { logo: '/logos/math.svg', match: /\b(toan|math)\b/i },
+  {
+    logo: '/logos/vietnamese.svg',
+    match: /\b(tap-lam-van|tieng-viet|vietnamese)\b/i,
+  },
+];
+
+/** Returns an XSS-safe logo URL from pack metadata or falls back to a bundled topic SVG logo. */
+export function resolvePackLogo(pack: {
+  category?: string;
+  logo?: null | string;
+  tags?: readonly string[];
+}): null | string {
+  const raw = pack.logo?.trim() ?? '';
+  if (raw && isSafeLogo(raw)) return raw;
+  const tokens = [pack.category ?? '', ...(pack.tags ?? [])].join(' ');
+  for (const rule of LOGO_FALLBACK_RULES) {
+    if (rule.match.test(tokens)) return rule.logo;
+  }
+  return null;
+}
+
 /** Reactive media query helper without adding external packages. Defaults to >= 1024px so iPad portrait uses the 2-column card grid instead of a horizontally scrolled table. */
 export function useIsDesktopOrTablet(query = '(min-width: 1024px)') {
   const matches = ref(

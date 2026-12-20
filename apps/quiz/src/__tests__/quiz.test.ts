@@ -12,6 +12,7 @@ import {
   difficultyLabel,
   matchesDiacriticFreeTokens,
   questionCountBucket,
+  resolvePackLogo,
 } from '../components/table/quiz-filter-helpers';
 import { buildDraftQuestions } from '../draft-question';
 import * as hubClient from '../hub-client';
@@ -354,5 +355,43 @@ describe('@operon/quiz micro-app', () => {
     expect(
       matchesDiacriticFreeTokens(['Toán lớp 9: Đường tròn'], 'xac suat'),
     ).toBe(false);
+  });
+
+  it('resolves safe explicit SVG logos and falls back by topic/tag', () => {
+    expect(resolvePackLogo({ logo: '/logos/java.svg' })).toBe(
+      '/logos/java.svg',
+    );
+    const safeDataSvg =
+      'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3C%2Fsvg%3E';
+    expect(resolvePackLogo({ logo: safeDataSvg })).toBe(safeDataSvg);
+    expect(
+      resolvePackLogo({
+        logo: 'https://evil.example/logo.svg',
+      }),
+    ).toBeNull();
+    expect(
+      resolvePackLogo({
+        logo: 'data:image/svg+xml,<svg onload=alert(1)></svg>',
+      }),
+    ).toBeNull();
+    expect(
+      resolvePackLogo({
+        category: 'general',
+        logo: 'https://evil.example/logo.svg',
+        tags: ['rust'],
+      }),
+    ).toBe('/logos/rust.svg');
+    expect(resolvePackLogo({ category: 'python' })).toBe('/logos/python.svg');
+    expect(resolvePackLogo({ category: 'nodejs' })).toBe('/logos/nodejs.svg');
+    expect(resolvePackLogo({ category: 'javascript' })).toBe(
+      '/logos/nodejs.svg',
+    );
+    expect(resolvePackLogo({ category: 'toan-lop-9' })).toBe('/logos/math.svg');
+    expect(resolvePackLogo({ category: 'tap-lam-van-lop-1' })).toBe(
+      '/logos/vietnamese.svg',
+    );
+    expect(
+      resolvePackLogo({ category: 'history', tags: ['world'] }),
+    ).toBeNull();
   });
 });

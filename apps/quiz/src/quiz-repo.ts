@@ -90,6 +90,7 @@ export async function listQuizzes(
           last && last.maxScore > 0
             ? Math.round((last.score * 100) / last.maxScore)
             : null,
+        logo: quiz.logo ?? '',
         mistakesCount: own.filter((q) => q.wrongCount > 0).length,
         questionCount: own.length,
         source: quiz.source,
@@ -130,6 +131,7 @@ export async function createQuiz(
     description: request.description?.trim() ?? '',
     difficulty: normalizeDifficulty(request.difficulty),
     id,
+    logo: request.logo?.trim() ?? '',
     source: request.source?.trim() || 'manual',
     tags:
       request.tags?.map((t) => t.trim().toLowerCase()).filter(Boolean) ?? [],
@@ -355,6 +357,7 @@ export interface HubPackInput {
   difficulty: string;
   id: string;
   language: string;
+  logo?: string;
   questions: unknown;
   tags?: string[];
   title: string;
@@ -367,6 +370,7 @@ export interface HubPackSummary {
   difficulty: string;
   id: string;
   language: string;
+  logo?: string;
   questionCount: number;
   tags: string[];
   title: string;
@@ -434,6 +438,7 @@ export async function installPack(
       description: pack.description.trim(),
       difficulty: normalizeDifficulty(pack.difficulty),
       id: quizId,
+      logo: pack.logo?.trim() ?? '',
       source: `hub:${pack.id}@${pack.version}`,
       tags: pack.tags ?? [],
       title: pack.title.trim(),
