@@ -64,7 +64,7 @@ function manifestFixture(version = '5.8.1') {
     channel: channelFor(version),
     builtAt: '2026-11-10T00:00:00Z',
     notes: 'Test release',
-    source: { consoleCommit: 'a'.repeat(40), operonCommit: 'b'.repeat(40) },
+    source: { consoleCommit: 'a'.repeat(40) },
     build: {
       runUrl: 'https://github.com/operon-system/console/actions/runs/1',
     },

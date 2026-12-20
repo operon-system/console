@@ -41,7 +41,7 @@ beforeEach(async () => {
     channel: 'stable',
     builtAt: '2026-11-10T00:00:00Z',
     notes: 'Release',
-    source: { consoleCommit: 'a'.repeat(40), operonCommit: 'b'.repeat(40) },
+    source: { consoleCommit: 'a'.repeat(40) },
     build: { runUrl: 'https://example.com/build' },
     artifacts: [],
   };
@@ -93,7 +93,7 @@ beforeEach(async () => {
     if (path === 'immutable-releases') return { enabled: true };
     if (path.startsWith('releases/tags/')) return null;
     if (path.startsWith('git/ref/'))
-      return { object: { type: 'commit', sha: manifest.source.operonCommit } };
+      return { object: { type: 'commit', sha: manifest.source.consoleCommit } };
     if (path === 'releases/generate-notes') return { body: 'Release notes' };
     if (path === 'releases') return release;
     if (path === 'releases/42' && options?.method === 'PATCH') {
@@ -192,7 +192,7 @@ describe('release publication transaction', () => {
       if (path.startsWith('releases/tags/')) return null;
       if (path.startsWith('git/ref/'))
         return {
-          object: { type: 'commit', sha: manifest.source.operonCommit },
+          object: { type: 'commit', sha: manifest.source.consoleCommit },
         };
       if (path === 'releases/generate-notes') return { body: 'Release notes' };
       if (path === 'releases') return release;

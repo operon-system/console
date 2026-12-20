@@ -133,7 +133,6 @@ export async function createSimulatedRelease({
     schemaVersion: 1,
     source: {
       consoleCommit: '1'.repeat(40),
-      operonCommit: '2'.repeat(40),
     },
     tag,
     version,

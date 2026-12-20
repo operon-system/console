@@ -54,14 +54,22 @@ export interface ReleaseFeedSnapshot {
 
 export const GITHUB_RELEASES_URL =
   'https://github.com/operon-system/operon/releases';
+export const CONSOLE_RELEASES_URL =
+  'https://github.com/operon-system/console/releases';
 export const RELEASE_FEED_URL = 'https://release.tuquet.com/';
 
-const API_RELEASES_URL =
+// CLI releases live in the operon repository; Console/Desktop releases and the
+// updater state branch live in the console repository.
+const CLI_RELEASES_API_URL =
   'https://api.github.com/repos/operon-system/operon/releases?per_page=8';
-const API_RUNS_URL =
+const DESKTOP_RELEASES_API_URL =
+  'https://api.github.com/repos/operon-system/console/releases?per_page=8';
+const CLI_RUNS_API_URL =
   'https://api.github.com/repos/operon-system/operon/actions/runs?per_page=12';
+const DESKTOP_RUNS_API_URL =
+  'https://api.github.com/repos/operon-system/console/actions/runs?per_page=12';
 const STABLE_MANIFEST_URL =
-  'https://raw.githubusercontent.com/operon-system/operon/release-state/updates/stable/latest.json';
+  'https://raw.githubusercontent.com/operon-system/console/release-state/updates/stable/latest.json';
 
 const CACHE_KEY = 'operon:landing:release-feed:v1';
 const CACHE_TTL_MS = 90_000;
@@ -69,7 +77,7 @@ const BUILDING_CACHE_TTL_MS = 30_000;
 
 export const TRACKED_WORKFLOWS = [
   {
-    key: 'Release: console desktop binaries',
+    key: 'Release: Console (Desktop & Web)',
     labelKey: 'landing.releaseWfDesktop',
   },
   {
@@ -77,11 +85,11 @@ export const TRACKED_WORKFLOWS = [
     labelKey: 'landing.releaseWfCli',
   },
   {
-    key: 'Deploy: console pages',
+    key: 'Deploy: Operon Quiz',
     labelKey: 'landing.releaseWfPages',
   },
   {
-    key: 'CI: rust workspace',
+    key: 'CI: Rust Workspace',
     labelKey: 'landing.releaseWfCoreCi',
   },
 ] as const;
@@ -159,7 +167,7 @@ export function parseReleaseStreams(
   const desktopRelease = stable.find((item) =>
     item.tag_name?.startsWith('console-v'),
   );
-  const cliRelease = stable.find((item) => item.tag_name?.startsWith('core-v'));
+  const cliRelease = stable.find((item) => item.tag_name?.startsWith('cli-v'));
 
   let desktop: null | ReleaseStreamSummary = null;
   if (desktopRelease?.tag_name) {
@@ -170,7 +178,7 @@ export function parseReleaseStreams(
       tag: desktopRelease.tag_name,
       url:
         desktopRelease.html_url ||
-        `${GITHUB_RELEASES_URL}/tag/${desktopRelease.tag_name}`,
+        `${CONSOLE_RELEASES_URL}/tag/${desktopRelease.tag_name}`,
       version,
     };
   } else if (manifest?.version) {
@@ -192,7 +200,7 @@ export function parseReleaseStreams(
         url:
           cliRelease.html_url ||
           `${GITHUB_RELEASES_URL}/tag/${cliRelease.tag_name}`,
-        version: stripTagVersion(cliRelease.tag_name, 'core-v'),
+        version: stripTagVersion(cliRelease.tag_name, 'cli-v'),
       }
     : null;
 
@@ -298,14 +306,28 @@ export function useReleaseFeed() {
     loading.value = true;
 
     try {
-      const [manifestData, releasesData, runsData] = await Promise.all([
+      const [
+        manifestData,
+        cliReleasesData,
+        desktopReleasesData,
+        cliRunsData,
+        desktopRunsData,
+      ] = await Promise.all([
         fetchJson<StableManifestPayload>(
           STABLE_MANIFEST_URL,
           controller.signal,
         ),
-        fetchJson<GitHubReleaseItem[]>(API_RELEASES_URL, controller.signal),
+        fetchJson<GitHubReleaseItem[]>(CLI_RELEASES_API_URL, controller.signal),
+        fetchJson<GitHubReleaseItem[]>(
+          DESKTOP_RELEASES_API_URL,
+          controller.signal,
+        ),
         fetchJson<{ workflow_runs?: GitHubWorkflowRunItem[] }>(
-          API_RUNS_URL,
+          CLI_RUNS_API_URL,
+          controller.signal,
+        ),
+        fetchJson<{ workflow_runs?: GitHubWorkflowRunItem[] }>(
+          DESKTOP_RUNS_API_URL,
           controller.signal,
         ),
       ]);
@@ -314,10 +336,21 @@ export function useReleaseFeed() {
         return;
       }
 
-      const releases = Array.isArray(releasesData) ? releasesData : [];
-      const runs = Array.isArray(runsData?.workflow_runs)
-        ? runsData.workflow_runs
-        : [];
+      const releases = [
+        ...(Array.isArray(cliReleasesData) ? cliReleasesData : []),
+        ...(Array.isArray(desktopReleasesData) ? desktopReleasesData : []),
+      ];
+      const runs = [
+        ...(Array.isArray(cliRunsData?.workflow_runs)
+          ? cliRunsData.workflow_runs
+          : []),
+        ...(Array.isArray(desktopRunsData?.workflow_runs)
+          ? desktopRunsData.workflow_runs
+          : []),
+      ].toSorted(
+        (a, b) =>
+          Date.parse(b.updated_at ?? '') - Date.parse(a.updated_at ?? ''),
+      );
       const { cli, desktop } = parseReleaseStreams(releases, manifestData);
       const { overall, workflows } = summarizeWorkflowRuns(runs);
 

@@ -44,14 +44,17 @@ export async function publish(directory) {
       const annotated = await github(`git/tags/${object.sha}`);
       object = annotated.object;
     }
-    if (object.type !== 'commit' || object.sha !== manifest.source.operonCommit)
+    if (
+      object.type !== 'commit' ||
+      object.sha !== manifest.source.consoleCommit
+    )
       throw new Error('Git tag points to a different source commit');
   } else {
     await github('git/refs', {
       method: 'POST',
       body: {
         ref: `refs/tags/${manifest.tag}`,
-        sha: manifest.source.operonCommit,
+        sha: manifest.source.consoleCommit,
       },
     });
   }
@@ -60,14 +63,14 @@ export async function publish(directory) {
       method: 'POST',
       body: {
         tag_name: manifest.tag,
-        target_commitish: manifest.source.operonCommit,
+        target_commitish: manifest.source.consoleCommit,
       },
     });
     release = await github('releases', {
       method: 'POST',
       body: {
         tag_name: manifest.tag,
-        target_commitish: manifest.source.operonCommit,
+        target_commitish: manifest.source.consoleCommit,
         name: `Operon ${manifest.version}`,
         body: `${notes.body}\n\nBuild: ${manifest.build.runUrl}`,
         draft: true,

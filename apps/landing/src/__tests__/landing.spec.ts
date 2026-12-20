@@ -535,25 +535,25 @@ describe('@operon/landing UI primitives and sections', () => {
         { prerelease: true, tag_name: 'console-v5.9.0-beta.1' },
         {
           html_url:
-            'https://github.com/operon-system/operon/releases/tag/console-v5.8.2',
+            'https://github.com/operon-system/console/releases/tag/console-v5.8.2',
           published_at: '2026-12-17T06:00:00Z',
           tag_name: 'console-v5.8.2',
         },
         {
           published_at: '2026-12-17T05:55:00Z',
-          tag_name: 'core-v1.2.7',
+          tag_name: 'cli-v0.1.0',
         },
       ],
       { version: '5.8.1' },
     );
     expect(streams.desktop?.version).toBe('5.8.2');
-    expect(streams.cli?.version).toBe('1.2.7');
+    expect(streams.cli?.version).toBe('0.1.0');
 
     const building = summarizeWorkflowRuns([
       { name: 'Release: Operon CLI', status: 'in_progress' },
       {
         conclusion: 'success',
-        name: 'Deploy: console pages',
+        name: 'Deploy: Operon Quiz',
         status: 'completed',
       },
     ]);
@@ -567,7 +567,7 @@ describe('@operon/landing UI primitives and sections', () => {
       },
       {
         conclusion: 'success',
-        name: 'Deploy: console pages',
+        name: 'Deploy: Operon Quiz',
         status: 'completed',
       },
     ]);

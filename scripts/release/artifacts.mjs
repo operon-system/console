@@ -49,7 +49,6 @@ export function validateManifest(manifest) {
     throw new Error('Invalid release manifest identity');
   if (
     !/^[a-f0-9]{40}$/.test(manifest.source?.consoleCommit) ||
-    !/^[a-f0-9]{40}$/.test(manifest.source?.operonCommit) ||
     !Number.isFinite(Date.parse(manifest.builtAt))
   )
     throw new Error('Release provenance is missing');
@@ -272,7 +271,6 @@ export async function packageRelease({
     notes: `Operon ${context.version}. See the GitHub release for changes.`,
     source: {
       consoleCommit: context.commit,
-      operonCommit: context.operonCommit ?? context.subsystem?.revision,
     },
     build: {
       runUrl: context.runUrl,

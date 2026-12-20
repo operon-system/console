@@ -27,6 +27,7 @@ import {
 } from '@lucide/vue';
 
 import {
+  CONSOLE_RELEASES_URL,
   formatRelativeTime,
   GITHUB_RELEASES_URL,
   RELEASE_FEED_URL,
@@ -137,7 +138,7 @@ const badgeVariantMap: Record<
 
       <div class="grid grid-cols-2 gap-2 p-3">
         <a
-          :href="snapshot?.desktop?.url || GITHUB_RELEASES_URL"
+          :href="snapshot?.desktop?.url || CONSOLE_RELEASES_URL"
           target="_blank"
           rel="noopener noreferrer"
           data-testid="release-card-desktop"
@@ -184,7 +185,7 @@ const badgeVariantMap: Record<
             />
           </div>
           <span class="font-mono text-xs font-semibold text-foreground">
-            {{ snapshot?.cli?.tag || 'core-v...' }}
+            {{ snapshot?.cli?.tag || 'cli-v...' }}
           </span>
           <span
             v-if="snapshot?.cli?.publishedAt"
@@ -204,7 +205,7 @@ const badgeVariantMap: Record<
           class="flex items-center justify-between text-[11px] font-medium text-muted-foreground"
         >
           <span>{{ $t('landing.releasePipelinesTitle') }}</span>
-          <span class="font-mono">operon-system/operon</span>
+          <span class="font-mono">operon-system</span>
         </div>
 
         <div

@@ -38,15 +38,7 @@ jobs:
           cache-bundler-tools: 'true'
       - name: Verify checkout and prepare release identity
         id: release
-        env:
-          # Cross-repo PAT (contents:write on operon-system/operon): resolves the
-          # operon main commit pinning this console commit and is reused by publish.
-          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
         run: |
-          if [ -z "$GH_TOKEN" ]; then
-            echo "::error::Missing RELEASE_TOKEN secret (fine-grained PAT with Contents: Read and write on operon-system/operon)"
-            exit 1
-          fi
           pnpm tauri:check
           pnpm release:prepare
       - name: Build static web console bundle
@@ -99,9 +91,7 @@ jobs:
           path: dist-release
       - name: Verify and publish draft, then advance channel
         env:
-          # Must be a PAT with contents:write on operon-system/operon: releases,
-          # tags and the release-state branch live in the umbrella repository.
-          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: node scripts/release/publish.mjs
 
   notify:
