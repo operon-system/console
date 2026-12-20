@@ -278,9 +278,23 @@ function toggleReadAloud() {
     .map((o, i) => `${optionLetter(i)}. ${o}`)
     .join('. ');
   const lang = preferences.app.locale === 'vi-VN' ? 'vi-VN' : 'en-US';
-  speaking.value = speakText(`${q.question}. ${optsText}`, lang, () => {
-    speaking.value = false;
-  });
+  speaking.value = speakText(
+    `${q.question}. ${optsText}`,
+    lang,
+    () => {
+      speaking.value = false;
+    },
+    {
+      onError: () => {
+        toast.info($t('quiz.readAloudFailed'));
+      },
+      onMissingVoice: (targetLang) => {
+        if (targetLang.toLowerCase().startsWith('vi')) {
+          toast.info($t('quiz.readAloudNoVoice'));
+        }
+      },
+    },
+  );
 }
 
 async function reportCurrentQuestion() {
@@ -803,15 +817,67 @@ onBeforeUnmount(() => {
               </button>
             </div>
             <Progress :model-value="progressPct" />
-            <div
-              class="flex w-full min-w-0 items-start justify-between gap-2 pt-1.5 sm:pt-2"
+            <CardTitle
+              class="w-full min-w-0 pt-1.5 text-base leading-relaxed break-words [overflow-wrap:anywhere] sm:pt-2 sm:text-xl sm:leading-snug"
             >
-              <CardTitle
-                class="min-w-0 flex-1 text-base leading-relaxed break-words [overflow-wrap:anywhere] sm:text-xl sm:leading-snug"
+              {{ currentQuestion.question }}
+            </CardTitle>
+          </CardHeader>
+
+          <CardContent
+            class="flex flex-col gap-3.5 p-4 pt-0 sm:gap-4 sm:p-6 sm:pt-0"
+          >
+            <CodeBlock
+              v-if="
+                currentQuestion.mediaType === 'code' &&
+                currentQuestion.mediaContent
+              "
+              size="sm"
+            >
+              <CodeBlockContent wrap class="text-xs sm:text-sm">
+                {{ currentQuestion.mediaContent }}
+              </CodeBlockContent>
+            </CodeBlock>
+
+            <img
+              v-else-if="
+                currentQuestion.mediaType === 'image_data' &&
+                currentQuestion.mediaContent
+              "
+              :src="currentQuestion.mediaContent"
+              :alt="$t('quiz.questionAttachmentAlt')"
+              class="mx-auto max-h-48 w-auto rounded-xl border border-border bg-slate-50 object-contain p-2 dark:bg-slate-200/95 sm:max-h-64"
+            />
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <Badge
+                :variant="isMultiSelect ? 'secondary' : 'outline'"
+                class="gap-1.5 text-xs font-medium"
               >
-                {{ currentQuestion.question }}
-              </CardTitle>
-              <div class="flex shrink-0 items-center gap-1">
+                <CheckSquare v-if="isMultiSelect" class="size-3.5" />
+                <CircleDot v-else class="size-3.5" />
+                <span>{{ selectionHint }}</span>
+              </Badge>
+              <div class="ml-auto flex shrink-0 items-center gap-1">
+                <div
+                  v-if="
+                    !isExamMode &&
+                    (liveScore.correct > 0 || liveScore.wrong > 0)
+                  "
+                  class="mr-1 flex items-center gap-1.5 text-xs font-medium tabular-nums"
+                  data-testid="quiz-live-score"
+                >
+                  <span
+                    class="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400"
+                  >
+                    <CheckCircle2 class="size-3.5" />
+                    {{ liveScore.correct }}
+                  </span>
+                  <span class="inline-flex items-center gap-1 text-destructive">
+                    <XCircle class="size-3.5" />
+                    {{ liveScore.wrong }}
+                  </span>
+                </div>
                 <Button
                   v-if="speechAvailable"
                   type="button"
@@ -824,6 +890,7 @@ onBeforeUnmount(() => {
                   :title="
                     speaking ? $t('quiz.stopReading') : $t('quiz.readAloud')
                   "
+                  data-testid="quiz-read-aloud-btn"
                   @click="toggleReadAloud"
                 >
                   <VolumeX v-if="speaking" class="size-4 text-primary" />
@@ -854,65 +921,11 @@ onBeforeUnmount(() => {
                   class="size-8 text-muted-foreground hover:text-foreground"
                   :aria-label="$t('quiz.reportQuestion')"
                   :title="$t('quiz.reportQuestion')"
+                  data-testid="quiz-report-btn"
                   @click="reportCurrentQuestion"
                 >
                   <MessageSquareWarning class="size-4" />
                 </Button>
-              </div>
-            </div>
-          </CardHeader>
-
-          <CardContent
-            class="flex flex-col gap-3.5 p-4 pt-0 sm:gap-4 sm:p-6 sm:pt-0"
-          >
-            <CodeBlock
-              v-if="
-                currentQuestion.mediaType === 'code' &&
-                currentQuestion.mediaContent
-              "
-              size="sm"
-            >
-              <CodeBlockContent wrap class="text-xs sm:text-sm">
-                {{ currentQuestion.mediaContent }}
-              </CodeBlockContent>
-            </CodeBlock>
-
-            <img
-              v-else-if="
-                currentQuestion.mediaType === 'image_data' &&
-                currentQuestion.mediaContent
-              "
-              :src="currentQuestion.mediaContent"
-              :alt="$t('quiz.questionAttachmentAlt')"
-              class="mx-auto max-h-48 w-auto rounded-xl border border-border bg-slate-50 object-contain p-2 dark:bg-slate-200/95 sm:max-h-64"
-            />
-
-            <div class="flex items-center justify-between gap-2">
-              <Badge
-                :variant="isMultiSelect ? 'secondary' : 'outline'"
-                class="gap-1.5 text-xs font-medium"
-              >
-                <CheckSquare v-if="isMultiSelect" class="size-3.5" />
-                <CircleDot v-else class="size-3.5" />
-                <span>{{ selectionHint }}</span>
-              </Badge>
-              <div
-                v-if="
-                  !isExamMode && (liveScore.correct > 0 || liveScore.wrong > 0)
-                "
-                class="flex items-center gap-1.5 text-xs font-medium tabular-nums"
-                data-testid="quiz-live-score"
-              >
-                <span
-                  class="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400"
-                >
-                  <CheckCircle2 class="size-3.5" />
-                  {{ liveScore.correct }}
-                </span>
-                <span class="inline-flex items-center gap-1 text-destructive">
-                  <XCircle class="size-3.5" />
-                  {{ liveScore.wrong }}
-                </span>
               </div>
             </div>
 

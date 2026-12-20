@@ -1,3 +1,16 @@
+// Unicode ranges for Vietnamese diacritics and D-stroke (avoids literal non-ASCII text in source).
+const VIETNAMESE_DIACRITIC_RE =
+  /[\u00C0-\u00C3\u00C8-\u00CA\u00CC\u00CD\u00D2-\u00D5\u00D9\u00DA\u00DD\u00E0-\u00E3\u00E8-\u00EA\u00EC\u00ED\u00F2-\u00F5\u00F9\u00FA\u00FD\u0102\u0103\u0110\u0111\u0128\u0129\u0168\u0169\u01A0\u01A1\u01AF\u01B0\u1EA0-\u1EF9]/;
+
+let pendingSpeakTimer: null | ReturnType<typeof setTimeout> = null;
+
+function clearPendingTimer(): void {
+  if (pendingSpeakTimer !== null) {
+    clearTimeout(pendingSpeakTimer);
+    pendingSpeakTimer = null;
+  }
+}
+
 export function isSpeechSupported(): boolean {
   return (
     globalThis.window !== undefined &&
@@ -6,7 +19,32 @@ export function isSpeechSupported(): boolean {
   );
 }
 
+/** Picks vi-VN when Vietnamese diacritics appear, regardless of current UI language. */
+export function detectSpeechLang(text: string, fallbackLang = 'vi-VN'): string {
+  return VIETNAMESE_DIACRITIC_RE.test(text) ? 'vi-VN' : fallbackLang;
+}
+
+/** Removes markdown backticks and collapses whitespace for clearer TTS output. */
+export function cleanSpeechText(text: string): string {
+  return text.replaceAll('`', '').replaceAll(/\s+/g, ' ').trim();
+}
+
+/** Picks an exact BCP-47 voice match, then language-prefix match (e.g. "vi"). */
+export function pickSpeechVoice(
+  voices: readonly SpeechSynthesisVoice[],
+  lang: string,
+): SpeechSynthesisVoice | undefined {
+  const normalized = lang.toLowerCase();
+  const prefix = normalized.split('-')[0] ?? normalized;
+  return (
+    voices.find((v) => v.lang.toLowerCase() === normalized) ??
+    voices.find((v) => v.lang.toLowerCase().startsWith(`${prefix}-`)) ??
+    voices.find((v) => v.lang.toLowerCase() === prefix)
+  );
+}
+
 export function stopSpeech(): void {
+  clearPendingTimer();
   if (!isSpeechSupported()) return;
   try {
     globalThis.window.speechSynthesis.cancel();
@@ -15,27 +53,89 @@ export function stopSpeech(): void {
   }
 }
 
+export interface SpeakOptions {
+  fallbackLang?: string;
+  onEnd?: () => void;
+  onError?: (reason: string) => void;
+  onMissingVoice?: (lang: string) => void;
+}
+
 export function speakText(
   text: string,
   lang = 'vi-VN',
   onEnd?: () => void,
+  options?: Omit<SpeakOptions, 'onEnd'>,
 ): boolean {
   if (!isSpeechSupported()) return false;
-  const cleaned = text.trim();
+  const cleaned = cleanSpeechText(text);
   if (!cleaned) return false;
+
+  clearPendingTimer();
+
   try {
     const synth = globalThis.window.speechSynthesis;
-    synth.cancel();
-    const utterance = new SpeechSynthesisUtterance(cleaned);
-    utterance.lang = lang;
-    utterance.rate = 0.95;
-    if (onEnd) {
-      utterance.addEventListener('end', onEnd, { once: true });
-      utterance.addEventListener('error', onEnd, { once: true });
+    const resolvedLang = detectSpeechLang(
+      cleaned,
+      options?.fallbackLang ?? lang,
+    );
+    const voices =
+      typeof synth.getVoices === 'function' ? synth.getVoices() : [];
+    const matchedVoice = pickSpeechVoice(voices, resolvedLang);
+
+    // Warn early when the browser already exposed voices but none match the target language.
+    if (voices.length > 0 && !matchedVoice) {
+      options?.onMissingVoice?.(resolvedLang);
     }
-    synth.speak(utterance);
+
+    const utterance = new SpeechSynthesisUtterance(cleaned);
+    utterance.lang = matchedVoice?.lang ?? resolvedLang;
+    if (matchedVoice) {
+      utterance.voice = matchedVoice;
+    }
+    utterance.rate = 0.95;
+
+    utterance.addEventListener(
+      'end',
+      () => {
+        onEnd?.();
+      },
+      { once: true },
+    );
+    utterance.addEventListener(
+      'error',
+      (event) => {
+        const reason = event.error ?? 'unknown';
+        if (reason !== 'canceled' && reason !== 'interrupted') {
+          options?.onError?.(reason);
+        }
+        onEnd?.();
+      },
+      { once: true },
+    );
+
+    const runSpeak = () => {
+      try {
+        synth.resume?.();
+        synth.speak(utterance);
+      } catch {
+        options?.onError?.('exception');
+        onEnd?.();
+      }
+    };
+
+    // Chromium/Edge PWA can silently drop speak() called synchronously right after cancel().
+    if (synth.speaking || synth.pending) {
+      synth.cancel();
+      pendingSpeakTimer = setTimeout(() => {
+        pendingSpeakTimer = null;
+        runSpeak();
+      }, 60);
+    } else {
+      runSpeak();
+    }
     return true;
   } catch {
+    options?.onError?.('exception');
     onEnd?.();
     return false;
   }

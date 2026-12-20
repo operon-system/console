@@ -305,5 +305,7 @@
   "installDone": "Đã hiểu",
   "installAcceptedMsg": "Đã cài Operon Quiz vào thiết bị.",
   "installReopenBtn": "Cài app",
-  "moreActions": "Tùy chọn khác"
+  "moreActions": "Tùy chọn khác",
+  "readAloudFailed": "Không đọc được trên trình duyệt này. Kiểm tra âm lượng hoặc giọng đọc hệ thống.",
+  "readAloudNoVoice": "Thiết bị chưa có giọng đọc tiếng Việt. Hãy cài giọng Việt trong cài đặt máy hoặc mở bằng Edge."
 }

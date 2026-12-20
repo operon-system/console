@@ -305,5 +305,7 @@
   "installDone": "Got it",
   "installAcceptedMsg": "Operon Quiz added to your device.",
   "installReopenBtn": "Install app",
-  "moreActions": "More options"
+  "moreActions": "More options",
+  "readAloudFailed": "Couldn't read aloud on this browser. Check sound or system TTS voices.",
+  "readAloudNoVoice": "No Vietnamese voice found on this device. Install one in system settings or try Microsoft Edge."
 }
