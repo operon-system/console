@@ -1,0 +1,275 @@
+{
+  "$schema": "./quiz-pack.schema.json",
+  "id": "java-jvm-concurrency-vi",
+  "title": "Java JVM, GC & Concurrency (VN–EN)",
+  "description": "Ôn tập phỏng vấn Java nâng cao bằng tiếng Việt kèm thuật ngữ gốc: Heap/Stack/Metaspace, G1GC/ZGC, volatile, synchronized, ThreadPoolExecutor, CompletableFuture và Virtual Threads.",
+  "category": "java",
+  "difficulty": "hard",
+  "language": "vi",
+  "published": true,
+  "tags": ["java", "jvm", "concurrency", "interview"],
+  "questions": [
+    {
+      "question": "Trong kiến trúc bộ nhớ JVM (Java 8+), vùng nào dùng để lưu metadata của các class đã nạp (thay thế `PermGen`)?",
+      "questionType": "single",
+      "options": [
+        "Metaspace (native memory)",
+        "Young Generation",
+        "PC Register",
+        "Thread Stack"
+      ],
+      "correctIndices": [0],
+      "explanation": "Từ Java 8, `PermGen` bị loại bỏ và thay bằng `Metaspace` nằm ở native memory, có thể mở rộng tự động (giới hạn bằng `-XX:MaxMetaspaceSize`).",
+      "points": 1
+    },
+    {
+      "question": "Vùng nào trong JVM là riêng biệt cho từng `Thread` (thread-private)?",
+      "questionType": "multi",
+      "options": [
+        "JVM Stack (stack frames, biến cục bộ)",
+        "Program Counter (PC) Register",
+        "Heap",
+        "Metaspace"
+      ],
+      "correctIndices": [0, 1],
+      "explanation": "Mỗi thread có Stack và PC Register riêng để lưu call frame và biến local. `Heap` và `Metaspace` được chia sẻ chung giữa mọi thread.",
+      "points": 2
+    },
+    {
+      "question": "Phát biểu nào đúng về từ khóa `volatile` trong Java?",
+      "questionType": "single",
+      "options": [
+        "Đảm bảo `visibility` và `happens-before` (chống instruction reordering), nhưng KHÔNG đảm bảo tính `atomicity` cho phép toán như `count++`",
+        "Hoàn toàn thay thế được `synchronized` cho mọi phép cộng/trừ",
+        "Khiến biến được lưu trên ổ cứng thay vì RAM",
+        "Khóa toàn bộ class mỗi khi truy cập biến"
+      ],
+      "correctIndices": [0],
+      "explanation": "`count++` gồm 3 bước (read-modify-write). `volatile` không khóa race condition này — cần `AtomicInteger` (CAS) hoặc `synchronized`/`Lock`.",
+      "points": 2
+    },
+    {
+      "question": "Khi nào bạn nên chọn `AtomicInteger` thay cho `synchronized`?",
+      "questionType": "single",
+      "options": [
+        "Khi chỉ cần thao tác nguyên tử đơn giản trên 1 biến (vd bộ đếm) bằng cơ chế lock-free CAS (Compare-And-Swap)",
+        "Khi cần bảo vệ nhiều bước cập nhật phức tạp trên 3 bảng khác nhau cùng lúc",
+        "Khi cần gọi I/O mạng bên trong critical section",
+        "Khi ứng dụng chạy đơn luồng và không có chia sẻ dữ liệu"
+      ],
+      "correctIndices": [0],
+      "explanation": "`Atomic*` dùng CPU instruction CAS (lock-free), rất nhanh cho counter/flag dưới contention vừa phải. Với invariant phức tạp liên quan nhiều biến hãy dùng `synchronized` hoặc `ReentrantLock`.",
+      "points": 2
+    },
+    {
+      "question": "Khác biệt chính giữa `ReentrantLock` và `synchronized` là gì?",
+      "questionType": "multi",
+      "options": [
+        "`ReentrantLock` hỗ trợ `tryLock(timeout)` và `lockInterruptibly()`",
+        "`ReentrantLock` có thể bật chế độ `fairness` (FIFO)",
+        "`ReentrantLock` tự động nhả lock ngay cả khi quên gọi `unlock()` trong `finally`",
+        "`synchronized` có cú pháp gọn và JVM tự release lock khi thoát block hoặc ném exception"
+      ],
+      "correctIndices": [0, 1, 3],
+      "explanation": "Dùng `ReentrantLock` luôn phải gọi `lock.unlock()` trong khối `finally`! Quên `unlock()` sẽ làm treo deadlock toàn bộ thread chờ.",
+      "points": 2
+    },
+    {
+      "question": "Cơ chế `happens-before` trong Java Memory Model (JMM) giải quyết bài toán gì?",
+      "questionType": "single",
+      "options": [
+        "Đảm bảo mọi thay đổi ghi bộ nhớ của hành động A sẽ được hành động B nhìn thấy đúng thứ tự (visibility & ordering)",
+        "Tăng tốc độ đọc ghi ổ SSD",
+        "Ép JVM chỉ chạy tối đa 1 CPU core",
+        "Tự động giải phóng `FileInputStream`"
+      ],
+      "correctIndices": [0],
+      "explanation": "CPU và compiler được phép cache register & reorder instruction. `happens-before` (qua `synchronized`, `volatile`, `Thread.start/join`) định nghĩa điểm đồng bộ chuẩn.",
+      "points": 2
+    },
+    {
+      "question": "Lỗi phổ biến nhất khi dùng `Executors.newFixedThreadPool(n)` hoặc `newCachedThreadPool()` trong production là gì?",
+      "questionType": "single",
+      "options": [
+        "Dùng unbounded queue (`LinkedBlockingQueue`) hoặc tạo vô hạn thread, dễ gây `OutOfMemoryError` dưới tải cao",
+        "Không hỗ trợ submit `Runnable`",
+        "Chỉ chạy được trên Java 8 mà bị xóa ở Java 21",
+        "Tự đóng pool sau 5 phút dù còn task"
+      ],
+      "correctIndices": [0],
+      "explanation": "Best practice: tạo `ThreadPoolExecutor` trực tiếp với queue có giới hạn (`bounded queue`) và `RejectedExecutionHandler` rõ ràng để bảo vệ memory (backpressure).",
+      "points": 2
+    },
+    {
+      "question": "Trong `CompletableFuture`, khác biệt giữa `thenApply()` và `thenCompose()` là gì?",
+      "questionType": "single",
+      "options": [
+        "`thenApply()` tương tự `map` (biến đổi giá trị); `thenCompose()` tương tự `flatMap` (nối chuỗi một async `CompletableFuture` khác)",
+        "`thenApply()` chạy bất đồng bộ còn `thenCompose()` chạy đồng bộ",
+        "`thenCompose()` chỉ dùng để bắt lỗi exception",
+        "Hai hàm này giống nhau hoàn toàn"
+      ],
+      "correctIndices": [0],
+      "explanation": "Dùng `thenApply(res -> ...)` khi trả giá trị thường `U`. Dùng `thenCompose(res -> fetchAsync(res))` khi hàm trả `CompletableFuture<U>` để tránh bị lồng `CompletableFuture<CompletableFuture<U>>`.",
+      "points": 2
+    },
+    {
+      "question": "4 điều kiện cần (Coffman conditions) để xảy ra `Deadlock` gồm điều kiện nào sau đây?",
+      "questionType": "multi",
+      "options": [
+        "Mutual Exclusion (tài nguyên độc quyền)",
+        "Hold and Wait (giữ lock này trong khi chờ lock khác)",
+        "Circular Wait (chờ vòng tròn giữa các thread)",
+        "Garbage Collection Pause (dừng Stop-The-World)"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "Cộng thêm No Preemption là đủ 4 điều kiện Coffman. Cách phòng tránh thực tế nhất là **lock ordering** (mọi thread luôn lấy lock theo cùng 1 thứ tự cố định).",
+      "points": 2
+    },
+    {
+      "question": "Đặc điểm nổi bật nhất của `Virtual Threads` (Project Loom, chính thức từ Java 21) là gì?",
+      "questionType": "single",
+      "options": [
+        "Cực nhẹ (vài KB), do JVM lập lịch trên ít platform threads, giúp mở rộng hàng trăm nghìn tác vụ I/O blocking đồng thời",
+        "Giúp tính toán CPU-bound nặng (mã hóa, render) nhanh gấp 100 lần platform thread",
+        "Hoàn toàn thay thế GPU",
+        "Tự động bỏ qua mọi lỗi `NullPointerException`"
+      ],
+      "correctIndices": [0],
+      "explanation": "`Virtual Threads` tối ưu cho **I/O-bound** (HTTP call, DB query): khi block, JVM unmount khỏi carrier thread để thread đó phục vụ task khác. Không làm nhanh tác vụ CPU-bound.",
+      "points": 2
+    },
+    {
+      "question": "Hiện tượng `pinning` trong Java 21 Virtual Threads xảy ra khi nào (đã cải thiện ở Java 24)?",
+      "questionType": "single",
+      "options": [
+        "Khi virtual thread bị block I/O bên trong khối `synchronized` hoặc native frame nên không unmount được khỏi carrier thread",
+        "Khi chạy quá 10 virtual thread cùng lúc",
+        "Khi dùng `List.of()` thay vì `ArrayList`",
+        "Khi truyền tham số kiểu `String`"
+      ],
+      "correctIndices": [0],
+      "explanation": "Trên Java 21–23, nếu cần I/O blocking trong critical section nên thay `synchronized` bằng `ReentrantLock` để tránh pinning làm cạn carrier threads.",
+      "points": 2
+    },
+    {
+      "question": "`ConcurrentHashMap` trong Java 8+ đồng bộ ghi (write) như thế nào để đạt hiệu năng cao?",
+      "questionType": "single",
+      "options": [
+        "Dùng CAS cho bin trống và chỉ `synchronized` lên node đầu tiên của bucket bị đụng độ (fine-grained locking)",
+        "Khóa toàn bộ Map bằng một `synchronized` duy nhất như `Hashtable`",
+        "Không có đồng bộ nào, để mặc race condition",
+        "Copy toàn bộ mảng mỗi lần `put()`"
+      ],
+      "correctIndices": [0],
+      "explanation": "Nhờ bỏ segment lock cố định của Java 7 và khóa ở mức bucket node, `ConcurrentHashMap` Java 8+ cho read gần như lock-free và write đồng thời rất cao.",
+      "points": 2
+    },
+    {
+      "question": "`ThreadLocal` có thể gây `memory leak` trong server dùng thread pool (Tomcat/Jetty) vì sao?",
+      "questionType": "single",
+      "options": [
+        "Thread trong pool sống lâu và được tái sử dụng; nếu không gọi `remove()` thì `value` vẫn bị giữ chặt trong `ThreadLocalMap`",
+        "`ThreadLocal` luôn lưu biến ra ổ đĩa",
+        "JVM không thể chạy GC trên ứng dụng web",
+        "Vì `ThreadLocal` kế thừa trực tiếp từ `RuntimeException`"
+      ],
+      "correctIndices": [0],
+      "explanation": "Chỉ `key` (`ThreadLocal`) là `WeakReference`, còn `value` là strong reference. Luôn gọi `threadLocal.remove()` trong `finally` (hoặc dùng `ScopedValue` ở Java mới).",
+      "points": 2
+    },
+    {
+      "question": "Sự khác nhau giữa `G1GC` (mặc định từ Java 9) và `ZGC` là gì?",
+      "questionType": "single",
+      "options": [
+        "`ZGC` hướng tới pause time cực thấp (< 1ms–vài ms) gần như độc lập kích thước Heap; `G1GC` cân bằng tốt giữa throughput và pause time dự đoán được",
+        "`G1GC` không hỗ trợ Heap lớn hơn 1GB",
+        "`ZGC` chỉ chạy trên Windows 32-bit",
+        "`ZGC` tắt hoàn toàn việc dọn bộ nhớ"
+      ],
+      "correctIndices": [0],
+      "explanation": "`G1GC` chia Heap thành các region và thu gom ưu tiên vùng nhiều rác nhất (Garbage-First). `ZGC` (generational từ Java 21+) dùng colored pointers + load barriers cho latency siêu thấp.",
+      "points": 2
+    },
+    {
+      "question": "Khi ứng dụng báo `java.lang.OutOfMemoryError: Java heap space`, bước chẩn đoán đúng đắn nhất là gì?",
+      "questionType": "single",
+      "options": [
+        "Bật `-XX:+HeapDumpOnOutOfMemoryError`, phân tích heap dump bằng Eclipse MAT / VisualVM để tìm dominator tree / GC root giữ object",
+        "Tăng `-Xmx` lên gấp 10 lần và bỏ qua nguyên nhân",
+        "Gọi `System.gc()` sau mỗi request HTTP",
+        "Tắt Garbage Collector"
+      ],
+      "correctIndices": [0],
+      "explanation": "Tăng `-Xmx` chỉ trì hoãn crash nếu đang memory leak. Phân tích Heap Dump giúp thấy rõ class/collection nào đang giữ reference ngăn GC thu hồi.",
+      "points": 2
+    },
+    {
+      "question": "Đoạn code `Singleton` kiểu Double-Checked Locking sau còn thiếu gì để an toàn 100% đa luồng?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "class Singleton {\n  private static Singleton instance;\n  public static Singleton get() {\n    if (instance == null) {\n      synchronized (Singleton.class) {\n        if (instance == null) instance = new Singleton();\n      }\n    }\n    return instance;\n  }\n}",
+      "options": [
+        "Thiếu từ khóa `volatile` trên `instance` để ngăn instruction reordering lộ object chưa khởi tạo xong",
+        "Thiếu `throws IOException`",
+        "Phải đổi `instance` thành `public`",
+        "Không thiếu gì cả"
+      ],
+      "correctIndices": [0],
+      "explanation": "Không có `volatile`, thread khác có thể thấy `instance != null` trước khi constructor chạy xong. Thực tế gọn nhất là dùng `enum Singleton` hoặc Initialization-on-demand holder.",
+      "points": 2
+    },
+    {
+      "question": "Phân biệt `CountDownLatch` và `CyclicBarrier`?",
+      "questionType": "single",
+      "options": [
+        "`CountDownLatch` chỉ dùng 1 lần (đếm về 0 rồi mở); `CyclicBarrier` cho phép nhóm thread chờ nhau tại điểm hẹn và tự reset dùng lại nhiều vòng",
+        "`CyclicBarrier` chỉ dùng cho 2 thread",
+        "`CountDownLatch` tự reset mỗi giây",
+        "Cả hai chỉ dùng trong Swing UI"
+      ],
+      "correctIndices": [0],
+      "explanation": "`CountDownLatch` hợp khi main thread đợi N service khởi động xong. `CyclicBarrier` hợp với tính toán theo từng phase/lượt lặp lại.",
+      "points": 2
+    },
+    {
+      "question": "Điều gì xảy ra khi gọi `thread.run()` trực tiếp thay vì `thread.start()`?",
+      "questionType": "single",
+      "options": [
+        "Code chạy đồng bộ trên chính thread hiện tại (không tạo OS/virtual thread mới)",
+        "JVM ném lỗi `IllegalThreadStateException`",
+        "Tạo 2 thread chạy song song",
+        "Code bị bỏ qua hoàn toàn"
+      ],
+      "correctIndices": [0],
+      "explanation": "`start()` mới yêu cầu JVM tạo thread mới và lên lịch chạy `run()`. Gọi `run()` chỉ là gọi method bình thường trên thread gọi nó.",
+      "points": 1
+    },
+    {
+      "question": "`ForkJoinPool.commonPool()` được dùng mặc định bởi tính năng nào trong Java?",
+      "questionType": "multi",
+      "options": [
+        "`parallelStream()`",
+        "`CompletableFuture.supplyAsync(...)` (khi không truyền `Executor`)",
+        "`HashMap.put()`",
+        "`String.split()`"
+      ],
+      "correctIndices": [0, 1],
+      "explanation": "Vì dùng chung `commonPool` (số thread ≈ CPU cores - 1), tránh thực hiện tác vụ I/O blocking nặng trực tiếp trong `parallelStream()` hoặc `CompletableFuture` không truyền custom `Executor`.",
+      "points": 2
+    },
+    {
+      "question": "Ý nghĩa của `Escape Analysis` trong JIT compiler (C2) của JVM là gì?",
+      "questionType": "single",
+      "options": [
+        "Phát hiện object không thoát khỏi scope của hàm/thread để tối ưu scalar replacement (cấp phát như biến local) và lock elision",
+        "Ngăn người dùng nhấn phím Escape trong ứng dụng CLI",
+        "Mã hóa toàn bộ String chống SQL Injection",
+        "Loại bỏ exception `try/catch` khỏi source code"
+      ],
+      "correctIndices": [0],
+      "explanation": "Nhờ Escape Analysis, JIT có thể bỏ bớt chi phí cấp phát Heap và bỏ khóa thừa (`lock elision`) trên object chỉ sống cục bộ trong 1 thread.",
+      "points": 2
+    }
+  ]
+}

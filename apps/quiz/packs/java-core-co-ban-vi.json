@@ -1,0 +1,272 @@
+{
+  "$schema": "./quiz-pack.schema.json",
+  "id": "java-core-co-ban-vi",
+  "title": "Java Core: Ngôn ngữ, OOP & Collections (VN–EN)",
+  "description": "Ôn tập Java Core bằng tiếng Việt đan xen thuật ngữ tiếng Anh: String Pool, OOP, equals/hashCode, Exceptions, Collections, Generics và Stream API.",
+  "category": "java",
+  "difficulty": "medium",
+  "language": "vi",
+  "published": true,
+  "tags": ["java", "core-java", "oop", "interview"],
+  "questions": [
+    {
+      "question": "Khi dùng toán tử `==` trên hai biến `String`, Java so sánh điều gì?",
+      "questionType": "single",
+      "options": [
+        "Reference identity (có trỏ cùng một object trên Heap hay không)",
+        "Nội dung chuỗi ký tự (text content)",
+        "Giá trị trả về của hashCode()",
+        "Độ dài byte theo chuẩn UTF-8"
+      ],
+      "correctIndices": [0],
+      "explanation": "Với reference type, `==` so sánh địa chỉ tham chiếu (reference). Muốn so sánh nội dung chuỗi hãy dùng `equals()` (hoặc `Objects.equals(a, b)` để tránh `NullPointerException`).",
+      "points": 1
+    },
+    {
+      "question": "Vì sao `String` trong Java được thiết kế `immutable` (bất biến)?",
+      "questionType": "single",
+      "options": [
+        "Để chia sẻ an toàn trong String Pool, cache hashCode() và an toàn giữa nhiều Thread (thread-safe)",
+        "Vì String được lưu trực tiếp bên trong file `.class`",
+        "Vì Java không hỗ trợ mảng `char[]` hay `byte[]` có thể thay đổi",
+        "Vì Garbage Collector bắt buộc mọi object văn bản phải bất biến"
+      ],
+      "correctIndices": [0],
+      "explanation": "Tính `immutable` cho phép String Pool tái sử dụng literal, cache kết quả `hashCode()` dùng làm key trong `HashMap`, và chia sẻ multi-thread mà không cần lock.",
+      "points": 1
+    },
+    {
+      "question": "Đoạn code sau in ra kết quả gì?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "Integer a = 127, b = 127;\nInteger c = 128, d = 128;\nSystem.out.println((a == b) + \" \" + (c == d));",
+      "options": ["true false", "true true", "false false", "false true"],
+      "correctIndices": [0],
+      "explanation": "Autoboxing gọi `Integer.valueOf()`, vốn cache mặc định dải `-128..127`. `127` trỏ cùng instance nên `a == b` là `true`; `128` tạo instance mới nên `c == d` là `false`. Luôn dùng `.equals()` khi so sánh wrapper.",
+      "points": 2
+    },
+    {
+      "question": "Lớp nào sau đây là `checked exception` (bắt buộc try/catch hoặc khai báo `throws`)?",
+      "questionType": "single",
+      "options": [
+        "IOException",
+        "NullPointerException",
+        "IllegalArgumentException",
+        "OutOfMemoryError"
+      ],
+      "correctIndices": [0],
+      "explanation": "`checked exception` kế thừa trực tiếp từ `Exception` (nhưng không phải `RuntimeException`). `NullPointerException` và `IllegalArgumentException` là unchecked; `OutOfMemoryError` là `Error`.",
+      "points": 1
+    },
+    {
+      "question": "Những phát biểu nào đúng về `try-with-resources` trong Java?",
+      "questionType": "multi",
+      "options": [
+        "Resource phải implement `AutoCloseable` (hoặc `Closeable`)",
+        "Các resource được đóng theo thứ tự ngược lại lúc khai báo (reverse order)",
+        "Resource chỉ được đóng khi không có exception xảy ra",
+        "Có thể bỏ qua khối `catch` và `finally`"
+      ],
+      "correctIndices": [0, 1, 3],
+      "explanation": "`try-with-resources` tự gọi `close()` theo thứ tự ngược lại dù có hay không có exception, yêu cầu implement `AutoCloseable`, và không bắt buộc `catch`/`finally`.",
+      "points": 2
+    },
+    {
+      "question": "`HashMap` cho phép lưu `null` key và `null` value như thế nào?",
+      "questionType": "single",
+      "options": [
+        "Tối đa 1 null key và nhiều null value",
+        "Không cho phép null key lẫn null value",
+        "Nhiều null key nhưng không cho phép null value",
+        "Tối đa 1 null key và 1 null value"
+      ],
+      "correctIndices": [0],
+      "explanation": "`HashMap` hỗ trợ 1 `null` key (luôn map vào bucket 0) và không giới hạn `null` value. Ngược lại `ConcurrentHashMap` không cho phép `null` key hay `null` value.",
+      "points": 1
+    },
+    {
+      "question": "Điều gì xảy ra nếu bạn override `equals()` nhưng KHÔNG override `hashCode()` khi đưa object vào `HashMap` / `HashSet`?",
+      "questionType": "single",
+      "options": [
+        "Hai object bằng nhau theo `equals()` có thể rơi vào hai bucket khác nhau nên không tìm thấy (`get` trả về `null`)",
+        "Trình biên dịch báo lỗi compile error ngay lập tức",
+        "`HashMap` tự động dùng `equals()` để duyệt toàn bộ bảng nên vẫn nhanh O(1)",
+        "JVM ném `IllegalStateException` lúc khởi tạo `HashMap`"
+      ],
+      "correctIndices": [0],
+      "explanation": "Contract bắt buộc: nếu `a.equals(b)` là `true` thì `a.hashCode() == b.hashCode()`. Nếu không, `HashMap`/`HashSet` sẽ lookup sai bucket.",
+      "points": 2
+    },
+    {
+      "question": "Khi nào `HashMap` trong Java 8+ chuyển một bucket dạng linked list sang Red-Black Tree (treeify)?",
+      "questionType": "single",
+      "options": [
+        "Khi số phần tử trong bucket đạt >= 8 và dung lượng bảng (capacity) >= 64",
+        "Ngay khi kích thước bảng vượt quá 16 phần tử",
+        "Khi tất cả các key đều là `String`",
+        "Khi load factor đạt 0.5"
+      ],
+      "correctIndices": [0],
+      "explanation": "Ngưỡng `TREEIFY_THRESHOLD = 8` và `MIN_TREEIFY_CAPACITY = 64` giúp worst-case lookup khi bị hash collision giảm từ O(n) xuống O(log n).",
+      "points": 2
+    },
+    {
+      "question": "Khác biệt chính giữa `ArrayList` và `LinkedList` là gì?",
+      "questionType": "single",
+      "options": [
+        "`ArrayList` truy cập ngẫu nhiên O(1) nhờ mảng liên tiếp (backing array); `LinkedList` tốn thêm bộ nhớ con trỏ và thường chậm hơn do cache miss",
+        "`LinkedList` luôn nhanh hơn `ArrayList` trong mọi trường hợp",
+        "`ArrayList` là thread-safe mặc định còn `LinkedList` thì không",
+        "`LinkedList` không cho phép lưu phần tử trùng lặp"
+      ],
+      "correctIndices": [0],
+      "explanation": "Thực tế `ArrayList` được ưu tiên trong đa số trường hợp vì CPU cache locality tốt và `get(i)` O(1). `LinkedList` chỉ hợp khi cần `Deque` hoặc chèn/xóa đầu-cuối liên tục.",
+      "points": 1
+    },
+    {
+      "question": "Tại sao `StringBuilder` thường nhanh hơn `String` concatenation (`+`) trong vòng lặp?",
+      "questionType": "single",
+      "options": [
+        "Vì `StringBuilder` sửa trực tiếp buffer nội bộ (mutable), tránh cấp phát hàng loạt `String` object mới",
+        "Vì `StringBuilder` được đồng bộ hóa (synchronized) đa luồng",
+        "Vì `StringBuilder` chạy trên stack thay vì heap",
+        "Vì `StringBuilder` nén chuỗi bằng GZIP"
+      ],
+      "correctIndices": [0],
+      "explanation": "`StringBuilder` là mutable và không synchronized nên rất nhanh trong 1 thread. Nếu cần đồng bộ giữa nhiều thread cũ thì có `StringBuffer`, nhưng thực tế hiếm dùng.",
+      "points": 1
+    },
+    {
+      "question": "Khác nhau cốt lõi giữa `abstract class` và `interface` (Java 8+)?",
+      "questionType": "multi",
+      "options": [
+        "Một class chỉ `extends` được 1 `abstract class` nhưng `implements` được nhiều `interface`",
+        "`abstract class` có thể giữ mutable instance fields và constructor; `interface` không có constructor",
+        "`interface` không thể có method có phần thân (`default`/`static`)",
+        "`interface` chỉ có hằng số `public static final` cho field"
+      ],
+      "correctIndices": [0, 1, 3],
+      "explanation": "Từ Java 8, `interface` có `default` và `static` method (và `private` từ Java 9), nhưng vẫn không có constructor hay mutable instance state.",
+      "points": 2
+    },
+    {
+      "question": "Trong Java Generics, quy tắc `PECS` (`Producer Extends, Consumer Super`) có nghĩa là gì?",
+      "questionType": "single",
+      "options": [
+        "Dùng `? extends T` khi chỉ đọc (produce T), dùng `? super T` khi chỉ ghi (consume T)",
+        "Dùng `? super T` khi chỉ đọc, dùng `? extends T` khi chỉ ghi",
+        "Chỉ dùng `extends` với class và `super` với interface",
+        "Generics chỉ kiểm tra lúc runtime thay vì compile time"
+      ],
+      "correctIndices": [0],
+      "explanation": "Ví dụ `Collections.copy(List<? super T> dest, List<? extends T> src)`: `src` cung cấp `T` (read-only), `dest` nhận `T` (write-safe).",
+      "points": 2
+    },
+    {
+      "question": "`Type erasure` (xóa kiểu) trong Java Generics gây ra hệ quả nào?",
+      "questionType": "single",
+      "options": [
+        "Tại runtime không thể phân biệt `List<String>` với `List<Integer>` hoặc làm `new T()` trực tiếp",
+        "Code Java không thể biên dịch nếu có wildcard `?`",
+        "Mọi generic collection đều tự chuyển sang mảng nguyên thủy (`int[]`)",
+        "JVM chậm đi gấp đôi vì phải reflection mỗi lần `add()`"
+      ],
+      "correctIndices": [0],
+      "explanation": "Compiler kiểm tra type ở compile-time rồi thay type parameter bằng `Object` (hoặc upper bound) trong bytecode để giữ backward compatibility.",
+      "points": 2
+    },
+    {
+      "question": "Phát biểu nào đúng về `Stream API` trong Java?",
+      "questionType": "multi",
+      "options": [
+        "Các intermediate operation (như `map`, `filter`) chạy theo cơ chế lazy evaluation",
+        "Một `Stream` chỉ được tiêu thụ (consume) 1 lần bởi terminal operation",
+        "`Stream` tự động thay đổi (mutate) `List` gốc",
+        "Có thể chạy song song bằng `parallelStream()`, nhưng cần cẩn thận thread-safety"
+      ],
+      "correctIndices": [0, 1, 3],
+      "explanation": "Stream không làm biến đổi nguồn dữ liệu (non-mutating), chỉ chạy khi gọi terminal operation (`collect`, `toList`, `count`...) và không tái sử dụng lại được.",
+      "points": 2
+    },
+    {
+      "question": "Đoạn code sau gặp vấn đề gì khi duyệt và xóa phần tử trong `ArrayList`?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "List<String> names = new ArrayList<>(List.of(\"An\", \"Binh\", \"Cuong\"));\nfor (String n : names) {\n  if (n.equals(\"Binh\")) {\n    names.remove(n);\n  }\n}",
+      "options": [
+        "Ném `ConcurrentModificationException` (fail-fast iterator)",
+        "Xóa sạch toàn bộ phần tử trong list",
+        "Không biên dịch được",
+        "Chạy bình thường và còn lại `[\"An\", \"Cuong\"]`"
+      ],
+      "correctIndices": [0],
+      "explanation": "For-each dùng `Iterator` dạng fail-fast (`modCount` không khớp `expectedModCount`). Hãy dùng `names.removeIf(n -> n.equals(\"Binh\"))` hoặc `iterator.remove()`.",
+      "points": 2
+    },
+    {
+      "question": "`record` (Java 16+) tự động sinh những gì cho bạn?",
+      "questionType": "single",
+      "options": [
+        "`final` fields, canonical constructor, accessor methods, `equals()`, `hashCode()`, và `toString()`",
+        "Getter/setter dạng `getX()`/`setX()` để thay đổi dữ liệu",
+        "Repository SQL và REST controller",
+        "Một lớp `abstract` có thể kế thừa class khác"
+      ],
+      "correctIndices": [0],
+      "explanation": "`record` là immutable data carrier (`final`), không kế thừa class khác nhưng có thể implement `interface`.",
+      "points": 1
+    },
+    {
+      "question": "Nên dùng `Optional<T>` như thế nào là best practice?",
+      "questionType": "single",
+      "options": [
+        "Chủ yếu làm kiểu trả về (return type) cho method có thể không có giá trị",
+        "Dùng làm field trong mọi Entity và DTO",
+        "Dùng làm tham số (parameter) của hàm thay cho overload",
+        "Luôn gọi `.get()` trực tiếp mà không kiểm tra"
+      ],
+      "correctIndices": [0],
+      "explanation": "`Optional` sinh ra để diễn đạt rõ ràng giá trị trả về có thể vắng mặt. Tránh dùng `.get()` không guard (dùng `orElseThrow`, `map`, `orElseGet`).",
+      "points": 1
+    },
+    {
+      "question": "`BigDecimal` nên được khởi tạo như thế nào để tránh sai số dấu phẩy động (`floating-point`)?",
+      "questionType": "single",
+      "options": [
+        "`new BigDecimal(\"0.1\")` hoặc `BigDecimal.valueOf(0.1)`",
+        "`new BigDecimal(0.1)`",
+        "`new BigDecimal((float) 0.1)`",
+        "Không cần `BigDecimal`, dùng `double` là chính xác tuyệt đối cho tiền tệ"
+      ],
+      "correctIndices": [0],
+      "explanation": "`new BigDecimal(0.1)` mang nguyên sai số nhị phân của `double` (`0.10000000000000000555...`). Hãy truyền `String` hoặc dùng `valueOf()`.",
+      "points": 1
+    },
+    {
+      "question": "Từ khóa `final` trong Java có ý nghĩa khác nhau khi gắn vào variable, method và class?",
+      "questionType": "single",
+      "options": [
+        "Variable: không gán lại reference; Method: không override được; Class: không kế thừa (`extends`) được",
+        "Variable `final` làm cho mọi field bên trong object trở thành immutable",
+        "Class `final` không thể có constructor",
+        "Method `final` không thể overload"
+      ],
+      "correctIndices": [0],
+      "explanation": "Lưu ý bẫy phỏng vấn: `final List<String> list = new ArrayList<>()` không cho gán `list = ...` mới, nhưng vẫn `list.add(...)` được bình thường.",
+      "points": 1
+    },
+    {
+      "question": "Khác biệt giữa `Comparable` và `Comparator` là gì?",
+      "questionType": "single",
+      "options": [
+        "`Comparable` định nghĩa natural ordering ngay trong class (`compareTo`); `Comparator` định nghĩa nhiều tiêu chí sắp xếp bên ngoài (`compare`)",
+        "`Comparator` chỉ sắp xếp được số nguyên",
+        "`Comparable` nằm trong `java.util` còn `Comparator` nằm trong `java.lang`",
+        "Cả hai hoàn toàn giống hệt nhau và thay thế 1-1 trong mọi trường hợp"
+      ],
+      "correctIndices": [0],
+      "explanation": "Dùng `Comparable` cho thứ tự tự nhiên duy nhất (vd `String`, `LocalDate`). Dùng `Comparator.comparing(...)` khi cần sắp xếp linh hoạt theo nhiều trường.",
+      "points": 1
+    }
+  ]
+}
