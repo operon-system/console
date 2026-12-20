@@ -55,6 +55,12 @@
       },
       "description": "Optional lowercase tag slugs for Hub search and filtering."
     },
+    "logo": {
+      "type": "string",
+      "maxLength": 16384,
+      "pattern": "^(/logos/[a-z0-9-]+\\.svg|data:image/(svg\\+xml|png|webp)[;,].+)$",
+      "description": "Optional pack logo as a bundled /logos/*.svg path or safe data:image/svg+xml|png|webp URI."
+    },
     "questions": {
       "type": "array",
       "minItems": 1,

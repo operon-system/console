@@ -80,6 +80,7 @@ function comparablePayload(payload) {
     description: payload.description,
     difficulty: payload.difficulty,
     language: payload.language,
+    logo: payload.logo,
     question_count: payload.question_count,
     questions: payload.questions,
     tags: payload.tags,
@@ -90,7 +91,7 @@ function comparablePayload(payload) {
 const TOOLS = [
   {
     description:
-      'List quiz packs in the hub catalog (without questions). Returns id, title, description, category, difficulty, language, tags, version, question_count, published, updated_at.',
+      'List quiz packs in the hub catalog (without questions). Returns id, title, description, category, difficulty, language, logo, tags, version, question_count, published, updated_at.',
     inputSchema: {
       properties: { published: { type: 'boolean' } },
       type: 'object',
@@ -117,6 +118,7 @@ const TOOLS = [
         difficulty: { enum: ['easy', 'medium', 'hard'], type: 'string' },
         id: { type: 'string' },
         language: { type: 'string' },
+        logo: { type: 'string' },
         published: { type: 'boolean' },
         questions: { items: { type: 'object' }, type: 'array' },
         tags: { items: { type: 'string' }, type: 'array' },
@@ -157,7 +159,7 @@ async function callTool(name, args) {
       a.published === undefined ? '' : `&published=eq.${Boolean(a.published)}`;
     return rest(
       'GET',
-      `quiz_packs?select=id,title,description,category,difficulty,language,tags,version,question_count,published,updated_at&order=updated_at.desc${filter}`,
+      `quiz_packs?select=id,title,description,category,difficulty,language,logo,tags,version,question_count,published,updated_at&order=updated_at.desc${filter}`,
     );
   }
   if (name === 'quiz_pack_get') {

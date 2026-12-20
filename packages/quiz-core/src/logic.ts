@@ -260,6 +260,7 @@ export interface NormalizedQuizPack {
   difficulty: 'easy' | 'hard' | 'medium';
   id: string;
   language: string;
+  logo: string;
   published: boolean | null;
   question_count: number;
   questions: Required<UpsertQuizQuestionInput>[];
@@ -275,6 +276,11 @@ export interface QuizPackValidationOptions {
 export const PACK_SLUG_RE = /^[a-z0-9][a-z0-9-]{1,63}$/;
 export const TAG_SLUG_RE = /^[a-z0-9][a-z0-9-]{0,31}$/;
 export const MAX_PACK_BYTES = 400_000;
+export const MAX_LOGO_CHARS = 16_384;
+const LOCAL_LOGO_RE = /^\/logos\/[a-z0-9-]+\.svg$/;
+const DATA_IMAGE_LOGO_RE = /^data:image\/(svg\+xml|png|webp)[;,]/i;
+const UNSAFE_SVG_RE =
+  /<script\b|<foreignobject\b|javascript:|vbscript:|\bon[a-z]+\s*=/i;
 const MAX_PACK_TAGS = 10;
 const LANGUAGE_RE = /^[a-z]{2}(?:-[A-Za-z0-9]{2,8})?$/;
 const MAX_PACK_QUESTIONS = 500;
@@ -287,6 +293,7 @@ const VALID_PACK_KEYS = new Set([
   'difficulty',
   'id',
   'language',
+  'logo',
   'published',
   'questions',
   'tags',
@@ -524,6 +531,39 @@ function normalizePackTags(raw: unknown): string[] {
   return tags;
 }
 
+function normalizePackLogo(raw: unknown): string {
+  if (raw === undefined || raw === null) return '';
+  if (typeof raw !== 'string') {
+    throw new TypeError('logo must be a string.');
+  }
+  const logo = raw.trim();
+  if (!logo) return '';
+  if (logo.length > MAX_LOGO_CHARS) {
+    throw new Error(`logo exceeds ${MAX_LOGO_CHARS} characters.`);
+  }
+  if (LOCAL_LOGO_RE.test(logo)) return logo;
+  if (!DATA_IMAGE_LOGO_RE.test(logo)) {
+    throw new Error(
+      'logo must be a /logos/<slug>.svg path or a data:image/(svg+xml|png|webp) URI.',
+    );
+  }
+  if (/^data:image\/svg\+xml/i.test(logo)) {
+    const commaIdx = logo.indexOf(',');
+    const meta = commaIdx === -1 ? '' : logo.slice(0, commaIdx);
+    const body = commaIdx === -1 ? '' : logo.slice(commaIdx + 1);
+    let decoded: string;
+    try {
+      decoded = /;base64$/i.test(meta) ? atob(body) : decodeURIComponent(body);
+    } catch {
+      throw new Error('logo SVG data URI could not be decoded.');
+    }
+    if (UNSAFE_SVG_RE.test(decoded)) {
+      throw new Error('logo SVG contains disallowed active content.');
+    }
+  }
+  return logo;
+}
+
 /** Validates and normalizes a complete quiz pack file or MCP payload. */
 export function validateQuizPack(
   raw: unknown,
@@ -576,6 +616,7 @@ export function validateQuizPack(
     throw new TypeError('published must be a boolean.');
   }
   const tags = normalizePackTags(obj.tags);
+  const logo = normalizePackLogo(obj.logo);
 
   const { errors, questions } = validatePackQuestions(obj.questions);
   if (errors.length > 0) {
@@ -609,6 +650,7 @@ export function validateQuizPack(
       typeof obj.language === 'string' && obj.language.trim()
         ? obj.language.trim()
         : 'en',
+    logo,
     published: obj.published === undefined ? null : obj.published,
     question_count: normalizedQuestions.length,
     questions: normalizedQuestions,

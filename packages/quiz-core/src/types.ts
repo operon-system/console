@@ -26,6 +26,7 @@ export interface QuizSummaryRecord {
   difficulty: string;
   id: string;
   lastScorePct?: null | number;
+  logo?: string;
   mistakesCount: number;
   questionCount: number;
   source: string;
@@ -41,6 +42,7 @@ export interface QuizDetailRecord {
   description: string;
   difficulty: string;
   id: string;
+  logo?: string;
   questions: QuizQuestionRecord[];
   source: string;
   tags?: string[];
@@ -66,6 +68,7 @@ export interface CreateQuizRequest {
   description?: string;
   difficulty?: string;
   id?: string;
+  logo?: string;
   questions: UpsertQuizQuestionInput[];
   source?: string;
   tags?: string[];

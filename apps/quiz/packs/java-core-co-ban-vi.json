@@ -8,6 +8,7 @@
   "language": "vi",
   "published": true,
   "tags": ["java", "core-java", "oop", "interview"],
+  "logo": "/logos/java.svg",
   "questions": [
     {
       "question": "Khi dùng toán tử `==` trên hai biến `String`, Java so sánh điều gì?",

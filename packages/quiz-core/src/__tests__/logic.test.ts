@@ -185,4 +185,38 @@ describe('validatePackQuestions', () => {
       }),
     ).toThrow(/at most 10/);
   });
+
+  it('validates safe pack logos and rejects active SVG payloads', () => {
+    const base = {
+      id: 'java-logo',
+      questions: [{ correctIndices: [0], options: ['1', '2'], question: 'Q' }],
+      title: 'T',
+    };
+    expect(validateQuizPack(base).logo).toBe('');
+    expect(validateQuizPack({ ...base, logo: '/logos/java.svg' }).logo).toBe(
+      '/logos/java.svg',
+    );
+    const safeData =
+      'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Ccircle%20r%3D%2210%22%2F%3E%3C%2Fsvg%3E';
+    expect(validateQuizPack({ ...base, logo: safeData }).logo).toBe(safeData);
+
+    expect(() =>
+      validateQuizPack({
+        ...base,
+        logo: 'data:image/svg+xml;utf8,%3Csvg%3E%3Cscript%3Ealert(1)%3C%2Fscript%3E%3C%2Fsvg%3E',
+      }),
+    ).toThrow(/disallowed active content/);
+    expect(() =>
+      validateQuizPack({
+        ...base,
+        logo: 'https://evil.example/logo.svg',
+      }),
+    ).toThrow(/must be a \/logos\//);
+    expect(() =>
+      validateQuizPack({
+        ...base,
+        logo: `data:image/png;base64,${'a'.repeat(17_000)}`,
+      }),
+    ).toThrow(/exceeds/);
+  });
 });

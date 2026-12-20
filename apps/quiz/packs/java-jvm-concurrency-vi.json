@@ -8,6 +8,7 @@
   "language": "vi",
   "published": true,
   "tags": ["java", "jvm", "concurrency", "interview"],
+  "logo": "/logos/java.svg",
   "questions": [
     {
       "question": "Trong kiến trúc bộ nhớ JVM (Java 8+), vùng nào dùng để lưu metadata của các class đã nạp (thay thế `PermGen`)?",
