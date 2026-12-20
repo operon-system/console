@@ -1,4 +1,12 @@
-import type { QuizQuestionRecord, UpsertQuizQuestionInput } from './types';
+import type {
+  QuizComparison,
+  QuizComparisonRow,
+  QuizLesson,
+  QuizQuestionRecord,
+  QuizTermCard,
+  QuizTraceNote,
+  UpsertQuizQuestionInput,
+} from './types';
 
 export function normalizeQuestionType(raw?: string): string {
   const value = (raw ?? '').trim().toLowerCase();
@@ -29,9 +37,20 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
+export type NormalizedQuizQuestion = Pick<
+  UpsertQuizQuestionInput,
+  'analogy' | 'hint' | 'level' | 'optionExplanations' | 'topic' | 'trace'
+> &
+  Required<
+    Omit<
+      UpsertQuizQuestionInput,
+      'analogy' | 'hint' | 'level' | 'optionExplanations' | 'topic' | 'trace'
+    >
+  >;
+
 export function sanitizeQuestion(
   input: UpsertQuizQuestionInput,
-): Required<UpsertQuizQuestionInput> {
+): NormalizedQuizQuestion {
   const questionType = normalizeQuestionType(input.questionType);
   const options = input.options
     .map((s) => s.trim())
@@ -48,7 +67,7 @@ export function sanitizeQuestion(
       indices.add(0);
     }
   }
-  return {
+  const base = {
     correctIndices: [...indices].toSorted((a, b) => a - b),
     durationSeconds: clamp(input.durationSeconds ?? 45, 10, 600),
     explanation: (input.explanation ?? '').trim(),
@@ -59,6 +78,23 @@ export function sanitizeQuestion(
     question: input.question.trim(),
     questionType,
   };
+  const analogy = (input.analogy ?? '').trim();
+  const hint = (input.hint ?? '').trim();
+  const level = (input.level ?? '').trim();
+  const topic = (input.topic ?? '').trim();
+  const extras: Partial<UpsertQuizQuestionInput> = {};
+  if (analogy) extras.analogy = analogy;
+  if (hint) extras.hint = hint;
+  if (level) extras.level = level;
+  if (topic) extras.topic = topic;
+  if (
+    input.optionExplanations &&
+    Object.keys(input.optionExplanations).length > 0
+  ) {
+    extras.optionExplanations = input.optionExplanations;
+  }
+  if (input.trace && input.trace.length > 0) extras.trace = input.trace;
+  return { ...base, ...extras } as NormalizedQuizQuestion;
 }
 
 /** Parses RFC-4180 CSV text (quoted cells, `""` escapes, CRLF) into rows of trimmed cells. */
@@ -262,9 +298,12 @@ export interface NormalizedQuizPack {
   language: string;
   logo: string;
   published: boolean | null;
+  comparisons?: QuizComparison[];
+  lessons?: QuizLesson[];
   question_count: number;
-  questions: Required<UpsertQuizQuestionInput>[];
+  questions: NormalizedQuizQuestion[];
   tags: string[];
+  terms?: QuizTermCard[];
   title: string;
 }
 
@@ -289,27 +328,38 @@ const VALID_DIFFICULTIES = new Set(['easy', 'hard', 'medium']);
 const VALID_PACK_KEYS = new Set([
   '$schema',
   'category',
+  'comparisons',
   'description',
   'difficulty',
   'id',
   'language',
+  'lessons',
   'logo',
   'published',
   'questions',
   'tags',
+  'terms',
   'title',
 ]);
 const VALID_QUESTION_KEYS = new Set([
+  'analogy',
   'correctIndices',
   'durationSeconds',
   'explanation',
+  'hint',
+  'level',
   'mediaContent',
   'mediaType',
+  'optionExplanations',
   'options',
   'points',
   'question',
   'questionType',
+  'topic',
+  'trace',
 ]);
+const TOPIC_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
+const VALID_LEVELS = new Set(['apply', 'recognize', 'understand']);
 const VALID_TYPES = new Set([
   'multi',
   'multiple',
@@ -483,18 +533,124 @@ export function validatePackQuestions(raw: unknown): PackValidationResult {
       return;
     }
 
+    const analogy = typeof q.analogy === 'string' ? q.analogy.trim() : '';
+    if (
+      q.analogy !== undefined &&
+      (typeof q.analogy !== 'string' || analogy.length > 400)
+    ) {
+      errors.push(`question ${n}: analogy must be a string up to 400 chars`);
+      return;
+    }
+    const hint = typeof q.hint === 'string' ? q.hint.trim() : '';
+    if (
+      q.hint !== undefined &&
+      (typeof q.hint !== 'string' || hint.length > 300)
+    ) {
+      errors.push(`question ${n}: hint must be a string up to 300 chars`);
+      return;
+    }
+    let topic: string | undefined;
+    if (q.topic !== undefined) {
+      if (typeof q.topic !== 'string' || !TOPIC_RE.test(q.topic.trim())) {
+        errors.push(`question ${n}: topic must be a lowercase slug`);
+        return;
+      }
+      topic = q.topic.trim();
+    }
+    let level: string | undefined;
+    if (q.level !== undefined) {
+      if (typeof q.level !== 'string' || !VALID_LEVELS.has(q.level.trim())) {
+        errors.push(
+          `question ${n}: level must be recognize, understand or apply`,
+        );
+        return;
+      }
+      level = q.level.trim();
+    }
+    let optionExplanations: Record<string, string> | undefined;
+    if (q.optionExplanations !== undefined) {
+      if (
+        !q.optionExplanations ||
+        typeof q.optionExplanations !== 'object' ||
+        Array.isArray(q.optionExplanations)
+      ) {
+        errors.push(`question ${n}: optionExplanations must be an object`);
+        return;
+      }
+      const out: Record<string, string> = {};
+      for (const [k, v] of Object.entries(
+        q.optionExplanations as Record<string, unknown>,
+      )) {
+        const idx = Number(k);
+        if (!Number.isInteger(idx) || idx < 0 || idx >= options.length) {
+          errors.push(
+            `question ${n}: optionExplanations key '${k}' must be a valid option index`,
+          );
+          return;
+        }
+        if (typeof v !== 'string' || !v.trim() || v.trim().length > 300) {
+          errors.push(
+            `question ${n}: optionExplanations values must be strings up to 300 chars`,
+          );
+          return;
+        }
+        out[String(idx)] = v.trim();
+      }
+      if (Object.keys(out).length > 0) optionExplanations = out;
+    }
+    let trace: QuizTraceNote[] | undefined;
+    if (q.trace !== undefined) {
+      if (
+        !Array.isArray(q.trace) ||
+        q.trace.length === 0 ||
+        q.trace.length > 20
+      ) {
+        errors.push(`question ${n}: trace must be an array of 1-20 items`);
+        return;
+      }
+      const out: QuizTraceNote[] = [];
+      for (const item of q.trace) {
+        if (!item || typeof item !== 'object' || Array.isArray(item)) {
+          errors.push(`question ${n}: trace items must be objects`);
+          return;
+        }
+        const t = item as Record<string, unknown>;
+        if (
+          typeof t.line !== 'number' ||
+          !Number.isInteger(t.line) ||
+          t.line < 1 ||
+          t.line > 500 ||
+          typeof t.note !== 'string' ||
+          !t.note.trim() ||
+          t.note.trim().length > 200
+        ) {
+          errors.push(
+            `question ${n}: trace items need line (>=1) and note (<=200 chars)`,
+          );
+          return;
+        }
+        out.push({ line: t.line, note: t.note.trim() });
+      }
+      trace = out;
+    }
     questions.push(
       sanitizeQuestion({
+        analogy,
         correctIndices: validIndices,
         durationSeconds:
           typeof q.durationSeconds === 'number' ? q.durationSeconds : undefined,
         explanation: typeof q.explanation === 'string' ? q.explanation : '',
+        hint,
+        level,
         mediaContent,
         mediaType: rawMediaType,
+        optionExplanations,
         options,
         points: typeof q.points === 'number' ? q.points : undefined,
         question: questionText,
         questionType,
+        topic,
+        trace,
       }),
     );
   });
@@ -565,6 +721,185 @@ function normalizePackLogo(raw: unknown): string {
 }
 
 /** Validates and normalizes a complete quiz pack file or MCP payload. */
+const TEXT = (
+  raw: unknown,
+  field: string,
+  max: number,
+  required = false,
+): string => {
+  if (raw === undefined && !required) return '';
+  if (typeof raw !== 'string') throw new Error(`${field} must be a string.`);
+  const v = raw.trim();
+  if (required && !v) throw new Error(`${field} is required.`);
+  if (v.length > max) throw new Error(`${field} must be at most ${max} chars.`);
+  return v;
+};
+const SLUG = (raw: unknown, field: string): string => {
+  if (typeof raw !== 'string' || !TOPIC_RE.test(raw.trim())) {
+    throw new Error(`${field} must be a lowercase slug.`);
+  }
+  return raw.trim();
+};
+
+function normalizePackLessons(raw: unknown): QuizLesson[] {
+  if (raw === undefined) return [];
+  if (!Array.isArray(raw) || raw.length > 50) {
+    throw new Error('lessons must be an array of at most 50 items.');
+  }
+  const out: QuizLesson[] = [];
+  const ids = new Set<string>();
+  for (const [i, item] of raw.entries()) {
+    const n = i + 1;
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+      throw new Error(`lesson ${n}: must be an object.`);
+    }
+    const o = item as Record<string, unknown>;
+    for (const key of Object.keys(o)) {
+      if (
+        ![
+          'analogy',
+          'code',
+          'id',
+          'summary',
+          'terms',
+          'title',
+          'topic',
+        ].includes(key)
+      ) {
+        throw new Error(`lesson ${n}: unknown field '${key}'.`);
+      }
+    }
+    const id = SLUG(o.id, `lesson ${n}: id`);
+    if (ids.has(id)) throw new Error(`lesson ${n}: duplicate id '${id}'.`);
+    ids.add(id);
+    let terms: string[] = [];
+    if (o.terms !== undefined) {
+      if (!Array.isArray(o.terms) || o.terms.length > 20) {
+        throw new Error(
+          `lesson ${n}: terms must be an array of at most 20 strings.`,
+        );
+      }
+      terms = o.terms.map((t, ti) =>
+        TEXT(t, `lesson ${n}: terms[${ti}]`, 60, true),
+      );
+    }
+    out.push({
+      analogy: TEXT(o.analogy, `lesson ${n}: analogy`, 600),
+      code: TEXT(o.code, `lesson ${n}: code`, 2000),
+      id,
+      summary: TEXT(o.summary, `lesson ${n}: summary`, 1600, true),
+      terms,
+      title: TEXT(o.title, `lesson ${n}: title`, 120, true),
+      topic: SLUG(o.topic, `lesson ${n}: topic`),
+    });
+  }
+  return out;
+}
+
+function normalizePackTerms(raw: unknown): QuizTermCard[] {
+  if (raw === undefined) return [];
+  if (!Array.isArray(raw) || raw.length > 100) {
+    throw new Error('terms must be an array of at most 100 items.');
+  }
+  const out: QuizTermCard[] = [];
+  for (const [i, item] of raw.entries()) {
+    const n = i + 1;
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+      throw new Error(`term ${n}: must be an object.`);
+    }
+    const o = item as Record<string, unknown>;
+    for (const key of Object.keys(o)) {
+      if (
+        ![
+          'analogy',
+          'confuseWith',
+          'definition',
+          'example',
+          'term',
+          'topic',
+        ].includes(key)
+      ) {
+        throw new Error(`term ${n}: unknown field '${key}'.`);
+      }
+    }
+    const card: QuizTermCard = {
+      definition: TEXT(o.definition, `term ${n}: definition`, 400, true),
+      term: TEXT(o.term, `term ${n}: term`, 80, true),
+    };
+    const analogy = TEXT(o.analogy, `term ${n}: analogy`, 400);
+    if (analogy) card.analogy = analogy;
+    const confuseWith = TEXT(o.confuseWith, `term ${n}: confuseWith`, 300);
+    if (confuseWith) card.confuseWith = confuseWith;
+    const example = TEXT(o.example, `term ${n}: example`, 400);
+    if (example) card.example = example;
+    if (o.topic !== undefined) card.topic = SLUG(o.topic, `term ${n}: topic`);
+    out.push(card);
+  }
+  return out;
+}
+
+function normalizePackComparisons(raw: unknown): QuizComparison[] {
+  if (raw === undefined) return [];
+  if (!Array.isArray(raw) || raw.length > 30) {
+    throw new Error('comparisons must be an array of at most 30 items.');
+  }
+  const out: QuizComparison[] = [];
+  for (const [i, item] of raw.entries()) {
+    const n = i + 1;
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+      throw new Error(`comparison ${n}: must be an object.`);
+    }
+    const o = item as Record<string, unknown>;
+    for (const key of Object.keys(o)) {
+      if (!['analogy', 'columns', 'id', 'rows', 'title'].includes(key)) {
+        throw new Error(`comparison ${n}: unknown field '${key}'.`);
+      }
+    }
+    if (
+      !Array.isArray(o.columns) ||
+      o.columns.length !== 2 ||
+      typeof o.columns[0] !== 'string' ||
+      typeof o.columns[1] !== 'string' ||
+      !o.columns[0].trim() ||
+      !o.columns[1].trim()
+    ) {
+      throw new Error(
+        `comparison ${n}: columns must be exactly 2 non-empty strings.`,
+      );
+    }
+    if (!Array.isArray(o.rows) || o.rows.length === 0 || o.rows.length > 20) {
+      throw new Error(`comparison ${n}: rows must be an array of 1-20 items.`);
+    }
+    const rows: QuizComparisonRow[] = [];
+    for (const [ri, row] of o.rows.entries()) {
+      if (!row || typeof row !== 'object' || Array.isArray(row)) {
+        throw new Error(`comparison ${n}: row ${ri + 1} must be an object.`);
+      }
+      const r = row as Record<string, unknown>;
+      rows.push({
+        a: TEXT(r.a, `comparison ${n}: row ${ri + 1} a`, 300, true),
+        aspect: TEXT(
+          r.aspect,
+          `comparison ${n}: row ${ri + 1} aspect`,
+          120,
+          true,
+        ),
+        b: TEXT(r.b, `comparison ${n}: row ${ri + 1} b`, 300, true),
+      });
+    }
+    const c: QuizComparison = {
+      columns: [o.columns[0].trim(), o.columns[1].trim()],
+      rows,
+      title: TEXT(o.title, `comparison ${n}: title`, 120, true),
+    };
+    const analogy = TEXT(o.analogy, `comparison ${n}: analogy`, 500);
+    if (analogy) c.analogy = analogy;
+    if (o.id !== undefined) c.id = SLUG(o.id, `comparison ${n}: id`);
+    out.push(c);
+  }
+  return out;
+}
+
 export function validateQuizPack(
   raw: unknown,
   options: QuizPackValidationOptions = {},
@@ -634,11 +969,15 @@ export function validateQuizPack(
     );
   }
 
+  const lessons = normalizePackLessons(obj.lessons);
+  const terms = normalizePackTerms(obj.terms);
+  const comparisons = normalizePackComparisons(obj.comparisons);
   return {
     category:
       typeof obj.category === 'string' && obj.category.trim()
         ? obj.category.trim()
         : 'general',
+    ...(comparisons.length > 0 ? { comparisons } : {}),
     description:
       typeof obj.description === 'string' ? obj.description.trim() : '',
     difficulty:
@@ -650,11 +989,13 @@ export function validateQuizPack(
       typeof obj.language === 'string' && obj.language.trim()
         ? obj.language.trim()
         : 'en',
+    ...(lessons.length > 0 ? { lessons } : {}),
     logo,
     published: obj.published === undefined ? null : obj.published,
     question_count: normalizedQuestions.length,
     questions: normalizedQuestions,
     tags,
+    ...(terms.length > 0 ? { terms } : {}),
     title: obj.title.trim(),
   };
 }

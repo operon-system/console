@@ -15,7 +15,10 @@ interface SupabaseCatalogRow {
 }
 
 interface SupabasePackRow extends SupabaseCatalogRow {
+  comparisons?: unknown;
+  lessons?: unknown;
   questions: unknown;
+  terms?: unknown;
 }
 
 const CATALOG_COLUMNS =
@@ -77,7 +80,7 @@ export async function fetchHubCatalog(): Promise<HubPackSummary[]> {
 
 export async function fetchHubPack(id: string): Promise<HubPackInput> {
   const rows = (await hubGet(
-    `quiz_packs?id=eq.${encodeURIComponent(id)}&published=eq.true&select=${CATALOG_COLUMNS},questions`,
+    `quiz_packs?id=eq.${encodeURIComponent(id)}&published=eq.true&select=${CATALOG_COLUMNS},questions,lessons,terms,comparisons`,
   )) as SupabasePackRow[];
   const row = rows?.[0];
   if (!row) throw new Error('Pack not found.');
@@ -96,5 +99,8 @@ export async function fetchHubPack(id: string): Promise<HubPackInput> {
     tags: Array.isArray(row.tags) ? row.tags : [],
     title: row.title,
     version: row.version,
+    comparisons: Array.isArray(row.comparisons) ? row.comparisons : [],
+    lessons: Array.isArray(row.lessons) ? row.lessons : [],
+    terms: Array.isArray(row.terms) ? row.terms : [],
   };
 }

@@ -600,13 +600,16 @@ export async function submitAttempt(
 
 export interface HubPackInput {
   category: string;
+  comparisons?: unknown[];
   description: string;
   difficulty: string;
   id: string;
   language: string;
+  lessons?: unknown[];
   logo?: string;
   questions: unknown;
   tags?: string[];
+  terms?: unknown[];
   title: string;
   version: number;
 }
@@ -692,9 +695,12 @@ export async function installPack(
       updatedAt: timestamp,
     });
     await db.packs.put({
+      comparisons: pack.comparisons ?? [],
       id: pack.id,
       installedAt: timestamp,
+      lessons: pack.lessons ?? [],
       quizId,
+      terms: pack.terms ?? [],
       version: pack.version,
     });
   });

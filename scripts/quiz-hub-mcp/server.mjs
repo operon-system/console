@@ -77,13 +77,16 @@ function normalizePackInput(a, expectedId) {
 function comparablePayload(payload) {
   return {
     category: payload.category,
+    comparisons: payload.comparisons ?? [],
     description: payload.description,
     difficulty: payload.difficulty,
     language: payload.language,
+    lessons: payload.lessons ?? [],
     logo: payload.logo,
     question_count: payload.question_count,
     questions: payload.questions,
     tags: payload.tags,
+    terms: payload.terms ?? [],
     title: payload.title,
   };
 }

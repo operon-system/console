@@ -3,7 +3,7 @@ import type { QuizResponseInput } from '@operon/quiz-core';
 
 import type { PlayQuestionItem } from '../utils/session';
 
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { confirm, EmptyState, Page } from '@operon/common-ui';
@@ -217,6 +217,26 @@ const isCurrentCorrect = computed(() => {
   const item = currentItem.value;
   if (!item) return false;
   return isDisplayedAnswerCorrect(item, currentSelected.value);
+});
+const hintOpen = ref(false);
+const currentHint = computed(() => currentQuestion.value?.hint ?? '');
+const currentAnalogy = computed(() => currentQuestion.value?.analogy ?? '');
+const currentTrace = computed(() => currentQuestion.value?.trace ?? []);
+const wrongOptionNotes = computed(() => {
+  const item = currentItem.value;
+  if (!item) return [];
+  const map = item.question.optionExplanations ?? {};
+  return currentSelected.value
+    .filter((displayIdx) => !isDisplayedOptionCorrect(item, displayIdx))
+    .map((displayIdx) => {
+      const origIdx = item.optionOrder[displayIdx] ?? displayIdx;
+      const note = map[String(origIdx)] ?? map[String(displayIdx)];
+      return note ? { idx: displayIdx, note } : null;
+    })
+    .filter((v): v is { idx: number; note: string } => v !== null);
+});
+watch(currentIndex, () => {
+  hintOpen.value = false;
 });
 const progressPct = computed(() => {
   if (sessionItems.value.length === 0) return 0;
@@ -557,6 +577,11 @@ onMounted(async () => {
       sessionOptions.value.source === 'mistakes'
         ? await store.loadMistakes(quizId.value)
         : detail.questions;
+    const topicFilter =
+      typeof route.query.topic === 'string' ? route.query.topic.trim() : '';
+    if (topicFilter) {
+      rawQuestions = rawQuestions.filter((q) => q.topic === topicFilter);
+    }
     if (
       mode.value !== 'review_mistakes' &&
       sessionOptions.value.source === 'unseen'
@@ -569,7 +594,9 @@ onMounted(async () => {
     if (sessionOptions.value.limitMinutes) {
       countdownMinutes.value = sessionOptions.value.limitMinutes;
     }
-    const restored = loadPlaySession(sessionStorageKey.value, rawQuestions);
+    const restored = topicFilter
+      ? null
+      : loadPlaySession(sessionStorageKey.value, rawQuestions);
     if (restored) {
       sessionItems.value = restored.items;
       totalAvailable.value = restored.totalAvailable;
@@ -947,6 +974,26 @@ onBeforeUnmount(() => {
               </div>
             </div>
 
+            <div v-if="currentHint && !isChecked" class="flex flex-col gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                class="w-fit -ml-1 h-8 px-2 text-muted-foreground"
+                data-testid="quiz-hint-btn"
+                @click="hintOpen = !hintOpen"
+              >
+                {{ hintOpen ? $t('quiz.hideHint') : $t('quiz.showHint') }}
+              </Button>
+              <div
+                v-if="hintOpen"
+                class="rounded-lg border border-dashed border-primary/40 bg-primary/5 px-3 py-2 text-sm text-foreground"
+                data-testid="quiz-hint-box"
+              >
+                {{ currentHint }}
+              </div>
+            </div>
+
             <div
               :class="
                 useTwoColumns
@@ -1056,9 +1103,44 @@ onBeforeUnmount(() => {
                 }}
               </AlertTitle>
               <AlertDescription v-if="currentQuestion.explanation">
-                {{ currentQuestion.explanation }}
+                <div>{{ currentQuestion.explanation }}</div>
+                <ul
+                  v-if="wrongOptionNotes.length > 0"
+                  class="mt-2 list-disc space-y-1 pl-4 text-sm"
+                  data-testid="quiz-wrong-notes"
+                >
+                  <li v-for="item in wrongOptionNotes" :key="item.idx">
+                    <strong>{{ optionLetter(item.idx) }}.</strong>
+                    {{ item.note }}
+                  </li>
+                </ul>
               </AlertDescription>
             </Alert>
+
+            <div
+              v-if="isChecked && currentAnalogy"
+              class="rounded-lg border border-border/70 bg-muted/40 px-3 py-2.5 text-sm leading-relaxed text-foreground"
+              data-testid="quiz-analogy"
+            >
+              <span class="font-semibold">{{ $t('quiz.analogyLabel') }}: </span>
+              <span>{{ currentAnalogy }}</span>
+            </div>
+
+            <div
+              v-if="isChecked && currentTrace.length > 0"
+              class="rounded-lg border border-border/70 bg-muted/40 px-3 py-2.5 text-sm text-foreground"
+              data-testid="quiz-trace"
+            >
+              <div class="mb-1 font-semibold">{{ $t('quiz.traceLabel') }}</div>
+              <ul class="space-y-1">
+                <li v-for="step in currentTrace" :key="step.line">
+                  <Badge variant="outline" class="mr-1.5 font-mono text-[11px]">
+                    {{ $t('quiz.traceLine', { line: step.line }) }}
+                  </Badge>
+                  <span>{{ step.note }}</span>
+                </li>
+              </ul>
+            </div>
 
             <Alert v-if="submitError" variant="destructive" aria-live="polite">
               <XCircle />

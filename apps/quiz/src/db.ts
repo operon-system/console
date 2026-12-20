@@ -33,9 +33,12 @@ export interface QuizMetaRow {
 }
 
 export interface PackRow {
+  comparisons?: unknown[];
   id: string;
   installedAt: string;
+  lessons?: unknown[];
   quizId: string;
+  terms?: unknown[];
   version: number;
 }
 

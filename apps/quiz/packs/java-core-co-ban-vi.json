@@ -2,7 +2,7 @@
   "$schema": "./quiz-pack.schema.json",
   "id": "java-core-co-ban-vi",
   "title": "Java Core: Ngôn ngữ, OOP & Collections",
-  "description": "20 câu hỏi tiếng Việt kèm thuật ngữ tiếng Anh: String Pool, OOP, equals/hashCode, Exceptions, Collections, Generics và Stream API. Phù hợp ôn phỏng vấn Java cơ bản. Có giải thích sau mỗi câu.",
+  "description": "30 câu trắc nghiệm tiếng Việt về Java Core: kiểu dữ liệu, `==`/`equals`, String, OOP, Collections, Generics, Stream, Optional. Kèm 5 bài học có ẩn dụ thực tế, 15 thẻ thuật ngữ, bảng so sánh, gợi ý và giải thích vì sao đáp án sai.",
   "category": "java",
   "difficulty": "medium",
   "language": "vi",
@@ -22,7 +22,11 @@
       "correctIndices": [0],
       "explanation": "Với kiểu tham chiếu, `==` so sánh địa chỉ tham chiếu. Muốn so sánh nội dung chuỗi hãy dùng `equals()` (hoặc `Objects.equals(a, b)` để tránh `NullPointerException`).",
       "points": 1,
-      "durationSeconds": 60
+      "durationSeconds": 60,
+      "topic": "basics",
+      "level": "recognize",
+      "hint": "Nhớ lại: `==` làm việc với địa chỉ ô nhớ của đối tượng.",
+      "analogy": "Hai tờ phiếu giống hệt nội dung nhưng ghi địa chỉ nhà khác nhau thì không phải cùng một nhà."
     },
     {
       "question": "Vì sao `String` trong Java được thiết kế bất biến?",
@@ -36,7 +40,11 @@
       "correctIndices": [0],
       "explanation": "Tính bất biến cho phép String Pool tái sử dụng chuỗi literal, lưu bộ nhớ đệm `hashCode()` để dùng làm khóa trong `HashMap`, và chia sẻ giữa nhiều luồng mà không cần khóa.",
       "points": 1,
-      "durationSeconds": 60
+      "durationSeconds": 60,
+      "topic": "string",
+      "level": "recognize",
+      "hint": "Nếu ai đó sửa được nội dung `String` thì các nơi dùng chung chuỗi đó sẽ bị ảnh hưởng ra sao?",
+      "analogy": "Kho xe buýt dùng chung: xe không được sửa thì nhiều tuyến mới dám dùng chung một xe."
     },
     {
       "question": "Đoạn mã sau in ra kết quả gì?",
@@ -47,7 +55,11 @@
       "correctIndices": [0],
       "explanation": "Cơ chế tự động đóng hộp gọi `Integer.valueOf()`, mặc định lưu bộ nhớ đệm dải `-128..127`. Giá trị `127` trỏ cùng một đối tượng nên `a == b` là `true`; `128` tạo đối tượng mới nên `c == d` là `false`. Luôn dùng `.equals()` khi so sánh các lớp wrapper.",
       "points": 2,
-      "durationSeconds": 90
+      "durationSeconds": 90,
+      "topic": "basics",
+      "level": "understand",
+      "hint": "`Integer.valueOf()` có lưu sẵn các giá trị nhỏ hay không?",
+      "analogy": "Chai nước trong ngăn lạnh đã lấy sẵn: hai người xin cùng nhãn thì nhận cùng chai."
     },
     {
       "question": "Lớp nào sau đây là checked exception (bắt buộc `try/catch` hoặc khai báo `throws`)?",
@@ -61,7 +73,11 @@
       "correctIndices": [0],
       "explanation": "Checked exception là các exception kế thừa từ `Exception` nhưng không phải `RuntimeException`. `NullPointerException` và `IllegalArgumentException` là unchecked; `OutOfMemoryError` là `Error`.",
       "points": 1,
-      "durationSeconds": 60
+      "durationSeconds": 60,
+      "topic": "exceptions",
+      "level": "recognize",
+      "hint": "`RuntimeException` và `Error` không bắt buộc xử lý tại lúc biên dịch.",
+      "analogy": "Biển báo hiệu giao thông bắt buộc nhìn (checked) khác biển ghi chú tại công trường (unchecked)."
     },
     {
       "question": "Những phát biểu nào đúng về `try-with-resources` trong Java?",
@@ -75,7 +91,11 @@
       "correctIndices": [0, 1, 3],
       "explanation": "`try-with-resources` tự gọi `close()` theo thứ tự ngược lại dù có hay không có exception, yêu cầu triển khai `AutoCloseable` và không bắt buộc `catch`/`finally`.",
       "points": 2,
-      "durationSeconds": 60
+      "durationSeconds": 60,
+      "topic": "exceptions",
+      "level": "understand",
+      "hint": "`try-with-resources` gọi `close()` ngay khi rời khối lệnh, kể cả khi có lỗi.",
+      "analogy": "Thuê đồ phải trả: ra khỏi phòng là tự trả, dù có làm đổ nước hay không."
     },
     {
       "question": "`HashMap` cho phép lưu khóa `null` và giá trị `null` như thế nào?",
@@ -89,7 +109,11 @@
       "correctIndices": [0],
       "explanation": "`HashMap` hỗ trợ tối đa 1 khóa `null` (luôn ánh xạ vào bucket 0) và không giới hạn số giá trị `null`. Ngược lại, `ConcurrentHashMap` không cho phép khóa hay giá trị `null`.",
       "points": 1,
-      "durationSeconds": 60
+      "durationSeconds": 60,
+      "topic": "collections",
+      "level": "recognize",
+      "hint": "`ConcurrentHashMap` khắt khe hơn `HashMap` ở điểm nào?",
+      "analogy": "Tủ hồ sơ cho phép một ngăn trống có nhãn đặc biệt, nhưng tủ dùng chung nhiều người thì không."
     },
     {
       "question": "Điều gì xảy ra nếu bạn ghi đè `equals()` nhưng KHÔNG ghi đè `hashCode()` khi đưa đối tượng vào `HashMap` / `HashSet`?",
@@ -103,7 +127,11 @@
       "correctIndices": [0],
       "explanation": "Quy ước bắt buộc: nếu `a.equals(b)` là `true` thì `a.hashCode() == b.hashCode()`. Nếu không, `HashMap`/`HashSet` sẽ tra sai bucket và không tìm thấy phần tử.",
       "points": 2,
-      "durationSeconds": 60
+      "durationSeconds": 60,
+      "topic": "collections",
+      "level": "understand",
+      "hint": "Bảng băm tìm đối tượng bằng cách tra `hashCode()` trước rồi mới so `equals()`.",
+      "analogy": "Tìm hồ sơ theo số ngăn trước; sai số ngăn thì có bằng nội dung cũng không thấy."
     },
     {
       "question": "Khi nào `HashMap` trong Java 8+ chuyển một bucket dạng danh sách liên kết sang cây đỏ-đen?",
@@ -117,7 +145,11 @@
       "correctIndices": [0],
       "explanation": "Ngưỡng `TREEIFY_THRESHOLD = 8` và `MIN_TREEIFY_CAPACITY = 64` giúp trường hợp xấu nhất khi bị đụng độ hash giảm từ O(n) xuống O(log n).",
       "points": 2,
-      "durationSeconds": 60
+      "durationSeconds": 60,
+      "topic": "collections",
+      "level": "apply",
+      "hint": "Điều kiện chuyển cây cần cả số phần tử trong ngăn và kích thước bảng.",
+      "analogy": "Ngăn có 8 hồ sơ xếp chồng thì bắt đầu đổi cách xếp; nhưng bảng còn quá nhỏ thì nới bảng trước đã."
     },
     {
       "question": "Khác biệt chính giữa `ArrayList` và `LinkedList` là gì?",
@@ -131,7 +163,11 @@
       "correctIndices": [0],
       "explanation": "Thực tế `ArrayList` được ưu tiên trong đa số trường hợp vì bộ nhớ đệm CPU hoạt động tốt hơn và `get(i)` O(1). `LinkedList` chỉ hợp khi cần `Deque` hoặc chèn/xóa đầu-cuối liên tục.",
       "points": 1,
-      "durationSeconds": 60
+      "durationSeconds": 60,
+      "topic": "collections",
+      "level": "recognize",
+      "hint": "`ArrayList` nằm trên một mảng liên tiếp trong bộ nhớ.",
+      "analogy": "Dãy ghế đánh số: nhảy thẳng tới ghế số i; đoàn tàu nối toa muốn tới toa i phải đi qua từng toa."
     },
     {
       "question": "Tại sao `StringBuilder` thường nhanh hơn phép nối chuỗi bằng `+` trong vòng lặp?",
@@ -145,7 +181,11 @@
       "correctIndices": [0],
       "explanation": "`StringBuilder` có thể thay đổi và không đồng bộ hóa nên rất nhanh khi chỉ dùng một luồng. Nếu cần đồng bộ giữa nhiều luồng thì dùng `StringBuffer`, nhưng thực tế hiếm khi cần.",
       "points": 1,
-      "durationSeconds": 60
+      "durationSeconds": 60,
+      "topic": "string",
+      "level": "understand",
+      "hint": "`String` là bất biến nên mỗi lần nối `+` sinh ra chuỗi mới.",
+      "analogy": "Thay vì viết lại cả tờ giấy mỗi lần thêm chữ, hãy dùng bảng viết phấn xoá được."
     },
     {
       "question": "Khác nhau cốt lõi giữa `abstract class` và `interface` từ Java 8 trở đi?",
@@ -159,7 +199,11 @@
       "correctIndices": [0, 1, 3],
       "explanation": "Từ Java 8, `interface` có phương thức `default` và `static` (và `private` từ Java 9), nhưng vẫn không có hàm khởi tạo hay trạng thái đối tượng có thể thay đổi.",
       "points": 2,
-      "durationSeconds": 60
+      "durationSeconds": 60,
+      "topic": "oop",
+      "level": "understand",
+      "hint": "Từ Java 8 `interface` đã có `default`/`static`, nhưng vẫn không giữ trạng thái đối tượng.",
+      "analogy": "Công ty mẫu (lớp trừu tượng) có tài sản riêng; hợp đồng ngành nghề chỉ quy định phải làm gì."
     },
     {
       "question": "Trong Java Generics, quy tắc `PECS` (`Producer Extends, Consumer Super`) có nghĩa là gì?",
@@ -173,7 +217,11 @@
       "correctIndices": [0],
       "explanation": "Ví dụ `Collections.copy(List<? super T> dest, List<? extends T> src)`: `src` cung cấp `T` (chỉ đọc), `dest` nhận `T` (ghi an toàn).",
       "points": 2,
-      "durationSeconds": 60
+      "durationSeconds": 60,
+      "topic": "generics",
+      "level": "understand",
+      "hint": "PECS: Producer chỉ đưa ra (extends), Consumer chỉ nhận vào (super).",
+      "analogy": "Hộp chỉ để lấy ra (extends) và hộp chỉ để bỏ vào (super)."
     },
     {
       "question": "`Type erasure` (xóa kiểu) trong Java Generics gây ra hệ quả nào?",
@@ -187,7 +235,11 @@
       "correctIndices": [0],
       "explanation": "Trình biên dịch kiểm tra kiểu lúc biên dịch rồi thay tham số kiểu bằng `Object` hoặc kiểu giới hạn trên trong bytecode để giữ tương thích ngược.",
       "points": 2,
-      "durationSeconds": 60
+      "durationSeconds": 60,
+      "topic": "generics",
+      "level": "apply",
+      "hint": "Tham số kiểu bị xoá sau khi biên dịch; bytecode không còn giữ `String` hay `Integer`.",
+      "analogy": "Nhãn ghi kích thước bị bóc khỏi thùng trước khi giao hàng, người nhận chỉ thấy thùng chung."
     },
     {
       "question": "Phát biểu nào đúng về `Stream API` trong Java?",
@@ -201,7 +253,11 @@
       "correctIndices": [0, 1, 3],
       "explanation": "Stream không làm biến đổi nguồn dữ liệu, chỉ chạy khi gọi thao tác kết thúc (`collect`, `toList`, `count`...) và không thể tái sử dụng.",
       "points": 2,
-      "durationSeconds": 60
+      "durationSeconds": 60,
+      "topic": "stream",
+      "level": "understand",
+      "hint": "Stream không sửa danh sách gốc; thao tác trung gian chưa chạy cho tới khi có thao tác kết thúc.",
+      "analogy": "Dây chuyền nhà máy: lắp các trạm xong mới bấm nút vận hành."
     },
     {
       "question": "Đoạn mã sau gặp vấn đề gì khi duyệt và xóa phần tử trong `ArrayList`?",
@@ -217,7 +273,11 @@
       "correctIndices": [0],
       "explanation": "Vòng lặp for-each dùng `Iterator` kiểu fail-fast (`modCount` không khớp `expectedModCount`). Hãy dùng `names.removeIf(n -> n.equals(\"Binh\"))` hoặc `iterator.remove()`.",
       "points": 2,
-      "durationSeconds": 90
+      "durationSeconds": 90,
+      "topic": "collections",
+      "level": "apply",
+      "hint": "Duyệt bằng for-each đang dựa trên `Iterator`; sửa danh sách trực tiếp làm số phiên bản lệch.",
+      "analogy": "Đang điểm danh theo danh sách cũ mà ai đó lại xé và thêm tên giữa lúc điểm danh."
     },
     {
       "question": "`record` từ Java 16 tự động sinh những gì cho bạn?",
@@ -231,7 +291,11 @@
       "correctIndices": [0],
       "explanation": "`record` là lớp dữ liệu bất biến, không kế thừa lớp khác nhưng có thể triển khai `interface`.",
       "points": 1,
-      "durationSeconds": 60
+      "durationSeconds": 60,
+      "topic": "oop",
+      "level": "recognize",
+      "hint": "`record` sinh sẵn hàm truy cập kiểu `x()`, không phải `getX()`.",
+      "analogy": "Phiếu thông tin in cứng một lần: đọc được, không sửa được."
     },
     {
       "question": "Nên dùng `Optional<T>` như thế nào cho đúng chuẩn?",
@@ -245,7 +309,11 @@
       "correctIndices": [0],
       "explanation": "`Optional` sinh ra để diễn đạt rõ ràng giá trị trả về có thể vắng mặt. Tránh gọi `.get()` mà không kiểm tra (hãy dùng `orElseThrow`, `map`, `orElseGet`).",
       "points": 1,
-      "durationSeconds": 60
+      "durationSeconds": 60,
+      "topic": "generics-stream",
+      "level": "understand",
+      "hint": "`Optional` nhằm nói rõ 'có thể không có giá trị' ở giá trị trả về.",
+      "analogy": "Phong bì có thể trống, thay vì tờ giấy ghi 'không có gì'."
     },
     {
       "question": "`BigDecimal` nên được khởi tạo như thế nào để tránh sai số dấu phẩy động?",
@@ -259,7 +327,11 @@
       "correctIndices": [0],
       "explanation": "`new BigDecimal(0.1)` mang nguyên sai số nhị phân của `double` (`0.10000000000000000555...`). Hãy truyền `String` hoặc dùng `valueOf()`.",
       "points": 1,
-      "durationSeconds": 60
+      "durationSeconds": 60,
+      "topic": "basics",
+      "level": "understand",
+      "hint": "Số thập phân `0.1` trong hệ nhị phân là số vô hạn tuần hoàn.",
+      "analogy": "Cắt bánh chia 10 phần bằng dao nhĩ: luôn dư một chút, cộng nhiều lần sẽ lệch."
     },
     {
       "question": "Từ khóa `final` trong Java có ý nghĩa khác nhau khi gắn vào biến, phương thức và lớp?",
@@ -273,7 +345,11 @@
       "correctIndices": [0],
       "explanation": "Lưu ý bẫy phỏng vấn: `final List<String> list = new ArrayList<>()` không cho gán `list = ...` mới, nhưng vẫn gọi `list.add(...)` bình thường.",
       "points": 1,
-      "durationSeconds": 60
+      "durationSeconds": 60,
+      "topic": "oop",
+      "level": "understand",
+      "hint": "`final` với tham chiếu chỉ cấm trỏ sang đối tượng khác, không đóng băng nội dung đối tượng.",
+      "analogy": "Chìa khóa `final` gắn chặt vào một nhà, nhưng đồ đạc bên trong nhà vẫn thay đổi được."
     },
     {
       "question": "Khác biệt giữa `Comparable` và `Comparator` là gì?",
@@ -287,7 +363,552 @@
       "correctIndices": [0],
       "explanation": "Dùng `Comparable` cho thứ tự tự nhiên duy nhất (ví dụ `String`, `LocalDate`). Dùng `Comparator.comparing(...)` khi cần sắp xếp linh hoạt theo nhiều trường.",
       "points": 1,
-      "durationSeconds": 60
+      "durationSeconds": 60,
+      "topic": "oop",
+      "level": "recognize",
+      "hint": "`Comparable` ghi thứ tự ngay trong lớp; `Comparator` là bộ quy tắc sắp xếp bên ngoài.",
+      "analogy": "Sản phẩm in sẵn hạn dùng (tự nhiên) khác thuê nhân viên xếp theo tiêu chí bạn chọn."
+    },
+    {
+      "question": "Khác nhau cơ bản giữa kiểu nguyên thủy (`int`, `long`) và lớp wrapper (`Integer`, `Long`) là gì?",
+      "options": [
+        "Kiểu nguyên thủy lưu thẳng giá trị và không thể `null`; wrapper là đối tượng, có thể `null` và dùng được với generics",
+        "Wrapper nhanh hơn nguyên thủy trong mọi trường hợp",
+        "Kiểu nguyên thủy có phương thức như `equals()`",
+        "Không có khác biệt, chỉ là hai cách viết"
+      ],
+      "correctIndices": [0],
+      "topic": "basics",
+      "level": "recognize",
+      "points": 1,
+      "durationSeconds": 45,
+      "hint": "Nhớ lại: `List<int>` có hợp lệ không?",
+      "analogy": "Tờ giấy ghi số trực tiếp (nguyên thủy) khác chiếc hộp có thể rỗng (wrapper).",
+      "optionExplanations": {
+        "1": "Wrapper còn tốn thêm bộ nhớ và thời gian boxing/unboxing.",
+        "2": "Chỉ wrapper mới có phương thức; nguyên thủy không có.",
+        "3": "Có khác biệt rõ về bộ nhớ, `null` và generics."
+      },
+      "explanation": "Nguyên thủy nằm trên stack/trong đối tượng, nhẹ và không `null`. Wrapper là đối tượng nên dùng được trong generics/collection, nhưng tốn bộ nhớ hơn và cần cẩn thận khi `null` (unboxing gây `NullPointerException`)."
+    },
+    {
+      "question": "Đoạn mã sau in ra gì?",
+      "options": [
+        "\"null!\"",
+        "\"!\"",
+        "Ném `NullPointerException`",
+        "Không biên dịch được"
+      ],
+      "correctIndices": [0],
+      "topic": "basics",
+      "level": "apply",
+      "points": 1,
+      "durationSeconds": 60,
+      "mediaType": "code",
+      "mediaContent": "String s = null;\nSystem.out.println(s + \"!\");",
+      "hint": "Toán tử `+` với một `String` chuyển giá trị còn lại thành chuỗi như thế nào?",
+      "analogy": "Trong câu nói có chữ, một ô trống được đọc thành chữ 'không có' thay vì bị tắt tiếng.",
+      "optionExplanations": {
+        "1": "Mất chữ `null` — thực ra phép cộng chuỗi chuyển `null` thành chuỗi `\"null\"`.",
+        "2": "Chỉ gọi phương thức trên `null` mới ném lỗi; phép cộng chuỗi thì không.",
+        "3": "Mã hợp lệ, biên dịch bình thường."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Biến `s` là tham chiếu null, chưa trỏ tới chuỗi nào."
+        },
+        {
+          "line": 2,
+          "note": "`null + \"!\"` dùng `String.valueOf(null)` → `\"null\"` rồi nối `\"!\"`."
+        }
+      ],
+      "explanation": "Khi một toán hạng của `+` là `String`, Java chuyển toán hạng kia bằng `String.valueOf(...)`; với `null` kết quả là chuỗi `\"null\"`."
+    },
+    {
+      "question": "`String s1 = \"java\"; String s2 = s1.toUpperCase();` Giá trị của `s1` sau khi chạy là gì?",
+      "options": ["Vẫn là \"java\"", "\"JAVA\"", "`null`", "Không xác định"],
+      "correctIndices": [0],
+      "topic": "string",
+      "level": "understand",
+      "points": 1,
+      "durationSeconds": 45,
+      "hint": "`toUpperCase()` trả về chuỗi mới hay sửa chuỗi hiện tại?",
+      "analogy": "In lại một trang sách mới to hơn không làm thay đổi nội dung cuốn sách đang cầm.",
+      "optionExplanations": {
+        "1": "`\"JAVA\"` là giá trị của `s2`, chuỗi `s1` không bị sửa.",
+        "2": "`toUpperCase()` không trả `null` cho chuỗi không rỗng.",
+        "3": "Kết quả xác định: `String` bất biến."
+      },
+      "explanation": "`String` bất biến nên `toUpperCase()` tạo chuỗi mới gán cho `s2`; `s1` giữ nguyên `\"java\"`."
+    },
+    {
+      "question": "`\"abcdef\".substring(1, 4)` trả về chuỗi nào?",
+      "options": ["\"bcd\"", "\"bcde\"", "\"abcd\"", "\"cde\""],
+      "correctIndices": [0],
+      "topic": "string",
+      "level": "apply",
+      "points": 1,
+      "durationSeconds": 45,
+      "hint": "Chỉ số bắt đầu tính từ 0; chỉ số kết thúc không được lấy.",
+      "analogy": "Lấy đoạn từ mốc 1 tới sát mốc 4: lấy các ký tự ở vị trí 1, 2, 3.",
+      "optionExplanations": {
+        "1": "Chỉ số kết thúc 4 là điểm dừng không bao gồm, nên không lấy ký tự ở vị trí 4.",
+        "2": "Phải bắt đầu từ vị trí 1 chứ không phải 0.",
+        "3": "Bắt đầu sai vị trí và thiếu ký tự vị trí 1."
+      },
+      "explanation": "`substring(begin, end)` lấy các ký tự từ `begin` tới `end - 1`, nên vị trí 1, 2, 3 là `\"bcd\"`."
+    },
+    {
+      "question": "Đa hình lúc chạy: với `Animal a = new Dog(); a.speak();` (Dog ghi đè `speak()`), phương thức nào được gọi?",
+      "options": [
+        "`Dog.speak()` vì đối tượng thực tế là `Dog`",
+        "`Animal.speak()` vì kiểu khai báo là `Animal`",
+        "Không gọi được, phải ép kiểu về `Dog`",
+        "Cả hai phương thức cùng chạy"
+      ],
+      "correctIndices": [0],
+      "topic": "oop",
+      "level": "recognize",
+      "points": 1,
+      "durationSeconds": 45,
+      "hint": "Đa hình quyết định theo kiểu thực tế của đối tượng hay kiểu biến?",
+      "analogy": "Bạn gọi 'lấy tiếng kêu' từ con vật đang thật sự đứng đó (chó), không phải theo nhãn chuồng ghi 'động vật'.",
+      "optionExplanations": {
+        "1": "Kiểu biến chỉ giới hạn thứ có thể gọi; phương thức thực thi theo đối tượng thật.",
+        "2": "Gọi trực tiếp `a.speak()` hợp lệ vì `Animal` có khai báo `speak()`.",
+        "3": "Chỉ phương thức ghi đè của lớp con thực thi (dynamic dispatch)."
+      },
+      "explanation": "Java dùng dynamic dispatch: phương thức được chọn theo lớp thực tế của đối tượng lúc chạy, nên gọi `Dog.speak()`."
+    },
+    {
+      "question": "Phát biểu nào đúng về `super` trong lớp con?",
+      "options": [
+        "Dùng để gọi hàm khởi tạo hoặc phương thức của lớp cha",
+        "Dùng để tạo đối tượng mới của lớp cha",
+        "Dùng để khai báo lớp cha cho lớp hiện tại",
+        "Dùng để gọi phương thức private của lớp cha"
+      ],
+      "correctIndices": [0],
+      "topic": "oop",
+      "level": "recognize",
+      "points": 1,
+      "durationSeconds": 45,
+      "hint": "`super(...)` và `super.method(...)` khác `this(...)` ở chỗ nào?",
+      "analogy": "Gọi đường dây nóng của công ty mẹ để xin quy trình chuẩn, không phải mở công ty mẹ mới.",
+      "optionExplanations": {
+        "1": "Tạo đối tượng dùng `new`, không phải `super`.",
+        "2": "Khai báo lớp cha dùng `extends`, không phải `super`.",
+        "3": "Private chỉ truy cập được bên trong chính lớp cha."
+      },
+      "explanation": "`super(...)` gọi hàm khởi tạo lớp cha; `super.method(...)` gọi phương thức lớp cha khi lớp con ghi đè."
+    },
+    {
+      "question": "`HashSet` xử lý phần tử trùng lặp như thế nào?",
+      "options": [
+        "Không cho trùng lặp; dựa vào `hashCode()` và `equals()` để nhận biết",
+        "Cho phép trùng thoải mái vì là tập hợp",
+        "Chỉ so sánh bằng `==` nên hiếm khi phát hiện trùng",
+        "Tự động bỏ phần tử cũ hay mới tùy phiên bản Java"
+      ],
+      "correctIndices": [0],
+      "topic": "collections",
+      "level": "recognize",
+      "points": 1,
+      "durationSeconds": 45,
+      "hint": "`HashSet` thực chất bọc một `HashMap` phía sau.",
+      "analogy": "Danh sách khách mời: trùng tên và cùng thông tin liên hệ thì chỉ mời một lần.",
+      "optionExplanations": {
+        "1": "`Set` không cho phần tử trùng theo `equals()`.",
+        "2": "Không dùng `==`; phải ghi đè cả `equals()` và `hashCode()` đúng chuẩn.",
+        "3": "Không ghi đè phần tử cũ, mà từ chối thêm phần tử mới trùng."
+      },
+      "explanation": "`HashSet` thêm phần tử vào `HashMap` dưới dạng khóa; nếu `hashCode()` trùng và `equals()` đúng thì phần tử mới không được thêm."
+    },
+    {
+      "question": "Muốn xóa an toàn mọi số chẵn khỏi `List<Integer> nums` đang duyệt, cách nào nên dùng?",
+      "options": [
+        "`nums.removeIf(n -> n % 2 == 0)`",
+        "Gọi `nums.remove(n)` ngay trong vòng for-each",
+        "Chỉ dùng `nums.clear()` sau vòng lặp",
+        "Không thể xóa, phải tạo danh sách mới bằng tay luôn"
+      ],
+      "correctIndices": [0],
+      "topic": "collections",
+      "level": "apply",
+      "points": 1,
+      "durationSeconds": 45,
+      "hint": "Ai đó đã thiết kế sẵn cách xóa theo điều kiện cho `Collection`.",
+      "analogy": "Ra lệnh cho nhân viên dọn theo tiêu chí 'bỏ hết đồ hỏng' thay vì tự tay rút từng món giữa lúc đang đếm.",
+      "optionExplanations": {
+        "1": "Xóa trong for-each gây `ConcurrentModificationException`.",
+        "2": "`clear()` xóa cả danh sách, không chọn lọc.",
+        "3": "Có sẵn `removeIf()` hoặc `iterator.remove()` khỏi phải làm thủ công."
+      },
+      "explanation": "`Collection.removeIf(Predicate)` duyệt bằng `Iterator` và xóa an toàn, tránh `ConcurrentModificationException`."
+    },
+    {
+      "question": "`List.of(3, 1, 2).stream().sorted().toList()` trả về gì?",
+      "options": [
+        "[1, 2, 3]",
+        "[3, 1, 2]",
+        "[3, 2, 1]",
+        "Ném ngoại lệ vì `List.of` không sắp xếp được"
+      ],
+      "correctIndices": [0],
+      "topic": "generics-stream",
+      "level": "apply",
+      "points": 1,
+      "durationSeconds": 60,
+      "mediaType": "code",
+      "mediaContent": "List<Integer> result = List.of(3, 1, 2)\n    .stream()\n    .sorted()\n    .toList();\nSystem.out.println(result);",
+      "hint": "`sorted()` trả stream mới đã sắp xếp theo thứ tự tự nhiên; bước cuối gom lại thành danh sách.",
+      "analogy": "Băng chuyền có trạm xếp theo thứ tự và cuối dây là thùng đựng kết quả.",
+      "optionExplanations": {
+        "1": "Đây là thứ tự ban đầu, chưa qua trạm `sorted()`.",
+        "2": "`sorted()` xếp tăng dần, không xếp giảm.",
+        "3": "`sorted()` trên stream không sửa `List.of`; nó tạo stream mới nên hợp lệ."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "`List.of(3, 1, 2)` tạo danh sách bất biến theo thứ tự 3, 1, 2."
+        },
+        {
+          "line": 3,
+          "note": "`sorted()` xếp tăng dần theo natural ordering."
+        },
+        {
+          "line": 4,
+          "note": "`toList()` thu kết quả thành [1, 2, 3]."
+        }
+      ],
+      "explanation": "`sorted()` là thao tác trung gian tạo stream mới đã xếp tăng dần [1, 2, 3]; `toList()` thu về danh sách."
+    },
+    {
+      "question": "Vì sao phải viết `List<Integer>` mà không viết được `List<int>`?",
+      "options": [
+        "Java Generics chỉ làm việc với kiểu tham chiếu, không nhận kiểu nguyên thủy",
+        "`List<int>` hợp lệ nhưng chậm hơn `List<Integer>`",
+        "`List<int>` chỉ dùng cho mảng",
+        "Vì `int` là lớp con của `Integer`"
+      ],
+      "correctIndices": [0],
+      "topic": "generics-stream",
+      "level": "understand",
+      "points": 1,
+      "durationSeconds": 45,
+      "hint": "Generics cần một lớp đối tượng thật để thay cho tham số kiểu.",
+      "analogy": "Ngăn kệ chỉ nhận hộp có nhãn (đối tượng), không nhận con số viết trực tiếp trên tờ giấy rời.",
+      "optionExplanations": {
+        "1": "`List<int>` không hợp lệ nên không thể chạy.",
+        "2": "Mảng `new int[5]` thì được, nhưng `List<int>` thì không.",
+        "3": "Kiểu nguyên thủy không phải lớp, không có quan hệ kế thừa với wrapper."
+      },
+      "explanation": "Tham số kiểu của Generics phải là kiểu tham chiếu; `int` sẽ được đóng hộp thành `Integer` khi đưa vào collection."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "nen-tang-kieu-du-lieu",
+      "title": "Nền tảng: kiểu dữ liệu, `==`, boxing và mốc khởi đầu",
+      "topic": "basics",
+      "summary": "Java có 8 kiểu nguyên thủy (`int`, `long`, `double`...) lưu thẳng giá trị, và các lớp wrapper (`Integer`, `Double`...) bao giá trị thành đối tượng. Wrapper cần thiết cho generics/collection và có thể `null`. `==` luôn so sánh địa chỉ tham chiếu với đối tượng; muốn so sánh nội dung dùng `equals()`. Cơ chế đóng hộp tự động (boxing) dùng bộ nhớ đệm `Integer.valueOf` cho dải -128..127 nên đôi khi `==` tình cờ đúng — đừng dựa vào nó.",
+      "analogy": "Kiểu nguyên thủy là con số viết thẳng lên tờ giấy; wrapper là chiếc hộp đựng con số, có thể rỗng (`null`). Hai chiếc hộp ghi cùng số vẫn là hai chiếc hộp khác nhau — muốn biết nội dung giống nhau thì mở hộp ra so (`equals`).",
+      "code": "Integer a = 127, b = 127;\nInteger c = 128, d = 128;\nSystem.out.println(a == b); // true (cùng object trong cache)\nSystem.out.println(c == d); // false (hai object khác nhau)\nSystem.out.println(c.equals(d)); // true",
+      "terms": ["Kiểu nguyên thủy", "Wrapper", "Boxing", "String Pool"]
+    },
+    {
+      "id": "chuoi-bat-bien",
+      "title": "`String` bất biến và `StringBuilder`",
+      "topic": "string",
+      "summary": "`String` không bao giờ thay đổi sau khi tạo. Nhờ vậy Java dùng chung chuỗi hằng trong String Pool, lưu bộ nhớ đệm `hashCode()` và chia sẻ giữa các luồng an toàn. Mỗi lần nối `+` ngoài vòng lặp hay `toUpperCase()` đều tạo chuỗi mới. Khi nối nhiều lần trong vòng lặp, dùng `StringBuilder` (có thể thay đổi, không đồng bộ hóa). `StringBuffer` mới đồng bộ hóa, ít khi cần.",
+      "analogy": "`String` như dòng chữ khắc trên bia đá: muốn khác thì phải làm tấm bia mới. `StringBuilder` như bảng phấn: viết thêm, xoá, sửa trên cùng tấm bảng. String Pool là kho xe buýt dùng chung: vì không ai sửa xe nên chia sẻ an toàn.",
+      "code": "String s1 = \"java\";\nString s2 = s1.toUpperCase(); // s1 không đổi, s2 = \"JAVA\"\n\nStringBuilder sb = new StringBuilder();\nfor (int i = 0; i < 1000; i++) sb.append(i);\nString result = sb.toString();",
+      "terms": [
+        "String Pool",
+        "Bất biến",
+        "StringBuilder",
+        "Bộ nhớ đệm hashCode"
+      ]
+    },
+    {
+      "id": "oop-de-hieu",
+      "title": "OOP: lớp, giao diện, đa hình và `record`",
+      "topic": "oop",
+      "summary": "`abstract class` là khuôn mẫu có thể giữ trạng thái và hàm khởi tạo; một lớp chỉ kế thừa được một lớp nhưng triển khai được nhiều `interface`. Từ Java 8, `interface` có phương thức `default`/`static` nhưng vẫn không giữ trạng thái đối tượng. Đa hình lúc chạy (dynamic dispatch) chọn phương thức theo đối tượng thực tế. `record` là lớp dữ liệu bất biến sinh sẵn hàm khởi tạo, hàm truy cập, `equals()`, `hashCode()`, `toString()`.",
+      "analogy": "`abstract class` là công ty mẫu có tài sản và quy trình riêng; `interface` là hợp đồng ngành nghề ai cũng ký được. Đa hình: bạn nói 'lấy tiếng kêu' từ con vật đang đứng đó — con chó kêu gâu, con mèo kêu meo. `record` là phiếu thông tin in cứng một lần, chỉ đọc.",
+      "code": "abstract class Animal { abstract String speak(); }\nclass Dog extends Animal { String speak() { return \"gâu\"; } }\n\nAnimal a = new Dog();\nSystem.out.println(a.speak()); // gâu — chọn theo object thực tế\n\nrecord Point(int x, int y) {} // sinh x(), y(), equals(), hashCode(), toString()",
+      "terms": [
+        "abstract class",
+        "interface",
+        "Đa hình",
+        "Dynamic dispatch",
+        "record",
+        "final"
+      ]
+    },
+    {
+      "id": "collections-hashmap",
+      "title": "Collections: danh sách và bảng băm",
+      "topic": "collections",
+      "summary": "`ArrayList` lưu liên tiếp nhờ mảng bên dưới nên truy cập `get(i)` O(1), rất tốt khi cần duyệt nhiều. `LinkedList` chỉ nhỉnh hơn khi chèn/xoá đầu-cuối liên tục hoặc dùng như `Deque`. `HashMap` tra cứu O(1) trung bình bằng `hashCode()` để chọn bucket rồi `equals()` để so khóa. Ghi đè `equals()` thì phải ghi đè `hashCode()`: nếu không, hai đối tượng bằng nhau rơi vào bucket khác và `get` trả `null`. `HashSet` không cho phần tử trùng; `ConcurrentHashMap` không cho khóa/giá trị `null`.",
+      "analogy": "`HashMap` là tủ hồ sơ có nhiều ngăn đánh số: `hashCode()` quyết định ngăn, `equals()` quyết định đúng hồ sơ nào. Nhiều hồ sơ cùng ngăn là đụng độ; quá 8 hồ sơ trong ngăn và bảng đủ lớn (>=64) thì đổi sang cây đỏ-đen để tra nhanh hơn. `ArrayList` là dãy ghế đánh số; `LinkedList` là đoàn tàu nối toa.",
+      "code": "Map<String, Integer> ages = new HashMap<>();\nages.put(\"An\", 10);\nages.get(\"An\"); // 10\n\nList<Integer> nums = new ArrayList<>();\nnums.removeIf(n -> n % 2 == 0); // xóa an toàn, không dùng remove() trong for-each",
+      "terms": [
+        "HashMap",
+        "Bucket",
+        "Đụng độ hash",
+        "equals() và hashCode()",
+        "ArrayList vs LinkedList",
+        "HashSet"
+      ]
+    },
+    {
+      "id": "generics-stream-optional",
+      "title": "Generics, Stream và `Optional`",
+      "topic": "generics-stream",
+      "summary": "Generics giúp kiểm tra kiểu lúc biên dịch, nhưng bị xóa kiểu (type erasure) trong bytecode nên không thể phân biệt `List<String>` với `List<Integer>` lúc chạy. Quy tắc PECS: dùng `? extends T` khi chỉ đọc (sinh ra `T`), `? super T` khi chỉ ghi (nhận `T`). `Stream` không sửa nguồn dữ liệu, chạy lười cho tới thao tác kết thúc (`collect`, `toList`...) và chỉ dùng một lần. `Optional<T>` diễn đạt giá trị trả về có thể vắng mặt, không nên dùng làm tham số hay trường lưu trữ.",
+      "analogy": "Hộp `? extends T` chỉ để lấy ra, hộp `? super T` chỉ để bỏ vào (PECS). Stream là dây chuyền nhà máy: lắp các trạm `map`/`filter` xong mới bấm nút chạy (`collect`). Optional là phong bì có thể trống thay vì tờ giấy ghi 'không có gì'.",
+      "code": "List<String> names = List.of(\"An\", \"Binh\", \"Cuong\");\nList<String> upper = names.stream()\n    .filter(n -> n.length() >= 4)\n    .map(String::toUpperCase)\n    .toList(); // [\"BINH\", \"CUONG\"]\n\nOptional<String> first = names.stream().findFirst();\nString name = first.orElseThrow();",
+      "terms": [
+        "Generics",
+        "PECS",
+        "Type erasure",
+        "Stream API",
+        "Đánh giá lười",
+        "Optional"
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "term": "Kiểu nguyên thủy",
+      "definition": "8 kiểu cơ bản của Java (boolean, byte, short, int, long, float, double, char) lưu trực tiếp giá trị, không thể null.",
+      "analogy": "Con số viết thẳng trên tờ giấy, nhẹ và nhanh.",
+      "confuseWith": "Wrapper (Integer, Long...) là đối tượng bao quanh giá trị.",
+      "topic": "basics"
+    },
+    {
+      "term": "Wrapper (lớp bao)",
+      "definition": "Lớp đối tượng tương ứng kiểu nguyên thủy: Integer, Long, Double... Cần cho generics/collection và có thể null.",
+      "analogy": "Chiếc hộp đựng con số, có thể rỗng (null).",
+      "confuseWith": "Unboxing trên hộp rỗng ném NullPointerException.",
+      "example": "Integer x = null; int y = x; // NullPointerException",
+      "topic": "basics"
+    },
+    {
+      "term": "Boxing / Unboxing",
+      "definition": "Boxing: đổi int thành Integer (gọi Integer.valueOf, có cache -128..127). Unboxing: đổi ngược lại (gọi intValue).",
+      "analogy": "Đóng gói đồ vào hộp và mở hộp ra.",
+      "confuseWith": "Không dùng == để so value hai wrapper; dùng equals().",
+      "example": "Integer a = 127; // boxing\nint b = a;      // unboxing",
+      "topic": "basics"
+    },
+    {
+      "term": "String Pool",
+      "definition": "Kho các chuỗi literal dùng chung trong JVM: hai literal giống nhau cùng trỏ tới một chuỗi.",
+      "analogy": "Kho xe buýt: cùng tuyến thì dùng chung một xe.",
+      "confuseWith": "`new String(\"a\")` tạo đối tượng mới, không lấy từ Pool.",
+      "example": "String a = \"hi\"; String b = \"hi\"; // a == b là true",
+      "topic": "string"
+    },
+    {
+      "term": "Bất biến (immutable)",
+      "definition": "Đối tượng không thay đổi sau khi tạo; mọi thao tác trả về đối tượng mới.",
+      "analogy": "Chữ khắc trên bia đá, muốn khác phải làm bia mới.",
+      "confuseWith": "StringBuilder/StringBuffer mới có thể thay đổi.",
+      "example": "String s = \"java\"; s.toUpperCase(); // s vẫn là \"java\"",
+      "topic": "string"
+    },
+    {
+      "term": "StringBuilder",
+      "definition": "Lớp chuỗi có thể thay đổi, không đồng bộ hóa, nhanh khi nối nhiều chuỗi trong vòng lặp.",
+      "analogy": "Bảng phấn sửa được, khác bia đá String.",
+      "confuseWith": "StringBuffer đồng bộ hóa, chậm hơn; thực tế ít khi cần.",
+      "example": "new StringBuilder().append(\"a\").append(\"b\").toString()",
+      "topic": "string"
+    },
+    {
+      "term": "Checked exception",
+      "definition": "Ngoại lệ kế thừa từ Exception (trừ RuntimeException), buộc xử lý bằng try/catch hoặc khai báo throws.",
+      "analogy": "Biển báo bắt buộc nhìn trên đường.",
+      "confuseWith": "Unchecked (RuntimeException, Error) không bắt buộc khai báo.",
+      "example": "IOException, SQLException",
+      "topic": "basics"
+    },
+    {
+      "term": "try-with-resources",
+      "definition": "Cú pháp tự động đóng tài nguyên AutoCloseable khi rời khối try, theo thứ tự ngược lại lúc khai báo.",
+      "analogy": "Thuê đồ phải trả: ra khỏi phòng là tự trả.",
+      "confuseWith": "Không cần catch/finally nhưng vẫn có thể thêm nếu muốn.",
+      "example": "try (var in = new FileInputStream(\"a.txt\")) { ... }",
+      "topic": "basics"
+    },
+    {
+      "term": "equals() và hashCode()",
+      "definition": "Quy ước: nếu a.equals(b) là true thì hashCode phải bằng. HashMap dùng hashCode để chọn bucket rồi equals để so khóa.",
+      "analogy": "Tìm hồ sơ theo số ngăn trước, sai số ngăn thì không thấy.",
+      "confuseWith": "Ghi đè equals mà quên hashCode làm mất phần tử trong HashSet/HashMap.",
+      "topic": "collections"
+    },
+    {
+      "term": "Đụng độ hash (hash collision)",
+      "definition": "Hai khóa khác nhau ra cùng bucket trong HashMap. Từ Java 8, bucket đủ 8 phần tử và bảng >= 64 sẽ chuyển sang cây đỏ-đen.",
+      "analogy": "Nhiều hồ sơ rơi cùng ngăn tủ.",
+      "confuseWith": "Không phải lỗi; chỉ chậm đi nếu không treeify.",
+      "topic": "collections"
+    },
+    {
+      "term": "abstract class vs interface",
+      "definition": "Lớp trừu tượng giữ được trạng thái và constructor, chỉ kế thừa một; interface là hợp đồng, triển khai nhiều, từ Java 8 có default/static.",
+      "analogy": "Công ty mẫu có tài sản riêng khác hợp đồng ngành nghề.",
+      "confuseWith": "Interface vẫn không có constructor hay trường instance thay đổi được.",
+      "topic": "oop"
+    },
+    {
+      "term": "Type erasure",
+      "definition": "Generics bị xóa kiểu trong bytecode nên runtime không phân biệt List<String> và List<Integer>.",
+      "analogy": "Nhãn kích thước thùng bị bóc trước khi giao hàng.",
+      "confuseWith": "Không phải kiểm tra kiểu lúc chạy; kiểm tra xảy ra lúc biên dịch.",
+      "topic": "generics-stream"
+    },
+    {
+      "term": "PECS",
+      "definition": "Producer Extends, Consumer Super: ? extends T khi chỉ đọc, ? super T khi chỉ ghi.",
+      "analogy": "Hộp chỉ để lấy ra và hộp chỉ để bỏ vào.",
+      "confuseWith": "Không liên quan tới mảng; chỉ cho tham số kiểu generics.",
+      "topic": "generics-stream"
+    },
+    {
+      "term": "Stream API",
+      "definition": "Xử lý dãy dữ liệu kiểu khai báo: thao tác trung gian chạy lười, kết thúc bằng collect/toList/count; không sửa nguồn và dùng một lần.",
+      "analogy": "Dây chuyền nhà máy: lắp trạm rồi bấm nút vận hành.",
+      "confuseWith": "Stream không phải collection, không lưu dữ liệu.",
+      "example": "list.stream().filter(...).map(...).toList()",
+      "topic": "generics-stream"
+    },
+    {
+      "term": "Optional<T>",
+      "definition": "Kiểu bao diễn đạt giá trị có thể vắng mặt; dùng chủ yếu cho kiểu trả về.",
+      "analogy": "Phong bì có thể trống.",
+      "confuseWith": "Không nên dùng làm trường DTO/tham số; tránh gọi get() không kiểm tra.",
+      "example": "Optional.ofNullable(findUser(id)).orElseThrow()",
+      "topic": "generics-stream"
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "eq-vs-equals",
+      "title": "`==` vs `equals()`",
+      "analogy": "Cùng một tờ địa chỉ nhà (`==`) khác cùng nội dung ghi trên tờ giấy (`equals`).",
+      "columns": ["`==`", "`equals()`"],
+      "rows": [
+        {
+          "aspect": "So sánh gì",
+          "a": "Địa chỉ tham chiếu (có phải cùng một object)",
+          "b": "Nội dung, theo logic lớp (String/Object ghi đè)"
+        },
+        {
+          "aspect": "Với `String` tạo bằng literal",
+          "a": "Thường `true` nhờ String Pool",
+          "b": "`true` khi cùng ký tự"
+        },
+        {
+          "aspect": "Với `new String(\"a\")`",
+          "a": "`false` (object mới)",
+          "b": "`true` nếu nội dung giống"
+        },
+        {
+          "aspect": "Wrapper lớn ngoài cache",
+          "a": "`false` dù cùng giá trị",
+          "b": "`true` nếu cùng giá trị"
+        }
+      ]
+    },
+    {
+      "id": "string-vs-builder",
+      "title": "`String` vs `StringBuilder`",
+      "analogy": "Bia đá khắc chữ khác bảng phấn viết xoá được.",
+      "columns": ["`String`", "`StringBuilder`"],
+      "rows": [
+        {
+          "aspect": "Thay đổi được?",
+          "a": "Không (bất biến)",
+          "b": "Có (thay đổi tại chỗ)"
+        },
+        {
+          "aspect": "Nối nhiều chuỗi trong vòng lặp",
+          "a": "Chậm, tạo nhiều object mới",
+          "b": "Nhanh, dùng bộ đệm nội bộ"
+        },
+        {
+          "aspect": "Chia sẻ an toàn giữa các luồng",
+          "a": "Có (nhờ bất biến)",
+          "b": "Không, cần đồng bộ nếu chia sẻ"
+        },
+        {
+          "aspect": "Dùng khi",
+          "a": "Chuỗi ít thay đổi, khóa trong Map",
+          "b": "Ghép chuỗi nhiều lần rồi gọi toString()"
+        }
+      ]
+    },
+    {
+      "id": "arraylist-vs-linkedlist",
+      "title": "`ArrayList` vs `LinkedList`",
+      "analogy": "Dãy ghế đánh số (nhảy thẳng tới ghế) khác đoàn tàu nối toa (muốn tới toa giữa phải đi qua từng toa).",
+      "columns": ["`ArrayList`", "`LinkedList`"],
+      "rows": [
+        {
+          "aspect": "Truy cập `get(i)`",
+          "a": "O(1)",
+          "b": "O(n), đi từ đầu chuỗi"
+        },
+        {
+          "aspect": "Chèn/xoá giữa danh sách",
+          "a": "O(n) do phải dời phần tử",
+          "b": "O(1) nếu đã có nút, nhưng tìm nút vẫn O(n)"
+        },
+        {
+          "aspect": "Bộ nhớ và tốc độ duyệt",
+          "a": "Mảng liên tiếp, đệm CPU tốt, ít tốn phụ",
+          "b": "Nhiều đối tượng nút và con trỏ, cache miss"
+        },
+        {
+          "aspect": "Lựa chọn thực tế",
+          "a": "Mặc định cho hầu hết trường hợp",
+          "b": "Khi cần `Deque` hoặc thêm/xoá đầu danh sách liên tục"
+        }
+      ]
+    },
+    {
+      "id": "abstract-vs-interface",
+      "title": "`abstract class` vs `interface`",
+      "analogy": "Công ty mẫu có tài sản riêng khác hợp đồng ngành nghề ai cũng ký được.",
+      "columns": ["`abstract class`", "`interface`"],
+      "rows": [
+        {
+          "aspect": "Kế thừa/triển khai",
+          "a": "Chỉ `extends` được 1 lớp",
+          "b": "`implements` nhiều interface"
+        },
+        {
+          "aspect": "Trạng thái (field instance)",
+          "a": "Có, kể cả có thể thay đổi",
+          "b": "Chỉ hằng số `public static final`"
+        },
+        {
+          "aspect": "Constructor",
+          "a": "Có",
+          "b": "Không"
+        },
+        {
+          "aspect": "Phương thức có thân",
+          "a": "Có",
+          "b": "Từ Java 8: `default`/`static` (và `private` từ Java 9)"
+        }
+      ]
     }
   ]
 }

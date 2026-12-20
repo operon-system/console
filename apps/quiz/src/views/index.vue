@@ -28,6 +28,7 @@ import {
   CloudDownload,
   Download,
   EllipsisVertical,
+  GraduationCap,
   HelpCircle,
   Languages,
   Moon,
@@ -37,6 +38,7 @@ import {
 } from '@lucide/vue';
 
 import QuizHubPanel from '../components/hub/hub-panel.vue';
+import LearnPanel from '../components/learn/LearnPanel.vue';
 import QuizLibraryPanel from '../components/library/library-panel.vue';
 import QuizCreateSheet from '../components/QuizCreateSheet.vue';
 import QuizImportDialog from '../components/QuizImportDialog.vue';
@@ -70,7 +72,7 @@ const router = useRouter();
 const kernel = useKernel();
 const isStandalone = inject(QUIZ_STANDALONE_KEY, false);
 
-const activeTab = ref<'hub' | 'library'>(
+const activeTab = ref<'hub' | 'learn' | 'library'>(
   route.name === 'QuizHub' ? 'hub' : props.initialTab,
 );
 const importOpen = ref(false);
@@ -180,7 +182,7 @@ function notify(
     >
       <template #header-left>
         <TabsList
-          class="grid w-full grid-cols-2 sm:flex sm:w-fit sm:flex-nowrap"
+          class="grid w-full grid-cols-3 sm:flex sm:w-fit sm:flex-nowrap"
         >
           <TabsTrigger
             value="library"
@@ -195,6 +197,13 @@ function notify(
           >
             <CloudDownload class="size-3.5 shrink-0" />
             <span>{{ $t('quiz.tabHub') }}</span>
+          </TabsTrigger>
+          <TabsTrigger
+            value="learn"
+            class="justify-center gap-1.5 whitespace-nowrap sm:shrink-0"
+          >
+            <GraduationCap class="size-3.5 shrink-0" />
+            <span>{{ $t('quiz.tabLearn') }}</span>
           </TabsTrigger>
         </TabsList>
       </template>
@@ -314,6 +323,13 @@ function notify(
           @browse-library="activeTab = 'library'"
           @notify="notify"
         />
+      </TabsContent>
+
+      <TabsContent
+        value="learn"
+        class="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden"
+      >
+        <LearnPanel />
       </TabsContent>
 
       <QuizImportDialog

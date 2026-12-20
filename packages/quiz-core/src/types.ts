@@ -1,20 +1,64 @@
 // Quiz & spaced-practice records stored in the browser (IndexedDB via Dexie).
 
+export interface QuizTraceNote {
+  line: number;
+  note: string;
+}
+
+export interface QuizTermCard {
+  analogy?: string;
+  confuseWith?: string;
+  definition: string;
+  example?: string;
+  term: string;
+  topic?: string;
+}
+
+export interface QuizLesson {
+  analogy?: string;
+  code?: string;
+  id: string;
+  summary: string;
+  terms?: string[];
+  title: string;
+  topic: string;
+}
+
+export interface QuizComparisonRow {
+  a: string;
+  aspect: string;
+  b: string;
+}
+
+export interface QuizComparison {
+  analogy?: string;
+  columns: [string, string];
+  id?: string;
+  rows: QuizComparisonRow[];
+  title: string;
+}
+
 export interface QuizQuestionRecord {
+  analogy?: string;
   correctIndices: number[];
   durationSeconds: number;
   explanation: string;
+  hint?: string;
   id: string;
   lastReviewedAt?: null | string;
+  level?: string;
   mediaContent: string;
   mediaType: 'code' | 'image_data' | 'none' | string;
   nextReviewAt?: null | string;
+  optionExplanations?: Record<string, string>;
   options: string[];
   orderNo: number;
   points: number;
   question: string;
   questionType: 'multi' | 'single' | 'survey' | string;
   quizId: string;
+  topic?: string;
+  trace?: QuizTraceNote[];
   wrongCount: number;
 }
 
@@ -52,7 +96,13 @@ export interface QuizDetailRecord {
 }
 
 export interface UpsertQuizQuestionInput {
+  analogy?: string;
   correctIndices: number[];
+  hint?: string;
+  level?: 'apply' | 'recognize' | 'understand' | string;
+  optionExplanations?: Record<string, string>;
+  topic?: string;
+  trace?: QuizTraceNote[];
   durationSeconds?: number;
   explanation?: string;
   mediaContent?: string;

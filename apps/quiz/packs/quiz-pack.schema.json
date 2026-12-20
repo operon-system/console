@@ -68,6 +68,30 @@
       "items": {
         "$ref": "#/$defs/question"
       }
+    },
+    "lessons": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "$ref": "#/$defs/lesson"
+      },
+      "description": "Optional guided lessons: real-world analogy, key terms, and a topic that maps to question.topic."
+    },
+    "terms": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "$ref": "#/$defs/term"
+      },
+      "description": "Optional glossary cards shown in Learn mode."
+    },
+    "comparisons": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "$ref": "#/$defs/comparison"
+      },
+      "description": "Optional side-by-side concept comparisons."
     }
   },
   "$defs": {
@@ -137,16 +161,71 @@
         "mediaContent": {
           "type": "string",
           "maxLength": 65536
+        },
+        "topic": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+          "description": "Topic slug linking the question to a lesson."
+        },
+        "level": {
+          "type": "string",
+          "enum": ["recognize", "understand", "apply"],
+          "description": "Cognitive level for the learning path."
+        },
+        "hint": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Nudge shown before answering."
+        },
+        "analogy": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Real-world analogy shown after answering."
+        },
+        "optionExplanations": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "description": "Map of option index to why that choice is wrong."
+        },
+        "trace": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["line", "note"],
+            "properties": {
+              "line": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500
+              },
+              "note": {
+                "type": "string",
+                "maxLength": 200
+              }
+            }
+          },
+          "description": "Line-by-line notes shown after checking a code question."
         }
       },
       "allOf": [
         {
           "if": {
             "anyOf": [
-              { "not": { "required": ["questionType"] } },
+              {
+                "not": {
+                  "required": ["questionType"]
+                }
+              },
               {
                 "properties": {
-                  "questionType": { "enum": ["single", "single answer"] }
+                  "questionType": {
+                    "enum": ["single", "single answer"]
+                  }
                 }
               }
             ]
@@ -183,7 +262,9 @@
           "if": {
             "required": ["mediaType"],
             "properties": {
-              "mediaType": { "const": "image_data" }
+              "mediaType": {
+                "const": "image_data"
+              }
             }
           },
           "then": {
@@ -199,7 +280,9 @@
           "if": {
             "required": ["mediaType"],
             "properties": {
-              "mediaType": { "const": "code" }
+              "mediaType": {
+                "const": "code"
+              }
             }
           },
           "then": {
@@ -213,6 +296,137 @@
           }
         }
       ]
+    },
+    "lesson": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "summary", "topic"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120,
+          "minLength": 1
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 1600,
+          "minLength": 1
+        },
+        "analogy": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "code": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "terms": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "maxLength": 60
+          }
+        },
+        "topic": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+        }
+      }
+    },
+    "term": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["term", "definition"],
+      "properties": {
+        "term": {
+          "type": "string",
+          "maxLength": 80,
+          "minLength": 1
+        },
+        "definition": {
+          "type": "string",
+          "maxLength": 400,
+          "minLength": 1
+        },
+        "analogy": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "confuseWith": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "example": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "topic": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+        }
+      }
+    },
+    "comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "columns", "rows"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120,
+          "minLength": 1
+        },
+        "analogy": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "columns": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        },
+        "rows": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["aspect", "a", "b"],
+            "properties": {
+              "aspect": {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1
+              },
+              "a": {
+                "type": "string",
+                "maxLength": 300,
+                "minLength": 1
+              },
+              "b": {
+                "type": "string",
+                "maxLength": 300,
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
