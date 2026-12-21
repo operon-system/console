@@ -187,30 +187,30 @@ function markKnown() {
       <button
         v-if="currentTerm && currentTermEntry"
         type="button"
-        class="flex min-h-60 w-full flex-col items-center justify-center gap-3 rounded-xl border border-border bg-card p-6 text-center transition-colors touch-manipulation active:scale-[0.99] sm:p-8"
+        class="relative flex min-h-60 w-full flex-col items-center justify-center gap-3 rounded-xl border border-border bg-card p-6 pt-14 text-center transition-colors touch-manipulation active:scale-[0.99] sm:p-8 sm:pt-14"
         data-testid="learn-term-card"
         :aria-pressed="termFlipped"
         @click="termFlipped = !termFlipped"
       >
+        <Button
+          v-if="speechAvailable"
+          type="button"
+          variant="outline"
+          size="sm"
+          class="absolute top-3 right-3 h-8 gap-1.5 rounded-full px-2.5 text-xs"
+          data-testid="learn-term-speak"
+          :aria-label="$t('quiz.learnListen')"
+          @click="speakCurrentTerm"
+        >
+          <Volume2 class="size-3.5" />
+          <span>{{ $t('quiz.learnListen') }}</span>
+        </Button>
         <template v-if="!termFlipped">
           <div
             class="max-w-[32ch] text-2xl font-semibold tracking-tight break-words sm:text-3xl"
           >
             {{ currentTerm.term }}
           </div>
-          <Button
-            v-if="speechAvailable"
-            type="button"
-            variant="outline"
-            size="sm"
-            class="h-8 gap-1.5 rounded-full px-3 text-xs"
-            data-testid="learn-term-speak"
-            :aria-label="$t('quiz.learnListen')"
-            @click="speakCurrentTerm"
-          >
-            <Volume2 class="size-3.5" />
-            <span>{{ $t('quiz.learnListen') }}</span>
-          </Button>
           <div class="text-xs text-muted-foreground">
             {{ $t('quiz.learnFlip') }}
           </div>
