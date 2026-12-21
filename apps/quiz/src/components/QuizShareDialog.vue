@@ -1,7 +1,9 @@
 <script lang="ts" setup>
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, ref } from 'vue';
 
 import {
+  Alert,
+  AlertDescription,
   Button,
   Dialog,
   DialogContent,
@@ -12,10 +14,11 @@ import {
   toast,
 } from '@operon-core/shadcn-ui';
 
-import { Check, Copy, Download, QrCode } from '@lucide/vue';
+import { Check, Copy, Download, QrCode, XCircle } from '@lucide/vue';
 import { encode } from 'uqr';
 
 import { $t } from '../locales';
+import { downloadBlob } from '../utils/download';
 
 defineOptions({ name: 'QuizShareDialog' });
 
@@ -27,22 +30,32 @@ const props = defineProps<{
 const open = defineModel<boolean>('open', { default: false });
 
 const copied = ref(false);
+let copyTimer: null | ReturnType<typeof setTimeout> = null;
 
-const qrMatrix = computed(() => {
-  if (!props.url) return null;
-  return encode(props.url, { border: 2, ecc: 'M' });
+const qrState = computed(() => {
+  if (!open.value || !props.url) return { error: false, matrix: null };
+  try {
+    return {
+      error: false,
+      matrix: encode(props.url, { border: 2, ecc: 'M' }),
+    };
+  } catch {
+    return { error: true, matrix: null };
+  }
 });
+const qrMatrix = computed(() => qrState.value.matrix);
+const qrError = computed(() => qrState.value.error);
 
-const qrCells = computed(() => {
+const qrPath = computed(() => {
   const matrix = qrMatrix.value;
-  if (!matrix) return [];
-  const cells: { x: number; y: number }[] = [];
+  if (!matrix) return '';
+  const parts: string[] = [];
   for (const [y, row] of matrix.data.entries()) {
     for (const [x, dark] of row.entries()) {
-      if (dark) cells.push({ x, y });
+      if (dark) parts.push(`M${x},${y}h1v1h-1z`);
     }
   }
-  return cells;
+  return parts.join('');
 });
 
 async function copyLink() {
@@ -50,8 +63,10 @@ async function copyLink() {
     await navigator.clipboard?.writeText(props.url);
     copied.value = true;
     toast.success($t('quiz.shareLinkCopied'));
-    setTimeout(() => {
+    if (copyTimer !== null) clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => {
       copied.value = false;
+      copyTimer = null;
     }, 1800);
   } catch {
     toast.info(props.url);
@@ -81,14 +96,16 @@ function downloadQrPng() {
 
   canvas.toBlob((blob) => {
     if (!blob) return;
-    const blobUrl = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = blobUrl;
-    a.download = 'operon-quiz-qr.png';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+    downloadBlob('operon-quiz-qr.png', blob);
   }, 'image/png');
 }
+
+onBeforeUnmount(() => {
+  if (copyTimer !== null) {
+    clearTimeout(copyTimer);
+    copyTimer = null;
+  }
+});
 </script>
 
 <template>
@@ -123,17 +140,18 @@ function downloadQrPng() {
               :height="qrMatrix.size"
               fill="#ffffff"
             />
-            <rect
-              v-for="(cell, idx) in qrCells"
-              :key="idx"
-              :x="cell.x"
-              :y="cell.y"
-              width="1"
-              height="1"
-              fill="#09090b"
-            />
+            <path v-if="qrPath" :d="qrPath" fill="#09090b" />
           </svg>
         </div>
+
+        <Alert
+          v-else-if="qrError"
+          variant="destructive"
+          data-testid="quiz-qr-error"
+        >
+          <XCircle />
+          <AlertDescription>{{ $t('quiz.previewFailed') }}</AlertDescription>
+        </Alert>
 
         <code
           class="w-full break-all rounded-md border border-border/70 bg-muted/40 px-2.5 py-2 text-center font-mono text-[11px] text-foreground"
@@ -146,6 +164,7 @@ function downloadQrPng() {
           type="button"
           variant="outline"
           class="min-h-10 flex-1"
+          :disabled="!qrMatrix"
           @click="downloadQrPng"
         >
           <Download data-icon="inline-start" />

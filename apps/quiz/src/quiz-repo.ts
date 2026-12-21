@@ -8,28 +8,41 @@ import type {
   QuizDetailRecord,
   QuizQuestionRecord,
   QuizResponseDetailRecord,
+  QuizResponseInput,
   QuizSummaryRecord,
   SubmitQuizAttemptRequest,
+  UpsertQuizQuestionInput,
 } from '@operon/quiz-core';
 
-import type { PackRow, QuizDatabase, QuizRow } from './db';
+import type { QuizDatabase, QuizResponseRow, QuizRow } from './db';
 
 import {
+  computeNextReview,
+  isAnswerCorrect,
   normalizeDifficulty,
   parseQuizCsvQuestions,
   parseQuizJsonQuestions,
   sanitizeQuestion,
-  validatePackQuestions,
 } from '@operon/quiz-core';
 
-import { quizDb } from './db';
+import { classifyStorageError, notifyQuizChanged, quizDb } from './db';
+import { clearQuizSessions } from './utils/session';
+
+export {
+  exportAllQuizData,
+  importAllQuizData,
+  type QuizBackupPayload,
+} from './data/backup';
+export {
+  type HubPackInput,
+  type HubPackSummary,
+  installPack,
+  listInstalledPacks,
+} from './data/pack-installer';
+export { type QuizChangeEvent, subscribeQuizChanges } from './db';
 
 function nowIso(): string {
   return new Date().toISOString();
-}
-
-function shiftIso(iso: string, days: number): string {
-  return new Date(Date.parse(iso) + days * 86_400_000).toISOString();
 }
 
 function simpleUuid(): string {
@@ -43,6 +56,29 @@ function newId(prefix: string): string {
 
 function byQuestionOrder(a: QuizQuestionRecord, b: QuizQuestionRecord): number {
   return a.orderNo - b.orderNo;
+}
+
+function normalizeTags(tags?: string[]): string[] {
+  return tags?.map((t) => t.trim().toLowerCase()).filter(Boolean) ?? [];
+}
+
+function parseImportedQuestions(
+  content: string,
+  format: string,
+): { format: 'csv' | 'json'; rawQuestions: UpsertQuizQuestionInput[] } {
+  const normalized = format.trim().toLowerCase();
+  let rawQuestions: UpsertQuizQuestionInput[];
+  if (normalized === 'csv') {
+    rawQuestions = parseQuizCsvQuestions(content);
+  } else if (normalized === 'json') {
+    rawQuestions = parseQuizJsonQuestions(content);
+  } else {
+    throw new Error("Unsupported import format. Use 'csv' or 'json'.");
+  }
+  if (rawQuestions.length === 0) {
+    throw new Error('Imported payload produced zero questions.');
+  }
+  return { format: normalized, rawQuestions };
 }
 
 async function toDetail(
@@ -64,41 +100,68 @@ export async function listQuizzes(
   ]);
   const needle = search?.trim().toLowerCase() ?? '';
 
-  const summaries = quizzes
-    .filter(
-      (q) =>
-        !needle ||
-        q.title.toLowerCase().includes(needle) ||
-        q.description.toLowerCase().includes(needle) ||
-        q.category.toLowerCase().includes(needle) ||
-        (q.tags ?? []).some((tag) => tag.toLowerCase().includes(needle)),
-    )
-    .map((quiz) => {
-      const own = questions.filter((q) => q.quizId === quiz.id);
-      const tries = attempts
-        .filter((a) => a.quizId === quiz.id)
-        .toSorted((a, b) => b.completedAt.localeCompare(a.completedAt));
-      const last = tries[0];
-      return {
-        attemptCount: tries.length,
-        category: quiz.category,
-        createdAt: quiz.createdAt,
-        description: quiz.description,
-        difficulty: quiz.difficulty,
-        id: quiz.id,
-        lastScorePct:
-          last && last.maxScore > 0
-            ? Math.round((last.score * 100) / last.maxScore)
-            : null,
-        logo: quiz.logo ?? '',
-        mistakesCount: own.filter((q) => q.wrongCount > 0).length,
-        questionCount: own.length,
-        source: quiz.source,
-        tags: quiz.tags ?? [],
-        title: quiz.title,
-        updatedAt: quiz.updatedAt,
-      };
+  // Single O(Q + N + A) grouping pass instead of nested filter/sort per quiz.
+  const questionStats = new Map<string, { count: number; mistakes: number }>();
+  for (const q of questions) {
+    let entry = questionStats.get(q.quizId);
+    if (!entry) {
+      entry = { count: 0, mistakes: 0 };
+      questionStats.set(q.quizId, entry);
+    }
+    entry.count += 1;
+    if (q.wrongCount > 0) entry.mistakes += 1;
+  }
+
+  const attemptStats = new Map<
+    string,
+    { count: number; latest: QuizAttemptRecord }
+  >();
+  for (const a of attempts) {
+    const entry = attemptStats.get(a.quizId);
+    if (entry) {
+      entry.count += 1;
+      if (a.completedAt.localeCompare(entry.latest.completedAt) > 0) {
+        entry.latest = a;
+      }
+    } else {
+      attemptStats.set(a.quizId, { count: 1, latest: a });
+    }
+  }
+
+  const summaries: QuizSummaryRecord[] = [];
+  for (const quiz of quizzes) {
+    if (
+      needle &&
+      !quiz.title.toLowerCase().includes(needle) &&
+      !quiz.description.toLowerCase().includes(needle) &&
+      !quiz.category.toLowerCase().includes(needle) &&
+      !(quiz.tags ?? []).some((tag) => tag.toLowerCase().includes(needle))
+    ) {
+      continue;
+    }
+    const qStat = questionStats.get(quiz.id);
+    const aStat = attemptStats.get(quiz.id);
+    const last = aStat?.latest;
+    summaries.push({
+      attemptCount: aStat?.count ?? 0,
+      category: quiz.category,
+      createdAt: quiz.createdAt,
+      description: quiz.description,
+      difficulty: quiz.difficulty,
+      id: quiz.id,
+      lastScorePct:
+        last && last.maxScore > 0
+          ? Math.round((last.score * 100) / last.maxScore)
+          : null,
+      logo: quiz.logo ?? '',
+      mistakesCount: qStat?.mistakes ?? 0,
+      questionCount: qStat?.count ?? 0,
+      source: quiz.source,
+      tags: quiz.tags ?? [],
+      title: quiz.title,
+      updatedAt: quiz.updatedAt,
     });
+  }
 
   return summaries.toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
@@ -133,8 +196,7 @@ export async function createQuiz(
     id,
     logo: request.logo?.trim() ?? '',
     source: request.source?.trim() || 'manual',
-    tags:
-      request.tags?.map((t) => t.trim().toLowerCase()).filter(Boolean) ?? [],
+    tags: normalizeTags(request.tags),
     title,
     updatedAt: timestamp,
   };
@@ -151,10 +213,15 @@ export async function createQuiz(
     };
   });
 
-  await db.transaction('rw', [db.quizzes, db.questions], async () => {
-    await db.quizzes.put(quiz);
-    await db.questions.bulkPut(questions);
-  });
+  try {
+    await db.transaction('rw', [db.quizzes, db.questions], async () => {
+      await db.quizzes.put(quiz);
+      await db.questions.bulkPut(questions);
+    });
+  } catch (error) {
+    throw classifyStorageError(error);
+  }
+  notifyQuizChanged(id);
   return { ...quiz, questions };
 }
 
@@ -167,8 +234,6 @@ export async function updateQuiz(
   request: UpdateQuizInput,
   db: QuizDatabase = quizDb,
 ): Promise<QuizDetailRecord> {
-  const existing = await db.quizzes.get(id);
-  if (!existing) throw new Error('Quiz not found.');
   const title = request.title.trim();
   if (!title) {
     throw new Error('Quiz title cannot be empty. Enter a title for the quiz.');
@@ -176,54 +241,84 @@ export async function updateQuiz(
   if (request.questions.length === 0) {
     throw new Error('A quiz must contain at least one question.');
   }
-  const existingQuestions = await db.questions
-    .where('quizId')
-    .equals(id)
-    .toArray();
-  const byId = new Map(existingQuestions.map((q) => [q.id, q]));
-  const byText = new Map(
-    existingQuestions.map((q) => [q.question.trim().toLowerCase(), q]),
-  );
-  const keptIds = new Set<string>();
-  const timestamp = nowIso();
-  const quiz: QuizRow = {
-    ...existing,
-    category: request.category?.trim() || 'general',
-    description: request.description?.trim() ?? '',
-    difficulty: normalizeDifficulty(request.difficulty),
-    title,
-    updatedAt: timestamp,
-  };
-  const questions: QuizQuestionRecord[] = request.questions.map((raw, idx) => {
-    const q = sanitizeQuestion(raw);
-    const match =
-      (raw.id ? byId.get(raw.id) : undefined) ??
-      byText.get(q.question.trim().toLowerCase());
-    const preserve = match && !keptIds.has(match.id) ? match : undefined;
-    const finalId = preserve?.id ?? newId('qq');
-    keptIds.add(finalId);
-    return {
-      ...q,
-      id: finalId,
-      lastReviewedAt: preserve?.lastReviewedAt ?? null,
-      nextReviewAt: preserve?.nextReviewAt ?? null,
-      orderNo: idx,
-      quizId: id,
-      wrongCount: preserve?.wrongCount ?? 0,
-    };
-  });
-  const staleIds = existingQuestions
-    .map((q) => q.id)
-    .filter((qid) => !keptIds.has(qid));
 
-  await db.transaction('rw', [db.quizzes, db.questions], async () => {
-    await db.quizzes.put(quiz);
-    if (staleIds.length > 0) {
-      await db.questions.bulkDelete(staleIds);
-    }
-    await db.questions.bulkPut(questions);
-  });
-  return { ...quiz, questions };
+  let result: QuizDetailRecord;
+  try {
+    result = await db.transaction(
+      'rw',
+      [db.quizzes, db.questions],
+      async () => {
+        const existing = await db.quizzes.get(id);
+        if (!existing) throw new Error('Quiz not found.');
+        const existingQuestions = await db.questions
+          .where('quizId')
+          .equals(id)
+          .toArray();
+        const byId = new Map(existingQuestions.map((q) => [q.id, q]));
+        const byText = new Map(
+          existingQuestions.map((q) => [q.question.trim().toLowerCase(), q]),
+        );
+        const keptIds = new Set<string>();
+        const timestamp = nowIso();
+        const quiz: QuizRow = {
+          ...existing,
+          category: request.category?.trim() || 'general',
+          description: request.description?.trim() ?? '',
+          difficulty: normalizeDifficulty(request.difficulty),
+          logo:
+            request.logo === undefined
+              ? (existing.logo ?? '')
+              : request.logo.trim(),
+          source:
+            request.source === undefined
+              ? existing.source
+              : request.source.trim() || existing.source,
+          tags:
+            request.tags === undefined
+              ? (existing.tags ?? [])
+              : normalizeTags(request.tags),
+          title,
+          updatedAt: timestamp,
+        };
+        const questions: QuizQuestionRecord[] = request.questions.map(
+          (raw, idx) => {
+            const q = sanitizeQuestion(raw);
+            const match =
+              (raw.id ? byId.get(raw.id) : undefined) ??
+              byText.get(q.question.trim().toLowerCase());
+            const preserve =
+              match && !keptIds.has(match.id) ? match : undefined;
+            const finalId = preserve?.id ?? newId('qq');
+            keptIds.add(finalId);
+            return {
+              ...q,
+              id: finalId,
+              lastReviewedAt: preserve?.lastReviewedAt ?? null,
+              nextReviewAt: preserve?.nextReviewAt ?? null,
+              orderNo: idx,
+              quizId: id,
+              wrongCount: preserve?.wrongCount ?? 0,
+            };
+          },
+        );
+        const staleIds = existingQuestions
+          .map((q) => q.id)
+          .filter((qid) => !keptIds.has(qid));
+
+        await db.quizzes.put(quiz);
+        if (staleIds.length > 0) {
+          await db.questions.bulkDelete(staleIds);
+        }
+        await db.questions.bulkPut(questions);
+        return { ...quiz, questions };
+      },
+    );
+  } catch (error) {
+    throw classifyStorageError(error);
+  }
+
+  notifyQuizChanged(id);
+  return result;
 }
 
 export interface AppendQuizResult {
@@ -238,55 +333,80 @@ export async function appendQuizQuestions(
   payload: { content: string; format: string },
   db: QuizDatabase = quizDb,
 ): Promise<AppendQuizResult> {
-  const existing = await getQuiz(quizId, db);
-  if (!existing) throw new Error('Quiz not found.');
-  const format = payload.format.trim().toLowerCase();
-  let rawQuestions;
-  if (format === 'csv') {
-    rawQuestions = parseQuizCsvQuestions(payload.content);
-  } else if (format === 'json') {
-    rawQuestions = parseQuizJsonQuestions(payload.content);
-  } else {
-    throw new Error("Unsupported import format. Use 'csv' or 'json'.");
-  }
-  if (rawQuestions.length === 0) {
-    throw new Error('Imported payload produced zero questions.');
-  }
-  const seen = new Set(
-    existing.questions.map((q) => q.question.trim().toLowerCase()),
+  const { rawQuestions } = parseImportedQuestions(
+    payload.content,
+    payload.format,
   );
-  const toInsert: QuizQuestionRecord[] = [];
-  let skippedCount = 0;
-  let orderNo = existing.questions.length;
-  for (const raw of rawQuestions) {
-    const q = sanitizeQuestion(raw);
-    const key = q.question.trim().toLowerCase();
-    if (seen.has(key)) {
-      skippedCount += 1;
-      continue;
-    }
-    seen.add(key);
-    toInsert.push({
-      ...q,
-      id: newId('qq'),
-      lastReviewedAt: null,
-      nextReviewAt: null,
-      orderNo,
-      quizId,
-      wrongCount: 0,
-    });
-    orderNo += 1;
+
+  let outcome: AppendQuizResult;
+  try {
+    outcome = await db.transaction(
+      'rw',
+      [db.quizzes, db.questions],
+      async () => {
+        const existingQuiz = await db.quizzes.get(quizId);
+        if (!existingQuiz) throw new Error('Quiz not found.');
+        const rawExisting = await db.questions
+          .where('quizId')
+          .equals(quizId)
+          .toArray();
+        const existingQuestions = rawExisting.toSorted(byQuestionOrder);
+
+        const seen = new Set(
+          existingQuestions.map((q) => q.question.trim().toLowerCase()),
+        );
+        const toInsert: QuizQuestionRecord[] = [];
+        let skippedCount = 0;
+        let maxOrderNo = -1;
+        for (const q of existingQuestions) {
+          if (q.orderNo > maxOrderNo) maxOrderNo = q.orderNo;
+        }
+        let orderNo = maxOrderNo + 1;
+        for (const raw of rawQuestions) {
+          const q = sanitizeQuestion(raw);
+          const key = q.question.trim().toLowerCase();
+          if (seen.has(key)) {
+            skippedCount += 1;
+            continue;
+          }
+          seen.add(key);
+          toInsert.push({
+            ...q,
+            id: newId('qq'),
+            lastReviewedAt: null,
+            nextReviewAt: null,
+            orderNo,
+            quizId,
+            wrongCount: 0,
+          });
+          orderNo += 1;
+        }
+
+        let updatedQuiz = existingQuiz;
+        if (toInsert.length > 0) {
+          const updatedAt = nowIso();
+          await db.questions.bulkPut(toInsert);
+          await db.quizzes.update(quizId, { updatedAt });
+          updatedQuiz = { ...existingQuiz, updatedAt };
+        }
+        return {
+          addedCount: toInsert.length,
+          quiz: {
+            ...updatedQuiz,
+            questions: [...existingQuestions, ...toInsert],
+          },
+          skippedCount,
+        };
+      },
+    );
+  } catch (error) {
+    throw classifyStorageError(error);
   }
-  const updatedAt = nowIso();
-  await db.transaction('rw', [db.quizzes, db.questions], async () => {
-    if (toInsert.length > 0) {
-      await db.questions.bulkPut(toInsert);
-      await db.quizzes.update(quizId, { updatedAt });
-    }
-  });
-  const quiz = await getQuiz(quizId, db);
-  if (!quiz) throw new Error('Quiz not found.');
-  return { addedCount: toInsert.length, quiz, skippedCount };
+
+  if (outcome.addedCount > 0) {
+    notifyQuizChanged(quizId);
+  }
+  return outcome;
 }
 
 export async function getAnsweredQuestionIds(
@@ -297,97 +417,14 @@ export async function getAnsweredQuestionIds(
   return new Set(rows.map((r) => r.questionId));
 }
 
-export interface QuizBackupPayload {
-  attempts: QuizAttemptRecord[];
-  exportedAt: string;
-  packs: PackRow[];
-  questions: QuizQuestionRecord[];
-  quizzes: QuizRow[];
-  responses: {
-    attemptId: string;
-    id: string;
-    isCorrect: boolean;
-    questionId: string;
-    quizId: string;
-    responseMs: number;
-    selectedIndices: number[];
-  }[];
-  version: 1;
-}
-
-export async function exportAllQuizData(
-  db: QuizDatabase = quizDb,
-): Promise<QuizBackupPayload> {
-  const [quizzes, questions, attempts, responses, packs] = await Promise.all([
-    db.quizzes.toArray(),
-    db.questions.toArray(),
-    db.attempts.toArray(),
-    db.responses.toArray(),
-    db.packs.toArray(),
-  ]);
-  return {
-    attempts,
-    exportedAt: nowIso(),
-    packs,
-    questions,
-    quizzes,
-    responses,
-    version: 1,
-  };
-}
-
-/** Merges a full JSON backup back into IndexedDB without wiping unrelated quizzes. */
-export async function importAllQuizData(
-  raw: unknown,
-  db: QuizDatabase = quizDb,
-): Promise<{ quizzes: number; questions: number }> {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
-    throw new Error('Invalid backup file.');
-  }
-  const data = raw as Partial<QuizBackupPayload>;
-  if (!Array.isArray(data.quizzes) || !Array.isArray(data.questions)) {
-    throw new TypeError('Backup file is missing quizzes or questions.');
-  }
-  const attempts = Array.isArray(data.attempts) ? data.attempts : [];
-  const responses = Array.isArray(data.responses) ? data.responses : [];
-  const packs = Array.isArray(data.packs) ? data.packs : [];
-  await db.transaction(
-    'rw',
-    [db.quizzes, db.questions, db.attempts, db.responses, db.packs],
-    async () => {
-      if (data.quizzes && data.quizzes.length > 0) {
-        await db.quizzes.bulkPut(data.quizzes);
-      }
-      if (data.questions && data.questions.length > 0) {
-        await db.questions.bulkPut(data.questions);
-      }
-      if (attempts.length > 0) await db.attempts.bulkPut(attempts);
-      if (responses.length > 0) await db.responses.bulkPut(responses);
-      if (packs.length > 0) await db.packs.bulkPut(packs);
-    },
-  );
-  return {
-    questions: data.questions.length,
-    quizzes: data.quizzes.length,
-  };
-}
-
 export async function importQuiz(
   request: ImportQuizRequest,
   db: QuizDatabase = quizDb,
 ): Promise<QuizDetailRecord> {
-  const format = request.format.trim().toLowerCase();
-  let rawQuestions;
-  if (format === 'csv') {
-    rawQuestions = parseQuizCsvQuestions(request.content);
-  } else if (format === 'json') {
-    rawQuestions = parseQuizJsonQuestions(request.content);
-  } else {
-    throw new Error("Unsupported import format. Use 'csv' or 'json'.");
-  }
-  if (rawQuestions.length === 0) {
-    throw new Error('Imported payload produced zero questions.');
-  }
+  const { format, rawQuestions } = parseImportedQuestions(
+    request.content,
+    request.format,
+  );
   return createQuiz(
     {
       category: request.category,
@@ -395,6 +432,7 @@ export async function importQuiz(
       difficulty: request.difficulty,
       questions: rawQuestions,
       source: format,
+      tags: request.tags,
       title: request.title,
     },
     db,
@@ -405,19 +443,25 @@ export async function deleteQuiz(
   id: string,
   db: QuizDatabase = quizDb,
 ): Promise<void> {
-  await db.transaction(
-    'rw',
-    [db.quizzes, db.questions, db.attempts, db.responses, db.packs],
-    async () => {
-      const existing = await db.quizzes.get(id);
-      if (!existing) throw new Error('Quiz not found.');
-      await db.questions.where('quizId').equals(id).delete();
-      await db.attempts.where('quizId').equals(id).delete();
-      await db.responses.where('quizId').equals(id).delete();
-      await db.packs.where('quizId').equals(id).delete();
-      await db.quizzes.delete(id);
-    },
-  );
+  try {
+    await db.transaction(
+      'rw',
+      [db.quizzes, db.questions, db.attempts, db.responses, db.packs],
+      async () => {
+        const existing = await db.quizzes.get(id);
+        if (!existing) throw new Error('Quiz not found.');
+        await db.questions.where('quizId').equals(id).delete();
+        await db.attempts.where('quizId').equals(id).delete();
+        await db.responses.where('quizId').equals(id).delete();
+        await db.packs.where('quizId').equals(id).delete();
+        await db.quizzes.delete(id);
+      },
+    );
+  } catch (error) {
+    throw classifyStorageError(error);
+  }
+  clearQuizSessions(id);
+  notifyQuizChanged(id);
 }
 
 export async function listMistakes(
@@ -434,10 +478,15 @@ export async function listAttempts(
   quizId: string,
   db: QuizDatabase = quizDb,
 ): Promise<QuizAttemptRecord[]> {
-  const rows = await db.attempts.where('quizId').equals(quizId).toArray();
-  return rows
-    .toSorted((a, b) => b.completedAt.localeCompare(a.completedAt))
-    .slice(0, 30);
+  return (
+    db.attempts
+      .orderBy('completedAt')
+      // oxlint-disable-next-line unicorn/no-array-reverse -- Dexie Collection.reverse() scans the index in descending order
+      .reverse()
+      .filter((a) => a.quizId === quizId)
+      .limit(30)
+      .toArray()
+  );
 }
 
 /** Rebuilds the latest completed attempt with full question breakdown from IndexedDB. */
@@ -478,235 +527,115 @@ export async function submitAttempt(
   request: SubmitQuizAttemptRequest,
   db: QuizDatabase = quizDb,
 ): Promise<QuizAttemptResultRecord> {
-  const quiz = await getQuiz(quizId, db);
-  if (!quiz) throw new Error('Quiz not found.');
   if (request.answers.length === 0) {
     throw new Error('Submit at least one response.');
   }
-  const questionMap = new Map(quiz.questions.map((q) => [q.id, q]));
-  const attemptId = newId('qa');
-  const mode =
-    request.mode?.trim().toLowerCase() === 'review_mistakes'
-      ? 'review_mistakes'
-      : 'solo';
-  const startedAt = nowIso();
-  const durationMs = Math.max(0, request.durationMs ?? 0);
 
-  let totalQuestions = 0;
-  let correctCount = 0;
-  let score = 0;
-  let maxScore = 0;
-  const responses: QuizResponseDetailRecord[] = [];
-  const responseRows: {
-    attemptId: string;
-    id: string;
-    isCorrect: boolean;
-    questionId: string;
-    quizId: string;
-    responseMs: number;
-    selectedIndices: number[];
-  }[] = [];
-  const updates: QuizQuestionRecord[] = [];
-
+  // Deduplicate by questionId (keeping last submission) to prevent double-scoring and duplicate keys.
+  const dedupedAnswers = new Map<string, QuizResponseInput>();
   for (const ans of request.answers) {
-    const q = questionMap.get(ans.questionId);
-    if (!q) continue;
-    totalQuestions += 1;
-    maxScore += q.points;
-
-    const selected = [
-      ...new Set(
-        ans.selectedIndices.filter((idx) => idx >= 0 && idx < q.options.length),
-      ),
-    ].toSorted((a, b) => a - b);
-    const expected = [...new Set(q.correctIndices)].toSorted((a, b) => a - b);
-    const isCorrect =
-      q.questionType === 'survey'
-        ? selected.length > 0
-        : expected.length > 0 &&
-          selected.length === expected.length &&
-          expected.every((val, idx) => val === selected[idx]);
-    const pointsEarned = isCorrect ? q.points : 0;
-    const responseMs = Math.max(0, ans.responseMs ?? 0);
-    const reviewedAt = nowIso();
-
-    if (isCorrect) {
-      correctCount += 1;
-      score += q.points;
-      updates.push({
-        ...q,
-        lastReviewedAt: reviewedAt,
-        nextReviewAt: q.wrongCount <= 1 ? null : shiftIso(reviewedAt, 3),
-        wrongCount: Math.max(0, q.wrongCount - 1),
-      });
-    } else {
-      updates.push({
-        ...q,
-        lastReviewedAt: reviewedAt,
-        nextReviewAt: shiftIso(reviewedAt, 1),
-        wrongCount: q.wrongCount + 1,
-      });
-    }
-
-    responseRows.push({
-      attemptId,
-      id: newId('qr'),
-      isCorrect,
-      questionId: q.id,
-      quizId,
-      responseMs,
-      selectedIndices: selected,
-    });
-    responses.push({
-      correctIndices: q.correctIndices,
-      explanation: q.explanation,
-      isCorrect,
-      maxPoints: q.points,
-      options: q.options,
-      pointsEarned,
-      question: q.question,
-      questionId: q.id,
-      responseMs,
-      selectedIndices: selected,
-    });
+    dedupedAnswers.set(ans.questionId, ans);
   }
 
-  const attempt: QuizAttemptRecord = {
-    accuracyPct: maxScore > 0 ? Math.round((score * 100) / maxScore) : 0,
-    completedAt: nowIso(),
-    correctCount,
-    durationMs,
-    id: attemptId,
-    maxScore,
-    mode,
-    quizId,
-    score,
-    startedAt,
-    totalQuestions,
-  };
+  let result: QuizAttemptResultRecord;
+  try {
+    result = await db.transaction(
+      'rw',
+      [db.quizzes, db.attempts, db.questions, db.responses],
+      async () => {
+        const quiz = await db.quizzes.get(quizId);
+        if (!quiz) throw new Error('Quiz not found.');
+        const questions = await db.questions
+          .where('quizId')
+          .equals(quizId)
+          .toArray();
+        const questionMap = new Map(questions.map((q) => [q.id, q]));
+        const attemptId = newId('qa');
+        const mode =
+          request.mode?.trim().toLowerCase() === 'review_mistakes'
+            ? 'review_mistakes'
+            : 'solo';
+        const startedAt = nowIso();
+        const durationMs = Math.max(0, request.durationMs ?? 0);
 
-  await db.transaction(
-    'rw',
-    [db.attempts, db.questions, db.responses],
-    async () => {
-      await db.attempts.put(attempt);
-      await db.questions.bulkPut(updates);
-      await db.responses.bulkPut(responseRows);
-    },
-  );
+        let totalQuestions = 0;
+        let correctCount = 0;
+        let score = 0;
+        let maxScore = 0;
+        const responses: QuizResponseDetailRecord[] = [];
+        const responseRows: QuizResponseRow[] = [];
+        const updates: QuizQuestionRecord[] = [];
 
-  return { attempt, responses };
-}
+        for (const ans of dedupedAnswers.values()) {
+          const q = questionMap.get(ans.questionId);
+          if (!q) continue;
+          totalQuestions += 1;
+          maxScore += q.points;
 
-export interface HubPackInput {
-  category: string;
-  comparisons?: unknown[];
-  description: string;
-  difficulty: string;
-  id: string;
-  language: string;
-  lessons?: unknown[];
-  logo?: string;
-  questions: unknown;
-  slug?: string;
-  tags?: string[];
-  terms?: unknown[];
-  title: string;
-  version: number;
-}
+          const selected = [
+            ...new Set(
+              ans.selectedIndices.filter(
+                (idx) => idx >= 0 && idx < q.options.length,
+              ),
+            ),
+          ].toSorted((a, b) => a - b);
+          const isCorrect = isAnswerCorrect(q, selected);
+          const pointsEarned = isCorrect ? q.points : 0;
+          const responseMs = Math.max(0, ans.responseMs ?? 0);
+          const review = computeNextReview(q.wrongCount, isCorrect, nowIso());
 
-export interface HubPackSummary {
-  category: string;
-  description: string;
-  difficulty: string;
-  hasLearning?: boolean;
-  id: string;
-  language: string;
-  logo?: string;
-  questionCount: number;
-  slug?: string;
-  tags: string[];
-  title: string;
-  updatedAt: string;
-  version: number;
-}
+          if (isCorrect) {
+            correctCount += 1;
+            score += q.points;
+          }
+          updates.push({ ...q, ...review });
+          responseRows.push({
+            attemptId,
+            id: newId('qr'),
+            isCorrect,
+            questionId: q.id,
+            quizId,
+            responseMs,
+            selectedIndices: selected,
+          });
+          responses.push({
+            correctIndices: q.correctIndices,
+            explanation: q.explanation,
+            isCorrect,
+            maxPoints: q.points,
+            options: q.options,
+            pointsEarned,
+            question: q.question,
+            questionId: q.id,
+            responseMs,
+            selectedIndices: selected,
+          });
+        }
 
-export async function listInstalledPacks(
-  db: QuizDatabase = quizDb,
-): Promise<PackRow[]> {
-  return db.packs.toArray();
-}
+        const attempt: QuizAttemptRecord = {
+          accuracyPct: maxScore > 0 ? Math.round((score * 100) / maxScore) : 0,
+          completedAt: nowIso(),
+          correctCount,
+          durationMs,
+          id: attemptId,
+          maxScore,
+          mode,
+          quizId,
+          score,
+          startedAt,
+          totalQuestions,
+        };
 
-function questionMergeKey(question: QuizQuestionRecord): string {
-  return `${question.question.trim().toLowerCase()}|${[
-    ...question.correctIndices,
-  ]
-    .toSorted((a, b) => a - b)
-    .join(',')}`;
-}
-
-/** Installs or updates a hub pack. Existing review state is kept for questions whose text and answer key did not change. */
-export async function installPack(
-  pack: HubPackInput,
-  db: QuizDatabase = quizDb,
-): Promise<{ quizId: string; version: number }> {
-  const { errors, questions } = validatePackQuestions(pack.questions);
-  if (errors.length > 0) {
-    throw new Error(`Pack validation failed: ${errors.join('; ')}`);
+        await db.attempts.put(attempt);
+        await db.questions.bulkPut(updates);
+        await db.responses.bulkPut(responseRows);
+        return { attempt, responses };
+      },
+    );
+  } catch (error) {
+    throw classifyStorageError(error);
   }
-  const quizId = `quiz_pack_${pack.id}`;
-  const timestamp = nowIso();
 
-  await db.transaction('rw', [db.quizzes, db.questions, db.packs], async () => {
-    const existingQuiz = await db.quizzes.get(quizId);
-    const oldQuestions = await db.questions
-      .where('quizId')
-      .equals(quizId)
-      .toArray();
-    const oldByKey = new Map(oldQuestions.map((q) => [questionMergeKey(q), q]));
-    const newQuestions: QuizQuestionRecord[] = questions.map((raw, idx) => {
-      const q = sanitizeQuestion(raw);
-      const candidate = {
-        ...q,
-        id: '',
-        orderNo: idx,
-        quizId,
-        wrongCount: 0,
-      } as QuizQuestionRecord;
-      const old = oldByKey.get(questionMergeKey(candidate));
-      return {
-        ...candidate,
-        id: old?.id ?? newId('qq'),
-        lastReviewedAt: old?.lastReviewedAt ?? null,
-        nextReviewAt: old?.nextReviewAt ?? null,
-        wrongCount: old?.wrongCount ?? 0,
-      };
-    });
-
-    await db.questions.where('quizId').equals(quizId).delete();
-    await db.questions.bulkPut(newQuestions);
-    await db.quizzes.put({
-      category: pack.category.trim() || 'general',
-      createdAt: existingQuiz?.createdAt ?? timestamp,
-      description: pack.description.trim(),
-      difficulty: normalizeDifficulty(pack.difficulty),
-      id: quizId,
-      logo: pack.logo?.trim() ?? '',
-      source: `hub:${pack.id}@${pack.version}`,
-      tags: pack.tags ?? [],
-      title: pack.title.trim(),
-      updatedAt: timestamp,
-    });
-    await db.packs.put({
-      comparisons: pack.comparisons ?? [],
-      id: pack.id,
-      installedAt: timestamp,
-      lessons: pack.lessons ?? [],
-      quizId,
-      terms: pack.terms ?? [],
-      version: pack.version,
-    });
-  });
-
-  return { quizId, version: pack.version };
+  notifyQuizChanged(quizId);
+  return result;
 }

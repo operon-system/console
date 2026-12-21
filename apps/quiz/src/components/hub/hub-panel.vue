@@ -7,8 +7,10 @@ import type {
 
 import type { PackRow } from '../../db';
 import type { HubPackInput, HubPackSummary } from '../../quiz-repo';
+import type { QuizToastOptions } from '../../types/toast';
+import type { HubPackState } from './columns';
 
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import {
@@ -33,12 +35,6 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
   Skeleton,
   Spinner,
 } from '@operon-core/shadcn-ui';
@@ -83,15 +79,7 @@ import {
   resolveHubPackState,
 } from './columns';
 import HubTableMetrics from './hub-table-metrics.vue';
-
-interface QuizToastOptions {
-  action?: {
-    label: string;
-    onClick: () => void;
-  };
-  description?: string;
-  duration?: number;
-}
+import HubPackPreviewDialog from './HubPackPreviewDialog.vue';
 
 defineOptions({ name: 'QuizHubPanel' });
 
@@ -113,7 +101,7 @@ const gridRef = ref<null | OperonVxeGridExpose<HubPackSummary>>(null);
 const configured = isHubConfigured();
 const initialLoading = ref(true);
 const loading = ref(false);
-const installingIds = ref<string[]>([]);
+const installingIds = ref<Set<string>>(new Set());
 const error = ref<null | string>(null);
 const packs = ref<HubPackSummary[]>([]);
 const installed = ref<Record<string, PackRow>>({});
@@ -125,16 +113,34 @@ const previewDetail = ref<HubPackInput | null>(null);
 const shareOpen = ref(false);
 const shareTarget = ref<{ title: string; url: string }>({ title: '', url: '' });
 
+let loadAbortController: AbortController | null = null;
+let loadSeq = 0;
+let previewAbortController: AbortController | null = null;
+let previewSeq = 0;
+let lastSyncedInstalled: Record<string, PackRow> = installed.value;
+
+function isAbortError(error_: unknown): boolean {
+  return error_ instanceof DOMException
+    ? error_.name === 'AbortError'
+    : error_ instanceof Error && error_.name === 'AbortError';
+}
+
+function abortLoadRequest() {
+  loadSeq += 1;
+  loadAbortController?.abort();
+  loadAbortController = null;
+}
+
+function abortPreviewRequest() {
+  previewSeq += 1;
+  previewAbortController?.abort();
+  previewAbortController = null;
+}
+
 function openShareDialog(item: HubPackSummary) {
   shareTarget.value = { title: item.title, url: packShareUrl(item) };
   shareOpen.value = true;
 }
-
-const previewQuestions = computed(() => {
-  const list = previewDetail.value?.questions;
-  if (!Array.isArray(list)) return [];
-  return list.slice(0, 3) as { options?: string[]; question?: string }[];
-});
 
 function packShareUrl(item: HubPackSummary): string {
   const origin =
@@ -145,6 +151,11 @@ function packShareUrl(item: HubPackSummary): string {
 }
 
 async function openPreview(item: HubPackSummary) {
+  abortPreviewRequest();
+  const seq = previewSeq;
+  const controller = new AbortController();
+  previewAbortController = controller;
+
   previewSummary.value = item;
   previewDetail.value = null;
   previewError.value = null;
@@ -156,21 +167,45 @@ async function openPreview(item: HubPackSummary) {
     url: packShareUrl(item),
   });
   try {
-    previewDetail.value = await fetchHubPack(item.id);
+    const detail = await fetchHubPack(item.id, controller.signal);
+    if (seq !== previewSeq || !previewOpen.value) return;
+    previewDetail.value = detail;
   } catch (error_) {
+    if (seq !== previewSeq || isAbortError(error_)) return;
     previewError.value =
       error_ instanceof Error ? error_.message : $t('quiz.previewFailed');
   } finally {
-    previewLoading.value = false;
+    if (seq === previewSeq) {
+      previewAbortController = null;
+      previewLoading.value = false;
+    }
   }
 }
 
+const logoMap = computed(() => {
+  const map = new Map<string, null | string>();
+  for (const pack of packs.value) {
+    map.set(pack.id, resolvePackLogo(pack));
+  }
+  return map;
+});
+
+const stateMap = computed(() => {
+  const map = new Map<string, HubPackState>();
+  for (const pack of packs.value) {
+    map.set(pack.id, resolveHubPackState(pack, installed.value));
+  }
+  return map;
+});
+
 function isInstalling(id: string): boolean {
-  return installingIds.value.includes(id);
+  return installingIds.value.has(id);
 }
 
-function packState(item: HubPackSummary) {
-  return resolveHubPackState(item, installed.value);
+function packState(item: HubPackSummary): HubPackState {
+  return (
+    stateMap.value.get(item.id) ?? resolveHubPackState(item, installed.value)
+  );
 }
 
 function actionLabel(item: HubPackSummary): string {
@@ -201,7 +236,9 @@ async function install(
   options?: { silent?: boolean },
 ): Promise<boolean> {
   if (isInstalling(item.id)) return false;
-  installingIds.value = [...installingIds.value, item.id];
+  const nextStart = new Set(installingIds.value);
+  nextStart.add(item.id);
+  installingIds.value = nextStart;
   error.value = null;
   try {
     const pack = await fetchHubPack(item.id);
@@ -240,7 +277,9 @@ async function install(
     error.value = error_ instanceof Error ? error_.message : String(error_);
     return false;
   } finally {
-    installingIds.value = installingIds.value.filter((id) => id !== item.id);
+    const nextEnd = new Set(installingIds.value);
+    nextEnd.delete(item.id);
+    installingIds.value = nextEnd;
   }
 }
 
@@ -284,6 +323,7 @@ const {
   toolbarColumns,
   totalRows,
 } = useOperonVxeTable<HubPackSummary>({
+  autoFetch: false,
   bulkActions: ({ clearSelection: clearSel, selectedRows: picked }) => {
     const downloadable = picked.filter((p) => packState(p) !== 'installed');
     if (downloadable.length === 0) return [];
@@ -299,14 +339,21 @@ const {
               void Promise.allSettled(
                 downloadable.map((p) => install(p, { silent: true })),
               ).then((results) => {
-                const count = results.filter(
-                  (r) => r.status === 'fulfilled' && r.value,
-                ).length;
-                if (count > 0) {
+                let succeeded = 0;
+                const failedNames: string[] = [];
+                for (const [idx, result] of results.entries()) {
+                  if (result.status === 'fulfilled' && result.value) {
+                    succeeded += 1;
+                  } else {
+                    const pack = downloadable[idx];
+                    if (pack) failedNames.push(pack.title);
+                  }
+                }
+                if (succeeded > 0) {
                   emit(
                     'notify',
                     'success',
-                    $t('quiz.bulkInstalledMsg', { count }),
+                    $t('quiz.bulkInstalledMsg', { count: succeeded }),
                     {
                       action: {
                         label: $t('quiz.viewMyQuizzes'),
@@ -315,6 +362,17 @@ const {
                       duration: 6000,
                     },
                   );
+                }
+                if (failedNames.length > 0) {
+                  const previewNames = failedNames.slice(0, 3).join(', ');
+                  const suffix =
+                    failedNames.length > 3
+                      ? ` (+${failedNames.length - 3})`
+                      : '';
+                  emit('notify', 'error', $t('quiz.hubErrorTitle'), {
+                    description: `${failedNames.length}: ${previewNames}${suffix}`,
+                    duration: 6000,
+                  });
                 }
                 clearSel();
               });
@@ -376,11 +434,6 @@ const {
 
 const displayedRows = computed(() => gridOptions.value.data ?? []);
 
-const mergedGridOptions = computed(() => ({
-  ...gridOptions.value,
-  loading: loading.value && !initialLoading.value,
-}));
-
 function handleCellDblclick(
   params: VxeTableDefines.CellDblclickEventParams<HubPackSummary>,
 ) {
@@ -395,18 +448,26 @@ async function load() {
     initialLoading.value = false;
     return;
   }
+  abortLoadRequest();
+  const seq = loadSeq;
+  const controller = new AbortController();
+  loadAbortController = controller;
+
   loading.value = true;
   error.value = null;
   try {
     const [catalog, installedRows] = await Promise.all([
-      fetchHubCatalog(),
+      fetchHubCatalog(controller.signal),
       store.loadInstalledPacks(),
     ]);
+    if (seq !== loadSeq) return;
     packs.value = catalog;
     installed.value = Object.fromEntries(
       installedRows.map((row) => [row.id, row]),
     );
+    lastSyncedInstalled = installed.value;
     await silentRefresh();
+    if (seq !== loadSeq) return;
     let sharedKey = '';
     if (typeof route.params.slug === 'string') {
       sharedKey = route.params.slug.trim();
@@ -420,25 +481,38 @@ async function load() {
       if (target) void openPreview(target);
     }
   } catch (error_) {
+    if (seq !== loadSeq || isAbortError(error_)) return;
     error.value = error_ instanceof Error ? error_.message : String(error_);
   } finally {
-    loading.value = false;
-    initialLoading.value = false;
+    if (seq === loadSeq) {
+      loadAbortController = null;
+      loading.value = false;
+      initialLoading.value = false;
+    }
   }
 }
 
-watch(installed, () => {
-  queueMicrotask(() => {
-    void silentRefresh();
-  });
+watch(installed, (nextInstalled) => {
+  if (nextInstalled === lastSyncedInstalled) return;
+  lastSyncedInstalled = nextInstalled;
+  void silentRefresh();
 });
 
 watch(previewOpen, (open) => {
-  if (!open) resetDocumentSeo();
+  if (!open) {
+    abortPreviewRequest();
+    resetDocumentSeo();
+  }
 });
 
 onMounted(() => {
   void load();
+});
+
+onBeforeUnmount(() => {
+  abortLoadRequest();
+  abortPreviewRequest();
+  if (previewOpen.value) resetDocumentSeo();
 });
 </script>
 
@@ -456,14 +530,14 @@ onMounted(() => {
       <AlertDescription class="break-words">{{ error }}</AlertDescription>
     </Alert>
 
-    <!-- Desktop / iPad (>= 640px): unified OperonVxeGrid matching Browser page -->
+    <!-- Desktop / iPad (>= 1024px): unified OperonVxeGrid matching Browser page -->
     <OperonVxeGrid
       v-if="isDesktopOrTablet"
       ref="gridRef"
       class="min-h-0 flex-1"
       :initial-loading="initialLoading"
       :maximized="maximized"
-      :options="mergedGridOptions"
+      :options="gridOptions"
       @cell-dblclick="handleCellDblclick"
       @checkbox-change="onCheckboxChange"
       @scroll-boundary="onScrollBoundary"
@@ -509,8 +583,8 @@ onMounted(() => {
       <template #title="{ row }">
         <div class="flex min-w-0 items-center gap-2.5 py-0.5">
           <img
-            v-if="resolvePackLogo(row)"
-            :src="resolvePackLogo(row) || undefined"
+            v-if="logoMap.get(row.id)"
+            :src="logoMap.get(row.id) ?? undefined"
             alt=""
             aria-hidden="true"
             loading="lazy"
@@ -798,8 +872,8 @@ onMounted(() => {
             <CardHeader class="min-w-0 gap-1.5 px-4">
               <div class="flex min-w-0 items-start gap-3">
                 <img
-                  v-if="resolvePackLogo(row)"
-                  :src="resolvePackLogo(row) || undefined"
+                  v-if="logoMap.get(row.id)"
+                  :src="logoMap.get(row.id) ?? undefined"
                   alt=""
                   aria-hidden="true"
                   loading="lazy"
@@ -931,144 +1005,37 @@ onMounted(() => {
       </div>
     </div>
 
-    <Dialog v-model:open="previewOpen">
-      <DialogContent class="max-h-[85vh] gap-4 overflow-y-auto sm:max-w-lg">
-        <DialogHeader v-if="previewSummary" class="pr-8 text-left">
-          <div class="flex items-start gap-3">
-            <img
-              v-if="resolvePackLogo(previewSummary)"
-              :src="resolvePackLogo(previewSummary) || undefined"
-              alt=""
-              aria-hidden="true"
-              class="mt-0.5 size-9 shrink-0 rounded-lg object-contain"
-            />
-            <div class="flex min-w-0 flex-1 flex-col gap-1">
-              <DialogTitle class="break-words text-base leading-snug">
-                {{ previewSummary.title }}
-              </DialogTitle>
-              <DialogDescription class="text-xs">
-                {{
-                  $t('quiz.hubQuestions', {
-                    count: previewSummary.questionCount,
-                  })
-                }}
-                · {{ difficultyLabel(previewSummary.difficulty) }} ·
-                {{ categoryLabel(previewSummary.category) }}
-              </DialogDescription>
-            </div>
-          </div>
-          <p
-            v-if="previewSummary.description"
-            class="pt-2 text-xs leading-relaxed text-muted-foreground"
-          >
-            {{ previewSummary.description }}
-          </p>
-          <Alert
-            v-if="
-              packState(previewSummary) === 'update' &&
-              installed[previewSummary.id]
-            "
-            class="mt-2 border-primary/30 bg-primary/10 py-2 text-primary"
-          >
-            <AlertDescription class="text-xs text-primary">
-              {{
-                $t('quiz.updateKeepsProgress', {
-                  new: previewSummary.version,
-                  old: installed[previewSummary.id]?.version ?? 1,
-                })
-              }}
-            </AlertDescription>
-          </Alert>
-        </DialogHeader>
-
-        <div v-if="previewLoading" class="flex flex-col gap-2">
-          <Skeleton v-for="i in 3" :key="i" class="h-16 w-full rounded-lg" />
-        </div>
-        <Alert v-else-if="previewError" variant="destructive">
-          <XCircle />
-          <AlertDescription>{{ previewError }}</AlertDescription>
-        </Alert>
-        <div
-          v-else-if="previewQuestions.length > 0"
-          class="flex flex-col gap-2.5"
-        >
-          <div class="text-xs font-medium text-muted-foreground">
-            {{
-              $t('quiz.previewSampleHeading', {
-                shown: previewQuestions.length,
-                total: previewSummary?.questionCount ?? previewQuestions.length,
-              })
-            }}
-          </div>
-          <div
-            v-for="(item, idx) in previewQuestions"
-            :key="idx"
-            class="flex flex-col gap-1.5 rounded-lg border border-border/70 bg-muted/20 p-3 text-xs"
-          >
-            <div class="font-medium leading-snug">
-              {{ idx + 1 }}. {{ item.question }}
-            </div>
-            <ul
-              v-if="Array.isArray(item.options)"
-              class="flex flex-col gap-0.5 pl-4 text-muted-foreground"
-            >
-              <li
-                v-for="(opt, oIdx) in item.options.slice(0, 4)"
-                :key="oIdx"
-                class="list-disc"
-              >
-                {{ opt }}
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        <DialogFooter
-          v-if="previewSummary"
-          class="flex-row flex-wrap items-center justify-between gap-2"
-        >
-          <Button
-            size="sm"
-            variant="ghost"
-            @click="openShareDialog(previewSummary)"
-          >
-            <QrCode data-icon="inline-start" />
-            <span>{{ $t('quiz.shareQrBtn') }}</span>
-          </Button>
-          <div class="flex items-center gap-2">
-            <Button
-              v-if="installed[previewSummary.id]"
-              size="sm"
-              variant="secondary"
-              @click="
-                previewOpen = false;
-                playInstalled(previewSummary);
-              "
-            >
-              <Play data-icon="inline-start" />
-              <span>{{ $t('quiz.playSolo') }}</span>
-            </Button>
-            <Button
-              v-if="packState(previewSummary) !== 'installed'"
-              size="sm"
-              :disabled="isInstalling(previewSummary.id)"
-              @click="
-                void install(previewSummary).then((ok) => {
-                  if (ok) previewOpen = false;
-                })
-              "
-            >
-              <Spinner
-                v-if="isInstalling(previewSummary.id)"
-                data-icon="inline-start"
-              />
-              <CloudDownload v-else data-icon="inline-start" />
-              <span>{{ actionLabel(previewSummary) }}</span>
-            </Button>
-          </div>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <HubPackPreviewDialog
+      v-model:open="previewOpen"
+      :action-label="previewSummary ? actionLabel(previewSummary) : ''"
+      :detail="previewDetail"
+      :error="previewError"
+      :installed-version="
+        previewSummary ? installed[previewSummary.id]?.version : undefined
+      "
+      :installing="previewSummary ? isInstalling(previewSummary.id) : false"
+      :is-installed="
+        previewSummary ? Boolean(installed[previewSummary.id]) : false
+      "
+      :loading="previewLoading"
+      :logo="previewSummary ? (logoMap.get(previewSummary.id) ?? null) : null"
+      :pack-state="previewSummary ? packState(previewSummary) : 'available'"
+      :summary="previewSummary"
+      @install="
+        (summary) => {
+          void install(summary).then((ok) => {
+            if (ok) previewOpen = false;
+          });
+        }
+      "
+      @play="
+        (summary) => {
+          previewOpen = false;
+          playInstalled(summary);
+        }
+      "
+      @share="openShareDialog"
+    />
 
     <QuizShareDialog
       v-model:open="shareOpen"

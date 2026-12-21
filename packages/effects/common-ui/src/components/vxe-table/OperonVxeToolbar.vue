@@ -7,7 +7,7 @@ import type {
   VxeTableDensity,
 } from './types';
 
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 import { $t } from '@operon/locales';
 
@@ -122,6 +122,42 @@ const searchWrapperRef = ref<HTMLElement | null>(null);
 const bulkOpen = ref(false);
 const { showMenuIcons } = useActionMenuIcons();
 const localRefreshing = ref(false);
+const localSearchQuery = ref(props.searchValue);
+let searchDebounceTimer: null | ReturnType<typeof setTimeout> = null;
+
+watch(
+  () => props.searchValue,
+  (nextValue) => {
+    if (searchDebounceTimer === null && nextValue !== localSearchQuery.value) {
+      localSearchQuery.value = nextValue;
+    }
+  },
+);
+
+function flushSearchEmit(nextValue: string) {
+  if (searchDebounceTimer !== null) {
+    clearTimeout(searchDebounceTimer);
+    searchDebounceTimer = null;
+  }
+  localSearchQuery.value = nextValue;
+  emit('update:searchValue', nextValue);
+}
+
+function handleSearchInput(val: number | string) {
+  const nextValue = String(val ?? '');
+  localSearchQuery.value = nextValue;
+  if (searchDebounceTimer !== null) {
+    clearTimeout(searchDebounceTimer);
+  }
+  if (!nextValue) {
+    flushSearchEmit('');
+    return;
+  }
+  searchDebounceTimer = setTimeout(() => {
+    searchDebounceTimer = null;
+    emit('update:searchValue', localSearchQuery.value);
+  }, 150);
+}
 
 async function handleRefreshClick() {
   if (!props.onRefresh || localRefreshing.value) {
@@ -181,9 +217,13 @@ function handleGlobalKeydown(event: KeyboardEvent) {
 }
 
 onMounted(() => window.addEventListener('keydown', handleGlobalKeydown));
-onBeforeUnmount(() =>
-  window.removeEventListener('keydown', handleGlobalKeydown),
-);
+onBeforeUnmount(() => {
+  if (searchDebounceTimer !== null) {
+    clearTimeout(searchDebounceTimer);
+    searchDebounceTimer = null;
+  }
+  window.removeEventListener('keydown', handleGlobalKeydown);
+});
 </script>
 
 <template>
@@ -198,22 +238,20 @@ onBeforeUnmount(() =>
               <Search class="opacity-70" />
             </InputGroupAddon>
             <InputGroupInput
-              :model-value="searchValue"
+              :model-value="localSearchQuery"
               :placeholder="searchPlaceholder"
               class="h-full text-ui-input"
-              @update:model-value="
-                (val: number | string) =>
-                  emit('update:searchValue', String(val ?? ''))
-              "
+              @keydown.enter="flushSearchEmit(localSearchQuery)"
+              @update:model-value="handleSearchInput"
             />
             <InputGroupAddon align="inline-end">
               <InputGroupButton
-                v-if="searchValue"
+                v-if="localSearchQuery"
                 size="icon-xs"
                 variant="ghost"
                 :aria-label="$t('common.clear')"
                 :title="$t('common.clear')"
-                @click="emit('update:searchValue', '')"
+                @click="flushSearchEmit('')"
               >
                 <X />
               </InputGroupButton>

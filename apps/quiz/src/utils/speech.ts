@@ -3,12 +3,29 @@ const VIETNAMESE_DIACRITIC_RE =
   /[\u00C0-\u00C3\u00C8-\u00CA\u00CC\u00CD\u00D2-\u00D5\u00D9\u00DA\u00DD\u00E0-\u00E3\u00E8-\u00EA\u00EC\u00ED\u00F2-\u00F5\u00F9\u00FA\u00FD\u0102\u0103\u0110\u0111\u0128\u0129\u0168\u0169\u01A0\u01A1\u01AF\u01B0\u1EA0-\u1EF9]/;
 
 let pendingSpeakTimer: null | ReturnType<typeof setTimeout> = null;
+let activeUtterance: null | SpeechSynthesisUtterance = null;
+let activeEndHandler: (() => void) | null = null;
+let activeErrorHandler: ((event: SpeechSynthesisErrorEvent) => void) | null =
+  null;
 
 function clearPendingTimer(): void {
   if (pendingSpeakTimer !== null) {
     clearTimeout(pendingSpeakTimer);
     pendingSpeakTimer = null;
   }
+}
+
+function detachActiveUtterance(): void {
+  if (!activeUtterance) return;
+  if (activeEndHandler) {
+    activeUtterance.removeEventListener('end', activeEndHandler);
+  }
+  if (activeErrorHandler) {
+    activeUtterance.removeEventListener('error', activeErrorHandler);
+  }
+  activeUtterance = null;
+  activeEndHandler = null;
+  activeErrorHandler = null;
 }
 
 export function isSpeechSupported(): boolean {
@@ -45,6 +62,7 @@ export function pickSpeechVoice(
 
 export function stopSpeech(): void {
   clearPendingTimer();
+  detachActiveUtterance();
   if (!isSpeechSupported()) return;
   try {
     globalThis.window.speechSynthesis.cancel();
@@ -71,6 +89,7 @@ export function speakText(
   if (!cleaned) return false;
 
   clearPendingTimer();
+  detachActiveUtterance();
 
   try {
     const synth = globalThis.window.speechSynthesis;
@@ -94,30 +113,32 @@ export function speakText(
     }
     utterance.rate = 0.95;
 
-    utterance.addEventListener(
-      'end',
-      () => {
-        onEnd?.();
-      },
-      { once: true },
-    );
-    utterance.addEventListener(
-      'error',
-      (event) => {
-        const reason = event.error ?? 'unknown';
-        if (reason !== 'canceled' && reason !== 'interrupted') {
-          options?.onError?.(reason);
-        }
-        onEnd?.();
-      },
-      { once: true },
-    );
+    const handleEnd = () => {
+      if (activeUtterance === utterance) detachActiveUtterance();
+      onEnd?.();
+    };
+    const handleError = (event: SpeechSynthesisErrorEvent) => {
+      if (activeUtterance === utterance) detachActiveUtterance();
+      const reason = event.error ?? 'unknown';
+      if (reason !== 'canceled' && reason !== 'interrupted') {
+        options?.onError?.(reason);
+      }
+      onEnd?.();
+    };
+
+    activeUtterance = utterance;
+    activeEndHandler = handleEnd;
+    activeErrorHandler = handleError;
+    utterance.addEventListener('end', handleEnd, { once: true });
+    utterance.addEventListener('error', handleError, { once: true });
 
     const runSpeak = () => {
+      if (activeUtterance !== utterance) return;
       try {
         synth.resume?.();
         synth.speak(utterance);
       } catch {
+        if (activeUtterance === utterance) detachActiveUtterance();
         options?.onError?.('exception');
         onEnd?.();
       }
@@ -135,6 +156,7 @@ export function speakText(
     }
     return true;
   } catch {
+    detachActiveUtterance();
     options?.onError?.('exception');
     onEnd?.();
     return false;

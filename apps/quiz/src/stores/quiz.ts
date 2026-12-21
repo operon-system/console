@@ -9,31 +9,27 @@ import type {
   SubmitQuizAttemptRequest,
 } from '@operon/quiz-core';
 
+import type { QuizRepository } from '../data/quiz-store-port';
 import type { HubPackInput, UpdateQuizInput } from '../quiz-repo';
 
-import { computed, ref } from 'vue';
+import { computed, onScopeDispose, ref } from 'vue';
 
 import { defineStore } from 'pinia';
 
-import {
-  appendQuizQuestions as appendQuizQuestionsInDb,
-  createQuiz as createQuizInDb,
-  deleteQuiz as deleteQuizInDb,
-  exportAllQuizData,
-  getAnsweredQuestionIds,
-  getLatestAttemptResult,
-  getQuiz,
-  importAllQuizData as importAllQuizDataInDb,
-  importQuiz as importQuizInDb,
-  installPack as installPackInDb,
-  listAttempts,
-  listInstalledPacks,
-  listMistakes,
-  listQuizzes,
-  submitAttempt as submitAttemptInDb,
-  updateQuiz as updateQuizInDb,
-} from '../quiz-repo';
+import { createDexieQuizRepository } from '../data/quiz-store-port';
 import { recordStreakActivity } from '../utils/streak';
+
+let activeRepo: QuizRepository = createDexieQuizRepository();
+
+/** Replaces the repository used by useQuizStore (useful for tests or alternate storage adapters). */
+export function setQuizRepository(repo: QuizRepository): void {
+  activeRepo = repo;
+}
+
+/** Restores the default Dexie-backed repository. */
+export function resetQuizRepository(): void {
+  activeRepo = createDexieQuizRepository();
+}
 
 export const useQuizStore = defineStore('quiz:store', () => {
   const quizzes = ref<QuizSummaryRecord[]>([]);
@@ -41,8 +37,11 @@ export const useQuizStore = defineStore('quiz:store', () => {
   const attempts = ref<QuizAttemptRecord[]>([]);
   const mistakes = ref<QuizQuestionRecord[]>([]);
   const lastResult = ref<null | QuizAttemptResultRecord>(null);
-  const loading = ref(false);
+  const listLoading = ref(false);
+  const detailLoading = ref(false);
+  const loading = computed(() => listLoading.value);
   const error = ref<null | string>(null);
+  let lastSearch: string | undefined;
 
   const stats = computed(() => {
     const totalQuizzes = quizzes.value.length;
@@ -56,45 +55,46 @@ export const useQuizStore = defineStore('quiz:store', () => {
   });
 
   async function fetchQuizzes(search?: string) {
-    loading.value = true;
+    lastSearch = search;
+    listLoading.value = true;
     error.value = null;
     try {
-      quizzes.value = await listQuizzes(search);
+      quizzes.value = await activeRepo.listQuizzes(search);
     } catch (error_) {
       error.value = error_ instanceof Error ? error_.message : String(error_);
       throw error_;
     } finally {
-      loading.value = false;
+      listLoading.value = false;
     }
   }
 
   async function openQuiz(id: string) {
-    loading.value = true;
+    detailLoading.value = true;
     error.value = null;
     try {
-      const detail = await getQuiz(id);
+      const detail = await activeRepo.getQuiz(id);
       activeQuiz.value = detail;
       return detail;
     } catch (error_) {
       error.value = error_ instanceof Error ? error_.message : String(error_);
       throw error_;
     } finally {
-      loading.value = false;
+      detailLoading.value = false;
     }
   }
 
   async function createQuiz(payload: CreateQuizRequest) {
-    const created = await createQuizInDb(payload);
-    await fetchQuizzes();
+    const created = await activeRepo.createQuiz(payload);
+    await fetchQuizzes(lastSearch);
     return created;
   }
 
   async function updateQuiz(id: string, payload: UpdateQuizInput) {
-    const updated = await updateQuizInDb(id, payload);
+    const updated = await activeRepo.updateQuiz(id, payload);
     if (activeQuiz.value?.id === id) {
       activeQuiz.value = updated;
     }
-    await fetchQuizzes();
+    await fetchQuizzes(lastSearch);
     return updated;
   }
 
@@ -102,39 +102,70 @@ export const useQuizStore = defineStore('quiz:store', () => {
     quizId: string,
     payload: { content: string; format: string },
   ) {
-    const result = await appendQuizQuestionsInDb(quizId, payload);
+    const result = await activeRepo.appendQuizQuestions(quizId, payload);
     if (activeQuiz.value?.id === quizId) {
       activeQuiz.value = result.quiz;
     }
-    await fetchQuizzes();
+    await fetchQuizzes(lastSearch);
     return result;
   }
 
   async function importAllQuizData(raw: unknown) {
-    const summary = await importAllQuizDataInDb(raw);
-    await fetchQuizzes();
+    const summary = await activeRepo.importAllQuizData(raw);
+    await fetchQuizzes(lastSearch);
     return summary;
   }
 
   async function importQuiz(payload: ImportQuizRequest) {
-    const created = await importQuizInDb(payload);
-    await fetchQuizzes();
+    const created = await activeRepo.importQuiz(payload);
+    await fetchQuizzes(lastSearch);
     return created;
   }
 
   async function installPack(pack: HubPackInput) {
-    const result = await installPackInDb(pack);
-    await fetchQuizzes();
+    const result = await activeRepo.installPack(pack);
+    await fetchQuizzes(lastSearch);
     return result;
   }
 
   async function loadInstalledPacks() {
-    return listInstalledPacks();
+    return activeRepo.listInstalledPacks();
+  }
+
+  async function exportAllQuizData() {
+    return activeRepo.exportAllQuizData();
+  }
+
+  async function getAnsweredQuestionIds(quizId: string) {
+    return activeRepo.getAnsweredQuestionIds(quizId);
   }
 
   async function deleteQuiz(id: string) {
-    await deleteQuizInDb(id);
+    await activeRepo.deleteQuiz(id);
     quizzes.value = quizzes.value.filter((q) => q.id !== id);
+    if (activeQuiz.value?.id === id) {
+      activeQuiz.value = null;
+    }
+  }
+
+  async function deleteQuizzes(ids: readonly string[]) {
+    const results = await Promise.allSettled(
+      ids.map((id) => activeRepo.deleteQuiz(id)),
+    );
+    const deletedIds = new Set<string>();
+    for (const [idx, result] of results.entries()) {
+      const id = ids[idx];
+      if (result.status === 'fulfilled' && id) {
+        deletedIds.add(id);
+      }
+    }
+    if (deletedIds.size > 0) {
+      quizzes.value = quizzes.value.filter((q) => !deletedIds.has(q.id));
+      if (activeQuiz.value && deletedIds.has(activeQuiz.value.id)) {
+        activeQuiz.value = null;
+      }
+    }
+    return { deletedIds, results };
   }
 
   async function submitAttempt(
@@ -143,7 +174,7 @@ export const useQuizStore = defineStore('quiz:store', () => {
     durationMs: number,
     answers: SubmitQuizAttemptRequest['answers'],
   ) {
-    const result = await submitAttemptInDb(quizId, {
+    const result = await activeRepo.submitAttempt(quizId, {
       answers,
       durationMs,
       mode,
@@ -151,7 +182,7 @@ export const useQuizStore = defineStore('quiz:store', () => {
     lastResult.value = result;
     recordStreakActivity(answers.length);
     await Promise.allSettled([
-      fetchQuizzes(),
+      fetchQuizzes(lastSearch),
       loadAttempts(quizId),
       loadMistakes(quizId),
     ]);
@@ -159,22 +190,27 @@ export const useQuizStore = defineStore('quiz:store', () => {
   }
 
   async function loadAttempts(quizId: string) {
-    attempts.value = await listAttempts(quizId);
+    attempts.value = await activeRepo.listAttempts(quizId);
     return attempts.value;
   }
 
   async function loadMistakes(quizId: string) {
-    mistakes.value = await listMistakes(quizId);
+    mistakes.value = await activeRepo.listMistakes(quizId);
     return mistakes.value;
   }
 
   async function loadLatestResult(quizId: string) {
-    const latest = await getLatestAttemptResult(quizId);
+    const latest = await activeRepo.getLatestAttemptResult(quizId);
     if (latest) {
       lastResult.value = latest;
     }
     return latest;
   }
+
+  const unsubscribe = activeRepo.subscribeChanges(() => {
+    void fetchQuizzes(lastSearch).catch(() => {});
+  });
+  onScopeDispose(unsubscribe);
 
   return {
     activeQuiz,
@@ -182,6 +218,8 @@ export const useQuizStore = defineStore('quiz:store', () => {
     attempts,
     createQuiz,
     deleteQuiz,
+    deleteQuizzes,
+    detailLoading,
     error,
     exportAllQuizData,
     fetchQuizzes,
@@ -190,6 +228,7 @@ export const useQuizStore = defineStore('quiz:store', () => {
     importQuiz,
     installPack,
     lastResult,
+    listLoading,
     loadAttempts,
     loadInstalledPacks,
     loadLatestResult,

@@ -1,0 +1,568 @@
+import type { QuizResponseInput } from '@operon/quiz-core';
+
+import type { PlayQuestionItem } from '../utils/session';
+
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  shallowRef,
+  watch,
+} from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+
+import { confirm } from '@operon/common-ui';
+import { isAnswerCorrect } from '@operon/quiz-core';
+
+import { toast } from '@operon-core/shadcn-ui';
+
+import { $t } from '../locales';
+import { useQuizStore } from '../stores/quiz';
+import {
+  buildPlaySession,
+  buildPlaySessionStorageKey,
+  clearPlaySession,
+  loadPlaySession,
+  parsePlaySessionOptions,
+  savePlaySession,
+  toOriginalIndices,
+} from '../utils/session';
+import {
+  isSoundEnabled,
+  playComplete,
+  playCorrect,
+  playNext,
+  playSelect,
+  playWrong,
+  toggleSound,
+} from '../utils/sound';
+import { useQuizTimer } from './useQuizTimer';
+
+export interface UsePlaySessionOptions {
+  onStopSpeech: () => void;
+}
+
+function mapDisplayToOriginal(
+  selectedDisplayIndices: readonly number[],
+  optionOrder: readonly number[],
+): number[] {
+  const mapped: number[] = [];
+  for (const displayIdx of selectedDisplayIndices) {
+    const originalIdx = optionOrder[displayIdx];
+    if (originalIdx !== undefined) mapped.push(originalIdx);
+  }
+  return mapped;
+}
+
+function scrollPageToTop() {
+  if (typeof document === 'undefined') return;
+  const scroller = document.querySelector<HTMLElement>(
+    '[data-layout-region="page-content"]',
+  );
+  if (!scroller) return;
+  scroller.scrollTo({
+    behavior: 'auto',
+    top: 0,
+  });
+}
+
+export function usePlaySession({ onStopSpeech }: UsePlaySessionOptions) {
+  const route = useRoute();
+  const router = useRouter();
+  const store = useQuizStore();
+
+  const quizId = computed(() => String(route.params.id ?? ''));
+  const mode = computed<'review_mistakes' | 'solo'>(() =>
+    route.query.mode === 'review_mistakes' ? 'review_mistakes' : 'solo',
+  );
+  const topicFilter = computed(() =>
+    typeof route.query.topic === 'string' ? route.query.topic.trim() : '',
+  );
+  const sessionOptions = computed(() => parsePlaySessionOptions(route.query));
+  const sessionStorageKey = computed(() =>
+    buildPlaySessionStorageKey(quizId.value, mode.value, sessionOptions.value),
+  );
+  const loadKey = computed(
+    () =>
+      `${quizId.value}|${mode.value}|${sessionStorageKey.value}|${topicFilter.value}`,
+  );
+  const isExamMode = computed(() => Boolean(sessionOptions.value.examMode));
+
+  const timer = useQuizTimer(sessionStorageKey);
+
+  const sessionItems = shallowRef<PlayQuestionItem[]>([]);
+  const totalAvailable = ref(0);
+  const currentIndex = ref(0);
+  const selectedMap = ref<Record<string, number[]>>({});
+  const checkedMap = ref<Record<string, boolean>>({});
+  const checkedCorrectMap = ref<Record<string, boolean>>({});
+  const flaggedMap = ref<Record<string, boolean>>({});
+  const questionStartedAt = ref(Date.now());
+  const responseMsMap = ref<Record<string, number>>({});
+  const submitting = ref(false);
+  const loading = ref(true);
+  const quizNotFound = ref(false);
+  const soundEnabled = ref(isSoundEnabled());
+  const loadError = ref<null | string>(null);
+  const submitError = ref<null | string>(null);
+
+  let isUnmounted = false;
+  let loadSeq = 0;
+  let persistTimer: null | ReturnType<typeof setTimeout> = null;
+  let hasPendingPersist = false;
+
+  const currentItem = computed(() => sessionItems.value[currentIndex.value]);
+  const currentQuestion = computed(() => currentItem.value?.question);
+  const isMultiSelect = computed(
+    () =>
+      currentQuestion.value?.questionType === 'multi' ||
+      currentQuestion.value?.questionType === 'survey',
+  );
+  const selectionHint = computed(() => {
+    const type = currentQuestion.value?.questionType;
+    if (type === 'multi') return $t('quiz.hintMulti');
+    if (type === 'survey') return $t('quiz.hintSurvey');
+    return $t('quiz.hintSingle');
+  });
+  const displayOptions = computed(() => {
+    const item = currentItem.value;
+    if (!item) return [];
+    return item.optionOrder.map(
+      (origIdx) => item.question.options[origIdx] ?? '',
+    );
+  });
+  const isChecked = computed(() =>
+    currentQuestion.value
+      ? Boolean(checkedMap.value[currentQuestion.value.id])
+      : false,
+  );
+  const currentSelected = computed(() =>
+    currentQuestion.value
+      ? (selectedMap.value[currentQuestion.value.id] ?? [])
+      : [],
+  );
+  const isCurrentCorrect = computed(() => {
+    const q = currentQuestion.value;
+    if (!q) return false;
+    const cached = checkedCorrectMap.value[q.id];
+    if (cached !== undefined) return cached;
+    const item = currentItem.value;
+    if (!item) return false;
+    return isAnswerCorrect(
+      item.question,
+      mapDisplayToOriginal(currentSelected.value, item.optionOrder),
+    );
+  });
+  const progressPct = computed(() => {
+    if (sessionItems.value.length === 0) return 0;
+    return Math.round(
+      ((currentIndex.value + 1) / sessionItems.value.length) * 100,
+    );
+  });
+  const liveScore = computed(() => {
+    let correct = 0;
+    let wrong = 0;
+    for (const item of sessionItems.value) {
+      const qid = item.question.id;
+      if (!checkedMap.value[qid]) continue;
+      const ok =
+        checkedCorrectMap.value[qid] ??
+        isAnswerCorrect(
+          item.question,
+          mapDisplayToOriginal(selectedMap.value[qid] ?? [], item.optionOrder),
+        );
+      if (ok) {
+        correct += 1;
+      } else {
+        wrong += 1;
+      }
+    }
+    return { correct, wrong };
+  });
+
+  function writeSessionNow() {
+    if (persistTimer !== null) {
+      clearTimeout(persistTimer);
+      persistTimer = null;
+    }
+    hasPendingPersist = false;
+    if (sessionItems.value.length === 0) return;
+    savePlaySession(sessionStorageKey.value, {
+      checkedMap: checkedMap.value,
+      currentIndex: currentIndex.value,
+      elapsedMs: timer.getElapsedMs(),
+      flaggedMap: flaggedMap.value,
+      items: sessionItems.value,
+      responseMsMap: responseMsMap.value,
+      selectedMap: selectedMap.value,
+      totalAvailable: totalAvailable.value,
+    });
+  }
+
+  function persistSession(immediate = false) {
+    if (sessionItems.value.length === 0) return;
+    if (immediate) {
+      writeSessionNow();
+      return;
+    }
+    hasPendingPersist = true;
+    if (persistTimer !== null) clearTimeout(persistTimer);
+    persistTimer = setTimeout(writeSessionNow, 350);
+  }
+
+  function handlePageHide() {
+    if (hasPendingPersist) writeSessionNow();
+  }
+
+  function onToggleSound() {
+    soundEnabled.value = toggleSound();
+  }
+
+  function toggleFlagCurrent() {
+    const q = currentQuestion.value;
+    if (!q) return;
+    flaggedMap.value[q.id] = !flaggedMap.value[q.id];
+    persistSession();
+  }
+
+  function goPrevious() {
+    if (currentIndex.value <= 0) return;
+    onStopSpeech();
+    currentIndex.value -= 1;
+    questionStartedAt.value = Date.now();
+    persistSession();
+    scrollPageToTop();
+  }
+
+  function jumpToQuestion(idx: number) {
+    if (idx < 0 || idx >= sessionItems.value.length) return;
+    onStopSpeech();
+    currentIndex.value = idx;
+    questionStartedAt.value = Date.now();
+    persistSession();
+    scrollPageToTop();
+  }
+
+  function selectOption(optIdx: number) {
+    const q = currentQuestion.value;
+    if (!q || isChecked.value) return;
+    if (q.questionType === 'multi' || q.questionType === 'survey') {
+      const existing = selectedMap.value[q.id] ?? [];
+      selectedMap.value[q.id] = existing.includes(optIdx)
+        ? existing.filter((x) => x !== optIdx)
+        : [...existing, optIdx];
+      playSelect();
+      persistSession();
+      return;
+    }
+    selectedMap.value[q.id] = [optIdx];
+    playSelect();
+    persistSession();
+  }
+
+  function checkCurrent() {
+    const item = currentItem.value;
+    const q = currentQuestion.value;
+    if (!item || !q || isChecked.value || currentSelected.value.length === 0) {
+      return;
+    }
+    responseMsMap.value[q.id] = Math.max(
+      100,
+      Date.now() - questionStartedAt.value,
+    );
+    checkedMap.value[q.id] = true;
+    const correct = isAnswerCorrect(
+      item.question,
+      mapDisplayToOriginal(currentSelected.value, item.optionOrder),
+    );
+    checkedCorrectMap.value[q.id] = correct;
+    if (correct) {
+      playCorrect();
+    } else {
+      playWrong();
+    }
+    persistSession();
+  }
+
+  async function reportCurrentQuestion() {
+    const q = currentQuestion.value;
+    if (!q) return;
+    const report = [
+      `Quiz ID: ${quizId.value}`,
+      `Quiz: ${store.activeQuiz?.title ?? ''}`,
+      `Question #${currentIndex.value + 1}: ${q.question}`,
+      `Options: ${q.options.join(' | ')}`,
+    ].join('\n');
+    try {
+      await navigator.clipboard?.writeText(report);
+      toast.success($t('quiz.reportCopiedMsg'));
+    } catch {
+      toast.info(report);
+    }
+  }
+
+  async function submitSessionNow() {
+    if (submitting.value || isUnmounted || sessionItems.value.length === 0) {
+      return;
+    }
+    const targetQuizId = quizId.value;
+    const targetMode = mode.value;
+    const targetStorageKey = sessionStorageKey.value;
+    const durationMs = timer.getElapsedMs();
+    const answers: QuizResponseInput[] = sessionItems.value.map((item) => ({
+      questionId: item.question.id,
+      responseMs: responseMsMap.value[item.question.id] ?? 0,
+      selectedIndices: toOriginalIndices(
+        selectedMap.value[item.question.id] ?? [],
+        item.optionOrder,
+      ),
+    }));
+
+    submitting.value = true;
+    submitError.value = null;
+    try {
+      await store.submitAttempt(targetQuizId, targetMode, durationMs, answers);
+    } catch (error) {
+      if (!isUnmounted && quizId.value === targetQuizId) {
+        submitError.value =
+          error instanceof Error ? error.message : String(error);
+      }
+      return;
+    } finally {
+      if (!isUnmounted) {
+        submitting.value = false;
+      }
+    }
+
+    if (persistTimer !== null) {
+      clearTimeout(persistTimer);
+      persistTimer = null;
+    }
+    hasPendingPersist = false;
+    clearPlaySession(targetStorageKey);
+    timer.clearPersistedCountdown(targetStorageKey);
+    if (isUnmounted || quizId.value !== targetQuizId) return;
+
+    timer.stopTimer();
+    onStopSpeech();
+    playComplete();
+    const resultsQuery: Record<string, string> = {};
+    if (typeof route.query.count === 'string') {
+      resultsQuery.count = route.query.count;
+    }
+    if (typeof route.query.shuffle === 'string') {
+      resultsQuery.shuffle = route.query.shuffle;
+    }
+    void router.push({
+      name: 'QuizResults',
+      params: { id: targetQuizId },
+      query: Object.keys(resultsQuery).length > 0 ? resultsQuery : undefined,
+    });
+  }
+
+  async function advanceOrFinish() {
+    onStopSpeech();
+    if (currentIndex.value + 1 < sessionItems.value.length) {
+      playNext();
+      currentIndex.value += 1;
+      questionStartedAt.value = Date.now();
+      persistSession();
+      scrollPageToTop();
+      return;
+    }
+
+    if (isExamMode.value) {
+      const unanswered = sessionItems.value.filter(
+        (item) => (selectedMap.value[item.question.id]?.length ?? 0) === 0,
+      ).length;
+      if (unanswered > 0) {
+        let confirmed = false;
+        await confirm({
+          beforeClose: ({ isConfirm }) => {
+            confirmed = Boolean(isConfirm);
+            return true;
+          },
+          cancelText: $t('common.cancel'),
+          confirmText: $t('quiz.submitExam'),
+          content: $t('quiz.unansweredConfirmDesc', { count: unanswered }),
+          icon: 'warning',
+          title: $t('quiz.unansweredConfirmTitle'),
+        }).catch(() => {});
+        if (!confirmed || isUnmounted) return;
+      }
+    }
+    await submitSessionNow();
+  }
+
+  async function loadSession() {
+    const seq = ++loadSeq;
+    const targetQuizId = quizId.value;
+    const targetMode = mode.value;
+    const targetOptions = sessionOptions.value;
+    const targetTopic = topicFilter.value;
+    const targetStorageKey = sessionStorageKey.value;
+
+    timer.stopTimer();
+    onStopSpeech();
+    loading.value = true;
+    loadError.value = null;
+    submitError.value = null;
+    quizNotFound.value = false;
+    sessionItems.value = [];
+    totalAvailable.value = 0;
+    currentIndex.value = 0;
+    selectedMap.value = {};
+    checkedMap.value = {};
+    checkedCorrectMap.value = {};
+    flaggedMap.value = {};
+    responseMsMap.value = {};
+
+    try {
+      const detail = await store.openQuiz(targetQuizId);
+      if (isUnmounted || seq !== loadSeq) return;
+      if (!detail) {
+        quizNotFound.value = true;
+        return;
+      }
+
+      let rawQuestions =
+        targetMode === 'review_mistakes' || targetOptions.source === 'mistakes'
+          ? await store.loadMistakes(targetQuizId)
+          : detail.questions;
+      if (isUnmounted || seq !== loadSeq) return;
+
+      if (targetTopic) {
+        rawQuestions = rawQuestions.filter((q) => q.topic === targetTopic);
+      }
+
+      if (
+        targetMode !== 'review_mistakes' &&
+        targetOptions.source === 'unseen'
+      ) {
+        const answeredIds = await store.getAnsweredQuestionIds(targetQuizId);
+        if (isUnmounted || seq !== loadSeq) return;
+        const unseen = rawQuestions.filter((q) => !answeredIds.has(q.id));
+        const seen = rawQuestions.filter((q) => answeredIds.has(q.id));
+        rawQuestions = [...unseen, ...seen];
+      }
+
+      const restored = targetTopic
+        ? null
+        : loadPlaySession(targetStorageKey, rawQuestions);
+      if (restored) {
+        sessionItems.value = restored.items;
+        totalAvailable.value = restored.totalAvailable;
+        currentIndex.value = restored.currentIndex;
+        selectedMap.value = restored.selectedMap;
+        checkedMap.value = restored.checkedMap;
+        const restoredCorrect: Record<string, boolean> = {};
+        for (const item of restored.items) {
+          const qid = item.question.id;
+          if (restored.checkedMap[qid]) {
+            restoredCorrect[qid] = isAnswerCorrect(
+              item.question,
+              mapDisplayToOriginal(
+                restored.selectedMap[qid] ?? [],
+                item.optionOrder,
+              ),
+            );
+          }
+        }
+        checkedCorrectMap.value = restoredCorrect;
+        flaggedMap.value = restored.flaggedMap;
+        responseMsMap.value = restored.responseMsMap;
+        timer.initialize(restored.elapsedMs, targetOptions.limitMinutes);
+        questionStartedAt.value = Date.now();
+        if (!isUnmounted && seq === loadSeq) {
+          timer.startTimer();
+        }
+        return;
+      }
+
+      totalAvailable.value = rawQuestions.length;
+      sessionItems.value =
+        targetMode === 'review_mistakes'
+          ? buildPlaySession(rawQuestions, { shuffle: false })
+          : buildPlaySession(rawQuestions, targetOptions);
+      timer.initialize(0, targetOptions.limitMinutes);
+      questionStartedAt.value = Date.now();
+      if (!isUnmounted && seq === loadSeq) {
+        timer.startTimer();
+        persistSession(true);
+      }
+    } catch (error) {
+      if (!isUnmounted && seq === loadSeq) {
+        loadError.value =
+          error instanceof Error ? error.message : String(error);
+      }
+    } finally {
+      if (!isUnmounted && seq === loadSeq) {
+        loading.value = false;
+      }
+    }
+  }
+
+  onMounted(() => {
+    if (typeof window !== 'undefined') {
+      window.addEventListener('beforeunload', handlePageHide);
+    }
+    void loadSession();
+  });
+
+  watch(loadKey, () => {
+    if (!isUnmounted) {
+      void loadSession();
+    }
+  });
+
+  onBeforeUnmount(() => {
+    isUnmounted = true;
+    if (hasPendingPersist) writeSessionNow();
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('beforeunload', handlePageHide);
+    }
+    timer.stopTimer();
+    onStopSpeech();
+  });
+
+  return {
+    advanceOrFinish,
+    checkCurrent,
+    checkedCorrectMap,
+    checkedMap,
+    currentIndex,
+    currentItem,
+    currentQuestion,
+    currentSelected,
+    displayOptions,
+    flaggedMap,
+    goPrevious,
+    isChecked,
+    isCurrentCorrect,
+    isExamMode,
+    isMultiSelect,
+    jumpToQuestion,
+    liveScore,
+    loadError,
+    loading,
+    mode,
+    onToggleSound,
+    progressPct,
+    quizId,
+    quizNotFound,
+    reportCurrentQuestion,
+    selectedMap,
+    selectOption,
+    selectionHint,
+    sessionItems,
+    sessionOptions,
+    soundEnabled,
+    store,
+    submitError,
+    submitting,
+    timer,
+    toggleFlagCurrent,
+    totalAvailable,
+  };
+}

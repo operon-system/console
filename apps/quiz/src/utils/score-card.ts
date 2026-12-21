@@ -1,3 +1,5 @@
+import { downloadBlob } from './download';
+
 export interface ScoreCardPayload {
   accuracyPct: number;
   dateLabel: string;
@@ -29,28 +31,63 @@ function drawRoundedRect(
   ctx.closePath();
 }
 
-function wrapText(
-  ctx: CanvasRenderingContext2D,
+function fitWithEllipsis(
+  ctx: Pick<CanvasRenderingContext2D, 'measureText'>,
+  text: string,
+  maxWidth: number,
+): string {
+  if (ctx.measureText(text).width <= maxWidth) return text;
+  const chars = [...text];
+  while (chars.length > 0) {
+    chars.pop();
+    const candidate = `${chars.join('').trimEnd()}\u2026`;
+    if (ctx.measureText(candidate).width <= maxWidth) return candidate;
+  }
+  return '\u2026';
+}
+
+export function wrapText(
+  ctx: Pick<CanvasRenderingContext2D, 'measureText'>,
   text: string,
   maxWidth: number,
   maxLines: number,
 ): string[] {
-  const words = text.trim().split(/\s+/);
+  if (maxLines <= 0) return [];
+  const trimmed = text.trim();
+  if (!trimmed) return [];
+  const words = trimmed.split(/\s+/);
   const lines: string[] = [];
   let current = '';
+
   for (const word of words) {
     const candidate = current ? `${current} ${word}` : word;
     if (ctx.measureText(candidate).width <= maxWidth) {
       current = candidate;
-    } else {
-      if (current) lines.push(current);
+      continue;
+    }
+    if (lines.length === maxLines - 1) {
+      lines.push(
+        fitWithEllipsis(ctx, current ? `${current}\u2026` : word, maxWidth),
+      );
+      return lines;
+    }
+    if (current) {
+      lines.push(current);
       current = word;
-      if (lines.length === maxLines - 1) break;
+    } else {
+      lines.push(fitWithEllipsis(ctx, word, maxWidth));
+      current = '';
     }
   }
-  if (current) lines.push(current);
-  if (lines.length > maxLines) return lines.slice(0, maxLines);
-  return lines;
+
+  if (current) {
+    lines.push(
+      ctx.measureText(current).width <= maxWidth
+        ? current
+        : fitWithEllipsis(ctx, current, maxWidth),
+    );
+  }
+  return lines.slice(0, maxLines);
 }
 
 /** Renders a clean 1080x600 branded PNG score card for sharing in messaging apps. */
@@ -151,7 +188,7 @@ export async function renderScoreCardBlob(
 
 export async function shareOrDownloadScoreCard(
   payload: ScoreCardPayload,
-): Promise<'downloaded' | 'shared'> {
+): Promise<'cancelled' | 'downloaded' | 'shared'> {
   const blob = await renderScoreCardBlob(payload);
   const filename = 'operon-quiz-score.png';
   const file = new File([blob], filename, { type: 'image/png' });
@@ -170,17 +207,12 @@ export async function shareOrDownloadScoreCard(
       return 'shared';
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') {
-        return 'shared';
+        return 'cancelled';
       }
       // Fall back to download if OS share sheet fails.
     }
   }
 
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = filename;
-  anchor.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  downloadBlob(filename, blob);
   return 'downloaded';
 }

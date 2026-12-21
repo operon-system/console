@@ -2,6 +2,15 @@ import type { QuizQuestionRecord } from '@operon/quiz-core';
 
 import { isAnswerCorrect } from '@operon/quiz-core';
 
+import {
+  hasUnsafePrototypeKey,
+  isPlainObject,
+  removeStorageKey,
+  writeStorageJson,
+} from './storage';
+
+export { QUICK_SESSION_COUNTS } from './constants';
+
 export interface PlayQuestionItem {
   /** Maps displayed option index -> original index in question.options */
   optionOrder: number[];
@@ -20,8 +29,6 @@ export interface PlaySessionOptions {
   shuffleQuestions?: boolean;
   source?: PlaySourceMode;
 }
-
-export const QUICK_SESSION_COUNTS = [20, 30, 40] as const;
 
 /** Deterministic seeded PRNG (Mulberry32) so matching exam codes generate identical papers. */
 export function createSeededRng(seedText: string): () => number {
@@ -237,18 +244,24 @@ export function buildPlaySessionStorageKey(
   mode: 'review_mistakes' | 'solo',
   options: PlaySessionOptions,
 ): string {
+  const encodedQuizId = encodeURIComponent(quizId);
   const countPart = options.count ?? 'all';
-  const shufflePart = options.shuffle ? '1' : '0';
+  const shuffleQ = options.shuffleQuestions ?? Boolean(options.shuffle);
+  const shuffleO = options.shuffleOptions ?? Boolean(options.shuffle);
+  const shufflePart = `${shuffleQ ? '1' : '0'}${shuffleO ? '1' : '0'}`;
   const extra = [
     options.examMode ? 'ex1' : '',
     options.source && options.source !== 'all' ? options.source : '',
-    options.seed ? `s${options.seed}` : '',
+    options.limitMinutes && options.limitMinutes > 0
+      ? `lm${options.limitMinutes}`
+      : '',
+    options.seed ? `s${encodeURIComponent(options.seed)}` : '',
   ]
     .filter(Boolean)
     .join('-');
   return extra
-    ? `${PLAY_SESSION_STORAGE_PREFIX}${quizId}:${mode}:${countPart}:${shufflePart}:${extra}`
-    : `${PLAY_SESSION_STORAGE_PREFIX}${quizId}:${mode}:${countPart}:${shufflePart}`;
+    ? `${PLAY_SESSION_STORAGE_PREFIX}${encodedQuizId}:${mode}:${countPart}:${shufflePart}:${extra}`
+    : `${PLAY_SESSION_STORAGE_PREFIX}${encodedQuizId}:${mode}:${countPart}:${shufflePart}`;
 }
 
 function isValidOptionOrder(
@@ -272,6 +285,80 @@ function isValidOptionOrder(
   return seen.size === optionCount;
 }
 
+function sanitizeBooleanMap(raw: unknown): Record<string, boolean> {
+  if (!isPlainObject(raw) || hasUnsafePrototypeKey(raw)) return {};
+  const out: Record<string, boolean> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (typeof value === 'boolean') out[key] = value;
+  }
+  return out;
+}
+
+function sanitizeNumberMap(raw: unknown): Record<string, number> {
+  if (!isPlainObject(raw) || hasUnsafePrototypeKey(raw)) return {};
+  const out: Record<string, number> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (typeof value === 'number' && Number.isFinite(value) && value >= 0) {
+      out[key] = value;
+    }
+  }
+  return out;
+}
+
+function sanitizeSelectedMap(raw: unknown): Record<string, number[]> {
+  if (!isPlainObject(raw) || hasUnsafePrototypeKey(raw)) return {};
+  const out: Record<string, number[]> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (!Array.isArray(value)) continue;
+    const valid = value.filter(
+      (idx): idx is number =>
+        typeof idx === 'number' && Number.isInteger(idx) && idx >= 0,
+    );
+    out[key] = valid;
+  }
+  return out;
+}
+
+/** Removes expired or corrupt saved play sessions across all quizzes. */
+export function sweepExpiredPlaySessions(nowMs = Date.now()): number {
+  const storage = globalThis.localStorage;
+  if (!storage) return 0;
+  let removed = 0;
+  try {
+    const staleKeys: string[] = [];
+    for (let i = 0; i < storage.length; i += 1) {
+      const key = storage.key(i);
+      if (!key || !key.startsWith(PLAY_SESSION_STORAGE_PREFIX)) continue;
+      const raw = storage.getItem(key);
+      if (!raw) {
+        staleKeys.push(key);
+        continue;
+      }
+      try {
+        const parsed: unknown = JSON.parse(raw);
+        if (
+          !isPlainObject(parsed) ||
+          hasUnsafePrototypeKey(parsed) ||
+          typeof parsed.savedAt !== 'number' ||
+          !Number.isFinite(parsed.savedAt) ||
+          nowMs - parsed.savedAt > PLAY_SESSION_TTL_MS
+        ) {
+          staleKeys.push(key);
+        }
+      } catch {
+        staleKeys.push(key);
+      }
+    }
+    for (const key of staleKeys) {
+      storage.removeItem(key);
+      removed += 1;
+    }
+  } catch {
+    return removed;
+  }
+  return removed;
+}
+
 export function savePlaySession(
   storageKey: string,
   session: {
@@ -286,33 +373,26 @@ export function savePlaySession(
   },
   nowMs = Date.now(),
 ): void {
-  try {
-    const payload: PersistedPlaySession = {
-      checkedMap: session.checkedMap,
-      currentIndex: session.currentIndex,
-      elapsedMs: Math.max(0, Math.round(session.elapsedMs)),
-      flaggedMap: session.flaggedMap ?? {},
-      items: session.items.map((item) => ({
-        optionOrder: [...item.optionOrder],
-        questionId: item.question.id,
-      })),
-      responseMsMap: session.responseMsMap,
-      savedAt: nowMs,
-      selectedMap: session.selectedMap,
-      totalAvailable: session.totalAvailable,
-    };
-    globalThis.localStorage?.setItem(storageKey, JSON.stringify(payload));
-  } catch {
-    // Ignore storage quota or privacy mode errors.
-  }
+  sweepExpiredPlaySessions(nowMs);
+  const payload: PersistedPlaySession = {
+    checkedMap: session.checkedMap,
+    currentIndex: session.currentIndex,
+    elapsedMs: Math.max(0, Math.round(session.elapsedMs)),
+    flaggedMap: session.flaggedMap ?? {},
+    items: session.items.map((item) => ({
+      optionOrder: [...item.optionOrder],
+      questionId: item.question.id,
+    })),
+    responseMsMap: session.responseMsMap,
+    savedAt: nowMs,
+    selectedMap: session.selectedMap,
+    totalAvailable: session.totalAvailable,
+  };
+  writeStorageJson(storageKey, payload);
 }
 
 export function clearPlaySession(storageKey: string): void {
-  try {
-    globalThis.localStorage?.removeItem(storageKey);
-  } catch {
-    // Ignore storage failures.
-  }
+  removeStorageKey(storageKey);
 }
 
 export interface InProgressSessionSummary {
@@ -325,6 +405,93 @@ export interface InProgressSessionSummary {
   total: number;
 }
 
+function parseSessionSummaryEntry(
+  key: string,
+  suffix: string,
+  raw: string,
+  nowMs: number,
+): InProgressSessionSummary | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!isPlainObject(parsed) || hasUnsafePrototypeKey(parsed)) return null;
+  if (
+    typeof parsed.savedAt !== 'number' ||
+    !Number.isFinite(parsed.savedAt) ||
+    nowMs - parsed.savedAt > PLAY_SESSION_TTL_MS ||
+    !Array.isArray(parsed.items) ||
+    parsed.items.length === 0
+  ) {
+    return null;
+  }
+  const parts = suffix.split(':');
+  const mode: 'review_mistakes' | 'solo' =
+    parts[0] === 'review_mistakes' ? 'review_mistakes' : 'solo';
+  const countPart = parts[1];
+  const count =
+    countPart && countPart !== 'all'
+      ? Number.parseInt(countPart, 10)
+      : undefined;
+  const shufflePart = parts[2];
+  const shuffle =
+    shufflePart === '1' ||
+    shufflePart === '10' ||
+    shufflePart === '01' ||
+    shufflePart === '11';
+  return {
+    count: Number.isInteger(count) && (count ?? 0) > 0 ? count : undefined,
+    currentIndex:
+      typeof parsed.currentIndex === 'number' &&
+      Number.isInteger(parsed.currentIndex)
+        ? Math.min(Math.max(0, parsed.currentIndex), parsed.items.length - 1)
+        : 0,
+    mode,
+    savedAt: parsed.savedAt,
+    shuffle,
+    storageKey: key,
+    total: parsed.items.length,
+  };
+}
+
+/** Collects the freshest valid in-progress session per quiz in a single localStorage scan. */
+export function collectInProgressSessions(
+  nowMs = Date.now(),
+): Record<string, InProgressSessionSummary> {
+  const storage = globalThis.localStorage;
+  if (!storage) return {};
+  sweepExpiredPlaySessions(nowMs);
+  const result: Record<string, InProgressSessionSummary> = {};
+  try {
+    for (let i = 0; i < storage.length; i += 1) {
+      const key = storage.key(i);
+      if (!key || !key.startsWith(PLAY_SESSION_STORAGE_PREFIX)) continue;
+      const rest = key.slice(PLAY_SESSION_STORAGE_PREFIX.length);
+      const colonIdx = rest.indexOf(':');
+      if (colonIdx <= 0) continue;
+      const raw = storage.getItem(key);
+      if (!raw) continue;
+      const candidate = parseSessionSummaryEntry(
+        key,
+        rest.slice(colonIdx + 1),
+        raw,
+        nowMs,
+      );
+      if (!candidate) continue;
+      const quizId = decodeURIComponent(rest.slice(0, colonIdx));
+      const existing = result[quizId];
+      if (!existing || candidate.savedAt > existing.savedAt) {
+        result[quizId] = candidate;
+      }
+    }
+  } catch {
+    return {};
+  }
+  return result;
+}
+
 /** Finds the freshest valid in-progress session saved in localStorage for a quiz. */
 export function findInProgressSession(
   quizId: string,
@@ -332,7 +499,8 @@ export function findInProgressSession(
 ): InProgressSessionSummary | null {
   const storage = globalThis.localStorage;
   if (!storage) return null;
-  const prefix = `${PLAY_SESSION_STORAGE_PREFIX}${quizId}:`;
+  sweepExpiredPlaySessions(nowMs);
+  const prefix = `${PLAY_SESSION_STORAGE_PREFIX}${encodeURIComponent(quizId)}:`;
   let freshest: InProgressSessionSummary | null = null;
   try {
     for (let i = 0; i < storage.length; i += 1) {
@@ -340,41 +508,13 @@ export function findInProgressSession(
       if (!key || !key.startsWith(prefix)) continue;
       const raw = storage.getItem(key);
       if (!raw) continue;
-      const parsed = JSON.parse(raw) as Partial<PersistedPlaySession>;
-      if (
-        typeof parsed.savedAt !== 'number' ||
-        nowMs - parsed.savedAt > PLAY_SESSION_TTL_MS ||
-        !Array.isArray(parsed.items) ||
-        parsed.items.length === 0
-      ) {
-        continue;
-      }
-      const parts = key.slice(prefix.length).split(':');
-      const mode: 'review_mistakes' | 'solo' =
-        parts[0] === 'review_mistakes' ? 'review_mistakes' : 'solo';
-      const countPart = parts[1];
-      const count =
-        countPart && countPart !== 'all'
-          ? Number.parseInt(countPart, 10)
-          : undefined;
-      const shuffle = parts[2] === '1';
-      const candidate: InProgressSessionSummary = {
-        count: Number.isInteger(count) && (count ?? 0) > 0 ? count : undefined,
-        currentIndex:
-          typeof parsed.currentIndex === 'number' &&
-          Number.isInteger(parsed.currentIndex)
-            ? Math.min(
-                Math.max(0, parsed.currentIndex),
-                parsed.items.length - 1,
-              )
-            : 0,
-        mode,
-        savedAt: parsed.savedAt,
-        shuffle,
-        storageKey: key,
-        total: parsed.items.length,
-      };
-      if (!freshest || candidate.savedAt > freshest.savedAt) {
+      const candidate = parseSessionSummaryEntry(
+        key,
+        key.slice(prefix.length),
+        raw,
+        nowMs,
+      );
+      if (candidate && (!freshest || candidate.savedAt > freshest.savedAt)) {
         freshest = candidate;
       }
     }
@@ -388,7 +528,7 @@ export function findInProgressSession(
 export function clearQuizSessions(quizId: string): void {
   const storage = globalThis.localStorage;
   if (!storage) return;
-  const prefix = `${PLAY_SESSION_STORAGE_PREFIX}${quizId}:`;
+  const prefix = `${PLAY_SESSION_STORAGE_PREFIX}${encodeURIComponent(quizId)}:`;
   try {
     const keysToRemove: string[] = [];
     for (let i = 0; i < storage.length; i += 1) {
@@ -416,9 +556,12 @@ export function loadPlaySession(
   if (!raw) return null;
 
   try {
-    const parsed = JSON.parse(raw) as Partial<PersistedPlaySession>;
+    const parsed: unknown = JSON.parse(raw);
     if (
+      !isPlainObject(parsed) ||
+      hasUnsafePrototypeKey(parsed) ||
       typeof parsed.savedAt !== 'number' ||
+      !Number.isFinite(parsed.savedAt) ||
       nowMs - parsed.savedAt > PLAY_SESSION_TTL_MS ||
       !Array.isArray(parsed.items) ||
       parsed.items.length === 0
@@ -430,7 +573,7 @@ export function loadPlaySession(
     const byId = new Map(availableQuestions.map((q) => [q.id, q]));
     const items: PlayQuestionItem[] = [];
     for (const entry of parsed.items) {
-      if (!entry || typeof entry.questionId !== 'string') {
+      if (!isPlainObject(entry) || typeof entry.questionId !== 'string') {
         clearPlaySession(storageKey);
         return null;
       }
@@ -453,10 +596,7 @@ export function loadPlaySession(
     const currentIndex = Math.min(Math.max(0, rawIndex), items.length - 1);
 
     return {
-      checkedMap:
-        parsed.checkedMap && typeof parsed.checkedMap === 'object'
-          ? parsed.checkedMap
-          : {},
+      checkedMap: sanitizeBooleanMap(parsed.checkedMap),
       currentIndex,
       elapsedMs:
         typeof parsed.elapsedMs === 'number' &&
@@ -464,21 +604,14 @@ export function loadPlaySession(
         parsed.elapsedMs >= 0
           ? parsed.elapsedMs
           : 0,
-      flaggedMap:
-        parsed.flaggedMap && typeof parsed.flaggedMap === 'object'
-          ? parsed.flaggedMap
-          : {},
+      flaggedMap: sanitizeBooleanMap(parsed.flaggedMap),
       items,
-      responseMsMap:
-        parsed.responseMsMap && typeof parsed.responseMsMap === 'object'
-          ? parsed.responseMsMap
-          : {},
-      selectedMap:
-        parsed.selectedMap && typeof parsed.selectedMap === 'object'
-          ? parsed.selectedMap
-          : {},
+      responseMsMap: sanitizeNumberMap(parsed.responseMsMap),
+      selectedMap: sanitizeSelectedMap(parsed.selectedMap),
       totalAvailable:
-        typeof parsed.totalAvailable === 'number' && parsed.totalAvailable > 0
+        typeof parsed.totalAvailable === 'number' &&
+        Number.isFinite(parsed.totalAvailable) &&
+        parsed.totalAvailable > 0
           ? parsed.totalAvailable
           : availableQuestions.length,
     };

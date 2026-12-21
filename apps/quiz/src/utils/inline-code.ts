@@ -3,15 +3,17 @@ export interface InlineTextSegment {
   text: string;
 }
 
+const INLINE_CODE_PATTERN = /`([^`\r\n]+)`/g;
+
 /** Splits text on single-line backtick spans (`code`) without using HTML injection. */
 export function parseInlineCode(input: string): InlineTextSegment[] {
   if (!input) return [];
   if (!input.includes('`')) return [{ code: false, text: input }];
 
   const segments: InlineTextSegment[] = [];
-  const pattern = /`([^`\r\n]+)`/g;
+  INLINE_CODE_PATTERN.lastIndex = 0;
   let lastIndex = 0;
-  let match = pattern.exec(input);
+  let match = INLINE_CODE_PATTERN.exec(input);
 
   while (match !== null) {
     if (match.index > lastIndex) {
@@ -22,7 +24,7 @@ export function parseInlineCode(input: string): InlineTextSegment[] {
       segments.push({ code: true, text: codeText });
     }
     lastIndex = match.index + match[0].length;
-    match = pattern.exec(input);
+    match = INLINE_CODE_PATTERN.exec(input);
   }
 
   if (lastIndex < input.length) {

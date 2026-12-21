@@ -128,6 +128,8 @@ export function useOperonVxeTable<
   const sortField = ref<string | undefined>();
   const sortOrder = ref<'asc' | 'desc' | undefined>();
   let fetchSeq = 0;
+  let hasAppliedInitialColumnState = false;
+  let lastGridInstance: unknown = null;
   const infiniteScroll = ref(
     savedState?.infiniteScroll ?? options.defaultInfiniteScroll ?? true,
   );
@@ -310,7 +312,6 @@ export function useOperonVxeTable<
         pageSize: nextPageSize,
       });
     },
-    { deep: true },
   );
 
   async function loadPage(
@@ -360,11 +361,16 @@ export function useOperonVxeTable<
       }
       const grid = options.gridRef.value?.getGrid();
       if (grid) {
+        if (grid !== lastGridInstance) {
+          lastGridInstance = grid;
+          hasAppliedInitialColumnState = false;
+        }
         await grid.reloadData(result.items);
         if (seq !== fetchSeq) {
           return;
         }
-        if (!silent) {
+        if (!silent && !hasAppliedInitialColumnState) {
+          hasAppliedInitialColumnState = true;
           await applyPersistedColumnState();
           if (seq !== fetchSeq) {
             return;

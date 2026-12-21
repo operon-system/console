@@ -1,6 +1,10 @@
 /* cspell:ignore phuong thuc duong gdpt hinh khoi giac suat viet chinh doc hieu tap lam van */
 import type { HubPackSummary } from '../quiz-repo';
 
+import { normalizeSearchText } from '@operon/quiz-core';
+
+export { normalizeSearchText } from '@operon/quiz-core';
+
 export const KNOWN_CATEGORY_I18N_KEYS: Record<string, string> = {
   general: 'quiz.hubCategoryGeneral',
   java: 'quiz.hubCategoryJava',
@@ -61,16 +65,6 @@ export interface FilterHubPacksOptions {
   tagLabel?: (tag: string) => string;
 }
 
-/** Normalizes text for Vietnamese diacritic-insensitive and punctuation-tolerant matching. */
-export function normalizeSearchText(value: string): string {
-  return value
-    .normalize('NFD')
-    .replaceAll(/\p{Diacritic}/gu, '')
-    .replaceAll(/[\u0110\u0111]/g, 'd')
-    .trim()
-    .toLowerCase();
-}
-
 export function collectHubTags(packs: readonly HubPackSummary[]): HubTagStat[] {
   const counts = new Map<string, number>();
   for (const pack of packs) {
@@ -96,7 +90,11 @@ export function filterHubPacks(
     .filter(Boolean);
 
   return packs.filter((pack) => {
-    if (difficulty && difficulty !== 'all' && pack.difficulty !== difficulty) {
+    if (
+      difficulty &&
+      difficulty !== 'all' &&
+      pack.difficulty.trim().toLowerCase() !== difficulty
+    ) {
       return false;
     }
     if (selectedTags.length > 0) {

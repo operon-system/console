@@ -62,8 +62,8 @@ import { exportQuizFile } from '../../utils/export';
 import {
   buildPlayQueryParams,
   clearQuizSessions,
+  collectInProgressSessions,
   defaultQuizCount,
-  findInProgressSession,
   QUICK_SESSION_COUNTS,
 } from '../../utils/session';
 import { getStreakSummary } from '../../utils/streak';
@@ -153,11 +153,64 @@ async function handlePrint(quiz: QuizSummaryRecord) {
 }
 
 function refreshInProgressMap() {
-  const next: Record<string, InProgressSessionSummary | null> = {};
-  for (const q of store.quizzes) {
-    next[q.id] = findInProgressSession(q.id);
+  inProgressMap.value = collectInProgressSessions();
+}
+
+function parseSessionOptionsFromSummary(
+  quizId: string,
+  session: InProgressSessionSummary,
+): PlaySessionOptions {
+  const options: PlaySessionOptions = {
+    count: session.count,
+  };
+  const prefix = `operon-quiz-play-session:v1:${encodeURIComponent(quizId)}:`;
+  if (!session.storageKey.startsWith(prefix)) {
+    if (session.shuffle) {
+      options.shuffleQuestions = true;
+      options.shuffleOptions = true;
+    }
+    return options;
   }
-  inProgressMap.value = next;
+  const parts = session.storageKey.slice(prefix.length).split(':');
+  const shufflePart = parts[2] ?? '';
+  if (/^[01]{2}$/.test(shufflePart)) {
+    options.shuffleQuestions = shufflePart[0] === '1';
+    options.shuffleOptions = shufflePart[1] === '1';
+  } else if (session.shuffle) {
+    options.shuffleQuestions = true;
+    options.shuffleOptions = true;
+  } else {
+    options.shuffleQuestions = false;
+    options.shuffleOptions = false;
+  }
+
+  let rest = parts.slice(3).join(':');
+  if (rest === 'ex1' || rest.startsWith('ex1-')) {
+    options.examMode = true;
+    rest = rest.slice(3).replace(/^-/, '');
+  }
+  if (rest === 'mistakes' || rest.startsWith('mistakes-')) {
+    options.source = 'mistakes';
+    rest = rest.slice('mistakes'.length).replace(/^-/, '');
+  } else if (rest === 'unseen' || rest.startsWith('unseen-')) {
+    options.source = 'unseen';
+    rest = rest.slice('unseen'.length).replace(/^-/, '');
+  }
+  const limitMatch = /^lm(\d+)(?:-|$)/.exec(rest);
+  if (limitMatch?.[1]) {
+    const limit = Number.parseInt(limitMatch[1], 10);
+    if (Number.isInteger(limit) && limit > 0) options.limitMinutes = limit;
+    rest = rest.slice(limitMatch[0].length);
+  }
+  if (rest.startsWith('s') && rest.length > 1) {
+    const rawSeed = rest.slice(1);
+    try {
+      options.seed = decodeURIComponent(rawSeed);
+    } catch {
+      options.seed = rawSeed;
+    }
+  }
+  return options;
 }
 
 function resumeQuiz(quiz: QuizSummaryRecord) {
@@ -166,15 +219,11 @@ function resumeQuiz(quiz: QuizSummaryRecord) {
     playQuiz(quiz, 'solo');
     return;
   }
-  const query: Record<string, string> = {};
+  const query = buildPlayQueryParams(
+    parseSessionOptionsFromSummary(quiz.id, session),
+  );
   if (session.mode === 'review_mistakes') {
     query.mode = 'review_mistakes';
-  }
-  if (session.count !== undefined) {
-    query.count = String(session.count);
-  }
-  if (session.shuffle) {
-    query.shuffle = '1';
   }
   void router.push({
     name: 'QuizPlay',
@@ -215,6 +264,22 @@ function availableCountOptions(totalQuestions: number): number[] {
   const presets = QUICK_SESSION_COUNTS.filter((n) => n < totalQuestions);
   return presets.length > 0 ? [...presets, 0] : [];
 }
+
+const logoMap = computed(() => {
+  const map = new Map<string, null | string>();
+  for (const quiz of store.quizzes) {
+    map.set(quiz.id, resolvePackLogo(quiz));
+  }
+  return map;
+});
+
+const countOptionsMap = computed(() => {
+  const map = new Map<string, number[]>();
+  for (const quiz of store.quizzes) {
+    map.set(quiz.id, availableCountOptions(quiz.questionCount));
+  }
+  return map;
+});
 
 function getSelectedCount(quiz: QuizSummaryRecord): number {
   return selectedCounts.value[quiz.id] ?? defaultQuizCount(quiz.questionCount);
@@ -291,11 +356,15 @@ async function handleBulkDelete(
   await confirm({
     beforeClose: async ({ isConfirm }) => {
       if (!isConfirm) return true;
-      const results = await Promise.allSettled(
-        picked.map((quiz) => store.deleteQuiz(quiz.id)),
+      const { deletedIds, results } = await store.deleteQuizzes(
+        picked.map((quiz) => quiz.id),
       );
-      const deleted = results.filter((r) => r.status === 'fulfilled').length;
+      for (const id of deletedIds) {
+        clearQuizSessions(id);
+      }
+      const deleted = deletedIds.size;
       if (deleted > 0) {
+        refreshInProgressMap();
         emit(
           'notify',
           'success',
@@ -384,6 +453,7 @@ const {
   toolbarColumns,
   totalRows,
 } = useOperonVxeTable<QuizSummaryRecord>({
+  autoFetch: false,
   bulkActions: ({ clearSelection: clearSel, selectedRows: picked }) => [
     {
       id: 'library-bulk',
@@ -417,11 +487,6 @@ const {
 
 const displayedRows = computed(() => gridOptions.value.data ?? []);
 
-const mergedGridOptions = computed(() => ({
-  ...gridOptions.value,
-  loading: store.loading && !initialLoading.value,
-}));
-
 function handleCellDblclick(
   params: VxeTableDefines.CellDblclickEventParams<QuizSummaryRecord>,
 ) {
@@ -429,25 +494,31 @@ function handleCellDblclick(
   playQuiz(params.row, 'solo');
 }
 
+let isFetchingQuizzes = false;
+let lastSyncedQuizzes: QuizSummaryRecord[] = store.quizzes;
+
 async function refresh() {
+  isFetchingQuizzes = true;
   try {
     await store.fetchQuizzes();
+    lastSyncedQuizzes = store.quizzes;
     refreshInProgressMap();
     await silentRefresh();
   } catch {
     // Store error renders inline.
   } finally {
+    isFetchingQuizzes = false;
     initialLoading.value = false;
   }
 }
 
 watch(
   () => store.quizzes,
-  () => {
+  (nextQuizzes) => {
+    if (isFetchingQuizzes || nextQuizzes === lastSyncedQuizzes) return;
+    lastSyncedQuizzes = nextQuizzes;
     refreshInProgressMap();
-    queueMicrotask(() => {
-      void silentRefresh();
-    });
+    void silentRefresh();
   },
 );
 
@@ -463,14 +534,14 @@ onMounted(() => {
       <AlertDescription class="break-words">{{ store.error }}</AlertDescription>
     </Alert>
 
-    <!-- Desktop / iPad (>= 640px): unified OperonVxeGrid matching Browser page -->
+    <!-- Desktop / iPad (>= 1024px): unified OperonVxeGrid matching Browser page -->
     <OperonVxeGrid
       v-if="isDesktopOrTablet"
       ref="gridRef"
       class="min-h-0 flex-1"
       :initial-loading="initialLoading"
       :maximized="maximized"
-      :options="mergedGridOptions"
+      :options="gridOptions"
       @cell-dblclick="handleCellDblclick"
       @checkbox-change="onCheckboxChange"
       @scroll-boundary="onScrollBoundary"
@@ -531,8 +602,8 @@ onMounted(() => {
       <template #title="{ row: quiz }">
         <div class="flex min-w-0 items-center gap-2.5 py-0.5">
           <img
-            v-if="resolvePackLogo(quiz)"
-            :src="resolvePackLogo(quiz) || undefined"
+            v-if="logoMap.get(quiz.id)"
+            :src="logoMap.get(quiz.id) ?? undefined"
             alt=""
             aria-hidden="true"
             loading="lazy"
@@ -576,6 +647,7 @@ onMounted(() => {
         <button
           type="button"
           class="inline-flex max-w-full cursor-pointer items-center"
+          :aria-label="`${$t('quiz.colCategory')}: ${categoryLabel(quiz.category)}`"
           @click.stop="toggleFilter('category', quiz.category || 'general')"
         >
           <Badge variant="outline" class="max-w-full truncate font-normal">
@@ -588,6 +660,7 @@ onMounted(() => {
         <button
           type="button"
           class="inline-flex max-w-full cursor-pointer items-center"
+          :aria-label="`${$t('quiz.colDifficulty')}: ${difficultyLabel(quiz.difficulty)}`"
           @click.stop="toggleFilter('difficulty', quiz.difficulty || 'medium')"
         >
           <Badge
@@ -608,6 +681,7 @@ onMounted(() => {
           v-if="quiz.mistakesCount > 0"
           type="button"
           class="cursor-pointer font-medium text-destructive tabular-nums hover:underline"
+          :aria-label="`${$t('quiz.statusDueReview')}: ${quiz.mistakesCount}`"
           @click.stop="toggleFilter('status', 'due_review')"
         >
           {{ quiz.mistakesCount }}
@@ -641,6 +715,7 @@ onMounted(() => {
             :key="tag"
             type="button"
             class="inline-flex max-w-[96px] cursor-pointer items-center"
+            :aria-label="`${$t('quiz.colTags')}: ${tagLabel(tag)}`"
             @click.stop="toggleFilter('tags', tag.trim().toLowerCase())"
           >
             <Badge
@@ -892,8 +967,8 @@ onMounted(() => {
             <CardHeader class="min-w-0 gap-1.5 px-4">
               <div class="flex min-w-0 items-start gap-3">
                 <img
-                  v-if="resolvePackLogo(quiz)"
-                  :src="resolvePackLogo(quiz) || undefined"
+                  v-if="logoMap.get(quiz.id)"
+                  :src="logoMap.get(quiz.id) ?? undefined"
                   alt=""
                   aria-hidden="true"
                   loading="lazy"
@@ -909,6 +984,7 @@ onMounted(() => {
                     <button
                       type="button"
                       class="max-w-full cursor-pointer truncate transition-colors hover:text-foreground hover:underline"
+                      :aria-label="`${$t('quiz.colCategory')}: ${categoryLabel(quiz.category)}`"
                       @click="
                         toggleFilter('category', quiz.category || 'general')
                       "
@@ -919,6 +995,7 @@ onMounted(() => {
                     <button
                       type="button"
                       class="cursor-pointer transition-colors hover:text-foreground hover:underline"
+                      :aria-label="`${$t('quiz.colDifficulty')}: ${difficultyLabel(quiz.difficulty)}`"
                       @click="
                         toggleFilter('difficulty', quiz.difficulty || 'medium')
                       "
@@ -988,11 +1065,11 @@ onMounted(() => {
               </div>
 
               <div
-                v-if="availableCountOptions(quiz.questionCount).length > 0"
+                v-if="(countOptionsMap.get(quiz.id)?.length ?? 0) > 0"
                 class="flex flex-wrap items-center gap-1.5"
               >
                 <Button
-                  v-for="opt in availableCountOptions(quiz.questionCount)"
+                  v-for="opt in countOptionsMap.get(quiz.id)"
                   :key="opt"
                   type="button"
                   size="sm"

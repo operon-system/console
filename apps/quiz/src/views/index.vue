@@ -1,7 +1,17 @@
 <script lang="ts" setup>
 import type { QuizDetailRecord } from '@operon/quiz-core';
 
-import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import type { QuizToastOptions } from '../types/toast';
+
+import {
+  computed,
+  inject,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  ref,
+  watch,
+} from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { Page } from '@operon/common-ui';
@@ -47,15 +57,6 @@ import QuizOnboardingDialog from '../components/QuizOnboardingDialog.vue';
 import { $t } from '../locales';
 import { hasSeenOnboarding, QUIZ_STANDALONE_KEY } from '../utils/onboarding';
 
-interface QuizToastOptions {
-  action?: {
-    label: string;
-    onClick: () => void;
-  };
-  description?: string;
-  duration?: number;
-}
-
 defineOptions({ name: 'QuizIndexView' });
 
 const props = withDefaults(
@@ -79,10 +80,18 @@ function resolveInitialTab(): 'hub' | 'learn' | 'library' {
 }
 
 const activeTab = ref<'hub' | 'learn' | 'library'>(resolveInitialTab());
+const visitedTabs = reactive({
+  hub: activeTab.value === 'hub',
+  learn: activeTab.value === 'learn',
+  library: activeTab.value === 'library',
+});
 const importOpen = ref(false);
 const createOpen = ref(false);
 const editingQuiz = ref<null | QuizDetailRecord>(null);
 const guideOpen = ref(false);
+const mountedImport = ref(false);
+const mountedCreate = ref(false);
+const mountedGuide = ref(false);
 const canInstallApp = ref(false);
 const installPromptRef = ref<InstanceType<typeof QuizInstallPrompt> | null>(
   null,
@@ -115,9 +124,26 @@ function openEdit(quiz: QuizDetailRecord) {
   createOpen.value = true;
 }
 
+watch(importOpen, (isOpen) => {
+  if (isOpen) mountedImport.value = true;
+});
+
 watch(createOpen, (isOpen) => {
+  if (isOpen) mountedCreate.value = true;
   if (!isOpen) editingQuiz.value = null;
 });
+
+watch(guideOpen, (isOpen) => {
+  if (isOpen) mountedGuide.value = true;
+});
+
+watch(
+  activeTab,
+  (tab) => {
+    visitedTabs[tab] = true;
+  },
+  { flush: 'sync' },
+);
 
 watch(
   () => [route.name, route.query.tab] as const,
@@ -161,6 +187,22 @@ function startQuiz(quizId: string) {
   void router.push({ name: 'QuizPlay', params: { id: quizId } });
 }
 
+function notifyAndOpenLibrary(
+  title: string,
+  description: string,
+  quizId: string,
+) {
+  activeTab.value = 'library';
+  notify('success', title, {
+    action: {
+      label: $t('quiz.startNow'),
+      onClick: () => startQuiz(quizId),
+    },
+    description,
+    duration: 6000,
+  });
+}
+
 function notify(
   severity: 'error' | 'info' | 'success',
   title: string,
@@ -189,7 +231,7 @@ function notify(
 <template>
   <Tabs
     v-model="activeTab"
-    :unmount-on-hide="true"
+    :unmount-on-hide="false"
     class="flex h-full min-h-0 flex-col"
   >
     <Page
@@ -322,6 +364,7 @@ function notify(
         class="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden"
       >
         <QuizLibraryPanel
+          v-if="visitedTabs.library"
           @browse-hub="activeTab = 'hub'"
           @create="openCreate"
           @edit="openEdit"
@@ -335,6 +378,7 @@ function notify(
         class="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden"
       >
         <QuizHubPanel
+          v-if="visitedTabs.hub"
           @browse-library="activeTab = 'library'"
           @notify="notify"
         />
@@ -344,69 +388,42 @@ function notify(
         value="learn"
         class="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden"
       >
-        <LearnPanel @browse-hub="activeTab = 'hub'" />
+        <LearnPanel
+          v-if="visitedTabs.learn"
+          :active="activeTab === 'learn'"
+          @browse-hub="activeTab = 'hub'"
+        />
       </TabsContent>
 
       <QuizImportDialog
+        v-if="mountedImport || importOpen"
         v-model:open="importOpen"
         @imported="
-          (title, count, id) => {
-            activeTab = 'library';
-            notify('success', $t('quiz.quizImported', { count }), {
-              action: {
-                label: $t('quiz.startNow'),
-                onClick: () => startQuiz(id),
-              },
-              description: title,
-              duration: 6000,
-            });
-          }
+          (title, count, id) =>
+            notifyAndOpenLibrary($t('quiz.quizImported', { count }), title, id)
         "
         @merged="
-          (title, added, skipped, id) => {
-            activeTab = 'library';
-            notify('success', $t('quiz.importMergedMsg', { added, skipped }), {
-              action: {
-                label: $t('quiz.startNow'),
-                onClick: () => startQuiz(id),
-              },
-              description: title,
-              duration: 6000,
-            });
-          }
+          (title, added, skipped, id) =>
+            notifyAndOpenLibrary(
+              $t('quiz.importMergedMsg', { added, skipped }),
+              title,
+              id,
+            )
         "
       />
       <QuizCreateSheet
+        v-if="mountedCreate || createOpen"
         v-model:open="createOpen"
         :editing-quiz="editingQuiz"
         @created="
-          (title, id) => {
-            activeTab = 'library';
-            notify('success', $t('quiz.quizCreated'), {
-              action: {
-                label: $t('quiz.startNow'),
-                onClick: () => startQuiz(id),
-              },
-              description: title,
-              duration: 6000,
-            });
-          }
+          (title, id) => notifyAndOpenLibrary($t('quiz.quizCreated'), title, id)
         "
         @updated="
-          (title, id) => {
-            activeTab = 'library';
-            notify('success', $t('quiz.quizUpdated'), {
-              action: {
-                label: $t('quiz.startNow'),
-                onClick: () => startQuiz(id),
-              },
-              description: title,
-              duration: 6000,
-            });
-          }
+          (title, id) => notifyAndOpenLibrary($t('quiz.quizUpdated'), title, id)
         "
       />
       <QuizOnboardingDialog
+        v-if="mountedGuide || guideOpen"
         v-model:open="guideOpen"
         :can-install="isStandalone && canInstallApp"
         @browse-hub="activeTab = 'hub'"
@@ -428,7 +445,7 @@ function notify(
     type="button"
     variant="outline"
     size="icon"
-    class="fixed right-5 bottom-14 z-40 hidden size-10 rounded-full border-border/80 bg-background/95 shadow-lg backdrop-blur-sm hover:bg-accent sm:inline-flex"
+    class="fixed right-5 bottom-20 z-40 hidden size-10 rounded-full border-border/80 bg-background/95 shadow-lg backdrop-blur-sm hover:bg-accent sm:bottom-16 sm:inline-flex"
     :aria-label="$t('quiz.guideButtonLabel')"
     :title="$t('quiz.guideButtonLabel')"
     data-testid="quiz-guide-fab"

@@ -1,36 +1,17 @@
 <script lang="ts" setup>
-import type { QuizDetailRecord } from '@operon/quiz-core';
+import type { QuizDetailRecord, QuizQuestionRecord } from '@operon/quiz-core';
 
 import type { DraftQuestion } from '../draft-question';
 
-import { computed, nextTick, reactive, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue';
 
 import {
   Alert,
   AlertDescription,
   Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  Checkbox,
-  Field,
-  FieldGroup,
-  FieldLabel,
-  FieldLegend,
-  FieldSet,
-  Input,
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-  RadioGroup,
-  RadioGroupItem,
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   Separator,
   Sheet,
   SheetContent,
@@ -39,14 +20,17 @@ import {
   SheetHeader,
   SheetTitle,
   Spinner,
-  Textarea,
 } from '@operon-core/shadcn-ui';
 
-import { Copy, Plus, Save, Search, Trash2, XCircle } from '@lucide/vue';
+import { Plus, Save, Search, XCircle } from '@lucide/vue';
 
 import { buildDraftQuestions } from '../draft-question';
 import { $t } from '../locales';
 import { useQuizStore } from '../stores/quiz';
+import QuizDraftQuestionCard from './create/QuizDraftQuestionCard.vue';
+import QuizMetaFields from './create/QuizMetaFields.vue';
+
+defineOptions({ name: 'QuizCreateSheet' });
 
 const props = defineProps<{
   editingQuiz?: null | QuizDetailRecord;
@@ -68,9 +52,13 @@ interface DraftQuestionRow {
 
 let nextQuestionKey = 1;
 
-function createDraftRow(): DraftQuestionRow {
+function nextRowKey(): number {
   const key = nextQuestionKey;
   nextQuestionKey += 1;
+  return key;
+}
+
+function createDraftRow(): DraftQuestionRow {
   return {
     draft: {
       correctIndex: '0',
@@ -81,15 +69,100 @@ function createDraftRow(): DraftQuestionRow {
       question: '',
       questionType: 'single',
     },
-    key,
+    key: nextRowKey(),
   };
 }
 
+function cloneDraft(src: DraftQuestion): DraftQuestion {
+  return {
+    ...(src.analogy === undefined ? {} : { analogy: src.analogy }),
+    correctIndex: src.correctIndex,
+    correctIndices: [...(src.correctIndices ?? [])],
+    ...(src.durationSeconds === undefined
+      ? {}
+      : { durationSeconds: src.durationSeconds }),
+    explanation: src.explanation,
+    ...(src.hint === undefined ? {} : { hint: src.hint }),
+    ...(src.level === undefined ? {} : { level: src.level }),
+    mediaContent: src.mediaContent,
+    ...(src.mediaType === undefined ? {} : { mediaType: src.mediaType }),
+    ...(src.optionExplanations
+      ? { optionExplanations: { ...src.optionExplanations } }
+      : {}),
+    options: [...src.options],
+    ...(src.points === undefined ? {} : { points: src.points }),
+    question: src.question,
+    questionType: src.questionType ?? 'single',
+    ...(src.topic === undefined ? {} : { topic: src.topic }),
+    ...(src.trace ? { trace: src.trace.map((note) => ({ ...note })) } : {}),
+  };
+}
+
+function questionToDraftRow(q: QuizQuestionRecord): DraftQuestionRow {
+  const opts = [...q.options.slice(0, 5)];
+  while (opts.length < 4) opts.push('');
+  const questionType =
+    q.questionType === 'multi' || q.questionType === 'survey'
+      ? q.questionType
+      : 'single';
+  return {
+    draft: {
+      ...(q.analogy === undefined ? {} : { analogy: q.analogy }),
+      correctIndex: String(q.correctIndices[0] ?? 0),
+      correctIndices: [...q.correctIndices],
+      durationSeconds: q.durationSeconds,
+      explanation: q.explanation ?? '',
+      ...(q.hint === undefined ? {} : { hint: q.hint }),
+      id: q.id,
+      ...(q.level === undefined ? {} : { level: q.level }),
+      mediaContent: q.mediaContent ?? '',
+      mediaType: q.mediaType,
+      ...(q.optionExplanations
+        ? { optionExplanations: { ...q.optionExplanations } }
+        : {}),
+      options: opts,
+      points: q.points,
+      question: q.question,
+      questionType,
+      ...(q.topic === undefined ? {} : { topic: q.topic }),
+      ...(q.trace ? { trace: q.trace.map((note) => ({ ...note })) } : {}),
+    },
+    key: nextRowKey(),
+  };
+}
+
+const QUESTION_BATCH = 12;
 const store = useQuizStore();
 const saving = ref(false);
 const errMsg = ref<null | string>(null);
 const questionFilter = ref('');
+const debouncedQuestionFilter = ref('');
+const visibleLimit = ref(QUESTION_BATCH);
 const scrollBodyRef = ref<HTMLElement | null>(null);
+let filterTimer: null | ReturnType<typeof setTimeout> = null;
+
+watch(questionFilter, (val) => {
+  if (filterTimer !== null) clearTimeout(filterTimer);
+  const trimmed = val.trim().toLowerCase();
+  if (!trimmed) {
+    filterTimer = null;
+    debouncedQuestionFilter.value = '';
+    visibleLimit.value = QUESTION_BATCH;
+    return;
+  }
+  filterTimer = setTimeout(() => {
+    filterTimer = null;
+    debouncedQuestionFilter.value = trimmed;
+    visibleLimit.value = QUESTION_BATCH;
+  }, 150);
+});
+
+onBeforeUnmount(() => {
+  if (filterTimer !== null) {
+    clearTimeout(filterTimer);
+    filterTimer = null;
+  }
+});
 
 const meta = reactive({
   category: 'general',
@@ -106,95 +179,68 @@ function resetForm() {
   meta.description = '';
   meta.difficulty = 'medium';
   questionFilter.value = '';
+  debouncedQuestionFilter.value = '';
+  visibleLimit.value = QUESTION_BATCH;
   questions.value = [createDraftRow()];
   errMsg.value = null;
 }
 
 const filteredQuestions = computed(() => {
-  const q = questionFilter.value.trim().toLowerCase();
-  return questions.value
-    .map((row, idx) => ({ idx, row }))
-    .filter(({ row }) =>
-      q ? row.draft.question.toLowerCase().includes(q) : true,
-    );
+  const q = debouncedQuestionFilter.value;
+  if (!q) {
+    return questions.value.map((row, idx) => ({ idx, row }));
+  }
+  const matched: { idx: number; row: DraftQuestionRow }[] = [];
+  for (const [idx, row] of questions.value.entries()) {
+    if (row.draft.question.toLowerCase().includes(q)) {
+      matched.push({ idx, row });
+    }
+  }
+  return matched;
 });
+
+const visibleQuestions = computed(() =>
+  filteredQuestions.value.slice(0, visibleLimit.value),
+);
+const remainingQuestionsCount = computed(() =>
+  Math.max(0, filteredQuestions.value.length - visibleQuestions.value.length),
+);
 
 function duplicateQuestion(index: number) {
   const src = questions.value[index];
   if (!src) return;
-  const key = nextQuestionKey;
-  nextQuestionKey += 1;
   questions.value.splice(index + 1, 0, {
-    draft: {
-      correctIndex: src.draft.correctIndex,
-      correctIndices: [...(src.draft.correctIndices ?? [])],
-      explanation: src.draft.explanation,
-      mediaContent: src.draft.mediaContent,
-      options: [...src.draft.options],
-      question: src.draft.question,
-      questionType: src.draft.questionType ?? 'single',
-    },
-    key,
+    draft: cloneDraft(src.draft),
+    key: nextRowKey(),
   });
 }
 
-function addFifthOption(row: DraftQuestionRow) {
-  if (row.draft.options.length < 5) {
-    row.draft.options.push('');
+function removeQuestion(index: number) {
+  if (questions.value.length <= 1) return;
+  questions.value.splice(index, 1);
+}
+
+watch([open, () => props.editingQuiz], ([isOpen, quiz]) => {
+  if (!isOpen) return;
+  errMsg.value = null;
+  questionFilter.value = '';
+  debouncedQuestionFilter.value = '';
+  visibleLimit.value = QUESTION_BATCH;
+  if (!quiz) {
+    resetForm();
+    return;
   }
-}
-
-function toggleMultiCorrect(row: DraftQuestionRow, optZeroIdx: number) {
-  const current = row.draft.correctIndices ?? [];
-  row.draft.correctIndices = current.includes(optZeroIdx)
-    ? current.filter((i) => i !== optZeroIdx)
-    : [...current, optZeroIdx].toSorted((a, b) => a - b);
-}
-
-watch(
-  [open, () => props.editingQuiz],
-  ([isOpen, quiz]) => {
-    if (!isOpen) return;
-    errMsg.value = null;
-    questionFilter.value = '';
-    if (!quiz) {
-      resetForm();
-      return;
-    }
-    meta.title = quiz.title;
-    meta.category = quiz.category || 'general';
-    meta.description = quiz.description ?? '';
-    meta.difficulty = quiz.difficulty || 'medium';
-    questions.value = quiz.questions.map((q) => {
-      const opts = [...q.options.slice(0, 5)];
-      while (opts.length < 4) opts.push('');
-      const qType =
-        q.questionType === 'multi' || q.questionType === 'survey'
-          ? q.questionType
-          : 'single';
-      const key = nextQuestionKey;
-      nextQuestionKey += 1;
-      return {
-        draft: {
-          correctIndex: String(q.correctIndices[0] ?? 0),
-          correctIndices: [...q.correctIndices],
-          explanation: q.explanation ?? '',
-          id: q.id,
-          mediaContent: q.mediaType === 'code' ? q.mediaContent : '',
-          options: opts,
-          question: q.question,
-          questionType: qType,
-        },
-        key,
-      };
-    });
-  },
-  { immediate: true },
-);
+  meta.title = quiz.title;
+  meta.category = quiz.category || 'general';
+  meta.description = quiz.description ?? '';
+  meta.difficulty = quiz.difficulty || 'medium';
+  questions.value = quiz.questions.map((q) => questionToDraftRow(q));
+});
 
 async function addQuestion() {
   const row = createDraftRow();
   questions.value.push(row);
+  visibleLimit.value = Math.max(visibleLimit.value, questions.value.length);
   await nextTick();
   scrollBodyRef.value?.scrollTo({
     behavior: 'smooth',
@@ -202,11 +248,6 @@ async function addQuestion() {
   });
   const input = document.querySelector<HTMLInputElement>(`#quiz-q-${row.key}`);
   input?.focus({ preventScroll: true });
-}
-
-function removeQuestion(index: number) {
-  if (questions.value.length <= 1) return;
-  questions.value.splice(index, 1);
 }
 
 async function handleSave() {
@@ -232,8 +273,14 @@ async function handleSave() {
       category: meta.category.trim() || 'general',
       description: meta.description.trim(),
       difficulty: meta.difficulty,
+      ...(props.editingQuiz?.logo === undefined
+        ? {}
+        : { logo: props.editingQuiz.logo }),
       questions: validQuestions,
       source: props.editingQuiz?.source || 'manual',
+      ...(props.editingQuiz?.tags === undefined
+        ? {}
+        : { tags: [...props.editingQuiz.tags] }),
       title: meta.title.trim(),
     };
     if (props.editingQuiz) {
@@ -273,65 +320,14 @@ async function handleSave() {
         ref="scrollBodyRef"
         class="flex flex-1 flex-col gap-6 overflow-y-auto px-5 py-5 sm:px-6"
       >
-        <FieldGroup class="gap-4">
-          <Field>
-            <FieldLabel for="quiz-create-title">
-              {{ $t('quiz.importQuizTitle') }}
-            </FieldLabel>
-            <Input
-              id="quiz-create-title"
-              v-model="meta.title"
-              class="min-h-10"
-            />
-          </Field>
-
-          <Field>
-            <FieldLabel for="quiz-create-desc">
-              {{ $t('quiz.quizDescLabel') }}
-            </FieldLabel>
-            <Textarea
-              id="quiz-create-desc"
-              v-model="meta.description"
-              rows="2"
-            />
-          </Field>
-
-          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field>
-              <FieldLabel for="quiz-create-cat">
-                {{ $t('quiz.importQuizCategory') }}
-              </FieldLabel>
-              <Input
-                id="quiz-create-cat"
-                v-model="meta.category"
-                class="min-h-10"
-              />
-            </Field>
-            <Field>
-              <FieldLabel for="quiz-create-difficulty">
-                {{ $t('quiz.aiDifficulty') }}
-              </FieldLabel>
-              <Select v-model="meta.difficulty">
-                <SelectTrigger id="quiz-create-difficulty" class="min-h-10">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    <SelectItem value="easy">
-                      {{ $t('quiz.aiEasy') }}
-                    </SelectItem>
-                    <SelectItem value="medium">
-                      {{ $t('quiz.aiMedium') }}
-                    </SelectItem>
-                    <SelectItem value="hard">
-                      {{ $t('quiz.aiHard') }}
-                    </SelectItem>
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-            </Field>
-          </div>
-        </FieldGroup>
+        <QuizMetaFields
+          v-model:category="meta.category"
+          v-model:description="meta.description"
+          v-model:difficulty="meta.difficulty"
+          v-model:title="meta.title"
+          id-prefix="quiz-create"
+          show-description
+        />
 
         <Separator />
 
@@ -347,206 +343,27 @@ async function handleSave() {
             />
           </InputGroup>
 
-          <Card
-            v-for="{ idx, row } in filteredQuestions"
+          <QuizDraftQuestionCard
+            v-for="{ idx, row } in visibleQuestions"
             :key="row.key"
-            class="gap-4 py-4 shadow-none sm:py-5"
+            v-model:draft="row.draft"
+            :can-remove="questions.length > 1"
+            :index="idx"
+            :row-key="row.key"
+            @duplicate="duplicateQuestion(idx)"
+            @remove="removeQuestion(idx)"
+          />
+
+          <Button
+            v-if="remainingQuestionsCount > 0"
+            type="button"
+            variant="outline"
+            size="sm"
+            class="self-center"
+            @click="visibleLimit += QUESTION_BATCH"
           >
-            <CardHeader
-              class="flex flex-row items-center justify-between gap-2 px-4 sm:px-5"
-            >
-              <CardTitle class="text-sm font-medium text-foreground">
-                {{ $t('quiz.questionLabel') }} #{{ idx + 1 }}
-              </CardTitle>
-              <div class="flex items-center gap-1">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  class="min-h-9 text-muted-foreground hover:text-foreground"
-                  :aria-label="`${$t('quiz.duplicateQuestion')} #${idx + 1}`"
-                  :title="$t('quiz.duplicateQuestion')"
-                  @click="duplicateQuestion(idx)"
-                >
-                  <Copy />
-                </Button>
-                <Button
-                  v-if="questions.length > 1"
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  class="min-h-9 text-muted-foreground hover:text-destructive"
-                  :aria-label="`${$t('quiz.removeQuestion')} #${idx + 1}`"
-                  @click="removeQuestion(idx)"
-                >
-                  <Trash2 data-icon="inline-start" />
-                  <span>{{ $t('quiz.removeQuestion') }}</span>
-                </Button>
-              </div>
-            </CardHeader>
-
-            <CardContent class="px-4 sm:px-5">
-              <FieldGroup class="gap-4">
-                <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  <Field class="sm:col-span-2">
-                    <FieldLabel :for="`quiz-q-${row.key}`">
-                      {{ $t('quiz.questionLabel') }}
-                    </FieldLabel>
-                    <Input
-                      :id="`quiz-q-${row.key}`"
-                      v-model="row.draft.question"
-                      class="min-h-10"
-                    />
-                  </Field>
-                  <Field>
-                    <FieldLabel :for="`quiz-type-${row.key}`">
-                      {{ $t('quiz.questionType') }}
-                    </FieldLabel>
-                    <Select
-                      :model-value="row.draft.questionType ?? 'single'"
-                      @update:model-value="
-                        (val) => {
-                          row.draft.questionType =
-                            val === 'multi' || val === 'survey'
-                              ? val
-                              : 'single';
-                        }
-                      "
-                    >
-                      <SelectTrigger
-                        :id="`quiz-type-${row.key}`"
-                        class="min-h-10"
-                      >
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectGroup>
-                          <SelectItem value="single">
-                            {{ $t('quiz.typeSingle') }}
-                          </SelectItem>
-                          <SelectItem value="multi">
-                            {{ $t('quiz.typeMulti') }}
-                          </SelectItem>
-                          <SelectItem value="survey">
-                            {{ $t('quiz.typeSurvey') }}
-                          </SelectItem>
-                        </SelectGroup>
-                      </SelectContent>
-                    </Select>
-                  </Field>
-                </div>
-
-                <FieldSet class="gap-2">
-                  <FieldLegend variant="label" class="mb-1 text-sm">
-                    {{
-                      row.draft.questionType === 'survey'
-                        ? $t('quiz.hintSurvey')
-                        : row.draft.questionType === 'multi'
-                          ? $t('quiz.hintMulti')
-                          : $t('quiz.correctAnswer')
-                    }}
-                  </FieldLegend>
-                  <div
-                    v-if="row.draft.questionType === 'multi'"
-                    class="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
-                  >
-                    <div
-                      v-for="optIdx in row.draft.options.length"
-                      :key="optIdx"
-                      class="flex items-center gap-2.5"
-                    >
-                      <Checkbox
-                        :id="`q-${row.key}-mopt-${optIdx}`"
-                        :model-value="
-                          (row.draft.correctIndices ?? []).includes(optIdx - 1)
-                        "
-                        :aria-label="
-                          $t('quiz.selectCorrectOptionAria', { n: optIdx })
-                        "
-                        @update:model-value="
-                          toggleMultiCorrect(row, optIdx - 1)
-                        "
-                      />
-                      <Input
-                        v-model="row.draft.options[optIdx - 1]"
-                        class="min-h-10 flex-1"
-                        :aria-label="
-                          $t('quiz.optionPlaceholder', { n: optIdx })
-                        "
-                        :placeholder="
-                          $t('quiz.optionPlaceholder', { n: optIdx })
-                        "
-                      />
-                    </div>
-                  </div>
-                  <RadioGroup
-                    v-else
-                    v-model="row.draft.correctIndex"
-                    class="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
-                  >
-                    <div
-                      v-for="optIdx in row.draft.options.length"
-                      :key="optIdx"
-                      class="flex items-center gap-2.5"
-                    >
-                      <RadioGroupItem
-                        v-if="row.draft.questionType !== 'survey'"
-                        :id="`q-${row.key}-opt-${optIdx}`"
-                        :value="String(optIdx - 1)"
-                        :aria-label="
-                          $t('quiz.selectCorrectOptionAria', { n: optIdx })
-                        "
-                      />
-                      <Input
-                        v-model="row.draft.options[optIdx - 1]"
-                        class="min-h-10 flex-1"
-                        :aria-label="
-                          $t('quiz.optionPlaceholder', { n: optIdx })
-                        "
-                        :placeholder="
-                          $t('quiz.optionPlaceholder', { n: optIdx })
-                        "
-                      />
-                    </div>
-                  </RadioGroup>
-                  <Button
-                    v-if="row.draft.options.length < 5"
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    class="mt-1 h-8 self-start px-2 text-xs text-muted-foreground"
-                    @click="addFifthOption(row)"
-                  >
-                    <Plus data-icon="inline-start" />
-                    <span>{{ $t('quiz.addOption') }}</span>
-                  </Button>
-                </FieldSet>
-
-                <Field>
-                  <FieldLabel :for="`quiz-code-${row.key}`">
-                    {{ $t('quiz.codeSnippetLabel') }}
-                  </FieldLabel>
-                  <Textarea
-                    :id="`quiz-code-${row.key}`"
-                    v-model="row.draft.mediaContent"
-                    rows="2"
-                    class="font-mono text-xs"
-                  />
-                </Field>
-
-                <Field>
-                  <FieldLabel :for="`quiz-exp-${row.key}`">
-                    {{ $t('quiz.explanationLabel') }}
-                  </FieldLabel>
-                  <Input
-                    :id="`quiz-exp-${row.key}`"
-                    v-model="row.draft.explanation"
-                    class="min-h-10"
-                  />
-                </Field>
-              </FieldGroup>
-            </CardContent>
-          </Card>
+            {{ $t('common.more') }} ({{ remainingQuestionsCount }})
+          </Button>
 
           <Button
             type="button"

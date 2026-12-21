@@ -179,3 +179,42 @@ export interface QuizAttemptResultRecord {
   attempt: QuizAttemptRecord;
   responses: QuizResponseDetailRecord[];
 }
+
+export type NormalizedQuizQuestion = Pick<
+  UpsertQuizQuestionInput,
+  'analogy' | 'hint' | 'level' | 'optionExplanations' | 'topic' | 'trace'
+> &
+  Required<
+    Omit<
+      UpsertQuizQuestionInput,
+      'analogy' | 'hint' | 'level' | 'optionExplanations' | 'topic' | 'trace'
+    >
+  >;
+
+export interface PackValidationResult {
+  errors: string[];
+  questions: UpsertQuizQuestionInput[];
+}
+
+export interface NormalizedQuizPack {
+  category: string;
+  comparisons?: QuizComparison[];
+  description: string;
+  difficulty: 'easy' | 'hard' | 'medium';
+  id: string;
+  language: string;
+  lessons?: QuizLesson[];
+  logo: string;
+  published: boolean | null;
+  question_count: number;
+  questions: NormalizedQuizQuestion[];
+  slug?: string;
+  tags: string[];
+  terms?: QuizTermCard[];
+  title: string;
+}
+
+export interface QuizPackValidationOptions {
+  expectedId?: string;
+  maxBytes?: number;
+}

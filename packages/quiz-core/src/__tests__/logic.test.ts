@@ -1,6 +1,32 @@
 import { describe, expect, it } from 'vitest';
 
-import { validatePackQuestions, validateQuizPack } from '../logic';
+import {
+  buildSupabaseHeaders,
+  clamp,
+  computeNextReview,
+  isAnswerCorrect,
+  isSafeImageDataUrl,
+  isSafeLogo,
+  isSafeSvgDataUrl,
+  MAX_PACK_BYTES,
+  normalizeDifficulty,
+  normalizeMediaType,
+  normalizePackComparisons,
+  normalizePackLessons,
+  normalizePackLogo,
+  normalizePackTerms,
+  normalizeQuestionType,
+  normalizeSearchText,
+  parseCsvRows,
+  parseQuizCsvQuestions,
+  parseQuizJsonQuestions,
+  sanitizeQuestion,
+  sliceHttpError,
+  slugify,
+  utf8ByteLength,
+  validatePackQuestions,
+  validateQuizPack,
+} from '../index';
 
 describe('validatePackQuestions', () => {
   it('accepts a well-formed pack and sanitizes it', () => {
@@ -49,6 +75,29 @@ describe('validatePackQuestions', () => {
       'question 2: needs 2 to 5 options',
       'question 3: duplicate question text',
       'question 4: mediaContent exceeds 65536 characters',
+    ]);
+  });
+
+  it('rejects unsafe image_data SVG and empty data URIs', () => {
+    const res = validatePackQuestions([
+      {
+        correctIndices: [0],
+        mediaContent: 'data:image/svg+xml,<svg onload=alert(1)></svg>',
+        mediaType: 'image_data',
+        options: ['A', 'B'],
+        question: 'Q1',
+      },
+      {
+        correctIndices: [0],
+        mediaContent: 'data:image/png,',
+        mediaType: 'image_data',
+        options: ['A', 'B'],
+        question: 'Q2',
+      },
+    ]);
+    expect(res.errors).toEqual([
+      'question 1: image_data mediaContent must be a safe data:image/ URI',
+      'question 2: image_data mediaContent must be a safe data:image/ URI',
     ]);
   });
 
@@ -161,6 +210,44 @@ describe('validatePackQuestions', () => {
     ).toThrow(/exceeds 10 bytes/);
   });
 
+  it('counts lessons, terms, comparisons, and logo in total UTF-8 byte budget', () => {
+    const basePack = {
+      id: 'budget-pack',
+      questions: [{ correctIndices: [0], options: ['1', '2'], question: 'Q' }],
+      title: 'Budget',
+    };
+    const baseBytes = utf8ByteLength(
+      JSON.stringify(validateQuizPack(basePack)),
+    );
+    const richPack = {
+      ...basePack,
+      comparisons: [
+        {
+          columns: ['Left', 'Right'],
+          rows: [{ a: 'A'.repeat(100), aspect: 'Size', b: 'B'.repeat(100) }],
+          title: 'Compare',
+        },
+      ],
+      lessons: [
+        {
+          id: 'lesson-1',
+          summary: 'đ'.repeat(300),
+          title: 'Lesson',
+          topic: 'basics',
+        },
+      ],
+      logo: `data:image/png;base64,${'A'.repeat(400)}`,
+      terms: [{ definition: 'D'.repeat(200), term: 'Term 1' }],
+    };
+    const richBytes = utf8ByteLength(
+      JSON.stringify(validateQuizPack(richPack)),
+    );
+    expect(richBytes).toBeGreaterThan(baseBytes + 1000);
+    expect(() =>
+      validateQuizPack(richPack, { maxBytes: baseBytes + 200 }),
+    ).toThrow(new RegExp(`exceeds ${baseBytes + 200} bytes`));
+  });
+
   it('validates and normalizes pack tags', () => {
     const base = {
       id: 'math-g9',
@@ -256,5 +343,295 @@ describe('pack id families and SEO slug', () => {
         expectedId: 'java-core-tim-loi-vi',
       }),
     ).toThrow(/must match file name/);
+  });
+});
+
+describe('normalize helpers and sanitizeQuestion', () => {
+  it('normalizes question type, difficulty, and media type', () => {
+    expect(normalizeQuestionType('MULTIPLE ANSWER')).toBe('multi');
+    expect(normalizeQuestionType('multiple')).toBe('multi');
+    expect(normalizeQuestionType('MULTI')).toBe('multi');
+    expect(normalizeQuestionType('survey')).toBe('survey');
+    expect(normalizeQuestionType('other')).toBe('single');
+    expect(normalizeQuestionType()).toBe('single');
+
+    expect(normalizeDifficulty('EASY')).toBe('easy');
+    expect(normalizeDifficulty(' hard ')).toBe('hard');
+    expect(normalizeDifficulty('invalid')).toBe('medium');
+
+    expect(normalizeMediaType('CODE')).toBe('code');
+    expect(normalizeMediaType('image')).toBe('image_data');
+    expect(normalizeMediaType('image_data')).toBe('image_data');
+    expect(normalizeMediaType('video')).toBe('none');
+  });
+
+  it('clamps numbers, strips Vietnamese diacritics, and slugifies', () => {
+    expect(clamp(5, 1, 10)).toBe(5);
+    expect(clamp(-2, 1, 10)).toBe(1);
+    expect(clamp(20, 1, 10)).toBe(10);
+    expect(normalizeSearchText('  Đề thi Toán lớp 1  ')).toBe(
+      'de thi toan lop 1',
+    );
+    expect(slugify('Đề thi Toán lớp 1!')).toBe('de-thi-toan-lop-1');
+    expect(slugify('---', 60, 'quiz')).toBe('quiz');
+    expect(slugify('abcdef-ghijk', 7)).toBe('abcdef');
+  });
+
+  it('sanitizes question bounds, option limits, deduplicated indices, and optional metadata', () => {
+    const q = sanitizeQuestion({
+      analogy: '  like a box  ',
+      correctIndices: [2, 2, -1, 99, 1],
+      durationSeconds: 5,
+      explanation: '  reason  ',
+      hint: '  check  ',
+      level: ' apply ',
+      mediaContent: '  x = 1  ',
+      mediaType: 'code',
+      optionExplanations: { '0': 'nope' },
+      options: [' A ', '', 'B', 'C', 'D', 'E', 'F'],
+      points: 99,
+      question: '  Q?  ',
+      questionType: 'multiple',
+      topic: ' basics ',
+      trace: [{ line: 1, note: 'init' }],
+    });
+    expect(q).toEqual({
+      analogy: 'like a box',
+      correctIndices: [1, 2],
+      durationSeconds: 10,
+      explanation: 'reason',
+      hint: 'check',
+      level: 'apply',
+      mediaContent: 'x = 1',
+      mediaType: 'code',
+      optionExplanations: { '0': 'nope' },
+      options: ['A', 'B', 'C', 'D', 'E'],
+      points: 20,
+      question: 'Q?',
+      questionType: 'multi',
+      topic: 'basics',
+      trace: [{ line: 1, note: 'init' }],
+    });
+  });
+});
+
+describe('csv and json parsing', () => {
+  it('parses CSV rows with BOM, CRLF, quoted multiline cells, escaped quotes, and unclosed quotes', () => {
+    const bomCrlf =
+      '\uFEFFHeader 1,Header 2\r\n"Line 1\nLine 2","Say ""Hi"""\r\n\r\nA,B';
+    expect(parseCsvRows(bomCrlf)).toEqual([
+      ['Header 1', 'Header 2'],
+      ['Line 1\nLine 2', 'Say "Hi"'],
+      ['A', 'B'],
+    ]);
+    expect(parseCsvRows('A,B\n"unclosed,value')).toEqual([
+      ['A', 'B'],
+      ['unclosed,value'],
+    ]);
+  });
+
+  it('parses quiz CSV with case-insensitive data:image/ URIs and rejects invalid CSV', () => {
+    const csv = [
+      'Question,Option 1,Option 2,Correct Answer,Question Media,Explanation',
+      'What image?,A,B,2,"DATA:IMAGE/PNG;base64,iVBORw0KGgo=",Look closely',
+    ].join('\n');
+    const questions = parseQuizCsvQuestions(csv);
+    expect(questions[0]?.mediaType).toBe('image_data');
+    expect(questions[0]?.correctIndices).toEqual([1]);
+
+    const unsafeCsv = [
+      'Question,Option 1,Option 2,Correct Answer,Question Media',
+      'Bad?,A,B,1,"data:image/svg+xml,<svg><script>alert(1)</script></svg>"',
+    ].join('\n');
+    expect(() => parseQuizCsvQuestions(unsafeCsv)).toThrow(/unsafe or invalid/);
+    expect(() => parseQuizCsvQuestions('Question,Option 1\n')).toThrow(
+      /header row/,
+    );
+    expect(() =>
+      parseQuizCsvQuestions('Question,Option 1,Option 2\nQ1,Only one,'),
+    ).toThrow(/fewer than 2/);
+  });
+
+  it('validates JSON quiz questions strictly', () => {
+    expect(() =>
+      parseQuizJsonQuestions('{"question":"Q","options":["A","B"]}'),
+    ).toThrow(/expected an array/);
+    expect(() => parseQuizJsonQuestions('[["not","object"]]')).toThrow(
+      /must be a JSON object/,
+    );
+    expect(() =>
+      parseQuizJsonQuestions('[{"question":"Q","options":["A",123]}]'),
+    ).toThrow(/option must be a string/);
+    expect(() =>
+      parseQuizJsonQuestions(
+        '[{"question":"Q","options":["A","B"],"mediaType":"image_data","mediaContent":"data:image/svg+xml,<svg onload=alert(1)>"}]',
+      ),
+    ).toThrow(/safe data:image\//);
+    expect(() =>
+      parseQuizJsonQuestions(
+        '[{"question":"Q","options":["A","B"],"mediaContent":"javascript:alert(1)"}]',
+      ),
+    ).toThrow(/safe data:image\//);
+    const codeQ = parseQuizJsonQuestions(
+      String.raw`[{"question":"Q","options":["A","B"],"mediaType":"code","mediaContent":"fetch(\"https://example.com\")"}]`,
+    );
+    expect(codeQ).toHaveLength(1);
+  });
+});
+
+describe('grading and spaced review', () => {
+  it('deduplicates selections/keys and rejects empty expected keys for non-survey', () => {
+    expect(
+      isAnswerCorrect(
+        { correctIndices: [1, 1], questionType: 'single' },
+        [1, 1],
+      ),
+    ).toBe(true);
+    expect(
+      isAnswerCorrect({ correctIndices: [], questionType: 'single' }, []),
+    ).toBe(false);
+    expect(
+      isAnswerCorrect(
+        { correctIndices: [0, 2], questionType: 'multi' },
+        [2, 0, 2],
+      ),
+    ).toBe(true);
+    expect(
+      isAnswerCorrect({ correctIndices: [], questionType: 'survey' }, [0, 0]),
+    ).toBe(true);
+    expect(
+      isAnswerCorrect({ correctIndices: [], questionType: 'survey' }, []),
+    ).toBe(false);
+  });
+
+  it('computes next review intervals matching quiz-repo rules', () => {
+    const now = '2026-01-01T00:00:00.000Z';
+    expect(computeNextReview(0, false, now)).toEqual({
+      lastReviewedAt: now,
+      nextReviewAt: '2026-01-02T00:00:00.000Z',
+      wrongCount: 1,
+    });
+    expect(computeNextReview(1, true, now)).toEqual({
+      lastReviewedAt: now,
+      nextReviewAt: null,
+      wrongCount: 0,
+    });
+    expect(computeNextReview(3, true, now)).toEqual({
+      lastReviewedAt: now,
+      nextReviewAt: '2026-01-04T00:00:00.000Z',
+      wrongCount: 2,
+    });
+  });
+});
+
+describe('logo and image data URI security', () => {
+  const b64 = (text: string) => btoa(text);
+
+  it('blocks base64 whitespace bypasses, empty bodies, entities, active SVG tags, external refs, and CSS loaders', () => {
+    const safeSvg = `data:image/svg+xml;base64 ;charset=utf-8,${b64('<svg xmlns="http://www.w3.org/2000/svg"><use href="#icon"/><circle r="5"/></svg>')}`;
+    expect(isSafeSvgDataUrl(safeSvg)).toBe(true);
+    expect(isSafeImageDataUrl(safeSvg)).toBe(true);
+    expect(isSafeLogo(safeSvg)).toBe(true);
+    expect(isSafeLogo('/logos/java.svg')).toBe(true);
+    expect(isSafeLogo('')).toBe(false);
+
+    const payloads = [
+      `data:image/svg+xml;base64 ,${b64('<svg><script>alert(1)</script></svg>')}`,
+      `data:image/svg+xml;base64;charset=utf-8,${b64('<svg><foreignObject></foreignObject></svg>')}`,
+      'data:image/png,',
+      'data:image/svg+xml,',
+      'data:image/svg+xml;utf8,<svg><a href="https://evil.example"><text>x</text></a></svg>',
+      'data:image/svg+xml;utf8,<svg><animate attributeName="x" from="0" to="1"/></svg>',
+      'data:image/svg+xml;utf8,<svg><set attributeName="fill" to="red"/></svg>',
+      'data:image/svg+xml;utf8,<svg><use href="https://evil.example/sprite.svg#a"/></svg>',
+      'data:image/svg+xml;utf8,<svg><image xlink:href="https://evil.example/a.png"/></svg>',
+      'data:image/svg+xml;utf8,<svg><style>@import "https://evil.example/a.css";</style></svg>',
+      'data:image/svg+xml;utf8,<svg style="fill:url(https://evil.example/x)"/>',
+      'data:image/svg+xml;utf8,<svg><rect fill="&#106;avascript:alert(1)"/></svg>',
+      'data:image/svg+xml;utf8,<svg><rect fill="&#x6a;avascript:alert(1)"/></svg>',
+      'data:image/svg+xml;utf8,<svg><rect fill="javascript&colon;alert(1)"/></svg>',
+      'data:image/svg+xml;utf8,<svg><rect fill="&amp;#106;avascript:alert(1)"/></svg>',
+    ];
+
+    for (const payload of payloads) {
+      expect(isSafeImageDataUrl(payload)).toBe(false);
+      expect(isSafeLogo(payload)).toBe(false);
+      expect(() => normalizePackLogo(payload)).toThrow(/logo/);
+    }
+  });
+});
+
+describe('learning content validators', () => {
+  it('validates lessons, terms, and comparisons including column maxLength and row allowlist', () => {
+    expect(
+      normalizePackLessons([
+        {
+          id: 'intro',
+          summary: 'Summary',
+          terms: ['class'],
+          title: 'Intro',
+          topic: 'oop',
+        },
+      ]),
+    ).toHaveLength(1);
+    expect(() =>
+      normalizePackLessons([
+        { id: 'intro', summary: 'A', title: 'T', topic: 'oop' },
+        { id: 'intro', summary: 'B', title: 'T2', topic: 'oop' },
+      ]),
+    ).toThrow(/duplicate id/);
+
+    expect(
+      normalizePackTerms([{ definition: 'Def', term: 'JVM', topic: 'jvm' }]),
+    ).toHaveLength(1);
+    expect(() =>
+      normalizePackTerms([{ definition: 'Def', extra: true, term: 'JVM' }]),
+    ).toThrow(/unknown field 'extra'/);
+
+    expect(
+      normalizePackComparisons([
+        {
+          columns: ['Stack', 'Heap'],
+          rows: [{ a: 'Fast', aspect: 'Speed', b: 'Flexible' }],
+          title: 'Memory',
+        },
+      ]),
+    ).toHaveLength(1);
+    expect(() =>
+      normalizePackComparisons([
+        {
+          columns: ['A'.repeat(61), 'Heap'],
+          rows: [{ a: '1', aspect: 'Aspect', b: '2' }],
+          title: 'Too long column',
+        },
+      ]),
+    ).toThrow(/columns\[0\] must be at most 60 chars/);
+    expect(() =>
+      normalizePackComparisons([
+        {
+          columns: ['Stack', 'Heap'],
+          rows: [{ a: '1', aspect: 'Aspect', b: '2', note: 'nope' }],
+          title: 'Bad row field',
+        },
+      ]),
+    ).toThrow(/row 1 unknown field 'note'/);
+  });
+});
+
+describe('hub-contract helpers', () => {
+  it('measures UTF-8 bytes, builds Supabase headers, and slices HTTP errors', () => {
+    expect(MAX_PACK_BYTES).toBe(400_000);
+    expect(utf8ByteLength('đ')).toBe(2);
+    expect(
+      buildSupabaseHeaders({ apiKey: 'k', prefer: 'return=minimal' }),
+    ).toEqual({
+      apikey: 'k',
+      Authorization: 'Bearer k',
+      Prefer: 'return=minimal',
+    });
+    expect(sliceHttpError(500, `  ${'x'.repeat(20)}  `, 5)).toBe(
+      'HTTP 500: xxxxx',
+    );
+    expect(sliceHttpError(404, '   ')).toBe('HTTP 404');
   });
 });

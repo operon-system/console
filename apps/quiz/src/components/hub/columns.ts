@@ -14,13 +14,9 @@ import {
   CheckCircle2,
   CircleDot,
   CloudDownload,
-  Folder,
   Globe,
   GraduationCap,
-  Hash,
   RefreshCw,
-  SlidersHorizontal,
-  Tag,
 } from '@lucide/vue';
 
 import { $t } from '../../locales';
@@ -28,12 +24,20 @@ import {
   buildUniqueOptions,
   categoryLabel,
   difficultyLabel,
-  difficultyOptions,
-  matchesDiacriticFreeTokens,
-  questionBucketOptions,
   questionCountBucket,
   tagLabel,
 } from '../table/quiz-filter-helpers';
+import {
+  createCategoryFilterField,
+  createDifficultyFilterField,
+  createQuestionBucketFilterField,
+  createTagFilterField,
+  difficultySortRank,
+  extractToggleColumns,
+  matchesCachedRowTokens,
+  NO_TAG_SENTINEL,
+  normalizeTagValues,
+} from '../table/quiz-table-presets';
 
 export type HubPackState = 'available' | 'installed' | 'update';
 
@@ -65,8 +69,8 @@ export function createHubFacetExtractors(
     questionBucket: (p) => questionCountBucket(p.questionCount),
     state: (p) => resolveHubPackState(p, getInstalled()),
     tags: (p) => {
-      const list = p.tags.map((t) => t.trim().toLowerCase()).filter(Boolean);
-      return list.length > 0 ? list : ['__none__'];
+      const list = normalizeTagValues(p.tags);
+      return list.length > 0 ? list : [NO_TAG_SENTINEL];
     },
   };
 }
@@ -76,12 +80,7 @@ export function createHubSortExtractors(
 ): Record<string, (row: HubPackSummary) => number | string | undefined> {
   return {
     category: (p) => categoryLabel(p.category),
-    difficulty: (p) => {
-      if (p.difficulty === 'easy') return 1;
-      if (p.difficulty === 'medium') return 2;
-      if (p.difficulty === 'hard') return 3;
-      return 0;
-    },
+    difficulty: (p) => difficultySortRank(p.difficulty),
     questionCount: (p) => p.questionCount,
     state: (p) => {
       const st = resolveHubPackState(p, getInstalled());
@@ -98,16 +97,16 @@ export function matchesHubKeyword(
   pack: HubPackSummary,
   rawKeyword: string,
 ): boolean {
-  const tags = pack.tags.map((t) => `${t} ${tagLabel(t)}`);
-  return matchesDiacriticFreeTokens(
-    [
-      pack.title,
-      pack.description,
-      pack.category,
-      categoryLabel(pack.category),
-      pack.difficulty,
-      difficultyLabel(pack.difficulty),
-      ...tags,
+  return matchesCachedRowTokens(
+    pack,
+    (p) => [
+      p.title,
+      p.description,
+      p.category,
+      categoryLabel(p.category),
+      p.difficulty,
+      difficultyLabel(p.difficulty),
+      ...p.tags.map((t) => `${t} ${tagLabel(t)}`),
     ],
     rawKeyword,
   );
@@ -124,17 +123,12 @@ export function createHubFilterFields(
   for (const pack of packs) {
     if (pack.category) categories.add(pack.category);
     if (pack.language) languages.add(pack.language);
-    const list = pack.tags.map((t) => t.trim().toLowerCase()).filter(Boolean);
+    const list = normalizeTagValues(pack.tags);
     if (list.length > 0) {
       for (const tag of list) tags.add(tag);
     } else {
       hasEmptyTags = true;
     }
-  }
-
-  const tagOptions = buildUniqueOptions(tags, tagLabel);
-  if (hasEmptyTags) {
-    tagOptions.push({ label: $t('quiz.filterNoTags'), value: '__none__' });
   }
 
   const fields: TableFilterField[] = [
@@ -160,18 +154,8 @@ export function createHubFilterFields(
       ],
       title: $t('quiz.hubColStatus'),
     },
-    {
-      columnId: 'difficulty',
-      icon: SlidersHorizontal,
-      options: difficultyOptions(),
-      title: $t('quiz.colDifficulty'),
-    },
-    {
-      columnId: 'questionBucket',
-      icon: Hash,
-      options: questionBucketOptions(),
-      title: $t('quiz.colSize'),
-    },
+    createDifficultyFilterField(),
+    createQuestionBucketFilterField(),
     {
       columnId: 'learning',
       icon: GraduationCap,
@@ -190,23 +174,11 @@ export function createHubFilterFields(
     },
   ];
 
-  if (categories.size > 0) {
-    fields.push({
-      columnId: 'category',
-      icon: Folder,
-      options: buildUniqueOptions(categories, categoryLabel),
-      title: $t('quiz.colCategory'),
-    });
-  }
+  const categoryField = createCategoryFilterField(categories);
+  if (categoryField) fields.push(categoryField);
 
-  if (tagOptions.length > 0) {
-    fields.push({
-      columnId: 'tags',
-      icon: Tag,
-      options: tagOptions,
-      title: $t('quiz.colTags'),
-    });
-  }
+  const tagField = createTagFilterField(tags, hasEmptyTags);
+  if (tagField) fields.push(tagField);
 
   if (languages.size > 1) {
     fields.push({
@@ -220,18 +192,95 @@ export function createHubFilterFields(
   return fields;
 }
 
+function createHubColumns(): VxeGridProps<HubPackSummary>['columns'] {
+  return [
+    {
+      align: 'center',
+      headerAlign: 'center',
+      resizable: false,
+      type: 'checkbox',
+      width: 48,
+    },
+    {
+      field: 'title',
+      minWidth: 230,
+      slots: { default: 'title' },
+      sortable: true,
+      title: $t('quiz.hubColQuiz'),
+    },
+    {
+      field: 'category',
+      slots: { default: 'category' },
+      sortable: true,
+      title: $t('quiz.colCategory'),
+      width: 155,
+    },
+    {
+      field: 'difficulty',
+      slots: { default: 'difficulty' },
+      sortable: true,
+      title: $t('quiz.colDifficulty'),
+      width: 120,
+    },
+    {
+      align: 'right',
+      field: 'questionCount',
+      headerAlign: 'right',
+      slots: { default: 'questionCount' },
+      sortable: true,
+      title: $t('quiz.hubColQuestions'),
+      width: 120,
+    },
+    {
+      field: 'state',
+      slots: { default: 'state' },
+      sortable: true,
+      title: $t('quiz.hubColStatus'),
+      width: 132,
+    },
+    {
+      field: 'tags',
+      minWidth: 150,
+      slots: { default: 'tags' },
+      title: $t('quiz.colTags'),
+    },
+    {
+      field: 'language',
+      slots: { default: 'language' },
+      sortable: true,
+      title: $t('quiz.colLanguage'),
+      width: 112,
+    },
+    {
+      align: 'right',
+      field: 'version',
+      headerAlign: 'right',
+      slots: { default: 'version' },
+      sortable: true,
+      title: 'v',
+      width: 78,
+    },
+    {
+      field: 'updatedAt',
+      slots: { default: 'updatedAt' },
+      sortable: true,
+      title: $t('quiz.colUpdatedAt'),
+      width: 120,
+    },
+    {
+      align: 'right',
+      field: 'actions',
+      headerAlign: 'right',
+      resizable: false,
+      slots: { default: 'actions' },
+      title: $t('quiz.hubColAction'),
+      width: 168,
+    },
+  ];
+}
+
 export function createHubToggleColumns(): VxeColumnToggleConfig[] {
-  const columns =
-    createHubGridOptions({
-      data: [],
-      density: 'normal',
-      loading: false,
-    }).columns ?? [];
-  return columns
-    .filter((col): col is { field: string; title: string } =>
-      Boolean(col.field && col.title),
-    )
-    .map((col) => ({ field: col.field, title: col.title }));
+  return extractToggleColumns(createHubColumns());
 }
 
 export function createHubGridOptions(ctx: {
@@ -241,90 +290,7 @@ export function createHubGridOptions(ctx: {
 }): VxeGridProps<HubPackSummary> {
   return {
     checkboxConfig: { highlight: true },
-    columns: [
-      {
-        align: 'center',
-        headerAlign: 'center',
-        resizable: false,
-        type: 'checkbox',
-        width: 48,
-      },
-      {
-        field: 'title',
-        minWidth: 230,
-        slots: { default: 'title' },
-        sortable: true,
-        title: $t('quiz.hubColQuiz'),
-      },
-      {
-        field: 'category',
-        slots: { default: 'category' },
-        sortable: true,
-        title: $t('quiz.colCategory'),
-        width: 155,
-      },
-      {
-        field: 'difficulty',
-        slots: { default: 'difficulty' },
-        sortable: true,
-        title: $t('quiz.colDifficulty'),
-        width: 120,
-      },
-      {
-        align: 'right',
-        field: 'questionCount',
-        headerAlign: 'right',
-        slots: { default: 'questionCount' },
-        sortable: true,
-        title: $t('quiz.hubColQuestions'),
-        width: 120,
-      },
-      {
-        field: 'state',
-        slots: { default: 'state' },
-        sortable: true,
-        title: $t('quiz.hubColStatus'),
-        width: 132,
-      },
-      {
-        field: 'tags',
-        minWidth: 150,
-        slots: { default: 'tags' },
-        title: $t('quiz.colTags'),
-      },
-      {
-        field: 'language',
-        slots: { default: 'language' },
-        sortable: true,
-        title: $t('quiz.colLanguage'),
-        width: 112,
-      },
-      {
-        align: 'right',
-        field: 'version',
-        headerAlign: 'right',
-        slots: { default: 'version' },
-        sortable: true,
-        title: 'Ver',
-        width: 78,
-      },
-      {
-        field: 'updatedAt',
-        slots: { default: 'updatedAt' },
-        sortable: true,
-        title: $t('quiz.colUpdatedAt'),
-        width: 120,
-      },
-      {
-        align: 'right',
-        field: 'actions',
-        headerAlign: 'right',
-        resizable: false,
-        slots: { default: 'actions' },
-        title: $t('quiz.hubColAction'),
-        width: 168,
-      },
-    ],
+    columns: createHubColumns(),
     data: ctx.data,
     height: '100%',
     loading: ctx.loading,
@@ -332,6 +298,6 @@ export function createHubGridOptions(ctx: {
     rowConfig: { isHover: true, keyField: 'id' },
     size: VXE_DENSITY_SIZE_MAP[ctx.density],
     sortConfig: { remote: true },
-    virtualYConfig: { enabled: true, gt: 100 },
+    virtualYConfig: { enabled: true, gt: 20 },
   };
 }

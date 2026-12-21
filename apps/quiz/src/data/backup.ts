@@ -1,0 +1,376 @@
+import type { QuizAttemptRecord, QuizQuestionRecord } from '@operon/quiz-core';
+
+import type { PackRow, QuizDatabase, QuizResponseRow, QuizRow } from '../db';
+
+import {
+  isSafeImageDataUrl,
+  isSafeLogo,
+  utf8ByteLength,
+} from '@operon/quiz-core';
+
+import { classifyStorageError, notifyQuizChanged, quizDb } from '../db';
+import { hasUnsafePrototypeKey, isPlainObject } from '../utils/storage';
+
+export const MAX_BACKUP_BYTES = 10_000_000;
+const MAX_BACKUP_QUIZZES = 1000;
+const MAX_BACKUP_QUESTIONS = 25_000;
+const MAX_BACKUP_ATTEMPTS = 25_000;
+const MAX_BACKUP_RESPONSES = 100_000;
+const MAX_BACKUP_PACKS = 1000;
+
+export interface QuizBackupPayload {
+  attempts: QuizAttemptRecord[];
+  exportedAt: string;
+  packs: PackRow[];
+  questions: QuizQuestionRecord[];
+  quizzes: QuizRow[];
+  responses: QuizResponseRow[];
+  version: 1;
+}
+
+function assertString(value: unknown, label: string, required = false): string {
+  if (typeof value !== 'string') {
+    throw new TypeError(`Invalid backup: ${label} must be a string.`);
+  }
+  if (required && value.trim().length === 0) {
+    throw new Error(`Invalid backup: ${label} must not be empty.`);
+  }
+  return value;
+}
+
+function assertOptionalArray(
+  value: unknown,
+  label: string,
+  maxItems: number,
+): unknown[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) {
+    throw new TypeError(`Invalid backup: ${label} must be an array.`);
+  }
+  if (value.length > maxItems) {
+    throw new Error(`Invalid backup: ${label} exceeds ${maxItems} rows.`);
+  }
+  return value;
+}
+
+function assertQuizRow(item: unknown, idx: number): QuizRow {
+  if (!isPlainObject(item)) {
+    throw new TypeError(`Invalid backup: quizzes[${idx}] must be an object.`);
+  }
+  const id = assertString(item.id, `quizzes[${idx}].id`, true);
+  const title = assertString(item.title, `quizzes[${idx}].title`, true);
+  const category = assertString(item.category, `quizzes[${idx}].category`);
+  const description = assertString(
+    item.description,
+    `quizzes[${idx}].description`,
+  );
+  const difficulty = assertString(
+    item.difficulty,
+    `quizzes[${idx}].difficulty`,
+  );
+  const source = assertString(item.source, `quizzes[${idx}].source`);
+  const createdAt = assertString(item.createdAt, `quizzes[${idx}].createdAt`);
+  const updatedAt = assertString(item.updatedAt, `quizzes[${idx}].updatedAt`);
+
+  let logo: string | undefined;
+  if (item.logo !== undefined) {
+    logo = assertString(item.logo, `quizzes[${idx}].logo`);
+    if (logo.trim().length > 0 && !isSafeLogo(logo)) {
+      throw new Error(`Invalid backup: quizzes[${idx}].logo is not safe.`);
+    }
+  }
+
+  let tags: string[] | undefined;
+  if (item.tags !== undefined) {
+    if (
+      !Array.isArray(item.tags) ||
+      item.tags.some((t) => typeof t !== 'string')
+    ) {
+      throw new TypeError(
+        `Invalid backup: quizzes[${idx}].tags must be a string array.`,
+      );
+    }
+    tags = [...(item.tags as string[])];
+  }
+
+  return {
+    category,
+    createdAt,
+    description,
+    difficulty,
+    id,
+    ...(logo === undefined ? {} : { logo }),
+    source,
+    ...(tags === undefined ? {} : { tags }),
+    title,
+    updatedAt,
+  };
+}
+
+function assertQuestionRow(
+  item: unknown,
+  idx: number,
+  validQuizIds: Set<string>,
+): QuizQuestionRecord {
+  if (!isPlainObject(item)) {
+    throw new TypeError(`Invalid backup: questions[${idx}] must be an object.`);
+  }
+  const id = assertString(item.id, `questions[${idx}].id`, true);
+  const quizId = assertString(item.quizId, `questions[${idx}].quizId`, true);
+  if (!validQuizIds.has(quizId)) {
+    throw new Error(
+      `Invalid backup: questions[${idx}].quizId '${quizId}' does not reference a quiz in backup.`,
+    );
+  }
+  assertString(item.question, `questions[${idx}].question`, true);
+  if (
+    !Array.isArray(item.options) ||
+    item.options.some((opt) => typeof opt !== 'string')
+  ) {
+    throw new TypeError(
+      `Invalid backup: questions[${idx}].options must be a string array.`,
+    );
+  }
+  if (
+    !Array.isArray(item.correctIndices) ||
+    item.correctIndices.some(
+      (n) => typeof n !== 'number' || !Number.isInteger(n),
+    )
+  ) {
+    throw new TypeError(
+      `Invalid backup: questions[${idx}].correctIndices must be an integer array.`,
+    );
+  }
+  const mediaType =
+    item.mediaType === undefined
+      ? 'none'
+      : assertString(item.mediaType, `questions[${idx}].mediaType`);
+  const mediaContent =
+    item.mediaContent === undefined
+      ? ''
+      : assertString(item.mediaContent, `questions[${idx}].mediaContent`);
+  if (
+    (mediaType.trim().toLowerCase() === 'image_data' ||
+      /^data:image\//i.test(mediaContent.trim())) &&
+    !isSafeImageDataUrl(mediaContent)
+  ) {
+    throw new Error(
+      `Invalid backup: questions[${idx}].mediaContent is not a safe image data URI.`,
+    );
+  }
+
+  return {
+    ...(item as unknown as QuizQuestionRecord),
+    id,
+    mediaContent,
+    mediaType,
+    quizId,
+  };
+}
+
+function assertAttemptRow(
+  item: unknown,
+  idx: number,
+  validQuizIds: Set<string>,
+): QuizAttemptRecord {
+  if (!isPlainObject(item)) {
+    throw new TypeError(`Invalid backup: attempts[${idx}] must be an object.`);
+  }
+  const id = assertString(item.id, `attempts[${idx}].id`, true);
+  const quizId = assertString(item.quizId, `attempts[${idx}].quizId`, true);
+  if (!validQuizIds.has(quizId)) {
+    throw new Error(
+      `Invalid backup: attempts[${idx}].quizId '${quizId}' does not reference a quiz in backup.`,
+    );
+  }
+  return { ...(item as unknown as QuizAttemptRecord), id, quizId };
+}
+
+function assertResponseRow(
+  item: unknown,
+  idx: number,
+  validQuizIds: Set<string>,
+): QuizResponseRow {
+  if (!isPlainObject(item)) {
+    throw new TypeError(`Invalid backup: responses[${idx}] must be an object.`);
+  }
+  const id = assertString(item.id, `responses[${idx}].id`, true);
+  const attemptId = assertString(
+    item.attemptId,
+    `responses[${idx}].attemptId`,
+    true,
+  );
+  const questionId = assertString(
+    item.questionId,
+    `responses[${idx}].questionId`,
+    true,
+  );
+  const quizId = assertString(item.quizId, `responses[${idx}].quizId`, true);
+  if (!validQuizIds.has(quizId)) {
+    throw new Error(
+      `Invalid backup: responses[${idx}].quizId '${quizId}' does not reference a quiz in backup.`,
+    );
+  }
+  return {
+    ...(item as unknown as QuizResponseRow),
+    attemptId,
+    id,
+    questionId,
+    quizId,
+  };
+}
+
+function assertPackRow(
+  item: unknown,
+  idx: number,
+  validQuizIds: Set<string>,
+): PackRow {
+  if (!isPlainObject(item)) {
+    throw new TypeError(`Invalid backup: packs[${idx}] must be an object.`);
+  }
+  const id = assertString(item.id, `packs[${idx}].id`, true);
+  const quizId = assertString(item.quizId, `packs[${idx}].quizId`, true);
+  if (!validQuizIds.has(quizId)) {
+    throw new Error(
+      `Invalid backup: packs[${idx}].quizId '${quizId}' does not reference a quiz in backup.`,
+    );
+  }
+  if (
+    typeof item.version !== 'number' ||
+    !Number.isInteger(item.version) ||
+    item.version < 1
+  ) {
+    throw new Error(`Invalid backup: packs[${idx}].version must be >= 1.`);
+  }
+  return { ...(item as unknown as PackRow), id, quizId };
+}
+
+/** Validates untrusted JSON backup input before touching IndexedDB. */
+export function validateBackupPayload(raw: unknown): QuizBackupPayload {
+  if (!isPlainObject(raw)) {
+    throw new Error('Invalid backup file.');
+  }
+  if (hasUnsafePrototypeKey(raw)) {
+    throw new Error('Invalid backup file: forbidden object key.');
+  }
+  if (raw.version !== 1) {
+    throw new Error('Unsupported backup version. Expected version 1.');
+  }
+  let byteLength: number;
+  try {
+    byteLength = utf8ByteLength(JSON.stringify(raw));
+  } catch (error) {
+    throw new Error('Invalid backup file: unable to serialize payload.', {
+      cause: error,
+    });
+  }
+  if (byteLength > MAX_BACKUP_BYTES) {
+    throw new Error(
+      `Backup file exceeds maximum allowed size (${MAX_BACKUP_BYTES} bytes).`,
+    );
+  }
+  if (!Array.isArray(raw.quizzes) || !Array.isArray(raw.questions)) {
+    throw new TypeError('Backup file is missing quizzes or questions.');
+  }
+  if (raw.quizzes.length > MAX_BACKUP_QUIZZES) {
+    throw new Error(
+      `Invalid backup: quizzes exceeds ${MAX_BACKUP_QUIZZES} rows.`,
+    );
+  }
+  if (raw.questions.length > MAX_BACKUP_QUESTIONS) {
+    throw new Error(
+      `Invalid backup: questions exceeds ${MAX_BACKUP_QUESTIONS} rows.`,
+    );
+  }
+
+  const quizzes = raw.quizzes.map((item, idx) => assertQuizRow(item, idx));
+  const validQuizIds = new Set(quizzes.map((q) => q.id));
+  const questions = raw.questions.map((item, idx) =>
+    assertQuestionRow(item, idx, validQuizIds),
+  );
+  const attempts = assertOptionalArray(
+    raw.attempts,
+    'attempts',
+    MAX_BACKUP_ATTEMPTS,
+  ).map((item, idx) => assertAttemptRow(item, idx, validQuizIds));
+  const responses = assertOptionalArray(
+    raw.responses,
+    'responses',
+    MAX_BACKUP_RESPONSES,
+  ).map((item, idx) => assertResponseRow(item, idx, validQuizIds));
+  const packs = assertOptionalArray(raw.packs, 'packs', MAX_BACKUP_PACKS).map(
+    (item, idx) => assertPackRow(item, idx, validQuizIds),
+  );
+
+  return {
+    attempts,
+    exportedAt:
+      typeof raw.exportedAt === 'string'
+        ? raw.exportedAt
+        : new Date().toISOString(),
+    packs,
+    questions,
+    quizzes,
+    responses,
+    version: 1,
+  };
+}
+
+export async function exportAllQuizData(
+  db: QuizDatabase = quizDb,
+): Promise<QuizBackupPayload> {
+  const [quizzes, questions, attempts, responses, packs] = await Promise.all([
+    db.quizzes.toArray(),
+    db.questions.toArray(),
+    db.attempts.toArray(),
+    db.responses.toArray(),
+    db.packs.toArray(),
+  ]);
+  return {
+    attempts,
+    exportedAt: new Date().toISOString(),
+    packs,
+    questions,
+    quizzes,
+    responses,
+    version: 1,
+  };
+}
+
+/** Validates and merges a full JSON backup back into IndexedDB without wiping unrelated quizzes. */
+export async function importAllQuizData(
+  raw: unknown,
+  db: QuizDatabase = quizDb,
+): Promise<{ questions: number; quizzes: number }> {
+  const data = validateBackupPayload(raw);
+  try {
+    await db.transaction(
+      'rw',
+      [db.quizzes, db.questions, db.attempts, db.responses, db.packs],
+      async () => {
+        if (data.quizzes.length > 0) {
+          await db.quizzes.bulkPut(data.quizzes);
+        }
+        if (data.questions.length > 0) {
+          await db.questions.bulkPut(data.questions);
+        }
+        if (data.attempts.length > 0) {
+          await db.attempts.bulkPut(data.attempts);
+        }
+        if (data.responses.length > 0) {
+          await db.responses.bulkPut(data.responses);
+        }
+        if (data.packs.length > 0) {
+          await db.packs.bulkPut(data.packs);
+        }
+      },
+    );
+  } catch (error) {
+    throw classifyStorageError(error);
+  }
+  notifyQuizChanged();
+  return {
+    questions: data.questions.length,
+    quizzes: data.quizzes.length,
+  };
+}

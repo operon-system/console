@@ -1,8 +1,8 @@
 import type { QuizDetailRecord } from '@operon/quiz-core';
 
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { buildWorksheetHtml } from '../utils/print';
+import { buildWorksheetHtml, openPrintWorksheet } from '../utils/print';
 
 const QUIZ: QuizDetailRecord = {
   category: 'toan-lop-1',
@@ -74,5 +74,100 @@ describe('printable A4 worksheet helper', () => {
     expect(html).toContain('Code: <strong>102</strong>');
     expect(html).toContain('Answer key (Code 101)');
     expect(html).toContain('2 + 2 = 4');
+    expect(html).toContain('<html lang="vi">');
+    expect(html).toContain('Content-Security-Policy');
+  });
+
+  it('honors custom lang, guards non-finite startingCode, truncates by code point, and filters image_data safely', () => {
+    const [firstQuestion, secondQuestion] = QUIZ.questions;
+    if (!firstQuestion || !secondQuestion) {
+      throw new Error('expected two fixture questions');
+    }
+    const html = buildWorksheetHtml(
+      {
+        ...QUIZ,
+        questions: [
+          {
+            ...firstQuestion,
+            id: 'q-img',
+            mediaContent: 'data:image/png;base64,AAAA',
+            mediaType: 'image_data',
+            question: `${'a'.repeat(71)}😀rest`,
+          },
+          {
+            ...secondQuestion,
+            id: 'q-bad-img',
+            mediaContent: 'data:image/svg+xml,<svg onload=alert(1)></svg>',
+            mediaType: 'image_data',
+          },
+        ],
+      },
+      {
+        codeCount: Number.NaN,
+        includeAnswerKey: true,
+        includeExplanations: true,
+        labels: {
+          answerKey: 'Answer key',
+          className: 'Class',
+          date: 'Date',
+          examCode: 'Code',
+          explanation: 'Explanation',
+          fullName: 'Full name',
+          score: 'Score',
+        },
+        lang: 'en',
+        shuffleOptions: false,
+        shuffleQuestions: false,
+        startingCode: Number.NaN,
+      },
+    );
+    expect(html).toContain('<html lang="en">');
+    expect(html).toContain('Code: <strong>101</strong>');
+    expect(html).toContain('src="data:image/png;base64,AAAA"');
+    expect(html).not.toContain('onload=alert(1)');
+    expect(html).toContain(`${'a'.repeat(71)}😀:`);
+    expect(html).not.toContain('rest:');
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    document.body.innerHTML = '';
+  });
+
+  it('sandboxes the print iframe and removes it on afterprint', () => {
+    vi.useFakeTimers();
+    const ok = openPrintWorksheet(QUIZ, {
+      codeCount: 1,
+      includeAnswerKey: false,
+      includeExplanations: false,
+      labels: {
+        answerKey: 'Answer key',
+        className: 'Class',
+        date: 'Date',
+        examCode: 'Code',
+        explanation: 'Explanation',
+        fullName: 'Full name',
+        score: 'Score',
+      },
+      shuffleOptions: false,
+      shuffleQuestions: false,
+      startingCode: 101,
+    });
+    expect(ok).toBe(true);
+    const iframe = document.body.querySelector('iframe');
+    expect(iframe?.getAttribute('sandbox')).toBe(
+      'allow-same-origin allow-modals',
+    );
+    const win = iframe?.contentWindow;
+    if (!win) throw new Error('missing iframe window');
+    const printMock = vi.fn();
+    Object.defineProperty(win, 'print', {
+      configurable: true,
+      value: printMock,
+    });
+    vi.advanceTimersByTime(150);
+    expect(printMock).toHaveBeenCalledTimes(1);
+    win.dispatchEvent(new Event('afterprint'));
+    expect(document.body.querySelector('iframe')).toBeNull();
   });
 });

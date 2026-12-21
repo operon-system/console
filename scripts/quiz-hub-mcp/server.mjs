@@ -1,54 +1,50 @@
 #!/usr/bin/env node
 // Minimal stdio MCP server for the quiz hub: reads/writes Supabase `quiz_packs`
 // with the project secret key from the environment (never shipped to browsers).
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { basename, join } from 'node:path';
-import readline from 'node:readline';
+import { Buffer } from 'node:buffer';
+import { realpathSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-import {
-  MAX_PACK_BYTES,
-  PACK_ID_RE,
-  validateQuizPack,
-} from '@operon/quiz-core';
+import { MAX_PACK_BYTES, PACK_ID_RE, utf8ByteLength } from '@operon/quiz-core';
 
+import { loadAndValidatePacks, parsePublishArgs } from './pack-files.mjs';
+import { envConfig, rest, upsertPack } from './supabase-client.mjs';
+
+const LF_BYTE = 10;
 const SERVER_INFO = { name: 'quiz-hub', version: '0.1.0' };
-const PROTOCOL_VERSION = '2025-06-18';
+export const SUPPORTED_PROTOCOL_VERSIONS = [
+  '2025-06-18',
+  '2025-03-26',
+  '2024-11-05',
+];
+export const DEFAULT_PROTOCOL_VERSION = SUPPORTED_PROTOCOL_VERSIONS[0];
+export const MAX_LINE_BYTES = 2 * 1024 * 1024;
 
-function envConfig({ allowAnon = false } = {}) {
-  const url = (process.env.SUPABASE_URL ?? process.env.VITE_QUIZ_HUB_URL ?? '')
-    .trim()
-    .replace(/\/+$/, '');
-  const key = (
-    allowAnon
-      ? (process.env.VITE_QUIZ_HUB_KEY ?? process.env.SUPABASE_SECRET_KEY ?? '')
-      : (process.env.SUPABASE_SECRET_KEY ?? '')
-  ).trim();
-  if (!url || !key) {
-    throw new Error(
-      allowAnon
-        ? 'VITE_QUIZ_HUB_URL (or SUPABASE_URL) and VITE_QUIZ_HUB_KEY must be set.'
-        : 'SUPABASE_URL (or VITE_QUIZ_HUB_URL) and SUPABASE_SECRET_KEY must be set.',
-    );
+export function isPlainObject(value) {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+    return false;
   }
-  return { key, url };
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
 }
 
-async function rest(method, path, { allowAnon = false, body, prefer } = {}) {
-  const { key, url } = envConfig({ allowAnon });
-  const headers = {
-    apikey: key,
-    Authorization: `Bearer ${key}`,
-    'Content-Type': 'application/json',
-  };
-  if (prefer) headers.Prefer = prefer;
-  const init = { headers, method };
-  if (body !== undefined) init.body = JSON.stringify(body);
-  const res = await fetch(`${url}/rest/v1/${path}`, init);
-  const text = await res.text();
-  if (!res.ok) {
-    throw new Error(`Supabase ${res.status}: ${text.slice(0, 400)}`);
+function isValidRpcId(value) {
+  return (
+    value === null ||
+    typeof value === 'string' ||
+    (typeof value === 'number' && Number.isFinite(value))
+  );
+}
+
+export function negotiateProtocolVersion(requested) {
+  if (
+    typeof requested === 'string' &&
+    SUPPORTED_PROTOCOL_VERSIONS.includes(requested)
+  ) {
+    return requested;
   }
-  return text ? JSON.parse(text) : null;
+  return DEFAULT_PROTOCOL_VERSION;
 }
 
 function assertSlug(id) {
@@ -60,42 +56,10 @@ function assertSlug(id) {
   return id;
 }
 
-function stableStringify(value) {
-  if (Array.isArray(value))
-    return `[${value.map((v) => stableStringify(v)).join(',')}]`;
-  if (value && typeof value === 'object') {
-    const keys = Object.keys(value).toSorted();
-    return `{${keys.map((k) => `${JSON.stringify(k)}:${stableStringify(value[k])}`).join(',')}}`;
-  }
-  return JSON.stringify(value);
-}
-
-function normalizePackInput(a, expectedId) {
-  return validateQuizPack(a, { expectedId, maxBytes: MAX_PACK_BYTES });
-}
-
-function comparablePayload(payload) {
-  return {
-    category: payload.category,
-    comparisons: payload.comparisons ?? [],
-    description: payload.description,
-    difficulty: payload.difficulty,
-    language: payload.language,
-    lessons: payload.lessons ?? [],
-    logo: payload.logo,
-    question_count: payload.question_count,
-    questions: payload.questions,
-    slug: payload.slug ?? '',
-    tags: payload.tags,
-    terms: payload.terms ?? [],
-    title: payload.title,
-  };
-}
-
-const TOOLS = [
+export const TOOLS = [
   {
     description:
-      'List quiz packs in the hub catalog (without questions). Returns id, title, description, category, difficulty, language, logo, tags, version, question_count, published, updated_at.',
+      'List quiz packs in the hub catalog (without questions). Returns id, slug, title, description, category, difficulty, language, logo, tags, version, question_count, published, updated_at.',
     inputSchema: {
       properties: { published: { type: 'boolean' } },
       type: 'object',
@@ -114,18 +78,22 @@ const TOOLS = [
   },
   {
     description:
-      'Create or replace a quiz pack. Strict validation (2-5 non-empty options, valid correctIndices, no duplicate questions, media cap). Bumping an existing id increments version automatically so learners see the Update button.',
+      'Create or replace a quiz pack. Strict validation (2-5 non-empty options, valid correctIndices, no duplicate questions, media cap). Unchanged content skips version bump; changes increment version with optimistic concurrency.',
     inputSchema: {
       properties: {
         category: { type: 'string' },
+        comparisons: { items: { type: 'object' }, type: 'array' },
         description: { type: 'string' },
         difficulty: { enum: ['easy', 'medium', 'hard'], type: 'string' },
         id: { type: 'string' },
         language: { type: 'string' },
+        lessons: { items: { type: 'object' }, type: 'array' },
         logo: { type: 'string' },
         published: { type: 'boolean' },
         questions: { items: { type: 'object' }, type: 'array' },
+        slug: { type: 'string' },
         tags: { items: { type: 'string' }, type: 'array' },
+        terms: { items: { type: 'object' }, type: 'array' },
         title: { type: 'string' },
       },
       required: ['id', 'title', 'questions'],
@@ -156,14 +124,27 @@ const TOOLS = [
   },
 ];
 
-async function callTool(name, args) {
+export async function callTool(name, args, options = {}) {
+  if (args !== undefined && !isPlainObject(args)) {
+    throw new TypeError('Tool arguments must be a plain object.');
+  }
   const a = args ?? {};
+  const restOptions = {
+    config: options.config,
+    fetchImpl: options.fetchImpl,
+    maxResponseBytes: options.maxResponseBytes,
+    timeoutMs: options.timeoutMs,
+  };
   if (name === 'quiz_packs_list') {
+    if (a.published !== undefined && typeof a.published !== 'boolean') {
+      throw new TypeError('published must be a boolean.');
+    }
     const filter =
-      a.published === undefined ? '' : `&published=eq.${Boolean(a.published)}`;
+      a.published === undefined ? '' : `&published=eq.${a.published}`;
     return rest(
       'GET',
-      `quiz_packs?select=id,title,description,category,difficulty,language,logo,tags,version,question_count,published,updated_at&order=updated_at.desc${filter}`,
+      `quiz_packs?select=id,slug,title,description,category,difficulty,language,logo,tags,version,question_count,published,updated_at&order=updated_at.desc${filter}`,
+      restOptions,
     );
   }
   if (name === 'quiz_pack_get') {
@@ -171,44 +152,29 @@ async function callTool(name, args) {
     const rows = await rest(
       'GET',
       `quiz_packs?id=eq.${encodeURIComponent(id)}&select=*`,
+      restOptions,
     );
     if (!rows?.length) throw new Error(`Pack '${id}' not found.`);
     return rows[0];
   }
   if (name === 'quiz_pack_upsert') {
-    const payload = normalizePackInput(a);
-    const existing = await rest(
-      'GET',
-      `quiz_packs?id=eq.${encodeURIComponent(payload.id)}&select=id,version,published`,
-    );
-    const current = existing?.[0];
-    const row = {
-      ...payload,
-      published:
-        payload.published === null
-          ? Boolean(current?.published ?? false)
-          : payload.published,
-      updated_at: new Date().toISOString(),
-      version: current ? current.version + 1 : 1,
-    };
-    const saved = await rest(
-      'POST',
-      'quiz_packs?on_conflict=id&select=id,version,question_count,published,updated_at',
-      {
-        body: row,
-        prefer: 'resolution=merge-duplicates,return=representation',
-      },
-    );
-    return saved?.[0] ?? row;
+    const result = await upsertPack({
+      ...restOptions,
+      dryRun: false,
+      pack: a,
+    });
+    return result.row;
   }
   if (name === 'quiz_pack_publish') {
     const id = assertSlug(a.id);
-    if (typeof a.published !== 'boolean')
-      throw new Error('published must be a boolean.');
+    if (typeof a.published !== 'boolean') {
+      throw new TypeError('published must be a boolean.');
+    }
     const rows = await rest(
       'PATCH',
       `quiz_packs?id=eq.${encodeURIComponent(id)}&select=id,version,published,updated_at`,
       {
+        ...restOptions,
         body: { published: a.published, updated_at: new Date().toISOString() },
       },
     );
@@ -220,6 +186,7 @@ async function callTool(name, args) {
     const rows = await rest(
       'DELETE',
       `quiz_packs?id=eq.${encodeURIComponent(id)}&select=id`,
+      restOptions,
     );
     if (!rows?.length) throw new Error(`Pack '${id}' not found.`);
     return { deleted: true, id };
@@ -227,24 +194,26 @@ async function callTool(name, args) {
   throw new Error(`Unknown tool: ${name}`);
 }
 
-function send(msg) {
-  process.stdout.write(`${JSON.stringify(msg)}\n`);
-}
-
-async function handle(msg) {
+export async function handle(msg, options = {}) {
   const { method, params } = msg;
   if (method === 'initialize') {
+    if (params !== undefined && !isPlainObject(params)) {
+      throw Object.assign(new Error('Invalid params'), { code: -32_602 });
+    }
     return {
       capabilities: { tools: {} },
-      protocolVersion: params?.protocolVersion ?? PROTOCOL_VERSION,
+      protocolVersion: negotiateProtocolVersion(params?.protocolVersion),
       serverInfo: SERVER_INFO,
     };
   }
   if (method === 'ping') return {};
   if (method === 'tools/list') return { tools: TOOLS };
   if (method === 'tools/call') {
+    if (!isPlainObject(params) || typeof params.name !== 'string') {
+      throw Object.assign(new Error('Invalid params'), { code: -32_602 });
+    }
     try {
-      const result = await callTool(params?.name, params?.arguments);
+      const result = await callTool(params.name, params.arguments, options);
       return {
         content: [{ text: JSON.stringify(result, null, 2), type: 'text' }],
         isError: false,
@@ -261,116 +230,226 @@ async function handle(msg) {
       };
     }
   }
-  if (method?.startsWith('notifications/')) return undefined;
+  if (method.startsWith('notifications/')) return undefined;
   throw Object.assign(new Error(`Method not found: ${method}`), {
     code: -32_601,
   });
 }
 
-function resolvePackFiles(inputs) {
-  const files = [];
-  for (const target of inputs) {
-    const stat = statSync(target, { throwIfNoEntry: false });
-    if (stat?.isDirectory()) {
-      for (const entry of readdirSync(target).toSorted()) {
-        if (entry.endsWith('.json') && !entry.endsWith('.schema.json')) {
-          files.push(join(target, entry));
+export async function processJsonRpcLine(line, options = {}) {
+  const trimmed = line.trim();
+  if (!trimmed) return undefined;
+  if (utf8ByteLength(line) > (options.maxLineBytes ?? MAX_LINE_BYTES)) {
+    return {
+      error: {
+        code: -32_600,
+        message: `Request exceeds ${options.maxLineBytes ?? MAX_LINE_BYTES} bytes limit`,
+      },
+      id: null,
+      jsonrpc: '2.0',
+    };
+  }
+  let msg;
+  try {
+    msg = JSON.parse(trimmed);
+  } catch {
+    return {
+      error: { code: -32_700, message: 'Parse error' },
+      id: null,
+      jsonrpc: '2.0',
+    };
+  }
+  if (
+    !isPlainObject(msg) ||
+    msg.jsonrpc !== '2.0' ||
+    typeof msg.method !== 'string' ||
+    msg.method.length === 0
+  ) {
+    return {
+      error: { code: -32_600, message: 'Invalid Request' },
+      id: isPlainObject(msg) && isValidRpcId(msg.id) ? msg.id : null,
+      jsonrpc: '2.0',
+    };
+  }
+  const hasId = Object.hasOwn(msg, 'id') && msg.id !== undefined;
+  if (hasId && !isValidRpcId(msg.id)) {
+    return {
+      error: { code: -32_600, message: 'Invalid Request' },
+      id: null,
+      jsonrpc: '2.0',
+    };
+  }
+  const responseId = hasId ? msg.id : null;
+  try {
+    const result = await handle(msg, options);
+    if (result !== undefined && hasId) {
+      return { id: responseId, jsonrpc: '2.0', result };
+    }
+    return undefined;
+  } catch (error) {
+    if (hasId) {
+      return {
+        error: {
+          code: error?.code ?? -32_603,
+          message: error instanceof Error ? error.message : String(error),
+        },
+        id: responseId,
+        jsonrpc: '2.0',
+      };
+    }
+    return undefined;
+  }
+}
+
+export function attachStdioServer(input, output, options = {}) {
+  const maxLineBytes = options.maxLineBytes ?? MAX_LINE_BYTES;
+  let chunks = [];
+  let bufferedBytes = 0;
+  let discardingOversized = false;
+  let queue = Promise.resolve();
+
+  const writeMsg = (msg) => {
+    if (msg !== undefined) {
+      output.write(`${JSON.stringify(msg)}\n`);
+    }
+  };
+
+  const enqueue = (task) => {
+    queue = queue.then(task).catch((error) => {
+      writeMsg({
+        error: {
+          code: -32_603,
+          message: error instanceof Error ? error.message : String(error),
+        },
+        id: null,
+        jsonrpc: '2.0',
+      });
+    });
+  };
+
+  const enqueueOversized = () => {
+    enqueue(() => {
+      writeMsg({
+        error: {
+          code: -32_600,
+          message: `Request exceeds ${maxLineBytes} bytes limit`,
+        },
+        id: null,
+        jsonrpc: '2.0',
+      });
+    });
+  };
+
+  input.on('data', (rawChunk) => {
+    const buf = Buffer.isBuffer(rawChunk) ? rawChunk : Buffer.from(rawChunk);
+    let offset = 0;
+    while (offset < buf.byteLength) {
+      const nl = buf.indexOf(LF_BYTE, offset);
+      if (nl === -1) {
+        const slice = buf.subarray(offset);
+        if (!discardingOversized) {
+          if (bufferedBytes + slice.byteLength > maxLineBytes) {
+            chunks = [];
+            bufferedBytes = 0;
+            discardingOversized = true;
+            enqueueOversized();
+          } else {
+            chunks.push(slice);
+            bufferedBytes += slice.byteLength;
+          }
         }
+        break;
       }
-    } else if (stat?.isFile()) {
-      if (!target.endsWith('.schema.json')) files.push(target);
-    } else {
-      throw new Error(`Path not found: ${target}`);
+      const slice = buf.subarray(offset, nl);
+      offset = nl + 1;
+      if (discardingOversized) {
+        discardingOversized = false;
+        continue;
+      }
+      if (bufferedBytes + slice.byteLength > maxLineBytes) {
+        chunks = [];
+        bufferedBytes = 0;
+        enqueueOversized();
+        continue;
+      }
+      chunks.push(slice);
+      const line = Buffer.concat(chunks).toString('utf8');
+      chunks = [];
+      bufferedBytes = 0;
+      enqueue(async () => {
+        writeMsg(await processJsonRpcLine(line, options));
+      });
     }
-  }
-  return files;
-}
-
-function loadAndValidatePacks(inputs) {
-  const files = resolvePackFiles(inputs);
-  if (files.length === 0) {
-    throw new Error('No quiz pack JSON files found.');
-  }
-  const seen = new Set();
-  return files.map((file) => {
-    const raw = JSON.parse(readFileSync(file, 'utf8'));
-    const expectedId = basename(file, '.json');
-    const payload = normalizePackInput(raw, expectedId);
-    if (seen.has(payload.id)) {
-      throw new Error(`Duplicate pack id '${payload.id}'.`);
-    }
-    seen.add(payload.id);
-    return { file, payload };
   });
+
+  input.on('end', () => {
+    if (!discardingOversized && bufferedBytes > 0) {
+      const line = Buffer.concat(chunks).toString('utf8');
+      chunks = [];
+      bufferedBytes = 0;
+      enqueue(async () => {
+        writeMsg(await processJsonRpcLine(line, options));
+      });
+    }
+  });
+
+  return { waitForIdle: () => queue };
 }
 
-async function cliPublish(args) {
-  const dryRun = args.includes('--dry-run');
-  const inputs = args.filter((arg) => arg !== '--dry-run');
-  const packs = loadAndValidatePacks(inputs);
-  for (const { payload } of packs) {
-    const existing = await rest(
-      'GET',
-      `quiz_packs?id=eq.${encodeURIComponent(payload.id)}&select=*`,
-    );
-    const current = existing?.[0];
-    const same =
-      current &&
-      Boolean(current.published) ===
-        Boolean(payload.published ?? current.published) &&
-      stableStringify(comparablePayload(payload)) ===
-        stableStringify(comparablePayload(current));
-    if (same) {
-      console.log(`unchanged ${payload.id} v${current.version}`);
+export async function cliPublish(args, options = {}) {
+  const { dryRun, inputs } = parsePublishArgs(args);
+  const packs = loadAndValidatePacks(inputs, options);
+  const config = options.config ?? envConfig({ allowAnon: false });
+  for (const { expectedId, raw } of packs) {
+    const result = await upsertPack({
+      config,
+      dryRun,
+      expectedId,
+      fetchImpl: options.fetchImpl,
+      maxResponseBytes: options.maxResponseBytes,
+      pack: raw,
+      timeoutMs: options.timeoutMs,
+    });
+    if (result.action === 'unchanged') {
+      console.log(`unchanged ${result.row.id} v${result.row.version}`);
       continue;
     }
-    const nextVersion = current ? current.version + 1 : 1;
     if (dryRun) {
-      const action = current
-        ? `bump v${current.version} -> v${nextVersion}`
-        : 'create v1';
+      const action =
+        result.action === 'updated'
+          ? `bump v${result.previousVersion} -> v${result.row.version}`
+          : 'create v1';
       console.log(
-        `[dry-run] ${action} ${payload.id} (${payload.question_count} questions)`,
+        `[dry-run] ${action} ${result.row.id} (${result.row.question_count} questions)`,
       );
       continue;
     }
-    const row = {
-      ...payload,
-      published:
-        payload.published === null
-          ? Boolean(current?.published ?? false)
-          : payload.published,
-      updated_at: new Date().toISOString(),
-      version: nextVersion,
-    };
-    const saved = await rest(
-      'POST',
-      'quiz_packs?on_conflict=id&select=id,version,question_count,published',
-      {
-        body: row,
-        prefer: 'resolution=merge-duplicates,return=representation',
-      },
-    );
-    const out = saved?.[0] ?? row;
     console.log(
-      `published ${out.id} v${out.version} (${out.question_count} questions)`,
+      `published ${result.row.id} v${result.row.version} (${result.row.question_count} questions)`,
     );
   }
 }
 
-function cliValidate(inputs) {
-  const packs = loadAndValidatePacks(inputs);
+export function cliValidate(inputs, options = {}) {
+  const packs = loadAndValidatePacks(inputs, options);
   for (const { payload } of packs) {
     console.log(`ok ${payload.id} (${payload.question_count} questions)`);
   }
 }
 
-async function cliVerifyRemote(inputs) {
-  const packs = loadAndValidatePacks(inputs);
+export async function cliVerifyRemote(inputs, options = {}) {
+  const packs = loadAndValidatePacks(inputs, options);
+  const restOptions = {
+    allowAnon: true,
+    config: options.config,
+    fetchImpl: options.fetchImpl,
+    maxResponseBytes: options.maxResponseBytes,
+    timeoutMs: options.timeoutMs,
+  };
   const catalog = await rest(
     'GET',
     'quiz_packs?published=eq.true&select=id,title,question_count,version,updated_at',
-    { allowAnon: true },
+    restOptions,
   );
   const byId = new Map(
     (Array.isArray(catalog) ? catalog : []).map((row) => [row.id, row]),
@@ -397,10 +476,10 @@ async function cliVerifyRemote(inputs) {
       const detail = await rest(
         'GET',
         `quiz_packs?id=eq.${encodeURIComponent(payload.id)}&published=eq.true&select=id,questions`,
-        { allowAnon: true },
+        restOptions,
       );
       const serialized = JSON.stringify(detail?.[0]?.questions ?? []);
-      if (serialized.length > MAX_PACK_BYTES) {
+      if (utf8ByteLength(serialized) > MAX_PACK_BYTES) {
         throw new Error(
           `Remote pack '${payload.id}' exceeds ${MAX_PACK_BYTES} bytes.`,
         );
@@ -416,53 +495,33 @@ async function cliVerifyRemote(inputs) {
   }
 }
 
-const cliMode = process.argv[2];
-if (
-  cliMode === 'publish' ||
-  cliMode === 'validate' ||
-  cliMode === 'verify-remote'
-) {
-  const args = process.argv.slice(3);
+function isMainModule() {
+  if (!process.argv[1]) return false;
+  const selfPath = fileURLToPath(import.meta.url);
   try {
-    if (cliMode === 'publish') await cliPublish(args);
-    else if (cliMode === 'verify-remote') await cliVerifyRemote(args);
-    else cliValidate(args);
-  } catch (error) {
-    console.error(error instanceof Error ? error.message : String(error));
-    process.exitCode = 1;
+    return realpathSync(process.argv[1]) === realpathSync(selfPath);
+  } catch {
+    return resolve(process.argv[1]) === resolve(selfPath);
   }
-} else {
-  const rl = readline.createInterface({ input: process.stdin });
-  rl.on('line', async (line) => {
-    const trimmed = line.trim();
-    if (!trimmed) return;
-    let msg;
+}
+
+if (isMainModule()) {
+  const cliMode = process.argv[2];
+  if (
+    cliMode === 'publish' ||
+    cliMode === 'validate' ||
+    cliMode === 'verify-remote'
+  ) {
+    const args = process.argv.slice(3);
     try {
-      msg = JSON.parse(trimmed);
-    } catch {
-      send({
-        error: { code: -32_700, message: 'Parse error' },
-        id: null,
-        jsonrpc: '2.0',
-      });
-      return;
-    }
-    try {
-      const result = await handle(msg);
-      if (result !== undefined && msg.id !== undefined) {
-        send({ id: msg.id, jsonrpc: '2.0', result });
-      }
+      if (cliMode === 'publish') await cliPublish(args);
+      else if (cliMode === 'verify-remote') await cliVerifyRemote(args);
+      else cliValidate(args);
     } catch (error) {
-      if (msg.id !== undefined) {
-        send({
-          error: {
-            code: error.code ?? -32_603,
-            message: error.message ?? String(error),
-          },
-          id: msg.id,
-          jsonrpc: '2.0',
-        });
-      }
+      console.error(error instanceof Error ? error.message : String(error));
+      process.exitCode = 1;
     }
-  });
+  } else {
+    attachStdioServer(process.stdin, process.stdout);
+  }
 }

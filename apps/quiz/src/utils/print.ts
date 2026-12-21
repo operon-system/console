@@ -1,5 +1,8 @@
 import type { QuizDetailRecord } from '@operon/quiz-core';
 
+import { isSafeImageDataUrl } from '@operon/quiz-core';
+
+import { optionLetter } from './constants';
 import { buildPlaySession } from './session';
 
 export interface PrintWorksheetOptions {
@@ -16,10 +19,13 @@ export interface PrintWorksheetOptions {
     fullName: string;
     score: string;
   };
+  lang?: string;
   shuffleOptions: boolean;
   shuffleQuestions: boolean;
   startingCode: number;
 }
+
+const PRINT_FALLBACK_REMOVE_MS = 30_000;
 
 function escapeHtml(raw: string): string {
   return raw
@@ -30,8 +36,8 @@ function escapeHtml(raw: string): string {
     .replaceAll("'", '&#39;');
 }
 
-function letter(idx: number): string {
-  return String.fromCodePoint(65 + idx);
+function truncateCodePoints(text: string, maxCodePoints: number): string {
+  return [...text].slice(0, maxCodePoints).join('');
 }
 
 /** Builds a self-contained A4 printable HTML document with 1..N seeded exam codes and optional answer key. */
@@ -41,8 +47,15 @@ export function buildWorksheetHtml(
 ): string {
   const safeTitle = escapeHtml(quiz.title);
   const safeDesc = quiz.description ? escapeHtml(quiz.description) : '';
-  const codeCount = Math.min(Math.max(1, Math.round(options.codeCount)), 4);
-  const baseCode = Math.max(1, Math.round(options.startingCode || 101));
+  const safeLang = escapeHtml((options.lang ?? 'vi').trim() || 'vi');
+  const rawCodeCount = Number.isFinite(options.codeCount)
+    ? options.codeCount
+    : 1;
+  const codeCount = Math.min(Math.max(1, Math.round(rawCodeCount)), 4);
+  const rawStartCode = Number.isFinite(options.startingCode)
+    ? options.startingCode
+    : 101;
+  const baseCode = Math.max(1, Math.round(rawStartCode));
 
   const sections: string[] = [];
   const answerSheets: string[] = [];
@@ -63,19 +76,24 @@ export function buildWorksheetHtml(
         );
         const twoCol =
           displayOpts.length >= 3 && displayOpts.every((o) => o.length <= 28);
-        const codeBlock =
-          item.question.mediaType === 'code' && item.question.mediaContent
-            ? `<pre class="code">${escapeHtml(item.question.mediaContent)}</pre>`
-            : '';
+        let mediaBlock = '';
+        if (item.question.mediaType === 'code' && item.question.mediaContent) {
+          mediaBlock = `<pre class="code">${escapeHtml(item.question.mediaContent)}</pre>`;
+        } else if (
+          item.question.mediaType === 'image_data' &&
+          isSafeImageDataUrl(item.question.mediaContent)
+        ) {
+          mediaBlock = `<img class="q-img" src="${escapeHtml(item.question.mediaContent)}" alt="" />`;
+        }
         const optsHtml = displayOpts
           .map(
             (opt, oIdx) =>
-              `<div class="opt"><span class="opt-l">${letter(oIdx)}.</span> ${escapeHtml(opt)}</div>`,
+              `<div class="opt"><span class="opt-l">${optionLetter(oIdx)}.</span> ${escapeHtml(opt)}</div>`,
           )
           .join('');
         return `<div class="q-item">
           <div class="q-title"><strong>${idx + 1}.</strong> ${escapeHtml(item.question.question)}</div>
-          ${codeBlock}
+          ${mediaBlock}
           <div class="opts ${twoCol ? 'two-col' : ''}">${optsHtml}</div>
         </div>`;
       })
@@ -106,7 +124,7 @@ export function buildWorksheetHtml(
           const correctLetters = item.optionOrder
             .map((origIdx, dispIdx) =>
               item.question.correctIndices.includes(origIdx)
-                ? letter(dispIdx)
+                ? optionLetter(dispIdx)
                 : '',
             )
             .filter(Boolean)
@@ -119,7 +137,7 @@ export function buildWorksheetHtml(
             .filter((item) => item.question.explanation.trim().length > 0)
             .map(
               (item) =>
-                `<li><strong>${escapeHtml(item.question.question.slice(0, 72))}:</strong> ${escapeHtml(item.question.explanation)}</li>`,
+                `<li><strong>${escapeHtml(truncateCodePoints(item.question.question, 72))}:</strong> ${escapeHtml(item.question.explanation)}</li>`,
             )
             .join('')
         : '';
@@ -139,9 +157,10 @@ export function buildWorksheetHtml(
       : '';
 
   return `<!doctype html>
-<html lang="vi">
+<html lang="${safeLang}">
 <head>
 <meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:;" />
 <title>${safeTitle}</title>
 <style>
   @page { size: A4; margin: 14mm; }
@@ -157,6 +176,7 @@ export function buildWorksheetHtml(
   .q-item { break-inside: avoid; page-break-inside: avoid; margin-bottom: 10px; }
   .q-title { margin-bottom: 4px; }
   .code { background: #f4f4f5; border: 1px solid #ddd; border-radius: 4px; padding: 6px 8px; font-family: ui-monospace, Consolas, monospace; font-size: 9pt; white-space: pre-wrap; margin: 4px 0 6px; }
+  .q-img { max-width: 100%; max-height: 80mm; object-fit: contain; display: block; margin: 4px 0 6px; }
   .opts { display: grid; grid-template-columns: 1fr; gap: 2px 16px; padding-left: 14px; }
   .opts.two-col { grid-template-columns: 1fr 1fr; }
   .opt-l { font-weight: 600; display: inline-block; min-width: 18px; }
@@ -181,6 +201,8 @@ export function openPrintWorksheet(
 ): boolean {
   const html = buildWorksheetHtml(quiz, options);
   const iframe = document.createElement('iframe');
+  // Without allow-scripts, scripts cannot execute or weaken the sandbox.
+  iframe.setAttribute('sandbox', 'allow-same-origin allow-modals');
   iframe.style.position = 'fixed';
   iframe.style.right = '0';
   iframe.style.bottom = '0';
@@ -189,18 +211,34 @@ export function openPrintWorksheet(
   iframe.style.border = '0';
   iframe.setAttribute('aria-hidden', 'true');
   document.body.append(iframe);
-  const doc = iframe.contentWindow?.document;
-  if (!doc) {
+  const win = iframe.contentWindow;
+  const doc = win?.document;
+  if (!win || !doc) {
     iframe.remove();
     return false;
   }
+
+  let removed = false;
+  let fallbackTimer: null | ReturnType<typeof setTimeout> = null;
+  const cleanup = () => {
+    if (removed) return;
+    removed = true;
+    if (fallbackTimer !== null) {
+      clearTimeout(fallbackTimer);
+      fallbackTimer = null;
+    }
+    win.removeEventListener('afterprint', cleanup);
+    iframe.remove();
+  };
+
+  win.addEventListener('afterprint', cleanup, { once: true });
   doc.open();
   doc.write(html);
   doc.close();
-  iframe.contentWindow?.focus();
+  win.focus();
   setTimeout(() => {
-    iframe.contentWindow?.print();
-    setTimeout(() => iframe.remove(), 1500);
+    win.print();
+    fallbackTimer = setTimeout(cleanup, PRINT_FALLBACK_REMOVE_MS);
   }, 150);
   return true;
 }

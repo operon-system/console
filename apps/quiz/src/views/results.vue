@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { EmptyState, Page } from '@operon/common-ui';
@@ -44,21 +44,51 @@ const route = useRoute();
 const router = useRouter();
 const store = useQuizStore();
 
+const RESPONSE_BATCH = 25;
 const loading = ref(true);
+const loadError = ref<null | string>(null);
 const breakdownFilter = ref<'all' | 'wrong'>('all');
+const visibleLimit = ref(RESPONSE_BATCH);
 const copiedSummary = ref(false);
+let copyTimer: null | ReturnType<typeof setTimeout> = null;
+let isUnmounted = false;
+let loadSeq = 0;
 const quizId = computed(() => String(route.params.id ?? ''));
 const result = computed(() =>
   store.lastResult?.attempt.quizId === quizId.value ? store.lastResult : null,
 );
-const wrongResponses = computed(
-  () => result.value?.responses.filter((item) => !item.isCorrect) ?? [],
+const formattedResponses = computed(() =>
+  (result.value?.responses ?? []).map((item) => ({
+    ...item,
+    correctAnswerText: item.correctIndices
+      .map((i) => item.options[i] ?? '')
+      .filter(Boolean)
+      .join(', '),
+    yourAnswerText:
+      item.selectedIndices
+        .map((i) => item.options[i] ?? '')
+        .filter(Boolean)
+        .join(', ') || '—',
+  })),
 );
-const visibleResponses = computed(() =>
+const wrongResponses = computed(() =>
+  formattedResponses.value.filter((item) => !item.isCorrect),
+);
+const filteredResponses = computed(() =>
   breakdownFilter.value === 'wrong'
     ? wrongResponses.value
-    : (result.value?.responses ?? []),
+    : formattedResponses.value,
 );
+const visibleResponses = computed(() =>
+  filteredResponses.value.slice(0, visibleLimit.value),
+);
+const remainingResponsesCount = computed(() =>
+  Math.max(0, filteredResponses.value.length - visibleResponses.value.length),
+);
+
+watch([breakdownFilter, quizId], () => {
+  visibleLimit.value = RESPONSE_BATCH;
+});
 const canPlayAgainRandom = computed(
   () =>
     route.query.shuffle === '1' ||
@@ -103,8 +133,10 @@ async function copySummary() {
     await navigator.clipboard.writeText(text);
     copiedSummary.value = true;
     toast.success($t('quiz.resultCopied'));
-    setTimeout(() => {
+    if (copyTimer !== null) clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => {
       copiedSummary.value = false;
+      copyTimer = null;
     }, 1800);
   } catch {
     toast.error($t('quiz.resultCopyFailed'));
@@ -140,19 +172,72 @@ async function saveScoreCard() {
   }
 }
 
-onMounted(async () => {
-  loading.value = true;
+async function loadResults(targetQuizId: string) {
+  const seq = ++loadSeq;
+  const hasFreshSubmit =
+    store.lastResult?.attempt.quizId === targetQuizId &&
+    store.activeQuiz?.id === targetQuizId;
+  loading.value = !hasFreshSubmit;
+  loadError.value = null;
   try {
-    await Promise.allSettled([
-      store.openQuiz(quizId.value),
-      store.loadAttempts(quizId.value),
-      store.loadMistakes(quizId.value),
-    ]);
-    if (store.lastResult?.attempt.quizId !== quizId.value) {
-      await store.loadLatestResult(quizId.value);
+    const tasks: Promise<unknown>[] = [];
+    if (store.activeQuiz?.id !== targetQuizId) {
+      tasks.push(store.openQuiz(targetQuizId));
+    }
+    if (
+      !hasFreshSubmit ||
+      store.attempts[0]?.id !== store.lastResult?.attempt.id
+    ) {
+      tasks.push(store.loadAttempts(targetQuizId));
+    }
+    if (!hasFreshSubmit) {
+      tasks.push(store.loadMistakes(targetQuizId));
+    }
+    const settled = await Promise.allSettled(tasks);
+    if (isUnmounted || seq !== loadSeq) return;
+    const errors = settled
+      .filter(
+        (item): item is PromiseRejectedResult => item.status === 'rejected',
+      )
+      .map((item) =>
+        item.reason instanceof Error
+          ? item.reason.message
+          : String(item.reason),
+      );
+    if (store.lastResult?.attempt.quizId !== targetQuizId) {
+      try {
+        await store.loadLatestResult(targetQuizId);
+      } catch (error) {
+        if (isUnmounted || seq !== loadSeq) return;
+        errors.push(error instanceof Error ? error.message : String(error));
+      }
+    }
+    if (isUnmounted || seq !== loadSeq) return;
+    if (errors.length > 0) {
+      loadError.value = errors.join(' · ');
     }
   } finally {
-    loading.value = false;
+    if (!isUnmounted && seq === loadSeq) {
+      loading.value = false;
+    }
+  }
+}
+
+onMounted(() => {
+  void loadResults(quizId.value);
+});
+
+watch(quizId, (nextQuizId) => {
+  if (!isUnmounted) {
+    void loadResults(nextQuizId);
+  }
+});
+
+onBeforeUnmount(() => {
+  isUnmounted = true;
+  if (copyTimer !== null) {
+    clearTimeout(copyTimer);
+    copyTimer = null;
   }
 });
 </script>
@@ -240,6 +325,12 @@ onMounted(async () => {
     </div>
 
     <template v-else>
+      <Alert v-if="loadError" variant="destructive">
+        <XCircle />
+        <AlertTitle>{{ $t('quiz.loadFailed') }}</AlertTitle>
+        <AlertDescription>{{ loadError }}</AlertDescription>
+      </Alert>
+
       <div v-if="result" class="grid grid-cols-3 gap-2 sm:gap-3">
         <Card class="gap-0 py-0">
           <CardHeader class="gap-1 p-3 sm:p-5">
@@ -321,31 +412,28 @@ onMounted(async () => {
           <AlertDescription class="flex flex-col gap-1">
             <span>
               {{ $t('quiz.yourAnswer') }}:
-              <InlineCodeText
-                :text="
-                  item.selectedIndices
-                    .map((i) => item.options[i] ?? '')
-                    .filter(Boolean)
-                    .join(', ') || '—'
-                "
-              />
+              <InlineCodeText :text="item.yourAnswerText" />
             </span>
             <span v-if="!item.isCorrect">
               {{ $t('quiz.correctAnswer') }}:
-              <InlineCodeText
-                :text="
-                  item.correctIndices
-                    .map((i) => item.options[i] ?? '')
-                    .filter(Boolean)
-                    .join(', ')
-                "
-              />
+              <InlineCodeText :text="item.correctAnswerText" />
             </span>
             <span v-if="item.explanation">
               <InlineCodeText :text="item.explanation" />
             </span>
           </AlertDescription>
         </Alert>
+
+        <Button
+          v-if="remainingResponsesCount > 0"
+          type="button"
+          variant="outline"
+          size="sm"
+          class="self-center"
+          @click="visibleLimit += RESPONSE_BATCH"
+        >
+          {{ $t('common.more') }} ({{ remainingResponsesCount }})
+        </Button>
       </div>
 
       <Card class="gap-3 py-4 sm:py-5">

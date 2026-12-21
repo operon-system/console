@@ -9,18 +9,22 @@ import { createPinia, setActivePinia } from 'pinia';
 import { describe, expect, it, vi } from 'vitest';
 
 import LearnPanel from '../components/learn/LearnPanel.vue';
+import QuizShareDialog from '../components/QuizShareDialog.vue';
 import {
   difficultyLabel,
   matchesDiacriticFreeTokens,
   questionCountBucket,
   resolvePackLogo,
 } from '../components/table/quiz-filter-helpers';
+import { matchesCachedRowTokens } from '../components/table/quiz-table-presets';
 import { buildDraftQuestions } from '../draft-question';
 import * as hubClient from '../hub-client';
 import { quizManifest } from '../manifest';
+import * as quizRepo from '../quiz-repo';
 import { useQuizStore } from '../stores/quiz';
 import { isStaleChunkError, reloadOnStaleChunk } from '../utils/chunk-recovery';
 import { collectHubTags, filterHubPacks } from '../utils/hub-filter';
+import { collectInProgressSessions, savePlaySession } from '../utils/session';
 import QuizHubView from '../views/hub.vue';
 import QuizIndexView from '../views/index.vue';
 import QuizPlayView from '../views/play.vue';
@@ -334,12 +338,13 @@ describe('@operon/quiz micro-app', () => {
     if (!searchInput) throw new Error('missing hub search input');
     searchInput.value = 'can thuc';
     searchInput.dispatchEvent(new Event('input'));
-    await nextTick();
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    await nextTick();
-
-    expect(host.textContent).toContain('Toán 9: Căn thức');
-    expect(host.textContent).not.toContain('Java Core');
+    await vi.waitFor(
+      () => {
+        expect(host.textContent).toContain('Toán 9: Căn thức');
+        expect(host.textContent).not.toContain('Java Core');
+      },
+      { timeout: 1500 },
+    );
 
     app.unmount();
     host.remove();
@@ -517,7 +522,7 @@ describe('@operon/quiz micro-app', () => {
         version: 1,
       },
     ] as never);
-    vi.spyOn(store, 'openQuiz').mockResolvedValue({
+    vi.spyOn(quizRepo, 'getQuiz').mockResolvedValue({
       attemptCount: 0,
       category: 'rust',
       createdAt: '2026-12-21',
@@ -572,5 +577,109 @@ describe('@operon/quiz micro-app', () => {
     expect(wrapper.find('[data-testid="learn-compare"]').exists()).toBe(true);
 
     wrapper.unmount();
+  });
+
+  it('collects freshest in-progress sessions in a single pass and caches keyword haystacks', () => {
+    const storeMap = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      clear: () => storeMap.clear(),
+      getItem: (k: string) => storeMap.get(k) ?? null,
+      key: (idx: number) => [...storeMap.keys()][idx] ?? null,
+      get length() {
+        return storeMap.size;
+      },
+      removeItem: (k: string) => {
+        storeMap.delete(k);
+      },
+      setItem: (k: string, v: string) => {
+        storeMap.set(k, String(v));
+      },
+    });
+
+    const sampleItem = {
+      optionOrder: [0, 1],
+      question: {
+        correctIndices: [0],
+        durationSeconds: 30,
+        explanation: '',
+        id: 'q-1',
+        lastReviewedAt: null,
+        mediaContent: '',
+        mediaType: 'none',
+        nextReviewAt: null,
+        options: ['A', 'B'],
+        orderNo: 0,
+        points: 1,
+        question: 'Q1',
+        questionType: 'single' as const,
+        quizId: 'quiz-a',
+        wrongCount: 0,
+      },
+    };
+    savePlaySession(
+      'operon-quiz-play-session:v1:quiz-a:solo:all:00',
+      {
+        checkedMap: {},
+        currentIndex: 0,
+        elapsedMs: 1000,
+        items: [sampleItem],
+        responseMsMap: {},
+        selectedMap: {},
+        totalAvailable: 1,
+      },
+      1000,
+    );
+    savePlaySession(
+      'operon-quiz-play-session:v1:quiz-a:solo:all:11',
+      {
+        checkedMap: {},
+        currentIndex: 0,
+        elapsedMs: 2000,
+        items: [sampleItem],
+        responseMsMap: {},
+        selectedMap: {},
+        totalAvailable: 1,
+      },
+      2000,
+    );
+
+    const sessions = collectInProgressSessions(2500);
+    expect(sessions['quiz-a']?.savedAt).toBe(2000);
+    expect(sessions['quiz-a']?.shuffle).toBe(true);
+
+    let builds = 0;
+    const row = { id: 'r1', title: 'Lập trình Rust cơ bản' };
+    const buildParts = (r: typeof row) => {
+      builds += 1;
+      return [r.title];
+    };
+    expect(matchesCachedRowTokens(row, buildParts, 'lap trinh')).toBe(true);
+    expect(matchesCachedRowTokens(row, buildParts, 'rust')).toBe(true);
+    expect(builds).toBe(1);
+  });
+
+  it('renders QuizShareDialog QR code as a single SVG path element', async () => {
+    const host = document.createElement('div');
+    document.body.append(host);
+    const app = createApp({
+      render: () =>
+        h(QuizShareDialog, {
+          open: true,
+          title: 'Rust Pack',
+          url: 'https://operon.tuquet.com/quiz/pack/rust',
+        }),
+    });
+    app.mount(host);
+    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await nextTick();
+
+    const frame = document.body.querySelector('[data-testid="quiz-qr-frame"]');
+    expect(frame).not.toBeNull();
+    expect(frame?.querySelectorAll('path').length).toBe(1);
+    expect(frame?.querySelectorAll('rect').length).toBe(1);
+
+    app.unmount();
+    host.remove();
   });
 });

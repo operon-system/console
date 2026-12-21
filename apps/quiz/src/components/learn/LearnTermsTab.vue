@@ -1,0 +1,248 @@
+<script lang="ts" setup>
+import type { QuizTermCard } from '@operon/quiz-core';
+
+import { computed, ref } from 'vue';
+
+import { Alert, AlertDescription, Button } from '@operon-core/shadcn-ui';
+
+import { $t } from '../../locales';
+import { readStorageJson, writeStorageJson } from '../../utils/storage';
+import InlineCodeText from '../InlineCodeText.vue';
+
+defineOptions({ name: 'LearnTermsTab' });
+
+const props = defineProps<{
+  terms: LearnTermEntry[];
+}>();
+
+interface LearnTermEntry {
+  key: string;
+  term: QuizTermCard;
+}
+
+const termOrder = defineModel<string[]>('termOrder', { default: () => [] });
+const termIndex = defineModel<number>('termIndex', { default: 0 });
+
+const KNOWN_STORAGE_KEY = 'operon-quiz-learn-known-v1';
+
+function isKnownKeysShape(
+  value: Record<string, unknown>,
+): value is { keys: string[] } {
+  return (
+    Array.isArray(value.keys) && value.keys.every((v) => typeof v === 'string')
+  );
+}
+
+function loadKnownKeys(): Set<string> {
+  const parsed = readStorageJson(KNOWN_STORAGE_KEY, isKnownKeysShape);
+  return new Set(parsed?.keys);
+}
+
+function saveKnownKeys(keys: Set<string>) {
+  writeStorageJson(KNOWN_STORAGE_KEY, { keys: [...keys] });
+}
+
+const termFlipped = ref(false);
+const knownSet = ref<Set<string>>(loadKnownKeys());
+
+const orderedTerms = computed(() => {
+  if (termOrder.value.length === 0) return props.terms;
+  const byKey = new Map(props.terms.map((entry) => [entry.key, entry]));
+  const ordered: LearnTermEntry[] = [];
+  for (const key of termOrder.value) {
+    const match = byKey.get(key);
+    if (match) ordered.push(match);
+  }
+  return ordered;
+});
+
+const currentTermEntry = computed(
+  () => orderedTerms.value[termIndex.value] ?? null,
+);
+const currentTerm = computed(() => currentTermEntry.value?.term ?? null);
+const knownCount = computed(
+  () => orderedTerms.value.filter((t) => knownSet.value.has(t.key)).length,
+);
+
+function prevTerm() {
+  const total = orderedTerms.value.length;
+  if (total === 0) return;
+  termIndex.value = (termIndex.value - 1 + total) % total;
+  termFlipped.value = false;
+}
+
+function nextTerm() {
+  const total = orderedTerms.value.length;
+  if (total === 0) return;
+  termIndex.value = (termIndex.value + 1) % total;
+  termFlipped.value = false;
+}
+
+function shuffleTerms() {
+  if (props.terms.length <= 1) return;
+  const keys = props.terms.map((t) => t.key);
+  for (let i = keys.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [keys[i], keys[j]] = [keys[j] ?? '', keys[i] ?? ''];
+  }
+  termOrder.value = keys;
+  termIndex.value = 0;
+  termFlipped.value = false;
+}
+
+function gotoTerm(idx: number) {
+  termIndex.value = idx;
+  termFlipped.value = false;
+}
+
+function markKnown() {
+  const entry = orderedTerms.value[termIndex.value];
+  if (!entry) return;
+  const next = new Set([...knownSet.value, entry.key]);
+  knownSet.value = next;
+  saveKnownKeys(next);
+  if (knownCount.value >= orderedTerms.value.length) return;
+  nextTerm();
+}
+</script>
+
+<template>
+  <div class="flex flex-col gap-3" data-testid="learn-terms">
+    <template v-if="orderedTerms.length > 0">
+      <div
+        class="flex items-center justify-between text-xs text-muted-foreground"
+      >
+        <span>{{
+          $t('quiz.learnCards', {
+            done: knownCount,
+            total: orderedTerms.length,
+          })
+        }}</span>
+        <Button
+          size="sm"
+          variant="ghost"
+          class="h-7 px-2 text-xs"
+          data-testid="learn-shuffle"
+          @click="shuffleTerms"
+        >
+          {{ $t('quiz.learnShuffle') }}
+        </Button>
+      </div>
+
+      <button
+        v-if="currentTerm && currentTermEntry"
+        type="button"
+        class="flex min-h-56 w-full flex-col items-center justify-center gap-2 rounded-xl border border-border bg-card p-5 text-center transition-colors active:scale-[0.99]"
+        data-testid="learn-term-card"
+        :aria-pressed="termFlipped"
+        @click="termFlipped = !termFlipped"
+      >
+        <template v-if="!termFlipped">
+          <div
+            class="text-xs font-medium tracking-wide text-muted-foreground uppercase"
+          >
+            {{ $t('quiz.learnTerms') }}
+          </div>
+          <div class="text-xl font-bold break-words sm:text-2xl">
+            {{ currentTerm.term }}
+          </div>
+          <div class="mt-2 text-xs text-muted-foreground">
+            {{ $t('quiz.learnFlip') }}
+          </div>
+        </template>
+        <template v-else>
+          <span class="sr-only">{{ $t('quiz.explanationHeading') }}</span>
+          <div class="text-base font-semibold">
+            {{ currentTerm.term }}
+          </div>
+          <p class="text-sm leading-relaxed">
+            <InlineCodeText :text="currentTerm.definition" />
+          </p>
+          <Alert
+            v-if="currentTerm.analogy"
+            class="border-dashed border-primary/40 bg-primary/5 py-2 text-left"
+          >
+            <AlertDescription class="text-sm leading-relaxed text-foreground">
+              <span class="font-semibold">
+                {{ $t('quiz.learnAnalogyLabel') }}:
+              </span>
+              <span>{{ currentTerm.analogy }}</span>
+            </AlertDescription>
+          </Alert>
+          <div
+            v-if="currentTerm.confuseWith"
+            class="text-left text-xs text-muted-foreground"
+          >
+            <span class="font-semibold">
+              {{ $t('quiz.learnConfuseLabel') }}:
+            </span>
+            <span>{{ currentTerm.confuseWith }}</span>
+          </div>
+          <code
+            v-if="currentTerm.example"
+            class="max-w-full overflow-x-auto rounded bg-muted px-2 py-1 text-left font-mono text-xs whitespace-pre"
+            >{{ currentTerm.example }}</code
+          >
+          <div class="mt-1 text-xs text-muted-foreground">
+            {{ $t('quiz.learnFlip') }}
+          </div>
+        </template>
+      </button>
+
+      <div class="flex items-center justify-between gap-2">
+        <Button
+          size="sm"
+          variant="outline"
+          class="h-9"
+          data-testid="learn-prev"
+          @click="prevTerm"
+        >
+          {{ $t('quiz.learnPrevTerm') }}
+        </Button>
+        <Button
+          size="sm"
+          class="h-9"
+          data-testid="learn-known"
+          @click="markKnown"
+        >
+          {{ $t('quiz.learnKnown') }}
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          class="h-9"
+          data-testid="learn-next"
+          @click="nextTerm"
+        >
+          {{ $t('quiz.learnNextTerm') }}
+        </Button>
+      </div>
+
+      <div
+        v-if="termIndex > 0 || orderedTerms.length > 1"
+        class="flex flex-wrap justify-center gap-0.5"
+      >
+        <button
+          v-for="(entry, idx) in orderedTerms"
+          :key="entry.key"
+          type="button"
+          class="flex min-h-6 min-w-6 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          :aria-current="idx === termIndex ? 'true' : undefined"
+          :aria-label="entry.term.term"
+          @click="gotoTerm(idx)"
+        >
+          <span
+            aria-hidden="true"
+            class="size-2.5 rounded-full transition-colors"
+            :class="[
+              idx === termIndex ? 'bg-primary' : 'bg-muted-foreground/30',
+              knownSet.has(entry.key) && idx !== termIndex
+                ? 'bg-emerald-500'
+                : '',
+            ]"
+          ></span>
+        </button>
+      </div>
+    </template>
+  </div>
+</template>

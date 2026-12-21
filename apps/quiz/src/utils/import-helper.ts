@@ -1,6 +1,7 @@
 import type { UpsertQuizQuestionInput } from '@operon/quiz-core';
 
 import {
+  normalizeQuestionType,
   parseQuizCsvQuestions,
   parseQuizJsonQuestions,
 } from '@operon/quiz-core';
@@ -89,8 +90,8 @@ export function previewImportContent(
     let multiCount = 0;
     let surveyCount = 0;
     for (const q of questions) {
-      const t = (q.questionType ?? 'single').toLowerCase();
-      if (t === 'multi' || t === 'multiple' || t === 'multiple answer') {
+      const t = normalizeQuestionType(q.questionType);
+      if (t === 'multi') {
         multiCount += 1;
       } else if (t === 'survey') {
         surveyCount += 1;

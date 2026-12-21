@@ -1,8 +1,11 @@
 import { parseQuizCsvQuestions } from '@operon/quiz-core';
 
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { QuizDatabase } from '../db';
+import { validateBackupPayload } from '../data/backup';
+import { createDexieQuizRepository } from '../data/quiz-store-port';
+import { classifyStorageError, QuizDatabase } from '../db';
+import { buildDraftQuestions } from '../draft-question';
 import {
   appendQuizQuestions,
   createQuiz,
@@ -12,6 +15,7 @@ import {
   getLatestAttemptResult,
   getQuiz,
   importAllQuizData,
+  importQuiz,
   installPack,
   listAttempts,
   listInstalledPacks,
@@ -20,6 +24,11 @@ import {
   submitAttempt,
   updateQuiz,
 } from '../quiz-repo';
+import {
+  buildPlaySessionStorageKey,
+  findInProgressSession,
+  savePlaySession,
+} from '../utils/session';
 
 let dbSeq = 0;
 
@@ -302,5 +311,437 @@ describe('quiz repository (Dexie / IndexedDB)', () => {
     expect(restoredQuiz?.title).toBe('New Title');
     db.close();
     db2.close();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('deduplicates answers by questionId in submitAttempt and limits listAttempts to 30', async () => {
+    const db = makeDb();
+    const created = await createQuiz(
+      {
+        questions: [
+          {
+            correctIndices: [0],
+            options: ['A', 'B'],
+            points: 2,
+            question: 'Q1',
+          },
+        ],
+        tags: ['dup-check'],
+        title: 'Dedup Quiz',
+      },
+      db,
+    );
+    const q1 = created.questions[0];
+    if (!q1) throw new Error('missing q1');
+
+    const result = await submitAttempt(
+      created.id,
+      {
+        answers: [
+          { questionId: q1.id, responseMs: 100, selectedIndices: [1] },
+          { questionId: q1.id, responseMs: 200, selectedIndices: [0] },
+        ],
+        durationMs: 300,
+        mode: 'solo',
+      },
+      db,
+    );
+    expect(result.attempt.totalQuestions).toBe(1);
+    expect(result.attempt.correctCount).toBe(1);
+    expect(result.attempt.score).toBe(2);
+    expect(result.attempt.maxScore).toBe(2);
+    expect(result.responses).toHaveLength(1);
+
+    // Seed 35 attempts directly to confirm limit 30 newest-first
+    await db.attempts.bulkPut(
+      Array.from({ length: 35 }, (_, idx) => ({
+        accuracyPct: idx,
+        completedAt: new Date(Date.UTC(2026, 0, 1, 0, idx)).toISOString(),
+        correctCount: 1,
+        durationMs: 1000,
+        id: `qa-bulk-${idx}`,
+        maxScore: 2,
+        mode: 'solo',
+        quizId: created.id,
+        score: 2,
+        startedAt: new Date(Date.UTC(2026, 0, 1, 0, idx)).toISOString(),
+        totalQuestions: 1,
+      })),
+    );
+    const attempts = await listAttempts(created.id, db);
+    expect(attempts).toHaveLength(30);
+    const [firstAttempt, secondAttempt] = attempts;
+    if (!firstAttempt || !secondAttempt) {
+      throw new Error('expected at least two attempts');
+    }
+    expect(
+      firstAttempt.completedAt.localeCompare(secondAttempt.completedAt),
+    ).toBeGreaterThanOrEqual(0);
+    db.close();
+  });
+
+  it('persists tags in importQuiz, preserves/updates logo/tags/source in updateQuiz, and clears sessions on deleteQuiz', async () => {
+    const storeMap = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      clear: () => storeMap.clear(),
+      getItem: (key: string) => storeMap.get(key) ?? null,
+      key: (idx: number) => [...storeMap.keys()][idx] ?? null,
+      get length() {
+        return storeMap.size;
+      },
+      removeItem: (key: string) => {
+        storeMap.delete(key);
+      },
+      setItem: (key: string, value: string) => {
+        storeMap.set(key, String(value));
+      },
+    });
+
+    const db = makeDb();
+    const repo = createDexieQuizRepository(db);
+    const imported = await importQuiz(
+      {
+        category: 'rust',
+        content: SAMPLE_CSV,
+        difficulty: 'easy',
+        format: 'csv',
+        tags: ['Rust', 'ASYNC'],
+        title: 'Tagged Import',
+      },
+      db,
+    );
+    expect(imported.tags).toEqual(['rust', 'async']);
+
+    const updated = await repo.updateQuiz(imported.id, {
+      category: 'rust',
+      description: 'desc',
+      difficulty: 'hard',
+      logo: '/logos/rust.svg',
+      questions: imported.questions,
+      source: 'edited',
+      tags: ['Updated'],
+      title: 'Tagged Import v2',
+    });
+    expect(updated.logo).toBe('/logos/rust.svg');
+    expect(updated.tags).toEqual(['updated']);
+    expect(updated.source).toBe('edited');
+
+    // Omitting logo/tags/source preserves existing values
+    const kept = await repo.updateQuiz(imported.id, {
+      category: 'rust',
+      description: 'desc2',
+      difficulty: 'hard',
+      questions: updated.questions,
+      title: 'Tagged Import v3',
+    });
+    expect(kept.logo).toBe('/logos/rust.svg');
+    expect(kept.tags).toEqual(['updated']);
+    expect(kept.source).toBe('edited');
+
+    const sessionKey = buildPlaySessionStorageKey(imported.id, 'solo', {
+      shuffle: false,
+    });
+    savePlaySession(sessionKey, {
+      checkedMap: {},
+      currentIndex: 0,
+      elapsedMs: 100,
+      items: kept.questions.map((question) => ({
+        optionOrder: question.options.map((_, i) => i),
+        question,
+      })),
+      responseMsMap: {},
+      selectedMap: {},
+      totalAvailable: kept.questions.length,
+    });
+    expect(findInProgressSession(imported.id)).not.toBeNull();
+
+    await deleteQuiz(imported.id, db);
+    expect(findInProgressSession(imported.id)).toBeNull();
+    db.close();
+  });
+
+  it('groups listQuizzes summaries accurately across multiple quizzes', async () => {
+    const db = makeDb();
+    const qA = await createQuiz(
+      {
+        questions: [
+          { correctIndices: [0], options: ['1', '2'], question: 'A1' },
+          { correctIndices: [0], options: ['1', '2'], question: 'A2' },
+        ],
+        tags: ['alpha'],
+        title: 'Quiz A',
+      },
+      db,
+    );
+    const qB = await createQuiz(
+      {
+        questions: [
+          { correctIndices: [0], options: ['1', '2'], question: 'B1' },
+        ],
+        tags: ['beta'],
+        title: 'Quiz B',
+      },
+      db,
+    );
+    await db.attempts.bulkPut([
+      {
+        accuracyPct: 50,
+        completedAt: '2026-01-01T00:00:00.000Z',
+        correctCount: 1,
+        durationMs: 100,
+        id: 'att-1',
+        maxScore: 2,
+        mode: 'solo',
+        quizId: qA.id,
+        score: 1,
+        startedAt: '2026-01-01T00:00:00.000Z',
+        totalQuestions: 2,
+      },
+      {
+        accuracyPct: 100,
+        completedAt: '2026-01-02T00:00:00.000Z',
+        correctCount: 2,
+        durationMs: 100,
+        id: 'att-2',
+        maxScore: 2,
+        mode: 'solo',
+        quizId: qA.id,
+        score: 2,
+        startedAt: '2026-01-02T00:00:00.000Z',
+        totalQuestions: 2,
+      },
+    ]);
+    const list = await listQuizzes(undefined, db);
+    const summaryA = list.find((s) => s.id === qA.id);
+    const summaryB = list.find((s) => s.id === qB.id);
+    expect(summaryA).toMatchObject({
+      attemptCount: 2,
+      lastScorePct: 100,
+      questionCount: 2,
+    });
+    expect(summaryB).toMatchObject({
+      attemptCount: 0,
+      lastScorePct: null,
+      questionCount: 1,
+    });
+    db.close();
+  });
+
+  it('rejects malformed or unsafe backups and invalid packs', async () => {
+    const db = makeDb();
+    const baseQuiz = {
+      category: 'general',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      description: '',
+      difficulty: 'easy',
+      id: 'q-safe',
+      logo: '/logos/java.svg',
+      source: 'manual',
+      tags: ['java'],
+      title: 'Safe',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    };
+    const baseQuestion = {
+      correctIndices: [0],
+      durationSeconds: 30,
+      explanation: '',
+      id: 'qq-safe',
+      mediaContent: '',
+      mediaType: 'none',
+      options: ['A', 'B'],
+      orderNo: 0,
+      points: 1,
+      question: 'Q?',
+      questionType: 'single',
+      quizId: 'q-safe',
+      wrongCount: 0,
+    };
+
+    expect(() =>
+      validateBackupPayload({
+        questions: [baseQuestion],
+        quizzes: [baseQuiz],
+        version: 2,
+      }),
+    ).toThrow(/version/i);
+
+    const poisoned = JSON.parse(
+      '{"version":1,"quizzes":[],"questions":[],"__proto__":{"polluted":true}}',
+    ) as unknown;
+    expect(() => validateBackupPayload(poisoned)).toThrow(/forbidden/i);
+
+    expect(() =>
+      validateBackupPayload({
+        questions: [baseQuestion],
+        quizzes: [{ ...baseQuiz, logo: 'javascript:alert(1)' }],
+        version: 1,
+      }),
+    ).toThrow(/logo/i);
+
+    expect(() =>
+      validateBackupPayload({
+        questions: [
+          {
+            ...baseQuestion,
+            mediaContent:
+              'data:image/svg+xml,<svg><script>alert(1)</script></svg>',
+            mediaType: 'image_data',
+          },
+        ],
+        quizzes: [baseQuiz],
+        version: 1,
+      }),
+    ).toThrow(/mediaContent/i);
+
+    expect(() =>
+      validateBackupPayload({
+        questions: [{ ...baseQuestion, quizId: 'missing-quiz' }],
+        quizzes: [baseQuiz],
+        version: 1,
+      }),
+    ).toThrow(/quizId/i);
+
+    await expect(
+      installPack(
+        {
+          category: 'rust',
+          description: 'd',
+          difficulty: 'medium',
+          id: 'bad-pack',
+          language: 'en',
+          logo: 'data:image/svg+xml,<svg onload=alert(1)></svg>',
+          questions: [
+            { correctIndices: [0], options: ['A', 'B'], question: 'Q1' },
+          ],
+          title: 'Bad Pack',
+          version: 1,
+        },
+        db,
+      ),
+    ).rejects.toThrow(/logo/i);
+
+    await expect(
+      installPack(
+        {
+          category: 'rust',
+          description: 'd',
+          difficulty: 'medium',
+          id: 'bad-ver',
+          language: 'en',
+          questions: [
+            { correctIndices: [0], options: ['A', 'B'], question: 'Q1' },
+          ],
+          title: 'Bad Version',
+          version: 0,
+        },
+        db,
+      ),
+    ).rejects.toThrow(/version/i);
+
+    // Duplicate merge keys in existing DB pair deterministically without colliding IDs
+    await db.quizzes.put({
+      category: 'rust',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      description: 'd',
+      difficulty: 'medium',
+      id: 'quiz_pack_dup-key',
+      source: 'hub:dup-key@1',
+      title: 'Dup Key',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    });
+    await db.questions.bulkPut([
+      {
+        ...baseQuestion,
+        id: 'qq-old-1',
+        orderNo: 0,
+        question: 'Same Q',
+        quizId: 'quiz_pack_dup-key',
+        wrongCount: 3,
+      },
+      {
+        ...baseQuestion,
+        id: 'qq-old-2',
+        orderNo: 1,
+        question: 'Same Q',
+        quizId: 'quiz_pack_dup-key',
+        wrongCount: 9,
+      },
+    ]);
+    await installPack(
+      {
+        category: 'rust',
+        description: 'd',
+        difficulty: 'medium',
+        id: 'dup-key',
+        language: 'en',
+        questions: [
+          { correctIndices: [0], options: ['A', 'B'], question: 'Same Q' },
+        ],
+        title: 'Dup Key',
+        version: 2,
+      },
+      db,
+    );
+    const merged = await getQuiz('quiz_pack_dup-key', db);
+    expect(merged?.questions[0]?.id).toBe('qq-old-1');
+    expect(merged?.questions[0]?.wrongCount).toBe(3);
+
+    expect(
+      classifyStorageError(new DOMException('full', 'QuotaExceededError'))
+        .message,
+    ).toContain('full');
+    expect(
+      classifyStorageError(new DOMException('blocked', 'SecurityError'))
+        .message,
+    ).toContain('blocked');
+    db.close();
+  });
+
+  it('preserves all extended fields in buildDraftQuestions and covers all kept survey indices', () => {
+    const res = buildDraftQuestions([
+      {
+        analogy: 'Like a mailbox',
+        correctIndex: '0',
+        durationSeconds: 90,
+        explanation: 'Exp',
+        hint: 'Check type',
+        level: 'understand',
+        mediaContent: 'data:image/png;base64,AAAA',
+        mediaType: 'image_data',
+        optionExplanations: { '0': 'Right', '2': 'Wrong C' },
+        options: ['A', '', 'C'],
+        points: 3,
+        question: 'Image Q',
+        questionType: 'single',
+        topic: 'basics',
+        trace: [{ line: 1, note: 'init' }],
+      },
+      {
+        correctIndex: '0',
+        explanation: '',
+        mediaContent: '',
+        options: ['One', '', 'Two', 'Three'],
+        question: 'Survey Q',
+        questionType: 'survey',
+      },
+    ]);
+    expect(res.emptyCorrect).toEqual([]);
+    expect(res.questions[0]).toMatchObject({
+      analogy: 'Like a mailbox',
+      durationSeconds: 90,
+      hint: 'Check type',
+      level: 'understand',
+      mediaContent: 'data:image/png;base64,AAAA',
+      mediaType: 'image_data',
+      optionExplanations: { '0': 'Right', '1': 'Wrong C' },
+      options: ['A', 'C'],
+      points: 3,
+      topic: 'basics',
+      trace: [{ line: 1, note: 'init' }],
+    });
+    expect(res.questions[1]?.correctIndices).toEqual([0, 1, 2]);
   });
 });

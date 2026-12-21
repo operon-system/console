@@ -2,11 +2,12 @@ import type { TableFilterOption } from '@operon/common-ui';
 
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 
+import { isSafeLogo, normalizeSearchText } from '@operon/quiz-core';
+
 import { $t } from '../../locales';
 import {
   KNOWN_CATEGORY_I18N_KEYS,
   KNOWN_TAG_I18N_KEYS,
-  normalizeSearchText,
 } from '../../utils/hub-filter';
 
 export type QuestionSizeBucket = 'large' | 'medium' | 'small';
@@ -86,29 +87,6 @@ export function formatShortDate(iso?: null | string): string {
     month: '2-digit',
     year: '2-digit',
   }).format(ts);
-}
-
-const SAFE_LOCAL_LOGO_RE = /^\/logos\/[a-z0-9-]+\.svg$/;
-const SAFE_DATA_LOGO_RE = /^data:image\/(svg\+xml|png|webp)[;,]/i;
-const UNSAFE_SVG_RE =
-  /<script\b|<foreignobject\b|\bon[a-z]+\s*=|javascript:|vbscript:/i;
-
-function isSafeLogo(raw: string): boolean {
-  if (SAFE_LOCAL_LOGO_RE.test(raw)) return true;
-  if (!SAFE_DATA_LOGO_RE.test(raw)) return false;
-  if (!/^data:image\/svg\+xml/i.test(raw)) return true;
-  const commaIdx = raw.indexOf(',');
-  if (commaIdx === -1) return false;
-  const meta = raw.slice(0, commaIdx);
-  const body = raw.slice(commaIdx + 1);
-  try {
-    const decoded = /;base64$/i.test(meta)
-      ? atob(body)
-      : decodeURIComponent(body);
-    return !UNSAFE_SVG_RE.test(decoded);
-  } catch {
-    return false;
-  }
 }
 
 const LOGO_FALLBACK_RULES: readonly { logo: string; match: RegExp }[] = [

@@ -65,4 +65,35 @@ describe('quiz CSV/JSON export helper', () => {
     expect(json.tags).toEqual(['java']);
     expect(json.questions).toHaveLength(1);
   });
+
+  it('guards CSV formula injection while preserving signed numbers', () => {
+    const csv = buildQuizCsv({
+      ...SAMPLE_QUIZ,
+      questions: [
+        {
+          correctIndices: [0],
+          durationSeconds: 30,
+          explanation: '\tindented',
+          id: 'q-formula',
+          mediaContent: '',
+          mediaType: 'none',
+          options: ['-5', '+3', '=SUM(A1:A2)', '@cmd', '-cmd|calc'],
+          orderNo: 0,
+          points: 1,
+          question: '+1+1',
+          questionType: 'single',
+          quizId: 'quiz-exp-1',
+          wrongCount: 0,
+        },
+      ],
+    });
+    const row = csv.split('\n')[1] ?? '';
+    expect(row).toContain("'+1+1");
+    expect(row).toContain(',-5,');
+    expect(row).toContain(',+3,');
+    expect(row).toContain("'=SUM(A1:A2)");
+    expect(row).toContain("'@cmd");
+    expect(row).toContain("'-cmd|calc");
+    expect(row).toContain("'\tindented");
+  });
 });

@@ -76,6 +76,8 @@ const headerOffsetPx = ref(37);
 const availableMaxHeightPx = ref<number | undefined>(undefined);
 let headerResizeObserver: null | ResizeObserver = null;
 let layoutResizeObserver: null | ResizeObserver = null;
+let headerRafId: null | number = null;
+let layoutRafId: null | number = null;
 
 const isAutoHeight = computed(
   () =>
@@ -91,7 +93,10 @@ function syncHeaderOffset() {
     '.vxe-table--header-wrapper',
   );
   if (headerEl && headerEl.offsetHeight > 0) {
-    headerOffsetPx.value = headerEl.offsetHeight;
+    const next = headerEl.offsetHeight;
+    if (next !== headerOffsetPx.value) {
+      headerOffsetPx.value = next;
+    }
   }
 }
 
@@ -99,7 +104,9 @@ function syncAvailableGridMaxHeight() {
   const rootEl = rootRef.value;
   const surfaceEl = surfaceRef.value;
   if (!rootEl || !surfaceEl || !isAutoHeight.value) {
-    availableMaxHeightPx.value = undefined;
+    if (availableMaxHeightPx.value !== undefined) {
+      availableMaxHeightPx.value = undefined;
+    }
     return;
   }
   const rootHeight = rootEl.clientHeight;
@@ -127,8 +134,35 @@ function syncAvailableGridMaxHeight() {
     rootHeight - occupied - totalGaps - footerHeight - surfaceBorders,
   );
   if (ceiling > 0) {
-    availableMaxHeightPx.value = Math.max(160, ceiling);
+    const next = Math.max(160, ceiling);
+    if (next !== availableMaxHeightPx.value) {
+      availableMaxHeightPx.value = next;
+    }
   }
+}
+
+function scheduleHeaderSync() {
+  if (typeof requestAnimationFrame === 'undefined') {
+    syncHeaderOffset();
+    return;
+  }
+  if (headerRafId !== null) return;
+  headerRafId = requestAnimationFrame(() => {
+    headerRafId = null;
+    syncHeaderOffset();
+  });
+}
+
+function scheduleLayoutSync() {
+  if (typeof requestAnimationFrame === 'undefined') {
+    syncAvailableGridMaxHeight();
+    return;
+  }
+  if (layoutRafId !== null) return;
+  layoutRafId = requestAnimationFrame(() => {
+    layoutRafId = null;
+    syncAvailableGridMaxHeight();
+  });
 }
 
 function observeLayoutSiblings() {
@@ -154,16 +188,24 @@ onMounted(() => {
     '.vxe-table--header-wrapper',
   );
   if (headerEl && typeof ResizeObserver !== 'undefined') {
-    headerResizeObserver = new ResizeObserver(syncHeaderOffset);
+    headerResizeObserver = new ResizeObserver(scheduleHeaderSync);
     headerResizeObserver.observe(headerEl);
   }
   if (typeof ResizeObserver !== 'undefined') {
-    layoutResizeObserver = new ResizeObserver(syncAvailableGridMaxHeight);
+    layoutResizeObserver = new ResizeObserver(scheduleLayoutSync);
     observeLayoutSiblings();
   }
 });
 
 onBeforeUnmount(() => {
+  if (headerRafId !== null && typeof cancelAnimationFrame !== 'undefined') {
+    cancelAnimationFrame(headerRafId);
+    headerRafId = null;
+  }
+  if (layoutRafId !== null && typeof cancelAnimationFrame !== 'undefined') {
+    cancelAnimationFrame(layoutRafId);
+    layoutRafId = null;
+  }
   headerResizeObserver?.disconnect();
   headerResizeObserver = null;
   layoutResizeObserver?.disconnect();
@@ -280,10 +322,13 @@ const effectiveGridOptions = computed<VxeGridProps<TData>>(() => {
           : col,
       )
     : undefined;
+  const needsSelectionClass =
+    props.cellSelectable &&
+    (selectedCell.value !== null || Boolean(props.options.cellClassName));
   const baseOptions: VxeGridProps<TData> =
     suppressLoading ||
     suppressEmptyText ||
-    props.cellSelectable ||
+    needsSelectionClass ||
     normalizedColumns ||
     isAutoHeight.value
       ? {
@@ -295,7 +340,7 @@ const effectiveGridOptions = computed<VxeGridProps<TData>>(() => {
               }
             : {}),
           ...(normalizedColumns ? { columns: normalizedColumns } : {}),
-          ...(props.cellSelectable
+          ...(needsSelectionClass
             ? { cellClassName: resolveCellClassName }
             : {}),
           ...(suppressLoading ? { loading: false } : {}),

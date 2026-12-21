@@ -1,13 +1,34 @@
 import type { QuizDetailRecord } from '@operon/quiz-core';
 
+import { slugify } from '@operon/quiz-core';
+
+import { downloadTextFile } from './download';
+
+export { downloadTextFile } from './download';
+
 const CSV_HEADER =
   'Question Text,Question Type,Points,Option 1,Option 2,Option 3,Option 4,Option 5,Correct Answer,Question Media,Option Media,Resource';
+const PLAIN_NUMBER_RE = /^[+-]?\d+(\.\d+)?$/;
 
-function escapeCsvCell(value: string): string {
-  if (/[",\r\n]/.test(value)) {
-    return `"${value.replaceAll('"', '""')}"`;
+/** Prefixes spreadsheet formula triggers while preserving signed numeric literals like -5 or +3. */
+function neutralizeCsvFormula(value: string): string {
+  if (!value) return value;
+  const first = value[0];
+  if (first === '=' || first === '@' || first === '\t' || first === '\r') {
+    return `'${value}`;
+  }
+  if ((first === '+' || first === '-') && !PLAIN_NUMBER_RE.test(value)) {
+    return `'${value}`;
   }
   return value;
+}
+
+function escapeCsvCell(value: string): string {
+  const safe = neutralizeCsvFormula(value);
+  if (/[",\r\n]/.test(safe)) {
+    return `"${safe.replaceAll('"', '""')}"`;
+  }
+  return safe;
 }
 
 function toCsvQuestionType(type: string): string {
@@ -63,37 +84,11 @@ export function buildQuizJson(quiz: QuizDetailRecord): string {
   );
 }
 
-function slugifyFilename(title: string): string {
-  const slug = title
-    .normalize('NFD')
-    .replaceAll(/\p{Diacritic}/gu, '')
-    .replaceAll(/[\u0110\u0111]/g, 'd')
-    .toLowerCase()
-    .replaceAll(/[^a-z0-9]+/g, '-')
-    .replaceAll(/^-+|-+$/g, '')
-    .slice(0, 60);
-  return slug || 'quiz';
-}
-
-export function downloadTextFile(
-  filename: string,
-  content: string,
-  mimeType: string,
-): void {
-  const blob = new Blob([content], { type: mimeType });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
 export function exportQuizFile(
   quiz: QuizDetailRecord,
   format: 'csv' | 'json',
 ): void {
-  const base = slugifyFilename(quiz.title);
+  const base = slugify(quiz.title, 60, 'quiz');
   if (format === 'csv') {
     downloadTextFile(
       `${base}.csv`,

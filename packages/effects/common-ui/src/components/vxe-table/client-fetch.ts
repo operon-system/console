@@ -71,12 +71,40 @@ export function resolveClientVxeFetchAll<TRow>(
 export function createClientVxeFetcher<TRow>(
   options: ClientVxeFetcherOptions<TRow>,
 ) {
-  function evaluateQuery(
-    params: Omit<VxePageFetchParams, 'page' | 'pageSize'>,
+  let cachedFilterResult: null | {
+    facetCounts: Record<string, Map<string, number>>;
+    filtered: TRow[];
+    filtersKey: string;
+    keyword: string;
+    source: readonly TRow[];
+  } = null;
+
+  function evaluateFiltered(
+    params: Omit<
+      VxePageFetchParams,
+      'page' | 'pageSize' | 'sortBy' | 'sortOrder'
+    >,
     includeFacetCounts: boolean,
   ) {
     const source = options.getSource();
     const keyword = params.keyword.trim().toLowerCase();
+    const activeFilters = Object.entries(params.filters)
+      .filter(([, values]) => values.length > 0)
+      .toSorted(([a], [b]) => a.localeCompare(b));
+    const filtersKey = JSON.stringify(activeFilters);
+
+    if (
+      cachedFilterResult &&
+      cachedFilterResult.source === source &&
+      cachedFilterResult.keyword === keyword &&
+      cachedFilterResult.filtersKey === filtersKey &&
+      (!includeFacetCounts ||
+        Object.keys(cachedFilterResult.facetCounts).length > 0 ||
+        Object.keys(options.facetExtractors ?? {}).length === 0)
+    ) {
+      return cachedFilterResult;
+    }
+
     const matchesKeyword = options.matchesKeyword;
     const keywordMatched =
       keyword && matchesKeyword
@@ -84,9 +112,6 @@ export function createClientVxeFetcher<TRow>(
         : source;
 
     const extractors = options.facetExtractors ?? {};
-    const activeFilters = Object.entries(params.filters).filter(
-      ([, values]) => values.length > 0,
-    );
 
     const matchesFilters = (row: TRow, excludeKey?: string): boolean => {
       for (const [key, values] of activeFilters) {
@@ -117,6 +142,26 @@ export function createClientVxeFetcher<TRow>(
     }
 
     const filtered = keywordMatched.filter((row) => matchesFilters(row));
+    if (includeFacetCounts) {
+      cachedFilterResult = {
+        facetCounts,
+        filtered,
+        filtersKey,
+        keyword,
+        source,
+      };
+    }
+    return { facetCounts, filtered };
+  }
+
+  function evaluateQuery(
+    params: Omit<VxePageFetchParams, 'page' | 'pageSize'>,
+    includeFacetCounts: boolean,
+  ) {
+    const { facetCounts, filtered } = evaluateFiltered(
+      params,
+      includeFacetCounts,
+    );
     const sortBy = params.sortBy;
     const sortOrder = params.sortOrder;
     const sorted =

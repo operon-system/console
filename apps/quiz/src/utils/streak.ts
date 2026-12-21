@@ -1,3 +1,5 @@
+import { readStorageJson, writeStorageJson } from './storage';
+
 export const STREAK_STORAGE_KEY = 'operon-quiz-streak:v1';
 
 export interface StreakState {
@@ -22,26 +24,26 @@ function getPreviousDateKey(date: Date): string {
   return formatLocalDateKey(prev);
 }
 
+function isStreakShape(
+  value: Record<string, unknown>,
+): value is Record<string, unknown> & StreakState {
+  return (
+    typeof value.lastDate === 'string' &&
+    typeof value.streakDays === 'number' &&
+    Number.isFinite(value.streakDays) &&
+    typeof value.todayQuestions === 'number' &&
+    Number.isFinite(value.todayQuestions)
+  );
+}
+
 function readRawState(): null | StreakState {
-  try {
-    const raw = globalThis.localStorage.getItem(STREAK_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<StreakState>;
-    if (
-      typeof parsed.lastDate !== 'string' ||
-      !Number.isFinite(parsed.streakDays) ||
-      !Number.isFinite(parsed.todayQuestions)
-    ) {
-      return null;
-    }
-    return {
-      lastDate: parsed.lastDate,
-      streakDays: Math.max(0, Math.floor(parsed.streakDays ?? 0)),
-      todayQuestions: Math.max(0, Math.floor(parsed.todayQuestions ?? 0)),
-    };
-  } catch {
-    return null;
-  }
+  const parsed = readStorageJson(STREAK_STORAGE_KEY, isStreakShape);
+  if (!parsed) return null;
+  return {
+    lastDate: parsed.lastDate,
+    streakDays: Math.max(0, Math.floor(parsed.streakDays)),
+    todayQuestions: Math.max(0, Math.floor(parsed.todayQuestions)),
+  };
 }
 
 export function getStreakSummary(now: Date = new Date()): {
@@ -104,10 +106,6 @@ export function recordStreakActivity(
     };
   }
 
-  try {
-    globalThis.localStorage.setItem(STREAK_STORAGE_KEY, JSON.stringify(next));
-  } catch {
-    // Ignore private-mode or storage quota errors.
-  }
+  writeStorageJson(STREAK_STORAGE_KEY, next);
   return next;
 }

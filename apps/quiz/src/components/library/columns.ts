@@ -15,7 +15,6 @@ import {
   CircleDot,
   Clock,
   Download,
-  Folder,
   Hash,
   Pencil,
   Play,
@@ -23,7 +22,6 @@ import {
   RotateCcw,
   Shuffle,
   SlidersHorizontal,
-  Tag,
   Trash2,
 } from '@lucide/vue';
 
@@ -33,12 +31,20 @@ import {
   buildUniqueOptions,
   categoryLabel,
   difficultyLabel,
-  difficultyOptions,
-  matchesDiacriticFreeTokens,
-  questionBucketOptions,
   questionCountBucket,
   tagLabel,
 } from '../table/quiz-filter-helpers';
+import {
+  createCategoryFilterField,
+  createDifficultyFilterField,
+  createQuestionBucketFilterField,
+  createTagFilterField,
+  difficultySortRank,
+  extractToggleColumns,
+  matchesCachedRowTokens,
+  NO_TAG_SENTINEL,
+  normalizeTagValues,
+} from '../table/quiz-table-presets';
 
 export interface LibraryRowCallbacks {
   onCustomSession: (quiz: QuizSummaryRecord) => void;
@@ -80,10 +86,8 @@ export function createLibraryFacetExtractors(): Record<
     source: (q) => q.source || 'manual',
     status: (q) => quizLibraryStatus(q),
     tags: (q) => {
-      const list = (q.tags ?? [])
-        .map((t) => t.trim().toLowerCase())
-        .filter(Boolean);
-      return list.length > 0 ? list : ['__none__'];
+      const list = normalizeTagValues(q.tags);
+      return list.length > 0 ? list : [NO_TAG_SENTINEL];
     },
   };
 }
@@ -95,12 +99,7 @@ export function createLibrarySortExtractors(): Record<
   return {
     attemptCount: (q) => q.attemptCount,
     category: (q) => categoryLabel(q.category),
-    difficulty: (q) => {
-      if (q.difficulty === 'easy') return 1;
-      if (q.difficulty === 'medium') return 2;
-      if (q.difficulty === 'hard') return 3;
-      return 0;
-    },
+    difficulty: (q) => difficultySortRank(q.difficulty),
     lastScorePct: (q) => q.lastScorePct ?? -1,
     mistakesCount: (q) => q.mistakesCount,
     questionCount: (q) => q.questionCount,
@@ -114,17 +113,17 @@ export function matchesLibraryKeyword(
   quiz: QuizSummaryRecord,
   rawKeyword: string,
 ): boolean {
-  const tags = (quiz.tags ?? []).map((t) => `${t} ${tagLabel(t)}`);
-  return matchesDiacriticFreeTokens(
-    [
-      quiz.title,
-      quiz.description,
-      quiz.category,
-      categoryLabel(quiz.category),
-      quiz.difficulty,
-      difficultyLabel(quiz.difficulty),
-      quiz.source,
-      ...tags,
+  return matchesCachedRowTokens(
+    quiz,
+    (q) => [
+      q.title,
+      q.description,
+      q.category,
+      categoryLabel(q.category),
+      q.difficulty,
+      difficultyLabel(q.difficulty),
+      q.source,
+      ...(q.tags ?? []).map((t) => `${t} ${tagLabel(t)}`),
     ],
     rawKeyword,
   );
@@ -141,19 +140,12 @@ export function createLibraryFilterFields(
   for (const quiz of quizzes) {
     if (quiz.category) categories.add(quiz.category);
     if (quiz.source) sources.add(quiz.source);
-    const list = (quiz.tags ?? [])
-      .map((t) => t.trim().toLowerCase())
-      .filter(Boolean);
+    const list = normalizeTagValues(quiz.tags);
     if (list.length > 0) {
       for (const tag of list) tags.add(tag);
     } else {
       hasEmptyTags = true;
     }
-  }
-
-  const tagOptions = buildUniqueOptions(tags, tagLabel);
-  if (hasEmptyTags) {
-    tagOptions.push({ label: $t('quiz.filterNoTags'), value: '__none__' });
   }
 
   const fields: TableFilterField[] = [
@@ -179,28 +171,12 @@ export function createLibraryFilterFields(
       ],
       title: $t('quiz.colState'),
     },
-    {
-      columnId: 'difficulty',
-      icon: SlidersHorizontal,
-      options: difficultyOptions(),
-      title: $t('quiz.colDifficulty'),
-    },
-    {
-      columnId: 'questionBucket',
-      icon: Hash,
-      options: questionBucketOptions(),
-      title: $t('quiz.colSize'),
-    },
+    createDifficultyFilterField(),
+    createQuestionBucketFilterField(),
   ];
 
-  if (categories.size > 0) {
-    fields.push({
-      columnId: 'category',
-      icon: Folder,
-      options: buildUniqueOptions(categories, categoryLabel),
-      title: $t('quiz.colCategory'),
-    });
-  }
+  const categoryField = createCategoryFilterField(categories);
+  if (categoryField) fields.push(categoryField);
 
   if (sources.size > 0) {
     fields.push({
@@ -211,14 +187,8 @@ export function createLibraryFilterFields(
     });
   }
 
-  if (tagOptions.length > 0) {
-    fields.push({
-      columnId: 'tags',
-      icon: Tag,
-      options: tagOptions,
-      title: $t('quiz.colTags'),
-    });
-  }
+  const tagField = createTagFilterField(tags, hasEmptyTags);
+  if (tagField) fields.push(tagField);
 
   return fields;
 }
@@ -317,18 +287,106 @@ export function createLibraryRowActionGroups(
   return groups;
 }
 
+function createLibraryColumns(): VxeGridProps<QuizSummaryRecord>['columns'] {
+  return [
+    {
+      align: 'center',
+      headerAlign: 'center',
+      resizable: false,
+      type: 'checkbox',
+      width: 48,
+    },
+    {
+      field: 'title',
+      minWidth: 230,
+      slots: { default: 'title' },
+      sortable: true,
+      title: $t('quiz.colTitle'),
+    },
+    {
+      field: 'category',
+      slots: { default: 'category' },
+      sortable: true,
+      title: $t('quiz.colCategory'),
+      width: 150,
+    },
+    {
+      field: 'difficulty',
+      slots: { default: 'difficulty' },
+      sortable: true,
+      title: $t('quiz.colDifficulty'),
+      width: 120,
+    },
+    {
+      align: 'right',
+      field: 'questionCount',
+      headerAlign: 'right',
+      slots: { default: 'questionCount' },
+      sortable: true,
+      title: $t('quiz.colQuestions'),
+      width: 120,
+    },
+    {
+      align: 'right',
+      field: 'mistakesCount',
+      headerAlign: 'right',
+      slots: { default: 'mistakesCount' },
+      sortable: true,
+      title: $t('quiz.colMistakes'),
+      width: 116,
+    },
+    {
+      align: 'right',
+      field: 'lastScorePct',
+      headerAlign: 'right',
+      slots: { default: 'lastScorePct' },
+      sortable: true,
+      title: $t('quiz.colLastScore'),
+      width: 124,
+    },
+    {
+      field: 'source',
+      slots: { default: 'source' },
+      sortable: true,
+      title: $t('quiz.colSource'),
+      width: 96,
+    },
+    {
+      field: 'tags',
+      minWidth: 150,
+      slots: { default: 'tags' },
+      title: $t('quiz.colTags'),
+    },
+    {
+      align: 'right',
+      field: 'attemptCount',
+      headerAlign: 'right',
+      slots: { default: 'attemptCount' },
+      sortable: true,
+      title: $t('quiz.colAttempts'),
+      width: 112,
+    },
+    {
+      field: 'updatedAt',
+      slots: { default: 'updatedAt' },
+      sortable: true,
+      title: $t('quiz.colUpdatedAt'),
+      width: 120,
+    },
+    {
+      align: 'right',
+      field: 'actions',
+      headerAlign: 'right',
+      resizable: false,
+      slots: { default: 'actions' },
+      title: $t('quiz.colActions'),
+      width: 144,
+    },
+  ];
+}
+
 export function createLibraryToggleColumns(): VxeColumnToggleConfig[] {
-  const columns =
-    createLibraryGridOptions({
-      data: [],
-      density: 'normal',
-      loading: false,
-    }).columns ?? [];
-  return columns
-    .filter((col): col is { field: string; title: string } =>
-      Boolean(col.field && col.title),
-    )
-    .map((col) => ({ field: col.field, title: col.title }));
+  return extractToggleColumns(createLibraryColumns());
 }
 
 export function createLibraryGridOptions(ctx: {
@@ -338,101 +396,7 @@ export function createLibraryGridOptions(ctx: {
 }): VxeGridProps<QuizSummaryRecord> {
   return {
     checkboxConfig: { highlight: true },
-    columns: [
-      {
-        align: 'center',
-        headerAlign: 'center',
-        resizable: false,
-        type: 'checkbox',
-        width: 48,
-      },
-      {
-        field: 'title',
-        minWidth: 230,
-        slots: { default: 'title' },
-        sortable: true,
-        title: $t('quiz.colTitle'),
-      },
-      {
-        field: 'category',
-        slots: { default: 'category' },
-        sortable: true,
-        title: $t('quiz.colCategory'),
-        width: 150,
-      },
-      {
-        field: 'difficulty',
-        slots: { default: 'difficulty' },
-        sortable: true,
-        title: $t('quiz.colDifficulty'),
-        width: 120,
-      },
-      {
-        align: 'right',
-        field: 'questionCount',
-        headerAlign: 'right',
-        slots: { default: 'questionCount' },
-        sortable: true,
-        title: $t('quiz.colQuestions'),
-        width: 120,
-      },
-      {
-        align: 'right',
-        field: 'mistakesCount',
-        headerAlign: 'right',
-        slots: { default: 'mistakesCount' },
-        sortable: true,
-        title: $t('quiz.colMistakes'),
-        width: 116,
-      },
-      {
-        align: 'right',
-        field: 'lastScorePct',
-        headerAlign: 'right',
-        slots: { default: 'lastScorePct' },
-        sortable: true,
-        title: $t('quiz.colLastScore'),
-        width: 124,
-      },
-      {
-        field: 'source',
-        slots: { default: 'source' },
-        sortable: true,
-        title: $t('quiz.colSource'),
-        width: 96,
-      },
-      {
-        field: 'tags',
-        minWidth: 150,
-        slots: { default: 'tags' },
-        title: $t('quiz.colTags'),
-      },
-      {
-        align: 'right',
-        field: 'attemptCount',
-        headerAlign: 'right',
-        slots: { default: 'attemptCount' },
-        sortable: true,
-        title: $t('quiz.colAttempts'),
-        width: 112,
-      },
-      {
-        field: 'updatedAt',
-        slots: { default: 'updatedAt' },
-        sortable: true,
-        title: $t('quiz.colUpdatedAt'),
-        width: 120,
-      },
-      {
-        align: 'right',
-        field: 'actions',
-        headerAlign: 'right',
-        resizable: false,
-        slots: { default: 'actions' },
-        title: $t('quiz.colActions'),
-        width: 144,
-      },
-    ],
+    columns: createLibraryColumns(),
     data: ctx.data,
     height: '100%',
     loading: ctx.loading,

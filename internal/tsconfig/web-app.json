@@ -3,6 +3,7 @@
   "display": "Web Application",
   "extends": "./web.json",
   "compilerOptions": {
-    "types": ["vite/client", "@operon/types/global"]
+    "types": ["vite/client", "@operon/types/global"],
+    "allowImportingTsExtensions": true
   }
 }

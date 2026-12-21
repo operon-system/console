@@ -17,6 +17,7 @@ import {
   loadPlaySession,
   parsePlaySessionOptions,
   savePlaySession,
+  sweepExpiredPlaySessions,
   toOriginalIndices,
 } from '../utils/session';
 
@@ -318,5 +319,92 @@ describe('play session persistence across reload', () => {
 
     clearQuizSessions('quiz-9');
     expect(findInProgressSession('quiz-9', 6000)).toBeNull();
+  });
+
+  it('encodes shuffleQ/shuffleO, limitMinutes, and colon-containing seeds distinctly', () => {
+    const base = buildPlaySessionStorageKey('quiz:1', 'solo', {
+      limitMinutes: 15,
+      seed: 'a:b',
+      shuffleOptions: false,
+      shuffleQuestions: true,
+    });
+    const swapped = buildPlaySessionStorageKey('quiz:1', 'solo', {
+      limitMinutes: 15,
+      seed: 'a:b',
+      shuffleOptions: true,
+      shuffleQuestions: false,
+    });
+    const differentLimit = buildPlaySessionStorageKey('quiz:1', 'solo', {
+      limitMinutes: 30,
+      seed: 'a:b',
+      shuffleOptions: false,
+      shuffleQuestions: true,
+    });
+    expect(base).not.toBe(swapped);
+    expect(base).not.toBe(differentLimit);
+    expect(base).toContain('a%3Ab');
+    expect(base).toContain('quiz%3A1');
+  });
+
+  it('ignores corrupt/primitive entries, strips unsafe keys/types, and sweeps expired sessions', () => {
+    const pool = makeQuestions(4);
+    const items = buildPlaySession(pool, { shuffle: false });
+    const validKey = buildPlaySessionStorageKey('quiz-mix', 'solo', {
+      shuffle: false,
+    });
+    const corruptKey = 'operon-quiz-play-session:v1:quiz-mix:solo:all:00:bad';
+    const nullKey = 'operon-quiz-play-session:v1:quiz-mix:solo:all:00:null';
+    const expiredKey =
+      'operon-quiz-play-session:v1:other-quiz:solo:all:00:expired';
+
+    storage.set(corruptKey, '{not-json');
+    storage.set(nullKey, 'null');
+    storage.set(expiredKey, JSON.stringify({ items: [], savedAt: 1000 }));
+    savePlaySession(
+      validKey,
+      {
+        checkedMap: { 'q-0': true },
+        currentIndex: 0,
+        elapsedMs: 500,
+        items,
+        responseMsMap: { 'q-0': 250 },
+        selectedMap: { 'q-0': [1] },
+        totalAvailable: 4,
+      },
+      1000,
+    );
+
+    const found = findInProgressSession('quiz-mix', 2000);
+    expect(found?.storageKey).toBe(validKey);
+
+    // Poison saved session with bad value types inside maps
+    const raw = JSON.parse(storage.get(validKey) ?? '{}') as Record<
+      string,
+      unknown
+    >;
+    raw.checkedMap = { 'q-0': true, 'q-1': 'yes' };
+    raw.responseMsMap = { 'q-0': 250, 'q-1': -10, 'q-2': 'bad' };
+    raw.selectedMap = { 'q-0': [1, -1, 'x'], 'q-1': 'nope' };
+    storage.set(validKey, JSON.stringify(raw));
+
+    const restored = loadPlaySession(validKey, pool, 2000);
+    expect(restored?.checkedMap).toEqual({ 'q-0': true });
+    expect(restored?.responseMsMap).toEqual({ 'q-0': 250 });
+    expect(restored?.selectedMap).toEqual({ 'q-0': [1] });
+
+    // Reject prototype-polluting payload
+    storage.set(
+      validKey,
+      '{"savedAt":2000,"items":[],"__proto__":{"polluted":1}}',
+    );
+    expect(loadPlaySession(validKey, pool, 2500)).toBeNull();
+    expect(storage.has(validKey)).toBe(false);
+
+    // Sweep removes expired/corrupt entries across quizzes
+    storage.set(corruptKey, '{bad');
+    const swept = sweepExpiredPlaySessions(1000 + 25 * 60 * 60 * 1000);
+    expect(swept).toBeGreaterThanOrEqual(2);
+    expect(storage.has(corruptKey)).toBe(false);
+    expect(storage.has(expiredKey)).toBe(false);
   });
 });

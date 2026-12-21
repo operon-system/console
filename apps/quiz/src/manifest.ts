@@ -21,7 +21,7 @@ export const quizManifest = {
         path: 'index',
       },
       {
-        component: () => import('./views/hub.vue'),
+        component: () => import('./views/index.vue'),
         meta: {
           authority: ['superadmin', 'local_operator'],
           hideInMenu: true,
@@ -30,9 +30,10 @@ export const quizManifest = {
         },
         name: 'QuizHub',
         path: 'hub',
+        props: { initialTab: 'hub' },
       },
       {
-        component: () => import('./views/hub.vue'),
+        component: () => import('./views/index.vue'),
         meta: {
           authority: ['superadmin', 'local_operator'],
           hideInMenu: true,
@@ -41,6 +42,7 @@ export const quizManifest = {
         },
         name: 'QuizPack',
         path: 'pack/:slug',
+        props: { initialTab: 'hub' },
       },
       {
         component: () => import('./views/play.vue'),

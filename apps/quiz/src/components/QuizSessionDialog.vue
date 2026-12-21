@@ -31,6 +31,7 @@ import {
 import { Play } from '@lucide/vue';
 
 import { $t } from '../locales';
+import { COUNTDOWN_PRESETS } from '../utils/constants';
 
 defineOptions({ name: 'QuizSessionDialog' });
 
@@ -105,13 +106,14 @@ function handleStart() {
 
       <FieldGroup class="gap-3.5">
         <Field>
-          <FieldLabel for="session-count">
+          <FieldLabel id="session-count-label" for="session-count">
             {{ $t('quiz.importAiCount') }}
           </FieldLabel>
           <ToggleGroup
             type="single"
             variant="outline"
             size="sm"
+            aria-labelledby="session-count-label"
             class="flex flex-wrap justify-start pb-1.5"
             :model-value="String(form.count)"
             @update:model-value="
@@ -178,23 +180,16 @@ function handleStart() {
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
-                  <SelectItem value="0">
-                    {{ $t('quiz.timerStopwatch') }}
-                  </SelectItem>
-                  <SelectItem value="5">
-                    {{ $t('quiz.timerMinutes', { minutes: 5 }) }}
-                  </SelectItem>
-                  <SelectItem value="10">
-                    {{ $t('quiz.timerMinutes', { minutes: 10 }) }}
-                  </SelectItem>
-                  <SelectItem value="15">
-                    {{ $t('quiz.timerMinutes', { minutes: 15 }) }}
-                  </SelectItem>
-                  <SelectItem value="30">
-                    {{ $t('quiz.timerMinutes', { minutes: 30 }) }}
-                  </SelectItem>
-                  <SelectItem value="45">
-                    {{ $t('quiz.timerMinutes', { minutes: 45 }) }}
+                  <SelectItem
+                    v-for="minutes in COUNTDOWN_PRESETS"
+                    :key="minutes"
+                    :value="String(minutes)"
+                  >
+                    {{
+                      minutes === 0
+                        ? $t('quiz.timerStopwatch')
+                        : $t('quiz.timerMinutes', { minutes })
+                    }}
                   </SelectItem>
                 </SelectGroup>
               </SelectContent>
