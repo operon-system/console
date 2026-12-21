@@ -2,7 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   cleanSpeechText,
+  clearSpeechDiagnostics,
   detectSpeechLang,
+  getSpeechDiagnostics,
   pickSpeechVoice,
   speakText,
   stopSpeech,
@@ -11,6 +13,7 @@ import {
 describe('speech helpers', () => {
   afterEach(() => {
     stopSpeech();
+    clearSpeechDiagnostics();
     vi.useRealTimers();
     vi.restoreAllMocks();
   });
@@ -25,20 +28,22 @@ describe('speech helpers', () => {
     expect(detectSpeechLang('2 + 3 = ?', 'vi-VN')).toBe('vi-VN');
   });
 
-  it('cleans markdown backticks and extra whitespace', () => {
+  it('cleans markdown backticks, math blackboard glyphs, and extra whitespace', () => {
     expect(cleanSpeechText('Thay thế `PermGen`   bằng gì?')).toBe(
       'Thay thế PermGen bằng gì?',
     );
+    expect(cleanSpeechText('x ∈ ℝ ⇒ x² ≥ 0')).toBe('x ∈ R , x² ≥ 0');
   });
 
   it('prefers exact BCP-47 voice match before language prefix fallback', () => {
     const voices = [
-      { lang: 'en-US', name: 'English US' },
-      { lang: 'vi', name: 'Generic VI' },
-      { lang: 'vi-VN', name: 'HoaiMy' },
+      { lang: 'en-US', localService: true, name: 'English US' },
+      { lang: 'vi', localService: true, name: 'Generic VI' },
+      { lang: 'vi-VN', localService: false, name: 'HoaiMy' },
     ] as SpeechSynthesisVoice[];
 
     expect(pickSpeechVoice(voices, 'vi-VN')?.name).toBe('HoaiMy');
+    expect(pickSpeechVoice(voices, 'vi-VN', true)?.name).toBe('Generic VI');
     expect(
       pickSpeechVoice(
         voices.filter((v) => v.lang !== 'vi-VN'),
@@ -53,7 +58,9 @@ describe('speech helpers', () => {
     const speak = vi.fn();
     const cancel = vi.fn();
     const resume = vi.fn();
-    const getVoices = vi.fn(() => [{ lang: 'vi-VN', name: 'HoaiMy' }]);
+    const getVoices = vi.fn(() => [
+      { lang: 'vi-VN', localService: true, name: 'HoaiMy' },
+    ]);
 
     class MockUtterance {
       lang = '';
@@ -80,12 +87,13 @@ describe('speech helpers', () => {
       value: {
         cancel,
         getVoices,
+        paused: false,
         pending: false,
         resume,
+        speak,
         speaking: false,
       },
     });
-    Object.assign(window.speechSynthesis, { speak });
 
     stopSpeech();
     expect(cancel).toHaveBeenCalledTimes(1);
@@ -94,10 +102,94 @@ describe('speech helpers', () => {
     expect(started).toBe(true);
     expect(speak).not.toHaveBeenCalled();
 
-    vi.advanceTimersByTime(75);
+    vi.advanceTimersByTime(110);
     expect(speak).toHaveBeenCalledTimes(1);
     expect((speak.mock.calls[0]?.[0] as MockUtterance | undefined)?.text).toBe(
       'Câu hỏi số 2',
     );
+  });
+
+  it('retries with local fallback voice and records diagnostics when online voice fails transiently', () => {
+    vi.useFakeTimers();
+    vi.advanceTimersByTime(200);
+    const onlineVoice = {
+      lang: 'vi-VN',
+      localService: false,
+      name: 'HoaiMy Online',
+    } as SpeechSynthesisVoice;
+    const localVoice = {
+      lang: 'vi',
+      localService: true,
+      name: 'An Local',
+    } as SpeechSynthesisVoice;
+
+    class MockUtterance {
+      lang = '';
+      rate = 1;
+      text: string;
+      voice: null | SpeechSynthesisVoice = null;
+      private listeners = new Map<string, Set<(event: unknown) => void>>();
+      constructor(text: string) {
+        this.text = text;
+      }
+      addEventListener(type: string, fn: (event: unknown) => void) {
+        const set = this.listeners.get(type) ?? new Set();
+        set.add(fn);
+        this.listeners.set(type, set);
+      }
+      emit(type: string, payload: unknown) {
+        for (const fn of this.listeners.get(type) ?? []) {
+          fn(payload);
+        }
+      }
+      removeEventListener(type: string, fn: (event: unknown) => void) {
+        this.listeners.get(type)?.delete(fn);
+      }
+    }
+
+    let calls = 0;
+    const speak = vi.fn((utt: MockUtterance) => {
+      calls += 1;
+      if (calls === 1) {
+        utt.emit('error', { error: 'synthesis-failed' });
+      } else {
+        utt.emit('end', {});
+      }
+    });
+
+    vi.stubGlobal('SpeechSynthesisUtterance', MockUtterance);
+    Object.defineProperty(window, 'speechSynthesis', {
+      configurable: true,
+      value: {
+        cancel: vi.fn(),
+        getVoices: () => [onlineVoice, localVoice],
+        paused: false,
+        pending: false,
+        resume: vi.fn(),
+        speak,
+        speaking: false,
+      },
+    });
+
+    const onError = vi.fn();
+    const onEnd = vi.fn();
+    speakText('Câu hỏi toán', 'vi-VN', onEnd, { onError });
+    expect(speak).toHaveBeenCalledTimes(1);
+    expect(onError).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(170);
+    expect(speak).toHaveBeenCalledTimes(2);
+    expect((speak.mock.calls[1]?.[0] as MockUtterance | undefined)?.voice).toBe(
+      localVoice,
+    );
+    expect(onError).not.toHaveBeenCalled();
+    expect(onEnd).toHaveBeenCalledTimes(1);
+
+    const diag = getSpeechDiagnostics();
+    expect(diag.voicesCount).toBe(2);
+    expect(diag.viVoiceCount).toBe(2);
+    expect(diag.logs.some((entry) => entry.event === 'speak-error')).toBe(true);
+    expect(diag.logs.some((entry) => entry.event === 'speak-retry')).toBe(true);
+    expect(diag.logs.some((entry) => entry.event === 'speak-end')).toBe(true);
   });
 });

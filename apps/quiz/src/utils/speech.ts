@@ -2,6 +2,41 @@
 const VIETNAMESE_DIACRITIC_RE =
   /[\u00C0-\u00C3\u00C8-\u00CA\u00CC\u00CD\u00D2-\u00D5\u00D9\u00DA\u00DD\u00E0-\u00E3\u00E8-\u00EA\u00EC\u00ED\u00F2-\u00F5\u00F9\u00FA\u00FD\u0102\u0103\u0110\u0111\u0128\u0129\u0168\u0169\u01A0\u01A1\u01AF\u01B0\u1EA0-\u1EF9]/;
 
+const CANCEL_SETTLE_MS = 100;
+const RETRY_DELAY_MS = 160;
+const MAX_DIAGNOSTIC_LOGS = 30;
+
+const RETRYABLE_ERRORS = new Set([
+  'audio-busy',
+  'language-unavailable',
+  'network',
+  'synthesis-failed',
+  'synthesis-unavailable',
+  'voice-unavailable',
+]);
+
+export interface SpeechDiagnosticEntry {
+  at: string;
+  detail?: Record<string, unknown>;
+  event: string;
+  level: 'debug' | 'info' | 'warn';
+}
+
+export interface SpeechDiagnosticsSnapshot {
+  logs: readonly SpeechDiagnosticEntry[];
+  matchedViVoice: null | string;
+  supported: boolean;
+  synthState: null | {
+    paused: boolean;
+    pending: boolean;
+    speaking: boolean;
+  };
+  viVoiceCount: number;
+  voicesCount: number;
+}
+
+const speechLogs: SpeechDiagnosticEntry[] = [];
+
 let pendingSpeakTimer: null | ReturnType<typeof setTimeout> = null;
 let activeUtterance: null | SpeechSynthesisUtterance = null;
 let activeEndHandler: (() => void) | null = null;
@@ -9,7 +44,85 @@ let activeErrorHandler: ((event: SpeechSynthesisErrorEvent) => void) | null =
   null;
 let lastCancelledAt = 0;
 
-const CANCEL_SETTLE_MS = 70;
+function recordSpeechLog(
+  level: SpeechDiagnosticEntry['level'],
+  event: string,
+  detail?: Record<string, unknown>,
+): void {
+  const entry: SpeechDiagnosticEntry = {
+    at: new Date().toISOString(),
+    detail,
+    event,
+    level,
+  };
+  speechLogs.push(entry);
+  if (speechLogs.length > MAX_DIAGNOSTIC_LOGS) {
+    speechLogs.shift();
+  }
+  try {
+    if (level === 'warn') {
+      console.warn(`[quiz-speech] ${event}`, detail ?? {});
+    }
+  } catch {
+    // Ignore console failures in restricted environments.
+  }
+}
+
+export function clearSpeechDiagnostics(): void {
+  speechLogs.length = 0;
+  lastCancelledAt = 0;
+}
+
+export function getSpeechDiagnostics(): SpeechDiagnosticsSnapshot {
+  const supported = isSpeechSupported();
+  if (!supported) {
+    return {
+      logs: [...speechLogs],
+      matchedViVoice: null,
+      supported: false,
+      synthState: null,
+      viVoiceCount: 0,
+      voicesCount: 0,
+    };
+  }
+  try {
+    const synth = globalThis.window.speechSynthesis;
+    const voices =
+      typeof synth.getVoices === 'function' ? synth.getVoices() : [];
+    const viVoices = voices.filter((v) =>
+      v.lang.toLowerCase().startsWith('vi'),
+    );
+    const matchedVi = pickSpeechVoice(voices, 'vi-VN');
+    return {
+      logs: [...speechLogs],
+      matchedViVoice: matchedVi
+        ? `${matchedVi.name} (${matchedVi.lang}, local=${String(matchedVi.localService)})`
+        : null,
+      supported: true,
+      synthState: {
+        paused: Boolean(synth.paused),
+        pending: Boolean(synth.pending),
+        speaking: Boolean(synth.speaking),
+      },
+      viVoiceCount: viVoices.length,
+      voicesCount: voices.length,
+    };
+  } catch {
+    return {
+      logs: [...speechLogs],
+      matchedViVoice: null,
+      supported: true,
+      synthState: null,
+      viVoiceCount: 0,
+      voicesCount: 0,
+    };
+  }
+}
+
+export function formatSpeechDiagnostics(): string {
+  const snap = getSpeechDiagnostics();
+  return JSON.stringify(snap, null, 2);
+}
 
 function clearPendingTimer(): void {
   if (pendingSpeakTimer !== null) {
@@ -44,23 +157,38 @@ export function detectSpeechLang(text: string, fallbackLang = 'vi-VN'): string {
   return VIETNAMESE_DIACRITIC_RE.test(text) ? 'vi-VN' : fallbackLang;
 }
 
-/** Removes markdown backticks and collapses whitespace for clearer TTS output. */
+/** Removes markdown backticks, normalizes unsupported math glyphs, and collapses whitespace for clearer TTS output. */
 export function cleanSpeechText(text: string): string {
-  return text.replaceAll('`', '').replaceAll(/\s+/g, ' ').trim();
+  return text
+    .replaceAll('`', '')
+    .replaceAll('\u211D', 'R')
+    .replaceAll('\u2124', 'Z')
+    .replaceAll('\u211A', 'Q')
+    .replaceAll('\u2115', 'N')
+    .replaceAll(/[\u21D2\u21D4\u2192]/g, ', ')
+    .replaceAll(/\s+/g, ' ')
+    .trim();
 }
 
 /** Picks an exact BCP-47 voice match, then language-prefix match (e.g. "vi"). */
 export function pickSpeechVoice(
   voices: readonly SpeechSynthesisVoice[],
   lang: string,
+  preferLocal = false,
 ): SpeechSynthesisVoice | undefined {
   const normalized = lang.toLowerCase();
   const prefix = normalized.split('-')[0] ?? normalized;
-  return (
-    voices.find((v) => v.lang.toLowerCase() === normalized) ??
-    voices.find((v) => v.lang.toLowerCase().startsWith(`${prefix}-`)) ??
-    voices.find((v) => v.lang.toLowerCase() === prefix)
-  );
+  const pickFrom = (pool: readonly SpeechSynthesisVoice[]) =>
+    pool.find((v) => v.lang.toLowerCase() === normalized) ??
+    pool.find((v) => v.lang.toLowerCase().startsWith(`${prefix}-`)) ??
+    pool.find((v) => v.lang.toLowerCase() === prefix);
+
+  if (preferLocal) {
+    const localPool = voices.filter((v) => v.localService);
+    const localMatch = pickFrom(localPool);
+    if (localMatch) return localMatch;
+  }
+  return pickFrom(voices);
 }
 
 export function stopSpeech(): void {
@@ -68,8 +196,15 @@ export function stopSpeech(): void {
   detachActiveUtterance();
   if (!isSpeechSupported()) return;
   try {
+    const synth = globalThis.window.speechSynthesis;
+    if (synth.speaking || synth.pending) {
+      recordSpeechLog('debug', 'speak-cancel', {
+        pending: Boolean(synth.pending),
+        speaking: Boolean(synth.speaking),
+      });
+    }
     lastCancelledAt = Date.now();
-    globalThis.window.speechSynthesis.cancel();
+    synth.cancel();
   } catch {
     // Ignore browser speech synthesis errors.
   }
@@ -82,16 +217,20 @@ export interface SpeakOptions {
   onMissingVoice?: (lang: string) => void;
 }
 
-export function speakText(
-  text: string,
-  lang = 'vi-VN',
-  onEnd?: () => void,
-  options?: Omit<SpeakOptions, 'onEnd'>,
+interface InternalAttemptOptions {
+  attempt: number;
+  forceDefaultVoice?: boolean;
+  preferLocalVoice?: boolean;
+}
+
+function speakInternal(
+  cleaned: string,
+  lang: string,
+  onEnd: (() => void) | undefined,
+  options: Omit<SpeakOptions, 'onEnd'> | undefined,
+  internal: InternalAttemptOptions,
 ): boolean {
   if (!isSpeechSupported()) return false;
-  const cleaned = cleanSpeechText(text);
-  if (!cleaned) return false;
-
   clearPendingTimer();
   detachActiveUtterance();
 
@@ -103,10 +242,16 @@ export function speakText(
     );
     const voices =
       typeof synth.getVoices === 'function' ? synth.getVoices() : [];
-    const matchedVoice = pickSpeechVoice(voices, resolvedLang);
+    const matchedVoice = internal.forceDefaultVoice
+      ? undefined
+      : pickSpeechVoice(voices, resolvedLang, internal.preferLocalVoice);
 
     // Warn early when the browser already exposed voices but none match the target language.
-    if (voices.length > 0 && !matchedVoice) {
+    if (internal.attempt === 0 && voices.length > 0 && !matchedVoice) {
+      recordSpeechLog('warn', 'missing-voice', {
+        resolvedLang,
+        voicesCount: voices.length,
+      });
       options?.onMissingVoice?.(resolvedLang);
     }
 
@@ -119,14 +264,62 @@ export function speakText(
 
     const handleEnd = () => {
       if (activeUtterance === utterance) detachActiveUtterance();
+      recordSpeechLog('debug', 'speak-end', {
+        attempt: internal.attempt,
+        lang: utterance.lang,
+      });
       onEnd?.();
     };
     const handleError = (event: SpeechSynthesisErrorEvent) => {
       if (activeUtterance === utterance) detachActiveUtterance();
       const reason = event.error ?? 'unknown';
-      if (reason !== 'canceled' && reason !== 'interrupted') {
-        options?.onError?.(reason);
+      if (reason === 'canceled' || reason === 'interrupted') {
+        recordSpeechLog('debug', 'speak-interrupted', {
+          attempt: internal.attempt,
+          reason,
+        });
+        onEnd?.();
+        return;
       }
+
+      const canRetry = internal.attempt === 0 && RETRYABLE_ERRORS.has(reason);
+      recordSpeechLog('warn', 'speak-error', {
+        attempt: internal.attempt,
+        canRetry,
+        localService: matchedVoice?.localService ?? null,
+        pending: Boolean(synth.pending),
+        reason,
+        resolvedLang,
+        speaking: Boolean(synth.speaking),
+        textPreview: cleaned.slice(0, 60),
+        voiceName: matchedVoice?.name ?? null,
+        voicesCount: voices.length,
+      });
+
+      if (canRetry) {
+        // If an online/cloud voice failed, fall back to a local voice or browser default voice.
+        const wasOnlineVoice = matchedVoice?.localService === false;
+        const localFallback = wasOnlineVoice
+          ? pickSpeechVoice(voices, resolvedLang, true)
+          : undefined;
+        const retryInternal: InternalAttemptOptions = {
+          attempt: 1,
+          forceDefaultVoice: !localFallback,
+          preferLocalVoice: Boolean(localFallback),
+        };
+        recordSpeechLog('warn', 'speak-retry', {
+          delayMs: RETRY_DELAY_MS,
+          fallbackVoice: localFallback?.name ?? 'browser-default',
+          reason,
+        });
+        pendingSpeakTimer = setTimeout(() => {
+          pendingSpeakTimer = null;
+          speakInternal(cleaned, lang, onEnd, options, retryInternal);
+        }, RETRY_DELAY_MS);
+        return;
+      }
+
+      options?.onError?.(reason);
       onEnd?.();
     };
 
@@ -139,10 +332,22 @@ export function speakText(
     const runSpeak = () => {
       if (activeUtterance !== utterance) return;
       try {
+        recordSpeechLog('debug', 'speak-start', {
+          attempt: internal.attempt,
+          lang: utterance.lang,
+          localService: matchedVoice?.localService ?? null,
+          textLen: cleaned.length,
+          voiceName: matchedVoice?.name ?? 'browser-default',
+          voicesCount: voices.length,
+        });
         synth.resume?.();
         synth.speak(utterance);
-      } catch {
+      } catch (error) {
         if (activeUtterance === utterance) detachActiveUtterance();
+        recordSpeechLog('warn', 'speak-exception', {
+          attempt: internal.attempt,
+          message: error instanceof Error ? error.message : String(error),
+        });
         options?.onError?.('exception');
         onEnd?.();
       }
@@ -155,6 +360,13 @@ export function speakText(
         lastCancelledAt = Date.now();
         synth.cancel();
       }
+      recordSpeechLog('debug', 'speak-deferred', {
+        attempt: internal.attempt,
+        delayMs: CANCEL_SETTLE_MS,
+        pending: Boolean(synth.pending),
+        recentlyCancelled,
+        speaking: Boolean(synth.speaking),
+      });
       pendingSpeakTimer = setTimeout(() => {
         pendingSpeakTimer = null;
         runSpeak();
@@ -163,10 +375,26 @@ export function speakText(
       runSpeak();
     }
     return true;
-  } catch {
+  } catch (error) {
     detachActiveUtterance();
+    recordSpeechLog('warn', 'speak-init-exception', {
+      attempt: internal.attempt,
+      message: error instanceof Error ? error.message : String(error),
+    });
     options?.onError?.('exception');
     onEnd?.();
     return false;
   }
+}
+
+export function speakText(
+  text: string,
+  lang = 'vi-VN',
+  onEnd?: () => void,
+  options?: Omit<SpeakOptions, 'onEnd'>,
+): boolean {
+  if (!isSpeechSupported()) return false;
+  const cleaned = cleanSpeechText(text);
+  if (!cleaned) return false;
+  return speakInternal(cleaned, lang, onEnd, options, { attempt: 0 });
 }

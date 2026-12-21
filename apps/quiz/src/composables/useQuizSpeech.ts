@@ -53,13 +53,19 @@ export function useQuizSpeech(onOpenVoiceGuide: () => void) {
         speaking.value = false;
       },
       {
-        onError: () => {
-          toast.info($t('quiz.readAloudFailed'), {
+        onError: (reason) => {
+          if (reason === 'not-allowed') {
+            toast.info($t('quiz.readAloudBlockedAutoplay'), {
+              duration: 6000,
+            });
+            return;
+          }
+          toast.info($t('quiz.readAloudFailedReason', { reason }), {
             action: {
               label: $t('quiz.voiceGuideBtn'),
               onClick: onOpenVoiceGuide,
             },
-            duration: 8000,
+            duration: 9000,
           });
         },
         onMissingVoice: (targetLang) => {

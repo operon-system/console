@@ -703,7 +703,10 @@ describe('@operon/quiz micro-app', () => {
       configurable: true,
       value: {
         cancel,
-        getVoices: () => [{ lang: 'vi-VN', name: 'HoaiMy' }],
+        getVoices: () => [
+          { lang: 'vi-VN', localService: true, name: 'HoaiMy' },
+        ],
+        paused: false,
         pending: false,
         resume: vi.fn(),
         speak,
@@ -779,7 +782,7 @@ describe('@operon/quiz micro-app', () => {
     const autoBtn = wrapper.find('[data-testid="quiz-auto-read-btn"]');
     expect(autoBtn.exists()).toBe(true);
     await autoBtn.trigger('click');
-    await vi.advanceTimersByTimeAsync(80);
+    await vi.advanceTimersByTimeAsync(110);
     expect(speak).toHaveBeenCalledTimes(1);
     expect(
       (speak.mock.calls[0]?.[0] as MockUtterance | undefined)?.text,
@@ -808,7 +811,7 @@ describe('@operon/quiz micro-app', () => {
     if (!nextBtn) throw new Error('missing next button');
     await nextBtn.trigger('click');
     await nextTick();
-    await vi.advanceTimersByTimeAsync(90);
+    await vi.advanceTimersByTimeAsync(120);
 
     expect(speak).toHaveBeenCalledTimes(2);
     expect(
