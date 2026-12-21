@@ -8,8 +8,31 @@ import { $t } from '../locales';
 import { optionLetter } from '../utils/constants';
 import { isSpeechSupported, speakText, stopSpeech } from '../utils/speech';
 
+const AUTO_READ_STORAGE_KEY = 'operon-quiz-auto-read';
+
+export function isAutoReadEnabled(): boolean {
+  try {
+    return globalThis.localStorage?.getItem(AUTO_READ_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function setAutoReadEnabled(enabled: boolean): void {
+  try {
+    if (enabled) {
+      globalThis.localStorage?.setItem(AUTO_READ_STORAGE_KEY, '1');
+    } else {
+      globalThis.localStorage?.removeItem(AUTO_READ_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage quota / privacy mode failures.
+  }
+}
+
 export function useQuizSpeech(onOpenVoiceGuide: () => void) {
   const speaking = ref(false);
+  const autoRead = ref(isAutoReadEnabled());
   const speechAvailable = isSpeechSupported();
 
   function stopReading() {
@@ -17,11 +40,7 @@ export function useQuizSpeech(onOpenVoiceGuide: () => void) {
     speaking.value = false;
   }
 
-  function toggleReadAloud(questionText: string, options: readonly string[]) {
-    if (speaking.value) {
-      stopReading();
-      return;
-    }
+  function speakQuestion(questionText: string, options: readonly string[]) {
     if (!questionText) return;
     const optsText = options
       .map((opt, idx) => `${optionLetter(idx)}. ${opt}`)
@@ -58,14 +77,38 @@ export function useQuizSpeech(onOpenVoiceGuide: () => void) {
     );
   }
 
+  function toggleReadAloud(questionText: string, options: readonly string[]) {
+    if (speaking.value) {
+      stopReading();
+      return;
+    }
+    speakQuestion(questionText, options);
+  }
+
+  function toggleAutoRead(questionText?: string, options?: readonly string[]) {
+    const next = !autoRead.value;
+    autoRead.value = next;
+    setAutoReadEnabled(next);
+    if (next) {
+      if (questionText && !speaking.value) {
+        speakQuestion(questionText, options ?? []);
+      }
+      return;
+    }
+    stopReading();
+  }
+
   onBeforeUnmount(() => {
     stopReading();
   });
 
   return {
+    autoRead,
     speaking,
     speechAvailable,
+    speakQuestion,
     stopReading,
+    toggleAutoRead,
     toggleReadAloud,
   };
 }

@@ -32,6 +32,7 @@ import {
   Flag,
   LayoutGrid,
   MessageSquareWarning,
+  Repeat,
   RotateCcw,
   Volume2,
   VolumeX,
@@ -71,10 +72,17 @@ const safeImageUrl = computed(() => {
 
 watch(
   () => session.currentQuestion.value?.id,
-  () => {
+  (nextId) => {
     hintOpen.value = false;
     speech.stopReading();
+    if (nextId && speech.autoRead.value && session.currentQuestion.value) {
+      speech.speakQuestion(
+        session.currentQuestion.value.question,
+        session.displayOptions.value,
+      );
+    }
   },
+  { flush: 'post' },
 );
 
 function handleJump(idx: number) {
@@ -86,6 +94,11 @@ function handleReadAloud() {
   const q = session.currentQuestion.value;
   if (!q) return;
   speech.toggleReadAloud(q.question, session.displayOptions.value);
+}
+
+function handleToggleAutoRead() {
+  const q = session.currentQuestion.value;
+  speech.toggleAutoRead(q?.question, session.displayOptions.value);
 }
 
 usePlayShortcuts({
@@ -334,6 +347,34 @@ usePlayShortcuts({
                   class="size-4 text-primary"
                 />
                 <Volume2 v-else class="size-4 text-muted-foreground" />
+              </Button>
+              <Button
+                v-if="speech.speechAvailable"
+                type="button"
+                :variant="speech.autoRead.value ? 'secondary' : 'ghost'"
+                size="sm"
+                class="h-8 gap-1 px-2 text-xs"
+                :class="
+                  speech.autoRead.value
+                    ? 'text-primary'
+                    : 'text-muted-foreground'
+                "
+                :aria-label="
+                  speech.autoRead.value
+                    ? $t('quiz.autoReadOn')
+                    : $t('quiz.autoReadOff')
+                "
+                :aria-pressed="speech.autoRead.value"
+                :title="
+                  speech.autoRead.value
+                    ? $t('quiz.autoReadOn')
+                    : $t('quiz.autoReadOff')
+                "
+                data-testid="quiz-auto-read-btn"
+                @click="handleToggleAutoRead"
+              >
+                <Repeat class="size-3.5" />
+                <span>{{ $t('quiz.autoRead') }}</span>
               </Button>
               <Button
                 type="button"

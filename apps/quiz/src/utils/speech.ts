@@ -7,6 +7,9 @@ let activeUtterance: null | SpeechSynthesisUtterance = null;
 let activeEndHandler: (() => void) | null = null;
 let activeErrorHandler: ((event: SpeechSynthesisErrorEvent) => void) | null =
   null;
+let lastCancelledAt = 0;
+
+const CANCEL_SETTLE_MS = 70;
 
 function clearPendingTimer(): void {
   if (pendingSpeakTimer !== null) {
@@ -65,6 +68,7 @@ export function stopSpeech(): void {
   detachActiveUtterance();
   if (!isSpeechSupported()) return;
   try {
+    lastCancelledAt = Date.now();
     globalThis.window.speechSynthesis.cancel();
   } catch {
     // Ignore browser speech synthesis errors.
@@ -145,12 +149,16 @@ export function speakText(
     };
 
     // Chromium/Edge PWA can silently drop speak() called synchronously right after cancel().
-    if (synth.speaking || synth.pending) {
-      synth.cancel();
+    const recentlyCancelled = Date.now() - lastCancelledAt < CANCEL_SETTLE_MS;
+    if (synth.speaking || synth.pending || recentlyCancelled) {
+      if (synth.speaking || synth.pending) {
+        lastCancelledAt = Date.now();
+        synth.cancel();
+      }
       pendingSpeakTimer = setTimeout(() => {
         pendingSpeakTimer = null;
         runSpeak();
-      }, 60);
+      }, CANCEL_SETTLE_MS);
     } else {
       runSpeak();
     }

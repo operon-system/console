@@ -682,4 +682,142 @@ describe('@operon/quiz micro-app', () => {
     app.unmount();
     host.remove();
   });
+
+  it('auto-reads question 1 when toggled and auto-reads question 2 after clicking Next', async () => {
+    vi.useFakeTimers();
+    const speak = vi.fn();
+    const cancel = vi.fn();
+    class MockUtterance {
+      lang = '';
+      rate = 1;
+      text: string;
+      voice: unknown = null;
+      constructor(text: string) {
+        this.text = text;
+      }
+      addEventListener() {}
+      removeEventListener() {}
+    }
+    vi.stubGlobal('SpeechSynthesisUtterance', MockUtterance);
+    Object.defineProperty(window, 'speechSynthesis', {
+      configurable: true,
+      value: {
+        cancel,
+        getVoices: () => [{ lang: 'vi-VN', name: 'HoaiMy' }],
+        pending: false,
+        resume: vi.fn(),
+        speak,
+        speaking: false,
+      },
+    });
+    window.localStorage.removeItem('operon-quiz-auto-read');
+    window.localStorage.removeItem('operon-quiz-play:q-auto:solo:all');
+
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    const store = useQuizStore(pinia);
+    vi.spyOn(store, 'fetchBookmarkedIds').mockResolvedValue(new Set());
+    vi.spyOn(store, 'openQuiz').mockResolvedValue({
+      category: 'toan-lop-7',
+      createdAt: '2026-12-20',
+      description: '',
+      difficulty: 'easy',
+      id: 'q-auto',
+      questions: [
+        {
+          correctIndices: [0],
+          durationSeconds: 45,
+          explanation: '',
+          id: 'qq1',
+          mediaContent: '',
+          mediaType: 'none',
+          options: ['Một', 'Hai'],
+          orderNo: 0,
+          points: 1,
+          question: 'Câu hỏi một là gì?',
+          questionType: 'single',
+          quizId: 'q-auto',
+          wrongCount: 0,
+        },
+        {
+          correctIndices: [1],
+          durationSeconds: 45,
+          explanation: '',
+          id: 'qq2',
+          mediaContent: '',
+          mediaType: 'none',
+          options: ['Ba', 'Bốn'],
+          orderNo: 1,
+          points: 1,
+          question: 'Câu hỏi hai là gì?',
+          questionType: 'single',
+          quizId: 'q-auto',
+          wrongCount: 0,
+        },
+      ],
+      source: 'manual',
+      title: 'Auto Read Test',
+      updatedAt: '2026-12-20',
+    });
+
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { component: QuizIndexView, name: 'QuizIndex', path: '/' },
+        { component: QuizPlayView, name: 'QuizPlay', path: '/play/:id' },
+      ],
+    });
+    await router.push('/play/q-auto?shuffle=0&shuffleOptions=0');
+    await router.isReady();
+
+    const wrapper = mount(QuizPlayView, {
+      global: { plugins: [pinia, router] },
+    });
+    await vi.advanceTimersByTimeAsync(20);
+    await nextTick();
+
+    const autoBtn = wrapper.find('[data-testid="quiz-auto-read-btn"]');
+    expect(autoBtn.exists()).toBe(true);
+    await autoBtn.trigger('click');
+    await vi.advanceTimersByTimeAsync(80);
+    expect(speak).toHaveBeenCalledTimes(1);
+    expect(
+      (speak.mock.calls[0]?.[0] as MockUtterance | undefined)?.text,
+    ).toContain('Câu hỏi một là gì?');
+
+    // Select an option, check answer, then click Next.
+    const optionButtons = wrapper.findAll('[role="radio"], [role="checkbox"]');
+    const firstOption = optionButtons[0];
+    if (!firstOption) throw new Error('missing quiz option button');
+    await firstOption.trigger('click');
+    const footerButtons = wrapper.findAll(
+      'footer button, [class*="CardFooter"] button, button',
+    );
+    const checkBtn = footerButtons.find((b) =>
+      /Check answer|Kiểm tra đáp án/i.test(b.text()),
+    );
+    if (!checkBtn) throw new Error('missing check button');
+    await checkBtn.trigger('click');
+    await nextTick();
+
+    const nextBtn = wrapper
+      .findAll('button')
+      .find((b) =>
+        /^(Next|Next question|Câu tiếp theo)$/i.test(b.text().trim()),
+      );
+    if (!nextBtn) throw new Error('missing next button');
+    await nextBtn.trigger('click');
+    await nextTick();
+    await vi.advanceTimersByTimeAsync(90);
+
+    expect(speak).toHaveBeenCalledTimes(2);
+    expect(
+      (speak.mock.calls[1]?.[0] as MockUtterance | undefined)?.text,
+    ).toContain('Câu hỏi hai là gì?');
+
+    wrapper.unmount();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
 });
