@@ -218,7 +218,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pb-2">
+  <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden">
     <div v-if="loading" class="flex flex-col gap-3">
       <Skeleton class="h-8 w-56" />
       <Skeleton v-for="i in 2" :key="i" class="h-36 w-full rounded-xl" />
@@ -245,162 +245,69 @@ onMounted(async () => {
     </div>
 
     <template v-else>
-      <ToggleGroup
-        type="single"
-        variant="outline"
-        size="sm"
-        class="w-fit flex-nowrap overflow-x-auto pb-0.5"
-        :model-value="mode"
-        @update:model-value="
-          (val) => {
-            if (val === 'path' || val === 'terms' || val === 'compare') {
-              mode = val;
+      <div class="w-full shrink-0 overflow-x-auto">
+        <ToggleGroup
+          type="single"
+          variant="outline"
+          size="sm"
+          class="w-fit flex-nowrap"
+          data-testid="learn-mode-tabs"
+          :model-value="mode"
+          @update:model-value="
+            (val) => {
+              if (val === 'path' || val === 'terms' || val === 'compare') {
+                mode = val;
+              }
             }
-          }
-        "
-      >
-        <ToggleGroupItem
-          v-for="m in ['path', 'terms', 'compare'] as const"
-          :key="m"
-          :value="m"
-          class="h-8 shrink-0 px-3 text-xs whitespace-nowrap"
-          :data-testid="`learn-mode-${m}`"
+          "
         >
-          {{
-            m === 'path'
-              ? $t('quiz.learnPath')
-              : m === 'terms'
-                ? $t('quiz.learnTerms')
-                : $t('quiz.learnCompare')
-          }}
-        </ToggleGroupItem>
-      </ToggleGroup>
-
-      <div
-        v-if="mode === 'path'"
-        class="flex flex-col gap-3"
-        data-testid="learn-path"
-      >
-        <p v-if="lessons.length > 0" class="text-xs text-muted-foreground">
-          {{ $t('quiz.learnPathDesc') }}
-        </p>
-        <Card
-          v-for="entry in lessons"
-          :key="`${entry.pack.quizId}-${entry.lesson.id}`"
-          class="gap-3 py-4"
-        >
-          <CardHeader class="gap-1 px-4">
-            <CardDescription class="text-xs">
-              {{ entry.pack.title }}
-            </CardDescription>
-            <CardTitle class="text-base sm:text-lg">
-              {{ entry.lesson.title }}
-            </CardTitle>
-          </CardHeader>
-          <CardContent class="flex flex-col gap-2.5 px-4">
-            <p class="text-sm leading-relaxed whitespace-pre-line">
-              <InlineCodeText :text="entry.lesson.summary" />
-            </p>
-            <Alert
-              v-if="entry.lesson.analogy"
-              class="border-dashed border-primary/40 bg-primary/5 py-2.5"
-            >
-              <AlertDescription class="text-sm leading-relaxed text-foreground">
-                <span class="font-semibold">
-                  {{ $t('quiz.learnAnalogyLabel') }}:
-                </span>
-                <InlineCodeText :text="entry.lesson.analogy" />
-              </AlertDescription>
-            </Alert>
-            <CodeBlock v-if="entry.lesson.code" size="sm">
-              <CodeBlockContent wrap class="text-xs">
-                {{ entry.lesson.code }}
-              </CodeBlockContent>
-            </CodeBlock>
-            <div
-              v-if="entry.lesson.terms && entry.lesson.terms.length > 0"
-              class="flex flex-wrap gap-1.5"
-            >
-              <Badge
-                v-for="t in entry.lesson.terms"
-                :key="t"
-                variant="secondary"
-                class="text-xs font-normal"
-              >
-                {{ t }}
-              </Badge>
-            </div>
-          </CardContent>
-          <CardFooter class="flex items-center justify-between gap-2 px-4">
-            <span class="text-xs text-muted-foreground">
-              {{ $t('quiz.learnLessonQuestions', { n: entry.count }) }}
-            </span>
-            <Button
-              v-if="entry.count > 0"
-              size="sm"
-              class="h-8"
-              :data-testid="`learn-start-${entry.lesson.id}`"
-              @click="startTopic(entry.pack.quizId, entry.lesson.topic)"
-            >
-              {{ $t('quiz.learnStartTopic') }}
-            </Button>
-          </CardFooter>
-        </Card>
+          <ToggleGroupItem
+            v-for="m in ['path', 'terms', 'compare'] as const"
+            :key="m"
+            :value="m"
+            class="h-8 shrink-0 px-3 text-xs whitespace-nowrap"
+            :data-testid="`learn-mode-${m}`"
+          >
+            {{
+              m === 'path'
+                ? $t('quiz.learnPath')
+                : m === 'terms'
+                  ? $t('quiz.learnTerms')
+                  : $t('quiz.learnCompare')
+            }}
+          </ToggleGroupItem>
+        </ToggleGroup>
       </div>
 
-      <div
-        v-if="mode === 'terms'"
-        class="flex flex-col gap-3"
-        data-testid="learn-terms"
-      >
-        <template v-if="orderedTerms.length > 0">
-          <div
-            class="flex items-center justify-between text-xs text-muted-foreground"
+      <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pb-2">
+        <div
+          v-if="mode === 'path'"
+          class="flex flex-col gap-3"
+          data-testid="learn-path"
+        >
+          <p v-if="lessons.length > 0" class="text-xs text-muted-foreground">
+            {{ $t('quiz.learnPathDesc') }}
+          </p>
+          <Card
+            v-for="entry in lessons"
+            :key="`${entry.pack.quizId}-${entry.lesson.id}`"
+            class="gap-3 py-4"
           >
-            <span>{{
-              $t('quiz.learnCards', {
-                done: knownCount,
-                total: orderedTerms.length,
-              })
-            }}</span>
-            <Button
-              size="sm"
-              variant="ghost"
-              class="h-7 px-2 text-xs"
-              data-testid="learn-shuffle"
-              @click="shuffleTerms"
-            >
-              {{ $t('quiz.learnShuffle') }}
-            </Button>
-          </div>
-          <button
-            v-if="currentTerm && currentTermEntry"
-            type="button"
-            class="flex min-h-56 w-full flex-col items-center justify-center gap-2 rounded-xl border border-border bg-card p-5 text-center transition-colors active:scale-[0.99]"
-            data-testid="learn-term-card"
-            @click="termFlipped = !termFlipped"
-          >
-            <template v-if="!termFlipped">
-              <div
-                class="text-xs font-medium tracking-wide text-muted-foreground uppercase"
-              >
-                {{ $t('quiz.learnTerms') }}
-              </div>
-              <div class="text-xl font-bold break-words sm:text-2xl">
-                {{ currentTerm.term }}
-              </div>
-              <div class="mt-2 text-xs text-muted-foreground">
-                {{ $t('quiz.learnFlip') }}
-              </div>
-            </template>
-            <template v-else>
-              <div class="text-base font-semibold">{{ currentTerm.term }}</div>
-              <p class="text-sm leading-relaxed">
-                <InlineCodeText :text="currentTerm.definition" />
+            <CardHeader class="gap-1 px-4">
+              <CardDescription class="text-xs">
+                {{ entry.pack.title }}
+              </CardDescription>
+              <CardTitle class="text-base sm:text-lg">
+                {{ entry.lesson.title }}
+              </CardTitle>
+            </CardHeader>
+            <CardContent class="flex flex-col gap-2.5 px-4">
+              <p class="text-sm leading-relaxed whitespace-pre-line">
+                <InlineCodeText :text="entry.lesson.summary" />
               </p>
               <Alert
-                v-if="currentTerm.analogy"
-                class="border-dashed border-primary/40 bg-primary/5 py-2 text-left"
+                v-if="entry.lesson.analogy"
+                class="border-dashed border-primary/40 bg-primary/5 py-2.5"
               >
                 <AlertDescription
                   class="text-sm leading-relaxed text-foreground"
@@ -408,134 +315,238 @@ onMounted(async () => {
                   <span class="font-semibold">
                     {{ $t('quiz.learnAnalogyLabel') }}:
                   </span>
-                  <span>{{ currentTerm.analogy }}</span>
+                  <InlineCodeText :text="entry.lesson.analogy" />
                 </AlertDescription>
               </Alert>
+              <CodeBlock v-if="entry.lesson.code" size="sm">
+                <CodeBlockContent wrap class="text-xs">
+                  {{ entry.lesson.code }}
+                </CodeBlockContent>
+              </CodeBlock>
               <div
-                v-if="currentTerm.confuseWith"
-                class="text-left text-xs text-muted-foreground"
+                v-if="entry.lesson.terms && entry.lesson.terms.length > 0"
+                class="flex flex-wrap gap-1.5"
               >
-                <span class="font-semibold"
-                  >{{ $t('quiz.learnConfuseLabel') }}:
-                </span>
-                <span>{{ currentTerm.confuseWith }}</span>
+                <Badge
+                  v-for="t in entry.lesson.terms"
+                  :key="t"
+                  variant="secondary"
+                  class="text-xs font-normal"
+                >
+                  {{ t }}
+                </Badge>
               </div>
-              <code
-                v-if="currentTerm.example"
-                class="max-w-full overflow-x-auto rounded bg-muted px-2 py-1 text-left font-mono text-xs whitespace-pre"
-                >{{ currentTerm.example }}</code
+            </CardContent>
+            <CardFooter class="flex items-center justify-between gap-2 px-4">
+              <span class="text-xs text-muted-foreground">
+                {{ $t('quiz.learnLessonQuestions', { n: entry.count }) }}
+              </span>
+              <Button
+                v-if="entry.count > 0"
+                size="sm"
+                class="h-8"
+                :data-testid="`learn-start-${entry.lesson.id}`"
+                @click="startTopic(entry.pack.quizId, entry.lesson.topic)"
               >
-              <div class="mt-1 text-xs text-muted-foreground">
-                {{ $t('quiz.learnFlip') }}
-              </div>
-            </template>
-          </button>
-          <div class="flex items-center justify-between gap-2">
-            <Button
-              size="sm"
-              variant="outline"
-              class="h-9"
-              data-testid="learn-prev"
-              @click="prevTerm"
-            >
-              {{ $t('quiz.learnPrevTerm') }}
-            </Button>
-            <Button
-              size="sm"
-              class="h-9"
-              data-testid="learn-known"
-              @click="markKnown"
-            >
-              {{ $t('quiz.learnKnown') }}
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              class="h-9"
-              data-testid="learn-next"
-              @click="nextTerm"
-            >
-              {{ $t('quiz.learnNextTerm') }}
-            </Button>
-          </div>
-          <div
-            v-if="termIndex > 0 || orderedTerms.length > 1"
-            class="flex flex-wrap justify-center gap-1.5"
-          >
-            <button
-              v-for="(entry, idx) in orderedTerms"
-              :key="entry.key"
-              type="button"
-              class="size-2.5 rounded-full transition-colors"
-              :class="[
-                idx === termIndex ? 'bg-primary' : 'bg-muted-foreground/30',
-                knownSet.has(entry.key) && idx !== termIndex
-                  ? 'bg-emerald-500'
-                  : '',
-              ]"
-              :aria-label="entry.term.term"
-              @click="gotoTerm(idx)"
-            ></button>
-          </div>
-        </template>
-      </div>
+                {{ $t('quiz.learnStartTopic') }}
+              </Button>
+            </CardFooter>
+          </Card>
+        </div>
 
-      <div
-        v-if="mode === 'compare'"
-        class="flex flex-col gap-3"
-        data-testid="learn-compare"
-      >
-        <Card
-          v-for="(cmp, ci) in comparisons"
-          :key="cmp.id ?? `${ci}`"
-          class="gap-3 py-4"
+        <div
+          v-if="mode === 'terms'"
+          class="flex flex-col gap-3"
+          data-testid="learn-terms"
         >
-          <CardHeader class="px-4">
-            <CardTitle class="text-base">{{ cmp.title }}</CardTitle>
-          </CardHeader>
-          <CardContent class="flex flex-col gap-3 px-4">
-            <Alert
-              v-if="cmp.analogy"
-              class="border-dashed border-primary/40 bg-primary/5 py-2"
+          <template v-if="orderedTerms.length > 0">
+            <div
+              class="flex items-center justify-between text-xs text-muted-foreground"
             >
-              <AlertDescription class="text-sm leading-relaxed text-foreground">
-                {{ cmp.analogy }}
-              </AlertDescription>
-            </Alert>
-            <div class="overflow-x-auto">
-              <table class="w-full border-collapse text-left text-sm">
-                <thead>
-                  <tr class="border-b border-border">
-                    <th
-                      class="py-1.5 pr-2 text-xs font-medium text-muted-foreground"
-                    >
-                      —
-                    </th>
-                    <th class="py-1.5 pr-2 font-semibold">
-                      {{ cmp.columns[0] }}
-                    </th>
-                    <th class="py-1.5 font-semibold">{{ cmp.columns[1] }}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr
-                    v-for="(row, ri) in cmp.rows"
-                    :key="ri"
-                    class="border-b border-border/50 align-top last:border-0"
-                  >
-                    <td
-                      class="py-2 pr-2 text-xs font-medium text-muted-foreground"
-                    >
-                      {{ row.aspect }}
-                    </td>
-                    <td class="py-2 pr-2 leading-snug">{{ row.a }}</td>
-                    <td class="py-2 leading-snug">{{ row.b }}</td>
-                  </tr>
-                </tbody>
-              </table>
+              <span>{{
+                $t('quiz.learnCards', {
+                  done: knownCount,
+                  total: orderedTerms.length,
+                })
+              }}</span>
+              <Button
+                size="sm"
+                variant="ghost"
+                class="h-7 px-2 text-xs"
+                data-testid="learn-shuffle"
+                @click="shuffleTerms"
+              >
+                {{ $t('quiz.learnShuffle') }}
+              </Button>
             </div>
-          </CardContent>
-        </Card>
+            <button
+              v-if="currentTerm && currentTermEntry"
+              type="button"
+              class="flex min-h-56 w-full flex-col items-center justify-center gap-2 rounded-xl border border-border bg-card p-5 text-center transition-colors active:scale-[0.99]"
+              data-testid="learn-term-card"
+              @click="termFlipped = !termFlipped"
+            >
+              <template v-if="!termFlipped">
+                <div
+                  class="text-xs font-medium tracking-wide text-muted-foreground uppercase"
+                >
+                  {{ $t('quiz.learnTerms') }}
+                </div>
+                <div class="text-xl font-bold break-words sm:text-2xl">
+                  {{ currentTerm.term }}
+                </div>
+                <div class="mt-2 text-xs text-muted-foreground">
+                  {{ $t('quiz.learnFlip') }}
+                </div>
+              </template>
+              <template v-else>
+                <div class="text-base font-semibold">
+                  {{ currentTerm.term }}
+                </div>
+                <p class="text-sm leading-relaxed">
+                  <InlineCodeText :text="currentTerm.definition" />
+                </p>
+                <Alert
+                  v-if="currentTerm.analogy"
+                  class="border-dashed border-primary/40 bg-primary/5 py-2 text-left"
+                >
+                  <AlertDescription
+                    class="text-sm leading-relaxed text-foreground"
+                  >
+                    <span class="font-semibold">
+                      {{ $t('quiz.learnAnalogyLabel') }}:
+                    </span>
+                    <span>{{ currentTerm.analogy }}</span>
+                  </AlertDescription>
+                </Alert>
+                <div
+                  v-if="currentTerm.confuseWith"
+                  class="text-left text-xs text-muted-foreground"
+                >
+                  <span class="font-semibold"
+                    >{{ $t('quiz.learnConfuseLabel') }}:
+                  </span>
+                  <span>{{ currentTerm.confuseWith }}</span>
+                </div>
+                <code
+                  v-if="currentTerm.example"
+                  class="max-w-full overflow-x-auto rounded bg-muted px-2 py-1 text-left font-mono text-xs whitespace-pre"
+                  >{{ currentTerm.example }}</code
+                >
+                <div class="mt-1 text-xs text-muted-foreground">
+                  {{ $t('quiz.learnFlip') }}
+                </div>
+              </template>
+            </button>
+            <div class="flex items-center justify-between gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                class="h-9"
+                data-testid="learn-prev"
+                @click="prevTerm"
+              >
+                {{ $t('quiz.learnPrevTerm') }}
+              </Button>
+              <Button
+                size="sm"
+                class="h-9"
+                data-testid="learn-known"
+                @click="markKnown"
+              >
+                {{ $t('quiz.learnKnown') }}
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                class="h-9"
+                data-testid="learn-next"
+                @click="nextTerm"
+              >
+                {{ $t('quiz.learnNextTerm') }}
+              </Button>
+            </div>
+            <div
+              v-if="termIndex > 0 || orderedTerms.length > 1"
+              class="flex flex-wrap justify-center gap-1.5"
+            >
+              <button
+                v-for="(entry, idx) in orderedTerms"
+                :key="entry.key"
+                type="button"
+                class="size-2.5 rounded-full transition-colors"
+                :class="[
+                  idx === termIndex ? 'bg-primary' : 'bg-muted-foreground/30',
+                  knownSet.has(entry.key) && idx !== termIndex
+                    ? 'bg-emerald-500'
+                    : '',
+                ]"
+                :aria-label="entry.term.term"
+                @click="gotoTerm(idx)"
+              ></button>
+            </div>
+          </template>
+        </div>
+
+        <div
+          v-if="mode === 'compare'"
+          class="flex flex-col gap-3"
+          data-testid="learn-compare"
+        >
+          <Card
+            v-for="(cmp, ci) in comparisons"
+            :key="cmp.id ?? `${ci}`"
+            class="gap-3 py-4"
+          >
+            <CardHeader class="px-4">
+              <CardTitle class="text-base">{{ cmp.title }}</CardTitle>
+            </CardHeader>
+            <CardContent class="flex flex-col gap-3 px-4">
+              <Alert
+                v-if="cmp.analogy"
+                class="border-dashed border-primary/40 bg-primary/5 py-2"
+              >
+                <AlertDescription
+                  class="text-sm leading-relaxed text-foreground"
+                >
+                  {{ cmp.analogy }}
+                </AlertDescription>
+              </Alert>
+              <div class="overflow-x-auto">
+                <table class="w-full border-collapse text-left text-sm">
+                  <thead>
+                    <tr class="border-b border-border">
+                      <th
+                        class="py-1.5 pr-2 text-xs font-medium text-muted-foreground"
+                      >
+                        —
+                      </th>
+                      <th class="py-1.5 pr-2 font-semibold">
+                        {{ cmp.columns[0] }}
+                      </th>
+                      <th class="py-1.5 font-semibold">{{ cmp.columns[1] }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr
+                      v-for="(row, ri) in cmp.rows"
+                      :key="ri"
+                      class="border-b border-border/50 align-top last:border-0"
+                    >
+                      <td
+                        class="py-2 pr-2 text-xs font-medium text-muted-foreground"
+                      >
+                        {{ row.aspect }}
+                      </td>
+                      <td class="py-2 pr-2 leading-snug">{{ row.a }}</td>
+                      <td class="py-2 leading-snug">{{ row.b }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </template>
   </div>

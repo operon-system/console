@@ -8,6 +8,7 @@ import { isAnswerCorrect } from '@operon/quiz-core';
 import { createPinia, setActivePinia } from 'pinia';
 import { describe, expect, it, vi } from 'vitest';
 
+import LearnPanel from '../components/learn/LearnPanel.vue';
 import {
   difficultyLabel,
   matchesDiacriticFreeTokens,
@@ -484,5 +485,92 @@ describe('@operon/quiz micro-app', () => {
 
     app.unmount();
     host.remove();
+  });
+
+  it('keeps LearnPanel mode tabs non-shrinking above the scrollable content', async () => {
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    const store = useQuizStore(pinia);
+    vi.spyOn(store, 'fetchQuizzes').mockResolvedValue();
+    vi.spyOn(store, 'loadInstalledPacks').mockResolvedValue([
+      {
+        comparisons: [
+          {
+            columns: ['A', 'B'],
+            id: 'cmp-1',
+            rows: [{ a: 'one', aspect: 'Mode', b: 'two' }],
+            title: 'Compare A vs B',
+          },
+        ],
+        hubId: 'hub-1',
+        installedAt: '2026-12-21',
+        lessons: [
+          {
+            id: 'les-1',
+            summary: 'Lesson summary',
+            title: 'Lesson 1',
+            topic: 'intro',
+          },
+        ],
+        quizId: 'q-learn',
+        terms: [{ definition: 'Def', term: 'Term 1' }],
+        version: 1,
+      },
+    ] as never);
+    vi.spyOn(store, 'openQuiz').mockResolvedValue({
+      attemptCount: 0,
+      category: 'rust',
+      createdAt: '2026-12-21',
+      description: '',
+      difficulty: 'easy',
+      id: 'q-learn',
+      lastScorePct: null,
+      mistakesCount: 0,
+      questionCount: 1,
+      questions: [
+        {
+          choices: ['Yes', 'No'],
+          correctAnswer: 'Yes',
+          explanation: '',
+          id: 'qq-1',
+          prompt: 'Q1?',
+          topic: 'intro',
+          type: 'single_choice',
+        },
+      ],
+      source: 'json',
+      title: 'Learn Pack',
+      updatedAt: '2026-12-21',
+      workspaceId: 'ws_default',
+    } as never);
+
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ component: QuizIndexView, name: 'QuizIndex', path: '/' }],
+    });
+    await router.push('/');
+    await router.isReady();
+
+    const wrapper = mount(LearnPanel, {
+      global: { plugins: [pinia, router] },
+    });
+    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await nextTick();
+
+    const tabsEl = wrapper.get('[data-testid="learn-mode-tabs"]');
+    expect(tabsEl.element.parentElement?.className).toContain('shrink-0');
+    expect(tabsEl.classes()).not.toContain('overflow-x-auto');
+    expect(wrapper.find('[data-testid="learn-path"]').exists()).toBe(true);
+
+    await wrapper.get('[data-testid="learn-mode-terms"]').trigger('click');
+    await nextTick();
+    expect(wrapper.find('[data-testid="learn-terms"]').exists()).toBe(true);
+
+    await wrapper.get('[data-testid="learn-mode-compare"]').trigger('click');
+    await nextTick();
+    expect(wrapper.find('[data-testid="learn-compare"]').exists()).toBe(true);
+
+    wrapper.unmount();
   });
 });
