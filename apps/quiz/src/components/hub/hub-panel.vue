@@ -22,6 +22,8 @@ import {
   OperonVxeToolbar,
   useOperonVxeTable,
 } from '@operon/common-ui';
+import { preferences } from '@operon/preferences';
+import { normalizeSearchText } from '@operon/quiz-core';
 
 import {
   Alert,
@@ -54,6 +56,7 @@ import {
   fetchHubCatalog,
   fetchHubPack,
   isHubConfigured,
+  readCachedHubCatalog,
 } from '../../hub-client';
 import { $t } from '../../locales';
 import { useQuizStore } from '../../stores/quiz';
@@ -75,7 +78,7 @@ import {
   createHubSortExtractors,
   createHubToggleColumns,
   DEFAULT_HUB_COLUMN_VISIBILITY,
-  matchesHubKeyword,
+  matchesHubQueryTokens,
   resolveHubPackState,
 } from './columns';
 import HubTableMetrics from './hub-table-metrics.vue';
@@ -226,8 +229,10 @@ const toggleColumns = computed(() => createHubToggleColumns());
 
 const fetchPage = createClientVxeFetcher<HubPackSummary>({
   facetExtractors: createHubFacetExtractors(() => installed.value),
+  getCacheVersion: () => preferences.app.locale,
   getSource: () => packs.value,
-  matchesKeyword: matchesHubKeyword,
+  matchesTokens: matchesHubQueryTokens,
+  normalizeKeyword: normalizeSearchText,
   sortExtractors: createHubSortExtractors(() => installed.value),
 });
 
@@ -443,11 +448,27 @@ function handleCellDblclick(
   }
 }
 
-async function load() {
+function maybeOpenSharedPreview(catalog: readonly HubPackSummary[]) {
+  let sharedKey = '';
+  if (typeof route.params.slug === 'string') {
+    sharedKey = route.params.slug.trim();
+  } else if (typeof route.query.pack === 'string') {
+    sharedKey = route.query.pack.trim();
+  }
+  if (sharedKey && !previewOpen.value) {
+    const target = catalog.find(
+      (p) => p.slug === sharedKey || p.id === sharedKey,
+    );
+    if (target) void openPreview(target);
+  }
+}
+
+async function load(options?: { force?: boolean }) {
   if (!configured) {
     initialLoading.value = false;
     return;
   }
+  const force = options?.force === true;
   abortLoadRequest();
   const seq = loadSeq;
   const controller = new AbortController();
@@ -455,34 +476,42 @@ async function load() {
 
   loading.value = true;
   error.value = null;
+  let hasVisibleCache = packs.value.length > 0;
   try {
-    const [catalog, installedRows] = await Promise.all([
-      fetchHubCatalog(controller.signal),
+    const [cached, installedRows] = await Promise.all([
+      force ? Promise.resolve(null) : readCachedHubCatalog(),
       store.loadInstalledPacks(),
     ]);
     if (seq !== loadSeq) return;
-    packs.value = catalog;
     installed.value = Object.fromEntries(
       installedRows.map((row) => [row.id, row]),
     );
     lastSyncedInstalled = installed.value;
+
+    if (cached && cached.items.length > 0) {
+      packs.value = cached.items;
+      hasVisibleCache = true;
+      await silentRefresh();
+      if (seq !== loadSeq) return;
+      initialLoading.value = false;
+      maybeOpenSharedPreview(cached.items);
+      if (!cached.isStale) return;
+    }
+
+    const catalog = await fetchHubCatalog(controller.signal, { force });
+    if (seq !== loadSeq) return;
+    packs.value = catalog;
     await silentRefresh();
     if (seq !== loadSeq) return;
-    let sharedKey = '';
-    if (typeof route.params.slug === 'string') {
-      sharedKey = route.params.slug.trim();
-    } else if (typeof route.query.pack === 'string') {
-      sharedKey = route.query.pack.trim();
-    }
-    if (sharedKey && !previewOpen.value) {
-      const target = catalog.find(
-        (p) => p.slug === sharedKey || p.id === sharedKey,
-      );
-      if (target) void openPreview(target);
-    }
+    maybeOpenSharedPreview(catalog);
   } catch (error_) {
     if (seq !== loadSeq || isAbortError(error_)) return;
-    error.value = error_ instanceof Error ? error_.message : String(error_);
+    const msg = error_ instanceof Error ? error_.message : String(error_);
+    if (hasVisibleCache) {
+      emit('notify', 'error', $t('quiz.hubErrorTitle'), { description: msg });
+    } else {
+      error.value = msg;
+    }
   } finally {
     if (seq === loadSeq) {
       loadAbortController = null;
@@ -490,6 +519,10 @@ async function load() {
       initialLoading.value = false;
     }
   }
+}
+
+function handleRefresh() {
+  void load({ force: true });
 }
 
 watch(installed, (nextInstalled) => {
@@ -557,7 +590,7 @@ onBeforeUnmount(() => {
           :loading="loading && !initialLoading"
           :maximized="maximized"
           :on-clear-selection="clearSelection"
-          :on-refresh="load"
+          :on-refresh="handleRefresh"
           :on-toggle-context-menu="toggleContextMenu"
           :on-toggle-infinite-scroll="toggleInfiniteScroll"
           :on-toggle-maximize="toggleMaximize"
@@ -815,7 +848,7 @@ onBeforeUnmount(() => {
               :aria-label="$t('quiz.refresh')"
               :title="$t('quiz.refresh')"
               :disabled="loading"
-              @click="load"
+              @click="handleRefresh"
             >
               <RefreshCw :class="loading && 'animate-spin'" />
             </Button>

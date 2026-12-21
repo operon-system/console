@@ -7,11 +7,14 @@ import {
   utf8ByteLength,
 } from '@operon/quiz-core';
 
+import { quizDb } from './db';
+
 interface SupabaseCatalogRow {
   category: string;
   comparisons?: unknown;
   description: string;
   difficulty: string;
+  has_learning?: boolean;
   id: string;
   language: string;
   lessons?: unknown;
@@ -29,12 +32,24 @@ interface SupabasePackRow extends SupabaseCatalogRow {
   questions: unknown;
 }
 
+interface CachedHubCatalog {
+  fetchedAt: number;
+  items: HubPackSummary[];
+  url: string;
+}
+
+export const HUB_CATALOG_CACHE_KEY = 'hub-catalog-cache:v1';
+export const HUB_CATALOG_TTL_MS = 5 * 60 * 1000;
+
 const CATALOG_COLUMNS =
   'id,slug,title,description,category,difficulty,language,logo,tags,version,question_count,updated_at';
-const CATALOG_WITH_LEARNING_COLUMNS = `${CATALOG_COLUMNS},lessons,terms,comparisons`;
+const CATALOG_WITH_LEARNING_COLUMNS = `${CATALOG_COLUMNS},has_learning`;
 const MAX_CATALOG_BYTES = 2_000_000;
 const MAX_PACK_RESPONSE_BYTES = MAX_PACK_BYTES * 2;
 const LOCALHOST_HOSTS = new Set(['127.0.0.1', '::1', '[::1]', 'localhost']);
+
+let inflightCatalog: null | Promise<HubPackSummary[]> = null;
+let inflightCatalogUrl = '';
 
 function isAllowedHubUrl(rawUrl: string): boolean {
   try {
@@ -90,11 +105,7 @@ async function hubGet(
 }
 
 function hasLearningContent(row: SupabaseCatalogRow): boolean {
-  return (
-    (Array.isArray(row.lessons) && row.lessons.length > 0) ||
-    (Array.isArray(row.terms) && row.terms.length > 0) ||
-    (Array.isArray(row.comparisons) && row.comparisons.length > 0)
-  );
+  return Boolean(row.has_learning);
 }
 
 function toSummary(row: SupabaseCatalogRow): HubPackSummary {
@@ -115,14 +126,99 @@ function toSummary(row: SupabaseCatalogRow): HubPackSummary {
   };
 }
 
+export async function readCachedHubCatalog(): Promise<null | {
+  isStale: boolean;
+  items: HubPackSummary[];
+}> {
+  const config = hubConfig();
+  if (!config) return null;
+  try {
+    const row = await quizDb.meta.get(HUB_CATALOG_CACHE_KEY);
+    if (!row?.value) return null;
+    const parsed = JSON.parse(row.value) as Partial<CachedHubCatalog>;
+    if (
+      parsed?.url !== config.url ||
+      !Array.isArray(parsed.items) ||
+      typeof parsed.fetchedAt !== 'number'
+    ) {
+      return null;
+    }
+    const age = Date.now() - parsed.fetchedAt;
+    return {
+      isStale: age < 0 || age > HUB_CATALOG_TTL_MS,
+      items: parsed.items,
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function writeCachedHubCatalog(
+  url: string,
+  items: HubPackSummary[],
+): Promise<void> {
+  try {
+    const payload: CachedHubCatalog = {
+      fetchedAt: Date.now(),
+      items,
+      url,
+    };
+    await quizDb.meta.put({
+      key: HUB_CATALOG_CACHE_KEY,
+      value: JSON.stringify(payload),
+    });
+  } catch {
+    // Cache writes are best-effort so quota/private-mode errors never block catalog display.
+  }
+}
+
+export async function clearHubCatalogCache(): Promise<void> {
+  inflightCatalog = null;
+  inflightCatalogUrl = '';
+  try {
+    await quizDb.meta.delete(HUB_CATALOG_CACHE_KEY);
+  } catch {
+    // Best-effort cleanup.
+  }
+}
+
 export async function fetchHubCatalog(
   signal?: AbortSignal,
+  options?: { force?: boolean },
 ): Promise<HubPackSummary[]> {
-  const rows = (await hubGet(
-    `quiz_packs?published=eq.true&select=${CATALOG_WITH_LEARNING_COLUMNS}&order=updated_at.desc`,
-    { maxBytes: MAX_CATALOG_BYTES, signal },
-  )) as SupabaseCatalogRow[];
-  return (Array.isArray(rows) ? rows : []).map((row) => toSummary(row));
+  const config = hubConfig();
+  if (!config) throw new Error('Quiz Hub is not configured.');
+
+  const shareInflight = !options?.force && !signal;
+  if (shareInflight && inflightCatalog && inflightCatalogUrl === config.url) {
+    return inflightCatalog;
+  }
+
+  const request = (async () => {
+    const rows = (await hubGet(
+      `quiz_packs?published=eq.true&select=${CATALOG_WITH_LEARNING_COLUMNS}&order=updated_at.desc`,
+      { maxBytes: MAX_CATALOG_BYTES, signal },
+    )) as SupabaseCatalogRow[];
+    const items = (Array.isArray(rows) ? rows : []).map((row) =>
+      toSummary(row),
+    );
+    await writeCachedHubCatalog(config.url, items);
+    return items;
+  })();
+
+  if (shareInflight) {
+    inflightCatalog = request;
+    inflightCatalogUrl = config.url;
+    try {
+      return await request;
+    } finally {
+      if (inflightCatalog === request) {
+        inflightCatalog = null;
+        inflightCatalogUrl = '';
+      }
+    }
+  }
+  return request;
 }
 
 async function hubPackRows(

@@ -83,6 +83,13 @@ const ROW_HAYSTACK_CACHE = new WeakMap<
   { haystack: string; locale: string }
 >();
 
+/** Normalizes and splits a search query into unique non-empty tokens once per query. */
+export function tokenizeSearchQuery(rawKeyword: string): string[] {
+  const normalized = normalizeSearchText(rawKeyword);
+  if (!normalized) return [];
+  return [...new Set(normalized.split(/\s+/).filter(Boolean))];
+}
+
 /**
  * Matches all whitespace-separated diacritic-free tokens against either a
  * pre-normalized haystack string or raw string parts.
@@ -91,7 +98,7 @@ export function matchesTokens(
   haystackOrParts: readonly string[] | string,
   rawKeyword: string,
 ): boolean {
-  const tokens = normalizeSearchText(rawKeyword).split(/\s+/).filter(Boolean);
+  const tokens = tokenizeSearchQuery(rawKeyword);
   if (tokens.length === 0) return true;
   const haystack =
     typeof haystackOrParts === 'string'
@@ -100,13 +107,12 @@ export function matchesTokens(
   return tokens.every((token) => haystack.includes(token));
 }
 
-/** Matches tokens against a per-row, locale-keyed cached normalized haystack. */
-export function matchesCachedRowTokens<TRow extends object>(
+/** Matches pre-tokenized query terms against a per-row, locale-keyed cached haystack. */
+export function matchesCachedRowQueryTokens<TRow extends object>(
   row: TRow,
   buildParts: (row: TRow) => readonly string[],
-  rawKeyword: string,
+  tokens: readonly string[],
 ): boolean {
-  const tokens = normalizeSearchText(rawKeyword).split(/\s+/).filter(Boolean);
   if (tokens.length === 0) return true;
   const locale = preferences.app.locale;
   let cached = ROW_HAYSTACK_CACHE.get(row);
@@ -118,6 +124,19 @@ export function matchesCachedRowTokens<TRow extends object>(
     ROW_HAYSTACK_CACHE.set(row, cached);
   }
   return tokens.every((token) => cached.haystack.includes(token));
+}
+
+/** Matches tokens against a per-row, locale-keyed cached normalized haystack. */
+export function matchesCachedRowTokens<TRow extends object>(
+  row: TRow,
+  buildParts: (row: TRow) => readonly string[],
+  rawKeyword: string,
+): boolean {
+  return matchesCachedRowQueryTokens(
+    row,
+    buildParts,
+    tokenizeSearchQuery(rawKeyword),
+  );
 }
 
 export function extractToggleColumns(

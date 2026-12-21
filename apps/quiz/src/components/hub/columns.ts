@@ -34,6 +34,7 @@ import {
   createTagFilterField,
   difficultySortRank,
   extractToggleColumns,
+  matchesCachedRowQueryTokens,
   matchesCachedRowTokens,
   NO_TAG_SENTINEL,
   normalizeTagValues,
@@ -93,23 +94,30 @@ export function createHubSortExtractors(
   };
 }
 
+function hubSearchParts(p: HubPackSummary): readonly string[] {
+  return [
+    p.title,
+    p.description,
+    p.category,
+    categoryLabel(p.category),
+    p.difficulty,
+    difficultyLabel(p.difficulty),
+    ...p.tags.map((t) => `${t} ${tagLabel(t)}`),
+  ];
+}
+
+export function matchesHubQueryTokens(
+  pack: HubPackSummary,
+  tokens: readonly string[],
+): boolean {
+  return matchesCachedRowQueryTokens(pack, hubSearchParts, tokens);
+}
+
 export function matchesHubKeyword(
   pack: HubPackSummary,
   rawKeyword: string,
 ): boolean {
-  return matchesCachedRowTokens(
-    pack,
-    (p) => [
-      p.title,
-      p.description,
-      p.category,
-      categoryLabel(p.category),
-      p.difficulty,
-      difficultyLabel(p.difficulty),
-      ...p.tags.map((t) => `${t} ${tagLabel(t)}`),
-    ],
-    rawKeyword,
-  );
+  return matchesCachedRowTokens(pack, hubSearchParts, rawKeyword);
 }
 
 export function createHubFilterFields(

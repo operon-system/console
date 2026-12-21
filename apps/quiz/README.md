@@ -11,7 +11,9 @@ pnpm dev:workbench # Embedded at /quiz
 
 - `packs/*.json` — Public quiz packs synced to Supabase `public.quiz_packs` (auto-bumped `version + 1` on change).
 - `packs/quiz-pack.schema.json` — JSON Schema used by editors and CI validation.
-- `supabase/migrations/0001_quiz_packs.sql` — Table schema, index, and public read RLS policy.
+- `supabase/migrations/0001_quiz_packs.sql` — Canonical idempotent schema baseline (including `has_learning` generated boolean, GIN tag index, unique lowercase slug index, `quiz_packs_id_check`, and public read RLS policy). Add new incremental migrations as `0002_*.sql`; `deploy-quiz-packs.yml` tracks applied `(filename, checksum)` rows in `public.quiz_schema_migrations`.
+
+> **Library search scaling:** Client-side SWR cache (`IndexedDB` `quizDb.meta`, 5-minute TTL) + per-row normalized haystack `WeakMap` + single-pass query tokenization + 20-entry LRU filter cache handles up to ~2,000 packs in under 1 ms. Beyond ~2,000–5,000 packs, add a normalized `search_text` column with a `pg_trgm` GIN index and move catalog search to paginated PostgREST queries.
 
 ```sh
 # Validate all packs locally (from console/)

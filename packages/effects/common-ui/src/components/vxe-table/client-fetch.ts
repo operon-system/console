@@ -9,12 +9,28 @@ export interface ClientVxeFetcherOptions<TRow> {
     string,
     (row: TRow) => string | string[] | undefined
   >;
+  /** Optional cache epoch (e.g. active locale) that invalidates cached filter results. */
+  getCacheVersion?: () => string;
   /** Returns the current unpaginated list of rows. */
   getSource: () => readonly TRow[];
   /** Optional keyword predicate checked before facet filtering and slicing. */
   matchesKeyword?: (row: TRow, normalizedKeyword: string) => boolean;
+  /**
+   * Optional pre-tokenized predicate invoked with whitespace-split normalized
+   * query tokens (parsed once per query instead of once per row).
+   */
+  matchesTokens?: (row: TRow, tokens: readonly string[]) => boolean;
+  /** Optional keyword normalizer (e.g. diacritic stripping) used for cache keys and predicates. */
+  normalizeKeyword?: (raw: string) => string;
   /** Optional sort value extractors keyed by column field. */
   sortExtractors?: Record<string, (row: TRow) => number | string | undefined>;
+}
+
+const MAX_FILTER_CACHE_ENTRIES = 20;
+
+interface CachedFilterEntry<TRow> {
+  facetCounts: Record<string, Map<string, number>>;
+  filtered: TRow[];
 }
 
 function normalizeFacetValues(raw: string | string[] | undefined): string[] {
@@ -71,13 +87,9 @@ export function resolveClientVxeFetchAll<TRow>(
 export function createClientVxeFetcher<TRow>(
   options: ClientVxeFetcherOptions<TRow>,
 ) {
-  let cachedFilterResult: null | {
-    facetCounts: Record<string, Map<string, number>>;
-    filtered: TRow[];
-    filtersKey: string;
-    keyword: string;
-    source: readonly TRow[];
-  } = null;
+  let cachedSource: null | readonly TRow[] = null;
+  let cachedVersion = '';
+  const filterCache = new Map<string, CachedFilterEntry<TRow>>();
 
   function evaluateFiltered(
     params: Omit<
@@ -87,29 +99,49 @@ export function createClientVxeFetcher<TRow>(
     includeFacetCounts: boolean,
   ) {
     const source = options.getSource();
-    const keyword = params.keyword.trim().toLowerCase();
+    const version = options.getCacheVersion?.() ?? '';
+    if (source !== cachedSource || version !== cachedVersion) {
+      filterCache.clear();
+      cachedSource = source;
+      cachedVersion = version;
+    }
+
+    const keyword = options.normalizeKeyword
+      ? options.normalizeKeyword(params.keyword)
+      : params.keyword.trim().toLowerCase();
     const activeFilters = Object.entries(params.filters)
       .filter(([, values]) => values.length > 0)
       .toSorted(([a], [b]) => a.localeCompare(b));
     const filtersKey = JSON.stringify(activeFilters);
+    const cacheKey = `${keyword}\u0000${filtersKey}`;
 
+    const cached = filterCache.get(cacheKey);
     if (
-      cachedFilterResult &&
-      cachedFilterResult.source === source &&
-      cachedFilterResult.keyword === keyword &&
-      cachedFilterResult.filtersKey === filtersKey &&
+      cached &&
       (!includeFacetCounts ||
-        Object.keys(cachedFilterResult.facetCounts).length > 0 ||
+        Object.keys(cached.facetCounts).length > 0 ||
         Object.keys(options.facetExtractors ?? {}).length === 0)
     ) {
-      return cachedFilterResult;
+      // Refresh LRU recency on hit.
+      filterCache.delete(cacheKey);
+      filterCache.set(cacheKey, cached);
+      return cached;
     }
 
+    const matchesTokens = options.matchesTokens;
     const matchesKeyword = options.matchesKeyword;
-    const keywordMatched =
-      keyword && matchesKeyword
-        ? source.filter((row) => matchesKeyword(row, keyword))
-        : source;
+    let keywordMatched: readonly TRow[] = source;
+    if (keyword) {
+      if (matchesTokens) {
+        const tokens = [...new Set(keyword.split(/\s+/).filter(Boolean))];
+        keywordMatched =
+          tokens.length > 0
+            ? source.filter((row) => matchesTokens(row, tokens))
+            : source;
+      } else if (matchesKeyword) {
+        keywordMatched = source.filter((row) => matchesKeyword(row, keyword));
+      }
+    }
 
     const extractors = options.facetExtractors ?? {};
 
@@ -143,13 +175,11 @@ export function createClientVxeFetcher<TRow>(
 
     const filtered = keywordMatched.filter((row) => matchesFilters(row));
     if (includeFacetCounts) {
-      cachedFilterResult = {
-        facetCounts,
-        filtered,
-        filtersKey,
-        keyword,
-        source,
-      };
+      if (filterCache.size >= MAX_FILTER_CACHE_ENTRIES) {
+        const oldestKey = filterCache.keys().next().value;
+        if (oldestKey !== undefined) filterCache.delete(oldestKey);
+      }
+      filterCache.set(cacheKey, { facetCounts, filtered });
     }
     return { facetCounts, filtered };
   }

@@ -21,6 +21,8 @@ import {
   TableRowActions,
   useOperonVxeTable,
 } from '@operon/common-ui';
+import { preferences } from '@operon/preferences';
+import { normalizeSearchText } from '@operon/quiz-core';
 
 import {
   Alert,
@@ -33,23 +35,17 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-  Separator,
   Skeleton,
 } from '@operon-core/shadcn-ui';
 
 import {
   Archive,
-  BarChart3,
   CloudDownload,
-  Download,
   Flame,
-  Pencil,
   Play,
   Plus,
-  Printer,
   RefreshCw,
   RotateCcw,
-  SlidersHorizontal,
   Trash2,
   Upload,
   X,
@@ -87,7 +83,7 @@ import {
   createLibrarySortExtractors,
   createLibraryToggleColumns,
   DEFAULT_LIBRARY_COLUMN_VISIBILITY,
-  matchesLibraryKeyword,
+  matchesLibraryQueryTokens,
 } from './columns';
 import LibraryTableMetrics from './library-table-metrics.vue';
 
@@ -408,8 +404,10 @@ const toggleColumns = computed(() => createLibraryToggleColumns());
 
 const fetchPage = createClientVxeFetcher<QuizSummaryRecord>({
   facetExtractors: createLibraryFacetExtractors(),
+  getCacheVersion: () => preferences.app.locale,
   getSource: () => store.quizzes,
-  matchesKeyword: matchesLibraryKeyword,
+  matchesTokens: matchesLibraryQueryTokens,
+  normalizeKeyword: normalizeSearchText,
   sortExtractors: createLibrarySortExtractors(),
 });
 
@@ -1027,41 +1025,31 @@ onMounted(() => {
               </CardDescription>
             </CardHeader>
 
-            <CardContent class="flex min-w-0 flex-col gap-3 px-4">
-              <Separator />
-              <div class="grid grid-cols-3 gap-2 text-xs">
-                <div class="min-w-0">
-                  <div class="truncate text-muted-foreground">
-                    {{ $t('quiz.colQuestions') }}
-                  </div>
-                  <div class="font-medium tabular-nums">
-                    {{ quiz.questionCount }}
-                  </div>
-                </div>
-                <div class="min-w-0">
-                  <div class="truncate text-muted-foreground">
-                    {{ $t('quiz.colMistakes') }}
-                  </div>
-                  <div
-                    class="font-medium tabular-nums"
-                    :class="quiz.mistakesCount > 0 ? 'text-destructive' : ''"
+            <CardContent class="flex min-w-0 flex-col gap-2.5 px-4">
+              <div
+                class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums"
+              >
+                <span>
+                  {{ $t('quiz.colQuestions') }}:
+                  <strong class="font-medium text-foreground">{{
+                    quiz.questionCount
+                  }}</strong>
+                </span>
+                <span v-if="quiz.mistakesCount > 0" class="text-destructive">
+                  {{ $t('quiz.colMistakes') }}:
+                  <strong class="font-medium">{{ quiz.mistakesCount }}</strong>
+                </span>
+                <span
+                  v-if="
+                    quiz.lastScorePct !== null &&
+                    quiz.lastScorePct !== undefined
+                  "
+                >
+                  {{ $t('quiz.colLastScore') }}:
+                  <strong class="font-medium text-foreground"
+                    >{{ quiz.lastScorePct }}%</strong
                   >
-                    {{ quiz.mistakesCount }}
-                  </div>
-                </div>
-                <div class="min-w-0">
-                  <div class="truncate text-muted-foreground">
-                    {{ $t('quiz.colLastScore') }}
-                  </div>
-                  <div class="font-medium tabular-nums">
-                    {{
-                      quiz.lastScorePct === null ||
-                      quiz.lastScorePct === undefined
-                        ? '—'
-                        : `${quiz.lastScorePct}%`
-                    }}
-                  </div>
-                </div>
+                </span>
               </div>
 
               <div
@@ -1088,95 +1076,37 @@ onMounted(() => {
               </div>
             </CardContent>
 
-            <CardFooter class="flex min-w-0 flex-col gap-2 px-4">
-              <div class="flex w-full min-w-0 items-center gap-2">
-                <Button
-                  size="sm"
-                  class="min-h-10 min-w-0 flex-1 touch-manipulation"
-                  @click="resumeQuiz(quiz)"
-                >
-                  <Play data-icon="inline-start" />
-                  <span class="truncate">{{
-                    inProgressMap[quiz.id]
-                      ? $t('quiz.continueQuiz')
-                      : $t('quiz.playSolo')
-                  }}</span>
-                </Button>
-                <Button
-                  v-if="quiz.mistakesCount > 0"
-                  size="sm"
-                  variant="outline"
-                  class="min-h-10 min-w-0 flex-1 touch-manipulation"
-                  @click="playQuiz(quiz, 'review_mistakes')"
-                >
-                  <RotateCcw data-icon="inline-start" />
-                  <span class="truncate">{{ $t('quiz.reviewMistakes') }}</span>
-                </Button>
-              </div>
-              <div
-                class="flex w-full items-center justify-between border-t border-border/50 pt-2"
+            <CardFooter class="flex min-w-0 items-center gap-2 px-4">
+              <Button
+                size="sm"
+                class="min-h-11 min-w-0 flex-1 touch-manipulation"
+                @click="resumeQuiz(quiz)"
               >
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  class="size-9 touch-manipulation text-muted-foreground hover:text-foreground"
-                  :title="$t('quiz.customSessionTitle')"
-                  :aria-label="$t('quiz.customSessionTitle')"
-                  @click="openCustomSession(quiz)"
-                >
-                  <SlidersHorizontal />
-                </Button>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  class="size-9 touch-manipulation text-muted-foreground hover:text-foreground"
-                  :title="$t('quiz.printWorksheet')"
-                  :aria-label="$t('quiz.printWorksheet')"
-                  @click="handlePrint(quiz)"
-                >
-                  <Printer />
-                </Button>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  class="size-9 touch-manipulation text-muted-foreground hover:text-foreground"
-                  :title="$t('quiz.editQuiz')"
-                  :aria-label="$t('quiz.editQuiz')"
-                  @click="handleEdit(quiz)"
-                >
-                  <Pencil />
-                </Button>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  class="size-9 touch-manipulation text-muted-foreground hover:text-foreground"
-                  :title="$t('quiz.exportCsv')"
-                  :aria-label="$t('quiz.exportCsv')"
-                  @click="handleExport(quiz, 'csv')"
-                >
-                  <Download />
-                </Button>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  class="size-9 touch-manipulation text-muted-foreground hover:text-foreground"
-                  :title="$t('quiz.viewResults')"
-                  :aria-label="$t('quiz.viewResults')"
-                  @click="viewResults(quiz)"
-                >
-                  <BarChart3 />
-                </Button>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  class="size-9 touch-manipulation text-muted-foreground hover:text-destructive"
-                  :title="$t('quiz.deleteQuiz')"
-                  :aria-label="$t('quiz.deleteQuiz')"
-                  @click="handleDelete(quiz)"
-                >
-                  <Trash2 />
-                </Button>
-              </div>
+                <Play data-icon="inline-start" />
+                <span class="truncate">{{
+                  inProgressMap[quiz.id]
+                    ? $t('quiz.continueQuiz')
+                    : $t('quiz.playSolo')
+                }}</span>
+              </Button>
+              <Button
+                v-if="quiz.mistakesCount > 0"
+                size="sm"
+                variant="outline"
+                class="min-h-11 shrink-0 touch-manipulation"
+                @click="playQuiz(quiz, 'review_mistakes')"
+              >
+                <RotateCcw data-icon="inline-start" />
+                <span>{{ $t('quiz.reviewMistakes') }}</span>
+              </Button>
+              <TableRowActions
+                :resolve-groups="
+                  () => createLibraryRowActionGroups(quiz, rowCallbacks)
+                "
+                trigger-class="size-11 shrink-0 touch-manipulation"
+                trigger-size="icon"
+                trigger-variant="outline"
+              />
             </CardFooter>
           </Card>
         </div>

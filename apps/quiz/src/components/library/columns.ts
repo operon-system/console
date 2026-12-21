@@ -41,6 +41,7 @@ import {
   createTagFilterField,
   difficultySortRank,
   extractToggleColumns,
+  matchesCachedRowQueryTokens,
   matchesCachedRowTokens,
   NO_TAG_SENTINEL,
   normalizeTagValues,
@@ -109,24 +110,31 @@ export function createLibrarySortExtractors(): Record<
   };
 }
 
+function librarySearchParts(q: QuizSummaryRecord): readonly string[] {
+  return [
+    q.title,
+    q.description,
+    q.category,
+    categoryLabel(q.category),
+    q.difficulty,
+    difficultyLabel(q.difficulty),
+    q.source,
+    ...(q.tags ?? []).map((t) => `${t} ${tagLabel(t)}`),
+  ];
+}
+
+export function matchesLibraryQueryTokens(
+  quiz: QuizSummaryRecord,
+  tokens: readonly string[],
+): boolean {
+  return matchesCachedRowQueryTokens(quiz, librarySearchParts, tokens);
+}
+
 export function matchesLibraryKeyword(
   quiz: QuizSummaryRecord,
   rawKeyword: string,
 ): boolean {
-  return matchesCachedRowTokens(
-    quiz,
-    (q) => [
-      q.title,
-      q.description,
-      q.category,
-      categoryLabel(q.category),
-      q.difficulty,
-      difficultyLabel(q.difficulty),
-      q.source,
-      ...(q.tags ?? []).map((t) => `${t} ${tagLabel(t)}`),
-    ],
-    rawKeyword,
-  );
+  return matchesCachedRowTokens(quiz, librarySearchParts, rawKeyword);
 }
 
 export function createLibraryFilterFields(
