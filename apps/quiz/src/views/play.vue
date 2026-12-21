@@ -109,7 +109,7 @@ usePlayShortcuts({
 
 <template>
   <Page
-    content-class="mx-auto flex min-h-0 w-full max-w-2xl md:max-w-3xl flex-1 flex-col gap-3 p-3 sm:gap-4 sm:p-4"
+    content-class="mx-auto flex min-h-0 w-full max-w-2xl md:max-w-3xl flex-1 flex-col gap-3 p-3 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:gap-4 sm:p-4"
     scrollable
   >
     <template #header-left>

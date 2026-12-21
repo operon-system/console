@@ -277,7 +277,7 @@ onBeforeUnmount(() => {
 
 <template>
   <Page
-    content-class="mx-auto flex min-h-0 w-full max-w-4xl flex-1 flex-col gap-4"
+    content-class="mx-auto flex min-h-0 w-full max-w-4xl flex-1 flex-col gap-4 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-4"
     scrollable
   >
     <template #header-left>

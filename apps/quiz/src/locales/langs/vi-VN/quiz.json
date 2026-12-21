@@ -89,7 +89,7 @@
   "guideDesc": "Học trắc nghiệm offline ngay trên trình duyệt, không cần đăng nhập.",
   "guideImportCta": "Nhập CSV / Tạo đề",
   "guideOfflineNote": "Dữ liệu và lịch sử làm bài được lưu riêng trên trình duyệt thiết bị này.",
-  "guideStep1Desc": "Vào tab Kho đề để tải đề có sẵn (Toán, Tiếng Việt, Java, Rust…) hoặc bấm Nhập đề / Tạo đề.",
+  "guideStep1Desc": "Vào tab Kho đề để tải đề có sẵn (Toán, Tiếng Việt, Java…) hoặc bấm Nhập đề / Tạo đề.",
   "guideStep1Title": "Chọn hoặc tạo bộ đề",
   "guideStep2Desc": "Đề tải xong nằm sẵn trong Đề của tôi và chạy offline 100% trên thiết bị này.",
   "guideStep2Title": "Lưu về Đề của tôi",

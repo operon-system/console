@@ -271,7 +271,7 @@ function notify(
     class="flex h-full min-h-0 flex-col"
   >
     <Page
-      content-class="flex min-h-0 flex-1 flex-col gap-2.5 overflow-hidden p-3 sm:gap-3 sm:p-4"
+      content-class="flex min-h-0 flex-1 flex-col gap-2.5 overflow-hidden p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:gap-3 sm:p-4 sm:pb-[max(1rem,env(safe-area-inset-bottom))]"
     >
       <template #header-left>
         <TabsList
