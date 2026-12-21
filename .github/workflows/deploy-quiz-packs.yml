@@ -90,20 +90,49 @@ jobs:
         env:
           SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
         run: |
-          for file in apps/quiz/supabase/migrations/*.sql; do
-            echo "Applying $file..."
-            jq -Rs '{query: .}' "$file" | curl -fsS -X POST \
-              "https://api.supabase.com/v1/projects/${SUPABASE_PROJECT_REF}/database/query" \
+          API="https://api.supabase.com/v1/projects/${SUPABASE_PROJECT_REF}/database/query"
+          run_sql() {
+            jq -Rs '{query: .}' | curl -fsS -X POST "$API" \
               -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" \
               -H "Content-Type: application/json" \
-              -d @- > /dev/null
+              -d @-
+          }
+
+          run_sql > /dev/null <<'SQL'
+          create table if not exists public.quiz_schema_migrations (
+            filename text primary key,
+            checksum text not null,
+            applied_at timestamptz not null default now()
+          );
+          alter table public.quiz_schema_migrations enable row level security;
+          SQL
+
+          APPLIED_ANY=0
+          for file in apps/quiz/supabase/migrations/*.sql; do
+            NAME="$(basename "$file")"
+            if ! printf '%s' "$NAME" | grep -Eq '^[0-9a-zA-Z._-]+\.sql$'; then
+              echo "Invalid migration filename: $NAME" >&2
+              exit 1
+            fi
+            CHECKSUM="$(sha256sum "$file" | awk '{print $1}')"
+            EXISTING="$(printf "select checksum from public.quiz_schema_migrations where filename = '%s';" "$NAME" | run_sql | jq -r '.[0].checksum // empty')"
+            if [ "$EXISTING" = "$CHECKSUM" ]; then
+              echo "Skipping $NAME (already applied)."
+              continue
+            fi
+            echo "Applying $NAME..."
+            run_sql < "$file" > /dev/null
+            printf "insert into public.quiz_schema_migrations (filename, checksum, applied_at) values ('%s', '%s', now()) on conflict (filename) do update set checksum = excluded.checksum, applied_at = now();" "$NAME" "$CHECKSUM" | run_sql > /dev/null
+            APPLIED_ANY=1
           done
-          curl -fsS -X POST \
-            "https://api.supabase.com/v1/projects/${SUPABASE_PROJECT_REF}/database/query" \
-            -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" \
-            -H "Content-Type: application/json" \
-            -d '{"query":"NOTIFY pgrst, '\''reload schema'\'';"}' > /dev/null
-          sleep 2
+
+          if [ "$APPLIED_ANY" -eq 1 ]; then
+            echo "Reloading PostgREST schema cache..."
+            printf "NOTIFY pgrst, 'reload schema';" | run_sql > /dev/null
+            sleep 2
+          else
+            echo "No new or modified migrations to apply."
+          fi
 
       - name: Publish changed packs
         env:
