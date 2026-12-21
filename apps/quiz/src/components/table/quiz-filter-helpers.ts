@@ -92,6 +92,10 @@ const LOGO_FALLBACK_RULES: readonly { logo: string; match: RegExp }[] = [
     logo: '/logos/vietnamese.svg',
     match: /\b(tap-lam-van|tieng-viet|vietnamese)\b/i,
   },
+  {
+    logo: '/logos/chinese.svg',
+    match: /\b(tieng-trung|chinese|hsk|pinyin)\b/i,
+  },
 ];
 
 /** Returns an XSS-safe logo URL from pack metadata or falls back to a bundled topic SVG logo. */

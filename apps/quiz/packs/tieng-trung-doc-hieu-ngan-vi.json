@@ -1,0 +1,1186 @@
+{
+  "$schema": "./quiz-pack.schema.json",
+  "id": "tieng-trung-doc-hieu-ngan-vi",
+  "slug": "tieng-trung-doc-hieu-ngan-vi",
+  "title": "Tiếng Trung: Đọc hiểu đoạn văn ngắn HSK 1–2",
+  "description": "24 bài đọc hiểu ngắn 2–4 dòng bằng chữ Hán (ưu tiên đọc Hán tự trực tiếp; gợi ý cung cấp Pinyin & từ vựng then chốt; giải thích dịch từng dòng). Chủ đề: đời sống hằng ngày, mua sắm & nhà hàng, đi lại & thời tiết, học tập & bạn bè. Kèm 4 bài học, 12 thẻ từ và 2 bảng so sánh.",
+  "category": "tieng-trung",
+  "difficulty": "medium",
+  "language": "zh-CN",
+  "published": true,
+  "tags": ["tieng-trung", "doc-hieu", "hsk-1", "hsk-2"],
+  "logo": "/logos/chinese.svg",
+  "lessons": [
+    {
+      "id": "bai-1-doi-song-hang-ngay",
+      "topic": "doi-song-hang-ngay",
+      "title": "Kỹ năng đọc lịch sinh hoạt & thói quen hằng ngày",
+      "summary": "Khi đọc đoạn ngắn kể lịch trình hằng ngày, hãy khoanh nhanh 3 điểm neo: (1) Ai thực hiện (chủ ngữ); (2) Mốc thời gian (早上七点, 中午, 晚上); (3) Từ phủ định hoặc tương phản (不, 没, 但是, 只). Nhiều câu hỏi bẫy người đọc bằng cách đảo thói quen bình thường với sự việc đột xuất hôm nay.",
+      "analogy": "Đọc lịch trình giống đọc bảng giờ tàu: tìm đúng tên người và cột giờ trước khi kết luận.",
+      "code": "小王每天早上七点起床。\n他不喝咖啡，只喝茶。\n→ Neo: 小王 | 7:00 | chỉ uống trà, KHÔNG uống cà phê.",
+      "terms": ["起床", "公共汽车", "时间"]
+    },
+    {
+      "id": "bai-2-mua-sam-va-nha-hang",
+      "topic": "mua-sam-va-nha-hang",
+      "title": "Đọc hội thoại & đoạn ngắn mua sắm, nhà hàng",
+      "summary": "Trong đoạn văn về mua bán hoặc gọi món, các câu hỏi thường xoay quanh phép tính tổng tiền, số lượng với lượng từ (一件, 两杯, 三块), màu sắc/kích cỡ (大/小, 有点儿贵, 便宜) và tình trạng còn/hết. Chú ý kiểm tra đơn vị tiền 块 (kuài - tệ) và lượng từ số 2 (两).",
+      "analogy": "Hãy coi đoạn văn như tờ hóa đơn siêu thị: cộng từng món đúng số lượng rồi đối chiếu lại đề bài.",
+      "code": "一杯奶茶十二块。\n我买了两杯。\n→ Tổng: 12 × 2 = 24 块.",
+      "terms": ["超市", "便宜", "一起"]
+    },
+    {
+      "id": "bai-3-di-lai-va-thoi-tiet",
+      "topic": "di-lai-va-thoi-tiet",
+      "title": "Đọc thông tin thời tiết, đi lại & kế hoạch chuyến đi",
+      "summary": "Các bài đọc về giao thông và thời tiết thường chứa cặp từ nhân – quả (因为…所以…), chuyển ý (但是) hoặc điều kiện tương lai (明天会下雨, 打算). Hãy chú ý phương tiện nào dùng 坐 (xe buýt, tàu điện, máy bay, taxi) hay 骑 (xe đạp), và phân biệt thời tiết hôm nay với dự báo ngày mai.",
+      "analogy": "Gặp chữ 但是 (nhưng) thì bẻ lái chú ý vào vế phía sau — đáp án rất hay nằm ở đó.",
+      "code": "今天晴天，但是明天会下雨。\n→ Ngày mai mưa (đừng nhầm sang hôm nay!).",
+      "terms": ["打车", "下雨", "打算"]
+    },
+    {
+      "id": "bai-4-hoc-tap-va-ban-be",
+      "topic": "hoc-tap-va-ban-be",
+      "title": "Đọc thông tin học tập, hẹn gặp & tình huống bạn bè",
+      "summary": "Trong các tin nhắn hay ghi chú giữa bạn học, hãy theo dõi ai gửi lời mời, đổi giờ/địa điểm ra sao, và lý do vắng mặt (生病 - ốm, 考试 - thi cử, 图书馆 - thư viện). Đừng quên phân biệt 他 (nam) và 她 (nữ) khi có nhiều nhân vật.",
+      "analogy": "Đọc ghi chú bạn học như đọc tin nhắn nhóm: kiểm tra kỹ tên người, giờ chốt cuối cùng và lý do.",
+      "code": "原定三点去图书馆，\n因为下雨，我们四点去。\n→ Giờ chốt là 4 giờ, không phải 3 giờ.",
+      "terms": ["考试", "图书馆", "生病"]
+    }
+  ],
+  "terms": [
+    {
+      "term": "起床 (qǐchuáng)",
+      "definition": "Thức dậy, rời khỏi giường vào buổi sáng.",
+      "analogy": "Đứng dậy (起) rời khỏi chiếc giường (床).",
+      "confuseWith": "睡觉 (shuìjiào - đi ngủ).",
+      "example": "我每天六点半起床。\nWǒ měitiān liù diǎn bàn qǐchuáng.\nMỗi ngày tôi dậy lúc 6 giờ rưỡi.",
+      "topic": "doi-song-hang-ngay"
+    },
+    {
+      "term": "公共汽车 (gōnggòng qìchē)",
+      "definition": "Xe buýt công cộng (lượng từ: 辆).",
+      "analogy": "Chiếc xe hơi (汽车) phục vụ chung (公共) cho mọi người.",
+      "confuseWith": "出租车 (chūzūchē - xe taxi).",
+      "example": "他坐公共汽车去公司。\nTā zuò gōnggòng qìchē qù gōngsī.\nAnh ấy đi xe buýt tới công ty.",
+      "topic": "doi-song-hang-ngay"
+    },
+    {
+      "term": "时间 (shíjiān)",
+      "definition": "Thời gian (lưu ý viết 间 có chữ 日 ở giữa).",
+      "analogy": "Ánh nắng 日 lọt qua khung cửa 门 đo thời gian.",
+      "confuseWith": "Tránh viết nhầm thành 时问 (bộ 口).",
+      "example": "你周末有时间吗？\nNǐ zhōumò yǒu shíjiān ma?\nCuối tuần bạn có thời gian không?",
+      "topic": "doi-song-hang-ngay"
+    },
+    {
+      "term": "超市 (chāoshì)",
+      "definition": "Siêu thị (nơi mua sắm đồ ăn và vật dụng hằng ngày).",
+      "analogy": "Rút gọn từ 超级市场 (siêu cấp thị trường).",
+      "confuseWith": "商店 (shāngdiàn - cửa hàng nói chung).",
+      "example": "妈妈去超市买水果。\nMāma qù chāoshì mǎi shuǐguǒ.\nMẹ đi siêu thị mua trái cây.",
+      "topic": "mua-sam-va-nha-hang"
+    },
+    {
+      "term": "便宜 (piányi)",
+      "definition": "Rẻ (phân biệt âm piányi với biànlì - tiện lợi).",
+      "analogy": "Giá tiền nhẹ nhàng giúp người mua dễ quyết định.",
+      "confuseWith": "贵 (guì - đắt). Chú ý thanh nhẹ ở chữ 宜 (yi).",
+      "example": "这个商店的水果很便宜。\nZhège shāngdiàn de shuǐguǒ hěn piányi.\nTrái cây ở cửa hàng này rất rẻ.",
+      "topic": "mua-sam-va-nha-hang"
+    },
+    {
+      "term": "一起 (yìqǐ)",
+      "definition": "Cùng nhau (luôn đặt trước động từ chính: 一起吃饭).",
+      "analogy": "Cả nhóm cùng đứng dậy xuất phát một lượt.",
+      "confuseWith": "Không đặt 一起 ở cuối câu như \"chúng ta ăn cơm cùng nhau\".",
+      "example": "我们一起去买衣服吧。\nWǒmen yìqǐ qù mǎi yīfu ba.\nChúng ta cùng nhau đi mua quần áo nhé.",
+      "topic": "mua-sam-va-nha-hang"
+    },
+    {
+      "term": "打车 (dǎchē)",
+      "definition": "Bắt taxi (khẩu ngữ tương đương 坐出租车).",
+      "analogy": "Vẫy tay (打) gọi một chiếc xe (车) tới đón.",
+      "confuseWith": "开车 (kāichē - tự mình lái xe).",
+      "example": "下雨了，我们打车回家吧。\nXiàyǔ le, wǒmen dǎchē huíjiā ba.\nTrời mưa rồi, tụi mình bắt taxi về nhà đi.",
+      "topic": "di-lai-va-thoi-tiet"
+    },
+    {
+      "term": "下雨 (xiàyǔ)",
+      "definition": "Trời mưa (động từ ly hợp: 下雨了, 下了一天雨).",
+      "analogy": "Hạt mưa (雨) rơi xuống (下) mặt đất.",
+      "confuseWith": "下雪 (xiàxuě - tuyết rơi).",
+      "example": "明天可能会下雨。\nMíngtiān kěnéng huì xiàyǔ.\nNgày mai có lẽ sẽ mưa.",
+      "topic": "di-lai-va-thoi-tiet"
+    },
+    {
+      "term": "打算 (dǎsuàn)",
+      "definition": "Dự định, tính toán làm gì trong tương lai.",
+      "analogy": "Bàn tính sẵn kế hoạch trong đầu trước khi làm.",
+      "confuseWith": "想 (xiǎng) chỉ mong muốn nhẹ; 打算 nhấn mạnh kế hoạch rõ hơn.",
+      "example": "我打算下个月去北京。\nWǒ dǎsuàn xià gè yuè qù Běijīng.\nTôi dự định tháng sau đi Bắc Kinh.",
+      "topic": "di-lai-va-thoi-tiet"
+    },
+    {
+      "term": "考试 (kǎoshì)",
+      "definition": "Thi cử, bài kiểm tra (lượng từ: 次).",
+      "analogy": "Thử sức (试) kiến thức qua kỳ sát hạch (考).",
+      "confuseWith": "复习 (fùxí - ôn tập) và 练习 (liànxí - luyện tập).",
+      "example": "下星期一有汉语考试。\nXià xīngqīyī yǒu Hànyǔ kǎoshì.\nThứ Hai tới có bài thi tiếng Trung.",
+      "topic": "hoc-tap-va-ban-be"
+    },
+    {
+      "term": "图书馆 (túshūguǎn)",
+      "definition": "Thư viện (nơi đọc sách, mượn sách yên tĩnh).",
+      "analogy": "Tòa nhà (馆) chứa đầy sách vở và bản đồ (图书).",
+      "confuseWith": "书店 (shūdiàn - hiệu sách nơi mua bán).",
+      "example": "他在图书馆复习考试。\nTā zài túshūguǎn fùxí kǎoshì.\nAnh ấy ôn thi ở thư viện.",
+      "topic": "hoc-tap-va-ban-be"
+    },
+    {
+      "term": "生病 (shēngbìng)",
+      "definition": "Bị ốm, đổ bệnh (động từ ly hợp: 生病了).",
+      "analogy": "Cơ thể phát sinh (生) cơn mệt/bệnh (病).",
+      "confuseWith": "看病 (kànbìng - đi khám bác sĩ).",
+      "example": "小美生病了，今天没来上课。\nXiǎoměi shēngbìng le, jīntiān méi lái shàngkè.\nTiểu Mỹ bị ốm rồi, hôm nay không đến lớp.",
+      "topic": "hoc-tap-va-ban-be"
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "comp-detail-vs-inference",
+      "title": "Câu hỏi chi tiết trực tiếp vs Suy luận ngữ cảnh",
+      "analogy": "Câu chi tiết chỉ thẳng câu chữ; câu suy luận yêu cầu cộng dữ kiện hoặc đọc ẩn ý sau 但是.",
+      "columns": ["Chi tiết trực tiếp", "Suy luận ngữ cảnh"],
+      "rows": [
+        {
+          "aspect": "Cách tìm đáp án",
+          "a": "Đối chiếu ngay giờ, giá, tên riêng",
+          "b": "Ghép 2 dòng (vd: tính tổng tiền, đổi giờ hẹn)"
+        },
+        {
+          "aspect": "Từ khóa báo bẫy",
+          "a": "只, 不, 没, 也",
+          "b": "但是, 因为…所以…, 原来…现在…"
+        },
+        {
+          "aspect": "Mẹo tránh sai",
+          "a": "Không tự thêm thông tin ngoài bài",
+          "b": "Kiểm tra lại câu chốt cuối cùng của đoạn"
+        }
+      ]
+    },
+    {
+      "id": "comp-yiqian-yihou",
+      "title": "Mốc thời gian trong đoạn đọc: 以前 vs 以后",
+      "analogy": "Mũi tên lùi về quá khứ là 以前; mũi tên tiến về tương lai là 以后.",
+      "columns": [
+        "以前 (yǐqián - trước đây/trước khi)",
+        "以后 (yǐhòu - sau này/sau khi)"
+      ],
+      "rows": [
+        {
+          "aspect": "Vị trí đứng",
+          "a": "Đặt SAU sự kiện (吃饭以前)",
+          "b": "Đặt SAU sự kiện (吃饭以后)"
+        },
+        {
+          "aspect": "Nghĩa ví dụ",
+          "a": "睡觉以前看书 (đọc sách trước khi ngủ)",
+          "b": "下班以后运动 (tập thể dục sau khi tan làm)"
+        },
+        {
+          "aspect": "Thứ tự diễn ra",
+          "a": "Hành động chính xảy ra TRƯỚC mốc",
+          "b": "Hành động chính xảy ra SAU mốc"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "Đọc đoạn văn ngắn sau. Buổi sáng Tiểu Vương uống gì?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "小王每天早上七点起床。\n他不喝咖啡，只喝茶。\n八点他坐公共汽车去公司。",
+      "options": [
+        "Chỉ uống trà (茶)",
+        "Uống sữa bò (牛奶)",
+        "Uống cà phê (咖啡)",
+        "Uống cả trà lẫn cà phê"
+      ],
+      "correctIndices": [0],
+      "explanation": "Dòng 2 nêu rõ: 他不喝咖啡，只喝茶 (Anh ấy không uống cà phê, chỉ uống trà).",
+      "points": 1,
+      "durationSeconds": 50,
+      "topic": "doi-song-hang-ngay",
+      "level": "recognize",
+      "hint": "Từ khóa: 起床 (qǐchuáng - thức dậy), 咖啡 (kāfēi - cà phê), 只 (zhǐ - chỉ), 茶 (chá - trà).",
+      "analogy": "Chữ 只 (chỉ) như vòng rào khoanh đúng 1 lựa chọn duy nhất.",
+      "optionExplanations": {
+        "1": "Không có 牛奶 trong đoạn văn.",
+        "2": "Đoạn văn nói rõ 他不喝咖啡 (không uống cà phê).",
+        "3": "Không nhắc việc uống cả hai."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Tiểu Vương thức dậy lúc 7 giờ sáng mỗi ngày."
+        },
+        {
+          "line": 2,
+          "note": "Anh ấy không uống cà phê, chỉ uống trà."
+        },
+        {
+          "line": 3,
+          "note": "8 giờ anh ấy đi xe buýt tới công ty."
+        }
+      ]
+    },
+    {
+      "question": "Theo ghi chú lịch sinh hoạt này, hôm nay cô Lý có nấu cơm ở nhà không?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "李小姐平时都在家做晚饭。\n但是今天她工作很忙，\n晚上八点才下班，\n所以她在外面吃了面条。",
+      "options": [
+        "Cô ấy tan làm lúc 6 giờ để về nấu cơm",
+        "Không, cô ấy ăn mì ở ngoài",
+        "Có, cô ấy nấu mì ở nhà",
+        "Cô ấy không ăn tối"
+      ],
+      "correctIndices": [1],
+      "explanation": "Tuy bình thường (平时) nấu ở nhà, nhưng sau chữ 但是 (nhưng) hôm nay bận và tan làm muộn nên cô ấy đã ăn mì ở ngoài (在外面吃了面条).",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "doi-song-hang-ngay",
+      "level": "understand",
+      "hint": "平时 (píngshí - bình thường), 下班 (xiàbān - tan làm), 外面 (wàimiàn - bên ngoài), 面条 (miàntiáo - mì).",
+      "analogy": "Đừng bị dòng 1 ru ngủ — hãy theo dõi cú bẻ lái sau chữ 但是!",
+      "optionExplanations": {
+        "0": "Cô ấy tận 8 giờ mới tan làm (八点才下班).",
+        "2": "Đó chỉ là thói quen 平时, không phải hôm nay.",
+        "3": "Cô ấy có ăn tối (ăn mì ở ngoài)."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Cô Lý bình thường đều nấu cơm tối ở nhà."
+        },
+        {
+          "line": 2,
+          "note": "Nhưng hôm nay công việc cô ấy rất bận,"
+        },
+        {
+          "line": 3,
+          "note": "8 giờ tối mới tan làm,"
+        },
+        {
+          "line": 4,
+          "note": "nên cô ấy đã ăn mì ở bên ngoài."
+        }
+      ]
+    },
+    {
+      "question": "Đọc đoạn ngắn về buổi tối của ông Trương. Chọn TẤT CẢ thông tin ĐÚNG:",
+      "questionType": "multi",
+      "mediaType": "code",
+      "mediaContent": "张先生喜欢晚上看书。\n睡觉以前他看半个小时书，\n然后十一点睡觉。",
+      "options": [
+        "Ông Trương đọc sách vào buổi tối",
+        "Ông ấy đọc sách trước khi ngủ",
+        "Ông ấy đọc sách khoảng 30 phút",
+        "Ông ấy đi ngủ lúc 10 giờ tối"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "半个小时 = nửa tiếng (30 phút), 睡觉以前 = trước khi ngủ, 十一点 = 11 giờ (không phải 10 giờ).",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "doi-song-hang-ngay",
+      "level": "understand",
+      "hint": "睡觉以前 (shuìjiào yǐqián - trước khi ngủ), 半个小时 (bàn gè xiǎoshí - nửa tiếng), 然后 (ránhòu - sau đó).",
+      "analogy": "半 (nửa) + 小时 (tiếng) = 30 phút.",
+      "optionExplanations": {
+        "3": "Đoạn văn viết 十一点睡觉 (11 giờ ngủ), không phải 10 giờ."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Ông Trương thích đọc sách vào buổi tối."
+        },
+        {
+          "line": 2,
+          "note": "Trước khi ngủ ông đọc sách nửa tiếng (30 phút),"
+        },
+        {
+          "line": 3,
+          "note": "sau đó 11 giờ đi ngủ."
+        }
+      ]
+    },
+    {
+      "question": "Đọc đoạn văn ngắn. Buổi sáng cuối tuần của Minh như thế nào?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "小明星期一到星期五七点起床。\n星期六和星期天不用上班，\n他常常九点才起床，\n下午去公园跑步。",
+      "options": [
+        "Cả ngày ở nhà xem tivi",
+        "Dậy sớm lúc 6 giờ đi làm",
+        "Chiều đi học tiếng Trung",
+        "Dậy muộn hơn ngày thường và chiều đi chạy bộ"
+      ],
+      "correctIndices": [3],
+      "explanation": "Ngày thường dậy 7 giờ; cuối tuần (thứ Bảy, Chủ nhật) không phải đi làm nên 9 giờ mới dậy (九点才起床) và chiều ra công viên chạy bộ (跑步).",
+      "points": 1,
+      "durationSeconds": 50,
+      "topic": "doi-song-hang-ngay",
+      "level": "recognize",
+      "hint": "不用 (búyòng - không cần), 才 (cái - mới), 公园 (gōngyuán - công viên), 跑步 (pǎobù - chạy bộ).",
+      "analogy": "Chữ 才 nhấn mạnh dậy muộn hơn ngày đi làm 2 tiếng.",
+      "optionExplanations": {
+        "0": "Không nhắc xem tivi.",
+        "1": "Cuối tuần không phải đi làm và dậy lúc 9 giờ.",
+        "2": "Chiều đi chạy bộ ở công viên, không đi học."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Tiểu Minh thứ Hai đến thứ Sáu dậy lúc 7 giờ."
+        },
+        {
+          "line": 2,
+          "note": "Thứ Bảy và Chủ nhật không phải đi làm,"
+        },
+        {
+          "line": 3,
+          "note": "anh ấy thường tận 9 giờ mới dậy,"
+        },
+        {
+          "line": 4,
+          "note": "buổi chiều ra công viên chạy bộ."
+        }
+      ]
+    },
+    {
+      "question": "Từ đoạn văn sau, mẹ gọi điện nhắc con việc gì?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "妈妈说：“今天回家以后，\n先洗手，再吃饭。\n吃完饭别忘了喝牛奶。”",
+      "options": [
+        "Rửa tay trước khi ăn, ăn xong uống sữa",
+        "Nấu cơm trước khi đi ngủ",
+        "Uống sữa trước rồi mới rửa tay",
+        "Đi siêu thị mua sữa bò"
+      ],
+      "correctIndices": [0],
+      "explanation": "Cấu trúc 先…再… (trước hết ... sau đó ...) nêu thứ tự: rửa tay (洗手) rồi ăn cơm (吃饭). Ăn xong (吃完饭) đừng quên uống sữa (喝牛奶).",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "doi-song-hang-ngay",
+      "level": "understand",
+      "hint": "以后 (yǐhòu - sau khi), 先…再… (xiān…zài… - trước rồi sau), 洗手 (xǐshǒu - rửa tay), 别忘了 (bié wàng le - đừng quên).",
+      "analogy": "Cặp 先 → 再 luôn xếp việc phải làm trước ở vế 先.",
+      "optionExplanations": {
+        "1": "Không có chuyện nấu cơm hay đi ngủ.",
+        "2": "Đảo sai thứ tự hành động.",
+        "3": "Mẹ dặn uống sữa chứ không dặn đi mua."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Mẹ nói: \"Hôm nay sau khi về nhà,"
+        },
+        {
+          "line": 2,
+          "note": "trước hết rửa tay, rồi mới ăn cơm."
+        },
+        {
+          "line": 3,
+          "note": "Ăn cơm xong đừng quên uống sữa bò.\""
+        }
+      ]
+    },
+    {
+      "question": "Đọc đoạn ngắn. Bố của Lan làm việc từ mấy giờ đến mấy giờ?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "小兰的爸爸是医生。\n他每天从早上八点到下午五点在医院工作。\n晚上他喜欢在家陪小兰写作业。",
+      "options": [
+        "9 giờ sáng đến 6 giờ chiều",
+        "8 giờ sáng đến 5 giờ chiều",
+        "7 giờ sáng đến 4 giờ chiều",
+        "8 giờ sáng đến 8 giờ tối"
+      ],
+      "correctIndices": [1],
+      "explanation": "Khung 从…到… ghi rõ: 从早上八点到下午五点 (từ 8 giờ sáng đến 5 giờ chiều).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "doi-song-hang-ngay",
+      "level": "recognize",
+      "hint": "医生 (yīshēng - bác sĩ), 医院 (yīyuàn - bệnh viện), 陪 (péi - đi cùng/ở bên), 写作业 (xiě zuòyè - làm bài tập).",
+      "analogy": "Bám sát cặp từ nối 从 … 到 … để rút ngay khung giờ.",
+      "optionExplanations": {
+        "0": "Không đúng khung giờ ghi trên dòng 2.",
+        "2": "Sai giờ bắt đầu và kết thúc.",
+        "3": "Buổi tối bố ở nhà kèm Tiểu Lan làm bài tập."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Bố của Tiểu Lan là bác sĩ."
+        },
+        {
+          "line": 2,
+          "note": "Mỗi ngày ông làm ở bệnh viện từ 8 giờ sáng đến 5 giờ chiều."
+        },
+        {
+          "line": 3,
+          "note": "Buổi tối ông thích ở nhà kèm Tiểu Lan làm bài tập."
+        }
+      ]
+    },
+    {
+      "question": "Đọc mẩu chuyện mua đồ uống. Tiểu Hoa đã trả tổng cộng bao nhiêu tiền?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "今天下午小华去咖啡店。\n一杯咖啡二十块，一瓶水五块。\n她买了两杯咖啡和一瓶水。",
+      "options": [
+        "30 tệ (三十块)",
+        "50 tệ (五十块)",
+        "45 tệ (四十五块)",
+        "25 tệ (二十五块)"
+      ],
+      "correctIndices": [2],
+      "explanation": "Hai ly cà phê: 2 × 20 = 40 tệ; cộng thêm 1 chai nước 5 tệ = 45 tệ.",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "mua-sam-va-nha-hang",
+      "level": "apply",
+      "hint": "咖啡 (kāfēi - cà phê), 块 (kuài - tệ), 瓶 (píng - chai), 两 (liǎng - hai).",
+      "analogy": "Cẩn thận bẫy đọc lướt: cô ấy mua 2 ly cà phê chứ không phải 1!",
+      "optionExplanations": {
+        "0": "Tính sai thành 1 cà phê + 2 nước.",
+        "1": "Cộng thừa thêm 5 tệ.",
+        "3": "Thiếu mất 1 ly cà phê (mới tính 20 + 5)."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Chiều nay Tiểu Hoa đi quán cà phê."
+        },
+        {
+          "line": 2,
+          "note": "1 ly cà phê 20 tệ, 1 chai nước 5 tệ."
+        },
+        {
+          "line": 3,
+          "note": "Cô ấy mua 2 ly cà phê (40 tệ) và 1 chai nước (5 tệ) → 45 tệ."
+        }
+      ]
+    },
+    {
+      "question": "Đọc đoạn ngắn. Vì sao anh ấy KHÔNG mua chiếc áo màu đen?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "我想买一件新衣服。\n那件黑色的很好看，但是有点儿贵。\n这件白色的很便宜，\n所以我买了白色的。",
+      "options": [
+        "Vì chiếc màu đen quá rộng",
+        "Vì chiếc màu đen không đẹp",
+        "Vì hết hàng màu đen",
+        "Vì chiếc màu đen hơi đắt"
+      ],
+      "correctIndices": [3],
+      "explanation": "Dòng 2 nêu rõ: 那件黑色的很好看，但是有点儿贵 (rất đẹp, nhưng hơi đắt), còn màu trắng rẻ (便宜) nên anh ấy chọn màu trắng.",
+      "points": 1,
+      "durationSeconds": 50,
+      "topic": "mua-sam-va-nha-hang",
+      "level": "understand",
+      "hint": "黑色 (hēisè - màu đen), 好看 (hǎokàn - đẹp), 有点儿贵 (yǒudiǎnr guì - hơi đắt), 便宜 (piányi - rẻ).",
+      "analogy": "Sau 但是 chính là lý do đổi lựa chọn sang chiếc áo màu trắng.",
+      "optionExplanations": {
+        "0": "Không nhắc kích cỡ rộng hay chật.",
+        "1": "Đoạn văn khen 很好看 (rất đẹp).",
+        "2": "Không nhắc tình trạng hết hàng."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Tôi muốn mua một chiếc áo mới."
+        },
+        {
+          "line": 2,
+          "note": "Chiếc màu đen kia rất đẹp, nhưng hơi đắt."
+        },
+        {
+          "line": 3,
+          "note": "Chiếc màu trắng này rất rẻ,"
+        },
+        {
+          "line": 4,
+          "note": "nên tôi đã mua chiếc màu trắng."
+        }
+      ]
+    },
+    {
+      "question": "Đọc đoạn hội thoại ngắn trong nhà hàng. Hai người đã gọi gì?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "服务员：请问你们要什么？\n大卫：我要一碗牛肉面和一杯热茶。\n安娜：我不吃牛肉，我要一份炒饭。",
+      "options": [
+        "1 tô mì bò, 1 ly trà nóng và 1 phần cơm chiên",
+        "1 tô mì gà và 1 phần cơm chiên",
+        "2 tô mì bò và 1 ly trà lạnh",
+        "1 phần cơm chiên và 2 ly trà nóng"
+      ],
+      "correctIndices": [0],
+      "explanation": "David gọi 1 mì bò (一碗牛肉面) và 1 trà nóng (一杯热茶). Anna không ăn thịt bò nên gọi 1 cơm chiên (一份炒饭).",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "mua-sam-va-nha-hang",
+      "level": "recognize",
+      "hint": "服务员 (fúwùyuán - phục vụ), 牛肉面 (niúròumiàn - mì bò), 热茶 (rè chá - trà nóng), 炒饭 (chǎofàn - cơm chiên).",
+      "analogy": "Gom đơn từng khách lại giống nhân viên ghi phiếu bếp.",
+      "optionExplanations": {
+        "1": "牛 là bò (không phải gà) và thiếu trà nóng.",
+        "2": "Anna không ăn thịt bò và trà là nóng (热), không phải lạnh.",
+        "3": "Chỉ có 1 ly trà nóng."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Phục vụ: Xin hỏi các anh chị dùng gì?"
+        },
+        {
+          "line": 2,
+          "note": "David: Cho tôi 1 tô mì bò và 1 ly trà nóng."
+        },
+        {
+          "line": 3,
+          "note": "Anna: Tôi không ăn thịt bò, cho tôi 1 phần cơm chiên."
+        }
+      ]
+    },
+    {
+      "question": "Đọc mẩu quảng cáo của siêu thị. Chọn TẤT CẢ thông tin ĐÚNG:",
+      "questionType": "multi",
+      "mediaType": "code",
+      "mediaContent": "超市周末打折：\n苹果每斤五块，香蕉每斤三块。\n买三十块以上送一瓶果汁。",
+      "options": [
+        "Chương trình giảm giá diễn ra cuối tuần",
+        "Táo đắt hơn chuối",
+        "Mua đủ 30 tệ trở lên được tặng nước trái cây",
+        "Chuối giá 5 tệ một cân Trung Quốc"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "苹果 5 tệ > 香蕉 3 tệ. 周末打折 = cuối tuần giảm giá. 买三十块以上送一瓶果汁 = mua trên 30 tệ tặng 1 chai nước ép. Câu 4 sai giá chuối.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "mua-sam-va-nha-hang",
+      "level": "understand",
+      "hint": "打折 (dǎzhé - giảm giá), 每斤 (měi jīn - mỗi cân 500g), 香蕉 (xiāngjiāo - chuối), 送 (sòng - tặng), 果汁 (guǒzhī - nước ép).",
+      "analogy": "So kỹ từng dòng như đọc biển khuyến mãi thật ở siêu thị.",
+      "optionExplanations": {
+        "3": "Chuối giá 3 tệ (三块), 5 tệ là giá táo."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Siêu thị giảm giá dịp cuối tuần:"
+        },
+        {
+          "line": 2,
+          "note": "Táo 5 tệ mỗi 500g, chuối 3 tệ mỗi 500g."
+        },
+        {
+          "line": 3,
+          "note": "Mua từ 30 tệ trở lên tặng 1 chai nước trái cây."
+        }
+      ]
+    },
+    {
+      "question": "Đọc đoạn ngắn. Vì sao cô ấy quay lại hiệu sách?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "昨天我在书店买了一本词典。\n回家以后发现不是汉语词典，\n是英语词典。\n今天下午我去书店换一本。",
+      "options": [
+        "Vì từ điển bị thiếu trang cuối",
+        "Vì muốn mua thêm hai cuốn nữa",
+        "Vì mua nhầm từ điển tiếng Anh thay vì tiếng Trung",
+        "Vì quên ví tiền ở hiệu sách"
+      ],
+      "correctIndices": [2],
+      "explanation": "发现 (phát hiện) 不是汉语词典，是英语词典 nên chiều nay quay lại đổi cuốn khác (换一本).",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "mua-sam-va-nha-hang",
+      "level": "understand",
+      "hint": "词典 (cídiǎn - từ điển), 发现 (fāxiàn - phát hiện), 英语 (Yīngyǔ - tiếng Anh), 换 (huàn - đổi).",
+      "analogy": "Chữ 换 (đổi) ở dòng cuối chỉ thẳng mục đích quay lại tiệm.",
+      "optionExplanations": {
+        "0": "Không nhắc lỗi rách hay thiếu trang.",
+        "1": "Cô ấy đi đổi (换), không phải mua thêm.",
+        "3": "Không nhắc quên ví tiền."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Hôm qua tôi mua một cuốn từ điển ở hiệu sách."
+        },
+        {
+          "line": 2,
+          "note": "Về nhà mới phát hiện không phải từ điển tiếng Trung,"
+        },
+        {
+          "line": 3,
+          "note": "mà là từ điển tiếng Anh."
+        },
+        {
+          "line": 4,
+          "note": "Chiều nay tôi tới hiệu sách đổi lại một cuốn."
+        }
+      ]
+    },
+    {
+      "question": "Đọc đoạn ngắn. Cửa hàng này đóng cửa lúc mấy giờ vào Chủ nhật?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "这家水果店周一到周五早上八点开门，\n晚上九点关门。\n周六和周日早上九点开门，\n晚上十点关门。",
+      "options": [
+        "8 giờ sáng (早上八点)",
+        "9 giờ tối (晚上九点)",
+        "9 giờ sáng (早上九点)",
+        "10 giờ tối (晚上十点)"
+      ],
+      "correctIndices": [3],
+      "explanation": "Đọc đúng nhóm 周六和周日 (thứ Bảy, Chủ nhật): 早上九点开门 (mở 9h sáng), 晚上十点关门 (đóng 10h tối).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "mua-sam-va-nha-hang",
+      "level": "recognize",
+      "hint": "开门 (kāimén - mở cửa), 关门 (guānmén - đóng cửa), 周日 (zhōurì - Chủ nhật).",
+      "analogy": "Phân biệt đúng cặp 开 (mở) và 关 (đóng) trước khi chọn giờ.",
+      "optionExplanations": {
+        "0": "8 giờ sáng là giờ mở cửa ngày thường.",
+        "1": "9 giờ tối là giờ đóng cửa từ thứ Hai đến thứ Sáu.",
+        "2": "9 giờ sáng là giờ mở cửa cuối tuần."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Tiệm trái cây thứ 2 đến thứ 6 mở cửa lúc 8 giờ sáng,"
+        },
+        {
+          "line": 2,
+          "note": "9 giờ tối đóng cửa."
+        },
+        {
+          "line": 3,
+          "note": "Thứ 7 và Chủ nhật mở cửa lúc 9 giờ sáng,"
+        },
+        {
+          "line": 4,
+          "note": "10 giờ tối đóng cửa."
+        }
+      ]
+    },
+    {
+      "question": "Đọc dự báo thời tiết ngắn. Ngày mai ra ngoài nên mang theo gì?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "今天北京天气很好，不冷也不热。\n但是明天会有大雨，\n气温比今天低六度。\n出门请带雨伞和多穿衣服。",
+      "options": [
+        "Ô (雨伞) và mặc thêm áo",
+        "Chỉ cần mang nước uống",
+        "Kính râm và áo cộc tay",
+        "Không cần mang gì"
+      ],
+      "correctIndices": [0],
+      "explanation": "Ngày mai mưa to (大雨), nhiệt độ thấp hơn 6 độ nên đoạn văn nhắc 出门请带雨伞和多穿衣服.",
+      "points": 1,
+      "durationSeconds": 50,
+      "topic": "di-lai-va-thoi-tiet",
+      "level": "recognize",
+      "hint": "大雨 (dàyǔ - mưa to), 气温 (qìwēn - nhiệt độ), 低 (dī - thấp), 雨伞 (yǔsǎn - ô/dù).",
+      "analogy": "Chú ý hai vế song song sau chữ 请 ở dòng chốt.",
+      "optionExplanations": {
+        "1": "Đoạn văn không nhắc nước uống.",
+        "2": "Trời lạnh xuống 6 độ và mưa to.",
+        "3": "Ngược lời khuyên ở dòng 4."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Hôm nay Bắc Kinh thời tiết đẹp, không lạnh không nóng."
+        },
+        {
+          "line": 2,
+          "note": "Nhưng ngày mai sẽ có mưa to,"
+        },
+        {
+          "line": 3,
+          "note": "nhiệt độ thấp hơn hôm nay 6 độ."
+        },
+        {
+          "line": 4,
+          "note": "Ra ngoài hãy mang ô và mặc thêm quần áo."
+        }
+      ]
+    },
+    {
+      "question": "Đọc đoạn ngắn. Hôm nay Minh đi làm bằng phương tiện gì?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "平时小明骑自行车去公司。\n今天早上突然下大雨，\n他不想迟到，\n所以打车去了公司。",
+      "options": [
+        "Đi tàu điện ngầm",
+        "Đi taxi (打车)",
+        "Đi bộ",
+        "Đi xe đạp (骑自行车)"
+      ],
+      "correctIndices": [1],
+      "explanation": "Bình thường đạp xe, nhưng sáng nay đột nhiên mưa to (突然下大雨) và sợ đi muộn nên hôm nay anh ấy đi taxi (打车).",
+      "points": 1,
+      "durationSeconds": 50,
+      "topic": "di-lai-va-thoi-tiet",
+      "level": "understand",
+      "hint": "骑 (qí - đạp/cưỡi), 突然 (tūrán - đột nhiên), 迟到 (chídào - đến muộn), 打车 (dǎchē - bắt taxi).",
+      "analogy": "平时 là chuyện mọi hôm; 今天 mới là đáp án đề hỏi.",
+      "optionExplanations": {
+        "0": "Không nhắc tàu điện ngầm.",
+        "2": "Không nhắc đi bộ.",
+        "3": "Xe đạp chỉ là phương tiện mọi ngày (平时)."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Bình thường Tiểu Minh đạp xe đạp tới công ty."
+        },
+        {
+          "line": 2,
+          "note": "Sáng nay đột nhiên mưa to,"
+        },
+        {
+          "line": 3,
+          "note": "anh ấy không muốn đến muộn,"
+        },
+        {
+          "line": 4,
+          "note": "nên đã bắt taxi tới công ty."
+        }
+      ]
+    },
+    {
+      "question": "Đọc chỉ dẫn đường đi. Để đến ngân hàng, ta phải làm sao?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "从地铁站出来以后，\n一直往前走五分钟，\n在第二个路口向右转，\n银行就在医院旁边。",
+      "options": [
+        "Rẽ trái ngay ở cửa ga tàu điện ngầm",
+        "Ngân hàng nằm đối diện trường học",
+        "Đi thẳng 10 phút rồi rẽ phải",
+        "Đi thẳng 5 phút rồi rẽ phải ở ngã rẽ thứ hai"
+      ],
+      "correctIndices": [3],
+      "explanation": "往前走五分钟 (đi thẳng 5 phút) → 第二个路口向右转 (ngã rẽ thứ hai rẽ phải) → 医院旁边 (cạnh bệnh viện).",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "di-lai-va-thoi-tiet",
+      "level": "understand",
+      "hint": "地铁站 (dìtiězhàn - ga tàu điện ngầm), 往前走 (wǎng qián zǒu - đi thẳng), 路口 (lùkǒu - ngã rẽ), 向右转 (xiàng yòu zhuǎn - rẽ phải).",
+      "analogy": "Bám từng bước mũi tên: thẳng 5 phút → ngã 2 → phải → cạnh bệnh viện.",
+      "optionExplanations": {
+        "0": "Sai cả hướng (phải chứ không phải trái) lẫn khoảng cách.",
+        "1": "Ngân hàng cạnh bệnh viện (医院), không phải trường học.",
+        "2": "Đoạn văn nói 5 phút (五分钟), không phải 10 phút."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Sau khi ra khỏi ga tàu điện ngầm,"
+        },
+        {
+          "line": 2,
+          "note": "đi thẳng về phía trước 5 phút,"
+        },
+        {
+          "line": 3,
+          "note": "tới ngã rẽ thứ hai thì rẽ phải,"
+        },
+        {
+          "line": 4,
+          "note": "ngân hàng nằm ngay cạnh bệnh viện."
+        }
+      ]
+    },
+    {
+      "question": "Đọc kế hoạch nghỉ hè. Chọn TẤT CẢ thông tin ĐÚNG:",
+      "questionType": "multi",
+      "mediaType": "code",
+      "mediaContent": "今年暑假我打算去上海旅游。\n从河内坐飞机去大概三个半小时。\n我准备在上海玩五天。",
+      "options": [
+        "Người viết định đi du lịch Thượng Hải",
+        "Bay từ Hà Nội hết khoảng 3 tiếng rưỡi",
+        "Chuyến đi dự kiến kéo dài 5 ngày",
+        "Người viết định đi bằng tàu hỏa"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "暑假 (nghỉ hè), 打算去上海旅游 (đi Thượng Hải), 坐飞机大概三个半小时 (máy bay ~3,5 tiếng), 玩五天 (5 ngày). Không phải tàu hỏa.",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "di-lai-va-thoi-tiet",
+      "level": "recognize",
+      "hint": "暑假 (shǔjià - nghỉ hè), 大概 (dàgài - khoảng), 飞机 (fēijī - máy bay), 三个半小时 (3 tiếng rưỡi).",
+      "analogy": "Ghi nhớ 三个半 = 3,5 tiếng.",
+      "optionExplanations": {
+        "3": "Đoạn văn ghi 坐飞机 (đi máy bay), không phải tàu hỏa (火车)."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Kỳ nghỉ hè năm nay tôi dự định đi du lịch Thượng Hải."
+        },
+        {
+          "line": 2,
+          "note": "Bay từ Hà Nội tới mất khoảng 3 tiếng rưỡi."
+        },
+        {
+          "line": 3,
+          "note": "Tôi chuẩn bị chơi ở Thượng Hải 5 ngày."
+        }
+      ]
+    },
+    {
+      "question": "Đọc đoạn ngắn. Chuyến bay của cô Trần có đến đúng giờ không?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "陈老师的飞机原定下午两点到，\n因为上海下雪，\n飞机晚了一个小时。\n她三点才到机场。",
+      "options": [
+        "Không, đến muộn 1 tiếng (lúc 3 giờ)",
+        "Chuyến bay bị hủy sang ngày mai",
+        "Có, đến đúng lúc 2 giờ chiều",
+        "Đến sớm 1 tiếng (lúc 1 giờ)"
+      ],
+      "correctIndices": [0],
+      "explanation": "因为上海下雪 (vì Thượng Hải có tuyết rơi) → 晚了一个小时 (trễ 1 tiếng) → 三点才到机场 (3 giờ mới tới sân bay).",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "di-lai-va-thoi-tiet",
+      "level": "understand",
+      "hint": "原定 (yuándìng - dự kiến ban đầu), 下雪 (xiàxuě - tuyết rơi), 晚 (wǎn - muộn), 机场 (jīchǎng - sân bay).",
+      "analogy": "2 giờ dự kiến + 1 giờ trễ = 3 giờ hạ cánh.",
+      "optionExplanations": {
+        "1": "Chuyến bay vẫn tới lúc 3 giờ cùng ngày.",
+        "2": "2 giờ chỉ là lịch dự kiến ban đầu (原定).",
+        "3": "晚 là muộn, không phải sớm (早)."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Chuyến bay của cô Trần dự kiến 2 giờ chiều tới,"
+        },
+        {
+          "line": 2,
+          "note": "vì Thượng Hải có tuyết rơi,"
+        },
+        {
+          "line": 3,
+          "note": "nên máy bay trễ mất 1 tiếng."
+        },
+        {
+          "line": 4,
+          "note": "Mãi 3 giờ cô ấy mới tới sân bay."
+        }
+      ]
+    },
+    {
+      "question": "Đọc đoạn ngắn. Anh Lâm đi bộ tới nhà ga mất bao lâu so với đi xe buýt?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "从林先生家到火车站，\n走路要四十分钟，\n坐公共汽车只要十五分钟。\n他觉得坐车比走路快得多。",
+      "options": [
+        "Hai cách mất thời gian bằng nhau",
+        "Đi bộ lâu hơn đi xe buýt 25 phút",
+        "Đi bộ nhanh hơn đi xe buýt",
+        "Đi xe buýt mất 40 phút"
+      ],
+      "correctIndices": [1],
+      "explanation": "40 phút (đi bộ) − 15 phút (xe buýt) = 25 phút. Đúng với nhận xét 坐车比走路快得多 (đi xe nhanh hơn đi bộ nhiều).",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "di-lai-va-thoi-tiet",
+      "level": "apply",
+      "hint": "火车站 (huǒchēzhàn - ga tàu hỏa), 走路 (zǒulù - đi bộ), 只要 (zhǐyào - chỉ cần), 快得多 (nhanh hơn nhiều).",
+      "analogy": "Phép trừ nhỏ: 40 − 15 = 25 phút.",
+      "optionExplanations": {
+        "0": "Chênh nhau tới 25 phút.",
+        "2": "Ngược hoàn toàn với dữ kiện 40 phút vs 15 phút.",
+        "3": "40 phút là đi bộ, xe buýt chỉ 15 phút."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Từ nhà ông Lâm đến ga tàu hỏa,"
+        },
+        {
+          "line": 2,
+          "note": "đi bộ mất 40 phút,"
+        },
+        {
+          "line": 3,
+          "note": "đi xe buýt chỉ cần 15 phút."
+        },
+        {
+          "line": 4,
+          "note": "Ông ấy thấy đi xe nhanh hơn đi bộ rất nhiều."
+        }
+      ]
+    },
+    {
+      "question": "Đọc tin nhắn ngắn. Hai bạn chốt gặp nhau lúc mấy giờ?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "大明：我们下午三点去图书馆吧？\n小丽：我三点还有课，\n四点下课以后再去，可以吗？\n大明：好，那我们四点见！",
+      "options": [
+        "5 giờ chiều (五点)",
+        "Sáng mai",
+        "4 giờ chiều (四点)",
+        "3 giờ chiều (三点)"
+      ],
+      "correctIndices": [2],
+      "explanation": "Ban đầu Đại Minh rủ 3 giờ nhưng Tiểu Lệ còn tiết học tới 4 giờ. Câu chốt cuối cùng: 那我们四点见！ (Vậy 4 giờ gặp nhé!).",
+      "points": 1,
+      "durationSeconds": 50,
+      "topic": "hoc-tap-va-ban-be",
+      "level": "recognize",
+      "hint": "还有课 (hái yǒu kè - vẫn còn lớp học), 下课 (xiàkè - tan học), 见 (jiàn - gặp mặt).",
+      "analogy": "Trong tin nhắn hẹn giờ, luôn lấy giờ ở câu đồng ý chốt cuối.",
+      "optionExplanations": {
+        "0": "Không nhắc 5 giờ.",
+        "1": "Hai bạn hẹn chiều nay, không phải sáng mai.",
+        "3": "3 giờ Tiểu Lệ đang bận học trên lớp."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Đại Minh: 3 giờ chiều tụi mình đi thư viện nhé?"
+        },
+        {
+          "line": 2,
+          "note": "Tiểu Lệ: 3 giờ mình vẫn có tiết học,"
+        },
+        {
+          "line": 3,
+          "note": "4 giờ tan lớp rồi mới đi, được không?"
+        },
+        {
+          "line": 4,
+          "note": "Đại Minh: Được, vậy 4 giờ tụi mình gặp!"
+        }
+      ]
+    },
+    {
+      "question": "Đọc ghi chú lớp học. Hôm nay vì sao bạn Mai không tới lớp?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "王老师，您好！\n小梅昨天感冒生病了，\n今天不能来上课。\n她在家休息，明天再来。",
+      "options": [
+        "Vì cô ấy đi thi môn tiếng Anh",
+        "Vì cô ấy nhầm lịch học",
+        "Vì cô ấy bận đi du lịch",
+        "Vì cô ấy bị cảm ốm nên phải nghỉ ở nhà"
+      ],
+      "correctIndices": [3],
+      "explanation": "Dòng 2 nêu rõ nguyên nhân: 昨天感冒生病了 (hôm qua bị cảm ốm) nên hôm nay ở nhà nghỉ ngơi (休息).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "hoc-tap-va-ban-be",
+      "level": "recognize",
+      "hint": "感冒 (gǎnmào - bị cảm), 生病 (shēngbìng - ốm), 休息 (xiūxi - nghỉ ngơi), 来上课 (tới lớp).",
+      "analogy": "Chú ý cả ngày mai: 明天再来 (mai mới đến lại) → dùng 再 rất chuẩn!",
+      "optionExplanations": {
+        "0": "Không nhắc thi tiếng Anh.",
+        "1": "Không nhắc nhầm lịch.",
+        "2": "Không nhắc đi du lịch."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Em chào thầy/cô Vương!"
+        },
+        {
+          "line": 2,
+          "note": "Tiểu Mai hôm qua bị cảm ốm,"
+        },
+        {
+          "line": 3,
+          "note": "hôm nay không thể đến lớp học."
+        },
+        {
+          "line": 4,
+          "note": "Bạn ấy nghỉ ngơi ở nhà, ngày mai sẽ đi học lại."
+        }
+      ]
+    },
+    {
+      "question": "Đọc đoạn ngắn. Bài thi lần này diễn ra vào ngày nào và ở đâu?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "下星期一有汉语考试。\n考试从上午九点开始，\n在教学楼三零二教室。\n请大家带好铅笔和水。",
+      "options": [
+        "Thứ Hai tới, phòng 302 tòa nhà giảng đường",
+        "Chủ nhật này, phòng 302",
+        "Thứ Sáu này, trong thư viện",
+        "Thứ Hai tới, phòng 203 buổi chiều"
+      ],
+      "correctIndices": [0],
+      "explanation": "下星期一 = thứ Hai tới; 上午九点 = 9 giờ sáng; 教学楼三零二教室 = phòng 302 tòa nhà giảng đường.",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "hoc-tap-va-ban-be",
+      "level": "recognize",
+      "hint": "开始 (kāishǐ - bắt đầu), 教学楼 (jiàoxuélóu - tòa nhà giảng đường), 教室 (jiàoshì - phòng học), 铅笔 (qiānbǐ - bút chì).",
+      "analogy": "Đọc từng chữ số phòng 三零二 → 302.",
+      "optionExplanations": {
+        "1": "Sai ngày thi.",
+        "2": "Sai cả ngày lẫn địa điểm.",
+        "3": "Đảo số phòng thành 203 và sai buổi."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Thứ Hai tuần tới có bài thi tiếng Trung."
+        },
+        {
+          "line": 2,
+          "note": "Bài thi bắt đầu từ 9 giờ sáng,"
+        },
+        {
+          "line": 3,
+          "note": "tại phòng học 302 tòa nhà giảng đường."
+        },
+        {
+          "line": 4,
+          "note": "Mọi người hãy mang đủ bút chì và nước uống."
+        }
+      ]
+    },
+    {
+      "question": "Đọc đoạn ngắn về sở thích. Chọn TẤT CẢ thông tin ĐÚNG:",
+      "questionType": "multi",
+      "mediaType": "code",
+      "mediaContent": "我有两个好朋友，叫小安和小文。\n小安喜欢听音乐，小文喜欢踢足球。\n我们周末常常一起去喝奶茶。",
+      "options": [
+        "Người viết có hai người bạn thân",
+        "Tiểu An thích nghe nhạc",
+        "Tiểu Văn thích đá bóng",
+        "Cuối tuần họ hay đi bơi cùng nhau"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "听音乐 = nghe nhạc (Tiểu An); 踢足球 = đá bóng (Tiểu Văn). Cuối tuần họ cùng uống trà sữa (喝奶茶), không phải đi bơi.",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "hoc-tap-va-ban-be",
+      "level": "understand",
+      "hint": "听音乐 (tīng yīnyuè - nghe nhạc), 踢足球 (tī zúqiú - đá bóng), 奶茶 (nǎichá - trà sữa).",
+      "analogy": "Ghép đúng từng cặp tên riêng với sở thích tránh bị đổi chéo.",
+      "optionExplanations": {
+        "3": "Dòng cuối nói 喝奶茶 (uống trà sữa), không nhắc đi bơi (游泳)."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Tôi có hai người bạn thân là Tiểu An và Tiểu Văn."
+        },
+        {
+          "line": 2,
+          "note": "Tiểu An thích nghe nhạc, Tiểu Văn thích đá bóng."
+        },
+        {
+          "line": 3,
+          "note": "Cuối tuần chúng tôi thường cùng đi uống trà sữa."
+        }
+      ]
+    },
+    {
+      "question": "Đọc đoạn ngắn. Kết quả thi của Tiểu Hoa thế nào?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "小华每天都在图书馆复习。\n以前她觉得写汉字很难，\n现在她考了九十五分，\n老师高兴地说她进步很大。",
+      "options": [
+        "Điểm thấp hơn lần thi trước",
+        "Không đạt vì chữ Hán vẫn rất khó",
+        "Rất tốt (95 điểm) và được cô khen tiến bộ lớn",
+        "Chưa có điểm thi"
+      ],
+      "correctIndices": [2],
+      "explanation": "以前 (trước kia) thấy khó, nhưng 现在 (bây giờ) thi được 95 điểm (九十五分) và cô khen 进步很大 (tiến bộ rất lớn).",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "hoc-tap-va-ban-be",
+      "level": "understand",
+      "hint": "复习 (fùxí - ôn tập), 以前 (yǐqián - trước kia), 分 (fēn - điểm), 进步 (jìnbù - tiến bộ).",
+      "analogy": "Nhìn cặp đối chiếu 以前 (khó) → 现在 (95 điểm).",
+      "optionExplanations": {
+        "0": "Không nhắc tụt điểm.",
+        "1": "Đó chỉ là cảm nhận trước đây (以前).",
+        "3": "Đã có điểm rõ ràng là 95 điểm."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Tiểu Hoa mỗi ngày đều ôn bài ở thư viện."
+        },
+        {
+          "line": 2,
+          "note": "Trước đây bạn ấy thấy viết chữ Hán rất khó,"
+        },
+        {
+          "line": 3,
+          "note": "bây giờ bạn ấy thi được 95 điểm,"
+        },
+        {
+          "line": 4,
+          "note": "thầy/cô vui vẻ khen bạn ấy tiến bộ rất lớn."
+        }
+      ]
+    },
+    {
+      "question": "Đọc đoạn hội thoại ngắn. Vì sao Tiểu Minh mượn sách của Tiểu Lan?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "小明：小兰，你的汉语书能借我吗？\n小兰：可以啊，你的书呢？\n小明：我今天忘了带，明天还你。",
+      "options": [
+        "Vì Tiểu Minh chưa từng mua sách",
+        "Vì sách của Tiểu Minh bị mất",
+        "Vì Tiểu Lan muốn tặng sách cho Minh",
+        "Vì hôm nay Tiểu Minh quên mang sách"
+      ],
+      "correctIndices": [3],
+      "explanation": "Tiểu Minh nói rõ: 我今天忘了带，明天还你 (hôm nay tớ quên mang, mai trả lại cậu). Chú ý 还 ở đây đọc huán (trả lại).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "hoc-tap-va-ban-be",
+      "level": "recognize",
+      "hint": "借 (jiè - mượn/cho mượn), 忘了带 (wàng le dài - quên mang theo), 还 (huán - trả lại).",
+      "analogy": "Cặp động từ đối ứng: 借 (mượn) ↔ 还 (huán - trả lại).",
+      "optionExplanations": {
+        "0": "Minh có sách nhưng quên mang ở nhà.",
+        "1": "Không nhắc mất sách.",
+        "2": "Lan chỉ cho mượn (借), Minh hẹn mai trả (还)."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Tiểu Minh: Lan ơi, cho tớ mượn sách tiếng Trung nhé?"
+        },
+        {
+          "line": 2,
+          "note": "Tiểu Lan: Được chứ, sách của cậu đâu?"
+        },
+        {
+          "line": 3,
+          "note": "Tiểu Minh: Hôm nay tớ quên mang, ngày mai tớ trả cậu."
+        }
+      ]
+    }
+  ]
+}

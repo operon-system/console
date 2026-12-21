@@ -150,6 +150,7 @@ export async function installPack(
           description: validated.description,
           difficulty: validated.difficulty,
           id: quizId,
+          language: validated.language,
           logo: validated.logo,
           source: `hub:${validated.id}@${pack.version}`,
           tags: validated.tags,

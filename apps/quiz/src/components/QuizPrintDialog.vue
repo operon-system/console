@@ -60,6 +60,7 @@ function handlePrint() {
         fullName: $t('quiz.printFullName'),
         score: $t('quiz.scoreLabel'),
       },
+      lang: props.quiz.language,
       shuffleOptions: form.shuffleOptions,
       shuffleQuestions: form.shuffleQuestions,
       startingCode: form.startingCode,

@@ -40,6 +40,16 @@ describe('score-card helper', () => {
     expect(exact).toEqual(['AAA BBB', 'CCC DDD']);
   });
 
+  it('wraps space-free Chinese titles by character instead of truncating on line 1', () => {
+    const ctx = makeMeasureCtx(10);
+    // maxWidth 60 fits 6 chars per line
+    const exact = wrapText(ctx, '初级汉语综合模拟测试题库', 60, 2);
+    expect(exact).toEqual(['初级汉语综合', '模拟测试题库']);
+
+    const overflow = wrapText(ctx, '初级汉语综合模拟测试题库大全', 60, 2);
+    expect(overflow).toEqual(['初级汉语综合', '模拟测试题…']);
+  });
+
   it('returns cancelled when the OS share sheet is aborted', async () => {
     const fakeCtx = {
       arcTo: vi.fn(),

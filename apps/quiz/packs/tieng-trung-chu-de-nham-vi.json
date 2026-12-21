@@ -1,0 +1,894 @@
+{
+  "$schema": "./quiz-pack.schema.json",
+  "id": "tieng-trung-chu-de-nham-vi",
+  "slug": "tieng-trung-chu-de-nham-vi",
+  "title": "Tiếng Trung: Phân biệt chữ Hán dễ nhầm",
+  "description": "25 câu trắc nghiệm trung cấp giúp người Việt phân biệt các cặp chữ Hán na ná nhau như 大/太/天, 买/卖, 二/两, 午/牛, 已/己, 人/入/八, 日/目, 未/末, 问/间, 他/她/它, 找/我, 白/百. Có hình SVG tô đỏ nét khác biệt, 4 bài học, 20 thẻ từ và 5 bảng so sánh.",
+  "category": "tieng-trung",
+  "difficulty": "medium",
+  "language": "zh-CN",
+  "published": true,
+  "tags": ["tieng-trung", "nguoi-moi", "chu-de-nham", "hsk-1"],
+  "logo": "/logos/chinese.svg",
+  "lessons": [
+    {
+      "id": "bai-1-net-don-co-ban",
+      "topic": "net-don-co-ban",
+      "title": "Nhóm nét đơn cơ bản: 大/太/天, 人/入/八, 二/两",
+      "summary": "Những chữ ít nét thường chỉ lệch đúng một nét chấm, một đường ngang trên đỉnh hoặc vị trí giao nhau. Khi đọc lướt rất dễ nhầm đại từ/tính từ cơ bản như 大 (dà - to), 太 (tài - quá), 天 (tiān - trời), hay nhầm 人 (rén - người) với 入 (rù - vào) và 八 (bā - tám). Riêng 二 (èr) và 两 (liǎng) không giống nét mà dễ nhầm về cách dùng số đếm với lượng từ.",
+      "analogy": "Giống như biển báo giao thông: chỉ khác một vạch chéo hay vị trí mũi tên là ý nghĩa hoàn toàn ngược lại.",
+      "code": "大 (dà): to lớn\n太 (tài): thêm dấu chấm dưới = quá, lắm\n天 (tiān): thêm 1 nét ngang trên = bầu trời, ngày\n人 (rén): nét phẩy cao hơn nét mác (người)\n入 (rù): nét mác trùm lên đầu nét phẩy (đi vào)\n八 (bā): hai nét tách rời nhau (số 8)",
+      "terms": ["大", "太", "天", "人", "入", "八", "二", "两"]
+    },
+    {
+      "id": "bai-2-them-bot-mot-net",
+      "topic": "them-bot-mot-net",
+      "title": "Thêm bớt & độ dài một nét: 日/目, 未/末, 午/牛, 白/百",
+      "summary": "Nhóm này đánh lừa thị giác qua số lượng nét ngang trong khung hoặc một nét nhô ra hay thụt vào. Hãy bám vào ý nghĩa gốc: 日 (rì - mặt trời) có 1 vạch giữa, 目 (mù - con mắt) có 2 vạch giống hai mi mắt; 白 (bái - trắng) có phẩy ngắn trên nóc, 百 (bǎi - trăm) thêm 1 nét ngang số 一 (yī) trên cùng. Với 未/末 và 午/牛, hãy phóng to phần đầu và độ dài thanh ngang.",
+      "analogy": "Như mầm cây đang lớn: chưa tới ngọn (未 - chưa) thì nét trên ngắn; tới tận đỉnh (末 - cuối) thì nét trên dài.",
+      "code": "日 (rì): 1 vạch ngang → mặt trời, ngày\n目 (mù): 2 vạch ngang → con mắt\n未 (wèi): trên ngắn, dưới dài → chưa\n末 (mò): trên dài, dưới ngắn → cuối cùng\n午 (wǔ): nét sổ không nhô → buổi trưa\n牛 (niú): nét sổ nhô lên → con bò",
+      "terms": ["日", "目", "未", "末", "午", "牛", "白", "百"]
+    },
+    {
+      "id": "bai-3-khung-va-bo-thu",
+      "topic": "khung-va-bo-thu",
+      "title": "Khung cửa, vòng hở và chữ đối nghĩa: 问/间, 已/己, 买/卖",
+      "summary": "Các chữ đặt trong khung cửa 门 (mén) hoặc mang vòng cong góc trái rất dễ đọc sai khi kích thước chữ nhỏ. Trong 问 (wèn - hỏi) có cái miệng 口 (kǒu) ở giữa để mở lời hỏi; trong 间 (jiān - gian, khoảng) có mặt trời 日 (rì) chiếu vào phòng. Tương tự, 买 (mǎi - mua) và 卖 (mài - bán) cùng thanh mẫu nhưng khác dấu thanh 3/4 và chữ 十 (shí) trên đỉnh chữ 卖.",
+      "analogy": "Mở miệng 口 trước cửa 门 là hỏi (问); ánh nắng 日 lọt qua khung cửa 门 là gian phòng (间).",
+      "code": "问 (wèn) = 门 + 口 → hỏi\n间 (jiān) = 门 + 日 → gian phòng, khoảng giữa\n已 (yǐ): nét dọc bên trái lên một nửa → đã\n己 (jǐ): mở hoàn toàn → tự mình\n买 (mǎi): thanh 3 → mua\n卖 (mài): thêm 十 trên đầu, thanh 4 → bán",
+      "terms": ["问", "间", "已", "己", "买", "卖"]
+    },
+    {
+      "id": "bai-4-dai-tu-va-hinh-gan",
+      "topic": "dai-tu-va-hinh-gan",
+      "title": "Đại từ đồng âm & cặp gần hình: 他/她/它, 找/我",
+      "summary": "Trong giao tiếp nói, 他, 她, 它 đều phát âm giống hệt nhau là tā, nhưng chữ viết phân biệt rạch ròi theo bộ thủ bên trái/trên: bộ nhân đứng 亻 cho nam giới/người nói chung, bộ nữ 女 cho nữ giới, và bộ miên 宀 cho đồ vật/con vật. Riêng cặp 找 (zhǎo - tìm) và 我 (wǒ - tôi) cùng chứa bộ qua 戈 bên phải nhưng khác phần bên trái (bộ tay 扌 vs nét phẩy-ngang).",
+      "analogy": "Như ba chìa khóa giống nhau phần răng nhưng khác màu tay cầm: tai nghe chỉ nghe thấy tā, mắt phải nhìn bộ thủ để biết đang chỉ ai hay cái gì.",
+      "code": "他 (tā) = 亻 + 也 → anh ấy / họ (chung)\n她 (tā) = 女 + 也 → cô ấy\n它 (tā) = 宀 + 匕 → nó (đồ vật, con vật)\n找 (zhǎo) = 扌 + 戈 → tìm kiếm (dùng tay đi tìm)\n我 (wǒ) = 手 biến thể + 戈 → tôi",
+      "terms": ["他", "她", "它", "找", "我"]
+    }
+  ],
+  "terms": [
+    {
+      "term": "大 (dà)",
+      "definition": "To, lớn; Hán-Việt: đại. Chỉ gồm 3 nét cơ bản.",
+      "analogy": "Giống hình một người dang rộng tay chân cho thấy kích thước lớn.",
+      "confuseWith": "太 (tài, có thêm 1 dấu chấm dưới) và 天 (tiān, thêm 1 nét ngang trên).",
+      "example": "这个苹果很大。\nZhège píngguǒ hěn dà.\nQuả táo này rất to.",
+      "topic": "net-don-co-ban"
+    },
+    {
+      "term": "太 (tài)",
+      "definition": "Quá, lắm; Hán-Việt: thái. Thường đi kèm 了 (le) trong cấu trúc 太…了.",
+      "analogy": "Chữ 大 quá sức đến mức rơi xuống một giọt mồ hôi là nét chấm.",
+      "confuseWith": "大 (dà, không có chấm) và 犬 (quǎn - chó, chấm ở góc trên phải).",
+      "example": "今天太热了！\nJīntiān tài rè le!\nHôm nay nóng quá!",
+      "topic": "net-don-co-ban"
+    },
+    {
+      "term": "天 (tiān)",
+      "definition": "Bầu trời, ngày; Hán-Việt: thiên.",
+      "analogy": "Một nét ngang phẳng che ngay trên đầu chữ 大 là bầu trời.",
+      "confuseWith": "夫 (fū - chồng, nét sổ xuyên hẳn qua nét ngang trên cùng).",
+      "example": "今天天气很好。\nJīntiān tiānqì hěn hǎo.\nThời tiết hôm nay rất đẹp.",
+      "topic": "net-don-co-ban"
+    },
+    {
+      "term": "人 (rén)",
+      "definition": "Người; Hán-Việt: nhân. Nét phẩy bên trái cao hơn nét mác bên phải.",
+      "analogy": "Người đứng nghiêng hai chân tựa vào nhau.",
+      "confuseWith": "入 (rù - vào, nét mác cao hơn) và 八 (bā - tám, hai nét tách rời).",
+      "example": "他是中国人。\nTā shì Zhōngguórén.\nAnh ấy là người Trung Quốc.",
+      "topic": "net-don-co-ban"
+    },
+    {
+      "term": "入 (rù)",
+      "definition": "Đi vào, nhập; Hán-Việt: nhập. Nét mác bên phải nhô cao và trùm lên nét phẩy.",
+      "analogy": "Nét mác như cánh cửa nghiêng mở lối đi vào trong.",
+      "confuseWith": "人 (rén - người, nét phẩy bắt đầu từ đỉnh).",
+      "example": "请从这里入口进去。\nQǐng cóng zhèlǐ rùkǒu jìnqù.\nMời đi vào từ lối vào này.",
+      "topic": "net-don-co-ban"
+    },
+    {
+      "term": "八 (bā)",
+      "definition": "Số tám (8); Hán-Việt: bát. Hai nét tách rời hoàn toàn.",
+      "analogy": "Hai chân đứng tách hẳn ra hai bên không chạm đỉnh.",
+      "confuseWith": "人 (rén) và 入 (rù) đều dính vào nhau ở gần đỉnh.",
+      "example": "现在八点半。\nXiànzài bā diǎn bàn.\nBây giờ là 8 giờ rưỡi.",
+      "topic": "net-don-co-ban"
+    },
+    {
+      "term": "二 (èr)",
+      "definition": "Số hai (2); dùng khi đếm số, đọc số điện thoại, số thứ tự (第二).",
+      "analogy": "Hai vạch ngang song song giống số 2 La Mã xoay ngang.",
+      "confuseWith": "两 (liǎng), dùng trước lượng từ như 两个人, 两本书.",
+      "example": "今天是二月十二号。\nJīntiān shì èr yuè shí’èr hào.\nHôm nay là ngày 12 tháng 2.",
+      "topic": "net-don-co-ban"
+    },
+    {
+      "term": "两 (liǎng)",
+      "definition": "Hai (số lượng); dùng trước lượng từ và trước 百/千/万 khi nói số lượng.",
+      "analogy": "Khung cửa cân đối hai bên tượng trưng cho một cặp song hành.",
+      "confuseWith": "二 (èr), không nói 二个人 hoặc 二本书.",
+      "example": "我买了两本书。\nWǒ mǎi le liǎng běn shū.\nTôi đã mua hai quyển sách.",
+      "topic": "net-don-co-ban"
+    },
+    {
+      "term": "日 (rì)",
+      "definition": "Mặt trời, ngày; Hán-Việt: nhật. Bên trong khung chỉ có 1 nét ngang.",
+      "analogy": "Một tia nắng ngang ở giữa ô cửa sổ tròn.",
+      "confuseWith": "目 (mù - mắt, có 2 nét ngang bên trong) và 白 (bái - trắng, có thêm nét phẩy trên).",
+      "example": "生日快乐！\nShēngrì kuàilè!\nChúc mừng sinh nhật!",
+      "topic": "them-bot-mot-net"
+    },
+    {
+      "term": "目 (mù)",
+      "definition": "Con mắt, mục; Hán-Việt: mục. Bên trong khung có 2 nét ngang.",
+      "analogy": "Con mắt nhìn dọc có hai khoảng sáng tối nên chia làm 2 vạch ngang.",
+      "confuseWith": "日 (rì - ngày, chỉ có 1 nét ngang giữa).",
+      "example": "这个题目有点难。\nZhège tímù yǒudiǎn nán.\nĐề bài/câu hỏi này hơi khó.",
+      "topic": "them-bot-mot-net"
+    },
+    {
+      "term": "未 (wèi)",
+      "definition": "Chưa, tương lai (未来); Hán-Việt: vị. Nét ngang TRÊN ngắn, DƯỚI dài.",
+      "analogy": "Cành trên còn nhỏ ngắn vì cây chưa trưởng thành hết.",
+      "confuseWith": "末 (mò - cuối cùng, nét ngang trên dài hơn dưới).",
+      "example": "祝你未来顺利。\nZhù nǐ wèilái shùnlì.\nChúc tương lai của bạn thuận lợi.",
+      "topic": "them-bot-mot-net"
+    },
+    {
+      "term": "末 (mò)",
+      "definition": "Cuối cùng, ngọn (周末); Hán-Việt: mạt. Nét ngang TRÊN dài, DƯỚI ngắn.",
+      "analogy": "Tới đỉnh rồi nên nhánh trên xòe dài nhất.",
+      "confuseWith": "未 (wèi - chưa, nét ngang trên ngắn hơn dưới).",
+      "example": "周末你去哪儿？\nZhōumò nǐ qù nǎr?\nCuối tuần bạn đi đâu?",
+      "topic": "them-bot-mot-net"
+    },
+    {
+      "term": "午 (wǔ)",
+      "definition": "Buổi trưa (中午, 上午, 下午); Hán-Việt: ngọ. Nét sổ dọc KHÔNG nhô lên khỏi nét ngang trên.",
+      "analogy": "Giữa trưa mặt trời đứng đỉnh nên không có sừng nhô ra.",
+      "confuseWith": "牛 (niú - con bò, nét sổ nhô lên như cái sừng).",
+      "example": "中午我们一起吃饭吧。\nZhōngwǔ wǒmen yìqǐ chīfàn ba.\nBuổi trưa chúng ta cùng ăn cơm nhé.",
+      "topic": "them-bot-mot-net"
+    },
+    {
+      "term": "牛 (niú)",
+      "definition": "Con bò; Hán-Việt: ngưu. Nét sổ dọc NHÔ LÊN trên nét ngang trên cùng.",
+      "analogy": "Đoạn nhô lên trên chính là sừng bò!",
+      "confuseWith": "午 (wǔ - buổi trưa, đầu phẳng không nhô lên).",
+      "example": "我每天喝一杯牛奶。\nWǒ měitiān hē yì bēi niúnǎi.\nMỗi ngày tôi uống một cốc sữa bò.",
+      "topic": "them-bot-mot-net"
+    },
+    {
+      "term": "已 (yǐ)",
+      "definition": "Đã (已经); Hán-Việt: dĩ. Nét sổ bên trái nhô lên MỘT NỬA khe hở.",
+      "analogy": "Cửa đã đóng một nửa biểu thị việc đã xảy ra.",
+      "confuseWith": "己 (jǐ - tự mình, hở hoàn toàn) và 巳 (sì - tỵ, đóng kín hoàn toàn).",
+      "example": "他已经回家了。\nTā yǐjīng huíjiā le.\nAnh ấy đã về nhà rồi.",
+      "topic": "khung-va-bo-thu"
+    },
+    {
+      "term": "己 (jǐ)",
+      "definition": "Tự mình (自己); Hán-Việt: kỷ. Góc trái trên MỞ HOÀN TOÀN.",
+      "analogy": "Cánh cửa mở rộng để chính mình bước vào.",
+      "confuseWith": "已 (yǐ - đã, đóng một nửa).",
+      "example": "我自己做饭。\nWǒ zìjǐ zuòfàn.\nTôi tự nấu cơm.",
+      "topic": "khung-va-bo-thu"
+    },
+    {
+      "term": "问 (wèn)",
+      "definition": "Hỏi; Hán-Việt: vấn. Gồm khung cửa 门 và cái miệng 口 ở trong.",
+      "analogy": "Ghé miệng vào cửa hỏi thăm đường.",
+      "confuseWith": "间 (jiān - gian phòng, bên trong là chữ 日).",
+      "example": "请问，洗手间在哪儿？\nQǐngwèn, xǐshǒujiān zài nǎr?\nXin hỏi, nhà vệ sinh ở đâu ạ?",
+      "topic": "khung-va-bo-thu"
+    },
+    {
+      "term": "间 (jiān)",
+      "definition": "Gian phòng, khoảng thời gian (时间, 房间); Hán-Việt: gian. Gồm 门 và 日.",
+      "analogy": "Ánh mặt trời 日 rọi qua cánh cửa 门 vào gian phòng.",
+      "confuseWith": "问 (wèn - hỏi, bên trong là chữ 口).",
+      "example": "这间房间很大。\nZhè jiān fángjiān hěn dà.\nCăn phòng này rất lớn.",
+      "topic": "khung-va-bo-thu"
+    },
+    {
+      "term": "买 (mǎi)",
+      "definition": "Mua; Hán-Việt: mãi. Thanh 3, không có chữ 十 trên đỉnh.",
+      "analogy": "Trống trơn ở trên đầu — bỏ tiền ra mua hàng mang về.",
+      "confuseWith": "卖 (mài - bán, thêm chữ 十 trên đỉnh và đọc thanh 4).",
+      "example": "我想买一件衣服。\nWǒ xiǎng mǎi yí jiàn yīfu.\nTôi muốn mua một cái áo.",
+      "topic": "khung-va-bo-thu"
+    },
+    {
+      "term": "卖 (mài)",
+      "definition": "Bán; Hán-Việt: mại. Thanh 4, có thêm chữ 十 trên đầu chữ 买.",
+      "analogy": "Thêm chữ 十 (mười/tiền cộng thêm) lên đầu chữ mua thành đi bán hàng lấy lời.",
+      "confuseWith": "买 (mǎi - mua, thanh 3, thiếu chữ 十 trên đỉnh).",
+      "example": "这家店卖水果。\nZhè jiā diàn mài shuǐguǒ.\nCửa hàng này bán trái cây.",
+      "topic": "khung-va-bo-thu"
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "comp-mai-mai",
+      "title": "So sánh 买 (mua) và 卖 (bán)",
+      "analogy": "Đứng bán phải có thêm hàng chất lên đầu (十).",
+      "columns": ["买 (mǎi)", "卖 (mài)"],
+      "rows": [
+        {
+          "aspect": "Nghĩa tiếng Việt",
+          "a": "Mua",
+          "b": "Bán"
+        },
+        {
+          "aspect": "Dấu thanh",
+          "a": "Thanh 3 (mǎi - trầm xuống rồi lên)",
+          "b": "Thanh 4 (mài - rơi mạnh xuống)"
+        },
+        {
+          "aspect": "Dấu hiệu nét chữ",
+          "a": "Không có chữ 十 trên đầu",
+          "b": "Có chữ 十 đặt trên đỉnh chữ 买"
+        },
+        {
+          "aspect": "Ví dụ ngắn",
+          "a": "买书 (mua sách)",
+          "b": "卖书 (bán sách)"
+        }
+      ]
+    },
+    {
+      "id": "comp-er-liang",
+      "title": "So sánh 二 (èr) và 两 (liǎng)",
+      "analogy": "Đếm số dùng 二, ghép với lượng từ mang đồ đếm dùng 两.",
+      "columns": ["二 (èr)", "两 (liǎng)"],
+      "rows": [
+        {
+          "aspect": "Khi đếm số, số thứ tự",
+          "a": "一、二、三; 第二 (thứ hai)",
+          "b": "Không dùng để đếm dãy số"
+        },
+        {
+          "aspect": "Ngày tháng, số điện thoại",
+          "a": "二月, 十二号, 二十八 (èrshíbā)",
+          "b": "Không dùng cho số phòng/số máy"
+        },
+        {
+          "aspect": "Trước lượng từ",
+          "a": "Không nói 二个人 (sai)",
+          "b": "两个人, 两杯茶 (đúng)"
+        },
+        {
+          "aspect": "Trước 百 / 千 / 万",
+          "a": "二百 (chấp nhận cả hai)",
+          "b": "两百, 两千, 两万 (phổ biến hơn)"
+        }
+      ]
+    },
+    {
+      "id": "comp-wu-niu",
+      "title": "So sánh 午 (trưa) và 牛 (bò)",
+      "analogy": "Con bò mới có sừng nhô lên trên đỉnh chữ.",
+      "columns": ["午 (wǔ)", "牛 (niú)"],
+      "rows": [
+        {
+          "aspect": "Nghĩa tiếng Việt",
+          "a": "Buổi trưa (中午, 上午, 下午)",
+          "b": "Con bò (牛奶, 牛肉)"
+        },
+        {
+          "aspect": "Nét sổ dọc ở đỉnh",
+          "a": "Dừng lại ở nét ngang trên (phẳng)",
+          "b": "Nhô cao xuyên qua nét ngang trên"
+        },
+        {
+          "aspect": "Pinyin & Thanh điệu",
+          "a": "wǔ (thanh 3)",
+          "b": "niú (thanh 2)"
+        }
+      ]
+    },
+    {
+      "id": "comp-yi-ji",
+      "title": "So sánh 已 (đã) và 己 (tự mình)",
+      "analogy": "Khẩu quyết: 己 (mở), 已 (nửa), 巳 (đóng kín).",
+      "columns": ["已 (yǐ)", "己 (jǐ)"],
+      "rows": [
+        {
+          "aspect": "Nghĩa tiếng Việt",
+          "a": "Đã (已经)",
+          "b": "Tự mình (自己)"
+        },
+        {
+          "aspect": "Góc trái trên",
+          "a": "Nét sổ kéo lên đóng MỘT NỬA",
+          "b": "Mở hoàn toàn (không vươn lên)"
+        },
+        {
+          "aspect": "Pinyin",
+          "a": "yǐ (thanh 3)",
+          "b": "jǐ (thanh 3)"
+        }
+      ]
+    },
+    {
+      "id": "comp-wei-mo",
+      "title": "So sánh 未 (chưa) và 末 (cuối)",
+      "analogy": "Trên NGẮN là chưa (未), trên DÀI là cuối (末).",
+      "columns": ["未 (wèi)", "末 (mò)"],
+      "rows": [
+        {
+          "aspect": "Nghĩa tiếng Việt",
+          "a": "Chưa, tương lai (未来)",
+          "b": "Cuối cùng (周末)"
+        },
+        {
+          "aspect": "Độ dài hai nét ngang",
+          "a": "Trên NGẮN, dưới DÀI",
+          "b": "Trên DÀI, dưới NGẮN"
+        },
+        {
+          "aspect": "Pinyin",
+          "a": "wèi (thanh 4)",
+          "b": "mò (thanh 4)"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "Quan sát hai chữ Hán A và B trong hình. Đâu là cặp nghĩa đúng theo thứ tự A – B?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 158' width='320' height='158'%3E%3Crect x='2' y='2' width='316' height='154' rx='12' fill='%23f8fafc' stroke='%23cbd5e1' stroke-width='2'/%3E%3Ctext x='160' y='20' text-anchor='middle' font-family='sans-serif' font-size='12' font-weight='600' fill='%23475569'%3EPhân biệt dựa vào nét đỏ%3C/text%3E%3Crect x='16' y='30' width='136' height='108' rx='10' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='1.5'/%3E%3Cg transform='translate(34,26)'%3E%3Cpath d='M22 44 L78 44' stroke='%230f172a' stroke-width='6' stroke-linecap='round' fill='none'/%3E%3Cpath d='M50 18 Q48 62 20 88' stroke='%230f172a' stroke-width='6' stroke-linecap='round' fill='none'/%3E%3Cpath d='M50 48 Q62 70 80 88' stroke='%230f172a' stroke-width='6' stroke-linecap='round' fill='none'/%3E%3Cpath d='M48 70 L59 83' stroke='%23dc2626' stroke-width='7' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='53' cy='76' r='13' fill='none' stroke='%23dc2626' stroke-width='1.5' stroke-dasharray='3 2'/%3E%3C/g%3E%3Ctext x='84' y='132' text-anchor='middle' font-family='sans-serif' font-size='11' font-weight='600' fill='%23475569'%3EA%3C/text%3E%3Crect x='168' y='30' width='136' height='108' rx='10' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='1.5'/%3E%3Cg transform='translate(186,26)'%3E%3Cpath d='M28 24 L72 24' stroke='%23dc2626' stroke-width='7' stroke-linecap='round' fill='none'/%3E%3Cpath d='M20 48 L80 48' stroke='%230f172a' stroke-width='6' stroke-linecap='round' fill='none'/%3E%3Cpath d='M50 24 Q48 66 20 88' stroke='%230f172a' stroke-width='6' stroke-linecap='round' fill='none'/%3E%3Cpath d='M50 48 Q62 72 80 88' stroke='%230f172a' stroke-width='6' stroke-linecap='round' fill='none'/%3E%3C/g%3E%3Ctext x='236' y='132' text-anchor='middle' font-family='sans-serif' font-size='11' font-weight='600' fill='%23475569'%3EB%3C/text%3E%3C/svg%3E",
+      "options": [
+        "A: quá (太) – B: trời (天)",
+        "A: to (大) – B: trời (天)",
+        "A: quá (太) – B: to (大)",
+        "A: trời (天) – B: quá (太)"
+      ],
+      "correctIndices": [0],
+      "explanation": "Hình A là chữ 大 thêm một dấu chấm dưới thành 太 (tài - quá). Hình B là chữ 大 thêm một nét ngang trên đỉnh thành 天 (tiān - trời, ngày).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "net-don-co-ban",
+      "level": "recognize",
+      "hint": "Chú ý vị trí nét màu đỏ: chấm nhỏ ở dưới hay nét ngang che trên đầu?",
+      "analogy": "Đội thêm mái che trên đầu chữ 大 là bầu trời (天); rơi thêm một chấm dưới là quá lắm (太).",
+      "optionExplanations": {
+        "1": "Hình A có nét chấm đỏ ở dưới nên không phải 大.",
+        "2": "Hình B có nét ngang đỏ trên đầu nên là 天, không phải 大.",
+        "3": "Ngược thứ tự A và B."
+      }
+    },
+    {
+      "question": "Trong ba chữ ở hình dưới (A, B, C), chữ nào mang nghĩa là \"đi vào\" (rù)?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 156' width='360' height='156'%3E%3Crect x='2' y='2' width='356' height='152' rx='12' fill='%23f8fafc' stroke='%23cbd5e1' stroke-width='2'/%3E%3Ctext x='180' y='20' text-anchor='middle' font-family='sans-serif' font-size='12' font-weight='600' fill='%23475569'%3ESo sánh ba chữ dễ nhầm nét phẩy – mác%3C/text%3E%3Crect x='12' y='30' width='104' height='108' rx='10' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='1.5'/%3E%3Cg transform='translate(14,26)'%3E%3Cpath d='M50 18 Q42 62 20 88' stroke='%230f172a' stroke-width='6' stroke-linecap='round' fill='none'/%3E%3Cpath d='M48 40 Q62 68 80 88' stroke='%232563eb' stroke-width='6' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='48' cy='40' r='7' fill='none' stroke='%23dc2626' stroke-width='2'/%3E%3C/g%3E%3Ctext x='64' y='132' text-anchor='middle' font-family='sans-serif' font-size='11' font-weight='600' fill='%23475569'%3EA%3C/text%3E%3Crect x='128' y='30' width='104' height='108' rx='10' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='1.5'/%3E%3Cg transform='translate(130,26)'%3E%3Cpath d='M40 30 Q34 64 18 86' stroke='%230f172a' stroke-width='6' stroke-linecap='round' fill='none'/%3E%3Cpath d='M60 30 Q66 64 82 86' stroke='%230f172a' stroke-width='6' stroke-linecap='round' fill='none'/%3E%3Cline x1='50' y1='22' x2='50' y2='86' stroke='%23dc2626' stroke-width='2' stroke-dasharray='4 3'/%3E%3C/g%3E%3Ctext x='180' y='132' text-anchor='middle' font-family='sans-serif' font-size='11' font-weight='600' fill='%23475569'%3EB%3C/text%3E%3Crect x='244' y='30' width='104' height='108' rx='10' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='1.5'/%3E%3Cg transform='translate(246,26)'%3E%3Cpath d='M47 44 Q35 70 20 88' stroke='%230f172a' stroke-width='6' stroke-linecap='round' fill='none'/%3E%3Cpath d='M38 20 L48 25 Q62 64 80 88' stroke='%23dc2626' stroke-width='6.5' stroke-linecap='round' fill='none'/%3E%3C/g%3E%3Ctext x='296' y='132' text-anchor='middle' font-family='sans-serif' font-size='11' font-weight='600' fill='%23475569'%3EC%3C/text%3E%3C/svg%3E",
+      "options": [
+        "Cả A và C đều là 入",
+        "Chữ C (入)",
+        "Chữ A (人)",
+        "Chữ B (八)"
+      ],
+      "correctIndices": [1],
+      "explanation": "Ở chữ 入 (rù - đi vào, hình C), nét mác bên phải bắt đầu cao hơn và trùm lên đầu nét phẩy. Chữ A là 人 (rén - người), chữ B là 八 (bā - tám, hai nét tách rời).",
+      "points": 2,
+      "durationSeconds": 50,
+      "topic": "net-don-co-ban",
+      "level": "recognize",
+      "hint": "Hãy tìm chữ mà nét mác bên phải (màu đỏ) nhô cao hơn nét phẩy bên trái.",
+      "analogy": "Người (人) đứng thẳng trên đỉnh nét phẩy; đi vào (入) thì nghiêng nét mác đè lên trước.",
+      "optionExplanations": {
+        "0": "人 và 入 viết ngược nhau và có nghĩa khác hẳn nhau.",
+        "2": "Hình A có nét phẩy bắt đầu cao hơn, đó là 人 (người).",
+        "3": "Hình B tách rời hai nét hoàn toàn, đó là 八 (số tám)."
+      }
+    },
+    {
+      "question": "Cụm từ nào dưới đây dùng ĐÚNG quy tắc giữa 二 (èr) và 两 (liǎng)?",
+      "questionType": "multi",
+      "options": [
+        "两个人 (liǎng gè rén)",
+        "二月 (èr yuè)",
+        "二本书 (èr běn shū)",
+        "两杯水 (liǎng bēi shuǐ)"
+      ],
+      "correctIndices": [0, 1, 3],
+      "explanation": "Trước lượng từ (个, 杯, 本...) phải dùng 两 nên 两个人 và 两杯水 đúng. Tên tháng dùng số thứ tự nên 二月 đúng. Riêng 二本书 sai vì phải nói 两本书.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "net-don-co-ban",
+      "level": "apply",
+      "hint": "Trước lượng từ đếm số lượng đồ vật/người ta dùng 两 hay 二?",
+      "analogy": "Đếm tháng/số phòng như đọc mã số nên dùng 二; nói \"hai món\" trước lượng từ thì dùng 两.",
+      "optionExplanations": {
+        "2": "Bắt buộc dùng 两 trước lượng từ 本, phải viết là 两本书."
+      }
+    },
+    {
+      "question": "Trong câu \"今天天气___冷了！\", chữ nào điền vào chỗ trống là chính xác?",
+      "questionType": "single",
+      "options": ["夫 (fū)", "大 (dà)", "天 (tiān)", "太 (tài)"],
+      "correctIndices": [3],
+      "explanation": "Cấu trúc cảm thán \"太 + tính từ + 了\" mang nghĩa \"quá ... rồi!\". Ở đây là \"今天天气太冷了！\" (Hôm nay thời tiết lạnh quá!).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "net-don-co-ban",
+      "level": "apply",
+      "hint": "Đây là cấu trúc cảm thán quen thuộc đi cùng 了 ở cuối câu.",
+      "analogy": "Chữ 太 là dấu chấm nhấn mạnh cảm xúc vượt mức bình thường.",
+      "optionExplanations": {
+        "0": "夫 (chồng/người đàn ông) không liên quan đến thời tiết.",
+        "1": "大 (to) không ghép trước tính từ 冷 trong mẫu ...了.",
+        "2": "天 (trời/ngày) là danh từ, đã có trong từ 天气."
+      }
+    },
+    {
+      "question": "Điền chữ phù hợp vào chỗ trống để chỉ biển \"Lối vào\": ___口 (rùkǒu).",
+      "questionType": "single",
+      "options": ["入", "个", "人", "八"],
+      "correctIndices": [0],
+      "explanation": "入口 (rùkǒu) nghĩa là lối vào. Đừng nhầm với 人口 (rénkǒu - dân số / nhân khẩu)!",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "net-don-co-ban",
+      "level": "understand",
+      "hint": "Pinyin là rùkǒu, phân biệt kỹ với rénkǒu (dân số).",
+      "analogy": "Một nét đảo chiều đủ biến biển \"Lối vào\" thành \"Dân số\".",
+      "optionExplanations": {
+        "1": "个口 không phải là từ vựng chỉ lối vào.",
+        "2": "人口 đọc là rénkǒu, nghĩa là dân số (nhân khẩu).",
+        "3": "八口 nghĩa là tám miệng/tám người trong nhà, không phải lối vào."
+      }
+    },
+    {
+      "question": "Chọn chữ viết đúng cho số \"tám\" trong câu \"我有___个苹果。\" (Tôi có 8 quả táo).",
+      "questionType": "single",
+      "options": ["人 (rén)", "八 (bā)", "入 (rù)", "大 (dà)"],
+      "correctIndices": [1],
+      "explanation": "Số 8 viết là 八 (bā), gồm hai nét phẩy và mác tách rời hẳn nhau ở phần đỉnh.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "net-don-co-ban",
+      "level": "recognize",
+      "hint": "Tìm chữ có hai nét KHÔNG dính vào nhau ở phía trên.",
+      "analogy": "Số tám đứng dạng chân rộng không chạm đỉnh.",
+      "optionExplanations": {
+        "0": "人 (rén) nghĩa là người.",
+        "2": "入 (rù) nghĩa là đi vào.",
+        "3": "大 (dà) nghĩa là to lớn."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các trường hợp bắt buộc dùng 二 (èr) thay vì 两 (liǎng):",
+      "questionType": "multi",
+      "options": [
+        "Đọc số thứ tự \"thứ hai\" (第二)",
+        "Đọc số điện thoại có chữ số 2",
+        "Nói \"hai cái cốc\" trước lượng từ 杯",
+        "Đọc ngày 12 (十二号)"
+      ],
+      "correctIndices": [0, 1, 3],
+      "explanation": "Số thứ tự (第二), số điện thoại và số ghép hàng chục (十二) luôn dùng 二. Trước lượng từ 杯 phải dùng 两 (两杯).",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "net-don-co-ban",
+      "level": "understand",
+      "hint": "Chỉ cần nhớ trường hợp dùng lượng từ để loại trừ.",
+      "analogy": "Đọc số rời hay thứ tự = 二; đếm vật đi kèm lượng từ = 两.",
+      "optionExplanations": {
+        "2": "Trước lượng từ 杯 bắt buộc phải dùng 两 (两杯)."
+      }
+    },
+    {
+      "question": "Quan sát hai chữ A và B trong hình. Chọn phát biểu ĐÚNG về nghĩa của từng chữ:",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 158' width='320' height='158'%3E%3Crect x='2' y='2' width='316' height='154' rx='12' fill='%23f8fafc' stroke='%23cbd5e1' stroke-width='2'/%3E%3Ctext x='160' y='20' text-anchor='middle' font-family='sans-serif' font-size='12' font-weight='600' fill='%23475569'%3EĐếm số nét ngang màu đỏ bên trong%3C/text%3E%3Crect x='16' y='30' width='136' height='108' rx='10' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='1.5'/%3E%3Cg transform='translate(34,26)'%3E%3Crect x='30' y='18' width='40' height='68' rx='2' stroke='%230f172a' stroke-width='5.5' fill='none'/%3E%3Cline x1='30' y1='52' x2='70' y2='52' stroke='%23dc2626' stroke-width='6'/%3E%3C/g%3E%3Ctext x='84' y='132' text-anchor='middle' font-family='sans-serif' font-size='11' font-weight='600' fill='%23475569'%3EA%3C/text%3E%3Crect x='168' y='30' width='136' height='108' rx='10' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='1.5'/%3E%3Cg transform='translate(186,26)'%3E%3Crect x='30' y='18' width='40' height='68' rx='2' stroke='%230f172a' stroke-width='5.5' fill='none'/%3E%3Cline x1='30' y1='40' x2='70' y2='40' stroke='%23dc2626' stroke-width='5.5'/%3E%3Cline x1='30' y1='63' x2='70' y2='63' stroke='%23dc2626' stroke-width='5.5'/%3E%3C/g%3E%3Ctext x='236' y='132' text-anchor='middle' font-family='sans-serif' font-size='11' font-weight='600' fill='%23475569'%3EB%3C/text%3E%3C/svg%3E",
+      "options": [
+        "A là 白 (trắng), B là 目 (con mắt)",
+        "A là 目 (con mắt), B là 日 (ngày/mặt trời)",
+        "A là 日 (ngày/mặt trời), B là 白 (trắng)",
+        "A là 日 (ngày/mặt trời), B là 目 (con mắt)"
+      ],
+      "correctIndices": [3],
+      "explanation": "Hình A có 1 nét ngang ở giữa là 日 (rì - mặt trời, ngày). Hình B có 2 nét ngang bên trong là 目 (mù - con mắt).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "them-bot-mot-net",
+      "level": "recognize",
+      "hint": "1 vạch ngang là mặt trời; 2 vạch ngang là con mắt.",
+      "analogy": "Mắt (目) có hai mi mắt chia ô thành hai vạch ngang màu đỏ.",
+      "optionExplanations": {
+        "0": "白 (bái) phải có thêm một nét phẩy ngắn ở phía trên nóc khung.",
+        "1": "Đảo ngược giữa 日 (1 nét ngang giữa) và 目 (2 nét ngang giữa).",
+        "2": "Hình B không có nét phẩy trên nóc nên không phải 白."
+      }
+    },
+    {
+      "question": "Chữ trong hình dưới có nét ngang trên DÀI, nét ngang dưới NGẮN. Đó là chữ gì?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 160' width='220' height='160'%3E%3Crect x='2' y='2' width='216' height='156' rx='12' fill='%23f8fafc' stroke='%23cbd5e1' stroke-width='2'/%3E%3Ctext x='110' y='20' text-anchor='middle' font-family='sans-serif' font-size='12' font-weight='600' fill='%23475569'%3EPhân biệt 未 và 末%3C/text%3E%3Crect x='50' y='30' width='120' height='104' rx='10' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='1.5'/%3E%3Cline x1='110' y1='30' x2='110' y2='134' stroke='%23e2e8f0' stroke-width='1' stroke-dasharray='4 3'/%3E%3Cline x1='50' y1='82' x2='170' y2='82' stroke='%23e2e8f0' stroke-width='1' stroke-dasharray='4 3'/%3E%3Cg transform='translate(60,26)'%3E%3Cline x1='18' y1='32' x2='82' y2='32' stroke='%23dc2626' stroke-width='6.5' stroke-linecap='round'/%3E%3Cline x1='32' y1='52' x2='68' y2='52' stroke='%232563eb' stroke-width='6' stroke-linecap='round'/%3E%3Cline x1='50' y1='14' x2='50' y2='90' stroke='%230f172a' stroke-width='5.5' stroke-linecap='round'/%3E%3Cpath d='M50 52 Q36 74 20 86' stroke='%230f172a' stroke-width='5.5' stroke-linecap='round' fill='none'/%3E%3Cpath d='M50 52 Q64 74 80 86' stroke='%230f172a' stroke-width='5.5' stroke-linecap='round' fill='none'/%3E%3C/g%3E%3Ctext x='110' y='148' text-anchor='middle' font-family='sans-serif' font-size='11' font-weight='600' fill='%23dc2626'%3ETrên DÀI – dưới NGẮN%3C/text%3E%3C/svg%3E",
+      "options": [
+        "末 (mò - cuối cùng)",
+        "本 (běn - gốc/quyển)",
+        "木 (mù - cây)",
+        "未 (wèi - chưa)"
+      ],
+      "correctIndices": [0],
+      "explanation": "Chữ 末 (mò) có nét ngang trên dài hơn nét dưới, xuất hiện trong 周末 (zhōumò - cuối tuần). Chữ 未 (wèi) có nét ngang trên ngắn hơn nét dưới (未来 - tương lai).",
+      "points": 2,
+      "durationSeconds": 50,
+      "topic": "them-bot-mot-net",
+      "level": "recognize",
+      "hint": "Đo độ dài hai thanh màu đỏ (trên) và xanh (dưới).",
+      "analogy": "Ngọn cây cuối cùng (末) xòe rộng ở đỉnh; chưa lớn tới (未) thì đỉnh còn nhỏ.",
+      "optionExplanations": {
+        "1": "本 có một nét ngang ngắn chặn ở gốc phía dưới thân cây 木.",
+        "2": "木 chỉ có một nét ngang duy nhất.",
+        "3": "未 có nét ngang trên NGẮN, nét dưới DÀI."
+      }
+    },
+    {
+      "question": "Trong hình so sánh A và B dưới đây, chữ nào xuất hiện trong từ 牛奶 (sữa bò)?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 158' width='320' height='158'%3E%3Crect x='2' y='2' width='316' height='154' rx='12' fill='%23f8fafc' stroke='%23cbd5e1' stroke-width='2'/%3E%3Ctext x='160' y='20' text-anchor='middle' font-family='sans-serif' font-size='12' font-weight='600' fill='%23475569'%3EChú ý phần đầu nét sổ dọc%3C/text%3E%3Crect x='16' y='30' width='136' height='108' rx='10' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='1.5'/%3E%3Cg transform='translate(34,26)'%3E%3Cpath d='M36 16 Q29 36 20 48' stroke='%230f172a' stroke-width='5.5' stroke-linecap='round' fill='none'/%3E%3Cline x1='30' y1='34' x2='76' y2='34' stroke='%230f172a' stroke-width='5.5' stroke-linecap='round'/%3E%3Cline x1='18' y1='56' x2='82' y2='56' stroke='%230f172a' stroke-width='5.5' stroke-linecap='round'/%3E%3Cline x1='50' y1='34' x2='50' y2='90' stroke='%230f172a' stroke-width='5.5' stroke-linecap='round'/%3E%3Cline x1='36' y1='30' x2='64' y2='30' stroke='%23dc2626' stroke-width='2' stroke-dasharray='3 2'/%3E%3C/g%3E%3Ctext x='84' y='132' text-anchor='middle' font-family='sans-serif' font-size='11' font-weight='600' fill='%23475569'%3EA%3C/text%3E%3Crect x='168' y='30' width='136' height='108' rx='10' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='1.5'/%3E%3Cg transform='translate(186,26)'%3E%3Cpath d='M34 18 Q28 38 20 50' stroke='%230f172a' stroke-width='5.5' stroke-linecap='round' fill='none'/%3E%3Cline x1='30' y1='36' x2='76' y2='36' stroke='%230f172a' stroke-width='5.5' stroke-linecap='round'/%3E%3Cline x1='18' y1='58' x2='82' y2='58' stroke='%230f172a' stroke-width='5.5' stroke-linecap='round'/%3E%3Cline x1='50' y1='36' x2='50' y2='90' stroke='%230f172a' stroke-width='5.5' stroke-linecap='round'/%3E%3Cline x1='50' y1='14' x2='50' y2='36' stroke='%23dc2626' stroke-width='6.5' stroke-linecap='round'/%3E%3C/g%3E%3Ctext x='236' y='132' text-anchor='middle' font-family='sans-serif' font-size='11' font-weight='600' fill='%23475569'%3EB%3C/text%3E%3C/svg%3E",
+      "options": [
+        "Cả A và B đều là 牛",
+        "Hình B – 牛 (niú)",
+        "Không có hình nào đúng",
+        "Hình A – 午 (wǔ)"
+      ],
+      "correctIndices": [1],
+      "explanation": "Chữ 牛 (niú - con bò, hình B) có nét sổ dọc nhô lên phía trên nét ngang đầu tiên giống sừng bò. Hình A là 午 (wǔ - buổi trưa).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "them-bot-mot-net",
+      "level": "recognize",
+      "hint": "Tìm chữ có nét màu đỏ nhô lên như cái sừng.",
+      "analogy": "Con bò (牛) có sừng vươn qua nét ngang; buổi trưa (午) đầu bằng phẳng.",
+      "optionExplanations": {
+        "0": "Hai chữ khác nhau cả cách viết lẫn âm đọc.",
+        "2": "Hình B chính là chữ 牛 trong 牛奶.",
+        "3": "Hình A (午) dừng nét sổ ở dưới nét ngang trên cùng, dùng trong 中午, 上午."
+      }
+    },
+    {
+      "question": "Quan sát hai chữ A và B dưới đây. Cách viết đúng của từ \"một trăm\" (yìbǎi) dùng chữ nào?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 158' width='320' height='158'%3E%3Crect x='2' y='2' width='316' height='154' rx='12' fill='%23f8fafc' stroke='%23cbd5e1' stroke-width='2'/%3E%3Ctext x='160' y='20' text-anchor='middle' font-family='sans-serif' font-size='12' font-weight='600' fill='%23475569'%3EKhác nhau ở nét màu đỏ trên cùng%3C/text%3E%3Crect x='16' y='30' width='136' height='108' rx='10' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='1.5'/%3E%3Cg transform='translate(34,26)'%3E%3Cpath d='M50 14 L42 30' stroke='%23dc2626' stroke-width='6' stroke-linecap='round' fill='none'/%3E%3Crect x='28' y='30' width='44' height='56' rx='2' stroke='%230f172a' stroke-width='5.5' fill='none'/%3E%3Cline x1='28' y1='58' x2='72' y2='58' stroke='%230f172a' stroke-width='5.5'/%3E%3C/g%3E%3Ctext x='84' y='132' text-anchor='middle' font-family='sans-serif' font-size='11' font-weight='600' fill='%23475569'%3EA%3C/text%3E%3Crect x='168' y='30' width='136' height='108' rx='10' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='1.5'/%3E%3Cg transform='translate(186,26)'%3E%3Cline x1='18' y1='20' x2='82' y2='20' stroke='%23dc2626' stroke-width='6.5' stroke-linecap='round'/%3E%3Cpath d='M50 20 L43 34' stroke='%230f172a' stroke-width='5.5' stroke-linecap='round' fill='none'/%3E%3Crect x='30' y='34' width='40' height='52' rx='2' stroke='%230f172a' stroke-width='5.5' fill='none'/%3E%3Cline x1='30' y1='60' x2='70' y2='60' stroke='%230f172a' stroke-width='5.5'/%3E%3C/g%3E%3Ctext x='236' y='132' text-anchor='middle' font-family='sans-serif' font-size='11' font-weight='600' fill='%23475569'%3EB%3C/text%3E%3C/svg%3E",
+      "options": [
+        "Hình A – 日 (rì)",
+        "Hình A – 白 (bái)",
+        "Hình B – 百 (bǎi)",
+        "Dùng cả A và B đều được"
+      ],
+      "correctIndices": [2],
+      "explanation": "Hình B có thêm nét ngang 一 (yī) trên đầu chữ 白 để thành 百 (bǎi - một trăm). Hình A là 白 (bái - màu trắng).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "them-bot-mot-net",
+      "level": "recognize",
+      "hint": "Tìm chữ có thêm thanh ngang màu đỏ ở trên đỉnh.",
+      "analogy": "Lấy một (一) đặt trên màu trắng (白) là số trăm (百).",
+      "optionExplanations": {
+        "0": "日 (rì) không có nét phẩy nhỏ phía trên khung.",
+        "1": "白 (bái) nghĩa là màu trắng, không phải số 100.",
+        "3": "白 và 百 hoàn toàn khác nghĩa và thanh điệu."
+      }
+    },
+    {
+      "question": "Chọn cách ghép từ ĐÚNG nghĩa tiếng Việt:",
+      "questionType": "multi",
+      "options": [
+        "周末 = cuối tuần",
+        "未来 = tương lai",
+        "中午 = sữa bò",
+        "题目 = đề bài/câu hỏi"
+      ],
+      "correctIndices": [0, 1, 3],
+      "explanation": "周末 (zhōumò) = cuối tuần; 未来 (wèilái) = tương lai; 题目 (tímù) = đề bài. Riêng 中午 (zhōngwǔ) là buổi trưa, sữa bò phải viết là 牛奶 (niúnǎi).",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "them-bot-mot-net",
+      "level": "understand",
+      "hint": "Kiểm tra kỹ chữ 午 (trưa) và 牛 (bò) trong từng đáp án.",
+      "analogy": "中午 đi với cơm trưa, còn 牛奶 mới đi với con bò có sừng.",
+      "optionExplanations": {
+        "2": "中午 là buổi trưa; sữa bò phải là 牛奶 (niúnǎi)."
+      }
+    },
+    {
+      "question": "Trong câu \"这件___色的衣服多少钱？\" (Chiếc áo màu trắng này bao nhiêu tiền?), chọn chữ đúng:",
+      "questionType": "single",
+      "options": ["白 (bái)", "日 (rì)", "百 (bǎi)", "目 (mù)"],
+      "correctIndices": [0],
+      "explanation": "白色 (báisè) nghĩa là màu trắng. Đừng viết nhầm thành 百色 (bǎisè).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "them-bot-mot-net",
+      "level": "apply",
+      "hint": "Chữ chỉ màu trắng KHÔNG có nét ngang dài trên cùng.",
+      "analogy": "Màu trắng (白) chỉ có tia phẩy nhỏ trên nóc.",
+      "optionExplanations": {
+        "1": "日 (rì) là ngày hoặc mặt trời.",
+        "2": "百 (bǎi) là số 100 (一百).",
+        "3": "目 (mù) là con mắt."
+      }
+    },
+    {
+      "question": "Quan sát hai chữ trong hình (A và B). Chọn câu giải thích ĐÚNG:",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 160' width='340' height='160'%3E%3Crect x='2' y='2' width='336' height='156' rx='12' fill='%23f8fafc' stroke='%23cbd5e1' stroke-width='2'/%3E%3Ctext x='170' y='20' text-anchor='middle' font-family='sans-serif' font-size='12' font-weight='600' fill='%23475569'%3ECùng khung cửa 门 nhưng khác phần bên trong%3C/text%3E%3Crect x='16' y='30' width='146' height='114' rx='10' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='1.5'/%3E%3Ctext x='89' y='84' text-anchor='middle' font-family='sans-serif' font-size='50' font-weight='700' fill='%230f172a'%3E问%3C/text%3E%3Crect x='30' y='98' width='118' height='26' rx='6' fill='%23fef2f2' stroke='%23dc2626' stroke-width='1.5'/%3E%3Ctext x='89' y='115' text-anchor='middle' font-family='sans-serif' font-size='12' font-weight='700' fill='%23dc2626'%3E门 + 口%3C/text%3E%3Ctext x='89' y='138' text-anchor='middle' font-family='sans-serif' font-size='10.5' fill='%23475569'%3EA%3C/text%3E%3Crect x='178' y='30' width='146' height='114' rx='10' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='1.5'/%3E%3Ctext x='251' y='84' text-anchor='middle' font-family='sans-serif' font-size='50' font-weight='700' fill='%230f172a'%3E间%3C/text%3E%3Crect x='192' y='98' width='118' height='26' rx='6' fill='%23fef2f2' stroke='%23dc2626' stroke-width='1.5'/%3E%3Ctext x='251' y='115' text-anchor='middle' font-family='sans-serif' font-size='12' font-weight='700' fill='%23dc2626'%3E门 + 日%3C/text%3E%3Ctext x='251' y='138' text-anchor='middle' font-family='sans-serif' font-size='10.5' fill='%23475569'%3EB%3C/text%3E%3C/svg%3E",
+      "options": [
+        "Cả A và B đều đọc là wèn",
+        "A là hỏi (wèn), B là gian phòng/khoảng (jiān)",
+        "A là gian phòng (jiān), B là hỏi (wèn)",
+        "A là cửa (mén), B là ngày (rì)"
+      ],
+      "correctIndices": [1],
+      "explanation": "Chữ 问 (wèn) có cái miệng 口 trong khung 门 nên nghĩa là \"hỏi\". Chữ 间 (jiān) có mặt trời 日 trong khung 门 nên nghĩa là \"gian phòng / khoảng thời gian\" (房间, 时间).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "khung-va-bo-thu",
+      "level": "recognize",
+      "hint": "Cái miệng 口 dùng để hỏi, còn ánh mặt trời 日 chiếu vào gian phòng.",
+      "analogy": "Mở miệng bên cửa = hỏi (问); nắng lọt qua cửa = gian (间).",
+      "optionExplanations": {
+        "0": "问 đọc wèn, còn 间 đọc jiān.",
+        "2": "Đảo ngược nghĩa giữa 问 và 间.",
+        "3": "门 chỉ là khung cửa bên ngoài của cả hai chữ."
+      }
+    },
+    {
+      "question": "Quan sát hai chữ A và B dưới đây. Chữ nào đi trong từ 自己 (tự mình)?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 158' width='320' height='158'%3E%3Crect x='2' y='2' width='316' height='154' rx='12' fill='%23f8fafc' stroke='%23cbd5e1' stroke-width='2'/%3E%3Ctext x='160' y='20' text-anchor='middle' font-family='sans-serif' font-size='12' font-weight='600' fill='%23475569'%3ENhìn kỹ khe hở bên trái (nét màu đỏ)%3C/text%3E%3Crect x='16' y='30' width='136' height='108' rx='10' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='1.5'/%3E%3Cg transform='translate(34,26)'%3E%3Cpath d='M28 22 L72 22 L72 48 L28 48' stroke='%230f172a' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M28 48 L28 76 Q28 86 42 86 L74 86 L78 72' stroke='%230f172a' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cline x1='28' y1='34' x2='28' y2='48' stroke='%23dc2626' stroke-width='6.5' stroke-linecap='round'/%3E%3C/g%3E%3Ctext x='84' y='132' text-anchor='middle' font-family='sans-serif' font-size='11' font-weight='600' fill='%23475569'%3EA%3C/text%3E%3Crect x='168' y='30' width='136' height='108' rx='10' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='1.5'/%3E%3Cg transform='translate(186,26)'%3E%3Cpath d='M28 22 L72 22 L72 48 L28 48' stroke='%230f172a' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M28 48 L28 76 Q28 86 42 86 L74 86 L78 72' stroke='%230f172a' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='28' cy='48' r='9' fill='none' stroke='%23dc2626' stroke-width='2' stroke-dasharray='3 2'/%3E%3C/g%3E%3Ctext x='236' y='132' text-anchor='middle' font-family='sans-serif' font-size='11' font-weight='600' fill='%23475569'%3EB%3C/text%3E%3C/svg%3E",
+      "options": [
+        "Cả hai chữ đều đúng",
+        "Hình A – 已 (yǐ)",
+        "Hình B – 己 (jǐ)",
+        "Không chữ nào đúng"
+      ],
+      "correctIndices": [2],
+      "explanation": "Chữ 己 (jǐ, hình B) mở hoàn toàn ở góc trái trên, dùng trong 自己 (tự mình). Hình A là 已 (yǐ) có nét sổ đóng một nửa, dùng trong 已经 (đã).",
+      "points": 2,
+      "durationSeconds": 50,
+      "topic": "khung-va-bo-thu",
+      "level": "recognize",
+      "hint": "Tìm chữ mở hoàn toàn không có nét đỏ vươn lên giữa khe.",
+      "analogy": "Khẩu quyết: 己 mở toang (tự mình), 已 đóng nửa (đã xong).",
+      "optionExplanations": {
+        "0": "已 và 己 là hai chữ khác hẳn nhau dù phát âm gần giống.",
+        "1": "Hình A (已) dùng trong 已经 (yǐjīng - đã).",
+        "3": "Hình B chính là 己 trong 自己."
+      }
+    },
+    {
+      "question": "Nhìn hai chữ A và B dưới đây. Khi muốn nói \"cửa hàng này bán táo\" (这家店___苹果), bạn chọn chữ nào?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 160' width='340' height='160'%3E%3Crect x='2' y='2' width='336' height='156' rx='12' fill='%23f8fafc' stroke='%23cbd5e1' stroke-width='2'/%3E%3Ctext x='170' y='20' text-anchor='middle' font-family='sans-serif' font-size='12' font-weight='600' fill='%23475569'%3EChú ý phần đầu chữ 十 và thanh điệu%3C/text%3E%3Crect x='16' y='30' width='146' height='114' rx='10' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='1.5'/%3E%3Ctext x='89' y='84' text-anchor='middle' font-family='sans-serif' font-size='50' font-weight='700' fill='%230f172a'%3E买%3C/text%3E%3Crect x='30' y='98' width='118' height='26' rx='6' fill='%23fef2f2' stroke='%23dc2626' stroke-width='1.5'/%3E%3Ctext x='89' y='115' text-anchor='middle' font-family='sans-serif' font-size='12' font-weight='700' fill='%23dc2626'%3Emǎi · thiếu 十%3C/text%3E%3Ctext x='89' y='138' text-anchor='middle' font-family='sans-serif' font-size='10.5' fill='%23475569'%3EA%3C/text%3E%3Crect x='178' y='30' width='146' height='114' rx='10' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='1.5'/%3E%3Ctext x='251' y='84' text-anchor='middle' font-family='sans-serif' font-size='50' font-weight='700' fill='%230f172a'%3E卖%3C/text%3E%3Crect x='192' y='98' width='118' height='26' rx='6' fill='%23fef2f2' stroke='%23dc2626' stroke-width='1.5'/%3E%3Ctext x='251' y='115' text-anchor='middle' font-family='sans-serif' font-size='12' font-weight='700' fill='%23dc2626'%3Emài · có 十%3C/text%3E%3Ctext x='251' y='138' text-anchor='middle' font-family='sans-serif' font-size='10.5' fill='%23475569'%3EB%3C/text%3E%3C/svg%3E",
+      "options": [
+        "Cả A và B đều nghĩa là bán",
+        "Hình A – 买 (mǎi)",
+        "Không dùng được cả hai",
+        "Hình B – 卖 (mài)"
+      ],
+      "correctIndices": [3],
+      "explanation": "卖 (mài - thanh 4, có chữ 十 ở trên đầu) nghĩa là \"bán\". Chữ 买 (mǎi - thanh 3) nghĩa là \"mua\".",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "khung-va-bo-thu",
+      "level": "apply",
+      "hint": "Người bán chất thêm hàng (十) trên đầu để bán lấy lời.",
+      "analogy": "买 không có 十 = đi mua hàng; 卖 có 十 = bày hàng ra bán.",
+      "optionExplanations": {
+        "0": "Hai chữ hoàn toàn đối nghĩa nhau.",
+        "1": "买 (mǎi) là mua, khiến câu biến thành \"cửa hàng này mua táo\".",
+        "2": "卖 (mài) đi rất tự nhiên với 苹果 trong câu trên."
+      }
+    },
+    {
+      "question": "Khi viết từ \"thời gian\" (shíjiān) trong câu \"你现在有___吗？\", cách viết đúng là:",
+      "questionType": "single",
+      "options": [
+        "时间 (shíjiān)",
+        "目间 (mùjiān)",
+        "时问 (shíwèn)",
+        "日间 (rìjiān)"
+      ],
+      "correctIndices": [0],
+      "explanation": "时间 (shíjiān) nghĩa là thời gian, chữ thứ hai là 间 (mặt trời 日 trong cửa 门). Đừng nhầm với 问 (cái miệng 口 trong cửa 门).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "khung-va-bo-thu",
+      "level": "understand",
+      "hint": "Thời gian gắn với mặt trời (日) trôi qua khe cửa.",
+      "analogy": "Mặt trời 日 di chuyển trong ô cửa đo thời gian (时间).",
+      "optionExplanations": {
+        "1": "目间 không phải là từ chỉ thời gian.",
+        "2": "时问 là lỗi viết nhầm bộ 口 thay cho 日.",
+        "3": "日间 nghĩa là ban ngày (từ cổ/Văn ngôn), không đọc shíjiān."
+      }
+    },
+    {
+      "question": "Chọn câu viết ĐÚNG chính tả cho nghĩa \"Tôi đã mua một quyển sách\":",
+      "questionType": "single",
+      "options": [
+        "我已经卖了一本书。",
+        "我已经买了一本书。",
+        "我己经买了一本书。",
+        "我己经卖了一本书。"
+      ],
+      "correctIndices": [1],
+      "explanation": "已经 (yǐjīng - đã) dùng 已 (nét sổ lên một nửa). 买 (mǎi - mua) không có chữ 十 trên đỉnh.",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "khung-va-bo-thu",
+      "level": "apply",
+      "hint": "Kiểm tra hai cặp bẫy cùng lúc: 已/己 và 买/卖.",
+      "analogy": "Đã (已) đóng nửa cửa, mua (买) chưa chất thêm 十 lên đầu.",
+      "optionExplanations": {
+        "0": "Dùng nhầm 卖 (bán) thay vì 买 (mua).",
+        "2": "Viết nhầm 己 (mở hoàn toàn) vào từ 已经.",
+        "3": "Nhầm cả hai chữ: 己 và 卖 đều sai."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các câu sử dụng đúng chữ 问, 间, 已, 己:",
+      "questionType": "multi",
+      "options": [
+        "请问，银行在哪儿？",
+        "我有自己的电脑。",
+        "你有没有时问？",
+        "我已到学校了。"
+      ],
+      "correctIndices": [0, 1, 3],
+      "explanation": "请问 (xin hỏi), 自己 (tự mình) và 已 (đã) đều viết đúng. Riêng 时问 sai vì từ thời gian phải viết là 时间.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "khung-va-bo-thu",
+      "level": "apply",
+      "hint": "Soi kỹ phần ruột bên trong khung cửa 门.",
+      "analogy": "Trong câu 3 chỉ có dấu hỏi ở cuối câu nhưng từ thời gian phải dùng 日.",
+      "optionExplanations": {
+        "2": "Viết sai 时问; phải viết là 时间 (bên trong 门 là 日)."
+      }
+    },
+    {
+      "question": "Ba đại từ ở hình dưới phát âm giống hệt nhau là tā. Chọn chữ dùng khi nói về \"con mèo đó rất đáng yêu\":",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 160' width='360' height='160'%3E%3Crect x='2' y='2' width='356' height='156' rx='12' fill='%23f8fafc' stroke='%23cbd5e1' stroke-width='2'/%3E%3Ctext x='180' y='20' text-anchor='middle' font-family='sans-serif' font-size='12' font-weight='600' fill='%23475569'%3EPhân biệt 3 chữ tā qua bộ thủ%3C/text%3E%3Crect x='12' y='30' width='104' height='114' rx='10' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='1.5'/%3E%3Ctext x='64' y='82' text-anchor='middle' font-family='sans-serif' font-size='46' font-weight='700' fill='%230f172a'%3E他%3C/text%3E%3Crect x='22' y='96' width='84' height='24' rx='6' fill='%23fef2f2' stroke='%23dc2626' stroke-width='1.5'/%3E%3Ctext x='64' y='112' text-anchor='middle' font-family='sans-serif' font-size='11.5' font-weight='700' fill='%23dc2626'%3Ebộ 亻%3C/text%3E%3Ctext x='64' y='136' text-anchor='middle' font-family='sans-serif' font-size='10' fill='%23475569'%3EA%3C/text%3E%3Crect x='128' y='30' width='104' height='114' rx='10' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='1.5'/%3E%3Ctext x='180' y='82' text-anchor='middle' font-family='sans-serif' font-size='46' font-weight='700' fill='%230f172a'%3E她%3C/text%3E%3Crect x='138' y='96' width='84' height='24' rx='6' fill='%23fef2f2' stroke='%23dc2626' stroke-width='1.5'/%3E%3Ctext x='180' y='112' text-anchor='middle' font-family='sans-serif' font-size='11.5' font-weight='700' fill='%23dc2626'%3Ebộ 女%3C/text%3E%3Ctext x='180' y='136' text-anchor='middle' font-family='sans-serif' font-size='10' fill='%23475569'%3EB%3C/text%3E%3Crect x='244' y='30' width='104' height='114' rx='10' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='1.5'/%3E%3Ctext x='296' y='82' text-anchor='middle' font-family='sans-serif' font-size='46' font-weight='700' fill='%230f172a'%3E它%3C/text%3E%3Crect x='254' y='96' width='84' height='24' rx='6' fill='%23fef2f2' stroke='%23dc2626' stroke-width='1.5'/%3E%3Ctext x='296' y='112' text-anchor='middle' font-family='sans-serif' font-size='11.5' font-weight='700' fill='%23dc2626'%3Ebộ 宀%3C/text%3E%3Ctext x='296' y='136' text-anchor='middle' font-family='sans-serif' font-size='10' fill='%23475569'%3EC%3C/text%3E%3C/svg%3E",
+      "options": [
+        "Chữ B – 她",
+        "Chữ A – 他",
+        "Dùng chữ nào cũng như nhau trong văn viết",
+        "Chữ C – 它"
+      ],
+      "correctIndices": [3],
+      "explanation": "它 (tā, có bộ miên 宀 ở trên) dùng cho đồ vật hoặc con vật (\"nó\"). 他 dùng cho nam/người chung, 她 dùng cho nữ.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "dai-tu-va-hinh-gan",
+      "level": "understand",
+      "hint": "Tìm chữ có mái nhà (bộ miên 宀) che đồ vật, thú cưng.",
+      "analogy": "Thú cưng và đồ vật ở trong mái nhà 宀 nên dùng 它.",
+      "optionExplanations": {
+        "0": "她 có bộ nữ 女, chỉ nữ giới.",
+        "1": "他 có bộ nhân đứng 亻, chỉ nam giới hoặc người nói chung.",
+        "2": "Văn nói đọc giống nhau nhưng văn viết bắt buộc phân biệt rõ."
+      }
+    },
+    {
+      "question": "Nhìn hai chữ A và B dưới đây. Chọn nghĩa đúng tương ứng với từng chữ:",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 160' width='340' height='160'%3E%3Crect x='2' y='2' width='336' height='156' rx='12' fill='%23f8fafc' stroke='%23cbd5e1' stroke-width='2'/%3E%3Ctext x='170' y='20' text-anchor='middle' font-family='sans-serif' font-size='12' font-weight='600' fill='%23475569'%3EKhác nhau ở nét bên trái bộ 戈%3C/text%3E%3Crect x='16' y='30' width='146' height='114' rx='10' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='1.5'/%3E%3Ctext x='89' y='84' text-anchor='middle' font-family='sans-serif' font-size='50' font-weight='700' fill='%230f172a'%3E找%3C/text%3E%3Crect x='30' y='98' width='118' height='26' rx='6' fill='%23fef2f2' stroke='%23dc2626' stroke-width='1.5'/%3E%3Ctext x='89' y='115' text-anchor='middle' font-family='sans-serif' font-size='12' font-weight='700' fill='%23dc2626'%3Ebộ 扌 + 戈%3C/text%3E%3Ctext x='89' y='138' text-anchor='middle' font-family='sans-serif' font-size='10.5' fill='%23475569'%3EA%3C/text%3E%3Crect x='178' y='30' width='146' height='114' rx='10' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='1.5'/%3E%3Ctext x='251' y='84' text-anchor='middle' font-family='sans-serif' font-size='50' font-weight='700' fill='%230f172a'%3E我%3C/text%3E%3Crect x='192' y='98' width='118' height='26' rx='6' fill='%23fef2f2' stroke='%23dc2626' stroke-width='1.5'/%3E%3Ctext x='251' y='115' text-anchor='middle' font-family='sans-serif' font-size='12' font-weight='700' fill='%23dc2626'%3Etay + 戈%3C/text%3E%3Ctext x='251' y='138' text-anchor='middle' font-family='sans-serif' font-size='10.5' fill='%23475569'%3EB%3C/text%3E%3C/svg%3E",
+      "options": [
+        "A là tìm kiếm (zhǎo), B là tôi (wǒ)",
+        "A là đánh (dǎ), B là tìm (zhǎo)",
+        "Cả hai đều có nghĩa là tôi",
+        "A là tôi (wǒ), B là tìm kiếm (zhǎo)"
+      ],
+      "correctIndices": [0],
+      "explanation": "找 (zhǎo - tìm kiếm) có bộ tài gẩy 扌 (bàn tay) tách rõ bên trái. 我 (wǒ - tôi) bắt đầu bằng nét phẩy ngắn ở góc trái trên và liền với hai nét ngang.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "dai-tu-va-hinh-gan",
+      "level": "recognize",
+      "hint": "Cần dùng bàn tay (bộ 扌) để lục tìm đồ vật!",
+      "analogy": "Đưa tay (扌) đi tìm (找); còn chính mình là 我.",
+      "optionExplanations": {
+        "1": "打 (dǎ) mới là đánh và bên phải chỉ có bộ 丁.",
+        "2": "Hai chữ khác cả nghĩa lẫn phát âm.",
+        "3": "Ngược thứ tự: 我 là tôi, 找 là tìm."
+      }
+    },
+    {
+      "question": "Điền hai chữ phù hợp vào câu \"___在___我的手机。\" (Tôi đang tìm điện thoại của tôi):",
+      "questionType": "single",
+      "options": ["找 … 找", "我 … 找", "找 … 我", "我 … 我"],
+      "correctIndices": [1],
+      "explanation": "Chủ ngữ là 我 (wǒ - tôi) và động từ sau 在 là 找 (zhǎo - tìm). Đọc cả câu: 我在找我的手机。",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "dai-tu-va-hinh-gan",
+      "level": "apply",
+      "hint": "Chủ ngữ đứng đầu, động từ có bộ tay 扌 đứng sau 在.",
+      "analogy": "Đọc nhanh 我在找 để tai nghe rõ wǒ zài zhǎo, mắt tách rõ nét 扌.",
+      "optionExplanations": {
+        "0": "Lặp 找 hai lần, thiếu chủ ngữ tôi.",
+        "2": "Bị đảo chủ ngữ và động từ thành \"Tìm đang tôi điện thoại\".",
+        "3": "Lặp 我 hai lần, thiếu động từ tìm."
+      }
+    },
+    {
+      "question": "Trong câu \"这是我姐姐，___是医生。\" (Đây là chị gái tôi, chị ấy là bác sĩ), phải dùng đại từ nào?",
+      "questionType": "single",
+      "options": ["它 (tā)", "他 (tā)", "她 (tā)", "你 (nǐ)"],
+      "correctIndices": [2],
+      "explanation": "Vì chủ thể là 姐姐 (chị gái - nữ giới), đại từ viết chuẩn phải là 她 (có bộ 女).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "dai-tu-va-hinh-gan",
+      "level": "apply",
+      "hint": "Chủ thể 姐姐 mang bộ 女 nên đại từ thay thế cũng mang bộ 女.",
+      "analogy": "Chị gái (姐姐) đi cặp với 她 như cùng một gia đình bộ 女.",
+      "optionExplanations": {
+        "0": "它 dùng cho đồ vật hoặc con vật.",
+        "1": "他 chỉ nam giới hoặc người không rõ giới tính.",
+        "3": "你 (bạn) là ngôi thứ 2, sai ngữ cảnh giới thiệu chị gái."
+      }
+    },
+    {
+      "question": "Trong tiếng Trung hiện đại, khi nói \"他们\" (tāmen - bọn họ) cho một nhóm gồm cả nam lẫn nữ, ta viết chữ nào?",
+      "questionType": "single",
+      "options": ["它们", "我们", "她们", "他们"],
+      "correctIndices": [3],
+      "explanation": "Nhóm hỗn hợp có cả nam lẫn nữ luôn dùng 他们 (bộ 亻). 她们 chỉ dùng khi 100% thành viên là nữ giới; 它们 dùng cho nhiều đồ vật/con vật.",
+      "points": 2,
+      "durationSeconds": 50,
+      "topic": "dai-tu-va-hinh-gan",
+      "level": "understand",
+      "hint": "Quy tắc đại từ số nhiều hỗn hợp nam – nữ trong văn viết.",
+      "analogy": "Bộ 亻 là \"người nói chung\" nên bao trùm cả nam và nữ.",
+      "optionExplanations": {
+        "0": "它们 dùng cho đồ vật hoặc động vật số nhiều.",
+        "1": "我们 nghĩa là \"chúng tôi\" (ngôi thứ nhất).",
+        "2": "她们 chỉ dùng khi cả nhóm toàn là nữ."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các câu dùng đúng cặp 他 / 她 / 它:",
+      "questionType": "multi",
+      "options": [
+        "我有一只小狗，它很可爱。",
+        "王老师是男的，他教汉语。",
+        "我妈妈很忙，他每天都去公司。",
+        "小丽是我同学，她是越南人。"
+      ],
+      "correctIndices": [0, 1, 3],
+      "explanation": "小狗 (chó con) → 它; 王老师 là nam → 他; 小丽 (nữ) → 她. Riêng câu 3 nói về 妈妈 (mẹ) thì phải dùng 她, không dùng 他.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "dai-tu-va-hinh-gan",
+      "level": "apply",
+      "hint": "Kiểm tra từng danh từ đứng trước xem là thú cưng, nam hay nữ.",
+      "analogy": "Soi bộ thủ như kiểm tra thẻ nhân viên: 宀 (vật), 亻 (nam/chung), 女 (nữ).",
+      "optionExplanations": {
+        "2": "妈妈 (mẹ) là nữ giới nên bắt buộc dùng 她 (bộ 女)."
+      }
+    }
+  ]
+}

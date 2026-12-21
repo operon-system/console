@@ -51,6 +51,11 @@ const items = [
     titleKey: 'quiz.voiceGuideEdgeTitle',
   },
   {
+    descKey: 'quiz.voiceGuideZhEdgeDesc',
+    icon: Globe,
+    titleKey: 'quiz.voiceGuideZhTitle',
+  },
+  {
     descKey: 'quiz.voiceGuideWindowsDesc',
     icon: Monitor,
     titleKey: 'quiz.voiceGuideWindowsTitle',
@@ -174,6 +179,20 @@ async function copyDiagnostics() {
             {{
               $t('quiz.voiceDiagMatched', {
                 voice: diagnostics.matchedViVoice ?? $t('quiz.voiceDiagNone'),
+              })
+            }}
+          </div>
+          <div>
+            {{
+              $t('quiz.voiceDiagZhVoices', {
+                zhCount: diagnostics.zhVoiceCount,
+              })
+            }}
+          </div>
+          <div class="truncate">
+            {{
+              $t('quiz.voiceDiagZhMatched', {
+                voice: diagnostics.matchedZhVoice ?? $t('quiz.voiceDiagNone'),
               })
             }}
           </div>

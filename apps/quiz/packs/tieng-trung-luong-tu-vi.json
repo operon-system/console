@@ -1,0 +1,905 @@
+{
+  "$schema": "./quiz-pack.schema.json",
+  "id": "tieng-trung-luong-tu-vi",
+  "slug": "tieng-trung-luong-tu-vi",
+  "title": "Tiếng Trung: 16 lượng từ thông dụng nhất",
+  "description": "30 câu trắc nghiệm trung cấp (kết hợp điền khuyết và chọn nhóm nhiều đáp án) giúp nắm vững 16 lượng từ cốt lõi: 个, 本, 张, 条, 把, 杯, 瓶, 件, 双, 只, 台, 辆, 位, 家, 块, 口. Kèm 4 bài học, 18 thẻ từ và 4 bảng so sánh.",
+  "category": "tieng-trung",
+  "difficulty": "medium",
+  "language": "zh-CN",
+  "published": true,
+  "tags": ["tieng-trung", "nguoi-moi", "luong-tu", "ngu-phap", "hsk-1"],
+  "logo": "/logos/chinese.svg",
+  "lessons": [
+    {
+      "id": "bai-1-nguoi-va-vat-co-ban",
+      "topic": "nguoi-va-vat-co-ban",
+      "title": "Lượng từ chỉ người, gia đình & nơi chốn: 个, 位, 口, 家",
+      "summary": "Trong tiếng Trung, số từ hoặc đại từ 这/那 hầu như không đứng trực tiếp trước danh từ mà cần lượng từ ở giữa: Số + Lượng từ + Danh từ. Nhóm người gồm 个 (dùng chung), 位 (lịch sự, kính trọng), 口 (số thành viên trong gia đình). Riêng 家 (jiā) đếm cơ sở kinh doanh, công ty, cửa hàng, nhà hàng. Chú ý luôn dùng 两 (liǎng) trước lượng từ cho số 2.",
+      "analogy": "Giống tiếng Việt nói \"một người thầy\", \"một vị khách\", \"năm miệng ăn\" và \"hai cửa hàng\" — tiếng Trung cũng phân biệt mức độ lịch sự và kiểu tập thể.",
+      "code": "三个朋友 (sān gè péngyou) → 3 người bạn\n一位老师 (yí wèi lǎoshī) → 1 vị giáo viên (lịch sự)\n四口人 (sì kǒu rén) → 4 người trong gia đình\n一家饭店 (yì jiā fàndiàn) → 1 nhà hàng\n* Lưu ý: 两个人 (không nói 二个人)",
+      "terms": ["个", "位", "口", "家", "两"]
+    },
+    {
+      "id": "bai-2-sach-phang-dai-cam",
+      "topic": "sach-phang-dai-cam",
+      "title": "Đồ in ấn, vật phẳng, vật dài & đồ có tay cầm: 本, 张, 条, 把",
+      "summary": "Hãy hình dung hình dáng đồ vật để chọn lượng từ chuẩn xác: 本 (běn) dùng cho thứ đóng gáy (sách, vở, từ điển); 张 (zhāng) dùng cho vật có mặt phẳng rộng hoặc giấy tờ mỏng (bàn, giường, vé, ảnh, giấy); 条 (tiáo) dùng cho thứ dài, hẹp hoặc mềm uốn lượn (đường, sông, cá, quần, váy liền, tin nhắn); 把 (bǎ) dùng cho vật có tay cầm nắm (ô, ghế có tựa, dao, chìa khóa).",
+      "analogy": "Mỗi lượng từ giống một \"khuôn hình học\": đóng gáy → 本, phẳng → 张, dài uốn → 条, có tay cầm → 把.",
+      "code": "一本书 (yì běn shū) → 1 quyển sách\n两张桌子 (liǎng zhāng zhuōzi) → 2 cái bàn\n一条鱼 / 一条裤子 → 1 con cá / 1 cái quần\n一把伞 / 一把椅子 → 1 cái ô / 1 cái ghế",
+      "terms": ["本", "张", "条", "把"]
+    },
+    {
+      "id": "bai-3-do-uong-quan-ao-cap",
+      "topic": "do-uong-quan-ao-cap",
+      "title": "Đồ chứa, quần áo, đôi cặp & miếng/tiền: 杯, 瓶, 件, 双, 块",
+      "summary": "Với đồ uống, lượng từ chính là vật chứa: 杯 (bēi - cốc/ly) và 瓶 (píng - chai/lọ). Với trang phục mặc thân trên, 件 (jiàn) dùng cho áo, áo khoác, và còn dùng cho hành lý, việc. Những thứ đi thành đôi giống nhau (giày, tất, đũa, găng tay) dùng 双 (shuāng). Riêng 块 (kuài) vừa chỉ miếng/khối (bánh, thịt) vừa là đơn vị tiền nói (đồng tệ/kuài).",
+      "analogy": "Đồ uống mượn tên cái đựng (ly, chai); quần áo nhớ áo dùng 件, quần dùng 条, giày tất dùng 双.",
+      "code": "一杯咖啡 (yì bēi kāfēi) → 1 ly cà phê\n一瓶水 (yì píng shuǐ) → 1 chai nước\n一件衣服 (yí jiàn yīfu) → 1 chiếc áo\n一双鞋 (yì shuāng xié) → 1 đôi giày\n一块蛋糕 / 十块钱 → 1 miếng bánh / 10 tệ",
+      "terms": ["杯", "瓶", "件", "双", "块"]
+    },
+    {
+      "id": "bai-4-dong-vat-may-moc-xe",
+      "topic": "dong-vat-may-moc-xe",
+      "title": "Động vật, máy móc, xe cộ & câu hỏi số lượng: 只, 台, 辆, 多少",
+      "summary": "Động vật nhỏ thường dùng 只 (zhī) như mèo, chó, chim, gà (và 1 chiếc trong cặp như 一只鞋, 一只手). Thiết bị điện tử/máy móc lớn dùng 台 (tái) như TV, máy tính, tủ lạnh, điều hòa. Xe có bánh dùng 辆 (liàng) như ô tô, xe đạp, xe buýt. Khi hỏi số lượng nhỏ (thường dưới 10) dùng 几 + lượng từ; hỏi số lượng lớn hoặc chưa rõ dùng 多少 (có thể bỏ lượng từ).",
+      "analogy": "Con gì nhỏ xinh → 只; máy chạy điện đặt trên bệ → 台; xe có bánh lăn trên đường → 辆.",
+      "code": "一只猫 (yì zhī māo) → 1 con mèo\n一台电脑 (yì tái diànnǎo) → 1 máy tính\n一辆汽车 (yí liàng qìchē) → 1 ô tô\n几个人？(dưới ~10) vs 多少人？(số lượng lớn/không giới hạn)",
+      "terms": ["只", "台", "辆", "多少"]
+    }
+  ],
+  "terms": [
+    {
+      "term": "个 (gè)",
+      "definition": "Lượng từ vạn năng nhất: dùng cho người, trái cây, thời gian (小时, 月) và danh từ chung.",
+      "analogy": "Như cái túi đa năng khi mới học chưa nhớ lượng từ riêng.",
+      "confuseWith": "Không nên lạm dụng 个 cho sách (本), quần áo (件), máy móc (台) hoặc xe (辆).",
+      "example": "我吃了两个苹果。\nWǒ chī le liǎng gè píngguǒ.\nTôi đã ăn hai quả táo.",
+      "topic": "nguoi-va-vat-co-ban"
+    },
+    {
+      "term": "位 (wèi)",
+      "definition": "Lượng từ lịch sự chỉ người (vị): giáo viên, khách hàng, bác sĩ.",
+      "analogy": "Dùng như chữ \"vị\" khi đón tiếp khách quý.",
+      "confuseWith": "个 (gè) trung tính; không dùng 位 cho trẻ nhỏ, vật nuôi hay tự gọi bản thân (không nói 我是一位学生).",
+      "example": "这位是我们公司的王老师。\nZhè wèi shì wǒmen gōngsī de Wáng lǎoshī.\nVị này là cô/thầy Vương ở công ty chúng tôi.",
+      "topic": "nguoi-va-vat-co-ban"
+    },
+    {
+      "term": "口 (kǒu)",
+      "definition": "Lượng từ đếm số thành viên trong gia đình (nhân khẩu).",
+      "analogy": "Đếm số \"miệng ăn\" trong một mái nhà.",
+      "confuseWith": "个 (gè) đếm người nói chung ở lớp học hoặc công ty.",
+      "example": "你家有几口人？\nNǐ jiā yǒu jǐ kǒu rén?\nNhà bạn có mấy người?",
+      "topic": "nguoi-va-vat-co-ban"
+    },
+    {
+      "term": "家 (jiā)",
+      "definition": "Lượng từ đếm công ty, cửa hàng, nhà hàng, bệnh viện, ngân hàng.",
+      "analogy": "Mỗi doanh nghiệp giống một \"ngôi nhà\" kinh doanh riêng.",
+      "confuseWith": "个 (gè) dùng được trong khẩu ngữ, nhưng 家 chuẩn xác hơn cho cơ sở kinh doanh.",
+      "example": "这附近有一家咖啡店。\nZhè fùjìn yǒu yì jiā kāfēidiàn.\nGần đây có một quán cà phê.",
+      "topic": "nguoi-va-vat-co-ban"
+    },
+    {
+      "term": "两 (liǎng)",
+      "definition": "Số 2 khi đứng trước lượng từ để đếm số lượng.",
+      "analogy": "Gặp lượng từ là số 2 đổi áo từ 二 sang 两.",
+      "confuseWith": "二 (èr) dùng cho thứ tự (第二) và tên tháng/số hiệu (二月).",
+      "example": "我有两把伞。\nWǒ yǒu liǎng bǎ sǎn.\nTôi có hai cái ô.",
+      "topic": "nguoi-va-vat-co-ban"
+    },
+    {
+      "term": "本 (běn)",
+      "definition": "Lượng từ cho sách, vở, từ điển, tạp chí (đồ đóng gáy).",
+      "analogy": "Một cuốn sách có gáy đóng chặt như gốc cây 本.",
+      "confuseWith": "张 (zhāng) chỉ từng tờ giấy rời, không dùng 张 cho cả quyển sách.",
+      "example": "桌子上有三本书。\nZhuōzi shàng yǒu sān běn shū.\nTrên bàn có ba quyển sách.",
+      "topic": "sach-phang-dai-cam"
+    },
+    {
+      "term": "张 (zhāng)",
+      "definition": "Lượng từ cho vật có mặt phẳng rộng hoặc giấy tờ mỏng: bàn, giường, vé, ảnh, giấy.",
+      "analogy": "Thứ gì trải phẳng ra được như mặt giấy hay mặt bàn thì dùng 张.",
+      "confuseWith": "本 (běn) dùng cho tập giấy đóng thành quyển; 把 (bǎ) dùng cho ghế có tựa (一把椅子).",
+      "example": "我想买两张电影票。\nWǒ xiǎng mǎi liǎng zhāng diànyǐng piào.\nTôi muốn mua hai vé xem phim.",
+      "topic": "sach-phang-dai-cam"
+    },
+    {
+      "term": "条 (tiáo)",
+      "definition": "Lượng từ cho vật dài, hẹp, uốn lượn: con cá, con đường, dòng sông, cái quần, tin nhắn.",
+      "analogy": "Như một dải ruy-băng mảnh và dài.",
+      "confuseWith": "件 (jiàn) dùng cho áo mặc trên, không dùng cho quần (一条裤子).",
+      "example": "他买了一条新裤子。\nTā mǎi le yì tiáo xīn kùzi.\nAnh ấy mua một chiếc quần mới.",
+      "topic": "sach-phang-dai-cam"
+    },
+    {
+      "term": "把 (bǎ)",
+      "definition": "Lượng từ cho vật có tay cầm: ô, dao, chìa khóa, kéo và ghế có tựa.",
+      "analogy": "Có thể dùng bàn tay (bộ 扌) nắm lấy được.",
+      "confuseWith": "张 (zhāng) dùng cho bàn (一张桌子), còn ghế thường dùng 把 (一把椅子).",
+      "example": "下雨了，请带一把伞。\nXiàyǔ le, qǐng dài yì bǎ sǎn.\nTrời mưa rồi, hãy mang theo một cái ô.",
+      "topic": "sach-phang-dai-cam"
+    },
+    {
+      "term": "杯 (bēi)",
+      "definition": "Lượng từ nghĩa là cốc, ly, tách (cà phê, trà, nước lọc, sữa).",
+      "analogy": "Một ly chất lỏng rót ra uống ngay.",
+      "confuseWith": "瓶 (píng - chai) là đồ đựng kín có nắp vặn.",
+      "example": "我要一杯热茶。\nWǒ yào yì bēi rè chá.\nTôi muốn một ly trà nóng.",
+      "topic": "do-uong-quan-ao-cap"
+    },
+    {
+      "term": "瓶 (píng)",
+      "definition": "Lượng từ nghĩa là chai, lọ (nước khoáng, bia, nước hoa, sữa tươi đóng chai).",
+      "analogy": "Thứ đóng nắp kín để cầm đi xa hoặc bày trên kệ.",
+      "confuseWith": "杯 (bēi - cốc/ly) thường hở miệng dùng uống trực tiếp.",
+      "example": "给我两瓶矿泉水。\nGěi wǒ liǎng píng kuàngquánshuǐ.\nCho tôi hai chai nước khoáng.",
+      "topic": "do-uong-quan-ao-cap"
+    },
+    {
+      "term": "件 (jiàn)",
+      "definition": "Lượng từ cho quần áo phần thân trên, hành lý và sự việc.",
+      "analogy": "Một \"món\" trang phục trên người hay một \"mục\" công việc.",
+      "confuseWith": "条 (tiáo) dùng cho quần/váy dài (一条裤子, 一条裙子).",
+      "example": "这件衣服很好看。\nZhè jiàn yīfu hěn hǎokàn.\nChiếc áo này rất đẹp.",
+      "topic": "do-uong-quan-ao-cap"
+    },
+    {
+      "term": "双 (shuāng)",
+      "definition": "Lượng từ nghĩa là đôi, cặp cho vật luôn đi cùng 2 chiếc giống nhau (giày, tất, đũa).",
+      "analogy": "Hai chiếc phải ghép đôi mới dùng trọn vẹn.",
+      "confuseWith": "只 (zhī) dùng khi chỉ nói tới MỘT chiếc lẻ (一只鞋).",
+      "example": "我买了一双新鞋。\nWǒ mǎi le yì shuāng xīn xié.\nTôi đã mua một đôi giày mới.",
+      "topic": "do-uong-quan-ao-cap"
+    },
+    {
+      "term": "块 (kuài)",
+      "definition": "Lượng từ nghĩa là miếng/mẩu (bánh, thịt) và đơn vị tiền tệ khẩu ngữ (đồng tệ).",
+      "analogy": "Miếng bánh cắt ra khối rõ ràng; trong giao dịch bằng 元 (yuán) văn viết.",
+      "confuseWith": "Trong hóa đơn trang trọng viết 元; nói miệng hằng ngày dùng 块 (二十块钱).",
+      "example": "这块蛋糕十五块钱。\nZhè kuài dàngāo shíwǔ kuài qián.\nMiếng bánh ngọt này giá 15 tệ.",
+      "topic": "do-uong-quan-ao-cap"
+    },
+    {
+      "term": "只 (zhī)",
+      "definition": "Lượng từ cho động vật nhỏ (mèo, chó, chim, gà) và 1 chiếc lẻ trong bộ đôi (tay, mắt, giày).",
+      "analogy": "Như cái bàn chân bé xinh của loài vật nhỏ.",
+      "confuseWith": "条 (tiáo) dùng cho cá, rắn, sâu (一条鱼); 双 (shuāng) dùng cho cả đôi.",
+      "example": "家里有两只小猫。\nJiālǐ yǒu liǎng zhī xiǎo māo.\nTrong nhà có hai con mèo nhỏ.",
+      "topic": "dong-vat-may-moc-xe"
+    },
+    {
+      "term": "台 (tái)",
+      "definition": "Lượng từ cho máy móc, thiết bị điện tử (máy tính, tivi, tủ lạnh, điều hòa).",
+      "analogy": "Thiết bị lớn đặt trên bệ (台) cắm điện hoạt động.",
+      "confuseWith": "个 (gè) hay dùng với điện thoại di động (一个手机), không thường dùng 台 cho sách/bàn.",
+      "example": "办公室有三台电脑。\nBàngōngshì yǒu sān tái diànnǎo.\nVăn phòng có ba chiếc máy tính.",
+      "topic": "dong-vat-may-moc-xe"
+    },
+    {
+      "term": "辆 (liàng)",
+      "definition": "Lượng từ cho xe cộ có bánh lăn (ô tô, xe đạp, xe buýt, xe máy).",
+      "analogy": "Chữ 辆 có bộ xa (车) đứng bên trái nhắc ngay tới xe cộ.",
+      "confuseWith": "台 (tái) dùng cho máy móc cố định như TV, máy tính; không dùng 台 cho xe đạp.",
+      "example": "爸爸买了一辆新车。\nBàba mǎi le yí liàng xīn chē.\nBố đã mua một chiếc xe mới.",
+      "topic": "dong-vat-may-moc-xe"
+    },
+    {
+      "term": "多少 (duōshao)",
+      "definition": "Bao nhiêu; hỏi số lượng lớn/chưa rõ hoặc hỏi giá tiền, có thể bỏ lượng từ.",
+      "analogy": "Như \"bao nhiêu\" trong tiếng Việt — hỏi thoải mái không cần đoán trước ít hay nhiều.",
+      "confuseWith": "几 (jǐ) thường hỏi số nhỏ dưới 10 và bắt buộc có lượng từ đi ngay sau (几本书).",
+      "example": "你们学校有多少学生？\nNǐmen xuéxiào yǒu duōshao xuésheng?\nTrường các bạn có bao nhiêu học sinh?",
+      "topic": "dong-vat-may-moc-xe"
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "comp-ge-wei",
+      "title": "So sánh 个 (gè) và 位 (wèi)",
+      "analogy": "个 thân mật/bình thường; 位 lịch sự như lời mời trân trọng.",
+      "columns": ["个 (gè)", "位 (wèi)"],
+      "rows": [
+        {
+          "aspect": "Sắc thái lịch sự",
+          "a": "Trung tính, dùng hằng ngày",
+          "b": "Lịch sự, kính trọng"
+        },
+        {
+          "aspect": "Đối tượng hay dùng",
+          "a": "Bạn bè, trẻ em, học sinh, tự chỉ mình",
+          "b": "Thầy cô, khách hàng, người lớn tuổi"
+        },
+        {
+          "aspect": "Ví dụ chuẩn",
+          "a": "一个学生, 三个朋友",
+          "b": "一位老师, 两位客人"
+        }
+      ]
+    },
+    {
+      "id": "comp-bei-ping",
+      "title": "So sánh 杯 (cốc) và 瓶 (chai)",
+      "analogy": "Uống tại bàn rót ra 杯; mang theo đường đóng nắp là 瓶.",
+      "columns": ["杯 (bēi)", "瓶 (píng)"],
+      "rows": [
+        {
+          "aspect": "Vật chứa",
+          "a": "Cốc, ly, tách (hở miệng)",
+          "b": "Chai, lọ (đóng nắp kín)"
+        },
+        {
+          "aspect": "Đồ uống hay đi cùng",
+          "a": "Cà phê nóng, trà sữa, nước cam",
+          "b": "Nước khoáng, bia chai, rượu vang"
+        },
+        {
+          "aspect": "Ví dụ",
+          "a": "一杯咖啡",
+          "b": "一瓶水"
+        }
+      ]
+    },
+    {
+      "id": "comp-zhang-tiao",
+      "title": "So sánh 张 (phẳng) và 条 (dài mảnh)",
+      "analogy": "Mở rộng ra như mặt giấy là 张; kéo dài mảnh như con sông là 条.",
+      "columns": ["张 (zhāng)", "条 (tiáo)"],
+      "rows": [
+        {
+          "aspect": "Hình dáng vật thể",
+          "a": "Phẳng, mỏng, có diện tích bề mặt",
+          "b": "Dài, hẹp, mềm dẻo hoặc uốn lượn"
+        },
+        {
+          "aspect": "Danh từ tiêu biểu",
+          "a": "桌子, 床, 票, 照片, 纸",
+          "b": "鱼, 路, 河, 裤子, 短信"
+        },
+        {
+          "aspect": "Ví dụ",
+          "a": "一张火车票",
+          "b": "一条长裤子"
+        }
+      ]
+    },
+    {
+      "id": "comp-tai-liang",
+      "title": "So sánh 台 (máy móc) và 辆 (xe cộ)",
+      "analogy": "Có bộ xa (车) là xe lăn bánh (辆); đặt trên kệ cắm điện là 台.",
+      "columns": ["台 (tái)", "辆 (liàng)"],
+      "rows": [
+        {
+          "aspect": "Nhóm đồ vật",
+          "a": "Máy móc, thiết bị điện gia dụng",
+          "b": "Phương tiện giao thông có bánh"
+        },
+        {
+          "aspect": "Danh từ tiêu biểu",
+          "a": "电脑, 电视, 冰箱, 空调",
+          "b": "汽车, 自行车, 公共汽车"
+        },
+        {
+          "aspect": "Ví dụ",
+          "a": "一台电视",
+          "b": "一辆自行车"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "Điền lượng từ lịch sự khi giới thiệu giáo viên: 这___是王老师。",
+      "questionType": "single",
+      "options": ["家 (jiā)", "位 (wèi)", "口 (kǒu)", "台 (tái)"],
+      "correctIndices": [1],
+      "explanation": "Khi nói về khách hàng, thầy cô hoặc người cần tôn trọng, dùng lượng từ lịch sự 位 (wèi): 这位是王老师。",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "nguoi-va-vat-co-ban",
+      "level": "apply",
+      "hint": "Lượng từ nào tương đương chữ \"vị\" trong tiếng Việt?",
+      "analogy": "Gặp người cần tôn trọng hãy nhường chỗ (位) lịch sự cho họ.",
+      "optionExplanations": {
+        "0": "家 dùng cho cửa hàng, công ty, nhà hàng.",
+        "2": "口 dùng để đếm nhân khẩu trong gia đình (四口人).",
+        "3": "台 dùng cho máy móc, thiết bị điện."
+      }
+    },
+    {
+      "question": "Để hỏi \"Nhà bạn có mấy người?\", câu nào dùng lượng từ CHUẨN nhất?",
+      "questionType": "single",
+      "options": [
+        "你家有几家人？",
+        "你家有几口人？",
+        "你家有几只人？",
+        "你家有几位人？"
+      ],
+      "correctIndices": [1],
+      "explanation": "Đếm số thành viên trong gia đình luôn dùng lượng từ 口 (kǒu - nhân khẩu): 你家有几口人？",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "nguoi-va-vat-co-ban",
+      "level": "recognize",
+      "hint": "Người xưa đếm thành viên gia đình bằng số \"miệng ăn\".",
+      "analogy": "Cả nhà ngồi quanh mâm cơm đếm bằng miệng (口).",
+      "optionExplanations": {
+        "0": "家 đếm cửa hàng hoặc hộ gia đình, không đếm người.",
+        "2": "只 chỉ dùng cho động vật nhỏ, dùng cho người là bất lịch sự.",
+        "3": "位 không đi kèm trực tiếp trước danh từ chung 人 để hỏi nhân khẩu."
+      }
+    },
+    {
+      "question": "Điền lượng từ vào chỗ trống: 学校旁边开了两___饭店。(Cạnh trường mới mở hai nhà hàng.)",
+      "questionType": "single",
+      "options": ["位 (wèi)", "口 (kǒu)", "家 (jiā)", "本 (běn)"],
+      "correctIndices": [2],
+      "explanation": "家 (jiā) là lượng từ chuyên dùng cho cơ sở kinh doanh như nhà hàng (饭店), công ty (公司), cửa hàng (商店), bệnh viện (医院).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "nguoi-va-vat-co-ban",
+      "level": "apply",
+      "hint": "Lượng từ nào giống chữ \"nhà\" trong \"một nhà hàng / một công ty\"?",
+      "analogy": "Mỗi doanh nghiệp đứng dưới một mái nhà chung là 家.",
+      "optionExplanations": {
+        "0": "位 chỉ người theo cách lịch sự.",
+        "1": "口 chỉ thành viên trong gia đình.",
+        "3": "本 dùng cho sách, vở đóng gáy."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các danh từ đi được với lượng từ 家 (jiā):",
+      "questionType": "multi",
+      "options": [
+        "公司 (công ty)",
+        "医院 (bệnh viện)",
+        "书店 (hiệu sách)",
+        "桌子 (cái bàn)"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "公司, 医院, 书店 đều là cơ sở kinh doanh/dịch vụ nên đi với 家 (一家公司, 一家医院, 一家书店). 桌子 (cái bàn) phải dùng 张.",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "nguoi-va-vat-co-ban",
+      "level": "understand",
+      "hint": "Tìm tất cả địa điểm hoạt động như một cửa hàng hoặc tổ chức.",
+      "analogy": "Đứng sau 家 là những nơi có bảng hiệu mở cửa đón khách.",
+      "optionExplanations": {
+        "3": "桌子 là đồ nội thất mặt phẳng nên phải dùng 张 (一张桌子)."
+      }
+    },
+    {
+      "question": "Chọn câu NÓI ĐÚNG khi tự giới thiệu bản thân hoặc nhắc đến bạn bè:",
+      "questionType": "single",
+      "options": [
+        "我有一个越南朋友。",
+        "我家有五位人。",
+        "他买了二个苹果。",
+        "我是一位学生。"
+      ],
+      "correctIndices": [0],
+      "explanation": "一个越南朋友 dùng 个 rất tự nhiên. Không tự gọi mình là 一位学生; thành viên gia đình dùng 口; trước lượng từ 个 phải dùng 两 (两个苹果).",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "nguoi-va-vat-co-ban",
+      "level": "apply",
+      "hint": "Loại câu tự tôn bản thân bằng 位 và câu dùng sai 二.",
+      "analogy": "位 là để kính trọng người khác, không tự gắn lên bản thân.",
+      "optionExplanations": {
+        "1": "Đếm thành viên gia đình phải nói 五口人.",
+        "2": "Trước lượng từ 个 phải dùng 两 (两个苹果).",
+        "3": "Không dùng kính ngữ 位 cho chính mình; nói 我是一个学生."
+      }
+    },
+    {
+      "question": "Điền lượng từ chung phù hợp nhất: 昨天我看了一___电影。(Hôm qua tôi xem một bộ phim.)",
+      "questionType": "single",
+      "options": ["双 (shuāng)", "个 (gè)", "本 (běn)", "辆 (liàng)"],
+      "correctIndices": [1],
+      "explanation": "Với danh từ 电影 (bộ phim), lượng từ phổ biến nhất ở trình độ HSK 1–2 là 个 (一个电影; nâng cao có thể dùng 部 bù).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "nguoi-va-vat-co-ban",
+      "level": "recognize",
+      "hint": "Trong 4 lựa chọn, loại bỏ các lượng từ chỉ sách, đôi giày và xe cộ.",
+      "analogy": "Không thuộc nhóm sách/xe/đôi thì 个 gánh trọn!",
+      "optionExplanations": {
+        "0": "双 dùng cho đồ đi theo đôi (giày, đũa, tất).",
+        "2": "本 dùng cho sách, vở, từ điển.",
+        "3": "辆 dùng cho xe có bánh."
+      }
+    },
+    {
+      "question": "Điền số + lượng từ đúng cho \"hai người giáo viên\" (cách nói lịch sự):",
+      "questionType": "single",
+      "options": ["两口老师", "二位老师", "两位老师", "两家老师"],
+      "correctIndices": [2],
+      "explanation": "Trước lượng từ luôn dùng 两 (không dùng 二), và với giáo viên nên dùng lượng từ kính trọng 位 → 两位老师.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "nguoi-va-vat-co-ban",
+      "level": "apply",
+      "hint": "Ghép 两 + lượng từ kính trọng dành cho thầy cô.",
+      "analogy": "Trước lượng từ thì 两 đi với 位 tạo thành cặp lịch sự chuẩn mực.",
+      "optionExplanations": {
+        "0": "口 chỉ đếm số thành viên trong một gia đình.",
+        "1": "Sai vì dùng 二 trước lượng từ 位.",
+        "3": "家 dùng cho cửa hàng, công ty, không dùng cho giáo viên."
+      }
+    },
+    {
+      "question": "Trong cụm từ chỉ thời gian, danh từ nào đi đúng với lượng từ 个?",
+      "questionType": "multi",
+      "options": [
+        "小时 (tiếng/giờ đồng hồ)",
+        "月 (tháng)",
+        "星期 (tuần)",
+        "天 (ngày)"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "一个小时 (1 tiếng), 一个月 (1 tháng), 一个星期 (1 tuần) đều bắt buộc có 个. Riêng 天 (ngày) tự làm lượng từ nên chỉ nói 一天, KHÔNG nói 一个天.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "nguoi-va-vat-co-ban",
+      "level": "understand",
+      "hint": "Có một danh từ thời gian KHÔNG bao giờ thêm 个 vào giữa.",
+      "analogy": "天 và 年 tự đứng vững không cần trợ lý 个.",
+      "optionExplanations": {
+        "3": "Không bao giờ nói 一个天; phải nói 一天 (yì tiān)."
+      }
+    },
+    {
+      "question": "Điền lượng từ đúng: 书店里有很多词典，我想买一___。 (Hiệu sách có rất nhiều từ điển, tôi muốn mua một cuốn.)",
+      "questionType": "single",
+      "options": ["本 (běn)", "把 (bǎ)", "条 (tiáo)", "张 (zhāng)"],
+      "correctIndices": [0],
+      "explanation": "词典 (từ điển) là ấn phẩm đóng gáy dày giống sách (书) nên dùng lượng từ 本: 一本词典.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "sach-phang-dai-cam",
+      "level": "apply",
+      "hint": "Từ điển cũng được đóng thành quyển giống sách giáo khoa.",
+      "analogy": "Cứ đóng gáy lật từng trang như sách thì gọi là 本.",
+      "optionExplanations": {
+        "1": "把 dành cho vật có tay cầm.",
+        "2": "条 dành cho vật dài, hẹp.",
+        "3": "张 chỉ tờ giấy rời, không chỉ cả cuốn từ điển."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các vật đi đúng với lượng từ 张 (zhāng):",
+      "questionType": "multi",
+      "options": [
+        "床 (cái giường)",
+        "照片 (bức ảnh)",
+        "飞机票 (vé máy bay)",
+        "椅子 (cái ghế)"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "床, 照片, 飞机票 đều có bề mặt phẳng nên dùng 张. Riêng 椅子 (ghế có tựa) thường dùng 把 (一把椅子).",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "sach-phang-dai-cam",
+      "level": "understand",
+      "hint": "Phân biệt mặt phẳng để trải/nằm (张) với đồ có tựa/tay cầm (把).",
+      "analogy": "Giường, ảnh, vé đều trải phẳng ra; ghế thì bê bằng tựa lưng.",
+      "optionExplanations": {
+        "3": "椅子 (ghế) dùng 把 (一把椅子), không dùng 张."
+      }
+    },
+    {
+      "question": "Điền lượng từ đúng: 妈妈买了一___鱼和两___裤子。(Mẹ mua 1 con cá và 2 cái quần.)",
+      "questionType": "single",
+      "options": ["个 … 张", "只 … 条", "条 … 条", "只 … 件"],
+      "correctIndices": [2],
+      "explanation": "Cả 鱼 (cá - dài, thon) lẫn 裤子 (quần - hai ống dài) đều dùng lượng từ 条: 一条鱼 và 两条裤子.",
+      "points": 2,
+      "durationSeconds": 50,
+      "topic": "sach-phang-dai-cam",
+      "level": "apply",
+      "hint": "Cả cá lẫn quần đều mang hình dáng dài, thuôn, mềm uốn.",
+      "analogy": "Từ con cá uốn lượn đến ống quần dài đều thuộc gia đình 条.",
+      "optionExplanations": {
+        "0": "个 và 张 không phù hợp với cá và quần.",
+        "1": "Động vật dưới nước dáng dài như cá dùng 条, không dùng 只.",
+        "3": "Cá dùng 条 (không dùng 只), quần dùng 条 (không dùng 件)."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các vật dùng lượng từ 把 (bǎ):",
+      "questionType": "multi",
+      "options": [
+        "雨伞 (cái ô)",
+        "钥匙 (chìa khóa)",
+        "椅子 (cái ghế)",
+        "电脑 (máy tính)"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "雨伞, 钥匙, 椅子 đều dùng 把 (一把伞, 一把钥匙, 一把椅子). Riêng 电脑 (máy tính) dùng 台 (一台电脑).",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "sach-phang-dai-cam",
+      "level": "understand",
+      "hint": "Tìm những đồ vật cầm/nắm/bê gọn bằng tay.",
+      "analogy": "Ô, chìa khóa và ghế đều cầm tay nhấc lên ngay được; máy tính phải đặt cố định.",
+      "optionExplanations": {
+        "3": "电脑 là thiết bị điện tử nên dùng 台 (一台电脑)."
+      }
+    },
+    {
+      "question": "Điền lượng từ đúng: 桌上有一___纸，你可以在上面写字。(Trên bàn có một tờ giấy, bạn có thể viết lên đó.)",
+      "questionType": "single",
+      "options": ["张 (zhāng)", "把 (bǎ)", "本 (běn)", "块 (kuài)"],
+      "correctIndices": [0],
+      "explanation": "Một tờ giấy mỏng, phẳng dùng lượng từ 张: 一张纸. Khi đóng thành quyển vở/sách mới dùng 本.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "sach-phang-dai-cam",
+      "level": "recognize",
+      "hint": "Đây là MỘT tờ rời chứ không phải cả cuốn vở đóng gáy.",
+      "analogy": "Một tờ phẳng = 张; gom nhiều tờ đóng gáy = 本.",
+      "optionExplanations": {
+        "1": "把 dùng cho vật có tay cầm.",
+        "2": "本 dùng cho sách/vở đã đóng thành quyển.",
+        "3": "块 dùng cho miếng dày có khối (bánh, xà phòng)."
+      }
+    },
+    {
+      "question": "Câu nào dùng ĐÚNG lượng từ cho bàn và ghế?",
+      "questionType": "single",
+      "options": [
+        "一张桌子，两条椅子",
+        "一张桌子，两把椅子",
+        "一把桌子，两张椅子",
+        "一本桌子，两把椅子"
+      ],
+      "correctIndices": [1],
+      "explanation": "Bàn (桌子) có mặt phẳng rộng nên dùng 张; ghế (椅子) có tựa tay cầm nên dùng 把.",
+      "points": 2,
+      "durationSeconds": 50,
+      "topic": "sach-phang-dai-cam",
+      "level": "apply",
+      "hint": "Chú ý cặp kinh điển: 张 đi với bàn, 把 đi với ghế.",
+      "analogy": "Mặt bàn trải phẳng (张); ghế nắm tựa lưng bê đi (把).",
+      "optionExplanations": {
+        "0": "条 dùng cho vật dài hẹp như quần, sông, đường.",
+        "2": "Đảo ngược giữa bàn và ghế.",
+        "3": "本 chỉ dùng cho sách/vở đóng gáy."
+      }
+    },
+    {
+      "question": "Ngoài con đường (路), dòng sông (河), lượng từ 条 (tiáo) còn dùng cho thứ nào trong công nghệ hằng ngày?",
+      "questionType": "single",
+      "options": [
+        "电影票 (vé xem phim)",
+        "电脑 (máy tính)",
+        "短信 (tin nhắn văn bản)",
+        "手机 (điện thoại)"
+      ],
+      "correctIndices": [2],
+      "explanation": "Một tin nhắn (一条短信) chạy dài theo dòng văn bản nên tiếng Trung dùng lượng từ 条.",
+      "points": 2,
+      "durationSeconds": 50,
+      "topic": "sach-phang-dai-cam",
+      "level": "understand",
+      "hint": "Thứ nào hiển thị thành một dải dòng thông tin kéo dài?",
+      "analogy": "Dòng tin nhắn như con đường chữ nhỏ chạy trên màn hình.",
+      "optionExplanations": {
+        "0": "电影票 dùng 张.",
+        "1": "电脑 dùng 台.",
+        "3": "手机 thường dùng 个 hoặc 部."
+      }
+    },
+    {
+      "question": "Chọn từ sai lượng từ trong các cụm sau:",
+      "questionType": "single",
+      "options": ["一把刀", "一本杂志", "一张地图", "一条书"],
+      "correctIndices": [3],
+      "explanation": "书 (sách) phải dùng 本 (一本书), không dùng 条. Tạp chí (杂志 - 本), bản đồ (地图 - 张), con dao (刀 - 把) đều đúng.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "sach-phang-dai-cam",
+      "level": "recognize",
+      "hint": "Soi kỹ vật nào đóng gáy mà lại gắn lượng từ vật dài.",
+      "analogy": "Quyển sách không thể kéo dài như con đường hay chiếc quần.",
+      "optionExplanations": {
+        "0": "一把刀 (1 con dao có cán cầm) dùng đúng.",
+        "1": "一本杂志 (1 cuốn tạp chí) dùng đúng.",
+        "2": "一张地图 (1 tấm bản đồ phẳng) dùng đúng."
+      }
+    },
+    {
+      "question": "Bạn vào quán cà phê muốn gọi \"hai ly trà sữa\", bạn nói câu nào?",
+      "questionType": "single",
+      "options": [
+        "我要两杯奶茶。",
+        "我要两块奶茶。",
+        "我要两把奶茶。",
+        "我要两瓶奶茶。"
+      ],
+      "correctIndices": [0],
+      "explanation": "Trà sữa pha sẵn phục vụ theo ly/cốc dùng lượng từ 杯 (bēi): 两杯奶茶.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "do-uong-quan-ao-cap",
+      "level": "apply",
+      "hint": "Gọi nước pha tại quán theo cốc/ly.",
+      "analogy": "Cắm ống hút uống ngay → dùng 杯.",
+      "optionExplanations": {
+        "1": "块 dùng cho miếng bánh hoặc đơn vị tiền.",
+        "2": "把 dùng cho vật có tay cầm như ô, ghế.",
+        "3": "瓶 dùng cho đồ uống đóng chai có nắp vặn (như nước khoáng)."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ đồ uống thường được mua theo 瓶 (píng - chai):",
+      "questionType": "multi",
+      "options": [
+        "矿泉水 (nước khoáng)",
+        "啤酒 (bia đóng chai)",
+        "可乐 (nước ngọt đóng chai)",
+        "热茶 vừa rót uống tại quán"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "Nước khoáng, bia, nước ngọt mua ở siêu thị thường đóng chai có nắp nên dùng 瓶. Trà nóng rót ra uống tại bàn dùng 杯.",
+      "points": 2,
+      "durationSeconds": 50,
+      "topic": "do-uong-quan-ao-cap",
+      "level": "understand",
+      "hint": "Tìm những thứ có nắp vặn mang đi mua ở tạp hóa/siêu thị.",
+      "analogy": "Đóng nắp kín bảo quản là 瓶; rót ra thưởng thức nóng là 杯.",
+      "optionExplanations": {
+        "3": "Trà nóng rót uống trực tiếp dùng 杯 (一杯热茶)."
+      }
+    },
+    {
+      "question": "Điền hai lượng từ đúng: 今天我买了一___毛衣和一___运动鞋。(Hôm nay tôi mua một chiếc áo len và một đôi giày thể thao.)",
+      "questionType": "single",
+      "options": ["件 … 条", "条 … 只", "件 … 双", "双 … 件"],
+      "correctIndices": [2],
+      "explanation": "Áo len (毛衣) mặc thân trên dùng 件 (一件毛衣). Giày thể thao (运动鞋) đi thành đôi dùng 双 (一双运动鞋).",
+      "points": 2,
+      "durationSeconds": 50,
+      "topic": "do-uong-quan-ao-cap",
+      "level": "apply",
+      "hint": "Áo dùng 件, cả đôi giày dùng 双.",
+      "analogy": "Mặc trên thân dùng 件; xỏ cả hai chân dùng 双.",
+      "optionExplanations": {
+        "0": "条 không dùng cho cả đôi giày.",
+        "1": "条 dùng cho quần, 只 chỉ 1 chiếc giày lẻ.",
+        "3": "Đảo ngược giữa áo len và đôi giày."
+      }
+    },
+    {
+      "question": "Ngoài quần áo phần thân trên, lượng từ 件 (jiàn) còn dùng đúng cho TẤT CẢ danh từ nào sau đây?",
+      "questionType": "multi",
+      "options": [
+        "事情 (sự việc)",
+        "行李 (hành lý)",
+        "外套 (áo khoác)",
+        "蛋糕 (bánh ngọt)"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "一件事情 (1 sự việc), 一件行李 (1 kiện hành lý), 一件外套 (1 chiếc áo khoác) đều dùng 件. Riêng bánh ngọt (蛋糕) dùng 块 (一块蛋糕).",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "do-uong-quan-ao-cap",
+      "level": "understand",
+      "hint": "Loại trừ món ăn cắt thành miếng.",
+      "analogy": "Như tiếng Việt nói \"một kiện hành lý\", \"một chuyện\" — tiếng Trung đều dùng 件.",
+      "optionExplanations": {
+        "3": "蛋糕 dùng lượng từ 块 (miếng) hoặc 个 (cả chiếc bánh)."
+      }
+    },
+    {
+      "question": "Trong câu \"这___蛋糕十五___钱。\", lượng từ nào lặp lại hợp lý cho cả hai chỗ trống?",
+      "questionType": "single",
+      "options": ["块 (kuài)", "件 (jiàn)", "杯 (bēi)", "瓶 (píng)"],
+      "correctIndices": [0],
+      "explanation": "块 vừa là \"miếng/mẩu\" (这块蛋糕 - miếng bánh này), vừa là đơn vị tiền khẩu ngữ \"tệ\" (十五块钱 - 15 tệ).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "do-uong-quan-ao-cap",
+      "level": "apply",
+      "hint": "Lượng từ nào vừa chỉ miếng thức ăn vừa dùng nói giá tiền?",
+      "analogy": "Một từ hai vai: cắt miếng bánh lẫn đếm tiền lẻ ngoài chợ.",
+      "optionExplanations": {
+        "1": "件 chỉ dùng cho áo/hành lý/sự việc.",
+        "2": "杯 chỉ dùng cho đồ uống.",
+        "3": "瓶 chỉ dùng cho đồ đựng dạng chai."
+      }
+    },
+    {
+      "question": "Khi ăn cơm Trung Quốc, muốn xin phục vụ \"hai đôi đũa\" (两___筷子), chọn lượng từ đúng:",
+      "questionType": "single",
+      "options": ["条 (tiáo)", "双 (shuāng)", "只 (zhī)", "把 (bǎ)"],
+      "correctIndices": [1],
+      "explanation": "Đũa (筷子) luôn đi thành đôi 2 chiếc nên dùng 双: 两双筷子. Nếu rơi mất 1 chiếc lẻ thì chiếc đó gọi là 一只筷子.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "do-uong-quan-ao-cap",
+      "level": "recognize",
+      "hint": "Bạn cần cả đôi 2 chiếc đũa để gắp thức ăn.",
+      "analogy": "Giày, tất, đũa, găng tay đi cặp đôi → 双.",
+      "optionExplanations": {
+        "0": "条 không dùng để đếm đôi đũa.",
+        "2": "一只筷子 chỉ là 1 chiếc đũa lẻ.",
+        "3": "把 chỉ vật có cán cầm như dao, kéo, ô."
+      }
+    },
+    {
+      "question": "Trong tình huống nào dưới đây bắt buộc dùng 只 thay vì 双?",
+      "questionType": "single",
+      "options": [
+        "Xin phục vụ một đôi đũa",
+        "Mua một đôi giày mới (买了一双鞋)",
+        "Rơi mất một chiếc giày (丢了一只鞋)",
+        "Mang hai đôi tất đi du lịch"
+      ],
+      "correctIndices": [2],
+      "explanation": "只 chỉ 1 chiếc lẻ trong bộ đôi (一只鞋 - một chiếc giày), còn 双 chỉ cả cặp 2 chiếc.",
+      "points": 2,
+      "durationSeconds": 50,
+      "topic": "do-uong-quan-ao-cap",
+      "level": "understand",
+      "hint": "So sánh \"một chiếc lẻ\" với \"một đôi đủ 2 chiếc\".",
+      "analogy": "Mất một chiếc thì chỉ còn lẻ bóng một 只.",
+      "optionExplanations": {
+        "0": "Một đôi đũa dùng 一双筷子.",
+        "1": "Một đôi giày đủ 2 chiếc phải dùng 双.",
+        "3": "Hai đôi tất dùng 两双袜子."
+      }
+    },
+    {
+      "question": "Điền lượng từ phù hợp: 路边有一___自行车和两___小狗。(Bên đường có 1 chiếc xe đạp và 2 con chó nhỏ.)",
+      "questionType": "single",
+      "options": ["把 … 只", "辆 … 个", "台 … 条", "辆 … 只"],
+      "correctIndices": [3],
+      "explanation": "Xe đạp (自行车) có bánh lăn trên đường dùng 辆 (一辆自行车). Chó nhỏ (小狗) là động vật nhỏ dùng 只 (两只小狗).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "dong-vat-may-moc-xe",
+      "level": "apply",
+      "hint": "Xe có bánh → 辆; thú cưng nhỏ → 只.",
+      "analogy": "Nhìn bánh xe nhớ bộ 车 trong 辆; nhìn chú cún nhỏ nhớ 只.",
+      "optionExplanations": {
+        "0": "把 dùng cho ô/ghế có tay cầm, không dùng cho xe đạp.",
+        "1": "小狗 chuẩn ngữ pháp dùng 只 thay vì 个.",
+        "2": "台 dùng cho máy điện tử lớn, 条 dùng cho cá/rắn chứ không thường dùng cho chó con."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ đồ vật đi với lượng từ 台 (tái):",
+      "questionType": "multi",
+      "options": [
+        "电视 (tivi)",
+        "冰箱 (tủ lạnh)",
+        "空调 (điều hòa)",
+        "公共汽车 (xe buýt)"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "Tivi, tủ lạnh, điều hòa đều là thiết bị điện gia dụng nên dùng 台. Riêng xe buýt (公共汽车) là xe cộ nên phải dùng 辆.",
+      "points": 2,
+      "durationSeconds": 50,
+      "topic": "dong-vat-may-moc-xe",
+      "level": "understand",
+      "hint": "Tìm thiết bị cắm điện đặt cố định trong nhà.",
+      "analogy": "Cắm điện chạy tại chỗ → 台; lăn bánh trên phố → 辆.",
+      "optionExplanations": {
+        "3": "公共汽车 là phương tiện giao thông nên dùng 辆 (一辆公共汽车)."
+      }
+    },
+    {
+      "question": "Để nói \"nhà tôi có một chiếc ô tô\", câu nào chính xác?",
+      "questionType": "single",
+      "options": [
+        "我家有一只汽车。",
+        "我家有一辆汽车。",
+        "我家有一把汽车。",
+        "我家有一台汽车。"
+      ],
+      "correctIndices": [1],
+      "explanation": "汽车 (xe ô tô) dùng lượng từ 辆 (yí liàng qìchē). Lưu ý biến điệu của 一: 一 đứng trước thanh 4 (liàng) đọc thành yí.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "dong-vat-may-moc-xe",
+      "level": "recognize",
+      "hint": "Chữ nào mang bộ xa (车) đứng ngay bên trái?",
+      "analogy": "Thấy 车 bên trái là biết chắc đang đếm xe cộ!",
+      "optionExplanations": {
+        "0": "只 dùng cho động vật nhỏ.",
+        "2": "把 dùng cho ô, dao, ghế, chìa khóa.",
+        "3": "台 dùng cho máy tính, tivi, tủ lạnh."
+      }
+    },
+    {
+      "question": "Chọn con vật dùng ĐÚNG lượng từ 只 (zhī):",
+      "questionType": "multi",
+      "options": [
+        "小猫 (mèo con)",
+        "小鸟 (chim nhỏ)",
+        "老虎 (con hổ)",
+        "金鱼 (cá vàng)"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "Mèo (一只猫), chim (一只鸟) và hổ (一只老虎) đều dùng 只. Riêng cá (金鱼) có dáng thuôn dài nên dùng 条 (一条金鱼).",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "dong-vat-may-moc-xe",
+      "level": "understand",
+      "hint": "Loại trừ loài vật bơi dưới nước có thân thon dài.",
+      "analogy": "Đa số động vật đi/bay dùng 只; riêng loài bơi/trườn dài như cá, rắn dùng 条.",
+      "optionExplanations": {
+        "3": "Cá (鱼 / 金鱼) bắt buộc dùng 条 (一条金鱼)."
+      }
+    },
+    {
+      "question": "Khi hỏi \"Trường bạn có khoảng mấy trăm học sinh?\" (số lượng lớn, không giới hạn dưới 10), câu nào tự nhiên nhất?",
+      "questionType": "single",
+      "options": [
+        "你们学校有几台学生？",
+        "你们学校有几学生？",
+        "你们学校有只学生？",
+        "你们学校有多少学生？"
+      ],
+      "correctIndices": [3],
+      "explanation": "Hỏi số lượng lớn (trên 10) hoặc chưa ước lượng được dùng 多少 (duōshao), và có thể lược bỏ lượng từ 个. 几 bắt buộc phải có lượng từ đi kèm.",
+      "points": 2,
+      "durationSeconds": 50,
+      "topic": "dong-vat-may-moc-xe",
+      "level": "apply",
+      "hint": "Phân biệt 几 (+ lượng từ, số nhỏ) và 多少 (số lớn, bỏ được lượng từ).",
+      "analogy": "几 như đếm trên đầu ngón tay; 多少 dùng cho đám đông cả trường.",
+      "optionExplanations": {
+        "0": "台 là lượng từ máy móc, không dùng cho người.",
+        "1": "几 thiếu lượng từ 个 và không hợp khi hỏi cả trường đông học sinh.",
+        "2": "只 là lượng từ động vật và thiếu từ để hỏi."
+      }
+    },
+    {
+      "question": "Câu nào có biến điệu thanh điệu đúng và lượng từ chuẩn cho \"một con mèo\"?",
+      "questionType": "single",
+      "options": [
+        "一只猫 (yì zhī māo)",
+        "一辆猫 (yí liàng māo)",
+        "一只猫 (yí zhī māo)",
+        "一头猫 (yì tóu māo)"
+      ],
+      "correctIndices": [0],
+      "explanation": "Chữ 一 (yī) trước thanh 1 (zhī) đổi thành thanh 4 (yì): yì zhī māo. Trước thanh 4 mới đổi thành thanh 2 (yí).",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "dong-vat-may-moc-xe",
+      "level": "understand",
+      "hint": "Quy tắc biến điệu của 一: trước thanh 1, 2, 3 đọc yì; trước thanh 4 đọc yí.",
+      "analogy": "一 sợ trùng tông cao với thanh 4 nên đổi thành yí, còn trước zhī (thanh 1) hạ xuống yì.",
+      "optionExplanations": {
+        "1": "辆 chỉ dùng cho xe có bánh.",
+        "2": "Sai biến điệu: chỉ trước thanh 4 mới đọc yí, còn zhī là thanh 1.",
+        "3": "头 (tóu) dùng cho động vật rất to như trâu, bò, voi, không dùng cho mèo."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các câu dùng ĐÚNG hoàn toàn cả lượng từ lẫn từ hỏi số lượng:",
+      "questionType": "multi",
+      "options": [
+        "你买了多少本书？",
+        "办公室有几台电脑？",
+        "他开了几辆汽车？",
+        "你家有几家小狗？"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "多少本书, 几台电脑, 几辆汽车 đều chính xác. Riêng câu 4 sai vì 小狗 phải dùng 只 (几只小狗), không dùng 家.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "dong-vat-may-moc-xe",
+      "level": "apply",
+      "hint": "Kiểm tra từng lượng từ ghép với danh từ đứng ngay sau nó.",
+      "analogy": "家 dành cho cửa hàng/công ty, còn chú cún con cần 只.",
+      "optionExplanations": {
+        "3": "小狗 phải dùng 只 (几只小狗), không dùng 家."
+      }
+    }
+  ]
+}

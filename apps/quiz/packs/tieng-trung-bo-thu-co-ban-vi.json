@@ -1,0 +1,1092 @@
+{
+  "$schema": "./quiz-pack.schema.json",
+  "id": "tieng-trung-bo-thu-co-ban-vi",
+  "slug": "tieng-trung-bo-thu-co-ban-vi",
+  "title": "Tiếng Trung cơ bản: 24 Bộ thủ thường gặp",
+  "description": "30 câu trắc nghiệm nhận diện 24 bộ thủ cốt lõi (氵, 口, 女, 木, 心/忄, 讠, 亻, 火, 土, 日, 月, 手/扌...). Có thẻ SVG tô đỏ bộ thủ trực quan, 6 bài học, 24 thuật ngữ và 4 bảng phân biệt bộ dễ nhầm.",
+  "category": "tieng-trung",
+  "difficulty": "easy",
+  "language": "zh-CN",
+  "published": true,
+  "tags": ["tieng-trung", "nguoi-moi", "bo-thu", "hsk-1"],
+  "logo": "/logos/chinese.svg",
+  "lessons": [
+    {
+      "id": "l-thien-nhien",
+      "title": "Bộ thủ thiên nhiên: 氵, 火, 土, 日, 月, 木",
+      "summary": "Các chữ Hán chỉ yếu tố tự nhiên thường mang bộ thủ tượng hình cổ: 氵 (ba chấm thủy - nước), 火 (hỏa - lửa), 土 (thổ - đất), 日 (nhật - mặt trời/ngày), 月 (nguyệt - mặt trăng/tháng/phần thịt), và 木 (mộc - cây gỗ). Nắm nhóm này bạn sẽ đọc vị ngay các chữ như 海, 河, 烧, 地, 明, 林.",
+      "analogy": "Bộ thủ giống như nhãn dán trên ngăn kéo: thấy ba giọt nước 氵 là mở ngăn chất lỏng, thấy cái cây 木 là mở ngăn gỗ thực vật.",
+      "terms": [
+        "氵 (thủy)",
+        "火 (hỏa)",
+        "土 (thổ)",
+        "日 (nhật)",
+        "月 (nguyệt)",
+        "木 (mộc)"
+      ],
+      "topic": "thien-nhien"
+    },
+    {
+      "id": "l-con-nguoi",
+      "title": "Bộ thủ con người: 亻, 女, 子, 扌, 足, 口",
+      "summary": "Nhóm cơ thể và hành động người xuất hiện dày đặc nhất trong HSK 1: 亻 (nhân đứng - người), 女 (nữ - phụ nữ), 子 (tử - con cái), 扌/手 (thủ - tay), 足 (túc - chân), 口 (khẩu - miệng). Thấy 扌 thường là động tác tay (打, 找); thấy 口 thường liên quan ăn uống, nói năng (吃, 喝, 叫).",
+      "analogy": "Bàn tay 扌 chạm vào hành động cầm/đánh, cái miệng 口 báo hiệu ăn/uống/hỏi, còn người đứng 亻 là chủ thể làm việc đó.",
+      "terms": [
+        "亻 (nhân đứng)",
+        "女 (nữ)",
+        "子 (tử)",
+        "扌 (thủ)",
+        "足 (túc)",
+        "口 (khẩu)"
+      ],
+      "topic": "con-nguoi"
+    },
+    {
+      "id": "l-cam-xuc",
+      "title": "Cảm xúc & giác quan: 忄/心, 讠, 目, 耳",
+      "summary": "Nhóm bộ thủ trừu tượng nhưng cực kỳ logic: 心/忄 (tâm - trái tim, cảm xúc, suy nghĩ), 讠 (ngôn giản thể - lời nói, ngôn ngữ), 目 (mục - con mắt, nhìn), 耳 (nhĩ - tai, nghe). Lưu ý 忄 là dạng đứng bên trái của 心 (tâm đứng).",
+      "analogy": "Trái tim nghĩ (想 có 心), vội vã từ trong lòng (忙 có 忄), nói bằng ngôn ngữ (说 có 讠), nhìn bằng mắt (眼 có 目).",
+      "terms": ["心 / 忄 (tâm)", "讠 (ngôn)", "目 (mục)", "耳 (nhĩ)"],
+      "topic": "cam-xuc-loi-noi"
+    },
+    {
+      "id": "l-doi-song",
+      "title": "Đời sống & vật dụng: 宀, 门, 艹, 钅, 饣, 衤",
+      "summary": "Các bộ thủ gắn với sinh hoạt hằng ngày: 宀 (miên - mái nhà), 门 (môn - cửa), 艹 (thảo đầu - cỏ cây, hoa lá), 钅 (kim giản thể - kim loại, tiền), 饣 (thực giản thể - ăn uống, đồ ăn), 衤 (y - quần áo), 竹 (trúc - tre), 辶 (sước - đi lại).",
+      "analogy": "Dưới mái nhà 宀 có 家 (gia đình); qua cánh cửa 门 có 间 (căn phòng) và 问 (đứng ngoài cửa hỏi thăm).",
+      "terms": [
+        "宀 (miên)",
+        "门 (môn)",
+        "艹 (thảo)",
+        "钅 (kim)",
+        "饣 (thực)",
+        "衤 (y)",
+        "竹 (trúc)",
+        "辶 (sước)"
+      ],
+      "topic": "doi-song"
+    },
+    {
+      "id": "l-doan-nghia",
+      "title": "Ghép bộ thủ đoán nghĩa (hội ý & hình thanh)",
+      "summary": "Hơn 80% chữ Hán là chữ hình thanh gồm bộ nghĩa + bộ âm (ví dụ 妈 = 女 + 马: liên quan phụ nữ, đọc gần mǎ). Phần còn lại nhiều chữ là hội ý ghép hai hình gợi nghĩa (明 = 日 + 月 là sáng; 休 = 亻 + 木 là người tựa cây nghỉ ngơi; 好 = 女 + 子 là tốt đẹp).",
+      "analogy": "Đọc chữ Hán mới giống như mở hộp bưu kiện: bộ thủ cho biết bên trong thuộc chủ đề gì trước cả khi bạn tra từ điển.",
+      "terms": [
+        "休 (nghỉ)",
+        "明 (sáng)",
+        "好 (tốt)",
+        "妈 (mẹ)",
+        "想 (nhớ/nghĩ)"
+      ],
+      "topic": "doan-nghia"
+    },
+    {
+      "id": "l-phan-biet",
+      "title": "Phân biệt nhanh các bộ thủ dễ nhầm",
+      "summary": "Người mới rất hay nhìn nhầm các cặp chỉ lệch nhau 1 nét: 氵 (3 chấm - nước) vs 冫 (2 chấm - băng đá lạnh); 日 (1 gạch ngang - mặt trời) vs 目 (2 gạch ngang - mắt); 亻 (1 phẩy - người) vs 彳 (2 phẩy - bước đi); 衤 (2 nét phẩy chấm ở vai - áo) vs 礻 (1 chấm - thờ cúng, lễ).",
+      "analogy": "Đếm đúng số nét nhỏ như đếm cúc áo: thêm đúng một nét là chuyển hẳn sang bộ nghĩa khác.",
+      "terms": ["氵 vs 冫", "日 vs 目", "亻 vs 彳", "衤 vs 礻"],
+      "topic": "phan-biet-bo"
+    }
+  ],
+  "terms": [
+    {
+      "term": "氵 (Ba chấm thủy)",
+      "definition": "Dạng biến thể bên trái của bộ 水 (nước); chỉ sông, biển, chất lỏng, rửa ráy.",
+      "analogy": "Nhìn như 3 giọt nước bắn lên.",
+      "confuseWith": "冫 (2 chấm băng — chỉ cái lạnh, băng giá)",
+      "example": "海 / 河\nhǎi / hé\nbiển / sông",
+      "topic": "thien-nhien"
+    },
+    {
+      "term": "火 / 灬 (Bộ Hỏa)",
+      "definition": "Chỉ lửa, nhiệt độ cao, nấu nướng; khi xuống đáy có thể viết thành 4 chấm hỏa 灬.",
+      "analogy": "Ngọn lửa cháy rực ở giữa kèm tia lửa hai bên.",
+      "confuseWith": "氵 (3 chấm nước bên trái)",
+      "example": "烧 / 热\nshāo / rè\nđốt cháy / nóng",
+      "topic": "thien-nhien"
+    },
+    {
+      "term": "土 (Bộ Thổ)",
+      "definition": "Chỉ đất, mặt đất, địa điểm, xây dựng.",
+      "analogy": "Nét ngang dài dưới cùng là mặt đất, nét ngang ngắn trên là mô đất.",
+      "confuseWith": "士 (sĩ — nét ngang TRÊN dài hơn nét dưới)",
+      "example": "地 / 坐\ndì / zuò\nđất / ngồi",
+      "topic": "thien-nhien"
+    },
+    {
+      "term": "日 (Bộ Nhật)",
+      "definition": "Chỉ mặt trời, ánh sáng, ngày tháng, thời gian.",
+      "analogy": "Cửa sổ hình chữ nhật có đúng 1 thanh ngang giữa (mặt trời).",
+      "confuseWith": "目 (mục — 2 thanh ngang ở giữa, chỉ con mắt)",
+      "example": "明 / 晴\nmíng / qíng\nsáng / trời nắng",
+      "topic": "thien-nhien"
+    },
+    {
+      "term": "月 (Bộ Nguyệt)",
+      "definition": "Chỉ mặt trăng, tháng; ở một số chữ cơ thể còn là biến thể bộ nhục (thịt: 脸, 腿).",
+      "analogy": "Hình mảnh trăng khuyết có 2 sọc sáng ngang.",
+      "confuseWith": "日 (khép kín và lùn hơn)",
+      "example": "月 / 朋\nyuè / péng\ntháng / bạn bè",
+      "topic": "thien-nhien"
+    },
+    {
+      "term": "木 (Bộ Mộc)",
+      "definition": "Chỉ cây cối, gỗ, rừng, bàn ghế bằng gỗ.",
+      "analogy": "Hình thân cây thẳng đứng, tán ngang và hai rễ xòe xuống.",
+      "confuseWith": "禾 (hòa — có thêm 1 phẩy nhỏ trên đầu chỉ lúa)",
+      "example": "林 / 桌\nlín / zhuō\nrừng / cái bàn",
+      "topic": "thien-nhien"
+    },
+    {
+      "term": "亻 (Bộ Nhân đứng)",
+      "definition": "Dạng đứng bên trái của bộ 人 (người); xuất hiện trong các chữ chỉ người và hành vi.",
+      "analogy": "Một người đang đứng nghiêng bên trái.",
+      "confuseWith": "彳 (bộ xích — 2 nét phẩy ngắn chỉ bước chân)",
+      "example": "你 / 他 / 休\nnǐ / tā / xiū\nbạn / anh ấy / nghỉ",
+      "topic": "con-nguoi"
+    },
+    {
+      "term": "女 (Bộ Nữ)",
+      "definition": "Chỉ phụ nữ, con gái, mẹ, chị em gái.",
+      "analogy": "Hình người phụ nữ dáng uyển chuyển đứng chéo chân.",
+      "confuseWith": "子 (con cái, trẻ nhỏ)",
+      "example": "妈 / 姐 / 好\nmā / jiě / hǎo\nmẹ / chị / tốt",
+      "topic": "con-nguoi"
+    },
+    {
+      "term": "子 (Bộ Tử)",
+      "definition": "Chỉ đứa trẻ, con trai, con cái; cũng dùng ở hậu tố danh từ (杯子, 桌子).",
+      "analogy": "Đứa bé dang hai tay nhỏ xin bế.",
+      "confuseWith": "了 (trợ từ ngữ khí, không có nét ngang giữa)",
+      "example": "孩子 / 杯子\nháizi / bēizi\ntrẻ con / cái cốc",
+      "topic": "con-nguoi"
+    },
+    {
+      "term": "扌 (Bộ Thủ - tay gảy)",
+      "definition": "Dạng đứng bên trái của bộ 手 (tay); báo hiệu hành động dùng tay.",
+      "analogy": "Bàn tay dựng đứng cầm nắm mọi động tác.",
+      "confuseWith": "木 (có đủ 2 nét phẩy mác đối xứng hai bên)",
+      "example": "打 / 找 / 拿\ndǎ / zhǎo / ná\nđánh/gọi / tìm / cầm",
+      "topic": "con-nguoi"
+    },
+    {
+      "term": "足 / 𧾷 (Bộ Túc)",
+      "definition": "Chỉ bàn chân, bước đi, chạy, nhảy.",
+      "analogy": "Phần trên là đầu gối, phần dưới là bàn chân đang bước.",
+      "confuseWith": "口 (chỉ cái miệng, nằm phía trên chữ)",
+      "example": "跑 / 踢\npǎo / tī\nchạy / đá",
+      "topic": "con-nguoi"
+    },
+    {
+      "term": "口 (Bộ Khẩu)",
+      "definition": "Chỉ cái miệng, ăn uống, hỏi han, âm thanh.",
+      "analogy": "Hình cái miệng mở vuông nhỏ xinh.",
+      "confuseWith": "囗 (bộ vi — khung vuông to bao trọn chữ khác như 国)",
+      "example": "吃 / 喝 / 叫\nchī / hē / jiào\năn / uống / gọi tên",
+      "topic": "con-nguoi"
+    },
+    {
+      "term": "心 / 忄 (Bộ Tâm)",
+      "definition": "Chỉ trái tim, suy nghĩ, tình cảm; viết 忄 khi đứng trái, 心 khi đứng dưới.",
+      "analogy": "忄 là nhịp tim đập nhanh bên cạnh chữ; 心 là trái tim nâng đỡ phía dưới.",
+      "confuseWith": "必 (chữ tất — có nét phẩy dài chéo qua)",
+      "example": "想 / 忙\nxiǎng / máng\nnghĩ/nhớ / bận rộn",
+      "topic": "cam-xuc-loi-noi"
+    },
+    {
+      "term": "讠 (Bộ Ngôn giản thể)",
+      "definition": "Dạng giản thể của 言; chỉ lời nói, ngôn ngữ, hỏi đáp, bài giảng.",
+      "analogy": "Giọt mực trên ngòi bút đang viết lại lời nói.",
+      "confuseWith": "氵 (3 chấm rời đều nhau, không nối gập)",
+      "example": "说 / 请 / 语\nshuō / qǐng / yǔ\nnói / mời / ngôn ngữ",
+      "topic": "cam-xuc-loi-noi"
+    },
+    {
+      "term": "目 (Bộ Mục)",
+      "definition": "Chỉ con mắt, thị giác, hành động nhìn.",
+      "analogy": "Tròng mắt dựng dọc có 2 đường kẻ (mí trên, mí dưới).",
+      "confuseWith": "日 (chỉ có 1 gạch ngang ở giữa)",
+      "example": "眼 / 睡\nyǎn / shuì\nmắt / ngủ",
+      "topic": "cam-xuc-loi-noi"
+    },
+    {
+      "term": "耳 (Bộ Nhĩ)",
+      "definition": "Chỉ cái tai, lắng nghe, thính giác.",
+      "analogy": "Hình vành tai nằm gọn bên cạnh.",
+      "confuseWith": "目 (khép kín như hình chữ nhật)",
+      "example": "听 / 聪\ntīng / cōng\nnghe / thông minh",
+      "topic": "cam-xuc-loi-noi"
+    },
+    {
+      "term": "宀 (Bộ Miên)",
+      "definition": "Chỉ mái nhà, nhà ở, sự an toàn bên trong.",
+      "analogy": "Đỉnh nóc nhà nhọn có hai mái che kín phía dưới.",
+      "confuseWith": "穴 (bộ huyệt — có thêm hai nét tám 八 bên dưới mái)",
+      "example": "家 / 安\njiā / ān\nnhà / yên bình",
+      "topic": "doi-song"
+    },
+    {
+      "term": "门 (Bộ Môn)",
+      "definition": "Dạng giản thể của 門; chỉ cánh cửa, căn phòng, hỏi ngoài cửa.",
+      "analogy": "Khung cửa chữ U úp ngược có một chấm khóa.",
+      "confuseWith": "斗 (bộ đấu — nét ngang và nét sổ chéo qua)",
+      "example": "问 / 间\nwèn / jiān\nhỏi / gian phòng",
+      "topic": "doi-song"
+    },
+    {
+      "term": "艹 (Bộ Thảo đầu)",
+      "definition": "Chỉ cỏ, hoa, rau quả, thực vật nhỏ.",
+      "analogy": "Hai mầm cỏ xanh vươn lên trên mặt đất.",
+      "confuseWith": "竹 (trúc — có hai nhánh lá tre nghiêng)",
+      "example": "花 / 茶 / 菜\nhuā / chá / cài\nhoa / trà / món ăn",
+      "topic": "doi-song"
+    },
+    {
+      "term": "竹 / ⺮ (Bộ Trúc)",
+      "definition": "Chỉ tre, trúc, hoặc đồ vật làm bằng tre/giấy viết (bút, đũa, cười).",
+      "analogy": "Hai khóm lá trúc rủ nhẹ trên đầu chữ.",
+      "confuseWith": "艹 (1 nét ngang cắt 2 sổ thẳng)",
+      "example": "筷 / 笑\nkuài / xiào\nđũa / cười",
+      "topic": "doi-song"
+    },
+    {
+      "term": "钅 (Bộ Kim giản thể)",
+      "definition": "Dạng giản thể của 金; chỉ kim loại, tiền bạc, đồng hồ, dụng cụ sắt.",
+      "analogy": "Biểu tượng thỏi kim loại sáng ở bên trái.",
+      "confuseWith": "饣 (bộ thực — trên chỉ 2 nét, không có 3 nét ngang)",
+      "example": "钱 / 铁\nqián / tiě\ntiền / sắt",
+      "topic": "doi-song"
+    },
+    {
+      "term": "饣 (Bộ Thực giản thể)",
+      "definition": "Dạng giản thể của 食; chỉ đồ ăn, cơm nước, bữa ăn.",
+      "analogy": "Chiếc bát cơm úp bên trái nhắc nhở chuyện ăn uống.",
+      "confuseWith": "钅 (bộ kim — có nhiều gạch ngang của kim loại)",
+      "example": "饭 / 饿 / 饮\nfàn / è / yǐn\ncơm / đói / đồ uống",
+      "topic": "doi-song"
+    },
+    {
+      "term": "衤 (Bộ Y)",
+      "definition": "Dạng đứng bên trái của 衣; chỉ quần áo, vải vóc, trang phục.",
+      "analogy": "Đếm 2 nét chấm/phẩy nhỏ ở bên phải vai áo (nhớ: mặc áo phải có 2 tay).",
+      "confuseWith": "礻 (bộ thị — chỉ có 1 nét chấm, liên quan lễ nghi/thần)",
+      "example": "裤 / 衬\nkù / chèn\nquần / áo sơ mi",
+      "topic": "doi-song"
+    },
+    {
+      "term": "辶 (Bộ Quai sước)",
+      "definition": "Nằm ôm phía dưới-trái chữ; chỉ bước đi, di chuyển, khoảng cách, con đường.",
+      "analogy": "Con đường uốn lượn nâng đỡ chữ nằm bên trên.",
+      "confuseWith": "廴 (dẫn — chỉ có 2 nét, không có dấu chấm rời ở đầu)",
+      "example": "这 / 远 / 进\nzhè / yuǎn / jìn\nnày / xa / đi vào",
+      "topic": "doi-song"
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "cmp-thuy-bang",
+      "title": "Ba chấm thủy (氵) vs Hai chấm băng (冫)",
+      "columns": ["氵 (3 chấm - Thủy)", "冫 (2 chấm - Băng)"],
+      "analogy": "Lạnh đóng băng thì bớt đi 1 giọt nước: nước lỏng có 3 chấm, băng đông chỉ còn 2 chấm.",
+      "rows": [
+        {
+          "aspect": "Số nét chấm",
+          "a": "3 nét (2 chấm + 1 hất)",
+          "b": "2 nét (1 chấm + 1 hất)"
+        },
+        {
+          "aspect": "Ý nghĩa gợi ý",
+          "a": "Nước lỏng, biển, sông, rửa",
+          "b": "Đá, băng, nhiệt độ lạnh"
+        },
+        {
+          "aspect": "Chữ minh họa",
+          "a": "海 (biển), 河 (sông), 洗 (rửa)",
+          "b": "冷 (lạnh), 冰 (băng), 冻 (đóng băng)"
+        }
+      ]
+    },
+    {
+      "id": "cmp-nhat-muc",
+      "title": "Bộ Nhật (日) vs Bộ Mục (目)",
+      "columns": ["日 (1 gạch - Mặt trời)", "目 (2 gạch - Mắt)"],
+      "rows": [
+        {
+          "aspect": "Số gạch ngang bên trong",
+          "a": "Đúng 1 gạch",
+          "b": "Đúng 2 gạch"
+        },
+        {
+          "aspect": "Nghĩa gốc",
+          "a": "Mặt trời, ánh sáng, ngày",
+          "b": "Con mắt, hành động nhìn"
+        },
+        {
+          "aspect": "Chữ minh họa",
+          "a": "明 (sáng), 晴 (nắng)",
+          "b": "眼 (mắt), 睡 (ngủ)"
+        }
+      ]
+    },
+    {
+      "id": "cmp-nhan-xich",
+      "title": "Bộ Nhân đứng (亻) vs Bộ Xích (彳)",
+      "columns": ["亻 (1 phẩy - Người)", "彳 (2 phẩy - Bước chân)"],
+      "rows": [
+        {
+          "aspect": "Số nét phẩy trên",
+          "a": "1 nét phẩy",
+          "b": "2 nét phẩy song song"
+        },
+        {
+          "aspect": "Ý nghĩa gợi ý",
+          "a": "Con người, đại từ, nghề nghiệp",
+          "b": "Đi lại, đường phố, chờ đợi"
+        },
+        {
+          "aspect": "Chữ minh họa",
+          "a": "你 (bạn), 他 (anh ấy), 休 (nghỉ)",
+          "b": "很 (rất), 往 (về hướng), 行 (đi)"
+        }
+      ]
+    },
+    {
+      "id": "cmp-y-thi",
+      "title": "Bộ Y (衤) vs Bộ Thị (礻)",
+      "columns": ["衤 (2 nét vai - Áo)", "礻 (1 chấm vai - Lễ/Thần)"],
+      "analogy": "Áo quần (衤) phải may thêm 1 nét cho đủ 2 bên vai; thần linh (礻) chỉ có 1 nét chấm.",
+      "rows": [
+        {
+          "aspect": "Chênh lệch nét",
+          "a": "Tổng 5 nét (nhiều hơn 1 nét)",
+          "b": "Tổng 4 nét"
+        },
+        {
+          "aspect": "Ý nghĩa gợi ý",
+          "a": "Trang phục, quần áo, váy",
+          "b": "Phúc lành, nghi lễ, chúc mừng"
+        },
+        {
+          "aspect": "Chữ minh họa",
+          "a": "裤 (quần), 被 (chăn/bị)",
+          "b": "祝 (chúc), 神 (thần)"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "Phần tô màu đỏ ở bên trái chữ 海 (hǎi - biển) là bộ thủ nào và gợi nhóm nghĩa gì?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20280%20150%27%3E%3Crect%20width%3D%27280%27%20height%3D%27150%27%20rx%3D%2714%27%20fill%3D%27%23f8fafc%27%20stroke%3D%27%23e2e8f0%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2718%27%20y%3D%2722%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%230f172a%27%3ECh%E1%BB%AF%3A%20%E6%B5%B7%3C%2Ftext%3E%3Ctext%20x%3D%27262%27%20y%3D%2722%27%20text-anchor%3D%27end%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23dc2626%27%3E3%20ch%E1%BA%A5m%3C%2Ftext%3E%3Crect%20x%3D%2724%27%20y%3D%2734%27%20width%3D%27104%27%20height%3D%2782%27%20rx%3D%2712%27%20fill%3D%27%23fee2e2%27%20stroke%3D%27%23dc2626%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2776%27%20y%3D%2793%27%20text-anchor%3D%27middle%27%20font-size%3D%2748%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%23dc2626%27%3E%E6%B0%B5%3C%2Ftext%3E%3Ctext%20x%3D%27140%27%20y%3D%2784%27%20text-anchor%3D%27middle%27%20font-size%3D%2724%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E%2B%3C%2Ftext%3E%3Crect%20x%3D%27152%27%20y%3D%2734%27%20width%3D%27104%27%20height%3D%2782%27%20rx%3D%2712%27%20fill%3D%27%23ffffff%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%27204%27%20y%3D%2793%27%20text-anchor%3D%27middle%27%20font-size%3D%2748%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%230f172a%27%3E%E6%AF%8F%3C%2Ftext%3E%3Ctext%20x%3D%27140%27%20y%3D%27139%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23475569%27%3Eh%C7%8Ei%20%C2%B7%20bi%E1%BB%83n%20c%E1%BA%A3%3C%2Ftext%3E%3C%2Fsvg%3E",
+      "options": [
+        "Bộ Ngôn (讠) — lời nói, ngôn ngữ",
+        "Bộ Hỏa (火) — lửa, nấu nướng",
+        "Bộ Thủy (氵) — nước, sông biển, chất lỏng",
+        "Bộ Băng (冫) — lạnh giá, đóng băng"
+      ],
+      "correctIndices": [2],
+      "explanation": "海 có 3 chấm thủy (氵) bên trái nên thuộc nhóm nghĩa nước/biển cả. Phần 每 bên phải gợi âm đọc.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "thien-nhien",
+      "level": "recognize",
+      "hint": "Đếm kỹ có 3 nét nhỏ bên trái chữ 海.",
+      "analogy": "3 giọt nước bắn lên tạo thành biển cả mênh mông.",
+      "optionExplanations": {
+        "0": "Bộ Ngôn có nét gập liền chứ không tách 3 chấm rời.",
+        "1": "Bộ Hỏa trông như ngọn lửa cháy.",
+        "3": "Bộ Băng chỉ có 2 nét (như 冷 lěng - lạnh)."
+      }
+    },
+    {
+      "question": "Bộ thủ tô đỏ trong chữ 烧 (shāo - đốt cháy/sốt) là bộ nào?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20280%20150%27%3E%3Crect%20width%3D%27280%27%20height%3D%27150%27%20rx%3D%2714%27%20fill%3D%27%23f8fafc%27%20stroke%3D%27%23e2e8f0%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2718%27%20y%3D%2722%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%230f172a%27%3ECh%E1%BB%AF%3A%20%E7%83%A7%3C%2Ftext%3E%3Ctext%20x%3D%27262%27%20y%3D%2722%27%20text-anchor%3D%27end%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23dc2626%27%3Et%E1%BA%A3%20h%C3%ACnh%3C%2Ftext%3E%3Crect%20x%3D%2724%27%20y%3D%2734%27%20width%3D%27104%27%20height%3D%2782%27%20rx%3D%2712%27%20fill%3D%27%23fee2e2%27%20stroke%3D%27%23dc2626%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2776%27%20y%3D%2793%27%20text-anchor%3D%27middle%27%20font-size%3D%2748%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%23dc2626%27%3E%E7%81%AB%3C%2Ftext%3E%3Ctext%20x%3D%27140%27%20y%3D%2784%27%20text-anchor%3D%27middle%27%20font-size%3D%2724%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E%2B%3C%2Ftext%3E%3Crect%20x%3D%27152%27%20y%3D%2734%27%20width%3D%27104%27%20height%3D%2782%27%20rx%3D%2712%27%20fill%3D%27%23ffffff%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%27204%27%20y%3D%2793%27%20text-anchor%3D%27middle%27%20font-size%3D%2748%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%230f172a%27%3E%E5%B0%A7%3C%2Ftext%3E%3Ctext%20x%3D%27140%27%20y%3D%27139%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23475569%27%3Esh%C4%81o%20%C2%B7%20%C4%91%E1%BB%91t%20ch%C3%A1y%3C%2Ftext%3E%3C%2Fsvg%3E",
+      "options": [
+        "Bộ Thổ (土) — liên quan đất",
+        "Bộ Hỏa (火) — liên quan lửa, nóng",
+        "Bộ Mộc (木) — liên quan cây gỗ",
+        "Bộ Thủy (氵) — liên quan nước"
+      ],
+      "correctIndices": [1],
+      "explanation": "Chữ 烧 mang bộ Hỏa (火) ở bên trái, báo hiệu nghĩa liên quan đến lửa và nhiệt độ.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "thien-nhien",
+      "level": "recognize",
+      "hint": "Hai nét chấm hai bên nhìn như tia lửa đang bắn ra.",
+      "analogy": "Ngọn lửa đỏ bùng lên làm chữ mang nghĩa đốt cháy/sốt nóng.",
+      "optionExplanations": {
+        "0": "Bộ Thổ có 2 thanh ngang trên dưới.",
+        "2": "Bộ Mộc có thanh ngang dài ở trên.",
+        "3": "Bộ Thủy chỉ có 3 chấm."
+      }
+    },
+    {
+      "question": "Trong chữ 地 (dì - đất / mặt đất), bộ thủ bên trái thuộc bộ nào?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20280%20150%27%3E%3Crect%20width%3D%27280%27%20height%3D%27150%27%20rx%3D%2714%27%20fill%3D%27%23f8fafc%27%20stroke%3D%27%23e2e8f0%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2718%27%20y%3D%2722%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%230f172a%27%3ECh%E1%BB%AF%3A%20%E5%9C%B0%3C%2Ftext%3E%3Ctext%20x%3D%27262%27%20y%3D%2722%27%20text-anchor%3D%27end%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23dc2626%27%3En%C3%A9t%20d%C6%B0%E1%BB%9Bi%20d%C3%A0i%3C%2Ftext%3E%3Crect%20x%3D%2724%27%20y%3D%2734%27%20width%3D%27104%27%20height%3D%2782%27%20rx%3D%2712%27%20fill%3D%27%23fee2e2%27%20stroke%3D%27%23dc2626%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2776%27%20y%3D%2793%27%20text-anchor%3D%27middle%27%20font-size%3D%2748%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%23dc2626%27%3E%E5%9C%9F%3C%2Ftext%3E%3Ctext%20x%3D%27140%27%20y%3D%2784%27%20text-anchor%3D%27middle%27%20font-size%3D%2724%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E%2B%3C%2Ftext%3E%3Crect%20x%3D%27152%27%20y%3D%2734%27%20width%3D%27104%27%20height%3D%2782%27%20rx%3D%2712%27%20fill%3D%27%23ffffff%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%27204%27%20y%3D%2793%27%20text-anchor%3D%27middle%27%20font-size%3D%2748%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%230f172a%27%3E%E4%B9%9F%3C%2Ftext%3E%3Ctext%20x%3D%27140%27%20y%3D%27139%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23475569%27%3Ed%C3%AC%20%C2%B7%20m%E1%BA%B7t%20%C4%91%E1%BA%A5t%3C%2Ftext%3E%3C%2Fsvg%3E",
+      "options": [
+        "Bộ Thổ (土) — đất đai, địa điểm",
+        "Bộ Sĩ (士) — học sĩ, chiến sĩ",
+        "Bộ Mộc (木) — cây gỗ",
+        "Bộ Thủ (扌) — hành động bằng tay"
+      ],
+      "correctIndices": [0],
+      "explanation": "地 có bộ Thổ (土) với nét ngang dưới dài hơn nét ngang trên, thể hiện mặt đất nâng đỡ mô đất.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "thien-nhien",
+      "level": "recognize",
+      "hint": "Chú ý nét ngang dưới dài hơn nét trên.",
+      "analogy": "Mặt đất phẳng rộng ở dưới đáy nâng mọi thứ phía trên.",
+      "optionExplanations": {
+        "1": "Bộ Sĩ có nét ngang TRÊN dài hơn nét dưới.",
+        "2": "Bộ Mộc có thêm hai nét phẩy mác xuống đất.",
+        "3": "Bộ Thủ có nét móc dọc và nét hất."
+      }
+    },
+    {
+      "question": "Chữ 晴 (qíng - trời nắng đẹp) có bộ thủ 日 ở bên trái mang ý nghĩa gì?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20280%20150%27%3E%3Crect%20width%3D%27280%27%20height%3D%27150%27%20rx%3D%2714%27%20fill%3D%27%23f8fafc%27%20stroke%3D%27%23e2e8f0%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2718%27%20y%3D%2722%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%230f172a%27%3ECh%E1%BB%AF%3A%20%E6%99%B4%3C%2Ftext%3E%3Ctext%20x%3D%27262%27%20y%3D%2722%27%20text-anchor%3D%27end%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23dc2626%27%3E1%20g%E1%BA%A1ch%20gi%E1%BB%AFa%3C%2Ftext%3E%3Crect%20x%3D%2724%27%20y%3D%2734%27%20width%3D%27104%27%20height%3D%2782%27%20rx%3D%2712%27%20fill%3D%27%23fee2e2%27%20stroke%3D%27%23dc2626%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2776%27%20y%3D%2793%27%20text-anchor%3D%27middle%27%20font-size%3D%2748%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%23dc2626%27%3E%E6%97%A5%3C%2Ftext%3E%3Ctext%20x%3D%27140%27%20y%3D%2784%27%20text-anchor%3D%27middle%27%20font-size%3D%2724%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E%2B%3C%2Ftext%3E%3Crect%20x%3D%27152%27%20y%3D%2734%27%20width%3D%27104%27%20height%3D%2782%27%20rx%3D%2712%27%20fill%3D%27%23ffffff%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%27204%27%20y%3D%2793%27%20text-anchor%3D%27middle%27%20font-size%3D%2748%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%230f172a%27%3E%E9%9D%92%3C%2Ftext%3E%3Ctext%20x%3D%27140%27%20y%3D%27139%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23475569%27%3Eq%C3%ADng%20%C2%B7%20tr%E1%BB%9Di%20n%E1%BA%AFng%3C%2Ftext%3E%3C%2Fsvg%3E",
+      "options": [
+        "Bộ Mục (目) — con mắt, hành động nhìn",
+        "Bộ Nguyệt (月) — mặt trăng, tháng",
+        "Bộ Khẩu (口) — cái miệng",
+        "Bộ Nhật (日) — mặt trời, ngày, thời tiết nắng"
+      ],
+      "correctIndices": [3],
+      "explanation": "日 có đúng 1 gạch ngang ở giữa, biểu thị mặt trời. 晴 có 日 + 青 (xanh trong) → bầu trời xanh có nắng.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "thien-nhien",
+      "level": "understand",
+      "hint": "Đếm số nét ngang bên trong khung chữ đỏ.",
+      "analogy": "Một thanh sáng duy nhất tượng trưng cho mặt trời trên cao.",
+      "optionExplanations": {
+        "0": "Bộ Mục có 2 gạch ngang bên trong.",
+        "1": "Bộ Nguyệt dáng cao hở bên dưới với 2 gạch.",
+        "2": "Bộ Khẩu rỗng hoàn toàn, không có gạch giữa."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các chữ Hán chứa bộ Mộc (木 - cây gỗ):",
+      "questionType": "multi",
+      "options": [
+        "河 (hé - sông)",
+        "林 (lín - rừng)",
+        "桌 (zhuō - bàn)",
+        "休 (xiū - nghỉ ngơi)"
+      ],
+      "correctIndices": [1, 2, 3],
+      "explanation": "林 (hai cây → rừng), 桌 (bàn gỗ có 木 ở đáy), 休 (người tựa cây nghỉ ngơi) đều chứa 木. 河 mang bộ Thủy 氵.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "thien-nhien",
+      "level": "apply",
+      "hint": "Loại chữ duy nhất có 3 chấm nước ở bên trái.",
+      "analogy": "Thấy dáng cây 木 là đoán ngay gỗ, rừng hay nghỉ dưới tán cây.",
+      "optionExplanations": {
+        "0": "河 (hé) mang bộ 氵 (nước), không phải bộ 木."
+      }
+    },
+    {
+      "question": "Bộ thủ tô đỏ bên trái chữ 妈 (mā - mẹ) là bộ nào?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20280%20150%27%3E%3Crect%20width%3D%27280%27%20height%3D%27150%27%20rx%3D%2714%27%20fill%3D%27%23f8fafc%27%20stroke%3D%27%23e2e8f0%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2718%27%20y%3D%2722%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%230f172a%27%3ECh%E1%BB%AF%3A%20%E5%A6%88%3C%2Ftext%3E%3Ctext%20x%3D%27262%27%20y%3D%2722%27%20text-anchor%3D%27end%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23dc2626%27%3Eg%E1%BB%A3i%20ngh%C4%A9a%3C%2Ftext%3E%3Crect%20x%3D%2724%27%20y%3D%2734%27%20width%3D%27104%27%20height%3D%2782%27%20rx%3D%2712%27%20fill%3D%27%23fee2e2%27%20stroke%3D%27%23dc2626%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2776%27%20y%3D%2793%27%20text-anchor%3D%27middle%27%20font-size%3D%2748%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%23dc2626%27%3E%E5%A5%B3%3C%2Ftext%3E%3Ctext%20x%3D%27140%27%20y%3D%2784%27%20text-anchor%3D%27middle%27%20font-size%3D%2724%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E%2B%3C%2Ftext%3E%3Crect%20x%3D%27152%27%20y%3D%2734%27%20width%3D%27104%27%20height%3D%2782%27%20rx%3D%2712%27%20fill%3D%27%23ffffff%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%27204%27%20y%3D%2793%27%20text-anchor%3D%27middle%27%20font-size%3D%2748%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%230f172a%27%3E%E9%A9%AC%3C%2Ftext%3E%3Ctext%20x%3D%27140%27%20y%3D%27139%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23475569%27%3Em%C4%81%20%C2%B7%20m%E1%BA%B9%3C%2Ftext%3E%3C%2Fsvg%3E",
+      "options": [
+        "Bộ Y (衤) — quần áo",
+        "Bộ Nữ (女) — phụ nữ, giới nữ",
+        "Bộ Tử (子) — con cái, trẻ em",
+        "Bộ Nhân đứng (亻) — người nói chung"
+      ],
+      "correctIndices": [1],
+      "explanation": "妈 là chữ hình thanh: bộ 女 bên trái chỉ phụ nữ, chữ 马 (mǎ) bên phải gợi âm đọc mā.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "con-nguoi",
+      "level": "recognize",
+      "hint": "Phần bên phải 马 chỉ mượn âm đọc \"ma\", không mang nghĩa con ngựa.",
+      "analogy": "Người phụ nữ (女) phát âm giống mǎ chính là người mẹ (妈).",
+      "optionExplanations": {
+        "0": "Bộ Y xuất hiện trong quần áo.",
+        "2": "Bộ Tử dùng trong 好, 孩子.",
+        "3": "Bộ Nhân đứng chỉ có 2 nét."
+      }
+    },
+    {
+      "question": "Trong chữ 打 (dǎ - đánh, gọi điện, bắt xe), bộ thủ bên trái 扌 báo hiệu điều gì?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20280%20150%27%3E%3Crect%20width%3D%27280%27%20height%3D%27150%27%20rx%3D%2714%27%20fill%3D%27%23f8fafc%27%20stroke%3D%27%23e2e8f0%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2718%27%20y%3D%2722%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%230f172a%27%3ECh%E1%BB%AF%3A%20%E6%89%93%3C%2Ftext%3E%3Ctext%20x%3D%27262%27%20y%3D%2722%27%20text-anchor%3D%27end%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23dc2626%27%3Eb%E1%BB%99%20Th%E1%BB%A7%3C%2Ftext%3E%3Crect%20x%3D%2724%27%20y%3D%2734%27%20width%3D%27104%27%20height%3D%2782%27%20rx%3D%2712%27%20fill%3D%27%23fee2e2%27%20stroke%3D%27%23dc2626%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2776%27%20y%3D%2793%27%20text-anchor%3D%27middle%27%20font-size%3D%2748%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%23dc2626%27%3E%E6%89%8C%3C%2Ftext%3E%3Ctext%20x%3D%27140%27%20y%3D%2784%27%20text-anchor%3D%27middle%27%20font-size%3D%2724%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E%2B%3C%2Ftext%3E%3Crect%20x%3D%27152%27%20y%3D%2734%27%20width%3D%27104%27%20height%3D%2782%27%20rx%3D%2712%27%20fill%3D%27%23ffffff%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%27204%27%20y%3D%2793%27%20text-anchor%3D%27middle%27%20font-size%3D%2748%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%230f172a%27%3E%E4%B8%81%3C%2Ftext%3E%3Ctext%20x%3D%27140%27%20y%3D%27139%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23475569%27%3Ed%C7%8E%20%C2%B7%20h%C3%A0nh%20%C4%91%E1%BB%99ng%20tay%3C%2Ftext%3E%3C%2Fsvg%3E",
+      "options": [
+        "Hành động dùng tay (từ bộ 手 - thủ)",
+        "Hành động dùng chân (từ bộ 足 - túc)",
+        "Cảm xúc vui buồn (từ bộ 心 - tâm)",
+        "Đồ dùng bằng gỗ (từ bộ 木 - mộc)"
+      ],
+      "correctIndices": [0],
+      "explanation": "扌 là biến thể bên trái của 手 (tay). Hàng loạt động từ tay như 打 (gõ/gọi), 找 (tìm), 拿 (cầm) đều có 扌.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "con-nguoi",
+      "level": "understand",
+      "hint": "Gõ bàn phím, bấm điện thoại hay vẫy taxi đều dùng bộ phận nào?",
+      "analogy": "Đọc thấy 扌 là biết ngay đôi tay đang làm việc.",
+      "optionExplanations": {
+        "1": "Bộ chân là 足/𧾷 (như 跑 - chạy).",
+        "2": "Bộ tâm là 忄/心.",
+        "3": "Bộ gỗ là 木."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các chữ Hán có bộ Khẩu (口 - miệng) gợi việc ăn, uống hoặc phát ra âm thanh:",
+      "questionType": "multi",
+      "options": [
+        "吃 (chī - ăn)",
+        "喝 (hē - uống)",
+        "叫 (jiào - gọi tên)",
+        "跑 (pǎo - chạy)"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "吃, 喝, 叫 đều mang bộ 口 ở bên trái. Riêng 跑 (chạy) mang bộ Túc (足/𧾷 - bàn chân) ở bên trái (mặc dù trên đầu bộ Túc có nét vuông nhỏ).",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "con-nguoi",
+      "level": "apply",
+      "hint": "Động tác nào không dùng miệng mà dùng chân?",
+      "analogy": "Ăn, uống, gọi tên đều qua cái miệng 口.",
+      "optionExplanations": {
+        "3": "跑 mang bộ Túc (bàn chân), không phải bộ Khẩu."
+      }
+    },
+    {
+      "question": "Chữ 你 (nǐ - bạn) và 他 (tā - anh ấy) đều có chung bộ thủ màu đỏ nào?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20280%20150%27%3E%3Crect%20width%3D%27280%27%20height%3D%27150%27%20rx%3D%2714%27%20fill%3D%27%23f8fafc%27%20stroke%3D%27%23e2e8f0%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2718%27%20y%3D%2722%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%230f172a%27%3ECh%E1%BB%AF%3A%20%E4%BD%A0%3C%2Ftext%3E%3Ctext%20x%3D%27262%27%20y%3D%2722%27%20text-anchor%3D%27end%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23dc2626%27%3E2%20n%C3%A9t%3C%2Ftext%3E%3Crect%20x%3D%2724%27%20y%3D%2734%27%20width%3D%27104%27%20height%3D%2782%27%20rx%3D%2712%27%20fill%3D%27%23fee2e2%27%20stroke%3D%27%23dc2626%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2776%27%20y%3D%2793%27%20text-anchor%3D%27middle%27%20font-size%3D%2748%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%23dc2626%27%3E%E4%BA%BB%3C%2Ftext%3E%3Ctext%20x%3D%27140%27%20y%3D%2784%27%20text-anchor%3D%27middle%27%20font-size%3D%2724%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E%2B%3C%2Ftext%3E%3Crect%20x%3D%27152%27%20y%3D%2734%27%20width%3D%27104%27%20height%3D%2782%27%20rx%3D%2712%27%20fill%3D%27%23ffffff%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%27204%27%20y%3D%2793%27%20text-anchor%3D%27middle%27%20font-size%3D%2748%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%230f172a%27%3E%E5%B0%94%3C%2Ftext%3E%3Ctext%20x%3D%27140%27%20y%3D%27139%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23475569%27%3En%C7%90%20%C2%B7%20b%E1%BA%A1n%3C%2Ftext%3E%3C%2Fsvg%3E",
+      "options": [
+        "Bộ Đao (刂) — con dao",
+        "Bộ Lực (力) — sức mạnh",
+        "Bộ Nhân đứng (亻) — người",
+        "Bộ Xích (彳) — bước chân đi"
+      ],
+      "correctIndices": [2],
+      "explanation": "亻 là dạng biến thể bên trái của 人 (người), gặp nhiều trong đại từ và từ chỉ người (你, 他, 们).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "con-nguoi",
+      "level": "recognize",
+      "hint": "Đếm số nét phẩy bên trái: chỉ có 1 phẩy + 1 sổ.",
+      "analogy": "Một người đứng gọn bên trái chữ để đại diện cho “bạn” và “anh ấy”.",
+      "optionExplanations": {
+        "0": "Bộ Đao nằm bên phải chữ.",
+        "1": "Bộ Lực mang nghĩa sức mạnh.",
+        "3": "Bộ Xích có 2 nét phẩy (như 很 hěn)."
+      }
+    },
+    {
+      "question": "Chữ 好 (hǎo - tốt, đẹp) ghép từ hai bộ thủ quen thuộc nào?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20280%20150%27%3E%3Crect%20width%3D%27280%27%20height%3D%27150%27%20rx%3D%2714%27%20fill%3D%27%23f8fafc%27%20stroke%3D%27%23e2e8f0%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2718%27%20y%3D%2722%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%230f172a%27%3ECh%E1%BB%AF%3A%20%E5%A5%BD%3C%2Ftext%3E%3Ctext%20x%3D%27262%27%20y%3D%2722%27%20text-anchor%3D%27end%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23dc2626%27%3Eh%E1%BB%99i%20%C3%BD%3C%2Ftext%3E%3Crect%20x%3D%2724%27%20y%3D%2734%27%20width%3D%27104%27%20height%3D%2782%27%20rx%3D%2712%27%20fill%3D%27%23fee2e2%27%20stroke%3D%27%23dc2626%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2776%27%20y%3D%2793%27%20text-anchor%3D%27middle%27%20font-size%3D%2748%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%23dc2626%27%3E%E5%A5%B3%3C%2Ftext%3E%3Ctext%20x%3D%27140%27%20y%3D%2784%27%20text-anchor%3D%27middle%27%20font-size%3D%2724%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E%2B%3C%2Ftext%3E%3Crect%20x%3D%27152%27%20y%3D%2734%27%20width%3D%27104%27%20height%3D%2782%27%20rx%3D%2712%27%20fill%3D%27%23ffffff%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%27204%27%20y%3D%2793%27%20text-anchor%3D%27middle%27%20font-size%3D%2748%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%230f172a%27%3E%E5%AD%90%3C%2Ftext%3E%3Ctext%20x%3D%27140%27%20y%3D%27139%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23475569%27%3Eh%C7%8Eo%20%C2%B7%20t%E1%BB%91t%20%C4%91%E1%BA%B9p%3C%2Ftext%3E%3C%2Fsvg%3E",
+      "options": [
+        "日 (mặt trời) + 月 (mặt trăng)",
+        "女 (phụ nữ / mẹ) + 子 (đứa con)",
+        "女 (phụ nữ) + 口 (cái miệng)",
+        "亻 (người) + 木 (cây)"
+      ],
+      "correctIndices": [1],
+      "explanation": "Trong quan niệm xưa, hình ảnh người mẹ (女) bế đứa con nhỏ (子) tượng trưng cho điều tốt đẹp (好).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "con-nguoi",
+      "level": "understand",
+      "hint": "Nhìn hai nửa của chữ 好 trong thẻ SVG.",
+      "analogy": "Mẹ (女) có con (子) bên cạnh là hình ảnh hạnh phúc nhất — “tốt đẹp”.",
+      "optionExplanations": {
+        "0": "日 + 月 là chữ 明 (sáng sủa).",
+        "2": "女 + 口 là chữ 如 (như/giống như).",
+        "3": "亻 + 木 là chữ 休 (nghỉ ngơi)."
+      }
+    },
+    {
+      "question": "Phần màu đỏ bên trái chữ 说 (shuō - nói) là bộ thủ giản thể nào?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20280%20150%27%3E%3Crect%20width%3D%27280%27%20height%3D%27150%27%20rx%3D%2714%27%20fill%3D%27%23f8fafc%27%20stroke%3D%27%23e2e8f0%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2718%27%20y%3D%2722%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%230f172a%27%3ECh%E1%BB%AF%3A%20%E8%AF%B4%3C%2Ftext%3E%3Ctext%20x%3D%27262%27%20y%3D%2722%27%20text-anchor%3D%27end%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23dc2626%27%3Eng%C3%B4n%20gi%E1%BA%A3n%20th%E1%BB%83%3C%2Ftext%3E%3Crect%20x%3D%2724%27%20y%3D%2734%27%20width%3D%27104%27%20height%3D%2782%27%20rx%3D%2712%27%20fill%3D%27%23fee2e2%27%20stroke%3D%27%23dc2626%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2776%27%20y%3D%2793%27%20text-anchor%3D%27middle%27%20font-size%3D%2748%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%23dc2626%27%3E%E8%AE%A0%3C%2Ftext%3E%3Ctext%20x%3D%27140%27%20y%3D%2784%27%20text-anchor%3D%27middle%27%20font-size%3D%2724%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E%2B%3C%2Ftext%3E%3Crect%20x%3D%27152%27%20y%3D%2734%27%20width%3D%27104%27%20height%3D%2782%27%20rx%3D%2712%27%20fill%3D%27%23ffffff%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%27204%27%20y%3D%2793%27%20text-anchor%3D%27middle%27%20font-size%3D%2748%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%230f172a%27%3E%E5%85%91%3C%2Ftext%3E%3Ctext%20x%3D%27140%27%20y%3D%27139%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23475569%27%3Eshu%C5%8D%20%C2%B7%20n%C3%B3i%20chuy%E1%BB%87n%3C%2Ftext%3E%3C%2Fsvg%3E",
+      "options": [
+        "Bộ Ngôn (讠) — lời nói, ngôn ngữ",
+        "Bộ Thủy (氵) — nước",
+        "Bộ Băng (冫) — lạnh",
+        "Bộ Thực (饣) — thức ăn"
+      ],
+      "correctIndices": [0],
+      "explanation": "讠 là dạng giản thể của 言 (ngôn), rất dễ gặp trong 说 (nói), 语 (ngôn ngữ), 请 (mời), 谢 (cảm ơn).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "cam-xuc-loi-noi",
+      "level": "recognize",
+      "hint": "Chữ 说, 语, 话, 请, 谢 đều liên quan đến hành động gì?",
+      "analogy": "Chấm mực + nét gập giống cái miệng đang cất lời nói.",
+      "optionExplanations": {
+        "1": "Bộ Thủy có 3 nét rời nhau.",
+        "2": "Bộ Băng có 2 nét chấm/hất.",
+        "3": "Bộ Thực dùng cho cơm, đồ ăn."
+      }
+    },
+    {
+      "question": "Trong chữ 想 (xiǎng - nghĩ, nhớ, muốn), bộ thủ nằm ở PHÍA DƯỚI là bộ nào?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20280%20150%27%3E%3Crect%20width%3D%27280%27%20height%3D%27150%27%20rx%3D%2714%27%20fill%3D%27%23f8fafc%27%20stroke%3D%27%23e2e8f0%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2718%27%20y%3D%2722%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%230f172a%27%3ECh%E1%BB%AF%3A%20%E6%83%B3%3C%2Ftext%3E%3Ctext%20x%3D%27262%27%20y%3D%2722%27%20text-anchor%3D%27end%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23dc2626%27%3Eb%E1%BB%99%20T%C3%A2m%3C%2Ftext%3E%3Crect%20x%3D%2776%27%20y%3D%2730%27%20width%3D%27128%27%20height%3D%2742%27%20rx%3D%2710%27%20fill%3D%27%23ffffff%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%27140%27%20y%3D%2762%27%20text-anchor%3D%27middle%27%20font-size%3D%2730%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%230f172a%27%3E%E7%9B%B8%3C%2Ftext%3E%3Crect%20x%3D%2776%27%20y%3D%2778%27%20width%3D%27128%27%20height%3D%2742%27%20rx%3D%2710%27%20fill%3D%27%23fee2e2%27%20stroke%3D%27%23dc2626%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%27140%27%20y%3D%27110%27%20text-anchor%3D%27middle%27%20font-size%3D%2730%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%23dc2626%27%3E%E5%BF%83%3C%2Ftext%3E%3Ctext%20x%3D%27140%27%20y%3D%27139%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23475569%27%3Exi%C7%8Eng%20%C2%B7%20suy%20ngh%C4%A9%2C%20nh%E1%BB%9B%3C%2Ftext%3E%3C%2Fsvg%3E",
+      "options": [
+        "Bộ Hỏa (灬) — lửa ở đáy chữ",
+        "Bộ Mộc (木) — cây cối",
+        "Bộ Mục (目) — con mắt",
+        "Bộ Tâm (心) — trái tim, cảm xúc, suy nghĩ"
+      ],
+      "correctIndices": [3],
+      "explanation": "想 ghép từ 相 (hình ảnh / gợi âm) đặt trên 心 (trái tim). Muốn, nhớ hay suy nghĩ đều xuất phát từ trái tim.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "cam-xuc-loi-noi",
+      "level": "recognize",
+      "hint": "Trong tiếng Việt ta hay nói “nhớ trong tim”, “tâm tư”.",
+      "analogy": "Hình bóng ai đó (相) đặt lên trên trái tim (心) chính là nỗi nhớ (想).",
+      "optionExplanations": {
+        "0": "灬 gồm 4 chấm nhỏ (như 热 rè - nóng).",
+        "1": "木 nằm phía trên trái trong phần 相.",
+        "2": "目 nằm phía trên phải trong phần 相."
+      }
+    },
+    {
+      "question": "Vì sao chữ 忙 (máng - bận rộn) có bộ 忄 ở bên trái?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20280%20150%27%3E%3Crect%20width%3D%27280%27%20height%3D%27150%27%20rx%3D%2714%27%20fill%3D%27%23f8fafc%27%20stroke%3D%27%23e2e8f0%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2718%27%20y%3D%2722%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%230f172a%27%3ECh%E1%BB%AF%3A%20%E5%BF%99%3C%2Ftext%3E%3Ctext%20x%3D%27262%27%20y%3D%2722%27%20text-anchor%3D%27end%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23dc2626%27%3Et%C3%A2m%20%C4%91%E1%BB%A9ng%3C%2Ftext%3E%3Crect%20x%3D%2724%27%20y%3D%2734%27%20width%3D%27104%27%20height%3D%2782%27%20rx%3D%2712%27%20fill%3D%27%23fee2e2%27%20stroke%3D%27%23dc2626%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2776%27%20y%3D%2793%27%20text-anchor%3D%27middle%27%20font-size%3D%2748%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%23dc2626%27%3E%E5%BF%84%3C%2Ftext%3E%3Ctext%20x%3D%27140%27%20y%3D%2784%27%20text-anchor%3D%27middle%27%20font-size%3D%2724%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E%2B%3C%2Ftext%3E%3Crect%20x%3D%27152%27%20y%3D%2734%27%20width%3D%27104%27%20height%3D%2782%27%20rx%3D%2712%27%20fill%3D%27%23ffffff%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%27204%27%20y%3D%2793%27%20text-anchor%3D%27middle%27%20font-size%3D%2748%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%230f172a%27%3E%E4%BA%A1%3C%2Ftext%3E%3Ctext%20x%3D%27140%27%20y%3D%27139%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23475569%27%3Em%C3%A1ng%20%C2%B7%20b%E1%BA%ADn%20r%E1%BB%99n%3C%2Ftext%3E%3C%2Fsvg%3E",
+      "options": [
+        "忄 là bộ Thủ chỉ đôi tay làm việc",
+        "忄 là bộ Nhân chỉ đông người tụ tập",
+        "忄 là dạng đứng của 心 (tâm): bận quá khiến “trái tim mất đi” sự thảnh thơi",
+        "忄 là bộ Thủy viết gọn để chỉ mồ hôi rơi"
+      ],
+      "correctIndices": [2],
+      "explanation": "忄 (tâm đứng) + 亡 (mất đi) → bận rộn đến nỗi tâm trí không còn chỗ nghỉ.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "cam-xuc-loi-noi",
+      "level": "understand",
+      "hint": "Đây là biến thể đứng bên trái của bộ 心.",
+      "analogy": "Tâm (忄) bị mất (亡) là trạng thái bận tối mắt tối mũi.",
+      "optionExplanations": {
+        "0": "Bộ Thủ là 扌.",
+        "1": "Bộ Nhân là 亻.",
+        "3": "Bộ Thủy là 氵 (3 chấm)."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các chữ Hán chứa bộ Ngôn (讠 - lời nói):",
+      "questionType": "multi",
+      "options": [
+        "谢 (xiè - cảm ơn)",
+        "眼 (yǎn - mắt)",
+        "请 (qǐng - mời)",
+        "语 (yǔ - ngôn ngữ)"
+      ],
+      "correctIndices": [0, 2, 3],
+      "explanation": "请, 语, 谢 đều có bộ Ngôn 讠 bên trái vì đều là lời nói giao tiếp. 眼 có bộ Mục 目 (mắt).",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "cam-xuc-loi-noi",
+      "level": "apply",
+      "hint": "Tìm những từ liên quan đến việc cất lời nói.",
+      "analogy": "Mời, ngôn ngữ, cảm ơn — cả ba đều mở bằng 讠.",
+      "optionExplanations": {
+        "1": "眼 mang bộ 目 (con mắt), không phải lời nói."
+      }
+    },
+    {
+      "question": "Trong hai chữ 眼 (yǎn - mắt) và 听 (tīng - nghe), hai bộ thủ ở bên trái lần lượt là gì?",
+      "questionType": "single",
+      "options": [
+        "目 (mục - mắt) và 口 (khẩu - miệng, còn 听 giản thể viết 口 thay 耳)",
+        "日 (nhật - mặt trời) và 耳 (nhĩ - tai)",
+        "月 (nguyệt - mặt trăng) và 讠 (ngôn - lời nói)",
+        "木 (mộc - cây) và 手 (thủ - tay)"
+      ],
+      "correctIndices": [0],
+      "explanation": "眼 chứa bộ 目 (2 gạch ngang - mắt). Lưu ý hay: chữ 听 giản thể lấy bộ 口 bên trái (ngược với chữ phồn thể 聽 có bộ 耳 - tai).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "cam-xuc-loi-noi",
+      "level": "understand",
+      "hint": "Nhìn sát cạnh trái của chữ giản thể 听: có phải 耳 hay là 口?",
+      "analogy": "Trong 眼 có con mắt 目 (2 gạch); còn 听 giản thể mượn cái miệng 口 (người nói mới có người nghe).",
+      "optionExplanations": {
+        "1": "眼 có 2 gạch giữa là 目 (không phải 日); 听 giản thể dùng 口 chứ không giữ 耳.",
+        "2": "Không khớp bộ thủ của cả hai chữ.",
+        "3": "Không khớp bộ thủ của cả hai chữ."
+      }
+    },
+    {
+      "question": "Phần tô đỏ phía trên chữ 花 (huā - hoa) là bộ thủ nào?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20280%20150%27%3E%3Crect%20width%3D%27280%27%20height%3D%27150%27%20rx%3D%2714%27%20fill%3D%27%23f8fafc%27%20stroke%3D%27%23e2e8f0%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2718%27%20y%3D%2722%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%230f172a%27%3ECh%E1%BB%AF%3A%20%E8%8A%B1%3C%2Ftext%3E%3Ctext%20x%3D%27262%27%20y%3D%2722%27%20text-anchor%3D%27end%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23dc2626%27%3Eth%E1%BA%A3o%20%C4%91%E1%BA%A7u%3C%2Ftext%3E%3Crect%20x%3D%2776%27%20y%3D%2730%27%20width%3D%27128%27%20height%3D%2742%27%20rx%3D%2710%27%20fill%3D%27%23fee2e2%27%20stroke%3D%27%23dc2626%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%27140%27%20y%3D%2762%27%20text-anchor%3D%27middle%27%20font-size%3D%2730%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%23dc2626%27%3E%E8%89%B9%3C%2Ftext%3E%3Crect%20x%3D%2776%27%20y%3D%2778%27%20width%3D%27128%27%20height%3D%2742%27%20rx%3D%2710%27%20fill%3D%27%23ffffff%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%27140%27%20y%3D%27110%27%20text-anchor%3D%27middle%27%20font-size%3D%2730%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%230f172a%27%3E%E5%8C%96%3C%2Ftext%3E%3Ctext%20x%3D%27140%27%20y%3D%27139%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23475569%27%3Ehu%C4%81%20%C2%B7%20b%C3%B4ng%20hoa%3C%2Ftext%3E%3C%2Fsvg%3E",
+      "options": [
+        "Bộ Miên (宀) — mái nhà",
+        "Bộ Trúc (⺮) — cây tre",
+        "Bộ Vũ (雨) — cơn mưa",
+        "Bộ Thảo đầu (艹) — cỏ, hoa, rau, thực vật"
+      ],
+      "correctIndices": [3],
+      "explanation": "艹 (thảo đầu) nằm trên rất nhiều chữ chỉ thực vật/rau trà: 花 (hoa), 茶 (trà), 菜 (món ăn/rau).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "doi-song",
+      "level": "recognize",
+      "hint": "Hai mầm cây mọc trên 1 đường đất ngang.",
+      "analogy": "Thấy mái cỏ xanh 艹 ở trên đầu là liên tưởng ngay tới hoa lá, rau quả.",
+      "optionExplanations": {
+        "0": "Bộ Miên có chấm đỉnh và mái chéo che xuống.",
+        "1": "Bộ Trúc là 2 nhánh lá nghiêng.",
+        "2": "Bộ Vũ có các giọt mưa rơi bên dưới."
+      }
+    },
+    {
+      "question": "Chữ 家 (jiā - nhà, gia đình) có phần tô đỏ phía trên là bộ Miên (宀). Bộ này tượng trưng cho vật gì?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20280%20150%27%3E%3Crect%20width%3D%27280%27%20height%3D%27150%27%20rx%3D%2714%27%20fill%3D%27%23f8fafc%27%20stroke%3D%27%23e2e8f0%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2718%27%20y%3D%2722%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%230f172a%27%3ECh%E1%BB%AF%3A%20%E5%AE%B6%3C%2Ftext%3E%3Ctext%20x%3D%27262%27%20y%3D%2722%27%20text-anchor%3D%27end%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23dc2626%27%3Eb%E1%BB%99%20Mi%C3%AAn%3C%2Ftext%3E%3Crect%20x%3D%2776%27%20y%3D%2730%27%20width%3D%27128%27%20height%3D%2742%27%20rx%3D%2710%27%20fill%3D%27%23fee2e2%27%20stroke%3D%27%23dc2626%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%27140%27%20y%3D%2762%27%20text-anchor%3D%27middle%27%20font-size%3D%2730%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%23dc2626%27%3E%E5%AE%80%3C%2Ftext%3E%3Crect%20x%3D%2776%27%20y%3D%2778%27%20width%3D%27128%27%20height%3D%2742%27%20rx%3D%2710%27%20fill%3D%27%23ffffff%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%27140%27%20y%3D%27110%27%20text-anchor%3D%27middle%27%20font-size%3D%2730%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%230f172a%27%3E%E8%B1%95%3C%2Ftext%3E%3Ctext%20x%3D%27140%27%20y%3D%27139%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23475569%27%3Eji%C4%81%20%C2%B7%20m%C3%A1i%20nh%C3%A0%2C%20gia%20%C4%91%C3%ACnh%3C%2Ftext%3E%3C%2Fsvg%3E",
+      "options": [
+        "Bầu trời có mây",
+        "Cánh đồng cỏ xanh",
+        "Mái nhà, nơi ở che chở",
+        "Cánh cửa ra vào"
+      ],
+      "correctIndices": [2],
+      "explanation": "宀 vẽ hình cái mái nhà. Nhà xưa nuôi con lợn (豕) dưới mái nhà (宀) để có cuộc sống ổn định nên tạo thành chữ 家.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "doi-song",
+      "level": "understand",
+      "hint": "Chữ 安 (an toàn) cũng có bộ 宀 che chở phía trên chữ 女.",
+      "analogy": "Có mái nhà 宀 che mưa nắng thì mới gọi là gia đình (家).",
+      "optionExplanations": {
+        "0": "Không liên quan trời mây.",
+        "1": "Cỏ xanh là bộ Thảo (艹).",
+        "3": "Cánh cửa là bộ Môn (门)."
+      }
+    },
+    {
+      "question": "Trong chữ 问 (wèn - hỏi), việc đặt chữ 口 bên trong khung 门 gợi hình ảnh dễ nhớ nào?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20280%20150%27%3E%3Crect%20width%3D%27280%27%20height%3D%27150%27%20rx%3D%2714%27%20fill%3D%27%23f8fafc%27%20stroke%3D%27%23e2e8f0%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2718%27%20y%3D%2722%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%230f172a%27%3ECh%E1%BB%AF%3A%20%E9%97%AE%3C%2Ftext%3E%3Ctext%20x%3D%27262%27%20y%3D%2722%27%20text-anchor%3D%27end%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23dc2626%27%3Eb%E1%BB%99%20M%C3%B4n%3C%2Ftext%3E%3Crect%20x%3D%2724%27%20y%3D%2734%27%20width%3D%27104%27%20height%3D%2782%27%20rx%3D%2712%27%20fill%3D%27%23fee2e2%27%20stroke%3D%27%23dc2626%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2776%27%20y%3D%2796%27%20text-anchor%3D%27middle%27%20font-size%3D%2754%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%23dc2626%27%3E%E9%97%A8%3C%2Ftext%3E%3Ctext%20x%3D%27140%27%20y%3D%2783%27%20text-anchor%3D%27middle%27%20font-size%3D%2722%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E%E2%8A%83%3C%2Ftext%3E%3Crect%20x%3D%27152%27%20y%3D%2734%27%20width%3D%27104%27%20height%3D%2782%27%20rx%3D%2712%27%20fill%3D%27%23ffffff%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%27204%27%20y%3D%2791%27%20text-anchor%3D%27middle%27%20font-size%3D%2744%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%230f172a%27%3E%E5%8F%A3%3C%2Ftext%3E%3Ctext%20x%3D%27140%27%20y%3D%27139%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23475569%27%3Ew%C3%A8n%20%C2%B7%20h%E1%BB%8Fi%20th%C4%83m%3C%2Ftext%3E%3C%2Fsvg%3E",
+      "options": [
+        "Ngồi trong nhà ăn cơm",
+        "Đưa miệng (口) vào khe cửa (门) để hỏi thăm",
+        "Đóng cửa (门) lại để giữ im lặng",
+        "Mở cửa ngắm mặt trời mọc"
+      ],
+      "correctIndices": [1],
+      "explanation": "问 = 门 (cửa) + 口 (miệng): đứng trước cửa mở miệng hỏi đường hoặc hỏi thăm → nghĩa là “hỏi”.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "doi-song",
+      "level": "understand",
+      "hint": "Đọc ghép hai nghĩa gốc: 门 = cửa, 口 = miệng.",
+      "analogy": "Tới nhà bạn, gõ cửa rồi cất tiếng qua khung cửa để hỏi: “Bạn có nhà không?”.",
+      "optionExplanations": {
+        "0": "Chữ ăn cơm dùng bộ Thực (饣).",
+        "2": "Có bộ 口 (miệng) nghĩa là phát ra lời hỏi, không phải im lặng.",
+        "3": "Chữ mặt trời trong cửa là 间 (phòng/khoảng giữa, ghép với 日)."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các chữ Hán có bộ thủ chỉ thực phẩm/đồ ăn (饣) hoặc kim loại/tiền bạc (钅):",
+      "questionType": "multi",
+      "options": [
+        "饿 (è - đói)",
+        "钱 (qián - tiền)",
+        "茶 (chá - trà)",
+        "饭 (fàn - cơm)"
+      ],
+      "correctIndices": [0, 1, 3],
+      "explanation": "饭 và 饿 đều mang bộ Thực 饣 (đồ ăn); 钱 mang bộ Kim 钅 (kim loại/tiền bạc). Riêng 茶 (trà) mang bộ Thảo 艹.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "doi-song",
+      "level": "apply",
+      "hint": "Trà mọc trên cây nên dùng bộ Thảo chứ không dùng 饣 hay 钅.",
+      "analogy": "Ăn cơm/đói đi với 饣, tiền bạc đi với 钅, lá trà đi với 艹.",
+      "optionExplanations": {
+        "2": "茶 (trà) mang bộ Thảo đầu (艹), không phải 饣 hay 钅."
+      }
+    },
+    {
+      "question": "Trong chữ 这 (zhè - này/đây), bộ thủ nằm ở phía dưới và ôm sang trái là bộ nào?",
+      "questionType": "single",
+      "options": [
+        "Bộ Miên (宀) — mái nhà",
+        "Bộ Tâm (心) — trái tim",
+        "Bộ Thảo (艹) — cỏ cây",
+        "Bộ Quai sước (辶) — gợi bước đi, di chuyển, khoảng cách"
+      ],
+      "correctIndices": [3],
+      "explanation": "辶 (quai sước) thường gặp trong 这 (này), 进 (vào), 远 (xa), 送 (tiễn/giao).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "doi-song",
+      "level": "recognize",
+      "hint": "Nhớ đường nét cong giống chiếc thuyền hoặc con đường kéo dài dưới đáy.",
+      "analogy": "Một nét uốn lượn như bàn chân đang bước trên đường.",
+      "optionExplanations": {
+        "0": "Bộ Miên nằm trên đỉnh chữ.",
+        "1": "Bộ Tâm nằm ngay bên dưới chữ không ôm sang trái.",
+        "2": "Bộ Thảo nằm ở trên đầu chữ."
+      }
+    },
+    {
+      "question": "Chưa cần tra từ điển, nếu thấy một chữ lạ ghép từ 亻 (người) + 木 (cây), bạn sẽ đoán chữ 休 (xiū) có nghĩa gốc là gì?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20280%20150%27%3E%3Crect%20width%3D%27280%27%20height%3D%27150%27%20rx%3D%2714%27%20fill%3D%27%23f8fafc%27%20stroke%3D%27%23e2e8f0%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2718%27%20y%3D%2722%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%230f172a%27%3ECh%E1%BB%AF%3A%20%E4%BC%91%3C%2Ftext%3E%3Ctext%20x%3D%27262%27%20y%3D%2722%27%20text-anchor%3D%27end%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23dc2626%27%3Eh%E1%BB%99i%20%C3%BD%3C%2Ftext%3E%3Crect%20x%3D%2724%27%20y%3D%2734%27%20width%3D%27104%27%20height%3D%2782%27%20rx%3D%2712%27%20fill%3D%27%23fee2e2%27%20stroke%3D%27%23dc2626%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2776%27%20y%3D%2793%27%20text-anchor%3D%27middle%27%20font-size%3D%2748%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%23dc2626%27%3E%E4%BA%BB%3C%2Ftext%3E%3Ctext%20x%3D%27140%27%20y%3D%2784%27%20text-anchor%3D%27middle%27%20font-size%3D%2724%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E%2B%3C%2Ftext%3E%3Crect%20x%3D%27152%27%20y%3D%2734%27%20width%3D%27104%27%20height%3D%2782%27%20rx%3D%2712%27%20fill%3D%27%23ffffff%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%27204%27%20y%3D%2793%27%20text-anchor%3D%27middle%27%20font-size%3D%2748%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%230f172a%27%3E%E6%9C%A8%3C%2Ftext%3E%3Ctext%20x%3D%27140%27%20y%3D%27139%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23475569%27%3Exi%C5%AB%20%C2%B7%20ngh%E1%BB%89%20ng%C6%A1i%3C%2Ftext%3E%3C%2Fsvg%3E",
+      "options": [
+        "Đốt lửa nấu cơm",
+        "Viết thư gửi bạn",
+        "Nghỉ ngơi (người tựa gốc cây)",
+        "Bơi lội dưới sông"
+      ],
+      "correctIndices": [2],
+      "explanation": "休 là chữ hội ý kinh điển: người (亻) đứng tựa vào thân cây (木) mát mẻ → nghỉ ngơi (休息 xiūxi).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "doan-nghia",
+      "level": "understand",
+      "hint": "Tưởng tượng một buổi trưa nắng đi bộ gặp bóng cây mát.",
+      "analogy": "亻 (người) + 木 (cây) = dừng lại dưới bóng cây nghỉ mệt.",
+      "optionExplanations": {
+        "0": "Đốt lửa phải có bộ Hỏa 火.",
+        "1": "Viết lách không chỉ có người và cây.",
+        "3": "Bơi lội phải có bộ Thủy 氵."
+      }
+    },
+    {
+      "question": "Chữ 明 (míng - sáng, ngày mai) được tạo thành bằng cách ghép hai bộ thủ thiên nhiên nào?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20280%20150%27%3E%3Crect%20width%3D%27280%27%20height%3D%27150%27%20rx%3D%2714%27%20fill%3D%27%23f8fafc%27%20stroke%3D%27%23e2e8f0%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2718%27%20y%3D%2722%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%230f172a%27%3ECh%E1%BB%AF%3A%20%E6%98%8E%3C%2Ftext%3E%3Ctext%20x%3D%27262%27%20y%3D%2722%27%20text-anchor%3D%27end%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23dc2626%27%3Eh%E1%BB%99i%20%C3%BD%3C%2Ftext%3E%3Crect%20x%3D%2724%27%20y%3D%2734%27%20width%3D%27104%27%20height%3D%2782%27%20rx%3D%2712%27%20fill%3D%27%23fee2e2%27%20stroke%3D%27%23dc2626%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2776%27%20y%3D%2793%27%20text-anchor%3D%27middle%27%20font-size%3D%2748%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%23dc2626%27%3E%E6%97%A5%3C%2Ftext%3E%3Ctext%20x%3D%27140%27%20y%3D%2784%27%20text-anchor%3D%27middle%27%20font-size%3D%2724%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E%2B%3C%2Ftext%3E%3Crect%20x%3D%27152%27%20y%3D%2734%27%20width%3D%27104%27%20height%3D%2782%27%20rx%3D%2712%27%20fill%3D%27%23ffffff%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%27204%27%20y%3D%2793%27%20text-anchor%3D%27middle%27%20font-size%3D%2748%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%230f172a%27%3E%E6%9C%88%3C%2Ftext%3E%3Ctext%20x%3D%27140%27%20y%3D%27139%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23475569%27%3Em%C3%ADng%20%C2%B7%20s%C3%A1ng%20r%C3%B5%3C%2Ftext%3E%3C%2Fsvg%3E",
+      "options": [
+        "水 (nước) + 土 (đất)",
+        "日 (mặt trời) + 月 (mặt trăng)",
+        "目 (con mắt) + 月 (mặt trăng)",
+        "日 (mặt trời) + 火 (ngọn lửa)"
+      ],
+      "correctIndices": [1],
+      "explanation": "Có cả mặt trời ban ngày (日) lẫn mặt trăng ban đêm (月) tỏa sáng → 明 (minh = sáng sủa, rõ ràng).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "doan-nghia",
+      "level": "understand",
+      "hint": "Nhìn kỹ phần bên trái có 1 gạch ngang ở giữa (không phải 2 gạch).",
+      "analogy": "Nhật + Nguyệt hội tụ tạo thành ánh sáng rực rỡ nhất.",
+      "optionExplanations": {
+        "0": "Không có nước và đất trong chữ 明.",
+        "2": "Phần bên trái là 日 (1 gạch), không phải 目 (2 gạch).",
+        "3": "Phần bên phải là 月, không phải 火."
+      }
+    },
+    {
+      "question": "Nếu gặp hai chữ mới 河 (hé) và 喝 (hē) đều có chung phần phải 可/曷, ta dựa vào bộ thủ nào để đoán “chữ nào là sông, chữ nào là uống”?",
+      "questionType": "single",
+      "options": [
+        "河 có 氵 (nước) → sông; 喝 có 口 (miệng) → uống",
+        "河 có 口 (miệng) → sông; 喝 có 氵 (nước) → uống",
+        "Cả hai đều có nghĩa là uống vì đọc giống nhau",
+        "Không thể đoán qua bộ thủ trong tiếng Trung"
+      ],
+      "correctIndices": [0],
+      "explanation": "Trong chữ hình thanh, bộ thủ bên trái định nhóm nghĩa: 氵 chỉ nước/sông ngòi (河 - hà/sông), 口 chỉ hành động bằng miệng (喝 - uống).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "doan-nghia",
+      "level": "apply",
+      "hint": "Nối 氵 với dòng nước và 口 với cái miệng.",
+      "analogy": "Cùng “họ” đọc giống nhau nhưng “áo khoác” bộ thủ phân biệt rõ ai là sông, ai là uống.",
+      "optionExplanations": {
+        "1": "Đảo ngược bộ thủ của hai chữ.",
+        "2": "Cùng âm gần nhau nhưng khác thanh điệu và khác hoàn toàn nghĩa.",
+        "3": "Đoán nhóm nghĩa bằng bộ thủ là mẹo học chữ Hán hiệu quả nhất."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các cặp chữ có thể đoán đúng trường nghĩa dựa trên bộ thủ bên trái:",
+      "questionType": "multi",
+      "options": [
+        "洗 (xǐ - rửa) → liên quan nước (氵)",
+        "铁 (tiě - sắt) → liên quan kim loại (钅)",
+        "衬 (chèn - áo sơ mi) → liên quan quần áo (衤)",
+        "妈 (mā - mẹ) → liên quan con ngựa (马)"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "洗 (氵), 铁 (钅), 衬 (衤) đều gợi đúng nhóm nghĩa. Trong 妈, bộ nghĩa ở bên TRÁI (女 - phụ nữ), còn 马 bên phải chỉ mượn âm đọc.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "doan-nghia",
+      "level": "apply",
+      "hint": "Cẩn thận bẫy hình thanh: phần 马 trong 妈 mượn âm hay mượn nghĩa?",
+      "analogy": "Trong đa số chữ hình thanh, bộ nghĩa đứng bên trái như tấm biển chỉ đường.",
+      "optionExplanations": {
+        "3": "马 trong 妈 là thanh phù (chỉ âm đọc mā), nghĩa do bộ 女 bên trái quyết định."
+      }
+    },
+    {
+      "question": "Từ 筷子 (kuàizi - đôi đũa), chữ 筷 mang bộ 竹 (⺮) trên đầu gợi ra điều gì về vật liệu xưa?",
+      "questionType": "single",
+      "options": [
+        "Đũa liên quan đến nước sông",
+        "Đũa liên quan đến lửa đốt",
+        "Đũa truyền thống thường làm từ tre/trúc",
+        "Đũa truyền thống làm bằng đá"
+      ],
+      "correctIndices": [2],
+      "explanation": "Bộ 竹 (⺮) phía trên chữ 筷 nhắc rằng đôi đũa xưa thường vót từ tre trúc; phần 快 (nhanh) gợi âm đọc kuài.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "doan-nghia",
+      "level": "understand",
+      "hint": "Đọc phần trên chữ 筷 có hai nhánh lá tre.",
+      "analogy": "⺮ (tre trúc) + 快 (kuài) = chiếc đũa tre gắp thật nhanh.",
+      "optionExplanations": {
+        "0": "Nước dùng bộ Thủy (氵).",
+        "1": "Lửa dùng bộ Hỏa (火).",
+        "3": "Đá dùng bộ Thạch (石)."
+      }
+    },
+    {
+      "question": "So sánh chữ 冷 (lěng - lạnh) với 海 (hǎi - biển), phần tô đỏ ở bên trái chữ 冷 là bộ thủ nào?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20280%20150%27%3E%3Crect%20width%3D%27280%27%20height%3D%27150%27%20rx%3D%2714%27%20fill%3D%27%23f8fafc%27%20stroke%3D%27%23e2e8f0%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2718%27%20y%3D%2722%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%230f172a%27%3ECh%E1%BB%AF%3A%20%E5%86%B7%3C%2Ftext%3E%3Ctext%20x%3D%27262%27%20y%3D%2722%27%20text-anchor%3D%27end%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23dc2626%27%3E2%20ch%E1%BA%A5m%3C%2Ftext%3E%3Crect%20x%3D%2724%27%20y%3D%2734%27%20width%3D%27104%27%20height%3D%2782%27%20rx%3D%2712%27%20fill%3D%27%23fee2e2%27%20stroke%3D%27%23dc2626%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2776%27%20y%3D%2793%27%20text-anchor%3D%27middle%27%20font-size%3D%2748%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%23dc2626%27%3E%E5%86%AB%3C%2Ftext%3E%3Ctext%20x%3D%27140%27%20y%3D%2784%27%20text-anchor%3D%27middle%27%20font-size%3D%2724%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E%2B%3C%2Ftext%3E%3Crect%20x%3D%27152%27%20y%3D%2734%27%20width%3D%27104%27%20height%3D%2782%27%20rx%3D%2712%27%20fill%3D%27%23ffffff%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%27204%27%20y%3D%2793%27%20text-anchor%3D%27middle%27%20font-size%3D%2748%27%20font-weight%3D%27bold%27%20font-family%3D%27Noto%20Sans%20SC%2C%20PingFang%20SC%2C%20Microsoft%20YaHei%2C%20sans-serif%27%20fill%3D%27%230f172a%27%3E%E4%BB%A4%3C%2Ftext%3E%3Ctext%20x%3D%27140%27%20y%3D%27139%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23475569%27%3El%C4%9Bng%20%C2%B7%20l%E1%BA%A1nh%20gi%C3%A1%3C%2Ftext%3E%3C%2Fsvg%3E",
+      "options": [
+        "Bộ Nhân (亻 - con người)",
+        "Bộ Băng (冫 - chỉ 2 chấm, gợi cái lạnh, băng đá)",
+        "Bộ Thủy (氵 - 3 chấm, gợi nước biển)",
+        "Bộ Ngôn (讠 - lời nói)"
+      ],
+      "correctIndices": [1],
+      "explanation": "冫 chỉ có 2 nét (1 chấm + 1 hất), xuất hiện trong 冷 (lạnh), 冰 (băng), 冻 (đông cứng). Đừng nhầm với 氵 (3 nét).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "phan-biet-bo",
+      "level": "recognize",
+      "hint": "Đếm thật chậm số nét bên trái chữ 冷: 2 hay 3?",
+      "analogy": "Nước đông thành băng thì mất đi một chấm linh hoạt: 3 giọt (氵) còn 2 nét cứng (冫).",
+      "optionExplanations": {
+        "0": "Bộ Nhân có 1 phẩy + 1 sổ thẳng.",
+        "2": "Bộ Thủy có 3 chấm rời (như 海, 河).",
+        "3": "Bộ Ngôn có nét gập ở dưới."
+      }
+    },
+    {
+      "question": "Cặp bộ thủ 日 và 目 chỉ khác nhau đúng 1 nét. Cách phân biệt chính xác nhất là gì?",
+      "questionType": "single",
+      "options": [
+        "日 có 1 gạch ngang ở giữa (mặt trời); 目 có 2 gạch ngang ở giữa (con mắt)",
+        "目 có 1 gạch ngang ở giữa (mặt trời); 日 có 2 gạch ngang ở giữa (con mắt)",
+        "日 luôn đứng bên phải; 目 luôn đứng phía dưới",
+        "Hai bộ này đồng nghĩa và viết thay nhau được"
+      ],
+      "correctIndices": [0],
+      "explanation": "日 (nhật) chỉ có 1 gạch ngang giữa (như 明, 晴); 目 (mục) có 2 gạch ngang giữa (như 眼, 睡).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "phan-biet-bo",
+      "level": "recognize",
+      "hint": "Nhớ dáng hẹp dài có hai mí mắt của chữ 目.",
+      "analogy": "Mặt trời tròn gọn 1 vạch (日); con mắt có mí trên mí dưới nên 2 vạch (目).",
+      "optionExplanations": {
+        "1": "Đảo ngược số nét của hai bộ.",
+        "2": "Cả hai đều có thể đứng bên trái chữ (晴 vs 眼).",
+        "3": "Viết lẫn 日 và 目 sẽ sai chính tả chữ Hán hoàn toàn."
+      }
+    },
+    {
+      "question": "Trong từ 很 (hěn - rất), bộ thủ bên trái 彳 khác bộ Nhân đứng 亻 trong 你 (nǐ) ở chi tiết nào?",
+      "questionType": "single",
+      "options": [
+        "亻 có 2 nét phẩy; 彳 chỉ có 1 nét phẩy",
+        "彳 là viết tắt của bộ Mộc (木)",
+        "Hai bộ hoàn toàn giống nhau về nghĩa",
+        "彳 có 2 nét phẩy ngắn ở trên (bộ Xích - bước chân); 亻 chỉ có 1 nét phẩy (bộ Nhân - người)"
+      ],
+      "correctIndices": [3],
+      "explanation": "彳 (bộ Xích / nhân kép) có 2 nét phẩy trên + 1 sổ, gợi bước đi/đường phố. 亻 (bộ Nhân đứng) chỉ có 1 nét phẩy + 1 sổ.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "phan-biet-bo",
+      "level": "recognize",
+      "hint": "Bạn hay nghe gọi vui 彳 là “bộ nhân kép” (2 nét phẩy).",
+      "analogy": "Một người đứng là 亻; bước hai nhịp chân trên phố là 彳.",
+      "optionExplanations": {
+        "0": "Mô tả ngược số nét phẩy của hai bộ.",
+        "1": "Không liên quan bộ Mộc.",
+        "2": "Hai bộ khác số nét và khác nhóm nghĩa."
+      }
+    },
+    {
+      "question": "Khi phân biệt chữ 裤 (kù - cái quần) và 祝 (zhù - chúc mừng), cặp bộ thủ dễ nhầm là 衤 và 礻. Đáp án nào đúng?",
+      "questionType": "single",
+      "options": [
+        "衤 thuộc nhóm nước; 礻 thuộc nhóm lửa",
+        "Viết thiếu 1 nét không ảnh hưởng tới nghĩa chữ",
+        "衤 (áo quần) có 2 nét nhỏ ở vai phải; 礻 (lễ/chúc) chỉ có 1 nét chấm ở vai phải",
+        "礻 (áo quần) có 2 nét nhỏ; 衤 (lễ/chúc) có 1 nét chấm"
+      ],
+      "correctIndices": [2],
+      "explanation": "Bộ Y (衤) liên quan quần áo nên có thêm 1 nét phẩy nhỏ bên phải (tổng 5 nét). Bộ Thị (礻) liên quan thần linh/chúc mừng chỉ có 1 nét chấm (tổng 4 nét).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "phan-biet-bo",
+      "level": "understand",
+      "hint": "Nhớ mẹo: mặc áo phải có 2 bên cổ tay/nét vai.",
+      "analogy": "Áo quần (衤) may kỹ hơn lễ phục (礻) đúng 1 nét nhỏ.",
+      "optionExplanations": {
+        "0": "Cả hai đều không thuộc nhóm nước hay lửa.",
+        "1": "Sai 1 nét sẽ biến thành bộ thủ khác hoàn toàn.",
+        "3": "Đảo ngược số nét và nhóm nghĩa của 衤 và 礻."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các phát biểu ĐÚNG khi phân biệt cặp bộ thủ dễ nhầm:",
+      "questionType": "multi",
+      "options": [
+        "氵 (nước) có 3 nét, còn 冫 (băng) có 2 nét",
+        "目 (mắt) có 1 nét ngang ở giữa giống hệt 日",
+        "土 (đất) có nét ngang dưới dài hơn nét trên",
+        "士 (sĩ) có nét ngang trên dài hơn nét dưới"
+      ],
+      "correctIndices": [0, 2, 3],
+      "explanation": "Các phát biểu về 土, 士 và 氵/冫 đều chính xác. Riêng 目 (mắt) có 2 nét ngang ở giữa, không phải 1 nét giống 日.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "phan-biet-bo",
+      "level": "apply",
+      "hint": "Soát lại số nét ngang bên trong chữ 目.",
+      "analogy": "Chậm lại một giây đếm đúng nét ngang và nét chấm sẽ cứu bạn khỏi 90% lỗi viết sai chữ Hán.",
+      "optionExplanations": {
+        "1": "Sai: 目 có 2 nét ngang bên trong, còn 日 mới có 1 nét."
+      }
+    }
+  ]
+}

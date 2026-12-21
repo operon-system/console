@@ -165,7 +165,7 @@ export function buildWorksheetHtml(
 <style>
   @page { size: A4; margin: 14mm; }
   * { box-sizing: border-box; }
-  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #111; font-size: 11pt; line-height: 1.45; margin: 0; padding: 12px; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif; color: #111; font-size: 11pt; line-height: 1.45; margin: 0; padding: 12px; }
   .sheet { max-width: 190mm; margin: 0 auto; }
   .page-break { page-break-before: always; break-before: page; margin-top: 24px; }
   .sheet-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1.5px solid #222; padding-bottom: 8px; margin-bottom: 10px; }

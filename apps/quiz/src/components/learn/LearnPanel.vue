@@ -96,8 +96,8 @@ const lessons = computed(() =>
 
 const terms = computed(() =>
   packs.value.flatMap((pack) =>
-    pack.terms.map((term) => ({
-      key: `${pack.quizId}::${term.term}`,
+    pack.terms.map((term, idx) => ({
+      key: `${pack.quizId}::${idx}::${term.term}`,
       term,
     })),
   ),

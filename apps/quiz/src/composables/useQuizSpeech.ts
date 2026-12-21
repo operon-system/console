@@ -39,7 +39,10 @@ export interface SpeakQuestionOptions {
   isAuto?: boolean;
 }
 
-export function useQuizSpeech(onOpenVoiceGuide: () => void) {
+export function useQuizSpeech(
+  onOpenVoiceGuide: () => void,
+  getPreferredLang?: () => string | undefined,
+) {
   const speaking = ref(false);
   const autoRead = ref(isAutoReadEnabled());
   const speechAvailable = isSpeechSupported();
@@ -103,7 +106,11 @@ export function useQuizSpeech(onOpenVoiceGuide: () => void) {
     const optsText = options
       .map((opt, idx) => `${optionLetter(idx)}. ${opt}`)
       .join('. ');
-    const lang = preferences.app.locale === 'vi-VN' ? 'vi-VN' : 'en-US';
+    const preferred = getPreferredLang?.()?.trim();
+    let lang = preferences.app.locale === 'vi-VN' ? 'vi-VN' : 'en-US';
+    if (preferred?.toLowerCase().startsWith('zh')) {
+      lang = 'zh-CN';
+    }
     speaking.value = speakText(
       `${questionText}. ${optsText}`,
       lang,
@@ -131,8 +138,17 @@ export function useQuizSpeech(onOpenVoiceGuide: () => void) {
           });
         },
         onMissingVoice: (targetLang) => {
-          if (targetLang.toLowerCase().startsWith('vi')) {
+          const normalized = targetLang.toLowerCase();
+          if (normalized.startsWith('vi')) {
             toast.info($t('quiz.readAloudNoVoice'), {
+              action: {
+                label: $t('quiz.voiceGuideBtn'),
+                onClick: onOpenVoiceGuide,
+              },
+              duration: 8000,
+            });
+          } else if (normalized.startsWith('zh')) {
+            toast.info($t('quiz.readAloudNoZhVoice'), {
               action: {
                 label: $t('quiz.voiceGuideBtn'),
                 onClick: onOpenVoiceGuide,

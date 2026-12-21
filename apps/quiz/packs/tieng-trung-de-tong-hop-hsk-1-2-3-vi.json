@@ -1,0 +1,1813 @@
+{
+  "$schema": "./quiz-pack.schema.json",
+  "id": "tieng-trung-de-tong-hop-hsk-1-2-3-vi",
+  "slug": "tieng-trung-de-tong-hop-hsk-1-2-3-vi",
+  "title": "Đề thi thử tổng hợp HSK 1–2–3 (60 câu)",
+  "description": "Bộ đề tổng hợp 60 câu ôn luyện toàn diện HSK 1–2–3 cho người Việt (phù hợp Random 20, Exam mode và mã seed): Pinyin & biến điệu (一/不/3+3), bộ thủ & chữ dễ nhầm, từ vựng & lượng từ, ngữ pháp 的/得/地 & 把/被, sắp xếp câu, hội thoại thực tế và 3 đoạn đọc hiểu ngắn. Kèm 5 bài học, 20 thẻ thuật ngữ và 4 bảng so sánh.",
+  "category": "tieng-trung",
+  "difficulty": "hard",
+  "language": "zh-CN",
+  "published": true,
+  "tags": ["tieng-trung", "tong-hop", "hsk-1", "hsk-2", "hsk-3"],
+  "logo": "/logos/chinese.svg",
+  "lessons": [
+    {
+      "id": "pinyin-bien-dieu",
+      "title": "Pinyin & biến điệu: 3+3, 一, 不, thanh nhẹ và ü",
+      "topic": "pinyin-bien-dieu",
+      "summary": "1) Hai thanh 3 liền nhau: thanh trước đọc thành thanh 2 (你好 ní hǎo, 水果 shuí guǒ); chuỗi 3 thanh 3 ghép 2+1 như 展览馆 đọc zhán lán guǎn. 2) Biến điệu 一: gốc yī khi đếm/số thứ tự/ngày/cuối từ (第一, 星期一); đổi yí trước thanh 4 (一个, 一定); đổi yì trước thanh 1/2/3 (一天, 一年, 一起); thanh nhẹ giữa động từ lặp (看一看 kàn yi kàn). 3) Biến điệu 不: giữ bù trước thanh 1/2/3 (不好); đổi bú trước thanh 4 (不是, 不去, 不对); thanh nhẹ trong V不V/A不A (去不去 qù bu qù). 4) Vận mẫu ü bỏ hai chấm sau j/q/x/y (去 qù, 学 xué), nhưng giữ nguyên sau n/l (女 nǚ, 绿 lǜ). 5) Thanh nhẹ có thể đổi nghĩa (东西 dōngxi đồ vật vs dōngxī đông tây).",
+      "analogy": "Biến điệu giống luật giao thông của giọng nói: khi hai xe cùng tông cao độ đâm vào nhau (như 3+3, 4+4), chữ đứng trước tự động bẻ lái nhẹ sang thanh 2 cho dễ phát âm.",
+      "code": "你好: nǐ hǎo -> ní hǎo | 展览馆: zhǎn lǎn guǎn -> zhán lán guǎn\n一: 第一 (yī) | 一个 (yí gè) | 一天 (yì tiān) | 看一看 (kàn yi kàn)\n不: 不好 (bù hǎo) | 不是 (bú shì) | 去不去 (qù bu qù)\nü: 去 (qù) / 学 (xué)  vs  女 (nǚ) / 绿 (lǜ)",
+      "terms": ["Biến điệu 3+3", "Biến điệu 一", "Biến điệu 不", "Quy tắc ü"]
+    },
+    {
+      "id": "bo-thu-chu-nham",
+      "title": "Bộ thủ gợi nghĩa & nhóm chữ Hán cực dễ nhầm",
+      "topic": "bo-thu-chu-nham",
+      "summary": "Nhận diện bộ thủ giúp loại trừ nhanh đáp án khi quên âm đọc: 氵 (nước: 河, 洗, 渴, 清), 口 (miệng: 喝, 叫, 吃), 讠 (lời nói: 请, 说, 话), 忄/心 (tâm lý: 情, 怕, 忙), 日 (mặt trời: 晴, 早, 时), 目 (mắt: 睛, 睡, 看). Cẩn trọng các cặp/bộ chữ sai 1 nét: 买 (mua) vs 卖 (bán, có 十 trên đầu); 喝 (uống) vs 渴 (khát); 大 / 太 / 犬; 人 / 入 / 八; 己 (kỷ, mở) / 已 (dĩ, hé nửa) / 巳 (tỵ, đóng kín); 未 (trên ngắn) vs 末 (trên dài); 午 (không nhô) vs 牛 (nhô lên); 土 (dưới dài) vs 士 (trên dài); 他 / 她 / 它.",
+      "analogy": "Bộ thủ là phù hiệu áo đồng phục: thấy 氵 là đội nước, thấy 口 là đội miệng, thấy 讠 là đội lời nói. Chữ dễ nhầm thì soi kính lúp đúng 1 nét phân biệt duy nhất.",
+      "code": "青 + 日 = 晴 (nắng) | + 目 = 睛 (mắt) | + 讠 = 请 (mời)\n青 + 氵 = 清 (trong) | + 忄 = 情 (tình cảm)\n未 (nét trên ngắn: tương lai)  vs  末 (nét trên dài: cuối cùng)\n买 (mua)  vs  卖 (bán, có 十 ở trên)",
+      "terms": [
+        "晴/睛/请/清/情",
+        "喝 vs 渴",
+        "买 vs 卖",
+        "己 / 已 / 巳",
+        "未 vs 末"
+      ]
+    },
+    {
+      "id": "tu-vung-luong-tu",
+      "title": "Từ vựng trọng tâm & lượng từ HSK 1–2–3",
+      "topic": "tu-vung-luong-tu",
+      "summary": "Nắm chắc các cặp từ dễ lẫn trong đề thi: 二 (đếm, số thứ tự, ngày: 第二, 十二) vs 两 (trước lượng từ: 两个, 两本, 两点); 有点儿 + tính từ (hơi, thường phàn nàn) vs tính từ + 一点儿 (hơn một chút) / 一点儿 + danh từ; 认识 (quen người/nhận mặt chữ) vs 知道 (biết sự việc); 会 (kỹ năng đã học) vs 能 (khả năng khách quan) vs 可以 (xin phép); 才 (muộn/mới, không dùng 了) vs 就 (sớm/đã); 又 (đã xảy ra lại) vs 再 (sẽ làm lại); 或者 (trần thuật) vs 还是 (câu hỏi). Thuộc lượng từ thông dụng: 件 (áo), 条 (quần/cá), 双 (đôi), 张 (bàn/vé), 辆 (xe), 只 (động vật nhỏ), 口 (nhân khẩu), 位 (người lịch sự), 套 (căn nhà), 把 (ô/ghế), 封 (thư), 支 (bút).",
+      "analogy": "Lượng từ giống loại bao bì bắt buộc khi đóng gói danh từ tiếng Trung: áo đóng bằng 件, thư đóng bằng 封, xe đóng bằng 辆, căn hộ đóng bằng 套.",
+      "code": "他七点就到了。(sớm hơn dự kiến)\n他十点才到。(muộn hơn dự kiến — không có 了)\n明天再来吧。(tương lai)  vs  今天又下雨了。(đã xảy ra lại)\n你喝茶还是喝咖啡？ (hỏi)  vs  喝茶或者喝咖啡都可以。(kể)",
+      "terms": [
+        "二 vs 两",
+        "有点儿 vs 一点儿",
+        "才 vs 就",
+        "又 vs 再",
+        "或者 vs 还是"
+      ]
+    },
+    {
+      "id": "ngu-phap-xep-cau",
+      "title": "Ngữ pháp cốt lõi HSK 3 & quy tắc sắp xếp câu",
+      "topic": "ngu-phap-xep-cau",
+      "summary": "Trật tự câu chuẩn trong tiếng Trung: [Thời gian] + Chủ ngữ + [Thời gian] + [Địa điểm 在...] + [Cùng ai 跟...] + [Trạng ngữ/Phó từ] + Động từ + (Bổ ngữ/Tân ngữ). Chú ý: câu so sánh 比 không đi kèm 很 (dùng 多了 / 一点儿; phủ định dùng 没有...那么...); 除了...以外 đi với 都 là loại trừ, đi với 还/也 là bao gồm thêm; 越...越... diễn tả biến đổi tăng tiến; 的/得/地, 把, 被 và bổ ngữ xu hướng kép với nơi chốn luôn là điểm bẫy trong bài sắp xếp câu.",
+      "analogy": "Câu tiếng Trung dựng theo trình tự sân khấu: nói rõ LÚC NÀO và Ở ĐÂU cùng AI xong rồi mới cho nhân vật chính bước ra hành động.",
+      "code": "昨天 + 我 + 在图书馆 + 跟朋友 + 一起复习汉语。\n他比我高得多。(KHÔNG nói 他比我很高)\n除了小王以外，大家都来了。(loại trừ 小王)\n雨越下越大。(càng mưa càng to)",
+      "terms": ["Trật tự câu chuẩn", "So sánh 比", "除了...以外", "越...越..."]
+    },
+    {
+      "id": "hoi-thoai-doc-hieu",
+      "title": "Hội thoại phản xạ & kỹ năng đọc hiểu HSK 3",
+      "topic": "hoi-thoai-doc-hieu",
+      "summary": "Khi làm hội thoại mua sắm, đặc biệt nhớ quy tắc giảm giá Trung Quốc: 打八折 nghĩa là trả 80% giá gốc (= GIẢM 20%), ngược hoàn toàn cách gọi 'giảm 80%' tiếng Việt. Trong đọc hiểu đoạn ngắn, hãy đọc câu hỏi trước, khoanh từ nối đổi ý (但是, 不过, 其实), thời gian và chủ thể hành động rồi đối chiếu từng chi tiết để không dính bẫy suy diễn quá đà.",
+      "analogy": "Đọc hiểu giống trò chơi tìm manh mối: câu đứng sau chữ 但是 thường là đáp án thật mà đề thi muốn kiểm tra.",
+      "code": "打八折: trả 80% giá gốc (giảm 20%)\n100 元打八折 = 80 元\n改到下周二: dời lịch sang thứ Ba tuần sau\n其实 / 不过 / 但是: dấu hiệu bẻ lái thông tin quan trọng",
+      "terms": ["Quy tắc 打折", "Đọc từ nối chuyển ý", "Giao tiếp thường ngày"]
+    }
+  ],
+  "terms": [
+    {
+      "term": "Biến điệu 3+3",
+      "definition": "Hai thanh 3 đứng liền nhau, thanh trước đổi đọc thành thanh 2 (chữ viết Pinyin gốc vẫn giữ thanh 3).",
+      "analogy": "Hai đợt sóng trũng chạm nhau nên đợt trước bật cao lên cho dễ nghe.",
+      "confuseWith": "Trong 展览馆 (2+1), hai âm đầu đều biến thành thanh 2: zhánlán guǎn.",
+      "example": "你好 (nǐ hǎo -> đọc ní hǎo)\n水果 (shuǐ guǒ -> đọc shuí guǒ)",
+      "topic": "pinyin-bien-dieu"
+    },
+    {
+      "term": "Biến điệu 一",
+      "definition": "yī (đếm/thứ tự/ngày); yí (trước thanh 4); yì (trước thanh 1, 2, 3); yi (thanh nhẹ giữa động từ lặp).",
+      "analogy": "Chữ 一 như tắc kè hoa đổi giọng theo hàng xóm đứng sau.",
+      "confuseWith": "Hay nhầm 一个 đọc yì gè thay vì yí gè.",
+      "example": "第一 (yī) | 一个 (yí gè)\n一天 (yì tiān) | 看一看 (kàn yi kàn)",
+      "topic": "pinyin-bien-dieu"
+    },
+    {
+      "term": "Biến điệu 不",
+      "definition": "Đọc bù (gốc, trước thanh 1/2/3); đổi thành bú trước thanh 4; thanh nhẹ trong A不A/V不V.",
+      "analogy": "Gặp thanh 4 rơi mạnh thì 不 bật lên thanh 2 cho nhẹ nhịp.",
+      "confuseWith": "Hay đọc nhầm 不是 thành bù shì thay vì bú shì.",
+      "example": "不好 (bù hǎo) | 不是 (bú shì)\n去不去 (qù bu qù)",
+      "topic": "pinyin-bien-dieu"
+    },
+    {
+      "term": "Quy tắc viết ü",
+      "definition": "Sau j, q, x, y bỏ hai dấu chấm trên ü (viết ju, qu, xu, yu). Sau n, l bắt buộc giữ hai dấu chấm.",
+      "analogy": "Bộ tứ j/q/x/y không bao giờ đi với âm u tròn thường nên tháo dấu chấm cho gọn; n/l thì phải giữ dấu để khỏi nhầm.",
+      "confuseWith": "lù (路 đường) khác hẳn lǜ (绿 xanh lá); nǔ (努) khác nǚ (女 nữ).",
+      "example": "去 (qù) / 学 (xué)\n女 (nǚ) / 绿 (lǜ)",
+      "topic": "pinyin-bien-dieu"
+    },
+    {
+      "term": "晴 / 睛 / 请 / 清 / 情",
+      "definition": "Cùng phần âm 青 (qīng), đổi bộ thủ bên trái tạo 5 nghĩa: 日 nắng, 目 mắt, 讠 mời, 氵 trong, 忄 tình.",
+      "analogy": "Cùng họ hàng mặt chữ 青 nhưng mỗi người đeo một huy hiệu nghề riêng.",
+      "confuseWith": "Đặc biệt dễ nhầm 晴 (nắng, 日) với 睛 (mắt, 目).",
+      "example": "晴天 (trời nắng) | 眼睛 (đôi mắt)\n请问 (xin hỏi) | 心情 (tâm trạng)",
+      "topic": "bo-thu-chu-nham"
+    },
+    {
+      "term": "喝 vs 渴",
+      "definition": "喝 (hē, bộ 口): uống. 渴 (kě, bộ 氵): khát nước.",
+      "analogy": "Uống phải mở miệng (口); khát vì thiếu nước (氵).",
+      "confuseWith": "Chỉ khác đúng bộ thủ bên trái nhưng đổi cả âm đọc lẫn nghĩa.",
+      "example": "我渴了，想喝水。\n(Wǒ kě le, xiǎng hē shuǐ.)\nTôi khát rồi, muốn uống nước.",
+      "topic": "bo-thu-chu-nham"
+    },
+    {
+      "term": "买 vs 卖",
+      "definition": "买 (mǎi): mua. 卖 (mài): bán (có thêm bộ 十 ở trên đầu).",
+      "analogy": "Có thêm chữ 十 (tiền/hàng chồng thêm) ở trên là đem bán kiếm lời.",
+      "confuseWith": "Thanh 3 mua (mǎi), thanh 4 bán (mài).",
+      "example": "你买什么？他卖水果。\n(Nǐ mǎi shénme? Tā mài shuǐguǒ.)",
+      "topic": "bo-thu-chu-nham"
+    },
+    {
+      "term": "己 / 已 / 巳",
+      "definition": "己 (jǐ, tự mình): hở hoàn toàn. 已 (yǐ, đã): hé nửa. 巳 (sì, giờ Tỵ): đóng kín.",
+      "analogy": "Mẹo nhớ: kỷ mở, dĩ nửa, tỵ đóng kín (口).",
+      "confuseWith": "Rất dễ viết nhầm 自己 thành 自已.",
+      "example": "自己 (bản thân)\n已经 (đã rồi)",
+      "topic": "bo-thu-chu-nham"
+    },
+    {
+      "term": "未 vs 末",
+      "definition": "未 (wèi, chưa/tương lai): nét ngang trên NGẮN hơn dưới. 末 (mò, cuối cùng): nét ngang trên DÀI hơn dưới.",
+      "analogy": "Chưa tới tương lai (未来) thì đỉnh còn nhỏ; kết thúc cuối tuần (周末) thì vươn rộng ở trên.",
+      "confuseWith": "Rất hay nhầm 周末 (cuối tuần) với 周未.",
+      "example": "未来 (tương lai)\n周末 (cuối tuần)",
+      "topic": "bo-thu-chu-nham"
+    },
+    {
+      "term": "二 vs 两",
+      "definition": "二 dùng khi đếm, toán, số thứ tự, ngày tháng, hàng chục/đơn vị. 两 đứng trước lượng từ và 两点.",
+      "analogy": "二 là con số thuần túy; 两 là cặp 2 đi kèm đơn vị đo đếm.",
+      "confuseWith": "Sai: 二个人 / 第两 / 十两.",
+      "example": "第二 | 十二 | 二月\n两个 | 两本书 | 两点",
+      "topic": "tu-vung-luong-tu"
+    },
+    {
+      "term": "有点儿 vs 一点儿",
+      "definition": "有点儿 đứng TRƯỚC tính từ (hơi, sắc thái chưa ưng). 一点儿 đứng SAU tính từ (hơn một chút) hoặc TRƯỚC danh từ.",
+      "analogy": "有点儿 là lời than nhẹ phía trước; 一点儿 là lời gợi ý/đong đếm.",
+      "confuseWith": "Sai: 今天一点儿冷 / 请说有点儿慢.",
+      "example": "今天有点儿冷。\n请说慢一点儿。/ 喝一点儿水。",
+      "topic": "tu-vung-luong-tu"
+    },
+    {
+      "term": "才 vs 就",
+      "definition": "就: sớm/nhanh hơn dự kiến, thuận lợi. 才: muộn/chậm hơn dự kiến, khó khăn (không kèm 了 cuối câu).",
+      "analogy": "就 là khen nhanh nhẹn; 才 là thở dài vì đợi lâu.",
+      "confuseWith": "Sai: 他十点才到了. Đúng: 他十点才到。",
+      "example": "他七点就到了。(mới 7 giờ đã tới)\n他十点才到。(tận 10 giờ mới tới)",
+      "topic": "tu-vung-luong-tu"
+    },
+    {
+      "term": "又 vs 再",
+      "definition": "又: lặp lại đã xảy ra (quá khứ/thực tế). 再: lặp lại chưa xảy ra (tương lai, lời rủ).",
+      "analogy": "又 nhìn về phía sau (lại xảy ra nữa rồi); 再 hẹn về phía trước (lần sau nhé).",
+      "confuseWith": "Sai: 明天又来吧. Đúng: 明天再来吧。",
+      "example": "他昨天来了，今天又来了。\n今天太晚了，明天再来吧。",
+      "topic": "tu-vung-luong-tu"
+    },
+    {
+      "term": "或者 vs 还是",
+      "definition": "或者 dùng trong câu trần thuật (đưa ra lựa chọn). 还是 dùng trong câu hỏi lựa chọn (hay là).",
+      "analogy": "还是 mang dấu hỏi; 或者 mang dấu chấm.",
+      "confuseWith": "Sai: 你喝茶或者咖啡？ Đúng: 你喝茶还是咖啡？",
+      "example": "你喝茶还是喝咖啡？\n茶或者咖啡都可以。",
+      "topic": "tu-vung-luong-tu"
+    },
+    {
+      "term": "Trật tự câu chuẩn tiếng Trung",
+      "definition": "Thời gian + S + Thời gian + Địa điểm (在...) + Đối tượng (跟...) + Động từ + Tân ngữ.",
+      "analogy": "Dựng bối cảnh (khi nào, ở đâu, với ai) rồi mới diễn hành động chính.",
+      "confuseWith": "Người Việt hay dịch xuôi: 我复习汉语在图书馆昨天 (SAI!).",
+      "example": "昨天我在图书馆跟朋友一起复习汉语。\n(Zuótiān wǒ zài túshūguǎn gēn péngyou yìqǐ fùxí Hànyǔ.)",
+      "topic": "ngu-phap-xep-cau"
+    },
+    {
+      "term": "Câu so sánh 比",
+      "definition": "A + 比 + B + Tính từ (+ 一点儿 / 得多). Không dùng phó từ 很 trước tính từ. Phủ định dùng A 没有 B 那么 + Adj.",
+      "analogy": "Bản thân chữ 比 đã cân đo rồi nên không nhét chữ 很 vào chen giữa.",
+      "confuseWith": "Sai: 他比我很高. Đúng: 他比我高得多。",
+      "example": "今天比昨天冷一点儿。\n弟弟没有哥哥那么高。",
+      "topic": "ngu-phap-xep-cau"
+    },
+    {
+      "term": "除了...以外",
+      "definition": "Đi với 都 = loại trừ (trừ A ra tất cả đều...). Đi với 还/也 = bao gồm (ngoài A ra còn...).",
+      "analogy": "都 là đẩy A ra ngoài danh sách; 还/也 là cộng thêm A vào giỏ.",
+      "confuseWith": "Không nhìn phó từ vế sau (都 hay 还) sẽ dịch ngược hoàn toàn.",
+      "example": "除了小王以外，大家都来了。(trừ Tiểu Vương)\n除了英语以外，他还会说汉语。(ngoài tiếng Anh còn biết tiếng Trung)",
+      "topic": "ngu-phap-xep-cau"
+    },
+    {
+      "term": "越...越...",
+      "definition": "Biểu thị mức độ tăng dần theo thời gian hoặc điều kiện: 越 A 越 B (càng A càng B).",
+      "analogy": "Chiếc cầu trượt đẩy mức độ lên từng nấc liên tiếp.",
+      "confuseWith": "Không thêm 很 giữa 越 và tính từ (sai: 越很冷).",
+      "example": "雨越下越大。\n(Yǔ yuè xià yuè dà.)\nMưa càng lúc càng to.",
+      "topic": "ngu-phap-xep-cau"
+    },
+    {
+      "term": "Quy tắc giảm giá 打折",
+      "definition": "打 + số + 折 nghĩa là trả số phần mười của giá gốc (打八折 = trả 80%, tức giảm 20%).",
+      "analogy": "Đọc ngược tiếng Việt: số càng nhỏ trên biển 打折 thì được giảm càng sâu.",
+      "confuseWith": "Rất dễ hiểu nhầm 打八折 là giảm 80%!",
+      "example": "这件衣服原价100元，现在打八折。\nGiá hiện tại là 80 tệ (giảm 20%).",
+      "topic": "hoi-thoai-doc-hieu"
+    },
+    {
+      "term": "Từ nối chuyển ý trong đọc hiểu",
+      "definition": "Các từ 但是 (nhưng), 不过 (có điều), 其实 (thật ra) thường dẫn tới ý thật của tác giả ở vế sau.",
+      "analogy": "Đèn xi-nhan báo rẽ: câu phía sau mới là hướng đi thật sự.",
+      "confuseWith": "Đọc vội câu đầu mà bỏ qua 但是 ở câu sau rất dễ chọn nhầm đáp án.",
+      "example": "房子虽然有点儿旧，但是离地铁很近。\nÝ nhấn mạnh: tiện đi tàu điện.",
+      "topic": "hoi-thoai-doc-hieu"
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "yi-vs-bu",
+      "title": "Biến điệu 一 (yī) vs 不 (bù)",
+      "analogy": "Cả hai đều nhảy lên thanh 2 khi đứng ngay trước thanh 4 rơi mạnh.",
+      "columns": ["Biến điệu 一", "Biến điệu 不"],
+      "rows": [
+        {
+          "aspect": "Trước thanh 4",
+          "a": "Đổi thành yí (一个 yí gè, 一定 yí dìng)",
+          "b": "Đổi thành bú (不是 bú shì, 不去 bú qù)"
+        },
+        {
+          "aspect": "Trước thanh 1, 2, 3",
+          "a": "Đổi thành yì (一天 yì tiān, 一起 yì qǐ)",
+          "b": "Giữ nguyên bù (不好 bù hǎo, 不高 bù gāo)"
+        },
+        {
+          "aspect": "Đứng giữa động từ/tính từ lặp",
+          "a": "Đọc nhẹ yi (看一看 kàn yi kàn)",
+          "b": "Đọc nhẹ bu (好不好 hǎo bu hǎo)"
+        },
+        {
+          "aspect": "Đếm số / số thứ tự / đứng lẻ",
+          "a": "Giữ nguyên yī (第一, 星期一, 一月)",
+          "b": "Giữ nguyên bù (不！)"
+        }
+      ]
+    },
+    {
+      "id": "cai-vs-jiu",
+      "title": "Phó từ 才 vs 就",
+      "analogy": "就 bấm chuông sớm hơn mong đợi; 才 gõ cửa muộn hơn mong đợi.",
+      "columns": ["才 (muộn / lâu / khó)", "就 (sớm / nhanh / dễ)"],
+      "rows": [
+        {
+          "aspect": "Cảm xúc thời gian",
+          "a": "Diễn ra muộn hơn người nói tưởng",
+          "b": "Diễn ra sớm hơn người nói tưởng"
+        },
+        {
+          "aspect": "Dùng kèm 了 cuối câu",
+          "a": "Không dùng 了 (他十点才到。)",
+          "b": "Dùng bình thường (他七点就到了。)"
+        },
+        {
+          "aspect": "Mốc số lượng",
+          "a": "Ít, mới chỉ có (才五个人)",
+          "b": "Nhấn nhanh chóng / chỉ cần"
+        }
+      ]
+    },
+    {
+      "id": "you-vs-zai",
+      "title": "Phó từ 又 vs 再",
+      "analogy": "又 nhìn gương chiếu hậu (đã lặp rồi); 再 nhìn kính trước (hẹn lần tới).",
+      "columns": ["又 (lặp đã xảy ra)", "再 (lặp chưa xảy ra)"],
+      "rows": [
+        {
+          "aspect": "Thời điểm hành động",
+          "a": "Quá khứ hoặc hiện tại đã xảy ra lại",
+          "b": "Tương lai, dự định, lời khuyên"
+        },
+        {
+          "aspect": "Ví dụ chuẩn",
+          "a": "今天又下雨了。(Hôm nay lại mưa nữa rồi.)",
+          "b": "明天再来吧。(Ngày mai lại tới nhé.)"
+        },
+        {
+          "aspect": "Cấu trúc song song",
+          "a": "又...又... (vừa... vừa...)",
+          "b": "先...再... (trước tiên... sau đó mới...)"
+        }
+      ]
+    },
+    {
+      "id": "chule-dou-vs-hai",
+      "title": "除了...以外: 都 vs 还 / 也",
+      "analogy": "Vế sau có chữ 都 là trừ riêng ra; có chữ 还/也 là cộng thêm vào.",
+      "columns": ["除了...以外，都 (loại trừ)", "除了...以外，还/也 (bao gồm)"],
+      "rows": [
+        {
+          "aspect": "Quan hệ với vế sau",
+          "a": "Tách riêng đối tượng sau 除了 khỏi nhóm",
+          "b": "Gộp thêm đối tượng thứ hai cùng nhóm"
+        },
+        {
+          "aspect": "Dịch tiếng Việt",
+          "a": "Trừ... ra, tất cả đều...",
+          "b": "Ngoài... ra, cũng/còn..."
+        },
+        {
+          "aspect": "Ví dụ đối chiếu",
+          "a": "除了小王以外，大家都来了。",
+          "b": "除了英语以外，他还会说汉语。"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "Khi nói tự nhiên trong giao tiếp, hai từ “你好” và “水果” có biến điệu thanh điệu thành gì?",
+      "questionType": "single",
+      "options": [
+        "ní hǎo / shuí guǒ",
+        "nǐ háo / shuǐ guó",
+        "ní háo / shuí guó",
+        "nǐ hǎo / shuǐ guǒ (không biến điệu)"
+      ],
+      "correctIndices": [0],
+      "explanation": "Quy tắc 3+3: khi hai âm tiết thanh 3 đứng sát nhau, âm tiết THỨ NHẤT đổi sang thanh 2, âm tiết thứ hai giữ nguyên thanh 3 (chữ Pinyin gốc vẫn viết nǐ hǎo, shuǐ guǒ).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "pinyin-bien-dieu",
+      "level": "understand",
+      "hint": "Chỉ đổi âm tiết đứng trước sang thanh 2, giữ nguyên thanh 3 ở âm tiết sau.",
+      "analogy": "Đọc liền hai thanh 3 nặng cổ nên người nói tự nhấc nhẹ chữ đầu lên thanh 2.",
+      "optionExplanations": {
+        "1": "Sai: không đổi âm tiết sau lên thanh 2.",
+        "2": "Đổi cả hai thành thanh 2 là sai quy tắc.",
+        "3": "Khi đọc liền tự nhiên phải biến điệu, không giữ cả hai thanh 3."
+      }
+    },
+    {
+      "question": "Cụm 3 thanh 3 “展览馆” (zhǎnlǎnguǎn — nhà triển lãm) theo nhóm nghĩa [展览] + [馆] được đọc tự nhiên là:",
+      "questionType": "single",
+      "options": [
+        "zhán lán guǎn (2-2-3)",
+        "zhǎn lán guǎn (3-2-3)",
+        "zhán lǎn guǎn (2-3-3)",
+        "zhǎn lǎn guán (3-3-2)"
+      ],
+      "correctIndices": [0],
+      "explanation": "展览 (zhǎnlǎn) là từ ghép song âm tiết đi liền nhau trước 馆, nên cả hai âm tiết đầu đều biến thành thanh 2 -> zhán lán guǎn (2-2-3).",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "pinyin-bien-dieu",
+      "level": "apply",
+      "hint": "Cụm 2+1 (từ 2 chữ + danh từ 1 chữ) luôn chuyển hai chữ đầu lên thanh 2.",
+      "analogy": "Tưởng tượng 展览 dính với 馆 nên cả hai đợt sóng đầu được nâng lên thanh 2 rồi mới hạ ở 馆.",
+      "optionExplanations": {
+        "1": "Mô hình 3-2-3 thường dùng cho nhịp 1+2 (như 我 | 很忙? không, ví dụ 老 | 总统 lǎo zóngtǒng), không dùng cho 展览馆.",
+        "2": "Không để hai thanh 3 ở cuối đi sát nhau.",
+        "3": "Không bao giờ giữ 3-3 đầu rồi đổi thanh cuối."
+      }
+    },
+    {
+      "question": "Trong dãy từ nào dưới đây, chữ 一 ĐỀU biến điệu đọc thành yí (thanh 2)?",
+      "questionType": "single",
+      "options": [
+        "一个, 一定, 一样",
+        "一天, 一年, 一起",
+        "第一, 星期一, 一月",
+        "一个, 一天, 一样"
+      ],
+      "correctIndices": [0],
+      "explanation": "一 đổi thành yí (thanh 2) khi đứng trước THANH 4: gè, dìng, yàng đều là thanh 4.",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "pinyin-bien-dieu",
+      "level": "apply",
+      "hint": "Kiểm tra thanh điệu của chữ đứng ngay sau 一: chỉ chọn nhóm toàn thanh 4.",
+      "analogy": "Trước dốc thanh 4 lao xuống, chữ 一 lấy đà đi lên thanh 2 (yí).",
+      "optionExplanations": {
+        "1": "tiān (1), nián (2), qǐ (3) -> cả nhóm này đọc yì (thanh 4).",
+        "2": "Số thứ tự và tháng đọc gốc yī (thanh 1).",
+        "3": "Bị lẫn 一天 (yì tiān) vì tiān là thanh 1."
+      }
+    },
+    {
+      "question": "Trong cụm nào sau đây chữ 一 được đọc thành yì (thanh 4)?",
+      "questionType": "single",
+      "options": [
+        "一天, 一年, 一起",
+        "一块, 一半, 一次",
+        "第一, 统一, 十一",
+        "看一看, 试一试, 想一想"
+      ],
+      "correctIndices": [0],
+      "explanation": "一 đổi sang yì (thanh 4) trước thanh 1 (tiān), thanh 2 (nián) và thanh 3 (qǐ).",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "pinyin-bien-dieu",
+      "level": "apply",
+      "hint": "Chọn nhóm có thanh sau là 1, 2 hoặc 3.",
+      "analogy": "Một quy tắc dễ nhớ: chỉ trước thanh 4 thì 一 mới đọc yí; còn trước thanh 1/2/3 đều đọc yì.",
+      "optionExplanations": {
+        "1": "kuài, bàn, cì đều thanh 4 -> đọc yí.",
+        "2": "Số thứ tự và chữ 一 đứng cuối từ đọc gốc yī.",
+        "3": "一 kẹp giữa động từ lặp đọc thanh nhẹ yi."
+      }
+    },
+    {
+      "question": "Trong những trường hợp nào dưới đây, chữ 一 GIỮ NGUYÊN thanh 1 gốc (yī)?",
+      "questionType": "single",
+      "options": [
+        "第一, 星期一, 一楼 (khi mang nghĩa thứ tự / đếm số)",
+        "一定, 一样, 一半",
+        "一杯, 一本, 一起",
+        "问一问, 听一听, 走一走"
+      ],
+      "correctIndices": [0],
+      "explanation": "Khi 一 đứng lẻ, ở cuối từ, đọc số điện thoại, ngày tháng hoặc số thứ tự (第一, 星期一, 一楼) thì giữ nguyên thanh 1 gốc yī.",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "pinyin-bien-dieu",
+      "level": "understand",
+      "hint": "Tìm nhóm chỉ số thứ tự, ngày trong tuần, số tầng (một ngoại lệ kinh điển của 一).",
+      "analogy": "Khi làm biển số hay thứ tự xếp hạng, chữ 一 giữ nguyên giọng chuẩn yī để không ai nghe nhầm.",
+      "optionExplanations": {
+        "1": "Trước thanh 4 đọc yí.",
+        "2": "Trước thanh 1 và thanh 3 đọc yì.",
+        "3": "Giữa động từ lặp đọc thanh nhẹ yi."
+      }
+    },
+    {
+      "question": "Cách phát âm tự nhiên nhất của cụm động từ lặp “看一看” là:",
+      "questionType": "single",
+      "options": [
+        "kàn yi kàn (thanh nhẹ)",
+        "kàn yí kàn (thanh 2)",
+        "kàn yì kàn (thanh 4)",
+        "kàn yī kàn (thanh 1)"
+      ],
+      "correctIndices": [0],
+      "explanation": "Khi 一 nằm giữa cấu trúc lặp động từ (V一V), chữ 一 luôn bị nhược hóa thành thanh nhẹ yi.",
+      "points": 1,
+      "durationSeconds": 35,
+      "topic": "pinyin-bien-dieu",
+      "level": "recognize",
+      "hint": "Tương tự 去不去 (bu), chữ kẹp giữa hai động từ giống nhau thường đọc thật nhẹ.",
+      "analogy": "Xem như một nhịp đệm lướt nhanh giữa hai lần gọi động từ.",
+      "optionExplanations": {
+        "1": "Không áp dụng quy tắc trước thanh 4 khi 一 nằm kẹp giữa V一V.",
+        "2": "Sai quy tắc nhược âm.",
+        "3": "Không đọc kéo dài thanh 1 khi nói tự nhiên."
+      }
+    },
+    {
+      "question": "Trong câu “他不是中国人，今天也不去公司。” hai chữ 不 đọc đúng là:",
+      "questionType": "single",
+      "options": [
+        "bú shì / bú qù",
+        "bù shì / bù qù",
+        "bú shì / bù qù",
+        "bù shì / bú qù"
+      ],
+      "correctIndices": [0],
+      "explanation": "Cả 是 (shì) lẫn 去 (qù) đều mang thanh 4, nên 不 đứng ngay trước chúng đều biến điệu thành bú (thanh 2).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "pinyin-bien-dieu",
+      "level": "apply",
+      "hint": "Kiểm tra thanh điệu của 是 và 去.",
+      "analogy": "Hai thanh 4 rơi liền khó đọc nên chữ 不 đứng trước tự nâng thành thanh 2.",
+      "optionExplanations": {
+        "1": "Bỏ sót quy tắc biến điệu trước thanh 4 ở cả hai chỗ.",
+        "2": "Đúng bú shì nhưng quên đổi bú qù.",
+        "3": "Đúng bú qù nhưng quên đổi bú shì."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các cách ghi âm biến điệu ĐÚNG của chữ 不.",
+      "questionType": "multi",
+      "options": [
+        "不好 -> bù hǎo",
+        "不对 -> bú duì",
+        "去不去 -> qù bu qù",
+        "不错 -> bù cuò"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "不好 (trước thanh 3) giữ bù; 不对 (trước thanh 4) đổi bú; 去不去 (kẹp giữa V不V) đọc thanh nhẹ bu. Riêng 不错 đứng trước cuò (thanh 4) nên phải đọc bú cuò.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "pinyin-bien-dieu",
+      "level": "apply",
+      "hint": "Có 1 cụm bị quên đổi 不 sang bú trước thanh 4.",
+      "analogy": "Quét mắt từ trái sang phải: thấy thanh 4 ngay sau 不 là bật đèn vàng bú.",
+      "optionExplanations": {
+        "3": "cuò là thanh 4 nên 不错 phải đọc bú cuò, không đọc bù cuò."
+      }
+    },
+    {
+      "question": "Cặp chữ nào sau đây ghi Pinyin ĐÚNG quy tắc dấu hai chấm của vận mẫu ü?",
+      "questionType": "single",
+      "options": [
+        "去 (qù) / 学 (xué) / 女 (nǚ) / 绿 (lǜ)",
+        "去 (qǜ) / 学 (xüé) / 女 (nǚ) / 绿 (lǜ)",
+        "去 (qù) / 学 (xué) / 女 (nǔ) / 绿 (lù)",
+        "去 (qù) / 学 (xüé) / 女 (nǔ) / 绿 (lǜ)"
+      ],
+      "correctIndices": [0],
+      "explanation": "Sau j, q, x, y, vận mẫu ü bắt buộc BỎ dấu hai chấm (qù, xué). Sau n và l bắt buộc GIỮ dấu hai chấm (nǚ, lǜ) để tránh nhầm với nǔ (努力) và lù (马路).",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "pinyin-bien-dieu",
+      "level": "understand",
+      "hint": "Nhớ khẩu quyết: j/q/x/y bỏ chấm; n/l giữ chấm.",
+      "analogy": "j/q/x/y không có bạn u tròn nên bỏ mũ cũng không ai nhận nhầm; n/l có cả hai nên phải đội mũ cho rõ.",
+      "optionExplanations": {
+        "1": "Viết qǜ và xüé là sai chính tả Pinyin.",
+        "2": "Mất chấm ở nǔ và lù biến thành chữ khác hoàn toàn.",
+        "3": "Sai cả xüé lẫn nǔ."
+      }
+    },
+    {
+      "question": "Nhóm từ nào phân biệt ĐÚNG giữa thanh mẫu đầu lưỡi trước (z/c/s) và uốn lưỡi (zh/ch/sh)?",
+      "questionType": "single",
+      "options": [
+        "十 (shí) — 四 (sì) — 吃 (chī) — 次 (cì)",
+        "十 (sí) — 四 (shì) — 吃 (cī) — 次 (chì)",
+        "十 (shí) — 四 (shì) — 吃 (chī) — 次 (cì)",
+        "十 (sí) — 四 (sì) — 吃 (chī) — 次 (cì)"
+      ],
+      "correctIndices": [0],
+      "explanation": "十 (shí, số 10), 吃 (chī, ăn) là âm uốn lưỡi; 四 (sì, số 4), 次 (cì, lần) là âm thẳng lưỡi (răng trước).",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "pinyin-bien-dieu",
+      "level": "understand",
+      "hint": "Phân biệt cặp kinh điển 四 (4 - s) vs 十 (10 - sh).",
+      "analogy": "Đọc câu líu lưỡi 四是四，十是十 (sì shì sì, shí shì shí) là thuộc ngay.",
+      "optionExplanations": {
+        "1": "Đảo ngược toàn bộ âm uốn lưỡi và thẳng lưỡi.",
+        "2": "Nhầm 四 thành shì (shì là 是).",
+        "3": "Nhầm 十 thành sí."
+      }
+    },
+    {
+      "question": "Cặp chữ nào thể hiện đúng sự đối lập giữa âm KHÔNG bật hơi và âm BẬT hơi trong Pinyin?",
+      "questionType": "single",
+      "options": [
+        "爸 (bà) vs 怕 (pà) và 见 (jiàn) vs 钱 (qián)",
+        "爸 (bà) vs 妈 (mā) và 见 (jiàn) vs 先 (xiān)",
+        "大 (dà) vs 拿 (ná) và 哥 (gē) vs 喝 (hē)",
+        "早 (zǎo) vs 少 (shǎo) và 你 (nǐ) vs 李 (lǐ)"
+      ],
+      "correctIndices": [0],
+      "explanation": "Trong Pinyin, b/p, d/t, g/k, j/q, z/c, zh/ch là 6 cặp đối lập không bật hơi / bật hơi. 爸 (bà) không bật hơi, 怕 (pà) bật hơi mạnh; 见 (jiàn) không bật hơi, 钱 (qián) bật hơi.",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "pinyin-bien-dieu",
+      "level": "understand",
+      "hint": "Đặt tờ giấy mỏng trước miệng: p/t/k/q/c/ch làm giấy rung mạnh!",
+      "analogy": "p, t, k, q giống phiên bản thổi hơi mạnh của b, d, g, j.",
+      "optionExplanations": {
+        "1": "妈 (m) là âm mũi, 先 (x) là âm xát — không phải cặp bật hơi.",
+        "2": "拿 (n) là âm mũi, 喝 (h) là âm xát.",
+        "3": "Khác cả vị trí phát âm lẫn nhóm phụ âm."
+      }
+    },
+    {
+      "question": "So sánh “东西 (dōngxi)” và “东西 (dōngxī)”, nhận định nào ĐÚNG?",
+      "questionType": "single",
+      "options": [
+        "dōngxi (thanh nhẹ) nghĩa là đồ vật; dōngxī (giữ thanh 1) nghĩa là phương đông và phương tây",
+        "Hai cách đọc hoàn toàn đồng nghĩa, chỉ khác tốc độ nói",
+        "dōngxi là đông tây; dōngxī là đồ vật",
+        "dōngxi chỉ dùng cho người, dōngxī chỉ dùng cho món ăn"
+      ],
+      "correctIndices": [0],
+      "explanation": "Thanh nhẹ trong tiếng Trung có tác dụng phân biệt nghĩa từ: 东西 đọc dōngxi (nhẹ) là đồ đạc/thứ; giữ nguyên dōngxī là đông và tây (phương hướng).",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "pinyin-bien-dieu",
+      "level": "understand",
+      "hint": "Mua đồ là 买东西 — âm tiết sau lướt thật nhẹ.",
+      "analogy": "Cũng như 妈妈 đọc nhẹ âm sau, hạ nhẹ chữ xi biến hai hướng địa lý thành nghĩa 'món đồ'.",
+      "optionExplanations": {
+        "1": "Sai: đây là cặp phân biệt nghĩa nhờ thanh nhẹ.",
+        "2": "Bị đảo ngược hoàn toàn hai nghĩa.",
+        "3": "Sai: 买东西 là mua đồ vật nói chung, không chỉ người hay thức ăn."
+      }
+    },
+    {
+      "question": "Chọn chữ Hán KHÁC nhóm bộ thủ gợi nghĩa với 3 chữ còn lại:",
+      "questionType": "single",
+      "options": ["喝 (hē)", "河 (hé)", "洗 (xǐ)", "渴 (kě)"],
+      "correctIndices": [0],
+      "explanation": "河 (sông), 洗 (rửa), 渴 (khát) đều có bộ ba chấm thủy 氵 (liên quan nước). Riêng 喝 (uống) dùng bộ 口 (miệng).",
+      "points": 1,
+      "durationSeconds": 35,
+      "topic": "bo-thu-chu-nham",
+      "level": "recognize",
+      "hint": "Soi phần bên trái từng chữ: 3 chữ mang dấu nước, 1 chữ mang cái miệng.",
+      "analogy": "Hành động uống cần mở miệng (口), không phải sông hay cơn khát (氵).",
+      "optionExplanations": {
+        "1": "河 có bộ 氵 (nước).",
+        "2": "洗 có bộ 氵 (nước).",
+        "3": "渴 có bộ 氵 (nước)."
+      }
+    },
+    {
+      "question": "Điền đúng hai chữ 喝 và 渴 vào câu: “跑完步我非常 ___ ，快给我一杯水 ___ 吧！”",
+      "questionType": "single",
+      "options": ["渴 / 喝", "喝 / 渴", "喝 / 喝", "渴 / 渴"],
+      "correctIndices": [0],
+      "explanation": "Chạy xong tôi rất KHÁT (渴, bộ 氵 — thiếu nước), cho tôi một cốc nước để UỐNG (喝, bộ 口 — mở miệng uống) nhé!",
+      "points": 1,
+      "durationSeconds": 40,
+      "topic": "bo-thu-chu-nham",
+      "level": "apply",
+      "hint": "Vế 1 là cảm giác thiếu nước, vế 2 là hành động dùng miệng.",
+      "analogy": "Nhớ mẹo: khát nước nhìn bộ thủy (氵), uống nước nhìn cái miệng (口).",
+      "optionExplanations": {
+        "1": "Đảo ngược hai chữ.",
+        "2": "Chỗ trống 1 cần tính từ khát (渴).",
+        "3": "Chỗ trống 2 cần động từ uống (喝)."
+      }
+    },
+    {
+      "question": "Trong câu “哥哥在水果店 ___ 苹果，我想去 ___ 两斤。” chọn cặp chữ 卖 / 买 đúng thứ tự:",
+      "questionType": "single",
+      "options": [
+        "卖 (bán) / 买 (mua)",
+        "买 (mua) / 卖 (bán)",
+        "Cả hai đều là 买",
+        "Cả hai đều là 卖"
+      ],
+      "correctIndices": [0],
+      "explanation": "Anh trai làm ở cửa hàng BÁN táo (卖 mài, có bộ 十 ở trên đầu); tôi muốn đi MUA hai cân (买 mǎi, không có 十).",
+      "points": 1,
+      "durationSeconds": 40,
+      "topic": "bo-thu-chu-nham",
+      "level": "apply",
+      "hint": "Chữ nào có thêm bộ 十 đội ở trên đầu?",
+      "analogy": "Người bán (卖) có thêm 十 (tiền lời chồng thêm) ở trên nóc.",
+      "optionExplanations": {
+        "1": "Đảo ngược: nếu anh ấy ở tiệm mua táo còn mình đi bán thì trái ngữ cảnh thông thường.",
+        "2": "Sai vị trí bán ở cửa hàng.",
+        "3": "Sai vị trí mua hai cân."
+      }
+    },
+    {
+      "question": "Trong bộ 3 chữ gần giống nhau 大 / 太 / 犬, chữ nào nghĩa là “chó” và có nét chấm ở đâu?",
+      "questionType": "single",
+      "options": [
+        "犬 (quǎn) — nét chấm nằm bên PHẢI phía trên",
+        "太 (tài) — nét chấm nằm phía DƯỚI",
+        "大 (dà) — không có nét chấm nào",
+        "犬 (quǎn) — nét chấm nằm phía dưới bên trái"
+      ],
+      "correctIndices": [0],
+      "explanation": "大 (dà: to) không có chấm; 太 (tài: quá, lắm) có chấm ở dưới; 犬 (quǎn: chó, bộ khuyển) có chấm ở góc trên bên phải.",
+      "points": 1,
+      "durationSeconds": 40,
+      "topic": "bo-thu-chu-nham",
+      "level": "recognize",
+      "hint": "Phân biệt vị trí duy nhất của dấu chấm: dưới là 太, trên phải là 犬.",
+      "analogy": "Tưởng tượng nét chấm trên vai phải của 犬 là chiếc tai vểnh của chú chó.",
+      "optionExplanations": {
+        "1": "太 nghĩa là quá/rất (như 太好了), không phải chó.",
+        "2": "大 nghĩa là to/lớn.",
+        "3": "Nét chấm của 犬 nằm góc trên phải, không phải dưới trái."
+      }
+    },
+    {
+      "question": "Nhận diện ĐÚNG bộ ba chữ 人 / 入 / 八:",
+      "questionType": "single",
+      "options": [
+        "人 (người: phẩy dài che mác) — 入 (vào: mác cao hơn phẩy) — 八 (tám: hai nét tách rời)",
+        "人 (vào) — 入 (người) — 八 (tám)",
+        "人 (tám) — 入 (vào) — 八 (người)",
+        "人 (người) — 入 (tám) — 八 (vào)"
+      ],
+      "correctIndices": [0],
+      "explanation": "人 (rén: người) nét phẩy bên trái cao hơn mác phải; 入 (rù: vào, như 入口 lối vào) nét mác bên phải vắt cao lên; 八 (bā: số 8) hai nét tách hẳn không chạm đỉnh.",
+      "points": 1,
+      "durationSeconds": 40,
+      "topic": "bo-thu-chu-nham",
+      "level": "recognize",
+      "hint": "Chú ý nét cao bên trái (人), nét cao bên phải (入), hay hở đỉnh (八).",
+      "analogy": "人 nghiêng trái tựa người bước đi; 入 nghiêng phải chui vào cổng; 八 mở đôi cánh số 8.",
+      "optionExplanations": {
+        "1": "Đảo nhầm 人 và 入.",
+        "2": "Nhầm 人 và 八.",
+        "3": "Đảo nhầm 入 và 八."
+      }
+    },
+    {
+      "question": "Chữ viết ĐÚNG trong từ “bản thân (tự mình)” và “đã rồi” là cặp nào?",
+      "questionType": "single",
+      "options": [
+        "自己 (zìjǐ) / 已经 (yǐjīng)",
+        "自已 (zìjǐ) / 己经 (yǐjīng)",
+        "自巳 (zìjǐ) / 已经 (yǐjīng)",
+        "自己 (zìjǐ) / 巳经 (yǐjīng)"
+      ],
+      "correctIndices": [0],
+      "explanation": "己 (jǐ) mở miệng hoàn toàn ở góc trên trái (自己); 已 (yǐ) nhô lên đóng nửa miệng (已经); 巳 (sì) đóng kín hoàn toàn (giờ Tỵ).",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "bo-thu-chu-nham",
+      "level": "apply",
+      "hint": "Khẩu quyết: 己 (kỷ) mở hết, 已 (dĩ) hé nửa, 巳 (tỵ) đóng kín.",
+      "analogy": "Tự mình (己) thì rộng mở; đã xong (已) thì đóng một nửa; giờ Tỵ (巳) thì khép kín.",
+      "optionExplanations": {
+        "1": "Hoán đổi nhầm cả 己 và 已.",
+        "2": "Dùng nhầm 巳 (tỵ) trong 自己.",
+        "3": "Dùng nhầm 巳 trong 已经."
+      }
+    },
+    {
+      "question": "Điền đúng hai chữ 未 / 末 vào: “ ___ 来 (tương lai)” và “周 ___ (cuối tuần)”.",
+      "questionType": "single",
+      "options": [
+        "未 (nét trên ngắn) / 末 (nét trên dài)",
+        "末 (nét trên dài) / 未 (nét trên ngắn)",
+        "Cả hai đều viết 未",
+        "Cả hai đều viết 末"
+      ],
+      "correctIndices": [0],
+      "explanation": "未来 (wèilái: tương lai) dùng 未 có nét ngang trên ngắn hơn dưới. 周末 (zhōumò: cuối tuần) dùng 末 có nét ngang trên dài hơn dưới.",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "bo-thu-chu-nham",
+      "level": "apply",
+      "hint": "So sánh độ dài hai nét ngang: đâu là 未, đâu là 末?",
+      "analogy": "Cuối tuần (周末) dài hơi xả hơi -> nét trên dài; tương lai (未来) chưa tới -> nét trên còn ngắn.",
+      "optionExplanations": {
+        "1": "Bị đảo ngược hoàn toàn.",
+        "2": "周末 viết 周未 là lỗi chính tả rất hay gặp.",
+        "3": "未来 không viết 末来."
+      }
+    },
+    {
+      "question": "Để viết đúng “buổi trưa (中___)” và “sữa bò (___奶)”, cách chọn chữ 午 / 牛 nào chính xác?",
+      "questionType": "single",
+      "options": [
+        "中午 (午 không nhô lên trên nét ngang) / 牛奶 (牛 nét sổ nhô lên trên)",
+        "中牛 / 午奶",
+        "Cả hai đều viết 牛",
+        "Cả hai đều viết 午"
+      ],
+      "correctIndices": [0],
+      "explanation": "午 (wǔ: buổi trưa) có nét sổ dừng sát nét ngang trên, không chọc thủng. 牛 (niú: con bò) có nét sổ nhô hẳn lên trên (hình sừng bò).",
+      "points": 1,
+      "durationSeconds": 40,
+      "topic": "bo-thu-chu-nham",
+      "level": "recognize",
+      "hint": "Con bò có sừng mọc vươn lên trên đầu!",
+      "analogy": "Chữ 牛 có sừng vươn qua nét ngang; chữ 午 cụt phẳng như cái bóng giữa trưa.",
+      "optionExplanations": {
+        "1": "Đảo ngược bò và trưa.",
+        "2": "Không nói 中牛.",
+        "3": "Không nói 午奶."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các cặp ghép từ - nghĩa ĐÚNG trong họ chữ mang phần âm 青:",
+      "questionType": "multi",
+      "options": [
+        "晴天 (trời nắng, bộ 日)",
+        "眼睛 (đôi mắt, bộ 目)",
+        "心情 (tâm trạng, bộ 忄)",
+        "请问 (nước trong, bộ 氵)"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "晴 (bộ 日 mặt trời -> nắng), 睛 (bộ 目 mắt -> đôi mắt), 情 (bộ 忄 tâm -> tình cảm). Riêng 请 mang bộ 讠 (ngôn) nghĩa là xin mời/xin hỏi (请问 = xin hỏi), còn nước trong là 清 (bộ 氵).",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "bo-thu-chu-nham",
+      "level": "understand",
+      "hint": "Có 1 lựa chọn gắn sai nghĩa và bộ thủ của 请.",
+      "analogy": "Ngó sang bên trái chữ 青 để đọc đúng hộ chiếu: 日 nắng, 目 mắt, 忄 tim, 讠 nói, 氵 nước.",
+      "optionExplanations": {
+        "3": "请问 có bộ 讠 nghĩa là 'xin hỏi', không phải nước trong (水清 dùng 清 bộ 氵)."
+      }
+    },
+    {
+      "question": "Trong câu “我有一只小猫， ___ 很可爱。” nên dùng đại từ nào?",
+      "questionType": "single",
+      "options": ["它", "他", "她", "他 hoặc 她 đều chuẩn hơn"],
+      "correctIndices": [0],
+      "explanation": "Cả ba đều đọc tā nhưng: 他 (bộ 亻) chỉ nam/người chung; 她 (bộ 女) chỉ nữ; 它 (mái 宀) chỉ đồ vật hoặc động vật (như 小猫).",
+      "points": 1,
+      "durationSeconds": 35,
+      "topic": "bo-thu-chu-nham",
+      "level": "apply",
+      "hint": "Chú mèo là động vật nên không dùng bộ nhân đứng hay bộ nữ.",
+      "analogy": "Ba chữ đều gọi là tā nhưng khác thẻ phân loại: nam (亻), nữ (女), vật/con vật (宀).",
+      "optionExplanations": {
+        "1": "他 chỉ người (nam hoặc giới tính chưa rõ).",
+        "2": "她 chỉ phụ nữ/con gái.",
+        "3": "Trong văn viết chuẩn HSK, động vật dùng 它."
+      }
+    },
+    {
+      "question": "Phân biệt cặp chữ 土 / 士 trong hai từ “土地 (đất đai)” và “护士 (y tá)”:",
+      "questionType": "single",
+      "options": [
+        "土地 dùng 土 (nét ngang DƯỚI dài) — 护士 dùng 士 (nét ngang TRÊN dài)",
+        "土地 dùng 士 (nét ngang trên dài) — 护士 dùng 土 (nét ngang dưới dài)",
+        "Cả hai đều là 土",
+        "Cả hai đều là 士"
+      ],
+      "correctIndices": [0],
+      "explanation": "土 (tǔ: đất) có nét ngang dưới rộng để nâng đỡ trên mặt đất; 士 (shì: sĩ, người có nghề/học thức như 护士 y tá, 博士 tiến sĩ) có nét ngang trên dài hơn.",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "bo-thu-chu-nham",
+      "level": "understand",
+      "hint": "Đất (土) phải có nền đáy rộng vững chắc!",
+      "analogy": "Đất (土) đáy rộng; học sĩ (士) bờ vai trên rộng.",
+      "optionExplanations": {
+        "1": "Bị đảo ngược hoàn toàn.",
+        "2": "护士 viết 护土 là sai.",
+        "3": "土地 viết 士地 là sai."
+      }
+    },
+    {
+      "question": "Nhận diện ĐÚNG nghĩa bộ ba chữ 日 / 曰 / 目:",
+      "questionType": "single",
+      "options": [
+        "日 (hẹp dọc: mặt trời/ngày) — 曰 (bẹt ngang: nói rằng) — 目 (hai gạch trong: mắt)",
+        "日 (mắt) — 曰 (ngày) — 目 (nói rằng)",
+        "日 (ngày) — 曰 (mắt) — 目 (nói rằng)",
+        "Ba chữ này chỉ là kiểu viết phông chữ khác nhau"
+      ],
+      "correctIndices": [0],
+      "explanation": "日 (rì) dáng hẹp cao, 1 gạch ngang giữa (mặt trời/ngày). 曰 (yuē) dáng thấp rộng, nét ngang giữa không chạm phải (văn cổ: nói rằng, như 子曰). 目 (mù) có 2 gạch ngang bên trong (con mắt).",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "bo-thu-chu-nham",
+      "level": "recognize",
+      "hint": "Đếm số nét ngang bên trong: 1 gạch là 日/曰, 2 gạch là 目.",
+      "analogy": "Mắt (目) có mí và đồng tử nên thêm một gạch nữa so với mặt trời (日).",
+      "optionExplanations": {
+        "1": "Nhầm cả ba chữ.",
+        "2": "Đảo nhầm 曰 và 目.",
+        "3": "Chúng là 3 chữ hoàn toàn khác nhau trong bộ mã Unicode."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các cách dùng ĐÚNG của 二 và 两.",
+      "questionType": "multi",
+      "options": [
+        "我买了两本书。",
+        "他住十二楼。",
+        "现在是二点。",
+        "这是第二课。"
+      ],
+      "correctIndices": [0, 1, 3],
+      "explanation": "两本书 (trước lượng từ 本), 十二楼 (hàng đơn vị trong số 12) và 第二课 (số thứ tự) đều dùng đúng. Riêng giờ giấc bắt buộc nói 两点 (2 giờ), KHÔNG nói 二点.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "tu-vung-luong-tu",
+      "level": "apply",
+      "hint": "Có 1 câu nói giờ bị dùng sai 二 thay vì 两.",
+      "analogy": "Giờ (点) được tính như lượng từ đo thời gian nên đi với 两点.",
+      "optionExplanations": {
+        "2": "2 giờ trong tiếng Trung bắt buộc là 两点 (liǎng diǎn), không dùng 二点."
+      }
+    },
+    {
+      "question": "Để hỏi một em bé trông chừng 5 tuổi và hỏi số học sinh cả trường (~500 em), lần lượt dùng từ hỏi nào tự nhiên nhất?",
+      "questionType": "single",
+      "options": [
+        "几 (你几岁了？) / 多少 (有多少个学生？)",
+        "多少 (你多少岁了？) / 几 (有几个学生？)",
+        "Cả hai đều chỉ dùng 几",
+        "Cả hai đều chỉ dùng 多少"
+      ],
+      "correctIndices": [0],
+      "explanation": "几 thường hỏi số lượng nhỏ dự đoán dưới 10 (và hỏi tuổi trẻ em: 你几岁了？) kèm lượng từ. 多少 hỏi số lượng lớn hơn 10 hoặc không rõ khoảng số, có thể bỏ lượng từ.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "tu-vung-luong-tu",
+      "level": "apply",
+      "hint": "Trẻ con dưới 10 tuổi dùng 几; số học sinh cả trường dùng từ hỏi số lượng lớn.",
+      "analogy": "几 đếm trên đầu ngón tay; 多少 dành cho cả đám đông.",
+      "optionExplanations": {
+        "1": "Đảo ngược: 多少岁 thường hỏi tuổi người lớn/không rõ; 几个 chỉ hợp nhóm nhỏ.",
+        "2": "Không hỏi số học sinh toàn trường bằng 几个.",
+        "3": "Với trẻ nhỏ 5 tuổi tự nhiên nhất là 你几岁了？"
+      }
+    },
+    {
+      "question": "Điền đúng 有点儿 / 一点儿: “今天 ___ 冷，请你把空调关小 ___ 。”",
+      "questionType": "single",
+      "options": [
+        "有点儿 / 一点儿",
+        "一点儿 / 有点儿",
+        "Cả hai đều dùng 有点儿",
+        "Cả hai đều dùng 一点儿"
+      ],
+      "correctIndices": [0],
+      "explanation": "有点儿 đứng TRƯỚC tính từ (有点儿冷 = hơi lạnh, mang ý hơi phàn nàn). 一点儿 đứng SAU tính từ (关小一点儿 = vặn nhỏ đi một chút).",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "tu-vung-luong-tu",
+      "level": "apply",
+      "hint": "Nhìn vị trí: trước tính từ vs sau tính từ.",
+      "analogy": "有点儿 đi trước lời than; 一点儿 đi sau lời yêu cầu.",
+      "optionExplanations": {
+        "1": "Đảo ngược vị trí: không nói 一点儿冷 hay 关小有点儿.",
+        "2": "Không đặt 有点儿 sau tính từ 小.",
+        "3": "Không đặt 一点儿 trước tính từ 冷."
+      }
+    },
+    {
+      "question": "Điền đúng 认识 / 知道: “我 ___ 那个男生，但是不 ___ 他今天为什么没来。”",
+      "questionType": "single",
+      "options": [
+        "认识 / 知道",
+        "知道 / 认识",
+        "Cả hai đều là 认识",
+        "Cả hai đều là 知道"
+      ],
+      "correctIndices": [0],
+      "explanation": "认识 (rènshi) dùng cho quen biết NGƯỜI, địa điểm hoặc nhận mặt chữ Hán. 知道 (zhīdao) dùng cho biết một THÔNG TIN, sự việc hay lý do.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "tu-vung-luong-tu",
+      "level": "apply",
+      "hint": "Vế 1 là quen một người, vế 2 là biết một lý do/thông tin.",
+      "analogy": "Biết mặt/tên người dùng 认识; nắm thông tin vụ việc dùng 知道.",
+      "optionExplanations": {
+        "1": "Sai: không nói 我知道那个男生 khi mang nghĩa quen biết cá nhân, cũng không nói 不认识他为什么.",
+        "2": "认识 không dùng cho cả mệnh đề lý do.",
+        "3": "知道 không diễn tả quan hệ quen biết một người."
+      }
+    },
+    {
+      "question": "Phân biệt chuẩn 会 / 能 / 可以 trong câu: “我 ___ 开车，但今天喝酒了，不 ___ 开车。”",
+      "questionType": "single",
+      "options": ["会 / 能", "可以 / 会", "能 / 会", "会 / 不会"],
+      "correctIndices": [0],
+      "explanation": "会 chỉ KỸ NĂNG đã qua học tập (tôi biết lái xe). 能 chỉ điều kiện thực tế/quy định cho phép hay không (hôm nay uống rượu nên không thể lái).",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "tu-vung-luong-tu",
+      "level": "apply",
+      "hint": "Vế 1 nói tay nghề học được; vế 2 nói điều kiện an toàn hiện tại.",
+      "analogy": "Có bằng lái là 会; còn tỉnh táo mới 能 cầm vô lăng.",
+      "optionExplanations": {
+        "1": "可以 thiên về sự cho phép, không chỉ kỹ năng đã học ở vế 1.",
+        "2": "Đảo ngược: uống rượu không làm người ta quên mất kỹ năng lái (不会).",
+        "3": "Lặp 会 không đúng (uống rượu không có nghĩa là không biết lái xe)."
+      }
+    },
+    {
+      "question": "Chọn cặp từ/câu ĐÚNG diễn tả: “Mọi khi 8 giờ họp; Tiểu Lý 7:30 đã tới, còn Tiểu Vương tận 8:40 mới tới.”",
+      "questionType": "single",
+      "options": [
+        "小李七点半就到了，小王八点四十才到。",
+        "小李七点半才到，小王八点四十就到了。",
+        "小李七点半就到了，小王八点四十才到了。",
+        "小李七点半才到了，小王八点四十就到。"
+      ],
+      "correctIndices": [0],
+      "explanation": "就 báo đến SỚM hơn dự kiến (được kèm 了). 才 báo đến MUỘN hơn dự kiến và KHÔNG kèm 了 cuối câu (八点四十才到).",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "tu-vung-luong-tu",
+      "level": "apply",
+      "hint": "Chú ý hai chốt: ai sớm dùng 就, ai muộn dùng 才; và 才 tuyệt đối không gắn 了 cuối câu!",
+      "analogy": "就 vui vẻ báo đã tới rồi; 才 thở dài báo mới ló mặt — không cần đóng dấu 了.",
+      "optionExplanations": {
+        "1": "Đảo ngược ý sớm và muộn.",
+        "2": "Bẫy kinh điển HSK 3: câu dùng 才 báo muộn KHÔNG được thêm 了 cuối câu.",
+        "3": "Vừa đảo ngược nghĩa vừa gắn sai 了 sau 才."
+      }
+    },
+    {
+      "question": "Điền đúng 又 / 再: “昨天刚下过雨，今天 ___ 下了，希望明天别 ___ 下了。”",
+      "questionType": "single",
+      "options": ["又 / 再", "再 / 又", "Cả hai đều là 又", "Cả hai đều là 再"],
+      "correctIndices": [0],
+      "explanation": "Hôm nay đã mưa rồi (sự lặp ĐÃ xảy ra) -> dùng 又. Hy vọng ngày mai đừng mưa nữa (sự lặp CHƯA xảy ra, tương lai) -> dùng 再.",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "tu-vung-luong-tu",
+      "level": "apply",
+      "hint": "Đã xảy ra rồi dùng 又; chuyện ngày mai dùng 再.",
+      "analogy": "又 chốt sổ quá khứ/hiện tại; 再 hẹn/cấm ở tương lai.",
+      "optionExplanations": {
+        "1": "Đảo ngược thì thời gian.",
+        "2": "Không dùng 又 cho ước muốn tương lai 明天别.",
+        "3": "Không dùng 再 cho hành động hôm nay đã hoàn thành 下了."
+      }
+    },
+    {
+      "question": "Điền đúng 还是 / 或者 trong hai câu: (1) “周末你想去爬山 ___ 看电影？” (2) “爬山 ___ 看电影都可以。”",
+      "questionType": "single",
+      "options": [
+        "(1) 还是 — (2) 或者",
+        "(1) 或者 — (2) 还是",
+        "Cả hai đều dùng 还是",
+        "Cả hai đều dùng 或者"
+      ],
+      "correctIndices": [0],
+      "explanation": "还是 dùng trong CÂU HỎI lựa chọn (1); 或者 dùng trong CÂU TRẦN THUẬT nêu các khả năng lựa chọn (2).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "tu-vung-luong-tu",
+      "level": "apply",
+      "hint": "Nhìn dấu câu: câu có dấu chấm hỏi dùng từ nào?",
+      "analogy": "还是 luôn mở mắt hỏi lại; 或者 gật đầu cho bạn tùy chọn.",
+      "optionExplanations": {
+        "1": "Đảo ngược câu hỏi và câu trần thuật.",
+        "2": "Câu (2) là câu kể không hỏi nên dùng 或者.",
+        "3": "Câu (1) là câu hỏi lựa chọn bắt buộc dùng 还是."
+      }
+    },
+    {
+      "question": "Chọn bộ lượng từ ĐÚNG lần lượt cho: “1 chiếc áo sơ mi, 1 chiếc quần dài, 1 đôi giày, 1 tấm ảnh”.",
+      "questionType": "single",
+      "options": [
+        "件 / 条 / 双 / 张",
+        "条 / 件 / 张 / 双",
+        "件 / 张 / 双 / 条",
+        "双 / 条 / 件 / 张"
+      ],
+      "correctIndices": [0],
+      "explanation": "一件衬衫 (áo: 件), 一条裤子 (vật dài mềm như quần/cá/đường: 条), 一双鞋 (đôi: 双), 一张照片 (vật phẳng mỏng như ảnh/giấy/bàn: 张).",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "tu-vung-luong-tu",
+      "level": "apply",
+      "hint": "Áo là 件, vật dài là 条, đi theo cặp là 双, mặt phẳng là 张.",
+      "analogy": "Gắn lượng từ theo hình dáng: phẳng -> 张, thuôn dài -> 条, theo đôi -> 双.",
+      "optionExplanations": {
+        "1": "Nhầm quần là 件, áo là 条 và giày là 张.",
+        "2": "Nhầm quần là 张 và ảnh là 条.",
+        "3": "Đảo nhầm áo và giày."
+      }
+    },
+    {
+      "question": "Chọn bộ lượng từ ĐÚNG cho: “1 chiếc xe đạp, 1 con mèo nhỏ, 1 gia đình có 4 người, 1 vị giáo sư”.",
+      "questionType": "single",
+      "options": [
+        "辆 / 只 / 口 / 位",
+        "只 / 辆 / 位 / 口",
+        "辆 / 口 / 只 / 位",
+        "个 / 条 / 口 / 辆"
+      ],
+      "correctIndices": [0],
+      "explanation": "一辆自行车 (xe có bánh: 辆), 一只小猫 (động vật nhỏ: 只), 四口人 (thành viên gia đình: 口), 一位教授 (người tôn kính/lịch sự: 位).",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "tu-vung-luong-tu",
+      "level": "apply",
+      "hint": "Nhớ nhanh: xe -> 辆, mèo -> 只, nhân khẩu -> 口, tôn kính -> 位.",
+      "analogy": "Đếm người trong nhà dùng số 'miệng ăn' (口); đón khách quý/giáo sư dùng 位.",
+      "optionExplanations": {
+        "1": "Đảo ngược gần hết các lượng từ.",
+        "2": "Nhầm mèo với 口 và người trong nhà với 只.",
+        "3": "Dùng sai hoàn toàn (个 cho xe, 条 cho mèo, 辆 cho giáo sư)."
+      }
+    },
+    {
+      "question": "Hoàn thành cụm lượng từ HSK 3: “一 ___ 房子 (1 căn hộ), 一 ___ 信 (1 bức thư), 一 ___ 雨伞 (1 chiếc ô), 一 ___ 钢笔 (1 cây bút máy)”.",
+      "questionType": "single",
+      "options": [
+        "套 / 封 / 把 / 支",
+        "封 / 套 / 支 / 把",
+        "把 / 支 / 套 / 封",
+        "套 / 把 / 封 / 支"
+      ],
+      "correctIndices": [0],
+      "explanation": "一套房子 (căn nhà/bộ đồ: 套), 一封信 (thư: 封), 一把雨伞 (vật có tay cầm: 把), 一支钢笔 (bút dạng thanh dài: 支).",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "tu-vung-luong-tu",
+      "level": "apply",
+      "hint": "Nhà theo bộ (套), thư dán phong bì (封), ô có tay cầm (把), bút thon dài (支).",
+      "analogy": "Nhìn cách cầm: ô cầm nắm -> 把, thư niêm phong -> 封, căn hộ trọn bộ -> 套.",
+      "optionExplanations": {
+        "1": "Đảo cặp 套/封 và 把/支.",
+        "2": "Sai cả 4 vị trí.",
+        "3": "Đảo giữa thư (封) và ô (把)."
+      }
+    },
+    {
+      "question": "Tại quán cà phê, câu nói nào thể hiện trực tiếp hành động GỌI MÓN dứt khoát hơn là chỉ nói mong muốn nhẹ?",
+      "questionType": "single",
+      "options": [
+        "我要一杯冰美式。",
+        "我想一杯冰美式。",
+        "我喜欢喝咖啡。",
+        "我认识这个咖啡馆。"
+      ],
+      "correctIndices": [0],
+      "explanation": "要 + danh từ dùng trực tiếp khi gọi món/mua đồ (tôi lấy một ly...). 想 là động từ năng nguyện chỉ dự định/mong muốn và KHÔNG trực tiếp cộng danh từ đồ uống kiểu 我想一杯... (phải nói 我想喝一杯...).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "tu-vung-luong-tu",
+      "level": "apply",
+      "hint": "Chữ nào có thể đứng thẳng trước 一杯 cà phê mà không cần thêm chữ 喝?",
+      "analogy": "要 đặt đơn thẳng tay; 想 phải dắt thêm động từ (想喝, 想买).",
+      "optionExplanations": {
+        "1": "Sai ngữ pháp: 想 không đứng thẳng trước số lượng + món đồ uống (thiếu 喝).",
+        "2": "Chỉ nói sở thích chung, không phải gọi món.",
+        "3": "Chỉ nói quen biết quán."
+      }
+    },
+    {
+      "question": "Điền đúng lần lượt (1), (2), (3) bằng bộ ba 的 / 地 / 得:",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "认真 (1) 同学总能冷静 (2) 答题，\n最后考 (3) 非常好。",
+      "options": [
+        "(1) 的 — (2) 地 — (3) 得",
+        "(1) 地 — (2) 的 — (3) 得",
+        "(1) 的 — (2) 得 — (3) 地",
+        "(1) 得 — (2) 地 — (3) 的"
+      ],
+      "correctIndices": [0],
+      "explanation": "(1) 认真的同学 (trước danh từ 同学 -> 的). (2) 冷静地答题 (trước động từ 答题 -> 地). (3) 考得非常好 (sau động từ 考, dẫn bổ ngữ mức độ -> 得).",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "ngu-phap-xep-cau",
+      "level": "apply",
+      "hint": "Soi từ đi ngay sau: 同学 (danh từ), 答题 (động từ), 非常好 (mức độ).",
+      "analogy": "Cứ bám quy tắc: 的 trước danh từ, 地 trước động từ, 得 trước lời đánh giá.",
+      "optionExplanations": {
+        "1": "Đảo ngược 的 và 地.",
+        "2": "Đảo ngược 地 và 得.",
+        "3": "Sai cả 3 vị trí."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "(1) trước danh từ 同学 -> 的; (2) trước động từ 答题 -> 地."
+        },
+        { "line": 2, "note": "(3) sau động từ 考 dẫn mức độ -> 得." }
+      ]
+    },
+    {
+      "question": "Sắp xếp thành câu chữ 把 đúng ngữ pháp:",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "Mảnh từ: 别 / 把 / 护照 / 忘了 / 你的 / 放好",
+      "options": [
+        "别忘了把你的护照放好。",
+        "把你的护照别忘了放好。",
+        "别把你的护照忘了放好。",
+        "忘了别把你的护照放好。"
+      ],
+      "correctIndices": [0],
+      "explanation": "Động từ nhắc nhở phủ định 别忘了 (đừng quên) đứng đầu, theo sau là cụm xử trí hoàn chỉnh 把你的护照放好 (cất hộ chiếu cho cẩn thận).",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "ngu-phap-xep-cau",
+      "level": "apply",
+      "hint": "Cụm 别忘了 là động từ chính mở đầu lời nhắc, còn 把...放好 là việc cần nhớ làm.",
+      "analogy": "Mở lời nhắc nhở (别忘了) rồi mới giao nhiệm vụ xử trí món đồ (把你的护照放好).",
+      "optionExplanations": {
+        "1": "Không đặt cụm 把... trước 别忘了 trong cấu trúc nhắc nhở này.",
+        "2": "Từ 忘了 bị chen sai vào giữa tân ngữ và động từ 放好.",
+        "3": "Đảo sai 别 và 忘了."
+      },
+      "trace": [
+        { "line": 1, "note": "Khung: 别忘了 + [把 + 你的护照 + 放好]。" }
+      ]
+    },
+    {
+      "question": "Chọn câu bị động 被 ĐÚNG ngữ pháp khi thêm phó từ phủ định 没:",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "Câu gốc khẳng định: 我的电脑被弟弟弄坏了。\n(Máy tính của tôi bị em trai làm hỏng rồi.)",
+      "options": [
+        "我的电脑没被弟弟弄坏。",
+        "我的电脑被弟弟没弄坏。",
+        "我的电脑被没弟弟弄坏。",
+        "我的电脑没被弟弟弄坏了。"
+      ],
+      "correctIndices": [0],
+      "explanation": "Phó từ phủ định 没 bắt buộc đặt TRƯỚC 被 và đồng thời BỎ chữ 了 hoàn thành cuối câu -> 我的电脑没被弟弟弄坏。",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "ngu-phap-xep-cau",
+      "level": "apply",
+      "hint": "Kiểm tra hai quy tắc: 没 đứng trước 被 và không đi chung với 了 hoàn thành.",
+      "analogy": "没 là cái khiên chắn ngay trước chữ 被, và đã phủ định thì không đóng dấu 了 nữa.",
+      "optionExplanations": {
+        "1": "没 bị chen sai vào sau cụm 被弟弟.",
+        "2": "没 bị chen sai giữa 被 và tác nhân 弟弟.",
+        "3": "Bẫy cuối câu: còn thừa chữ 了 hoàn thành đi chung với 没."
+      },
+      "trace": [
+        { "line": 1, "note": "Khẳng định: 被 + 弟弟 + 弄坏了." },
+        { "line": 2, "note": "Phủ định: 没 + 被 + 弟弟 + 弄坏 (bỏ 了)." }
+      ]
+    },
+    {
+      "question": "Hoàn thành câu bằng bổ ngữ phù hợp: “字太小了，我戴着眼镜也 ___ 。”",
+      "questionType": "single",
+      "options": ["看不清楚", "没看清楚", "看清楚了", "看不起"],
+      "correctIndices": [0],
+      "explanation": "Cụm 戴着眼镜也... (đeo kính rồi mà vẫn...) nhấn mạnh không có khả năng/điều kiện nhìn rõ được chữ -> dùng bổ ngữ khả năng 看不清楚.",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "ngu-phap-xep-cau",
+      "level": "apply",
+      "hint": "Ngữ cảnh chữ quá nhỏ, đeo kính vẫn không nổi -> bổ ngữ khả năng.",
+      "analogy": "Không phải mới lỡ không thấy 1 lần, mà là mắt bất lực với cỡ chữ đó -> 看不清楚.",
+      "optionExplanations": {
+        "1": "没看清楚 hợp kể lại 1 lần cụ thể đã qua, kém tự nhiên hơn 看不清楚 sau 戴着眼镜也.",
+        "2": "Ngược hẳn ý (chữ quá nhỏ thì không thể nhìn rõ).",
+        "3": "看不起 nghĩa là coi thường ai đó (nghĩa bóng) hoặc không đủ tiền mua vé xem."
+      }
+    },
+    {
+      "question": "Chọn câu có vị trí tân ngữ CHỈ NƠI CHỐN ĐÚNG với bổ ngữ xu hướng kép:",
+      "questionType": "single",
+      "options": [
+        "下课后，我们走回宿舍去了。",
+        "下课后，我们走回去宿舍了。",
+        "下课后，我们走去回宿舍了。",
+        "下课后，我们回宿舍走去了。"
+      ],
+      "correctIndices": [0],
+      "explanation": "Khi tân ngữ là danh từ chỉ nơi chốn (宿舍), bắt buộc đặt vào GIỮA 回 và 去: 走 + 回 + 宿舍 + 去.",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "ngu-phap-xep-cau",
+      "level": "apply",
+      "hint": "Kẹp 宿舍 ở giữa động từ xu hướng 回 và 去.",
+      "analogy": "Bước quay về (回) ký túc xá (宿舍) xa khỏi lớp học (去).",
+      "optionExplanations": {
+        "1": "Sai: nơi chốn 宿舍 không được đứng sau 回去.",
+        "2": "Ngược trật tự xu hướng (không có 去回).",
+        "3": "Sai vị trí 走."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các câu dùng SAI động thái trợ từ 了 / 过 / 着.",
+      "questionType": "multi",
+      "mediaType": "code",
+      "mediaContent": "1. 他从来没去过北京。\n2. 我每天早上都喝了一杯咖啡。\n3. 教室里坐着二十个学生。\n4. 去年我去北京了两次。",
+      "options": [
+        "1. 他从来没去过北京。",
+        "2. 我每天早上都喝了一杯咖啡。",
+        "3. 教室里坐着二十个学生。",
+        "4. 去年我去北京了两次。"
+      ],
+      "correctIndices": [1, 3],
+      "explanation": "Câu 2 sai vì thói quen 每天 không dùng động thái 了 hoàn thành (bỏ 了). Câu 4 sai vì động từ 去 kèm thời lượng/số lần phải đặt 了 hoặc 过 NGAY SAU động từ và trước địa điểm/số lần (phải nói 我去年去了两次北京 / 我去年去过两次北京). Câu 1 và 3 đúng ngữ pháp.",
+      "points": 3,
+      "durationSeconds": 75,
+      "topic": "ngu-phap-xep-cau",
+      "level": "apply",
+      "hint": "Có 2 câu sai chữ 了: một câu vướng thói quen 每天, một câu đặt 了 sai vị trí trước 两次.",
+      "analogy": "Thói quen không đóng dấu 了; còn đi hai lần phải gắn 了/过 ngay sát động từ 去.",
+      "optionExplanations": {
+        "0": "ĐÚNG: 从来没...过 là mẫu phủ định chuẩn chỉ việc chưa từng có trải nghiệm đó.",
+        "2": "ĐÚNG: câu tồn hiện miêu tả 20 học sinh đang ngồi trong lớp dùng 坐着."
+      },
+      "trace": [
+        { "line": 1, "note": "ĐÚNG cấu trúc: 从来没 + V + 过 + O." },
+        {
+          "line": 2,
+          "note": "SAI: 每天 (thói quen) không dùng 了 hoàn thành."
+        },
+        { "line": 3, "note": "ĐÚNG: câu tồn hiện dùng 坐着." },
+        {
+          "line": 4,
+          "note": "SAI: trật tự đúng là 去了两次北京 hoặc 去过两次北京."
+        }
+      ]
+    },
+    {
+      "question": "Câu so sánh với chữ 比 nào ĐÚNG ngữ pháp tiếng Trung?",
+      "questionType": "single",
+      "options": [
+        "今天的天气比昨天冷得多。",
+        "今天的天气比昨天很冷。",
+        "今天的天气不比昨天冷一点儿。",
+        "今天的天气比昨天非常冷。"
+      ],
+      "correctIndices": [0],
+      "explanation": "Câu so sánh 比 KHÔNG được đi kèm phó từ mức độ tuyệt đối như 很, 非常. Muốn nhấn mạnh mức độ chênh lệch hãy đặt 一点儿, 得多, 多了 ở SAU tính từ (冷得多 = lạnh hơn nhiều).",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "ngu-phap-xep-cau",
+      "level": "apply",
+      "hint": "Loại bỏ mọi câu có 很 hay 非常 chen sau 比!",
+      "analogy": "Đã so sánh hơn kém bằng 比 thì không khen/chê bằng 很 hay 非常 — muốn đo độ chênh thì gắn 得多 ở cuối.",
+      "optionExplanations": {
+        "1": "Lỗi kinh điển: không dùng 很 trong câu 比.",
+        "2": "一点儿 chỉ dùng câu khẳng định (冷一点儿); phủ định không nói 不比...一点儿.",
+        "3": "Không dùng 非常 trong câu 比."
+      }
+    },
+    {
+      "question": "Chọn câu nối cặp liên từ ĐÚNG chuẩn ngữ pháp tiếng Trung:",
+      "questionType": "single",
+      "options": [
+        "虽然雨很大，但是他还是准时来了。",
+        "因为雨很大，但是他还是准时来了。",
+        "虽然雨很大，所以他没来。",
+        "虽然雨很大，但是所以他来了。"
+      ],
+      "correctIndices": [0],
+      "explanation": "Cặp chuyển ý cố định là 虽然...但是... (tuy nhiên/mặc dù... nhưng...). Không bao giờ trộn lẫn 因为 (bởi vì) với 但是 (nhưng) hay 虽然 với 所以 (cho nên).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "ngu-phap-xep-cau",
+      "level": "recognize",
+      "hint": "Kiểm tra cặp liên từ tương phản chuẩn đi với nhau.",
+      "analogy": "虽然 đi đôi với 但是; 因为 đi đôi với 所以 — không ghép chéo.",
+      "optionExplanations": {
+        "1": "Ghép sai nhân quả (因为) với tương phản (但是).",
+        "2": "Ghép sai tương phản (虽然) với kết quả (所以).",
+        "3": "Dùng thừa cả 但是 và 所以 cạnh nhau."
+      }
+    },
+    {
+      "question": "Phân biệt đúng cặp “一边...一边...” và “又...又...” trong câu:",
+      "questionType": "single",
+      "options": [
+        "他一边吃饭一边看手机；这家店的菜又便宜又好吃。",
+        "他又吃饭又看手机；这家店的菜一边便宜一边好吃。",
+        "Cả hai đều chỉ dùng 一边...一边...",
+        "Cả hai đều chỉ dùng 又...又..."
+      ],
+      "correctIndices": [0],
+      "explanation": "一边...一边... đi với hai ĐỘNG TỪ diễn ra đồng thời (vừa ăn vừa xem). 又...又... đi với hai TÍNH TỪ (hoặc trạng thái) cùng tồn tại trên một đối tượng (vừa rẻ vừa ngon).",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "ngu-phap-xep-cau",
+      "level": "apply",
+      "hint": "Hành động song song vs hai tính chất đi kèm của món ăn.",
+      "analogy": "一边 dành cho đôi tay/mắt làm hai việc cùng lúc; 又 cộng thêm hai điểm cộng (hoặc trừ) của một vật.",
+      "optionExplanations": {
+        "1": "Đảo ngược: không dùng 一边 với tính từ 便宜/好吃.",
+        "2": "Sai ở câu miêu tả tính chất món ăn.",
+        "3": "一边...一边... là cấu trúc chuẩn nhất cho hành động song song."
+      }
+    },
+    {
+      "question": "Dịch chuẩn nghĩa câu “除了汉语以外，他还会说日语和英语。”:",
+      "questionType": "single",
+      "options": [
+        "Ngoài tiếng Trung ra, anh ấy còn biết nói tiếng Nhật và tiếng Anh (biết cả 3 thứ tiếng)",
+        "Trừ tiếng Trung ra, anh ấy biết tiếng Nhật và tiếng Anh (không biết tiếng Trung)",
+        "Anh ấy chỉ biết nói tiếng Trung, không biết tiếng nào khác",
+        "Anh ấy thích tiếng Trung hơn tiếng Nhật và tiếng Anh"
+      ],
+      "correctIndices": [0],
+      "explanation": "Khi vế sau của 除了...以外 có phó từ 还 hoặc 也, nó mang nghĩa BAO GỒM (ngoài A ra còn B) — tức anh ấy biết CẢ tiếng Trung lẫn Nhật và Anh.",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "ngu-phap-xep-cau",
+      "level": "understand",
+      "hint": "Soi chữ 还 ở vế sau: đây là phép CỘNG thêm hay phép TRỪ ra?",
+      "analogy": "还 là dấu cộng (+): tiếng Trung + tiếng Nhật + tiếng Anh.",
+      "optionExplanations": {
+        "1": "Đó là khi vế sau dùng 都 (loại trừ), không phải 还.",
+        "2": "Ngược hoàn toàn nội dung câu.",
+        "3": "Câu không hề có so sánh hơn kém."
+      }
+    },
+    {
+      "question": "Chọn câu dùng cấu trúc 越...越... ĐÚNG ngữ pháp:",
+      "questionType": "single",
+      "options": [
+        "汉语越学越有意思。",
+        "汉语越学越很有意思。",
+        "汉语有意思越学越。",
+        "汉语学越有意思越。"
+      ],
+      "correctIndices": [0],
+      "explanation": "Cấu trúc tăng tiến: S + 越 + V/Adj 1 + 越 + Adj/V 2 (không được chèn 很 vào sau chữ 越 thứ hai). 汉语越学越有意思 = Tiếng Trung càng học càng thú vị.",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "ngu-phap-xep-cau",
+      "level": "apply",
+      "hint": "Nhớ trật tự 越 + yếu tố 1 + 越 + yếu tố 2 và loại bỏ 很!",
+      "analogy": "Chữ 越 đã tự đẩy cường độ tăng dần nên cấm chen thêm 很.",
+      "optionExplanations": {
+        "1": "Sai vì có chữ 很 chen sau 越.",
+        "2": "Sai vị trí của 有意思.",
+        "3": "Sai trật tự đặt 越 ở sau động từ/tính từ."
+      }
+    },
+    {
+      "question": "Sắp xếp các mảnh từ thành câu tiếng Trung chuẩn trật tự nhất:",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "1. 复习汉语\n2. 昨天\n3. 在图书馆\n4. 我\n5. 跟朋友\n6. 一起",
+      "options": [
+        "昨天我在图书馆跟朋友一起复习汉语。",
+        "我复习汉语跟朋友在图书馆昨天。",
+        "我在图书馆复习汉语跟朋友昨天。",
+        "昨天我复习汉语在图书馆跟朋友一起。"
+      ],
+      "correctIndices": [0],
+      "explanation": "Trật tự chuẩn HSK 2–3: Thời gian (昨天) + Chủ ngữ (我) + Địa điểm (在图书馆) + Đối tượng cùng làm (跟朋友) + Phó từ (一起) + Động từ + Tân ngữ (复习汉语).",
+      "points": 3,
+      "durationSeconds": 75,
+      "topic": "ngu-phap-xep-cau",
+      "level": "apply",
+      "hint": "Dựng bối cảnh xong (khi nào -> ở đâu -> với ai) rồi mới đặt động từ chính ở cuối!",
+      "analogy": "Khác tiếng Việt hay ném 'hôm qua' và 'ở thư viện' ra cuối câu, tiếng Trung luôn kéo hết chúng ra trước động từ.",
+      "optionExplanations": {
+        "1": "Dịch từng chữ từ tiếng Việt sang nên sai toàn bộ trật tự.",
+        "2": "Địa điểm và thời gian không được vứt ở phía sau tân ngữ.",
+        "3": "在图书馆 và 跟朋友 phải đứng TRƯỚC 复习汉语."
+      },
+      "trace": [
+        {
+          "line": 2,
+          "note": "昨天: thời gian đứng đầu câu (hoặc ngay sau 我)."
+        },
+        { "line": 4, "note": "我: chủ ngữ." },
+        { "line": 3, "note": "在图书馆: địa điểm trước động từ." },
+        { "line": 5, "note": "跟朋友: đối tượng cùng hành động." },
+        { "line": 6, "note": "一起: phó từ đứng sát trước động từ." },
+        { "line": 1, "note": "复习汉语: cụm V+O chốt cuối câu." }
+      ]
+    },
+    {
+      "question": "Tại nhà hàng, câu đáp của nhân viên mang nghĩa gì?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "A: 服务员，买单！这碗面请不要放辣。\nB: 好的，一共四十五元，微信还是支付宝？",
+      "options": [
+        "Vâng, tổng cộng 45 tệ, anh/chị thanh toán bằng WeChat Pay hay Alipay?",
+        "Vâng, còn 45 phút nữa mới có mì cay.",
+        "Xin lỗi, món mì này giá 450 tệ và chỉ nhận tiền mặt.",
+        "Món này được giảm 45% nếu trả bằng thẻ ngân hàng."
+      ],
+      "correctIndices": [0],
+      "explanation": "买单 là tính tiền. 一共四十五元 là tổng 45 tệ. 微信还是支付宝？ hỏi phương thức thanh toán WeChat Pay hay Alipay.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "hoi-thoai-doc-hieu",
+      "level": "understand",
+      "hint": "Chú ý ba từ khóa: 一共 (tổng), 四十五元 (45 tệ), 微信/支付宝 (hai ví điện tử).",
+      "analogy": "Đi ăn ở Trung Quốc hầu như câu chốt của thu ngân luôn là 微信还是支付宝？",
+      "optionExplanations": {
+        "1": "元 là đơn vị tiền (tệ), không phải phút (分钟).",
+        "2": "45 tệ chứ không phải 450 tệ, và không đòi tiền mặt.",
+        "3": "Không hề nhắc tới giảm giá hay thẻ ngân hàng."
+      },
+      "trace": [
+        { "line": 1, "note": "买单 (tính tiền) + 不要放辣 (đừng bỏ cay)." },
+        { "line": 2, "note": "一共45元 + hỏi chọn WeChat Pay hay Alipay." }
+      ]
+    },
+    {
+      "question": "Theo lời chỉ đường của B, A phải đi như thế nào để tới ga tàu điện?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "A: 请问，地铁站怎么走？\nB: 一直往前走，到十字路口往右拐就到了。",
+      "options": [
+        "Đi thẳng về phía trước, tới ngã tư thì rẽ phải là tới",
+        "Đi lùi lại phía sau, tới ngã ba thì rẽ trái",
+        "Qua đường rồi rẽ trái ở cổng bệnh viện",
+        "Phải bắt xe buýt số 2 đi thẳng thêm 3 bến"
+      ],
+      "correctIndices": [0],
+      "explanation": "一直往前走 = đi thẳng về phía trước; 十字路口 = ngã tư (chữ 十 giống dấu cộng bốn hướng); 往右拐 = rẽ phải (左 trái, 右 phải).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "hoi-thoai-doc-hieu",
+      "level": "understand",
+      "hint": "Nhìn chữ 十 (ngã tư) và 右 (phải — có 口 ở dưới).",
+      "analogy": "Chữ 右 có 口 dưới (tay phải cầm đũa đút vào miệng); chữ 左 có 工 dưới.",
+      "optionExplanations": {
+        "1": "Ngược hướng rẽ (左 mới là trái).",
+        "2": "Không hề nhắc tới bệnh viện.",
+        "3": "Không nhắc tới xe buýt."
+      },
+      "trace": [
+        { "line": 1, "note": "A hỏi đường tới ga tàu điện (地铁站)." },
+        {
+          "line": 2,
+          "note": "一直往前走 (đi thẳng) -> 十字路口 (ngã tư) -> 往右拐 (rẽ phải)."
+        }
+      ]
+    },
+    {
+      "question": "Đọc tin nhắn đổi lịch dưới đây, cuộc họp thực tế sẽ diễn ra vào lúc nào?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "A: 王经理明天出差，所以明天的会议改到下周二上午九点。\nB: 好的，我马上通知大家。",
+      "options": [
+        "9 giờ sáng thứ Ba tuần sau",
+        "9 giờ sáng ngày mai",
+        "9 giờ tối thứ Ba tuần này",
+        "Cuộc họp bị hủy vô thời hạn"
+      ],
+      "correctIndices": [0],
+      "explanation": "改到 = dời lịch sang; 下周二 = thứ Ba tuần sau; 上午九点 = 9 giờ sáng.",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "hoi-thoai-doc-hieu",
+      "level": "understand",
+      "hint": "Bám cụm từ khóa đứng ngay sau 改到 (dời sang).",
+      "analogy": "Trong câu thông báo lịch, giờ gốc (明天的) là mồi nhử; giờ đứng sau 改到 mới là lịch mới.",
+      "optionExplanations": {
+        "1": "Cuộc họp ngày mai đã bị dời đi vì giám đốc Vương đi công tác.",
+        "2": "下周二 là tuần sau, 上午 là sáng (không phải tối).",
+        "3": "Lịch được dời chứ không hủy."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Lý do: 出差 (công tác) -> 改到 下周二 上午九点."
+        },
+        { "line": 2, "note": "B xác nhận sẽ thông báo cho mọi người." }
+      ]
+    },
+    {
+      "question": "Đọc đoạn hội thoại mua sắm dưới đây, người mua thực tế phải trả BAO NHIÊU tiền cho chiếc áo?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "A: 这件外套原价 500 元，今天有活动吗？\nB: 今天打八折，很划算！",
+      "options": [
+        "400 tệ (trả 80% giá gốc, tức giảm 20%)",
+        "100 tệ (giảm 80% giá gốc)",
+        "420 tệ (giảm thẳng 80 tệ)",
+        "492 tệ (giảm 8 tệ)"
+      ],
+      "correctIndices": [0],
+      "explanation": "Cực dễ bẫy với người Việt! Trong tiếng Trung, 打八折 = trả 80% giá gốc (= GIẢM 20%). 500 × 0.8 = 400 tệ.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "hoi-thoai-doc-hieu",
+      "level": "apply",
+      "hint": "Đọc số sau 打 là phần tiền bạn PHẢI TRẢ (tính theo thang 10).",
+      "analogy": "打八折 = 8 phần 10 giá gốc; 打五折 mới là giảm một nửa (50%).",
+      "optionExplanations": {
+        "1": "Bẫy đọc ngược kiểu Việt: giảm 80% tiếng Trung phải là 打二折!",
+        "2": "打折 tính theo tỷ lệ phần trăm, không trừ thẳng 80 tệ.",
+        "3": "Không phải giảm 8 tệ."
+      },
+      "trace": [
+        { "line": 1, "note": "原价 500 元 (giá gốc 500 tệ)." },
+        { "line": 2, "note": "打八折 = 500 × 0.8 = 400 元." }
+      ]
+    },
+    {
+      "question": "Lời khuyên chính của bác sĩ trong đoạn hội thoại sau là gì?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "A: 医生，我有点儿发烧，嗓子也很疼。\nB: 你感冒了。记得按时吃药，这几天多喝热水，少吃辣的。",
+      "options": [
+        "Uống thuốc đúng giờ, uống nhiều nước nóng và bớt ăn đồ cay",
+        "Uống nhiều nước đá để hạ sốt nhanh",
+        "Không cần uống thuốc, chỉ cần chạy bộ mỗi ngày",
+        "Phải nhập viện ngay lập tức trong 5 ngày"
+      ],
+      "correctIndices": [0],
+      "explanation": "按时吃药 = uống thuốc đúng giờ; 多喝热水 = uống nhiều nước nóng; 少吃辣的 = ít ăn đồ cay.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "hoi-thoai-doc-hieu",
+      "level": "understand",
+      "hint": "Nhìn 3 động từ hướng dẫn ở câu B: 按时吃药, 多喝..., 少吃....",
+      "analogy": "Câu cửa miệng chăm sóc sức khỏe kinh điển ở Trung Quốc luôn là 多喝热水.",
+      "optionExplanations": {
+        "1": "Ngược lại: bác sĩ dặn 多喝热水 (nước nóng), không phải nước đá.",
+        "2": "Bác sĩ bảo 按时吃药 (uống thuốc đúng giờ).",
+        "3": "Không hề yêu cầu nhập viện."
+      },
+      "trace": [
+        { "line": 1, "note": "Triệu chứng: 发烧 (sốt), 嗓子疼 (đau họng)." },
+        {
+          "line": 2,
+          "note": "Chẩn đoán: 感冒 (cảm); lời dặn: 吃药, 喝热水, 少吃辣."
+        }
+      ]
+    },
+    {
+      "question": "Trong tin nhắn công sở sau, nhân viên đang muốn làm gì?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "A: 张老师，我明天上午有点儿私事，想请半天假。\nB: 没问题，你把作业通过邮件发给我就行。",
+      "options": [
+        "Xin nghỉ phép nửa ngày sáng mai (nhưng vẫn gửi bài qua email)",
+        "Xin nghỉ học hẳn một tuần để đi du lịch",
+        "Mời cô Trương đi ăn sáng vào ngày mai",
+        "Hỏi xin đổi sang lớp buổi tối"
+      ],
+      "correctIndices": [0],
+      "explanation": "请假 là xin nghỉ phép (请半天假 = xin nghỉ nửa ngày). 通过邮件发给我 = gửi cho cô qua email.",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "hoi-thoai-doc-hieu",
+      "level": "understand",
+      "hint": "Chú ý cụm 请假 -> 请半天假 và từ 邮件 (email).",
+      "analogy": "请假 có chữ 假 (kỳ nghỉ) đi sau nên không phải 'giả vờ'.",
+      "optionExplanations": {
+        "1": "Chỉ xin nửa buổi sáng (明天上午 / 半天), không phải một tuần.",
+        "2": "Không phải lời mời ăn uống.",
+        "3": "Không đề cập việc chuyển lớp."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "明天上午 + 私事 (việc riêng) + 请半天假 (nghỉ nửa ngày)."
+        },
+        { "line": 2, "note": "Đồng ý và nhắc gửi bài qua email (邮件)." }
+      ]
+    },
+    {
+      "question": "Đọc đoạn văn 1 về kế hoạch cuối tuần của Tiểu Lý: Tiểu Lý và bạn sẽ gặp nhau ở đâu lúc 9 giờ sáng thứ Bảy?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "这个周末小李打算去杭州旅游。他已经买好了周六早上八点的高铁票，九点到杭州东站，朋友小王在出站口等他。不过天气预报说周六下午可能会下雨，所以他们决定上午先去西湖拍照，下午如果下雨就在咖啡馆聊天。",
+      "options": [
+        "Cổng ra ga tàu cao tốc Hàng Châu Đông (杭州东站出站口)",
+        "Tại quán cà phê gần Tây Hồ",
+        "Trước cổng nhà của Tiểu Lý",
+        "Tại sân bay quốc tế Hàng Châu"
+      ],
+      "correctIndices": [0],
+      "explanation": "Đoạn văn nêu rõ: 八点的高铁票，九点到杭州东站，朋友小王在出站口等他 -> hai người gặp nhau lúc 9 giờ tại cổng ra ga Hàng Châu Đông.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "hoi-thoai-doc-hieu",
+      "level": "understand",
+      "hint": "Khoanh đúng mốc 九点到... và nơi 小王在...等他.",
+      "analogy": "Coi 高铁站 là ga tàu cao tốc, đừng nhầm với 机场 (sân bay).",
+      "optionExplanations": {
+        "1": "Quán cà phê là phương án chiều nếu trời mưa.",
+        "2": "Không nhắc tới nhà Tiểu Lý.",
+        "3": "Tiểu Lý đi 高铁 (tàu cao tốc), không đi máy bay."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "8h đi 高铁 -> 9h tới 杭州东站, 小王 đợi ở 出站口; chiều mưa thì ngồi 咖啡馆."
+        }
+      ]
+    },
+    {
+      "question": "Dựa vào đoạn văn 1, nếu chiều thứ Bảy trời mưa, hai bạn dự định làm gì?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "这个周末小李打算去杭州旅游。他已经买好了周六早上八点的高铁票，九点到杭州东站，朋友小王在出站口等他。不过天气预报说周六下午可能会下雨，所以他们决定上午先去西湖拍照，下午如果下雨就在咖啡馆聊天。",
+      "options": [
+        "Ngồi trò chuyện trong quán cà phê",
+        "Đổi vé tàu về ngay trong buổi trưa",
+        "Vẫn tiếp tục ra Tây Hồ chụp ảnh dưới mưa",
+        "Hủy hẳn chuyến đi vì thời tiết xấu"
+      ],
+      "correctIndices": [0],
+      "explanation": "Câu cuối ghi rõ: 上午先去西湖拍照，下午如果下雨就在咖啡馆聊天 (sáng chụp ảnh Tây Hồ, chiều nếu mưa thì vào quán cà phê trò chuyện).",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "hoi-thoai-doc-hieu",
+      "level": "understand",
+      "hint": "Đọc ngay vế sau chữ 如果下雨就... (nếu mưa thì...).",
+      "analogy": "Từ nối 如果...就... luôn cho biết phương án dự phòng chính xác.",
+      "optionExplanations": {
+        "1": "Đoạn văn không nhắc đổi vé về sớm.",
+        "2": "Chụp ảnh ở Tây Hồ là lịch buổi SÁNG (上午), không phải chiều dưới mưa.",
+        "3": "Chuyến đi vẫn diễn ra vì đã mua vé."
+      },
+      "trace": [
+        { "line": 1, "note": "Chốt câu cuối: 下午如果下雨就在咖啡馆聊天." }
+      ]
+    },
+    {
+      "question": "Đọc đoạn văn 2 về căn hộ mới: Lý do chính khiến tác giả vẫn rất thích căn hộ dù nó hơi nhỏ và tầng hơi cao là gì?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "我上个月刚搬到新家。这套房子虽然面积有点儿小，而且没有电梯，每天爬五楼有点儿累，但是离地铁站走路只要五分钟，楼下还有超市和水果店，生活特别方便。房租也比以前便宜了三百块。",
+      "options": [
+        "Gần ga tàu điện, dưới nhà có siêu thị/tiệm trái cây và tiền thuê rẻ hơn trước 300 tệ",
+        "Nhà cực rộng rãi và có thang máy hiện đại",
+        "Được miễn phí hoàn toàn tiền thuê trong 6 tháng đầu",
+        "Nhà nằm ngay cạnh công viên yên tĩnh trên tầng 1"
+      ],
+      "correctIndices": [0],
+      "explanation": "Sau chữ chuyển ý 但是, tác giả liệt kê 3 ưu điểm vượt trội: cách tàu điện 5 phút đi bộ, dưới lầu có siêu thị và cửa hàng trái cây (rất tiện), và tiền thuê rẻ hơn trước 300 tệ.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "hoi-thoai-doc-hieu",
+      "level": "understand",
+      "hint": "Đọc kỹ các ý xuất hiện ngay sau từ nối 但是.",
+      "analogy": "Cặp 虽然...但是... luôn đặt nhược điểm phía trước và lý do thật sự phía sau.",
+      "optionExplanations": {
+        "1": "Ngược hẳn bài: diện tích nhỏ và KHÔNG có thang máy (没有电梯).",
+        "2": "Chỉ rẻ hơn trước 300 tệ (便宜了三百块), không miễn phí.",
+        "3": "Tác giả ở tầng 5 (五楼), không phải tầng 1."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Nhược điểm: nhỏ, không thang máy (tầng 5). Ưu điểm sau 但是: gần地铁, có超市, rẻ hơn 300 tệ."
+        }
+      ]
+    },
+    {
+      "question": "Dựa vào đoạn văn 2, phát biểu nào sau đây ĐÚNG?",
+      "questionType": "multi",
+      "mediaType": "code",
+      "mediaContent": "我上个月刚搬到新家。这套房子虽然面积有点儿小，而且没有电梯，每天爬五楼有点儿累，但是离地铁站走路只要五分钟，楼下还有超市和水果店，生活特别方便。房租也比以前便宜了三百块。",
+      "options": [
+        "Tác giả mới chuyển nhà vào tháng trước",
+        "Từ nhà đi bộ ra ga tàu điện mất khoảng 5 phút",
+        "Mỗi ngày tác giả đi thang máy lên tầng 5",
+        "Tiền thuê nhà mới thấp hơn nhà cũ 300 tệ"
+      ],
+      "correctIndices": [0, 1, 3],
+      "explanation": "Tháng trước chuyển nhà (上个月刚搬), cách tàu điện 5 phút (走路只要五分钟), rẻ hơn 300 tệ (便宜了三百块) đều đúng. Riêng ý đi thang máy sai vì bài ghi rõ 没有电梯 (không có thang máy), ngày nào cũng leo bộ tầng 5.",
+      "points": 3,
+      "durationSeconds": 75,
+      "topic": "hoi-thoai-doc-hieu",
+      "level": "understand",
+      "hint": "Tìm đúng 1 chi tiết bị bóp méo về chữ 没有电梯.",
+      "analogy": "Lọc từng mệnh đề so với bản gốc — mất chữ 没有 là đổi trắng thành đen ngay.",
+      "optionExplanations": {
+        "2": "SAI: bài viết nêu rõ 没有电梯，每天爬五楼 (không có thang máy, mỗi ngày leo bộ 5 tầng)."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Xác nhận: 上个月刚搬 (Đ), 走路五分钟 (Đ), 没有电梯 (S với thang máy), 便宜三百块 (Đ)."
+        }
+      ]
+    },
+    {
+      "question": "Đọc đoạn văn 3 về bà ngoại học thanh toán di động: Thái độ của bà đối với việc trả tiền bằng điện thoại thay đổi như thế nào?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "以前奶奶买菜总是用现金，她觉得用手机付钱太麻烦，也担心不安全。上个月我耐心地教她用了几次，现在她觉得手机支付真方便，出门再也不用带钱包了。不过我还是提醒她，不要随便把密码告诉陌生人。",
+      "options": [
+        "Từ thấy phiền phức, lo không an toàn chuyển sang thấy rất tiện lợi",
+        "Từ thích dùng điện thoại quay lại chỉ thích dùng tiền mặt",
+        "Ban đầu thấy rất dễ nhưng giờ sợ nên không dám dùng nữa",
+        "Không có bất kỳ thay đổi nào, vẫn luôn mang theo ví tiền dày"
+      ],
+      "correctIndices": [0],
+      "explanation": "以前 (trước kia): thấy phiền (太麻烦) và lo không an toàn (担心不安全). 现在 (hiện tại): thấy rất tiện (真方便), ra ngoài không cần mang ví nữa.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "hoi-thoai-doc-hieu",
+      "level": "understand",
+      "hint": "Đối chiếu cặp mốc thời gian 以前... và 现在....",
+      "analogy": "Đọc hai cực 以前 -> 现在 là thấy ngay đường cong chuyển đổi thái độ của nhân vật.",
+      "optionExplanations": {
+        "1": "Ngược chiều thời gian.",
+        "2": "Ngược hoàn toàn nội dung đoạn văn.",
+        "3": "Bài ghi rõ 出门再也不用带钱包了 (không cần mang ví nữa)."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "以前: 现金, 麻烦, 不安全 -> 现在: 手机支付真方便, 不用带钱包."
+        }
+      ]
+    },
+    {
+      "question": "Dựa vào câu cuối của đoạn văn 3, tác giả nhắc bà lưu ý điều gì về bảo mật?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "以前奶奶买菜总是用现金，她觉得用手机付钱太麻烦，也担心不安全。上个月我耐心地教她用了几次，现在她觉得手机支付真方便，出门再也不用带钱包了。不过我还是提醒她，不要随便把密码告诉陌生人。",
+      "options": [
+        "Không được tùy tiện nói mật khẩu cho người lạ",
+        "Mỗi lần đi chợ chỉ được tiêu tối đa 50 tệ",
+        "Phải đổi điện thoại mới mỗi năm một lần",
+        "Chỉ thanh toán lúc trời sáng, cấm dùng buổi tối"
+      ],
+      "correctIndices": [0],
+      "explanation": "Câu cuối ghi: 不过我还是提醒她，不要随便把密码告诉陌生人 (nhưng tôi vẫn nhắc bà đừng tùy tiện nói mật khẩu — 密码 — cho người lạ — 陌生人).",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "hoi-thoai-doc-hieu",
+      "level": "understand",
+      "hint": "Bám hai từ khóa cuối bài: 密码 (mật khẩu) và 陌生人 (người lạ).",
+      "analogy": "Kết bài có cấu trúc câu chữ 把 (把密码告诉陌生人) dặn dò rất rõ ràng.",
+      "optionExplanations": {
+        "1": "Không hề nêu hạn mức chi tiêu.",
+        "2": "Không hề nhắc việc đổi điện thoại.",
+        "3": "Không đề cập thời điểm cấm thanh toán."
+      },
+      "trace": [
+        { "line": 1, "note": "不过提醒: 不要随便 + 把密码 + 告诉 + 陌生人。" }
+      ]
+    }
+  ]
+}

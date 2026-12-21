@@ -1,0 +1,987 @@
+{
+  "$schema": "./quiz-pack.schema.json",
+  "id": "tieng-trung-hsk2-tu-vung-ngu-phap-vi",
+  "slug": "tieng-trung-hsk2-tu-vung-ngu-phap-vi",
+  "title": "HSK 2: Từ vựng cốt lõi & Ngữ pháp dễ nhầm",
+  "description": "30 câu trắc nghiệm trung cấp về ngữ pháp và từ vựng cốt lõi HSK 2.0: 不 vs 没, 会 vs 能 vs 可以, 一点儿 vs 有点儿, 真 vs 很, 再 vs 又, câu so sánh 比 và cấu trúc 从…到…. Kèm 5 bài học, 24 thẻ thuật ngữ và 4 bảng so sánh.",
+  "category": "tieng-trung",
+  "difficulty": "medium",
+  "language": "zh-CN",
+  "published": true,
+  "tags": ["tieng-trung", "hsk-2", "ngu-phap"],
+  "logo": "/logos/chinese.svg",
+  "lessons": [
+    {
+      "id": "bai-1-phu-dinh-bu-mei",
+      "topic": "phu-dinh-bu-mei",
+      "title": "Phủ định 不 (bù) vs 没 (méi / 没有)",
+      "summary": "不 dùng phủ định thói quen, sở thích, ý muốn chủ quan (tôi không thích, tôi không đi), tính từ, hiện tại và tương lai. 没 (hoặc 没有) dùng phủ định việc ĐÃ XẢY RA trong quá khứ (\"đã không làm / chưa làm\") và luôn là phủ định duy nhất của động từ 有 (没有, không bao giờ nói 不有). Chú ý biến điệu: 不 trước thanh 4 đổi thành bú (不是 búshì, 不去 búqù).",
+      "analogy": "不 là \"không muốn / không có thói quen\" (ý chí); 没 là \"chưa từng xảy ra / không có trong tay\" (sự thật quá khứ).",
+      "code": "我不喝咖啡。(thói quen / không thích)\n我昨天没喝咖啡。(quá khứ: hôm qua chưa uống)\n我没有钱。(phủ định của 有)\n* Lưu ý: 没 + V KHÔNG đi kèm 了 (没去, không nói 没去了).",
+      "terms": ["不", "没", "没有"]
+    },
+    {
+      "id": "bai-2-dong-tu-nang-nguyen",
+      "topic": "dong-tu-nang-nguyen",
+      "title": "Động từ năng nguyện: 会 vs 能 vs 可以",
+      "summary": "Cả ba đều dịch là \"biết/có thể\" nhưng sắc thái khác nhau rõ rệt: 会 (huì) nhấn mạnh kỹ năng học được (biết bơi, biết nói tiếng Trung) hoặc khả năng sắp xảy ra (ngày mai sẽ mưa); 能 (néng) nhấn mạnh năng lực thể chất/điều kiện khách quan (không bị ốm, đủ sức/thời gian); 可以 (kěyǐ) nhấn mạnh sự cho phép theo quy định hoặc lịch sự xin phép (\"có được phép không?\").",
+      "analogy": "会 = đã học kỹ năng lái xe; 能 = có đủ sức khỏe/xăng để lái ngay lúc này; 可以 = có bằng lái và được phép chạy vào đường này.",
+      "code": "我会说汉语。(kỹ năng học được)\n明天会下雨。(dự đoán khả năng xảy ra)\n我感冒了，不能去。(điều kiện sức khỏe)\n这里可以拍照吗？(hỏi sự cho phép)",
+      "terms": ["会 (huì)", "能", "可以", "可能"]
+    },
+    {
+      "id": "bai-3-pho-tu-muc-do-lap",
+      "topic": "pho-tu-muc-do-lap",
+      "title": "Mức độ tinh tế: 一点儿 vs 有点儿, 真 vs 很",
+      "summary": "一点儿 (yìdiǎnr) đặt SAU tính từ/động từ để nêu số lượng ít hoặc khuyên/so sánh nhẹ (\"mua một chút\", \"rẻ hơn một chút\"). 有点儿 (yǒudiǎnr) đặt TRƯỚC tính từ (thường mang nghĩa phàn nàn, hơi khó chịu: hơi đắt, hơi lạnh). Với 真 (zhēn) vs 很 (hěn): 很 đứng làm từ nối trung tính trước tính từ (\"rất/khá\"), còn 真 mang giọng cảm thán (\"thật là...!\") và không dùng trong câu hỏi nghi vấn.",
+      "analogy": "有点儿 đi trước báo hiệu lời chê nhẹ (hơi mệt, hơi đắt); 一点儿 đi sau giúp dịu lời hoặc nhờ vả (ăn chút đi, rẻ hơn chút đi).",
+      "code": "这件衣服有点儿贵。(有点儿 + tính từ tiêu cực)\n请给我一点儿水。(động từ + 一点儿 + danh từ)\n今天真冷啊！(cảm thán: lạnh thật đấy!)\n今天很冷。(trần thuật khách quan)",
+      "terms": ["一点儿", "有点儿", "真", "很"]
+    },
+    {
+      "id": "bai-4-so-sanh-va-khoang",
+      "topic": "so-sanh-va-khoang",
+      "title": "Câu so sánh với 比 (bǐ) & khung 从…到…",
+      "summary": "Mẫu so sánh hơn: A + 比 + B + tính từ (ví dụ: 今天比昨天冷). Tuyệt đối KHÔNG đặt 很/非常 trước tính từ trong câu 比; muốn nói mức độ chênh lệch hãy đặt 一点儿/得多/số lượng SAU tính từ (比他高一点儿, 比我大两岁). Phủ định so sánh dùng 没有 (A 没有 B + tính từ). Cấu trúc 从…到… dùng chỉ phạm vi từ mốc bắt đầu đến mốc kết thúc cả về thời gian lẫn không gian.",
+      "analogy": "Dùng 比 như đặt hai món lên cân: đừng nhét thêm 很 vào giữa, mà hãy ghi độ chênh (2 tuổi, một chút) ở đuôi câu.",
+      "code": "哥哥比弟弟高。(không nói 比弟弟很高)\n今天比昨天热得多。(chênh lệch nhiều)\n今天没有昨天冷。(phủ định so sánh)\n从周一到周五 / 从北京到上海",
+      "terms": ["比", "没有 (so sánh)", "从…到…", "得多", "岁"]
+    },
+    {
+      "id": "bai-5-pho-tu-tai-hien-tu-vung",
+      "topic": "pho-tu-tai-hien-tu-vung",
+      "title": "Hành động lặp 再 vs 又 & phó từ thời gian HSK 2",
+      "summary": "再 (zài) diễn tả hành động lặp lại CHƯA xảy ra (tương lai, mệnh lệnh: \"mai lại đến nhé\"). 又 (yòu) diễn tả hành động lặp lại ĐÃ xảy ra trong quá khứ (\"hôm nay lại mưa nữa rồi\"). Ngoài ra, HSK 2 thường xuyên kiểm tra 已经 (đã), 正在 (đang), 还 (vẫn còn), 就 (sớm/nhanh hơn dự kiến) và 才 (muộn/mãi mới tới).",
+      "analogy": "再 hướng tới ngày mai (làm lại nhé!); 又 quay đầu nhìn sự việc đã lặp lại (lại nữa rồi!).",
+      "code": "明天再来吧。(chưa xảy ra → 再)\n昨天他来了，今天他又来了。(đã xảy ra → 又)\n已经…了 (đã) | 正在…呢 (đang)\n他七点就来了 (sớm) vs 他九点才来 (muộn)",
+      "terms": ["再", "又", "已经", "正在", "还 (hái)", "就", "才", "准备"]
+    }
+  ],
+  "terms": [
+    {
+      "term": "不 (bù)",
+      "definition": "Phó từ phủ định dùng cho thói quen, sở thích, ý chí, hiện tại, tương lai và tính từ.",
+      "analogy": "Cái lắc đầu từ chối chủ động (\"không làm đâu\").",
+      "confuseWith": "没 (méi) dùng cho quá khứ đã không xảy ra và phủ định 有.",
+      "example": "我不想去唱歌。\nWǒ bù xiǎng qù chànggē.\nTôi không muốn đi hát.",
+      "topic": "phu-dinh-bu-mei"
+    },
+    {
+      "term": "没 (méi)",
+      "definition": "Phó từ phủ định việc đã không/chưa xảy ra trong quá khứ; luôn đứng trước động từ trần (bỏ 了).",
+      "analogy": "Chưa từng được tích xanh trên lịch hôm qua.",
+      "confuseWith": "Không dùng 不 cho quá khứ đã xảy ra (không nói 昨天不去, phải nói 昨天没去).",
+      "example": "昨天我没看电视。\nZuótiān wǒ méi kàn diànshì.\nHôm qua tôi đã không xem tivi.",
+      "topic": "phu-dinh-bu-mei"
+    },
+    {
+      "term": "没有 (méiyǒu)",
+      "definition": "Phủ định duy nhất của 有 (không có), đồng thời có thể dùng thay 没 cho quá khứ và so sánh kém.",
+      "analogy": "Mở túi ra trống rỗng hoàn toàn.",
+      "confuseWith": "Tuyệt đối không bao giờ nói 不有.",
+      "example": "我今天没有时间。\nWǒ jīntiān méiyǒu shíjiān.\nHôm nay tôi không có thời gian.",
+      "topic": "phu-dinh-bu-mei"
+    },
+    {
+      "term": "会 (huì)",
+      "definition": "Biết (kỹ năng phải học tập mới làm được) hoặc \"sẽ\" (dự đoán tương lai).",
+      "analogy": "Chứng nhận kỹ năng hoặc dự báo thời tiết.",
+      "confuseWith": "能 (điều kiện thể chất/tình huống) và 可以 (được phép).",
+      "example": "我会游泳。\nWǒ huì yóuyǒng.\nTôi biết bơi.",
+      "topic": "dong-tu-nang-nguyen"
+    },
+    {
+      "term": "能 (néng)",
+      "definition": "Có thể (dựa vào sức khỏe, thời gian, điều kiện khách quan).",
+      "analogy": "Pin còn đầy và đường không tắc để thực hiện.",
+      "confuseWith": "Phủ định 不能 dùng nói không đủ điều kiện hoặc cấm đoán.",
+      "example": "我今天很忙，不能去。\nWǒ jīntiān hěn máng, bùnéng qù.\nHôm nay tôi bận lắm, không đi được.",
+      "topic": "dong-tu-nang-nguyen"
+    },
+    {
+      "term": "可以 (kěyǐ)",
+      "definition": "Có thể, được phép (xin phép, cho phép hoặc đề xuất giải pháp).",
+      "analogy": "Đèn xanh cho phép đi qua.",
+      "confuseWith": "Khi từ chối lịch sự người khác hỏi 可以吗？ người bản xứ hay dùng 不可以 hoặc 不能.",
+      "example": "我可以坐这儿吗？\nWǒ kěyǐ zuò zhèr ma?\nTôi có thể ngồi ở đây không?",
+      "topic": "dong-tu-nang-nguyen"
+    },
+    {
+      "term": "可能 (kěnéng)",
+      "definition": "Có lẽ, có khả năng (phỏng đoán khách quan 50–80%).",
+      "analogy": "Mây kéo tới rồi — đoán có khả năng mưa.",
+      "confuseWith": "Khác 能 (năng lực thực hiện); 可能 thường đứng trước cả chủ ngữ.",
+      "example": "可能他已经回家了。\nKěnéng tā yǐjīng huíjiā le.\nCó lẽ anh ấy đã về nhà rồi.",
+      "topic": "dong-tu-nang-nguyen"
+    },
+    {
+      "term": "一点儿 (yìdiǎnr)",
+      "definition": "Một chút, một ít; đặt SAU tính từ/động từ hoặc trước danh từ không đếm được.",
+      "analogy": "Nhúm gia vị nhỏ nêm phía sau câu.",
+      "confuseWith": "有点儿 luôn đặt TRƯỚC tính từ và mang sắc thái phàn nàn nhẹ.",
+      "example": "这双鞋能便宜一点儿吗？\nZhè shuāng xié néng piányi yìdiǎnr ma?\nĐôi giày này rẻ hơn một chút được không?",
+      "topic": "pho-tu-muc-do-lap"
+    },
+    {
+      "term": "有点儿 (yǒudiǎnr)",
+      "definition": "Hơi... (đặt TRƯỚC tính từ, thường biểu thị cảm giác không hài lòng hoặc ngoài mong muốn).",
+      "analogy": "Lời chê lịch sự kiểu \"cái này hơi chật\".",
+      "confuseWith": "Không dùng 有点儿 cho tính từ tích cực thuần túy như 有点儿高兴 (trừ ngữ cảnh bất ngờ).",
+      "example": "今天外面有点儿冷。\nJīntiān wàimiàn yǒudiǎnr lěng.\nHôm nay bên ngoài hơi lạnh.",
+      "topic": "pho-tu-muc-do-lap"
+    },
+    {
+      "term": "真 (zhēn)",
+      "definition": "Thật là...!; phó từ cảm thán đặt trước tính từ, thường đi với 啊/呢.",
+      "analogy": "Dấu chấm than biết nói bày tỏ cảm xúc tức thời.",
+      "confuseWith": "很 chỉ trần thuật trung tính và dùng được trong câu hỏi (你很忙吗？), 真 thì không.",
+      "example": "你的字真好看！\nNǐ de zì zhēn hǎokàn!\nChữ của bạn đẹp thật đấy!",
+      "topic": "pho-tu-muc-do-lap"
+    },
+    {
+      "term": "很 (hěn)",
+      "definition": "Rất / từ nối trung tính đứng trước tính từ trong câu vị ngữ tính từ.",
+      "analogy": "Cái cầu nối bắt buộc giữa chủ ngữ và tính từ trong tiếng Trung.",
+      "confuseWith": "真 nhấn mạnh cảm thán mạnh hơn 很.",
+      "example": "他很高兴。\nTā hěn gāoxìng.\nAnh ấy rất vui.",
+      "topic": "pho-tu-muc-do-lap"
+    },
+    {
+      "term": "比 (bǐ)",
+      "definition": "So với; cấu trúc A + 比 + B + tính từ (không thêm 很 trước tính từ).",
+      "analogy": "Hai quả cân đặt cạnh nhau so cao thấp.",
+      "confuseWith": "Tuyệt đối không nói A 比 B 很高.",
+      "example": "他比我高。\nTā bǐ wǒ gāo.\nAnh ấy cao hơn tôi.",
+      "topic": "so-sanh-va-khoang"
+    },
+    {
+      "term": "没有 (so sánh)",
+      "definition": "Phủ định của câu so sánh: A + 没有 + B + (那么) + tính từ (A không ... bằng B).",
+      "analogy": "Cán cân nghiêng xuống: A chưa tới mức của B.",
+      "confuseWith": "Không dùng 不比 để nói thông thường \"không bằng\"; ưu tiên 没有.",
+      "example": "昨天没有今天热。\nZuótiān méiyǒu jīntiān rè.\nHôm qua không nóng bằng hôm nay.",
+      "topic": "so-sanh-va-khoang"
+    },
+    {
+      "term": "从…到… (cóng…dào…)",
+      "definition": "Từ ... đến ... (áp dụng cho cả thời gian lẫn địa điểm).",
+      "analogy": "Vẽ đường nối từ điểm đầu đến điểm cuối trên lịch hay bản đồ.",
+      "confuseWith": "Không dùng 和 thay cho 到 khi chỉ khoảng liên tục.",
+      "example": "我从周一到周五上班。\nWǒ cóng zhōuyī dào zhōuwǔ shàngbān.\nTôi đi làm từ thứ Hai đến thứ Sáu.",
+      "topic": "so-sanh-va-khoang"
+    },
+    {
+      "term": "得多 (de duō)",
+      "definition": "Hơn nhiều (đặt SAU tính từ trong câu so sánh 比 để nhấn mạnh độ chênh lớn).",
+      "analogy": "Cái thước đo độ chênh lệch lớn giữa A và B.",
+      "confuseWith": "一点儿 là \"hơn một chút\"; 得多 là \"hơn rất nhiều\".",
+      "example": "西瓜比苹果大得多。\nXīguā bǐ píngguǒ dà de duō.\nDưa hấu to hơn táo nhiều.",
+      "topic": "so-sanh-va-khoang"
+    },
+    {
+      "term": "岁 (suì)",
+      "definition": "Tuổi; dùng cả khi báo tuổi lẫn nói độ chênh lệch tuổi tác (大两岁).",
+      "analogy": "Đơn vị đếm tuổi đặt trực tiếp sau con số (không cần 个).",
+      "confuseWith": "Không nói 二十个岁 — phải nói 二十岁.",
+      "example": "姐姐比我大两岁。\nJiějie bǐ wǒ dà liǎng suì.\nChị gái lớn hơn tôi 2 tuổi.",
+      "topic": "so-sanh-va-khoang"
+    },
+    {
+      "term": "再 (zài)",
+      "definition": "Lại (hành động lặp lại CHƯA xảy ra, dùng cho tương lai, lời mời, dự định).",
+      "analogy": "Hẹn lần sau quay lại làm tiếp.",
+      "confuseWith": "又 (yòu) chỉ sự lặp lại ĐÃ xảy ra.",
+      "example": "欢迎你再来！\nHuānyíng nǐ zài lái!\nHoan nghênh bạn lần sau lại đến!",
+      "topic": "pho-tu-tai-hien-tu-vung"
+    },
+    {
+      "term": "又 (yòu)",
+      "definition": "Lại (hành động lặp lại ĐÃ xảy ra hoặc đang lặp lại, có thể mang chút ngạc nhiên/chán).",
+      "analogy": "Thở dài khi chuyện cũ lặp lại thêm lần nữa.",
+      "confuseWith": "再 (zài) dùng cho việc chưa diễn ra.",
+      "example": "今天又下雨了。\nJīntiān yòu xiàyǔ le.\nHôm nay lại mưa nữa rồi.",
+      "topic": "pho-tu-tai-hien-tu-vung"
+    },
+    {
+      "term": "已经 (yǐjīng)",
+      "definition": "Đã (đã hoàn tất/đạt tới trạng thái, thường đi kèm 了 ở cuối câu).",
+      "analogy": "Dấu kiểm đã hoàn thành trước thời điểm nói.",
+      "confuseWith": "Viết bằng 已 (mở nửa), tránh viết nhầm 己 (mở hoàn toàn).",
+      "example": "他已经到机场了。\nTā yǐjīng dào jīchǎng le.\nAnh ấy đã tới sân bay rồi.",
+      "topic": "pho-tu-tai-hien-tu-vung"
+    },
+    {
+      "term": "正在 (zhèngzài)",
+      "definition": "Đang (hành động diễn ra ngay tại lúc nói, hay đi cùng 呢 ở cuối).",
+      "analogy": "Đèn quay trực tiếp bật đỏ ngay bây giờ.",
+      "confuseWith": "Không dùng 正在 với động từ trạng thái như 知道, 是, 有.",
+      "example": "我正在做作业呢。\nWǒ zhèngzài zuò zuòyè ne.\nTôi đang làm bài tập đây.",
+      "topic": "pho-tu-tai-hien-tu-vung"
+    },
+    {
+      "term": "还 (hái)",
+      "definition": "Vẫn còn, còn nữa (phó từ; chú ý âm đa âm khác: huán - trả lại đồ).",
+      "analogy": "Tàu vẫn còn chạy tiếp, chưa dừng lại.",
+      "confuseWith": "Đọc hái khi là \"vẫn/còn\"; đọc huán khi là động từ \"trả lại\" (还书).",
+      "example": "你还在公司吗？\nNǐ hái zài gōngsī ma?\nBạn vẫn còn ở công ty à?",
+      "topic": "pho-tu-tai-hien-tu-vung"
+    },
+    {
+      "term": "就 (jiù)",
+      "definition": "Đã, liền, ngay (nhấn mạnh việc xảy ra SỚM hoặc nhanh hơn dự kiến).",
+      "analogy": "Đến trước giờ hẹn hẳn nửa tiếng.",
+      "confuseWith": "才 (cái) mang nghĩa ngược lại: mãi mới / muộn hơn dự kiến.",
+      "example": "他六点就起床了。\nTā liù diǎn jiù qǐchuáng le.\nAnh ấy 6 giờ đã dậy rồi (sớm).",
+      "topic": "pho-tu-tai-hien-tu-vung"
+    },
+    {
+      "term": "才 (cái)",
+      "definition": "Mãi mới, chỉ mới (nhấn mạnh việc xảy ra MUỘN, lâu hoặc khó hơn dự kiến).",
+      "analogy": "Mãi đến tối mịt mới bước về tới cửa.",
+      "confuseWith": "就 đi cùng 了 ở cuối câu; 才 thường KHÔNG thêm 了 sau động từ.",
+      "example": "他晚上十点才回家。\nTā wǎnshang shí diǎn cái huíjiā.\nMãi 10 giờ tối anh ấy mới về nhà.",
+      "topic": "pho-tu-tai-hien-tu-vung"
+    },
+    {
+      "term": "准备 (zhǔnbèi)",
+      "definition": "Chuẩn bị, dự định làm gì (động từ HSK 2 rất hay dùng trước động từ khác).",
+      "analogy": "Xếp sẵn hành lý trước khi lên đường.",
+      "confuseWith": "Khác 要 (muốn/sắp) ở sắc thái có kế hoạch cụ thể hơn.",
+      "example": "我们准备明天去旅游。\nWǒmen zhǔnbèi míngtiān qù lǚyóu.\nChúng tôi dự định ngày mai đi du lịch.",
+      "topic": "pho-tu-tai-hien-tu-vung"
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "comp-bu-mei",
+      "title": "So sánh 不 (bù) và 没 (méi)",
+      "analogy": "不 là ý chí/thói quen; 没 là quá khứ chưa làm/không có.",
+      "columns": ["不 (bù)", "没 / 没有 (méi / méiyǒu)"],
+      "rows": [
+        {
+          "aspect": "Thì / Mốc thời gian",
+          "a": "Hiện tại, tương lai, thói quen lặp lại",
+          "b": "Quá khứ (việc chưa/không xảy ra)"
+        },
+        {
+          "aspect": "Với động từ 有",
+          "a": "KHÔNG dùng (cấm nói 不有)",
+          "b": "Bắt buộc dùng 没有"
+        },
+        {
+          "aspect": "Với tính từ",
+          "a": "Dùng được (不热, 不忙)",
+          "b": "Hiếm dùng (chủ yếu diễn tả sự thay đổi)"
+        },
+        {
+          "aspect": "Đi kèm 了",
+          "a": "不…了 (không ... nữa)",
+          "b": "KHÔNG dùng 没…了 (bỏ 了)"
+        }
+      ]
+    },
+    {
+      "id": "comp-hui-neng",
+      "title": "So sánh 会 (huì) và 能 (néng)",
+      "analogy": "会 là biết do học; 能 là đủ điều kiện/sức lực; còn 可以 là được phép.",
+      "columns": ["会 (huì)", "能 (néng)"],
+      "rows": [
+        {
+          "aspect": "Trọng tâm ngữ nghĩa",
+          "a": "Kỹ năng qua học tập; dự đoán \"sẽ\"",
+          "b": "Khả năng thực tế, điều kiện khách quan"
+        },
+        {
+          "aspect": "Ví dụ tiêu biểu",
+          "a": "我会开车 (tôi biết lái xe)",
+          "b": "我喝了酒，不能开车 (uống rượu rồi không lái được)"
+        },
+        {
+          "aspect": "Dùng dự báo tương lai",
+          "a": "明天会下雨 (ngày mai sẽ mưa)",
+          "b": "Không dùng 能 để dự báo thời tiết"
+        }
+      ]
+    },
+    {
+      "id": "comp-yidianr-youdianr",
+      "title": "So sánh 一点儿 và 有点儿",
+      "analogy": "一点儿 đặt SAU giúp câu dịu nhẹ; 有点儿 đặt TRƯỚC bày tỏ hơi khó chịu.",
+      "columns": ["一点儿 (yìdiǎnr)", "有点儿 (yǒudiǎnr)"],
+      "rows": [
+        {
+          "aspect": "Vị trí đứng",
+          "a": "SAU tính từ / động từ",
+          "b": "TRƯỚC tính từ"
+        },
+        {
+          "aspect": "Sắc thái biểu đạt",
+          "a": "Trung tính, nhờ vả hoặc so sánh nhẹ",
+          "b": "Thường hơi tiêu cực, phàn nàn nhẹ"
+        },
+        {
+          "aspect": "Ví dụ chuẩn",
+          "a": "便宜一点儿 / 喝一点儿水",
+          "b": "有点儿贵 / 有点儿累"
+        }
+      ]
+    },
+    {
+      "id": "comp-zai-you",
+      "title": "So sánh 再 (zài) và 又 (yòu)",
+      "analogy": "再 nhìn về tương lai (lần sau nhé!); 又 nhìn về điều đã lặp lại.",
+      "columns": ["再 (zài)", "又 (yòu)"],
+      "rows": [
+        {
+          "aspect": "Trạng thái hành động",
+          "a": "CHƯA xảy ra (dự định, yêu cầu)",
+          "b": "ĐÃ xảy ra (sự lặp lại thực tế)"
+        },
+        {
+          "aspect": "Mốc thời gian hay đi",
+          "a": "明天, 下次, 以后",
+          "b": "昨天, 今天又…了"
+        },
+        {
+          "aspect": "Ví dụ chuẩn",
+          "a": "请再说一遍 (mời nói lại lần nữa)",
+          "b": "他又迟到了 (anh ấy lại đi muộn nữa rồi)"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "Điền từ phủ định đúng: 昨天很忙，我___去跑步。(Hôm qua bận quá, tôi đã không đi chạy bộ.)",
+      "questionType": "single",
+      "options": ["别 (bié)", "不 (bù)", "未 (wèi)", "没 (méi)"],
+      "correctIndices": [3],
+      "explanation": "Vì hành động nằm trong quá khứ (昨天 - hôm qua) và muốn nói thực tế đã không diễn ra, phải dùng 没 (hoặc 没有) + động từ trần: 没去跑步.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "phu-dinh-bu-mei",
+      "level": "apply",
+      "hint": "Chú ý dấu hiệu thời gian 昨天 (hôm qua).",
+      "analogy": "Sự việc đã trôi qua hôm qua không thực hiện → dùng 没.",
+      "optionExplanations": {
+        "0": "别 (bié) mang nghĩa \"đừng\" dùng cho câu mệnh lệnh.",
+        "1": "不 dùng phủ định thói quen, sở thích hoặc tương lai (ví dụ 明天不去).",
+        "2": "未 (wèi) là văn viết trang trọng, không dùng nói chuyện HSK 2 hằng ngày."
+      }
+    },
+    {
+      "question": "Điền từ phủ định đúng: 我不喜欢吃辣，所以我___吃四川菜。(Tôi không thích ăn cay nên không ăn món Tứ Xuyên.)",
+      "questionType": "single",
+      "options": ["别 (bié)", "不 (bù)", "没 (méi)", "没有 (méiyǒu)"],
+      "correctIndices": [1],
+      "explanation": "Thói quen và sở thích cá nhân luôn phủ định bằng 不: 我不吃四川菜.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "phu-dinh-bu-mei",
+      "level": "apply",
+      "hint": "Đây là sở thích lặp lại hằng ngày hay sự việc duy nhất hôm qua?",
+      "analogy": "Quy tắc cá nhân cố định → chọn 不.",
+      "optionExplanations": {
+        "0": "别 là câu khuyên/cấm \"đừng\".",
+        "2": "没 chỉ phủ định một việc cụ thể đã không xảy ra trong quá khứ.",
+        "3": "没有 không hợp để phủ định thói quen ăn uống nói chung."
+      }
+    },
+    {
+      "question": "Chọn câu phủ định ĐÚNG khi nói \"Tôi không có xe đạp\":",
+      "questionType": "single",
+      "options": [
+        "我别有自行车。",
+        "我不有自行车。",
+        "我没有自行车。",
+        "我没了自行车。"
+      ],
+      "correctIndices": [2],
+      "explanation": "Động từ 有 (có) chỉ có duy nhất một dạng phủ định là 没有 (méiyǒu). Tuyệt đối cấm nói 不有.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "phu-dinh-bu-mei",
+      "level": "recognize",
+      "hint": "Từ nào là cặp bài trùng duy nhất đi với 有?",
+      "analogy": "有 và 没 dính liền như ổ khóa với chìa.",
+      "optionExplanations": {
+        "0": "别 không dùng để phủ định quyền sở hữu.",
+        "1": "Lỗi rất nặng: không bao giờ tồn tại cụm 不有.",
+        "3": "Sai cấu trúc khi thêm 了 ngay sau 没."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các câu dùng đúng 不 hoặc 没:",
+      "questionType": "multi",
+      "options": [
+        "明天我不去上班。",
+        "我还没吃早饭。",
+        "他昨天没去了公司。",
+        "这件衣服不贵。"
+      ],
+      "correctIndices": [0, 1, 3],
+      "explanation": "明天不去 (tương lai), 还没吃 (chưa xảy ra), 不贵 (tính từ) đều đúng. Câu 3 sai vì dùng 没 mà vẫn để sót 了.",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "phu-dinh-bu-mei",
+      "level": "understand",
+      "hint": "Soi kỹ câu nào ghép nhầm 没 với 了.",
+      "analogy": "Thấy 没 phải xóa sạch chữ 了.",
+      "optionExplanations": {
+        "2": "Sai vì giữ 了: phải viết 他昨天没去公司。"
+      }
+    },
+    {
+      "question": "Trong từ 不是 (không phải) và 不去 (không đi), chữ 不 biến điệu đọc là gì?",
+      "questionType": "single",
+      "options": [
+        "bú (thanh 2)",
+        "bǔ (thanh 3)",
+        "bù (thanh 4)",
+        "bū (thanh 1)"
+      ],
+      "correctIndices": [0],
+      "explanation": "Quy tắc biến điệu của 不: trước âm tiết thanh 4 (như shì, qù, duì, huì), 不 đổi sang thanh 2 đọc là bú → búshì, búqù.",
+      "points": 2,
+      "durationSeconds": 50,
+      "topic": "phu-dinh-bu-mei",
+      "level": "understand",
+      "hint": "Hai thanh 4 đi liền nhau khiến 不 nhảy lên thanh nào?",
+      "analogy": "Đi trước cái dốc mạnh (thanh 4), 不 phải vút lên (bú) lấy đà.",
+      "optionExplanations": {
+        "1": "不 không biến sang thanh 3.",
+        "2": "Chỉ giữ bù (thanh 4) trước thanh 1, 2, 3.",
+        "3": "不 không bao giờ biến sang thanh 1."
+      }
+    },
+    {
+      "question": "Dịch đúng câu \"Hôm qua tôi không gặp anh ấy, ngày mai tôi cũng sẽ không đi\":",
+      "questionType": "single",
+      "options": [
+        "昨天我没见他，明天我也没去。",
+        "昨天我没见他，明天我也不去。",
+        "昨天我不见他，明天我也不去。",
+        "昨天我不见他，明天我也没去。"
+      ],
+      "correctIndices": [1],
+      "explanation": "Vế 1 là quá khứ (昨天) → 没见. Vế 2 là dự định tương lai (明天) → 不去.",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "phu-dinh-bu-mei",
+      "level": "apply",
+      "hint": "Tách riêng mốc thời gian 昨天 và 明天 ở hai vế.",
+      "analogy": "Quá khứ đi với 没; tương lai đi với 不.",
+      "optionExplanations": {
+        "0": "Sai ở vế sau (明天 không dùng 没).",
+        "2": "Sai ở vế đầu (昨天 việc đã qua không dùng 不).",
+        "3": "Dùng ngược hoàn toàn giữa hai mốc thời gian."
+      }
+    },
+    {
+      "question": "Điền động từ đúng: 我学习一年了，现在___说一点儿汉语。(Tôi học 1 năm rồi, giờ biết nói chút tiếng Trung.)",
+      "questionType": "single",
+      "options": ["应该 (yīnggāi)", "要 (yào)", "会 (huì)", "可以 (kěyǐ)"],
+      "correctIndices": [2],
+      "explanation": "Nói về kỹ năng đạt được nhờ học tập (lái xe, bơi lội, ngoại ngữ) luôn ưu tiên dùng 会 (huì).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "dong-tu-nang-nguyen",
+      "level": "apply",
+      "hint": "Kỹ năng có được nhờ rèn luyện/học tập dùng từ nào?",
+      "analogy": "Cái gì phải đi học mới biết → 会.",
+      "optionExplanations": {
+        "0": "应该 nghĩa là \"nên\".",
+        "1": "要 nghĩa là \"muốn / sắp\".",
+        "3": "可以 thiên về sự cho phép (\"được phép nói\")."
+      }
+    },
+    {
+      "question": "Bạn muốn lịch sự hỏi nhân viên thư viện \"Ở đây có được phép gọi điện không?\", chọn câu chuẩn nhất:",
+      "questionType": "single",
+      "options": [
+        "请问，这里会打吗？",
+        "请问，这里会打电话吗？",
+        "请问，这里准备打电话吗？",
+        "请问，这里可以打电话吗？"
+      ],
+      "correctIndices": [3],
+      "explanation": "Hỏi xin phép hoặc kiểm tra nội quy (\"có được phép không?\") luôn dùng 可以 (kěyǐ).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "dong-tu-nang-nguyen",
+      "level": "apply",
+      "hint": "Từ nào chuyên dùng xin phép theo nội quy nơi công cộng?",
+      "analogy": "Hỏi ý kiến bảo vệ/nhân viên → bật thẻ xin phép 可以.",
+      "optionExplanations": {
+        "0": "Thiếu tân ngữ 电话 và dùng sai 会.",
+        "1": "会 chỉ kỹ năng cá nhân, không hỏi quy định.",
+        "2": "准备 nghĩa là \"chuẩn bị\", sai ngữ cảnh."
+      }
+    },
+    {
+      "question": "Điền từ đúng: 我今天腿疼，不___去打篮球。(Hôm nay chân tôi đau, không đi chơi bóng rổ được.)",
+      "questionType": "single",
+      "options": ["能 (néng)", "真 (zhēn)", "会 (huì)", "可能 (kěnéng)"],
+      "correctIndices": [0],
+      "explanation": "Vì điều kiện thể chất (đau chân) cản trở thực hiện dù bình thường biết chơi, phải dùng 不能 (bùnéng).",
+      "points": 2,
+      "durationSeconds": 50,
+      "topic": "dong-tu-nang-nguyen",
+      "level": "apply",
+      "hint": "Đây không phải chuyện \"không biết chơi\" mà là điều kiện sức khỏe không cho phép lúc này.",
+      "analogy": "Biết chơi (会) nhưng chân đau nên hôm nay không thể (不能).",
+      "optionExplanations": {
+        "1": "真 là phó từ cảm thán.",
+        "2": "不会 sẽ mang nghĩa \"tôi không biết chơi bóng rổ\".",
+        "3": "可能 nghĩa là \"có lẽ\", không đi sau 不."
+      }
+    },
+    {
+      "question": "Chọn câu diễn đạt đúng dự đoán \"Trời nhiều mây đen rồi, lát nữa có thể sẽ mưa\":",
+      "questionType": "single",
+      "options": [
+        "天阴了，待会儿再下雨。",
+        "天阴了，待会儿可能会下雨。",
+        "天阴了，待会儿可以下雨。",
+        "天阴了，待会儿能下雨吗？"
+      ],
+      "correctIndices": [1],
+      "explanation": "Dự đoán khả năng thời tiết sắp xảy ra dùng 会 (sẽ) kết hợp với 可能 (có lẽ/có khả năng): 可能会下雨.",
+      "points": 2,
+      "durationSeconds": 50,
+      "topic": "dong-tu-nang-nguyen",
+      "level": "understand",
+      "hint": "Trời đất không xin phép ai để mưa, mà là phỏng đoán khả năng!",
+      "analogy": "Dự báo thời tiết luôn gọi đôi bạn 可能 + 会.",
+      "optionExplanations": {
+        "0": "再 mang nghĩa \"lặp lại lần sau\", không phù hợp khi chỉ mới thấy mây đen.",
+        "2": "可以 mang nghĩa \"được phép\", không dùng nói dự đoán thời tiết.",
+        "3": "Đó là câu hỏi, lệch nghĩa câu khẳng định."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các câu dùng đúng 会, 能, 可以:",
+      "questionType": "multi",
+      "options": [
+        "我会做越南菜。",
+        "医生说我不能喝啤酒。",
+        "你可以用我的电脑。",
+        "你明天会来吗？"
+      ],
+      "correctIndices": [0, 1, 2, 3],
+      "explanation": "Cả 4 câu đều chuẩn mực: 会 (kỹ năng nấu ăn), 不能 (điều kiện y tế cấm), 可以 (cho phép dùng máy), 会 (khả năng sắp đến).",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "dong-tu-nang-nguyen",
+      "level": "understand",
+      "hint": "Đọc kỹ sắc thái từng câu — đừng vội loại trừ theo thói quen!",
+      "analogy": "Mỗi từ giữ đúng 1 vai riêng thì cả 4 câu đều sáng rõ."
+    },
+    {
+      "question": "Câu nào có nghĩa \"Tôi BIẾT lái xe, nhưng hôm nay uống rượu nên KHÔNG LÁI được\"?",
+      "questionType": "single",
+      "options": [
+        "我会开车，但是今天喝酒了，不会开车。",
+        "我能开车，但是今天喝酒了，不会开车。",
+        "我可以开车，但是今天喝酒了，不会开车。",
+        "我会开车，但是今天喝酒了，不能开车。"
+      ],
+      "correctIndices": [3],
+      "explanation": "Vế đầu là kỹ năng học được (会开车). Vế sau là điều kiện thực tế/an toàn cấm thực hiện (不能开车).",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "dong-tu-nang-nguyen",
+      "level": "apply",
+      "hint": "Phân tách rạch ròi giữa kỹ năng (会) và tình huống nhất thời (不能).",
+      "analogy": "Uống rượu không làm bạn quên kỹ năng, nó chỉ khiến bạn không được phép/không đủ tỉnh táo để lái.",
+      "optionExplanations": {
+        "0": "Vế sau nói 不会 nghe như bỗng nhiên quên sạch cách lái xe.",
+        "1": "Đảo sai cả hai vị trí.",
+        "2": "Dùng sai 可以 và 不会 ở vế sau."
+      }
+    },
+    {
+      "question": "Điền đúng cụm mức độ: 这件衣服___贵，能不能便宜___？ (Áo này hơi đắt, có thể rẻ hơn một chút không?)",
+      "questionType": "single",
+      "options": [
+        "有点儿 … 一点儿",
+        "有点儿 … 有点儿",
+        "一点儿 … 有点儿",
+        "一点儿 … 一点儿"
+      ],
+      "correctIndices": [0],
+      "explanation": "有点儿 đứng TRƯỚC tính từ phàn nàn (有点儿贵). 一点儿 đứng SAU tính từ để đề nghị/so sánh nhẹ (便宜一点儿).",
+      "points": 2,
+      "durationSeconds": 50,
+      "topic": "pho-tu-muc-do-lap",
+      "level": "apply",
+      "hint": "Nhớ vị trí: TRƯỚC tính từ = 有点儿; SAU tính từ = 一点儿.",
+      "analogy": "Chê nhẹ đứng trước (有点儿贵), trả giá đứng sau (便宜一点儿).",
+      "optionExplanations": {
+        "1": "Không đặt 有点儿 sau tính từ 便宜.",
+        "2": "Đảo ngược hoàn toàn vị trí của hai cụm.",
+        "3": "Không đặt 一点儿 trước tính từ 贵."
+      }
+    },
+    {
+      "question": "Chọn câu diễn đạt ĐÚNG nghĩa \"Hôm nay thời tiết hơi lạnh\":",
+      "questionType": "single",
+      "options": [
+        "今天天气冷有点儿。",
+        "今天天气有点儿冷。",
+        "今天天气一点儿冷。",
+        "今天天气有一点儿吗？"
+      ],
+      "correctIndices": [1],
+      "explanation": "有点儿 đứng trước tính từ 冷 diễn tả cảm giác hơi lạnh (không thoải mái nhẹ): 今天天气有点儿冷。",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "pho-tu-muc-do-lap",
+      "level": "recognize",
+      "hint": "有点儿 luôn đứng ngay TRƯỚC tính từ.",
+      "analogy": "Thấy \"hơi\" trước tính từ → gọi 有点儿.",
+      "optionExplanations": {
+        "0": "有点儿 không đứng sau tính từ.",
+        "2": "一点儿 không đứng trước tính từ.",
+        "3": "Thiếu tính từ 冷 và sai mục đích câu hỏi."
+      }
+    },
+    {
+      "question": "Điền cụm phù hợp sau động từ: 我饿了，想吃___东西。(Tôi đói rồi, muốn ăn một chút gì đó.)",
+      "questionType": "single",
+      "options": [
+        "很 (hěn)",
+        "有点儿 (yǒudiǎnr)",
+        "一点儿 (yìdiǎnr)",
+        "真 (zhēn)"
+      ],
+      "correctIndices": [2],
+      "explanation": "Đứng giữa động từ (吃) và danh từ (东西) để chỉ số lượng ít phải dùng 一点儿 (yìdiǎnr).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "pho-tu-muc-do-lap",
+      "level": "apply",
+      "hint": "Trước danh từ 东西 dùng \"một chút\" nào?",
+      "analogy": "Sau động từ chỉ lượng ít luôn là 一点儿.",
+      "optionExplanations": {
+        "0": "很 không dùng để đo số lượng đồ ăn.",
+        "1": "有点儿 không đứng trước danh từ tân ngữ.",
+        "3": "真 không đi trực tiếp trước danh từ 东西."
+      }
+    },
+    {
+      "question": "Chọn câu hỏi ĐÚNG khi hỏi thăm bạn bè (phân biệt 真 và 很):",
+      "questionType": "single",
+      "options": [
+        "这杯茶一点儿好喝。",
+        "你今天真忙吗？",
+        "今天有点儿热吗？",
+        "你今天很忙吗？"
+      ],
+      "correctIndices": [3],
+      "explanation": "很 dùng được trong câu hỏi nghi vấn (你今天很忙吗？), trong khi 真 thiên về cảm thán nên không dùng hỏi trung tính.",
+      "points": 2,
+      "durationSeconds": 50,
+      "topic": "pho-tu-muc-do-lap",
+      "level": "understand",
+      "hint": "Chỉ một phó từ mức độ đứng tự nhiên trong câu hỏi có/không.",
+      "analogy": "真 chỉ để thốt lên (\"bận thật đấy!\"), còn 很 dùng để hỏi bình thường.",
+      "optionExplanations": {
+        "0": "Sai vị trí đặt 一点儿 trước tính từ 好喝.",
+        "1": "Câu cảm thán dùng 真 không ghép tự nhiên với 吗 để hỏi thông tin.",
+        "2": "Không tự nhiên khi dùng 有点儿 trong câu hỏi trung tính."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các câu sử dụng ĐÚNG 一点儿 / 有点儿 / 真 / 很:",
+      "questionType": "multi",
+      "options": [
+        "这个房间有点儿小。",
+        "请慢一点儿说。",
+        "今天的花真漂亮！",
+        "他一点儿累。"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "有点儿小 (trước tính từ), 慢一点儿 (sau tính từ), 真漂亮 (cảm thán) đều chuẩn. Câu 4 sai vì phải viết 他有点儿累。",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "pho-tu-muc-do-lap",
+      "level": "apply",
+      "hint": "Soi kỹ câu cuối cùng: 一点儿 đứng trước 累 được không?",
+      "analogy": "Đứng trước tính từ than mệt thì phải là 有点儿.",
+      "optionExplanations": {
+        "3": "Sai vị trí; phải sửa thành 他有点儿累。"
+      }
+    },
+    {
+      "question": "Câu \"我比昨天好一点儿了。\" có nghĩa tiếng Việt là gì?",
+      "questionType": "single",
+      "options": [
+        "Tôi không khỏe bằng hôm qua.",
+        "Tôi đỡ/khỏe hơn hôm qua một chút rồi.",
+        "Tôi khỏe hơn hôm qua rất nhiều.",
+        "Hôm qua tôi hơi mệt."
+      ],
+      "correctIndices": [1],
+      "explanation": "比 + B + tính từ + 一点儿 biểu thị mức độ chênh lệch nhỏ (\"hơn một chút\"): đỡ hơn hôm qua một chút rồi.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "pho-tu-muc-do-lap",
+      "level": "understand",
+      "hint": "Chú ý cụm 一点儿 đặt ngay sau 好.",
+      "analogy": "Một bước nhích nhẹ lên trên thang sức khỏe.",
+      "optionExplanations": {
+        "0": "Không bằng hôm qua phải dùng 没有昨天好.",
+        "2": "Khỏe hơn nhiều phải dùng 好得多.",
+        "3": "Câu gốc đang so sánh chứ không chỉ kể chuyện hôm qua."
+      }
+    },
+    {
+      "question": "Chọn câu so sánh ĐÚNG ngữ pháp nhất với chữ 比 (bǐ):",
+      "questionType": "single",
+      "options": [
+        "哥哥比弟弟非常高。",
+        "哥哥比弟弟很高。",
+        "哥哥比弟弟高两厘米。",
+        "哥哥高比弟弟。"
+      ],
+      "correctIndices": [2],
+      "explanation": "Trong câu 比, không dùng 很 hoặc 非常 trước tính từ. Mức độ chênh lệch cụ thể (两厘米) đặt ngay SAU tính từ 高.",
+      "points": 2,
+      "durationSeconds": 50,
+      "topic": "so-sanh-va-khoang",
+      "level": "understand",
+      "hint": "Loại bỏ mọi câu có 很 / 非常 đứng ngay sau 比 + B.",
+      "analogy": "Số đo chênh lệch luôn đứng ở đuôi câu so sánh.",
+      "optionExplanations": {
+        "0": "Cũng sai vì dùng 非常 trong câu 比.",
+        "1": "Lỗi kinh điển HSK 2: cấm dùng 很 trước tính từ trong câu 比.",
+        "3": "Sai trật tự đặt tính từ 高 trước 比."
+      }
+    },
+    {
+      "question": "Khi muốn nói \"Hôm nay không nóng bằng hôm qua\", câu nào chuẩn nhất?",
+      "questionType": "single",
+      "options": [
+        "今天不比昨天很热。",
+        "今天比昨天不热。",
+        "今天没有昨天很热。",
+        "今天没有昨天热。"
+      ],
+      "correctIndices": [3],
+      "explanation": "Phủ định câu so sánh chuẩn nhất là A + 没有 + B + tính từ (không thêm 很): 今天没有昨天热。",
+      "points": 2,
+      "durationSeconds": 50,
+      "topic": "so-sanh-va-khoang",
+      "level": "apply",
+      "hint": "Dùng cấu trúc A + 没有 + B + tính từ.",
+      "analogy": "Không tới mức của đối thủ → dùng 没有.",
+      "optionExplanations": {
+        "0": "Cả 不比 lẫn 很 đều khiến câu sai/gượng.",
+        "1": "Cấu trúc không tự nhiên trong tiếng Trung phổ thông.",
+        "2": "Thừa từ 很 trước tính từ 热."
+      }
+    },
+    {
+      "question": "Chọn cụm chỉ độ chênh lệch LỚN đặt sau tính từ: \"Máy bay nhanh hơn tàu hỏa nhiều\".",
+      "questionType": "single",
+      "options": [
+        "飞机比火车快得多。",
+        "飞机比火车多快。",
+        "飞机比火车快一点儿。",
+        "飞机比火车很快。"
+      ],
+      "correctIndices": [0],
+      "explanation": "Muốn nói \"nhanh hơn rất nhiều\", đặt 得多 (de duō) hoặc 多了 (duō le) ngay SAU tính từ: 快得多.",
+      "points": 2,
+      "durationSeconds": 50,
+      "topic": "so-sanh-va-khoang",
+      "level": "apply",
+      "hint": "Từ nào biểu thị \"hơn nhiều\" và đứng sau tính từ 快?",
+      "analogy": "一点儿 = nhỉnh chút xíu; 得多 = bỏ xa cả quãng.",
+      "optionExplanations": {
+        "1": "Sai vị trí đặt 多 trước 快.",
+        "2": "一点儿 chỉ là \"nhanh hơn một chút\".",
+        "3": "Không dùng 很 trong câu 比."
+      }
+    },
+    {
+      "question": "Điền cặp từ đúng: 我每天___早上八点___下午五点上班。(Tôi làm việc từ 8 giờ sáng đến 5 giờ chiều.)",
+      "questionType": "single",
+      "options": ["从 … 和", "从 … 到", "在 … 到", "比 … 到"],
+      "correctIndices": [1],
+      "explanation": "Khung 从…到… (cóng…dào…) biểu thị khoảng liên tục từ mốc bắt đầu đến mốc kết thúc (thời gian hoặc địa điểm).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "so-sanh-va-khoang",
+      "level": "recognize",
+      "hint": "Cặp \"từ ... đến ...\" trong tiếng Trung.",
+      "analogy": "从 là vạch xuất phát, 到 là vạch đích.",
+      "optionExplanations": {
+        "0": "和 nghĩa là \"và\", không đóng khung mốc kết thúc.",
+        "2": "在 chỉ vị trí cố định, không nối hai mốc thời gian.",
+        "3": "比 dùng để so sánh."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các câu dùng đúng khung 从…到…:",
+      "questionType": "multi",
+      "options": [
+        "从我家到学校走路要十分钟。",
+        "商店从周一到周六开门。",
+        "从河内到胡志明市坐飞机两小时。",
+        "我从苹果到西瓜都爱吃。"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "从…到… dùng chuẩn cho khoảng cách địa điểm ([1], [3]) và khoảng thời gian ([2]). Riêng [4] ghép các loại trái cây rời rạc nên nghe rất gượng.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "so-sanh-va-khoang",
+      "level": "understand",
+      "hint": "Kiểm tra câu nào không phải khoảng thời gian hay tuyến đường địa lý.",
+      "analogy": "从…到… kéo một sợi dây liên tục giữa hai mốc thời gian/địa điểm.",
+      "optionExplanations": {
+        "3": "Trái cây rời rạc không tạo tuyến 从…到… tự nhiên."
+      }
+    },
+    {
+      "question": "Nói \"Em gái nhỏ hơn tôi 3 tuổi\" bằng chữ 比 và 岁:",
+      "questionType": "single",
+      "options": [
+        "妹妹比我三岁小。",
+        "妹妹比我小三个岁。",
+        "妹妹没有我小三岁。",
+        "妹妹比我小三岁。"
+      ],
+      "correctIndices": [3],
+      "explanation": "Tuổi tác dùng trực tiếp số + 岁 (không có 个) và đặt sau tính từ 小: 妹妹比我小三岁。",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "so-sanh-va-khoang",
+      "level": "apply",
+      "hint": "Nhớ hai quy tắc: 岁 không cần 个, và số chênh đứng sau tính từ 小.",
+      "analogy": "Con số chênh lệch chốt đuôi ngay sau 大/小.",
+      "optionExplanations": {
+        "0": "Sai vì đặt 三岁 trước 小.",
+        "1": "Sai vì thêm 个 trước 岁.",
+        "2": "Dùng 没有 với nghĩa so sánh ngược khó hiểu."
+      }
+    },
+    {
+      "question": "Điền đúng 再 hoặc 又: 昨天他迟到了，今天他___迟到了。(Hôm qua anh ấy đi muộn, hôm nay lại đi muộn nữa rồi.)",
+      "questionType": "single",
+      "options": ["又 (yòu)", "也 (yě)", "才 (cái)", "再 (zài)"],
+      "correctIndices": [0],
+      "explanation": "Sự việc lặp lại ĐÃ thực sự xảy ra rồi (今天他…迟到了) nên bắt buộc dùng 又 (yòu).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "pho-tu-tai-hien-tu-vung",
+      "level": "apply",
+      "hint": "Chú ý đây là chuyện ĐÃ xảy ra hay lời hẹn tương lai?",
+      "analogy": "Đã lặp lại thực tế rồi → 又; hẹn lần sau → 再.",
+      "optionExplanations": {
+        "1": "也 nghĩa là \"cũng\", không nhấn mạnh sự lặp lại cùng một người.",
+        "2": "才 nghĩa là \"mãi mới\", không phải \"lại lần nữa\".",
+        "3": "再 chỉ dùng cho sự lặp lại CHƯA xảy ra (ví dụ 明天别再迟到了)."
+      }
+    },
+    {
+      "question": "Điền đúng 再 hoặc 又: 没听清楚，请你___说一遍。(Chưa nghe rõ, mời bạn nói lại một lần nữa.)",
+      "questionType": "single",
+      "options": ["已经 (yǐjīng)", "再 (zài)", "正在 (zhèngzài)", "又 (yòu)"],
+      "correctIndices": [1],
+      "explanation": "Vì lời nói lại CHƯA xảy ra (đang nhờ đối phương lặp lại), phải dùng 再 (zài): 请再说一遍。",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "pho-tu-tai-hien-tu-vung",
+      "level": "apply",
+      "hint": "Hành động được nhờ vả này sắp xảy ra hay đã qua?",
+      "analogy": "Đề nghị/nhờ nói lại → gọi 再.",
+      "optionExplanations": {
+        "0": "已经 nghĩa là \"đã\".",
+        "2": "正在 nghĩa là \"đang\".",
+        "3": "又 chỉ dùng khi người đó đã lỡ nói lại rồi."
+      }
+    },
+    {
+      "question": "So sánh nghĩa hai câu: (A) 他七点就来了。 và (B) 他九点才来。 Chọn nhận xét ĐÚNG:",
+      "questionType": "single",
+      "options": [
+        "Câu A sai vì 就 không đi với 了",
+        "A nhấn mạnh đến MUỘN; B nhấn mạnh đến SỚM",
+        "A nhấn mạnh đến SỚM/NHANH; B nhấn mạnh đến MUỘN/CHẬM",
+        "Cả hai câu mang cùng sắc thái thời gian"
+      ],
+      "correctIndices": [2],
+      "explanation": "就 biểu thị sớm, thuận lợi (và thường đi với 了). 才 biểu thị muộn, mãi mới (và thường không kèm 了 sau động từ).",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "pho-tu-tai-hien-tu-vung",
+      "level": "understand",
+      "hint": "So sánh giờ đến 7 giờ (就) với 9 giờ (才).",
+      "analogy": "就 = nhanh chân đến sớm; 才 = lết mãi mới tới.",
+      "optionExplanations": {
+        "0": "就 rất hay kết hợp với 了 ở cuối câu.",
+        "1": "Ngược hoàn toàn sắc thái giữa 就 và 才.",
+        "3": "Hai từ này mang ý nghĩa cảm nhận trái ngược hẳn nhau."
+      }
+    },
+    {
+      "question": "Trong câu \"我去图书馆还书。\" (Tôi đi thư viện trả sách), chữ 还 đọc âm Pinyin nào?",
+      "questionType": "single",
+      "options": ["hǎi", "hái", "hāi", "huán"],
+      "correctIndices": [3],
+      "explanation": "还 là chữ đa âm rất quan trọng: đọc huán khi là động từ \"trả lại\" (还书, 还钱); đọc hái khi là phó từ \"vẫn, còn\" (还在家).",
+      "points": 2,
+      "durationSeconds": 50,
+      "topic": "pho-tu-tai-hien-tu-vung",
+      "level": "understand",
+      "hint": "Đây là hành động trả sách hay phó từ \"vẫn còn\"?",
+      "analogy": "Còn ở nhà = hái; hoàn trả sách = huán (âm Hán-Việt: hoàn).",
+      "optionExplanations": {
+        "0": "hǎi là chữ 海 (biển).",
+        "1": "hái nghĩa là \"vẫn, còn\" (ví dụ 我还要一杯茶).",
+        "2": "Không có âm đọc chuẩn hāi cho chữ 还."
+      }
+    },
+    {
+      "question": "Điền cặp phó từ thời gian đúng: 老师___进教室了，同学们___在看书。(Cô giáo đã vào lớp rồi, các bạn học sinh vẫn đang đọc sách.)",
+      "questionType": "single",
+      "options": ["已经 … 还", "还 … 已经", "正在 … 再", "又 … 才"],
+      "correctIndices": [0],
+      "explanation": "已经 (đã) kết hợp 了 diễn tả việc cô vào lớp hoàn tất; 还在 (vẫn đang) diễn tả trạng thái đọc sách tiếp diễn.",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "pho-tu-tai-hien-tu-vung",
+      "level": "apply",
+      "hint": "Vế 1 = đã xong, Vế 2 = vẫn còn tiếp diễn.",
+      "analogy": "Một việc vừa xong (已经), một việc chưa dừng (还).",
+      "optionExplanations": {
+        "1": "Đảo ngược thứ tự 已经 và 还.",
+        "2": "再 không dùng diễn tả hành động đang tiếp diễn.",
+        "3": "Sai cả nghĩa lẫn cấu trúc."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các câu dùng đúng 再, 又, 正在, 准备:",
+      "questionType": "multi",
+      "options": [
+        "我准备下个月考试。",
+        "妈妈正在厨房做饭呢。",
+        "星期六我再去找你玩。",
+        "他昨天再买了一件衣服。"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "准备 (dự định), 正在…呢 (đang) và 再去 (chưa xảy ra, thứ Bảy mới đi) đều đúng. Riêng câu 4 nói 昨天 (quá khứ) nên phải dùng 又, không dùng 再.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "pho-tu-tai-hien-tu-vung",
+      "level": "apply",
+      "hint": "Soi kỹ mốc thời gian 昨天 ở câu cuối cùng.",
+      "analogy": "昨天 đi với 又; 星期六 sắp tới đi với 再.",
+      "optionExplanations": {
+        "3": "Sai vì 昨天 là quá khứ, phải sửa thành 又买了一件衣服。"
+      }
+    }
+  ]
+}

@@ -1,0 +1,845 @@
+{
+  "$schema": "./quiz-pack.schema.json",
+  "id": "tieng-trung-nghe-phan-biet-am-vi",
+  "slug": "tieng-trung-nghe-phan-biet-am-vi",
+  "title": "Tiếng Trung: Luyện nghe & Phân biệt âm gần giống",
+  "description": "25 câu luyện nghe – phân biệt thanh điệu (妈/麻/马/骂, 买/卖), âm bật hơi/không bật hơi (包/跑, 八/怕, 刀/桃), âm đầu lưỡi vs uốn lưỡi vs mặt lưỡi (十/四, 早/找, 七/西) và vận mẫu mũi trước/sau (in/ing, en/eng). Đề bài dùng chữ Hán rõ ràng tương thích đọc giọng TTS zh-CN, kèm sơ đồ SVG cao độ thanh điệu và khẩu hình.",
+  "category": "tieng-trung",
+  "difficulty": "medium",
+  "language": "zh-CN",
+  "published": true,
+  "tags": ["tieng-trung", "nghe-hieu", "pinyin", "thanh-dieu"],
+  "logo": "/logos/chinese.svg",
+  "lessons": [
+    {
+      "id": "bai-1-bon-thanh-dieu-co-ban",
+      "topic": "bon-thanh-dieu-co-ban",
+      "title": "4 thanh điệu chuẩn & biến điệu: 妈/麻/马/骂, 买/卖",
+      "summary": "Tiếng Trung phổ thông có 4 thanh điệu chính theo thang cao độ 1 (thấp nhất) đến 5 (cao nhất): Thanh 1 (55, cao ngang đều như ngân dài), Thanh 2 (35, vút lên dứt khoát như dấu sắc nhẹ), Thanh 3 (214, trầm sâu đáy rồi hơi móc lên; trước âm tiết khác thường chỉ đọc nửa thanh 3 trầm 21), Thanh 4 (51, rơi thẳng nhanh như chặt mạnh xuống). Khi hai thanh 3 đứng liền nhau (你好), chữ trước đổi sang thanh 2 (ní hǎo).",
+      "analogy": "Tưởng tượng dây đàn cao độ 1–5: Thanh 1 kéo thẳng trên đỉnh; Thanh 2 đi lên dốc; Thanh 3 xuống thung lũng; Thanh 4 tuột cầu trượt thật nhanh.",
+      "code": "妈 mā (55 - mẹ) | 麻 má (35 - cây gai/tê)\n马 mǎ (214 - con ngựa) | 骂 mà (51 - mắng)\n买 mǎi (3 - mua) vs 卖 mài (4 - bán)\n你好 nǐ hǎo → đọc thực tế: ní hǎo",
+      "terms": [
+        "阴平 (Thanh 1)",
+        "阳平 (Thanh 2)",
+        "上声 (Thanh 3)",
+        "去声 (Thanh 4)",
+        "轻声 (Thanh nhẹ)",
+        "变调 (Thanh 3)",
+        "买/卖"
+      ]
+    },
+    {
+      "id": "bai-2-am-bat-hoi-va-khong-bat-hoi",
+      "topic": "am-bat-hoi-va-khong-bat-hoi",
+      "title": "Âm không bật hơi vs Bật hơi: 包/跑, 八/怕, 刀/桃",
+      "summary": "Lỗi phát âm và nghe nhầm phổ biến nhất của người Việt là không tách được 6 cặp bật hơi: b/p, d/t, g/k, j/q, z/c, zh/ch. Các âm b, d, g KHÔNG rung mạnh như b/d/g tiếng Việt mà gần như âm p/t/k không bật hơi. Các âm p, t, k, q, c, ch PHẢI bật ra luồng hơi mạnh (đặt tờ giấy mỏng trước miệng sẽ thấy giấy bay rung rõ rệt).",
+      "analogy": "Bật hơi giống thổi nhẹ ngọn nến sinh nhật: nói 八 (bā) lửa đứng yên, nói 怕 (pà) lửa rung nghiêng.",
+      "code": "b (không bật) ↔ p (bật hơi): 八/怕, 包/跑\nd (không bật) ↔ t (bật hơi): 刀/桃, 大/他\ng (không bật) ↔ k (bật hơi): 哥/渴\nj (không bật) ↔ q (bật hơi): 机/七",
+      "terms": ["不送气音", "送气音"]
+    },
+    {
+      "id": "bai-3-am-dau-luoi-va-uon-luoi",
+      "topic": "am-dau-luoi-va-uon-luoi",
+      "title": "Thẳng lưỡi (z/c/s), uốn lưỡi (zh/ch/sh) & mặt lưỡi (j/q/x)",
+      "summary": "Nhóm z, c, s đặt đầu lưỡi thẳng sát mặt sau răng cửa (giống s/x nhẹ, không uốn). Nhóm zh, ch, sh, r uốn cong đầu lưỡi chạm lên vòm cứng phía sau lợi (tiếng dày, ấm hơn). Riêng nhóm j, q, x ép dẹt mặt lưỡi lên vòm cứng và luôn đi cùng i hoặc ü (lưu ý bỏ dấu hai chấm khi viết ju, qu, xu). Cặp kinh điển nhất để luyện tai là 十 (shí) vs 四 (sì) và 早 (zǎo) vs 找 (zhǎo).",
+      "analogy": "z/c/s cười nhẹ đầu lưỡi thẳng; zh/ch/sh cuộn lưỡi thành hình cái thìa; j/q/x dẹt lưỡi mỉm cười ngang.",
+      "code": "十 shí (10 - uốn lưỡi) vs 四 sì (4 - thẳng lưỡi)\n找 zhǎo (tìm - uốn lưỡi) vs 早 zǎo (sớm - thẳng lưỡi)\n七 qī (7 - bật hơi mặt lưỡi) vs 西 xī (tây - xát mặt lưỡi)",
+      "terms": [
+        "平舌音 (z/c/s)",
+        "翘舌音 (zh/ch/sh)",
+        "舌面音 (j/q/x)",
+        "十/四"
+      ]
+    },
+    {
+      "id": "bai-4-van-mau-mui-n-ng",
+      "topic": "van-mau-mui-n-ng",
+      "title": "Âm mũi trước (-n) vs Âm mũi sau (-ng): in/ing, en/eng",
+      "summary": "Với âm mũi trước (-n như in, en, an), khi kết thúc âm tiết đầu lưỡi chạm vào lợi trên và luồng hơi gọn trước khoang miệng. Với âm mũi sau (-ng như ing, eng, ang), cuống lưỡi nâng về phía vòm mềm, miệng mở rộng và âm vang sâu từ phía sau mũi/cổ họng. Nhầm hai đuôi này dễ biến 心 (xīn - tim) thành 星 (xīng - ngôi sao), hay 认真 thành 认正.",
+      "analogy": "Đuôi -n phát âm gọn ở đầu mũi phía trước; đuôi -ng ngân sâu trầm giống tiếng chuông đồng phía sau cổ họng.",
+      "code": "in ↔ ing: 心 xīn (tim) vs 星 xīng (sao), 新/星\nen ↔ eng: 盆 pén (chậu) vs 朋 péng (bạn), 真/争\nan ↔ ang: 山 shān (núi) vs 商 shāng (thương)",
+      "terms": ["前鼻音 (-n)", "后鼻音 (-ng)"]
+    }
+  ],
+  "terms": [
+    {
+      "term": "阴平 (Thanh 1: 55)",
+      "definition": "Đọc cao, phẳng, đều hơi ở mức cao nhất (5-5), không lên không xuống.",
+      "analogy": "Ngân một nốt nhạc cao giữ nguyên không run.",
+      "confuseWith": "Dễ bị hạ giọng nhầm sang thanh 4 hoặc lửng ở mức 3.",
+      "example": "妈妈今天来了。\nMāma jīntiān lái le.\nMẹ hôm nay đã đến rồi.",
+      "topic": "bon-thanh-dieu-co-ban"
+    },
+    {
+      "term": "阳平 (Thanh 2: 35)",
+      "definition": "Đi từ tầm giữa vút lên cao (3-5), gọn và sáng như câu hỏi ngắn \"hả?\".",
+      "analogy": "Đường lên dốc ngắn nhưng chắc nhịp.",
+      "confuseWith": "Dễ nhầm với thanh 3 khi đọc nửa cuối móc lên.",
+      "example": "我想学习汉语。\nWǒ xiǎng xuéxí Hànyǔ.\nTôi muốn học tiếng Trung.",
+      "topic": "bon-thanh-dieu-co-ban"
+    },
+    {
+      "term": "上声 (Thanh 3: 214)",
+      "definition": "Hạ xuống rất thấp ở cổ họng (2-1) rồi mới móc lên (4) khi đứng cuối câu/đơn lẻ.",
+      "analogy": "Xuống đáy thung lũng rồi mới ngoi lên.",
+      "confuseWith": "Trước thanh 1, 2, 4 chỉ đọc phần trầm (21), không móc cao lên.",
+      "example": "这匹马很好。\nZhè pǐ mǎ hěn hǎo.\nCon ngựa này rất đẹp/tốt.",
+      "topic": "bon-thanh-dieu-co-ban"
+    },
+    {
+      "term": "去声 (Thanh 4: 51)",
+      "definition": "Rơi nhanh, mạnh và dứt khoát từ đỉnh (5) xuống đáy (1).",
+      "analogy": "Như tiếng hô \"không!\" hoặc tiếng chặt dứt khoát.",
+      "confuseWith": "Người Việt hay đọc yếu thành thanh nặng hoặc thanh huyền.",
+      "example": "他去卖水果。\nTā qù mài shuǐguǒ.\nAnh ấy đi bán trái cây.",
+      "topic": "bon-thanh-dieu-co-ban"
+    },
+    {
+      "term": "轻声 (Thanh nhẹ)",
+      "definition": "Đọc ngắn, nhẹ, không dấu thanh; cao độ phụ thuộc vào âm tiết đứng trước.",
+      "analogy": "Tiếng vọng nhỏ thả lỏng sau âm tiết chính.",
+      "confuseWith": "Ví dụ chữ ba trong 爸爸 đọc nhẹ, không kéo nặng bàbà.",
+      "example": "谢谢你！\nXièxie nǐ!\nCảm ơn bạn!",
+      "topic": "bon-thanh-dieu-co-ban"
+    },
+    {
+      "term": "变调 (Thanh 3)",
+      "definition": "Khi 2 thanh 3 đứng sát nhau, chữ đầu biến thành thanh 2 (nǐ hǎo → ní hǎo).",
+      "analogy": "Hai thung lũng sát nhau làm trượt nhịp nên đẩy vế đầu lên đỉnh.",
+      "confuseWith": "Chữ viết Pinyin chuẩn vẫn ghi nǐ hǎo, chỉ khi phát âm mới đọc ní hǎo.",
+      "example": "你好，可以吗？\nNǐ hǎo, kěyǐ ma?\nXin chào, được không ạ?",
+      "topic": "bon-thanh-dieu-co-ban"
+    },
+    {
+      "term": "买 (mǎi) vs 卖 (mài)",
+      "definition": "Cặp âm tiết đối nghĩa chỉ khác đúng dấu thanh 3 (mua) và thanh 4 (bán).",
+      "analogy": "Trầm xuống suy nghĩ chọn mua (mǎi); hét dứt khoát rao bán (mài).",
+      "confuseWith": "Nghe nhầm dấu thanh sẽ đảo ngược 100% ý nghĩa giao dịch.",
+      "example": "我买书，他卖书。\nWǒ mǎi shū, tā mài shū.\nTôi mua sách, anh ấy bán sách.",
+      "topic": "bon-thanh-dieu-co-ban"
+    },
+    {
+      "term": "不送气音 (Không bật hơi)",
+      "definition": "Gồm b, d, g, j, z, zh — luồng hơi đi ra nhẹ, gần như giữ kín trước khi mở âm.",
+      "analogy": "Đọc sát tờ giấy mà giấy hầu như đứng im.",
+      "confuseWith": "Khác b/d/g hữu thanh tiếng Việt; b trong 爸爸 nghe gần giống p không hơi.",
+      "example": "八个包子。\nBā gè bāozi.\nTám cái bánh bao.",
+      "topic": "am-bat-hoi-va-khong-bat-hoi"
+    },
+    {
+      "term": "送气音 (Bật hơi)",
+      "definition": "Gồm p, t, k, q, c, ch — buộc phải đẩy luồng hơi mạnh thoát qua miệng.",
+      "analogy": "Tờ giấy mỏng trước miệng bị thổi bay rõ rệt.",
+      "confuseWith": "Nếu không bật hơi, 跑 (chạy) sẽ biến thành 饱 (no) và 桃 (đào) biến thành 刀 (dao).",
+      "example": "他跑步去超市。\nTā pǎobù qù chāoshì.\nAnh ấy chạy bộ đi siêu thị.",
+      "topic": "am-bat-hoi-va-khong-bat-hoi"
+    },
+    {
+      "term": "平舌音 (z / c / s)",
+      "definition": "Âm đầu lưỡi thẳng sát mặt sau răng cửa trên, không uốn cong.",
+      "analogy": "Đặt lưỡi thẳng giống đọc nhẹ chữ x/ch/ts gần răng.",
+      "confuseWith": "Nhầm sang zh/ch/sh sẽ biến 四 (4) thành 十 (10) hoặc 早 (sớm) thành 找 (tìm).",
+      "example": "早上四点起床。\nZǎoshang sì diǎn qǐchuáng.\nDậy lúc 4 giờ sáng.",
+      "topic": "am-dau-luoi-va-uon-luoi"
+    },
+    {
+      "term": "翘舌音 (zh / ch / sh / r)",
+      "definition": "Âm uốn lưỡi: cuộn đầu lưỡi ngược lên sát vòm cứng phía sau lợi.",
+      "analogy": "Âm phát ra dày, ấm và có độ vang phía sau răng.",
+      "confuseWith": "Đừng nhầm với z/c/s hoặc phát âm phẳng giống tiếng Việt địa phương.",
+      "example": "他在找十本书。\nTā zài zhǎo shí běn shū.\nAnh ấy đang tìm 10 quyển sách.",
+      "topic": "am-dau-luoi-va-uon-luoi"
+    },
+    {
+      "term": "舌面音 (j / q / x)",
+      "definition": "Âm mặt lưỡi: đầu lưỡi hạ thấp sau răng dưới, mặt lưỡi nâng sát vòm cứng.",
+      "analogy": "Miệng kéo ngang hơi mỉm cười khi phát âm.",
+      "confuseWith": "Chữ q bật hơi mạnh; chữ x gió nhẹ sắc hơn sh (uốn lưỡi).",
+      "example": "七点去西瓜店。\nQī diǎn qù xīguā diàn.\n7 giờ đi cửa hàng dưa hấu.",
+      "topic": "am-dau-luoi-va-uon-luoi"
+    },
+    {
+      "term": "十 (shí) vs 四 (sì)",
+      "definition": "Cặp số hay gây nhầm lẫn giao dịch nhất: shí (10 - uốn lưỡi, thanh 2) và sì (4 - thẳng lưỡi, thanh 4).",
+      "analogy": "Nghe hai manh mối cùng lúc: uốn lưỡi + lên dốc = 10; thẳng lưỡi + chặt xuống = 4.",
+      "confuseWith": "Đặc biệt chú ý khi nghe số điện thoại, giá tiền (十块 vs 四块).",
+      "example": "十四和四十不一样。\nShísì hé sìshí bù yíyàng.\n14 và 40 không giống nhau.",
+      "topic": "am-dau-luoi-va-uon-luoi"
+    },
+    {
+      "term": "前鼻音 (-n: in/en/an)",
+      "definition": "Vận mẫu mũi trước: kết thúc bằng đầu lưỡi chạm lợi trên, âm gọn gàng.",
+      "analogy": "Khép đầu lưỡi ngay phía trước hàm răng.",
+      "confuseWith": "Dễ nghe nhầm sang -ng khi nói nhanh hoặc ở người nghe miền Nam Việt Nam.",
+      "example": "今天天气真好。\nJīntiān tiānqì zhēn hǎo.\nHôm nay thời tiết thật đẹp.",
+      "topic": "van-mau-mui-n-ng"
+    },
+    {
+      "term": "后鼻音 (-ng: ing/eng/ang)",
+      "definition": "Vận mẫu mũi sau: cuống lưỡi nâng lên vòm mềm, âm ngân sâu vọng sau mũi.",
+      "analogy": "Cảm giác âm ngân \"ng\" vang lên sâu bên trong khoang họng.",
+      "confuseWith": "Cặp dễ nhầm nhất: 心/星 (xīn/xīng), 盆/朋 (pén/péng), 真/争 (zhēn/zhēng).",
+      "example": "天上有星星。\nTiānshàng yǒu xīngxing.\nTrên trời có những ngôi sao.",
+      "topic": "van-mau-mui-n-ng"
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "comp-aspiration",
+      "title": "Âm không bật hơi vs Âm bật hơi",
+      "analogy": "Dùng bài test tờ giấy mỏng trước miệng để tự kiểm chứng.",
+      "columns": [
+        "Không bật hơi (b, d, g, j, z, zh)",
+        "Bật hơi (p, t, k, q, c, ch)"
+      ],
+      "rows": [
+        {
+          "aspect": "Luồng hơi thoát ra",
+          "a": "Rất nhẹ, tờ giấy đứng yên",
+          "b": "Mạnh, tờ giấy bay rung rõ"
+        },
+        {
+          "aspect": "Cặp ví dụ dễ nhầm",
+          "a": "包 (bāo), 八 (bā), 刀 (dāo), 机 (jī)",
+          "b": "跑 (pǎo), 怕 (pà), 桃 (táo), 七 (qī)"
+        },
+        {
+          "aspect": "Lưu ý cho người Việt",
+          "a": "Đừng đọc hữu thanh quá nặng",
+          "b": "Bắt buộc đẩy hơi dứt khoát hơn"
+        }
+      ]
+    },
+    {
+      "id": "comp-zcs-zhchsh",
+      "title": "Âm thẳng lưỡi (z/c/s) vs Uốn lưỡi (zh/ch/sh)",
+      "analogy": "Thẳng lưỡi cho âm mảnh sắc; uốn lưỡi cho âm dày và ấm.",
+      "columns": ["Thẳng lưỡi (z, c, s)", "Uốn lưỡi (zh, ch, sh)"],
+      "rows": [
+        {
+          "aspect": "Vị trí đầu lưỡi",
+          "a": "Đặt thẳng sát sau răng cửa",
+          "b": "Cuộn cong chạm vòm cứng sau lợi"
+        },
+        {
+          "aspect": "Cặp từ đối chiếu",
+          "a": "四 (sì - 4), 早 (zǎo - sớm)",
+          "b": "十 (shí - 10), 找 (zhǎo - tìm)"
+        },
+        {
+          "aspect": "Cặp bật hơi bên trong",
+          "a": "z (không bật) ↔ c (bật hơi)",
+          "b": "zh (không bật) ↔ ch (bật hơi)"
+        }
+      ]
+    },
+    {
+      "id": "comp-n-ng",
+      "title": "Vận mẫu mũi trước (-n) vs Mũi sau (-ng)",
+      "analogy": "-n đóng ở đầu lưỡi; -ng ngân ở cuống lưỡi.",
+      "columns": ["Mũi trước (-n)", "Mũi sau (-ng)"],
+      "rows": [
+        {
+          "aspect": "Vị trí khép hơi",
+          "a": "Đầu lưỡi chạm lợi trên",
+          "b": "Cuống lưỡi nâng lên vòm mềm"
+        },
+        {
+          "aspect": "Độ mở âm thanh",
+          "a": "Gọn, hẹp, rõ trước miệng",
+          "b": "Rộng, sâu, ngân vang trong mũi"
+        },
+        {
+          "aspect": "Cặp tối thiểu",
+          "a": "心 (xīn), 盆 (pén), 真 (zhēn)",
+          "b": "星 (xīng), 朋 (péng), 争 (zhēng)"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "Quan sát đường cao độ màu xanh (5-5) trong sơ đồ dưới. Chữ Hán nào khớp với thanh điệu này?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 154' width='320' height='154'%3E%3Crect x='2' y='2' width='316' height='150' rx='12' fill='%23f8fafc' stroke='%23cbd5e1' stroke-width='2'/%3E%3Ctext x='160' y='20' text-anchor='middle' font-family='sans-serif' font-size='12' font-weight='600' fill='%23475569'%3ENhận diện thanh điệu qua biểu đồ cao độ%3C/text%3E%3Crect x='16' y='28' width='288' height='112' rx='8' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='1.2'/%3E%3Cline x1='46' y1='38' x2='288' y2='38' stroke='%23e2e8f0' stroke-width='1.2' stroke-dasharray='4 3'/%3E%3Ctext x='34' y='42' text-anchor='end' font-family='sans-serif' font-size='11' font-weight='600' fill='%2364748b'%3E5%3C/text%3E%3Cline x1='46' y1='60' x2='288' y2='60' stroke='%23e2e8f0' stroke-width='1.2' stroke-dasharray='4 3'/%3E%3Ctext x='34' y='64' text-anchor='end' font-family='sans-serif' font-size='11' font-weight='600' fill='%2364748b'%3E4%3C/text%3E%3Cline x1='46' y1='82' x2='288' y2='82' stroke='%23e2e8f0' stroke-width='1.2' stroke-dasharray='4 3'/%3E%3Ctext x='34' y='86' text-anchor='end' font-family='sans-serif' font-size='11' font-weight='600' fill='%2364748b'%3E3%3C/text%3E%3Cline x1='46' y1='104' x2='288' y2='104' stroke='%23e2e8f0' stroke-width='1.2' stroke-dasharray='4 3'/%3E%3Ctext x='34' y='108' text-anchor='end' font-family='sans-serif' font-size='11' font-weight='600' fill='%2364748b'%3E2%3C/text%3E%3Cline x1='46' y1='126' x2='288' y2='126' stroke='%23e2e8f0' stroke-width='1.2' stroke-dasharray='4 3'/%3E%3Ctext x='34' y='130' text-anchor='end' font-family='sans-serif' font-size='11' font-weight='600' fill='%2364748b'%3E1%3C/text%3E%3Cpath d='M68 38 L254 38' stroke='%232563eb' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='68' cy='38' r='4.5' fill='%232563eb'/%3E%3Ccircle cx='254' cy='38' r='4.5' fill='%232563eb'/%3E%3Ctext x='162' y='56' text-anchor='middle' font-family='sans-serif' font-size='12' font-weight='700' fill='%232563eb'%3E5 → 5%3C/text%3E%3C/svg%3E",
+      "options": [
+        "骂 (mà - mắng)",
+        "妈 (mā - mẹ)",
+        "麻 (má - tê/cây gai)",
+        "马 (mǎ - con ngựa)"
+      ],
+      "correctIndices": [1],
+      "explanation": "Đường cao ngang phẳng ở mức 5-5 là Thanh 1 (阴平), tương ứng chữ 妈 (mā - mẹ).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "bon-thanh-dieu-co-ban",
+      "level": "recognize",
+      "hint": "Đường nét giữ cao đều tuyệt đối từ đầu tới cuối.",
+      "analogy": "Như bấm giữ một nốt cao duy nhất trên đàn.",
+      "optionExplanations": {
+        "0": "骂 (mà) là thanh 4 (5-1, đường rơi mạnh xuống).",
+        "2": "麻 (má) là thanh 2 (3-5, đường vút lên).",
+        "3": "马 (mǎ) là thanh 3 (2-1-4, đường võng xuống rồi lên)."
+      }
+    },
+    {
+      "question": "Quan sát đường cao độ màu đỏ (2-1-4) trong sơ đồ dưới. Chữ nào mang thanh điệu này?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 154' width='320' height='154'%3E%3Crect x='2' y='2' width='316' height='150' rx='12' fill='%23f8fafc' stroke='%23cbd5e1' stroke-width='2'/%3E%3Ctext x='160' y='20' text-anchor='middle' font-family='sans-serif' font-size='12' font-weight='600' fill='%23475569'%3EĐường cao độ võng sâu xuống đáy%3C/text%3E%3Crect x='16' y='28' width='288' height='112' rx='8' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='1.2'/%3E%3Cline x1='46' y1='38' x2='288' y2='38' stroke='%23e2e8f0' stroke-width='1.2' stroke-dasharray='4 3'/%3E%3Ctext x='34' y='42' text-anchor='end' font-family='sans-serif' font-size='11' font-weight='600' fill='%2364748b'%3E5%3C/text%3E%3Cline x1='46' y1='60' x2='288' y2='60' stroke='%23e2e8f0' stroke-width='1.2' stroke-dasharray='4 3'/%3E%3Ctext x='34' y='64' text-anchor='end' font-family='sans-serif' font-size='11' font-weight='600' fill='%2364748b'%3E4%3C/text%3E%3Cline x1='46' y1='82' x2='288' y2='82' stroke='%23e2e8f0' stroke-width='1.2' stroke-dasharray='4 3'/%3E%3Ctext x='34' y='86' text-anchor='end' font-family='sans-serif' font-size='11' font-weight='600' fill='%2364748b'%3E3%3C/text%3E%3Cline x1='46' y1='104' x2='288' y2='104' stroke='%23e2e8f0' stroke-width='1.2' stroke-dasharray='4 3'/%3E%3Ctext x='34' y='108' text-anchor='end' font-family='sans-serif' font-size='11' font-weight='600' fill='%2364748b'%3E2%3C/text%3E%3Cline x1='46' y1='126' x2='288' y2='126' stroke='%23e2e8f0' stroke-width='1.2' stroke-dasharray='4 3'/%3E%3Ctext x='34' y='130' text-anchor='end' font-family='sans-serif' font-size='11' font-weight='600' fill='%2364748b'%3E1%3C/text%3E%3Cpath d='M68 104 L132 126 Q186 112 254 60' stroke='%23dc2626' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='68' cy='104' r='4.5' fill='%23dc2626'/%3E%3Ccircle cx='132' cy='126' r='4.5' fill='%23dc2626'/%3E%3Ccircle cx='254' cy='60' r='4.5' fill='%23dc2626'/%3E%3Ctext x='170' y='56' text-anchor='middle' font-family='sans-serif' font-size='12' font-weight='700' fill='%23dc2626'%3E2 → 1 → 4%3C/text%3E%3C/svg%3E",
+      "options": [
+        "麻 (má - tê)",
+        "马 (mǎ - con ngựa)",
+        "妈 (mā - mẹ)",
+        "骂 (mà - mắng)"
+      ],
+      "correctIndices": [1],
+      "explanation": "Đường hạ từ mức 2 xuống đáy 1 rồi móc lên mức 4 là Thanh 3 (上声), tương ứng chữ 马 (mǎ).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "bon-thanh-dieu-co-ban",
+      "level": "recognize",
+      "hint": "Thanh điệu duy nhất xuống tận vạch 1 rồi mới móc lên.",
+      "analogy": "Đường đi giống hình chiếc võng trũng sâu ở giữa.",
+      "optionExplanations": {
+        "0": "麻 (má) là thanh 2 (3-5).",
+        "2": "妈 (mā) là thanh 1 (5-5).",
+        "3": "骂 (mà) là thanh 4 (5-1)."
+      }
+    },
+    {
+      "question": "Quan sát hai đường cao độ màu xanh (A: 2-1-4) và màu đỏ (B: 5-1). Chọn cặp chữ khớp đúng thứ tự A – B:",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 154' width='320' height='154'%3E%3Crect x='2' y='2' width='316' height='150' rx='12' fill='%23f8fafc' stroke='%23cbd5e1' stroke-width='2'/%3E%3Ctext x='160' y='20' text-anchor='middle' font-family='sans-serif' font-size='12' font-weight='600' fill='%23475569'%3ESo sánh cặp thanh 3 và thanh 4 dễ nhầm khi nghe%3C/text%3E%3Crect x='16' y='28' width='288' height='112' rx='8' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='1.2'/%3E%3Cline x1='46' y1='38' x2='288' y2='38' stroke='%23e2e8f0' stroke-width='1.2' stroke-dasharray='4 3'/%3E%3Ctext x='34' y='42' text-anchor='end' font-family='sans-serif' font-size='11' font-weight='600' fill='%2364748b'%3E5%3C/text%3E%3Cline x1='46' y1='60' x2='288' y2='60' stroke='%23e2e8f0' stroke-width='1.2' stroke-dasharray='4 3'/%3E%3Ctext x='34' y='64' text-anchor='end' font-family='sans-serif' font-size='11' font-weight='600' fill='%2364748b'%3E4%3C/text%3E%3Cline x1='46' y1='82' x2='288' y2='82' stroke='%23e2e8f0' stroke-width='1.2' stroke-dasharray='4 3'/%3E%3Ctext x='34' y='86' text-anchor='end' font-family='sans-serif' font-size='11' font-weight='600' fill='%2364748b'%3E3%3C/text%3E%3Cline x1='46' y1='104' x2='288' y2='104' stroke='%23e2e8f0' stroke-width='1.2' stroke-dasharray='4 3'/%3E%3Ctext x='34' y='108' text-anchor='end' font-family='sans-serif' font-size='11' font-weight='600' fill='%2364748b'%3E2%3C/text%3E%3Cline x1='46' y1='126' x2='288' y2='126' stroke='%23e2e8f0' stroke-width='1.2' stroke-dasharray='4 3'/%3E%3Ctext x='34' y='130' text-anchor='end' font-family='sans-serif' font-size='11' font-weight='600' fill='%2364748b'%3E1%3C/text%3E%3Cpath d='M58 104 L100 126 L146 60' stroke='%232563eb' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='58' cy='104' r='4.5' fill='%232563eb'/%3E%3Ccircle cx='100' cy='126' r='4.5' fill='%232563eb'/%3E%3Ccircle cx='146' cy='60' r='4.5' fill='%232563eb'/%3E%3Ctext x='102' y='52' text-anchor='middle' font-family='sans-serif' font-size='12' font-weight='700' fill='%232563eb'%3EA%3C/text%3E%3Cpath d='M184 38 L266 126' stroke='%23dc2626' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='184' cy='38' r='4.5' fill='%23dc2626'/%3E%3Ccircle cx='266' cy='126' r='4.5' fill='%23dc2626'/%3E%3Ctext x='226' y='52' text-anchor='middle' font-family='sans-serif' font-size='12' font-weight='700' fill='%23dc2626'%3EB%3C/text%3E%3C/svg%3E",
+      "options": [
+        "A: 妈 (mā) – B: 麻 (má)",
+        "A: 麻 (má) – B: 骂 (mà)",
+        "A: 买 (mǎi - mua) – B: 卖 (mài - bán)",
+        "A: 卖 (mài - bán) – B: 买 (mǎi - mua)"
+      ],
+      "correctIndices": [2],
+      "explanation": "A là thanh 3 (买 mǎi - mua), B là thanh 4 rơi mạnh 5-1 (卖 mài - bán). Trong giao tiếp thực tế, đây là cặp dễ gây hiểu nhầm ngược nghĩa nhất.",
+      "points": 2,
+      "durationSeconds": 50,
+      "topic": "bon-thanh-dieu-co-ban",
+      "level": "understand",
+      "hint": "A võng trầm xuống trước (thanh 3), B lao thẳng xuống đáy (thanh 4).",
+      "analogy": "Cân nhắc mua = thanh trầm 买; rao dứt khoát bán = thanh 4 mạnh 卖.",
+      "optionExplanations": {
+        "0": "妈/麻 là thanh 1 và thanh 2.",
+        "1": "麻 là thanh 2 đi lên (3-5), không võng xuống.",
+        "3": "Đảo ngược giữa thanh 3 và thanh 4."
+      }
+    },
+    {
+      "question": "Nghe/đọc cụm 你好 (nǐ hǎo) và 可以 (kěyǐ). Khi đọc tự nhiên liên tiếp, thanh điệu âm tiết ĐẦU đổi thành thanh mấy?",
+      "questionType": "single",
+      "options": [
+        "Thanh nhẹ (ni hǎo, ke yǐ)",
+        "Thanh 1 (nī hǎo, kēyǐ)",
+        "Thanh 4 (nì hǎo, kèyǐ)",
+        "Thanh 2 (ní hǎo, kéyǐ)"
+      ],
+      "correctIndices": [3],
+      "explanation": "Quy tắc biến điệu thanh 3: hai âm tiết thanh 3 đi liền nhau thì âm tiết đầu bắt buộc phát âm như thanh 2 (ví dụ: 你好 đọc ní hǎo, 可以 đọc kéyǐ).",
+      "points": 2,
+      "durationSeconds": 50,
+      "topic": "bon-thanh-dieu-co-ban",
+      "level": "understand",
+      "hint": "Không ai đọc liền hai dấu hỏi trầm sâu sát nhau trong tiếng Trung.",
+      "analogy": "Âm đầu nâng lên thanh 2 để lấy đà bước vào thanh 3 thứ hai.",
+      "optionExplanations": {
+        "0": "Không giảm thành thanh nhẹ.",
+        "1": "Không đổi thành thanh 1.",
+        "2": "Không đổi thành thanh 4."
+      }
+    },
+    {
+      "question": "Cặp câu sau nhấn mạnh chữ nào ở âm thanh 4: \"我想问一下。\" (Tôi muốn hỏi chút) và \"我闻到了。\" (Tôi ngửi thấy rồi)?",
+      "questionType": "single",
+      "options": [
+        "问 (wèn - thanh 4) và 闻 (wén - thanh 2)",
+        "Cả hai đều thanh 1",
+        "问 (wén - thanh 2) và 闻 (wèn - thanh 4)",
+        "Cả hai đều thanh 3"
+      ],
+      "correctIndices": [0],
+      "explanation": "问 (wèn - hỏi) mang thanh 4 rơi mạnh 5-1; 闻 (wén - ngửi) mang thanh 2 vút lên 3-5.",
+      "points": 2,
+      "durationSeconds": 50,
+      "topic": "bon-thanh-dieu-co-ban",
+      "level": "understand",
+      "hint": "Nhớ cặp nghĩa: hỏi dứt khoát (wèn) vs ngửi vươn lên (wén).",
+      "analogy": "Ngửi hương hoa nâng lên nhẹ (wén); cất lời hỏi hạ dứt khoát (wèn).",
+      "optionExplanations": {
+        "1": "Không chữ nào mang thanh 1.",
+        "2": "Ngược thanh điệu giữa 问 và 闻.",
+        "3": "Không chữ nào mang thanh 3."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các âm tiết mang Thanh 4 (去声, 5-1) trong nhóm sau:",
+      "questionType": "multi",
+      "options": [
+        "卖 (mài - bán)",
+        "树 (shù - cây)",
+        "骂 (mà - mắng)",
+        "书 (shū - sách)"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "卖 (mài), 树 (shù) và 骂 (mà) đều là thanh 4. Riêng 书 (shū - sách) là thanh 1 (5-5).",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "bon-thanh-dieu-co-ban",
+      "level": "recognize",
+      "hint": "Chú ý phân biệt cặp 书 (shū) và 树 (shù).",
+      "analogy": "Ba âm 卖/树/骂 đều chặt mạnh xuống đáy.",
+      "optionExplanations": {
+        "3": "书 (shū - sách) là thanh 1, kéo ngang cao 5-5."
+      }
+    },
+    {
+      "question": "Từ 爸爸 (bàba - bố) và 谢谢 (xièxie - cảm ơn) có điểm chung gì về thanh điệu âm tiết thứ hai?",
+      "questionType": "single",
+      "options": [
+        "Đều đọc vút lên thanh 2",
+        "Đều đọc kéo dài thanh 1",
+        "Đều đọc thanh nhẹ (轻声), ngắn và thả lỏng",
+        "Đều đọc mạnh thanh 4"
+      ],
+      "correctIndices": [2],
+      "explanation": "Trong từ lặp danh xưng (爸爸, 妈妈, 哥哥) và lời chào/cảm ơn quen thuộc (谢谢), âm tiết thứ hai chuyển thành thanh nhẹ (轻声): đọc ngắn và nhẹ.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "bon-thanh-dieu-co-ban",
+      "level": "understand",
+      "hint": "Nghe phần đuôi chữ thứ hai trong 爸爸 và 谢谢.",
+      "analogy": "Âm đầu nhấn rõ, âm sau buông nhẹ như tiếng vọng.",
+      "optionExplanations": {
+        "0": "Không vút lên thanh 2.",
+        "1": "Không kéo dài thanh 1.",
+        "3": "Không nhấn mạnh thanh 4 lặp lại."
+      }
+    },
+    {
+      "question": "Xem sơ đồ kiểm tra luồng hơi dưới đây. Cặp từ nào minh họa đúng lần lượt [KHÔNG bật hơi] – [BẬT HƠI MẠNH]?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 154' width='320' height='154'%3E%3Crect x='2' y='2' width='316' height='150' rx='12' fill='%23f8fafc' stroke='%23cbd5e1' stroke-width='2'/%3E%3Ctext x='160' y='20' text-anchor='middle' font-family='sans-serif' font-size='12' font-weight='600' fill='%23475569'%3EKiểm tra luồng hơi qua tờ giấy mỏng%3C/text%3E%3Crect x='28' y='46' width='112' height='80' rx='8' fill='%23eff6ff' stroke='%232563eb' stroke-width='1.5'/%3E%3Ctext x='84' y='70' text-anchor='middle' font-family='sans-serif' font-size='13' font-weight='700' fill='%232563eb'%3EKHÔNG bật hơi%3C/text%3E%3Cline x1='54' y1='96' x2='78' y2='96' stroke='%232563eb' stroke-width='3' stroke-linecap='round'/%3E%3Ctext x='84' y='115' text-anchor='middle' font-family='sans-serif' font-size='10.5' fill='%23475569'%3EGiấy hầu như đứng yên%3C/text%3E%3Crect x='180' y='46' width='112' height='80' rx='8' fill='%23fef2f2' stroke='%23dc2626' stroke-width='1.5'/%3E%3Ctext x='236' y='70' text-anchor='middle' font-family='sans-serif' font-size='13' font-weight='700' fill='%23dc2626'%3EBẬT HƠI MẠNH%3C/text%3E%3Cline x1='198' y1='90' x2='272' y2='90' stroke='%23dc2626' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='206' y1='99' x2='264' y2='99' stroke='%23dc2626' stroke-width='3' stroke-linecap='round'/%3E%3Ctext x='236' y='115' text-anchor='middle' font-family='sans-serif' font-size='10.5' fill='%23475569'%3EGiấy rung / thổi rõ%3C/text%3E%3C/svg%3E",
+      "options": [
+        "七 (qī - bảy) – 机 (jī - máy)",
+        "跑 (pǎo - chạy) – 包 (bāo - bao)",
+        "他 (tā - anh ấy) – 大 (dà - to)",
+        "包 (bāo - bánh/bao) – 跑 (pǎo - chạy)"
+      ],
+      "correctIndices": [3],
+      "explanation": "b (trong 包 bāo) là âm không bật hơi; p (trong 跑 pǎo) là âm bật hơi mạnh. Các cặp còn lại đều bị đặt ngược thứ tự.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "am-bat-hoi-va-khong-bat-hoi",
+      "level": "recognize",
+      "hint": "Kiểm tra đúng thứ tự: bên trái KHÔNG bật hơi, bên phải BẬT HƠI.",
+      "analogy": "Nói 包 giấy đứng yên; nói 跑 giấy thổi rung.",
+      "optionExplanations": {
+        "0": "七 (q) bật hơi nằm trước 机 (j) không bật hơi.",
+        "1": "Ngược thứ tự (p bật hơi, b không bật hơi).",
+        "2": "他 (t) bật hơi nằm trước 大 (d) không bật hơi."
+      }
+    },
+    {
+      "question": "Trong cặp 八 (bā - số 8) và 怕 (pà - sợ), điểm khác biệt QUAN TRỌNG nhất khi nghe là gì?",
+      "questionType": "single",
+      "options": [
+        "Bật hơi (p vs b) và thanh điệu (thanh 4 vs thanh 1)",
+        "Uốn lưỡi vs thẳng lưỡi",
+        "Vận mẫu (-a vs -o)",
+        "Âm mũi trước vs mũi sau"
+      ],
+      "correctIndices": [0],
+      "explanation": "八 (bā): không bật hơi, thanh 1. 怕 (pà): bật hơi mạnh, thanh 4 rơi xuống.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "am-bat-hoi-va-khong-bat-hoi",
+      "level": "understand",
+      "hint": "So sánh bā và pà từng chữ cái một.",
+      "analogy": "Hai khóa nghe: kiểm tra tiếng bật hơi ở đầu và độ dốc thanh điệu.",
+      "optionExplanations": {
+        "1": "Cả b và p đều là âm môi, không dùng đầu lưỡi.",
+        "2": "Cả hai đều có chung vận mẫu -a.",
+        "3": "Cả hai không có âm mũi -n hay -ng."
+      }
+    },
+    {
+      "question": "Trong cặp 刀 (dāo - con dao) và 桃 (táo - quả đào), âm tiết nào phải BẬT HƠI mạnh?",
+      "questionType": "single",
+      "options": [
+        "Cả hai đều bật hơi",
+        "桃 (táo)",
+        "刀 (dāo)",
+        "Cả hai đều không bật hơi"
+      ],
+      "correctIndices": [1],
+      "explanation": "Thanh mẫu t trong 桃 (táo) là âm bật hơi mạnh (và thanh 2 đi lên). Còn d trong 刀 (dāo) là âm không bật hơi (thanh 1).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "am-bat-hoi-va-khong-bat-hoi",
+      "level": "recognize",
+      "hint": "Nhớ nhóm bật hơi p, t, k, q, c, ch.",
+      "analogy": "Nói 桃 (táo) phải có luồng hơi bật qua đầu lưỡi rõ ràng.",
+      "optionExplanations": {
+        "0": "Chỉ chữ có thanh mẫu t mới bật hơi.",
+        "2": "d trong 刀 không bật hơi.",
+        "3": "t luôn là âm bật hơi bắt buộc."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các chữ Hán có thanh mẫu BẬT HƠI (p, t, k, q, c, ch):",
+      "questionType": "multi",
+      "options": [
+        "跑 (pǎo - chạy)",
+        "桃 (táo - đào)",
+        "渴 (kě - khát)",
+        "哥 (gē - anh trai)"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "p (跑), t (桃), k (渴) đều là 3 âm bật hơi cốt lõi. Riêng g (哥 gē) là âm không bật hơi.",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "am-bat-hoi-va-khong-bat-hoi",
+      "level": "recognize",
+      "hint": "Cẩn thận đối chiếu cặp g (哥) và k (渴).",
+      "analogy": "Khẩu quyết cặp đôi: b-p, d-t, g-k (chữ sau luôn bật hơi).",
+      "optionExplanations": {
+        "3": "哥 bắt đầu bằng g — thuộc nhóm KHÔNG bật hơi."
+      }
+    },
+    {
+      "question": "Cặp nghe nhầm 哥 (gē - anh trai) và 渴 (kě - khát nước): câu nào diễn đạt \"Anh trai khát nước rồi\"?",
+      "questionType": "single",
+      "options": [
+        "渴渴哥了。 (kěkě gē le)",
+        "可可哥了。 (kěkě gē le)",
+        "哥哥哥了。 (gēge gē le)",
+        "哥哥渴了。 (gēge kě le)"
+      ],
+      "correctIndices": [3],
+      "explanation": "哥哥 (gēge) không bật hơi thanh 1 + nhẹ; 渴 (kě) bật hơi mạnh (k-) thanh 3.",
+      "points": 2,
+      "durationSeconds": 50,
+      "topic": "am-bat-hoi-va-khong-bat-hoi",
+      "level": "apply",
+      "hint": "Anh trai = g (không bật hơi); khát = k (bật hơi).",
+      "analogy": "Phân tách g và k giúp không bao giờ nhầm người với cơn khát.",
+      "optionExplanations": {
+        "0": "Đảo ngược hoàn toàn cả hai từ.",
+        "1": "可可 là cacao/tên riêng, không phải anh trai.",
+        "2": "Sai chữ 哥 thay cho 渴."
+      }
+    },
+    {
+      "question": "Trong cặp 飞机 (fēijī - máy bay) và 七点 (qī diǎn - 7 giờ), thanh mẫu j và q khác nhau ra sao?",
+      "questionType": "single",
+      "options": [
+        "j (机) KHÔNG bật hơi; q (七) BẬT HƠI mạnh",
+        "Cả hai đều là âm môi",
+        "j (机) bật hơi; q (七) không bật hơi",
+        "j uốn lưỡi; q thẳng lưỡi"
+      ],
+      "correctIndices": [0],
+      "explanation": "Cả j và q đều là âm mặt lưỡi (mặt lưỡi nâng sát vòm cứng). Điểm khác duy nhất là j không bật hơi, q bật hơi mạnh.",
+      "points": 2,
+      "durationSeconds": 50,
+      "topic": "am-bat-hoi-va-khong-bat-hoi",
+      "level": "understand",
+      "hint": "Đặt tay trước miệng khi đọc 机 (jī) và 七 (qī).",
+      "analogy": "Đôi song sinh cùng vị trí lưỡi, chỉ khác nhau một cú thổi hơi ở chữ q.",
+      "optionExplanations": {
+        "1": "Âm môi là b, p, m, f.",
+        "2": "Ngược hoàn toàn giữa j và q.",
+        "3": "Cả hai đều là âm mặt lưỡi, không phải đầu lưỡi."
+      }
+    },
+    {
+      "question": "Quan sát sơ đồ khẩu hình uốn lưỡi dưới đây. Chữ nào thuộc nhóm âm thanh mẫu này?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 154' width='320' height='154'%3E%3Crect x='2' y='2' width='316' height='150' rx='12' fill='%23f8fafc' stroke='%23cbd5e1' stroke-width='2'/%3E%3Ctext x='160' y='20' text-anchor='middle' font-family='sans-serif' font-size='12' font-weight='600' fill='%23475569'%3EVị trí lưỡi nhóm âm uốn lưỡi%3C/text%3E%3Crect x='16' y='30' width='168' height='110' rx='10' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='1.5'/%3E%3Cpath d='M52 72 Q96 42 156 54' stroke='%230f172a' stroke-width='3' fill='none'/%3E%3Ctext x='110' y='44' text-anchor='middle' font-family='sans-serif' font-size='10' fill='%23475569'%3EVòm cứng%3C/text%3E%3Cpath d='M60 112 Q104 108 118 76 Q121 62 110 60' stroke='%23dc2626' stroke-width='5' stroke-linecap='round' fill='none'/%3E%3Ctext x='110' y='128' text-anchor='middle' font-family='sans-serif' font-size='10.5' font-weight='700' fill='%23dc2626'%3EUốn đầu lưỡi lên%3C/text%3E%3Crect x='196' y='44' width='108' height='80' rx='10' fill='%23fef2f2' stroke='%23dc2626' stroke-width='1.5'/%3E%3Ctext x='250' y='78' text-anchor='middle' font-family='sans-serif' font-size='18' font-weight='700' fill='%23dc2626'%3Ezh / ch / sh%3C/text%3E%3Ctext x='250' y='104' text-anchor='middle' font-family='sans-serif' font-size='11' fill='%230f172a'%3EÂm uốn lưỡi%3C/text%3E%3C/svg%3E",
+      "options": [
+        "早 (zǎo - sớm)",
+        "十 (shí - số 10)",
+        "西 (xī - hướng tây)",
+        "四 (sì - số 4)"
+      ],
+      "correctIndices": [1],
+      "explanation": "十 (shí) mở đầu bằng sh — yêu cầu uốn cong đầu lưỡi lên vòm cứng như hình. 四 (sì) và 早 (zǎo) thẳng lưỡi; 西 (xī) mặt lưỡi.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "am-dau-luoi-va-uon-luoi",
+      "level": "recognize",
+      "hint": "Tìm chữ có chữ h đi sau thanh mẫu (zh, ch, sh).",
+      "analogy": "Chữ h như tín hiệu \"hãy uốn đầu lưỡi lên!\".",
+      "optionExplanations": {
+        "0": "早 (zǎo) là âm thẳng lưỡi (z/c/s).",
+        "2": "西 (xī) là âm mặt lưỡi (j/q/x).",
+        "3": "四 (sì) là âm thẳng lưỡi (z/c/s)."
+      }
+    },
+    {
+      "question": "Nghe/đọc dãy số 十四 (shísì) và 四十 (sìshí). Đâu là cặp nghĩa đúng tương ứng?",
+      "questionType": "single",
+      "options": [
+        "十四 = 44 – 四十 = 10",
+        "十四 = 40 – 四十 = 14",
+        "十四 = 14 (uốn trước, thẳng sau) – 四十 = 40",
+        "Cả hai đều đọc giống nhau"
+      ],
+      "correctIndices": [2],
+      "explanation": "十 (shí - 10) uốn lưỡi thanh 2; 四 (sì - 4) thẳng lưỡi thanh 4. Vậy 十四 = 14, 四十 = 40.",
+      "points": 2,
+      "durationSeconds": 50,
+      "topic": "am-dau-luoi-va-uon-luoi",
+      "level": "understand",
+      "hint": "Tách riêng 十 (10) đứng trước hay đứng sau 四 (4).",
+      "analogy": "Chữ 十 đứng đầu là mười mấy (14); chữ 四 đứng đầu là bốn mươi (40).",
+      "optionExplanations": {
+        "0": "44 là 四十四 (sìshísì).",
+        "1": "Đảo ngược hoàn toàn 14 và 40.",
+        "3": "Phát âm ngược nhau rõ rệt cả khẩu hình lẫn dấu thanh."
+      }
+    },
+    {
+      "question": "Quan sát sơ đồ khẩu hình lưỡi thẳng sau răng. Cặp từ nào cả hai đều dùng âm thẳng lưỡi (z/c/s)?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 154' width='320' height='154'%3E%3Crect x='2' y='2' width='316' height='150' rx='12' fill='%23f8fafc' stroke='%23cbd5e1' stroke-width='2'/%3E%3Ctext x='160' y='20' text-anchor='middle' font-family='sans-serif' font-size='12' font-weight='600' fill='%23475569'%3EĐầu lưỡi thẳng sau răng cửa%3C/text%3E%3Crect x='16' y='30' width='168' height='110' rx='10' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='1.5'/%3E%3Cpath d='M52 72 Q96 44 156 54' stroke='%230f172a' stroke-width='3' fill='none'/%3E%3Crect x='54' y='72' width='8' height='14' fill='%23cbd5e1' stroke='%230f172a' stroke-width='1.2'/%3E%3Cpath d='M64 88 L128 96 Q142 98 150 110' stroke='%232563eb' stroke-width='5' stroke-linecap='round' fill='none'/%3E%3Ctext x='108' y='128' text-anchor='middle' font-family='sans-serif' font-size='10.5' font-weight='700' fill='%232563eb'%3EĐầu lưỡi thẳng sau răng%3C/text%3E%3Crect x='196' y='44' width='108' height='80' rx='10' fill='%23fef2f2' stroke='%232563eb' stroke-width='1.5'/%3E%3Ctext x='250' y='78' text-anchor='middle' font-family='sans-serif' font-size='18' font-weight='700' fill='%232563eb'%3Ez / c / s%3C/text%3E%3Ctext x='250' y='104' text-anchor='middle' font-family='sans-serif' font-size='11' fill='%230f172a'%3EÂm thẳng lưỡi%3C/text%3E%3C/svg%3E",
+      "options": [
+        "七 (qī) và 西 (xī)",
+        "找 (zhǎo) và 十 (shí)",
+        "吃 (chī) và 是 (shì)",
+        "早 (zǎo) và 四 (sì)"
+      ],
+      "correctIndices": [3],
+      "explanation": "早 (zǎo - sớm) và 四 (sì - số 4) đều bắt đầu bằng âm đầu lưỡi thẳng z, s.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "am-dau-luoi-va-uon-luoi",
+      "level": "recognize",
+      "hint": "Loại trừ mọi lựa chọn có chữ zh/ch/sh hoặc j/q/x.",
+      "analogy": "Không có chữ h đằng sau → giữ đầu lưỡi thẳng.",
+      "optionExplanations": {
+        "0": "七 và 西 đều là âm mặt lưỡi q, x.",
+        "1": "找 và 十 đều là âm uốn lưỡi zh, sh.",
+        "2": "吃 và 是 đều là âm uốn lưỡi ch, sh."
+      }
+    },
+    {
+      "question": "Trong cặp 七 (qī - số 7) và 西 (xī - phía tây), sơ đồ khẩu hình nào mô tả đúng vị trí lưỡi?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 154' width='320' height='154'%3E%3Crect x='2' y='2' width='316' height='150' rx='12' fill='%23f8fafc' stroke='%23cbd5e1' stroke-width='2'/%3E%3Ctext x='160' y='20' text-anchor='middle' font-family='sans-serif' font-size='12' font-weight='600' fill='%23475569'%3EMặt lưỡi nâng sát vòm cứng (j / q / x)%3C/text%3E%3Crect x='16' y='30' width='168' height='110' rx='10' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='1.5'/%3E%3Cpath d='M52 72 Q96 42 156 54' stroke='%230f172a' stroke-width='3' fill='none'/%3E%3Cpath d='M60 92 Q90 58 134 62 Q146 66 154 96' stroke='%232563eb' stroke-width='5' stroke-linecap='round' fill='none'/%3E%3Ctext x='108' y='128' text-anchor='middle' font-family='sans-serif' font-size='10.5' font-weight='700' fill='%232563eb'%3EMặt lưỡi sát vòm cứng%3C/text%3E%3Crect x='196' y='44' width='108' height='80' rx='10' fill='%23fef2f2' stroke='%232563eb' stroke-width='1.5'/%3E%3Ctext x='250' y='78' text-anchor='middle' font-family='sans-serif' font-size='18' font-weight='700' fill='%232563eb'%3Ej / q / x%3C/text%3E%3Ctext x='250' y='104' text-anchor='middle' font-family='sans-serif' font-size='11' fill='%230f172a'%3EÂm mặt lưỡi%3C/text%3E%3C/svg%3E",
+      "options": [
+        "Mặt lưỡi nâng dẹt sát vòm cứng; q bật hơi còn x không bật hơi",
+        "Hai môi mím lại rồi bật mở",
+        "Cuộn tròn đầu lưỡi lên vòm cứng như sh",
+        "Đầu lưỡi thẳng chạm giữa hai hàm răng"
+      ],
+      "correctIndices": [0],
+      "explanation": "j, q, x đều là âm mặt lưỡi (舌面音): miệng hơi mỉm cười ngang, mặt lưỡi nâng phẳng sát vòm cứng. Riêng q bật hơi, x là âm xát mềm.",
+      "points": 2,
+      "durationSeconds": 50,
+      "topic": "am-dau-luoi-va-uon-luoi",
+      "level": "understand",
+      "hint": "Chú ý nét màu xanh ở phần mặt giữa của lưỡi trong sơ đồ.",
+      "analogy": "Phát âm x/q khi đang mỉm cười kéo khóe miệng sang hai bên.",
+      "optionExplanations": {
+        "1": "Đó là âm môi b, p, m.",
+        "2": "Đó là cách đọc nhóm uốn lưỡi zh, ch, sh.",
+        "3": "Đó là cách đọc nhóm thẳng lưỡi z, c, s."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các chữ thuộc nhóm âm UỐN LƯỠI (zh, ch, sh):",
+      "questionType": "multi",
+      "options": [
+        "找 (zhǎo - tìm)",
+        "吃 (chī - ăn)",
+        "是 (shì - là)",
+        "词 (cí - từ ngữ)"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "找 (zhǎo), 吃 (chī), 是 (shì) đều uốn lưỡi. Riêng 词 (cí) là âm thẳng lưỡi bật hơi (c), đừng nhầm với 吃 (chī).",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "am-dau-luoi-va-uon-luoi",
+      "level": "recognize",
+      "hint": "Kiểm tra kỹ Pinyin từng chữ xem có h sau z/c/s không.",
+      "analogy": "Thấy zh/ch/sh là cuộn lưỡi; thấy c đơn lẻ là thẳng lưỡi.",
+      "optionExplanations": {
+        "3": "词 (cí) bắt đầu bằng c (thẳng lưỡi bật hơi), không uốn lưỡi."
+      }
+    },
+    {
+      "question": "Cặp câu \"早上好\" (zǎoshang hǎo) và \"找东西\" (zhǎo dōngxi) có cặp chữ dễ nghe nhầm nào?",
+      "questionType": "single",
+      "options": [
+        "好 (hǎo) vs 西 (xī)",
+        "上 (shàng) vs 东 (dōng)",
+        "早 (zǎo - thẳng lưỡi) vs 找 (zhǎo - uốn lưỡi)",
+        "早 (zhǎo) vs 找 (zǎo)"
+      ],
+      "correctIndices": [2],
+      "explanation": "早 (zǎo - buổi sáng/sớm) thẳng lưỡi; 找 (zhǎo - tìm kiếm) uốn lưỡi. Cả hai cùng mang thanh 3 và vần -ao nên rất dễ nhầm khi nghe.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "am-dau-luoi-va-uon-luoi",
+      "level": "recognize",
+      "hint": "So sánh thanh mẫu z (không uốn) và zh (uốn lưỡi).",
+      "analogy": "Sáng sớm (早) lưỡi nằm thẳng; đi tìm đồ (找) lưỡi uốn cong tìm kiếm.",
+      "optionExplanations": {
+        "0": "Không liên quan cặp z/zh.",
+        "1": "Hai âm tiết này phát âm khác hẳn nhau.",
+        "3": "Đảo ngược Pinyin giữa 早 và 找."
+      }
+    },
+    {
+      "question": "Quan sát sơ đồ phân biệt -n và -ng dưới đây. Cặp từ nào minh họa đúng lần lượt [Mũi trước -n] – [Mũi sau -ng]?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 154' width='320' height='154'%3E%3Crect x='2' y='2' width='316' height='150' rx='12' fill='%23f8fafc' stroke='%23cbd5e1' stroke-width='2'/%3E%3Ctext x='160' y='20' text-anchor='middle' font-family='sans-serif' font-size='12' font-weight='600' fill='%23475569'%3EPhân biệt âm mũi trước (-n) và mũi sau (-ng)%3C/text%3E%3Crect x='26' y='42' width='124' height='88' rx='8' fill='%23eff6ff' stroke='%232563eb' stroke-width='1.5'/%3E%3Ctext x='88' y='66' text-anchor='middle' font-family='sans-serif' font-size='16' font-weight='700' fill='%232563eb'%3E-n%3C/text%3E%3Ctext x='88' y='88' text-anchor='middle' font-family='sans-serif' font-size='11' fill='%230f172a'%3EÂm mũi TRƯỚC%3C/text%3E%3Ctext x='88' y='108' text-anchor='middle' font-family='sans-serif' font-size='10' fill='%23475569'%3EĐầu lưỡi chạm lợi trên%3C/text%3E%3Crect x='170' y='42' width='124' height='88' rx='8' fill='%23fef2f2' stroke='%23dc2626' stroke-width='1.5'/%3E%3Ctext x='232' y='66' text-anchor='middle' font-family='sans-serif' font-size='16' font-weight='700' fill='%23dc2626'%3E-ng%3C/text%3E%3Ctext x='232' y='88' text-anchor='middle' font-family='sans-serif' font-size='11' fill='%230f172a'%3EÂm mũi SAU%3C/text%3E%3Ctext x='232' y='108' text-anchor='middle' font-family='sans-serif' font-size='10' fill='%23475569'%3ECuống lưỡi nâng, mở miệng%3C/text%3E%3C/svg%3E",
+      "options": [
+        "争 (zhēng - tranh) – 真 (zhēn - thật)",
+        "星 (xīng - ngôi sao) – 心 (xīn - tim)",
+        "朋 (péng - bạn) – 盆 (pén - chậu)",
+        "心 (xīn - tim) – 星 (xīng - ngôi sao)"
+      ],
+      "correctIndices": [3],
+      "explanation": "心 (xīn) kết thúc bằng -n (đầu lưỡi chạm lợi trên). 星 (xīng) kết thúc bằng -ng (cuống lưỡi nâng, ngân sâu).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "van-mau-mui-n-ng",
+      "level": "recognize",
+      "hint": "Đọc đúng thứ tự: -n trước, -ng sau.",
+      "analogy": "Tim (心) gọn trước ngực (-n); sao (星) ngân xa trên trời (-ng).",
+      "optionExplanations": {
+        "0": "争 (-ng) nằm trước 真 (-n).",
+        "1": "Đảo ngược thứ tự (-ng trước, -n sau).",
+        "2": "朋 (-ng) nằm trước 盆 (-n)."
+      }
+    },
+    {
+      "question": "Trong câu \"这是我的朋友。\" (Đây là bạn tôi), chữ 朋 trong 朋友 dùng đuôi âm mũi nào?",
+      "questionType": "single",
+      "options": [
+        "-ng (péngyou - âm mũi sau)",
+        "Không có âm mũi",
+        "-n (pényou - âm mũi trước)",
+        "-m (pémyou)"
+      ],
+      "correctIndices": [0],
+      "explanation": "朋友 đọc là péngyou (âm mũi sau -ng). Đừng nhầm với 盆 (pén - cái chậu, âm mũi trước -n).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "van-mau-mui-n-ng",
+      "level": "recognize",
+      "hint": "Phân biệt 朋 (bạn bè) với 盆 (cái chậu).",
+      "analogy": "Nói 朋友 hãy ngân sâu -ng ở cuống họng.",
+      "optionExplanations": {
+        "1": "Có âm mũi -ng rõ ràng.",
+        "2": "pén là chữ 盆 (cái chậu).",
+        "3": "Tiếng Trung phổ thông không có vận mẫu kết thúc bằng -m."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các chữ Hán kết thúc bằng vận mẫu mũi sau (-ing / -eng):",
+      "questionType": "multi",
+      "options": [
+        "星 (xīng - ngôi sao)",
+        "朋 (péng - bạn)",
+        "冷 (lěng - lạnh)",
+        "心 (xīn - tim)"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "星 (xīng), 朋 (péng), 冷 (lěng) đều có đuôi -ng. Riêng 心 (xīn) kết thúc bằng đuôi -n.",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "van-mau-mui-n-ng",
+      "level": "recognize",
+      "hint": "Soi kỹ từng chữ xem đuôi là -n hay -ng.",
+      "analogy": "Chữ nào âm vang sâu trong cổ họng là -ng.",
+      "optionExplanations": {
+        "3": "心 (xīn) là vận mẫu mũi trước -n."
+      }
+    },
+    {
+      "question": "Cặp 真 (zhēn - thật) và 争 (zhēng - tranh giành) khác nhau ở điểm phát âm nào?",
+      "questionType": "single",
+      "options": [
+        "Thanh mẫu (z vs zh)",
+        "Thanh điệu (thanh 1 vs thanh 4)",
+        "Vận mẫu mũi trước -en vs mũi sau -eng",
+        "Độ bật hơi"
+      ],
+      "correctIndices": [2],
+      "explanation": "Cả hai đều có thanh mẫu zh và thanh 1. Khác biệt duy nhất nằm ở vận mẫu mũi trước -en (真) và mũi sau -eng (争).",
+      "points": 2,
+      "durationSeconds": 50,
+      "topic": "van-mau-mui-n-ng",
+      "level": "understand",
+      "hint": "Viết nhẩm Pinyin cả hai: zhēn vs zhēng.",
+      "analogy": "Chỉ lệch đúng chữ g cuối âm tiết!",
+      "optionExplanations": {
+        "0": "Cả hai đều bắt đầu bằng zh uốn lưỡi.",
+        "1": "Cả hai đều là thanh 1.",
+        "3": "zh đều là âm không bật hơi."
+      }
+    },
+    {
+      "question": "Trong câu \"我买了新手机。\" (Tôi mua điện thoại mới), hai âm tiết 新 (mới) và 星 (ngôi sao) giống nhau điểm gì?",
+      "questionType": "single",
+      "options": [
+        "Khác thanh mẫu (s vs x)",
+        "Khác hoàn toàn thanh điệu",
+        "Phát âm giống hệt 100%",
+        "Cùng thanh mẫu x và thanh 1, chỉ khác -in và -ing"
+      ],
+      "correctIndices": [3],
+      "explanation": "新 đọc xīn (mũi trước -n); 星 đọc xīng (mũi sau -ng). Cả hai đều cùng thanh mẫu x và thanh 1.",
+      "points": 2,
+      "durationSeconds": 50,
+      "topic": "van-mau-mui-n-ng",
+      "level": "understand",
+      "hint": "Đọc nối 新 (xīn) và 星星 (xīngxing) để nghe rõ độ sâu.",
+      "analogy": "Đọc gọn sát đầu lưỡi là đồ mới (新); ngân dài lên trời là ngôi sao (星).",
+      "optionExplanations": {
+        "0": "Cả hai đều có thanh mẫu mặt lưỡi x.",
+        "1": "Cả hai đều là thanh 1.",
+        "2": "Hai chữ khác nhau âm đuôi (-n vs -ng)."
+      }
+    },
+    {
+      "question": "Chọn câu viết ĐÚNG chính tả cho nghĩa \"Hôm nay lạnh thật đấy!\" (chú ý cặp -n / -ng):",
+      "questionType": "single",
+      "options": [
+        "今天真冷啊！ (jīntiān zhēn lěng a!)",
+        "今听真冷啊！ (jīntīng zhēn lěng a!)",
+        "今天争冷啊！ (jīntiān zhēng lěng a!)",
+        "今天真览啊！ (jīntiān zhēn lǎn a!)"
+      ],
+      "correctIndices": [0],
+      "explanation": "今 (jīn -n), 天 (tiān -n), 真 (zhēn -n), 冷 (lěng -ng). Nhầm -n/-ng sẽ làm sai sạch chữ Hán khi gõ Pinyin.",
+      "points": 2,
+      "durationSeconds": 50,
+      "topic": "van-mau-mui-n-ng",
+      "level": "apply",
+      "hint": "Kiểm tra từng âm tiết: jīn, tiān, zhēn (mũi trước) và lěng (mũi sau).",
+      "analogy": "Gõ bàn phím Pinyin chuẩn là bài test tai nghe -n/-ng rõ nhất!",
+      "optionExplanations": {
+        "1": "Nhầm 听 (tīng - nghe) thay vì 天 (tiān - ngày).",
+        "2": "Nhầm 争 (zhēng - tranh giành) thay vì 真 (zhēn - thật).",
+        "3": "Nhầm 览 (lǎn) thay vì 冷 (lěng - lạnh)."
+      }
+    }
+  ]
+}

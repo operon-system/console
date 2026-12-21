@@ -1,0 +1,934 @@
+{
+  "$schema": "./quiz-pack.schema.json",
+  "id": "tieng-trung-thanh-ngu-va-da-am-vi",
+  "slug": "tieng-trung-thanh-ngu-va-da-am-vi",
+  "title": "Tiếng Trung HSK 3: Thành ngữ (成语), Chữ đa âm & Bẫy Hán–Việt",
+  "description": "25 câu luyện sâu 12 thành ngữ 4 chữ quen thuộc (成语), 12 chữ Hán đa âm hay nhầm (好, 长, 行, 发, 还, 着, 了, 得, 乐, 觉, 重, 少) và 6 bẫy từ Hán–Việt tinh vi (小心, 爱人, 方便, 勉强, 厉害, 厉害了). Kèm 4 bài học, 20 thẻ thuật ngữ và 4 bảng so sánh.",
+  "category": "tieng-trung",
+  "difficulty": "hard",
+  "language": "zh-CN",
+  "published": true,
+  "tags": ["tieng-trung", "thanh-ngu", "da-am", "han-viet", "hsk-3"],
+  "logo": "/logos/chinese.svg",
+  "lessons": [
+    {
+      "id": "thanh-ngu-co-ban",
+      "title": "7 thành ngữ kinh điển từ điển tích cổ",
+      "topic": "thanh-ngu-co-ban",
+      "summary": "Thành ngữ (成语) đa phần gồm 4 chữ, cô đọng một câu chuyện ngụ ngôn: 半途而废 (bỏ dở giữa chừng), 画蛇添足 (vẽ rắn thêm chân — làm thừa phản tác dụng), 对牛弹琴 (đàn gảy tai trâu), 井底之蛙 (ếch ngồi đáy giếng — tầm nhìn hẹp), 自相矛盾 (tự mâu thuẫn — người bán giáo và khiên), 守株待兔 (ôm cây đợi thỏ — trông chờ may rủi), 塞翁失马 (tái ông thất mã — trong họa có phúc; chú ý chữ 塞 ở đây đọc sài là biên ải).",
+      "analogy": "Mỗi thành ngữ giống một tập tin nén 4 chữ: hiểu câu chuyện gốc thì khi mở ra sẽ nhớ ngay sắc thái khen hay chê trong câu giao tiếp hiện đại.",
+      "code": "画蛇添足 (huà shé tiān zú) — làm thừa, hỏng việc\n自相矛盾 (zì xiāng máo dùn) — lời nói mâu thuẫn\n守株待兔 (shǒu zhū dài tù) — há miệng chờ sung\n塞翁失马 (sài wēng shī mǎ) — trong họa có phúc",
+      "terms": [
+        "画蛇添足",
+        "对牛弹琴",
+        "井底之蛙",
+        "自相矛盾",
+        "守株待兔",
+        "塞翁失马",
+        "半途而废"
+      ]
+    },
+    {
+      "id": "thanh-ngu-doi-song",
+      "title": "5 thành ngữ ứng dụng cực cao trong đời sống",
+      "topic": "thanh-ngu-doi-song",
+      "summary": "马马虎虎 (qua loa, tàm tạm — có thể dùng làm câu trả lời khiêm tốn), 一举两得 (một công đôi việc — lưu ý biến điệu nói yì jǔ liǎng dé), 一心一意 (một lòng một dạ, toàn tâm toàn ý — biến điệu nói yì xīn yí yì), 入乡随俗 (nhập gia tùy tục), 千方百计 (trăm phương nghìn kế, tìm mọi cách đạt mục tiêu).",
+      "analogy": "Nếu nhóm điển tích cổ thường để châm biếm hoặc triết lý, nhóm thành ngữ này xuất hiện như gia vị giao tiếp hàng ngày khi khen người chăm chỉ, nói làm một được hai hay thích nghi văn hóa mới.",
+      "code": "马马虎虎 (mǎmǎhūhū) — qua loa / tạm được\n一举两得 (yī jǔ liǎng dé) — một công đôi việc\n一心一意 (yī xīn yī yì) — toàn tâm toàn ý\n入乡随俗 (rù xiāng suí sú) — nhập gia tùy tục\n千方百计 (qiān fāng bǎi jì) — trăm phương nghìn kế",
+      "terms": ["马马虎虎", "一举两得", "一心一意", "入乡随俗", "千方百计"]
+    },
+    {
+      "id": "chu-da-am",
+      "title": "12 chữ đa âm kinh điển (多音字)",
+      "topic": "chu-da-am",
+      "summary": "Một chữ Hán mang nhiều âm đọc theo từ loại/ngữ cảnh: 好 (hǎo tốt / hào thích), 长 (cháng dài / zhǎng lớn lên, trưởng), 行 (xíng đi, ổn / háng ngân hàng, ngành), 发 (fā phát, gửi / fà tóc), 还 (hái vẫn, còn / huán trả lại), 着 (zhe đang / zháo ngủ được, lo), 了 (le trợ từ / liǎo hiểu rõ, xong), 得 (de bổ ngữ / děi phải / dé đạt được), 乐 (lè vui / yuè nhạc), 觉 (jué cảm thấy / jiào giấc ngủ), 重 (zhòng nặng / chóng lặp lại), 少 (shǎo ít / shào trẻ tuổi).",
+      "analogy": "Coi chữ đa âm như một diễn viên đóng hai vai: nhìn bạn diễn đi cùng (chữ ghép trước sau) là đoán ngay diễn viên đang đọc giọng nào.",
+      "code": "他去银行 (háng) 办完事，行李 (xíng) 还在门口。\n他还没 (hái) 把书还 (huán) 给图书馆。\n我看着 (zhe) 手机就睡着 (zháo) 了。\n这首歌让我觉得 (jué) 很快乐 (lè)。",
+      "terms": [
+        "好 (hǎo / hào)",
+        "长 (cháng / zhǎng)",
+        "行 (xíng / háng)",
+        "发 (fā / fà)",
+        "还 (hái / huán)",
+        "着 (zhe / zháo)",
+        "得 (de / děi / dé)",
+        "重 (zhòng / chóng)"
+      ]
+    },
+    {
+      "id": "bay-han-viet",
+      "title": "Bẫy Hán–Việt: nghe quen mà rất dễ hiểu ngược",
+      "topic": "bay-han-viet",
+      "summary": "Biết âm Hán–Việt giúp người Việt học nhanh nhưng dễ vấp ở những từ trượt nghĩa: 小心 (tiểu tâm -> cẩn thận, KHÔNG phải nhỏ nhen), 爱人 (ái nhân -> vợ/chồng tại đại lục, KHÔNG chỉ người yêu/nhân tình), 方便 (phương tiện -> thuận tiện hoặc đi vệ sinh nói giảm, phương tiện giao thông là 交通工具), 勉强 (miễn cưỡng -> vừa đủ/tạm được/ép buộc, đọc miǎnqiǎng), 厉害 (lợi hại -> thường khen giỏi/cừ hoặc đau dữ dội, khẩu ngữ 厉害了 nghĩa là quá đỉnh!).",
+      "analogy": "Âm Hán–Việt giống người họ hàng xa nói cùng một từ cũ từ thời xưa — qua hàng trăm năm, hai gia đình đã dùng chữ đó theo hai sắc thái khác nhau.",
+      "code": "小心滑倒！(Cẩn thận trơn trượt!)\n这是我的爱人。(Đây là vợ/chồng tôi.)\n这里坐地铁很方便。(Ở đây đi tàu điện rất tiện lợi.)\n厉害了，我的同学！(Quá đỉnh luôn, bạn cùng lớp của tôi!)",
+      "terms": ["小心", "爱人", "方便", "勉强", "厉害", "厉害了"]
+    }
+  ],
+  "terms": [
+    {
+      "term": "好 (hǎo)",
+      "definition": "Tính từ/phó từ nghĩa là tốt, khỏe, được, ổn.",
+      "analogy": "Nét đọc quen thuộc nhất ngay từ bài chào 你好.",
+      "confuseWith": "Đọc hào (thanh 4) khi mang nghĩa ham thích (爱好, 好奇).",
+      "example": "你今天身体好吗？\n(Nǐ jīntiān shēntǐ hǎo ma?)\nHôm nay sức khỏe bạn tốt không?",
+      "topic": "chu-da-am"
+    },
+    {
+      "term": "好 (hào)",
+      "definition": "Động từ nghĩa là thích, ham mê (爱好, 好奇, 好学).",
+      "analogy": "Thanh 4 rơi dứt khoát như nhấn mạnh sở thích cá nhân.",
+      "confuseWith": "Không đọc 爱好 là àihǎo.",
+      "example": "我的爱好是听音乐。\n(Wǒ de àihào shì tīng yīnyuè.)\nSở thích của tôi là nghe nhạc.",
+      "topic": "chu-da-am"
+    },
+    {
+      "term": "行 (xíng)",
+      "definition": "Được, ổn, đi lại, hành lý (不行, 行李, 旅行).",
+      "analogy": "Đọc xíng khi nói đến việc đi lại hoặc đồng ý.",
+      "confuseWith": "Đọc háng khi nói ngân hàng, hàng dọc, ngành nghề.",
+      "example": "行李箱放在门口行不行？\n(Xínglixiāng fàng zài ménkǒu xíng bu xíng?)\nVa-li đặt ở cửa được không?",
+      "topic": "chu-da-am"
+    },
+    {
+      "term": "行 (háng)",
+      "definition": "Hàng, dãy, ngành nghề, ngân hàng (银行, 行业, 第一行).",
+      "analogy": "Nhớ chữ 银行 (yínháng) — ngân hàng xếp từng hàng quầy giao dịch.",
+      "confuseWith": "Không đọc yínxíng (âm xíng có nghĩa đi lại).",
+      "example": "他在一家银行工作。\n(Tā zài yì jiā yínháng gōngzuò.)\nAnh ấy làm việc ở một ngân hàng.",
+      "topic": "chu-da-am"
+    },
+    {
+      "term": "还 (hái)",
+      "definition": "Phó từ nghĩa là vẫn, còn, thêm nữa (还有, 还是, 还没).",
+      "analogy": "Thanh 2 nhẹ nhàng kéo tiếp: vẫn còn đang diễn ra.",
+      "confuseWith": "Khi mang nghĩa trả lại đồ/tiền phải đọc huán.",
+      "example": "我还有一点儿工作。\n(Wǒ hái yǒu yìdiǎnr gōngzuò.)\nTôi vẫn còn một chút việc.",
+      "topic": "chu-da-am"
+    },
+    {
+      "term": "还 (huán)",
+      "definition": "Động từ nghĩa là trả lại, hoàn trả (还书, 还钱, 归还).",
+      "analogy": "Âm Hán–Việt là hoàn (hoàn trả -> gần âm huán!).",
+      "confuseWith": "Sai nếu đọc 还书 là hái shū.",
+      "example": "明天我去图书馆还书。\n(Míngtiān wǒ qù túshūguǎn huán shū.)\nNgày mai tôi tới thư viện trả sách.",
+      "topic": "chu-da-am"
+    },
+    {
+      "term": "长 (cháng / zhǎng)",
+      "definition": "cháng = dài (长短, 长城). zhǎng = lớn lên, trưởng thành, người đứng đầu (长大, 校长).",
+      "analogy": "Âm zhǎng liên quan Hán–Việt 'trưởng' (lớp trưởng, trưởng thành).",
+      "confuseWith": "Không đọc 校长 là xiàocháng hay 长大 là chángdà.",
+      "example": "他长大后想当校长。\n(Tā zhǎngdà hòu xiǎng dāng xiàozhǎng.)\nLớn lên cậu ấy muốn làm hiệu trưởng.",
+      "topic": "chu-da-am"
+    },
+    {
+      "term": "发 (fā / fà)",
+      "definition": "fā = phát, gửi, xuất phát (发短信, 出发). fà = tóc (理发, 白发; trong 头发 đọc nhẹ tóufa).",
+      "analogy": "Tóc dùng fà (thanh 4 dứt khoát như tiếng kéo cắt tóc).",
+      "confuseWith": "Không đọc 理发 (cắt tóc) là lǐfā.",
+      "example": "我去理发，顺便给你发短信。\n(Wǒ qù lǐfà, shùnbiàn gěi nǐ fā duǎnxìn.)\nTôi đi cắt tóc, tiện thể nhắn tin cho bạn.",
+      "topic": "chu-da-am"
+    },
+    {
+      "term": "得 (de / děi / dé)",
+      "definition": "de: trợ từ bổ ngữ (走得慢). děi: phải (得去). dé: đạt được (得到).",
+      "analogy": "Ba vai diễn rõ rệt: cầu nối nhẹ (de), lệnh phải làm (děi), thành quả nhận (dé).",
+      "confuseWith": "Hay đọc nhầm 得回家 thành de huíjiā thay vì děi huíjiā.",
+      "example": "天黑了，我得回家了。\n(Tiān hēi le, wǒ děi huíjiā le.)\nTrời tối rồi, tôi phải về nhà đây.",
+      "topic": "chu-da-am"
+    },
+    {
+      "term": "重 (zhòng / chóng)",
+      "definition": "zhòng = nặng, quan trọng (重要). chóng = lại lần nữa, trùng lặp (重新, 重复).",
+      "analogy": "Hán–Việt 'trọng' ứng với zhòng (nặng), 'trùng' ứng với chóng (lặp lại).",
+      "confuseWith": "Không đọc 重新 (làm lại từ đầu) là zhòngxīn (zhòngxīn là 重心 trọng tâm!).",
+      "example": "这道题很重要，你重新做吧。\n(Zhè dào tí hěn zhòngyào, nǐ chóngxīn zuò ba.)\nCâu này rất quan trọng, bạn làm lại đi.",
+      "topic": "chu-da-am"
+    },
+    {
+      "term": "马马虎虎",
+      "definition": "Qua loa, đại khái, cẩu thả hoặc tàm tạm (không xuất sắc cũng không quá tệ).",
+      "analogy": "Chuyện người họa sĩ vẽ đầu hổ thân ngựa — chẳng ra con nào chuẩn chỉnh.",
+      "confuseWith": "Khi khen ai giỏi tuyệt đối thì không dùng từ này; nó chỉ ở mức trung bình hoặc phê bình làm ẩu.",
+      "example": "他做事总是马马虎虎的。\n(Tā zuòshì zǒngshì mǎmǎhūhū de.)\nAnh ấy làm việc lúc nào cũng qua loa.",
+      "topic": "thanh-ngu-doi-song"
+    },
+    {
+      "term": "半途而废",
+      "definition": "Bỏ dở công việc hay học hành giữa chừng, không kiên trì tới cuối.",
+      "analogy": "Đi được nửa quãng đường rồi quay đầu bỏ cuộc.",
+      "confuseWith": "Trái nghĩa với kiên trì đến cùng (坚持到底).",
+      "example": "学汉语最怕半途而废。\n(Xué Hànyǔ zuì pà bàntú'érfèi.)\nHọc tiếng Trung sợ nhất là bỏ dở giữa chừng.",
+      "topic": "thanh-ngu-co-ban"
+    },
+    {
+      "term": "画蛇添足",
+      "definition": "Vẽ rắn thêm chân — làm thêm chi tiết thừa thãi khiến việc vốn tốt thành hỏng hoặc vô ích.",
+      "analogy": "Rắn vốn không có chân; vẽ thêm chân là tự đánh mất phần thắng.",
+      "confuseWith": "Khác với chu đáo cẩn thận; đây là làm thừa đến phản tác dụng.",
+      "example": "这篇文章已经很好了，别再画蛇添足。\n(Bié zài huàshétiānzú.)\nBài viết đã ổn rồi, đừng thêm thắt thừa nữa.",
+      "topic": "thanh-ngu-co-ban"
+    },
+    {
+      "term": "守株待兔",
+      "definition": "Ôm cây đợi thỏ — ngồi chờ may mắn lặp lại mà không chịu chủ động nỗ lực.",
+      "analogy": "Con thỏ tự đâm gốc cây chỉ là ăn may một lần, ngồi đợi mãi chỉ đói bụng.",
+      "confuseWith": "Nhấn mạnh tính ỷ lại vào may rủi, không phải đức tính kiên nhẫn đúng nghĩa.",
+      "example": "你不努力找工作，不能守株待兔。\n(Bù néng shǒuzhūdàitù.)\nBạn không chịu nỗ lực tìm việc thì không thể ngồi chờ sung rụng.",
+      "topic": "thanh-ngu-co-ban"
+    },
+    {
+      "term": "塞翁失马",
+      "definition": "Tái ông thất mã — mất đi chưa chắc là họa, được chưa chắc là phúc (trong họa có phúc).",
+      "analogy": "Ông lão biên ải mất ngựa rồi ngựa lại dắt theo bầy ngựa tốt về.",
+      "confuseWith": "Chữ 塞 đọc sài (biên ải), KHÔNG đọc sāi (nhét) hay sè (tắc nghẽn).",
+      "example": "塞翁失马，焉知非福？\n(Sàiwēngshīmǎ, yān zhī fēi fú?)\nTái ông thất mã, biết đâu là phúc?",
+      "topic": "thanh-ngu-co-ban"
+    },
+    {
+      "term": "入乡随俗",
+      "definition": "Nhập gia tùy tục — đến vùng đất mới nên tôn trọng và thích nghi phong tục địa phương.",
+      "analogy": "Sang nhà người khác thì tuân theo nếp sinh hoạt của chủ nhà.",
+      "confuseWith": "Mang nghĩa tích cực, khuyên hòa nhập lịch sự chứ không phải mất bản sắc.",
+      "example": "出国旅游也要入乡随俗。\n(Chūguó lǚyóu yě yào rùxiāngsuísú.)\nĐi du lịch nước ngoài cũng nên nhập gia tùy tục.",
+      "topic": "thanh-ngu-doi-song"
+    },
+    {
+      "term": "小心",
+      "definition": "Cẩn thận, coi chừng, chú ý an toàn (biển cảnh báo, lời nhắc nhở).",
+      "analogy": "Thu nhỏ tâm trí để soi kỹ từng bước chân.",
+      "confuseWith": "Bẫy Hán–Việt: KHÔNG phải 'tiểu tâm / nhỏ nhen, ích kỷ' như tiếng Việt!",
+      "example": "地上有水，小心滑倒！\n(Dì shàng yǒu shuǐ, xiǎoxīn huádǎo!)\nSàn có nước, cẩn thận trượt ngã!",
+      "topic": "bay-han-viet"
+    },
+    {
+      "term": "爱人",
+      "definition": "Tại Trung Quốc đại lục thường dùng lịch sự để chỉ vợ hoặc chồng (bạn đời).",
+      "analogy": "Người đồng hành cùng mình trong hôn nhân.",
+      "confuseWith": "Bẫy Hán–Việt: dễ nhầm thành người yêu chưa cưới hoặc nhân tình (nên dùng 男/女朋友 cho người yêu).",
+      "example": "这是我的爱人，他也是老师。\n(Zhè shì wǒ de àiren, tā yě shì lǎoshī.)\nĐây là chồng tôi, anh ấy cũng là giáo viên.",
+      "topic": "bay-han-viet"
+    },
+    {
+      "term": "方便",
+      "definition": "Thuận tiện, tiện lợi; dùng nói giảm cho việc đi vệ sinh (去方便一下).",
+      "analogy": "Mọi thứ ở gần tầm tay, dễ sử dụng.",
+      "confuseWith": "Bẫy Hán–Việt: KHÔNG nghĩa là phương tiện giao thông (giao thông là 交通工具).",
+      "example": "这附近买东西很方便。\n(Zhè fùjìn mǎi dōngxi hěn fāngbiàn.)\nGần đây mua đồ rất tiện lợi.",
+      "topic": "bay-han-viet"
+    },
+    {
+      "term": "厉害",
+      "definition": "Giỏi giang, xuất sắc (khen ngợi) hoặc dữ dội, nghiêm trọng (bệnh tật, thời tiết). 厉害了 = đỉnh quá!",
+      "analogy": "Cường độ vượt mức bình thường: giỏi vượt trội hoặc đau dữ dội.",
+      "confuseWith": "Bẫy Hán–Việt: khác sắc thái tiêu cực 'lợi hại/đáng sợ' ở một số câu tiếng Việt.",
+      "example": "你汉语说得真厉害！\n(Nǐ Hànyǔ shuō de zhēn lìhai!)\nBạn nói tiếng Trung giỏi thật đấy!",
+      "topic": "bay-han-viet"
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "hai-vs-huan",
+      "title": "Chữ đa âm 还: hái vs huán",
+      "analogy": "Đọc hái là vẫn còn giữ tiếp; đọc huán (gần âm hoàn) là hoàn trả về chủ cũ.",
+      "columns": ["还 (hái)", "还 (huán)"],
+      "rows": [
+        {
+          "aspect": "Từ loại",
+          "a": "Phó từ",
+          "b": "Động từ"
+        },
+        {
+          "aspect": "Nghĩa chính",
+          "a": "Vẫn, còn, hơn nữa",
+          "b": "Trả lại, hoàn trả"
+        },
+        {
+          "aspect": "Từ ghép hay gặp",
+          "a": "还有, 还是, 还没",
+          "b": "还书, 还钱, 归还"
+        },
+        {
+          "aspect": "Trong cùng 1 câu",
+          "a": "他还没 (hái — vẫn chưa)",
+          "b": "把书还给老师 (huán — trả sách)"
+        }
+      ]
+    },
+    {
+      "id": "xing-vs-hang",
+      "title": "Chữ đa âm 行: xíng vs háng",
+      "analogy": "xíng đi với bước chân/đồng ý; háng đi với hàng ngũ/quầy ngân hàng.",
+      "columns": ["行 (xíng)", "行 (háng)"],
+      "rows": [
+        {
+          "aspect": "Nghĩa cốt lõi",
+          "a": "Đi lại, thực hiện, được/ổn",
+          "b": "Hàng, dãy, ngành nghề, ngân hàng"
+        },
+        {
+          "aspect": "Từ vựng HSK",
+          "a": "不行, 行李, 旅行, 自行车",
+          "b": "银行, 行业, 第一行"
+        },
+        {
+          "aspect": "Câu mẫu",
+          "a": "这样做不行。(Làm thế không ổn.)",
+          "b": "我去银行取钱。(Tôi đi ngân hàng rút tiền.)"
+        }
+      ]
+    },
+    {
+      "id": "de-vs-dei",
+      "title": "Chữ đa âm 得: de vs děi",
+      "analogy": "de là chiếc cầu nối mềm không nhấn giọng; děi là lời nhắc bắt buộc nhấn thanh 3.",
+      "columns": ["得 (de — thanh nhẹ)", "得 (děi — thanh 3)"],
+      "rows": [
+        {
+          "aspect": "Từ loại",
+          "a": "Trợ từ kết cấu",
+          "b": "Động từ năng nguyện"
+        },
+        {
+          "aspect": "Vị trí chuẩn",
+          "a": "Động từ/Tính từ + 得 + Bổ ngữ",
+          "b": "Chủ ngữ + 得 + Động từ"
+        },
+        {
+          "aspect": "Nghĩa tiếng Việt",
+          "a": "(dẫn mức độ hoặc khả năng)",
+          "b": "Phải, cần phải"
+        },
+        {
+          "aspect": "Ví dụ đối chiếu",
+          "a": "你写得很快。(Viết rất nhanh.)",
+          "b": "我得走了。(Tôi phải đi rồi.)"
+        }
+      ]
+    },
+    {
+      "id": "han-viet-doan-mo-vs-thuc-te",
+      "title": "Bẫy Hán–Việt: Đoán mò vs Nghĩa thực tế",
+      "analogy": "Âm Hán–Việt chỉ là bản đồ cổ; luôn kiểm tra nghĩa hiện đại của từ trong tiếng Trung.",
+      "columns": ["Nghĩa dễ đoán nhầm", "Nghĩa tiếng Trung thực tế"],
+      "rows": [
+        {
+          "aspect": "小心 (xiǎoxīn)",
+          "a": "Nhỏ nhen, hẹp hòi (tiểu tâm)",
+          "b": "Cẩn thận, coi chừng"
+        },
+        {
+          "aspect": "爱人 (àiren)",
+          "a": "Người yêu / nhân tình (ái nhân)",
+          "b": "Vợ hoặc chồng (bạn đời, tại đại lục)"
+        },
+        {
+          "aspect": "方便 (fāngbiàn)",
+          "a": "Xe cộ, phương tiện giao thông",
+          "b": "Thuận tiện / đi vệ sinh (nói giảm)"
+        },
+        {
+          "aspect": "厉害 (lìhai)",
+          "a": "Gian xảo, đáng sợ (thiên tiêu cực)",
+          "b": "Giỏi, xuất sắc (khen) hoặc dữ dội"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "Thành ngữ nào thích hợp nhất khi ai đó viết thêm nhiều đoạn thừa khiến bài văn vốn hay lại trở nên rườm rà, mất điểm?",
+      "questionType": "single",
+      "options": ["画蛇添足", "一举两得", "一心一意", "入乡随俗"],
+      "correctIndices": [0],
+      "explanation": "画蛇添足 (huàshétiānzú — vẽ rắn thêm chân) châm biếm việc cố làm thêm những thứ không cần thiết khiến việc vốn ổn lại hỏng hoặc phản tác dụng.",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "thanh-ngu-co-ban",
+      "level": "apply",
+      "hint": "Câu chuyện ngụ ngôn về cuộc thi vẽ một loài bò sát không có chân.",
+      "analogy": "Rắn vốn trơn tru không chân; ai vẽ thêm chân tự biến tác phẩm đúng thành sai.",
+      "optionExplanations": {
+        "1": "一举两得 là một công đôi việc (tốt, hai lợi ích).",
+        "2": "一心一意 là toàn tâm toàn ý, tập trung một mục tiêu.",
+        "3": "入乡随俗 là nhập gia tùy tục khi đến nơi mới."
+      }
+    },
+    {
+      "question": "Hoàn thành câu bằng thành ngữ đúng sắc thái: “他根本不懂电脑，你跟他讲代码真是 ___ 。”",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "他根本不懂电脑，你跟他讲代码真是 [ ___ ] 。\n(Cậu ấy chẳng biết gì về máy tính, bạn nói code với cậu ấy đúng là...)",
+      "options": ["对牛弹琴", "马马虎虎", "千方百计", "半途而废"],
+      "correctIndices": [0],
+      "explanation": "对牛弹琴 (duìniútánqín — đàn gảy tai trâu) mô tả việc giải thích chuyện sâu xa cho người không hiểu hoặc không biết thưởng thức.",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "thanh-ngu-co-ban",
+      "level": "apply",
+      "hint": "Thành ngữ tương đương câu 'đàn gảy tai trâu' trong tiếng Việt.",
+      "analogy": "Dù bản nhạc hay tới đâu nhưng gảy cho con trâu nghe thì nó vẫn chỉ gặm cỏ.",
+      "optionExplanations": {
+        "1": "马马虎虎 là qua loa, tàm tạm.",
+        "2": "千方百计 là nghĩ trăm phương nghìn kế.",
+        "3": "半途而废 là bỏ dở giữa chừng."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Vế trước nhấn mạnh đối phương không hiểu máy tính."
+        },
+        {
+          "line": 2,
+          "note": "Cần thành ngữ chỉ việc nói với người không hiểu -> 对牛弹琴。"
+        }
+      ]
+    },
+    {
+      "question": "Thành ngữ 井底之蛙 (jǐngdǐzhīwā) phê phán kiểu người nào?",
+      "questionType": "single",
+      "options": [
+        "Người có tầm nhìn hạn hẹp nhưng dễ tự cho mình là biết hết",
+        "Người kiên nhẫn bền bỉ chờ đợi cơ hội lớn",
+        "Người luôn làm việc tập trung toàn tâm toàn ý",
+        "Người giỏi thích nghi với mọi phong tục địa phương"
+      ],
+      "correctIndices": [0],
+      "explanation": "井底之蛙 nghĩa đen là 'ếch ngồi đáy giếng' — chỉ người hiểu biết nông cạn, tầm nhìn bị bó hẹp nhưng tưởng bầu trời chỉ to bằng miệng giếng.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "thanh-ngu-co-ban",
+      "level": "understand",
+      "hint": "Liên tưởng trực tiếp tới thành ngữ con ếch sống dưới đáy giếng trong tiếng Việt.",
+      "analogy": "Đứng trong chiếc giếng nhỏ, ngẩng lên thấy vòng tròn xanh tí xíu rồi tưởng cả thế giới chỉ có vậy.",
+      "optionExplanations": {
+        "1": "Không phải kiên nhẫn chờ đợi; gần nghĩa chờ may rủi hơn là 守株待兔.",
+        "2": "Đó là nghĩa của 一心一意.",
+        "3": "Đó là nghĩa của 入乡随俗."
+      }
+    },
+    {
+      "question": "Người bán vũ khí vừa khoe cây giáo 'đâm thủng mọi cái khiên', lại khoe cái khiên 'không gì đâm thủng'. Hiện tượng đó gọi là gì?",
+      "questionType": "single",
+      "options": ["自相矛盾", "画蛇添足", "守株待兔", "塞翁失马"],
+      "correctIndices": [0],
+      "explanation": "自相矛盾 (zìxiāngmáodùn — tự mâu thuẫn) xuất phát từ chính điển tích người bán 矛 (giáo) và 盾 (khiên), chỉ lời nói hay hành động trước sau đối chọi nhau.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "thanh-ngu-co-ban",
+      "level": "understand",
+      "hint": "Hai chữ cuối chính là tên hai món vũ khí: giáo và khiên.",
+      "analogy": "Chính chữ mâu thuẫn trong tiếng Việt cũng được mượn nguyên gốc từ câu chuyện này.",
+      "optionExplanations": {
+        "1": "画蛇添足 là làm thừa thãi.",
+        "2": "守株待兔 là ngồi chờ may rủi.",
+        "3": "塞翁失马 là họa phúc khó lường."
+      }
+    },
+    {
+      "question": "Khuyên một người bạn đừng trông chờ vào lần trúng thưởng tình cờ mà phải chủ động học tập, nên dùng thành ngữ nào?",
+      "questionType": "single",
+      "options": [
+        "别再守株待兔了。",
+        "别再一举两得了。",
+        "别再千方百计了。",
+        "别再入乡随俗了。"
+      ],
+      "correctIndices": [0],
+      "explanation": "守株待兔 (shǒuzhūdàitù — ôm cây đợi thỏ) chỉ thói trông chờ may mắn tự lặp lại mà không chịu cố gắng.",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "thanh-ngu-co-ban",
+      "level": "apply",
+      "hint": "Nhớ câu chuyện bác nông dân nhặt được con thỏ tự đâm vào gốc cây.",
+      "analogy": "Ngồi dưới gốc cây ngóng vận may rơi trúng đầu cũng giống như chờ vé số trúng hoài mà không đi làm.",
+      "optionExplanations": {
+        "1": "一举两得 là một công đôi việc (nghĩa tích cực, không thể khuyên đừng làm).",
+        "2": "千方百计 là cố gắng tìm đủ mọi cách (nghĩa tích cực/quyết tâm).",
+        "3": "入乡随俗 là tôn trọng phong tục nơi đến (không hợp ngữ cảnh)."
+      }
+    },
+    {
+      "question": "Về thành ngữ 塞翁失马，焉知非福, nhận định nào ĐÚNG cả về NGHĨA lẫn ÂM ĐỌC của chữ 塞?",
+      "questionType": "single",
+      "options": [
+        "Chữ 塞 đọc là sài (biên ải); nghĩa là mất mát trước mắt biết đâu lại đem đến điều may",
+        "Chữ 塞 đọc là sāi (nhét vào); nghĩa là không nên tin tưởng người lạ",
+        "Chữ 塞 đọc là sè (tắc nghẽn); nghĩa là làm việc phải thật cẩn thận",
+        "Chữ 塞 đọc là sài; nghĩa là bỏ cuộc giữa chừng sẽ mất tất cả"
+      ],
+      "correctIndices": [0],
+      "explanation": "塞 là chữ đa âm: ở từ 塞翁失马 mang nghĩa vùng biên ải nên bắt buộc đọc sài (sàiwēngshīmǎ), diễn tả triết lý trong họa có phúc, trong phúc có họa.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "thanh-ngu-co-ban",
+      "level": "understand",
+      "hint": "Liên hệ tới âm Hán–Việt 'tái ông' và câu chuyện ông lão ở vùng biên giới mất ngựa.",
+      "analogy": "Coi chuyện lỡ chuyến tàu trễ hôm nay giống con ngựa đi lạc — biết đâu giúp bạn tránh được rắc rối lớn hơn.",
+      "optionExplanations": {
+        "1": "Sai cả âm (sāi là nhét đồ, ví dụ 塞进去) lẫn nghĩa.",
+        "2": "Sai cả âm (sè dùng trong 堵塞 tắc nghẽn) lẫn nghĩa.",
+        "3": "Đúng âm sài nhưng sai nghĩa (bỏ dở giữa chừng là 半途而废)."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các câu dùng thành ngữ ĐÚNG ngữ cảnh.",
+      "questionType": "multi",
+      "mediaType": "code",
+      "mediaContent": "1. 学语言需要坚持，不能半途而废。\n2. 她考了满分，真是一个井底之蛙。\n3. 遇到困难，他总是半途而废地坚持下去。\n4. 这道菜本来味道很好，加太多盐反而画蛇添足了。",
+      "options": [
+        "1. 学语言需要坚持，不能半途而废。",
+        "2. 她考了满分，真是一个井底之蛙。",
+        "3. 遇到困难，他总是半途而废地坚持下去。",
+        "4. 这道菜本来味道很好，加太多盐反而画蛇添足了。"
+      ],
+      "correctIndices": [0, 3],
+      "explanation": "Câu 1 đúng (học ngoại ngữ không được bỏ giữa chừng). Câu 4 đúng (món ăn đã ngon, bỏ quá nhiều muối thành vẽ rắn thêm chân). Câu 2 khen thi điểm tối đa nhưng lại chê 'ếch ngồi đáy giếng'; câu 3 mâu thuẫn giữa bỏ giữa chừng (半途而废) và kiên trì (坚持下去).",
+      "points": 3,
+      "durationSeconds": 75,
+      "topic": "thanh-ngu-co-ban",
+      "level": "apply",
+      "hint": "Tìm 2 câu tự mâu thuẫn giữa sắc thái khen/chê.",
+      "analogy": "Dùng sai sắc thái thành ngữ cũng giống khen bạn thông minh mà lại gắn nhãn chê bai.",
+      "optionExplanations": {
+        "1": "SAI: 井底之蛙 là lời chê tầm nhìn hạn hẹp, trái ngược với 考了满分.",
+        "2": "SAI: 半途而废 là bỏ dở giữa chừng, không thể đi chung với 坚持下去."
+      },
+      "trace": [
+        { "line": 1, "note": "ĐÚNG: 不能半途而废 (đừng bỏ giữa chừng)." },
+        { "line": 2, "note": "SAI: khen điểm tuyệt đối không dùng 井底之蛙." },
+        { "line": 3, "note": "SAI: bỏ cuộc mâu thuẫn với kiên trì." },
+        { "line": 4, "note": "ĐÚNG: nêm quá tay làm hỏng -> 画蛇添足。" }
+      ]
+    },
+    {
+      "question": "Khi bạn hỏi “你汉语说得怎么样？” và đối phương khiêm tốn trả lời “马马虎虎。”, ý người đó là gì?",
+      "questionType": "single",
+      "options": [
+        "Cũng tàm tạm, bình thường thôi (không giỏi lắm)",
+        "Tôi nói nhanh và chuẩn như người bản xứ",
+        "Tôi chưa từng học một chữ tiếng Trung nào",
+        "Tôi rất thích cưỡi ngựa và xem hổ"
+      ],
+      "correctIndices": [0],
+      "explanation": "马马虎虎 (mǎmǎhūhū) nghĩa gốc là qua loa, cẩu thả, nhưng khi tự đánh giá bản thân trong giao tiếp lại là cách trả lời khiêm tốn 'tàm tạm, vừa vừa thôi'.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "thanh-ngu-doi-song",
+      "level": "understand",
+      "hint": "Ngược với 'cực giỏi', cũng nhẹ hơn 'không biết gì'.",
+      "analogy": "Tương đương câu trả lời quen thuộc ở Việt Nam: 'Cũng bình thường thôi, xoàng xoàng ấy mà'.",
+      "optionExplanations": {
+        "1": "Hoàn toàn trái với tinh thần khiêm tốn của từ này.",
+        "2": "Nếu không biết gì sẽ nói 我一点儿也不会.",
+        "3": "Dịch mặt chữ 马 (ngựa) và 虎 (hổ) sẽ hiểu sai hoàn toàn."
+      }
+    },
+    {
+      "question": "Đi bộ đi làm vừa tiết kiệm tiền xe vừa giúp khỏe người — tình huống này mô tả thành ngữ nào?",
+      "questionType": "single",
+      "options": ["一举两得", "对牛弹琴", "自相矛盾", "半途而废"],
+      "correctIndices": [0],
+      "explanation": "一举两得 (đọc nói theo biến điệu yì jǔ liǎng dé) nghĩa là một hành động mang lại hai lợi ích cùng lúc — tương đương 'một công đôi việc'.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "thanh-ngu-doi-song",
+      "level": "apply",
+      "hint": "Cụm 4 chữ có số 'một' (làm) và số 'hai' (lợi ích).",
+      "analogy": "Bỏ công bấm một nút nhưng nhận được hai phần thưởng.",
+      "optionExplanations": {
+        "1": "对牛弹琴 là đàn gảy tai trâu.",
+        "2": "自相矛盾 là tự mâu thuẫn.",
+        "3": "半途而废 là bỏ dở giữa chừng."
+      }
+    },
+    {
+      "question": "Trong câu “他最近 ___ 地准备明天的面试，连手机都不看。”, nên điền thành ngữ nào?",
+      "questionType": "single",
+      "options": ["一心一意", "马马虎虎", "井底之蛙", "画蛇添足"],
+      "correctIndices": [0],
+      "explanation": "一心一意 (đọc biến điệu yì xīn yí yì) diễn tả sự tập trung toàn tâm toàn ý vào một việc duy nhất (liền điện thoại cũng không xem).",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "thanh-ngu-doi-song",
+      "level": "apply",
+      "hint": "Liên tưởng đến thái độ 'một lòng một dạ' chuẩn bị phỏng vấn.",
+      "analogy": "Tập trung một trái tim, một ý nghĩ vào đúng mục tiêu phía trước.",
+      "optionExplanations": {
+        "1": "马马虎虎 (qua loa) trái ngược với hành động dẹp hẳn điện thoại để ôn.",
+        "2": "井底之蛙 chỉ sự hiểu biết hạn hẹp.",
+        "3": "画蛇添足 chỉ việc làm thừa gây hỏng."
+      }
+    },
+    {
+      "question": "Sang nước khác sinh sống hoặc du lịch và chủ động làm quen phong tục ăn uống địa phương là tinh thần của thành ngữ nào?",
+      "questionType": "single",
+      "options": ["入乡随俗", "守株待兔", "对牛弹琴", "自相矛盾"],
+      "correctIndices": [0],
+      "explanation": "入乡随俗 (rùxiāngsuísú — nhập gia tùy tục) khuyên con người tôn trọng và hòa nhập theo thói quen, văn hóa nơi mình đặt chân tới.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "thanh-ngu-doi-song",
+      "level": "apply",
+      "hint": "Nhìn hai chữ 入 (vào) và 俗 (phong tục).",
+      "analogy": "Chữ 乡 là miền quê/địa phương; bước vào nơi nào thì thuận theo nếp sống nơi đó.",
+      "optionExplanations": {
+        "1": "守株待兔 là ngồi chờ may rủi.",
+        "2": "对牛弹琴 là nói với người không hiểu.",
+        "3": "自相矛盾 là tự mâu thuẫn."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các thành ngữ mang sắc thái TÍCH CỰC (khuyên nỗ lực, linh hoạt hoặc khen hiệu quả).",
+      "questionType": "multi",
+      "options": ["千方百计", "一举两得", "一心一意", "半途而废"],
+      "correctIndices": [0, 1, 2],
+      "explanation": "千方百计 (tìm mọi cách xoay xở giải quyết — thường tích cực khi chỉ quyết tâm), 一举两得 (một công đôi việc) và 一心一意 (toàn tâm toàn ý) đều mang hướng tích cực; riêng 半途而废 là bỏ dở giữa chừng (tiêu cực).",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "thanh-ngu-doi-song",
+      "level": "understand",
+      "hint": "Loại trừ đúng 1 thành ngữ nói về việc bỏ cuộc giữa đường.",
+      "analogy": "Đặt 4 thành ngữ cạnh nhau: 3 cái tiếp lửa cho hành động, 1 cái báo hiệu dừng cuộc chơi.",
+      "optionExplanations": {
+        "3": "半途而废 mang nghĩa tiêu cực rõ ràng: bỏ dở giữa chừng."
+      }
+    },
+    {
+      "question": "Xác định Pinyin đúng cho chữ 好 và 长 trong hai cụm từ: “爱好” và “校长”.",
+      "questionType": "single",
+      "options": [
+        "àihào / xiàozhǎng",
+        "àihǎo / xiàocháng",
+        "àihào / xiàocháng",
+        "àihǎo / xiàozhǎng"
+      ],
+      "correctIndices": [0],
+      "explanation": "好 đọc hào (thanh 4) khi mang nghĩa yêu thích/ham mê (爱好 àihào). 长 đọc zhǎng (thanh 3) khi mang nghĩa trưởng thành/người đứng đầu (校长 xiàozhǎng, hiệu trưởng).",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "chu-da-am",
+      "level": "apply",
+      "hint": "Chú ý: 好 tốt là thanh 3, 好 thích là thanh 4; 长 dài là cháng, 长 trưởng là zhǎng.",
+      "analogy": "Phân biệt thanh và phụ âm đầu: 校长 là người đứng đầu (trưởng -> zhǎng), không phải chiếc thước dài.",
+      "optionExplanations": {
+        "1": "Sai cả hai: 好 trong sở thích phải đọc hào, 长 trong hiệu trưởng phải đọc zhǎng.",
+        "2": "Đúng àihào nhưng sai xiàocháng (cháng nghĩa là dài).",
+        "3": "Đúng xiàozhǎng nhưng sai àihǎo (hǎo nghĩa là tốt/khỏe)."
+      }
+    },
+    {
+      "question": "Trong câu dưới đây, hai chữ 行 (1) và (2) lần lượt đọc thế nào?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "他去银 (1) 行 办完事，\n(2) 行 李 还放在门口。",
+      "options": [
+        "(1) háng — (2) xíng",
+        "(1) xíng — (2) háng",
+        "Cả hai đều đọc xíng",
+        "Cả hai đều đọc háng"
+      ],
+      "correctIndices": [0],
+      "explanation": "银行 (ngân hàng) bắt buộc đọc yínháng. 行李 (hành lý) đọc xíngli. Chữ 行 đổi hẳn cả thanh mẫu lẫn vận mẫu theo từ ghép.",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "chu-da-am",
+      "level": "apply",
+      "hint": "Liên hệ âm Hán–Việt: hàng (quầy hàng, ngân hàng) khác hành (hành lý).",
+      "analogy": "Hai anh em đọc hoàn toàn khác nhau: ngân hàng đi với háng, hành lý đi với xíng.",
+      "optionExplanations": {
+        "1": "Đảo ngược hai âm đọc: yínxíng và hángli đều không tồn tại nghĩa đó.",
+        "2": "Sai ở 银行 (không đọc yínxíng).",
+        "3": "Sai ở 行李 (không đọc hángli)."
+      },
+      "trace": [
+        { "line": 1, "note": "银行 -> yínháng (ngân hàng)." },
+        { "line": 2, "note": "行李 -> xíngli (hành lý)." }
+      ]
+    },
+    {
+      "question": "Đọc đúng câu “我去理发，顺便给你发短信。” thì hai chữ 发 lần lượt là:",
+      "questionType": "single",
+      "options": [
+        "lǐfà / fā duǎnxìn",
+        "lǐfā / fà duǎnxìn",
+        "lǐfā / fā duǎnxìn",
+        "lǐfà / fà duǎnxìn"
+      ],
+      "correctIndices": [0],
+      "explanation": "发 mang nghĩa TÓC (理发 cắt tóc, 白发 tóc bạc) đọc thanh 4 là fà. 发 mang nghĩa PHÁT/GỬI (发短信 gửi tin nhắn, 出发 xuất phát) đọc thanh 1 là fā.",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "chu-da-am",
+      "level": "apply",
+      "hint": "Trong tiếng Trung giản thể, chữ 发 gộp cả nghĩa 'phát' lẫn nghĩa 'tóc' nên đổi thanh điệu.",
+      "analogy": "Phát đi (thanh 1) kéo dài như gửi tin đi; tóc (thanh 4) rơi dứt khoát như nhát kéo cắt tóc.",
+      "optionExplanations": {
+        "1": "Đảo ngược thanh 1 và thanh 4.",
+        "2": "Sai ở 理发 (cắt tóc bắt buộc đọc fà).",
+        "3": "Sai ở 发短信 (gửi tin nhắn bắt buộc đọc fā)."
+      }
+    },
+    {
+      "question": "Phân biệt hai chữ 还 trong câu “他 (1) 还 没有把书 (2) 还 给图书馆。”",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "他 (1) 还 没有把书 (2) 还 给图书馆。\n(Cậu ấy vẫn chưa trả sách cho thư viện.)",
+      "options": [
+        "(1) hái (vẫn còn) — (2) huán (trả lại)",
+        "(1) huán (trả lại) — (2) hái (vẫn còn)",
+        "Cả hai đều đọc hái",
+        "Cả hai đều đọc huán"
+      ],
+      "correctIndices": [0],
+      "explanation": "(1) 还没有 là phó từ 'vẫn chưa' nên đọc hái. (2) 还给图书馆 là động từ 'trả lại' nên đọc huán (gần âm Hán–Việt hoàn trả).",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "chu-da-am",
+      "level": "apply",
+      "hint": "Vị trí nào mang nghĩa hoàn trả thì đọc gần giống chữ 'hoàn'.",
+      "analogy": "Phó từ kéo dài trạng thái đọc hái; hành động trả nợ/trả sách đọc huán.",
+      "optionExplanations": {
+        "1": "Ngược hoàn toàn vai trò động từ và phó từ.",
+        "2": "Sai ở 还给 (không đọc hái gěi).",
+        "3": "Sai ở 还没有 (không đọc huán méiyǒu)."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "(1) 还没 -> hái méi (vẫn chưa); (2) 还给 -> huán gěi (trả lại cho)."
+        },
+        { "line": 2, "note": "Nghĩa tổng thể: vẫn chưa trả sách." }
+      ]
+    },
+    {
+      "question": "Đọc đúng hai chữ 着 trong câu “我看着手机就睡着了。” là:",
+      "questionType": "single",
+      "options": [
+        "kànzhe / shuìzháo",
+        "kànzháo / shuìzhe",
+        "Cả hai đều đọc zhe",
+        "Cả hai đều đọc zháo"
+      ],
+      "correctIndices": [0],
+      "explanation": "看着 (đang nhìn, giữ trạng thái làm nền) dùng trợ từ thanh nhẹ zhe. 睡着 (đã ngủ thiếp đi, đạt kết quả ngủ) bắt buộc đọc thanh 2 zháo (tương tự 着急 zháojí).",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "chu-da-am",
+      "level": "apply",
+      "hint": "Chỗ nào làm trợ từ duy trì trạng thái, chỗ nào là bổ ngữ kết quả ngủ được?",
+      "analogy": "zhe nhẹ nhàng treo lửng; zháo (thanh 2) vút lên báo hiệu đã chạm đúng trạng thái ngủ.",
+      "optionExplanations": {
+        "1": "Đảo ngược: 睡着 không bao giờ đọc shuìzhe.",
+        "2": "Sai ở 睡着 (zhe không chỉ kết quả ngủ thiếp đi).",
+        "3": "Sai ở 看着 (ở câu này là trạng thái nhìn liên tục, không phải nhìn trúng)."
+      }
+    },
+    {
+      "question": "Trong cặp từ “了解” và “吃不了”, chữ 了 đọc như thế nào?",
+      "questionType": "single",
+      "options": [
+        "Cả hai đều đọc liǎo (liǎojiě / chībuliǎo)",
+        "Cả hai đều đọc le (lejiě / chībule)",
+        "lejiě / chībuliǎo",
+        "liǎojiě / chībule"
+      ],
+      "correctIndices": [0],
+      "explanation": "Khi 了 mang nghĩa 'hiểu rõ' (了解) hoặc làm bổ ngữ khả năng 'có/không thể làm xong' (吃不了, 走不了), nó đọc là liǎo (thanh 3), KHÔNG đọc là trợ từ thanh nhẹ le.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "chu-da-am",
+      "level": "understand",
+      "hint": "Liên hệ tới nghĩa 'rõ / kết thúc' chứ không phải dấu báo hoàn thành cuối câu.",
+      "analogy": "Chữ le thanh nhẹ là tiếng thở báo xong việc; chữ liǎo thanh 3 đầy đủ mang nghĩa rõ ràng/hết sạch.",
+      "optionExplanations": {
+        "1": "Sai hoàn toàn: cả 了解 lẫn 吃不了 đều bắt buộc đọc liǎo.",
+        "2": "了解 không bao giờ đọc lejiě.",
+        "3": "吃不了 là bổ ngữ khả năng nên đọc liǎo (chībuliǎo)."
+      }
+    },
+    {
+      "question": "Ghép đúng 3 âm đọc của chữ 得 trong 3 ngữ cảnh sau: (1) 得到, (2) 走得慢, (3) 得回家.",
+      "questionType": "single",
+      "options": [
+        "(1) dé — (2) de — (3) děi",
+        "(1) děi — (2) dé — (3) de",
+        "(1) de — (2) děi — (3) dé",
+        "(1) dé — (2) děi — (3) de"
+      ],
+      "correctIndices": [0],
+      "explanation": "得到 (dédào: nhận được, đạt được) -> dé thanh 2. 走得慢 (zǒu de màn: đi chậm, bổ ngữ mức độ) -> de thanh nhẹ. 得回家 (děi huíjiā: phải về nhà) -> děi thanh 3.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "chu-da-am",
+      "level": "apply",
+      "hint": "Thanh 2 = đạt được; thanh nhẹ = bổ ngữ; thanh 3 = bắt buộc phải làm.",
+      "analogy": "Ba thanh điệu vẽ ba bức tranh riêng: nhặt được (dé), chấm điểm (de), ra lệnh phải làm (děi).",
+      "optionExplanations": {
+        "1": "Sai cả 3 vị trí.",
+        "2": "Sai cả 3 vị trí.",
+        "3": "Đúng 得到 nhưng đảo ngược 走得慢 và 得回家."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các câu ghi Pinyin ĐÚNG cho các chữ đa âm 乐, 觉, 重, 少.",
+      "questionType": "multi",
+      "mediaType": "code",
+      "mediaContent": "1. 他喜欢听音乐 (yīnyuè)，觉得 (juéde) 很快乐 (kuàilè)。\n2. 他睡觉 (shuìjué) 睡得很香。\n3. 这道题很重要 (zhòngyào)，请重新 (chóngxīn) 写一遍。\n4. 少年 (shàonián) 时不要怕花时间太少 (shǎo)。",
+      "options": [
+        "1. 音乐 yīnyuè / 觉得 juéde / 快乐 kuàilè",
+        "2. 睡觉 shuìjué",
+        "3. 重要 zhòngyào / 重新 chóngxīn",
+        "4. 少年 shàonián / 太少 shǎo"
+      ],
+      "correctIndices": [0, 2, 3],
+      "explanation": "Câu 1, 3, 4 đều chuẩn xác: 乐 (yuè nhạc / lè vui), 觉 (jué cảm thấy), 重 (zhòng quan trọng / chóng làm lại), 少 (shào trẻ tuổi / shǎo ít). Riêng câu 2 sai vì 睡觉 (ngủ) phải đọc shuìjiào, không phải shuìjué.",
+      "points": 3,
+      "durationSeconds": 75,
+      "topic": "chu-da-am",
+      "level": "apply",
+      "hint": "Chỉ có 1 câu bị đọc sai âm chữ 觉!",
+      "analogy": "Nhớ mẹo vui: cảm giác (jué) là chuyện của bộ não, còn đi ngủ (jiào) nằm ở cuối ngày.",
+      "optionExplanations": {
+        "1": "SAI: 睡觉 (ngủ) bắt buộc đọc shuìjiào; jué chỉ dùng cho 觉得 / 感觉."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "ĐÚNG: yīnyuè (nhạc), juéde (cảm thấy), kuàilè (vui)."
+        },
+        { "line": 2, "note": "SAI: 睡觉 phải đọc shuìjiào." },
+        {
+          "line": 3,
+          "note": "ĐÚNG: zhòngyào (quan trọng), chóngxīn (làm lại)."
+        },
+        { "line": 4, "note": "ĐÚNG: shàonián (thiếu niên), shǎo (ít)." }
+      ]
+    },
+    {
+      "question": "Thấy biển báo “小心滑倒！” trên sàn nhà hàng, bạn cần hiểu nghĩa chính xác là gì?",
+      "questionType": "single",
+      "options": [
+        "Cẩn thận trơn trượt!",
+        "Đừng tỏ ra nhỏ nhen khi trượt ngã!",
+        "Tâm trạng không vui dễ bị ngã!",
+        "Vui lòng đi chậm để không làm ồn!"
+      ],
+      "correctIndices": [0],
+      "explanation": "小心 (xiǎoxīn) trong tiếng Trung là động từ/tính từ nghĩa là CẨN THẬN, COI CHỪNG. Đây là bẫy Hán–Việt phổ biến nhất vì tiếng Việt dịch âm thành 'tiểu tâm' (hẹp hòi).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "bay-han-viet",
+      "level": "understand",
+      "hint": "Gạt bỏ nghĩa 'tiểu tâm' trong tiếng Việt, nhớ biển báo cảnh báo an toàn.",
+      "analogy": "Người Trung Quốc dùng chữ 小心 để nhắc bước chân an toàn (小心地滑), không hề chê tính cách ai.",
+      "optionExplanations": {
+        "1": "Dịch cứng theo nghĩa tiếng Việt 'tiểu tâm' nên sai hoàn toàn.",
+        "2": "Không liên quan tới tâm trạng.",
+        "3": "Không phải biển nhắc giữ im lặng (đó là 请保持安静)."
+      }
+    },
+    {
+      "question": "Đồng nghiệp ở Bắc Kinh giới thiệu: “这是我的爱人。” — thông thường người đó đang giới thiệu ai?",
+      "questionType": "single",
+      "options": [
+        "Vợ hoặc chồng (bạn đời) của mình",
+        "Người yêu mới quen chưa kết hôn",
+        "Bạn thân khác giới",
+        "Người hâm mộ công việc của mình"
+      ],
+      "correctIndices": [0],
+      "explanation": "Tại Trung Quốc đại lục, 爱人 (àiren) là cách gọi lịch sự, trung tính để chỉ VỢ HOẶC CHỒNG. Muốn nói người yêu đang hẹn hò người ta thường dùng 男朋友 / 女朋友.",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "bay-han-viet",
+      "level": "understand",
+      "hint": "Đừng dịch thẳng thành 'người yêu' hay 'ái nhân' theo thói quen tiếng Việt.",
+      "analogy": "Nếu bạn lỡ hiểu nhầm thành bồ/nhân tình thì cuộc gặp mặt sẽ cực kỳ bối rối!",
+      "optionExplanations": {
+        "1": "Người yêu đang hẹn hò là 男朋友 / 女朋友 hoặc 对象.",
+        "2": "Không dùng 爱人 cho bạn bè.",
+        "3": "Hoàn toàn không mang nghĩa người hâm mộ."
+      }
+    },
+    {
+      "question": "Trong câu “你现在方便接电话吗？”, chữ 方便 mang nghĩa nào?",
+      "questionType": "single",
+      "options": [
+        "Thuận tiện / rảnh để nghe máy",
+        "Có phương tiện giao thông để di chuyển",
+        "Có cách giải quyết miễn cưỡng",
+        "Có đủ tiền mua điện thoại"
+      ],
+      "correctIndices": [0],
+      "explanation": "方便 (fāngbiàn) nghĩa là THUẬN TIỆN, TIỆN LỢI (và còn dùng nói giảm cho việc đi vệ sinh: 去方便一下). Phương tiện giao thông trong tiếng Trung là 交通工具.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "bay-han-viet",
+      "level": "understand",
+      "hint": "Kiểm tra ngữ cảnh cuộc gọi điện thoại để tránh bẫy 'phương tiện'.",
+      "analogy": "Cũng âm đọc Hán–Việt nhưng ở Trung Quốc 方便 nói về mức độ tiện lợi, không nói về xe máy hay ô tô.",
+      "optionExplanations": {
+        "1": "Bẫy Hán–Việt: xe cộ/phương tiện là 交通工具.",
+        "2": "Miễn cưỡng là 勉强.",
+        "3": "Không liên quan tới tài chính."
+      }
+    },
+    {
+      "question": "Câu “这点钱勉强够用。” có cách đọc Pinyin và nghĩa chuẩn nhất là:",
+      "questionType": "single",
+      "options": [
+        "miǎnqiǎng — Chút tiền này vừa vặn / tạm đủ dùng (khá chật vật)",
+        "miǎnqiáng — Chút tiền này dư dả thoải mái",
+        "miǎnqiáng — Chút tiền này hoàn toàn không đủ tiêu",
+        "miǎnqiǎng — Chút tiền này bắt buộc phải trả lại"
+      ],
+      "correctIndices": [0],
+      "explanation": "勉强 đọc đúng là miǎnqiǎng (chữ 强 là thanh 3, KHÔNG phải thanh 2 qiáng như trong 强大!). Khi làm phó từ trước 够用, nó nghĩa là tạm đủ, vừa đủ một cách chật vật.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "bay-han-viet",
+      "level": "apply",
+      "hint": "Lưu ý cả thanh điệu chữ 强 (ép buộc/miễn cưỡng -> qiǎng thanh 3) lẫn sắc thái nghĩa 'tạm đủ'.",
+      "analogy": "Chữ 强 đọc qiáng khi mạnh mẽ, còn đọc qiǎng khi gượng ép / chật vật vừa đủ.",
+      "optionExplanations": {
+        "1": "Sai thanh điệu qiáng và trái nghĩa dư dả.",
+        "2": "Sai thanh điệu qiáng và hiểu quá cực đoan là hoàn toàn không đủ.",
+        "3": "Đúng Pinyin nhưng sai nghĩa (trả lại là 还钱)."
+      }
+    },
+    {
+      "question": "Đọc đoạn hội thoại dưới đây, sắc thái của 厉害 và 厉害了 là gì?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "A: 你才学了半年中文，已经能看小说了？真厉害！\nB: 厉害了，我的老师也说我进步很快！",
+      "options": [
+        "Cả hai đều mang nghĩa khen ngợi xuất sắc, ngưỡng mộ ('giỏi thật!', 'quá đỉnh!')",
+        "Cả hai đều mang nghĩa cảnh báo nguy hiểm, gian xảo",
+        "A khen giỏi nhưng B đang phàn nàn đau đầu dữ dội",
+        "A chê khoe khoang nhưng B đang xin lỗi"
+      ],
+      "correctIndices": [0],
+      "explanation": "厉害 (lìhai) dùng khen năng lực vượt trội rất tự nhiên trong tiếng Trung, khác sắc thái hơi tiêu cực đôi khi gặp ở từ 'lợi hại' tiếng Việt. Khẩu ngữ 厉害了 càng nhấn mạnh cảm thán 'đỉnh thật sự!'.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "bay-han-viet",
+      "level": "understand",
+      "hint": "Nhìn chi tiết mới học nửa năm đã đọc được tiểu thuyết và tiến bộ rất nhanh.",
+      "analogy": "Nếu 厉害 đi với bệnh (头疼得厉害) là dữ dội, thì đi với kỹ năng (中文真厉害 / 厉害了) là siêu đỉnh.",
+      "optionExplanations": {
+        "1": "Bẫy Hán–Việt: trong ngữ cảnh học giỏi, 厉害 hoàn toàn tích cực.",
+        "2": "Câu B không hề nhắc tới bệnh tật hay cơn đau.",
+        "3": "Không hề có sắc thái chê bai hay xin lỗi."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "真厉害！ -> khen giỏi thật (học nửa năm đã đọc tiểu thuyết)."
+        },
+        { "line": 2, "note": "厉害了 -> khẩu ngữ cảm thán quá đỉnh/cực giỏi." }
+      ]
+    }
+  ]
+}

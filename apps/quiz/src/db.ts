@@ -10,6 +10,7 @@ export interface QuizRow {
   description: string;
   difficulty: string;
   id: string;
+  language?: string;
   logo?: string;
   source: string;
   tags?: string[];

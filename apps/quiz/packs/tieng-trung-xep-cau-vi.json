@@ -1,0 +1,1244 @@
+{
+  "$schema": "./quiz-pack.schema.json",
+  "id": "tieng-trung-xep-cau-vi",
+  "slug": "tieng-trung-xep-cau-vi",
+  "title": "Tiếng Trung: Xếp câu & Trật tự từ HSK 2",
+  "description": "25 câu xếp các mảnh từ bị xáo trộn thành câu tiếng Trung chuẩn ngữ pháp (công thức Chủ ngữ + Thời gian + Địa điểm + Động từ + Tân ngữ, câu dùng 在, trợ từ 吗/呢, phó từ 也/都 và làm quen câu chữ 把). Kèm 4 bài học, 10 thẻ từ, 3 bảng so sánh và giải thích từng mảnh theo dòng.",
+  "category": "tieng-trung",
+  "difficulty": "medium",
+  "language": "zh-CN",
+  "published": true,
+  "tags": ["tieng-trung", "xep-cau", "ngu-phap", "hsk-2"],
+  "logo": "/logos/chinese.svg",
+  "lessons": [
+    {
+      "id": "bai-1-thoi-gian-dia-diem",
+      "topic": "thoi-gian-dia-diem",
+      "title": "Khung vàng: S + Thời gian + Địa điểm + V + O",
+      "summary": "Khác biệt lớn nhất với tiếng Việt là tiếng Trung luôn đặt thông tin \"khi nào\" và \"ở đâu\" TRƯỚC hành động chính: Chủ ngữ + Thời gian + (在 + Địa điểm) + Động từ + Tân ngữ. Từ chỉ thời gian cũng có thể đứng đầu câu trước chủ ngữ để nhấn mạnh. Tuyệt đối tránh dịch từng chữ kiểu \"Tôi học tiếng Trung ở trường ngày mai\".",
+      "analogy": "Hãy coi câu tiếng Trung như tấm thiệp mời: ghi rõ AI → KHI NÀO → Ở ĐÂU → rồi mới ghi LÀM GÌ.",
+      "code": "我 + 明天 + 在学校 + 学习汉语。\n(Tôi + ngày mai + ở trường + học tiếng Trung.)\nThời gian (明天) có thể lên đầu:\n明天我在学校学习汉语。",
+      "terms": ["时间状语", "地点状语", "在 (vị trí)"]
+    },
+    {
+      "id": "bai-2-trang-ngu-va-phuong-tien",
+      "topic": "trang-ngu-va-phuong-tien",
+      "title": "Phó từ 也/都 & cụm giới từ 跟/给/坐",
+      "summary": "Phó từ như 也 (yě - cũng), 都 (dōu - đều), 常 (cháng - thường) luôn đứng TRƯỚC động từ và TRƯỚC cả cụm giới từ 在/跟/给. Các cụm mở rộng như 跟朋友一起 (cùng bạn), 坐地铁 (đi tàu điện ngầm), 给妈妈 (cho mẹ) đều nằm trước động từ chính: S + 也/都 + 跟谁 / 坐什么 + V + O.",
+      "analogy": "Động từ chính giống nhân vật cuối cùng trên sân khấu; mọi trợ thủ (也, 都, 跟, 坐, 给) đều xếp hàng ở phía trước động từ.",
+      "code": "我们也都很喜欢喝茶。\n我明天跟朋友一起去看电影。\n爸爸每天坐公共汽车去公司。\n我给妈妈买了一件衣服。",
+      "terms": ["也", "都", "跟…一起"]
+    },
+    {
+      "id": "bai-3-cau-hoi-va-phu-dinh",
+      "topic": "cau-hoi-va-phu-dinh",
+      "title": "Đặt câu hỏi (吗, 呢, đại từ nghi vấn) & phủ định",
+      "summary": "Câu hỏi tiếng Trung KHÔNG đảo trật tự chủ – vị như tiếng Anh. Với câu hỏi có/không chỉ cần gắn 吗 (ma) vào cuối câu trần thuật. Trợ từ 呢 (ne) dùng để hỏi ngược lược gọn (\"Còn bạn thì sao?\" → 你呢？) hoặc hỏi vị trí (\"Điện thoại tôi đâu?\" → 我的手机呢？). Đại từ nghi vấn (谁, 什么, 哪儿, 几) đặt ngay tại vị trí cần trả lời.",
+      "analogy": "Viết câu trần thuật trước, rồi thay đúng chỗ cần hỏi bằng 什么/哪儿 hoặc gắn chữ 吗 ở cuối như dấu chấm hỏi biết nói.",
+      "code": "你是越南人。 → 你是越南人吗？\n我很好，你呢？\n你在哪儿工作？ → 我在河内工作。\n* Không dùng 吗 cùng với 什么/谁/哪儿!"
+    },
+    {
+      "id": "bai-4-gioi-thieu-cau-ba",
+      "topic": "gioi-thieu-cau-ba",
+      "title": "Làm quen câu chữ 把 (bǎ) & câu hoàn thành",
+      "summary": "Câu chữ 把 đưa tân ngữ xác định lên TRƯỚC động từ để nhấn mạnh cách xử lý hoặc kết quả làm thay đổi vị trí/trạng thái của vật đó: S + 把 + O (xác định) + V + thành phần kết quả (在/到/给/完/好/了). Khi phủ định hoặc dùng động từ năng nguyện (想/能/要), đặt 没/不/想/要 TRƯỚC chữ 把.",
+      "analogy": "Giống tiếng Việt nói \"lấy cái cốc đặt lên bàn\": chữ 把 là \"lấy/đem\" đưa món đồ lên tay trước rồi mới nói hành động xử lý.",
+      "code": "请把书放在桌子上。\n(Làm ơn lấy sách đặt lên trên bàn.)\n他把苹果吃完了。\n(Anh ấy ăn hết táo rồi.)\n* Sai: 我把书看 (thiếu thành phần sau V).",
+      "terms": ["把 (câu chữ 把)", "V + 了"]
+    }
+  ],
+  "terms": [
+    {
+      "term": "时间状语 (trạng ngữ thời gian)",
+      "definition": "Cụm chỉ thời gian (今天, 明天, 早上八点) đứng ngay trước hoặc ngay sau chủ ngữ.",
+      "analogy": "Đồng hồ luôn treo ở đầu câu tiếng Trung trước khi nhắc tới hành động.",
+      "confuseWith": "Không đặt thời gian ở cuối câu như \"我学习汉语明天\" (sai).",
+      "example": "我明天八点去公司。\nWǒ míngtiān bā diǎn qù gōngsī.\nNgày mai tôi 8 giờ đến công ty.",
+      "topic": "thoi-gian-dia-diem"
+    },
+    {
+      "term": "地点状语 (trạng ngữ địa điểm)",
+      "definition": "Cụm 在 + nơi chốn đặt TRƯỚC động từ để chỉ hành động diễn ra ở đâu.",
+      "analogy": "Bắt buộc đứng vào vị trí (在学校) rồi mới bắt đầu hành động (学习).",
+      "confuseWith": "Không dịch theo tiếng Việt thành \"我学习汉语在学校\" (sai).",
+      "example": "我在图书馆看书。\nWǒ zài túshūguǎn kàn shū.\nTôi đọc sách ở thư viện.",
+      "topic": "thoi-gian-dia-diem"
+    },
+    {
+      "term": "在 (vị trí & hành động)",
+      "definition": "Giới từ chỉ nơi chốn: đứng trước địa điểm và trước động từ chính.",
+      "analogy": "Như cái ghim bản đồ đặt trước hành động.",
+      "confuseWith": "Khi diễn tả kết quả đặt vật lên đâu (放在桌子上), 在 + địa điểm đứng SAU động từ 放.",
+      "example": "他在家做饭。\nTā zài jiā zuòfàn.\nAnh ấy nấu cơm ở nhà.",
+      "topic": "thoi-gian-dia-diem"
+    },
+    {
+      "term": "也 (yě - cũng)",
+      "definition": "Phó từ \"cũng\", luôn đứng TRƯỚC động từ, tính từ hoặc giới từ 在/是.",
+      "analogy": "Cắm ngay sau chủ ngữ, không bao giờ bay xuống cuối câu.",
+      "confuseWith": "Không nói \"我是学生也\" — phải nói \"我也是学生\".",
+      "example": "我也想去北京。\nWǒ yě xiǎng qù Běijīng.\nTôi cũng muốn đi Bắc Kinh.",
+      "topic": "trang-ngu-va-phuong-tien"
+    },
+    {
+      "term": "都 (dōu - đều)",
+      "definition": "Phó từ \"đều, tất cả\", đặt TRƯỚC động từ/tính từ và sau chủ ngữ số nhiều.",
+      "analogy": "Như cái khóa gom toàn bộ chủ ngữ trước khi bước vào hành động.",
+      "confuseWith": "Trật tự với 也 luôn là 也 + 都 (我们也都是), không nói 都也.",
+      "example": "我们都喜欢吃米饭。\nWǒmen dōu xǐhuan chī mǐfàn.\nChúng tôi đều thích ăn cơm.",
+      "topic": "trang-ngu-va-phuong-tien"
+    },
+    {
+      "term": "跟…一起 (gēn…yìqǐ)",
+      "definition": "Cấu trúc \"cùng với ai làm gì\", đặt TRƯỚC động từ chính.",
+      "analogy": "Rủ bạn đứng cạnh nhau xong rồi mới cùng thực hiện việc phía sau.",
+      "confuseWith": "Không đặt 跟朋友 xuống cuối câu như tiếng Việt.",
+      "example": "我跟朋友一起打球。\nWǒ gēn péngyou yìqǐ dǎqiú.\nTôi cùng bạn đi chơi bóng.",
+      "topic": "trang-ngu-va-phuong-tien"
+    },
+    {
+      "term": "吗 (ma)",
+      "definition": "Trợ từ đặt cuối câu trần thuật để biến thành câu hỏi có/không.",
+      "analogy": "Chỉ cần gắn 吗 vào đuôi câu là bật công tắc câu hỏi.",
+      "confuseWith": "Không bao giờ đi chung với 什么, 谁, 哪儿, 吗 (sai: 你吃什么吗？).",
+      "example": "你明天去学校吗？\nNǐ míngtiān qù xuéxiào ma?\nNgày mai bạn có đi học không?",
+      "topic": "cau-hoi-va-phu-dinh"
+    },
+    {
+      "term": "呢 (ne)",
+      "definition": "Trợ từ cuối câu hỏi lược gọn (\"còn ... thì sao?\") hoặc hỏi vị trí đồ vật.",
+      "analogy": "Như quả bóng hỏi ngược chuyền lại cho đối phương.",
+      "confuseWith": "吗 dùng hỏi có/không đầy đủ; 呢 dùng hỏi tiếp theo ngữ cảnh trước.",
+      "example": "我喝茶，你呢？\nWǒ hē chá, nǐ ne?\nTôi uống trà, còn bạn?",
+      "topic": "cau-hoi-va-phu-dinh"
+    },
+    {
+      "term": "把 (bǎ - câu chữ 把)",
+      "definition": "Đưa tân ngữ xác định lên trước động từ: S + 把 + O + V + kết quả.",
+      "analogy": "Lấy món đồ (把 + O) vào tay trước rồi mới đặt/ăn/giao xong.",
+      "confuseWith": "Động từ trong câu 把 không được đứng trơ trọi một mình ở cuối câu.",
+      "example": "请把门打开。\nQǐng bǎ mén dǎkāi.\nLàm ơn mở cửa ra.",
+      "topic": "gioi-thieu-cau-ba"
+    },
+    {
+      "term": "V + 了 (hoàn thành)",
+      "definition": "Trợ từ động thái đứng ngay sau động từ (hoặc cuối câu) báo hiệu hành động đã xong.",
+      "analogy": "Đóng dấu \"đã xong\" ngay sát sau động từ chính.",
+      "confuseWith": "Phủ định hành động đã hoàn thành phải dùng 没 + V và bỏ 了 (没买, không nói 没买了).",
+      "example": "我买了一本词典。\nWǒ mǎi le yì běn cídiǎn.\nTôi đã mua một cuốn từ điển.",
+      "topic": "gioi-thieu-cau-ba"
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "comp-vn-zh-order",
+      "title": "So sánh trật tự câu Tiếng Việt vs Tiếng Trung",
+      "analogy": "Tiếng Trung dựng khung (Khi nào → Ở đâu) trước khi hành động.",
+      "columns": ["Tiếng Việt", "Tiếng Trung"],
+      "rows": [
+        {
+          "aspect": "Vị trí thời gian",
+          "a": "Cuối hoặc đầu câu",
+          "b": "Đầu câu hoặc sau Chủ ngữ (không đặt cuối)"
+        },
+        {
+          "aspect": "Vị trí địa điểm hành động",
+          "a": "Thường sau Động từ + Tân ngữ",
+          "b": "Trước Động từ (在 + Địa điểm + V)"
+        },
+        {
+          "aspect": "Vị trí phó từ \"cũng/đều\"",
+          "a": "Trước động từ",
+          "b": "Trước cả giới từ 在/跟/给 và động từ"
+        }
+      ]
+    },
+    {
+      "id": "comp-ma-ne",
+      "title": "So sánh trợ từ nghi vấn 吗 (ma) và 呢 (ne)",
+      "analogy": "吗 hỏi \"phải không?\"; 呢 hỏi \"còn ... thì sao / ở đâu?\".",
+      "columns": ["吗 (ma)", "呢 (ne)"],
+      "rows": [
+        {
+          "aspect": "Chức năng chính",
+          "a": "Hỏi đúng/sai, có/không",
+          "b": "Hỏi ngược rút gọn hoặc hỏi vị trí"
+        },
+        {
+          "aspect": "Đi kèm câu đầy đủ",
+          "a": "你是老师吗？",
+          "b": "我忙，你呢？ / 我的书呢？"
+        },
+        {
+          "aspect": "Dùng với từ 什么/哪儿",
+          "a": "KHÔNG dùng chung",
+          "b": "Đôi khi nhấn mạnh câu hỏi mở (你在看什么呢？)"
+        }
+      ]
+    },
+    {
+      "id": "comp-svo-ba",
+      "title": "So sánh câu SVO thường vs Câu chữ 把",
+      "analogy": "SVO kể việc bình thường; 把 nhấn mạnh tác động lên món đồ xác định.",
+      "columns": ["Câu SVO thường", "Câu chữ 把"],
+      "rows": [
+        {
+          "aspect": "Trật tự thành phần",
+          "a": "S + V + O",
+          "b": "S + 把 + O + V + kết quả"
+        },
+        {
+          "aspect": "Loại tân ngữ O",
+          "a": "Bất kỳ (xác định hay không)",
+          "b": "Thường xác định (đã biết rõ vật nào)"
+        },
+        {
+          "aspect": "Động từ cuối câu",
+          "a": "Có thể đứng một mình (我吃苹果)",
+          "b": "Bắt buộc có thành phần phụ (我把苹果吃完了)"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "Sắp xếp 4 mảnh từ sau thành câu đúng nghĩa \"Ngày mai tôi học tiếng Trung ở trường\":",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "[1] 明天\n[2] 在学校\n[3] 我\n[4] 学习汉语",
+      "options": [
+        "我在学校明天学习汉语。",
+        "我在学校学习汉语明天。",
+        "我明天在学校学习汉语。",
+        "我学习汉语在学校明天。"
+      ],
+      "correctIndices": [2],
+      "explanation": "Công thức chuẩn: Chủ ngữ (我) + Thời gian (明天) + Địa điểm (在学校) + Động từ + Tân ngữ (学习汉语).",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "thoi-gian-dia-diem",
+      "level": "apply",
+      "hint": "Áp dụng khung S + Thời gian + Địa điểm + V + O.",
+      "analogy": "AI → KHI NÀO → Ở ĐÂU → LÀM GÌ.",
+      "optionExplanations": {
+        "0": "Sai vì đặt địa điểm (在学校) trước thời gian (明天).",
+        "1": "Sai vì đặt thời gian (明天) xuống tận cuối câu.",
+        "3": "Sai do dịch từng chữ theo trật tự tiếng Việt."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Thời gian (明天) đứng ngay sau chủ ngữ hoặc đầu câu."
+        },
+        {
+          "line": 2,
+          "note": "Địa điểm (在学校) luôn đứng TRƯỚC động từ chính."
+        },
+        {
+          "line": 3,
+          "note": "Chủ ngữ (我) mở đầu khung câu chủ – vị."
+        },
+        {
+          "line": 4,
+          "note": "Cụm động từ + tân ngữ (学习汉语) chốt cuối câu."
+        }
+      ]
+    },
+    {
+      "question": "Sắp xếp thành câu đúng nghĩa \"Buổi sáng 8 giờ bố tôi làm việc tại công ty\":",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "[1] 工作\n[2] 我爸爸\n[3] 在公司\n[4] 早上八点",
+      "options": [
+        "我爸爸工作在公司早上八点。",
+        "我爸爸早上八点在公司工作。",
+        "在公司我爸爸早上八点工作。",
+        "我爸爸在公司工作早上八点。"
+      ],
+      "correctIndices": [1],
+      "explanation": "Trật tự chuẩn: 我爸爸 (S) + 早上八点 (Thời gian) + 在公司 (Địa điểm) + 工作 (V).",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "thoi-gian-dia-diem",
+      "level": "apply",
+      "hint": "Ghép S → Thời gian → 在 + nơi chốn → Động từ.",
+      "analogy": "Đứng đúng công ty (在公司) lúc 8 giờ sáng (早上八点) rồi mới làm việc (工作).",
+      "optionExplanations": {
+        "0": "Cả địa điểm lẫn thời gian đều bị đặt sai sau động từ.",
+        "2": "Không đặt 在公司 lên trước cả chủ ngữ và thời gian trong câu trần thuật thường.",
+        "3": "Thời gian không đứng sau động từ 工作."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Động từ 工作 đứng sau cùng."
+        },
+        {
+          "line": 2,
+          "note": "Chủ ngữ 我爸爸 đứng đầu."
+        },
+        {
+          "line": 3,
+          "note": "Cụm 在公司 đứng ngay trước động từ 工作."
+        },
+        {
+          "line": 4,
+          "note": "Thời gian 早上八点 đứng giữa chủ ngữ và địa điểm."
+        }
+      ]
+    },
+    {
+      "question": "Sắp xếp thành câu đúng nghĩa \"Tối hôm qua tôi xem phim ở nhà\":",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "[1] 在家\n[2] 看了电影\n[3] 昨天晚上\n[4] 我",
+      "options": [
+        "我在家昨天晚上看了电影。",
+        "我看了电影在家昨天晚上。",
+        "昨天晚上我在家看了电影。",
+        "昨天晚上我看了电影在家。"
+      ],
+      "correctIndices": [2],
+      "explanation": "Thời gian 昨天晚上 có thể đặt ngay đầu câu trước chủ ngữ 我, sau đó là địa điểm 在家 rồi tới 看了电影.",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "thoi-gian-dia-diem",
+      "level": "apply",
+      "hint": "Đặt 昨天晚上 lên đầu câu để nhấn mạnh mốc thời gian.",
+      "analogy": "Treo lịch (昨天晚上) đầu câu rồi kể tiếp tôi ở nhà xem phim.",
+      "optionExplanations": {
+        "0": "Địa điểm 在家 phải đứng sau thời gian 昨天晚上.",
+        "1": "Sai vì đảo ngược toàn bộ sang trật tự tiếng Việt.",
+        "3": "Cụm 在家 phải đứng trước động từ 看了电影."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Địa điểm 在家 đặt trước cụm động từ."
+        },
+        {
+          "line": 2,
+          "note": "Hành động hoàn thành 看了电影 đứng cuối."
+        },
+        {
+          "line": 3,
+          "note": "Thời gian 昨天晚上 đặt đầu câu để nhấn mạnh."
+        },
+        {
+          "line": 4,
+          "note": "Chủ ngữ 我 ngay sau thời gian."
+        }
+      ]
+    },
+    {
+      "question": "Sắp xếp thành câu đúng nghĩa \"Chiều thứ Bảy chúng tôi uống cà phê ở tiệm gần đây\":",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "[1] 喝咖啡\n[2] 星期六下午\n[3] 在附近的咖啡店\n[4] 我们",
+      "options": [
+        "我们在附近的咖啡店星期六下午喝咖啡。",
+        "我们星期六下午喝咖啡在附近的咖啡店。",
+        "我们喝咖啡在附近的咖啡店星期六下午。",
+        "我们星期六下午在附近的咖啡店喝咖啡。"
+      ],
+      "correctIndices": [3],
+      "explanation": "S (我们) + Thời gian (星期六下午) + Địa điểm (在附近的咖啡店) + V+O (喝咖啡).",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "thoi-gian-dia-diem",
+      "level": "apply",
+      "hint": "Mảnh dài 在附近的咖啡店 vẫn là một cụm địa điểm duy nhất đặt trước động từ.",
+      "analogy": "Địa điểm dài hay ngắn đều nằm gọn trước hành động 喝咖啡.",
+      "optionExplanations": {
+        "0": "Thời gian phải đứng trước địa điểm.",
+        "1": "Địa điểm không được đứng sau 喝咖啡.",
+        "2": "Cả địa điểm và thời gian đều đặt sai ở cuối câu."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Động từ + tân ngữ 喝咖啡 ở cuối."
+        },
+        {
+          "line": 2,
+          "note": "Thời gian lớn → nhỏ (星期六 → 下午) trước địa điểm."
+        },
+        {
+          "line": 3,
+          "note": "Cả cụm 在附近的咖啡店 đứng ngay trước 喝咖啡."
+        },
+        {
+          "line": 4,
+          "note": "Chủ ngữ 我们 đứng vị trí đầu."
+        }
+      ]
+    },
+    {
+      "question": "Sắp xếp cụm thời gian nhiều cấp cho đúng (người Trung xếp từ LỚN → NHỎ):",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "[1] 上午九点\n[2] 2026年\n[3] 5号\n[4] 10月",
+      "options": [
+        "2026年10月5号上午九点",
+        "5号10月2026年上午九点",
+        "上午九点5号10月2026年",
+        "2026年5号10月上午九点"
+      ],
+      "correctIndices": [0],
+      "explanation": "Tiếng Trung luôn sắp xếp thời gian từ đơn vị LỚN đến NHỎ: Năm (年) → Tháng (月) → Ngày (号) → Buổi (上午) → Giờ (九点).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "thoi-gian-dia-diem",
+      "level": "understand",
+      "hint": "Phóng to trước, thu nhỏ sau: Năm → Tháng → Ngày → Buổi giờ.",
+      "analogy": "Ngược hoàn toàn với cách nói \"9 giờ sáng ngày 5 tháng 10 năm 2026\" của tiếng Việt.",
+      "optionExplanations": {
+        "1": "Sai vì để ngày trước tháng và năm.",
+        "2": "Sai vì đi từ nhỏ tới lớn như tiếng Việt.",
+        "3": "Sai vì đảo 5号 lên trước 10月."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Buổi + giờ là đơn vị nhỏ nhất, xếp cuối."
+        },
+        {
+          "line": 2,
+          "note": "Năm (2026年) lớn nhất nên đứng đầu."
+        },
+        {
+          "line": 3,
+          "note": "Ngày (5号) đứng sau tháng."
+        },
+        {
+          "line": 4,
+          "note": "Tháng (10月) đứng ngay sau năm."
+        }
+      ]
+    },
+    {
+      "question": "Quan sát 4 câu dùng chữ 在 sau. Chọn TẤT CẢ câu có trật tự từ ĐÚNG ngữ pháp:",
+      "questionType": "multi",
+      "mediaType": "code",
+      "mediaContent": "[1] 小王在北京学习。\n[2] 小王学习在北京。\n[3] 明天他在医院工作。\n[4] 我的书在桌子上。",
+      "options": ["Câu [1]", "Câu [2]", "Câu [3]", "Câu [4]"],
+      "correctIndices": [0, 2, 3],
+      "explanation": "[1] và [3] đặt 在 + địa điểm trước động từ (đúng). [4] dùng 在 làm động từ chính chỉ vị trí \"ở trên bàn\" (đúng). Riêng [2] sai vì đặt 在北京 sau 学习.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "thoi-gian-dia-diem",
+      "level": "understand",
+      "hint": "Phân biệt 在 là động từ duy nhất ([4]) và 在 + nơi chốn đi với động từ khác.",
+      "analogy": "Chỉ có một động từ 在 thì đứng cuối được; có thêm hành động khác thì 在 phải nhường chỗ đứng trước.",
+      "optionExplanations": {
+        "1": "Câu [2] sai vì 在北京 không được đứng sau 学习."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Đúng: 在北京 đứng trước động từ 学习."
+        },
+        {
+          "line": 2,
+          "note": "Sai: lỗi dịch từng chữ từ tiếng Việt."
+        },
+        {
+          "line": 3,
+          "note": "Đúng: Thời gian 明天 + S 他 + 在医院 + 工作."
+        },
+        {
+          "line": 4,
+          "note": "Đúng: 在 ở đây là động từ chính (\"nằm ở trên bàn\")."
+        }
+      ]
+    },
+    {
+      "question": "Sắp xếp thành câu đúng nghĩa \"Tháng sau tôi đi Thượng Hải du lịch\":",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "[1] 旅游\n[2] 去上海\n[3] 下个月\n[4] 我",
+      "options": [
+        "我旅游去上海下个月。",
+        "我去旅游下个月上海。",
+        "下个月我去上海旅游。",
+        "下个月我旅游去上海。"
+      ],
+      "correctIndices": [2],
+      "explanation": "Câu liên động: Thời gian (下个月) + S (我) + Hành động 1 (去上海) + Mục đích (旅游).",
+      "points": 2,
+      "durationSeconds": 50,
+      "topic": "thoi-gian-dia-diem",
+      "level": "apply",
+      "hint": "Di chuyển tới nơi (去上海) xảy ra trước rồi mới làm mục đích (旅游).",
+      "analogy": "Phải tới nơi trước (去上海) rồi mới đi dạo chơi (旅游).",
+      "optionExplanations": {
+        "0": "Sai cả thứ tự thời gian lẫn thứ tự đi – chơi.",
+        "1": "Bị tách rời 去上海 và đặt thời gian sai vị trí.",
+        "3": "Không thể du lịch trước rồi mới tới Thượng Hải."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Mục đích 旅游 đứng sau địa điểm đến."
+        },
+        {
+          "line": 2,
+          "note": "Hành động di chuyển 去上海 đi trước mục đích."
+        },
+        {
+          "line": 3,
+          "note": "Thời gian 下个月 đứng đầu câu."
+        },
+        {
+          "line": 4,
+          "note": "Chủ ngữ 我 sau 下个月."
+        }
+      ]
+    },
+    {
+      "question": "Sắp xếp thành câu đúng nghĩa \"Chiều nay tôi cũng cùng bạn đi mua sắm\":",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "[1] 去买东西\n[2] 跟朋友一起\n[3] 今天下午\n[4] 我也",
+      "options": [
+        "我今天下午跟朋友也一起去买东西。",
+        "今天下午去买东西我也跟朋友一起。",
+        "今天下午我跟朋友一起去买东西也。",
+        "今天下午我也跟朋友一起去买东西。"
+      ],
+      "correctIndices": [3],
+      "explanation": "Thời gian (今天下午) + S (我) + Phó từ (也) + Giới từ đồng hành (跟朋友一起) + Hành động (去买东西).",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "trang-ngu-va-phuong-tien",
+      "level": "apply",
+      "hint": "Phó từ 也 đứng NGAY trước cụm 跟朋友一起.",
+      "analogy": "也 bám chặt ngay sau chủ ngữ 我 rồi mới kéo cả nhóm đi cùng.",
+      "optionExplanations": {
+        "0": "Không chen 也 vào giữa 跟朋友 và 一起.",
+        "1": "Không đảo hành động 去买东西 lên trước chủ ngữ.",
+        "2": "也 không bao giờ đứng cuối câu như chữ \"nữa/cũng\" tiếng Việt."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Động từ mục đích 去买东西 đứng cuối."
+        },
+        {
+          "line": 2,
+          "note": "Cụm đồng hành 跟朋友一起 đứng trước 去买东西."
+        },
+        {
+          "line": 3,
+          "note": "Thời gian 今天下午 đứng đầu câu."
+        },
+        {
+          "line": 4,
+          "note": "Chủ ngữ + phó từ 我也 đứng ngay trước cụm 跟."
+        }
+      ]
+    },
+    {
+      "question": "Sắp xếp thành câu đúng nghĩa \"Mỗi ngày em trai đều đi xe buýt đến trường\":",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "[1] 去学校\n[2] 都\n[3] 坐公共汽车\n[4] 弟弟每天",
+      "options": [
+        "弟弟每天都坐公共汽车去学校。",
+        "弟弟坐公共汽车每天都去学校。",
+        "弟弟每天去学校都坐公共汽车。",
+        "每天弟弟都去学校坐公共汽车。"
+      ],
+      "correctIndices": [0],
+      "explanation": "S (弟弟) + Thời gian lặp (每天) + Phó từ (都) + Phương tiện (坐公共汽车) + Hành động (去学校).",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "trang-ngu-va-phuong-tien",
+      "level": "apply",
+      "hint": "Cách đi (坐公共汽车) đứng TRƯỚC điểm đến (去学校).",
+      "analogy": "Phải leo lên xe buýt trước thì xe mới chở tới trường.",
+      "optionExplanations": {
+        "1": "Thời gian 每天 không đứng sau cụm phương tiện.",
+        "2": "Sai vì đặt 去学校 trước cách thức 坐公共汽车.",
+        "3": "Đảo sai vị trí phương tiện ra sau đích đến."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Đích đến 去学校 đứng cuối câu."
+        },
+        {
+          "line": 2,
+          "note": "Phó từ 都 đứng trước phương tiện."
+        },
+        {
+          "line": 3,
+          "note": "Phương tiện 坐公共汽车 đi trước 去学校."
+        },
+        {
+          "line": 4,
+          "note": "Chủ ngữ + 每天 mở đầu câu."
+        }
+      ]
+    },
+    {
+      "question": "Sắp xếp thành câu đúng nghĩa \"Chúng tôi cũng đều rất thích ăn món Trung Quốc\":",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "[1] 喜欢吃中国菜\n[2] 都\n[3] 我们\n[4] 也很",
+      "options": [
+        "我们也喜欢很都吃中国菜。",
+        "我们也都很喜欢吃中国菜。",
+        "我们都喜欢吃中国菜也很。",
+        "我们都也很喜欢吃中国菜。"
+      ],
+      "correctIndices": [1],
+      "explanation": "Thứ tự cố định khi ba phó từ cùng xuất hiện trước động từ là: 也 (cũng) → 都 (đều) → 很 (rất). Vì vậy câu chuẩn là: 我们也都很喜欢吃中国菜。",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "trang-ngu-va-phuong-tien",
+      "level": "understand",
+      "hint": "Thứ tự cố định của ba phó từ liên tiếp: 也 → 都 → 很.",
+      "analogy": "Ghi nhớ câu thần chú thứ tự: \"cũng (也) → đều (都) → rất (很)\".",
+      "optionExplanations": {
+        "0": "Sai vì xé lẻ cụm phó từ chen vào sau 喜欢.",
+        "2": "Sai vì đẩy 也很 xuống cuối câu.",
+        "3": "Sai vì đặt 都 trước 也 (không bao giờ nói 都也)."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Động từ 喜欢 và tân ngữ ở cuối."
+        },
+        {
+          "line": 2,
+          "note": "都 nằm giữa 也 và 很."
+        },
+        {
+          "line": 3,
+          "note": "Chủ ngữ 我们 ở đầu."
+        },
+        {
+          "line": 4,
+          "note": "也 đi trước 都, 很 đứng sát trước 喜欢."
+        }
+      ]
+    },
+    {
+      "question": "Sắp xếp thành câu đúng nghĩa \"Tôi mua cho mẹ một cái áo\":",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "[1] 买了一件衣服\n[2] 我\n[3] 给妈妈",
+      "options": [
+        "给妈妈买了一件衣服我。",
+        "我一件衣服给妈妈买了。",
+        "我给妈妈买了一件衣服。",
+        "我买了一件衣服给妈妈。"
+      ],
+      "correctIndices": [2],
+      "explanation": "Trong cấu trúc chuẩn HSK 2 chỉ đối tượng thụ hưởng, cụm 给 + người đứng TRƯỚC động từ: 我给妈妈买了一件衣服。",
+      "points": 2,
+      "durationSeconds": 50,
+      "topic": "trang-ngu-va-phuong-tien",
+      "level": "apply",
+      "hint": "Đưa cụm 给妈妈 vào ngay giữa chủ ngữ và động từ 买.",
+      "analogy": "Nghĩ tới người nhận quà (给妈妈) trước khi bấm nút mua (买).",
+      "optionExplanations": {
+        "0": "Đưa chủ ngữ 我 xuống cuối là sai ngữ pháp.",
+        "1": "Đảo tân ngữ 一件衣服 lên trước 给 mà thiếu 把.",
+        "3": "Đó là trật tự dịch sát tiếng Việt, không phải dạng chuẩn S + 给 + O1 + V + O2."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Động từ + tân ngữ ở cuối câu."
+        },
+        {
+          "line": 2,
+          "note": "Chủ ngữ 我 ở đầu câu."
+        },
+        {
+          "line": 3,
+          "note": "Cụm đối tượng 给妈妈 đứng ngay trước động từ 买."
+        }
+      ]
+    },
+    {
+      "question": "Sắp xếp thành câu đúng nghĩa \"Thầy Vương thường hay gọi điện cho tôi\":",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "[1] 打电话\n[2] 王老师\n[3] 常常\n[4] 给我",
+      "options": [
+        "王老师给我常常打电话。",
+        "王老师打电话给我常常。",
+        "常常给我打电话王老师。",
+        "王老师常常给我打电话。"
+      ],
+      "correctIndices": [3],
+      "explanation": "Trật tự chuẩn: S (王老师) + phó từ tần suất (常常) + cụm giới từ (给我) + động từ ly hợp (打电话).",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "trang-ngu-va-phuong-tien",
+      "level": "apply",
+      "hint": "常常 luôn đứng TRƯỚC cả cụm 给我.",
+      "analogy": "Tần suất (常常) đứng gác trước đối tượng (给我) và hành động (打电话).",
+      "optionExplanations": {
+        "0": "Sai vị trí phó từ 常常 (không đặt sau 给我).",
+        "1": "Cả 给我 và 常常 đều đặt sai cuối câu.",
+        "2": "Đảo chủ ngữ 王老师 xuống tận cuối câu."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Động từ 打电话 đứng cuối."
+        },
+        {
+          "line": 2,
+          "note": "Chủ ngữ 王老师 ở đầu câu."
+        },
+        {
+          "line": 3,
+          "note": "Phó từ tần suất 常常 đứng ngay sau chủ ngữ."
+        },
+        {
+          "line": 4,
+          "note": "Cụm 给我 đứng ngay trước động từ 打电话."
+        }
+      ]
+    },
+    {
+      "question": "Chọn TẤT CẢ các câu dùng đúng trật tự giới từ/phó từ:",
+      "questionType": "multi",
+      "mediaType": "code",
+      "mediaContent": "[1] 我跟姐姐一起去超市。\n[2] 他骑自行车去学校。\n[3] 我们也都喜欢学习。\n[4] 我学习汉语跟他一起。",
+      "options": ["Câu [1]", "Câu [2]", "Câu [3]", "Câu [4]"],
+      "correctIndices": [0, 1, 2],
+      "explanation": "[1] 跟…一起 trước V; [2] 骑自行车 trước 去学校; [3] 也 + 都 trước 喜欢 đều đúng. [4] sai vì đặt 跟他一起 xuống cuối câu.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "trang-ngu-va-phuong-tien",
+      "level": "understand",
+      "hint": "Kiểm tra vị trí của cụm 跟…一起 trong câu cuối.",
+      "analogy": "Không thả cụm \"cùng với ai\" lại phía sau động từ.",
+      "optionExplanations": {
+        "3": "Phải sửa thành 我跟他一起学习汉语。"
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Đúng: 跟姐姐一起 trước 去超市."
+        },
+        {
+          "line": 2,
+          "note": "Đúng: phương tiện 骑自行车 trước đích đến."
+        },
+        {
+          "line": 3,
+          "note": "Đúng: 也 đứng trước 都."
+        },
+        {
+          "line": 4,
+          "note": "Sai: 跟他一起 bị đẩy ra cuối câu."
+        }
+      ]
+    },
+    {
+      "question": "Sắp xếp thành câu hỏi đúng nghĩa \"Ngày mai bạn có cùng tôi đi thư viện không?\":",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "[1] 吗？\n[2] 去图书馆看书\n[3] 明天\n[4] 你跟我",
+      "options": [
+        "你去图书馆明天跟我看书吗？",
+        "明天你跟我去图书馆看书吗？",
+        "明天吗你跟我去图书馆看书？",
+        "明天你去图书馆跟我看书吗？"
+      ],
+      "correctIndices": [1],
+      "explanation": "Khi sắp xếp câu hỏi có 吗, đặt cụm đồng hành (跟我) trước nơi chốn/động từ (去图书馆看书) và gắn 吗 vào cuối câu.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "cau-hoi-va-phu-dinh",
+      "level": "apply",
+      "hint": "Sắp xếp câu trần thuật \"Ngày mai bạn cùng tôi đi thư viện đọc sách\" trước, rồi gắn 吗 vào cuối.",
+      "analogy": "Chữ 吗 chỉ ngồi yên ở ghế cuối cùng của câu.",
+      "optionExplanations": {
+        "0": "Sai vị trí thời gian 明天 chen sau địa điểm.",
+        "2": "吗 không bao giờ đứng giữa câu.",
+        "3": "Sai vì tách rời 跟我 và 去图书馆."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Trợ từ 吗 luôn chốt ở cuối câu hỏi có/không."
+        },
+        {
+          "line": 2,
+          "note": "Hành động + mục đích 去图书馆看书 đi sau 跟我."
+        },
+        {
+          "line": 3,
+          "note": "Thời gian 明天 mở đầu câu."
+        },
+        {
+          "line": 4,
+          "note": "Chủ ngữ + đối tượng đồng hành 你跟我."
+        }
+      ]
+    },
+    {
+      "question": "Sắp xếp thành câu hỏi lịch sự đúng nghĩa \"Xin hỏi, nhà vệ sinh ở đâu ạ?\":",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "[1] 在哪儿？\n[2] 洗手间\n[3] 请问，",
+      "options": [
+        "请问，在哪儿洗手间？",
+        "请问，洗手间在哪儿吗？",
+        "请问，洗手间在哪儿？",
+        "请问，洗手间呢在哪儿？"
+      ],
+      "correctIndices": [2],
+      "explanation": "Không được gắn 吗 vào câu hỏi đã có đại từ nghi vấn (哪儿, 什么, 谁). Câu đúng và gọn nhất là 请问，洗手间在哪儿？ (nếu lược bỏ 在哪儿 có thể hỏi 请问，洗手间呢？).",
+      "points": 2,
+      "durationSeconds": 50,
+      "topic": "cau-hoi-va-phu-dinh",
+      "level": "understand",
+      "hint": "Hãy nhớ đại từ nghi vấn 哪儿 không đi kèm 吗.",
+      "analogy": "Trong câu đã có công tắc hỏi 哪儿 rồi, thêm 吗 là bị chập hai công tắc.",
+      "optionExplanations": {
+        "0": "Không đảo 在哪儿 lên trước chủ ngữ 洗手间.",
+        "1": "Lỗi kinh điển: không bao giờ gắn 吗 khi đã có 哪儿.",
+        "3": "Không chen 呢 vào trước 在哪儿."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Đại từ nghi vấn 在哪儿 nằm đúng vị trí câu trả lời ở cuối."
+        },
+        {
+          "line": 2,
+          "note": "Chủ ngữ 洗手间 đứng ngay trước 在哪儿."
+        },
+        {
+          "line": 3,
+          "note": "Lời mở đầu lịch sự 请问 đặt trước tiên."
+        }
+      ]
+    },
+    {
+      "question": "Sắp xếp thành đoạn đối thoại tự nhiên có trợ từ 呢:",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "[1] 你呢？\n[2] 我是\n[3] 越南人，\n[4] 你好！",
+      "options": [
+        "你好！我是你呢越南人？",
+        "你好！你呢？我是越南人。",
+        "我是越南人，你好！你呢？",
+        "你好！我是越南人，你呢？"
+      ],
+      "correctIndices": [3],
+      "explanation": "呢 (ne) dùng ở câu sau để hỏi ngược lại đúng nội dung đã nói ở câu trước: 你好！我是越南人，你呢？ (Còn bạn thì sao?).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "cau-hoi-va-phu-dinh",
+      "level": "apply",
+      "hint": "Phải nêu thông tin của bản thân trước rồi mới hỏi ngược bằng 你呢？",
+      "analogy": "Chưa tung bóng (tự giới thiệu) thì chưa hỏi ngược lại được.",
+      "optionExplanations": {
+        "0": "Chen 你呢 vào giữa câu trần thuật làm hỏng nghĩa.",
+        "1": "Hỏi 你呢？ trước khi nói câu dẫn khiến người nghe không hiểu hỏi gì.",
+        "2": "Lời chào 你好 nên đặt ở đầu đoạn."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "你呢？ chốt cuối để hỏi ngược lại quốc tịch."
+        },
+        {
+          "line": 2,
+          "note": "Chủ ngữ + động từ 我是 mở đầu câu giới thiệu."
+        },
+        {
+          "line": 3,
+          "note": "Thông tin 越南人 tạo ngữ cảnh cho 你呢？."
+        },
+        {
+          "line": 4,
+          "note": "Lời chào 你好！ mở đầu cuộc nói chuyện."
+        }
+      ]
+    },
+    {
+      "question": "Sắp xếp thành câu hỏi đúng nghĩa \"Hôm qua anh ấy có đi mua sách không?\":",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "[1] 买书\n[2] 昨天\n[3] 了吗？\n[4] 他去",
+      "options": [
+        "昨天他去买书了吗？",
+        "昨天他不买书了吗？",
+        "昨天他没去买书吗？",
+        "昨天他去买了书吗？"
+      ],
+      "correctIndices": [0],
+      "explanation": "Với 4 mảnh từ đã cho: Thời gian (昨天) + S (他) + 去 + 买书 + 了吗？ là câu hỏi đã xảy ra chuẩn xác nhất ở HSK 1–2.",
+      "points": 2,
+      "durationSeconds": 50,
+      "topic": "cau-hoi-va-phu-dinh",
+      "level": "apply",
+      "hint": "Ghép đúng 4 mảnh [2][4][1][3] và đặt 了吗？ chốt cuối câu.",
+      "analogy": "Đi xong việc rồi hỏi lại nên 了吗 khép chặt ở cuối câu.",
+      "optionExplanations": {
+        "1": "Sai nghĩa và dư từ 不.",
+        "2": "Câu này mang nghĩa phủ định \"không đi mua sách à?\", không khớp 4 mảnh đã cho.",
+        "3": "Trong câu hỏi động từ 去 + 买书, 了 đặt cuối câu (买书了吗？) tự nhiên hơn."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Mục đích hành động 买书 đứng sau 去."
+        },
+        {
+          "line": 2,
+          "note": "昨天 đứng đầu xác lập thì quá khứ."
+        },
+        {
+          "line": 3,
+          "note": "了吗？ kết hợp để hỏi việc đã xảy ra chưa."
+        },
+        {
+          "line": 4,
+          "note": "他去 nối giữa thời gian và hành động."
+        }
+      ]
+    },
+    {
+      "question": "Chọn câu hỏi ĐÚNG ngữ pháp khi muốn hỏi \"Bạn muốn uống gì?\":",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "[1] 你想喝什么？\n[2] 你想喝什么吗？\n[3] 什么你想喝？\n[4] 你什么想喝？",
+      "options": ["Câu [4]", "Câu [1]", "Câu [2]", "Câu [3]"],
+      "correctIndices": [1],
+      "explanation": "Đặt 什么 đúng vào chỗ của tân ngữ (cà phê/trà): 你想喝茶 → 你想喝什么？ Tuyệt đối không thêm 吗 ở cuối.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "cau-hoi-va-phu-dinh",
+      "level": "recognize",
+      "hint": "Tưởng tượng câu trả lời là 你想喝茶 rồi thay 茶 bằng 什么.",
+      "analogy": "Đổi chỗ đúng 1 viên gạch tân ngữ, không thêm 吗.",
+      "optionExplanations": {
+        "0": "Sai vì đặt 什么 trước động từ năng nguyện 想.",
+        "2": "Sai vì dùng chung 什么 với 吗.",
+        "3": "Sai vì đảo tân ngữ 什么 lên đầu câu."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Đúng: 什么 đứng ngay sau động từ 喝."
+        },
+        {
+          "line": 2,
+          "note": "Sai: thừa trợ từ 吗."
+        },
+        {
+          "line": 3,
+          "note": "Sai: trật tự câu hỏi kiểu tiếng Anh bị đảo sai."
+        },
+        {
+          "line": 4,
+          "note": "Sai: đặt tân ngữ trước 想喝."
+        }
+      ]
+    },
+    {
+      "question": "Chọn TẤT CẢ các câu phủ định đúng vị trí 不 / 没:",
+      "questionType": "multi",
+      "mediaType": "code",
+      "mediaContent": "[1] 我昨天没去学校。\n[2] 他明天不去北京。\n[3] 我没买了那本书。\n[4] 他不想喝咖啡。",
+      "options": ["Câu [1]", "Câu [2]", "Câu [3]", "Câu [4]"],
+      "correctIndices": [0, 1, 3],
+      "explanation": "[1] 没 phủ định quá khứ (không đi kèm 了); [2] 不 phủ định kế hoạch tương lai; [4] 不 đứng trước 想. Riêng [3] sai vì dùng 没 mà vẫn giữ 了.",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "cau-hoi-va-phu-dinh",
+      "level": "understand",
+      "hint": "Kiểm tra cặp từ \"cấm kỵ\": 没 và 了 đi chung với nhau!",
+      "analogy": "没 (chưa xảy ra) và 了 (đã xong) khắc nhau như nước với lửa.",
+      "optionExplanations": {
+        "2": "Phải bỏ 了 đi: 我没买那本书。"
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Đúng: 没 đi với động từ trần 去."
+        },
+        {
+          "line": 2,
+          "note": "Đúng: 不 phủ định dự định ngày mai."
+        },
+        {
+          "line": 3,
+          "note": "Sai: không dùng 没 + V + 了."
+        },
+        {
+          "line": 4,
+          "note": "Đúng: 不 đặt trước động từ năng nguyện 想."
+        }
+      ]
+    },
+    {
+      "question": "Sắp xếp thành câu chữ 把 đúng nghĩa \"Làm ơn đặt quyển sách lên trên bàn\":",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "[1] 放在桌子上\n[2] 请\n[3] 这本书\n[4] 把",
+      "options": [
+        "请这本书把放在桌子上。",
+        "请放把这本书在桌子上。",
+        "请把放在桌子上这本书。",
+        "请把这本书放在桌子上。"
+      ],
+      "correctIndices": [3],
+      "explanation": "Mẫu câu chữ 把 chuẩn: (请) + 把 + Tân ngữ (这本书) + Động từ (放) + Vị trí kết quả (在桌子上).",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "gioi-thieu-cau-ba",
+      "level": "apply",
+      "hint": "Công thức: 请 + 把 + [đồ vật] + [hành động + nơi đặt].",
+      "analogy": "Cầm quyển sách (把这本书) trước rồi mới đặt lên bàn (放在桌子上).",
+      "optionExplanations": {
+        "0": "Tân ngữ 这本书 phải đứng SAU 把.",
+        "1": "Không đặt động từ 放 trước 把.",
+        "2": "Không đặt tân ngữ ra sau động từ trong câu 把."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Động từ 放 + đích 在桌子上 đứng sau tân ngữ."
+        },
+        {
+          "line": 2,
+          "note": "Lời đề nghị lịch sự 请 đặt đầu câu."
+        },
+        {
+          "line": 3,
+          "note": "Tân ngữ xác định 这本书 nằm ngay sau 把."
+        },
+        {
+          "line": 4,
+          "note": "Giới từ 把 dẫn tân ngữ lên trước động từ."
+        }
+      ]
+    },
+    {
+      "question": "Sắp xếp thành câu chữ 把 đúng nghĩa \"Tôi đã ăn hết quả táo rồi\":",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "[1] 吃完了\n[2] 那个苹果\n[3] 把\n[4] 我",
+      "options": [
+        "我把那个苹果吃完了。",
+        "把那个苹果我吃完了。",
+        "我那个苹果把吃完了。",
+        "我吃完了把那个苹果。"
+      ],
+      "correctIndices": [0],
+      "explanation": "S (我) + 把 + O xác định (那个苹果) + V + bổ ngữ kết quả (吃完了).",
+      "points": 2,
+      "durationSeconds": 50,
+      "topic": "gioi-thieu-cau-ba",
+      "level": "apply",
+      "hint": "Đặt 我 ở đầu, sau đó là 把 + đồ vật + 吃完了.",
+      "analogy": "Có từ 完 (hết/xong) chốt phía sau giúp câu 把 đứng vững.",
+      "optionExplanations": {
+        "1": "Chủ ngữ 我 phải đứng trước 把.",
+        "2": "Sai vì đảo tân ngữ lên trước 把.",
+        "3": "Đảo động từ lên trước 把 là sai."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "吃完了 biểu thị kết quả hành động."
+        },
+        {
+          "line": 2,
+          "note": "Tân ngữ 那个苹果 xác định."
+        },
+        {
+          "line": 3,
+          "note": "把 đứng ngay sau chủ ngữ 我."
+        },
+        {
+          "line": 4,
+          "note": "Chủ ngữ 我 ở đầu câu."
+        }
+      ]
+    },
+    {
+      "question": "Sắp xếp câu chữ 把 có phó từ phủ định 没: \"Anh ấy vẫn chưa mở cửa\":",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "[1] 打开\n[2] 没\n[3] 把门\n[4] 他",
+      "options": [
+        "他把没门打开。",
+        "他没把门打开。",
+        "他把门打开没。",
+        "他把门没打开。"
+      ],
+      "correctIndices": [1],
+      "explanation": "Trong câu chữ 把, từ phủ định (没/不) và động từ năng nguyện (想/能/要) BẮT BUỘC đứng TRƯỚC chữ 把: 他没把门打开。",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "gioi-thieu-cau-ba",
+      "level": "understand",
+      "hint": "Đặt 没 ngay TRƯỚC 把, không đặt trước động từ 打开.",
+      "analogy": "Lính gác phủ định (没) luôn đứng canh bên ngoài cổng 把.",
+      "optionExplanations": {
+        "0": "Không chen 没 vào giữa 把 và tân ngữ 门.",
+        "2": "Không đặt 没 ở cuối câu dạng này.",
+        "3": "Lỗi rất hay gặp: đặt 没 giữa 把门 và 打开."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Động từ + kết quả 打开 đứng cuối."
+        },
+        {
+          "line": 2,
+          "note": "没 bắt buộc đứng TRƯỚC 把."
+        },
+        {
+          "line": 3,
+          "note": "把门 dính liền nhau ngay sau 没."
+        },
+        {
+          "line": 4,
+          "note": "Chủ ngữ 他 mở đầu câu."
+        }
+      ]
+    },
+    {
+      "question": "Sắp xếp câu chữ 把: \"Làm ơn đưa cuốn từ điển cho cô ấy\":",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "[1] 给她\n[2] 词典\n[3] 请把\n[4] 这本",
+      "options": [
+        "请给把这本词典她。",
+        "请把词典给他们。",
+        "请把这本词典给她。",
+        "请这本词典把给她。"
+      ],
+      "correctIndices": [2],
+      "explanation": "Cấu trúc truyền giao: 请把 + đồ vật xác định (这本词典) + 给 + người nhận (她) → 请把这本词典给她。",
+      "points": 2,
+      "durationSeconds": 50,
+      "topic": "gioi-thieu-cau-ba",
+      "level": "apply",
+      "hint": "Ghép 请把 + 这本词典 + 给她.",
+      "analogy": "Cầm đồ trước (把这本词典) rồi mới trao tay người nhận (给她).",
+      "optionExplanations": {
+        "0": "Sai vị trí đặt 给 trước 把.",
+        "1": "Sai đại từ người nhận (họ thay vì cô ấy) và thiếu 这本.",
+        "3": "Sai vì đặt 这本词典 trước 把."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Cụm 给她 chốt hành động trao cho cô ấy."
+        },
+        {
+          "line": 2,
+          "note": "Danh từ 词典 đi sau số/chỉ thị + lượng từ 这本."
+        },
+        {
+          "line": 3,
+          "note": "请把 mở đầu lời nhờ lịch sự."
+        },
+        {
+          "line": 4,
+          "note": "这本 chỉ rõ cuốn từ điển xác định."
+        }
+      ]
+    },
+    {
+      "question": "Trong câu chữ 把, động từ ở cuối câu thường cần điều gì để câu TỰ NHIÊN và ĐÚNG ngữ pháp?",
+      "questionType": "multi",
+      "mediaType": "code",
+      "mediaContent": "[1] 我把茶喝了。\n[2] 我把作业做完了。\n[3] 我把书放在桌上。\n[4] 我把书看。",
+      "options": [
+        "Câu [1] (có 了)",
+        "Câu [2] (có 完 + 了)",
+        "Câu [3] (có 在 + nơi chốn)",
+        "Câu [4] (chỉ 1 động từ trần)"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "Trong câu chữ 把, động từ đơn âm tiết không được đứng trơ trọi một mình như 我把书看. Bắt buộc kèm 了, bổ ngữ kết quả (完/好/开) hoặc cụm 在/到/给.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "gioi-thieu-cau-ba",
+      "level": "understand",
+      "hint": "Tìm các câu có thêm 了, 完 hoặc 在 sau động từ chính.",
+      "analogy": "Động từ câu 把 giống người phải đội mũ (了/完/在/给) mới được chốt câu.",
+      "optionExplanations": {
+        "3": "Sai ngữ pháp vì 看 đứng trơ trọi không nêu rõ kết quả/xử lý."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Đúng: 喝 có 了 đi sau."
+        },
+        {
+          "line": 2,
+          "note": "Đúng: 做 có 完了 đi sau."
+        },
+        {
+          "line": 3,
+          "note": "Đúng: 放 có 在桌上 đi sau."
+        },
+        {
+          "line": 4,
+          "note": "Sai: thiếu thành phần kết quả sau 看."
+        }
+      ]
+    },
+    {
+      "question": "Sắp xếp thành câu hoàn chỉnh: \"Tôi muốn dọn dẹp căn phòng sạch sẽ\":",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "[1] 打扫干净\n[2] 想\n[3] 把房间\n[4] 我",
+      "options": [
+        "我想把房间打扫干净。",
+        "我想打扫干净把房间。",
+        "我把房间想打扫干净。",
+        "把房间我想打扫干净。"
+      ],
+      "correctIndices": [0],
+      "explanation": "Động từ năng nguyện 想 (muốn) luôn đứng TRƯỚC 把 giống như 没/不: 我想把房间打扫干净。",
+      "points": 2,
+      "durationSeconds": 55,
+      "topic": "gioi-thieu-cau-ba",
+      "level": "apply",
+      "hint": "Đặt 想 ngay trước chữ 把.",
+      "analogy": "Ý định (想) đứng ngoài trước khi đưa tay xử lý căn phòng (把房间).",
+      "optionExplanations": {
+        "1": "Sai vì đẩy 把房间 xuống cuối câu.",
+        "2": "Sai vì chen 想 vào sau 把房间.",
+        "3": "Sai trật tự chủ ngữ 我."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Động từ + kết quả 打扫干净 đứng cuối."
+        },
+        {
+          "line": 2,
+          "note": "Động từ năng nguyện 想 đứng TRƯỚC 把."
+        },
+        {
+          "line": 3,
+          "note": "把房间 nối giữa 想 và hành động."
+        },
+        {
+          "line": 4,
+          "note": "Chủ ngữ 我 đứng đầu câu."
+        }
+      ]
+    }
+  ]
+}

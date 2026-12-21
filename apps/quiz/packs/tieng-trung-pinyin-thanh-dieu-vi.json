@@ -1,0 +1,994 @@
+{
+  "$schema": "./quiz-pack.schema.json",
+  "id": "tieng-trung-pinyin-thanh-dieu-vi",
+  "slug": "tieng-trung-pinyin-thanh-dieu-vi",
+  "title": "Tiếng Trung cơ bản: Pinyin & Thanh điệu",
+  "description": "30 câu trắc nghiệm cho người Việt mới học về thanh mẫu, vận mẫu, 4 thanh điệu + thanh nhẹ, quy tắc đặt dấu thanh và biến điệu cơ bản (3+3, 不, 一). Kèm biểu đồ cao độ SVG, 5 bài học, 18 thuật ngữ và 4 bảng so sánh.",
+  "category": "tieng-trung",
+  "difficulty": "easy",
+  "language": "zh-CN",
+  "published": true,
+  "tags": ["tieng-trung", "nguoi-moi", "pinyin", "thanh-dieu"],
+  "logo": "/logos/chinese.svg",
+  "lessons": [
+    {
+      "id": "l-thanh-mau",
+      "title": "Thanh mẫu: Bật hơi, đầu lưỡi & uốn lưỡi",
+      "summary": "Hệ thống Pinyin có 21 thanh mẫu. Với người Việt, ba cặp dễ nhầm nhất là không bật hơi (b, d, g, z, zh, j) với bật hơi (p, t, k, c, ch, q), nhóm đầu lưỡi phẳng (z, c, s) với nhóm uốn lưỡi (zh, ch, sh, r), và nhóm mặt lưỡi (j, q, x). Giữ một tờ giấy mỏng trước miệng: âm bật hơi sẽ thổi giấy bay mạnh.",
+      "analogy": "Thanh mẫu giống như khóa tay mở hơi của nhạc cụ kèn: bật hơi là thả mạnh luồng gió, không bật hơi là chặn gọn luồng hơi.",
+      "terms": [
+        "b / p",
+        "d / t",
+        "g / k",
+        "z / c / s",
+        "zh / ch / sh / r",
+        "j / q / x"
+      ],
+      "topic": "thanh-mau"
+    },
+    {
+      "id": "l-van-mau",
+      "title": "Vận mẫu & nguyên âm tròn môi ü",
+      "summary": "Ngoài 5 nguyên âm quen thuộc a, o, e, i, u, tiếng Trung có nguyên âm tròn môi ü (đọc như i nhưng chu môi tròn kiểu u). Khi ghép với j, q, x, dấu hai chấm trên ü luôn bị lược bỏ (ju, qu, xu) nhưng vẫn đọc là ü. Khi ghép với n, l phải giữ dấu (nü, lü) để phân biệt với nu, lu. Ngoài ra cần phân biệt vận mẫu mũi trước (-n) và mũi sau (-ng).",
+      "analogy": "Sau j, q, x thì ü được quyền tháo chiếc kính hai chấm vì không bao giờ đi với u thường; còn sau n, l thì vẫn phải đeo kính kẻo nhầm với u.",
+      "terms": [
+        "ü",
+        "ju / qu / xu",
+        "nü / lü",
+        "an / ang",
+        "en / eng",
+        "in / ing"
+      ],
+      "topic": "van-mau"
+    },
+    {
+      "id": "l-thanh-dieu",
+      "title": "4 thanh điệu chính & thanh nhẹ",
+      "summary": "Tiếng Trung phổ thông có 4 thanh điệu theo thang cao độ 1 (thấp nhất) đến 5 (cao nhất): thanh 1 (55 → cao ngang), thanh 2 (35 ↗ đi lên như dấu sắc), thanh 3 (214 ↘↗ xuống sâu rồi móc lên, thường đọc trầm ngắn 211 khi ghép từ), thanh 4 (51 ↘ dứt khoát từ cao xuống thấp). Ngoài ra còn thanh nhẹ không mang dấu, đọc ngắn và nhẹ.",
+      "analogy": "Hãy hình dung 4 đường chạy của giọng nói: bay ngang trên nóc nhà (55), leo dốc (35), lượn xuống đáy hồ rồi ngoi lên (214), và trượt cầu tuột dốc đứng (51).",
+      "terms": [
+        "Thanh 1 (55)",
+        "Thanh 2 (35)",
+        "Thanh 3 (214)",
+        "Thanh 4 (51)",
+        "Thanh nhẹ"
+      ],
+      "topic": "thanh-dieu"
+    },
+    {
+      "id": "l-dau-thanh",
+      "title": "Quy tắc đặt dấu thanh điệu",
+      "summary": "Dấu thanh điệu chỉ được đặt lên nguyên âm chính theo thứ tự ưu tiên: a → o → e → i / u / ü. Nếu một âm tiết có cặp iu hoặc ui, dấu luôn đặt trên chữ cái đứng SAU (liù, guì). Khi đặt dấu lên chữ i, ta bỏ dấu chấm phía trên (nǐ, xī). Lưu ý: âm tiết không có thanh mẫu thì i→y, u→w ở đầu.",
+      "analogy": "Nguyên âm a là anh cả, luôn được đội mũ trước; nếu chỉ có hai em i và u đi cùng nhau thì ai đứng sau sẽ được đội mũ.",
+      "terms": ["a > o > e", "iu → ù", "ui → ì", "nǐ (bỏ chấm i)"],
+      "topic": "dau-thanh"
+    },
+    {
+      "id": "l-bien-dieu",
+      "title": "Biến điệu cơ bản: 3+3, 不 và 一",
+      "summary": "Trong giao tiếp thực tế, một số thanh điệu tự động đổi khi đọc liền nhưng chữ viết Pinyin vẫn giữ gốc (trừ giáo trình ghi chú thêm). Có 3 quy tắc sống còn: (1) Hai thanh 3 đi liền thì thanh đầu đọc thành thanh 2 (你好 viết nǐ hǎo, đọc ní hǎo); (2) 不 (bù) trước thanh 4 đọc thành bú (不是 bú shì); (3) 一 (yī) trước thanh 4 đọc yí (一个 yí gè), trước thanh 1/2/3 đọc yì (一起 yì qǐ).",
+      "analogy": "Biến điệu giống như cách nói nối mượt mà trong đời thực để cổ họng đỡ gãy khúc khi gặp hai âm khó đọc sát nhau.",
+      "terms": ["3 + 3 → 2 + 3", "不 (bù → bú)", "一 (yī → yí / yì)"],
+      "topic": "bien-dieu"
+    }
+  ],
+  "terms": [
+    {
+      "term": "b (không bật hơi)",
+      "definition": "Âm môi-môi không rung dây thanh, không bật hơi mạnh; nghe gần giống p tiếng Việt trong \"ba\" nhưng không bật gió.",
+      "analogy": "Thử đặt tờ giấy trước miệng: đọc b trong 爸 (bà) giấy hầu như không bay.",
+      "confuseWith": "p (bật hơi mạnh: 怕 pà)",
+      "example": "爸\nbà\nbố / ba",
+      "topic": "thanh-mau"
+    },
+    {
+      "term": "p (bật hơi)",
+      "definition": "Âm môi-môi bật luồng hơi mạnh ra khỏi miệng, giống ph tiếng Việt nhưng khép hai môi trước khi bật.",
+      "analogy": "Đọc p trong 怕 (pà) làm tờ giấy mỏng trước miệng bật mạnh ra xa.",
+      "confuseWith": "b (không bật hơi: 爸 bà)",
+      "example": "怕\npà\nsợ",
+      "topic": "thanh-mau"
+    },
+    {
+      "term": "zh / ch / sh / r",
+      "definition": "Nhóm thanh mẫu uốn lưỡi: đầu lưỡi cong lên chạm hoặc sát ngạc cứng phía trên.",
+      "analogy": "Đọc giống tr / ch / s nặng giọng miền Bắc-Nam kết hợp cong đầu lưỡi nhẹ lên vòm miệng.",
+      "confuseWith": "z / c / s (đầu lưỡi phẳng đặt sau răng cửa trên)",
+      "example": "中国\nZhōngguó\nTrung Quốc",
+      "topic": "thanh-mau"
+    },
+    {
+      "term": "z / c / s",
+      "definition": "Nhóm thanh mẫu đầu lưỡi phẳng: đầu lưỡi để ngang ngay sau hàm răng cửa, không cong lên.",
+      "analogy": "Giữ lưỡi thẳng như cười mỉm khi phát âm; riêng c bật hơi mạnh.",
+      "confuseWith": "zh / ch / sh (uốn lưỡi)",
+      "example": "早\nzǎo\nsớm / chào buổi sáng",
+      "topic": "thanh-mau"
+    },
+    {
+      "term": "j / q / x",
+      "definition": "Nhóm thanh mẫu mặt lưỡi, luôn đi với i hoặc ü (khi viết với ü sẽ bỏ dấu hai chấm).",
+      "analogy": "Mặt giữa lưỡi nâng lên sát vòm miệng, môi hơi dẹt như mỉm cười; q bật hơi mạnh.",
+      "confuseWith": "zh / ch / sh (đi với a, e, u, i âm đặc biệt)",
+      "example": "学习\nxuéxí\nhọc tập",
+      "topic": "thanh-mau"
+    },
+    {
+      "term": "ü (nguyên âm tròn môi)",
+      "definition": "Khẩu hình môi tròn như phát âm u, nhưng vị trí lưỡi cao phía trước như phát âm i.",
+      "analogy": "Hãy kéo dài chữ i, rồi giữ nguyên lưỡi và từ từ chu tròn hai môi lại.",
+      "confuseWith": "u (lưỡi thụt sau: 路 lù vs 绿 lǜ)",
+      "example": "绿\nlǜ\nmàu xanh lá",
+      "topic": "van-mau"
+    },
+    {
+      "term": "ju / qu / xu",
+      "definition": "Quy tắc viết Pinyin: khi ü đứng sau j, q, x (và y) thì bỏ hai chấm nhưng vẫn đọc âm ü.",
+      "analogy": "Vì j, q, x không bao giờ ghép với u thường nên có thể tháo dấu hai chấm cho gọn.",
+      "confuseWith": "Đọc nhầm thành âm u thường (lưỡi lùi sau)",
+      "example": "去\nqù\nđi (vẫn đọc âm ü)",
+      "topic": "van-mau"
+    },
+    {
+      "term": "en vs eng",
+      "definition": "en là vận mẫu mũi trước (đầu lưỡi chạm lợi trên); eng là vận mẫu mũi sau (cuống lưỡi nâng về phía ngạc mềm).",
+      "analogy": "en giống đuôi -ân gọn miệng; eng mở cuống họng vang hơn như -âng/-ơng kéo sâu.",
+      "confuseWith": "Đọc lẫn lộn en và eng khiến 门 (mén) và 梦 (mèng) sai nghĩa",
+      "example": "门 / 梦\nmén / mèng\ncửa / giấc mơ",
+      "topic": "van-mau"
+    },
+    {
+      "term": "in vs ing",
+      "definition": "in kết thúc bằng -n (nhẹ phía trước); ing kết thúc bằng -ng (vang sâu phía sau).",
+      "analogy": "Nghe rõ sự khác nhau giữa 新 (xīn - mới) và 星 (xīng - ngôi sao).",
+      "confuseWith": "Đọc gộp cả hai thành -inh tiếng Việt",
+      "example": "新星\nxīnxīng\nngôi sao mới",
+      "topic": "van-mau"
+    },
+    {
+      "term": "Thanh 1 (mô hình 55 →)",
+      "definition": "Âm cao và ngang đều từ đầu đến cuối, ký hiệu dấu gạch ngang (ā).",
+      "analogy": "Giống như ngân một nốt cao đều để thử micro.",
+      "confuseWith": "Thanh 4 (từ 5 lao thẳng xuống 1)",
+      "example": "妈\nmā\nmẹ",
+      "topic": "thanh-dieu"
+    },
+    {
+      "term": "Thanh 2 (mô hình 35 ↗)",
+      "definition": "Âm đi từ mức giữa vút lên cao, ký hiệu dấu sắc (á).",
+      "analogy": "Giống giọng hỏi ngạc nhiên: \"Hả?\" / \"Cái gì?\".",
+      "confuseWith": "Thanh 3 khi đọc nhanh trong lời nói",
+      "example": "麻\nmá\ncây gai / tê",
+      "topic": "thanh-dieu"
+    },
+    {
+      "term": "Thanh 3 (mô hình 214 ↘↗)",
+      "definition": "Âm hạ sâu xuống đáy rồi uốn lên cao khi đọc lẻ, ký hiệu dấu mũ ngược (ǎ). Trước thanh 1/2/4 thường chỉ đọc nửa thanh thấp (211).",
+      "analogy": "Giống khi bạn gật đầu xác nhận nhẹ \"ờm... được rồi\".",
+      "confuseWith": "Dấu hỏi tiếng Việt (thanh 3 tiếng Trung xuống trầm hơn)",
+      "example": "马\nmǎ\ncon ngựa",
+      "topic": "thanh-dieu"
+    },
+    {
+      "term": "Thanh 4 (mô hình 51 ↘)",
+      "definition": "Âm rơi nhanh và dứt khoát từ cao nhất xuống thấp nhất, ký hiệu dấu huyền (à).",
+      "analogy": "Giống tiếng hô ngắn gọn \"Không!\" hoặc \"Đứng lại!\" nhưng cao hơn dấu huyền tiếng Việt.",
+      "confuseWith": "Dấu huyền tiếng Việt (dấu huyền quá thấp và bằng)",
+      "example": "骂\nmà\nmắng",
+      "topic": "thanh-dieu"
+    },
+    {
+      "term": "Thanh nhẹ (轻声)",
+      "definition": "Âm tiết không mang dấu thanh, đọc ngắn, nhẹ và phụ thuộc cao độ vào âm tiết đứng trước.",
+      "analogy": "Giống tiếng vang nhẹ theo sau nhịp chính của trống.",
+      "confuseWith": "Thanh 1 hoặc thanh 4 đọc quá mạnh và dài",
+      "example": "妈妈\nmāma\nmẹ",
+      "topic": "thanh-dieu"
+    },
+    {
+      "term": "Quy tắc đặt dấu trên iu / ui",
+      "definition": "Khi i và u đi liền nhau thành iu hoặc ui, dấu thanh điệu luôn nằm trên nguyên âm đứng sau (iù, uì).",
+      "analogy": "Nhớ mẹo: \"Hai em i và u đi cạnh nhau, em đi sau được đội mũ\".",
+      "confuseWith": "Đặt sai lên nguyên âm đứng trước (líu thay vì liú, gùi thay vì guì)",
+      "example": "六 / 贵\nliù / guì\nsố sáu / đắt",
+      "topic": "dau-thanh"
+    },
+    {
+      "term": "Biến điệu 3 + 3 → 2 + 3",
+      "definition": "Hai âm tiết thanh 3 đứng liền nhau thì âm tiết đầu đổi sang đọc như thanh 2 (35), nhưng khi viết Pinyin chuẩn vẫn giữ dấu thanh 3.",
+      "analogy": "Hai thung lũng liền kề thì đồi đầu tự nâng lên để dễ đi qua.",
+      "confuseWith": "Viết sai thành ní hǎo trong văn bản Pinyin chuẩn",
+      "example": "你好\nnǐ hǎo (đọc: ní hǎo)\nxin chào",
+      "topic": "bien-dieu"
+    },
+    {
+      "term": "Biến điệu 不 (bù → bú)",
+      "definition": "不 vốn mang thanh 4 (bù), nhưng khi đứng trước một âm tiết thanh 4 khác sẽ đổi đọc thành thanh 2 (bú).",
+      "analogy": "Hai dốc xuống dứt khoát kề nhau gây hụt hơi, nên 不 nhảy lên dốc 35 cho nhẹ.",
+      "confuseWith": "Đổi thành bú trước cả thanh 1, 2, 3 (sai — vẫn là bù)",
+      "example": "不是\nbú shì\nkhông phải",
+      "topic": "bien-dieu"
+    },
+    {
+      "term": "Biến điệu 一 (yī → yí / yì)",
+      "definition": "Đứng một mình/đếm số/số phòng đọc yī; trước thanh 4 đọc yí; trước thanh 1, 2, 3 đọc yì.",
+      "analogy": "一 là chú tắc kè hoa: gặp thanh 4 thì né sang thanh 2, gặp thanh 1/2/3 thì hạ sang thanh 4.",
+      "confuseWith": "Luôn đọc cứng là yī trong mọi từ ghép",
+      "example": "一个 / 一起\nyí gè / yì qǐ\nmột cái / cùng nhau",
+      "topic": "bien-dieu"
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "cmp-bat-hoi",
+      "title": "Âm không bật hơi vs Âm bật hơi",
+      "columns": [
+        "Không bật hơi (b, d, g, z, zh, j)",
+        "Bật hơi (p, t, k, c, ch, q)"
+      ],
+      "analogy": "Giống bật đèn nhẹ và thổi tắt ngọn nến: tờ giấy trước miệng sẽ cho bạn đáp án ngay.",
+      "rows": [
+        {
+          "aspect": "Luồng hơi",
+          "a": "Hơi yếu, giấy hầu như đứng yên",
+          "b": "Hơi mạnh, đẩy tờ giấy bay rõ"
+        },
+        {
+          "aspect": "Cặp môi",
+          "a": "b: 爸 (bà - bố)",
+          "b": "p: 怕 (pà - sợ)"
+        },
+        {
+          "aspect": "Cặp đầu lưỡi",
+          "a": "d: 大 (dà - to)",
+          "b": "t: 他 (tā - anh ấy)"
+        },
+        {
+          "aspect": "Cặp cuống lưỡi",
+          "a": "g: 哥 (gē - anh)",
+          "b": "k: 喝 (hē) vs 课 (kè - bài học)"
+        }
+      ]
+    },
+    {
+      "id": "cmp-uon-luoi",
+      "title": "Đầu lưỡi phẳng vs Uốn lưỡi",
+      "columns": ["Đầu lưỡi phẳng (z, c, s)", "Uốn lưỡi (zh, ch, sh, r)"],
+      "rows": [
+        {
+          "aspect": "Vị trí lưỡi",
+          "a": "Nằm phẳng sát mặt sau răng cửa",
+          "b": "Uốn cong nhẹ lên ngạc cứng"
+        },
+        {
+          "aspect": "Âm ma sát",
+          "a": "s: 四 (sì - số bốn)",
+          "b": "sh: 十 (shí - số mười)"
+        },
+        {
+          "aspect": "Bật hơi",
+          "a": "c: 菜 (cài - món ăn)",
+          "b": "ch: 吃 (chī - ăn)"
+        },
+        {
+          "aspect": "Không bật hơi",
+          "a": "z: 在 (zài - ở)",
+          "b": "zh: 这 (zhè - này)"
+        }
+      ]
+    },
+    {
+      "id": "cmp-mui-truoc-sau",
+      "title": "Vận mẫu mũi trước (-n) vs mũi sau (-ng)",
+      "columns": ["Mũi trước (-n)", "Mũi sau (-ng)"],
+      "rows": [
+        {
+          "aspect": "Vị trí kết thúc",
+          "a": "Đầu lưỡi chạm nhẹ lợi trên",
+          "b": "Cuống lưỡi nâng sát vòm mềm"
+        },
+        {
+          "aspect": "Cặp a",
+          "a": "an: 班 (bān - lớp)",
+          "b": "ang: 帮 (bāng - giúp)"
+        },
+        {
+          "aspect": "Cặp e",
+          "a": "en: 门 (mén - cửa)",
+          "b": "eng: 梦 (mèng - mơ)"
+        },
+        {
+          "aspect": "Cặp i",
+          "a": "in: 新 (xīn - mới)",
+          "b": "ing: 星 (xīng - sao)"
+        }
+      ]
+    },
+    {
+      "id": "cmp-u-vs-u-dots",
+      "title": "Nguyên âm u vs ü (và iu vs ui)",
+      "columns": ["u / iu (dấu trên u)", "ü / ui (dấu trên i)"],
+      "rows": [
+        {
+          "aspect": "Khẩu hình u vs ü",
+          "a": "Lưỡi thụt sau: 路 (lù - đường)",
+          "b": "Lưỡi trước như i, môi tròn: 绿 (lǜ - xanh)"
+        },
+        {
+          "aspect": "Sau j, q, x",
+          "a": "Không đi với u thường",
+          "b": "Bỏ hai chấm khi viết: 去 (qù), 居 (jū)"
+        },
+        {
+          "aspect": "Vị trí dấu iu vs ui",
+          "a": "iu → dấu trên u: 六 (liù)",
+          "b": "ui → dấu trên i: 贵 (guì)"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "Trong cặp âm môi 爸 (bà) và 怕 (pà), điểm khác biệt chính khi phát âm Pinyin là gì?",
+      "questionType": "single",
+      "options": [
+        "p đọc rung cổ họng giống b trong tiếng Việt, còn b đọc như ph",
+        "p bật luồng hơi mạnh ra khỏi miệng, còn b không bật hơi",
+        "b đọc cong lưỡi lên vòm miệng, còn p để lưỡi phẳng",
+        "b luôn đi kèm thanh 4, còn p luôn đi kèm thanh 1"
+      ],
+      "correctIndices": [1],
+      "explanation": "Cặp b/p trong Pinyin phân biệt bằng luồng hơi (không bật hơi vs bật hơi), không phải hữu thanh/vô thanh như tiếng Anh.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "thanh-mau",
+      "level": "recognize",
+      "hint": "Đặt một tờ giấy mỏng trước miệng khi đọc b và p.",
+      "analogy": "b giữ cửa gió kín nhẹ, p mở toang cửa gió để đẩy hơi ra.",
+      "optionExplanations": {
+        "0": "Ngược lại: b nghe gọn như p không bật hơi, p nghe giống ph nhưng khép hai môi.",
+        "2": "Cả b và p đều là âm môi, không dùng đầu lưỡi để uốn.",
+        "3": "Thanh mẫu và thanh điệu độc lập với nhau."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các thanh mẫu thuộc nhóm bật hơi mạnh trong Pinyin:",
+      "questionType": "multi",
+      "options": ["c", "p", "t", "d", "k"],
+      "correctIndices": [0, 1, 2, 4],
+      "explanation": "Các thanh mẫu bật hơi trong Pinyin gồm p, t, k, c, ch, q. Thanh mẫu d thuộc nhóm không bật hơi.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "thanh-mau",
+      "level": "recognize",
+      "hint": "Có 6 thanh mẫu bật hơi xếp theo 3 cặp: b/p, d/t, g/k và z/c, zh/ch, j/q.",
+      "analogy": "Cả bốn chữ p, t, k, c đều là những “máy thổi giấy” trong tiếng Trung.",
+      "optionExplanations": {
+        "3": "d là âm không bật hơi (đối lập với t là bật hơi)."
+      }
+    },
+    {
+      "question": "Hai số 四 (sì) và 十 (shí) dễ nhầm với người mới vì thanh mẫu s và sh khác nhau ở điểm nào?",
+      "questionType": "single",
+      "options": [
+        "s uốn cong lưỡi sâu hơn, còn sh đọc tròn môi như chữ f",
+        "sh luôn bật hơi mạnh hơn s và không dùng lưỡi",
+        "s đọc giống r tiếng Việt, còn sh đọc giống h tiếng Việt",
+        "sh uốn cong đầu lưỡi lên ngạc cứng, còn s giữ đầu lưỡi phẳng sau răng cửa"
+      ],
+      "correctIndices": [3],
+      "explanation": "s thuộc nhóm đầu lưỡi phẳng (z, c, s), còn sh thuộc nhóm uốn lưỡi (zh, ch, sh, r).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "thanh-mau",
+      "level": "understand",
+      "hint": "Nhớ mẹo: âm có chữ h đi kèm (zh, ch, sh) đều phải cong lưỡi.",
+      "analogy": "Có thêm chữ h như thêm chiếc cầu vồng nhỏ nhắc lưỡi cong lên.",
+      "optionExplanations": {
+        "0": "Mô tả ngược hoàn toàn vị trí lưỡi của s và sh.",
+        "1": "s và sh đều là âm xát không bật hơi, chỉ khác vị trí lưỡi.",
+        "2": "Cả hai đều là âm xát; không phải r hay h."
+      }
+    },
+    {
+      "question": "Thanh mẫu nào trong từ 吃 (chī - ăn) vừa là âm uốn lưỡi vừa bật hơi?",
+      "questionType": "single",
+      "options": ["z", "c", "zh", "ch"],
+      "correctIndices": [3],
+      "explanation": "ch có chữ h nên uốn lưỡi, và thuộc cột bật hơi đối lập với zh (không bật hơi).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "thanh-mau",
+      "level": "recognize",
+      "hint": "Kiểm tra cả hai tiêu chí: có chữ h (uốn lưỡi) + bật hơi.",
+      "analogy": "zh là uốn lưỡi giữ hơi, ch là uốn lưỡi xả hơi.",
+      "optionExplanations": {
+        "0": "z phẳng lưỡi và KHÔNG bật hơi.",
+        "1": "c bật hơi nhưng phẳng lưỡi (không có h).",
+        "2": "zh uốn lưỡi nhưng KHÔNG bật hơi."
+      }
+    },
+    {
+      "question": "Trong từ 老师 (lǎoshī - giáo viên) và 谢谢 (xièxie - cảm ơn), thanh mẫu sh và x khác nhau ra sao?",
+      "questionType": "single",
+      "options": [
+        "x luôn bật hơi mạnh còn sh không bật hơi",
+        "sh uốn đầu lưỡi đi với âm sau, còn x nâng mặt lưỡi sát vòm miệng và đi với i hoặc ü",
+        "x đọc giống s nặng miền Nam, còn sh đọc giống kh",
+        "sh và x là hai cách viết khác nhau của cùng một âm"
+      ],
+      "correctIndices": [1],
+      "explanation": "x là âm mặt lưỡi (j, q, x), miệng hơi dẹt và luôn kết hợp với i hoặc ü. sh là âm đầu lưỡi cong (zh, ch, sh, r).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "thanh-mau",
+      "level": "understand",
+      "hint": "Đọc thử xiè (cảm ơn): môi bạn đang mỉm nhẹ hay chu cong?",
+      "analogy": "x cười mỉm nhẹ nhàng, sh hơi nhô môi cong lưỡi.",
+      "optionExplanations": {
+        "0": "Cả sh và x đều là âm xát không bật hơi (chỉ q và ch bật hơi).",
+        "2": "sh mới gần s nặng uốn lưỡi; x gần x nhẹ cười mỉm.",
+        "3": "Đây là hai thanh mẫu phân biệt nghĩa hoàn toàn khác nhau."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các thanh mẫu thuộc nhóm uốn lưỡi (翘舌音):",
+      "questionType": "multi",
+      "options": ["zh", "ch", "sh", "r", "j"],
+      "correctIndices": [0, 1, 2, 3],
+      "explanation": "Nhóm uốn lưỡi gồm đủ 4 thanh mẫu: zh, ch, sh, r. Thanh mẫu j thuộc nhóm mặt lưỡi (j, q, x).",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "thanh-mau",
+      "level": "recognize",
+      "hint": "Ngoài 3 âm có đuôi h, còn một âm đứng lẻ giống r trong 人 (rén).",
+      "analogy": "Bộ tứ uốn lưỡi: zh, ch, sh và người bạn lẻ r.",
+      "optionExplanations": {
+        "4": "j là âm mặt lưỡi, không uốn đầu lưỡi."
+      }
+    },
+    {
+      "question": "Khi viết Pinyin cho từ 去 (đi) và 居 (cư trú), vì sao ta viết qu, ju mà không viết qü, jü?",
+      "questionType": "single",
+      "options": [
+        "Vì chữ u ở đây được đọc thành âm u thường như trong 路 (lù)",
+        "Vì trong tiếng Trung không tồn tại âm tiết nào bắt đầu bằng j, q, x",
+        "Vì dấu thanh điệu đã thay thế hoàn toàn hai dấu chấm của ü",
+        "Quy ước bỏ hai chấm trên ü sau j, q, x nhưng cách đọc vẫn là ü"
+      ],
+      "correctIndices": [3],
+      "explanation": "Sau j, q, x (và y) không bao giờ có u thường nên Pinyin lược hai chấm trên ü cho gọn. Khi phát âm vẫn phải tròn môi đọc là ü.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "van-mau",
+      "level": "understand",
+      "hint": "j, q, x có bao giờ đi cùng nguyên âm u thường không?",
+      "analogy": "Tháo kính hai chấm khi không có ai trùng tên để nhầm lẫn.",
+      "optionExplanations": {
+        "0": "Sai nghiêm trọng: qu/ju vẫn đọc âm tròn môi ü, không phải u thường.",
+        "1": "j, q, x rất phổ biến (叫 jiào, 去 qù, 学习 xuéxí).",
+        "2": "Không liên quan dấu thanh: ngay cả khi đọc thanh 1 (居 jū) vẫn bỏ hai chấm."
+      }
+    },
+    {
+      "question": "Từ 女 (nǚ - phụ nữ) và 绿 (lǜ - xanh lá) bắt buộc phải GIỮ dấu hai chấm trên ü vì lý do gì?",
+      "questionType": "single",
+      "options": [
+        "Vì thanh 3 và thanh 4 yêu cầu giữ hai chấm",
+        "Vì hai chữ này vay mượn từ tiếng Anh",
+        "Vì n và l có thể đi với cả u thường (nu, lu) lẫn ü (nü, lü) với nghĩa khác nhau",
+        "Vì n và l là thanh mẫu uốn lưỡi"
+      ],
+      "correctIndices": [2],
+      "explanation": "Nếu bỏ dấu hai chấm thì 绿 (lǜ - xanh lá) sẽ lẫn với 路 (lù - con đường), và 女 (nǚ - nữ) lẫn với 努 (nǔ - nỗ lực).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "van-mau",
+      "level": "understand",
+      "hint": "So sánh cặp chữ 路 (lù) và 绿 (lǜ).",
+      "analogy": "Nhà có cả u lẫn ü cùng sống chung với n, l nên ü phải đeo bảng tên hai chấm.",
+      "optionExplanations": {
+        "0": "Dấu thanh không quyết định việc giữ hay bỏ hai chấm.",
+        "1": "女 và 绿 là chữ Hán thuần túy.",
+        "3": "n và l không phải thanh mẫu uốn lưỡi."
+      }
+    },
+    {
+      "question": "Cặp từ 门 (mén - cửa) và 梦 (mèng - giấc mơ) minh họa sự khác biệt giữa hai vận mẫu mũi nào?",
+      "questionType": "single",
+      "options": [
+        "un (mũi trước) và ong (mũi sau)",
+        "en (mũi trước, gọn đầu lưỡi) và eng (mũi sau, vang cuống lưỡi)",
+        "an (mũi trước) và ang (mũi sau)",
+        "in (mũi trước) và ing (mũi sau)"
+      ],
+      "correctIndices": [1],
+      "explanation": "mén kết thúc bằng -n (mũi trước), mèng kết thúc bằng -ng (mũi sau). Người Việt cần tránh đọc lẫn hai đuôi này.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "van-mau",
+      "level": "recognize",
+      "hint": "Quan sát trực tiếp hai chữ cái cuối của mén và mèng.",
+      "analogy": "-n chạm nhẹ phía trước, -ng mở vang phía sau cuống họng.",
+      "optionExplanations": {
+        "0": "Không chứa u/o.",
+        "2": "Không chứa nguyên âm a.",
+        "3": "Không chứa nguyên âm i."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các âm tiết viết đúng Pinyin và vẫn được phát âm với nguyên âm ü:",
+      "questionType": "multi",
+      "options": ["qu", "xu", "nü", "lu", "ju"],
+      "correctIndices": [0, 1, 2, 4],
+      "explanation": "ju, qu, xu lược hai chấm nhưng vẫn đọc là ü; nü giữ hai chấm đọc là ü. Riêng lu (không có hai chấm) đọc là u thường (ví dụ 路 lù).",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "van-mau",
+      "level": "apply",
+      "hint": "Sau n, l mà không có hai chấm thì chỉ là u thường.",
+      "analogy": "j, q, x là khu đặc biệt của ü; n, l là khu hỗn hợp phải giữ dấu.",
+      "optionExplanations": {
+        "3": "lu không có dấu hai chấm nên đọc là âm u thường, không phải ü."
+      }
+    },
+    {
+      "question": "Trong tiếng Trung phổ thông, vận mẫu e đứng một mình (như 喝 hē, 饿 è) nghe gần giống nguyên âm nào của tiếng Việt nhất?",
+      "questionType": "single",
+      "options": [
+        "Âm e mở rộng như trong \"em bé\"",
+        "Âm ô tròn môi như trong \"cô giáo\"",
+        "Âm i dài như trong \"đi học\"",
+        "Âm ơ hơi kéo về sau cuống họng"
+      ],
+      "correctIndices": [3],
+      "explanation": "Nguyên âm e đơn trong Pinyin thường đọc gần âm ơ/ư của tiếng Việt (chỉ đọc gần ê khi nằm trong ei, ie, üe).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "van-mau",
+      "level": "recognize",
+      "hint": "Hãy đọc thử 饿 (è - đói) hoặc 喝 (hē - uống): không phải \"e\" trong tiếng Việt.",
+      "analogy": "Chữ e đơn đứng lẻ luôn hơi \"ơ\" trầm; chỉ khi đi cùng i hoặc ü mới sáng lên thành ê.",
+      "optionExplanations": {
+        "0": "Người Việt mới học hay đọc sai 喝 hē thành \"he\".",
+        "1": "Đó là nguyên âm o (ví dụ 伯 bó).",
+        "2": "Đó là nguyên âm i (ví dụ 一 yī)."
+      }
+    },
+    {
+      "question": "Để đọc đúng nguyên âm i trong 四 (sì) và 吃 (chī), lưu ý quan trọng nhất là gì?",
+      "questionType": "single",
+      "options": [
+        "Đọc thành âm y dài tiếng Anh như trong \"see\"",
+        "Lược bỏ hoàn toàn nguyên âm i khi đọc nhanh",
+        "Không đọc thành \"i\" dẹt; giữ nguyên vị trí lưỡi của z/c/s hoặc zh/ch/sh/r và kéo dài âm ư nhẹ",
+        "Luôn đọc tròn môi thành âm ü"
+      ],
+      "correctIndices": [2],
+      "explanation": "Sau z, c, s và zh, ch, sh, r, chữ i là nguyên âm đỉnh lưỡi (âm rỗng), nghe gần âm ư ngắn chứ không phải i trong 你 (nǐ).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "van-mau",
+      "level": "understand",
+      "hint": "Thử nói số 4 (四 sì) và chữ 吃 (chī): môi không hề kéo dẹt để nói \"i\".",
+      "analogy": "Chữ i ở đây chỉ làm giá đỡ cho thanh mẫu ngân dài, không tranh phần làm chữ i tươi.",
+      "optionExplanations": {
+        "0": "Đọc 吃 thành \"chi\" kiểu tiếng Việt là lỗi phát âm rất phổ biến.",
+        "1": "Vẫn phải có phần ngân nguyên âm để mang thanh điệu.",
+        "3": "ü chỉ xuất hiện sau j, q, x, y, n, l."
+      }
+    },
+    {
+      "question": "Biểu đồ cao độ 55 (→) dưới đây mô tả thanh điệu nào của tiếng Trung?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20280%20150%27%3E%3Crect%20width%3D%27280%27%20height%3D%27150%27%20rx%3D%2714%27%20fill%3D%27%23f8fafc%27%20stroke%3D%27%23e2e8f0%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2718%27%20y%3D%2724%27%20font-size%3D%2713%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E%C4%90%C6%B0%E1%BB%9Dng%20cao%20%C4%91%E1%BB%99%20thanh%20%C4%91i%E1%BB%87u%3C%2Ftext%3E%3Ctext%20x%3D%27262%27%20y%3D%2724%27%20text-anchor%3D%27end%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23dc2626%27%3E55%20%E2%86%92%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%2740%27%20x2%3D%27244%27%20y2%3D%2740%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%2744%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E5%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%2758%27%20x2%3D%27244%27%20y2%3D%2758%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%2762%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E4%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%2776%27%20x2%3D%27244%27%20y2%3D%2776%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%2780%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E3%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%2794%27%20x2%3D%27244%27%20y2%3D%2794%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%2798%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E2%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%27112%27%20x2%3D%27244%27%20y2%3D%27112%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%27116%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E1%3C%2Ftext%3E%3Cline%20x1%3D%2766%27%20y1%3D%2740%27%20x2%3D%27224%27%20y2%3D%2740%27%20stroke%3D%27%23dc2626%27%20stroke-width%3D%276%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2766%27%20cy%3D%2740%27%20r%3D%275%27%20fill%3D%27%23dc2626%27%2F%3E%3Cpolygon%20points%3D%27234%2C40%20220%2C33%20220%2C47%27%20fill%3D%27%23dc2626%27%2F%3E%3C%2Fsvg%3E",
+      "options": [
+        "Thanh 4 (khứ thanh, ví dụ: mà 骂)",
+        "Thanh 1 (âm bình, ví dụ: mā 妈)",
+        "Thanh 2 (dương bình, ví dụ: má 麻)",
+        "Thanh 3 (thượng thanh, ví dụ: mǎ 马)"
+      ],
+      "correctIndices": [1],
+      "explanation": "Thanh 1 bắt đầu ở mức 5 và giữ phẳng đều đến hết âm tiết tại mức 5 (55 →), ký hiệu dấu ngang.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "thanh-dieu",
+      "level": "recognize",
+      "hint": "Nhìn đường nét: cao nhất và thẳng ngang không lên xuống.",
+      "analogy": "Như nốt nhạc cao giữ đều suốt một nhịp.",
+      "optionExplanations": {
+        "0": "Thanh 4 rơi dứt khoát từ 5 xuống 1 (51 ↘).",
+        "2": "Thanh 2 đi lên từ mức 3 lên 5 (35 ↗).",
+        "3": "Thanh 3 đi xuống mức 1 rồi móc lên 4 (214 ↘↗)."
+      }
+    },
+    {
+      "question": "Đường cao độ 35 (↗) trong hình tương ứng với thanh điệu và ví dụ nào?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20280%20150%27%3E%3Crect%20width%3D%27280%27%20height%3D%27150%27%20rx%3D%2714%27%20fill%3D%27%23f8fafc%27%20stroke%3D%27%23e2e8f0%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2718%27%20y%3D%2724%27%20font-size%3D%2713%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E%C4%90%C6%B0%E1%BB%9Dng%20cao%20%C4%91%E1%BB%99%20thanh%20%C4%91i%E1%BB%87u%3C%2Ftext%3E%3Ctext%20x%3D%27262%27%20y%3D%2724%27%20text-anchor%3D%27end%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%232563eb%27%3E35%20%E2%86%97%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%2740%27%20x2%3D%27244%27%20y2%3D%2740%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%2744%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E5%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%2758%27%20x2%3D%27244%27%20y2%3D%2758%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%2762%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E4%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%2776%27%20x2%3D%27244%27%20y2%3D%2776%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%2780%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E3%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%2794%27%20x2%3D%27244%27%20y2%3D%2794%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%2798%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E2%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%27112%27%20x2%3D%27244%27%20y2%3D%27112%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%27116%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E1%3C%2Ftext%3E%3Cline%20x1%3D%2768%27%20y1%3D%2776%27%20x2%3D%27222%27%20y2%3D%2740%27%20stroke%3D%27%232563eb%27%20stroke-width%3D%276%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2768%27%20cy%3D%2776%27%20r%3D%275%27%20fill%3D%27%232563eb%27%2F%3E%3Cpolygon%20points%3D%27232%2C38%20216%2C36%20222%2C49%27%20fill%3D%27%232563eb%27%2F%3E%3C%2Fsvg%3E",
+      "options": [
+        "Thanh 2 (ví dụ: má 麻, rén 人)",
+        "Thanh 1 (ví dụ: mā 妈, yī 一)",
+        "Thanh 3 (ví dụ: mǎ 马, nǐ 你)",
+        "Thanh 4 (ví dụ: mà 骂, sì 四)"
+      ],
+      "correctIndices": [0],
+      "explanation": "Thanh 2 đi chéo từ mức trung (3) lên mức cao (5), nghe gần dấu sắc hỏi nhẹ trong tiếng Việt.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "thanh-dieu",
+      "level": "recognize",
+      "hint": "Đường thẳng màu xanh leo dốc đều lên trên.",
+      "analogy": "Giống giọng hỏi lại khi chưa nghe rõ: \"Hả?\".",
+      "optionExplanations": {
+        "1": "Thanh 1 nằm ngang ở mức 5 (55).",
+        "2": "Thanh 3 cong chữ U/V (214).",
+        "3": "Thanh 4 đi xuống chứ không đi lên (51)."
+      }
+    },
+    {
+      "question": "Quan sát biểu đồ chữ V (214 ↘↗). Khi đứng trước thanh 1, 2 hoặc 4 trong lời nói, thanh điệu này thường được đọc như thế nào?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20280%20150%27%3E%3Crect%20width%3D%27280%27%20height%3D%27150%27%20rx%3D%2714%27%20fill%3D%27%23f8fafc%27%20stroke%3D%27%23e2e8f0%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2718%27%20y%3D%2724%27%20font-size%3D%2713%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E%C4%90%C6%B0%E1%BB%9Dng%20cao%20%C4%91%E1%BB%99%20thanh%20%C4%91i%E1%BB%87u%3C%2Ftext%3E%3Ctext%20x%3D%27262%27%20y%3D%2724%27%20text-anchor%3D%27end%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23059669%27%3E214%20%E2%86%98%E2%86%97%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%2740%27%20x2%3D%27244%27%20y2%3D%2740%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%2744%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E5%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%2758%27%20x2%3D%27244%27%20y2%3D%2758%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%2762%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E4%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%2776%27%20x2%3D%27244%27%20y2%3D%2776%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%2780%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E3%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%2794%27%20x2%3D%27244%27%20y2%3D%2794%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%2798%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E2%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%27112%27%20x2%3D%27244%27%20y2%3D%27112%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%27116%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E1%3C%2Ftext%3E%3Cpath%20d%3D%27M%2066%2094%20Q%20108%20116%20140%20114%20Q%20180%2094%20224%2058%27%20fill%3D%27none%27%20stroke%3D%27%23059669%27%20stroke-width%3D%276%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2766%27%20cy%3D%2794%27%20r%3D%275%27%20fill%3D%27%23059669%27%2F%3E%3Cpolygon%20points%3D%27231%2C53%20215%2C56%20225%2C66%27%20fill%3D%27%23059669%27%2F%3E%3C%2Fsvg%3E",
+      "options": [
+        "Thanh 3 — luôn bắt buộc vút cao tận mức 5 trước mọi âm",
+        "Thanh 2 — luôn đổi thành đường ngang 55",
+        "Thanh 4 — đọc dứt khoát từ 5 xuống 1",
+        "Thanh 3 — khi ghép trước thanh 1/2/4 thường chỉ đọc nửa thanh trầm thấp (211)"
+      ],
+      "correctIndices": [3],
+      "explanation": "Thanh 3 đầy đủ là 214 (khi đọc lẻ hoặc cuối câu). Khi đứng trước thanh 1, 2, 4, người bản xứ thường chỉ hạ thấp phần 211 (nửa thanh 3) cho tự nhiên.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "thanh-dieu",
+      "level": "understand",
+      "hint": "Trong từ 好听 (hǎotīng), bạn có vút cao chữ hǎo không hay giữ trầm rồi mới bật lên tīng?",
+      "analogy": "Thay vì lội xuống suối rồi trèo lên bờ trước khi nhảy qua đồi tiếp, ta chỉ bước nhẹ xuống chỗ thấp rồi nối sang âm sau.",
+      "optionExplanations": {
+        "0": "Vút lên 4-5 giữa câu làm giọng bị gượng và tốn sức.",
+        "1": "Thanh 3 chỉ đổi sang thanh 2 (35) khi gặp một thanh 3 khác.",
+        "2": "Đó là mô tả thanh 4, không phải thanh 3."
+      }
+    },
+    {
+      "question": "Biểu đồ rơi dứt khoát 51 (↘) dưới đây mô tả thanh điệu nào?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20280%20150%27%3E%3Crect%20width%3D%27280%27%20height%3D%27150%27%20rx%3D%2714%27%20fill%3D%27%23f8fafc%27%20stroke%3D%27%23e2e8f0%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2718%27%20y%3D%2724%27%20font-size%3D%2713%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E%C4%90%C6%B0%E1%BB%9Dng%20cao%20%C4%91%E1%BB%99%20thanh%20%C4%91i%E1%BB%87u%3C%2Ftext%3E%3Ctext%20x%3D%27262%27%20y%3D%2724%27%20text-anchor%3D%27end%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23dc2626%27%3E51%20%E2%86%98%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%2740%27%20x2%3D%27244%27%20y2%3D%2740%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%2744%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E5%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%2758%27%20x2%3D%27244%27%20y2%3D%2758%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%2762%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E4%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%2776%27%20x2%3D%27244%27%20y2%3D%2776%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%2780%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E3%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%2794%27%20x2%3D%27244%27%20y2%3D%2794%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%2798%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E2%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%27112%27%20x2%3D%27244%27%20y2%3D%27112%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%27116%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E1%3C%2Ftext%3E%3Cline%20x1%3D%2768%27%20y1%3D%2740%27%20x2%3D%27222%27%20y2%3D%27112%27%20stroke%3D%27%23dc2626%27%20stroke-width%3D%276%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2768%27%20cy%3D%2740%27%20r%3D%275%27%20fill%3D%27%23dc2626%27%2F%3E%3Cpolygon%20points%3D%27230%2C117%20213%2C115%20223%2C102%27%20fill%3D%27%23dc2626%27%2F%3E%3C%2Fsvg%3E",
+      "options": [
+        "Thanh 2 (ví dụ: lái 来, xué 学)",
+        "Thanh nhẹ (ví dụ: ma 吗, de 的)",
+        "Thanh 4 (ví dụ: bù 不, shì 是, qù 去)",
+        "Thanh 1 (ví dụ: gāo 高, tā 他)"
+      ],
+      "correctIndices": [2],
+      "explanation": "Thanh 4 rơi nhanh từ cao nhất (5) xuống thấp nhất (1). Lưu ý bắt đầu cao hơn dấu huyền tiếng Việt.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "thanh-dieu",
+      "level": "recognize",
+      "hint": "Màu đỏ lao thẳng từ mức 5 xuống mức 1.",
+      "analogy": "Giống bước trượt cầu tuột dốc đứng: nhanh, cao đầu, gọn đuôi.",
+      "optionExplanations": {
+        "0": "Thanh 2 đi lên 3→5.",
+        "1": "Thanh nhẹ không mang dấu và đọc ngắn nhẹ.",
+        "3": "Thanh 1 đi ngang trên mức 5."
+      }
+    },
+    {
+      "question": "Đặc điểm của thanh nhẹ (轻声) minh họa trong hình là gì?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20280%20150%27%3E%3Crect%20width%3D%27280%27%20height%3D%27150%27%20rx%3D%2714%27%20fill%3D%27%23f8fafc%27%20stroke%3D%27%23e2e8f0%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2718%27%20y%3D%2724%27%20font-size%3D%2713%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E%C3%82m%20ti%E1%BA%BFt%20kh%C3%B4ng%20d%E1%BA%A5u%3C%2Ftext%3E%3Ctext%20x%3D%27262%27%20y%3D%2724%27%20text-anchor%3D%27end%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3EThanh%20nh%E1%BA%B9%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%2740%27%20x2%3D%27244%27%20y2%3D%2740%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%2744%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E5%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%2758%27%20x2%3D%27244%27%20y2%3D%2758%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%2762%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E4%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%2776%27%20x2%3D%27244%27%20y2%3D%2776%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%2780%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E3%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%2794%27%20x2%3D%27244%27%20y2%3D%2794%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%2798%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E2%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%27112%27%20x2%3D%27244%27%20y2%3D%27112%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%27116%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E1%3C%2Ftext%3E%3Ccircle%20cx%3D%27146%27%20cy%3D%2776%27%20r%3D%279%27%20fill%3D%27%2364748b%27%2F%3E%3Ctext%20x%3D%27146%27%20y%3D%27110%27%20text-anchor%3D%27middle%27%20font-size%3D%2712%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23475569%27%3Eng%E1%BA%AFn%20%C2%B7%20nh%E1%BA%B9%20%C2%B7%20kh%C3%B4ng%20d%E1%BA%A5u%3C%2Ftext%3E%3C%2Fsvg%3E",
+      "options": [
+        "Luôn đọc ở mức thấp 1 giống thanh 4 kéo dài",
+        "Không viết dấu thanh, đọc ngắn và nhẹ, cao độ tùy âm tiết đứng trước",
+        "Luôn viết dấu chấm phía trên nguyên âm chính",
+        "Đọc kéo dài gấp đôi thanh 1 để nhấn mạnh"
+      ],
+      "correctIndices": [1],
+      "explanation": "Thanh nhẹ không mang dấu thanh trong Pinyin (ví dụ 妈妈 māma, 吗 ma, 的 de). Đọc gọn và nhẹ.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "thanh-dieu",
+      "level": "understand",
+      "hint": "Nhìn từ 妈妈 (māma) và 谢谢 (xièxie): âm tiết thứ hai có dấu gì không?",
+      "analogy": "Như tiếng vang khẽ sau một nhịp trống rõ ràng.",
+      "optionExplanations": {
+        "0": "Cao độ thanh nhẹ thay đổi theo âm tiết đứng trước nó.",
+        "2": "Pinyin chuẩn không đặt dấu chấm cho thanh nhẹ.",
+        "3": "Thanh nhẹ luôn ngắn hơn 4 thanh chính, không kéo dài."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các cặp từ thay đổi nghĩa chỉ nhờ khác thanh điệu (cùng âm tiết ma):",
+      "questionType": "multi",
+      "options": [
+        "骂 (mà) = mắng",
+        "妈 (mā) = mẹ",
+        "麻 (má) = tê / gai dầu",
+        "马 (mǎ) = ngựa"
+      ],
+      "correctIndices": [0, 1, 2, 3],
+      "explanation": "Chuỗi kinh điển mā–má–mǎ–mà minh họa trọn vẹn 4 thanh điệu tiếng Trung tạo nên 4 nghĩa hoàn toàn khác nhau.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "thanh-dieu",
+      "level": "recognize",
+      "hint": "Cả 4 chữ đều viết là ma không dấu nhưng khác thanh điệu.",
+      "analogy": "Mẹo nhớ câu vui: “Mẹ (mā) cưỡi ngựa (mǎ), ngựa chậm (má), mẹ mắng (mà) ngựa”."
+    },
+    {
+      "question": "Theo thứ tự ưu tiên đặt dấu thanh điệu trong Pinyin, nguyên âm nào luôn được ưu tiên đội dấu trước tiên?",
+      "questionType": "single",
+      "options": ["o", "e", "i", "a"],
+      "correctIndices": [3],
+      "explanation": "Thứ tự ưu tiên đặt dấu thanh điệu là: a > o > e > i/u/ü (nếu có cặp iu hoặc ui thì đặt trên chữ đứng sau).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "dau-thanh",
+      "level": "recognize",
+      "hint": "Nghĩ tới chữ 好 (hǎo) hoặc 家 (jiā): dấu nằm trên chữ nào?",
+      "analogy": "Chữ a là anh cả trong bảng nguyên âm: hễ có mặt là nhận mũ ngay.",
+      "optionExplanations": {
+        "0": "o chỉ xếp sau a (ví dụ hǎo đặt trên a chứ không trên o).",
+        "1": "e đứng sau a và o.",
+        "2": "i chỉ đội dấu khi không có a, o, e (hoặc đứng sau u trong ui)."
+      }
+    },
+    {
+      "question": "Cách viết Pinyin chuẩn cho từ 六 (số sáu) là gì?",
+      "questionType": "single",
+      "options": ["lìu", "liu4", "liù", "líu"],
+      "correctIndices": [2],
+      "explanation": "Với cặp nguyên âm iu, quy tắc luôn đặt dấu lên nguyên âm đứng sau (u) → liù.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "dau-thanh",
+      "level": "apply",
+      "hint": "Hai chữ i và u đi cạnh nhau: ai đứng sau thì đội dấu.",
+      "analogy": "Người đến sau trong hàng iu/ui được đội mũ thanh điệu.",
+      "optionExplanations": {
+        "0": "Đặt sai vị trí lên chữ i đứng trước.",
+        "1": "Đây là cách gõ số thay dấu, không phải Pinyin có dấu chuẩn.",
+        "3": "Đặt sai lên i và sai thanh điệu (thanh 2 thay vì thanh 4)."
+      }
+    },
+    {
+      "question": "Cách viết Pinyin chuẩn cho từ 贵 (đắt) và 对 (đúng) tuân theo quy tắc nào?",
+      "questionType": "single",
+      "options": [
+        "Đặt dấu thanh điệu lên thanh mẫu g và d",
+        "Cặp ui đặt dấu lên chữ i đứng sau, đồng thời bỏ dấu chấm của i (guì, duì)",
+        "Đặt dấu lên chữ u đứng trước (gùi, dùi)",
+        "Giữ nguyên cả dấu chấm của i bên dưới dấu thanh"
+      ],
+      "correctIndices": [1],
+      "explanation": "Cặp ui → dấu đặt trên chữ i đứng sau, bỏ dấu chấm trên i: guì, duì.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "dau-thanh",
+      "level": "apply",
+      "hint": "Xem cặp chữ duì (对) và liù (六): cả hai đều đặt dấu ở nguyên âm cuối.",
+      "analogy": "Khi chữ i đội mũ thanh điệu, nó phải bỏ chiếc nón chấm cũ đi cho khỏi đội hai mũ.",
+      "optionExplanations": {
+        "0": "Thanh mẫu không bao giờ mang dấu thanh điệu.",
+        "2": "Sai vị trí: với ui phải đặt trên chữ i sau.",
+        "3": "Trong Pinyin chuẩn luôn bỏ chấm trên chữ i khi có dấu thanh."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các âm tiết đặt dấu thanh điệu ĐÚNG quy tắc Pinyin:",
+      "questionType": "multi",
+      "options": [
+        "hào → đặt trên o",
+        "hǎo (好)",
+        "gǒu (狗)",
+        "xiè (谢)",
+        "liù (六)"
+      ],
+      "correctIndices": [1, 2, 3, 4],
+      "explanation": "hǎo (a trước o), gǒu (o trước u), xiè (e trước i), liù (iu đặt trên u sau) đều đúng. Với hào, có a nên phải đặt trên a, không phải o.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "dau-thanh",
+      "level": "apply",
+      "hint": "Áp dụng thứ tự a > o > e và quy tắc iu/ui.",
+      "analogy": "Chừng nào a còn đứng đó, o không bao giờ được tranh mũ.",
+      "optionExplanations": {
+        "0": "Sai vì có a nên dấu phải nằm trên a (hào), không được đặt trên o."
+      }
+    },
+    {
+      "question": "Trong từ 你 (nǐ - bạn), vì sao chữ i không còn dấu chấm tròn phía trên?",
+      "questionType": "single",
+      "options": [
+        "Vì đó thực chất là chữ l viết ngắn",
+        "Vì chỉ khi ở thanh 3 mới bỏ chấm, còn thanh 1 vẫn giữ",
+        "Vì lỗi hiển thị của bàn phím máy tính",
+        "Quy tắc Pinyin bắt buộc bỏ dấu chấm trên chữ i khi mang dấu thanh điệu"
+      ],
+      "correctIndices": [3],
+      "explanation": "Mọi dấu thanh điệu (thanh 1, 2, 3, 4) đặt trên i đều bỏ dấu chấm của i: ī, í, ǐ, ì.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "dau-thanh",
+      "level": "recognize",
+      "hint": "Nhớ xem 一 (yī) và 气 (qì) có còn dấu chấm trên i không.",
+      "analogy": "Đội mũ mới thì tháo hạt chấm cũ cho gọn gàng.",
+      "optionExplanations": {
+        "0": "Vẫn là nguyên âm i.",
+        "1": "Thanh 1, 2, 4 đều bỏ dấu chấm của i (ī, í, ì).",
+        "2": "Đó là chuẩn chính tả Pinyin chính thức."
+      }
+    },
+    {
+      "question": "Giữa 狗 (gǒu - con chó) và 我 (wǒ), từ nào có thể minh họa rõ quy tắc o ưu tiên hơn u?",
+      "questionType": "single",
+      "options": [
+        "Cả hai đều đặt dấu trên chữ cái đầu tiên bất kể nguyên âm",
+        "Không có quy tắc, tùy người viết chọn",
+        "gǒu (狗) — vì chứa cả o và u nên dấu đặt trên o",
+        "wǒ (我) — vì w là nguyên âm u được đổi tên"
+      ],
+      "correctIndices": [2],
+      "explanation": "Trong gǒu có cặp nguyên âm ou; theo thứ tự a > o > e > i/u/ü thì o đứng trước u nên dấu đặt trên o.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "dau-thanh",
+      "level": "understand",
+      "hint": "Chỉ nhìn phần vận mẫu ou của gǒu.",
+      "analogy": "o xếp hạng trên u trong bảng ưu tiên a → o → e → i/u/ü.",
+      "optionExplanations": {
+        "0": "Không phải đặt chữ đầu (ví dụ xiè đặt trên e chứ không trên i).",
+        "1": "Pinyin có quy tắc đặt dấu rất chặt chẽ.",
+        "3": "Trong Pinyin, w ở đầu wǒ là thanh mẫu bán nguyên âm, phần vận mẫu chỉ có o."
+      }
+    },
+    {
+      "question": "Dựa vào biểu đồ biến điệu 3 + 3 → 2 + 3, khi nói lời chào 你好 (nǐ hǎo), cách đọc tự nhiên là gì?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20280%20150%27%3E%3Crect%20width%3D%27280%27%20height%3D%27150%27%20rx%3D%2714%27%20fill%3D%27%23f8fafc%27%20stroke%3D%27%23e2e8f0%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2718%27%20y%3D%2724%27%20font-size%3D%2713%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3EBi%E1%BA%BFn%20%C4%91i%E1%BB%87u%3A%20%E4%BD%A0%E5%A5%BD%20%28n%C7%90%20h%C7%8Eo%29%3C%2Ftext%3E%3Ctext%20x%3D%27262%27%20y%3D%2724%27%20text-anchor%3D%27end%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%232563eb%27%3E3%2B3%20%E2%86%92%202%2B3%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%2740%27%20x2%3D%27244%27%20y2%3D%2740%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%2744%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E5%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%2758%27%20x2%3D%27244%27%20y2%3D%2758%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%2762%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E4%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%2776%27%20x2%3D%27244%27%20y2%3D%2776%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%2780%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E3%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%2794%27%20x2%3D%27244%27%20y2%3D%2794%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%2798%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E2%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%27112%27%20x2%3D%27244%27%20y2%3D%27112%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%27116%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E1%3C%2Ftext%3E%3Cline%20x1%3D%2760%27%20y1%3D%2776%27%20x2%3D%27132%27%20y2%3D%2740%27%20stroke%3D%27%232563eb%27%20stroke-width%3D%275%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2760%27%20cy%3D%2776%27%20r%3D%274%27%20fill%3D%27%232563eb%27%2F%3E%3Ctext%20x%3D%2796%27%20y%3D%27132%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%232563eb%27%3E%C4%91%E1%BB%8Dc%20th%C3%A0nh%2035%3C%2Ftext%3E%3Cpath%20d%3D%27M%20154%2094%20Q%20182%20116%20200%20114%20Q%20218%2094%20234%2058%27%20fill%3D%27none%27%20stroke%3D%27%23059669%27%20stroke-width%3D%275%27%20stroke-linecap%3D%27round%27%2F%3E%3Ctext%20x%3D%27194%27%20y%3D%27132%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23059669%27%3Egi%E1%BB%AF%20214%3C%2Ftext%3E%3C%2Fsvg%3E",
+      "options": [
+        "Giữ cả hai âm thật trầm và nặng 214 + 214",
+        "Đọc là ní hǎo, nhưng viết Pinyin chuẩn vẫn ghi nǐ hǎo",
+        "Đọc và viết đều đổi thành nǐ háo",
+        "Đọc thành nī hǎo (thanh 1 + thanh 3)"
+      ],
+      "correctIndices": [1],
+      "explanation": "Hai thanh 3 đi liền thì âm tiết trước đổi phát âm sang thanh 2 (ní hǎo), nhưng chính tả Pinyin chuẩn luôn giữ nguyên thanh gốc nǐ hǎo.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "bien-dieu",
+      "level": "understand",
+      "hint": "Nhớ phân biệt giữa cách NÓI thực tế và cách VIẾT chuẩn.",
+      "analogy": "Âm đầu nhấc giọng lên thanh 2 để trượt mượt sang thanh 3 phía sau.",
+      "optionExplanations": {
+        "0": "Đọc đủ hai thanh 3 liền nhau rất nặng và không tự nhiên.",
+        "2": "Đổi âm SAU là sai; phải đổi âm TRƯỚC.",
+        "3": "Thanh 3 + 3 đổi thành 2 + 3, không phải 1 + 3."
+      }
+    },
+    {
+      "question": "Quan sát biểu đồ biến điệu của 不 (bù). Trong từ nào sau đây 不 PHẢI đọc thành thanh 2 (bú)?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20280%20150%27%3E%3Crect%20width%3D%27280%27%20height%3D%27150%27%20rx%3D%2714%27%20fill%3D%27%23f8fafc%27%20stroke%3D%27%23e2e8f0%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2718%27%20y%3D%2724%27%20font-size%3D%2713%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3EBi%E1%BA%BFn%20%C4%91i%E1%BB%87u%3A%20%E4%B8%8D%20%28b%C3%B9%20%E2%86%92%20b%C3%BA%29%3C%2Ftext%3E%3Ctext%20x%3D%27262%27%20y%3D%2724%27%20text-anchor%3D%27end%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%232563eb%27%3E4%2B4%20%E2%86%92%202%2B4%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%2740%27%20x2%3D%27244%27%20y2%3D%2740%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%2744%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E5%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%2758%27%20x2%3D%27244%27%20y2%3D%2758%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%2762%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E4%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%2776%27%20x2%3D%27244%27%20y2%3D%2776%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%2780%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E3%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%2794%27%20x2%3D%27244%27%20y2%3D%2794%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%2798%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E2%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%27112%27%20x2%3D%27244%27%20y2%3D%27112%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%27116%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E1%3C%2Ftext%3E%3Cline%20x1%3D%2762%27%20y1%3D%2740%27%20x2%3D%27124%27%20y2%3D%27112%27%20stroke%3D%27%2394a3b8%27%20stroke-width%3D%274%27%20stroke-dasharray%3D%275%204%27%20stroke-linecap%3D%27round%27%2F%3E%3Ctext%20x%3D%2793%27%20y%3D%27132%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3Eg%E1%BB%91c%3A%2051%3C%2Ftext%3E%3Cline%20x1%3D%27158%27%20y1%3D%2776%27%20x2%3D%27226%27%20y2%3D%2740%27%20stroke%3D%27%232563eb%27%20stroke-width%3D%276%27%20stroke-linecap%3D%27round%27%2F%3E%3Ctext%20x%3D%27192%27%20y%3D%27132%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%232563eb%27%3E%C4%91%E1%BB%8Dc%3A%2035%3C%2Ftext%3E%3C%2Fsvg%3E",
+      "options": [
+        "不是 (bú shì - không phải)",
+        "不好 (bù hǎo - không tốt)",
+        "不高 (bù gāo - không cao)",
+        "不来 (bù lái - không đến)"
+      ],
+      "correctIndices": [0],
+      "explanation": "不 chỉ đổi thành bú (thanh 2) khi đứng trước âm tiết thanh 4 (như 是 shì, 对 duì, 去 qù, 要 yào).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "bien-dieu",
+      "level": "apply",
+      "hint": "Tìm chữ đứng ngay sau 不 mang dấu huyền (thanh 4).",
+      "analogy": "不 chỉ đổi thành bú khi va chạm trực diện với “người anh em” thanh 4.",
+      "optionExplanations": {
+        "1": "好 (hǎo) là thanh 3 → giữ bù.",
+        "2": "高 (gāo) là thanh 1 → giữ bù.",
+        "3": "来 (lái) là thanh 2 → giữ bù."
+      }
+    },
+    {
+      "question": "Theo biểu đồ biến điệu của 一 (yī), từ 一起 (cùng nhau) đọc biến điệu thành gì?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20280%20150%27%3E%3Crect%20width%3D%27280%27%20height%3D%27150%27%20rx%3D%2714%27%20fill%3D%27%23f8fafc%27%20stroke%3D%27%23e2e8f0%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2718%27%20y%3D%2724%27%20font-size%3D%2713%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3EBi%E1%BA%BFn%20%C4%91i%E1%BB%87u%3A%20%E4%B8%80%20tr%C6%B0%E1%BB%9Bc%20thanh%201%2F2%2F3%3C%2Ftext%3E%3Ctext%20x%3D%27262%27%20y%3D%2724%27%20text-anchor%3D%27end%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23dc2626%27%3E1%20%E2%86%92%204%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%2740%27%20x2%3D%27244%27%20y2%3D%2740%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%2744%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E5%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%2758%27%20x2%3D%27244%27%20y2%3D%2758%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%2762%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E4%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%2776%27%20x2%3D%27244%27%20y2%3D%2776%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%2780%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E3%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%2794%27%20x2%3D%27244%27%20y2%3D%2794%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%2798%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E2%3C%2Ftext%3E%3Cline%20x1%3D%2746%27%20y1%3D%27112%27%20x2%3D%27244%27%20y2%3D%27112%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%274%204%27%2F%3E%3Ctext%20x%3D%2736%27%20y%3D%27116%27%20text-anchor%3D%27end%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3E1%3C%2Ftext%3E%3Cline%20x1%3D%2762%27%20y1%3D%2740%27%20x2%3D%27126%27%20y2%3D%2740%27%20stroke%3D%27%2394a3b8%27%20stroke-width%3D%274%27%20stroke-dasharray%3D%275%204%27%20stroke-linecap%3D%27round%27%2F%3E%3Ctext%20x%3D%2794%27%20y%3D%27132%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%2364748b%27%3Eg%E1%BB%91c%3A%2055%3C%2Ftext%3E%3Cline%20x1%3D%27160%27%20y1%3D%2740%27%20x2%3D%27226%27%20y2%3D%27112%27%20stroke%3D%27%23dc2626%27%20stroke-width%3D%276%27%20stroke-linecap%3D%27round%27%2F%3E%3Ctext%20x%3D%27193%27%20y%3D%27132%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-family%3D%27sans-serif%27%20fill%3D%27%23dc2626%27%3E%C4%91%E1%BB%8Dc%3A%2051%3C%2Ftext%3E%3C%2Fsvg%3E",
+      "options": [
+        "yí qǐ (đổi thành thanh 2 trước thanh 3)",
+        "yī qǐ (luôn giữ thanh 1)",
+        "yǐ qǐ (đổi thành thanh 3 theo chữ sau)",
+        "yì qǐ (đổi thành thanh 4 trước thanh 3)"
+      ],
+      "correctIndices": [3],
+      "explanation": "Trước thanh 1, 2 hoặc 3, 一 đọc thành thanh 4 (yì): 一天 yì tiān, 一年 yì nián, 一起 yì qǐ.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "bien-dieu",
+      "level": "apply",
+      "hint": "起 (qǐ) là thanh 3, KHÔNG phải thanh 4.",
+      "analogy": "Gặp thanh 4 thì 一 bật lên yí; gặp 1, 2, 3 thì 一 hạ xuống yì.",
+      "optionExplanations": {
+        "0": "Chỉ đổi thành yí trước thanh 4 (ví dụ 一个 yí gè).",
+        "1": "Chỉ giữ yī khi đếm số, số thứ tự (第一 dì-yī), số điện thoại hoặc cuối từ.",
+        "2": "一 không bao giờ biến sang thanh 3."
+      }
+    },
+    {
+      "question": "Trong từ 一个 (một cái), 一 được đọc thành gì và vì sao?",
+      "questionType": "single",
+      "options": [
+        "yī gè — vì số lượng 1 luôn giữ thanh 1",
+        "yāo gè — vì số 1 luôn đọc là yāo",
+        "yí gè — vì 个 (gè) mang thanh 4 nên 一 đổi thành thanh 2",
+        "yì gè — vì 一 trước mọi lượng từ đều đọc thanh 4"
+      ],
+      "correctIndices": [2],
+      "explanation": "Lượng từ 个 vốn mang thanh 4 (gè) nên 一 đổi thành yí (dù ở dạng nhẹ trong giao tiếp, quy tắc vẫn đọc yí gè).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "bien-dieu",
+      "level": "apply",
+      "hint": "Xét thanh gốc của chữ 个 (gè).",
+      "analogy": "Gặp thanh 4 dốc xuống, 一 trượt ngược lên thanh 2 (yí) cho cân bằng.",
+      "optionExplanations": {
+        "0": "Giữ yī khi đếm số 1-2-3 hoặc nói số thứ tự 第一.",
+        "1": "yāo chỉ dùng khi đọc dãy số điện thoại, số phòng, số xe.",
+        "3": "Chỉ đọc yì trước thanh 1, 2, 3 (như 一本 yì běn, 一张 yì zhāng)."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các cụm từ có 不 PHẢI đọc biến điệu thành bú (thanh 2):",
+      "questionType": "multi",
+      "options": [
+        "不对 (bú duì - không đúng)",
+        "不去 (bú qù - không đi)",
+        "不要 (bú yào - không muốn)",
+        "不喝 (bù hē - không uống)"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "对 (duì), 去 (qù), 要 (yào) đều là thanh 4 nên 不 đổi sang bú. 喝 (hē) là thanh 1 nên 不 giữ nguyên bù.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "bien-dieu",
+      "level": "apply",
+      "hint": "Kiểm tra dấu thanh của âm tiết đứng ngay sau 不.",
+      "analogy": "Đếm nhanh các dấu huyền (thanh 4) sau chữ 不.",
+      "optionExplanations": {
+        "3": "喝 (hē) là thanh 1 nên không kích hoạt biến điệu bú."
+      }
+    },
+    {
+      "question": "Khi đếm “1, 2, 3” hoặc nói “thứ nhất” (第一), chữ 一 được đọc như thế nào?",
+      "questionType": "single",
+      "options": [
+        "Giữ nguyên thanh 1: yī",
+        "Đổi sang thanh 2: yí",
+        "Đổi sang thanh 4: yì",
+        "Đọc thanh nhẹ không dấu"
+      ],
+      "correctIndices": [0],
+      "explanation": "Khi đứng một mình, đếm số, dùng cho số thứ tự (第一 dì-yī), hoặc đọc năm (二〇二一), 一 giữ nguyên thanh gốc yī.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "bien-dieu",
+      "level": "recognize",
+      "hint": "Phía sau 一 lúc này không có thanh điệu liền kề để va chạm.",
+      "analogy": "Khi đi một mình không vướng ai, 一 luôn giữ dáng gốc yī thẳng ngang.",
+      "optionExplanations": {
+        "1": "Chỉ thành yí khi đứng ngay trước thanh 4.",
+        "2": "Chỉ thành yì khi đứng ngay trước thanh 1, 2, 3.",
+        "3": "一 chỉ đọc nhẹ khi kẹp giữa hai động từ lặp (看一看 kànyikàn)."
+      }
+    }
+  ]
+}

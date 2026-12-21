@@ -57,9 +57,12 @@ const showGrid = ref(false);
 const hintOpen = ref(false);
 const voiceGuideOpen = ref(false);
 
-const speech = useQuizSpeech(() => {
-  voiceGuideOpen.value = true;
-});
+const speech = useQuizSpeech(
+  () => {
+    voiceGuideOpen.value = true;
+  },
+  () => session.store.activeQuiz?.language,
+);
 const session = usePlaySession({
   onStopSpeech: speech.stopReading,
 });

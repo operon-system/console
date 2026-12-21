@@ -1,0 +1,1040 @@
+{
+  "$schema": "./quiz-pack.schema.json",
+  "id": "tieng-trung-bo-ngu-va-cau-chu-ba-vi",
+  "slug": "tieng-trung-bo-ngu-va-cau-chu-ba-vi",
+  "title": "Tiếng Trung HSK 3: Bổ ngữ, chữ 把, 被 và 的/得/地",
+  "description": "25 câu luyện sâu ngữ pháp HSK 3 cho người Việt: câu chữ 把, câu bị động 被, trợ từ 的/得/地, bổ ngữ kết quả, xu hướng, khả năng và động thái 了/过/着. Gồm câu hỏi nhiều đáp án tìm lỗi sai, phân tích câu từng dòng, 5 bài học, 18 thẻ thuật ngữ và 4 bảng so sánh.",
+  "category": "tieng-trung",
+  "difficulty": "hard",
+  "language": "zh-CN",
+  "published": true,
+  "tags": ["tieng-trung", "bo-ngu", "ngu-phap", "hsk-3"],
+  "logo": "/logos/chinese.svg",
+  "lessons": [
+    {
+      "id": "cau-chu-ba",
+      "title": "Câu chữ 把: xử trí tân ngữ xác định",
+      "topic": "cau-chu-ba",
+      "summary": "Cấu trúc chuẩn: Chủ ngữ + 把 + Tân ngữ (xác định) + Động từ + Thành phần bổ sung (kết quả, nơi chốn, 了, 着, hoặc lặp lại động từ). Mục đích là nhấn mạnh đối tượng bị tác động thay đổi vị trí hay trạng thái như thế nào. Các động từ tri giác/tâm lý không tạo tác động (看见, 知道, 喜欢, 是, 有) không dùng được với 把. Phó từ phủ định (没/没有/别) và động từ năng nguyện (想/要/应该) bắt buộc đặt TRƯỚC 把, không được chen vào giữa 把 và động từ.",
+      "analogy": "Hãy tưởng tượng bạn cầm một món đồ cụ thể trên tay (把 + O) rồi xử lý nó ra một kết quả mới (đặt lên bàn, ăn hết, sửa xong). Không thể cầm một thứ mơ hồ hay cầm hành động chỉ đứng nhìn như 看见.",
+      "code": "我把那本书放在桌子上了。\n他没把作业做完。\n我想把这件衣服洗干净。\n请把这些水果搬进厨房去。",
+      "terms": [
+        "Câu chữ 把",
+        "Tân ngữ xác định",
+        "Vị trí của 没 / 想",
+        "Thành phần khác sau V"
+      ]
+    },
+    {
+      "id": "cau-bi-dong-bei",
+      "title": "Câu bị động 被: nhấn mạnh đối tượng chịu tác động",
+      "topic": "cau-bi-dong-bei",
+      "summary": "Cấu trúc: Đối tượng chịu tác động + 被 (+ tác nhân) + Động từ + Thành phần bổ sung. Trong tiếng Trung hiện đại, 被 có thể lược bỏ tác nhân (ví dụ: 杯子被打碎了), còn khẩu ngữ dùng 叫/让 bắt buộc phải giữ tác nhân. Trạng từ thời gian (昨天), phó từ phủ định (没/没有) và phó từ mức độ/trạng thái (已经) đều đứng TRƯỚC 被.",
+      "analogy": "Câu chữ 把 là góc quay từ tay người làm (tôi đẩy cánh cửa đóng lại); câu chữ 被 là góc quay từ vật chịu trận (cánh cửa bị tôi đẩy đóng lại). Dụng cụ phủ định như cái công tắc tổng — luôn đặt trước chữ 被.",
+      "code": "桌上的蛋糕被小狗吃光了。\n那本小说已经被借走了。\n他没被老师批评。\n杯子叫弟弟打碎了。(bắt buộc có 弟弟)",
+      "terms": [
+        "Câu chữ 被",
+        "被 vs 叫/让",
+        "Lược bỏ tác nhân",
+        "Vị trí của 已经 / 没"
+      ]
+    },
+    {
+      "id": "tro-tu-de-de-di",
+      "title": "Bộ ba 的 / 得 / 地: nhìn từ đứng sau là phân biệt ngay",
+      "topic": "tro-tu-de-de-di",
+      "summary": "Cả ba đều đọc là de (thanh nhẹ) khi làm trợ từ kết cấu, nhưng vai trò tách bạch hoàn toàn: 的 đứng trước DANH từ (định ngữ: 年轻的老师); 地 đứng trước ĐỘNG từ (trạng ngữ miêu tả cách thức: 耐心地解释); 得 đứng SAU động từ/tính từ để mở ra BỔ NGỮ mức độ hoặc khả năng (听得很明白). Nếu động từ có tân ngữ (li hợp hoặc V+O) đi kèm 得, phải lặp lại động từ (写汉字写得很漂亮) hoặc đảo tân ngữ lên đầu (汉字写得很漂亮). Muốn phủ định bổ ngữ mức độ thì đặt 不 sau 得 (跑得不快).",
+      "analogy": "Coi 的, 地, 得 như ba biển chỉ dẫn ở ngã ba: gặp 的 rẽ sang danh từ, gặp 地 rẽ sang cách làm hành động, gặp 得 bước qua cầu sang kết quả đánh giá hành động đó ra sao.",
+      "code": "年轻的老师耐心地解释，学生们听得很明白。\n他写汉字写得很漂亮。\n他跑得不快。(phủ định sau 得)\n这件事你做得对 (de)，但还得再检查一遍 (děi).",
+      "terms": ["Trợ từ 的", "Trợ từ 地", "Trợ từ 得", "Lặp động từ với 得"]
+    },
+    {
+      "id": "bo-ngu-ket-qua-xu-huong",
+      "title": "Bổ ngữ kết quả, xu hướng & khả năng",
+      "topic": "bo-ngu-ket-qua-xu-huong",
+      "summary": "1) Bổ ngữ kết quả (V + 完/懂/到/见/清楚/好/错): báo hành động có đạt đích không; phủ định quá khứ dùng 没 (没听懂, 没找到). 2) Bổ ngữ xu hướng (V + 上来/下去/起来/出来/进来/出去): khi có tân ngữ CHỈ NƠI CHỐN, bắt buộc nhét nơi chốn vào giữa (走进教室来, 跑上楼去). Nghĩa mở rộng rất hay gặp ở HSK 3: 下去 = tiếp tục (讲下去), 起来 = bắt đầu/nhớ ra (想起来), 出来 = nhận ra/hiện ra (听出来). 3) Bổ ngữ khả năng (V得/V不 + kết quả/xu hướng): diễn tả có khả năng hay điều kiện làm được không (听不懂, 买不起 = không đủ tiền mua, 装不下 = không nhét vừa).",
+      "analogy": "Bổ ngữ kết quả trả lời chuyện đã xong chưa (lần này nghe chưa hiểu: 没听懂); bổ ngữ khả năng trả lời có nổi không (tiếng Nhật khó nên chịu thua, không hiểu nổi: 听不懂).",
+      "code": "我终于找到了学生证。\n这个故事很有意思，请继续讲下去。\n老师走进教室来了。(nơi chốn ở giữa 进 và 来)\n那套房子太贵，我们买不起。",
+      "terms": [
+        "Bổ ngữ kết quả",
+        "Bổ ngữ xu hướng kép",
+        "Bổ ngữ khả năng",
+        "V不起 / V不下"
+      ]
+    },
+    {
+      "id": "le-guo-zhe",
+      "title": "Động thái trợ từ 了 / 过 / 着: thời gian và trạng thái",
+      "topic": "le-guo-zhe",
+      "summary": "了 báo động tác hoàn thành (ở sau động từ) hoặc sự thay đổi trạng thái (ở cuối câu). Không dùng 了 hoàn thành với thói quen lặp hằng ngày (每天) hoặc sau 没 (没去, không nói 没去了). Hai chữ 了 (我学了两年汉语了) nghĩa là đã học 2 năm VÀ vẫn đang học. 过 nhấn mạnh trải nghiệm đã từng qua và kết thúc (他去过北京 = từng đi, nay đã về), khác 他去北京了 (đi rồi, chưa về). 着 chỉ trạng thái tĩnh đang duy trì (门口站着两个人, 墙上挂着一幅画) hoặc hành động kèm theo (听着音乐做作业).",
+      "analogy": "了 là dấu tích hoàn tất hoặc nút báo trạng thái mới; 过 là con dấu hộ chiếu chứng minh từng ghé rồi đã quay về; 着 là bức ảnh chụp trạng thái đang giữ nguyên ngay trước mắt.",
+      "code": "他去北京了。(đã đi, hiện không ở đây)\n他去过北京。(từng đi, đã quay về)\n我学了两年汉语了。(vẫn đang tiếp tục học)\n门口站着两个人，墙上挂着一幅画。",
+      "terms": ["Động thái 了", "Hai chữ 了", "Trợ từ 过", "Trợ từ 着"]
+    }
+  ],
+  "terms": [
+    {
+      "term": "Câu chữ 把",
+      "definition": "Cấu trúc xử trí: S + 把 + O (xác định) + V + thành phần bổ sung (kết quả, nơi chốn, 了, 着, lặp V).",
+      "analogy": "Cầm món đồ cụ thể lên rồi thao tác cho nó đổi vị trí hoặc đổi trạng thái.",
+      "confuseWith": "Động từ trơ trọi (我把杯子放) hoặc động từ tri giác (看见, 知道) đều không dùng được với 把.",
+      "example": "我把那本书放在桌子上了。\n(Wǒ bǎ nà běn shū fàng zài zhuōzi shàng le.)\nTôi đã đặt cuốn sách đó lên bàn rồi.",
+      "topic": "cau-chu-ba"
+    },
+    {
+      "term": "Vị trí của 没 / 想 trong câu 把",
+      "definition": "Phó từ phủ định (没, 没有, 别) và động từ năng nguyện (想, 要, 可以, 应该) luôn đứng trước 把.",
+      "analogy": "Công tắc tổng phải đặt trước cổng chính, không nhét giữa hành lang.",
+      "confuseWith": "Sai: 他把作业没做完 / 我把苹果想吃. Phải đưa 没 và 想 ra trước 把.",
+      "example": "他没把作业做完。\n(Tā méi bǎ zuòyè zuò wán.)\nCậu ấy chưa làm xong bài tập.",
+      "topic": "cau-chu-ba"
+    },
+    {
+      "term": "Tân ngữ xác định",
+      "definition": "Tân ngữ sau 把 thường chỉ vật cụ thể hai bên đều biết (那本书, 我的手机, 窗户).",
+      "analogy": "Phải chỉ đích danh chiếc ghế nào mới ra lệnh dời nó đi được.",
+      "confuseWith": "Hiếm khi dùng tân ngữ phiếm chỉ như 一本书 nếu không có ngữ cảnh đặc biệt.",
+      "example": "请把窗户关上。\n(Qǐng bǎ chuānghu guān shàng.)\nLàm ơn đóng cửa sổ lại.",
+      "topic": "cau-chu-ba"
+    },
+    {
+      "term": "Câu chữ 被",
+      "definition": "Cấu trúc bị động: O + 被 (+ tác nhân) + V + thành phần bổ sung. Có thể lược bỏ tác nhân sau 被.",
+      "analogy": "Đổi góc máy quay sang món đồ chịu tác động.",
+      "confuseWith": "Không phải mọi câu có 被 đều dịch cứng là bị/được; cần giữ thành phần bổ sung sau động từ.",
+      "example": "那本小说已经被借走了。\n(Nà běn xiǎoshuō yǐjīng bèi jiè zǒu le.)\nCuốn tiểu thuyết đó đã bị mượn đi rồi.",
+      "topic": "cau-bi-dong-bei"
+    },
+    {
+      "term": "被 vs 叫 / 让",
+      "definition": "Cả ba đều tạo câu bị động, nhưng 被 có thể lược bỏ tác nhân còn 叫 và 让 bắt buộc phải nêu rõ tác nhân.",
+      "analogy": "被 là vé linh hoạt đi một mình được; 叫/让 bắt buộc đi kèm người chịu trách nhiệm.",
+      "confuseWith": "Sai: 杯子叫打碎了. Đúng: 杯子被打碎了 / 杯子叫弟弟打碎了.",
+      "example": "杯子被打碎了。\n杯子叫弟弟打碎了。\n(Bēizi bèi dǎ suì le. / Bēizi jiào dìdi dǎ suì le.)",
+      "topic": "cau-bi-dong-bei"
+    },
+    {
+      "term": "Trợ từ 的 (de)",
+      "definition": "Nối định ngữ (tính từ, cụm từ, đại từ sở hữu) với danh từ đứng ngay phía sau.",
+      "analogy": "Keo dán nhãn thông tin lên một món đồ (danh từ).",
+      "confuseWith": "Không đặt 的 trước động từ làm trạng ngữ hay giữa động từ và bổ ngữ mức độ.",
+      "example": "年轻的老师\n(niánqīng de lǎoshī)\nngười giáo viên trẻ",
+      "topic": "tro-tu-de-de-di"
+    },
+    {
+      "term": "Trợ từ 地 (de)",
+      "definition": "Nối trạng ngữ (tính từ, từ láy, phó cụm) với động từ đứng sau để miêu tả cách thực hiện hành động.",
+      "analogy": "Bảng chỉ cách thức bước vào sân khấu trước khi diễn.",
+      "confuseWith": "Hay viết nhầm thành 的 khi vội; nhớ: trước ĐỘNG từ dùng 地.",
+      "example": "她高兴地跳了起来。\n(Tā gāoxìng de tiào le qǐlái.)\nCô ấy vui vẻ nhảy cẫng lên.",
+      "topic": "tro-tu-de-de-di"
+    },
+    {
+      "term": "Trợ từ 得 (de)",
+      "definition": "Đứng sau động từ hoặc tính từ để dẫn ra bổ ngữ mức độ (唱得好听) hoặc khả năng (看得见).",
+      "analogy": "Mũi tên chuyển từ hành động sang lời chấm điểm ngay sau đó.",
+      "confuseWith": "Không đọc nhầm với 得 (děi: phải) hay 得 (dé: đạt được).",
+      "example": "学生们听得很明白。\n(Xuéshengmen tīng de hěn míngbai.)\nHọc sinh nghe rất hiểu.",
+      "topic": "tro-tu-de-de-di"
+    },
+    {
+      "term": "Lặp động từ với 得",
+      "definition": "Khi động từ đi kèm tân ngữ (như 写汉字, 说汉语) và muốn thêm bổ ngữ 得, phải lặp lại V: V + O + V + 得 + bổ ngữ.",
+      "analogy": "Đặt tên món cần làm trước rồi mới bật máy chấm điểm cho hành động.",
+      "confuseWith": "Sai: 他写得汉字很漂亮 / 他写汉字得很漂亮.",
+      "example": "他写汉字写得很漂亮。\n(Tā xiě Hànzì xiě de hěn piàoliang.)\nCậu ấy viết chữ Hán rất đẹp.",
+      "topic": "tro-tu-de-de-di"
+    },
+    {
+      "term": "Phủ định bổ ngữ mức độ",
+      "definition": "Dạng phủ định của V + 得 + Adj là V + 得 + 不 + Adj, không đặt 不 trước động từ.",
+      "analogy": "Muốn chê chạy chậm thì phủ định chữ nhanh, không phủ định chữ chạy.",
+      "confuseWith": "Sai: 他不跑得快. Đúng: 他跑得不快.",
+      "example": "他跑得不快。\n(Tā pǎo de bú kuài.)\nCậu ấy chạy không nhanh.",
+      "topic": "tro-tu-de-de-di"
+    },
+    {
+      "term": "Bổ ngữ kết quả",
+      "definition": "Động từ hoặc tính từ đứng ngay sau V để chỉ kết quả đạt được: 完 (xong), 懂 (hiểu), 到 (thấy/được), 清楚 (rõ).",
+      "analogy": "Cờ báo đích sau khi hành động vừa kết thúc.",
+      "confuseWith": "Phủ định quá khứ dùng 没 + V + bổ ngữ (没听懂), không kèm 了.",
+      "example": "我终于找到了学生证。\n(Wǒ zhōngyú zhǎodào le xuéshengzhèng.)\nCuối cùng tôi đã tìm thấy thẻ sinh viên.",
+      "topic": "bo-ngu-ket-qua-xu-huong"
+    },
+    {
+      "term": "Bổ ngữ xu hướng kép (kèm nơi chốn)",
+      "definition": "Với tân ngữ là NƠI CHỐN (教室, 楼, 家), bắt buộc chèn giữa xu hướng: V + 进/出/上/下/回 + nơi chốn + 来/去.",
+      "analogy": "Nhân vật bước vào căn phòng rồi mới nhìn về hướng người nói (来 hay 去).",
+      "confuseWith": "Sai: 老师走进来教室了. Đúng: 老师走进教室来了.",
+      "example": "妈妈跑上楼去了。\n(Māma pǎo shàng lóu qù le.)\nMẹ chạy lên lầu rồi.",
+      "topic": "bo-ngu-ket-qua-xu-huong"
+    },
+    {
+      "term": "V + 下去 / 起来 (nghĩa mở rộng)",
+      "definition": "下去 chỉ sự tiếp diễn hành động; 起来 chỉ bắt đầu, hồi tưởng hoặc nhận định cảm quan.",
+      "analogy": "下去 là bấm tiếp tục phát; 起来 là bấm phát từ đầu hoặc bật đèn nhớ ra.",
+      "confuseWith": "Ở nghĩa bóng, 上去 hầu như không dùng để chỉ tiếp tục như 下去.",
+      "example": "请继续讲下去。\n(Qǐng jìxù jiǎng xiàqù.)\nXin hãy tiếp tục kể.",
+      "topic": "bo-ngu-ket-qua-xu-huong"
+    },
+    {
+      "term": "Bổ ngữ khả năng (V得/V不 + R)",
+      "definition": "Chèn 得 (làm được) hoặc 不 (không làm được) giữa động từ và bổ ngữ để nói khả năng, điều kiện.",
+      "analogy": "Đèn xanh (得) / đèn đỏ (不) đánh giá có vượt nổi rào cản hay không.",
+      "confuseWith": "没听懂 là tình huống cụ thể đã không nghe hiểu; 听不懂 là không có khả năng nghe hiểu.",
+      "example": "日语太难了，我听不懂。\n(Rìyǔ tài nán le, wǒ tīngbudǒng.)\nTiếng Nhật khó quá, tôi không nghe hiểu nổi.",
+      "topic": "bo-ngu-ket-qua-xu-huong"
+    },
+    {
+      "term": "买不起 / 装不下",
+      "definition": "买不起: không đủ tiền mua (tài chính). 装不下: không đủ chỗ chứa (dung tích/không gian).",
+      "analogy": "Hai chiếc ví bị chật: ví tiền dùng 不起, ví không gian dùng 不下.",
+      "confuseWith": "Dễ nhầm 买不到 (hết hàng/không tìm được nơi bán) với 买不起 (đắt quá mua không nổi).",
+      "example": "那套房子要一千万，我们买不起。\n(Nà tào fángzi yào yìqiān wàn, wǒmen mǎibuqǐ.)\nCăn nhà đó tới 10 triệu tệ, chúng tôi mua không nổi.",
+      "topic": "bo-ngu-ket-qua-xu-huong"
+    },
+    {
+      "term": "Động thái 了 và hai chữ 了",
+      "definition": "了 sau V báo hoàn thành; câu có hai 了 (V了 + thời lượng + O + 了) báo hành động kéo dài từ quá khứ tới hiện tại.",
+      "analogy": "Một chữ 了 đóng sổ; hai chữ 了 báo đồng hồ vẫn đang chạy tiếp.",
+      "confuseWith": "Không dùng 了 hoàn thành cho thói quen lặp mỗi ngày (每天) hoặc chung với 没.",
+      "example": "我学了两年汉语了。\n(Wǒ xué le liǎng nián Hànyǔ le.)\nTôi học tiếng Trung được 2 năm rồi (vẫn đang học).",
+      "topic": "le-guo-zhe"
+    },
+    {
+      "term": "Trợ từ 过 (guo)",
+      "definition": "Đứng sau động từ nhấn mạnh kinh nghiệm từng xảy ra trong quá khứ và đã kết thúc.",
+      "analogy": "Con dấu hộ chiếu chứng minh từng tới và đã trở về.",
+      "confuseWith": "他去北京了 (vừa đi, chưa về) khác 他去过北京 (từng đi, hiện có thể ở nhà).",
+      "example": "我去年去过一次成都。\n(Wǒ qùnián qùguo yí cì Chéngdū.)\nNăm ngoái tôi từng đi Thành Đô một lần.",
+      "topic": "le-guo-zhe"
+    },
+    {
+      "term": "Trợ từ 着 (zhe)",
+      "definition": "Diễn tả trạng thái tĩnh kéo dài (câu tồn hiện: 门口站着, 墙上挂着) hoặc hành động làm nền (V1着 + V2).",
+      "analogy": "Khung hình đóng băng trạng thái đang giữ nguyên.",
+      "confuseWith": "Khác 在/正在 nhấn mạnh động tác đang diễn ra ngay lúc nói.",
+      "example": "墙上挂着一幅画。\n(Qiáng shàng guàzhe yì fú huà.)\nTrên tường đang treo một bức tranh.",
+      "topic": "le-guo-zhe"
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "ba-vs-bei",
+      "title": "Câu chữ 把 vs Câu bị động 被",
+      "analogy": "Cùng một sự việc nhưng 把 đặt máy quay trên vai người làm, còn 被 đặt máy quay trên vai vật chịu tác động.",
+      "columns": ["Câu chữ 把", "Câu chữ 被"],
+      "rows": [
+        {
+          "aspect": "Trọng tâm đầu câu",
+          "a": "Chủ thể gây tác động (S + 把 + O + V...)",
+          "b": "Đối tượng chịu tác động (O + 被 + S + V...)"
+        },
+        {
+          "aspect": "Lược bỏ danh từ sau 把/被",
+          "a": "KHÔNG được bỏ tân ngữ sau 把",
+          "b": "ĐƯỢC phép bỏ tác nhân sau 被 (杯子被打碎了)"
+        },
+        {
+          "aspect": "Vị trí 没 / 已经 / 想",
+          "a": "Đứng trước 把 (没把作业做完)",
+          "b": "Đứng trước 被 (已经被借走了)"
+        },
+        {
+          "aspect": "Yêu cầu sau động từ",
+          "a": "Phải có kết quả, nơi chốn, 了, 着... (không trơ trọi)",
+          "b": "Phải có thành phần bổ sung (ít khi đứng trơ trọi)"
+        }
+      ]
+    },
+    {
+      "id": "di-vs-de",
+      "title": "Trợ từ 地 (trạng ngữ) vs 得 (bổ ngữ)",
+      "analogy": "地 đứng trước để miêu tả cách bước lên sân khấu; 得 đứng sau để chấm điểm phần biểu diễn.",
+      "columns": ["地 (trước động từ)", "得 (sau động từ / tính từ)"],
+      "rows": [
+        {
+          "aspect": "Vị trí chuẩn",
+          "a": "Tính từ/Trạng ngữ + 地 + Động từ",
+          "b": "Động từ/Tính từ + 得 + Bổ ngữ"
+        },
+        {
+          "aspect": "Chức năng",
+          "a": "Diễn tả thái độ, cách thức làm việc",
+          "b": "Đánh giá mức độ, kết quả hoặc khả năng"
+        },
+        {
+          "aspect": "Ví dụ chuẩn",
+          "a": "耐心地解释 (giải thích một cách kiên nhẫn)",
+          "b": "听得很明白 (nghe rất hiểu)"
+        },
+        {
+          "aspect": "Xử lý khi có tân ngữ",
+          "a": "Không cần lặp V (认真地写汉字)",
+          "b": "Phải lặp V (写汉字写得很漂亮)"
+        }
+      ]
+    },
+    {
+      "id": "ket-qua-vs-kha-nang",
+      "title": "Bổ ngữ kết quả vs Bổ ngữ khả năng",
+      "analogy": "Kết quả kể lại kết cục của một lần thử (lần này chưa hiểu); khả năng đánh giá năng lực/điều kiện (không hiểu nổi).",
+      "columns": ["Kết quả (没听懂)", "Khả năng (听不懂)"],
+      "rows": [
+        {
+          "aspect": "Hình thức phủ định",
+          "a": "没 / 没有 + V + bổ ngữ (没听懂)",
+          "b": "V + 不 + bổ ngữ (听不懂)"
+        },
+        {
+          "aspect": "Ý nghĩa chính",
+          "a": "Báo sự việc cụ thể đã không đạt kết quả",
+          "b": "Khẳng định không có khả năng/điều kiện đạt được"
+        },
+        {
+          "aspect": "Ngữ cảnh tiêu biểu",
+          "a": "刚才他说得太快，我没听懂。",
+          "b": "日语太难了，我听不懂。"
+        },
+        {
+          "aspect": "Hình thức câu hỏi",
+          "a": "听懂了吗？ / 听懂没听懂？",
+          "b": "听得懂吗？ / 听得懂听不懂？"
+        }
+      ]
+    },
+    {
+      "id": "le-vs-guo",
+      "title": "Động thái 了 (hoàn thành) vs 过 (trải nghiệm)",
+      "analogy": "了 là tờ giấy báo đã xuất phát; 过 là con dấu hộ chiếu chứng minh từng tới và đã về rồi.",
+      "columns": [
+        "了 (hoàn thành / đổi trạng thái)",
+        "过 (trải nghiệm đã qua)"
+      ],
+      "rows": [
+        {
+          "aspect": "Hàm ý hiện tại",
+          "a": "他去北京了 = đã đi (hiện chưa ở đây)",
+          "b": "他去过北京 = từng đi (nay đã quay về)"
+        },
+        {
+          "aspect": "Phủ định chuẩn",
+          "a": "没去北京 (bỏ 了)",
+          "b": "没去过北京 (giữ 过)"
+        },
+        {
+          "aspect": "Đi kèm số lần",
+          "a": "Thường chỉ sự kiện vừa hoàn thành",
+          "b": "Rất hay đi với 一次, 很多次"
+        },
+        {
+          "aspect": "Ghi chú thói quen",
+          "a": "Không dùng với 每天 (thói quen hằng ngày)",
+          "b": "Không dùng cho thói quen hiện vẫn diễn ra"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "Câu chữ 把 nào dưới đây ĐÚNG ngữ pháp và tự nhiên nhất?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "A. 我把那本书放在桌子上了。\nB. 我把那本书放。\nC. 我把没那本书放好。\nD. 我把看见他了。",
+      "options": [
+        "A. 我把那本书放在桌子上了。",
+        "B. 我把那本书放。",
+        "C. 我把没那本书放好。",
+        "D. 我把看见他了。"
+      ],
+      "correctIndices": [0],
+      "explanation": "A đủ cấu trúc: S (我) + 把 + O xác định (那本书) + V (放) + nơi chốn và 了 (在桌子上了). B thiếu thành phần bổ sung sau động từ; C đặt 没 sau 把 sai vị trí; D dùng động từ tri giác 看见 không thể tạo câu chữ 把.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "cau-chu-ba",
+      "level": "apply",
+      "hint": "Kiểm tra ba điều kiện: vị trí của 没, thành phần sau động từ và loại động từ.",
+      "analogy": "Câu chữ 把 giống như cầm một món đồ (那本书) rồi đặt nó vào vị trí mới (在桌子上了). Thiếu vị trí đích là câu chưa xong.",
+      "optionExplanations": {
+        "1": "Động từ 放 đứng trơ trọi, thiếu thành phần chỉ nơi chốn/kết quả như 在桌子上了.",
+        "2": "Phó từ phủ định 没 phải đứng TRƯỚC 把 (我没把那本书放好).",
+        "3": "看见 là động từ tri giác không tác động làm đổi trạng thái tân ngữ nên không dùng 把."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Đủ S + 把 + O xác định + V + 在桌子上了 -> ĐÚNG."
+        },
+        { "line": 2, "note": "Thiếu bổ ngữ/nơi chốn sau 放 -> SAI." },
+        { "line": 3, "note": "没 bị chen sau 把 -> SAI." },
+        { "line": 4, "note": "看见 không tạo tác động xử trí -> SAI." }
+      ]
+    },
+    {
+      "question": "Chọn TẤT CẢ các câu dùng chữ 把 BỊ SAI ngữ pháp.",
+      "questionType": "multi",
+      "mediaType": "code",
+      "mediaContent": "1. 他把作业没做完。\n2. 请把窗户关上。\n3. 我想把这件衣服洗干净。\n4. 我把杯子放。",
+      "options": [
+        "1. 他把作业没做完。",
+        "2. 请把窗户关上。",
+        "3. 我想把这件衣服洗干净。",
+        "4. 我把杯子放。"
+      ],
+      "correctIndices": [0, 3],
+      "explanation": "Câu 1 sai vì 没 phải đứng trước 把 (他没把作业做完). Câu 4 sai vì động từ 放 đứng trơ trọi, thiếu kết quả/nơi chốn (như 我把杯子放在桌子上). Câu 2 và 3 đều đúng chuẩn (năng nguyện 想 đặt trước 把).",
+      "points": 3,
+      "durationSeconds": 75,
+      "topic": "cau-chu-ba",
+      "level": "apply",
+      "hint": "Có đúng 2 câu sai: một câu sai chỗ đứng của 没, một câu bị cụt ở cuối.",
+      "analogy": "Phủ định và mong muốn là công tắc đặt trước cửa phòng 把; sau động từ luôn phải có dấu chấm kết thúc vị trí hoặc trạng thái.",
+      "optionExplanations": {
+        "1": "Câu này ĐÚNG: 关上 là bổ ngữ kết quả cho 关, tân ngữ 窗户 xác định.",
+        "2": "Câu này ĐÚNG: động từ năng nguyện 想 đặt trước 把 và 洗干净 có bổ ngữ kết quả 干净."
+      },
+      "trace": [
+        { "line": 1, "note": "SAI: 没 phải đứng trước 把 -> 他没把作业做完。" },
+        { "line": 2, "note": "ĐÚNG: có bổ ngữ kết quả 关上." },
+        { "line": 3, "note": "ĐÚNG: 想 đứng trước 把, có bổ ngữ 干净." },
+        { "line": 4, "note": "SAI: 放 đứng một mình, thiếu nơi chốn/kết quả." }
+      ]
+    },
+    {
+      "question": "Cách phủ định ĐÚNG cho câu “我把钥匙找到了。” là câu nào?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "Câu gốc: 我把钥匙找到了。\n(Tôi đã tìm thấy chìa khóa rồi.)",
+      "options": [
+        "我没把钥匙找到。",
+        "我把钥匙没找到。",
+        "我不把钥匙找到。",
+        "我把钥匙不找到。"
+      ],
+      "correctIndices": [0],
+      "explanation": "Phủ định một sự việc cụ thể trong quá khứ dùng 没/没有 (không dùng 不) và phải đặt TRƯỚC 把, đồng thời bỏ 了 cuối câu -> 我没把钥匙找到。",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "cau-chu-ba",
+      "level": "understand",
+      "hint": "Hai chốt cần kiểm tra: quá khứ dùng 不 hay 没, và từ phủ định đặt ở đâu?",
+      "analogy": "Nói chưa làm được việc gì trong câu 把 giống như bấm nút hủy ngay trước từ 把 chứ không phải sau khi đã cầm chìa khóa lên.",
+      "optionExplanations": {
+        "1": "Đặt 没 sau 把 là lỗi trật tự từ kinh điển của người học.",
+        "2": "不 dùng phủ định thói quen/ý muốn hiện tại, không phủ định kết quả quá khứ 找到.",
+        "3": "Vừa sai trợ từ (不 thay vì 没) vừa sai vị trí đứng sau 把."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Câu gốc báo việc tìm thấy chìa khóa đã hoàn tất (了)."
+        },
+        {
+          "line": 2,
+          "note": "Phủ định việc đã qua -> 没 + 把 + O + V + bổ ngữ (bỏ 了)."
+        }
+      ]
+    },
+    {
+      "question": "Câu nào dưới đây KHÔNG THỂ chuyển sang câu chữ 把?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "A. 我看见他了。\nB. 他喝完那杯牛奶了。\nC. 妹妹弄脏了新裙子。\nD. 妈妈关上了客厅的灯。",
+      "options": [
+        "A. 我看见他了。",
+        "B. 他喝完那杯牛奶了。",
+        "C. 妹妹弄脏了新裙子。",
+        "D. 妈妈关上了客厅的灯。"
+      ],
+      "correctIndices": [0],
+      "explanation": "看见 (nhìn thấy) là động từ tri giác, không gây thay đổi trạng thái hay vị trí của 他, nên không chuyển thành 我把他看见了 được. B/C/D đều là hành động xử trí tác động rõ rệt.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "cau-chu-ba",
+      "level": "understand",
+      "hint": "Động từ nào chỉ nhận thông tin bằng mắt chứ không hề làm đối tượng biến đổi?",
+      "analogy": "Bạn có thể uống cạn sữa, làm bẩn váy, tắt đèn — nhưng nhìn thấy ai đó không làm người ta đổi hình dạng hay chỗ đứng.",
+      "optionExplanations": {
+        "1": "Chuyển được: 他把那杯牛奶喝完了。",
+        "2": "Chuyển được: 妹妹把新裙子弄脏了。",
+        "3": "Chuyển được: 妈妈把客厅的灯关上了。"
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "看见 là tri giác, không xử trí -> KHÔNG dùng 把."
+        },
+        { "line": 2, "note": "喝完 làm sữa biến mất -> đổi sang 把 được." },
+        {
+          "line": 3,
+          "note": "弄脏 làm váy đổi trạng thái -> đổi sang 把 được."
+        },
+        {
+          "line": 4,
+          "note": "关上 làm đèn đổi trạng thái -> đổi sang 把 được."
+        }
+      ]
+    },
+    {
+      "question": "Chọn phần còn thiếu đúng ngữ pháp: “请把这些水果搬 ___ 。”",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "请把这些水果搬 [ ___ ] 。\n(Làm ơn khiêng số trái cây này vào trong bếp.)",
+      "options": ["进厨房去", "进去厨房", "去进厨房", "在厨房进"],
+      "correctIndices": [0],
+      "explanation": "Khi bổ ngữ xu hướng kép (进去) đi kèm tân ngữ CHỈ NƠI CHỐN (厨房), nơi chốn bắt buộc đặt ở giữa: 进 + 厨房 + 去 -> 搬进厨房去.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "cau-chu-ba",
+      "level": "apply",
+      "hint": "Tân ngữ chỉ địa điểm 厨房 đứng sau 进去 hay chui vào giữa 进 và 去?",
+      "analogy": "Hãy hình dung chữ 进 là cửa vào, 厨房 là căn phòng, 去 là hướng rời xa mình: bạn bước qua cửa (进) vào phòng (厨房) rồi đi tiếp (去).",
+      "optionExplanations": {
+        "1": "Sai vị trí: 厨房 là danh từ chỉ nơi chốn, không được đứng sau 进去.",
+        "2": "Ngược thứ tự bổ ngữ xu hướng (phải là 进...去, không có 去进).",
+        "3": "Sai cấu trúc: 在厨房 không đứng trước động từ xu hướng 进 kiểu này."
+      },
+      "trace": [
+        { "line": 1, "note": "请把这些水果搬 + 进 + 厨房(nơi chốn) + 去。" },
+        {
+          "line": 2,
+          "note": "Ý nghĩa hướng hành động đi xa người nói vào trong bếp."
+        }
+      ]
+    },
+    {
+      "question": "Câu bị động 被 nào diễn đạt ĐÚNG nhất câu “小狗吃光了桌上的蛋糕。”?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "Câu chủ động: 小狗吃光了桌上的蛋糕。\n(Con chó nhỏ ăn sạch bánh kem trên bàn rồi.)",
+      "options": [
+        "桌上的蛋糕被小狗吃光了。",
+        "小狗被桌上的蛋糕吃光了。",
+        "桌上的蛋糕把小狗吃光了。",
+        "桌上的蛋糕吃光被小狗了。"
+      ],
+      "correctIndices": [0],
+      "explanation": "Chuyển sang 被 phải đưa đối tượng chịu tác động (桌上的蛋糕) lên đầu, sau 被 là tác nhân (小狗), cuối cùng là động từ + kết quả (吃光了).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "cau-bi-dong-bei",
+      "level": "apply",
+      "hint": "Xác định ai là nạn nhân (cái bánh) và ai là thủ phạm (con chó).",
+      "analogy": "Câu 被 luôn mở đầu bằng nạn nhân rồi mới chỉ tay về thủ phạm đứng ngay sau chữ 被.",
+      "optionExplanations": {
+        "1": "Đảo ngược vai: nghĩa thành con chó bị cái bánh ăn sạch!",
+        "2": "Dùng sai 把 thành chủ động: cái bánh ăn sạch con chó!",
+        "3": "Đặt sai vị trí 被 sau động từ 吃光."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Tác nhân: 小狗 | Hành động: 吃光了 | Đối tượng: 桌上的蛋糕。"
+        },
+        {
+          "line": 2,
+          "note": "Bị động: đối tượng(桌上的蛋糕) + 被 + tác nhân(小狗) + 吃光了。"
+        }
+      ]
+    },
+    {
+      "question": "Chọn TẤT CẢ các câu dùng cấu trúc bị động 被 BỊ SAI.",
+      "questionType": "multi",
+      "mediaType": "code",
+      "mediaContent": "1. 我的雨伞被昨天弄丢了。\n2. 那本小说已经被借走了。\n3. 他被老师批评没。\n4. 他的电脑被弟弟修好了。",
+      "options": [
+        "1. 我的雨伞被昨天弄丢了。",
+        "2. 那本小说已经被借走了。",
+        "3. 他被老师批评没。",
+        "4. 他的电脑被弟弟修好了。"
+      ],
+      "correctIndices": [0, 2],
+      "explanation": "Câu 1 sai vì 昨天 là từ chỉ thời gian, không phải tác nhân gây ra hành động (phải viết: 昨天我的雨伞被弄丢了). Câu 3 sai vì 没 phủ định phải đặt trước 被 (他没被老师批评). Câu 2 và 4 hoàn toàn đúng.",
+      "points": 3,
+      "durationSeconds": 75,
+      "topic": "cau-bi-dong-bei",
+      "level": "apply",
+      "hint": "Tìm câu đặt từ chỉ thời gian làm tác nhân và câu đặt 没 ở cuối.",
+      "analogy": "Ngày hôm qua không có tay để làm mất cái ô của bạn; cũng không ai đặt chữ chưa ở cuối câu bị động.",
+      "optionExplanations": {
+        "1": "ĐÚNG: 被 có thể lược bỏ tác nhân và 已经 đứng chuẩn trước 被.",
+        "3": "ĐÚNG: 弟弟 là tác nhân cụ thể, 修好了 là động từ kèm bổ ngữ kết quả."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "SAI: 昨天 là trạng từ thời gian, phải đứng trước 被 hoặc đầu câu."
+        },
+        {
+          "line": 2,
+          "note": "ĐÚNG: lược tác nhân sau 被 hợp lệ, 已经 trước 被."
+        },
+        { "line": 3, "note": "SAI: 没 phải đứng trước 被 -> 他没被老师批评。" },
+        { "line": 4, "note": "ĐÚNG: đủ cấu trúc bị động chuẩn." }
+      ]
+    },
+    {
+      "question": "Khi KHÔNG muốn nêu rõ tác nhân gây hành động, chữ bị động nào dùng ĐÚNG trong câu “杯子 ___ 打碎了。”?",
+      "questionType": "single",
+      "options": [
+        "Chỉ có thể dùng 被 (杯子被打碎了。)",
+        "Chỉ có thể dùng 叫 (杯子叫打碎了。)",
+        "Chỉ có thể dùng 让 (杯子让打碎了。)",
+        "Cả 被, 叫, 让 đều lược bỏ tác nhân giống hệt nhau"
+      ],
+      "correctIndices": [0],
+      "explanation": "Trong ngữ pháp tiếng Trung phổ thông chuẩn, 被 cho phép lược bỏ tác nhân đứng ngay sau nó (杯子被打碎了). Ngược lại, 叫 và 让 bắt buộc phải có danh từ chỉ tác nhân theo sau (ví dụ: 杯子叫弟弟打碎了).",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "cau-bi-dong-bei",
+      "level": "understand",
+      "hint": "Thử đặt câu không có ai sau chữ 叫 hoặc 让 xem nghe có cụt không?",
+      "analogy": "被 có thể đi làm một mình; còn 叫 và 让 luôn phải dắt tay người gây ra sự việc đi cùng.",
+      "optionExplanations": {
+        "1": "叫 trong câu bị động bắt buộc có tác nhân phía sau, không nói 叫打碎了.",
+        "2": "让 trong câu bị động bắt buộc có tác nhân phía sau, không nói 让打碎了.",
+        "3": "Sai: chỉ 被 bỏ được tác nhân; 叫/让 không được bỏ."
+      }
+    },
+    {
+      "question": "Sắp xếp cụm từ đúng vị trí: “那辆自行车 [ ___ ] 找到了。”",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "Các mảnh: 已经 / 被 / 警察\nCâu khung: 那辆自行车 [ ___ ] 找到了。",
+      "options": ["已经被警察", "被警察已经", "被已经警察", "已经警察被"],
+      "correctIndices": [0],
+      "explanation": "Phó từ chỉ thời gian/trạng thái (已经) bắt buộc đặt TRƯỚC 被, còn tác nhân (警察) đặt NGAY SAU 被 -> 那辆自行车已经被警察找到了。",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "cau-bi-dong-bei",
+      "level": "apply",
+      "hint": "Nhớ quy tắc bất di bất dịch: mọi phó từ đều xếp hàng trước chữ 被.",
+      "analogy": "Chữ 被 và tác nhân (被警察) là một cặp dính chặt; các phó từ như 已经 đứng phía trước cả cụm đó.",
+      "optionExplanations": {
+        "1": "已经 không được nhảy ra sau cụm 被警察.",
+        "2": "Không được chen 已经 vào giữa 被 và tác nhân 警察.",
+        "3": "Đảo sai trật tự: tác nhân phải đứng sau 被."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Cụm cố định: 已经 (trạng thái) + 被 + 警察 (tác nhân)."
+        },
+        { "line": 2, "note": "Ghép câu: 那辆自行车已经被警察找到了。" }
+      ]
+    },
+    {
+      "question": "So sánh “猫把我的手抓伤了。” và “我的手被猫抓伤了。”, nhận định nào CHÍNH XÁC nhất?",
+      "questionType": "single",
+      "options": [
+        "Cùng một sự việc: câu 把 đặt trọng tâm vào việc con mèo xử trí thế nào, câu 被 nhấn mạnh tay tôi chịu tác động ra sao",
+        "Câu 把 chỉ dùng cho việc tốt, câu 被 chỉ dùng cho việc xấu",
+        "Câu 被 không cần bổ ngữ kết quả 伤, còn câu 把 bắt buộc phải có",
+        "Hai câu khác hẳn về người thực hiện hành động cào"
+      ],
+      "correctIndices": [0],
+      "explanation": "Cả hai đều diễn tả cùng một sự việc (con mèo làm xước tay tôi), nhưng khác nhau ở góc nhìn và trọng tâm thông tin đầu câu: 把 xoay quanh tác nhân (猫), 被 xoay quanh đối tượng chịu trận (我的手).",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "cau-bi-dong-bei",
+      "level": "understand",
+      "hint": "Chú ý chủ ngữ đầu câu thay đổi nhưng chủ thể thực sự gây ra vết xước vẫn giống nhau.",
+      "analogy": "Cùng một bức ảnh chụp lại pha phạm lỗi, nhưng một bài báo viết tên cầu thủ phạm lỗi trước, bài kia viết tên người bị đau trước.",
+      "optionExplanations": {
+        "1": "Sai: câu 把 dùng được cả cho sự việc tốt lẫn xấu (把作业做完 / 把杯子打碎).",
+        "2": "Sai: câu bị động 被 cũng thường bắt buộc có thành phần bổ sung (như 伤了).",
+        "3": "Sai: trong cả hai câu, 猫 đều là chủ thể thực hiện hành động 抓伤."
+      }
+    },
+    {
+      "question": "Điền lần lượt (1), (2), (3) bằng bộ ba 的 / 地 / 得 cho đúng câu sau.",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "年轻 (1) 老师耐心 (2) 解释，\n学生们听 (3) 很明白。",
+      "options": [
+        "(1) 的 — (2) 地 — (3) 得",
+        "(1) 地 — (2) 的 — (3) 得",
+        "(1) 的 — (2) 得 — (3) 地",
+        "(1) 得 — (2) 地 — (3) 的"
+      ],
+      "correctIndices": [0],
+      "explanation": "(1) 的 nối định ngữ 年轻 với danh từ 老师. (2) 地 nối trạng ngữ 耐心 với động từ 解释. (3) 得 đứng sau động từ 听 dẫn ra bổ ngữ mức độ 很明白.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "tro-tu-de-de-di",
+      "level": "apply",
+      "hint": "Nhìn từ đứng ngay sau từng vị trí: 老师 (danh từ), 解释 (động từ), 很明白 (bổ ngữ).",
+      "analogy": "Danh từ đi với 的, động từ đón 地 trước mặt và dắt 得 theo sau.",
+      "optionExplanations": {
+        "1": "Đảo ngược 的 và 地: 老师 là danh từ nên không dùng 地.",
+        "2": "Trước động từ 解释 phải là 地, còn sau 听 phải là 得.",
+        "3": "年轻得老师 và 听的很明白 đều sai chức năng trợ từ."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "(1) trước danh từ 老师 -> 的; (2) trước động từ 解释 -> 地."
+        },
+        { "line": 2, "note": "(3) sau động từ 听, trước bổ ngữ 很明白 -> 得." }
+      ]
+    },
+    {
+      "question": "Chọn TẤT CẢ các câu dùng SAI bộ ba 的 / 地 / 得.",
+      "questionType": "multi",
+      "mediaType": "code",
+      "mediaContent": "1. 她唱歌唱得非常好听。\n2. 他高兴的跳了起来。\n3. 这是一本非常有意思的书。\n4. 弟弟跑的比哥哥快。",
+      "options": [
+        "1. 她唱歌唱得非常好听。",
+        "2. 他高兴的跳了起来。",
+        "3. 这是一本非常有意思的书。",
+        "4. 弟弟跑的比哥哥快。"
+      ],
+      "correctIndices": [1, 3],
+      "explanation": "Câu 2 sai: 高兴 đứng trước động từ 跳 phải dùng 地 (高兴地跳了起来). Câu 4 sai: đứng sau động từ 跑 dẫn bổ ngữ mức độ/so sánh 比哥哥快 phải dùng 得 (跑得比哥哥快). Câu 1 và 3 đúng chuẩn.",
+      "points": 3,
+      "durationSeconds": 75,
+      "topic": "tro-tu-de-de-di",
+      "level": "apply",
+      "hint": "Hai câu lạm dụng chữ 的 thay cho vị trí của 地 và 得.",
+      "analogy": "Người Trung Quốc viết nhanh hay nhầm 的, nhưng bài thi HSK tách rất rõ ba nhãn: 的 danh từ, 地 hành động, 得 kết quả.",
+      "optionExplanations": {
+        "0": "ĐÚNG: lặp động từ 唱歌 rồi dùng 得 dẫn bổ ngữ 非常好听.",
+        "2": "ĐÚNG: 有意思 là định ngữ đứng trước danh từ 书 nên dùng 的."
+      },
+      "trace": [
+        { "line": 1, "note": "ĐÚNG: V+O+V+得+bổ ngữ." },
+        {
+          "line": 2,
+          "note": "SAI: trước động từ 跳 phải là 地, không phải 的."
+        },
+        { "line": 3, "note": "ĐÚNG: định ngữ trước danh từ 书 dùng 的." },
+        { "line": 4, "note": "SAI: sau động từ 跑 trước bổ ngữ phải là 得." }
+      ]
+    },
+    {
+      "question": "Câu nào diễn đạt ĐÚNG ngữ pháp ý “Cậu ấy viết chữ Hán rất đẹp”?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "Các thành phần: 他 / 写 / 汉字 / 得 / 很漂亮\nMẫu chuẩn: V + O + V + 得 + bổ ngữ (hoặc O + V + 得 + bổ ngữ)",
+      "options": [
+        "他写汉字写得很漂亮。",
+        "他写汉字得很漂亮。",
+        "他写得汉字很漂亮。",
+        "他写汉字地很漂亮。"
+      ],
+      "correctIndices": [0],
+      "explanation": "Khi động từ 写 có tân ngữ 汉字 đi kèm bổ ngữ mức độ 得, bắt buộc lặp lại động từ (写汉字写得很漂亮) hoặc đảo tân ngữ lên đầu (汉字写得很漂亮).",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "tro-tu-de-de-di",
+      "level": "apply",
+      "hint": "Chữ 得 luôn đòi bám sát ngay sau ĐỘNG từ, không chịu đứng sau tân ngữ danh từ.",
+      "analogy": "Hãy tưởng tượng 得 phải nắm trực tiếp tay động từ 写; nếu danh từ 汉字 chen vào giữa, phải gọi thêm một anh 写 thứ hai đứng ra nắm tay 得.",
+      "optionExplanations": {
+        "1": "Sai: 得 bị chặn bởi danh từ 汉字, không bám trực tiếp sau động từ 写.",
+        "2": "Sai: 汉字 không phải bổ ngữ mức độ của động từ 写.",
+        "3": "Sai: 地 không dùng để dẫn bổ ngữ 很漂亮 sau danh từ."
+      },
+      "trace": [
+        { "line": 1, "note": "V (写) + O (汉字) + lặp V (写) + 得 + 很漂亮." },
+        { "line": 2, "note": "Cách rút gọn khác cũng đúng: 他汉字写得很漂亮。" }
+      ]
+    },
+    {
+      "question": "Muốn phủ định câu bổ ngữ mức độ “他跑得很快。” (Anh ấy chạy rất nhanh), phải viết câu nào?",
+      "questionType": "single",
+      "options": [
+        "他跑得不快。",
+        "他不跑得快。",
+        "他没跑得快。",
+        "他跑不很快。"
+      ],
+      "correctIndices": [0],
+      "explanation": "Phủ định bổ ngữ mức độ luôn đặt 不 bên trong phần bổ ngữ (ngay sau 得): 他跑得不快 (Anh ấy chạy không nhanh).",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "tro-tu-de-de-di",
+      "level": "understand",
+      "hint": "Mục tiêu phủ định là mức độ NHANH, không phải hành động CHẠY.",
+      "analogy": "Không phải anh ấy không chịu chạy, mà là điểm số tốc độ của anh ấy không cao -> phủ định chữ 快.",
+      "optionExplanations": {
+        "1": "Sai: không đặt 不 trước động từ khi có bổ ngữ mức độ 得.",
+        "2": "Sai: 没 không dùng để phủ định câu đánh giá mức độ chung như vậy.",
+        "3": "Sai: thiếu 得 và dùng sai 不很快."
+      }
+    },
+    {
+      "question": "Hai chữ 得 trong câu sau có cách đọc và chức năng lần lượt là gì?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "这件事你做 (1) 得 对，\n但还 (2) 得 再检查一遍。",
+      "options": [
+        "(1) de (trợ từ bổ ngữ) — (2) děi (động từ năng nguyện: phải)",
+        "(1) dé (đạt được) — (2) de (trợ từ bổ ngữ)",
+        "(1) děi (phải) — (2) dé (đạt được)",
+        "Cả (1) và (2) đều đọc là de"
+      ],
+      "correctIndices": [0],
+      "explanation": "(1) 做得对 có 得 (de, thanh nhẹ) nối động từ 做 với bổ ngữ 对. (2) 还得再检查一遍 có 得 (děi, thanh 3) mang nghĩa phải, cần phải làm gì.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "tro-tu-de-de-di",
+      "level": "apply",
+      "hint": "Chỗ nào nói về mức độ/kết quả việc làm, chỗ nào diễn tả nghĩa bắt buộc?",
+      "analogy": "Cùng một mặt chữ 得 nhưng lúc làm cầu nối nhẹ nhàng (de), lúc làm sếp nhắc việc bắt buộc phải kiểm tra lại (děi).",
+      "optionExplanations": {
+        "1": "Ngược chức năng và sai nghĩa: 做得对 không mang nghĩa đạt được (dé).",
+        "2": "Sai hoàn toàn vai trò hai vị trí.",
+        "3": "Không đọc giống nhau: trước 再检查一遍 bắt buộc đọc là děi."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "做 + 得(de) + 对 -> làm đúng (bổ ngữ kết quả/đánh giá)."
+        },
+        {
+          "line": 2,
+          "note": "还 + 得(děi) + 再检查一遍 -> còn phải kiểm tra lại lần nữa."
+        }
+      ]
+    },
+    {
+      "question": "Chọn bổ ngữ kết quả ĐÚNG cho câu: “我找了半天，终于找 ___ 了我的学生证。”",
+      "questionType": "single",
+      "options": ["到", "懂", "完", "错"],
+      "correctIndices": [0],
+      "explanation": "找到 diễn tả hành động tìm kiếm (找) đã đạt được mục đích là thấy được vật cần tìm. 懂 đi với 听/看, 完 chỉ xong về số lượng, 错 chỉ nhầm lẫn — đều không hợp với ngữ cảnh tìm thấy thẻ.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "bo-ngu-ket-qua-xu-huong",
+      "level": "apply",
+      "hint": "Chữ nào báo hiệu hành động tìm đã thành công, tóm được đồ vật?",
+      "analogy": "找 là quá trình lục lọi; 到 là tiếng 'ting!' khi tay bạn chạm trúng món đồ thất lạc.",
+      "optionExplanations": {
+        "1": "懂 nghĩa là hiểu (听懂, 看懂), không kết hợp với 找.",
+        "2": "完 nghĩa là xong/hết (吃完, 做完), không mang nghĩa tìm thấy.",
+        "3": "错 nghĩa là sai/nhầm, trái ngược với ngữ cảnh vui mừng 终于 (cuối cùng cũng...)."
+      }
+    },
+    {
+      "question": "Chọn bổ ngữ xu hướng mang nghĩa mở rộng ĐÚNG: “这个故事很有意思，请你继续讲 ___ 。”",
+      "questionType": "single",
+      "options": ["下去", "起来", "出来", "上去"],
+      "correctIndices": [0],
+      "explanation": "Động từ + 下去 mang nghĩa mở rộng là TIẾP TỤC thực hiện hành động đang diễn ra (讲下去 = kể tiếp đi).",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "bo-ngu-ket-qua-xu-huong",
+      "level": "apply",
+      "hint": "Từ nào nhấn mạnh việc đang làm và được đề nghị 继续 (tiếp tục)?",
+      "analogy": "下去 giống nút phát tiếp video đang tạm dừng; 起来 giống nút bắt đầu bật video lên.",
+      "optionExplanations": {
+        "1": "起来 thường báo bắt đầu một hành động mới (笑起来) hoặc nhớ ra (想起来), không hợp với 继续.",
+        "2": "出来 mang nghĩa hiện ra/nhận ra (听出来, 看出来), không mang nghĩa tiếp diễn.",
+        "3": "上去 chỉ hướng đi lên vật lý, không mang nghĩa tiếp tục."
+      }
+    },
+    {
+      "question": "Điền bổ ngữ khả năng ĐÚNG theo ngữ cảnh giá cả: “那套房子要一千万，我们根本买 ___ 。”",
+      "questionType": "single",
+      "options": ["不起", "不下", "不到", "不完"],
+      "correctIndices": [0],
+      "explanation": "V + 不起 biểu thị không đủ năng lực tài chính, sức lực hay điều kiện chịu đựng (买不起 = đắt quá mua không nổi). Câu đã nêu rõ mức giá 一千万 nên 买不起 là lựa chọn chuẩn xác nhất.",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "bo-ngu-ket-qua-xu-huong",
+      "level": "apply",
+      "hint": "Ngữ cảnh nhấn mạnh số tiền quá lớn (一千万), không phải hết hàng hay thiếu chỗ.",
+      "analogy": "Nhớ nhanh ba anh em bổ ngữ khả năng: đắt quá dùng 不起, chật quá dùng 不下, hết hàng không mua được dùng 不到.",
+      "optionExplanations": {
+        "1": "不下 nói về không gian/dung tích không chứa nổi (装不下, 坐不下).",
+        "2": "不到 nói về không tìm/mua được do khan hiếm hoặc hết hàng, không nhấn mạnh đắt.",
+        "3": "不完 nói về số lượng nhiều quá không làm hết nổi."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các câu đặt tân ngữ chỉ NƠI CHỐN ĐÚNG với bổ ngữ xu hướng kép.",
+      "questionType": "multi",
+      "mediaType": "code",
+      "mediaContent": "1. 老师走进教室来了。\n2. 老师走进来教室了。\n3. 妈妈跑上楼去了。\n4. 妈妈跑上去楼了。",
+      "options": [
+        "1. 老师走进教室来了。",
+        "2. 老师走进来教室了。",
+        "3. 妈妈跑上楼去了。",
+        "4. 妈妈跑上去楼了。"
+      ],
+      "correctIndices": [0, 2],
+      "explanation": "Tân ngữ chỉ nơi chốn (教室, 楼) bắt buộc phải đặt giữa hai yếu tố của bổ ngữ xu hướng kép: V + 进/上 + Nơi chốn + 来/去. Do đó câu 1 và 3 đúng; câu 2 và 4 sai.",
+      "points": 3,
+      "durationSeconds": 60,
+      "topic": "bo-ngu-ket-qua-xu-huong",
+      "level": "apply",
+      "hint": "Mỗi cặp câu có 1 câu kẹp địa điểm ở giữa và 1 câu đẩy địa điểm ra cuối.",
+      "analogy": "Địa điểm giống khung cửa ở giữa đường: phải chui vào giữa 进 và 来 hoặc 上 và 去 mới hợp lệ.",
+      "optionExplanations": {
+        "1": "SAI: 教室 là danh từ nơi chốn, không được đứng sau 进来.",
+        "3": "SAI: 楼 là danh từ nơi chốn, không được đứng sau 上去."
+      },
+      "trace": [
+        { "line": 1, "note": "ĐÚNG: 走 + 进 + 教室 + 来." },
+        { "line": 2, "note": "SAI: 教室 đặt sai sau 进来." },
+        { "line": 3, "note": "ĐÚNG: 跑 + 上 + 楼 + 去." },
+        { "line": 4, "note": "SAI: 楼 đặt sai sau 上去." }
+      ]
+    },
+    {
+      "question": "Sự khác nhau cốt lõi giữa “我没听懂。” và “我听不懂。” là gì?",
+      "questionType": "single",
+      "options": [
+        "没听懂 nói một lần cụ thể đã không nghe hiểu (kết quả); 听不懂 nói không có khả năng nghe hiểu (khả năng)",
+        "没听懂 mang nghĩa không nghe hiểu nổi dù cố gắng; 听不懂 nói về quá khứ đã qua",
+        "Hai câu đồng nghĩa hoàn toàn, chỉ khác vùng miền",
+        "听不懂 chỉ dùng khi giao tiếp với người lớn tuổi"
+      ],
+      "correctIndices": [0],
+      "explanation": "没听懂 là phủ định bổ ngữ kết quả (tình huống vừa xảy ra: lúc nãy cậu nói nhanh nên tôi chưa nghe hiểu). 听不懂 là phủ định bổ ngữ khả năng (bản thân không hiểu nổi, ví dụ tiếng Nhật khó quá).",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "bo-ngu-ket-qua-xu-huong",
+      "level": "understand",
+      "hint": "Gắn hai câu vào hai ngữ cảnh: lúc nãy nói quá nhanh vs ngoại ngữ hoàn toàn chưa học.",
+      "analogy": "没听懂 là lỡ hụt một đường bóng; 听不懂 là không biết luật chơi bóng đó luôn.",
+      "optionExplanations": {
+        "1": "Bị đảo ngược hoàn toàn giữa bổ ngữ kết quả và bổ ngữ khả năng.",
+        "2": "Không phải phương ngữ; đây là hai cấu trúc ngữ pháp khác nghĩa trong tiếng phổ thông.",
+        "3": "Không liên quan tới tuổi tác hay cấp bậc người nghe."
+      }
+    },
+    {
+      "question": "Hoàn thành đoạn hội thoại sau sao cho hợp lý nhất.",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "A: 小王在家吗？(Tiểu Vương có nhà không?)\nB: 不在，他 ___ 北京了。",
+      "options": ["去", "去过", "去着", "去了过"],
+      "correctIndices": [0],
+      "explanation": "B trả lời 不在 (không có ở nhà) nên hành động đi Bắc Kinh khiến Tiểu Vương hiện đang không có mặt tại nhà -> dùng 他去北京了. Nếu dùng 他去过北京 thì hàm ý từng đi và nay đã quay về.",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "le-guo-zhe",
+      "level": "apply",
+      "hint": "Đi rồi chưa về dùng trợ từ nào, từng đi và đã về dùng trợ từ nào?",
+      "analogy": "Chữ 了 trong 他去北京了 nghĩa là người vẫn ở đầu bên kia; chữ 过 là đã về lại điểm xuất phát.",
+      "optionExplanations": {
+        "1": "去过 nhấn mạnh trải nghiệm đã khép lại (thường đã về rồi), mâu thuẫn với 不在.",
+        "2": "着 không đi với động từ dời vị trí 去 để giải thích việc vắng nhà.",
+        "3": "Không tồn tại kiểu ghép 去了过 cạnh nhau như vậy."
+      },
+      "trace": [
+        { "line": 1, "note": "A hỏi hiện Tiểu Vương có ở nhà không." },
+        { "line": 2, "note": "B báo 不在 -> cần 去...了 (đã đi và chưa về)." }
+      ]
+    },
+    {
+      "question": "Điền đúng cặp trợ từ mô tả trạng thái tĩnh trong câu tồn hiện: “门口 ___ 两个人，墙上 ___ 一幅画。”",
+      "questionType": "single",
+      "options": ["站着 / 挂着", "在站 / 在挂", "站过 / 挂过", "站了 / 挂了"],
+      "correctIndices": [0],
+      "explanation": "Câu tồn hiện (Địa điểm + V + 着 + Số lượng + Danh từ) miêu tả trạng thái tồn tại đang duy trì tại một vị trí: ngoài cửa có hai người đang đứng (站着), trên tường có treo một bức tranh (挂着).",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "le-guo-zhe",
+      "level": "apply",
+      "hint": "Cấu trúc Địa điểm + Động từ + ? + Số lượng người/vật đang hiện diện.",
+      "analogy": "Động từ + 着 giống như chụp bức ảnh không gian phòng: ai đang đứng, bức tranh nào đang treo.",
+      "optionExplanations": {
+        "1": "在/正在 không dùng sau địa điểm kiểu câu tồn hiện với vị trí đứng/treo tĩnh như thế này.",
+        "2": "过 chỉ trải nghiệm quá khứ đã chấm dứt, không mô tả cảnh trước mắt.",
+        "3": "了 nhấn mạnh sự hoàn tất/biến đổi, không dùng mô tả tư thế đang duy trì của bức tranh trên tường."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các câu dùng SAI động thái trợ từ 了 / 过 / 着.",
+      "questionType": "multi",
+      "mediaType": "code",
+      "mediaContent": "1. 我昨天没去了医院。\n2. 他每天都去了公司。\n3. 我去年去过一次成都。\n4. 墙上贴着一张新海报。",
+      "options": [
+        "1. 我昨天没去了医院。",
+        "2. 他每天都去了公司。",
+        "3. 我去年去过一次成都。",
+        "4. 墙上贴着一张新海报。"
+      ],
+      "correctIndices": [0, 1],
+      "explanation": "Câu 1 sai: phủ định 没 không đi kèm động thái 了 (phải viết: 我昨天没去医院). Câu 2 sai: thói quen lặp hằng ngày (每天) không dùng 了 hoàn thành (phải viết: 他每天都去公司). Câu 3 và 4 đúng chuẩn.",
+      "points": 3,
+      "durationSeconds": 75,
+      "topic": "le-guo-zhe",
+      "level": "apply",
+      "hint": "Có 2 câu dùng thừa chữ 了: một câu có 没, một câu có 每天.",
+      "analogy": "没 là cái phanh bác bỏ hành động, còn 每天 là thói quen quay vòng mỗi ngày — cả hai đều không chơi cùng chữ 了 hoàn thành.",
+      "optionExplanations": {
+        "2": "ĐÚNG: 去年 + 过 + 一次 đúng cấu trúc kể trải nghiệm đã qua.",
+        "3": "ĐÚNG: câu tồn hiện miêu tả tờ áp phích đang dán trên tường."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "SAI: 没 và 了 hoàn thành loại trừ nhau -> bỏ 了."
+        },
+        {
+          "line": 2,
+          "note": "SAI: 每天 (thói quen) không dùng 了 -> 他每天都去公司。"
+        },
+        { "line": 3, "note": "ĐÚNG: trải nghiệm quá khứ có 过 + số lần." },
+        { "line": 4, "note": "ĐÚNG: trạng thái tĩnh trên tường dùng 着." }
+      ]
+    },
+    {
+      "question": "So sánh hai câu dưới đây, câu có HAI chữ 了 nhấn mạnh điều gì?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "Câu 1: 我学了两年汉语。\nCâu 2: 我学了两年汉语了。",
+      "options": [
+        "Câu 2 nhấn mạnh hành động học bắt đầu từ 2 năm trước VÀ hiện tại vẫn đang tiếp tục học",
+        "Câu 2 nói tôi đã học 2 năm rồi nhưng giờ đã nghỉ hẳn",
+        "Câu 2 sai ngữ pháp vì một câu không được chứa hai chữ 了",
+        "Câu 1 và câu 2 mang ý nghĩa hoàn toàn giống nhau"
+      ],
+      "correctIndices": [0],
+      "explanation": "Mẫu S + V + 了 + thời lượng + O + 了 (hai chữ 了) nhấn mạnh thời lượng tích lũy tới hiện tại và hành động còn kéo dài. Câu 1 (một chữ 了) chỉ thuật lại một giai đoạn 2 năm đã khép lại.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "le-guo-zhe",
+      "level": "understand",
+      "hint": "Chữ 了 thứ hai ở cuối câu luôn báo hiệu trạng thái tính đến ngay lúc nói.",
+      "analogy": "Một chữ 了 giống cuốn sổ đã đóng trang; chữ 了 cuối câu như dòng cập nhật 'và vẫn chưa dừng lại'.",
+      "optionExplanations": {
+        "1": "Ngược lại: đó là nghĩa của Câu 1 (một chữ 了).",
+        "2": "Sai: hai chữ 了 là mẫu ngữ pháp rất phổ biến và chuẩn mực ở HSK 3.",
+        "3": "Sai: ý tiếp diễn tới hiện tại chỉ xuất hiện rõ khi có chữ 了 cuối câu."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "1 chữ 了: đã học 2 năm (thường hiểu là đã kết thúc)."
+        },
+        {
+          "line": 2,
+          "note": "2 chữ 了: đã học được 2 năm rồi (vẫn đang tiếp tục)."
+        }
+      ]
+    },
+    {
+      "question": "Để diễn đạt “Anh ấy thích vừa nghe nhạc vừa làm bài tập”, điền từ nào vào chỗ trống “他喜欢 ___ 音乐做作业。”?",
+      "questionType": "single",
+      "options": ["听着", "听了", "听过", "听着了"],
+      "correctIndices": [0],
+      "explanation": "Mẫu câu nối tiếp hành động V1 + 着 (+ O1) + V2 (+ O2) dùng V1 làm trạng thái nền đi kèm trong khi thực hiện V2 (听着音乐做作业 = nghe nhạc kèm làm bài).",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "le-guo-zhe",
+      "level": "apply",
+      "hint": "Cần chữ biến hành động nghe nhạc thành phông nền duy trì suốt lúc làm bài.",
+      "analogy": "V1着 giống tiếng nhạc bật nền liên tục trong lúc V2 chạy việc chính phía trước.",
+      "optionExplanations": {
+        "1": "听了 mang nghĩa nghe xong nhạc rồi mới làm bài tập.",
+        "2": "听过 là trải nghiệm từng nghe bài nhạc đó rồi, không diễn tả song song.",
+        "3": "听着了 có nghĩa đã nghe trúng/nghe thấy (thường đọc zháo), không dùng cho cấu trúc đồng thời."
+      }
+    }
+  ]
+}

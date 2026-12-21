@@ -1,6 +1,16 @@
-// Unicode ranges for Vietnamese diacritics and D-stroke (avoids literal non-ASCII text in source).
+// Unicode ranges for Vietnamese diacritics and CJK Unified Ideographs (avoids literal non-ASCII text in source).
 const VIETNAMESE_DIACRITIC_RE =
   /[\u00C0-\u00C3\u00C8-\u00CA\u00CC\u00CD\u00D2-\u00D5\u00D9\u00DA\u00DD\u00E0-\u00E3\u00E8-\u00EA\u00EC\u00ED\u00F2-\u00F5\u00F9\u00FA\u00FD\u0102\u0103\u0110\u0111\u0128\u0129\u0168\u0169\u01A0\u01A1\u01AF\u01B0\u1EA0-\u1EF9]/;
+const HANZI_RE = /[\u3400-\u4DBF\u4E00-\u9FFF]/;
+const HANZI_RUN_RE =
+  /([\u3400-\u4DBF\u4E00-\u9FFF]+(?:\s+[\u3400-\u4DBF\u4E00-\u9FFF]+)*)/g;
+const PURE_PUNCT_RE =
+  /^[\s.,;:!?()[\]{}"'\u201C\u201D\u2018\u2019\u2014\u2013\-\u00B7/]+$/;
+
+export interface SpeechSegment {
+  lang: string;
+  text: string;
+}
 
 const CANCEL_SETTLE_MS = 100;
 const RETRY_DELAY_MS = 160;
@@ -25,6 +35,7 @@ export interface SpeechDiagnosticEntry {
 export interface SpeechDiagnosticsSnapshot {
   logs: readonly SpeechDiagnosticEntry[];
   matchedViVoice: null | string;
+  matchedZhVoice: null | string;
   supported: boolean;
   synthState: null | {
     paused: boolean;
@@ -33,6 +44,7 @@ export interface SpeechDiagnosticsSnapshot {
   };
   viVoiceCount: number;
   voicesCount: number;
+  zhVoiceCount: number;
 }
 
 const speechLogs: SpeechDiagnosticEntry[] = [];
@@ -43,6 +55,7 @@ let activeEndHandler: (() => void) | null = null;
 let activeErrorHandler: ((event: SpeechSynthesisErrorEvent) => void) | null =
   null;
 let lastCancelledAt = 0;
+let activeSequenceId = 0;
 
 function recordSpeechLog(
   level: SpeechDiagnosticEntry['level'],
@@ -79,10 +92,12 @@ export function getSpeechDiagnostics(): SpeechDiagnosticsSnapshot {
     return {
       logs: [...speechLogs],
       matchedViVoice: null,
+      matchedZhVoice: null,
       supported: false,
       synthState: null,
       viVoiceCount: 0,
       voicesCount: 0,
+      zhVoiceCount: 0,
     };
   }
   try {
@@ -92,11 +107,18 @@ export function getSpeechDiagnostics(): SpeechDiagnosticsSnapshot {
     const viVoices = voices.filter((v) =>
       v.lang.toLowerCase().startsWith('vi'),
     );
+    const zhVoices = voices.filter((v) =>
+      v.lang.toLowerCase().startsWith('zh'),
+    );
     const matchedVi = pickSpeechVoice(voices, 'vi-VN');
+    const matchedZh = pickSpeechVoice(voices, 'zh-CN');
     return {
       logs: [...speechLogs],
       matchedViVoice: matchedVi
         ? `${matchedVi.name} (${matchedVi.lang}, local=${String(matchedVi.localService)})`
+        : null,
+      matchedZhVoice: matchedZh
+        ? `${matchedZh.name} (${matchedZh.lang}, local=${String(matchedZh.localService)})`
         : null,
       supported: true,
       synthState: {
@@ -106,15 +128,18 @@ export function getSpeechDiagnostics(): SpeechDiagnosticsSnapshot {
       },
       viVoiceCount: viVoices.length,
       voicesCount: voices.length,
+      zhVoiceCount: zhVoices.length,
     };
   } catch {
     return {
       logs: [...speechLogs],
       matchedViVoice: null,
+      matchedZhVoice: null,
       supported: true,
       synthState: null,
       viVoiceCount: 0,
       voicesCount: 0,
+      zhVoiceCount: 0,
     };
   }
 }
@@ -163,9 +188,45 @@ export function needsUserGestureForSpeech(): boolean {
   return Boolean(activation && !activation.hasBeenActive);
 }
 
-/** Picks vi-VN when Vietnamese diacritics appear, regardless of current UI language. */
+/** Extracts contiguous Hanzi runs from mixed text so flashcard TTS reads Mandarin cleanly. */
+export function extractHanziText(text: string): string {
+  const matches = text.match(HANZI_RUN_RE);
+  return matches ? matches.join(' ').trim() : '';
+}
+
+/** Picks vi-VN for Vietnamese diacritics, zh-CN for Hanzi-only text, else fallbackLang. */
 export function detectSpeechLang(text: string, fallbackLang = 'vi-VN'): string {
-  return VIETNAMESE_DIACRITIC_RE.test(text) ? 'vi-VN' : fallbackLang;
+  if (VIETNAMESE_DIACRITIC_RE.test(text)) return 'vi-VN';
+  if (HANZI_RE.test(text)) return 'zh-CN';
+  return fallbackLang;
+}
+
+/** Splits mixed Vietnamese/Latin and Hanzi text into ordered single-language TTS segments. */
+export function splitSpeechSegments(
+  text: string,
+  fallbackLang = 'vi-VN',
+): SpeechSegment[] {
+  const cleaned = cleanSpeechText(text);
+  if (!cleaned) return [];
+  if (!HANZI_RE.test(cleaned)) {
+    return [{ lang: detectSpeechLang(cleaned, fallbackLang), text: cleaned }];
+  }
+  let baseLang = fallbackLang;
+  if (VIETNAMESE_DIACRITIC_RE.test(cleaned)) {
+    baseLang = 'vi-VN';
+  } else if (fallbackLang.toLowerCase().startsWith('zh')) {
+    baseLang = 'zh-CN';
+  }
+  const segments: SpeechSegment[] = [];
+  for (const rawPart of cleaned.split(HANZI_RUN_RE)) {
+    const part = rawPart.trim();
+    if (!part || PURE_PUNCT_RE.test(part)) continue;
+    segments.push({
+      lang: HANZI_RE.test(part) ? 'zh-CN' : detectSpeechLang(part, baseLang),
+      text: part,
+    });
+  }
+  return segments.length > 0 ? segments : [{ lang: 'zh-CN', text: cleaned }];
 }
 
 /** Removes markdown backticks, normalizes unsupported math glyphs, and collapses whitespace for clearer TTS output. */
@@ -203,6 +264,7 @@ export function pickSpeechVoice(
 }
 
 export function stopSpeech(): void {
+  activeSequenceId += 1;
   clearPendingTimer();
   detachActiveUtterance();
   if (!isSpeechSupported()) return;
@@ -226,6 +288,7 @@ export interface SpeakOptions {
   onEnd?: () => void;
   onError?: (reason: string) => void;
   onMissingVoice?: (lang: string) => void;
+  rate?: number;
 }
 
 interface InternalAttemptOptions {
@@ -271,7 +334,7 @@ function speakInternal(
     if (matchedVoice) {
       utterance.voice = matchedVoice;
     }
-    utterance.rate = 0.95;
+    utterance.rate = options?.rate ?? 0.95;
 
     const handleEnd = () => {
       if (activeUtterance === utterance) detachActiveUtterance();
@@ -407,5 +470,53 @@ export function speakText(
   if (!isSpeechSupported()) return false;
   const cleaned = cleanSpeechText(text);
   if (!cleaned) return false;
-  return speakInternal(cleaned, lang, onEnd, options, { attempt: 0 });
+  const segments = splitSpeechSegments(cleaned, options?.fallbackLang ?? lang);
+  if (segments.length <= 1) {
+    const targetLang = segments[0]?.lang ?? lang;
+    return speakInternal(
+      cleaned,
+      targetLang,
+      onEnd,
+      options?.fallbackLang
+        ? options
+        : { ...options, fallbackLang: targetLang },
+      { attempt: 0 },
+    );
+  }
+
+  activeSequenceId += 1;
+  const seqId = activeSequenceId;
+  const warnedLangs = new Set<string>();
+  const playSegment = (index: number): boolean => {
+    if (seqId !== activeSequenceId) return false;
+    const segment = segments[index];
+    if (!segment) {
+      onEnd?.();
+      return true;
+    }
+    return speakInternal(
+      segment.text,
+      segment.lang,
+      () => {
+        if (seqId !== activeSequenceId) return;
+        if (index + 1 < segments.length) {
+          playSegment(index + 1);
+        } else {
+          onEnd?.();
+        }
+      },
+      {
+        ...options,
+        fallbackLang: segment.lang,
+        onMissingVoice: (missingLang) => {
+          const prefix = missingLang.toLowerCase().split('-')[0] ?? missingLang;
+          if (warnedLangs.has(prefix)) return;
+          warnedLangs.add(prefix);
+          options?.onMissingVoice?.(missingLang);
+        },
+      },
+      { attempt: 0 },
+    );
+  };
+  return playSegment(0);
 }

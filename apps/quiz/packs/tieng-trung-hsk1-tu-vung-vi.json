@@ -1,0 +1,1134 @@
+{
+  "$schema": "./quiz-pack.schema.json",
+  "id": "tieng-trung-hsk1-tu-vung-vi",
+  "slug": "tieng-trung-hsk1-tu-vung-vi",
+  "title": "Tiếng Trung HSK 1: Từ vựng nền tảng",
+  "description": "40 câu trắc nghiệm nền tảng HSK 2.0 (150 từ cốt lõi) theo 6 chủ đề: chào hỏi, số đếm, gia đình, ăn uống, đi lại, mua sắm. Câu hỏi ưu tiên chữ Hán trước, gợi ý cung cấp Pinyin + âm Hán–Việt. Kèm 6 bài học, 30 thẻ thuật ngữ và 3 bảng so sánh.",
+  "category": "tieng-trung",
+  "difficulty": "easy",
+  "language": "zh-CN",
+  "published": true,
+  "tags": ["tieng-trung", "nguoi-moi", "hsk-1"],
+  "logo": "/logos/chinese.svg",
+  "lessons": [
+    {
+      "id": "l-chao-hoi",
+      "title": "Chào hỏi & giới thiệu bản thân",
+      "summary": "Những từ đầu tiên trong HSK 1 giúp bạn mở lời ngay: 你 (bạn), 您 (ngài - lịch sự), 我 (tôi), 他/她 (anh ấy/cô ấy), 好 (tốt), 谢谢 (cảm ơn), 不客气 (đừng khách sáo), 对不起 (xin lỗi), 没关系 (không sao), 再见 (tạm biệt), 叫 (tên là), 名字 (tên), 认识 (làm quen), 高兴 (vui), 老师 (giáo viên), 学生 (học sinh), 朋友 (bạn bè).",
+      "analogy": "Bộ từ này giống chiếc chìa khóa mở mọi cuộc trò chuyện đầu tiên: chào, hỏi tên, cảm ơn, xin lỗi và tạm biệt.",
+      "terms": [
+        "你好",
+        "谢谢",
+        "不客气",
+        "对不起",
+        "没关系",
+        "再见",
+        "名字",
+        "老师"
+      ],
+      "topic": "chao-hoi"
+    },
+    {
+      "id": "l-so-dem",
+      "title": "Số đếm, tuổi & thời gian cơ bản",
+      "summary": "HSK 1 bao gồm các số 零 (0) đến 十 (10), các từ hỏi số 几 (mấy - thường dưới 10) và 多少 (bao nhiêu), lượng từ cơ bản 个, cùng nhóm thời gian 年 (năm), 月 (tháng), 日/号 (ngày), 星期 (tuần/thứ), 今天 (hôm nay), 明天 (ngày mai), 昨天 (hôm qua), 岁 (tuổi).",
+      "analogy": "Ghép số đếm vào sau 年/月/日 là đọc ngay mọi ngày tháng từ lớn đến nhỏ như xếp hộp lồng nhau.",
+      "terms": ["零", "十", "几", "多少", "岁", "星期", "今天", "明天"],
+      "topic": "so-dem"
+    },
+    {
+      "id": "l-gia-dinh",
+      "title": "Gia đình, nhà cửa & chỉ định",
+      "summary": "Từ vựng xoay quanh người thân và vật gần nhà: 家 (nhà), 爸爸 (bố), 妈妈 (mẹ), 儿子 (con trai), 女儿 (con gái), 人 (người), 猫 (mèo), 狗 (chó), 医生 (bác sĩ), 医院 (bệnh viện), 工作 (làm việc), 住 (sống/ở). Kết hợp đại từ 这 (này), 那 (kia), 谁 (ai) và 有 / 没有 (có / không có).",
+      "analogy": "Chỉ cần một bức ảnh gia đình nhỏ là bạn ôn được toàn bộ 15 từ HSK 1 của chủ đề này.",
+      "terms": ["家", "爸爸", "妈妈", "儿子", "女儿", "医生", "工作", "谁"],
+      "topic": "gia-dinh"
+    },
+    {
+      "id": "l-an-uong",
+      "title": "Ăn uống, sở thích & cảm giác",
+      "summary": "Trong HSK 1, các từ nhà bếp xuất hiện cực đều: 吃 (ăn), 喝 (uống), 菜 (món ăn/rau), 米饭 (cơm), 水 (nước), 茶 (trà), 苹果 (táo), 水果 (hoa quả), 杯子 (cốc), 饭店 (nhà hàng), 喜欢 (thích), 想 (muốn/nghĩ), 热 (nóng), 冷 (lạnh), 多 (nhiều), 少 (ít).",
+      "analogy": "Để ý bộ thủ: 吃, 喝 có bộ 口 (miệng); 茶, 菜, 苹 có bộ 艹 (cỏ cây); 米饭 có bộ 米/饣 (cơm ăn).",
+      "terms": ["吃", "喝", "米饭", "茶", "苹果", "水果", "杯子", "饭店"],
+      "topic": "an-uong"
+    },
+    {
+      "id": "l-di-lai",
+      "title": "Đi lại, địa điểm & phương vị",
+      "summary": "Nhóm động từ di chuyển và địa điểm HSK 1 gồm: 去 (đi), 来 (đến), 回 (về), 在 (ở tại), 哪儿 (đâu), 学校 (trường học), 北京 (Bắc Kinh), 飞机 (máy bay), 出租车 (taxi), 火车站 (ga tàu hỏa), 坐 (ngồi/đi bằng phương tiện), 开 (mở/lái xe), 前面 (phía trước), 后面 (phía sau), 里面 (bên trong).",
+      "analogy": "Đứng ở trung tâm nhìn ra: đi xa khỏi mình là 去, tiến về phía mình là 来, quay về chỗ gốc (nhà/nước) là 回.",
+      "terms": ["去", "来", "回", "哪儿", "飞机", "出租车", "火车站", "前面"],
+      "topic": "di-lai"
+    },
+    {
+      "id": "l-mua-sam",
+      "title": "Mua sắm, đồ vật & tiểu từ 吗/呢",
+      "summary": "Chủ đề mua sắm HSK 1 gồm: 买 (mua), 商店 (cửa hàng), 钱 (tiền), 块 (đồng/tệ văn nói), 东西 (đồ vật), 衣服 (quần áo), 书 (sách), 电脑 (máy tính), 电视 (tivi), 桌子 (bàn), 椅子 (ghế), 漂亮 (đẹp), 太 (quá), 大/小 (to/nhỏ). Kèm hai trợ từ ngữ khí sống còn: 吗 (hỏi có/không) và 呢 (hỏi lại “còn... thì sao?”).",
+      "analogy": "Đi dạo một vòng siêu thị bạn chỉ thẳng từng món: cái này (这) to (大) hay nhỏ (小), đẹp (漂亮) không (吗), bao nhiêu tiền (多少钱)?",
+      "terms": ["买", "商店", "钱", "块", "衣服", "电脑", "漂亮", "吗 / 呢"],
+      "topic": "mua-sam"
+    }
+  ],
+  "terms": [
+    {
+      "term": "谢谢 (xièxie)",
+      "definition": "Cảm ơn.",
+      "confuseWith": "不客气 (bú kèqi - lời đáp “đừng khách sáo”)",
+      "example": "谢谢你！\nXièxie nǐ!\nCảm ơn bạn!",
+      "topic": "chao-hoi"
+    },
+    {
+      "term": "不客气 (bú kèqi)",
+      "definition": "Đừng khách sáo / Không có gì (đáp lại 谢谢).",
+      "confuseWith": "没关系 (méi guānxi - đáp lại 对不起)",
+      "example": "A: 谢谢！ B: 不客气。\nA: Xièxie! B: Bú kèqi.\nA: Cảm ơn! B: Đừng khách sáo.",
+      "topic": "chao-hoi"
+    },
+    {
+      "term": "对不起 (duìbuqǐ)",
+      "definition": "Xin lỗi.",
+      "confuseWith": "谢谢 (xièxie - cảm ơn)",
+      "example": "对不起，我来晚了。\nDuìbuqǐ, wǒ lái wǎn le.\nXin lỗi, tôi đến muộn rồi.",
+      "topic": "chao-hoi"
+    },
+    {
+      "term": "没关系 (méi guānxi)",
+      "definition": "Không sao đâu / Không có gì (đáp lại 对不起).",
+      "confuseWith": "不客气 (chỉ dùng đáp lại 谢谢)",
+      "example": "A: 对不起！ B: 没关系。\nA: Duìbuqǐ! B: Méi guānxi.\nA: Xin lỗi! B: Không sao đâu.",
+      "topic": "chao-hoi"
+    },
+    {
+      "term": "认识 (rènshi)",
+      "definition": "Quen biết, làm quen.",
+      "confuseWith": "知道 (zhīdào - biết thông tin/sự việc)",
+      "example": "认识你很高兴。\nRènshi nǐ hěn gāoxìng.\nRất vui được quen bạn.",
+      "topic": "chao-hoi"
+    },
+    {
+      "term": "几 (jǐ)",
+      "definition": "Mấy (hỏi số lượng nhỏ, thường dưới 10; sau 几 phải có lượng từ).",
+      "confuseWith": "多少 (duōshao - hỏi số lượng lớn/bất kỳ, có thể bỏ lượng từ)",
+      "example": "你有几个杯子？\nNǐ yǒu jǐ gè bēizi?\nBạn có mấy cái cốc?",
+      "topic": "so-dem"
+    },
+    {
+      "term": "多少 (duōshao)",
+      "definition": "Bao nhiêu (hỏi số lượng lớn hoặc giá tiền).",
+      "confuseWith": "几 (chỉ hỏi số nhỏ hoặc mấy giờ/mấy tuổi bé)",
+      "example": "这个多少钱？\nZhège duōshao qián?\nCái này bao nhiêu tiền?",
+      "topic": "so-dem"
+    },
+    {
+      "term": "岁 (suì)",
+      "definition": "Tuổi (nói tuổi người).",
+      "confuseWith": "年 (nián - năm lịch)",
+      "example": "我二十岁。\nWǒ èrshí suì.\nTôi 20 tuổi.",
+      "topic": "so-dem"
+    },
+    {
+      "term": "星期 (xīngqī)",
+      "definition": "Tuần lễ / Thứ trong tuần.",
+      "confuseWith": "星期天 / 星期日 (là Chủ nhật, KHÔNG có “thứ bảy/tám”)",
+      "example": "今天星期一。\nJīntiān xīngqīyī.\nHôm nay thứ Hai.",
+      "topic": "so-dem"
+    },
+    {
+      "term": "明天 (míngtiān)",
+      "definition": "Ngày mai.",
+      "confuseWith": "昨天 (zuótiān - hôm qua) / 今天 (jīntiān - hôm nay)",
+      "example": "明天见！\nMíngtiān jiàn!\nNgày mai gặp lại!",
+      "topic": "so-dem"
+    },
+    {
+      "term": "家 (jiā)",
+      "definition": "Nhà, gia đình (cũng là lượng từ cho cửa hàng/công ty).",
+      "confuseWith": "住 (zhù - động từ sống/cư trú)",
+      "example": "我家在北京。\nWǒ jiā zài Běijīng.\nNhà tôi ở Bắc Kinh.",
+      "topic": "gia-dinh"
+    },
+    {
+      "term": "儿子 (érzi)",
+      "definition": "Con trai.",
+      "confuseWith": "女儿 (nǚ'ér - con gái)",
+      "example": "他有两个儿子。\nTā yǒu liǎng gè érzi.\nÔng ấy có hai con trai.",
+      "topic": "gia-dinh"
+    },
+    {
+      "term": "女儿 (nǚ'ér)",
+      "definition": "Con gái.",
+      "confuseWith": "女人 (nǚrén - người phụ nữ nói chung)",
+      "example": "我女儿五岁。\nWǒ nǚ'ér wǔ suì.\nCon gái tôi 5 tuổi.",
+      "topic": "gia-dinh"
+    },
+    {
+      "term": "工作 (gōngzuò)",
+      "definition": "Công việc / làm việc.",
+      "confuseWith": "学习 (xuéxí - học tập)",
+      "example": "我在医院工作。\nWǒ zài yīyuàn gōngzuò.\nTôi làm việc ở bệnh viện.",
+      "topic": "gia-dinh"
+    },
+    {
+      "term": "谁 (shéi / shuí)",
+      "definition": "Ai (hỏi người).",
+      "confuseWith": "哪 (nǎ - nào / 哪儿 nǎr - ở đâu)",
+      "example": "他是谁？\nTā shì shéi?\nAnh ấy là ai?",
+      "topic": "gia-dinh"
+    },
+    {
+      "term": "米饭 (mǐfàn)",
+      "definition": "Cơm trắng (đã nấu chín).",
+      "confuseWith": "菜 (cài - thức ăn/món ăn đi kèm cơm)",
+      "example": "我想吃米饭。\nWǒ xiǎng chī mǐfàn.\nTôi muốn ăn cơm.",
+      "topic": "an-uong"
+    },
+    {
+      "term": "菜 (cài)",
+      "definition": "Rau hoặc món ăn (gọi món trong nhà hàng).",
+      "confuseWith": "饭店 (fàndiàn - nhà hàng/khách sạn)",
+      "example": "中国菜很好吃。\nZhōngguó cài hěn hǎochī.\nMón Trung Quốc rất ngon.",
+      "topic": "an-uong"
+    },
+    {
+      "term": "苹果 (píngguǒ)",
+      "definition": "Quả táo.",
+      "confuseWith": "水果 (shuǐguǒ - hoa quả nói chung)",
+      "example": "我喜欢吃苹果。\nWǒ xǐhuan chī píngguǒ.\nTôi thích ăn táo.",
+      "topic": "an-uong"
+    },
+    {
+      "term": "杯子 (bēizi)",
+      "definition": "Cái cốc / ly.",
+      "confuseWith": "桌子 (zhuōzi - cái bàn) / 椅子 (yǐzi - cái ghế)",
+      "example": "这是一个杯子。\nZhè shì yí gè bēizi.\nĐây là một cái cốc.",
+      "topic": "an-uong"
+    },
+    {
+      "term": "想 (xiǎng)",
+      "definition": "Muốn (dự định nhẹ), nghĩ hoặc nhớ ai đó.",
+      "confuseWith": "喜欢 (xǐhuan - thích lâu dài)",
+      "example": "我想喝茶。\nWǒ xiǎng hē chá.\nTôi muốn uống trà.",
+      "topic": "an-uong"
+    },
+    {
+      "term": "去 (qù)",
+      "definition": "Đi (rời xa vị trí người nói).",
+      "confuseWith": "来 (lái - đến về phía người nói)",
+      "example": "我去学校。\nWǒ qù xuéxiào.\nTôi đi tới trường.",
+      "topic": "di-lai"
+    },
+    {
+      "term": "回 (huí)",
+      "definition": "Quay về, trở về (nhà, nước, trường...).",
+      "confuseWith": "去 (đi tới chỗ mới, không phải nơi gốc)",
+      "example": "我回家了。\nWǒ huí jiā le.\nTôi về nhà rồi.",
+      "topic": "di-lai"
+    },
+    {
+      "term": "哪儿 (nǎr)",
+      "definition": "Ở đâu (khẩu ngữ miền Bắc; đồng nghĩa 哪里 nǎlǐ).",
+      "confuseWith": "那儿 (nàr - ở đằng kia; KHÁC thanh điệu và chữ!)",
+      "example": "你在哪儿？\nNǐ zài nǎr?\nBạn đang ở đâu?",
+      "topic": "di-lai"
+    },
+    {
+      "term": "出租车 (chūzūchē)",
+      "definition": "Xe taxi.",
+      "confuseWith": "火车 (huǒchē - tàu hỏa) / 飞机 (fēijī - máy bay)",
+      "example": "我们坐出租车去。\nWǒmen zuò chūzūchē qù.\nChúng ta đi bằng taxi nhé.",
+      "topic": "di-lai"
+    },
+    {
+      "term": "前面 (qiánmiàn)",
+      "definition": "Phía trước.",
+      "confuseWith": "后面 (hòumiàn - phía sau) / 里面 (lǐmiàn - bên trong)",
+      "example": "学校在前面。\nXuéxiào zài qiánmiàn.\nTrường học ở phía trước.",
+      "topic": "di-lai"
+    },
+    {
+      "term": "买 (mǎi)",
+      "definition": "Mua (thanh 3).",
+      "confuseWith": "卖 (mài - bán, thanh 4, có chữ 十 trên đầu!)",
+      "example": "我想买书。\nWǒ xiǎng mǎi shū.\nTôi muốn mua sách.",
+      "topic": "mua-sam"
+    },
+    {
+      "term": "商店 (shāngdiàn)",
+      "definition": "Cửa hàng, tiệm tạp hóa.",
+      "confuseWith": "饭店 (fàndiàn - nhà hàng ăn uống)",
+      "example": "她在商店买衣服。\nTā zài shāngdiàn mǎi yīfu.\nCô ấy mua quần áo ở cửa hàng.",
+      "topic": "mua-sam"
+    },
+    {
+      "term": "电脑 (diànnǎo)",
+      "definition": "Máy tính (điện + não).",
+      "confuseWith": "电视 (diànshì - tivi, điện + thị)",
+      "example": "我有一台电脑。\nWǒ yǒu yì tái diànnǎo.\nTôi có một chiếc máy tính.",
+      "topic": "mua-sam"
+    },
+    {
+      "term": "漂亮 (piàoliang)",
+      "definition": "Xinh đẹp, đẹp mắt.",
+      "confuseWith": "高兴 (gāoxìng - vui vẻ)",
+      "example": "这件衣服很漂亮。\nZhè jiàn yīfu hěn piàoliang.\nBộ quần áo này rất đẹp.",
+      "topic": "mua-sam"
+    },
+    {
+      "term": "吗 (ma)",
+      "definition": "Trợ từ đặt cuối câu biến câu kể thành câu hỏi Có/Không.",
+      "confuseWith": "呢 (ne - hỏi “còn... thì sao?” hoặc “đâu rồi?”)",
+      "example": "你是学生吗？\nNǐ shì xuésheng ma?\nBạn là học sinh phải không?",
+      "topic": "mua-sam"
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "cmp-zhe-na",
+      "title": "这 (này/đây) vs 那 (kia/đó)",
+      "columns": ["这 (zhè - gần)", "那 (nà - xa)"],
+      "analogy": "Cái trong tầm tay là 这; cái phải chỉ tay ra xa là 那.",
+      "rows": [
+        {
+          "aspect": "Khoảng cách",
+          "a": "Gần người nói",
+          "b": "Xa người nói"
+        },
+        {
+          "aspect": "Chỉ nơi chốn",
+          "a": "这儿 / 这里 (ở đây)",
+          "b": "那儿 / 那里 (ở kia)"
+        },
+        {
+          "aspect": "Cẩn thận đồng âm gần",
+          "a": "这 (zhè) rõ nghĩa",
+          "b": "那 (nà - thanh 4) khác 哪 (nǎ - nào?)"
+        }
+      ]
+    },
+    {
+      "id": "cmp-mei-bu",
+      "title": "不 (bù) vs 没 (méi)",
+      "columns": ["不 (bù)", "没 / 没有 (méi / méiyǒu)"],
+      "analogy": "不 phủ định ý muốn/thói quen/hiện tại; 没 phủ định “có” (有) và việc đã xảy ra.",
+      "rows": [
+        {
+          "aspect": "Với động từ 有 (có)",
+          "a": "KHÔNG dùng 不有 (sai!)",
+          "b": "Luôn dùng 没有 (không có)"
+        },
+        {
+          "aspect": "Phủ định hiện tại / ý định",
+          "a": "我不去 (tôi không đi)",
+          "b": "我没去 (tôi đã chưa đi)"
+        },
+        {
+          "aspect": "Với 是 và tính từ",
+          "a": "不是 / 不热 (không phải / không nóng)",
+          "b": "Hiếm dùng với 是"
+        }
+      ]
+    },
+    {
+      "id": "cmp-ma-ne",
+      "title": "Trợ từ 吗 (ma) vs 呢 (ne)",
+      "columns": ["吗 (ma)", "呢 (ne)"],
+      "rows": [
+        {
+          "aspect": "Chức năng chính",
+          "a": "Hỏi Có/Không cho câu kể",
+          "b": "Hỏi nối tiếp (“còn... thì sao?”) / hỏi vị trí"
+        },
+        {
+          "aspect": "Ví dụ điển hình",
+          "a": "你忙吗？(Bạn bận không?)",
+          "b": "我很好，你呢？(Tôi khỏe, còn bạn?)"
+        },
+        {
+          "aspect": "Dùng sau câu có 什么/谁",
+          "a": "KHÔNG dùng kèm từ hỏi (sai)",
+          "b": "Có thể đặt cuối câu cho mềm giọng"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "Từ 谢谢 có nghĩa là gì?",
+      "questionType": "single",
+      "options": ["Cảm ơn", "Xin lỗi", "Tạm biệt", "Xin chào"],
+      "correctIndices": [0],
+      "explanation": "谢谢 (xièxie) là lời cảm ơn cơ bản nhất trong tiếng Trung.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "chao-hoi",
+      "level": "recognize",
+      "hint": "Pinyin: xièxie | Hán–Việt: tạ tạ.",
+      "analogy": "Nhớ bộ Ngôn 讠 bên trái: nói lời cảm ơn bằng cả hai chữ 谢.",
+      "optionExplanations": {
+        "1": "Xin lỗi là 对不起.",
+        "2": "Tạm biệt là 再见.",
+        "3": "Xin chào là 你好."
+      }
+    },
+    {
+      "question": "Khi có người nói 谢谢 bạn, câu đáp lại tự nhiên nhất là gì?",
+      "questionType": "single",
+      "options": ["没关系", "对不起", "再见", "不客气"],
+      "correctIndices": [3],
+      "explanation": "不客气 (bú kèqi - đừng khách sáo) dùng để đáp lại lời cảm ơn 谢谢.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "chao-hoi",
+      "level": "apply",
+      "hint": "Pinyin: bú kèqi | Hán–Việt: bất khách khí.",
+      "analogy": "Đừng nhầm với 没关系 (dùng khi có người xin lỗi!).",
+      "optionExplanations": {
+        "0": "没关系 dùng để đáp lại 对不起 (xin lỗi).",
+        "1": "对不起 là lời xin lỗi.",
+        "2": "再见 là tạm biệt."
+      }
+    },
+    {
+      "question": "Nếu vô tình giẫm vào chân bạn và nghe họ nói 对不起, bạn nên trả lời câu nào?",
+      "questionType": "single",
+      "options": ["谢谢", "再见", "没关系", "不客气"],
+      "correctIndices": [2],
+      "explanation": "对不起 (duìbuqǐ - xin lỗi) đi cặp với 没关系 (méi guānxi - không sao đâu).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "chao-hoi",
+      "level": "apply",
+      "hint": "Pinyin: méi guānxi | Hán–Việt: một quan hệ (= không có gì).",
+      "analogy": "Hai cặp bài trùng: 谢谢 ↔ 不客气; 对不起 ↔ 没关系.",
+      "optionExplanations": {
+        "0": "谢谢 là cảm ơn.",
+        "1": "再见 là tạm biệt.",
+        "3": "不客气 đáp lại lời cảm ơn, không đáp lời xin lỗi."
+      }
+    },
+    {
+      "question": "Từ 您好 dùng trong tình huống nào là phù hợp nhất?",
+      "questionType": "single",
+      "options": [
+        "Xin lỗi khi đến muộn",
+        "Chào lịch sự người lớn tuổi, thầy cô hoặc khách hàng",
+        "Chào bạn thân cùng tuổi khi đùa vui",
+        "Nói lời tạm biệt cuối buổi họp"
+      ],
+      "correctIndices": [1],
+      "explanation": "您 (nín) = 你 đặt trên 心 (trái tim) → cách xưng hô tôn kính, lịch sự.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "chao-hoi",
+      "level": "understand",
+      "hint": "Pinyin: nín hǎo | Hán–Việt: nâm hảo (chữ 你 đặt trên trái tim 心).",
+      "analogy": "Đặt chữ “bạn” lên trên trái tim chính là cách gọi đầy trân trọng.",
+      "optionExplanations": {
+        "0": "Xin lỗi là 对不起.",
+        "2": "Với bạn thân chỉ cần 你好 (nǐ hǎo).",
+        "3": "Tạm biệt là 再见."
+      }
+    },
+    {
+      "question": "Cụm từ 认识你很高兴 có nghĩa là gì?",
+      "questionType": "single",
+      "options": [
+        "Rất vui được quen biết bạn",
+        "Bạn có khỏe không?",
+        "Bạn tên là gì?",
+        "Ngày mai gặp lại bạn nhé"
+      ],
+      "correctIndices": [0],
+      "explanation": "认识 (rènshi) = quen biết; 高兴 (gāoxìng) = vui mừng.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "chao-hoi",
+      "level": "understand",
+      "hint": "Pinyin: rènshi nǐ hěn gāoxìng | Hán–Việt: nhận thức nhĩ ngận cao hứng.",
+      "analogy": "Câu chốt hoàn hảo ngay sau khi hai người giới thiệu tên xong.",
+      "optionExplanations": {
+        "1": "你好吗? mới là hỏi sức khỏe.",
+        "2": "你叫什么名字? mới là hỏi tên.",
+        "3": "明天见! mới là hẹn gặp ngày mai."
+      }
+    },
+    {
+      "question": "Trong câu “我是老师”, từ 老师 chỉ nghề nghiệp gì?",
+      "questionType": "single",
+      "options": ["Học sinh", "Bác sĩ", "Bạn cùng lớp", "Giáo viên / thầy cô"],
+      "correctIndices": [3],
+      "explanation": "老师 (lǎoshī - Hán–Việt: lão sư) là giáo viên, thầy/cô giáo.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "chao-hoi",
+      "level": "recognize",
+      "hint": "Pinyin: lǎoshī | Hán–Việt: lão sư.",
+      "analogy": "Gặp thầy cô ở Trung Quốc đều có thể gọi lịch sự là 老师.",
+      "optionExplanations": {
+        "0": "Học sinh là 学生.",
+        "1": "Bác sĩ là 医生.",
+        "2": "Bạn cùng lớp là 同学."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các từ thuộc nhóm chỉ NGƯỜI trong chủ đề chào hỏi / lớp học:",
+      "questionType": "multi",
+      "options": ["学生", "同学", "朋友", "名字", "老师"],
+      "correctIndices": [0, 1, 2, 4],
+      "explanation": "老师 (giáo viên), 学生 (học sinh), 同学 (bạn học), 朋友 (bạn bè) đều chỉ người. 名字 là “tên gọi”.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "chao-hoi",
+      "level": "recognize",
+      "hint": "Pinyin: lǎoshī, xuésheng, tóngxué, péngyou, míngzi | Hán–Việt: lão sư, học sinh, đồng học, bằng hữu, danh tự.",
+      "analogy": "Nhìn chữ 学 (học) dễ gom 学生 và 同学 chung nhóm.",
+      "optionExplanations": {
+        "3": "名字 (míngzi) nghĩa là “tên”, không phải từ chỉ người."
+      }
+    },
+    {
+      "question": "Chữ số 零 tương ứng với chữ số nào?",
+      "questionType": "single",
+      "options": ["10", "0", "5", "8"],
+      "correctIndices": [1],
+      "explanation": "零 (líng - Hán–Việt: linh) là số 0. Ở bảng giá/đồng hồ đôi khi còn viết gọn 〇.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "so-dem",
+      "level": "recognize",
+      "hint": "Pinyin: líng | Hán–Việt: linh.",
+      "analogy": "Trong tiếng Việt ta nói “một trăm linh năm” (一百零五) giống hệt!",
+      "optionExplanations": {
+        "0": "10 là 十.",
+        "2": "5 là 五.",
+        "3": "8 là 八."
+      }
+    },
+    {
+      "question": "Trong câu “你今年几岁？”, từ 几 và 岁 được dùng để hỏi gì?",
+      "questionType": "single",
+      "options": [
+        "Hỏi tuổi (thường cho trẻ em dưới 10 tuổi)",
+        "Hỏi giá tiền món đồ",
+        "Hỏi số điện thoại",
+        "Hỏi nhà ở đâu"
+      ],
+      "correctIndices": [0],
+      "explanation": "几 (jǐ) = mấy; 岁 (suì) = tuổi. Hỏi tuổi trẻ nhỏ dùng 你几岁?; hỏi người lớn lịch sự hơn dùng 你多大?.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "so-dem",
+      "level": "understand",
+      "hint": "Pinyin: jǐ suì | Hán–Việt: kỷ tuế.",
+      "analogy": "Thấy chữ 岁 là bật ngay chủ đề tuổi tác.",
+      "optionExplanations": {
+        "1": "Hỏi giá dùng 多少钱.",
+        "2": "Hỏi số điện thoại dùng 多少.",
+        "3": "Hỏi địa chỉ dùng 在哪儿."
+      }
+    },
+    {
+      "question": "Trong câu hỏi “这个杯子多少钱？”, từ 多少 nghĩa là gì?",
+      "questionType": "single",
+      "options": ["Ở đâu", "Khi nào", "Của ai", "Bao nhiêu"],
+      "correctIndices": [3],
+      "explanation": "多少 (duōshao - ghép 多 nhiều + 少 ít) nghĩa là “bao nhiêu”, dùng hỏi số lượng lớn và giá tiền.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "so-dem",
+      "level": "recognize",
+      "hint": "Pinyin: duōshao | Hán–Việt: đa thiểu (nhiều + ít).",
+      "analogy": "Hai từ trái nghĩa 多 (nhiều) và 少 (ít) ghép lại thành từ hỏi số lượng “bao nhiêu”.",
+      "optionExplanations": {
+        "0": "Ở đâu là 哪儿.",
+        "1": "Khi nào là 什么时候.",
+        "2": "Của ai là 谁的."
+      }
+    },
+    {
+      "question": "Hôm nay là 星期三. Vậy 星期三 là thứ mấy trong tiếng Việt?",
+      "questionType": "single",
+      "options": ["Thứ Năm", "Chủ nhật", "Thứ Tư", "Thứ Ba"],
+      "correctIndices": [2],
+      "explanation": "Quy tắc vàng: 星期一 = Thứ Hai, 星期二 = Thứ Ba, 星期三 = Thứ Tư (cộng thêm 1 so với tiếng Trung!).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "so-dem",
+      "level": "apply",
+      "hint": "Pinyin: xīngqīsān | Hán–Việt: tinh kỳ tam (nhớ cộng 1!).",
+      "analogy": "Thứ Hai tiếng Việt là ngày 1 đi làm trong tuần → 星期一 = Thứ 2.",
+      "optionExplanations": {
+        "0": "Thứ Năm là 星期四.",
+        "1": "Chủ nhật là 星期天 hoặc 星期日.",
+        "3": "Bẫy cộng/trừ số: Thứ Ba là 星期二."
+      }
+    },
+    {
+      "question": "Từ 明天 mang nghĩa gì?",
+      "questionType": "single",
+      "options": ["Năm sau", "Ngày mai", "Hôm nay", "Hôm qua"],
+      "correctIndices": [1],
+      "explanation": "明天 (míngtiān) = ngày mai. 今天 (jīntiān) = hôm nay; 昨天 (zuótiān) = hôm qua.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "so-dem",
+      "level": "recognize",
+      "hint": "Pinyin: míngtiān | Hán–Việt: minh thiên (sáng + ngày).",
+      "analogy": "Ánh sáng mới (明) của bầu trời (天) → ngày mai!",
+      "optionExplanations": {
+        "0": "Năm sau là 明年.",
+        "2": "Hôm nay là 今天.",
+        "3": "Hôm qua là 昨天."
+      }
+    },
+    {
+      "question": "Phép tính nào đúng với 三 + 六?",
+      "questionType": "single",
+      "options": ["九 (9)", "八 (8)", "七 (7)", "十 (10)"],
+      "correctIndices": [0],
+      "explanation": "三 (3) + 六 (6) = 九 (9).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "so-dem",
+      "level": "apply",
+      "hint": "Pinyin: sān + liù = jiǔ | Hán–Việt: tam + lục = cửu.",
+      "analogy": "Nắm vững 1–10 bằng chữ Hán giúp bạn đọc giá tiền và biển số tức thì.",
+      "optionExplanations": {
+        "1": "八 là 8.",
+        "2": "七 là 7.",
+        "3": "十 là 10."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các từ chỉ đơn vị thời gian trong HSK 1:",
+      "questionType": "multi",
+      "options": ["岁", "年", "月", "日", "星期"],
+      "correctIndices": [1, 2, 3, 4],
+      "explanation": "年 (năm), 月 (tháng), 日 (ngày), 星期 (tuần/thứ) là đơn vị thời gian. 岁 là đơn vị đếm “tuổi”.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "so-dem",
+      "level": "recognize",
+      "hint": "Pinyin: nián, yuè, rì, xīngqī, suì | Hán–Việt: niên, nguyệt, nhật, tinh kỳ, tuế.",
+      "analogy": "Thấy chữ 年/月/日 ghép liền theo thứ tự lớn → nhỏ.",
+      "optionExplanations": {
+        "0": "岁 (tuổi) đếm số tuổi con người, không phải đơn vị trên lịch."
+      }
+    },
+    {
+      "question": "Trong từ điển HSK 1, cặp từ 儿子 và 女儿 nghĩa là gì?",
+      "questionType": "single",
+      "options": [
+        "Bác sĩ và y tá",
+        "Chó và mèo",
+        "Con trai và con gái",
+        "Bố và mẹ"
+      ],
+      "correctIndices": [2],
+      "explanation": "儿子 (érzi) = con trai; 女儿 (nǚ'ér) = con gái.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "gia-dinh",
+      "level": "recognize",
+      "hint": "Pinyin: érzi / nǚ'ér | Hán–Việt: nhi tử / nữ nhi.",
+      "analogy": "Cả hai đều có chữ 儿 (con cái).",
+      "optionExplanations": {
+        "0": "Bác sĩ là 医生.",
+        "1": "Chó và mèo là 狗 và 猫.",
+        "3": "Bố và mẹ là 爸爸 và 妈妈."
+      }
+    },
+    {
+      "question": "Câu “我妈妈在医院工作” cho biết điều gì về mẹ của tôi?",
+      "questionType": "single",
+      "options": [
+        "Mẹ tôi đi mua sắm",
+        "Mẹ tôi làm việc ở bệnh viện",
+        "Mẹ tôi đang học ở trường",
+        "Mẹ tôi đang ở nhà ngủ"
+      ],
+      "correctIndices": [1],
+      "explanation": "在 (ở) + 医院 (bệnh viện) + 工作 (làm việc) → cấu trúc 在 + nơi chốn + động từ.",
+      "points": 1,
+      "durationSeconds": 60,
+      "topic": "gia-dinh",
+      "level": "understand",
+      "hint": "Pinyin: zài yīyuàn gōngzuò | Hán–Việt: tại y viện công tác.",
+      "analogy": "Tiếng Trung nói “ở bệnh viện làm việc” (nơi chốn đặt TRƯỚC động từ).",
+      "optionExplanations": {
+        "0": "Mua sắm là 买东西.",
+        "2": "Trường học là 学校, học là 学习.",
+        "3": "Nhà là 家, ngủ là 睡觉."
+      }
+    },
+    {
+      "question": "Muốn nói “Tôi KHÔNG CÓ chó” trong tiếng Trung chuẩn HSK 1, bạn chọn câu nào?",
+      "questionType": "single",
+      "options": ["我没有狗", "我不有狗", "我不是狗", "我没是狗"],
+      "correctIndices": [0],
+      "explanation": "Quy tắc bắt buộc: phủ định của động từ 有 (có) luôn là 没有 (KHÔNG BAO GIỜ nói 不有).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "gia-dinh",
+      "level": "apply",
+      "hint": "Pinyin: méiyǒu gǒu | Hán–Việt: một hữu cẩu.",
+      "analogy": "有 chỉ chơi thân với 没, tuyệt đối không đi cùng 不.",
+      "optionExplanations": {
+        "1": "Lỗi ngữ pháp kinh điển: 不有 hoàn toàn sai.",
+        "2": "我不是狗 nghĩa là “Tôi không phải con chó”.",
+        "3": "没 không dùng phủ định 是 như vậy."
+      }
+    },
+    {
+      "question": "Từ 谁 trong câu “他是谁？” mang nghĩa gì?",
+      "questionType": "single",
+      "options": ["Ở đâu", "Cái gì", "Bao nhiêu", "Ai"],
+      "correctIndices": [3],
+      "explanation": "谁 (shéi hoặc shuí) = ai. Câu đầy đủ nghĩa là “Anh ấy là ai?”.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "gia-dinh",
+      "level": "recognize",
+      "hint": "Pinyin: shéi | Hán–Việt: thùy.",
+      "analogy": "Có bộ Ngôn 讠 bên trái: mở miệng hỏi xem người đó là ai.",
+      "optionExplanations": {
+        "0": "Ở đâu là 哪儿.",
+        "1": "Cái gì là 什么.",
+        "2": "Bao nhiêu là 多少."
+      }
+    },
+    {
+      "question": "Cặp vật nuôi 狗 và 猫 tương ứng với hai con vật nào?",
+      "questionType": "single",
+      "options": ["Chim và chó", "Ngựa và mèo", "Chó và mèo", "Mèo và cá"],
+      "correctIndices": [2],
+      "explanation": "狗 (gǒu - cẩu) là chó; 猫 (māo - miêu) là mèo. Cả hai đều mang bộ Khuyển 犭 bên trái.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "gia-dinh",
+      "level": "recognize",
+      "hint": "Pinyin: gǒu / māo | Hán–Việt: cẩu / miêu.",
+      "analogy": "Tiếng kêu “meo meo” nghe y hệt māo (猫).",
+      "optionExplanations": {
+        "0": "Không phải chim (鸟).",
+        "1": "Ngựa là 马 (mǎ).",
+        "3": "Bị đảo thứ tự và thêm cá (鱼)."
+      }
+    },
+    {
+      "question": "Từ 住 trong câu “我住在北京” có nghĩa là gì?",
+      "questionType": "single",
+      "options": ["Chơi thể thao", "Sống / cư trú", "Đi du lịch", "Làm việc"],
+      "correctIndices": [1],
+      "explanation": "住 (zhù - Hán–Việt: trụ/cư trú) = sinh sống, ở tại.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "gia-dinh",
+      "level": "recognize",
+      "hint": "Pinyin: zhù | Hán–Việt: trú (cư trú).",
+      "analogy": "Có bộ Nhân đứng 亻 bên trái: con người cắm trụ sống tại một nơi.",
+      "optionExplanations": {
+        "0": "Không có nghĩa chơi thể thao.",
+        "2": "Du lịch là 旅游.",
+        "3": "Làm việc là 工作."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các từ thuộc nhóm ĐẠI TỪ CHỈ ĐỊNH hoặc HỎI trong chủ đề gia đình:",
+      "questionType": "multi",
+      "options": ["谁", "什么", "爸爸", "这", "那"],
+      "correctIndices": [0, 1, 3, 4],
+      "explanation": "这 (này), 那 (kia), 谁 (ai), 什么 (cái gì) đều là đại từ. 爸爸 là danh từ chỉ bố.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "gia-dinh",
+      "level": "recognize",
+      "hint": "Pinyin: zhè, nà, shéi, shénme, bàba | Hán–Việt: giá, na, thùy, thập ma, ba ba.",
+      "analogy": "Loại từ chỉ thành viên gia đình ra khỏi nhóm đại từ.",
+      "optionExplanations": {
+        "2": "爸爸 là danh từ chỉ người thân, không phải đại từ."
+      }
+    },
+    {
+      "question": "Cặp động từ 吃 và 喝 có nghĩa lần lượt là gì?",
+      "questionType": "single",
+      "options": ["Uống và ăn", "Mua và bán", "Nói và nghe", "Ăn và uống"],
+      "correctIndices": [3],
+      "explanation": "吃 (chī) = ăn (ví dụ 吃米饭); 喝 (hē) = uống (ví dụ 喝茶, 喝水).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "an-uong",
+      "level": "recognize",
+      "hint": "Pinyin: chī / hē | Hán–Việt: ngật / hát (cả hai đều có bộ 口).",
+      "analogy": "Cả hai đều có cái miệng 口 bên trái, vì ăn và uống đều đưa vào miệng.",
+      "optionExplanations": {
+        "0": "Bị đảo ngược thứ tự.",
+        "1": "Mua/bán là 买/卖.",
+        "2": "Nói/nghe là 说/听."
+      }
+    },
+    {
+      "question": "Từ 水果 chỉ nhóm đồ ăn nào?",
+      "questionType": "single",
+      "options": ["Rau luộc", "Nước trà", "Hoa quả / trái cây", "Cơm trắng"],
+      "correctIndices": [2],
+      "explanation": "水果 (shuǐguǒ - Hán–Việt: thủy quả) nghĩa là trái cây/hoa quả nói chung.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "an-uong",
+      "level": "recognize",
+      "hint": "Pinyin: shuǐguǒ | Hán–Việt: thủy quả (trái cây mọng nước).",
+      "analogy": "Quả (果) có nhiều nước (水) = trái cây tươi.",
+      "optionExplanations": {
+        "0": "Rau là 菜.",
+        "1": "Nước trà là 茶水.",
+        "3": "Cơm trắng là 米饭."
+      }
+    },
+    {
+      "question": "Từ nào dưới đây có nghĩa là “quả táo”?",
+      "questionType": "single",
+      "options": ["饭店", "苹果", "米饭", "杯子"],
+      "correctIndices": [1],
+      "explanation": "苹果 (píngguǒ) = quả táo. Đều có bộ Thảo 艹 (苹) và chữ 果 (quả).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "an-uong",
+      "level": "recognize",
+      "hint": "Pinyin: píngguǒ | Hán–Việt: bình quả.",
+      "analogy": "Thấy chữ 果 (quả) là khoanh vùng ngay được nhóm trái cây.",
+      "optionExplanations": {
+        "0": "饭店 là nhà hàng.",
+        "2": "米饭 là cơm.",
+        "3": "杯子 là cái cốc."
+      }
+    },
+    {
+      "question": "Câu “我想喝热茶” thể hiện mong muốn gì?",
+      "questionType": "single",
+      "options": [
+        "Tôi muốn uống trà nóng",
+        "Tôi không thích uống nước lạnh",
+        "Tôi muốn ăn cơm nóng",
+        "Tôi muốn mua cái cốc"
+      ],
+      "correctIndices": [0],
+      "explanation": "想 = muốn; 喝 = uống; 热 = nóng; 茶 = trà.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "an-uong",
+      "level": "understand",
+      "hint": "Pinyin: wǒ xiǎng hē rè chá | Hán–Việt: ngã tưởng hát nhiệt trà.",
+      "analogy": "“Nhiệt trà” = trà nóng — đọc xong Hán–Việt gần như dịch xong cả câu.",
+      "optionExplanations": {
+        "1": "Không có phủ định 不 và chữ 冷.",
+        "2": "Không phải 吃米饭.",
+        "3": "Không phải 买杯子."
+      }
+    },
+    {
+      "question": "Trong nhà hàng, chữ 菜 (ví dụ 中国菜) mang nghĩa gì?",
+      "questionType": "single",
+      "options": [
+        "Cái bàn",
+        "Cái cốc",
+        "Nước suối",
+        "Món ăn / ẩm thực (cũng là rau)"
+      ],
+      "correctIndices": [3],
+      "explanation": "菜 (cài) vừa có nghĩa rau xanh, vừa có nghĩa món ăn (ví dụ 中国菜 = món ăn Trung Quốc).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "an-uong",
+      "level": "understand",
+      "hint": "Pinyin: Zhōngguó cài | Hán–Việt: Trung Quốc thái.",
+      "analogy": "Khi nói ăn cơm cùng thức ăn: 吃米饭 và 吃菜.",
+      "optionExplanations": {
+        "0": "Cái bàn là 桌子.",
+        "1": "Cái cốc là 杯子.",
+        "2": "Nước là 水."
+      }
+    },
+    {
+      "question": "Cặp tính từ đối lập 热 và 冷 mang nghĩa gì?",
+      "questionType": "single",
+      "options": ["Nhiều và ít", "Tốt và xấu", "Nóng và lạnh", "To và nhỏ"],
+      "correctIndices": [2],
+      "explanation": "热 (rè - có 4 chấm lửa 灬 dưới đáy) = nóng; 冷 (lěng - có 2 chấm băng 冫) = lạnh.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "an-uong",
+      "level": "recognize",
+      "hint": "Pinyin: rè / lěng | Hán–Việt: nhiệt / lãnh.",
+      "analogy": "4 chấm lửa dưới đáy = nóng; 2 chấm băng bên trái = lạnh.",
+      "optionExplanations": {
+        "0": "Nhiều/ít là 多/少.",
+        "1": "Tốt/không tốt là 好/不好.",
+        "3": "To/nhỏ là 大/小."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các từ là đồ ăn hoặc đồ uống trong HSK 1:",
+      "questionType": "multi",
+      "options": ["米饭", "茶", "水", "苹果", "杯子"],
+      "correctIndices": [0, 1, 2, 3],
+      "explanation": "米饭 (cơm), 茶 (trà), 水 (nước), 苹果 (táo) đều ăn/uống được. 杯子 là đồ vật đựng nước (cái cốc).",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "an-uong",
+      "level": "recognize",
+      "hint": "Pinyin: mǐfàn, chá, shuǐ, píngguǒ, bēizi | Hán–Việt: mễ phạn, trà, thủy, bình quả, bôi tử.",
+      "analogy": "Cái cốc chứa nước nhưng không ăn uống được!",
+      "optionExplanations": {
+        "4": "杯子 là cái cốc (đồ dùng), không phải đồ ăn thức uống."
+      }
+    },
+    {
+      "question": "Ba động từ 去, 来, 回 khác nhau ở hướng di chuyển như thế nào?",
+      "questionType": "single",
+      "options": [
+        "去: đi xa khỏi chỗ mình; 来: đến gần phía mình; 回: quay về nơi gốc (nhà/nước)",
+        "去: quay về; 来: đi xa; 回: đứng yên",
+        "Cả ba hoàn toàn đồng nghĩa",
+        "Chỉ có 回 mới đi được với 学校 và 家"
+      ],
+      "correctIndices": [0],
+      "explanation": "去 (đi tới chỗ khác), 来 (lại đây/đến phía người nói), 回 (về lại nhà/quê/trường quen thuộc).",
+      "points": 1,
+      "durationSeconds": 60,
+      "topic": "di-lai",
+      "level": "understand",
+      "hint": "Pinyin: qù / lái / huí | Hán–Việt: khứ / lai / hồi.",
+      "analogy": "Ở Việt Nam nói 回家 (về nhà), 你来我这儿 (bạn đến chỗ tôi), 我去北京 (tôi đi Bắc Kinh).",
+      "optionExplanations": {
+        "1": "Mô tả ngược hoàn toàn hướng di chuyển.",
+        "2": "Ba động từ chỉ ba hướng khác nhau rõ rệt.",
+        "3": "去 cũng đi được với 学校 và 家 (tới thăm nhà bạn: 去他家)."
+      }
+    },
+    {
+      "question": "Để phân biệt 哪儿 (ở đâu?) và 那儿 (ở đằng kia), cần chú ý chi tiết nào?",
+      "questionType": "single",
+      "options": [
+        "Hai từ đọc y hệt nhau và viết giống hệt nhau",
+        "那儿 có bộ 口 và dùng để đặt câu hỏi",
+        "哪儿 chỉ dùng khi hỏi tên người",
+        "哪儿 có bộ 口 bên trái và đọc thanh 3 (nǎr); 那儿 không có 口 và đọc thanh 4 (nàr)"
+      ],
+      "correctIndices": [3],
+      "explanation": "Mẹo siêu dễ nhớ: 哪 (hỏi “nào”) có bộ 口 (cái miệng) để mở miệng hỏi! 那 (đó/kia) không có 口.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "di-lai",
+      "level": "understand",
+      "hint": "Pinyin: nǎr vs nàr | Hán–Việt: na nhi (thêm 口 để hỏi).",
+      "analogy": "Muốn hỏi “ở đâu?” phải mở miệng (口) ra → chữ 哪 có thêm bộ 口 bên trái.",
+      "optionExplanations": {
+        "0": "Khác cả chữ viết lẫn thanh điệu (thanh 3 vs thanh 4).",
+        "1": "Đảo ngược bộ 口 giữa hai chữ.",
+        "2": "Hỏi tên dùng 什么名字, hỏi người dùng 谁."
+      }
+    },
+    {
+      "question": "Từ 出租车 là phương tiện giao thông nào?",
+      "questionType": "single",
+      "options": ["Tàu hỏa", "Xe đạp", "Xe taxi", "Máy bay"],
+      "correctIndices": [2],
+      "explanation": "出租车 (chūzūchē - Hán–Việt: xuất tô xa = xe cho thuê) là xe taxi.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "di-lai",
+      "level": "recognize",
+      "hint": "Pinyin: chūzūchē | Hán–Việt: xuất tô xa (xe cho thuê).",
+      "analogy": "Thấy chữ 车 (xa) cuối từ là biết ngay phương tiện đường bộ.",
+      "optionExplanations": {
+        "0": "Tàu hỏa là 火车.",
+        "1": "Xe đạp là 自行车.",
+        "3": "Máy bay là 飞机."
+      }
+    },
+    {
+      "question": "Trong câu “火车站在前面”, hai từ 火车站 và 前面 có nghĩa gì?",
+      "questionType": "single",
+      "options": [
+        "Nhà hàng ở phía trước",
+        "Ga tàu hỏa ở phía trước",
+        "Sân bay ở phía sau",
+        "Trường học ở bên trong"
+      ],
+      "correctIndices": [1],
+      "explanation": "火车站 (ga tàu hỏa: lửa + xe + trạm); 前面 (phía trước).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "di-lai",
+      "level": "understand",
+      "hint": "Pinyin: huǒchēzhàn zài qiánmiàn | Hán–Việt: hỏa xa trạm tại tiền diện.",
+      "analogy": "Hỏa (火) + Xa (车) = tàu hỏa chạy hơi nước ngày xưa, thêm 站 = nhà ga.",
+      "optionExplanations": {
+        "0": "Nhà hàng là 饭店.",
+        "2": "Phía sau là 后面, sân bay là 飞机场.",
+        "3": "Bên trong là 里面, trường học là 学校."
+      }
+    },
+    {
+      "question": "Cụm từ 坐飞机 có nghĩa là gì?",
+      "questionType": "single",
+      "options": [
+        "Đi bằng máy bay",
+        "Lái xe taxi",
+        "Mua vé xem phim",
+        "Ngồi trên ghế gỗ"
+      ],
+      "correctIndices": [0],
+      "explanation": "Tiếng Trung dùng 坐 (zuò - ngồi) cho các phương tiện ngồi trong khoang: 坐飞机 (đi máy bay), 坐出租车 (đi taxi), 坐火车 (đi tàu hỏa).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "di-lai",
+      "level": "apply",
+      "hint": "Pinyin: zuò fēijī | Hán–Việt: tọa phi cơ.",
+      "analogy": "Lên máy bay/tàu xe ta ngồi trong khoang → dùng động từ 坐.",
+      "optionExplanations": {
+        "1": "Lái xe dùng động từ 开 (开车).",
+        "2": "Xem phim là 看电影.",
+        "3": "Ghế là 椅子."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các từ chỉ địa điểm hoặc phương vị trong chủ đề đi lại HSK 1:",
+      "questionType": "multi",
+      "options": ["飞机", "学校", "北京", "火车站", "前面"],
+      "correctIndices": [1, 2, 3, 4],
+      "explanation": "学校 (trường), 北京 (Bắc Kinh), 火车站 (ga tàu), 前面 (phía trước) đều là địa điểm/phương vị. 飞机 (máy bay) là phương tiện.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "di-lai",
+      "level": "recognize",
+      "hint": "Pinyin: xuéxiào, Běijīng, huǒchēzhàn, qiánmiàn, fēijī | Hán–Việt: học hiệu, Bắc Kinh, hỏa xa trạm, tiền diện, phi cơ.",
+      "analogy": "Loại phương tiện bay ra khỏi nhóm địa điểm và hướng.",
+      "optionExplanations": {
+        "0": "飞机 là phương tiện giao thông, không phải địa điểm."
+      }
+    },
+    {
+      "question": "Hai chữ 买 (mǎi) và 卖 (mài) rất dễ nhầm. Nghĩa đúng của 买 là gì?",
+      "questionType": "single",
+      "options": ["Trả tiền", "Mặc thử", "Mua", "Bán"],
+      "correctIndices": [2],
+      "explanation": "买 (mǎi, thanh 3) = mua. 卖 (mài, thanh 4) = bán — có thêm chữ 十 phía trên (mẹo: “bán” phải thêm 10 đồng!).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "mua-sam",
+      "level": "understand",
+      "hint": "Pinyin: mǎi | Hán–Việt: mãi (khác 卖 mại = bán).",
+      "analogy": "Thêm nét 十 lên đầu 买 mới thành 卖 (bán phải có lời!).",
+      "optionExplanations": {
+        "0": "Không phải động từ trả tiền.",
+        "1": "Không phải mặc thử.",
+        "3": "Bán là 卖 (mài, có thêm chữ 十 phía trên)."
+      }
+    },
+    {
+      "question": "Phân biệt hai từ ghép với 电 (điện): 电脑 và 电视 lần lượt nghĩa là gì?",
+      "questionType": "single",
+      "options": [
+        "Bóng đèn và quạt điện",
+        "Máy tính và tivi",
+        "Tivi và máy tính",
+        "Điện thoại và máy ảnh"
+      ],
+      "correctIndices": [1],
+      "explanation": "电脑 (điện + não = bộ não điện tử → máy tính); 电视 (điện + thị = nhìn qua điện → tivi).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "mua-sam",
+      "level": "recognize",
+      "hint": "Pinyin: diànnǎo / diànshì | Hán–Việt: điện não / điện thị.",
+      "analogy": "Não suy nghĩ là máy tính; thị giác xem hình là tivi.",
+      "optionExplanations": {
+        "0": "Không phải nghĩa bóng đèn hay quạt.",
+        "2": "Bị đảo ngược thứ tự hai từ.",
+        "3": "Điện thoại là 电话."
+      }
+    },
+    {
+      "question": "Câu “这件衣服很漂亮” khen món đồ nào?",
+      "questionType": "single",
+      "options": [
+        "Bộ quần áo này rất đẹp",
+        "Quyển sách này rất hay",
+        "Cái bàn này rất to",
+        "Cái cốc này rất nhỏ"
+      ],
+      "correctIndices": [0],
+      "explanation": "衣服 (yīfu) = quần áo; 漂亮 (piàoliang) = xinh đẹp.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "mua-sam",
+      "level": "understand",
+      "hint": "Pinyin: zhè jiàn yīfu hěn piàoliang | Hán–Việt: giá kiện y phục ngận phiêu lượng.",
+      "analogy": "Thấy “y phục” (衣服) là biết ngay đang đứng trong tiệm quần áo.",
+      "optionExplanations": {
+        "1": "Quyển sách là 书.",
+        "2": "Cái bàn là 桌子.",
+        "3": "Cái cốc là 杯子."
+      }
+    },
+    {
+      "question": "Câu hỏi “你是老师吗？” dùng tiểu từ 吗 ở cuối câu để làm gì?",
+      "questionType": "single",
+      "options": [
+        "Nhấn mạnh sự phủ định “không phải”",
+        "Hỏi lại nối tiếp “còn bạn thì sao?”",
+        "Chỉ hành động đã kết thúc trong quá khứ",
+        "Biến câu khẳng định thành câu hỏi Có/Không"
+      ],
+      "correctIndices": [3],
+      "explanation": "吗 (ma) đặt ở cuối câu trần thuật để tạo thành câu hỏi Có/Không mà không cần đảo trật tự từ.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "mua-sam",
+      "level": "understand",
+      "hint": "Pinyin: ma | Hán–Việt: ma (trợ từ nghi vấn).",
+      "analogy": "吗 giống hệt chữ “...phải không?” hay “...à?” ở cuối câu tiếng Việt.",
+      "optionExplanations": {
+        "0": "Phủ định dùng 不 hoặc 没.",
+        "1": "Hỏi nối tiếp dùng 呢 (ne).",
+        "2": "Hành động hoàn thành dùng 了 (le)."
+      }
+    },
+    {
+      "question": "Bạn mua đồ ở đâu? Chọn đúng cặp từ “cửa hàng” và “tiền”:",
+      "questionType": "single",
+      "options": ["学校 và 水", "饭店 và 猫", "商店 và 钱", "医院 và 书"],
+      "correctIndices": [2],
+      "explanation": "商店 (shāngdiàn - thương điếm) = cửa hàng; 钱 (qián - tiền, có bộ Kim 钅).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "mua-sam",
+      "level": "recognize",
+      "hint": "Pinyin: shāngdiàn / qián | Hán–Việt: thương điếm / tiền.",
+      "analogy": "Đi mua sắm cần 2 thứ cơ bản: cửa hàng (商店) và tiền (钱).",
+      "optionExplanations": {
+        "0": "学校 là trường học, 水 là nước.",
+        "1": "饭店 là nhà hàng, 猫 là mèo.",
+        "3": "医院 là bệnh viện, 书 là sách."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các danh từ chỉ ĐỒ VẬT hoặc NỘI THẤT thường mua sắm trong HSK 1:",
+      "questionType": "multi",
+      "options": ["衣服", "怎么", "书", "桌子", "椅子"],
+      "correctIndices": [0, 2, 3, 4],
+      "explanation": "书 (sách), 桌子 (bàn), 椅子 (ghế), 衣服 (quần áo) đều là danh từ đồ vật. 怎么 (như thế nào) là đại từ nghi vấn.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "mua-sam",
+      "level": "recognize",
+      "hint": "Pinyin: shū, zhuōzi, yǐzi, yīfu, zěnme | Hán–Việt: thư, trác tử, ỷ tử, y phục, chẩm ma.",
+      "analogy": "桌子 và 椅子 đều có bộ Mộc 木 (gỗ) và đuôi 子.",
+      "optionExplanations": {
+        "1": "怎么 (zěnme) nghĩa là “thế nào / làm sao”, không phải đồ vật."
+      }
+    }
+  ]
+}

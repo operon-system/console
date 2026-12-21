@@ -87,6 +87,7 @@ export interface QuizDetailRecord {
   description: string;
   difficulty: string;
   id: string;
+  language?: string;
   logo?: string;
   questions: QuizQuestionRecord[];
   source: string;

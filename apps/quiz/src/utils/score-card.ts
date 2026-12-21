@@ -46,6 +46,28 @@ function fitWithEllipsis(
   return '\u2026';
 }
 
+const CJK_RE = /[\u3400-\u4DBF\u4E00-\u9FFF\u3000-\u303F\uFF00-\uFFEF]/;
+
+function splitLongCjkToken(
+  ctx: Pick<CanvasRenderingContext2D, 'measureText'>,
+  token: string,
+  maxWidth: number,
+): string[] {
+  const chunks: string[] = [];
+  let acc = '';
+  for (const ch of [...token]) {
+    const candidate = `${acc}${ch}`;
+    if (acc && ctx.measureText(candidate).width > maxWidth) {
+      chunks.push(acc);
+      acc = ch;
+    } else {
+      acc = candidate;
+    }
+  }
+  if (acc) chunks.push(acc);
+  return chunks;
+}
+
 export function wrapText(
   ctx: Pick<CanvasRenderingContext2D, 'measureText'>,
   text: string,
@@ -55,12 +77,21 @@ export function wrapText(
   if (maxLines <= 0) return [];
   const trimmed = text.trim();
   if (!trimmed) return [];
-  const words = trimmed.split(/\s+/);
+  const rawWords = trimmed.split(/\s+/);
+  const words = rawWords.flatMap((word) =>
+    CJK_RE.test(word) && ctx.measureText(word).width > maxWidth
+      ? splitLongCjkToken(ctx, word, maxWidth)
+      : [word],
+  );
   const lines: string[] = [];
   let current = '';
 
   for (const word of words) {
-    const candidate = current ? `${current} ${word}` : word;
+    const sep =
+      current && CJK_RE.test(current.slice(-1)) && CJK_RE.test(word[0] ?? '')
+        ? ''
+        : ' ';
+    const candidate = current ? `${current}${sep}${word}` : word;
     if (ctx.measureText(candidate).width <= maxWidth) {
       current = candidate;
       continue;

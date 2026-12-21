@@ -4,10 +4,12 @@ import {
   cleanSpeechText,
   clearSpeechDiagnostics,
   detectSpeechLang,
+  extractHanziText,
   getSpeechDiagnostics,
   needsUserGestureForSpeech,
   pickSpeechVoice,
   speakText,
+  splitSpeechSegments,
   stopSpeech,
 } from '../utils/speech';
 
@@ -267,5 +269,95 @@ describe('speech helpers', () => {
         Reflect.deleteProperty(navigator, 'userActivation');
       }
     }
+  });
+
+  it('detects Hanzi, extracts Hanzi for flashcard TTS, and splits mixed Vi/Zh segments', () => {
+    expect(detectSpeechLang('你好', 'vi-VN')).toBe('zh-CN');
+    expect(detectSpeechLang('Từ 你好 có nghĩa là gì?', 'zh-CN')).toBe('vi-VN');
+    expect(extractHanziText('买 (mǎi)')).toBe('买');
+    expect(extractHanziText('你好世界 · hello')).toBe('你好世界');
+    expect(splitSpeechSegments('Từ 你好 nghĩa là gì?', 'zh-CN')).toEqual([
+      { lang: 'vi-VN', text: 'Từ' },
+      { lang: 'zh-CN', text: '你好' },
+      { lang: 'vi-VN', text: 'nghĩa là gì?' },
+    ]);
+    expect(splitSpeechSegments('谢谢你', 'vi-VN')).toEqual([
+      { lang: 'zh-CN', text: '谢谢你' },
+    ]);
+  });
+
+  it('speaks mixed Vietnamese and Hanzi segments sequentially with matching voices', () => {
+    vi.useFakeTimers();
+    vi.advanceTimersByTime(200);
+    const viVoice = {
+      lang: 'vi-VN',
+      localService: true,
+      name: 'HoaiMy',
+    } as SpeechSynthesisVoice;
+    const zhVoice = {
+      lang: 'zh-CN',
+      localService: true,
+      name: 'Xiaoxiao',
+    } as SpeechSynthesisVoice;
+
+    const spoken: Array<{ lang: string; text: string; voice?: string }> = [];
+    class MockUtterance {
+      lang = '';
+      rate = 1;
+      text: string;
+      voice: null | SpeechSynthesisVoice = null;
+      private listeners = new Map<string, Set<(event: unknown) => void>>();
+      constructor(text: string) {
+        this.text = text;
+      }
+      addEventListener(type: string, fn: (event: unknown) => void) {
+        const set = this.listeners.get(type) ?? new Set();
+        set.add(fn);
+        this.listeners.set(type, set);
+      }
+      emit(type: string, payload: unknown) {
+        for (const fn of this.listeners.get(type) ?? []) {
+          fn(payload);
+        }
+      }
+      removeEventListener(type: string, fn: (event: unknown) => void) {
+        this.listeners.get(type)?.delete(fn);
+      }
+    }
+
+    vi.stubGlobal('SpeechSynthesisUtterance', MockUtterance);
+    Object.defineProperty(window, 'speechSynthesis', {
+      configurable: true,
+      value: {
+        cancel: vi.fn(),
+        getVoices: () => [viVoice, zhVoice],
+        paused: false,
+        pending: false,
+        resume: vi.fn(),
+        speak: (utt: MockUtterance) => {
+          spoken.push({
+            lang: utt.lang,
+            text: utt.text,
+            voice: utt.voice?.name,
+          });
+          utt.emit('end', {});
+        },
+        speaking: false,
+      },
+    });
+
+    const onEnd = vi.fn();
+    speakText('Từ 你好 là gì?', 'zh-CN', onEnd);
+    expect(spoken).toEqual([
+      { lang: 'vi-VN', text: 'Từ', voice: 'HoaiMy' },
+      { lang: 'zh-CN', text: '你好', voice: 'Xiaoxiao' },
+      { lang: 'vi-VN', text: 'là gì?', voice: 'HoaiMy' },
+    ]);
+    expect(onEnd).toHaveBeenCalledTimes(1);
+
+    const diag = getSpeechDiagnostics();
+    expect(diag.zhVoiceCount).toBe(1);
+    expect(diag.matchedZhVoice).toContain('Xiaoxiao');
+    vi.unstubAllGlobals();
   });
 });

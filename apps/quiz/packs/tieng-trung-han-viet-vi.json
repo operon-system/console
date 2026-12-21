@@ -1,0 +1,959 @@
+{
+  "$schema": "./quiz-pack.schema.json",
+  "id": "tieng-trung-han-viet-vi",
+  "slug": "tieng-trung-han-viet-vi",
+  "title": "Tiếng Trung cơ bản: Từ Hán–Việt & Bẫy nghĩa giả",
+  "description": "30 câu trắc nghiệm giúp người Việt tận dụng vốn từ Hán–Việt (电话, 时间, 准备, 学校, 医生...) và tránh các bẫy đồng hình khác nghĩa kinh điển (走, 便宜, 汤, 丈夫, 告诉...). Kèm 4 bài học, 20 thẻ thuật ngữ và 4 bảng so sánh.",
+  "category": "tieng-trung",
+  "difficulty": "easy",
+  "language": "zh-CN",
+  "published": true,
+  "tags": ["tieng-trung", "nguoi-moi", "han-viet", "hsk-1"],
+  "logo": "/logos/chinese.svg",
+  "lessons": [
+    {
+      "id": "l-dong-nghia",
+      "title": "Kho báu từ Hán–Việt cùng nghĩa",
+      "summary": "Người Việt học tiếng Trung có lợi thế khổng lồ: rất nhiều từ ghép hai âm tiết trùng nghĩa gần như hoàn toàn với từ Hán–Việt như 电话 (điện thoại), 时间 (thời gian), 准备 (chuẩn bị), 学校 (học hiệu → trường học), 医生 (y sinh → bác sĩ), 问题 (vấn đề), 决定 (quyết định), 注意 (chú ý), 介绍 (giới thiệu), 公司 (công ty), 银行 (ngân hàng).",
+      "analogy": "Âm Hán–Việt như chiếc cầu sẵn có bắc qua sông: bạn không phải xây từ đầu, chỉ cần nhận diện đúng chữ giản thể và học cách phát âm Pinyin.",
+      "terms": ["电话", "时间", "准备", "学校", "医生", "问题", "决定", "注意"],
+      "topic": "dong-nghia"
+    },
+    {
+      "id": "l-chuyen-am",
+      "title": "Quy luật chuyển âm Hán–Việt → Pinyin",
+      "summary": "Rất nhiều cặp âm đầu biến đổi có quy luật rõ ràng giữa Hán–Việt và tiếng Quan Thoại: đ ↔ d/t (电 điện → diàn, 通 thông → tōng), nh ↔ r (人 nhân → rén, 日 nhật → rì), ph ↔ f (饭 phạn → fàn, 房 phòng → fáng), v ↔ w (问 vấn → wèn, 午 ngọ → wǔ), th/s ↔ s/sh (时 thời → shí, 三 tam → sān). Nhớ quy luật giúp bạn đoán cả cách đọc lẫn nghĩa.",
+      "analogy": "Giống hai người anh em sống ở hai vùng miền khác nhau: giọng có biến đổi nhưng nét mặt phụ âm đầu vẫn giữ họ hàng.",
+      "terms": ["đ ↔ d/t", "nh ↔ r", "ph ↔ f", "v ↔ w", "c/k ↔ j/q/x"],
+      "topic": "chuyen-am"
+    },
+    {
+      "id": "l-nghia-gia",
+      "title": "Bẫy từ đồng hình khác nghĩa (“bạn giả”)",
+      "summary": "Hán–Việt không phải lúc nào cũng dịch thẳng 1-1! Những bẫy dễ dính nhất cho người mới: 走 (tẩu) trong tiếng Trung hiện đại là đi bộ (không phải chạy); 便宜 (tiện nghi) là rẻ; 汤 (thang) là canh/súp (không phải đường 糖); 丈夫 (trượng phu) là chồng; 告诉 (cáo tố) là nói cho biết (không phải tố cáo); 爱人 (ái nhân) ở Trung Quốc đại lục là vợ/chồng; 小心 (tiểu tâm) là cẩn thận; 放心 (phóng tâm) là yên tâm; 东西 (đông tây) là đồ vật.",
+      "analogy": "Từ “bạn giả” giống hai chiếc hộp dán nhãn giống nhau nhưng ruột bên trong hoàn toàn khác: mở ra sai là hiểu ngược ngay.",
+      "terms": [
+        "走 (đi bộ)",
+        "便宜 (rẻ)",
+        "汤 (canh)",
+        "丈夫 (chồng)",
+        "告诉 (nói cho biết)",
+        "爱人 (vợ/chồng)",
+        "放心 (yên tâm)",
+        "小心 (cẩn thận)"
+      ],
+      "topic": "nghia-gia"
+    },
+    {
+      "id": "l-van-dung",
+      "title": "Áp dụng Hán–Việt vào ngữ cảnh câu",
+      "summary": "Khi đọc câu giao tiếp hoặc biển báo ngắn, luôn kiểm tra xem nghĩa Hán–Việt ghép vào câu có hợp lý không. Nếu nghe kỳ lạ (như “rất tiện nghi” sau chữ 太 hoặc “nói một cái đông tây”), hãy dừng lại 2 giây: rất có thể đó là bẫy nghĩa giả cần thay bằng nghĩa tiếng Trung hiện đại!",
+      "analogy": "Hán–Việt là tấm bản đồ phác thảo, còn ngữ cảnh cả câu là tấm biển xác nhận thực tế trước khi rẽ.",
+      "terms": ["太便宜了", "我告诉你", "买东西", "放心吧", "喝汤"],
+      "topic": "van-dung"
+    }
+  ],
+  "terms": [
+    {
+      "term": "电话 (diànhuà)",
+      "definition": "Điện thoại (nghĩa trùng khớp hoàn toàn với Hán–Việt).",
+      "analogy": "Âm đ → d (điện → diàn), th → h trong biến thể thoại → huà.",
+      "confuseWith": "手机 (shǒujī - điện thoại di động cầm tay)",
+      "example": "打电话\ndǎ diànhuà\ngọi điện thoại",
+      "topic": "dong-nghia"
+    },
+    {
+      "term": "时间 (shíjiān)",
+      "definition": "Thời gian.",
+      "analogy": "时 (thời) + 间 (gian) → đọc thẳng ra nghĩa tiếng Việt.",
+      "confuseWith": "点 (diǎn - giờ cụ thể trên đồng hồ)",
+      "example": "我没有时间。\nWǒ méiyǒu shíjiān.\nTôi không có thời gian.",
+      "topic": "dong-nghia"
+    },
+    {
+      "term": "准备 (zhǔnbèi)",
+      "definition": "Chuẩn bị, dự định.",
+      "analogy": "准 (chuẩn) + 备 (bị) → trùng khớp hoàn toàn.",
+      "confuseWith": "已经 (yǐjīng - đã xong rồi)",
+      "example": "你准备好了吗？\nNǐ zhǔnbèi hǎo le ma?\nBạn chuẩn bị xong chưa?",
+      "topic": "dong-nghia"
+    },
+    {
+      "term": "学校 (xuéxiào)",
+      "definition": "Trường học (Hán–Việt: học hiệu).",
+      "analogy": "Đảo nhẹ từ “hiệu học” thành “trường học”.",
+      "confuseWith": "学生 (xuésheng - học sinh)",
+      "example": "我去学校。\nWǒ qù xuéxiào.\nTôi đi tới trường.",
+      "topic": "dong-nghia"
+    },
+    {
+      "term": "医生 (yīshēng)",
+      "definition": "Bác sĩ (Hán–Việt: y sinh).",
+      "analogy": "Ngành y (医) + sinh/người làm nghề (生).",
+      "confuseWith": "医院 (yīyuàn - bệnh viện)",
+      "example": "他是医生。\nTā shì yīshēng.\nAnh ấy là bác sĩ.",
+      "topic": "dong-nghia"
+    },
+    {
+      "term": "问题 (wèntí)",
+      "definition": "Câu hỏi hoặc vấn đề.",
+      "analogy": "问 (vấn - hỏi) + 题 (đề - đề mục).",
+      "confuseWith": "没关系 (méi guānxi - không sao đâu, đáp lại lời xin lỗi)",
+      "example": "没问题！\nMéi wèntí!\nKhông vấn đề gì!",
+      "topic": "dong-nghia"
+    },
+    {
+      "term": "决定 (juédìng)",
+      "definition": "Quyết định (danh từ hoặc động từ).",
+      "analogy": "Âm qu/đ chuyển thẳng sang j/d: quyết → jué, định → dìng.",
+      "confuseWith": "规定 (guīdìng - quy định)",
+      "example": "我决定了。\nWǒ juédìng le.\nTôi quyết định rồi.",
+      "topic": "dong-nghia"
+    },
+    {
+      "term": "注意 (zhùyì)",
+      "definition": "Chú ý, để tâm cẩn trọng.",
+      "analogy": "注 (chú) + 意 (ý) — dùng nhiều trên biển báo.",
+      "confuseWith": "主意 (zhǔyi - ý tưởng, sáng kiến; khác thanh điệu!)",
+      "example": "注意安全！\nZhùyì ānquán!\nChú ý an toàn!",
+      "topic": "dong-nghia"
+    },
+    {
+      "term": "介绍 (jièshào)",
+      "definition": "Giới thiệu.",
+      "analogy": "Âm gi → j (giới → jiè).",
+      "confuseWith": "认识 (rènshi - làm quen, biết nhau)",
+      "example": "我介绍一下。\nWǒ jièshào yíxià.\nTôi xin giới thiệu một chút.",
+      "topic": "dong-nghia"
+    },
+    {
+      "term": "公司 (gōngsī)",
+      "definition": "Công ty.",
+      "analogy": "公 (công) + 司 (ty).",
+      "confuseWith": "工厂 (gōngchǎng - nhà máy/công xưởng)",
+      "example": "他在大公司工作。\nTā zài dà gōngsī gōngzuò.\nAnh ấy làm việc ở công ty lớn.",
+      "topic": "dong-nghia"
+    },
+    {
+      "term": "走 (zǒu)",
+      "definition": "Đi bộ, rời đi (bẫy nghĩa giả: KHÔNG phải “chạy” như “tẩu thoát” tiếng Việt).",
+      "analogy": "Trong tiếng Trung cổ 走 là chạy, nhưng hiện đại nghĩa là đi bộ; chạy dùng 跑 (pǎo).",
+      "confuseWith": "跑 (pǎo - chạy nhanh)",
+      "example": "我们走吧。\nWǒmen zǒu ba.\nChúng ta đi thôi.",
+      "topic": "nghia-gia"
+    },
+    {
+      "term": "便宜 (piányi)",
+      "definition": "Rẻ, giá mềm (bẫy nghĩa giả: KHÔNG phải “tiện nghi”!).",
+      "analogy": "Đồ tiện lợi, vừa túi tiền → nghĩa hiện đại chốt là “giá rẻ”.",
+      "confuseWith": "方便 (fāngbiàn - thuận tiện / tiện nghi)",
+      "example": "这个很便宜。\nZhège hěn piányi.\nCái này rất rẻ.",
+      "topic": "nghia-gia"
+    },
+    {
+      "term": "汤 (tāng)",
+      "definition": "Canh, súp, nước lèo (bẫy nghĩa giả: KHÔNG phải “đường” ăn!).",
+      "analogy": "Cặp đồng âm gần giống cực dễ nhầm trong nhà hàng: 汤 (tāng - canh) vs 糖 (táng - đường).",
+      "confuseWith": "糖 (táng - đường, kẹo; có bộ 米 gạo)",
+      "example": "我想喝汤。\nWǒ xiǎng hē tāng.\nTôi muốn uống canh.",
+      "topic": "nghia-gia"
+    },
+    {
+      "term": "丈夫 (zhàngfu)",
+      "definition": "Chồng (Hán–Việt: trượng phu).",
+      "analogy": "Không chỉ người đàn ông vạm vỡ chung chung mà chỉ trực tiếp “người chồng”.",
+      "confuseWith": "先生 (xiānsheng - ông/ngài, cũng có nghĩa lịch sự là chồng)",
+      "example": "这是我丈夫。\nZhè shì wǒ zhàngfu.\nĐây là chồng tôi.",
+      "topic": "nghia-gia"
+    },
+    {
+      "term": "告诉 (gàosu)",
+      "definition": "Nói cho biết, bảo cho nghe (bẫy nghĩa giả: KHÔNG phải “tố cáo” kiện tụng!).",
+      "analogy": "Cáo (告) ngày nay mang nghĩa thông báo nhẹ nhàng (như 广告 quảng cáo).",
+      "confuseWith": "投诉 (tóusù - khiếu nại, tố cáo dịch vụ)",
+      "example": "请告诉我。\nQǐng gàosu wǒ.\nXin hãy nói cho tôi biết.",
+      "topic": "nghia-gia"
+    },
+    {
+      "term": "爱人 (àiren)",
+      "definition": "Ở Trung Quốc đại lục nghĩa là vợ hoặc chồng (KHÔNG phải “người yêu chưa cưới”).",
+      "analogy": "Dùng lịch sự để giới thiệu bạn đời đã kết hôn.",
+      "confuseWith": "男朋友 / 女朋友 (bạn trai / bạn gái)",
+      "example": "我爱人是老师。\nWǒ àiren shì lǎoshī.\nVợ/chồng tôi là giáo viên.",
+      "topic": "nghia-gia"
+    },
+    {
+      "term": "放心 (fàngxīn)",
+      "definition": "Yên tâm (bẫy nghĩa giả: KHÔNG phải “buông thả” hay “lơ là”).",
+      "analogy": "Đặt (放) trái tim (心) xuống khỏi trạng thái treo lơ lửng → hết lo, yên tâm.",
+      "confuseWith": "小心 (xiǎoxīn - cẩn thận, coi chừng)",
+      "example": "你放心吧。\nNǐ fàngxīn ba.\nBạn cứ yên tâm đi.",
+      "topic": "nghia-gia"
+    },
+    {
+      "term": "小心 (xiǎoxīn)",
+      "definition": "Cẩn thận, coi chừng (bẫy nghĩa giả: KHÔNG phải “hẹp hòi, nhỏ nhen”!).",
+      "analogy": "Thu nhỏ (小) trái tim (心) lại để bước từng bước thật dè dặt, cẩn trọng.",
+      "confuseWith": "小气 (xiǎoqì - keo kiệt, nhỏ nhen)",
+      "example": "路上小心！\nLùshang xiǎoxīn!\nĐi đường cẩn thận nhé!",
+      "topic": "nghia-gia"
+    },
+    {
+      "term": "东西 (dōngxi)",
+      "definition": "Đồ vật, thứ, món đồ (đọc thanh nhẹ ở xi; KHÔNG nói phương hướng Đông–Tây!).",
+      "analogy": "Chợ xưa bày hàng dọc phố Đông–Tây nên người mua nói “mua đông tây” thành “mua đồ”.",
+      "confuseWith": "东边 / 西边 (dōngbiān / xībiān - phía đông / phía tây)",
+      "example": "我去买东西。\nWǒ qù mǎi dōngxi.\nTôi đi mua đồ.",
+      "topic": "nghia-gia"
+    },
+    {
+      "term": "认真 (rènzhēn)",
+      "definition": "Chăm chỉ, nghiêm túc, tận tâm (Hán–Việt: nhận chân).",
+      "analogy": "Nhìn nhận (认) đúng sự thật (真) → làm việc hết sức nghiêm túc.",
+      "confuseWith": "认识 (rènshi - quen biết)",
+      "example": "他学习很认真。\nTā xuéxí hěn rènzhēn.\nAnh ấy học rất chăm chỉ/nghiêm túc.",
+      "topic": "van-dung"
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "cmp-zou-pao",
+      "title": "走 (đi bộ) vs 跑 (chạy)",
+      "columns": ["走 (zǒu - Hán–Việt: tẩu)", "跑 (pǎo - chạy)"],
+      "analogy": "Nhớ nhanh: tiếng Việt “tẩu thoát” nghĩa chạy trốn, nhưng tiếng Trung hiện đại 走 chỉ là đi bộ!",
+      "rows": [
+        {
+          "aspect": "Nghĩa hiện đại",
+          "a": "Đi bộ, rời khỏi",
+          "b": "Chạy nhanh"
+        },
+        {
+          "aspect": "Ví dụ câu",
+          "a": "我走回家 (Tôi đi bộ về nhà)",
+          "b": "他跑很快 (Anh ấy chạy rất nhanh)"
+        },
+        {
+          "aspect": "Mức độ bẫy Hán–Việt",
+          "a": "Rất cao (hay bị hiểu thành chạy)",
+          "b": "Không trùng Hán–Việt phổ biến"
+        }
+      ]
+    },
+    {
+      "id": "cmp-pianyi-fangbian",
+      "title": "便宜 (rẻ) vs 方便 (thuận tiện)",
+      "columns": [
+        "便宜 (piányi - tiện nghi giả)",
+        "方便 (fāngbiàn - thuận tiện)"
+      ],
+      "rows": [
+        {
+          "aspect": "Nghĩa thực tế",
+          "a": "Giá rẻ, không đắt",
+          "b": "Thuận tiện, dễ dàng"
+        },
+        {
+          "aspect": "Trái nghĩa",
+          "a": "贵 (guì - đắt)",
+          "b": "不方便 (bù fāngbiàn - bất tiện)"
+        },
+        {
+          "aspect": "Ngữ cảnh hay gặp",
+          "a": "Mua sắm, mặc cả",
+          "b": "Đi lại, liên hệ, hỏi đường"
+        }
+      ]
+    },
+    {
+      "id": "cmp-tang-tang",
+      "title": "汤 (canh) vs 糖 (đường)",
+      "columns": ["汤 (tāng - thanh 1)", "糖 (táng - thanh 2)"],
+      "analogy": "Thanh 1 nhẹ như húp thìa canh (汤); có bộ 米 gạo bên trái là kẹo đường (糖).",
+      "rows": [
+        {
+          "aspect": "Bộ thủ gợi nghĩa",
+          "a": "氵 (ba chấm thủy - nước lỏng)",
+          "b": "米 (hạt gạo - tinh bột/đường)"
+        },
+        {
+          "aspect": "Nghĩa tiếng Việt",
+          "a": "Canh, súp, nước dùng",
+          "b": "Đường ăn, viên kẹo"
+        },
+        {
+          "aspect": "Động từ đi kèm",
+          "a": "喝汤 (uống canh)",
+          "b": "加糖 (thêm đường) / 吃糖 (ăn kẹo)"
+        }
+      ]
+    },
+    {
+      "id": "cmp-false-friends",
+      "title": "Bẫy Hán–Việt: Nghĩa tiếng Trung vs Nghĩa Việt dễ nhầm",
+      "columns": ["Nghĩa tiếng Trung chuẩn", "Nghĩa tiếng Việt dễ nhầm"],
+      "rows": [
+        {
+          "aspect": "告诉 (cáo tố)",
+          "a": "Nói cho biết, bảo",
+          "b": "Tố cáo, kiện tụng"
+        },
+        {
+          "aspect": "小心 (tiểu tâm)",
+          "a": "Cẩn thận, coi chừng",
+          "b": "Nhỏ nhen, hẹp hòi"
+        },
+        {
+          "aspect": "放心 (phóng tâm)",
+          "a": "Yên tâm, an lòng",
+          "b": "Buông thả, thiếu trách nhiệm"
+        },
+        {
+          "aspect": "东西 (đông tây)",
+          "a": "Đồ vật, hàng hóa",
+          "b": "Hướng đông và hướng tây"
+        },
+        {
+          "aspect": "爱人 (ái nhân)",
+          "a": "Vợ hoặc chồng (đã cưới)",
+          "b": "Người yêu / bạn trai-gái"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "Từ 电话 (diànhuà) có nghĩa là gì trong tiếng Việt?",
+      "questionType": "single",
+      "options": ["Bưu điện", "Truyền hình", "Máy tính", "Điện thoại"],
+      "correctIndices": [3],
+      "explanation": "电话 có âm Hán–Việt là “điện thoại” và nghĩa tiếng Trung hiện đại trùng khớp hoàn toàn.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "dong-nghia",
+      "level": "recognize",
+      "hint": "Hán–Việt: Điện thoại.",
+      "analogy": "Cả hai tiếng đều đi thẳng từ âm Hán–Việt sang đời sống hằng ngày.",
+      "optionExplanations": {
+        "0": "Bưu điện là 邮局 (yóujú).",
+        "1": "Truyền hình là 电视 (diànshì).",
+        "2": "Máy tính là 电脑 (diànnǎo)."
+      }
+    },
+    {
+      "question": "Trong câu “我没有时间”, từ 时间 (shíjiān) mang nghĩa gì?",
+      "questionType": "single",
+      "options": ["Không gian", "Địa điểm", "Thời gian", "Thời tiết"],
+      "correctIndices": [2],
+      "explanation": "时间 (Hán–Việt: thời gian) → “Tôi không có thời gian”.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "dong-nghia",
+      "level": "recognize",
+      "hint": "Hán–Việt: Thời gian.",
+      "analogy": "Nhận mặt 日 (ngày/mặt trời) trong 时 là liên tưởng ngay đến thời gian.",
+      "optionExplanations": {
+        "0": "Không gian là 空间 (kōngjiān).",
+        "1": "Địa điểm là 地方 (dìfang) hoặc 地点 (dìdiǎn).",
+        "3": "Thời tiết là 天气 (tiānqì)."
+      }
+    },
+    {
+      "question": "Khi bạn bè hỏi “你准备好了吗？”, từ 准备 (zhǔnbèi) nghĩa là gì?",
+      "questionType": "single",
+      "options": ["Kết thúc", "Chuẩn bị", "Chúc mừng", "Kiểm tra"],
+      "correctIndices": [1],
+      "explanation": "准备 (Hán–Việt: chuẩn bị). Cả câu hỏi: “Bạn chuẩn bị xong chưa?”.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "dong-nghia",
+      "level": "recognize",
+      "hint": "Hán–Việt: Chuẩn bị.",
+      "analogy": "Âm chuẩn (zhǔn) + bị (bèi) đọc lên nghe giống tiếng Việt gần như nguyên vẹn.",
+      "optionExplanations": {
+        "0": "Kết thúc là 结束 (jiéshù).",
+        "2": "Chúc mừng là 恭喜 (gōngxǐ).",
+        "3": "Kiểm tra là 检查 (jiǎnchá)."
+      }
+    },
+    {
+      "question": "Từ 学校 (xuéxiào) có nghĩa là gì?",
+      "questionType": "single",
+      "options": ["Trường học", "Học sinh", "Giáo viên", "Lớp học"],
+      "correctIndices": [0],
+      "explanation": "学校 (Hán–Việt: học hiệu) trong tiếng Việt hiện đại dùng là “trường học”.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "dong-nghia",
+      "level": "recognize",
+      "hint": "Hán–Việt: Học hiệu.",
+      "analogy": "Trong từ “hiệu trưởng” cũng dùng chữ “hiệu” (校) chỉ trường học.",
+      "optionExplanations": {
+        "1": "Học sinh là 学生 (xuésheng).",
+        "2": "Giáo viên là 老师 (lǎoshī).",
+        "3": "Lớp học là 教室 (jiàoshì)."
+      }
+    },
+    {
+      "question": "Nghĩa tiếng Việt chuẩn của từ 医生 (yīshēng) là gì?",
+      "questionType": "single",
+      "options": ["Bệnh viện", "Y tá", "Thuốc uống", "Bác sĩ"],
+      "correctIndices": [3],
+      "explanation": "医生 (Hán–Việt: y sinh) là danh từ chỉ bác sĩ nói chung.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "dong-nghia",
+      "level": "recognize",
+      "hint": "Hán–Việt: Y sinh.",
+      "analogy": "Ngành y (医) + người làm nghề (生) = bác sĩ.",
+      "optionExplanations": {
+        "0": "Bệnh viện là 医院 (yīyuàn).",
+        "1": "Y tá là 护士 (hùshi).",
+        "2": "Thuốc là 药 (yào)."
+      }
+    },
+    {
+      "question": "Khi ai đó nói “没问题！”, họ đang nói điều gì?",
+      "questionType": "single",
+      "options": [
+        "Không cần cảm ơn!",
+        "Không có tiền!",
+        "Không vấn đề gì!",
+        "Không có thời gian!"
+      ],
+      "correctIndices": [2],
+      "explanation": "问题 (Hán–Việt: vấn đề, câu hỏi). 没问题! = Không sao / Được thôi, không vấn đề gì!",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "dong-nghia",
+      "level": "understand",
+      "hint": "Hán–Việt: Vấn đề (ghép với 没 = không có).",
+      "analogy": "Cụm cửa miệng cực hữu ích để gật đầu đồng ý nhanh.",
+      "optionExplanations": {
+        "0": "Đừng khách sáo là 不客气.",
+        "1": "Không có tiền là 没钱.",
+        "3": "Không có thời gian là 没时间."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các từ tiếng Trung có nghĩa trùng khớp gần như hoàn toàn với âm Hán–Việt:",
+      "questionType": "multi",
+      "options": [
+        "决定 (juédìng - quyết định)",
+        "注意 (zhùyì - chú ý)",
+        "公司 (gōngsī - công ty)",
+        "便宜 (piányi - tiện nghi)"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "决定, 注意, 公司 đều trùng nghĩa với Hán–Việt. 便宜 là bẫy nghĩa giả: tiếng Trung nghĩa là “rẻ”, KHÔNG phải “tiện nghi”!",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "dong-nghia",
+      "level": "understand",
+      "hint": "Hán–Việt: quyết định, chú ý, công ty, tiện nghi — từ nào nghe quen nhưng nghĩa khác hẳn?",
+      "analogy": "Trong 4 người bạn tưởng quen, có một người đang đội mũ ngụy trang.",
+      "optionExplanations": {
+        "3": "便宜 là bẫy nổi tiếng: nghĩa tiếng Trung là giá rẻ, không phải tiện nghi (方便)."
+      }
+    },
+    {
+      "question": "Từ 银行 (yínháng) — ghép từ 银 (ngân - bạc) và 行 (hàng) — có nghĩa là gì?",
+      "questionType": "single",
+      "options": ["Ngân hàng", "Nhà hàng", "Siêu thị", "Cửa tiệm quần áo"],
+      "correctIndices": [0],
+      "explanation": "银行 (Hán–Việt: ngân hàng) giữ nguyên nghĩa gốc. Lưu ý chữ 行 ở đây đọc là háng (hàng/tiệm), không phải xíng.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "dong-nghia",
+      "level": "recognize",
+      "hint": "Hán–Việt: Ngân hàng.",
+      "analogy": "Chữ 银 (ngân) có bộ Kim 钅 liên quan tiền bạc.",
+      "optionExplanations": {
+        "1": "Nhà hàng là 饭店 (fàndiàn) hoặc 餐厅 (cāntīng).",
+        "2": "Siêu thị là 超市 (chāoshì).",
+        "3": "Tiệm quần áo là 服装店 (fúzhuāngdiàn)."
+      }
+    },
+    {
+      "question": "Quan sát cặp 电 (điện → diàn), 大 (đại → dà), 第 (đệ → dì). Phụ âm đầu “đ” Hán–Việt thường ứng với thanh mẫu Pinyin nào?",
+      "questionType": "single",
+      "options": ["f hoặc h", "r hoặc l", "w hoặc y", "d hoặc t"],
+      "correctIndices": [3],
+      "explanation": "Hầu hết chữ Hán–Việt bắt đầu bằng “đ” khi sang Pinyin đều chuyển sang d (电 diàn, 大 dà, 东 dōng) hoặc t (通 tōng, 同 tóng).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "chuyen-am",
+      "level": "understand",
+      "hint": "Hán–Việt: Điện, đại, đệ, đông (dōng).",
+      "analogy": "Nhìn chữ d viết trong Pinyin của những từ gốc “đ” như đang bỏ mất nét gạch ngang của chữ đ.",
+      "optionExplanations": {
+        "0": "f thường ứng với ph (饭 phạn → fàn).",
+        "1": "r thường ứng với nh (人 nhân → rén).",
+        "2": "w thường ứng với v (问 vấn → wèn)."
+      }
+    },
+    {
+      "question": "Theo quy luật chuyển âm từ nhóm “nh” Hán–Việt (nhân, nhật, nhận, nhiệt), Pinyin thường bắt đầu bằng thanh mẫu nào?",
+      "questionType": "single",
+      "options": [
+        "y (yén, yì, yèn, yè)",
+        "b (bén, bì, bèn, bè)",
+        "r (rén, rì, rèn, rè)",
+        "n (nén, nì, nèn, nè)"
+      ],
+      "correctIndices": [2],
+      "explanation": "Quy luật vàng cực hữu ích: Hán–Việt “nh” ↔ Pinyin “r” (人 nhân → rén, 日 nhật → rì, 认 nhận → rèn, 热 nhiệt → rè).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "chuyen-am",
+      "level": "understand",
+      "hint": "Hán–Việt: Nhân (人 rén), Nhật (日 rì), Nhiệt (热 rè).",
+      "analogy": "Mỗi khi gặp âm r uốn lưỡi trong Pinyin, hãy thử đổi sang “nh” để đoán nghĩa Hán–Việt!",
+      "optionExplanations": {
+        "0": "y không phải cặp tương ứng chính của nh.",
+        "1": "b thường tương ứng b/p.",
+        "3": "n thường tương ứng n (南 nam → nán, 年 niên → nián)."
+      }
+    },
+    {
+      "question": "Chữ 饭 (fàn - cơm), 房 (fáng - phòng), 飞 (fēi - bay) cho thấy âm đầu Pinyin “f” thường tương ứng với âm đầu Hán–Việt nào?",
+      "questionType": "single",
+      "options": [
+        "đ (đạn, đòng, đi)",
+        "ph (phạn, phòng, phi)",
+        "tr (trạn, tròng, tri)",
+        "ng (ngạn, ngòng, ngi)"
+      ],
+      "correctIndices": [1],
+      "explanation": "Quy luật rất đều đặn: f ↔ ph (饭 phạn, 房 phòng, 飞 phi, 放 phóng, 法 pháp).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "chuyen-am",
+      "level": "recognize",
+      "hint": "Hán–Việt: Phạn (cơm), phòng, phi (bay), pháp (luật).",
+      "analogy": "Tiếng Anh/Pinyin viết f còn tiếng Việt viết ph — cùng âm môi-răng.",
+      "optionExplanations": {
+        "0": "đ thường ứng d/t.",
+        "2": "tr thường ứng zh/ch (中 trung → zhōng).",
+        "3": "ng thường ứng w/ng/y."
+      }
+    },
+    {
+      "question": "Áp dụng quy luật Hán–Việt → Pinyin, từ “vấn đề” (问 = vấn) và “văn hóa” (文 = văn) có thanh mẫu bắt đầu là gì?",
+      "questionType": "single",
+      "options": [
+        "w (wèn, wén)",
+        "p (pèn, pén)",
+        "z (zèn, zén)",
+        "q (qèn, qén)"
+      ],
+      "correctIndices": [0],
+      "explanation": "Âm đầu Hán–Việt “v” thường ứng với “w” trong Pinyin (问 vấn → wèn, 文 văn → wén, 万 vạn → wàn, 为 vi → wèi).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "chuyen-am",
+      "level": "apply",
+      "hint": "Hán–Việt: Vấn (问), văn (文), vạn (万).",
+      "analogy": "Chữ v tròn môi biến thành w trong Pinyin.",
+      "optionExplanations": {
+        "1": "p thường ứng b/p Hán–Việt.",
+        "2": "z thường ứng t/ch Hán–Việt.",
+        "3": "q thường ứng kh/t/ch Hán–Việt."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các cặp chuyển âm Hán–Việt ↔ Pinyin ĐÚNG quy luật:",
+      "questionType": "multi",
+      "options": [
+        "ph ↔ f (饭 fàn, 法 fǎ)",
+        "v ↔ w (文 wén, 万 wàn)",
+        "đ ↔ d/t (电 diàn, 同 tóng)",
+        "nh ↔ r (人 rén, 热 rè)"
+      ],
+      "correctIndices": [0, 1, 2, 3],
+      "explanation": "Cả 4 cặp chuyển âm trên đều là quy luật cốt lõi giúp người Việt đoán nhanh cả nghĩa lẫn cách đọc chữ Hán.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "chuyen-am",
+      "level": "understand",
+      "hint": "Hán–Việt: Điện/đồng, nhân/nhiệt, phạn/pháp, văn/vạn.",
+      "analogy": "Bốn cặp “mã chuyển âm” nhanh nhất cho người Việt học HSK 1."
+    },
+    {
+      "question": "Thấy chữ 介绍 (jièshào), trong đó 介 có âm “giới”. Thanh mẫu j/q/x trong Pinyin thường ứng với cặp âm đầu Hán–Việt nào?",
+      "questionType": "single",
+      "options": [
+        "b, p, ph",
+        "ng, nh, v",
+        "gi, k, kh, q, t, x (giới, kinh, khi, quyết, tây, học...)",
+        "m, n, l"
+      ],
+      "correctIndices": [2],
+      "explanation": "Nhóm mặt lưỡi j/q/x thường gặp ở các từ Hán–Việt bắt đầu bằng gi (介绍 giới thiệu → jièshào), q (决定 quyết định → juédìng), kh/k (开/去), t/x (西 tây → xī, 学 học → xué).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "chuyen-am",
+      "level": "understand",
+      "hint": "Hán–Việt: Giới (介 jiè), quyết (决 jué), tây (西 xī).",
+      "analogy": "Chỉ cần quen tai là thấy jiè ≈ giới, xī ≈ tây/hy rất tự nhiên.",
+      "optionExplanations": {
+        "0": "b, p, ph ứng với b, p, f.",
+        "1": "nh ứng r, v ứng w.",
+        "3": "m, n, l giữ nguyên khá sát thành m, n, l trong Pinyin."
+      }
+    },
+    {
+      "question": "Trong tiếng Trung hiện đại, động từ 走 (zǒu) có nghĩa thực tế là gì?",
+      "questionType": "single",
+      "options": ["Bơi lội", "Đi bộ, rời đi", "Chạy nhanh", "Nhảy cao"],
+      "correctIndices": [1],
+      "explanation": "Bẫy nghĩa giả số 1! Hán–Việt là “tẩu” (như tẩu thoát = chạy trốn), nhưng trong tiếng Trung hiện đại 走 là “đi bộ” hoặc “rời đi”. “Chạy” là 跑 (pǎo).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "nghia-gia",
+      "level": "understand",
+      "hint": "Hán–Việt: Tẩu — CẨN THẬN! Đừng dịch thành “chạy” như “tẩu thoát”.",
+      "analogy": "Ngày xưa 走 là chạy, ngày nay đi bộ thong thả hơn nên đổi nghĩa thành đi bộ!",
+      "optionExplanations": {
+        "0": "Bơi là 游泳 (yóuyǒng).",
+        "2": "Chạy là 跑 (pǎo), đây chính là bẫy nghĩa giả từ chữ “tẩu thoát”.",
+        "3": "Nhảy là 跳 (tiào)."
+      }
+    },
+    {
+      "question": "Người bán hàng nói “这个很便宜 (Zhège hěn piányi)”. Ý của họ là gì?",
+      "questionType": "single",
+      "options": [
+        "Cái này rất rẻ",
+        "Cái này rất tiện nghi",
+        "Cái này rất đắt",
+        "Cái này rất đẹp"
+      ],
+      "correctIndices": [0],
+      "explanation": "便宜 có âm Hán–Việt là “tiện nghi” nhưng tiếng Trung nghĩa là “rẻ” (trái nghĩa 贵 guì - đắt). Muốn nói thuận tiện/tiện nghi phải dùng 方便 (fāngbiàn).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "nghia-gia",
+      "level": "apply",
+      "hint": "Hán–Việt: Tiện nghi — nhưng trong cửa hàng là đang nói về giá tiền!",
+      "analogy": "Cái gì vừa túi tiền thì mua sắm “rẻ” lắm.",
+      "optionExplanations": {
+        "1": "Bẫy kinh điển! “Tiện lợi/tiện nghi” trong tiếng Trung là 方便 (fāngbiàn).",
+        "2": "Đắt là 贵 (guì).",
+        "3": "Đẹp là 漂亮 (piàoliang)."
+      }
+    },
+    {
+      "question": "Ở quán ăn, nhân viên hỏi “你要喝汤吗？(Nǐ yào hē tāng ma?)”. Từ 汤 (tāng) ở đây là món gì?",
+      "questionType": "single",
+      "options": ["Đường ăn / kẹo", "Trà nóng", "Nước đá", "Canh / súp"],
+      "correctIndices": [3],
+      "explanation": "汤 (tāng, Hán–Việt: thang) nghĩa là canh/súp (có bộ 氵 nước). Đừng nhầm với 糖 (táng - đường/kẹo, có bộ 米 gạo).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "nghia-gia",
+      "level": "understand",
+      "hint": "Hán–Việt: Thang (có bộ 氵 ba chấm thủy, không phải chữ đường 糖).",
+      "analogy": "“Thang thuốc” là nước sắc nóng — nên 汤 chính là món nước/canh nóng!",
+      "optionExplanations": {
+        "0": "Đường/kẹo là 糖 (táng, thanh 2, bộ 米 gạo).",
+        "1": "Trà nóng là 热茶 (rèchá).",
+        "2": "Nước đá là 冰水 (bīngshuǐ)."
+      }
+    },
+    {
+      "question": "Trong câu “这是我丈夫 (Zhè shì wǒ zhàngfu)”, từ 丈夫 chỉ ai?",
+      "questionType": "single",
+      "options": [
+        "Người bạn thân của tôi",
+        "Người cha của tôi",
+        "Người chồng của tôi",
+        "Ông sếp của tôi"
+      ],
+      "correctIndices": [2],
+      "explanation": "丈夫 (Hán–Việt: trượng phu) trong tiếng Trung hiện đại nghĩa là “chồng”. (Lưu ý “vợ” là 妻子 qīzi.)",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "nghia-gia",
+      "level": "recognize",
+      "hint": "Hán–Việt: Trượng phu (chỉ mối quan hệ hôn nhân).",
+      "analogy": "Câu cửa miệng phim cổ trang “trượng phu của thiếp” giúp bạn nhớ ngay nghĩa “chồng”.",
+      "optionExplanations": {
+        "0": "Bạn thân là 好朋友 (hǎo péngyou).",
+        "1": "Cha là 爸爸 (bàba).",
+        "3": "Sếp là 老板 (lǎobǎn) hoặc 经理 (jīnglǐ)."
+      }
+    },
+    {
+      "question": "Bạn nghe thấy “我告诉你 (Wǒ gàosu nǐ)”. Người nói đang muốn làm gì?",
+      "questionType": "single",
+      "options": [
+        "Cảm ơn bạn đã giúp đỡ",
+        "Nói cho bạn biết một việc gì đó",
+        "Đi tố cáo bạn với công an",
+        "Xin lỗi bạn vì đến muộn"
+      ],
+      "correctIndices": [1],
+      "explanation": "告诉 (Hán–Việt: cáo tố) nghĩa hoàn toàn bình thường là “kể cho nghe / nói cho biết”, KHÔNG có nghĩa tiêu cực như “tố cáo” tiếng Việt.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "nghia-gia",
+      "level": "understand",
+      "hint": "Hán–Việt: Cáo tố — nhưng hoàn toàn KHÔNG phải chuyện kiện tụng!",
+      "analogy": "Gặp bạn thân vẫn nói “我告诉你一个好消息!” (Để mình kể bạn nghe một tin vui!).",
+      "optionExplanations": {
+        "0": "Cảm ơn là 谢谢 (xièxie).",
+        "2": "Bẫy nghĩa giả! Khiếu nại/tố cáo là 投诉 (tóusù) hoặc 举报 (jǔbào).",
+        "3": "Xin lỗi là 对不起 (duìbuqǐ)."
+      }
+    },
+    {
+      "question": "Ở Trung Quốc đại lục, khi đồng nghiệp đã kết hôn giới thiệu “这是我爱人 (àiren)”, họ đang giới thiệu ai?",
+      "questionType": "single",
+      "options": [
+        "Vợ hoặc chồng của họ",
+        "Người yêu chưa cưới",
+        "Em ruột của họ",
+        "Cô giáo cũ"
+      ],
+      "correctIndices": [0],
+      "explanation": "爱人 (Hán–Việt: ái nhân) ở đại lục dùng phổ biến để chỉ vợ/chồng. Muốn nói bạn trai/bạn gái chưa cưới dùng 男朋友 / 女朋友.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "nghia-gia",
+      "level": "understand",
+      "hint": "Hán–Việt: Ái nhân — chú ý cách dùng thực tế ở Trung Quốc đại lục.",
+      "analogy": "Đừng tưởng họ đang khoe người yêu mới: có thể họ đã kết hôn 10 năm rồi!",
+      "optionExplanations": {
+        "1": "Đây là bẫy nghĩa giả phổ biến nhất với người Việt (người yêu = 男/女朋友).",
+        "2": "Em ruột là 弟弟 / 妹妹.",
+        "3": "Cô giáo là 女老师."
+      }
+    },
+    {
+      "question": "Lời dặn “路上小心！” và “你放心吧！” lần lượt có nghĩa đúng là gì?",
+      "questionType": "single",
+      "options": [
+        "Đi đường nhỏ nhen! / Bạn cứ buông thả đi!",
+        "Đi đường nhanh lên! / Bạn hãy buồn đi!",
+        "Đường nhỏ lắm! / Đừng đặt tim ở đây!",
+        "Đi đường cẩn thận! / Bạn cứ yên tâm đi!"
+      ],
+      "correctIndices": [3],
+      "explanation": "小心 (tiểu tâm) = cẩn thận; 放心 (phóng tâm) = yên tâm (đặt lòng xuống hết lo). Cả hai đều là bẫy nếu dịch mặt chữ Hán–Việt!",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "nghia-gia",
+      "level": "apply",
+      "hint": "Hán–Việt: Tiểu tâm & Phóng tâm — đều là lời chúc và trấn an lịch sự.",
+      "analogy": "Thu nhỏ trái tim để đi khẽ (cẩn thận) và thả lỏng trái tim (yên tâm).",
+      "optionExplanations": {
+        "0": "Dịch sát nghĩa xấu tiếng Việt (“nhỏ nhen”, “buông thả”) là hiểu ngược hoàn toàn.",
+        "1": "Không liên quan tốc độ hay nỗi buồn.",
+        "2": "Dịch nghĩa đen từng chữ từng gây hiểu lầm."
+      }
+    },
+    {
+      "question": "Khi bạn bè rủ “我们去买东西 (mǎi dōngxi)”, từ 东西 nghĩa là gì?",
+      "questionType": "single",
+      "options": [
+        "Bánh kẹo ngọt",
+        "Quần áo mùa đông",
+        "Đồ đạc, hàng hóa nói chung",
+        "Bản đồ chỉ hướng Đông và Tây"
+      ],
+      "correctIndices": [2],
+      "explanation": "东西 (đọc thanh nhẹ xi) có nghĩa là đồ vật/món đồ, KHÔNG phải hai phương hướng Đông–Tây.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "nghia-gia",
+      "level": "recognize",
+      "hint": "Hán–Việt: Đông tây — chú ý động từ 买 (mua) đứng trước nó.",
+      "analogy": "Đi chợ xưa có hai dãy Đông và Tây nên “mua đông tây” thành “đi mua đồ”.",
+      "optionExplanations": {
+        "0": "Không chỉ riêng bánh kẹo.",
+        "1": "Không chỉ riêng quần áo mùa đông.",
+        "3": "Hướng đông và tây là 东边 và 西边 (chữ 西 đọc thanh 1)."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các cặp từ Hán–Việt là “BẠN GIẢ” (nghĩa tiếng Trung KHÁC nghĩa tiếng Việt quen thuộc):",
+      "questionType": "multi",
+      "options": [
+        "走 (tẩu) = đi bộ (không phải chạy)",
+        "便宜 (tiện nghi) = rẻ (không phải tiện lợi)",
+        "告诉 (cáo tố) = nói cho biết (không phải kiện)",
+        "电话 (điện thoại) = điện thoại"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "走, 便宜, 告诉 đều là bẫy nghĩa giả cần ghi nhớ riêng. 电话 là từ đồng nghĩa hoàn toàn.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "nghia-gia",
+      "level": "understand",
+      "hint": "Hán–Việt: Tẩu, tiện nghi, cáo tố, điện thoại.",
+      "analogy": "Giữ lại những người bạn thật (电话) và đánh dấu đỏ những “bạn giả” hay gây hiểu lầm.",
+      "optionExplanations": {
+        "3": "电话 có nghĩa trùng khớp hoàn toàn với tiếng Việt."
+      }
+    },
+    {
+      "question": "Câu “这家商店的东西很便宜” nên được dịch tự nhiên là gì?",
+      "questionType": "single",
+      "options": [
+        "Đồ đạc ở cửa hàng này rất rẻ",
+        "Phía đông tây của cửa hàng này rất tiện nghi",
+        "Quần áo mùa đông ở tiệm này rất đắt",
+        "Đường đi tới cửa hàng này rất thuận tiện"
+      ],
+      "correctIndices": [0],
+      "explanation": "Câu này kết hợp cả HAI bẫy Hán–Việt: 东西 (đồ vật) và 便宜 (rẻ).",
+      "points": 1,
+      "durationSeconds": 60,
+      "topic": "van-dung",
+      "level": "apply",
+      "hint": "Hán–Việt: Đông tây + Tiện nghi → hãy thay cả hai bằng nghĩa tiếng Trung hiện đại!",
+      "analogy": "Thấy một câu có hai “bạn giả” đứng cạnh nhau mà vẫn dịch đúng là bạn đã qua bài!",
+      "optionExplanations": {
+        "1": "Dính cả hai bẫy nghĩa giả “đông tây” và “tiện nghi”.",
+        "2": "Sai cả 东西 lẫn 便宜 (đắt là 贵).",
+        "3": "Thuận tiện là 方便, không phải 便宜."
+      }
+    },
+    {
+      "question": "Mẹ dặn con khi đi qua đường: “小心！别跑，慢慢走！” Lời dặn đúng là gì?",
+      "questionType": "single",
+      "options": [
+        "Nhỏ nhen quá! Đừng đi bộ, chạy mau đi!",
+        "Yên tâm đi! Cứ chạy thật nhanh!",
+        "Chú ý! Đừng đứng yên, nhảy lên đi!",
+        "Cẩn thận! Đừng chạy, đi bộ chậm thôi!"
+      ],
+      "correctIndices": [3],
+      "explanation": "小心 = cẩn thận; 跑 = chạy; 走 = đi bộ. Trái với tiếng Việt, 跑 mới là chạy còn 走 là đi bộ.",
+      "points": 1,
+      "durationSeconds": 60,
+      "topic": "van-dung",
+      "level": "apply",
+      "hint": "Hán–Việt: Tiểu tâm (小心) và Tẩu (走). Ghép cùng 别跑 (đừng chạy).",
+      "analogy": "Ngược hoàn toàn với “tẩu thoát”, trong câu này mẹ bảo chậm lại mà đi bộ (走).",
+      "optionExplanations": {
+        "0": "Hiểu ngược cả 小心 lẫn 跑/走.",
+        "1": "Yên tâm là 放心, không phải 小心.",
+        "2": "Không có nghĩa đứng yên hay nhảy."
+      }
+    },
+    {
+      "question": "Khi bạn bè nói “他学习很认真”, lời khen đó nghĩa là gì?",
+      "questionType": "single",
+      "options": [
+        "Cậu ấy học rất chậm",
+        "Cậu ấy không thích đi học",
+        "Cậu ấy học tập rất nghiêm túc / chăm chỉ",
+        "Cậu ấy nhận nhầm bạn cùng lớp"
+      ],
+      "correctIndices": [2],
+      "explanation": "认真 (Hán–Việt: nhận chân) trong tiếng Trung là “nghiêm túc, chăm chỉ, tận tâm”.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "van-dung",
+      "level": "understand",
+      "hint": "Hán–Việt: Nhận chân (dùng để khen thái độ học tập/làm việc).",
+      "analogy": "Nhìn rõ sự thật (认真) tức là làm gì cũng chăm chút nghiêm túc.",
+      "optionExplanations": {
+        "0": "Chậm là 慢 (màn).",
+        "1": "Có chữ 很 (rất) mang nghĩa tích cực.",
+        "3": "Không phải nghĩa nhận nhầm người."
+      }
+    },
+    {
+      "question": "Trong quán ăn Trung Quốc, nếu muốn xin “thêm một bát canh nóng” (KHÔNG phải thêm đường), bạn nói thế nào?",
+      "questionType": "single",
+      "options": [
+        "请告诉我你的电话",
+        "请再给我一碗热汤",
+        "请再给我一碗热糖",
+        "请再给我一杯便宜"
+      ],
+      "correctIndices": [1],
+      "explanation": "Canh là 汤 (tāng, thanh 1, bộ 氵 nước). 糖 (táng, thanh 2, bộ 米 gạo) là đường ăn/kẹo!",
+      "points": 1,
+      "durationSeconds": 60,
+      "topic": "van-dung",
+      "level": "apply",
+      "hint": "Hán–Việt: Thang (汤) vs Đường (糖). Chọn chữ có bộ 3 chấm nước 氵.",
+      "analogy": "Nhìn thấy 氵 là yên tâm bưng ra bát canh nóng hổi.",
+      "optionExplanations": {
+        "0": "Câu này là “Xin hãy cho tôi biết số điện thoại của bạn”.",
+        "2": "糖 là đường/kẹo — xin “một bát đường nóng” nhân viên sẽ ngạc nhiên!",
+        "3": "便宜 là tính từ “rẻ”."
+      }
+    },
+    {
+      "question": "Câu “请你告诉我你的电话号码” dịch sát ý nhất là gì?",
+      "questionType": "single",
+      "options": [
+        "Xin hãy nói cho tôi biết số điện thoại của bạn",
+        "Xin hãy tố cáo số điện thoại của bạn",
+        "Xin hãy sửa giúp tôi chiếc điện thoại",
+        "Xin hãy gọi điện đến trường học của bạn"
+      ],
+      "correctIndices": [0],
+      "explanation": "告诉 (cáo tố) = nói cho biết; 电话号码 = số điện thoại (Hán–Việt: điện thoại hiệu mã).",
+      "points": 1,
+      "durationSeconds": 60,
+      "topic": "van-dung",
+      "level": "apply",
+      "hint": "Hán–Việt: Cáo tố (告诉) + Điện thoại hiệu mã (电话号码).",
+      "analogy": "Dùng lịch sự khi xin số liên lạc với bạn mới hoặc nhân viên giao hàng.",
+      "optionExplanations": {
+        "1": "Mắc bẫy nghĩa giả “tố cáo” ở từ 告诉.",
+        "2": "Không có động từ sửa (修 xiū).",
+        "3": "Không có chữ trường học (学校)."
+      }
+    },
+    {
+      "question": "Sếp bảo trước khi đi công tác: “别担心，问题我已经决定了，你放心吧！” Ý chính của sếp là gì?",
+      "questionType": "single",
+      "options": [
+        "Đừng hỏi, vấn đề bạn tự lo đi, tôi buông tay rồi!",
+        "Hãy cẩn thận, tôi chưa chuẩn bị xong thời gian!",
+        "Cảm ơn bạn đã giới thiệu công ty mới!",
+        "Đừng lo, vấn đề tôi đã quyết định xong rồi, bạn cứ yên tâm đi!"
+      ],
+      "correctIndices": [3],
+      "explanation": "问题 (vấn đề) + 决定 (quyết định) là đồng nghĩa Hán–Việt; 放心 (phóng tâm) là bẫy nghĩa giả nhưng mang nghĩa tốt: “yên tâm”.",
+      "points": 1,
+      "durationSeconds": 60,
+      "topic": "van-dung",
+      "level": "apply",
+      "hint": "Hán–Việt: Vấn đề, quyết định, phóng tâm (= yên tâm).",
+      "analogy": "Kết hợp 2 cầu Hán–Việt đúng nghĩa + 1 lưu ý bẫy nghĩa giả giúp dịch trơn tru cả câu.",
+      "optionExplanations": {
+        "0": "Mắc bẫy “buông tay” ở từ 放心.",
+        "1": "Không có từ 小心 hay 时间.",
+        "2": "Không có từ 介绍 hay 公司."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các câu dùng đúng nghĩa tiếng Trung của từ có gốc Hán–Việt:",
+      "questionType": "multi",
+      "options": [
+        "他是我丈夫，他是老师。(Anh ấy là chồng tôi, anh ấy là giáo viên.)",
+        "这件衣服很便宜。(Bộ quần áo này rất rẻ.)",
+        "我每天走得比汽车还快。(Tôi mỗi ngày đi bộ nhanh hơn cả ô tô — dùng 走 với nghĩa chạy đua.)",
+        "我坐车去医院看医生。(Tôi đi xe tới bệnh viện khám bác sĩ.)"
+      ],
+      "correctIndices": [0, 1, 3],
+      "explanation": "Các câu dùng 医院/医生, 丈夫 (= chồng) và 便宜 (= rẻ) đều chuẩn xác. Riêng khi nói chạy nhanh hơn ô tô phải dùng 跑 (pǎo), không dùng 走 (đi bộ).",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "van-dung",
+      "level": "apply",
+      "hint": "Hán–Việt: Y viện/y sinh, trượng phu, tiện nghi, tẩu — câu nào bị hiểu nhầm nghĩa 走?",
+      "analogy": "Đọc lướt qua câu nào cũng mượt cho tới khi gặp 走 bị gắn nghĩa “chạy nhanh”.",
+      "optionExplanations": {
+        "2": "Sai logic từ vựng: 走 là đi bộ, không thể thay cho 跑 khi nói chạy nhanh hơn ô tô."
+      }
+    }
+  ]
+}

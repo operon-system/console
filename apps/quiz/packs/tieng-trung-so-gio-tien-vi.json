@@ -1,0 +1,866 @@
+{
+  "$schema": "./quiz-pack.schema.json",
+  "id": "tieng-trung-so-gio-tien-vi",
+  "slug": "tieng-trung-so-gio-tien-vi",
+  "title": "Tiếng Trung cơ bản: Số đếm, Ngày giờ & Tiền tệ",
+  "description": "30 câu trắc nghiệm thực tế về số đếm (二 vs 两, số 1 đọc yāo), ngày tháng thứ, xem giờ bằng mặt đồng hồ kim SVG (点, 分, 半, 刻, 差) và đọc tiền Nhân dân tệ (¥15.5, 块/毛 vs 元/角). Kèm 4 bài học, 15 thuật ngữ và 3 bảng so sánh.",
+  "category": "tieng-trung",
+  "difficulty": "easy",
+  "language": "zh-CN",
+  "published": true,
+  "tags": ["tieng-trung", "nguoi-moi", "so-dem", "hsk-1"],
+  "logo": "/logos/chinese.svg",
+  "lessons": [
+    {
+      "id": "l-so-dem",
+      "title": "Số đếm 0–100, 二 vs 两 & số 1 = yāo",
+      "summary": "Số 0–10 là nền móng: 零 一 二 三 四 五 六 七 八 九 十. Hàng chục ghép số + 十 (二十 = 20); 11–19 là 十 + số (十五 = 15); trăm là 百 (一百 = 100), nghìn là 千. Hai quy tắc thực chiến bắt buộc nhớ: (1) Dùng 两 (liǎng) trước lượng từ, 点 (giờ), 百/千 (thường dùng); dùng 二 (èr) khi đếm số, số thứ tự, số điện thoại, số hàng chục (二十, 十二); (2) Khi đọc số điện thoại, số phòng, biển số, số 1 luôn đọc là yāo (幺) để khỏi nhầm với 七 (qī).",
+      "analogy": "二 là con số thuần toán trên bảng (1-2-3, thứ 2, 20), còn 两 là từ chỉ “đôi/hai cái” khi cầm đồ vật trên tay hoặc nhìn đồng hồ 2 giờ.",
+      "terms": ["二 vs 两", "yāo (幺)", "零 (líng)", "百 / 千"],
+      "topic": "so-dem"
+    },
+    {
+      "id": "l-ngay-thang",
+      "title": "Ngày tháng năm & thứ trong tuần",
+      "summary": "Người Trung Quốc luôn xếp thời gian từ LỚN đến NHỎ: Năm (年 nián) → Tháng (月 yuè) → Ngày (日 rì / 号 hào) → Thứ (星期 xīngqī). Văn nói dùng 号 (hào), văn viết dùng 日 (rì). Đặc biệt chú ý thứ trong tuần: 星期一 = Thứ Hai, 星期二 = Thứ Ba ... 星期六 = Thứ Bảy (luôn cộng 1 so với con số tiếng Trung!), còn Chủ nhật là 星期天 hoặc 星期日.",
+      "analogy": "Hãy xếp các hộp thời gian theo cỡ: hộp năm to nhất nằm ngoài, tới tháng, rồi ngày, cuối cùng là thứ.",
+      "terms": ["年 / 月 / 日 / 号", "星期一 ~ 星期六", "星期天 / 星期日"],
+      "topic": "ngay-thang"
+    },
+    {
+      "id": "l-xem-gio",
+      "title": "Xem giờ trên đồng hồ: 点, 分, 半, 刻, 差",
+      "summary": "Giờ đúng dùng số + 点 (diǎn): 3:00 là 三点 (riêng 2:00 PHẢI nói 两点, không nói 二点!). Phút dùng số + 分 (fēn); từ 01–09 phút thêm 零 (3:05 三点零五分). Nửa giờ dùng 半 (3:30 三点半). Một khắc = 15 phút dùng 刻 (3:15 三点一刻; 3:45 三点三刻 hoặc nói kém 差一刻四点 = kém 15 phút nữa tới 4 giờ). Buổi đặt TRƯỚC giờ: 早上/上午 (sáng), 下午 (chiều), 晚上 (tối).",
+      "analogy": "Mỗi mặt đồng hồ chia 4 góc bánh 15 phút (một 刻), chia đôi là 半 (30 phút), còn thiếu bao nhiêu tới giờ tròn thì nói 差 (kém).",
+      "terms": ["点 (diǎn)", "分 (fēn)", "半 (bàn)", "刻 (kè)", "差 (chà)"],
+      "topic": "xem-gio"
+    },
+    {
+      "id": "l-tien-te",
+      "title": "Tiền Nhân dân tệ (RMB): 块/毛 vs 元/角",
+      "summary": "Đơn vị tiền Trung Quốc là Nhân dân tệ (人民币 RMB, ký hiệu ¥). Ba bậc đơn vị: 元 (văn viết) / 块 (văn nói) = đồng tệ; 角 (văn viết) / 毛 (văn nói) = 0,1 tệ (1 hào); 分 (fēn) = 0,01 tệ (1 xu). Khi đọc giá như ¥15.5, người Trung Quốc nói tự nhiên là 十五块五 (hoặc 十五块五毛), bỏ chữ 毛 ở cuối vẫn hiểu là hàng 0,1 tệ. Lưu ý ¥2.5 nói 两块五 (dùng 两!).",
+      "analogy": "元/角 mặc vest in trên hóa đơn và tờ tiền; 块/毛 mặc áo phông dùng ngoài chợ và quán ăn mỗi ngày.",
+      "terms": ["块 / 元 (tệ)", "毛 / 角 (0.1 tệ)", "分 (0.01 tệ)", "两块五"],
+      "topic": "tien-te"
+    }
+  ],
+  "terms": [
+    {
+      "term": "二 (èr)",
+      "definition": "Số 2 khi đếm, số thứ tự, ngày tháng, hàng chục/đơn vị (十二, 二十), số điện thoại.",
+      "confuseWith": "两 (liǎng - dùng trước lượng từ, 点, và ¥2)",
+      "example": "二十二\nèrshí'èr\nhai mươi hai",
+      "topic": "so-dem"
+    },
+    {
+      "term": "两 (liǎng)",
+      "definition": "Hai (số lượng) đứng trước lượng từ (两个人), giờ (两点), tiền (两块) và trăm/nghìn (两百/两千).",
+      "confuseWith": "二 (dùng cho số 2, 12, 20, thứ 2)",
+      "example": "两点 / 两块\nliǎng diǎn / liǎng kuài\n2 giờ / 2 tệ",
+      "topic": "so-dem"
+    },
+    {
+      "term": "幺 (yāo)",
+      "definition": "Cách đọc số 1 trong dãy số điện thoại, số phòng, biển số xe để tránh nhầm với 七 (qī).",
+      "confuseWith": "yī (dùng khi đếm số, số lượng, thứ tự 第一)",
+      "example": "138\nyāo sān bā\nsố 138 (đọc dãy số)",
+      "topic": "so-dem"
+    },
+    {
+      "term": "百 (bǎi)",
+      "definition": "Trăm (100 = 一百; 200 = 两百 hoặc 二百).",
+      "confuseWith": "千 (qiān - nghìn)",
+      "example": "一百零五\nyìbǎi líng wǔ\n105 (một trăm linh năm)",
+      "topic": "so-dem"
+    },
+    {
+      "term": "号 (hào)",
+      "definition": "Ngày trong tháng (dùng trong văn nói), cũng là số nhà/số phòng.",
+      "confuseWith": "日 (rì - dùng trong văn viết, lịch, giấy tờ)",
+      "example": "五月三号\nwǔyuè sānhào\nngày 3 tháng 5",
+      "topic": "ngay-thang"
+    },
+    {
+      "term": "日 (rì)",
+      "definition": "Ngày (văn viết, lịch chính thức).",
+      "confuseWith": "号 (hào - khẩu ngữ hằng ngày)",
+      "example": "2026年10月1日\nèr líng èr liù nián shíyuè yírì\nNgày 1 tháng 10 năm 2026",
+      "topic": "ngay-thang"
+    },
+    {
+      "term": "星期天 / 星期日",
+      "definition": "Chủ nhật (người miền Bắc nói 星期天; văn viết dùng 星期日).",
+      "confuseWith": "星期七 (không tồn tại trong tiếng Trung!)",
+      "example": "明天星期天。\nMíngtiān xīngqītiān.\nNgày mai là Chủ nhật.",
+      "topic": "ngay-thang"
+    },
+    {
+      "term": "点 (diǎn)",
+      "definition": "Giờ (đơn vị giờ đồng hồ).",
+      "confuseWith": "小时 (xiǎoshí - khoảng thời lượng tiếng đồng hồ)",
+      "example": "现在三点。\nXiànzài sān diǎn.\nBây giờ là 3 giờ.",
+      "topic": "xem-gio"
+    },
+    {
+      "term": "半 (bàn)",
+      "definition": "Rưỡi / nửa giờ (30 phút).",
+      "confuseWith": "刻 (kè - 15 phút)",
+      "example": "七点半\nqī diǎn bàn\n7 giờ 30 phút (7 rưỡi)",
+      "topic": "xem-gio"
+    },
+    {
+      "term": "刻 (kè)",
+      "definition": "Một khắc đồng hồ = 15 phút (一刻 = 15 phút, 三刻 = 45 phút).",
+      "confuseWith": "分 (fēn - 1 phút)",
+      "example": "两点一刻\nliǎng diǎn yí kè\n2 giờ 15 phút",
+      "topic": "xem-gio"
+    },
+    {
+      "term": "差 (chà)",
+      "definition": "Kém (thiếu bao nhiêu phút nữa mới đến giờ tròn kế tiếp).",
+      "confuseWith": "过 (guò - quá / hơn mấy phút)",
+      "example": "差五分五点\nchà wǔ fēn wǔ diǎn\n5 giờ kém 5 (4:55)",
+      "topic": "xem-gio"
+    },
+    {
+      "term": "块 (kuài)",
+      "definition": "Đơn vị Nhân dân tệ (1 ¥) trong văn nói hằng ngày.",
+      "confuseWith": "元 (yuán - cùng giá trị nhưng dùng trong văn viết/hóa đơn)",
+      "example": "十五块\nshíwǔ kuài\n15 tệ (văn nói)",
+      "topic": "tien-te"
+    },
+    {
+      "term": "元 (yuán)",
+      "definition": "Đơn vị Nhân dân tệ (1 ¥) trong văn viết, biên lai, thực đơn.",
+      "confuseWith": "块 (kuài - cùng giá trị trong văn nói)",
+      "example": "¥20 (二十元)\nèrshí yuán\n20 tệ (văn viết)",
+      "topic": "tien-te"
+    },
+    {
+      "term": "毛 (máo)",
+      "definition": "0,1 Nhân dân tệ (1 hào) trong văn nói.",
+      "confuseWith": "角 (jiǎo - cùng giá trị trong văn viết)",
+      "example": "两块五毛\nliǎng kuài wǔ máo\n2,5 tệ (văn nói)",
+      "topic": "tien-te"
+    },
+    {
+      "term": "角 (jiǎo)",
+      "definition": "0,1 Nhân dân tệ (1 hào) trong văn viết, hóa đơn, tờ tiền.",
+      "confuseWith": "分 (fēn - 0,01 tệ, nhỏ hơn 10 lần)",
+      "example": "五角\nwǔ jiǎo\n0,5 tệ (5 hào)",
+      "topic": "tien-te"
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "cmp-er-liang",
+      "title": "二 (èr) vs 两 (liǎng)",
+      "columns": ["二 (èr)", "两 (liǎng)"],
+      "analogy": "Đếm số/điện thoại/thứ tự dùng 二; gắn vào lượng từ/giờ/tiền dùng 两.",
+      "rows": [
+        {
+          "aspect": "Đếm số & thứ tự",
+          "a": "一二三, 第二 (thứ hai)",
+          "b": "Không dùng"
+        },
+        {
+          "aspect": "Trước lượng từ",
+          "a": "Không dùng (sai: 二个)",
+          "b": "两个, 两本书"
+        },
+        {
+          "aspect": "Nói giờ & tiền",
+          "a": "十二点 (12 giờ), 二十块 (20 tệ)",
+          "b": "两点 (2 giờ), 两块 (2 tệ)"
+        },
+        {
+          "aspect": "Số hàng chục",
+          "a": "二十 (20), 二十二 (22)",
+          "b": "Không dùng (sai: 两十)"
+        }
+      ]
+    },
+    {
+      "id": "cmp-noi-viet-tien",
+      "title": "Tiền Nhân dân tệ: Văn nói vs Văn viết",
+      "columns": ["Văn nói (nói hằng ngày)", "Văn viết (hóa đơn / in ấn)"],
+      "rows": [
+        {
+          "aspect": "Đơn vị 1 ¥",
+          "a": "块 (kuài)",
+          "b": "元 (yuán)"
+        },
+        {
+          "aspect": "Đơn vị 0,1 ¥",
+          "a": "毛 (máo)",
+          "b": "角 (jiǎo)"
+        },
+        {
+          "aspect": "Đơn vị 0,01 ¥",
+          "a": "分 (fēn)",
+          "b": "分 (fēn)"
+        },
+        {
+          "aspect": "Ví dụ ¥15.5",
+          "a": "十五块五 (毛)",
+          "b": "十五元五角"
+        }
+      ]
+    },
+    {
+      "id": "cmp-hao-ri",
+      "title": "Ngày trong tháng: 号 (văn nói) vs 日 (văn viết)",
+      "columns": ["号 (hào - khẩu ngữ)", "日 (rì - văn viết)"],
+      "rows": [
+        {
+          "aspect": "Bối cảnh dùng",
+          "a": "Trò chuyện hằng ngày, hẹn gặp",
+          "b": "Hợp đồng, báo chí, lịch treo tường"
+        },
+        {
+          "aspect": "Ví dụ 10/5",
+          "a": "五月十号 (wǔyuè shíhào)",
+          "b": "五月十日 (wǔyuè shírì)"
+        },
+        {
+          "aspect": "Chủ nhật",
+          "a": "星期天 (thường dùng)",
+          "b": "星期日 (trang trọng)"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "Trong dãy số điện thoại “138-1051-2041”, người Trung Quốc đọc chữ số 1 như thế nào?",
+      "questionType": "single",
+      "options": [
+        "Lược bỏ không đọc các số 1 ở cuối",
+        "Đọc là yāo (幺) để tránh nghe nhầm với 七 (qī)",
+        "Đọc là yí theo quy tắc biến điệu",
+        "Đọc là yì giống trước thanh 1"
+      ],
+      "correctIndices": [1],
+      "explanation": "Khi đọc số điện thoại, số phòng, mã bưu điện hoặc biển số xe, số 1 luôn đọc là yāo (幺) để phân biệt rõ với 七 (qī).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "so-dem",
+      "level": "understand",
+      "hint": "Trong điện thoại hay bị rè: âm nào đọc na ná số 7 (qī)?",
+      "analogy": "Cũng giống như nhân viên tổng đài đọc rõ “một” tránh nhầm số khác.",
+      "optionExplanations": {
+        "0": "Không bao giờ được bỏ số trong số điện thoại.",
+        "2": "Biến điệu yí chỉ dùng trước thanh 4 trong từ ghép (一个 yí gè).",
+        "3": "Biến điệu yì chỉ dùng trước thanh 1/2/3 trong từ ghép."
+      }
+    },
+    {
+      "question": "Chọn cách nói ĐÚNG cho “hai người” và “hai giờ”:",
+      "questionType": "single",
+      "options": [
+        "两个人 và 两点",
+        "二个人 và 二点",
+        "二个人 và 两点",
+        "两个人 và 二点"
+      ],
+      "correctIndices": [0],
+      "explanation": "Trước lượng từ (个) và trước 点 (giờ), ta bắt buộc dùng 两 (liǎng): 两个人 (hai người), 两点 (2 giờ).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "so-dem",
+      "level": "apply",
+      "hint": "Kiểm tra vị trí đứng trước lượng từ 个 và chữ 点 (giờ).",
+      "analogy": "Cứ gắn vào lượng từ hay giờ là chọn anh 两; để đếm trần trụi mới chọn anh 二.",
+      "optionExplanations": {
+        "1": "Sai cả hai: không nói 二个 hay 二点.",
+        "2": "二个人 là sai.",
+        "3": "二点 là sai (chỉ 12 giờ mới là 十二点)."
+      }
+    },
+    {
+      "question": "Con số 20 và 12 trong tiếng Trung được viết và đọc đúng như thế nào?",
+      "questionType": "single",
+      "options": [
+        "两十 (liǎngshí) và 十两 (shíliǎng)",
+        "二百 (èrbǎi) và 一百 (yìbǎi)",
+        "十二 (shí'èr) và 二十 (èrshí)",
+        "二十 (èrshí) và 十二 (shí'èr)"
+      ],
+      "correctIndices": [3],
+      "explanation": "Trong hàng chục và hàng đơn vị luôn dùng 二: 二十 = 20, 十二 = 12. Tuyệt đối KHÔNG dùng 两十!",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "so-dem",
+      "level": "recognize",
+      "hint": "Số đứng TRƯỚC 十 nhân với 10, số đứng SAU 十 cộng với 10.",
+      "analogy": "20 = 2 × 10 (二十); 12 = 10 + 2 (十二).",
+      "optionExplanations": {
+        "0": "Không tồn tại cách nói 两十 hay 十两.",
+        "1": "Đó là 200 và 100.",
+        "2": "Bị đảo thứ tự 20 và 12."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các trường hợp bắt buộc hoặc ưu tiên dùng 两 (liǎng) thay cho 二 (èr):",
+      "questionType": "multi",
+      "options": [
+        "2 giờ đúng (两点)",
+        "2 tệ (两块钱)",
+        "Số phòng 202 (二〇二)",
+        "Hai cái cốc (两个杯子)"
+      ],
+      "correctIndices": [0, 1, 3],
+      "explanation": "Trước lượng từ (个), giờ (点), đơn vị tiền (块) đều dùng 两. Số phòng 202 đọc từng chữ số nên dùng 二 (èr líng èr).",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "so-dem",
+      "level": "apply",
+      "hint": "Đọc số phòng thì đọc từng chữ số giống số điện thoại.",
+      "analogy": "Cái gì đếm thành số lượng thì dùng 两; mã số định danh thì dùng 二.",
+      "optionExplanations": {
+        "2": "Số phòng đọc từng chữ số: 二〇二 (èr líng èr)."
+      }
+    },
+    {
+      "question": "Số 105 được đọc chuẩn trong tiếng Trung là gì?",
+      "questionType": "single",
+      "options": [
+        "一千零五 (yìqiān líng wǔ)",
+        "一百零五 (yìbǎi líng wǔ)",
+        "一百五 (yìbǎi wǔ)",
+        "一十五 (yìshíwǔ)"
+      ],
+      "correctIndices": [1],
+      "explanation": "Khi khuyết hàng chục ở giữa trăm và đơn vị, ta PHẢI chèn 零 (líng): 105 = 一百零五 (giống hệt “một trăm linh năm”).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "so-dem",
+      "level": "apply",
+      "hint": "Nói thử bằng tiếng Việt: “một trăm ___ năm”.",
+      "analogy": "Nếu bỏ 零 mà nói 一百五 thì người Trung Quốc lại hiểu thành 150!",
+      "optionExplanations": {
+        "0": "一千 là 1000, vậy là 1005.",
+        "2": "Bẫy cực lớn! 一百五 là cách nói tắt của 一百五十 = 150!",
+        "3": "一十五 là 15, không phải 105."
+      }
+    },
+    {
+      "question": "Số phòng “218” ở khách sạn được đọc chuẩn từng chữ số như thế nào?",
+      "questionType": "single",
+      "options": [
+        "èr yāo bā",
+        "liǎng yī bā",
+        "èr yī bā (bắt buộc không dùng yāo)",
+        "liǎngbǎi shíbā (bắt buộc khi đọc số phòng)"
+      ],
+      "correctIndices": [0],
+      "explanation": "Đọc số phòng tách từng chữ số: 2 = èr, 1 = yāo (幺), 8 = bā → èr yāo bā (二一八).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "so-dem",
+      "level": "apply",
+      "hint": "Kết hợp cả hai quy tắc: 二 (không dùng 两) + 1 = yāo.",
+      "analogy": "Gọi lễ tân đọc “èr yāo bā” vừa chuẩn vừa không bao giờ nhầm phòng 278!",
+      "optionExplanations": {
+        "1": "Dùng sai 两 (liǎng) và không đổi 1 thành yāo.",
+        "2": "Thực tế ở Trung Quốc đại lục hầu như luôn đọc yāo.",
+        "3": "Người bản xứ ít đọc 218 thành giá trị hàng trăm cho số phòng."
+      }
+    },
+    {
+      "question": "Con số 三千五百 bằng bao nhiêu?",
+      "questionType": "single",
+      "options": ["350", "3050", "5300", "3500"],
+      "correctIndices": [3],
+      "explanation": "三千 (3 nghìn) + 五百 (5 trăm) = 3500.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "so-dem",
+      "level": "recognize",
+      "hint": "千 = nghìn (1000), 百 = trăm (100).",
+      "analogy": "Hán–Việt: tam thiên ngũ bách = 3500.",
+      "optionExplanations": {
+        "0": "350 là 三百五十.",
+        "1": "3050 là 三千零五十.",
+        "2": "5300 là 五千三百."
+      }
+    },
+    {
+      "question": "Thứ tự nào đúng với “thứ hai” (số thứ tự, ví dụ giải nhì / bài số 2)?",
+      "questionType": "single",
+      "options": [
+        "两第 (liǎng-dì)",
+        "二第 (èr-dì)",
+        "第二 (dì-èr)",
+        "第两 (dì-liǎng)"
+      ],
+      "correctIndices": [2],
+      "explanation": "Tiền tố 第 đặt trước con số để tạo số thứ tự. Với số 2 luôn dùng 二: 第二 (đệ nhị).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "so-dem",
+      "level": "recognize",
+      "hint": "第 trong tiếng Việt là “đệ” (đệ nhất, đệ nhị).",
+      "analogy": "Không ai nói “đệ lưỡng” — số thứ tự luôn là 第二.",
+      "optionExplanations": {
+        "0": "Sai trật tự từ (第 phải đứng trước).",
+        "1": "Sai trật tự từ.",
+        "3": "Không bao giờ dùng 两 sau 第."
+      }
+    },
+    {
+      "question": "Thứ tự viết ĐÚNG ngày “15 tháng 8 năm 2026” trong tiếng Trung là gì?",
+      "questionType": "single",
+      "options": [
+        "2026月8日15年",
+        "2026年8月15日 (hoặc 号)",
+        "15日8月2026年",
+        "8月15日2026年"
+      ],
+      "correctIndices": [1],
+      "explanation": "Tiếng Trung luôn sắp xếp thời gian từ đơn vị LỚN nhất đến NHỎ nhất: 年 (năm) → 月 (tháng) → 日/号 (ngày).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "ngay-thang",
+      "level": "apply",
+      "hint": "Ngược hoàn toàn tiếng Việt: Năm trước, Tháng giữa, Ngày sau.",
+      "analogy": "Zoom máy ảnh từ xa (cả năm) vào gần hơn (tháng) rồi tới đúng 1 ngày.",
+      "optionExplanations": {
+        "0": "Gắn sai hoàn toàn đơn vị 年/月/日.",
+        "2": "Đây là trật tự tiếng Việt (Ngày → Tháng → Năm), sai trong tiếng Trung.",
+        "3": "Đây là trật tự Mỹ (Tháng → Ngày → Năm)."
+      }
+    },
+    {
+      "question": "Câu “今天星期六” nghĩa là hôm nay là thứ mấy?",
+      "questionType": "single",
+      "options": ["Thứ Bảy", "Thứ Sáu", "Chủ nhật", "Thứ Năm"],
+      "correctIndices": [0],
+      "explanation": "星期六 (6 + 1 = 7) → Thứ Bảy! Đừng quên quy tắc cộng 1 khi dịch 星期 sang tiếng Việt.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "ngay-thang",
+      "level": "apply",
+      "hint": "Nhớ mẹo: lấy con số sau chữ 星期 cộng thêm 1.",
+      "analogy": "星期一 = Thứ 2 … 星期六 = Thứ 7.",
+      "optionExplanations": {
+        "1": "Bẫy dịch thẳng! Thứ Sáu là 星期五.",
+        "2": "Chủ nhật là 星期天 hoặc 星期日.",
+        "3": "Thứ Năm là 星期四."
+      }
+    },
+    {
+      "question": "Làm thế nào để nói “Chủ nhật” tự nhiên nhất trong tiếng Trung?",
+      "questionType": "single",
+      "options": [
+        "星期七",
+        "星期零",
+        "星期八",
+        "星期天 (nói) hoặc 星期日 (viết)"
+      ],
+      "correctIndices": [3],
+      "explanation": "Không bao giờ nói 星期七! Chủ nhật dùng 星期天 (phổ biến khi nói) hoặc 星期日 (văn viết/lịch).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "ngay-thang",
+      "level": "recognize",
+      "hint": "Dùng chữ 天 (trời/ngày) hoặc 日 (mặt trời/ngày), không dùng số 7.",
+      "analogy": "Ngày cuối tuần nghỉ ngơi thuộc về bầu trời (天) và mặt trời (日).",
+      "optionExplanations": {
+        "0": "Bẫy cực kinh điển: 星期七 KHÔNG tồn tại trong tiếng Trung chuẩn.",
+        "1": "Không tồn tại 星期零.",
+        "2": "Không tồn tại 星期八."
+      }
+    },
+    {
+      "question": "Sự khác nhau giữa 五月三号 và 五月三日 là gì?",
+      "questionType": "single",
+      "options": [
+        "号 chỉ ngày trong quá khứ, 日 chỉ ngày tương lai",
+        "号 chỉ dùng cho năm chẵn",
+        "Cùng chỉ ngày 3 tháng 5; 号 dùng văn nói, 日 dùng văn viết/lịch",
+        "五月三号 là tháng 3 ngày 5; 五月三日 là tháng 5 ngày 3"
+      ],
+      "correctIndices": [2],
+      "explanation": "Cả hai đều là ngày 3 tháng 5. Người Trung Quốc nói miệng dùng 号 (hào), in trên lịch/văn bản trang trọng dùng 日 (rì).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "ngay-thang",
+      "level": "understand",
+      "hint": "Đều có 五月 trước, 三 ở giữa.",
+      "analogy": "号 thân thiện như áo phông đời thường; 日 chỉnh tề như giấy mời chính thức.",
+      "optionExplanations": {
+        "0": "Không phân biệt quá khứ hay tương lai.",
+        "1": "Không liên quan năm chẵn/lẻ.",
+        "3": "Cả hai đều xếp tháng 五月 trước ngày 三."
+      }
+    },
+    {
+      "question": "Nếu 今天 là 星期四 (Thứ Năm), vậy 明天 là thứ mấy bằng tiếng Trung?",
+      "questionType": "single",
+      "options": ["星期天", "星期五", "星期三", "星期六"],
+      "correctIndices": [1],
+      "explanation": "Sau 星期四 (Thứ Năm) một ngày là 星期五 (Thứ Sáu).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "ngay-thang",
+      "level": "apply",
+      "hint": "明天 = ngày mai (số thứ tự ngày cộng thêm 1).",
+      "analogy": "Bốn (四) bước tiếp sang năm (五).",
+      "optionExplanations": {
+        "0": "星期天 là Chủ nhật.",
+        "2": "星期三 là hôm qua (昨天).",
+        "3": "星期六 là ngày kia (后天)."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các cách viết/nói ĐÚNG về ngày tháng năm tiếng Trung:",
+      "questionType": "multi",
+      "options": [
+        "明天星期七 (ngày mai Chủ nhật)",
+        "2026年1月1日 (ngày 1 tháng 1 năm 2026)",
+        "今天星期二 (hôm nay Thứ Ba)",
+        "十二月二十五号 (ngày 25 tháng 12)"
+      ],
+      "correctIndices": [1, 2, 3],
+      "explanation": "Các cách viết ngày tháng, thứ Hai–Bảy đều chính xác. Riêng Chủ nhật không bao giờ nói 星期七 mà phải là 星期天/星期日.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "ngay-thang",
+      "level": "apply",
+      "hint": "Tìm dòng chứa cách gọi Chủ nhật bị sai.",
+      "analogy": "Một tuần tiếng Trung đếm 1 đến 6 rồi chuyển sang 天/日.",
+      "optionExplanations": {
+        "0": "Sai: Chủ nhật là 星期天 hoặc 星期日, không có 星期七."
+      }
+    },
+    {
+      "question": "Quan sát đồng hồ dưới đây. Bạn sẽ nói mấy giờ bằng tiếng Trung?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20150%20150%27%3E%3Crect%20width%3D%27150%27%20height%3D%27150%27%20rx%3D%2714%27%20fill%3D%27%23f8fafc%27%20stroke%3D%27%23e2e8f0%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%2775%27%20cy%3D%2775%27%20r%3D%2760%27%20fill%3D%27%23ffffff%27%20stroke%3D%27%23334155%27%20stroke-width%3D%273%27%2F%3E%3Cline%20x1%3D%2775.0%27%20y1%3D%2722.0%27%20x2%3D%2775.0%27%20y2%3D%2716.0%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2780.9%27%20y1%3D%2719.3%27%20x2%3D%2781.2%27%20y2%3D%2716.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2786.6%27%20y1%3D%2720.2%27%20x2%3D%2787.3%27%20y2%3D%2717.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2792.3%27%20y1%3D%2721.7%27%20x2%3D%2793.2%27%20y2%3D%2718.9%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2797.8%27%20y1%3D%2723.8%27%20x2%3D%2799.0%27%20y2%3D%2721.1%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27101.5%27%20y1%3D%2729.1%27%20x2%3D%27104.5%27%20y2%3D%2723.9%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27107.9%27%20y1%3D%2729.7%27%20x2%3D%27109.7%27%20y2%3D%2727.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27112.5%27%20y1%3D%2733.4%27%20x2%3D%27114.5%27%20y2%3D%2731.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27116.6%27%20y1%3D%2737.5%27%20x2%3D%27118.8%27%20y2%3D%2735.5%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27120.3%27%20y1%3D%2742.1%27%20x2%3D%27122.7%27%20y2%3D%2740.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27120.9%27%20y1%3D%2748.5%27%20x2%3D%27126.1%27%20y2%3D%2745.5%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27126.2%27%20y1%3D%2752.2%27%20x2%3D%27128.9%27%20y2%3D%2751.0%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27128.3%27%20y1%3D%2757.7%27%20x2%3D%27131.1%27%20y2%3D%2756.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27129.8%27%20y1%3D%2763.4%27%20x2%3D%27132.7%27%20y2%3D%2762.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27130.7%27%20y1%3D%2769.1%27%20x2%3D%27133.7%27%20y2%3D%2768.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27128.0%27%20y1%3D%2775.0%27%20x2%3D%27134.0%27%20y2%3D%2775.0%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27130.7%27%20y1%3D%2780.9%27%20x2%3D%27133.7%27%20y2%3D%2781.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27129.8%27%20y1%3D%2786.6%27%20x2%3D%27132.7%27%20y2%3D%2787.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27128.3%27%20y1%3D%2792.3%27%20x2%3D%27131.1%27%20y2%3D%2793.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27126.2%27%20y1%3D%2797.8%27%20x2%3D%27128.9%27%20y2%3D%2799.0%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27120.9%27%20y1%3D%27101.5%27%20x2%3D%27126.1%27%20y2%3D%27104.5%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27120.3%27%20y1%3D%27107.9%27%20x2%3D%27122.7%27%20y2%3D%27109.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27116.6%27%20y1%3D%27112.5%27%20x2%3D%27118.8%27%20y2%3D%27114.5%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27112.5%27%20y1%3D%27116.6%27%20x2%3D%27114.5%27%20y2%3D%27118.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27107.9%27%20y1%3D%27120.3%27%20x2%3D%27109.7%27%20y2%3D%27122.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27101.5%27%20y1%3D%27120.9%27%20x2%3D%27104.5%27%20y2%3D%27126.1%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2797.8%27%20y1%3D%27126.2%27%20x2%3D%2799.0%27%20y2%3D%27128.9%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2792.3%27%20y1%3D%27128.3%27%20x2%3D%2793.2%27%20y2%3D%27131.1%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2786.6%27%20y1%3D%27129.8%27%20x2%3D%2787.3%27%20y2%3D%27132.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2780.9%27%20y1%3D%27130.7%27%20x2%3D%2781.2%27%20y2%3D%27133.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2775.0%27%20y1%3D%27128.0%27%20x2%3D%2775.0%27%20y2%3D%27134.0%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2769.1%27%20y1%3D%27130.7%27%20x2%3D%2768.8%27%20y2%3D%27133.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2763.4%27%20y1%3D%27129.8%27%20x2%3D%2762.7%27%20y2%3D%27132.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2757.7%27%20y1%3D%27128.3%27%20x2%3D%2756.8%27%20y2%3D%27131.1%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2752.2%27%20y1%3D%27126.2%27%20x2%3D%2751.0%27%20y2%3D%27128.9%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2748.5%27%20y1%3D%27120.9%27%20x2%3D%2745.5%27%20y2%3D%27126.1%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2742.1%27%20y1%3D%27120.3%27%20x2%3D%2740.3%27%20y2%3D%27122.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2737.5%27%20y1%3D%27116.6%27%20x2%3D%2735.5%27%20y2%3D%27118.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2733.4%27%20y1%3D%27112.5%27%20x2%3D%2731.2%27%20y2%3D%27114.5%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2729.7%27%20y1%3D%27107.9%27%20x2%3D%2727.3%27%20y2%3D%27109.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2729.1%27%20y1%3D%27101.5%27%20x2%3D%2723.9%27%20y2%3D%27104.5%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2723.8%27%20y1%3D%2797.8%27%20x2%3D%2721.1%27%20y2%3D%2799.0%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2721.7%27%20y1%3D%2792.3%27%20x2%3D%2718.9%27%20y2%3D%2793.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2720.2%27%20y1%3D%2786.6%27%20x2%3D%2717.3%27%20y2%3D%2787.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2719.3%27%20y1%3D%2780.9%27%20x2%3D%2716.3%27%20y2%3D%2781.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2722.0%27%20y1%3D%2775.0%27%20x2%3D%2716.0%27%20y2%3D%2775.0%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2719.3%27%20y1%3D%2769.1%27%20x2%3D%2716.3%27%20y2%3D%2768.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2720.2%27%20y1%3D%2763.4%27%20x2%3D%2717.3%27%20y2%3D%2762.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2721.7%27%20y1%3D%2757.7%27%20x2%3D%2718.9%27%20y2%3D%2756.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2723.8%27%20y1%3D%2752.2%27%20x2%3D%2721.1%27%20y2%3D%2751.0%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2729.1%27%20y1%3D%2748.5%27%20x2%3D%2723.9%27%20y2%3D%2745.5%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2729.7%27%20y1%3D%2742.1%27%20x2%3D%2727.3%27%20y2%3D%2740.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2733.4%27%20y1%3D%2737.5%27%20x2%3D%2731.2%27%20y2%3D%2735.5%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2737.5%27%20y1%3D%2733.4%27%20x2%3D%2735.5%27%20y2%3D%2731.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2742.1%27%20y1%3D%2729.7%27%20x2%3D%2740.3%27%20y2%3D%2727.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2748.5%27%20y1%3D%2729.1%27%20x2%3D%2745.5%27%20y2%3D%2723.9%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2752.2%27%20y1%3D%2723.8%27%20x2%3D%2751.0%27%20y2%3D%2721.1%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2757.7%27%20y1%3D%2721.7%27%20x2%3D%2756.8%27%20y2%3D%2718.9%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2763.4%27%20y1%3D%2720.2%27%20x2%3D%2762.7%27%20y2%3D%2717.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2769.1%27%20y1%3D%2719.3%27%20x2%3D%2768.8%27%20y2%3D%2716.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Ctext%20x%3D%2797.0%27%20y%3D%2740.9%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E1%3C%2Ftext%3E%3Ctext%20x%3D%27113.1%27%20y%3D%2757.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E2%3C%2Ftext%3E%3Ctext%20x%3D%27119.0%27%20y%3D%2779.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E3%3C%2Ftext%3E%3Ctext%20x%3D%27113.1%27%20y%3D%27101.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E4%3C%2Ftext%3E%3Ctext%20x%3D%2797.0%27%20y%3D%27117.1%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E5%3C%2Ftext%3E%3Ctext%20x%3D%2775.0%27%20y%3D%27123.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E6%3C%2Ftext%3E%3Ctext%20x%3D%2753.0%27%20y%3D%27117.1%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E7%3C%2Ftext%3E%3Ctext%20x%3D%2736.9%27%20y%3D%27101.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E8%3C%2Ftext%3E%3Ctext%20x%3D%2731.0%27%20y%3D%2779.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E9%3C%2Ftext%3E%3Ctext%20x%3D%2736.9%27%20y%3D%2757.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E10%3C%2Ftext%3E%3Ctext%20x%3D%2753.0%27%20y%3D%2740.9%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E11%3C%2Ftext%3E%3Ctext%20x%3D%2775.0%27%20y%3D%2735.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E12%3C%2Ftext%3E%3Cline%20x1%3D%2775%27%20y1%3D%2775%27%20x2%3D%2775.0%27%20y2%3D%2733.0%27%20stroke%3D%27%230f172a%27%20stroke-width%3D%273%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%2775%27%20y1%3D%2775%27%20x2%3D%27104.0%27%20y2%3D%2775.0%27%20stroke%3D%27%23dc2626%27%20stroke-width%3D%274.5%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2775%27%20cy%3D%2775%27%20r%3D%274%27%20fill%3D%27%230f172a%27%2F%3E%3C%2Fsvg%3E",
+      "options": ["两点", "十二点", "三点半", "三点"],
+      "correctIndices": [3],
+      "explanation": "Kim ngắn màu đỏ chỉ số 3, kim dài chỉ số 12 → 3 giờ đúng: 三点 (sān diǎn).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "xem-gio",
+      "level": "recognize",
+      "hint": "Kim ngắn (màu đỏ) chỉ giờ, kim dài (màu đen) chỉ phút.",
+      "analogy": "Giờ tròn chỉ cần con số + 点 (có thể thêm 整 zhěng ở cuối để nhấn mạnh).",
+      "optionExplanations": {
+        "0": "两点 là 2 giờ.",
+        "1": "十二点 là 12 giờ.",
+        "2": "三点半 là 3 giờ 30 phút."
+      }
+    },
+    {
+      "question": "Đồng hồ trong hình (kèm nhãn buổi sáng) đang chỉ mấy giờ?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20220%20150%27%3E%3Crect%20width%3D%27220%27%20height%3D%27150%27%20rx%3D%2714%27%20fill%3D%27%23f8fafc%27%20stroke%3D%27%23e2e8f0%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%2775%27%20cy%3D%2775%27%20r%3D%2760%27%20fill%3D%27%23ffffff%27%20stroke%3D%27%23334155%27%20stroke-width%3D%273%27%2F%3E%3Cline%20x1%3D%2775.0%27%20y1%3D%2722.0%27%20x2%3D%2775.0%27%20y2%3D%2716.0%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2780.9%27%20y1%3D%2719.3%27%20x2%3D%2781.2%27%20y2%3D%2716.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2786.6%27%20y1%3D%2720.2%27%20x2%3D%2787.3%27%20y2%3D%2717.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2792.3%27%20y1%3D%2721.7%27%20x2%3D%2793.2%27%20y2%3D%2718.9%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2797.8%27%20y1%3D%2723.8%27%20x2%3D%2799.0%27%20y2%3D%2721.1%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27101.5%27%20y1%3D%2729.1%27%20x2%3D%27104.5%27%20y2%3D%2723.9%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27107.9%27%20y1%3D%2729.7%27%20x2%3D%27109.7%27%20y2%3D%2727.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27112.5%27%20y1%3D%2733.4%27%20x2%3D%27114.5%27%20y2%3D%2731.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27116.6%27%20y1%3D%2737.5%27%20x2%3D%27118.8%27%20y2%3D%2735.5%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27120.3%27%20y1%3D%2742.1%27%20x2%3D%27122.7%27%20y2%3D%2740.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27120.9%27%20y1%3D%2748.5%27%20x2%3D%27126.1%27%20y2%3D%2745.5%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27126.2%27%20y1%3D%2752.2%27%20x2%3D%27128.9%27%20y2%3D%2751.0%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27128.3%27%20y1%3D%2757.7%27%20x2%3D%27131.1%27%20y2%3D%2756.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27129.8%27%20y1%3D%2763.4%27%20x2%3D%27132.7%27%20y2%3D%2762.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27130.7%27%20y1%3D%2769.1%27%20x2%3D%27133.7%27%20y2%3D%2768.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27128.0%27%20y1%3D%2775.0%27%20x2%3D%27134.0%27%20y2%3D%2775.0%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27130.7%27%20y1%3D%2780.9%27%20x2%3D%27133.7%27%20y2%3D%2781.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27129.8%27%20y1%3D%2786.6%27%20x2%3D%27132.7%27%20y2%3D%2787.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27128.3%27%20y1%3D%2792.3%27%20x2%3D%27131.1%27%20y2%3D%2793.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27126.2%27%20y1%3D%2797.8%27%20x2%3D%27128.9%27%20y2%3D%2799.0%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27120.9%27%20y1%3D%27101.5%27%20x2%3D%27126.1%27%20y2%3D%27104.5%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27120.3%27%20y1%3D%27107.9%27%20x2%3D%27122.7%27%20y2%3D%27109.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27116.6%27%20y1%3D%27112.5%27%20x2%3D%27118.8%27%20y2%3D%27114.5%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27112.5%27%20y1%3D%27116.6%27%20x2%3D%27114.5%27%20y2%3D%27118.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27107.9%27%20y1%3D%27120.3%27%20x2%3D%27109.7%27%20y2%3D%27122.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27101.5%27%20y1%3D%27120.9%27%20x2%3D%27104.5%27%20y2%3D%27126.1%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2797.8%27%20y1%3D%27126.2%27%20x2%3D%2799.0%27%20y2%3D%27128.9%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2792.3%27%20y1%3D%27128.3%27%20x2%3D%2793.2%27%20y2%3D%27131.1%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2786.6%27%20y1%3D%27129.8%27%20x2%3D%2787.3%27%20y2%3D%27132.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2780.9%27%20y1%3D%27130.7%27%20x2%3D%2781.2%27%20y2%3D%27133.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2775.0%27%20y1%3D%27128.0%27%20x2%3D%2775.0%27%20y2%3D%27134.0%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2769.1%27%20y1%3D%27130.7%27%20x2%3D%2768.8%27%20y2%3D%27133.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2763.4%27%20y1%3D%27129.8%27%20x2%3D%2762.7%27%20y2%3D%27132.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2757.7%27%20y1%3D%27128.3%27%20x2%3D%2756.8%27%20y2%3D%27131.1%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2752.2%27%20y1%3D%27126.2%27%20x2%3D%2751.0%27%20y2%3D%27128.9%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2748.5%27%20y1%3D%27120.9%27%20x2%3D%2745.5%27%20y2%3D%27126.1%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2742.1%27%20y1%3D%27120.3%27%20x2%3D%2740.3%27%20y2%3D%27122.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2737.5%27%20y1%3D%27116.6%27%20x2%3D%2735.5%27%20y2%3D%27118.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2733.4%27%20y1%3D%27112.5%27%20x2%3D%2731.2%27%20y2%3D%27114.5%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2729.7%27%20y1%3D%27107.9%27%20x2%3D%2727.3%27%20y2%3D%27109.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2729.1%27%20y1%3D%27101.5%27%20x2%3D%2723.9%27%20y2%3D%27104.5%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2723.8%27%20y1%3D%2797.8%27%20x2%3D%2721.1%27%20y2%3D%2799.0%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2721.7%27%20y1%3D%2792.3%27%20x2%3D%2718.9%27%20y2%3D%2793.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2720.2%27%20y1%3D%2786.6%27%20x2%3D%2717.3%27%20y2%3D%2787.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2719.3%27%20y1%3D%2780.9%27%20x2%3D%2716.3%27%20y2%3D%2781.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2722.0%27%20y1%3D%2775.0%27%20x2%3D%2716.0%27%20y2%3D%2775.0%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2719.3%27%20y1%3D%2769.1%27%20x2%3D%2716.3%27%20y2%3D%2768.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2720.2%27%20y1%3D%2763.4%27%20x2%3D%2717.3%27%20y2%3D%2762.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2721.7%27%20y1%3D%2757.7%27%20x2%3D%2718.9%27%20y2%3D%2756.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2723.8%27%20y1%3D%2752.2%27%20x2%3D%2721.1%27%20y2%3D%2751.0%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2729.1%27%20y1%3D%2748.5%27%20x2%3D%2723.9%27%20y2%3D%2745.5%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2729.7%27%20y1%3D%2742.1%27%20x2%3D%2727.3%27%20y2%3D%2740.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2733.4%27%20y1%3D%2737.5%27%20x2%3D%2731.2%27%20y2%3D%2735.5%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2737.5%27%20y1%3D%2733.4%27%20x2%3D%2735.5%27%20y2%3D%2731.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2742.1%27%20y1%3D%2729.7%27%20x2%3D%2740.3%27%20y2%3D%2727.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2748.5%27%20y1%3D%2729.1%27%20x2%3D%2745.5%27%20y2%3D%2723.9%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2752.2%27%20y1%3D%2723.8%27%20x2%3D%2751.0%27%20y2%3D%2721.1%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2757.7%27%20y1%3D%2721.7%27%20x2%3D%2756.8%27%20y2%3D%2718.9%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2763.4%27%20y1%3D%2720.2%27%20x2%3D%2762.7%27%20y2%3D%2717.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2769.1%27%20y1%3D%2719.3%27%20x2%3D%2768.8%27%20y2%3D%2716.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Ctext%20x%3D%2797.0%27%20y%3D%2740.9%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E1%3C%2Ftext%3E%3Ctext%20x%3D%27113.1%27%20y%3D%2757.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E2%3C%2Ftext%3E%3Ctext%20x%3D%27119.0%27%20y%3D%2779.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E3%3C%2Ftext%3E%3Ctext%20x%3D%27113.1%27%20y%3D%27101.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E4%3C%2Ftext%3E%3Ctext%20x%3D%2797.0%27%20y%3D%27117.1%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E5%3C%2Ftext%3E%3Ctext%20x%3D%2775.0%27%20y%3D%27123.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E6%3C%2Ftext%3E%3Ctext%20x%3D%2753.0%27%20y%3D%27117.1%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E7%3C%2Ftext%3E%3Ctext%20x%3D%2736.9%27%20y%3D%27101.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E8%3C%2Ftext%3E%3Ctext%20x%3D%2731.0%27%20y%3D%2779.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E9%3C%2Ftext%3E%3Ctext%20x%3D%2736.9%27%20y%3D%2757.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E10%3C%2Ftext%3E%3Ctext%20x%3D%2753.0%27%20y%3D%2740.9%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E11%3C%2Ftext%3E%3Ctext%20x%3D%2775.0%27%20y%3D%2735.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E12%3C%2Ftext%3E%3Cline%20x1%3D%2775%27%20y1%3D%2775%27%20x2%3D%2775.0%27%20y2%3D%27117.0%27%20stroke%3D%27%230f172a%27%20stroke-width%3D%273%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%2775%27%20y1%3D%2775%27%20x2%3D%2754.5%27%20y2%3D%2795.5%27%20stroke%3D%27%23dc2626%27%20stroke-width%3D%274.5%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2775%27%20cy%3D%2775%27%20r%3D%274%27%20fill%3D%27%230f172a%27%2F%3E%3Crect%20x%3D%27146%27%20y%3D%2757%27%20width%3D%2762%27%20height%3D%2736%27%20rx%3D%2710%27%20fill%3D%27%23eff6ff%27%20stroke%3D%27%232563eb%27%20stroke-width%3D%271.5%27%2F%3E%3Ctext%20x%3D%27177%27%20y%3D%2780%27%20text-anchor%3D%27middle%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%232563eb%27%3ES%C3%81NG%3C%2Ftext%3E%3C%2Fsvg%3E",
+      "options": ["七点一刻", "早上六点半", "早上七点半", "晚上七点半"],
+      "correctIndices": [2],
+      "explanation": "Kim ngắn giữa 7 và 8, kim dài chỉ số 6 (30 phút) + buổi sáng → 早上七点半 (zǎoshang qī diǎn bàn).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "xem-gio",
+      "level": "apply",
+      "hint": "Chú ý thứ tự: Buổi đặt TRƯỚC giờ! 30 phút là 半.",
+      "analogy": "Nhớ công thức lớn → nhỏ: 早上 (sáng) → 七点 (7 giờ) → 半 (rưỡi).",
+      "optionExplanations": {
+        "0": "一刻 là 15 phút (kim dài chỉ số 3).",
+        "1": "Kim ngắn đã vượt qua số 7, chưa phải số 8 và không ở giữa 6-7.",
+        "3": "晚上 là buổi tối, không khớp nhãn SÁNG."
+      }
+    },
+    {
+      "question": "Đọc giờ đúng bằng tiếng Trung cho chiếc đồng hồ này (chú ý quy tắc số 2 và 15 phút!):",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20220%20150%27%3E%3Crect%20width%3D%27220%27%20height%3D%27150%27%20rx%3D%2714%27%20fill%3D%27%23f8fafc%27%20stroke%3D%27%23e2e8f0%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%2775%27%20cy%3D%2775%27%20r%3D%2760%27%20fill%3D%27%23ffffff%27%20stroke%3D%27%23334155%27%20stroke-width%3D%273%27%2F%3E%3Cline%20x1%3D%2775.0%27%20y1%3D%2722.0%27%20x2%3D%2775.0%27%20y2%3D%2716.0%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2780.9%27%20y1%3D%2719.3%27%20x2%3D%2781.2%27%20y2%3D%2716.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2786.6%27%20y1%3D%2720.2%27%20x2%3D%2787.3%27%20y2%3D%2717.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2792.3%27%20y1%3D%2721.7%27%20x2%3D%2793.2%27%20y2%3D%2718.9%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2797.8%27%20y1%3D%2723.8%27%20x2%3D%2799.0%27%20y2%3D%2721.1%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27101.5%27%20y1%3D%2729.1%27%20x2%3D%27104.5%27%20y2%3D%2723.9%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27107.9%27%20y1%3D%2729.7%27%20x2%3D%27109.7%27%20y2%3D%2727.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27112.5%27%20y1%3D%2733.4%27%20x2%3D%27114.5%27%20y2%3D%2731.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27116.6%27%20y1%3D%2737.5%27%20x2%3D%27118.8%27%20y2%3D%2735.5%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27120.3%27%20y1%3D%2742.1%27%20x2%3D%27122.7%27%20y2%3D%2740.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27120.9%27%20y1%3D%2748.5%27%20x2%3D%27126.1%27%20y2%3D%2745.5%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27126.2%27%20y1%3D%2752.2%27%20x2%3D%27128.9%27%20y2%3D%2751.0%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27128.3%27%20y1%3D%2757.7%27%20x2%3D%27131.1%27%20y2%3D%2756.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27129.8%27%20y1%3D%2763.4%27%20x2%3D%27132.7%27%20y2%3D%2762.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27130.7%27%20y1%3D%2769.1%27%20x2%3D%27133.7%27%20y2%3D%2768.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27128.0%27%20y1%3D%2775.0%27%20x2%3D%27134.0%27%20y2%3D%2775.0%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27130.7%27%20y1%3D%2780.9%27%20x2%3D%27133.7%27%20y2%3D%2781.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27129.8%27%20y1%3D%2786.6%27%20x2%3D%27132.7%27%20y2%3D%2787.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27128.3%27%20y1%3D%2792.3%27%20x2%3D%27131.1%27%20y2%3D%2793.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27126.2%27%20y1%3D%2797.8%27%20x2%3D%27128.9%27%20y2%3D%2799.0%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27120.9%27%20y1%3D%27101.5%27%20x2%3D%27126.1%27%20y2%3D%27104.5%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27120.3%27%20y1%3D%27107.9%27%20x2%3D%27122.7%27%20y2%3D%27109.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27116.6%27%20y1%3D%27112.5%27%20x2%3D%27118.8%27%20y2%3D%27114.5%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27112.5%27%20y1%3D%27116.6%27%20x2%3D%27114.5%27%20y2%3D%27118.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27107.9%27%20y1%3D%27120.3%27%20x2%3D%27109.7%27%20y2%3D%27122.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27101.5%27%20y1%3D%27120.9%27%20x2%3D%27104.5%27%20y2%3D%27126.1%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2797.8%27%20y1%3D%27126.2%27%20x2%3D%2799.0%27%20y2%3D%27128.9%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2792.3%27%20y1%3D%27128.3%27%20x2%3D%2793.2%27%20y2%3D%27131.1%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2786.6%27%20y1%3D%27129.8%27%20x2%3D%2787.3%27%20y2%3D%27132.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2780.9%27%20y1%3D%27130.7%27%20x2%3D%2781.2%27%20y2%3D%27133.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2775.0%27%20y1%3D%27128.0%27%20x2%3D%2775.0%27%20y2%3D%27134.0%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2769.1%27%20y1%3D%27130.7%27%20x2%3D%2768.8%27%20y2%3D%27133.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2763.4%27%20y1%3D%27129.8%27%20x2%3D%2762.7%27%20y2%3D%27132.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2757.7%27%20y1%3D%27128.3%27%20x2%3D%2756.8%27%20y2%3D%27131.1%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2752.2%27%20y1%3D%27126.2%27%20x2%3D%2751.0%27%20y2%3D%27128.9%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2748.5%27%20y1%3D%27120.9%27%20x2%3D%2745.5%27%20y2%3D%27126.1%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2742.1%27%20y1%3D%27120.3%27%20x2%3D%2740.3%27%20y2%3D%27122.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2737.5%27%20y1%3D%27116.6%27%20x2%3D%2735.5%27%20y2%3D%27118.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2733.4%27%20y1%3D%27112.5%27%20x2%3D%2731.2%27%20y2%3D%27114.5%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2729.7%27%20y1%3D%27107.9%27%20x2%3D%2727.3%27%20y2%3D%27109.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2729.1%27%20y1%3D%27101.5%27%20x2%3D%2723.9%27%20y2%3D%27104.5%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2723.8%27%20y1%3D%2797.8%27%20x2%3D%2721.1%27%20y2%3D%2799.0%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2721.7%27%20y1%3D%2792.3%27%20x2%3D%2718.9%27%20y2%3D%2793.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2720.2%27%20y1%3D%2786.6%27%20x2%3D%2717.3%27%20y2%3D%2787.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2719.3%27%20y1%3D%2780.9%27%20x2%3D%2716.3%27%20y2%3D%2781.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2722.0%27%20y1%3D%2775.0%27%20x2%3D%2716.0%27%20y2%3D%2775.0%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2719.3%27%20y1%3D%2769.1%27%20x2%3D%2716.3%27%20y2%3D%2768.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2720.2%27%20y1%3D%2763.4%27%20x2%3D%2717.3%27%20y2%3D%2762.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2721.7%27%20y1%3D%2757.7%27%20x2%3D%2718.9%27%20y2%3D%2756.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2723.8%27%20y1%3D%2752.2%27%20x2%3D%2721.1%27%20y2%3D%2751.0%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2729.1%27%20y1%3D%2748.5%27%20x2%3D%2723.9%27%20y2%3D%2745.5%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2729.7%27%20y1%3D%2742.1%27%20x2%3D%2727.3%27%20y2%3D%2740.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2733.4%27%20y1%3D%2737.5%27%20x2%3D%2731.2%27%20y2%3D%2735.5%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2737.5%27%20y1%3D%2733.4%27%20x2%3D%2735.5%27%20y2%3D%2731.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2742.1%27%20y1%3D%2729.7%27%20x2%3D%2740.3%27%20y2%3D%2727.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2748.5%27%20y1%3D%2729.1%27%20x2%3D%2745.5%27%20y2%3D%2723.9%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2752.2%27%20y1%3D%2723.8%27%20x2%3D%2751.0%27%20y2%3D%2721.1%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2757.7%27%20y1%3D%2721.7%27%20x2%3D%2756.8%27%20y2%3D%2718.9%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2763.4%27%20y1%3D%2720.2%27%20x2%3D%2762.7%27%20y2%3D%2717.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2769.1%27%20y1%3D%2719.3%27%20x2%3D%2768.8%27%20y2%3D%2716.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Ctext%20x%3D%2797.0%27%20y%3D%2740.9%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E1%3C%2Ftext%3E%3Ctext%20x%3D%27113.1%27%20y%3D%2757.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E2%3C%2Ftext%3E%3Ctext%20x%3D%27119.0%27%20y%3D%2779.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E3%3C%2Ftext%3E%3Ctext%20x%3D%27113.1%27%20y%3D%27101.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E4%3C%2Ftext%3E%3Ctext%20x%3D%2797.0%27%20y%3D%27117.1%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E5%3C%2Ftext%3E%3Ctext%20x%3D%2775.0%27%20y%3D%27123.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E6%3C%2Ftext%3E%3Ctext%20x%3D%2753.0%27%20y%3D%27117.1%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E7%3C%2Ftext%3E%3Ctext%20x%3D%2736.9%27%20y%3D%27101.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E8%3C%2Ftext%3E%3Ctext%20x%3D%2731.0%27%20y%3D%2779.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E9%3C%2Ftext%3E%3Ctext%20x%3D%2736.9%27%20y%3D%2757.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E10%3C%2Ftext%3E%3Ctext%20x%3D%2753.0%27%20y%3D%2740.9%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E11%3C%2Ftext%3E%3Ctext%20x%3D%2775.0%27%20y%3D%2735.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E12%3C%2Ftext%3E%3Cline%20x1%3D%2775%27%20y1%3D%2775%27%20x2%3D%27117.0%27%20y2%3D%2775.0%27%20stroke%3D%27%230f172a%27%20stroke-width%3D%273%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%2775%27%20y1%3D%2775%27%20x2%3D%27101.8%27%20y2%3D%2763.9%27%20stroke%3D%27%23dc2626%27%20stroke-width%3D%274.5%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2775%27%20cy%3D%2775%27%20r%3D%274%27%20fill%3D%27%230f172a%27%2F%3E%3Crect%20x%3D%27146%27%20y%3D%2757%27%20width%3D%2762%27%20height%3D%2736%27%20rx%3D%2710%27%20fill%3D%27%23eff6ff%27%20stroke%3D%27%232563eb%27%20stroke-width%3D%271.5%27%2F%3E%3Ctext%20x%3D%27177%27%20y%3D%2780%27%20text-anchor%3D%27middle%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%232563eb%27%3ECHI%E1%BB%80U%3C%2Ftext%3E%3C%2Fsvg%3E",
+      "options": ["下午三点一刻", "下午两点一刻", "下午二点一刻", "下午两点半"],
+      "correctIndices": [1],
+      "explanation": "2 giờ PHẢI dùng 两点 (không dùng 二点); 15 phút là 一刻 (hoặc 十五分). Buổi chiều đặt trước: 下午两点一刻.",
+      "points": 1,
+      "durationSeconds": 60,
+      "topic": "xem-gio",
+      "level": "apply",
+      "hint": "Hai mẹo cộng lại: 2 giờ = 两点 (KHÔNG phải 二点) và 15 phút = 一刻.",
+      "analogy": "Một miếng bánh ¼ đồng hồ = 15 phút = 一刻.",
+      "optionExplanations": {
+        "0": "Kim ngắn ở số 2, không phải số 3.",
+        "2": "Lỗi kinh điển: nói giờ 2 không bao giờ dùng 二点.",
+        "3": "半 là 30 phút (kim dài ở số 6)."
+      }
+    },
+    {
+      "question": "Kim ngắn gần số 10, kim dài chỉ số 9 (tức 9:45). Hai cách nói chuẩn nhất là gì?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20150%20150%27%3E%3Crect%20width%3D%27150%27%20height%3D%27150%27%20rx%3D%2714%27%20fill%3D%27%23f8fafc%27%20stroke%3D%27%23e2e8f0%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%2775%27%20cy%3D%2775%27%20r%3D%2760%27%20fill%3D%27%23ffffff%27%20stroke%3D%27%23334155%27%20stroke-width%3D%273%27%2F%3E%3Cline%20x1%3D%2775.0%27%20y1%3D%2722.0%27%20x2%3D%2775.0%27%20y2%3D%2716.0%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2780.9%27%20y1%3D%2719.3%27%20x2%3D%2781.2%27%20y2%3D%2716.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2786.6%27%20y1%3D%2720.2%27%20x2%3D%2787.3%27%20y2%3D%2717.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2792.3%27%20y1%3D%2721.7%27%20x2%3D%2793.2%27%20y2%3D%2718.9%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2797.8%27%20y1%3D%2723.8%27%20x2%3D%2799.0%27%20y2%3D%2721.1%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27101.5%27%20y1%3D%2729.1%27%20x2%3D%27104.5%27%20y2%3D%2723.9%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27107.9%27%20y1%3D%2729.7%27%20x2%3D%27109.7%27%20y2%3D%2727.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27112.5%27%20y1%3D%2733.4%27%20x2%3D%27114.5%27%20y2%3D%2731.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27116.6%27%20y1%3D%2737.5%27%20x2%3D%27118.8%27%20y2%3D%2735.5%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27120.3%27%20y1%3D%2742.1%27%20x2%3D%27122.7%27%20y2%3D%2740.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27120.9%27%20y1%3D%2748.5%27%20x2%3D%27126.1%27%20y2%3D%2745.5%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27126.2%27%20y1%3D%2752.2%27%20x2%3D%27128.9%27%20y2%3D%2751.0%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27128.3%27%20y1%3D%2757.7%27%20x2%3D%27131.1%27%20y2%3D%2756.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27129.8%27%20y1%3D%2763.4%27%20x2%3D%27132.7%27%20y2%3D%2762.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27130.7%27%20y1%3D%2769.1%27%20x2%3D%27133.7%27%20y2%3D%2768.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27128.0%27%20y1%3D%2775.0%27%20x2%3D%27134.0%27%20y2%3D%2775.0%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27130.7%27%20y1%3D%2780.9%27%20x2%3D%27133.7%27%20y2%3D%2781.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27129.8%27%20y1%3D%2786.6%27%20x2%3D%27132.7%27%20y2%3D%2787.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27128.3%27%20y1%3D%2792.3%27%20x2%3D%27131.1%27%20y2%3D%2793.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27126.2%27%20y1%3D%2797.8%27%20x2%3D%27128.9%27%20y2%3D%2799.0%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27120.9%27%20y1%3D%27101.5%27%20x2%3D%27126.1%27%20y2%3D%27104.5%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27120.3%27%20y1%3D%27107.9%27%20x2%3D%27122.7%27%20y2%3D%27109.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27116.6%27%20y1%3D%27112.5%27%20x2%3D%27118.8%27%20y2%3D%27114.5%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27112.5%27%20y1%3D%27116.6%27%20x2%3D%27114.5%27%20y2%3D%27118.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27107.9%27%20y1%3D%27120.3%27%20x2%3D%27109.7%27%20y2%3D%27122.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27101.5%27%20y1%3D%27120.9%27%20x2%3D%27104.5%27%20y2%3D%27126.1%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2797.8%27%20y1%3D%27126.2%27%20x2%3D%2799.0%27%20y2%3D%27128.9%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2792.3%27%20y1%3D%27128.3%27%20x2%3D%2793.2%27%20y2%3D%27131.1%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2786.6%27%20y1%3D%27129.8%27%20x2%3D%2787.3%27%20y2%3D%27132.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2780.9%27%20y1%3D%27130.7%27%20x2%3D%2781.2%27%20y2%3D%27133.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2775.0%27%20y1%3D%27128.0%27%20x2%3D%2775.0%27%20y2%3D%27134.0%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2769.1%27%20y1%3D%27130.7%27%20x2%3D%2768.8%27%20y2%3D%27133.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2763.4%27%20y1%3D%27129.8%27%20x2%3D%2762.7%27%20y2%3D%27132.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2757.7%27%20y1%3D%27128.3%27%20x2%3D%2756.8%27%20y2%3D%27131.1%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2752.2%27%20y1%3D%27126.2%27%20x2%3D%2751.0%27%20y2%3D%27128.9%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2748.5%27%20y1%3D%27120.9%27%20x2%3D%2745.5%27%20y2%3D%27126.1%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2742.1%27%20y1%3D%27120.3%27%20x2%3D%2740.3%27%20y2%3D%27122.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2737.5%27%20y1%3D%27116.6%27%20x2%3D%2735.5%27%20y2%3D%27118.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2733.4%27%20y1%3D%27112.5%27%20x2%3D%2731.2%27%20y2%3D%27114.5%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2729.7%27%20y1%3D%27107.9%27%20x2%3D%2727.3%27%20y2%3D%27109.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2729.1%27%20y1%3D%27101.5%27%20x2%3D%2723.9%27%20y2%3D%27104.5%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2723.8%27%20y1%3D%2797.8%27%20x2%3D%2721.1%27%20y2%3D%2799.0%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2721.7%27%20y1%3D%2792.3%27%20x2%3D%2718.9%27%20y2%3D%2793.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2720.2%27%20y1%3D%2786.6%27%20x2%3D%2717.3%27%20y2%3D%2787.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2719.3%27%20y1%3D%2780.9%27%20x2%3D%2716.3%27%20y2%3D%2781.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2722.0%27%20y1%3D%2775.0%27%20x2%3D%2716.0%27%20y2%3D%2775.0%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2719.3%27%20y1%3D%2769.1%27%20x2%3D%2716.3%27%20y2%3D%2768.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2720.2%27%20y1%3D%2763.4%27%20x2%3D%2717.3%27%20y2%3D%2762.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2721.7%27%20y1%3D%2757.7%27%20x2%3D%2718.9%27%20y2%3D%2756.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2723.8%27%20y1%3D%2752.2%27%20x2%3D%2721.1%27%20y2%3D%2751.0%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2729.1%27%20y1%3D%2748.5%27%20x2%3D%2723.9%27%20y2%3D%2745.5%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2729.7%27%20y1%3D%2742.1%27%20x2%3D%2727.3%27%20y2%3D%2740.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2733.4%27%20y1%3D%2737.5%27%20x2%3D%2731.2%27%20y2%3D%2735.5%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2737.5%27%20y1%3D%2733.4%27%20x2%3D%2735.5%27%20y2%3D%2731.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2742.1%27%20y1%3D%2729.7%27%20x2%3D%2740.3%27%20y2%3D%2727.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2748.5%27%20y1%3D%2729.1%27%20x2%3D%2745.5%27%20y2%3D%2723.9%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2752.2%27%20y1%3D%2723.8%27%20x2%3D%2751.0%27%20y2%3D%2721.1%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2757.7%27%20y1%3D%2721.7%27%20x2%3D%2756.8%27%20y2%3D%2718.9%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2763.4%27%20y1%3D%2720.2%27%20x2%3D%2762.7%27%20y2%3D%2717.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2769.1%27%20y1%3D%2719.3%27%20x2%3D%2768.8%27%20y2%3D%2716.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Ctext%20x%3D%2797.0%27%20y%3D%2740.9%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E1%3C%2Ftext%3E%3Ctext%20x%3D%27113.1%27%20y%3D%2757.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E2%3C%2Ftext%3E%3Ctext%20x%3D%27119.0%27%20y%3D%2779.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E3%3C%2Ftext%3E%3Ctext%20x%3D%27113.1%27%20y%3D%27101.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E4%3C%2Ftext%3E%3Ctext%20x%3D%2797.0%27%20y%3D%27117.1%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E5%3C%2Ftext%3E%3Ctext%20x%3D%2775.0%27%20y%3D%27123.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E6%3C%2Ftext%3E%3Ctext%20x%3D%2753.0%27%20y%3D%27117.1%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E7%3C%2Ftext%3E%3Ctext%20x%3D%2736.9%27%20y%3D%27101.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E8%3C%2Ftext%3E%3Ctext%20x%3D%2731.0%27%20y%3D%2779.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E9%3C%2Ftext%3E%3Ctext%20x%3D%2736.9%27%20y%3D%2757.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E10%3C%2Ftext%3E%3Ctext%20x%3D%2753.0%27%20y%3D%2740.9%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E11%3C%2Ftext%3E%3Ctext%20x%3D%2775.0%27%20y%3D%2735.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E12%3C%2Ftext%3E%3Cline%20x1%3D%2775%27%20y1%3D%2775%27%20x2%3D%2733.0%27%20y2%3D%2775.0%27%20stroke%3D%27%230f172a%27%20stroke-width%3D%273%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%2775%27%20y1%3D%2775%27%20x2%3D%2748.2%27%20y2%3D%2763.9%27%20stroke%3D%27%23dc2626%27%20stroke-width%3D%274.5%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2775%27%20cy%3D%2775%27%20r%3D%274%27%20fill%3D%27%230f172a%27%2F%3E%3C%2Fsvg%3E",
+      "options": [
+        "九点四十五分 hoặc 差一刻十点",
+        "十点一刻 hoặc 九点半",
+        "十点四十五分 hoặc 差一刻九点",
+        "九点零五分 hoặc 差五分十点"
+      ],
+      "correctIndices": [0],
+      "explanation": "9:45 có thể nói xuôi là 九点四十五分 (hoặc 九点三刻), hoặc nói kém 15 phút nữa là 10 giờ: 差一刻十点.",
+      "points": 1,
+      "durationSeconds": 60,
+      "topic": "xem-gio",
+      "level": "apply",
+      "hint": "Nhìn phần còn thiếu tới số 12: thiếu 15 phút (一刻) nữa là tròn 10 giờ!",
+      "analogy": "差 (kém) + số phút còn thiếu + giờ sắp tới.",
+      "optionExplanations": {
+        "1": "十点一刻 là 10:15.",
+        "2": "十点四十五分 là 10:45 (nhầm kim ngắn đã vượt qua 10).",
+        "3": "九点零五分 là 9:05."
+      }
+    },
+    {
+      "question": "Đồng hồ đang chỉ 10 giờ 05 phút. Khi đọc phút lẻ từ 01 đến 09, ta phải nói thế nào?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20150%20150%27%3E%3Crect%20width%3D%27150%27%20height%3D%27150%27%20rx%3D%2714%27%20fill%3D%27%23f8fafc%27%20stroke%3D%27%23e2e8f0%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%2775%27%20cy%3D%2775%27%20r%3D%2760%27%20fill%3D%27%23ffffff%27%20stroke%3D%27%23334155%27%20stroke-width%3D%273%27%2F%3E%3Cline%20x1%3D%2775.0%27%20y1%3D%2722.0%27%20x2%3D%2775.0%27%20y2%3D%2716.0%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2780.9%27%20y1%3D%2719.3%27%20x2%3D%2781.2%27%20y2%3D%2716.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2786.6%27%20y1%3D%2720.2%27%20x2%3D%2787.3%27%20y2%3D%2717.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2792.3%27%20y1%3D%2721.7%27%20x2%3D%2793.2%27%20y2%3D%2718.9%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2797.8%27%20y1%3D%2723.8%27%20x2%3D%2799.0%27%20y2%3D%2721.1%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27101.5%27%20y1%3D%2729.1%27%20x2%3D%27104.5%27%20y2%3D%2723.9%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27107.9%27%20y1%3D%2729.7%27%20x2%3D%27109.7%27%20y2%3D%2727.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27112.5%27%20y1%3D%2733.4%27%20x2%3D%27114.5%27%20y2%3D%2731.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27116.6%27%20y1%3D%2737.5%27%20x2%3D%27118.8%27%20y2%3D%2735.5%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27120.3%27%20y1%3D%2742.1%27%20x2%3D%27122.7%27%20y2%3D%2740.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27120.9%27%20y1%3D%2748.5%27%20x2%3D%27126.1%27%20y2%3D%2745.5%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27126.2%27%20y1%3D%2752.2%27%20x2%3D%27128.9%27%20y2%3D%2751.0%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27128.3%27%20y1%3D%2757.7%27%20x2%3D%27131.1%27%20y2%3D%2756.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27129.8%27%20y1%3D%2763.4%27%20x2%3D%27132.7%27%20y2%3D%2762.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27130.7%27%20y1%3D%2769.1%27%20x2%3D%27133.7%27%20y2%3D%2768.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27128.0%27%20y1%3D%2775.0%27%20x2%3D%27134.0%27%20y2%3D%2775.0%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27130.7%27%20y1%3D%2780.9%27%20x2%3D%27133.7%27%20y2%3D%2781.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27129.8%27%20y1%3D%2786.6%27%20x2%3D%27132.7%27%20y2%3D%2787.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27128.3%27%20y1%3D%2792.3%27%20x2%3D%27131.1%27%20y2%3D%2793.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27126.2%27%20y1%3D%2797.8%27%20x2%3D%27128.9%27%20y2%3D%2799.0%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27120.9%27%20y1%3D%27101.5%27%20x2%3D%27126.1%27%20y2%3D%27104.5%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27120.3%27%20y1%3D%27107.9%27%20x2%3D%27122.7%27%20y2%3D%27109.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27116.6%27%20y1%3D%27112.5%27%20x2%3D%27118.8%27%20y2%3D%27114.5%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27112.5%27%20y1%3D%27116.6%27%20x2%3D%27114.5%27%20y2%3D%27118.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27107.9%27%20y1%3D%27120.3%27%20x2%3D%27109.7%27%20y2%3D%27122.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27101.5%27%20y1%3D%27120.9%27%20x2%3D%27104.5%27%20y2%3D%27126.1%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2797.8%27%20y1%3D%27126.2%27%20x2%3D%2799.0%27%20y2%3D%27128.9%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2792.3%27%20y1%3D%27128.3%27%20x2%3D%2793.2%27%20y2%3D%27131.1%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2786.6%27%20y1%3D%27129.8%27%20x2%3D%2787.3%27%20y2%3D%27132.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2780.9%27%20y1%3D%27130.7%27%20x2%3D%2781.2%27%20y2%3D%27133.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2775.0%27%20y1%3D%27128.0%27%20x2%3D%2775.0%27%20y2%3D%27134.0%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2769.1%27%20y1%3D%27130.7%27%20x2%3D%2768.8%27%20y2%3D%27133.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2763.4%27%20y1%3D%27129.8%27%20x2%3D%2762.7%27%20y2%3D%27132.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2757.7%27%20y1%3D%27128.3%27%20x2%3D%2756.8%27%20y2%3D%27131.1%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2752.2%27%20y1%3D%27126.2%27%20x2%3D%2751.0%27%20y2%3D%27128.9%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2748.5%27%20y1%3D%27120.9%27%20x2%3D%2745.5%27%20y2%3D%27126.1%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2742.1%27%20y1%3D%27120.3%27%20x2%3D%2740.3%27%20y2%3D%27122.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2737.5%27%20y1%3D%27116.6%27%20x2%3D%2735.5%27%20y2%3D%27118.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2733.4%27%20y1%3D%27112.5%27%20x2%3D%2731.2%27%20y2%3D%27114.5%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2729.7%27%20y1%3D%27107.9%27%20x2%3D%2727.3%27%20y2%3D%27109.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2729.1%27%20y1%3D%27101.5%27%20x2%3D%2723.9%27%20y2%3D%27104.5%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2723.8%27%20y1%3D%2797.8%27%20x2%3D%2721.1%27%20y2%3D%2799.0%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2721.7%27%20y1%3D%2792.3%27%20x2%3D%2718.9%27%20y2%3D%2793.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2720.2%27%20y1%3D%2786.6%27%20x2%3D%2717.3%27%20y2%3D%2787.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2719.3%27%20y1%3D%2780.9%27%20x2%3D%2716.3%27%20y2%3D%2781.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2722.0%27%20y1%3D%2775.0%27%20x2%3D%2716.0%27%20y2%3D%2775.0%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2719.3%27%20y1%3D%2769.1%27%20x2%3D%2716.3%27%20y2%3D%2768.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2720.2%27%20y1%3D%2763.4%27%20x2%3D%2717.3%27%20y2%3D%2762.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2721.7%27%20y1%3D%2757.7%27%20x2%3D%2718.9%27%20y2%3D%2756.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2723.8%27%20y1%3D%2752.2%27%20x2%3D%2721.1%27%20y2%3D%2751.0%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2729.1%27%20y1%3D%2748.5%27%20x2%3D%2723.9%27%20y2%3D%2745.5%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2729.7%27%20y1%3D%2742.1%27%20x2%3D%2727.3%27%20y2%3D%2740.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2733.4%27%20y1%3D%2737.5%27%20x2%3D%2731.2%27%20y2%3D%2735.5%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2737.5%27%20y1%3D%2733.4%27%20x2%3D%2735.5%27%20y2%3D%2731.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2742.1%27%20y1%3D%2729.7%27%20x2%3D%2740.3%27%20y2%3D%2727.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2748.5%27%20y1%3D%2729.1%27%20x2%3D%2745.5%27%20y2%3D%2723.9%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2752.2%27%20y1%3D%2723.8%27%20x2%3D%2751.0%27%20y2%3D%2721.1%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2757.7%27%20y1%3D%2721.7%27%20x2%3D%2756.8%27%20y2%3D%2718.9%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2763.4%27%20y1%3D%2720.2%27%20x2%3D%2762.7%27%20y2%3D%2717.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2769.1%27%20y1%3D%2719.3%27%20x2%3D%2768.8%27%20y2%3D%2716.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Ctext%20x%3D%2797.0%27%20y%3D%2740.9%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E1%3C%2Ftext%3E%3Ctext%20x%3D%27113.1%27%20y%3D%2757.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E2%3C%2Ftext%3E%3Ctext%20x%3D%27119.0%27%20y%3D%2779.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E3%3C%2Ftext%3E%3Ctext%20x%3D%27113.1%27%20y%3D%27101.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E4%3C%2Ftext%3E%3Ctext%20x%3D%2797.0%27%20y%3D%27117.1%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E5%3C%2Ftext%3E%3Ctext%20x%3D%2775.0%27%20y%3D%27123.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E6%3C%2Ftext%3E%3Ctext%20x%3D%2753.0%27%20y%3D%27117.1%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E7%3C%2Ftext%3E%3Ctext%20x%3D%2736.9%27%20y%3D%27101.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E8%3C%2Ftext%3E%3Ctext%20x%3D%2731.0%27%20y%3D%2779.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E9%3C%2Ftext%3E%3Ctext%20x%3D%2736.9%27%20y%3D%2757.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E10%3C%2Ftext%3E%3Ctext%20x%3D%2753.0%27%20y%3D%2740.9%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E11%3C%2Ftext%3E%3Ctext%20x%3D%2775.0%27%20y%3D%2735.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E12%3C%2Ftext%3E%3Cline%20x1%3D%2775%27%20y1%3D%2775%27%20x2%3D%2796.0%27%20y2%3D%2738.6%27%20stroke%3D%27%230f172a%27%20stroke-width%3D%273%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%2775%27%20y1%3D%2775%27%20x2%3D%2750.5%27%20y2%3D%2759.4%27%20stroke%3D%27%23dc2626%27%20stroke-width%3D%274.5%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2775%27%20cy%3D%2775%27%20r%3D%274%27%20fill%3D%27%230f172a%27%2F%3E%3C%2Fsvg%3E",
+      "options": [
+        "十点五刻",
+        "差五分十点",
+        "五点十分",
+        "十点零五分 (có thêm 零)"
+      ],
+      "correctIndices": [3],
+      "explanation": "Từ 01 đến 09 phút, người Trung Quốc luôn thêm 零 (líng) trước số phút: 10:05 = 十点零五分.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "xem-gio",
+      "level": "apply",
+      "hint": "Giống đọc số 105 (一百零五): khuyết hàng chục phải chèn 零.",
+      "analogy": "Một chữ 零 nhỏ báo hiệu kim phút mới nhích qua vạch 01–09.",
+      "optionExplanations": {
+        "0": "五刻 sẽ thành 75 phút — sai!",
+        "1": "差五分十点 là 10 giờ kém 5 (9:55), không phải 10:05.",
+        "2": "Bị đảo ngược kim ngắn (10) và kim dài (5 phút)."
+      }
+    },
+    {
+      "question": "Chiếc đồng hồ buổi tối dưới đây đang chỉ mấy giờ?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20220%20150%27%3E%3Crect%20width%3D%27220%27%20height%3D%27150%27%20rx%3D%2714%27%20fill%3D%27%23f8fafc%27%20stroke%3D%27%23e2e8f0%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%2775%27%20cy%3D%2775%27%20r%3D%2760%27%20fill%3D%27%23ffffff%27%20stroke%3D%27%23334155%27%20stroke-width%3D%273%27%2F%3E%3Cline%20x1%3D%2775.0%27%20y1%3D%2722.0%27%20x2%3D%2775.0%27%20y2%3D%2716.0%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2780.9%27%20y1%3D%2719.3%27%20x2%3D%2781.2%27%20y2%3D%2716.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2786.6%27%20y1%3D%2720.2%27%20x2%3D%2787.3%27%20y2%3D%2717.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2792.3%27%20y1%3D%2721.7%27%20x2%3D%2793.2%27%20y2%3D%2718.9%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2797.8%27%20y1%3D%2723.8%27%20x2%3D%2799.0%27%20y2%3D%2721.1%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27101.5%27%20y1%3D%2729.1%27%20x2%3D%27104.5%27%20y2%3D%2723.9%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27107.9%27%20y1%3D%2729.7%27%20x2%3D%27109.7%27%20y2%3D%2727.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27112.5%27%20y1%3D%2733.4%27%20x2%3D%27114.5%27%20y2%3D%2731.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27116.6%27%20y1%3D%2737.5%27%20x2%3D%27118.8%27%20y2%3D%2735.5%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27120.3%27%20y1%3D%2742.1%27%20x2%3D%27122.7%27%20y2%3D%2740.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27120.9%27%20y1%3D%2748.5%27%20x2%3D%27126.1%27%20y2%3D%2745.5%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27126.2%27%20y1%3D%2752.2%27%20x2%3D%27128.9%27%20y2%3D%2751.0%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27128.3%27%20y1%3D%2757.7%27%20x2%3D%27131.1%27%20y2%3D%2756.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27129.8%27%20y1%3D%2763.4%27%20x2%3D%27132.7%27%20y2%3D%2762.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27130.7%27%20y1%3D%2769.1%27%20x2%3D%27133.7%27%20y2%3D%2768.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27128.0%27%20y1%3D%2775.0%27%20x2%3D%27134.0%27%20y2%3D%2775.0%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27130.7%27%20y1%3D%2780.9%27%20x2%3D%27133.7%27%20y2%3D%2781.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27129.8%27%20y1%3D%2786.6%27%20x2%3D%27132.7%27%20y2%3D%2787.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27128.3%27%20y1%3D%2792.3%27%20x2%3D%27131.1%27%20y2%3D%2793.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27126.2%27%20y1%3D%2797.8%27%20x2%3D%27128.9%27%20y2%3D%2799.0%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27120.9%27%20y1%3D%27101.5%27%20x2%3D%27126.1%27%20y2%3D%27104.5%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27120.3%27%20y1%3D%27107.9%27%20x2%3D%27122.7%27%20y2%3D%27109.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27116.6%27%20y1%3D%27112.5%27%20x2%3D%27118.8%27%20y2%3D%27114.5%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27112.5%27%20y1%3D%27116.6%27%20x2%3D%27114.5%27%20y2%3D%27118.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27107.9%27%20y1%3D%27120.3%27%20x2%3D%27109.7%27%20y2%3D%27122.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27101.5%27%20y1%3D%27120.9%27%20x2%3D%27104.5%27%20y2%3D%27126.1%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2797.8%27%20y1%3D%27126.2%27%20x2%3D%2799.0%27%20y2%3D%27128.9%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2792.3%27%20y1%3D%27128.3%27%20x2%3D%2793.2%27%20y2%3D%27131.1%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2786.6%27%20y1%3D%27129.8%27%20x2%3D%2787.3%27%20y2%3D%27132.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2780.9%27%20y1%3D%27130.7%27%20x2%3D%2781.2%27%20y2%3D%27133.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2775.0%27%20y1%3D%27128.0%27%20x2%3D%2775.0%27%20y2%3D%27134.0%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2769.1%27%20y1%3D%27130.7%27%20x2%3D%2768.8%27%20y2%3D%27133.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2763.4%27%20y1%3D%27129.8%27%20x2%3D%2762.7%27%20y2%3D%27132.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2757.7%27%20y1%3D%27128.3%27%20x2%3D%2756.8%27%20y2%3D%27131.1%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2752.2%27%20y1%3D%27126.2%27%20x2%3D%2751.0%27%20y2%3D%27128.9%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2748.5%27%20y1%3D%27120.9%27%20x2%3D%2745.5%27%20y2%3D%27126.1%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2742.1%27%20y1%3D%27120.3%27%20x2%3D%2740.3%27%20y2%3D%27122.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2737.5%27%20y1%3D%27116.6%27%20x2%3D%2735.5%27%20y2%3D%27118.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2733.4%27%20y1%3D%27112.5%27%20x2%3D%2731.2%27%20y2%3D%27114.5%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2729.7%27%20y1%3D%27107.9%27%20x2%3D%2727.3%27%20y2%3D%27109.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2729.1%27%20y1%3D%27101.5%27%20x2%3D%2723.9%27%20y2%3D%27104.5%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2723.8%27%20y1%3D%2797.8%27%20x2%3D%2721.1%27%20y2%3D%2799.0%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2721.7%27%20y1%3D%2792.3%27%20x2%3D%2718.9%27%20y2%3D%2793.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2720.2%27%20y1%3D%2786.6%27%20x2%3D%2717.3%27%20y2%3D%2787.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2719.3%27%20y1%3D%2780.9%27%20x2%3D%2716.3%27%20y2%3D%2781.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2722.0%27%20y1%3D%2775.0%27%20x2%3D%2716.0%27%20y2%3D%2775.0%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2719.3%27%20y1%3D%2769.1%27%20x2%3D%2716.3%27%20y2%3D%2768.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2720.2%27%20y1%3D%2763.4%27%20x2%3D%2717.3%27%20y2%3D%2762.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2721.7%27%20y1%3D%2757.7%27%20x2%3D%2718.9%27%20y2%3D%2756.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2723.8%27%20y1%3D%2752.2%27%20x2%3D%2721.1%27%20y2%3D%2751.0%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2729.1%27%20y1%3D%2748.5%27%20x2%3D%2723.9%27%20y2%3D%2745.5%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2729.7%27%20y1%3D%2742.1%27%20x2%3D%2727.3%27%20y2%3D%2740.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2733.4%27%20y1%3D%2737.5%27%20x2%3D%2731.2%27%20y2%3D%2735.5%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2737.5%27%20y1%3D%2733.4%27%20x2%3D%2735.5%27%20y2%3D%2731.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2742.1%27%20y1%3D%2729.7%27%20x2%3D%2740.3%27%20y2%3D%2727.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2748.5%27%20y1%3D%2729.1%27%20x2%3D%2745.5%27%20y2%3D%2723.9%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2752.2%27%20y1%3D%2723.8%27%20x2%3D%2751.0%27%20y2%3D%2721.1%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2757.7%27%20y1%3D%2721.7%27%20x2%3D%2756.8%27%20y2%3D%2718.9%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2763.4%27%20y1%3D%2720.2%27%20x2%3D%2762.7%27%20y2%3D%2717.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2769.1%27%20y1%3D%2719.3%27%20x2%3D%2768.8%27%20y2%3D%2716.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Ctext%20x%3D%2797.0%27%20y%3D%2740.9%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E1%3C%2Ftext%3E%3Ctext%20x%3D%27113.1%27%20y%3D%2757.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E2%3C%2Ftext%3E%3Ctext%20x%3D%27119.0%27%20y%3D%2779.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E3%3C%2Ftext%3E%3Ctext%20x%3D%27113.1%27%20y%3D%27101.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E4%3C%2Ftext%3E%3Ctext%20x%3D%2797.0%27%20y%3D%27117.1%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E5%3C%2Ftext%3E%3Ctext%20x%3D%2775.0%27%20y%3D%27123.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E6%3C%2Ftext%3E%3Ctext%20x%3D%2753.0%27%20y%3D%27117.1%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E7%3C%2Ftext%3E%3Ctext%20x%3D%2736.9%27%20y%3D%27101.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E8%3C%2Ftext%3E%3Ctext%20x%3D%2731.0%27%20y%3D%2779.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E9%3C%2Ftext%3E%3Ctext%20x%3D%2736.9%27%20y%3D%2757.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E10%3C%2Ftext%3E%3Ctext%20x%3D%2753.0%27%20y%3D%2740.9%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E11%3C%2Ftext%3E%3Ctext%20x%3D%2775.0%27%20y%3D%2735.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E12%3C%2Ftext%3E%3Cline%20x1%3D%2775%27%20y1%3D%2775%27%20x2%3D%2775.0%27%20y2%3D%27117.0%27%20stroke%3D%27%230f172a%27%20stroke-width%3D%273%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%2775%27%20y1%3D%2775%27%20x2%3D%2767.5%27%20y2%3D%27103.0%27%20stroke%3D%27%23dc2626%27%20stroke-width%3D%274.5%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2775%27%20cy%3D%2775%27%20r%3D%274%27%20fill%3D%27%230f172a%27%2F%3E%3Crect%20x%3D%27146%27%20y%3D%2757%27%20width%3D%2762%27%20height%3D%2736%27%20rx%3D%2710%27%20fill%3D%27%23eff6ff%27%20stroke%3D%27%232563eb%27%20stroke-width%3D%271.5%27%2F%3E%3Ctext%20x%3D%27177%27%20y%3D%2780%27%20text-anchor%3D%27middle%27%20font-size%3D%2712%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%232563eb%27%3ET%E1%BB%90I%3C%2Ftext%3E%3C%2Fsvg%3E",
+      "options": ["晚上六点一刻", "晚上七点半", "晚上六点半", "上午六点半"],
+      "correctIndices": [2],
+      "explanation": "Buổi tối = 晚上; kim ngắn giữa 6 và 7, kim dài ở số 6 (30 phút) → 晚上六点半.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "xem-gio",
+      "level": "apply",
+      "hint": "Tối = 晚上; rưỡi = 半.",
+      "analogy": "Lớn trước nhỏ sau: 晚上 → 六点 → 半.",
+      "optionExplanations": {
+        "0": "一刻 là 15 phút.",
+        "1": "七点半 là khi kim ngắn nằm giữa 7 và 8.",
+        "3": "上午 là buổi sáng (trước trưa)."
+      }
+    },
+    {
+      "question": "Quan sát đồng hồ chỉ gần số 5 (4:50). Cách dùng chữ 差 (kém) nào diễn đạt chính xác nhất?",
+      "questionType": "single",
+      "mediaType": "image_data",
+      "mediaContent": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20150%20150%27%3E%3Crect%20width%3D%27150%27%20height%3D%27150%27%20rx%3D%2714%27%20fill%3D%27%23f8fafc%27%20stroke%3D%27%23e2e8f0%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%2775%27%20cy%3D%2775%27%20r%3D%2760%27%20fill%3D%27%23ffffff%27%20stroke%3D%27%23334155%27%20stroke-width%3D%273%27%2F%3E%3Cline%20x1%3D%2775.0%27%20y1%3D%2722.0%27%20x2%3D%2775.0%27%20y2%3D%2716.0%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2780.9%27%20y1%3D%2719.3%27%20x2%3D%2781.2%27%20y2%3D%2716.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2786.6%27%20y1%3D%2720.2%27%20x2%3D%2787.3%27%20y2%3D%2717.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2792.3%27%20y1%3D%2721.7%27%20x2%3D%2793.2%27%20y2%3D%2718.9%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2797.8%27%20y1%3D%2723.8%27%20x2%3D%2799.0%27%20y2%3D%2721.1%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27101.5%27%20y1%3D%2729.1%27%20x2%3D%27104.5%27%20y2%3D%2723.9%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27107.9%27%20y1%3D%2729.7%27%20x2%3D%27109.7%27%20y2%3D%2727.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27112.5%27%20y1%3D%2733.4%27%20x2%3D%27114.5%27%20y2%3D%2731.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27116.6%27%20y1%3D%2737.5%27%20x2%3D%27118.8%27%20y2%3D%2735.5%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27120.3%27%20y1%3D%2742.1%27%20x2%3D%27122.7%27%20y2%3D%2740.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27120.9%27%20y1%3D%2748.5%27%20x2%3D%27126.1%27%20y2%3D%2745.5%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27126.2%27%20y1%3D%2752.2%27%20x2%3D%27128.9%27%20y2%3D%2751.0%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27128.3%27%20y1%3D%2757.7%27%20x2%3D%27131.1%27%20y2%3D%2756.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27129.8%27%20y1%3D%2763.4%27%20x2%3D%27132.7%27%20y2%3D%2762.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27130.7%27%20y1%3D%2769.1%27%20x2%3D%27133.7%27%20y2%3D%2768.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27128.0%27%20y1%3D%2775.0%27%20x2%3D%27134.0%27%20y2%3D%2775.0%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27130.7%27%20y1%3D%2780.9%27%20x2%3D%27133.7%27%20y2%3D%2781.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27129.8%27%20y1%3D%2786.6%27%20x2%3D%27132.7%27%20y2%3D%2787.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27128.3%27%20y1%3D%2792.3%27%20x2%3D%27131.1%27%20y2%3D%2793.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27126.2%27%20y1%3D%2797.8%27%20x2%3D%27128.9%27%20y2%3D%2799.0%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27120.9%27%20y1%3D%27101.5%27%20x2%3D%27126.1%27%20y2%3D%27104.5%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27120.3%27%20y1%3D%27107.9%27%20x2%3D%27122.7%27%20y2%3D%27109.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27116.6%27%20y1%3D%27112.5%27%20x2%3D%27118.8%27%20y2%3D%27114.5%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27112.5%27%20y1%3D%27116.6%27%20x2%3D%27114.5%27%20y2%3D%27118.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27107.9%27%20y1%3D%27120.3%27%20x2%3D%27109.7%27%20y2%3D%27122.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%27101.5%27%20y1%3D%27120.9%27%20x2%3D%27104.5%27%20y2%3D%27126.1%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2797.8%27%20y1%3D%27126.2%27%20x2%3D%2799.0%27%20y2%3D%27128.9%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2792.3%27%20y1%3D%27128.3%27%20x2%3D%2793.2%27%20y2%3D%27131.1%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2786.6%27%20y1%3D%27129.8%27%20x2%3D%2787.3%27%20y2%3D%27132.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2780.9%27%20y1%3D%27130.7%27%20x2%3D%2781.2%27%20y2%3D%27133.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2775.0%27%20y1%3D%27128.0%27%20x2%3D%2775.0%27%20y2%3D%27134.0%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2769.1%27%20y1%3D%27130.7%27%20x2%3D%2768.8%27%20y2%3D%27133.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2763.4%27%20y1%3D%27129.8%27%20x2%3D%2762.7%27%20y2%3D%27132.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2757.7%27%20y1%3D%27128.3%27%20x2%3D%2756.8%27%20y2%3D%27131.1%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2752.2%27%20y1%3D%27126.2%27%20x2%3D%2751.0%27%20y2%3D%27128.9%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2748.5%27%20y1%3D%27120.9%27%20x2%3D%2745.5%27%20y2%3D%27126.1%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2742.1%27%20y1%3D%27120.3%27%20x2%3D%2740.3%27%20y2%3D%27122.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2737.5%27%20y1%3D%27116.6%27%20x2%3D%2735.5%27%20y2%3D%27118.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2733.4%27%20y1%3D%27112.5%27%20x2%3D%2731.2%27%20y2%3D%27114.5%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2729.7%27%20y1%3D%27107.9%27%20x2%3D%2727.3%27%20y2%3D%27109.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2729.1%27%20y1%3D%27101.5%27%20x2%3D%2723.9%27%20y2%3D%27104.5%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2723.8%27%20y1%3D%2797.8%27%20x2%3D%2721.1%27%20y2%3D%2799.0%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2721.7%27%20y1%3D%2792.3%27%20x2%3D%2718.9%27%20y2%3D%2793.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2720.2%27%20y1%3D%2786.6%27%20x2%3D%2717.3%27%20y2%3D%2787.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2719.3%27%20y1%3D%2780.9%27%20x2%3D%2716.3%27%20y2%3D%2781.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2722.0%27%20y1%3D%2775.0%27%20x2%3D%2716.0%27%20y2%3D%2775.0%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2719.3%27%20y1%3D%2769.1%27%20x2%3D%2716.3%27%20y2%3D%2768.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2720.2%27%20y1%3D%2763.4%27%20x2%3D%2717.3%27%20y2%3D%2762.7%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2721.7%27%20y1%3D%2757.7%27%20x2%3D%2718.9%27%20y2%3D%2756.8%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2723.8%27%20y1%3D%2752.2%27%20x2%3D%2721.1%27%20y2%3D%2751.0%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2729.1%27%20y1%3D%2748.5%27%20x2%3D%2723.9%27%20y2%3D%2745.5%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2729.7%27%20y1%3D%2742.1%27%20x2%3D%2727.3%27%20y2%3D%2740.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2733.4%27%20y1%3D%2737.5%27%20x2%3D%2731.2%27%20y2%3D%2735.5%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2737.5%27%20y1%3D%2733.4%27%20x2%3D%2735.5%27%20y2%3D%2731.2%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2742.1%27%20y1%3D%2729.7%27%20x2%3D%2740.3%27%20y2%3D%2727.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2748.5%27%20y1%3D%2729.1%27%20x2%3D%2745.5%27%20y2%3D%2723.9%27%20stroke%3D%27%23334155%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2752.2%27%20y1%3D%2723.8%27%20x2%3D%2751.0%27%20y2%3D%2721.1%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2757.7%27%20y1%3D%2721.7%27%20x2%3D%2756.8%27%20y2%3D%2718.9%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2763.4%27%20y1%3D%2720.2%27%20x2%3D%2762.7%27%20y2%3D%2717.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Cline%20x1%3D%2769.1%27%20y1%3D%2719.3%27%20x2%3D%2768.8%27%20y2%3D%2716.3%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%271%27%2F%3E%3Ctext%20x%3D%2797.0%27%20y%3D%2740.9%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E1%3C%2Ftext%3E%3Ctext%20x%3D%27113.1%27%20y%3D%2757.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E2%3C%2Ftext%3E%3Ctext%20x%3D%27119.0%27%20y%3D%2779.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E3%3C%2Ftext%3E%3Ctext%20x%3D%27113.1%27%20y%3D%27101.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E4%3C%2Ftext%3E%3Ctext%20x%3D%2797.0%27%20y%3D%27117.1%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E5%3C%2Ftext%3E%3Ctext%20x%3D%2775.0%27%20y%3D%27123.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E6%3C%2Ftext%3E%3Ctext%20x%3D%2753.0%27%20y%3D%27117.1%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E7%3C%2Ftext%3E%3Ctext%20x%3D%2736.9%27%20y%3D%27101.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E8%3C%2Ftext%3E%3Ctext%20x%3D%2731.0%27%20y%3D%2779.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E9%3C%2Ftext%3E%3Ctext%20x%3D%2736.9%27%20y%3D%2757.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E10%3C%2Ftext%3E%3Ctext%20x%3D%2753.0%27%20y%3D%2740.9%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E11%3C%2Ftext%3E%3Ctext%20x%3D%2775.0%27%20y%3D%2735.0%27%20text-anchor%3D%27middle%27%20font-size%3D%2711%27%20font-weight%3D%27bold%27%20font-family%3D%27sans-serif%27%20fill%3D%27%230f172a%27%3E12%3C%2Ftext%3E%3Cline%20x1%3D%2775%27%20y1%3D%2775%27%20x2%3D%2738.6%27%20y2%3D%2754.0%27%20stroke%3D%27%230f172a%27%20stroke-width%3D%273%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%2775%27%20y1%3D%2775%27%20x2%3D%2791.6%27%20y2%3D%2798.8%27%20stroke%3D%27%23dc2626%27%20stroke-width%3D%274.5%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2775%27%20cy%3D%2775%27%20r%3D%274%27%20fill%3D%27%230f172a%27%2F%3E%3C%2Fsvg%3E",
+      "options": ["四点十分", "差十分五点", "差十分四点", "差五分十点"],
+      "correctIndices": [1],
+      "explanation": "4:50 tức là còn kém 10 phút nữa tới 5 giờ → 差十分五点 (cũng có thể nói 四点五十分).",
+      "points": 1,
+      "durationSeconds": 60,
+      "topic": "xem-gio",
+      "level": "apply",
+      "hint": "Kim dài ở số 10 nghĩa là còn cách số 12 đúng 10 phút (十分).",
+      "analogy": "Công thức chuẩn: 差 + [số phút còn thiếu] + [giờ kế tiếp].",
+      "optionExplanations": {
+        "0": "四点十分 là 4:10 (kim dài ở số 2).",
+        "2": "差十分四点 là 3:50 (4 giờ kém 10).",
+        "3": "差五分十点 là 9:55."
+      }
+    },
+    {
+      "question": "Khi muốn hỏi “Bây giờ là mấy giờ rồi?” bằng tiếng Trung, bạn nói câu nào?",
+      "questionType": "single",
+      "options": ["现在几点？", "现在多少钱？", "你几岁？", "今天星期几？"],
+      "correctIndices": [0],
+      "explanation": "现在 (xiànzài) = bây giờ; 几 (jǐ) = mấy; 点 (diǎn) = giờ → 现在几点？",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "xem-gio",
+      "level": "recognize",
+      "hint": "Hỏi giờ dùng 几 + 点.",
+      "analogy": "Cụm cửa miệng siêu ngắn chỉ 4 chữ để kiểm tra giờ giấc.",
+      "optionExplanations": {
+        "1": "Câu hỏi giá tiền.",
+        "2": "Câu hỏi tuổi trẻ nhỏ.",
+        "3": "Câu hỏi hôm nay thứ mấy."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các cách diễn đạt ĐÚNG cho mốc giờ 14:45 (2:45 chiều):",
+      "questionType": "multi",
+      "options": [
+        "下午差一刻三点",
+        "下午二点四十五分",
+        "下午两点四十五分",
+        "下午两点三刻"
+      ],
+      "correctIndices": [0, 2, 3],
+      "explanation": "2:45 chiều đều có thể nói 两点四十五分, 两点三刻 (3 khắc = 45 phút) hoặc 差一刻三点 (3 giờ kém 15). Riêng 二点 là sai!",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "xem-gio",
+      "level": "apply",
+      "hint": "Loại đáp án dùng sai chữ 二 cho 2 giờ.",
+      "analogy": "Một mốc giờ có nhiều cách đọc nhưng quy tắc 两点 thì bất di bất dịch.",
+      "optionExplanations": {
+        "1": "Sai quy tắc: giờ 2 luôn nói 两点, không nói 二点."
+      }
+    },
+    {
+      "question": "Trên thực đơn ghi giá ¥15.5. Cách đọc văn nói tự nhiên nhất tại quán ăn Trung Quốc là gì?",
+      "questionType": "single",
+      "options": [
+        "十五毛五分",
+        "十五块零五",
+        "十五块五 (hoặc 十五块五毛)",
+        "十五元五分"
+      ],
+      "correctIndices": [2],
+      "explanation": "15 tệ 5 hào = ¥15.5 → nói tắt tự nhiên là 十五块五 (hoặc đầy đủ 十五块五毛). Không được đọc số 5 sau dấu chấm là 分 (0.05)!",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "tien-te",
+      "level": "apply",
+      "hint": "Chữ số đầu tiên sau dấu chấm thập phân là hào (毛/角), KHÔNG phải xu (分).",
+      "analogy": "Khi nói tắt bỏ đơn vị cuối 十五块五, người nghe mặc định đó là 5 hào (0.5 ¥).",
+      "optionExplanations": {
+        "0": "十五毛 chỉ là 1.5 tệ.",
+        "1": "十五块零五 dễ hiểu thành 15.05 tệ.",
+        "3": "五分 chỉ là 0.05 tệ (tức ¥15.05)."
+      }
+    },
+    {
+      "question": "Chữ số giá ¥2.5 (hai tệ rưỡi) được nói đúng trong giao tiếp hằng ngày là gì?",
+      "questionType": "single",
+      "options": ["二十五块", "两块五 (hoặc 两块五毛)", "二块五", "两毛五"],
+      "correctIndices": [1],
+      "explanation": "Trước đơn vị tiền 块 (và 元), số 2 dùng 两 (liǎng): ¥2.5 = 两块五.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "tien-te",
+      "level": "apply",
+      "hint": "Tiền 块 cũng giống lượng từ: 2 tệ dùng 两 hay 二?",
+      "analogy": "Hai tệ (两块) + năm hào (五毛) → rút gọn 两块五.",
+      "optionExplanations": {
+        "0": "二十五块 là ¥25.",
+        "2": "Không nói 二块 trong giao tiếp chuẩn.",
+        "3": "两毛五 chỉ là ¥0.25."
+      }
+    },
+    {
+      "question": "Cặp đơn vị tiền nào thuộc VĂN VIẾT (in trên hóa đơn, tờ tiền, nhãn giá)?",
+      "questionType": "single",
+      "options": [
+        "元 (tệ) và 角 (hào)",
+        "块 (tệ) và 毛 (hào)",
+        "点 (giờ) và 分 (phút)",
+        "号 (ngày) và 岁 (tuổi)"
+      ],
+      "correctIndices": [0],
+      "explanation": "Trên tờ Nhân dân tệ và hóa đơn luôn in 元 và 角. Khi nói chuyện hằng ngày ta đổi thành 块 và 毛.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "tien-te",
+      "level": "recognize",
+      "hint": "Hãy hình dung tờ 100 tệ màu đỏ có in chữ gì bên cạnh số 100.",
+      "analogy": "元/角 trang trọng như trên biên lai; 块/毛 thân mật như ngoài chợ.",
+      "optionExplanations": {
+        "1": "块 và 毛 là cặp VĂN NÓI.",
+        "2": "Đây là đơn vị thời gian.",
+        "3": "Đây là đơn vị ngày tháng và tuổi tác."
+      }
+    },
+    {
+      "question": "Giá niêm yết ¥0.8 (chưa đến 1 tệ) đọc đúng là gì?",
+      "questionType": "single",
+      "options": ["八块", "八分", "八十块", "八毛 (hoặc 八角)"],
+      "correctIndices": [3],
+      "explanation": "0.8 tệ = 8 hào = 八毛 (văn nói) hoặc 八角 (văn viết).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "tien-te",
+      "level": "recognize",
+      "hint": "1 tệ = 10 hào (10 毛).",
+      "analogy": "Bỏ phần 0 tệ, đọc thẳng 8 hào (八毛).",
+      "optionExplanations": {
+        "0": "八块 là ¥8 (gấp 10 lần).",
+        "1": "八分 là ¥0.08 (nhỏ hơn 10 lần).",
+        "2": "八十块 là ¥80."
+      }
+    },
+    {
+      "question": "Nếu người bán hàng nói “一共一百二十块 (Yígòng yìbǎi èrshí kuài)”, tổng số tiền bạn cần trả là bao nhiêu?",
+      "questionType": "single",
+      "options": ["¥102", "¥210", "¥120", "¥12"],
+      "correctIndices": [2],
+      "explanation": "一共 = tổng cộng; 一百 = 100; 二十 = 20 → ¥120.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "tien-te",
+      "level": "understand",
+      "hint": "Đọc tách: 一百 (100) + 二十 (20).",
+      "analogy": "Một trăm hai mươi đồng tệ.",
+      "optionExplanations": {
+        "0": "¥102 là 一百零二块.",
+        "1": "¥210 là 两百一十块.",
+        "3": "¥12 là 十二块."
+      }
+    },
+    {
+      "question": "Tờ hóa đơn ghi “¥38.05”. Cách đọc chính xác đầy đủ là gì?",
+      "questionType": "single",
+      "options": [
+        "三百八十五元",
+        "三十八元零五分",
+        "三十八元五角",
+        "三十八元五分 (thiếu 零 không chuẩn)"
+      ],
+      "correctIndices": [1],
+      "explanation": "Vị trí hào (角) bằng 0 nên chèn 零: 38.05 = 三十八元零五分 (văn nói: 三十八块零五分).",
+      "points": 1,
+      "durationSeconds": 60,
+      "topic": "tien-te",
+      "level": "apply",
+      "hint": "Chú ý số 0 ở hàng 角 (0.1 tệ), số 5 ở hàng 分 (0.01 tệ).",
+      "analogy": "Cứ khuyết một bậc đơn vị ở giữa thì chèn chữ 零 để khỏi nhảy bậc.",
+      "optionExplanations": {
+        "0": "¥385 không có dấu chấm thập phân.",
+        "2": "五角 là ¥38.50 (gấp 10 lần phần lẻ!).",
+        "3": "Thiếu chữ 零 làm cách đọc bị gãy và không chuẩn."
+      }
+    },
+    {
+      "question": "Chọn TẤT CẢ các cặp giá trị tiền Nhân dân tệ tương đương nhau:",
+      "questionType": "multi",
+      "options": ["1 毛 = 10 元", "1 元 = 1 块", "1 角 = 1 毛", "1 元 = 10 毛"],
+      "correctIndices": [1, 2, 3],
+      "explanation": "元 = 块 (1 tệ), 角 = 毛 (0.1 tệ), và 1 tệ đổi được 10 hào (1 元 = 10 毛).",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "tien-te",
+      "level": "understand",
+      "hint": "Đơn vị lớn hơn là 元/块; đơn vị nhỏ hơn là 角/毛.",
+      "analogy": "10 hào gộp lại thành 1 tệ, không thể ngược lại.",
+      "optionExplanations": {
+        "0": "Ngược hoàn toàn: 1 毛 chỉ bằng 0.1 元."
+      }
+    }
+  ]
+}

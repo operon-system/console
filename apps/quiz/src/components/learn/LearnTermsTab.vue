@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { QuizTermCard } from '@operon/quiz-core';
 
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 
 import {
   Alert,
@@ -10,7 +10,15 @@ import {
   Progress,
 } from '@operon-core/shadcn-ui';
 
+import { Volume2 } from '@lucide/vue';
+
 import { $t } from '../../locales';
+import {
+  extractHanziText,
+  isSpeechSupported,
+  speakText,
+  stopSpeech,
+} from '../../utils/speech';
 import { readStorageJson, writeStorageJson } from '../../utils/storage';
 import InlineCodeText from '../InlineCodeText.vue';
 
@@ -79,6 +87,33 @@ watch(
 const currentTermEntry = computed(
   () => orderedTerms.value[termIndex.value] ?? null,
 );
+const speechAvailable = isSpeechSupported();
+const speakingTerm = ref(false);
+
+function speakCurrentTerm(event: Event) {
+  event.stopPropagation();
+  const term = currentTermEntry.value?.term.term ?? '';
+  if (!term) return;
+  if (speakingTerm.value) {
+    stopSpeech();
+    speakingTerm.value = false;
+    return;
+  }
+  const hanzi = extractHanziText(term);
+  const textToRead = hanzi || term;
+  speakingTerm.value = speakText(
+    textToRead,
+    hanzi ? 'zh-CN' : 'vi-VN',
+    () => {
+      speakingTerm.value = false;
+    },
+    { rate: hanzi ? 0.8 : 0.95 },
+  );
+}
+
+onBeforeUnmount(() => {
+  stopSpeech();
+});
 const currentTerm = computed(() => currentTermEntry.value?.term ?? null);
 const knownCount = computed(
   () => orderedTerms.value.filter((t) => knownSet.value.has(t.key)).length,
@@ -163,6 +198,19 @@ function markKnown() {
           >
             {{ currentTerm.term }}
           </div>
+          <Button
+            v-if="speechAvailable"
+            type="button"
+            variant="outline"
+            size="sm"
+            class="h-8 gap-1.5 rounded-full px-3 text-xs"
+            data-testid="learn-term-speak"
+            :aria-label="$t('quiz.learnListen')"
+            @click="speakCurrentTerm"
+          >
+            <Volume2 class="size-3.5" />
+            <span>{{ $t('quiz.learnListen') }}</span>
+          </Button>
           <div class="text-xs text-muted-foreground">
             {{ $t('quiz.learnFlip') }}
           </div>
@@ -197,7 +245,7 @@ function markKnown() {
           </div>
           <code
             v-if="currentTerm.example"
-            class="max-w-full overflow-x-auto rounded bg-muted px-2.5 py-1.5 text-left font-mono text-xs whitespace-pre"
+            class="max-w-full rounded bg-muted px-2.5 py-1.5 text-left font-mono text-xs whitespace-pre-wrap break-words"
             >{{ currentTerm.example }}</code
           >
           <div class="mt-1 text-xs text-muted-foreground">

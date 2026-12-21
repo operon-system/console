@@ -1,0 +1,1226 @@
+{
+  "$schema": "./quiz-pack.schema.json",
+  "id": "tieng-trung-giao-tiep-sinh-ton-vi",
+  "slug": "tieng-trung-giao-tiep-sinh-ton-vi",
+  "title": "Tiếng Trung sinh tồn: 6 Tình huống giao tiếp",
+  "description": "30 câu hội thoại thực tế nhiều dòng (có giải thích từng câu thoại) qua 6 tình huống sinh tồn: chào hỏi, gọi món, hỏi đường, mua sắm, số điện thoại và bắt xe taxi. Kèm 6 bài học, 18 thuật ngữ và 2 bảng so sánh.",
+  "category": "tieng-trung",
+  "difficulty": "easy",
+  "language": "zh-CN",
+  "published": true,
+  "tags": ["tieng-trung", "nguoi-moi", "giao-tiep", "hsk-1"],
+  "logo": "/logos/chinese.svg",
+  "lessons": [
+    {
+      "id": "l-chao-hoi",
+      "title": "Tình huống 1: Chào hỏi & làm quen",
+      "summary": "Các mẫu câu mở đầu không thể thiếu: 你好 / 您好 (lịch sự), 请问你叫什么名字？(hỏi tên lịch sự), 我叫… (tôi tên là…), 认识你很高兴 (rất vui được làm quen), 谢谢 ↔ 不客气, 对不起 ↔ 没关系.",
+      "analogy": "Bốn cặp hỏi–đáp như kịch bản chào sân ngắn gọn: dùng đúng cặp là cuộc trò chuyện tự động trôi chảy.",
+      "terms": ["你好 / 您好", "你叫什么名字？", "认识你很高兴"],
+      "topic": "chao-hoi"
+    },
+    {
+      "id": "l-goi-mon",
+      "title": "Tình huống 2: Gọi món & tính tiền ở quán ăn",
+      "summary": "Khi bước vào quán ăn Trung Quốc: 服务员！(nhân viên ơi!), 我想点菜 (tôi muốn gọi món), 请给我一杯水 / 菜单 (cho tôi cốc nước / thực đơn), 这个好吃吗？(món này ngon không?), 不要辣 (không cay nhé), 买单！(tính tiền!).",
+      "analogy": "Gọi món chỉ cần 3 động từ vàng: 看菜单 (xem thực đơn) → 我要 / 我想吃 (gọi món) → 买单 (tính tiền).",
+      "terms": ["服务员", "我要这个", "买单"],
+      "topic": "goi-mon"
+    },
+    {
+      "id": "l-hoi-duong",
+      "title": "Tình huống 3: Hỏi đường & tìm nơi chốn",
+      "summary": "Bắt đầu luôn bằng 请问… (xin hỏi…): 请问，洗手间在哪儿？(nhà vệ sinh ở đâu?), 地铁站怎么走？(đi ga tàu điện ngầm thế nào?), 往前走 (đi thẳng phía trước), 左转 / 右转 (rẽ trái / rẽ phải), 远吗？(có xa không?).",
+      "analogy": "Thấy chữ 请问 ở đầu câu giống như gõ cửa lịch sự trước khi hỏi người lạ ngoài phố.",
+      "terms": ["请问", "在哪儿", "怎么走"],
+      "topic": "hoi-duong"
+    },
+    {
+      "id": "l-mua-sam",
+      "title": "Tình huống 4: Mua sắm & mặc cả",
+      "summary": "Những câu mua hàng hiệu quả ngay lập tức: 这个多少钱？(cái này bao nhiêu tiền?), 太贵了！(đắt quá!), 可以便宜一点儿吗？(bớt chút được không?), 我就买这个 (tôi lấy cái này), 可以刷卡 / 微信支付吗？(quẹt thẻ / trả WeChat được không?).",
+      "analogy": "Bộ ba mặc cả kinh điển: 多少钱？ → 太贵了！ → 便宜一点儿吧！",
+      "terms": ["多少钱", "太贵了", "便宜一点儿"],
+      "topic": "mua-sam"
+    },
+    {
+      "id": "l-so-dien-thoai",
+      "title": "Tình huống 5: Xin số điện thoại & xác nhận cuộc gọi",
+      "summary": "Giao tiếp qua điện thoại: 喂！(a lô!), 你电话号码是多少？(số điện thoại của bạn là gì?), nhớ đọc số 1 là yāo (幺), 请再说一遍 (xin nói lại lần nữa), 我一会儿给你打电话 (lát nữa tôi gọi lại cho bạn).",
+      "analogy": "Khi nghe không kịp số điện thoại, câu thần chú cứu nguy luôn là 请再说一遍 (làm ơn nói lại một lần nữa).",
+      "terms": ["喂", "电话号码", "再说一遍"],
+      "topic": "so-dien-thoai"
+    },
+    {
+      "id": "l-xe-taxi",
+      "title": "Tình huống 6: Bắt xe taxi & chỉ điểm dừng",
+      "summary": "Lên xe taxi dùng ngay: 师傅，去… (bác tài ơi, đi tới…), 怎么走？(đi đường nào?), 到机场要多长时间？(ra sân bay mất bao lâu?), 就在前面停吧 (dừng ngay phía trước nhé), 请给我发票 (cho tôi xin hóa đơn).",
+      "analogy": "Trong taxi ở Trung Quốc, gọi bác tài thân thiện và lịch sự là 师傅 (shīfu).",
+      "terms": ["师傅", "去机场", "在这儿停"],
+      "topic": "xe-taxi"
+    }
+  ],
+  "terms": [
+    {
+      "term": "您好 (nín hǎo)",
+      "definition": "Xin chào (lịch sự, kính trọng).",
+      "confuseWith": "你好 (nǐ hǎo - chào thông thường/bạn bè)",
+      "example": "老师，您好！\nLǎoshī, nín hǎo!\nEm chào thầy/cô ạ!",
+      "topic": "chao-hoi"
+    },
+    {
+      "term": "请问 (qǐngwèn)",
+      "definition": "Xin hỏi… (mở đầu câu hỏi lịch sự với người lạ).",
+      "confuseWith": "问 (wèn - chỉ động từ hỏi thường)",
+      "example": "请问，您贵姓？\nQǐngwèn, nín guìxìng?\nXin hỏi, quý danh của ngài là gì?",
+      "topic": "chao-hoi"
+    },
+    {
+      "term": "好久不见 (hǎojiǔ bújiàn)",
+      "definition": "Lâu rồi không gặp.",
+      "confuseWith": "再见 (zàijiàn - tạm biệt)",
+      "example": "好久不见！你最近怎么样？\nHǎojiǔ bújiàn! Nǐ zuìjìn zěnmeyàng?\nLâu rồi không gặp! Dạo này bạn thế nào?",
+      "topic": "chao-hoi"
+    },
+    {
+      "term": "服务员 (fúwùyuán)",
+      "definition": "Nhân viên phục vụ trong nhà hàng, quán cà phê.",
+      "confuseWith": "老板 (lǎobǎn - ông chủ/bà chủ)",
+      "example": "服务员，我要菜单！\nFúwùyuán, wǒ yào càidān!\nNhân viên ơi, cho tôi xem thực đơn!",
+      "topic": "goi-mon"
+    },
+    {
+      "term": "不要辣 (bú yào là)",
+      "definition": "Không cay / đừng cho ớt cay.",
+      "confuseWith": "一点儿辣 (yìdiǎnr là - cay một chút)",
+      "example": "这个菜不要辣，谢谢。\nZhège cài bú yào là, xièxie.\nMón này không cay nhé, cảm ơn.",
+      "topic": "goi-mon"
+    },
+    {
+      "term": "买单 (mǎidān)",
+      "definition": "Tính tiền / thanh toán hóa đơn ở quán ăn.",
+      "confuseWith": "点菜 (diǎncài - gọi món ăn)",
+      "example": "服务员，买单！\nFúwùyuán, mǎidān!\nNhân viên ơi, tính tiền!",
+      "topic": "goi-mon"
+    },
+    {
+      "term": "洗手间 (xǐshǒujiān)",
+      "definition": "Nhà vệ sinh (cách nói lịch sự phổ biến nhất).",
+      "confuseWith": "房间 (fángjiān - căn phòng ngủ/phòng khách)",
+      "example": "请问，洗手间在哪儿？\nQǐngwèn, xǐshǒujiān zài nǎr?\nXin hỏi, nhà vệ sinh ở đâu ạ?",
+      "topic": "hoi-duong"
+    },
+    {
+      "term": "往前走 (wǎng qián zǒu)",
+      "definition": "Đi thẳng về phía trước.",
+      "confuseWith": "往右转 (wǎng yòu zhuǎn - rẽ phải)",
+      "example": "一直往前走就到了。\nYìzhí wǎng qián zǒu jiù dào le.\nCứ đi thẳng phía trước là tới.",
+      "topic": "hoi-duong"
+    },
+    {
+      "term": "地铁站 (dìtiězhàn)",
+      "definition": "Ga tàu điện ngầm.",
+      "confuseWith": "火车站 (huǒchēzhàn - ga tàu hỏa)",
+      "example": "地铁站离这儿不远。\nDìtiězhàn lí zhèr bù yuǎn.\nGa tàu điện ngầm cách đây không xa.",
+      "topic": "hoi-duong"
+    },
+    {
+      "term": "太贵了 (tài guì le)",
+      "definition": "Đắt quá rồi! (câu mặc cả cửa miệng).",
+      "confuseWith": "很便宜 (hěn piányi - rất rẻ)",
+      "example": "三百块太贵了！\nSānbǎi kuài tài guì le!\n300 tệ đắt quá!",
+      "topic": "mua-sam"
+    },
+    {
+      "term": "便宜一点儿 (piányi yìdiǎnr)",
+      "definition": "Giảm giá / rẻ hơn một chút.",
+      "confuseWith": "大一点儿 (dà yìdiǎnr - to hơn một chút)",
+      "example": "可以便宜一点儿吗？\nKěyǐ piányi yìdiǎnr ma?\nCó thể bớt một chút được không?",
+      "topic": "mua-sam"
+    },
+    {
+      "term": "刷卡 (shuākǎ)",
+      "definition": "Quẹt thẻ thanh toán.",
+      "confuseWith": "现金 (xiànjīn - tiền mặt)",
+      "example": "请问可以刷卡吗？\nQǐngwèn kěyǐ shuākǎ ma?\nXin hỏi có thể quẹt thẻ không?",
+      "topic": "mua-sam"
+    },
+    {
+      "term": "喂 (wéi / wèi)",
+      "definition": "A lô! (mở đầu nghe điện thoại).",
+      "confuseWith": "你好 (thường dùng gặp trực tiếp)",
+      "example": "喂，请问哪位？\nWéi, qǐngwèn nǎ wèi?\nA lô, xin hỏi ai đấy ạ?",
+      "topic": "so-dien-thoai"
+    },
+    {
+      "term": "再说一遍 (zài shuō yí biàn)",
+      "definition": "Nói lại một lần nữa (rất hữu ích khi nghe không kịp).",
+      "confuseWith": "没关系 (méi guānxi - không sao đâu)",
+      "example": "对不起，请再说一遍。\nDuìbuqǐ, qǐng zài shuō yí biàn.\nXin lỗi, làm ơn nói lại một lần nữa.",
+      "topic": "so-dien-thoai"
+    },
+    {
+      "term": "打错电话 (dǎ cuò diànhuà)",
+      "definition": "Gọi nhầm số điện thoại.",
+      "confuseWith": "打电话 (dǎ diànhuà - gọi điện nói chung)",
+      "example": "不好意思，你打错电话了。\nBù hǎoyìsi, nǐ dǎ cuò diànhuà le.\nXin lỗi, bạn gọi nhầm số rồi.",
+      "topic": "so-dien-thoai"
+    },
+    {
+      "term": "师傅 (shīfu)",
+      "definition": "Bác tài / người thợ (cách gọi lịch sự tài xế taxi ở Trung Quốc).",
+      "confuseWith": "老师 (lǎoshī - giáo viên)",
+      "example": "师傅，我去机场。\nShīfu, wǒ qù jīchǎng.\nBác tài ơi, tôi đi sân bay.",
+      "topic": "xe-taxi"
+    },
+    {
+      "term": "就在前面停 (jiù zài qiánmiàn tíng)",
+      "definition": "Dừng ngay phía trước nhé.",
+      "confuseWith": "慢一点儿 (màn yìdiǎnr - đi chậm một chút)",
+      "example": "师傅，就在前面停吧。\nShīfu, jiù zài qiánmiàn tíng ba.\nBác tài ơi, dừng ngay phía trước nhé.",
+      "topic": "xe-taxi"
+    },
+    {
+      "term": "发票 (fāpiào)",
+      "definition": "Hóa đơn đỏ / biên lai thanh toán (để thanh toán công tác hoặc đối soát).",
+      "confuseWith": "门票 (ménpiào - vé vào cổng)",
+      "example": "请给我发票，谢谢。\nQǐng gěi wǒ fāpiào, xièxie.\nCho tôi xin hóa đơn nhé, cảm ơn.",
+      "topic": "xe-taxi"
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "cmp-nin-ni",
+      "title": "您好 (lịch sự) vs 你好 (thông thường)",
+      "columns": ["您好 (nín hǎo)", "你好 (nǐ hǎo)"],
+      "analogy": "Thêm bộ 心 (trái tim) dưới 你 giống như cúi đầu lễ phép hơn một nhịp.",
+      "rows": [
+        {
+          "aspect": "Đối tượng chào",
+          "a": "Người lớn tuổi, thầy cô, sếp, khách hàng",
+          "b": "Bạn bè, người cùng tuổi, người trẻ hơn"
+        },
+        {
+          "aspect": "Cấu trúc chữ",
+          "a": "您 = 你 đặt trên 心 (kính trọng)",
+          "b": "你 = 亻 + 尔"
+        },
+        {
+          "aspect": "Mức độ trang trọng",
+          "a": "Trang trọng, lịch sự cao",
+          "b": "Tự nhiên, thân mật"
+        }
+      ]
+    },
+    {
+      "id": "cmp-duoshao-ji",
+      "title": "多少钱 (hỏi giá / số lớn) vs 几 (số ít < 10)",
+      "columns": ["多少 (duōshao)", "几 (jǐ)"],
+      "rows": [
+        {
+          "aspect": "Phạm vi số",
+          "a": "Số bất kỳ, thường lớn hơn 10 / hỏi giá tiền",
+          "b": "Số lượng nhỏ (thường dưới 10)"
+        },
+        {
+          "aspect": "Cần lượng từ không?",
+          "a": "Có thể lược lượng từ (多少钱)",
+          "b": "Bắt buộc có lượng từ (几个, 几点)"
+        },
+        {
+          "aspect": "Câu mẫu sinh tồn",
+          "a": "这个多少钱？ / 电话号码是多少？",
+          "b": "几位？(Quán ăn: Mấy vị/người?)"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "Điền câu đáp tự nhiên nhất vào chỗ trống B trong đoạn chào hỏi gặp khách hàng mới:",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "A: 您好！请问您叫什么名字？\nB: 我叫陈明。___",
+      "options": ["买单！", "就在前面停。", "认识您很高兴！", "不客气！"],
+      "correctIndices": [2],
+      "explanation": "Sau khi giới thiệu tên (我叫陈明), câu chốt lịch sự tự nhiên là 认识您很高兴! (Rất vui được quen biết ngài!).",
+      "points": 1,
+      "durationSeconds": 60,
+      "topic": "chao-hoi",
+      "level": "apply",
+      "hint": "A đang lịch sự dùng 您 hỏi tên khi mới gặp mặt.",
+      "analogy": "Tên xong → “Rất vui được quen biết!”.",
+      "optionExplanations": {
+        "0": "买单 là gọi tính tiền trong nhà hàng.",
+        "1": "Đây là câu bảo bác tài taxi dừng xe.",
+        "3": "不客气 chỉ dùng khi ai đó nói 谢谢."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "A chào lịch sự (您好) và hỏi tên bằng 您."
+        },
+        {
+          "line": 2,
+          "note": "B trả lời tên (我叫陈明) rồi nối lời chào làm quen."
+        }
+      ]
+    },
+    {
+      "question": "Trong đoạn hội thoại ngắn dưới đây, B nên đáp lại lời xin lỗi của A bằng câu nào?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "A: 对不起，我来晚了！\nB: ___",
+      "options": ["再说一遍。", "没关系，请坐。", "不客气，请坐。", "多少钱？"],
+      "correctIndices": [1],
+      "explanation": "Đáp lại 对不起 (xin lỗi) luôn dùng 没关系 (không sao đâu), rồi mời ngồi (请坐).",
+      "points": 1,
+      "durationSeconds": 60,
+      "topic": "chao-hoi",
+      "level": "apply",
+      "hint": "Cặp chuẩn: 对不起 ↔ 没关系.",
+      "analogy": "Xin lỗi thì bỏ qua (没关系), cảm ơn thì đừng ngại (不客气).",
+      "optionExplanations": {
+        "0": "Hội thoại không nói đến việc nghe không rõ.",
+        "2": "不客气 là đáp lời cảm ơn, không đáp lời xin lỗi.",
+        "3": "Không liên quan đến giá tiền."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "A xin lỗi vì đã đến muộn (我来晚了)."
+        },
+        {
+          "line": 2,
+          "note": "B trấn an không sao đâu và mời ngồi."
+        }
+      ]
+    },
+    {
+      "question": "Hoàn thành lời chào lịch sự với thầy giáo khi gặp ở hành lang trường:",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "A: 老师，___！\nB: 你好，小兰！",
+      "options": ["您好", "拜拜", "不要辣", "太贵了"],
+      "correctIndices": [0],
+      "explanation": "Gặp giáo viên (老师) nên dùng 您好 để thể hiện sự tôn kính.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "chao-hoi",
+      "level": "recognize",
+      "hint": "Có từ xưng hô kính trọng đối với thầy cô.",
+      "analogy": "Có 老师 là ưu tiên 您 thay vì 你.",
+      "optionExplanations": {
+        "1": "拜拜 là tạm biệt (không khớp câu đáp 你好).",
+        "2": "Câu gọi món ăn không cay.",
+        "3": "Câu mặc cả khi mua sắm."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Học sinh chào thầy/cô trước khi bắt đầu buổi học."
+        },
+        {
+          "line": 2,
+          "note": "Thầy/cô chào lại thân mật bằng 你好."
+        }
+      ]
+    },
+    {
+      "question": "B đáp lại lời cảm ơn của đồng nghiệp sao cho chuẩn xác nhất?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "A: 谢谢你的帮助！\nB: ___",
+      "options": ["对不起！", "好久不见！", "再见！", "不客气！"],
+      "correctIndices": [3],
+      "explanation": "Cặp chuẩn: 谢谢 ↔ 不客气 (đừng khách sáo).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "chao-hoi",
+      "level": "recognize",
+      "hint": "A vừa cảm ơn bạn đã giúp đỡ (帮助).",
+      "analogy": "Nhớ công thức phản xạ 1 giây: 谢谢 → 不客气.",
+      "optionExplanations": {
+        "0": "Không phải lời xin lỗi.",
+        "1": "Không phải lời chào lâu ngày gặp lại.",
+        "2": "Chưa kết thúc cuộc nói chuyện để tạm biệt."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "A cảm ơn B vì sự giúp đỡ (谢谢你的帮助)."
+        },
+        {
+          "line": 2,
+          "note": "B đáp lịch sự: không có gì / đừng khách sáo."
+        }
+      ]
+    },
+    {
+      "question": "Chọn TẤT CẢ các câu chào / tạm biệt phù hợp khi kết thúc buổi gặp với bạn bè:",
+      "questionType": "multi",
+      "mediaType": "code",
+      "mediaContent": "A: 时间不早了，我先走了。\nB: ___",
+      "options": ["您贵姓？", "再见！", "明天见！", "路上小心！"],
+      "correctIndices": [1, 2, 3],
+      "explanation": "再见 (tạm biệt), 明天见 (mai gặp lại), 路上小心 (đi đường cẩn thận) đều rất tự nhiên khi tiễn bạn. 您贵姓 là hỏi họ khi mới gặp.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "chao-hoi",
+      "level": "apply",
+      "hint": "A nói “Muộn rồi, mình về trước đây”.",
+      "analogy": "Tiễn bạn rời đi thì chúc mai gặp lại và đi đường cẩn thận!",
+      "optionExplanations": {
+        "0": "您贵姓 là câu hỏi họ lúc mới làm quen, không dùng khi chia tay."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "A báo không còn sớm nữa và xin phép về trước (先走了)."
+        },
+        {
+          "line": 2,
+          "note": "B có thể chào tạm biệt, hẹn gặp lại hoặc dặn đi đường cẩn thận."
+        }
+      ]
+    },
+    {
+      "question": "Nhân viên quán ăn hỏi số người đi cùng và mời ngồi. Bạn đáp thế nào cho phù hợp?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "A: 欢迎光临！请问几位？\nB: ___",
+      "options": ["往前走。", "两位，谢谢。", "买单，谢谢。", "太贵了。"],
+      "correctIndices": [1],
+      "explanation": "请问几位？= Xin hỏi đi mấy người? (dùng lượng từ lịch sự 位). Đáp: 两位 (2 người) — dùng 两 chứ không dùng 二!",
+      "points": 1,
+      "durationSeconds": 60,
+      "topic": "goi-mon",
+      "level": "apply",
+      "hint": "A đang hỏi số người (几 + 位).",
+      "analogy": "Chào mừng (欢迎光临) → Hỏi mấy người (几位?) → Đáp số người + 位!",
+      "optionExplanations": {
+        "0": "Đây là câu chỉ đường.",
+        "2": "Vừa bước vào quán chưa ăn nên chưa tính tiền (买单).",
+        "3": "Chưa gọi món nên chưa hỏi giá."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Nhân viên chào mừng và hỏi đi bao nhiêu người (几位)."
+        },
+        {
+          "line": 2,
+          "note": "Khách báo số lượng người lịch sự kèm lượng từ 位."
+        }
+      ]
+    },
+    {
+      "question": "Bạn không ăn được cay. Hãy điền câu yêu cầu đúng khi gọi món:",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "A: 您要什么菜？\nB: 我要这个，___",
+      "options": [
+        "不要辣，谢谢。",
+        "太辣了，买单。",
+        "很便宜。",
+        "打错电话了。"
+      ],
+      "correctIndices": [0],
+      "explanation": "不要辣 = không cay / đừng bỏ cay. Rất hữu ích khi du lịch Tứ Xuyên hoặc ăn lẩu.",
+      "points": 1,
+      "durationSeconds": 60,
+      "topic": "goi-mon",
+      "level": "apply",
+      "hint": "Phủ định “không muốn” (不要) + tính từ “cay” (辣).",
+      "analogy": "Thêm “不要辣” cứu nguy biết bao thực khách Việt tại Trung Quốc.",
+      "optionExplanations": {
+        "1": "Chưa ăn món nên chưa nói “cay quá, tính tiền”.",
+        "2": "Nói “rất rẻ” không liên quan khẩu vị.",
+        "3": "Câu gọi nhầm số điện thoại."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Nhân viên hỏi khách chọn món nào (要什么菜)."
+        },
+        {
+          "line": 2,
+          "note": "Khách chỉ món (这个) và dặn dò độ cay."
+        }
+      ]
+    },
+    {
+      "question": "Ăn xong bạn muốn thanh toán. Hãy chọn câu gọi nhân viên chuẩn nhất:",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "A: ___！\nB: 好的，一共八十五块。",
+      "options": [
+        "服务员，菜单",
+        "师傅，去机场",
+        "请问，洗手间在哪儿",
+        "服务员，买单"
+      ],
+      "correctIndices": [3],
+      "explanation": "买单 (mǎidān) = tính tiền. Câu đáp 一共八十五块 (tổng cộng 85 tệ) xác nhận đúng ngữ cảnh thanh toán!",
+      "points": 1,
+      "durationSeconds": 60,
+      "topic": "goi-mon",
+      "level": "apply",
+      "hint": "Đọc câu đáp B: “Vâng, tổng cộng 85 tệ”.",
+      "analogy": "Gọi 菜单 lúc mới ngồi xuống, gọi 买单 lúc đứng dậy ra về.",
+      "optionExplanations": {
+        "0": "菜单 là thực đơn (xem trước khi ăn).",
+        "1": "Câu nói với tài xế taxi.",
+        "2": "Câu hỏi đường tìm nhà vệ sinh."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Khách gọi nhân viên để xin hóa đơn thanh toán."
+        },
+        {
+          "line": 2,
+          "note": "Nhân viên xác nhận và báo tổng tiền là 85 tệ."
+        }
+      ]
+    },
+    {
+      "question": "Trong quán trà/ăn uống, khi khách gọi thêm một cốc nước nóng (热水), câu nào đúng?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "A: 您还要点儿什么？\nB: ___",
+      "options": [
+        "我要买一件衣服。",
+        "就在这里停吧。",
+        "请再给我一杯热水。",
+        "请告诉我你的名字。"
+      ],
+      "correctIndices": [2],
+      "explanation": "请再给我一杯热水 = Làm ơn cho tôi thêm một cốc nước nóng (一杯 = một cốc).",
+      "points": 1,
+      "durationSeconds": 60,
+      "topic": "goi-mon",
+      "level": "apply",
+      "hint": "Tìm câu có lượng từ 杯 (cốc) và 热水 (nước nóng).",
+      "analogy": "再给我 + [số lượng] + [món]: công thức xin thêm đồ siêu gọn.",
+      "optionExplanations": {
+        "0": "Mua quần áo dùng ở cửa hàng thời trang.",
+        "1": "Câu bảo tài xế dừng xe.",
+        "3": "Hỏi tên nhân viên không hợp tình huống gọi thêm món."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Nhân viên hỏi khách có muốn gọi thêm gì không (还要点儿什么)."
+        },
+        {
+          "line": 2,
+          "note": "Khách gọi thêm một cốc nước nóng."
+        }
+      ]
+    },
+    {
+      "question": "Chọn TẤT CẢ các câu nói bạn có thể dùng trong quán ăn Trung Quốc:",
+      "questionType": "multi",
+      "mediaType": "code",
+      "mediaContent": "A: 您好，请问要看菜单吗？\nB: ___",
+      "options": [
+        "请问这个菜有肉吗？",
+        "师傅，我要去火车站。",
+        "要的，谢谢。",
+        "不用了，我想点这个。"
+      ],
+      "correctIndices": [0, 2, 3],
+      "explanation": "Các lựa chọn đồng ý xem menu, chỉ món sẵn và hỏi nguyên liệu (肉 ròu = thịt) đều hợp ngữ cảnh quán ăn. Câu hỏi bác tài đi ga tàu là ngữ cảnh taxi.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "goi-mon",
+      "level": "apply",
+      "hint": "Loại câu duy nhất nhắc tới địa điểm ga tàu và bác tài.",
+      "analogy": "Ở quán ăn có thể đồng ý xem menu, chỉ món sẵn, hoặc hỏi món có thịt không.",
+      "optionExplanations": {
+        "1": "Câu gọi bác tài đưa tới ga tàu hỏa, không dùng ở quán ăn."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Nhân viên hỏi khách có cần xem thực đơn (菜单) không."
+        },
+        {
+          "line": 2,
+          "note": "Khách chọn một trong các phản hồi phù hợp của việc gọi món."
+        }
+      ]
+    },
+    {
+      "question": "Bạn cần tìm nhà vệ sinh gấp trong trung tâm thương mại. Hoàn thành câu hỏi lịch sự:",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "A: ___，洗手间在哪儿？\nB: 一直往前走，在右边。",
+      "options": ["请问", "买单", "对不起再见", "喂"],
+      "correctIndices": [0],
+      "explanation": "Trước khi hỏi đường/vị trí người lạ, luôn mở đầu bằng 请问 (xin hỏi…).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "hoi-duong",
+      "level": "recognize",
+      "hint": "Câu mở đầu lịch sự nghĩa là “Xin hỏi…”.",
+      "analogy": "请问 giống nút bấm mở lời lịch sự ở mọi nơi công cộng.",
+      "optionExplanations": {
+        "1": "买单 là tính tiền ở quán ăn.",
+        "2": "Không dùng khi hỏi đường.",
+        "3": "喂 chỉ dùng khi nghe điện thoại."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "A hỏi vị trí nhà vệ sinh (洗手间在哪儿)."
+        },
+        {
+          "line": 2,
+          "note": "B chỉ đường: đi thẳng phía trước, nằm ở bên phải."
+        }
+      ]
+    },
+    {
+      "question": "Dựa vào câu chỉ dẫn dưới đây, bạn cần đi như thế nào để tới ga tàu điện ngầm?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "A: 请问，地铁站怎么走？\nB: 往前走，然后左转就到了。",
+      "options": [
+        "Quay lại phía sau, sau đó rẽ phải",
+        "Rẽ trái ngay rồi đi xe buýt 3 trạm",
+        "Đi thẳng qua ngã tư thứ ba rồi dừng",
+        "Đi thẳng về phía trước, sau đó rẽ trái là tới"
+      ],
+      "correctIndices": [3],
+      "explanation": "往前走 = đi thẳng phía trước; 然后 = sau đó; 左转 = rẽ trái; 就到了 = là tới rồi.",
+      "points": 1,
+      "durationSeconds": 60,
+      "topic": "hoi-duong",
+      "level": "understand",
+      "hint": "左 = trái, 右 = phải, 前 = trước.",
+      "analogy": "Mẹo nhớ: 左 (trái) bên dưới có chữ 工 (công); 右 (phải) bên dưới có chữ 口 (miệng — tay phải cầm đũa đưa vào miệng!).",
+      "optionExplanations": {
+        "0": "往后 là phía sau, 右转 là rẽ phải.",
+        "1": "Không nhắc tới xe buýt hay 3 trạm.",
+        "2": "Không nhắc tới ngã tư thứ ba."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "A hỏi cách đi tới ga tàu điện ngầm (地铁站怎么走)."
+        },
+        {
+          "line": 2,
+          "note": "B chỉ 2 bước: 往前走 (đi thẳng) → 左转 (rẽ trái)."
+        }
+      ]
+    },
+    {
+      "question": "Nghe câu trả lời này, bạn hiểu ngân hàng ở gần hay xa?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "A: 银行离这儿远吗？\nB: 不远，走路五分钟就到了。",
+      "options": [
+        "Hôm nay ngân hàng đóng cửa",
+        "Ngân hàng ở tầng 5 bên trong",
+        "Không xa, đi bộ 5 phút là tới",
+        "Rất xa, phải đi taxi 50 phút"
+      ],
+      "correctIndices": [2],
+      "explanation": "离这儿远吗？= Cách đây có xa không? 不远 = không xa; 走路五分钟 = đi bộ 5 phút.",
+      "points": 1,
+      "durationSeconds": 60,
+      "topic": "hoi-duong",
+      "level": "understand",
+      "hint": "不远 nghĩa là gì? Và 五分钟 là mấy phút?",
+      "analogy": "离 A 远吗？→ trả lời 不远 + 走路 X 分钟 rất dễ nắm.",
+      "optionExplanations": {
+        "0": "Không nhắc đến chuyện đóng cửa.",
+        "1": "Không có từ tầng (层/楼).",
+        "3": "Hiểu ngược hoàn toàn 不远 và 五分钟."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "A hỏi khoảng cách tới ngân hàng (银行离这儿远吗)."
+        },
+        {
+          "line": 2,
+          "note": "B trả lời gần thôi: đi bộ mất 5 phút."
+        }
+      ]
+    },
+    {
+      "question": "Từ câu thoại dưới đây, A đang muốn hỏi điều gì?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "A: 请问，附近有地铁站吗？\nB: 有，就在前面商店旁边。",
+      "options": [
+        "Bây giờ có chuyến tàu nào không?",
+        "Gần đây có ga tàu điện ngầm không?",
+        "Gần đây có quán ăn ngon không?",
+        "Tàu điện ngầm giá vé bao nhiêu?"
+      ],
+      "correctIndices": [1],
+      "explanation": "附近 = gần đây/lân cận; 有…吗？= có … không?; 旁边 = bên cạnh.",
+      "points": 1,
+      "durationSeconds": 60,
+      "topic": "hoi-duong",
+      "level": "understand",
+      "hint": "附近 = phụ cận (khu vực gần đây).",
+      "analogy": "Hỏi tiện ích quanh đây chỉ cần thay danh từ vào khung: 附近有 ___ 吗？",
+      "optionExplanations": {
+        "0": "Không hỏi giờ tàu chạy.",
+        "2": "Quán ăn là 饭店.",
+        "3": "Không có từ hỏi giá 多少钱."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "A hỏi quanh đây có ga tàu điện ngầm không (附近有地铁站吗)."
+        },
+        {
+          "line": 2,
+          "note": "B xác nhận có, nằm ngay cạnh cửa hàng phía trước (商店旁边)."
+        }
+      ]
+    },
+    {
+      "question": "Chọn TẤT CẢ các cụm từ dùng để CHỈ HƯỚNG hoặc CHỈ ĐƯỜNG:",
+      "questionType": "multi",
+      "mediaType": "code",
+      "mediaContent": "A: 医院怎么走？\nB: ___",
+      "options": ["左转", "右转", "太贵了", "一直往前走"],
+      "correctIndices": [0, 1, 3],
+      "explanation": "一直往前走 (đi thẳng), 左转 (rẽ trái), 右转 (rẽ phải) đều là chỉ dẫn đường đi. 太贵了 là câu chê đắt.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "hoi-duong",
+      "level": "recognize",
+      "hint": "Loại câu duy nhất dùng khi mua hàng.",
+      "analogy": "Ba cụm thần chú chỉ đường đủ dùng trong mọi ngõ ngách.",
+      "optionExplanations": {
+        "2": "太贵了 dùng để mặc cả khi mua sắm."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "A hỏi đường tới bệnh viện (医院怎么走)."
+        },
+        {
+          "line": 2,
+          "note": "B dùng các động tác chỉ hướng cơ bản."
+        }
+      ]
+    },
+    {
+      "question": "Điền câu trả lời mặc cả kinh điển sau khi nghe người bán báo giá quá cao:",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "A: 这个多少钱？\nB: 一百二十块。\nA: ___",
+      "options": [
+        "不要辣，谢谢。",
+        "一直往前走。",
+        "你打错电话了。",
+        "太贵了！可以便宜一点儿吗？"
+      ],
+      "correctIndices": [3],
+      "explanation": "太贵了！(đắt quá!) + 可以便宜一点儿吗？(bớt chút được không?) là cặp câu mặc cả phổ biến nhất.",
+      "points": 1,
+      "durationSeconds": 60,
+      "topic": "mua-sam",
+      "level": "apply",
+      "hint": "Kết hợp 贵 (đắt) và 便宜 (rẻ).",
+      "analogy": "Công thức vàng tại chợ đêm: Báo giá → 太贵了 → 便宜一点儿!",
+      "optionExplanations": {
+        "0": "Câu dặn đồ ăn không cay.",
+        "1": "Câu chỉ đường.",
+        "2": "Câu khi người ta gọi nhầm số."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Khách hỏi giá (这个多少钱)."
+        },
+        {
+          "line": 2,
+          "note": "Người bán báo 120 tệ (一百二十块)."
+        },
+        {
+          "line": 3,
+          "note": "Khách chê đắt và lịch sự hỏi xin giảm giá."
+        }
+      ]
+    },
+    {
+      "question": "Từ câu trả lời của nhân viên, bạn biết cửa hàng chấp nhận hình thức thanh toán nào?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "A: 请问可以刷卡吗？\nB: 可以，微信支付也可以。",
+      "options": [
+        "Chỉ nhận quẹt thẻ, không nhận WeChat",
+        "Không chấp nhận bất kỳ hình thức nào",
+        "Cả quẹt thẻ và WeChat Pay đều được",
+        "Chỉ nhận tiền mặt (现金)"
+      ],
+      "correctIndices": [2],
+      "explanation": "刷卡 = quẹt thẻ; 可以 = được; 微信支付也可以 = thanh toán qua WeChat cũng được.",
+      "points": 1,
+      "durationSeconds": 60,
+      "topic": "mua-sam",
+      "level": "understand",
+      "hint": "Chữ 也 có nghĩa là “cũng”.",
+      "analogy": "Có 可以 là đèn xanh; thêm 也 là đèn xanh thứ hai cho WeChat Pay.",
+      "optionExplanations": {
+        "0": "Có chữ 也 (cũng được) nên WeChat vẫn nhận.",
+        "1": "Trả lời mở đầu là 可以 (được).",
+        "3": "Không có từ tiền mặt 现金 hay chỉ (只)."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Khách hỏi có quẹt thẻ được không (可以刷卡吗)."
+        },
+        {
+          "line": 2,
+          "note": "Nhân viên đồng ý và bổ sung thêm WeChat Pay cũng được."
+        }
+      ]
+    },
+    {
+      "question": "Sau khi thử áo vừa ý, bạn muốn chốt mua ngay thì nói câu nào?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "A: 您觉得这件怎么样？\nB: 很漂亮！___",
+      "options": [
+        "喂，哪位？",
+        "我就买这件。",
+        "我不喜欢。",
+        "请问洗手间在哪儿？"
+      ],
+      "correctIndices": [1],
+      "explanation": "我就买这件 = Tôi lấy đúng cái này (lượng từ 件 dùng cho áo/quần áo).",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "mua-sam",
+      "level": "apply",
+      "hint": "B vừa khen “很漂亮！” (rất đẹp!).",
+      "analogy": "就 nhấn mạnh sự chốt hạ: “Lấy cái này luôn!”.",
+      "optionExplanations": {
+        "0": "Không phải nghe điện thoại.",
+        "2": "Mâu thuẫn với lời khen 很漂亮 ngay phía trước.",
+        "3": "Không liên quan đến việc hỏi đường."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Nhân viên hỏi khách thấy chiếc áo này thế nào (怎么样)."
+        },
+        {
+          "line": 2,
+          "note": "Khách khen đẹp và quyết định chốt mua."
+        }
+      ]
+    },
+    {
+      "question": "Hai người đang nói tới việc gì trong cuộc hội thoại thử đồ này?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "A: 这件有点儿小，有没有大一点儿的？\nB: 有，请稍等。",
+      "options": [
+        "Chiếc này hơi chật/nhỏ, hỏi xem còn cỡ to hơn không",
+        "Chiếc này quá đắt, hỏi xem có bớt tiền không",
+        "Cửa hàng này quá nhỏ, hỏi chi nhánh khác",
+        "Màu sắc quá tối, hỏi màu sáng hơn"
+      ],
+      "correctIndices": [0],
+      "explanation": "有点儿小 = hơi nhỏ một chút; 大一点儿的 = cái to hơn một chút; 请稍等 = vui lòng đợi một lát.",
+      "points": 1,
+      "durationSeconds": 60,
+      "topic": "mua-sam",
+      "level": "understand",
+      "hint": "So sánh hai tính từ trái nghĩa 小 và 大 trong câu của A.",
+      "analogy": "Công thức đổi size siêu tiện: [tính từ] + 一点儿 = hơn một chút.",
+      "optionExplanations": {
+        "1": "Không có từ 贵 (đắt) hay 便宜 (rẻ).",
+        "2": "Đang nói đến chiếc áo (这件), không phải cả cửa hàng.",
+        "3": "Không nói về màu sắc."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Khách chê hơi nhỏ (有点儿小) và hỏi size lớn hơn (大一点儿的)."
+        },
+        {
+          "line": 2,
+          "note": "Nhân viên báo có và mời đợi một lát (请稍等)."
+        }
+      ]
+    },
+    {
+      "question": "Chọn TẤT CẢ các câu hỏi thường dùng khi mua sắm ở Trung Quốc:",
+      "questionType": "multi",
+      "mediaType": "code",
+      "mediaContent": "A: 您好，请问需要什么？\nB: ___",
+      "options": [
+        "这个多少钱？",
+        "可以便宜一点儿吗？",
+        "可以试试吗？",
+        "我昨天坐飞机去的。"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "Hỏi giá (多少钱), mặc cả (便宜一点儿) và hỏi thử đồ (试试) đều chuẩn mua sắm. Câu nói về việc hôm qua đi máy bay không liên quan.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "mua-sam",
+      "level": "apply",
+      "hint": "Loại câu kể chuyện đi máy bay hôm qua.",
+      "analogy": "Ba câu “hỏi giá – xin bớt – mặc thử” cân mọi cửa hàng.",
+      "optionExplanations": {
+        "3": "Không liên quan đến tình huống mua sắm hiện tại."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Nhân viên hỏi khách cần gì (需要什么)."
+        },
+        {
+          "line": 2,
+          "note": "Khách hỏi giá, mặc cả hoặc xin thử đồ."
+        }
+      ]
+    },
+    {
+      "question": "Tiếng chuông điện thoại reo. Cách bắt máy tự nhiên nhất của người Trung Quốc là gì?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "A: ___，请问是王老师吗？\nB: 是的，您哪位？",
+      "options": ["买单", "太贵了", "喂", "再见"],
+      "correctIndices": [2],
+      "explanation": "Khi bắt máy điện thoại, người Trung Quốc luôn nói 喂 (wéi/wèi - a lô) trước.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "so-dien-thoai",
+      "level": "recognize",
+      "hint": "Tương đương với từ “A lô” khi nghe máy ở Việt Nam.",
+      "analogy": "Một tiếng 喂 nhỏ gọn mở mọi cuộc điện thoại.",
+      "optionExplanations": {
+        "0": "买单 là tính tiền.",
+        "1": "太贵了 là mặc cả.",
+        "3": "再见 dùng lúc gác máy."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "A mở đầu cuộc gọi bằng A lô rồi hỏi có phải thầy Vương không."
+        },
+        {
+          "line": 2,
+          "note": "B xác nhận đúng và hỏi lịch sự ai đang gọi (您哪位)."
+        }
+      ]
+    },
+    {
+      "question": "Bạn nghe bạn đọc số điện thoại quá nhanh không kịp ghi. Bạn nên nói gì?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "A: 我的号码是 139-2081-4510。\nB: 对不起，太快了，___",
+      "options": ["就在这里停。", "请再说一遍。", "不客气。", "我也很高兴。"],
+      "correctIndices": [1],
+      "explanation": "请再说一遍 (qǐng zài shuō yí biàn) = Làm ơn nói lại một lần nữa.",
+      "points": 1,
+      "durationSeconds": 60,
+      "topic": "so-dien-thoai",
+      "level": "apply",
+      "hint": "再 = lại nữa; 说 = nói; 一遍 = một lượt/lần.",
+      "analogy": "Câu phao cứu sinh quan trọng nhất cho người mới luyện nghe!",
+      "optionExplanations": {
+        "0": "Đây là câu bảo bác tài dừng xe.",
+        "2": "Không phải lời cảm ơn.",
+        "3": "Không phải lời làm quen."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "A đọc một dãy số điện thoại dài."
+        },
+        {
+          "line": 2,
+          "note": "B xin lỗi vì nghe không kịp (太快了) và nhờ nhắc lại."
+        }
+      ]
+    },
+    {
+      "question": "Người gọi tới nhầm số tìm một người không có ở đây. Bạn lịch sự trả lời thế nào?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "A: 喂，请问小张在吗？\nB: ___，这里没有小张。",
+      "options": [
+        "不好意思，你打错电话了",
+        "欢迎光临，请问几位",
+        "师傅，一直往前走",
+        "这件衣服很漂亮"
+      ],
+      "correctIndices": [0],
+      "explanation": "不好意思 (ngại quá/xin lỗi nhẹ) + 你打错电话了 (bạn gọi nhầm số rồi).",
+      "points": 1,
+      "durationSeconds": 60,
+      "topic": "so-dien-thoai",
+      "level": "apply",
+      "hint": "Tìm câu có động từ 打 (gọi) và 错 (sai/nhầm).",
+      "analogy": "Một lời xin lỗi nhẹ 不好意思 giúp báo nhầm số thật lịch sự.",
+      "optionExplanations": {
+        "1": "Câu chào khách tại nhà hàng.",
+        "2": "Câu chỉ đường cho tài xế.",
+        "3": "Câu khen quần áo."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "A hỏi tìm tiểu Trương qua điện thoại (小张在吗)."
+        },
+        {
+          "line": 2,
+          "note": "B báo nhầm số vì ở đây không có ai tên đó."
+        }
+      ]
+    },
+    {
+      "question": "Đọc số điện thoại “135-0102-8811” trong đoạn thoại dưới đây: chữ số 1 được đọc thành gì và có mấy lần?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "A: 你的电话号码是多少？\nB: 135-0102-8811。",
+      "options": [
+        "Đọc là yī, xuất hiện 4 lần",
+        "Đọc là yāo, chỉ ở số 1 đầu tiên (1 lần)",
+        "Đọc là yí ở cuối dãy số",
+        "Đọc là yāo (幺), xuất hiện 4 lần"
+      ],
+      "correctIndices": [3],
+      "explanation": "Trong toàn bộ dãy số điện thoại 135-0102-8811, cả 4 chữ số 1 đều đọc là yāo (幺): yāo sān wǔ, líng yāo líng èr, bā bā yāo yāo.",
+      "points": 1,
+      "durationSeconds": 60,
+      "topic": "so-dien-thoai",
+      "level": "apply",
+      "hint": "Đếm tất cả các số 1 trong 135-0102-8811.",
+      "analogy": "Mọi chữ số 1 trong số điện thoại đều đồng loạt chuyển sang yāo!",
+      "optionExplanations": {
+        "0": "Văn nói thực tế không đọc yī trong dãy số điện thoại.",
+        "1": "Tất cả 4 số 1 đều đọc yāo chứ không chỉ số đầu.",
+        "2": "Không áp dụng biến điệu yí cho số điện thoại."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "A hỏi số điện thoại (电话号码是多少)."
+        },
+        {
+          "line": 2,
+          "note": "B đọc từng chữ số: 1 = yāo (ở vị trí 1, 5, 10, 11)."
+        }
+      ]
+    },
+    {
+      "question": "Chọn TẤT CẢ các câu nói tự nhiên khi kết thúc hoặc hẹn gọi lại qua điện thoại:",
+      "questionType": "multi",
+      "mediaType": "code",
+      "mediaContent": "A: 我现在在开会。\nB: 好的，___",
+      "options": [
+        "请给我一杯冰水。",
+        "我一会儿给你打电话。",
+        "你忙吧，拜拜。",
+        "那晚一点儿再联系。"
+      ],
+      "correctIndices": [1, 2, 3],
+      "explanation": "Các lựa chọn hẹn gọi lại, chào bận nhé và tối liên hệ lại đều lịch sự khi đối phương đang bận họp (开会). Câu gọi nước đá dùng ở nhà hàng.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "so-dien-thoai",
+      "level": "apply",
+      "hint": "A báo “Hiện tại tôi đang họp” (开会).",
+      "analogy": "Thấy đối phương bận họp thì cúp máy gọn và hẹn giờ gọi lại.",
+      "optionExplanations": {
+        "0": "Câu gọi nước đá ở nhà hàng."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "A thông báo hiện đang họp (在开会)."
+        },
+        {
+          "line": 2,
+          "note": "B lịch sự kết thúc hoặc hẹn gọi lại sau."
+        }
+      ]
+    },
+    {
+      "question": "Khi vừa bước lên xe taxi ở Trung Quốc, cách gọi bác tài lịch sự và báo điểm đến đúng nhất là gì?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "A: ___，去北京火车站。\nB: 好的，请系好安全带。",
+      "options": ["女儿", "师傅", "服务员", "医生"],
+      "correctIndices": [1],
+      "explanation": "Trong văn hóa Trung Quốc, tài xế taxi được gọi thân thiện là 师傅 (shīfu). 请系好安全带 = vui lòng thắt dây an toàn.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "xe-taxi",
+      "level": "recognize",
+      "hint": "Danh xưng lịch sự dành cho tài xế và thợ lành nghề.",
+      "analogy": "Quán ăn gọi 服务员, trên xe taxi gọi 师傅.",
+      "optionExplanations": {
+        "0": "女儿 là con gái.",
+        "2": "服务员 là nhân viên quán ăn/nhà hàng.",
+        "3": "医生 là bác sĩ."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Hành khách gọi bác tài và nêu điểm đến (去北京火车站)."
+        },
+        {
+          "line": 2,
+          "note": "Bác tài đồng ý và nhắc thắt dây an toàn."
+        }
+      ]
+    },
+    {
+      "question": "Bạn muốn hỏi xem đi từ đây ra sân bay mất khoảng bao lâu. Chọn câu đúng:",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "A: ___？\nB: 大概四十分钟。",
+      "options": [
+        "去机场要多长时间",
+        "这个苹果多少钱",
+        "你叫什么名字",
+        "洗手间在哪儿"
+      ],
+      "correctIndices": [0],
+      "explanation": "要多长时间？= cần bao lâu (thời lượng)? Câu đáp 大概四十分钟 (khoảng 40 phút) khớp hoàn toàn.",
+      "points": 1,
+      "durationSeconds": 60,
+      "topic": "xe-taxi",
+      "level": "apply",
+      "hint": "B trả lời bằng khoảng thời gian: 大概 (khoảng) + 40 phút.",
+      "analogy": "Đi xe taxi ra sân bay nhớ thuộc lòng câu 要多长时间.",
+      "optionExplanations": {
+        "1": "Câu hỏi giá táo.",
+        "2": "Câu hỏi tên.",
+        "3": "Câu hỏi vị trí nhà vệ sinh."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Hành khách hỏi thời gian di chuyển tới sân bay (机场)."
+        },
+        {
+          "line": 2,
+          "note": "Bác tài ước chừng khoảng 40 phút (大概四十分钟)."
+        }
+      ]
+    },
+    {
+      "question": "Xe sắp tới nơi bạn cần xuống. Bạn muốn bảo bác tài tấp vào dừng ngay phía trước:",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "A: 师傅，___。\nB: 好的，到了，一共三十块。",
+      "options": ["再说一遍", "不要辣，谢谢", "两位，请看菜单", "就在前面停吧"],
+      "correctIndices": [3],
+      "explanation": "就在前面停吧 = dừng ngay phía trước nhé (停 tíng = dừng lại).",
+      "points": 1,
+      "durationSeconds": 60,
+      "topic": "xe-taxi",
+      "level": "apply",
+      "hint": "Tìm câu có động từ 停 (dừng) và 前面 (phía trước).",
+      "analogy": "Muốn xuống xe chỉ cần giơ tay chỉ và nói: 就在前面停吧!",
+      "optionExplanations": {
+        "0": "Câu nhờ nhắc lại khi nghe điện thoại.",
+        "1": "Câu gọi món ăn không cay.",
+        "2": "Câu nói ở quán ăn."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Hành khách ra hiệu điểm dừng xe ngay phía trước."
+        },
+        {
+          "line": 2,
+          "note": "Bác tài dừng lại, báo đã tới và tổng cước là 30 tệ."
+        }
+      ]
+    },
+    {
+      "question": "Sau khi trả tiền cước taxi, bạn đi công tác nên cần xin hóa đơn để thanh toán lại với công ty. Bạn nói thế nào?",
+      "questionType": "single",
+      "mediaType": "code",
+      "mediaContent": "A: 给您钱。\nB: 谢谢！您还需要什么吗？\nA: ___",
+      "options": [
+        "可以便宜一点儿吗？",
+        "今天星期天。",
+        "请给我发票，谢谢。",
+        "我要一杯热茶。"
+      ],
+      "correctIndices": [2],
+      "explanation": "发票 (fāpiào) là hóa đơn đỏ/biên lai thanh toán hợp lệ ở Trung Quốc.",
+      "points": 1,
+      "durationSeconds": 60,
+      "topic": "xe-taxi",
+      "level": "apply",
+      "hint": "Chữ 票 có nghĩa là phiếu/vé/hóa đơn.",
+      "analogy": "Cuối chuyến taxi công tác nhớ chốt 4 chữ: 请给我发票 (cho xin hóa đơn).",
+      "optionExplanations": {
+        "0": "Taxi đi theo đồng hồ nên không mặc cả kiểu 便宜一点儿.",
+        "1": "Không liên quan đến yêu cầu hóa đơn.",
+        "3": "Câu gọi trà nóng."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Hành khách đưa tiền cước cho bác tài (给您钱)."
+        },
+        {
+          "line": 2,
+          "note": "Bác tài cảm ơn và hỏi còn cần gì nữa không."
+        },
+        {
+          "line": 3,
+          "note": "Hành khách xin hóa đơn để hoàn chi phí (发票)."
+        }
+      ]
+    },
+    {
+      "question": "Chọn TẤT CẢ các câu giao tiếp hữu ích khi ngồi trên xe taxi ở Trung Quốc:",
+      "questionType": "multi",
+      "mediaType": "code",
+      "mediaContent": "A: 师傅，请问去机场怎么走？\nB: ___ / A: ___",
+      "options": [
+        "我有点儿赶时间。(Tôi đang hơi vội.)",
+        "服务员，我们要两碗米饭。(Cho 2 bát cơm.)",
+        "请开慢一点儿。(Làm ơn lái chậm chút.)",
+        "请开空调。(Làm ơn bật điều hòa.)"
+      ],
+      "correctIndices": [0, 2, 3],
+      "explanation": "Các câu nhắc tốc độ, bật điều hòa (空调) và báo đang vội (赶时间) đều rất thực tế khi đi taxi. Câu gọi cơm dùng ở quán ăn.",
+      "points": 2,
+      "durationSeconds": 60,
+      "topic": "xe-taxi",
+      "level": "apply",
+      "hint": "Loại câu gọi cơm ở nhà hàng.",
+      "analogy": "Chậm lại (慢一点儿), bật máy lạnh (开空调), đang vội (赶时间) — đủ xài suốt chuyến đi!",
+      "optionExplanations": {
+        "1": "Câu gọi món ăn với nhân viên nhà hàng."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Hành khách vừa lên xe taxi hỏi tuyến đi sân bay."
+        },
+        {
+          "line": 2,
+          "note": "Trong chuyến đi có thể nhắc tốc độ, máy lạnh hoặc báo đang gấp."
+        }
+      ]
+    }
+  ]
+}
