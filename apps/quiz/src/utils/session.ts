@@ -1,7 +1,5 @@
 import type { QuizQuestionRecord } from '@operon/quiz-core';
 
-import { isAnswerCorrect } from '@operon/quiz-core';
-
 import {
   hasUnsafePrototypeKey,
   isPlainObject,
@@ -101,30 +99,6 @@ export function toOriginalIndices(
     if (originalIdx !== undefined) mapped.add(originalIdx);
   }
   return [...mapped].toSorted((a, b) => a - b);
-}
-
-/** Grades the displayed selection by mapping indices back to the original question. */
-export function isDisplayedAnswerCorrect(
-  item: PlayQuestionItem,
-  selectedDisplayIndices: readonly number[],
-): boolean {
-  const originalSelected = toOriginalIndices(
-    selectedDisplayIndices,
-    item.optionOrder,
-  );
-  return isAnswerCorrect(item.question, originalSelected);
-}
-
-/** Returns true when a displayed option index corresponds to a correct original option. */
-export function isDisplayedOptionCorrect(
-  item: PlayQuestionItem,
-  displayIdx: number,
-): boolean {
-  const originalIdx = item.optionOrder[displayIdx];
-  return (
-    originalIdx !== undefined &&
-    item.question.correctIndices.includes(originalIdx)
-  );
 }
 
 /** Parses session configuration URL query params safely while staying backward-compatible with `shuffle=1`. */

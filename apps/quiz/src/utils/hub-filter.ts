@@ -1,8 +1,4 @@
 /* cspell:ignore phuong thuc duong gdpt hinh khoi giac suat viet chinh doc hieu tap lam van */
-import type { HubPackSummary } from '../quiz-repo';
-
-import { normalizeSearchText } from '@operon/quiz-core';
-
 export { normalizeSearchText } from '@operon/quiz-core';
 
 export const KNOWN_CATEGORY_I18N_KEYS: Record<string, string> = {
@@ -52,68 +48,3 @@ export const KNOWN_TAG_I18N_KEYS: Record<string, string> = {
   'tong-hop': 'quiz.hubTagTongHop',
   viet: 'quiz.hubTagViet',
 };
-
-export interface HubTagStat {
-  count: number;
-  tag: string;
-}
-
-export interface FilterHubPacksOptions {
-  difficulty?: string;
-  search?: string;
-  selectedTags?: readonly string[];
-  tagLabel?: (tag: string) => string;
-}
-
-export function collectHubTags(packs: readonly HubPackSummary[]): HubTagStat[] {
-  const counts = new Map<string, number>();
-  for (const pack of packs) {
-    for (const tag of pack.tags) {
-      counts.set(tag, (counts.get(tag) ?? 0) + 1);
-    }
-  }
-  return [...counts.entries()]
-    .map(([tag, count]) => ({ count, tag }))
-    .toSorted((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
-}
-
-export function filterHubPacks(
-  packs: readonly HubPackSummary[],
-  options: FilterHubPacksOptions,
-): HubPackSummary[] {
-  const difficulty = options.difficulty?.trim().toLowerCase() ?? '';
-  const selectedTags = (options.selectedTags ?? []).map((t) =>
-    t.trim().toLowerCase(),
-  );
-  const tokens = normalizeSearchText(options.search ?? '')
-    .split(/\s+/)
-    .filter(Boolean);
-
-  return packs.filter((pack) => {
-    if (
-      difficulty &&
-      difficulty !== 'all' &&
-      pack.difficulty.trim().toLowerCase() !== difficulty
-    ) {
-      return false;
-    }
-    if (selectedTags.length > 0) {
-      const packTags = new Set(pack.tags.map((t) => t.toLowerCase()));
-      if (!selectedTags.every((tag) => packTags.has(tag))) {
-        return false;
-      }
-    }
-    if (tokens.length > 0) {
-      const tagLabels = pack.tags.map((tag) =>
-        options.tagLabel ? `${tag} ${options.tagLabel(tag)}` : tag,
-      );
-      const haystack = normalizeSearchText(
-        [pack.title, pack.description, pack.category, ...tagLabels].join(' '),
-      );
-      if (!tokens.every((token) => haystack.includes(token))) {
-        return false;
-      }
-    }
-    return true;
-  });
-}

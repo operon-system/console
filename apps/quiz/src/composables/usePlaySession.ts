@@ -201,7 +201,13 @@ export function usePlaySession({ onStopSpeech }: UsePlaySessionOptions) {
       persistTimer = null;
     }
     hasPendingPersist = false;
-    if (sessionItems.value.length === 0) return;
+    if (
+      sessionItems.value.length === 0 ||
+      isCrossDeck.value ||
+      topicFilter.value
+    ) {
+      return;
+    }
     savePlaySession(sessionStorageKey.value, {
       checkedMap: checkedMap.value,
       currentIndex: currentIndex.value,
@@ -215,7 +221,13 @@ export function usePlaySession({ onStopSpeech }: UsePlaySessionOptions) {
   }
 
   function persistSession(immediate = false) {
-    if (sessionItems.value.length === 0) return;
+    if (
+      sessionItems.value.length === 0 ||
+      isCrossDeck.value ||
+      topicFilter.value
+    ) {
+      return;
+    }
     if (immediate) {
       writeSessionNow();
       return;
@@ -227,6 +239,12 @@ export function usePlaySession({ onStopSpeech }: UsePlaySessionOptions) {
 
   function handlePageHide() {
     if (hasPendingPersist) writeSessionNow();
+  }
+
+  function handleVisibilityChange() {
+    if (typeof document !== 'undefined' && document.hidden) {
+      handlePageHide();
+    }
   }
 
   function onToggleSound() {
@@ -579,6 +597,10 @@ export function usePlaySession({ onStopSpeech }: UsePlaySessionOptions) {
   onMounted(() => {
     if (typeof window !== 'undefined') {
       window.addEventListener('beforeunload', handlePageHide);
+      window.addEventListener('pagehide', handlePageHide);
+    }
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', handleVisibilityChange);
     }
     void loadSession();
   });
@@ -594,6 +616,10 @@ export function usePlaySession({ onStopSpeech }: UsePlaySessionOptions) {
     if (hasPendingPersist) writeSessionNow();
     if (typeof window !== 'undefined') {
       window.removeEventListener('beforeunload', handlePageHide);
+      window.removeEventListener('pagehide', handlePageHide);
+    }
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
     }
     timer.stopTimer();
     onStopSpeech();

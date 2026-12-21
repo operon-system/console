@@ -2,7 +2,7 @@ import type { TableFilterOption } from '@operon/common-ui';
 
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 
-import { isSafeLogo, normalizeSearchText } from '@operon/quiz-core';
+import { isSafeLogo } from '@operon/quiz-core';
 
 import { $t } from '../../locales';
 import {
@@ -66,16 +66,6 @@ export function buildUniqueOptions(
   const unique = [...new Set(values)].filter(Boolean);
   unique.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   return unique.map((value) => ({ label: formatLabel(value), value }));
-}
-
-export function matchesDiacriticFreeTokens(
-  haystackParts: readonly string[],
-  rawKeyword: string,
-): boolean {
-  const tokens = normalizeSearchText(rawKeyword).split(/\s+/).filter(Boolean);
-  if (tokens.length === 0) return true;
-  const haystack = normalizeSearchText(haystackParts.join(' '));
-  return tokens.every((token) => haystack.includes(token));
 }
 
 export function formatShortDate(iso?: null | string): string {

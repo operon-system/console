@@ -75,7 +75,6 @@ function defineApplicationConfig(userConfigPromise?: DefineApplicationOptions) {
       css: createCssOptions(injectGlobalScss),
       plugins,
       server: {
-        host: true,
         port,
         warmup: {
           // Warmup files
@@ -144,6 +143,28 @@ function createGatewayTokenBridgePlugin(): Plugin {
           res.statusCode = 403;
           res.end('Forbidden');
           return;
+        }
+        const fetchSite = String(req.headers['sec-fetch-site'] || '');
+        if (fetchSite === 'cross-site' || fetchSite === 'same-site') {
+          res.statusCode = 403;
+          res.end('Forbidden');
+          return;
+        }
+        const origin = req.headers.origin;
+        if (typeof origin === 'string' && origin.length > 0) {
+          let originHost: string;
+          try {
+            originHost = new URL(origin).host;
+          } catch {
+            res.statusCode = 403;
+            res.end('Forbidden');
+            return;
+          }
+          if (!req.headers.host || originHost !== req.headers.host) {
+            res.statusCode = 403;
+            res.end('Forbidden');
+            return;
+          }
         }
         res.setHeader('Cache-Control', 'no-store');
         res.setHeader('Content-Type', 'application/json');

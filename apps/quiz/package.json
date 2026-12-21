@@ -34,7 +34,6 @@
     "@operon/preferences": "workspace:*",
     "@operon/quiz-core": "workspace:*",
     "@operon/styles": "workspace:*",
-    "@operon/types": "workspace:*",
     "dexie": "catalog:",
     "pinia": "catalog:",
     "uqr": "catalog:",

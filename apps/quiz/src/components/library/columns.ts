@@ -43,7 +43,6 @@ import {
   difficultySortRank,
   extractToggleColumns,
   matchesCachedRowQueryTokens,
-  matchesCachedRowTokens,
   NO_TAG_SENTINEL,
   normalizeTagValues,
 } from '../table/quiz-table-presets';
@@ -130,13 +129,6 @@ export function matchesLibraryQueryTokens(
   tokens: readonly string[],
 ): boolean {
   return matchesCachedRowQueryTokens(quiz, librarySearchParts, tokens);
-}
-
-export function matchesLibraryKeyword(
-  quiz: QuizSummaryRecord,
-  rawKeyword: string,
-): boolean {
-  return matchesCachedRowTokens(quiz, librarySearchParts, rawKeyword);
 }
 
 export function createLibraryFilterFields(

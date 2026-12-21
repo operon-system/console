@@ -103,7 +103,7 @@ export const useQuizStore = defineStore('quiz:store', () => {
     if (activeQuiz.value?.id === id) {
       activeQuiz.value = updated;
     }
-    await fetchQuizzes(lastSearch);
+    await Promise.allSettled([fetchQuizzes(lastSearch), fetchBookmarkedIds()]);
     return updated;
   }
 
@@ -133,7 +133,7 @@ export const useQuizStore = defineStore('quiz:store', () => {
 
   async function installPack(pack: HubPackInput) {
     const result = await activeRepo.installPack(pack);
-    await fetchQuizzes(lastSearch);
+    await Promise.allSettled([fetchQuizzes(lastSearch), fetchBookmarkedIds()]);
     return result;
   }
 
@@ -155,6 +155,7 @@ export const useQuizStore = defineStore('quiz:store', () => {
     if (activeQuiz.value?.id === id) {
       activeQuiz.value = null;
     }
+    await fetchBookmarkedIds();
   }
 
   async function deleteQuizzes(ids: readonly string[]) {
@@ -173,6 +174,7 @@ export const useQuizStore = defineStore('quiz:store', () => {
       if (activeQuiz.value && deletedIds.has(activeQuiz.value.id)) {
         activeQuiz.value = null;
       }
+      await fetchBookmarkedIds();
     }
     return { deletedIds, results };
   }

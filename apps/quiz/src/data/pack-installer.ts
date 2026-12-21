@@ -5,6 +5,7 @@ import type { PackRow, QuizDatabase } from '../db';
 import { validateQuizPack } from '@operon/quiz-core';
 
 import { classifyStorageError, notifyQuizChanged, quizDb } from '../db';
+import { pruneBookmarksInTx } from './bookmarks';
 
 export interface HubPackInput {
   category: string;
@@ -94,7 +95,7 @@ export async function installPack(
   try {
     await db.transaction(
       'rw',
-      [db.quizzes, db.questions, db.packs],
+      [db.quizzes, db.questions, db.packs, db.meta],
       async () => {
         const existingQuiz = await db.quizzes.get(quizId);
         const rawOldQuestions = await db.questions
@@ -134,6 +135,13 @@ export async function installPack(
           },
         );
 
+        const keptIds = new Set(newQuestions.map((q) => q.id));
+        const staleIds = oldQuestions
+          .map((q) => q.id)
+          .filter((qid) => !keptIds.has(qid));
+        if (staleIds.length > 0) {
+          await pruneBookmarksInTx(staleIds, db);
+        }
         await db.questions.where('quizId').equals(quizId).delete();
         await db.questions.bulkPut(newQuestions);
         await db.quizzes.put({

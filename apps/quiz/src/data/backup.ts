@@ -10,6 +10,7 @@ import {
 
 import { classifyStorageError, notifyQuizChanged, quizDb } from '../db';
 import { hasUnsafePrototypeKey, isPlainObject } from '../utils/storage';
+import { BOOKMARKS_META_KEY, loadBookmarkedQuestionIds } from './bookmarks';
 
 export const MAX_BACKUP_BYTES = 10_000_000;
 const MAX_BACKUP_QUIZZES = 1000;
@@ -20,6 +21,7 @@ const MAX_BACKUP_PACKS = 1000;
 
 export interface QuizBackupPayload {
   attempts: QuizAttemptRecord[];
+  bookmarks?: string[];
   exportedAt: string;
   packs: PackRow[];
   questions: QuizQuestionRecord[];
@@ -301,9 +303,18 @@ export function validateBackupPayload(raw: unknown): QuizBackupPayload {
   const packs = assertOptionalArray(raw.packs, 'packs', MAX_BACKUP_PACKS).map(
     (item, idx) => assertPackRow(item, idx, validQuizIds),
   );
+  const validQuestionIds = new Set(questions.map((q) => q.id));
+  const bookmarks = assertOptionalArray(
+    raw.bookmarks,
+    'bookmarks',
+    MAX_BACKUP_QUESTIONS,
+  )
+    .map((item, idx) => assertString(item, `bookmarks[${idx}]`, true))
+    .filter((id) => validQuestionIds.has(id));
 
   return {
     attempts,
+    bookmarks: bookmarks.length > 0 ? [...new Set(bookmarks)] : undefined,
     exportedAt:
       typeof raw.exportedAt === 'string'
         ? raw.exportedAt
@@ -319,15 +330,19 @@ export function validateBackupPayload(raw: unknown): QuizBackupPayload {
 export async function exportAllQuizData(
   db: QuizDatabase = quizDb,
 ): Promise<QuizBackupPayload> {
-  const [quizzes, questions, attempts, responses, packs] = await Promise.all([
-    db.quizzes.toArray(),
-    db.questions.toArray(),
-    db.attempts.toArray(),
-    db.responses.toArray(),
-    db.packs.toArray(),
-  ]);
+  const [quizzes, questions, attempts, responses, packs, bookmarked] =
+    await Promise.all([
+      db.quizzes.toArray(),
+      db.questions.toArray(),
+      db.attempts.toArray(),
+      db.responses.toArray(),
+      db.packs.toArray(),
+      loadBookmarkedQuestionIds(db),
+    ]);
+  const bookmarks = [...bookmarked];
   return {
     attempts,
+    ...(bookmarks.length > 0 ? { bookmarks } : {}),
     exportedAt: new Date().toISOString(),
     packs,
     questions,
@@ -346,7 +361,7 @@ export async function importAllQuizData(
   try {
     await db.transaction(
       'rw',
-      [db.quizzes, db.questions, db.attempts, db.responses, db.packs],
+      [db.quizzes, db.questions, db.attempts, db.responses, db.packs, db.meta],
       async () => {
         if (data.quizzes.length > 0) {
           await db.quizzes.bulkPut(data.quizzes);
@@ -362,6 +377,14 @@ export async function importAllQuizData(
         }
         if (data.packs.length > 0) {
           await db.packs.bulkPut(data.packs);
+        }
+        if (data.bookmarks && data.bookmarks.length > 0) {
+          const existing = await loadBookmarkedQuestionIds(db);
+          for (const id of data.bookmarks) existing.add(id);
+          await db.meta.put({
+            key: BOOKMARKS_META_KEY,
+            value: JSON.stringify({ ids: [...existing] }),
+          });
         }
       },
     );

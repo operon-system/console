@@ -12,20 +12,20 @@ import LearnPanel from '../components/learn/LearnPanel.vue';
 import QuizShareDialog from '../components/QuizShareDialog.vue';
 import {
   difficultyLabel,
-  matchesDiacriticFreeTokens,
   questionCountBucket,
   resolvePackLogo,
 } from '../components/table/quiz-filter-helpers';
-import { matchesCachedRowTokens } from '../components/table/quiz-table-presets';
+import {
+  matchesCachedRowQueryTokens,
+  tokenizeSearchQuery,
+} from '../components/table/quiz-table-presets';
 import { buildDraftQuestions } from '../draft-question';
 import * as hubClient from '../hub-client';
 import { quizManifest } from '../manifest';
 import * as quizRepo from '../quiz-repo';
 import { useQuizStore } from '../stores/quiz';
 import { isStaleChunkError, reloadOnStaleChunk } from '../utils/chunk-recovery';
-import { collectHubTags, filterHubPacks } from '../utils/hub-filter';
 import { collectInProgressSessions, savePlaySession } from '../utils/session';
-import QuizHubView from '../views/hub.vue';
 import QuizIndexView from '../views/index.vue';
 import QuizPlayView from '../views/play.vue';
 
@@ -230,54 +230,7 @@ describe('@operon/quiz micro-app', () => {
     ).toBe(true);
   });
 
-  it('filters hub packs by Vietnamese accent-insensitive search, tags, and difficulty', () => {
-    const packs = [
-      {
-        category: 'toan-lop-9',
-        description: 'Rút gọn biểu thức chứa căn bậc hai',
-        difficulty: 'medium',
-        id: 'toan-lop-9-can-thuc-va-rut-gon',
-        language: 'vi',
-        questionCount: 25,
-        tags: ['toan-lop-9', 'ha-noi', 'can-thuc'],
-        title: 'Toán lớp 9: Căn thức & Rút gọn',
-        updatedAt: '2026-12-20',
-        version: 1,
-      },
-      {
-        category: 'toan-lop-9',
-        description: 'Đường tròn và hình khối tròn xoay',
-        difficulty: 'hard',
-        id: 'toan-lop-9-hinh-hoc-duong-tron-va-khoi',
-        language: 'vi',
-        questionCount: 25,
-        tags: ['toan-lop-9', 'ha-noi', 'duong-tron'],
-        title: 'Toán lớp 9: Đường tròn',
-        updatedAt: '2026-12-20',
-        version: 1,
-      },
-    ];
-
-    expect(collectHubTags(packs)).toEqual([
-      { count: 2, tag: 'ha-noi' },
-      { count: 2, tag: 'toan-lop-9' },
-      { count: 1, tag: 'can-thuc' },
-      { count: 1, tag: 'duong-tron' },
-    ]);
-
-    expect(
-      filterHubPacks(packs, { search: 'duong tron' }).map((p) => p.id),
-    ).toEqual(['toan-lop-9-hinh-hoc-duong-tron-va-khoi']);
-
-    expect(
-      filterHubPacks(packs, {
-        difficulty: 'medium',
-        selectedTags: ['ha-noi', 'can-thuc'],
-      }).map((p) => p.id),
-    ).toEqual(['toan-lop-9-can-thuc-va-rut-gon']);
-  });
-
-  it('renders QuizHubView with tag chips and filters interactively', async () => {
+  it('renders QuizIndexView hub tab with tag chips and filters interactively', async () => {
     const pinia = createPinia();
     setActivePinia(pinia);
     const store = useQuizStore(pinia);
@@ -314,7 +267,12 @@ describe('@operon/quiz micro-app', () => {
       history: createMemoryHistory(),
       routes: [
         { component: QuizIndexView, name: 'QuizIndex', path: '/' },
-        { component: QuizHubView, name: 'QuizHub', path: '/hub' },
+        {
+          component: QuizIndexView,
+          name: 'QuizHub',
+          path: '/hub',
+          props: { initialTab: 'hub' },
+        },
       ],
     });
     await router.push('/hub');
@@ -322,7 +280,9 @@ describe('@operon/quiz micro-app', () => {
 
     const host = document.createElement('div');
     document.body.append(host);
-    const app = createApp({ render: () => h(QuizHubView) });
+    const app = createApp({
+      render: () => h(QuizIndexView, { initialTab: 'hub' }),
+    });
     setupOperonVxeTable(app);
     app.use(pinia);
     app.use(router);
@@ -385,12 +345,6 @@ describe('@operon/quiz micro-app', () => {
     expect(difficultyLabel('easy')).toBe('Easy');
     expect(difficultyLabel('medium')).toBe('Medium');
     expect(difficultyLabel('hard')).toBe('Hard');
-    expect(
-      matchesDiacriticFreeTokens(['Toán lớp 9: Đường tròn'], 'toan duong tron'),
-    ).toBe(true);
-    expect(
-      matchesDiacriticFreeTokens(['Toán lớp 9: Đường tròn'], 'xac suat'),
-    ).toBe(false);
   });
 
   it('resolves safe explicit SVG logos and falls back by topic/tag', () => {
@@ -455,7 +409,12 @@ describe('@operon/quiz micro-app', () => {
       history: createMemoryHistory(),
       routes: [
         { component: QuizIndexView, name: 'QuizIndex', path: '/' },
-        { component: QuizHubView, name: 'QuizHub', path: '/hub' },
+        {
+          component: QuizIndexView,
+          name: 'QuizHub',
+          path: '/hub',
+          props: { initialTab: 'hub' },
+        },
       ],
     });
     await router.push('/');
@@ -653,8 +612,23 @@ describe('@operon/quiz micro-app', () => {
       builds += 1;
       return [r.title];
     };
-    expect(matchesCachedRowTokens(row, buildParts, 'lap trinh')).toBe(true);
-    expect(matchesCachedRowTokens(row, buildParts, 'rust')).toBe(true);
+    expect(
+      matchesCachedRowQueryTokens(
+        row,
+        buildParts,
+        tokenizeSearchQuery('lap trinh'),
+      ),
+    ).toBe(true);
+    expect(
+      matchesCachedRowQueryTokens(row, buildParts, tokenizeSearchQuery('rust')),
+    ).toBe(true);
+    expect(
+      matchesCachedRowQueryTokens(
+        row,
+        buildParts,
+        tokenizeSearchQuery('xac suat'),
+      ),
+    ).toBe(false);
     expect(builds).toBe(1);
   });
 

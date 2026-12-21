@@ -90,23 +90,6 @@ export function tokenizeSearchQuery(rawKeyword: string): string[] {
   return [...new Set(normalized.split(/\s+/).filter(Boolean))];
 }
 
-/**
- * Matches all whitespace-separated diacritic-free tokens against either a
- * pre-normalized haystack string or raw string parts.
- */
-export function matchesTokens(
-  haystackOrParts: readonly string[] | string,
-  rawKeyword: string,
-): boolean {
-  const tokens = tokenizeSearchQuery(rawKeyword);
-  if (tokens.length === 0) return true;
-  const haystack =
-    typeof haystackOrParts === 'string'
-      ? haystackOrParts
-      : normalizeSearchText(haystackOrParts.join(' '));
-  return tokens.every((token) => haystack.includes(token));
-}
-
 /** Matches pre-tokenized query terms against a per-row, locale-keyed cached haystack. */
 export function matchesCachedRowQueryTokens<TRow extends object>(
   row: TRow,
@@ -124,19 +107,6 @@ export function matchesCachedRowQueryTokens<TRow extends object>(
     ROW_HAYSTACK_CACHE.set(row, cached);
   }
   return tokens.every((token) => cached.haystack.includes(token));
-}
-
-/** Matches tokens against a per-row, locale-keyed cached normalized haystack. */
-export function matchesCachedRowTokens<TRow extends object>(
-  row: TRow,
-  buildParts: (row: TRow) => readonly string[],
-  rawKeyword: string,
-): boolean {
-  return matchesCachedRowQueryTokens(
-    row,
-    buildParts,
-    tokenizeSearchQuery(rawKeyword),
-  );
 }
 
 export function extractToggleColumns(

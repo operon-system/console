@@ -262,7 +262,7 @@ export async function updateQuiz(
   try {
     result = await db.transaction(
       'rw',
-      [db.quizzes, db.questions],
+      [db.quizzes, db.questions, db.meta],
       async () => {
         const existing = await db.quizzes.get(id);
         if (!existing) throw new Error('Quiz not found.');
@@ -323,6 +323,7 @@ export async function updateQuiz(
 
         await db.quizzes.put(quiz);
         if (staleIds.length > 0) {
+          await pruneBookmarksInTx(staleIds, db);
           await db.questions.bulkDelete(staleIds);
         }
         await db.questions.bulkPut(questions);

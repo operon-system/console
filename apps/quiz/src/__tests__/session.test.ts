@@ -1,5 +1,7 @@
 import type { QuizQuestionRecord } from '@operon/quiz-core';
 
+import { isAnswerCorrect } from '@operon/quiz-core';
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -12,8 +14,6 @@ import {
   defaultQuizCount,
   findInProgressSession,
   formatElapsedTimer,
-  isDisplayedAnswerCorrect,
-  isDisplayedOptionCorrect,
   loadPlaySession,
   parsePlaySessionOptions,
   savePlaySession,
@@ -77,15 +77,23 @@ describe('quiz random session helper', () => {
         0, 1, 2, 3,
       ]);
       const displayCorrectIdx = item.optionOrder.indexOf(0);
-      expect(isDisplayedOptionCorrect(item, displayCorrectIdx)).toBe(true);
-      expect(isDisplayedAnswerCorrect(item, [displayCorrectIdx])).toBe(true);
+      expect(
+        isAnswerCorrect(
+          item.question,
+          toOriginalIndices([displayCorrectIdx], item.optionOrder),
+        ),
+      ).toBe(true);
       expect(toOriginalIndices([displayCorrectIdx], item.optionOrder)).toEqual([
         0,
       ]);
 
       const wrongDisplayIdx = item.optionOrder.indexOf(1);
-      expect(isDisplayedOptionCorrect(item, wrongDisplayIdx)).toBe(false);
-      expect(isDisplayedAnswerCorrect(item, [wrongDisplayIdx])).toBe(false);
+      expect(
+        isAnswerCorrect(
+          item.question,
+          toOriginalIndices([wrongDisplayIdx], item.optionOrder),
+        ),
+      ).toBe(false);
     }
   });
 

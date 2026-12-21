@@ -819,9 +819,6 @@ importers:
       '@operon/styles':
         specifier: workspace:*
         version: link:../../packages/styles
-      '@operon/types':
-        specifier: workspace:*
-        version: link:../../packages/types
       dexie:
         specifier: 'catalog:'
         version: 4.4.7

@@ -35,7 +35,6 @@ import {
   difficultySortRank,
   extractToggleColumns,
   matchesCachedRowQueryTokens,
-  matchesCachedRowTokens,
   NO_TAG_SENTINEL,
   normalizeTagValues,
 } from '../table/quiz-table-presets';
@@ -111,13 +110,6 @@ export function matchesHubQueryTokens(
   tokens: readonly string[],
 ): boolean {
   return matchesCachedRowQueryTokens(pack, hubSearchParts, tokens);
-}
-
-export function matchesHubKeyword(
-  pack: HubPackSummary,
-  rawKeyword: string,
-): boolean {
-  return matchesCachedRowTokens(pack, hubSearchParts, rawKeyword);
 }
 
 export function createHubFilterFields(

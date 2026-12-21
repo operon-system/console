@@ -1,10 +1,12 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { exportAllQuizData, importAllQuizData } from '../data/backup';
 import {
   listBookmarkedQuestions,
   loadBookmarkedQuestionIds,
   toggleQuestionBookmark,
 } from '../data/bookmarks';
+import { installPack } from '../data/pack-installer';
 import { QuizDatabase } from '../db';
 import {
   createQuiz,
@@ -14,6 +16,7 @@ import {
   listQuizzes,
   submitAttempt,
   submitCrossDeckAttempt,
+  updateQuiz,
 } from '../quiz-repo';
 import { buildBreakdownStats } from '../utils/results-analysis';
 import {
@@ -315,5 +318,95 @@ describe('group 1 quiz features', () => {
         `#import=${'a'.repeat(MAX_SHARE_ENCODED_CHARS + 1)}`,
       ),
     ).rejects.toThrow(/maximum allowed length/i);
+  });
+
+  it('prunes bookmarks on updateQuiz/installPack and preserves them across backup round-trip', async () => {
+    const db = makeDb();
+    const created = await createQuiz(
+      {
+        questions: [
+          {
+            correctIndices: [0],
+            options: ['1', '2'],
+            question: 'Keep me?',
+          },
+          {
+            correctIndices: [1],
+            options: ['3', '4'],
+            question: 'Remove me?',
+          },
+        ],
+        title: 'Bookmark test',
+      },
+      db,
+    );
+    const keepId = created.questions[0]?.id ?? '';
+    const removeId = created.questions[1]?.id ?? '';
+    await toggleQuestionBookmark(keepId, db);
+    await toggleQuestionBookmark(removeId, db);
+
+    await updateQuiz(
+      created.id,
+      {
+        questions: [
+          {
+            correctIndices: [0],
+            id: keepId,
+            options: ['1', '2'],
+            question: 'Keep me?',
+          },
+        ],
+        title: 'Bookmark test',
+      },
+      db,
+    );
+    expect([...(await loadBookmarkedQuestionIds(db))]).toEqual([keepId]);
+
+    const backup = await exportAllQuizData(db);
+    expect(backup.bookmarks).toEqual([keepId]);
+    const restoredDb = makeDb();
+    await importAllQuizData(backup, restoredDb);
+    expect([...(await loadBookmarkedQuestionIds(restoredDb))]).toEqual([
+      keepId,
+    ]);
+
+    const packBase = {
+      category: 'general',
+      description: 'desc',
+      difficulty: 'easy',
+      id: 'pack-bm',
+      language: 'en',
+      title: 'Pack BM',
+      version: 1,
+    };
+    await installPack(
+      {
+        ...packBase,
+        questions: [
+          { correctIndices: [0], options: ['a', 'b'], question: 'Old Q' },
+        ],
+      },
+      db,
+    );
+    const oldPackRows = await db.questions
+      .where('quizId')
+      .equals('quiz_pack_pack-bm')
+      .toArray();
+    const oldPackQ = oldPackRows[0];
+    expect(oldPackQ).toBeDefined();
+    await toggleQuestionBookmark(oldPackQ?.id ?? '', db);
+    await installPack(
+      {
+        ...packBase,
+        questions: [
+          { correctIndices: [0], options: ['c', 'd'], question: 'New Q' },
+        ],
+        version: 2,
+      },
+      db,
+    );
+    const idsAfterUpdate = await loadBookmarkedQuestionIds(db);
+    expect(idsAfterUpdate.has(oldPackQ?.id ?? '')).toBe(false);
+    expect(idsAfterUpdate.has(keepId)).toBe(true);
   });
 });
