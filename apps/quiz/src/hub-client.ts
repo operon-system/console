@@ -97,9 +97,34 @@ async function hubGet(
       throw new Error('Quiz Hub response exceeds maximum allowed size.');
     }
   }
-  const rawText = await res.text();
-  if (utf8ByteLength(rawText) > options.maxBytes) {
-    throw new Error('Quiz Hub response exceeds maximum allowed size.');
+  let rawText: string;
+  if (res.body) {
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    const chunks: string[] = [];
+    let totalBytes = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (!value) continue;
+        totalBytes += value.byteLength;
+        if (totalBytes > options.maxBytes) {
+          await reader.cancel();
+          throw new Error('Quiz Hub response exceeds maximum allowed size.');
+        }
+        chunks.push(decoder.decode(value, { stream: true }));
+      }
+      chunks.push(decoder.decode());
+      rawText = chunks.join('');
+    } finally {
+      reader.releaseLock();
+    }
+  } else {
+    rawText = await res.text();
+    if (utf8ByteLength(rawText) > options.maxBytes) {
+      throw new Error('Quiz Hub response exceeds maximum allowed size.');
+    }
   }
   return JSON.parse(rawText) as unknown;
 }
@@ -236,7 +261,7 @@ async function hubPackRowsBySlug(
   slug: string,
   signal?: AbortSignal,
 ): Promise<SupabasePackRow[]> {
-  const encoded = encodeURIComponent(slug);
+  const encoded = encodeURIComponent(slug.toLowerCase());
   return (await hubGet(
     `quiz_packs?slug=eq.${encoded}&published=eq.true&select=${CATALOG_COLUMNS},questions,lessons,terms,comparisons`,
     { maxBytes: MAX_PACK_RESPONSE_BYTES, signal },

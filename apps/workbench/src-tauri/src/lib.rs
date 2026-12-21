@@ -8,6 +8,11 @@ pub fn get_desktop_log_path() -> std::path::PathBuf {
     let base = std::env::var("DATA_DIR")
         .ok()
         .filter(|d| !d.trim().is_empty())
+        .or_else(|| {
+            std::env::var("OPERON_HOME")
+                .ok()
+                .filter(|d| !d.trim().is_empty())
+        })
         .map(std::path::PathBuf::from)
         .unwrap_or_else(|| {
             let home = std::env::var("USERPROFILE")
@@ -143,6 +148,11 @@ async fn get_gateway_token() -> Result<Option<String>, String> {
     let base = std::env::var("DATA_DIR")
         .ok()
         .filter(|d| !d.trim().is_empty())
+        .or_else(|| {
+            std::env::var("OPERON_HOME")
+                .ok()
+                .filter(|d| !d.trim().is_empty())
+        })
         .map(std::path::PathBuf::from)
         .unwrap_or_else(|| {
             let home = std::env::var("USERPROFILE")

@@ -167,10 +167,10 @@ export async function renderScoreCardBlob(
 
     ctx.fillStyle = '#a1a1aa';
     ctx.font = '500 22px system-ui, -apple-system, sans-serif';
-    ctx.fillText(box.label, bx + 28, boxY + 52);
+    ctx.fillText(box.label, bx + 28, boxY + 52, boxW - 56);
     ctx.fillStyle = box.accent;
     ctx.font = '700 48px ui-monospace, SFMono-Regular, Menlo, monospace';
-    ctx.fillText(box.value, bx + 28, boxY + 114);
+    ctx.fillText(box.value, bx + 28, boxY + 114, boxW - 56);
   }
 
   // Footer note

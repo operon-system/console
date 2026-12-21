@@ -238,6 +238,64 @@ export function buildPlaySessionStorageKey(
     : `${PLAY_SESSION_STORAGE_PREFIX}${encodedQuizId}:${mode}:${countPart}:${shufflePart}`;
 }
 
+/** Reconstructs play options from a saved session summary key without leaking key syntax to callers. */
+export function parseSessionOptionsFromSummary(
+  quizId: string,
+  session: InProgressSessionSummary,
+): PlaySessionOptions {
+  const options: PlaySessionOptions = {
+    count: session.count,
+  };
+  const prefix = `${PLAY_SESSION_STORAGE_PREFIX}${encodeURIComponent(quizId)}:`;
+  if (!session.storageKey.startsWith(prefix)) {
+    if (session.shuffle) {
+      options.shuffleQuestions = true;
+      options.shuffleOptions = true;
+    }
+    return options;
+  }
+  const parts = session.storageKey.slice(prefix.length).split(':');
+  const shufflePart = parts[2] ?? '';
+  if (/^[01]{2}$/.test(shufflePart)) {
+    options.shuffleQuestions = shufflePart[0] === '1';
+    options.shuffleOptions = shufflePart[1] === '1';
+  } else if (session.shuffle) {
+    options.shuffleQuestions = true;
+    options.shuffleOptions = true;
+  } else {
+    options.shuffleQuestions = false;
+    options.shuffleOptions = false;
+  }
+
+  let rest = parts.slice(3).join(':');
+  if (rest === 'ex1' || rest.startsWith('ex1-')) {
+    options.examMode = true;
+    rest = rest.slice(3).replace(/^-/, '');
+  }
+  if (rest === 'mistakes' || rest.startsWith('mistakes-')) {
+    options.source = 'mistakes';
+    rest = rest.slice('mistakes'.length).replace(/^-/, '');
+  } else if (rest === 'unseen' || rest.startsWith('unseen-')) {
+    options.source = 'unseen';
+    rest = rest.slice('unseen'.length).replace(/^-/, '');
+  }
+  const limitMatch = /^lm(\d+)(?:-|$)/.exec(rest);
+  if (limitMatch?.[1]) {
+    const limit = Number.parseInt(limitMatch[1], 10);
+    if (Number.isInteger(limit) && limit > 0) options.limitMinutes = limit;
+    rest = rest.slice(limitMatch[0].length);
+  }
+  if (rest.startsWith('s') && rest.length > 1) {
+    const rawSeed = rest.slice(1);
+    try {
+      options.seed = decodeURIComponent(rawSeed);
+    } catch {
+      options.seed = rawSeed;
+    }
+  }
+  return options;
+}
+
 function isValidOptionOrder(
   order: unknown,
   optionCount: number,

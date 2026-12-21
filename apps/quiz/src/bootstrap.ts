@@ -111,6 +111,10 @@ export async function bootstrap(
         redirect: `/${quizManifest.defaultPath}`,
         children: quizManifest.routes($t),
       },
+      {
+        path: '/:pathMatch(.*)*',
+        redirect: `/${quizManifest.defaultPath}`,
+      },
     ],
   });
 

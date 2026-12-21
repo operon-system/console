@@ -409,4 +409,38 @@ describe('group 1 quiz features', () => {
     expect(idsAfterUpdate.has(oldPackQ?.id ?? '')).toBe(false);
     expect(idsAfterUpdate.has(keepId)).toBe(true);
   });
+
+  it('deduplicates answers, clamps invalid indices, and skips missing questions in cross-deck submit', async () => {
+    const db = makeDb();
+    const quiz = await createQuiz(
+      {
+        questions: [
+          {
+            correctIndices: [1],
+            options: ['wrong', 'right'],
+            question: 'Q1',
+          },
+        ],
+        title: 'Cross edge',
+      },
+      db,
+    );
+    const qid = quiz.questions[0]?.id ?? '';
+    const summary = await submitCrossDeckAttempt(
+      'bookmarked',
+      5000,
+      [
+        { questionId: qid, responseMs: 1000, selectedIndices: [0] },
+        { questionId: qid, responseMs: 1200, selectedIndices: [1, 1, 99, -2] },
+        { questionId: 'missing-q', responseMs: 500, selectedIndices: [0] },
+      ],
+      db,
+    );
+    expect(summary.totalQuestions).toBe(1);
+    expect(summary.correctCount).toBe(1);
+    expect(summary.accuracyPct).toBe(100);
+    const rows = await db.responses.where('quizId').equals(quiz.id).toArray();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.selectedIndices).toEqual([1]);
+  });
 });

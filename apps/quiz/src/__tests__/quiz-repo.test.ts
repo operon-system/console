@@ -604,6 +604,60 @@ describe('quiz repository (Dexie / IndexedDB)', () => {
       }),
     ).toThrow(/quizId/i);
 
+    expect(() =>
+      validateBackupPayload({
+        attempts: [
+          {
+            accuracyPct: 120,
+            completedAt: '2026-01-01T00:00:00.000Z',
+            durationMs: 1000,
+            id: 'a-bad',
+            maxScore: 1,
+            quizId: 'q-safe',
+            score: 1,
+          },
+        ],
+        questions: [baseQuestion],
+        quizzes: [baseQuiz],
+        version: 1,
+      }),
+    ).toThrow(/accuracyPct/i);
+
+    expect(() =>
+      validateBackupPayload({
+        questions: [baseQuestion],
+        quizzes: [baseQuiz],
+        responses: [
+          {
+            attemptId: 'a-1',
+            id: 'r-bad',
+            isCorrect: 'yes',
+            questionId: baseQuestion.id,
+            quizId: 'q-safe',
+            responseMs: 100,
+            selectedIndices: [0],
+          },
+        ],
+        version: 1,
+      }),
+    ).toThrow(/isCorrect/i);
+
+    expect(() =>
+      validateBackupPayload({
+        packs: [
+          {
+            id: 'p-bad',
+            lessons: ['not-an-object'],
+            quizId: 'q-safe',
+            version: 1,
+          },
+        ],
+        questions: [baseQuestion],
+        quizzes: [baseQuiz],
+        version: 1,
+      }),
+    ).toThrow(/lessons/i);
+
     await expect(
       installPack(
         {

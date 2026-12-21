@@ -15,7 +15,7 @@ export interface UpdateInfo {
  * Checks for desktop updates via configured Tauri updater endpoint.
  */
 export async function checkDesktopUpdate(): Promise<UpdateInfo> {
-  const { setUpdateAvailable } = useAppUpdater();
+  const { checkForUpdates, updateError } = useAppUpdater();
 
   if (!isTauriEnvironment()) {
     return {
@@ -33,39 +33,28 @@ export async function checkDesktopUpdate(): Promise<UpdateInfo> {
     // Non-critical fallback if getVersion fails
   }
 
-  try {
-    const { check } = await import('@tauri-apps/plugin-updater');
-    const update = await check();
-
-    if (update) {
-      setUpdateAvailable({
-        body: update.body ?? undefined,
-        date: update.date ?? undefined,
-        version: update.version,
-      });
-
-      return {
-        available: true,
-        currentVersion: update.currentVersion || currentVersion,
-        notes: update.body ?? undefined,
-        version: update.version,
-      };
-    }
-
-    setUpdateAvailable(null);
+  const update = await checkForUpdates(false);
+  if (update) {
     return {
-      available: false,
-      currentVersion,
-    };
-  } catch (error: any) {
-    const message = error?.message || String(error);
-    console.warn('[Desktop Updater] Check failed:', message);
-    return {
-      available: false,
-      currentVersion,
-      error: message,
+      available: true,
+      currentVersion: update.currentVersion || currentVersion,
+      notes: update.body ?? undefined,
+      version: update.version,
     };
   }
+
+  if (updateError.value) {
+    return {
+      available: false,
+      currentVersion,
+      error: updateError.value,
+    };
+  }
+
+  return {
+    available: false,
+    currentVersion,
+  };
 }
 
 /**

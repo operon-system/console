@@ -1,5 +1,6 @@
 import type {
   TableFilterField,
+  TableRowActionGroup,
   VxeColumnToggleConfig,
   VxeGridProps,
   VxeTableDensity,
@@ -14,8 +15,11 @@ import {
   CheckCircle2,
   CircleDot,
   CloudDownload,
+  Eye,
   Globe,
   GraduationCap,
+  Play,
+  QrCode,
   RefreshCw,
 } from '@lucide/vue';
 
@@ -277,6 +281,55 @@ function createHubColumns(): VxeGridProps<HubPackSummary>['columns'] {
       width: 168,
     },
   ];
+}
+
+export interface HubRowActionCallbacks {
+  onInstall: (row: HubPackSummary) => void;
+  onPlay: (row: HubPackSummary) => void;
+  onPreview: (row: HubPackSummary) => void;
+  onShare: (row: HubPackSummary) => void;
+}
+
+export function createHubRowActionGroups(
+  row: HubPackSummary,
+  state: HubPackState,
+  installing: boolean,
+  hasInstalled: boolean,
+  actionText: string,
+  callbacks: HubRowActionCallbacks,
+): TableRowActionGroup[] {
+  const items: TableRowActionGroup['items'] = [
+    {
+      icon: Eye,
+      id: 'preview',
+      label: $t('quiz.previewQuiz'),
+      onSelect: () => callbacks.onPreview(row),
+    },
+    {
+      icon: QrCode,
+      id: 'share-qr',
+      label: $t('quiz.shareQrBtn'),
+      onSelect: () => callbacks.onShare(row),
+    },
+  ];
+  if (state !== 'installed') {
+    items.push({
+      disabled: installing,
+      icon: CloudDownload,
+      id: 'install',
+      label: actionText,
+      onSelect: () => callbacks.onInstall(row),
+    });
+  }
+  if (hasInstalled) {
+    items.push({
+      icon: Play,
+      id: 'play',
+      label: $t('quiz.playSolo'),
+      onSelect: () => callbacks.onPlay(row),
+    });
+  }
+  return items.length > 0 ? [{ id: 'hub-row', items }] : [];
 }
 
 export function createHubToggleColumns(): VxeColumnToggleConfig[] {

@@ -130,9 +130,10 @@ const canPlayAgainRandom = computed(
 );
 
 function attemptModeLabel(mode: string): string {
-  return mode === 'review_mistakes'
-    ? $t('quiz.reviewMistakes')
-    : $t('quiz.playSolo');
+  if (mode === 'review_mistakes') return $t('quiz.reviewMistakes');
+  if (mode === 'due') return $t('quiz.modeDue');
+  if (mode === 'bookmarked') return $t('quiz.modeBookmarked');
+  return $t('quiz.playSolo');
 }
 
 function playAgain() {
@@ -179,14 +180,18 @@ async function copySummary() {
 async function saveScoreCard() {
   const r = result.value;
   if (!r) return;
-  try {
-    const outcome = await shareOrDownloadScoreCard({
-      accuracyPct: r.attempt.accuracyPct,
-      dateLabel: new Intl.DateTimeFormat(undefined, {
+  const completedTs = Date.parse(r.attempt.completedAt);
+  const dateLabel = Number.isFinite(completedTs)
+    ? new Intl.DateTimeFormat(undefined, {
         day: '2-digit',
         month: '2-digit',
         year: 'numeric',
-      }).format(Date.parse(r.attempt.completedAt)),
+      }).format(completedTs)
+    : '—';
+  try {
+    const outcome = await shareOrDownloadScoreCard({
+      accuracyPct: r.attempt.accuracyPct,
+      dateLabel,
       labels: {
         accuracy: $t('quiz.accuracyLabel'),
         score: $t('quiz.scoreLabel'),

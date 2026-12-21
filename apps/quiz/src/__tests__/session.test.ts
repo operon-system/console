@@ -16,6 +16,7 @@ import {
   formatElapsedTimer,
   loadPlaySession,
   parsePlaySessionOptions,
+  parseSessionOptionsFromSummary,
   savePlaySession,
   sweepExpiredPlaySessions,
   toOriginalIndices,
@@ -414,5 +415,35 @@ describe('play session persistence across reload', () => {
     expect(swept).toBeGreaterThanOrEqual(2);
     expect(storage.has(corruptKey)).toBe(false);
     expect(storage.has(expiredKey)).toBe(false);
+  });
+
+  it('parses play options from saved session summary key cleanly', () => {
+    const storageKey = buildPlaySessionStorageKey('quiz/1', 'solo', {
+      count: 20,
+      examMode: true,
+      limitMinutes: 15,
+      seed: 'abc 123',
+      shuffleOptions: true,
+      shuffleQuestions: false,
+      source: 'mistakes',
+    });
+    const parsed = parseSessionOptionsFromSummary('quiz/1', {
+      count: 20,
+      currentIndex: 3,
+      mode: 'solo',
+      savedAt: 1000,
+      shuffle: true,
+      storageKey,
+      total: 20,
+    });
+    expect(parsed).toEqual({
+      count: 20,
+      examMode: true,
+      limitMinutes: 15,
+      seed: 'abc 123',
+      shuffleOptions: true,
+      shuffleQuestions: false,
+      source: 'mistakes',
+    });
   });
 });

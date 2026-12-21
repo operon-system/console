@@ -40,6 +40,46 @@ function assertString(value: unknown, label: string, required = false): string {
   return value;
 }
 
+function assertFiniteNumber(
+  value: unknown,
+  label: string,
+  options: { integer?: boolean; max?: number; min?: number } = {},
+): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    throw new TypeError(`Invalid backup: ${label} must be a finite number.`);
+  }
+  if (options.integer && !Number.isInteger(value)) {
+    throw new TypeError(`Invalid backup: ${label} must be an integer.`);
+  }
+  if (options.min !== undefined && value < options.min) {
+    throw new Error(`Invalid backup: ${label} must be >= ${options.min}.`);
+  }
+  if (options.max !== undefined && value > options.max) {
+    throw new Error(`Invalid backup: ${label} must be <= ${options.max}.`);
+  }
+  return value;
+}
+
+function assertBoolean(value: unknown, label: string): boolean {
+  if (typeof value !== 'boolean') {
+    throw new TypeError(`Invalid backup: ${label} must be a boolean.`);
+  }
+  return value;
+}
+
+function assertOptionalObjectArray(
+  value: unknown,
+  label: string,
+): Record<string, unknown>[] | undefined {
+  if (value === undefined) return undefined;
+  if (!Array.isArray(value) || value.some((entry) => !isPlainObject(entry))) {
+    throw new TypeError(
+      `Invalid backup: ${label} must be an array of objects.`,
+    );
+  }
+  return value as Record<string, unknown>[];
+}
+
 function assertOptionalArray(
   value: unknown,
   label: string,
@@ -160,13 +200,43 @@ function assertQuestionRow(
       `Invalid backup: questions[${idx}].mediaContent is not a safe image data URI.`,
     );
   }
+  const points =
+    item.points === undefined
+      ? 1
+      : assertFiniteNumber(item.points, `questions[${idx}].points`, { min: 0 });
+  const wrongCount =
+    item.wrongCount === undefined
+      ? 0
+      : assertFiniteNumber(item.wrongCount, `questions[${idx}].wrongCount`, {
+          integer: true,
+          min: 0,
+        });
+  const durationSeconds =
+    item.durationSeconds === undefined
+      ? 0
+      : assertFiniteNumber(
+          item.durationSeconds,
+          `questions[${idx}].durationSeconds`,
+          { min: 0 },
+        );
+  const orderNo =
+    item.orderNo === undefined
+      ? idx
+      : assertFiniteNumber(item.orderNo, `questions[${idx}].orderNo`, {
+          integer: true,
+          min: 0,
+        });
 
   return {
     ...(item as unknown as QuizQuestionRecord),
+    durationSeconds,
     id,
     mediaContent,
     mediaType,
+    orderNo,
+    points,
     quizId,
+    wrongCount,
   };
 }
 
@@ -185,7 +255,56 @@ function assertAttemptRow(
       `Invalid backup: attempts[${idx}].quizId '${quizId}' does not reference a quiz in backup.`,
     );
   }
-  return { ...(item as unknown as QuizAttemptRecord), id, quizId };
+  const completedAt = assertString(
+    item.completedAt,
+    `attempts[${idx}].completedAt`,
+    true,
+  );
+  const accuracyPct = assertFiniteNumber(
+    item.accuracyPct,
+    `attempts[${idx}].accuracyPct`,
+    { max: 100, min: 0 },
+  );
+  const score = assertFiniteNumber(item.score, `attempts[${idx}].score`, {
+    min: 0,
+  });
+  const maxScore = assertFiniteNumber(
+    item.maxScore,
+    `attempts[${idx}].maxScore`,
+    { min: 0 },
+  );
+  const durationMs = assertFiniteNumber(
+    item.durationMs,
+    `attempts[${idx}].durationMs`,
+    { min: 0 },
+  );
+  const correctCount =
+    item.correctCount === undefined
+      ? 0
+      : assertFiniteNumber(item.correctCount, `attempts[${idx}].correctCount`, {
+          integer: true,
+          min: 0,
+        });
+  const totalQuestions =
+    item.totalQuestions === undefined
+      ? 0
+      : assertFiniteNumber(
+          item.totalQuestions,
+          `attempts[${idx}].totalQuestions`,
+          { integer: true, min: 0 },
+        );
+  return {
+    ...(item as unknown as QuizAttemptRecord),
+    accuracyPct,
+    completedAt,
+    correctCount,
+    durationMs,
+    id,
+    maxScore,
+    quizId,
+    score,
+    totalQuestions,
+  };
 }
 
 function assertResponseRow(
@@ -213,12 +332,34 @@ function assertResponseRow(
       `Invalid backup: responses[${idx}].quizId '${quizId}' does not reference a quiz in backup.`,
     );
   }
+  const isCorrect = assertBoolean(
+    item.isCorrect,
+    `responses[${idx}].isCorrect`,
+  );
+  if (
+    !Array.isArray(item.selectedIndices) ||
+    item.selectedIndices.some(
+      (n) => typeof n !== 'number' || !Number.isInteger(n),
+    )
+  ) {
+    throw new TypeError(
+      `Invalid backup: responses[${idx}].selectedIndices must be an integer array.`,
+    );
+  }
+  const responseMs = assertFiniteNumber(
+    item.responseMs,
+    `responses[${idx}].responseMs`,
+    { min: 0 },
+  );
   return {
     ...(item as unknown as QuizResponseRow),
     attemptId,
     id,
+    isCorrect,
     questionId,
     quizId,
+    responseMs,
+    selectedIndices: [...(item.selectedIndices as number[])],
   };
 }
 
@@ -244,7 +385,23 @@ function assertPackRow(
   ) {
     throw new Error(`Invalid backup: packs[${idx}].version must be >= 1.`);
   }
-  return { ...(item as unknown as PackRow), id, quizId };
+  const lessons = assertOptionalObjectArray(
+    item.lessons,
+    `packs[${idx}].lessons`,
+  );
+  const terms = assertOptionalObjectArray(item.terms, `packs[${idx}].terms`);
+  const comparisons = assertOptionalObjectArray(
+    item.comparisons,
+    `packs[${idx}].comparisons`,
+  );
+  return {
+    ...(item as unknown as PackRow),
+    ...(comparisons === undefined ? {} : { comparisons }),
+    id,
+    ...(lessons === undefined ? {} : { lessons }),
+    quizId,
+    ...(terms === undefined ? {} : { terms }),
+  };
 }
 
 /** Validates untrusted JSON backup input before touching IndexedDB. */

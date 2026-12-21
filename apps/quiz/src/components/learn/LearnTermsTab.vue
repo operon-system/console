@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { QuizTermCard } from '@operon/quiz-core';
 
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import {
   Alert,
@@ -53,13 +53,28 @@ const knownSet = ref<Set<string>>(loadKnownKeys());
 const orderedTerms = computed(() => {
   if (termOrder.value.length === 0) return props.terms;
   const byKey = new Map(props.terms.map((entry) => [entry.key, entry]));
+  const seen = new Set<string>();
   const ordered: LearnTermEntry[] = [];
   for (const key of termOrder.value) {
     const match = byKey.get(key);
-    if (match) ordered.push(match);
+    if (match) {
+      ordered.push(match);
+      seen.add(key);
+    }
+  }
+  for (const entry of props.terms) {
+    if (!seen.has(entry.key)) ordered.push(entry);
   }
   return ordered;
 });
+
+watch(
+  () => orderedTerms.value.length,
+  (len) => {
+    const maxIdx = Math.max(0, len - 1);
+    if (termIndex.value > maxIdx) termIndex.value = maxIdx;
+  },
+);
 
 const currentTermEntry = computed(
   () => orderedTerms.value[termIndex.value] ?? null,

@@ -249,6 +249,8 @@
   "loadFailed": "Couldn't load this quiz.",
   "menuDesc": "Quick navigation",
   "menuTitle": "Menu",
+  "modeBookmarked": "Bookmarked",
+  "modeDue": "Due review",
   "moreActions": "More options",
   "newQuiz": "Create quiz",
   "nextQuestion": "Next",

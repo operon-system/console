@@ -156,7 +156,7 @@ watch(
 watch(
   () => [route.name, route.query.tab] as const,
   ([name, tabQuery]) => {
-    if (name === 'QuizHub') activeTab.value = 'hub';
+    if (name === 'QuizHub' || name === 'QuizPack') activeTab.value = 'hub';
     else if (name === 'QuizIndex') {
       activeTab.value = tabQuery === 'learn' ? 'learn' : 'library';
     }

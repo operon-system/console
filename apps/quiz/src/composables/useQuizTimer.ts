@@ -17,6 +17,7 @@ export { COUNTDOWN_PRESETS } from '../utils/constants';
 const MAX_TIMER_MINUTES = 600;
 
 interface PersistedTimerState extends Record<string, unknown> {
+  countdownBaseElapsedMs?: number;
   countdownMinutes: number;
 }
 
@@ -24,11 +25,16 @@ function isPersistedTimerState(
   value: Record<string, unknown>,
 ): value is PersistedTimerState {
   const mins = value.countdownMinutes;
+  const base = value.countdownBaseElapsedMs;
+  const validBase =
+    base === undefined ||
+    (typeof base === 'number' && Number.isFinite(base) && base >= 0);
   return (
     typeof mins === 'number' &&
     Number.isInteger(mins) &&
     mins >= 0 &&
-    mins <= MAX_TIMER_MINUTES
+    mins <= MAX_TIMER_MINUTES &&
+    validBase
   );
 }
 
@@ -101,15 +107,15 @@ export function useQuizTimer(sessionStorageKey: MaybeRefOrGetter<string>) {
 
   function loadPersistedCountdown(
     key = toValue(sessionStorageKey),
-  ): null | number {
+  ): null | PersistedTimerState {
     if (!key) return null;
-    const saved = readStorageJson(timerStorageKey(key), isPersistedTimerState);
-    return saved ? saved.countdownMinutes : null;
+    return readStorageJson(timerStorageKey(key), isPersistedTimerState);
   }
 
   function persistCountdown(key = toValue(sessionStorageKey)) {
     if (!key) return;
     writeStorageJson(timerStorageKey(key), {
+      countdownBaseElapsedMs: countdownBaseElapsedMs.value,
       countdownMinutes: countdownMinutes.value,
     });
   }
@@ -174,7 +180,14 @@ export function useQuizTimer(sessionStorageKey: MaybeRefOrGetter<string>) {
     countdownBaseElapsedMs.value = 0;
     const persisted = loadPersistedCountdown();
     if (persisted !== null) {
-      countdownMinutes.value = persisted;
+      countdownMinutes.value = persisted.countdownMinutes;
+      countdownBaseElapsedMs.value =
+        persisted.countdownMinutes > 0 &&
+        typeof persisted.countdownBaseElapsedMs === 'number' &&
+        Number.isFinite(persisted.countdownBaseElapsedMs) &&
+        persisted.countdownBaseElapsedMs >= 0
+          ? persisted.countdownBaseElapsedMs
+          : 0;
     } else if (limitMinutes && limitMinutes > 0) {
       countdownMinutes.value = limitMinutes;
     } else {

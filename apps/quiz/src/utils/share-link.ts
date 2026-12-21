@@ -154,6 +154,17 @@ export function extractShareTokenFromHash(hash: string): null | string {
   return token || null;
 }
 
+export function buildHubPackShareUrl(pack: {
+  id: string;
+  slug?: string;
+}): string {
+  const origin =
+    globalThis.window === undefined
+      ? 'https://quiz.tuquet.com'
+      : window.location.origin;
+  return `${origin}/pack/${encodeURIComponent(pack.slug || pack.id)}`;
+}
+
 export async function buildSharedQuizUrl(
   quiz: QuizDetailRecord,
   baseUrl?: string,

@@ -121,7 +121,8 @@ function readDevGatewayToken(): null | string {
   const explicit = process.env.OPERON_GATEWAY_TOKEN?.trim();
   if (explicit) return explicit;
 
-  const dataDir = process.env.DATA_DIR?.trim();
+  const dataDir =
+    process.env.DATA_DIR?.trim() || process.env.OPERON_HOME?.trim();
   const baseDir = dataDir || path.join(os.homedir(), '.operon');
   const tokenPath = path.join(baseDir, 'gateway', 'gateway.token');
   try {
