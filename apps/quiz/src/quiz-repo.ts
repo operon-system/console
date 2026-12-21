@@ -25,14 +25,24 @@ import {
   sanitizeQuestion,
 } from '@operon/quiz-core';
 
+import { pruneBookmarksInTx } from './data/bookmarks';
 import { classifyStorageError, notifyQuizChanged, quizDb } from './db';
 import { clearQuizSessions } from './utils/session';
+
+export const DUE_DECK_ID = '__due__';
+export const BOOKMARKED_DECK_ID = '__bookmarked__';
 
 export {
   exportAllQuizData,
   importAllQuizData,
   type QuizBackupPayload,
 } from './data/backup';
+export {
+  BOOKMARKS_META_KEY,
+  listBookmarkedQuestions,
+  loadBookmarkedQuestionIds,
+  toggleQuestionBookmark,
+} from './data/bookmarks';
 export {
   type HubPackInput,
   type HubPackSummary,
@@ -101,15 +111,20 @@ export async function listQuizzes(
   const needle = search?.trim().toLowerCase() ?? '';
 
   // Single O(Q + N + A) grouping pass instead of nested filter/sort per quiz.
-  const questionStats = new Map<string, { count: number; mistakes: number }>();
+  const now = nowIso();
+  const questionStats = new Map<
+    string,
+    { count: number; due: number; mistakes: number }
+  >();
   for (const q of questions) {
     let entry = questionStats.get(q.quizId);
     if (!entry) {
-      entry = { count: 0, mistakes: 0 };
+      entry = { count: 0, due: 0, mistakes: 0 };
       questionStats.set(q.quizId, entry);
     }
     entry.count += 1;
     if (q.wrongCount > 0) entry.mistakes += 1;
+    if (q.nextReviewAt && q.nextReviewAt <= now) entry.due += 1;
   }
 
   const attemptStats = new Map<
@@ -148,6 +163,7 @@ export async function listQuizzes(
       createdAt: quiz.createdAt,
       description: quiz.description,
       difficulty: quiz.difficulty,
+      dueCount: qStat?.due ?? 0,
       id: quiz.id,
       lastScorePct:
         last && last.maxScore > 0
@@ -446,10 +462,15 @@ export async function deleteQuiz(
   try {
     await db.transaction(
       'rw',
-      [db.quizzes, db.questions, db.attempts, db.responses, db.packs],
+      [db.quizzes, db.questions, db.attempts, db.responses, db.packs, db.meta],
       async () => {
         const existing = await db.quizzes.get(id);
         if (!existing) throw new Error('Quiz not found.');
+        const qRows = await db.questions.where('quizId').equals(id).toArray();
+        await pruneBookmarksInTx(
+          qRows.map((q) => q.id),
+          db,
+        );
         await db.questions.where('quizId').equals(id).delete();
         await db.attempts.where('quizId').equals(id).delete();
         await db.responses.where('quizId').equals(id).delete();
@@ -472,6 +493,164 @@ export async function listMistakes(
   return rows
     .filter((q) => q.wrongCount > 0)
     .toSorted((a, b) => b.wrongCount - a.wrongCount || a.orderNo - b.orderNo);
+}
+
+/** Returns all questions scheduled for SM-2 review at or before `asOfIso`, oldest due first. */
+export async function listDueQuestions(
+  asOfIso = nowIso(),
+  db: QuizDatabase = quizDb,
+): Promise<QuizQuestionRecord[]> {
+  const rows = await db.questions.toArray();
+  return rows
+    .filter((q) => Boolean(q.nextReviewAt && q.nextReviewAt <= asOfIso))
+    .toSorted(
+      (a, b) =>
+        (a.nextReviewAt ?? '').localeCompare(b.nextReviewAt ?? '') ||
+        b.wrongCount - a.wrongCount,
+    );
+}
+
+export interface CrossDeckSubmitSummary {
+  accuracyPct: number;
+  correctCount: number;
+  maxScore: number;
+  score: number;
+  totalQuestions: number;
+}
+
+/**
+ * Submits answers spanning multiple decks (due-today or bookmarked sessions)
+ * atomically, updating SM-2 scheduling and recording per-quiz attempts.
+ */
+export async function submitCrossDeckAttempt(
+  mode: 'bookmarked' | 'due',
+  durationMs: number,
+  answers: QuizResponseInput[],
+  db: QuizDatabase = quizDb,
+): Promise<CrossDeckSubmitSummary> {
+  if (answers.length === 0) {
+    throw new Error('Submit at least one response.');
+  }
+  const deduped = new Map<string, QuizResponseInput>();
+  for (const ans of answers) {
+    deduped.set(ans.questionId, ans);
+  }
+  const qIds = [...deduped.keys()];
+  let summary: CrossDeckSubmitSummary;
+  const touchedQuizIds = new Set<string>();
+  try {
+    summary = await db.transaction(
+      'rw',
+      [db.attempts, db.questions, db.responses],
+      async () => {
+        const fetched = await db.questions.bulkGet(qIds);
+        const byQuiz = new Map<
+          string,
+          Array<{ ans: QuizResponseInput; q: QuizQuestionRecord }>
+        >();
+        for (const q of fetched) {
+          if (!q) continue;
+          const ans = deduped.get(q.id);
+          if (!ans) continue;
+          let group = byQuiz.get(q.quizId);
+          if (!group) {
+            group = [];
+            byQuiz.set(q.quizId, group);
+          }
+          group.push({ ans, q });
+        }
+
+        const startedAt = nowIso();
+        const completedAt = nowIso();
+        const updates: QuizQuestionRecord[] = [];
+        const attemptsToPut: QuizAttemptRecord[] = [];
+        const responsesToPut: QuizResponseRow[] = [];
+        let totalQuestions = 0;
+        let correctCount = 0;
+        let score = 0;
+        let maxScore = 0;
+        const totalDuration = Math.max(0, durationMs);
+        const answeredTotal = [...byQuiz.values()].reduce(
+          (acc, list) => acc + list.length,
+          0,
+        );
+
+        for (const [quizId, items] of byQuiz.entries()) {
+          touchedQuizIds.add(quizId);
+          const attemptId = newId('qa');
+          let qCorrect = 0;
+          let qScore = 0;
+          let qMax = 0;
+          for (const { ans, q } of items) {
+            const selected = [
+              ...new Set(
+                ans.selectedIndices.filter(
+                  (idx) => idx >= 0 && idx < q.options.length,
+                ),
+              ),
+            ].toSorted((a, b) => a - b);
+            const isCorrect = isAnswerCorrect(q, selected);
+            const review = computeNextReview(q.wrongCount, isCorrect, nowIso());
+            const responseMs = Math.max(0, ans.responseMs ?? 0);
+            updates.push({ ...q, ...review });
+            responsesToPut.push({
+              attemptId,
+              id: newId('qr'),
+              isCorrect,
+              questionId: q.id,
+              quizId,
+              responseMs,
+              selectedIndices: selected,
+            });
+            qMax += q.points;
+            if (isCorrect) {
+              qCorrect += 1;
+              qScore += q.points;
+            }
+          }
+          attemptsToPut.push({
+            accuracyPct: qMax > 0 ? Math.round((qScore * 100) / qMax) : 0,
+            completedAt,
+            correctCount: qCorrect,
+            durationMs:
+              answeredTotal > 0
+                ? Math.round((totalDuration * items.length) / answeredTotal)
+                : 0,
+            id: attemptId,
+            maxScore: qMax,
+            mode,
+            quizId,
+            score: qScore,
+            startedAt,
+            totalQuestions: items.length,
+          });
+          totalQuestions += items.length;
+          correctCount += qCorrect;
+          score += qScore;
+          maxScore += qMax;
+        }
+
+        if (updates.length > 0) await db.questions.bulkPut(updates);
+        if (attemptsToPut.length > 0) await db.attempts.bulkPut(attemptsToPut);
+        if (responsesToPut.length > 0) {
+          await db.responses.bulkPut(responsesToPut);
+        }
+        return {
+          accuracyPct: maxScore > 0 ? Math.round((score * 100) / maxScore) : 0,
+          correctCount,
+          maxScore,
+          score,
+          totalQuestions,
+        };
+      },
+    );
+  } catch (error) {
+    throw classifyStorageError(error);
+  }
+  if (touchedQuizIds.size > 0) {
+    notifyQuizChanged();
+  }
+  return summary;
 }
 
 export async function listAttempts(
@@ -510,6 +689,7 @@ export async function getLatestAttemptResult(
       correctIndices: q.correctIndices,
       explanation: q.explanation,
       isCorrect: row.isCorrect,
+      level: q.level,
       maxPoints: q.points,
       options: q.options,
       pointsEarned: row.isCorrect ? q.points : 0,
@@ -517,6 +697,7 @@ export async function getLatestAttemptResult(
       questionId: q.id,
       responseMs: row.responseMs,
       selectedIndices: row.selectedIndices,
+      topic: q.topic,
     });
   }
   return { attempt: latest, responses };
@@ -602,6 +783,7 @@ export async function submitAttempt(
             correctIndices: q.correctIndices,
             explanation: q.explanation,
             isCorrect,
+            level: q.level,
             maxPoints: q.points,
             options: q.options,
             pointsEarned,
@@ -609,6 +791,7 @@ export async function submitAttempt(
             questionId: q.id,
             responseMs,
             selectedIndices: selected,
+            topic: q.topic,
           });
         }
 

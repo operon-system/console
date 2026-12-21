@@ -25,6 +25,7 @@ import {
 import {
   ArrowLeft,
   ArrowRight,
+  Bookmark,
   CheckCircle2,
   CheckSquare,
   CircleDot,
@@ -181,7 +182,11 @@ usePlayShortcuts({
         :title="
           session.quizNotFound.value
             ? $t('quiz.quizNotFound')
-            : $t('quiz.noMistakesLeft')
+            : session.mode.value === 'due'
+              ? $t('quiz.noDueToday')
+              : session.mode.value === 'bookmarked'
+                ? $t('quiz.noBookmarksSaved')
+                : $t('quiz.noMistakesLeft')
         "
       >
         <Button
@@ -329,6 +334,27 @@ usePlayShortcuts({
                   class="size-4 text-primary"
                 />
                 <Volume2 v-else class="size-4 text-muted-foreground" />
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                class="size-8"
+                :class="
+                  session.isCurrentBookmarked.value
+                    ? 'text-primary'
+                    : 'text-muted-foreground'
+                "
+                :aria-label="$t('quiz.bookmarkQuestion')"
+                :aria-pressed="session.isCurrentBookmarked.value"
+                :title="$t('quiz.bookmarkQuestion')"
+                data-testid="quiz-bookmark-btn"
+                @click="session.toggleBookmarkCurrent"
+              >
+                <Bookmark
+                  class="size-4"
+                  :class="session.isCurrentBookmarked.value && 'fill-current'"
+                />
               </Button>
               <Button
                 type="button"

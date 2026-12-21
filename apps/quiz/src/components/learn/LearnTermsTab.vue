@@ -3,7 +3,12 @@ import type { QuizTermCard } from '@operon/quiz-core';
 
 import { computed, ref } from 'vue';
 
-import { Alert, AlertDescription, Button } from '@operon-core/shadcn-ui';
+import {
+  Alert,
+  AlertDescription,
+  Button,
+  Progress,
+} from '@operon-core/shadcn-ui';
 
 import { $t } from '../../locales';
 import { readStorageJson, writeStorageJson } from '../../utils/storage';
@@ -132,21 +137,18 @@ function markKnown() {
       <button
         v-if="currentTerm && currentTermEntry"
         type="button"
-        class="flex min-h-56 w-full flex-col items-center justify-center gap-2 rounded-xl border border-border bg-card p-5 text-center transition-colors active:scale-[0.99]"
+        class="flex min-h-60 w-full flex-col items-center justify-center gap-3 rounded-xl border border-border bg-card p-6 text-center transition-colors touch-manipulation active:scale-[0.99] sm:p-8"
         data-testid="learn-term-card"
         :aria-pressed="termFlipped"
         @click="termFlipped = !termFlipped"
       >
         <template v-if="!termFlipped">
           <div
-            class="text-xs font-medium tracking-wide text-muted-foreground uppercase"
+            class="max-w-[32ch] text-2xl font-semibold tracking-tight break-words sm:text-3xl"
           >
-            {{ $t('quiz.learnTerms') }}
-          </div>
-          <div class="text-xl font-bold break-words sm:text-2xl">
             {{ currentTerm.term }}
           </div>
-          <div class="mt-2 text-xs text-muted-foreground">
+          <div class="text-xs text-muted-foreground">
             {{ $t('quiz.learnFlip') }}
           </div>
         </template>
@@ -155,12 +157,12 @@ function markKnown() {
           <div class="text-base font-semibold">
             {{ currentTerm.term }}
           </div>
-          <p class="text-sm leading-relaxed">
+          <p class="max-w-[65ch] text-sm leading-relaxed">
             <InlineCodeText :text="currentTerm.definition" />
           </p>
           <Alert
             v-if="currentTerm.analogy"
-            class="border-dashed border-primary/40 bg-primary/5 py-2 text-left"
+            class="max-w-[65ch] border-dashed border-primary/40 bg-primary/5 py-2 text-left"
           >
             <AlertDescription class="text-sm leading-relaxed text-foreground">
               <span class="font-semibold">
@@ -171,7 +173,7 @@ function markKnown() {
           </Alert>
           <div
             v-if="currentTerm.confuseWith"
-            class="text-left text-xs text-muted-foreground"
+            class="max-w-[65ch] text-left text-xs text-muted-foreground"
           >
             <span class="font-semibold">
               {{ $t('quiz.learnConfuseLabel') }}:
@@ -180,7 +182,7 @@ function markKnown() {
           </div>
           <code
             v-if="currentTerm.example"
-            class="max-w-full overflow-x-auto rounded bg-muted px-2 py-1 text-left font-mono text-xs whitespace-pre"
+            class="max-w-full overflow-x-auto rounded bg-muted px-2.5 py-1.5 text-left font-mono text-xs whitespace-pre"
             >{{ currentTerm.example }}</code
           >
           <div class="mt-1 text-xs text-muted-foreground">
@@ -189,11 +191,11 @@ function markKnown() {
         </template>
       </button>
 
-      <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
         <Button
           size="sm"
           variant="outline"
-          class="h-9"
+          class="min-h-11 flex-1 touch-manipulation"
           data-testid="learn-prev"
           @click="prevTerm"
         >
@@ -201,7 +203,7 @@ function markKnown() {
         </Button>
         <Button
           size="sm"
-          class="h-9"
+          class="min-h-11 flex-1 touch-manipulation"
           data-testid="learn-known"
           @click="markKnown"
         >
@@ -210,7 +212,7 @@ function markKnown() {
         <Button
           size="sm"
           variant="outline"
-          class="h-9"
+          class="min-h-11 flex-1 touch-manipulation"
           data-testid="learn-next"
           @click="nextTerm"
         >
@@ -219,14 +221,28 @@ function markKnown() {
       </div>
 
       <div
-        v-if="termIndex > 0 || orderedTerms.length > 1"
-        class="flex flex-wrap justify-center gap-0.5"
+        v-if="orderedTerms.length > 10"
+        class="flex items-center gap-3 px-1 pt-0.5"
+      >
+        <Progress
+          :model-value="((termIndex + 1) / orderedTerms.length) * 100"
+          class="h-1.5 flex-1"
+        />
+        <span
+          class="shrink-0 font-mono text-xs text-muted-foreground tabular-nums"
+        >
+          {{ termIndex + 1 }} / {{ orderedTerms.length }}
+        </span>
+      </div>
+      <div
+        v-else-if="termIndex > 0 || orderedTerms.length > 1"
+        class="flex flex-wrap justify-center gap-1"
       >
         <button
           v-for="(entry, idx) in orderedTerms"
           :key="entry.key"
           type="button"
-          class="flex min-h-6 min-w-6 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          class="flex min-h-9 min-w-8 items-center justify-center rounded-full touch-manipulation focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           :aria-current="idx === termIndex ? 'true' : undefined"
           :aria-label="entry.term.term"
           @click="gotoTerm(idx)"

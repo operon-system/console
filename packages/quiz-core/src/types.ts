@@ -68,6 +68,7 @@ export interface QuizSummaryRecord {
   createdAt: string;
   description: string;
   difficulty: string;
+  dueCount?: number;
   id: string;
   lastScorePct?: null | number;
   logo?: string;
@@ -166,6 +167,7 @@ export interface QuizResponseDetailRecord {
   correctIndices: number[];
   explanation: string;
   isCorrect: boolean;
+  level?: string;
   maxPoints: number;
   options: string[];
   pointsEarned: number;
@@ -173,6 +175,7 @@ export interface QuizResponseDetailRecord {
   questionId: string;
   responseMs: number;
   selectedIndices: number[];
+  topic?: string;
 }
 
 export interface QuizAttemptResultRecord {

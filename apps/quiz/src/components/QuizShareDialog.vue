@@ -22,10 +22,18 @@ import { downloadBlob } from '../utils/download';
 
 defineOptions({ name: 'QuizShareDialog' });
 
-const props = defineProps<{
-  title: string;
-  url: string;
-}>();
+const props = withDefaults(
+  defineProps<{
+    hint?: string;
+    showQr?: boolean;
+    title: string;
+    url: string;
+  }>(),
+  {
+    hint: '',
+    showQr: true,
+  },
+);
 
 const open = defineModel<boolean>('open', { default: false });
 
@@ -33,7 +41,9 @@ const copied = ref(false);
 let copyTimer: null | ReturnType<typeof setTimeout> = null;
 
 const qrState = computed(() => {
-  if (!open.value || !props.url) return { error: false, matrix: null };
+  if (!open.value || !props.url || !props.showQr) {
+    return { error: false, matrix: null };
+  }
   try {
     return {
       error: false,
@@ -153,8 +163,16 @@ onBeforeUnmount(() => {
           <AlertDescription>{{ $t('quiz.previewFailed') }}</AlertDescription>
         </Alert>
 
+        <p
+          v-if="hint"
+          class="text-center text-xs text-muted-foreground"
+          data-testid="quiz-share-hint"
+        >
+          {{ hint }}
+        </p>
+
         <code
-          class="w-full break-all rounded-md border border-border/70 bg-muted/40 px-2.5 py-2 text-center font-mono text-[11px] text-foreground"
+          class="max-h-16 w-full overflow-y-auto break-all rounded-md border border-border/70 bg-muted/40 px-2.5 py-2 text-center font-mono text-[11px] text-foreground"
           >{{ url }}</code
         >
       </div>

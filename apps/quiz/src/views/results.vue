@@ -15,6 +15,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  Progress,
   Skeleton,
   toast,
   ToggleGroup,
@@ -35,6 +36,7 @@ import {
 import InlineCodeText from '../components/InlineCodeText.vue';
 import { $t } from '../locales';
 import { useQuizStore } from '../stores/quiz';
+import { buildBreakdownStats } from '../utils/results-analysis';
 import { shareOrDownloadScoreCard } from '../utils/score-card';
 import { formatElapsedTimer } from '../utils/session';
 
@@ -74,6 +76,37 @@ const formattedResponses = computed(() =>
 const wrongResponses = computed(() =>
   formattedResponses.value.filter((item) => !item.isCorrect),
 );
+const breakdownStats = computed(() =>
+  buildBreakdownStats(result.value?.responses ?? []),
+);
+const hasAnalysis = computed(
+  () =>
+    breakdownStats.value.topics.length > 0 ||
+    breakdownStats.value.levels.length > 0,
+);
+
+function levelDisplayLabel(level: string): string {
+  if (level === 'recognize') return $t('quiz.levelRecognize');
+  if (level === 'understand') return $t('quiz.levelUnderstand');
+  if (level === 'apply') return $t('quiz.levelApply');
+  return level;
+}
+
+function practiceTopic(topic: string) {
+  void router.push({
+    name: 'QuizPlay',
+    params: { id: quizId.value },
+    query: { topic },
+  });
+}
+
+function accuracyBadgeVariant(
+  pct: number,
+): 'default' | 'destructive' | 'secondary' {
+  if (pct >= 80) return 'default';
+  if (pct >= 50) return 'secondary';
+  return 'destructive';
+}
 const filteredResponses = computed(() =>
   breakdownFilter.value === 'wrong'
     ? wrongResponses.value
@@ -260,33 +293,9 @@ onBeforeUnmount(() => {
 
     <template #header-right>
       <Button
-        v-if="result"
         size="sm"
         variant="outline"
-        class="min-h-9 touch-manipulation"
-        :aria-label="$t('quiz.saveScoreCard')"
-        :title="$t('quiz.saveScoreCard')"
-        data-testid="quiz-save-score-card"
-        @click="saveScoreCard"
-      >
-        <ImageDown data-icon="inline-start" />
-        <span class="hidden sm:inline">{{ $t('quiz.saveScoreCard') }}</span>
-      </Button>
-      <Button
-        v-if="result"
-        size="sm"
-        variant="outline"
-        class="min-h-9 touch-manipulation"
-        @click="copySummary"
-      >
-        <Check v-if="copiedSummary" data-icon="inline-start" />
-        <Copy v-else data-icon="inline-start" />
-        <span class="hidden sm:inline">{{ $t('quiz.copyResultBtn') }}</span>
-      </Button>
-      <Button
-        size="sm"
-        variant="outline"
-        class="min-h-9 touch-manipulation"
+        class="min-h-10 touch-manipulation sm:min-h-9"
         @click="playAgain"
       >
         <Play data-icon="inline-start" />
@@ -301,7 +310,7 @@ onBeforeUnmount(() => {
       <Button
         v-if="store.mistakes.length > 0"
         size="sm"
-        class="min-h-9 touch-manipulation"
+        class="min-h-10 touch-manipulation sm:min-h-9"
         @click="
           router.push({
             name: 'QuizPlay',
@@ -331,38 +340,165 @@ onBeforeUnmount(() => {
         <AlertDescription>{{ loadError }}</AlertDescription>
       </Alert>
 
-      <div v-if="result" class="grid grid-cols-3 gap-2 sm:gap-3">
-        <Card class="gap-0 py-0">
-          <CardHeader class="gap-1 p-3 sm:p-5">
-            <CardDescription class="text-xs">
-              {{ $t('quiz.accuracyLabel') }}
-            </CardDescription>
-            <CardTitle class="text-lg tabular-nums sm:text-2xl">
-              {{ result.attempt.accuracyPct }}%
-            </CardTitle>
-          </CardHeader>
-        </Card>
-        <Card class="gap-0 py-0">
-          <CardHeader class="gap-1 p-3 sm:p-5">
-            <CardDescription class="text-xs">
-              {{ $t('quiz.scoreLabel') }}
-            </CardDescription>
-            <CardTitle class="text-lg tabular-nums sm:text-2xl">
-              {{ result.attempt.score }} / {{ result.attempt.maxScore }}
-            </CardTitle>
-          </CardHeader>
-        </Card>
-        <Card class="gap-0 py-0">
-          <CardHeader class="gap-1 p-3 sm:p-5">
-            <CardDescription class="text-xs">
-              {{ $t('quiz.timeSpentLabel') }}
-            </CardDescription>
-            <CardTitle class="text-lg font-mono tabular-nums sm:text-2xl">
-              {{ formatElapsedTimer(result.attempt.durationMs) }}
-            </CardTitle>
-          </CardHeader>
-        </Card>
+      <div v-if="result" class="flex flex-col gap-2.5 sm:gap-3">
+        <div class="grid grid-cols-3 gap-2 sm:gap-3">
+          <Card class="gap-0 py-0">
+            <CardHeader class="gap-1 p-3 sm:p-5">
+              <CardDescription class="text-xs">
+                {{ $t('quiz.accuracyLabel') }}
+              </CardDescription>
+              <CardTitle class="text-lg tabular-nums sm:text-2xl">
+                {{ result.attempt.accuracyPct }}%
+              </CardTitle>
+            </CardHeader>
+          </Card>
+          <Card class="gap-0 py-0">
+            <CardHeader class="gap-1 p-3 sm:p-5">
+              <CardDescription class="text-xs">
+                {{ $t('quiz.scoreLabel') }}
+              </CardDescription>
+              <CardTitle class="text-lg tabular-nums sm:text-2xl">
+                {{ result.attempt.score }} / {{ result.attempt.maxScore }}
+              </CardTitle>
+            </CardHeader>
+          </Card>
+          <Card class="gap-0 py-0">
+            <CardHeader class="gap-1 p-3 sm:p-5">
+              <CardDescription class="text-xs">
+                {{ $t('quiz.timeSpentLabel') }}
+              </CardDescription>
+              <CardTitle class="text-lg font-mono tabular-nums sm:text-2xl">
+                {{ formatElapsedTimer(result.attempt.durationMs) }}
+              </CardTitle>
+            </CardHeader>
+          </Card>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            class="min-h-10 flex-1 touch-manipulation sm:min-h-9 sm:flex-none"
+            data-testid="quiz-save-score-card"
+            @click="saveScoreCard"
+          >
+            <ImageDown data-icon="inline-start" />
+            <span>{{ $t('quiz.saveScoreCard') }}</span>
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            class="min-h-10 flex-1 touch-manipulation sm:min-h-9 sm:flex-none"
+            @click="copySummary"
+          >
+            <Check v-if="copiedSummary" data-icon="inline-start" />
+            <Copy v-else data-icon="inline-start" />
+            <span>{{ $t('quiz.copyResultBtn') }}</span>
+          </Button>
+        </div>
       </div>
+
+      <Card
+        v-if="result && hasAnalysis"
+        class="gap-3 py-4 sm:py-5"
+        data-testid="quiz-results-analysis"
+      >
+        <CardHeader class="px-4 sm:px-5">
+          <CardTitle class="text-sm">
+            {{ $t('quiz.resultsAnalysisTitle') }}
+          </CardTitle>
+          <CardDescription class="text-xs">
+            {{ $t('quiz.resultsAnalysisDesc') }}
+          </CardDescription>
+        </CardHeader>
+        <CardContent class="flex flex-col gap-4 px-4 sm:px-5">
+          <div
+            v-if="breakdownStats.topics.length > 0"
+            class="flex flex-col gap-2"
+          >
+            <div class="text-xs font-medium text-muted-foreground">
+              {{ $t('quiz.resultsByTopic') }}
+            </div>
+            <div
+              v-for="bucket in breakdownStats.topics"
+              :key="bucket.key"
+              class="flex flex-col gap-1.5 rounded-lg border border-border/60 p-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
+              data-testid="quiz-topic-breakdown-row"
+            >
+              <div class="flex min-w-0 flex-1 flex-col gap-1">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <span class="truncate font-medium text-foreground">
+                    {{ bucket.key }}
+                  </span>
+                  <Badge
+                    :variant="accuracyBadgeVariant(bucket.accuracyPct)"
+                    class="tabular-nums"
+                  >
+                    {{ bucket.accuracyPct }}%
+                  </Badge>
+                  <span class="text-muted-foreground tabular-nums">
+                    {{ bucket.correct }}/{{ bucket.total }}
+                  </span>
+                  <span
+                    v-if="bucket.avgResponseMs > 0"
+                    class="font-mono text-muted-foreground tabular-nums"
+                  >
+                    {{ Math.round(bucket.avgResponseMs / 1000) }}s
+                  </span>
+                </div>
+                <Progress :model-value="bucket.accuracyPct" class="h-1.5" />
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                class="h-8 shrink-0 self-start text-xs sm:self-center"
+                @click="practiceTopic(bucket.key)"
+              >
+                <Play data-icon="inline-start" />
+                <span>{{ $t('quiz.practiceTopicBtn') }}</span>
+              </Button>
+            </div>
+          </div>
+
+          <div
+            v-if="breakdownStats.levels.length > 0"
+            class="flex flex-col gap-2"
+          >
+            <div class="text-xs font-medium text-muted-foreground">
+              {{ $t('quiz.resultsByLevel') }}
+            </div>
+            <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <div
+                v-for="bucket in breakdownStats.levels"
+                :key="bucket.key"
+                class="flex flex-col gap-1.5 rounded-lg border border-border/60 p-2.5"
+              >
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-medium text-foreground">
+                    {{ levelDisplayLabel(bucket.key) }}
+                  </span>
+                  <Badge
+                    :variant="accuracyBadgeVariant(bucket.accuracyPct)"
+                    class="tabular-nums"
+                  >
+                    {{ bucket.accuracyPct }}%
+                  </Badge>
+                </div>
+                <Progress :model-value="bucket.accuracyPct" class="h-1.5" />
+                <div
+                  class="flex items-center justify-between text-[11px] text-muted-foreground tabular-nums"
+                >
+                  <span>{{ bucket.correct }}/{{ bucket.total }}</span>
+                  <span v-if="bucket.avgResponseMs > 0" class="font-mono">
+                    {{ Math.round(bucket.avgResponseMs / 1000) }}s
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       <div v-if="result" class="flex flex-col gap-3">
         <div class="flex flex-wrap items-center justify-between gap-2">

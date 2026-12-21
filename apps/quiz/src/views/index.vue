@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { QuizDetailRecord } from '@operon/quiz-core';
+import type { CreateQuizRequest, QuizDetailRecord } from '@operon/quiz-core';
 
 import type { QuizToastOptions } from '../types/toast';
 
@@ -54,8 +54,13 @@ import QuizCreateSheet from '../components/QuizCreateSheet.vue';
 import QuizImportDialog from '../components/QuizImportDialog.vue';
 import QuizInstallPrompt from '../components/QuizInstallPrompt.vue';
 import QuizOnboardingDialog from '../components/QuizOnboardingDialog.vue';
+import QuizSharedImportDialog from '../components/QuizSharedImportDialog.vue';
 import { $t } from '../locales';
 import { hasSeenOnboarding, QUIZ_STANDALONE_KEY } from '../utils/onboarding';
+import {
+  decodeSharedQuizFromHash,
+  extractShareTokenFromHash,
+} from '../utils/share-link';
 
 defineOptions({ name: 'QuizIndexView' });
 
@@ -89,6 +94,9 @@ const importOpen = ref(false);
 const createOpen = ref(false);
 const editingQuiz = ref<null | QuizDetailRecord>(null);
 const guideOpen = ref(false);
+const sharedImportOpen = ref(false);
+const sharedImportPayload = ref<CreateQuizRequest | null>(null);
+const sharedImportError = ref<null | string>(null);
 const mountedImport = ref(false);
 const mountedCreate = ref(false);
 const mountedGuide = ref(false);
@@ -171,16 +179,44 @@ watch(activeTab, (tab) => {
   }
 });
 
+async function checkSharedImportHash() {
+  if (globalThis.window === undefined) return;
+  const hash = window.location.hash;
+  if (!extractShareTokenFromHash(hash)) return;
+  sharedImportError.value = null;
+  sharedImportPayload.value = null;
+  try {
+    sharedImportPayload.value = await decodeSharedQuizFromHash(hash);
+  } catch (error) {
+    sharedImportError.value =
+      error instanceof Error ? error.message : String(error);
+  }
+  if (!mounted) return;
+  sharedImportOpen.value = true;
+  window.history.replaceState(
+    null,
+    '',
+    `${window.location.pathname}${window.location.search}`,
+  );
+}
+
 onMounted(() => {
   if (isStandalone && !hasSeenOnboarding()) {
     queueMicrotask(() => {
       if (mounted) guideOpen.value = true;
     });
   }
+  void checkSharedImportHash();
+  if (globalThis.window !== undefined) {
+    window.addEventListener('hashchange', checkSharedImportHash);
+  }
 });
 
 onBeforeUnmount(() => {
   mounted = false;
+  if (globalThis.window !== undefined) {
+    window.removeEventListener('hashchange', checkSharedImportHash);
+  }
 });
 
 function startQuiz(quizId: string) {
@@ -239,25 +275,25 @@ function notify(
     >
       <template #header-left>
         <TabsList
-          class="grid w-full grid-cols-3 sm:flex sm:w-fit sm:flex-nowrap"
+          class="grid h-10 w-full grid-cols-3 sm:flex sm:h-9 sm:w-fit sm:flex-nowrap"
         >
           <TabsTrigger
             value="library"
-            class="justify-center gap-1.5 px-1.5 text-xs whitespace-nowrap sm:shrink-0 sm:px-3 sm:text-sm"
+            class="min-h-8 justify-center gap-1.5 px-1.5 text-xs whitespace-nowrap sm:shrink-0 sm:px-3 sm:text-sm"
           >
             <BookOpenCheck class="hidden size-3.5 shrink-0 sm:block" />
             <span>{{ $t('quiz.tabLibrary') }}</span>
           </TabsTrigger>
           <TabsTrigger
             value="hub"
-            class="justify-center gap-1.5 px-1.5 text-xs whitespace-nowrap sm:shrink-0 sm:px-3 sm:text-sm"
+            class="min-h-8 justify-center gap-1.5 px-1.5 text-xs whitespace-nowrap sm:shrink-0 sm:px-3 sm:text-sm"
           >
             <CloudDownload class="hidden size-3.5 shrink-0 sm:block" />
             <span>{{ $t('quiz.tabHub') }}</span>
           </TabsTrigger>
           <TabsTrigger
             value="learn"
-            class="justify-center gap-1.5 px-1.5 text-xs whitespace-nowrap sm:shrink-0 sm:px-3 sm:text-sm"
+            class="min-h-8 justify-center gap-1.5 px-1.5 text-xs whitespace-nowrap sm:shrink-0 sm:px-3 sm:text-sm"
           >
             <GraduationCap class="hidden size-3.5 shrink-0 sm:block" />
             <span>{{ $t('quiz.tabLearn') }}</span>
@@ -304,7 +340,7 @@ function notify(
         </Button>
         <Button
           size="sm"
-          class="size-9 shrink-0 px-0 sm:h-9 sm:w-auto sm:px-3"
+          class="size-10 shrink-0 px-0 touch-manipulation sm:h-9 sm:w-auto sm:px-3"
           :aria-label="$t('quiz.newQuiz')"
           :title="$t('quiz.newQuiz')"
           @click="openCreate"
@@ -318,7 +354,7 @@ function notify(
             <Button
               variant="ghost"
               size="icon"
-              class="size-9 shrink-0 sm:hidden"
+              class="size-10 shrink-0 touch-manipulation sm:hidden"
               :aria-label="$t('quiz.moreActions')"
               :title="$t('quiz.moreActions')"
               data-testid="quiz-more-actions"
@@ -430,13 +466,25 @@ function notify(
         @import="importOpen = true"
         @install-app="installPromptRef?.reopen()"
       />
+      <QuizSharedImportDialog
+        v-if="sharedImportOpen"
+        v-model:open="sharedImportOpen"
+        :error-message="sharedImportError"
+        :payload="sharedImportPayload"
+        @imported="
+          (title, count, id) =>
+            notifyAndOpenLibrary($t('quiz.quizImported', { count }), title, id)
+        "
+      />
     </Page>
   </Tabs>
 
   <QuizInstallPrompt
     v-if="isStandalone"
     ref="installPromptRef"
-    :blocked-by-dialog="guideOpen || importOpen || createOpen"
+    :blocked-by-dialog="
+      guideOpen || importOpen || createOpen || sharedImportOpen
+    "
     @accepted="notify('success', $t('quiz.installAcceptedMsg'))"
     @eligible-change="(value) => (canInstallApp = value)"
   />

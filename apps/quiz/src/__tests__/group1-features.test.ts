@@ -1,0 +1,319 @@
+import { afterEach, describe, expect, it } from 'vitest';
+
+import {
+  listBookmarkedQuestions,
+  loadBookmarkedQuestionIds,
+  toggleQuestionBookmark,
+} from '../data/bookmarks';
+import { QuizDatabase } from '../db';
+import {
+  createQuiz,
+  deleteQuiz,
+  getLatestAttemptResult,
+  listDueQuestions,
+  listQuizzes,
+  submitAttempt,
+  submitCrossDeckAttempt,
+} from '../quiz-repo';
+import { buildBreakdownStats } from '../utils/results-analysis';
+import {
+  buildSharedQuizUrl,
+  decodeSharedQuizFromHash,
+  MAX_SHARE_ENCODED_CHARS,
+  SHARE_HASH_PREFIX,
+} from '../utils/share-link';
+
+let dbSeq = 0;
+const createdDbs: QuizDatabase[] = [];
+
+function makeDb(): QuizDatabase {
+  dbSeq += 1;
+  const db = new QuizDatabase(`operon-quiz-g1-${Date.now()}-${dbSeq}`);
+  createdDbs.push(db);
+  return db;
+}
+
+afterEach(async () => {
+  await Promise.all(
+    createdDbs.splice(0).map(async (db) => {
+      db.close();
+      await db.delete();
+    }),
+  );
+});
+
+describe('group 1 quiz features', () => {
+  it('tracks due-today SM-2 questions across decks and submits atomically', async () => {
+    const db = makeDb();
+    const q1 = await createQuiz(
+      {
+        questions: [
+          {
+            correctIndices: [0],
+            level: 'apply',
+            options: ['A', 'B'],
+            question: 'Deck 1 Q1',
+            topic: 'loops',
+          },
+        ],
+        title: 'Deck 1',
+      },
+      db,
+    );
+    const q2 = await createQuiz(
+      {
+        questions: [
+          {
+            correctIndices: [1],
+            level: 'recognize',
+            options: ['X', 'Y'],
+            question: 'Deck 2 Q1',
+            topic: 'strings',
+          },
+        ],
+        title: 'Deck 2',
+      },
+      db,
+    );
+
+    const pastIso = '2020-01-01T00:00:00.000Z';
+    const futureIso = '2099-01-01T00:00:00.000Z';
+    const id1 = q1.questions[0]?.id ?? '';
+    const id2 = q2.questions[0]?.id ?? '';
+    await db.questions.update(id1, { nextReviewAt: pastIso });
+    await db.questions.update(id2, { nextReviewAt: futureIso });
+
+    const summaries = await listQuizzes(undefined, db);
+    const sum1 = summaries.find((s) => s.id === q1.id);
+    const sum2 = summaries.find((s) => s.id === q2.id);
+    expect(sum1?.dueCount).toBe(1);
+    expect(sum2?.dueCount).toBe(0);
+
+    const due = await listDueQuestions(undefined, db);
+    expect(due.map((q) => q.id)).toEqual([id1]);
+
+    // Put both due and submit cross-deck
+    await db.questions.update(id2, { nextReviewAt: pastIso });
+    const summary = await submitCrossDeckAttempt(
+      'due',
+      15_000,
+      [
+        { questionId: id1, responseMs: 3000, selectedIndices: [0] },
+        { questionId: id2, responseMs: 4000, selectedIndices: [0] },
+      ],
+      db,
+    );
+    expect(summary.totalQuestions).toBe(2);
+    expect(summary.correctCount).toBe(1);
+    expect(summary.accuracyPct).toBe(50);
+
+    // After submitting, both decks received per-quiz attempt rows and updated schedules.
+    const d1Attempts = await db.attempts
+      .where('quizId')
+      .equals(q1.id)
+      .toArray();
+    const d2Attempts = await db.attempts
+      .where('quizId')
+      .equals(q2.id)
+      .toArray();
+    expect(d1Attempts).toHaveLength(1);
+    expect(d1Attempts[0]?.mode).toBe('due');
+    expect(d2Attempts).toHaveLength(1);
+    const updated1 = await db.questions.get(id1);
+    expect(updated1?.nextReviewAt).not.toBe(pastIso);
+  });
+
+  it('persists bookmarks across queries and cleans them up when a quiz is deleted', async () => {
+    const db = makeDb();
+    const quiz = await createQuiz(
+      {
+        questions: [
+          {
+            correctIndices: [0],
+            options: ['Yes', 'No'],
+            question: 'Bookmark me',
+          },
+          {
+            correctIndices: [1],
+            options: ['One', 'Two'],
+            question: 'Leave me',
+          },
+        ],
+        title: 'Bookmarks Deck',
+      },
+      db,
+    );
+
+    const qid = quiz.questions[0]?.id ?? '';
+    expect(await toggleQuestionBookmark(qid, db)).toBe(true);
+    const savedIds = await loadBookmarkedQuestionIds(db);
+    expect(savedIds.has(qid)).toBe(true);
+    const savedQuestions = await listBookmarkedQuestions(db);
+    expect(savedQuestions.map((q) => q.id)).toEqual([qid]);
+
+    // Deleting the quiz removes orphaned bookmarks atomically.
+    await deleteQuiz(quiz.id, db);
+    const afterDeleteIds = await loadBookmarkedQuestionIds(db);
+    expect(afterDeleteIds.size).toBe(0);
+    expect(await listBookmarkedQuestions(db)).toEqual([]);
+
+    // Re-create and verify toggle-off.
+    const quiz2 = await createQuiz(
+      {
+        questions: [
+          {
+            correctIndices: [0],
+            options: ['A', 'B'],
+            question: 'Toggle off',
+          },
+        ],
+        title: 'Bookmarks Deck 2',
+      },
+      db,
+    );
+    const qid2 = quiz2.questions[0]?.id ?? '';
+    expect(await toggleQuestionBookmark(qid2, db)).toBe(true);
+    expect(await toggleQuestionBookmark(qid2, db)).toBe(false);
+    const afterToggleIds = await loadBookmarkedQuestionIds(db);
+    expect(afterToggleIds.size).toBe(0);
+  });
+
+  it('preserves topic and level on results and sorts weakest areas first', async () => {
+    const db = makeDb();
+    const quiz = await createQuiz(
+      {
+        questions: [
+          {
+            correctIndices: [0],
+            level: 'apply',
+            options: ['A', 'B'],
+            question: 'Hard Q1',
+            topic: 'concurrency',
+          },
+          {
+            correctIndices: [0],
+            level: 'apply',
+            options: ['A', 'B'],
+            question: 'Hard Q2',
+            topic: 'concurrency',
+          },
+          {
+            correctIndices: [0],
+            level: 'recognize',
+            options: ['A', 'B'],
+            question: 'Easy Q1',
+            topic: 'syntax',
+          },
+        ],
+        title: 'Analysis Deck',
+      },
+      db,
+    );
+
+    const [c1, c2, s1] = quiz.questions;
+    const submitted = await submitAttempt(
+      quiz.id,
+      {
+        answers: [
+          { questionId: c1?.id ?? '', responseMs: 5000, selectedIndices: [1] },
+          { questionId: c2?.id ?? '', responseMs: 7000, selectedIndices: [0] },
+          { questionId: s1?.id ?? '', responseMs: 2000, selectedIndices: [0] },
+        ],
+        durationMs: 14_000,
+      },
+      db,
+    );
+    expect(submitted.responses[0]?.topic).toBe('concurrency');
+    expect(submitted.responses[0]?.level).toBe('apply');
+
+    const rebuilt = await getLatestAttemptResult(quiz.id, db);
+    const stats = buildBreakdownStats(rebuilt?.responses ?? []);
+    expect(stats.topics.map((t) => t.key)).toEqual(['concurrency', 'syntax']);
+    expect(stats.topics[0]).toMatchObject({
+      accuracyPct: 50,
+      avgResponseMs: 6000,
+      correct: 1,
+      total: 2,
+    });
+    expect(stats.levels.map((l) => l.key)).toEqual(['apply', 'recognize']);
+  });
+
+  it('round-trips compressed zero-backend share URLs and rejects invalid payloads', async () => {
+    const encoded = await buildSharedQuizUrl(
+      {
+        category: 'toan-lop-9',
+        createdAt: '2026-12-21T00:00:00.000Z',
+        description: 'Đề ôn tập ngắn',
+        difficulty: 'medium',
+        id: 'local_1',
+        questions: [
+          {
+            correctIndices: [0],
+            durationSeconds: 45,
+            explanation: 'Căn bậc hai số học luôn không âm.',
+            hint: 'Kiểm tra dấu',
+            id: 'q1',
+            level: 'understand',
+            mediaContent: 'data:image/png;base64,AAAA',
+            mediaType: 'image_data',
+            options: ['3', '-3'],
+            orderNo: 0,
+            points: 1,
+            question: 'Căn bậc hai số học của 9 là?',
+            questionType: 'single',
+            quizId: 'local_1',
+            topic: 'can-thuc',
+            wrongCount: 0,
+          },
+          {
+            correctIndices: [1],
+            durationSeconds: 60,
+            explanation: '',
+            id: 'q2',
+            mediaContent: 'System.out.println(1 + 2);',
+            mediaType: 'code',
+            options: ['12', '3'],
+            orderNo: 1,
+            points: 2,
+            question: 'Output là gì?',
+            questionType: 'single',
+            quizId: 'local_1',
+            wrongCount: 0,
+          },
+        ],
+        source: 'manual',
+        tags: ['toan-lop-9'],
+        title: 'Đề tự tạo Toán 9',
+        updatedAt: '2026-12-21T00:00:00.000Z',
+      },
+      'https://quiz.tuquet.com/',
+    );
+
+    expect(encoded.qrSafe).toBe(true);
+    expect(
+      encoded.url.startsWith(`https://quiz.tuquet.com/${SHARE_HASH_PREFIX}`),
+    ).toBe(true);
+
+    const hash = encoded.url.slice('https://quiz.tuquet.com/'.length);
+    const decoded = await decodeSharedQuizFromHash(hash);
+    expect(decoded.title).toBe('Đề tự tạo Toán 9');
+    expect(decoded.source).toBe('share');
+    expect(decoded.tags).toEqual(['toan-lop-9']);
+    expect(decoded.questions).toHaveLength(2);
+    // Inline image_data stripped; code snippet preserved.
+    expect(decoded.questions[0]?.mediaType).toBeUndefined();
+    expect(decoded.questions[1]?.mediaType).toBe('code');
+    expect(decoded.questions[1]?.mediaContent).toBe(
+      'System.out.println(1 + 2);',
+    );
+
+    await expect(decodeSharedQuizFromHash('#import=not!valid')).rejects.toThrow(
+      /invalid characters/i,
+    );
+    await expect(
+      decodeSharedQuizFromHash(
+        `#import=${'a'.repeat(MAX_SHARE_ENCODED_CHARS + 1)}`,
+      ),
+    ).rejects.toThrow(/maximum allowed length/i);
+  });
+});

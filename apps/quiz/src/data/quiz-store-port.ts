@@ -12,6 +12,7 @@ import type {
 import type { PackRow, QuizChangeEvent, QuizDatabase } from '../db';
 import type {
   AppendQuizResult,
+  CrossDeckSubmitSummary,
   HubPackInput,
   QuizBackupPayload,
   UpdateQuizInput,
@@ -30,11 +31,16 @@ import {
   importQuiz,
   installPack,
   listAttempts,
+  listBookmarkedQuestions,
+  listDueQuestions,
   listInstalledPacks,
   listMistakes,
   listQuizzes,
+  loadBookmarkedQuestionIds,
   submitAttempt,
+  submitCrossDeckAttempt,
   subscribeQuizChanges,
+  toggleQuestionBookmark,
   updateQuiz,
 } from '../quiz-repo';
 
@@ -60,14 +66,23 @@ export interface QuizRepository {
     pack: HubPackInput,
   ) => Promise<{ quizId: string; version: number }>;
   listAttempts: (quizId: string) => Promise<QuizAttemptRecord[]>;
+  listBookmarkedQuestions: () => Promise<QuizQuestionRecord[]>;
+  listDueQuestions: (asOfIso?: string) => Promise<QuizQuestionRecord[]>;
   listInstalledPacks: () => Promise<PackRow[]>;
   listMistakes: (quizId: string) => Promise<QuizQuestionRecord[]>;
   listQuizzes: (search?: string) => Promise<QuizSummaryRecord[]>;
+  loadBookmarkedQuestionIds: () => Promise<Set<string>>;
   submitAttempt: (
     quizId: string,
     request: SubmitQuizAttemptRequest,
   ) => Promise<QuizAttemptResultRecord>;
+  submitCrossDeckAttempt: (
+    mode: 'bookmarked' | 'due',
+    durationMs: number,
+    answers: SubmitQuizAttemptRequest['answers'],
+  ) => Promise<CrossDeckSubmitSummary>;
   subscribeChanges: (cb: (event: QuizChangeEvent) => void) => () => void;
+  toggleQuestionBookmark: (questionId: string) => Promise<boolean>;
   updateQuiz: (
     id: string,
     request: UpdateQuizInput,
@@ -91,11 +106,18 @@ export function createDexieQuizRepository(
     importQuiz: (request) => importQuiz(request, db),
     installPack: (pack) => installPack(pack, db),
     listAttempts: (quizId) => listAttempts(quizId, db),
+    listBookmarkedQuestions: () => listBookmarkedQuestions(db),
+    listDueQuestions: (asOfIso) => listDueQuestions(asOfIso, db),
     listInstalledPacks: () => listInstalledPacks(db),
     listMistakes: (quizId) => listMistakes(quizId, db),
     listQuizzes: (search) => listQuizzes(search, db),
+    loadBookmarkedQuestionIds: () => loadBookmarkedQuestionIds(db),
     submitAttempt: (quizId, request) => submitAttempt(quizId, request, db),
+    submitCrossDeckAttempt: (mode, durationMs, answers) =>
+      submitCrossDeckAttempt(mode, durationMs, answers, db),
     subscribeChanges: subscribeQuizChanges,
+    toggleQuestionBookmark: (questionId) =>
+      toggleQuestionBookmark(questionId, db),
     updateQuiz: (id, request) => updateQuiz(id, request, db),
   };
 }

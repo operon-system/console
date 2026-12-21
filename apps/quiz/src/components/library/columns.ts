@@ -19,6 +19,7 @@ import {
   Pencil,
   Play,
   Printer,
+  QrCode,
   RotateCcw,
   Shuffle,
   SlidersHorizontal,
@@ -59,6 +60,7 @@ export interface LibraryRowCallbacks {
   ) => void;
   onPrint: (quiz: QuizSummaryRecord) => void;
   onResults: (quiz: QuizSummaryRecord) => void;
+  onShare: (quiz: QuizSummaryRecord) => void;
 }
 
 export const DEFAULT_LIBRARY_COLUMN_VISIBILITY: Record<string, boolean> = {
@@ -264,6 +266,12 @@ export function createLibraryRowActionGroups(
           id: 'print',
           label: $t('quiz.printWorksheet'),
           onSelect: () => actions.onPrint(quiz),
+        },
+        {
+          icon: QrCode,
+          id: 'share',
+          label: $t('quiz.shareQrBtn'),
+          onSelect: () => actions.onShare(quiz),
         },
         {
           icon: Download,

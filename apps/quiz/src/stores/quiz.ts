@@ -36,6 +36,7 @@ export const useQuizStore = defineStore('quiz:store', () => {
   const activeQuiz = ref<null | QuizDetailRecord>(null);
   const attempts = ref<QuizAttemptRecord[]>([]);
   const mistakes = ref<QuizQuestionRecord[]>([]);
+  const bookmarkedIds = ref<Set<string>>(new Set());
   const lastResult = ref<null | QuizAttemptResultRecord>(null);
   const listLoading = ref(false);
   const detailLoading = ref(false);
@@ -53,6 +54,14 @@ export const useQuizStore = defineStore('quiz:store', () => {
     }
     return { dueReview, totalQuestions, totalQuizzes };
   });
+  const dueTotal = computed(() => {
+    let total = 0;
+    for (const q of quizzes.value) {
+      total += q.dueCount ?? 0;
+    }
+    return total;
+  });
+  const bookmarkedCount = computed(() => bookmarkedIds.value.size);
 
   async function fetchQuizzes(search?: string) {
     lastSearch = search;
@@ -207,8 +216,52 @@ export const useQuizStore = defineStore('quiz:store', () => {
     return latest;
   }
 
+  async function fetchBookmarkedIds() {
+    try {
+      bookmarkedIds.value = await activeRepo.loadBookmarkedQuestionIds();
+    } catch {
+      // Keep previous state on transient storage errors.
+    }
+    return bookmarkedIds.value;
+  }
+
+  async function toggleBookmark(questionId: string) {
+    const added = await activeRepo.toggleQuestionBookmark(questionId);
+    const next = new Set(bookmarkedIds.value);
+    if (added) next.add(questionId);
+    else next.delete(questionId);
+    bookmarkedIds.value = next;
+    return added;
+  }
+
+  async function loadDueQuestions() {
+    return activeRepo.listDueQuestions();
+  }
+
+  async function loadBookmarkedQuestions() {
+    const rows = await activeRepo.listBookmarkedQuestions();
+    bookmarkedIds.value = new Set(rows.map((r) => r.id));
+    return rows;
+  }
+
+  async function submitCrossDeckAttempt(
+    mode: 'bookmarked' | 'due',
+    durationMs: number,
+    answers: SubmitQuizAttemptRequest['answers'],
+  ) {
+    const summary = await activeRepo.submitCrossDeckAttempt(
+      mode,
+      durationMs,
+      answers,
+    );
+    recordStreakActivity(answers.length);
+    await Promise.allSettled([fetchQuizzes(lastSearch), fetchBookmarkedIds()]);
+    return summary;
+  }
+
   const unsubscribe = activeRepo.subscribeChanges(() => {
     void fetchQuizzes(lastSearch).catch(() => {});
+    void fetchBookmarkedIds();
   });
   onScopeDispose(unsubscribe);
 
@@ -216,12 +269,16 @@ export const useQuizStore = defineStore('quiz:store', () => {
     activeQuiz,
     appendQuizQuestions,
     attempts,
+    bookmarkedCount,
+    bookmarkedIds,
     createQuiz,
     deleteQuiz,
     deleteQuizzes,
     detailLoading,
+    dueTotal,
     error,
     exportAllQuizData,
+    fetchBookmarkedIds,
     fetchQuizzes,
     getAnsweredQuestionIds,
     importAllQuizData,
@@ -230,6 +287,8 @@ export const useQuizStore = defineStore('quiz:store', () => {
     lastResult,
     listLoading,
     loadAttempts,
+    loadBookmarkedQuestions,
+    loadDueQuestions,
     loadInstalledPacks,
     loadLatestResult,
     loadMistakes,
@@ -239,6 +298,8 @@ export const useQuizStore = defineStore('quiz:store', () => {
     quizzes,
     stats,
     submitAttempt,
+    submitCrossDeckAttempt,
+    toggleBookmark,
     updateQuiz,
   };
 });

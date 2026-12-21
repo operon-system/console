@@ -250,6 +250,15 @@ async function addQuestion() {
   input?.focus({ preventScroll: true });
 }
 
+function handleFieldFocus(event: FocusEvent) {
+  const target = event.target;
+  if (!(target instanceof HTMLElement)) return;
+  if (!['INPUT', 'SELECT', 'TEXTAREA'].includes(target.tagName)) return;
+  requestAnimationFrame(() => {
+    target.scrollIntoView?.({ block: 'nearest' });
+  });
+}
+
 async function handleSave() {
   if (!meta.title.trim()) return;
   const { emptyCorrect, questions: validQuestions } = buildDraftQuestions(
@@ -319,6 +328,7 @@ async function handleSave() {
       <div
         ref="scrollBodyRef"
         class="flex flex-1 flex-col gap-6 overflow-y-auto px-5 py-5 sm:px-6"
+        @focusin="handleFieldFocus"
       >
         <QuizMetaFields
           v-model:category="meta.category"

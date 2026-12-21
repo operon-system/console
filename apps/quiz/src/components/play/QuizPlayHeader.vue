@@ -22,7 +22,7 @@ defineOptions({ name: 'QuizPlayHeader' });
 defineProps<{
   isExamMode: boolean;
   loading: boolean;
-  mode: 'review_mistakes' | 'solo';
+  mode: 'bookmarked' | 'due' | 'review_mistakes' | 'solo';
   sessionCount: number;
   shuffle: boolean;
   soundEnabled: boolean;
@@ -97,7 +97,12 @@ const emit = defineEmits<{
 
     <Badge
       v-if="
-        !loading && sessionCount > 0 && mode !== 'review_mistakes' && shuffle
+        !loading &&
+        sessionCount > 0 &&
+        mode !== 'review_mistakes' &&
+        mode !== 'due' &&
+        mode !== 'bookmarked' &&
+        shuffle
       "
       variant="secondary"
       class="hidden shrink-0 sm:inline-flex"
@@ -112,11 +117,15 @@ const emit = defineEmits<{
 
     <Badge variant="outline" class="hidden shrink-0 md:inline-flex">
       {{
-        mode === 'review_mistakes'
-          ? $t('quiz.reviewMistakes')
-          : isExamMode
-            ? $t('quiz.examBadge')
-            : $t('quiz.playSolo')
+        mode === 'due'
+          ? $t('quiz.dueTodayLabel')
+          : mode === 'bookmarked'
+            ? $t('quiz.bookmarkedLabel')
+            : mode === 'review_mistakes'
+              ? $t('quiz.reviewMistakes')
+              : isExamMode
+                ? $t('quiz.examBadge')
+                : $t('quiz.playSolo')
       }}
     </Badge>
   </div>

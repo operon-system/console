@@ -18,6 +18,7 @@ import { isAnswerCorrect } from '@operon/quiz-core';
 import { toast } from '@operon-core/shadcn-ui';
 
 import { $t } from '../locales';
+import { BOOKMARKED_DECK_ID, DUE_DECK_ID } from '../quiz-repo';
 import { useQuizStore } from '../stores/quiz';
 import {
   buildPlaySession,
@@ -73,15 +74,28 @@ export function usePlaySession({ onStopSpeech }: UsePlaySessionOptions) {
   const store = useQuizStore();
 
   const quizId = computed(() => String(route.params.id ?? ''));
-  const mode = computed<'review_mistakes' | 'solo'>(() =>
-    route.query.mode === 'review_mistakes' ? 'review_mistakes' : 'solo',
+  const isDueDeck = computed(() => quizId.value === DUE_DECK_ID);
+  const isBookmarkedDeck = computed(() => quizId.value === BOOKMARKED_DECK_ID);
+  const isCrossDeck = computed(() => isDueDeck.value || isBookmarkedDeck.value);
+  const mode = computed<'bookmarked' | 'due' | 'review_mistakes' | 'solo'>(
+    () => {
+      if (isDueDeck.value) return 'due';
+      if (isBookmarkedDeck.value) return 'bookmarked';
+      return route.query.mode === 'review_mistakes'
+        ? 'review_mistakes'
+        : 'solo';
+    },
   );
   const topicFilter = computed(() =>
     typeof route.query.topic === 'string' ? route.query.topic.trim() : '',
   );
   const sessionOptions = computed(() => parsePlaySessionOptions(route.query));
   const sessionStorageKey = computed(() =>
-    buildPlaySessionStorageKey(quizId.value, mode.value, sessionOptions.value),
+    buildPlaySessionStorageKey(
+      quizId.value,
+      mode.value === 'review_mistakes' ? 'review_mistakes' : 'solo',
+      sessionOptions.value,
+    ),
   );
   const loadKey = computed(
     () =>
@@ -302,6 +316,25 @@ export function usePlaySession({ onStopSpeech }: UsePlaySessionOptions) {
     }
   }
 
+  const isCurrentBookmarked = computed(() =>
+    currentQuestion.value
+      ? store.bookmarkedIds.has(currentQuestion.value.id)
+      : false,
+  );
+
+  async function toggleBookmarkCurrent() {
+    const q = currentQuestion.value;
+    if (!q) return;
+    try {
+      const added = await store.toggleBookmark(q.id);
+      toast.success(
+        added ? $t('quiz.bookmarkAdded') : $t('quiz.bookmarkRemoved'),
+      );
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
+    }
+  }
+
   async function submitSessionNow() {
     if (submitting.value || isUnmounted || sessionItems.value.length === 0) {
       return;
@@ -322,6 +355,33 @@ export function usePlaySession({ onStopSpeech }: UsePlaySessionOptions) {
     submitting.value = true;
     submitError.value = null;
     try {
+      if (targetMode === 'due' || targetMode === 'bookmarked') {
+        const summary = await store.submitCrossDeckAttempt(
+          targetMode,
+          durationMs,
+          answers,
+        );
+        if (persistTimer !== null) {
+          clearTimeout(persistTimer);
+          persistTimer = null;
+        }
+        hasPendingPersist = false;
+        clearPlaySession(targetStorageKey);
+        timer.clearPersistedCountdown(targetStorageKey);
+        if (isUnmounted || quizId.value !== targetQuizId) return;
+        timer.stopTimer();
+        onStopSpeech();
+        playComplete();
+        toast.success(
+          $t('quiz.crossDeckCompleteMsg', {
+            accuracy: summary.accuracyPct,
+            correct: summary.correctCount,
+            total: summary.totalQuestions,
+          }),
+        );
+        void router.push({ name: 'QuizIndex' });
+        return;
+      }
       await store.submitAttempt(targetQuizId, targetMode, durationMs, answers);
     } catch (error) {
       if (!isUnmounted && quizId.value === targetQuizId) {
@@ -419,24 +479,36 @@ export function usePlaySession({ onStopSpeech }: UsePlaySessionOptions) {
     responseMsMap.value = {};
 
     try {
-      const detail = await store.openQuiz(targetQuizId);
-      if (isUnmounted || seq !== loadSeq) return;
-      if (!detail) {
-        quizNotFound.value = true;
-        return;
+      let rawQuestions;
+      if (targetMode === 'due') {
+        void store.fetchBookmarkedIds();
+        rawQuestions = await store.loadDueQuestions();
+        if (isUnmounted || seq !== loadSeq) return;
+      } else if (targetMode === 'bookmarked') {
+        rawQuestions = await store.loadBookmarkedQuestions();
+        if (isUnmounted || seq !== loadSeq) return;
+      } else {
+        void store.fetchBookmarkedIds();
+        const detail = await store.openQuiz(targetQuizId);
+        if (isUnmounted || seq !== loadSeq) return;
+        if (!detail) {
+          quizNotFound.value = true;
+          return;
+        }
+        rawQuestions =
+          targetMode === 'review_mistakes' ||
+          targetOptions.source === 'mistakes'
+            ? await store.loadMistakes(targetQuizId)
+            : detail.questions;
+        if (isUnmounted || seq !== loadSeq) return;
       }
-
-      let rawQuestions =
-        targetMode === 'review_mistakes' || targetOptions.source === 'mistakes'
-          ? await store.loadMistakes(targetQuizId)
-          : detail.questions;
-      if (isUnmounted || seq !== loadSeq) return;
 
       if (targetTopic) {
         rawQuestions = rawQuestions.filter((q) => q.topic === targetTopic);
       }
 
       if (
+        !isCrossDeck.value &&
         targetMode !== 'review_mistakes' &&
         targetOptions.source === 'unseen'
       ) {
@@ -447,9 +519,10 @@ export function usePlaySession({ onStopSpeech }: UsePlaySessionOptions) {
         rawQuestions = [...unseen, ...seen];
       }
 
-      const restored = targetTopic
-        ? null
-        : loadPlaySession(targetStorageKey, rawQuestions);
+      const restored =
+        targetTopic || isCrossDeck.value
+          ? null
+          : loadPlaySession(targetStorageKey, rawQuestions);
       if (restored) {
         sessionItems.value = restored.items;
         totalAvailable.value = restored.totalAvailable;
@@ -482,7 +555,7 @@ export function usePlaySession({ onStopSpeech }: UsePlaySessionOptions) {
 
       totalAvailable.value = rawQuestions.length;
       sessionItems.value =
-        targetMode === 'review_mistakes'
+        targetMode === 'review_mistakes' || isCrossDeck.value
           ? buildPlaySession(rawQuestions, { shuffle: false })
           : buildPlaySession(rawQuestions, targetOptions);
       timer.initialize(0, targetOptions.limitMinutes);
@@ -539,6 +612,8 @@ export function usePlaySession({ onStopSpeech }: UsePlaySessionOptions) {
     flaggedMap,
     goPrevious,
     isChecked,
+    isCrossDeck,
+    isCurrentBookmarked,
     isCurrentCorrect,
     isExamMode,
     isMultiSelect,
@@ -562,6 +637,7 @@ export function usePlaySession({ onStopSpeech }: UsePlaySessionOptions) {
     submitError,
     submitting,
     timer,
+    toggleBookmarkCurrent,
     toggleFlagCurrent,
     totalAvailable,
   };

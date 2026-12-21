@@ -40,6 +40,8 @@ import {
 
 import {
   Archive,
+  Bookmark,
+  Clock,
   CloudDownload,
   Flame,
   Play,
@@ -53,6 +55,7 @@ import {
 } from '@lucide/vue';
 
 import { $t } from '../../locales';
+import { BOOKMARKED_DECK_ID, DUE_DECK_ID } from '../../quiz-repo';
 import { useQuizStore } from '../../stores/quiz';
 import { exportQuizFile } from '../../utils/export';
 import {
@@ -62,10 +65,12 @@ import {
   defaultQuizCount,
   QUICK_SESSION_COUNTS,
 } from '../../utils/session';
+import { buildSharedQuizUrl } from '../../utils/share-link';
 import { getStreakSummary } from '../../utils/streak';
 import QuizBackupDialog from '../QuizBackupDialog.vue';
 import QuizPrintDialog from '../QuizPrintDialog.vue';
 import QuizSessionDialog from '../QuizSessionDialog.vue';
+import QuizShareDialog from '../QuizShareDialog.vue';
 import {
   categoryLabel,
   difficultyLabel,
@@ -109,12 +114,48 @@ const printQuizDetail = ref<null | QuizDetailRecord>(null);
 const sessionOpen = ref(false);
 const sessionQuizSummary = ref<null | QuizSummaryRecord>(null);
 const backupOpen = ref(false);
+const shareOpen = ref(false);
+const shareState = ref<{
+  hint: string;
+  showQr: boolean;
+  title: string;
+  url: string;
+}>({ hint: '', showQr: true, title: '', url: '' });
 const streak = computed(() => {
   // Re-evaluate whenever quiz attempts refresh store.quizzes.
   void store.quizzes.length;
   void store.lastResult?.attempt.id;
   return getStreakSummary();
 });
+
+async function handleShare(quiz: QuizSummaryRecord) {
+  try {
+    const detail = await store.openQuiz(quiz.id);
+    if (!detail) return;
+    const encoded = await buildSharedQuizUrl(detail);
+    shareState.value = {
+      hint: encoded.qrSafe ? '' : $t('quiz.shareLinkTooDenseQr'),
+      showQr: encoded.qrSafe,
+      title: detail.title,
+      url: encoded.url,
+    };
+    shareOpen.value = true;
+  } catch (error) {
+    emit(
+      'notify',
+      'error',
+      error instanceof Error ? error.message : String(error),
+    );
+  }
+}
+
+function playDueToday() {
+  void router.push({ name: 'QuizPlay', params: { id: DUE_DECK_ID } });
+}
+
+function playBookmarked() {
+  void router.push({ name: 'QuizPlay', params: { id: BOOKMARKED_DECK_ID } });
+}
 
 function openCustomSession(quiz: QuizSummaryRecord) {
   sessionQuizSummary.value = quiz;
@@ -397,6 +438,7 @@ const rowCallbacks = {
   onPlay: playQuiz,
   onPrint: (quiz: QuizSummaryRecord) => void handlePrint(quiz),
   onResults: viewResults,
+  onShare: (quiz: QuizSummaryRecord) => void handleShare(quiz),
 };
 
 const filterFields = computed(() => createLibraryFilterFields(store.quizzes));
@@ -497,6 +539,7 @@ let lastSyncedQuizzes: QuizSummaryRecord[] = store.quizzes;
 
 async function refresh() {
   isFetchingQuizzes = true;
+  void store.fetchBookmarkedIds();
   try {
     await store.fetchQuizzes();
     lastSyncedQuizzes = store.quizzes;
@@ -581,6 +624,34 @@ onMounted(() => {
           @update:search-value="setSearchQuery"
         >
           <template #filters-extra>
+            <Button
+              v-if="store.dueTotal > 0"
+              type="button"
+              variant="outline"
+              size="sm"
+              class="h-8 gap-1.5 text-xs tabular-nums"
+              data-testid="quiz-due-today-btn"
+              @click="playDueToday"
+            >
+              <Clock class="size-3.5 text-amber-500" />
+              <span>{{
+                $t('quiz.dueTodayBtn', { count: store.dueTotal })
+              }}</span>
+            </Button>
+            <Button
+              v-if="store.bookmarkedCount > 0"
+              type="button"
+              variant="outline"
+              size="sm"
+              class="h-8 gap-1.5 text-xs tabular-nums"
+              data-testid="quiz-bookmarked-btn"
+              @click="playBookmarked"
+            >
+              <Bookmark class="size-3.5 text-primary" />
+              <span>
+                {{ $t('quiz.bookmarkedBtn', { count: store.bookmarkedCount }) }}
+              </span>
+            </Button>
             <Button
               type="button"
               variant="outline"
@@ -878,10 +949,16 @@ onMounted(() => {
 
       <div class="min-h-0 flex-1 overflow-y-auto pb-1">
         <div
-          v-if="streak.streakDays > 0 || streak.todayQuestions > 0"
-          class="mb-2 flex items-center"
+          v-if="
+            streak.streakDays > 0 ||
+            streak.todayQuestions > 0 ||
+            store.dueTotal > 0 ||
+            store.bookmarkedCount > 0
+          "
+          class="mb-2 flex flex-wrap items-center gap-2"
         >
           <Badge
+            v-if="streak.streakDays > 0 || streak.todayQuestions > 0"
             variant="secondary"
             class="gap-1.5 font-normal tabular-nums"
             data-testid="quiz-streak-badge"
@@ -896,6 +973,30 @@ onMounted(() => {
               }}
             </span>
           </Badge>
+          <Button
+            v-if="store.dueTotal > 0"
+            type="button"
+            variant="outline"
+            size="sm"
+            class="h-8 gap-1.5 text-xs tabular-nums"
+            @click="playDueToday"
+          >
+            <Clock class="size-3.5 text-amber-500" />
+            <span>{{ $t('quiz.dueTodayBtn', { count: store.dueTotal }) }}</span>
+          </Button>
+          <Button
+            v-if="store.bookmarkedCount > 0"
+            type="button"
+            variant="outline"
+            size="sm"
+            class="h-8 gap-1.5 text-xs tabular-nums"
+            @click="playBookmarked"
+          >
+            <Bookmark class="size-3.5 text-primary" />
+            <span>
+              {{ $t('quiz.bookmarkedBtn', { count: store.bookmarkedCount }) }}
+            </span>
+          </Button>
         </div>
 
         <div
@@ -1145,6 +1246,13 @@ onMounted(() => {
     <QuizBackupDialog
       v-model:open="backupOpen"
       @notify="(sev, title) => emit('notify', sev, title)"
+    />
+    <QuizShareDialog
+      v-model:open="shareOpen"
+      :hint="shareState.hint"
+      :show-qr="shareState.showQr"
+      :title="shareState.title"
+      :url="shareState.url"
     />
   </div>
 </template>

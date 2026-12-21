@@ -1,3 +1,4 @@
+<!-- cspell:words trgm -->
 # @operon/quiz
 
 Quiz micro-app (`quiz:*` Pinia stores, `src/manifest.ts` routes, `useKernel()` host kernel), also deployed standalone at [quiz.tuquet.com](https://quiz.tuquet.com).
