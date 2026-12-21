@@ -55,13 +55,48 @@ test.describe('Quiz Hub live verification', () => {
     await page.goto(`${LIVE_URL}/hub`);
     const catalogRes = await catalogPromise;
     expect(catalogRes.status()).toBe(200);
+    const remotePacks = (await catalogRes.json()) as Array<{
+      id: string;
+      title: string;
+    }>;
 
     const packs = publishedLocalPacks();
     expect(packs.length).toBeGreaterThan(0);
+    const remoteById = new Map(remotePacks.map((p) => [p.id, p]));
     for (const pack of packs) {
+      expect(remoteById.get(pack.id)?.title).toBe(pack.title);
+    }
+
+    await expect(
+      page
+        .getByText(
+          new RegExp(String.raw`(Total|Tổng)\s+${remotePacks.length}\b`),
+        )
+        .first(),
+    ).toBeVisible();
+    const headPack = remotePacks[0];
+    if (headPack) {
       await expect(
-        page.getByText(pack.title, { exact: false }).first(),
+        page.getByText(headPack.title, { exact: false }).first(),
       ).toBeVisible();
+    }
+
+    // Virtual scrolling mounts only visible rows; verify the tail pack via search.
+    const tailPack = remotePacks.at(-1);
+    if (tailPack && tailPack.id !== headPack?.id) {
+      const searchInput = page
+        .locator('input[placeholder*="Search"], input[placeholder*="Tìm"]')
+        .first();
+      await searchInput.fill(tailPack.title);
+      await expect(
+        page.getByText(tailPack.title, { exact: false }).first(),
+      ).toBeVisible();
+      await searchInput.fill('');
+      if (headPack) {
+        await expect(
+          page.getByText(headPack.title, { exact: false }).first(),
+        ).toBeVisible();
+      }
     }
 
     const firstInstallBtn = page
