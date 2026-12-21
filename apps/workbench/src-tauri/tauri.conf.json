@@ -35,7 +35,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEQ3MzRDMUNFMTVEQjY0MUMKUldRY1pOc1Z6c0UwMTQyMm9VMHJZYzB4REl0anE1MHVFUkE5RXo0blNjTHpzZUZxY1ROQnJRWlEK",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEY5MTZFNjdBOEMwQTExRDAKUldUUUVRcU1ldVlXK1pkUGx2czFjelNBYUpYUDZmMWtkL3hRazh2MXlscjQ5Z0JDd3Rad1RqMGYK",
       "endpoints": [
         "https://raw.githubusercontent.com/operon-system/console/release-state/updates/stable/latest.json"
       ],
