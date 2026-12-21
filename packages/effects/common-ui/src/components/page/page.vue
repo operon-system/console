@@ -84,7 +84,9 @@ const contentStyle = computed<StyleValue>(() => {
       :class="
         cn(
           autoContentHeight ? 'min-h-0 flex-1 flex flex-col' : 'flex-1',
-          scrollable ? 'overflow-y-auto' : 'overflow-hidden',
+          scrollable
+            ? 'overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch]'
+            : 'overflow-hidden',
           'relative p-4',
           contentClass,
         )

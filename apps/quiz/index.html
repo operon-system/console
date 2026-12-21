@@ -7,6 +7,20 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
     <title>Operon Quiz — Luyện trắc nghiệm offline</title>
+    <style>
+      html,
+      body {
+        height: 100%;
+        overflow: hidden;
+        overscroll-behavior: none;
+      }
+      #app {
+        height: 100vh;
+        height: 100dvh;
+        height: 100svh;
+        overflow: hidden;
+      }
+    </style>
     <meta
       name="description"
       content="Kho đề trắc nghiệm miễn phí (Toán lớp 1–9, Tiếng Việt, Java) chạy offline 100%, hỗ trợ nhập CSV/JSON, ôn lại câu sai và chia sẻ link bộ đề."
@@ -110,7 +124,7 @@
     </script>
   </head>
   <body>
-    <div id="app" class="h-dvh overflow-hidden"></div>
+    <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
