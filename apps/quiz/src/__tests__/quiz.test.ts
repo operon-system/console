@@ -823,4 +823,139 @@ describe('@operon/quiz micro-app', () => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
+
+  it('defers persisted auto-read until first user gesture when autoplay is locked', async () => {
+    vi.useFakeTimers();
+    const speak = vi.fn();
+    const cancel = vi.fn();
+    class MockUtterance {
+      lang = '';
+      rate = 1;
+      text: string;
+      voice: unknown = null;
+      constructor(text: string) {
+        this.text = text;
+      }
+      addEventListener() {}
+      removeEventListener() {}
+    }
+    vi.stubGlobal('SpeechSynthesisUtterance', MockUtterance);
+    Object.defineProperty(window, 'speechSynthesis', {
+      configurable: true,
+      value: {
+        cancel,
+        getVoices: () => [
+          { lang: 'vi-VN', localService: true, name: 'HoaiMy' },
+        ],
+        paused: false,
+        pending: false,
+        resume: vi.fn(),
+        speak,
+        speaking: false,
+      },
+    });
+    const storeMap = new Map<string, string>([['operon-quiz-auto-read', '1']]);
+    vi.stubGlobal('localStorage', {
+      clear: () => storeMap.clear(),
+      getItem: (k: string) => storeMap.get(k) ?? null,
+      removeItem: (k: string) => {
+        storeMap.delete(k);
+      },
+      setItem: (k: string, v: string) => {
+        storeMap.set(k, String(v));
+      },
+    });
+    const originalUserActivation = Object.getOwnPropertyDescriptor(
+      navigator,
+      'userActivation',
+    );
+    const userActivation = { hasBeenActive: false };
+    Object.defineProperty(navigator, 'userActivation', {
+      configurable: true,
+      value: userActivation,
+    });
+
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    const store = useQuizStore(pinia);
+    vi.spyOn(store, 'fetchBookmarkedIds').mockResolvedValue(new Set());
+    vi.spyOn(store, 'openQuiz').mockResolvedValue({
+      category: 'toan-lop-7',
+      createdAt: '2026-12-20',
+      description: '',
+      difficulty: 'easy',
+      id: 'q-auto-lock',
+      questions: [
+        {
+          correctIndices: [0],
+          durationSeconds: 45,
+          explanation: '',
+          id: 'qq-lock-1',
+          mediaContent: '',
+          mediaType: 'none',
+          options: ['Một', 'Hai'],
+          orderNo: 0,
+          points: 1,
+          question: 'Câu hỏi tự đọc bị khóa ban đầu?',
+          questionType: 'single',
+          quizId: 'q-auto-lock',
+          wrongCount: 0,
+        },
+      ],
+      source: 'manual',
+      title: 'Auto Read Unlock Test',
+      updatedAt: '2026-12-20',
+    });
+
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { component: QuizIndexView, name: 'QuizIndex', path: '/' },
+        { component: QuizPlayView, name: 'QuizPlay', path: '/play/:id' },
+      ],
+    });
+    await router.push('/play/q-auto-lock?shuffle=0&shuffleOptions=0');
+    await router.isReady();
+
+    const wrapper = mount(QuizPlayView, {
+      attachTo: document.body,
+      global: { plugins: [pinia, router] },
+    });
+    try {
+      await vi.advanceTimersByTimeAsync(120);
+      await nextTick();
+
+      const autoBtn = wrapper.find('[data-testid="quiz-auto-read-btn"]');
+      expect(autoBtn.attributes('aria-pressed')).toBe('true');
+      expect(speak).not.toHaveBeenCalled();
+
+      // First real user interaction activates audio and reads question 1.
+      userActivation.hasBeenActive = true;
+      const firstOption = wrapper.find('[role="radio"], [role="checkbox"]');
+      if (!firstOption.exists()) throw new Error('missing quiz option button');
+      await firstOption.trigger('click');
+      await vi.advanceTimersByTimeAsync(20);
+      await nextTick();
+
+      expect(speak).toHaveBeenCalledTimes(1);
+      expect(
+        (speak.mock.calls[0]?.[0] as MockUtterance | undefined)?.text,
+      ).toContain('Câu hỏi tự đọc bị khóa ban đầu?');
+    } finally {
+      wrapper.unmount();
+      if (originalUserActivation) {
+        Object.defineProperty(
+          navigator,
+          'userActivation',
+          originalUserActivation,
+        );
+      } else {
+        Reflect.deleteProperty(navigator, 'userActivation');
+      }
+      window.localStorage.removeItem('operon-quiz-auto-read');
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    }
+  });
 });

@@ -5,6 +5,7 @@ import {
   clearSpeechDiagnostics,
   detectSpeechLang,
   getSpeechDiagnostics,
+  needsUserGestureForSpeech,
   pickSpeechVoice,
   speakText,
   stopSpeech,
@@ -91,7 +92,7 @@ describe('speech helpers', () => {
         pending: false,
         resume,
         speak,
-        speaking: false,
+        speaking: true,
       },
     });
 
@@ -191,5 +192,80 @@ describe('speech helpers', () => {
     expect(diag.logs.some((entry) => entry.event === 'speak-error')).toBe(true);
     expect(diag.logs.some((entry) => entry.event === 'speak-retry')).toBe(true);
     expect(diag.logs.some((entry) => entry.event === 'speak-end')).toBe(true);
+  });
+
+  it('does not cancel or delay speakText when speechSynthesis is idle', () => {
+    vi.useFakeTimers();
+    vi.advanceTimersByTime(200);
+    const speak = vi.fn();
+    const cancel = vi.fn();
+
+    class MockUtterance {
+      lang = '';
+      rate = 1;
+      text: string;
+      voice: unknown = null;
+      constructor(text: string) {
+        this.text = text;
+      }
+      addEventListener() {}
+      removeEventListener() {}
+    }
+
+    vi.stubGlobal('SpeechSynthesisUtterance', MockUtterance);
+    Object.defineProperty(window, 'speechSynthesis', {
+      configurable: true,
+      value: {
+        cancel,
+        getVoices: () => [
+          { lang: 'vi-VN', localService: true, name: 'Local VI' },
+        ],
+        paused: false,
+        pending: false,
+        resume: vi.fn(),
+        speak,
+        speaking: false,
+      },
+    });
+
+    stopSpeech();
+    expect(cancel).not.toHaveBeenCalled();
+
+    speakText('Xin chao', 'vi-VN');
+    expect(speak).toHaveBeenCalledTimes(1);
+
+    vi.unstubAllGlobals();
+  });
+
+  it('detects when user activation is required for automatic speech', () => {
+    const originalDescriptor = Object.getOwnPropertyDescriptor(
+      navigator,
+      'userActivation',
+    );
+    try {
+      Object.defineProperty(navigator, 'userActivation', {
+        configurable: true,
+        value: { hasBeenActive: false },
+      });
+      expect(needsUserGestureForSpeech()).toBe(true);
+
+      Object.defineProperty(navigator, 'userActivation', {
+        configurable: true,
+        value: { hasBeenActive: true },
+      });
+      expect(needsUserGestureForSpeech()).toBe(false);
+
+      Object.defineProperty(navigator, 'userActivation', {
+        configurable: true,
+        value: undefined,
+      });
+      expect(needsUserGestureForSpeech()).toBe(false);
+    } finally {
+      if (originalDescriptor) {
+        Object.defineProperty(navigator, 'userActivation', originalDescriptor);
+      } else {
+        Reflect.deleteProperty(navigator, 'userActivation');
+      }
+    }
   });
 });

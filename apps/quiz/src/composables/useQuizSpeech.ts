@@ -6,7 +6,12 @@ import { toast } from '@operon-core/shadcn-ui';
 
 import { $t } from '../locales';
 import { optionLetter } from '../utils/constants';
-import { isSpeechSupported, speakText, stopSpeech } from '../utils/speech';
+import {
+  isSpeechSupported,
+  needsUserGestureForSpeech,
+  speakText,
+  stopSpeech,
+} from '../utils/speech';
 
 const AUTO_READ_STORAGE_KEY = 'operon-quiz-auto-read';
 
@@ -30,18 +35,71 @@ export function setAutoReadEnabled(enabled: boolean): void {
   }
 }
 
+export interface SpeakQuestionOptions {
+  isAuto?: boolean;
+}
+
 export function useQuizSpeech(onOpenVoiceGuide: () => void) {
   const speaking = ref(false);
   const autoRead = ref(isAutoReadEnabled());
   const speechAvailable = isSpeechSupported();
 
+  let pendingGestureSpeech: null | {
+    options: readonly string[];
+    questionText: string;
+  } = null;
+  let gestureListenersArmed = false;
+
+  function disarmGestureUnlock() {
+    pendingGestureSpeech = null;
+    if (!gestureListenersArmed || typeof window === 'undefined') return;
+    gestureListenersArmed = false;
+    window.removeEventListener('click', handleGestureUnlock);
+    window.removeEventListener('keydown', handleGestureUnlock);
+  }
+
+  function handleGestureUnlock(event: Event) {
+    const target = event.target as Element | null;
+    if (
+      target?.closest?.(
+        '[data-testid="quiz-read-aloud-btn"], [data-testid="quiz-auto-read-btn"]',
+      )
+    ) {
+      disarmGestureUnlock();
+      return;
+    }
+    const pending = pendingGestureSpeech;
+    disarmGestureUnlock();
+    if (!pending || !autoRead.value || speaking.value) return;
+    speakQuestion(pending.questionText, pending.options);
+  }
+
+  function armGestureUnlock(questionText: string, options: readonly string[]) {
+    pendingGestureSpeech = { options: [...options], questionText };
+    if (gestureListenersArmed || typeof window === 'undefined') return;
+    gestureListenersArmed = true;
+    window.addEventListener('click', handleGestureUnlock, { once: true });
+    window.addEventListener('keydown', handleGestureUnlock, { once: true });
+  }
+
   function stopReading() {
+    disarmGestureUnlock();
     stopSpeech();
     speaking.value = false;
   }
 
-  function speakQuestion(questionText: string, options: readonly string[]) {
+  function speakQuestion(
+    questionText: string,
+    options: readonly string[],
+    speakOptions?: SpeakQuestionOptions,
+  ) {
     if (!questionText) return;
+    const isAuto = Boolean(speakOptions?.isAuto);
+    if (isAuto && needsUserGestureForSpeech()) {
+      armGestureUnlock(questionText, options);
+      return;
+    }
+    disarmGestureUnlock();
     const optsText = options
       .map((opt, idx) => `${optionLetter(idx)}. ${opt}`)
       .join('. ');
@@ -55,6 +113,10 @@ export function useQuizSpeech(onOpenVoiceGuide: () => void) {
       {
         onError: (reason) => {
           if (reason === 'not-allowed') {
+            if (isAuto) {
+              armGestureUnlock(questionText, options);
+              return;
+            }
             toast.info($t('quiz.readAloudBlockedAutoplay'), {
               duration: 6000,
             });

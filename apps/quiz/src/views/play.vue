@@ -79,6 +79,7 @@ watch(
       speech.speakQuestion(
         session.currentQuestion.value.question,
         session.displayOptions.value,
+        { isAuto: true },
       );
     }
   },

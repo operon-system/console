@@ -152,6 +152,17 @@ export function isSpeechSupported(): boolean {
   );
 }
 
+/** Returns true when Chromium/Edge userActivation explicitly reports no user gesture yet. */
+export function needsUserGestureForSpeech(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const activation = (
+    navigator as Navigator & {
+      userActivation?: { hasBeenActive: boolean };
+    }
+  ).userActivation;
+  return Boolean(activation && !activation.hasBeenActive);
+}
+
 /** Picks vi-VN when Vietnamese diacritics appear, regardless of current UI language. */
 export function detectSpeechLang(text: string, fallbackLang = 'vi-VN'): string {
   return VIETNAMESE_DIACRITIC_RE.test(text) ? 'vi-VN' : fallbackLang;
@@ -202,9 +213,9 @@ export function stopSpeech(): void {
         pending: Boolean(synth.pending),
         speaking: Boolean(synth.speaking),
       });
+      lastCancelledAt = Date.now();
+      synth.cancel();
     }
-    lastCancelledAt = Date.now();
-    synth.cancel();
   } catch {
     // Ignore browser speech synthesis errors.
   }
