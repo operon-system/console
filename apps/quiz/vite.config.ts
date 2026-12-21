@@ -11,8 +11,9 @@ export default defineConfig(async () => {
           background_color: '#09090b',
           categories: ['education'],
           description:
-            'Offline-first multiple-choice quizzes for Math, Vietnamese, Java, Rust, and custom CSV/JSON packs.',
+            'Kho đề trắc nghiệm offline: Toán, Tiếng Việt, Java và bộ đề CSV/JSON tự nhập.',
           display: 'standalone',
+          display_override: ['standalone', 'minimal-ui'],
           icons: [
             {
               purpose: 'any',
@@ -43,6 +44,7 @@ export default defineConfig(async () => {
           lang: 'vi',
           name: 'Operon Quiz',
           orientation: 'portrait-primary',
+          scope: '/',
           short_name: 'Quiz',
           start_url: '/',
           theme_color: '#18181b',

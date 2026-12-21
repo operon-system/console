@@ -59,7 +59,7 @@ const contentStyle = computed<StyleValue>(() => {
       data-layout-region="page-header"
       :class="
         cn(
-          'flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border/60 bg-card/40 px-3 py-2 sm:px-4',
+          'flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border/60 bg-card/40 pb-2 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pt-[calc(0.5rem+env(safe-area-inset-top))] sm:pl-[max(1rem,env(safe-area-inset-left))] sm:pr-[max(1rem,env(safe-area-inset-right))]',
           headerClass,
         )
       "

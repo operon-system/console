@@ -17,6 +17,7 @@ import {
   dismissInstallPrompt,
   isInAppBrowser,
   isInstallDismissed,
+  isIosDevice,
   isIosSafari,
   isStandaloneDisplayMode,
 } from '../utils/pwa-install';
@@ -46,6 +47,7 @@ const APP_ICON_SRC = '/pwa-192x192.png';
 
 const deferredPrompt = ref<BeforeInstallPromptEvent | null>(null);
 const iosMode = ref(false);
+const iosOtherMode = ref(false);
 const inAppMode = ref(false);
 const installed = ref(false);
 const dismissed = ref(false);
@@ -54,12 +56,16 @@ const manualOpen = ref(false);
 const eligible = computed(
   () =>
     !installed.value &&
-    (deferredPrompt.value !== null || iosMode.value || inAppMode.value),
+    (deferredPrompt.value !== null ||
+      iosMode.value ||
+      iosOtherMode.value ||
+      inAppMode.value),
 );
 
 const promptTitle = computed(() => {
   if (deferredPrompt.value) return $t('quiz.installTitle');
   if (inAppMode.value) return $t('quiz.installInAppTitle');
+  if (iosOtherMode.value) return $t('quiz.installIosOtherTitle');
   return $t('quiz.installIosTitle');
 });
 
@@ -137,6 +143,7 @@ onMounted(() => {
 
   inAppMode.value = isInAppBrowser();
   iosMode.value = isIosSafari();
+  iosOtherMode.value = !iosMode.value && !inAppMode.value && isIosDevice();
   dismissed.value = isInstallDismissed();
   globalThis.window.addEventListener(
     'beforeinstallprompt',
@@ -160,8 +167,7 @@ onBeforeUnmount(() => {
     role="region"
     :aria-label="promptTitle"
     data-testid="quiz-install-prompt"
-    class="fixed right-3 bottom-24 left-3 z-30 mx-auto max-w-sm border-border bg-popover p-3.5 shadow-xl"
-    :class="{ 'lg:hidden': !manualOpen }"
+    class="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] left-[max(0.75rem,env(safe-area-inset-left))] right-[max(0.75rem,env(safe-area-inset-right))] z-30 mx-auto max-w-sm border-border bg-popover p-3.5 shadow-xl"
   >
     <div class="flex items-start gap-3">
       <img
@@ -251,15 +257,47 @@ onBeforeUnmount(() => {
         </template>
 
         <template v-else>
-          <p class="text-xs leading-relaxed text-muted-foreground">
-            <Share
-              class="mr-1 inline size-3.5 align-text-bottom text-primary"
-            />
-            <span>{{ $t('quiz.installIosSteps') }}</span>
-            <SquarePlus
-              class="ml-1 inline size-3.5 align-text-bottom text-primary"
-            />
+          <p
+            v-if="iosOtherMode"
+            class="rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-2 text-xs leading-relaxed text-foreground"
+          >
+            {{ $t('quiz.installIosOtherHint') }}
           </p>
+          <ol
+            class="flex flex-col gap-1.5 pt-0.5 text-xs leading-relaxed text-foreground"
+          >
+            <li class="flex items-start gap-1.5">
+              <span
+                class="mt-0.5 flex size-4.5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[10px] font-semibold text-primary"
+                >1</span
+              >
+              <span>
+                <Share
+                  class="mr-1 inline size-3.5 align-text-bottom text-primary"
+                />
+                {{ $t('quiz.installIosStepShare') }}
+              </span>
+            </li>
+            <li class="flex items-start gap-1.5">
+              <span
+                class="mt-0.5 flex size-4.5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[10px] font-semibold text-primary"
+                >2</span
+              >
+              <span>
+                <SquarePlus
+                  class="mr-1 inline size-3.5 align-text-bottom text-primary"
+                />
+                {{ $t('quiz.installIosStepAdd') }}
+              </span>
+            </li>
+            <li class="flex items-start gap-1.5">
+              <span
+                class="mt-0.5 flex size-4.5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[10px] font-semibold text-primary"
+                >3</span
+              >
+              <span>{{ $t('quiz.installIosStepConfirm') }}</span>
+            </li>
+          </ol>
           <div class="flex justify-end pt-1">
             <Button
               type="button"

@@ -6,6 +6,7 @@ import {
   INSTALL_DISMISS_TTL_MS,
   isInAppBrowser,
   isInstallDismissed,
+  isIosDevice,
   isIosSafari,
   isStandaloneDisplayMode,
 } from '../utils/pwa-install';
@@ -29,6 +30,19 @@ describe('pwa-install helpers', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it('detects any iOS device including third-party browsers and in-app webviews', () => {
+    const chromeIos =
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/124.0.0.0 Mobile/15E148 Safari/604.1';
+    const ipadDesktop =
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.15';
+    const android =
+      'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36';
+    expect(isIosDevice(chromeIos, 5)).toBe(true);
+    expect(isIosDevice(ipadDesktop, 5)).toBe(true);
+    expect(isIosDevice(ipadDesktop, 0)).toBe(false);
+    expect(isIosDevice(android, 5)).toBe(false);
   });
 
   it('detects iOS Safari including iPadOS desktop-mode user agent', () => {

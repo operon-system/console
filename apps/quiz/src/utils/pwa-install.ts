@@ -29,6 +29,17 @@ export function isInAppBrowser(ua?: string): boolean {
   );
 }
 
+/** Matches any iOS/iPadOS device user agent (iPhone, iPod, iPad, iPadOS desktop-mode), regardless of browser. */
+export function isIosDevice(ua?: string, maxTouchPoints?: number): boolean {
+  const nav = globalThis.navigator;
+  const userAgent = ua ?? nav?.userAgent ?? '';
+  const touchPoints = maxTouchPoints ?? nav?.maxTouchPoints ?? 0;
+  return (
+    /(iPhone|iPod|iPad)/i.test(userAgent) ||
+    (/\bMacintosh\b/i.test(userAgent) && touchPoints > 1)
+  );
+}
+
 /** Matches Safari on iPhone, iPod, iPad (including iPadOS desktop-mode UA), excluding third-party iOS browsers. */
 export function isIosSafari(ua?: string, maxTouchPoints?: number): boolean {
   const nav = globalThis.navigator;
@@ -36,11 +47,7 @@ export function isIosSafari(ua?: string, maxTouchPoints?: number): boolean {
   const touchPoints = maxTouchPoints ?? nav?.maxTouchPoints ?? 0;
 
   if (isInAppBrowser(userAgent)) return false;
-
-  const isIosDevice =
-    /(iPhone|iPod|iPad)/i.test(userAgent) ||
-    (/\bMacintosh\b/i.test(userAgent) && touchPoints > 1);
-  if (!isIosDevice) return false;
+  if (!isIosDevice(userAgent, touchPoints)) return false;
 
   const isSafari = /Safari/i.test(userAgent);
   // cspell:ignore EdgiOS
