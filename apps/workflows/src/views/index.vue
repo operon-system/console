@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { Component } from 'vue';
 
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, watch } from 'vue';
 
 import { Page } from '@operon/common-ui';
 
@@ -42,6 +42,13 @@ interface CenterTabDefinition {
 
 const store = useWorkflowsStore();
 const activeTab = ref<CenterTab>('workflows');
+const visitedTabs = ref<Set<CenterTab>>(new Set(['workflows']));
+
+watch(activeTab, (tab) => {
+  if (!visitedTabs.value.has(tab)) {
+    visitedTabs.value = new Set(visitedTabs.value).add(tab);
+  }
+});
 
 const centerTabs: readonly CenterTabDefinition[] = [
   {
@@ -135,21 +142,24 @@ onMounted(() => {
           value="blocks"
           class="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden"
         >
-          <BlocksTablePanel @open-builder="activeTab = 'builder'" />
+          <BlocksTablePanel
+            v-if="visitedTabs.has('blocks')"
+            @open-builder="activeTab = 'builder'"
+          />
         </TabsContent>
 
         <TabsContent
           value="builder"
           class="mt-0 flex min-h-0 flex-1 flex-col overflow-y-auto pr-1"
         >
-          <BuilderPanel />
+          <BuilderPanel v-if="visitedTabs.has('builder')" />
         </TabsContent>
 
         <TabsContent
           value="runs"
           class="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden"
         >
-          <RunsPanel />
+          <RunsPanel v-if="visitedTabs.has('runs')" />
         </TabsContent>
       </div>
     </Page>
