@@ -3,8 +3,8 @@
   "product": "operon-console",
   "channels": {
     "stable": {
-      "tag": "console-v0.1.2",
-      "updatedAt": "2026-12-21T17:40:16.655Z",
+      "tag": "console-v0.1.3",
+      "updatedAt": "2026-12-22T09:23:00.623Z",
       "updatedBy": "tuquet"
     }
   },
@@ -112,6 +112,58 @@
           }
         }
       }
+    },
+    "console-v0.1.3": {
+      "version": "0.1.3",
+      "channel": "stable",
+      "status": "published",
+      "githubReleaseId": 492544141,
+      "publishedAt": "2026-12-22T09:22:59Z",
+      "source": {
+        "consoleCommit": "ecd74dbd60618c3f0b28725d57ba8813c8650904"
+      },
+      "manifestUrl": "https://github.com/operon-system/console/releases/download/console-v0.1.3/release-manifest.json",
+      "artifacts": [
+        {
+          "name": "Operon-0.1.3-windows-x86_64-setup.exe",
+          "kind": "installer",
+          "platform": "windows-x86_64",
+          "size": 6021660,
+          "sha256": "e38f74b3deb310309fa79c1acd836bf10adb9159dff2077c9b0c1ec4e18adf67",
+          "url": "https://github.com/operon-system/console/releases/download/console-v0.1.3/Operon-0.1.3-windows-x86_64-setup.exe",
+          "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUUUVRcU1ldVlXK2RvbWZMV1VMV0VzbFU0dlVoTk1WUEowNHFTbnhPSCtwZnIxMWFNNzQ4aUlEL1hlQzZCSkhSbllkQTU5Rzl4RWM3aHNGSVBjNjJCUGwxOE1xaEtXY2djPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3OTMxMjkxCWZpbGU6T3Blcm9uXzAuMS4zX3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjEuMwpHV0JNRVpyVE1tVGRWMiszSVplUE82bVJGbEM0Yk9rWXNUWm1QZXFPV1IyQ1dteXFqWXg3dFh4dEpZUHdBbUI5anNIZ2MyS000SU5ISTBtM09veEhDdz09Cg==",
+          "githubAssetId": 920693597
+        },
+        {
+          "name": "Operon-0.1.3-windows-x86_64-portable.zip",
+          "kind": "portable",
+          "platform": "windows-x86_64",
+          "size": 7267492,
+          "sha256": "a4331cd5b35eac46474dfb8055fc39de87c97f35fd28966cb2239d7457fd29b2",
+          "url": "https://github.com/operon-system/console/releases/download/console-v0.1.3/Operon-0.1.3-windows-x86_64-portable.zip",
+          "githubAssetId": 920693433
+        },
+        {
+          "name": "Operon-0.1.3-web.zip",
+          "kind": "web",
+          "platform": "any",
+          "size": 2770171,
+          "sha256": "f67d116d7137567823998d8d862514f2e1a9a5ae15d8f82c1564764a8d21fd96",
+          "url": "https://github.com/operon-system/console/releases/download/console-v0.1.3/Operon-0.1.3-web.zip",
+          "githubAssetId": 920693334
+        }
+      ],
+      "updater": {
+        "version": "0.1.3",
+        "notes": "Operon 0.1.3. See the GitHub release for changes.",
+        "pub_date": "2026-12-22T09:16:59.895Z",
+        "platforms": {
+          "windows-x86_64": {
+            "url": "https://github.com/operon-system/console/releases/download/console-v0.1.3/Operon-0.1.3-windows-x86_64-setup.exe",
+            "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUUUVRcU1ldVlXK2RvbWZMV1VMV0VzbFU0dlVoTk1WUEowNHFTbnhPSCtwZnIxMWFNNzQ4aUlEL1hlQzZCSkhSbllkQTU5Rzl4RWM3aHNGSVBjNjJCUGwxOE1xaEtXY2djPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3OTMxMjkxCWZpbGU6T3Blcm9uXzAuMS4zX3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjEuMwpHV0JNRVpyVE1tVGRWMiszSVplUE82bVJGbEM0Yk9rWXNUWm1QZXFPV1IyQ1dteXFqWXg3dFh4dEpZUHdBbUI5anNIZ2MyS000SU5ISTBtM09veEhDdz09Cg=="
+          }
+        }
+      }
     }
   },
   "history": [
@@ -144,6 +196,21 @@
       "action": "promote",
       "channel": "stable",
       "tag": "console-v0.1.2"
+    },
+    {
+      "at": "2026-12-22T09:23:00.623Z",
+      "actor": "tuquet",
+      "runUrl": "https://github.com/operon-system/console/actions/runs/51018781317",
+      "action": "register",
+      "tag": "console-v0.1.3"
+    },
+    {
+      "at": "2026-12-22T09:23:00.623Z",
+      "actor": "tuquet",
+      "runUrl": "https://github.com/operon-system/console/actions/runs/51018781317",
+      "action": "promote",
+      "channel": "stable",
+      "tag": "console-v0.1.3"
     }
   ]
 }
