@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  auditPackQuality,
   buildSupabaseHeaders,
   clamp,
   computeNextReview,
@@ -633,5 +634,38 @@ describe('hub-contract helpers', () => {
       'HTTP 500: xxxxx',
     );
     expect(sliceHttpError(404, '   ')).toBe('HTTP 404');
+  });
+});
+
+describe('auditPackQuality', () => {
+  it('flags missing logo, raw markdown/HTML, short explanations, answer skew, and longest-option giveaway', () => {
+    const questions = Array.from({ length: 10 }, (_, i) => ({
+      correctIndices: [0],
+      durationSeconds: 60,
+      explanation:
+        i === 0 ? 'Too short.' : `Explanation detail for item ${i + 1}.`,
+      mediaContent: '',
+      mediaType: 'none' as const,
+      options: [
+        'Clearly the longest correct option text',
+        'Short A',
+        'Short B',
+        'Short C',
+      ],
+      points: 1,
+      question: i === 1 ? 'Use **bold** and <b>tag</b>?' : `Question ${i + 1}?`,
+      questionType: 'single' as const,
+    }));
+    const warnings = auditPackQuality({ logo: '', questions });
+    expect(warnings).toContain('pack: missing logo');
+    expect(warnings).toContain('question 1: explanation shorter than 15 chars');
+    expect(warnings).toContain('question 2: raw markdown bold in question');
+    expect(warnings).toContain('question 2: raw HTML tag in question');
+    expect(warnings).toContain(
+      'pack: answer index 0 skew (10/10 single-choice questions)',
+    );
+    expect(warnings).toContain(
+      'pack: longest-option giveaway (10/10 single-choice questions)',
+    );
   });
 });

@@ -522,3 +522,78 @@ export function validateQuizPack(
   }
   return pack;
 }
+
+const RAW_MARKDOWN_BOLD_RE = /\*\*[^*]+\*\*/;
+const RAW_HTML_TAG_RE = /<(?:br|b|i|code|p|div|span)\b/i;
+
+/** Non-blocking content quality audit for normalized quiz packs (CLI/MCP/tests). */
+export function auditPackQuality(
+  pack: Pick<NormalizedQuizPack, 'logo' | 'questions'>,
+): string[] {
+  const warnings: string[] = [];
+  if (!pack.logo) {
+    warnings.push('pack: missing logo');
+  }
+
+  const singleDist = new Map<number, number>();
+  let singleCount = 0;
+  let longestCorrectCount = 0;
+
+  pack.questions.forEach((q, idx) => {
+    const n = idx + 1;
+    const textFields: Array<[string, string]> = [
+      ['question', q.question],
+      ['explanation', q.explanation],
+      ['hint', q.hint ?? ''],
+      ['analogy', q.analogy ?? ''],
+    ];
+    q.options.forEach((opt, oi) => textFields.push([`options[${oi}]`, opt]));
+    for (const [field, value] of textFields) {
+      if (RAW_MARKDOWN_BOLD_RE.test(value)) {
+        warnings.push(`question ${n}: raw markdown bold in ${field}`);
+      }
+      if (RAW_HTML_TAG_RE.test(value)) {
+        warnings.push(`question ${n}: raw HTML tag in ${field}`);
+      }
+    }
+    if (q.explanation.trim().length > 0 && q.explanation.trim().length < 15) {
+      warnings.push(`question ${n}: explanation shorter than 15 chars`);
+    }
+    if (
+      q.questionType === 'single' &&
+      q.correctIndices.length === 1 &&
+      q.options.length >= 3
+    ) {
+      const ci = q.correctIndices[0];
+      if (ci !== undefined) {
+        singleCount += 1;
+        singleDist.set(ci, (singleDist.get(ci) ?? 0) + 1);
+        const lengths = q.options.map((opt) => opt.length);
+        const maxLen = Math.max(...lengths);
+        if (
+          lengths[ci] === maxLen &&
+          lengths.filter((len) => len === maxLen).length === 1
+        ) {
+          longestCorrectCount += 1;
+        }
+      }
+    }
+  });
+
+  if (singleCount >= 10) {
+    for (const [idx, count] of singleDist.entries()) {
+      if (count / singleCount > 0.5) {
+        warnings.push(
+          `pack: answer index ${idx} skew (${count}/${singleCount} single-choice questions)`,
+        );
+      }
+    }
+    if (longestCorrectCount / singleCount > 0.5) {
+      warnings.push(
+        `pack: longest-option giveaway (${longestCorrectCount}/${singleCount} single-choice questions)`,
+      );
+    }
+  }
+
+  return warnings;
+}
