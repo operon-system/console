@@ -303,10 +303,8 @@ onMounted(async () => {
             <BreadcrumbSeparator />
             <BreadcrumbItem>
               <BreadcrumbPage>
-{{
-                $t('account.personalProfile')
-              }}
-</BreadcrumbPage>
+                {{ $t('account.personalProfile') }}
+              </BreadcrumbPage>
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
