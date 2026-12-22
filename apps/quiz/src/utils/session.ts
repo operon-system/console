@@ -111,16 +111,19 @@ export function parsePlaySessionOptions(
       : Number.NaN;
   const count =
     Number.isInteger(rawCount) && rawCount > 0 ? rawCount : undefined;
+  const explicitNoShuffle = query.shuffle === '0' || query.shuffle === 'false';
   const legacyShuffle =
     query.shuffle === '1' || query.shuffle === 'true' || count !== undefined;
   const shuffleQuestions =
     typeof query.shuffleQ === 'string'
       ? query.shuffleQ === '1' || query.shuffleQ === 'true'
       : legacyShuffle;
+  // Default to shuffling options (A–E) on every session to prevent rote memorization
+  // unless the caller/URL explicitly opts out via shuffleO=0 or shuffle=0.
   const shuffleOptions =
     typeof query.shuffleO === 'string'
       ? query.shuffleO === '1' || query.shuffleO === 'true'
-      : legacyShuffle;
+      : !explicitNoShuffle;
   const rawLimit =
     typeof query.limit === 'string'
       ? Number.parseInt(query.limit, 10)

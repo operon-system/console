@@ -119,10 +119,20 @@ describe('quiz random session helper', () => {
       examMode: undefined,
       limitMinutes: undefined,
       seed: undefined,
+      shuffle: true,
+      shuffleOptions: true,
+      shuffleQuestions: false,
+      source: undefined,
+    });
+    expect(parsePlaySessionOptions({ shuffleO: '0' })).toMatchObject({
       shuffle: false,
       shuffleOptions: false,
       shuffleQuestions: false,
-      source: undefined,
+    });
+    expect(parsePlaySessionOptions({ shuffle: '0' })).toMatchObject({
+      shuffle: false,
+      shuffleOptions: false,
+      shuffleQuestions: false,
     });
     const customQuery = buildPlayQueryParams({
       count: 15,
