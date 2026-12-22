@@ -16,6 +16,7 @@ import {
 
 import {
   Copy,
+  ExternalLink,
   Globe,
   Monitor,
   RefreshCw,
@@ -29,6 +30,10 @@ import { formatSpeechDiagnostics, getSpeechDiagnostics } from '../utils/speech';
 defineOptions({ name: 'QuizVoiceGuideDialog' });
 
 const open = defineModel<boolean>('open', { default: false });
+
+const isWindows =
+  globalThis.navigator !== undefined &&
+  /windows/i.test(globalThis.navigator.userAgent);
 
 const diagnostics = ref<null | SpeechDiagnosticsSnapshot>(null);
 
@@ -48,26 +53,31 @@ const items = [
   {
     descKey: 'quiz.voiceGuideEdgeDesc',
     icon: Globe,
+    key: 'edge',
     titleKey: 'quiz.voiceGuideEdgeTitle',
   },
   {
     descKey: 'quiz.voiceGuideZhEdgeDesc',
     icon: Globe,
+    key: 'zh',
     titleKey: 'quiz.voiceGuideZhTitle',
   },
   {
     descKey: 'quiz.voiceGuideWindowsDesc',
     icon: Monitor,
+    key: 'windows',
     titleKey: 'quiz.voiceGuideWindowsTitle',
   },
   {
     descKey: 'quiz.voiceGuideAndroidDesc',
     icon: Smartphone,
+    key: 'android',
     titleKey: 'quiz.voiceGuideAndroidTitle',
   },
   {
     descKey: 'quiz.voiceGuideIosDesc',
     icon: Smartphone,
+    key: 'ios',
     titleKey: 'quiz.voiceGuideIosTitle',
   },
 ] as const;
@@ -127,6 +137,19 @@ async function copyDiagnostics() {
             <p class="text-xs leading-relaxed text-muted-foreground">
               {{ $t(item.descKey) }}
             </p>
+            <div v-if="item.key === 'windows' && isWindows" class="pt-1.5">
+              <Button
+                as-child
+                variant="outline"
+                size="sm"
+                class="h-7 gap-1.5 px-2.5 text-xs"
+              >
+                <a href="ms-settings:speech">
+                  <span>{{ $t('quiz.voiceGuideOpenWindowsSettings') }}</span>
+                  <ExternalLink data-icon="inline-end" class="size-3" />
+                </a>
+              </Button>
+            </div>
           </div>
         </li>
       </ul>
