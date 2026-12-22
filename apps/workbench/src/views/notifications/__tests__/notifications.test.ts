@@ -92,6 +92,7 @@ describe('notifications route & page', () => {
       'tasks',
       'actions',
       'workflows',
+      'account',
       'notifications',
       'quiz',
       'workspaces',
