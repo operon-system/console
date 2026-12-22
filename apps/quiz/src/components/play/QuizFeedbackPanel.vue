@@ -72,7 +72,7 @@ const wrongOptionNotes = computed(() => {
           data-testid="quiz-wrong-notes"
         >
           <li v-for="noteItem in wrongOptionNotes" :key="noteItem.idx">
-            <strong>{{ optionLetter(noteItem.idx) }}.</strong>
+            <strong>{{ optionLetter(noteItem.idx) }}.</strong>{{ ' ' }}
             <InlineCodeText :text="noteItem.note" />
           </li>
         </ul>

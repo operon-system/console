@@ -4,6 +4,7 @@ import type { PlayQuestionItem } from '../utils/session';
 
 import {
   computed,
+  nextTick,
   onBeforeUnmount,
   onMounted,
   ref,
@@ -58,13 +59,15 @@ function mapDisplayToOriginal(
 
 function scrollPageToTop() {
   if (typeof document === 'undefined') return;
-  const scroller = document.querySelector<HTMLElement>(
-    '[data-layout-region="page-content"]',
-  );
-  if (!scroller) return;
-  scroller.scrollTo({
-    behavior: 'auto',
-    top: 0,
+  void nextTick(() => {
+    const scroller = document.querySelector<HTMLElement>(
+      '[data-layout-region="page-content"]',
+    );
+    if (!scroller) return;
+    scroller.scrollTo({
+      behavior: 'auto',
+      top: 0,
+    });
   });
 }
 

@@ -13,7 +13,6 @@ import {
   Button,
   Card,
   CardContent,
-  CardFooter,
   CardHeader,
   CardTitle,
   CodeBlock,
@@ -126,7 +125,13 @@ usePlayShortcuts({
 
 <template>
   <Page
-    content-class="mx-auto flex min-h-0 w-full max-w-2xl md:max-w-3xl flex-1 flex-col gap-3 p-3 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:gap-4 sm:p-4"
+    content-class="flex min-h-0 w-full flex-1 flex-col gap-3 p-3 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:gap-4 sm:p-4"
+    :footer-class="
+      session.currentQuestion.value && session.currentItem.value
+        ? 'border-t border-border/60 bg-card/95 px-3 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:px-4'
+        : 'hidden'
+    "
+    footer-fixed
     scrollable
   >
     <template #header-left>
@@ -155,336 +160,345 @@ usePlayShortcuts({
       />
     </template>
 
-    <Card v-if="session.loading.value" class="gap-4 py-5 sm:py-6">
-      <CardHeader class="gap-3 px-4 sm:px-6">
-        <div class="flex items-center justify-between gap-2">
-          <Skeleton class="h-4 w-40" />
-          <Skeleton class="h-4 w-20" />
-        </div>
-        <Skeleton class="h-2 w-full" />
-        <Skeleton class="mt-2 h-7 w-4/5" />
-      </CardHeader>
-      <CardContent class="flex flex-col gap-3 px-4 sm:px-6">
-        <Skeleton v-for="i in 4" :key="i" class="h-14 w-full" />
-      </CardContent>
-    </Card>
-
     <div
-      v-else-if="session.loadError.value"
-      class="flex flex-1 flex-col gap-3 rounded-xl border border-border/70 bg-card p-6"
+      class="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-3 sm:gap-4 md:max-w-3xl"
     >
-      <Alert variant="destructive">
-        <XCircle />
-        <AlertTitle>{{ $t('quiz.loadFailed') }}</AlertTitle>
-        <AlertDescription>{{ session.loadError.value }}</AlertDescription>
-      </Alert>
-      <Button
-        size="sm"
-        variant="outline"
-        class="self-start"
-        @click="router.push({ name: 'QuizIndex' })"
-      >
-        <RotateCcw data-icon="inline-start" />
-        <span>{{ $t('quiz.backToLibrary') }}</span>
-      </Button>
-    </div>
+      <Card v-if="session.loading.value" class="gap-4 py-5 sm:py-6">
+        <CardHeader class="gap-3 px-4 sm:px-6">
+          <div class="flex items-center justify-between gap-2">
+            <Skeleton class="h-4 w-40" />
+            <Skeleton class="h-4 w-20" />
+          </div>
+          <Skeleton class="h-2 w-full" />
+          <Skeleton class="mt-2 h-7 w-4/5" />
+        </CardHeader>
+        <CardContent class="flex flex-col gap-3 px-4 sm:px-6">
+          <Skeleton v-for="i in 4" :key="i" class="h-14 w-full" />
+        </CardContent>
+      </Card>
 
-    <div
-      v-else-if="
-        session.quizNotFound.value || session.sessionItems.value.length === 0
-      "
-      class="flex flex-1 items-center justify-center rounded-xl border border-border/70 bg-card p-6"
-    >
-      <EmptyState
-        :title="
-          session.quizNotFound.value
-            ? $t('quiz.quizNotFound')
-            : session.mode.value === 'due'
-              ? $t('quiz.noDueToday')
-              : session.mode.value === 'bookmarked'
-                ? $t('quiz.noBookmarksSaved')
-                : $t('quiz.noMistakesLeft')
-        "
+      <div
+        v-else-if="session.loadError.value"
+        class="flex flex-1 flex-col gap-3 rounded-xl border border-border/70 bg-card p-6"
       >
+        <Alert variant="destructive">
+          <XCircle />
+          <AlertTitle>{{ $t('quiz.loadFailed') }}</AlertTitle>
+          <AlertDescription>{{ session.loadError.value }}</AlertDescription>
+        </Alert>
         <Button
           size="sm"
           variant="outline"
+          class="self-start"
           @click="router.push({ name: 'QuizIndex' })"
         >
           <RotateCcw data-icon="inline-start" />
           <span>{{ $t('quiz.backToLibrary') }}</span>
         </Button>
-      </EmptyState>
-    </div>
-
-    <Card
-      v-else-if="session.currentQuestion.value && session.currentItem.value"
-      class="min-w-0 shrink-0 gap-0 overflow-visible py-0"
-    >
-      <div
-        :key="session.currentQuestion.value.id"
-        class="flex min-w-0 flex-col"
-      >
-        <CardHeader class="flex min-w-0 flex-col gap-2.5 p-4 sm:gap-3 sm:p-6">
-          <div
-            class="flex w-full min-w-0 items-center justify-between gap-2 text-xs text-muted-foreground sm:text-sm"
-          >
-            <span class="min-w-0 truncate">{{
-              session.store.activeQuiz?.title
-            }}</span>
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              class="h-7 shrink-0 gap-1 px-2 text-xs font-medium tabular-nums"
-              :aria-expanded="showGrid"
-              data-testid="quiz-grid-toggle"
-              @click="showGrid = !showGrid"
-            >
-              <LayoutGrid class="size-3.5" />
-              <span>
-                {{
-                  $t('quiz.questionProgress', {
-                    current: session.currentIndex.value + 1,
-                    total: session.sessionItems.value.length,
-                  })
-                }}
-              </span>
-            </Button>
-          </div>
-          <QuizQuestionGrid
-            v-if="showGrid"
-            :checked-correct-map="session.checkedCorrectMap.value"
-            :checked-map="session.checkedMap.value"
-            :current-index="session.currentIndex.value"
-            :flagged-map="session.flaggedMap.value"
-            :is-exam-mode="session.isExamMode.value"
-            :items="session.sessionItems.value"
-            :selected-map="session.selectedMap.value"
-            @jump="handleJump"
-          />
-          <Progress :model-value="session.progressPct.value" />
-          <CardTitle
-            class="w-full min-w-0 pt-1.5 text-base leading-relaxed break-words [overflow-wrap:anywhere] sm:pt-2 sm:text-xl sm:leading-snug"
-          >
-            <InlineCodeText :text="session.currentQuestion.value.question" />
-          </CardTitle>
-        </CardHeader>
-
-        <CardContent
-          class="flex flex-col gap-3.5 p-4 pt-0 sm:gap-4 sm:p-6 sm:pt-0"
-        >
-          <CodeBlock
-            v-if="
-              session.currentQuestion.value.mediaType === 'code' &&
-              session.currentQuestion.value.mediaContent
-            "
-            size="sm"
-          >
-            <CodeBlockContent wrap class="text-xs sm:text-sm">
-              {{ session.currentQuestion.value.mediaContent }}
-            </CodeBlockContent>
-          </CodeBlock>
-          <img
-            v-else-if="safeImageUrl"
-            :src="safeImageUrl"
-            :alt="$t('quiz.questionAttachmentAlt')"
-            class="mx-auto max-h-48 w-auto rounded-xl border border-border bg-slate-50 object-contain p-2 dark:bg-slate-200/95 sm:max-h-64"
-          />
-
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <Badge
-              :variant="session.isMultiSelect.value ? 'secondary' : 'outline'"
-              class="gap-1.5 text-xs font-medium"
-            >
-              <CheckSquare
-                v-if="session.isMultiSelect.value"
-                class="size-3.5"
-              />
-              <CircleDot v-else class="size-3.5" />
-              <span>{{ session.selectionHint.value }}</span>
-            </Badge>
-            <div class="ml-auto flex shrink-0 items-center gap-1">
-              <div
-                v-if="
-                  !session.isExamMode.value &&
-                  (session.liveScore.value.correct > 0 ||
-                    session.liveScore.value.wrong > 0)
-                "
-                class="mr-1 flex items-center gap-1.5 text-xs font-medium tabular-nums"
-                data-testid="quiz-live-score"
-              >
-                <span
-                  class="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400"
-                >
-                  <CheckCircle2 class="size-3.5" />{{
-                    session.liveScore.value.correct
-                  }}
-                </span>
-                <span class="inline-flex items-center gap-1 text-destructive">
-                  <XCircle class="size-3.5" />{{
-                    session.liveScore.value.wrong
-                  }}
-                </span>
-              </div>
-              <Button
-                v-if="speech.speechAvailable"
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                class="size-8"
-                :aria-label="
-                  speech.speaking.value
-                    ? $t('quiz.stopReading')
-                    : $t('quiz.readAloud')
-                "
-                :title="
-                  speech.speaking.value
-                    ? $t('quiz.stopReading')
-                    : $t('quiz.readAloud')
-                "
-                data-testid="quiz-read-aloud-btn"
-                @click="handleReadAloud"
-              >
-                <VolumeX
-                  v-if="speech.speaking.value"
-                  class="size-4 text-primary"
-                />
-                <Volume2 v-else class="size-4 text-muted-foreground" />
-              </Button>
-              <Button
-                v-if="speech.speechAvailable"
-                type="button"
-                :variant="speech.autoRead.value ? 'secondary' : 'ghost'"
-                size="sm"
-                class="h-8 gap-1 px-2 text-xs"
-                :class="
-                  speech.autoRead.value
-                    ? 'text-primary'
-                    : 'text-muted-foreground'
-                "
-                :aria-label="
-                  speech.autoRead.value
-                    ? $t('quiz.autoReadOn')
-                    : $t('quiz.autoReadOff')
-                "
-                :aria-pressed="speech.autoRead.value"
-                :title="
-                  speech.autoRead.value
-                    ? $t('quiz.autoReadOn')
-                    : $t('quiz.autoReadOff')
-                "
-                data-testid="quiz-auto-read-btn"
-                @click="handleToggleAutoRead"
-              >
-                <Repeat class="size-3.5" />
-                <span>{{ $t('quiz.autoRead') }}</span>
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                class="size-8"
-                :class="
-                  session.isCurrentBookmarked.value
-                    ? 'text-primary'
-                    : 'text-muted-foreground'
-                "
-                :aria-label="$t('quiz.bookmarkQuestion')"
-                :aria-pressed="session.isCurrentBookmarked.value"
-                :title="$t('quiz.bookmarkQuestion')"
-                data-testid="quiz-bookmark-btn"
-                @click="session.toggleBookmarkCurrent"
-              >
-                <Bookmark
-                  class="size-4"
-                  :class="session.isCurrentBookmarked.value && 'fill-current'"
-                />
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                class="size-8"
-                :class="
-                  session.flaggedMap.value[session.currentQuestion.value.id]
-                    ? 'text-amber-500'
-                    : 'text-muted-foreground'
-                "
-                :aria-label="$t('quiz.flagQuestion')"
-                :aria-pressed="
-                  Boolean(
-                    session.flaggedMap.value[session.currentQuestion.value.id],
-                  )
-                "
-                :title="$t('quiz.flagQuestion')"
-                data-testid="quiz-flag-btn"
-                @click="session.toggleFlagCurrent"
-              >
-                <Flag class="size-4" />
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                class="size-8 text-muted-foreground hover:text-foreground"
-                :aria-label="$t('quiz.reportQuestion')"
-                :title="$t('quiz.reportQuestion')"
-                data-testid="quiz-report-btn"
-                @click="session.reportCurrentQuestion"
-              >
-                <MessageSquareWarning class="size-4" />
-              </Button>
-            </div>
-          </div>
-
-          <div
-            v-if="
-              session.currentQuestion.value.hint && !session.isChecked.value
-            "
-            class="flex flex-col gap-2"
-          >
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              class="w-fit -ml-1 h-8 px-2 text-muted-foreground"
-              data-testid="quiz-hint-btn"
-              @click="hintOpen = !hintOpen"
-            >
-              {{ hintOpen ? $t('quiz.hideHint') : $t('quiz.showHint') }}
-            </Button>
-            <div
-              v-if="hintOpen"
-              class="rounded-lg border border-dashed border-primary/40 bg-primary/5 px-3 py-2 text-sm text-foreground"
-              data-testid="quiz-hint-box"
-            >
-              {{ session.currentQuestion.value.hint }}
-            </div>
-          </div>
-
-          <div class="flex flex-col">
-            <QuizQuestionOptions
-              :is-checked="session.isChecked.value"
-              :is-multi-select="session.isMultiSelect.value"
-              :item="session.currentItem.value"
-              :selected="session.currentSelected.value"
-              :selection-hint="session.selectionHint.value"
-              @select="session.selectOption"
-            />
-            <QuizFeedbackPanel
-              :is-checked="session.isChecked.value"
-              :is-current-correct="session.isCurrentCorrect.value"
-              :item="session.currentItem.value"
-              :selected="session.currentSelected.value"
-              :submit-error="session.submitError.value"
-            />
-          </div>
-        </CardContent>
       </div>
 
-      <CardFooter
-        class="sticky bottom-0 z-10 flex items-center justify-between gap-2 rounded-b-xl border-t border-border/60 bg-card px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 [.border-t]:pt-3"
+      <div
+        v-else-if="
+          session.quizNotFound.value || session.sessionItems.value.length === 0
+        "
+        class="flex flex-1 items-center justify-center rounded-xl border border-border/70 bg-card p-6"
+      >
+        <EmptyState
+          :title="
+            session.quizNotFound.value
+              ? $t('quiz.quizNotFound')
+              : session.mode.value === 'due'
+                ? $t('quiz.noDueToday')
+                : session.mode.value === 'bookmarked'
+                  ? $t('quiz.noBookmarksSaved')
+                  : $t('quiz.noMistakesLeft')
+          "
+        >
+          <Button
+            size="sm"
+            variant="outline"
+            @click="router.push({ name: 'QuizIndex' })"
+          >
+            <RotateCcw data-icon="inline-start" />
+            <span>{{ $t('quiz.backToLibrary') }}</span>
+          </Button>
+        </EmptyState>
+      </div>
+
+      <Card
+        v-else-if="session.currentQuestion.value && session.currentItem.value"
+        class="min-w-0 shrink-0 gap-0 overflow-hidden py-0"
+      >
+        <div
+          :key="session.currentQuestion.value.id"
+          class="flex min-w-0 flex-col"
+        >
+          <CardHeader class="flex min-w-0 flex-col gap-2.5 p-4 sm:gap-3 sm:p-6">
+            <div
+              class="flex w-full min-w-0 items-center justify-between gap-2 text-xs text-muted-foreground sm:text-sm"
+            >
+              <span class="min-w-0 truncate">{{
+                session.store.activeQuiz?.title
+              }}</span>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                class="h-7 shrink-0 gap-1 px-2 text-xs font-medium tabular-nums"
+                :aria-expanded="showGrid"
+                data-testid="quiz-grid-toggle"
+                @click="showGrid = !showGrid"
+              >
+                <LayoutGrid class="size-3.5" />
+                <span>
+                  {{
+                    $t('quiz.questionProgress', {
+                      current: session.currentIndex.value + 1,
+                      total: session.sessionItems.value.length,
+                    })
+                  }}
+                </span>
+              </Button>
+            </div>
+            <QuizQuestionGrid
+              v-if="showGrid"
+              :checked-correct-map="session.checkedCorrectMap.value"
+              :checked-map="session.checkedMap.value"
+              :current-index="session.currentIndex.value"
+              :flagged-map="session.flaggedMap.value"
+              :is-exam-mode="session.isExamMode.value"
+              :items="session.sessionItems.value"
+              :selected-map="session.selectedMap.value"
+              @jump="handleJump"
+            />
+            <Progress :model-value="session.progressPct.value" />
+            <CardTitle
+              class="w-full min-w-0 pt-1.5 text-base leading-relaxed break-words [overflow-wrap:anywhere] sm:pt-2 sm:text-xl sm:leading-snug"
+            >
+              <InlineCodeText :text="session.currentQuestion.value.question" />
+            </CardTitle>
+          </CardHeader>
+
+          <CardContent
+            class="flex flex-col gap-3.5 p-4 pt-0 sm:gap-4 sm:p-6 sm:pt-0"
+          >
+            <CodeBlock
+              v-if="
+                session.currentQuestion.value.mediaType === 'code' &&
+                session.currentQuestion.value.mediaContent
+              "
+              size="sm"
+            >
+              <CodeBlockContent wrap class="text-xs sm:text-sm">
+                {{ session.currentQuestion.value.mediaContent }}
+              </CodeBlockContent>
+            </CodeBlock>
+            <img
+              v-else-if="safeImageUrl"
+              :src="safeImageUrl"
+              :alt="$t('quiz.questionAttachmentAlt')"
+              class="mx-auto max-h-48 w-auto rounded-xl border border-border bg-slate-50 object-contain p-2 dark:bg-slate-200/95 sm:max-h-64"
+            />
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <Badge
+                :variant="session.isMultiSelect.value ? 'secondary' : 'outline'"
+                class="gap-1.5 text-xs font-medium"
+              >
+                <CheckSquare
+                  v-if="session.isMultiSelect.value"
+                  class="size-3.5"
+                />
+                <CircleDot v-else class="size-3.5" />
+                <span>{{ session.selectionHint.value }}</span>
+              </Badge>
+              <div class="ml-auto flex shrink-0 items-center gap-1">
+                <div
+                  v-if="
+                    !session.isExamMode.value &&
+                    (session.liveScore.value.correct > 0 ||
+                      session.liveScore.value.wrong > 0)
+                  "
+                  class="mr-1 flex items-center gap-1.5 text-xs font-medium tabular-nums"
+                  data-testid="quiz-live-score"
+                >
+                  <span
+                    class="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400"
+                  >
+                    <CheckCircle2 class="size-3.5" />{{
+                      session.liveScore.value.correct
+                    }}
+                  </span>
+                  <span class="inline-flex items-center gap-1 text-destructive">
+                    <XCircle class="size-3.5" />{{
+                      session.liveScore.value.wrong
+                    }}
+                  </span>
+                </div>
+                <Button
+                  v-if="speech.speechAvailable"
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  class="size-8"
+                  :aria-label="
+                    speech.speaking.value
+                      ? $t('quiz.stopReading')
+                      : $t('quiz.readAloud')
+                  "
+                  :title="
+                    speech.speaking.value
+                      ? $t('quiz.stopReading')
+                      : $t('quiz.readAloud')
+                  "
+                  data-testid="quiz-read-aloud-btn"
+                  @click="handleReadAloud"
+                >
+                  <VolumeX
+                    v-if="speech.speaking.value"
+                    class="size-4 text-primary"
+                  />
+                  <Volume2 v-else class="size-4 text-muted-foreground" />
+                </Button>
+                <Button
+                  v-if="speech.speechAvailable"
+                  type="button"
+                  :variant="speech.autoRead.value ? 'secondary' : 'ghost'"
+                  size="sm"
+                  class="h-8 gap-1 px-2 text-xs"
+                  :class="
+                    speech.autoRead.value
+                      ? 'text-primary'
+                      : 'text-muted-foreground'
+                  "
+                  :aria-label="
+                    speech.autoRead.value
+                      ? $t('quiz.autoReadOn')
+                      : $t('quiz.autoReadOff')
+                  "
+                  :aria-pressed="speech.autoRead.value"
+                  :title="
+                    speech.autoRead.value
+                      ? $t('quiz.autoReadOn')
+                      : $t('quiz.autoReadOff')
+                  "
+                  data-testid="quiz-auto-read-btn"
+                  @click="handleToggleAutoRead"
+                >
+                  <Repeat class="size-3.5" />
+                  <span>{{ $t('quiz.autoRead') }}</span>
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  class="size-8"
+                  :class="
+                    session.isCurrentBookmarked.value
+                      ? 'text-primary'
+                      : 'text-muted-foreground'
+                  "
+                  :aria-label="$t('quiz.bookmarkQuestion')"
+                  :aria-pressed="session.isCurrentBookmarked.value"
+                  :title="$t('quiz.bookmarkQuestion')"
+                  data-testid="quiz-bookmark-btn"
+                  @click="session.toggleBookmarkCurrent"
+                >
+                  <Bookmark
+                    class="size-4"
+                    :class="session.isCurrentBookmarked.value && 'fill-current'"
+                  />
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  class="size-8"
+                  :class="
+                    session.flaggedMap.value[session.currentQuestion.value.id]
+                      ? 'text-amber-500'
+                      : 'text-muted-foreground'
+                  "
+                  :aria-label="$t('quiz.flagQuestion')"
+                  :aria-pressed="
+                    Boolean(
+                      session.flaggedMap.value[
+                        session.currentQuestion.value.id
+                      ],
+                    )
+                  "
+                  :title="$t('quiz.flagQuestion')"
+                  data-testid="quiz-flag-btn"
+                  @click="session.toggleFlagCurrent"
+                >
+                  <Flag class="size-4" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  class="size-8 text-muted-foreground hover:text-foreground"
+                  :aria-label="$t('quiz.reportQuestion')"
+                  :title="$t('quiz.reportQuestion')"
+                  data-testid="quiz-report-btn"
+                  @click="session.reportCurrentQuestion"
+                >
+                  <MessageSquareWarning class="size-4" />
+                </Button>
+              </div>
+            </div>
+
+            <div
+              v-if="
+                session.currentQuestion.value.hint && !session.isChecked.value
+              "
+              class="flex flex-col gap-2"
+            >
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                class="w-fit -ml-1 h-8 px-2 text-muted-foreground"
+                data-testid="quiz-hint-btn"
+                @click="hintOpen = !hintOpen"
+              >
+                {{ hintOpen ? $t('quiz.hideHint') : $t('quiz.showHint') }}
+              </Button>
+              <div
+                v-if="hintOpen"
+                class="rounded-lg border border-dashed border-primary/40 bg-primary/5 px-3 py-2 text-sm text-foreground"
+                data-testid="quiz-hint-box"
+              >
+                {{ session.currentQuestion.value.hint }}
+              </div>
+            </div>
+
+            <div class="flex flex-col">
+              <QuizQuestionOptions
+                :is-checked="session.isChecked.value"
+                :is-multi-select="session.isMultiSelect.value"
+                :item="session.currentItem.value"
+                :selected="session.currentSelected.value"
+                :selection-hint="session.selectionHint.value"
+                @select="session.selectOption"
+              />
+              <QuizFeedbackPanel
+                :is-checked="session.isChecked.value"
+                :is-current-correct="session.isCurrentCorrect.value"
+                :item="session.currentItem.value"
+                :selected="session.currentSelected.value"
+                :submit-error="session.submitError.value"
+              />
+            </div>
+          </CardContent>
+        </div>
+      </Card>
+    </div>
+
+    <template #footer>
+      <div
+        v-if="session.currentQuestion.value && session.currentItem.value"
+        class="mx-auto flex w-full max-w-2xl items-center justify-between gap-2 md:max-w-3xl"
       >
         <div class="flex items-center gap-2">
           <Button
@@ -541,8 +555,8 @@ usePlayShortcuts({
           }}</span>
           <ArrowRight data-icon="inline-end" />
         </Button>
-      </CardFooter>
-    </Card>
+      </div>
+    </template>
 
     <QuizVoiceGuideDialog v-model:open="voiceGuideOpen" />
   </Page>
