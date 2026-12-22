@@ -21,7 +21,7 @@ import {
 } from '@operon/common-ui';
 import { useKernel } from '@operon/kernel';
 
-import { Badge, Button } from '@operon-core/shadcn-ui';
+import { Alert, AlertDescription, Button } from '@operon-core/shadcn-ui';
 
 import {
   AlertTriangle,
@@ -30,8 +30,6 @@ import {
   FolderLock,
   KeyRound,
   Plus,
-  RefreshCw,
-  ShieldCheck,
 } from '@lucide/vue';
 
 import SecretDeleteDialog from '../components/secret-delete-dialog.vue';
@@ -170,7 +168,7 @@ const {
   ],
   columns: toggleColumns,
   createGridOptions: (ctx) => createSecretsGridOptions(ctx),
-  defaultPageSize: 10,
+  defaultPageSize: 20,
   fetchPage,
   filterFields,
   gridRef,
@@ -229,48 +227,29 @@ onMounted(() => {
 
 <template>
   <Page content-class="flex min-h-0 flex-1 flex-col gap-3.5">
-    <template #header-left>
-      <Badge
-        variant="outline"
-        class="border-border text-muted-foreground gap-1"
-      >
-        <ShieldCheck class="text-success size-3.5" />
-        <span>AES-256-GCM</span>
-      </Badge>
-    </template>
-
     <template #header-actions>
-      <Button
-        variant="outline"
-        size="sm"
-        class="h-8 shadow-none"
-        :disabled="store.loading"
-        @click="refreshAll"
-      >
-        <RefreshCw
-          data-icon="inline-start"
-          :class="{ 'animate-spin': store.loading }"
-        />
-        <span>{{ $t('common.refresh') }}</span>
-      </Button>
-      <Button size="sm" class="h-8 shadow-2xs" @click="openCreateSheet">
+      <Button size="sm" class="h-8" @click="openCreateSheet">
         <Plus data-icon="inline-start" />
         <span>{{ $t('secrets.add_btn') }}</span>
       </Button>
     </template>
 
-    <div
+    <Alert
       v-if="store.error"
-      class="border-destructive/40 bg-destructive/10 text-destructive flex items-center justify-between gap-3 rounded-lg border px-4 py-3 text-sm"
+      variant="destructive"
+      aria-live="polite"
+      class="flex items-center justify-between gap-3"
     >
       <div class="flex items-center gap-2">
         <AlertTriangle class="size-4 shrink-0" />
-        <span>{{ store.error }}</span>
+        <AlertDescription class="break-words">
+          {{ store.error }}
+        </AlertDescription>
       </div>
       <Button variant="outline" size="sm" @click="refreshAll">
         {{ $t('common.refresh') }}
       </Button>
-    </div>
+    </Alert>
 
     <OperonVxeGrid
       ref="gridRef"
@@ -337,14 +316,9 @@ onMounted(() => {
       </template>
 
       <template #value>
-        <div class="flex items-center gap-2">
-          <span class="text-muted-foreground font-mono text-xs tracking-widest">
-            ••••••••
-          </span>
-          <Badge variant="outline" class="text-[11px] font-normal">
-            {{ $t('secrets.value_encrypted_badge') }}
-          </Badge>
-        </div>
+        <span class="text-muted-foreground font-mono text-xs tracking-wider">
+          ••••••••
+        </span>
       </template>
 
       <template #actions="{ row }">

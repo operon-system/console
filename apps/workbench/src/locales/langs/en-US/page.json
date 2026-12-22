@@ -212,8 +212,8 @@
     "moduleWorkspacesDesc": "Manage workspaces and team accounts"
   },
   "actions": {
-    "title": "Actions",
-    "local_ci": "Actions"
+    "title": "CI Verification",
+    "local_ci": "CI Verification"
   },
   "backgroundTasks": {
     "title": "Background Tasks",

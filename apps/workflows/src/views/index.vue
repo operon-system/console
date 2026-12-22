@@ -74,7 +74,7 @@ onMounted(() => {
 <template>
   <Tabs
     v-model="activeTab"
-    :unmount-on-hide="true"
+    :unmount-on-hide="false"
     class="flex h-full min-h-0 flex-col"
   >
     <Page content-class="flex min-h-0 flex-1 flex-col gap-3.5">
@@ -108,6 +108,7 @@ onMounted(() => {
             {{ $t('workflows.openChatAction') }}
           </Button>
           <Button
+            v-if="activeTab === 'builder'"
             :disabled="store.loading"
             size="sm"
             variant="outline"

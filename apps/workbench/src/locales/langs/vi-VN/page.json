@@ -212,8 +212,8 @@
     "moduleWorkspacesDesc": "Quản lý workspace, tổ chức và tài khoản nhóm"
   },
   "actions": {
-    "title": "Actions",
-    "local_ci": "Actions"
+    "title": "Kiểm thử CI",
+    "local_ci": "Kiểm thử CI"
   },
   "backgroundTasks": {
     "title": "Tác vụ nền",

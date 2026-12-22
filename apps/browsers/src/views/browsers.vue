@@ -370,15 +370,20 @@ async function handleRefreshActive() {
         <TabsList
           class="scrollbar-none flex w-full max-w-full flex-nowrap items-center justify-start overflow-x-auto sm:inline-flex sm:w-fit"
         >
-          <TabsTrigger
-            v-for="tab in centerTabs"
-            :key="tab.id"
-            :value="tab.id"
-            class="text-ui-label shrink-0 whitespace-nowrap"
-          >
-            <component :is="tab.icon" />
-            <span>{{ tab.label() }}</span>
-          </TabsTrigger>
+          <template v-for="tab in centerTabs" :key="tab.id">
+            <span
+              v-if="tab.id === 'trash'"
+              aria-hidden="true"
+              class="bg-border mx-1 h-4 w-px shrink-0"
+            ></span>
+            <TabsTrigger
+              :value="tab.id"
+              class="text-ui-label shrink-0 whitespace-nowrap"
+            >
+              <component :is="tab.icon" />
+              <span>{{ tab.label() }}</span>
+            </TabsTrigger>
+          </template>
         </TabsList>
       </template>
 

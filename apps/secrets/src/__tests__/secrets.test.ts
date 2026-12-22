@@ -145,7 +145,7 @@ describe('@operon/secrets store and vxe-table view', () => {
     await nextTick();
 
     expect(errors).toEqual([]);
-    expect(host.textContent).toContain('AES-256-GCM');
+    expect(host.textContent).toContain('secrets.metric_count');
     expect(host.textContent).toContain(
       'C:/Users/demo/.operon/system/secrets.json',
     );
