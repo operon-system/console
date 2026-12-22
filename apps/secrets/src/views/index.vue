@@ -234,21 +234,19 @@ onMounted(() => {
       </Button>
     </template>
 
-    <Alert
-      v-if="store.error"
-      variant="destructive"
-      aria-live="polite"
-      class="flex items-center justify-between gap-3"
-    >
-      <div class="flex items-center gap-2">
-        <AlertTriangle class="size-4 shrink-0" />
-        <AlertDescription class="break-words">
-          {{ store.error }}
-        </AlertDescription>
-      </div>
-      <Button variant="outline" size="sm" @click="refreshAll">
-        {{ $t('common.refresh') }}
-      </Button>
+    <Alert v-if="store.error" variant="destructive" aria-live="polite">
+      <AlertTriangle />
+      <AlertDescription class="flex items-center justify-between gap-3">
+        <span class="min-w-0 break-words">{{ store.error }}</span>
+        <Button
+          variant="outline"
+          size="sm"
+          class="shrink-0"
+          @click="refreshAll"
+        >
+          {{ $t('common.refresh') }}
+        </Button>
+      </AlertDescription>
     </Alert>
 
     <OperonVxeGrid
