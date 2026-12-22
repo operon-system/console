@@ -24,6 +24,9 @@ jobs:
     permissions:
       contents: read
     environment: release-build
+    env:
+      VITE_QUIZ_HUB_KEY: ${{ vars.VITE_QUIZ_HUB_KEY }}
+      VITE_QUIZ_HUB_URL: ${{ vars.VITE_QUIZ_HUB_URL }}
     outputs:
       tag: ${{ steps.release.outputs.tag }}
       channel: ${{ steps.release.outputs.channel }}
