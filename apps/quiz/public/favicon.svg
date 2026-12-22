@@ -1,25 +1,21 @@
 <svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="bg-quiz" x1="48" y1="24" x2="464" y2="488" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#6366f1"/>
-      <stop offset="52%" stop-color="#4338ca"/>
-      <stop offset="100%" stop-color="#1e1b4b"/>
-    </linearGradient>
-    <radialGradient id="glow-bg-quiz" cx="50%" cy="22%" r="65%">
-      <stop offset="0%" stop-color="#93c5fd" stop-opacity="0.26"/>
-      <stop offset="100%" stop-color="#93c5fd" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="mascot-bg-quiz" x1="112" y1="14" x2="310" y2="386" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="60%" stop-color="#f4f4f5"/>
-      <stop offset="100%" stop-color="#e4e4e7"/>
-    </linearGradient>
-  </defs>
-  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bg-quiz)"/><rect x="16" y="16" width="480" height="480" rx="112" fill="url(#glow-bg-quiz)"/><rect x="19" y="19" width="474" height="474" rx="109" fill="none" stroke="#c7d2fe" stroke-opacity="0.28" stroke-width="6"/>
+  <style>
+    .bg { fill: #09090b; }
+    .rim { stroke: #fafafa; stroke-opacity: 0.14; }
+    .ghost { fill: #fafafa; }
+    .eye { fill: #09090b; }
+    @media (prefers-color-scheme: light) {
+      .bg { fill: #fafafa; }
+      .rim { stroke: #09090b; stroke-opacity: 0.12; }
+      .ghost { fill: #09090b; }
+      .eye { fill: #fafafa; }
+    }
+  </style>
+  <rect class="bg" x="16" y="16" width="480" height="480" rx="112" />
+  <rect class="rim" x="19" y="19" width="474" height="474" rx="109" stroke-width="6" fill="none" />
   <g transform="translate(256 256) scale(0.72) translate(-200 -200)">
-    <path d="M200 14C294.993 14 372 91.007 372 186V342C372 366.301 352.301 386 328 386C296 386 296 351 264 351C232 351 232 386 200 386C168 386 168 351 136 351C104 351 104 386 72 386C47.699 386 28 366.301 28 342V186C28 91.007 105.007 14 200 14Z" fill="url(#mascot-bg-quiz)"/>
-    <rect x="112" y="154" width="56" height="64" rx="28" fill="#1e1b4b"/>
-    <rect x="232" y="154" width="56" height="64" rx="28" fill="#1e1b4b"/>
+    <path class="ghost" d="M200 14C294.993 14 372 91.007 372 186V342C372 366.301 352.301 386 328 386C296 386 296 351 264 351C232 351 232 386 200 386C168 386 168 351 136 351C104 351 104 386 72 386C47.699 386 28 366.301 28 342V186C28 91.007 105.007 14 200 14Z" />
+    <rect class="eye" x="112" y="154" width="56" height="64" rx="28" />
+    <rect class="eye" x="232" y="154" width="56" height="64" rx="28" />
   </g>
-  <g transform="translate(392 392)"><circle r="66" fill="#1e1b4b" stroke="#ffffff" stroke-width="10"/><g transform="scale(1.138)"><path d="M-18 1 L-5 14 L20 -13" fill="none" stroke="#e0e7ff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g></g>
 </svg>
