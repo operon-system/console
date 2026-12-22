@@ -15,12 +15,12 @@
       "question": "Trong kiến trúc bộ nhớ JVM (Java 8+), vùng nào dùng để lưu thông tin mô tả của các lớp đã nạp (thay thế `PermGen`)?",
       "questionType": "single",
       "options": [
-        "`Metaspace` (bộ nhớ gốc của JVM)",
         "Thế hệ trẻ",
+        "`Metaspace` (bộ nhớ gốc của JVM)",
         "Thanh ghi PC",
         "Ngăn xếp luồng"
       ],
-      "correctIndices": [0],
+      "correctIndices": [1],
       "explanation": "Từ Java 8, `PermGen` bị loại bỏ và thay bằng `Metaspace` nằm ở bộ nhớ gốc, có thể mở rộng tự động (giới hạn bằng `-XX:MaxMetaspaceSize`).",
       "points": 1,
       "durationSeconds": 60,
@@ -29,7 +29,7 @@
       "hint": "Thông tin về lớp (tên lớp, phương thức) thuộc về 'phòng thiết kế' hay 'kho đồ vật'?",
       "analogy": "Phòng lưu bản vẽ khuôn (Metaspace) khác kho chứa đồ đã làm ra (Heap).",
       "optionExplanations": {
-        "1": "Thế hệ trẻ nằm trong Heap, chứa đối tượng mới.",
+        "0": "Thế hệ trẻ nằm trong Heap, chứa đối tượng mới.",
         "2": "Thanh ghi PC là vùng của luồng, không lưu mô tả lớp.",
         "3": "Ngăn xếp luồng lưu khung gọi hàm, không lưu thông tin mô tả lớp."
       }
@@ -60,12 +60,12 @@
       "question": "Phát biểu nào đúng về từ khóa `volatile` trong Java?",
       "questionType": "single",
       "options": [
+        "Khóa toàn bộ lớp mỗi khi truy cập biến",
         "Đảm bảo tính hiển thị và `happens-before` (chống sắp xếp lại lệnh), nhưng KHÔNG đảm bảo tính nguyên tử cho phép toán như `count++`",
-        "Hoàn toàn thay thế được `synchronized` cho mọi phép cộng/trừ",
         "Khiến biến được lưu trên ổ cứng thay vì RAM",
-        "Khóa toàn bộ lớp mỗi khi truy cập biến"
+        "Hoàn toàn thay thế được `synchronized` cho mọi phép cộng/trừ"
       ],
-      "correctIndices": [0],
+      "correctIndices": [1],
       "explanation": "`count++` gồm 3 bước: đọc - sửa - ghi. `volatile` không loại bỏ được tranh chấp dữ liệu này — cần `AtomicInteger` (CAS) hoặc `synchronized`/`Lock`.",
       "points": 2,
       "durationSeconds": 60,
@@ -74,21 +74,21 @@
       "hint": "`volatile` đảm bảo ai cũng thấy giá trị mới nhất, nhưng nhiều người cùng sửa thì sao?",
       "analogy": "Bảng thông báo ngoài cửa ai cũng đọc được, nhưng nhiều người cùng viết lên một dòng thì chữ rối.",
       "optionExplanations": {
-        "1": "`volatile` không thay được `synchronized`: thiếu đảm bảo nguyên tử.",
+        "0": "`volatile` không khóa lớp; nó chỉ đảm bảo visibility.",
         "2": "Không có chuyện lưu biến ra ổ cứng.",
-        "3": "`volatile` không khóa lớp; nó chỉ đảm bảo visibility."
+        "3": "`volatile` không thay được `synchronized`: thiếu đảm bảo nguyên tử."
       }
     },
     {
       "question": "Khi nào bạn nên chọn `AtomicInteger` thay cho `synchronized`?",
       "questionType": "single",
       "options": [
-        "Khi chỉ cần thao tác nguyên tử đơn giản trên 1 biến (ví dụ bộ đếm) bằng cơ chế CAS không khóa",
         "Khi cần bảo vệ nhiều bước cập nhật phức tạp trên 3 bảng khác nhau cùng lúc",
         "Khi cần gọi I/O mạng bên trong vùng khóa",
-        "Khi ứng dụng chạy đơn luồng và không có chia sẻ dữ liệu"
+        "Khi ứng dụng chạy đơn luồng và không có chia sẻ dữ liệu",
+        "Khi chỉ cần thao tác nguyên tử đơn giản trên 1 biến (ví dụ bộ đếm) bằng cơ chế CAS không khóa"
       ],
-      "correctIndices": [0],
+      "correctIndices": [3],
       "explanation": "`Atomic*` dùng lệnh CAS của CPU (không khóa), rất nhanh cho bộ đếm/cờ khi mức tranh chấp vừa phải. Với bất biến phức tạp liên quan nhiều biến, hãy dùng `synchronized` hoặc `ReentrantLock`.",
       "points": 2,
       "durationSeconds": 60,
@@ -97,9 +97,9 @@
       "hint": "CAS nghĩa là 'so sánh rồi mới đổi' — không cần khóa thì phù hợp việc gì?",
       "analogy": "Máy bán nước: kiểm tra khe còn trống rồi mới bỏ chai, không cần khóa cả cửa hàng.",
       "optionExplanations": {
-        "1": "Bất biến phức tạp nhiều biến thì `AtomicInteger` đơn lẻ không đủ, nên dùng khóa.",
-        "2": "Không giữ khóa khi gọi I/O.",
-        "3": "Đơn luồng thì không cần cả hai."
+        "0": "Bất biến phức tạp nhiều biến thì `AtomicInteger` đơn lẻ không đủ, nên dùng khóa.",
+        "1": "Không giữ khóa khi gọi I/O.",
+        "2": "Đơn luồng thì không cần cả hai."
       }
     },
     {
@@ -127,12 +127,12 @@
       "question": "Cơ chế `happens-before` trong mô hình bộ nhớ Java (JMM) giải quyết bài toán gì?",
       "questionType": "single",
       "options": [
-        "Đảm bảo mọi thay đổi ghi bộ nhớ của hành động A sẽ được hành động B nhìn thấy đúng thứ tự (tính hiển thị và thứ tự)",
         "Tăng tốc độ đọc ghi ổ SSD",
-        "Ép JVM chỉ chạy tối đa 1 nhân CPU",
-        "Tự động giải phóng `FileInputStream`"
+        "Tự động giải phóng `FileInputStream`",
+        "Đảm bảo mọi thay đổi ghi bộ nhớ của hành động A sẽ được hành động B nhìn thấy đúng thứ tự (tính hiển thị và thứ tự)",
+        "Ép JVM chỉ chạy tối đa 1 nhân CPU"
       ],
-      "correctIndices": [0],
+      "correctIndices": [2],
       "explanation": "CPU và trình biên dịch có thể lưu bộ nhớ đệm vào thanh ghi và sắp xếp lại lệnh. `happens-before` (qua `synchronized`, `volatile`, `Thread.start/join`) xác định các điểm đồng bộ chuẩn.",
       "points": 2,
       "durationSeconds": 60,
@@ -141,9 +141,9 @@
       "hint": "Trước khi A nhả khóa và B thu được khóa, mọi thay đổi của A phải đến trước B.",
       "analogy": "Bàn giao ca: người trước ghi xong sổ bàn giao, người sau nhận sổ mới được coi là thấy đủ.",
       "optionExplanations": {
-        "1": "Không liên quan tốc độ SSD.",
-        "2": "Không giới hạn số nhân CPU.",
-        "3": "Không quản lý đóng tài nguyên."
+        "0": "Không liên quan tốc độ SSD.",
+        "1": "Không quản lý đóng tài nguyên.",
+        "3": "Không giới hạn số nhân CPU."
       }
     },
     {
@@ -151,9 +151,9 @@
       "questionType": "single",
       "options": [
         "Dùng hàng đợi không giới hạn hoặc tạo vô số luồng, dễ gây `OutOfMemoryError` khi tải cao",
-        "Không hỗ trợ `Runnable`",
+        "Tự đóng nhóm luồng sau 5 phút dù vẫn còn tác vụ",
         "Chỉ chạy được trên Java 8 mà bị xóa ở Java 21",
-        "Tự đóng nhóm luồng sau 5 phút dù vẫn còn tác vụ"
+        "Không hỗ trợ `Runnable`"
       ],
       "correctIndices": [0],
       "explanation": "Cách tốt nhất: tự tạo `ThreadPoolExecutor` với hàng đợi có giới hạn và `RejectedExecutionHandler` rõ ràng để kiểm soát bộ nhớ khi quá tải.",
@@ -164,9 +164,9 @@
       "hint": "Hàng đợi không giới hạn sẽ giữ mãi các tác vụ đến chậm.",
       "analogy": "Kho chứa không đáy: nhận hết hàng gửi tới cho tới khi tràn kho.",
       "optionExplanations": {
-        "1": "Có hỗ trợ `Runnable` bình thường.",
+        "1": "Không tự đóng pool sau 5 phút.",
         "2": "Vẫn dùng được ở Java 21; vấn đề là hàng đợi/thread không giới hạn.",
-        "3": "Không tự đóng pool sau 5 phút."
+        "3": "Có hỗ trợ `Runnable` bình thường."
       }
     },
     {
@@ -175,8 +175,8 @@
       "options": [
         "`thenApply()` tương tự `map` (biến đổi giá trị); `thenCompose()` tương tự `flatMap` (nối với một `CompletableFuture` bất đồng bộ khác)",
         "`thenApply()` chạy bất đồng bộ còn `thenCompose()` chạy đồng bộ",
-        "`thenCompose()` chỉ dùng để bắt lỗi exception",
-        "Hai hàm này giống nhau hoàn toàn"
+        "Hai hàm này giống nhau hoàn toàn",
+        "`thenCompose()` chỉ dùng để bắt lỗi exception"
       ],
       "correctIndices": [0],
       "explanation": "Dùng `thenApply(res -> ...)` khi cần trả về giá trị thường `U`. Dùng `thenCompose(res -> fetchAsync(res))` khi hàm trả về `CompletableFuture<U>` để tránh bị lồng `CompletableFuture<CompletableFuture<U>>`.",
@@ -188,8 +188,8 @@
       "analogy": "Mở hộp lấy hộp khác bên trong: `thenCompose` mở luôn cả hộp trong, `thenApply` chỉ đổi nhãn.",
       "optionExplanations": {
         "1": "Cả hai đều bất đồng bộ; khác nhau ở cách xử lý kết quả lồng nhau.",
-        "2": "`thenCompose` nối future, không phải bắt lỗi (dùng `exceptionally`/`handle`).",
-        "3": "Khác nhau rõ: `thenApply` trả giá trị thường, `thenCompose` trả future."
+        "2": "Khác nhau rõ: `thenApply` trả giá trị thường, `thenCompose` trả future.",
+        "3": "`thenCompose` nối future, không phải bắt lỗi (dùng `exceptionally`/`handle`)."
       }
     },
     {
@@ -202,7 +202,7 @@
         "Dừng bộ thu gom rác"
       ],
       "correctIndices": [0, 1, 2],
-      "explanation": "Cộng thêm Không thu hồi tài nguyên là đủ 4 điều kiện Coffman. Cách phòng tránh thực tế nhất là **sắp thứ tự khóa**: mọi luồng luôn lấy khóa theo cùng một thứ tự cố định.",
+      "explanation": "Cộng thêm Không thu hồi tài nguyên là đủ 4 điều kiện Coffman. Cách phòng tránh thực tế nhất là sắp thứ tự khóa: mọi luồng luôn lấy khóa theo cùng một thứ tự cố định.",
       "points": 2,
       "durationSeconds": 60,
       "topic": "concurrency",
@@ -217,13 +217,13 @@
       "question": "Đặc điểm nổi bật nhất của `Virtual Threads` (Project Loom, chính thức từ Java 21) là gì?",
       "questionType": "single",
       "options": [
-        "Cực nhẹ (vài KB), do JVM lập lịch trên ít luồng nền tảng, giúp mở rộng hàng trăm nghìn tác vụ I/O chờ đồng thời",
-        "Giúp tính toán nặng CPU-bound (mã hóa, render) nhanh gấp 100 lần luồng nền tảng",
+        "Tự động bỏ qua mọi lỗi `NullPointerException`",
         "Hoàn toàn thay thế GPU",
-        "Tự động bỏ qua mọi lỗi `NullPointerException`"
+        "Cực nhẹ (vài KB), do JVM lập lịch trên ít luồng nền tảng, giúp mở rộng hàng trăm nghìn tác vụ I/O chờ đồng thời",
+        "Giúp tính toán nặng CPU-bound (mã hóa, render) nhanh gấp 100 lần luồng nền tảng"
       ],
-      "correctIndices": [0],
-      "explanation": "`Virtual Threads` tối ưu cho tác vụ **I/O-bound** (gọi HTTP, truy vấn DB): khi chờ, JVM tách nó khỏi luồng vận chuyển để luồng đó phục vụ tác vụ khác. Không làm nhanh tác vụ **CPU-bound**.",
+      "correctIndices": [2],
+      "explanation": "`Virtual Threads` tối ưu cho tác vụ `I/O-bound` (gọi HTTP, truy vấn DB): khi chờ, JVM tách nó khỏi luồng vận chuyển để luồng đó phục vụ tác vụ khác. Không làm nhanh tác vụ `CPU-bound`.",
       "points": 2,
       "durationSeconds": 60,
       "topic": "threads-pools",
@@ -231,21 +231,21 @@
       "hint": "Nhiệm vụ lớn là chờ mạng/đọc đĩa (I/O) hay tính toán nặng CPU?",
       "analogy": "Luồng ảo là nhân viên theo cuốc: chờ khách thì nhường bàn, giỏi xử lý việc phải chờ.",
       "optionExplanations": {
-        "1": "Virtual Threads tối ưu I/O, không tăng tốc CPU-bound nặng.",
-        "2": "Không thay thế GPU.",
-        "3": "Không bỏ qua `NullPointerException`."
+        "0": "Không bỏ qua `NullPointerException`.",
+        "1": "Không thay thế GPU.",
+        "3": "Virtual Threads tối ưu I/O, không tăng tốc CPU-bound nặng."
       }
     },
     {
       "question": "Hiện tượng `pinning` trong Virtual Threads (Java 21) xảy ra khi nào (đã cải thiện ở Java 24)?",
       "questionType": "single",
       "options": [
-        "Khi luồng ảo bị chặn I/O bên trong khối `synchronized` hoặc khung native nên không tách được khỏi luồng vận chuyển",
-        "Khi chạy quá 10 luồng ảo cùng lúc",
         "Khi dùng `List.of()` thay vì `ArrayList`",
+        "Khi chạy quá 10 luồng ảo cùng lúc",
+        "Khi luồng ảo bị chặn I/O bên trong khối `synchronized` hoặc khung native nên không tách được khỏi luồng vận chuyển",
         "Khi truyền tham số kiểu `String`"
       ],
-      "correctIndices": [0],
+      "correctIndices": [2],
       "explanation": "Trên Java 21–23, nếu cần gọi I/O bên trong vùng khóa, hãy thay `synchronized` bằng `ReentrantLock` để tránh pinning làm cạn luồng vận chuyển.",
       "points": 2,
       "durationSeconds": 60,
@@ -254,8 +254,8 @@
       "hint": "Điều gì làm luồng ảo bị 'ghim' vào luồng vận chuyển?",
       "analogy": "Người theo cuốc bị bắt ngồi chờ trong một căn phòng chỉ có chìa khóa cơ (synchronized) thay vì chờ ở sảnh.",
       "optionExplanations": {
+        "0": "Không liên quan cách tạo danh sách.",
         "1": "Pinning không liên quan số lượng luồng ảo.",
-        "2": "Không liên quan cách tạo danh sách.",
         "3": "Không liên quan kiểu tham số."
       }
     },
@@ -263,12 +263,12 @@
       "question": "`ConcurrentHashMap` trong Java 8+ đồng bộ thao tác ghi như thế nào để đạt hiệu năng cao?",
       "questionType": "single",
       "options": [
-        "Dùng CAS cho bucket rỗng và chỉ `synchronized` lên node đầu tiên của bucket bị đụng độ (khóa hạt mịn)",
-        "Khóa toàn bộ Map bằng một `synchronized` duy nhất như `Hashtable`",
         "Không có đồng bộ nào, để mặc tranh chấp dữ liệu",
-        "Sao chép toàn bộ mảng mỗi lần `put()`"
+        "Sao chép toàn bộ mảng mỗi lần `put()`",
+        "Khóa toàn bộ Map bằng một `synchronized` duy nhất như `Hashtable`",
+        "Dùng CAS cho bucket rỗng và chỉ `synchronized` lên node đầu tiên của bucket bị đụng độ (khóa hạt mịn)"
       ],
-      "correctIndices": [0],
+      "correctIndices": [3],
       "explanation": "Nhờ bỏ cơ chế khóa theo segment cố định của Java 7 và khóa ở mức node đầu bucket, `ConcurrentHashMap` từ Java 8+ cho thao tác đọc gần như không khóa và ghi đồng thời rất cao.",
       "points": 2,
       "durationSeconds": 60,
@@ -277,21 +277,21 @@
       "hint": "HashMap khóa cả tủ; ConcurrentHashMap khóa đúng ngăn hồ sơ đang sửa.",
       "analogy": "Tủ hồ sơ nhiều ngăn: ai sửa ngăn nào khóa ngăn đó, không khóa cả tủ.",
       "optionExplanations": {
-        "1": "Đó là `Hashtable` (khóa cả bảng), không phải `ConcurrentHashMap` Java 8+.",
-        "2": "Sai: vẫn có đồng bộ, nếu không sẽ hỏng dữ liệu.",
-        "3": "Không sao chép toàn bộ mảng mỗi lần `put()`; chỉ CAS + khóa node."
+        "0": "Sai: vẫn có đồng bộ, nếu không sẽ hỏng dữ liệu.",
+        "1": "Không sao chép toàn bộ mảng mỗi lần `put()`; chỉ CAS + khóa node.",
+        "2": "Đó là `Hashtable` (khóa cả bảng), không phải `ConcurrentHashMap` Java 8+."
       }
     },
     {
       "question": "`ThreadLocal` có thể gây rò rỉ bộ nhớ trong máy chủ dùng nhóm luồng (Tomcat/Jetty) vì sao?",
       "questionType": "single",
       "options": [
+        "Vì `ThreadLocal` kế thừa trực tiếp từ `RuntimeException`",
         "Luồng trong nhóm luồng sống lâu và được tái sử dụng; nếu không gọi `remove()` thì `value` vẫn bị giữ chặt trong `ThreadLocalMap`",
         "`ThreadLocal` luôn lưu biến ra ổ đĩa",
-        "JVM không thể chạy GC trên ứng dụng web",
-        "Vì `ThreadLocal` kế thừa trực tiếp từ `RuntimeException`"
+        "JVM không thể chạy GC trên ứng dụng web"
       ],
-      "correctIndices": [0],
+      "correctIndices": [1],
       "explanation": "Chỉ `key` (`ThreadLocal`) là tham chiếu yếu (`WeakReference`), còn `value` là tham chiếu mạnh. Luôn gọi `threadLocal.remove()` trong khối `finally` (hoặc dùng `ScopedValue` ở Java mới).",
       "points": 2,
       "durationSeconds": 60,
@@ -300,9 +300,9 @@
       "hint": "Tomcat/Jetty dùng lại cùng vài luồng cho nhiều yêu cầu khác nhau.",
       "analogy": "Nhân viên lâu năm được giao lại nhiều khách; nếu vẫn ôm hồ sơ khách cũ sẽ lẫn sang khách mới.",
       "optionExplanations": {
-        "1": "Không lưu ra ổ đĩa.",
-        "2": "GC vẫn chạy trên ứng dụng web.",
-        "3": "`ThreadLocal` là lớp thường, không kế thừa `RuntimeException`."
+        "0": "`ThreadLocal` là lớp thường, không kế thừa `RuntimeException`.",
+        "2": "Không lưu ra ổ đĩa.",
+        "3": "GC vẫn chạy trên ứng dụng web."
       }
     },
     {
@@ -310,9 +310,9 @@
       "questionType": "single",
       "options": [
         "`ZGC` hướng tới thời gian dừng cực thấp (dưới 1ms đến vài ms) gần như độc lập kích thước Heap; `G1GC` cân bằng tốt giữa thông lượng và thời gian dừng dự đoán được",
+        "`ZGC` tắt hoàn toàn việc dọn bộ nhớ",
         "`G1GC` không hỗ trợ Heap lớn hơn 1GB",
-        "`ZGC` chỉ chạy trên Windows 32-bit",
-        "`ZGC` tắt hoàn toàn việc dọn bộ nhớ"
+        "`ZGC` chỉ chạy trên Windows 32-bit"
       ],
       "correctIndices": [0],
       "explanation": "`G1GC` chia Heap thành các vùng nhỏ và thu gom ưu tiên vùng nhiều rác nhất. `ZGC` (thế hệ từ Java 21+) dùng con trỏ màu và rào chắn tải cho độ trễ siêu thấp.",
@@ -323,21 +323,21 @@
       "hint": "`ZGC` nổi tiếng vì điều gì và đánh đổi ra sao?",
       "analogy": "Người dọn phòng siêu nhanh (dừng việc gần như không đáng kể) khác người dọn cân bằng được việc.",
       "optionExplanations": {
-        "1": "`G1GC` hỗ trợ Heap rất lớn.",
-        "2": "`ZGC` không giới hạn Windows 32-bit.",
-        "3": "`ZGC` vẫn dọn bộ nhớ, chỉ giảm thời gian dừng."
+        "1": "`ZGC` vẫn dọn bộ nhớ, chỉ giảm thời gian dừng.",
+        "2": "`G1GC` hỗ trợ Heap rất lớn.",
+        "3": "`ZGC` không giới hạn Windows 32-bit."
       }
     },
     {
       "question": "Khi ứng dụng báo `java.lang.OutOfMemoryError: Java heap space`, bước chẩn đoán đúng đắn nhất là gì?",
       "questionType": "single",
       "options": [
-        "Bật `-XX:+HeapDumpOnOutOfMemoryError`, phân tích heap dump bằng Eclipse MAT / VisualVM để tìm cây thống trị và GC root đang giữ đối tượng",
-        "Tăng `-Xmx` lên gấp 10 lần và bỏ qua nguyên nhân",
         "Gọi `System.gc()` sau mỗi yêu cầu HTTP",
-        "Tắt Garbage Collector"
+        "Bật `-XX:+HeapDumpOnOutOfMemoryError`, phân tích heap dump bằng Eclipse MAT / VisualVM để tìm cây thống trị và GC root đang giữ đối tượng",
+        "Tắt Garbage Collector",
+        "Tăng `-Xmx` lên gấp 10 lần và bỏ qua nguyên nhân"
       ],
-      "correctIndices": [0],
+      "correctIndices": [1],
       "explanation": "Tăng `-Xmx` chỉ trì hoãn crash nếu đang rò rỉ bộ nhớ. Phân tích heap dump giúp thấy rõ lớp/tập hợp nào đang giữ tham chiếu ngăn GC thu hồi.",
       "points": 2,
       "durationSeconds": 60,
@@ -346,9 +346,9 @@
       "hint": "Không còn ai giữ đối tượng thì GC mới thu hồi được.",
       "analogy": "Phòng đầy đồ không ai dùng: chụp ảnh kho đồ (heap dump) rồi tìm xem ai còn giữ chìa khóa.",
       "optionExplanations": {
-        "1": "Tăng `-Xmx` chỉ trì hoãn crash nếu có rò rỉ.",
-        "2": "`System.gc()` mỗi request không tìm ra nguyên nhân, còn làm chậm hệ thống.",
-        "3": "Tắt GC không khả thi; sẽ cạn bộ nhớ."
+        "0": "`System.gc()` mỗi request không tìm ra nguyên nhân, còn làm chậm hệ thống.",
+        "2": "Tắt GC không khả thi; sẽ cạn bộ nhớ.",
+        "3": "Tăng `-Xmx` chỉ trì hoãn crash nếu có rò rỉ."
       }
     },
     {
@@ -357,12 +357,12 @@
       "mediaType": "code",
       "mediaContent": "class Singleton {\n  private static Singleton instance;\n  public static Singleton get() {\n    if (instance == null) {\n      synchronized (Singleton.class) {\n        if (instance == null) instance = new Singleton();\n      }\n    }\n    return instance;\n  }\n}",
       "options": [
+        "Không thiếu gì cả",
         "Thiếu từ khóa `volatile` trên `instance` để ngăn sắp xếp lại lệnh làm lộ đối tượng chưa khởi tạo xong",
         "Thiếu `throws IOException`",
-        "Phải đổi `instance` thành `public`",
-        "Không thiếu gì cả"
+        "Phải đổi `instance` thành `public`"
       ],
-      "correctIndices": [0],
+      "correctIndices": [1],
       "explanation": "Không có `volatile`, luồng khác có thể thấy `instance != null` trước khi hàm khởi tạo chạy xong. Thực tế gọn nhất là dùng `enum Singleton` hoặc lớp giữ khởi tạo khi cần.",
       "points": 2,
       "durationSeconds": 90,
@@ -371,9 +371,9 @@
       "hint": "Hai luồng kiểm tra `instance == null` rồi mới khởi tạo: cần ngăn thấy `instance` khi chưa tạo xong.",
       "analogy": "Treo biển 'đang mở' trước khi quét dọn xong thì khách vào thấy phòng bừa.",
       "optionExplanations": {
-        "1": "Không liên quan `IOException`.",
-        "2": "`public` không giải quyết an toàn đa luồng.",
-        "3": "Thiếu `volatile` nên chưa an toàn (xem giải thích)."
+        "0": "Thiếu `volatile` nên chưa an toàn (xem giải thích).",
+        "2": "Không liên quan `IOException`.",
+        "3": "`public` không giải quyết an toàn đa luồng."
       },
       "trace": [
         {
@@ -394,12 +394,12 @@
       "question": "Phân biệt `CountDownLatch` và `CyclicBarrier`?",
       "questionType": "single",
       "options": [
-        "`CountDownLatch` chỉ dùng 1 lần (đếm về 0 rồi mở); `CyclicBarrier` cho phép nhóm luồng chờ nhau tại điểm hẹn và tự đặt lại, dùng lại nhiều vòng",
         "`CyclicBarrier` chỉ dùng cho 2 luồng",
+        "Cả hai chỉ dùng trong Swing UI",
         "`CountDownLatch` tự đặt lại mỗi giây",
-        "Cả hai chỉ dùng trong Swing UI"
+        "`CountDownLatch` chỉ dùng 1 lần (đếm về 0 rồi mở); `CyclicBarrier` cho phép nhóm luồng chờ nhau tại điểm hẹn và tự đặt lại, dùng lại nhiều vòng"
       ],
-      "correctIndices": [0],
+      "correctIndices": [3],
       "explanation": "`CountDownLatch` hợp khi luồng chính đợi N dịch vụ khởi động xong. `CyclicBarrier` hợp với tính toán chia giai đoạn lặp lại.",
       "points": 2,
       "durationSeconds": 60,
@@ -408,21 +408,21 @@
       "hint": "Một bên đếm lùi mở cổng một lần, một bên chờ nhau tại vạch và đặt lại chạy vòng mới.",
       "analogy": "Cổng đếm ngược mở một lần khác vạch xuất phát cho các vận động viên chạy lại nhiều vòng.",
       "optionExplanations": {
-        "1": "`CyclicBarrier` dùng cho số luồng bất kỳ (từ 2 trở lên).",
-        "2": "`CountDownLatch` không tự đặt lại.",
-        "3": "Cả hai dùng trong mọi ứng dụng Java, không riêng Swing."
+        "0": "`CyclicBarrier` dùng cho số luồng bất kỳ (từ 2 trở lên).",
+        "1": "Cả hai dùng trong mọi ứng dụng Java, không riêng Swing.",
+        "2": "`CountDownLatch` không tự đặt lại."
       }
     },
     {
       "question": "Điều gì xảy ra khi gọi `thread.run()` trực tiếp thay vì `thread.start()`?",
       "questionType": "single",
       "options": [
-        "Đoạn mã chạy đồng bộ trên chính luồng hiện tại (không tạo luồng hệ điều hành hay luồng ảo mới)",
-        "JVM ném lỗi `IllegalThreadStateException`",
+        "Mã bị bỏ qua hoàn toàn",
         "Tạo 2 luồng chạy song song",
-        "Mã bị bỏ qua hoàn toàn"
+        "JVM ném lỗi `IllegalThreadStateException`",
+        "Đoạn mã chạy đồng bộ trên chính luồng hiện tại (không tạo luồng hệ điều hành hay luồng ảo mới)"
       ],
-      "correctIndices": [0],
+      "correctIndices": [3],
       "explanation": "`start()` mới yêu cầu JVM tạo luồng mới và lên lịch chạy `run()`. Gọi `run()` chỉ là gọi phương thức bình thường trên luồng gọi nó.",
       "points": 1,
       "durationSeconds": 60,
@@ -431,9 +431,9 @@
       "hint": "`start()` nhờ hệ điều hành/lập lịch tạo luồng mới; `run()` chỉ là lời gọi hàm thường.",
       "analogy": "Bấm nút 'khởi động máy mới' khác tự tay quay bánh đà ngay tại chỗ.",
       "optionExplanations": {
-        "1": "`IllegalThreadStateException` xảy ra khi gọi `start()` lần hai, không phải `run()`.",
-        "2": "Không tạo thêm luồng nào khi gọi `run()` trực tiếp.",
-        "3": "Mã vẫn chạy, chỉ là chạy đồng bộ."
+        "0": "Mã vẫn chạy, chỉ là chạy đồng bộ.",
+        "1": "Không tạo thêm luồng nào khi gọi `run()` trực tiếp.",
+        "2": "`IllegalThreadStateException` xảy ra khi gọi `start()` lần hai, không phải `run()`."
       }
     },
     {
@@ -463,9 +463,9 @@
       "questionType": "single",
       "options": [
         "Phát hiện đối tượng không thoát khỏi phạm vi của hàm/luồng để tối ưu thay thế bằng biến cục bộ và loại bỏ khóa",
+        "Loại bỏ exception `try/catch` khỏi mã nguồn",
         "Ngăn người dùng nhấn phím Escape trong ứng dụng CLI",
-        "Mã hóa toàn bộ String chống SQL Injection",
-        "Loại bỏ exception `try/catch` khỏi mã nguồn"
+        "Mã hóa toàn bộ String chống SQL Injection"
       ],
       "correctIndices": [0],
       "explanation": "Nhờ Escape Analysis, JIT có thể bỏ bớt chi phí cấp phát trên Heap và bỏ khóa thừa trên đối tượng chỉ sống cục bộ trong 1 luồng.",
@@ -476,20 +476,20 @@
       "hint": "Nếu đối tượng không lọt ra ngoài phạm vi hàm/luồng thì không cần cấp phát trên Heap hay giữ khóa.",
       "analogy": "Đồ dùng xong trong phòng thì khỏi cần xếp lên kho chung (bỏ cấp phát Heap) và khỏi khóa cửa kho.",
       "optionExplanations": {
-        "1": "Không liên quan phím Escape.",
-        "2": "Không liên quan mã hóa/SQL Injection.",
-        "3": "Không xóa try/catch khỏi mã nguồn."
+        "1": "Không xóa try/catch khỏi mã nguồn.",
+        "2": "Không liên quan phím Escape.",
+        "3": "Không liên quan mã hóa/SQL Injection."
       }
     },
     {
       "question": "Khác nhau giữa `-Xms` và `-Xmx` khi chạy JVM là gì?",
       "options": [
-        "`-Xms` là kích thước Heap ban đầu, `-Xmx` là kích thước Heap tối đa",
-        "`-Xms` giới hạn Metaspace, `-Xmx` giới hạn Heap",
         "`-Xms` là số luồng tối đa, `-Xmx` là bộ nhớ đệm CPU",
-        "Cả hai đều là kích thước Stack của mỗi luồng"
+        "Cả hai đều là kích thước Stack của mỗi luồng",
+        "`-Xms` giới hạn Metaspace, `-Xmx` giới hạn Heap",
+        "`-Xms` là kích thước Heap ban đầu, `-Xmx` là kích thước Heap tối đa"
       ],
-      "correctIndices": [0],
+      "correctIndices": [3],
       "topic": "jvm-memory",
       "level": "recognize",
       "points": 1,
@@ -497,21 +497,22 @@
       "hint": "Một tham số dùng khi khởi động, một tham số dùng làm trần.",
       "analogy": "Thuê kho: `-Xms` là số kệ dựng sẵn từ đầu, `-Xmx` là sức chứa tối đa được phép dựng thêm.",
       "optionExplanations": {
-        "1": "Metaspace có tham số riêng (`-XX:MaxMetaspaceSize`); cả hai đều nói về Heap.",
-        "2": "Hai tham số này không liên quan số luồng hay bộ nhớ đệm CPU.",
-        "3": "Stack mỗi luồng điều chỉnh bằng `-Xss`."
+        "0": "Hai tham số này không liên quan số luồng hay bộ nhớ đệm CPU.",
+        "1": "Stack mỗi luồng điều chỉnh bằng `-Xss`.",
+        "2": "Metaspace có tham số riêng (`-XX:MaxMetaspaceSize`); cả hai đều nói về Heap."
       },
-      "explanation": "`-Xms` đặt kích thước Heap ban đầu, `-Xmx` đặt trần Heap tối đa; Heap có thể tăng từ `-Xms` đến `-Xmx`."
+      "explanation": "`-Xms` đặt kích thước Heap ban đầu, `-Xmx` đặt trần Heap tối đa; Heap có thể tăng từ `-Xms` đến `-Xmx`.",
+      "questionType": "single"
     },
     {
       "question": "Heap của JVM được chia thành những vùng chính nào?",
       "options": [
-        "Thế hệ trẻ (Eden, Survivor) và thế hệ già (Old)",
-        "Metaspace và PC Register",
         "Chỉ có một vùng duy nhất, không chia",
-        "Stack và Heap"
+        "Stack và Heap",
+        "Thế hệ trẻ (Eden, Survivor) và thế hệ già (Old)",
+        "Metaspace và PC Register"
       ],
-      "correctIndices": [0],
+      "correctIndices": [2],
       "topic": "jvm-memory",
       "level": "recognize",
       "points": 1,
@@ -519,21 +520,22 @@
       "hint": "Đối tượng mới sinh ra ở đâu, sống lâu rồi chuyển đi đâu?",
       "analogy": "Nhà trẻ (Eden) cho đối tượng mới; ai sống thọ qua vài lần dọn sẽ chuyển sang khu người lớn (Old).",
       "optionExplanations": {
-        "1": "Metaspace không nằm trong Heap, PC Register là vùng của luồng.",
-        "2": "Heap nội bộ được chia thế hệ để tối ưu thu gom rác.",
-        "3": "Stack là vùng riêng của luồng, không phải cách chia Heap."
+        "0": "Heap nội bộ được chia thế hệ để tối ưu thu gom rác.",
+        "1": "Stack là vùng riêng của luồng, không phải cách chia Heap.",
+        "3": "Metaspace không nằm trong Heap, PC Register là vùng của luồng."
       },
-      "explanation": "Heap chia thế hệ trẻ (Eden + 2 Survivor) và thế hệ già (Old); đối tượng sống lâu được thăng cấp sang Old."
+      "explanation": "Heap chia thế hệ trẻ (Eden + 2 Survivor) và thế hệ già (Old); đối tượng sống lâu được thăng cấp sang Old.",
+      "questionType": "single"
     },
     {
       "question": "Khi nào một đối tượng trên Heap trở thành ứng viên để GC thu hồi?",
       "options": [
-        "Khi không còn bất kỳ tham chiếu mạnh nào từ GC root trỏ tới nó",
         "Khi biến con trỏ trỏ tới nó bằng `null` ở bất kỳ đâu trên máy",
-        "Ngay khi phương thức khởi tạo của nó chạy xong",
-        "Khi `hashCode()` của nó bị gọi quá 2 lần"
+        "Khi không còn bất kỳ tham chiếu mạnh nào từ GC root trỏ tới nó",
+        "Khi `hashCode()` của nó bị gọi quá 2 lần",
+        "Ngay khi phương thức khởi tạo của nó chạy xong"
       ],
-      "correctIndices": [0],
+      "correctIndices": [1],
       "topic": "jvm-gc",
       "level": "understand",
       "points": 1,
@@ -541,21 +543,22 @@
       "hint": "GC không đếm số người 'quên' đối tượng, nó kiểm tra đường đi từ GC root.",
       "analogy": "Một căn phòng bị bỏ hoang khi không còn ai giữ chìa khóa; chỉ cần một người bạn còn giữ chìa thì vẫn chưa dọn được.",
       "optionExplanations": {
-        "1": "Chỉ cần một đường tham chiếu mạnh từ GC root là đối tượng vẫn còn sống.",
-        "2": "Khi còn tham chiếu tới đối tượng thì nó vẫn sống; constructor xong chưa đủ để GC.",
-        "3": "`hashCode()` không ảnh hưởng vòng đời đối tượng."
+        "0": "Chỉ cần một đường tham chiếu mạnh từ GC root là đối tượng vẫn còn sống.",
+        "2": "`hashCode()` không ảnh hưởng vòng đời đối tượng.",
+        "3": "Khi còn tham chiếu tới đối tượng thì nó vẫn sống; constructor xong chưa đủ để GC."
       },
-      "explanation": "GC thu hồi đối tượng khi nó không thể đi tới từ các GC root (biến trên Stack, trường tĩnh, JNI...) bằng tham chiếu mạnh."
+      "explanation": "GC thu hồi đối tượng khi nó không thể đi tới từ các GC root (biến trên Stack, trường tĩnh, JNI...) bằng tham chiếu mạnh.",
+      "questionType": "single"
     },
     {
       "question": "Minor GC khác Full GC chủ yếu ở điểm nào?",
       "options": [
-        "Minor GC dọn thế hệ trẻ (thường nhanh); Full GC dọn cả Heap và Metaspace (thường chậm)",
         "Minor GC dọn Old, Full GC dọn Young",
         "Minor GC do lập trình viên gọi, Full GC do JVM tự chạy",
-        "Hai loại giống hệt nhau, chỉ khác tên"
+        "Hai loại giống hệt nhau, chỉ khác tên",
+        "Minor GC dọn thế hệ trẻ (thường nhanh); Full GC dọn cả Heap và Metaspace (thường chậm)"
       ],
-      "correctIndices": [0],
+      "correctIndices": [3],
       "topic": "jvm-gc",
       "level": "understand",
       "points": 1,
@@ -563,19 +566,20 @@
       "hint": "Tên 'minor' và 'full' gợi ý phạm vi quét.",
       "analogy": "Nhặt rác quanh sân chơi (nhanh) khác tổng vệ sinh cả ngôi nhà (lâu và dừng mọi thứ).",
       "optionExplanations": {
-        "1": "Ngược lại: Minor GC tập trung ở Young; Old được dọn trong major/Full GC.",
-        "2": "Cả hai chủ yếu do JVM quyết định theo ngưỡng bộ nhớ, không chỉ do lập trình viên gọi `System.gc()`.",
-        "3": "Khác rõ về phạm vi và thời gian dừng."
+        "0": "Ngược lại: Minor GC tập trung ở Young; Old được dọn trong major/Full GC.",
+        "1": "Cả hai chủ yếu do JVM quyết định theo ngưỡng bộ nhớ, không chỉ do lập trình viên gọi `System.gc()`.",
+        "2": "Khác rõ về phạm vi và thời gian dừng."
       },
-      "explanation": "Minor GC dọn Young nên nhanh và thường xuyên; Full GC bao quát cả Young + Old (và các vùng liên quan) nên tốn thời gian dừng lâu hơn."
+      "explanation": "Minor GC dọn Young nên nhanh và thường xuyên; Full GC bao quát cả Young + Old (và các vùng liên quan) nên tốn thời gian dừng lâu hơn.",
+      "questionType": "single"
     },
     {
       "question": "`Thread.start()` tạo ra quan hệ `happens-before` nào và tới đâu?",
       "options": [
         "Mọi thao tác của luồng gọi trước `start()` sẽ hiển thị cho luồng mới sau khi nó bắt đầu chạy",
-        "Luồng con tự thấy mọi thay đổi của luồng khác mà không cần đồng bộ",
+        "Không có quan hệ nào; `start()` chỉ là lời gọi hàm",
         "`start()` tạo happens-before giữa hai luồng chạy song song cho tới khi cả hai kết thúc",
-        "Không có quan hệ nào; `start()` chỉ là lời gọi hàm"
+        "Luồng con tự thấy mọi thay đổi của luồng khác mà không cần đồng bộ"
       ],
       "correctIndices": [0],
       "topic": "java-memory",
@@ -585,19 +589,20 @@
       "hint": "Luồng cha chuẩn bị dữ liệu rồi mới tạo luồng con: luồng con có thấy dữ liệu đó không?",
       "analogy": "Mẹ dọn bàn xong mới đánh thức con dậy: con thức giấc sẽ thấy bàn đã sẵn sàng.",
       "optionExplanations": {
-        "1": "Không có quan hệ chuyển giao giữa các luồng khác tự động; cần đồng bộ.",
+        "1": "`Thread.start()` là một trong các luật happens-before theo JMM.",
         "2": "Quan hệ chỉ bảo đảm theo hướng thao tác trước `start()` → luồng mới, không bền cho kết thúc.",
-        "3": "`Thread.start()` là một trong các luật happens-before theo JMM."
+        "3": "Không có quan hệ chuyển giao giữa các luồng khác tự động; cần đồng bộ."
       },
-      "explanation": "Theo JMM, mọi thao tác trong luồng cha trước `start()` happens-before mọi thao tác trong luồng mới; tương tự `join()` tạo quan hệ chiều ngược lại."
+      "explanation": "Theo JMM, mọi thao tác trong luồng cha trước `start()` happens-before mọi thao tác trong luồng mới; tương tự `join()` tạo quan hệ chiều ngược lại.",
+      "questionType": "single"
     },
     {
       "question": "Vì sao thao tác đọc/ghi biến `long` hoặc `double` không `volatile` giữa hai luồng cần đồng bộ?",
       "options": [
         "JMM cho phép JVM thực hiện đọc/ghi 64-bit không nguyên tử, có thể thấy nửa giá trị cũ nửa giá trị mới",
         "`long`/`double` không thể đặt trong biến tĩnh",
-        "JVM luôn chuyển chúng thành `String` khi chia sẻ",
-        "Chúng chỉ dùng được trong `synchronized`"
+        "Chúng chỉ dùng được trong `synchronized`",
+        "JVM luôn chuyển chúng thành `String` khi chia sẻ"
       ],
       "correctIndices": [0],
       "topic": "java-memory",
@@ -608,18 +613,19 @@
       "analogy": "Ghi một dòng dài bằng hai lần viết bảng: người đọc lúc giữa chừng có thể thấy nửa dòng cũ nửa dòng mới.",
       "optionExplanations": {
         "1": "Không liên quan biến tĩnh; biến instance cũng cần đồng bộ khi chia sẻ.",
-        "2": "Không có chuyển kiểu ngầm sang `String`.",
-        "3": "`volatile` hoặc `synchronized` đều giải quyết được; không bắt buộc chỉ `synchronized`."
+        "2": "`volatile` hoặc `synchronized` đều giải quyết được; không bắt buộc chỉ `synchronized`.",
+        "3": "Không có chuyển kiểu ngầm sang `String`."
       },
-      "explanation": "Theo JLS, đọc/ghi `long`/`double` không `volatile` có thể bị xem như hai thao tác 32-bit, nên đọc có thể thấy giá trị bị xé; khai báo `volatile` hoặc dùng khóa để đảm bảo nguyên tử."
+      "explanation": "Theo JLS, đọc/ghi `long`/`double` không `volatile` có thể bị xem như hai thao tác 32-bit, nên đọc có thể thấy giá trị bị xé; khai báo `volatile` hoặc dùng khóa để đảm bảo nguyên tử.",
+      "questionType": "single"
     },
     {
       "question": "Thứ tự các trạng thái vòng đời của một luồng Java là gì?",
       "options": [
         "NEW → RUNNABLE → (BLOCKED / WAITING / TIMED_WAITING) → TERMINATED",
-        "NEW → RUNNING → STOPPED",
         "NEW → WAITING → RUNNABLE → DEAD",
-        "RUNNABLE → NEW → BLOCKED → TERMINATED"
+        "RUNNABLE → NEW → BLOCKED → TERMINATED",
+        "NEW → RUNNING → STOPPED"
       ],
       "correctIndices": [0],
       "topic": "threads-pools",
@@ -629,21 +635,22 @@
       "hint": "Có những lúc luồng đang chạy lại phải chờ khóa hoặc chờ hẹn giờ.",
       "analogy": "Một nhân viên mới vào (mới tạo) → sẵn sàng nhận việc → có thể đang chờ khóa/phòng/chờ giờ → nghỉ việc.",
       "optionExplanations": {
-        "1": "Java không có trạng thái RUNNING riêng; 'đang chạy' nằm trong RUNNABLE.",
-        "2": "Luồng không bỏ qua trạng thái và tên `DEAD` không phải tên chuẩn trong `Thread.State`.",
-        "3": "Không thể RUNNABLE trước khi được tạo mới; thứ tự đúng bắt đầu từ NEW."
+        "1": "Luồng không bỏ qua trạng thái và tên `DEAD` không phải tên chuẩn trong `Thread.State`.",
+        "2": "Không thể RUNNABLE trước khi được tạo mới; thứ tự đúng bắt đầu từ NEW.",
+        "3": "Java không có trạng thái RUNNING riêng; 'đang chạy' nằm trong RUNNABLE."
       },
-      "explanation": "`Thread.State` gồm NEW, RUNNABLE, BLOCKED (chờ monitor), WAITING, TIMED_WAITING và TERMINATED."
+      "explanation": "`Thread.State` gồm NEW, RUNNABLE, BLOCKED (chờ monitor), WAITING, TIMED_WAITING và TERMINATED.",
+      "questionType": "single"
     },
     {
       "question": "`ExecutorService.shutdown()` khác `shutdownNow()` ở điểm nào?",
       "options": [
-        "`shutdown()` ngừng nhận việc mới và để tác vụ đã gửi chạy tiếp; `shutdownNow()` cố ngắt tác vụ đang chạy và trả về danh sách chưa chạy",
-        "`shutdown()` luôn dừng ngay lập tức; `shutdownNow()` mới chờ",
         "`shutdownNow()` không có tác dụng gì khác",
+        "`shutdown()` luôn dừng ngay lập tức; `shutdownNow()` mới chờ",
+        "`shutdown()` ngừng nhận việc mới và để tác vụ đã gửi chạy tiếp; `shutdownNow()` cố ngắt tác vụ đang chạy và trả về danh sách chưa chạy",
         "`shutdown()` chỉ dành cho `Thread` thường"
       ],
-      "correctIndices": [0],
+      "correctIndices": [2],
       "topic": "threads-pools",
       "level": "understand",
       "points": 1,
@@ -651,21 +658,22 @@
       "hint": "Một lệnh là 'ngừng nhận khách, làm nốt khách đang chờ'; lệnh kia là 'dừng ngay'.",
       "analogy": "Đóng cửa nhà hàng: vẫn phục vụ khách đã gọi món (`shutdown`) khác tắt đèn cho khách về ngay (`shutdownNow`).",
       "optionExplanations": {
+        "0": "`shutdownNow()` trả về `List<Runnable>` các tác vụ bị bỏ lại.",
         "1": "Mô tả ngược lại: `shutdown()` là 'mềm', `shutdownNow()` là 'mạnh tay'.",
-        "2": "`shutdownNow()` trả về `List<Runnable>` các tác vụ bị bỏ lại.",
         "3": "Cả hai là phương thức của `ExecutorService`."
       },
-      "explanation": "`shutdown()` ngừng nhận tác vụ mới và để tác vụ đã gửi chạy tiếp; `shutdownNow()` cố dừng các tác vụ đang chạy (qua interrupt) và trả về các tác vụ chưa bắt đầu."
+      "explanation": "`shutdown()` ngừng nhận tác vụ mới và để tác vụ đã gửi chạy tiếp; `shutdownNow()` cố dừng các tác vụ đang chạy (qua interrupt) và trả về các tác vụ chưa bắt đầu.",
+      "questionType": "single"
     },
     {
       "question": "Khi nên dùng `ExecutorService` thay vì tự `new Thread(...)` cho từng tác vụ?",
       "options": [
+        "Khi không cần chạy bất đồng bộ",
         "Khi có nhiều tác vụ: pool tái sử dụng luồng, giới hạn số luồng và quản lý vòng đời tập trung tốt hơn",
         "Chỉ khi cần chạy đúng một tác vụ trong ứng dụng",
-        "Khi không cần chạy bất đồng bộ",
         "`ExecutorService` chỉ dùng cho cơ sở dữ liệu"
       ],
-      "correctIndices": [0],
+      "correctIndices": [1],
       "topic": "concurrency",
       "level": "understand",
       "points": 1,
@@ -673,21 +681,22 @@
       "hint": "Tạo luồng mới cho mỗi tác vụ có chi phí và khó giới hạn số lượng.",
       "analogy": "Thuê nhân viên theo giờ ở công ty nhân sự (pool) khác lần nào có việc lại tự tuyển người mới.",
       "optionExplanations": {
-        "1": "Một tác vụ đơn lẻ thì `new Thread` hoặc `CompletableFuture.runAsync` cũng đủ.",
-        "2": "Nó sinh ra chính là để chạy tác vụ bất đồng bộ.",
+        "0": "Nó sinh ra chính là để chạy tác vụ bất đồng bộ.",
+        "2": "Một tác vụ đơn lẻ thì `new Thread` hoặc `CompletableFuture.runAsync` cũng đủ.",
         "3": "Nó chung cho mọi loại tác vụ, không chỉ cơ sở dữ liệu."
       },
-      "explanation": "Pool tái sử dụng luồng (giảm chi phí tạo/hủy), giới hạn tài nguyên, hỗ trợ `Callable`/`Future`, `invokeAll` và quản lý vòng đời qua `shutdown`."
+      "explanation": "Pool tái sử dụng luồng (giảm chi phí tạo/hủy), giới hạn tài nguyên, hỗ trợ `Callable`/`Future`, `invokeAll` và quản lý vòng đời qua `shutdown`.",
+      "questionType": "single"
     },
     {
       "question": "`Race condition` xảy ra khi nào?",
       "options": [
-        "Khi kết quả phụ thuộc vào thứ tự xen kẽ của các thao tác truy cập đồng thời vào dữ liệu chia sẻ",
-        "Khi chương trình chạy quá nhanh",
+        "Khi biến được khai báo `final`",
         "Khi một luồng chạy một mình",
-        "Khi biến được khai báo `final`"
+        "Khi kết quả phụ thuộc vào thứ tự xen kẽ của các thao tác truy cập đồng thời vào dữ liệu chia sẻ",
+        "Khi chương trình chạy quá nhanh"
       ],
-      "correctIndices": [0],
+      "correctIndices": [2],
       "topic": "concurrency",
       "level": "understand",
       "points": 1,
@@ -695,11 +704,12 @@
       "hint": "Hai người cùng đọc-sửa-ghi một con số trên bảng.",
       "analogy": "Hai người cùng ghi sổ quỹ: ai ghi sau có thể đè mất số của người trước.",
       "optionExplanations": {
-        "1": "Tốc độ chạy chậm hay nhanh chỉ làm lỗi hiện thường xuyên hơn hoặc hiếm hơn.",
-        "2": "Một luồng đơn thì không có tranh chấp đồng thời.",
-        "3": "`final` cho tham chiếu không đảm bảo nội dung đối tượng bất biến."
+        "0": "`final` cho tham chiếu không đảm bảo nội dung đối tượng bất biến.",
+        "1": "Một luồng đơn thì không có tranh chấp đồng thời.",
+        "3": "Tốc độ chạy chậm hay nhanh chỉ làm lỗi hiện thường xuyên hơn hoặc hiếm hơn."
       },
-      "explanation": "Race condition do nhiều luồng truy cập dữ liệu chia sẻ không đồng bộ, thứ tự thực thi xen kẽ làm kết quả sai; cần khóa, CAS hoặc tránh chia sẻ trạng thái."
+      "explanation": "Race condition do nhiều luồng truy cập dữ liệu chia sẻ không đồng bộ, thứ tự thực thi xen kẽ làm kết quả sai; cần khóa, CAS hoặc tránh chia sẻ trạng thái.",
+      "questionType": "single"
     }
   ],
   "lessons": [

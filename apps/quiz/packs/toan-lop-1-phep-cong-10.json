@@ -1,4 +1,5 @@
 {
+  "$schema": "./quiz-pack.schema.json",
   "id": "toan-lop-1-phep-cong-10",
   "slug": "toan-lop-1-phep-cong-10",
   "title": "Toán lớp 1: Phép cộng trong phạm vi 10",
@@ -59,7 +60,7 @@
       "questionType": "single",
       "options": ["5", "6", "4", "8"],
       "correctIndices": [1],
-      "explanation": "Vì 4 + 6 = 10.",
+      "explanation": "Đếm thêm từ 4 đến 10: cần thêm 6 nữa (4 + 6 = 10).",
       "points": 1,
       "durationSeconds": 45
     },
@@ -131,7 +132,7 @@
       "questionType": "single",
       "options": ["6", "5", "3", "2"],
       "correctIndices": [2],
-      "explanation": "Vì 5 + 3 = 8.",
+      "explanation": "Đếm thêm từ 5 đến 8: cần thêm 3 nữa (5 + 3 = 8).",
       "points": 1,
       "durationSeconds": 45
     },
@@ -140,7 +141,7 @@
       "questionType": "single",
       "options": ["3", "7", "8", "5"],
       "correctIndices": [3],
-      "explanation": "Vì 5 + 3 = 8.",
+      "explanation": "Lấy 8 bớt đi 3 còn 5, thử lại: 5 + 3 = 8.",
       "points": 1,
       "durationSeconds": 45
     },
@@ -212,7 +213,7 @@
       "questionType": "single",
       "options": ["4", "3", "2", "1"],
       "correctIndices": [1],
-      "explanation": "Vì 6 + 3 = 9.",
+      "explanation": "Đếm thêm từ 6 đến 9: cần thêm 3 nữa (6 + 3 = 9).",
       "points": 1,
       "durationSeconds": 45
     },
@@ -230,7 +231,7 @@
       "questionType": "single",
       "options": ["2", "3", "1", "0"],
       "correctIndices": [2],
-      "explanation": "Vì 1 + 5 = 6.",
+      "explanation": "Lấy 6 bớt đi 5 còn 1, thử lại: 1 + 5 = 6.",
       "points": 1,
       "durationSeconds": 45
     },
@@ -293,7 +294,7 @@
       "questionType": "single",
       "options": ["1", "4", "2", "0"],
       "correctIndices": [2],
-      "explanation": "Vì 2 + 5 = 7.",
+      "explanation": "Lấy 7 bớt đi 5 còn 2, thử lại: 2 + 5 = 7.",
       "points": 1,
       "durationSeconds": 45
     },
@@ -324,5 +325,6 @@
       "points": 1,
       "durationSeconds": 45
     }
-  ]
+  ],
+  "logo": "/logos/math.svg"
 }

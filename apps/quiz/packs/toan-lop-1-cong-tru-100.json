@@ -1,4 +1,5 @@
 {
+  "$schema": "./quiz-pack.schema.json",
   "id": "toan-lop-1-cong-tru-100",
   "slug": "toan-lop-1-cong-tru-100",
   "title": "Toán lớp 1: Cộng, trừ trong phạm vi 100",
@@ -32,7 +33,7 @@
       "questionType": "single",
       "options": ["43", "53", "46", "33"],
       "correctIndices": [0],
-      "explanation": "48 - 5 = 43.",
+      "explanation": "Tách chục và đơn vị: 8 - 5 = 3, giữ nguyên 4 chục nên được 43.",
       "points": 1,
       "durationSeconds": 45
     },
@@ -86,7 +87,7 @@
       "questionType": "single",
       "options": ["59", "57", "62", "58"],
       "correctIndices": [0],
-      "explanation": "53 + 6 = 59.",
+      "explanation": "Tách chục và đơn vị: 3 + 6 = 9, ghép với 5 chục được 59.",
       "points": 1,
       "durationSeconds": 45
     },
@@ -131,7 +132,7 @@
       "questionType": "single",
       "options": ["38", "39", "34", "37"],
       "correctIndices": [3],
-      "explanation": "30 + 7 = 37.",
+      "explanation": "3 chục cộng thêm 7 đơn vị bằng 37.",
       "points": 1,
       "durationSeconds": 45
     },
@@ -212,7 +213,7 @@
       "questionType": "single",
       "options": ["85", "84", "88", "75"],
       "correctIndices": [0],
-      "explanation": "89 - 4 = 85.",
+      "explanation": "Tách chục và đơn vị: 9 - 4 = 5, giữ nguyên 8 chục nên được 85.",
       "points": 1,
       "durationSeconds": 45
     },
@@ -221,7 +222,7 @@
       "questionType": "single",
       "options": ["27", "15", "25", "28"],
       "correctIndices": [2],
-      "explanation": "75 - 25 = 50.",
+      "explanation": "Lấy số bị trừ trừ đi hiệu: 75 - 50 = 25 (thử lại: 75 - 25 = 50).",
       "points": 2,
       "durationSeconds": 45
     },
@@ -230,7 +231,7 @@
       "questionType": "single",
       "options": ["32", "29", "26", "31"],
       "correctIndices": [1],
-      "explanation": "24 + 5 = 29.",
+      "explanation": "Tách chục và đơn vị: 4 + 5 = 9, ghép với 2 chục được 29.",
       "points": 1,
       "durationSeconds": 45
     },
@@ -239,7 +240,7 @@
       "questionType": "single",
       "options": ["63", "60", "61", "58"],
       "correctIndices": [1],
-      "explanation": "67 - 7 = 60.",
+      "explanation": "67 gồm 6 chục và 7 đơn vị; bớt 7 đơn vị còn tròn 60.",
       "points": 1,
       "durationSeconds": 45
     },
@@ -257,7 +258,7 @@
       "questionType": "single",
       "options": ["70", "63", "60", "57"],
       "correctIndices": [2],
-      "explanation": "60 - 20 = 40.",
+      "explanation": "Muốn tìm số bị trừ, lấy hiệu cộng số trừ: 40 + 20 = 60.",
       "points": 2,
       "durationSeconds": 45
     },
@@ -311,9 +312,10 @@
       "questionType": "single",
       "options": ["81", "79", "69", "82"],
       "correctIndices": [1],
-      "explanation": "71 + 8 = 79.",
+      "explanation": "Tách chục và đơn vị: 1 + 8 = 9, ghép với 7 chục được 79.",
       "points": 1,
       "durationSeconds": 45
     }
-  ]
+  ],
+  "logo": "/logos/math.svg"
 }

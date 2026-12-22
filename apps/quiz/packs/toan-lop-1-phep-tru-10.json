@@ -1,4 +1,5 @@
 {
+  "$schema": "./quiz-pack.schema.json",
   "id": "toan-lop-1-phep-tru-10",
   "slug": "toan-lop-1-phep-tru-10",
   "title": "Toán lớp 1: Phép trừ trong phạm vi 10",
@@ -63,7 +64,7 @@
       "questionType": "single",
       "options": ["8", "4", "3", "5"],
       "correctIndices": [3],
-      "explanation": "8 bớt 3 còn 5.",
+      "explanation": "Đếm lùi từ 8 đi 3 bước (7, 6, 5) nên 8 - 3 = 5.",
       "points": 1,
       "durationSeconds": 45
     },
@@ -126,7 +127,7 @@
       "questionType": "single",
       "options": ["5", "6", "3", "4"],
       "correctIndices": [0],
-      "explanation": "9 bớt 4 còn 5.",
+      "explanation": "Đếm lùi từ 9 đi 4 bước (8, 7, 6, 5) nên 9 - 4 = 5.",
       "points": 1,
       "durationSeconds": 45
     },
@@ -227,7 +228,7 @@
       "questionType": "single",
       "options": ["9", "8", "5", "7"],
       "correctIndices": [3],
-      "explanation": "9 bớt 2 còn 7.",
+      "explanation": "Đếm lùi từ 9 đi 2 bước (8, 7) nên 9 - 2 = 7.",
       "points": 1,
       "durationSeconds": 45
     },
@@ -310,7 +311,7 @@
       "questionType": "single",
       "options": ["4", "2", "3", "1"],
       "correctIndices": [3],
-      "explanation": "6 bớt 5 còn 1.",
+      "explanation": "6 gồm 5 và 1; bớt đi 5 thì còn lại 1.",
       "points": 1,
       "durationSeconds": 45
     },
@@ -334,5 +335,6 @@
       "points": 1,
       "durationSeconds": 45
     }
-  ]
+  ],
+  "logo": "/logos/math.svg"
 }

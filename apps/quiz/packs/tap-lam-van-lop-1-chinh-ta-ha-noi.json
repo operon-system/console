@@ -1,7 +1,8 @@
 {
+  "$schema": "./quiz-pack.schema.json",
   "id": "tap-lam-van-lop-1-chinh-ta-ha-noi",
   "slug": "tap-lam-van-lop-1-chinh-ta-ha-noi",
-  "title": "Tiếng Việt lớp 1: Luyện chính tả (Hà Nội)",
+  "title": "Tiếng Việt lớp 1: Luyện chính tả",
   "description": "Luyện chính tả lớp 1: phân biệt l/n, s/x, tr/ch, r/d/gi, dấu hỏi/ngã và các quy tắc c/k, g/gh, ng/ngh. Có giải thích sau mỗi câu.",
   "category": "tap-lam-van-lop-1",
   "difficulty": "easy",
@@ -284,5 +285,6 @@
       "durationSeconds": 45
     }
   ],
-  "tags": ["tieng-viet-lop-1", "lop-1", "chinh-ta", "ha-noi", "gdpt-2018"]
+  "tags": ["tieng-viet-lop-1", "lop-1", "chinh-ta", "gdpt-2018"],
+  "logo": "/logos/vietnamese.svg"
 }

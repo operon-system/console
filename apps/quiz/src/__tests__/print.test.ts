@@ -129,6 +129,50 @@ describe('printable A4 worksheet helper', () => {
     expect(html).not.toContain('rest:');
   });
 
+  it('renders single backtick spans as escaped inline code tags', () => {
+    const [firstQuestion] = QUIZ.questions;
+    if (!firstQuestion) {
+      throw new Error('expected fixture question');
+    }
+    const html = buildWorksheetHtml(
+      {
+        ...QUIZ,
+        questions: [
+          {
+            ...firstQuestion,
+            explanation: 'Use `Objects.equals(a, b)` instead of `==`.',
+            options: ['`<script>`', '`equals()`', '`==`', 'None'],
+            question: 'Which compares `String` content?',
+          },
+        ],
+      },
+      {
+        codeCount: 1,
+        includeAnswerKey: true,
+        includeExplanations: true,
+        labels: {
+          answerKey: 'Answer key',
+          className: 'Class',
+          date: 'Date',
+          examCode: 'Code',
+          explanation: 'Explanation',
+          fullName: 'Full name',
+          score: 'Score',
+        },
+        shuffleOptions: false,
+        shuffleQuestions: false,
+        startingCode: 101,
+      },
+    );
+    expect(html).toContain('<code class="inline-code">String</code>');
+    expect(html).toContain('<code class="inline-code">equals()</code>');
+    expect(html).toContain(
+      '<code class="inline-code">Objects.equals(a, b)</code>',
+    );
+    expect(html).toContain('<code class="inline-code">&lt;script&gt;</code>');
+    expect(html).not.toContain('`String`');
+  });
+
   afterEach(() => {
     vi.useRealTimers();
     document.body.innerHTML = '';

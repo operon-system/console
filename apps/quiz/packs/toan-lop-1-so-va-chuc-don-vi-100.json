@@ -1,4 +1,5 @@
 {
+  "$schema": "./quiz-pack.schema.json",
   "id": "toan-lop-1-so-va-chuc-don-vi-100",
   "slug": "toan-lop-1-so-va-chuc-don-vi-100",
   "title": "Toán lớp 1: Số đến 100 & Chục - Đơn vị",
@@ -258,5 +259,6 @@
       "points": 1,
       "durationSeconds": 45
     }
-  ]
+  ],
+  "logo": "/logos/math.svg"
 }

@@ -1,4 +1,5 @@
 {
+  "$schema": "./quiz-pack.schema.json",
   "id": "toan-lop-1-toan-loi-van-tu-duy",
   "slug": "toan-lop-1-toan-loi-van-tu-duy",
   "title": "Toán lớp 1: Toán lời văn & Tư duy",
@@ -240,5 +241,6 @@
       "points": 2,
       "durationSeconds": 60
     }
-  ]
+  ],
+  "logo": "/logos/math.svg"
 }

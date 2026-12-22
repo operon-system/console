@@ -3,6 +3,7 @@ import type { QuizDetailRecord } from '@operon/quiz-core';
 import { isSafeImageDataUrl } from '@operon/quiz-core';
 
 import { optionLetter } from './constants';
+import { parseInlineCode } from './inline-code';
 import { buildPlaySession } from './session';
 
 export interface PrintWorksheetOptions {
@@ -34,6 +35,16 @@ function escapeHtml(raw: string): string {
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;');
+}
+
+function renderInlineCodeHtml(raw: string): string {
+  return parseInlineCode(raw)
+    .map((seg) =>
+      seg.code
+        ? `<code class="inline-code">${escapeHtml(seg.text)}</code>`
+        : escapeHtml(seg.text),
+    )
+    .join('');
 }
 
 function truncateCodePoints(text: string, maxCodePoints: number): string {
@@ -88,11 +99,11 @@ export function buildWorksheetHtml(
         const optsHtml = displayOpts
           .map(
             (opt, oIdx) =>
-              `<div class="opt"><span class="opt-l">${optionLetter(oIdx)}.</span> ${escapeHtml(opt)}</div>`,
+              `<div class="opt"><span class="opt-l">${optionLetter(oIdx)}.</span> ${renderInlineCodeHtml(opt)}</div>`,
           )
           .join('');
         return `<div class="q-item">
-          <div class="q-title"><strong>${idx + 1}.</strong> ${escapeHtml(item.question.question)}</div>
+          <div class="q-title"><strong>${idx + 1}.</strong> ${renderInlineCodeHtml(item.question.question)}</div>
           ${mediaBlock}
           <div class="opts ${twoCol ? 'two-col' : ''}">${optsHtml}</div>
         </div>`;
@@ -137,7 +148,7 @@ export function buildWorksheetHtml(
             .filter((item) => item.question.explanation.trim().length > 0)
             .map(
               (item) =>
-                `<li><strong>${escapeHtml(truncateCodePoints(item.question.question, 72))}:</strong> ${escapeHtml(item.question.explanation)}</li>`,
+                `<li><strong>${renderInlineCodeHtml(truncateCodePoints(item.question.question, 72))}:</strong> ${renderInlineCodeHtml(item.question.explanation)}</li>`,
             )
             .join('')
         : '';
@@ -176,6 +187,7 @@ export function buildWorksheetHtml(
   .q-item { break-inside: avoid; page-break-inside: avoid; margin-bottom: 10px; }
   .q-title { margin-bottom: 4px; }
   .code { background: #f4f4f5; border: 1px solid #ddd; border-radius: 4px; padding: 6px 8px; font-family: ui-monospace, Consolas, monospace; font-size: 9pt; white-space: pre-wrap; margin: 4px 0 6px; }
+  .inline-code { background: #f4f4f5; border: 1px solid #e4e4e7; border-radius: 3px; padding: 0 3px; font-family: ui-monospace, Consolas, monospace; font-size: 0.92em; }
   .q-img { max-width: 100%; max-height: 80mm; object-fit: contain; display: block; margin: 4px 0 6px; }
   .opts { display: grid; grid-template-columns: 1fr; gap: 2px 16px; padding-left: 14px; }
   .opts.two-col { grid-template-columns: 1fr 1fr; }

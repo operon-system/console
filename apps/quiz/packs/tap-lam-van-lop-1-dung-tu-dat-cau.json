@@ -1,4 +1,5 @@
 {
+  "$schema": "./quiz-pack.schema.json",
   "id": "tap-lam-van-lop-1-dung-tu-dat-cau",
   "slug": "tap-lam-van-lop-1-dung-tu-dat-cau",
   "title": "Tiếng Việt lớp 1: Dùng từ & Đặt câu",
@@ -344,5 +345,6 @@
       "durationSeconds": 45
     }
   ],
-  "tags": ["tieng-viet-lop-1", "lop-1", "tap-lam-van", "gdpt-2018"]
+  "tags": ["tieng-viet-lop-1", "lop-1", "tap-lam-van", "gdpt-2018"],
+  "logo": "/logos/vietnamese.svg"
 }

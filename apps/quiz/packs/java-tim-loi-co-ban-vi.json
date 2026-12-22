@@ -15,12 +15,12 @@
       "question": "Đoạn mã sau ném lỗi gì khi chạy?",
       "questionType": "single",
       "options": [
-        "`NullPointerException` khi unboxing `total`",
         "Lỗi biên dịch vì không thể gán `null` cho `Integer`",
+        "`NullPointerException` khi unboxing `total`",
         "`NumberFormatException` khi cộng chuỗi",
         "Chạy bình thường và in `5`"
       ],
-      "correctIndices": [0],
+      "correctIndices": [1],
       "explanation": "`Integer total = null` rồi `total + 5` sẽ tự động gọi `total.intValue()` (unboxing) → `NullPointerException`. Hãy kiểm tra `null` hoặc dùng kiểu nguyên thủy `int` nếu không cần `null`.",
       "topic": "debug",
       "level": "apply",
@@ -29,7 +29,7 @@
       "hint": "Kiểu `Integer` là đối tượng, có thể `null`; phép cộng với `int` cần mở hộp giá trị.",
       "analogy": "Hộp quà ghi `Integer` có thể rỗng; đòi lấy số bên trong hộp rỗng thì… gãy ngay.",
       "optionExplanations": {
-        "1": "Gán `null` cho `Integer` hợp lệ; lỗi xảy ra lúc chạy ở phép cộng.",
+        "0": "Gán `null` cho `Integer` hợp lệ; lỗi xảy ra lúc chạy ở phép cộng.",
         "2": "Không có chuỗi nào ở đây nên không thể `NumberFormatException`.",
         "3": "Chưa tới bước in: phép `total + 5` đã ném lỗi khi unboxing `null`."
       },
@@ -93,12 +93,12 @@
       "question": "Đoạn mã sau có rủi ro gì?",
       "questionType": "single",
       "options": [
-        "`ConcurrentModificationException` khi xóa phần tử trong for-each",
         "`NullPointerException` vì `List.of` không cho truy cập",
-        "Chuỗi `names` bị đổi thành mảng",
-        "Không có rủi ro, mã chạy đúng"
+        "`ConcurrentModificationException` khi xóa phần tử trong for-each",
+        "Không có rủi ro, mã chạy đúng",
+        "Chuỗi `names` bị đổi thành mảng"
       ],
-      "correctIndices": [0],
+      "correctIndices": [1],
       "explanation": "Không được gọi `names.remove(...)` trực tiếp trong for-each. Hãy dùng `names.removeIf(name -> name.startsWith(\"B\"))` hoặc gọi `iterator.remove()`.",
       "topic": "debug",
       "level": "apply",
@@ -107,9 +107,9 @@
       "hint": "Vòng for-each dùng `Iterator`; sửa danh sách trực tiếp làm lệch số phiên bản.",
       "analogy": "Đang điểm danh theo sổ mà ai đó xé một trang giữa lúc đang đọc.",
       "optionExplanations": {
-        "1": "`List.of` đã được sao chép vào `ArrayList` mới nên phần tử truy cập được bình thường.",
-        "2": "Không có thao tác nào đổi `names` thành mảng.",
-        "3": "`ArrayList` iterator kiểm tra `modCount`; xóa trực tiếp giữa vòng lặp sẽ ném lỗi."
+        "0": "`List.of` đã được sao chép vào `ArrayList` mới nên phần tử truy cập được bình thường.",
+        "2": "`ArrayList` iterator kiểm tra `modCount`; xóa trực tiếp giữa vòng lặp sẽ ném lỗi.",
+        "3": "Không có thao tác nào đổi `names` thành mảng."
       },
       "mediaType": "code",
       "mediaContent": "List<String> names = new ArrayList<>(List.of(\"An\", \"Binh\", \"Cuong\"));\nfor (String name : names) {\n  if (name.startsWith(\"B\")) {\n    names.remove(name);\n  }\n}",
@@ -132,12 +132,12 @@
       "question": "Vì sao đoạn mã tính tổng tiền sau bị sai số?",
       "questionType": "single",
       "options": [
-        "Khởi tạo `BigDecimal` từ `double` mang sẵn sai số nhị phân",
         "Phải dùng `int` vì tiền luôn là số nguyên",
         "Lỗi do in bằng `println`",
-        "`BigDecimal` không hỗ trợ phép cộng"
+        "`BigDecimal` không hỗ trợ phép cộng",
+        "Khởi tạo `BigDecimal` từ `double` mang sẵn sai số nhị phân"
       ],
-      "correctIndices": [0],
+      "correctIndices": [3],
       "explanation": "`new BigDecimal(0.1)` nhận đúng giá trị `double` gần đúng `0.10000000000000000555...`. Hãy dùng `new BigDecimal(\"0.1\")` hoặc `BigDecimal.valueOf(0.1)` để tránh sai số.",
       "topic": "debug",
       "level": "apply",
@@ -146,9 +146,9 @@
       "hint": "`0.1` là số `double`, bản thân nó đã không biểu diễn chính xác trong hệ nhị phân.",
       "analogy": "Cắt bánh chia 10 phần bằng dao thường: luôn dư một chút; cộng nhiều lần sẽ lệch.",
       "optionExplanations": {
-        "1": "`int` chỉ biểu diễn được số nguyên nên không biểu diễn được tiền lẻ; vấn đề là khởi tạo sai.",
-        "2": "`println` chỉ in kết quả đã bị sai từ trước.",
-        "3": "`BigDecimal` hỗ trợ đầy đủ cộng/trừ/nhân/chia."
+        "0": "`int` chỉ biểu diễn được số nguyên nên không biểu diễn được tiền lẻ; vấn đề là khởi tạo sai.",
+        "1": "`println` chỉ in kết quả đã bị sai từ trước.",
+        "2": "`BigDecimal` hỗ trợ đầy đủ cộng/trừ/nhân/chia."
       },
       "mediaType": "code",
       "mediaContent": "BigDecimal price = new BigDecimal(0.1);\nBigDecimal total = price.add(new BigDecimal(0.2));\nSystem.out.println(total); // 0.3000000000000000166533453693773481063544750213623046875",
@@ -171,12 +171,12 @@
       "question": "Đoạn mã so sánh giá sau có lỗi gì?",
       "questionType": "single",
       "options": [
-        "So sánh wrapper `Integer` bằng `==` ngoài dải cache -128..127",
-        "Phải dùng `> ` thay vì `==`",
         "Lỗi biên dịch vì không thể so sánh `Integer`",
-        "Không có lỗi, luôn in \"Bằng nhau\""
+        "Không có lỗi, luôn in \"Bằng nhau\"",
+        "So sánh wrapper `Integer` bằng `==` ngoài dải cache -128..127",
+        "Phải dùng `> ` thay vì `==`"
       ],
-      "correctIndices": [0],
+      "correctIndices": [2],
       "explanation": "`Integer.valueOf(128)` tạo đối tượng mới mỗi lần nên `a == b` là `false`. Với wrapper hãy dùng `a.equals(b)` hoặc `Objects.equals(a, b)`; với số nguyên dương nhỏ (<=127) cache làm `==` tình cờ đúng.",
       "topic": "debug",
       "level": "apply",
@@ -185,9 +185,9 @@
       "hint": "Giá trị 128 nằm ngoài bộ nhớ đệm nên hai phép boxing tạo hai đối tượng khác nhau.",
       "analogy": "Hai chiếc hộp đựng cùng con số 128 nhưng là hai chiếc hộp khác nhau.",
       "optionExplanations": {
-        "1": "`>` không kiểm tra bằng nhau; vấn đề là so tham chiếu thay vì so giá trị.",
-        "2": "`==` hợp lệ với hai tham chiếu `Integer`, mã biên dịch được.",
-        "3": "Vì `128` ngoài cache -128..127, `a == b` là `false` nên in \"Khác nhau\"."
+        "0": "`==` hợp lệ với hai tham chiếu `Integer`, mã biên dịch được.",
+        "1": "Vì `128` ngoài cache -128..127, `a == b` là `false` nên in \"Khác nhau\".",
+        "3": "`>` không kiểm tra bằng nhau; vấn đề là so tham chiếu thay vì so giá trị."
       },
       "mediaType": "code",
       "mediaContent": "Integer a = 128;\nInteger b = 128;\nif (a == b) {\n  System.out.println(\"Bằng nhau\");\n} else {\n  System.out.println(\"Khác nhau\");\n}",
@@ -211,8 +211,8 @@
       "questionType": "single",
       "options": [
         "Nối chuỗi bằng `+` trong vòng lặp tạo nhiều đối tượng `String` mới",
-        "`StringBuilder` chậm hơn `String` nên phải bỏ",
         "Mảng `int[]` không dùng được trong for",
+        "`StringBuilder` chậm hơn `String` nên phải bỏ",
         "Lỗi biên dịch ở dòng `result += i`"
       ],
       "correctIndices": [0],
@@ -224,8 +224,8 @@
       "hint": "`String` bất biến nên mỗi lần `+=` là một lần tạo chuỗi mới và sao chép nội dung cũ.",
       "analogy": "Mỗi lần thêm một chữ lại đi làm tấm bia đá mới thay vì viết lên bảng phấn.",
       "optionExplanations": {
-        "1": "`StringBuilder` không chậm hơn; nó chính là cách khắc phục vấn đề này.",
-        "2": "`int[]` hoàn toàn dùng được với vòng lặp for.",
+        "1": "`int[]` hoàn toàn dùng được với vòng lặp for.",
+        "2": "`StringBuilder` không chậm hơn; nó chính là cách khắc phục vấn đề này.",
         "3": "`result += i` hợp lệ về cú pháp (toán tử cộng chuỗi)."
       },
       "mediaType": "code",
@@ -249,12 +249,12 @@
       "question": "Đoạn mã sau có nguy cơ gì khi chạy đa luồng?",
       "questionType": "single",
       "options": [
-        "`count++` không nguyên tử nên nhiều luồng làm mất giá trị (race condition)",
-        "`synchronized` làm chậm nên phải bỏ khoá",
         "Lỗi biên dịch vì `private int count`",
-        "Không có nguy cơ vì mỗi luồng có biến riêng"
+        "Không có nguy cơ vì mỗi luồng có biến riêng",
+        "`synchronized` làm chậm nên phải bỏ khoá",
+        "`count++` không nguyên tử nên nhiều luồng làm mất giá trị (race condition)"
       ],
-      "correctIndices": [0],
+      "correctIndices": [3],
       "explanation": "Hãy dùng `AtomicInteger` (`incrementAndGet()`) hoặc bọc `inc()`/`get()` bằng `synchronized` để đảm bảo cập nhật nguyên tử và thấy giá trị mới nhất.",
       "topic": "debug",
       "level": "apply",
@@ -263,9 +263,9 @@
       "hint": "`count++` gồm 3 bước đọc - sửa - ghi; hai luồng xen kẽ sẽ đè mất cập nhật của nhau.",
       "analogy": "Hai người cùng đọc tờ hóa đơn cũ, mỗi người cộng 1 rồi ghi lại; người ghi sau đè mất kết quả người trước.",
       "optionExplanations": {
-        "1": "`synchronized` đúng là cách sửa; bỏ khoá còn nguy hiểm hơn.",
-        "2": "Mã hợp lệ, biên dịch bình thường.",
-        "3": "Nếu dùng `new Thread(() -> counter.inc())` thì nhiều luồng truy cập cùng một đối tượng `Counter`."
+        "0": "Mã hợp lệ, biên dịch bình thường.",
+        "1": "Nếu dùng `new Thread(() -> counter.inc())` thì nhiều luồng truy cập cùng một đối tượng `Counter`.",
+        "2": "`synchronized` đúng là cách sửa; bỏ khoá còn nguy hiểm hơn."
       },
       "mediaType": "code",
       "mediaContent": "class Counter {\n  private int count = 0;\n  public void inc() {\n    count++;\n  }\n  public int get() { return count; }\n}",
@@ -288,12 +288,12 @@
       "question": "Đoạn mã thêm phần tử vào danh sách sau có rủi ro gì?",
       "questionType": "single",
       "options": [
-        "`List.of(...)` trả danh sách bất biến, `add()` ném `UnsupportedOperationException`",
         "`add()` trả về `false` nhưng không ném lỗi",
-        "Phải dùng `Arrays.asList` mới thêm được",
-        "Không có lỗi vì `list` là `List<String>`"
+        "`List.of(...)` trả danh sách bất biến, `add()` ném `UnsupportedOperationException`",
+        "Không có lỗi vì `list` là `List<String>`",
+        "Phải dùng `Arrays.asList` mới thêm được"
       ],
-      "correctIndices": [0],
+      "correctIndices": [1],
       "explanation": "`List.of` trả danh sách bất biến: muốn thêm phần tử hãy tạo `new ArrayList<>(List.of(\"An\", \"Binh\"))` rồi mới `add`.",
       "topic": "debug",
       "level": "apply",
@@ -302,9 +302,9 @@
       "hint": "`List.of` tạo danh sách không thể thay đổi; mọi thao tác sửa sẽ ném lỗi.",
       "analogy": "Danh sách khách được niêm phong: đọc thoải mái, ai viết thêm tên đều bị từ chối.",
       "optionExplanations": {
-        "1": "`List.of` không bỏ qua âm thầm mà ném `UnsupportedOperationException`.",
-        "2": "`Arrays.asList` cho sửa được nhưng giới hạn kích thước cố định; vấn đề của đoạn mã là dùng `List.of` để sửa.",
-        "3": "Kiểu tĩnh không quyết định tính bất biến của đối tượng thực tế."
+        "0": "`List.of` không bỏ qua âm thầm mà ném `UnsupportedOperationException`.",
+        "2": "Kiểu tĩnh không quyết định tính bất biến của đối tượng thực tế.",
+        "3": "`Arrays.asList` cho sửa được nhưng giới hạn kích thước cố định; vấn đề của đoạn mã là dùng `List.of` để sửa."
       },
       "mediaType": "code",
       "mediaContent": "List<String> list = List.of(\"An\", \"Binh\");\nlist.add(\"Cuong\");\nSystem.out.println(list.size());",
@@ -327,12 +327,12 @@
       "question": "Hai luồng chạy đoạn mã sau có thể gây ra vấn đề gì?",
       "questionType": "single",
       "options": [
-        "Deadlock do hai luồng lấy khoá theo thứ tự ngược nhau",
         "Lỗi biên dịch vì `synchronized` lồng nhau",
+        "Race condition nhưng không bao giờ deadlock",
         "Không có vấn đề gì, `synchronized` luôn an toàn",
-        "Race condition nhưng không bao giờ deadlock"
+        "Deadlock do hai luồng lấy khoá theo thứ tự ngược nhau"
       ],
-      "correctIndices": [0],
+      "correctIndices": [3],
       "explanation": "Luôn lấy khoá theo cùng một thứ tự cố định (ví dụ mọi luồng lấy `lockA` trước rồi `lockB`) hoặc dùng `tryLock(timeout)` để tránh chờ mãi.",
       "topic": "debug",
       "level": "apply",
@@ -341,9 +341,9 @@
       "hint": "Hai luồng giữ mỗi người một khoá và chờ khoá còn lại → vòng chờ đợi.",
       "analogy": "Kẹt xe vòng tròn: xe A đang giữ làn B và chờ làn C, xe C lại chờ làn A.",
       "optionExplanations": {
-        "1": "`synchronized` lồng nhau hợp lệ về cú pháp.",
-        "2": "Khoá từng khối nhưng thứ tự khác nhau nên vẫn deadlock.",
-        "3": "Deadlock có thể xảy ra đúng theo mô tả này."
+        "0": "`synchronized` lồng nhau hợp lệ về cú pháp.",
+        "1": "Deadlock có thể xảy ra đúng theo mô tả này.",
+        "2": "Khoá từng khối nhưng thứ tự khác nhau nên vẫn deadlock."
       },
       "mediaType": "code",
       "mediaContent": "// Luồng 1\nsynchronized (lockA) {\n  synchronized (lockB) { /* ... */ }\n}\n// Luồng 2\nsynchronized (lockB) {\n  synchronized (lockA) { /* ... */ }\n}",
@@ -366,12 +366,12 @@
       "question": "Đoạn mã sau có vấn đề gì?",
       "questionType": "single",
       "options": [
-        "Ghi đè `equals()` mà không ghi đè `hashCode()` khiến `HashSet`/`HashMap` tìm sai",
-        "Phải dùng `==` để so trong `equals()`",
+        "Không có vấn đề, `HashSet` tự tính `hashCode()` theo nội dung",
         "Lỗi biên dịch vì thiếu `toString()`",
-        "Không có vấn đề, `HashSet` tự tính `hashCode()` theo nội dung"
+        "Ghi đè `equals()` mà không ghi đè `hashCode()` khiến `HashSet`/`HashMap` tìm sai",
+        "Phải dùng `==` để so trong `equals()`"
       ],
-      "correctIndices": [0],
+      "correctIndices": [2],
       "explanation": "Theo quy ước, `equals()` đúng thì `hashCode()` phải bằng nhau. Thêm `@Override public int hashCode() { return Objects.hash(id); }` để `Set`/`Map` tra đúng.",
       "topic": "debug",
       "level": "apply",
@@ -380,9 +380,9 @@
       "hint": "Bảng băm chọn ngăn bằng `hashCode()` trước rồi mới so `equals()` trong ngăn đó.",
       "analogy": "Hai hồ sơ cùng nội dung nhưng bị xếp vào hai ngăn khác nhau thì tra kiểu gì cũng không thấy.",
       "optionExplanations": {
-        "1": "So trường bằng `==` với `String` lại là lỗi khác; ở đây `equals()` dùng `id.equals` đúng.",
-        "2": "Không cần `toString()` để biên dịch.",
-        "3": "`HashSet` dùng `hashCode()` của đối tượng; mặc định là băm theo địa chỉ nếu không ghi đè."
+        "0": "`HashSet` dùng `hashCode()` của đối tượng; mặc định là băm theo địa chỉ nếu không ghi đè.",
+        "1": "Không cần `toString()` để biên dịch.",
+        "3": "So trường bằng `==` với `String` lại là lỗi khác; ở đây `equals()` dùng `id.equals` đúng."
       },
       "mediaType": "code",
       "mediaContent": "class User {\n  String id;\n  User(String id) { this.id = id; }\n  @Override public boolean equals(Object o) {\n    return o instanceof User u && id.equals(u.id);\n  }\n}\nSet<User> set = new HashSet<>();\nset.add(new User(\"1\"));\nSystem.out.println(set.contains(new User(\"1\"))); // false",
@@ -405,12 +405,12 @@
       "question": "Đoạn mã đọc tệp sau có vấn đề gì?",
       "questionType": "single",
       "options": [
-        "Không đóng `FileInputStream` khi có exception → rò rỉ tài nguyên",
         "Phải dùng `new File(\"a.txt\")` mới đọc được",
-        "Lỗi biên dịch vì `FileInputStream` không ném `IOException`",
-        "Không có vấn đề vì JVM tự đóng sau khi hàm kết thúc"
+        "Không có vấn đề vì JVM tự đóng sau khi hàm kết thúc",
+        "Không đóng `FileInputStream` khi có exception → rò rỉ tài nguyên",
+        "Lỗi biên dịch vì `FileInputStream` không ném `IOException`"
       ],
-      "correctIndices": [0],
+      "correctIndices": [2],
       "explanation": "Hãy dùng `try (FileInputStream in = new FileInputStream(\"a.txt\")) { ... }` để JVM tự gọi `close()` kể cả khi có exception.",
       "topic": "debug",
       "level": "apply",
@@ -419,9 +419,9 @@
       "hint": "Mỗi luồng tệp mở ra chiếm tài nguyên hệ điều hành; nếu không đóng (nhất là khi có lỗi giữa chừng) sẽ rò rỉ.",
       "analogy": "Thuê sách thư viện mà không trả: sách vẫn bị tính là đang mượn dù bạn đã về nhà.",
       "optionExplanations": {
-        "1": "`FileInputStream(String)` nhận trực tiếp tên tệp, không cần `File`; lỗi chính là không đóng.",
-        "2": "`read()` có ném `IOException`, mã khai báo `throws` hoặc bắt ở đâu đó ngoài đoạn này.",
-        "3": "JVM không đóng giúp; tài nguyên nên được đóng bằng `try-with-resources`."
+        "0": "`FileInputStream(String)` nhận trực tiếp tên tệp, không cần `File`; lỗi chính là không đóng.",
+        "1": "JVM không đóng giúp; tài nguyên nên được đóng bằng `try-with-resources`.",
+        "3": "`read()` có ném `IOException`, mã khai báo `throws` hoặc bắt ở đâu đó ngoài đoạn này."
       },
       "mediaType": "code",
       "mediaContent": "FileInputStream in = new FileInputStream(\"a.txt\");\nint b = in.read();\nSystem.out.println(b);\n// thiếu in.close() và không có try/finally hay try-with-resources",
@@ -445,9 +445,9 @@
       "questionType": "single",
       "options": [
         "`Optional.get()` trên `Optional` rỗng ném `NoSuchElementException`",
-        "Lỗi biên dịch vì `Optional` không có `get()`",
         "Phải dùng `null` thay cho `Optional` mới đúng",
-        "Không có lỗi vì `Optional` luôn chứa giá trị mặc định"
+        "Không có lỗi vì `Optional` luôn chứa giá trị mặc định",
+        "Lỗi biên dịch vì `Optional` không có `get()`"
       ],
       "correctIndices": [0],
       "explanation": "Luôn kiểm tra `isPresent()`/dùng `ifPresent`, hoặc tránh `get()` trần: ưu tiên `orElse`, `orElseGet`, `orElseThrow`. Đoạn hiện tại có `if (name.isPresent())` nên an toàn; bỏ `if` mà gọi `get()` sẽ ném `NoSuchElementException`.",
@@ -458,9 +458,9 @@
       "hint": "`Optional.empty()` không chứa giá trị; gọi `get()` mà không kiểm tra sẽ ném `NoSuchElementException`.",
       "analogy": "Phong bì rỗng: mở ra xem có thể chỉ thấy tờ giấy báo lỗi thay vì lá thư.",
       "optionExplanations": {
-        "1": "`Optional` có phương thức `get()` (và `orElseThrow()`), nên đoạn có if vẫn biên dịch được.",
-        "2": "Dùng `null` đi ngược mục đích của `Optional` và dễ quên kiểm tra `null` hơn.",
-        "3": "`Optional.empty()` cố ý không chứa giá trị nào."
+        "1": "Dùng `null` đi ngược mục đích của `Optional` và dễ quên kiểm tra `null` hơn.",
+        "2": "`Optional.empty()` cố ý không chứa giá trị nào.",
+        "3": "`Optional` có phương thức `get()` (và `orElseThrow()`), nên đoạn có if vẫn biên dịch được."
       },
       "mediaType": "code",
       "mediaContent": "Optional<String> name = Optional.empty();\nif (name.isPresent()) {\n  System.out.println(name.get());\n}\nSystem.out.println(name.orElse(\"Chưa có tên\"));\n// nếu bỏ if (name.isPresent()) và gọi name.get() thì sao?",

@@ -1,4 +1,5 @@
 {
+  "$schema": "./quiz-pack.schema.json",
   "id": "toan-lop-1-dong-ho-va-do-luong",
   "slug": "toan-lop-1-dong-ho-va-do-luong",
   "title": "Toán lớp 1: Xem đồng hồ, Ngày & Đo độ dài (cm)",
@@ -249,5 +250,6 @@
       "points": 1,
       "durationSeconds": 45
     }
-  ]
+  ],
+  "logo": "/logos/math.svg"
 }

@@ -1,4 +1,5 @@
 {
+  "$schema": "./quiz-pack.schema.json",
   "id": "toan-lop-1-tong-hop-100",
   "slug": "toan-lop-1-tong-hop-100",
   "title": "Toán lớp 1: 100 câu tổng hợp",
@@ -23,7 +24,7 @@
       "questionType": "single",
       "options": ["78", "91", "80", "81"],
       "correctIndices": [3],
-      "explanation": "86 - 5 = 81.",
+      "explanation": "Tách chục và đơn vị: 6 - 5 = 1, giữ nguyên 8 chục được 81.",
       "points": 1,
       "durationSeconds": 45
     },
@@ -32,7 +33,7 @@
       "questionType": "single",
       "options": ["2", "3", "4", "5"],
       "correctIndices": [1],
-      "explanation": "7 - 4 = 3.",
+      "explanation": "Đếm thêm từ 4 đến 7 là 3, vậy 7 - 4 = 3.",
       "points": 1,
       "durationSeconds": 45
     },
@@ -41,7 +42,7 @@
       "questionType": "single",
       "options": ["67", "79", "66", "69"],
       "correctIndices": [3],
-      "explanation": "62 + 7 = 69.",
+      "explanation": "Tách chục và đơn vị: 2 + 7 = 9, ghép với 6 chục được 69.",
       "points": 1,
       "durationSeconds": 45
     },
@@ -50,7 +51,7 @@
       "questionType": "single",
       "options": ["8", "10", "6", "9"],
       "correctIndices": [3],
-      "explanation": "3 + 6 = 9.",
+      "explanation": "Đếm thêm từ 6 lên 3 bước (7, 8, 9) được 9.",
       "points": 1,
       "durationSeconds": 45
     },
@@ -68,7 +69,7 @@
       "questionType": "single",
       "options": ["57", "55", "53", "45"],
       "correctIndices": [1],
-      "explanation": "21 + 34 = 55.",
+      "explanation": "Cộng đơn vị (1 + 4 = 5), cộng chục (2 + 3 = 5) được 55.",
       "points": 1,
       "durationSeconds": 45
     },
@@ -131,7 +132,7 @@
       "questionType": "single",
       "options": ["65", "78", "68", "66"],
       "correctIndices": [2],
-      "explanation": "43 + 25 = 68.",
+      "explanation": "Cộng đơn vị (3 + 5 = 8), cộng chục (4 + 2 = 6) được 68.",
       "points": 1,
       "durationSeconds": 45
     },
@@ -172,7 +173,7 @@
       "questionType": "single",
       "options": ["50", "51", "47", "53"],
       "correctIndices": [0],
-      "explanation": "59 - 9 = 50.",
+      "explanation": "59 gồm 5 chục và 9 đơn vị; bớt 9 đơn vị còn tròn 50.",
       "points": 1,
       "durationSeconds": 45
     },
@@ -199,7 +200,7 @@
       "questionType": "single",
       "options": ["10", "99", "19", "20"],
       "correctIndices": [2],
-      "explanation": "10 + 9 = 19.",
+      "explanation": "Số tròn chục bé nhất là 10, số lớn nhất có 1 chữ số là 9 → 10 + 9 = 19.",
       "points": 2,
       "durationSeconds": 60
     },
@@ -246,7 +247,7 @@
       "questionType": "single",
       "options": ["4", "3", "6", "0"],
       "correctIndices": [1],
-      "explanation": "10 - 7 = 3.",
+      "explanation": "Đếm thêm từ 7 đến 10 là 3, vậy 10 - 7 = 3.",
       "points": 1,
       "durationSeconds": 45
     },
@@ -266,7 +267,7 @@
       "questionType": "single",
       "options": ["2", "1", "5", "3"],
       "correctIndices": [3],
-      "explanation": "9 - 6 = 3.",
+      "explanation": "Đếm thêm từ 6 đến 9 là 3, vậy 9 - 6 = 3.",
       "points": 1,
       "durationSeconds": 45
     },
@@ -358,7 +359,7 @@
       "questionType": "single",
       "options": ["45", "32", "42", "44"],
       "correctIndices": [2],
-      "explanation": "77 - 35 = 42.",
+      "explanation": "Trừ đơn vị (7 - 5 = 2), trừ chục (7 - 3 = 4) được 42.",
       "points": 1,
       "durationSeconds": 45
     },
@@ -385,7 +386,7 @@
       "questionType": "single",
       "options": ["6", "1", "4", "3"],
       "correctIndices": [3],
-      "explanation": "8 - 5 = 3.",
+      "explanation": "Đếm thêm từ 5 đến 8 là 3, vậy 8 - 5 = 3.",
       "points": 1,
       "durationSeconds": 45
     },
@@ -403,7 +404,7 @@
       "questionType": "single",
       "options": ["8", "9", "10", "6"],
       "correctIndices": [1],
-      "explanation": "10 - 1 = 9.",
+      "explanation": "Số liền trước của 10 là 9, vậy 10 - 1 = 9.",
       "points": 1,
       "durationSeconds": 45
     },
@@ -477,7 +478,7 @@
       "questionType": "single",
       "options": ["0", "7", "9", "10"],
       "correctIndices": [3],
-      "explanation": "4 + 6 = 10.",
+      "explanation": "Cặp số tròn chục quen thuộc: 4 và 6 ghép lại thành 10.",
       "points": 1,
       "durationSeconds": 45
     },
@@ -515,7 +516,7 @@
       "questionType": "single",
       "options": ["33", "41", "43", "40"],
       "correctIndices": [2],
-      "explanation": "89 - 46 = 43.",
+      "explanation": "Trừ đơn vị (9 - 6 = 3), trừ chục (8 - 4 = 4) được 43.",
       "points": 1,
       "durationSeconds": 45
     },
@@ -524,7 +525,7 @@
       "questionType": "single",
       "options": ["7", "9", "8", "10"],
       "correctIndices": [1],
-      "explanation": "2 + 7 = 9.",
+      "explanation": "Đếm thêm từ 7 lên 2 bước (8, 9) được 9.",
       "points": 1,
       "durationSeconds": 45
     },
@@ -686,7 +687,7 @@
       "questionType": "single",
       "options": ["29", "23", "26", "27"],
       "correctIndices": [2],
-      "explanation": "67 - 41 = 26.",
+      "explanation": "Lấy tổng trừ đi số đã biết: 67 - 41 = 26 (đơn vị 7-1=6, chục 6-4=2).",
       "points": 2,
       "durationSeconds": 45
     },
@@ -722,7 +723,7 @@
       "questionType": "single",
       "options": ["52", "53", "63", "55"],
       "correctIndices": [1],
-      "explanation": "85 - 32 = 53.",
+      "explanation": "Lấy số bị trừ trừ đi hiệu: 85 - 32 = 53 (đơn vị 5-2=3, chục 8-3=5).",
       "points": 2,
       "durationSeconds": 45
     },
@@ -742,7 +743,7 @@
       "questionType": "single",
       "options": ["5", "6", "8", "9"],
       "correctIndices": [2],
-      "explanation": "5 + 3 = 8.",
+      "explanation": "Đếm thêm từ 5 lên 3 bước (6, 7, 8) được 8.",
       "points": 1,
       "durationSeconds": 45
     },
@@ -854,7 +855,7 @@
       "questionType": "single",
       "options": ["91", "90", "88", "87"],
       "correctIndices": [1],
-      "explanation": "40 + 50 = 90.",
+      "explanation": "Cộng theo chục: 4 chục + 5 chục = 9 chục, tức 90.",
       "points": 1,
       "durationSeconds": 45
     },
@@ -863,7 +864,7 @@
       "questionType": "single",
       "options": ["29", "39", "36", "37"],
       "correctIndices": [1],
-      "explanation": "35 + 4 = 39.",
+      "explanation": "Tách chục và đơn vị: 5 + 4 = 9, ghép với 3 chục được 39.",
       "points": 1,
       "durationSeconds": 45
     },
@@ -881,7 +882,7 @@
       "questionType": "single",
       "options": ["28", "29", "30", "32"],
       "correctIndices": [2],
-      "explanation": "70 - 40 = 30.",
+      "explanation": "Trừ theo chục: 7 chục - 4 chục = 3 chục, tức 30.",
       "points": 1,
       "durationSeconds": 45
     },
@@ -890,7 +891,7 @@
       "questionType": "single",
       "options": ["5", "10", "7", "8"],
       "correctIndices": [3],
-      "explanation": "6 + 2 = 8.",
+      "explanation": "Đếm thêm từ 6 lên 2 bước (7, 8) được 8.",
       "points": 1,
       "durationSeconds": 45
     },
@@ -939,5 +940,6 @@
       "points": 1,
       "durationSeconds": 45
     }
-  ]
+  ],
+  "logo": "/logos/math.svg"
 }

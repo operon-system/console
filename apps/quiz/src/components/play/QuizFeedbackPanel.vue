@@ -38,8 +38,8 @@ const wrongOptionNotes = computed(() => {
       return origIdx !== undefined && !correctSet.has(origIdx);
     })
     .map((displayIdx) => {
-      const origIdx = props.item.optionOrder[displayIdx] ?? displayIdx;
-      const note = map[String(origIdx)] ?? map[String(displayIdx)];
+      const origIdx = props.item.optionOrder[displayIdx];
+      const note = origIdx === undefined ? undefined : map[String(origIdx)];
       return note ? { idx: displayIdx, note } : null;
     })
     .filter((v): v is { idx: number; note: string } => v !== null);

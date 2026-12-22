@@ -1,4 +1,5 @@
 {
+  "$schema": "./quiz-pack.schema.json",
   "id": "toan-lop-1-dem-va-so-sanh-10",
   "slug": "toan-lop-1-dem-va-so-sanh-10",
   "title": "Toán lớp 1: Đếm & So sánh số (0–10)",
@@ -356,5 +357,6 @@
       "points": 1,
       "durationSeconds": 45
     }
-  ]
+  ],
+  "logo": "/logos/math.svg"
 }

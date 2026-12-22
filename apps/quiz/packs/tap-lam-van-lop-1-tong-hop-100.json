@@ -1,8 +1,9 @@
 {
+  "$schema": "./quiz-pack.schema.json",
   "id": "tap-lam-van-lop-1-tong-hop-100",
   "slug": "tap-lam-van-lop-1-tong-hop-100",
-  "title": "Tiếng Việt lớp 1: 100 câu tổng hợp (Hà Nội)",
-  "description": "100 câu tổng hợp Tiếng Việt lớp 1: tuyển chọn từ các bộ đề chính tả, dùng từ & đặt câu, đọc hiểu và viết đoạn văn ngắn (theo chương trình Hà Nội). Có giải thích sau mỗi câu.",
+  "title": "Tiếng Việt lớp 1: 100 câu tổng hợp",
+  "description": "100 câu tổng hợp Tiếng Việt lớp 1: tuyển chọn từ các bộ đề chính tả, dùng từ & đặt câu, đọc hiểu và viết đoạn văn ngắn. Có giải thích sau mỗi câu.",
   "category": "tap-lam-van-lop-1",
   "difficulty": "medium",
   "language": "vi",
@@ -1198,5 +1199,6 @@
       "durationSeconds": 45
     }
   ],
-  "tags": ["tieng-viet-lop-1", "lop-1", "tong-hop", "ha-noi", "gdpt-2018"]
+  "tags": ["tieng-viet-lop-1", "lop-1", "tong-hop", "gdpt-2018"],
+  "logo": "/logos/vietnamese.svg"
 }
