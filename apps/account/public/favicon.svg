@@ -1,0 +1,18 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .bg { fill: #09090b; }
+    .ghost { fill: #fafafa; }
+    .eye { fill: #09090b; }
+    @media (prefers-color-scheme: light) {
+      .bg { fill: #fafafa; }
+      .ghost { fill: #09090b; }
+      .eye { fill: #fafafa; }
+    }
+  </style>
+  <rect class="bg" width="512" height="512" rx="112" />
+  <g transform="translate(256 256) scale(0.72) translate(-200 -200)">
+    <path class="ghost" d="M200 14C294.993 14 372 91.007 372 186V342C372 366.301 352.301 386 328 386C296 386 296 351 264 351C232 351 232 386 200 386C168 386 168 351 136 351C104 351 104 386 72 386C47.699 386 28 366.301 28 342V186C28 91.007 105.007 14 200 14Z" />
+    <rect class="eye" x="112" y="154" width="56" height="64" rx="28" />
+    <rect class="eye" x="232" y="154" width="56" height="64" rx="28" />
+  </g>
+</svg>

@@ -190,7 +190,39 @@ export function createMockKernel(
     void refreshWorkspaces();
   }
 
+  let mockProfile = {
+    avatarUrl: '',
+    bio: '',
+    email: 'operator@local.operon',
+    fullName: 'Local Operator',
+    roles: [...auth.roles],
+    userId: auth.userId || 'local-operator',
+    username: auth.username || 'operator',
+  };
+
+  const account = overrides?.account ?? {
+    capabilities: {
+      authForms: false,
+      passwordChange: false,
+      passwordReset: false,
+      profileEdit: true,
+    },
+    getProfile: async () => ({ ...mockProfile }),
+    isAuthenticated: true,
+    updateProfile: async (input) => {
+      mockProfile = {
+        ...mockProfile,
+        ...(input.avatarUrl === undefined
+          ? {}
+          : { avatarUrl: input.avatarUrl }),
+        ...(input.bio === undefined ? {} : { bio: input.bio }),
+        ...(input.fullName === undefined ? {} : { fullName: input.fullName }),
+      };
+    },
+  };
+
   return {
+    account,
     auth,
     api: {
       gatewayPort: defaultGatewayPort,

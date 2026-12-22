@@ -152,6 +152,53 @@ export interface KernelWorkspaceContext {
   deleteWorkspace?: (id: string) => Promise<void>;
 }
 
+export interface KernelAccountProfile {
+  avatarUrl: string;
+  bio: string;
+  email: string;
+  fullName: string;
+  roles: string[];
+  userId: string;
+  username: string;
+}
+
+export interface UpdateKernelAccountProfileInput {
+  avatarUrl?: string;
+  bio?: string;
+  fullName?: string;
+}
+
+export interface KernelAccountCapabilities {
+  /** Can sign in, sign up, and sign out directly (standalone Operon ID mode). */
+  authForms: boolean;
+  /** True when the session entered password-recovery mode from an email link. */
+  inRecovery?: boolean;
+  /** Optional external URL to the hosted Operon ID Account Center. */
+  manageUrl?: string;
+  /** Can change password while signed in or recovering an account. */
+  passwordChange: boolean;
+  /** Can send a password reset link by email. */
+  passwordReset: boolean;
+  /** Can edit profile fields (full name, avatar URL, bio). */
+  profileEdit: boolean;
+}
+
+export interface KernelAccountContext {
+  readonly capabilities: Readonly<KernelAccountCapabilities>;
+  readonly isAuthenticated: boolean;
+  changePassword?: (newPassword: string) => Promise<void>;
+  getProfile: () => Promise<KernelAccountProfile>;
+  requestPasswordReset?: (email: string, redirectTo?: string) => Promise<void>;
+  signIn?: (email: string, password: string) => Promise<void>;
+  signOut?: () => Promise<void>;
+  signUp?: (
+    email: string,
+    password: string,
+    redirectTo?: string,
+  ) => Promise<void>;
+  updateProfile: (input: UpdateKernelAccountProfileInput) => Promise<void>;
+}
+
 export interface KernelEventContext {
   /** Push global notification toast */
   notify: (
@@ -163,6 +210,7 @@ export interface KernelEventContext {
 }
 
 export interface KernelContext {
+  account?: Readonly<KernelAccountContext>;
   auth: Readonly<KernelAuthContext>;
   api: Readonly<KernelApiContext>;
   events: Readonly<KernelEventContext>;

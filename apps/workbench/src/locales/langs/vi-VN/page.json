@@ -343,5 +343,9 @@
   "quiz": {
     "title": "Quiz",
     "overview": "Tổng quan"
+  },
+  "account": {
+    "title": "Tài khoản",
+    "overview": "Tổng quan"
   }
 }

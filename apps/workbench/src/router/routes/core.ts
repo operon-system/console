@@ -32,7 +32,6 @@ const coreRoutes: RouteRecordRaw[] = [
     redirect: () => preferences.app.defaultHomePath || DEFAULT_HOME_PATH,
     children: [
       {
-        component: () => import('#/views/_core/profile/index.vue'),
         meta: {
           hideInBreadcrumb: true,
           hideInMenu: true,
@@ -41,6 +40,7 @@ const coreRoutes: RouteRecordRaw[] = [
         },
         name: 'Profile',
         path: 'profile',
+        redirect: '/account/index',
       },
     ],
   },

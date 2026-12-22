@@ -9,7 +9,7 @@ import { reactive } from 'vue';
 import { registerGatewayTokenResolver } from '@operon/kernel';
 import { useAccessStore, useUserStore } from '@operon/stores';
 
-import { getActiveWorkspaceId } from '#/api';
+import { getActiveWorkspaceId, getCurrentUser, updateUserProfile } from '#/api';
 import { useNotificationStore } from '#/store/notification';
 import { useWorkspaceStore } from '#/store/workspace';
 
@@ -152,7 +152,52 @@ export function createHostKernel(router?: Router): KernelContext {
     },
   });
 
+  const account: KernelContext['account'] = {
+    capabilities: {
+      authForms: false,
+      passwordChange: false,
+      passwordReset: false,
+      profileEdit: true,
+    },
+    get isAuthenticated() {
+      return true;
+    },
+    getProfile: async () => {
+      const res = await getCurrentUser();
+      return {
+        avatarUrl: res.avatar || '',
+        bio: res.bio || '',
+        email: res.email || '',
+        fullName: res.realName || '',
+        roles: res.roles ?? [],
+        userId: res.userId || 'local-operator',
+        username: res.username || 'operator',
+      };
+    },
+    updateProfile: async (input) => {
+      await updateUserProfile({
+        avatar_url: input.avatarUrl,
+        full_name: input.fullName,
+        introduction: input.bio,
+      });
+      const current = userStore.userInfo;
+      userStore.setUserInfo({
+        avatar: input.avatarUrl ?? current?.avatar ?? '',
+        bio: input.bio ?? current?.bio ?? '',
+        desc: current?.desc ?? 'Local Operator',
+        email: current?.email ?? '',
+        homePath: current?.homePath ?? '',
+        realName: input.fullName ?? current?.realName ?? '',
+        roles: current?.roles ?? [],
+        token: current?.token ?? '',
+        userId: current?.userId ?? 'local-operator',
+        username: current?.username ?? 'operator',
+      });
+    },
+  };
+
   return {
+    account,
     api,
     auth,
     events,

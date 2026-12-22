@@ -116,6 +116,16 @@ export const APP_REGISTRY: Record<string, RegisteredMicroApp> = {
     titleKey: 'page.quiz.title',
     order: 55,
   },
+  account: {
+    id: 'account',
+    name: 'Account',
+    version: '0.1.0',
+    devPort: 5332,
+    defaultPath: 'index',
+    icon: 'lucide:user',
+    titleKey: 'page.account.title',
+    order: 50,
+  },
 };
 
 export function getRegisteredApp(id: string): RegisteredMicroApp | undefined {

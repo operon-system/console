@@ -1,6 +1,7 @@
 import { createMemoryHistory, createRouter } from 'vue-router';
 
 import { accessTokensManifest } from '@operon/access-tokens';
+import { accountManifest } from '@operon/account';
 import { actionsManifest } from '@operon/actions';
 import { browsersManifest } from '@operon/browsers';
 import { quizManifest } from '@operon/quiz';
@@ -98,5 +99,12 @@ describe('business application route integration', () => {
     expect(indexRoute?.path).toBe('index');
     expect(playRoute?.path).toBe('play/:id');
     expect(resultsRoute?.path).toBe('results/:id');
+  });
+
+  it('resolves the Account route under @operon/account', () => {
+    const routes = accountManifest.routes(t);
+    const indexRoute = routes.find((route) => route.name === 'AccountIndex');
+    expect(accountManifest.defaultPath).toBe('index');
+    expect(indexRoute?.path).toBe('index');
   });
 });

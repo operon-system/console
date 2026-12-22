@@ -343,5 +343,9 @@
   "quiz": {
     "title": "Quiz",
     "overview": "Overview"
+  },
+  "account": {
+    "title": "Account",
+    "overview": "Overview"
   }
 }
