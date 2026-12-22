@@ -3,14 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 import { Button, Card, toast } from '@operon-core/shadcn-ui';
 
-import {
-  Copy,
-  Download,
-  ExternalLink,
-  Share,
-  SquarePlus,
-  X,
-} from '@lucide/vue';
+import { Copy, ExternalLink, Share, SquarePlus, X } from '@lucide/vue';
 
 import { $t } from '../locales';
 import {
@@ -21,11 +14,6 @@ import {
   isIosSafari,
   isStandaloneDisplayMode,
 } from '../utils/pwa-install';
-
-interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
-}
 
 defineOptions({ name: 'QuizInstallPrompt' });
 
@@ -45,7 +33,6 @@ const emit = defineEmits<{
 
 const APP_ICON_SRC = '/pwa-192x192.png';
 
-const deferredPrompt = ref<BeforeInstallPromptEvent | null>(null);
 const iosMode = ref(false);
 const iosOtherMode = ref(false);
 const inAppMode = ref(false);
@@ -56,14 +43,10 @@ const manualOpen = ref(false);
 const eligible = computed(
   () =>
     !installed.value &&
-    (deferredPrompt.value !== null ||
-      iosMode.value ||
-      iosOtherMode.value ||
-      inAppMode.value),
+    (iosMode.value || iosOtherMode.value || inAppMode.value),
 );
 
 const promptTitle = computed(() => {
-  if (deferredPrompt.value) return $t('quiz.installTitle');
   if (inAppMode.value) return $t('quiz.installInAppTitle');
   if (iosOtherMode.value) return $t('quiz.installIosOtherTitle');
   return $t('quiz.installIosTitle');
@@ -93,14 +76,8 @@ watch(
   { immediate: true },
 );
 
-function handleBeforeInstallPrompt(event: Event) {
-  event.preventDefault();
-  deferredPrompt.value = event as BeforeInstallPromptEvent;
-}
-
 function handleAppInstalled() {
   installed.value = true;
-  deferredPrompt.value = null;
   manualOpen.value = false;
   emit('accepted');
 }
@@ -109,25 +86,6 @@ function dismiss() {
   manualOpen.value = false;
   dismissed.value = true;
   dismissInstallPrompt();
-}
-
-async function installNow() {
-  const promptEvent = deferredPrompt.value;
-  if (!promptEvent) return;
-  try {
-    await promptEvent.prompt();
-    const { outcome } = await promptEvent.userChoice;
-    deferredPrompt.value = null;
-    manualOpen.value = false;
-    if (outcome === 'accepted') {
-      installed.value = true;
-      emit('accepted');
-    } else {
-      dismiss();
-    }
-  } catch {
-    dismiss();
-  }
 }
 
 function reopen() {
@@ -145,18 +103,10 @@ onMounted(() => {
   iosMode.value = isIosSafari();
   iosOtherMode.value = !iosMode.value && !inAppMode.value && isIosDevice();
   dismissed.value = isInstallDismissed();
-  globalThis.window.addEventListener(
-    'beforeinstallprompt',
-    handleBeforeInstallPrompt,
-  );
   globalThis.window.addEventListener('appinstalled', handleAppInstalled);
 });
 
 onBeforeUnmount(() => {
-  globalThis.window.removeEventListener(
-    'beforeinstallprompt',
-    handleBeforeInstallPrompt,
-  );
   globalThis.window.removeEventListener('appinstalled', handleAppInstalled);
 });
 </script>
@@ -187,9 +137,7 @@ onBeforeUnmount(() => {
             variant="ghost"
             size="icon"
             class="-mt-1 -mr-1 size-7 shrink-0"
-            :aria-label="
-              deferredPrompt ? $t('quiz.installLater') : $t('quiz.installDone')
-            "
+            :aria-label="$t('quiz.installDone')"
             data-testid="quiz-install-close"
             @click="dismiss"
           >
@@ -197,35 +145,7 @@ onBeforeUnmount(() => {
           </Button>
         </div>
 
-        <template v-if="deferredPrompt">
-          <p class="text-xs leading-relaxed text-muted-foreground">
-            {{ $t('quiz.installDesc') }}
-          </p>
-          <div class="flex items-center gap-2 pt-1.5">
-            <Button
-              type="button"
-              size="sm"
-              class="min-h-9 flex-1"
-              data-testid="quiz-install-cta"
-              @click="installNow"
-            >
-              <Download data-icon="inline-start" />
-              <span>{{ $t('quiz.installBtn') }}</span>
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              class="min-h-9"
-              data-testid="quiz-install-later"
-              @click="dismiss"
-            >
-              {{ $t('quiz.installLater') }}
-            </Button>
-          </div>
-        </template>
-
-        <template v-else-if="inAppMode">
+        <template v-if="inAppMode">
           <p class="text-xs leading-relaxed text-muted-foreground">
             <ExternalLink
               class="mr-1 inline size-3.5 align-text-bottom text-primary"
