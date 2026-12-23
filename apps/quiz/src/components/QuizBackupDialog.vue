@@ -18,7 +18,11 @@ import { cn } from '@operon-core/shared/utils';
 
 import { Download, Link2, Upload, XCircle } from '@lucide/vue';
 
-import { fetchBackupJsonFromUrl, MAX_BACKUP_BYTES } from '../data/backup';
+import {
+  fetchBackupJsonFromUrl,
+  importJsonPayload,
+  MAX_BACKUP_BYTES,
+} from '../data/backup';
 import { $t } from '../locales';
 import { useQuizStore } from '../stores/quiz';
 import { downloadTextFile } from '../utils/export';
@@ -55,7 +59,7 @@ function isJsonBackupFile(file: File): boolean {
 }
 
 async function restoreParsedBackup(parsed: unknown) {
-  const summary = await store.importAllQuizData(parsed);
+  const summary = await importJsonPayload(parsed, store);
   emit(
     'notify',
     'success',

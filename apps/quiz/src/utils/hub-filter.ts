@@ -2,8 +2,13 @@
 export { normalizeSearchText } from '@operon/quiz-core';
 
 export const KNOWN_CATEGORY_I18N_KEYS: Record<string, string> = {
+  database: 'quiz.hubCategoryDatabase',
   general: 'quiz.hubCategoryGeneral',
   java: 'quiz.hubCategoryJava',
+  kafka: 'quiz.hubCategoryKafka',
+  rabbitmq: 'quiz.hubCategoryRabbitmq',
+  realtime: 'quiz.hubCategoryRealtime',
+  redis: 'quiz.hubCategoryRedis',
   'tap-lam-van-lop-1': 'quiz.hubCategoryTapLamVanLop1',
   'tieng-trung': 'quiz.hubCategoryTiengTrung',
   'toan-lop-1': 'quiz.hubCategoryToanLop1',

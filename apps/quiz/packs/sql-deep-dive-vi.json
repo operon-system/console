@@ -1,0 +1,2081 @@
+{
+  "$schema": "./quiz-pack.schema.json",
+  "id": "sql-deep-dive-vi",
+  "slug": "sql-deep-dive-vi",
+  "title": "SQL chuyên sâu: Indexing, MVCC, Locking & Tuning (60 câu)",
+  "description": "60 câu trắc nghiệm chuyên sâu về SQL thực chiến (PostgreSQL, MySQL InnoDB, MS SQL): thứ tự thực thi, NULL/JOIN, Window Function/CTE, B-Tree/GIN/sargability, MVCC & isolation levels, locking/deadlock, EXPLAIN ANALYZE, phân trang, vacuum/bloat và migration không downtime. Kèm 7 bài học, 24 thuật ngữ và 6 bảng so sánh.",
+  "category": "database",
+  "difficulty": "hard",
+  "language": "vi",
+  "published": true,
+  "tags": [
+    "sql",
+    "postgresql",
+    "mysql",
+    "indexing",
+    "mvcc",
+    "database",
+    "tuning"
+  ],
+  "logo": "/logos/database.svg",
+  "questions": [
+    {
+      "correctIndices": [1],
+      "durationSeconds": 45,
+      "explanation": "Thứ tự thực thi logic là `FROM`/`JOIN` -> `WHERE` -> `GROUP BY` -> `HAVING` -> Window -> `SELECT` -> `DISTINCT` -> `ORDER BY` -> `LIMIT`. Vì `WHERE` chạy trước `SELECT`, alias tạo ra trong `SELECT` chưa được định nghĩa nên gây lỗi. Ngược lại, `ORDER BY` chạy sau `SELECT` nên nhìn thấy alias bình thường. Chốt ngắn: \"Lọc `WHERE` chạy trước `SELECT`, còn sắp xếp `ORDER BY` chạy sau.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Engine biên dịch `ORDER BY` bằng bộ phân tích tách biệt nên chỉ nó đọc được tên mới.",
+        "Mệnh đề `WHERE` được đánh giá trước `SELECT` nên alias chưa tồn tại ở bước lọc.",
+        "Mệnh đề `WHERE` chỉ cho phép dùng cột đã đánh chỉ mục B-Tree trong bảng gốc.",
+        "Alias trong `SELECT` bị vô hiệu hóa mỗi khi câu lệnh chứa phép nối hay điều kiện."
+      ],
+      "points": 1,
+      "question": "Vì sao alias khai báo trong mệnh đề `SELECT` dùng được trong `ORDER BY` nhưng lại báo lỗi khi đưa vào `WHERE` trên PostgreSQL và chuẩn SQL?",
+      "questionType": "single",
+      "analogy": "Giống dán nhãn tên món sau khi nấu xong: không thể dùng nhãn đó ở bước sơ chế nguyên liệu ban đầu.",
+      "hint": "Nhớ lại thứ tự đánh giá logic từ nguồn dữ liệu tới sắp xếp cuối cùng.",
+      "level": "recognize",
+      "topic": "sql-query-execution",
+      "optionExplanations": {
+        "0": "Cả hai dùng chung parser và binder; lý do là `ORDER BY` chạy logic sau bước `SELECT`.",
+        "2": "Điều kiện `WHERE` vẫn lọc được cột không có index; lỗi ở đây thuần túy do thứ tự thực thi logic.",
+        "3": "Alias vẫn hợp lệ khi có `JOIN` và điều kiện lọc, miễn là tham chiếu ở `ORDER BY` trở về sau."
+      }
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 60,
+      "explanation": "Trong logic ba giá trị, `c.id NOT IN (1, 2, NULL)` tương đương `c.id <> 1 AND c.id <> 2 AND c.id <> NULL`. Vế `c.id <> NULL` luôn là `UNKNOWN`, nên dù có khớp hay không thì toàn bộ điều kiện chỉ nhận `FALSE` hoặc `UNKNOWN` — trả về 0 dòng. Dùng `NOT EXISTS` (anti-join) hoặc thêm `WHERE o.customer_id IS NOT NULL` sẽ an toàn tuyệt đối. Chốt ngắn: \"Ưu tiên `NOT EXISTS` thay `NOT IN` khi subquery có thể chứa `NULL`.\"",
+      "mediaContent": "SELECT c.id, c.email\nFROM customers c\nWHERE c.id NOT IN (\n  SELECT o.customer_id\n  FROM orders o\n);",
+      "mediaType": "code",
+      "options": [
+        "Trả về đúng tập khách hàng không khớp 5 dòng kia và tự bỏ qua dòng `NULL`.",
+        "Ném lỗi runtime vì chuẩn SQL cấm cột nullable nằm bên trong tập `NOT IN`.",
+        "Chỉ trả về các khách hàng có `email` là `NULL` vì điều kiện so sánh bị đảo dấu.",
+        "Trả về 0 dòng do gặp `NULL`; nên đổi sang `NOT EXISTS` hoặc lọc `IS NOT NULL`."
+      ],
+      "points": 1,
+      "question": "Bảng `orders` có 5 dòng hợp lệ và 1 dòng `customer_id IS NULL`. Truy vấn trên trả về kết quả gì và cách sửa chuẩn nhất là gì?",
+      "questionType": "single",
+      "analogy": "Chỉ cần một người chưa rõ danh tính trong sổ đen, câu hỏi \"bạn có khác tất cả người trong sổ không?\" luôn trả về \"chưa rõ\".",
+      "hint": "Kiểm tra phép toán logic ba giá trị khi `NOT IN` gặp một phần tử `NULL`.",
+      "level": "understand",
+      "topic": "sql-query-execution",
+      "optionExplanations": {
+        "0": "Đó là cách `NOT EXISTS` hoạt động; riêng `NOT IN` không bỏ qua `NULL` trong subquery.",
+        "1": "SQL không ném lỗi mà âm thầm trả tập rỗng, khiến bug rất khó phát hiện trên production.",
+        "2": "Dấu `NOT IN` không đảo sang so sánh `email`; nó triệt tiêu mọi dòng do kết quả `UNKNOWN`."
+      },
+      "trace": [
+        {
+          "line": 3,
+          "note": "Phép NOT IN mở rộng thành c.id <> v1 AND c.id <> v2 AND ..."
+        },
+        {
+          "line": 4,
+          "note": "Nếu bảng orders có bất kỳ dòng nào customer_id IS NULL, v_k là NULL."
+        },
+        {
+          "line": 5,
+          "note": "c.id <> NULL trả UNKNOWN, làm cả biểu thức WHERE không bao giờ TRUE."
+        }
+      ]
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 60,
+      "explanation": "Mệnh đề `ON` lọc bảng `orders` TRƯỚC khi thực hiện phép nối ngoài (nên dòng `users` không có đơn `paid` vẫn được giữ với cột `o.* = NULL`). Khi chuyển `o.status = 'paid'` xuống `WHERE`, điều kiện này chạy SAU bước `LEFT JOIN`, biến `NULL = 'paid'` thành `UNKNOWN` và vô tình biến truy vấn thành `INNER JOIN`. Chốt ngắn: \"Lọc bảng phải của `LEFT JOIN` phải nằm trong `ON`, không đặt trong `WHERE`.\"",
+      "mediaContent": "SELECT u.id, o.id AS order_id\nFROM users u\nLEFT JOIN orders o\n  ON o.user_id = u.id\nWHERE o.status = 'paid';",
+      "mediaType": "code",
+      "options": [
+        "Vì điều kiện `o.status = 'paid'` ở `WHERE` chỉ có tác dụng tối ưu khi đổi sang `IN`.",
+        "Vì `LEFT JOIN` chỉ bảo toàn dòng trái khi phép nối không kèm điều kiện ở `WHERE`.",
+        "Vì điều kiện `o.status = 'paid'` ở `WHERE` loại mọi dòng `o.status IS NULL` sau ghép.",
+        "Vì PostgreSQL luôn tự động hạ cấp mọi `LEFT JOIN` có `AS` alias thành `INNER JOIN`."
+      ],
+      "points": 1,
+      "question": "Vì sao kết quả truy vấn này không còn giữ lại những người dùng chưa từng có đơn hàng đã thanh toán?",
+      "questionType": "single",
+      "analogy": "Đưa cả người đi một mình vào phòng, rồi lại đặt biển \"chỉ ai có hóa đơn đỏ mới được ở lại\".",
+      "hint": "Chú ý thời điểm mệnh đề `WHERE` được áp dụng sau `LEFT JOIN`.",
+      "level": "understand",
+      "topic": "sql-query-execution",
+      "optionExplanations": {
+        "0": "Đổi sang `IN ('paid')` vẫn loại bỏ `NULL` y hệt phép bằng ở mệnh đề `WHERE`.",
+        "1": "Vẫn có thể lọc cột bảng trái trong `WHERE` (như `u.active = true`) mà không mất dòng trái.",
+        "3": "Đặt alias cột không hề ảnh hưởng tới ngữ nghĩa phép nối ngoài trong bất kỳ hệ quản trị nào."
+      },
+      "trace": [
+        {
+          "line": 3,
+          "note": "LEFT JOIN ghép u với o; user chưa có đơn sẽ mang các cột o.* = NULL."
+        },
+        {
+          "line": 5,
+          "note": "WHERE chạy sau JOIN: với dòng o.* = NULL, o.status = 'paid' là UNKNOWN."
+        }
+      ]
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 45,
+      "explanation": "`UNION` ngầm thực hiện khử trùng lặp toàn cục (tương đương `DISTINCT`), đòi hỏi bước `Sort` hoặc `HashAggregate` rất tốn CPU, RAM và có nguy cơ tràn đĩa (`temp spill`). `UNION ALL` chỉ nối thẳng luồng kết quả (`Append`) nên nhanh và nhẹ hơn rõ rệt. Chốt ngắn: \"Luôn ưu tiên `UNION ALL` trừ khi nghiệp vụ bắt buộc phải khử trùng.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Vì `UNION ALL` tự động chạy song song nhiều luồng hơn trên mọi câu truy vấn nhỏ.",
+        "Vì `UNION` luôn chuyển kiểu dữ liệu sang `text` khi so sánh các dòng trùng nhau.",
+        "Vì `UNION` buộc hai nhánh có cùng index, còn `UNION ALL` chấp nhận quét tuần tự.",
+        "Vì `UNION ALL` bỏ qua bước sort hoặc hash để khử trùng nên tiết kiệm CPU và RAM."
+      ],
+      "points": 1,
+      "question": "Khi gộp hai tập kết quả đã được bảo đảm không bao giờ trùng nhau, vì sao nên dùng `UNION ALL` thay vì `UNION`?",
+      "questionType": "single",
+      "analogy": "Đổ hai túi bi khác màu vào chung một rổ thì không cần soi lại từng cặp bi để tìm viên trùng.",
+      "hint": "So sánh bước hậu xử lý mà engine buộc phải chạy khi khử trùng lặp.",
+      "level": "recognize",
+      "topic": "sql-query-execution",
+      "optionExplanations": {
+        "0": "Lợi thế chính là bỏ hẳn bước khử trùng chứ không phải mặc định kích hoạt chạy song song.",
+        "1": "Engine ép về kiểu dữ liệu chung hợp lý của hai nhánh chứ không ép cứng toàn bộ sang `text`.",
+        "2": "Cả hai đều không đòi hỏi index giống nhau; chỉ yêu cầu số lượng và kiểu cột tương thích."
+      }
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 45,
+      "explanation": "Trong chuẩn SQL (PostgreSQL, MySQL, MS SQL), `COUNT(*)` đếm tổng số dòng trả về (`100`). `COUNT(coupon_code)` chỉ đếm những dòng mà `coupon_code IS NOT NULL` (`80`). `COUNT(DISTINCT coupon_code)` loại bỏ `NULL` trước khi đếm số giá trị duy nhất (`15`). Chốt ngắn: \"`COUNT(*)` đếm dòng; `COUNT(col)` và `COUNT(DISTINCT col)` bỏ qua `NULL`.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Lần lượt là `80`, `80` và `15` vì hàm tổng hợp luôn loại bỏ dòng chứa cột `NULL`.",
+        "Lần lượt là `100`, `80` và `16` vì `DISTINCT` gộp các `NULL` thành đúng một nhóm.",
+        "Lần lượt là `100`, `100` và `16` vì `NULL` vẫn được coi là một giá trị phân biệt.",
+        "Lần lượt là `100`, `80` và `15` vì chỉ `COUNT(*)` tính cả dòng mang giá trị `NULL`."
+      ],
+      "points": 1,
+      "question": "Trên bảng `payments` có 100 dòng, trong đó 20 dòng `coupon_code IS NULL` và 80 dòng có mã (gồm 15 mã khác nhau), bộ `COUNT(*)` / `COUNT(coupon_code)` / `COUNT(DISTINCT coupon_code)` trả về gì?",
+      "questionType": "single",
+      "analogy": "Đếm số ghế có khách khác với đếm số khách có cầm phiếu giảm giá.",
+      "hint": "Phân biệt đếm dòng và đếm giá trị khác `NULL`.",
+      "level": "recognize",
+      "topic": "sql-query-execution",
+      "optionExplanations": {
+        "0": "`COUNT(*)` đếm mọi dòng kết quả bất kể bên trong dòng đó có cột nào là `NULL` hay không.",
+        "1": "Khác với `GROUP BY` hay `SELECT DISTINCT`, `COUNT(DISTINCT col)` vẫn bỏ qua `NULL`.",
+        "2": "`COUNT(col)` và `COUNT(DISTINCT col)` đều bỏ qua `NULL`, nên không thể ra `100` hay `16`."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 60,
+      "explanation": "`WHERE` loại bỏ từng dòng không liên quan TRƯỚC khi `GROUP BY` gom nhóm và có thể push thẳng thành Index Scan / Partition Pruning. `HAVING` chạy SAU `GROUP BY` và sinh ra để lọc trên kết quả hàm tổng hợp (như `HAVING SUM(amount) > 1000`). Chốt ngắn: \"Lọc dòng thô ở `WHERE`; chỉ lọc kết quả gom nhóm ở `HAVING`.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Vì đặt ở `WHERE` lọc bớt dòng trước khi `GROUP BY` và cho phép dùng index từ đầu.",
+        "Vì đặt ở `WHERE` bỏ qua hoàn toàn cơ chế khóa MVCC nên đọc nhanh hơn đáng kể.",
+        "Vì `HAVING` bắt buộc phải kèm hàm cửa sổ nên dễ làm tăng gấp đôi số dòng trả về.",
+        "Vì `HAVING` không hiểu được phép so sánh mốc thời gian mà chỉ nhận kiểu số nguyên."
+      ],
+      "points": 1,
+      "question": "Trong truy vấn tổng hợp doanh thu theo khách hàng, vì sao nên đặt `created_at >= '2026-01-01'` trong `WHERE` thay vì nhét vào `HAVING`?",
+      "questionType": "single",
+      "analogy": "Lọc bỏ táo hỏng ngay tại cổng kho đỡ tốn công hơn nhiều so với cân hết cả trăm tấn rồi mới vứt.",
+      "hint": "Xét xem dữ liệu bị lọc trước hay sau giai đoạn gom nhóm và khả năng tận dụng index.",
+      "level": "understand",
+      "topic": "sql-query-execution",
+      "optionExplanations": {
+        "1": "Mọi truy vấn `SELECT` vẫn tuân thủ MVCC snapshot bất kể điều kiện nằm ở `WHERE` hay `HAVING`.",
+        "2": "`HAVING` không liên quan tới hàm cửa sổ và chỉ lọc bớt các nhóm đã tạo bởi `GROUP BY`.",
+        "3": "`HAVING` vẫn nhận kiểu thời gian và biểu thức tổng hợp bình thường nếu hợp lệ theo nhóm."
+      }
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 60,
+      "explanation": "Chuẩn SQL và PostgreSQL cung cấp `IS NOT DISTINCT FROM` (và MySQL có `<=>`) để so sánh an toàn với `NULL`: `(NULL IS NOT DISTINCT FROM NULL)` trả về `TRUE`, còn `(NULL IS NOT DISTINCT FROM 1)` trả `FALSE`. Riêng `COALESCE` dễ gộp nhầm sentinel với dữ liệu thật, và có thể làm mất index. Chốt ngắn: \"Dùng `IS NOT DISTINCT FROM` khi cần so sánh coi `NULL` bằng `NULL`.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Dùng `COALESCE(a, 0) = COALESCE(b, 0)` ngay cả khi cột có thể chứa giá trị `0`.",
+        "Dùng `NOT (a <> b)` vì phủ định phép khác sẽ trả về đúng cho mọi cặp giá trị `NULL`.",
+        "Dùng `a IS NOT DISTINCT FROM b` (hoặc toán tử `<=>` tương đương trên MySQL).",
+        "Dùng `a = b OR a <> b` để buộc engine quy đổi `NULL` thành cùng trạng thái đúng."
+      ],
+      "points": 1,
+      "question": "Muốn so sánh hai cột nullable `a` và `b` sao cho hai giá trị `NULL` được coi là bằng nhau (null-safe equality) trong PostgreSQL, biểu thức chuẩn nào là đúng?",
+      "questionType": "single",
+      "analogy": "Hai ô trống trên phiếu khai báo được xem là giống nhau thay vì kết luận \"không rõ\".",
+      "hint": "Nhớ toán tử SQL chuẩn tránh logic ba giá trị khi hai vế cùng `NULL`.",
+      "level": "understand",
+      "topic": "sql-query-execution",
+      "optionExplanations": {
+        "0": "Cách này đánh đồng sai `NULL` với giá trị `0` thực tế, làm sai lệch logic nghiệp vụ.",
+        "1": "Trong 3VL, `NOT (UNKNOWN)` vẫn trả về `UNKNOWN`, hoàn toàn không biến thành `TRUE`.",
+        "3": "Khi một vế `NULL`, cả `a = b` lẫn `a <> b` đều trả `UNKNOWN` nên phép `OR` vẫn là `UNKNOWN`."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 60,
+      "explanation": "Khi MySQL cũ tắt `ONLY_FULL_GROUP_BY`, engine trả bừa một giá trị `status` không xác định — dễ gây bug âm thầm trên production. PostgreSQL (và MySQL 5.7+ mặc định) chỉ cho phép bỏ khỏi `GROUP BY` các cột phụ thuộc hàm vào khóa nhóm (như khóa chính). Cách sửa đúng là làm rõ ý định: thêm `status` vào `GROUP BY`, dùng hàm tổng hợp (`MIN`/`MAX`/`BOOL_OR`), hoặc dùng `DISTINCT ON` / `ROW_NUMBER()`. Chốt ngắn: \"Đừng cố lách lỗi `GROUP BY`; hãy chốt rõ ngữ nghĩa cho cột chưa tổng hợp.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Xác định rõ nghiệp vụ: gom thêm `status`, tổng hợp nó hoặc lấy dòng mới nhất.",
+        "Thêm index ghép `(customer_id, status)` để engine tự nhận diện giá trị đầu tiên.",
+        "Đổi tên bảng trong `FROM` sang subquery để engine bỏ qua kiểm tra phụ thuộc hàm.",
+        "Bọc cột `status` vào `DISTINCT ON` ngẫu nhiên rồi tắt chế độ kiểm tra của Postgres."
+      ],
+      "points": 2,
+      "question": "Một dịch vụ chuyển từ MySQL cũ (tắt `ONLY_FULL_GROUP_BY`) sang PostgreSQL bị lỗi `must appear in the GROUP BY clause` ở câu lệnh gom đơn theo `customer_id` nhưng lại chọn kèm cột `status`. Cách xử lý đúng nhất là gì?",
+      "questionType": "single",
+      "analogy": "Hỏi \"trạng thái của khách hàng\" khi họ có cả đơn đang giao lẫn đơn đã hủy là câu hỏi không có đáp án duy nhất.",
+      "hint": "Mỗi khách hàng có thể có nhiều đơn ở nhiều trạng thái khác nhau.",
+      "level": "apply",
+      "topic": "sql-query-execution",
+      "optionExplanations": {
+        "1": "Index không thay đổi ngữ nghĩa SQL hay tạo ra phụ thuộc hàm giữa hai cột một-nhiều.",
+        "2": "Engine kiểm tra phụ thuộc hàm ở mọi tầng query block bất kể viết dạng subquery hay CTE.",
+        "3": "PostgreSQL không cho tắt kiểm tra `GROUP BY`, và lấy ngẫu nhiên sẽ trả kết quả sai lệch."
+      }
+    },
+    {
+      "correctIndices": [2, 3],
+      "durationSeconds": 90,
+      "explanation": "Cả `NOT EXISTS` và `LEFT JOIN ... WHERE o.id IS NULL` (với `o.id` là khóa chính không null) đều được PostgreSQL/MySQL tối ưu thành anti-join an toàn trước giá trị `NULL`. Ngược lại, `NOT IN` không lọc `IS NOT NULL` sẽ sụp thành 0 dòng, còn nối bằng `<>` sai hẳn bản chất toán học. Chốt ngắn: \"Anti-join an toàn là `NOT EXISTS` hoặc `LEFT JOIN ... IS NULL`.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Dùng `INNER JOIN orders o ON o.customer_id <> c.id` rồi thêm `DISTINCT c.id`.",
+        "Dùng `WHERE c.id NOT IN (SELECT o.customer_id FROM orders o)` trực tiếp.",
+        "Dùng `LEFT JOIN orders o ON o.customer_id = c.id WHERE o.id IS NULL`.",
+        "Dùng `WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id)`."
+      ],
+      "points": 2,
+      "question": "Cột `orders.customer_id` cho phép `NULL`. Chọn 2 cách truy vấn chính xác để tìm mọi khách hàng trong `customers` CHƯA từng có đơn hàng nào:",
+      "questionType": "multi",
+      "analogy": "Cả hai cách đúng đều hỏi trực tiếp \"có hồ sơ đơn nào khớp mã khách này không?\" thay vì so sánh phủ định với cả tập có ô trống.",
+      "hint": "Tìm các mẫu anti-join miễn nhiễm với bẫy `NULL`.",
+      "level": "apply",
+      "topic": "sql-query-execution",
+      "optionExplanations": {
+        "0": "Phép nối khác tạo tích gần như toàn bảng và vẫn trả khách đã có đơn miễn họ khác mã người khác.",
+        "1": "Nếu có dù chỉ 1 dòng `orders.customer_id IS NULL`, câu lệnh này trả về 0 dòng sai hoàn toàn."
+      }
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 45,
+      "explanation": "Với điểm `100, 90, 90, 80`: `ROW_NUMBER()` đánh `1, 2, 3, 4` (không đồng hạng); `RANK()` đánh `1, 2, 2, 4` (nhảy qua `3`); `DENSE_RANK()` đánh `1, 2, 2, 3` (liền mạch). Ghi chú thêm: để kết quả `ROW_NUMBER()` xác định khi đồng điểm, cần thêm tie-breaker như `id`. Chốt ngắn: \"`ROW_NUMBER` không trùng; `RANK` có khe hở; `DENSE_RANK` liên tục.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Lần lượt `(1,2,3,4)`, `(1,3,3,4)` và `(1,2,2,3)` vì `RANK` luôn lấy số thứ tự cuối.",
+        "Lần lượt `(1,2,2,3)`, `(1,2,2,4)` và `(1,2,3,4)` do `ROW_NUMBER` gom người đồng điểm.",
+        "Lần lượt `(1,2,3,4)`, `(1,2,2,4)` và `(1,2,2,3)` đúng quy ước đồng hạng chuẩn.",
+        "Lần lượt `(1,2,3,4)`, `(1,2,2,3)` và `(1,2,2,4)` vì `DENSE_RANK` chừa vị trí trống."
+      ],
+      "points": 1,
+      "question": "Bốn thí sinh có điểm giảm dần là `100, 90, 90, 80`. Thứ hạng lần lượt do `ROW_NUMBER()`, `RANK()` và `DENSE_RANK()` trả về là bộ nào?",
+      "questionType": "single",
+      "analogy": "Hai người cùng huy chương bạc: `RANK` không trao huy chương đồng, `DENSE_RANK` vẫn trao huy chương đồng cho người tiếp theo.",
+      "hint": "Để ý hàm nào giữ số duy nhất, hàm nào nhảy khoảng trống và hàm nào giữ hạng liền mạch.",
+      "level": "recognize",
+      "topic": "sql-window-cte",
+      "optionExplanations": {
+        "0": "`RANK()` lấy thứ hạng thấp nhất trong nhóm đồng điểm (là `2`), rồi mới nhảy lên `4`.",
+        "1": "`ROW_NUMBER()` luôn gán số tăng dần duy nhất cho từng dòng dù giá trị sắp xếp bằng nhau.",
+        "3": "Bị đảo giữa `RANK()` và `DENSE_RANK()`: chính `RANK()` mới tạo khoảng trống sau đồng hạng."
+      }
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 60,
+      "explanation": "Khi có `ORDER BY` trong `OVER (...)` mà không ghi frame, SQL mặc định chọn `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`. Vì 3 dòng cùng `txn_date`, chúng đều là peers của nhau nên đều nhận tổng `10 + 20 + 30 = 60`. Để cộng tuần tự ổn định, hãy viết `ORDER BY txn_date, id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`. Chốt ngắn: \"Tính running total phải ghi rõ `ROWS` và khóa phụ xác định thứ tự.\"",
+      "mediaContent": "SELECT\n  id,\n  txn_date,\n  amount,\n  SUM(amount) OVER (\n    ORDER BY txn_date\n  ) AS running_total\nFROM transactions;",
+      "mediaType": "code",
+      "options": [
+        "Ném lỗi cú pháp vì hàm tổng hợp `SUM` bắt buộc đi kèm `PARTITION BY` mới chạy.",
+        "Cả 3 dòng đều là `10` vì mặc định cửa sổ chỉ mở cho bản ghi đầu tiên của mỗi ngày.",
+        "Cả 3 dòng đều là `60` do mặc định `RANGE`; thêm `ROWS ...` và tie-breaker `id`.",
+        "Là `10`, `30`, `60` vì hàm `SUM` luôn tự cộng dồn vật lý theo thứ tự chèn vào bảng."
+      ],
+      "points": 1,
+      "question": "Trong ngày `2026-03-01` có 3 giao dịch lần lượt `+10`, `+20`, `+30`. Giá trị `running_total` ở 3 dòng đó là bao nhiêu và sửa thế nào cho cộng tuần tự từng dòng?",
+      "questionType": "single",
+      "analogy": "Không chỉ định rõ \"cộng tới người đứng vị trí này\", engine sẽ cộng gộp tất cả mọi người có cùng ngày sinh nhật.",
+      "hint": "Nhớ khung cửa sổ mặc định khi viết `OVER (ORDER BY ...)` mà không khai báo frame.",
+      "level": "understand",
+      "topic": "sql-window-cte",
+      "optionExplanations": {
+        "0": "`PARTITION BY` hoàn toàn tùy chọn; bỏ trống nghĩa là cả kết quả là một cửa sổ duy nhất.",
+        "1": "Frame mặc định bao gồm toàn bộ peers tới `CURRENT ROW` nên kết quả là tổng cả 3 (`60`).",
+        "3": "Nếu dùng frame mặc định `RANGE`, các dòng trùng `txn_date` (peers) luôn bị cộng dồn cùng nhau."
+      },
+      "trace": [
+        {
+          "line": 5,
+          "note": "SUM(amount) thiếu mệnh đề ROWS/RANGE rõ ràng."
+        },
+        {
+          "line": 6,
+          "note": "Có ORDER BY nên mặc định là RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW."
+        }
+      ]
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 60,
+      "explanation": "Với ít khách hàng và mỗi khách rất nhiều dòng lịch sử, `LATERAL` (hoặc `CROSS APPLY` trên SQL Server) kích hoạt 50 lần index seek cực ngắn `ORDER BY created_at DESC LIMIT 3` -> chỉ đọc khoảng 150 bản ghi index thay vì quét/sắp xếp toàn bộ lịch sử của 50 khách. Chốt ngắn: \"Ít nhóm nhưng mỗi nhóm cực dày: `LATERAL LIMIT N` thường đánh bại `ROW_NUMBER()`.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Dùng `OFFSET 0` bên trong CTE trước khi xếp hạng để ép engine chỉ đọc bảng một lần.",
+        "Dùng `LEFT JOIN LATERAL` hoặc `CROSS JOIN LATERAL` kèm `LIMIT 3` cho mỗi khách hàng.",
+        "Dùng `GROUP BY customer_id` kết hợp `ARRAY_AGG` không lọc trước rồi cắt ở ứng dụng.",
+        "Dùng `ROW_NUMBER()` trên toàn bộ bảng `orders` rồi mới lọc ở ngoài theo `customer_id`."
+      ],
+      "points": 2,
+      "question": "Cần lấy 3 đơn hàng mới nhất của 50 khách hàng cụ thể trên bảng `orders` có 200 triệu dòng và index `(customer_id, created_at DESC)`. Phương án nào thường nhanh hơn hẳn?",
+      "questionType": "single",
+      "analogy": "Thay vì gom tất cả hóa đơn rồi đánh số thứ tự từng người, bạn rút thẳng 3 tờ nằm trên cùng trong từng ngăn tủ.",
+      "hint": "So sánh việc quét và sort cả tập khách hàng với truy vấn đọc đúng 3 dòng trên mỗi khách qua index.",
+      "level": "apply",
+      "topic": "sql-window-cte",
+      "optionExplanations": {
+        "0": "`OFFSET 0` chỉ chặn inline chứ không biến thao tác xếp hạng toàn phần thành lấy 3 dòng từ index.",
+        "2": "Vẫn phải quét toàn bộ lịch sử đơn của mỗi khách và nhồi mảng lớn vào RAM rất lãng phí.",
+        "3": "Đánh số cả 200 triệu dòng rồi mới lọc gây tốn tài nguyên cực lớn và đọc đĩa không cần thiết."
+      }
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 60,
+      "explanation": "`LAG(login_at) OVER (PARTITION BY user_id ORDER BY login_at)` truy cập dòng liền trước chỉ trong một lần sắp xếp/quét duy nhất (O(N) sau sort, tránh join O(N²)). Với dòng đầu tiên của mỗi `user_id`, không có dòng đứng trước nên `LAG()` trả về `NULL` (trừ khi truyền giá trị mặc định ở tham số thứ 3). Chốt ngắn: \"So sánh hai dòng kề nhau ưu tiên `LAG()`/`LEAD()` thay vì self-join.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Dùng `NTILE(2)` để chia cặp hai dòng liền nhau rồi lấy hiệu trực tiếp trong `WHERE`.",
+        "Dùng `LEAD(login_at)` và truyền tham số thứ 3 mặc định là `NOW()` để khử `NULL`.",
+        "Dùng `FIRST_VALUE()` và mặc định nhận `0` giây khi không có bản ghi trước đó.",
+        "Dùng `LAG(login_at)` theo `PARTITION BY user_id`; dòng đầu tiên sẽ nhận `NULL`."
+      ],
+      "points": 1,
+      "question": "Khi tính thời gian nghỉ giữa hai lần đăng nhập liên tiếp của từng người dùng mà muốn tránh self-join đắt đỏ, nên dùng hàm nào và lưu ý điều gì cho dòng đầu tiên?",
+      "questionType": "single",
+      "analogy": "Nhìn lại đồng hồ của lượt bấm trước ngay trong cùng một tờ lịch sử thay vì in hai bản giống nhau rồi đối chiếu.",
+      "hint": "Hàm cửa sổ đọc dòng ngay trước theo `ORDER BY` và giá trị trả về khi không có dòng trước.",
+      "level": "understand",
+      "topic": "sql-window-cte",
+      "optionExplanations": {
+        "0": "`NTILE` chỉ chia đều cả tập thành N nhóm, và hàm cửa sổ không được gọi trực tiếp trong `WHERE`.",
+        "1": "`LEAD` đọc dòng phía sau, còn thay dòng biên bằng `NOW()` sẽ tạo ra khoảng cách giả sai lệch.",
+        "2": "`FIRST_VALUE()` trả về bản ghi đầu tiên của cả cửa sổ chứ không phải bản ghi liền trước."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 90,
+      "explanation": "Do cột `depth` tăng mỗi vòng lặp (`0, 1, 2...`), mỗi bản ghi chu trình đều khác hoàn toàn dòng trước nên `UNION` không hề loại bỏ được vòng lặp -> chạy vô hạn tới khi đầy `temp_file_limit` hoặc timeout. Hãy dùng `CYCLE id SET is_cycle USING path` (PG 14+) hoặc mang mảng `path` và lọc `WHERE NOT (c.id = ANY(t.path))` kèm trần độ sâu an toàn. Chốt ngắn: \"Recursive CTE có cột `depth` phải tự kiểm tra chu trình bằng `path` hoặc `CYCLE`.\"",
+      "mediaContent": "WITH RECURSIVE tree AS (\n  SELECT id, parent_id, 0 AS depth\n  FROM categories\n  WHERE id = 10\n  UNION\n  SELECT c.id, c.parent_id, t.depth + 1\n  FROM categories c\n  JOIN tree t ON c.parent_id = t.id\n)\nSELECT * FROM tree;",
+      "mediaType": "code",
+      "options": [
+        "Không tự dừng do `depth` luôn tăng; cần clause `CYCLE` hoặc kiểm tra `id = ANY(path)`.",
+        "Có tự dừng sau 2 vòng vì `UNION` chỉ so sánh cặp `(id, parent_id)` rồi bỏ cột `depth`.",
+        "Có tự dừng vì PostgreSQL mặc định cắt cứng mọi recursive CTE sau đúng 100 tầng lặp.",
+        "Chỉ cần đổi `UNION` sang `UNION ALL` kèm `LIMIT 1000` là chắc chắn đủ an toàn."
+      ],
+      "points": 2,
+      "question": "Nếu dữ liệu bẩn tạo thành chu trình `10 -> 20 -> 10`, câu lệnh trên có tự dừng nhờ dùng `UNION` không và cách chặn an toàn là gì?",
+      "questionType": "single",
+      "analogy": "Dù quay lại đúng căn phòng cũ, nếu bạn cứ ghi thêm \"lần ghé thứ 2, 3, 4\" lên nhật ký thì phép khử trùng dòng sẽ không bao giờ chặn được.",
+      "hint": "Kiểm tra xem cột `depth` có khiến `UNION` luôn coi dòng mới là duy nhất hay không.",
+      "level": "apply",
+      "topic": "sql-window-cte",
+      "optionExplanations": {
+        "1": "`UNION` luôn so sánh tất cả các cột trong danh sách `SELECT`, bao gồm cả `depth`.",
+        "2": "PostgreSQL không giới hạn cứng 100 tầng (đó là `MAXRECURSION` mặc định trên SQL Server).",
+        "3": "`LIMIT 1000` chỉ dừng khi xuất đủ 1000 dòng nhưng có thể làm mất nhánh hợp lệ trên cây lớn."
+      },
+      "trace": [
+        {
+          "line": 5,
+          "note": "UNION chỉ khử trùng khi toàn bộ cột (gồm cả depth) giống nhau."
+        },
+        {
+          "line": 6,
+          "note": "Mỗi vòng đệ quy depth tăng thêm 1 nên bộ giá trị luôn khác vòng trước."
+        }
+      ]
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 45,
+      "explanation": "`COUNT(*) FILTER (WHERE ...)` gọn, đúng chuẩn SQL (PG 9.4+, SQLite 3.30+) và tránh lỗi dùng `ELSE 0` bên trong `COUNT(...)`. Khi cần tương thích MySQL/MS SQL không có `FILTER`, hãy viết `SUM(CASE WHEN status = 'paid' THEN 1 ELSE 0 END)` hoặc `COUNT(CASE WHEN ... THEN 1 END)` (không có `ELSE 0`). Chốt ngắn: \"Trên PG dùng `FILTER (WHERE ...)`; nếu dùng `COUNT(CASE...)` tuyệt đối bỏ `ELSE 0`.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Dùng `COUNT(*) FILTER (WHERE status = 'paid')` và tương tự cho `refunded` cạnh nhau.",
+        "Dùng `COUNT(CASE WHEN status = 'paid' THEN 1 ELSE 0 END)` cho từng loại trạng thái.",
+        "Dùng hai subquery tương quan lặp lại `SELECT COUNT(*)` cho từng dòng trong kết quả.",
+        "Dùng `UNION` nối hai truy vấn `GROUP BY` riêng biệt vì Postgres cấm gộp nhiều `COUNT`."
+      ],
+      "points": 1,
+      "question": "Khi cần đếm số đơn `paid` và `refunded` của từng cửa hàng trong một lần quét duy nhất trên PostgreSQL, cú pháp nào chuẩn, gọn và ít sai sót nhất?",
+      "questionType": "single",
+      "analogy": "Dùng một giỏ đếm duy nhất nhưng gắn màng lọc riêng cho từng loại quả ngay trên miệng giỏ.",
+      "hint": "Tính năng tổng hợp có điều kiện chuẩn SQL mà PostgreSQL hỗ trợ rất sạch.",
+      "level": "recognize",
+      "topic": "sql-window-cte",
+      "optionExplanations": {
+        "1": "Cạm bẫy kinh điển: `COUNT(0)` vẫn đếm số `0` là khác `NULL`, nên kết quả ra tổng tất cả đơn!",
+        "2": "Cách này quét lặp lại hoặc tạo phụ thuộc không cần thiết, dài và dễ chậm hơn nhiều.",
+        "3": "PostgreSQL cho phép nhiều hàm tổng hợp có điều kiện khác nhau ngay trong cùng một `SELECT`."
+      }
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 60,
+      "explanation": "Ở PG <12, CTE là hàng rào tối ưu (optimization fence) cứng khiến điều kiện `WHERE` bên ngoài không đẩy vào trong dùng index được. Từ PG 12+, CTE không đệ quy, không side-effect và được gọi 1 lần sẽ mặc định inline (`NOT MATERIALIZED`), trừ khi bạn khai báo tường minh `AS MATERIALIZED`. Chốt ngắn: \"PG 12+ inline CTE dùng một lần; cần fence chủ động thì ghi `AS MATERIALIZED`.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "PostgreSQL 12+ luôn luôn materialize mọi CTE ra đĩa tạm để giữ ổn định bộ nhớ RAM.",
+        "PostgreSQL 12+ biến mọi CTE thành bảng tạm vật lý tồn tại cho tới khi đóng kết nối.",
+        "PostgreSQL 12+ cấm hoàn toàn việc tham chiếu cùng một CTE quá hai lần trong truy vấn.",
+        "PostgreSQL 12+ inline mặc định CTE gọi một lần; dùng `MATERIALIZED` nếu muốn chặn."
+      ],
+      "points": 1,
+      "question": "Từ PostgreSQL 12 trở lên, cách planner tối ưu một CTE không đệ quy, không side-effect (`WITH c AS (SELECT ...)`) thay đổi thế nào so với PostgreSQL 11?",
+      "questionType": "single",
+      "analogy": "Trước đây PG luôn nấu xong cả nồi lớn rồi mới múc; nay nếu chỉ gọi một lần, nó lấy thẳng đúng khẩu phần từ kho.",
+      "hint": "Nhớ khái niệm \"optimization fence\" và hai từ khóa `MATERIALIZED` / `NOT MATERIALIZED`.",
+      "level": "understand",
+      "topic": "sql-window-cte",
+      "optionExplanations": {
+        "0": "Ngược lại, PG 12+ bỏ hàng rào materialize mặc định để cho phép predicate pushdown.",
+        "1": "CTE chỉ tồn tại trong phạm vi một câu lệnh đơn lẻ, không phải temp table cấp session.",
+        "2": "Vẫn tham chiếu thoải mái nhiều lần; khi gọi từ 2 lần trở lên nó sẽ mặc định materialize."
+      }
+    },
+    {
+      "correctIndices": [0, 1, 3],
+      "durationSeconds": 90,
+      "explanation": "Window function chạy sau khi đã lọc `WHERE`, gom `GROUP BY` và lọc nhóm `HAVING`, giữ nguyên từng dòng hiện có, và không được xuất hiện trực tiếp trong `WHERE` (một số hệ như DuckDB/Snowflake/BigQuery có mệnh đề `QUALIFY` riêng, còn PostgreSQL/MySQL dùng CTE hoặc subquery). Chốt ngắn: \"Window function giữ nguyên số dòng, chạy sau `HAVING`, và lọc qua CTE/subquery.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Được đánh giá sau `WHERE`, `GROUP BY`, `HAVING` nhưng trước `DISTINCT` và `ORDER BY`.",
+        "Không làm gom bớt số dòng như `GROUP BY` mà chỉ gắn thêm giá trị tính toán lên từng dòng.",
+        "Thay thế hoàn toàn index vì engine tự lưu sẵn kết quả cửa sổ của mọi bảng vào bộ đệm.",
+        "Không thể đặt trực tiếp trong mệnh đề `WHERE`; cần bọc trong subquery hoặc CTE bên ngoài."
+      ],
+      "points": 2,
+      "question": "Chọn 3 phát biểu ĐÚNG về hành vi thực thi và giới hạn của window function trong SQL chuẩn / PostgreSQL:",
+      "questionType": "multi",
+      "analogy": "Bảng xếp hạng được chấm sau khi đã loại thí sinh ở vòng gửi xe, và không làm mất tên bất kỳ thí sinh nào đang dự thi.",
+      "hint": "Kiểm tra số dòng đầu ra, vị trí đánh giá trong pipeline và cách lọc theo kết quả window function.",
+      "level": "apply",
+      "topic": "sql-window-cte",
+      "optionExplanations": {
+        "2": "Window function vẫn phải tính lại lúc thực thi truy vấn; không hề tự động lưu kết quả lâu dài."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 60,
+      "explanation": "Thứ tự viết các phép `AND` trong `WHERE` hoàn toàn vô hại; điều quan trọng là thứ tự cột khi `CREATE INDEX`. Ở đây cả `tenant_id` và `status` đều dùng `=`, sau đó mới tới khoảng `created_at >= ...` nên engine seek thẳng trên trọn cả 3 cột. Ngược lại, nếu index là `(tenant_id, created_at, status)` thì phép khoảng ở `created_at` sẽ chặn đường lọc trực tiếp theo `status`. Chốt ngắn: \"Thứ tự cột trong index mới quyết định, hãy đặt cột `=` trước cột khoảng.\"",
+      "mediaContent": "CREATE INDEX idx_orders_search\n  ON orders (tenant_id, status, created_at);\n\n-- Truy vấn cần tối ưu:\nSELECT id FROM orders\nWHERE tenant_id = 42\n  AND created_at >= '2026-03-01'\n  AND status = 'paid';",
+      "mediaType": "code",
+      "options": [
+        "Dùng trọn cả 3 cột vì query planner chỉ xét tập cột, không phụ thuộc thứ tự viết `WHERE`.",
+        "Không dùng được index nào cả vì phép `>=` làm vô hiệu hóa luôn cột tiền tố `tenant_id`.",
+        "Chỉ dùng được mỗi `tenant_id` vì `created_at` bị người lập trình viết đứng trước `status`.",
+        "Chỉ ăn cột `status` và `created_at` vì kiểu số nguyên `tenant_id` luôn bị ép quét đĩa."
+      ],
+      "points": 1,
+      "question": "Câu truy vấn trên có tận dụng được cả 3 cột của `idx_orders_search` không, và điều gì xảy ra nếu `status` dùng `IN` hoặc `>`?",
+      "questionType": "single",
+      "analogy": "Hỏi \"Tỉnh = HCM, Tên >= An, Quận = 1\" thì người tìm danh bạ vẫn biết gom về đúng thứ tự Tỉnh -> Quận -> Tên.",
+      "hint": "Phân biệt thứ tự viết trong `WHERE` với thứ tự khai báo cột trên B-Tree.",
+      "level": "understand",
+      "topic": "sql-indexing",
+      "optionExplanations": {
+        "1": "Phép khoảng ở cột cuối cùng vẫn được tra trực tiếp sau khi đã khóa bằng hai cột đầu.",
+        "2": "Thứ tự biểu thức `AND` trong `WHERE` không ảnh hưởng tới việc optimizer ánh xạ cột vào index.",
+        "3": "Cột số nguyên `=` chính là dạng tìm kiếm nhanh và tối ưu nhất trên B-Tree composite index."
+      },
+      "trace": [
+        {
+          "line": 2,
+          "note": "Thứ tự cột trong B-Tree: tenant_id -> status -> created_at."
+        },
+        {
+          "line": 6,
+          "note": "Đủ tiền tố tenant_id (=), status (=) và created_at (>=)."
+        },
+        {
+          "line": 8,
+          "note": "Thứ tự viết điều kiện trong WHERE không làm mất tác dụng index."
+        }
+      ]
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 60,
+      "explanation": "Trong PostgreSQL và SQL Server, cột `INCLUDE` chỉ tồn tại ở tầng lá (leaf pages). Do đó: (1) không làm to các nhánh trung gian (branch fan-out cao hơn, cây nông hơn), (2) hỗ trợ `UNIQUE (a, b) INCLUDE (c)` mà không ép `c` vào ràng buộc duy nhất, và (3) vẫn đủ dữ liệu cho `Index Only Scan`. Chốt ngắn: \"Dùng `INCLUDE` cho cột chỉ cần trả về, không dùng để tìm hay sắp xếp.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Tự động nén `total_cents` thành dạng hash nên giảm hẳn 90% dung lượng của cả index.",
+        "Cho `Index Only Scan` nhưng không làm phình nhánh trong hay thay đổi khóa duy nhất.",
+        "Giữ `total_cents` ở nhánh gốc để sắp xếp nhanh hơn khi chạy `ORDER BY total_cents`.",
+        "Cho phép cập nhật `total_cents` mà không phải sửa bất kỳ trang index lá nào trên đĩa."
+      ],
+      "points": 1,
+      "question": "Lợi ích thực tế của `CREATE INDEX idx ON orders (tenant_id, created_at) INCLUDE (total_cents)` so với đặt thẳng `(tenant_id, created_at, total_cents)` là gì?",
+      "questionType": "single",
+      "analogy": "Ghi thêm số điện thoại ngay ở dòng cuối mục lục thay vì dùng cả số điện thoại làm tiêu chí chia chương sách.",
+      "hint": "Xét sự khác nhau giữa tầng lá (leaf) và các nhánh trung gian (internal pages) của B-Tree.",
+      "level": "understand",
+      "topic": "sql-indexing",
+      "optionExplanations": {
+        "0": "Cột `INCLUDE` vẫn lưu nguyên giá trị để trả thẳng kết quả chứ không băm thành mã hash.",
+        "2": "Cột trong `INCLUDE` không hề được sắp xếp hay dùng cho tìm kiếm phạm vi/thứ tự.",
+        "3": "Trang lá vẫn lưu `total_cents` nên khi cột này đổi giá trị, bản ghi lá vẫn phải cập nhật."
+      }
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 60,
+      "explanation": "Partial index `CREATE INDEX ... ON shipments (updated_at) WHERE status = 'pending'` chỉ chiếm ~1% dung lượng so với index đầy đủ, luôn nằm gọn trong RAM và không bị đánh chi phí index mỗi khi các đơn lịch sử được cập nhật cột khác (miễn không nằm trong `WHERE`). Chú ý câu truy vấn phải lặp lại đúng điều kiện `status = 'pending'` để planner khớp predicate. Chốt ngắn: \"Dữ liệu lệch nặng (skew) và chỉ đọc tập nóng: dùng partial index.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Tạo hash index duy nhất trên cột `status` vì chỉ mục băm luôn thắng với giá trị ít lặp.",
+        "Tạo full B-Tree `(status, updated_at)` kèm `INCLUDE` toàn bộ cột mô tả để tránh đọc bảng.",
+        "Tạo partial index `(updated_at) WHERE status = 'pending'` siêu nhỏ và ít tốn công ghi.",
+        "Không tạo index vì tỷ lệ `pending` chỉ chiếm 1% nên `Seq Scan` luôn nhanh hơn đọc cây."
+      ],
+      "points": 2,
+      "question": "Bảng `shipments` có 50 triệu dòng: 99% là `delivered`, chỉ 1% là `pending` và ứng dụng liên tục poll các đơn `pending` theo `updated_at`. Nên tạo loại index nào?",
+      "questionType": "single",
+      "analogy": "Thay vì lập sổ tra cứu cho 50 triệu kiện hàng đã giao từ nhiều năm trước, chỉ lập danh sách mỏng kẹp 500 nghìn kiện đang trên đường.",
+      "hint": "Tối ưu cả dung lượng index lẫn chi phí ghi cho 99% dòng lịch sử đã hoàn thành.",
+      "level": "apply",
+      "topic": "sql-indexing",
+      "optionExplanations": {
+        "0": "Hash index trên cột độ phân tán thấp vẫn trả 1% (500k dòng) và không giữ thứ tự `updated_at`.",
+        "1": "Nhồi mọi cột của cả 50 triệu dòng làm index khổng lồ và gây write amplification cực nặng.",
+        "3": "Chính vì chỉ lấy 1% dòng nên index là cực kỳ đáng giá; `Seq Scan` phải đọc sạch 99% vô ích."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 60,
+      "explanation": "Bọc cột trong hàm khiến engine phải tính hàm trên từng dòng trước khi so sánh. Với `created_at`, viết lại thành `created_at >= '2026-03-10 00:00+07' AND created_at < '2026-03-11 00:00+07'` (lưu ý múi giờ rõ ràng!). Với `email`, tạo expression index `ON users (LOWER(email))` hoặc dùng kiểu `citext` / collation không phân biệt hoa thường. Chốt ngắn: \"Đừng bọc hàm lên cột có index: đổi sang khoảng `[start, end)` hoặc tạo expression index.\"",
+      "mediaContent": "-- Bảng users có B-Tree index chuẩn trên cột email (lowercase đã chuẩn hóa)\n-- và bảng orders có B-Tree index trên created_at (timestamptz)\n\nSELECT id FROM orders WHERE DATE(created_at) = '2026-03-10';\nSELECT id FROM users  WHERE LOWER(email) = 'an@example.com';",
+      "mediaType": "code",
+      "options": [
+        "Viết khoảng nửa mở `[2026-03-10, 2026-03-11)` và tạo expression index `LOWER(email)`.",
+        "Đổi `DATE(created_at)` sang `EXTRACT(DAY FROM created_at)` và dùng `ILIKE` cho `email`.",
+        "Dùng `created_at::text LIKE '2026-03-10%'` vì phép so chuỗi đầu luôn giữ sargability.",
+        "Tăng `random_page_cost` lên thật cao để ép optimizer tin rằng hàm `DATE()` rất rẻ."
+      ],
+      "points": 2,
+      "question": "Cả hai câu truy vấn đều không dùng được B-Tree index hiện có (non-sargable). Cách sửa thực tế và sạch nhất là gì?",
+      "questionType": "single",
+      "analogy": "Giữ nguyên tên chương sách rồi đổi câu hỏi thành \"từ trang 100 đến trước trang 120\" thay vì bảo thủ thư tính toán lại nhãn từng trang.",
+      "hint": "Biến đổi vế lọc ngày thành khoảng nửa mở và khớp biểu thức index cho `email`.",
+      "level": "apply",
+      "topic": "sql-indexing",
+      "optionExplanations": {
+        "1": "`EXTRACT` vẫn bọc hàm lên cột, còn `ILIKE` cũng không ăn B-Tree chuẩn trên PostgreSQL.",
+        "2": "Ép `::text` vẫn bọc biểu thức lên cột làm mất B-Tree chuẩn trên `timestamptz` và sai múi giờ.",
+        "3": "Tăng `random_page_cost` còn đẩy planner xa rời Index Scan hơn nữa và không giúp sargability."
+      },
+      "trace": [
+        {
+          "line": 4,
+          "note": "Bọc DATE() lên cột created_at làm B-Tree gốc mất khả năng range seek."
+        },
+        {
+          "line": 5,
+          "note": "Bọc LOWER() lên cột email cũng vô hiệu hóa B-Tree gốc nếu thiếu expression index."
+        }
+      ]
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 45,
+      "explanation": "`GIN` lưu danh sách các khóa/phần tử con ánh xạ về danh sách tuple ID chứa chúng, cực nhanh cho toán tử `@>`, `?`, `?|`, mảng và full-text `tsvector`. Với `jsonb`, opclass `jsonb_path_ops` tạo index nhỏ hơn và truy vấn `@>` nhanh hơn mặc định (bù lại không hỗ trợ `?`). Chốt ngắn: \"Cột đa trị (`jsonb`, mảng, `tsvector`) -> ưu tiên `GIN`.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Chỉ mục `BRIN` vì JSON là dữ liệu văn bản dài nên luôn xếp thứ tự vật lý tăng dần.",
+        "Chỉ mục `Hash` vì có thể băm trực tiếp toàn bộ tài liệu JSON thành chuỗi cố định.",
+        "Chỉ mục `B-Tree` mặc định vì cây nhị phân tự tách nhỏ từng khóa con bên trong `jsonb`.",
+        "Chỉ mục `GIN` (Generalized Inverted Index), cân nhắc `jsonb_path_ops` nếu chỉ dùng `@>`."
+      ],
+      "points": 1,
+      "question": "Trong PostgreSQL, loại index nào phù hợp nhất cho truy vấn chứa khóa/giá trị trong cột `jsonb` (`@>`) và tìm kiếm phần tử bên trong mảng `text[]`?",
+      "questionType": "single",
+      "analogy": "Giống mục lục từ khóa ở cuối sách giáo khoa chỉ ngược từ từng từ khóa tới các trang chứa nó.",
+      "hint": "Index đảo (inverted index) chuyên cho cột đa trị.",
+      "level": "recognize",
+      "topic": "sql-indexing",
+      "optionExplanations": {
+        "0": "`BRIN` chỉ hiệu quả khi cột có tương quan vật lý chặt với thứ tự trang đĩa (như log time).",
+        "1": "`Hash` chỉ hỗ trợ phép bằng chính xác `=` trên toàn giá trị, không tìm được tập con `@>`.",
+        "2": "`B-Tree` chỉ sắp xếp toàn bộ giá trị `jsonb` nguyên khối, không hỗ trợ toán tử chứa `@>`."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 60,
+      "explanation": "Hiệu quả của B-Tree phụ thuộc vào selectivity (phần trăm dòng khớp). Khi query chạm khoảng >5–15% số trang dữ liệu (tùy chi phí random I/O và độ tương quan vật lý), `Seq Scan` đọc tuần tự nhanh hơn hẳn. Ngược lại, nếu hay lọc tập hiếm `is_active = false`, hãy tạo partial index hoặc ghép `is_active` vào đầu composite index. Chốt ngắn: \"Index chỉ đáng giá khi độ chọn lọc cao; selectivity thấp thì `Seq Scan` thắng.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Vì giá trị boolean không thể sắp xếp theo thứ tự tăng dần nên không nhét vào B-Tree.",
+        "Vì đọc tới 85% bảng qua random I/O từ index đắt hơn nhiều so với một lượt `Seq Scan`.",
+        "Vì engine luôn bỏ qua index đơn trên bảng có hơn một triệu dòng để tránh tốn bộ nhớ.",
+        "Vì PostgreSQL cấm sử dụng cột boolean trong bất kỳ câu lệnh `CREATE INDEX` nào."
+      ],
+      "points": 1,
+      "question": "Cột `is_active` có 85% dòng mang giá trị `true` và 15% là `false`. Vì sao tạo một B-Tree index đơn lẻ trên `is_active` thường không được planner dùng khi lọc `WHERE is_active = true`?",
+      "questionType": "single",
+      "analogy": "Nếu 85% học sinh trong trường đều mặc áo trắng, cầm danh sách tra từng bàn chậm hơn nhiều so với đi thẳng một lượt qua các lớp.",
+      "hint": "So sánh chi phí random I/O qua index với đọc tuần tự cả bảng.",
+      "level": "understand",
+      "topic": "sql-indexing",
+      "optionExplanations": {
+        "0": "Boolean hoàn toàn sắp xếp được (`false < true`); vấn đề ở đây là độ chọn lọc (selectivity).",
+        "2": "Bảng càng lớn thì index càng quan trọng khi độ chọn lọc cao (ví dụ tra khóa chính hay email).",
+        "3": "PostgreSQL vẫn tạo index boolean bình thường (thậm chí hay đặt làm `WHERE` của partial index)."
+      }
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 60,
+      "explanation": "Khóa tuần tự (`BIGINT`, `IDENTITY`, `UUIDv7` có tiền tố thời gian) luôn ghi thêm vào trang lá ngoài cùng bên phải nên hot page nằm gọn trong RAM và ít bị tách trang. `UUIDv4` ngẫu nhiên chèn rải rác khắp toàn bộ cây B-Tree: gây fragment/page split liên tục, ghi thêm WAL (đặc biệt full-page writes trong PG) và trên MySQL InnoDB còn làm phình mọi secondary index vì lưu PK bên trong. Chốt ngắn: \"Cần UUID phân tán mà ghi cao -> chọn `UUIDv7` thay vì `UUIDv4` ngẫu nhiên.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Làm mất khả năng đảm bảo tính duy nhất toàn cục khi ứng dụng ghi qua nhiều replica.",
+        "Không thể tạo foreign key trỏ tới cột UUID vì chuẩn SQL chỉ chấp nhận số nguyên dương.",
+        "Chèn ngẫu nhiên gây nhiều page split, phình index và cache miss lớn trong buffer pool.",
+        "Bắt buộc database phải chuyển sang chế độ `SERIALIZABLE` mỗi khi chạy câu lệnh `INSERT`."
+      ],
+      "points": 2,
+      "question": "Khi dùng UUIDv4 ngẫu nhiên làm khóa chính trên bảng ghi cao (MySQL InnoDB hoặc PostgreSQL B-Tree lớn), nhược điểm kiến trúc nổi bật so với `BIGINT` hoặc UUIDv7 là gì?",
+      "questionType": "single",
+      "analogy": "Cắm hồ sơ mới liên tục vào các vị trí ngẫu nhiên giữa hàng trăm tủ chật cứng bắt buộc phải xé đôi ngăn và lấy gần như cả kho lên bàn.",
+      "hint": "Nghĩ tới vị trí chèn lá trong cây B-Tree và tác động tới buffer pool.",
+      "level": "apply",
+      "topic": "sql-indexing",
+      "optionExplanations": {
+        "0": "Ngược lại, UUIDv4 vốn được chuộng ở hệ phân tán vì xác suất trùng cực thấp khi sinh độc lập.",
+        "1": "Foreign key hỗ trợ UUID hoàn toàn bình thường trong cả PostgreSQL và InnoDB.",
+        "3": "Kiểu dữ liệu khóa chính không hề tự thay đổi mức cô lập giao dịch mặc định của engine."
+      }
+    },
+    {
+      "correctIndices": [0, 2],
+      "durationSeconds": 90,
+      "explanation": "Trên PostgreSQL (với collation `C` hoặc opclass `varchar_pattern_ops` / `text_pattern_ops`), cả `=` và `LIKE 'prefix%'` đều chuyển thành khoảng range trên B-Tree. Ngược lại, `LIKE '%suffix'` và `SUBSTRING(email, ...)` đều làm mất khả năng định vị trên cây chuẩn. Chốt ngắn: \"B-Tree chuẩn chỉ ăn `=` và `LIKE 'prefix%'` (cẩn thận opclass collation trên PG).\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "`WHERE email LIKE 'staff%'` với ký tự đại diện chỉ nằm ở phía cuối chuỗi tìm kiếm.",
+        "`WHERE SUBSTRING(email, 1, 5) = 'staff'` để cắt tiền tố năm ký tự rồi mới so khớp.",
+        "`WHERE email = 'staff@operon.dev'` so sánh bằng đúng kiểu chuỗi tương thích cột.",
+        "`WHERE email LIKE '%operon.dev'` để tìm tất cả người dùng cùng tên miền ở cuối email."
+      ],
+      "points": 2,
+      "question": "Cho B-Tree index chuẩn (default/C collation phù hợp `LIKE` tiền tố) trên `users(email)`. Chọn 2 điều kiện vẫn còn sargable và có thể dùng range/equality scan:",
+      "questionType": "multi",
+      "analogy": "Tìm theo chữ cái đầu của tên trong danh bạ rất nhanh; tìm tên \"kết thúc bằng chữ An\" phải lật hết mọi trang.",
+      "hint": "Loại trừ wildcard đứng đầu và mọi phép bọc hàm hoặc ép kiểu ngầm lên cột.",
+      "level": "apply",
+      "topic": "sql-indexing",
+      "optionExplanations": {
+        "1": "Bọc hàm `SUBSTRING` lên cột `email` làm mất sargability trên B-Tree gốc.",
+        "3": "Wildcard `%` ở đầu phá vỡ thứ tự sắp xếp của B-Tree; cần `pg_trgm` GIN hoặc index `REVERSE(email)`."
+      }
+    },
+    {
+      "correctIndices": [0, 2, 3],
+      "durationSeconds": 90,
+      "explanation": "Extension `pg_trgm` tách chuỗi thành các bộ 3 ký tự (trigram), hỗ trợ cả `LIKE '%mid%'`, `ILIKE`, regex lẫn tìm mờ (`similarity`). Expression index phục vụ đúng biểu thức xác định trong `WHERE`/`ORDER BY`. Ngược lại, đánh index bừa lên bảng tí hon là phản mẫu. Chốt ngắn: \"Dùng `pg_trgm` cho `%substr%`/`ILIKE` và expression index cho hàm cố định.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Cần tăng tốc truy vấn tìm chuỗi con `WHERE title ILIKE '%invoice%'` bằng `pg_trgm`.",
+        "Cần đánh index trên mọi cột của bảng 50 dòng để giảm thời gian quét xuống bằng không.",
+        "Cần tăng tốc truy vấn thường xuyên lọc theo biểu thức cố định như `LOWER(username)`.",
+        "Cần tìm kiếm gần đúng theo độ tương đồng chính tả bằng toán tử `%` của `pg_trgm`."
+      ],
+      "points": 2,
+      "question": "Chọn 3 trường hợp hợp lý để bổ sung index chuyên dụng (`pg_trgm` GIN/GiST hoặc expression index) trong PostgreSQL:",
+      "questionType": "multi",
+      "analogy": "Dụng cụ đúng việc: dùng kính lúp tìm chuỗi con và thước đo gần đúng thay vì ép danh bạ làm mọi thứ.",
+      "hint": "Tìm các truy vấn mà B-Tree mặc định không xử lý tốt.",
+      "level": "understand",
+      "topic": "sql-indexing",
+      "optionExplanations": {
+        "1": "Bảng quá nhỏ chỉ tốn 1 trang đĩa; thêm index chỉ tốn phí ghi và bảo trì không cần thiết."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 45,
+      "explanation": "Theo nguyên tắc Write-Ahead Logging (WAL trên PostgreSQL, `redo log` trên InnoDB), mọi thay đổi đều phải ghi tuần tự vào log và đồng bộ xuống ổ lưu trữ (`fsync`) TRƯỚC khi trả `COMMIT` thành công. Khi khởi động lại sau crash, engine phát lại log từ checkpoint gần nhất để bảo toàn mọi giao dịch đã commit. Chốt ngắn: \"`COMMIT` chỉ bền vững nhờ ghi và `fsync` `WAL`/`redo log` trước.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Ghi tuần tự Write-Ahead Log (`WAL` / `redo log`) và `fsync` xuống đĩa trước `COMMIT`.",
+        "Dùng cơ chế `VACUUM` chạy nền để khôi phục lại các bản ghi đã commit bị rơi khỏi RAM.",
+        "Ghi dữ liệu vào shared buffer pool trong RAM và đợi checkpoint định kỳ mới lưu.",
+        "Phát tán transaction ra tất cả index B-Tree phụ ngay khi câu lệnh vừa đi vào parser."
+      ],
+      "points": 1,
+      "question": "Cơ chế nào đảm bảo chữ `D` (Durability) trong ACID sau khi database trả lời `COMMIT` thành công mà ngay sau đó máy chủ bị rút điện đột ngột?",
+      "questionType": "single",
+      "analogy": "Ngân hàng luôn ghi bút bi vào sổ nhật ký trước khi in biên lai, dù mất điện lúc chưa kịp cập nhật bảng tổng hợp.",
+      "hint": "Thứ được ghi tuần tự và `fsync` xuống đĩa trước khi báo hoàn tất cho client.",
+      "level": "recognize",
+      "topic": "sql-mvcc-transactions",
+      "optionExplanations": {
+        "1": "`VACUUM` chỉ dọn dead tuples và cập nhật visibility map, không làm nhiệm vụ crash recovery.",
+        "2": "RAM mất sạch khi mất điện; không thể dựa vào buffer pool để bảo đảm Durability.",
+        "3": "Cập nhật index trực tiếp ngẫu nhiên không an toàn khi mất điện giữa chừng nếu thiếu WAL."
+      }
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 60,
+      "explanation": "PostgreSQL không ghi đè tuple mà chèn tuple mới (đánh `xmax` trên bản cũ); nếu còn chỗ trên cùng trang và không sửa cột indexed thì tối ưu HOT giúp khỏi sửa secondary index, nhưng vẫn cần `VACUUM` thu hồi dead tuple. InnoDB sửa trực tiếp trên clustered PK index và đẩy phiên bản cũ vào `undo log`; do secondary index trỏ về PK nên ít bị khuếch đại ghi khi sửa cột thường. Chốt ngắn: \"PG dùng heap version + `VACUUM`; InnoDB sửa tại chỗ + `undo log`.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "InnoDB ghi đè cả cột PK sang trang mới, còn PostgreSQL giữ nguyên tuple tại địa chỉ cũ.",
+        "PG tự chuyển secondary index trỏ về PK, còn InnoDB phải sửa lại mọi secondary index.",
+        "PG tạo tuple mới trên heap (cần `VACUUM`); InnoDB sửa tại chỗ và lưu bản cũ ở `undo log`.",
+        "Cả hai đều không tạo phiên bản cũ khi cột được cập nhật không thuộc bất kỳ index nào."
+      ],
+      "points": 1,
+      "question": "Khi cập nhật một cột KHÔNG có index trên bảng lớn, chi phí lưu trữ và bảo trì MVCC khác nhau thế nào giữa PostgreSQL và MySQL InnoDB?",
+      "questionType": "single",
+      "analogy": "Một bên in lại cả tờ hồ sơ mới kẹp vào bìa; bên kia gạch sửa trực tiếp trên tờ chính và chép dòng cũ vào sổ nháp.",
+      "hint": "So sánh mô hình append tuple mới với `xmin`/`xmax` trên heap và mô hình sửa tại chỗ kèm `undo log`.",
+      "level": "understand",
+      "topic": "sql-mvcc-transactions",
+      "optionExplanations": {
+        "0": "Mô tả bị đảo ngược hoàn toàn: InnoDB sửa tại chỗ và lưu bản cũ trong `undo log`.",
+        "1": "Thực tế ngược lại: secondary index InnoDB trỏ về PK, còn PG trỏ về `ctid` (trừ khi HOT update).",
+        "3": "Cả hai vẫn phải giữ bản cũ cho giao dịch đọc đồng thời đang dùng MVCC snapshot cũ hơn."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 45,
+      "explanation": "Trên PostgreSQL, `READ COMMITTED` lấy snapshot mới trước MỖI câu lệnh nên dễ gặp non-repeatable read và phantom read. `REPEATABLE READ` giữ cố định snapshot từ câu lệnh truy vấn đầu tiên cho tới hết transaction nên cả hai `SELECT` đều đọc cùng một trạng thái dữ liệu. Chốt ngắn: \"PG `READ COMMITTED`: snapshot mỗi lệnh; `REPEATABLE READ`: snapshot mỗi transaction.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "`REPEATABLE READ` tự ném lỗi serialization ngay khi chạy câu `SELECT` thứ hai.",
+        "`READ COMMITTED` thấy bản mới ở lần 2; `REPEATABLE READ` giữ nguyên ảnh lần 1.",
+        "`READ COMMITTED` chặn giao dịch thứ hai commit tới khi giao dịch thứ nhất đóng hẳn.",
+        "Cả hai đều thấy bản mới ngay lập tức vì MVCC luôn ưu tiên bản ghi mới nhất đã commit."
+      ],
+      "points": 1,
+      "question": "Trong cùng một transaction trên PostgreSQL, nếu chạy hai câu `SELECT` giống hệt nhau và giữa hai lần đó một giao dịch khác đã `COMMIT` sửa dữ liệu, điều gì xảy ra ở `READ COMMITTED` so với `REPEATABLE READ`?",
+      "questionType": "single",
+      "analogy": "Một chế độ luôn bấm chụp ảnh mới mỗi lần nhìn; chế độ kia giữ nguyên tấm ảnh đầu tiên suốt cả buổi.",
+      "hint": "Nhớ thời điểm PostgreSQL chụp MVCC snapshot ở hai mức cô lập này.",
+      "level": "recognize",
+      "topic": "sql-mvcc-transactions",
+      "optionExplanations": {
+        "0": "Lỗi `40001` chỉ xảy ra khi có xung đột ghi đồng thời trên cùng dòng (hoặc chu trình SSI).",
+        "2": "Theo nguyên lý MVCC, lệnh `SELECT` không bao giờ chặn `UPDATE`/`COMMIT` của giao dịch khác.",
+        "3": "Nếu vậy `REPEATABLE READ` không thể đảm bảo kết quả đọc lặp lại nhất quán trong giao dịch."
+      }
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 90,
+      "explanation": "Đọc `balance` ở app rồi ghi đè giá trị tuyệt đối tạo ra lost update (rút 2 lần 70 mà ví vẫn còn 30!). Chuyển sang `UPDATE wallets SET balance = balance - 70 WHERE id = 1 AND balance >= 70` (kiểm tra row count = 1) giải quyết gọn: transaction sau phải chờ row lock và re-evaluate `WHERE` trên bản mới nhất (EPQ), thấy `30 < 70` nên không trừ được. Chốt ngắn: \"Chống lost update tốt nhất là cập nhật tương đối nguyên tử kèm điều kiện ở `WHERE`.\"",
+      "mediaContent": "-- Hai request chạy đồng thời ở READ COMMITTED (số dư ban đầu = 100)\nBEGIN;\nSELECT balance FROM wallets WHERE id = 1; -- cả hai đều đọc được 100\n-- App tính: new_balance = 100 - 70 = 30\nUPDATE wallets SET balance = 30 WHERE id = 1;\nCOMMIT;",
+      "mediaType": "code",
+      "options": [
+        "Write skew; giữ nguyên code và đặt thêm `lock_timeout = '10s'` cho kết nối DB.",
+        "Phantom read; chỉ cần tạo thêm index trên cột `balance` để engine tự tính lại số mới.",
+        "Lost update; sửa thành `UPDATE ... SET balance = balance - 70 WHERE balance >= 70`.",
+        "Dirty read; chỉ cần đổi câu `SELECT` ban đầu sang dùng `UNION ALL` kèm `LIMIT 1`."
+      ],
+      "points": 2,
+      "question": "Đây là bất thường gì và cách sửa đơn giản, an toàn, hiệu năng tốt nhất để không bao giờ âm tiền hay mất lần trừ?",
+      "questionType": "single",
+      "analogy": "Đừng nhìn số dư tờ giấy nháp rồi ghi đè con số tuyệt đối; hãy ra lệnh thẳng \"trừ 70 nếu còn đủ từ 70 trở lên\".",
+      "hint": "Đưa kiểm tra số dư và phép trừ vào một thao tác nguyên tử trên DB.",
+      "level": "apply",
+      "topic": "sql-mvcc-transactions",
+      "optionExplanations": {
+        "0": "Hai request sửa cùng một dòng nên là lost update; `lock_timeout` chỉ giới hạn thời gian chờ.",
+        "1": "Index không ngăn race condition đọc-sửa-ghi khi ứng dụng gán giá trị tuyệt đối mới.",
+        "3": "PostgreSQL vốn không có dirty read; cách viết lại `SELECT` không khóa được bước ghi sau đó."
+      },
+      "trace": [
+        {
+          "line": 3,
+          "note": "SELECT thường không lấy khóa ghi nên cả hai request đều thấy 100."
+        },
+        {
+          "line": 5,
+          "note": "Request sau chờ lock rồi ghi đè thẳng số 30, làm mất lần trừ đầu."
+        }
+      ]
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 90,
+      "explanation": "Đây là định nghĩa kinh điển của **write skew**: hai giao dịch có read set giao nhau nhưng write set tách biệt (`doctor_id = A` và `doctor_id = B`). PG `REPEATABLE READ` chỉ phát hiện xung đột ghi trên CÙNG một dòng, không phát hiện write skew. Khắc phục bằng: (1) mức `SERIALIZABLE` (SSI) kèm retry `40001`, hoặc (2) khóa dòng cha `shifts` bằng `FOR UPDATE` để tuần tự hóa. Chốt ngắn: \"Write skew lọt qua PG `REPEATABLE READ`; phải dùng `SERIALIZABLE` hoặc khóa dòng chung.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Cả hai đều commit thành công, gây write skew (0 người trực); cần `SERIALIZABLE` hoặc khóa.",
+        "MySQL InnoDB cũng gặp y hệt nếu dùng `SELECT ... FOR UPDATE` trên đúng `shift_date`.",
+        "B phải chờ tới khi A commit rồi `UPDATE` của B sẽ tự đọc lại `COUNT(*)` và hủy bỏ.",
+        "PG chặn ngay dòng thứ hai với lỗi `40001` vì đụng vào cùng một mệnh đề `COUNT(*)`."
+      ],
+      "points": 2,
+      "question": "Quy tắc nghiệp vụ: luôn có tối thiểu 1 bác sĩ trực. Đang có 2 bác sĩ trực (A và B); A và B đồng thời chạy transaction ở PostgreSQL `REPEATABLE READ`: đếm số người trực thấy `2`, rồi A tắt dòng của A và B tắt dòng của B. Kết quả là gì?",
+      "questionType": "single",
+      "analogy": "Cả hai đều nhìn vào danh sách cũ thấy còn 2 người và sửa ở hai dòng khác nhau nên không ai giẫm chân nhau lúc ghi.",
+      "hint": "Phân biệt hành vi Snapshot Isolation của PG với khóa SSI trong `SERIALIZABLE`.",
+      "level": "apply",
+      "topic": "sql-mvcc-transactions",
+      "optionExplanations": {
+        "1": "Dùng `FOR UPDATE` (trên khoảng hoặc dòng cha) sẽ khóa nối tiếp nên ngăn được write skew.",
+        "2": "Hai lệnh sửa hai dòng hoàn toàn khác nhau nên không chờ khóa nhau và không có tự động đếm lại.",
+        "3": "Ở mức `REPEATABLE READ` (Snapshot Isolation), PG không theo dõi predicate read nên không biết có xung đột."
+      }
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 60,
+      "explanation": "Ở `REPEATABLE READ`, các locking read (`FOR UPDATE`, `UPDATE`, `DELETE`) trên MySQL InnoDB đặt `next-key lock` (record lock + gap trước record) và `gap lock` trên các khoảng trống trong range để ngăn transaction khác chèn dòng mới (`phantom`). Điều này dễ gây kẹt `INSERT` hoặc deadlock bất ngờ; nhiều đội cân nhắc chuyển sang `READ COMMITTED` nếu kiến trúc không cần gap lock. Chốt ngắn: \"InnoDB `REPEATABLE READ` dùng `gap/next-key lock` cho locking read để chặn phantom.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Lỗi cấu hình bộ đệm `undo log` làm InnoDB buộc phải xếp hàng mọi lệnh chèn mới.",
+        "MySQL luôn khóa toàn bộ bảng (`TABLE LOCK`) mỗi khi phát hiện từ khóa `BETWEEN`.",
+        "Cơ chế `gap lock` và `next-key lock` của InnoDB khóa khoảng trống để chống phantom.",
+        "Cơ chế `advisory lock` tự động được InnoDB bật ngầm cho mọi giao dịch đọc ghi."
+      ],
+      "points": 1,
+      "question": "Trên MySQL InnoDB ở mức mặc định `REPEATABLE READ`, câu lệnh `SELECT * FROM seats WHERE id BETWEEN 10 AND 20 FOR UPDATE` đang chạy mà một giao dịch khác `INSERT` dòng `id = 15` bị chờ. Cơ chế nào gây ra việc chờ này?",
+      "questionType": "single",
+      "analogy": "Khóa không chỉ bám vào chiếc ghế đang có mà giăng dây luôn cả khoảng trống giữa hai ghế để không ai kê thêm ghế mới.",
+      "hint": "Cơ chế khóa khoảng đặc trưng của InnoDB để chống phantom read.",
+      "level": "understand",
+      "topic": "sql-mvcc-transactions",
+      "optionExplanations": {
+        "0": "Đây là hành vi đúng thiết kế ở `REPEATABLE READ`; `READ COMMITTED` trên InnoDB sẽ tắt gap lock.",
+        "1": "InnoDB là engine khóa dòng và khoảng index; nó không cần khóa cả bảng khi có index trên `id`.",
+        "3": "Advisory lock là khóa ứng dụng gọi tường minh (`GET_LOCK`), không phải khóa nội tại cho range."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 45,
+      "explanation": "Dirty read: thấy thay đổi chưa `COMMIT` (PG thực chất không bao giờ cho phép kể cả `READ UNCOMMITTED`). Non-repeatable read: đọc lại cùng một dòng thấy giá trị khác do TX khác vừa commit `UPDATE`/`DELETE`. Phantom read: chạy lại cùng điều kiện `WHERE` thấy thêm hoặc bớt dòng mới do TX khác vừa commit `INSERT`/`DELETE`. Chốt ngắn: \"Dirty = chưa commit; Non-repeatable = đổi dòng cũ; Phantom = thêm/bớt dòng khớp.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Đọc bản chưa commit; đọc lại dòng cũ thấy giá trị đổi; chạy lại range thấy thêm dòng.",
+        "Đọc chậm do thiếu index; đọc lệch replica; đọc sai do đặt điều kiện lọc `LEFT JOIN`.",
+        "Cả ba đều chỉ xảy ra khi một giao dịch khác đã `ROLLBACK` trước lúc transaction đọc.",
+        "Đọc dòng đã xóa; hai lệnh ghi đè cùng dòng; chạy lại cùng một khóa chính bị lỗi mạng."
+      ],
+      "points": 1,
+      "question": "Phân biệt chính xác bộ ba bất thường đọc theo chuẩn ANSI SQL: `Dirty Read`, `Non-Repeatable Read` và `Phantom Read`?",
+      "questionType": "single",
+      "analogy": "Nhìn nhầm bản nháp chưa ký, đọc lại cùng trang thấy chữ bị sửa, và đếm lại phòng thấy có thêm người mới bước vào.",
+      "hint": "Phân biệt theo: chưa commit, dòng cũ bị đổi/xóa, và tập dòng mới xuất hiện/biến mất theo điều kiện lọc.",
+      "level": "recognize",
+      "topic": "sql-mvcc-transactions",
+      "optionExplanations": {
+        "1": "Đó là vấn đề tuning, replication lag và ngữ nghĩa SQL chứ không phải anomaly của isolation level.",
+        "2": "Chỉ `Dirty Read` liên quan tới dữ liệu chưa commit (có thể rollback); hai cái kia đến từ bản đã commit.",
+        "3": "Ghi đè cùng dòng là lost update, còn lỗi mạng không nằm trong bất thường cô lập ANSI SQL."
+      }
+    },
+    {
+      "correctIndices": [2, 3],
+      "durationSeconds": 90,
+      "explanation": "Serializable Snapshot Isolation (SSI) giữ nguyên ưu thế đọc không chặn ghi của MVCC, ghi nhận `siread` locks để phát hiện chu trình đọc-ghi nguy hiểm (`rw-antidependency`) và hủy một transaction với mã `40001`. Do đó code ứng dụng phải retry idempotent (kèm backoff) và không gắn side-effect bên ngoài vào giữa transaction. Chốt ngắn: \"PG `SERIALIZABLE` không khóa đọc, nhưng bắt buộc app biết retry lỗi `40001`.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Tự động thử lại vô hạn các hàm side-effect ở tầng API bên ngoài mỗi khi transaction rollback.",
+        "Engine chuyển toàn bộ DB sang khóa bảng tuần tự nên không thể chạy quá 1 truy vấn mỗi lúc.",
+        "Các lệnh `SELECT` thường không chặn lệnh ghi nhờ dùng khóa vị từ nhẹ `siread` thay vì row lock.",
+        "Ứng dụng bắt buộc phải có vòng lặp retry khi gặp lỗi SQLSTATE `40001` (serialization failure)."
+      ],
+      "points": 2,
+      "question": "Khi bật mức cô lập `SERIALIZABLE` (SSI) trên PostgreSQL cho một dịch vụ tài chính, chọn 2 hệ quả vận hành và kỹ thuật ĐÚNG cần chuẩn bị:",
+      "questionType": "multi",
+      "analogy": "Không bắt mọi người đứng yên chờ nhau từ đầu, nhưng sẽ yêu cầu làm lại nếu phát hiện vòng phụ thuộc chéo lúc chốt sổ.",
+      "hint": "Nhớ cách Serializable Snapshot Isolation hoạt động: lạc quan không chặn đọc, nhưng hủy nếu phát hiện chu trình.",
+      "level": "apply",
+      "topic": "sql-mvcc-transactions",
+      "optionExplanations": {
+        "0": "PostgreSQL không biết và không thể tự rollback hay retry cuộc gọi HTTP/email ở tầng ứng dụng.",
+        "1": "Đó là nhược điểm của 2PL cũ; SSI của PostgreSQL cho phép đọc và ghi chạy song song cao."
+      }
+    },
+    {
+      "correctIndices": [1, 2, 3],
+      "durationSeconds": 90,
+      "explanation": "PostgreSQL cài đặt `REPEATABLE READ` theo Snapshot Isolation: mạnh hơn bảng yêu cầu tối thiểu của chuẩn SQL (chặn luôn phantom read và ném `40001` khi đụng cùng một dòng tránh lost update). Tuy nhiên, Snapshot Isolation không ngăn được write skew và read-only anomalies — muốn chặn cần `SERIALIZABLE`. Chốt ngắn: \"PG `REPEATABLE READ` chặn phantom và lost update, nhưng chưa chặn write skew.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Phải đặt `gap lock` trên mọi index khi chạy `UPDATE` nên làm chậm `INSERT` như MySQL InnoDB.",
+        "Chặn được cả dirty read, non-repeatable read lẫn phantom read nhờ giữ một snapshot cố định.",
+        "Phát hiện hai transaction cùng sửa một dòng và ném lỗi `40001` thay vì tạo lost update.",
+        "Vẫn có thể xảy ra write skew khi hai transaction ghi lên hai dòng khác nhau cùng phụ thuộc."
+      ],
+      "points": 2,
+      "question": "Chọn 3 phát biểu ĐÚNG về mức cô lập `REPEATABLE READ` trên PostgreSQL:",
+      "questionType": "multi",
+      "analogy": "Vượt chuẩn ở việc chặn thêm bóng ma (`phantom`) và đè dòng, nhưng vẫn để hở khi hai người cùng sửa hai dòng rời nhau.",
+      "hint": "Nhớ rõ khác biệt giữa bảo đảm của PostgreSQL Snapshot Isolation và bảng tối thiểu của chuẩn ANSI SQL.",
+      "level": "understand",
+      "topic": "sql-mvcc-transactions",
+      "optionExplanations": {
+        "0": "PostgreSQL không sử dụng cơ chế `gap lock` giống MySQL InnoDB."
+      }
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 60,
+      "explanation": "Nếu dùng `FOR UPDATE` thường, 15 worker còn lại xếp hàng chờ Worker A commit. Nếu dùng `NOWAIT`, chúng liên tục bị văng lỗi lock ngay khi chạm job đang chạy. `SKIP LOCKED` lặng lẽ nhảy qua dòng bị khóa để lấy lô khác ngay tức thì (nên tránh dùng cho đối soát tài chính cần đủ 100% dòng). Chốt ngắn: \"Job queue nhiều worker -> `FOR UPDATE SKIP LOCKED` + partial index.\"",
+      "mediaContent": "SELECT id, payload\nFROM email_jobs\nWHERE status = 'queued'\n  AND next_run_at <= NOW()\nORDER BY next_run_at, id\nLIMIT 10\nFOR UPDATE SKIP LOCKED;",
+      "mediaType": "code",
+      "options": [
+        "Tự động xóa các dòng job sau khi commit nên tránh được hoàn toàn dead tuple trên bảng.",
+        "Đảm bảo thứ tự xử lý FIFO tuyệt đối giữa mọi worker không bao giờ đảo lộn công việc.",
+        "Biến câu `SELECT` thành thao tác không cần index ngay cả khi bảng có hàng triệu job cũ.",
+        "Giúp nhiều worker lấy song song các lô job rời nhau mà không kẹt chờ hay ném lỗi giả."
+      ],
+      "points": 2,
+      "question": "Tại sao trong hệ thống 16 worker cùng poll bảng `email_jobs`, mệnh đề `FOR UPDATE SKIP LOCKED` là lựa chọn vượt trội so với `FOR UPDATE` thường và `NOWAIT`?",
+      "questionType": "single",
+      "analogy": "Thấy 10 phong bì đầu đã có đồng nghiệp cầm thì lặng lẽ lấy ngay 10 phong bì rảnh tiếp theo.",
+      "hint": "So sánh hành vi khi Worker B chạm vào 10 dòng đầu đang bị Worker A khóa.",
+      "level": "apply",
+      "topic": "sql-locking-deadlocks",
+      "optionExplanations": {
+        "0": "Không hề tự xóa; vẫn cần `UPDATE`/`DELETE` tường minh và `VACUUM` vẫn chạy bình thường.",
+        "1": "Vì worker khác có thể bỏ qua job lỗi đang khóa và lấy job phía sau, thứ tự hoàn tất không còn FIFO cứng.",
+        "2": "Vẫn rất cần partial index `WHERE status = 'queued'` để tìm nhanh các dòng sẵn sàng."
+      },
+      "trace": [
+        {
+          "line": 7,
+          "note": "Bỏ qua các dòng đang bị worker khác giữ lock để không chờ lẫn nhau."
+        }
+      ]
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 60,
+      "explanation": "Mọi thao tác \"đọc -> người dùng suy nghĩ -> ghi\" tách qua hai HTTP request không thể (và không bao giờ nên) giữ row lock. Optimistic locking gắn cột `version` (hoặc `updated_at`) trả kèm form; khi lưu chạy `UPDATE products SET ..., version = version + 1 WHERE id = $1 AND version = $2` và báo conflict thân thiện nếu affected rows = 0. Chốt ngắn: \"Giữa các HTTP request hoặc ít xung đột -> luôn dùng optimistic locking.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Dùng optimistic locking (`version` cột) rồi kiểm tra `WHERE id = ? AND version = ?`.",
+        "Giữ `BEGIN` và `SELECT ... FOR UPDATE` suốt 5 phút cho tới khi nhân viên bấm Lưu.",
+        "Nâng timeout kết nối DB lên 10 phút rồi chuyển toàn bộ bảng sản phẩm sang `SERIALIZABLE`.",
+        "Dùng `pg_advisory_lock` cấp session xuyên qua `PgBouncer` transaction mode cho mỗi form."
+      ],
+      "points": 1,
+      "question": "Một trang quản trị cho phép nhân viên mở biểu mẫu sửa sản phẩm trong 5 phút rồi mới bấm Lưu. Nên chọn chiến lược kiểm soát đồng thời nào?",
+      "questionType": "single",
+      "analogy": "Không ai giữ chặt chìa khóa phòng họp suốt cả buổi chiều chỉ để chờ một người soạn xong bản thảo ở bàn làm việc.",
+      "hint": "Đánh giá rủi ro giữ kết nối và row lock xuyên suốt thời gian người dùng thao tác.",
+      "level": "understand",
+      "topic": "sql-locking-deadlocks",
+      "optionExplanations": {
+        "1": "Giữ transaction dài làm kẹt pool, chặn `VACUUM` và khóa cứng người khác không đọc ghi được.",
+        "2": "Vẫn không giải quyết xung đột giữa hai HTTP request rời rạc (đọc ở request 1, ghi ở request 2).",
+        "3": "Khóa session rất dễ rò rỉ hoặc sai backend connection khi đi qua pooler transaction mode."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 60,
+      "explanation": "Deadlock chỉ xảy ra khi có chu trình chờ khóa. Khi cả TX1 và TX2 đều khóa/cập nhật theo thứ tự ID tăng dần (`SELECT ... WHERE id IN ($1, $2) ORDER BY id FOR UPDATE`), TX đến trước luôn lấy ví `1` trước và TX kia phải chờ gọn ở ví `1` chứ không giữ ngược ví `2`. Vẫn nên có retry phòng hờ cho các lỗi `40P01` hiếm gặp từ luồng khác. Chốt ngắn: \"Khóa nhiều dòng luôn theo cùng một thứ tự xác định (`ORDER BY id`).\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Tách trừ tiền và cộng tiền thành hai giao dịch autocommit rời nhau không cùng phạm vi.",
+        "Đặt lại thứ tự cập nhật hoặc khóa các ví theo quy ước thống nhất (ví dụ `ORDER BY id`).",
+        "Tăng thông số `deadlock_timeout` lên 30 giây để PostgreSQL bớt hủy transaction nạn nhân.",
+        "Bắt mọi chuyển khoản ngủ ngẫu nhiên vài trăm mili-giây ở giữa hai câu lệnh cập nhật."
+      ],
+      "points": 2,
+      "question": "Hệ thống chuyển tiền liên tục báo deadlock `40P01`: TX1 chuyển từ ví `1 -> 2` và TX2 chuyển từ ví `2 -> 1` cùng lúc. Giải pháp gốc rễ sạch nhất là gì?",
+      "questionType": "single",
+      "analogy": "Quy ước tất cả mọi người khi cần mượn hai cuốn sách luôn cầm cuốn có số nhỏ trước rồi mới cầm cuốn số lớn.",
+      "hint": "Triệt tiêu điều kiện \"chờ vòng tròn\" (circular wait) khi khóa nhiều dòng.",
+      "level": "apply",
+      "topic": "sql-locking-deadlocks",
+      "optionExplanations": {
+        "0": "Làm mất tính nguyên tử (Atomicity): nếu bước cộng lỗi sẽ khiến tiền bốc hơi khỏi hệ thống.",
+        "2": "Tăng timeout chỉ làm cả hai giao dịch đứng chờ đóng băng lâu hơn trước khi bị hủy.",
+        "3": "Sleep chỉ làm giảm xác suất va chạm một chút nhưng tăng độ trễ và giữ khóa lâu hơn."
+      }
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 60,
+      "explanation": "Dù `ADD COLUMN` không default hoàn thành trong vài mili-giây, nó vẫn xin `ACCESS EXCLUSIVE`. Khi phải chờ Phiên 1, hàng đợi khóa ngăn các truy vấn `ACCESS SHARE` tới sau chen lên trước (để tránh starvation cho DDL), gây lock queue pileup và cạn kiệt connection pool. Luôn bọc DDL bằng `SET lock_timeout = '2s';` và retry cho tới khi lọt khe. Chốt ngắn: \"Mọi DDL production đều phải đi kèm `lock_timeout` ngắn và vòng lặp retry.\"",
+      "mediaContent": "-- Phiên 1: Báo cáo nặng giữ ACCESS SHARE trên bảng orders suốt 40 giây\nSELECT SUM(amount) FROM orders;\n\n-- Phiên 2 (giây 1): Migration chạy trực tiếp\nALTER TABLE orders ADD COLUMN coupon_code text;\n\n-- Phiên 3..500 (giây 2): API bình thường\nSELECT id, amount FROM orders WHERE id = 12345;",
+      "mediaType": "code",
+      "options": [
+        "Do `SELECT SUM` mặc định chiếm khóa độc quyền nên không cho bất kỳ lệnh đọc nào chạy.",
+        "Do PostgreSQL hạ cấp CPU ưu tiên cho API mỗi khi xuất hiện một lệnh thuộc nhóm DDL.",
+        "Do khóa `ACCESS EXCLUSIVE` xếp hàng chặn cả lệnh đến sau; đặt `lock_timeout` kèm retry.",
+        "Do thêm cột nullable phải viết lại toàn bộ bảng `orders` nên tiêu tốn sạch băng thông đĩa."
+      ],
+      "points": 2,
+      "question": "Vì sao một câu `ALTER TABLE` nhỏ (thực chất chỉ sửa metadata) lại làm nghẽn cứng cả 500 truy vấn đơn giản phía sau và cách phòng ngừa chuẩn nhất là gì?",
+      "questionType": "single",
+      "analogy": "Xe container chắn ngang cửa hầm chỉ để chờ một người đi bộ bước ra, khiến cả trăm xe máy phía sau kẹt theo.",
+      "hint": "Nhớ cơ chế hàng đợi khóa (lock queue) và cách giới hạn thời gian chờ DDL.",
+      "level": "apply",
+      "topic": "sql-locking-deadlocks",
+      "optionExplanations": {
+        "0": "`SELECT` chỉ lấy `ACCESS SHARE` tương thích với mọi `SELECT`/`INSERT`/`UPDATE`/`DELETE`.",
+        "1": "Không có chuyện hạ ưu tiên CPU; mọi phiên đang bị treo ở `wait_event_type = Lock`.",
+        "3": "Thêm cột nullable không default trên PG là thao tác metadata tức thì; nghẽn do chờ lock queue."
+      },
+      "trace": [
+        {
+          "line": 5,
+          "note": "ALTER TABLE xin ACCESS EXCLUSIVE, bị chặn sau Phiên 1."
+        },
+        {
+          "line": 8,
+          "note": "Mọi SELECT/INSERT mới phải xếp hàng phía sau lệnh ALTER đang chờ."
+        }
+      ]
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 45,
+      "explanation": "Khi chèn dòng mới vào bảng con có foreign key trỏ về `users(id)`, PostgreSQL đặt khóa `FOR KEY SHARE` lên dòng `users` tương ứng. `FOR UPDATE` xung đột với `FOR KEY SHARE` nên dễ tạo tranh chấp/deadlock dây chuyền trên bảng cha nóng. `FOR NO KEY UPDATE` (chế độ PG tự dùng cho `UPDATE` không đổi khóa) tương thích tốt với `FOR KEY SHARE`. Chốt ngắn: \"Không sửa khóa chính/unique -> ưu tiên `FOR NO KEY UPDATE` để đỡ kẹt FK.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Vì nó cho phép bỏ qua hoàn toàn cơ chế ghi WAL nên tăng gấp đôi tốc độ cập nhật.",
+        "Vì `FOR NO KEY UPDATE` tự động nâng mức cô lập lên `SERIALIZABLE` cho câu lệnh.",
+        "Vì `FOR NO KEY UPDATE` không giữ row lock nên có thể sửa đồng thời không cần chờ.",
+        "Vì nó không xung đột với `FOR KEY SHARE` do foreign key bảng con lấy khi `INSERT`."
+      ],
+      "points": 1,
+      "question": "Trong PostgreSQL, khi transaction chỉ khóa dòng bảng cha `users` để cập nhật cột `last_login_at` (không đụng khóa chính/unique), vì sao nên cân nhắc `FOR NO KEY UPDATE` thay vì `FOR UPDATE`?",
+      "questionType": "single",
+      "analogy": "Dán nhãn \"đang đổi tên gọi\" thay vì \"đang đổi mã số công dân\", để các giao dịch khác vẫn trích dẫn được mã số đó.",
+      "hint": "Kiểm tra xung đột với thao tác `INSERT` vào bảng con có foreign key trỏ tới `users`.",
+      "level": "recognize",
+      "topic": "sql-locking-deadlocks",
+      "optionExplanations": {
+        "0": "Mọi lệnh cập nhật dữ liệu trên bảng logged vẫn ghi WAL đầy đủ để đảm bảo Durability.",
+        "1": "Đó chỉ là chế độ khóa dòng nhẹ hơn, không hề thay đổi mức cô lập giao dịch.",
+        "2": "Nó vẫn chặn giao dịch khác cùng sửa dòng đó; chỉ nới lỏng tương thích với khóa `FOR KEY SHARE`."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 60,
+      "explanation": "Ở `transaction pooling`, PgBouncer chỉ mượn backend connection trong suốt một transaction rồi trả về cho client khác. Mọi khóa cấp session (`pg_advisory_lock`) có nguy cơ bị bỏ quên trên backend connection hoặc do một client khác vô tình thừa hưởng. Dùng `pg_advisory_xact_lock` / `pg_try_advisory_xact_lock` đảm bảo khóa luôn tự giải phóng khi `COMMIT`/`ROLLBACK`. Chốt ngắn: \"Sau `PgBouncer` transaction mode, chỉ dùng `pg_advisory_xact_lock`.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Dùng `pg_advisory_lock` cấp session để khóa vẫn tồn tại sau khi giao dịch kết thúc.",
+        "Dùng `pg_advisory_xact_lock` (hoặc bản `try`) để khóa tự giải phóng khi kết thúc tx.",
+        "Dùng `LOCK TABLE ... IN ACCESS EXCLUSIVE MODE` thay vì advisory lock để nhẹ hơn.",
+        "Dùng `SET LOCAL advisory_lock = true` để PgBouncer tự đồng bộ trạng thái khóa."
+      ],
+      "points": 1,
+      "question": "Một dịch vụ đặt sau `PgBouncer` ở chế độ `transaction pooling` muốn dùng PostgreSQL advisory lock để tránh hai cron job trùng nhau chạy song song. Phải chọn loại nào?",
+      "questionType": "single",
+      "analogy": "Dùng thẻ khách tự hủy ngay khi bước ra khỏi cửa thay vì giao chìa khóa cố định cho người đến sau dùng nhầm.",
+      "hint": "Phân biệt vòng đời khóa cấp transaction với khóa cấp session khi backend connection đổi chủ sau `COMMIT`.",
+      "level": "understand",
+      "topic": "sql-locking-deadlocks",
+      "optionExplanations": {
+        "0": "Rất nguy hiểm trên transaction pooling: backend connection trả về pool mà khóa chưa mở, gây kẹt vĩnh viễn hoặc sai chủ.",
+        "2": "Khóa bảng nặng nề hơn nhiều và chặn luôn cả truy vấn đọc/ghi bình thường trên bảng đó.",
+        "3": "Không tồn tại tham số `advisory_lock` đó trong PostgreSQL và PgBouncer cũng không quản lý nó."
+      }
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 60,
+      "explanation": "Ba timeout bổ trợ nhau rất rõ: `statement_timeout` (chặn truy vấn chạy quá lâu), `lock_timeout` (chặn chờ khóa vô hạn gây pileup), và `idle_in_transaction_session_timeout` (chặt transaction mở bỏ quên giữ snapshot/lock, tránh nghẽn `VACUUM` và hết pool). Gắn riêng cho role OLTP để không ảnh hưởng role chạy migration/BI có kiểm soát. Chốt ngắn: \"Luôn cài đủ 3 timeout: `statement`, `lock` và `idle_in_transaction`.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Đặt `autovacuum = off` để tiến trình dọn dẹp không tranh khóa với transaction bị treo.",
+        "Đặt `deadlock_timeout = 1ms` để PostgreSQL chủ động kill mọi kết nối chạy hơn 1ms.",
+        "Thiết lập `statement_timeout`, `lock_timeout` và `idle_in_transaction_session_timeout`.",
+        "Tăng `max_connections` lên 5000 để các kết nối bị treo không chiếm hết suất phục vụ."
+      ],
+      "points": 2,
+      "question": "Hệ thống sản xuất vừa bị cạn pool do một pod lỗi giữ transaction mở ở trạng thái `idle in transaction` suốt 20 phút, kèm theo câu truy vấn báo cáo lỗi chạy 15 phút. Bộ cấu hình bảo vệ nào nên bật sẵn trên role ứng dụng?",
+      "questionType": "single",
+      "analogy": "Cài đồng hồ báo thức cho cả việc nấu quá lâu, xếp hàng quá lâu, lẫn bật bếp rồi bỏ đi nghe điện thoại.",
+      "hint": "Ba lớp timeout cơ bản trong PostgreSQL bảo vệ query dài, chờ khóa và transaction bị bỏ quên.",
+      "level": "apply",
+      "topic": "sql-locking-deadlocks",
+      "optionExplanations": {
+        "0": "Tắt autovacuum gây bloat khổng lồ và nguy cơ transaction ID wraparound làm dừng cả hệ thống.",
+        "1": "`deadlock_timeout` chỉ quyết định tần suất quét chu trình deadlock chứ không hủy query chậm.",
+        "3": "Tăng kết nối chỉ làm bùng nổ bộ nhớ, lock contention và không giải phóng khóa hay bloat."
+      }
+    },
+    {
+      "correctIndices": [0, 1],
+      "durationSeconds": 90,
+      "explanation": "Hai nguồn deadlock phổ biến nhất trong OLTP là khóa ngược thứ tự giữa hai luồng và giữ khóa quá lâu (như gọi API ngoài/chờ user trong `BEGIN...COMMIT`). Ngoài ra, thiếu index trên cột foreign key hoặc điều kiện `UPDATE` cũng buộc engine khóa rộng hơn cần thiết. Chốt ngắn: \"Giảm deadlock = khóa cùng thứ tự + transaction ngắn, không I/O ngoài DB.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Sắp xếp thứ tự khóa/cập nhật nhiều bản ghi theo một khóa chuẩn duy nhất (ví dụ `id` tăng dần).",
+        "Rút ngắn thời gian giữ transaction và chuyển mọi cuộc gọi HTTP/broker ra ngoài DB transaction.",
+        "Chuyển toàn bộ các worker từ `SKIP LOCKED` về `FOR UPDATE` thường để dễ quản lý thứ tự.",
+        "Đổi mọi `UPDATE` có điều kiện sang chạy `SELECT *` trước rồi giữ khóa cho tới hết request."
+      ],
+      "points": 2,
+      "question": "Chọn 2 biện pháp thực chiến giúp GIẢM rõ rệt tần suất deadlock trên hệ thống OLTP nhiều luồng:",
+      "questionType": "multi",
+      "analogy": "Bước vào kho theo đúng thứ tự, lấy đồ nhanh rồi ra ngay — không đứng giữa lối đi gọi điện thoại.",
+      "hint": "Giữ transaction thật gọn và triệt tiêu vòng tròn khóa chéo.",
+      "level": "apply",
+      "topic": "sql-locking-deadlocks",
+      "optionExplanations": {
+        "2": "Bỏ `SKIP LOCKED` làm các worker khóa chồng lên nhau nhiều hơn, giảm throughput và tăng kẹt.",
+        "3": "Kéo dài thời gian giữ khóa và mở rộng tập dòng bị khóa càng làm tăng tranh chấp và deadlock."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 45,
+      "explanation": "`EXPLAIN` cho biết kế hoạch ước lượng của optimizer. `EXPLAIN (ANALYZE, BUFFERS)` thực sự chạy câu lệnh để đo thời gian thực, số dòng thực và bộ đệm chạm tới. Vì vậy với `INSERT`/`UPDATE`/`DELETE`, luôn phải bọc trong `BEGIN; EXPLAIN (ANALYZE, BUFFERS) DELETE ...; ROLLBACK;` để không làm thay đổi dữ liệu thật (chú ý trigger/sequence side-effect vẫn có thể bị ảnh hưởng!). Chốt ngắn: \"Với DML, luôn bọc `EXPLAIN ANALYZE` trong `BEGIN ... ROLLBACK`.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "`EXPLAIN` tốn I/O đĩa nhiều hơn vì phải đọc toàn bộ bảng để dự đoán trước số dòng.",
+        "`EXPLAIN` chỉ ước lượng kế hoạch; `ANALYZE` thực thi thật nên DML cần bọc `ROLLBACK`.",
+        "`EXPLAIN ANALYZE` chỉ mô phỏng thêm bộ đệm nên tuyệt đối an toàn với `DELETE`.",
+        "Tùy chọn `BUFFERS` tự động tắt khóa ghi và chuyển câu lệnh `DELETE` sang replica."
+      ],
+      "points": 1,
+      "question": "Khác biệt quan trọng và dễ gây tai nạn nhất giữa `EXPLAIN` và `EXPLAIN (ANALYZE, BUFFERS)` khi chẩn đoán một câu lệnh `DELETE` trên production là gì?",
+      "questionType": "single",
+      "analogy": "`EXPLAIN` là xem bản vẽ diễn tập; `EXPLAIN ANALYZE` là bấm nút kích hoạt thật trên dây chuyền đang chạy.",
+      "hint": "Nhớ xem câu lệnh có thực sự thực thi hay chỉ dừng ở bước lập kế hoạch.",
+      "level": "recognize",
+      "topic": "sql-query-tuning",
+      "optionExplanations": {
+        "0": "`EXPLAIN` chỉ dùng thống kê `pg_statistic` có sẵn, gần như tức thì và không quét bảng.",
+        "2": "`EXPLAIN ANALYZE` thực sự thực thi câu lệnh và sẽ xóa vĩnh viễn dữ liệu nếu không `ROLLBACK`.",
+        "3": "`BUFFERS` chỉ bật thống kê số trang `hit`/`read`/`written`/`temp` trong quá trình chạy."
+      }
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 60,
+      "explanation": "Ba bài học lớn khi đọc `EXPLAIN ANALYZE`: (1) `actual time` là giá trị trung bình cho MỖI vòng lặp (`loops`), nên tổng chi phí `Index Scan` là `~0.04ms × 50.000 ≈ 2.000ms`; (2) Sai lệch ước lượng khổng lồ (`rows=1` vs `actual=50000`) thường do thống kê cũ (cần `ANALYZE`) hoặc cột tương quan (cần `CREATE STATISTICS`); (3) Nếu biết trước 50.000 dòng, planner đã chọn `Hash Join` hoặc `Merge Join`. Chốt ngắn: \"Nhớ nhân `actual time * loops`, và luôn săn độ lệch giữa `rows` ước lượng với thực tế.\"",
+      "mediaContent": "Nested Loop  (cost=0.43..950.00 rows=1 width=64) (actual time=0.05..2018.50 rows=50000 loops=1)\n  -> Seq Scan on tenants t  (rows=1) (actual time=0.02..18.50 rows=50000 loops=1)\n  -> Index Scan using idx_inv_t on invoices i  (rows=1) (actual time=0.04..0.04 rows=1 loops=50000)",
+      "mediaType": "code",
+      "options": [
+        "Node `Index Scan` bị hỏng vì `actual time=0.04ms` chứng tỏ nó là nơi nhanh nhất hệ thống.",
+        "Phép `Seq Scan` trên `tenants` đã chiếm mất toàn bộ 2 giây vì không có index phủ.",
+        "Vì thiếu `work_mem` nên `Nested Loop` buộc phải ghi file tạm 50000 lần xuống đĩa cứng.",
+        "Thống kê ước lượng sai `1` vs `50000` khiến chọn `Nested Loop` lặp 50000 lần thay Hash."
+      ],
+      "points": 1,
+      "question": "Đọc đoạn `EXPLAIN ANALYZE` trên, nguyên nhân gốc khiến tổng thời gian vọt lên `2.02 giây` là gì và nên kiểm tra gì đầu tiên?",
+      "questionType": "single",
+      "analogy": "Tưởng chỉ phải đi giao cho 1 ngôi nhà nên đi xe đạp lẻ tẻ, không ngờ phải chạy tới 50.000 lượt khứ hồi.",
+      "hint": "Chú ý hai cột `rows` (ước lượng) so với `actual rows` và cách hiểu `actual time` khi `loops > 1`.",
+      "level": "understand",
+      "topic": "sql-query-tuning",
+      "optionExplanations": {
+        "0": "Phải nhân `actual time` với `loops=50000`: `0.04 * 50000 = 2000ms`, chiếm gần trọn truy vấn.",
+        "1": "`tenants` chỉ mất `18.5ms` tổng cộng (`loops=1`), không phải nút thắt cổ chai ở đây.",
+        "2": "`Nested Loop` không spill hash table xuống đĩa như `Hash Join` hay `Sort`."
+      },
+      "trace": [
+        {
+          "line": 2,
+          "note": "Planner ước lượng rows=1 nhưng thực tế trả về tới 50.000 dòng!"
+        },
+        {
+          "line": 3,
+          "note": "actual time=0.04ms là TRUNG BÌNH mỗi vòng; nhân với loops=50000 ra ~2000ms!"
+        }
+      ]
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 60,
+      "explanation": "Index B-Tree trong PostgreSQL không lưu thông tin MVCC (`xmin`/`xmax`). Để chắc chắn dòng đó hiển thị với snapshot hiện tại, `Index Only Scan` tra `Visibility Map` (VM). Nếu trang chưa được `VACUUM` đánh dấu `all-visible`, nó buộc phải đọc lại heap (`Heap Fetches`). Cách xử lý: tinh chỉnh autovacuum tích cực hơn cho bảng nóng hoặc chạy `VACUUM`. Chốt ngắn: \"`Index Only Scan` chỉ thực sự không chạm heap khi `Visibility Map` sạch nhờ `VACUUM`.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Vì bộ nhớ `work_mem` quá nhỏ khiến kết quả lá B-Tree bị tràn tạm sang bảng chính.",
+        "Vì cột khóa chính bị đặt thiếu trong mệnh đề `INCLUDE` nên engine buộc tra ngược heap.",
+        "Vì PostgreSQL không bao giờ hỗ trợ đọc thuần từ index mà luôn phải chạm bảng gốc.",
+        "Vì các trang vừa ghi/sửa chưa được `VACUUM` đánh dấu all-visible trên Visibility Map."
+      ],
+      "points": 1,
+      "question": "Một covering index chứa đủ mọi cột cần thiết nên PostgreSQL chọn `Index Only Scan`, nhưng `EXPLAIN ANALYZE` lại báo `Heap Fetches: 48000` làm truy vấn vẫn chậm. Vì sao?",
+      "questionType": "single",
+      "analogy": "Dù mục lục đã chép đủ nội dung, nếu cửa kho thiếu tem kiểm duyệt thì thủ thư vẫn phải mở từng kiện hàng để kiểm tra.",
+      "hint": "Kiểm tra cấu trúc bitmap theo dõi các trang `all-visible` trong PostgreSQL.",
+      "level": "understand",
+      "topic": "sql-query-tuning",
+      "optionExplanations": {
+        "0": "`Index Only Scan` không dùng `work_mem` để lưu tạm trang index hay tự tràn vào bảng chính.",
+        "1": "Thiếu cột thì planner đã không chọn `Index Only Scan` mà rơi xuống `Index Scan` thường.",
+        "2": "Nếu các trang đã được đánh dấu all-visible thì `Heap Fetches: 0` hoàn toàn khả thi."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 60,
+      "explanation": "`Nested Loop` xuất sắc khi bảng ngoài nhỏ và bảng trong có index (đặc trưng OLTP). `Hash Join` nhanh nhất cho phép nối bằng (`=`) trên tập vừa/lớn chưa sắp xếp (tốn RAM `work_mem`). `Merge Join` tỏa sáng trên tập rất lớn khi cả hai đầu đã được sắp sẵn qua index hoặc có ràng buộc RAM thấp. Chốt ngắn: \"Nhỏ+index: Nested Loop; lớn chưa sort: Hash; đã sort sẵn: Merge.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Nested Loop = outer nhỏ + index inner; Hash = nối `=` lớn; Merge = hai nguồn đã sắp sẵn.",
+        "Nested Loop = không cần index; Hash = dùng cho `<>`; Merge = chỉ chạy khi một bảng rỗng.",
+        "Nested Loop = hai bảng rất lớn; Hash = có range `<`; Merge = hoàn toàn không có sort.",
+        "Ba thuật toán có độ phức tạp như nhau và chỉ khác nhau về thứ tự xuất hiện các cột."
+      ],
+      "points": 1,
+      "question": "Ghép đúng kịch bản tối ưu cho 3 thuật toán join kinh điển (`Nested Loop`, `Hash Join`, `Merge Join`)?",
+      "questionType": "single",
+      "analogy": "Tra vài hồ sơ qua mục lục, gom cả kho vào giỏ băm theo mã, và kéo khóa hai hàng đã xếp sẵn tăng dần.",
+      "hint": "Xét kích thước hai bảng, sự sẵn có của index và dữ liệu đã được sắp xếp sẵn hay chưa.",
+      "level": "understand",
+      "topic": "sql-query-tuning",
+      "optionExplanations": {
+        "1": "Nested Loop không index rất chậm O(N*M); Hash Join không chạy được cho điều kiện khác `<>`.",
+        "2": "Đảo sai cả ba: Hash chỉ hỗ trợ phép `=`, Merge cần sắp xếp, Nested Loop hợp outer nhỏ + index.",
+        "3": "Hiệu năng chênh lệch hàng trăm đến hàng nghìn lần tùy quy mô dữ liệu và index có sẵn."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 60,
+      "explanation": "Một câu query phức tạp có thể mở 4–5 node `Sort`/`Hash` nhân thêm 3–4 parallel worker, khiến MỘT kết nối đã ăn tới vài GB RAM nếu `work_mem = 1GB`. Với 200 connection chạy song song, OS sẽ gọi OOM killer giết tiến trình Postgres. Cách đúng là giữ `work_mem` toàn cục vừa phải và chỉ nâng cục bộ trong transaction báo cáo (`SET LOCAL work_mem = '256MB'`). Chốt ngắn: \"`work_mem` tính trên mỗi node mỗi worker — chỉ nâng bằng `SET LOCAL` khi cần.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Chỉ ảnh hưởng đúng 1 báo cáo đang chạy và hoàn toàn không chia sẻ trần RAM với OLTP.",
+        "Gây nguy cơ OOM killer vì `work_mem` áp cho mỗi node sort/hash của mỗi parallel worker.",
+        "PostgreSQL sẽ từ chối khởi động vì `work_mem` không bao giờ được vượt quá 64 MB.",
+        "Làm chậm tốc độ ghi đĩa của `WAL` vì toàn bộ buffer pool tự động chuyển sang file tạm."
+      ],
+      "points": 2,
+      "question": "Thấy `Sort Method: external merge Disk: 450MB` trên một báo cáo lớn, một kỹ sư đề xuất nâng cấu hình toàn cục `work_mem = '1GB'` trên server 16 GB RAM phục vụ 200 connection. Rủi ro lớn nhất là gì?",
+      "questionType": "single",
+      "analogy": "Cấp cho mỗi bàn làm việc của từng nhân viên một căn phòng 1 mét vuông khi công ty có hàng trăm người cùng làm nhiều bước.",
+      "hint": "Tính toán phạm vi cấp phát thực tế của `work_mem` trên mỗi truy vấn và mỗi worker.",
+      "level": "apply",
+      "topic": "sql-query-tuning",
+      "optionExplanations": {
+        "0": "Đặt toàn cục sẽ nâng trần RAM cho mọi node sort/hash của toàn bộ truy vấn trên hệ thống.",
+        "2": "PostgreSQL vẫn nhận giá trị `1GB` bình thường — chính điều đó mới làm server dễ sập bất ngờ.",
+        "3": "`work_mem` tách biệt hoàn toàn với `shared_buffers` và không chứa luồng ghi `WAL` chính."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 60,
+      "explanation": "Mặc định PostgreSQL nhân selectivity của từng cột (`P(A) * P(B)`), giả định chúng độc lập. Với dữ liệu tương quan chặt như `(country, city)` hay `(city, district)`, phép nhân làm ước lượng thấp hơn thực tế rất nhiều. Từ PG 10+, tạo extended statistics (`CREATE STATISTICS s (dependencies, mcv) ON city, district FROM addresses;`) rồi chạy `ANALYZE` sẽ sửa triệt để. Chốt ngắn: \"Cột tương quan bị ước lượng thấp -> dùng `CREATE STATISTICS` + `ANALYZE`.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Planner mặc định coi các cột độc lập; tạo `CREATE STATISTICS` cho `(city, district)`.",
+        "Chuyển kiểu dữ liệu hai cột sang `jsonb` vì bộ thống kê `jsonb` luôn hiểu tương quan.",
+        "Bọc `city` và `district` vào `COALESCE` để buộc optimizer cộng thay vì nhân xác suất.",
+        "Tăng `default_statistics_target` lên 10000 rồi chạy `REINDEX` toàn bộ bảng địa chỉ."
+      ],
+      "points": 2,
+      "question": "Dù vừa chạy `ANALYZE addresses` xong, truy vấn `WHERE city = 'HCM' AND district = 'Quan 1'` vẫn bị ước lượng thiếu 20 lần (từ 50.000 còn 2.500 dòng). Nguyên nhân và cách sửa chuẩn trên PostgreSQL 10+ là gì?",
+      "questionType": "single",
+      "analogy": "Nhân xác suất \"sống ở Hà Nội\" với xác suất \"gọi mã vùng 024\" như thể chúng hoàn toàn ngẫu nhiên độc lập.",
+      "hint": "Giả định mặc định của planner khi nhân xác suất hai cột khác nhau.",
+      "level": "apply",
+      "topic": "sql-query-tuning",
+      "optionExplanations": {
+        "1": "Thống kê trên khóa trong `jsonb` còn yếu hơn nhiều so với cột quan hệ phẳng.",
+        "2": "Bọc hàm làm mất index và không khắc phục sai số thống kê tương quan giữa hai cột.",
+        "3": "Tăng target cho từng cột đơn lẻ vẫn không dạy được cho planner mối tương quan chéo giữa hai cột."
+      }
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 60,
+      "explanation": "So sánh bộ giá trị (row-value comparison) `(created_at, id) < ($last_ts, $last_id)` được PostgreSQL và MySQL 8 tối ưu thẳng thành một lần B-Tree seek duy nhất nhờ index `(created_at DESC, id DESC)`. Thời gian truy vấn giữ ổn định dù là trang 1 hay trang 5.000, và không bị trùng/sót khi có bài viết mới chèn vào đầu danh sách. Chốt ngắn: \"Phân trang sâu ổn định dùng keyset `(created_at, id) < (...)` kèm index khớp thứ tự.\"",
+      "mediaContent": "-- Cách cũ ngày càng chậm khi user lật sâu + dễ trùng/sót dòng:\nSELECT id, created_at, title\nFROM feed_items\nORDER BY created_at DESC, id DESC\nLIMIT 20 OFFSET 100000;",
+      "mediaType": "code",
+      "options": [
+        "Thêm `DISTINCT` trước `id` để optimizer bỏ qua bước đọc 100.000 dòng đứng đằng trước.",
+        "Dùng `ROW_NUMBER() OVER (ORDER BY created_at DESC)` rồi lọc `WHERE rn > 100000`.",
+        "Đổi `OFFSET 100000` sang `WHERE id <= $last_id ORDER BY created_at DESC LIMIT 20`.",
+        "Dùng `WHERE (created_at, id) < ($last_ts, $last_id) ORDER BY created_at DESC, id DESC`."
+      ],
+      "points": 2,
+      "question": "Cách viết lại sang keyset pagination (kèm index `(created_at DESC, id DESC)`) để thời gian đọc trang sâu ngang bằng trang 1 là gì?",
+      "questionType": "single",
+      "analogy": "Thay vì đếm lại từ bài viết số 1 tới 100.000, kẹp thẻ đánh dấu đúng cặp `(thời gian, id)` vừa xem cuối cùng.",
+      "hint": "Dùng tuple comparison lấy khóa neo duy nhất của dòng cuối trang trước.",
+      "level": "apply",
+      "topic": "sql-query-tuning",
+      "optionExplanations": {
+        "0": "`DISTINCT` thậm chí còn buộc sort hoặc hash thêm nhiều việc trước khi cắt `OFFSET`.",
+        "1": "Vẫn phải đánh số tuần tự toàn bộ 100.020 dòng đầu nên không cải thiện chi phí trang sâu.",
+        "2": "Nếu dữ liệu không có `id` đồng biến hoàn toàn với `created_at` sẽ lọc thiếu hoặc bỏ sót bài viết."
+      },
+      "trace": [
+        {
+          "line": 5,
+          "note": "Engine vẫn phải tạo/quét 100.020 dòng rồi vứt bỏ 100.000 dòng đầu."
+        }
+      ]
+    },
+    {
+      "correctIndices": [2, 3],
+      "durationSeconds": 90,
+      "explanation": "Khử N+1 bằng `JOIN` / `ANY($1)` và gom ghi bằng batch `INSERT` / `UNNEST` / `ON CONFLICT` cắt giảm hàng trăm lần network RTT, parse/plan và WAL flush. Lưu ý nhỏ trên PostgreSQL: khi chạy `ON CONFLICT`, dòng bị xung đột vẫn có thể làm tiêu hao (gap) giá trị `sequence` ID. Chốt ngắn: \"Giảm round-trip bằng `JOIN`/`ANY($1)` cho đọc và batch `INSERT ... ON CONFLICT` cho ghi.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Mở 500 connection DB riêng trong cùng request để bắn song song từng câu lệnh đơn lẻ.",
+        "Tắt `fsync` trên PostgreSQL production để mỗi câu `INSERT` lẻ hoàn tất nhanh hơn.",
+        "Gom truy vấn đọc N+1 thành một câu `JOIN` hoặc `WHERE id = ANY($1)` (batch `IN`).",
+        "Gom ghi thành multi-row `INSERT ... VALUES (...), (...) ON CONFLICT DO UPDATE` theo lô."
+      ],
+      "points": 2,
+      "question": "Khi tối ưu luồng backend bị chậm vì gửi 500 câu `SELECT` lẻ lấy chi tiết tác giả và 500 câu `INSERT` lẻ cho mỗi request, chọn 2 kỹ thuật ĐÚNG:",
+      "questionType": "multi",
+      "analogy": "Thay vì chạy xe máy 500 chuyến để chở từng lá thư, gom vào một chuyến xe tải duy nhất.",
+      "hint": "Giảm số vòng đi-về mạng (round-trip) và tận dụng xử lý theo lô ngay trong database.",
+      "level": "apply",
+      "topic": "sql-query-tuning",
+      "optionExplanations": {
+        "0": "Cách này nhanh chóng vắt kiệt connection pool và làm tăng mạnh contention trên CPU/khóa.",
+        "1": "Tắt `fsync` làm mất hoàn toàn Durability: sập nguồn có thể hỏng toàn bộ dữ liệu DB."
+      }
+    },
+    {
+      "correctIndices": [1, 2, 3],
+      "durationSeconds": 90,
+      "explanation": "Planner luôn chọn kế hoạch có tổng chi phí ước lượng nhỏ nhất. Khi bảng nhỏ, selectivity kém, thống kê lạc hậu hoặc `random_page_cost` quá cao so với SSD/RAM (thường chỉnh về ~`1.1` trên SSD hiện đại), `Seq Scan` được chọn là hợp lý về mặt toán học của mô hình chi phí. Chốt ngắn: \"Thấy `Seq Scan` đừng vội ép index — kiểm tra kích thước, selectivity, stats và `random_page_cost`.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "PostgreSQL tự ngắt toàn bộ B-Tree index sau 100.000 lượt đọc để chống mòn bộ nhớ.",
+        "Điều kiện lọc trả về tỷ lệ lớn dữ liệu (ví dụ >20% bảng), khiến random I/O quá đắt.",
+        "Thống kê cũ hoặc `random_page_cost` đặt quá cao (như 4.0 trên ổ SSD nhanh cache tốt).",
+        "Bảng rất nhỏ (chỉ vài trang 8 KB), đọc một lượt `Seq Scan` nhanh hơn nhảy cả cây index."
+      ],
+      "points": 2,
+      "question": "Chọn 3 nguyên nhân hợp lý giải thích vì sao optimizer vẫn chọn `Seq Scan` dù cột trong `WHERE` ĐÃ có B-Tree index chuẩn:",
+      "questionType": "multi",
+      "analogy": "Đôi khi đọc thẳng từ đầu tới cuối nhanh hơn thật, và đôi khi bản đồ ước tính cũ đánh lừa người dẫn đường.",
+      "hint": "Nghĩ về kích thước bảng, tỷ lệ dòng khớp và các tham số chi phí bộ đệm/thống kê.",
+      "level": "understand",
+      "topic": "sql-query-tuning",
+      "optionExplanations": {
+        "0": "Database không có cơ chế tự ngắt index theo số lượt đọc; quyết định hoàn toàn dựa trên cost model."
+      }
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 45,
+      "explanation": "3NF loại bỏ lưu trữ dư thừa, giảm mạnh nguy cơ dữ liệu mâu thuẫn khi cập nhật/xóa và giúp mô hình dễ tiến hóa. Chỉ phi chuẩn hóa có chủ đích (như lưu snapshot `unit_price` trên dòng hóa đơn hoặc bảng đếm sẵn) khi đo đạc thực tế chứng minh chi phí join là nút thắt. Chốt ngắn: \"Chuẩn hóa trước cho đúng dữ liệu; chỉ phi chuẩn hóa nơi đo được nút thắt đọc.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Vì chuẩn hóa 3NF tự động kích hoạt partitioning và nén dữ liệu trên mọi hệ quản trị.",
+        "Vì phi chuẩn hóa bị cấm trong SQL chuẩn và không hỗ trợ cập nhật trong transaction.",
+        "Vì 3NF ngăn dị thường cập nhật/xóa và giữ một nguồn sự thật duy nhất khi ghi.",
+        "Vì dữ liệu đã chuẩn hóa 3NF luôn cho tốc độ đọc nhanh hơn trong mọi báo cáo lớn."
+      ],
+      "points": 1,
+      "question": "Khi thiết kế schema giao dịch cốt lõi (ví dụ thanh toán và tồn kho), vì sao vẫn nên bắt đầu từ chuẩn hóa (3NF) trước khi nghĩ tới phi chuẩn hóa?",
+      "questionType": "single",
+      "analogy": "Giữ một cuốn sổ cái gốc duy nhất rồi mới in thêm bảng tóm tắt treo tường cho những chỉ số được hỏi liên tục.",
+      "hint": "Cân bằng giữa dị thường dữ liệu khi ghi và chi phí tối ưu một vài đường đọc nóng.",
+      "level": "recognize",
+      "topic": "sql-schema-ops",
+      "optionExplanations": {
+        "0": "Chuẩn hóa là thiết kế logic schema, hoàn toàn không tự bật partitioning hay cơ chế nén vật lý.",
+        "1": "Phi chuẩn hóa hợp lệ và rất phổ biến cho read path nóng, chỉ cần chấp nhận công sức đồng bộ.",
+        "3": "Báo cáo đọc rộng nhiều bảng thường chậm do phải join nhiều, đó là lúc cân nhắc denormalization hoặc materialized view."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 60,
+      "explanation": "Partitioning theo thời gian mang lại hai vũ khí lớn: **partition pruning** (bỏ qua phân vùng ngoài điều kiện) và **retention siêu nhẹ** (`DROP TABLE events_2025_12` giải phóng đĩa ngay tức thì, không để lại bloat như `DELETE` 30 triệu dòng). Giới hạn quan trọng trên PG: mọi ràng buộc `PRIMARY KEY`/`UNIQUE` phải bao gồm partition key (`created_at`). Chốt ngắn: \"Partition mạnh nhất cho pruning và `DROP` retention; nhớ PG bắt `UNIQUE` kèm partition key.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Tự động chia đều mọi truy vấn không có `created_at` sang song song toàn bộ 90 phân vùng.",
+        "Xóa hạn bằng `DROP TABLE` tức thì không sinh bloat; `UNIQUE` phải chứa `created_at`.",
+        "Tự động giảm 50% dung lượng của mỗi index B-Tree mà không cần quan tâm kích thước bảng.",
+        "Cho phép tạo khóa chính chỉ trên cột `id` toàn cục mà không cần kèm khóa phân vùng."
+      ],
+      "points": 2,
+      "question": "Bảng `events` tăng 30 triệu dòng/ngày và cần giữ đúng 90 ngày gần nhất. Khi áp dụng declarative partitioning theo `RANGE (created_at)` trên PostgreSQL, lợi ích lớn nhất và lưu ý bắt buộc nào cần nhớ?",
+      "questionType": "single",
+      "analogy": "Cuối quý chỉ cần tháo hẳn một ngăn hồ sơ cũ đem cất thay vì rút từng tờ giấy trong cả tủ rồi dọn rác.",
+      "hint": "So sánh xóa dữ liệu cũ bằng `DROP TABLE` phân vùng với `DELETE` lớn, và ràng buộc khóa `UNIQUE`.",
+      "level": "apply",
+      "topic": "sql-schema-ops",
+      "optionExplanations": {
+        "0": "Thiếu khóa phân vùng làm planner không thể prune nên phải quét tất cả 90 phân vùng, thậm chí chậm hơn.",
+        "2": "Partitioning chia nhỏ index thành nhiều cây con (giúp hot partition vừa RAM), không nén thẳng 50% tổng kích thước.",
+        "3": "PostgreSQL chưa hỗ trợ global unique index xuyên phân vùng; mọi `PK`/`UNIQUE` bắt buộc chứa partition key."
+      }
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 60,
+      "explanation": "`VACUUM` thường đánh dấu dead tuple thành chỗ trống trong Free Space Map (FSM) để ghi mới tái sử dụng, nhưng hiếm khi trả dung lượng về hệ điều hành. `VACUUM FULL` thu nhỏ file nhưng khóa cứng cả đọc/ghi. `pg_repack` tạo bảng bóng mới sạch bloat, đồng bộ thay đổi bằng trigger rồi tráo tên với thời gian giữ khóa cực ngắn (vẫn cần dư dung lượng đĩa tương đương bảng mới). Chốt ngắn: \"Thu hồi bloat trả đĩa online trên PG -> dùng `pg_repack`, né `VACUUM FULL` giờ cao điểm.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Xóa sạch file dữ liệu tương ứng trong `PGDATA` rồi chạy `ANALYZE` để dựng lại bảng.",
+        "Chạy `VACUUM FULL logs` vào giờ cao điểm để PostgreSQL nén file ngay không cần khóa.",
+        "Chạy `VACUUM` liên tục 5 lần liền nhau vì mỗi lần chỉ tự động cắt bớt 20% dung lượng.",
+        "Dùng `pg_repack` (online copy + trigger) kèm canh `lock_timeout` cho bước tráo bảng."
+      ],
+      "points": 2,
+      "question": "Sau một job xóa nhầm 80 triệu dòng, bảng `logs` trên PostgreSQL vẫn chiếm 120 GB trên ổ đĩa dù đã chạy `VACUUM`. Cần trả dung lượng về OS mà KHÔNG làm ngắt dịch vụ production — chọn cách nào?",
+      "questionType": "single",
+      "analogy": "Dựng kho sạch ngay bên cạnh, bắt kịp các đơn mới qua sổ phụ rồi tráo cửa kho chỉ trong chớp mắt.",
+      "hint": "So sánh mức khóa giữa `VACUUM`, `VACUUM FULL` và công cụ dọn bloat online.",
+      "level": "apply",
+      "topic": "sql-schema-ops",
+      "optionExplanations": {
+        "0": "Tuyệt đối không xóa file vật lý trong `PGDATA`; làm vậy sẽ phá hủy hoàn toàn cơ sở dữ liệu.",
+        "1": "`VACUUM FULL` giữ khóa `ACCESS EXCLUSIVE`, chặn cứng cả đọc lẫn ghi suốt thời gian viết lại bảng.",
+        "2": "`VACUUM` thường chỉ cắt trang trống ở tận cuối file, không co lại các khoảng trống giữa bảng."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 60,
+      "explanation": "Mỗi backend process PostgreSQL tốn vài MB RAM và tăng mạnh chi phí context-switch/snapshot contention khi số phiên hoạt động vượt xa số lõi CPU (`~cores * 2 + spindles` thường là điểm tối ưu). Đặt `PgBouncer` transaction pooling giúp gánh hàng nghìn kết nối ứng dụng trên vài chục kết nối thật tới DB — chỉ lưu ý tránh state cấp session (`SET`, temp table, `LISTEN/NOTIFY`, session advisory lock) và cấu hình `max_prepared_statements` nếu dùng prepared statement (PgBouncer 1.21+). Chốt ngắn: \"Pool quá to hại throughput; dùng `PgBouncer` transaction mode và bỏ state cấp session.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Tăng pool mỗi pod lên 100 để giảm thời gian chờ kết nối và bỏ qua luôn bước dùng pooler.",
+        "4.000 connection gây bão RAM/context-switch; giảm pool pod và đặt thêm `PgBouncer`.",
+        "Chuyển hết ứng dụng sang giữ transaction dài hơn để mỗi connection xử lý được nhiều API.",
+        "Đặt `PgBouncer` ở transaction mode rồi giữ nguyên `TEMP TABLE` và `SET` cấp session."
+      ],
+      "points": 2,
+      "question": "Dịch vụ microservices mở rộng lên 80 pod, mỗi pod đặt `HikariCP` `maximumPoolSize = 50` trỏ thẳng vào PostgreSQL 8 vCPU. Hậu quả kép xảy ra và kiến trúc xử lý đúng là gì?",
+      "questionType": "single",
+      "analogy": "Cho 4.000 người cùng chen qua 8 quầy giao dịch khiến nhân viên tốn hết thời gian chỉ để gọi tên và đổi hồ sơ.",
+      "hint": "Xét 4000 backend connections tranh CPU/lock và vai trò của `PgBouncer` transaction mode.",
+      "level": "apply",
+      "topic": "sql-schema-ops",
+      "optionExplanations": {
+        "0": "Càng tăng kết nối trực tiếp lên DB ít lõi CPU thì thông lượng thực tế càng lao dốc vì contention.",
+        "2": "Transaction dài làm cạn pool nhanh gấp bội, gây kẹt khóa và chặn tiến trình `VACUUM`.",
+        "3": "Transaction pooling trả connection ngay sau mỗi TX nên sẽ làm mất hoặc lẫn state cấp session."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 90,
+      "explanation": "`CREATE INDEX` thường giữ khóa `SHARE`, chặn toàn bộ `INSERT`/`UPDATE`/`DELETE`. Bản `CONCURRENTLY` chỉ giữ `SHARE UPDATE EXCLUSIVE` (cho phép đọc ghi bình thường), quét bảng hai lượt, bắt buộc chạy ngoài `BEGIN...COMMIT`. Nếu bị hủy giữa chừng, index ở trạng thái `INVALID` không dùng để đọc nhưng vẫn tốn phí bảo trì khi ghi -> cần `DROP INDEX CONCURRENTLY` rồi tạo lại. Chốt ngắn: \"`CONCURRENTLY` không chặn ghi, chạy ngoài TX và luôn kiểm tra `indisvalid`.\"",
+      "mediaContent": "-- Chạy ngoài BEGIN ... COMMIT\nCREATE INDEX CONCURRENTLY idx_orders_user_ts\n  ON orders (user_id, created_at DESC);\n\n-- Kiểm tra nếu có sự cố giữa chừng:\nSELECT indexrelid::regclass, indisvalid\nFROM pg_index\nWHERE NOT indisvalid;",
+      "mediaType": "code",
+      "options": [
+        "Không chặn ghi nhưng cấm chạy trong transaction block và có thể để lại index `INVALID`.",
+        "Tự động xóa index hỏng khi gặp lỗi deadlock và luôn chặn mọi lệnh `SELECT` song song.",
+        "Chỉ tạo index cho các dòng dữ liệu mới chèn sau lệnh, bỏ qua toàn bộ dữ liệu cũ sẵn có.",
+        "Chạy nhanh gấp đôi `CREATE INDEX` thường và tự gộp an toàn vào trong một file migration có `BEGIN`."
+      ],
+      "points": 2,
+      "question": "Điểm khác biệt và cạm bẫy cần kiểm tra khi chạy `CREATE INDEX CONCURRENTLY` trên bảng đang có traffic lớn so với `CREATE INDEX` thường là gì?",
+      "questionType": "single",
+      "analogy": "Vừa mở cửa bán hàng vừa lập sổ mục lục mới mất nhiều công hơn; nếu làm dở bị gián đoạn thì phải dẹp cuốn sổ hỏng đi làm lại.",
+      "hint": "Nhớ mức khóa, ràng buộc transaction block và trạng thái `INVALID` nếu build thất bại.",
+      "level": "apply",
+      "topic": "sql-schema-ops",
+      "optionExplanations": {
+        "1": "PG không tự xóa index `INVALID` sau khi fail (vẫn tốn chi phí ghi), và không chặn `SELECT` thường.",
+        "2": "Nó vẫn đánh chỉ mục đầy đủ cả dữ liệu lịch sử lẫn các dòng mới ghi trong suốt quá trình tạo.",
+        "3": "Thực tế nó quét bảng hai lượt nên chậm hơn và báo lỗi ngay nếu chạy bên trong transaction block."
+      },
+      "trace": [
+        {
+          "line": 2,
+          "note": "CONCURRENTLY không chặn INSERT/UPDATE/DELETE, nhưng không được nằm trong TX."
+        },
+        {
+          "line": 6,
+          "note": "Nếu tạo lỗi (deadlock/timeout), PG để lại một index INVALID tốn công ghi!"
+        }
+      ]
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 60,
+      "explanation": "Asynchronous replication luôn có lag tối thiểu vài mili-giây tới vài giây lúc tải cao. Giải pháp thực chiến cho read-after-write consistency là: (1) dính user vừa ghi về primary trong cửa sổ ngắn (vài giây, qua cookie/session flag), (2) đọc trực tiếp dữ liệu quan trọng sau ghi từ primary, hoặc (3) gửi kèm `LSN`/`GTID` mục tiêu để chỉ đọc replica đã bắt kịp mốc đó. Chốt ngắn: \"Chống lag read-after-write bằng sticky primary window hoặc kiểm tra LSN/GTID.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Đổi mức cô lập của read replica lên `SERIALIZABLE` để nó không còn đọc thấy dữ liệu cũ.",
+        "Tạm định tuyến luồng đọc ngay sau ghi của user đó về primary (hoặc đợi đúng WAL LSN).",
+        "Thêm `Thread.sleep(500)` sau mỗi lệnh `UPDATE` ở backend trước khi trả HTTP `200 OK`.",
+        "Chuyển tạm toàn bộ truy vấn đọc của mọi người dùng về primary mãi mãi cho chắc ăn."
+      ],
+      "points": 2,
+      "question": "Người dùng vừa bấm \"Cập nhật địa chỉ\" (`POST` tới primary thành công), trang web tải lại ngay (`GET` tới read replica) lại vẫn hiện địa chỉ cũ do replication lag 1.5 giây. Cách giải quyết chuẩn nhất là gì?",
+      "questionType": "single",
+      "analogy": "Ngay sau khi vừa ký đơn ở quầy chính, hỏi kết quả tại chính quầy đó thay vì chạy sang chi nhánh chưa nhận bản fax.",
+      "hint": "Đảm bảo read-after-write consistency mà không đẩy toàn bộ lưu lượng đọc về primary.",
+      "level": "apply",
+      "topic": "sql-schema-ops",
+      "optionExplanations": {
+        "0": "Isolation level không rút ngắn được độ trễ truyền tải WAL mạng từ primary sang replica.",
+        "2": "Lag biến thiên không cố định; ngủ chặn luồng làm tăng độ trễ và dễ cạn thread pool khi tải cao.",
+        "3": "Làm mất hoàn toàn mục đích mở rộng đọc của read replica và dễ làm quá tải máy primary."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 60,
+      "explanation": "Dual-write trực tiếp sang DB và Kafka không bao giờ nguyên tử. Mẫu **Transactional Outbox** ghi bản ghi đơn hàng và bản ghi event vào bảng `outbox` trong CÙNG một transaction DB; sau đó một relay worker (hoặc CDC như Debezium) đọc `outbox` và đẩy lên broker. Do delivery là **at-least-once**, consumer phải xử lý idempotent theo `event_id`. Chốt ngắn: \"Không dual-write DB + Kafka: dùng `transactional outbox` và consumer idempotent.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Đổi mức cô lập của đơn hàng sang `REPEATABLE READ` để Kafka tự động đồng bộ cùng DB.",
+        "Dùng `transactional outbox` ghi bảng sự kiện cùng TX, kèm relay và consumer idempotent.",
+        "Ghi sự kiện vào biến bộ nhớ toàn cục của pod rồi định kỳ 10 giây đẩy một lượt sang Kafka.",
+        "Gửi Kafka bên trong `BEGIN ... COMMIT` rồi đặt retry thật cao nếu đường mạng bị chậm."
+      ],
+      "points": 2,
+      "question": "Trong dịch vụ đặt hàng, đoạn code gọi `db.commit()` lưu đơn rồi mới gọi `kafka.send(\"order.created\")`. Nếu pod sập ngay giữa hai dòng này thì mất sự kiện; nếu gửi trước commit mà DB rollback thì phát sự kiện ma. Giải pháp chuẩn là gì?",
+      "questionType": "single",
+      "analogy": "Ghi phiếu xuất kho và bỏ lá thư báo vào hộp thư nội bộ bằng cùng một nét bút trước khi nhân viên bưu tá đến lấy.",
+      "hint": "Đưa sự kiện đi qua cùng một ranh giới transaction cục bộ của cơ sở dữ liệu.",
+      "level": "apply",
+      "topic": "sql-schema-ops",
+      "optionExplanations": {
+        "0": "Mức cô lập DB không có khả năng phối hợp nguyên tử hai pha với hệ thống message broker ngoài.",
+        "2": "Pod khởi động lại hoặc OOM là mất sạch mọi sự kiện chưa kịp đẩy trong bộ nhớ RAM.",
+        "3": "Gọi broker mạng giữ transaction và row lock quá lâu; DB vẫn có thể rollback sau khi Kafka đã nhận."
+      }
+    },
+    {
+      "correctIndices": [1, 3],
+      "durationSeconds": 90,
+      "explanation": "Từ PostgreSQL 11+, thêm cột với hằng số `DEFAULT` (non-volatile) chỉ cập nhật metadata tức thì không viết lại bảng. Với `CHECK` hay `FOREIGN KEY` trên bảng lớn, tách hai bước `NOT VALID` (nhanh, chỉ áp cho dòng mới) rồi `VALIDATE CONSTRAINT` (giữ `SHARE UPDATE EXCLUSIVE`, không chặn đọc/ghi) là bắt buộc. Vẫn luôn đi kèm `lock_timeout`. Chốt ngắn: \"PG DDL lớn: tách `NOT VALID` + `VALIDATE`, cẩn thận mọi lệnh gây table rewrite.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Chạy `ALTER TABLE ... ADD CONSTRAINT chk_pos CHECK (amount > 0)` không kèm `NOT VALID`.",
+        "Thêm `CHECK (...) NOT VALID` trước rồi chạy `VALIDATE CONSTRAINT` ở một bước riêng sau.",
+        "Chạy `ALTER TABLE ... ALTER COLUMN amount TYPE numeric(18,4)` trực tiếp trong 1 bước.",
+        "Chạy `ALTER TABLE ... ADD COLUMN tier text DEFAULT 'std'` (metadata-only từ PG 11+)."
+      ],
+      "points": 2,
+      "question": "Trên PostgreSQL 15 với bảng `transactions` 300 triệu dòng đang chạy tải cao, chọn 2 thao tác DDL an toàn theo hướng không gây downtime ghi kéo dài:",
+      "questionType": "multi",
+      "analogy": "Thêm quy định mới chỉ áp ngay cho khách mới đến, còn kiểm tra hồ sơ cũ thì làm sau ở chế độ mở cửa bình thường.",
+      "hint": "Tránh thao tác quét cả bảng dưới `ACCESS EXCLUSIVE` lock.",
+      "level": "apply",
+      "topic": "sql-schema-ops",
+      "optionExplanations": {
+        "0": "Quét kiểm tra cả 300 triệu dòng trong khi giữ chặt `ACCESS EXCLUSIVE`, làm sập traffic đọc/ghi.",
+        "2": "Đổi kiểu cột từ `integer`/`bigint` sang `numeric` viết lại toàn bộ 300 triệu dòng dưới khóa độc quyền!"
+      }
+    }
+  ],
+  "lessons": [
+    {
+      "analogy": "Giống dây chuyền chế biến món ăn: `FROM` là lấy nguyên liệu từ kho, `WHERE` là loại bỏ củ hỏng trước khi nấu, `GROUP BY` chia vào từng nồi, `HAVING` nếm thử cả nồi rồi mới bỏ nồi chưa đạt, còn `SELECT` chỉ là lúc gắn nhãn tên món lên đĩa trước khi bày ra bàn theo `ORDER BY`.",
+      "code": "-- 1) NOT EXISTS an toàn khi subquery có NULL\nSELECT c.id, c.email\nFROM customers c\nWHERE NOT EXISTS (\n  SELECT 1\n  FROM orders o\n  WHERE o.customer_id = c.id\n);\n\n-- 2) Lọc bảng phải trong ON để giữ khách chưa có đơn năm 2026\nSELECT c.id, COUNT(o.id) AS orders_2026\nFROM customers c\nLEFT JOIN orders o\n  ON o.customer_id = c.id\n AND o.created_at >= '2026-01-01'\nGROUP BY c.id;",
+      "id": "lesson-sql-query-execution",
+      "summary": "SQL là ngôn ngữ khai báo: thứ tự viết câu lệnh khác với thứ tự engine xử lý logic. Engine bắt đầu từ `FROM`/`JOIN`, áp dụng `WHERE`, gom nhóm `GROUP BY`, lọc nhóm `HAVING`, chạy hàm cửa sổ (window function), rồi mới đánh giá `SELECT` (alias sinh ra ở đây), loại trùng `DISTINCT`, gộp tập `UNION`, sắp xếp `ORDER BY` và cắt kết quả bằng `LIMIT`/`OFFSET`. Do đó alias trong `SELECT` không dùng được trong `WHERE` (nhưng dùng được trong `ORDER BY`).\n\n`NULL` tuân theo logic ba giá trị (`TRUE`, `FALSE`, `UNKNOWN`). Mọi phép so sánh `=`, `<>` với `NULL` đều trả `UNKNOWN`, bị `WHERE` loại bỏ. Đây là lý do `NOT IN (subquery)` trả về 0 dòng nếu tập con có dù chỉ một giá trị `NULL`; hãy ưu tiên `NOT EXISTS` hoặc `LEFT JOIN ... WHERE right.id IS NULL`.\n\nVới `LEFT JOIN`, điều kiện lọc bảng phải đặt trong `ON` sẽ lọc trước khi ghép và giữ lại dòng không khớp bên trái; đặt trong `WHERE` (mà không cho phép `IS NULL`) sẽ biến truy vấn thành `INNER JOIN`. Ngoài ra, `UNION` phải khử trùng lặp (tốn sort/hash), còn `UNION ALL` nối thẳng nhanh hơn. `COUNT(*)` đếm tổng số dòng kể cả `NULL`, trong khi `COUNT(col)` bỏ qua dòng có `col IS NULL`. Với `GROUP BY`, mọi cột không tổng hợp trong `SELECT` phải phụ thuộc hàm vào khóa nhóm (PostgreSQL và MySQL `ONLY_FULL_GROUP_BY` đều kiểm tra nghiêm ngặt).",
+      "terms": [
+        "Three-valued logic (3VL)",
+        "NOT IN NULL trap",
+        "LEFT JOIN predicate placement",
+        "Functional dependency (GROUP BY)"
+      ],
+      "title": "Thứ tự thực thi logic, NULL và cạm bẫy JOIN / GROUP BY",
+      "topic": "sql-query-execution"
+    },
+    {
+      "analogy": "Nếu `GROUP BY` ép cả đội bóng vào một con số điểm trung bình duy nhất, thì Window Function giống bảng xếp hạng điện tử: từng cầu thủ vẫn giữ nguyên dòng tên của mình, đồng thời nhìn thấy thứ hạng, khoảng cách với người ngay trước (`LAG`) và tổng điểm lũy kế của cả nhóm.",
+      "code": "-- Running total chính xác theo dòng vật lý (dùng ROWS thay vì RANGE)\nSELECT\n  id,\n  txn_date,\n  amount,\n  SUM(amount) OVER (\n    PARTITION BY account_id\n    ORDER BY txn_date, id\n    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n  ) AS running_balance\nFROM ledger_entries;\n\n-- Recursive CTE có chống lặp (PostgreSQL)\nWITH RECURSIVE tree AS (\n  SELECT id, parent_id, ARRAY[id] AS path, 0 AS depth\n  FROM categories WHERE parent_id IS NULL\n  UNION ALL\n  SELECT c.id, c.parent_id, t.path || c.id, t.depth + 1\n  FROM categories c\n  JOIN tree t ON c.parent_id = t.id\n  WHERE NOT (c.id = ANY(t.path))\n)\nSELECT id, depth FROM tree;",
+      "id": "lesson-sql-window-cte",
+      "summary": "Window function tính toán trên tập dòng liên quan mà không làm sụp số dòng như `GROUP BY`. Ba hàm xếp hạng khác nhau khi có đồng hạng: `ROW_NUMBER()` đánh số duy nhất liên tục (`1,2,3`), `RANK()` nhảy số sau đồng hạng (`1,1,3`), `DENSE_RANK()` không tạo khoảng trống (`1,1,2`). `LAG()`/`LEAD()` đọc dòng liền trước hoặc sau theo `ORDER BY` mà không cần self-join tốn kém.\n\nCạm bẫy kinh điển nằm ở khung cửa sổ (frame) mặc định: khi có `ORDER BY` trong `OVER (...)`, mặc định SQL dùng `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`. Vì vậy các dòng có cùng giá trị `ORDER BY` (peers) sẽ được cộng dồn cùng một lúc, làm running total nhảy vọt khác thường. Muốn cộng tuần tự từng dòng vật lý, hãy ghi rõ `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`.\n\nVới bài toán Top-N mỗi nhóm, `ROW_NUMBER() OVER (PARTITION BY ...)` rất gọn và dễ đọc; tuy nhiên trên bảng hàng trăm triệu dòng có index phù hợp, `LEFT JOIN LATERAL (... LIMIT N)` có thể chỉ đọc đúng N dòng từ index thay vì sắp xếp toàn bảng. Với dữ liệu cây/đồ thị, recursive CTE cần cơ chế chặn vòng lặp (clause `CYCLE` trên PG 14+ hoặc kiểm tra mảng đường đi `NOT (id = ANY(path))`). Cuối cùng, từ PostgreSQL 12+, CTE không đệ quy, không side-effect và chỉ được tham chiếu một lần sẽ mặc định được inline vào truy vấn chính; dùng `MATERIALIZED` hoặc `NOT MATERIALIZED` khi muốn kiểm soát rõ ràng.",
+      "terms": [
+        "Window Frame (ROWS vs RANGE)",
+        "Recursive CTE & Cycle Guard",
+        "CTE Materialization Fence"
+      ],
+      "title": "Window Function, khung cửa sổ và CTE thực chiến",
+      "topic": "sql-window-cte"
+    },
+    {
+      "analogy": "Composite B-Tree giống danh bạ sắp theo Tỉnh -> Quận -> Tên. Nếu bạn biết Tỉnh và Quận thì tra cực nhanh; nếu chỉ biết Tên hoặc tra \"Tỉnh khác Hà Nội\" rồi mới tìm Quận thì phải lật gần hết cả cuốn danh bạ.",
+      "code": "-- Viết lại điều kiện sargable để ăn B-Tree index\n-- Kém: WHERE DATE(created_at) = '2026-03-01'\nSELECT id, total_cents\nFROM orders\nWHERE created_at >= '2026-03-01'\n  AND created_at <  '2026-03-02';\n\n-- Partial + Covering index cho hàng đợi đơn đang chờ\nCREATE INDEX idx_orders_pending_cov\nON orders (tenant_id, created_at)\nINCLUDE (total_cents)\nWHERE status = 'pending';",
+      "id": "lesson-sql-indexing",
+      "summary": "B-Tree composite index `(a, b, c)` hoạt động theo quy tắc tiền tố trái nhất (leftmost prefix): truy vấn lọc `a`, `(a, b)` hoặc `(a, b, c)` đều tận dụng được cây. Nếu điều kiện ở `a` là phép so sánh khoảng (`>`, `<`, `BETWEEN`), engine không thể tiếp tục thu hẹp trực tiếp bằng `b` trên nhánh B-Tree chuẩn. Vì vậy thứ tự cột thường ưu tiên cột so sánh bằng (`=`) trước cột so sánh khoảng.\n\nCovering index dùng `INCLUDE (payload)` (PostgreSQL/SQL Server) để gắn thêm cột phụ ở tầng lá (leaf) mà không phình nhánh trong (internal nodes) hay thay đổi tính duy nhất của khóa, tạo cơ hội chạy `Index Only Scan`. Partial index (`WHERE status = 'pending'`) chỉ đánh chỉ mục cho tập dòng nóng, giảm mạnh dung lượng và chi phí ghi. Expression index (`LOWER(email)`) giữ hiệu năng khi truy vấn chuẩn hóa chữ hoa/thường.\n\nMột truy vấn mất khả năng dùng B-Tree (non-sargable) khi bọc cột trong hàm (`DATE(created_at)`), ép kiểu ngầm (`varchar_col = 123`), hoặc dùng wildcard đầu (`LIKE '%abc'`). Ngoài B-Tree, dùng `GIN` cho `jsonb`, mảng, full-text (`tsvector`) hoặc `pg_trgm`; `GiST` cho hình học, range và exclusion constraint; `Hash` (PG 10+) cho phép bằng `=` với khóa rất dài. Luôn cân nhắc write amplification: mỗi index làm chậm `INSERT`/`UPDATE`/`DELETE` và khóa ngẫu nhiên như UUIDv4 gây phân mảnh (page split) mạnh hơn khóa tuần tự.",
+      "terms": [
+        "Leftmost Prefix Rule",
+        "Covering Index (INCLUDE)",
+        "Sargability",
+        "GIN Index (Generalized Inverted Index)"
+      ],
+      "title": "Chiến lược Indexing: B-Tree, Covering, Partial, GIN & Sargability",
+      "topic": "sql-indexing"
+    },
+    {
+      "analogy": "MVCC giống hệ thống kiểm soát phiên bản tài liệu trong thư viện: người đang đọc giữ bản chụp tại thời điểm mở sách (`snapshot`), không bị làm phiền khi biên tập viên viết bản nháp mới. Nhưng hai biên tập viên cùng dựa vào bản cũ để đặt hai ca trực khác nhau vẫn cần kiểm tra xung đột (`SERIALIZABLE` hoặc khóa).",
+      "code": "-- Tránh lost update khi trừ số dư bằng UPDATE nguyên tử\nUPDATE accounts\nSET balance = balance - 50000\nWHERE id = 42\n  AND balance >= 50000;\n\n-- Hoặc dùng SERIALIZABLE và luôn chuẩn bị vòng lặp retry cho SQLSTATE 40001\nBEGIN ISOLATION LEVEL SERIALIZABLE;\nSELECT COUNT(*) FROM on_call WHERE shift_date = '2026-05-01' AND active;\nUPDATE on_call SET active = false WHERE doctor_id = 7 AND shift_date = '2026-05-01';\nCOMMIT;",
+      "id": "lesson-sql-mvcc-transactions",
+      "summary": "MVCC (Multi-Version Concurrency Control) cho phép đọc không chặn ghi và ghi không chặn đọc bằng cách giữ nhiều phiên bản của cùng một bản ghi. Hai cơ chế phổ biến khác hẳn nhau: PostgreSQL lưu thẳng phiên bản mới (tuple) trong heap với metadata `xmin`/`xmax` và dọn bản cũ qua `VACUUM`; MySQL InnoDB cập nhật tại chỗ trên clustered PK index rồi ghi bản cũ vào `undo log`, đồng thời secondary index trỏ tới PK thay vì con trỏ vật lý.\n\nVề mức cô lập, PostgreSQL `READ COMMITTED` (mặc định) lấy snapshot mới ở mỗi câu lệnh; `REPEATABLE READ` (Snapshot Isolation) lấy snapshot một lần cho cả giao dịch, chặn luôn phantom read và ném lỗi `40001` khi hai giao dịch đồng thời sửa cùng một dòng (ngăn lost update). Tuy nhiên, Snapshot Isolation vẫn để lọt bất thường `write skew` (hai giao dịch đọc tập giao nhau rồi ghi vào hai dòng khác nhau). Muốn chặn triệt để write skew mà không khóa thủ công, cần `SERIALIZABLE` (SSI — theo dõi phụ thuộc đọc-ghi và yêu cầu ứng dụng retry khi gặp `40001`).\n\nKhác với PostgreSQL, MySQL InnoDB đặt `REPEATABLE READ` làm mặc định và dùng `gap lock` + `next-key lock` trên các câu lệnh locking read (`FOR UPDATE`, `UPDATE`, `DELETE`) để ngăn phantom read trên khoảng khóa. Hiểu khác biệt này giúp tránh ngạc nhiên khi `INSERT` vào khoảng trống trên MySQL bị treo, hay giao dịch trên PostgreSQL bỗng báo lỗi serialization.",
+      "terms": ["MVCC Snapshot", "Write Skew", "Gap Lock & Next-Key Lock"],
+      "title": "ACID, MVCC và các mức cô lập giao dịch (PG vs MySQL InnoDB)",
+      "topic": "sql-mvcc-transactions"
+    },
+    {
+      "analogy": "Lock queue pileup giống xe tải lớn quay đầu chắn giữa cổng bãi giữ xe để chờ một xe máy phía trước rời đi: dù cổng chỉ bị chặn vì một chiếc xe máy, toàn bộ ô tô phía sau đều phải xếp hàng cứng đơ cho tới khi xe tải chịu bỏ cuộc (`lock_timeout`).",
+      "code": "-- Worker lấy job song song an toàn, không kẹt lẫn nhau\nWITH picked AS (\n  SELECT id\n  FROM jobs\n  WHERE status = 'queued' AND run_at <= NOW()\n  ORDER BY run_at, id\n  LIMIT 10\n  FOR UPDATE SKIP LOCKED\n)\nUPDATE jobs j\nSET status = 'processing', locked_at = NOW()\nFROM picked\nWHERE j.id = picked.id\nRETURNING j.id, j.payload;\n\n-- Luôn bảo vệ DDL bằng lock_timeout\nSET lock_timeout = '2s';\nALTER TABLE orders ADD COLUMN note text;",
+      "id": "lesson-sql-locking-deadlocks",
+      "summary": "Khóa bi quan (`SELECT ... FOR UPDATE`) chặn giao dịch khác sửa hoặc khóa cùng dòng; trong PostgreSQL nếu chỉ cập nhật cột không phải khóa chính/unique, `FOR NO KEY UPDATE` nhẹ hơn và tránh xung đột với kiểm tra foreign key. Với worker xử lý job queue, `FOR UPDATE SKIP LOCKED` bỏ qua các dòng đang bị worker khác giữ, cho phép nhiều consumer chạy song song an toàn mà không tranh chấp.\n\nKhóa lạc quan (optimistic locking) không giữ khóa trong lúc người dùng suy nghĩ: ta đọc `version`, sau đó chạy `UPDATE ... SET version = version + 1 WHERE id = ? AND version = ?` và kiểm tra số dòng bị ảnh hưởng bằng 1. Cách này tối ưu khi tỷ lệ xung đột thấp, còn `FOR UPDATE` tốt hơn khi cạnh tranh rất cao trên một bản ghi nóng.\n\nDeadlock phát sinh khi hai giao dịch giữ và chờ khóa ngược chiều nhau (A->B và B->A). Cách phòng ngừa căn bản là luôn khóa theo thứ tự xác định (ví dụ sắp xếp `id` tăng dần) và giữ giao dịch thật ngắn — tuyệt đối không gọi HTTP hay chờ I/O ngoài DB bên trong transaction. Ngoài ra, một lệnh `ALTER TABLE` chờ `ACCESS EXCLUSIVE` phía sau truy vấn `SELECT` chạy lâu sẽ làm nghẽn toàn bộ truy vấn mới đến sau (lock queue pileup), dễ làm sập connection pool. Hãy đặt `lock_timeout` ngắn kèm retry, đồng thời cấu hình `statement_timeout` và `idle_in_transaction_session_timeout`. Với advisory lock, hãy dùng `pg_advisory_xact_lock` thay vì khóa cấp session khi đi qua `PgBouncer` transaction mode.",
+      "terms": ["SKIP LOCKED", "Advisory Lock", "Lock Queue Pileup"],
+      "title": "Khóa dòng, hàng đợi công việc, Deadlock và bảo vệ Lock Queue",
+      "topic": "sql-locking-deadlocks"
+    },
+    {
+      "analogy": "`EXPLAIN` giống bản đồ Google Maps ước tính kẹt xe trước giờ xuất phát; `EXPLAIN ANALYZE, BUFFERS` là hộp đen GPS ghi lại tốc độ thực tế từng đoạn, số lần dừng đổ xăng và số lần bạn phải đi đường vòng ra đĩa cứng.",
+      "code": "-- Keyset pagination ổn định O(log N + limit), không bỏ sót hay trùng khi có ghi mới\nSELECT id, created_at, total_cents\nFROM orders\nWHERE tenant_id = $1\n  AND (created_at, id) < ($2, $3)\nORDER BY created_at DESC, id DESC\nLIMIT 20;\n\n-- Phân tích chi tiết bộ đệm I/O khi chạy thử DML mà không làm hỏng dữ liệu\nBEGIN;\nEXPLAIN (ANALYZE, BUFFERS)\nDELETE FROM audit_logs WHERE created_at < '2024-01-01';\nROLLBACK;",
+      "id": "lesson-sql-query-tuning",
+      "summary": "`EXPLAIN` chỉ hiển thị kế hoạch ước lượng của optimizer; `EXPLAIN ANALYZE` thực sự chạy truy vấn (cần bọc trong `BEGIN; ... ROLLBACK;` nếu là `UPDATE`/`DELETE` để không đổi dữ liệu). Thêm `(ANALYZE, BUFFERS)` để nhìn số trang đọc từ shared cache (`hit`), đọc đĩa (`read`) và ghi tạm (`temp read/written`). Lưu ý cực quan trọng: `actual time` được báo trên mỗi vòng lặp (`loops`), nên phải nhân với `loops` để ra thời gian thật.\n\nOptimizer chọn giữa `Seq Scan`, `Index Scan`, `Bitmap Heap Scan` và `Index Only Scan`. Trên PostgreSQL, `Index Only Scan` vẫn phải truy cập heap (`Heap Fetches > 0`) nếu trang chưa được `VACUUM` đánh dấu all-visible trong `Visibility Map`. Ba thuật toán join chính gồm: `Nested Loop` (mạnh khi bảng ngoài nhỏ và bảng trong có index), `Hash Join` (phép nối bằng lớn không cần sắp xếp sẵn, tốn RAM `work_mem`) và `Merge Join` (hiệu quả khi hai nguồn đã sắp xếp sẵn).\n\nCần nhớ `work_mem` là giới hạn cho MỖI node sort/hash của MỖI worker, không phải cho cả truy vấn hay cả connection; tăng toàn cục quá tay dễ gây OOM. Khi thống kê cũ hoặc hai cột tương quan chặt (ví dụ `city` và `district`), planner ước lượng sai mạnh -> dùng `ANALYZE` và `CREATE STATISTICS` (PG 10+). Cuối cùng, phân trang sâu bằng `OFFSET 100000` vẫn quét và vứt bỏ hơn 100.000 dòng; hãy chuyển sang keyset pagination `WHERE (created_at, id) < ($1, $2)` và khử N+1 bằng `JOIN` hoặc `ANY($1)` cùng batch upsert.",
+      "terms": [
+        "Visibility Map",
+        "work_mem",
+        "Extended Statistics",
+        "Keyset Pagination"
+      ],
+      "title": "Đọc EXPLAIN ANALYZE, Join Algorithms, work_mem và phân trang",
+      "topic": "sql-query-tuning"
+    },
+    {
+      "analogy": "Migration `expand-and-contract` giống xây cầu mới ngay sát cầu cũ: mở làn mới trước, chuyển dần từng dòng xe sang làn mới, chờ xác nhận ổn định rồi mới dỡ bỏ cầu cũ — người lái xe không bao giờ phải đứng chờ giữa sông.",
+      "code": "-- Thêm CHECK constraint không khóa bảng trong lúc quét dữ liệu cũ\nSET lock_timeout = '2s';\nALTER TABLE invoices\n  ADD CONSTRAINT chk_amount_positive CHECK (amount_cents >= 0) NOT VALID;\n\n-- Bước sau chỉ giữ SHARE UPDATE EXCLUSIVE (vẫn cho đọc/ghi bình thường)\nALTER TABLE invoices VALIDATE CONSTRAINT chk_amount_positive;\n\n-- Tạo index online (PHẢI chạy ngoài BEGIN...COMMIT)\nCREATE INDEX CONCURRENTLY idx_invoices_customer_created\n  ON invoices (customer_id, created_at DESC);",
+      "id": "lesson-sql-schema-ops",
+      "summary": "Chuẩn hóa (3NF) tránh dị thường cập nhật và giữ nguồn sự thật duy nhất; phi chuẩn hóa có chủ đích chỉ dùng cho luồng đọc cực nóng khi chấp nhận phí đồng bộ. Với bảng hàng trăm triệu dòng theo thời gian, declarative partitioning (`RANGE`) giúp pruning phân vùng cũ và dọn dữ liệu bằng `DROP TABLE` tức thì thay vì `DELETE` sinh bloat. Trên PostgreSQL, mọi `UNIQUE`/`PRIMARY KEY` toàn bảng phân vùng phải chứa khóa phân vùng.\n\n`UPDATE`/`DELETE` trên PG để lại dead tuples. `VACUUM` thường chạy nền không khóa ghi, cập nhật Visibility Map và tái sử dụng chỗ trống (hiếm khi trả đĩa về OS). `VACUUM FULL` giữ `ACCESS EXCLUSIVE` khóa đọc/ghi để thu gọn file, nên production hãy dùng `pg_repack` (sao chép online qua bảng bóng).\n\nVề vận hành, `PgBouncer` transaction mode gánh hàng nghìn kết nối nhưng không giữ state cấp session (`SET`, temp table, session advisory lock; prepared statement cần bản 1.21+). Migration không downtime dùng `expand-and-contract`, `CREATE INDEX CONCURRENTLY` (ngoài TX, kiểm tra `INVALID`), constraint `NOT VALID` rồi `VALIDATE CONSTRAINT`. Chống replication lag read-after-write bằng sticky primary hoặc LSN/GTID. Khi ghi DB kèm phát sự kiện ra broker, dùng `transactional outbox` và consumer idempotent.",
+      "terms": [
+        "VACUUM vs pg_repack",
+        "Expand-and-Contract Migration",
+        "Transactional Outbox"
+      ],
+      "title": "Partitioning, Bloat/VACUUM, Pooling và Migration không downtime",
+      "topic": "sql-schema-ops"
+    }
+  ],
+  "terms": [
+    {
+      "definition": "Hệ logic ba giá trị của SQL gồm `TRUE`, `FALSE` và `UNKNOWN`. Mọi phép so sánh chứa `NULL` bằng toán tử chuẩn (`=`, `<>`, `<`) đều trả `UNKNOWN`, và `WHERE` chỉ giữ dòng có biểu thức đánh giá thành `TRUE`.",
+      "term": "Three-valued logic (3VL)",
+      "analogy": "Giống câu hỏi \"Tuổi người này có khác 30 không?\" khi ta không biết tuổi họ: câu trả lời không phải Có hay Không mà là \"Chưa rõ\".",
+      "confuseWith": "Dễ nhầm `UNKNOWN` với `FALSE` — khác biệt lộ rõ khi dùng `NOT (UNKNOWN)`, kết quả vẫn là `UNKNOWN` chứ không biến thành `TRUE`.",
+      "example": "WHERE deleted_at IS NULL -- đúng; WHERE deleted_at = NULL -- luôn trả 0 dòng.",
+      "topic": "sql-query-execution"
+    },
+    {
+      "definition": "Hiện tượng truy vấn `WHERE x NOT IN (SELECT y FROM ...)` trả về rỗng hoàn toàn nếu tập con có ít nhất một giá trị `NULL`, vì `x <> NULL` luôn đánh giá thành `UNKNOWN` làm cả mệnh đề `AND` sụp thành không đúng.",
+      "term": "NOT IN NULL trap",
+      "analogy": "Giống danh sách cấm bay có một dòng ghi \"chưa rõ tên\": bảo vệ không thể khẳng định bạn khác người chưa rõ tên đó nên chặn tất cả.",
+      "confuseWith": "Dễ nhầm với `NOT EXISTS`, vốn chỉ kiểm tra sự tồn tại của dòng khớp điều kiện nối nên hoàn toàn miễn nhiễm với giá trị `NULL`.",
+      "example": "SELECT * FROM users WHERE NOT EXISTS (SELECT 1 FROM banned b WHERE b.user_id = users.id);",
+      "topic": "sql-query-execution"
+    },
+    {
+      "definition": "Vị trí đặt điều kiện lọc cho bảng bên phải trong `LEFT JOIN`. Đặt ở `ON` sẽ lọc bảng phải trước khi giữ lại dòng trái không khớp; đặt ở `WHERE` sẽ chạy sau khi ghép nên loại mất dòng đã bị điền `NULL`.",
+      "term": "LEFT JOIN predicate placement",
+      "analogy": "Đặt ở `ON` là \"lấy danh sách mọi nhân viên, ghép thêm hóa đơn năm nay nếu có\"; đặt ở `WHERE` là \"bắt buộc nhân viên đó phải có hóa đơn năm nay\".",
+      "confuseWith": "Với `INNER JOIN`, đặt điều kiện lọc ở `ON` hay `WHERE` thường cho kết quả giống nhau; chỉ `OUTER JOIN` mới đổi nghĩa hoàn toàn.",
+      "example": "LEFT JOIN orders o ON o.user_id = u.id AND o.status = 'paid'",
+      "topic": "sql-query-execution"
+    },
+    {
+      "definition": "Mối quan hệ mà giá trị cột nhóm (ví dụ khóa chính `users.id`) xác định duy nhất giá trị của cột phụ (`users.email`). PostgreSQL và MySQL chuẩn mới dùng quy tắc này để chấp nhận hoặc từ chối cột không nằm trong hàm tổng hợp.",
+      "term": "Functional dependency (GROUP BY)",
+      "analogy": "Biết số CCCD duy nhất thì chắc chắn chỉ có một ngày sinh tương ứng; nhưng biết phòng ban thì có thể có hàng chục ngày sinh khác nhau.",
+      "confuseWith": "Dễ nhầm với chế độ lỏng `sql_mode` cũ của MySQL cho phép chọn tùy tiện một giá trị không xác định khi nhóm theo cột không duy nhất.",
+      "example": "SELECT u.id, u.email, COUNT(o.id) FROM users u LEFT JOIN orders o ON o.user_id = u.id GROUP BY u.id;",
+      "topic": "sql-query-execution"
+    },
+    {
+      "definition": "Mệnh đề xác định tập dòng con nằm quanh dòng hiện tại trong cùng partition của window function. `ROWS` tính theo số dòng vật lý, còn `RANGE` gộp chung mọi dòng có giá trị `ORDER BY` bằng nhau (peers).",
+      "term": "Window Frame (ROWS vs RANGE)",
+      "analogy": "`ROWS` giống cắt đúng 3 học sinh đứng liền kề trong hàng; `RANGE` giống gom toàn bộ học sinh bằng điểm với bạn hiện tại vào chung một đợt.",
+      "confuseWith": "Rất dễ quên rằng khi có `ORDER BY` mà bỏ trống frame, mặc định SQL chọn `RANGE ... CURRENT ROW` chứ không phải `ROWS`.",
+      "example": "SUM(amount) OVER (ORDER BY day, id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)",
+      "topic": "sql-window-cte"
+    },
+    {
+      "definition": "Biểu thức `WITH RECURSIVE` tự tham chiếu để duyệt dữ liệu cây hoặc đồ thị theo từng tầng lặp. Cycle guard (`CYCLE` trên PG 14+ hoặc mảng đường đi `path`) phát hiện nút đã đi qua để ngăn vòng lặp vô hạn khi dữ liệu bẩn.",
+      "term": "Recursive CTE & Cycle Guard",
+      "analogy": "Giống sợi chỉ đánh dấu trong mê cung: trước khi rẽ vào ngã tiếp theo, kiểm tra xem phòng đó đã nằm trên đường đã đi chưa.",
+      "confuseWith": "Không nên chỉ dựa vào `UNION` thay cho `UNION ALL` để chặn chu trình khi có cột `depth` tăng dần, vì mỗi vòng vẫn sinh bộ giá trị mới.",
+      "example": "WHERE NOT (c.id = ANY(tree.path)) -- hoặc CYCLE id SET is_cycle USING path",
+      "topic": "sql-window-cte"
+    },
+    {
+      "definition": "Hành vi engine thực thi và lưu tạm toàn bộ kết quả CTE trước khi đưa cho truy vấn ngoài, ngăn predicate pushdown đi xuyên vào trong. PostgreSQL <12 luôn materialize; từ PG 12+ mặc định inline nếu không side-effect và gọi một lần.",
+      "term": "CTE Materialization Fence",
+      "analogy": "Giống nấu sẵn cả nồi nước dùng lớn rồi mới đổ vào từng bát, thay vì chỉ múc đúng nguyên liệu cần thiết cho một vị khách duy nhất.",
+      "confuseWith": "Dễ nhầm `MATERIALIZED` CTE với `MATERIALIZED VIEW`: CTE chỉ sống trong phạm vi một câu lệnh, không lưu đĩa lâu dài cho truy vấn sau.",
+      "example": "WITH hot AS NOT MATERIALIZED (SELECT * FROM events) SELECT * FROM hot WHERE id = 10;",
+      "topic": "sql-window-cte"
+    },
+    {
+      "definition": "Quy tắc tra cứu B-Tree đa cột `(a, b, c)`: engine chỉ định vị nhanh các tổ hợp tiền tố liên tiếp từ trái sang phải (`a`, `a+b`, `a+b+c`). Phép so sánh khoảng ở cột trước làm đứt khả năng lọc trực tiếp theo thứ tự cho cột sau.",
+      "term": "Leftmost Prefix Rule",
+      "analogy": "Danh bạ sắp theo Họ rồi Tên: tìm mọi người \"Nguyễn Văn...\" rất nhanh, nhưng chỉ biết tên \"An\" mà không biết Họ thì phải dò cả cuốn.",
+      "confuseWith": "Không nên nhầm với Bitmap Index Scan gộp nhiều index đơn lẻ hoặc cơ chế Index Skip Scan đặc thù khi cột đầu rất ít giá trị phân biệt.",
+      "example": "Index (tenant_id, status, created_at) phục vụ tốt WHERE tenant_id = 1 AND status = 'paid' AND created_at > ...",
+      "topic": "sql-indexing"
+    },
+    {
+      "definition": "Chỉ mục chứa đủ mọi cột truy vấn cần để trả kết quả trực tiếp từ trang lá (leaf) mà không phải đọc bảng gốc. Từ khóa `INCLUDE` giữ cột phụ ở leaf nên không làm phình nhánh trong hay thay đổi khóa duy nhất.",
+      "term": "Covering Index (INCLUDE)",
+      "analogy": "Giống mục lục sách ghi luôn cả tóm tắt một dòng ngay cạnh số trang, giúp bạn khỏi phải lật tới trang nội dung chính.",
+      "confuseWith": "Khác với việc nhồi cột payload vào danh sách khóa chính của index, vốn làm tăng chiều cao cây và phá vỡ ràng buộc `UNIQUE`.",
+      "example": "CREATE UNIQUE INDEX idx_user_email ON users (email) INCLUDE (display_name, status);",
+      "topic": "sql-indexing"
+    },
+    {
+      "definition": "Khả năng (Search ARGument ABLE) cho phép optimizer chuyển điều kiện `WHERE`/`JOIN` thành thao tác seek/range scan trên index. Bọc cột trong hàm, ép kiểu ngầm hoặc dùng `%` ở đầu `LIKE` làm mất sargability.",
+      "term": "Sargability",
+      "analogy": "Tìm người có \"ngày sinh là 01/05\" rất dễ; hỏi \"những ai cộng chữ số ngày sinh bằng 6\" buộc bạn phải tự tính lại từng hồ sơ một.",
+      "confuseWith": "Một biểu thức không sargable với B-Tree gốc vẫn có thể dùng index nếu tạo đúng expression index hoặc `pg_trgm` GIN tương ứng.",
+      "example": "created_at >= '2026-01-01' AND created_at < '2026-02-01' thay cho DATE_TRUNC('month', created_at) = ...",
+      "topic": "sql-indexing"
+    },
+    {
+      "definition": "Chỉ mục đảo ánh xạ từng phần tử con (từ khóa, key/value JSON, phần tử mảng, trigram) về danh sách dòng chứa nó. Tối ưu cho `jsonb`, mảng, full-text search và `LIKE '%abc%'` với `pg_trgm`, nhưng ghi chậm hơn B-Tree.",
+      "term": "GIN Index (Generalized Inverted Index)",
+      "analogy": "Giống mục lục thuật ngữ cuối sách giáo khoa: tra từ \"MVCC\" sẽ chỉ thẳng ra các trang 42, 87, 153.",
+      "confuseWith": "Dễ nhầm với B-Tree (chỉ mục theo thứ tự toàn giá trị) hoặc GiST (cây cân bằng mở rộng thường dùng cho không gian và range overlap).",
+      "example": "CREATE INDEX idx_docs_meta ON docs USING gin (metadata jsonb_path_ops);",
+      "topic": "sql-indexing"
+    },
+    {
+      "definition": "Ảnh chụp nhất quán logic của tập giao dịch đã commit tại một thời điểm, giúp câu lệnh `SELECT` đọc dữ liệu mà không bị chặn bởi `UPDATE`/`DELETE` đang chạy. `READ COMMITTED` làm mới theo từng lệnh; `REPEATABLE READ` giữ suốt transaction.",
+      "term": "MVCC Snapshot",
+      "analogy": "Giống mở tệp Git ở một commit hash cố định: người khác có push commit mới thì góc nhìn của bạn vẫn giữ nguyên cho tới khi checkout lại.",
+      "confuseWith": "Trên PostgreSQL snapshot quyết định visibility qua `xmin`/`xmax` trên heap; trên InnoDB nó đọc ngược chuỗi `undo log` từ bản mới nhất.",
+      "example": "BEGIN ISOLATION LEVEL REPEATABLE READ; -- mọi SELECT sau đó dùng chung một snapshot.",
+      "topic": "sql-mvcc-transactions"
+    },
+    {
+      "definition": "Bất thường đồng thời xảy ra dưới Snapshot Isolation (`REPEATABLE READ` ở PostgreSQL): hai giao dịch đọc cùng một điều kiện bất biến, rồi mỗi bên sửa một dòng khác nhau khiến cả hai cùng commit nhưng phá vỡ ràng buộc nghiệp vụ.",
+      "term": "Write Skew",
+      "analogy": "Hai bác sĩ trực thấy danh sách còn 2 người trực nên cả hai đồng thời xin nghỉ ca của riêng mình; cuối cùng bệnh viện không còn ai trực.",
+      "confuseWith": "Khác với lost update (cả hai sửa CÙNG một dòng) — PG `REPEATABLE READ` tự chặn lost update bằng lỗi `40001`, nhưng không chặn write skew.",
+      "example": "Xử lý bằng `SERIALIZABLE` (SSI) kèm retry hoặc khóa chung một dòng cha (`FOR UPDATE`).",
+      "topic": "sql-mvcc-transactions"
+    },
+    {
+      "definition": "Cơ chế khóa đặc trưng của MySQL InnoDB ở mức `REPEATABLE READ`: `gap lock` khóa khoảng trống giữa hai khóa index để ngăn chèn dòng mới, còn `next-key lock` kết hợp record lock và gap trước nó nhằm chặn phantom read.",
+      "term": "Gap Lock & Next-Key Lock",
+      "analogy": "Không chỉ đặt gạch giữ ghế số 5, bạn còn giăng dây luôn cả khoảng trống giữa ghế số 4 và số 5 để không ai chen thêm ghế vào.",
+      "confuseWith": "PostgreSQL không dùng gap lock để ngăn phantom read mà dựa vào MVCC snapshot (và predicate lock `siread` khi chạy `SERIALIZABLE`).",
+      "example": "InnoDB ở mức `READ COMMITTED` tắt gap lock (trừ kiểm tra FK và trùng khóa duy nhất).",
+      "topic": "sql-mvcc-transactions"
+    },
+    {
+      "definition": "Tùy chọn của `SELECT ... FOR UPDATE` bảo database bỏ qua mọi dòng đang bị giao dịch khác khóa thay vì chờ đợi. Đây là nền tảng cho mô hình hàng đợi công việc (job queue) nhiều worker đọc song song an toàn.",
+      "term": "SKIP LOCKED",
+      "analogy": "Nhiều thu ngân cùng bốc hồ sơ từ một chồng chung: ai thấy tờ đầu đang có đồng nghiệp cầm thì lấy ngay tờ tiếp theo rảnh tay.",
+      "confuseWith": "Khác với `NOWAIT`, vốn ném lỗi ngay lập tức khi đụng dòng đang khóa thay vì lặng lẽ bỏ qua; cũng không dùng cho báo cáo kế toán cần đủ dòng.",
+      "example": "SELECT id FROM jobs WHERE status = 'ready' ORDER BY id LIMIT 5 FOR UPDATE SKIP LOCKED;",
+      "topic": "sql-locking-deadlocks"
+    },
+    {
+      "definition": "Khóa logic cấp ứng dụng do PostgreSQL quản lý theo một số nguyên 64-bit, không gắn trực tiếp với dòng hay bảng nào. Có hai loại: cấp session (`pg_advisory_lock`) và cấp transaction (`pg_advisory_xact_lock`).",
+      "term": "Advisory Lock",
+      "analogy": "Giống treo một chiếc chìa khóa quy ước chung ở quầy lễ tân cho quy trình \"chốt sổ cuối ngày\" mà không cần khóa cả tủ hồ sơ.",
+      "confuseWith": "Không được dùng bản cấp session phía sau `PgBouncer` transaction pooling vì backend connection có thể chuyển cho client khác khi chưa mở khóa.",
+      "example": "SELECT pg_advisory_xact_lock(hashtextextended('billing:2026-03', 0));",
+      "topic": "sql-locking-deadlocks"
+    },
+    {
+      "definition": "Hiện tượng một lệnh DDL (như `ALTER TABLE`) xin khóa `ACCESS EXCLUSIVE` bị chặn sau truy vấn chạy lâu, khiến hàng loạt truy vấn đọc/ghi bình thường đến sau cũng bị xếp hàng chặn cứng phía sau lệnh DDL đó.",
+      "term": "Lock Queue Pileup",
+      "analogy": "Một xe container chờ rẽ chắn ngang ngã tư nhỏ: xe đầu còn chưa đi được nên cả trăm xe máy tới sau đều kẹt cứng dù đường thẳng vẫn trống.",
+      "confuseWith": "Khác với CPU bão hòa hay chậm ổ đĩa; dấu hiệu nhận biết là truy vấn đơn giản cũng treo ở trạng thái `wait_event_type = Lock`.",
+      "example": "SET lock_timeout = '2s'; -- giúp DDL tự hủy sớm để không kéo sập toàn bộ pool.",
+      "topic": "sql-locking-deadlocks"
+    },
+    {
+      "definition": "Cấu trúc bitmap gọn nhẹ trong PostgreSQL đánh dấu từng trang dữ liệu (8 KB) xem mọi tuple trong đó đều nhìn thấy bởi mọi giao dịch hiện hành (`all-visible`) và đã đóng băng (`all-frozen`). Quyết định `Index Only Scan` có phải chạm heap hay không.",
+      "term": "Visibility Map",
+      "analogy": "Giống tem \"Đã kiểm duyệt toàn bộ\" dán ngoài cửa kho: nhìn thấy tem thì không cần mở từng hộp kiểm tra ngày hết hạn nữa.",
+      "confuseWith": "Dù index chứa đủ mọi cột, nếu `VACUUM` chưa cập nhật visibility map cho trang vừa sửa thì `Heap Fetches` vẫn tăng vọt.",
+      "example": "EXPLAIN (ANALYZE, BUFFERS) -- xem dòng `Heap Fetches:` dưới node `Index Only Scan`.",
+      "topic": "sql-query-tuning"
+    },
+    {
+      "definition": "Ngân sách bộ nhớ tối đa trong PostgreSQL dành cho MỖI thao tác sort, hash join hoặc hash aggregate của MỖI parallel worker trước khi phải tràn xuống file tạm trên đĩa (`temp spill`).",
+      "term": "work_mem",
+      "analogy": "Giống kích thước mặt bàn riêng của từng nhân viên phân loại thư — không phải diện tích cả tòa nhà bưu điện.",
+      "confuseWith": "Dễ nhầm `work_mem` là giới hạn cho toàn bộ connection; một truy vấn phức tạp có nhiều node sort/hash nhân nhiều worker có thể ăn gấp chục lần con số này.",
+      "example": "SET LOCAL work_mem = '64MB'; -- chỉ nâng cục bộ cho một transaction báo cáo lớn.",
+      "topic": "sql-query-tuning"
+    },
+    {
+      "definition": "Thống kê đa cột trong PostgreSQL (`CREATE STATISTICS`, PG 10+) ghi nhận mức độ phụ thuộc hàm, `ndistinct` và tần suất đồng xuất hiện (MCV) giữa các cột tương quan, giúp planner ước lượng đúng số dòng trả về.",
+      "term": "Extended Statistics",
+      "analogy": "Planner thường nghĩ \"Thành phố = Hà Nội\" và \"Mã vùng = 024\" là hai sự kiện độc lập; extended statistics nhắc cho nó biết hai điều đó gần như đi kèm nhau.",
+      "confuseWith": "Chạy `ANALYZE` thường xuyên không giải quyết được sai số do tương quan chéo giữa hai cột nếu chưa định nghĩa `CREATE STATISTICS`.",
+      "example": "CREATE STATISTICS st_city_district (dependencies, mcv) ON city, district FROM addresses;",
+      "topic": "sql-query-tuning"
+    },
+    {
+      "definition": "Kỹ thuật phân trang dựa trên bộ giá trị khóa duy nhất của dòng cuối trang trước (`WHERE (created_at, id) < ($1, $2) ORDER BY created_at DESC, id DESC LIMIT N`). Duy trì tốc độ ổn định bất kể độ sâu trang và chống trượt dòng khi dữ liệu thay đổi.",
+      "term": "Keyset Pagination",
+      "analogy": "Giống đánh dấu bookmark \"đọc tiếp ngay sau chương 5 trang 12\", thay vì mỗi lần đều lật đếm lại từ trang 1 đến trang 1.200.",
+      "confuseWith": "Khác với `OFFSET`/`LIMIT`, vốn vẫn quét và vứt bỏ toàn bộ dòng đứng trước; bù lại keyset không hỗ trợ nhảy thẳng tới \"trang số 500\".",
+      "example": "WHERE (created_at, id) < ('2026-03-01T10:00:00Z', 99123) ORDER BY created_at DESC, id DESC LIMIT 20;",
+      "topic": "sql-query-tuning"
+    },
+    {
+      "definition": "`VACUUM` thường dọn dead tuples và tái sử dụng chỗ trống bên trong bảng không khóa đọc/ghi; `VACUUM FULL` viết lại toàn bộ bảng để trả đĩa về OS nhưng giữ `ACCESS EXCLUSIVE` lock; `pg_repack` cũng viết lại để giảm bloat nhưng chạy online bằng trigger và bảng bóng.",
+      "term": "VACUUM vs pg_repack",
+      "analogy": "`VACUUM` giống dọn lại kệ kho đang mở bán; `VACUUM FULL` đóng cửa siêu thị suốt đêm để sửa; `pg_repack` dựng kệ mới ngay bên cạnh rồi tráo hàng trong vài mili-giây.",
+      "confuseWith": "Nhiều người chạy `VACUUM` thường rồi thắc mắc sao dung lượng file ổ đĩa `du -sh` không hề giảm xuống.",
+      "example": "pg_repack -d appdb -t public.orders -- lấy lại hàng chục GB bloat mà ít ảnh hưởng traffic.",
+      "topic": "sql-schema-ops"
+    },
+    {
+      "definition": "Mẫu thay đổi schema nhiều bước không downtime: mở rộng (thêm cột/bảng tương thích ngược), ghi kép và backfill theo lô, chuyển đọc sang cấu trúc mới, rồi cuối cùng mới thu hẹp (gỡ cột cũ) sau khi toàn bộ phiên bản code cũ đã dừng.",
+      "term": "Expand-and-Contract Migration",
+      "analogy": "Giống đổi tên đường theo giai đoạn: treo song song biển tên mới và cũ cho tới khi mọi bản đồ và GPS đều cập nhật xong rồi mới tháo biển cũ.",
+      "confuseWith": "Khác với lệnh `RENAME COLUMN` hoặc đổi kiểu dữ liệu trực tiếp trong một deploy, dễ làm crash ngay các instance backend đang chạy code cũ.",
+      "example": "Bước 1: ADD COLUMN full_name; Bước 2: backfill + dual-write; Bước 3: DROP COLUMN name.",
+      "topic": "sql-schema-ops"
+    },
+    {
+      "definition": "Mẫu kiến trúc ghi thay đổi nghiệp vụ và bản ghi sự kiện vào bảng `outbox` trong CÙNG một transaction DB cục bộ. Một tiến trình relay riêng đọc bảng `outbox` để đẩy lên Kafka/queue, đảm bảo nhất quán nguyên tử (at-least-once).",
+      "term": "Transactional Outbox",
+      "analogy": "Giống viết giấy ủy nhiệm chi kèm bỏ thư báo vào hộp thư đi nội bộ trong cùng một chữ ký — nhân viên giao thư sẽ gửi bù nếu mất mạng.",
+      "confuseWith": "Không nên bắn message Kafka trực tiếp trong khi transaction DB chưa commit, vì DB có thể rollback hoặc process chết ngay sau khi commit.",
+      "example": "Consumer đọc sự kiện từ outbox bắt buộc phải idempotent vì cơ chế relay có thể gửi lại.",
+      "topic": "sql-schema-ops"
+    }
+  ],
+  "comparisons": [
+    {
+      "columns": ["UNION", "UNION ALL"],
+      "rows": [
+        {
+          "a": "Có loại bỏ các dòng trùng hoàn toàn giữa mọi nhánh.",
+          "aspect": "Khử trùng lặp",
+          "b": "Giữ nguyên toàn bộ dòng từ tất cả nhánh đầu vào."
+        },
+        {
+          "a": "Tốn bước Sort hoặc Hash Aggregate, dễ tràn `work_mem`.",
+          "aspect": "Chi phí CPU / RAM",
+          "b": "Gần như bằng 0, chỉ nối luồng kết quả (Append)."
+        },
+        {
+          "a": "Coi hai giá trị `NULL` ở cùng cột là trùng nhau khi khử.",
+          "aspect": "Độ an toàn với NULL",
+          "b": "Không gộp bất kỳ dòng nào kể cả dòng toàn `NULL`."
+        },
+        {
+          "a": "Khi nghiệp vụ thật sự yêu cầu tập kết quả duy nhất.",
+          "aspect": "Khi nên dùng",
+          "b": "Mặc định khi các nhánh đã tách biệt hoặc chấp nhận lặp."
+        }
+      ],
+      "title": "UNION vs UNION ALL",
+      "analogy": "Giống gộp hai chồng danh thiếp: `UNION` phải xếp lọc bỏ trùng từng tấm, còn `UNION ALL` đặt chồng thẳng lên nhau.",
+      "id": "cmp-union-vs-union-all"
+    },
+    {
+      "columns": ["ROWS", "RANGE"],
+      "rows": [
+        {
+          "a": "Số dòng vật lý trước hoặc sau dòng hiện tại.",
+          "aspect": "Đơn vị biên",
+          "b": "Khoảng cách giá trị của cột trong `ORDER BY` (gồm peers)."
+        },
+        {
+          "a": "Tích lũy tuần tự từng dòng riêng biệt, không nhảy cục.",
+          "aspect": "Khi có giá trị trùng",
+          "b": "Mọi dòng trùng khóa `ORDER BY` nhận chung giá trị tổng."
+        },
+        {
+          "a": "Chỉ áp dụng khi người viết khai báo rõ `ROWS`.",
+          "aspect": "Mặc định SQL",
+          "b": "Mặc định ngầm khi `OVER (...)` có `ORDER BY`."
+        },
+        {
+          "a": "Hoạt động tốt với nhiều cột hoặc không cần số/ngày.",
+          "aspect": "Yêu cầu ORDER BY",
+          "b": "Kiểu `PRECEDING n` đòi hỏi đúng 1 cột số/thời gian."
+        }
+      ],
+      "title": "Window Frame: ROWS vs RANGE",
+      "analogy": "`ROWS` đếm từng người đứng trong hàng; `RANGE` gom luôn mọi người đang đồng điểm trên bảng xếp hạng.",
+      "id": "cmp-rows-vs-range"
+    },
+    {
+      "columns": ["PostgreSQL (Heap Tuple)", "MySQL InnoDB (Undo Log)"],
+      "rows": [
+        {
+          "a": "Nằm trực tiếp trong heap table kèm `xmin`/`xmax`.",
+          "aspect": "Nơi lưu bản cũ",
+          "b": "Ghi vào rollback segment (`undo log`), sửa tại chỗ."
+        },
+        {
+          "a": "Trỏ tới physical `ctid` (bản mới không HOT phải cập nhật lại).",
+          "aspect": "Con trỏ secondary index",
+          "b": "Trỏ tới Primary Key (clustered index), ít viết lại."
+        },
+        {
+          "a": "Cần `VACUUM` chống bloat và chống tràn transaction ID.",
+          "aspect": "Chi phí dọn dẹp",
+          "b": "Purge thread dọn `undo log`; lịch sử dài vẫn phình undo."
+        },
+        {
+          "a": "Snapshot Isolation tự chặn phantom không cần gap lock.",
+          "aspect": "Chống phantom ở RR",
+          "b": "Dùng `gap lock` và `next-key lock` cho locking reads."
+        }
+      ],
+      "title": "PostgreSQL MVCC vs MySQL InnoDB MVCC",
+      "analogy": "PostgreSQL lưu thẳng nhiều bản nháp ngay trong tủ hồ sơ; InnoDB giữ bản mới nhất tại bàn và cất bản cũ xuống sổ nhật ký hoàn tác.",
+      "id": "cmp-pg-mvcc-vs-mysql-mvcc"
+    },
+    {
+      "columns": ["Optimistic (Version / CAS)", "Pessimistic (FOR UPDATE)"],
+      "rows": [
+        {
+          "a": "Lúc ghi (`UPDATE ... WHERE version = ?`).",
+          "aspect": "Thời điểm kiểm soát",
+          "b": "Ngay lúc đọc trước khi tính toán và cập nhật."
+        },
+        {
+          "a": "Không giữ lock qua thời gian suy nghĩ hay gọi API.",
+          "aspect": "Giữ tài nguyên DB",
+          "b": "Giữ row lock tới hết transaction, dễ nghẽn nếu dài."
+        },
+        {
+          "a": "Rất thấp vì không chờ chéo nhiều khóa cùng lúc.",
+          "aspect": "Rủi ro deadlock",
+          "b": "Cao hơn nếu thứ tự khóa không đồng nhất giữa luồng."
+        },
+        {
+          "a": "Xung đột thấp, đọc nhiều ghi ít (chỉnh sửa hồ sơ).",
+          "aspect": "Kịch bản tối ưu",
+          "b": "Xung đột cực cao trên dòng nóng (tồn kho, ví tiền)."
+        }
+      ],
+      "title": "Optimistic Locking vs Pessimistic Locking",
+      "analogy": "Lạc quan giống sửa wiki có kiểm tra phiên bản lúc bấm lưu; bi quan giống khóa chặt phòng họp trước khi viết bảng.",
+      "id": "cmp-optimistic-vs-pessimistic"
+    },
+    {
+      "columns": ["OFFSET / LIMIT", "Keyset (Cursor)"],
+      "rows": [
+        {
+          "a": "Quét và vứt bỏ O(OFFSET + LIMIT), càng sâu càng chậm.",
+          "aspect": "Chi phí trang sâu",
+          "b": "Tìm thẳng điểm neo qua B-Tree O(log N + LIMIT)."
+        },
+        {
+          "a": "Dễ bị lặp dòng cũ hoặc bỏ sót dòng giữa hai lần tải.",
+          "aspect": "Khi có dòng mới chèn",
+          "b": "Ổn định vị trí neo, không bị trượt vì dữ liệu mới."
+        },
+        {
+          "a": "Hỗ trợ trực tiếp số trang (ví dụ trang 42).",
+          "aspect": "Nhảy tới trang bất kỳ",
+          "b": "Chỉ đi tới/lùi tuần tự từ cursor trước hoặc sau."
+        },
+        {
+          "a": "Đủ `ORDER BY` để đỡ sort nhưng vẫn tốn chi phí skip.",
+          "aspect": "Yêu cầu index",
+          "b": "Cần cột sort duy nhất kèm tie-breaker `(created_at, id)`."
+        }
+      ],
+      "title": "OFFSET Pagination vs Keyset Pagination",
+      "analogy": "`OFFSET` giống mỗi lần đọc đều đếm lại từ trang 1; keyset giống kẹp bookmark ngay sau dòng vừa đọc xong.",
+      "id": "cmp-offset-vs-keyset"
+    },
+    {
+      "columns": ["VACUUM FULL", "pg_repack"],
+      "rows": [
+        {
+          "a": "Giữ `ACCESS EXCLUSIVE`, chặn toàn bộ đọc và ghi.",
+          "aspect": "Mức khóa bảng",
+          "b": "Chỉ khóa ngắn lúc đầu và lúc swap bảng ở cuối."
+        },
+        {
+          "a": "Có, viết lại file vật lý gọn sát dữ liệu sống.",
+          "aspect": "Trả dung lượng về OS",
+          "b": "Có, tạo bảng mới sạch bloat rồi đổi chỗ nguyên tử."
+        },
+        {
+          "a": "Cần tối thiểu khoảng bằng kích thước dữ liệu sống mới.",
+          "aspect": "Dung lượng đĩa tạm",
+          "b": "Cần khoảng bằng bảng mới + log trigger ghi trong lúc chạy."
+        },
+        {
+          "a": "Rất cao trên bảng đang nhận traffic vì gây downtime.",
+          "aspect": "Rủi ro production",
+          "b": "Thấp hơn nhiều; cần canh `lock_timeout` ở bước swap."
+        }
+      ],
+      "title": "VACUUM FULL vs pg_repack",
+      "analogy": "`VACUUM FULL` đóng cửa kho để dọn; `pg_repack` dựng kho phụ ngay bên cạnh rồi tráo cửa trong chớp mắt.",
+      "id": "cmp-vacuum-full-vs-pg-repack"
+    }
+  ]
+}

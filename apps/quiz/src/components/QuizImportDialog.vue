@@ -32,6 +32,7 @@ import {
   Upload,
 } from '@lucide/vue';
 
+import { importJsonPayload, isBackupOrPackJson } from '../data/backup';
 import { $t } from '../locales';
 import { useQuizStore } from '../stores/quiz';
 import {
@@ -50,6 +51,7 @@ defineOptions({ name: 'QuizImportDialog' });
 const emit = defineEmits<{
   imported: [title: string, count: number, id: string];
   merged: [title: string, added: number, skipped: number, id: string];
+  restored: [quizzes: number, questions: number];
 }>();
 
 const open = defineModel<boolean>('open', { default: false });
@@ -254,9 +256,47 @@ function handleTextareaPaste(event: ClipboardEvent) {
   }
 }
 
+async function tryImportStructuredJson(raw: string): Promise<boolean> {
+  const cleaned = stripCodeFences(raw);
+  if (!cleaned.startsWith('{')) return false;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(cleaned);
+  } catch {
+    return false;
+  }
+  if (!isBackupOrPackJson(parsed)) return false;
+  submitting.value = true;
+  errMsg.value = null;
+  try {
+    const summary = await importJsonPayload(parsed, store);
+    if (summary.kind === 'backup') {
+      emit('restored', summary.quizzes, summary.questions);
+    } else {
+      emit(
+        'imported',
+        summary.firstTitle,
+        summary.questions,
+        summary.firstQuizId,
+      );
+    }
+    form.title = '';
+    form.content = '';
+    previewOpen.value = false;
+    activeTab.value = 'paste';
+    open.value = false;
+  } catch (error) {
+    errMsg.value = error instanceof Error ? error.message : String(error);
+  } finally {
+    submitting.value = false;
+  }
+  return true;
+}
+
 async function readFile(file: File) {
   try {
     const raw = await file.text();
+    if (await tryImportStructuredJson(raw)) return;
     const detected = file.name.toLowerCase().endsWith('.json')
       ? 'json'
       : (detectImportFormat(raw) ?? 'csv');
@@ -284,7 +324,9 @@ async function handleDrop(event: DragEvent) {
     return;
   }
   const text = event.dataTransfer?.getData('text/plain');
-  if (text) applyContentImmediate(text);
+  if (!text) return;
+  if (await tryImportStructuredJson(text)) return;
+  applyContentImmediate(text);
 }
 
 async function jumpToPasteFromAi() {

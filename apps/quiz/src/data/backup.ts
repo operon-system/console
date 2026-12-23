@@ -1,6 +1,7 @@
 import type { QuizAttemptRecord, QuizQuestionRecord } from '@operon/quiz-core';
 
 import type { PackRow, QuizDatabase, QuizResponseRow, QuizRow } from '../db';
+import type { HubPackInput } from './pack-installer';
 
 import {
   isSafeImageDataUrl,
@@ -554,6 +555,117 @@ export async function importAllQuizData(
     questions: data.questions.length,
     quizzes: data.quizzes.length,
   };
+}
+
+export interface JsonImportSummary {
+  firstQuizId: string;
+  firstTitle: string;
+  kind: 'backup' | 'pack';
+  questions: number;
+  quizzes: number;
+}
+
+/** Extracts a Quiz Pack payload from raw JSON (strips derived fields like question_count). */
+export function toHubPackInput(raw: unknown): HubPackInput | null {
+  if (!isPlainObject(raw) || hasUnsafePrototypeKey(raw) || raw.version === 1) {
+    return null;
+  }
+  if (
+    typeof raw.id !== 'string' ||
+    !raw.id.trim() ||
+    typeof raw.title !== 'string' ||
+    !raw.title.trim() ||
+    !Array.isArray(raw.questions)
+  ) {
+    return null;
+  }
+  return {
+    category:
+      typeof raw.category === 'string' && raw.category.trim()
+        ? raw.category
+        : 'general',
+    ...(Array.isArray(raw.comparisons) ? { comparisons: raw.comparisons } : {}),
+    description: typeof raw.description === 'string' ? raw.description : '',
+    difficulty:
+      typeof raw.difficulty === 'string' && raw.difficulty.trim()
+        ? raw.difficulty
+        : 'medium',
+    id: raw.id,
+    language:
+      typeof raw.language === 'string' && raw.language.trim()
+        ? raw.language
+        : 'en',
+    ...(Array.isArray(raw.lessons) ? { lessons: raw.lessons } : {}),
+    ...(typeof raw.logo === 'string' && raw.logo.trim()
+      ? { logo: raw.logo }
+      : {}),
+    questions: raw.questions,
+    ...(typeof raw.slug === 'string' && raw.slug.trim()
+      ? { slug: raw.slug }
+      : {}),
+    ...(Array.isArray(raw.tags)
+      ? { tags: raw.tags.filter((t): t is string => typeof t === 'string') }
+      : {}),
+    ...(Array.isArray(raw.terms) ? { terms: raw.terms } : {}),
+    title: raw.title,
+    version:
+      typeof raw.version === 'number' &&
+      Number.isInteger(raw.version) &&
+      raw.version >= 1
+        ? raw.version
+        : 1,
+  };
+}
+
+/** True when parsed JSON matches either a v1 backup archive or a standalone quiz pack object. */
+export function isBackupOrPackJson(raw: unknown): boolean {
+  if (!isPlainObject(raw) || hasUnsafePrototypeKey(raw)) return false;
+  return raw.version === 1 || toHubPackInput(raw) !== null;
+}
+
+/** Single import entrypoint for both v1 backup JSON archives and standalone quiz pack JSON files. */
+export async function importJsonPayload(
+  raw: unknown,
+  adapters: {
+    importAllQuizData: (
+      payload: unknown,
+    ) => Promise<{ questions: number; quizzes: number }>;
+    installPack: (
+      pack: HubPackInput,
+    ) => Promise<{ quizId: string; version: number }>;
+  },
+): Promise<JsonImportSummary> {
+  if (isPlainObject(raw) && !hasUnsafePrototypeKey(raw) && raw.version === 1) {
+    const summary = await adapters.importAllQuizData(raw);
+    const firstQuiz = Array.isArray(raw.quizzes) ? raw.quizzes[0] : undefined;
+    return {
+      firstQuizId:
+        isPlainObject(firstQuiz) && typeof firstQuiz.id === 'string'
+          ? firstQuiz.id
+          : '',
+      firstTitle:
+        isPlainObject(firstQuiz) && typeof firstQuiz.title === 'string'
+          ? firstQuiz.title
+          : '',
+      kind: 'backup',
+      questions: summary.questions,
+      quizzes: summary.quizzes,
+    };
+  }
+  const pack = toHubPackInput(raw);
+  if (pack) {
+    const installed = await adapters.installPack(pack);
+    return {
+      firstQuizId: installed.quizId,
+      firstTitle: pack.title,
+      kind: 'pack',
+      questions: Array.isArray(pack.questions) ? pack.questions.length : 0,
+      quizzes: 1,
+    };
+  }
+  throw new Error(
+    'Unsupported JSON format. Expected a v1 backup or a quiz pack ({ id, title, questions }).',
+  );
 }
 
 /** Validates an https:// JSON URL and converts GitHub blob links to raw URLs. */

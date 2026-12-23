@@ -1,0 +1,2150 @@
+{
+  "$schema": "./quiz-pack.schema.json",
+  "id": "redis-deep-dive-vi",
+  "slug": "redis-deep-dive-vi",
+  "title": "Redis chuyên sâu: Internals, Caching, Lock & Streams (60 câu)",
+  "description": "60 câu trắc nghiệm chuyên sâu về Redis production: cấu trúc dữ liệu (String/Hash/ZSET/HLL/Bitmap), event loop & memory/eviction, RDB vs AOF, Sentinel & Cluster (16.384 slots), cache patterns (stampede/penetration/hot key), distributed lock/fencing/Lua, Pub/Sub vs Streams và rate limiting. Kèm 7 bài học, 24 thuật ngữ và 6 bảng so sánh.",
+  "category": "redis",
+  "difficulty": "hard",
+  "language": "vi",
+  "published": true,
+  "tags": [
+    "redis",
+    "caching",
+    "distributed-lock",
+    "streams",
+    "rate-limit",
+    "backend"
+  ],
+  "logo": "/logos/database.svg",
+  "questions": [
+    {
+      "correctIndices": [2],
+      "durationSeconds": 45,
+      "explanation": "Cấu trúc `SDS` lưu header gồm độ dài đang dùng (`len`) và dung lượng đã cấp phát (`alloc`). Nhờ vậy `STRLEN` tốn O(1), nội dung có thể chứa tùy ý byte `\\0` (binary-safe như protobuf hay ảnh), và cơ chế pre-allocation giảm mạnh syscall `realloc` khi `APPEND`. Chốt ngắn: \"SDS mang sẵn len và alloc: O(1) STRLEN, binary-safe, ít realloc.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Chia chuỗi thành danh sách liên kết 64 byte giúp thao tác chèn giữa luôn đạt tốc độ O(1) ổn định.",
+        "Mã hóa mọi giá trị bằng UTF-8 cố định nên loại bỏ hoàn toàn byte null ở tầng đọc ghi socket mạng.",
+        "Lưu sẵn độ dài nên `STRLEN` chạy O(1), binary-safe và tự cấp phát dư tránh `realloc` liên tục.",
+        "Tự động nén mọi chuỗi bằng thuật toán LZ4 trước khi lưu nên tiết kiệm được hơn một nửa dung lượng RAM."
+      ],
+      "points": 1,
+      "question": "Vì sao cấu trúc `SDS` (Simple Dynamic String) của Redis xử lý `String` tốt hơn chuỗi C thuần kết thúc bằng ký tự null?",
+      "questionType": "single",
+      "analogy": "SDS giống cuốn sổ ghi rõ số trang đã dùng và chừa sẵn vài trang trắng phía cuối thay vì phải lật từng trang đếm tới dấu kết thúc.",
+      "hint": "Hãy nghĩ đến byte nhị phân `\\0`, chi phí lệnh `STRLEN` và số lần gọi `realloc` khi `APPEND`.",
+      "level": "recognize",
+      "topic": "redis-data-structures",
+      "optionExplanations": {
+        "0": "SDS là mảng byte liền kề để tận dụng CPU cache locality, không phải linked list 64 byte.",
+        "1": "SDS giữ nguyên dữ liệu byte thô (binary-safe), không ép buộc mã hóa UTF-8 hay loại bỏ byte `\\0`.",
+        "3": "Redis không nén LZ4 cho `String`; SDS tối ưu độ dài O(1), an toàn nhị phân và giảm cấp phát lại bộ nhớ."
+      }
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 60,
+      "explanation": "Mỗi key top-level trong Redis chịu overhead gồm `dictEntry`, `redisObject`, `SDS` của tên key và pointer hash bucket. Với 160 triệu key riêng lẻ, chi phí metadata có thể lớn hơn chính payload. Khi gom 8 field vào một `Hash` dưới ngưỡng `hash-max-listpack-entries` và `hash-max-listpack-value`, dữ liệu nằm gọn trong vùng nhớ liền kề `listpack`. Đánh đổi truyền thống là TTL chỉ đặt ở mức cả `Hash` (tới Redis 7.4+ mới hỗ trợ `HEXPIRE`). Chốt ngắn: \"Hash listpack cắt bỏ metadata cấp key, đổi lại khó gắn TTL lẻ trước 7.4.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Các giá trị trùng nhau giữa nhiều `Hash` tự động được deduplicate thông qua bảng con trỏ chuỗi chung.",
+        "Mỗi `Hash` tự động chia sẻ chung bảng băm toàn cục nên không cần lưu tên field ở bên trong bộ nhớ.",
+        "Loại bỏ hàng trăm triệu `dictEntry` và `redisObject`, đồng thời nén field nhỏ liền kề trong `listpack`.",
+        "Cơ chế `Hash` luôn đẩy các field ít truy cập xuống file hoán đổi đĩa để giữ nguyên lượng RAM tiêu thụ."
+      ],
+      "points": 1,
+      "question": "Khi lưu 20 triệu bản ghi hồ sơ nhỏ (mỗi bản ghi gồm 8 field), vì sao gom vào `Hash` thường tiết kiệm RAM gấp nhiều lần so với tách thành 160 triệu key `String`?",
+      "questionType": "single",
+      "analogy": "Đựng 8 đôi tất trong một ngăn tủ thay vì đóng gói 8 thùng riêng kèm 8 bộ nhãn mã vạch và phiếu theo dõi.",
+      "hint": "So sánh overhead metadata (`dictEntry`, `redisObject`, bảng TTL) trên từng key so với encoding `listpack`.",
+      "level": "understand",
+      "topic": "redis-data-structures",
+      "optionExplanations": {
+        "0": "Redis chỉ dùng shared objects cho số nguyên nhỏ (0–9999) không bị evict kiểu LRU/LFU, không dedup chuỗi Hash.",
+        "1": "Hash vẫn lưu đầy đủ tên và giá trị từng field; lợi ích đến từ giảm overhead cấp key và encoding liền kề.",
+        "3": "Redis lưu dữ liệu làm việc hoàn toàn trong RAM; không có cơ chế tự động page out từng field Hash xuống đĩa."
+      }
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 60,
+      "explanation": "Lệnh `BLPOP` pop phần tử ra khỏi `List` và không có bước `ACK`, nên nếu worker crash ngay sau khi nhận payload thì job mất hẳn (at-most-once). Nếu buộc phải dùng `List`, hãy dùng `BLMOVE` chuyển sang list processing rồi `LREM` sau khi xử lý xong kèm job quét timeout, hoặc tốt hơn là chuyển sang Redis Streams với Consumer Group và `XAUTOCLAIM`. Chốt ngắn: \"BLPOP là at-most-once; muốn ACK/retry đáng tin cậy hãy dùng Streams.\"",
+      "mediaContent": "# Producer\nRPUSH queue:email '{\"to\":\"a@x.vn\",\"id\":101}'\n\n# Worker\nBLPOP queue:email 5\n# --> [\"queue:email\", \"{\\\"to\\\":\\\"a@x.vn\\\",\\\"id\\\":101}\"]\n# Worker gặp SIGKILL ngay sau dòng này trước khi gọi SMTP",
+      "mediaType": "code",
+      "options": [
+        "Làm khóa toàn bộ event loop của Redis trong suốt 5 giây chờ phần tử mới khiến lệnh `GET` khác bị nghẽn.",
+        "Tự động trả job về đầu hàng đợi sau đúng 5 giây hết hạn timeout nếu worker chưa kịp gọi lệnh xác nhận.",
+        "Đạt at-least-once vì Redis tự giữ job trong hàng đợi ẩn cho đến khi kết nối TCP của worker đóng hẳn.",
+        "Chỉ đạt at-most-once vì `BLPOP` xóa ngay phần tử khỏi List; worker crash là mất job vĩnh viễn."
+      ],
+      "points": 1,
+      "question": "Dựa trên luồng code `RPUSH`/`BLPOP` ở trên, bảo đảm giao nhận và rủi ro thực tế của mô hình queue dùng Redis `List` này là gì?",
+      "questionType": "single",
+      "analogy": "Giống việc đưa tờ hóa đơn duy nhất cho nhân viên cầm ra ngoài; nhân viên làm rơi mất tờ giấy là cửa hàng không còn bản lưu.",
+      "hint": "Sau khi `BLPOP` trả về giá trị, phần tử đó còn nằm trong Redis hay không?",
+      "level": "understand",
+      "topic": "redis-data-structures",
+      "optionExplanations": {
+        "0": "Các lệnh `BL*` chỉ đặt client vào trạng thái chờ bất đồng bộ trên event loop chứ không chặn server.",
+        "1": "Tham số `5` là thời gian chờ có job mới của `BLPOP`, không phải visibility timeout để requeue job.",
+        "2": "List thuần không có khái niệm pending list hay ACK; `BLPOP` xóa xong là hết, cần `BLMOVE` hoặc Streams."
+      },
+      "trace": [
+        {
+          "line": 2,
+          "note": "Đẩy payload JSON vào cuối Redis List."
+        },
+        {
+          "line": 5,
+          "note": "Chặn tối đa 5s và gỡ phần tử khỏi đầu List ngay khi nhận."
+        },
+        {
+          "line": 7,
+          "note": "Tiến trình chết trước khi gửi xong email."
+        }
+      ]
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 60,
+      "explanation": "Với `ZSET` lớn, Redis kết hợp `hashtable` (tra nhanh `member -> score` O(1)) và `skiplist` (duyệt theo thứ hạng và dải score `O(log N + M)`). Đặt `score` là điểm số để làm leaderboard (`ZREVRANGE`, `ZREVRANK`), hoặc đặt `score` là Unix timestamp ms để worker poll `ZRANGEBYSCORE -inf now` lấy delayed job (kèm Lua Script hoặc `ZPOPMIN` tránh tranh chấp giữa nhiều worker). Chốt ngắn: \"ZSET mạnh nhờ hashtable + skiplist: tra O(1), quét khoảng O(log N + M).\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Cho phép một member xuất hiện nhiều lần với các score khác nhau nên lưu được lịch sử điểm từng vòng chơi.",
+        "Lưu song song bằng mảng động đã sắp xếp và cây B-tree giúp mọi phép ghi cập nhật điểm luôn đạt O(1).",
+        "Tự động xóa phần tử khỏi bộ nhớ ngay khi score timestamp đi qua mốc hiện tại mà không cần worker polling.",
+        "Kết hợp `hashtable` tra score O(1) và `skiplist` giữ thứ tự O(log N + M) theo điểm hoặc timestamp."
+      ],
+      "points": 2,
+      "question": "Khi xây bảng xếp hạng game toàn cầu (đọc top 50, xem hạng 1 người chơi) và hàng đợi delayed job (chạy sau N giây), vì sao `ZSET` phù hợp cho cả hai bài toán?",
+      "questionType": "single",
+      "analogy": "Một bảng xếp hạng có cả danh bạ tra tên trực tiếp lẫn thang máy nhảy tầng để duyệt nhanh theo khoảng điểm.",
+      "hint": "Nhớ cặp cấu trúc nội bộ bên trong `ZSET` (khi vượt ngưỡng `listpack`) và ý nghĩa trường `score`.",
+      "level": "apply",
+      "topic": "redis-data-structures",
+      "optionExplanations": {
+        "0": "Member trong `ZSET` là duy nhất như một `Set`; gọi `ZADD` lại sẽ ghi đè score cũ chứ không tạo dòng mới.",
+        "1": "Cập nhật vị trí trong `skiplist` tốn O(log N) chứ không phải O(1), và Redis không dùng B-tree cho ZSET.",
+        "2": "Score trong `ZSET` chỉ là số thực để sắp xếp; Redis không tự expire hay tự kích hoạt từng member theo score."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 45,
+      "explanation": "`HyperLogLog` sử dụng 16.384 thanh ghi 6-bit (12 KB dữ liệu dense cộng header) để ước lượng số phần tử duy nhất với sai số chuẩn lý thuyết `1.04 / sqrt(16384) ≈ 0.81%`, hỗ trợ gộp bằng `PFMERGE` (ví dụ UV 7 ngày từ 7 key ngày). Điểm yếu là không thể liệt kê hay kiểm tra một phần tử cụ thể có tồn tại hay không. Chốt ngắn: \"HLL: tối đa ~12 KB/key, sai số chuẩn ~0.81%, không hỏi membership.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Đảm bảo đếm chính xác tuyệt đối 100% số phần tử duy nhất nhưng đổi lại không thể gộp nhiều key bằng lệnh.",
+        "Tốn tối đa khoảng 12 KB mỗi key để đếm cardinality xấp xỉ với sai số chuẩn vào khoảng 0.81%.",
+        "Chiếm bộ nhớ cố định đúng 1 KB cho tới 1 triệu ID sau đó tự chuyển đổi sang dạng `Set` chính xác khi tràn.",
+        "Cho phép kiểm tra từng user cụ thể đã xuất hiện hay chưa tương tự lệnh `SISMEMBER` của kiểu dữ liệu Set."
+      ],
+      "points": 1,
+      "question": "Đặc điểm bộ nhớ và sai số chuẩn của cấu trúc `HyperLogLog` (`PFADD`/`PFCOUNT`/`PFMERGE`) trong Redis là gì?",
+      "questionType": "single",
+      "analogy": "Ước lượng độ đông của lễ hội dựa vào dãy số hiếm nhất in trên vé thay vì ghi đủ tên từng khách.",
+      "hint": "So sánh chi phí RAM của `HyperLogLog` với một `Set` chứa 50 triệu ID.",
+      "level": "recognize",
+      "topic": "redis-data-structures",
+      "optionExplanations": {
+        "0": "HLL là cấu trúc xác suất có sai số ~0.81% và hỗ trợ gộp nhiều key trực tiếp bằng lệnh `PFMERGE`.",
+        "2": "HLL chuyển từ sparse sang dense tối đa ~12 KB; nó không bao giờ chuyển ngược lên `Set`.",
+        "3": "HLL không lưu danh tính phần tử nên không trả lời được câu hỏi membership như `Set` hay Bloom filter."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 90,
+      "explanation": "Bitmap thực chất là `String` nhị phân (tối đa 512 MB, tức bit offset từ `0` đến `2^32 - 1`). Nếu truyền Snowflake ID 64-bit sẽ lập tức lỗi `bit offset is not an integer or out of range`. Kể cả với `user_id` 32-bit nhưng thưa (ví dụ 100 user nhưng ID nhảy lên 400 triệu), Redis vẫn cấp phát ~50 MB toàn số 0 và khiến `BITOP` chạy rất chậm. Cách chuẩn là ánh xạ `user_id` sang dense sequential ID, hoặc dùng Roaring Bitmap / HyperLogLog nếu chỉ cần đếm xấp xỉ. Chốt ngắn: \"Bitmap đòi offset liên tục và < 2^32; đừng truyền Snowflake ID.\"",
+      "mediaContent": "# Tính retention 2 ngày cho hệ thống dùng Snowflake ID 64-bit\nSETBIT dau:2026-12-22 1894023819042100 1\nSETBIT dau:2026-12-23 1894023819042100 1\nBITOP AND dau:ret:2d dau:2026-12-22 dau:2026-12-23\nBITCOUNT dau:ret:2d",
+      "mediaType": "code",
+      "options": [
+        "Lệnh `BITOP AND` luôn chạy sai kết quả nếu hai key được ghi ở hai ngày khác nhau trong cùng một tuần.",
+        "Offset quá 2^32-1 sẽ báo lỗi và dù offset nhỏ hơn vẫn làm nổ RAM vì Bitmap cấp phát liên tục.",
+        "Redis tự động băm Snowflake ID xuống vùng 12 KB cố định nên chỉ gặp sai số nhỏ khoảng 0.81% khi đếm.",
+        "Mỗi lần gọi `SETBIT` vào cuối chuỗi chỉ lưu cặp `(offset, 1)` dạng thưa nên hoàn toàn không tốn thêm RAM."
+      ],
+      "points": 2,
+      "question": "Đoạn lệnh dùng `Bitmap` ở trên gặp vấn đề nghiêm trọng nào khi dùng trực tiếp Snowflake ID hoặc `user_id` thưa thớt làm bit offset?",
+      "questionType": "single",
+      "analogy": "Đặt đánh dấu ghế ngồi ở hàng thứ 2 tỷ buộc rạp phim phải xây liền một mạch 2 tỷ chiếc ghế trống đứng trước nó.",
+      "hint": "Redis giới hạn độ dài `String` (512 MB ≈ 2^32 bit) và cấp phát liên tục tới tận offset lớn nhất.",
+      "level": "apply",
+      "topic": "redis-data-structures",
+      "optionExplanations": {
+        "0": "`BITOP AND` chỉ so sánh bit cùng vị trí của hai `String` và chạy bình thường miễn dung lượng còn hợp lệ.",
+        "2": "Bitmap không băm offset — đó là tính chất của HyperLogLog. `SETBIT` ánh xạ trực tiếp vị trí bit trong chuỗi.",
+        "3": "Bitmap của Redis là `String` nhị phân đặc (dense); set bit ở offset 100 triệu sẽ cấp phát ~12.5 MB ngay lập tức."
+      },
+      "trace": [
+        {
+          "line": 2,
+          "note": "Truyền thẳng Snowflake ID làm bit offset (quá ngưỡng hợp lệ)."
+        },
+        {
+          "line": 4,
+          "note": "BITOP AND quét và tạo chuỗi đích có độ dài bằng key lớn nhất."
+        }
+      ]
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 60,
+      "explanation": "Mọi key `Geo` thực chất là một `ZSET` với `score` là số nguyên geohash 52-bit xen kẽ kinh/vĩ độ. Khi gọi `GEOSEARCH`, Redis tính các ô lân cận, đọc member qua `ZRANGEBYSCORE` rồi lọc lại khoảng cách chính xác. Do đó quét bán kính quá lớn chứa nhiều điểm sẽ tốn CPU và chặn main thread; luôn giới hạn bằng `COUNT N`, phân shard theo thành phố và dọn tài xế cũ định kỳ (vì không có TTL theo member). Chốt ngắn: \"Geo = ZSET geohash 52-bit; luôn phân vùng và đặt COUNT cho GEOSEARCH.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Phép tính khoảng cách hình cầu trên `GEO` chính xác tới từng milimet ở cả hai vùng cực Bắc và cực Nam.",
+        "Dữ liệu thực chất nằm trong `ZSET` theo geohash 52-bit; quét bán kính lớn có thể chặn main thread.",
+        "Redis xây cây R-Tree không gian độc lập trong luồng nền nên quét bán kính 500 km không ảnh hưởng latency.",
+        "Có thể đặt TTL riêng cho từng tài xế bằng lệnh `GEOEXPIRE` để tự gỡ tài xế offline khỏi bản đồ nhanh."
+      ],
+      "points": 2,
+      "question": "Khi dùng `GEOADD`/`GEOSEARCH` lưu vị trí hàng trăm nghìn tài xế, nhận định kỹ thuật nào đúng về cách Redis lưu trữ và truy vấn bán kính lớn?",
+      "questionType": "single",
+      "analogy": "Gấp bản đồ 2D thành một dải mã z-curve 1D xếp theo hàng trong ZSET rồi lọc lại khoảng cách thật cho từng điểm lân cận.",
+      "hint": "Redis triển khai `GEO` trên một kiểu dữ liệu có sẵn nào và chi phí quét bán kính lớn ra sao?",
+      "level": "apply",
+      "topic": "redis-data-structures",
+      "optionExplanations": {
+        "0": "Geohash trên phép chiếu Mercator giới hạn vĩ độ khoảng ±85.05° và có sai số xấp xỉ nhỏ khi tính khoảng cách.",
+        "2": "Redis không dùng R-Tree nền cho Geo mà mã hóa tọa độ vào geohash lưu trong `ZSET` đơn luồng.",
+        "3": "Vì `GEO` là `ZSET` nên không có TTL từng member; phải tự lưu timestamp vào key phụ hoặc ZSET riêng để dọn."
+      }
+    },
+    {
+      "correctIndices": [1, 2],
+      "durationSeconds": 60,
+      "explanation": "`SCAN` chia nhỏ việc duyệt bảng băm thành từng bước O(1) mỗi cursor nên không chặn dài event loop như `KEYS *`. Tuy nhiên nó không cho snapshot nhất quán: một key có thể trả về nhiều lần hoặc biến mất nếu bị chỉnh sửa khi rehash. Khi có `MATCH`, Redis vẫn duyệt `COUNT` phần tử rồi mới lọc nên rất hay trả mảng rỗng nhưng cursor khác 0 — chỉ dừng vòng lặp khi cursor về `\"0\"`. Chốt ngắn: \"SCAN lặp tới cursor 0, chấp nhận trùng, COUNT chỉ là gợi ý.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Đảm bảo snapshot nhất quán tuyệt đối tại thời điểm bắt đầu gọi lệnh `SCAN 0` dù traffic ghi rất cao.",
+        "Có thể trả về key trùng lặp hoặc bỏ sót key mới tạo/bị xóa nếu hash table đang rehash giữa vòng lặp.",
+        "Có thể trả về mảng rỗng nhưng cursor khác 0 khi dùng `MATCH`, nên bắt buộc lặp tới khi cursor về 0.",
+        "Tham số `COUNT 1000` ép Redis luôn trả đúng chính xác 1.000 key khớp bộ lọc `MATCH` trong mỗi lượt gọi."
+      ],
+      "points": 2,
+      "question": "Chọn tất cả khẳng định ĐÚNG về hành vi của lệnh `SCAN` khi thay thế `KEYS *` để duyệt keyspace trên production. (Chọn nhiều đáp án)",
+      "questionType": "multi",
+      "analogy": "Giống người kiểm kê đi dần từng kệ trong khi khách vẫn liên tục lấy hàng và nhân viên đang dời kệ mở rộng.",
+      "hint": "Nhớ rằng `SCAN` duyệt bucket hash table qua reverse binary cursor giữa lúc dictionary có thể đang rehash hoặc ghi xóa.",
+      "level": "understand",
+      "topic": "redis-data-structures",
+      "optionExplanations": {
+        "0": "`SCAN` không tạo snapshot; dữ liệu thêm/xóa hoặc rehash trong lúc duyệt đều có thể làm xuất hiện trùng hoặc thiếu.",
+        "3": "`COUNT` chỉ là gợi ý số lượng bucket/phần tử tối thiểu kiểm tra mỗi bước, trước khi lọc qua pattern `MATCH`."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 60,
+      "explanation": "Tùy chọn `redis-cli --bigkeys` dùng `SCAN` theo từng lô kèm nhịp nghỉ (`-i 0.1` nếu muốn giảm tải) để báo key có nhiều phần tử nhất, nhưng chưa đo số byte thực nếu phần tử đơn lẻ chứa blob lớn. Bạn có thể kết hợp `--memkeys` (gọi `MEMORY USAGE` theo mẫu `SAMPLES`) hoặc phân tích file RDB trên replica để vừa chính xác vừa tránh tác động lên master. Chốt ngắn: \"Quét big key trên replica bằng --bigkeys/--memkeys hoặc phân tích RDB offline.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Gọi `KEYS *` rồi chạy `HGETALL`/`SMEMBERS` từng key để cộng byte JSON chính xác ngay trên master.",
+        "Chạy `redis-cli --bigkeys` (ưu tiên trên replica) rồi kiểm chứng dung lượng bằng `MEMORY USAGE <key> SAMPLES 5`.",
+        "Chạy `BGSAVE` rồi tạm dừng traffic production để đọc thủ công cấu trúc từng key trực tiếp qua lệnh `DUMP`.",
+        "Dùng lệnh `DEBUG OBJECT <key>` trên toàn bộ keyspace vì nó luôn chạy trong luồng phụ và nhẹ hơn `SCAN`."
+      ],
+      "points": 2,
+      "question": "Cách an toàn và chính xác nhất để tìm các big key gây nghẽn RAM và latency trên một Redis production đang chịu tải cao là gì?",
+      "questionType": "single",
+      "analogy": "Cân kiểm tra từng kệ hàng ngẫu nhiên trong giờ mở cửa rồi mới cân sâu vài kiện nghi nặng, thay vì đóng cửa siêu thị.",
+      "hint": "Tránh các lệnh blocking hoặc quét toàn bộ; chú ý giới hạn quét phần tử lồng nhau của `MEMORY USAGE`.",
+      "level": "apply",
+      "topic": "redis-data-structures",
+      "optionExplanations": {
+        "0": "Cách này chặn cứng event loop và ngốn băng thông outbound khổng lồ, rất dễ kéo sập Redis production.",
+        "2": "Không cần dừng traffic; phân tích offline file RDB (như rdbtools) hoặc `--bigkeys` trên replica an toàn hơn nhiều.",
+        "3": "`DEBUG OBJECT` là lệnh chẩn đoán tốn kém, chạy trên main thread và chỉ trả `serializedlength` chứ không phải RAM thực."
+      }
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 45,
+      "explanation": "Nghẽn chính của hầu hết tác vụ Redis là mạng và bộ nhớ chứ không phải CPU tính toán phức tạp. Nhờ dữ liệu nằm trên RAM, I/O multiplexing (`epoll`/`kqueue`/`evport`) giữ hàng chục nghìn kết nối không chặn, cùng mô hình thực thi đơn luồng triệt tiêu hoàn toàn overhead mutex và context switching, Redis xử lý cực nhanh các lệnh O(1)/O(log N). Chốt ngắn: \"Nhanh nhờ RAM + epoll + cấu trúc gọn + không lock contention.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Biên dịch mọi lệnh khách thành mã máy JIT rồi phân phối tự động sang toàn bộ nhân CPU qua coroutine ẩn.",
+        "Chuyển đổi mọi cấu trúc `Hash`/`ZSET` sang dạng cột AVX-512 để xử lý song song theo lô bên trong thanh ghi.",
+        "Truy xuất RAM thuần, I/O multiplexing (`epoll`/`kqueue`), cấu trúc gọn và tránh hoàn toàn lock contention.",
+        "Ghi tắt trực tiếp vào tầng page cache nhân Linux và bỏ qua toàn bộ bước phân tích giao thức RESP từ socket."
+      ],
+      "points": 1,
+      "question": "Dù thực thi lệnh tuần tự trên một main thread duy nhất, nhóm lý do chính giúp Redis vẫn đạt thông lượng hàng trăm nghìn lệnh/giây là gì?",
+      "questionType": "single",
+      "analogy": "Một thu ngân làm việc ngay cạnh két tiền mở sẵn với đường dây tiếp nhận đơn gọn nhẹ nhanh hơn mười thu ngân tranh nhau một chìa khóa kho.",
+      "hint": "Nghĩ tới nơi lưu trữ dữ liệu, cơ chế chờ socket của OS và chi phí đồng bộ hóa đa luồng.",
+      "level": "recognize",
+      "topic": "redis-internals-memory",
+      "optionExplanations": {
+        "0": "Redis thực thi trực tiếp mã C thuần cho từng lệnh trên một luồng chính, không biên dịch JIT hay tự chia nhân.",
+        "1": "Redis dùng cấu trúc cổ điển (`dict`, `listpack`, `skiplist`), không vectorize SIMD thành cột AVX-512.",
+        "3": "Redis vẫn parse RESP từ socket TCP/Unix và thao tác trên cấu trúc dữ liệu RAM trong user space."
+      }
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 60,
+      "explanation": "Khi thông lượng rất cao với gói nhỏ, syscalls `read`/`write` và parse/serialize RESP chiếm phần lớn CPU. `io-threads` (mặc định tắt ở 1, khuyên cấu hình 4 trên máy >=4 core nếu nghẽn mạng) chia việc đọc/parse và ghi phản hồi ra nhiều luồng, sau đó gom về main thread thực thi tuần tự tất cả command nên không cần lock bảo vệ dữ liệu. Chốt ngắn: \"Threaded I/O chỉ song song mạng/parse, còn chạy lệnh vẫn đơn luồng.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Đa luồng hóa toàn bộ vòng đời yêu cầu trừ lệnh `MULTI/EXEC` và các lệnh có thao tác với file RDB/AOF.",
+        "Chỉ tách riêng việc chạy Lua script nặng ra pool luồng phụ để khỏi chặn các lệnh đọc nhanh ở luồng chính.",
+        "Chia khóa toàn cục thành 64 shard lock để các luồng phụ chạy song song nhiều lệnh `GET`/`SET` trên RAM.",
+        "Song song hóa đọc/ghi socket và parse/encode RESP; vẫn thực thi lệnh đơn luồng trên main thread."
+      ],
+      "points": 1,
+      "question": "Từ Redis 6+, tính năng `Threaded I/O` (`io-threads`) thực sự chạy song song công đoạn nào và giữ đơn luồng ở công đoạn nào?",
+      "questionType": "single",
+      "analogy": "Nhiều phụ bếp đọc phiếu và bưng đĩa cùng lúc, nhưng chỉ có một đầu bếp trưởng đặt chảo xào từng món theo thứ tự.",
+      "hint": "Tự hỏi hai lệnh `INCR` đến cùng micro giây có cần mutex để bảo vệ hash table không.",
+      "level": "understand",
+      "topic": "redis-internals-memory",
+      "optionExplanations": {
+        "0": "Chỉ giai đoạn network I/O và tuần tự hóa giao thức được chia luồng; mọi command execution đều đơn luồng.",
+        "1": "Lua script buộc phải chạy atomic trên main thread để đảm bảo không xen kẽ lệnh với client khác.",
+        "2": "Redis vẫn không chạy song song bước thực thi lệnh trên dict; chỉ socket I/O và protocol parsing mới đa luồng."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 90,
+      "explanation": "`SLOWLOG` đo trực tiếp thời gian CPU thực thi lệnh bên trong main thread (bỏ qua network RTT). Một lệnh `HGETALL` trên Hash quá lớn, Lua duyệt hàng chục nghìn key hay `KEYS` đều khóa chặt event loop trong lúc chạy, biến mọi lệnh O(1) đứng sau thành tail latency khổng lồ. Khắc phục bằng cách thay `KEYS` bằng `SCAN`, thay `HGETALL` bằng `HSCAN`/`HMGET`, chia nhỏ big key và tránh loop dài trong Lua. Chốt ngắn: \"Một lệnh O(N) trên main thread kéo đứng toàn bộ p99.\"",
+      "mediaContent": "# Output rút gọn từ SLOWLOG GET 5\n1) id: 412, duration_us: 1840000, cmd: \"HGETALL user:timeline:9912\"\n2) id: 411, duration_us: 950000,  cmd: \"EVAL ... (loop 80k keys) ...\"\n3) id: 410, duration_us: 420000,  cmd: \"KEYS session:2026-12-*\"\n\n# Triệu chứng: CPU 1 core chạm 100%, p99 GET từ 0.4 ms vọt lên 1.8 s",
+      "mediaType": "code",
+      "options": [
+        "Các lệnh O(N) chặn main thread; cần thay bằng `HSCAN`/`SCAN`, tách nhỏ Lua và giới hạn kích thước Hash.",
+        "Tăng `io-threads` lên 16 để các lệnh `GET` nhanh có thể vượt qua trước khi `HGETALL` và `KEYS` chạy xong.",
+        "Nâng `maxmemory` và tắt AOF vì đây là triệu chứng điển hình của việc thiếu bộ nhớ khiến allocator bị treo.",
+        "Bọc các lệnh `KEYS` và `HGETALL` bên trong `MULTI/EXEC` để giảm chi phí chuyển đổi ngữ cảnh trên server."
+      ],
+      "points": 2,
+      "question": "Nguyên nhân trực tiếp đẩy p99 `GET` tăng lên 1.8 giây trong tình huống trên và hướng xử lý dứt điểm là gì?",
+      "questionType": "single",
+      "analogy": "Cả hàng dài người mua một chai nước phải đứng chờ khách phía trước kiểm kê cả kho 80.000 thùng tại đúng một quầy duy nhất.",
+      "hint": "Nhớ `SLOWLOG` chỉ đo thời gian thực thi lệnh (không gồm chờ mạng) trên duy nhất một main thread.",
+      "level": "apply",
+      "topic": "redis-internals-memory",
+      "optionExplanations": {
+        "1": "`io-threads` không chia việc thực thi lệnh; `GET` vẫn xếp hàng sau `HGETALL` trên main thread duy nhất.",
+        "2": "`SLOWLOG` chỉ đích danh lệnh O(N) và Lua nặng tiêu tốn thời gian thực thi chứ không phải lỗi tràn RAM hay AOF.",
+        "3": "Bọc trong `MULTI/EXEC` càng gom thời gian chiếm dụng event loop thành một khối chặn lâu hơn."
+      },
+      "trace": [
+        {
+          "line": 2,
+          "note": "Đọc toàn bộ field của một big Hash mất 1.84s trên main thread."
+        },
+        {
+          "line": 3,
+          "note": "Lua loop dài giữ chặt event loop suốt 0.95s."
+        },
+        {
+          "line": 4,
+          "note": "KEYS * quét toàn bộ keyspace chặn mọi client khác."
+        }
+      ]
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 60,
+      "explanation": "Lệnh `DEL` giải phóng bộ nhớ đồng bộ ngay trên main thread; với key lớn có triệu node, thời gian thu hồi có thể lên tới hàng trăm mili-giây gây timeout dây chuyền. `UNLINK` gỡ key khỏi bảng băm trong O(1) (client không còn nhìn thấy key nữa), và nếu chi phí ước tính vượt ngưỡng (`LAZYFREE_THRESHOLD = 64`), nó đẩy task sang `bio` thread xóa bất đồng bộ. Với key nhỏ `UNLINK` tự thu hồi ngay cho gọn. Chốt ngắn: \"UNLINK = tháo key O(1) ngay + free bộ nhớ lớn trên luồng bio.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "`UNLINK` tháo key khỏi dict O(1) rồi giải phóng vùng nhớ lớn trên luồng nền `bio`, tránh chặn event loop.",
+        "`UNLINK` chỉ đánh dấu ẩn key và đợi đến lần chạy `BGSAVE` tiếp theo mới thực sự thu hồi bộ nhớ vật lý.",
+        "`UNLINK` giảm một nửa tổng lượng RAM sử dụng khi xóa nhờ cơ chế nén gộp con trỏ trước khi trả OS.",
+        "`UNLINK` cho phép khôi phục lại key đã xóa trong vòng 60 giây bằng lệnh `RELINK` nếu thao tác nhầm lẫn."
+      ],
+      "points": 1,
+      "question": "Vì sao trên production khi cần xóa một `Set` hoặc `Hash` chứa hàng triệu phần tử, lệnh `UNLINK` an toàn hơn `DEL`?",
+      "questionType": "single",
+      "analogy": "Gỡ bảng tên của căn phòng ra trước trong tích tắc rồi giao đội dọn dẹp thu gom đồ đạc phía sau.",
+      "hint": "So sánh thời điểm Redis gọi `free()` thu hồi từng node bên trong collection.",
+      "level": "understand",
+      "topic": "redis-internals-memory",
+      "optionExplanations": {
+        "1": "Background thread thu hồi ngay khi lấy job từ hàng đợi bio, không chờ tới chu kỳ `BGSAVE`.",
+        "2": "`UNLINK` không nén RAM mà chuyển công việc giải phóng CPU-intensive khỏi main thread sang background thread.",
+        "3": "Không có lệnh `RELINK`; `UNLINK` xóa vĩnh viễn giống `DEL`, chỉ khác thời điểm và luồng giải phóng RAM."
+      }
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 45,
+      "explanation": "Mặc định `noeviction` giữ nguyên dữ liệu hiện có và trả lỗi `-OOM command not allowed when used memory > maxmemory` cho các lệnh tốn thêm bộ nhớ (như `SET`, `LPUSH`), trong khi lệnh đọc và `DEL` vẫn chạy bình thường. Với workload không phải cache (queue, lock, counter bền vững), tuyệt đối tránh `allkeys-*` hay `volatile-*` tự động xóa dữ liệu nghiệp vụ. Chốt ngắn: \"State/queue bắt buộc dùng noeviction và cảnh báo RAM sớm.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "`volatile-ttl` — xóa tự động các key sắp hết hạn nhất để giữ cho mọi lệnh ghi hàng đợi luôn thành công.",
+        "`allkeys-lfu` — giữ các key hay truy cập nhất và chỉ loại bỏ những key tạm nằm im lâu ngày trong hàng đợi.",
+        "`allkeys-random` — giảm xác suất đánh mất cùng lúc một cụm trạng thái nhờ chọn ngẫu nhiên một key bất kỳ.",
+        "`noeviction` — trả lỗi OOM cho lệnh ghi làm tăng RAM nhưng giữ nguyên an toàn toàn bộ dữ liệu hiện có."
+      ],
+      "points": 1,
+      "question": "Chính sách `maxmemory-policy` nào nên chọn nếu Redis đang dùng làm hệ thống hàng đợi hoặc dữ liệu trạng thái KHÔNG ĐƯỢC tự ý làm mất key khi đầy RAM?",
+      "questionType": "single",
+      "analogy": "Kho hết chỗ thì từ chối nhận thùng mới kèm báo động thay vì lén vứt bớt thùng hàng của khách cũ.",
+      "hint": "So sánh nhóm `noeviction`, `allkeys-*` và `volatile-*`.",
+      "level": "recognize",
+      "topic": "redis-internals-memory",
+      "optionExplanations": {
+        "0": "Nếu có key đặt TTL, `volatile-ttl` sẽ xóa sớm dữ liệu chưa hết hạn, vẫn gây mất trạng thái ngoài ý muốn.",
+        "1": "Trong queue, job vừa push chưa ai đọc có tần suất thấp nhất nên rất dễ bị `allkeys-lfu` đá bay mất trước khi xử lý.",
+        "2": "Xóa ngẫu nhiên trực tiếp làm mất dữ liệu trạng thái quan trọng, hoàn toàn không chấp nhận được."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 60,
+      "explanation": "Với `allkeys-lru`, mọi key vừa được batch report đọc lướt một lần đều mang timestamp mới nhất và đẩy văng hot key lâu năm ra khỏi cache. `allkeys-lfu` tính tần suất truy cập có suy giảm theo thời gian (Morris counter 8-bit) nên key nóng giữ điểm cao hơn hẳn key đọc một lần. Tăng `maxmemory-samples` từ mặc định 5 lên 10 giúp xấp xỉ LFU bám sát thực tế hơn với chi phí CPU không đáng kể. Chốt ngắn: \"Chống scan pollution bằng allkeys-lfu kết hợp tăng maxmemory-samples.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Giữ nguyên `allkeys-lru` và hạ `maxmemory-samples` xuống 2 để thuật toán quên bớt tác động của đợt quét đêm.",
+        "Chuyển từ `allkeys-lru` sang `allkeys-lfu` và tăng `maxmemory-samples` (ví dụ 10) để kháng scan pollution.",
+        "Chuyển sang `volatile-lru` và gỡ toàn bộ TTL trên key nóng dù các key cũ cũng có thể bị bỏ sót vĩnh viễn.",
+        "Chuyển sang `allkeys-random` và hạ `maxmemory-samples` xuống 1 để batch đêm không đẩy nổi nhóm key nóng."
+      ],
+      "points": 2,
+      "question": "Một dịch vụ cache bị tụt cache hit rate mỗi đêm đúng lúc chạy batch report quét một lần hàng triệu key lịch sử ít dùng. Giải pháp eviction nào hợp lý nhất?",
+      "questionType": "single",
+      "analogy": "Đừng đuổi những nhân viên kỳ cựu làm việc mỗi ngày chỉ vì một đoàn khách tham quan vừa ghé qua đúng một lượt.",
+      "hint": "Hiện tượng này gọi là scan pollution; nghĩ tới sự khác biệt giữa recency và frequency.",
+      "level": "apply",
+      "topic": "redis-internals-memory",
+      "optionExplanations": {
+        "0": "Hạ số mẫu chỉ làm LRU lấy mẫu kém chính xác hơn chứ không giải quyết bản chất ưu tiên key vừa đọc 1 lần.",
+        "2": "Gỡ TTL dễ gây memory leak với dữ liệu lỗi thời và batch đọc dữ liệu cũ có TTL vẫn gây cạnh tranh bộ nhớ.",
+        "3": "`allkeys-random` loại bỏ cả hot key với xác suất giống hệt key lạnh nên làm giảm mạnh hit rate ban ngày."
+      }
+    },
+    {
+      "correctIndices": [0, 1, 3],
+      "durationSeconds": 60,
+      "explanation": "Redis kết hợp lazy expiry (kiểm tra TTL ngay khi client chạm key) và active expiry (chạy định kỳ trong `serverCron`, bốc ngẫu nhiên 20 key có TTL mỗi vòng, lặp tiếp nếu >25% mẫu hết hạn nhưng có giới hạn ngân sách thời gian 25% để không chặn CPU). Replica không tự xóa key mà đợi Master gửi lệnh `DEL`/`UNLINK` để giữ nhất quán dataset (trừ đọc có thể tự bỏ qua key quá hạn từ Redis 3.2+ nếu là client read). Chốt ngắn: \"Lazy + active sampling; replica chờ Master gửi DEL, RAM chưa chắc giảm ngay.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Key đã quá TTL vẫn chiếm RAM nếu chưa có ai đọc trúng và chưa rơi vào mẫu kiểm tra của active expiry.",
+        "Active expiry lấy mẫu ngẫu nhiên key có TTL, và dừng tạm nếu quá 25% thời lượng vòng lặp để tránh treo CPU.",
+        "Redis gắn một timer phần cứng cho từng key nên RAM luôn được giải phóng đúng mili-giây key chạm hạn.",
+        "Replica không tự ý hết hạn key theo đồng hồ riêng mà đợi Master phát sinh lệnh `DEL`/`UNLINK` đồng bộ xuống."
+      ],
+      "points": 2,
+      "question": "Chọn tất cả khẳng định ĐÚNG về cơ chế hết hạn key (lazy expiry + active expiry) trên Redis. (Chọn nhiều đáp án)",
+      "questionType": "multi",
+      "analogy": "Nhân viên chỉ kiểm tra hạn sử dụng khi có khách lấy hàng, cộng thêm đi tuần ngẫu nhiên mỗi sáng để dọn dần các kệ hết hạn.",
+      "hint": "Xét hai luồng xóa key ở thời điểm truy cập, vòng lặp nền định kỳ `serverCron` và hành vi phía replica.",
+      "level": "understand",
+      "topic": "redis-internals-memory",
+      "optionExplanations": {
+        "2": "Tạo timer riêng cho hàng chục triệu key quá tốn RAM/CPU; Redis chỉ kết hợp lazy và active sampling."
+      }
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 60,
+      "explanation": "Khi `mem_fragmentation_ratio` vượt `1.5` kèm chênh lệch tuyệt đối lớn (ví dụ hàng GB), allocator (`jemalloc`) chưa trả lại được các trang bộ nhớ rời rạc cho OS sau nhiều đợt ghi/xóa kích thước không đều. Bật `activedefrag yes` (khi dùng jemalloc hỗ trợ) giúp dồn mảnh dần trong ngân sách CPU giới hạn, hoặc thực hiện failover sang replica mới restart sạch rồi restart node cũ. Ngược lại, nếu ratio `< 1.0` mới là báo động đỏ do OS swap ra đĩa. Chốt ngắn: \"Ratio > 1.5 là phân mảnh (activedefrag/failover); ratio < 1.0 mới là swap.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "File RDB chưa được dọn sạch nên vẫn giữ khóa tham chiếu tới các key đã xóa; cần gọi `BGSAVE` ép thu hồi.",
+        "Hoàn toàn bình thường vì `used_memory_rss` luôn tính gộp cả dung lượng page cache của nhân Linux và file AOF.",
+        "Bị phân mảnh bộ nhớ `jemalloc`; bật `activedefrag yes` (hoặc rolling restart replica rồi failover nếu cần).",
+        "Redis đang bị tràn RAM xuống ổ swap rất nặng; phải lập tức tắt AOF và tăng dung lượng ổ cứng NVMe ngay."
+      ],
+      "points": 2,
+      "question": "Sau đợt xóa hàng loạt key đủ kích cỡ, `INFO memory` báo `used_memory: 8GB`, `used_memory_rss: 22GB`, `mem_fragmentation_ratio: 2.75`. Bạn chẩn đoán và xử lý thế nào?",
+      "questionType": "single",
+      "analogy": "Bạn trả bớt 60% kiện hàng nhưng vẫn thuê nguyên dãy phòng kho rời rạc do chưa thể gom trả từng mét vuông trống ở giữa.",
+      "hint": "So sánh ý nghĩa tỷ lệ RSS / `used_memory` khi > 1.5 so với khi < 1.0 và cơ chế `jemalloc`.",
+      "level": "apply",
+      "topic": "redis-internals-memory",
+      "optionExplanations": {
+        "0": "Gọi `BGSAVE` lúc RSS đang 22 GB càng rủi ro vì fork + COW làm tăng áp lực RAM thêm nữa.",
+        "1": "RSS của tiến trình Redis chỉ tính RAM thực mà process đó ánh xạ, không tính page cache riêng của OS.",
+        "3": "Swap xảy ra khi `mem_fragmentation_ratio < 1.0` (RSS nhỏ hơn `used_memory`), không phải khi bằng `2.75`."
+      }
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 45,
+      "explanation": "Lệnh `SAVE` thực thi trực tiếp trên event loop của Redis, chặn mọi lệnh đọc/ghi khác cho tới khi toàn bộ file RDB ghi xong (có thể kéo dài hàng chục giây hoặc vài phút). `BGSAVE` gọi `fork()` để tiến trình con đảm nhận việc ghi đĩa ở hậu cảnh; main thread chỉ chịu khoảng dừng rất ngắn đúng lúc sao chép page table trong `fork()`. Chốt ngắn: \"SAVE khóa cứng server; luôn dùng BGSAVE (fork ghi nền).\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "`SAVE` luôn ghi đè và làm hỏng file RDB cũ, còn `BGSAVE` tự động nén vi sai để giữ nhiều phiên bản an toàn.",
+        "`SAVE` không chạy được khi bật AOF, còn `BGSAVE` tự động đồng bộ luôn phần file `appendonly.aof` mới.",
+        "`SAVE` bỏ qua mọi key đã có TTL ngắn để giảm thời gian ghi, làm dữ liệu sao lưu bị thiếu không đầy đủ.",
+        "`SAVE` chạy đồng bộ trên main thread nên chặn toàn bộ client; `BGSAVE` `fork()` tiến trình con ghi nền."
+      ],
+      "points": 1,
+      "question": "Vì sao Redis khuyến cáo tuyệt đối không gọi lệnh `SAVE` trên server production mà phải dùng `BGSAVE`?",
+      "questionType": "single",
+      "analogy": "Tự đóng cửa quầy ngồi chụp sổ cả 5 phút so với cử một trợ lý đứng riêng một góc sao chép lại.",
+      "hint": "So sánh luồng nào trực tiếp duyệt toàn bộ keyspace và ghi file RDB xuống đĩa.",
+      "level": "recognize",
+      "topic": "redis-persistence",
+      "optionExplanations": {
+        "0": "Cả hai lệnh đều tạo file RDB mới rồi đổi tên nguyên tử; điểm khác cốt lõi là blocking vs `fork()` chạy nền.",
+        "1": "`SAVE` vẫn chạy được kể cả khi bật AOF nhưng sẽ khóa server; `BGSAVE` không hề ghi vào file AOF.",
+        "2": "Cả `SAVE` lẫn `BGSAVE` đều bỏ qua key đã hết hạn nhưng giữ đầy đủ các key còn hiệu lực kèm mốc expire."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 60,
+      "explanation": "Khi `fork()`, cha và con dùng chung page RAM vật lý, nhưng mỗi khi cha ghi sửa bất kỳ byte nào trên một page 4 KB (hoặc 2 MB nếu bật Transparent Huge Pages!), Linux nhân đôi toàn bộ page đó theo cơ chế Copy-On-Write. Trong đợt ghi dày trên dataset 18 GB, RSS dễ chạm 25–36 GB gây OOM. Cần tắt THP (`never`), giữ RAM trống an toàn (dataset ≤ 50–60% RAM nếu bật snapshot/rewrite) và theo dõi `rdb_last_cow_size`. Chốt ngắn: \"Tắt THP và chừa dư RAM vì COW khi fork có thể đẩy RSS gần gấp đôi.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Hiệu ứng Copy-On-Write (COW) sau `fork()`: các page bị cha ghi sửa đều bị nhân đôi vượt trần 24 GB RAM.",
+        "Tiến trình con `BGSAVE` luôn phải cấp phát sẵn bộ đệm nén LZF kích thước đúng bằng toàn bộ 18 GB dataset.",
+        "Hệ điều hành tự động giữ lại bản sao RAM của ba lần `BGSAVE` gần nhất trong kernel để phục vụ rollback.",
+        "Lệnh `BGSAVE` khiến tiến trình Redis chính tạm tắt eviction nhưng đồng thời nhân đôi mọi TTL của key cũ."
+      ],
+      "points": 2,
+      "question": "Một node Redis có dataset 18 GB chạy trên máy 24 GB RAM nhưng bị Linux OOM killer hạ gục đúng lúc `BGSAVE` chạy giữa đợt ghi cao điểm. Nguyên nhân chính là gì?",
+      "questionType": "single",
+      "analogy": "Hai người cùng cầm chung một bản thảo, nhưng người cha cứ sửa gần hết mọi trang buộc hệ thống phải photo ra hẳn một bản mới.",
+      "hint": "Tính tới cách nhân Linux xử lý các trang nhớ khi tiến trình cha tiếp tục ghi đè sau lệnh `fork()`.",
+      "level": "apply",
+      "topic": "redis-persistence",
+      "optionExplanations": {
+        "1": "RDB ghi luồng theo từng phần tử vào buffer nhỏ chứ không cấp phát nguyên cục 18 GB để nén file.",
+        "2": "Linux chỉ giữ các trang nhớ được chia sẻ cho tiến trình con còn sống; xong `BGSAVE` là thu hồi ngay.",
+        "3": "COW của hệ điều hành là thủ phạm trực tiếp đẩy RSS tăng vọt lên tiệm cận `2 × dataset` khi tỷ lệ ghi cao."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 60,
+      "explanation": "Chế độ `always` gọi `fsync()` sau mỗi đợt lệnh trong event loop (chậm nhưng giảm tối đa rủi ro mất dữ liệu). `everysec` gọi `fsync()` mỗi giây ở `bio` thread nên thông lượng rất tốt và khi sập nguồn thường chỉ mất khoảng 1–2 giây dữ liệu (đây là mặc định chuẩn). `no` phó mặc cho OS flush định kỳ (có thể mất tới ~30 giây khi mất điện). Chốt ngắn: \"everysec cân bằng (mất ~1–2s); always an toàn nhất nhưng nghẽn IOPS.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "`no` tắt hoàn toàn việc ghi ra file `appendonly.aof` và chỉ lưu thay đổi vào bộ đệm vòng RAM trong nhân.",
+        "`everysec` là điểm cân bằng chuẩn (mất tối đa ~1–2s); `always` bền nhất nhưng chậm; `no` nhanh nhưng mất nhiều.",
+        "`everysec` bảo đảm không bao giờ mất bất kỳ lệnh nào đã trả `OK` dù server mất nguồn điện ngay tức thì.",
+        "`always` chạy trong luồng phụ hoàn toàn không giảm throughput nên hầu hết production đều dùng mặc định."
+      ],
+      "points": 1,
+      "question": "So sánh ba chế độ `appendfsync` (`always`, `everysec`, `no`) của AOF về đánh đổi thực tế giữa độ bền dữ liệu và thông lượng ghi?",
+      "questionType": "single",
+      "analogy": "Như gửi từng trang hóa đơn ra bưu điện ngay, gom thành tập gửi mỗi giây, hay chờ khi nào đầy túi bưu điện tự lấy.",
+      "hint": "Xét ai thực hiện lời gọi `fsync` xuống đĩa và khoảng thời gian mất dữ liệu tối đa khi mất điện đột ngột.",
+      "level": "understand",
+      "topic": "redis-persistence",
+      "optionExplanations": {
+        "0": "`no` vẫn gọi `write()` vào OS page cache, chỉ là không ép `fsync()` mà để kernel tự quyết lúc xả đĩa.",
+        "2": "Các lệnh nằm trong buffer chưa qua lượt `fsync` giây kế tiếp vẫn bị mất nếu mất điện đột ngột.",
+        "3": "`always` ép `fsync` đồng bộ ngay từng lượt ghi trên luồng chính nên thông lượng tụt mạnh tùy IOPS đĩa."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 60,
+      "explanation": "Khi `BGSAVE` hoặc AOF rewrite ghi lượng lớn dữ liệu xuống cùng ổ đĩa, băng thông I/O bị bão hòa khiến `fdatasync()` của `bio` thread kéo dài quá 2 giây. Lúc này, main thread khi gọi `write()` vào AOF sẽ bị buộc trì hoãn tối đa ~2s để tránh dữ liệu dồn trong page cache (ghi nhận dòng log `Asynchronous AOF fsync is taking too long`). Cách giảm thiểu là dùng SSD NVMe nhanh, bật `no-appendfsync-on-rewrite yes` (nếu chấp nhận mất dữ liệu lâu hơn khi crash giữa lúc rewrite) hoặc tách riêng workload cache. Chốt ngắn: \"Đĩa bận làm fsync kẹt >2s sẽ kéo main thread khựng ngay cả với everysec.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "I/O đĩa bão hòa khiến `fsync` nền kẹt > 2s; main thread buộc chờ `fsync` cũ xong trước khi tiếp tục `write()`.",
+        "Mỗi khi `BGSAVE` bắt đầu, Redis tự động nâng mức `appendfsync` lên `always` cho tới khi file RDB ghi xong.",
+        "Tiến trình con `BGSAVE` bắt buộc chiếm 100% file descriptor mạng nên main thread không trả phản hồi về client.",
+        "Hàm `everysec` khóa toàn bộ keyspace trong 1 giây tròn để đồng bộ hóa `replid` giữa file AOF và file RDB."
+      ],
+      "points": 2,
+      "question": "Dù đã bật `appendfsync everysec` để xả đĩa ở luồng nền, vì sao thỉnh thoảng main thread của Redis vẫn bị khựng nhẹ trong 1–2 giây khi chạy trùng lúc `BGSAVE`?",
+      "questionType": "single",
+      "analogy": "Đưa thư cho người giao chạy nền nhưng khi người đó kẹt tắc đường hơn 2 giây thì nhân viên quầy buộc đứng đợi.",
+      "hint": "Chú ý tới việc `write()` trên Linux có thể bị chặn nếu một lời gọi `fsync()` trước đó trên cùng file đang kẹt quá 2 giây.",
+      "level": "apply",
+      "topic": "redis-persistence",
+      "optionExplanations": {
+        "1": "Redis không tự đổi sang `always`; ngược lại còn có tùy chọn `no-appendfsync-on-rewrite yes` để giảm tranh chấp đĩa.",
+        "2": "Tiến trình con không dùng socket mạng của client; nó chỉ tranh chấp băng thông ghi I/O đĩa với AOF `fsync`.",
+        "3": "AOF và RDB không khóa keyspace để đồng bộ `replid` với nhau; nghẽn đến từ hàng đợi đĩa của kernel."
+      }
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 60,
+      "explanation": "Nhờ `aof-use-rdb-preamble yes` (mặc định từ Redis 5+), phần đầu `base` mang định dạng RDB nhị phân nên restart nạp nhanh hơn nhiều lần so với replay triệu lệnh RESP, trong khi đuôi `incr` giữ độ bền từng giây. Đồng thời kiến trúc Multi-part AOF (Redis 7+) cho phép cha ghi thẳng sang file `incr` mới khi con đang tạo `base`, chấm dứt việc phải giữ rewrite buffer trùng lặp tốn RAM và CPU gửi qua pipe. Chốt ngắn: \"Hybrid + Multi-part AOF: restart nhanh như RDB, bỏ rewrite buffer tốn RAM.\"",
+      "mediaContent": "# redis.conf (Redis 7+)\nappendonly yes\nappendfsync everysec\naof-use-rdb-preamble yes\n\n# Trong thư mục appendonlydir/\nappendonly.aof.1.base.rdb\nappendonly.aof.1.incr.aof\nappendonly.aof.manifest",
+      "mediaType": "code",
+      "options": [
+        "Loại bỏ hoàn toàn lời gọi `fork()` và hiệu ứng Copy-On-Write mỗi khi Redis thực hiện tự động AOF rewrite.",
+        "Cho phép đồng bộ trực tiếp cả ba file lên S3 tự động và mã hóa toàn bộ nội dung bằng khóa AES-256 phần cứng.",
+        "Khởi động nhanh như RDB nhờ phần đầu `base.rdb`, và loại bỏ buffer rewrite trùng RAM nhờ tách file `incr`.",
+        "Giúp file `appendonly.aof.1.incr.aof` không bao giờ tăng kích thước quá 64 MB dù không cần rewrite định kỳ."
+      ],
+      "points": 1,
+      "question": "Cấu hình Redis 7+ ở trên mang lại hai ưu điểm vận hành lớn nào so với AOF đơn file thuần văn bản ở các bản Redis cũ?",
+      "questionType": "single",
+      "analogy": "Lưu tập hồ sơ nền dạng nén rồi kẹp thêm các tờ phụ lục mỏng rời nhau thay vì chép lại nguyên cuốn sổ dày.",
+      "hint": "So sánh tốc độ replay khi restart và cách Redis ghi lệnh mới trong khi tiến trình con đang thực hiện rewrite.",
+      "level": "understand",
+      "topic": "redis-persistence",
+      "optionExplanations": {
+        "0": "Rewrite vẫn cần `fork()` để tạo snapshot `base.rdb` nhất quán; multi-part chỉ bỏ AOF rewrite buffer trên RAM.",
+        "1": "Redis OSS không tự đẩy S3 hay mã hóa AES-256 tích hợp sẵn qua multi-part AOF.",
+        "3": "Khi có lệnh ghi mới, Redis vẫn mở thêm `incr` và chạy rewrite định kỳ khi vượt ngưỡng cấu hình."
+      },
+      "trace": [
+        {
+          "line": 4,
+          "note": "Ghi ảnh chụp base theo định dạng nhị phân RDB thay vì lệnh văn bản."
+        },
+        {
+          "line": 7,
+          "note": "Tệp base RDB khởi nguồn cho multi-part AOF."
+        },
+        {
+          "line": 8,
+          "note": "Tệp incr nối tiếp các lệnh ghi mới sau thời điểm base."
+        },
+        {
+          "line": 9,
+          "note": "Manifest ghi nhận thứ tự file nạp lại khi khởi động."
+        }
+      ]
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 45,
+      "explanation": "Khi `appendonly yes`, Redis luôn chọn nạp AOF (hoặc multi-part manifest) lúc boot và bỏ qua file `dump.rdb` độc lập vì AOF thường mất ít dữ liệu hơn. Nếu vô tình bật AOF trên một node đang chạy chỉ có RDB bằng `redis.conf` rồi restart ngay (thay vì `CONFIG SET appendonly yes` lúc đang chạy), node sẽ đọc file AOF rỗng và làm mất sạch dữ liệu trên RAM khi boot! Chốt ngắn: \"Bật cả hai thì Redis ưu tiên AOF; bật AOF mới nhớ đổi live trước khi restart.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Dừng khởi động ngay lập tức vì Redis cấm cấu hình đồng thời cả `save` RDB và `appendonly yes`.",
+        "Ưu tiên nạp `AOF` trước vì độ cập nhật của AOF thường đầy đủ và mới hơn snapshot `RDB`.",
+        "Ưu tiên nạp `RDB` trước vì dung lượng nhỏ hơn, sau đó chỉ đọc phần cuối `AOF` không phụ thuộc cấu hình.",
+        "Nạp song song cả hai file rồi so sánh timestamp từng key một để giữ lại phiên bản ghi có giờ mới hơn."
+      ],
+      "points": 1,
+      "question": "Khi một server Redis bật CẢ `RDB` và `AOF` khởi động lại sau sự cố, file nào được Redis ưu tiên nạp vào bộ nhớ trước?",
+      "questionType": "single",
+      "analogy": "Giữa tấm ảnh chụp cách đây một giờ và cuốn sổ ghi từng phút tới tận giây cuối cùng, nhân viên luôn đọc cuốn sổ chi tiết hơn.",
+      "hint": "Giữa hai tệp persistence, tệp nào thường lưu trạng thái mới và đầy đủ hơn?",
+      "level": "recognize",
+      "topic": "redis-persistence",
+      "optionExplanations": {
+        "0": "Redis cho phép và còn khuyến nghị bật cả hai (AOF cho khôi phục, RDB cho backup/DR gọn nhẹ).",
+        "2": "RDB không chứa marker vị trí AOF tương ứng nên Redis không thể ghép tùy tiện file RDB rời với `incr.aof` riêng.",
+        "3": "Redis không lưu timestamp sửa đổi trên từng key để gộp RDB với AOF kiểu merge."
+      }
+    },
+    {
+      "correctIndices": [0, 3],
+      "durationSeconds": 60,
+      "explanation": "Với Redis thuần cache, tắt `AOF`/`RDB` giúp loại bỏ áp lực I/O và COW khi `fork()`, miễn là DB gốc chịu được đợt warm-up nếu cache restart trắng. Khi replica đồng bộ toàn phần, `repl-diskless-sync yes` truyền thẳng RDB qua socket thay vì ghi đĩa. Riêng cụm state quan trọng, tuyệt đối không tắt cả RDB lẫn AOF; cần bật ít nhất AOF `everysec` và sao lưu snapshot ra object storage. Chốt ngắn: \"Cache thuần có thể tắt persistence nếu chịu được cold start; state phải giữ AOF + backup.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Cụm thuần Cache có thể tắt `AOF`/`RDB` để tránh COW RAM spike, nhưng phải bảo vệ DB trước rủi ro cold start.",
+        "Nên bật `appendfsync always` kèm `save 1 1` ngay trên cụm cache thuần để tăng tối đa độ an toàn khi khởi động.",
+        "Tắt persistence trên Master sẽ làm Replica ngừng sao chép toàn bộ lệnh ghi qua luồng replication thời gian thực.",
+        "Replication có thể bật `repl-diskless-sync yes` trên mạng nhanh để giảm nghẽn ghi RDB ra đĩa khi full resync."
+      ],
+      "points": 2,
+      "question": "Chọn tất cả thực hành ĐÚNG khi cân nhắc persistence giữa cụm Redis dùng thuần làm Cache so với cụm lưu State quan trọng. (Chọn nhiều đáp án)",
+      "questionType": "multi",
+      "analogy": "Đừng tốn tiền khóa két sắt cho tờ nháp tính toán tạm, nhưng đừng quên khởi động lại máy lạnh cũng cần biết chịu được cold start.",
+      "hint": "Nghĩ tới chi phí đĩa/fork COW ở cache và rủi ro khi tắt hết persistence nếu restart hoặc full resync xảy ra.",
+      "level": "understand",
+      "topic": "redis-persistence",
+      "optionExplanations": {
+        "1": "Bật cả `always` và snapshot liên tục trên cache thuần làm tụt mạnh thông lượng và tăng áp lực đĩa/COW không cần thiết.",
+        "2": "Replication stream hoạt động trên bộ nhớ qua socket độc lập với việc ghi AOF/RDB (chỉ full resync mới tạo RDB)."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 60,
+      "explanation": "Dù `fork()` không chép dữ liệu thật nhờ Copy-On-Write, nhân Linux vẫn phải sao chép toàn bộ **page table** của tiến trình cha trên main thread (thường tốn ~10 ms cho mỗi GB trên VM/Xen/hypervisor chậm, lên tới vài trăm ms ở 64 GB). Giải pháp bền vững là sharding thành nhiều instance Redis nhỏ hơn (ví dụ 8–16 GB/shard), tắt THP và giảm tần suất `save` hoặc chuyển backup sang replica. Chốt ngắn: \"Instance quá to kéo dài fork() vì page table lớn; hãy shard nhỏ 8–16 GB.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Chi phí sao chép page table lớn khi `fork()` chặn main thread tỷ lệ thuận với dung lượng RAM của instance.",
+        "Lệnh `BGSAVE` tự động quét CRC64 toàn bộ 64 GB dữ liệu ngay trên main thread trước khi tạo tiến trình con.",
+        "Cổng mạng nội bộ của máy ảo quá chậm khiến quá trình đẩy file RDB sang tiến trình con bị kẹt suốt 600 ms.",
+        "Số lượng client kết nối vượt quá 1.000 làm Redis phải đóng lần lượt từng socket cũ trước khi gọi `fork()`."
+      ],
+      "points": 2,
+      "question": "Khi theo dõi `INFO persistence`, bạn thấy `latest_fork_usec` tăng đều lên 600.000 (600 ms) trên máy ảo Redis 64 GB, gây giật latency định kỳ. Nguyên nhân gốc là gì?",
+      "questionType": "single",
+      "analogy": "Không cần bê lại cả thư viện sang phòng khác, nhưng vẫn phải photocopy toàn bộ tập mục lục quá dày trước khi mở cửa lại.",
+      "hint": "Lời gọi hệ thống `fork()` có sao chép dữ liệu thật hay chỉ sao chép cấu trúc quản lý địa chỉ bộ nhớ?",
+      "level": "apply",
+      "topic": "redis-persistence",
+      "optionExplanations": {
+        "1": "Checksum CRC64 chỉ được tính trên tiến trình con lúc ghi file RDB, không chặn main thread.",
+        "2": "`fork()` chia sẻ bộ nhớ ảo nội bộ ngay trong kernel chứ không truyền file RDB qua cổng mạng.",
+        "3": "Redis không đóng socket client khi `fork()`; thủ phạm chính là kích thước page table trên instance đơn quá lớn."
+      }
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 45,
+      "explanation": "Hàm `CRC16` sinh giá trị 0..65.535, nhưng Redis Cluster lấy `mod 16384` để bitmap `myslots` trong mọi gói `PING`/`PONG` gossip chỉ tốn `16384 / 8 = 2 KB` thay vì `8 KB` (65.536 slot sẽ quá tốn băng thông khi cluster có nhiều node trao đổi liên tục), đồng thời 16.384 slot vẫn chia tải tốt tới cỡ vài trăm đến 1.000 node. Chốt ngắn: \"16.384 slot giữ bitmap gossip đúng 2 KB, cân tải tốt.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Hàm băm `CRC16` trong thư viện chuẩn C chỉ tạo ra tối đa 16.384 giá trị nguyên dương phân biệt duy nhất.",
+        "Mỗi hash slot được ghim cố định với đúng một CPU core nên phần cứng không cho phép mở rộng quá con số này.",
+        "Bitmap slot trong gói gossip heartbeat chỉ nặng 2 KB, đủ mịn để cân tải cho cụm tới khoảng 1.000 node.",
+        "Hệ điều hành Linux mặc định giới hạn mỗi socket TCP của Redis Cluster tối đa đúng 16.384 kết nối đồng thời."
+      ],
+      "points": 1,
+      "question": "Redis Cluster chia không gian khóa thành đúng `16.384` hash slots (`CRC16(key) mod 16384`) chủ yếu vì lý do thiết kế nào?",
+      "questionType": "single",
+      "analogy": "Chọn sổ danh mục đúng 16.384 ô vừa đủ mịn để chia tải mà vẫn nhét vừa gọn một phong bì bưu điện mỗi lần báo cáo.",
+      "hint": "Tính xem bitmap đại diện 16.384 slot trong gói tin gossip heartbeat gửi liên tục giữa các node tốn bao nhiêu byte.",
+      "level": "recognize",
+      "topic": "redis-ha-cluster",
+      "optionExplanations": {
+        "0": "CRC16 có 65.536 giá trị (2^16); Redis cố ý lấy `mod 16384` để giảm băng thông bitmap gossip từ 8 KB xuống 2 KB.",
+        "1": "Một master giữ hàng nghìn slot trên cùng một event loop đơn luồng, không gắn slot với từng nhân CPU.",
+        "3": "Hash slot là phân vùng dữ liệu logic, hoàn toàn độc lập với giới hạn socket hay file descriptor của Linux."
+      }
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 60,
+      "explanation": "Khi mạng chập chờn với tốc độ ghi 5 MB/giây, `repl-backlog-size 1mb` bị ghi đè chỉ sau 0.2 giây. Replica kết nối lại sẽ không tìm thấy `offset` trong backlog nên tất cả cùng yêu cầu **full resync** (tạo RDB qua `fork()` COW + bão băng thông outbound) gây sập Master theo hiệu ứng domino. Hãy tính `repl-backlog-size ≈ tốc_độ_ghi_đỉnh × thời_gian_đứt_mạng_dự_kiến` (thường đặt 64–512 MB trên cụm bận). Chốt ngắn: \"Backlog nhỏ + mạng chập chờn = full resync storm kéo sập Master.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Các replica tự bỏ qua phần lệnh bị thiếu để tiếp tục bắt kịp tức thời và ghi nhận lại khóa trùng sau đó.",
+        "Master tự động mở rộng `repl-backlog-size` vô hạn trên RAM cho tới khi tất cả replica kết nối trở lại xong.",
+        "Offset bị ghi đè ngoài ring buffer khiến toàn bộ replica rơi vào full resync storm, `BGSAVE` dồn dập sập Master.",
+        "Redis tự động chuyển sang đọc trực tiếp từ file AOF cũ của replica nên không tốn bất kỳ băng thông mạng nào."
+      ],
+      "points": 1,
+      "question": "Trong replication `PSYNC2`, chuyện gì xảy ra khi hàng chục replica bị gián đoạn mạng ngắn mà cấu hình `repl-backlog-size` quá nhỏ (mặc định 1 MB)?",
+      "questionType": "single",
+      "analogy": "Băng ghi âm phát bù chỉ dài 10 giây nên khi người nghe mất sóng 30 giây quay lại đều phải phát lại từ đầu bộ phim.",
+      "hint": "So sánh tốc độ ghi dữ liệu trên Master trong vài phút mất mạng với dung lượng ring buffer 1 MB.",
+      "level": "understand",
+      "topic": "redis-ha-cluster",
+      "optionExplanations": {
+        "0": "Replication không bao giờ bỏ qua lệnh thiếu vì sẽ làm sai lệch dữ liệu vĩnh viễn giữa Master và Replica.",
+        "1": "Ring buffer có kích thước cố định theo cấu hình; Redis không tự mở rộng vô hạn tránh làm OOM Master.",
+        "3": "Master chỉ hỗ trợ partial resync từ ring buffer trong RAM; tràn backlog buộc kích hoạt full resync gửi RDB."
+      }
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 60,
+      "explanation": "Redis dùng asynchronous replication theo mặc định để giữ độ trễ ghi cực thấp: Master áp dụng lệnh trên RAM, trả `OK` ngay cho client rồi mới đẩy lệnh qua replication buffer tới Replica. Kể cả dùng `WAIT` (đồng bộ có giới hạn timeout), Redis vẫn không phải consensus engine tuyến tính mạnh như Raft/Paxos; dữ liệu đã được Master áp dụng trước failover vẫn có thể rẽ nhánh nếu Master cũ hồi phục hoặc mất mạng. Chốt ngắn: \"Redis replication là async; failover luôn có cửa sổ mất ghi mới nhất.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Sentinel luôn xóa bỏ 10 giây giao dịch cuối cùng sau khi failover để tránh lỗi lệch giờ đồng hồ giữa các node.",
+        "Cơ chế `appendfsync everysec` trên Replica tự động loại bỏ các lệnh đến từ Master nếu chưa qua đủ 1 giây.",
+        "Replication mặc định là bất đồng bộ; Master trả `OK` trước khi stream kịp tới replica nên failover mất ghi mới.",
+        "Replica chỉ được đồng bộ dữ liệu theo định kỳ mỗi khi Master hoàn thành một lượt `BGSAVE` tự động trong nền."
+      ],
+      "points": 2,
+      "question": "Ứng dụng đã nhận phản hồi `OK` từ Master cho lệnh ghi tiền thưởng, nhưng vài giây sau Master sập cứng và Sentinel bầu Replica lên thay thì dữ liệu vừa ghi biến mất. Vì sao?",
+      "questionType": "single",
+      "analogy": "Quầy chính ký nhận giấy rồi mới gửi bản sao cho chi nhánh; quầy chính cháy đúng lúc thư chưa kịp tới chi nhánh.",
+      "hint": "Đặt câu hỏi lệnh `SET` có chờ replica xác nhận trước khi trả `OK` cho client hay không.",
+      "level": "apply",
+      "topic": "redis-ha-cluster",
+      "optionExplanations": {
+        "0": "Sentinel không cố ý cắt 10 giây giao dịch; mất mát do replica chưa nhận kịp lệnh ghi trước khi Master sập.",
+        "1": "AOF chỉ quyết định việc ghi đĩa của replica chứ không từ chối lệnh replication nằm trên bộ nhớ của nó.",
+        "3": "Sau initial sync, Master đẩy luồng lệnh ghi liên tục qua socket, nhưng vẫn bất đồng bộ không đợi ACK."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 45,
+      "explanation": "Sentinel tách hai ngưỡng rất rõ ràng: `quorum` là số Sentinel đồng ý Master không phản hồi để chuyển từ `S_DOWN` sang `O_DOWN` (phát hiện sự cố). Sau đó, một Sentinel muốn trở thành leader thực hiện failover phải nhận được phiếu từ **ít nhất `max(quorum, majority)`** Sentinel (với 5 node, `majority = 5/2 + 1 = 3`). Nhờ vậy không bao giờ có hai phía bị chia cắt cùng bầu hai Master mới. Chốt ngắn: \"Quorum bật cờ O_DOWN; majority (>N/2) mới cấp quyền bầu leader failover.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "`quorum = 2` để đánh dấu `O_DOWN`; vẫn cần `majority = 3` phiếu bầu leader thì failover mới được thực thi.",
+        "`majority` là số replica tối thiểu phải đồng ý còn sống trước khi Sentinel được phép thay đổi địa chỉ Master.",
+        "Hai thông số này luôn phải đặt bằng nhau tuyệt đối, nếu khác nhau Redis Sentinel sẽ từ chối khởi động daemon.",
+        "`quorum = 2` là đủ để 2 Sentinel sống sót tự bầu leader và tiến hành failover ngay cả khi 3 node kia mất mạng."
+      ],
+      "points": 1,
+      "question": "Trong cụm 5 Redis Sentinel cấu hình `quorum = 2`, sự khác biệt giữa `quorum` và `majority` khi Master gặp sự cố là gì?",
+      "questionType": "single",
+      "analogy": "Hai người bảo vệ thấy khói là đủ nhấn chuông báo cháy, nhưng vẫn cần ít nhất ba thành viên ban chỉ huy ký tên giao người chỉ huy.",
+      "hint": "Tách bạch bước xác nhận Master thực sự chết (`O_DOWN`) với bước bầu duy nhất một Sentinel thực thi failover.",
+      "level": "recognize",
+      "topic": "redis-ha-cluster",
+      "optionExplanations": {
+        "1": "`majority` là quá bán trên tổng số tiến trình Sentinel, không phải số lượng Redis replica.",
+        "2": "Sentinel hoàn toàn cho phép `quorum < majority` (rất phổ biến: 5 Sentinel với `quorum = 2`, `majority = 3`).",
+        "3": "Nếu 3 node kia mất mạng thì không thể đạt `majority = 3` nên failover bị chặn nhằm tránh hai nhóm cùng bầu."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 60,
+      "explanation": "Nếu mạng chia cắt khiến Master cũ rớt khỏi cả Sentinel lẫn Replica, phía bên kia sẽ bầu Master mới sau ~5–10s. Trong lúc client cũ còn trỏ nhầm vào Master cô lập, cấu hình `min-replicas-to-write 1` + `min-replicas-max-lag 10` buộc Master cũ trả `-NOREPLICAS` thay vì nhận thêm ghi mới sẽ bị bỏ đi lúc mạng nối lại. Đánh đổi là nếu toàn bộ replica sập thật thì Master cũng ngừng ghi. Chốt ngắn: \"Giảm cửa sổ mất ghi split-brain, đổi lại giảm availability khi mất replica.\"",
+      "mediaContent": "# redis.conf trên Master\nmin-replicas-to-write 1\nmin-replicas-max-lag 10",
+      "mediaType": "code",
+      "options": [
+        "Tự động hủy toàn bộ kết nối đọc `GET` của client trên Master để dồn mọi lưu lượng truy vấn sang replica sống.",
+        "Chặn Master cũ bị cô lập nhận thêm ghi split-brain; đánh đổi availability khi mọi replica đồng loạt sập.",
+        "Biến Redis thành giao thức đồng thuận Raft mạnh tuyệt đối giúp cam kết không bao giờ mất bất kỳ lệnh ghi nào.",
+        "Giảm số lượng bản ghi bị trễ trong `repl-backlog` về 0 bằng cách dừng ghi AOF khi replica phản hồi chậm."
+      ],
+      "points": 2,
+      "question": "Cặp cấu hình trên giúp giảm thiểu rủi ro nào khi xảy ra phân mảnh mạng (split-brain) và đánh đổi kỹ thuật bắt buộc phải chấp nhận là gì?",
+      "questionType": "single",
+      "analogy": "Lệnh khóa tạm két tiền nếu quầy chính mất liên lạc với bảo vệ hơn 10 giây — thà tạm ngưng bán còn hơn ghi chồng hai sổ.",
+      "hint": "Tưởng tượng Master cũ bị cô lập một phía và phía còn lại đã bầu một replica làm Master mới.",
+      "level": "apply",
+      "topic": "redis-ha-cluster",
+      "optionExplanations": {
+        "0": "Cấu hình này chỉ chặn các lệnh ghi (`write`) bằng lỗi `-NOREPLICAS`; lệnh đọc vẫn chạy bình thường.",
+        "2": "Trong cửa sổ lag 10 giây trước khi chạm ngưỡng, Master cũ vẫn nhận ghi bất đồng bộ nên không phải strong consistency.",
+        "3": "Nó không tắt AOF mà từ chối lệnh ghi mới từ client khi số replica khỏe rơi xuống dưới ngưỡng 1."
+      },
+      "trace": [
+        {
+          "line": 2,
+          "note": "Yêu cầu ít nhất 1 replica còn kết nối khỏe với Master."
+        },
+        {
+          "line": 3,
+          "note": "Độ trễ ping/ACK từ replica không được vượt quá 10 giây."
+        }
+      ]
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 60,
+      "explanation": "Mọi lệnh đa key (`MGET`, `RPOPLPUSH`, `SINTER`) và Lua script trên Cluster yêu cầu toàn bộ key tham gia nằm trên cùng một hash slot (để bảo đảm tính nguyên tử và không phải 2PC xuyên shard). Khi gặp dấu `{...}` khác rỗng đầu tiên, Redis chỉ chạy `CRC16` trên phần ruột bên trong (`tenant:42`), ép mọi key cùng tenant rơi chung một master. Chốt ngắn: \"CROSSSLOT = lệch slot; dùng hash tag nhỏ {tenant:42} gom các key cần atomic.\"",
+      "mediaContent": "# Chạy trên Redis Cluster 3 master\nMGET tenant:42:profile tenant:42:cart\n# (error) CROSSSLOT Keys in request don't hash to the same slot\n\n# Lệnh sửa lại:\nMGET {tenant:42}:profile {tenant:42}:cart",
+      "mediaType": "code",
+      "options": [
+        "Hash tag tự động sao chép toàn bộ value của `tenant:42` sang mọi master trong Cluster để lệnh `MGET` chạy cục bộ.",
+        "Hash tag ép proxy nội bộ của Cluster tách `MGET` thành nhiều `GET` song song rồi tự gộp kết quả trả client.",
+        "Báo lỗi do thiếu dấu ngoặc nên Cluster không biết định dạng JSON của key; thêm `{}` bật parser tự điều phối.",
+        "Lệnh đa key/Lua buộc chung một slot; hash tag khiến Redis chỉ băm phần `tenant:42` nên hai key về cùng shard."
+      ],
+      "points": 2,
+      "question": "Vì sao Redis Cluster báo lỗi `CROSSSLOT` ở dòng 2 và hash tag `{tenant:42}` ở dòng 6 giải quyết vấn đề bằng cơ chế nào?",
+      "questionType": "single",
+      "analogy": "Dán chung một mã khu vực lên hai kiện hàng để đảm bảo cả hai luôn được xếp vào đúng cùng một hộc tủ.",
+      "hint": "Redis chỉ đưa chuỗi nằm giữa cặp `{` và `}` đầu tiên vào hàm `CRC16`.",
+      "level": "apply",
+      "topic": "redis-ha-cluster",
+      "optionExplanations": {
+        "0": "Redis Cluster không nhân bản key sang nhiều master; hash tag chỉ gom key vào cùng một hash slot.",
+        "1": "Redis Cluster không có proxy điều phối gộp lệnh ngầm; một node duy nhất phải giữ cả hai key khi chạy `MGET`.",
+        "2": "Dấu `{...}` là quy tắc hash tag chọn substring tính CRC16, không liên quan gì tới định dạng JSON."
+      },
+      "trace": [
+        {
+          "line": 2,
+          "note": "Hai key rơi vào hai giá trị CRC16 khác nhau."
+        },
+        {
+          "line": 3,
+          "note": "Cluster từ chối thực thi lệnh đa key xuyên shard."
+        },
+        {
+          "line": 6,
+          "note": "Chỉ băm chuỗi bên trong cặp dấu ngoặc nhọn đầu tiên."
+        }
+      ]
+    },
+    {
+      "correctIndices": [1, 2],
+      "durationSeconds": 60,
+      "explanation": "`MOVED <slot> <ip>:<port>` cho biết slot đã chuyển chủ sở hữu vĩnh viễn, nên smart client cập nhật bảng slot ánh xạ. Ngược lại, `ASK <slot> <ip>:<port>` xảy ra trong lúc slot đang migrate từng key: key này đã qua node đích nhưng key khác có thể vẫn còn ở node nguồn, nên client gửi `ASKING` kèm lệnh gốc đúng một lần mà không ghi đè slot cache. Chốt ngắn: \"MOVED đổi bảng slot vĩnh viễn; ASK giữ bảng cũ và kèm ASKING tạm thời.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Cả `MOVED` và `ASK` đều buộc client ngừng gửi lệnh toàn cluster và chờ Sentinel bầu xong master mới.",
+        "Khi nhận `MOVED`, client cập nhật slot cache nội bộ sang node mới rồi gửi thẳng lại lệnh gốc tới đó.",
+        "Khi nhận `ASK`, client KHÔNG sửa slot cache vĩnh viễn và phải gửi lệnh `ASKING` trước lệnh gốc tới node đích.",
+        "Lỗi `ASK` chỉ xuất hiện khi master đã mất kết nối hoàn toàn và client bị ép đọc tạm từ replica gần nhất."
+      ],
+      "points": 2,
+      "question": "Chọn tất cả khẳng định ĐÚNG khi phân biệt hai phản hồi chuyển hướng `MOVED` và `ASK` trên Redis Cluster. (Chọn nhiều đáp án)",
+      "questionType": "multi",
+      "analogy": "`MOVED` là thông báo đổi địa chỉ văn phòng lâu dài; `ASK` là tờ giấy nhắc tạm hôm nay tới kho phụ hỏi lấy một món.",
+      "hint": "Phân biệt trạng thái slot đã chuyển xong hoàn toàn với slot đang chuyển dở giữa hai node.",
+      "level": "understand",
+      "topic": "redis-ha-cluster",
+      "optionExplanations": {
+        "0": "Redis Cluster tự điều phối bằng gossip mà không dùng Sentinel; `MOVED`/`ASK` là định tuyến bình thường.",
+        "3": "`ASK` xuất hiện trong cửa sổ resharding/migration slot giữa hai master sống, không liên quan đến mất kết nối."
+      }
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 60,
+      "explanation": "Mặc định replica trên Cluster từ chối mọi lệnh đọc bằng lỗi `MOVED` trỏ ngược về master để giữ consistency. Khi client chủ động gửi lệnh `READONLY` (theo từng kết nối), replica cho phép đọc các key thuộc slot mà master của nó quản lý — rất hữu ích cho dữ liệu chịu được trễ nhẹ (như cấu hình, danh mục) nhưng không hợp với các luồng read-after-write khắt khe, và vẫn không giúp mở rộng thông lượng ghi của một hot shard. Chốt ngắn: \"Gửi READONLY để đọc từ replica Cluster, nhưng phải chấp nhận stale read.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Tự động giảm `CROSSSLOT` ở các lệnh `MGET` xuyên master vì replica giữ đầy đủ bản sao của cả 16.384 slot.",
+        "Gọi `SLAVEOF NO ONE` từ client đọc để replica tự đứng riêng nhận lưu lượng mà không gây mất dữ liệu mới.",
+        "Gửi `READONLY` trên kết nối tới replica; chấp nhận dữ liệu trễ (stale read) do replication bất đồng bộ.",
+        "Bật `READWRITE` trên replica để nó vừa nhận đọc song song vừa nhận các lệnh `SET` ghi nhẹ phân tán tải."
+      ],
+      "points": 2,
+      "question": "Trên Redis Cluster, bạn muốn san tải đọc bằng cách cho client gửi `GET` sang các replica. Cần bật lệnh nào và chấp nhận hạn chế gì?",
+      "questionType": "single",
+      "analogy": "Mở cửa cho khách xem bản photo tại quầy phụ: bớt chen lấn quầy chính nhưng có thể thấy thông tin trễ vài giây.",
+      "hint": "Mặc định replica trên Cluster sẽ trả `MOVED` về master khi nhận lệnh đọc.",
+      "level": "apply",
+      "topic": "redis-ha-cluster",
+      "optionExplanations": {
+        "0": "Mỗi replica chỉ sao chép duy nhất các slot của master tương ứng nó chứ không chứa toàn bộ cluster.",
+        "1": "`SLAVEOF NO ONE` cắt đứt replication khiến replica biến thành master cô lập với dữ liệu đóng băng.",
+        "3": "Replica của Redis Cluster mặc định ở chế độ chỉ nhận sync từ master, không chấp nhận lệnh ghi `SET` từ client."
+      }
+    },
+    {
+      "correctIndices": [0, 1, 2],
+      "durationSeconds": 90,
+      "explanation": "Hash tag phải có độ mịn đủ nhỏ (như `{user:1042}` hoặc `{order:991}` thay vì `{vn}` hay `{app}`), nếu không sẽ biến Cluster thành một node đơn nghẽn RAM/CPU. Thêm vào đó, mọi node trong Cluster trao đổi gói gossip `PING/PONG` định kỳ nên quy mô quá lớn (>500–1.000 node) khiến lưu lượng nền phình nhanh. Cuối cùng, replica chỉ san tải đọc (`READONLY`) chứ không chia tải ghi của master nóng. Chốt ngắn: \"Hash tag quá thô gây hot shard; gossip mesh phình nhanh trên trăm node.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Gossip mesh tăng theo O(N²) dễ làm tốn băng thông và CPU khi mở rộng Cluster vượt quá vài trăm đến 1.000 node.",
+        "Một node master lỗi nặng hay thiếu RAM có thể giữ nhiều hash slot nóng nhưng không tự chia tải ghi sang replica.",
+        "Hash tag quá thô như `{prod}` dồn toàn bộ dữ liệu vào đúng 1 slot/1 master, gây data skew và hot shard.",
+        "Khi thêm node mới, toàn bộ 16.384 slot phải ngừng nhận mọi lệnh đọc và ghi của cluster cho tới khi migrate xong."
+      ],
+      "points": 2,
+      "question": "Chọn tất cả rủi ro kiến trúc CÓ THẬT khi vận hành Redis Cluster ở quy mô lớn (lạm dụng hash tag hoặc mở rộng quá nhiều node). (Chọn nhiều đáp án)",
+      "questionType": "multi",
+      "analogy": "Dồn cả một phòng ban vào chung một tủ đồ làm tủ sập bản lề, còn hàng trăm bưu cục cứ gọi điện liên tục sẽ nghẽn đường dây.",
+      "hint": "Xét ảnh hưởng của hash tag `{app}` quá rộng, giới hạn mesh gossip và vấn đề shard nóng.",
+      "level": "apply",
+      "topic": "redis-ha-cluster",
+      "optionExplanations": {
+        "3": "Redis Cluster hỗ trợ migrate online từng key từng slot với `ASK` redirect, không khóa cứng toàn cụm."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 45,
+      "explanation": "Trong `Cache-Aside` (phổ biến nhất với Redis), code ứng dụng tự quản lý Redis và DB: đọc miss thì lấy DB rồi `SET`, ghi thì cập nhật DB rồi `DEL` cache. Ở `Read-Through` / `Write-Through`, ứng dụng chỉ gọi duy nhất lớp cache provider, và lớp đó chịu trách nhiệm nạp/ghi đồng bộ DB. Ở `Write-Behind`, cache trả thành công ngay và đẩy ghi xuống DB bất đồng bộ. Chốt ngắn: \"Cache-Aside: app tự điều phối Redis + DB; Through: cache làm trung gian.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "`Cache-Aside` để app tự đọc/ghi cả Redis lẫn DB; `Through` giao lớp cache đứng giữa làm cổng đồng bộ DB.",
+        "`Cache-Aside` ghi bất đồng bộ xuống DB theo batch cuối ngày, còn `Write-Through` bỏ qua hẳn việc lưu trữ DB.",
+        "`Write-Through` chỉ xóa cache sau khi cập nhật DB để giảm tải RAM và không bao giờ lưu nóng key vừa sửa.",
+        "`Read-Through` chỉ chạy được trên cơ sở dữ liệu NoSQL, còn `Cache-Aside` bắt buộc dùng transaction RDBMS."
+      ],
+      "points": 1,
+      "question": "Điểm khác biệt cốt lõi phân biệt `Cache-Aside` với `Read-Through` và `Write-Through` là ai chịu trách nhiệm đọc/ghi vào DB?",
+      "questionType": "single",
+      "analogy": "Cache-Aside là bạn tự tới tủ lạnh, hết thì tự chạy ra chợ mua; Read/Write-Through là bạn luôn gọi thẳng một quản gia lo hộ.",
+      "hint": "Quan sát xem code nghiệp vụ của ứng dụng có gọi trực tiếp Redis VÀ DB hay chỉ giao tiếp qua lớp cache.",
+      "level": "recognize",
+      "topic": "redis-caching-patterns",
+      "optionExplanations": {
+        "1": "Ghi bất đồng bộ theo batch là mô tả của `Write-Behind` (Write-Back), không phải `Cache-Aside`.",
+        "2": "`Write-Through` ghi đồng bộ cả vào cache lẫn DB trước khi trả về, khác với luồng cập nhật DB rồi xóa cache.",
+        "3": "Đây là mẫu kiến trúc ở tầng ứng dụng/cache provider, không bị khóa cứng vào SQL hay NoSQL."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 60,
+      "explanation": "Nếu dùng `SET` đè cache: Request A cập nhật DB (`v1`), tạm khựng GC/mạng; Request B cập nhật DB (`v2`) và `SET` cache thành `v2`; sau đó A tỉnh dậy `SET` đè cache về `v1` — thế là DB giữ `v2` còn cache kẹt `v1` tới khi hết TTL! Dùng `DEL` tránh kiểu race này giữa hai writer và không lãng phí công build lại cache cho key ít đọc. Kết hợp outbox/CDC xóa cache khi cần chắc chắn bước xóa không mất do crash. Chốt ngắn: \"DB write -> DEL cache an toàn hơn SET đè trước race giữa hai writer.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Lệnh `DEL` trong Redis chạy qua giao thức 2PC đồng bộ trực tiếp với transaction của PostgreSQL hoặc MySQL.",
+        "Ghi đè đồng thời dễ để A ghi giá trị cũ đè lên B vĩnh viễn; `DEL` gọn và tránh nạp nóng key ít ai đọc.",
+        "Lệnh `SET` luôn tốn thời gian O(N) khi ghi đè giá trị chuỗi cũ, trong khi `DEL` hoàn toàn không tạo network RTT.",
+        "Cập nhật rồi `DEL` đảm bảo tuyệt đối không bao giờ xảy ra một lần cache miss nào trong suốt giờ cao điểm."
+      ],
+      "points": 2,
+      "question": "Khi cập nhật dữ liệu trong `Cache-Aside`, vì sao luồng \"cập nhật DB rồi `DEL` cache\" thường an toàn hơn \"cập nhật DB rồi ghi đè (`SET`) cache\" khi có hai request ghi đồng thời?",
+      "questionType": "single",
+      "analogy": "Xóa trắng bảng giá để người xem kế tiếp ra lấy bảng mới nhất luôn an toàn hơn hai nhân viên chạy đua viết đè lên nhau.",
+      "hint": "Lần theo thứ tự: Request A ghi DB trước nhưng bị chậm mạng trước bước `SET` cache, Request B ghi DB và `SET` cache xong trước.",
+      "level": "apply",
+      "topic": "redis-caching-patterns",
+      "optionExplanations": {
+        "0": "Redis và RDBMS không tự chạy 2PC; hai hệ thống vẫn có thể lệch nhất thời nếu bước `DEL` lỗi.",
+        "2": "`SET` ghi đè là O(1) và cả hai lệnh đều tốn 1 RTT; ưu điểm chính nằm ở tránh race condition dữ liệu cũ.",
+        "3": "Xóa cache ngược lại sẽ tạo đúng một lần cache miss kế tiếp (lazy load), đổi lại loại bỏ giá trị ghi đè sai."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 90,
+      "explanation": "Đây là race condition hiếm nhưng có thật giữa luồng đọc chậm (A) và luồng ghi (B). Vì `UPDATE` DB + `DEL` vẫn chạy nhanh hơn khoảng trễ mạng/GC của A, A sẽ `SET` ngược `v1` suốt 1 giờ. Giảm rủi ro bằng cách đặt TTL ngắn hợp lý, dùng **delayed double-delete** (B xóa lại cache sau vài trăm ms bằng job nền), hoặc **CAS/version check bằng Lua** (chỉ `SET` cache nếu `version` lớn hơn bản đã ghi). Chốt ngắn: \"Chặn read-write race bằng version check Lua, delayed double-delete và TTL ngắn.\"",
+      "mediaContent": "# t1 (Reader A): GET profile:42 -> miss\n# t2 (Reader A): SELECT profile FROM db WHERE id=42 -> trả về v1\n# t3 (Writer B): UPDATE db SET profile=v2 WHERE id=42\n# t4 (Writer B): DEL profile:42\n# t5 (Reader A): SET profile:42 v1 EX 3600  <-- ghi đè dữ liệu cũ!",
+      "mediaType": "code",
+      "options": [
+        "Đảo thứ tự Writer B thành `DEL` cache trước khi `UPDATE` DB thì sẽ triệt tiêu 100% khả năng xuất hiện dữ liệu cũ.",
+        "Read-write race nạp ngược dữ liệu cũ; khắc phục bằng delayed double-delete, version check Lua hoặc TTL ngắn.",
+        "Bỏ hoàn toàn TTL trên key và chuyển sang chính sách `noeviction` để Writer B luôn nắm quyền ghi duy nhất.",
+        "Bật `appendfsync always` trên Redis để lệnh `DEL` ở t4 khóa luôn mọi lệnh `SET` cũ phát sinh từ Reader A."
+      ],
+      "points": 2,
+      "question": "Đoạn trace trên mô tả race condition nào của `Cache-Aside` và biện pháp giảm thiểu thực tế hợp lý nhất là gì?",
+      "questionType": "single",
+      "analogy": "Khách chụp lại tờ báo sáng rồi ra quầy chậm trễ, vô tình dán tờ báo sáng đè lên vị trí bản cập nhật chiều vừa xóa sạch.",
+      "hint": "Để ý khoảng thời gian 3600 giây dữ liệu cũ bị giữ sống và cách ngăn Reader A ghi giá trị cũ.",
+      "level": "apply",
+      "topic": "redis-caching-patterns",
+      "optionExplanations": {
+        "0": "Xóa cache trước khi sửa DB thậm chí còn dễ dính race hơn (reader đọc đúng lúc DB chưa kịp commit rồi ghi đè).",
+        "2": "Bỏ TTL sẽ biến lỗi ghi ngược `v1` thành sai lệch vĩnh viễn không bao giờ tự hồi phục.",
+        "3": "`appendfsync` chỉ ảnh hưởng độ bền ghi đĩa trên Redis, không hề nhận biết nguồn gốc phiên bản `v1` vs `v2`."
+      },
+      "trace": [
+        {
+          "line": 2,
+          "note": "Reader A đọc bản cũ v1 từ DB trước khi Writer B commit."
+        },
+        {
+          "line": 4,
+          "note": "Writer B xóa cache lúc key chưa được A ghi vào."
+        },
+        {
+          "line": 5,
+          "note": "Reader A hoàn tất muộn và ghi đè v1 lên cache suốt 1 giờ."
+        }
+      ]
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 60,
+      "explanation": "`Cache Stampede` (Breakdown) xảy ra khi một hot key hết hạn và hàng nghìn thread/pod cùng miss. Giải pháp tiêu chuẩn là **single-flight / distributed mutex** (chỉ 1 worker giữ `SET lock NX PX` vào DB, số còn lại chờ ngắn hoặc retry cache) hoặc **logical expiration / SWR** (không gắn hard TTL mà lưu trường `expire_at` trong payload; ai thấy quá hạn thì spawn worker nền cập nhật và tạm trả giá trị cũ ngay lập tức). Chốt ngắn: \"Chống Stampede bằng mutex/single-flight hoặc logical expiration (SWR).\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Đổi `maxmemory-policy` sang `noeviction` để Redis tự giữ lại hot key đã quá hạn TTL cho tới khi DB rảnh tải.",
+        "Dùng single-flight/mutex để 1 worker nạp DB, hoặc logical expiration (SWR) trả tạm bản cũ khi làm mới nền.",
+        "Dựng thêm Bloom filter đặt phía trước Redis để lọc bỏ các request truy cập vào đúng hot key khi key vừa rơi.",
+        "Tăng thêm Random TTL jitter 10 giây cho đúng hot key duy nhất đó để các request tự động lệch nhau khi hết hạn."
+      ],
+      "points": 1,
+      "question": "Khi một hot key duy nhất vừa hết hạn đúng giờ cao điểm khiến hàng nghìn request cùng đập thẳng xuống DB (`Cache Stampede`), chiến lược nào xử lý sạch nhất?",
+      "questionType": "single",
+      "analogy": "Cử duy nhất một người chạy vào kho kiểm tra bảng giá rồi dán ra ngoài cho cả trăm người đứng chờ thay vì để tất cả xông vào.",
+      "hint": "Đảm bảo chỉ duy nhất một tiến trình dựng lại dữ liệu, hoặc dùng bản cũ tạm trong lúc làm mới nền.",
+      "level": "understand",
+      "topic": "redis-caching-patterns",
+      "optionExplanations": {
+        "0": "Chính sách eviction không vô hiệu hóa TTL; khi key quá hạn Redis vẫn trả cache miss bình thường.",
+        "2": "Bloom filter chỉ giải quyết Penetration (ID không tồn tại); hot key có thật nên Bloom filter vẫn cho đi qua hết.",
+        "3": "Một key duy nhất chỉ có đúng một mốc hết hạn nên TTL jitter không tách rời được hàng nghìn request tới sau đó."
+      }
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 60,
+      "explanation": "`Cache Penetration` vượt qua cache vì DB trả rỗng nên code không ghi gì vào Redis. Chống hiệu quả bằng validate miền ID ngay tại gateway + **cache null/sentinel ngắn** (30–60s) để chặn lặp cùng ID giả. Khi kẻ tấn công xoay ID ngẫu nhiên liên tục (phình RAM nếu cache null), **Bloom filter** đặt trước Redis/DB loại ngay gần 100% ID không tồn tại (chấp nhận false positive nhỏ đi xuống kiểm DB bình thường, tuyệt đối không false negative). Chốt ngắn: \"Penetration = validate + Bloom filter + cache null TTL ngắn.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Dùng single-flight mutex cho mọi ID âm/ngẫu nhiên rồi nâng TTL cache null lên vĩnh viễn không cần hết hạn.",
+        "Bật `READONLY` trên mọi Redis replica để phân tán toàn bộ lượng cache miss ra nhiều máy trước khi vào DB.",
+        "Tăng thêm TTL jitter ngẫu nhiên cho toàn bộ sản phẩm thật trong kho để tách đều tải xuống DB nền.",
+        "Validate đầu vào + Bloom filter lọc ID không tồn tại, kèm cache giá trị sentinel/null với TTL ngắn (30–60s)."
+      ],
+      "points": 2,
+      "question": "Một endpoint `/api/products/{id}` bị tấn công quét liên tục hàng triệu `id` ngẫu nhiên không tồn tại (`Cache Penetration`) gây nghẽn DB. Cách phòng thủ hai tầng nào hiệu quả nhất?",
+      "questionType": "single",
+      "analogy": "Kiểm tra sổ danh mục tại cổng trước khi bước vào kho, và nếu lỡ tra một mã không có thì ghi tạm mẩu giấy nhớ vài chục giây.",
+      "hint": "Kết hợp bộ lọc từ chối nhanh ID chắc chắn vắng mặt với cơ chế chặn lặp lại cùng một ID ma.",
+      "level": "apply",
+      "topic": "redis-caching-patterns",
+      "optionExplanations": {
+        "0": "Nếu mỗi request dùng một ID khác nhau thì mutex vô tác dụng, còn cache null vĩnh viễn dễ làm đầy RAM (OOM).",
+        "1": "Khi key không tồn tại, đọc từ replica vẫn miss và vẫn đổ thẳng toàn bộ câu `SELECT` vào DB gốc.",
+        "2": "Jitter chỉ chống Avalanche của key có thật cùng hết hạn chứ không chặn request quét ID giả không tồn tại."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 45,
+      "explanation": "`Cache Avalanche` xảy ra khi hàng loạt key cùng hết hạn vào một thời điểm (hoặc toàn bộ cụm Redis sập). Với Avalanche do TTL đồng bộ, giải pháp rẻ và hiệu quả nhất là thêm **TTL jitter** (ví dụ cộng ±10–20% ngẫu nhiên). Ngoài ra cần chuẩn bị thêm circuit breaker, L1 in-process cache và rate limiting để bảo vệ DB nếu toàn bộ tầng Redis gặp sự cố. Chốt ngắn: \"Avalanche do TTL đồng bộ: luôn cộng random jitter 10–20%.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Cộng thêm TTL jitter ngẫu nhiên (ví dụ `86400 + rand(0, 7200)`) để rải đều thời điểm hết hạn của các key.",
+        "Bật `appendfsync everysec` để file AOF giữ tạm các key hết hạn trong đĩa khi DB chính đang quá tải.",
+        "Chuyển hết các lệnh `SET EX` sang một pipeline duy nhất để Redis lưu mốc thời gian hết hạn gọn hơn.",
+        "Gắn thêm hash tag `{catalog}` cho toàn bộ 5 triệu key sản phẩm để Cluster kiểm tra active expiry nhanh hơn."
+      ],
+      "points": 1,
+      "question": "Job warm-up hàng đêm nạp 5 triệu key sản phẩm vào Redis với cùng `EX 86400`, khiến đúng 02:00 đêm hôm sau toàn bộ key hết hạn đồng loạt làm DB quá tải (`Cache Avalanche`). Giải pháp đơn giản nhất là gì?",
+      "questionType": "single",
+      "analogy": "Thay vì đặt tất cả đồng hồ báo thức đúng 7 giờ sáng khiến cả tầng chen nhau, chỉnh lệch ngẫu nhiên trong khoảng 7:00–7:30.",
+      "hint": "Làm thế nào để 5 triệu mốc hết hạn phân tán đều ra thay vì rơi cùng một giây?",
+      "level": "understand",
+      "topic": "redis-caching-patterns",
+      "optionExplanations": {
+        "1": "AOF chỉ phục vụ khôi phục khi Redis restart, không dùng để phục vụ dữ liệu hết hạn cho client.",
+        "2": "Gom vào một pipeline càng làm các key cùng nhận gần như y hệt một timestamp hết hạn.",
+        "3": "Hash tag `{catalog}` dồn hết 5 triệu key vào một shard duy nhất, tạo thảm họa hot shard/OOM."
+      }
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 60,
+      "explanation": "Vì Redis Cluster định tuyến theo key nên **Hot Key** luôn dồn toàn bộ tải lên một shard. Thêm master không giúp ích gì. Với tải đọc lớn, đưa **L1 local cache** (ví dụ in-process TTL 1–5s kèm broadcast invalidate qua Pub/Sub nếu cần) cắt 95–99% RPS khỏi Redis, hoặc tách bản sao `flash:item:1:s0..sN` rải đều sang nhiều slot/shard. Với counter ghi nóng, shard counter thành `N` bucket rồi cộng dồn khi đọc. Chốt ngắn: \"Hot key: dùng L1 local cache trong app + replica hoặc key splitting.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Đóng gói `GET flash:item:1` trong Lua `EVALSHA` để Redis chuyển việc thực thi lệnh sang các luồng I/O phụ.",
+        "Thêm gấp đôi số lượng master node vào Redis Cluster để thuật toán CRC16 tự chia tách key `flash:item:1` ra đều.",
+        "Tăng cấu hình `maxmemory` của shard đang nóng lên gấp đôi để mở rộng trần RPS tối đa của main thread.",
+        "Đệm L1 local cache ngắn hạn (vài giây) ngay trong process app, kết hợp read replica hoặc key splitting nếu ghi/đếm."
+      ],
+      "points": 2,
+      "question": "Trong đợt flash sale, duy nhất một key `flash:item:1` hứng 250.000 RPS vượt quá giới hạn băng thông và CPU của một Redis master shard dù các shard khác còn rất rảnh. Cách xử lý phù hợp nhất là gì?",
+      "questionType": "single",
+      "analogy": "Cả thành phố chen vào một quầy phát tờ rơi duy nhất; cách tốt nhất là phát sẵn ở từng văn phòng chi nhánh ngay cạnh bàn làm việc.",
+      "hint": "Redis Cluster không tự nhân bản một hot key sang các master khác; cần giữ tải nóng gần ứng dụng hoặc tách key.",
+      "level": "apply",
+      "topic": "redis-caching-patterns",
+      "optionExplanations": {
+        "0": "Lua vẫn chạy hoàn toàn trên main thread duy nhất; bọc `GET` đơn giản còn tăng nhẹ chi phí CPU.",
+        "1": "Một key đơn lẻ luôn ánh xạ vào đúng một hash slot trên duy nhất một master, dù cluster có 100 master.",
+        "2": "RAM không nâng thông lượng đơn luồng hay băng thông card mạng của một node Redis đơn lẻ."
+      }
+    },
+    {
+      "correctIndices": [1, 3],
+      "durationSeconds": 60,
+      "explanation": "Tên key trên Redis chiếm RAM trực tiếp cho từng bản ghi (một key dài 60 byte trên 50 triệu key ngốn 3 GB chỉ riêng phần tên!). Nên chuẩn hóa dạng `svc:entity:id:attr` ngắn gọn dùng dấu `:`. Về eviction, mọi chính sách `volatile-*` chỉ loại các key có TTL; nếu ứng dụng quên gắn TTL cho lượng lớn key rác, Redis sẽ tiến tới `OOM` dù còn đầy dữ liệu nguội không TTL. Chốt ngắn: \"Key ngắn rõ namespace; chạy volatile-* tuyệt đối không bỏ quên TTL.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Dùng dấu cách và ký tự xuống dòng trong key để tách trường dễ đọc khi kiểm tra trực quan qua `redis-cli`.",
+        "Khi dùng policy `volatile-lru`, key lỡ quên gắn TTL sẽ không bao giờ bị evict và có thể gây tràn `maxmemory`.",
+        "Luôn dùng UUID 36 ký tự nối thêm tên class Java đầy đủ vào mọi key để tránh đụng độ trên toàn hệ thống.",
+        "Giữ namespace rõ nhưng ngắn gọn (`u:42:cfg`) vì hàng chục triệu key dài sẽ ngốn thêm hàng GB RAM vô ích."
+      ],
+      "points": 2,
+      "question": "Chọn tất cả nguyên tắc ĐÚNG khi thiết kế key naming và quản lý TTL trên Redis production dùng chung nhiều team. (Chọn nhiều đáp án)",
+      "questionType": "multi",
+      "analogy": "Đặt nhãn ngắn gọn có mã phòng ban để dễ phân loại mà không tốn giấy, và luôn ghi rõ ngày hủy cho hồ sơ tạm.",
+      "hint": "Xét chi phí RAM của tên key quá dài khi nhân với hàng chục triệu bản ghi và rủi ro của `volatile-*` với key không TTL.",
+      "level": "understand",
+      "topic": "redis-caching-patterns",
+      "optionExplanations": {
+        "0": "Khoảng trắng/xuống dòng làm lỗi script shell, khó parse lệnh và phá vỡ chuẩn naming dùng dấu hai chấm `:`.",
+        "2": "Key dài 80–100 byte nhân với 50 triệu key sẽ đốt thêm hàng GB RAM chỉ để lưu chuỗi tên thừa thãi."
+      }
+    },
+    {
+      "correctIndices": [1, 2, 3],
+      "durationSeconds": 90,
+      "explanation": "`Write-Behind` gom nhiều lần ghi nhỏ (như lượt xem bài viết, metric đếm nhanh, tọa độ GPS tạm) vào Redis rồi batch-upsert xuống DB giúp giảm cực mạnh IOPS ghi DB. Tuy nhiên bạn phải chấp nhận nguy cơ mất dữ liệu chưa flush (nếu Redis lỗi/evict), độ trễ nhìn thấy trên DB gốc và sự phức tạp vận hành worker flush idempotent/DLQ. Chốt ngắn: \"Write-Behind nhanh nhưng dễ mất buffer; chỉ hợp dữ liệu chịu được trễ/mất nhẹ.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Đảm bảo mạnh nhất về ACID đa bảng nên đây là mẫu mặc định được khuyến nghị cho hạch toán số dư ngân hàng.",
+        "Worker flush bắt buộc phải xử lý idempotent, retry, dead-letter queue và thứ tự ghi khi có sự cố DB tạm thời.",
+        "Nếu Redis sập hoặc bị evict trước khi worker flush kịp, dữ liệu vừa trả thành công cho client sẽ mất vĩnh viễn.",
+        "Trong cửa sổ trước khi flush, các báo cáo đọc trực tiếp từ DB gốc sẽ nhìn thấy dữ liệu cũ hơn trên Redis."
+      ],
+      "points": 2,
+      "question": "Chọn tất cả đánh đổi và rủi ro ĐÚNG khi triển khai mẫu `Write-Behind` (Write-Back) caching dùng Redis làm buffer rồi flush batch xuống DB nền. (Chọn nhiều đáp án)",
+      "questionType": "multi",
+      "analogy": "Ghi tạm doanh thu lên tấm bảng trắng rồi cuối giờ mới gom vào sổ cái: viết rất nhanh nhưng cúp điện/xóa nhầm là mất sổ.",
+      "hint": "Nhớ rằng client đã nhận `OK` trước khi dữ liệu thực sự nằm trong DB bền vững.",
+      "level": "apply",
+      "topic": "redis-caching-patterns",
+      "optionExplanations": {
+        "0": "`Write-Behind` hy sinh durability và consistency để lấy thông lượng ghi cao; tuyệt đối không hợp hạch toán tiền tệ lõi."
+      }
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 45,
+      "explanation": "Tách `SETNX` và `EXPIRE` tạo ra cửa sổ lỗi không nguyên tử: nếu tiến trình client crash, mất mạng hoặc gặp OOM ngay giữa hai lệnh, `lock:order:42` tồn tại mãi mãi không bao giờ giải phóng (deadlock toàn cục). Lệnh `SET key value NX PX ms` (từ Redis 2.6.12) gộp đặt chỉ khi chưa có (`NX`) và gán TTL mili-giây (`PX`) trong một thao tác đơn luồng nguyên tử. Chốt ngắn: \"Acquire lock tối thiểu phải là SET key token NX PX ms.\"",
+      "mediaContent": "# Cách sai (2 lệnh rời nhau):\nSETNX lock:order:42 \"req-abc\"\nEXPIRE lock:order:42 30\n\n# Cách đúng (1 lệnh nguyên tử):\nSET lock:order:42 \"req-abc\" NX PX 30000",
+      "mediaType": "code",
+      "options": [
+        "Lệnh `SETNX` luôn chậm hơn `SET` gần mười lần vì Redis phải chạy thêm thao tác kiểm tra chuỗi trước khi ghi.",
+        "`SET ... NX PX` tự động phát sinh thêm fencing token tăng đơn điệu giúp chặn client cũ bị GC pause.",
+        "Lệnh `EXPIRE` không nhận độ chính xác tới giây cho các key được tạo bằng `SETNX` nên TTL tự rơi về mặc định.",
+        "Hai lệnh không nguyên tử: client sập sau `SETNX` sẽ tạo deadlock vĩnh viễn vì lock không hề có hạn TTL."
+      ],
+      "points": 1,
+      "question": "Vì sao cách tách `SETNX` rồi `EXPIRE` ở dòng 2–3 là lỗi kinh điển so với lệnh `SET ... NX PX` ở dòng 6?",
+      "questionType": "single",
+      "analogy": "Như khóa trái cửa kho rồi mới định bước đi viết giấy hẹn giờ mở; lỡ ngất giữa đường là căn kho bị niêm phong vĩnh viễn.",
+      "hint": "Đặt câu hỏi điều gì xảy ra nếu client bị kill hoặc đứt kết nối ngay sau dòng 2.",
+      "level": "recognize",
+      "topic": "redis-locks-lua",
+      "optionExplanations": {
+        "0": "Cả hai đều có độ phức tạp O(1); vấn đề nghiêm trọng là thiếu tính nguyên tử gây nguy cơ deadlock vĩnh viễn.",
+        "1": "`SET NX PX` chỉ tạo khóa có TTL nguyên tử, không tự sinh fencing token hay kiểm soát thứ tự phía DB.",
+        "2": "`EXPIRE` vẫn hoạt động bình thường trên key tạo bằng `SETNX` nếu lệnh thực sự tới được Redis."
+      },
+      "trace": [
+        {
+          "line": 2,
+          "note": "Tạo lock không có TTL."
+        },
+        {
+          "line": 3,
+          "note": "Nếu client crash giữa dòng 2 và dòng 3, lock treo vĩnh viễn."
+        },
+        {
+          "line": 6,
+          "note": "Gộp tạo khóa, kiểm tra chưa tồn tại và đặt TTL trong 1 lệnh atomic."
+        }
+      ]
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 60,
+      "explanation": "Nếu gọi thẳng `DEL`, Client A bị chậm quá TTL sẽ xóa mất khóa đang thuộc sở hữu hợp lệ của Client B, làm cả C cũng lọt vào critical section. Ngay cả khi tách `GET` và `DEL` thành hai lệnh riêng ở client vẫn dính race condition (TTL vừa hết hạn giữa hai lệnh!). Bọc trong Lua giúp toàn bộ kiểm tra token duy nhất rồi xóa diễn ra nguyên tử trên main thread. Chốt ngắn: \"Nhả lock bằng Lua compare-and-delete theo token riêng.\"",
+      "mediaContent": "-- Lua compare-and-delete khi nhả lock\nif redis.call(\"GET\", KEYS[1]) == ARGV[1] then\n  return redis.call(\"DEL\", KEYS[1])\nelse\n  return 0\nend",
+      "mediaType": "code",
+      "options": [
+        "Chống xóa nhầm lock của client khác khi lock cũ hết TTL, và đảm bảo kiểm-tra-rồi-xóa chạy hoàn toàn nguyên tử.",
+        "Giảm một nửa dung lượng RAM của key khóa nhờ nén giá trị token thành mã SHA1 lưu ngay bên trong Lua.",
+        "Cho phép một lock key tồn tại song song trên nhiều master Cluster mà không cần dùng hash tag `{...}`.",
+        "Tự động gửi thông báo Push về cho Client B biết Client A vừa kết thúc tác vụ để khỏi phải retry đợi hết TTL."
+      ],
+      "points": 1,
+      "question": "Vì sao phải bọc bước `GET` so khớp token và `DEL` trong Lua script thay vì gọi `DEL` thẳng hoặc tách hai lệnh từ client?",
+      "questionType": "single",
+      "analogy": "Trước khi tháo ổ khóa nhà kho, phải kiểm tra chìa của mình còn khớp ổ hiện tại không — tránh tháo nhầm ổ khóa người ca sau vừa thay.",
+      "hint": "Tưởng tượng Client A bị chậm vượt TTL khiến Client B đã kịp giành lock trước khi Client A gọi lệnh xóa.",
+      "level": "understand",
+      "topic": "redis-locks-lua",
+      "optionExplanations": {
+        "1": "Lua script không nén giá trị key khóa; nó bảo đảm atomicity cho thao tác compare-and-delete.",
+        "2": "Lua trên Cluster vẫn chỉ tác động 1 slot; ở đây chỉ có duy nhất 1 key `KEYS[1]` nên luôn hợp lệ.",
+        "3": "Script này chỉ `GET` và `DEL` đơn thuần, không phát bất kỳ tín hiệu Pub/Sub hay notification nào."
+      },
+      "trace": [
+        {
+          "line": 2,
+          "note": "Kiểm tra giá trị token chủ sở hữu hiện tại của khóa."
+        },
+        {
+          "line": 3,
+          "note": "Chỉ xóa nếu khớp đúng token do chính client này cấp."
+        },
+        {
+          "line": 5,
+          "note": "Không khớp thì trả 0, tuyệt đối không đụng vào khóa của client khác."
+        }
+      ]
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 60,
+      "explanation": "Mọi khóa dựa trên lease thời gian (kể cả có watchdog hay Redlock) đều chỉ ngăn lỗi ở mức xác suất nếu thiếu sự bảo vệ ở tầng lưu trữ. Giải pháp chuẩn là **Fencing Token** — một bộ đếm nguyên tăng đơn điệu do dịch vụ khóa cấp (Redis `INCR` hoặc seq DB/ZooKeeper/etcd). Mỗi lệnh ghi xuống DB gửi kèm token và câu SQL kiểm `WHERE fence < $token`, từ chối thẳng mọi client cũ tỉnh dậy sau GC pause hay kẹt mạng. Chốt ngắn: \"Muốn đúng đắn tuyệt đối trước pause/delay, DB phải kiểm fencing token tăng đơn điệu.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Tăng gấp ba giá trị lease TTL từ 10 giây lên 30 giây để tuyệt đối không còn pause nào vượt qua nổi giới hạn.",
+        "Đặt thêm background Watchdog thread nằm trong cùng JVM của Client A để tự động gia hạn TTL mỗi 3 giây.",
+        "Dùng Fencing Token tăng đơn điệu (33, 34...) và ép tầng DB/storage từ chối ghi nếu `token < last_token`.",
+        "Chuyển toàn bộ `DEL` nhả lock sang Lua script compare-and-delete để Client A không bao giờ chạm tới được DB."
+      ],
+      "points": 2,
+      "question": "Client A acquire lock Redis (TTL 10s), sau đó bị Stop-The-World GC pause 15s. Client B giành lock và ghi bản mới lên DB. Khi A tỉnh dậy và vẫn cố ghi đè dữ liệu cũ, cơ chế nào chặn đứng lỗi này?",
+      "questionType": "single",
+      "analogy": "Nhân viên ngân hàng kiểm tra số thứ tự trên phiếu lệnh: dù khách cầm phiếu số 33 bị ngủ quên tới sau phiếu 34, ngân hàng vẫn từ chối.",
+      "hint": "Redis không thể ngăn nổi một request HTTP/SQL đang bay từ A tới DB; bên nào phải đứng ra từ chối A?",
+      "level": "apply",
+      "topic": "redis-locks-lua",
+      "optionExplanations": {
+        "0": "Độ trễ mạng hay GC pause không có cận trên cứng tuyệt đối (worst-case unbounded); tăng TTL chỉ giảm xác suất chứ không loại bỏ.",
+        "1": "Trong lúc JVM bị Stop-The-World GC pause 15s, Watchdog thread nằm trong cùng JVM đó cũng bị đóng băng y hệt.",
+        "3": "Lua compare-and-delete chỉ bảo vệ thao tác nhả lock trên Redis, hoàn toàn không chặn nổi A đã cầm sẵn task đi ghi DB."
+      }
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 60,
+      "explanation": "Khi khó ước lượng chính xác thời gian thực thi tác vụ, `Watchdog` (ví dụ trong Redisson) đặt lease ban đầu ngắn (30s) và mở background timer gia hạn lại 30s mỗi 10s chừng nào thread làm việc vẫn sống và giữ token khớp. Nhờ vậy tác vụ hợp lệ dài không rơi lock sớm, mà crash thật vẫn giải phóng lock nhanh. Dù vậy, nếu cả process bị pause lâu hơn TTL hoặc mất mạng tới Redis, watchdog không cứu nổi — vẫn cần fencing token cho safety. Chốt ngắn: \"Watchdog giữ lock cho tác vụ dài hợp lệ, nhưng không thay được fencing token.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Thay thế hoàn toàn nhu cầu dùng Fencing Token ở tầng DB cho các giao dịch hạch toán tài chính nghiêm ngặt.",
+        "Đồng bộ khóa tự động sang nhiều trung tâm dữ liệu khác nhau theo giao thức đồng thuận Raft không mất gói.",
+        "Đảm bảo khóa được giữ an toàn vĩnh viễn kể cả khi container chứa ứng dụng bị OOM kill đột ngột ở giữa lệnh.",
+        "Giúp tác vụ hợp lệ chạy lâu hơn TTL không bị mất khóa, nhưng bất lực trước GC pause toàn cục hoặc rớt mạng."
+      ],
+      "points": 1,
+      "question": "Vai trò thực tế của cơ chế `Watchdog` (tự động gia hạn lease lock định kỳ) là gì và giới hạn cốt lõi nào nó KHÔNG thể khắc phục?",
+      "questionType": "single",
+      "analogy": "Chiếc đồng hồ nhắc gia hạn vé đỗ xe tự động chạy ổn khi bạn còn tỉnh táo; nhưng nếu cả người lẫn đồng hồ đều bất tỉnh thì hết giờ vẫn mất chỗ.",
+      "hint": "Đặt `Watchdog` vào bối cảnh tiến trình xử lý hợp lệ chậm vs tiến trình bị treo toàn bộ hoặc mất mạng tới Redis.",
+      "level": "understand",
+      "topic": "redis-locks-lua",
+      "optionExplanations": {
+        "0": "Watchdog không cấp thứ tự đơn điệu cho DB nên không chặn nổi client bị freeze rồi tỉnh dậy ghi trễ.",
+        "1": "Watchdog chỉ là timer ở phía client gửi `PEXPIRE` định kỳ tới khóa hiện có, không biến Redis thành Raft.",
+        "2": "Container OOM kill sẽ ngừng hẳn gia hạn để TTL tự hết và giải phóng khóa — đây chính là hành vi mong muốn."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 60,
+      "explanation": "Kleppmann chỉ ra rằng Redlock dựa trên timing/monotonic clock: một cú nhảy đồng hồ NTP, fsync/I/O stall hay GC pause dài đủ làm hai client cùng tin mình giữ lock hợp lệ. Ngoài ra, vì không có bộ đếm fencing token tăng đơn điệu được storage kiểm chứng, Redlock chỉ phù hợp cho **efficiency lock** (tránh tốn công làm trùng việc vô ích). Với **correctness lock** nghiêm ngặt, ưu tiên hệ thống đồng thuận mạnh (etcd/ZooKeeper/SQL unique constraint + fencing). Chốt ngắn: \"Redlock nhạy clock drift và thiếu fencing; chỉ hợp efficiency lock.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Phụ thuộc giả định đồng hồ không nhảy (clock drift/NTP jump) và không phát sinh fencing token chuẩn ở DB.",
+        "Tốc độ acquire của Redlock quá chậm (mất tối thiểu 30 giây mỗi lần) nên không bao giờ dùng nổi cho web API.",
+        "Lệnh `DEL` trong Redlock không thể chạy được cùng Lua script nên luôn gây rò rỉ khóa sau lần lỗi đầu tiên.",
+        "Redlock bắt buộc cả 5 node Redis phải cấu hình đồng bộ `Master-Replica` chung một cụm Sentinel duy nhất."
+      ],
+      "points": 1,
+      "question": "Trong cuộc tranh luận kỹ thuật quanh thuật toán `Redlock` (Martin Kleppmann critique), hai hạn chế cốt lõi khiến Redlock KHÔNG đủ bảo đảm tính đúng đắn tuyệt đối (correctness) là gì?",
+      "questionType": "single",
+      "analogy": "Dù xin đủ 3 trong 5 chữ ký giữ chỗ, nếu đồng hồ của một quầy bị chỉnh lùi hoặc khách ngất trên đường tới kho thì vẫn tranh chấp.",
+      "hint": "Nhớ tới giả định về đồng hồ vật lý trên các node Redis và thiếu vắng số thứ tự monotonic.",
+      "level": "understand",
+      "topic": "redis-locks-lua",
+      "optionExplanations": {
+        "1": "Redlock gửi 5 request song song chỉ mất vài ms RTT; phê bình nhắm vào correctness, không phải độ trễ 30s.",
+        "2": "Redlock dùng chính Lua compare-and-delete trên cả N node khi giải phóng khóa.",
+        "3": "Redlock yêu cầu N node Master hoàn toàn độc lập nhau, không dùng replication giữa các node khóa."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 60,
+      "explanation": "Transaction `MULTI/EXEC` của Redis bảo đảm hai điều: các lệnh thực thi tuần tự không bị client khác xen vào (isolation) và chạy hết hoặc không chạy (nếu lỗi cú pháp lúc xếp hàng). Riêng với **lỗi runtime** (ví dụ `INCR` trên chuỗi không phải số), Redis trả lỗi ở đúng vị trí lệnh đó nhưng vẫn áp dụng các lệnh thành công còn lại — hoàn toàn **không có rollback** kiểu ACID RDBMS! Muốn logic rẽ nhánh an toàn hãy dùng Lua script. Chốt ngắn: \"MULTI/EXEC KHÔNG rollback lỗi runtime.\"",
+      "mediaContent": "MULTI\nSET name \"an\"\nINCR name\nSET status \"done\"\nEXEC",
+      "mediaType": "code",
+      "options": [
+        "`name` là `\"an\"`, `status` là `\"done\"`; dòng `INCR` báo lỗi riêng nhưng Redis KHÔNG rollback hai lệnh kia.",
+        "Cả khối bị từ chối ngay lúc gọi `MULTI` vì bộ phân tích kiểm tra trước kiểu dữ liệu của mọi key liên quan.",
+        "Cả hai key đều không tồn tại vì Redis tự động rollback toàn bộ giao dịch ngay khi lệnh `INCR` gặp lỗi kiểu.",
+        "`name` được giữ là `\"an\"`, còn `status` bị hủy bỏ không chạy do `EXEC` ngừng ngay tại lệnh đầu tiên báo lỗi."
+      ],
+      "points": 1,
+      "question": "Sau khi thực thi khối `MULTI/EXEC` ở trên, giá trị cuối cùng của `name` và `status` trong Redis sẽ là gì?",
+      "questionType": "single",
+      "analogy": "Một người thợ làm theo danh sách viết sẵn không quay lại tháo các bước trước đó dù bước giữa bị lỗi kẹt ốc.",
+      "hint": "Redis KHÔNG có cơ chế rollback kiểu transaction RDBMS khi lỗi xảy ra ở runtime (không phải lỗi cú pháp lúc xếp hàng).",
+      "level": "understand",
+      "topic": "redis-locks-lua",
+      "optionExplanations": {
+        "1": "Chỉ lỗi cú pháp lệnh mới làm hủy cả queue; lỗi sai kiểu dữ liệu runtime không được phát hiện trước khi `EXEC`.",
+        "2": "Redis cố ý không hỗ trợ rollback cho lỗi runtime để giữ code đơn giản và tốc độ thực thi tối đa.",
+        "3": "`EXEC` vẫn tiếp tục chạy tất cả các lệnh còn lại trong hàng đợi dù một lệnh ở giữa trả lỗi runtime."
+      },
+      "trace": [
+        {
+          "line": 2,
+          "note": "Đưa lệnh SET name \"an\" vào hàng đợi transaction."
+        },
+        {
+          "line": 3,
+          "note": "Lệnh đúng cú pháp nhưng sẽ lỗi runtime (không phải số nguyên)."
+        },
+        {
+          "line": 4,
+          "note": "Vẫn được xếp hàng và thực thi bất chấp dòng 3 thất bại."
+        }
+      ]
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 60,
+      "explanation": "`WATCH` cung cấp cơ chế optimistic CAS rất gọn khi contention thấp. Nhưng với key nóng (`hot account`, `flash sale stock`) có hàng trăm writer đồng thời, 99% lượt `EXEC` sẽ trả `nil` buộc ứng dụng retry liên tục, làm tăng vọt RTT và tải server. Lúc này, một **Lua script** (chạy check-and-deduct trực tiếp trong 1 RTT, không bao giờ conflict) nhanh và sạch hơn nhiều. Chốt ngắn: \"WATCH hợp contention thấp; hot key hãy đổi sang Lua script 1 RTT.\"",
+      "mediaContent": "# Client thực hiện trừ số dư optimistic locking\nWATCH balance:42\nval = GET balance:42   # đọc 1000\nif val >= 300:\n  MULTI\n  SET balance:42 700\n  res = EXEC           # trả nil nếu balance:42 đã bị client khác sửa",
+      "mediaType": "code",
+      "options": [
+        "Redis tự giữ hàng đợi khóa bi quan ở server và tuần tự hóa cả 500 lần trừ thành công mà không cần retry.",
+        "Hầu hết `EXEC` trả `nil` gây bão retry tốn RTT; nên chuyển sang Lua script (hoặc `DECRBY` kiểm tra) atomic.",
+        "Toàn bộ 499 request đến sau đều tự động chạy rollback ngược số tiền cũ từ transaction DB rồi cộng lại.",
+        "Lệnh `WATCH` làm khóa cứng main thread của Redis cho tới khi cả 500 client hoàn tất lệnh `EXEC` hoặc `DISCARD`."
+      ],
+      "points": 2,
+      "question": "Trong mô hình `WATCH` + `MULTI/EXEC` trên, chuyện gì xảy ra khi có 500 request đồng thời cùng trừ số dư của một tài khoản hot `balance:42`?",
+      "questionType": "single",
+      "analogy": "Cả 500 người cùng đọc một tờ số rồi xếp hàng ký sửa; chỉ người đầu tiên qua cửa còn 499 người phải quay lại làm lại từ đầu.",
+      "hint": "Trong 500 client cùng đọc và sửa đúng một key `balance:42`, bao nhiêu client thành công ở lượt đầu?",
+      "level": "apply",
+      "topic": "redis-locks-lua",
+      "optionExplanations": {
+        "0": "`WATCH` là optimistic locking (CAS): không khóa client kia mà hủy giao dịch của client thua cuộc bằng `nil`.",
+        "2": "`WATCH` hủy trước khi thực thi các lệnh trong `MULTI`, nên không có thay đổi nào xảy ra để cần rollback.",
+        "3": "`WATCH` chỉ gắn cờ theo dõi `watched_keys`, hoàn toàn không chặn event loop khi client đang xử lý ở ngoài."
+      },
+      "trace": [
+        {
+          "line": 2,
+          "note": "Đánh dấu theo dõi sửa đổi trên key balance:42."
+        },
+        {
+          "line": 3,
+          "note": "Đọc giá trị ngoài giao dịch MULTI để tính toán tại client."
+        },
+        {
+          "line": 7,
+          "note": "Hủy toàn bộ MULTI/EXEC và trả nil nếu key bị sửa trước lúc EXEC."
+        }
+      ]
+    },
+    {
+      "correctIndices": [1, 3],
+      "durationSeconds": 60,
+      "explanation": "`EVALSHA` băm mã nguồn thành SHA1 gửi đi giảm băng thông; cache script không lưu vào RDB/AOF nên sau restart hoặc `SCRIPT FLUSH` cần fallback `EVAL`. Trên Cluster, mọi key phải truyền qua `KEYS[]` (tránh hardcode key ẩn trong Lua) và cùng slot để tránh `CROSSSLOT`. Lưu ý thêm là Lua cũng **không rollback** các lệnh ghi trước điểm crash runtime, và script chậm vượt `lua-time-limit` sẽ khiến Redis trả `-BUSY`. Chốt ngắn: \"EVALSHA nhớ bắt NOSCRIPT; truyền đủ KEYS cùng slot; kiểm tra trước khi ghi.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Redis tự động rollback toàn bộ các lệnh `redis.call()` đã ghi nếu ở cuối script Lua gặp ngoại lệ runtime.",
+        "Trên Redis Cluster, mọi key truy cập trong Lua script phải được truyền qua `KEYS[]` và nằm cùng một hash slot.",
+        "Có thể gọi `redis.call()` với tên key cứng ghép động trong Lua mà vẫn an toàn tuyệt đối trên Cluster.",
+        "Dùng `EVALSHA` tiết kiệm băng thông mã nguồn, nhưng client phải bắt lỗi `-NOSCRIPT` để gửi lại `EVAL` sau restart."
+      ],
+      "points": 2,
+      "question": "Chọn tất cả khẳng định ĐÚNG khi vận hành Lua script và `EVALSHA` trên Redis production và Redis Cluster. (Chọn nhiều đáp án)",
+      "questionType": "multi",
+      "analogy": "Đưa cả bản công thức đóng dấu cho đầu bếp trưởng: làm rất nhanh gọn một mạch nhưng sai sót hay quá dài đều chặn cả nhà hàng.",
+      "hint": "Xét tính nguyên tử, việc cache script trong RAM, giới hạn cluster hash slot và tác động blocking khi script chậm.",
+      "level": "apply",
+      "topic": "redis-locks-lua",
+      "optionExplanations": {
+        "0": "Lua trên Redis không rollback các lệnh ghi đã chạy trước điểm lỗi; hãy kiểm tra đủ điều kiện trước khi gọi lệnh ghi.",
+        "2": "Hardcode key không khai báo qua `KEYS[]` làm Cluster client không định tuyến được slot, dễ lỗi `CROSSSLOT`."
+      }
+    },
+    {
+      "correctIndices": [0, 1, 2],
+      "durationSeconds": 90,
+      "explanation": "Hết hạn TTL trên Redis chỉ đơn giản xóa key `hold:*`, hoàn toàn không hiểu nghiệp vụ để cộng trả tồn kho `stock:*`. Kể cả bật Keyspace Notifications (`Ex`), sự kiện vẫn gửi qua `Pub/Sub` fire-and-forget nên worker restart/lag là mất sạch sự kiện hoàn vé. Thiết kế production chuẩn là lưu bản ghi `reservation` (trạng thái, `expires_at`) trong DB/ledger bền vững, dùng `ZSET` delayed queue (hoặc scheduler/queue) quét đơn quá hạn hoàn kho **idempotent** theo trạng thái. Chốt ngắn: \"TTL hết hạn không tự hoàn kho; đừng tin Pub/Sub expired — dùng ZSET/ledger đối soát.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "TTL của `hold:user:99` hết hạn KHÔNG tự cộng lại `stock:show1`; vé bị treo mất nếu không có cơ chế hoàn riêng.",
+        "Dựa vào Keyspace Notifications (`__keyevent@0__:expired`) rất mong manh vì Pub/Sub mất tin khi worker rớt mạng.",
+        "Nên ghi đơn giữ chỗ bền vững ở DB/ledger kèm `ZSET` delayed queue (score = `expire_at`) và job đối soát idempotent.",
+        "Chuyển sang dùng `SETEX` thay vì `EXPIRE` để Redis tự tạo giao dịch ngược cộng trả `stock` ngay lúc key rơi."
+      ],
+      "points": 2,
+      "question": "Một hệ thống đặt vé trừ tồn kho bằng `DECRBY stock:show1 1` kèm `SETEX hold:user:99 600 1`, trông chờ sau 10 phút key `hold` hết hạn sẽ tự hoàn vé. Chọn tất cả nhận định và thiết kế ĐÚNG. (Chọn nhiều đáp án)",
+      "questionType": "multi",
+      "analogy": "Giống việc lấy 1 chiếc ghế ra khỏi phòng rồi hẹn chuông điện thoại tự reo — nếu không có người nghe máy khiêng ghế lại thì ghế vẫn mất.",
+      "hint": "Hỏi thẳng keyspace Redis có tự biết mối liên hệ nghiệp vụ giữa `hold:*` và `stock:*` khi TTL hết hạn hay không.",
+      "level": "apply",
+      "topic": "redis-locks-lua",
+      "optionExplanations": {
+        "3": "`SETEX` chỉ là cách gộp ghi chuỗi + đặt TTL; Redis không có trigger tự động hoàn lại một key khác khi TTL hết."
+      }
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 45,
+      "explanation": "Redis `Pub/Sub` đẩy tin trực tiếp cho socket đang kết nối: nếu subscriber đang deploy/mất mạng thì sự kiện bốc hơi mãi mãi và không có khái niệm `ACK`. `Redis Streams` (từ Redis 5+) lưu bản ghi append-only có ID thời gian, được đồng bộ AOF/RDB và replica, hỗ trợ Consumer Group, `PEL` và `XAUTOCLAIM` để đảm bảo giao nhận at-least-once (kết hợp xử lý idempotent ở consumer). Chốt ngắn: \"Pub/Sub = fire-and-forget; Streams = log bền vững + Consumer Group + ACK.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "`Pub/Sub` đảm bảo lưu trữ tối đa 7 ngày trên đĩa cứng, còn `Streams` chỉ giữ dữ liệu tạm trong RAM không ghi AOF.",
+        "`Pub/Sub` hỗ trợ chia tải cạnh tranh mặc định giữa nhiều worker, còn `Streams` chỉ broadcast cho mọi client online.",
+        "`Pub/Sub` là fire-and-forget mất tin khi offline; `Streams` lưu log bền vững, hỗ trợ consumer group và `ACK`.",
+        "`Streams` tự động xóa ngay phần tử khỏi bộ nhớ sau khi mọi consumer đọc xong mà không cần giới hạn `MAXLEN`."
+      ],
+      "points": 1,
+      "question": "Điểm khác biệt căn bản nhất giữa Redis `Pub/Sub` và Redis `Streams` khi dùng làm kênh truyền sự kiện giữa các microservices là gì?",
+      "questionType": "single",
+      "analogy": "Loa phát thanh sân ga (người vắng mặt là lỡ luôn) so với hòm thư ghi sổ có giữ lịch sử và phiếu ký nhận từng bức.",
+      "hint": "Tự hỏi chuyện gì xảy ra khi consumer restart 30 giây đúng lúc producer bắn sự kiện.",
+      "level": "recognize",
+      "topic": "redis-streams-ratelimit",
+      "optionExplanations": {
+        "0": "Ngược lại hoàn toàn: `Pub/Sub` không lưu gì cả, còn `Streams` lưu vào keyspace và được persistence bởi RDB/AOF.",
+        "1": "Broadcast cho mọi subscriber là của `Pub/Sub`; `Streams` hỗ trợ cả broadcast lẫn Consumer Group chia tải.",
+        "3": "Khác với list/queue thường, `XACK` không xóa entry khỏi `Streams`; vẫn phải cắt log bằng `MAXLEN` hoặc `MINID`."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 60,
+      "explanation": "Mọi entry được `XREADGROUP ... >` giao cho `c1` đều đi vào `PEL` (Pending Entries List) của group `workers`. Nếu `c1` chết trước `XACK`, entry vẫn nằm yên trong `PEL` — gọi tiếp `>` sẽ không thấy nó! Worker khác (như `c2`) phải định kỳ gọi `XAUTOCLAIM` (Redis 6.2+) quét các tin idle vượt quá `min-idle-time` để giành lại, xử lý **idempotent** (vì `c1` có thể đã chạy dở side-effect!) và kết thúc bằng `XACK`. Chốt ngắn: \"PEL giữ tin kẹt; dùng XAUTOCLAIM thu hồi + xử lý idempotent + XACK.\"",
+      "mediaContent": "# Worker c1 đọc tin mới\nXREADGROUP GROUP workers c1 COUNT 5 BLOCK 2000 STREAMS events:order >\n# --> nhận ID 1735000000000-0 (lưu vào PEL của c1)\n# Worker c1 bị OOM kill trước khi gọi XACK!\n\n# Worker c2 thu hồi tin kẹt quá 60 giây\nXAUTOCLAIM events:order workers c2 60000 0-0 COUNT 10\n# Sau khi xử lý idempotent xong:\nXACK events:order workers 1735000000000-0",
+      "mediaType": "code",
+      "options": [
+        "Khi `XACK` được gọi xong bởi `c2`, entry sẽ bị xóa vật lý ngay khỏi Stream để trả RAM tự động cho hệ thống.",
+        "Entry nằm lại trong `PEL` cho tới khi `XAUTOCLAIM` giao lại cho `c2` xử lý idempotent rồi xác nhận bằng `XACK`.",
+        "Đảm bảo xử lý exactly-once nên dù `c1` đã kịp charge thẻ trước lúc chết thì `c2` cũng không bao giờ chạy lặp.",
+        "Redis tự động phát hiện socket `c1` đứt để gửi lại ngay ID đó cho bất kỳ lệnh `XREADGROUP ... >` kế tiếp nào."
+      ],
+      "points": 1,
+      "question": "Dựa trên luồng code Redis Streams trên, nếu worker `c1` crash giữa chừng trước khi gọi `XACK`, điều gì bảo đảm message không bị thất lạc?",
+      "questionType": "single",
+      "analogy": "Phiếu việc c1 cầm chưa đóng dấu trả lại vẫn treo trên bảng theo dõi; quá 60 giây c2 tự rút phiếu đó về làm bù.",
+      "hint": "Xét sự khác biệt giữa đọc bằng cursor `>` với đọc và thu hồi từ `PEL` bằng `XAUTOCLAIM`.",
+      "level": "understand",
+      "topic": "redis-streams-ratelimit",
+      "optionExplanations": {
+        "0": "`XACK` chỉ xóa entry khỏi danh sách pending `PEL`; dữ liệu vẫn nằm nguyên trong log Stream tới khi bị trim.",
+        "2": "Cơ chế thu hồi `PEL` cho bảo đảm at-least-once; consumer bắt buộc thiết kế idempotent để chặn xử lý lặp.",
+        "3": "Cursor `>` chỉ trả các entry mới chưa từng giao; nó KHÔNG bao giờ tự trả lại các entry đã nằm trong `PEL`."
+      },
+      "trace": [
+        {
+          "line": 2,
+          "note": "Ký tự > chỉ đọc các message chưa từng giao cho consumer nào."
+        },
+        {
+          "line": 3,
+          "note": "Entry vào trạng thái pending (PEL) gán cho c1."
+        },
+        {
+          "line": 7,
+          "note": "Thu hồi message nhàn rỗi quá 60.000 ms chuyển sang cho c2."
+        },
+        {
+          "line": 9,
+          "note": "Gỡ entry khỏi PEL sau khi c2 xử lý thành công."
+        }
+      ]
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 60,
+      "explanation": "Bên trong Redis, Stream lưu trong `rax` (radix tree) với mỗi lá là một `listpack` chứa hàng chục đến hàng trăm entry. Khi gọi `MAXLEN =` (chính xác), Redis phải sửa nén lại `listpack` đầu mỗi lần `XADD` tốn nhiều CPU. Dùng **`MAXLEN ~`** (approximate trimming) chỉ xóa khi có thể bỏ gọn **nguyên một node** lá `listpack`, nhanh hơn nhiều lần ở throughput cao (kèm tham số `LIMIT` nếu lo burst xóa). Chốt ngắn: \"Luôn ưu tiên MAXLEN ~ (approximate) để cắt nguyên node Stream giá rẻ.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Dấu `~` cắt xấp xỉ theo nguyên node `listpack` của radix tree giúp giảm mạnh CPU so với cắt chính xác từng entry.",
+        "Dấu `~` chỉ giữ lại ngẫu nhiên khoảng 100.000 mẫu thống kê đại diện thay vì cắt theo thứ tự thời gian ID.",
+        "Dấu `~` kích hoạt nén tự động các entry cũ lên ổ đĩa cứng thay vì xóa bỏ, giữ lại toàn bộ lịch sử không mất.",
+        "Bắt buộc có dấu `~` nếu dùng Consumer Group vì cắt chính xác sẽ xóa sạch luôn trạng thái `XACK` đang pending."
+      ],
+      "points": 2,
+      "question": "Khi ghi 50.000 sự kiện/giây vào Redis Streams, vì sao nên dùng `XADD mystream MAXLEN ~ 100000 * ...` (có dấu `~`) thay vì cắt chính xác `MAXLEN 100000`?",
+      "questionType": "single",
+      "analogy": "Bỏ cả xấp hồ sơ cũ đầy ngăn một lần khi sang tuần thay vì mỗi lần thêm 1 tờ lại tỉ mẩn cắt lẻ từng tờ giấy đầu tập.",
+      "hint": "Nhớ cấu trúc vật lý bên trong của Redis Streams là radix tree gồm các node `listpack` gom nhiều entry.",
+      "level": "apply",
+      "topic": "redis-streams-ratelimit",
+      "optionExplanations": {
+        "1": "Trim vẫn luôn loại bỏ các node entry cũ nhất theo đúng thứ tự ID, chỉ lệch nhẹ độ dài cuối hàng trăm entry.",
+        "2": "`MAXLEN ~` vẫn xóa vĩnh viễn các node cũ vượt ngưỡng, không đẩy lịch sử lên đĩa cứng.",
+        "3": "Cả hai chế độ đều có thể trim entry cũ mà chưa `ACK` nếu ngưỡng `MAXLEN` quá nhỏ hơn backlog consumer."
+      }
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 45,
+      "explanation": "Với RTT 1 ms, gửi lẻ 100 lệnh tốn ~100 ms còn `Pipelining` gom thành 1–2 ms vì loại bỏ độ trễ chờ khứ hồi từng bước. Tuy nhiên pipeline **không atomic** (server vẫn xử lý xen kẽ lệnh client khác) và không nên nhồi quá lớn (thường chia batch vài trăm tới 1.000 lệnh) vì Redis phải giữ toàn bộ câu trả lời trong RAM output buffer trước khi xả hết cho client. Nếu chỉ đọc nhiều `String` cùng slot, `MGET` còn gọn frame giao thức hơn pipeline nhiều `GET`. Chốt ngắn: \"Pipeline giảm RTT nhưng KHÔNG atomic; chia lô vừa đủ tránh phình buffer.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Luôn dùng ít bộ nhớ hơn `MGET` dù client gom hàng triệu lệnh nhỏ một lúc vào bên trong cùng một lô gửi.",
+        "Gộp toàn bộ lệnh trong pipeline thành đúng một giao dịch nguyên tử có khả năng tự rollback khi gặp lỗi giữa.",
+        "Tự động chia nhỏ các lệnh bên trong để chạy song song trên nhiều master Redis Cluster mà không báo `CROSSSLOT`.",
+        "Giảm RTT mạng nhờ gửi dồn không chờ từng hồi đáp, nhưng KHÔNG atomic và nhồi quá lớn sẽ phình output buffer."
+      ],
+      "points": 1,
+      "question": "So sánh `Pipelining` với việc gửi lẻ từng lệnh và với lệnh gộp `MGET`: phát biểu nào mô tả ĐÚNG nhất đặc tính của Pipeline?",
+      "questionType": "single",
+      "analogy": "Gom 50 lá thư mang đi một chuyến bưu điện tiết kiệm đường đi, nhưng bưu tá vẫn có thể xếp xen thư của nhà hàng xóm ở giữa.",
+      "hint": "Tự hỏi hai lệnh nằm cạnh nhau trong cùng một pipeline của client A có thể bị lệnh của client B xen vào giữa không.",
+      "level": "recognize",
+      "topic": "redis-streams-ratelimit",
+      "optionExplanations": {
+        "0": "Pipeline hàng triệu lệnh sẽ kéo server giữ nguyên kết quả khổng lồ trong client output buffer dễ gây OOM.",
+        "1": "Pipeline thuần không tạo giao dịch atomic; muốn tuần tự không xen kẽ cần `MULTI/EXEC` hoặc Lua script.",
+        "2": "Ở cấp giao thức server pipeline không vượt shard; chính client library phải gom nhóm lệnh theo từng kết nối node."
+      }
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 45,
+      "explanation": "Ở `Fixed Window`, hai bucket `rl:u1:00:01` và `rl:u1:00:02` đếm độc lập. Client gửi 100 request lúc `00:01:59` rồi gửi tiếp 100 request lúc `00:02:01` đều hợp lệ trên từng cửa sổ nhưng thực tế tạo spike **200 request trong 2 giây** (gấp đôi hạn mức), có thể đánh gục backend downstream. Để làm mượt ranh giới, hãy dùng `Sliding Window Counter` hoặc `Token Bucket`. Chốt ngắn: \"Fixed Window dính bẫy burst 2× ngay tại biên giữa hai cửa sổ.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Chính sách `allkeys-lru` tự động đặt lại bộ đếm về 0 mỗi 30 giây dù key vẫn còn hạn TTL trên bộ nhớ.",
+        "Mốc `EXPIRE 60` tự động cộng dồn lên 120 giây sau mỗi lần người dùng gọi thêm request thứ 50 trở đi.",
+        "Burst biên cửa sổ: gửi 100 request ở giây cuối phút T và 100 request ở giây đầu phút T+1 (tổng 2× trong 2s).",
+        "Lệnh `INCR` chạy đa luồng nên có tới 100 request cùng đọc giá trị cũ là `0` rồi cùng tăng một lượt lên `1`."
+      ],
+      "points": 1,
+      "question": "Một API đặt giới hạn `100 request/phút` bằng thuật toán `Fixed Window` (`INCR` + `EXPIRE 60`). Kịch bản lưu lượng hợp lệ nào vẫn đẩy được tới `200 request` lọt qua chỉ trong vài giây?",
+      "questionType": "single",
+      "analogy": "Hai chiếc hộp 100 vé đặt sát nhau: khách rút sạch cuối hộp trước lúc 00:59 và rút tiếp nguyên hộp mới lúc 01:01.",
+      "hint": "Quan sát 100 request dồn cuối phút thứ nhất và 100 request dồn ngay đầu phút thứ hai.",
+      "level": "understand",
+      "topic": "redis-streams-ratelimit",
+      "optionExplanations": {
+        "0": "Nếu còn RAM thì LRU không chạm tới key nóng; lỗi 2× này là nhược điểm toán học cố hữu của Fixed Window.",
+        "1": "Lệnh `EXPIRE` chỉ gán một mốc cố định (nếu không gọi lại ở mỗi lượt); lỗi nằm ở điểm cắt cứng giữa hai phút.",
+        "3": "`INCR` trên Redis là đơn luồng nguyên tử hoàn toàn, không có lỗi lost update khi nhiều client gọi song song."
+      }
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 60,
+      "explanation": "`Sliding Window Log` lưu mỗi timestamp vào `ZSET` kèm member duy nhất: chính xác tuyệt đối nhưng rất tốn RAM (ví dụ 5.000 req × 60s × ~80–100 byte = hàng chục MB chỉ cho 1 user nóng!) và tốn CPU `ZREMRANGEBYSCORE`. `Sliding Window Counter` chỉ lưu đếm của cửa sổ trước và hiện tại rồi nội suy `prev * (1 - elapsed_ratio) + curr`, giảm bộ nhớ về **O(1)** mà vẫn cắt được hầu hết spike biên 2×. Chốt ngắn: \"Sliding Counter = O(1) RAM thay thế ZSET Log rất đắt đỏ.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Counter đạt độ chính xác tuyệt đối 100% tới từng mili-giây, còn Log luôn mắc sai số nội suy ở biên phút.",
+        "Counter có thể chạy nguyên tử mà không cần Lua script lẫn TTL trên key, còn Log bị bắt buộc chạy trên Sentinel.",
+        "Log (`ZSET`) hoàn toàn không lưu được các request rơi trùng đúng một mili-giây nên tự động bỏ lọt burst tấn công.",
+        "Counter chỉ lưu 2 số nguyên (O(1) RAM/user), còn Log dùng `ZSET` tốn hàng chục MB nếu traffic bùng cao."
+      ],
+      "points": 2,
+      "question": "Một dịch vụ API cần chặn rate limit chính xác hơn `Fixed Window` cho 2 triệu người dùng hoạt động với hạn mức 5.000 RPS/user (nếu có burst bot). Vì sao `Sliding Window Counter` được ưu tiên hơn `Sliding Window Log` (`ZSET`)?",
+      "questionType": "single",
+      "analogy": "Ghi lại đúng hai con số tổng của phút này và phút trước rồi nội suy theo tỷ lệ thời gian nhẹ hơn hẳn chép từng dòng nhật ký.",
+      "hint": "Nhân thử lượng RAM nếu `ZSET` phải lưu riêng một phần tử cho từng request thành công trong 60 giây.",
+      "level": "apply",
+      "topic": "redis-streams-ratelimit",
+      "optionExplanations": {
+        "0": "Ngược lại: Log (`ZSET`) chính xác 100% từng request, còn Counter chỉ xấp xỉ theo trọng số hai cửa sổ liền kề.",
+        "1": "Cả hai vẫn nên cập nhật kèm TTL trong Lua (tránh race khi tăng và set expire), và không phụ thuộc Sentinel.",
+        "2": "Log khắc phục trùng timestamp bằng member duy nhất (UUID/counter), điểm yếu thật của nó là RAM và CPU dọn dẹp."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 90,
+      "explanation": "Token Bucket cho phép **burst ngắn** tới `cap` rồi duy trì tốc độ trung bình `rate_per_s`. Tuy nhiên script mẫu bị hai lỗi production thật: (1) **thiếu `PEXPIRE`** (nên đặt `ceil(cap / rate * 1000) + buffer`) khiến hàng triệu key user vãng lai tồn tại mãi mãi gây OOM; (2) tin hoàn toàn `now_ms` từ nhiều app server có thể lệch đồng hồ — nên lấy `redis.call(\"TIME\")` ngay trong Redis (khi Redis 5+ replication mặc định effect-based) hoặc đồng bộ NTP chặt. Chốt ngắn: \"Token Bucket Lua nhớ đặt PEXPIRE và tránh lệch giờ giữa nhiều client.\"",
+      "mediaContent": "-- Lua Token Bucket (KEYS[1]=key, ARGV=[cap, rate_per_s, now_ms, cost])\nlocal data = redis.call(\"HMGET\", KEYS[1], \"tokens\", \"ts\")\nlocal cap, rate, now, cost = tonumber(ARGV[1]), tonumber(ARGV[2]), tonumber(ARGV[3]), tonumber(ARGV[4])\nlocal tokens = tonumber(data[1]) or cap\nlocal ts = tonumber(data[2]) or now\nlocal delta = math.max(0, now - ts) / 1000.0\ntokens = math.min(cap, tokens + delta * rate)\nif tokens < cost then\n  redis.call(\"HMSET\", KEYS[1], \"tokens\", tokens, \"ts\", now)\n  return 0\nend\nredis.call(\"HMSET\", KEYS[1], \"tokens\", tokens - cost, \"ts\", now)\nreturn 1",
+      "mediaType": "code",
+      "options": [
+        "Cho phép burst có kiểm soát, nhưng thiếu `PEXPIRE` gây rò RAM và dễ lệch giờ nếu nhận `now` từ client.",
+        "Cho lưu lượng chảy ra phẳng đều tuyệt đối không cho phép burst và sai hoàn toàn nếu `cost` khác số nguyên dương 1.",
+        "Gọi `HMSET` trên Redis Lua bị báo lỗi `CROSSSLOT` kể cả trên instance đơn nếu không đổi sang Hash có hash tag.",
+        "Tạo sai số cộng dồn mỗi lần thiếu token do phải chia `1000.0` và bắt buộc phải ghi lại bằng `INCRBYFLOAT` rời."
+      ],
+      "points": 2,
+      "question": "Về mặt thuật toán và vận hành production, script Token Bucket ở trên có điểm mạnh nào và thiếu sót nguy hiểm nào cần vá ngay?",
+      "questionType": "single",
+      "analogy": "Máy bán nước tính chuẩn số xu tự động nạp lại nhưng lại quên lắp công tắc dọn bỏ cốc cũ của khách vãng lai.",
+      "hint": "Đọc kỹ dòng 9–13 xem khi hàng triệu user gọi API 1 lần rồi rời đi thì bộ nhớ Redis sẽ ra sao; ngoài ra xem `now` lấy từ đâu.",
+      "level": "apply",
+      "topic": "redis-streams-ratelimit",
+      "optionExplanations": {
+        "1": "Chính Token Bucket cho phép burst tối đa bằng `cap` (phẳng đều là Leaky Bucket), và script trừ `cost` bất kỳ vẫn đúng.",
+        "2": "Ở đây chỉ có duy nhất 1 key `KEYS[1]` nên không thể phát sinh `CROSSSLOT` ngay cả trên Cluster.",
+        "3": "Tính float và ghi nguyên tử trong Lua chính xác và nhanh hơn; lỗi nghiêm trọng là thiếu `PEXPIRE` và clock client."
+      },
+      "trace": [
+        {
+          "line": 4,
+          "note": "Key mới chưa tồn tại sẽ khởi tạo đầy đủ capacity token."
+        },
+        {
+          "line": 6,
+          "note": "Tính thời gian trôi qua không âm và nạp lại token tương ứng."
+        },
+        {
+          "line": 9,
+          "note": "Thiếu token: lưu trạng thái hiện tại nhưng THIẾU lệnh đặt TTL!"
+        },
+        {
+          "line": 12,
+          "note": "Đủ token: trừ token nhưng vẫn THIẾU lệnh đặt TTL tự dọn key!"
+        }
+      ]
+    },
+    {
+      "correctIndices": [0, 1],
+      "durationSeconds": 60,
+      "explanation": "Một rate limiter production phải cập nhật nguyên tử (Lua script/function kèm TTL để tránh key rò RAM) và tránh gọi `KEYS` dọn rác. Quan trọng không kém là **degradation mode**: với API xem sản phẩm thường nên **fail-open** (kèm local in-process fallback limit) để sự cố Redis không kéo sập toàn dịch vụ; ngược lại với API bảo mật nhạy cảm (login, gửi OTP tốn tiền) cân nhắc **fail-closed** hoặc local limit chặt. Chốt ngắn: \"Atomic Lua + luôn có TTL + chọn rõ fail-open hay fail-closed.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Thực hiện đọc, nạp/đếm, kiểm ngưỡng, trừ quota và gắn TTL trong cùng 1 Lua script atomic để tránh race condition.",
+        "Chốt rõ fail-open (bảo vệ API thường) hay fail-closed (endpoint nhạy cảm OTP/login) khi Redis gặp lỗi.",
+        "Cố ý không đặt TTL trên key rate limit để tránh hao CPU active expiry rồi quét dọn bằng `KEYS *` lúc nửa đêm.",
+        "Luôn dùng `MULTI/EXEC` không cần `WATCH` cho kiểm tra quota `if count < limit then INCR` ở phía client."
+      ],
+      "points": 2,
+      "question": "Chọn tất cả nguyên tắc ĐÚNG khi triển khai Distributed Rate Limiter trên Redis cho hệ thống production chịu lỗi cao. (Chọn nhiều đáp án)",
+      "questionType": "multi",
+      "analogy": "Cổng soát vé tự động cần đếm chuẩn không race, tự thu hồi vé cũ và có quy tắc rõ ràng lúc máy quét bị mất điện.",
+      "hint": "Xét hành vi khi cụm Redis timeout, tính nguyên tử của check-and-update và khả năng rò bộ nhớ khi IP tấn công xoay vòng.",
+      "level": "apply",
+      "topic": "redis-streams-ratelimit",
+      "optionExplanations": {
+        "2": "Không TTL sẽ nhanh chóng tràn RAM khi gặp bot xoay IP, còn `KEYS *` chặn cứng production lúc quét dọn.",
+        "3": "`if` chạy ở client trước `MULTI` nên dính race condition nặng khiến nhiều request vượt qua trần giới hạn cùng lúc."
+      }
+    }
+  ],
+  "lessons": [
+    {
+      "analogy": "Nếu tách mỗi field của 1 triệu user thành String riêng, giống như đặt mỗi chiếc tất vào một hộp các-tông riêng kèm nhãn vận chuyển. Gom vào Hash dùng listpack giống xếp cả tủ tất vào một ngăn phẳng liền kề: tốn ít vỏ hộp hơn hẳn và đọc theo cụm rất nhanh.",
+      "code": "# Hash gọn nhẹ với listpack (so với 3 String key user:42:name...)\nHSET user:42 name \"Lan\" tier \"pro\" login_count 18\nHGETALL user:42\n\n# Sorted Set làm delayed queue: score = Unix timestamp ms\nZADD jobs:delayed 1735000060000 \"email:901\"\nZRANGEBYSCORE jobs:delayed -inf 1735000060000 LIMIT 0 100\n\n# HyperLogLog đếm unique visitor (~12 KB, sai số chuẩn ~0.81%)\nPFADD uv:2026-12-23 \"u:101\" \"u:102\" \"u:103\"\nPFCOUNT uv:2026-12-23\n\n# Bitmap tính DAU và retention 2 ngày liên tiếp\nSETBIT dau:2026-12-22 1042 1\nSETBIT dau:2026-12-23 1042 1\nBITOP AND dau:ret:2d dau:2026-12-22 dau:2026-12-23\nBITCOUNT dau:ret:2d\n\n# Geo + kiểm tra big key an toàn trên production\nGEOADD stores 106.7009 10.7769 \"q1\"\nGEOSEARCH stores FROMLONLAT 106.70 10.78 BYRADIUS 3 km ASC\nSCAN 0 MATCH \"session:*\" COUNT 500\nMEMORY USAGE user:42 SAMPLES 5",
+      "id": "lesson-data-structures",
+      "summary": "Redis không chỉ là key-value string. Mỗi giá trị mang một kiểu logic (`String`, `Hash`, `List`, `Set`, `ZSET`, `HyperLogLog`, `Bitmap`, `Geo`) nhưng được lưu bằng encoding vật lý thích ứng theo kích thước. `String` dùng `SDS` (binary-safe, lưu sẵn `len` nên `STRLEN` là O(1) và cấp phát dư để giảm `realloc`). `Hash` nhỏ dùng `listpack` liền kề cache-friendly, giảm mạnh overhead `dictEntry` và `redisObject` so với tách mỗi field thành một `String` riêng, đổi lại không đặt được TTL cho từng field trước khi Redis hỗ trợ `HEXPIRE` (từ 7.4). `ZSET` kết hợp `hashtable` (tra điểm O(1)) và `skiplist` (range/rank O(log N + M)), rất hợp làm leaderboard và delayed queue. `HyperLogLog` chỉ tốn 12 KB cho mỗi key để đếm cardinality xấp xỉ (~0.81% sai số chuẩn), còn `Bitmap` nén bit cờ cho DAU/retention nhưng rất dễ nổ RAM nếu offset là `user_id` thưa thớt. `Geo` thực chất mã hóa geohash 52-bit trên `ZSET`. Khi duyệt key trên production luôn dùng `SCAN` thay vì `KEYS *`, và kiểm tra big key bằng `--bigkeys` hoặc `MEMORY USAGE`.",
+      "terms": [
+        "SDS (Simple Dynamic String)",
+        "listpack",
+        "Sorted Set (skiplist + hashtable)",
+        "HyperLogLog"
+      ],
+      "title": "Cấu trúc dữ liệu & tối ưu bộ nhớ (SDS, listpack, ZSET, HLL, Bitmap)",
+      "topic": "redis-data-structures"
+    },
+    {
+      "analogy": "Main thread của Redis giống đầu bếp duy nhất xử lý rất nhanh từng phiếu món trên bàn thép ngay trước mặt. Phụ bếp (threaded I/O) lo bưng phiếu vào và bưng đĩa ra, còn anh rửa bát (UNLINK bio) dọn chậu nồi lớn ở hậu cần. Chỉ cần một phiếu bắt đầu bếp hầm xương 2 tiếng (KEYS * hay Lua nặng), cả nhà hàng đứng hình.",
+      "code": "# Xem thông số bộ nhớ, fragmentation và eviction\nINFO memory\nINFO stats\n\n# Xóa bất đồng bộ key lớn thay vì DEL chặn main thread\nUNLINK feed:user:99812\n\n# Cấu hình giới hạn bộ nhớ và chính sách LFU cho cache có hot-set bền vững\nCONFIG SET maxmemory 4gb\nCONFIG SET maxmemory-policy allkeys-lfu\nCONFIG SET maxmemory-samples 10\n\n# Kích hoạt lazy freeing tự động khi expire/evict/del ngầm\nCONFIG SET lazyfree-lazy-eviction yes\nCONFIG SET lazyfree-lazy-expire yes\nCONFIG SET lazyfree-lazy-server-del yes\n\n# Soi các lệnh chậm đang chặn event loop\nSLOWLOG GET 10",
+      "id": "lesson-internals-memory",
+      "summary": "Redis đạt hàng trăm nghìn ops/giây dù thực thi lệnh trên một main thread nhờ ba yếu tố: dữ liệu nằm hoàn toàn trên RAM, I/O multiplexing (`epoll`/`kqueue`) gom hàng nghìn kết nối không chặn, và cấu trúc dữ liệu tối ưu không cần mutex khóa chéo. Từ Redis 6+, threaded I/O cho phép các luồng phụ đọc/ghi socket và parse/encode giao thức RESP song song, nhưng bản thân bước thực thi lệnh vẫn đơn luồng tuần tự để giữ tính nguyên tử đơn giản. Vì vậy, mọi lệnh O(N) trên key lớn (`KEYS *`, `HGETALL`/`SMEMBERS` big key, Lua script chậm) đều chặn toàn bộ server. Khi xóa collection lớn, hãy dùng `UNLINK` để tháo key khỏi dictionary O(1) rồi giải phóng bộ nhớ trên background bio thread. Khi chạm `maxmemory`, Redis áp dụng eviction policy (`noeviction`, `allkeys-lru`, `allkeys-lfu`, `volatile-ttl`) bằng thuật toán lấy mẫu xấp xỉ (`maxmemory-samples`). Key hết hạn được dọn theo hai cơ chế: lazy expiry khi đọc trúng và active expiry lấy mẫu định kỳ. Cuối cùng, theo dõi `mem_fragmentation_ratio` = RSS / `used_memory`: trên 1.5 kèm chênh lệch lớn là phân mảnh allocator, còn dưới 1.0 báo hiệu OS đã đẩy bộ nhớ xuống swap.",
+      "terms": [
+        "Threaded I/O",
+        "Lazy Freeing (UNLINK)",
+        "Approximated LRU / LFU",
+        "mem_fragmentation_ratio"
+      ],
+      "title": "Event loop đơn luồng, Threaded I/O, Eviction & Fragmentation",
+      "topic": "redis-internals-memory"
+    },
+    {
+      "analogy": "RDB giống chụp ảnh toàn cảnh sổ kế toán mỗi giờ: mở xem lại rất nhanh nhưng mất dữ liệu giữa hai lần chụp. AOF giống ghi nhật ký từng bút toán vào sổ tay. Hybrid persistence lưu sẵn bức ảnh mới nhất ở trang đầu rồi chỉ ghi tiếp các bút toán sau thời điểm chụp.",
+      "code": "# Cấu hình persistence an toàn trong redis.conf (Redis 7+)\nsave 900 1\nsave 300 100\nrdbcompression yes\n\nappendonly yes\nappendfsync everysec\n# Tránh fsync tranh chấp I/O trong lúc BGSAVE / AOF rewrite\nno-appendfsync-on-rewrite yes\n# Hybrid: phần đầu base AOF dùng định dạng RDB nạp cực nhanh\naof-use-rdb-preamble yes\nauto-aof-rewrite-percentage 100\nauto-aof-rewrite-min-size 64mb\n\n# Kiểm tra thời gian fork và trạng thái RDB/AOF\nINFO persistence\n# Soi file multi-part AOF: base, incr và manifest\n# appendonlydir/appendonly.aof.manifest",
+      "id": "lesson-persistence",
+      "summary": "Redis hỗ trợ hai cơ chế lưu trữ xuống đĩa: `RDB` (ảnh chụp point-in-time nhị phân nén gọn, hồi phục cực nhanh) và `AOF` (nhật ký mọi lệnh ghi để replay). Không bao giờ chạy `SAVE` trên production vì nó chạy trực tiếp trên main thread; `BGSAVE` gọi `fork()` tạo tiến trình con chụp ảnh nền. Rủi ro lớn nhất của `BGSAVE` và AOF rewrite là Linux Copy-On-Write (COW): trong lúc con ghi đĩa, mọi page RAM bị cha sửa đổi đều bị nhân đôi, nên khi ghi dồn dập RAM có thể vọt gần gấp đôi dataset và thời gian `fork()` tăng mạnh trên VM có page table lớn. Với `AOF`, `appendfsync` có ba mức: `always` (bền nhất nhưng chậm), `everysec` (mất tối đa ~1–2 giây trong thực tế), và `no` (phó mặc OS). Ngay cả `everysec` vẫn có thể khựng ngắn main thread nếu `fsync` nền bị nghẽn đĩa quá 2 giây. Từ Redis 7, multi-part AOF tách `base` (snapshot), `incr` (lệnh mới) và `manifest`, giảm RAM trùng khi rewrite. Bật `aof-use-rdb-preamble yes` kết hợp tốc độ nạp của RDB với độ bền phần đuôi AOF. Khi cả hai cùng bật, Redis luôn ưu tiên nạp AOF khi khởi động lại.",
+      "terms": [
+        "Copy-On-Write (COW)",
+        "Multi-part AOF",
+        "RDB Preamble (Hybrid Persistence)"
+      ],
+      "title": "Persistence: RDB Snapshot, Copy-On-Write, Multi-part AOF & Hybrid",
+      "topic": "redis-persistence"
+    },
+    {
+      "analogy": "Redis Cluster giống trung tâm lưu trữ có đúng 16.384 hộc tủ chia cho các thủ kho (master). Mỗi đơn hàng được băm tên để chọn đúng một hộc. Muốn gom nhiều món của cùng khách vào chung một lượt lấy (`MGET`), bạn phải gắn nhãn chung `{user:42}` trên vỏ hộp để tất cả cùng vào một hộc.",
+      "code": "# Trên Master: giảm split-brain (từ chối ghi nếu mất replica quá 10s)\nmin-replicas-to-write 1\nmin-replicas-max-lag 10\nrepl-backlog-size 128mb\n\n# Redis Sentinel (3 node): quorum=2, majority tự động là 2\n# sentinel monitor mymaster 10.0.0.10 6379 2\n# sentinel down-after-milliseconds mymaster 5000\n# sentinel failover-timeout mymaster 60000\n\n# Redis Cluster: gom nhiều key của tenant 42 vào cùng hash slot\nCLUSTER KEYSLOT \"{tenant:42}:profile\"\nCLUSTER KEYSLOT \"{tenant:42}:cart\"\nMGET \"{tenant:42}:profile\" \"{tenant:42}:cart\"\n\n# Bật đọc trên replica của Redis Cluster (chấp nhận lag replication)\nREADONLY\nGET \"{tenant:42}:profile\"",
+      "id": "lesson-ha-cluster",
+      "summary": "Replication mặc định trong Redis là bất đồng bộ: Master trả `OK` cho client trước khi Replica kịp áp dụng lệnh, nên failover đột ngột vẫn có thể mất các ghi mới nhất. Giao thức `PSYNC2` dùng `repl-backlog-size` dạng ring buffer để partial resync khi Replica rớt mạng ngắn; nếu backlog quá nhỏ sẽ gây full resync storm hàng loạt. Sentinel giám sát và failover tự động: `quorum` là số Sentinel đồng ý đánh dấu Master `O_DOWN` để bắt đầu bầu chọn, còn `majority` (> N/2) là điều kiện bầu leader thực thi failover. Kết hợp `min-replicas-to-write` và `min-replicas-max-lag` giúp hạn chế split-brain khi Master bị cô lập, đổi lại giảm availability khi mất replica. Redis Cluster chia dữ liệu thành đúng 16.384 hash slots (`CRC16(key) mod 16384`) để bitmap slot trong gossip packet chỉ tốn 2 KB. Lệnh đa key hoặc Lua script đòi hỏi mọi key nằm cùng slot — nếu khác sẽ gặp `CROSSSLOT`, xử lý bằng hash tag `{tenant}`. Client nhận `MOVED` khi slot đã chuyển hẳn (cập nhật cache slot) và `ASK` khi slot đang migrate (gửi `ASKING` trước lệnh đó). Đọc có thể scale sang replica bằng `READONLY`, chấp nhận stale read.",
+      "terms": [
+        "PSYNC2 & repl-backlog",
+        "Sentinel Quorum vs Majority",
+        "Hash Slot (CRC16)",
+        "MOVED vs ASK"
+      ],
+      "title": "Replication, Sentinel, Redis Cluster (16.384 Slots) & Failover",
+      "topic": "redis-ha-cluster"
+    },
+    {
+      "analogy": "Cache giống quầy photocopy đặt ngay trước phòng lưu trữ hồ sơ (DB). Stampede là tờ biểu mẫu nóng nhất bị thu hồi đúng giờ cao điểm khiến cả trăm người ùa vào kho. Penetration là người cứ hỏi mã hồ sơ ma không hề tồn tại. Avalanche là toàn bộ biểu mẫu hết hạn đúng nửa đêm cùng lúc.",
+      "code": "# TTL jitter chống Cache Avalanche (300s + random 0..60s)\n# SET product:8821 \"<json>\" EX 337\n\n# Cache null ngắn hạn chống Cache Penetration cho ID không tồn tại\nSET product:99999999 \"__NULL__\" EX 45\n\n# Single-flight mutex dựng cache chống Stampede\nSET lock:build:product:8821 \"req-uuid\" NX PX 5000\n\n# Refresh nền bằng Logical Expiration (key không tự rơi ở hot path)\nHSET home:banner payload \"<json>\" expire_at \"1735000300\"\n\n# Hot key splitting cho counter nóng (phân tán qua N shard)\nINCR \"views:video:7:s3\"\n# Tổng hợp đọc song song views:video:7:s0 .. views:video:7:s7",
+      "id": "lesson-caching-patterns",
+      "summary": "Trong `Cache-Aside`, luồng chuẩn khi ghi là cập nhật DB trước rồi `DEL` cache sau — xóa an toàn hơn ghi đè vì nếu hai request ghi đồng thời, việc ghi đè cache dễ để lại giá trị cũ vĩnh viễn. Vẫn còn race condition hiếm khi một request đọc cũ bị chậm rồi mới `SET` đè vào sau lúc writer đã xóa; phòng ngừa bằng delayed double-delete, version check hoặc TTL ngắn. Bốn sự cố production kinh điển cần nắm vững: `Stampede` (một hot key hết hạn kéo nghìn request đập thẳng DB — xử lý bằng single-flight/mutex, logical TTL/SWR hoặc refresh nền); `Penetration` (truy vấn ID không tồn tại xuyên suốt cache — chặn bằng Bloom filter hoặc cache giá trị sentinel/null với TTL ngắn); `Avalanche` (hàng nghìn key cùng hết hạn hoặc cluster sập — xử lý bằng TTL jitter, circuit breaker và L1 cache); `Hot Key` (một key chiếm quá băng thông một shard — giải bằng L1 in-process cache, read replica hoặc tách key có hậu tố ngẫu nhiên khi tải đọc/đếm quá lớn). Luôn thiết kế key có namespace ngắn gọn và đặt TTL rõ ràng nếu chạy policy `volatile-*`.",
+      "terms": [
+        "Cache Stampede (Breakdown)",
+        "Cache Penetration",
+        "Cache Avalanche"
+      ],
+      "title": "Caching Patterns: Consistency, Stampede, Penetration, Avalanche & Hot Key",
+      "topic": "redis-caching-patterns"
+    },
+    {
+      "analogy": "Fencing Token giống số thứ tự in trên giấy ủy quyền công chứng: dù anh giữ giấy cũ (bị ngủ quên qua giờ hết hạn) chạy vào quầy DB sau, nhân viên DB thấy số phiếu 41 nhỏ hơn số phiếu 42 đã duyệt trước đó nên từ chối thẳng, không cần tin đồng hồ của hai khách.",
+      "code": "-- 1. Acquire lock nguyên tử:\n-- SET lock:inv:42 \"<unique-token>\" NX PX 15000\n\n-- 2. Release an toàn bằng Lua (compare-and-delete)\nif redis.call(\"GET\", KEYS[1]) == ARGV[1] then\n  return redis.call(\"DEL\", KEYS[1])\nelse\n  return 0\nend\n\n-- 3. Optimistic CAS với WATCH (retry nếu EXEC trả nil)\n-- WATCH balance:42\n-- (đọc số dư ở client, tính số mới)\n-- MULTI\n-- SET balance:42 700\n-- EXEC",
+      "id": "lesson-locks-lua",
+      "summary": "Khóa phân tán tối thiểu trên Redis phải acquire nguyên tử bằng `SET key token NX PX ms` — tuyệt đối không tách `SETNX` và `EXPIRE`. Khi nhả khóa, không bao giờ gọi `DEL` thẳng vì nếu tiến trình bị dừng quá TTL, nó sẽ xóa nhầm khóa của client khác; luôn dùng Lua script so khớp `token` rồi mới xóa. Watchdog tự gia hạn lease giúp tránh mất khóa khi tác vụ hợp lệ chạy lâu, nhưng vẫn không cứu được trường hợp GC pause hoặc network partition làm tiến trình cũ tỉnh dậy ghi đè sau khi lease hết hạn. Để đạt tính đúng đắn nghiêm ngặt ở tầng dữ liệu, hệ thống cần `Fencing Token` (số thứ tự tăng đơn điệu do lock service cấp) và DB phải từ chối mọi ghi có token cũ. `Redlock` dùng quorum N/2+1 node độc lập nhưng vẫn bị chỉ trích về giả định đồng hồ hệ thống không nhảy (clock drift) và GC pause. Về giao dịch, `MULTI/EXEC` chỉ gom lệnh thực thi tuần tự chứ KHÔNG rollback khi một lệnh lỗi ở runtime; thêm `WATCH` cho phép CAS optimistic locking. Lua script (`EVAL`/`EVALSHA`) đảm bảo nguyên tử thực sự và giảm RTT, nhưng trên Cluster mọi `KEYS` phải nằm cùng một slot.",
+      "terms": ["Fencing Token", "Redlock", "EVALSHA"],
+      "title": "Distributed Lock, Fencing Token, Lua Atomicity & Transaction",
+      "topic": "redis-locks-lua"
+    },
+    {
+      "analogy": "Pub/Sub giống loa phát thanh sân ga: ai đang đứng đó thì nghe, ai vừa bước ra ngoài là lỡ thông báo mãi mãi. Streams giống bảng phát phiếu giữ nguyên lịch sử: mỗi nhóm nhân viên nhận phiếu về bàn (PEL), làm xong đóng dấu XACK; ai ngất giữa chừng thì người khác rút lại phiếu bằng XAUTOCLAIM.",
+      "code": "# Stream + Consumer Group + thu hồi message treo\nXADD events:order MAXLEN ~ 100000 * order_id \"901\" status \"paid\"\nXGROUP CREATE events:order workers $ MKSTREAM\nXREADGROUP GROUP workers c1 COUNT 10 BLOCK 2000 STREAMS events:order >\nXACK events:order workers 1735000000000-0\nXAUTOCLAIM events:order workers c2 60000 0-0 COUNT 10\n\n# Lua Token Bucket (KEYS[1]=key, ARGV=[capacity, refill_per_sec, now_ms, cost])\nlocal key = KEYS[1]\nlocal cap, rate, now, cost = tonumber(ARGV[1]), tonumber(ARGV[2]), tonumber(ARGV[3]), tonumber(ARGV[4])\nlocal data = redis.call(\"HMGET\", key, \"tokens\", \"ts\")\nlocal tokens = tonumber(data[1]) or cap\nlocal ts = tonumber(data[2]) or now\nlocal delta = math.max(0, now - ts) / 1000.0\ntokens = math.min(cap, tokens + delta * rate)\nif tokens < cost then\n  redis.call(\"HMSET\", key, \"tokens\", tokens, \"ts\", now)\n  redis.call(\"PEXPIRE\", key, math.ceil((cap / rate) * 1000) + 1000)\n  return 0\nend\nredis.call(\"HMSET\", key, \"tokens\", tokens - cost, \"ts\", now)\nredis.call(\"PEXPIRE\", key, math.ceil((cap / rate) * 1000) + 1000)\nreturn 1",
+      "id": "lesson-streams-ratelimit",
+      "summary": "`Pub/Sub` của Redis hoạt động theo kiểu fire-and-forget: không lưu lịch sử, subscriber rớt mạng là mất tin vĩnh viễn và không có cơ chế xác nhận xử lý. `Redis Streams` khắc phục bằng log append-only bền vững, hỗ trợ `Consumer Group` (`XREADGROUP`), danh sách tin đang xử lý `PEL` (Pending Entries List), xác nhận `XACK` và thu hồi tin kẹt của worker chết qua `XAUTOCLAIM`. Để tránh phình RAM không giới hạn, luôn cắt stream bằng `MAXLEN ~ N` (xấp xỉ theo block radix tree, rẻ CPU hơn nhiều so với cắt chính xác). Khi cần gửi nhiều lệnh độc lập, `Pipelining` gom thành một lượt truyền giảm RTT mạng đáng kể nhưng không mang tính nguyên tử. Ở bài toán Rate Limiting: `Fixed Window` đơn giản nhưng dính bẫy 2× burst tại ranh giới hai cửa sổ; `Sliding Window Log` (ZSET) chính xác nhưng tốn RAM khi RPS cao; `Sliding Window Counter` xấp xỉ mượt với O(1) RAM. `Token Bucket` (viết trong Lua) cho phép burst có kiểm soát trong khi `Leaky Bucket` làm phẳng lưu lượng ra ổn định. Luôn đặt TTL tự dọn bucket và chốt rõ chính sách fail-open hay fail-closed khi Redis gặp sự cố.",
+      "terms": [
+        "PEL (Pending Entries List)",
+        "Pipelining",
+        "Token Bucket vs Leaky Bucket"
+      ],
+      "title": "Pub/Sub vs Streams, Pipelining & Distributed Rate Limiting",
+      "topic": "redis-streams-ratelimit"
+    }
+  ],
+  "terms": [
+    {
+      "definition": "Cấu trúc chuỗi nội bộ của Redis lưu sẵn độ dài `len` và vùng dư `alloc`, nên binary-safe (chứa được byte `\\0`), lấy độ dài O(1) và hạn chế gọi lại `realloc`.",
+      "term": "SDS (Simple Dynamic String)",
+      "analogy": "Như tờ phiếu ghi rõ số chữ và chừa sẵn vài ô trống phía sau để viết thêm, thay vì đếm từng ký tự đến dấu chấm hết như chuỗi C.",
+      "confuseWith": "Chuỗi C null-terminated không binary-safe và phải duyệt O(N) để đo độ dài bằng `strlen`.",
+      "example": "Redis lưu cả ảnh JPEG thumbnail hay payload protobuf chứa byte `0x00` an toàn trong một `String` key.",
+      "topic": "redis-data-structures"
+    },
+    {
+      "definition": "Cấu trúc bộ nhớ liền kề thay thế `ziplist` (Redis 7+), loại bỏ lỗi cascade update khi sửa phần tử, dùng mã hóa `Hash`/`List`/`ZSET` nhỏ cực tiết kiệm RAM.",
+      "term": "listpack",
+      "analogy": "Như các kiện hàng xếp khít trong một thùng dài, mỗi kiện chỉ tự ghi kích thước của chính nó nên thay một kiện không kéo sập dây chuyền phía sau.",
+      "confuseWith": "`hashtable` (`dict`) tốn thêm con trỏ bucket và `dictEntry` cho từng phần tử nhỏ.",
+      "example": "Hash dưới ngưỡng `hash-max-listpack-entries` (mặc định 512) và value nhỏ hơn 64 byte được nén gọn trong `listpack`.",
+      "topic": "redis-data-structures"
+    },
+    {
+      "definition": "Kiểu dữ liệu giữ các member duy nhất sắp theo `score` số thực, kết hợp `hashtable` tra điểm O(1) và `skiplist` truy vấn khoảng/thứ hạng O(log N + M).",
+      "term": "Sorted Set (skiplist + hashtable)",
+      "analogy": "Giống bảng xếp hạng có cả mục lục theo tên để tìm nhanh điểm lẫn các tuyến tàu nhanh nhiều tầng để nhảy nhanh tới hạng 50.",
+      "confuseWith": "`Set` không giữ thứ tự và không có `score`, còn `List` sắp theo vị trí chèn chứ không theo trọng số.",
+      "example": "Dùng `ZADD` với timestamp làm score và `ZRANGEBYSCORE` để quét job đến hạn trong delayed queue.",
+      "topic": "redis-data-structures"
+    },
+    {
+      "definition": "Cấu trúc dữ liệu xác suất đếm số phần tử duy nhất (cardinality) với bộ nhớ tối đa cố định khoảng 12 KB mỗi key và sai số chuẩn khoảng 0.81%.",
+      "term": "HyperLogLog",
+      "analogy": "Như ước lượng số người đến lễ hội qua chuỗi số hiếm nhất trên vé chứ không ghi hết tên từng người vào sổ.",
+      "confuseWith": "`Set` hoặc `Bitmap` đếm chính xác 100% nhưng tốn RAM tăng tuyến tính theo lượng phần tử hoặc dải ID.",
+      "example": "`PFADD` theo ngày rồi `PFMERGE` 7 key để ước lượng unique visitor hàng tuần chỉ với vài chục KB.",
+      "topic": "redis-data-structures"
+    },
+    {
+      "definition": "Cơ chế Redis 6+ dùng luồng phụ song song hóa việc đọc/ghi socket và parse/encode giao thức RESP, còn bước thực thi lệnh vẫn chạy đơn luồng trên main thread.",
+      "term": "Threaded I/O",
+      "analogy": "Nhiều nhân viên tiếp tân nhận và giao phiếu cùng lúc nhưng vẫn chỉ có một kế toán trưởng lần lượt chốt sổ từng phiếu.",
+      "confuseWith": "Đa luồng thực thi lệnh kiểu shared-memory mutex — Redis không chạy hai lệnh `EVAL` hay `INCR` song song.",
+      "example": "Bật `io-threads 4` giúp giảm nghẽn CPU network khi traffic có rất nhiều lệnh nhỏ `GET`/`SET`.",
+      "topic": "redis-internals-memory"
+    },
+    {
+      "definition": "Kỹ thuật tháo tham chiếu key khỏi keyspace ngay trong O(1) rồi đẩy việc thu hồi bộ nhớ của value lớn sang background `bio` thread để không chặn main thread.",
+      "term": "Lazy Freeing (UNLINK)",
+      "analogy": "Như gỡ tấm biển treo trước phòng rồi giao đội vệ sinh dọn đồ bên trong sau, thay vì khóa cửa sảnh đứng chờ dọn sạch.",
+      "confuseWith": "`DEL` thu hồi bộ nhớ đồng bộ ngay trên main thread nên xóa Hash/ZSET hàng triệu field sẽ gây stall.",
+      "example": "Gọi `UNLINK session:bulk:2026` hoặc bật `lazyfree-lazy-expire yes` cho key lớn khi hết hạn.",
+      "topic": "redis-internals-memory"
+    },
+    {
+      "definition": "Redis không duy trì linked list toàn cục cho LRU/LFU mà lấy mẫu ngẫu nhiên `maxmemory-samples` key rồi loại bỏ key cũ nhất hoặc ít tần suất nhất trong mẫu đó.",
+      "term": "Approximated LRU / LFU",
+      "analogy": "Thay vì sắp xếp lại cả kho sách mỗi lần có người mượn, thủ thư rút ngẫu nhiên 10 cuốn lên bàn rồi chọn cuốn phù hợp nhất để cất bớt.",
+      "confuseWith": "Exact LRU/LFU duyệt chính xác toàn bộ keyspace — tốn thêm RAM con trỏ và CPU trên mỗi lệnh đọc.",
+      "example": "Tăng `maxmemory-samples` từ 5 lên 10 giúp `allkeys-lfu` bám sát phân bố truy cập thật hơn với chi phí CPU nhỏ.",
+      "topic": "redis-internals-memory"
+    },
+    {
+      "definition": "Tỷ lệ `used_memory_rss / used_memory`: đo phần RAM vật lý OS cấp phát so với lượng dữ liệu logic thực sự Redis đang quản lý.",
+      "term": "mem_fragmentation_ratio",
+      "analogy": "Như diện tích thuê toàn bộ nhà kho chia cho thể tích kiện hàng đang đặt bên trong.",
+      "confuseWith": "`used_memory_peak` chỉ ghi mốc dữ liệu cao nhất từng đạt chứ không đo phần nhớ trống phân mảnh của `jemalloc`.",
+      "example": "Tỷ lệ > 1.5 kèm hàng GB chênh lệch cho thấy phân mảnh nặng; dưới 1.0 cảnh báo hệ thống đang phải swap ra đĩa.",
+      "topic": "redis-internals-memory"
+    },
+    {
+      "definition": "Cơ chế bộ nhớ ảo của OS khi `fork()`: tiến trình cha và con dùng chung page RAM lúc đầu; chỉ khi có ghi mới thì OS mới sao chép riêng page bị sửa đổi.",
+      "term": "Copy-On-Write (COW)",
+      "analogy": "Hai người cùng đọc một cuốn bản thảo gốc; ai cần sửa trang nào thì tự photo riêng trang đó thay vì photo nguyên cuốn ngay từ đầu.",
+      "confuseWith": "Redis luôn nhân đôi toàn bộ RAM ngay khoảnh khắc gọi `fork()` bất kể có lưu lượng ghi hay không.",
+      "example": "Khi `BGSAVE` chạy giữa đợt flash sale ghi liên tục, COW có thể đẩy RAM thực tế lên gần gấp đôi dataset.",
+      "topic": "redis-persistence"
+    },
+    {
+      "definition": "Kiến trúc AOF từ Redis 7+ tách nhật ký thành file `base` (ảnh gốc), các file `incr` (lệnh ghi mới) và file `manifest` quản lý danh sách, bỏ nhu cầu buffer rewrite trùng lặp.",
+      "term": "Multi-part AOF",
+      "analogy": "Thay vì viết nối vào một quyển sổ khổng lồ rồi chép tay sang sổ mới trong khi ghi lén vào nháp, giờ tách sẵn tập nền và từng tập phụ lục mỏng.",
+      "confuseWith": "Một file `appendonly.aof` duy nhất như Redis 6 trở về trước kèm rewrite buffer dễ làm phình RAM khi tải ghi cao.",
+      "example": "Trong `appendonlydir/`, file `appendonly.aof.manifest` liệt kê chính xác thứ tự các file `base` và `incr` để replay.",
+      "topic": "redis-persistence"
+    },
+    {
+      "definition": "Chế độ `aof-use-rdb-preamble yes`: khi rewrite AOF, Redis ghi phần dữ liệu gốc bằng định dạng nhị phân RDB và chỉ nối phần lệnh mới bằng văn bản RESP ở đuôi.",
+      "term": "RDB Preamble (Hybrid Persistence)",
+      "analogy": "Bản sao lưu bắt đầu bằng một file nén tổng thể rồi đính kèm vài trang nhật ký viết tay cho các giao dịch vừa phát sinh.",
+      "confuseWith": "Tắt hoàn toàn RDB snapshot tự động; cờ này chỉ đổi định dạng phần đầu của file AOF sau khi rewrite.",
+      "example": "Khởi động lại Redis 30 GB chỉ mất vài chục giây nạp phần RDB preamble thay vì vài phút replay triệu lệnh AOF.",
+      "topic": "redis-persistence"
+    },
+    {
+      "definition": "Giao thức đồng bộ tiếp nối của Redis dùng ring buffer `repl-backlog-size` cùng `replid` và `offset` để chỉ gửi phần lệnh thiếu khi replica ngắt kết nối tạm thời.",
+      "term": "PSYNC2 & repl-backlog",
+      "analogy": "Như đài phát thanh lưu sẵn 10 phút phát sóng gần nhất để người nghe bị mất sóng ngắn có thể nghe bù mà không cần thu lại từ đầu chương trình.",
+      "confuseWith": "Full resync buộc Master `BGSAVE` tạo RDB và truyền lại toàn bộ dataset qua mạng hoặc đĩa.",
+      "example": "Nếu replica rớt mạng làm offset trôi ra ngoài `repl-backlog-size 1mb` quá nhỏ, toàn bộ replica sẽ kéo full resync storm.",
+      "topic": "redis-ha-cluster"
+    },
+    {
+      "definition": "`quorum` là số Sentinel đồng thuận đánh dấu Master `O_DOWN` để phát động failover; `majority` (> tổng/2) là số phiếu tối thiểu để bầu leader thực thi failover.",
+      "term": "Sentinel Quorum vs Majority",
+      "analogy": "Quorum là đủ nhân chứng báo cháy để nhấn chuông; majority là đa số thành viên ban chỉ huy bỏ phiếu giao quyền chỉ huy chữa cháy cho một người.",
+      "confuseWith": "Hai thông số này không giống nhau khi cụm 5 Sentinel đặt `quorum = 2` (chỉ cần 2 báo sự cố nhưng vẫn cần 3 phiếu bầu leader).",
+      "example": "Với 3 Sentinel mà 2 node sập, dù đặt `quorum = 1`, node còn lại vẫn không thể đạt `majority = 2` để failover.",
+      "topic": "redis-ha-cluster"
+    },
+    {
+      "definition": "Đơn vị phân mảnh của Redis Cluster gồm đúng 16.384 slot; khóa được ánh xạ qua `CRC16(key) mod 16384` (hoặc phần trong dấu `{...}` nếu có hash tag).",
+      "term": "Hash Slot (CRC16)",
+      "analogy": "Như 16.384 ngăn hòm thư đánh số cố định phân chia cho từng bưu cục giữ quản lý.",
+      "confuseWith": "Consistent hashing vòng liên tục; Redis Cluster cố định 16.384 slot để bitmap gói tin gossip gọn 2 KB.",
+      "example": "Hai key `{order:9}:meta` và `{order:9}:items` luôn rơi chung một slot nhờ hash tag `{order:9}`.",
+      "topic": "redis-ha-cluster"
+    },
+    {
+      "definition": "Hai lỗi chuyển hướng trong Cluster: `MOVED` báo slot đã chuyển hẳn sang node khác (cập nhật slot cache); `ASK` báo slot đang migrate dở (chỉ gửi `ASKING` cho lệnh đó).",
+      "term": "MOVED vs ASK",
+      "analogy": "`MOVED` là thông báo công ty đã chuyển trụ sở vĩnh viễn; `ASK` là biển tạm bảo hôm nay kiện này phải qua kho phụ hỏi lấy.",
+      "confuseWith": "Client không nên ghi đè bảng slot cache vĩnh viễn khi nhận `ASK` vì nhiều key của slot vẫn còn ở node nguồn.",
+      "example": "Nếu client nhận `-ASK 3999 10.0.0.12:6379`, nó mở kết nối tới node đích, gửi `ASKING` rồi gửi lại lệnh gốc.",
+      "topic": "redis-ha-cluster"
+    },
+    {
+      "definition": "Hiện tượng một key rất nóng vừa hết hạn khiến hàng nghìn request đồng thời miss cache và cùng lao thẳng xuống DB để dựng lại chính dữ liệu đó.",
+      "term": "Cache Stampede (Breakdown)",
+      "analogy": "Một bảng giờ tàu trước cửa ga bị gỡ xuống đúng giờ cao điểm khiến cả trăm hành khách chen nhau vào phòng trực hỏi cùng một câu.",
+      "confuseWith": "Cache Avalanche ảnh hưởng đồng loạt rất nhiều key khác nhau cùng hết hạn hoặc cả cụm cache sập.",
+      "example": "Dùng single-flight/mutex hoặc logical expiration (SWR) để chỉ một worker dựng lại key nóng còn các client khác đọc tạm bản cũ.",
+      "topic": "redis-caching-patterns"
+    },
+    {
+      "definition": "Lưu lượng truy vấn liên tục những key không hề tồn tại trong DB lẫn cache khiến mọi request đều đi xuyên thẳng vào tầng lưu trữ gốc.",
+      "term": "Cache Penetration",
+      "analogy": "Người gửi thư cứ hỏi mã bưu chính giả nên bưu điện không có gì lưu tạm và phải lần nào cũng tra sổ gốc toàn quốc.",
+      "confuseWith": "Cache Stampede chỉ xảy ra với dữ liệu có thật và đang nóng khi hết hạn TTL.",
+      "example": "Chặn request độc hại với ID âm/ngẫu nhiên bằng Bloom filter hoặc cache marker `\"__NULL__\"` kèm TTL 30–60 giây.",
+      "topic": "redis-caching-patterns"
+    },
+    {
+      "definition": "Sự cố hàng loạt key hết hạn cùng một thời điểm (hoặc node cache sập đột ngột) đẩy toàn bộ tải đọc dồn dập xuống DB gây nghẽn dây chuyền.",
+      "term": "Cache Avalanche",
+      "analogy": "Cả dãy cửa hàng cùng hết hạn giấy phép trong cùng một phút, dồn mọi người dân sang một trụ sở duy nhất làm tê liệt quầy.",
+      "confuseWith": "Hot Key chỉ tập trung lưu lượng khổng lồ vào một hoặc vài key duy nhất trên một shard.",
+      "example": "Khi warm-up cache batch đêm, cộng thêm random jitter 0–20% vào TTL để phân tán thời điểm hết hạn.",
+      "topic": "redis-caching-patterns"
+    },
+    {
+      "definition": "Số thứ tự tăng đơn điệu được cấp mỗi lần acquire lock; storage/DB kiểm tra và từ chối mọi thao tác ghi mang token nhỏ hơn token lớn nhất từng thấy.",
+      "term": "Fencing Token",
+      "analogy": "Giống số phiên bản trên lệnh chuyển tiền: nếu lệnh phiên bản 41 bị kẹt mạng đến sau phiên bản 42 thì ngân hàng loại thẳng.",
+      "confuseWith": "Lease token ngẫu nhiên (UUID) chỉ giúp chống xóa nhầm lock trên Redis chứ không so sánh thứ tự cũ mới ở DB.",
+      "example": "DB chạy `UPDATE accounts SET ... , fence = $token WHERE id = $id AND fence < $token` để chặn client bị GC pause.",
+      "topic": "redis-locks-lua"
+    },
+    {
+      "definition": "Thuật toán khóa phân tán của Redis trên N node độc lập (thường N = 5) yêu cầu giữ lock trên quorum N/2+1 node trong thời gian nhỏ hơn lease TTL.",
+      "term": "Redlock",
+      "analogy": "Đi xin chữ ký xác nhận ở 3 trong 5 quầy độc lập và chỉ coi là hợp lệ nếu kịp xong trước khi đồng hồ đếm ngược hết giờ.",
+      "confuseWith": "Không bảo đảm tính đúng đắn tuyệt đối nếu đồng hồ hệ thống nhảy (clock drift) hoặc tiến trình bị pause dài mà thiếu fencing token.",
+      "example": "Dùng Redlock cho khóa hiệu năng (tránh trùng việc), còn với giao dịch tài chính nghiêm ngặt cần consensus/fencing tại DB.",
+      "topic": "redis-locks-lua"
+    },
+    {
+      "definition": "Lệnh thực thi Lua script đã được cache sẵn trên Redis thông qua mã băm SHA1 của nội dung script, tránh gửi lặp mã nguồn qua mạng mỗi request.",
+      "term": "EVALSHA",
+      "analogy": "Đọc mã số biểu mẫu đã nộp sẵn tại quầy thay vì photo và đọc lại toàn bộ 3 trang điều khoản trong mỗi lượt giao dịch.",
+      "confuseWith": "Lua script cache chỉ lưu trong bộ nhớ tạm nên khi server restart hoặc `SCRIPT FLUSH` client phải bắt lỗi `NOSCRIPT` để gọi lại `EVAL`.",
+      "example": "Driver Redis thường gọi `EVALSHA` trước và fallback sang `EVAL` khi gặp lỗi `-NOSCRIPT`.",
+      "topic": "redis-locks-lua"
+    },
+    {
+      "definition": "Danh sách các message đã được giao cho consumer trong một Redis Streams consumer group qua `XREADGROUP` nhưng chưa nhận lệnh xác nhận `XACK`.",
+      "term": "PEL (Pending Entries List)",
+      "analogy": "Bảng theo dõi các phiếu công việc nhân viên đã cầm đi làm nhưng chưa mang cuống đóng dấu hoàn tất quay lại bàn.",
+      "confuseWith": "Stream gốc vẫn giữ toàn bộ lịch sử log cho tới khi bị cắt bởi `MAXLEN` hoặc xóa bằng `XDEL`, độc lập với việc đã `XACK` hay chưa.",
+      "example": "Dùng `XPENDING` để soi tin tồn đọng và `XAUTOCLAIM` để bàn giao tin quá hạn từ worker chết sang worker sống.",
+      "topic": "redis-streams-ratelimit"
+    },
+    {
+      "definition": "Kỹ thuật client gửi dồn nhiều lệnh Redis liên tiếp qua socket mà không chờ từng phản hồi về, sau đó đọc loạt kết quả một lần để giảm RTT mạng.",
+      "term": "Pipelining",
+      "analogy": "Thay vì mang từng lá thư ra bưu điện chờ ký nhận rồi mới về lấy lá sau, gom cả xấp 100 lá đi gửi trong đúng một chuyến.",
+      "confuseWith": "Pipeline không đảm bảo tính nguyên tử: các lệnh từ client khác vẫn có thể chen vào giữa các lệnh trong pipeline trên server.",
+      "example": "Gửi 50 lệnh `INCR` qua pipeline với RTT 1 ms giảm tổng độ trễ từ ~50 ms xuống xấp xỉ 1–2 ms.",
+      "topic": "redis-streams-ratelimit"
+    },
+    {
+      "definition": "`Token Bucket` nạp token đều đặn đến dung lượng tối đa để cho phép burst ngắn có kiểm soát; `Leaky Bucket` đẩy request ra đều đặn như nước rò nhằm làm phẳng lưu lượng.",
+      "term": "Token Bucket vs Leaky Bucket",
+      "analogy": "Token Bucket như bình phiếu thưởng tích sẵn cho phép dùng dồn khi đông khách; Leaky Bucket như phễu lọc chỉ chảy ra từng giọt ổn định.",
+      "confuseWith": "Fixed Window chỉ đếm trong khung phút/giây cố định nên cho phép bùng gấp đôi hạn mức ngay sát ranh giới hai khung.",
+      "example": "API gateway công cộng hay dùng Token Bucket để dung thứ burst đầu trang, còn gọi partner yếu dùng Leaky Bucket.",
+      "topic": "redis-streams-ratelimit"
+    }
+  ],
+  "comparisons": [
+    {
+      "columns": ["Hash (listpack)", "String riêng từng field"],
+      "rows": [
+        {
+          "a": "Rất thấp khi nhỏ hơn ngưỡng `listpack`: loại bỏ phần lớn `dictEntry` và `redisObject` lặp lại.",
+          "aspect": "Overhead bộ nhớ",
+          "b": "Cao vì mỗi key riêng phải chịu metadata dictionary, con trỏ key và cấu trúc TTL riêng."
+        },
+        {
+          "a": "Mặc định chỉ gắn TTL cả key (Redis < 7.4); từ 7.4+ mới có `HEXPIRE` từng field.",
+          "aspect": "TTL cho từng field",
+          "b": "Hỗ trợ `EX`/`PX` độc lập cho từng field trên mọi phiên bản Redis."
+        },
+        {
+          "a": "Toàn bộ Hash nằm gọn trên đúng một hash slot; có thể tạo hot key nếu quá lớn.",
+          "aspect": "Phân tán trên Cluster",
+          "b": "Có thể rải các field sang nhiều slot khác nhau nếu không dùng chung hash tag."
+        },
+        {
+          "a": "Tiện `HMGET`/`HINCRBY` nhiều field cùng lúc trong một lệnh duy nhất.",
+          "aspect": "Đọc/ghi một phần",
+          "b": "Muốn gom nhiều field trên Cluster phải gắn `{hash_tag}` để tránh `CROSSSLOT`."
+        }
+      ],
+      "title": "Hash (listpack) vs String riêng từng field",
+      "analogy": "Một chiếc hộp có nhiều ngăn nhỏ (Hash) so với hàng tá hộp nhỏ riêng lẻ mỗi hộp dán một nhãn vận chuyển (String).",
+      "id": "cmp-hash-vs-strings"
+    },
+    {
+      "columns": ["RDB Snapshot", "AOF (Append-Only File)"],
+      "rows": [
+        {
+          "a": "Mất toàn bộ ghi từ sau snapshot cuối (thường vài phút đến hàng giờ).",
+          "aspect": "Mức độ mất dữ liệu",
+          "b": "Với `everysec` mất tối đa ~1–2 giây; với `always` gần như không mất nhưng chậm."
+        },
+        {
+          "a": "Rất nhanh vì nạp thẳng ảnh nhị phân nén vào bộ nhớ.",
+          "aspect": "Tốc độ khởi động lại",
+          "b": "Chậm hơn nếu file dài; cải thiện mạnh khi bật `aof-use-rdb-preamble yes`."
+        },
+        {
+          "a": "Nhỏ gọn, rất hợp để backup định kỳ sang object storage hay DR.",
+          "aspect": "Kích thước & lưu trữ",
+          "b": "Lớn hơn và phải rewrite định kỳ; Redis 7 dùng multi-part AOF để bớt trùng."
+        },
+        {
+          "a": "Đỉnh CPU/RAM đột ngột khi `BGSAVE` fork + Copy-On-Write.",
+          "aspect": "Áp lực tài nguyên",
+          "b": "Ghi đĩa liên tục theo `fsync` + vẫn chịu `fork()` COW khi rewrite AOF."
+        }
+      ],
+      "title": "RDB Snapshot vs AOF (Append-Only File)",
+      "analogy": "RDB là chụp ảnh toàn bộ sổ sách theo định kỳ; AOF là viết nối nhật ký từng dòng giao dịch phát sinh.",
+      "id": "cmp-rdb-vs-aof"
+    },
+    {
+      "columns": ["MOVED Redirect", "ASK Redirect"],
+      "rows": [
+        {
+          "a": "Slot đã hoàn tất chuyển giao sang master đích, quyền sở hữu đã ổn định.",
+          "aspect": "Ý nghĩa trạng thái slot",
+          "b": "Slot đang trong quá trình migrate dở giữa node nguồn (IMPORTING) và đích (MIGRATING)."
+        },
+        {
+          "a": "Bắt buộc cập nhật slot cache nội bộ (hoặc reload `CLUSTER SLOTS`).",
+          "aspect": "Cập nhật bảng slot client",
+          "b": "KHÔNG cập nhật slot cache vĩnh viễn vì nhiều key khác của slot vẫn nằm ở node cũ."
+        },
+        {
+          "a": "Gửi thẳng lại lệnh gốc tới địa chỉ node đích được trả về.",
+          "aspect": "Lệnh bổ sung trước retry",
+          "b": "Phải gửi `ASKING` ngay trước lệnh gốc trên cùng kết nối tới node đích."
+        },
+        {
+          "a": "Xảy ra khi topology đổi, failover hoặc client giữ cache slot cũ.",
+          "aspect": "Tần suất xuất hiện",
+          "b": "Chỉ xảy ra thoáng qua trong cửa sổ thời gian resharding cluster."
+        }
+      ],
+      "title": "MOVED Redirect vs ASK Redirect",
+      "analogy": "`MOVED` là đổi địa chỉ trụ sở chính thức; `ASK` là hướng dẫn tạm sang quầy phụ lấy một kiện đang chuyển kho.",
+      "id": "cmp-moved-vs-ask"
+    },
+    {
+      "columns": ["allkeys-lru", "allkeys-lfu"],
+      "rows": [
+        {
+          "a": "Dựa vào thời điểm truy cập gần nhất (recency).",
+          "aspect": "Tiêu chí loại key",
+          "b": "Dựa vào bộ đếm tần suất truy cập có suy giảm theo thời gian (frequency + decay)."
+        },
+        {
+          "a": "Kém: một job quét dữ liệu lạnh một lần dễ đẩy bay hot key khỏi cache.",
+          "aspect": "Kháng cache scan pollution",
+          "b": "Tốt: key vừa đọc 1 lần có tần suất thấp nên nhanh chóng bị loại trước hot key."
+        },
+        {
+          "a": "Được bảo vệ tức thì vì mốc thời gian truy cập mới nhất.",
+          "aspect": "Key mới vừa nạp",
+          "b": "Cần `lfu-log-factor` hợp lý (khởi tạo counter = 5) để không bị đá ngay lập tức."
+        },
+        {
+          "a": "Traffic phân phối gần đều, chuộng mạnh dữ liệu mới vừa phát sinh.",
+          "aspect": "Phù hợp thực tế",
+          "b": "Phân phối Power-Law / Zipf rõ rệt với nhóm hot key truy cập bền vững."
+        }
+      ],
+      "title": "Eviction: allkeys-lru vs allkeys-lfu",
+      "analogy": "LRU loại bỏ cuốn sách lâu nhất chưa ai đụng tới; LFU loại bỏ cuốn sách tổng thể ít được mượn nhất theo thời gian.",
+      "id": "cmp-lru-vs-lfu"
+    },
+    {
+      "columns": ["Pub/Sub", "Redis Streams"],
+      "rows": [
+        {
+          "a": "Không lưu trữ; subscriber offline hoặc rớt mạng sẽ mất tin vĩnh viễn.",
+          "aspect": "Độ bền & lịch sử tin",
+          "b": "Lưu dạng append-only log kèm ID thời gian; đọc lại và đồng bộ qua RDB/AOF."
+        },
+        {
+          "a": "Fan-out broadcast tới mọi subscriber đang online trên channel.",
+          "aspect": "Mô hình tiêu thụ",
+          "b": "Hỗ trợ cả fan-out lẫn `Consumer Group` chia việc cạnh tranh giữa nhiều worker."
+        },
+        {
+          "a": "Không có `ACK` hay theo dõi message lỗi/treo.",
+          "aspect": "Xác nhận & phục hồi",
+          "b": "Có `PEL`, `XACK` và `XAUTOCLAIM` thu hồi tin từ consumer gặp sự cố."
+        },
+        {
+          "a": "Gần như không tốn RAM lưu tin; chỉ rủi ro client output buffer phình.",
+          "aspect": "Chi phí & kiểm soát RAM",
+          "b": "Tốn RAM lưu log nên cần thiết lập `MAXLEN ~ N` hoặc `MINID ~` để cắt định kỳ."
+        }
+      ],
+      "title": "Pub/Sub vs Redis Streams",
+      "analogy": "Pub/Sub là loa phát thanh chỉ nghe được lúc đang đứng nghe; Streams là sổ giao việc có đánh số và lưu giữ lịch sử.",
+      "id": "cmp-pubsub-vs-streams"
+    },
+    {
+      "columns": ["DEL (đồng bộ)", "UNLINK (lazy freeing)"],
+      "rows": [
+        {
+          "a": "Giải phóng bộ nhớ ngay trên event loop; key có triệu phần tử sẽ block server.",
+          "aspect": "Tác động lên main thread",
+          "b": "Chỉ tháo key khỏi dict O(1) trên main thread rồi trả kết quả ngay lập tức."
+        },
+        {
+          "a": "Trả memory cho allocator ngay khi lệnh kết thúc.",
+          "aspect": "Cơ chế thu hồi RAM",
+          "b": "Chuyển sang `bio` background thread nếu giá trị vượt ngưỡng chi phí giải phóng."
+        },
+        {
+          "a": "Thấp và đơn giản; với `String` nhỏ `UNLINK` cũng tự giải phóng ngay cho gọn.",
+          "aspect": "Chi phí với key nhỏ",
+          "b": "Tương đương với key nhỏ, chỉ phát sinh push queue rất nhẹ khi value lớn."
+        },
+        {
+          "a": "Chỉ an toàn khi chắc chắn là `String` ngắn hoặc collection cực nhỏ.",
+          "aspect": "Ứng dụng khuyến nghị",
+          "b": "Mặc định an toàn nhất trên production khi xóa `Hash`/`Set`/`ZSET`/`List` chưa rõ kích thước."
+        }
+      ],
+      "title": "DEL (đồng bộ) vs UNLINK (lazy freeing)",
+      "analogy": "`DEL` là khóa cửa đứng chờ dọn sạch cả nhà kho; `UNLINK` là gỡ bảng hiệu ngay rồi để đội hậu cần âm thầm dọn sau.",
+      "id": "cmp-del-vs-unlink"
+    }
+  ]
+}

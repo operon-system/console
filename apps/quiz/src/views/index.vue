@@ -446,6 +446,15 @@ function notify(
               id,
             )
         "
+        @restored="
+          (quizzes, questions) => {
+            activeTab = 'library';
+            notify(
+              'success',
+              $t('quiz.backupRestoredMsg', { questions, quizzes }),
+            );
+          }
+        "
       />
       <QuizCreateSheet
         v-if="mountedCreate || createOpen"

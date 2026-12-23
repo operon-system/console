@@ -6,6 +6,7 @@ import QuizBackupDialog from '../components/QuizBackupDialog.vue';
 import { MAX_BACKUP_BYTES } from '../data/backup';
 
 const importAllQuizDataMock = vi.hoisted(() => vi.fn());
+const installPackMock = vi.hoisted(() => vi.fn());
 const exportAllQuizDataMock = vi.hoisted(() => vi.fn());
 
 vi.mock('../locales', () => ({
@@ -16,6 +17,7 @@ vi.mock('../stores/quiz', () => ({
   useQuizStore: () => ({
     exportAllQuizData: exportAllQuizDataMock,
     importAllQuizData: importAllQuizDataMock,
+    installPack: installPackMock,
   }),
 }));
 
@@ -70,8 +72,58 @@ function mountDialog() {
 describe('quiz backup dialog drag & drop', () => {
   beforeEach(() => {
     importAllQuizDataMock.mockReset();
+    installPackMock.mockReset();
     exportAllQuizDataMock.mockReset();
     importAllQuizDataMock.mockResolvedValue({ questions: 60, quizzes: 1 });
+    installPackMock.mockResolvedValue({ quizId: 'quiz_pack_sql', version: 1 });
+  });
+
+  it('installs a dropped standalone quiz pack JSON and strips question_count', async () => {
+    const wrapper = mountDialog();
+    const packPayload = {
+      category: 'database',
+      difficulty: 'hard',
+      id: 'sql-deep-dive-vi',
+      language: 'vi',
+      logo: '',
+      published: false,
+      question_count: 1,
+      questions: [
+        {
+          correctIndices: [0],
+          options: ['A', 'B'],
+          question: 'SELECT 1?',
+          questionType: 'single',
+        },
+      ],
+      title: 'SQL Deep Dive',
+    };
+    const file = makeFile(
+      JSON.stringify(packPayload),
+      'sql-deep-dive-vi.json',
+      'application/json',
+    );
+
+    await wrapper.get('[data-test="dialog-content"]').trigger('drop', {
+      dataTransfer: { files: [file], types: ['Files'] },
+    });
+    await flushPromises();
+
+    expect(importAllQuizDataMock).not.toHaveBeenCalled();
+    expect(installPackMock).toHaveBeenCalledTimes(1);
+    const installedArg = installPackMock.mock.calls[0]?.[0];
+    expect(installedArg).toMatchObject({
+      category: 'database',
+      id: 'sql-deep-dive-vi',
+      title: 'SQL Deep Dive',
+      version: 1,
+    });
+    expect(installedArg).not.toHaveProperty('question_count');
+    expect(installedArg).not.toHaveProperty('logo');
+    expect(wrapper.emitted('notify')).toEqual([
+      ['success', 'quiz.backupRestoredMsg'],
+    ]);
+    expect(wrapper.emitted('update:open')).toEqual([[false]]);
   });
 
   it('restores a dropped JSON backup file and notifies success', async () => {

@@ -1,0 +1,2095 @@
+{
+  "$schema": "./quiz-pack.schema.json",
+  "id": "rabbitmq-deep-dive-vi",
+  "slug": "rabbitmq-deep-dive-vi",
+  "title": "RabbitMQ chuyên sâu: AMQP, Reliability, DLX & Quorum (60 câu)",
+  "description": "60 câu trắc nghiệm chuyên sâu về RabbitMQ production: kiến trúc Exchange/Binding/Routing, Publisher Confirms & manual ACK, QoS/prefetch & backpressure, TTL/DLX/DLQ/delayed retry & poison message, Classic vs Quorum vs Stream queue, RPC/Outbox/bảo mật và so sánh thực chiến với Kafka & Redis Streams. Kèm 7 bài học, 24 thuật ngữ và 6 bảng so sánh.",
+  "category": "rabbitmq",
+  "difficulty": "hard",
+  "language": "vi",
+  "published": true,
+  "tags": ["rabbitmq", "amqp", "messaging", "dlq", "quorum", "backend"],
+  "logo": "/logos/cloud.svg",
+  "questions": [
+    {
+      "correctIndices": [0],
+      "durationSeconds": 45,
+      "explanation": "Trong `topic` exchange, routing key được tách theo dấu chấm `.`: `order.paid` chỉ gồm 2 từ (`order` và `paid`). Mẫu `order.*.paid` yêu cầu chính xác 3 từ nên trượt, còn `order.#` khớp `order` đi kèm 0 hoặc nhiều từ nên nhận được message. Chốt ngắn: \"`*` khớp đúng 1 từ, `#` khớp 0 hoặc nhiều từ.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Chỉ vào queue bind `order.#` vì `#` khớp 0 hoặc nhiều từ, còn `*` đòi hỏi đúng 1 từ.",
+        "Vào cả hai queue vì dấu sao vẫn chấp nhận phần từ bị bỏ trống giữa hai dấu chấm.",
+        "Không vào queue nào và bị broker đánh dấu unroutable do cả hai mẫu đều thiếu một ký tự.",
+        "Chỉ vào queue bind `order.*.paid` vì độ ưu tiên khớp chuỗi đầy đủ luôn cao hơn dấu `#`."
+      ],
+      "points": 1,
+      "question": "Trên `topic` exchange có hai binding `order.*.paid` và `order.#`, message mang routing key `order.paid` sẽ đi vào queue nào?",
+      "questionType": "single",
+      "analogy": "`*` như ô trống bắt buộc điền đúng 1 từ; `#` cho phép bỏ trống hoặc điền nhiều từ liên tiếp.",
+      "hint": "Chú ý số từ mà wildcard `*` bắt buộc phải khớp so với wildcard `#`.",
+      "level": "recognize",
+      "topic": "rmq-amqp-topology",
+      "optionExplanations": {
+        "1": "Sai: trong AMQP topic exchange, `*` bắt buộc khớp đúng 1 từ không rỗng, không khớp 0 từ như `#`.",
+        "2": "Sai: `order.#` khớp cả `order`, `order.paid`, lẫn `order.vn.card.paid` nên vẫn định tuyến thành công.",
+        "3": "Sai: AMQP không xếp hạng ưu tiên giữa các binding, và `order.*.paid` hoàn toàn không khớp chuỗi chỉ có 2 từ."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 45,
+      "explanation": "Mọi virtual host đều có sẵn `default exchange` tên rỗng `\"\"` kiểu `direct`. Mỗi queue khi được tạo tự động có một binding vào default exchange với routing key bằng chính tên queue đó. Vì vậy publish vào `\"\"` giúp gửi thẳng tới queue `invoice.pdf` nhưng vẫn đi qua bước exchange chuẩn AMQP. Chốt ngắn: \"Exchange `\"\"` là direct exchange tự bind theo tên queue.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Tự tạo một queue mới mang tên `invoice.pdf` rồi đưa message vào hàng chờ xử lý sau.",
+        "Chuyển qua direct exchange mặc định tới đúng queue có tên khớp chính xác `invoice.pdf`.",
+        "Báo lỗi giao thức 404 NOT_FOUND vì tên exchange rỗng không hợp lệ trong chuẩn AMQP.",
+        "Phát tán tới toàn bộ queue trong vhost hiện tại như một fanout exchange ngầm định."
+      ],
+      "points": 1,
+      "question": "Khi producer gọi `basic.publish` với tên exchange là chuỗi rỗng `\"\"` và routing key `invoice.pdf`, RabbitMQ định tuyến message như thế nào?",
+      "questionType": "single",
+      "analogy": "Để trống tên quầy phân loại nghĩa là nhờ quầy mặc định chuyển thẳng tới đúng tên hộp thư.",
+      "hint": "Nhớ đến `default exchange` được khai báo sẵn ở mọi virtual host.",
+      "level": "recognize",
+      "topic": "rmq-amqp-topology",
+      "optionExplanations": {
+        "0": "Sai: `basic.publish` không bao giờ tự khai báo queue mới; nếu queue không tồn tại message thành unroutable.",
+        "2": "Sai: chuỗi rỗng `\"\"` là tên hợp lệ trỏ tới `default exchange` được tạo sẵn bởi RabbitMQ.",
+        "3": "Sai: default exchange có kiểu `direct`, không phải `fanout`, nên không broadcast tới mọi queue."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 60,
+      "explanation": "Mỗi kết nối AMQP trải qua TCP 3-way handshake, bắt tay TLS, xác thực SASL và khởi tạo tiến trình Erlang phía broker — vừa cộng hàng chục ms vào độ trễ API, vừa dễ làm cạn file descriptor (FD) và CPU khi lưu lượng tăng đột biến (connection churn). Chuẩn production là giữ connection sống lâu và multiplex bằng channel. Chốt ngắn: \"Giữ ít TCP connection dài hạn, không mở mới theo từng request.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Vì mở mới tốn handshake TCP/TLS, xác thực AMQP, ngốn FD và đội độ trễ gửi.",
+        "Vì RabbitMQ giới hạn cứng tối đa 8 kết nối TCP trên mỗi vhost và chặn kết nối thứ chín.",
+        "Vì mỗi kết nối mới sẽ tự động xóa toàn bộ queue durable và binding cũ thuộc cùng user.",
+        "Vì broker chỉ bật chế độ Publisher Confirms trên những kết nối mở liên tục trên 60 giây."
+      ],
+      "points": 1,
+      "question": "Vì sao thiết kế mỗi HTTP request mở mới một `TCP Connection` tới RabbitMQ để publish một event bị coi là anti-pattern nghiêm trọng?",
+      "questionType": "single",
+      "analogy": "Mỗi lần gọi một câu ngắn lại kéo hẳn một đường dây điện thoại mới thay vì dùng máy nhánh sẵn có.",
+      "hint": "So sánh chi phí handshake mạng/TLS và tài nguyên socket với việc tái sử dụng connection.",
+      "level": "apply",
+      "topic": "rmq-amqp-topology",
+      "optionExplanations": {
+        "1": "Sai: broker không giới hạn cứng 8 connection; nút thắt nằm ở CPU/FD handshake và độ trễ mỗi request.",
+        "2": "Sai: queue durable và binding tồn tại độc lập với vòng đời TCP connection (khác queue exclusive/auto-delete).",
+        "3": "Sai: `confirm.select` hoạt động ngay sau khi mở channel, không phụ thuộc tuổi thọ connection."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 60,
+      "explanation": "AMQP `Channel` KHÔNG thread-safe: khi nhiều thread/coroutine cùng gọi publish/ack/declare trên một channel, các frame header và body bị xen kẽ, hoặc số `deliveryTag` của confirms bị gán sai, khiến broker ngắt channel. Cách đúng là chia sẻ 1 TCP connection và dùng 1 channel cho mỗi luồng/worker hoặc pool channel. Chốt ngắn: \"Chia sẻ TCP connection, tách riêng channel theo worker.\"",
+      "mediaContent": "// Service Node/Java tạo 1 connection và 1 channel dùng chung toàn cục\nconst sharedConn = await amqp.connect(URL);\nconst sharedChannel = await sharedConn.createConfirmChannel();\n\n// 64 worker async đồng thời gọi publish + ack trên sharedChannel\napp.post('/orders', async (req, res) => {\n  await sharedChannel.publish('orders.ex', 'order.created', toBuf(req.body));\n  res.status(202).end();\n});",
+      "mediaType": "code",
+      "options": [
+        "Giữ nguyên `sharedConn` nhưng cấp channel riêng cho mỗi worker hoặc dùng một channel pool.",
+        "Bật thêm heartbeat 1 giây trên `sharedConn` để broker tự đồng bộ lại thứ tự frame ghi lỗi.",
+        "Chuyển sang mở mới 1 TCP connection riêng cho mỗi request POST `/orders` rồi đóng ngay.",
+        "Tăng `vm_memory_high_watermark` trên server vì lỗi lệch sequence chỉ xảy ra khi thiếu RAM."
+      ],
+      "points": 2,
+      "question": "Hệ thống thỉnh thoảng gặp lỗi frame AMQP bị ngắt kết nối và `confirm` sequence lệch sau khi lên production. Đâu là hướng sửa đúng chuẩn?",
+      "questionType": "single",
+      "analogy": "Dùng chung 1 sợi cáp thì ổn, nhưng 64 người cùng nói vào một ống nghe duy nhất sẽ đè tiếng nhau.",
+      "hint": "Nhớ rằng `Connection` được thiết kế để chia sẻ, còn `Channel` thì không an toàn đa luồng.",
+      "level": "apply",
+      "topic": "rmq-amqp-topology",
+      "optionExplanations": {
+        "1": "Sai: heartbeat chỉ phát hiện kết nối chết, không tuần tự hóa hay sửa lỗi xen kẽ frame ở tầng client.",
+        "2": "Sai: mở mới connection mỗi request gây bão handshake và cạn file descriptor trên broker.",
+        "3": "Sai: đây là lỗi tranh chấp ghi (concurrency) ở client, nâng RAM broker không hề ngăn frame xen kẽ."
+      },
+      "trace": [
+        {
+          "line": 2,
+          "note": "Tái sử dụng 1 TCP connection dài hạn cho cả process là đúng chuẩn."
+        },
+        {
+          "line": 3,
+          "note": "Channel duy nhất bị chia sẻ cho toàn bộ 64 worker chạy song song."
+        },
+        {
+          "line": 7,
+          "note": "Publish/ack đồng thời trên 1 channel làm xen kẽ frame và sai confirm."
+        }
+      ]
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 60,
+      "explanation": "`headers` exchange bỏ qua `routingKey` và so khớp trực tiếp các trường header theo điều kiện `x-match: all` (AND) hoặc `x-match: any` (OR). Dù tốn CPU hơn `topic`, nó hữu ích khi tiêu chí lọc đa chiều và không có thứ tự phân cấp tự nhiên để nhồi vào một chuỗi routing key tối đa 255 byte. Chốt ngắn: \"Dùng `headers` khi cần lọc đa chiều kiểu AND/OR không phân cấp.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Khi cần khớp linh hoạt nhiều thuộc tính rời rạc qua `x-match` mà routing key khó biểu diễn.",
+        "Khi muốn ép broker mã hóa tự động nội dung JSON body trước khi đẩy sang các queue đích.",
+        "Khi muốn lưu trữ lâu dài message không có người nghe và cho phép replay theo mốc thời gian.",
+        "Khi cần tốc độ định tuyến cao nhất vì RabbitMQ luôn tối ưu headers nhanh gấp đôi topic."
+      ],
+      "points": 1,
+      "question": "Khi nào nên ưu tiên dùng `headers` exchange thay cho `topic` exchange để định tuyến sự kiện?",
+      "questionType": "single",
+      "analogy": "Khi kiện hàng cần lọc theo cả vùng miền, hạng khách và định dạng file mà không xếp được thành 1 chuỗi gọn.",
+      "hint": "So sánh cách lọc theo phân cấp dấu chấm với cách lọc theo nhiều thuộc tính độc lập.",
+      "level": "understand",
+      "topic": "rmq-amqp-topology",
+      "optionExplanations": {
+        "1": "Sai: exchange không mã hóa payload; mã hóa đường truyền do TLS/AMQPS đảm nhận.",
+        "2": "Sai: loại exchange không quyết định lưu trữ hay replay; đó là vai trò của RabbitMQ Streams.",
+        "3": "Sai: thực tế `headers` exchange chậm hơn `topic`/`direct` do phải so khớp bảng cặp key-value."
+      }
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 60,
+      "explanation": "Khi `alternate-exchange` (`AE`) được gắn vào exchange chính và định tuyến thành công tới `orders.unroutable`, RabbitMQ coi message đã được route hợp lệ nên **không** kích hoạt `basic.return` dù producer truyền `mandatory: true`. `basic.return` chỉ xảy ra nếu cả AE cũng không khớp queue nào. Chốt ngắn: \"`AE` hứng được thì `mandatory` không trả `basic.return`.\"",
+      "mediaContent": "await ch.assertExchange('orders.ae', 'fanout', { durable: true });\nawait ch.assertQueue('orders.unroutable', { durable: true });\nawait ch.bindQueue('orders.unroutable', 'orders.ae', '');\n\nawait ch.assertExchange('orders.ex', 'topic', {\n  durable: true,\n  arguments: { 'alternate-exchange': 'orders.ae' },\n});\n// Producer publish với mandatory=true nhưng routing key 'invoice.typo' không khớp queue nào\nawait ch.publish('orders.ex', 'invoice.typo', payload, { mandatory: true });",
+      "mediaType": "code",
+      "options": [
+        "Broker nhân đôi bản tin: vừa gửi vào `orders.unroutable` vừa trả `basic.return` về client.",
+        "Broker trả thẳng `basic.return` về cho producer vì cờ `mandatory` luôn ghi đè `AE`.",
+        "Broker chuyển tin sang `orders.ae` vào `orders.unroutable`, không gọi `basic.return`.",
+        "Broker ném lỗi `PRECONDITION_FAILED` vì không cho phép dùng đồng thời `AE` với `mandatory`."
+      ],
+      "points": 2,
+      "question": "Điều gì thực sự xảy ra với message `invoice.typo` trong đoạn cấu hình trên?",
+      "questionType": "single",
+      "analogy": "Đã có thùng dự phòng hứng ngay tại quầy thì bưu kiện được xem như đã phân loại xong, không hoàn trả người gửi.",
+      "hint": "Kiểm tra mối quan hệ giữa `alternate-exchange` và cờ `mandatory: true`.",
+      "level": "apply",
+      "topic": "rmq-amqp-topology",
+      "optionExplanations": {
+        "0": "Sai: RabbitMQ không nhân đôi cho `basic.return` khi AE đã nhận thành công message.",
+        "1": "Sai: ngược lại, `alternate-exchange` bắt message trước khi cờ `mandatory` kích hoạt hoàn trả.",
+        "3": "Sai: AMQP cho phép khai báo cả hai cùng lúc, AE chỉ tiếp quản nếu exchange chính không khớp route."
+      },
+      "trace": [
+        {
+          "line": 5,
+          "note": "Exchange chính `orders.ex` gắn đối số `alternate-exchange`."
+        },
+        {
+          "line": 10,
+          "note": "Publish `invoice.typo` kèm cờ `mandatory: true`."
+        }
+      ]
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 45,
+      "explanation": "`Virtual Host` (`vhost`) tạo ranh giới logic sạch sẽ cho tên resource, RBAC permissions, policies và connection limits. Tuy nhiên về tài nguyên vật lý (memory high watermark, disk free limit, Erlang scheduler), tất cả vhost vẫn chia sẻ chung cụm nên hàng xóm ồn ào vẫn gây resource alarm cho toàn bộ cụm. Chốt ngắn: \"`vhost` cô lập logic, không cô lập tài nguyên vật lý.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Tắt hoàn toàn nhu cầu xác thực TLS vì các kết nối khác `vhost` tự nhiên được mã hóa chéo.",
+        "Cô lập tên exchange/queue, quyền và policy, nhưng vẫn dùng chung toàn bộ RAM, CPU và đĩa của cụm.",
+        "Cô lập hoàn toàn CPU, RAM và đĩa, nhưng không tách được tên queue hay quyền truy cập.",
+        "Tự động chia mỗi `vhost` sang một tiến trình hệ điều hành độc lập để tránh ảnh hưởng alarm."
+      ],
+      "points": 1,
+      "question": "Hai hệ thống `payments` và `analytics` chạy chung một cụm RabbitMQ. Việc tách hai `vhost` riêng giải quyết tốt nhất vấn đề nào và KHÔNG giải quyết vấn đề nào?",
+      "questionType": "single",
+      "analogy": "Chia hai phòng riêng có ổ khóa riêng vẫn dùng chung điều hòa và nguồn điện của cả tầng.",
+      "hint": "Phân biệt cô lập logic (tên, quyền, policy) với cô lập tài nguyên phần cứng.",
+      "level": "understand",
+      "topic": "rmq-amqp-topology",
+      "optionExplanations": {
+        "0": "Sai: `vhost` không thay thế mã hóa đường truyền; bảo mật transport vẫn phải bật TLS/AMQPS.",
+        "2": "Sai: ngược lại hoàn toàn — `vhost` chỉ cô lập không gian tên/quyền logic chứ không cô lập phần cứng.",
+        "3": "Sai: mọi `vhost` chạy chung trong cùng cụm Erlang VM; memory/disk alarm vẫn ảnh hưởng toàn cụm."
+      }
+    },
+    {
+      "correctIndices": [0, 1],
+      "durationSeconds": 60,
+      "explanation": "`fanout` là loại exchange đơn giản và nhanh nhất: không so khớp `routingKey`, chỉ sao chép message sang tất cả queue đã bind. Exchange không có khả năng giữ message nếu chưa có queue. Vì vậy trong Pub/Sub, mỗi subscriber tạo một queue riêng rồi bind vào `fanout`. Chốt ngắn: \"`fanout` bỏ qua routing key, không tự lưu message.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Phù hợp cho mô hình Pub/Sub khi mỗi dịch vụ đăng ký một queue riêng gắn vào exchange.",
+        "Bỏ qua hoàn toàn `routingKey` và gửi bản sao message tới mọi queue đang bind vào nó.",
+        "Bắt buộc producer phải truyền đúng `routingKey: \"#\"` nếu không message bị loại bỏ ngay.",
+        "Tự lưu trữ tạm message vào bộ đệm nội bộ nếu chưa có queue nào bind để phát lại sau."
+      ],
+      "points": 2,
+      "question": "Chọn 2 phát biểu ĐÚNG về `fanout` exchange trong RabbitMQ.",
+      "questionType": "multi",
+      "analogy": "Loa phát thanh đọc chung cho mọi phòng đang bật công tắc; không có phòng nào mở thì tiếng trôi đi.",
+      "hint": "Nghĩ về cách `fanout` xử lý `routingKey` và hành vi khi chưa có queue bind.",
+      "level": "recognize",
+      "topic": "rmq-amqp-topology",
+      "optionExplanations": {
+        "2": "Sai: `fanout` hoàn toàn không kiểm tra `routingKey`; dùng chuỗi rỗng `\"\"` vẫn broadcast bình thường.",
+        "3": "Sai: exchange trong AMQP không bao giờ tự lưu trữ message; không có queue bind thì message bị bỏ (hoặc sang AE)."
+      }
+    },
+    {
+      "correctIndices": [0, 2, 3],
+      "durationSeconds": 60,
+      "explanation": "`topic` exchange đáp ứng tốt định tuyến theo mã vùng (`region.vn`, `region.sg`, `region.*`), còn `alternate-exchange` (kiểu `fanout`) gắn trực tiếp trên exchange chính tự động gom mọi message không khớp binding nào vào `unroutable.audit` mà không làm phức tạp mã producer. Chốt ngắn: \"`topic` exchange kèm `alternate-exchange` để không rơi event.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Gắn `alternate-exchange` kiểu `fanout` đổ vào `unroutable.audit` để hứng tin không khớp binding.",
+        "Gắn `x-dead-letter-exchange` trực tiếp trên `topic` exchange để bắt mọi tin sai routing key.",
+        "Khai báo exchange chính kiểu `topic` để bind linh hoạt theo `region.vn`, `region.sg`, `region.*`.",
+        "Cấp cho mỗi consumer độc lập một queue riêng bound vào exchange chính để không mất sự kiện."
+      ],
+      "points": 2,
+      "question": "Một dịch vụ cần đồng bộ sự kiện cho 4 consumer theo mã vùng (`region.vn`, `region.sg`) và giữ lại mọi sự kiện gõ sai routing key để điều tra. Chọn 3 quyết định topology đúng.",
+      "questionType": "multi",
+      "analogy": "Một quầy phân loại theo khu vực kèm hộp riêng cho mỗi phòng ban và thùng dự phòng cho thư sai mã vùng.",
+      "hint": "Kết hợp loại exchange hỗ trợ wildcard, queue tách riêng cho từng service và cơ chế hứng unroutable.",
+      "level": "apply",
+      "topic": "rmq-amqp-topology",
+      "optionExplanations": {
+        "1": "Sai: DLX chỉ khai báo trên queue (xử lý tin đã vào queue), không bắt message unroutable tại exchange."
+      }
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 45,
+      "explanation": "Độ bền vững tối thiểu đòi hỏi cả exchange `durable: true`, queue `durable: true` và message đánh dấu `deliveryMode: 2` (`persistent: true`). Tuy vậy, để chắc chắn broker đã chấp nhận/ghi bền trước khi báo thành công, producer vẫn phải bật Publisher Confirms. Chốt ngắn: \"Durable exchange + durable queue + `deliveryMode: 2` + confirms.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Chỉ cần đặt queue `durable: true`, mọi message đi vào queue đó mặc định được ghi xuống đĩa.",
+        "Bật `autoAck: false` ở phía consumer kèm đặt `basic.qos(1)` trước khi đăng ký nhận bản tin.",
+        "Khai báo `exclusive: true` trên queue và cấu hình thêm policy `expires` dài tối thiểu 7 ngày.",
+        "Exchange `durable: true`, queue `durable: true` cùng với message có `deliveryMode: 2` (`persistent`)."
+      ],
+      "points": 1,
+      "question": "Để message không bị mất khi RabbitMQ khởi động lại bình thường, cần đảm bảo tối thiểu bộ cấu hình bền vững nào?",
+      "questionType": "single",
+      "analogy": "Hộp thư gắn cố định vào tường vẫn không cứu được bức thư viết bằng mực bay màu.",
+      "hint": "Đủ cả ba tầng: điểm nhận, hàng chờ và chính bản tin.",
+      "level": "recognize",
+      "topic": "rmq-delivery-reliability",
+      "optionExplanations": {
+        "0": "Sai: queue durable chỉ bảo vệ metadata queue; message có `deliveryMode: 1` (transient) vẫn mất khi restart.",
+        "1": "Sai: `autoAck` và `prefetch` chỉ bảo vệ đường giao xuống consumer, không làm message transient sống qua restart.",
+        "2": "Sai: queue `exclusive` bị xóa ngay khi connection tạo nó đóng, ngược hoàn toàn với mục tiêu bền vững."
+      }
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 60,
+      "explanation": "Đây là bẫy kinh điển của RabbitMQ: broker trả `basic.return` **trước** rồi vẫn phát `basic.ack` (vì broker đã hoàn thành trách nhiệm xử lý message theo chuẩn AMQP). Nếu producer chỉ xử lý `confirm ack` mà không gắn `returnListener`, message sai routing key sẽ biến mất trong im lặng. Chốt ngắn: \"Unroutable + `mandatory=true`: nhận `basic.return` trước, `basic.ack` sau.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Broker gửi thẳng `basic.nack` và không gọi `basic.return` để producer tự suy luận nguyên nhân.",
+        "Broker giữ `deliveryTag` treo vô hạn chờ admin tạo queue khớp routing key rồi mới gửi `ack`.",
+        "Broker gửi `basic.return` trước rồi ngay sau đó vẫn confirm `basic.ack` cho tin đó.",
+        "Broker đóng channel bằng mã 404 NOT_FOUND và không phát bất kỳ tín hiệu confirm nào nữa."
+      ],
+      "points": 1,
+      "question": "Producer gửi message `persistent` kèm `mandatory: true` với routing key sai không khớp queue nào (và không có AE). Với Publisher Confirms đang bật, broker phản hồi theo thứ tự nào?",
+      "questionType": "single",
+      "analogy": "Bưu cục trả lại thư sai địa chỉ rồi vẫn đóng dấu xác nhận \"đã xử lý xong lượt gửi\".",
+      "hint": "Cảnh giác với quan niệm sai rằng message unroutable sẽ nhận confirm `basic.nack`.",
+      "level": "apply",
+      "topic": "rmq-delivery-reliability",
+      "optionExplanations": {
+        "0": "Sai: RabbitMQ vẫn trả `basic.return` khi `mandatory: true` và xác nhận bằng `basic.ack`, không phải `nack`.",
+        "1": "Sai: broker không giữ message unroutable lại chờ queue mới; nó hoàn trả và confirm ngay lập tức.",
+        "3": "Sai: sai routing key không đóng channel (chỉ publish vào exchange không tồn tại mới gây 404)."
+      }
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 60,
+      "explanation": "Chờ `waitForConfirms()` từng message một giới hạn thông lượng ở mức `1 / RTT` (với RTT 3 ms chỉ được ~333 msg/s). Pattern chuẩn là **async correlated confirms**: gửi pipeline liên tục, lưu `deliveryTag -> eventId` trong cấu trúc chờ (có kiểm tra `multiple`), đánh dấu thành công khi nhận `ack` và đưa vào retry khi nhận `nack` hoặc timeout. Chốt ngắn: \"Pipeline publish kèm map `deliveryTag` để confirm bất đồng bộ.\"",
+      "mediaContent": "await ch.confirmSelect();\nfor (const evt of batch) {\n  ch.publish('orders.ex', 'order.paid', Buffer.from(JSON.stringify(evt)), {\n    persistent: true,\n  });\n  await ch.waitForConfirms(); // chờ từng message một\n}",
+      "mediaType": "code",
+      "options": [
+        "Bật thêm `autoAck: true` phía producer để broker khỏi phải gửi frame phản hồi confirm về mạng.",
+        "Chuyển sang `tx.select` / `tx.commit` cho từng batch vì giao dịch AMQP nhanh hơn confirms.",
+        "Tắt `confirmSelect` và giảm `persistent: false` rồi mặc định mọi lần gọi `publish` đều thành công.",
+        "Dùng async correlated confirms: lưu `deliveryTag` vào map pending, xử lý ack/nack bất đồng bộ."
+      ],
+      "points": 2,
+      "question": "Đoạn code publish trên an toàn nhưng thông lượng rất thấp (~300 msg/s khi RTT 3 ms). Cách cải thiện chuẩn production để vừa nhanh vừa không mất dữ liệu là gì?",
+      "questionType": "single",
+      "analogy": "Thay vì gửi 1 lá thư rồi đứng chờ giấy báo về mới gửi lá sau, hãy đánh số và gửi theo lô rồi đối chiếu biên nhận.",
+      "hint": "Giữ xác nhận của từng bản tin qua `deliveryTag` nhưng không chặn tuần tự từng RTT.",
+      "level": "apply",
+      "topic": "rmq-delivery-reliability",
+      "optionExplanations": {
+        "0": "Sai: `autoAck` là tùy chọn khi consumer tiêu thụ message, không áp dụng cho phía producer publish.",
+        "1": "Sai: AMQP transactions chậm hơn rất nhiều so với Publisher Confirms và hiếm khi dùng ở production.",
+        "2": "Sai: giải pháp này hy sinh trực tiếp độ an toàn dữ liệu để đổi tốc độ, dễ mất event khi sập node."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Đã bật chế độ Publisher Confirms trên channel."
+        },
+        {
+          "line": 6,
+          "note": "Chặn chờ confirm đồng bộ bên trong vòng lặp từng bản tin."
+        }
+      ]
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 45,
+      "explanation": "Lệnh `basic.publish` phía client là fire-and-forget — trả về ngay khi ghi xong vào socket buffer cục bộ. Phía broker cũng đệm ghi đĩa theo batch ngắn (hoặc cần Raft quorum trên Quorum Queue). Nếu mất mạng hoặc sập node trong cửa sổ đó, producer tưởng gửi thành công nhưng message mất trắng. Chốt ngắn: \"Không có confirms thì `publish` trả về chưa chứng minh broker đã giữ.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Vì lệnh `publish` chỉ đẩy vào TCP buffer; broker có thể sập trước khi ghi đĩa/Quorum.",
+        "Vì RabbitMQ tự hạ cấp `deliveryMode: 2` xuống transient nếu client chưa gọi `confirm.select`.",
+        "Vì broker chỉ ghi bền message vào cuối mỗi giờ khi tiến trình compaction dọn dẹp đĩa chạy.",
+        "Vì không có confirms thì các consumer được quyền tự xóa message trước khi lưu vào ổ cứng queue."
+      ],
+      "points": 1,
+      "question": "Vì sao thiết lập `deliveryMode: 2` (`persistent: true`) mà KHÔNG bật Publisher Confirms vẫn có thể làm mất dữ liệu sau khi `publish` trả về?",
+      "questionType": "single",
+      "analogy": "Thả thư vào thùng ngoài phố và quay lưng đi ngay chưa chắc xe bưu điện đã kịp mang vào kho trước cơn bão.",
+      "hint": "Nghĩ về bộ đệm ghi TCP client và thời điểm broker thực sự đẩy xuống ổ cứng hoặc Quorum.",
+      "level": "understand",
+      "topic": "rmq-delivery-reliability",
+      "optionExplanations": {
+        "1": "Sai: broker vẫn ghi bền message có `deliveryMode: 2`, vấn đề nằm ở khoảng trễ chưa kịp ghi/nhân bản trước sự cố.",
+        "2": "Sai: RabbitMQ không chờ tới cuối giờ; việc đồng bộ diễn ra nhanh nhưng vẫn bất đồng bộ và cần confirms để biết xong.",
+        "3": "Sai: quyền xóa message ở consumer phụ thuộc vào ACK mode, không liên quan đến `confirm.select`."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 45,
+      "explanation": "Ở chế độ `autoAck: true`, ngay khi broker đẩy frame message vào TCP socket, message coi như hoàn tất và bị xóa khỏi queue. Nếu tiến trình consumer bị OOM kill, deploy restart hoặc lỗi giữa chừng, toàn bộ message đang nằm trong bộ nhớ consumer sẽ biến mất không thể khôi phục. Chốt ngắn: \"`autoAck: true` là at-most-once, crash là mất message.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "RabbitMQ tự động nhân đôi tất cả message khiến DB bị ghi trùng lặp liên tục dù không có lỗi mạng.",
+        "Broker xóa message ngay khi gửi xuống TCP; nếu consumer crash hay OOM sẽ mất vĩnh viễn.",
+        "Consumer bị bắt buộc phải xử lý từng message một và không thể dùng chung queue với worker khác.",
+        "Broker từ chối đẩy message từ Quorum Queue nếu phát hiện bất kỳ consumer nào dùng `autoAck`."
+      ],
+      "points": 1,
+      "question": "Rủi ro lớn nhất khi đặt `autoAck: true` (`noAck: true`) cho consumer xử lý thanh toán hoặc trừ tồn kho là gì?",
+      "questionType": "single",
+      "analogy": "Kho hàng gạch sổ ngay khi xe vừa lăn bánh, nên xe hỏng giữa đường thì chẳng còn biên nhận giao lại.",
+      "hint": "Xác định thời điểm RabbitMQ xóa bản tin khỏi queue trong chế độ `autoAck: true`.",
+      "level": "understand",
+      "topic": "rmq-delivery-reliability",
+      "optionExplanations": {
+        "0": "Sai: `autoAck: true` thiên về ngữ nghĩa *at-most-once* (nguy cơ mất tin), không phải gây nhân đôi.",
+        "2": "Sai: `autoAck: true` vẫn đẩy rất nhanh cho nhiều competing consumer cùng lúc (thậm chí khó kiểm soát prefetch).",
+        "3": "Sai: Quorum Queue vẫn cho phép `autoAck: true`, dù không khuyến nghị cho dữ liệu quan trọng."
+      }
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 60,
+      "explanation": "Chuẩn AMQP 0-9-1 ban đầu chỉ có `basic.reject` (tác động 1 message duy nhất). RabbitMQ bổ sung `basic.nack` với tham số `multiple: true` giúp từ chối/requeue toàn bộ các message chưa ack có `deliveryTag <= tag`. Cả hai đều hỗ trợ `requeue: false` để chuyển sang DLX. Chốt ngắn: \"`basic.nack` = `basic.reject` cộng khả năng xử lý `multiple`.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "`basic.reject` luôn đẩy thẳng sang DLX còn `basic.nack` bắt buộc luôn requeue về đầu queue.",
+        "`basic.reject` chỉ dùng được cho Classic Queue, còn `basic.nack` chỉ hợp lệ trên Quorum Queue.",
+        "`basic.nack` đóng luôn channel chứa consumer sau khi gọi, còn `basic.reject` giữ channel mở.",
+        "`basic.nack` có cờ `multiple` để từ chối nhiều tin, còn `basic.reject` chỉ 1 tin."
+      ],
+      "points": 1,
+      "question": "So sánh `basic.reject` và `basic.nack` trong RabbitMQ khi xử lý lỗi phía consumer: điểm khác biệt chức năng cốt lõi là gì?",
+      "questionType": "single",
+      "analogy": "Cả hai đều trả lại hồ sơ lỗi, nhưng `basic.nack` cho phép trả gộp một xấp hồ sơ chỉ với một lần ký.",
+      "hint": "Một lệnh thuộc AMQP 0-9-1 chuẩn gốc, lệnh còn lại là phần mở rộng riêng của RabbitMQ hỗ trợ cờ `multiple`.",
+      "level": "understand",
+      "topic": "rmq-delivery-reliability",
+      "optionExplanations": {
+        "0": "Sai: cả hai lệnh đều nhận tham số `requeue: true | false` để quyết định requeue hay dead-letter.",
+        "1": "Sai: cả Classic lẫn Quorum Queue đều hỗ trợ đầy đủ cả `basic.reject` và `basic.nack`.",
+        "2": "Sai: cả hai đều là lệnh xác nhận bình thường, không làm đóng channel nếu truyền `deliveryTag` hợp lệ."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 60,
+      "explanation": "Double-ack hoặc ack một `deliveryTag` không tồn tại (đã `nack` rồi) là lỗi giao thức cấp channel: RabbitMQ trả `406 PRECONDITION_FAILED - unknown delivery tag`, đóng ngay channel đó, hủy các consumer đăng ký trên channel và requeue mọi message còn đang unacked khác trên channel. Chỉ nên ack/nack đúng một lần trong từng nhánh. Chốt ngắn: \"Double-ack đóng channel ngay với lỗi `406 PRECONDITION_FAILED`.\"",
+      "mediaContent": "await ch.consume('payments.q', async (msg) => {\n  try {\n    await chargeCard(msg.content); // thành công sau 2s\n    ch.ack(msg);\n  } catch (err) {\n    ch.nack(msg, false, false);\n  } finally {\n    // dev thêm dòng này để \"chắc chắn không sót unacked\"\n    ch.ack(msg);\n  }\n});",
+      "mediaType": "code",
+      "options": [
+        "Broker đóng riêng channel với lỗi `406 PRECONDITION_FAILED`, hủy consumer và requeue unacked.",
+        "Broker chuyển tự động consumer sang chế độ `autoAck: true` để tránh xảy ra xung đột tương tự.",
+        "Broker tắt toàn bộ cụm RabbitMQ do phát hiện không nhất quán trạng thái giữa node và consumer.",
+        "Broker lờ đi lệnh ack thừa trong `finally` và tiếp tục đẩy message kế tiếp hoàn toàn bình thường."
+      ],
+      "points": 2,
+      "question": "Hậu quả trực tiếp nào sẽ xảy ra ngay khi message đầu tiên được xử lý xong trên đoạn consumer trên?",
+      "questionType": "single",
+      "analogy": "Đem cùng một số biên lai ra quầy gạch sổ lần hai khiến tổng đài ngắt ngay đường dây vì sai quy tắc.",
+      "hint": "Chú ý chuyện gì xảy ra khi RabbitMQ nhận lệnh `ack` hai lần cho cùng một `deliveryTag`.",
+      "level": "apply",
+      "topic": "rmq-delivery-reliability",
+      "optionExplanations": {
+        "1": "Sai: broker không bao giờ tự đổi chế độ xác nhận của consumer đang chạy.",
+        "2": "Sai: lỗi `PRECONDITION_FAILED` là channel exception, không làm sập node hay broker.",
+        "3": "Sai: RabbitMQ kiểm tra chặt trạng thái `deliveryTag`, không bao giờ âm thầm bỏ qua double-ack."
+      },
+      "trace": [
+        {
+          "line": 4,
+          "note": "Nhánh thành công đã gọi `ch.ack(msg)`."
+        },
+        {
+          "line": 6,
+          "note": "Nhánh lỗi cũng đã gọi `ch.nack(msg)`."
+        },
+        {
+          "line": 9,
+          "note": "Khối `finally` tiếp tục gọi `ch.ack(msg)` lần thứ hai!"
+        }
+      ]
+    },
+    {
+      "correctIndices": [0, 3],
+      "durationSeconds": 60,
+      "explanation": "Mọi hệ thống RabbitMQ đảm bảo không mất tin đều vận hành ở mô hình **at-least-once**: không có cách nào gom lệnh commit DB, gọi cổng thanh toán và gửi AMQP ACK vào một transaction nguyên tử. Bắt buộc phải làm consumer **idempotent** (unique constraint `event_id`/`idempotency_key` và gửi key cho payment gateway). Chốt ngắn: \"At-least-once đòi hỏi consumer idempotent bằng khóa duy nhất.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Lưu `idempotency_key` unique constraint trong DB cùng giao dịch để bỏ qua tin đã xử lý.",
+        "Giảm `prefetchCount` về 1 và bật Quorum Queue vì Quorum đảm bảo giao đúng exactly-once.",
+        "Coi mỗi lần cờ `redelivered=true` là đã trừ tiền rồi gọi `ack` bỏ qua không kiểm tra DB.",
+        "Truyền kèm cùng một `idempotency_key` sang API cổng thanh toán (PSP) ở mỗi lần gọi."
+      ],
+      "points": 2,
+      "question": "Worker thanh toán trừ tiền xong, lưu DB xong nhưng đứt mạng trước khi gửi `basic.ack` về RabbitMQ. Chọn 2 biện pháp đúng để đảm bảo không trừ tiền lặp khi broker giao lại.",
+      "questionType": "multi",
+      "analogy": "Khách chưa nghe được tiếng \"đã nhận\" nên gửi lại phiếu thu — kế toán kiểm tra mã phiếu để không gạch sổ lần hai.",
+      "hint": "Giao nhận mặc định trong RabbitMQ khi kết hợp confirms + manual ACK là ngữ nghĩa *at-least-once*.",
+      "level": "apply",
+      "topic": "rmq-delivery-reliability",
+      "optionExplanations": {
+        "1": "Sai: ngay cả Quorum Queue vẫn là at-least-once; đứt mạng giữa xử lý xong và ACK vẫn gây redelivery.",
+        "2": "Sai: `redelivered=true` có thể đến từ worker trước crash trước khi trừ tiền; bỏ qua mù quáng sẽ mất giao dịch."
+      }
+    },
+    {
+      "correctIndices": [0, 3],
+      "durationSeconds": 60,
+      "explanation": "Cả việc redeclare queue sai arguments (`PRECONDITION_FAILED 406`) lẫn double-ack (`unknown delivery tag 406`) đều là channel exceptions đóng channel ngay lập tức và requeue các bản tin chưa ack trên channel đó. Do đó ứng dụng phải có chiến lược tự tạo lại channel/consumer hoặc dùng policy thay cho việc hardcode queue args. Chốt ngắn: \"Lệch args queue và double-ack đều gây lỗi `406` đóng channel.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Khai báo lại một queue đã tồn tại nhưng truyền khác giá trị `x-message-ttl` hoặc `durable`.",
+        "Publish thành công một message vào `topic` exchange nhưng không khớp với queue binding nào.",
+        "Gửi `basic.nack` với `requeue: false` cho một message hợp lệ chưa từng được xác nhận trước đó.",
+        "Gửi `basic.ack` hai lần liên tiếp cho cùng một `deliveryTag` trên channel đó."
+      ],
+      "points": 2,
+      "question": "Chọn 2 tình huống sẽ kích hoạt **channel exception** làm đóng channel đang dùng trong RabbitMQ.",
+      "questionType": "multi",
+      "analogy": "Dùng sai quy cách ổ cắm trên một nhánh sẽ nhảy aptomat riêng nhánh đó.",
+      "hint": "Nhớ các thao tác sai hợp đồng giao thức trên queue/exchange hoặc xác nhận `deliveryTag`.",
+      "level": "understand",
+      "topic": "rmq-delivery-reliability",
+      "optionExplanations": {
+        "1": "Sai: unroutable message không phải lỗi giao thức và không đóng channel (chỉ trả `basic.return` nếu `mandatory`).",
+        "2": "Sai: `basic.nack(..., false)` là thao tác hợp lệ để đẩy sang DLX (hoặc drop), không đóng channel."
+      }
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 45,
+      "explanation": "Theo triển khai thực tế của RabbitMQ (AMQP 0-9-1), `global: false` (mặc định) áp giới hạn `prefetchCount` cho **mỗi consumer** riêng biệt, còn `global: true` áp trần chung cho **tất cả consumer trên cùng channel**. Lưu ý quan trọng: Quorum Queue không hỗ trợ `global: true` và yêu cầu để `false`. Chốt ngắn: \"`global=false` per-consumer; `global=true` per-channel.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "`global: false` giới hạn theo từng vhost; `global: true` giới hạn chung cho toàn cụm RabbitMQ.",
+        "`global: false` chặn publisher gửi thêm; `global: true` chặn consumer mở thêm channel mới.",
+        "`global: false` chỉ áp dụng cho message persistent; `global: true` áp dụng cho cả transient.",
+        "`global: false` áp giới hạn riêng từng consumer; `global: true` áp chung cho toàn bộ một channel."
+      ],
+      "points": 1,
+      "question": "Trong RabbitMQ, tham số `global` của `basic.qos(prefetchCount, global)` mang ý nghĩa cụ thể nào?",
+      "questionType": "single",
+      "analogy": "Cấp hạn mức 10 hồ sơ cho từng bàn nhân viên riêng hay chia chung 10 hồ sơ cho cả tổ ngồi cùng đường dây.",
+      "hint": "Lưu ý sự khác biệt giữa cách RabbitMQ triển khai và wording cũ của chuẩn AMQP 0-9-1.",
+      "level": "recognize",
+      "topic": "rmq-qos-backpressure",
+      "optionExplanations": {
+        "0": "Sai: `basic.qos` là cài đặt ở cấp channel/consumer, không bao giờ áp đặt toàn vhost hay toàn cụm.",
+        "1": "Sai: `basic.qos` điều tiết tốc độ đẩy delivery tới consumer, không chặn publisher hay tạo channel.",
+        "2": "Sai: `basic.qos` đếm tổng số message unacked không phân biệt cờ `deliveryMode`."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 60,
+      "explanation": "Khi `prefetch = 0`, RabbitMQ dùng round-robin mù quáng — liên tục đẩy message cho đến khi socket đầy. Máy yếu nhận đúng 1/4 tổng hàng đợi nhưng xử lý chậm gấp 100 lần nên tích tụ hàng chục nghìn bản tin trong RAM (nguy cơ OOM và kéo dài tail latency), trong khi 3 máy mạnh ngồi chơi. Chốt ngắn: \"Không giới hạn prefetch biến worker chậm thành hố đen ôm việc.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Broker chia round-robin mù quáng: máy yếu ôm nhiều unacked, dễ OOM trong khi các máy mạnh rảnh.",
+        "Queue tự động chuyển sang chế độ Single Active Consumer để ưu tiên dồn việc cho máy nhanh nhất.",
+        "Broker giữ lại tất cả message tới khi máy yếu xử lý xong tin hiện tại rồi mới phát lượt kế tiếp.",
+        "Broker tự động đo tốc độ ACK rồi dồn 99% lưu lượng sang 3 máy mạnh để giữ SLA ổn định."
+      ],
+      "points": 1,
+      "question": "Cụm worker có 1 máy yếu (xử lý 10 s/tin) và 3 máy mạnh (xử lý 0,1 s/tin) cùng lấy từ một queue với `prefetch = 0` (không giới hạn). Điều gì xảy ra?",
+      "questionType": "single",
+      "analogy": "Cứ chia đều xấp bài cho cả người làm chậm lẫn người làm nhanh mà không xem ai còn bài trên tay.",
+      "hint": "Khi không có giới hạn prefetch, broker đẩy message theo thuật toán nào?",
+      "level": "understand",
+      "topic": "rmq-qos-backpressure",
+      "optionExplanations": {
+        "1": "Sai: RabbitMQ không bao giờ tự bật SAC; hơn nữa SAC lại chặn 3 máy kia không làm việc song song.",
+        "2": "Sai: không có `prefetch` limit thì broker đẩy liên tục hết tốc lực mạng chứ không dừng chờ ACK.",
+        "3": "Sai: cơ chế fair dispatch chỉ hoạt động khi đặt `prefetchCount > 0` để chặn consumer chậm nhận thêm."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 45,
+      "explanation": "Với `prefetch = 1`, consumer nhận 1 tin (nửa RTT), xử lý 2 ms, gửi ACK (nửa RTT), rồi broker mới phát tin tiếp theo: mỗi chu kỳ tốn ~22 ms (~45 msg/s dù CPU dư sức 500 msg/s). Giải pháp là tăng prefetch đủ lấp đầy đường truyền (ví dụ 10–50) theo tỷ lệ RTT / thời gian xử lý. Chốt ngắn: \"`prefetch=1` an toàn nhưng bị trần thông lượng `1/RTT`.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Message bị tự động hết hạn `consumer_timeout` chỉ sau đúng 1 lần RTT nếu chưa được xử lý kịp.",
+        "Thông lượng bị trần ở `1/(RTT+proc)`, consumer tốn phần lớn thời gian chờ mạng.",
+        "Broker chặn toàn bộ publisher của queue vì nghi ngờ hệ thống đang gặp memory alarm nghiêm trọng.",
+        "RabbitMQ không cho phép sử dụng `basic.ack` thủ công khi `prefetchCount` nhỏ hơn mức 10."
+      ],
+      "points": 1,
+      "question": "Mặt trái chính khi đặt `prefetch = 1` cho một consumer xử lý tác vụ siêu nhẹ (2 ms/tin) nhưng nối tới cụm RabbitMQ ở vùng mạng RTT 20 ms là gì?",
+      "questionType": "single",
+      "analogy": "Đầu bếp chỉ chiên xong trong 2 giây nhưng bồi bàn phải đi về mất 20 giây mới được bưng đĩa tiếp theo.",
+      "hint": "Mỗi message phải đợi bao nhiêu thời gian di chuyển khứ hồi qua mạng trước khi broker gửi tin tiếp theo?",
+      "level": "understand",
+      "topic": "rmq-qos-backpressure",
+      "optionExplanations": {
+        "0": "Sai: `consumer_timeout` mặc định tới 30 phút, không liên quan đến ngưỡng `prefetch = 1`.",
+        "2": "Sai: `prefetch = 1` chỉ điều tiết chiều giao xuống consumer, không tự kích hoạt memory alarm.",
+        "3": "Sai: `prefetch = 1` hoàn toàn hợp lệ với manual ACK và hay dùng cho tác vụ rất nặng (vài giây/tin)."
+      }
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 60,
+      "explanation": "Khi gặp 10 message thiếu trường `to`, code `return` sớm mà không `ack`/`nack` (requeue=false) làm cả 10 slot `prefetch` bị chiếm vĩnh viễn. Broker nghĩ consumer đang bận xử lý đủ 10 tin nên ngừng đẩy thêm dù consumer hoàn toàn rảnh! Về lâu dài đến mốc `consumer_timeout` (mặc định 30 phút), broker sẽ đóng channel. Chốt ngắn: \"Unacked ghim đúng bằng `prefetch` là dấu hiệu điển hình của leak ACK.\"",
+      "mediaContent": "await ch.basicQos(10, false);\nawait ch.consume('email.q', async (msg) => {\n  const job = JSON.parse(msg.content.toString());\n  if (!job.to) return; // lỗi dữ liệu: thoát sớm không gọi ack/nack!\n  await sendEmail(job);\n  ch.ack(msg);\n});",
+      "mediaType": "code",
+      "options": [
+        "Quorum Queue tự động tạm dừng delivery vì phát hiện tốc độ gửi email giảm dưới ngưỡng cảnh báo.",
+        "Cụm RabbitMQ đã bật `disk_free_limit` alarm nên tạm ngưng giao mọi message từ `email.q`.",
+        "Kết nối TCP bị ngắt heartbeat nên message kẹt lại, cần đặt lại `heartbeat = 0` để thông luồng.",
+        "Leak đủ 10 slot prefetch do thiếu `ack`/`nack` nhánh lỗi nên broker ngừng giao."
+      ],
+      "points": 2,
+      "question": "Sau vài giờ chạy, đội vận hành thấy `messages_ready` tăng vọt, `messages_unacknowledged` đứng im ở con số 10 dù process consumer vẫn sống và CPU ~0%. Chẩn đoán nào đúng nhất?",
+      "questionType": "single",
+      "analogy": "Nhân viên được giữ tối đa 10 phiếu; 10 phiếu hỏng bị để lại góc bàn không trả nên quầy ngừng cấp việc mới.",
+      "hint": "Đếm số lần nhánh `if (!job.to) return;` bị kích hoạt so với `prefetch = 10`.",
+      "level": "apply",
+      "topic": "rmq-qos-backpressure",
+      "optionExplanations": {
+        "0": "Sai: broker không bao giờ ngừng đẩy chỉ vì tốc độ xử lý giảm, trừ khi chạm giới hạn `prefetch`.",
+        "1": "Sai: disk alarm chặn **publisher** chứ không chặn consumer rút hàng để giải phóng dung lượng.",
+        "2": "Sai: nếu connection đứt, số `unacked` sẽ về 0 (được requeue) chứ không ghim cứng ở mức 10."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Đặt giới hạn tối đa 10 message unacked cho consumer."
+        },
+        {
+          "line": 4,
+          "note": "Nhánh dữ liệu thiếu `to` thoát hàm mà bỏ sót `ack`/`nack`."
+        }
+      ]
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 60,
+      "explanation": "Từ RabbitMQ 3.8.15+, `consumer_timeout` mặc định là `1800000 ms` (30 phút) để chống bug quên ACK làm kẹt queue. Tác vụ chạy 45 phút sẽ bị đóng channel ở phút 30 và requeue — tạo vòng lặp chuyển mã vô tận! Nên ACK sớm sau khi lưu trạng thái job sang DB/scheduler hoặc chỉnh timeout có chủ đích. Chốt ngắn: \"Tác vụ dài hơn 30 phút sẽ đụng `consumer_timeout` mặc định.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Broker đẩy thêm bản sao thứ hai của message sang DLX trong khi bản gốc vẫn chạy hết 45 phút.",
+        "Broker tự gia hạn thêm 30 phút nữa nếu TCP heartbeat giữa client và broker vẫn đều đặn.",
+        "Broker đóng channel với lỗi timeout xác nhận giao hàng và requeue lại message về queue.",
+        "Broker tự động gọi `basic.ack` giả để giải phóng RAM rồi để job chuyển mã tiếp tục chạy ngầm."
+      ],
+      "points": 1,
+      "question": "Một job chuyển mã video kéo dài 45 phút đang giữ nguyên trạng thái unacked trên RabbitMQ 3.12 với cấu hình mặc định. Chuyện gì xảy ra ở phút thứ 30?",
+      "questionType": "single",
+      "analogy": "Thư viện cho mượn hồ sơ tối đa 30 phút; quá hạn mà chưa ký trả thì cưỡng chế thu hồi đưa cho người khác.",
+      "hint": "Kiểm tra cơ chế `consumer_timeout` mặc định của RabbitMQ 3.8.15+ / 3.12.",
+      "level": "apply",
+      "topic": "rmq-qos-backpressure",
+      "optionExplanations": {
+        "0": "Sai: hết `consumer_timeout` kích hoạt channel exception và requeue vào chính queue cũ, không gửi thẳng DLX (trừ khi vượt `x-delivery-limit`).",
+        "1": "Sai: heartbeat chỉ chứng minh mạng sống; `consumer_timeout` vẫn kích hoạt khi message chưa được ACK.",
+        "3": "Sai: RabbitMQ không bao giờ tự ack thay consumer vì sẽ gây mất việc nếu worker sập."
+      }
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 60,
+      "explanation": "Khi memory hoặc disk alarm bật, RabbitMQ ngưng đọc từ TCP socket của mọi connection đang đóng vai trò **publisher** trên toàn cụm. Nếu cùng connection đó lại đang gánh consumer gửi `basic.ack`, broker cũng không đọc được ACK nên queue không xả nổi RAM — tự khóa cứng chính mình! Luôn tách riêng connection publish và consume. Chốt ngắn: \"Tách riêng TCP connection cho publisher và consumer để né alarm deadlock.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Vì RabbitMQ tự xóa toàn bộ channel của consumer trên connection chung để dồn RAM cho publisher.",
+        "Vì memory alarm buộc client gửi `confirm.select` lặp lại liên tục gây cạn kiệt băng thông TCP.",
+        "Vì alarm chỉ cho phép consumer chạy trên port 5671 TLS và ngắt mọi kết nối thường trên port 5672.",
+        "Vì alarm ngừng đọc socket của mọi connection có publish, làm kẹt luôn cả khung `basic.ack`."
+      ],
+      "points": 2,
+      "question": "Khi một node trong cụm RabbitMQ chạm ngưỡng `vm_memory_high_watermark`, vì sao một ứng dụng vừa publish vừa consume trên **chung một TCP connection** lại có nguy cơ bị deadlock cụm?",
+      "questionType": "single",
+      "analogy": "Cả cửa nhập hàng lẫn cửa xuất hàng đều đi qua một cổng; khóa cổng chặn xe nhập thì xe xuất cũng tắc luôn.",
+      "hint": "Memory alarm khóa chiều đọc socket ở cấp độ nào của RabbitMQ?",
+      "level": "apply",
+      "topic": "rmq-qos-backpressure",
+      "optionExplanations": {
+        "0": "Sai: RabbitMQ làm ngược lại — chặn publisher để bảo vệ consumer rút hàng giải phóng bộ nhớ.",
+        "1": "Sai: client không tự gửi lại `confirm.select` khi bị chặn flow TCP.",
+        "2": "Sai: alarm áp dụng đồng nhất cho mọi port AMQP/AMQPS, không đổi yêu cầu TLS."
+      }
+    },
+    {
+      "correctIndices": [0, 1, 3],
+      "durationSeconds": 60,
+      "explanation": "RabbitMQ có hai tầng backpressure: `flow` là tín hiệu bình thường tạm hãm các kết nối publish đang vượt tốc độ queue store; còn **Memory/Disk Alarm** là báo động đỏ toàn cụm (ngắt đọc socket mọi publisher) nhưng vẫn ưu tiên giữ cho consumer rút và ACK (miễn consumer không dùng chung connection với publisher). Chốt ngắn: \"`flow` hãm cục bộ tạm thời; alarm chặn publisher toàn cụm.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Trong lúc memory/disk alarm kích hoạt, consumer vẫn được phép tiêu thụ và ACK để xả hàng tồn đọng.",
+        "Flow control (`flow`) là điều tiết cục bộ khi publisher bắn nhanh hơn queue xử lý, thường rất ngắn.",
+        "Flow control tự động xóa bớt các message cũ nhất trong queue durable để hạ ngay mức sử dụng RAM.",
+        "Memory và disk alarms khóa toàn bộ connection publish trên khắp cụm cho đến khi tài nguyên hạ ngưỡng."
+      ],
+      "points": 2,
+      "question": "Chọn 3 phát biểu ĐÚNG về sự khác nhau giữa **Flow Control** và **Memory/Disk Resource Alarms** trong RabbitMQ.",
+      "questionType": "multi",
+      "analogy": "Đèn vàng giảm tốc cục bộ khi một dây chuyền hơi đông so với còi đỏ khóa cổng nhập toàn nhà máy.",
+      "hint": "Nghĩ về phạm vi ảnh hưởng (một kết nối hay toàn cụm) và mức độ nghiêm trọng của mỗi cơ chế.",
+      "level": "recognize",
+      "topic": "rmq-qos-backpressure",
+      "optionExplanations": {
+        "2": "Sai: flow control không bao giờ xóa message trong queue; nó chỉ tạm hãm tốc độ nhận từ publisher."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 60,
+      "explanation": "Quorum Queue **không hỗ trợ** `global: true` (`per-channel` QoS); khi client gọi `basic.consume` trên một Quorum Queue với channel đang đặt `global: true`, RabbitMQ sẽ trả lỗi `NOT_IMPLEMENTED` (540). Luôn truyền `global: false` (per-consumer) khi dùng Quorum Queue. Chốt ngắn: \"Quorum Queue bắt buộc `basic.qos(..., false)`.\"",
+      "mediaContent": "await ch.assertQueue('orders.q', {\n  durable: true,\n  arguments: { 'x-queue-type': 'quorum' },\n});\nawait ch.basicQos(25, true); // global = true\nawait ch.consume('orders.q', onOrder, { noAck: false });",
+      "mediaType": "code",
+      "options": [
+        "Quorum Queue không hỗ trợ `global: true` QoS và sẽ trả lỗi từ chối ngay khi consumer đăng ký vào.",
+        "Channel sẽ bị hạ cấp ngầm thành chế độ `autoAck: true` mà không báo bất kỳ lỗi nào cho client.",
+        "Quorum Queue tự động đổi `prefetchCount` từ 25 lên 2500 để bù lại chi phí đồng thuận Raft.",
+        "Quorum Queue vẫn chạy bình thường nhưng tự tắt toàn bộ nhân bản Raft trên các node dự phòng."
+      ],
+      "points": 2,
+      "question": "Đoạn code consumer trên sẽ gặp vấn đề gì khi kết nối vào Quorum Queue trong RabbitMQ?",
+      "questionType": "single",
+      "analogy": "Cả đội muốn dùng chung 1 phiếu hạn mức trên một loại kho vốn chỉ cấp phiếu riêng cho từng nhân viên.",
+      "hint": "Nhớ giới hạn hỗ trợ của Quorum Queue đối với phạm vi `basic.qos`.",
+      "level": "apply",
+      "topic": "rmq-qos-backpressure",
+      "optionExplanations": {
+        "1": "Sai: broker không tự chuyển `noAck: false` sang `true` khi gặp tùy chọn không tương thích.",
+        "2": "Sai: broker không âm thầm nhân 100 giá trị prefetch do ứng dụng yêu cầu.",
+        "3": "Sai: một tham số consumer QoS không thể tắt cơ chế nhân bản Raft của queue."
+      },
+      "trace": [
+        {
+          "line": 3,
+          "note": "Queue được khai báo là `quorum`."
+        },
+        {
+          "line": 5,
+          "note": "Gọi `basicQos` với cờ `global = true`."
+        }
+      ]
+    },
+    {
+      "correctIndices": [0, 2, 3],
+      "durationSeconds": 60,
+      "explanation": "Ba nguyên nhân kinh điển kích hoạt DLX trên queue là: bị consumer reject/nack với `requeue: false`, hết TTL, và bị đẩy ra khi queue tràn (`drop-head`; riêng `reject-publish-dlx` dead-letter tin mới rồi nack publisher). Unroutable message lúc publish thuộc phạm vi `alternate-exchange`. Chốt ngắn: \"DLX kích hoạt do reject (`requeue=false`), hết TTL, hoặc đầy queue.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Message hết hạn TTL (`per-queue` hoặc `per-message` khi đã lên đầu queue).",
+        "Producer publish với routing key sai không khớp bất kỳ queue nào trên exchange nguồn.",
+        "Queue chạm ngưỡng `x-max-length` hoặc `x-max-length-bytes` với `x-overflow: drop-head`.",
+        "Consumer gọi `basic.reject` hoặc `basic.nack` kèm cờ `requeue: false`."
+      ],
+      "points": 2,
+      "question": "Chọn 3 sự kiện chuẩn khiến RabbitMQ tự động chuyển (dead-letter) một message sang `x-dead-letter-exchange`.",
+      "questionType": "multi",
+      "analogy": "Thư đã vào hộp rồi mới bị trả ra kho lỗi: do người nhận từ chối, quá hạn lưu, hoặc hộp bị đầy.",
+      "hint": "Nhớ bộ ba nguyên nhân kinh điển khi message đã nằm bên trong queue.",
+      "level": "recognize",
+      "topic": "rmq-retry-dlx-dlq",
+      "optionExplanations": {
+        "1": "Sai: message unroutable chưa từng vào queue nên chỉ kích hoạt `alternate-exchange` hoặc `basic.return`, không kích hoạt DLX."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 60,
+      "explanation": "Đây là bẫy **Head-of-Line (HoL) blocking** nổi tiếng với per-message TTL (`expiration`): RabbitMQ chỉ kiểm tra xem message ở **đầu queue** đã hết hạn chưa. Vì tin A (10 phút) chặn đầu, tin B (5 giây) nằm yên chờ đủ 10 phút rồi mới dead-letter! Cách khắc phục chuẩn là dùng các queue riêng với **per-queue TTL** cố định (`wait.10s`, `wait.1m`, `wait.5m`). Chốt ngắn: \"Trộn nhiều `expiration` trong 1 queue sẽ dính HoL blocking.\"",
+      "mediaContent": "// Queue thường (Classic) không đặt x-message-ttl cấp queue\nawait ch.assertQueue('delay.q', {\n  durable: true,\n  arguments: { 'x-dead-letter-exchange': 'work.ex' },\n});\n// Gửi tin A (hạn 10 phút) rồi gửi ngay sau đó tin B (hạn 5 giây)\nch.sendToQueue('delay.q', msgA, { expiration: '600000' });\nch.sendToQueue('delay.q', msgB, { expiration: '5000' });",
+      "mediaType": "code",
+      "options": [
+        "Tin B tự động nhảy vượt qua tin A lên đầu queue nhưng chỉ được dead-letter nếu queue chạm max-length.",
+        "Tin B vẫn kẹt trong `delay.q` suốt 10 phút vì tin A đứng đầu hàng chưa hết hạn (HoL blocking).",
+        "Tin B đã được đẩy sang `work.ex` ở giây thứ 5 vì broker quét toàn queue theo min-heap thời hạn.",
+        "Cả tin A và tin B đều bị hủy ngay do broker áp đặt giá trị `expiration` nhỏ nhất cho toàn queue."
+      ],
+      "points": 2,
+      "question": "Sau đúng 10 giây (không có consumer đọc `delay.q`), trạng thái của tin B sẽ ra sao?",
+      "questionType": "single",
+      "analogy": "Cổng ra chỉ soát hạn vé của người đứng đầu; dù vé bạn hết hạn rồi vẫn kẹt sau người đầu hàng.",
+      "hint": "Nhớ vị trí duy nhất mà RabbitMQ kiểm tra per-message `expiration` trên Classic Queue.",
+      "level": "apply",
+      "topic": "rmq-retry-dlx-dlq",
+      "optionExplanations": {
+        "0": "Sai: RabbitMQ giữ thứ tự FIFO của queue và không cho phép tin ngắn tự chen ngang tin dài.",
+        "2": "Sai: Classic Queue không duy trì min-heap TTL toàn cục; broker chỉ kiểm tra expiration của tin đầu hàng.",
+        "3": "Sai: tin đến sau không thể ghi đè hay rút ngắn hạn của tin đứng trước trong queue."
+      },
+      "trace": [
+        {
+          "line": 2,
+          "note": "Dùng Classic Queue duy nhất cho nhiều giá trị TTL khác nhau."
+        },
+        {
+          "line": 7,
+          "note": "Tin A có TTL 10 phút nằm ở đầu hàng."
+        },
+        {
+          "line": 8,
+          "note": "Tin B có TTL 5 giây xếp phía sau tin A."
+        }
+      ]
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 60,
+      "explanation": "Plugin `rabbitmq_delayed_message_exchange` giữ message chờ trong Mnesia ở node nhận (không replicate chuẩn qua Raft), mất tính bền vững cao khi node sập và xuống cấp mạnh khi hàng triệu tin chờ cùng lúc. Ngược lại, **retry queue ladder** dùng tính năng gốc AMQP nên hưởng trọn khả năng nhân bản/bền vững của **Quorum Queue**. Chốt ngắn: \"Retry ladder an toàn hơn plugin delayed trên cụm HA.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Vì plugin `x-delayed-message` chỉ cho phép trễ tối đa 30 giây và cấm hoàn toàn payload dạng JSON.",
+        "Vì ladder hoàn toàn không sử dụng DLX nên giảm được số lượng binding và exchange cần quản lý.",
+        "Vì ladder chạy được trực tiếp trên Quorum Queue nhân bản Raft, còn plugin lưu cục bộ trên Mnesia.",
+        "Vì ladder cho phép người dùng chọn ngẫu nhiên bất kỳ độ trễ nào đến từng mili-giây trên 1 queue."
+      ],
+      "points": 1,
+      "question": "Trong thiết kế delayed retry bằng thang chờ (`wait.10s` → `wait.1m` → `wait.5m`), vì sao mô hình **per-queue TTL ladder** thường được ưa chuộng hơn plugin `x-delayed-message` ở cụm production cần độ tin cậy cao?",
+      "questionType": "single",
+      "analogy": "Dùng hẳn 3 phòng chờ tiêu chuẩn được nhân bản an toàn hơn gắn thêm một chiếc tủ tạm không có bản sao.",
+      "hint": "So sánh nơi lưu trữ và khả năng nhân bản Raft của hai cách tiếp cận.",
+      "level": "understand",
+      "topic": "rmq-retry-dlx-dlq",
+      "optionExplanations": {
+        "0": "Sai: plugin không khóa cứng trần 30s hay giới hạn định dạng JSON; vấn đề là lưu trữ Mnesia cục bộ và khả năng chịu lỗi.",
+        "1": "Sai: ladder bắt buộc phải dựa vào DLX để tự đẩy message hết hạn quay lại exchange chính.",
+        "3": "Sai: ngược lại, ladder chỉ cho các bậc độ trễ cố định theo từng queue (như 10s, 1m, 5m) chứ không tùy biến mili-giây."
+      }
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 60,
+      "explanation": "Mảng `x-death` chứa mỗi phần tử ứng với một cặp `(queue, reason)` và phần tử vừa xảy ra gần nhất được đưa lên vị trí `0`. Sau vòng đầu tiên, `xDeath[0]` thường là `{ queue: \"retry.10s\", reason: \"expired\" }`; nếu sau này có thêm nhiều tầng chờ, đọc cứng `xDeath[0]` rất dễ sai. Hãy tìm đúng mục có `queue === \"orders.main\"` và `reason === \"rejected\"`. Chốt ngắn: \"Lọc `x-death` theo đúng `queue` và `reason`, đừng đọc mù `xDeath[0]`.\"",
+      "mediaContent": "// Consumer đọc header x-death sau khi message đi vòng:\n// orders.main (rejected) -> retry.10s (expired) -> orders.main\nconst xDeath = msg.properties.headers['x-death'] || [];\nconst attempts = xDeath[0]?.count ?? 0;\nif (attempts >= 3) {\n  return sendToParkingDlq(msg);\n}",
+      "mediaType": "code",
+      "options": [
+        "Vì RabbitMQ luôn xóa sạch mảng `x-death` ngay khi message rời khỏi queue chờ `retry.10s`.",
+        "Vì giá trị `count` bên trong `x-death` lưu số byte payload chứ không phải số lần dead-letter.",
+        "Vì `x-death` chỉ tăng khi gọi `requeue: true`, không hề đếm các lần chuyển bằng `requeue: false`.",
+        "Vì `xDeath[0]` là mục mới nhất theo cặp `(queue, reason)`, dễ trúng `retry.10s` thay vì `orders.main`."
+      ],
+      "points": 2,
+      "question": "Vì sao cách đọc `xDeath[0]?.count` dễ đếm sai số lần retry khi topology có nhiều queue dead-letter khác nhau?",
+      "questionType": "single",
+      "analogy": "Cuốn sổ có nhiều con dấu của cả phòng chính lẫn phòng chờ; chỉ nhìn dòng trên cùng dễ đọc nhầm số lần.",
+      "hint": "Cấu trúc `x-death` lưu từng mục theo tổ hợp `(queue, reason)` và chèn mục mới nhất lên đầu mảng.",
+      "level": "apply",
+      "topic": "rmq-retry-dlx-dlq",
+      "optionExplanations": {
+        "0": "Sai: RabbitMQ giữ và cộng dồn lịch sử trong `x-death` chứ không xóa sau khi hết hạn.",
+        "1": "Sai: `count` đúng là số lần message bị dead-letter bởi cặp `(queue, reason)` tương ứng.",
+        "2": "Sai: ngược lại — `x-death` chỉ ghi nhận sự kiện dead-letter (`requeue: false`/TTL/maxlen), không đếm `requeue: true`."
+      },
+      "trace": [
+        {
+          "line": 2,
+          "note": "Message đi qua cả `orders.main` (rejected) lẫn `retry.10s` (expired)."
+        },
+        {
+          "line": 4,
+          "note": "Lấy mù quáng `xDeath[0].count` thay vì lọc theo tên queue và reason."
+        }
+      ]
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 60,
+      "explanation": "Lỗi dữ liệu vĩnh viễn (malformed JSON, sai schema) không bao giờ tự khỏi khi thử lại. Gọi `requeue: true` đẩy bản tin hỏng quay ngay lại gần đầu queue khiến broker và worker quay tít ở 100% CPU, ngập log và làm đói các message hợp lệ phía sau. Hãy phân loại lỗi để gọi `requeue: false` đẩy thẳng sang DLQ. Chốt ngắn: \"Lỗi vĩnh viễn cấm `requeue: true` — đẩy thẳng sang DLQ.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Consumer tự giảm `prefetch` về 0 để cách ly message hỏng rồi tiếp tục xử lý tin phía sau bình thường.",
+        "Message bị xếp xuống tận cuối queue và tự biến mất sau 60 giây dù không cấu hình TTL.",
+        "Tạo vòng lặp poison message: broker giao lại liên tục gây CPU 100%, ngập log và làm nghẽn queue.",
+        "Broker tự nhận diện lỗi JSON sau 3 lần requeue rồi âm thầm đẩy thẳng message vào DLQ mặc định."
+      ],
+      "points": 2,
+      "question": "Một message JSON bị cắt cụt (lỗi parse vĩnh viễn) rơi vào queue chính. Đoạn `catch` trong consumer gọi `ch.nack(msg, false, true)` (`requeue: true`). Hệ quả tức thì nào xảy ra?",
+      "questionType": "single",
+      "analogy": "Nhét mãi một tờ giấy rách vào khe soát vé chỉ làm máy kêu liên tục và tắc toàn bộ hàng người sau.",
+      "hint": "Liệu gửi lại bản tin JSON hỏng thêm 10.000 lần có tự sửa được cấu trúc JSON không?",
+      "level": "apply",
+      "topic": "rmq-retry-dlx-dlq",
+      "optionExplanations": {
+        "0": "Sai: consumer không tự thay đổi `prefetch` và vòng lặp giao lại nhanh chóng nuốt hết slot prefetch.",
+        "1": "Sai: `requeue: true` giữ gần vị trí đầu queue để ưu tiên thứ tự gốc và không tự xóa sau 60 giây.",
+        "3": "Sai: Classic Queue không tự ngắt requeue (chỉ Quorum Queue có `x-delivery-limit` mới làm việc này)."
+      }
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 45,
+      "explanation": "`x-delivery-limit` là cơ chế bảo vệ chống poison message tích hợp sẵn ở **Quorum Queue**: mỗi lần message bị `requeue: true` hoặc consumer rớt mạng trước khi ACK, bộ đếm `x-delivery-count` tăng lên. Khi vượt giới hạn (ví dụ `5`), broker tự drop hoặc chuyển sang DLX nếu có cấu hình. Chốt ngắn: \"`x-delivery-limit` là cầu dao chống poison loop trên Quorum Queue.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Giới hạn số lượng consumer tối đa được phép kết nối đồng thời vào cùng một Quorum Queue.",
+        "Giới hạn tốc độ publish tối đa (msg/s) từ producer vào exchange gắn với Quorum Queue.",
+        "Giới hạn số lần một message được giao lại thất bại trước khi tự động drop hoặc dead-letter.",
+        "Giới hạn tổng số bản sao Raft được phép lưu trên đĩa khi cụm mở rộng thêm node mới."
+      ],
+      "points": 1,
+      "question": "Tham số `x-delivery-limit` trên Quorum Queue dùng để giải quyết bài toán cốt lõi nào?",
+      "questionType": "single",
+      "analogy": "Cầu dao tự động cắt một hồ sơ độc hại sau 5 lần chuyển đi chuyển lại không thành công.",
+      "hint": "So sánh số lần giao lại (`delivery count`) trên chính queue đó khi consumer crash hoặc `requeue: true`.",
+      "level": "recognize",
+      "topic": "rmq-retry-dlx-dlq",
+      "optionExplanations": {
+        "0": "Sai: số consumer do client quản lý (hoặc hạn chế bởi SAC), không phải ý nghĩa của `x-delivery-limit`.",
+        "1": "Sai: `x-delivery-limit` không phải rate limiter cho producer.",
+        "3": "Sai: số thành viên Raft cấu hình qua `x-quorum-initial-group-size` hoặc lệnh grow/shrink."
+      }
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 60,
+      "explanation": "Với `drop-head` (mặc định), khi queue đầy, broker loại bỏ (hoặc dead-letter) message **cũ nhất** ở đầu hàng để chèn message mới. Với `reject-publish`, broker giữ nguyên hàng đợi cũ, từ chối message **mới** và trả confirm `basic.nack` (nếu muốn đồng thời dead-letter tin bị từ chối thì dùng `reject-publish-dlx`). Chốt ngắn: \"`reject-publish` bảo vệ tin cũ và `nack` tin mới.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "`reject-publish` đẩy tin mới vào ổ đĩa Swap; `drop-head` đẩy tin mới thẳng sang `alternate-exchange`.",
+        "Cả hai đều hoàn toàn giống nhau nếu queue không cấu hình thêm `x-dead-letter-exchange`.",
+        "`reject-publish` xóa toàn bộ 10000 tin cũ để làm sạch queue; `drop-head` tạm đóng connection producer.",
+        "`reject-publish` từ chối tin mới và gửi confirm `basic.nack` về producer; `drop-head` bỏ tin cũ nhất."
+      ],
+      "points": 1,
+      "question": "Khi cấu hình `x-max-length: 10000` kèm `x-overflow: reject-publish` trên queue đầy, khác biệt chính so với `x-overflow: drop-head` là gì?",
+      "questionType": "single",
+      "analogy": "Ngăn đầy thì từ chối không nhận gói mới (có báo lại) so với vứt gói cũ nhất đi để nhét gói mới vào.",
+      "hint": "Xác định bản tin nào bị hy sinh và producer có được báo lỗi không.",
+      "level": "understand",
+      "topic": "rmq-retry-dlx-dlq",
+      "optionExplanations": {
+        "0": "Sai: `reject-publish` không ghi vào swap; còn đẩy tin mới sang DLX là hành vi của `reject-publish-dlx`.",
+        "1": "Sai: vẫn khác hoàn toàn — một bên giữ tin cũ nack tin mới, một bên giữ tin mới bỏ tin cũ.",
+        "2": "Sai: `reject-publish` bảo vệ các tin cũ trong queue và chỉ nack những tin mới vượt ngưỡng."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 60,
+      "explanation": "Mặc định dead-letter dùng `at-most-once` — xóa message ở queue nguồn ngay khi gửi đi mà không chờ queue đích xác nhận, nên vẫn có thể rơi tin nếu node đích trục trặc hoặc đầy. Đặt `x-dead-letter-strategy: at-least-once` khiến Quorum Queue nguồn dùng cơ chế confirm nội bộ và chỉ xóa sau khi queue đích đã lưu an toàn. Chốt ngắn: \"Dùng `x-dead-letter-strategy: at-least-once` để không rơi tin khi sang DLQ.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Vì `at-least-once` biến DLQ thành append-only Stream cho phép mọi consumer đọc lại theo offset.",
+        "Vì mặc định `at-most-once` có thể mất tin nếu queue đích lỗi hoặc chưa kịp xác nhận khi dead-letter.",
+        "Vì `at-least-once` bỏ qua mọi kiểm tra `routingKey` để đảm bảo DLQ luôn nhận được cả tin unroutable.",
+        "Vì `at-least-once` tự động nén payload xuống 1/10 dung lượng để queue DLQ không bao giờ bị tràn."
+      ],
+      "points": 1,
+      "question": "Trên Quorum Queue có gắn `x-dead-letter-exchange`, tại sao cấu hình `x-dead-letter-strategy: at-least-once` (kèm `x-overflow: reject-publish`) lại quan trọng khi cần không mất tin lúc chuyển sang DLQ?",
+      "questionType": "single",
+      "analogy": "Không xóa bản gốc ở quầy chính cho đến khi quầy lỗi ký xác nhận đã cất an toàn bản sao.",
+      "hint": "Mặc định quá trình dead-letter chuyển giữa hai queue diễn ra theo cơ chế nào nếu mạng nội bộ gián đoạn?",
+      "level": "understand",
+      "topic": "rmq-retry-dlx-dlq",
+      "optionExplanations": {
+        "0": "Sai: muốn replay theo offset phải khai báo queue DLQ đích với `x-queue-type: stream`.",
+        "2": "Sai: vẫn định tuyến theo `x-dead-letter-routing-key` và kiểm tra xác nhận từ queue đích.",
+        "3": "Sai: chiến lược dead-letter không thực hiện nén payload."
+      }
+    },
+    {
+      "correctIndices": [0, 2, 3],
+      "durationSeconds": 60,
+      "explanation": "Redrive DLQ luôn phải kiểm soát chặt: phân loại lỗi (bỏ qua/sửa riêng poison payload), dùng Shovel hoặc script redrive có **rate-limit** (throttle) để bảo vệ đối tác khỏi thundering herd, và nhớ chỉ ACK xóa khỏi DLQ sau khi `orders.main` đã gửi Publisher Confirm thành công. Chốt ngắn: \"Redrive DLQ phải có rate-limit, lọc poison và xác nhận confirms.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Dùng worker hoặc Shovel redrive có giới hạn tốc độ (rate-limit) để tránh đánh sập đối tác.",
+        "Bơm dồn toàn bộ DLQ về `orders.main` ở tốc độ tối đa không giới hạn để xả nợ nhanh nhất.",
+        "Chỉ `basic.ack` xóa tin khỏi `orders.dlq` sau khi `orders.main` đã trả Publisher Confirm `ack`.",
+        "Lọc tách riêng các poison message sai dữ liệu vĩnh viễn thay vì bơm mù quáng về queue chính."
+      ],
+      "points": 2,
+      "question": "Một hệ thống đã có hàng triệu message trong `orders.dlq` sau sự cố API đối tác sập 2 tiếng. Khi đối tác hồi phục, chọn 3 bước bắt buộc khi replay/redrive an toàn.",
+      "questionType": "multi",
+      "analogy": "Mở van xả từ từ sau khi đã lọc rác, tránh mở toang cửa đập làm sập luôn hệ thống vừa sửa xong.",
+      "hint": "Tránh tạo cơn sóng thần lưu lượng vào queue chính, lọc poison và chỉ xóa khỏi DLQ sau xác nhận.",
+      "level": "apply",
+      "topic": "rmq-retry-dlx-dlq",
+      "optionExplanations": {
+        "1": "Sai: tạo cơn sóng thần lưu lượng đánh sập lại API đối tác và kích hoạt memory alarm trên cụm."
+      }
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 45,
+      "explanation": "Classic Mirrored Queues (`ha-mode`) không dùng thuật toán đồng thuận nên thường treo queue khi đồng bộ lại node lớn, không an toàn trước network partition và tiêu tốn nhiều tài nguyên. RabbitMQ 4.0 xóa hẳn chúng và chuẩn hóa HA bằng **Quorum Queues** dựa trên Raft. Chốt ngắn: \"RabbitMQ 4.0 bỏ `ha-mode` — bắt buộc chuyển sang Quorum Queue.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Vì Classic Mirrored Queues chỉ chạy được trên Windows và không biên dịch nổi trên nhân Linux.",
+        "Vì Classic Mirrored Queues không hỗ trợ TLS/AMQPS hay quyền RBAC cơ bản theo từng vhost.",
+        "Vì thuật toán mirror cũ dễ kẹt lúc resync, failover khó đoán và gây nguy cơ split-brain mất tin.",
+        "Vì mọi ứng dụng RabbitMQ 4.0 đều bắt buộc chuyển toàn bộ hàng đợi sang Apache Kafka bên ngoài."
+      ],
+      "points": 1,
+      "question": "Vì sao **Classic Mirrored Queues** (`ha-mode`) bị RabbitMQ loại bỏ hoàn toàn từ phiên bản **4.0**?",
+      "questionType": "single",
+      "analogy": "Cơ chế chép tay sổ phụ cũ hay kẹt toàn bộ quầy khi đồng bộ lại và dễ cãi nhau khi đứt mạng.",
+      "hint": "So sánh thiết kế sao chép cũ với giao thức đồng thuận Raft ở Quorum Queue.",
+      "level": "recognize",
+      "topic": "rmq-queues-clustering",
+      "optionExplanations": {
+        "0": "Sai: RabbitMQ chạy chính trên Linux; lý do loại bỏ nằm ở lỗi thiết kế nhân bản dữ liệu.",
+        "1": "Sai: TLS và RBAC hoạt động bình thường trên Classic Mirrored Queues.",
+        "3": "Sai: RabbitMQ 4.0 thay thế mirror cũ bằng **Quorum Queues** (Raft) ngay trong RabbitMQ."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 45,
+      "explanation": "Raft yêu cầu đa số tuyệt đối `floor(N/2) + 1`. Cụm 2 node cần 2 (chịu lỗi 0); cụm 3 node cần 2 (chịu lỗi 1); cụm 4 node cần 3 (vẫn chỉ chịu lỗi 1 nhưng tăng chi phí nhân bản và độ trễ!); cụm 5 node cần 3 (chịu lỗi 2). Vì vậy luôn chọn cụm lẻ (3 hoặc 5). Chốt ngắn: \"Cụm Quorum chọn số lẻ (3/5) để tối ưu khả năng chịu lỗi `(N-1)/2`.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Vì cụm 2 node vẫn chịu được 1 node sập mà không bao giờ mất quyền đa số để tiếp tục ghi.",
+        "Vì số chẵn (ví dụ 4) cần đa số 3 nên khả năng chịu lỗi vẫn chỉ bằng cụm 3 node nhưng tốn thêm phí.",
+        "Vì Raft tự động chia đôi mọi queue lên đúng 2 nhóm độc lập khi thấy cụm được cấu hình 3 node.",
+        "Vì giao thức AMQP 0-9-1 cấm cứng mọi cụm có số lượng thành viên chia hết cho hai ngay khi khởi động."
+      ],
+      "points": 1,
+      "question": "Cụm RabbitMQ dùng Quorum Queue nên triển khai **3 hoặc 5 node** (số lẻ) thay vì 2 hoặc 4 node vì lý do nào?",
+      "questionType": "single",
+      "analogy": "Hội đồng 4 người vẫn chỉ chịu được 1 người nghỉ y như hội đồng 3 người nhưng tốn thêm tiền nuôi người thứ tư.",
+      "hint": "Áp dụng công thức đa số `floor(N/2) + 1` của thuật toán Raft.",
+      "level": "understand",
+      "topic": "rmq-queues-clustering",
+      "optionExplanations": {
+        "0": "Sai: với `N=2`, đa số là `floor(2/2)+1 = 2`, nên chỉ cần 1 node chết là cụm mất quorum hoàn toàn!",
+        "2": "Sai: cụm 3 node tạo thành 1 nhóm đồng thuận duy nhất cần tối thiểu 2/3 node sống để phục vụ.",
+        "3": "Sai: RabbitMQ kỹ thuật vẫn chạy được cụm 2 hoặc 4 node, chỉ là bất lợi về chịu lỗi và chi phí."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 60,
+      "explanation": "Đây là sức mạnh chống split-brain của **Quorum Queue (Raft)**: nhánh đa số (`AZ-B` + `AZ-C`, 2/3 node) phát hiện mất heartbeat từ leader cũ, bầu leader mới và xử lý bình thường. Node cô lập (`AZ-A`, 1/3 node) không đủ quorum nên ngừng chấp nhận ghi mới; khi mạng thông trở lại nó tự bắt kịp log. Chốt ngắn: \"Nhánh đa số Raft bầu leader chạy tiếp; nhánh thiểu số ngừng ghi.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Node `AZ-A` tự dừng ghi; `AZ-B` và `AZ-C` bầu leader mới (đạt đa số 2/3) và tiếp tục phục vụ an toàn.",
+        "Node `AZ-A` xóa sạch bản sao dữ liệu trên đĩa rồi tự động hạ cấp queue về loại `classic` không HA.",
+        "Hai bên cùng tiếp tục nhận ghi song song và tạo ra hai bản lịch sử xung đột cần merge thủ công.",
+        "Cả cụm ngừng hoạt động hoàn toàn vì leader cũ ở `AZ-A` phải trực tiếp bàn giao bằng tay mới đổi được."
+      ],
+      "points": 2,
+      "question": "Cụm Quorum Queue gồm 3 node ở 3 AZ (`AZ-A`, `AZ-B`, `AZ-C`). Đứt mạng cô lập hoàn toàn `AZ-A` (chỉ chứa 1 node đang là leader của `orders.q`) khỏi `AZ-B` và `AZ-C`. Hệ thống sẽ hành xử thế nào?",
+      "questionType": "single",
+      "analogy": "Cuộc họp 3 người bị cắt thành 1 và 2: bên 2 người bầu chủ tọa mới và làm tiếp, bên 1 người dừng ký.",
+      "hint": "Áp dụng luật đa số của Raft trên hai phía của vùng mạng bị chia cắt.",
+      "level": "apply",
+      "topic": "rmq-queues-clustering",
+      "optionExplanations": {
+        "1": "Sai: node thiểu số không bao giờ xóa dữ liệu hay hạ loại queue; nó chỉ tạm dừng phục vụ ghi.",
+        "2": "Sai: Raft cấm tuyệt đối hai nhánh cùng ghi; nhánh thiểu số không đạt đủ 2/3 nên không commit được.",
+        "3": "Sai: Raft tự kích hoạt bầu cử lại ở phía đa số mà không cần liên lạc được với leader cũ."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 45,
+      "explanation": "`pause_minority` ưu tiên an toàn/nhất quán: phía thiểu số tự tắt cho tới khi nối lại được phía đa số. `autoheal` ưu tiên availability (cả hai nhánh vẫn chạy) nhưng khi mạng lành nó chọn 1 nhánh thắng và **khởi động lại nhánh thua**, gây mất dữ liệu đã ghi bên thua. Với Quorum Queue và Khepri (4.x), Raft xử lý split-brain tự nhiên. Chốt ngắn: \"`pause_minority` giữ nhất quán; `autoheal` sẵn sàng nhưng có thể mất tin.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "`pause_minority` luôn làm mất dữ liệu phía đa số; `autoheal` đảm bảo giữ nguyên 100% tin trên mọi nhánh.",
+        "`pause_minority` dừng phía ít node tránh split-brain; `autoheal` chạy tiếp nhưng có thể mất tin.",
+        "`pause_minority` chỉ áp dụng cho RabbitMQ Streams; `autoheal` chỉ hoạt động với Classic Queue v2.",
+        "Cả hai chế độ đều giữ dữ liệu nhất quán tuyệt đối vì RabbitMQ luôn gộp hai nhánh bằng thuật toán CRDT."
+      ],
+      "points": 1,
+      "question": "Trong cấu hình xử lý network partition của cụm RabbitMQ truyền thống, đánh đổi giữa `pause_minority` và `autoheal` là gì?",
+      "questionType": "single",
+      "analogy": "Tạm đóng chi nhánh lẻ để khỏi ghi nhầm sổ so với cho mở cả hai rồi tối xóa bớt sổ chi nhánh thua.",
+      "hint": "So sánh định lý CAP: một bên nghiêng về bảo toàn dữ liệu nhất quán, bên kia ưu tiên tính sẵn sàng.",
+      "level": "understand",
+      "topic": "rmq-queues-clustering",
+      "optionExplanations": {
+        "0": "Sai: ngược lại — `autoheal` khởi động lại nhánh thua nên đánh rơi các bản ghi xảy ra ở nhánh thua trong lúc tách mạng.",
+        "2": "Sai: đây là cấu hình cluster partition handling ở tầng cụm/metadata truyền thống, không chỉ cho Stream.",
+        "3": "Sai: RabbitMQ không dùng CRDT để tự gộp các queue Classic bị chia cắt."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 45,
+      "explanation": "RabbitMQ Stream được thiết kế theo mô hình **append-only log**: dữ liệu lưu thành file segment trên đĩa theo retention (`x-max-age`, `x-max-length-bytes`), đọc không phá hủy, hỗ trợ tua lại theo `first`/`last`/`timestamp`/offset và đạt thông lượng rất lớn (đặc biệt qua giao thức Stream nhị phân và Super Streams). Chốt ngắn: \"Stream là append-only log có offset/replay và retention.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Là append-only log không xóa khi đọc, hỗ trợ nhiều nhóm replay theo offset ở thông lượng cao.",
+        "Tự động chia mỗi tin nhắn cho duy nhất một worker rồi xóa hẳn khỏi ổ cứng ngay sau ACK.",
+        "Lưu toàn bộ dữ liệu hoàn toàn trên RAM để tránh chi phí đĩa nên không giữ được khi node khởi động lại.",
+        "Hỗ trợ `x-max-priority` 255 mức cùng thang chờ `x-dead-letter-exchange` linh hoạt từng bản tin lỗi."
+      ],
+      "points": 1,
+      "question": "Đặc điểm cốt lõi nào giúp **RabbitMQ Stream** (`x-queue-type: stream`) khác biệt hẳn với Classic và Quorum Queue?",
+      "questionType": "single",
+      "analogy": "Cuộn băng lưu trữ dài ngày cho nhiều người tự tua đọc theo mốc thời gian thay vì xé tờ giấy sau khi đọc.",
+      "hint": "Chú ý chuyện gì xảy ra với message sau khi một consumer đọc xong.",
+      "level": "recognize",
+      "topic": "rmq-queues-clustering",
+      "optionExplanations": {
+        "1": "Sai: xóa ngay sau ACK là hành vi của Classic/Quorum Queue, ngược với bản chất non-destructive của Stream.",
+        "2": "Sai: RabbitMQ Stream ghi bền vững trên đĩa theo từng segment file theo cấu hình retention (`x-max-age`/`bytes`).",
+        "3": "Sai: Stream không hỗ trợ DLX hay priority queue từng mức như Classic Queue."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 60,
+      "explanation": "**Single Active Consumer (`SAC`)** là giải pháp lý tưởng để kết hợp xử lý độc quyền (giữ thứ tự cục bộ / khóa nghiệp vụ) với HA failover: tại một thời điểm chỉ 1 consumer được đẩy message; 2 consumer còn lại nằm chờ ở trạng thái dự phòng nóng và được thăng cấp ngay khi consumer chính rớt. Chốt ngắn: \"SAC = 1 consumer làm việc, các consumer khác làm warm standby.\"",
+      "mediaContent": "await ch.assertQueue('account.ledger', {\n  durable: true,\n  arguments: {\n    'x-queue-type': 'quorum',\n    'x-single-active-consumer': true,\n  },\n});\n// Triển khai 3 pod consumer cùng consume từ 'account.ledger'",
+      "mediaType": "code",
+      "options": [
+        "Hai pod kết nối sau bị đóng channel bằng lỗi `403 ACCESS_REFUSED` vì queue chỉ cho tối đa 1 kết nối.",
+        "Chỉ 1 pod nhận và xử lý; 2 pod còn lại làm standby, tự động nhận quyền khi pod active mất kết nối.",
+        "Cả 3 pod cùng nhận song song các bản tin khác nhau nhưng broker tự sắp lại thứ tự khi commit.",
+        "Broker nhân bản mỗi message gửi đủ cho cả 3 pod xử lý giống hệt như gắn `fanout` exchange."
+      ],
+      "points": 2,
+      "question": "Với cấu hình trên và 3 pod consumer cùng chạy, hệ thống sẽ vận hành như thế nào?",
+      "questionType": "single",
+      "analogy": "Chỉ 1 người ngồi bàn ký sổ để không đảo thứ tự; 2 người kia ngồi chờ sẵn để tiếp quản tức thì.",
+      "hint": "Nhớ vai trò của 2 pod còn lại khi pod đang active bị sập.",
+      "level": "apply",
+      "topic": "rmq-queues-clustering",
+      "optionExplanations": {
+        "0": "Sai: `exclusive` consumer mới từ chối consumer thứ 2; SAC cho phép gắn nhiều standby hợp lệ.",
+        "2": "Sai: broker không thể sắp thứ tự commit phía ứng dụng; SAC chỉ đẩy message cho đúng 1 pod active.",
+        "3": "Sai: SAC không phát tán bản sao cho cả 3 pod."
+      },
+      "trace": [
+        {
+          "line": 4,
+          "note": "Queue dùng Raft nhân bản để chịu lỗi mất node."
+        },
+        {
+          "line": 5,
+          "note": "Bật Single Active Consumer cho xử lý độc quyền."
+        }
+      ]
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 60,
+      "explanation": "Mọi thao tác ghi và giao hàng của Quorum Queue đều được điều phối tại **leader**. Nếu kết nối client rơi vào node follower, dữ liệu phải đi thêm một hop mạng nội bộ Erlang (tốn CPU serialize, băng thông cụm và độ trễ). Vì vậy nên dùng `queue-leader-locator: balanced` để rải đều leader và ưu tiên connection affinity nếu thông lượng cực lớn. Chốt ngắn: \"Nối thẳng node leader giúp tránh hop chuyển tiếp liên node.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Vì node follower luôn phải chạy qua quy trình bầu leader mới cho chính mình trước khi nhận từng tin.",
+        "Vì mọi frame publish/consume/ack đều phải qua thêm một hop mạng nội bộ chuyển tiếp về node leader.",
+        "Vì kết nối vào follower ép broker hạ cấp toàn bộ message của queue đó xuống chế độ transient.",
+        "Vì follower chỉ cho phép đọc dữ liệu cũ trong cache và chặn hoàn toàn mọi thao tác `basic.ack`."
+      ],
+      "points": 1,
+      "question": "Vì sao kết nối consumer hoặc publisher tới một node RabbitMQ **không giữ leader** của Quorum Queue đó làm tăng độ trễ và tải nội bộ?",
+      "questionType": "single",
+      "analogy": "Đứng xếp hàng ở chi nhánh phụ thì nhân viên phải gọi điện chuyển tiếp hồ sơ sang trụ sở chính xử lý.",
+      "hint": "Nghĩ về đường đi mạng liên node giữa Erlang process xử lý connection và Raft leader.",
+      "level": "understand",
+      "topic": "rmq-queues-clustering",
+      "optionExplanations": {
+        "0": "Sai: node follower không bầu lại leader cho mỗi request mà chỉ forward lệnh qua mạng Erlang tới leader.",
+        "2": "Sai: độ bền vững Raft vẫn giữ nguyên dù client nối vào node nào.",
+        "3": "Sai: client vẫn ack/publish bình thường qua follower nhờ cơ chế forwarding trong cụm."
+      }
+    },
+    {
+      "correctIndices": [1, 3],
+      "durationSeconds": 60,
+      "explanation": "Quorum Queue sinh ra cho độ bền và an toàn: luôn `durable`, cấm `exclusive`/`auto-delete`, cấm `global: true` QoS và không hỗ trợ full dải `x-max-priority` 0–255 như Classic (nếu cần nhiều mức ưu tiên, thường tách queue riêng theo mức SLA). Bù lại, nó cung cấp nhân bản Raft và `x-delivery-limit`. Chốt ngắn: \"Quorum luôn durable, có `x-delivery-limit`, nhưng kém linh hoạt priority.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Hoàn toàn không tốn thêm độ trễ ghi nào so với Classic Queue khi chạy trên cụm 3 vùng mạng.",
+        "Cho phép sử dụng `x-delivery-limit` tích hợp để tự chặn poison message lặp vô hạn.",
+        "Hỗ trợ `x-max-priority` đầy đủ 256 mức ưu tiên từ 0 đến 255 giống hệt Classic Queue.",
+        "Luôn bắt buộc `durable: true`, không hỗ trợ chế độ `exclusive` hay `non-durable` (transient)."
+      ],
+      "points": 2,
+      "question": "Chọn 2 phát biểu ĐÚNG về giới hạn/đặc tính của **Quorum Queue** so với Classic Queue.",
+      "questionType": "multi",
+      "analogy": "Két sắt ngân hàng rất an toàn nhưng không linh hoạt tạo tạm rồi bỏ đi như túi giấy.",
+      "hint": "Nghĩ đến tính năng ephemeral (exclusive/non-durable), `global=true` QoS và priority queue.",
+      "level": "understand",
+      "topic": "rmq-queues-clustering",
+      "optionExplanations": {
+        "0": "Sai: Quorum phải đồng thuận đa số Raft qua mạng nên độ trễ ghi/confirm cao hơn Classic cục bộ.",
+        "2": "Sai: Quorum Queue không hỗ trợ full `x-max-priority` 0–255 như Classic (chỉ có cơ chế ưu tiên 2 mức cơ bản)."
+      }
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 60,
+      "explanation": "200k msg/s lưu 7 ngày kèm nhiều nhóm tiêu thụ và khả năng replay là bài toán chuẩn cho **RabbitMQ Streams** (hoặc Apache Kafka): chỉ ghi một bản append-only log, mỗi nhóm tự theo dõi offset riêng và có thể đọc lại theo timestamp 2 ngày trước. Chốt ngắn: \"Lưu dài, nhiều nhóm đọc, cần replay → Stream (hoặc Kafka).\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Dùng `x-delayed-message` plugin đặt độ trễ 7 ngày để giữ event rồi tự phát lại cho từng nhóm.",
+        "Dùng Classic Queue v2 bound vào `fanout` exchange rồi tắt hẳn consumer để lưu trữ 7 ngày.",
+        "Dùng RabbitMQ Stream (`x-queue-type: stream`) đặt `x-max-age: \"7D\"` (hoặc Super Stream).",
+        "Dùng 1 Quorum Queue duy nhất để cả 3 nhóm cùng tiêu thụ song song và không gọi `basic.ack`."
+      ],
+      "points": 2,
+      "question": "Hệ thống IoT nhận 200.000 event cảm biến/giây từ thiết bị, cần lưu lại 7 ngày để 3 nhóm (Cảnh báo, Kho phân tích, AI) đọc độc lập và thỉnh thoảng replay lại từ 2 ngày trước. Loại queue RabbitMQ nào phù hợp nhất?",
+      "questionType": "single",
+      "analogy": "Đặt một cuộn băng gốc 7 ngày cho 3 nhóm tự đọc còn rẻ hơn chép riêng 3 bộ băng khổng lồ.",
+      "hint": "So sánh chi phí nhân bản 3 queue Quorum giữ lịch sử 7 ngày với một queue dạng log.",
+      "level": "apply",
+      "topic": "rmq-queues-clustering",
+      "optionExplanations": {
+        "0": "Sai: plugin lưu Mnesia cục bộ, sập ngay với 200k msg/s × 7 ngày (~120 tỷ tin).",
+        "1": "Sai: mất node là mất dữ liệu, thông lượng kém hơn và không có offset replay sau khi đã đọc.",
+        "3": "Sai: Quorum Queue không hỗ trợ 3 nhóm đọc độc lập; không gọi ACK sẽ chạm `consumer_timeout` và ngốn RAM."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 45,
+      "explanation": "Đây là nhầm lẫn sơ đẳng nhưng vẫn xảy ra ngoài thực tế giữa **Work Queue** và **Pub/Sub**. Khi dùng chung 1 queue, broker chia tải (competing consumers) — mỗi event chỉ rơi vào 1 trong 2 service. Muốn cả hai đều nhận đầy đủ, bắt buộc tạo **2 queue riêng** (`email.orders`, `billing.orders`) cùng bind vào `fanout` hoặc `topic` exchange. Chốt ngắn: \"Pub/Sub = mỗi subscriber một queue riêng.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "RabbitMQ báo lỗi `409 CONFLICT` vì một queue không bao giờ cho phép hai service khác tên cùng đọc.",
+        "Hai service tranh nhau message (competing consumers) nên mỗi bên chỉ nhận được một nửa số sự kiện.",
+        "Mỗi sự kiện sẽ tự động được gửi hai lần tới từng service khiến dữ liệu bị nhân bốn trên hệ thống.",
+        "Dịch vụ `Billing` bị đẩy vào trạng thái chờ vĩnh viễn giống Single Active Consumer dù không cấu hình."
+      ],
+      "points": 1,
+      "question": "Một kỹ sư muốn cả dịch vụ `Email` lẫn dịch vụ `Billing` đều nhận mọi sự kiện `order.created`, nên cho cả hai service cùng `consume` chung một queue `orders.events`. Lỗi gì sẽ xảy ra?",
+      "questionType": "single",
+      "analogy": "Hai phòng ban dùng chung một hộp thư: ai mở trước lấy tờ thư đó thì phòng kia không bao giờ thấy.",
+      "hint": "Nhớ sự khác biệt giữa mô hình Work Queue (competing consumers) và Pub/Sub.",
+      "level": "understand",
+      "topic": "rmq-patterns-security",
+      "optionExplanations": {
+        "0": "Sai: RabbitMQ hoàn toàn cho phép nhiều consumer đọc chung 1 queue — đó chính là mẫu Work Queue.",
+        "2": "Sai: trên 1 queue thường (Classic/Quorum), mỗi message chỉ giao cho 1 consumer duy nhất rồi bị xóa sau ACK.",
+        "3": "Sai: broker chia đều message cho cả hai nếu không bật `x-single-active-consumer`."
+      }
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 60,
+      "explanation": "Tạo và xóa 2.000 queue/giây gây **metadata/queue churn** nghiêm trọng lên RabbitMQ. Ngoài ra thiếu `timeout` làm Promise treo vĩnh viễn rò rỉ RAM phía client khi worker sập. Cách chuẩn là consume **Direct Reply-to** (`amq.rabbitmq.reply-to`, `noAck: true`) hoặc 1 reply queue cố định mỗi instance client, đối chiếu bằng `correlationId` và đặt timeout rõ ràng. Chốt ngắn: \"RPC dùng Direct Reply-to (hoặc 1 reply queue) + `correlationId` + timeout.\"",
+      "mediaContent": "async function callPricingRpc(payload) {\n  const { queue: replyQ } = await ch.assertQueue('', { exclusive: true });\n  return new Promise((resolve) => {\n    ch.consume(replyQ, (msg) => {\n      resolve(JSON.parse(msg.content.toString()));\n      ch.deleteQueue(replyQ);\n    }, { noAck: true });\n    ch.sendToQueue('pricing.rpc', payload, { replyTo: replyQ });\n  });\n}",
+      "mediaType": "code",
+      "options": [
+        "Đổi `exclusive: true` thành `durable: true` trên mỗi queue tạm để dữ liệu phản hồi an toàn hơn.",
+        "Đổi sang `x-queue-type: quorum` cho mỗi reply queue tạm để việc tạo/xóa được đồng thuận Raft.",
+        "Xóa lệnh `deleteQueue` và để queue sống vĩnh viễn không cần thêm `correlationId` hay timeout.",
+        "Dùng Direct Reply-to (`amq.rabbitmq.reply-to`, `noAck: true`) kèm mã `correlationId` và timeout."
+      ],
+      "points": 2,
+      "question": "Khi chạy 2.000 RPC/giây, thiết kế trên làm cụm RabbitMQ tăng vọt CPU metadata và rò rỉ bộ nhớ phía client. Cách sửa đúng chuẩn là gì?",
+      "questionType": "single",
+      "analogy": "Đừng xây rồi phá một hòm thư mới cho từng câu hỏi; dùng chung một ống nói kèm mã số phiếu và hẹn giờ.",
+      "hint": "Tránh tạo/xóa queue theo từng request và xử lý trường hợp server phản hồi muộn hoặc chết.",
+      "level": "apply",
+      "topic": "rmq-patterns-security",
+      "optionExplanations": {
+        "0": "Sai: tệ hơn nhiều — tạo 2.000 queue durable/s ghi cứng vào metadata cluster và nhanh chóng làm nổ RAM/disk.",
+        "1": "Sai: Quorum Queue cấm `exclusive` và tạo/xóa nhóm Raft theo từng request còn nặng gấp bội.",
+        "2": "Sai: không xóa càng rò rỉ hàng triệu queue tồn đọng vô chủ trong RabbitMQ."
+      },
+      "trace": [
+        {
+          "line": 2,
+          "note": "Mỗi lệnh gọi RPC tạo mới hẳn một queue độc quyền."
+        },
+        {
+          "line": 6,
+          "note": "Xóa queue sau khi nhận xong phản hồi."
+        },
+        {
+          "line": 8,
+          "note": "Không gắn `correlationId` và không có timeout cho Promise."
+        }
+      ]
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 60,
+      "explanation": "Hai hệ thống ghi kép (dual-write) không cùng transaction luôn sinh hai lỗ hổng: publish rồi DB `ROLLBACK` (event ma), hoặc dời publish ra sau `COMMIT` rồi crash trước khi publish (mất event). Giải pháp chuẩn là **Transactional Outbox**: ghi `orders` + bảng `outbox` trong cùng 1 SQL TX, rồi worker relay đọc outbox, publish kèm confirms và đánh dấu hoàn tất. Chốt ngắn: \"Chống dual-write bằng Transactional Outbox + Publisher Confirms.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "RabbitMQ chặn toàn bộ transaction SQL cho tới khi tất cả consumer xử lý xong event đó mới cho commit.",
+        "Chỉ xảy ra lỗi khi dùng Classic Queue; chuyển sang Quorum Queue tự động ghép chung transaction với SQL.",
+        "Có thể publish event ma khi DB rollback, hoặc commit DB xong nhưng sập trước khi publish (mất event).",
+        "PostgreSQL tự động gọi lệnh thu hồi message trên RabbitMQ thông qua giao thức 2PC mặc định."
+      ],
+      "points": 2,
+      "question": "Service đơn hàng cập nhật bảng `orders` trong PostgreSQL rồi ngay trong hàm đó gọi `rabbit.publish(\"order.created\")` trước khi `COMMIT`. Sự cố nhất quán nào chắc chắn sẽ gặp?",
+      "questionType": "single",
+      "analogy": "Hét ra loa báo đã bán xong hàng ngay khi chưa ký hóa đơn; lỡ hủy hóa đơn thì không rút lại được lời rao.",
+      "hint": "RabbitMQ có tham gia vào phạm vi `BEGIN ... COMMIT / ROLLBACK` của PostgreSQL không?",
+      "level": "apply",
+      "topic": "rmq-patterns-security",
+      "optionExplanations": {
+        "0": "Sai: publish bất đồng bộ không hề đợi consumer xử lý xong trước khi hàm DB tiếp tục.",
+        "1": "Sai: Raft trên Quorum chỉ nhân bản nội bộ RabbitMQ, không gom SQL DB vào cùng một ACID transaction.",
+        "3": "Sai: PostgreSQL và RabbitMQ không tự phối hợp 2PC; broker không biết DB vừa rollback."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 60,
+      "explanation": "Ma trận quyền RabbitMQ rất chặt và hay gây bẫy `403 ACCESS_REFUSED`: `exchange.declare`/`queue.declare` cần `configure`; `basic.publish` cần `write` trên exchange; `basic.consume` cần `read` trên queue; còn `queue.bind` cần **`write` trên queue** và **`read` trên exchange**. Chốt ngắn: \"`queue.bind` cần `write` queue + `read` exchange.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Cần quyền `write` trên queue `orders.main` VÀ quyền `read` trên exchange `orders.ex`.",
+        "Chỉ cần duy nhất quyền `configure` trên `orders.main`, không cần bất kỳ quyền nào ở `orders.ex`.",
+        "Bắt buộc phải gán tag `administrator` toàn cục mới được phép tạo binding giữa exchange và queue.",
+        "Cần quyền `read` trên queue `orders.main` VÀ quyền `write` trên exchange `orders.ex`."
+      ],
+      "points": 1,
+      "question": "Khi thiết lập quyền RBAC trên RabbitMQ theo 3 regex `configure`, `write`, `read` cho một `vhost`, thao tác `queue.bind` (gắn `orders.main` vào `orders.ex`) đòi hỏi cặp quyền tối thiểu nào?",
+      "questionType": "single",
+      "analogy": "Muốn nối ống dẫn từ bồn sang bể, bạn cần quyền lấy nước ở bồn và quyền đổ nước vào bể.",
+      "hint": "Hãy nghĩ về chiều dữ liệu chảy qua phép bind: đọc từ exchange để ghi vào queue.",
+      "level": "understand",
+      "topic": "rmq-patterns-security",
+      "optionExplanations": {
+        "1": "Sai: trong RabbitMQ, `queue.bind` không dựa vào `configure` mà đòi `write` trên queue và `read` trên exchange.",
+        "2": "Sai: không cần tag `administrator`; quyền vhost thông thường hoàn toàn đủ thực hiện `queue.bind`.",
+        "3": "Sai: ngược chiều dữ liệu! `write` trên exchange dùng cho `basic.publish`, còn `read` trên queue dùng cho `basic.consume`."
+      }
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 60,
+      "explanation": "Áp dụng **least privilege**: topology nên được khởi tạo qua IaC/Terraform hoặc migration riêng, nên `order_pub` chỉ cần `configure: ^$`, `write: ^orders\\.ex$`, `read: ^$` và **không có tag quản trị** (cộng thêm TLS/mTLS qua port `5671`). Chốt ngắn: \"Tách user pub/con, siết regex chính xác và bỏ tag `administrator`.\"",
+      "mediaContent": "# Cấp quyền cho microservice chỉ làm nhiệm vụ gửi event vào orders.ex\nrabbitmqctl set_permissions -p prod order_pub \".*\" \".*\" \".*\"\nrabbitmqctl set_user_tags order_pub administrator",
+      "mediaType": "code",
+      "options": [
+        "Chuyển tag từ `administrator` sang `monitoring` và mở rộng thêm quyền `read` trên mọi queue DLQ.",
+        "Giữ nguyên quyền `.* .* .*` nhưng đổi cổng AMQP từ `5672` sang `5671` để khóa quyền xóa queue.",
+        "Xóa user `order_pub` và dùng chung tài khoản `guest/guest` mặc định cho mọi service nội bộ.",
+        "Bỏ tag `administrator` và đặt regex `^$` `^orders\\.ex$` `^$` (chỉ `write` đúng `orders.ex`)."
+      ],
+      "points": 2,
+      "question": "Cách siết quyền đúng nguyên tắc đặc quyền tối thiểu (least privilege) cho `order_pub` là gì?",
+      "questionType": "single",
+      "analogy": "Nhân viên chỉ bỏ thư vào thùng `orders.ex` không nên giữ chìa khóa mở toàn bộ thùng khác và sửa quy định tòa nhà.",
+      "hint": "Một publisher thuần túy có cần khai báo queue, đọc tin, hay gọi API quản trị không?",
+      "level": "apply",
+      "topic": "rmq-patterns-security",
+      "optionExplanations": {
+        "0": "Sai: publisher không cần đọc DLQ hay giám sát toàn cụm qua HTTP Management API.",
+        "1": "Sai: TLS trên port 5671 chỉ mã hóa đường truyền chứ không hạn chế quyền RBAC của tài khoản.",
+        "2": "Sai: `guest/guest` bị khóa chỉ cho localhost và dùng chung tài khoản phá vỡ kiểm soát RBAC và audit."
+      },
+      "trace": [
+        {
+          "line": 2,
+          "note": "Ba regex đều là `.*` cho phép cấu hình, ghi và đọc mọi queue/exchange trong `prod`."
+        },
+        {
+          "line": 3,
+          "note": "Gắn thêm tag `administrator` cấp quyền quản trị HTTP API và quản lý user."
+        }
+      ]
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 45,
+      "explanation": "Tín hiệu trực tiếp nhất của consumer lag/sự cố là **`messages_ready` tăng không hạ**, `ack` rate tụt sâu dưới `publish` rate, và cảnh báo đỏ tức thì khi **`consumers == 0`** ở queue đang có ingress. Phối hợp thêm `messages_unacknowledged` (nếu ghim ở `prefetch` thì nghi leak ACK) giúp khoanh vùng lỗi nhanh. Chốt ngắn: \"Theo dõi `ready`, `unacked`, `publish vs ack rate` và `consumers == 0`.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Tỷ lệ đĩa trống vẫn cao trên 80% và `vm_memory_high_watermark` duy trì ổn định dưới mức 0.3.",
+        "`messages_ready` bằng 0 và tốc độ `publish` bằng 0 trong suốt 10 phút liền.",
+        "`messages_unacknowledged` bằng 0 và `connection_created` rate tăng cao đột biến liên tục.",
+        "`messages_ready` tăng đều, `ack` kém xa `publish`, hoặc `consumers` về 0."
+      ],
+      "points": 1,
+      "question": "Trong dashboard giám sát RabbitMQ, tổ hợp chỉ số nào phản ánh chính xác tình huống **consumer đang bị chậm hoặc đã chết hoàn toàn** (không phải do lỗi publisher)?",
+      "questionType": "single",
+      "analogy": "Hàng chờ trước quầy cứ dài mãi ra trong khi chẳng thấy giao dịch viên nào xử lý xong.",
+      "hint": "Quan sát tương quan giữa `messages_ready`, số `consumers` và tốc độ `publish` so với `ack`.",
+      "level": "apply",
+      "topic": "rmq-patterns-security",
+      "optionExplanations": {
+        "0": "Sai: đây là chỉ số hạ tầng khỏe mạnh, không nói lên hàng chờ đang bị ứ nghẽn.",
+        "1": "Sai: đó là dấu hiệu không có dữ liệu đầu vào (hoặc publisher ngưng gửi), không phải consumer chết.",
+        "2": "Sai: connection churn cao phản ánh lỗi client mở/đóng kết nối liên tục chứ không tự chứng minh consumer chết."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 45,
+      "explanation": "TLS thường mã hóa đường truyền và xác thực server; **mTLS** thêm bước server xác thực chứng chỉ client. Khi bật cơ chế `EXTERNAL`, RabbitMQ đọc danh tính (CN/SAN) từ chứng chỉ hợp lệ thay vì mật khẩu tĩnh, giảm nguy cơ lộ secret trong file env/git và thuận lợi tích hợp PKI/SPIFFE xoay vòng tự động. Chốt ngắn: \"mTLS + `EXTERNAL` xác thực hai chiều không cần mật khẩu tĩnh.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Tự động sửa mọi lỗi khai báo sai regex RBAC để ứng dụng không bao giờ gặp mã lỗi `403`.",
+        "Chứng thực hai chiều bằng chứng chỉ số, bỏ mật khẩu tĩnh trong config và dễ tự động xoay vòng cert.",
+        "Cho phép gộp toàn bộ nhiều `vhost` lại thành một để giảm bớt số lượng tài khoản cần quản lý.",
+        "Giúp broker không cần kiểm tra `x-dead-letter-exchange` khi nhận message từ các dịch vụ nội bộ."
+      ],
+      "points": 1,
+      "question": "Lợi ích bảo mật nổi bật của **mTLS** (kết hợp plugin `EXTERNAL` auth) so với đăng nhập username/password tĩnh trên cổng AMQPS `5671` là gì?",
+      "questionType": "single",
+      "analogy": "Không chỉ kiểm tra giấy tờ bưu cục mà bưu cục cũng kiểm tra chứng chỉ số hợp lệ của từng xe giao hàng.",
+      "hint": "Nghĩ về cách xác thực danh tính hai chiều và vòng đời xoay vòng bí mật.",
+      "level": "understand",
+      "topic": "rmq-patterns-security",
+      "optionExplanations": {
+        "0": "Sai: mTLS chỉ lo xác thực (authentication) và mã hóa đường truyền; phân quyền (authorization) vẫn theo RBAC.",
+        "2": "Sai: mỗi chứng chỉ client thường vẫn ánh xạ vào user riêng với quyền chặt trên đúng vhost.",
+        "3": "Sai: mTLS hoạt động ở tầng transport TLS, không liên quan đến logic DLX."
+      }
+    },
+    {
+      "correctIndices": [0, 1],
+      "durationSeconds": 60,
+      "explanation": "Cả **connection/channel churn** (mở/đóng liên tục) lẫn **queue churn** (tạo/xóa queue liên tục ở hot-path RPC) đều tạo áp lực lớn lên tiến trình Erlang, metadata store và CPU GC của RabbitMQ. Mọi resource ổn định nên khai báo một lần lúc startup/deploy và giữ connection dài hạn. Chốt ngắn: \"Tránh tạo/hủy connection, channel và queue trong hot-path.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Tạo và xóa một reply queue mới cho từng request RPC ở lưu lượng cao.",
+        "Mở mới rồi đóng hẳn TCP connection và channel sau mỗi lượt gửi message lẻ.",
+        "Tái sử dụng một channel cho riêng từng worker thread dài hạn và chỉ gọi `declare` lúc khởi động.",
+        "Đặt `basic.qos(30, false)` một lần duy nhất ngay trước khi bắt đầu đăng ký `basic.consume`."
+      ],
+      "points": 2,
+      "question": "Chọn 2 thói quen xấu gây **Erlang VM churn** nặng và suy giảm nghiêm trọng hiệu năng cụm RabbitMQ.",
+      "questionType": "multi",
+      "analogy": "Mở/đóng cửa và sửa bảng hiệu kho hàng liên tục vài nghìn lần mỗi giây khiến nhân viên không làm được việc chính.",
+      "hint": "Chú ý những thao tác metadata/network bị lặp lại liên tục trong hot-path của từng request.",
+      "level": "apply",
+      "topic": "rmq-patterns-security",
+      "optionExplanations": {
+        "2": "Sai: đây chính là best practice được khuyến nghị để triệt tiêu churn trên broker.",
+        "3": "Sai: gọi `basic.qos` lúc khởi động consumer là chuẩn vận hành bình thường, không gây churn."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 45,
+      "explanation": "RabbitMQ (Classic/Quorum) đặt trí thông minh ở broker: đánh giá exchange/binding, quản lý state từng message (`ready`/`unacked`), đẩy (push) xuống consumer và xóa sau ACK. Kafka giữ broker đơn giản (append-only log chia partition): consumer tự kéo (pull), tự quản lý offset và có thể đọc lại lịch sử. Chốt ngắn: \"RabbitMQ đẩy và xóa; Kafka lưu log để kéo theo offset.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "RabbitMQ lo routing, đẩy tin và xóa sau ACK; Kafka lưu log bất biến để consumer tự kéo và giữ offset.",
+        "Kafka có sẵn `topic`/`headers` wildcard routing phức tạp hơn RabbitMQ nên consumer không cần lọc.",
+        "RabbitMQ không lưu bất kỳ dữ liệu nào xuống đĩa, còn Kafka không cho phép giữ message trên page cache.",
+        "RabbitMQ chỉ hỗ trợ ngôn ngữ Erlang phía client, còn Kafka chỉ chạy được trên máy chủ dùng JVM."
+      ],
+      "points": 1,
+      "question": "Cụm từ **smart broker / dumb consumer** (RabbitMQ) so với **dumb broker / smart consumer** (Kafka) mô tả khác biệt kiến trúc nào?",
+      "questionType": "single",
+      "analogy": "Bưu điện tự theo dõi giao từng lá thư (RabbitMQ) so với thư viện để người đọc tự nhớ số trang (Kafka).",
+      "hint": "Ai quản lý routing/trạng thái từng message và ai giữ con trỏ offset?",
+      "level": "recognize",
+      "topic": "rmq-vs-kafka-streams",
+      "optionExplanations": {
+        "1": "Sai: ngược lại — RabbitMQ mạnh routing tinh vi ở broker, còn Kafka dùng topic thô và consumer tự lọc.",
+        "2": "Sai: RabbitMQ persistent/Quorum/Stream đều ghi đĩa, và Kafka tận dụng mạnh page cache Linux cho zero-copy.",
+        "3": "Sai: cả hai đều có SDK đa ngôn ngữ (Go, Node, Python, Rust, Java, C#); câu nói mô tả luồng điều phối và state."
+      }
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 60,
+      "explanation": "Dù queue bản thân giữ thứ tự FIFO khi ghi từ 1 publisher channel, thứ tự xử lý thực tế sẽ bị phá vỡ ngay khi có: nhiều competing consumers, `prefetch > 1` (tin sau có thể kết thúc trước), hoặc `nack(requeue=true)` / retry ladder đẩy tin lỗi quay lại sau. Kafka giữ thứ tự tốt hơn trong phạm vi **một partition** (khóa theo entity ID). Chốt ngắn: \"RabbitMQ dễ mất thứ tự khi đa consumer hoặc có requeue/retry.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Vì Quorum Queue bắt buộc sắp xếp lại toàn bộ message theo thứ tự bảng chữ cái của `routingKey`.",
+        "Vì RabbitMQ sử dụng giao thức UDP không tin cậy cho toàn bộ lưu lượng giữa queue và consumer.",
+        "Vì nhiều consumer song song, `prefetch > 1` hoặc requeue/retry làm tin sau hoàn tất trước tin trước.",
+        "Vì `direct` exchange luôn tự động xáo trộn ngẫu nhiên thứ tự message để giảm nóng cho RAM broker."
+      ],
+      "points": 1,
+      "question": "Vì sao RabbitMQ (dùng Classic hoặc Quorum Queue thông thường) KHÔNG bảo đảm giữ nguyên thứ tự FIFO toàn cục ngay cả khi producer gửi tuần tự vào đúng một queue?",
+      "questionType": "single",
+      "analogy": "Cho 5 người cùng bưng hồ sơ và ai làm lỗi lại nhét trả vào giữa hàng thì thứ tự hoàn tất chắc chắn đảo lộn.",
+      "hint": "Nghĩ về số lượng consumer, giá trị `prefetch > 1`, và chuyện gì xảy ra khi có requeue/retry.",
+      "level": "understand",
+      "topic": "rmq-vs-kafka-streams",
+      "optionExplanations": {
+        "0": "Sai: Raft giữ nguyên thứ tự log ghi vào queue, không bao giờ sắp xếp theo bảng chữ cái.",
+        "1": "Sai: AMQP chạy hoàn toàn trên TCP (hoặc TLS/TCP), không dùng UDP.",
+        "3": "Sai: trên 1 channel đơn, RabbitMQ xuất phát theo FIFO vào queue; mất thứ tự xảy ra ở khâu tiêu thụ/requeue."
+      }
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 60,
+      "explanation": "Trong RabbitMQ, mỗi message được ACK/NACK độc lập: tin lỗi bị đẩy sang retry ladder/DLQ còn các tin sau tiếp tục trôi qua mượt mà. Trong Kafka, con trỏ offset của một partition là **tuyến tính** — dừng lại chờ 1 tin lỗi sẽ chặn cả partition (head-of-line), nên cũng phải tự xây pattern retry topic và dead-letter topic phía consumer. Chốt ngắn: \"RabbitMQ rẽ nhánh lỗi lẻ tự nhiên; Kafka phải tránh chặn offset.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Cả hai đều có `x-message-ttl` và `x-delivery-limit` dựng sẵn ở tầng broker để tự động retry theo bậc.",
+        "RabbitMQ bắt buộc khóa cứng cả queue không giao tin mới cho tới khi tin email timeout kia gửi thành công.",
+        "RabbitMQ `nack` riêng tin lỗi sang DLQ không kẹt queue; Kafka đi theo offset tuyến tính.",
+        "Kafka tự động gọi `DLX` kèm `x-death` cho riêng message lỗi ngay bên trong broker mà không cần code."
+      ],
+      "points": 1,
+      "question": "Khi một message ở giữa luồng bị lỗi tạm thời (ví dụ đối tác gửi email timeout), cách xử lý **bỏ qua đúng 1 tin lỗi** trên RabbitMQ khác thế nào so với Kafka?",
+      "questionType": "single",
+      "analogy": "Đưa riêng 1 lá thư lỗi vào khay chờ khác so với kẹt luôn cả hàng hồ sơ vì chỉ có 1 kẹp đánh dấu trang.",
+      "hint": "So sánh việc ACK từng message rời rạc với việc dịch chuyển một offset tuyến tính duy nhất.",
+      "level": "apply",
+      "topic": "rmq-vs-kafka-streams",
+      "optionExplanations": {
+        "0": "Sai: đó là tính năng đặc trưng của RabbitMQ, không tồn tại sẵn trong Kafka broker.",
+        "1": "Sai: RabbitMQ cho phép ACK độc lập tin thành công và rẽ nhánh riêng tin lỗi sang wait queue/DLQ.",
+        "3": "Sai: Kafka thuần không có khái niệm DLX hay `x-death` ở broker; ứng dụng phải tự đẩy sang retry/DLT topic."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 60,
+      "explanation": "RabbitMQ vượt trội khi cần **routing phức tạp** (`topic`/`headers`), nhiều binding/queue linh hoạt, delayed job và ưu tiên (Classic `x-max-priority` hoặc tách queue `vip`/`normal`). Kafka thiết kế cho ít topic lớn có retention dài, không tối ưu cho hàng nghìn quy tắc định tuyến tinh vi hoặc hàng đợi ưu tiên. Chốt ngắn: \"Routing phức tạp + task priority/SLA → RabbitMQ thắng.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Apache Kafka với hàng chục nghìn topic con riêng biệt để mỗi tenant có một phân vùng riêng hoàn toàn.",
+        "RabbitMQ nhờ `topic`/`headers` exchange linh hoạt, binding nhẹ và queue ưu tiên theo từng SLA.",
+        "Kafka kết hợp tắt hoàn toàn Consumer Group để mọi tenant tự đọc thẳng từ offset 0 trên mỗi giây chạy.",
+        "Redis Pub/Sub cơ bản vì Redis Pub/Sub tự động lưu đĩa bền vững và hỗ trợ sẵn priority queue."
+      ],
+      "points": 1,
+      "question": "Đội ngũ cần chọn message broker cho hệ thống multi-tenant có hàng nghìn quy tắc lọc động theo `region.tenant.event` và yêu cầu ưu tiên tác vụ VIP xử lý trước tác vụ thường. Lựa chọn nào khớp tự nhiên nhất?",
+      "questionType": "single",
+      "analogy": "Cần hàng nghìn ngăn lọc linh hoạt và xếp khách VIP lên đầu hàng thì bưu điện thông minh hợp hơn băng chuyền thẳng.",
+      "hint": "So sánh chi phí tạo hàng nghìn queue/binding wildcard và priority queue giữa RabbitMQ với Kafka.",
+      "level": "apply",
+      "topic": "rmq-vs-kafka-streams",
+      "optionExplanations": {
+        "0": "Sai: quá nhiều topic/partition làm nặng controller metadata, tăng file handle và phân mảnh I/O trên Kafka.",
+        "2": "Sai: bắt mọi tenant quét lại toàn bộ log từ offset 0 liên tục không giải quyết định tuyến hay ưu tiên.",
+        "3": "Sai: Redis Pub/Sub truyền thống là fire-and-forget (mất tin khi offline) và không có priority queue."
+      }
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 45,
+      "explanation": "Redis Streams cung cấp append-only log, Consumer Groups (`XREADGROUP`/`XACK`) và danh sách pending (`PEL`) với độ trễ cực thấp và gánh nặng vận hành tối thiểu nếu đội đã có Redis. Nhưng nó bị giới hạn bởi RAM, không có routing/DLX giàu tính năng như RabbitMQ và không chịu lưu trữ đĩa đa TB như Kafka. Chốt ngắn: \"Redis Streams hợp scale gọn nhẹ vừa RAM khi đã sẵn Redis.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Thay thế hoàn toàn đồng thuận Raft cho các tác vụ ngân hàng không bao giờ chấp nhận mất dữ liệu.",
+        "Lưu trữ Event Sourcing 50 TB kéo dài 3 năm với yêu cầu tuân thủ kiểm toán tài chính nghiêm ngặt.",
+        "Đội đã vận hành sẵn Redis, lưu lượng vừa phải vừa RAM và cần log/consumer group gọn nhẹ độ trễ thấp.",
+        "Định tuyến phức tạp hàng nghìn binding wildcard đa chiều kèm cơ chế DLX, retry ladder và RPC nội bộ."
+      ],
+      "points": 1,
+      "question": "So sánh **Redis Streams** với **RabbitMQ** và **Apache Kafka**: Redis Streams phù hợp nhất trong bối cảnh nào?",
+      "questionType": "single",
+      "analogy": "Tấm bảng trắng ngay cạnh bàn làm việc: ghi đọc chớp nhoáng nhưng không chứa được thư viện 10 năm.",
+      "hint": "Cân nhắc giới hạn bộ nhớ RAM, mô hình Consumer Groups/PEL và độ phức tạp vận hành.",
+      "level": "recognize",
+      "topic": "rmq-vs-kafka-streams",
+      "optionExplanations": {
+        "0": "Sai: Redis replication bất đồng bộ mặc định vẫn có cửa sổ mất ghi khi failover so với Raft/ISR.",
+        "1": "Sai: dữ liệu Redis chủ yếu nằm trong RAM nên chi phí 50 TB rất cao; Kafka hoặc Object Storage phù hợp hơn.",
+        "3": "Sai: Redis Streams không có exchange routing, DLX hay RPC như RabbitMQ."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 60,
+      "explanation": "Trong **kiến trúc lai (hybrid)**, Kafka (hoặc DB/CDC ra Kafka) đảm nhiệm xương sống sự kiện bền vững 90 ngày cho analytics/search/ML replay; một adapter/worker tiêu thụ từ Kafka rồi đẩy công việc rẽ nhánh sang RabbitMQ để tận dụng retry queue ladder, per-tenant routing, DLQ và RPC. Chốt ngắn: \"Kafka giữ xương sống sự kiện; RabbitMQ lo task queue & retry ở rìa.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Dùng Kafka làm backbone lưu sự kiện 90 ngày; RabbitMQ ở rìa lo task queue, retry ladder và DLQ.",
+        "Gửi song song cùng một event trực tiếp từ Controller vào cả Kafka lẫn RabbitMQ mà không cần Outbox.",
+        "Ép toàn bộ vào 1 Classic Queue v2 duy nhất của RabbitMQ và tắt chức năng ACK để giữ lịch sử 90 ngày.",
+        "Lưu toàn bộ lịch sử đơn hàng 90 ngày trên Redis Streams in-memory và dùng `cron` quét lại mỗi giây một lần."
+      ],
+      "points": 2,
+      "question": "Một nền tảng thương mại điện tử cần vừa (1) lưu lịch sử đơn hàng 90 ngày cho BI, Search index và fraud model replay lại bất cứ lúc nào, vừa (2) gửi email/SMS/webhook với backoff 10s→1m→5m và DLQ tinh vi. Kiến trúc nào cân bằng nhất?",
+      "questionType": "single",
+      "analogy": "Dùng kho lưu trữ trung tâm bền vững cho sổ cái lịch sử và đội giao vận linh hoạt ở rìa để chuyển phát nhắc lại.",
+      "hint": "Không nhất thiết ép 1 công cụ duy nhất gánh hết hai cực đối lập nếu cả hai bài toán đều quy mô lớn.",
+      "level": "apply",
+      "topic": "rmq-vs-kafka-streams",
+      "optionExplanations": {
+        "1": "Sai: dual-write vào 3 nơi (DB + Kafka + RabbitMQ) làm nát tính nhất quán; nên xuất phát từ 1 nguồn sự thật.",
+        "2": "Sai: Classic không nhân bản, không replay được và giữ 90 ngày tin unacked sẽ đánh sập RAM/timeout.",
+        "3": "Sai: tốn RAM quá mức cho lịch sử lớn và không có backoff/DLQ chuyên nghiệp cho webhook."
+      }
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 60,
+      "explanation": "Quorum Queue vẫn theo ngữ nghĩa **xóa sau ACK** (log Raft được truncate/compact định kỳ để không tràn đĩa). Muốn replay 14 ngày, phải tái tạo dữ liệu từ cơ sở dữ liệu nguồn (source of truth), hoặc từ đầu thiết kế xuất bản lên **RabbitMQ Stream** / **Apache Kafka**. Chốt ngắn: \"Classic/Quorum xóa sau ACK nên không thể replay lịch sử.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Chỉ cần đặt `prefetch = 0` và `requeue = true` cho consumer mới là broker tự động đọc lại lịch sử Raft 14 ngày.",
+        "Chỉ cần gắn consumer mới vào queue với `x-stream-offset: \"first\"` để kéo lại toàn bộ 14 ngày lịch sử.",
+        "Đổi policy `x-dead-letter-exchange` trên Quorum Queue sẽ giúp hồi phục lại toàn bộ message đã ACK trước đó.",
+        "Không thể replay từ Quorum Queue vì tin đã xóa sau ACK; phải dựng lại từ DB hoặc dùng Stream/Kafka."
+      ],
+      "points": 2,
+      "question": "Khi một dịch vụ dùng **RabbitMQ Quorum Queue** bất ngờ phát sinh nhu cầu thêm một consumer mới đọc lại toàn bộ sự kiện `orders` trong 14 ngày vừa qua để dựng lại read model, nhận định nào chính xác?",
+      "questionType": "single",
+      "analogy": "Đòi đọc lại những lá thư mà bưu điện đã xé phiếu tiêu hủy ngay khi người nhận đầu ký xong.",
+      "hint": "Nhớ chuyện gì xảy ra sau khi các consumer cũ đã gửi `basic.ack`.",
+      "level": "apply",
+      "topic": "rmq-vs-kafka-streams",
+      "optionExplanations": {
+        "0": "Sai: Raft log được compaction cắt bỏ sau khi commit và ACK; broker không giữ lại để phát lại cho consumer mới.",
+        "1": "Sai: `x-stream-offset` chỉ tồn tại trên **RabbitMQ Stream**, không hoạt động trên Quorum Queue.",
+        "2": "Sai: DLX chỉ nhận tin chưa ACK bị reject/TTL/tràn, không bao giờ giữ bản sao các tin đã `basic.ack`."
+      }
+    },
+    {
+      "correctIndices": [1, 3],
+      "durationSeconds": 60,
+      "explanation": "Kafka tỏa sáng ở **high-throughput log streaming**, lưu trữ bền dài ngày trên đĩa (zero-copy `sendfile`), cho nhiều nhóm đọc độc lập/replay và bảo đảm thứ tự chặt theo partition key. RabbitMQ vẫn ưu thế hơn cho RPC, delayed retry và routing linh hoạt ở rìa. Chốt ngắn: \"Replay/CDC/ordering theo khóa + lưu dài → ưu tiên Kafka.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Hàng đợi RPC đồng bộ nội bộ trả kết quả giá sản phẩm trong dưới 15 ms qua `amq.rabbitmq.reply-to`.",
+        "Xây dựng event sourcing / CDC cần giữ chặt thứ tự theo `account_id` và tái tạo projection từ đầu.",
+        "Điều phối tác vụ gửi webhook đòi hỏi delay 10 giây → 1 phút → 5 phút và bỏ qua từng tin lỗi sang DLQ.",
+        "Thu thập clickstream hàng trăm nghìn event/giây, lưu giữ 30 ngày cho nhiều đội tự đọc lại độc lập."
+      ],
+      "points": 2,
+      "question": "Chọn 2 tình huống nên **ưu tiên Apache Kafka** thay vì Classic/Quorum RabbitMQ.",
+      "questionType": "multi",
+      "analogy": "Đường cao tốc chở hàng khối lượng lớn có lưu camera xem lại thay vì tổng đài chuyển phát lẻ.",
+      "hint": "Tìm bài toán liên quan đến băng thông lưu trữ lớn, nhiều consumer đọc lại lịch sử và ordering theo khóa.",
+      "level": "understand",
+      "topic": "rmq-vs-kafka-streams",
+      "optionExplanations": {
+        "0": "Sai: RPC độ trễ thấp với Direct Reply-to là thế mạnh rõ rệt của RabbitMQ, không phải Kafka.",
+        "2": "Sai: delayed retry ladder và per-message nack sang DLQ là sở trường tự nhiên của RabbitMQ."
+      }
+    }
+  ],
+  "lessons": [
+    {
+      "analogy": "Exchange giống quầy phân loại thư trung tâm: người gửi dán nhãn (`routingKey`) và bỏ vào quầy, không tự đi tìm từng hộp thư. `Binding` là quy định dán ở quầy nói hộp thư nào nhận nhãn nào. `TCP Connection` là tuyến cáp quang xuyên thành phố, còn `Channel` là từng làn thoại riêng chạy trên sợi cáp đó — mỗi nhân viên trực dùng một làn riêng để không nói đè lên nhau.",
+      "code": "// Topology AMQP: Topic Exchange + Alternate Exchange hứng unroutable\nawait ch.assertExchange('events.ae', 'fanout', { durable: true });\nawait ch.assertQueue('events.unroutable', { durable: true });\nawait ch.bindQueue('events.unroutable', 'events.ae', '');\n\nawait ch.assertExchange('orders.ex', 'topic', {\n  durable: true,\n  arguments: { 'alternate-exchange': 'events.ae' },\n});\nawait ch.assertQueue('billing.vn', { durable: true });\nawait ch.bindQueue('billing.vn', 'orders.ex', 'order.*.paid');\n// Khớp: order.vn.paid | Không khớp: order.paid, order.vn.card.paid\nawait ch.assertQueue('audit.all', { durable: true });\nawait ch.bindQueue('audit.all', 'orders.ex', 'order.#');",
+      "id": "rmq-lesson-1",
+      "summary": "Trong AMQP 0-9-1, producer không gửi thẳng message vào queue mà gửi tới một `Exchange` kèm `routingKey`; broker dựa vào `Binding` để định tuyến bản sao message vào các queue khớp điều kiện. `Virtual Host` (`vhost`) là ranh giới cô lập logic (tách exchange, queue, quyền, policy) giúp nhiều đội ngũ hoặc môi trường dùng chung cụm RabbitMQ mà không va chạm tên. Ở tầng mạng, mỗi `TCP Connection` rất nặng (bắt tay TCP/TLS, socket, heartbeat), nên ứng dụng nên giữ 1–2 connection dài hạn rồi tách nhiều `Channel` ảo bên trong. Tuy nhiên `Channel` KHÔNG thread-safe: hai thread ghi/ack chung một channel dễ làm xen kẽ frame AMQP và lỗi `confirm` sequence. Về định tuyến, `direct` khớp tuyệt đối, `fanout` bỏ qua routing key và phát tán tới mọi queue đã bind, `topic` khớp chuỗi ngăn bằng dấu chấm (`*` đúng 1 từ, `#` 0 hoặc nhiều từ), còn `headers` khớp thuộc tính header qua `x-match` (`all` hoặc `any`). `Default exchange` (tên rỗng `\"\"`) là direct exchange dựng sẵn tự bind mọi queue bằng chính tên queue. Nếu không queue nào khớp, cấu hình `alternate-exchange` sẽ hứng message unroutable để không mất dấu.",
+      "terms": [
+        "Exchange & Binding",
+        "Topic Wildcard (* vs #)",
+        "TCP Connection vs Channel",
+        "Virtual Host (vhost)",
+        "Alternate Exchange"
+      ],
+      "title": "1. Kiến trúc AMQP, Exchange, Binding, Vhost & Channel",
+      "topic": "rmq-amqp-topology"
+    },
+    {
+      "analogy": "Bật `persistent` giống viết biên lai bằng mực khó phai nhưng chưa đợi bưu cục đóng dấu. `Publisher Confirms` mới là con dấu xác nhận bưu cục đã cất bưu kiện vào kho an toàn. Còn `mandatory: true` + `basic.return` giống yêu cầu hoàn trả nếu địa chỉ không tồn tại — bưu cục vẫn đóng dấu \"đã xử lý yêu cầu\" dù trả lại kiện.",
+      "code": "// Java-style pseudo AMQP: Confirms + mandatory + return listener\nch.confirmSelect();\nch.addReturnListener((ret) -> {\n  log.error(\"Unroutable {} key={}\", ret.getReplyText(), ret.getRoutingKey());\n  // Đánh dấu thất bại / đẩy bảng sự cố dù confirm ack vẫn đến sau đó!\n});\nch.addConfirmListener(\n  (tag, multiple) -> pending.confirmUpTo(tag, multiple),\n  (tag, multiple) -> pending.scheduleRetry(tag, multiple)\n);\nlong tag = ch.getNextPublishSeqNo();\npending.put(tag, eventId);\nch.basicPublish(\"orders.ex\", \"order.vn.paid\", true /* mandatory */,\n  MessageProperties.PERSISTENT_TEXT_PLAIN, body);",
+      "id": "rmq-lesson-2",
+      "summary": "Độ bền vững trong RabbitMQ cần đủ bộ ba: exchange `durable: true`, queue `durable: true` và message `deliveryMode: 2` (`persistent: true`). Nhưng chỉ bộ ba đó vẫn chưa đủ nếu producer không bật `Publisher Confirms` (`confirm.select`), vì broker có thể chưa kịp ghi xuống đĩa/`fsync` hoặc chưa commit Quorum khi sập node. Khi bật confirms theo kiểu bất đồng bộ (correlated confirms), producer lưu bảng ánh xạ `deliveryTag` → payload/ID để retry khi gặp `basic.nack` hoặc timeout. Một cái bẫy cực phổ biến: khi `mandatory: true` và message không khớp queue nào, broker gửi `basic.return` rồi VẪN gửi confirm `basic.ack`! Vì vậy chỉ lắng nghe `ack` mà bỏ qua `return` sẽ âm thầm làm rơi dữ liệu. Ở phía consumer, `autoAck: true` xóa message ngay khi broker đẩy byte vào TCP buffer — consumer sập giữa chừng là mất trắng. Production luôn dùng manual ACK (`autoAck: false`), gọi `basic.ack` sau khi xử lý xong và dùng `basic.nack`/`basic.reject` với cờ `requeue` có kiểm soát. Mọi delivery kiểu at-least-once đều đòi hỏi consumer idempotent. Cuối cùng, lỗi ở cấp channel (ví dụ `PRECONDITION_FAILED 406` do lệch arguments hoặc double-ack) sẽ đóng luôn channel đó, hủy consumer gắn trên nó và kích hoạt requeue các message đang unacked.",
+      "terms": [
+        "Publisher Confirms",
+        "mandatory & basic.return",
+        "Manual ACK vs autoAck",
+        "Channel Exception (406)"
+      ],
+      "title": "2. Độ tin cậy giao nhận: Confirms, Mandatory, Durability & Manual ACK",
+      "topic": "rmq-delivery-reliability"
+    },
+    {
+      "analogy": "`prefetch` giống số tô món ăn đầu bếp được xếp sẵn trên quầy truyền của từng bồi bàn. Không giới hạn thì một bồi bàn chậm ôm sạch 500 tô gây đổ vỡ và đồng nghiệp đứng nhìn. Chỉ 1 tô thì an toàn nhưng cứ chạy đi chạy lại từng bước rất lâu. Memory alarm giống nhà bếp hết chỗ để nồi, phải tạm đóng cửa nhận order mới nhưng vẫn cho bồi bàn bưng món cũ ra.",
+      "code": "# rabbitmq.conf: cấu hình bảo vệ backpressure production\nvm_memory_high_watermark.relative = 0.6\nvm_memory_high_watermark_paging_ratio = 0.5\ndisk_free_limit.absolute = 5GB\n# Mặc định 1800000 ms (30 phút); giảm/tăng có chủ đích theo SLA\nconsumer_timeout = 900000\n\n// Consumer: đặt prefetch riêng cho từng consumer (global=false)\nawait ch.basicQos(20, false);",
+      "id": "rmq-lesson-3",
+      "summary": "RabbitMQ chủ động đẩy (push) message sang consumer nên `basic.qos(prefetchCount, global)` là van điều tiết sống còn. Trong RabbitMQ, `global: false` (mặc định) áp giới hạn unacked cho **từng consumer**, còn `global: true` áp chung cho **cả channel** (lưu ý Quorum Queue không hỗ trợ `global: true`). Nếu đặt `prefetch = 0` (không giới hạn) hoặc quá lớn, broker phân phối theo vòng tròn (round-robin) mù quáng: một consumer xử lý chậm vẫn gom hàng chục nghìn message vào RAM rồi OOM hoặc khiến consumer nhanh ngồi không. Ngược lại `prefetch = 1` chia tải công bằng nhất nhưng bị trần thông lượng `1 / RTT` mạng cho mỗi consumer. Thông thường nên đo thời gian xử lý và RTT để chọn giá trị vừa phải (ví dụ 10–100). Nếu code consumer quên gọi `ack`/`nack` ở nhánh lỗi (unacked leak), slot prefetch đầy cứng khiến broker ngừng giao việc và giữ message đó trong RAM vô hạn. Từ RabbitMQ 3.8.15+, `consumer_timeout` (mặc định 30 phút) sẽ cưỡng chế đóng channel khi unacked quá hạn. Khi ingress vượt khả năng chịu tải, broker bật `flow` cục bộ để hãm publisher tạm thời; nghiêm trọng hơn, chạm `vm_memory_high_watermark` (mặc định 0.4 RAM) hoặc `disk_free_limit` sẽ kích hoạt **Resource Alarm** chặn publisher trên toàn cụm.",
+      "terms": [
+        "basic.qos & prefetchCount",
+        "consumer_timeout",
+        "Unacked Message Leak",
+        "Memory/Disk Resource Alarm"
+      ],
+      "title": "3. QoS/Prefetch, Consumer Timeout, Flow Control & Backpressure",
+      "topic": "rmq-qos-backpressure"
+    },
+    {
+      "analogy": "Per-message TTL giống một hàng người chờ cửa soát vé chỉ kiểm tra hạn vé của người đứng đầu — người sau vé hết hạn từ lâu vẫn phải đứng chờ ông đầu hàng. Thang retry ladder giống 3 phòng chờ riêng (10 giây, 1 phút, 5 phút): hết giờ ở phòng nào thì tự mở cửa sau đưa hồ sơ quay về quầy chính, có đóng dấu số lần vào ở bìa (`x-death`).",
+      "code": "// Retry queue ladder với per-queue TTL (tránh HoL blocking)\nawait ch.assertQueue('orders.wait.10s', {\n  durable: true,\n  arguments: {\n    'x-queue-type': 'quorum',\n    'x-message-ttl': 10000,\n    'x-dead-letter-exchange': 'orders.ex',\n    'x-dead-letter-routing-key': 'order.process',\n    'x-dead-letter-strategy': 'at-least-once',\n  },\n});\n// Quorum Queue chính có sẵn cầu dao chống poison message\nawait ch.assertQueue('orders.main', {\n  durable: true,\n  arguments: {\n    'x-queue-type': 'quorum',\n    'x-delivery-limit': 5,\n    'x-dead-letter-exchange': 'orders.dlx',\n  },\n});",
+      "id": "rmq-lesson-4",
+      "summary": "Dead-Letter Exchange (`x-dead-letter-exchange`, `x-dead-letter-routing-key`) hứng các message rời khỏi queue do 3 nguyên nhân chuẩn: consumer gọi `nack`/`reject` với `requeue: false`, message hết hạn TTL, hoặc queue đầy (`x-max-length`/`x-max-length-bytes`) với `x-overflow: drop-head` (riêng `reject-publish-dlx` dead-letter ngay message mới tới rồi nack publisher). Cái bẫy nổi tiếng nhất của TTL là **Head-of-Line (HoL) blocking** trên Classic Queue khi đặt TTL theo từng message (`expiration`): broker chỉ kiểm tra hạn của message nằm ở **đầu queue**. Một message 10 phút đứng trước message 5 giây sẽ chặn luôn message 5 giây hết hạn đúng giờ! Cách đúng trên production là dựng thang chờ cố định (**retry queue ladder**) dùng **per-queue TTL** (`x-message-ttl`), ví dụ `wait.10s` → `wait.1m` → `wait.5m`, mỗi queue không có consumer và dead-letter vòng lại `main.ex`. Số lần thử lại đọc từ header `x-death` (chú ý chọn đúng mục theo tên queue gốc và `reason`, không lấy bừa `x-death[0]` khi đi qua nhiều queue). Với lỗi dữ liệu vĩnh viễn (poison message), gọi `requeue: true` sẽ tạo vòng lặp CPU 100% và nghẽn queue; hãy đẩy thẳng vào DLQ (`requeue: false`) hoặc dùng `x-delivery-limit` của Quorum Queue để cắt vòng lặp tự động.",
+      "terms": [
+        "Dead-Letter Exchange (DLX)",
+        "Head-of-Line Blocking (TTL)",
+        "x-death Header",
+        "Poison Message & x-delivery-limit"
+      ],
+      "title": "4. TTL, DLX/DLQ, Delayed Retry Ladder & Poison Messages",
+      "topic": "rmq-retry-dlx-dlq"
+    },
+    {
+      "analogy": "Classic Queue là sổ tay một nhân viên giữ: ghi rất nhanh nhưng bạn đó nghỉ là mất quyền truy cập. Quorum Queue là hội đồng 3 hoặc 5 người cùng ký biên bản (đa số đồng ý mới ghi), an toàn tuyệt đối trước việc đứt mạng làm đôi. Stream là cuộn băng ghi hình: nhiều người tua đi tua lại xem từ phút bất kỳ mà không xóa nội dung.",
+      "code": "// Khai báo RabbitMQ Stream có giới hạn dung lượng & tuổi thọ\nawait ch.assertQueue('telemetry.stream', {\n  durable: true,\n  arguments: {\n    'x-queue-type': 'stream',\n    'x-max-length-bytes': 20_000_000_000, // 20 GB\n    'x-max-age': '7D',\n  },\n});\n// Consumer đọc từ offset xác định (yêu cầu prefetch != 0)\nawait ch.basicQos(100, false);\nawait ch.consume('telemetry.stream', onMsg, {\n  noAck: false,\n  arguments: { 'x-stream-offset': 'first' }, // first | last | next | timestamp | int\n});",
+      "id": "rmq-lesson-5",
+      "summary": "RabbitMQ cung cấp 3 loại queue chính phục vụ các mục tiêu khác nhau. **Classic Queue v2** (`CQv2`) lưu cục bộ trên 1 node, không replicate, tối ưu paging bộ nhớ nhưng không chịu lỗi mất node; **Classic Mirrored Queues** (`ha-mode`) đã bị khai tử hoàn toàn ở **RabbitMQ 4.0** vì hay kẹt đồng bộ và rủi ro split-brain. **Quorum Queue** (`x-queue-type: quorum`) nhân bản bằng giao thức đồng thuận **Raft** trên cụm lẻ node (3 hoặc 5 node để chịu lỗi `(N-1)/2`), luôn durable, có sẵn `x-delivery-limit` và `dead-letter-strategy: at-least-once`, miễn nhiễm split-brain ghi ở nhánh thiểu số. **RabbitMQ Stream** (`x-queue-type: stream`) là nhật ký append-only: consumer đọc theo offset mà không xóa message, hỗ trợ replay và thông lượng cực cao (kết hợp Super Stream để chia shard). Khi cần bảo đảm chỉ 1 worker xử lý tuần tự tại một thời điểm nhưng vẫn có dự phòng tự động chuyển giao, dùng `x-single-active-consumer: true`. Ở tầng cụm, các queue classic/metadata cũ phải cân nhắc `pause_minority` (ưu tiên nhất quán) hay `autoheal` (ưu tiên sẵn sàng nhưng có thể mất dữ liệu nhánh thua), còn Raft trên Quorum Queue (và Khepri metadata ở RabbitMQ 4.x) tự động dừng ghi ở nhánh thiểu số. Tối ưu mạng bằng đặt queue leader cân bằng (`queue-leader-locator: balanced`) và hướng client nối thẳng vào node giữ leader để tránh hop liên node.",
+      "terms": [
+        "Quorum Queue (Raft)",
+        "Queue Leader Placement",
+        "RabbitMQ Stream",
+        "Single Active Consumer (SAC)"
+      ],
+      "title": "5. Classic (CQv2) vs Quorum vs Stream, SAC & Clustering",
+      "topic": "rmq-queues-clustering"
+    },
+    {
+      "analogy": "Work Queue giống một quầy gọi số có 5 giao dịch viên: mỗi khách chỉ một người tiếp. Pub/Sub giống bảng tin chung phát bản sao vào tủ hồ sơ riêng của từng phòng ban. Outbox giống viết hóa đơn xong ghi kèm phiếu gửi hàng vào sổ nội bộ trong cùng một nét bút, rồi nhân viên giao vận định kỳ cầm phiếu đi gửi bưu cục.",
+      "code": "# Quyền tối thiểu theo vhost (cú pháp rabbitmqctl: configure write read)\n# Publisher: chỉ ghi vào exchange orders.ex, không khai báo/đọc queue\nrabbitmqctl set_permissions -p prod order_pub \"^$\" \"^orders\\.ex$\" \"^$\"\n# Consumer: chỉ đọc từ orders.main (không tự xóa/khai báo lại)\nrabbitmqctl set_permissions -p prod order_con \"^$\" \"^$\" \"^orders\\.main$\"\n\n// RPC với Direct Reply-to (không tạo queue tạm mỗi request)\nawait ch.consume('amq.rabbitmq.reply-to', onReply, { noAck: true });\nch.sendToQueue('pricing.rpc', payload, {\n  replyTo: 'amq.rabbitmq.reply-to',\n  correlationId: crypto.randomUUID(),\n});",
+      "id": "rmq-lesson-6",
+      "summary": "Mỗi mẫu giao tiếp trên RabbitMQ đòi hỏi topology chuẩn. **Work Queue** (competing consumers) để nhiều worker dùng chung 1 queue nhằm chia việc — mỗi bản tin chỉ chạy 1 lần. Ngược lại **Pub/Sub** bắt buộc mỗi service đăng ký phải có **1 queue riêng** bind vào `fanout` hoặc `topic` exchange; nếu hai service chung 1 queue, mỗi bên chỉ thấy khoảng nửa số sự kiện! Với **RPC**, tạo/xóa một queue phản hồi tạm cho từng request gây churn metadata Erlang nặng nề; nên dùng 1 reply queue cố định mỗi client ghép theo `correlation_id`, hoặc **Direct Reply-to** (`amq.rabbitmq.reply-to`, consume với `noAck: true`) kèm timeout để dọn rác `correlation_id` quá hạn. RabbitMQ không tham gia transaction ACID của SQL, nên mẫu **Transactional Outbox** ghi thay đổi nghiệp vụ + dòng sự kiện vào cùng DB transaction, sau đó relay worker mới publish kèm Publisher Confirms. Về bảo mật, dùng TLS/mTLS (AMQPS port `5671`), tách tài khoản publisher/consumer theo nguyên tắc đặc quyền tối thiểu, cấu hình 3 regex RBAC (`configure`, `write`, `read`) theo từng `vhost` (nhớ: `queue.bind` cần `write` trên queue và `read` trên exchange!). Cuối cùng, các chỉ số cảnh báo cốt lõi gồm `messages_ready`, `messages_unacknowledged`, tỷ lệ `publish/deliver/ack`, số lượng `consumers` tụt về 0, cảnh báo memory/disk/FD và tốc độ tạo/đóng connection (churn).",
+      "terms": [
+        "Direct Reply-to",
+        "Transactional Outbox",
+        "RBAC (configure/write/read)",
+        "Connection & Channel Churn"
+      ],
+      "title": "6. Mẫu thiết kế (Work Queue, Pub/Sub, RPC, Outbox), Bảo mật & Giám sát",
+      "topic": "rmq-patterns-security"
+    },
+    {
+      "analogy": "RabbitMQ giống tổng đài bưu điện chuyển phát thư tận tay: giao xong ký nhận là xé phiếu. Kafka giống sổ nhật ký chung trên kệ sách: nhân viên nào cũng tự đến đọc từ trang mình đánh dấu và đọc lại bao nhiêu lần cũng được. Redis Streams giống bảng trắng tốc độ cao ngay giữa văn phòng: rất nhanh nhưng diện tích bảng có hạn.",
+      "code": "# Gợi ý kiến trúc lai (Hybrid):\n# 1. Domain Events (lưu 30-90 ngày, replay, analytics, BI):\n#    OrderService -> Kafka topic \"orders.events\" (key = order_id)\n#\n# 2. Async Tasks & Retry tinh vi ở rìa:\n#    Kafka Connector / Worker -> RabbitMQ \"notify.ex\" (topic routing)\n#      -> email.q (wait.10s -> wait.1m -> dlq)\n#      -> webhook.q (x-delivery-limit=5, per-tenant backoff)\n#      -> invoice.rpc (Direct Reply-to)",
+      "id": "rmq-lesson-7",
+      "summary": "Khác biệt triết lý nằm ở vị trí trí thông minh. **RabbitMQ** là **smart broker / dumb consumer**: broker lo routing phức tạp (`topic`, `headers`, binding động), TTL, priority, đẩy message (push) và xóa ngay sau khi ACK (với Classic/Quorum). **Apache Kafka** là **dumb broker / smart consumer**: nhật ký append-only chia partition lưu bền trên đĩa theo thời gian/dung lượng; consumer tự kéo (pull) và quản lý offset nên phát lại (replay) sự kiện rất dễ. **Redis Streams** nằm giữa: append-only log trong RAM kèm Consumer Groups (`XREADGROUP`/`XACK`/PEL), gọn nhẹ độ trễ cực thấp khi đội đã vận hành Redis và tập dữ liệu nhỏ vừa RAM, nhưng không thay thế được khả năng lưu trữ đa TB của Kafka hay routing/DLX giàu tính năng của RabbitMQ. Về thứ tự: RabbitMQ chỉ giữ FIFO nghiêm ngặt khi 1 queue có **1 consumer**, không requeue và tránh retry rẽ nhánh; Kafka giữ thứ tự cứng trong từng **partition** kể cả khi replay hay rebalance. RabbitMQ thắng rõ ở bài toán task queue, delayed retry, RPC, routing phức tạp theo tenant/header và ACK từng job độc lập; Kafka (hoặc RabbitMQ Streams) thắng ở streaming throughput lớn, event sourcing và nhiều consumer độc lập đọc lại lịch sử. Kiến trúc lai thường dùng Kafka làm xương sống sự kiện bền vững và RabbitMQ ở rìa cho worker/retry/routing tinh vi.",
+      "terms": [
+        "Smart Broker vs Dumb Broker",
+        "FIFO Ordering Trade-off",
+        "Redis Streams (PEL)",
+        "Hybrid Event + Task Architecture"
+      ],
+      "title": "7. So sánh thực chiến: RabbitMQ vs Apache Kafka vs Redis Streams",
+      "topic": "rmq-vs-kafka-streams"
+    }
+  ],
+  "terms": [
+    {
+      "definition": "Exchange là điểm nhận message từ producer và định tuyến bản sao tới các queue dựa trên tập quy tắc liên kết gọi là Binding (kèm routing key hoặc headers).",
+      "term": "Exchange & Binding",
+      "analogy": "Quầy phân loại thư và bảng quy tắc ánh xạ nhãn sang từng hộp thư.",
+      "confuseWith": "Queue — producer không publish thẳng vào queue (ngoại lệ là default exchange `\"\"`).",
+      "example": "Bind `billing.vn` vào `orders.ex` với routing key `order.vn.*`.",
+      "topic": "rmq-amqp-topology"
+    },
+    {
+      "definition": "Trên `topic` exchange, routing key là các từ ngăn bởi dấu `.`. Ký tự `*` khớp đúng 1 từ, còn `#` khớp 0 hoặc nhiều từ liên tiếp.",
+      "term": "Topic Wildcard (* vs #)",
+      "analogy": "`*` giống điền đúng 1 ô trống trên biểu mẫu, `#` giống cho phép bỏ trống hoặc điền cả đoạn dài.",
+      "confuseWith": "Regex thông thường — trong AMQP `topic`, dấu `*` không khớp chuỗi rỗng hay dấu `.`.",
+      "example": "`order.#` khớp `order`, `order.vn`, `order.vn.paid`; `order.*` chỉ khớp `order.vn`.",
+      "topic": "rmq-amqp-topology"
+    },
+    {
+      "definition": "`TCP Connection` là kết nối mạng vật lý nặng; `Channel` là kênh logic nhẹ ghép kênh (multiplex) bên trong 1 connection nhưng không an toàn đa luồng (thread-safe).",
+      "term": "TCP Connection vs Channel",
+      "analogy": "Một sợi cáp quang lớn chia thành nhiều đường dây nội bộ tách biệt cho từng nhân viên.",
+      "confuseWith": "Mở 1 TCP Connection cho mỗi HTTP request hoặc dùng chung 1 Channel giữa nhiều thread.",
+      "example": "Giữ 1 Connection cho mỗi tiến trình ứng dụng, cấp 1 Channel riêng cho từng worker thread.",
+      "topic": "rmq-amqp-topology"
+    },
+    {
+      "definition": "Đơn vị cô lập logic trong một cụm RabbitMQ, tách biệt hoàn toàn không gian tên của exchange, queue, binding, policy và quyền truy cập người dùng.",
+      "term": "Virtual Host (vhost)",
+      "analogy": "Các phòng ban khóa cửa riêng trong cùng một tòa nhà văn phòng.",
+      "confuseWith": "Cluster node riêng biệt — các vhost vẫn dùng chung RAM, CPU và đĩa của cụm.",
+      "example": "Tách `/payments-prod` và `/notifications-prod` để quyền và policy không chồng chéo.",
+      "topic": "rmq-amqp-topology"
+    },
+    {
+      "definition": "Exchange dự phòng khai báo qua đối số `alternate-exchange` để nhận mọi message unroutable không khớp queue nào trên exchange chính.",
+      "term": "Alternate Exchange",
+      "analogy": "Thùng thư \"không xác định được phòng ban\" đặt cạnh quầy phân loại chính.",
+      "confuseWith": "Dead-Letter Exchange (`DLX`) — AE xử lý lúc publish không khớp route, còn DLX xử lý message đã vào queue rồi bị từ chối/hết hạn/tràn.",
+      "example": "Cấu hình `alternate-exchange: events.ae` (fanout) gắn vào `orders.ex`.",
+      "topic": "rmq-amqp-topology"
+    },
+    {
+      "definition": "Cơ chế xác nhận bất đồng bộ (`confirm.select`) để broker báo lại bằng `basic.ack` hoặc `basic.nack` kèm `deliveryTag` sau khi đã tiếp nhận an toàn message.",
+      "term": "Publisher Confirms",
+      "analogy": "Giấy biên nhận có đánh số của bưu cục gửi lại sau khi đã nhập kho.",
+      "confuseWith": "AMQP Transaction (`tx.select`) — confirms nhanh hơn hàng trăm lần và hỗ trợ pipelining.",
+      "example": "Theo dõi `deliveryTag` trong bản đồ `pending` để retry nếu broker gửi `basic.nack`.",
+      "topic": "rmq-delivery-reliability"
+    },
+    {
+      "definition": "Khi publish kèm `mandatory: true` và không queue nào khớp routing key (và không có AE), broker trả lại message qua `basic.return` ngay trước khi gửi confirm `basic.ack`.",
+      "term": "mandatory & basic.return",
+      "analogy": "Gửi thư bảo đảm yêu cầu hoàn trả nếu địa chỉ sai, nhưng quầy vẫn đóng dấu đã xử lý lượt gửi.",
+      "confuseWith": "Tưởng unroutable sẽ nhận confirm `basic.nack` — thực tế broker vẫn gửi `basic.ack`!",
+      "example": "Đăng ký `returnListener` song song `confirmListener` để cảnh báo lỗi sai routing key.",
+      "topic": "rmq-delivery-reliability"
+    },
+    {
+      "definition": "`autoAck: true` xóa message khỏi broker ngay lúc gửi xuống socket. `autoAck: false` giữ trạng thái unacked đến khi consumer gửi `basic.ack`/`nack`/`reject`.",
+      "term": "Manual ACK vs autoAck",
+      "analogy": "Xác nhận ngay khi shipper rời kho so với xác nhận khi khách đã ký nhận.",
+      "confuseWith": "TCP ACK ở tầng mạng — TCP ACK chỉ chứng minh kernel nhận byte, không chứng minh nghiệp vụ thành công.",
+      "example": "Gọi `ch.ack(msg)` sau khi commit database xong; sập trước đó broker sẽ requeue.",
+      "topic": "rmq-delivery-reliability"
+    },
+    {
+      "definition": "Các lỗi giao thức như khai báo queue lệch arguments (`PRECONDITION_FAILED 406`) hoặc double-ack khiến broker đóng ngay channel chứa lỗi và requeue các bản tin unacked.",
+      "term": "Channel Exception (406)",
+      "analogy": "Nói sai quy định trên một đường dây làm tổng đài ngắt riêng đường dây đó.",
+      "confuseWith": "Lỗi toàn TCP connection — các channel hợp lệ khác trên cùng connection vẫn sống.",
+      "example": "Ack cùng một `deliveryTag` hai lần dẫn đến mã lỗi `406 PRECONDITION_FAILED` đóng channel.",
+      "topic": "rmq-delivery-reliability"
+    },
+    {
+      "definition": "Giới hạn số message unacked tối đa broker được phép đẩy xuống cùng lúc. Ở RabbitMQ, `global: false` áp per-consumer, còn `global: true` áp per-channel.",
+      "term": "basic.qos & prefetchCount",
+      "analogy": "Số hồ sơ tối đa đặt trên bàn làm việc của mỗi nhân viên cùng lúc.",
+      "confuseWith": "Batch size khi commit DB — prefetch kiểm soát luồng đẩy từ broker, không gộp transaction.",
+      "example": "Đặt `basicQos(20, false)` cho Quorum Queue vì Quorum không hỗ trợ `global: true`.",
+      "topic": "rmq-qos-backpressure"
+    },
+    {
+      "definition": "Ngưỡng thời gian tối đa (mặc định 30 phút trong RabbitMQ 3.8.15+) consumer được giữ message chưa ACK; quá hạn broker đóng channel và requeue.",
+      "term": "consumer_timeout",
+      "analogy": "Giới hạn thời gian mượn hồ sơ: giữ quá giờ mà không trả thì thu hồi lại cho người khác.",
+      "confuseWith": "Message TTL (`x-message-ttl`) — TTL đếm tuổi message nằm chờ trong queue, không đếm thời gian xử lý.",
+      "example": "Job nén video 2 giờ nên ack sau khi lưu metadata job vào DB thay vì giữ delivery mở.",
+      "topic": "rmq-qos-backpressure"
+    },
+    {
+      "definition": "Lỗi ứng dụng bỏ sót lời gọi `ack`/`nack` ở nhánh ngoại lệ khiến số message unacked tăng chạm `prefetchCount`, làm consumer đóng băng và kẹt RAM broker.",
+      "term": "Unacked Message Leak",
+      "analogy": "Nhân viên cầm hồ sơ lỗi ném vào góc bàn không ký trả, dần đầy bàn nên không nhận thêm việc.",
+      "confuseWith": "Consumer chết hẳn — TCP connection vẫn sống, chỉ riêng delivery ngừng chảy.",
+      "example": "Dùng khối `try/catch/finally` bảo đảm mọi message đều kết thúc bằng `ack` hoặc `nack`.",
+      "topic": "rmq-qos-backpressure"
+    },
+    {
+      "definition": "Cơ chế tự vệ kích hoạt khi node vượt `vm_memory_high_watermark` hoặc dưới `disk_free_limit`, tạm chặn toàn bộ publisher trên cụm trong khi consumer vẫn rút hàng.",
+      "term": "Memory/Disk Resource Alarm",
+      "analogy": "Kho đầy nên đóng cửa xe tải nhập hàng, nhưng vẫn mở cửa xuất hàng để giải phóng chỗ.",
+      "confuseWith": "Flow control cục bộ — `flow` chỉ hãm tạm kết nối publish quá nhanh trong vài trăm ms.",
+      "example": "Tách riêng TCP connection cho publisher và consumer để tránh alarm khóa luôn ACK.",
+      "topic": "rmq-qos-backpressure"
+    },
+    {
+      "definition": "Exchange đích được cấu hình qua `x-dead-letter-exchange` (hoặc policy) để broker tự động chuyển message bị reject (`requeue=false`), hết TTL hoặc bị đẩy khỏi queue đầy.",
+      "term": "Dead-Letter Exchange (DLX)",
+      "analogy": "Hộp thư xử lý ngoại lệ nhận lại mọi bưu kiện không giao được hoặc quá hạn lưu kho.",
+      "confuseWith": "Alternate Exchange (`AE`) — AE chỉ hứng message unroutable lúc mới publish.",
+      "example": "Gắn `dead-letter-exchange` qua policy để thay đổi mà không phải xóa/tạo lại queue.",
+      "topic": "rmq-retry-dlx-dlq"
+    },
+    {
+      "definition": "Hiện tượng trên Classic Queue khi message per-message TTL ngắn đứng sau message TTL dài không bị loại bỏ/dead-letter cho tới khi message đầu hàng rời đi.",
+      "term": "Head-of-Line Blocking (TTL)",
+      "analogy": "Hàng đợi một làn xe: xe phía sau hết hạn đỗ nhưng vẫn kẹt sau xe đầu hàng chưa hết giờ.",
+      "confuseWith": "Per-queue TTL (`x-message-ttl`) — mọi message cùng thời hạn nên FIFO luôn khớp thứ tự hết hạn.",
+      "example": "Thay `expiration` linh hoạt bằng các queue chờ cố định `wait.10s`, `wait.1m`, `wait.5m`.",
+      "topic": "rmq-retry-dlx-dlq"
+    },
+    {
+      "definition": "Mảng metadata RabbitMQ tự đính/cập nhật mỗi khi message bị dead-letter, ghi lại `queue`, `reason` (`rejected`/`expired`/`maxlen`), `count`, `time`, `exchange`.",
+      "term": "x-death Header",
+      "analogy": "Tem đóng dấu trên bì thư ghi rõ đã quay về kho nào, lý do gì và bao nhiêu lần.",
+      "confuseWith": "Cờ `redelivered` — `redelivered` chỉ là boolean (không đếm được số lần thử lại).",
+      "example": "Tìm phần tử `x-death` có `queue === \"orders.main\"` để quyết định bước backoff tiếp theo.",
+      "topic": "rmq-retry-dlx-dlq"
+    },
+    {
+      "definition": "Poison message là bản tin luôn gây crash/lỗi vĩnh viễn khi xử lý. Trên Quorum Queue, `x-delivery-limit` tự động drop hoặc đẩy sang DLX sau đủ số lần giao lại.",
+      "term": "Poison Message & x-delivery-limit",
+      "analogy": "Cầu dao ngắt tự động sau 5 lần bật không thành để tránh chập cháy cả dây chuyền.",
+      "confuseWith": "Retry vô hạn bằng `requeue: true` làm CPU tăng 100% và nghẽn toàn bộ queue.",
+      "example": "Đặt `x-delivery-limit: 5` kèm `x-dead-letter-exchange: orders.dlx` trên Quorum Queue.",
+      "topic": "rmq-retry-dlx-dlq"
+    },
+    {
+      "definition": "Loại queue nhân bản bền vững dựa trên giao thức đồng thuận Raft, cần số node lẻ (3/5) để bầu leader an toàn và bảo toàn dữ liệu khi đứt mạng phân mảnh.",
+      "term": "Quorum Queue (Raft)",
+      "analogy": "Hội đồng 3 hoặc 5 thư ký: đa số ghi nhận rồi mới xác nhận hoàn tất giao dịch.",
+      "confuseWith": "Classic Mirrored Queues cũ — cơ chế mirror cũ không dùng Raft và đã bị bỏ ở RabbitMQ 4.0.",
+      "example": "Dùng `x-queue-type: quorum` cho thanh toán, đơn hàng và các luồng không chấp nhận mất tin.",
+      "topic": "rmq-queues-clustering"
+    },
+    {
+      "definition": "Loại queue dạng append-only log (`x-queue-type: stream`): đọc không xóa dữ liệu, hỗ trợ đọc lại theo offset và thông lượng hàng trăm nghìn đến triệu tin/giây.",
+      "term": "RabbitMQ Stream",
+      "analogy": "Băng ghi âm sự kiện dài ngày để nhiều phòng ban tự tua lại từ mốc thời gian riêng.",
+      "confuseWith": "Fanout nhiều queue riêng — Stream giữ duy nhất 1 bản log thay vì nhân bản N lần trên đĩa.",
+      "example": "Lưu log cảm biến IoT với `x-max-age: \"7D\"` và `x-stream-offset: \"first\"` để replay.",
+      "topic": "rmq-queues-clustering"
+    },
+    {
+      "definition": "Cờ `x-single-active-consumer: true` cho phép gắn nhiều consumer dự phòng nhưng broker chỉ giao việc cho đúng 1 consumer hoạt động tại mỗi thời điểm.",
+      "term": "Single Active Consumer (SAC)",
+      "analogy": "Một người trực chính ngồi bàn và hai người dự bị sẵn sàng thay ngay khi người chính rời chỗ.",
+      "confuseWith": "Competing consumers thường — các worker chạy song song và phá vỡ thứ tự FIFO.",
+      "example": "Xử lý tuần tự trạng thái tài khoản có warm standby để failover nhanh.",
+      "topic": "rmq-queues-clustering"
+    },
+    {
+      "definition": "Kỹ thuật RPC dùng queue ảo `amq.rabbitmq.reply-to` (consume với `noAck: true`) để nhận phản hồi thẳng mà không tốn chi phí khai báo/xóa queue tạm.",
+      "term": "Direct Reply-to",
+      "analogy": "Nhận trả lời ngay qua ống nói nội bộ thay vì xây một hộp thư mới cho từng câu hỏi.",
+      "confuseWith": "Reply queue durable có TTL — Direct Reply-to gắn vòng đời với connection và không durable.",
+      "example": "Đặt `replyTo: \"amq.rabbitmq.reply-to\"` kèm `correlationId` và timeout ở phía client.",
+      "topic": "rmq-patterns-security"
+    },
+    {
+      "definition": "Mẫu đảm bảo nhất quán giữa DB và RabbitMQ bằng cách ghi nghiệp vụ và bản ghi outbox trong cùng DB transaction, rồi relay worker publish kèm Publisher Confirms.",
+      "term": "Transactional Outbox",
+      "analogy": "Ghi đơn và phiếu gửi hàng chung một lần viết, nhân viên giao vận gửi sau và đánh dấu xong.",
+      "confuseWith": "Publish trực tiếp trong khối transaction SQL — RabbitMQ có thể commit xong nhưng DB rollback.",
+      "example": "Relay đánh dấu `published_at` chỉ sau khi nhận confirm `basic.ack` từ broker.",
+      "topic": "rmq-patterns-security"
+    },
+    {
+      "definition": "Mô hình phân quyền regex theo từng `vhost` gồm 3 quyền: `configure` (declare/delete), `write` (publish, bind queue), và `read` (consume, bind exchange).",
+      "term": "RBAC (configure/write/read)",
+      "analogy": "Ba chìa khóa tách riêng: dựng kệ, bỏ hàng vào kệ, và lấy hàng từ kệ.",
+      "confuseWith": "Tưởng `queue.bind` chỉ cần `configure` — thực tế cần `write` trên queue và `read` trên exchange.",
+      "example": "Cấp publisher quyền `write` riêng trên `^orders\\.ex$`, khóa `configure` và `read`.",
+      "topic": "rmq-patterns-security"
+    },
+    {
+      "definition": "RabbitMQ (smart broker) quản lý routing, state từng message và đẩy xuống consumer; Kafka (dumb broker) chỉ nối log theo offset để consumer tự kéo và theo dõi tiến độ.",
+      "term": "Smart Broker vs Dumb Broker",
+      "analogy": "Bưu điện điều phối từng bức thư (RabbitMQ) so với thư viện lưu trữ theo số trang (Kafka).",
+      "confuseWith": "Cho rằng Kafka luôn thay thế được RabbitMQ — Kafka thiếu per-message ack/TTL/routing tinh vi.",
+      "example": "Kafka giữ xương sống sự kiện đa TB, RabbitMQ lo hàng đợi tác vụ và retry linh hoạt.",
+      "topic": "rmq-vs-kafka-streams"
+    }
+  ],
+  "comparisons": [
+    {
+      "columns": ["TCP Connection", "AMQP Channel"],
+      "rows": [
+        {
+          "a": "Rất nặng: bắt tay TCP, TLS, xác thực AMQP, chiếm socket/FD hệ điều hành.",
+          "aspect": "Chi phí khởi tạo",
+          "b": "Rất nhẹ: mở frame logic bên trong TCP connection sẵn có."
+        },
+        {
+          "a": "Dùng chung an toàn giữa nhiều thread/goroutine khi mỗi bên giữ channel riêng.",
+          "aspect": "Khả năng dùng chung luồng",
+          "b": "Không thread-safe: ghi/ack đồng thời dễ xen kẽ frame và sai `deliveryTag`."
+        },
+        {
+          "a": "Đứt socket làm sập mọi channel và kích hoạt requeue toàn bộ consumer liên quan.",
+          "aspect": "Phạm vi khi gặp lỗi",
+          "b": "Lỗi giao thức (`406`) chỉ đóng riêng channel đó, channel khác vẫn hoạt động."
+        },
+        {
+          "a": "Memory/disk alarm chặn đọc socket trên cả connection, nên phải tách pub/sub conn.",
+          "aspect": "Tác động khi chạm Alarm",
+          "b": "Không né được alarm nếu publisher và consumer vẫn nằm chung 1 TCP connection."
+        }
+      ],
+      "title": "TCP Connection vs AMQP Channel",
+      "analogy": "Một đại lộ cáp quang duy nhất (Connection) chứa hàng chục làn xe riêng biệt (Channel) chạy song song.",
+      "id": "rmq-cmp-1"
+    },
+    {
+      "columns": ["Topic Exchange", "Headers Exchange"],
+      "rows": [
+        {
+          "a": "Khớp mẫu chuỗi `routingKey` ngăn bằng `.` với wildcard `*` (1 từ) và `#` (0+ từ).",
+          "aspect": "Tiêu chí định tuyến",
+          "b": "Bỏ qua `routingKey`, khớp các cặp key-value trong header qua `x-match: all | any`."
+        },
+        {
+          "a": "Rất gọn cho phân cấp cố định (`order.vn.paid`), khó ghép tổ hợp trường tùy ý.",
+          "aspect": "Khả năng biểu diễn điều kiện",
+          "b": "Mạnh cho điều kiện đa chiều không có thứ tự phân cấp (`region`, `tier`, `format`)."
+        },
+        {
+          "a": "Nhanh, tối ưu cấu trúc cây wildcard nội bộ trong RabbitMQ.",
+          "aspect": "Hiệu năng định tuyến",
+          "b": "Tốn CPU hơn vì phải so khớp bảng thuộc tính header trên mỗi message."
+        },
+        {
+          "a": "Mặc định khuyên dùng cho event bus nội bộ và multi-tenant routing.",
+          "aspect": "Tình huống dùng thực tế",
+          "b": "Chỉ dùng khi không thể nén các chiều lọc vào `routingKey` dưới 255 byte."
+        }
+      ],
+      "title": "Topic Exchange vs Headers Exchange",
+      "analogy": "Phân loại theo mã bưu chính phân cấp dấu chấm (Topic) so với lọc theo nhiều nhãn dán rời trên hộp (Headers).",
+      "id": "rmq-cmp-2"
+    },
+    {
+      "columns": [
+        "Per-queue TTL (`x-message-ttl`)",
+        "Per-message TTL (`expiration`)"
+      ],
+      "rows": [
+        {
+          "a": "Mọi message cùng tuổi thọ nên phần tử đầu hàng luôn là phần tử hết hạn sớm nhất.",
+          "aspect": "Cơ chế kiểm tra hết hạn",
+          "b": "Trên Classic Queue chỉ kiểm tra phần tử ở đầu hàng — dễ kẹt các tin hạn ngắn đứng sau."
+        },
+        {
+          "a": "Không xảy ra; message dead-letter đúng chu kỳ retry đã thiết kế.",
+          "aspect": "Rủi ro Head-of-Line blocking",
+          "b": "Rất cao nếu trộn lẫn TTL dài (10 phút) với TTL ngắn (5 giây) trong cùng 1 queue."
+        },
+        {
+          "a": "Cần khai báo sẵn các bậc queue (`wait.10s`, `wait.1m`, `wait.5m`).",
+          "aspect": "Chi phí vận hành",
+          "b": "Không thêm queue nhưng mất độ chính xác thời gian hẹn và khó quan sát độ trễ."
+        },
+        {
+          "a": "Áp trần tối đa; broker chọn giá trị nhỏ hơn giữa per-queue và per-message TTL.",
+          "aspect": "Giá trị hiệu lực khi đặt cả hai",
+          "b": "Chỉ có tác dụng rút ngắn hơn per-queue TTL, không kéo dài thêm được."
+        }
+      ],
+      "title": "Per-queue TTL vs Per-message TTL",
+      "analogy": "Ba phòng chờ hẹn giờ cố định (per-queue) so với một hàng người cầm vé ghi thời hạn lộn xộn (per-message).",
+      "id": "rmq-cmp-3"
+    },
+    {
+      "columns": ["Classic Queue (CQv2)", "Quorum Queue (Raft)"],
+      "rows": [
+        {
+          "a": "Không replicate (Classic Mirrored Queues đã bỏ ở 4.0); mất node là mất truy cập/dữ liệu.",
+          "aspect": "Nhân bản & chịu lỗi node",
+          "b": "Nhân bản Raft trên cụm lẻ node (3/5), tự bầu leader mới và chống split-brain."
+        },
+        {
+          "a": "Cho phép non-durable, exclusive, `x-max-priority` 0–255 và `global=true` QoS.",
+          "aspect": "Độ bền & tính năng giới hạn",
+          "b": "Luôn durable, cấm exclusive/`global=true`, chỉ ưu tiên 2 mức cơ bản (high/normal)."
+        },
+        {
+          "a": "Phải tự đếm `x-death` hoặc theo dõi `redelivered` thủ công.",
+          "aspect": "Chống poison message",
+          "b": "Tích hợp sẵn `x-delivery-limit` để tự động drop hoặc dead-letter sau N lần thất bại."
+        },
+        {
+          "a": "Thấp nhất vì chỉ xử lý trên 1 node duy nhất.",
+          "aspect": "Chi phí ghi & độ trễ",
+          "b": "Cao hơn do phải nhân bản qua Raft và chờ đa số xác nhận trước khi confirm."
+        }
+      ],
+      "title": "Classic Queue (CQv2) vs Quorum Queue",
+      "analogy": "Sổ ghi tay cá nhân siêu gọn (Classic) so với biên bản hội đồng 3/5 người đồng thuận Raft (Quorum).",
+      "id": "rmq-cmp-4"
+    },
+    {
+      "columns": ["Quorum Queue", "RabbitMQ Stream"],
+      "rows": [
+        {
+          "a": "Phá hủy sau ACK (`delete on ack`); mỗi message chỉ xử lý một lần trong queue.",
+          "aspect": "Mô hình tiêu thụ",
+          "b": "Không xóa khi đọc; nhiều consumer group đọc độc lập theo offset và replay tự do."
+        },
+        {
+          "a": "Hàng chục nghìn msg/s; tối ưu hàng đợi ngắn, tồn đọng dài làm tăng áp lực RAM/Raft.",
+          "aspect": "Thông lượng & lưu trữ",
+          "b": "Hàng trăm nghìn đến triệu msg/s; giữ lịch sử lớn theo `x-max-age`/`x-max-length-bytes`."
+        },
+        {
+          "a": "Đầy đủ DLX, `x-delivery-limit`, manual ACK/NACK linh hoạt từng bản tin lỗi.",
+          "aspect": "Định tuyến & retry từng tin",
+          "b": "Không có DLX/`nack` từng tin; consumer tự lưu checkpoint offset và tự xử lý retry."
+        },
+        {
+          "a": "Đơn hàng, thanh toán, job bất đồng bộ và retry theo backoff.",
+          "aspect": "Tình huống tối ưu",
+          "b": "Telemetry, audit trail, event fan-out lớn và nhu cầu tua lại lịch sử trong RabbitMQ."
+        }
+      ],
+      "title": "Quorum Queue vs RabbitMQ Stream",
+      "analogy": "Hộp thư công việc ký nhận xong thì rút ra (Quorum) so với cuộn băng ghi liên tục để xem lại theo mốc (Stream).",
+      "id": "rmq-cmp-5"
+    },
+    {
+      "columns": ["RabbitMQ (Classic/Quorum)", "Apache Kafka"],
+      "rows": [
+        {
+          "a": "Smart broker đẩy (push), routing giàu tính năng (`topic`/`headers`), xóa sau ACK.",
+          "aspect": "Triết lý & giao thức",
+          "b": "Dumb broker lưu log bất biến, consumer kéo (pull) và tự giữ offset đọc."
+        },
+        {
+          "a": "Mất FIFO ngay khi nhiều consumer hoặc requeue; ngược lại bỏ qua 1 tin lỗi rất dễ (DLX).",
+          "aspect": "Thứ tự & xử lý lỗi lẻ",
+          "b": "Giữ chặt FIFO theo partition; lỗi 1 tin cần đẩy retry topic để không chặn offset."
+        },
+        {
+          "a": "Không hỗ trợ replay trên Classic/Quorum (chỉ có trên RabbitMQ Streams).",
+          "aspect": "Replay & lưu trữ dài hạn",
+          "b": "Lưu trữ nhiều tuần/năm bền vững trên đĩa, thuận tiện event sourcing & tái tạo projection."
+        },
+        {
+          "a": "Phù hợp tác vụ ở rìa: RPC, email/webhook, delayed retry, ưu tiên từng job.",
+          "aspect": "Kiến trúc phối hợp khuyến nghị",
+          "b": "Phù hợp xương sống sự kiện: analytics, CDC, đa đội tiêu thụ độc lập lịch sử."
+        }
+      ],
+      "title": "RabbitMQ vs Apache Kafka",
+      "analogy": "Tổng đài điều phối giao nhận linh hoạt (RabbitMQ) so với kho nhật ký phân mảnh bất biến siêu lớn (Kafka).",
+      "id": "rmq-cmp-6"
+    }
+  ]
+}

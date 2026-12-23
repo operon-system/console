@@ -1,0 +1,2127 @@
+{
+  "$schema": "./quiz-pack.schema.json",
+  "id": "websocket-deep-dive-vi",
+  "slug": "websocket-deep-dive-vi",
+  "title": "WebSocket chuyên sâu: Scaling, Backpressure & Security (60 câu)",
+  "description": "60 câu trắc nghiệm chuyên sâu về WebSocket & hệ thống real-time production: handshake HTTP/RFC 6455 & framing, heartbeat/idle timeout/graceful close, scaling với Redis/Kafka backplane, reconnect jitter & sync snapshot+delta, backpressure/OOM/binary/epoll, bảo mật CSWSH/auth/rate-limit và so sánh SSE/Long Polling/WebRTC + client lifecycle React/Vue. Kèm 7 bài học, 24 thuật ngữ và 6 bảng so sánh.",
+  "category": "realtime",
+  "difficulty": "hard",
+  "language": "vi",
+  "published": true,
+  "tags": ["websocket", "realtime", "scaling", "security", "sse", "networking"],
+  "logo": "/logos/web.svg",
+  "questions": [
+    {
+      "correctIndices": [3],
+      "durationSeconds": 45,
+      "explanation": "Server phải đáp lại đúng `HTTP/1.1 101 Switching Protocols`, hai header `Upgrade: websocket` và `Connection: Upgrade`, cùng `Sec-WebSocket-Accept` hợp lệ. Thiếu một phần đều làm handshake thất bại ngay tại client. Chốt ngắn: \"Chỉ `101` kèm `Upgrade`, `Connection` và `Sec-WebSocket-Accept` mới mở được phiên WS.\"",
+      "mediaContent": "GET /ws/stream HTTP/1.1\nHost: api.example.com\nUpgrade: websocket\nConnection: Upgrade\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\nSec-WebSocket-Version: 13",
+      "mediaType": "code",
+      "options": [
+        "Trả `204 No Content` kèm `Transfer-Encoding: chunked` rồi bắt đầu đẩy ngay khung binary RFC 6455",
+        "Trả `101 Switching Protocols` kèm `Sec-WebSocket-Key` mới do server sinh và bỏ qua header `Connection`",
+        "Trả `200 OK` kèm `Content-Type: application/websocket` và giữ nguyên header `Sec-WebSocket-Key` gốc",
+        "Trả `101 Switching Protocols` kèm `Upgrade: websocket`, `Connection: Upgrade` và `Sec-WebSocket-Accept`"
+      ],
+      "points": 1,
+      "question": "Với yêu cầu nâng cấp WebSocket hợp lệ như đoạn trên, phản hồi nào từ server đúng chuẩn RFC 6455 để chuyển sang framing nhị phân?",
+      "questionType": "single",
+      "analogy": "Cái gật đầu hợp lệ phải nói rõ \"chuyển kênh ngay\" và đọc lại mã xác nhận được tính từ nonce khách đưa.",
+      "hint": "Tìm đúng mã trạng thái chuyển giao thức và header xác nhận khóa bắt tay.",
+      "level": "recognize",
+      "topic": "ws-protocol-handshake",
+      "optionExplanations": {
+        "0": "Không có trạng thái `101` và `Sec-WebSocket-Accept`, client sẽ không chuyển sang bộ giải mã frame WebSocket.",
+        "1": "RFC 6455 yêu cầu server trả `Sec-WebSocket-Accept` tính từ key client và giữ đủ header `Connection: Upgrade`.",
+        "2": "Mã `200 OK` khiến trình duyệt coi đây là phản hồi HTTP thường và lập tức hủy kết nối WebSocket."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Handshake luôn khởi đầu bằng HTTP/1.1 GET (HTTP/2 dùng RFC 8441 khác)."
+        },
+        {
+          "line": 3,
+          "note": "Yêu cầu chuyển giao thức sang websocket."
+        },
+        {
+          "line": 4,
+          "note": "Header hop-by-hop bắt buộc để báo proxy đây là yêu cầu nâng cấp."
+        },
+        {
+          "line": 5,
+          "note": "Nonce 16 byte encode Base64 dùng để server tính Sec-WebSocket-Accept."
+        }
+      ]
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 45,
+      "explanation": "Cả `Sec-WebSocket-Key` lẫn GUID `258EAFA5-E914-47DA-95CA-C5AB0DC85B11` đều công khai, nên `Sec-WebSocket-Accept` không có vai trò bảo mật hay xác thực. Nó chỉ đảm bảo endpoint phía kia chủ động triển khai RFC 6455 thay vì trả phản hồi HTTP cũ hoặc proxy hiểu sai. Chốt ngắn: \"`Sec-WebSocket-Accept` kiểm chứng tuân thủ giao thức, không phải bảo mật hay auth.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Chống nghe lén toàn bộ dữ liệu handshake nhờ mã hóa đối xứng giữa client và server bằng SHA-1",
+        "Thỏa thuận trước khóa XOR dài 20 byte để cả client lẫn server dùng cho việc che mặt nạ dữ liệu",
+        "Chứng minh server hiểu chuẩn RFC 6455 và tránh nhận nhầm phản hồi cache từ máy chủ HTTP",
+        "Xác thực danh tính người dùng thay thế hoàn toàn cookie phiên hoặc chữ ký JWT khi mở kết nối"
+      ],
+      "points": 1,
+      "question": "Mục đích chính của việc server tính `Sec-WebSocket-Accept = Base64(SHA-1(key + GUID))` trong handshake WebSocket là gì?",
+      "questionType": "single",
+      "analogy": "Đọc đúng mật hiệu công khai không giấu bí mật, chỉ chứng minh bên kia đúng là nhân viên hiểu quy trình chứ không phải hộp thư tự động.",
+      "hint": "Giá trị key và GUID đều công khai trong chuẩn RFC 6455.",
+      "level": "recognize",
+      "topic": "ws-protocol-handshake",
+      "optionExplanations": {
+        "0": "SHA-1 là hàm băm một chiều với key và GUID công khai, không hề mã hóa hay bảo mật nội dung.",
+        "1": "Khóa masking chỉ dài 4 byte ngẫu nhiên do client tự chọn riêng cho từng frame gửi lên.",
+        "3": "Bất kỳ script nào cũng tự sinh được key ngẫu nhiên hợp lệ, nên header này không xác thực danh tính."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 60,
+      "explanation": "Với `ws://` thuần qua cổng 80, nhiều transparent proxy cũ cố phân tích lưu lượng như HTTP, dẫn tới sửa header `Connection`, cache nhầm hoặc ngắt khi gặp frame nhị phân lạ. `wss://` trên cổng 443 bọc kín lưu lượng trong TLS nên middlebox chỉ chuyển tiếp luồng byte. Chốt ngắn: \"`wss://` vừa mã hóa vừa giúp tránh proxy dọc đường phá hỏng kết nối WS.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Lớp TLS tạo đường hầm mờ ngăn proxy minh bạch dọc đường sửa hoặc cắt luồng sau `Upgrade`",
+        "Vì `wss://` tự nén header RFC 6455 xuống 1 byte nên không bao giờ chạm giới hạn MTU mạng nội bộ",
+        "Vì giao thức `wss://` tự động chạy trên UDP nên xuyên qua tường lửa doanh nghiệp mà không bị kiểm tra",
+        "Vì `wss://` cho phép bỏ qua luôn bước handshake `101` để tiết kiệm một vòng RTT ở tường lửa nội bộ"
+      ],
+      "points": 1,
+      "question": "Vì sao kết nối `wss://` (TLS) thường ổn định hơn hẳn `ws://` khi người dùng kết nối từ mạng công ty hoặc Wi-Fi công cộng?",
+      "questionType": "single",
+      "analogy": "Hộp thư niêm phong kín đi thẳng tới người nhận, còn phong bì mở nắp dễ bị trạm trung chuyển đọc nhầm rồi vứt bỏ.",
+      "hint": "Hãy nghĩ cách transparent proxy và middlebox đối xử với HTTP thuần cổng 80.",
+      "level": "understand",
+      "topic": "ws-protocol-handshake",
+      "optionExplanations": {
+        "1": "TLS không nén header khung WebSocket mà thực tế còn thêm overhead bản ghi TLS.",
+        "2": "`wss://` vẫn chạy hoàn toàn trên TCP có bọc TLS, không phải UDP hay QUIC.",
+        "3": "Bên trong đường hầm TLS, client và server vẫn phải hoàn tất handshake WebSocket đầy đủ."
+      }
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 60,
+      "explanation": "RFC 6455 thiết kế riêng khả năng xen kẽ control frame (`ping`, `pong`, `close`) vào giữa chuỗi fragment (`FIN=0` -> `0x0` -> `FIN=1`). Nhờ đó kết nối giữ nhịp sống chính xác ngay cả khi đang truyền thông điệp lớn. Chốt ngắn: \"Control frame được chen giữa data fragment và phải xử lý ngay không ghép chung.\"",
+      "mediaContent": "Frame A: FIN=0, opcode=0x1, MASK=1, payload=\"Xin \"\nFrame B: FIN=1, opcode=0x9, MASK=1, payload=\"hb-1\"\nFrame C: FIN=1, opcode=0x0, MASK=1, payload=\"chào!\"",
+      "mediaType": "code",
+      "options": [
+        "Hoãn trả lời `Pong` cho đến khi nhận xong mảnh `FIN=1` cuối cùng rồi mới xả toàn bộ control frame bị giữ",
+        "Đóng kết nối với mã `1002` vì nghiêm cấm chèn frame `Ping` vào giữa hai mảnh dữ liệu chưa kết thúc",
+        "Xử lý `Ping` bằng `Pong` giữ nguyên payload `\"hb-1\"` rồi ghép Frame A và C thành thông điệp `\"Xin chào!\"`",
+        "Nối nguyên cả ba payload lại thành một chuỗi text `\"Xin hb-1chào!\"` trước khi gửi tiếp lên tầng ứng dụng"
+      ],
+      "points": 1,
+      "question": "Bộ giải mã WebSocket phía server phải xử lý chuỗi ba frame liên tiếp trên như thế nào theo đúng RFC 6455?",
+      "questionType": "single",
+      "analogy": "Khi đọc bức thư dài nhiều trang, bạn vẫn kịp gật đầu đáp lại câu hỏi thăm ngắn ở giữa mà không mất mạch đọc.",
+      "hint": "Control frame được phép chen vào giữa các mảnh của data frame không?",
+      "level": "understand",
+      "topic": "ws-protocol-handshake",
+      "optionExplanations": {
+        "0": "Hoãn `Pong` khi data message lớn đi chậm sẽ làm timeout heartbeat giả dù socket vẫn khỏe.",
+        "1": "RFC 6455 cho phép rõ ràng việc xen kẽ control frame (`0x8`-`0xA`) vào giữa các fragment dữ liệu.",
+        "3": "Control frame độc lập với bộ đệm ghép mảnh dữ liệu và tuyệt đối không được nối vào payload text."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Mảnh đầu của thông điệp text UTF-8 (FIN=0 báo còn mảnh tiếp)."
+        },
+        {
+          "line": 2,
+          "note": "Control frame Ping (0x9) xuất hiện ngay giữa hai mảnh dữ liệu."
+        },
+        {
+          "line": 3,
+          "note": "Continuation frame (0x0) với FIN=1 kết thúc thông điệp text."
+        }
+      ]
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 60,
+      "explanation": "Vì JS trên trình duyệt có thể tự tạo nội dung gần giống request HTTP (`GET /poison ...`), một proxy cũ không hiểu `Upgrade` có thể hiểu nhầm payload WS là HTTP pipelining mới rồi cache sai nội dung cho người khác. Masking ngẫu nhiên từng frame làm nội dung vô nghĩa với proxy cũ. Server được tin cậy không cần mask nên tiết kiệm CPU fan-out. Chốt ngắn: \"Masking chiều lên chống cache poisoning trên proxy lỗi, không phải mã hóa.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Tối ưu hóa thuật toán nén zlib vì chuỗi XOR ngẫu nhiên luôn đạt tỉ lệ nén tốt hơn dữ liệu văn bản gốc",
+        "Tăng cường độ mật mã cho dữ liệu upload thay thế khóa phiên khi người dùng truy cập bằng `ws://` thường",
+        "Ngăn script độc hại trên trình duyệt chế tạo payload giả HTTP nhằm đầu độc bộ nhớ đệm proxy trung gian",
+        "Giảm tải CPU cho trình duyệt khi giải mã vì server thường có ít tài nguyên tính toán hơn thiết bị khách"
+      ],
+      "points": 1,
+      "question": "Tại sao RFC 6455 bắt buộc client mask payload mọi frame gửi lên server bằng khóa ngẫu nhiên 4 byte nhưng cấm server mask chiều ngược lại?",
+      "questionType": "single",
+      "analogy": "Dán nhãn ngẫu nhiên lên gói hàng từ khách gửi đi giúp trạm phân loại cũ không tưởng nhầm chữ bên trong thành chỉ thị định tuyến.",
+      "hint": "Nguyên nhân đến từ cách các proxy trung gian lỗi có thể hiểu nhầm payload do JS độc hại điều khiển.",
+      "level": "understand",
+      "topic": "ws-protocol-handshake",
+      "optionExplanations": {
+        "0": "Dữ liệu sau XOR trở nên giả ngẫu nhiên và hầu như không nén được — zlib phải chạy trước bước masking.",
+        "1": "Khóa masking 4 byte đi kèm ngay trong header frame nên ai bắt gói tin cũng đảo ngược XOR dễ dàng.",
+        "3": "Lý do chính là phòng chống cache poisoning từ phía client do attacker kiểm soát, không phải giảm tải trình duyệt."
+      }
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 60,
+      "explanation": "Theo RFC 6455 mục 5.5, mọi control frame (`Close`, `Ping`, `Pong`) bắt buộc có payload không quá 125 byte và không được phân mảnh (`FIN=1`). Khi muốn mang metadata dài hơn, phải gửi dưới dạng application-level data frame (`0x1`/`0x2`). Chốt ngắn: \"Control frame luôn `FIN=1` và tối đa `125` byte; vi phạm là `1002`.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Server chỉ đóng kết nối nếu kích thước tổng vượt quá `maxPayload`, còn hai mảnh 100 byte vẫn được chấp nhận",
+        "Server tự động ghép hai mảnh `Ping` lại và chỉ phản hồi một `Pong` mang payload cắt gọn còn đúng 125 byte",
+        "Server từ chối giao thức và đóng kết nối (`1002`) vì control frame cấm phân mảnh và tối đa 125 byte payload",
+        "Server bỏ qua phần metadata thừa, trả lời `Pong` rỗng bình thường và ghi cảnh báo lên bộ đếm metric lỗi"
+      ],
+      "points": 2,
+      "question": "Một thư viện tự viết gửi khung `Ping` (`0x9`) kèm metadata JSON chẩn đoán dài 200 byte chia làm 2 fragment. Điều gì xảy ra trên server tuân thủ chuẩn RFC 6455?",
+      "questionType": "single",
+      "analogy": "Thẻ điểm danh nhỏ gọn chỉ được viết tối đa 125 ký tự trên đúng một tờ giấy duy nhất.",
+      "hint": "Nhớ giới hạn cứng về kích thước payload và bit `FIN` của mọi control frame.",
+      "level": "apply",
+      "topic": "ws-protocol-handshake",
+      "optionExplanations": {
+        "0": "Quy định `<= 125` byte và `FIN=1` áp dụng độc lập cho mọi control frame bất kể cấu hình `maxPayload`.",
+        "1": "Server đạt chuẩn không được phép chấp nhận hay âm thầm cắt ngắn control frame sai cấu trúc.",
+        "3": "Vi phạm framing RFC 6455 là lỗi nghiêm trọng (`1002 Protocol Error`), bắt buộc ngắt kết nối ngay."
+      }
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 60,
+      "explanation": "RFC 8441 bổ sung `SETTINGS_ENABLE_CONNECT_PROTOCOL` để client mở từng stream WebSocket riêng bằng Extended `CONNECT` (`:protocol = websocket`) bên trong một kết nối HTTP/2 TLS duy nhất. Cách này giảm TLS handshake, tiết kiệm file descriptor và vượt trần kết nối song song HTTP/1.1, nhưng chưa xóa được TCP head-of-line blocking. Chốt ngắn: \"RFC 8441 ghép nhiều stream WS qua một kết nối HTTP/2 bằng Extended `CONNECT`.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Yêu cầu mỗi tab vẫn giữ một kết nối TCP tách biệt nhưng tái sử dụng chung `Sec-WebSocket-Key` cho cả 12 tab",
+        "Tiếp tục gửi header `Connection: Upgrade` nhưng bỏ qua kiểm tra `Origin` vì HTTP/2 tự chặn mọi request chéo miền",
+        "Tự động loại bỏ head-of-line blocking khi rớt gói mạng vì HTTP/2 truyền các stream WebSocket qua gói tin UDP",
+        "Dùng phương thức `CONNECT` với `:protocol = websocket` nhằm ghép nhiều luồng WS vào cùng một kết nối TCP/TLS"
+      ],
+      "points": 2,
+      "question": "Một dashboard tài chính mở 12 tab trình duyệt tới cùng domain `wss://rt.example.com`. Chuyển từ HTTP/1.1 sang WebSocket over HTTP/2 (`RFC 8441`) thay đổi cách vận hành ra sao?",
+      "questionType": "single",
+      "analogy": "Thay vì mỗi tab đào một đường hầm riêng tốn chỗ, cả 12 tab đi chung một đường cao tốc mã hóa nhiều làn.",
+      "hint": "So sánh cơ chế Extended `CONNECT` với `Upgrade` cũ về số lượng kết nối TCP.",
+      "level": "apply",
+      "topic": "ws-protocol-handshake",
+      "optionExplanations": {
+        "0": "Mục tiêu cốt lõi của RFC 8441 là ghép kênh trên chung kết nối TCP/TLS, không phải tái dùng key HTTP/1.1.",
+        "1": "HTTP/2 cấm header hop-by-hop `Connection`/`Upgrade`, và vẫn bắt buộc validate `Origin` chống CSWSH.",
+        "2": "HTTP/2 vẫn chạy trên một kết nối TCP duy nhất nên vẫn dính TCP head-of-line blocking (khác HTTP/3 QUIC)."
+      }
+    },
+    {
+      "correctIndices": [0, 1],
+      "durationSeconds": 90,
+      "explanation": "Theo RFC 6455, client gửi danh sách subprotocol theo thứ tự ưu tiên; server chọn duy nhất một giá trị khớp (hoặc bỏ header nếu không chọn, để client tự quyết có đóng hay không). Trình duyệt sẽ fail handshake nếu server trả tên không hề nằm trong đề xuất. Chốt ngắn: \"Server chỉ chọn tối đa một subprotocol trong danh sách client gửi lên.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Nếu server phản hồi lại một tên subprotocol không có trong danh sách đề xuất, trình duyệt sẽ hủy handshake",
+        "Server phải chọn tối đa một subprotocol nằm trong danh sách đó hoặc không trả header này nếu không hỗ trợ",
+        "Subprotocol cho phép server gửi luồng JSON và Protobuf song song mà không cần tự đánh dấu loại payload",
+        "Có thể dùng danh sách này thay cho JWT ngắn hạn mà server không cần phản hồi header xác nhận khi handshake"
+      ],
+      "points": 2,
+      "question": "Chọn các nhận định ĐÚNG khi client gửi header `Sec-WebSocket-Protocol: chat.v2, chat.v1` để thương lượng subprotocol:",
+      "questionType": "multi",
+      "analogy": "Khách đưa danh sách ngôn ngữ biết nói theo thứ tự ưu tiên; tiếp tân chọn đúng một ngôn ngữ chung hoặc lắc đầu từ chối.",
+      "hint": "Server chỉ chọn tối đa một giao thức trong danh sách client đưa ra.",
+      "level": "apply",
+      "topic": "ws-protocol-handshake",
+      "optionExplanations": {
+        "2": "WebSocket vẫn chỉ là chuỗi frame `text`/`binary`; client và server vẫn phải tuân thủ định dạng đã chọn.",
+        "3": "Bỏ header phản hồi hoặc echo token thô vào `Sec-WebSocket-Protocol` đều có thể phá handshake hoặc lộ token trong log."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 60,
+      "explanation": "Fragmentation chỉ giúp control frame/tin ngắn chen vào ở tầng ứng dụng thay vì chờ nạp trọn 50 MB vào một frame duy nhất. Tuy nhiên, nếu đệm gửi TCP đã chứa hàng MB hoặc xảy ra mất gói, toàn bộ luồng vẫn nghẽn do TCP head-of-line blocking — file lớn nên upload riêng bằng HTTP multipart/presigned URL. Chốt ngắn: \"File lớn nên đi HTTP/presigned URL để tránh nghẽn luồng real-time trên chung TCP.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Toàn bộ kết nối luôn sập với mã `1009` ngay khi tổng dung lượng file ghép lại vượt quá giới hạn 125 byte",
+        "Các byte `Ping` đi sau cục dữ liệu lớn vẫn chịu trễ hàng đợi và TCP head-of-line blocking khi rớt gói mạng",
+        "Trình duyệt sẽ tự động nâng cấp các fragment trên 10 MB thành giao thức HTTP/2 riêng mà ứng dụng không hay biết",
+        "Từng mảnh 64 KB bắt buộc phải thực hiện lại vòng bắt tay HTTP `101` riêng lẻ trước khi truyền tiếp mảnh kế"
+      ],
+      "points": 2,
+      "question": "Một ứng dụng gửi file nhị phân 50 MB trực tiếp qua kết nối WebSocket dùng chung với tin chat khẩn. Ngay cả khi chia file thành các fragment 64 KB có xen `Ping`, vấn đề nào vẫn tồn tại?",
+      "questionType": "single",
+      "analogy": "Xếp hàng từng bao xi măng nhỏ lên cầu một làn vẫn kẹt xe cấp cứu phía sau nếu một bao rơi xuống cầu chờ kéo lại.",
+      "hint": "Phân mảnh giải quyết được ở tầng WS framing, nhưng bên dưới vẫn là một luồng TCP duy nhất.",
+      "level": "apply",
+      "topic": "ws-protocol-handshake",
+      "optionExplanations": {
+        "0": "Giới hạn 125 byte chỉ áp dụng cho control frame, không áp dụng cho tổng kích thước data message.",
+        "2": "Kết nối WebSocket hiện hữu không tự tách sang HTTP/2 hay kênh phụ để tải file lớn.",
+        "3": "Handshake `101` chỉ diễn ra một lần duy nhất lúc mở kết nối WebSocket ban đầu."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 45,
+      "explanation": "TCP là giao thức không sinh lưu lượng nền khi rảnh rỗi. Mất kết nối im lặng tạo ra half-open socket khiến server rò rỉ FD, RAM và đánh dấu sai user vẫn online cho tới khi write/heartbeat thất bại. Chốt ngắn: \"Không có heartbeat thì socket half-open cứ sống giả `ESTABLISHED` trên server.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "OS tự đóng socket trong dưới 1 giây ngay sau khi giao diện mạng client không còn trả lời broadcast ARP cục bộ",
+        "Rơi vào TCP half-open: socket vẫn giữ `ESTABLISHED`, chiếm file descriptor cho tới khi probe hoặc ghi thất bại",
+        "Reverse proxy tự tổng hợp frame `1006` rồi gửi đều sang ứng dụng backend đúng sau 5 giây không có dữ liệu mới",
+        "Trình duyệt luôn kịp bắn frame `1001 Going Away` xuống lớp kernel trước khi chip Wi-Fi ngắt nguồn điện hoàn toàn"
+      ],
+      "points": 1,
+      "question": "Một người dùng đóng nắp laptop và mất Wi-Fi đột ngột mà chưa gửi TCP `FIN` hay `RST`. Trên server Node/Go không bật heartbeat, trạng thái của socket đó là gì?",
+      "questionType": "single",
+      "analogy": "Cuộc gọi rớt sóng giữa đường nhưng không có tiếng tút báo ngắt, nên bên trực tổng đài vẫn giữ đường dây trống.",
+      "hint": "Server không có cách nào tự biết đầu kia đã sập nguồn nếu không gửi probe kiểm tra.",
+      "level": "recognize",
+      "topic": "ws-lifecycle-heartbeat",
+      "optionExplanations": {
+        "0": "ARP chỉ tồn tại trong mạng LAN nội bộ, server ở datacenter khác hoàn toàn không biết laptop mất Wi-Fi.",
+        "2": "Proxy không tự bịa frame `1006` sau 5 giây; nó chỉ ngắt khi chạm `proxy_read_timeout` (thường 60s+).",
+        "3": "Khi gập máy hoặc rớt sóng đột ngột, không có gói mạng nào kịp rời thiết bị tới server."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 45,
+      "explanation": "RFC 6455 định nghĩa `1006` (Abnormal Closure) là mã nội bộ — API trình duyệt gán nó vào `CloseEvent.code` khi TCP đứt mà không có close handshake. Với lỗi chính sách dùng `1008`, quá lớn dùng `1009`, lỗi server dùng `1011`, tắt pod dùng `1001`, và lỗi riêng app dùng `4000-4999`. Chốt ngắn: \"`1006` không bao giờ đi trên dây; nó chỉ báo kết nối đứt không có `Close` frame.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Mã dành riêng do client tự tổng hợp khi kết nối đứt bất thường mà không nhận được frame `Close` nào từ peer",
+        "Mã nghiệp vụ mở rộng thuộc dải ứng dụng tự định nghĩa để thông báo phiên đăng nhập JWT hết hạn giữa chừng",
+        "Server bắt buộc gửi mã `1006` trong frame `Close` mỗi khi pod bắt đầu quy trình shutdown rolling deployment",
+        "Mã chuẩn dùng riêng để từ chối thông điệp JSON vượt ngưỡng `maxPayload` được cấu hình ở phía máy chủ gateway"
+      ],
+      "points": 1,
+      "question": "Trong nhóm mã đóng kết nối WebSocket (`Close status code`), phát biểu nào mô tả chính xác vai trò của mã `1006`?",
+      "questionType": "single",
+      "analogy": "Nhật ký ghi \"cúp điện đột ngột\" do chính bạn viết vào sổ chứ không phải lời chào tạm biệt của người kia.",
+      "hint": "Mã này có được phép đóng gói vào khung `Close` truyền trên dây mạng không?",
+      "level": "recognize",
+      "topic": "ws-lifecycle-heartbeat",
+      "optionExplanations": {
+        "1": "Dải mã ứng dụng tự định nghĩa là `4000-4999` (ví dụ `4401`), không phải `1006`.",
+        "2": "Rollout chủ động phải dùng `1001 Going Away`, và RFC 6455 cấm truyền mã `1006` trên dây.",
+        "3": "Vượt kích thước tối đa phải dùng mã `1009 Message Too Big`, không phải `1006`."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 60,
+      "explanation": "Mặc định Linux gửi keepalive probe sau 7200 giây (2 giờ), lâu hơn xa idle timeout 60s của ALB/Nginx. Quan trọng hơn, kernel vẫn tự trả ACK ngay cả khi goroutine/Node event loop bị deadlock, và nhiều L7 proxy không coi gói TCP keepalive rỗng là lưu lượng ứng dụng để giữ kết nối. Chốt ngắn: \"Cần App Heartbeat để giữ LB sống và phát hiện treo ở chính tiến trình app.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "TCP Keepalive mặc định chờ 2 giờ, không reset idle timer ở proxy L7 lẫn biết event loop ứng dụng bị treo",
+        "TCP Keepalive không thể chạy song song trên các máy chủ ảo hóa dùng Kubernetes hay container mạng bridge",
+        "TCP Keepalive hoàn toàn bị trình duyệt chặn đứng trên mọi kết nối `wss://` vì lý do bảo mật nguồn chéo Origin",
+        "TCP Keepalive luôn gửi kèm payload nặng hơn 512 byte khiến chi phí băng thông tăng gấp nhiều lần WS ping JSON"
+      ],
+      "points": 1,
+      "question": "Tại sao đội ngũ vận hành vẫn phải triển khai Application Heartbeat dù Linux đã bật sẵn OS TCP Keepalive?",
+      "questionType": "single",
+      "analogy": "Đường dây điện vẫn liền nhưng nhân viên trực tổng đài đã ngủ gục nên vẫn cần gọi tên điểm danh.",
+      "hint": "Xét hai yếu tố: chu kỳ mặc định `7200s` và hiện tượng ứng dụng bị treo nhưng kernel vẫn khỏe.",
+      "level": "understand",
+      "topic": "ws-lifecycle-heartbeat",
+      "optionExplanations": {
+        "1": "Kernel container vẫn dùng được keepalive nếu cấu hình `sysctl`, nhưng vẫn thiếu sức khỏe tầng app.",
+        "2": "Keepalive là gói TCP tầng vận chuyển, không liên quan đến `Origin` hay cơ chế bảo mật trình duyệt.",
+        "3": "Gói TCP keepalive chỉ là gói ACK rỗng 0 byte payload, rất nhẹ so với thông điệp JSON."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 60,
+      "explanation": "Trình duyệt tự động trả `Pong` khi nhận `Ping` từ server, nhưng ẩn hoàn toàn API gửi/nhận control frame `0x9`/`0xA` khỏi JavaScript. Vì vậy, khi cần phát hiện rớt mạng chủ động phía client, phải dùng thông điệp ping/pong tầng ứng dụng (`{\"type\":\"ping\"}` / 1 byte nhị phân) kết hợp timeout chờ phản hồi. Chốt ngắn: \"Browser JS không có `ws.ping()`; hãy dùng ping/pong tầng ứng dụng.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Bật tùy chọn `{ autoPing: 20000 }` khi khởi tạo `new WebSocket(url, options)` để nhân trình duyệt tự gửi khung",
+        "Gửi message ping tầng ứng dụng (JSON/binary ngắn) và đặt bộ đếm chờ app-pong, hoặc để server phát RFC `Ping`",
+        "Tự tạo khung nhị phân bắt đầu bằng byte `0x89` rồi đẩy thẳng qua `ws.send(uint8Array)` để đóng giả `Ping`",
+        "Gọi `ws.ping(\"hb\")` mỗi 20 giây và lắng nghe sự kiện `ws.onpong` có sẵn trên đối tượng `WebSocket` trình duyệt"
+      ],
+      "points": 1,
+      "question": "Trên code frontend chạy trong trình duyệt, lập trình viên muốn chủ động gửi khung RFC 6455 `Ping` (`0x9`) mỗi 20 giây từ JS để phát hiện mạng đứt. Giải pháp thực tế đúng là gì?",
+      "questionType": "single",
+      "analogy": "Cái điện thoại bàn chỉ cho bấm nói lời thoại thường chứ không mở nút phát tín hiệu kỹ thuật của tổng đài.",
+      "hint": "Kiểm tra những phương thức nào thực sự tồn tại trên chuẩn WHATWG `WebSocket` của trình duyệt.",
+      "level": "understand",
+      "topic": "ws-lifecycle-heartbeat",
+      "optionExplanations": {
+        "0": "Constructor `WebSocket(url, protocols)` chuẩn không nhận tham số object cấu hình `autoPing`.",
+        "2": "`ws.send(bytes)` luôn đóng gói bên trong data frame binary (`0x2`), không bao giờ đổi thành opcode `0x9`.",
+        "3": "Chuẩn WebSocket của trình duyệt không cung cấp hàm `.ping()` hay sự kiện `onpong` cho JavaScript."
+      }
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 60,
+      "explanation": "Mặc định Nginx dùng HTTP/1.0 tới upstream và loại bỏ `Upgrade`/`Connection`. Phải thêm `proxy_http_version 1.1`, `proxy_set_header Upgrade $http_upgrade`, `proxy_set_header Connection $connection_upgrade` và chọn `proxy_read_timeout` dài hơn ít nhất 2-3 lần chu kỳ heartbeat. Chốt ngắn: \"Nginx WS luôn cần HTTP/1.1, header `Upgrade`/`Connection` và timeout > heartbeat.\"",
+      "mediaContent": "location /ws/ {\n  proxy_pass http://ws_backend;\n  proxy_set_header Host $host;\n  proxy_read_timeout 60s;\n}",
+      "mediaType": "code",
+      "options": [
+        "Đổi `proxy_pass` sang địa chỉ IPv6 trực tiếp và tắt kiểm tra chứng chỉ TLS để giữ mở đường ống qua cổng 80",
+        "Chỉ cần đổi `proxy_read_timeout` lên `86400s` là Nginx sẽ tự động suy luận kết nối đó dùng WebSocket RFC 6455",
+        "Bật `proxy_http_version 1.1`, truyền `Upgrade`/`Connection` kèm đặt timeout > chu kỳ heartbeat (vd 25s/75s)",
+        "Bật `proxy_buffering on` và tăng `client_max_body_size 50m` để Nginx gom đủ gói bắt tay rồi mới chuyển tiếp"
+      ],
+      "points": 2,
+      "question": "Sau khi triển khai đoạn cấu hình Nginx trên trước gateway WebSocket, client không nâng cấp được kết nối (và kể cả nếu nâng cấp được thì cứ đúng 60s im lặng lại rớt). Cần sửa gì?",
+      "questionType": "single",
+      "analogy": "Cửa bảo vệ tự gạch bỏ dòng chữ \"chuyển sang bộ đàm\" trước khi đưa thư vào trong phòng rồi đóng cửa nếu 60 giây không nghe động tĩnh.",
+      "hint": "Nginx mặc định nói HTTP/1.0 với upstream và cắt bỏ hop-by-hop headers.",
+      "level": "apply",
+      "topic": "ws-lifecycle-heartbeat",
+      "optionExplanations": {
+        "0": "Phiên bản IP không liên quan đến quy tắc truyền hop-by-hop header trong reverse proxy Nginx.",
+        "1": "Không có HTTP/1.1 và header `Upgrade`/`Connection`, handshake đầu tiên vẫn fail ngay lập tức.",
+        "3": "Buffering làm trễ luồng real-time và không hề khắc phục việc thiếu HTTP/1.1 hay header `Upgrade`/`Connection`."
+      },
+      "trace": [
+        {
+          "line": 2,
+          "note": "Chuyển tiếp về cụm gateway nhưng chưa ép HTTP/1.1."
+        },
+        {
+          "line": 3,
+          "note": "Thiếu header Upgrade và Connection hop-by-hop."
+        },
+        {
+          "line": 4,
+          "note": "Kết nối im lặng quá 60s sẽ bị Nginx chủ động cắt."
+        }
+      ]
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 60,
+      "explanation": "Chu kỳ `20-30s` giữ kết nối sống an toàn trước giới hạn `60s` của ALB ngay cả khi lỡ 1 gói ping do jitter. Tận dụng mọi dữ liệu hợp lệ đến từ client để gia hạn `lastSeen` giúp tránh ngắt nhầm khi kết nối đang bận xử lý frame lớn. Chốt ngắn: \"Heartbeat 20-30s < timeout 60s, gia hạn theo mọi frame đến và chịu lỡ 1-2 nhịp.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Nâng ALB idle timeout lên mức tối đa `4000s` rồi tắt hẳn mọi heartbeat ứng dụng để tiết kiệm gói tin nền",
+        "Đặt heartbeat mỗi `59s` và bắt buộc đóng kết nối ngay nếu một gói `Pong` đến trễ quá `500ms` so với đồng hồ",
+        "Heartbeat mỗi `25s`, reset alive trên mọi frame hợp lệ đến và đóng nếu lỡ 2 chu kỳ liên tiếp",
+        "Cấu hình client tự reconnect lại ngay lập tức mỗi 58 giây bằng mã `1000` mà không cần thêm cơ chế heartbeat nào"
+      ],
+      "points": 2,
+      "question": "Dịch vụ đặt sau AWS ALB với idle timeout mặc định `60s`. Người dùng mở trang xem thông báo thường im lặng nhiều phút nên liên tục bị ngắt ở giây thứ 60. Thiết kế heartbeat nào tối ưu nhất?",
+      "questionType": "single",
+      "analogy": "Nếu bảo vệ đi khóa cửa sau 60 giây im ắng, chỉ cần gõ cửa nhẹ mỗi 25 giây và hễ có tiếng nói chuyện thật thì khỏi gõ lặp.",
+      "hint": "Chọn chu kỳ thấp hơn 60s đủ chừa biên trễ mạng, và tối ưu việc reset đồng hồ alive.",
+      "level": "apply",
+      "topic": "ws-lifecycle-heartbeat",
+      "optionExplanations": {
+        "0": "Tắt heartbeat khiến half-open socket sống lê thê hơn 1 giờ trên pod làm cạn RAM và sai trạng thái online.",
+        "1": "Khoảng `59s` không đủ biên cho jitter mạng/TLS, còn ngưỡng `500ms` giết nhầm hàng loạt mạng 4G bình thường.",
+        "3": "Chủ động đập socket mở lại mỗi 58 giây tạo bão handshake, tốn TLS CPU và dễ lọt tin giữa khe hở reconnect."
+      }
+    },
+    {
+      "correctIndices": [0, 2, 3],
+      "durationSeconds": 90,
+      "explanation": "Graceful drain giúp rolling deploy không rớt tin và không dồn bão reconnect: ngừng nhận mới qua readiness probe + dừng listener, đóng dần các socket bằng `1001 Going Away` theo từng đợt (kết hợp jitter reconnect phía client) trong khung `terminationGracePeriodSeconds`. Chốt ngắn: \"Rollout WS = fail readiness + đóng `1001` rải đều + đủ grace period.\"",
+      "mediaContent": "process.on('SIGTERM', async () => {\n  shuttingDown = true;\n  await closeServerListener();\n  await drainSocketsStaggered(activeSockets, 1001);\n  process.exit(0);\n});",
+      "mediaType": "code",
+      "options": [
+        "Gửi close code `1001 Going Away` theo từng lô rải đều thay vì đóng đồng loạt toàn bộ socket trong 1 tick",
+        "Gửi mã `1008` kèm `SIGKILL` ngay lập tức ở giây 0 để ép toàn bộ client đổi sang pod mới nhanh nhất có thể",
+        "Trả fail ở readiness probe để LB ngừng định tuyến handshake mới vào pod đang chuẩn bị tắt",
+        "Đặt `terminationGracePeriodSeconds` đủ dài để xả buffer ghi đang dở và đợi các lô đóng hoàn tất"
+      ],
+      "points": 2,
+      "question": "Khi Kubernetes thực hiện rolling update cụm 20 pod WebSocket (mỗi pod 10k socket), những hành động nào đúng chuẩn graceful drain?",
+      "questionType": "multi",
+      "analogy": "Thay vì hô cả khán phòng chen ra cửa cùng giây, nhân viên hướng dẫn từng hàng ghế nối tiếp sang sảnh bên cạnh.",
+      "hint": "Đừng dồn tất cả 10k lệnh đóng `1001` vào cùng một mili-giây.",
+      "level": "apply",
+      "topic": "ws-lifecycle-heartbeat",
+      "optionExplanations": {
+        "1": "Đóng bằng `SIGKILL` gây bão `1006` thundering herd, mất dữ liệu đang ghi và khiến client hiểu nhầm bị cấm quyền (`1008`)."
+      },
+      "trace": [
+        {
+          "line": 2,
+          "note": "Đánh dấu readiness probe fail để LB ngừng đẩy upgrade mới."
+        },
+        {
+          "line": 3,
+          "note": "Dừng lắng nghe kết nối HTTP/WS mới trên cổng dịch vụ."
+        },
+        {
+          "line": 4,
+          "note": "Đóng dần các socket đang sống bằng mã 1001 theo từng lô."
+        }
+      ]
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 60,
+      "explanation": "Nếu phân bố `sessionDuration` cụm ở đúng `60s`, thủ phạm gần như chắc chắn là proxy/ALB idle timeout; nếu trùng mốc deploy thì pod drain không sạch; nếu rải ngẫu nhiên theo ISP/nhà mạng thì nghi mạng client hoặc NAT carrier. So sánh đồng thời log LB, pod và client giải mã `1006` nhanh nhất. Chốt ngắn: \"Phân tích `sessionDuration` + log LB/pod để giải mã nguyên nhân thật sau `1006`.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Kết luận chắc chắn lỗi do mạng di động yếu của người dùng và tăng thời gian timeout trên trình duyệt lên 120s",
+        "Bắt sự kiện `onerror` trên trình duyệt vì chuẩn WebSocket luôn đính kèm nguyên văn stack trace máy chủ vào đó",
+        "Yêu cầu backend phát thẳng mã `1006` kèm chuỗi mô tả chi tiết mỗi khi người dùng không vượt qua bước xác thực",
+        "Đối chiếu log đóng kết nối LB/Nginx/pod kèm `sessionDuration` để tách rõ rớt mạng khỏi mốc timeout 60s"
+      ],
+      "points": 2,
+      "question": "Dashboard lỗi frontend ghi nhận tăng vọt sự kiện `onclose` mang mã `1006`, nhưng biểu đồ pod không thấy OOM hay crash. Cách khoanh vùng nguyên nhân hiệu quả nhất là gì?",
+      "questionType": "single",
+      "analogy": "Thấy chuông báo mất điện reo không nói rõ cầu dao nhà bạn sập hay công ty điện lực cắt cáp, phải đối chiếu cả sổ trực hai đầu.",
+      "hint": "Nhớ rằng phía client không phân biệt được rớt mạng, proxy timeout hay server kill qua riêng mã `1006`.",
+      "level": "apply",
+      "topic": "ws-lifecycle-heartbeat",
+      "optionExplanations": {
+        "0": "Proxy timeout, deploy pod hoặc WAF reset TCP đều hiển thị đúng mã `1006` giống hệt rớt mạng.",
+        "1": "Vì bảo mật, `Event` trong `onerror` của trình duyệt cố tình không tiết lộ lý do mạng hay mã lỗi HTTP.",
+        "2": "Chuẩn RFC 6455 cấm gửi mã `1006` trong Close frame; lỗi xác thực nên dùng `4401` hoặc HTTP `401` trước upgrade."
+      }
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 45,
+      "explanation": "REST API không trạng thái nên pod nào cũng xử lý được request. Ngược lại, WebSocket là kết nối TCP sống dài giữ trong RAM một pod cụ thể. Để phát tán xuyên pod, cần backplane (Redis Pub/Sub, NATS, Kafka...) chuyển tiếp sự kiện tới các pod đang giữ socket cùng phòng. Chốt ngắn: \"Socket stateful gắn 1 pod; muốn giao tiếp chéo pod bắt buộc có backplane.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Do Load Balancer tự động cô lập tên phòng `room-1` theo từng địa chỉ IP nội bộ của pod để tránh đụng độ khóa",
+        "Do trình duyệt tự bỏ qua các tin nhắn đến nếu thấy trường `Host` của pod backend thay đổi giữa các khung WS",
+        "Do chuẩn RFC 6455 giới hạn mỗi chứng chỉ TLS chỉ được phép duy trì danh sách thành viên phòng trên một máy chủ",
+        "Do socket TCP có trạng thái gắn chặt vào đúng 1 pod, nên bản đồ phòng cục bộ ở Pod 1 không chứa socket trên Pod 2"
+      ],
+      "points": 1,
+      "question": "Tại sao khi scale dịch vụ WebSocket từ 1 pod lên 3 pod phía sau Load Balancer mà chưa có backplane, User A và User B cùng ở phòng `room-1` lại không nhận được tin của nhau?",
+      "questionType": "single",
+      "analogy": "Hai nhân viên trực ở hai quầy khác nhau không có bộ đàm thì khách ở quầy 1 không bao giờ nghe lời nhắn từ quầy 2.",
+      "hint": "Mỗi kết nối TCP chỉ tồn tại trong bộ nhớ của một tiến trình pod duy nhất.",
+      "level": "recognize",
+      "topic": "ws-scaling-backplane",
+      "optionExplanations": {
+        "0": "LB không biết khái niệm phòng chat tầng ứng dụng; vấn đề là bộ nhớ `Map` phòng chỉ sống cục bộ từng pod.",
+        "1": "Trình duyệt chỉ nhìn thấy địa chỉ LB công khai và một TCP duy nhất tới khi socket đóng.",
+        "2": "Chứng chỉ TLS không hề giới hạn số lượng máy chủ backend hay việc chia sẻ phòng chat."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 45,
+      "explanation": "Sticky session hữu ích khi client gửi nhiều request HTTP rời (như Long Polling hoặc handshake nối tiếp). Nó KHÔNG giải quyết giao tiếp chéo pod, KHÔNG bảo toàn phiên khi pod restart và thậm chí gây mất cân bằng tải sau khi scale out. Chốt ngắn: \"Sticky session chỉ định tuyến request lặp, không thay thế pub/sub backplane.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Sticky session loại bỏ hoàn toàn tình trạng dồn tải nóng trên pod cũ sau mỗi đợt autoscaling thêm pod gateway mới",
+        "Chỉ giải quyết định tuyến handshake/fallback, không thay thế backplane hay giữ socket khi pod chết",
+        "Sticky session tự động đồng bộ tin nhắn giữa hai người dùng khác nhau miễn là cả hai cùng ở chung một phòng chat",
+        "Sticky session bắt buộc phải bật trên mọi cụm WebSocket thuần dù client hoàn toàn không hỗ trợ HTTP Long Polling"
+      ],
+      "points": 1,
+      "question": "Phát biểu nào bóc tách đúng \"hiểu lầm về sticky sessions\" khi kiến trúc hệ thống chat WebSocket đa pod?",
+      "questionType": "single",
+      "analogy": "Đánh số bàn quen giúp khách cũ quay đúng quầy đặt lịch, chứ không nối dây nói chuyện giữa quầy 1 và quầy 2.",
+      "hint": "Sau khi bắt tay xong, kết nối TCP vốn đã dính sẵn vào một pod rồi.",
+      "level": "recognize",
+      "topic": "ws-scaling-backplane",
+      "optionExplanations": {
+        "0": "Thực tế ngược lại: sticky session còn có thể khiến pod cũ ôm tải lệch vì kết nối cũ không tự chuyển sang pod mới.",
+        "2": "Sticky session chỉ ghim từng client theo IP/cookie của chính họ, không biết ai chung phòng và không đẩy tin chéo pod.",
+        "3": "WS thuần chỉ gửi một request upgrade rồi giữ nguyên 1 TCP, nên thường không cần sticky cookie trừ khi có HTTP fallback."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 60,
+      "explanation": "L4 LB rẻ tài nguyên và ít bị áp lực quản lý HTTP parser/TLS state cho hàng trăm nghìn kết nối rảnh. Tuy nhiên khi cần TLS termination tập trung, route theo URL `/ws/live` vs `/ws/chat`, header canary hoặc lọc handshake ngay biên, L7 LB vẫn đáng dùng hơn (chấp nhận nâng RAM/port). Chốt ngắn: \"L4 tối ưu mật độ socket; L7 đổi thêm tài nguyên lấy routing HTTP & kiểm soát handshake.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "L4 có thể đọc trực tiếp header `Origin` và rewrite đường dẫn `/ws/chat`, còn L7 chỉ chuyển tiếp gói TCP mù",
+        "L4 nhẹ CPU/RAM và gánh lượng socket cực lớn; L7 tốn hơn nhưng route path, kiểm `Origin`, chấm TLS",
+        "L4 bắt buộc phải mở thêm cặp kết nối UDP phụ cho mỗi socket WS nhằm bù trừ chi phí không giải mã TLS",
+        "L7 đảm bảo kết nối WebSocket không bao giờ rơi vào trạng thái half-open vì tự động vô hiệu hóa idle timeout TCP"
+      ],
+      "points": 1,
+      "question": "Khi đặt Load Balancer phía trước cụm gateway 200k kết nối WebSocket, điểm khác biệt thực tế quan trọng giữa L4 (TCP) và L7 (HTTP) là gì?",
+      "questionType": "single",
+      "analogy": "Cổng thu phí chỉ đếm xe đi qua (L4) chạy rất nhẹ, còn trạm kiểm soát mở cốp đọc giấy tờ từng xe (L7) tốn sức hơn nhưng kiểm soát kỹ.",
+      "hint": "Nghĩ về việc chấm dứt TLS, kiểm tra `Origin`/path và số lượng kết nối upstream.",
+      "level": "understand",
+      "topic": "ws-scaling-backplane",
+      "optionExplanations": {
+        "0": "Ngược lại: chỉ L7 mới hiểu HTTP để đọc header `Origin` và định tuyến theo path.",
+        "2": "L4 TCP LB chỉ chuyển tiếp luồng TCP thuần, không tạo kết nối UDP nào.",
+        "3": "L7 LB thực chất luôn áp idle timeout chặt (thường 60s) để giải phóng bộ nhớ hai chiều kết nối."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 60,
+      "explanation": "Với Pub/Sub truyền thống trên Redis Cluster, mỗi lệnh `PUBLISH` bị nhân bản tới tất cả shard, khiến băng thông nội cụm tăng theo O(N shard) và chặn khả năng scale ngang. Sharded Pub/Sub ánh xạ kênh theo hash slot nên lưu lượng chỉ đi qua đúng shard giữ slot đó. Chốt ngắn: \"Trên Redis Cluster, dùng `SPUBLISH`/`SSUBSCRIBE` để tránh broadcast toàn cụm.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "`SPUBLISH` chỉ chuyển tin tới đúng shard giữ slot kênh thay vì broadcast toàn bộ nút trong cluster",
+        "Vì `SSUBSCRIBE` bỏ qua giới hạn kích thước khung RFC 6455 và tự mã hóa TLS đầu cuối đến trình duyệt khách",
+        "Vì `SSUBSCRIBE` tự động lưu tin nhắn xuống đĩa cứng AOF suốt 7 ngày giúp pod chết xong quay lại replay đủ",
+        "Vì Pub/Sub cổ điển không cho phép các pod Node.js và Go cùng subscribe chung một tên kênh dạng chuỗi UTF-8"
+      ],
+      "points": 1,
+      "question": "Tại sao khi dùng Redis Cluster lớn (nhiều shard) cho hàng trăm nghìn phòng WebSocket, đội hạ tầng ưu tiên Redis 7 Sharded Pub/Sub (`SSUBSCRIBE`) thay vì Pub/Sub cổ điển?",
+      "questionType": "single",
+      "analogy": "Thay vì gọi loa toàn khu công nghiệp 16 phân xưởng mỗi khi phòng 3 nhắn tin, chỉ gọi đúng phân xưởng quản lý phòng 3.",
+      "hint": "Nhớ cách lệnh `PUBLISH` cũ hành xử giữa các node trong Redis Cluster.",
+      "level": "understand",
+      "topic": "ws-scaling-backplane",
+      "optionExplanations": {
+        "1": "Redis chỉ giao tiếp giữa các pod nội bộ và không xử lý framing hay TLS đầu cuối tới trình duyệt.",
+        "2": "Sharded Pub/Sub vẫn là fire-and-forget trong RAM, không lưu bền hay replay (việc đó dùng Streams/Kafka).",
+        "3": "Redis Pub/Sub cổ điển vốn hoàn toàn độc lập ngôn ngữ; điểm yếu là broadcast toàn cluster."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 60,
+      "explanation": "Khi có 200 pod gateway, broadcast tin 1-1 ra toàn cụm buộc 199 pod vô ích phải parse JSON rồi vứt bỏ. Presence registry định tuyến đích xác 1 pod (hoặc tập pod nếu user đa thiết bị) và hỗ trợ fallback push notification khi key TTL hết hạn. Chốt ngắn: \"Routing registry giúp tin 1-1 đi thẳng đúng pod đích thay vì làm ồn cả cụm.\"",
+      "mediaContent": "// Gửi tin nhắn 1-1 từ worker tới user B\nconst podId = await redis.get(`presence:${toUserId}`);\nif (!podId) return enqueuePushNotification(toUserId, msg);\nawait redisPub.sPublish(`pod:${podId}`, JSON.stringify({ toUserId, msg }));",
+      "mediaType": "code",
+      "options": [
+        "Mỗi pod chỉ nhận và xử lý tin thuộc đúng user mình giữ, giảm fan-out vô ích gấp N lần và biết rõ lúc nào user offline",
+        "Đảm bảo tin nhắn 1-1 không bao giờ bị thất lạc kể cả khi đúng thời điểm `sPublish` pod đích đang bị reboot đột ngột",
+        "Loại bỏ hoàn toàn nhu cầu dùng bảng DB chính để lưu lịch sử chat vì Redis key đã giữ toàn bộ nội dung vĩnh viễn",
+        "Tự động gộp nhiều tab của cùng một user đang mở trên nhiều pod vào duy nhất một socket TCP dùng chung"
+      ],
+      "points": 2,
+      "question": "Mẫu presence/routing registry ở đoạn mã trên mang lại lợi thế chính nào so với việc publish tin nhắn 1-1 ra một kênh chung toàn cụm `all-gateways`?",
+      "questionType": "single",
+      "analogy": "Đọc sổ trực thấy khách ngồi bàn 7 thì đưa thẳng tới bàn 7, khỏi photo 200 tờ rơi phát hết toàn bộ hội trường.",
+      "hint": "So sánh số lượng pod phải nhận, giải mã JSON và kiểm tra Map cục bộ cho mỗi tin nhắn riêng.",
+      "level": "understand",
+      "topic": "ws-scaling-backplane",
+      "optionExplanations": {
+        "1": "Key presence TTL có thể trễ vài giây và Redis Pub/Sub vẫn fire-and-forget; chống mất tin cần lưu DB + ACK/sync.",
+        "2": "Registry chỉ giữ mapping `user -> podId` kèm TTL ngắn, không lưu nội dung hay lịch sử tin nhắn.",
+        "3": "Nếu user mở nhiều thiết bị thì registry cần lưu tập hợp (`Set`/`Hash`) các `podId`, không gộp được socket TCP."
+      },
+      "trace": [
+        {
+          "line": 2,
+          "note": "Tra pod đang giữ socket sống của user đích (key có TTL)."
+        },
+        {
+          "line": 3,
+          "note": "Không thấy online -> chuyển sang push notification di động."
+        },
+        {
+          "line": 4,
+          "note": "Chỉ publish đúng kênh của pod đích thay vì toàn cụm."
+        }
+      ]
+    },
+    {
+      "correctIndices": [1, 3],
+      "durationSeconds": 90,
+      "explanation": "Trong thiết kế phân lớp: Kafka/DB đảm bảo độ bền và replay với số partition hữu hạn (băm theo `roomId`/`tenantId`), Redis Pub/Sub đảm nhận chuyển tiếp độ trễ thấp (typing/cursor). Trình duyệt chỉ nói chuyện qua gateway WS chứ không cắm thẳng vào Kafka. Chốt ngắn: \"Phân tách tín hiệu tạm (Redis) khỏi log bền (Kafka/DB); cấm 1 Kafka topic mỗi phòng.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Dùng Redis Pub/Sub làm nơi lưu trữ duy nhất cho toàn bộ lịch sử chat và yêu cầu kiểm toán audit suốt 5 năm",
+        "Dùng Redis Pub/Sub cho tín hiệu tạm thời như trạng thái đang gõ hay con trỏ chuột có thể chấp nhận mất khi pod đứt",
+        "Thay hoàn toàn DB bằng Kafka consumer group riêng trên từng browser client để trình duyệt tự giữ offset partition",
+        "Không nên tạo 1 Kafka topic riêng cho từng phòng chat nhỏ vì hàng triệu topic sẽ quá tải metadata và partition"
+      ],
+      "points": 2,
+      "question": "Bạn thiết kế backplane cho nền tảng real-time gồm: chat có lịch sử, audit sự kiện và 1 triệu phòng cộng tác nhỏ. Những nhận định kiến trúc nào đúng?",
+      "questionType": "multi",
+      "analogy": "Dùng đúng xe giao hàng: xe máy giao nóng tức thì, xe tải đóng thùng lưu hóa đơn, không cấp một tuyến tàu riêng cho từng căn hộ.",
+      "hint": "Phân biệt đúng vai trò của Redis Pub/Sub, Kafka và cách bố trí topic.",
+      "level": "apply",
+      "topic": "ws-scaling-backplane",
+      "optionExplanations": {
+        "0": "Redis Pub/Sub là kênh fire-and-forget trong RAM, không lưu bền vững hay phục vụ truy vết audit lịch sử.",
+        "2": "Trình duyệt không kết nối trực tiếp vào Kafka broker nội bộ và không thể gánh auth/ACL hay partition của broker."
+      }
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 60,
+      "explanation": "Với 500k viewer, 50 event/giây tạo ra 25 triệu message/giây phải đóng gói và đẩy đi. Gom (coalesce) còn 10 bản chụp/giây kết hợp cây relay (root -> regional relays -> gateway pods) giảm tải 5x ngay từ nguồn và chia đều fan-out ra nhiều lớp. Chốt ngắn: \"Hotspot room cần coalescing theo cửa sổ + phân tầng fan-out relay.\"",
+      "mediaContent": "// Hotspot livestream: 500k viewer cùng theo dõi 1 phòng\nsetInterval(() => {\n  if (pendingMetrics.dirty) {\n    const snap = buildCoalescedSnapshot(pendingMetrics);\n    publishToEdgeRelays(roomId, snap);\n    pendingMetrics.dirty = false;\n  }\n}, 100);",
+      "mediaType": "code",
+      "options": [
+        "Chuyển toàn bộ lưu lượng 500k socket vào chung một tiến trình Node.js duy nhất để tránh chi phí mạng nội cụm",
+        "Đảm bảo người xem không bao giờ bỏ lỡ dù chỉ một thay đổi trung gian nhờ lưu vô hạn từng tick trước khi phát",
+        "Ép client tự mở 10 kết nối WebSocket song song để chia nhỏ dung lượng mỗi bản chụp `snap` xuống dưới 125 byte",
+        "Giảm bão fan-out bằng coalescing trạng thái mới nhất theo cửa sổ 100ms kèm phân tầng edge relay"
+      ],
+      "points": 2,
+      "question": "Chiến lược trên giải quyết nút thắt nào hiệu quả nhất khi một trận đấu trực tiếp đột ngột hút 500.000 người xem đồng thời?",
+      "questionType": "single",
+      "analogy": "Cập nhật bảng điểm lên tivi 10 lần/giây thay vì gọi điện báo từng nhịp tim khiến cả tổng đài sập.",
+      "hint": "So sánh số bản tin phải đẩy qua backplane và fan-out nếu bắn thô 50 sự kiện/giây tới 500k socket.",
+      "level": "apply",
+      "topic": "ws-scaling-backplane",
+      "optionExplanations": {
+        "0": "Một tiến trình đơn sẽ cạn CPU fan-out, bộ nhớ và băng thông card mạng trước 500k người xem đang nhận tin.",
+        "1": "Coalescing cố tình gộp/bỏ các thay đổi trung gian để giữ trạng thái mới nhất và bảo vệ băng thông.",
+        "2": "Mở nhiều socket càng nhân bội tải kết nối; bản chụp data frame không bị giới hạn 125 byte."
+      },
+      "trace": [
+        {
+          "line": 2,
+          "note": "Chạy bộ gom mỗi 100ms thay vì bắn từng sự kiện thô."
+        },
+        {
+          "line": 4,
+          "note": "Gộp nhiều biến động thành 1 bản chụp duy nhất."
+        },
+        {
+          "line": 5,
+          "note": "Đẩy qua tầng relay phân cấp thay vì ép gốc giữ cả 500k socket."
+        }
+      ]
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 60,
+      "explanation": "Edge termination ở Singapore/US East cắt giảm chi phí handshake TCP/TLS và mất gói đường dài trên kết nối người dùng cuối, còn backplane nội bộ (hoặc CRDT/OT authority theo shard tài liệu) đảm bảo thứ tự nhất quán giữa các region. Chốt ngắn: \"Chấm dứt WS gần user tại edge, đồng bộ trạng thái qua backbone nội bộ có thứ tự.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Chấm dứt WS TLS tại edge gần user, rồi chuyển tiếp sự kiện qua backbone tới authority đồng bộ chung",
+        "Cho phép mỗi region tự chọn độc lập một thứ tự `seq` khác nhau mà không đồng bộ chéo để giảm tối đa độ trễ ghi",
+        "Bắt mọi người dùng Singapore mở kết nối WS thô đi vòng xuyên biển sang US East kể cả lúc handshake TLS 3 vòng",
+        "Bắt buộc trình duyệt mỗi bên mở thẳng kết nối TCP chéo đến cơ sở dữ liệu vùng kia để loại bỏ tầng gateway trung gian"
+      ],
+      "points": 2,
+      "question": "Một nhóm kỹ sư tại Singapore và US East cùng sửa chung một tài liệu qua WebSocket. Lựa chọn kiến trúc multi-region nào giữ độ trễ tương tác tốt nhất mà không bị tách đôi trạng thái?",
+      "questionType": "single",
+      "analogy": "Mỗi chi nhánh vào văn phòng địa phương cho nhanh, còn bản ghi quyết định cuối cùng đi qua đường truyền trục nội bộ đã tối ưu.",
+      "hint": "Giữ kết thúc TCP/TLS ở gần người dùng nhưng vẫn đảm bảo thứ tự đồng bộ tài liệu.",
+      "level": "apply",
+      "topic": "ws-scaling-backplane",
+      "optionExplanations": {
+        "1": "Hai region tự đánh `seq` độc lập sẽ gây split-brain và lệch vĩnh viễn nội dung tài liệu giữa hai nhóm.",
+        "2": "Chấm dứt TLS/TCP xa tạo RTT cộng dồn lớn ngay lúc bắt tay, heartbeat chậm và dễ rớt do mất gói xuyên lục địa.",
+        "3": "Mở thẳng DB ra Internet vi phạm bảo mật nghiêm trọng và không giải quyết đồng bộ real-time."
+      }
+    },
+    {
+      "correctIndices": [0, 1, 3],
+      "durationSeconds": 90,
+      "explanation": "Đăng ký theo nhu cầu cục bộ (reference-counted subscriptions) kết hợp đồng bộ khóa khi chuyển `0 <-> 1` đảm bảo Redis chỉ đẩy tin những phòng thực sự có khách trên pod đó, giảm mạnh cả băng thông mạng lẫn CPU deserialize. Chốt ngắn: \"Thay `PSUBSCRIBE *` bằng subscribe theo ref-count `0->1` và `unsubscribe` tại `1->0`.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Gọi `unsubscribe` khi socket cuối cùng rời phòng (`1 -> 0`) để giải phóng luồng tin không còn người nhận ở pod",
+        "Dùng debounce ngắn (hoặc lock bất đồng bộ) khi race giữa rời và vào lại phòng nhanh tránh unsubscribe nhầm kênh vừa mở",
+        "Giữ nguyên `PSUBSCRIBE room:*` nhưng tăng gấp đôi số thread worker chỉ để parse JSON xong vứt bỏ nhanh hơn",
+        "Duy trì ref-count cục bộ mỗi phòng: chỉ gọi `subscribe` khi số socket tăng từ `0 -> 1` trên pod đó"
+      ],
+      "points": 2,
+      "question": "Cụm 50 gateway pod đang bị quá tải CPU vì dùng `PSUBSCRIBE room:*` khiến mọi pod đều hứng toàn bộ sự kiện của 200k phòng. Cách khắc phục đúng gồm những bước nào?",
+      "questionType": "multi",
+      "analogy": "Chỉ đăng ký theo dõi đúng những tờ báo có độc giả sống trong tòa nhà mình, không đặt mua cả sạp báo thành phố.",
+      "hint": "Pod chỉ cần đăng ký những phòng đang thực sự có ít nhất một socket kết nối cục bộ.",
+      "level": "apply",
+      "topic": "ws-scaling-backplane",
+      "optionExplanations": {
+        "2": "Tăng CPU để ném rác càng lãng phí mạng và tiền hạ tầng mà không chặn gốc rễ lưu lượng thừa."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 45,
+      "explanation": "Thundering herd (hoặc retry storm) xảy ra khi nhiều client mất kết nối cùng lúc rồi retry theo chu kỳ cứng giống nhau. Hậu quả là CPU xác thực TLS, DB auth và gateway liên tục bị đánh sập theo sóng trước khi kịp ổn định. Chốt ngắn: \"Mất kết nối hàng loạt + retry không jitter = thundering herd đánh sập cụm.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Thundering herd do các client bị ngắt cùng lúc đồng bộ retry theo lịch cố định không có nhiễu ngẫu nhiên",
+        "TCP half-open leak vì OS chưa dọn kịp bảng định tuyến ARP của những địa chỉ IP khách đã ngắt kết nối",
+        "Head-of-line blocking vì trình duyệt buộc gom cả 100.000 client đi qua cùng một kết nối HTTP/2 duy nhất",
+        "Frame masking collision khiến bộ giải mã RFC 6455 trên server bị khóa CPU khi trùng khóa XOR giữa hai tab"
+      ],
+      "points": 1,
+      "question": "Ngay sau khi gateway restart, 100.000 client đồng loạt nối lại ở giây thứ 1, 2, 4 khiến pod mới vừa lên lại sập tiếp. Hiện tượng này là gì?",
+      "questionType": "single",
+      "analogy": "Cả sân vận động mất điện rồi cùng lao ra một cánh cửa thoát hiểm đúng giây thứ 2 nên kẹt cứng không ai qua nổi.",
+      "hint": "Cơn sóng request đồng bộ lặp đi lặp lại đập vào hệ thống đang hồi phục.",
+      "level": "recognize",
+      "topic": "ws-resilience-reconnect",
+      "optionExplanations": {
+        "1": "Sập pod lúc hàng loạt client kết nối lại là quá tải bão request đầu vào, không phải rò rỉ half-open.",
+        "2": "100.000 người dùng khác nhau có kết nối TCP/TLS hoàn toàn tách biệt, không chia sẻ chung một stream HTTP/2.",
+        "3": "Khóa masking 4 byte độc lập từng frame và không hề gây sập khi trùng giá trị."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 60,
+      "explanation": "Backoff mũ thuần (`500, 1000, 2000, 4000ms`) vẫn giữ nguyên các cột nhọn đồng bộ nếu client đứt cùng lúc. Full Jitter (`random(0, exp)`) dàn đều mật độ retry xuyên suốt cửa sổ `[0, exp)` và vẫn cho một số client nối lại rất nhanh. Chốt ngắn: \"Full Jitter trải phẳng sóng retry ra cả khoảng `[0, min(cap, base * 2^n)]`.\"",
+      "mediaContent": "function getDelay(attempt) {\n  const cap = 30_000;\n  const base = 500;\n  const exp = Math.min(cap, base * 2 ** attempt);\n  return Math.floor(Math.random() * exp);\n}",
+      "mediaType": "code",
+      "options": [
+        "Nó đảm bảo những client rớt trước luôn được ưu tiên nối lại sớm hơn tuyệt đối so với các client rớt ngay sau đó",
+        "Nó trải đều lượt kết nối lại trên toàn khoảng `[0, exp)` thay vì gom tất cả đập chung tại một đỉnh thời gian cố định",
+        "Nó thay thế hoàn toàn cơ chế rate limit ở gateway nên server không cần chặn flood handshake bằng mã `503` nữa",
+        "Nó rút ngắn tổng thời gian chờ của mọi client về đúng `500ms` giúp người dùng không bao giờ thấy trạng thái đang nối"
+      ],
+      "points": 1,
+      "question": "Tại sao công thức `Full Jitter` trong đoạn mã trên làm phẳng lưu lượng reconnect hiệu quả hơn backoff mũ không có jitter?",
+      "questionType": "single",
+      "analogy": "Thay vì hẹn cả lớp 50 người quay lại đúng phút thứ 4, mỗi người bốc thăm một giây bất kỳ trong khoảng 0 đến 4 phút.",
+      "hint": "So sánh phân bố thời điểm 50.000 client xuất hiện ở lần thử thứ 3 (`exp = 4000ms`).",
+      "level": "understand",
+      "topic": "ws-resilience-reconnect",
+      "optionExplanations": {
+        "0": "Random đều không tạo hàng đợi FIFO ưu tiên; nó chỉ làm phẳng đỉnh tải toàn cục.",
+        "2": "Client không đáng tin hoặc mạng bị tấn công vẫn cần bảo vệ admission rate limit ở phía server.",
+        "3": "Full jitter vẫn mở rộng cửa sổ chờ lên tới `cap` (`30s`), không ép mọi client về `500ms`."
+      },
+      "trace": [
+        {
+          "line": 4,
+          "note": "Giới hạn trần lũy thừa không vượt quá 30 giây."
+        },
+        {
+          "line": 5,
+          "note": "Chọn ngẫu nhiên đều trong [0, exp) — đây là Full Jitter."
+        }
+      ]
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 60,
+      "explanation": "Khi mạng chập chờn, client không phân biệt được \"gói chưa tới server\" hay \"server đã ghi DB nhưng ACK bị rớt\". Do đó gửi lại buộc phải đi kèm `idempotencyKey` (như UUID) được server kiểm tra trùng bằng unique constraint/cửa sổ cache. Chốt ngắn: \"Offline queue retry luôn cần `idempotencyKey` do client sinh và server dedup.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Chủ động so sánh chuỗi nội dung văn bản giống hệt nhau trên server để tự động xóa nếu trùng câu \"OK\" hay \"Cảm ơn\"",
+        "Gắn `idempotencyKey` duy nhất do client sinh cho mỗi tin và đặt ràng buộc chống trùng tại server/cơ sở dữ liệu",
+        "Chờ đến khi `ws.bufferedAmount` trên trình duyệt trả về đúng `0` rồi mới đánh dấu tin đã lưu bền vững trên đĩa DB",
+        "Dùng số thứ tự của kết nối TCP cũ làm khóa chính để server nhận diện tin cũ được phát lại sau lần handshake mới"
+      ],
+      "points": 1,
+      "question": "Một ứng dụng chat lưu tạm tin nhắn người dùng bấm gửi lúc rớt mạng vào offline queue và gửi lại ngay khi reconnect. Điều gì bắt buộc phải kèm theo để không nhân đôi tin nhắn?",
+      "questionType": "single",
+      "analogy": "Đính mã số hóa đơn duy nhất để lỡ khách bấm gửi lại vẫn chỉ ghi nhận một lần thanh toán.",
+      "hint": "Giả sử tin gửi trước đó thực ra đã tới server nhưng gói ACK bị rớt giữa đường.",
+      "level": "understand",
+      "topic": "ws-resilience-reconnect",
+      "optionExplanations": {
+        "0": "Người dùng hoàn toàn có thể gửi hai tin nhắn `\"OK\"` khác nhau cách nhau 1 giây nên cấm dedup theo nội dung thô.",
+        "2": "`bufferedAmount === 0` chỉ nghĩa là dữ liệu rời bộ đệm JS/OS local, không đảm bảo server đã lưu DB thành công.",
+        "3": "Sau khi reconnect, kết nối TCP mới mang một chuỗi sequence number hoàn toàn mới và không liên quan kết nối cũ."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 60,
+      "explanation": "Client chỉ cần kiểm tra điều kiện đơn giản: `delta.seq === localSeq + 1`. Nếu hụt số (ví dụ `localSeq=10`, nhận `12`) hoặc offline quá cửa sổ replay, client chỉ cần tải lại snapshot kèm `snapshotSeq` thay vì ép server lưu vô hạn delta để phát bù. Chốt ngắn: \"Snapshot + `seq` giúp phát hiện mất gói tức thì và phục hồi nhanh sau offline dài.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Xóa sớm lịch sử cũ sau cửa sổ ngắn; client offline lâu hay hụt `seq` chỉ cần tải lại snapshot mới",
+        "Giảm dung lượng bản tin snapshot ban đầu xuống luôn nhỏ hơn từng bản tin delta riêng lẻ nhờ cơ chế gom tự động",
+        "Không cần bất kỳ số thứ tự nào vì client luôn biết chắc mình nhận đủ mọi gói nếu dùng kết nối `wss://` trên TCP",
+        "Loại bỏ hoàn toàn nhu cầu xác thực lại người dùng khi client gọi REST để tải bản chụp trạng thái sau khi mất mạng"
+      ],
+      "points": 1,
+      "question": "Trong giao thức đồng bộ **Snapshot + Delta** gắn số thứ tự tăng đơn điệu `seq`, lợi ích quyết định so với việc chỉ gửi delta từ server là gì?",
+      "questionType": "single",
+      "analogy": "Nhìn lại bức ảnh chụp toàn cảnh mới nhất rồi đọc vài thay đổi nhỏ ngay sau đó luôn chắc chắn hơn chắp vá hàng nghìn mẩu giấy.",
+      "hint": "Hãy nghĩ đến lúc client bị offline 2 tiếng hoặc bị hụt một gói `seq` ở giữa.",
+      "level": "understand",
+      "topic": "ws-resilience-reconnect",
+      "optionExplanations": {
+        "1": "Snapshot chứa trạng thái đầy đủ nên hầu như luôn lớn hơn một delta đơn lẻ.",
+        "2": "TCP chỉ bảo toàn trong một phiên sống; mất kết nối qua reconnect vẫn làm hụt message tầng ứng dụng.",
+        "3": "Endpoint REST lấy snapshot vẫn phải xác thực quyền truy cập phòng giống hệt kết nối WS."
+      }
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 90,
+      "explanation": "Thứ tự vàng tránh khe hở race condition: subscribe WS trước -> buffer mọi delta đến -> fetch REST snapshot (`seq=105`) -> nạp snapshot -> sắp xếp buffer và bỏ delta `<= 105` -> kiểm tra liên tục `106, 107...` trước khi tắt chế độ buffer. Nếu delta đầu tiên lớn hơn `106` (hụt `106`), gọi lại toàn bộ quy trình. Chốt ngắn: \"Subscribe trước, buffer delta, nạp snapshot rồi xả `seq > snapshotSeq`.\"",
+      "mediaContent": "// Bước 1: mở WS và subscribe kênh room-1\n// Bước 2: gọi HTTP GET /rooms/room-1/snapshot -> trả { seq: 105, items }\n// Bước 3: xử lý các delta WS đến TRONG KHI snapshot đang bay",
+      "mediaType": "code",
+      "options": [
+        "Áp toàn bộ bốn delta `104..107` ngay lúc nhận xong rồi mới ghi đè lại bằng dữ liệu từ bản chụp snapshot `seq = 105`",
+        "Bỏ hẳn mọi delta đến trong lúc chờ HTTP và kỳ vọng server sẽ tự gửi lại từ `106` ngay sau khi HTTP kết thúc",
+        "Chờ HTTP snapshot xong hẳn mới mở kết nối WS vì HTTP và WS không được phép chạy song song trên cùng một trình duyệt",
+        "Buffer bốn delta, nạp snapshot `105`, loại bỏ `104, 105` rồi áp nối tiếp `106, 107` (và refetch nếu thấy hụt số)"
+      ],
+      "points": 2,
+      "question": "Trong lúc Bước 2 đang chờ HTTP phản hồi, WS nhận lần lượt delta mang `seq = 104, 105, 106, 107`. Client phải áp dụng dữ liệu theo thứ tự nào để không hụt hay hỏng trạng thái?",
+      "questionType": "single",
+      "analogy": "Nếu ảnh chụp đã có nước cờ 105, bạn vứt tờ nháp nước 104 và 105 rồi mới đánh tiếp nước 106 và 107.",
+      "hint": "Snapshot đã bao gồm mọi thay đổi tới hết `seq = 105`.",
+      "level": "apply",
+      "topic": "ws-resilience-reconnect",
+      "optionExplanations": {
+        "0": "Ghi đè snapshot `105` sau khi áp `106, 107` sẽ làm biến mất vĩnh viễn cập nhật của `106` và `107`.",
+        "1": "Server WS không hề biết bạn gọi REST khi nào và sẽ không tự gửi lại `106, 107` gây sai lệch dữ liệu ngay.",
+        "2": "Chờ xong mới subscribe WS vẫn tạo khe hở mất `106, 107` phát sinh giữa lúc snapshot rời server và lúc subscribe."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Bật cờ buffering = true ngay khi subscribe để hứng sớm delta."
+        },
+        {
+          "line": 2,
+          "note": "Snapshot phản ánh trạng thái tại đúng mốc seq = 105."
+        },
+        {
+          "line": 3,
+          "note": "Xả hàng đợi sau khi nạp snapshot và lọc các seq cũ."
+        }
+      ]
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 60,
+      "explanation": "Khi đồng bộ đa nguồn (REST + WS), cần merge theo khóa định danh (`entityId`) và áp nguyên tắc đơn điệu (compare-and-apply theo `version`/`seq` hoặc `updatedAt` do server đóng dấu). Tránh tuyệt đối việc nối thẳng mảng hay tin vào thời điểm nhận gói ở client. Chốt ngắn: \"Merge theo `entityId` và chỉ ghi đè khi `seq` server mới hơn.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Chìa trạng thái bằng `Map<entityId, item>` và chỉ ghi đè khi bản ghi đến có `version`/`seq` lớn hơn bản hiện tại",
+        "So sánh thời gian đồng hồ máy khách (`Date.now()`) lúc nhận được gói HTTP và WS để ưu tiên gói nào đến sau cùng",
+        "Sắp xếp lại mảng theo thứ tự bảng chữ cái của ID đơn hàng rồi cắt bớt phần tử cuối mỗi khi độ dài vượt 100 mục",
+        "Khóa UI suốt 3 giây sau mỗi lần reconnect và nối mảng dữ liệu WS thẳng vào cuối kết quả trả về của HTTP lịch sử"
+      ],
+      "points": 2,
+      "question": "Màn hình feed đơn hàng nhận cùng lúc dữ liệu từ API lịch sử phân trang và luồng WS trực tiếp, thỉnh thoảng làm đơn hàng bị nhân đôi hoặc giá cũ đè lên giá mới. Cách hợp nhất đúng là gì?",
+      "questionType": "single",
+      "analogy": "Dùng sổ theo mã đơn hàng chỉ cho phép ghi đè nếu con dấu phiên bản mới hơn con dấu đang lưu.",
+      "hint": "Đừng `array.push()` mù quáng khi có hai nguồn đồng bộ chồng lấn.",
+      "level": "apply",
+      "topic": "ws-resilience-reconnect",
+      "optionExplanations": {
+        "1": "Trễ mạng khiến HTTP mang dữ liệu cũ hoàn toàn có thể tới trình duyệt sau gói WS mang dữ liệu mới hơn.",
+        "2": "Cắt theo chữ cái vẫn để lọt bản ghi cũ trùng ID và có thể làm mất đơn hàng hợp lệ mới nhất.",
+        "3": "Nối mảng thẳng không hề loại được trùng lặp hay ngăn response HTTP trễ mang version cũ đè bản WS mới."
+      }
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 60,
+      "explanation": "Vì TCP gắn cứng với IP nguồn (khác QUIC có Connection ID), chuyển mạng Wi-Fi <-> 4G làm socket cũ kẹt half-open. Trên app di động cần lắng nghe connectivity change (reachability) kèm probe ping ngắn để đóng ngay socket cũ, mở lại nhanh và chạy snapshot+delta sync. Chốt ngắn: \"TCP không migrate IP; gặp đổi mạng phải hủy socket treo và reconnect sớm.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Nâng `proxy_read_timeout` trên server lên 10 phút giúp hệ điều hành giữ nguyên IP Wi-Fi ảo cho điện thoại dùng 4G",
+        "Chỉ cần tắt kiểm tra TLS SNI trên app di động để trạm 4G tự nối lại cùng phiên socket mà không cần handshake mới",
+        "TCP cũ bị treo do đổi IP; lắng nghe sự kiện đổi mạng + heartbeat ngắn để hủy socket cũ và reconnect đồng bộ ngay",
+        "TCP tự động chuyển địa chỉ IP nguồn trong khung RFC 6455 nên phiên WebSocket cũ vẫn chạy tiếp không cần nối lại"
+      ],
+      "points": 2,
+      "question": "Người dùng app di động bước ra khỏi văn phòng, điện thoại chuyển từ Wi-Fi sang 4G làm đổi địa chỉ IP nguồn. Điều gì xảy ra với kết nối WebSocket cũ và cách xử lý đúng?",
+      "questionType": "single",
+      "analogy": "Đổi số điện thoại giữa cuộc gọi làm dây cũ không còn nghe được nữa — phải chủ động quay số gọi lại nhanh thay vì chờ im lặng.",
+      "hint": "TCP thuần định danh kết nối bằng bộ 4 `(src_ip, src_port, dst_ip, dst_port)`.",
+      "level": "apply",
+      "topic": "ws-resilience-reconnect",
+      "optionExplanations": {
+        "0": "Server không thể định tuyến gói tin trả về cho một IP Wi-Fi cục bộ mà thiết bị đã rời bỏ.",
+        "1": "Tắt TLS không sửa được đứt gãy IP tầng TCP và còn tạo lỗ hổng bảo mật nghiêm trọng.",
+        "3": "TCP chuẩn không có Connection Migration như QUIC/HTTP3; đổi IP làm gãy kết nối cũ ngay."
+      }
+    },
+    {
+      "correctIndices": [0, 3],
+      "durationSeconds": 90,
+      "explanation": "Trình duyệt throttle timer nền xuống >=1s hoặc 1 phút, trong khi phản hồi `Pong` cho khung `Ping` RFC 6455 từ server vẫn do tầng mạng trình duyệt xử lý tự động. Kết hợp pause heartbeat client khi background và chủ động check/resync lúc `visible`/resume là giải pháp tối ưu. Chốt ngắn: \"Đừng tin timer ở nền; dùng server `Ping` và check/resync khi tab hiện lại.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Khi `visibilitychange` chuyển về `visible` hoặc app resume, kiểm tra ngay kết nối và đồng bộ lại trạng thái mới nhất",
+        "Chạy vòng lặp `while(true)` không nghỉ trong tab ẩn để ép nhân trình duyệt không bao giờ throttle JS heartbeat",
+        "Tăng chu kỳ client gửi JSON ping lên 50 lần/giây mỗi khi người dùng chuyển sang ứng dụng khác để giữ kết nối nóng",
+        "Nới ngưỡng timeout phía client khi ở nền (hoặc ưu tiên server gửi RFC `Ping` vì browser vẫn tự `Pong` ở background)"
+      ],
+      "points": 2,
+      "question": "Trình duyệt bóp timer nền (`setInterval`) khi tab ẩn, còn mobile tạm dừng app khi vào background (`AppState`), gây báo động rớt mạng giả. Những điều chỉnh nào hợp lý?",
+      "questionType": "multi",
+      "analogy": "Khi người dùng gập sách ngủ trưa, đừng tưởng họ bỏ đi; đợi lúc mở mắt lại thì xem lại đúng trang cần cập nhật.",
+      "hint": "Tập trung vào hành vi timer bị throttle và bước khôi phục khi tab/app hiện lại.",
+      "level": "apply",
+      "topic": "ws-resilience-reconnect",
+      "optionExplanations": {
+        "1": "Vòng lặp busy-wait ngốn cạn pin/CPU và vẫn bị trình duyệt hiện đại đóng băng hoặc kill tab.",
+        "2": "Bắn ping dày khi chạy nền làm hao pin, tốn băng thông vô ích và không vượt qua được cơ chế đóng băng timer."
+      }
+    },
+    {
+      "correctIndices": [0, 2],
+      "durationSeconds": 90,
+      "explanation": "Phía client không phải lúc nào cũng đáng tin hoặc có thể còn chạy bản JS cũ thiếu jitter. Load-shedding ở backend (`503 Retry-After` + admission bucket) cùng tối giản DB queries lúc kết nối vừa mở bảo vệ cụm hồi phục nhanh chóng. Chốt ngắn: \"Backend luôn cần `503 Retry-After` rate-limit upgrade và giảm tải DB lúc connect.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Tránh truy vấn DB nặng hàng loạt ngay trong hàm `onConnection`; tải lười dữ liệu cần thiết và dùng cache cho snapshot",
+        "Tạm thời tăng timeout của auth DB lên `300s` để toàn bộ request handshake kẹt lại chờ không bao giờ trả mã lỗi HTTP",
+        "Áp token-bucket admission rate limit tại bước HTTP upgrade, trả `503` kèm header `Retry-After` khi vượt ngưỡng nạp",
+        "Tự động từ chối bằng cách đóng TCP âm thầm không hồi đáp HTTP để buộc mọi trình duyệt thử lại ngay sau 10 mili-giây"
+      ],
+      "points": 2,
+      "question": "Ngoài jitter phía client, phía backend nên trang bị những lớp phòng thủ nào để sống sót qua cơn bão reconnect thực tế từ hàng trăm nghìn thiết bị?",
+      "questionType": "multi",
+      "analogy": "Không chỉ bảo khách xếp hàng rải đều, sảnh đón cũng phải có rào điều tiết nhịp vào cửa để bàn kiểm vé không sập.",
+      "hint": "Bảo vệ gateway ở ngay rìa HTTP upgrade và tách rời phụ thuộc DB nặng.",
+      "level": "apply",
+      "topic": "ws-resilience-reconnect",
+      "optionExplanations": {
+        "1": "Giữ hàng chục nghìn request treo chờ làm cạn kiệt connection pool và RAM, kéo sập dây chuyền cả hệ thống.",
+        "3": "Tạo phản ứng retry nhanh gấp bội và không gửi được tín hiệu giãn tải `Retry-After`."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 45,
+      "explanation": "Khi consumer chậm, TCP flow control dừng đẩy byte xuống dây, nhưng nếu server tiếp tục gọi `send()` mà không kiểm tra `bufferedAmount` hay giới hạn channel, hàng đợi heap sẽ ăn hết RAM pod rồi bị OOMKill. Chốt ngắn: \"Slow consumer + write queue không chặn trần = pod gateway OOMKilled.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Bộ thu gom rác GC tự động tắt hoàn toàn khi có trên 1.000 kết nối TCP đồng thời ở trạng thái `ESTABLISHED`",
+        "Hàng đợi outbound trên user-space heap phình không giới hạn vì server đẩy nhanh hơn tốc độ client gửi TCP ACK",
+        "Trình duyệt trên mạng 3G tự động gửi ngược lại bản sao frame cũ khiến gateway phải lưu hai lần mọi tin nhắn",
+        "Cổng mạng nội bộ của pod Kubernetes tự mở rộng RAM cho bảng ARP khi phát hiện tỉ lệ mất gói tăng trên mạng 3G"
+      ],
+      "points": 1,
+      "question": "Trong hệ thống broadcast giá chứng khoán, chỉ vài trăm thiết bị 3G yếu không đọc kịp dữ liệu khiến một pod gateway 4 GB RAM liên tục bị `OOMKilled`. Nguyên nhân cốt lõi là gì?",
+      "questionType": "single",
+      "analogy": "Cả trăm xe tải cứ đổ thêm hàng vào nhà kho riêng của một khách quên ra lấy cho tới khi sập mái.",
+      "hint": "Khi OS send buffer đầy, các lệnh `send()` liên tiếp từ app sẽ đổ dồn đi đâu?",
+      "level": "recognize",
+      "topic": "ws-backpressure-perf",
+      "optionExplanations": {
+        "0": "GC vẫn chạy bình thường, nhưng không thể thu hồi các buffer đang nằm sống trong write queue của socket chậm.",
+        "2": "Trình duyệt không phản chiếu lại gói broadcast; nút thắt là chiều ghi xuống socket chậm.",
+        "3": "Mạng di động không ảnh hưởng kích thước bảng ARP cục bộ trong cụm Kubernetes."
+      }
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 45,
+      "explanation": "Mọi socket L7 proxy nắm giữ cả hai đầu (downstream client và upstream pod), nên 40k user tốn ~80k FD (chưa kể log/file khác). Luôn rà đồng thời `ulimit -n`, `worker_rlimit_nofile`, `fs.file-max` và `somaxconn`. Chốt ngắn: \"Proxy L7 tốn 2 FD cho mỗi kết nối WebSocket client.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Khoảng 1.024 FD cố định vì Nginx lưu trữ toàn bộ trạng thái kết nối nhị phân trong shared memory thay vì FD OS",
+        "Khoảng 20.000 FD nhờ Nginx tự động chia sẻ chung một descriptor mạng cho hai người dùng có cùng nhà mạng ISP",
+        "Khoảng 40.000 FD vì Nginx ghép toàn bộ các kết nối upstream tới backend vào duy nhất một socket TCP dùng chung",
+        "Khoảng 80.000 FD vì mỗi phiên chiếm 1 FD hướng client và 1 FD hướng backend, nên cần tăng `ulimit -n` tương ứng"
+      ],
+      "points": 1,
+      "question": "Một Reverse Proxy (Nginx) đứng trước cụm WebSocket phục vụ 40.000 người dùng đồng thời. Chỉ xét riêng số file descriptor (`FD`) cho lưu lượng WebSocket này, Nginx đang giữ khoảng bao nhiêu FD?",
+      "questionType": "single",
+      "analogy": "Người phiên dịch đứng giữa phải giữ hai chiếc điện thoại cùng lúc — một nghe khách, một nói với quầy sau.",
+      "hint": "Mỗi kết nối đi qua L7 proxy gồm một socket với client và một socket với upstream backend.",
+      "level": "recognize",
+      "topic": "ws-backpressure-perf",
+      "optionExplanations": {
+        "0": "Mỗi kết nối TCP sống đều tiêu tốn FD trong OS; 1.024 là trần `nofile` mặc định hay làm proxy sập sớm.",
+        "1": "Mỗi phiên TCP/TLS độc lập bắt buộc sở hữu một file descriptor riêng trong kernel.",
+        "2": "Với WebSocket HTTP/1.1, mỗi kết nối client sau `Upgrade` độc quyền một kết nối TCP riêng tới upstream."
+      }
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 60,
+      "explanation": "Với một `src_ip` nối tới đúng một `dst_ip:dst_port`, Linux chỉ có dải cổng tạm mặc định khoảng `32768-60999` (~28k cổng). Cách mở rộng chuẩn: chia ra nhiều upstream IP/pod (hoặc nhiều VIP/cổng backend) và mở rộng `net.ipv4.ip_local_port_range`. Chốt ngắn: \"Mỗi cặp `(src_ip, dst_ip:port)` bị trần ephemeral port; thêm backend IP/VIP hoặc nới dải port.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Giới hạn cứng trong giao thức RFC 6455 cấm một tiến trình máy chủ nắm giữ quá 32.767 kết nối WebSocket đang mở",
+        "Dải bộ nhớ `tcp_rmem` tự động vô hiệu hóa thêm kết nối khi một upstream backend không bật nén `permessage-deflate`",
+        "Cạn dải ephemeral port cục bộ của proxy khi mọi kết nối đều dùng chung cặp `(src_ip, dst_ip:dst_port)` duy nhất",
+        "Thuật toán SHA-1 trong handshake sinh trùng lặp chuỗi `Sec-WebSocket-Accept` sau khoảng 28.000 lần bắt tay mới"
+      ],
+      "points": 1,
+      "question": "Một node Nginx đã nâng `ulimit -n` lên `500000` nhưng vẫn báo `Cannot assign requested address` khi mở quá ~28.000 kết nối WebSocket tới duy nhất một địa chỉ upstream `10.0.1.10:8080`. Lý do là gì?",
+      "questionType": "single",
+      "analogy": "Dù tòa nhà có 500.000 phòng, tổng đài chỉ có khoảng 28.000 số máy lẻ mặc định để gọi tới đúng một số hotline.",
+      "hint": "Nhớ bộ bốn `(src_ip, src_port, dst_ip, dst_port)` xác định duy nhất một socket TCP.",
+      "level": "understand",
+      "topic": "ws-backpressure-perf",
+      "optionExplanations": {
+        "0": "RFC 6455 không có bất kỳ giới hạn số lượng kết nối đồng thời nào trên một tiến trình.",
+        "1": "Không bật nén tiết kiệm RAM hơn chứ không bao giờ gây lỗi `Cannot assign requested address`.",
+        "3": "Không gian SHA-1 là `2^160`, xác suất đụng độ gần bằng 0 tuyệt đối."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 60,
+      "explanation": "JSON dễ debug trong tab Network -> WS nhưng lặp lại key text dài, tốn CPU parse và tạo rác chuỗi GC. Binary framing (`0x2`) như Protobuf/MessagePack cắt gọn byte wire, parse nhanh hơn nhiều và có schema chặt chẽ — chỉ cần bổ sung decoder nhỏ cho công cụ debug. Chốt ngắn: \"Protobuf/MsgPack giảm byte và CPU/GC nhưng khó đọc thô trong DevTools hơn JSON.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Bắt buộc phải viết lại toàn bộ handshake RFC 6455 sang giao thức HTTP/3 trước khi gửi được khung nhị phân `0x2`",
+        "Giảm 30-70% băng thông, hạ CPU parse và áp lực GC, đổi lại khó debug bằng mắt trong DevTools hơn văn bản JSON",
+        "Loại bỏ hoàn toàn nguy cơ OOM khi slow consumer không đọc kịp vì frame nhị phân không bao giờ vào bộ đệm TCP",
+        "Tăng đáng kể băng thông do phải kèm Base64 nhưng bù lại trình duyệt đọc trực tiếp dữ liệu nhị phân dễ hơn JSON"
+      ],
+      "points": 1,
+      "question": "Với hệ thống telemetry xe hoặc sổ lệnh chứng khoán bắn 20.000 bản tin/giây, chuyển WebSocket payload từ JSON sang Protobuf/MessagePack mang lại đánh đổi chính xác nào?",
+      "questionType": "single",
+      "analogy": "Dùng mã vạch quét nhanh hơn và gọn hơn hóa đơn viết chữ, nhưng mắt thường khó đọc trực tiếp.",
+      "hint": "So sánh chi phí băng thông/CPU với khả năng quan sát trực tiếp trong DevTools.",
+      "level": "understand",
+      "topic": "ws-backpressure-perf",
+      "optionExplanations": {
+        "0": "WebSocket gốc trên HTTP/1.1 hỗ trợ sẵn binary frame opcode `0x2` không cần HTTP/3.",
+        "2": "Payload nhỏ hơn giúp chịu tải tốt hơn nhưng vẫn bắt buộc có backpressure chống slow consumer OOM.",
+        "3": "Binary frame (`0x2`) gửi bytes thô trực tiếp, không cần Base64 và luôn nhỏ hơn JSON chứ không lớn hơn."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 60,
+      "explanation": "Với C100K, mỗi zlib context giữ cửa sổ nén/giải nén (mặc định có thể hàng trăm KB/socket nếu không hạ `windowBits` hay `memLevel`) ngốn hàng GB RAM dù message rất nhỏ. Ngoài ra, nén dữ liệu chứa cả secret và input do attacker kiểm soát mở ra tấn công kiểu CRIME/BREACH. Chốt ngắn: \"Mặc định tắt `permessage-deflate` ở C100K+; chỉ bật có ngưỡng và không nén secret.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Nó biến toàn bộ dữ liệu UTF-8 text thành kích thước cố định 125 byte khiến client không thể ghép các mảnh tin dài",
+        "Mỗi socket giữ ngữ cảnh nén zlib làm RAM vọt lên hàng GB, tăng CPU fan-out và lộ kênh phụ độ dài khi nén kèm bí mật",
+        "Bật nén tự động gom mọi frame `Ping` vào cùng luồng payload nên proxy tầng L7 không phát hiện được hoạt động giữ nhịp",
+        "Phần mở rộng `permessage-deflate` bị chuẩn RFC 6455 cấm trên `wss://` khiến kết nối mất toàn bộ mã hóa tầng TLS"
+      ],
+      "points": 1,
+      "question": "Tại sao việc bật mặc định `permessage-deflate` trên gateway gánh 100.000 kết nối JSON nhỏ thường là cái bẫy sản xuất nguy hiểm?",
+      "questionType": "single",
+      "analogy": "Cấp riêng một máy ép chân không kèm nhân viên cho từng phong bì nhỏ khiến chi phí nhà xưởng đội lên gấp chục lần.",
+      "hint": "Xét chi phí cửa sổ trượt zlib theo từng socket, CPU và rò rỉ độ dài kiểu CRIME/BREACH.",
+      "level": "understand",
+      "topic": "ws-backpressure-perf",
+      "optionExplanations": {
+        "0": "Nén zlib không biến frame thành cố định 125 byte và không ảnh hưởng cơ chế fragmentation.",
+        "2": "Control frame (`ping`, `pong`, `close`) không bị nén theo chuẩn `permessage-deflate` RFC 7692.",
+        "3": "Nó vẫn chạy trên `wss://`, nhưng chính sự kết hợp nén + dữ liệu bí mật + input attacker mới tạo rủi ro kiểu CRIME/BREACH."
+      }
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 60,
+      "explanation": "Serialize một lần sang `Buffer` UTF-8 tránh 49.999 lần duyệt object và encode lặp lại, giảm mạnh rác GC và áp lực event loop. Đồng thời tắt nén từng message nhỏ (hoặc pre-compress một lần) giúp fan-out nhanh gấp nhiều lần. Chốt ngắn: \"Serialize một lần thành `Buffer` dùng chung trước khi lặp fan-out.\"",
+      "mediaContent": "// Đoạn code bị báo khóa event loop Node.js mỗi khi broadcast phòng 50k user\nfunction broadcast(room, event) {\n  for (const ws of room.clients) {\n    if (ws.readyState === WebSocket.OPEN) {\n      ws.send(JSON.stringify(event));\n    }\n  }\n}",
+      "mediaType": "code",
+      "options": [
+        "Đổi vòng lặp `for...of` sang `Promise.all(clients.map(...))` nhưng vẫn giữ nguyên lệnh `JSON.stringify` ở bên trong",
+        "Gắn thêm từ khóa `await` trước từng lệnh `ws.send(...)` để ép V8 chia đều thời gian CPU cho từng người dùng",
+        "Tăng giới hạn `maxPayload` trên đối tượng server lên 100 MB để engine mạng không kiểm tra độ dài chuỗi mỗi lần gửi",
+        "Serialize `JSON.stringify` sang `Buffer` dùng chung một lần trước vòng lặp rồi gửi và tắt `compress` tin nhỏ"
+      ],
+      "points": 2,
+      "question": "Tối ưu nào ít thay đổi nhất nhưng mang lại cải thiện CPU và độ trễ fan-out lớn nhất cho đoạn mã trên?",
+      "questionType": "single",
+      "analogy": "Photo sẵn 50.000 tờ thông báo giống nhau một bản gốc rồi phát đi, thay vì chép tay lại từ đầu 50.000 lần.",
+      "hint": "Đưa tác vụ giống hệt nhau ra ngoài vòng lặp `for`.",
+      "level": "apply",
+      "topic": "ws-backpressure-perf",
+      "optionExplanations": {
+        "0": "`Promise.all` không song song hóa CPU đơn luồng Node.js và vẫn chạy lại `JSON.stringify` đủ 50.000 lần.",
+        "1": "Chờ lần lượt từng socket gửi xong khiến tổng độ trễ phòng 50k tăng vọt tới hàng chục giây.",
+        "2": "`maxPayload` chỉ kiểm soát chiều nhận vào (inbound), không tối ưu tốc độ broadcast chiều ra."
+      },
+      "trace": [
+        {
+          "line": 4,
+          "note": "Gọi JSON.stringify lặp lại 50.000 lần cho cùng 1 object."
+        },
+        {
+          "line": 5,
+          "note": "Cấp phát chuỗi mới & encode UTF-8 lại trên từng socket."
+        }
+      ]
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 60,
+      "explanation": "Backpressure luôn phụ thuộc ngữ nghĩa dữ liệu: dữ liệu ghi đè được (telemetry, giá live, con trỏ) dùng drop-oldest/coalesce để giữ kết nối mượt; dữ liệu tuần tự không mất (chat, lệnh giao dịch) phải cắt socket chậm để bảo vệ pod, sau đó client tự reconnect và sync bù bằng `seq`. Chốt ngắn: \"Giá live: drop/coalesce; chat có thứ tự: ngắt socket chậm để client resync.\"",
+      "mediaContent": "const MAX_BUF = 1 * 1024 * 1024;\nfunction pushToClient(ws, bytes, kind) {\n  if (ws.bufferedAmount > MAX_BUF) {\n    // cần quyết định chính sách backpressure theo kind: 'tick' | 'chat'\n  }\n  ws.send(bytes);\n}",
+      "mediaType": "code",
+      "options": [
+        "Đẩy tạm mọi gói vượt ngưỡng của cả hai luồng vào chung một mảng global RAM để một timer phát lại sau mỗi 60 giây",
+        "Với cả `tick` và `chat`, cứ âm thầm bỏ qua mọi gói mới cho đến khi `bufferedAmount` tự giảm dần xuống dưới ngưỡng",
+        "Với `tick` thì ngắt kết nối vĩnh viễn luôn; với `chat` thì tăng `MAX_BUF` không giới hạn để đảm bảo không bao giờ rớt",
+        "Với `tick` thì drop/coalesce giữ bản mới nhất; với `chat` thì đóng socket (`1013`/`1008`) để client reconnect rồi resync"
+      ],
+      "points": 2,
+      "question": "Xử lý chính sách backpressure nào đúng nghiệp vụ cho hai luồng `tick` (bảng giá live) và `chat` (tin nhắn cần đủ thứ tự)?",
+      "questionType": "single",
+      "analogy": "Bảng tỷ số cứ hiện điểm mới nhất thay điểm cũ; còn hợp đồng trao đổi từng dòng thì thà hẹn gọi lại đọc bù còn hơn bỏ sót.",
+      "hint": "Giá cũ có thể bỏ qua nhường giá mới, nhưng chat không được âm thầm làm biến mất tin giữa câu.",
+      "level": "apply",
+      "topic": "ws-backpressure-perf",
+      "optionExplanations": {
+        "0": "Dồn sang mảng global RAM chỉ chuyển nơi chứa rác chứ không giải quyết OOM khi slow consumer tiếp tục chậm.",
+        "1": "Âm thầm drop tin `chat` làm mất dữ liệu vĩnh viễn và lệch lịch sử giữa các thành viên mà client không biết.",
+        "2": "Đóng ngắt quá gắt luồng `tick` tạo bão reconnect vô ích, còn bỏ trần `MAX_BUF` với `chat` dẫn thẳng đến OOM pod."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Ngưỡng high-water mark cho từng kết nối là 1 MiB."
+        },
+        {
+          "line": 3,
+          "note": "Số byte đang xếp hàng chưa thoát kịp xuống TCP."
+        }
+      ]
+    },
+    {
+      "correctIndices": [0, 2],
+      "durationSeconds": 90,
+      "explanation": "I/O multiplexing (`epoll`/`kqueue`) cho phép một số ít thread quản lý hàng trăm nghìn socket rảnh. Kết hợp hạ default `tcp_rmem`/`tcp_wmem` và `ulimit -n`/`fs.file-max` đủ lớn giữ bộ nhớ kernel ở mức hợp lý (tính theo hàng trăm MB thay vì nhiều GB). Chốt ngắn: \"C100K idle cần `epoll`/`kqueue`, đủ `nofile` và tinh chỉnh gọn `tcp_rmem`/`tcp_wmem`.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Giảm kích thước tối thiểu/mặc định của `tcp_rmem` và `tcp_wmem` để 100k socket rảnh không chiếm nhiều GB kernel buffer",
+        "Đặt bộ đệm đọc/ghi cố định 16 MB cho mọi socket ngay lúc `accept()` bất kể kết nối chỉ truyền tin nhắn vài trăm byte",
+        "Dùng kiến trúc non-blocking I/O dựa trên `epoll`/`kqueue` (Go netpoll, Rust tokio, Node) thay vì 1 OS thread mỗi socket",
+        "Ép toàn bộ socket sang chế độ blocking `read()` trên pool 100.000 OS thread để kernel tự chuyển ngữ cảnh nhanh hơn"
+      ],
+      "points": 2,
+      "question": "Bạn tối ưu một pod Linux để giữ ổn định 100.000 kết nối WebSocket rảnh (idle) nhưng tiết kiệm RAM kernel nhất có thể. Những tinh chỉnh nào đúng hướng?",
+      "questionType": "multi",
+      "analogy": "Thay vì phát cho mỗi hành khách ngồi chờ một chiếc vali rỗng khổng lồ, chỉ cấp túi nhỏ vừa đủ khi thực sự có hàng.",
+      "hint": "Tập trung vào I/O multiplexing, kích thước đệm TCP mặc định và giới hạn FD.",
+      "level": "apply",
+      "topic": "ws-backpressure-perf",
+      "optionExplanations": {
+        "1": "Bộ đệm cố định 16 MB * 100k socket làm máy chủ cạn sạch hàng terabyte RAM ngay lập tức.",
+        "3": "100k OS thread tốn hàng trăm GB stack và nghẽn nặng vì context switching liên tục."
+      }
+    },
+    {
+      "correctIndices": [1, 2, 3],
+      "durationSeconds": 90,
+      "explanation": "Rò rỉ RAM trên WS server ổn định số socket thường rơi vào 3 nhóm kinh điển: (1) forgotten cleanup trong `room Map`/event emitter khi gặp `1006`/error, (2) hàng đợi outbound phình do slow consumer, và (3) native/zlib buffer của `permessage-deflate`. Chốt ngắn: \"RSS tăng khi socket đi ngang -> soi cleanup `Map`, `bufferedAmount` và zlib context.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Mã GUID công khai trong RFC 6455 tự động dài ra sau mỗi lần server thực hiện bước tính toán `Sec-WebSocket-Accept`",
+        "Tổng `bufferedAmount` của nhóm slow consumer đang âm thầm tích lũy trên write queue vì thiếu ngưỡng ngắt bảo vệ",
+        "Tham chiếu socket đóng bất thường chưa xóa khỏi `Map`/`Set` danh sách phòng hoặc listener event chưa được gỡ bỏ",
+        "Bối cảnh bộ nhớ zlib của `permessage-deflate` bị giữ lại quá lớn hoặc giải phóng chậm khi kết nối xoay vòng liên tục"
+      ],
+      "points": 2,
+      "question": "Số lượng user online giữ nguyên ở mức 20.000, nhưng RSS RAM của pod gateway tăng đều mỗi giờ rồi chết OOM. Bạn cần ưu tiên kiểm tra những thủ phạm nào?",
+      "questionType": "multi",
+      "analogy": "Số khách đứng yên nhưng kho càng lúc càng chật thì chỉ có hàng ứ, túi rác chưa dọn hoặc thẻ ra vào quên thu hồi.",
+      "hint": "Tìm các cấu trúc tích tụ theo thời gian trên cả socket sống lẫn socket đã đóng.",
+      "level": "apply",
+      "topic": "ws-backpressure-perf",
+      "optionExplanations": {
+        "0": "GUID là chuỗi hằng cố định 36 ký tự không bao giờ thay đổi kích thước theo thời gian."
+      }
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 45,
+      "explanation": "API `new WebSocket(url, protocols)` trong trình duyệt không nhận tham số `headers` tùy biến. Vì vậy các hệ thống web dùng cookie `HttpOnly; SameSite` hoặc mẫu đổi ticket ngẫu nhiên ngắn hạn trước khi mở kết nối (hoặc gửi auth frame đầu tiên sau connect). Chốt ngắn: \"Browser `new WebSocket()` không set được header `Authorization` tùy ý.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Header `Authorization` luôn bị Nginx và AWS ALB mặc định xóa trắng mỗi khi thấy từ khóa `Upgrade: websocket`",
+        "Các ký tự chữ cái hoa thường bên trong chuỗi JWT luôn xung đột trực tiếp với quy tắc parse header `Sec-WebSocket-Key`",
+        "Giao thức RFC 6455 nghiêm cấm sự tồn tại của header `Authorization` trong mọi yêu cầu HTTP/1.1 gửi từ client",
+        "Chuẩn WHATWG `WebSocket` trên trình duyệt không cung cấp API cho JS tùy biến header HTTP ở yêu cầu handshake"
+      ],
+      "points": 1,
+      "question": "Tại sao lập trình viên không thể gắn trực tiếp header `Authorization: Bearer <jwt>` khi gọi `new WebSocket(url)` trên trình duyệt?",
+      "questionType": "single",
+      "analogy": "Biểu mẫu gọi cửa chỉ có hai ô điền địa chỉ và tên kênh, không có chỗ dán phong bì giấy tờ riêng.",
+      "hint": "Đây là hạn chế cố ý của chuẩn API `WebSocket` phía browser.",
+      "level": "recognize",
+      "topic": "ws-security-auth",
+      "optionExplanations": {
+        "0": "Các client non-browser (Node/Go/curl) vẫn gửi được `Authorization` qua Nginx/ALB hoàn toàn bình thường.",
+        "1": "Header `Authorization` tách biệt hoàn toàn với `Sec-WebSocket-Key` và không hề xung đột ký tự.",
+        "2": "RFC 6455 không cấm header này ở tầng giao thức; hạn chế chỉ nằm trong API JavaScript của trình duyệt."
+      }
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 60,
+      "explanation": "Dù TLS bảo vệ query string khi bay trên mạng, URL đầy đủ lại xuất hiện nguyên văn trong access log reverse proxy, CloudWatch/ELK, APM trace, lịch sử trình duyệt và telemetry. JWT dài hạn lọt vào đó cho phép bất kỳ ai đọc log chiếm quyền phiên trong 1 giờ. Chốt ngắn: \"Cấm đặt JWT dài hạn trên URL query string vì rò rỉ khắp các hệ thống log.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Đưa token lên URL làm trình duyệt tự động hạ cấp đường truyền `wss://` xuống `ws://` không mã hóa vì xung đột TLS",
+        "Mã hóa TLS (`wss://`) chỉ bảo vệ phần body của HTTP request và hoàn toàn không mã hóa phần URL query string",
+        "Token nằm trần ở log Nginx/ALB, APM và browser history, dễ bị đánh cắp rồi dùng lại tới khi hết hạn",
+        "Mọi server HTTP/1.1 đều tự động cắt bỏ chuỗi query string dài hơn 32 byte trước khi chuyển sang bộ xử lý nâng cấp"
+      ],
+      "points": 1,
+      "question": "Rủi ro bảo mật nghiêm trọng nhất khi truyền trực tiếp access JWT sống 1 giờ lên query string `wss://rt.example.com/ws?token=<jwt>` là gì?",
+      "questionType": "single",
+      "analogy": "In nguyên mật khẩu nhà lên mặt ngoài phong bì nên bưu tá, camera cổng và sổ lưu kho đều chụp lại hết.",
+      "hint": "Nghĩ về tất cả những nơi ghi lại nguyên văn URL yêu cầu HTTP.",
+      "level": "understand",
+      "topic": "ws-security-auth",
+      "optionExplanations": {
+        "0": "Tham số query không bao giờ làm trình duyệt hạ cấp giao thức bảo mật từ `wss://` xuống `ws://`.",
+        "1": "TLS mã hóa cả request line (path + query string) lẫn header trên đường truyền; rủi ro nằm ở log phía server/client.",
+        "3": "URL thường hỗ trợ tới vài KB nên JWT không bị cắt, nó vẫn tới được server và bị ghi nguyên vào access log."
+      }
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 60,
+      "explanation": "Khác `fetch`/`XMLHttpRequest`, Same-Origin Policy không chặn JS ở `https://evil.example` mở `new WebSocket('wss://app.victim.com/ws')`, và trình duyệt vẫn tự đính cookie phiên của `victim.com`. Nếu server không kiểm tra chặt `Origin` ở bước upgrade, trang độc hại giao tiếp hai chiều với tài khoản nạn nhân. Chốt ngắn: \"CORS không chặn CSWSH — xác thực bằng cookie bắt buộc kiểm chặt `Origin`.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Vì kẻ tấn công luôn có thể ép server gửi khóa riêng tư TLS bên trong payload của mã đóng `1006` về trình duyệt",
+        "Vì giao thức WebSocket luôn buộc trình duyệt tự gửi kèm toàn bộ dữ liệu `localStorage` của nạn nhân sang trang độc hại",
+        "Vì các header `Access-Control-Allow-Origin` làm vô hiệu hóa chứng chỉ TLS và hạ cấp tự động phiên WS về plaintext",
+        "CORS chỉ bảo vệ `fetch`/XHR; trang độc hại vẫn mở được WS kèm cookie nạn nhân nếu server bỏ qua kiểm tra `Origin`"
+      ],
+      "points": 1,
+      "question": "Tại sao cơ chế **CSWSH (Cross-Site WebSocket Hijacking)** vẫn xảy ra ngay cả khi ứng dụng API REST đã cấu hình chặt CORS?",
+      "questionType": "single",
+      "analogy": "Dán biển cấm đọc trộm thư ở quầy REST nhưng lại để ngỏ cửa bên WS cho bất kỳ ai dùng danh thiếp của nạn nhân.",
+      "hint": "CORS và Same-Origin Policy không kiểm soát bắt tay mở `new WebSocket()` từ domain khác.",
+      "level": "understand",
+      "topic": "ws-security-auth",
+      "optionExplanations": {
+        "0": "Mã `1006` không đi trên dây và server không bao giờ gửi khóa TLS trong Close frame.",
+        "1": "Trang khác không đọc được `localStorage`; chỉ cookie xác thực của miền đích được trình duyệt tự gắn kèm request.",
+        "2": "Header CORS không ảnh hưởng chứng chỉ TLS hay giao thức mã hóa `wss://`."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 60,
+      "explanation": "Trình duyệt cấm JS giả mạo `Origin`, nên allow-list khớp tuyệt đối (scheme + host + port) chặn đứng CSWSH hiệu quả. Tuy nhiên client ngoài trình duyệt tùy ý gửi `Origin` giả, vì thế luôn tách rõ: `Origin` chống lợi dụng trình duyệt, auth ticket/cookie/JWT xác thực danh tính. Chốt ngắn: \"Khớp exact `Origin` chặn CSWSH trình duyệt; vẫn bắt buộc auth riêng.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Kiểm tra chặt `Origin` bảo vệ luồng cookie khỏi CSWSH trên trình duyệt, nhưng không thay thế xác thực hay phân quyền",
+        "Chỉ cần dùng biểu thức `origin.includes(\"example.com\")` là chặn an toàn tuyệt đối mọi trang giả mạo subdomain độc hại",
+        "Giả mạo `Origin` là bất khả thi với cả script curl/Go nên allow-list `Origin` đủ thay thế luôn token xác thực",
+        "Phải tắt hoàn toàn kiểm tra `Origin` nếu có app mobile kết nối vì mọi thư viện WS mobile đều bắt buộc gửi `Origin: *`"
+      ],
+      "points": 1,
+      "question": "Một API WebSocket hỗ trợ cả web browser (dùng cookie) lẫn ứng dụng CLI/mobile (không dùng trình duyệt). Hiểu thế nào cho đúng về vai trò của việc allow-list header `Origin`?",
+      "questionType": "single",
+      "analogy": "Kiểm tra phù hiệu trường giúp chặn học sinh trường khác bị lừa đi nhờ, nhưng kẻ gian cầm máy tự in phù hiệu giả vẫn phải quét thẻ.",
+      "hint": "Non-browser client có thể tự đặt bất kỳ chuỗi `Origin` nào nó muốn.",
+      "level": "understand",
+      "topic": "ws-security-auth",
+      "optionExplanations": {
+        "1": "`includes(\"example.com\")` bị qua mặt ngay bởi `https://example.com.evil.net`; phải so khớp exact origin hoặc allow-list đầy đủ.",
+        "2": "Mọi script non-browser đặt header `Origin: https://app.example.com` tùy ý trong một dòng code.",
+        "3": "App mobile không gửi cookie trình duyệt kiểu CSWSH; endpoint token riêng hoặc bỏ qua `Origin` khi dùng header Bearer."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 60,
+      "explanation": "Mẫu one-time ticket kết hợp `POST /ws-ticket` + `GETDEL` nguyên tử (Redis 6.2+) triệt tiêu cả rò rỉ token dài hạn lẫn replay song song. Nếu ai đó định lách query bằng `Sec-WebSocket-Protocol: token.<t>`, nhớ rằng trình duyệt sẽ fail handshake nếu server không chọn và phản hồi đúng subprotocol khớp, và header đó vẫn hay xuất hiện trong log proxy. Chốt ngắn: \"Dùng ticket mờ TTL 30s + `GETDEL` nguyên tử; tránh lạm dụng `Sec-WebSocket-Protocol`.\"",
+      "mediaContent": "// Bước 1: Client gọi HTTPS POST /api/ws-ticket (gắn Authorization Bearer)\n// Bước 2: Server sinh random 32B -> Redis SET ws:ticket:<t> <userJson> EX 30\n// Bước 3: Client mở wss://rt.example.com/ws?ticket=<t>\n// Bước 4: Lúc upgrade, server gọi:",
+      "mediaType": "code",
+      "options": [
+        "Tiêu thụ nguyên tử bằng `GETDEL` (hoặc Lua script); nếu dùng `Sec-WebSocket-Protocol` phải echo đúng tên hoặc dễ gãy",
+        "Lưu ticket dạng JWT đầy đủ `email + role` ngay trên URL để khỏi cần gọi Redis kiểm tra ở bước HTTP upgrade",
+        "Tăng TTL của ticket lên 24 giờ và giữ nguyên trên Redis để tránh bắt user xin lại vé mỗi khi rớt mạng di động",
+        "Dùng `GET` trước rồi `DEL` sau cho dễ debug, vì hai lệnh mạng tách rời vẫn không thể bị hai socket gọi trúng cùng lúc"
+      ],
+      "points": 2,
+      "question": "Phương án tiêu thụ ticket nào ở Bước 4 an toàn nhất (và lưu ý gì nếu đội khác định chở ticket qua `Sec-WebSocket-Protocol`)?",
+      "questionType": "single",
+      "analogy": "Xé vé ngay khoảnh khắc soi đèn nhận diện trên cùng một động tác tay để hai người không cùng chen qua bằng một vé.",
+      "hint": "Tránh race condition đọc rồi mới xóa tách rời hai lệnh.",
+      "level": "apply",
+      "topic": "ws-security-auth",
+      "optionExplanations": {
+        "1": "Lại gây lộ dữ liệu trong log và không còn khả năng xóa dùng một lần (one-time) nguyên tử.",
+        "2": "Vé sống 24 giờ và không xóa biến nó trở lại thành token dài hạn nguy hiểm hệt JWT query string.",
+        "3": "Gửi song song 2 handshake với cùng ticket có thể khiến cả hai lệnh `GET` đều thấy vé hợp lệ (replay race)."
+      },
+      "trace": [
+        {
+          "line": 2,
+          "note": "Ticket mờ không chứa claims nhạy cảm, tự hết hạn sau 30s."
+        },
+        {
+          "line": 3,
+          "note": "Dù vào log proxy, ticket nhanh chóng vô hiệu nếu tiêu thụ đúng."
+        },
+        {
+          "line": 4,
+          "note": "Phải đọc và xóa ticket nguyên tử trong cùng 1 lệnh Redis."
+        }
+      ]
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 60,
+      "explanation": "Sau khi nâng cấp `101`, kết nối giữ mở vô thời hạn trừ khi app chủ động cắt. Do đó cần gắn timer theo `exp` (yêu cầu gửi message `reauth` mang ticket/token mới) VÀ lắng nghe sự kiện thu hồi phiên trên backplane (ví dụ kênh `auth:revoke:<userId>`) để chủ động ngắt `4401` ngay lập tức. Chốt ngắn: \"Auth WS phải kèm re-auth trước `exp` và kênh revocation cắt socket tức thì.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Bật lại `permessage-deflate` trên gateway để mỗi frame mới đều phải giải mã lại chữ ký số JWT trước khi đọc payload",
+        "Cấu hình Load Balancer xóa cache DNS sau mỗi 5 phút để tự động ngắt mọi kết nối của nhân viên vừa bị khóa quyền",
+        "WS đã nối không tự re-auth; theo dõi `exp`/kênh revocation để đóng socket (`4401`) hoặc yêu cầu client gia hạn token",
+        "Hạ thời gian sống JWT xuống 1 phút là trình duyệt sẽ tự động hiểu và gọi `ws.close()` ngay khoảnh khắc đồng hồ tới `exp`"
+      ],
+      "points": 2,
+      "question": "Tài khoản nhân viên nghỉ việc bị thu hồi phiên và JWT hết hạn sau 15 phút, nhưng tab dashboard WebSocket đã mở từ sáng vẫn tiếp tục nhận dữ liệu nhạy cảm. Nguyên nhân và cách xử lý đúng là gì?",
+      "questionType": "single",
+      "analogy": "Soát vé lúc 8 giờ sáng không tự mời khách rời ghế lúc 10 giờ nếu bảo vệ không kiểm tra lại hoặc thông báo thu hồi.",
+      "hint": "Xác thực ở bước HTTP `101` không tự hết hạn khi kết nối TCP còn sống.",
+      "level": "apply",
+      "topic": "ws-security-auth",
+      "optionExplanations": {
+        "0": "`permessage-deflate` chỉ nén dữ liệu, hoàn toàn không chứa logic kiểm tra chữ ký hay thời hạn JWT.",
+        "1": "DNS chỉ phân giải trước khi mở TCP mới; socket đang mở vẫn giữ kết nối IP trực tiếp.",
+        "3": "Trình duyệt không kiểm tra claim `exp` JWT để tự đóng kết nối TCP WebSocket đang mở."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 60,
+      "explanation": "Xác thực (authentication) tại handshake không thay thế phân quyền (authorization) cho từng hành động. Kẻ tấn công dễ sửa `msg.roomId` thành phòng không thuộc quyền (IDOR/BOLA) hoặc gửi JSON lồng 10.000 cấp gây crash. Luôn verify ACL (kể cả khi vừa bị kick khỏi phòng), validate schema, giới hạn độ sâu JSON và đặt `maxPayload`. Chốt ngắn: \"Mọi message nhạy cảm đều phải kiểm ACL phòng + validate schema an toàn.\"",
+      "mediaContent": "ws.on('message', async (raw) => {\n  const msg = JSON.parse(raw.toString());\n  if (msg.type === 'send_chat') {\n    await publishToRoom(msg.roomId, ws.user.id, msg.text);\n  }\n});",
+      "mediaType": "code",
+      "options": [
+        "Cho phép client tự chọn `roomId` tùy ý mà không kiểm tra ACL trên từng message, cộng thêm thiếu bảo vệ payload/schema",
+        "Do dùng `async/await` bên trong callback `message` khiến mọi kết nối khác trên cùng pod bị khóa quyền truy cập room",
+        "Do không thực hiện lại phép tính `Sec-WebSocket-Accept` bằng SHA-1 ở đầu mỗi hàm xử lý sự kiện `ws.on(\"message\")`",
+        "Do hàm `publishToRoom` sử dụng `ws.user.id` làm người gửi nên có thể bị tấn công cache poisoning ở trình duyệt khách"
+      ],
+      "points": 2,
+      "question": "Mặc dù người dùng đã xác thực hợp lệ ở bước handshake, lỗ hổng phân quyền nghiêm trọng nào nằm ngay trong đoạn handler trên?",
+      "questionType": "single",
+      "analogy": "Đã qua cổng chính tòa nhà nhưng cứ đọc tên phòng bất kỳ là lễ tân chuyển thư thẳng vào phòng họp mật.",
+      "hint": "Giả sử user chỉ thuộc phòng `public`, nhưng lại gửi `msg.roomId = \"vip-board\"`.",
+      "level": "apply",
+      "topic": "ws-security-auth",
+      "optionExplanations": {
+        "1": "Hàm `async` trả Promise không chặn luồng (nhưng lưu ý cần kiểm thứ tự và xử lý rejection `try/catch`).",
+        "2": "`Sec-WebSocket-Accept` chỉ xuất hiện duy nhất một lần lúc handshake HTTP `101`.",
+        "3": "`ws.user.id` lấy từ phiên server đã xác thực là đúng; lỗ hổng nằm ở `msg.roomId` không kiểm quyền và thiếu parse an toàn."
+      },
+      "trace": [
+        {
+          "line": 2,
+          "note": "Parse JSON trực tiếp không giới hạn độ sâu hay bắt lỗi schema."
+        },
+        {
+          "line": 4,
+          "note": "Tin thẳng msg.roomId từ client mà không kiểm quyền thành viên."
+        }
+      ]
+    },
+    {
+      "correctIndices": [0, 2, 3],
+      "durationSeconds": 90,
+      "explanation": "WebSocket là mục tiêu dễ bị DoS vì mỗi kết nối giữ trạng thái và bỏ qua nhiều luật rate-limit HTTP truyền thống (chỉ đếm request upgrade chứ không đếm 10k frame bên trong). Do đó phải giới hạn kép (handshake + message), chặn `maxPayload`/JSON depth và ép `wss://` + HSTS. Chốt ngắn: \"Hardening WS = `maxPayload` nhỏ + rate limit kép (handshake & msg) + `wss://`/HSTS.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Áp rate limit theo IP cho bước handshake upgrade và token bucket theo user/socket cho tốc độ message gửi lên",
+        "Cho phép `maxPayload` không giới hạn để server nhận trọn frame 2 GB rồi mới chạy `JSON.parse` kiểm tra dung lượng",
+        "Bắt buộc `wss://` với TLS 1.2+ kèm header HSTS trên miền API nhằm chống nghe lén và hạ cấp đường truyền",
+        "Đặt trần `maxPayload` hợp lý (vd 64 KB) và kiểm soát độ sâu JSON/schema để chống bomb payload làm nổ RAM/CPU"
+      ],
+      "points": 2,
+      "question": "Chọn các biện pháp hardening bắt buộc để giảm thiểu tấn công DoS, flood bộ nhớ và nghe lén trên gateway WebSocket hướng Internet:",
+      "questionType": "multi",
+      "analogy": "Cửa ngoài chặn người ùa vào quá nhanh, máy soi giới hạn kích thước kiện hàng, và bên trong hạn chế số lượt gửi mỗi giây.",
+      "hint": "Bảo vệ cả bước handshake lẫn từng frame dữ liệu đến trên socket đã mở.",
+      "level": "apply",
+      "topic": "ws-security-auth",
+      "optionExplanations": {
+        "1": "Nạp trọn 2 GB vào bộ nhớ trước khi parse sẽ khiến cả pod OOMKill ngay chỉ với một kết nối độc hại."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 45,
+      "explanation": "Với luồng một chiều dạng text như AI token streaming, log build hay feed thông báo, SSE đơn giản hơn hẳn WebSocket: đi xuyên proxy dễ, không cần `Upgrade`, ghép kênh gốc HTTP/2 (xóa trần 6 kết nối/origin của HTTP/1.1), tự reconnect và mang sẵn `Last-Event-ID`. Chốt ngắn: \"Luồng text 1 chiều từ server -> ưu tiên SSE trước WebSocket.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "WebSocket hai chiều kèm cụm Redis Sharded Pub/Sub vì trình duyệt không hỗ trợ đọc luồng chunked trên giao thức HTTP/2",
+        "Server-Sent Events (SSE) vì hỗ trợ truyền một chiều qua HTTP/2, tự reconnect và gửi lại header `Last-Event-ID` chuẩn",
+        "Polling REST lặp lại mỗi 100 mili-giây bằng HTTP/1.1 gửi lại toàn bộ đoạn prompt gốc để kiểm tra xem có từ mới chưa",
+        "WebRTC DataChannel chạy UDP vì văn bản sinh từ mô hình AI nên chấp nhận mất hoặc đảo ngẫu nhiên thứ tự từng từ"
+      ],
+      "points": 1,
+      "question": "Bạn cần stream từng token văn bản từ mô hình AI xuống giao diện web (chỉ 1 chiều server->client) kèm tự reconnect và tiếp tục từ vị trí dở. Giao thức nào phù hợp nhất?",
+      "questionType": "single",
+      "analogy": "Chỉ cần nghe đài đọc trực tiếp từ máy chủ xuống thì dùng sóng phát thanh gọn nhẹ hơn mắc tổng đài hai chiều.",
+      "hint": "Chạy trên HTTP/2 chuẩn, hỗ trợ sẵn `Last-Event-ID` và thân thiện proxy.",
+      "level": "recognize",
+      "topic": "ws-alternatives-frontend",
+      "optionExplanations": {
+        "0": "Trình duyệt hỗ trợ streaming HTTP/SSE rất tốt trên HTTP/2 mà không cần hạ tầng WebSocket hai chiều.",
+        "2": "Gửi lặp prompt mỗi 100ms gây lãng phí băng thông, CPU và độ trễ tệ hơn rất nhiều so với SSE.",
+        "3": "Văn bản streaming cần đúng thứ tự không mất từ, và WebRTC đòi hỏi signaling + STUN/TURN phức tạp không đáng."
+      }
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 45,
+      "explanation": "Khi dữ liệu trạng thái mới làm vô nghĩa gói cũ (như tọa độ game/video), cơ chế đảm bảo thứ tự và retransmit của TCP gây lag dây chuyền (head-of-line blocking). WebRTC DataChannel (SCTP/DTLS/UDP, `ordered: false, maxRetransmits: 0`) hoặc WebTransport datagrams giải quyết triệt để vấn đề này. Chốt ngắn: \"Game nhanh tránh TCP HoL bằng WebRTC DataChannel UDP hoặc WebTransport.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Server-Sent Events (`text/event-stream`) vì MIME type này tự động bỏ qua các frame cũ bị rớt trên mạng Wi-Fi yếu",
+        "WebSocket nhị phân Protobuf vì bật `opcode=0x2` sẽ chuyển kết nối tầng dưới sang UDP để tránh truyền lại gói rớt",
+        "WebRTC DataChannel (chế độ unreliable/unordered trên UDP) hoặc WebTransport datagrams trên HTTP/3 QUIC",
+        "HTTP Long Polling giữ mở 60 giây trên HTTP/1.1 để trình duyệt không bao giờ phải đóng mở lại kết nối điều khiển"
+      ],
+      "points": 1,
+      "question": "Một game bắn súng thời gian thực chạy trên trình duyệt cần gửi vị trí nhân vật 60 lần/giây chấp nhận bỏ qua gói trễ cũ để không bị khựng do TCP head-of-line blocking. Giao thức nào khớp nhất?",
+      "questionType": "single",
+      "analogy": "Cập nhật vị trí xe đua cứ lấy ảnh mới nhất qua đường cao tốc không bắt dừng chờ khi một tấm ảnh cũ bị rớt.",
+      "hint": "Tìm chuẩn truyền trên UDP/DTLS hoặc QUIC datagram thay vì một luồng TCP tuần tự.",
+      "level": "recognize",
+      "topic": "ws-alternatives-frontend",
+      "optionExplanations": {
+        "0": "SSE chỉ một chiều trên TCP nên vẫn chịu TCP head-of-line blocking và không gửi được input từ client.",
+        "1": "Khung binary WebSocket vẫn chạy trên một kết nối TCP duy nhất nên vẫn kẹt khi mất gói.",
+        "3": "Long Polling có overhead HTTP và độ trễ quá cao, hoàn toàn không dùng được cho chuyển động game 60Hz."
+      }
+    },
+    {
+      "correctIndices": [2],
+      "durationSeconds": 60,
+      "explanation": "Mỗi kết nối WebSocket buộc giữ trạng thái RAM/FD trên server, tắt lợi thế CDN/HTTP cache, đòi hỏi backplane, heartbeat và graceful drain phức tạp. Nếu dữ liệu chỉ đổi mỗi phút hoặc thuần CRUD, HTTP polling có ETag/`Cache-Control` rẻ, đơn giản và dễ scale hơn gấp bội. Chốt ngắn: \"Dữ liệu đổi thưa (1 phút) hoặc CRUD -> dùng HTTP cache/polling, đừng ép WS.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Ứng dụng hỗ trợ khách hàng trực tuyến nơi người mua và nhân viên trao đổi tin nhắn, trạng thái đang gõ tức thì",
+        "Giao diện giao dịch nơi client liên tục đặt/hủy lệnh hai chiều và nhận khớp lệnh tức thời trong vài chục mili-giây",
+        "Dashboard báo cáo nội bộ chỉ cần làm mới số liệu tổng hợp mỗi 60 giây và có thể tận dụng HTTP cache/CDN",
+        "Trình soạn thảo tài liệu cho phép 15 người gõ chữ đồng thời và thấy con trỏ của nhau di chuyển theo từng phím bấm"
+      ],
+      "points": 1,
+      "question": "Trong tình huống nào dưới đây việc chọn triển khai WebSocket bị coi là **over-engineering** làm tăng chi phí vận hành mà không mang lại lợi ích tương xứng?",
+      "questionType": "single",
+      "analogy": "Không cần thuê đường dây điện thoại trực 24/7 chỉ để mỗi phút hỏi xem bảng báo cáo doanh số có số mới chưa.",
+      "hint": "Đánh giá tần suất cập nhật, hướng giao tiếp và khả năng cache HTTP/CDN.",
+      "level": "understand",
+      "topic": "ws-alternatives-frontend",
+      "optionExplanations": {
+        "0": "Chat hai chiều cần độ trễ thấp và nhận đẩy chủ động từ server là kịch bản rất hợp với WebSocket.",
+        "1": "Trading tương tác nhanh hai chiều là trường hợp điển hình hưởng lợi rõ rệt từ WebSocket.",
+        "3": "Cộng tác đa người dùng hai chiều tần suất cao là bài toán tiêu biểu nên dùng WebSocket."
+      }
+    },
+    {
+      "correctIndices": [0],
+      "durationSeconds": 60,
+      "explanation": "Vì chạy trên QUIC (UDP), WebTransport cung cấp nhiều stream hai chiều độc lập lẫn unreliable datagrams mà không bị TCP head-of-line blocking, đồng thời hỗ trợ Connection Migration khi thiết bị đổi Wi-Fi <-> 4G. Dù vậy vẫn cần fallback TCP cho mạng chặn UDP. Chốt ngắn: \"WebTransport thắng ở đa stream không HoL + migrate mạng, nhưng vẫn cần fallback TCP.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Đa luồng độc lập và datagram không kẹt head-of-line blocking, cộng thêm chuyển mạng mượt nhờ QUIC Connection ID",
+        "Tự động đi xuyên qua mọi firewall chặn cổng UDP 443 mà không cần cơ chế fallback HTTP/2 hay WebSocket truyền thống",
+        "Lưu trực tiếp bản đồ phòng chat trên tầng nhân trình duyệt giúp server backend bỏ hoàn toàn nhu cầu dùng Redis",
+        "Hoàn toàn không cần bất kỳ bước mã hóa TLS nào giúp máy chủ giảm toàn bộ chi phí chứng chỉ và bắt tay bảo mật"
+      ],
+      "points": 1,
+      "question": "Ưu điểm kiến trúc nào của **WebTransport (HTTP/3 / QUIC)** giúp nó khắc phục trực tiếp hai điểm yếu cố hữu của WebSocket truyền thống?",
+      "questionType": "single",
+      "analogy": "Đường ống mới chia nhiều làn riêng không kẹt dây chuyền, và khách đổi biển số xe giữa đường vẫn giữ nguyên vé đang chạy.",
+      "hint": "Một điểm nằm ở việc mất một gói ảnh hưởng toàn bộ stream; điểm còn lại ở việc đổi mạng Wi-Fi -> 4G.",
+      "level": "understand",
+      "topic": "ws-alternatives-frontend",
+      "optionExplanations": {
+        "1": "Mạng doanh nghiệp chặn UDP vẫn buộc ứng dụng phải có fallback về WebSocket hoặc SSE trên TCP 443.",
+        "2": "WebTransport chỉ là giao thức vận chuyển, không thay thế hạ tầng đồng bộ backplane phía backend.",
+        "3": "HTTP/3 và WebTransport bắt buộc chạy trên nền mã hóa TLS 1.3 tích hợp sẵn trong QUIC."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 60,
+      "explanation": "Tab `Network -> WS` là bước debug nhanh nhất trên frontend: thấy ngay app mở dư 2 kết nối WS (thiếu cleanup), kiểm tra mã `101` và `Sec-WebSocket-Protocol` ở `Headers`, soi timing/tần suất frame lặp hoặc JSON khổng lồ bất thường trong `Messages`. Chốt ngắn: \"DevTools `WS` lộ nhanh kết nối trùng, lỗi `101`, payload phình và nhịp bắn lặp.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Bản dịch ngược chi tiết các khung `Ping`/`Pong` RFC 6455 kèm khóa masking 4 byte của từng frame gửi đi từ server",
+        "Thấy socket WS trùng khi đổi trang, mã `101` ở `Headers`, frame lặp và payload lớn trong `Messages`",
+        "Biểu đồ sử dụng bộ nhớ heap của tiến trình Redis Pub/Sub và giá trị `ulimit -n` đang cấu hình trên container gateway",
+        "Mã nguồn đầy đủ của reverse proxy Nginx đứng trước gateway cùng nội dung toàn bộ file Access Log chưa bị lọc"
+      ],
+      "points": 1,
+      "question": "Khi mở Chrome DevTools (`Network` -> lọc `WS`) để điều tra lỗi trang web nhận mỗi tin chat hai lần và bị giật trang, những manh mối nào dễ thấy nhất ở đây?",
+      "questionType": "single",
+      "analogy": "Cắm đồng hồ đo ngay tại cổng nhà sẽ thấy ngay có hai đường ống song song đang cùng chảy và kích thước gói có bất thường không.",
+      "hint": "Quan sát cả số lượng dòng kết nối WS, tab `Headers`, tab `Messages` và dung lượng từng frame.",
+      "level": "understand",
+      "topic": "ws-alternatives-frontend",
+      "optionExplanations": {
+        "0": "Tab Messages chỉ hiển thị data frame và đôi khi ghi chú trạng thái, không hiển thị khóa masking (server cũng không mask).",
+        "2": "DevTools trình duyệt chỉ thấy lưu lượng mạng phía client, không thể đọc thông số OS/Redis nội bộ trên server.",
+        "3": "DevTools hoàn toàn không thể truy cập cấu hình hay log nội bộ của máy chủ reverse proxy."
+      }
+    },
+    {
+      "correctIndices": [1],
+      "durationSeconds": 60,
+      "explanation": "Thiếu cleanup khi `url` đổi hoặc component unmount làm socket cũ vẫn sống, nhận trùng message và khi đóng lại còn kích hoạt `onclose -> setTimeout(reconnect)` tạo vòng lặp zombie. Sửa chuẩn: cờ `disposed = true`, `clearTimeout(timer)`, tháo handler (`ws.onclose = null` trước khi `close()`), và `ws.close(1000)`. Chốt ngắn: \"Cleanup `useEffect`/`onUnmounted` phải đặt cờ hủy, xóa timer, gỡ handler rồi `close()`.\"",
+      "mediaContent": "useEffect(() => {\n  const ws = new WebSocket(url);\n  ws.onmessage = (e) => setMessages((m) => [...m, JSON.parse(e.data)]);\n  ws.onclose = () => setTimeout(() => reconnect(), 1000);\n}, [url]);",
+      "mediaType": "code",
+      "options": [
+        "Lưu `ws` vào `useState` thay vì biến cục bộ để React tự động đóng kết nối TCP cũ ngay khi component unmount khỏi DOM",
+        "Rò rỉ socket trùng và zombie reconnect loop; phải return cleanup hủy timer, gỡ handler và gọi `ws.close(1000)`",
+        "Chuyển `new WebSocket(url)` vào trong một khối `try/catch` để React StrictMode không gọi lại `useEffect` lần thứ hai",
+        "Đổi `ws.onmessage` thành `ws.addEventListener(\"message\", ...)` vì listener kiểu DOM tự gỡ sạch khi state thay đổi"
+      ],
+      "points": 2,
+      "question": "Trong React (nhất là StrictMode mount kép ở dev) hoặc Vue khi chuyển route, lỗi nguy hiểm nào phát sinh từ hook trên và cách sửa chuẩn?",
+      "questionType": "single",
+      "analogy": "Rời phòng trọ nhưng quên trả chìa khóa và tắt chuông hẹn giờ nên cứ mỗi lần ghé thăm lại sinh thêm một dây chuông reo kép.",
+      "hint": "Theo dõi số socket còn mở, callback `onclose` khi rời trang và timer đang đếm ngược.",
+      "level": "apply",
+      "topic": "ws-alternatives-frontend",
+      "optionExplanations": {
+        "0": "React không biết tự gọi `.close()` trên đối tượng WebSocket dù lưu trong `useState` hay `useRef`.",
+        "2": "React StrictMode chủ đích mount -> unmount -> remount để lộ bug thiếu cleanup; `try/catch` không ngăn việc này.",
+        "3": "Nếu không cleanup đóng socket hoặc `removeEventListener`, listener cũ vẫn tiếp tục nhận và giữ tham chiếu bộ nhớ."
+      },
+      "trace": [
+        {
+          "line": 2,
+          "note": "Khởi tạo socket nhưng không có hàm return cleanup đóng lại."
+        },
+        {
+          "line": 4,
+          "note": "Unmount vẫn trigger onclose -> lên lịch reconnect vô tận."
+        }
+      ]
+    },
+    {
+      "correctIndices": [3],
+      "durationSeconds": 60,
+      "explanation": "Màn hình thường chỉ vẽ 60 khung hình/giây (~16.6ms/frame); cập nhật reactive state 200 lần/giây lãng phí trên 70% công render vô hình. Gom tick theo key (`symbol`) vào `Map`/ring buffer thuần ngoài state và flush một lần trong `requestAnimationFrame` giữ UI mượt 60fps. Chốt ngắn: \"Ghi tick vào buffer thuần rồi flush UI theo `requestAnimationFrame` (60fps).\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Giữ nguyên `setState` mỗi tick nhưng bọc toàn bộ cây ứng dụng bằng `useMemo` để React tự bỏ qua các phép tính DOM",
+        "Dùng `JSON.stringify` rồi so sánh sâu toàn bộ danh sách ticker ở mỗi gói tin mới nhằm phát hiện ký tự vừa thay đổi",
+        "Chủ động đóng rồi mở lại kết nối WebSocket sau mỗi 1 giây để trình duyệt có thời gian nghỉ giữa hai đợt nhận giá",
+        "Ghi tick mới nhất vào buffer thuần ngoài reactive state, rồi flush theo lô một lần mỗi `requestAnimationFrame` (~16ms)"
+      ],
+      "points": 2,
+      "question": "Bảng giá crypto trên React/Vue nhận 150-200 tick WebSocket mỗi giây, khiến trình duyệt giật khung hình và nút bấm phản hồi rất chậm. Cách tối ưu rendering chuẩn ở frontend là gì?",
+      "questionType": "single",
+      "analogy": "Thay vì lau bảng chép lại 200 lần mỗi giây, gom hết số mới vào sổ nháp rồi cập nhật bảng điện tử đúng nhịp mắt nhìn.",
+      "hint": "Tách biệt tốc độ nhận dữ liệu socket với nhịp vẽ 60fps của màn hình.",
+      "level": "apply",
+      "topic": "ws-alternatives-frontend",
+      "optionExplanations": {
+        "0": "`useMemo` chỉ nhớ giá trị tính toán, không chặn được 200 chu kỳ reconciliation/giây của chính component nhận tick.",
+        "1": "Serialize và so sánh sâu 200 lần/giây càng đốt thêm CPU main thread, làm giật UI nghiêm trọng hơn.",
+        "2": "Ngắt/mở socket liên tục tạo chi phí handshake khổng lồ và làm đứt quãng dữ liệu người xem."
+      }
+    },
+    {
+      "correctIndices": [0, 3],
+      "durationSeconds": 90,
+      "explanation": "Trong môi trường mạng doanh nghiệp khắc nghiệt, `wss://` cổng `443` giải quyết đa số trường hợp, nhưng một số proxy kiểm tra sâu vẫn lọc bỏ `Upgrade: websocket`. Fallback tự động về HTTP/2 SSE hoặc Long Polling (sau 1-2 lần upgrade fail) giữ tính năng real-time hoạt động bền bỉ mà không đòi hỏi khách nới lỏng tường lửa. Chốt ngắn: \"Chạy `wss://` cổng `443` và chuẩn bị fallback SSE/Long Polling cho mạng chặt.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Luôn chạy `wss://` qua cổng chuẩn `443` thay vì `ws://` hay các cổng lạ (như `8080`, `9000`) vốn dễ bị tường lửa chặn",
+        "Chuyển đổi toàn bộ kết nối của web app sang giao thức `ws://` không mã hóa cổng `80` để bỏ qua lớp giải mã chứng chỉ",
+        "Yêu cầu khách hàng tắt hoàn toàn HTTPS proxy và mở thẳng dải cổng TCP ngẫu nhiên `10000-20000` cho mọi nhân viên",
+        "Xây sẵn phương án fallback sang HTTP/2 SSE (khi chỉ cần đẩy xuống) hoặc Long Polling khi bước nâng cấp WS liên tục fail"
+      ],
+      "points": 2,
+      "question": "Sản phẩm B2B triển khai cho khách hàng ngân hàng có tường lửa doanh nghiệp nghiêm ngặt thường chặn/cắt kết nối `Upgrade`. Những quyết định thực tế nào đảm bảo ứng dụng luôn chạy mượt?",
+      "questionType": "multi",
+      "analogy": "Cửa chính mở rộng trên đường chuẩn (`443`), nếu trạm gác cấm xe riêng thì tự động chuyển sang xe buýt công cộng.",
+      "hint": "Kết hợp cổng TLS chuẩn với cơ chế tự động hạ cấp về transport HTTP thân thiện proxy.",
+      "level": "apply",
+      "topic": "ws-alternatives-frontend",
+      "optionExplanations": {
+        "1": "Không mã hóa vi phạm chuẩn bảo mật ngân hàng và còn bị proxy minh bạch phá hỏng thường xuyên hơn.",
+        "2": "Ngân hàng và doanh nghiệp lớn không bao giờ tắt kiểm soát proxy hay mở cổng lạ diện rộng chỉ vì một web app."
+      }
+    }
+  ],
+  "lessons": [
+    {
+      "analogy": "Hãy hình dung quầy lễ tân HTTP kiểm tra mật khẩu bắt tay để mở cửa sang hành lang gọi điện hai chiều liên tục. Sau khi bước qua cửa, hai bên nói chuyện theo từng gói ngắn có đánh số thay vì gửi thư giấy rời từng bức.",
+      "code": "GET /ws/chat HTTP/1.1\nHost: rt.example.com\nUpgrade: websocket\nConnection: Upgrade\nOrigin: https://app.example.com\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\nSec-WebSocket-Version: 13\nSec-WebSocket-Protocol: app.v1.json, app.v1.msgpack\n\nHTTP/1.1 101 Switching Protocols\nUpgrade: websocket\nConnection: Upgrade\nSec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=\nSec-WebSocket-Protocol: app.v1.msgpack",
+      "id": "lesson-ws-protocol-handshake",
+      "summary": "Kết nối WebSocket bắt đầu từ một yêu cầu HTTP/1.1 `GET` chứa header `Upgrade: websocket`, `Connection: Upgrade`, `Sec-WebSocket-Version: 13` và `Sec-WebSocket-Key` ngẫu nhiên 16 byte đã encode Base64. Khi server hỗ trợ, nó phản hồi `101 Switching Protocols` cùng `Sec-WebSocket-Accept = Base64(SHA-1(key + \"258EAFA5-E914-47DA-95CA-C5AB0DC85B11\"))`. Cơ chế này không dùng để mã hóa hay xác thực, mà chứng minh server hiểu RFC 6455 và tránh proxy hiểu nhầm phản hồi HTTP thường. Sau handshake, cùng kết nối TCP chuyển sang framing nhị phân: bit `FIN`, `opcode` (`0x0` continuation, `0x1` text, `0x2` binary, `0x8` close, `0x9` ping, `0xA` pong), bit `MASK` và độ dài payload. Client gửi lên server bắt buộc mask bằng khóa 4 byte để chống cache poisoning trên proxy lỗi; chiều server về client cấm mask. Control frame (`close`, `ping`, `pong`) tối đa 125 byte, cấm phân mảnh (`FIN=1`) và có thể xen giữa các mảnh dữ liệu lớn. Trong production, `wss://` (TLS) giúp đi xuyên proxy minh bạch và bảo vệ dữ liệu. Trên HTTP/2, RFC 8441 thay `Upgrade` bằng Extended `CONNECT` (`:protocol = websocket`), cho phép ghép nhiều luồng WebSocket trên một kết nối TCP/TLS duy nhất.",
+      "terms": [
+        "101 Switching Protocols",
+        "Frame Masking (RFC 6455)",
+        "Fragmentation & Continuation Frame",
+        "Extended CONNECT (RFC 8441)"
+      ],
+      "title": "1. Handshake HTTP/1.1, RFC 6455 Framing & HTTP/2",
+      "topic": "ws-protocol-handshake"
+    },
+    {
+      "analogy": "TCP giống hai người gọi điện thoại mà bên kia bị sập nguồn không kịp chào tạm biệt. Nếu không thỉnh thoảng hỏi \"bạn còn nghe không?\" mỗi 25 giây, người còn lại sẽ cầm ống nghe nói vào khoảng không suốt hai tiếng.",
+      "code": "location /ws/ {\n  proxy_pass http://ws_upstream;\n  proxy_http_version 1.1;\n  proxy_set_header Upgrade $http_upgrade;\n  proxy_set_header Connection $connection_upgrade;\n  proxy_set_header Host $host;\n  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n  proxy_read_timeout 75s;\n  proxy_send_timeout 75s;\n  proxy_buffering off;\n}",
+      "id": "lesson-ws-lifecycle-heartbeat",
+      "summary": "Khi client mất Wi-Fi hoặc tắt nguồn đột ngột, không có gói TCP `FIN` hay `RST` gửi về server. Server rơi vào trạng thái half-open: socket vẫn `ESTABLISHED`, tiếp tục ngốn RAM và descriptor cho tới khi probe hoặc write fail. OS TCP Keepalive mặc định (`tcp_keepalive_time = 7200s` trên Linux) quá chậm và không kiểm tra được event loop ứng dụng hay reset bộ đếm idle ở proxy tầng L7 như Nginx (`proxy_read_timeout` mặc định `60s`) hoặc AWS ALB (`60s`). Giải pháp chuẩn là Application Heartbeat chu kỳ `20-30s` (nhỏ hơn rõ rệt idle timeout): server gửi RFC `Ping` (`0x9`) chờ `Pong` (`0xA`), hoặc cả hai phía trao đổi message ping/pong tầng ứng dụng — đặc biệt cần thiết vì JS trong trình duyệt không có API gửi khung `Ping` RFC 6455 thủ công. Khi đóng kết nối, cần nắm các mã chuẩn: `1000` (bình thường), `1001` (Going Away khi rollout), `1006` (Abnormal Closure do browser tự tổng hợp, không truyền trên dây), `1008` (Policy Violation), `1009` (Message Too Big), `1011` (lỗi server), và `4000-4999` (mã riêng của ứng dụng). Lúc Kubernetes drain pod, hãy ngừng nhận upgrade mới và gửi `1001` theo từng lô rải đều để tránh dồn bão reconnect.",
+      "terms": [
+        "TCP Half-Open Socket",
+        "Application Heartbeat (Ping/Pong)",
+        "Close Code 1001 vs 1006"
+      ],
+      "title": "2. Half-Open Socket, Heartbeat, Timeout & Graceful Drain",
+      "topic": "ws-lifecycle-heartbeat"
+    },
+    {
+      "analogy": "Mỗi pod giống một tổng đài viên đang cầm máy trực tiếp với vài nghìn khách. Sticky session chỉ đảm bảo khách quay lại đúng bàn đó lúc bắt máy, còn muốn bàn A chuyển lời cho bàn B thì phải có hệ thống bộ đàm nội bộ (backplane).",
+      "code": "// Chỉ subscribe Redis cho phòng có ít nhất 1 socket local\nasync function joinRoom(roomId, socket) {\n  let set = localRooms.get(roomId);\n  if (!set) {\n    set = new Set();\n    localRooms.set(roomId, set);\n    await redisSub.sSubscribe(`room:${roomId}`, (raw) => fanoutLocal(roomId, raw));\n  }\n  set.add(socket);\n}\n\n// Tin 1-1: tra routing registry thay vì broadcast toàn cụm\nconst targetPod = await redis.get(`presence:user:${toUserId}`);\nif (targetPod) await redisPub.publish(`pod:${targetPod}`, payload);",
+      "id": "lesson-ws-scaling-backplane",
+      "summary": "Khác API REST không trạng thái, mỗi kết nối WebSocket là một socket TCP sống dài gắn chặt vào bộ nhớ của đúng một pod. Sticky sessions trên L4/L7 Load Balancer chỉ giải quyết định tuyến handshake (và fallback Long Polling), hoàn toàn không giải quyết việc User B gửi tin vào Pod 2 nhưng User A đang cắm socket trên Pod 1, cũng không bảo toàn kết nối khi pod restart. Để scale ngang, tầng gateway kết nối qua backplane: Redis Pub/Sub gọn nhẹ cho thông báo ephemeral (fire-and-forget), nhưng broadcast toàn cụm ở Redis Cluster — Redis 7.0 khắc phục bằng Sharded Pub/Sub (`SPUBLISH`/`SSUBSCRIBE`). Khi cần durability, replay theo offset hoặc xử lý nghiệp vụ tách rời, Kafka hoặc NATS JetStream phù hợp hơn, nhưng tránh tạo một Kafka topic cho mỗi phòng chat nhỏ vì giới hạn partition metadata. Với tin nhắn 1-1, presence/routing registry lưu ánh xạ `user_id -> pod_id` kèm TTL để publish đúng một pod đích thay vì phát tán ra toàn cụm. Với hotspot room hàng trăm nghìn người xem, kết hợp subscribe theo ref-count cục bộ (`0->1` subscribe, `1->0` unsubscribe), batching/coalescing và phân tầng edge relay.",
+      "terms": [
+        "Sticky Sessions (Session Affinity)",
+        "Redis Sharded Pub/Sub",
+        "Presence / Routing Registry",
+        "Fan-out Coalescing"
+      ],
+      "title": "3. Scaling Stateful Pods & Backplane Fan-out",
+      "topic": "ws-scaling-backplane"
+    },
+    {
+      "analogy": "Khi cả rạp phim mất điện rồi sáng lại, nếu bảo ai cũng đứng dậy ra cửa đúng giây thứ 2 thì chắc chắn kẹt cứng. Mỗi người bốc thăm một số giây ngẫu nhiên để bước ra, và trước khi xem tiếp phim thì nhìn lại khung hình chụp mới nhất cộng vài cảnh ngay sau đó.",
+      "code": "function nextBackoffMs(attempt, base = 500, cap = 30_000) {\n  const exp = Math.min(cap, base * 2 ** attempt);\n  return Math.floor(Math.random() * exp); // Full Jitter\n}\n\n// Đồng bộ tránh race giữa WS delta và REST snapshot\nlet buffering = true;\nconst buffer = [];\nsocket.onmessage = (e) => {\n  const d = JSON.parse(e.data);\n  buffering ? buffer.push(d) : applyDelta(d);\n};\nconst snap = await fetchSnapshot(); // { seq: snapshotSeq, state }\nloadState(snap.state, snap.seq);\nfor (const d of buffer.sort((a, b) => a.seq - b.seq)) {\n  if (d.seq > snap.seq) applyDelta(d);\n}\nbuffering = false;",
+      "id": "lesson-ws-resilience-reconnect",
+      "summary": "Khi gateway restart hoặc rớt mạng vùng, hàng chục nghìn client đứt kết nối gần như đồng thời. Nếu mọi client retry theo lịch cứng `1s, 2s, 4s`, lưu lượng reconnect sẽ đập đồng loạt theo sóng (thundering herd), đánh sập lại cụm vừa hồi phục và DB xác thực. Cách xử lý chuẩn là exponential backoff kèm full random jitter: `delay = random(0, min(cap, base * 2^attempt))`, kết hợp rate limit handshake và mã `503 Retry-After` phía server. Sau khi nối lại, lệnh gửi đang chờ trong offline queue bắt buộc mang `idempotencyKey` do client sinh để server loại trùng khi retry. Để đồng bộ trạng thái phòng hoặc bảng giá mà không mất gói hay sai thứ tự, áp dụng giao thức snapshot + delta với số thứ tự tăng đơn điệu `seq`: client mở socket, tạm buffer mọi delta đến sớm, gọi REST lấy snapshot gắn `snapshotSeq`, bỏ các delta `<= snapshotSeq`, rồi áp các delta `> snapshotSeq` theo thứ tự; nếu phát hiện hụt `seq`, lặp lại quy trình. Trên mobile, chuyển Wi-Fi sang 4G làm đổi IP nên TCP cũ treo; tab trình duyệt chạy nền bị throttle timer nên cần tránh tự ngắt nhầm vì heartbeat trễ.",
+      "terms": [
+        "Exponential Backoff + Full Jitter",
+        "Snapshot + Delta Sync",
+        "Idempotency Key"
+      ],
+      "title": "4. Reconnect Jitter, Idempotency & Snapshot + Delta Sync",
+      "topic": "ws-resilience-reconnect"
+    },
+    {
+      "analogy": "Bơm nước vào 10.000 ống nhỏ mà một vài ống bị bóp nghẹt: nếu máy bơm cứ cố nén nước vào bể chờ riêng của ống đó thì sớm muộn cả trạm bơm vỡ tung. Hoặc chỉ giữ giọt nước mới nhất (giá live), hoặc khóa van ống đó lại cho khách nối lại sau.",
+      "code": "// Serialize 1 lần, kiểm tra backpressure từng socket\nconst frameBytes = Buffer.from(JSON.stringify(event), 'utf8');\nconst HIGH_WATER = 1 * 1024 * 1024; // 1 MiB\n\nfor (const ws of roomSockets) {\n  if (ws.readyState !== WebSocket.OPEN) continue;\n  if (ws.bufferedAmount > HIGH_WATER) {\n    // Telemetry/ticks: bỏ qua hoặc coalesce; Chat có thứ tự: ngắt & resync\n    ws.close(1013, 'slow consumer');\n    continue;\n  }\n  ws.send(frameBytes, { binary: false, compress: false });\n}",
+      "id": "lesson-ws-backpressure-perf",
+      "summary": "Kẻ giết chết thầm lặng của pod WebSocket là slow consumer: server bắn dữ liệu nhanh hơn tốc độ mạng client kịp ACK, bộ đệm TCP đầy, hàng đợi ghi trên RAM ứng dụng phình không giới hạn rồi pod bị OOMKill. Luôn kiểm soát bằng kênh gửi có giới hạn (bounded channel) hoặc ngưỡng `bufferedAmount`, kèm chính sách phù hợp nghiệp vụ: drop/coalesce bản ghi cũ với giá chứng khoán hay vị trí con trỏ, nhưng ngắt kết nối (để client reconnect + resync) với chat cần thứ tự. Trên CPU, vòng lặp `JSON.stringify` bên trong `for (const c of clients)` sẽ khóa event loop khi fan-out phòng lớn — hãy serialize đúng một lần ra `Buffer` dùng chung. Với thông lượng cao, định dạng nhị phân (`Protobuf`, `MessagePack`) giảm kích thước và chi phí parse đáng kể so với JSON. Cẩn trọng bật `permessage-deflate`: mỗi socket giữ cửa sổ zlib làm RAM tăng vọt gấp nhiều lần ở mức C100K, tốn CPU và tạo rủi ro rò rỉ độ dài kiểu CRIME/BREACH nếu nén chung bí mật với dữ liệu attacker kiểm soát. Ở tầng OS, rà `ulimit -n`, `fs.file-max`, `tcp_rmem/tcp_wmem` và ephemeral ports giữa proxy với cùng một upstream IP:port.",
+      "terms": [
+        "Backpressure & bufferedAmount",
+        "Slow Consumer OOM",
+        "permessage-deflate Trap",
+        "Ephemeral Port Exhaustion"
+      ],
+      "title": "5. Backpressure, OOM, Binary Framing & Tuning OS",
+      "topic": "ws-backpressure-perf"
+    },
+    {
+      "analogy": "Handshake giống cổng an ninh sân bay: kiểm tra thẻ vào cửa (ticket dùng một lần) và xem khách đi từ đúng cửa khẩu (`Origin`). Nhưng khi đã vào sảnh rồi, muốn mở cửa buồng lái hay lên phòng VIP vẫn phải quét thẻ lại ở từng cánh cửa (per-message ACL).",
+      "code": "// Xác thực Origin + tiêu thụ one-time ticket ở bước upgrade\nserver.on('upgrade', async (req, socket, head) => {\n  if (!ALLOWED_ORIGINS.has(req.headers.origin)) {\n    return rejectUpgrade(socket, 403, 'Forbidden Origin');\n  }\n  const url = new URL(req.url, 'https://rt.example.com');\n  const ticket = url.searchParams.get('ticket');\n  const session = ticket ? await redis.getDel(`ws:ticket:${ticket}`) : null;\n  if (!session) return rejectUpgrade(socket, 401, 'Invalid Ticket');\n  wss.handleUpgrade(req, socket, head, (ws) => {\n    ws.user = JSON.parse(session);\n    wss.emit('connection', ws, req);\n  });\n});",
+      "id": "lesson-ws-security-auth",
+      "summary": "Hàm `new WebSocket(url)` trên trình duyệt không cho phép gắn header tùy biến như `Authorization: Bearer ...`. Truyền JWT dài hạn qua query string (`?token=...`) khiến token lộ rõ trong access log Nginx/ALB, lịch sử trình duyệt, APM và hệ thống thu log lỗi. Hai hướng an toàn hơn là cookie `HttpOnly; Secure; SameSite` hoặc mẫu **one-time ticket**: client gọi `POST /ws-ticket` qua HTTPS có Bearer token, server lưu ticket ngẫu nhiên TTL `30s` trong Redis rồi lúc handshake tiêu thụ nguyên tử bằng `GETDEL`. Lưu ý không lạm dụng `Sec-WebSocket-Protocol` chở token thô vì server bắt buộc phản hồi đúng subprotocol khớp và nhiều proxy vẫn ghi header đó vào log. Khi dùng cookie, **bắt buộc** kiểm tra chặt header `Origin` để chặn **CSWSH (Cross-Site WebSocket Hijacking)** — bởi Same-Origin Policy không chặn trang độc hại mở WS chéo miền kèm cookie nạn nhân. Đừng chỉ xác thực một lần lúc handshake: theo dõi `exp` JWT/revocation để yêu cầu re-auth hoặc đóng `4401`, và kiểm tra quyền ACL trên từng message/hành động nhạy cảm. Cuối cùng, bật `wss://` + HSTS, giới hạn `maxPayload`, độ sâu JSON và rate limit riêng cho handshake lẫn message.",
+      "terms": [
+        "CSWSH (Cross-Site WebSocket Hijacking)",
+        "One-time Auth Ticket",
+        "Per-message Authorization"
+      ],
+      "title": "6. Xác thực Handshake, CSWSH & Rate Limiting",
+      "topic": "ws-security-auth"
+    },
+    {
+      "analogy": "Đài phát thanh (SSE) rẻ và xuyên tường tốt hơn khi bạn chỉ cần nghe tin tức. Còn mở tổng đài hai chiều (WebSocket) giữa hàng chục nghìn người chỉ đáng giá khi cả hai phía đều liên tục nói qua nói lại.",
+      "code": "useEffect(() => {\n  let active = true, timer, rafId;\n  const pending = new Map();\n  const ws = new WebSocket('wss://rt.example.com/ticks');\n  ws.onmessage = (e) => {\n    const t = JSON.parse(e.data);\n    pending.set(t.symbol, t);\n    if (!rafId) rafId = requestAnimationFrame(() => {\n      rafId = 0;\n      if (active) flushTicks([...pending.values()]);\n      pending.clear();\n    });\n  };\n  return () => {\n    active = false;\n    clearTimeout(timer);\n    if (rafId) cancelAnimationFrame(rafId);\n    ws.onmessage = null;\n    ws.close(1000, 'unmount');\n  };\n}, []);",
+      "id": "lesson-ws-alternatives-frontend",
+      "summary": "Không phải bài toán cập nhật trực tiếp nào cũng cần WebSocket. Với dữ liệu một chiều từ server xuống client (feed tin tức, tiến trình job, streaming token AI), **SSE (Server-Sent Events)** thường thắng nhờ chạy trên HTTP thuần, dễ đi xuyên proxy doanh nghiệp, tự reconnect kèm header `Last-Event-ID`, và ghép kênh mượt qua HTTP/2 (không dính trần 6 kết nối/origin của HTTP/1.1). Với yêu cầu độ trễ cực thấp, đa luồng độc lập hoặc mất gói chấp nhận được (game, chia sẻ màn hình, con trỏ P2P), WebRTC DataChannel (DTLS/SCTP trên UDP) hoặc HTTP/3 WebTransport (QUIC) tránh hoàn toàn head-of-line blocking của TCP. Còn CRUD hay dashboard làm mới mỗi 60 giây chỉ cần polling HTTP cacheable. Ở phía frontend React/Vue, lỗi kinh điển là quên cleanup trong `useEffect` (nhất là React StrictMode mount kép ở dev) hoặc `onUnmounted`, tạo socket trùng, rò rỉ listener và nhân đôi thông điệp. Với dữ liệu tần suất cao (100+ ticks/giây), đừng gọi `setState`/gán reactive mỗi frame; ghi vào ring buffer/map thuần và flush lên UI theo nhịp `requestAnimationFrame` (~16ms/60fps).",
+      "terms": [
+        "Server-Sent Events (SSE)",
+        "Last-Event-ID",
+        "rAF Batching / Ring Buffer"
+      ],
+      "title": "7. So sánh SSE/WebTransport/WebRTC & Vòng đời Client",
+      "topic": "ws-alternatives-frontend"
+    }
+  ],
+  "terms": [
+    {
+      "definition": "Mã trạng thái HTTP báo hiệu server đã chấp nhận nâng cấp kết nối TCP hiện tại sang giao thức mới theo header `Upgrade`, cụ thể là framing nhị phân RFC 6455.",
+      "term": "101 Switching Protocols",
+      "analogy": "Cái gật đầu của lễ tân đồng ý mở cánh cửa nội bộ để hai bên chuyển sang nói bộ đàm trực tiếp.",
+      "confuseWith": "HTTP `200 OK` — trả `200` khiến trình duyệt coi phản hồi là HTTP thường và hủy phiên WebSocket.",
+      "example": "Proxy phải truyền `Connection: Upgrade` và `Upgrade: websocket` mới nhận được phản hồi `101`.",
+      "topic": "ws-protocol-handshake"
+    },
+    {
+      "definition": "Quy tắc bắt buộc client XOR toàn bộ payload khung gửi lên server với khóa ngẫu nhiên 4 byte mới cho từng frame; chiều server về client cấm bật bit `MASK`.",
+      "term": "Frame Masking (RFC 6455)",
+      "analogy": "Bọc phong bì bằng giấy dán xáo trộn chữ ngẫu nhiên để máy quét bưu điện cũ không đọc nhầm thành lệnh nội bộ.",
+      "confuseWith": "Mã hóa TLS (`wss://`) — masking chỉ chống cache poisoning trên proxy HTTP cũ, hoàn toàn không bảo mật dữ liệu.",
+      "example": "Server nhận frame từ client có bit `MASK=0` phải lập tức đóng kết nối với mã `1002 Protocol Error`.",
+      "topic": "ws-protocol-handshake"
+    },
+    {
+      "definition": "Chia một thông điệp lớn thành nhiều frame liên tiếp: frame đầu mang `FIN=0` và opcode `0x1`/`0x2`, các frame giữa mang `opcode=0x0` (`FIN=0`), frame cuối `opcode=0x0` (`FIN=1`).",
+      "term": "Fragmentation & Continuation Frame",
+      "analogy": "Gửi quyển sách dày thành từng chương đánh dấu \"còn tiếp\", nhưng vẫn có thể chen tờ giấy ghi chú ngắn hỏi thăm ở giữa.",
+      "confuseWith": "Control frame fragmentation — `ping`, `pong`, `close` tuyệt đối không được phân mảnh và tối đa 125 byte.",
+      "example": "Tách file 10 MB thành từng chunk 64 KB giúp khung `Ping` đi xen vào mà không chờ hết cả file.",
+      "topic": "ws-protocol-handshake"
+    },
+    {
+      "definition": "Cơ chế mở WebSocket trên HTTP/2 bằng phương thức `CONNECT` kèm pseudo-header `:protocol = websocket` khi server quảng cáo `SETTINGS_ENABLE_CONNECT_PROTOCOL = 1`.",
+      "term": "Extended CONNECT (RFC 8441)",
+      "analogy": "Nhiều cuộc gọi điện tách làn chạy song song trong cùng một đường cáp quang đã mã hóa.",
+      "confuseWith": "HTTP/1.1 `Upgrade` — HTTP/2 cấm header hop-by-hop `Connection` và `Upgrade`.",
+      "example": "Trình duyệt ghép 10 tab dashboard WebSocket vào chung 1 kết nối HTTP/2 TLS tới API gateway.",
+      "topic": "ws-protocol-handshake"
+    },
+    {
+      "definition": "Tình trạng một đầu kết nối đã mất mạng hoặc crash mà không gửi gói `FIN`/`RST`, khiến đầu kia vẫn thấy trạng thái `ESTABLISHED` và giữ nguyên tài nguyên bộ nhớ.",
+      "term": "TCP Half-Open Socket",
+      "analogy": "Đầu dây bên kia rớt xuống vực im bặt, nhưng bạn không nghe tiếng tút báo ngắt nên cứ giữ máy.",
+      "confuseWith": "Graceful close (`1000`) — đóng chủ động hai chiều có trao đổi frame `Close` và gói `FIN`.",
+      "example": "Người dùng đi vào thang máy mất sóng 4G tạo socket half-open trên server cho đến khi heartbeat hết hạn.",
+      "topic": "ws-lifecycle-heartbeat"
+    },
+    {
+      "definition": "Cơ chế định kỳ gửi thông điệp kiểm tra sống còn ở tầng ứng dụng hoặc khung RFC `0x9`/`0xA` ngắn hơn idle timeout của LB/proxy để dọn socket chết và đo RTT.",
+      "term": "Application Heartbeat (Ping/Pong)",
+      "analogy": "Điểm danh mỗi 25 giây để biết nhân viên còn thức ở bàn làm việc chứ không chỉ thấy ghế còn nguyên.",
+      "confuseWith": "OS TCP Keepalive — mặc định Linux 2 giờ quá chậm và không kiểm chứng event loop ứng dụng còn phản hồi.",
+      "example": "Sau ALB timeout `60s`, gateway phát `Ping` mỗi `25s` và ngắt socket nếu `10s` không thấy `Pong`.",
+      "topic": "ws-lifecycle-heartbeat"
+    },
+    {
+      "definition": "`1001 Going Away` do server/client chủ động gửi trên dây khi tắt pod hoặc đóng tab; `1006 Abnormal Closure` do trình duyệt tự gán khi kết nối đứt không có frame `Close`.",
+      "term": "Close Code 1001 vs 1006",
+      "analogy": "`1001` là người bán treo biển \"nghỉ bảo trì 5 phút\", còn `1006` là cửa hàng tự nhiên cúp điện tối om.",
+      "confuseWith": "Tự gửi `1006` từ server — RFC 6455 cấm truyền mã `1006` trong payload của Close frame.",
+      "example": "Rollout pod gửi `1001` để client biết reconnect nhanh; log thấy toàn `1006` gợi ý proxy kill hoặc crash.",
+      "topic": "ws-lifecycle-heartbeat"
+    },
+    {
+      "definition": "Cơ chế Load Balancer ghim các request từ cùng một IP hoặc cookie về chung một pod backend.",
+      "term": "Sticky Sessions (Session Affinity)",
+      "analogy": "Lễ tân chỉ khách quay lại đúng bàn giao dịch cũ lúc gọi điện đặt lịch.",
+      "confuseWith": "Cross-pod pub/sub — sticky session không giúp tin từ Pod 2 tự bay tới socket đang cắm ở Pod 1.",
+      "example": "WebSocket thuần giữ 1 TCP dài nên sticky session chủ yếu chỉ còn ý nghĩa cho fallback Long Polling.",
+      "topic": "ws-scaling-backplane"
+    },
+    {
+      "definition": "Tính năng từ Redis 7.0 (`SPUBLISH`/`SSUBSCRIBE`) định tuyến tin kênh theo slot băm đến đúng shard sở hữu thay vì broadcast toàn bộ nút Redis Cluster.",
+      "term": "Redis Sharded Pub/Sub",
+      "analogy": "Gửi loa thông báo chỉ trong đúng tòa nhà phòng A thay vì phát vang cả khu đô thị 50 tòa.",
+      "confuseWith": "Classic Redis Pub/Sub trên Cluster — mỗi lệnh `PUBLISH` cũ được nhân bản sang tất cả shard khác.",
+      "example": "Khi chạy Redis Cluster 12 shard cho 500k phòng chat, `SSUBSCRIBE` tránh nghẽn băng thông nội cụm.",
+      "topic": "ws-scaling-backplane"
+    },
+    {
+      "definition": "Bảng ánh xạ phân tán (thường trên Redis kèm TTL) lưu danh sách user đang kết nối ở pod gateway nào để định tuyến chính xác thông điệp 1-1.",
+      "term": "Presence / Routing Registry",
+      "analogy": "Sổ trực tổng đài ghi rõ anh A hiện đang cầm máy ở bàn số 7 để chuyển cuộc gọi thẳng tới đó.",
+      "confuseWith": "Broadcast toàn cụm — đẩy mọi tin nhắn riêng tư tới tất cả 200 pod khiến CPU lọc gói phình to.",
+      "example": "Khi user gửi DM cho bạn bè, worker tra `presence:user:42` lấy `pod-17` rồi publish kênh `pod:17`.",
+      "topic": "ws-scaling-backplane"
+    },
+    {
+      "definition": "Kỹ thuật gom nhiều cập nhật nhỏ liên tiếp cho cùng đối tượng trong một cửa sổ ngắn (ví dụ `50-100ms`) thành một bản chụp duy nhất trước khi phát cho hàng nghìn client.",
+      "term": "Fan-out Coalescing",
+      "analogy": "Thay vì gõ cửa báo từng đồng xu giá đổi 20 lần/giây, người đưa thư đọc giá mới nhất mỗi 100 mili-giây.",
+      "confuseWith": "Lossless ordered log — coalescing làm mất trạng thái trung gian nên không dùng cho chat hay chuyển tiền.",
+      "example": "Trang đấu giá 100k người xem gom 50 update/giây thành 10 tick/giây giúp giảm 5 lần băng thông egress.",
+      "topic": "ws-scaling-backplane"
+    },
+    {
+      "definition": "Chiến lược giãn thời gian chờ reconnect theo cấp số nhân rồi nhân ngẫu nhiên đều trong khoảng `[0, min(cap, base * 2^attempt)]` để triệt tiêu sóng đồng bộ.",
+      "term": "Exponential Backoff + Full Jitter",
+      "analogy": "Bị kẹt cửa, mỗi lần quay lại bạn bốc thăm một số giây ngẫu nhiên trong khoảng gấp đôi thay vì đứng chờ cùng lúc.",
+      "confuseWith": "Exponential backoff không jitter — mọi client rớt cùng giây vẫn đập đồng loạt ở mốc `1s, 2s, 4s, 8s`.",
+      "example": "Khi pod gateway restart, full jitter trải đều 50k lượt handshake qua cả cửa sổ `0-30s`.",
+      "topic": "ws-resilience-reconnect"
+    },
+    {
+      "definition": "Mô hình đồng bộ sau reconnect gồm một bản chụp trạng thái đầy đủ kèm `snapshotSeq` lấy qua HTTP, nối tiếp bằng các bản cập nhật gia tăng `seq > snapshotSeq` được đệm sẵn.",
+      "term": "Snapshot + Delta Sync",
+      "analogy": "Mượn ảnh chụp bàn cờ mới nhất rồi đánh tiếp vài nước ghi ở biên lai sau tấm ảnh đó.",
+      "confuseWith": "Chỉ replay delta vĩnh viễn — client offline vài ngày buộc server lưu lịch sử khổng lồ và phát lại rất chậm.",
+      "example": "Bảng giá crypto luôn buffer delta trong lúc fetch REST snapshot để không hụt tick xảy ra giữa chừng.",
+      "topic": "ws-resilience-reconnect"
+    },
+    {
+      "definition": "Định danh duy nhất do client sinh cho mỗi thao tác ghi (ví dụ UUIDv4) để server phát hiện và trả lại kết quả cũ thay vì thực thi trùng khi client gửi lại sau mất mạng.",
+      "term": "Idempotency Key",
+      "analogy": "Ghi mã số biên lai trên tờ phiếu rút tiền để lỡ mạng lag gửi lại lần hai cũng không bị trừ tiền hai lần.",
+      "confuseWith": "TCP sequence number — TCP seq chỉ chống trùng ở tầng transport của một kết nối, không qua được reconnect.",
+      "example": "Tin nhắn chat kẹt offline queue mang `clientMsgId`, DB đặt unique constraint để chống nhân đôi.",
+      "topic": "ws-resilience-reconnect"
+    },
+    {
+      "definition": "Cơ chế đo số byte đang xếp hàng chờ đẩy xuống OS socket (`bufferedAmount` hoặc bounded channel) để chủ động drop, coalesce hoặc ngắt consumer chậm.",
+      "term": "Backpressure & bufferedAmount",
+      "analogy": "Đồng hồ áp suất gắn trên van ống nước để giảm nguồn cấp trước khi đường ống nổ vì ứ đọng.",
+      "confuseWith": "TCP flow control — TCP chỉ dừng kernel sender, còn app queue trên heap vẫn phình nếu caller cứ gọi `send()`.",
+      "example": "Nếu `ws.bufferedAmount > 1 MiB` trên luồng chat, server đóng socket `1013` và đợi client resync.",
+      "topic": "ws-backpressure-perf"
+    },
+    {
+      "definition": "Lỗi pod bị hệ điều hành giết (`OOMKilled`) vì giữ hàng đợi outbound không giới hạn cho một số client mạng yếu không đọc kịp dữ liệu server phát ra.",
+      "term": "Slow Consumer OOM",
+      "analogy": "Chứa toàn bộ thư của cả thị trấn trong nhà kho riêng chỉ vì một ông khách đi du lịch quên mở hòm thư.",
+      "confuseWith": "Memory leak trong GC — thậm chí code không rò rỉ tham chiếu nào, tốc độ gửi lớn hơn tốc độ drain vẫn làm đầy RAM.",
+      "example": "Chỉ vài chục thiết bị 3G trong phòng livestream bắn 100 KB/s có thể làm đầy 4 GB RAM của Node pod.",
+      "topic": "ws-backpressure-perf"
+    },
+    {
+      "definition": "Rủi ro khi bật nén zlib mặc định cho mọi WebSocket: mỗi kết nối ngốn cửa sổ bộ nhớ riêng (hàng chục KB đến vài trăm KB), tăng CPU fan-out và lộ side-channel kiểu CRIME/BREACH.",
+      "term": "permessage-deflate Trap",
+      "analogy": "Thuê riêng một nhân viên ép chân không cho từng bức thư 2 dòng khiến tiền thuê bàn làm việc đắt hơn tiền cước gửi.",
+      "confuseWith": "HTTP Gzip response một lần — WS nén stateful trên kết nối sống dài nên chi phí RAM nhân theo số socket.",
+      "example": "100k kết nối bật zlib window 15 bit tiêu thụ hàng GB RAM chỉ để nén JSON heartbeat vài byte.",
+      "topic": "ws-backpressure-perf"
+    },
+    {
+      "definition": "Cạn kiệt dải cổng nguồn tạm thời của proxy/LB khi mở quá nhiều kết nối TCP dài đến cùng một cặp địa chỉ đích `(upstream_ip, upstream_port)`.",
+      "term": "Ephemeral Port Exhaustion",
+      "analogy": "Tổng đài chỉ có khoảng 28.000 số máy lẻ gọi ra nên không thể nối đồng thời 50.000 cuộc tới đúng một số hotline.",
+      "confuseWith": "Giới hạn `ulimit -n` — ngay cả khi nâng `nofile` lên 1 triệu, bộ tứ `(src_ip, src_port, dst_ip, dst_port)` vẫn bị chặn.",
+      "example": "Khắc phục bằng cách thêm nhiều VIP/IP nội bộ ở backend hoặc mở rộng `net.ipv4.ip_local_port_range`.",
+      "topic": "ws-backpressure-perf"
+    },
+    {
+      "definition": "Tấn công lợi dụng việc trình duyệt tự gửi cookie phiên khi trang độc hại mở `new WebSocket()` chéo miền và Same-Origin Policy không chặn phản hồi handshake WS.",
+      "term": "CSWSH (Cross-Site WebSocket Hijacking)",
+      "analogy": "Kẻ gian đứng ngoài đường dùng danh thiếp đóng dấu sẵn của bạn để tự mở cổng nói chuyện với ngân hàng.",
+      "confuseWith": "CORS cho `fetch`/`XHR` — CORS chỉ kiểm soát HTTP XHR/Fetch, không áp dụng bảo vệ kết nối WebSocket.",
+      "example": "Nếu server xác thực bằng cookie mà không kiểm tra `Origin`, site `evil.example` đọc được toàn bộ chat của nạn nhân.",
+      "topic": "ws-security-auth"
+    },
+    {
+      "definition": "Token ngẫu nhiên mờ (opaque), sống ngắn (`15-30s`) được cấp qua endpoint HTTPS có auth header và bị xóa nguyên tử (`GETDEL`) ngay khi WS handshake sử dụng lần đầu.",
+      "term": "One-time Auth Ticket",
+      "analogy": "Đổi thẻ nhân viên dài hạn lấy vé giấy qua cổng dùng một lần rồi xé bỏ ngay tại cửa kiểm soát.",
+      "confuseWith": "JWT truyền qua query string — JWT chứa claims nhạy cảm, sống lâu hơn và rò rỉ vĩnh viễn trong log proxy.",
+      "example": "Kể cả query `?ticket=...` bị ghi vào access log Nginx, kẻ đọc log sau vài giây cũng không thể tái sử dụng.",
+      "topic": "ws-security-auth"
+    },
+    {
+      "definition": "Kiểm tra quyền hạn người dùng, vai trò phòng và trạng thái thu hồi phiên trên từng thao tác gửi qua kết nối đang mở thay vì chỉ kiểm tra một lần lúc handshake.",
+      "term": "Per-message Authorization",
+      "analogy": "Đã qua cổng chính tòa nhà nhưng muốn bước vào kho két sắt vẫn phải kiểm quyền mở khóa tại cửa phòng.",
+      "confuseWith": "Handshake-only auth — user bị đuổi khỏi nhóm vẫn giữ socket cũ mở và tiếp tục nghe/gửi tin trái phép.",
+      "example": "Khi nhận frame `{type:\"post\", room:\"finance\"}`, server đối chiếu lại ACL phòng thay vì tin client tự khai.",
+      "topic": "ws-security-auth"
+    },
+    {
+      "definition": "Chuẩn HTTP `text/event-stream` truyền dữ liệu một chiều từ server xuống trình duyệt qua kết nối giữ mở, hỗ trợ tự nối lại và gửi kèm `Last-Event-ID`.",
+      "term": "Server-Sent Events (SSE)",
+      "analogy": "Kênh truyền hình trực tiếp: bạn chỉ ngồi xem luồng tin phát xuống, muốn phản hồi thì gọi điện riêng bằng HTTP POST.",
+      "confuseWith": "WebSocket — SSE không hỗ trợ binary thô hay luồng client->server trong cùng socket, nhưng cực thân thiện với HTTP/2 và proxy.",
+      "example": "Streaming câu trả lời AI hoặc cập nhật trạng thái đơn hàng nên ưu tiên SSE thay vì vận hành WS phức tạp.",
+      "topic": "ws-alternatives-frontend"
+    },
+    {
+      "definition": "Header chuẩn trình duyệt tự động đính kèm khi `EventSource` (SSE) tự reconnect, mang giá trị trường `id:` của sự kiện cuối cùng nhận thành công.",
+      "term": "Last-Event-ID",
+      "analogy": "Dấu kẹp sách tự động báo cho người đọc biết mình vừa đọc xong trang nào trước khi rớt mạng.",
+      "confuseWith": "WebSocket reconnect tự động — `WebSocket` chuẩn trình duyệt không tự reconnect và không có header resume dựng sẵn.",
+      "example": "Server nhận `Last-Event-ID: 842` liền phát bù mọi event từ `843` trở đi từ Redis Stream.",
+      "topic": "ws-alternatives-frontend"
+    },
+    {
+      "definition": "Mẫu frontend gom các bản cập nhật WS tần suất cao vào cấu trúc đệm thuần ngoài reactive state rồi cập nhật DOM một lần duy nhất mỗi chu kỳ `requestAnimationFrame`.",
+      "term": "rAF Batching / Ring Buffer",
+      "analogy": "Ghi hết giá mới lên giấy nháp suốt 16ms rồi mới chép gọn một lượt lên bảng điện tử trước mắt người xem.",
+      "confuseWith": "Debounce cố định lớn — debounce có thể làm đứng bảng giá khi tin đến liên tục, còn rAF đảm bảo vẽ đều 60fps.",
+      "example": "Bảng giá crypto nhận 200 ticks/giây nhưng chỉ render React khoảng 60 lần/giây nên không giật cuộn trang.",
+      "topic": "ws-alternatives-frontend"
+    }
+  ],
+  "comparisons": [
+    {
+      "columns": ["OS TCP Keepalive", "Application Heartbeat"],
+      "rows": [
+        {
+          "a": "Rất chậm (Linux `tcp_keepalive_time = 7200s`), phải chỉnh sysctl toàn node mới nhanh hơn.",
+          "aspect": "Chu kỳ phát hiện mặc định",
+          "b": "Chủ động trong app (`20-30s`), nhỏ hơn idle timeout của Nginx/ALB (`60s`)."
+        },
+        {
+          "a": "Không — kernel vẫn ACK keepalive ngay cả khi process Node/Go bị treo deadlock.",
+          "aspect": "Kiểm tra sức khỏe event loop",
+          "b": "Có — process phải đọc frame và phản hồi `Pong` mới giữ kết nối sống."
+        },
+        {
+          "a": "Proxy L7 thường không coi gói TCP keepalive rỗng là hoạt động HTTP/WS để reset idle timer.",
+          "aspect": "Tương thích LB/Proxy tầng L7",
+          "b": "Frame dữ liệu/ping tạo lưu lượng hợp lệ tầng WS, reset đúng bộ đếm `proxy_read_timeout`."
+        },
+        {
+          "a": "Không có sẵn timestamp ứng dụng trong payload để theo dõi chất lượng mạng.",
+          "aspect": "Đo độ trễ RTT thực tế",
+          "b": "Dễ gắn nonce/timestamp trong ping/pong ứng dụng để đo RTT và rớt mạng phía client."
+        }
+      ],
+      "title": "OS TCP Keepalive vs Application Heartbeat (Ping/Pong)",
+      "analogy": "TCP Keepalive giống hỏi nhân viên bảo vệ xem sợi dây cáp điện còn cắm không; Application Heartbeat giống gọi thẳng nhân viên trên lầu xem họ còn tỉnh và trả lời được không.",
+      "id": "cmp-tcp-keepalive-vs-app-heartbeat"
+    },
+    {
+      "columns": ["Redis Pub/Sub", "Kafka / JetStream"],
+      "rows": [
+        {
+          "a": "Fire-and-forget; pod rớt lúc tin đi qua là mất vĩnh viễn.",
+          "aspect": "Độ bền & replay lịch sử",
+          "b": "Lưu bền vững trên đĩa, replay theo offset hoặc retention window."
+        },
+        {
+          "a": "Cực thấp (dưới 1ms trong RAM), phù hợp gõ chữ, con trỏ, presence.",
+          "aspect": "Độ trễ fan-out",
+          "b": "Cao hơn vài ms do ghi log và batching, tối ưu thông lượng hơn độ trễ tối thiểu."
+        },
+        {
+          "a": "Rất nhẹ; Redis 7 Sharded Pub/Sub tránh broadcast toàn cụm cluster.",
+          "aspect": "Mô hình hàng triệu phòng nhỏ",
+          "b": "Không nên tạo 1 topic/phòng; cần băm partition hoặc gom theo tenant."
+        },
+        {
+          "a": "Kém nếu cần consumer group, retry và đảm bảo at-least-once.",
+          "aspect": "Xử lý tác vụ hậu kỳ song song",
+          "b": "Mạnh cho fan-out đa dịch vụ (gateway + thông báo đẩy + lưu trữ audit)."
+        }
+      ],
+      "title": "Redis Pub/Sub vs Kafka / NATS JetStream Backplane",
+      "analogy": "Redis Pub/Sub như loa phát thanh hội trường: ai đang nghe thì nhận ngay, bỏ lỡ là mất. Kafka giống sổ nhật ký đóng quyển đánh số trang để ai đi vắng quay lại đọc bù.",
+      "id": "cmp-redis-pubsub-vs-kafka"
+    },
+    {
+      "columns": ["WebSocket", "SSE (`text/event-stream`)"],
+      "rows": [
+        {
+          "a": "Hai chiều full-duplex; hỗ trợ cả text UTF-8 lẫn binary thô.",
+          "aspect": "Chiều truyền & định dạng",
+          "b": "Một chiều server->client; chỉ text UTF-8 (binary phải Base64 tốn thêm ~33%)."
+        },
+        {
+          "a": "Cần `Upgrade` (HTTP/1.1) hoặc RFC 8441; hay bị firewall doanh nghiệp chặn/cắt.",
+          "aspect": "Tương thích HTTP/2 & proxy",
+          "b": "HTTP thuần, ghép kênh gốc trên HTTP/2 và đi xuyên hầu hết proxy/CDN dễ dàng."
+        },
+        {
+          "a": "Không dựng sẵn; phải tự viết backoff jitter và `seq` đồng bộ lại.",
+          "aspect": "Tự reconnect & resume",
+          "b": "Trình duyệt tự reconnect và gửi header `Last-Event-ID` chuẩn."
+        },
+        {
+          "a": "Chat trực tiếp, cộng tác thời gian thực, game, bắn lệnh trading hai chiều.",
+          "aspect": "Trường hợp lý tưởng",
+          "b": "Streaming token AI, thông báo hệ thống, bảng tiến độ build, ticker một chiều."
+        }
+      ],
+      "title": "WebSocket vs Server-Sent Events (SSE)",
+      "analogy": "WebSocket như đường dây điện thoại nói hai chiều cùng lúc; SSE như đài phát thanh trực tiếp phát liên tục một chiều, muốn nhắn lại thì gửi một tin nhắn HTTP rời.",
+      "id": "cmp-ws-vs-sse"
+    },
+    {
+      "columns": ["JSON (Text `0x1`)", "Binary (Protobuf / MsgPack `0x2`)"],
+      "rows": [
+        {
+          "a": "Lớn hơn vì lặp tên key text (nén zlib lại tốn CPU/RAM theo từng socket).",
+          "aspect": "Kích thước wire & băng thông",
+          "b": "Nhỏ hơn 30-70% nhờ varint, tag số và nhị phân trực tiếp."
+        },
+        {
+          "a": "Chậm hơn rõ rệt ở thông lượng cao, tạo nhiều rác chuỗi gây áp lực GC.",
+          "aspect": "Chi phí CPU serialize/parse",
+          "b": "Rất nhanh, phù hợp dữ liệu tick/telemetry hàng chục nghìn bản tin/giây."
+        },
+        {
+          "a": "Đọc trực tiếp trong tab WS Messages không cần plugin.",
+          "aspect": "Debug & quan sát DevTools",
+          "b": "Hiện hex/bytes thô, cần bộ giải mã `.proto` hoặc decoder nội bộ."
+        },
+        {
+          "a": "Linh hoạt nhưng dễ lệch kiểu dữ liệu ngầm nếu thiếu validator.",
+          "aspect": "Tiến hóa schema",
+          "b": "Chặt chẽ với field number (Protobuf) giúp tương thích ngược/xuôi rõ ràng."
+        }
+      ],
+      "title": "JSON Text Frame vs Binary (Protobuf / MessagePack)",
+      "analogy": "JSON giống hóa đơn viết đầy đủ tên từng món bằng tiếng Việt dễ đọc bằng mắt; Protobuf giống mã vạch gọn nhẹ máy quét cực nhanh nhưng phải có bảng tra schema.",
+      "id": "cmp-json-vs-binary-ws"
+    },
+    {
+      "columns": ["L4 Load Balancer (TCP)", "L7 Load Balancer (HTTP)"],
+      "rows": [
+        {
+          "a": "Rất thấp, gánh số kết nối đồng thời cực lớn vì không parse HTTP hay chấm dứt TLS.",
+          "aspect": "Chi phí bộ nhớ & thông lượng",
+          "b": "Cao hơn do giữ buffer HTTP, giải mã TLS và quản lý hai socket (client + upstream)."
+        },
+        {
+          "a": "Không hỗ trợ; không rẽ nhánh `/ws/chat` và `/ws/ticks` sang hai cụm pod khác.",
+          "aspect": "Định tuyến theo URL / Header",
+          "b": "Hỗ trợ đầy đủ path, host, canary header, kiểm tra `Origin` và rewrite."
+        },
+        {
+          "a": "Không chặn được handshake HTTP lỗi hay đọc mã phản hồi `101`/`401` tại LB.",
+          "aspect": "Mức độ bảo vệ & observability",
+          "b": "Thấy mã HTTP, rate limit upgrade, gắn `X-Forwarded-For` và TLS termination tập trung."
+        },
+        {
+          "a": "Tối ưu trên proxy pass-through (hoặc DSR) không phải giữ gấp đôi kết nối TCP.",
+          "aspect": "Số lượng file descriptor",
+          "b": "Tốn gấp đôi socket (1 downstream + 1 upstream) và dễ chạm trần ephemeral port."
+        }
+      ],
+      "title": "L4 Load Balancer (TCP) vs L7 Load Balancer (HTTP/TLS)",
+      "analogy": "L4 giống người phân luồng bưu kiện chỉ nhìn địa chỉ cổng vào rồi đẩy thẳng; L7 giống lễ tân mở phong bì kiểm tra nhãn `Origin`, đường dẫn URL rồi mới chuyển phòng.",
+      "id": "cmp-l4-vs-l7-ws-lb"
+    },
+    {
+      "columns": ["WebSocket (TCP)", "WebRTC DataChannel (DTLS/SCTP/UDP)"],
+      "rows": [
+        {
+          "a": "Bị chặn khi mất 1 gói TCP — mọi message kế sau phải đợi truyền lại xong.",
+          "aspect": "Head-of-line blocking",
+          "b": "Cho phép chế độ unreliable/unordered tránh kẹt các khung vị trí mới hơn."
+        },
+        {
+          "a": "Client-server đơn giản qua cổng `443`, không cần STUN/TURN.",
+          "aspect": "Kiến trúc kết nối & NAT",
+          "b": "Hỗ trợ P2P trực tiếp nhưng bắt buộc signaling + ICE/STUN và server TURN dự phòng."
+        },
+        {
+          "a": "Chat, cộng tác tài liệu, dashboard live, điều khiển RPC hai chiều.",
+          "aspect": "Phạm vi sử dụng tốt nhất",
+          "b": "Game hành động nhanh, chia sẻ màn hình, điều khiển chuột/máy tính từ xa."
+        },
+        {
+          "a": "Thấp hơn, tích hợp thẳng Reverse Proxy/Ingress/WAF quen thuộc.",
+          "aspect": "Độ phức tạp vận hành",
+          "b": "Cao hơn do tường lửa UDP doanh nghiệp và chi phí băng thông TURN relay."
+        }
+      ],
+      "title": "WebSocket (TCP) vs WebRTC DataChannel (UDP)",
+      "analogy": "WebSocket giống xe lửa chở thùng hàng nối đuôi trên một đường ray duy nhất (rớt một toa cả đoàn dừng chờ); WebRTC giống dàn xe máy chạy tự do có thể bỏ qua gói trễ để giữ nhịp trực tiếp.",
+      "id": "cmp-ws-vs-webrtc-datachannel"
+    }
+  ]
+}
