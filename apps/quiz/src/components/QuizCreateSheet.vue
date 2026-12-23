@@ -3,7 +3,16 @@ import type { QuizDetailRecord, QuizQuestionRecord } from '@operon/quiz-core';
 
 import type { DraftQuestion } from '../draft-question';
 
-import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue';
+import {
+  computed,
+  markRaw,
+  nextTick,
+  onBeforeUnmount,
+  reactive,
+  ref,
+  shallowRef,
+  watch,
+} from 'vue';
 
 import {
   Alert,
@@ -118,14 +127,16 @@ function questionToDraftRow(q: QuizQuestionRecord): DraftQuestionRow {
       mediaContent: q.mediaContent ?? '',
       mediaType: q.mediaType,
       ...(q.optionExplanations
-        ? { optionExplanations: { ...q.optionExplanations } }
+        ? { optionExplanations: markRaw({ ...q.optionExplanations }) }
         : {}),
       options: opts,
       points: q.points,
       question: q.question,
       questionType,
       ...(q.topic === undefined ? {} : { topic: q.topic }),
-      ...(q.trace ? { trace: q.trace.map((note) => ({ ...note })) } : {}),
+      ...(q.trace
+        ? { trace: markRaw(q.trace.map((note) => ({ ...note }))) }
+        : {}),
     },
     key: nextRowKey(),
   };
@@ -171,7 +182,7 @@ const meta = reactive({
   title: '',
 });
 
-const questions = ref<DraftQuestionRow[]>([createDraftRow()]);
+const questions = shallowRef<DraftQuestionRow[]>([createDraftRow()]);
 
 function resetForm() {
   meta.title = '';
@@ -206,40 +217,53 @@ const remainingQuestionsCount = computed(() =>
   Math.max(0, filteredQuestions.value.length - visibleQuestions.value.length),
 );
 
+function updateRowDraft(row: DraftQuestionRow, next: DraftQuestion) {
+  row.draft = next;
+}
+
 function duplicateQuestion(index: number) {
   const src = questions.value[index];
   if (!src) return;
-  questions.value.splice(index + 1, 0, {
+  const next = [...questions.value];
+  next.splice(index + 1, 0, {
     draft: cloneDraft(src.draft),
     key: nextRowKey(),
   });
+  questions.value = next;
 }
 
 function removeQuestion(index: number) {
   if (questions.value.length <= 1) return;
-  questions.value.splice(index, 1);
+  const next = [...questions.value];
+  next.splice(index, 1);
+  questions.value = next;
 }
 
-watch([open, () => props.editingQuiz], ([isOpen, quiz]) => {
-  if (!isOpen) return;
-  errMsg.value = null;
-  questionFilter.value = '';
-  debouncedQuestionFilter.value = '';
-  visibleLimit.value = QUESTION_BATCH;
-  if (!quiz) {
-    resetForm();
-    return;
-  }
-  meta.title = quiz.title;
-  meta.category = quiz.category || 'general';
-  meta.description = quiz.description ?? '';
-  meta.difficulty = quiz.difficulty || 'medium';
-  questions.value = quiz.questions.map((q) => questionToDraftRow(q));
-});
+watch(
+  [open, () => props.editingQuiz],
+  ([isOpen, quiz]) => {
+    if (!isOpen) return;
+    saving.value = false;
+    errMsg.value = null;
+    questionFilter.value = '';
+    debouncedQuestionFilter.value = '';
+    visibleLimit.value = QUESTION_BATCH;
+    if (!quiz) {
+      resetForm();
+      return;
+    }
+    meta.title = quiz.title;
+    meta.category = quiz.category || 'general';
+    meta.description = quiz.description ?? '';
+    meta.difficulty = quiz.difficulty || 'medium';
+    questions.value = quiz.questions.map((q) => questionToDraftRow(q));
+  },
+  { immediate: true },
+);
 
 async function addQuestion() {
   const row = createDraftRow();
-  questions.value.push(row);
+  questions.value = [...questions.value, row];
   visibleLimit.value = Math.max(visibleLimit.value, questions.value.length);
   await nextTick();
   scrollBodyRef.value?.scrollTo({
@@ -248,15 +272,6 @@ async function addQuestion() {
   });
   const input = document.querySelector<HTMLInputElement>(`#quiz-q-${row.key}`);
   input?.focus({ preventScroll: true });
-}
-
-function handleFieldFocus(event: FocusEvent) {
-  const target = event.target;
-  if (!(target instanceof HTMLElement)) return;
-  if (!['INPUT', 'SELECT', 'TEXTAREA'].includes(target.tagName)) return;
-  requestAnimationFrame(() => {
-    target.scrollIntoView?.({ block: 'nearest' });
-  });
 }
 
 async function handleSave() {
@@ -328,7 +343,6 @@ async function handleSave() {
       <div
         ref="scrollBodyRef"
         class="flex flex-1 flex-col gap-6 overflow-y-auto px-5 py-5 sm:px-6"
-        @focusin="handleFieldFocus"
       >
         <QuizMetaFields
           v-model:category="meta.category"
@@ -356,12 +370,13 @@ async function handleSave() {
           <QuizDraftQuestionCard
             v-for="{ idx, row } in visibleQuestions"
             :key="row.key"
-            v-model:draft="row.draft"
+            :draft="row.draft"
             :can-remove="questions.length > 1"
             :index="idx"
             :row-key="row.key"
             @duplicate="duplicateQuestion(idx)"
             @remove="removeQuestion(idx)"
+            @update:draft="(next) => updateRowDraft(row, next)"
           />
 
           <Button
@@ -385,34 +400,35 @@ async function handleSave() {
             <span>{{ $t('quiz.addQuestion') }}</span>
           </Button>
         </div>
+      </div>
 
+      <SheetFooter
+        class="shrink-0 flex-col gap-3 border-t border-border/70 bg-background px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6"
+      >
         <Alert v-if="errMsg" variant="destructive" aria-live="polite">
           <XCircle />
           <AlertDescription>{{ errMsg }}</AlertDescription>
         </Alert>
-      </div>
-
-      <SheetFooter
-        class="shrink-0 flex-row items-center justify-end gap-2 border-t border-border/70 bg-background px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6"
-      >
-        <Button
-          type="button"
-          variant="outline"
-          class="min-h-10"
-          @click="open = false"
-        >
-          {{ $t('common.cancel') }}
-        </Button>
-        <Button
-          type="button"
-          class="min-h-10"
-          :disabled="saving || !meta.title.trim()"
-          @click="handleSave"
-        >
-          <Spinner v-if="saving" data-icon="inline-start" />
-          <Save v-else data-icon="inline-start" />
-          <span>{{ $t('quiz.saveQuiz') }}</span>
-        </Button>
+        <div class="flex w-full flex-row items-center justify-end gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            class="min-h-10"
+            @click="open = false"
+          >
+            {{ $t('common.cancel') }}
+          </Button>
+          <Button
+            type="button"
+            class="min-h-10"
+            :disabled="saving || !meta.title.trim()"
+            @click="handleSave"
+          >
+            <Spinner v-if="saving" data-icon="inline-start" />
+            <Save v-else data-icon="inline-start" />
+            <span>{{ $t('quiz.saveQuiz') }}</span>
+          </Button>
+        </div>
       </SheetFooter>
     </SheetContent>
   </Sheet>

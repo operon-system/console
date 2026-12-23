@@ -326,12 +326,40 @@ export async function updateQuiz(
           .map((q) => q.id)
           .filter((qid) => !keptIds.has(qid));
 
+        const changedQuestions = questions.filter((next) => {
+          const prev = byId.get(next.id);
+          if (!prev) return true;
+          return (
+            prev.orderNo !== next.orderNo ||
+            prev.question !== next.question ||
+            prev.questionType !== next.questionType ||
+            prev.explanation !== next.explanation ||
+            prev.mediaContent !== next.mediaContent ||
+            prev.mediaType !== next.mediaType ||
+            prev.points !== next.points ||
+            prev.hint !== next.hint ||
+            prev.analogy !== next.analogy ||
+            prev.level !== next.level ||
+            prev.topic !== next.topic ||
+            prev.durationSeconds !== next.durationSeconds ||
+            JSON.stringify(prev.options) !== JSON.stringify(next.options) ||
+            JSON.stringify(prev.correctIndices) !==
+              JSON.stringify(next.correctIndices) ||
+            JSON.stringify(prev.optionExplanations ?? null) !==
+              JSON.stringify(next.optionExplanations ?? null) ||
+            JSON.stringify(prev.trace ?? null) !==
+              JSON.stringify(next.trace ?? null)
+          );
+        });
+
         await db.quizzes.put(quiz);
         if (staleIds.length > 0) {
           await pruneBookmarksInTx(staleIds, db);
           await db.questions.bulkDelete(staleIds);
         }
-        await db.questions.bulkPut(questions);
+        if (changedQuestions.length > 0) {
+          await db.questions.bulkPut(changedQuestions);
+        }
         return { ...quiz, questions };
       },
     );

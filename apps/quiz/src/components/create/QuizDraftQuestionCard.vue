@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { DraftQuestion, DraftQuestionType } from '../../draft-question';
 
-import { computed } from 'vue';
+import { computed, shallowRef, watch } from 'vue';
 
 import {
   Button,
@@ -18,12 +18,6 @@ import {
   Input,
   RadioGroup,
   RadioGroupItem,
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   Textarea,
 } from '@operon-core/shadcn-ui';
 
@@ -47,21 +41,31 @@ const emit = defineEmits<{
   'update:draft': [value: DraftQuestion];
 }>();
 
-const isMulti = computed(() => props.draft.questionType === 'multi');
-const isSurvey = computed(() => props.draft.questionType === 'survey');
+// Keep edits scoped to this card so typing never invalidates sibling cards or parent lists.
+const localDraft = shallowRef<DraftQuestion>(props.draft);
+watch(
+  () => props.draft,
+  (next) => {
+    if (next !== localDraft.value) localDraft.value = next;
+  },
+);
+
+const isMulti = computed(() => localDraft.value.questionType === 'multi');
+const isSurvey = computed(() => localDraft.value.questionType === 'survey');
 const isImageMedia = computed(
   () =>
-    props.draft.mediaType === 'image_data' ||
-    /^data:image\//i.test(props.draft.mediaContent),
+    localDraft.value.mediaType === 'image_data' ||
+    /^data:image\//i.test(localDraft.value.mediaContent),
 );
 
 function patchDraft(partial: Partial<DraftQuestion>) {
-  emit('update:draft', { ...props.draft, ...partial });
+  const next: DraftQuestion = { ...localDraft.value, ...partial };
+  localDraft.value = next;
+  emit('update:draft', next);
 }
 
-function handleTypeChange(val: unknown) {
-  const questionType: DraftQuestionType =
-    val === 'multi' || val === 'survey' ? val : 'single';
+function handleTypeChange(questionType: DraftQuestionType) {
+  if ((localDraft.value.questionType ?? 'single') === questionType) return;
   patchDraft({ questionType });
 }
 
@@ -72,7 +76,7 @@ function handleSingleCorrectChange(val: unknown) {
 }
 
 function toggleMultiCorrect(optZeroIdx: number) {
-  const current = props.draft.correctIndices ?? [];
+  const current = localDraft.value.correctIndices ?? [];
   const next = current.includes(optZeroIdx)
     ? current.filter((i) => i !== optZeroIdx)
     : [...current, optZeroIdx].toSorted((a, b) => a - b);
@@ -80,14 +84,14 @@ function toggleMultiCorrect(optZeroIdx: number) {
 }
 
 function updateOption(optZeroIdx: number, value: number | string) {
-  const next = [...props.draft.options];
+  const next = [...localDraft.value.options];
   next[optZeroIdx] = String(value);
   patchDraft({ options: next });
 }
 
 function addFifthOption() {
-  if (props.draft.options.length < 5) {
-    patchDraft({ options: [...props.draft.options, ''] });
+  if (localDraft.value.options.length < 5) {
+    patchDraft({ options: [...localDraft.value.options, ''] });
   }
 }
 
@@ -105,7 +109,9 @@ function optionLabelFor(optIdx: number): string {
 </script>
 
 <template>
-  <Card class="gap-4 py-4 shadow-none sm:py-5">
+  <Card
+    class="gap-4 py-4 shadow-none sm:py-5 [content-visibility:auto] [contain-intrinsic-size:auto_360px]"
+  >
     <CardHeader
       class="flex flex-row items-center justify-between gap-2 px-4 sm:px-5"
     >
@@ -148,7 +154,7 @@ function optionLabelFor(optIdx: number): string {
             </FieldLabel>
             <Input
               :id="`quiz-q-${rowKey}`"
-              :model-value="draft.question"
+              :model-value="localDraft.question"
               class="min-h-10"
               @update:model-value="
                 (val) => patchDraft({ question: String(val) })
@@ -156,30 +162,37 @@ function optionLabelFor(optIdx: number): string {
             />
           </Field>
           <Field>
-            <FieldLabel :for="`quiz-type-${rowKey}`">
+            <FieldLabel>
               {{ $t('quiz.questionType') }}
             </FieldLabel>
-            <Select
-              :model-value="draft.questionType ?? 'single'"
-              @update:model-value="handleTypeChange"
+            <div
+              role="group"
+              :aria-label="$t('quiz.questionType')"
+              class="grid min-h-10 grid-cols-3 gap-0.5 rounded-md border border-border bg-muted/40 p-0.5"
             >
-              <SelectTrigger :id="`quiz-type-${rowKey}`" class="min-h-10">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectItem value="single">
-                    {{ $t('quiz.typeSingle') }}
-                  </SelectItem>
-                  <SelectItem value="multi">
-                    {{ $t('quiz.typeMulti') }}
-                  </SelectItem>
-                  <SelectItem value="survey">
-                    {{ $t('quiz.typeSurvey') }}
-                  </SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
+              <Button
+                v-for="opt in [
+                  { label: $t('quiz.typeSingle'), value: 'single' as const },
+                  { label: $t('quiz.typeMulti'), value: 'multi' as const },
+                  { label: $t('quiz.typeSurvey'), value: 'survey' as const },
+                ]"
+                :key="opt.value"
+                type="button"
+                size="sm"
+                :variant="
+                  (localDraft.questionType ?? 'single') === opt.value
+                    ? 'secondary'
+                    : 'ghost'
+                "
+                class="h-full min-h-8 px-1.5 text-xs font-medium"
+                :aria-pressed="
+                  (localDraft.questionType ?? 'single') === opt.value
+                "
+                @click="handleTypeChange(opt.value)"
+              >
+                <span class="truncate">{{ opt.label }}</span>
+              </Button>
+            </div>
           </Field>
         </div>
 
@@ -200,21 +213,23 @@ function optionLabelFor(optIdx: number): string {
               isMulti
                 ? {}
                 : {
-                    modelValue: draft.correctIndex,
+                    modelValue: localDraft.correctIndex,
                     'onUpdate:modelValue': handleSingleCorrectChange,
                   }
             "
             class="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
           >
             <div
-              v-for="optIdx in draft.options.length"
+              v-for="optIdx in localDraft.options.length"
               :key="optIdx"
               class="flex items-center gap-2"
             >
               <Checkbox
                 v-if="isMulti"
                 :id="optionControlId(optIdx)"
-                :model-value="(draft.correctIndices ?? []).includes(optIdx - 1)"
+                :model-value="
+                  (localDraft.correctIndices ?? []).includes(optIdx - 1)
+                "
                 :aria-label="$t('quiz.selectCorrectOptionAria', { n: optIdx })"
                 @update:model-value="toggleMultiCorrect(optIdx - 1)"
               />
@@ -232,7 +247,7 @@ function optionLabelFor(optIdx: number): string {
               </label>
               <Input
                 :id="optionInputId(optIdx)"
-                :model-value="draft.options[optIdx - 1]"
+                :model-value="localDraft.options[optIdx - 1]"
                 class="min-h-10 flex-1"
                 :aria-label="$t('quiz.optionPlaceholder', { n: optIdx })"
                 :placeholder="$t('quiz.optionPlaceholder', { n: optIdx })"
@@ -242,7 +257,7 @@ function optionLabelFor(optIdx: number): string {
           </component>
 
           <Button
-            v-if="draft.options.length < 5"
+            v-if="localDraft.options.length < 5"
             type="button"
             variant="ghost"
             size="sm"
@@ -257,7 +272,7 @@ function optionLabelFor(optIdx: number): string {
         <Field v-if="isImageMedia">
           <FieldLabel>{{ $t('quiz.questionAttachmentAlt') }}</FieldLabel>
           <img
-            :src="draft.mediaContent"
+            :src="localDraft.mediaContent"
             :alt="$t('quiz.questionAttachmentAlt')"
             class="max-h-40 w-auto rounded-md border border-border object-contain"
           />
@@ -268,7 +283,7 @@ function optionLabelFor(optIdx: number): string {
           </FieldLabel>
           <Textarea
             :id="`quiz-code-${rowKey}`"
-            :model-value="draft.mediaContent"
+            :model-value="localDraft.mediaContent"
             rows="2"
             class="font-mono text-xs"
             @update:model-value="
@@ -287,7 +302,7 @@ function optionLabelFor(optIdx: number): string {
           </FieldLabel>
           <Input
             :id="`quiz-exp-${rowKey}`"
-            :model-value="draft.explanation"
+            :model-value="localDraft.explanation"
             class="min-h-10"
             @update:model-value="
               (val) => patchDraft({ explanation: String(val) })
