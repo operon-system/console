@@ -10,12 +10,18 @@ import {
   createClientVxeFetcher,
   EmptyState,
   isInteractiveVxeCellTarget,
+  OperonVxeGrid,
+  OperonVxePagination,
+  OperonVxeToolbar,
   useOperonVxeTable,
 } from '@operon/common-ui';
 import { preferences } from '@operon/preferences';
 import { normalizeSearchText } from '@operon/quiz-core';
 
 import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
   Badge,
   Button,
   Card,
@@ -32,8 +38,8 @@ import {
   GraduationCap,
   Play,
   QrCode,
-  RefreshCw,
   X,
+  XCircle,
 } from '@lucide/vue';
 
 import { useHubCatalog } from '../../composables/useHubCatalog';
@@ -46,9 +52,7 @@ import {
   formatShortDate,
   resolvePackLogo,
   tagLabel,
-  useIsDesktopOrTablet,
 } from '../table/quiz-filter-helpers';
-import QuizResponsiveList from '../table/QuizResponsiveList.vue';
 import {
   createHubFacetExtractors,
   createHubFilterFields,
@@ -73,13 +77,7 @@ const emit = defineEmits<{
   ];
 }>();
 
-const isDesktopOrTablet = useIsDesktopOrTablet();
-const listRef = ref<null | {
-  gridRef: null | OperonVxeGridExpose<HubPackSummary>;
-}>(null);
-const gridRef = computed<null | OperonVxeGridExpose<HubPackSummary>>(
-  () => listRef.value?.gridRef ?? null,
-);
+const gridRef = ref<null | OperonVxeGridExpose<HubPackSummary>>(null);
 
 let triggerSilentRefresh: () => Promise<void> = async () => {};
 
@@ -148,11 +146,13 @@ const {
   contextMenuEnabled,
   currentPage,
   density,
+  explicitViewMode,
   facetCounts,
   gridOptions,
   hasCustomColumnOrder,
   infiniteScroll,
   isFiltered,
+  isRowSelected,
   loadedCount,
   loadingMore,
   maximized,
@@ -169,6 +169,7 @@ const {
   setDensity,
   setPageSize,
   setSearchQuery,
+  setViewMode,
   silentRefresh,
   toggleColumn,
   toggleColumnFixed,
@@ -176,6 +177,7 @@ const {
   toggleFilter,
   toggleInfiniteScroll,
   toggleMaximize,
+  toggleRowSelection,
   toolbarColumns,
   totalRows,
 } = useOperonVxeTable<HubPackSummary>({
@@ -221,8 +223,6 @@ const {
 
 triggerSilentRefresh = silentRefresh;
 
-const displayedRows = computed(() => gridOptions.value.data ?? []);
-
 function handleCellDblclick(
   params: VxeTableDefines.CellDblclickEventParams<HubPackSummary>,
 ) {
@@ -241,375 +241,389 @@ function handleCellDblclick(
   />
 
   <template v-else>
-    <QuizResponsiveList
-      ref="listRef"
-      :bulk-actions="bulkActions"
-      :bulk-label="$t('common.actions')"
-      :columns-customized="hasCustomColumnOrder"
-      :context-menu-enabled="contextMenuEnabled"
-      :current-page="currentPage"
-      :density="density"
-      :displayed-count="displayedRows.length"
-      :error-message="error"
-      :error-title="$t('quiz.hubErrorTitle')"
-      :facet-counts="facetCounts"
-      :filter-fields="filterFields"
-      :grid-options="gridOptions"
-      :infinite-scroll="infiniteScroll"
-      :initial-loading="initialLoading"
-      :is-desktop-or-tablet="isDesktopOrTablet"
-      :loading="loading"
-      :maximized="maximized"
-      :on-clear-selection="clearSelection"
-      :on-refresh="handleRefresh"
-      :on-toggle-context-menu="toggleContextMenu"
-      :on-toggle-infinite-scroll="toggleInfiniteScroll"
-      :on-toggle-maximize="toggleMaximize"
-      :page-size="pageSize"
-      :search-placeholder="$t('quiz.hubSearchPlaceholder')"
-      :search-value="searchQuery"
-      :selected-count="selectedRows.length"
-      :selected-filters="selectedFilters"
-      :selected-label="
-        $t('common.table.selectedCount', { count: selectedRows.length })
-      "
-      :toolbar-columns="toolbarColumns"
-      :total-rows="totalRows"
-      @cell-dblclick="handleCellDblclick"
-      @checkbox-change="onCheckboxChange"
-      @clear-all-filters="clearAllFilters"
-      @clear-filter-field="clearFilterField"
-      @reorder-columns="reorderColumns"
-      @reset-columns="resetColumns"
-      @scroll-boundary="onScrollBoundary"
-      @sort-change="onSortChange"
-      @toggle-column="toggleColumn"
-      @toggle-column-fixed="toggleColumnFixed"
-      @toggle-filter="toggleFilter"
-      @update-current-page="setCurrentPage"
-      @update-density="setDensity"
-      @update-page-size="setPageSize"
-      @update-search-value="setSearchQuery"
-    >
-      <template #mobile-toolbar-extra>
-        <Button
-          type="button"
-          variant="outline"
-          size="icon-sm"
-          class="text-muted-foreground hover:text-foreground"
-          :aria-label="$t('quiz.refresh')"
-          :title="$t('quiz.refresh')"
-          :disabled="loading"
-          @click="handleRefresh"
-        >
-          <RefreshCw :class="loading && 'animate-spin'" />
-        </Button>
-      </template>
+    <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden">
+      <Alert v-if="error" variant="destructive" aria-live="polite">
+        <XCircle />
+        <AlertTitle>{{ $t('quiz.hubErrorTitle') }}</AlertTitle>
+        <AlertDescription class="break-words">{{ error }}</AlertDescription>
+      </Alert>
 
-      <template #title="{ row }">
-        <div class="flex min-w-0 items-center gap-2.5 py-0.5">
-          <img
-            v-if="logoMap.get(row.id)"
-            :src="logoMap.get(row.id) ?? undefined"
-            alt=""
-            aria-hidden="true"
-            loading="lazy"
-            class="size-7 shrink-0 rounded-md object-contain"
+      <OperonVxeGrid
+        ref="gridRef"
+        card-grid-class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
+        class="min-h-0 flex-1"
+        :initial-loading="initialLoading"
+        :is-row-selected="isRowSelected"
+        :maximized="maximized"
+        :on-toggle-row-selection="toggleRowSelection"
+        :options="gridOptions"
+        :view-mode="explicitViewMode ?? undefined"
+        @cell-dblclick="handleCellDblclick"
+        @checkbox-change="onCheckboxChange"
+        @scroll-boundary="onScrollBoundary"
+        @sort-change="onSortChange"
+      >
+        <template #toolbar="{ viewMode: currentViewMode }">
+          <OperonVxeToolbar
+            :bulk-actions="bulkActions"
+            :bulk-label="$t('common.actions')"
+            :columns="toolbarColumns"
+            :columns-customized="hasCustomColumnOrder"
+            :context-menu-enabled="contextMenuEnabled"
+            :density="density"
+            :facet-counts="facetCounts"
+            :filter-fields="filterFields"
+            :infinite-scroll="infiniteScroll"
+            :loading="loading && !initialLoading"
+            :maximized="maximized"
+            :on-clear-selection="clearSelection"
+            :on-refresh="handleRefresh"
+            :on-toggle-context-menu="toggleContextMenu"
+            :on-toggle-infinite-scroll="toggleInfiniteScroll"
+            :on-toggle-maximize="toggleMaximize"
+            :on-update-view-mode="setViewMode"
+            :search-placeholder="$t('quiz.hubSearchPlaceholder')"
+            :search-value="searchQuery"
+            :selected-count="selectedRows.length"
+            :selected-filters="selectedFilters"
+            :selected-label="
+              $t('common.table.selectedCount', { count: selectedRows.length })
+            "
+            :view-mode="currentViewMode"
+            @clear-all-filters="clearAllFilters"
+            @clear-filter-field="clearFilterField"
+            @reorder-columns="reorderColumns"
+            @reset-columns="resetColumns"
+            @toggle-column="toggleColumn"
+            @toggle-column-fixed="toggleColumnFixed"
+            @toggle-filter="toggleFilter"
+            @update:density="setDensity"
+            @update:search-value="setSearchQuery"
           />
-          <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span :title="row.title" class="truncate text-sm font-semibold">
-              {{ row.title }}
-            </span>
-            <span
-              v-if="row.description"
-              :title="row.description"
-              class="truncate text-xs text-muted-foreground"
-            >
-              {{ row.description }}
-            </span>
+        </template>
+
+        <template #title="{ row }">
+          <div class="flex min-w-0 items-center gap-2.5 py-0.5">
+            <img
+              v-if="logoMap.get(row.id)"
+              :src="logoMap.get(row.id) ?? undefined"
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              class="size-7 shrink-0 rounded-md object-contain"
+            />
+            <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span :title="row.title" class="truncate text-sm font-semibold">
+                {{ row.title }}
+              </span>
+              <span
+                v-if="row.description"
+                :title="row.description"
+                class="truncate text-xs text-muted-foreground"
+              >
+                {{ row.description }}
+              </span>
+            </div>
           </div>
-        </div>
-      </template>
+        </template>
 
-      <template #category="{ row }">
-        <button
-          type="button"
-          class="inline-flex max-w-full cursor-pointer items-center"
-          @click.stop="toggleFilter('category', row.category || 'general')"
-        >
-          <Badge variant="outline" class="max-w-full truncate font-normal">
-            {{ categoryLabel(row.category) }}
-          </Badge>
-        </button>
-      </template>
-
-      <template #difficulty="{ row }">
-        <button
-          type="button"
-          class="inline-flex max-w-full cursor-pointer items-center"
-          @click.stop="toggleFilter('difficulty', row.difficulty || 'medium')"
-        >
-          <Badge
-            :variant="difficultyVariant(row.difficulty)"
-            class="font-normal"
-          >
-            {{ difficultyLabel(row.difficulty) }}
-          </Badge>
-        </button>
-      </template>
-
-      <template #questionCount="{ row }">
-        <span class="tabular-nums">{{ row.questionCount }}</span>
-      </template>
-
-      <template #state="{ row }">
-        <Badge
-          v-if="packState(row) === 'update'"
-          variant="default"
-          class="text-[11px] font-normal"
-        >
-          {{ $t('quiz.statusUpdateAvailable') }}
-        </Badge>
-        <Badge
-          v-else-if="packState(row) === 'installed'"
-          variant="secondary"
-          class="text-[11px] font-normal"
-        >
-          {{ $t('quiz.hubInstalled') }}
-        </Badge>
-        <span v-else class="text-xs text-muted-foreground tabular-nums">
-          {{ $t('quiz.hubVersion', { version: row.version }) }}
-        </span>
-      </template>
-
-      <template #tags="{ row }">
-        <div
-          v-if="row.tags.length > 0"
-          class="flex flex-wrap items-center gap-1 overflow-hidden"
-        >
+        <template #category="{ row }">
           <button
-            v-for="tag in row.tags.slice(0, 2)"
-            :key="tag"
             type="button"
-            class="inline-flex max-w-[96px] cursor-pointer items-center"
-            @click.stop="toggleFilter('tags', tag.trim().toLowerCase())"
+            class="inline-flex max-w-full cursor-pointer items-center"
+            @click.stop="toggleFilter('category', row.category || 'general')"
           >
-            <Badge
-              variant="outline"
-              class="max-w-full truncate px-1.5 py-0 text-[11px] font-normal"
-            >
-              #{{ tagLabel(tag) }}
+            <Badge variant="outline" class="max-w-full truncate font-normal">
+              {{ categoryLabel(row.category) }}
             </Badge>
           </button>
-          <Badge
-            v-if="row.tags.length > 2"
-            variant="outline"
-            class="px-1 py-0 text-[10px] font-normal tabular-nums"
+        </template>
+
+        <template #difficulty="{ row }">
+          <button
+            type="button"
+            class="inline-flex max-w-full cursor-pointer items-center"
+            @click.stop="toggleFilter('difficulty', row.difficulty || 'medium')"
           >
-            +{{ row.tags.length - 2 }}
-          </Badge>
-        </div>
-        <span v-else class="text-muted-foreground">—</span>
-      </template>
-
-      <template #language="{ row }">
-        <Badge variant="outline" class="font-mono text-[11px] uppercase">
-          {{ row.language || 'vi' }}
-        </Badge>
-      </template>
-
-      <template #version="{ row }">
-        <span class="font-mono text-xs text-muted-foreground tabular-nums">
-          v{{ row.version }}
-        </span>
-      </template>
-
-      <template #updatedAt="{ row }">
-        <span class="text-xs text-muted-foreground tabular-nums">
-          {{ formatShortDate(row.updatedAt) }}
-        </span>
-      </template>
-
-      <template #actions="{ row }">
-        <div class="flex items-center justify-end gap-1">
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            class="size-7 text-muted-foreground hover:text-foreground"
-            :aria-label="$t('quiz.previewQuiz')"
-            :title="$t('quiz.previewQuiz')"
-            @click.stop="openPreview(row)"
-          >
-            <Eye class="size-3.5" />
-          </Button>
-          <Button
-            v-if="packState(row) === 'installed'"
-            size="sm"
-            variant="secondary"
-            class="h-7 px-2.5 text-xs"
-            @click.stop="playInstalled(row)"
-          >
-            <Play data-icon="inline-start" />
-            <span>{{ $t('quiz.playSolo') }}</span>
-          </Button>
-          <Button
-            v-else
-            size="sm"
-            class="h-7 px-2.5 text-xs"
-            :disabled="isInstalling(row.id)"
-            :variant="packState(row) === 'update' ? 'default' : 'outline'"
-            @click.stop="install(row)"
-          >
-            <Spinner v-if="isInstalling(row.id)" data-icon="inline-start" />
-            <CloudDownload v-else data-icon="inline-start" />
-            <span>{{ actionLabel(row) }}</span>
-          </Button>
-        </div>
-      </template>
-
-      <template #mobile-cards>
-        <Card
-          v-for="row in displayedRows"
-          :key="row.id"
-          class="flex min-w-0 flex-col justify-between gap-3 overflow-hidden py-3.5"
-        >
-          <CardHeader class="min-w-0 gap-1.5 px-4">
-            <div class="flex min-w-0 items-start gap-3">
-              <img
-                v-if="logoMap.get(row.id)"
-                :src="logoMap.get(row.id) ?? undefined"
-                alt=""
-                aria-hidden="true"
-                loading="lazy"
-                class="mt-0.5 size-9 shrink-0 rounded-lg object-contain"
-              />
-              <div class="flex min-w-0 flex-1 flex-col gap-1">
-                <CardTitle class="break-words text-base leading-snug">
-                  {{ row.title }}
-                </CardTitle>
-                <div
-                  class="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground"
-                >
-                  <span class="tabular-nums">
-                    {{ $t('quiz.hubQuestions', { count: row.questionCount }) }}
-                  </span>
-                  <span aria-hidden="true">·</span>
-                  <button
-                    type="button"
-                    class="cursor-pointer transition-colors hover:text-foreground hover:underline"
-                    @click="
-                      toggleFilter('difficulty', row.difficulty || 'medium')
-                    "
-                  >
-                    {{ difficultyLabel(row.difficulty) }}
-                  </button>
-                  <span aria-hidden="true">·</span>
-                  <button
-                    type="button"
-                    class="max-w-full cursor-pointer truncate transition-colors hover:text-foreground hover:underline"
-                    @click="toggleFilter('category', row.category || 'general')"
-                  >
-                    {{ categoryLabel(row.category) }}
-                  </button>
-                  <Badge
-                    v-if="row.hasLearning"
-                    variant="secondary"
-                    class="ml-0.5 gap-1 px-1.5 py-0 text-[10px] font-medium"
-                  >
-                    <GraduationCap class="size-3" />
-                    <span>{{ $t('quiz.filterHasLessons') }}</span>
-                  </Badge>
-                </div>
-              </div>
-            </div>
-            <CardDescription
-              v-if="row.description"
-              class="line-clamp-2 break-words pt-0.5 text-xs"
+            <Badge
+              :variant="difficultyVariant(row.difficulty)"
+              class="font-normal"
             >
-              {{ row.description }}
-            </CardDescription>
-          </CardHeader>
+              {{ difficultyLabel(row.difficulty) }}
+            </Badge>
+          </button>
+        </template>
 
-          <CardFooter class="flex min-w-0 items-center gap-2 px-4">
-            <Button
-              size="icon"
+        <template #questionCount="{ row }">
+          <span class="tabular-nums">{{ row.questionCount }}</span>
+        </template>
+
+        <template #state="{ row }">
+          <Badge
+            v-if="packState(row) === 'update'"
+            variant="default"
+            class="text-[11px] font-normal"
+          >
+            {{ $t('quiz.statusUpdateAvailable') }}
+          </Badge>
+          <Badge
+            v-else-if="packState(row) === 'installed'"
+            variant="secondary"
+            class="text-[11px] font-normal"
+          >
+            {{ $t('quiz.hubInstalled') }}
+          </Badge>
+          <span v-else class="text-xs text-muted-foreground tabular-nums">
+            {{ $t('quiz.hubVersion', { version: row.version }) }}
+          </span>
+        </template>
+
+        <template #tags="{ row }">
+          <div
+            v-if="row.tags.length > 0"
+            class="flex flex-wrap items-center gap-1 overflow-hidden"
+          >
+            <button
+              v-for="tag in row.tags.slice(0, 2)"
+              :key="tag"
+              type="button"
+              class="inline-flex max-w-[96px] cursor-pointer items-center"
+              @click.stop="toggleFilter('tags', tag.trim().toLowerCase())"
+            >
+              <Badge
+                variant="outline"
+                class="max-w-full truncate px-1.5 py-0 text-[11px] font-normal"
+              >
+                #{{ tagLabel(tag) }}
+              </Badge>
+            </button>
+            <Badge
+              v-if="row.tags.length > 2"
               variant="outline"
-              class="size-11 shrink-0 touch-manipulation"
+              class="px-1 py-0 text-[10px] font-normal tabular-nums"
+            >
+              +{{ row.tags.length - 2 }}
+            </Badge>
+          </div>
+          <span v-else class="text-muted-foreground">—</span>
+        </template>
+
+        <template #language="{ row }">
+          <Badge variant="outline" class="font-mono text-[11px] uppercase">
+            {{ row.language || 'vi' }}
+          </Badge>
+        </template>
+
+        <template #version="{ row }">
+          <span class="font-mono text-xs text-muted-foreground tabular-nums">
+            v{{ row.version }}
+          </span>
+        </template>
+
+        <template #updatedAt="{ row }">
+          <span class="text-xs text-muted-foreground tabular-nums">
+            {{ formatShortDate(row.updatedAt) }}
+          </span>
+        </template>
+
+        <template #actions="{ row }">
+          <div class="flex items-center justify-end gap-1">
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              class="size-7 text-muted-foreground hover:text-foreground"
               :aria-label="$t('quiz.previewQuiz')"
               :title="$t('quiz.previewQuiz')"
-              @click="openPreview(row)"
+              @click.stop="openPreview(row)"
             >
-              <Eye />
+              <Eye class="size-3.5" />
             </Button>
             <Button
-              size="icon"
-              variant="outline"
-              class="size-11 shrink-0 touch-manipulation"
-              :aria-label="$t('quiz.shareQrBtn')"
-              :title="$t('quiz.shareQrBtn')"
-              data-testid="hub-card-share-qr"
-              @click="openShareDialog(row)"
-            >
-              <QrCode />
-            </Button>
-            <Button
-              v-if="installed[row.id]"
+              v-if="packState(row) === 'installed'"
               size="sm"
               variant="secondary"
-              class="min-h-11 shrink-0 touch-manipulation"
-              @click="playInstalled(row)"
+              class="h-7 px-2.5 text-xs"
+              @click.stop="playInstalled(row)"
             >
               <Play data-icon="inline-start" />
               <span>{{ $t('quiz.playSolo') }}</span>
             </Button>
             <Button
+              v-else
               size="sm"
-              class="min-h-11 min-w-0 flex-1 touch-manipulation"
-              :disabled="isInstalling(row.id) || packState(row) === 'installed'"
+              class="h-7 px-2.5 text-xs"
+              :disabled="isInstalling(row.id)"
               :variant="packState(row) === 'update' ? 'default' : 'outline'"
-              @click="install(row)"
+              @click.stop="install(row)"
             >
               <Spinner v-if="isInstalling(row.id)" data-icon="inline-start" />
               <CloudDownload v-else data-icon="inline-start" />
-              <span class="truncate">{{ actionLabel(row) }}</span>
+              <span>{{ actionLabel(row) }}</span>
             </Button>
-          </CardFooter>
-        </Card>
-      </template>
+          </div>
+        </template>
 
-      <template #empty>
-        <EmptyState
-          :class="isDesktopOrTablet && 'min-h-[220px]'"
-          :description="isFiltered ? $t('quiz.hubFilterEmptyDesc') : undefined"
-          :title="
-            isFiltered ? $t('quiz.hubFilterEmptyTitle') : $t('quiz.hubEmpty')
-          "
-        >
-          <Button
-            v-if="isFiltered"
-            size="sm"
-            variant="outline"
-            @click="clearAllFilters"
+        <template #card-item="{ row }">
+          <Card
+            class="flex min-w-0 flex-col justify-between gap-3 overflow-hidden py-3.5"
           >
-            <X data-icon="inline-start" />
-            <span>{{ $t('quiz.hubFilterClear') }}</span>
-          </Button>
-        </EmptyState>
-      </template>
+            <CardHeader class="min-w-0 gap-1.5 px-4">
+              <div class="flex min-w-0 items-start gap-3">
+                <img
+                  v-if="logoMap.get(row.id)"
+                  :src="logoMap.get(row.id) ?? undefined"
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
+                  class="mt-0.5 size-9 shrink-0 rounded-lg object-contain"
+                />
+                <div class="flex min-w-0 flex-1 flex-col gap-1">
+                  <CardTitle class="break-words text-base leading-snug">
+                    {{ row.title }}
+                  </CardTitle>
+                  <div
+                    class="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground"
+                  >
+                    <span class="tabular-nums">
+                      {{
+                        $t('quiz.hubQuestions', { count: row.questionCount })
+                      }}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <button
+                      type="button"
+                      class="cursor-pointer transition-colors hover:text-foreground hover:underline"
+                      @click="
+                        toggleFilter('difficulty', row.difficulty || 'medium')
+                      "
+                    >
+                      {{ difficultyLabel(row.difficulty) }}
+                    </button>
+                    <span aria-hidden="true">·</span>
+                    <button
+                      type="button"
+                      class="max-w-full cursor-pointer truncate transition-colors hover:text-foreground hover:underline"
+                      @click="
+                        toggleFilter('category', row.category || 'general')
+                      "
+                    >
+                      {{ categoryLabel(row.category) }}
+                    </button>
+                    <Badge
+                      v-if="row.hasLearning"
+                      variant="secondary"
+                      class="ml-0.5 gap-1 px-1.5 py-0 text-[10px] font-medium"
+                    >
+                      <GraduationCap class="size-3" />
+                      <span>{{ $t('quiz.filterHasLessons') }}</span>
+                    </Badge>
+                  </div>
+                </div>
+              </div>
+              <CardDescription
+                v-if="row.description"
+                class="line-clamp-2 break-words pt-0.5 text-xs"
+              >
+                {{ row.description }}
+              </CardDescription>
+            </CardHeader>
 
-      <template #footer>
-        <HubTableMetrics
-          :initial-loading="initialLoading"
-          :installed-map="installed"
-          :loaded="loadedCount"
-          :loading="loadingMore"
-          :packs="packs"
-          :selected-filters="selectedFilters"
-          :total="totalRows"
-          @apply-preset="applyFacetPreset"
-        />
-      </template>
-    </QuizResponsiveList>
+            <CardFooter class="flex min-w-0 items-center gap-2 px-4">
+              <Button
+                size="icon"
+                variant="outline"
+                class="size-11 shrink-0 touch-manipulation"
+                :aria-label="$t('quiz.previewQuiz')"
+                :title="$t('quiz.previewQuiz')"
+                @click="openPreview(row)"
+              >
+                <Eye />
+              </Button>
+              <Button
+                size="icon"
+                variant="outline"
+                class="size-11 shrink-0 touch-manipulation"
+                :aria-label="$t('quiz.shareQrBtn')"
+                :title="$t('quiz.shareQrBtn')"
+                data-testid="hub-card-share-qr"
+                @click="openShareDialog(row)"
+              >
+                <QrCode />
+              </Button>
+              <Button
+                v-if="installed[row.id]"
+                size="sm"
+                variant="secondary"
+                class="min-h-11 shrink-0 touch-manipulation"
+                @click="playInstalled(row)"
+              >
+                <Play data-icon="inline-start" />
+                <span>{{ $t('quiz.playSolo') }}</span>
+              </Button>
+              <Button
+                size="sm"
+                class="min-h-11 min-w-0 flex-1 touch-manipulation"
+                :disabled="
+                  isInstalling(row.id) || packState(row) === 'installed'
+                "
+                :variant="packState(row) === 'update' ? 'default' : 'outline'"
+                @click="install(row)"
+              >
+                <Spinner v-if="isInstalling(row.id)" data-icon="inline-start" />
+                <CloudDownload v-else data-icon="inline-start" />
+                <span class="truncate">{{ actionLabel(row) }}</span>
+              </Button>
+            </CardFooter>
+          </Card>
+        </template>
+
+        <template #empty>
+          <EmptyState
+            :description="
+              isFiltered ? $t('quiz.hubFilterEmptyDesc') : undefined
+            "
+            :title="
+              isFiltered ? $t('quiz.hubFilterEmptyTitle') : $t('quiz.hubEmpty')
+            "
+          >
+            <Button
+              v-if="isFiltered"
+              size="sm"
+              variant="outline"
+              @click="clearAllFilters"
+            >
+              <X data-icon="inline-start" />
+              <span>{{ $t('quiz.hubFilterClear') }}</span>
+            </Button>
+          </EmptyState>
+        </template>
+
+        <template #footer>
+          <HubTableMetrics
+            :initial-loading="initialLoading"
+            :installed-map="installed"
+            :loaded="loadedCount"
+            :loading="loadingMore"
+            :packs="packs"
+            :selected-filters="selectedFilters"
+            :total="totalRows"
+            @apply-preset="applyFacetPreset"
+          />
+        </template>
+
+        <template #pagination>
+          <OperonVxePagination
+            v-if="!infiniteScroll"
+            :current-page="currentPage"
+            :page-size="pageSize"
+            :page-sizes="[10, 20, 30, 50]"
+            :total="totalRows"
+            @update:current-page="setCurrentPage"
+            @update:page-size="setPageSize"
+          />
+        </template>
+      </OperonVxeGrid>
+    </div>
 
     <HubPackPreviewDialog
       v-model:open="previewOpen"

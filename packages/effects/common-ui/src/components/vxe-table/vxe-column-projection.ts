@@ -1,6 +1,6 @@
 import type { VxeGridProps } from 'vxe-table';
 
-import type { VxeColumnFixed, VxeTableDensity } from './types';
+import type { VxeColumnFixed, VxeTableDensity, VxeViewMode } from './types';
 
 export interface PersistedVxeState {
   columnFixed?: Record<string, VxeColumnFixed>;
@@ -10,6 +10,7 @@ export interface PersistedVxeState {
   density?: VxeTableDensity;
   infiniteScroll?: boolean;
   pageSize?: number;
+  viewMode?: VxeViewMode;
 }
 
 export function readPersistedVxeState(key?: string): null | PersistedVxeState {
@@ -18,7 +19,18 @@ export function readPersistedVxeState(key?: string): null | PersistedVxeState {
   }
   try {
     const raw = window.localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as PersistedVxeState) : null;
+    if (!raw) {
+      return null;
+    }
+    const parsed = JSON.parse(raw) as PersistedVxeState;
+    if (
+      parsed.viewMode !== undefined &&
+      parsed.viewMode !== 'card' &&
+      parsed.viewMode !== 'table'
+    ) {
+      delete parsed.viewMode;
+    }
+    return parsed;
   } catch {
     return null;
   }

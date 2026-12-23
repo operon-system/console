@@ -1,7 +1,5 @@
 import type { TableFilterOption } from '@operon/common-ui';
 
-import { onBeforeUnmount, onMounted, ref } from 'vue';
-
 import { isSafeLogo } from '@operon/quiz-core';
 
 import { $t } from '../../locales';
@@ -206,36 +204,4 @@ export function resolvePackLogo(pack: {
     if (rule.match.test(tokens)) return rule.logo;
   }
   return null;
-}
-
-/** Reactive media query helper without adding external packages. Defaults to >= 1024px so iPad portrait uses the 2-column card grid instead of a horizontally scrolled table. */
-export function useIsDesktopOrTablet(query = '(min-width: 1024px)') {
-  const matches = ref(
-    globalThis.window !== undefined && typeof window.matchMedia === 'function'
-      ? window.matchMedia(query).matches
-      : true,
-  );
-
-  let mql: MediaQueryList | null = null;
-  const handleChange = (event: MediaQueryListEvent) => {
-    matches.value = event.matches;
-  };
-
-  onMounted(() => {
-    if (
-      globalThis.window === undefined ||
-      typeof window.matchMedia !== 'function'
-    ) {
-      return;
-    }
-    mql = window.matchMedia(query);
-    matches.value = mql.matches;
-    mql.addEventListener('change', handleChange);
-  });
-
-  onBeforeUnmount(() => {
-    mql?.removeEventListener('change', handleChange);
-  });
-
-  return matches;
 }

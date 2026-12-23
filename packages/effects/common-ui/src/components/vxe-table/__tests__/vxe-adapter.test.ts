@@ -2338,4 +2338,169 @@ describe('operon vxe-table shadcn-vue adapter', () => {
     wrapper.unmount();
     host.remove();
   });
+
+  it('hides view mode ToggleGroup in OperonVxeToolbar when onUpdateViewMode is omitted', () => {
+    const wrapper = mount(OperonVxeToolbar, {
+      props: {
+        columns: [{ field: 'name', title: 'Name', visible: true }],
+        onExportCsv: vi.fn(),
+        onToggleContextMenu: vi.fn(),
+      },
+    });
+
+    expect(wrapper.find('[data-testid="vxe-toolbar-view-mode"]').exists()).toBe(
+      false,
+    );
+    expect(wrapper.find('[data-testid="vxe-toolbar-density"]').exists()).toBe(
+      true,
+    );
+    expect(
+      wrapper.find('[data-testid="vxe-toolbar-context-menu"]').exists(),
+    ).toBe(true);
+    expect(
+      wrapper.find('[data-testid="vxe-toolbar-export"]').attributes('disabled'),
+    ).toBeUndefined();
+    wrapper.unmount();
+  });
+
+  it('hides table-only controls and disables CSV export in card mode while switching cleanly', async () => {
+    const onUpdateViewMode = vi.fn();
+    const wrapper = mount(OperonVxeToolbar, {
+      props: {
+        columns: [{ field: 'name', title: 'Name', visible: true }],
+        onExportCsv: vi.fn(),
+        onToggleContextMenu: vi.fn(),
+        onUpdateViewMode,
+        viewMode: 'card',
+      },
+    });
+
+    expect(wrapper.find('[data-testid="vxe-toolbar-view-mode"]').exists()).toBe(
+      true,
+    );
+    expect(wrapper.find('[data-testid="vxe-toolbar-density"]').exists()).toBe(
+      false,
+    );
+    expect(
+      wrapper.find('[data-testid="vxe-toolbar-context-menu"]').exists(),
+    ).toBe(false);
+    expect(wrapper.find('[data-testid="vxe-columns-trigger"]').exists()).toBe(
+      false,
+    );
+    expect(
+      wrapper.find('[data-testid="vxe-toolbar-export"]').attributes('disabled'),
+    ).toBeDefined();
+
+    await wrapper.find('[data-testid="vxe-view-table"]').trigger('click');
+    expect(onUpdateViewMode).toHaveBeenCalledWith('table');
+    wrapper.unmount();
+  });
+
+  it('renders #card-item grid, unboxed surface, empty state, and scrollBoundary in OperonVxeGrid card mode', async () => {
+    const items = [
+      { id: '1', name: 'Alpha' },
+      { id: '2', name: 'Beta' },
+    ];
+    const wrapper = mount(OperonVxeGrid, {
+      props: {
+        options: {
+          columns: [{ field: 'name', title: 'Name' }],
+          data: items,
+        },
+        viewMode: 'card',
+      },
+      slots: {
+        'card-item': ({ row }: any) =>
+          h('div', { class: 'test-card-row' }, row.name),
+        empty: () => h('div', { class: 'test-empty' }, 'Empty!'),
+      },
+    });
+
+    expect(wrapper.find('.operon-vxe-grid--surface-cards').exists()).toBe(true);
+    const cards = wrapper.findAll('.test-card-row');
+    expect(cards).toHaveLength(2);
+    expect(cards[0]?.text()).toBe('Alpha');
+    expect(cards[1]?.text()).toBe('Beta');
+
+    const scrollEl = wrapper.find('[data-testid="vxe-grid-card-scroll"]')
+      .element as HTMLElement;
+    Object.defineProperty(scrollEl, 'scrollHeight', { value: 500 });
+    Object.defineProperty(scrollEl, 'clientHeight', { value: 400 });
+    Object.defineProperty(scrollEl, 'scrollTop', { value: 90 });
+    scrollEl.dispatchEvent(new Event('scroll'));
+    expect(wrapper.emitted('scrollBoundary')?.[0]).toEqual([
+      { isBottom: true, isLeft: false, isRight: false, isTop: false },
+    ]);
+
+    await wrapper.setProps({
+      options: {
+        columns: [{ field: 'name', title: 'Name' }],
+        data: [],
+      },
+    });
+    expect(wrapper.find('[data-testid="vxe-grid-empty"]').exists()).toBe(true);
+    expect(
+      wrapper.find('[data-testid="vxe-grid-empty"]').attributes('style'),
+    ).toBeUndefined();
+    wrapper.unmount();
+  });
+
+  it('persists explicit viewMode only and keeps row selection helper synced in useOperonVxeTable', async () => {
+    const storageKey = 'operon:test:vxe-card-view-mode';
+    window.localStorage.removeItem(storageKey);
+
+    const gridRef = ref<null | OperonVxeGridExpose<{
+      id: string;
+      name: string;
+    }>>(null);
+    let api!: ReturnType<
+      typeof useOperonVxeTable<{ id: string; name: string }>
+    >;
+
+    const TestHost = defineComponent({
+      setup() {
+        api = useOperonVxeTable({
+          autoFetch: false,
+          columns: [{ field: 'name', title: 'Name' }],
+          createGridOptions: (ctx) => ({
+            columns: [{ field: 'name', title: 'Name' }],
+            data: ctx.data,
+          }),
+          fetchPage: createClientVxeFetcher({
+            getSource: () => [
+              { id: 'r1', name: 'Row 1' },
+              { id: 'r2', name: 'Row 2' },
+            ],
+          }),
+          gridRef,
+          storageKey,
+        });
+        return () => h('div');
+      },
+    });
+
+    const wrapper = mount(TestHost);
+    await api.loadPage();
+    expect(api.explicitViewMode.value).toBeNull();
+    expect(api.viewMode.value).toBe('table');
+    expect(window.localStorage.getItem(storageKey)).toBeNull();
+
+    await api.toggleRowSelection({ id: 'r1', name: 'Row 1' });
+    expect(api.isRowSelected({ id: 'r1', name: 'Row 1' })).toBe(true);
+    expect(api.selectedRows.value).toHaveLength(1);
+
+    api.setViewMode('card');
+    await nextTick();
+    expect(api.viewMode.value).toBe('card');
+    const stored = JSON.parse(window.localStorage.getItem(storageKey) ?? '{}');
+    expect(stored.viewMode).toBe('card');
+
+    wrapper.unmount();
+
+    const wrapper2 = mount(TestHost);
+    expect(api.explicitViewMode.value).toBe('card');
+    expect(api.viewMode.value).toBe('card');
+    wrapper2.unmount();
+    window.localStorage.removeItem(storageKey);
+  });
 });

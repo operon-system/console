@@ -188,7 +188,11 @@
     "copyCell": "Copy cell",
     "selectAllMatching": "Select all ({count})",
     "selectLoadedRows": "Select loaded ({count})",
-    "invertSelection": "Invert selection"
+    "invertSelection": "Invert selection",
+    "viewMode": "View mode",
+    "viewTable": "Table view",
+    "viewCard": "Card view",
+    "exportCsvTableOnly": "Switch to table view to export CSV"
   },
   "csv": {
     "chooseFile": "Choose .csv",

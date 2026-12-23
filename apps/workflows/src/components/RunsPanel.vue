@@ -202,15 +202,16 @@ watch(
             @reset-filters="clearAllFilters"
           />
         </template>
+        <template #pagination>
+          <OperonVxePagination
+            :current-page="currentPage"
+            :page-size="pageSize"
+            :total="totalRows"
+            @update:current-page="setCurrentPage"
+            @update:page-size="setPageSize"
+          />
+        </template>
       </OperonVxeGrid>
-
-      <OperonVxePagination
-        :current-page="currentPage"
-        :page-size="pageSize"
-        :total="totalRows"
-        @update:current-page="setCurrentPage"
-        @update:page-size="setPageSize"
-      />
     </div>
 
     <div class="flex min-h-0 flex-col gap-3 overflow-hidden lg:col-span-5">

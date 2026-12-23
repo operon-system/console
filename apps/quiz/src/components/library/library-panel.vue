@@ -8,6 +8,9 @@ import {
   createClientVxeFetcher,
   EmptyState,
   isInteractiveVxeCellTarget,
+  OperonVxeGrid,
+  OperonVxePagination,
+  OperonVxeToolbar,
   TableRowActions,
   useOperonVxeTable,
 } from '@operon/common-ui';
@@ -15,6 +18,8 @@ import { preferences } from '@operon/preferences';
 import { normalizeSearchText } from '@operon/quiz-core';
 
 import {
+  Alert,
+  AlertDescription,
   Badge,
   Button,
   Card,
@@ -33,11 +38,11 @@ import {
   Flame,
   Play,
   Plus,
-  RefreshCw,
   RotateCcw,
   Trash2,
   Upload,
   X,
+  XCircle,
 } from '@lucide/vue';
 
 import { useLibraryActions } from '../../composables/useLibraryActions';
@@ -55,9 +60,7 @@ import {
   formatShortDate,
   resolvePackLogo,
   tagLabel,
-  useIsDesktopOrTablet,
 } from '../table/quiz-filter-helpers';
-import QuizResponsiveList from '../table/QuizResponsiveList.vue';
 import {
   createLibraryFacetExtractors,
   createLibraryFilterFields,
@@ -81,13 +84,7 @@ const emit = defineEmits<{
 }>();
 
 const store = useQuizStore();
-const isDesktopOrTablet = useIsDesktopOrTablet();
-const listRef = ref<null | {
-  gridRef: null | OperonVxeGridExpose<QuizSummaryRecord>;
-}>(null);
-const gridRef = computed<null | OperonVxeGridExpose<QuizSummaryRecord>>(
-  () => listRef.value?.gridRef ?? null,
-);
+const gridRef = ref<null | OperonVxeGridExpose<QuizSummaryRecord>>(null);
 const initialLoading = ref(true);
 
 const {
@@ -150,11 +147,13 @@ const {
   contextMenuEnabled,
   currentPage,
   density,
+  explicitViewMode,
   facetCounts,
   gridOptions,
   hasCustomColumnOrder,
   infiniteScroll,
   isFiltered,
+  isRowSelected,
   loadedCount,
   loadingMore,
   maximized,
@@ -171,6 +170,7 @@ const {
   setDensity,
   setPageSize,
   setSearchQuery,
+  setViewMode,
   silentRefresh,
   toggleColumn,
   toggleColumnFixed,
@@ -178,6 +178,7 @@ const {
   toggleFilter,
   toggleInfiniteScroll,
   toggleMaximize,
+  toggleRowSelection,
   toolbarColumns,
   totalRows,
 } = useOperonVxeTable<QuizSummaryRecord>({
@@ -213,8 +214,6 @@ const {
   rowKey: 'id',
   storageKey: 'operon:quiz:library:table:vxe',
 });
-
-const displayedRows = computed(() => gridOptions.value.data ?? []);
 
 function handleCellDblclick(
   params: VxeTableDefines.CellDblclickEventParams<QuizSummaryRecord>,
@@ -255,543 +254,549 @@ onMounted(() => {
 </script>
 
 <template>
-  <QuizResponsiveList
-    ref="listRef"
-    :bulk-actions="bulkActions"
-    :bulk-label="$t('common.actions')"
-    :columns-customized="hasCustomColumnOrder"
-    :context-menu-enabled="contextMenuEnabled"
-    :current-page="currentPage"
-    :density="density"
-    :displayed-count="displayedRows.length"
-    :error-message="store.error"
-    :facet-counts="facetCounts"
-    :filter-fields="filterFields"
-    :grid-options="gridOptions"
-    :infinite-scroll="infiniteScroll"
-    :initial-loading="initialLoading"
-    :is-desktop-or-tablet="isDesktopOrTablet"
-    :loading="store.loading"
-    :maximized="maximized"
-    :on-clear-selection="clearSelection"
-    :on-refresh="refresh"
-    :on-toggle-context-menu="toggleContextMenu"
-    :on-toggle-infinite-scroll="toggleInfiniteScroll"
-    :on-toggle-maximize="toggleMaximize"
-    :page-size="pageSize"
-    :search-placeholder="$t('quiz.searchPlaceholder')"
-    :search-value="searchQuery"
-    :selected-count="selectedRows.length"
-    :selected-filters="selectedFilters"
-    :selected-label="
-      $t('common.table.selectedCount', { count: selectedRows.length })
-    "
-    :toolbar-columns="toolbarColumns"
-    :total-rows="totalRows"
-    @cell-dblclick="handleCellDblclick"
-    @checkbox-change="onCheckboxChange"
-    @clear-all-filters="clearAllFilters"
-    @clear-filter-field="clearFilterField"
-    @reorder-columns="reorderColumns"
-    @reset-columns="resetColumns"
-    @scroll-boundary="onScrollBoundary"
-    @sort-change="onSortChange"
-    @toggle-column="toggleColumn"
-    @toggle-column-fixed="toggleColumnFixed"
-    @toggle-filter="toggleFilter"
-    @update-current-page="setCurrentPage"
-    @update-density="setDensity"
-    @update-page-size="setPageSize"
-    @update-search-value="setSearchQuery"
-  >
-    <template #toolbar-extra>
-      <Button
-        v-if="store.dueTotal > 0"
-        type="button"
-        variant="outline"
-        size="sm"
-        class="h-8 gap-1.5 text-xs tabular-nums"
-        data-testid="quiz-due-today-btn"
-        @click="playDueToday"
-      >
-        <Clock class="size-3.5 text-amber-500" />
-        <span>{{ $t('quiz.dueTodayBtn', { count: store.dueTotal }) }}</span>
-      </Button>
-      <Button
-        v-if="store.bookmarkedCount > 0"
-        type="button"
-        variant="outline"
-        size="sm"
-        class="h-8 gap-1.5 text-xs tabular-nums"
-        data-testid="quiz-bookmarked-btn"
-        @click="playBookmarked"
-      >
-        <Bookmark class="size-3.5 text-primary" />
-        <span>
-          {{ $t('quiz.bookmarkedBtn', { count: store.bookmarkedCount }) }}
-        </span>
-      </Button>
-      <Button
-        type="button"
-        variant="outline"
-        size="icon-sm"
-        class="text-muted-foreground hover:text-foreground"
-        :aria-label="$t('quiz.backupBtn')"
-        :title="$t('quiz.backupBtn')"
-        data-testid="quiz-backup-btn"
-        @click="backupOpen = true"
-      >
-        <Archive />
-      </Button>
-    </template>
+  <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden">
+    <Alert v-if="store.error" variant="destructive" aria-live="polite">
+      <XCircle />
+      <AlertDescription class="break-words">
+        {{ store.error }}
+      </AlertDescription>
+    </Alert>
 
-    <template #mobile-toolbar-extra>
-      <Button
-        type="button"
-        variant="outline"
-        size="icon-sm"
-        class="text-muted-foreground hover:text-foreground"
-        :aria-label="$t('quiz.backupBtn')"
-        :title="$t('quiz.backupBtn')"
-        @click="backupOpen = true"
-      >
-        <Archive />
-      </Button>
-      <Button
-        type="button"
-        variant="outline"
-        size="icon-sm"
-        class="text-muted-foreground hover:text-foreground"
-        :aria-label="$t('quiz.refresh')"
-        :title="$t('quiz.refresh')"
-        :disabled="store.loading"
-        @click="refresh"
-      >
-        <RefreshCw :class="store.loading && 'animate-spin'" />
-      </Button>
-    </template>
-
-    <template #mobile-banner>
-      <div
-        v-if="
-          streak.streakDays > 0 ||
-          streak.todayQuestions > 0 ||
-          store.dueTotal > 0 ||
-          store.bookmarkedCount > 0
-        "
-        class="mb-2 flex flex-wrap items-center gap-2"
-      >
-        <Badge
-          v-if="streak.streakDays > 0 || streak.todayQuestions > 0"
-          variant="secondary"
-          class="gap-1.5 font-normal tabular-nums"
-          data-testid="quiz-streak-badge"
-        >
-          <Flame class="size-3.5 text-amber-500" />
-          <span>
-            {{
-              $t('quiz.streakBadge', {
-                days: streak.streakDays,
-                today: streak.todayQuestions,
-              })
-            }}
-          </span>
-        </Badge>
-        <Button
-          v-if="store.dueTotal > 0"
-          type="button"
-          variant="outline"
-          size="sm"
-          class="h-8 gap-1.5 text-xs tabular-nums"
-          @click="playDueToday"
-        >
-          <Clock class="size-3.5 text-amber-500" />
-          <span>{{ $t('quiz.dueTodayBtn', { count: store.dueTotal }) }}</span>
-        </Button>
-        <Button
-          v-if="store.bookmarkedCount > 0"
-          type="button"
-          variant="outline"
-          size="sm"
-          class="h-8 gap-1.5 text-xs tabular-nums"
-          @click="playBookmarked"
-        >
-          <Bookmark class="size-3.5 text-primary" />
-          <span>
-            {{ $t('quiz.bookmarkedBtn', { count: store.bookmarkedCount }) }}
-          </span>
-        </Button>
-      </div>
-    </template>
-
-    <template #title="{ row: quiz }">
-      <div class="flex min-w-0 items-center gap-2.5 py-0.5">
-        <img
-          v-if="logoMap.get(quiz.id)"
-          :src="logoMap.get(quiz.id) ?? undefined"
-          alt=""
-          aria-hidden="true"
-          loading="lazy"
-          class="size-7 shrink-0 rounded-md object-contain"
-        />
-        <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-          <div class="flex min-w-0 items-center gap-1.5">
-            <button
-              type="button"
-              :title="quiz.title"
-              class="cursor-pointer truncate text-left text-sm font-semibold hover:underline"
-              @click.stop="resumeQuiz(quiz)"
-            >
-              {{ quiz.title }}
-            </button>
-            <Badge
-              v-if="inProgressMap[quiz.id]"
-              variant="secondary"
-              class="shrink-0 px-1.5 py-0 text-[10px] font-medium tabular-nums"
-            >
-              {{
-                $t('quiz.inProgressBadge', {
-                  current: (inProgressMap[quiz.id]?.currentIndex ?? 0) + 1,
-                  total: inProgressMap[quiz.id]?.total ?? quiz.questionCount,
-                })
-              }}
-            </Badge>
-          </div>
-          <span
-            v-if="quiz.description"
-            :title="quiz.description"
-            class="truncate text-xs text-muted-foreground"
-          >
-            {{ quiz.description }}
-          </span>
-        </div>
-      </div>
-    </template>
-
-    <template #category="{ row: quiz }">
-      <button
-        type="button"
-        class="inline-flex max-w-full cursor-pointer items-center"
-        :aria-label="`${$t('quiz.colCategory')}: ${categoryLabel(quiz.category)}`"
-        @click.stop="toggleFilter('category', quiz.category || 'general')"
-      >
-        <Badge variant="outline" class="max-w-full truncate font-normal">
-          {{ categoryLabel(quiz.category) }}
-        </Badge>
-      </button>
-    </template>
-
-    <template #difficulty="{ row: quiz }">
-      <button
-        type="button"
-        class="inline-flex max-w-full cursor-pointer items-center"
-        :aria-label="`${$t('quiz.colDifficulty')}: ${difficultyLabel(quiz.difficulty)}`"
-        @click.stop="toggleFilter('difficulty', quiz.difficulty || 'medium')"
-      >
-        <Badge
-          :variant="difficultyVariant(quiz.difficulty)"
-          class="font-normal"
-        >
-          {{ difficultyLabel(quiz.difficulty) }}
-        </Badge>
-      </button>
-    </template>
-
-    <template #questionCount="{ row: quiz }">
-      <span class="tabular-nums">{{ quiz.questionCount }}</span>
-    </template>
-
-    <template #mistakesCount="{ row: quiz }">
-      <button
-        v-if="quiz.mistakesCount > 0"
-        type="button"
-        class="cursor-pointer font-medium text-destructive tabular-nums hover:underline"
-        :aria-label="`${$t('quiz.statusDueReview')}: ${quiz.mistakesCount}`"
-        @click.stop="toggleFilter('status', 'due_review')"
-      >
-        {{ quiz.mistakesCount }}
-      </button>
-      <span v-else class="text-muted-foreground tabular-nums">0</span>
-    </template>
-
-    <template #lastScorePct="{ row: quiz }">
-      <span class="tabular-nums">
-        {{
-          quiz.lastScorePct === null || quiz.lastScorePct === undefined
-            ? '—'
-            : `${quiz.lastScorePct}%`
-        }}
-      </span>
-    </template>
-
-    <template #source="{ row: quiz }">
-      <Badge variant="outline" class="font-mono text-[11px] font-normal">
-        {{ quiz.source.toUpperCase() }}
-      </Badge>
-    </template>
-
-    <template #tags="{ row: quiz }">
-      <div
-        v-if="(quiz.tags ?? []).length > 0"
-        class="flex flex-wrap items-center gap-1 overflow-hidden"
-      >
-        <button
-          v-for="tag in (quiz.tags ?? []).slice(0, 2)"
-          :key="tag"
-          type="button"
-          class="inline-flex max-w-[96px] cursor-pointer items-center"
-          :aria-label="`${$t('quiz.colTags')}: ${tagLabel(tag)}`"
-          @click.stop="toggleFilter('tags', tag.trim().toLowerCase())"
+    <OperonVxeGrid
+      ref="gridRef"
+      card-grid-class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
+      class="min-h-0 flex-1"
+      :initial-loading="initialLoading"
+      :is-row-selected="isRowSelected"
+      :maximized="maximized"
+      :on-toggle-row-selection="toggleRowSelection"
+      :options="gridOptions"
+      :view-mode="explicitViewMode ?? undefined"
+      @cell-dblclick="handleCellDblclick"
+      @checkbox-change="onCheckboxChange"
+      @scroll-boundary="onScrollBoundary"
+      @sort-change="onSortChange"
+    >
+      <template #metrics>
+        <div
+          v-if="
+            streak.streakDays > 0 ||
+            streak.todayQuestions > 0 ||
+            store.dueTotal > 0 ||
+            store.bookmarkedCount > 0
+          "
+          class="flex flex-wrap items-center gap-2 lg:hidden"
         >
           <Badge
+            v-if="streak.streakDays > 0 || streak.todayQuestions > 0"
             variant="secondary"
-            class="max-w-full truncate px-1.5 py-0 text-[11px] font-normal"
+            class="gap-1.5 font-normal tabular-nums"
+            data-testid="quiz-streak-badge"
           >
-            #{{ tagLabel(tag) }}
-          </Badge>
-        </button>
-        <Badge
-          v-if="(quiz.tags ?? []).length > 2"
-          variant="outline"
-          class="px-1 py-0 text-[10px] font-normal tabular-nums"
-        >
-          +{{ (quiz.tags ?? []).length - 2 }}
-        </Badge>
-      </div>
-      <span v-else class="text-muted-foreground">—</span>
-    </template>
-
-    <template #attemptCount="{ row: quiz }">
-      <span class="tabular-nums">{{ quiz.attemptCount }}</span>
-    </template>
-
-    <template #updatedAt="{ row: quiz }">
-      <span class="text-xs text-muted-foreground tabular-nums">
-        {{ formatShortDate(quiz.updatedAt) }}
-      </span>
-    </template>
-
-    <template #actions="{ row: quiz }">
-      <TableRowActions
-        justify="end"
-        :resolve-groups="() => createLibraryRowActionGroups(quiz, rowCallbacks)"
-        :trigger-label="$t('common.actions')"
-        trigger-size="icon-sm"
-      >
-        <template #leading>
-          <Button
-            size="sm"
-            class="h-7 px-2.5 text-xs"
-            @click.stop="resumeQuiz(quiz)"
-          >
-            <Play data-icon="inline-start" />
-            <span>{{
-              inProgressMap[quiz.id]
-                ? $t('quiz.continueQuiz')
-                : $t('quiz.playSolo')
-            }}</span>
-          </Button>
-        </template>
-      </TableRowActions>
-    </template>
-
-    <template #mobile-cards>
-      <Card
-        v-for="quiz in displayedRows"
-        :key="quiz.id"
-        class="flex min-w-0 flex-col justify-between gap-3 overflow-hidden py-3.5"
-      >
-        <CardHeader class="min-w-0 gap-1.5 px-4">
-          <div class="flex min-w-0 items-start gap-3">
-            <img
-              v-if="logoMap.get(quiz.id)"
-              :src="logoMap.get(quiz.id) ?? undefined"
-              alt=""
-              aria-hidden="true"
-              loading="lazy"
-              class="mt-0.5 size-9 shrink-0 rounded-lg object-contain"
-            />
-            <div class="flex min-w-0 flex-1 flex-col gap-1">
-              <CardTitle class="break-words text-base leading-snug">
-                {{ quiz.title }}
-              </CardTitle>
-              <div
-                class="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground"
-              >
-                <button
-                  type="button"
-                  class="max-w-full cursor-pointer truncate transition-colors hover:text-foreground hover:underline"
-                  :aria-label="`${$t('quiz.colCategory')}: ${categoryLabel(quiz.category)}`"
-                  @click="toggleFilter('category', quiz.category || 'general')"
-                >
-                  {{ categoryLabel(quiz.category) }}
-                </button>
-                <span aria-hidden="true">·</span>
-                <button
-                  type="button"
-                  class="cursor-pointer transition-colors hover:text-foreground hover:underline"
-                  :aria-label="`${$t('quiz.colDifficulty')}: ${difficultyLabel(quiz.difficulty)}`"
-                  @click="
-                    toggleFilter('difficulty', quiz.difficulty || 'medium')
-                  "
-                >
-                  {{ difficultyLabel(quiz.difficulty) }}
-                </button>
-                <Badge
-                  v-if="inProgressMap[quiz.id]"
-                  variant="secondary"
-                  class="px-1.5 py-0 text-[10px] font-medium tabular-nums"
-                >
-                  {{
-                    $t('quiz.inProgressBadge', {
-                      current: (inProgressMap[quiz.id]?.currentIndex ?? 0) + 1,
-                      total:
-                        inProgressMap[quiz.id]?.total ?? quiz.questionCount,
-                    })
-                  }}
-                </Badge>
-              </div>
-            </div>
-          </div>
-          <CardDescription
-            v-if="quiz.description"
-            class="line-clamp-2 break-words pt-0.5 text-xs"
-          >
-            {{ quiz.description }}
-          </CardDescription>
-        </CardHeader>
-
-        <CardContent class="flex min-w-0 flex-col gap-2.5 px-4">
-          <div
-            class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums"
-          >
+            <Flame class="size-3.5 text-amber-500" />
             <span>
-              {{ $t('quiz.colQuestions') }}:
-              <strong class="font-medium text-foreground">{{
-                quiz.questionCount
-              }}</strong>
-            </span>
-            <span v-if="quiz.mistakesCount > 0" class="text-destructive">
-              {{ $t('quiz.colMistakes') }}:
-              <strong class="font-medium">{{ quiz.mistakesCount }}</strong>
-            </span>
-            <span
-              v-if="
-                quiz.lastScorePct !== null && quiz.lastScorePct !== undefined
-              "
-            >
-              {{ $t('quiz.colLastScore') }}:
-              <strong class="font-medium text-foreground"
-                >{{ quiz.lastScorePct }}%</strong
-              >
-            </span>
-          </div>
-
-          <div
-            v-if="(countOptionsMap.get(quiz.id)?.length ?? 0) > 0"
-            class="flex flex-wrap items-center gap-1.5"
-          >
-            <Button
-              v-for="opt in countOptionsMap.get(quiz.id)"
-              :key="opt"
-              type="button"
-              size="sm"
-              :variant="getSelectedCount(quiz) === opt ? 'default' : 'outline'"
-              class="min-h-9 touch-manipulation px-2.5 text-xs"
-              @click="setSelectedCount(quiz.id, opt)"
-            >
               {{
-                opt === 0
-                  ? $t('quiz.countAll')
-                  : $t('quiz.questionCountOption', { count: opt })
+                $t('quiz.streakBadge', {
+                  days: streak.streakDays,
+                  today: streak.todayQuestions,
+                })
               }}
-            </Button>
-          </div>
-        </CardContent>
-
-        <CardFooter class="flex min-w-0 items-center gap-2 px-4">
+            </span>
+          </Badge>
           <Button
-            size="sm"
-            class="min-h-11 min-w-0 flex-1 touch-manipulation"
-            @click="resumeQuiz(quiz)"
-          >
-            <Play data-icon="inline-start" />
-            <span class="truncate">{{
-              inProgressMap[quiz.id]
-                ? $t('quiz.continueQuiz')
-                : $t('quiz.playSolo')
-            }}</span>
-          </Button>
-          <Button
-            v-if="quiz.mistakesCount > 0"
-            size="sm"
+            v-if="store.dueTotal > 0"
+            type="button"
             variant="outline"
-            class="min-h-11 shrink-0 touch-manipulation"
-            @click="playQuiz(quiz, 'review_mistakes')"
+            size="sm"
+            class="h-8 gap-1.5 text-xs tabular-nums"
+            @click="playDueToday"
           >
-            <RotateCcw data-icon="inline-start" />
-            <span>{{ $t('quiz.reviewMistakes') }}</span>
+            <Clock class="size-3.5 text-amber-500" />
+            <span>{{ $t('quiz.dueTodayBtn', { count: store.dueTotal }) }}</span>
           </Button>
-          <TableRowActions
-            :resolve-groups="
-              () => createLibraryRowActionGroups(quiz, rowCallbacks)
-            "
-            trigger-class="size-11 shrink-0 touch-manipulation"
-            trigger-size="icon"
-            trigger-variant="outline"
-          />
-        </CardFooter>
-      </Card>
-    </template>
-
-    <template #empty>
-      <EmptyState
-        :class="isDesktopOrTablet && 'min-h-[220px]'"
-        :description="
-          isFiltered ? $t('quiz.hubFilterEmptyDesc') : $t('quiz.emptyDesc')
-        "
-        :title="
-          isFiltered ? $t('quiz.hubFilterEmptyTitle') : $t('quiz.emptyTitle')
-        "
-      >
-        <Button
-          v-if="isFiltered"
-          size="sm"
-          variant="outline"
-          @click="clearAllFilters"
-        >
-          <X data-icon="inline-start" />
-          <span>{{ $t('quiz.hubFilterClear') }}</span>
-        </Button>
-        <div v-else class="flex flex-wrap items-center justify-center gap-2">
-          <Button size="sm" @click="emit('browseHub')">
-            <CloudDownload data-icon="inline-start" />
-            <span>{{ $t('quiz.browseHub') }}</span>
-          </Button>
-          <Button size="sm" variant="outline" @click="emit('import')">
-            <Upload data-icon="inline-start" />
-            <span>{{ $t('quiz.importBtn') }}</span>
-          </Button>
-          <Button size="sm" variant="outline" @click="emit('create')">
-            <Plus data-icon="inline-start" />
-            <span>{{ $t('quiz.newQuiz') }}</span>
+          <Button
+            v-if="store.bookmarkedCount > 0"
+            type="button"
+            variant="outline"
+            size="sm"
+            class="h-8 gap-1.5 text-xs tabular-nums"
+            @click="playBookmarked"
+          >
+            <Bookmark class="size-3.5 text-primary" />
+            <span>
+              {{ $t('quiz.bookmarkedBtn', { count: store.bookmarkedCount }) }}
+            </span>
           </Button>
         </div>
-      </EmptyState>
-    </template>
+      </template>
 
-    <template #footer>
-      <LibraryTableMetrics
-        :initial-loading="initialLoading"
-        :loaded="loadedCount"
-        :loading="loadingMore"
-        :quizzes="store.quizzes"
-        :selected-filters="selectedFilters"
-        :total="totalRows"
-        @apply-preset="applyFacetPreset"
-      />
-    </template>
-  </QuizResponsiveList>
+      <template #toolbar="{ viewMode: currentViewMode }">
+        <OperonVxeToolbar
+          :bulk-actions="bulkActions"
+          :bulk-label="$t('common.actions')"
+          :columns="toolbarColumns"
+          :columns-customized="hasCustomColumnOrder"
+          :context-menu-enabled="contextMenuEnabled"
+          :density="density"
+          :facet-counts="facetCounts"
+          :filter-fields="filterFields"
+          :infinite-scroll="infiniteScroll"
+          :loading="store.loading && !initialLoading"
+          :maximized="maximized"
+          :on-clear-selection="clearSelection"
+          :on-refresh="refresh"
+          :on-toggle-context-menu="toggleContextMenu"
+          :on-toggle-infinite-scroll="toggleInfiniteScroll"
+          :on-toggle-maximize="toggleMaximize"
+          :on-update-view-mode="setViewMode"
+          :search-placeholder="$t('quiz.searchPlaceholder')"
+          :search-value="searchQuery"
+          :selected-count="selectedRows.length"
+          :selected-filters="selectedFilters"
+          :selected-label="
+            $t('common.table.selectedCount', { count: selectedRows.length })
+          "
+          :view-mode="currentViewMode"
+          @clear-all-filters="clearAllFilters"
+          @clear-filter-field="clearFilterField"
+          @reorder-columns="reorderColumns"
+          @reset-columns="resetColumns"
+          @toggle-column="toggleColumn"
+          @toggle-column-fixed="toggleColumnFixed"
+          @toggle-filter="toggleFilter"
+          @update:density="setDensity"
+          @update:search-value="setSearchQuery"
+        >
+          <template #filters-extra>
+            <Button
+              v-if="store.dueTotal > 0"
+              type="button"
+              variant="outline"
+              size="sm"
+              class="hidden h-8 gap-1.5 text-xs tabular-nums lg:inline-flex"
+              data-testid="quiz-due-today-btn"
+              @click="playDueToday"
+            >
+              <Clock class="size-3.5 text-amber-500" />
+              <span>{{
+                $t('quiz.dueTodayBtn', { count: store.dueTotal })
+              }}</span>
+            </Button>
+            <Button
+              v-if="store.bookmarkedCount > 0"
+              type="button"
+              variant="outline"
+              size="sm"
+              class="hidden h-8 gap-1.5 text-xs tabular-nums lg:inline-flex"
+              data-testid="quiz-bookmarked-btn"
+              @click="playBookmarked"
+            >
+              <Bookmark class="size-3.5 text-primary" />
+              <span>
+                {{ $t('quiz.bookmarkedBtn', { count: store.bookmarkedCount }) }}
+              </span>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-sm"
+              class="text-muted-foreground hover:text-foreground"
+              :aria-label="$t('quiz.backupBtn')"
+              :title="$t('quiz.backupBtn')"
+              data-testid="quiz-backup-btn"
+              @click="backupOpen = true"
+            >
+              <Archive />
+            </Button>
+          </template>
+        </OperonVxeToolbar>
+      </template>
+
+      <template #title="{ row: quiz }">
+        <div class="flex min-w-0 items-center gap-2.5 py-0.5">
+          <img
+            v-if="logoMap.get(quiz.id)"
+            :src="logoMap.get(quiz.id) ?? undefined"
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            class="size-7 shrink-0 rounded-md object-contain"
+          />
+          <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+            <div class="flex min-w-0 items-center gap-1.5">
+              <button
+                type="button"
+                :title="quiz.title"
+                class="cursor-pointer truncate text-left text-sm font-semibold hover:underline"
+                @click.stop="resumeQuiz(quiz)"
+              >
+                {{ quiz.title }}
+              </button>
+              <Badge
+                v-if="inProgressMap[quiz.id]"
+                variant="secondary"
+                class="shrink-0 px-1.5 py-0 text-[10px] font-medium tabular-nums"
+              >
+                {{
+                  $t('quiz.inProgressBadge', {
+                    current: (inProgressMap[quiz.id]?.currentIndex ?? 0) + 1,
+                    total: inProgressMap[quiz.id]?.total ?? quiz.questionCount,
+                  })
+                }}
+              </Badge>
+            </div>
+            <span
+              v-if="quiz.description"
+              :title="quiz.description"
+              class="truncate text-xs text-muted-foreground"
+            >
+              {{ quiz.description }}
+            </span>
+          </div>
+        </div>
+      </template>
+
+      <template #category="{ row: quiz }">
+        <button
+          type="button"
+          class="inline-flex max-w-full cursor-pointer items-center"
+          :aria-label="`${$t('quiz.colCategory')}: ${categoryLabel(quiz.category)}`"
+          @click.stop="toggleFilter('category', quiz.category || 'general')"
+        >
+          <Badge variant="outline" class="max-w-full truncate font-normal">
+            {{ categoryLabel(quiz.category) }}
+          </Badge>
+        </button>
+      </template>
+
+      <template #difficulty="{ row: quiz }">
+        <button
+          type="button"
+          class="inline-flex max-w-full cursor-pointer items-center"
+          :aria-label="`${$t('quiz.colDifficulty')}: ${difficultyLabel(quiz.difficulty)}`"
+          @click.stop="toggleFilter('difficulty', quiz.difficulty || 'medium')"
+        >
+          <Badge
+            :variant="difficultyVariant(quiz.difficulty)"
+            class="font-normal"
+          >
+            {{ difficultyLabel(quiz.difficulty) }}
+          </Badge>
+        </button>
+      </template>
+
+      <template #questionCount="{ row: quiz }">
+        <span class="tabular-nums">{{ quiz.questionCount }}</span>
+      </template>
+
+      <template #mistakesCount="{ row: quiz }">
+        <button
+          v-if="quiz.mistakesCount > 0"
+          type="button"
+          class="cursor-pointer font-medium text-destructive tabular-nums hover:underline"
+          :aria-label="`${$t('quiz.statusDueReview')}: ${quiz.mistakesCount}`"
+          @click.stop="toggleFilter('status', 'due_review')"
+        >
+          {{ quiz.mistakesCount }}
+        </button>
+        <span v-else class="text-muted-foreground tabular-nums">0</span>
+      </template>
+
+      <template #lastScorePct="{ row: quiz }">
+        <span class="tabular-nums">
+          {{
+            quiz.lastScorePct === null || quiz.lastScorePct === undefined
+              ? '—'
+              : `${quiz.lastScorePct}%`
+          }}
+        </span>
+      </template>
+
+      <template #source="{ row: quiz }">
+        <Badge variant="outline" class="font-mono text-[11px] font-normal">
+          {{ quiz.source.toUpperCase() }}
+        </Badge>
+      </template>
+
+      <template #tags="{ row: quiz }">
+        <div
+          v-if="(quiz.tags ?? []).length > 0"
+          class="flex flex-wrap items-center gap-1 overflow-hidden"
+        >
+          <button
+            v-for="tag in (quiz.tags ?? []).slice(0, 2)"
+            :key="tag"
+            type="button"
+            class="inline-flex max-w-[96px] cursor-pointer items-center"
+            :aria-label="`${$t('quiz.colTags')}: ${tagLabel(tag)}`"
+            @click.stop="toggleFilter('tags', tag.trim().toLowerCase())"
+          >
+            <Badge
+              variant="secondary"
+              class="max-w-full truncate px-1.5 py-0 text-[11px] font-normal"
+            >
+              #{{ tagLabel(tag) }}
+            </Badge>
+          </button>
+          <Badge
+            v-if="(quiz.tags ?? []).length > 2"
+            variant="outline"
+            class="px-1 py-0 text-[10px] font-normal tabular-nums"
+          >
+            +{{ (quiz.tags ?? []).length - 2 }}
+          </Badge>
+        </div>
+        <span v-else class="text-muted-foreground">—</span>
+      </template>
+
+      <template #attemptCount="{ row: quiz }">
+        <span class="tabular-nums">{{ quiz.attemptCount }}</span>
+      </template>
+
+      <template #updatedAt="{ row: quiz }">
+        <span class="text-xs text-muted-foreground tabular-nums">
+          {{ formatShortDate(quiz.updatedAt) }}
+        </span>
+      </template>
+
+      <template #actions="{ row: quiz }">
+        <TableRowActions
+          justify="end"
+          :resolve-groups="
+            () => createLibraryRowActionGroups(quiz, rowCallbacks)
+          "
+          :trigger-label="$t('common.actions')"
+          trigger-size="icon-sm"
+        >
+          <template #leading>
+            <Button
+              size="sm"
+              class="h-7 px-2.5 text-xs"
+              @click.stop="resumeQuiz(quiz)"
+            >
+              <Play data-icon="inline-start" />
+              <span>{{
+                inProgressMap[quiz.id]
+                  ? $t('quiz.continueQuiz')
+                  : $t('quiz.playSolo')
+              }}</span>
+            </Button>
+          </template>
+        </TableRowActions>
+      </template>
+
+      <template #card-item="{ row: quiz }">
+        <Card
+          class="flex min-w-0 flex-col justify-between gap-3 overflow-hidden py-3.5"
+        >
+          <CardHeader class="min-w-0 gap-1.5 px-4">
+            <div class="flex min-w-0 items-start gap-3">
+              <img
+                v-if="logoMap.get(quiz.id)"
+                :src="logoMap.get(quiz.id) ?? undefined"
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                class="mt-0.5 size-9 shrink-0 rounded-lg object-contain"
+              />
+              <div class="flex min-w-0 flex-1 flex-col gap-1">
+                <CardTitle class="break-words text-base leading-snug">
+                  {{ quiz.title }}
+                </CardTitle>
+                <div
+                  class="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground"
+                >
+                  <button
+                    type="button"
+                    class="max-w-full cursor-pointer truncate transition-colors hover:text-foreground hover:underline"
+                    :aria-label="`${$t('quiz.colCategory')}: ${categoryLabel(quiz.category)}`"
+                    @click="
+                      toggleFilter('category', quiz.category || 'general')
+                    "
+                  >
+                    {{ categoryLabel(quiz.category) }}
+                  </button>
+                  <span aria-hidden="true">·</span>
+                  <button
+                    type="button"
+                    class="cursor-pointer transition-colors hover:text-foreground hover:underline"
+                    :aria-label="`${$t('quiz.colDifficulty')}: ${difficultyLabel(quiz.difficulty)}`"
+                    @click="
+                      toggleFilter('difficulty', quiz.difficulty || 'medium')
+                    "
+                  >
+                    {{ difficultyLabel(quiz.difficulty) }}
+                  </button>
+                  <Badge
+                    v-if="inProgressMap[quiz.id]"
+                    variant="secondary"
+                    class="px-1.5 py-0 text-[10px] font-medium tabular-nums"
+                  >
+                    {{
+                      $t('quiz.inProgressBadge', {
+                        current:
+                          (inProgressMap[quiz.id]?.currentIndex ?? 0) + 1,
+                        total:
+                          inProgressMap[quiz.id]?.total ?? quiz.questionCount,
+                      })
+                    }}
+                  </Badge>
+                </div>
+              </div>
+            </div>
+            <CardDescription
+              v-if="quiz.description"
+              class="line-clamp-2 break-words pt-0.5 text-xs"
+            >
+              {{ quiz.description }}
+            </CardDescription>
+          </CardHeader>
+
+          <CardContent class="flex min-w-0 flex-col gap-2.5 px-4">
+            <div
+              class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums"
+            >
+              <span>
+                {{ $t('quiz.colQuestions') }}:
+                <strong class="font-medium text-foreground">{{
+                  quiz.questionCount
+                }}</strong>
+              </span>
+              <span v-if="quiz.mistakesCount > 0" class="text-destructive">
+                {{ $t('quiz.colMistakes') }}:
+                <strong class="font-medium">{{ quiz.mistakesCount }}</strong>
+              </span>
+              <span
+                v-if="
+                  quiz.lastScorePct !== null && quiz.lastScorePct !== undefined
+                "
+              >
+                {{ $t('quiz.colLastScore') }}:
+                <strong class="font-medium text-foreground"
+                  >{{ quiz.lastScorePct }}%</strong
+                >
+              </span>
+            </div>
+
+            <div
+              v-if="(countOptionsMap.get(quiz.id)?.length ?? 0) > 0"
+              class="flex flex-wrap items-center gap-1.5"
+            >
+              <Button
+                v-for="opt in countOptionsMap.get(quiz.id)"
+                :key="opt"
+                type="button"
+                size="sm"
+                :variant="
+                  getSelectedCount(quiz) === opt ? 'default' : 'outline'
+                "
+                class="min-h-9 touch-manipulation px-2.5 text-xs"
+                @click="setSelectedCount(quiz.id, opt)"
+              >
+                {{
+                  opt === 0
+                    ? $t('quiz.countAll')
+                    : $t('quiz.questionCountOption', { count: opt })
+                }}
+              </Button>
+            </div>
+          </CardContent>
+
+          <CardFooter class="flex min-w-0 items-center gap-2 px-4">
+            <Button
+              size="sm"
+              class="min-h-11 min-w-0 flex-1 touch-manipulation"
+              @click="resumeQuiz(quiz)"
+            >
+              <Play data-icon="inline-start" />
+              <span class="truncate">{{
+                inProgressMap[quiz.id]
+                  ? $t('quiz.continueQuiz')
+                  : $t('quiz.playSolo')
+              }}</span>
+            </Button>
+            <Button
+              v-if="quiz.mistakesCount > 0"
+              size="sm"
+              variant="outline"
+              class="min-h-11 shrink-0 touch-manipulation"
+              @click="playQuiz(quiz, 'review_mistakes')"
+            >
+              <RotateCcw data-icon="inline-start" />
+              <span>{{ $t('quiz.reviewMistakes') }}</span>
+            </Button>
+            <TableRowActions
+              :resolve-groups="
+                () => createLibraryRowActionGroups(quiz, rowCallbacks)
+              "
+              trigger-class="size-11 shrink-0 touch-manipulation"
+              trigger-size="icon"
+              trigger-variant="outline"
+            />
+          </CardFooter>
+        </Card>
+      </template>
+
+      <template #empty>
+        <EmptyState
+          :description="
+            isFiltered ? $t('quiz.hubFilterEmptyDesc') : $t('quiz.emptyDesc')
+          "
+          :title="
+            isFiltered ? $t('quiz.hubFilterEmptyTitle') : $t('quiz.emptyTitle')
+          "
+        >
+          <Button
+            v-if="isFiltered"
+            size="sm"
+            variant="outline"
+            @click="clearAllFilters"
+          >
+            <X data-icon="inline-start" />
+            <span>{{ $t('quiz.hubFilterClear') }}</span>
+          </Button>
+          <div v-else class="flex flex-wrap items-center justify-center gap-2">
+            <Button size="sm" @click="emit('browseHub')">
+              <CloudDownload data-icon="inline-start" />
+              <span>{{ $t('quiz.browseHub') }}</span>
+            </Button>
+            <Button size="sm" variant="outline" @click="emit('import')">
+              <Upload data-icon="inline-start" />
+              <span>{{ $t('quiz.importBtn') }}</span>
+            </Button>
+            <Button size="sm" variant="outline" @click="emit('create')">
+              <Plus data-icon="inline-start" />
+              <span>{{ $t('quiz.newQuiz') }}</span>
+            </Button>
+          </div>
+        </EmptyState>
+      </template>
+
+      <template #footer>
+        <LibraryTableMetrics
+          :initial-loading="initialLoading"
+          :loaded="loadedCount"
+          :loading="loadingMore"
+          :quizzes="store.quizzes"
+          :selected-filters="selectedFilters"
+          :total="totalRows"
+          @apply-preset="applyFacetPreset"
+        />
+      </template>
+
+      <template #pagination>
+        <OperonVxePagination
+          v-if="!infiniteScroll"
+          :current-page="currentPage"
+          :page-size="pageSize"
+          :page-sizes="[10, 20, 30, 50]"
+          :total="totalRows"
+          @update:current-page="setCurrentPage"
+          @update:page-size="setPageSize"
+        />
+      </template>
+    </OperonVxeGrid>
+  </div>
 
   <QuizPrintDialog v-model:open="printOpen" :quiz="printQuizDetail" />
   <QuizSessionDialog

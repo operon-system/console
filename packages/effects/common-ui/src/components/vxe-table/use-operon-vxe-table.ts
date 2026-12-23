@@ -8,6 +8,7 @@ import type {
   OperonVxeGridExpose,
   VxeColumnFixed,
   VxeTableDensity,
+  VxeViewMode,
 } from './types';
 
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
@@ -95,6 +96,7 @@ export interface UseOperonVxeTableOptions<
   defaultDensity?: VxeTableDensity;
   defaultInfiniteScroll?: boolean;
   defaultPageSize?: number;
+  defaultViewMode?: VxeViewMode;
   deleteBatch?: (rows: TRow[]) => Promise<void>;
   deleteRow?: (row: TRow) => Promise<void>;
   exportFilename?: string;
@@ -135,6 +137,14 @@ export function useOperonVxeTable<
   );
   const density = ref<VxeTableDensity>(
     savedState?.density ?? options.defaultDensity ?? 'normal',
+  );
+  const explicitViewMode = ref<null | VxeViewMode>(
+    savedState?.viewMode === 'card' || savedState?.viewMode === 'table'
+      ? savedState.viewMode
+      : null,
+  );
+  const viewMode = ref<VxeViewMode>(
+    explicitViewMode.value ?? options.defaultViewMode ?? 'table',
   );
   const facetCounts = ref<Record<string, Map<string, number>>>({});
   const selectedFilters = reactive<Record<string, string[]>>({});
@@ -287,6 +297,7 @@ export function useOperonVxeTable<
     [
       contextMenu.enabled,
       density,
+      explicitViewMode,
       infiniteScroll,
       pageSize,
       columnOrder,
@@ -296,6 +307,7 @@ export function useOperonVxeTable<
     ([
       nextContextMenu,
       nextDensity,
+      nextExplicitViewMode,
       nextInfiniteScroll,
       nextPageSize,
       nextOrder,
@@ -310,6 +322,7 @@ export function useOperonVxeTable<
         density: nextDensity,
         infiniteScroll: nextInfiniteScroll,
         pageSize: nextPageSize,
+        ...(nextExplicitViewMode ? { viewMode: nextExplicitViewMode } : {}),
       });
     },
   );
@@ -629,6 +642,69 @@ export function useOperonVxeTable<
     density.value = nextDensity;
   }
 
+  function setViewMode(nextMode: VxeViewMode) {
+    explicitViewMode.value = nextMode;
+    viewMode.value = nextMode;
+  }
+
+  function toggleViewMode() {
+    setViewMode(viewMode.value === 'card' ? 'table' : 'card');
+  }
+
+  function isRowSelected(row: TRow): boolean {
+    return selectedKeys.value.has(getRowKey(row));
+  }
+
+  async function toggleRowSelection(row: TRow): Promise<void> {
+    const key = getRowKey(row);
+    const exists = selectedKeys.value.has(key);
+    selectedRows.value = exists
+      ? selectedRows.value.filter((item) => getRowKey(item) !== key)
+      : [...selectedRows.value, row];
+    const grid = options.gridRef.value?.getGrid();
+    if (grid) {
+      await grid.setCheckboxRow(row, !exists);
+    }
+  }
+
+  watch(
+    () => options.gridRef.value?.getGrid(),
+    (grid) => {
+      if (!grid || grid === lastGridInstance) {
+        return;
+      }
+      lastGridInstance = grid;
+      hasAppliedInitialColumnState = false;
+      void nextTick().then(async () => {
+        const current = options.gridRef.value?.getGrid();
+        if (!current || current !== grid) {
+          return;
+        }
+        hasAppliedInitialColumnState = true;
+        await applyPersistedColumnState();
+        if (
+          sortField.value &&
+          sortOrder.value &&
+          typeof current.sort === 'function'
+        ) {
+          await current.sort(sortField.value, sortOrder.value);
+        }
+        if (
+          selectedKeys.value.size > 0 &&
+          rows.value.length > 0 &&
+          typeof current.setCheckboxRow === 'function'
+        ) {
+          const retained = rows.value.filter((item) =>
+            selectedKeys.value.has(getRowKey(item)),
+          );
+          if (retained.length > 0) {
+            await current.setCheckboxRow(retained, true);
+          }
+        }
+      });
+    },
+  );
+
   if (options.autoFetch !== false) {
     onMounted(() => {
       void loadPage();
@@ -754,6 +830,7 @@ export function useOperonVxeTable<
     dirtyCount,
     discardChanges,
     exportCsv,
+    explicitViewMode,
     facetCounts,
     filterFields: resolvedFilterFields,
     gridOptions,
@@ -764,6 +841,7 @@ export function useOperonVxeTable<
     invertLoadedSelection,
     isFiltered,
     isRowDirty,
+    isRowSelected,
     loadedCount,
     loading: computed(() => loading.value || saving.value),
     loadingMore,
@@ -794,6 +872,7 @@ export function useOperonVxeTable<
     setDensity,
     setPageSize,
     setSearchQuery,
+    setViewMode,
     silentRefresh: (resetPage = false) => {
       if (resetPage) {
         currentPage.value = 1;
@@ -808,7 +887,10 @@ export function useOperonVxeTable<
     toggleHeaderCheckbox,
     toggleInfiniteScroll,
     toggleMaximize,
+    toggleRowSelection,
+    toggleViewMode,
     toolbarColumns,
     totalRows,
+    viewMode,
   };
 }

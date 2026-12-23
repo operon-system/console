@@ -5,6 +5,7 @@ import type {
   VxeColumnFixed,
   VxeShadcnColumnOption,
   VxeTableDensity,
+  VxeViewMode,
 } from './types';
 
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
@@ -27,6 +28,8 @@ import {
   InputGroupButton,
   InputGroupInput,
   Kbd,
+  ToggleGroup,
+  ToggleGroupItem,
 } from '@operon-core/shadcn-ui';
 
 import {
@@ -34,6 +37,7 @@ import {
   ChevronDown,
   Download,
   Infinity as InfinityIcon,
+  LayoutGrid,
   List,
   Maximize2,
   Minimize2,
@@ -41,6 +45,7 @@ import {
   RefreshCw,
   Rows3,
   Search,
+  Table2,
   X,
 } from '@lucide/vue';
 
@@ -71,12 +76,14 @@ interface OperonVxeToolbarProps {
   onToggleContextMenu?: () => void;
   onToggleInfiniteScroll?: () => void;
   onToggleMaximize?: () => void;
+  onUpdateViewMode?: (mode: VxeViewMode) => void;
   searchPlaceholder?: string;
   searchValue?: string;
   selectedCount?: number;
   selectedFilters?: Record<string, string[]>;
   selectedLabel?: string;
   showDensity?: boolean;
+  viewMode?: VxeViewMode;
 }
 
 const props = withDefaults(defineProps<OperonVxeToolbarProps>(), {
@@ -98,12 +105,14 @@ const props = withDefaults(defineProps<OperonVxeToolbarProps>(), {
   onToggleContextMenu: undefined,
   onToggleInfiniteScroll: undefined,
   onToggleMaximize: undefined,
+  onUpdateViewMode: undefined,
   searchPlaceholder: '',
   searchValue: '',
   selectedCount: 0,
   selectedFilters: () => ({}),
   selectedLabel: '',
   showDensity: true,
+  viewMode: 'table',
 });
 
 const emit = defineEmits<{
@@ -117,6 +126,17 @@ const emit = defineEmits<{
   'update:density': [value: VxeTableDensity];
   'update:searchValue': [value: string];
 }>();
+
+const isCardMode = computed(
+  () => Boolean(props.onUpdateViewMode) && props.viewMode === 'card',
+);
+
+function handleViewModeChange(next: unknown) {
+  if (next !== 'card' && next !== 'table') {
+    return;
+  }
+  props.onUpdateViewMode?.(next);
+}
 
 const searchWrapperRef = ref<HTMLElement | null>(null);
 const bulkOpen = ref(false);
@@ -355,14 +375,53 @@ onBeforeUnmount(() => {
           size="icon-sm"
           data-testid="vxe-toolbar-export"
           class="text-muted-foreground hover:text-foreground"
-          :aria-label="$t('common.table.exportCsv')"
-          :title="$t('common.table.exportCsv')"
+          :aria-label="
+            isCardMode
+              ? $t('common.table.exportCsvTableOnly')
+              : $t('common.table.exportCsv')
+          "
+          :disabled="isCardMode"
+          :title="
+            isCardMode
+              ? $t('common.table.exportCsvTableOnly')
+              : $t('common.table.exportCsv')
+          "
           @click="onExportCsv()"
         >
           <Download />
         </Button>
 
-        <DropdownMenu v-if="showDensity">
+        <ToggleGroup
+          v-if="onUpdateViewMode"
+          type="single"
+          variant="outline"
+          size="sm"
+          data-testid="vxe-toolbar-view-mode"
+          :aria-label="$t('common.table.viewMode')"
+          :model-value="viewMode"
+          @update:model-value="handleViewModeChange"
+        >
+          <ToggleGroupItem
+            value="table"
+            data-testid="vxe-view-table"
+            class="h-8 px-2"
+            :aria-label="$t('common.table.viewTable')"
+            :title="$t('common.table.viewTable')"
+          >
+            <Table2 />
+          </ToggleGroupItem>
+          <ToggleGroupItem
+            value="card"
+            data-testid="vxe-view-card"
+            class="h-8 px-2"
+            :aria-label="$t('common.table.viewCard')"
+            :title="$t('common.table.viewCard')"
+          >
+            <LayoutGrid />
+          </ToggleGroupItem>
+        </ToggleGroup>
+
+        <DropdownMenu v-if="showDensity && !isCardMode">
           <DropdownMenuTrigger as-child>
             <Button
               variant="outline"
@@ -396,7 +455,7 @@ onBeforeUnmount(() => {
         </DropdownMenu>
 
         <Button
-          v-if="onToggleContextMenu"
+          v-if="onToggleContextMenu && !isCardMode"
           variant="outline"
           size="icon-sm"
           data-testid="vxe-toolbar-context-menu"
@@ -450,7 +509,7 @@ onBeforeUnmount(() => {
         </Button>
 
         <VxeColumnSettingsPopover
-          v-if="columns.length > 0"
+          v-if="columns.length > 0 && !isCardMode"
           :columns="columns"
           :columns-customized="columnsCustomized"
           @reorder-columns="(order) => emit('reorderColumns', order)"

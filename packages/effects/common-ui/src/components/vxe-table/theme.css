@@ -67,6 +67,12 @@
   border-radius: var(--radius-lg, 0.5rem);
 }
 
+.operon-vxe-grid--surface-cards {
+  background-color: transparent;
+  border-color: transparent;
+  border-radius: 0;
+}
+
 .operon-vxe-grid--surface .vxe-grid {
   flex: 1 1 0%;
   height: 100%;

@@ -188,7 +188,11 @@
     "copyCell": "Sao chép ô",
     "selectAllMatching": "Chọn tất cả ({count})",
     "selectLoadedRows": "Chọn đã tải ({count})",
-    "invertSelection": "Đảo chọn đã tải"
+    "invertSelection": "Đảo chọn đã tải",
+    "viewMode": "Chế độ hiển thị",
+    "viewTable": "Dạng bảng",
+    "viewCard": "Dạng thẻ",
+    "exportCsvTableOnly": "Chuyển sang dạng bảng để xuất CSV"
   },
   "csv": {
     "chooseFile": "Chọn file .csv",

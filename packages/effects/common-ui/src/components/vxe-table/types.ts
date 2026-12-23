@@ -11,6 +11,8 @@ export type VxeOperonLocale = 'en-US' | 'vi-VN';
 
 export type VxeTableDensity = 'comfortable' | 'compact' | 'normal';
 
+export type VxeViewMode = 'card' | 'table';
+
 export const VXE_DENSITY_SIZE_MAP = {
   comfortable: 'medium',
   compact: 'mini',

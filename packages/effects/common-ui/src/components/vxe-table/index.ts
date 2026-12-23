@@ -33,6 +33,7 @@ export {
   type VxeShadcnOption,
   type VxeTableDefines,
   type VxeTableDensity,
+  type VxeViewMode,
 } from './types';
 export {
   useOperonVxeTable,

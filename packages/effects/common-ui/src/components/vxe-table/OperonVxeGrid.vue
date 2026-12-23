@@ -6,6 +6,7 @@
 import type { VxeGridInstance, VxeGridProps, VxeTableDefines } from 'vxe-table';
 
 import type { TableRowActionGroup } from '../table-actions';
+import type { VxeViewMode } from './types';
 
 import {
   computed,
@@ -16,6 +17,13 @@ import {
   useSlots,
   watch,
 } from 'vue';
+
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  Skeleton,
+} from '@operon-core/shadcn-ui';
 
 import { VxeGrid } from 'vxe-table';
 
@@ -31,25 +39,37 @@ defineOptions({ name: 'OperonVxeGrid' });
 
 const props = withDefaults(
   defineProps<{
+    cardGridClass?: string;
+    cardSkeletonCount?: number;
     cellSelectable?: boolean;
     initialLoading?: boolean;
+    isRowSelected?: (row: TData) => boolean;
     maximized?: boolean;
+    onToggleRowSelection?: (row: TData) => void;
     options: VxeGridProps<TData>;
     resolveContextMenu?: (row: TData) => TableRowActionGroup[];
     resolveHeaderContextMenu?: (
       column: VxeTableDefines.ColumnInfo<TData>,
     ) => TableRowActionGroup[];
+    responsiveCardDefault?: boolean;
     skeletonDelayMs?: number;
     skeletonRows?: number;
+    viewMode?: VxeViewMode;
   }>(),
   {
+    cardGridClass: 'grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3',
+    cardSkeletonCount: 6,
     cellSelectable: true,
     initialLoading: undefined,
+    isRowSelected: undefined,
     maximized: false,
+    onToggleRowSelection: undefined,
     resolveContextMenu: undefined,
     resolveHeaderContextMenu: undefined,
+    responsiveCardDefault: true,
     skeletonDelayMs: 120,
     skeletonRows: 8,
+    viewMode: undefined,
   },
 );
 
@@ -74,14 +94,49 @@ const gridWrapperRef = ref<HTMLElement | null>(null);
 const footerRef = ref<HTMLElement | null>(null);
 const headerOffsetPx = ref(37);
 const availableMaxHeightPx = ref<number | undefined>(undefined);
+const isNarrow = ref(
+  globalThis.window !== undefined && typeof window.matchMedia === 'function'
+    ? window.matchMedia('(max-width: 1023px)').matches
+    : false,
+);
+let narrowMql: MediaQueryList | null = null;
+const handleNarrowChange = (event: MediaQueryListEvent) => {
+  isNarrow.value = event.matches;
+};
 let headerResizeObserver: null | ResizeObserver = null;
 let layoutResizeObserver: null | ResizeObserver = null;
 let headerRafId: null | number = null;
 let layoutRafId: null | number = null;
 
+const hasCardSlot = computed(() => Boolean(slots['card-item']));
+const effectiveViewMode = computed<VxeViewMode>(() => {
+  if (!hasCardSlot.value) {
+    return 'table';
+  }
+  if (props.viewMode) {
+    return props.viewMode;
+  }
+  return props.responsiveCardDefault && isNarrow.value ? 'card' : 'table';
+});
+const isCardMode = computed(() => effectiveViewMode.value === 'card');
+
+function handleCardScroll(event: Event) {
+  const el = event.target as HTMLElement | null;
+  if (!el) return;
+  if (el.scrollHeight - el.scrollTop - el.clientHeight <= 96) {
+    emit('scrollBoundary', {
+      isBottom: true,
+      isLeft: false,
+      isRight: false,
+      isTop: false,
+    } as VxeTableDefines.ScrollBoundaryEventParams<TData>);
+  }
+}
+
 const isAutoHeight = computed(
   () =>
     !props.maximized &&
+    !isCardMode.value &&
     (props.options.height === undefined ||
       props.options.height === '100%' ||
       props.options.height === 'auto') &&
@@ -195,6 +250,14 @@ onMounted(() => {
     layoutResizeObserver = new ResizeObserver(scheduleLayoutSync);
     observeLayoutSiblings();
   }
+  if (
+    globalThis.window !== undefined &&
+    typeof window.matchMedia === 'function'
+  ) {
+    narrowMql = window.matchMedia('(max-width: 1023px)');
+    isNarrow.value = narrowMql.matches;
+    narrowMql.addEventListener('change', handleNarrowChange);
+  }
 });
 
 onBeforeUnmount(() => {
@@ -210,6 +273,8 @@ onBeforeUnmount(() => {
   headerResizeObserver = null;
   layoutResizeObserver?.disconnect();
   layoutResizeObserver = null;
+  narrowMql?.removeEventListener('change', handleNarrowChange);
+  narrowMql = null;
 });
 
 const {
@@ -258,6 +323,8 @@ const showInitialArea = computed(
 const passthroughSlotNames = computed(() =>
   Object.keys(slots).filter(
     (name) =>
+      name !== 'card-item' &&
+      name !== 'card-skeleton' &&
       name !== 'empty' &&
       name !== 'footer' &&
       name !== 'metrics' &&
@@ -478,8 +545,10 @@ function handleWrapperContextMenu(event: MouseEvent) {
 
 defineExpose({
   clearSelectedCell,
+  effectiveViewMode,
   getGrid: () => gridRef.value,
   getSelectedCell: () => selectedCell.value,
+  isCardMode,
 });
 </script>
 
@@ -493,13 +562,75 @@ defineExpose({
     ]"
   >
     <slot name="metrics"></slot>
-    <slot name="toolbar"></slot>
+    <slot
+      name="toolbar"
+      :is-card-mode="isCardMode"
+      :view-mode="effectiveViewMode"
+    ></slot>
     <div
       ref="surfaceRef"
       class="operon-vxe-grid--surface flex min-h-0 flex-col"
-      :class="isAutoHeight ? 'flex-initial' : 'flex-1'"
+      :class="[
+        isAutoHeight ? 'flex-initial' : 'flex-1',
+        isCardMode && 'operon-vxe-grid--surface-cards',
+      ]"
     >
       <div
+        v-if="isCardMode"
+        class="min-h-0 flex-1 overflow-y-auto"
+        data-testid="vxe-grid-card-scroll"
+        @scroll.passive="handleCardScroll"
+      >
+        <div v-if="showInitialArea" data-testid="vxe-grid-initial-loading">
+          <slot
+            v-if="showDelayedSkeleton && slots['card-skeleton']"
+            name="card-skeleton"
+            :count="cardSkeletonCount"
+          ></slot>
+          <div v-else-if="showDelayedSkeleton" :class="cardGridClass">
+            <Card
+              v-for="idx in cardSkeletonCount"
+              :key="idx"
+              class="gap-3 py-4"
+            >
+              <CardHeader class="gap-2 px-4">
+                <Skeleton class="h-5 w-28" />
+                <Skeleton class="h-5 w-4/5" />
+              </CardHeader>
+              <CardContent class="px-4">
+                <Skeleton class="h-10 w-full" />
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+
+        <div
+          v-else-if="!hasRows && slots.empty"
+          class="bg-card border-border flex h-full min-h-[240px] flex-col items-center justify-center rounded-lg border p-5"
+          data-testid="vxe-grid-empty"
+        >
+          <slot name="empty"></slot>
+        </div>
+
+        <div v-else :class="cardGridClass" data-testid="vxe-grid-cards">
+          <template
+            v-for="(row, index) in options.data ?? []"
+            :key="row.id ?? index"
+          >
+            <slot
+              name="card-item"
+              :density="options.size"
+              :index="index"
+              :row="row"
+              :selected="isRowSelected?.(row) ?? false"
+              :toggle-select="() => onToggleRowSelection?.(row)"
+            ></slot>
+          </template>
+        </div>
+      </div>
+
+      <div
+        v-else
         ref="gridWrapperRef"
         tabindex="0"
         class="relative flex min-h-0 flex-col outline-none"
