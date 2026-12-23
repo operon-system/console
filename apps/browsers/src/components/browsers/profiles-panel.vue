@@ -368,17 +368,20 @@ async function handleCancelDriverLaunch(version: string) {
       </template>
 
       <template #name="{ row: profile }">
-        <button
+        <Button
           type="button"
+          variant="link"
+          size="sm"
           :title="profile.name"
-          class="group/name text-foreground flex w-full cursor-pointer items-center justify-between gap-1.5 text-left font-medium hover:underline"
+          class="group/name text-foreground h-auto w-full justify-between gap-1.5 p-0 text-left font-medium"
           @click.stop="emit('inspectProfile', profile)"
         >
           <span class="min-w-0 truncate">{{ profile.name }}</span>
           <PanelRightOpen
+            data-icon="inline-end"
             class="text-muted-foreground size-3.5 shrink-0 opacity-0 transition-opacity group-hover/name:opacity-80"
           />
-        </button>
+        </Button>
       </template>
 
       <template #status="{ row: profile }">
@@ -393,9 +396,11 @@ async function handleCancelDriverLaunch(version: string) {
               })
             }}
           </Badge>
-          <button
+          <Button
             type="button"
-            class="text-destructive text-[11px] hover:underline"
+            variant="link"
+            size="sm"
+            class="text-destructive h-auto p-0 text-[11px]"
             @click.stop="
               handleCancelDriverLaunch(
                 launchProgressById.get(profile.id)!.version,
@@ -403,7 +408,7 @@ async function handleCancelDriverLaunch(version: string) {
             "
           >
             {{ $t('browsers.driver_cancel_btn') }}
-          </button>
+          </Button>
         </div>
         <Badge
           v-else-if="store.isQueued(profile.id)"
@@ -506,15 +511,14 @@ async function handleCancelDriverLaunch(version: string) {
       </template>
 
       <template #groupName="{ row: profile }">
-        <button
-          :title="profile.groupName || 'default'"
-          :class="
-            isGroupFilterActive(profile.groupName)
-              ? 'bg-primary/15 text-primary ring-primary/30 ring-1 font-medium'
-              : 'text-foreground/85 bg-muted/60 hover:bg-accent'
-          "
-          class="inline-flex max-w-full items-center gap-1 rounded px-1.5 py-0.5 text-left text-xs transition-colors"
+        <Badge
+          as="button"
           type="button"
+          :title="profile.groupName || 'default'"
+          :variant="
+            isGroupFilterActive(profile.groupName) ? 'default' : 'secondary'
+          "
+          class="max-w-full cursor-pointer gap-1 px-1.5 py-0.5 text-left text-xs font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           @click.stop="
             toggleFilter(
               'groupName',
@@ -524,7 +528,7 @@ async function handleCancelDriverLaunch(version: string) {
         >
           <Folder class="size-3 shrink-0 opacity-70" />
           <span class="truncate">{{ profile.groupName || 'default' }}</span>
-        </button>
+        </Badge>
       </template>
 
       <template #platform="{ row: profile }">
@@ -588,20 +592,17 @@ async function handleCancelDriverLaunch(version: string) {
           v-if="profile.tags.length > 0"
           class="flex flex-wrap items-center gap-1 overflow-hidden"
         >
-          <button
+          <Badge
             v-for="tag in profile.tags.slice(0, 2)"
             :key="tag"
-            class="inline-flex max-w-[96px] items-center rounded transition-opacity hover:opacity-80"
+            as="button"
             type="button"
+            :variant="isTagFilterActive(tag) ? 'default' : 'secondary'"
+            class="h-4.5 max-w-[96px] cursor-pointer truncate px-1.5 py-0 text-[11px] font-normal transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             @click.stop="toggleFilter('tags', tag.trim().toLowerCase())"
           >
-            <Badge
-              :variant="isTagFilterActive(tag) ? 'default' : 'secondary'"
-              class="h-4.5 max-w-full truncate px-1.5 py-0 text-[11px] font-normal"
-            >
-              {{ tag }}
-            </Badge>
-          </button>
+            {{ tag }}
+          </Badge>
           <Badge
             v-if="profile.tags.length > 2"
             :title="profile.tags.slice(2).join(', ')"

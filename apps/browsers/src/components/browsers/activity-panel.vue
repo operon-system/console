@@ -414,14 +414,19 @@ function isExternalHttpUrl(value?: null | string): value is string {
       </template>
 
       <template #browserName="{ row }">
-        <button
+        <Button
           type="button"
-          class="text-foreground inline-flex max-w-full items-center gap-1.5 truncate text-left text-xs font-medium hover:underline"
+          variant="link"
+          size="sm"
+          class="text-foreground h-auto max-w-full gap-1.5 truncate p-0 text-left text-xs font-medium"
           @click.stop="emit('openProfile', row.browserId)"
         >
-          <User class="text-muted-foreground size-3 shrink-0" />
+          <User
+            data-icon="inline-start"
+            class="text-muted-foreground size-3 shrink-0"
+          />
           <span class="truncate">{{ row.browserName || row.browserId }}</span>
-        </button>
+        </Button>
       </template>
 
       <template #eventType="{ row }">

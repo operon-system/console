@@ -575,26 +575,30 @@ onBeforeUnmount(() => {
       </template>
 
       <template #runNumber="{ row: record }">
-        <button
+        <Button
           type="button"
-          class="flex cursor-pointer items-center gap-2 font-mono text-xs tabular-nums hover:underline"
+          variant="link"
+          size="sm"
+          class="text-foreground h-auto gap-2 p-0 font-mono text-xs tabular-nums"
           @click.stop="openRun(record.runId)"
         >
           <RunStatusIcon :status="record.status" />
           <span class="font-medium">#{{ record.runNumber }}</span>
-        </button>
+        </Button>
       </template>
 
       <template #runInfo="{ row: record }">
         <div class="flex flex-col gap-0.5 py-0.5">
           <div class="flex flex-wrap items-center gap-2">
-            <button
+            <Button
               type="button"
-              class="cursor-pointer text-left font-medium hover:underline"
+              variant="link"
+              size="sm"
+              class="text-foreground h-auto p-0 text-left font-medium"
               @click.stop="openRun(record.runId)"
             >
               {{ record.title }}
-            </button>
+            </Button>
             <Badge
               v-if="record.errorCount > 0"
               variant="destructive"

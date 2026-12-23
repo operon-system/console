@@ -418,13 +418,15 @@ function handleCellDblclick(
           >
             <Building2 class="size-3.5" />
           </div>
-          <button
+          <Button
             type="button"
-            class="text-foreground cursor-pointer truncate text-left text-sm font-medium hover:underline"
+            variant="link"
+            size="sm"
+            class="text-foreground h-auto justify-start truncate p-0 text-left text-sm font-medium"
             @click.stop="navigateToDetail(row)"
           >
-            {{ row.name }}
-          </button>
+            <span class="truncate">{{ row.name }}</span>
+          </Button>
         </div>
       </template>
 

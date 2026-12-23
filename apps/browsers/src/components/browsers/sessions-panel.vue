@@ -358,15 +358,17 @@ function openProfileBrowser(browserId: string) {
       </template>
 
       <template #accountHint="{ row }">
-        <button
+        <Button
           v-if="row.accountHint"
-          class="inline-flex items-center gap-1 font-mono text-xs text-foreground/90 hover:text-primary"
+          variant="ghost"
+          size="sm"
+          class="h-auto gap-1 px-1 py-0.5 font-mono text-xs text-foreground/90 hover:text-primary"
           type="button"
           @click="copyAccountHint(row)"
         >
           <span>{{ row.accountHint }}</span>
-          <Copy class="size-3 opacity-60" />
-        </button>
+          <Copy data-icon="inline-end" class="size-3 opacity-60" />
+        </Button>
         <span v-else class="text-muted-foreground">—</span>
       </template>
 

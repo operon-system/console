@@ -29,7 +29,6 @@ import {
   CheckCircle2,
   ChevronDown,
   FileJson,
-  Sparkles,
   Upload,
   X,
   XCircle,
@@ -58,7 +57,6 @@ const props = defineProps<{
 const emit = defineEmits<{
   clearContent: [];
   fileSelect: [event: Event];
-  loadSample: [];
   'update:category': [value: string];
   'update:difficulty': [value: string];
   'update:targetQuizId': [value: string];
@@ -78,20 +76,6 @@ function handleTargetChange(val: unknown) {
 
 <template>
   <div class="flex flex-col gap-4">
-    <div class="flex flex-wrap items-center justify-end gap-1.5">
-      <Button
-        type="button"
-        size="sm"
-        variant="outline"
-        class="min-h-9"
-        :disabled="props.busy"
-        @click="emit('loadSample')"
-      >
-        <Sparkles data-icon="inline-start" />
-        <span>{{ $t('quiz.importLoadSample') }}</span>
-      </Button>
-    </div>
-
     <FieldGroup class="gap-3.5">
       <Field v-if="props.quizzes.length > 0">
         <FieldLabel for="quiz-import-target">
@@ -121,21 +105,22 @@ function handleTargetChange(val: unknown) {
         <FieldLabel for="quiz-import-file">
           {{ $t('quiz.importContentLabel') }}
         </FieldLabel>
-        <button
+        <Button
           type="button"
+          variant="outline"
           :disabled="props.busy"
           data-testid="quiz-import-dropzone"
           :class="
             cn(
-              'flex min-h-32 w-full flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed px-4 py-5 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
+              'h-auto min-h-32 w-full flex-col gap-1.5 border-dashed px-4 py-5 text-center font-normal shadow-none',
               props.isDragging
                 ? 'border-primary bg-primary/5 text-primary'
-                : 'border-border bg-muted/30 text-muted-foreground hover:border-primary/60 hover:bg-muted/50 hover:text-foreground',
+                : 'bg-muted/30 text-muted-foreground hover:border-primary/60 hover:bg-muted/50 hover:text-foreground',
             )
           "
           @click="fileInputRef?.click()"
         >
-          <Upload class="size-6 shrink-0" />
+          <Upload data-icon="inline-start" class="size-6 shrink-0" />
           <span class="text-sm font-medium text-foreground">
             {{
               props.isDragging
@@ -146,7 +131,7 @@ function handleTargetChange(val: unknown) {
           <span class="text-xs text-muted-foreground">
             {{ $t('quiz.importDropHint') }}
           </span>
-        </button>
+        </Button>
 
         <input
           id="quiz-import-file"
@@ -169,7 +154,7 @@ function handleTargetChange(val: unknown) {
           <div class="flex min-w-0 items-center gap-2">
             <FileJson class="size-4 shrink-0 text-primary" />
             <span class="truncate text-xs font-medium text-foreground">
-              {{ props.selectedFileName || 'quiz-sample.json' }}
+              {{ props.selectedFileName }}
             </span>
           </div>
           <Button
@@ -180,7 +165,7 @@ function handleTargetChange(val: unknown) {
             :aria-label="$t('common.cancel')"
             @click="emit('clearContent')"
           >
-            <X class="size-3.5" />
+            <X />
           </Button>
         </div>
 

@@ -36,7 +36,6 @@ import {
   buildAiJsonPrompt,
   getSampleJsonUrl,
   previewImportContent,
-  SAMPLE_JSON_PATH,
   stripCodeFences,
 } from '../utils/import-helper';
 import ImportAiTab from './import/ImportAiTab.vue';
@@ -52,44 +51,16 @@ const emit = defineEmits<{
 
 const open = defineModel<boolean>('open', { default: false });
 
-const FALLBACK_SAMPLE_JSON = JSON.stringify(
-  {
-    category: 'general',
-    description: 'Minimal sample quiz pack in JSON format.',
-    difficulty: 'medium',
-    id: 'quiz-sample-json',
-    language: 'en',
-    questions: [
-      {
-        correctIndices: [0],
-        durationSeconds: 45,
-        explanation:
-          'WAL appends writes separately so readers keep seeing the last snapshot.',
-        options: ['WAL (Write-Ahead Logging)', 'DELETE', 'TRUNCATE', 'MEMORY'],
-        points: 1,
-        question:
-          'Which SQLite journal mode supports concurrent reads during writes?',
-        questionType: 'single',
-      },
-    ],
-    slug: 'quiz-sample-json',
-    title: 'Sample Quiz (JSON)',
-  },
-  null,
-  2,
-);
-
 const store = useQuizStore();
 const activeTab = ref<'ai' | 'paste'>('paste');
 const submitting = ref(false);
 const errMsg = ref<null | string>(null);
 const previewOpen = ref(false);
-const copiedState = ref<'link' | 'prompt' | null>(null);
+const copiedPrompt = ref(false);
 const selectedFileName = ref<null | string>(null);
 const isDragging = ref(false);
 
 let copiedTimer: null | ReturnType<typeof setTimeout> = null;
-let sampleAbortController: AbortController | null = null;
 let dragDepth = 0;
 
 const form = reactive<{
@@ -119,13 +90,12 @@ const aiForm = reactive<{
 });
 
 const isAppending = computed(() => form.targetQuizId !== '__new__');
-const sampleJsonUrl = computed(() => getSampleJsonUrl());
 const generatedPrompt = computed(() =>
   buildAiJsonPrompt({
     count: aiForm.count,
     difficulty: aiForm.difficulty,
     language: aiForm.language,
-    sampleUrl: sampleJsonUrl.value,
+    sampleUrl: getSampleJsonUrl(),
     topic: aiForm.topic,
   }),
 );
@@ -157,20 +127,12 @@ function resetDragState() {
   isDragging.value = false;
 }
 
-function cancelSampleLoad() {
-  if (sampleAbortController) {
-    sampleAbortController.abort();
-    sampleAbortController = null;
-  }
-}
-
 function refreshPreview() {
   preview.value = previewImportContent(form.content);
 }
 
 watch(open, (isOpen) => {
   if (!isOpen) {
-    cancelSampleLoad();
     resetDragState();
   }
 });
@@ -181,26 +143,21 @@ function isJsonFile(file: File): boolean {
   return file.type.toLowerCase().includes('json');
 }
 
-function markCopied(target: 'link' | 'prompt') {
-  copiedState.value = target;
-  if (copiedTimer !== null) clearTimeout(copiedTimer);
-  copiedTimer = setTimeout(() => {
-    copiedState.value = null;
-  }, 2000);
-}
-
-async function copyText(text: string, target: 'link' | 'prompt') {
+async function copyPrompt() {
   try {
-    await navigator.clipboard.writeText(text);
+    await navigator.clipboard.writeText(generatedPrompt.value);
     errMsg.value = null;
-    markCopied(target);
+    copiedPrompt.value = true;
+    if (copiedTimer !== null) clearTimeout(copiedTimer);
+    copiedTimer = setTimeout(() => {
+      copiedPrompt.value = false;
+    }, 2000);
   } catch {
     toast.error($t('quiz.fileReadFailed'));
   }
 }
 
 function applyContentImmediate(raw: string, fileName?: string) {
-  cancelSampleLoad();
   form.content = stripCodeFences(raw);
   if (fileName !== undefined) {
     selectedFileName.value = fileName;
@@ -210,41 +167,11 @@ function applyContentImmediate(raw: string, fileName?: string) {
 }
 
 function clearContent() {
-  cancelSampleLoad();
   form.content = '';
   selectedFileName.value = null;
   previewOpen.value = false;
   errMsg.value = null;
   refreshPreview();
-}
-
-async function loadSample() {
-  cancelSampleLoad();
-  const controller = new AbortController();
-  sampleAbortController = controller;
-  if (!form.title.trim()) {
-    form.title = 'Sample Quiz';
-  }
-  try {
-    const res = await fetch(SAMPLE_JSON_PATH, { signal: controller.signal });
-    if (!res.ok) throw new Error('Sample fetch failed');
-    const text = await res.text();
-    if (controller.signal.aborted || !open.value) return;
-    applyContentImmediate(text, 'quiz-sample.json');
-  } catch (error) {
-    if (
-      controller.signal.aborted ||
-      !open.value ||
-      (error instanceof DOMException && error.name === 'AbortError')
-    ) {
-      return;
-    }
-    applyContentImmediate(FALLBACK_SAMPLE_JSON, 'quiz-sample.json');
-  } finally {
-    if (sampleAbortController === controller) {
-      sampleAbortController = null;
-    }
-  }
 }
 
 function resetAfterSuccess() {
@@ -450,7 +377,6 @@ async function handleSubmit() {
 }
 
 onBeforeUnmount(() => {
-  cancelSampleLoad();
   if (copiedTimer !== null) clearTimeout(copiedTimer);
 });
 </script>
@@ -508,7 +434,6 @@ onBeforeUnmount(() => {
             :selected-file-name="selectedFileName"
             @clear-content="clearContent"
             @file-select="handleFileSelect"
-            @load-sample="loadSample"
           />
         </TabsContent>
 
@@ -521,9 +446,6 @@ onBeforeUnmount(() => {
             v-model:difficulty="aiForm.difficulty"
             v-model:language="aiForm.language"
             v-model:topic="aiForm.topic"
-            :copied-link="copiedState === 'link'"
-            :sample-json-url="sampleJsonUrl"
-            @copy-link="copyText(sampleJsonUrl, 'link')"
           />
         </TabsContent>
       </Tabs>
@@ -536,13 +458,13 @@ onBeforeUnmount(() => {
             type="button"
             variant="outline"
             class="min-h-10 flex-1 sm:flex-initial"
-            @click="copyText(generatedPrompt, 'prompt')"
+            @click="copyPrompt"
           >
-            <Check v-if="copiedState === 'prompt'" data-icon="inline-start" />
+            <Check v-if="copiedPrompt" data-icon="inline-start" />
             <Copy v-else data-icon="inline-start" />
             <span>
               {{
-                copiedState === 'prompt'
+                copiedPrompt
                   ? $t('quiz.importCopied')
                   : $t('quiz.importCopyPrompt')
               }}

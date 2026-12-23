@@ -366,13 +366,15 @@ function handleCellDblclick(
               )
             }}
           </Badge>
-          <button
+          <Button
             type="button"
-            class="text-foreground hover:text-primary max-w-[460px] cursor-pointer truncate text-left text-ui-label font-medium transition-colors hover:underline 2xl:max-w-[680px]"
+            variant="link"
+            size="sm"
+            class="text-foreground hover:text-primary h-auto max-w-[460px] justify-start truncate p-0 text-left text-ui-label font-medium 2xl:max-w-[680px]"
             @click.stop="openInspectSheet(row)"
           >
-            {{ row.title }}
-          </button>
+            <span class="truncate">{{ row.title }}</span>
+          </Button>
         </div>
       </template>
 

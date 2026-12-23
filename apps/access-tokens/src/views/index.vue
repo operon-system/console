@@ -402,9 +402,11 @@ onMounted(() => {
       </template>
 
       <template #tokenPrefix="{ row }">
-        <button
+        <Badge
+          as="button"
           type="button"
-          class="group/prefix bg-muted text-muted-foreground hover:text-foreground inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-mono text-xs transition-colors"
+          variant="secondary"
+          class="group/prefix text-muted-foreground hover:text-foreground cursor-pointer gap-1 px-1.5 py-0.5 font-mono text-xs font-normal transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           :title="$t('access-tokens.action_copy_prefix')"
           @click.stop="copyPrefix(row)"
         >
@@ -417,7 +419,7 @@ onMounted(() => {
             v-else
             class="size-3 opacity-0 transition-opacity group-hover/prefix:opacity-70"
           />
-        </button>
+        </Badge>
       </template>
 
       <template #status="{ row }">

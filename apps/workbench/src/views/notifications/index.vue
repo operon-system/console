@@ -454,9 +454,11 @@ const unreadSelectedCount = computed<number>(
       <template #title="{ row }">
         <div class="flex min-w-0 flex-col gap-0.5 py-0.5">
           <div class="flex items-center gap-1.5">
-            <button
+            <Button
               type="button"
-              class="text-foreground cursor-pointer truncate text-left text-sm hover:underline"
+              variant="link"
+              size="sm"
+              class="text-foreground h-auto justify-start truncate p-0 text-left text-sm"
               :class="!row.isRead ? 'font-semibold' : 'font-medium'"
               @click.stop="
                 row.link
@@ -464,8 +466,8 @@ const unreadSelectedCount = computed<number>(
                   : notificationStore.markRead(row.id)
               "
             >
-              {{ row.title }}
-            </button>
+              <span class="truncate">{{ row.title }}</span>
+            </Button>
           </div>
           <span
             v-if="row.message"

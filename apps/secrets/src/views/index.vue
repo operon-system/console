@@ -294,22 +294,26 @@ onMounted(() => {
 
       <template #name="{ row }">
         <div class="flex items-center gap-2">
-          <button
+          <Button
             type="button"
-            class="group/name hover:bg-muted inline-flex items-center gap-1.5 rounded px-1.5 py-0.5 font-mono text-xs font-medium transition-colors"
+            variant="ghost"
+            size="sm"
+            class="group/name h-auto gap-1.5 px-1.5 py-0.5 font-mono text-xs font-medium"
             :title="$t('secrets.action_copy_name')"
             @click.stop="copySecretName(row)"
           >
             <span>{{ row.name }}</span>
             <Check
               v-if="copiedField === `name:${row.name}`"
+              data-icon="inline-end"
               class="text-success size-3"
             />
             <Copy
               v-else
+              data-icon="inline-end"
               class="size-3 opacity-0 transition-opacity group-hover/name:opacity-70"
             />
-          </button>
+          </Button>
         </div>
       </template>
 

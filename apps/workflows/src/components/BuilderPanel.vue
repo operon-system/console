@@ -21,6 +21,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
   Input,
+  Label,
   Switch,
 } from '@operon-core/shadcn-ui';
 
@@ -303,10 +304,10 @@ async function handleStopRecording() {
                 "
               />
             </div>
-            <label class="flex items-center gap-1.5 text-xs">
+            <Label class="flex items-center gap-1.5 text-xs font-normal">
               <Switch v-model="stage.requireApproval" />
               <span>{{ $t('workflows.stageGateLabel') }}</span>
-            </label>
+            </Label>
             <Button
               :disabled="composerStages.length <= 1"
               size="icon-sm"

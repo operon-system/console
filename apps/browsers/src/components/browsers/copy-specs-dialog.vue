@@ -30,6 +30,7 @@ import {
   Field,
   FieldLabel,
   Input,
+  Label,
   Switch,
   ToggleGroup,
   ToggleGroupItem,
@@ -366,10 +367,10 @@ async function handleCopy() {
           </div>
 
           <div class="grid grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-3">
-            <label
+            <Label
               v-for="field in COPY_SPEC_FIELDS"
               :key="field.key"
-              class="flex cursor-pointer items-center gap-2 text-xs select-none"
+              class="flex cursor-pointer items-center gap-2 text-xs font-normal select-none"
               :data-testid="`copy-specs-field-${field.key}`"
             >
               <Checkbox
@@ -377,7 +378,7 @@ async function handleCopy() {
                 @update:model-value="(val) => toggleField(field.key, val)"
               />
               <span class="truncate">{{ $t(field.labelKey) }}</span>
-            </label>
+            </Label>
           </div>
         </div>
       </div>
