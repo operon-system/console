@@ -147,54 +147,50 @@ function optionLabelFor(optIdx: number): string {
 
     <CardContent class="px-4 sm:px-5">
       <FieldGroup class="gap-4">
-        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <Field class="sm:col-span-2">
-            <FieldLabel :for="`quiz-q-${rowKey}`">
-              {{ $t('quiz.questionLabel') }}
-            </FieldLabel>
-            <Input
-              :id="`quiz-q-${rowKey}`"
-              :model-value="localDraft.question"
-              class="min-h-10"
-              @update:model-value="
-                (val) => patchDraft({ question: String(val) })
+        <Field>
+          <FieldLabel :for="`quiz-q-${rowKey}`">
+            {{ $t('quiz.questionLabel') }}
+          </FieldLabel>
+          <Input
+            :id="`quiz-q-${rowKey}`"
+            :model-value="localDraft.question"
+            class="min-h-10"
+            @update:model-value="(val) => patchDraft({ question: String(val) })"
+          />
+        </Field>
+        <Field>
+          <FieldLabel>
+            {{ $t('quiz.questionType') }}
+          </FieldLabel>
+          <div
+            role="group"
+            :aria-label="$t('quiz.questionType')"
+            class="inline-flex w-fit max-w-full flex-wrap gap-1 rounded-md border border-border bg-muted/40 p-1"
+          >
+            <Button
+              v-for="opt in [
+                { label: $t('quiz.typeSingle'), value: 'single' as const },
+                { label: $t('quiz.typeMulti'), value: 'multi' as const },
+                { label: $t('quiz.typeSurvey'), value: 'survey' as const },
+              ]"
+              :key="opt.value"
+              type="button"
+              size="sm"
+              :variant="
+                (localDraft.questionType ?? 'single') === opt.value
+                  ? 'secondary'
+                  : 'ghost'
               "
-            />
-          </Field>
-          <Field>
-            <FieldLabel>
-              {{ $t('quiz.questionType') }}
-            </FieldLabel>
-            <div
-              role="group"
-              :aria-label="$t('quiz.questionType')"
-              class="grid min-h-10 grid-cols-3 gap-0.5 rounded-md border border-border bg-muted/40 p-0.5"
+              class="min-h-8 whitespace-nowrap px-2.5 text-xs font-medium"
+              :aria-pressed="
+                (localDraft.questionType ?? 'single') === opt.value
+              "
+              @click="handleTypeChange(opt.value)"
             >
-              <Button
-                v-for="opt in [
-                  { label: $t('quiz.typeSingle'), value: 'single' as const },
-                  { label: $t('quiz.typeMulti'), value: 'multi' as const },
-                  { label: $t('quiz.typeSurvey'), value: 'survey' as const },
-                ]"
-                :key="opt.value"
-                type="button"
-                size="sm"
-                :variant="
-                  (localDraft.questionType ?? 'single') === opt.value
-                    ? 'secondary'
-                    : 'ghost'
-                "
-                class="h-full min-h-8 px-1.5 text-xs font-medium"
-                :aria-pressed="
-                  (localDraft.questionType ?? 'single') === opt.value
-                "
-                @click="handleTypeChange(opt.value)"
-              >
-                <span class="truncate">{{ opt.label }}</span>
-              </Button>
-            </div>
-          </Field>
-        </div>
+              {{ opt.label }}
+            </Button>
+          </div>
+        </Field>
 
         <FieldSet class="gap-2">
           <FieldLegend variant="label" class="mb-1 text-sm">

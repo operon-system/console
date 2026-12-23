@@ -370,6 +370,7 @@ async function handleSave() {
           <QuizDraftQuestionCard
             v-for="{ idx, row } in visibleQuestions"
             :key="row.key"
+            v-memo="[row.key, idx, questions.length > 1, row.draft]"
             :draft="row.draft"
             :can-remove="questions.length > 1"
             :index="idx"
