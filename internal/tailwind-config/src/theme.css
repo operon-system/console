@@ -27,12 +27,12 @@
 /* Dark mode uses .dark class selector, not prefers-color-scheme */
 @custom-variant dark (&:is(.dark *));
 
-/* Explicitly pin Tailwind v4 dynamic spacing for classes like w-150/h-55 and Inter-first font */
+/* Explicitly pin Tailwind v4 dynamic spacing for classes like w-150/h-55 and Google Sans Flex-first font */
 @theme {
   --spacing: 0.25rem;
   --font-sans:
-    'Inter', ui-sans-serif, system-ui, -apple-system, blinkmacsystemfont,
-    'Segoe UI', 'Helvetica Neue', arial, 'Noto Sans', sans-serif;
+    'Google Sans Flex', 'Google Sans', system-ui, -apple-system,
+    blinkmacsystemfont, 'Segoe UI', roboto, 'Helvetica Neue', arial, sans-serif;
   --font-mono:
     'JetBrains Mono', 'Fira Code', ui-monospace, sfmono-regular, menlo, monaco,
     consolas, monospace;
@@ -78,7 +78,13 @@
   pre,
   kbd,
   samp,
-  .font-mono {
+  .font-mono,
+  .xterm,
+  .xterm *,
+  .shiki,
+  .shiki *,
+  [data-slot='code-block-content'],
+  [data-slot='code-block-content'] * {
     font-stretch: normal;
   }
 
