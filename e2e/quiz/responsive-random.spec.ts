@@ -27,13 +27,7 @@ async function importPack100(page: import('@playwright/test').Page) {
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
 
-  await dialog.getByText('JSON', { exact: true }).click();
-  await dialog.locator('#quiz-import-title').fill(pack.title);
-  await dialog.locator('#quiz-import-category').fill(pack.category);
-  await dialog
-    .locator('#quiz-import-content')
-    .fill(JSON.stringify(pack.questions));
-  await dialog.getByRole('button', { name: /^(Import|Nhập đề)$/i }).click();
+  await dialog.locator('#quiz-import-file').setInputFiles(PACK_100_PATH);
   await expect(page.getByText(pack.title).first()).toBeVisible();
 }
 

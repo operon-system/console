@@ -5,7 +5,7 @@ import type {
   PromptLanguage,
 } from '../utils/import-helper';
 
-import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue';
 
 import {
   Button,
@@ -20,18 +20,23 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
+  toast,
 } from '@operon-core/shadcn-ui';
 
 import {
   ArrowRight,
   Check,
-  ClipboardPaste,
   Copy,
+  FileUp,
   Sparkles,
   Upload,
 } from '@lucide/vue';
 
-import { importJsonPayload, isBackupOrPackJson } from '../data/backup';
+import {
+  importJsonPayload,
+  isBackupOrPackJson,
+  MAX_BACKUP_BYTES,
+} from '../data/backup';
 import { $t } from '../locales';
 import { useQuizStore } from '../stores/quiz';
 import {
@@ -85,15 +90,14 @@ const store = useQuizStore();
 const activeTab = ref<'ai' | 'paste'>('paste');
 const submitting = ref(false);
 const errMsg = ref<null | string>(null);
-const pasteTabRef = ref<InstanceType<typeof ImportPasteTab> | null>(null);
-const aiTabRef = ref<InstanceType<typeof ImportAiTab> | null>(null);
 const previewOpen = ref(false);
 const copiedState = ref<'link' | 'prompt' | null>(null);
+const selectedFileName = ref<null | string>(null);
+const isDragging = ref(false);
 
 let copiedTimer: null | ReturnType<typeof setTimeout> = null;
-let previewTimer: null | ReturnType<typeof setTimeout> = null;
 let sampleAbortController: AbortController | null = null;
-let lastPreviewKey = '';
+let dragDepth = 0;
 
 const form = reactive<{
   category: string;
@@ -155,11 +159,9 @@ const canSubmit = computed(
     (isStructuredJson.value || isAppending.value || Boolean(form.title.trim())),
 );
 
-function clearPreviewTimer() {
-  if (previewTimer !== null) {
-    clearTimeout(previewTimer);
-    previewTimer = null;
-  }
+function resetDragState() {
+  dragDepth = 0;
+  isDragging.value = false;
 }
 
 function cancelSampleLoad() {
@@ -170,24 +172,21 @@ function cancelSampleLoad() {
 }
 
 function refreshPreview() {
-  clearPreviewTimer();
-  lastPreviewKey = form.content;
   preview.value = previewImportContent(form.content);
 }
 
-watch([open, () => form.content], ([isOpen]) => {
-  clearPreviewTimer();
+watch(open, (isOpen) => {
   if (!isOpen) {
     cancelSampleLoad();
-    return;
+    resetDragState();
   }
-  if (form.content === lastPreviewKey) return;
-  if (!form.content.trim()) {
-    refreshPreview();
-    return;
-  }
-  previewTimer = setTimeout(refreshPreview, 150);
 });
+
+function isJsonFile(file: File): boolean {
+  if (file.name.toLowerCase().endsWith('.json')) return true;
+  if (!file.type) return true;
+  return file.type.toLowerCase().includes('json');
+}
 
 function markCopied(target: 'link' | 'prompt') {
   copiedState.value = target;
@@ -200,22 +199,28 @@ function markCopied(target: 'link' | 'prompt') {
 async function copyText(text: string, target: 'link' | 'prompt') {
   try {
     await navigator.clipboard.writeText(text);
+    errMsg.value = null;
     markCopied(target);
   } catch {
-    if (target === 'prompt') {
-      aiTabRef.value?.selectPrompt();
-    }
+    toast.error($t('quiz.fileReadFailed'));
   }
 }
 
-function handleContentEdit(value: string) {
-  cancelSampleLoad();
-  form.content = value;
-}
-
-function applyContentImmediate(raw: string) {
+function applyContentImmediate(raw: string, fileName?: string) {
   cancelSampleLoad();
   form.content = stripCodeFences(raw);
+  if (fileName !== undefined) {
+    selectedFileName.value = fileName;
+  }
+  errMsg.value = null;
+  refreshPreview();
+}
+
+function clearContent() {
+  cancelSampleLoad();
+  form.content = '';
+  selectedFileName.value = null;
+  previewOpen.value = false;
   errMsg.value = null;
   refreshPreview();
 }
@@ -232,9 +237,7 @@ async function loadSample() {
     if (!res.ok) throw new Error('Sample fetch failed');
     const text = await res.text();
     if (controller.signal.aborted || !open.value) return;
-    form.content = text;
-    errMsg.value = null;
-    refreshPreview();
+    applyContentImmediate(text, 'quiz-sample.json');
   } catch (error) {
     if (
       controller.signal.aborted ||
@@ -243,9 +246,7 @@ async function loadSample() {
     ) {
       return;
     }
-    form.content = FALLBACK_SAMPLE_JSON;
-    errMsg.value = null;
-    refreshPreview();
+    applyContentImmediate(FALLBACK_SAMPLE_JSON, 'quiz-sample.json');
   } finally {
     if (sampleAbortController === controller) {
       sampleAbortController = null;
@@ -253,22 +254,14 @@ async function loadSample() {
   }
 }
 
-function handleTextareaPaste(event: ClipboardEvent) {
-  const text = event.clipboardData?.getData('text/plain');
-  if (!text) return;
-  const cleaned = stripCodeFences(text);
-  if (cleaned !== text.trim()) {
-    event.preventDefault();
-    applyContentImmediate(text);
-  }
-}
-
 function resetAfterSuccess() {
   form.title = '';
   form.content = '';
   form.targetQuizId = '__new__';
+  selectedFileName.value = null;
   previewOpen.value = false;
   activeTab.value = 'paste';
+  resetDragState();
   open.value = false;
 }
 
@@ -305,11 +298,19 @@ async function tryImportStructuredJson(raw: string): Promise<boolean> {
   return true;
 }
 
-async function readFile(file: File) {
+async function readSingleFile(file: File) {
+  if (!isJsonFile(file)) {
+    errMsg.value = $t('quiz.importDropInvalidType');
+    return;
+  }
+  if (file.size > MAX_BACKUP_BYTES) {
+    errMsg.value = $t('quiz.backupFileTooLarge');
+    return;
+  }
   try {
     const raw = await file.text();
-    if (await tryImportStructuredJson(raw)) return;
-    applyContentImmediate(raw);
+    if (!isAppending.value && (await tryImportStructuredJson(raw))) return;
+    applyContentImmediate(raw, file.name);
     if (!form.title.trim()) {
       form.title = file.name.replace(/\.json$/i, '');
     }
@@ -318,48 +319,105 @@ async function readFile(file: File) {
   }
 }
 
+async function handleFiles(files: File[]) {
+  if (files.length === 0 || submitting.value) return;
+  activeTab.value = 'paste';
+  if (files.length === 1 && files[0]) {
+    await readSingleFile(files[0]);
+    return;
+  }
+  // Multi-file drop: validate all structured quiz packs/backups before importing any.
+  submitting.value = true;
+  errMsg.value = null;
+  try {
+    const payloads: unknown[] = [];
+    for (const file of files) {
+      if (!isJsonFile(file)) {
+        throw new Error($t('quiz.importDropInvalidType'));
+      }
+      if (file.size > MAX_BACKUP_BYTES) {
+        throw new Error($t('quiz.backupFileTooLarge'));
+      }
+      const cleaned = stripCodeFences(await file.text());
+      const parsed = JSON.parse(cleaned) as unknown;
+      if (!isBackupOrPackJson(parsed)) {
+        throw new Error($t('quiz.importDropInvalidType'));
+      }
+      payloads.push(parsed);
+    }
+    let totalQuizzes = 0;
+    let totalQuestions = 0;
+    let firstTitle = '';
+    let firstQuizId = '';
+    for (const parsed of payloads) {
+      const summary = await importJsonPayload(parsed, store);
+      totalQuizzes += summary.quizzes;
+      totalQuestions += summary.questions;
+      if (!firstQuizId) {
+        firstTitle = summary.firstTitle;
+        firstQuizId = summary.firstQuizId;
+      }
+    }
+    if (totalQuizzes === 1 && firstQuizId) {
+      emit('imported', firstTitle, totalQuestions, firstQuizId);
+    } else if (totalQuizzes > 0) {
+      emit('restored', totalQuizzes, totalQuestions);
+    }
+    resetAfterSuccess();
+  } catch (error) {
+    errMsg.value = error instanceof Error ? error.message : String(error);
+  } finally {
+    submitting.value = false;
+  }
+}
+
 async function handleFileSelect(event: Event) {
   const input = event.target as HTMLInputElement;
-  const file = input.files?.[0];
-  if (!file) return;
-  await readFile(file);
+  const files = input.files ? [...input.files] : [];
   input.value = '';
+  await handleFiles(files);
+}
+
+function handleDragEnter(event: DragEvent) {
+  if (submitting.value) return;
+  if (event.dataTransfer && !event.dataTransfer.types.includes('Files')) return;
+  dragDepth += 1;
+  isDragging.value = true;
+}
+
+function handleDragOver(event: DragEvent) {
+  if (event.dataTransfer) {
+    event.dataTransfer.dropEffect = submitting.value ? 'none' : 'copy';
+  }
+}
+
+function handleDragLeave() {
+  if (dragDepth > 0) dragDepth -= 1;
+  if (dragDepth === 0) isDragging.value = false;
 }
 
 async function handleDrop(event: DragEvent) {
-  const file = event.dataTransfer?.files?.[0];
-  if (file) {
-    await readFile(file);
-    return;
-  }
-  const text = event.dataTransfer?.getData('text/plain');
-  if (!text) return;
-  if (await tryImportStructuredJson(text)) return;
-  applyContentImmediate(text);
+  resetDragState();
+  if (submitting.value) return;
+  const files = event.dataTransfer?.files ? [...event.dataTransfer.files] : [];
+  await handleFiles(files);
 }
 
-async function jumpToPasteFromAi() {
+function jumpToImportFromAi() {
   activeTab.value = 'paste';
   if (!form.title.trim() && aiForm.topic.trim()) {
     form.title = aiForm.topic.trim();
   }
-  await nextTick();
-  try {
-    const text = await navigator.clipboard?.readText();
-    if (text && text.trim()) {
-      applyContentImmediate(text);
-      return;
-    }
-  } catch {
-    // Clipboard read may be denied; fall back to focusing the textarea.
-  }
-  pasteTabRef.value?.focusContent();
 }
 
 async function handleSubmit() {
   if (!canSubmit.value) return;
   const cleaned = stripCodeFences(form.content);
-  if (isStructuredJson.value && (await tryImportStructuredJson(cleaned))) {
+  if (
+    !isAppending.value &&
+    isStructuredJson.value &&
+    (await tryImportStructuredJson(cleaned))
+  ) {
     return;
   }
   submitting.value = true;
@@ -400,7 +458,6 @@ async function handleSubmit() {
 
 onBeforeUnmount(() => {
   cancelSampleLoad();
-  clearPreviewTimer();
   if (copiedTimer !== null) clearTimeout(copiedTimer);
 });
 </script>
@@ -409,6 +466,10 @@ onBeforeUnmount(() => {
   <Dialog v-model:open="open">
     <DialogContent
       class="flex max-h-[90vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl"
+      @dragenter.prevent="handleDragEnter"
+      @dragleave.prevent="handleDragLeave"
+      @dragover.prevent="handleDragOver"
+      @drop.prevent="handleDrop"
     >
       <DialogHeader
         class="shrink-0 border-b border-border/70 px-5 pt-5 pr-12 pb-4 sm:pl-6"
@@ -424,7 +485,7 @@ onBeforeUnmount(() => {
         <div class="shrink-0 border-b border-border/60 px-5 py-2.5 sm:px-6">
           <TabsList class="grid w-full grid-cols-2">
             <TabsTrigger value="paste" class="gap-1.5">
-              <ClipboardPaste class="size-3.5 shrink-0" />
+              <FileUp class="size-3.5 shrink-0" />
               <span class="truncate">{{ $t('quiz.importTabPaste') }}</span>
             </TabsTrigger>
             <TabsTrigger value="ai" class="gap-1.5">
@@ -439,22 +500,22 @@ onBeforeUnmount(() => {
           class="mt-0 flex min-h-0 flex-1 flex-col overflow-y-auto px-5 py-4 sm:px-6"
         >
           <ImportPasteTab
-            ref="pasteTabRef"
             v-model:category="form.category"
             v-model:difficulty="form.difficulty"
             v-model:preview-open="previewOpen"
             v-model:target-quiz-id="form.targetQuizId"
             v-model:title="form.title"
+            :busy="submitting"
             :content="form.content"
             :err-msg="errMsg"
             :is-appending="isAppending"
+            :is-dragging="isDragging"
             :preview="preview"
             :quizzes="store.quizzes"
-            @content-edit="handleContentEdit"
-            @drop="handleDrop"
+            :selected-file-name="selectedFileName"
+            @clear-content="clearContent"
             @file-select="handleFileSelect"
             @load-sample="loadSample"
-            @paste="handleTextareaPaste"
           />
         </TabsContent>
 
@@ -463,13 +524,11 @@ onBeforeUnmount(() => {
           class="mt-0 flex min-h-0 flex-1 flex-col overflow-y-auto px-5 py-4 sm:px-6"
         >
           <ImportAiTab
-            ref="aiTabRef"
             v-model:count="aiForm.count"
             v-model:difficulty="aiForm.difficulty"
             v-model:language="aiForm.language"
             v-model:topic="aiForm.topic"
             :copied-link="copiedState === 'link'"
-            :generated-prompt="generatedPrompt"
             :sample-json-url="sampleJsonUrl"
             @copy-link="copyText(sampleJsonUrl, 'link')"
           />
@@ -499,7 +558,7 @@ onBeforeUnmount(() => {
           <Button
             type="button"
             class="min-h-10 flex-1 sm:flex-initial"
-            @click="jumpToPasteFromAi"
+            @click="jumpToImportFromAi"
           >
             <span>{{ $t('quiz.importPasteResult') }}</span>
             <ArrowRight data-icon="inline-end" />
