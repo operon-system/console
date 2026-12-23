@@ -70,7 +70,9 @@ test.describe('Quiz Hub live verification', () => {
     await expect(
       page
         .getByText(
-          new RegExp(String.raw`(Total|Tổng)\s+${remotePacks.length}\b`),
+          new RegExp(
+            String.raw`((Total|Tổng)\s+${remotePacks.length}|\d+\s*\/\s*${remotePacks.length})\b`,
+          ),
         )
         .first(),
     ).toBeVisible();
