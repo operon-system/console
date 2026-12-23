@@ -4,8 +4,6 @@ import type {
   PromptLanguage,
 } from '../../utils/import-helper';
 
-import { ref } from 'vue';
-
 import {
   Button,
   Field,
@@ -18,7 +16,6 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Textarea,
   ToggleGroup,
   ToggleGroupItem,
 } from '@operon-core/shadcn-ui';
@@ -34,7 +31,6 @@ const props = defineProps<{
   copiedLink: boolean;
   count: number;
   difficulty: PromptDifficulty;
-  generatedPrompt: string;
   language: PromptLanguage;
   sampleJsonUrl: string;
   topic: string;
@@ -49,8 +45,6 @@ const emit = defineEmits<{
 }>();
 
 const AI_COUNT_OPTIONS = [10, 20, 30, 50] as const;
-
-const promptTextareaRef = ref<HTMLTextAreaElement | null>(null);
 
 function handleCountChange(val: unknown) {
   if (val !== undefined && val !== '') {
@@ -69,13 +63,6 @@ function handleLanguageChange(val: unknown) {
     emit('update:language', val);
   }
 }
-
-function selectPrompt() {
-  promptTextareaRef.value?.focus();
-  promptTextareaRef.value?.select();
-}
-
-defineExpose({ selectPrompt });
 </script>
 
 <template>
@@ -212,20 +199,6 @@ defineExpose({ selectPrompt });
           </ToggleGroup>
         </Field>
       </div>
-
-      <Field>
-        <FieldLabel for="quiz-ai-prompt">
-          {{ $t('quiz.importPromptLabel') }}
-        </FieldLabel>
-        <Textarea
-          id="quiz-ai-prompt"
-          ref="promptTextareaRef"
-          :model-value="props.generatedPrompt"
-          readonly
-          rows="8"
-          class="bg-muted/30 font-mono text-[11px] leading-relaxed"
-        />
-      </Field>
     </FieldGroup>
   </div>
 </template>
