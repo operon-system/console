@@ -586,8 +586,33 @@ defineExpose({
       ]"
     >
       <div
+        v-if="
+          isCardMode &&
+          !showInitialArea &&
+          hasRows &&
+          checkboxHeaderBinding &&
+          onToggleRowSelection
+        "
+        class="bg-card border-border flex shrink-0 items-center gap-2 border-b px-3 py-2"
+        data-testid="vxe-grid-card-selection-bar"
+      >
+        <OperonVxeCheckboxHeader :binding="checkboxHeaderBinding" />
+        <Badge
+          v-if="checkboxHeaderBinding.selectedCount.value > 0"
+          variant="secondary"
+          class="tabular-nums"
+        >
+          {{
+            $t('common.table.selectedCount', {
+              count: checkboxHeaderBinding.selectedCount.value,
+            })
+          }}
+        </Badge>
+      </div>
+
+      <div
         v-if="isCardMode"
-        class="min-h-0 flex-1 overflow-y-auto"
+        class="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4"
         data-testid="vxe-grid-card-scroll"
         @scroll.passive="handleCardScroll"
       >
@@ -623,25 +648,6 @@ defineExpose({
         </div>
 
         <div v-else class="flex flex-col gap-3">
-          <div
-            v-if="checkboxHeaderBinding && onToggleRowSelection"
-            class="flex items-center gap-2 px-1"
-            data-testid="vxe-grid-card-selection-bar"
-          >
-            <OperonVxeCheckboxHeader :binding="checkboxHeaderBinding" />
-            <Badge
-              v-if="checkboxHeaderBinding.selectedCount.value > 0"
-              variant="secondary"
-              class="tabular-nums"
-            >
-              {{
-                $t('common.table.selectedCount', {
-                  count: checkboxHeaderBinding.selectedCount.value,
-                })
-              }}
-            </Badge>
-          </div>
-
           <div :class="cardGridClass" data-testid="vxe-grid-cards">
             <template
               v-for="(row, index) in options.data ?? []"
@@ -785,7 +791,12 @@ defineExpose({
       <div
         v-if="slots.footer"
         ref="footerRef"
-        class="border-border/80 bg-muted/25 text-muted-foreground flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t px-2 py-0.5 text-xs"
+        class="text-muted-foreground flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t text-xs"
+        :class="
+          isCardMode
+            ? 'border-border bg-card px-3 py-1.5'
+            : 'border-border/80 bg-muted/25 px-2 py-0.5'
+        "
         data-testid="vxe-grid-footer"
       >
         <slot name="footer"></slot>

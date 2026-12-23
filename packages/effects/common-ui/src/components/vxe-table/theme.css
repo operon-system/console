@@ -68,9 +68,7 @@
 }
 
 .operon-vxe-grid--surface-cards {
-  background-color: transparent;
-  border-color: transparent;
-  border-radius: 0;
+  background-color: hsl(var(--muted) / 35%);
 }
 
 .operon-vxe-grid--surface .vxe-grid {
