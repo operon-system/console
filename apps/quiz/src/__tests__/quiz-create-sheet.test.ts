@@ -90,7 +90,7 @@ describe('quiz create sheet', () => {
       attachTo: document.body,
       global: {
         stubs: {
-          Teleport: true,
+          Teleport: { template: '<div><slot /></div>' },
         },
       },
       props: {
@@ -112,12 +112,19 @@ describe('quiz create sheet', () => {
       .element as HTMLInputElement;
     expect(categoryInput.value).toBe('math');
 
+    const trigger = wrapper.find('#quiz-create-logo-trigger');
+    expect(trigger.attributes('aria-label')).toContain('quiz.logoMath');
+    await trigger.trigger('click');
+    await flushPromises();
+
     const mathBtn = wrapper.find('button[data-logo-src="/logos/math.svg"]');
+    expect(mathBtn.exists()).toBe(true);
     expect(mathBtn.attributes('aria-pressed')).toBe('true');
 
     const pythonBtn = wrapper.find('button[data-logo-src="/logos/python.svg"]');
     await pythonBtn.trigger('click');
-    expect(pythonBtn.attributes('aria-pressed')).toBe('true');
+    await flushPromises();
+    expect(trigger.attributes('aria-label')).toContain('quiz.logoPython');
 
     const qInputs = wrapper.findAll('input[id^="quiz-q-"]');
     expect(qInputs).toHaveLength(2);
@@ -157,7 +164,7 @@ describe('quiz create sheet', () => {
       attachTo: document.body,
       global: {
         stubs: {
-          Teleport: true,
+          Teleport: { template: '<div><slot /></div>' },
         },
       },
       props: {
@@ -168,9 +175,15 @@ describe('quiz create sheet', () => {
     await flushPromises();
 
     await wrapper.find('#quiz-create-title').setValue('English Starter');
+    const trigger = wrapper.find('#quiz-create-logo-trigger');
+    await trigger.trigger('click');
+    await flushPromises();
+
     const engBtn = wrapper.find('button[data-logo-src="/logos/english.svg"]');
+    expect(engBtn.exists()).toBe(true);
     await engBtn.trigger('click');
-    expect(engBtn.attributes('aria-pressed')).toBe('true');
+    await flushPromises();
+    expect(trigger.attributes('aria-label')).toContain('quiz.logoEnglish');
 
     const qInput = wrapper.find('input[id^="quiz-q-"]');
     await qInput.setValue('Hello means?');

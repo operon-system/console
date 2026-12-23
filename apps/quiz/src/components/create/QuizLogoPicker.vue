@@ -1,14 +1,34 @@
 <script lang="ts" setup>
 import type { QuizLogoGroup } from '../table/quiz-filter-helpers';
 
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { isSafeLogo, MAX_LOGO_CHARS } from '@operon/quiz-core';
 
-import { Button, Field, FieldLabel } from '@operon-core/shadcn-ui';
+import {
+  Alert,
+  AlertDescription,
+  Button,
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  Field,
+  FieldLabel,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  ScrollArea,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+} from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
-import { ImagePlus, Wand2 } from '@lucide/vue';
+import { ImagePlus, Search, Wand2, X, XCircle } from '@lucide/vue';
 
 import { $t } from '../../locales';
 import {
@@ -40,15 +60,34 @@ const GROUP_TABS: readonly { key: FilterTab; labelKey: string }[] = [
   { key: 'life', labelKey: 'quiz.logoGroupLife' },
 ];
 
+const popoverOpen = ref(false);
 const activeGroup = ref<FilterTab>('all');
+const searchQuery = ref('');
 const fileInputRef = ref<HTMLInputElement | null>(null);
 const uploadErr = ref<null | string>(null);
 
-const visiblePresets = computed(() =>
-  activeGroup.value === 'all'
-    ? QUIZ_LOGO_PRESETS
-    : QUIZ_LOGO_PRESETS.filter((preset) => preset.group === activeGroup.value),
-);
+watch(popoverOpen, (isOpen) => {
+  if (isOpen) {
+    searchQuery.value = '';
+    uploadErr.value = null;
+  }
+});
+
+const visiblePresets = computed(() => {
+  const query = searchQuery.value.trim().toLowerCase();
+  return QUIZ_LOGO_PRESETS.filter((preset) => {
+    if (
+      !query &&
+      activeGroup.value !== 'all' &&
+      preset.group !== activeGroup.value
+    ) {
+      return false;
+    }
+    if (!query) return true;
+    const label = $t(preset.labelKey).toLowerCase();
+    return label.includes(query) || preset.src.toLowerCase().includes(query);
+  });
+});
 
 const isPreset = computed(() =>
   QUIZ_LOGO_PRESETS.some((preset) => preset.src === logo.value),
@@ -71,9 +110,22 @@ const selectedLabel = computed(() => {
   return match ? $t(match.labelKey) : $t('quiz.logoCustom');
 });
 
+function handleGroupChange(val: number | string) {
+  if (
+    val === 'all' ||
+    val === 'school' ||
+    val === 'language' ||
+    val === 'tech' ||
+    val === 'life'
+  ) {
+    activeGroup.value = val;
+  }
+}
+
 function selectLogo(next: string) {
   uploadErr.value = null;
   logo.value = next;
+  popoverOpen.value = false;
 }
 
 function rasterToDataUrl(file: File): Promise<string> {
@@ -150,6 +202,7 @@ async function handleFileChange(event: Event) {
       return;
     }
     logo.value = dataUrl;
+    popoverOpen.value = false;
   } catch {
     uploadErr.value = $t('quiz.logoErrInvalid');
   }
@@ -157,146 +210,195 @@ async function handleFileChange(event: Event) {
 </script>
 
 <template>
-  <Field class="gap-2">
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <FieldLabel :for="`${idPrefix}-logo-auto`">
-          {{ $t('quiz.logoLabel') }}
-        </FieldLabel>
-        <span class="flex items-center gap-1.5 text-xs text-muted-foreground">
+  <Field class="w-auto shrink-0">
+    <FieldLabel :for="`${idPrefix}-logo-trigger`">
+      {{ $t('quiz.logoLabel') }}
+    </FieldLabel>
+
+    <Popover v-model:open="popoverOpen">
+      <PopoverTrigger as-child>
+        <Button
+          :id="`${idPrefix}-logo-trigger`"
+          type="button"
+          variant="outline"
+          size="icon"
+          class="size-10 p-1"
+          :title="`${$t('quiz.logoLabel')}: ${selectedLabel}`"
+          :aria-label="`${$t('quiz.logoLabel')}: ${selectedLabel}`"
+          :aria-expanded="popoverOpen"
+        >
           <img
             v-if="effectivePreview"
             :src="effectivePreview"
             alt=""
             aria-hidden="true"
-            class="size-5 rounded object-contain"
+            class="size-full rounded-sm object-contain"
           />
-          <span>{{ selectedLabel }}</span>
-        </span>
-      </div>
-
-      <div class="flex items-center gap-1">
-        <Button
-          :id="`${idPrefix}-logo-auto`"
-          type="button"
-          variant="outline"
-          size="sm"
-          :title="$t('quiz.logoAuto')"
-          :aria-pressed="!logo"
-          :class="
-            cn(
-              'h-7 gap-1 px-2 text-xs',
-              !logo && 'border-foreground bg-accent font-medium',
-            )
-          "
-          @click="selectLogo('')"
-        >
-          <Wand2 class="size-3.5" />
-          <span>{{ $t('quiz.logoAutoShort') }}</span>
+          <Wand2 v-else />
         </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          :title="$t('quiz.logoUpload')"
-          class="h-7 gap-1 border-dashed px-2 text-xs text-muted-foreground hover:text-foreground"
-          @click="fileInputRef?.click()"
+      </PopoverTrigger>
+
+      <PopoverContent
+        align="start"
+        :collision-padding="16"
+        class="flex w-88 max-w-[calc(100vw-2rem)] flex-col gap-2.5 p-3"
+      >
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex min-w-0 items-center gap-1.5">
+            <img
+              v-if="effectivePreview"
+              :src="effectivePreview"
+              alt=""
+              aria-hidden="true"
+              class="size-5 shrink-0 rounded-sm object-contain"
+            />
+            <span class="truncate text-xs font-medium text-foreground">
+              {{ selectedLabel }}
+            </span>
+          </div>
+
+          <div class="flex shrink-0 items-center gap-1">
+            <Button
+              type="button"
+              size="sm"
+              :variant="!logo ? 'secondary' : 'outline'"
+              :aria-pressed="!logo"
+              :title="$t('quiz.logoAuto')"
+              class="h-7 px-2 text-xs"
+              @click="selectLogo('')"
+            >
+              <Wand2 data-icon="inline-start" />
+              <span>{{ $t('quiz.logoAutoShort') }}</span>
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              :title="$t('quiz.logoUpload')"
+              class="h-7 px-2 text-xs"
+              @click="fileInputRef?.click()"
+            >
+              <ImagePlus data-icon="inline-start" />
+              <span>{{ $t('quiz.logoUploadShort') }}</span>
+            </Button>
+            <input
+              ref="fileInputRef"
+              type="file"
+              accept="image/png,image/webp,image/svg+xml"
+              class="hidden"
+              @change="handleFileChange"
+            />
+          </div>
+        </div>
+
+        <InputGroup>
+          <InputGroupAddon>
+            <Search />
+          </InputGroupAddon>
+          <InputGroupInput
+            v-model="searchQuery"
+            :aria-label="$t('quiz.logoSearchPlaceholder')"
+            :placeholder="$t('quiz.logoSearchPlaceholder')"
+          />
+          <InputGroupAddon v-if="searchQuery" align="inline-end">
+            <InputGroupButton
+              size="icon-xs"
+              :aria-label="$t('common.clear')"
+              @click="searchQuery = ''"
+            >
+              <X />
+            </InputGroupButton>
+          </InputGroupAddon>
+        </InputGroup>
+
+        <Tabs
+          v-if="!searchQuery.trim()"
+          :model-value="activeGroup"
+          @update:model-value="handleGroupChange"
         >
-          <ImagePlus class="size-3.5" />
-          <span>{{ $t('quiz.logoUploadShort') }}</span>
-        </Button>
-        <input
-          ref="fileInputRef"
-          type="file"
-          accept="image/png,image/webp,image/svg+xml"
-          class="hidden"
-          @change="handleFileChange"
-        />
-      </div>
-    </div>
+          <TabsList
+            class="flex h-auto w-full flex-wrap justify-start gap-0.5 p-0.5"
+          >
+            <TabsTrigger
+              v-for="tab in GROUP_TABS"
+              :key="tab.key"
+              :value="tab.key"
+              class="h-7 flex-1 px-1.5 text-[11px]"
+            >
+              {{ $t(tab.labelKey) }}
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
 
-    <div
-      role="tablist"
-      :aria-label="$t('quiz.logoLabel')"
-      class="flex flex-wrap items-center gap-1"
-    >
-      <Button
-        v-for="tab in GROUP_TABS"
-        :key="tab.key"
-        type="button"
-        role="tab"
-        size="sm"
-        :variant="activeGroup === tab.key ? 'secondary' : 'ghost'"
-        :aria-selected="activeGroup === tab.key"
-        class="h-7 px-2.5 text-xs font-medium"
-        @click="activeGroup = tab.key"
-      >
-        {{ $t(tab.labelKey) }}
-        <span
-          v-if="tab.key === 'all'"
-          class="ml-1 text-[10px] text-muted-foreground tabular-nums"
-        >
-          {{ QUIZ_LOGO_PRESETS.length }}
-        </span>
-      </Button>
-    </div>
+        <ScrollArea class="h-48">
+          <div
+            v-if="hasCustomLogo || visiblePresets.length > 0"
+            role="group"
+            :aria-label="$t('quiz.logoLabel')"
+            class="grid grid-cols-7 gap-1.5 pr-2"
+          >
+            <Button
+              v-if="hasCustomLogo"
+              type="button"
+              variant="outline"
+              size="icon"
+              :title="$t('quiz.logoCustom')"
+              :aria-label="$t('quiz.logoCustom')"
+              aria-pressed="true"
+              class="size-10 border-foreground bg-accent p-1 ring-1 ring-foreground"
+              @click="selectLogo(logo)"
+            >
+              <img
+                :src="logo"
+                alt=""
+                aria-hidden="true"
+                class="size-full rounded-sm object-contain"
+              />
+            </Button>
 
-    <div
-      role="group"
-      :aria-label="$t('quiz.logoLabel')"
-      class="flex max-h-48 flex-wrap items-center gap-1.5 overflow-y-auto rounded-lg border border-border/70 bg-muted/20 p-2"
-    >
-      <Button
-        v-if="hasCustomLogo"
-        type="button"
-        variant="outline"
-        size="icon"
-        :title="$t('quiz.logoCustom')"
-        :aria-label="$t('quiz.logoCustom')"
-        aria-pressed="true"
-        class="size-10 overflow-hidden rounded-lg border border-foreground bg-accent p-1 ring-1 ring-foreground"
-        @click="selectLogo(logo)"
-      >
-        <img
-          :src="logo"
-          alt=""
-          aria-hidden="true"
-          class="size-full rounded-md object-contain"
-        />
-      </Button>
+            <Button
+              v-for="preset in visiblePresets"
+              :key="preset.src"
+              type="button"
+              variant="outline"
+              size="icon"
+              :title="$t(preset.labelKey)"
+              :aria-label="$t(preset.labelKey)"
+              :aria-pressed="logo === preset.src"
+              :data-logo-src="preset.src"
+              :class="
+                cn(
+                  'size-10 p-1',
+                  logo === preset.src &&
+                    'border-foreground bg-accent ring-1 ring-foreground',
+                )
+              "
+              @click="selectLogo(preset.src)"
+            >
+              <img
+                :src="preset.src"
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                class="size-full rounded-sm object-contain"
+              />
+            </Button>
+          </div>
 
-      <Button
-        v-for="preset in visiblePresets"
-        :key="preset.src"
-        type="button"
-        variant="outline"
-        size="icon"
-        :title="$t(preset.labelKey)"
-        :aria-label="$t(preset.labelKey)"
-        :aria-pressed="logo === preset.src"
-        :data-logo-src="preset.src"
-        :class="
-          cn(
-            'size-10 overflow-hidden rounded-lg border p-1 transition-colors',
-            logo === preset.src
-              ? 'border-foreground bg-accent ring-1 ring-foreground'
-              : 'border-border/80 bg-background hover:bg-muted/60',
-          )
-        "
-        @click="selectLogo(preset.src)"
-      >
-        <img
-          :src="preset.src"
-          alt=""
-          aria-hidden="true"
-          loading="lazy"
-          class="size-full rounded-md object-contain"
-        />
-      </Button>
-    </div>
+          <Empty v-else class="py-6">
+            <EmptyHeader>
+              <EmptyDescription>
+                {{ $t('quiz.logoSearchEmpty') }}
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        </ScrollArea>
 
-    <p v-if="uploadErr" role="alert" class="text-xs text-destructive">
-      {{ uploadErr }}
-    </p>
+        <Alert v-if="uploadErr" variant="destructive" aria-live="polite">
+          <XCircle />
+          <AlertDescription>{{ uploadErr }}</AlertDescription>
+        </Alert>
+      </PopoverContent>
+    </Popover>
   </Field>
 </template>

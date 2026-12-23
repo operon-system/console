@@ -41,24 +41,26 @@ const logo = defineModel<string>('logo', { default: '' });
 
 <template>
   <FieldGroup class="gap-3.5">
-    <Field>
-      <FieldLabel :for="`${idPrefix}-title`">
-        {{ $t('quiz.importQuizTitle') }}
-      </FieldLabel>
-      <Input
-        :id="`${idPrefix}-title`"
-        v-model="title"
-        class="min-h-10"
-        :placeholder="titlePlaceholder || undefined"
+    <div class="flex items-start gap-2.5">
+      <QuizLogoPicker
+        v-if="showLogoPicker"
+        v-model="logo"
+        :category="category"
+        :id-prefix="idPrefix"
       />
-    </Field>
 
-    <QuizLogoPicker
-      v-if="showLogoPicker"
-      v-model="logo"
-      :category="category"
-      :id-prefix="idPrefix"
-    />
+      <Field class="min-w-0 flex-1">
+        <FieldLabel :for="`${idPrefix}-title`">
+          {{ $t('quiz.importQuizTitle') }}
+        </FieldLabel>
+        <Input
+          :id="`${idPrefix}-title`"
+          v-model="title"
+          class="min-h-10"
+          :placeholder="titlePlaceholder || undefined"
+        />
+      </Field>
+    </div>
 
     <Field v-if="showDescription">
       <FieldLabel :for="`${idPrefix}-desc`">
