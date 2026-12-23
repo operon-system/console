@@ -320,6 +320,61 @@ describe('group 1 quiz features', () => {
     ).rejects.toThrow(/maximum allowed length/i);
   });
 
+  it('shares canonical /pack/<id> URL for large hub-sourced quizzes instead of compressing questions', async () => {
+    const hugeQuestions = Array.from({ length: 120 }, (_, idx) => ({
+      correctIndices: [0],
+      durationSeconds: 60,
+      explanation: 'x'.repeat(1800),
+      id: `q_${idx}`,
+      mediaContent: '',
+      mediaType: 'none' as const,
+      options: ['A', 'B', 'C', 'D'],
+      orderNo: idx,
+      points: 1,
+      question: `Question ${idx}?`,
+      questionType: 'single' as const,
+      quizId: 'quiz_pack_sql-deep-dive-vi',
+      wrongCount: 0,
+    }));
+
+    const hubShare = await buildSharedQuizUrl(
+      {
+        category: 'database',
+        createdAt: '2026-12-23T00:00:00.000Z',
+        description: 'Large Hub pack',
+        difficulty: 'hard',
+        id: 'quiz_pack_sql-deep-dive-vi',
+        questions: hugeQuestions,
+        source: 'hub:sql-deep-dive-vi@1',
+        title: 'SQL Deep Dive',
+        updatedAt: '2026-12-23T00:00:00.000Z',
+      },
+      'https://quiz.tuquet.com/',
+    );
+    expect(hubShare).toEqual({
+      encodedLength: 0,
+      qrSafe: true,
+      url: 'https://quiz.tuquet.com/pack/sql-deep-dive-vi',
+    });
+
+    await expect(
+      buildSharedQuizUrl(
+        {
+          category: 'database',
+          createdAt: '2026-12-23T00:00:00.000Z',
+          description: 'Large local pack',
+          difficulty: 'hard',
+          id: 'local_huge',
+          questions: hugeQuestions,
+          source: 'local:private-pack@1',
+          title: 'Private Pack',
+          updatedAt: '2026-12-23T00:00:00.000Z',
+        },
+        'https://quiz.tuquet.com/',
+      ),
+    ).rejects.toThrow(/Export JSON instead/);
+  });
+
   it('prunes bookmarks on updateQuiz/installPack and preserves them across backup round-trip', async () => {
     const db = makeDb();
     const created = await createQuiz(

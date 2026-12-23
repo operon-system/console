@@ -18,6 +18,7 @@ export interface HubPackInput {
   logo?: string;
   questions: unknown;
   slug?: string;
+  sourcePrefix?: 'hub' | 'local';
   tags?: string[];
   terms?: unknown[];
   title: string;
@@ -152,7 +153,7 @@ export async function installPack(
           id: quizId,
           language: validated.language,
           logo: validated.logo,
-          source: `hub:${validated.id}@${pack.version}`,
+          source: `${pack.sourcePrefix ?? 'hub'}:${validated.id}@${pack.version}`,
           tags: validated.tags,
           title: validated.title,
           updatedAt: timestamp,

@@ -603,6 +603,7 @@ export function toHubPackInput(raw: unknown): HubPackInput | null {
     ...(typeof raw.slug === 'string' && raw.slug.trim()
       ? { slug: raw.slug }
       : {}),
+    sourcePrefix: 'local',
     ...(Array.isArray(raw.tags)
       ? { tags: raw.tags.filter((t): t is string => typeof t === 'string') }
       : {}),

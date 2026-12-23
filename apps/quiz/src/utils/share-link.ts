@@ -154,14 +154,25 @@ export function extractShareTokenFromHash(hash: string): null | string {
   return token || null;
 }
 
-export function buildHubPackShareUrl(pack: {
-  id: string;
-  slug?: string;
-}): string {
+/** Extracts a canonical Hub pack id from `quiz.source` (e.g. `hub:sql-deep-dive-vi@1`). */
+export function parseHubSourcePackId(source?: null | string): null | string {
+  if (!source) return null;
+  const match = /^hub:([^@\s]+)(?:@\d+)?$/.exec(source.trim());
+  return match?.[1] ?? null;
+}
+
+export function buildHubPackShareUrl(
+  pack: {
+    id: string;
+    slug?: string;
+  },
+  originOverride?: string,
+): string {
   const origin =
-    globalThis.window === undefined
+    originOverride ??
+    (globalThis.window === undefined
       ? 'https://quiz.tuquet.com'
-      : window.location.origin;
+      : window.location.origin);
   return `${origin}/pack/${encodeURIComponent(pack.slug || pack.id)}`;
 }
 
@@ -169,6 +180,23 @@ export async function buildSharedQuizUrl(
   quiz: QuizDetailRecord,
   baseUrl?: string,
 ): Promise<EncodedShareUrl> {
+  const hubPackId = parseHubSourcePackId(quiz.source);
+  if (hubPackId) {
+    let origin: string | undefined;
+    if (baseUrl) {
+      try {
+        origin = new URL(baseUrl).origin;
+      } catch {
+        origin = undefined;
+      }
+    }
+    const url = buildHubPackShareUrl({ id: hubPackId }, origin);
+    return {
+      encodedLength: 0,
+      qrSafe: url.length <= QR_SAFE_MAX_URL_LENGTH,
+      url,
+    };
+  }
   const payload: SharedQuizPayloadV1 = {
     category: quiz.category || 'general',
     description: quiz.description || '',
@@ -180,12 +208,12 @@ export async function buildSharedQuizUrl(
   };
   const jsonBytes = new TextEncoder().encode(JSON.stringify(payload));
   if (jsonBytes.byteLength > MAX_SHARE_DECOMPRESSED_BYTES) {
-    throw new Error('Quiz is too large to share via URL.');
+    throw new Error('Quiz is too large to share via URL. Export JSON instead.');
   }
   const compressed = await deflateBytes(jsonBytes);
   const encoded = bytesToBase64Url(compressed);
   if (encoded.length > MAX_SHARE_ENCODED_CHARS) {
-    throw new Error('Quiz is too large to share via URL.');
+    throw new Error('Quiz is too large to share via URL. Export JSON instead.');
   }
   const originBase =
     baseUrl ??
