@@ -35,7 +35,7 @@ const props = withDefaults(
     :class="
       cn(
         'flex h-full min-w-0 flex-col gap-3 overflow-hidden py-3.5 transition-shadow',
-        selected && 'border-primary/60 ring-primary/40 ring-2',
+        selected && 'border-primary/50 ring-primary/20 ring-1',
         interactive && 'hover:border-primary/40 cursor-pointer',
         props.class,
       )
