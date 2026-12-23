@@ -14,6 +14,8 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  OPERON_ECOSYSTEM_APPS,
+  OperonEcosystemSwitcher,
   Select,
   SelectContent,
   SelectGroup,
@@ -24,6 +26,7 @@ import {
 
 import {
   ArrowDown,
+  ArrowUpRight,
   Download,
   ExternalLink,
   Globe,
@@ -59,6 +62,11 @@ const emit = defineEmits<{
   openExternal: [url: 'docs' | 'github' | 'releases'];
   toggleTheme: [];
 }>();
+
+const ecosystemOtherApps = OPERON_ECOSYSTEM_APPS.filter(
+  (app) => app.id !== 'console',
+);
+
 </script>
 
 <template>
@@ -190,6 +198,16 @@ const emit = defineEmits<{
             </SelectContent>
           </Select>
 
+          <OperonEcosystemSwitcher
+            :aria-label="$t('landing.ecosystemAria')"
+            :current-badge-label="$t('landing.ecosystemCurrent')"
+            :heading="$t('landing.ecosystemHeading')"
+            :portfolio-label="$t('landing.ecosystemPortfolio')"
+            current-app="console"
+            trigger-size="icon"
+            trigger-variant="outline"
+          />
+
           <Separator orientation="vertical" class="h-4" />
         </div>
 
@@ -289,6 +307,27 @@ const emit = defineEmits<{
                 </DropdownMenuItem>
               </DropdownMenuGroup>
             </template>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>
+                {{ $t('landing.ecosystemHeading') }}
+              </DropdownMenuLabel>
+              <DropdownMenuItem
+                v-for="app in ecosystemOtherApps"
+                :key="app.id"
+                as-child
+                :data-testid="`mobile-ecosystem-${app.id}`"
+              >
+                <a
+                  :href="app.url"
+                  class="flex items-center justify-between"
+                  rel="noopener"
+                >
+                  <span>{{ app.name }}</span>
+                  <ArrowUpRight class="size-3.5 text-muted-foreground" />
+                </a>
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
               <DropdownMenuItem

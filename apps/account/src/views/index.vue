@@ -18,6 +18,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
   Button,
+  OperonEcosystemSwitcher,
   Tabs,
   TabsContent,
   TabsList,
@@ -38,6 +39,7 @@ import AccountAuthCard from '../components/AccountAuthCard.vue';
 import AccountProfileTab from '../components/AccountProfileTab.vue';
 import AccountSecurityTab from '../components/AccountSecurityTab.vue';
 import AccountWorkspaceTab from '../components/AccountWorkspaceTab.vue';
+import OperonGhostMark from '../components/OperonGhostMark.vue';
 import { ACCOUNT_EXTENSION_TABS_KEY } from '../types';
 
 defineOptions({ name: 'AccountIndex' });
@@ -292,7 +294,16 @@ onMounted(async () => {
   >
     <div class="flex items-center justify-between gap-3 flex-wrap">
       <div class="flex items-center gap-3">
-        <Button variant="ghost" size="icon-sm" @click="router.back()">
+        <div
+          v-if="account?.capabilities.authForms"
+          class="flex items-center gap-2 pr-1 text-foreground"
+        >
+          <OperonGhostMark :size="20" />
+          <span class="text-sm font-semibold tracking-tight">
+            Operon <span class="font-normal text-muted-foreground">ID</span>
+          </span>
+        </div>
+        <Button v-else variant="ghost" size="icon-sm" @click="router.back()">
           <ArrowLeft />
         </Button>
         <Breadcrumb>
@@ -310,12 +321,24 @@ onMounted(async () => {
         </Breadcrumb>
       </div>
 
-      <Button v-if="returnToUrl" as-child variant="outline" size="sm">
-        <a :href="returnToUrl">
-          <span>{{ $t('account.backToApp') }}</span>
-          <ExternalLink data-icon="inline-end" class="size-3.5" />
-        </a>
-      </Button>
+      <div class="flex items-center gap-2">
+        <Button v-if="returnToUrl" as-child variant="outline" size="sm">
+          <a :href="returnToUrl">
+            <span>{{ $t('account.backToApp') }}</span>
+            <ExternalLink data-icon="inline-end" class="size-3.5" />
+          </a>
+        </Button>
+        <OperonEcosystemSwitcher
+          v-if="account?.capabilities.authForms"
+          :aria-label="$t('account.ecosystemAria')"
+          :current-badge-label="$t('account.ecosystemCurrent')"
+          :heading="$t('account.ecosystemHeading')"
+          :portfolio-label="$t('account.ecosystemPortfolio')"
+          current-app="account"
+          trigger-size="icon-sm"
+          trigger-variant="outline"
+        />
+      </div>
     </div>
 
     <div

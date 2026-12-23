@@ -529,5 +529,9 @@
   "quizCtaTitle": "Sẵn sàng bắt đầu ôn tập?",
   "quizCtaSubtitle": "Mở Operon Quiz ngay trên trình duyệt và cài lên máy để sử dụng offline bất cứ lúc nào.",
   "notFoundTitle": "Không tìm thấy trang",
-  "notFoundDesc": "Trang bạn truy cập không tồn tại. Hãy quay về trang chủ hệ sinh thái Operon hoặc mở một phần mềm bên dưới."
+  "notFoundDesc": "Trang bạn truy cập không tồn tại. Hãy quay về trang chủ hệ sinh thái Operon hoặc mở một phần mềm bên dưới.",
+  "ecosystemAria": "Chuyển ứng dụng Operon",
+  "ecosystemCurrent": "Đang mở",
+  "ecosystemHeading": "Hệ sinh thái Operon",
+  "ecosystemPortfolio": "tuquet.com · Personal Portfolio"
 }

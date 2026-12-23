@@ -529,5 +529,9 @@
   "quizCtaTitle": "Ready to start practicing?",
   "quizCtaSubtitle": "Open Operon Quiz directly in your browser and install it for offline access anytime.",
   "notFoundTitle": "Page not found",
-  "notFoundDesc": "The page you requested does not exist. Jump back to the Operon ecosystem or open a module below."
+  "notFoundDesc": "The page you requested does not exist. Jump back to the Operon ecosystem or open a module below.",
+  "ecosystemAria": "Switch Operon app",
+  "ecosystemCurrent": "Current",
+  "ecosystemHeading": "Operon Ecosystem",
+  "ecosystemPortfolio": "tuquet.com · Personal Portfolio"
 }

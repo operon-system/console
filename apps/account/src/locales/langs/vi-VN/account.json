@@ -66,5 +66,9 @@
   "resetSent": "Đã gửi liên kết đặt lại mật khẩu. Vui lòng kiểm tra hộp thư.",
   "authError": "Xác thực thất bại.",
   "emailRequired": "Vui lòng nhập email hợp lệ.",
-  "profileUnavailable": "Dịch vụ tài khoản chưa được cấu hình trên ứng dụng chủ."
+  "profileUnavailable": "Dịch vụ tài khoản chưa được cấu hình trên ứng dụng chủ.",
+  "ecosystemAria": "Chuyển ứng dụng Operon",
+  "ecosystemCurrent": "Đang mở",
+  "ecosystemHeading": "Hệ sinh thái Operon",
+  "ecosystemPortfolio": "tuquet.com · Personal Portfolio"
 }

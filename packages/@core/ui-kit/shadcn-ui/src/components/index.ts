@@ -9,6 +9,7 @@ export * from './checkbox';
 export * from './context-menu';
 export * from './descriptions';
 export * from './dropdown-menu';
+export * from './ecosystem-switcher';
 export * from './expandable-arrow';
 export * from './full-screen';
 export * from './hover-card';

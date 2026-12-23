@@ -66,5 +66,9 @@
   "resetSent": "Password reset link sent. Check your inbox.",
   "authError": "Authentication failed.",
   "emailRequired": "Please enter a valid email address.",
-  "profileUnavailable": "Account service is not configured for this host."
+  "profileUnavailable": "Account service is not configured for this host.",
+  "ecosystemAria": "Switch Operon app",
+  "ecosystemCurrent": "Current",
+  "ecosystemHeading": "Operon Ecosystem",
+  "ecosystemPortfolio": "tuquet.com · Personal Portfolio"
 }

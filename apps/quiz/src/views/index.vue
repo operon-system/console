@@ -24,8 +24,12 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  OPERON_ECOSYSTEM_APPS,
+  OperonEcosystemSwitcher,
+  OperonLogo,
   Tabs,
   TabsContent,
   TabsList,
@@ -34,6 +38,7 @@ import {
 } from '@operon-core/shadcn-ui';
 
 import {
+  ArrowUpRight,
   BookOpenCheck,
   CloudDownload,
   Download,
@@ -77,6 +82,9 @@ const route = useRoute();
 const router = useRouter();
 const kernel = useKernel();
 const isStandalone = inject(QUIZ_STANDALONE_KEY, false);
+const ecosystemOtherApps = OPERON_ECOSYSTEM_APPS.filter(
+  (app) => app.id !== 'quiz',
+);
 
 function resolveInitialTab(): 'hub' | 'learn' | 'library' {
   if (route.name === 'QuizHub') return 'hub';
@@ -274,34 +282,64 @@ function notify(
       content-class="flex min-h-0 flex-1 flex-col gap-2.5 overflow-hidden p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:gap-3 sm:p-4 sm:pb-[max(1rem,env(safe-area-inset-bottom))]"
     >
       <template #header-left>
-        <TabsList
-          class="grid h-10 w-full grid-cols-3 sm:flex sm:h-9 sm:w-fit sm:flex-nowrap"
-        >
-          <TabsTrigger
-            value="library"
-            class="min-h-8 justify-center gap-1.5 px-1.5 text-xs whitespace-nowrap sm:shrink-0 sm:px-3 sm:text-sm"
+        <div class="flex w-full min-w-0 items-center gap-2.5 sm:w-auto">
+          <a
+            v-if="isStandalone"
+            href="https://operon.tuquet.com/quiz"
+            rel="noopener"
+            aria-label="Operon Quiz"
+            title="Operon Quiz"
+            class="hidden shrink-0 items-center rounded-md p-0.5 transition-opacity hover:opacity-80 sm:inline-flex"
+            data-testid="quiz-standalone-brand"
           >
-            <BookOpenCheck class="hidden size-3.5 shrink-0 sm:block" />
-            <span>{{ $t('quiz.tabLibrary') }}</span>
-          </TabsTrigger>
-          <TabsTrigger
-            value="hub"
-            class="min-h-8 justify-center gap-1.5 px-1.5 text-xs whitespace-nowrap sm:shrink-0 sm:px-3 sm:text-sm"
+            <OperonLogo
+              :collapsed="true"
+              :logo-size="22"
+              :show-text="false"
+              :theme="isDark ? 'dark' : 'light'"
+              text="Operon Quiz"
+            />
+          </a>
+          <TabsList
+            class="grid h-10 w-full grid-cols-3 sm:flex sm:h-9 sm:w-fit sm:flex-nowrap"
           >
-            <CloudDownload class="hidden size-3.5 shrink-0 sm:block" />
-            <span>{{ $t('quiz.tabHub') }}</span>
-          </TabsTrigger>
-          <TabsTrigger
-            value="learn"
-            class="min-h-8 justify-center gap-1.5 px-1.5 text-xs whitespace-nowrap sm:shrink-0 sm:px-3 sm:text-sm"
-          >
-            <GraduationCap class="hidden size-3.5 shrink-0 sm:block" />
-            <span>{{ $t('quiz.tabLearn') }}</span>
-          </TabsTrigger>
-        </TabsList>
+            <TabsTrigger
+              value="library"
+              class="min-h-8 justify-center gap-1.5 px-1.5 text-xs whitespace-nowrap sm:shrink-0 sm:px-3 sm:text-sm"
+            >
+              <BookOpenCheck class="hidden size-3.5 shrink-0 sm:block" />
+              <span>{{ $t('quiz.tabLibrary') }}</span>
+            </TabsTrigger>
+            <TabsTrigger
+              value="hub"
+              class="min-h-8 justify-center gap-1.5 px-1.5 text-xs whitespace-nowrap sm:shrink-0 sm:px-3 sm:text-sm"
+            >
+              <CloudDownload class="hidden size-3.5 shrink-0 sm:block" />
+              <span>{{ $t('quiz.tabHub') }}</span>
+            </TabsTrigger>
+            <TabsTrigger
+              value="learn"
+              class="min-h-8 justify-center gap-1.5 px-1.5 text-xs whitespace-nowrap sm:shrink-0 sm:px-3 sm:text-sm"
+            >
+              <GraduationCap class="hidden size-3.5 shrink-0 sm:block" />
+              <span>{{ $t('quiz.tabLearn') }}</span>
+            </TabsTrigger>
+          </TabsList>
+        </div>
       </template>
 
       <template #header-right>
+        <div v-if="isStandalone" class="hidden shrink-0 sm:inline-flex">
+          <OperonEcosystemSwitcher
+            :aria-label="$t('quiz.ecosystemAria')"
+            :current-badge-label="$t('quiz.ecosystemCurrent')"
+            :heading="$t('quiz.ecosystemHeading')"
+            :portfolio-label="$t('quiz.ecosystemPortfolio')"
+            current-app="quiz"
+            trigger-size="icon"
+            trigger-variant="ghost"
+          />
+        </div>
         <Button
           v-if="isStandalone"
           variant="ghost"
@@ -389,6 +427,25 @@ function notify(
               >
                 <Download class="size-4" />
                 <span>{{ $t('quiz.installReopenBtn') }}</span>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel class="text-xs text-muted-foreground">
+                {{ $t('quiz.ecosystemHeading') }}
+              </DropdownMenuLabel>
+              <DropdownMenuItem
+                v-for="app in ecosystemOtherApps"
+                :key="app.id"
+                as-child
+                :data-testid="`quiz-mobile-ecosystem-${app.id}`"
+              >
+                <a
+                  :href="app.url"
+                  class="flex items-center justify-between"
+                  rel="noopener"
+                >
+                  <span>{{ app.name }}</span>
+                  <ArrowUpRight class="size-3.5 text-muted-foreground" />
+                </a>
               </DropdownMenuItem>
             </template>
           </DropdownMenuContent>
