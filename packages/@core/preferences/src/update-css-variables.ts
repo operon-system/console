@@ -211,25 +211,25 @@ function isDarkTheme(theme: string) {
 }
 
 const FONT_FAMILY_MAP: Record<string, string> = {
-  inter:
-    "'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'Noto Sans', sans-serif",
-  roboto:
-    "'Roboto', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'Noto Sans', sans-serif",
+  'google-sans-flex':
+    "'Google Sans Flex', 'Google Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
   'system-ui':
-    "system-ui, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'Noto Sans', sans-serif",
+    "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
 };
 
 /**
  * Update font-family CSS variable on document root
- * @param fontKey - Identifier of the font family ('inter', 'roboto', 'system-ui')
+ * @param fontKey - Identifier of the font family ('google-sans-flex', 'system-ui')
  */
 function updateFontFamilyVariable(fontKey?: string) {
   if (typeof document === 'undefined' || !document.documentElement) {
     return;
   }
   const resolvedFont =
-    (fontKey && (FONT_FAMILY_MAP[fontKey] || fontKey)) ||
-    FONT_FAMILY_MAP.inter ||
+    (fontKey && Object.hasOwn(FONT_FAMILY_MAP, fontKey)
+      ? FONT_FAMILY_MAP[fontKey]
+      : undefined) ||
+    FONT_FAMILY_MAP['google-sans-flex'] ||
     'sans-serif';
   document.documentElement.style.setProperty('--font-family', resolvedFont);
 }

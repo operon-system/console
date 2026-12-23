@@ -638,12 +638,11 @@ describe('preferences', () => {
         fields: [
           {
             component: 'select',
-            defaultValue: 'inter',
+            defaultValue: 'google-sans-flex',
             key: 'fontFamily',
             label: 'Font Family',
             options: [
-              { label: 'Inter', value: 'inter' },
-              { label: 'Roboto', value: 'roboto' },
+              { label: 'Google Sans Flex', value: 'google-sans-flex' },
               { label: 'System UI', value: 'system-ui' },
             ],
           },
@@ -655,15 +654,15 @@ describe('preferences', () => {
 
     expect(
       document.documentElement.style.getPropertyValue('--font-family'),
-    ).toMatch(/^'Inter'/);
+    ).toMatch(/^'Google Sans Flex'/);
 
     preferenceManager.updateCustomPreferences({
-      fontFamily: 'roboto',
+      fontFamily: 'inter',
     });
 
     expect(
       document.documentElement.style.getPropertyValue('--font-family'),
-    ).toMatch(/^'Roboto'/);
+    ).toMatch(/^'Google Sans Flex'/);
 
     preferenceManager.updateCustomPreferences({
       fontFamily: 'system-ui',

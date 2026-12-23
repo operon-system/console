@@ -88,24 +88,20 @@ export const overridesPreferences = defineOverridesPreferences({
 });
 
 export interface AdminCustomPreferences {
-  fontFamily: 'inter' | 'roboto' | 'system-ui';
+  fontFamily: 'google-sans-flex' | 'system-ui';
 }
 
 export const typographyPreferencesExtension = {
   fields: [
     {
       component: 'select' as const,
-      defaultValue: 'inter',
+      defaultValue: 'google-sans-flex',
       key: 'fontFamily',
       label: 'preferences.typography.fontFamily',
       options: [
         {
-          label: 'preferences.typography.inter',
-          value: 'inter',
-        },
-        {
-          label: 'preferences.typography.roboto',
-          value: 'roboto',
+          label: 'preferences.typography.googleSansFlex',
+          value: 'google-sans-flex',
         },
         {
           label: 'preferences.typography.systemUi',

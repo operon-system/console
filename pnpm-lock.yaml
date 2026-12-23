@@ -21,13 +21,10 @@ catalogs:
     '@eslint/js':
       specifier: ^10.0.1
       version: 10.0.1
-    '@fontsource/inter':
-      specifier: ^5.3.0
-      version: 5.3.0
+    '@fontsource-variable/google-sans-flex':
+      specifier: ^5.3.5
+      version: 5.3.5
     '@fontsource/jetbrains-mono':
-      specifier: ^5.3.0
-      version: 5.3.0
-    '@fontsource/roboto':
       specifier: ^5.3.0
       version: 5.3.0
     '@iconify/vue':
@@ -1504,13 +1501,10 @@ importers:
 
   packages/@core/base/design:
     dependencies:
-      '@fontsource/inter':
+      '@fontsource-variable/google-sans-flex':
         specifier: 'catalog:'
-        version: 5.3.0
+        version: 5.3.5
       '@fontsource/jetbrains-mono':
-        specifier: 'catalog:'
-        version: 5.3.0
-      '@fontsource/roboto':
         specifier: 'catalog:'
         version: 5.3.0
 
@@ -3653,14 +3647,11 @@ packages:
   '@floating-ui/vue@1.1.11':
     resolution: {integrity: sha512-HzHKCNVxnGS35r9fCHBc3+uCnjw9IWIlCPL683cGgM9Kgj2BiAl8x1mS7vtvP6F9S/e/q4O6MApwSHj8hNLGfw==}
 
-  '@fontsource/inter@5.3.0':
-    resolution: {integrity: sha512-RofMylZmjlJEfELXeNHFWBRcSs75rGU/6bV2S2jfnvv/3rPXPGe0LgUJTklcHZ9lM4OZmAVFhcJPnACfb91A3g==}
+  '@fontsource-variable/google-sans-flex@5.3.5':
+    resolution: {integrity: sha512-M+OUgwQEUT/v24G9hBqaBH0VmGjCiKZA7ecv3lMoaVXf4QXk7fjoIPmkIdWyascy/mGNCGeyAm7zqoPdzcxPIg==}
 
   '@fontsource/jetbrains-mono@5.3.0':
     resolution: {integrity: sha512-fqDfB5I9f1p1TV486aUgB9t8zP84P0O1FtQR5Ol9vjwPy+S+EIGlVYm1cvj2W5shcZMTg2nZFdVMoH5wFu8a1A==}
-
-  '@fontsource/roboto@5.3.0':
-    resolution: {integrity: sha512-BapRJOWYP+LZ21zp+wBQjfpPYKRoxc4LspJ/RLuI+HSMBD5u/X4O+ESDrSvEqDSy0rAl7GwBJ+09mdc16cVQ1Q==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -12086,11 +12077,9 @@ snapshots:
       - '@vue/composition-api'
       - vue
 
-  '@fontsource/inter@5.3.0': {}
+  '@fontsource-variable/google-sans-flex@5.3.5': {}
 
   '@fontsource/jetbrains-mono@5.3.0': {}
-
-  '@fontsource/roboto@5.3.0': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

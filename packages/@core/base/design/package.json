@@ -45,8 +45,7 @@
     }
   },
   "dependencies": {
-    "@fontsource/inter": "catalog:",
-    "@fontsource/jetbrains-mono": "catalog:",
-    "@fontsource/roboto": "catalog:"
+    "@fontsource-variable/google-sans-flex": "catalog:",
+    "@fontsource/jetbrains-mono": "catalog:"
   }
 }

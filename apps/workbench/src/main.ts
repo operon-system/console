@@ -96,7 +96,7 @@ async function initApplication() {
         'Reload page',
       );
       appEl.innerHTML = `
-        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:24px;font-family:var(--font-family,'Inter',ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Arial,'Noto Sans',sans-serif);color:#333;text-align:center;">
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:24px;font-family:var(--font-family,'Google Sans Flex','Google Sans',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif);color:#333;text-align:center;">
           <h2 style="font-size:1.375rem;margin-bottom:12px;">${title}</h2>
           <p style="color:#666;max-width:480px;margin-bottom:20px;font-size:0.875rem;">${desc}</p>
           <button onclick="window.location.reload(true)" style="padding:10px 20px;background:#09090b;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:0.875rem;font-weight:500;">
