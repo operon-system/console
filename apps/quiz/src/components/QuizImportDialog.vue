@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import type {
-  ImportFormat,
   ImportPreviewResult,
   PromptDifficulty,
   PromptLanguage,
@@ -36,11 +35,10 @@ import { importJsonPayload, isBackupOrPackJson } from '../data/backup';
 import { $t } from '../locales';
 import { useQuizStore } from '../stores/quiz';
 import {
-  buildAiCsvPrompt,
-  detectImportFormat,
-  getSampleCsvUrl,
+  buildAiJsonPrompt,
+  getSampleJsonUrl,
   previewImportContent,
-  SAMPLE_CSV_PATH,
+  SAMPLE_JSON_PATH,
   stripCodeFences,
 } from '../utils/import-helper';
 import ImportAiTab from './import/ImportAiTab.vue';
@@ -56,11 +54,32 @@ const emit = defineEmits<{
 
 const open = defineModel<boolean>('open', { default: false });
 
-const FALLBACK_SAMPLE_CSV = [
-  'Question Text,Question Type,Points,Option 1,Option 2,Option 3,Option 4,Option 5,Correct Answer,Question Media,Option Media,Resource',
-  'Which SQLite journal mode supports concurrent reads during writes,single answer,2,WAL (Write-Ahead Logging),DELETE,TRUNCATE,MEMORY,,1,,,SQLite WAL allows readers without blocking writers.',
-  'Which Axum extractor parses the JSON body,single answer,1,Json<T>,Query<T>,Path<T>,State<T>,,1,async fn create(Json(body): Json<Payload>) {},,axum::extract::Json deserializes request JSON bodies.',
-].join('\n');
+const FALLBACK_SAMPLE_JSON = JSON.stringify(
+  {
+    category: 'general',
+    description: 'Minimal sample quiz pack in JSON format.',
+    difficulty: 'medium',
+    id: 'quiz-sample-json',
+    language: 'en',
+    questions: [
+      {
+        correctIndices: [0],
+        durationSeconds: 45,
+        explanation:
+          'WAL appends writes separately so readers keep seeing the last snapshot.',
+        options: ['WAL (Write-Ahead Logging)', 'DELETE', 'TRUNCATE', 'MEMORY'],
+        points: 1,
+        question:
+          'Which SQLite journal mode supports concurrent reads during writes?',
+        questionType: 'single',
+      },
+    ],
+    slug: 'quiz-sample-json',
+    title: 'Sample Quiz (JSON)',
+  },
+  null,
+  2,
+);
 
 const store = useQuizStore();
 const activeTab = ref<'ai' | 'paste'>('paste');
@@ -80,14 +99,12 @@ const form = reactive<{
   category: string;
   content: string;
   difficulty: string;
-  format: ImportFormat;
   targetQuizId: string;
   title: string;
 }>({
   category: 'general',
   content: '',
   difficulty: 'medium',
-  format: 'csv',
   targetQuizId: '__new__',
   title: '',
 });
@@ -105,13 +122,13 @@ const aiForm = reactive<{
 });
 
 const isAppending = computed(() => form.targetQuizId !== '__new__');
-const sampleCsvUrl = computed(() => getSampleCsvUrl());
+const sampleJsonUrl = computed(() => getSampleJsonUrl());
 const generatedPrompt = computed(() =>
-  buildAiCsvPrompt({
+  buildAiJsonPrompt({
     count: aiForm.count,
     difficulty: aiForm.difficulty,
     language: aiForm.language,
-    sampleUrl: sampleCsvUrl.value,
+    sampleUrl: sampleJsonUrl.value,
     topic: aiForm.topic,
   }),
 );
@@ -125,13 +142,17 @@ const preview = ref<ImportPreviewResult>({
   surveyCount: 0,
 });
 
+const isStructuredJson = computed(
+  () => preview.value.kind === 'backup' || preview.value.kind === 'pack',
+);
+
 const canSubmit = computed(
   () =>
     !submitting.value &&
     Boolean(form.content.trim()) &&
-    (isAppending.value || Boolean(form.title.trim())) &&
     !preview.value.error &&
-    preview.value.count > 0,
+    preview.value.count > 0 &&
+    (isStructuredJson.value || isAppending.value || Boolean(form.title.trim())),
 );
 
 function clearPreviewTimer() {
@@ -150,18 +171,17 @@ function cancelSampleLoad() {
 
 function refreshPreview() {
   clearPreviewTimer();
-  lastPreviewKey = `${form.format}\0${form.content}`;
-  preview.value = previewImportContent(form.content, form.format);
+  lastPreviewKey = form.content;
+  preview.value = previewImportContent(form.content);
 }
 
-watch([open, () => form.content, () => form.format], ([isOpen]) => {
+watch([open, () => form.content], ([isOpen]) => {
   clearPreviewTimer();
   if (!isOpen) {
     cancelSampleLoad();
     return;
   }
-  const key = `${form.format}\0${form.content}`;
-  if (key === lastPreviewKey) return;
+  if (form.content === lastPreviewKey) return;
   if (!form.content.trim()) {
     refreshPreview();
     return;
@@ -193,19 +213,8 @@ function handleContentEdit(value: string) {
   form.content = value;
 }
 
-function handleFormatChange(format: ImportFormat) {
+function applyContentImmediate(raw: string) {
   cancelSampleLoad();
-  form.format = format;
-}
-
-function applyContentImmediate(raw: string, format?: ImportFormat) {
-  cancelSampleLoad();
-  if (format) {
-    form.format = format;
-  } else {
-    const detected = detectImportFormat(raw);
-    if (detected) form.format = detected;
-  }
   form.content = stripCodeFences(raw);
   errMsg.value = null;
   refreshPreview();
@@ -215,12 +224,11 @@ async function loadSample() {
   cancelSampleLoad();
   const controller = new AbortController();
   sampleAbortController = controller;
-  form.format = 'csv';
   if (!form.title.trim()) {
     form.title = 'Sample Quiz';
   }
   try {
-    const res = await fetch(SAMPLE_CSV_PATH, { signal: controller.signal });
+    const res = await fetch(SAMPLE_JSON_PATH, { signal: controller.signal });
     if (!res.ok) throw new Error('Sample fetch failed');
     const text = await res.text();
     if (controller.signal.aborted || !open.value) return;
@@ -235,7 +243,7 @@ async function loadSample() {
     ) {
       return;
     }
-    form.content = FALLBACK_SAMPLE_CSV;
+    form.content = FALLBACK_SAMPLE_JSON;
     errMsg.value = null;
     refreshPreview();
   } finally {
@@ -249,11 +257,19 @@ function handleTextareaPaste(event: ClipboardEvent) {
   const text = event.clipboardData?.getData('text/plain');
   if (!text) return;
   const cleaned = stripCodeFences(text);
-  const detected = detectImportFormat(text);
-  if (cleaned !== text.trim() || (detected && detected !== form.format)) {
+  if (cleaned !== text.trim()) {
     event.preventDefault();
     applyContentImmediate(text);
   }
+}
+
+function resetAfterSuccess() {
+  form.title = '';
+  form.content = '';
+  form.targetQuizId = '__new__';
+  previewOpen.value = false;
+  activeTab.value = 'paste';
+  open.value = false;
 }
 
 async function tryImportStructuredJson(raw: string): Promise<boolean> {
@@ -280,11 +296,7 @@ async function tryImportStructuredJson(raw: string): Promise<boolean> {
         summary.firstQuizId,
       );
     }
-    form.title = '';
-    form.content = '';
-    previewOpen.value = false;
-    activeTab.value = 'paste';
-    open.value = false;
+    resetAfterSuccess();
   } catch (error) {
     errMsg.value = error instanceof Error ? error.message : String(error);
   } finally {
@@ -297,12 +309,9 @@ async function readFile(file: File) {
   try {
     const raw = await file.text();
     if (await tryImportStructuredJson(raw)) return;
-    const detected = file.name.toLowerCase().endsWith('.json')
-      ? 'json'
-      : (detectImportFormat(raw) ?? 'csv');
-    applyContentImmediate(raw, detected);
+    applyContentImmediate(raw);
     if (!form.title.trim()) {
-      form.title = file.name.replace(/\.(csv|json|txt)$/i, '');
+      form.title = file.name.replace(/\.json$/i, '');
     }
   } catch {
     errMsg.value = $t('quiz.fileReadFailed');
@@ -349,14 +358,17 @@ async function jumpToPasteFromAi() {
 
 async function handleSubmit() {
   if (!canSubmit.value) return;
+  const cleaned = stripCodeFences(form.content);
+  if (isStructuredJson.value && (await tryImportStructuredJson(cleaned))) {
+    return;
+  }
   submitting.value = true;
   errMsg.value = null;
   try {
-    const cleaned = stripCodeFences(form.content);
     if (isAppending.value) {
       const merged = await store.appendQuizQuestions(form.targetQuizId, {
         content: cleaned,
-        format: form.format,
+        format: 'json',
       });
       emit(
         'merged',
@@ -365,27 +377,19 @@ async function handleSubmit() {
         merged.skippedCount,
         merged.quiz.id,
       );
-      form.content = '';
-      form.targetQuizId = '__new__';
-      previewOpen.value = false;
-      activeTab.value = 'paste';
-      open.value = false;
+      resetAfterSuccess();
       return;
     }
     const created = await store.importQuiz({
       category: form.category.trim() || 'general',
       content: cleaned,
       difficulty: form.difficulty,
-      format: form.format,
+      format: 'json',
       title: form.title.trim(),
     });
     if (created) {
       emit('imported', created.title, created.questions.length, created.id);
-      form.title = '';
-      form.content = '';
-      previewOpen.value = false;
-      activeTab.value = 'paste';
-      open.value = false;
+      resetAfterSuccess();
     }
   } catch (error) {
     errMsg.value = error instanceof Error ? error.message : String(error);
@@ -443,7 +447,6 @@ onBeforeUnmount(() => {
             v-model:title="form.title"
             :content="form.content"
             :err-msg="errMsg"
-            :format="form.format"
             :is-appending="isAppending"
             :preview="preview"
             :quizzes="store.quizzes"
@@ -452,7 +455,6 @@ onBeforeUnmount(() => {
             @file-select="handleFileSelect"
             @load-sample="loadSample"
             @paste="handleTextareaPaste"
-            @update:format="handleFormatChange"
           />
         </TabsContent>
 
@@ -468,8 +470,8 @@ onBeforeUnmount(() => {
             v-model:topic="aiForm.topic"
             :copied-link="copiedState === 'link'"
             :generated-prompt="generatedPrompt"
-            :sample-csv-url="sampleCsvUrl"
-            @copy-link="copyText(sampleCsvUrl, 'link')"
+            :sample-json-url="sampleJsonUrl"
+            @copy-link="copyText(sampleJsonUrl, 'link')"
           />
         </TabsContent>
       </Tabs>

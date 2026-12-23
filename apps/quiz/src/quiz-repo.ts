@@ -14,7 +14,6 @@ import type { QuizDatabase, QuizRow } from './db';
 
 import {
   normalizeDifficulty,
-  parseQuizCsvQuestions,
   parseQuizJsonQuestions,
   sanitizeQuestion,
 } from '@operon/quiz-core';
@@ -80,20 +79,16 @@ function normalizeTags(tags?: string[]): string[] {
 function parseImportedQuestions(
   content: string,
   format: string,
-): { format: 'csv' | 'json'; rawQuestions: UpsertQuizQuestionInput[] } {
+): { format: 'json'; rawQuestions: UpsertQuizQuestionInput[] } {
   const normalized = format.trim().toLowerCase();
-  let rawQuestions: UpsertQuizQuestionInput[];
-  if (normalized === 'csv') {
-    rawQuestions = parseQuizCsvQuestions(content);
-  } else if (normalized === 'json') {
-    rawQuestions = parseQuizJsonQuestions(content);
-  } else {
-    throw new Error("Unsupported import format. Use 'csv' or 'json'.");
+  if (normalized !== 'json') {
+    throw new Error('Only JSON format is supported.');
   }
+  const rawQuestions = parseQuizJsonQuestions(content);
   if (rawQuestions.length === 0) {
     throw new Error('Imported payload produced zero questions.');
   }
-  return { format: normalized, rawQuestions };
+  return { format: 'json', rawQuestions };
 }
 
 async function toDetail(
@@ -377,7 +372,7 @@ export interface AppendQuizResult {
   skippedCount: number;
 }
 
-/** Appends CSV or JSON questions into an existing quiz, skipping exact text duplicates. */
+/** Appends JSON questions into an existing quiz, skipping exact text duplicates. */
 export async function appendQuizQuestions(
   quizId: string,
   payload: { content: string; format: string },

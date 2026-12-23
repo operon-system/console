@@ -1,4 +1,4 @@
-import { parseQuizCsvQuestions } from '@operon/quiz-core';
+import { parseQuizJsonQuestions } from '@operon/quiz-core';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -41,15 +41,31 @@ function makeDb(): QuizDatabase {
   return new QuizDatabase(`operon-quiz-test-${Date.now()}-${dbSeq}`);
 }
 
-const SAMPLE_CSV = [
-  'Question Text,Question Type,Points,Option 1,Option 2,Option 3,Option 4,Option 5,Correct Answer,Question Media,Option Media,Resource',
-  'Which Rust primitive awaits multiple futures concurrently,single answer,2,tokio::select!,std::thread::sleep,Box::leak,,,1,tokio::select! { _ = rx.recv() => {} },,tokio::select! polls multiple branches without spawning threads.',
-  'Select all valid isolation layers,survey,1,Folder,Cookies,Device seed,,,1|2|3,,,Separate folders keep sessions isolated.',
-].join('\n');
+const SAMPLE_JSON = JSON.stringify([
+  {
+    correctIndices: [0],
+    explanation:
+      'tokio::select! polls multiple branches without spawning threads.',
+    mediaContent: 'tokio::select! { _ = rx.recv() => {} }',
+    mediaType: 'code',
+    options: ['tokio::select!', 'std::thread::sleep', 'Box::leak'],
+    points: 2,
+    question: 'Which Rust primitive awaits multiple futures concurrently',
+    questionType: 'single',
+  },
+  {
+    correctIndices: [0, 1, 2],
+    explanation: 'Separate folders keep sessions isolated.',
+    options: ['Folder', 'Cookies', 'Device seed'],
+    points: 1,
+    question: 'Select all valid isolation layers',
+    questionType: 'survey',
+  },
+]);
 
 describe('quiz repository (Dexie / IndexedDB)', () => {
-  it('parses the jovVix CSV sample', () => {
-    const questions = parseQuizCsvQuestions(SAMPLE_CSV);
+  it('parses the JSON sample and rejects non-JSON import format', async () => {
+    const questions = parseQuizJsonQuestions(SAMPLE_JSON);
     expect(questions).toHaveLength(2);
     expect(questions[0]?.questionType).toBe('single');
     expect(questions[0]?.correctIndices).toEqual([0]);
@@ -57,18 +73,31 @@ describe('quiz repository (Dexie / IndexedDB)', () => {
     expect(questions[0]?.mediaContent).toContain('tokio::select!');
     expect(questions[1]?.questionType).toBe('survey');
     expect(questions[1]?.correctIndices).toEqual([0, 1, 2]);
+
+    await expect(
+      importQuiz(
+        {
+          category: 'rust',
+          content: 'Q,A,B',
+          difficulty: 'easy',
+          format: 'csv',
+          title: 'Legacy CSV',
+        },
+        makeDb(),
+      ),
+    ).rejects.toThrow('Only JSON format is supported.');
   });
 
   it('stores an attempt, tracks mistakes, reviews them and deletes the quiz', async () => {
     const db = makeDb();
-    const questions = parseQuizCsvQuestions(SAMPLE_CSV);
+    const questions = parseQuizJsonQuestions(SAMPLE_JSON);
     const created = await createQuiz(
       {
         category: 'rust',
         description: 'Offline self test',
         difficulty: 'medium',
         questions,
-        source: 'csv',
+        source: 'json',
         title: 'Rust Async Check',
       },
       db,
@@ -409,9 +438,9 @@ describe('quiz repository (Dexie / IndexedDB)', () => {
     const imported = await importQuiz(
       {
         category: 'rust',
-        content: SAMPLE_CSV,
+        content: SAMPLE_JSON,
         difficulty: 'easy',
-        format: 'csv',
+        format: 'json',
         tags: ['Rust', 'ASYNC'],
         title: 'Tagged Import',
       },

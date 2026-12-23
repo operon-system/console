@@ -6,76 +6,51 @@ import { downloadTextFile } from './download';
 
 export { downloadTextFile } from './download';
 
-const CSV_HEADER =
-  'Question Text,Question Type,Points,Option 1,Option 2,Option 3,Option 4,Option 5,Correct Answer,Question Media,Option Media,Resource';
-const PLAIN_NUMBER_RE = /^[+-]?\d+(\.\d+)?$/;
-
-/** Prefixes spreadsheet formula triggers while preserving signed numeric literals like -5 or +3. */
-function neutralizeCsvFormula(value: string): string {
-  if (!value) return value;
-  const first = value[0];
-  if (first === '=' || first === '@' || first === '\t' || first === '\r') {
-    return `'${value}`;
+function serializeMediaFields(
+  q: QuizDetailRecord['questions'][number],
+): Record<string, unknown> {
+  if (q.mediaType === 'code') {
+    return {
+      mediaContent: q.mediaContent,
+      mediaType: 'code',
+      ...(q.trace?.length ? { trace: q.trace } : {}),
+    };
   }
-  if ((first === '+' || first === '-') && !PLAIN_NUMBER_RE.test(value)) {
-    return `'${value}`;
+  if (q.mediaType === 'image_data') {
+    return { mediaContent: q.mediaContent, mediaType: 'image_data' };
   }
-  return value;
+  return {};
 }
 
-function escapeCsvCell(value: string): string {
-  const safe = neutralizeCsvFormula(value);
-  if (/[",\r\n]/.test(safe)) {
-    return `"${safe.replaceAll('"', '""')}"`;
-  }
-  return safe;
-}
-
-function toCsvQuestionType(type: string): string {
-  if (type === 'multi') return 'multiple answer';
-  if (type === 'survey') return 'survey';
-  return 'single answer';
-}
-
-export function buildQuizCsv(quiz: QuizDetailRecord): string {
-  const lines = [CSV_HEADER];
-  for (const q of quiz.questions) {
-    const opts = [0, 1, 2, 3, 4].map((idx) => q.options[idx] ?? '');
-    const correct = q.correctIndices.map((idx) => idx + 1).join('|');
-    const media = q.mediaType === 'code' ? q.mediaContent : '';
-    const row = [
-      q.question,
-      toCsvQuestionType(q.questionType),
-      String(q.points || 1),
-      ...opts,
-      correct,
-      media,
-      '',
-      q.explanation ?? '',
-    ];
-    lines.push(row.map((cell) => escapeCsvCell(cell)).join(','));
-  }
-  return lines.join('\n');
-}
-
+/** Exports a quiz as a clean JSON pack object compatible with the single JSON importer. */
 export function buildQuizJson(quiz: QuizDetailRecord): string {
+  const slug = slugify(quiz.title, 60, 'quiz');
   return JSON.stringify(
     {
       category: quiz.category,
       description: quiz.description,
       difficulty: quiz.difficulty,
-      logo: quiz.logo ?? '',
+      id: quiz.id,
+      ...(quiz.language ? { language: quiz.language } : {}),
+      ...(quiz.logo ? { logo: quiz.logo } : {}),
       questions: quiz.questions.map((q) => ({
+        ...(q.analogy ? { analogy: q.analogy } : {}),
         correctIndices: q.correctIndices,
         durationSeconds: q.durationSeconds,
         explanation: q.explanation,
-        mediaContent: q.mediaContent,
-        mediaType: q.mediaType,
+        ...(q.hint ? { hint: q.hint } : {}),
+        ...(q.level ? { level: q.level } : {}),
+        ...serializeMediaFields(q),
         options: q.options,
+        ...(q.optionExplanations
+          ? { optionExplanations: q.optionExplanations }
+          : {}),
         points: q.points,
         question: q.question,
         questionType: q.questionType,
+        ...(q.topic ? { topic: q.topic } : {}),
       })),
+      slug,
       tags: quiz.tags ?? [],
       title: quiz.title,
     },
@@ -84,19 +59,8 @@ export function buildQuizJson(quiz: QuizDetailRecord): string {
   );
 }
 
-export function exportQuizFile(
-  quiz: QuizDetailRecord,
-  format: 'csv' | 'json',
-): void {
+export function exportQuizFile(quiz: QuizDetailRecord): void {
   const base = slugify(quiz.title, 60, 'quiz');
-  if (format === 'csv') {
-    downloadTextFile(
-      `${base}.csv`,
-      `\uFEFF${buildQuizCsv(quiz)}`,
-      'text/csv;charset=utf-8',
-    );
-    return;
-  }
   downloadTextFile(
     `${base}.json`,
     buildQuizJson(quiz),

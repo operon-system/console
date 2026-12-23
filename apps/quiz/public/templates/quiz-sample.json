@@ -1,0 +1,107 @@
+{
+  "$schema": "https://quiz.tuquet.com/schemas/quiz-pack.schema.json",
+  "id": "quiz-sample-json",
+  "slug": "quiz-sample-json",
+  "title": "Sample Quiz (JSON)",
+  "description": "Minimal valid JSON quiz pack template showing single, multi, code+trace questions, plus optional lessons, terms, and comparisons.",
+  "category": "general",
+  "difficulty": "medium",
+  "language": "en",
+  "published": false,
+  "tags": ["sample", "json"],
+  "questions": [
+    {
+      "question": "Which SQLite journal mode allows concurrent readers while a writer commits?",
+      "questionType": "single",
+      "options": [
+        "WAL (Write-Ahead Logging)",
+        "DELETE",
+        "TRUNCATE",
+        "MEMORY"
+      ],
+      "correctIndices": [0],
+      "explanation": "WAL appends writes to a separate log file so readers can keep reading the last committed snapshot without blocking writers.",
+      "points": 1,
+      "durationSeconds": 45,
+      "topic": "sqlite-wal",
+      "level": "understand",
+      "hint": "Think about separating writes from the main database pages.",
+      "optionExplanations": {
+        "1": "DELETE removes the rollback journal and takes exclusive locks during commit.",
+        "2": "TRUNCATE behaves like DELETE locking, only zeroing the journal file instead of unlinking it.",
+        "3": "MEMORY keeps the rollback journal in RAM and still blocks concurrent readers during writes."
+      }
+    },
+    {
+      "question": "Which HTTP status codes indicate a client-side error (4xx)?",
+      "questionType": "multi",
+      "options": [
+        "400 Bad Request",
+        "404 Not Found",
+        "502 Bad Gateway",
+        "429 Too Many Requests"
+      ],
+      "correctIndices": [0, 1, 3],
+      "explanation": "Status codes 400, 404, and 429 are 4xx client errors. 502 is a 5xx upstream server error.",
+      "points": 2,
+      "durationSeconds": 45,
+      "topic": "sqlite-wal",
+      "level": "recognize",
+      "optionExplanations": {
+        "2": "502 Bad Gateway belongs to the 5xx server error class."
+      }
+    },
+    {
+      "question": "What does the highlighted Axum extractor do when handling a POST request?",
+      "questionType": "single",
+      "options": [
+        "Deserializes the JSON request body into Payload",
+        "Reads query string parameters from the URL",
+        "Extracts a dynamic segment from the route path",
+        "Clones shared application state into the handler"
+      ],
+      "correctIndices": [0],
+      "explanation": "In Axum, `Json<T>` reads and parses the request body into `T`, returning 400/422 on invalid JSON.",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "code",
+      "mediaContent": "async fn create(\n  Json(body): Json<Payload>,\n) -> StatusCode {\n  StatusCode::CREATED\n}",
+      "trace": [
+        { "line": 2, "note": "Parses the HTTP JSON body into `Payload` before running the handler." }
+      ],
+      "topic": "sqlite-wal",
+      "level": "apply"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "lesson-sqlite-wal",
+      "topic": "sqlite-wal",
+      "title": "SQLite WAL basics",
+      "summary": "Write-Ahead Logging appends changes to a `-wal` file so readers continue reading the prior snapshot while a writer appends new pages.",
+      "analogy": "Like writing notes on a sticky pad before neatly updating the master binder at night.",
+      "terms": ["WAL"]
+    }
+  ],
+  "terms": [
+    {
+      "term": "WAL",
+      "definition": "Write-Ahead Logging mode in SQLite enabling concurrent readers alongside a single writer.",
+      "topic": "sqlite-wal"
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "wal-vs-delete",
+      "title": "WAL vs DELETE journal mode",
+      "columns": ["WAL", "DELETE"],
+      "rows": [
+        {
+          "aspect": "Concurrent reads during write",
+          "a": "Allowed (readers see prior snapshot)",
+          "b": "Blocked during commit"
+        }
+      ]
+    }
+  ]
+}

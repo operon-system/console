@@ -194,11 +194,11 @@ export function useLibraryActions(options: {
     }
   }
 
-  async function handleExport(quiz: QuizSummaryRecord, format: 'csv' | 'json') {
+  async function handleExport(quiz: QuizSummaryRecord) {
     try {
       const detail = await store.openQuiz(quiz.id);
       if (!detail) return;
-      exportQuizFile(detail, format);
+      exportQuizFile(detail);
       options.onNotify(
         'success',
         $t('quiz.exportSuccess', { title: quiz.title }),
@@ -279,8 +279,7 @@ export function useLibraryActions(options: {
     onCustomSession: openCustomSession,
     onDelete: handleDelete,
     onEdit: (quiz: QuizSummaryRecord) => void handleEdit(quiz),
-    onExport: (quiz: QuizSummaryRecord, format: 'csv' | 'json') =>
-      void handleExport(quiz, format),
+    onExport: (quiz: QuizSummaryRecord) => void handleExport(quiz),
     onPlay: playQuiz,
     onPrint: (quiz: QuizSummaryRecord) => void handlePrint(quiz),
     onResults: viewResults,

@@ -51,7 +51,7 @@ export interface LibraryRowCallbacks {
   onCustomSession: (quiz: QuizSummaryRecord) => void;
   onDelete: (quiz: QuizSummaryRecord) => void;
   onEdit: (quiz: QuizSummaryRecord) => void;
-  onExport: (quiz: QuizSummaryRecord, format: 'csv' | 'json') => void;
+  onExport: (quiz: QuizSummaryRecord) => void;
   onPlay: (
     quiz: QuizSummaryRecord,
     mode: 'review_mistakes' | 'solo',
@@ -267,15 +267,9 @@ export function createLibraryRowActionGroups(
         },
         {
           icon: Download,
-          id: 'export-csv',
-          label: $t('quiz.exportCsv'),
-          onSelect: () => actions.onExport(quiz, 'csv'),
-        },
-        {
-          icon: Download,
           id: 'export-json',
           label: $t('quiz.exportJson'),
-          onSelect: () => actions.onExport(quiz, 'json'),
+          onSelect: () => actions.onExport(quiz),
         },
       ],
     },

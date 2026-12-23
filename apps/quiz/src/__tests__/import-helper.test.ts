@@ -1,82 +1,109 @@
-import { parseQuizCsvQuestions } from '@operon/quiz-core';
+import { validateQuizPack } from '@operon/quiz-core';
 
 import { describe, expect, it } from 'vitest';
 
-import sampleCsvRaw from '../../public/templates/quiz-sample.csv?raw';
+import sampleJsonRaw from '../../public/templates/quiz-sample.json?raw';
 import {
-  buildAiCsvPrompt,
-  detectImportFormat,
-  getSampleCsvUrl,
+  buildAiJsonPrompt,
+  getSampleJsonUrl,
   previewImportContent,
   stripCodeFences,
 } from '../utils/import-helper';
 
-describe('quiz import helper', () => {
-  it('validates the hosted public/templates/quiz-sample.csv fixture', () => {
-    const questions = parseQuizCsvQuestions(sampleCsvRaw);
-    expect(questions).toHaveLength(3);
-    expect(questions[0]?.questionType).toBe('single');
-    expect(questions[1]?.questionType).toBe('multi');
-    expect(questions[1]?.correctIndices).toEqual([0, 2]);
-    expect(questions[2]?.mediaType).toBe('code');
+describe('quiz JSON import helper', () => {
+  it('validates the hosted public/templates/quiz-sample.json fixture', () => {
+    const parsed = JSON.parse(sampleJsonRaw) as Record<string, unknown>;
+    const validated = validateQuizPack(parsed, {
+      expectedId: 'quiz-sample-json',
+    });
+    expect(validated.questions).toHaveLength(3);
+    expect(validated.questions[0]?.questionType).toBe('single');
+    expect(validated.questions[1]?.questionType).toBe('multi');
+    expect(validated.questions[1]?.correctIndices).toEqual([0, 1, 3]);
+    expect(validated.questions[2]?.mediaType).toBe('code');
+    expect(validated.questions[2]?.trace).toHaveLength(1);
   });
 
-  it('strips markdown code fences pasted from AI chats', () => {
-    expect(stripCodeFences('```csv\nQuestion Text,Option 1\nHi,A\n```')).toBe(
-      'Question Text,Option 1\nHi,A',
-    );
+  it('strips markdown json code fences pasted from AI chats', () => {
     expect(stripCodeFences('```JSON\n[{"question":"Q"}]\n```')).toBe(
       '[{"question":"Q"}]',
     );
     expect(stripCodeFences('  plain text  ')).toBe('plain text');
   });
 
-  it('detects CSV vs JSON formats reliably', () => {
-    expect(detectImportFormat('```json\n[{"question":"Q"}]\n```')).toBe('json');
-    expect(
-      detectImportFormat(
-        '```csv\nQuestion Text,Question Type,Points,Option 1\nQ,single,1,A\n```',
-      ),
-    ).toBe('csv');
-    expect(detectImportFormat('hello world')).toBeNull();
-  });
-
-  it('previews counts for valid CSV and reports row errors cleanly', () => {
-    const ok = previewImportContent(
-      `\`\`\`csv\n${sampleCsvRaw}\n\`\`\``,
-      'csv',
+  it('previews counts for quiz pack JSON, raw array JSON, and v1 backup JSON', () => {
+    const packPreview = previewImportContent(
+      `\`\`\`json\n${sampleJsonRaw}\n\`\`\``,
     );
-    expect(ok.error).toBeNull();
-    expect(ok.count).toBe(3);
-    expect(ok.singleCount).toBe(2);
-    expect(ok.multiCount).toBe(1);
-    expect(ok.sample).toHaveLength(3);
+    expect(packPreview.error).toBeNull();
+    expect(packPreview.kind).toBe('pack');
+    expect(packPreview.count).toBe(3);
+    expect(packPreview.singleCount).toBe(2);
+    expect(packPreview.multiCount).toBe(1);
 
-    const bad = previewImportContent(
-      'Question Text,Option 1,Option 2\nOnly one,Yes,',
-      'csv',
+    const parsedPack = JSON.parse(sampleJsonRaw) as { questions: unknown[] };
+    const arrayPreview = previewImportContent(
+      JSON.stringify(parsedPack.questions),
     );
+    expect(arrayPreview.error).toBeNull();
+    expect(arrayPreview.kind).toBe('array');
+    expect(arrayPreview.count).toBe(3);
+
+    const backupPreview = previewImportContent(
+      JSON.stringify({
+        attempts: [],
+        packs: [],
+        questions: [
+          {
+            correctIndices: [0],
+            id: 'q1',
+            options: ['A', 'B'],
+            question: 'Q1?',
+            quizId: 'qz1',
+          },
+        ],
+        quizzes: [
+          {
+            category: 'general',
+            createdAt: '',
+            description: '',
+            difficulty: 'easy',
+            id: 'qz1',
+            source: 'local',
+            title: 'Backup Quiz',
+            updatedAt: '',
+          },
+        ],
+        responses: [],
+        version: 1,
+      }),
+    );
+    expect(backupPreview.error).toBeNull();
+    expect(backupPreview.kind).toBe('backup');
+    expect(backupPreview.count).toBe(1);
+
+    const bad = previewImportContent('Question,Option 1,Option 2\nQ,A,B');
     expect(bad.count).toBe(0);
-    expect(bad.error).toContain('fewer than 2');
+    expect(bad.error).toBeTruthy();
   });
 
-  it('builds a clean AI CSV prompt including the sample URL and 1|3 rule', () => {
-    const url = getSampleCsvUrl('https://quiz.tuquet.com');
-    expect(url).toBe('https://quiz.tuquet.com/templates/quiz-sample.csv');
+  it('builds a clean AI JSON prompt including the sample JSON URL', () => {
+    const url = getSampleJsonUrl('https://quiz.tuquet.com');
+    expect(url).toBe('https://quiz.tuquet.com/templates/quiz-sample.json');
 
-    const promptVi = buildAiCsvPrompt({
+    const promptVi = buildAiJsonPrompt({
       count: 20,
       difficulty: 'mixed',
       language: 'vi',
       sampleUrl: url,
-      topic: 'Toán lớp 9 - Đường tròn',
+      topic: 'Redis Streams',
     });
     expect(promptVi).toContain(url);
     expect(promptVi).toContain('20');
-    expect(promptVi).toContain('Toán lớp 9 - Đường tròn');
-    expect(promptVi).toContain('1|3');
+    expect(promptVi).toContain('Redis Streams');
+    expect(promptVi).toContain('correctIndices');
 
-    const promptEn = buildAiCsvPrompt({
+    const promptEn = buildAiJsonPrompt({
       count: 15,
       difficulty: 'hard',
       language: 'en',

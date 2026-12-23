@@ -1,10 +1,7 @@
 <script lang="ts" setup>
 import type { QuizSummaryRecord } from '@operon/quiz-core';
 
-import type {
-  ImportFormat,
-  ImportPreviewResult,
-} from '../../utils/import-helper';
+import type { ImportPreviewResult } from '../../utils/import-helper';
 
 import { ref } from 'vue';
 
@@ -26,8 +23,6 @@ import {
   SelectTrigger,
   SelectValue,
   Textarea,
-  ToggleGroup,
-  ToggleGroupItem,
 } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
@@ -49,7 +44,6 @@ const props = defineProps<{
   content: string;
   difficulty: string;
   errMsg: null | string;
-  format: ImportFormat;
   isAppending: boolean;
   preview: ImportPreviewResult;
   quizzes: QuizSummaryRecord[];
@@ -65,7 +59,6 @@ const emit = defineEmits<{
   paste: [event: ClipboardEvent];
   'update:category': [value: string];
   'update:difficulty': [value: string];
-  'update:format': [value: ImportFormat];
   'update:targetQuizId': [value: string];
   'update:title': [value: string];
 }>();
@@ -75,12 +68,6 @@ const previewOpen = defineModel<boolean>('previewOpen', { default: false });
 const fileInputRef = ref<HTMLInputElement | null>(null);
 const contentTextareaRef = ref<HTMLTextAreaElement | null>(null);
 const isDragging = ref(false);
-
-function handleFormatChange(val: unknown) {
-  if (val === 'csv' || val === 'json') {
-    emit('update:format', val);
-  }
-}
 
 function handleTargetChange(val: unknown) {
   if (typeof val === 'string') {
@@ -102,48 +89,34 @@ defineExpose({ focusContent });
 
 <template>
   <div class="flex flex-col gap-4">
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <ToggleGroup
-        type="single"
-        variant="outline"
+    <div class="flex flex-wrap items-center justify-end gap-1.5">
+      <Button
+        type="button"
         size="sm"
-        :aria-label="$t('quiz.importFormat')"
-        :model-value="props.format"
-        @update:model-value="handleFormatChange"
+        variant="outline"
+        class="min-h-9"
+        @click="emit('loadSample')"
       >
-        <ToggleGroupItem value="csv">CSV</ToggleGroupItem>
-        <ToggleGroupItem value="json">JSON</ToggleGroupItem>
-      </ToggleGroup>
-
-      <div class="flex flex-wrap items-center gap-1.5">
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          class="min-h-9"
-          @click="emit('loadSample')"
-        >
-          <Sparkles data-icon="inline-start" />
-          <span>{{ $t('quiz.importLoadSample') }}</span>
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          class="min-h-9"
-          @click="fileInputRef?.click()"
-        >
-          <FileUp data-icon="inline-start" />
-          <span>{{ $t('quiz.importSelectFile') }}</span>
-        </Button>
-        <input
-          ref="fileInputRef"
-          type="file"
-          accept=".csv,.json,.txt"
-          class="hidden"
-          @change="emit('fileSelect', $event)"
-        />
-      </div>
+        <Sparkles data-icon="inline-start" />
+        <span>{{ $t('quiz.importLoadSample') }}</span>
+      </Button>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        class="min-h-9"
+        @click="fileInputRef?.click()"
+      >
+        <FileUp data-icon="inline-start" />
+        <span>{{ $t('quiz.importSelectFile') }}</span>
+      </Button>
+      <input
+        ref="fileInputRef"
+        type="file"
+        accept=".json,application/json"
+        class="hidden"
+        @change="emit('fileSelect', $event)"
+      />
     </div>
 
     <FieldGroup class="gap-3.5">

@@ -26,7 +26,7 @@ import {
 import { Check, Copy, Download, Link2 } from '@lucide/vue';
 
 import { $t } from '../../locales';
-import { SAMPLE_CSV_PATH } from '../../utils/import-helper';
+import { SAMPLE_JSON_PATH } from '../../utils/import-helper';
 
 defineOptions({ name: 'ImportAiTab' });
 
@@ -36,7 +36,7 @@ const props = defineProps<{
   difficulty: PromptDifficulty;
   generatedPrompt: string;
   language: PromptLanguage;
-  sampleCsvUrl: string;
+  sampleJsonUrl: string;
   topic: string;
 }>();
 
@@ -91,7 +91,7 @@ defineExpose({ selectPrompt });
         <code
           class="min-w-0 flex-1 break-all rounded border border-border/60 bg-background px-2.5 py-1.5 font-mono text-[11px] text-foreground"
         >
-          {{ props.sampleCsvUrl }}
+          {{ props.sampleJsonUrl }}
         </code>
         <div class="flex shrink-0 items-center gap-1.5">
           <Button
@@ -112,7 +112,7 @@ defineExpose({ selectPrompt });
             </span>
           </Button>
           <Button as-child size="sm" variant="outline" class="min-h-9">
-            <a :href="SAMPLE_CSV_PATH" download="quiz-sample.csv">
+            <a :href="SAMPLE_JSON_PATH" download="quiz-sample.json">
               <Download data-icon="inline-start" />
               <span>{{ $t('quiz.importDownloadSample') }}</span>
             </a>
