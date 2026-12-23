@@ -13,6 +13,7 @@ import { hasUnsafePrototypeKey, isPlainObject } from '../utils/storage';
 import { BOOKMARKS_META_KEY, loadBookmarkedQuestionIds } from './bookmarks';
 
 export const MAX_BACKUP_BYTES = 10_000_000;
+const BACKUP_FETCH_TIMEOUT_MS = 15_000;
 const MAX_BACKUP_QUIZZES = 1000;
 const MAX_BACKUP_QUESTIONS = 25_000;
 const MAX_BACKUP_ATTEMPTS = 25_000;
@@ -553,4 +554,127 @@ export async function importAllQuizData(
     questions: data.questions.length,
     quizzes: data.quizzes.length,
   };
+}
+
+/** Validates an https:// JSON URL and converts GitHub blob links to raw URLs. */
+export function normalizeBackupJsonUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    throw new Error('Enter a valid https:// JSON URL.');
+  }
+  if (parsed.protocol !== 'https:') {
+    throw new Error('Only https:// JSON URLs are supported.');
+  }
+  if (parsed.hostname === 'github.com') {
+    const match = /^\/([^/]+)\/([^/]+)\/blob\/(.+)$/.exec(parsed.pathname);
+    if (match) {
+      return `https://raw.githubusercontent.com/${match[1]}/${match[2]}/${match[3]}`;
+    }
+  }
+  parsed.hash = '';
+  return parsed.toString();
+}
+
+async function readResponseTextBounded(
+  res: Response,
+  maxBytes: number,
+): Promise<string> {
+  const contentLength = res.headers?.get?.('content-length');
+  if (contentLength) {
+    const declared = Number(contentLength);
+    if (Number.isFinite(declared) && declared > maxBytes) {
+      throw new Error(
+        `Backup file exceeds maximum allowed size (${maxBytes} bytes).`,
+      );
+    }
+  }
+  if (res.body && typeof res.body.getReader === 'function') {
+    const reader = res.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let total = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > maxBytes) {
+          await reader.cancel();
+          throw new Error(
+            `Backup file exceeds maximum allowed size (${maxBytes} bytes).`,
+          );
+        }
+        chunks.push(value);
+      }
+    } finally {
+      reader.releaseLock();
+    }
+    const merged = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+      merged.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return new TextDecoder('utf-8').decode(merged);
+  }
+  const text = await res.text();
+  if (utf8ByteLength(text) > maxBytes) {
+    throw new Error(
+      `Backup file exceeds maximum allowed size (${maxBytes} bytes).`,
+    );
+  }
+  return text;
+}
+
+/** Downloads and parses a backup JSON file from an https:// URL (with size cap and timeout). */
+export async function fetchBackupJsonFromUrl(
+  rawUrl: string,
+  options: {
+    fetchImpl?: typeof globalThis.fetch;
+    maxBytes?: number;
+    timeoutMs?: number;
+  } = {},
+): Promise<unknown> {
+  const targetUrl = normalizeBackupJsonUrl(rawUrl);
+  const fetchImpl = options.fetchImpl ?? globalThis.fetch;
+  const maxBytes = options.maxBytes ?? MAX_BACKUP_BYTES;
+  const timeoutMs = options.timeoutMs ?? BACKUP_FETCH_TIMEOUT_MS;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetchImpl(targetUrl, {
+      headers: { Accept: 'application/json, text/plain;q=0.9, */*;q=0.8' },
+      signal: controller.signal,
+    });
+    if (!res.ok) {
+      throw new Error(`Could not download JSON (HTTP ${res.status}).`);
+    }
+    const text = await readResponseTextBounded(res, maxBytes);
+    try {
+      return JSON.parse(text) as unknown;
+    } catch (error) {
+      throw new Error('URL did not return valid JSON.', { cause: error });
+    }
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') {
+      throw new Error('Request timed out while loading JSON URL.', {
+        cause: error,
+      });
+    }
+    if (
+      error instanceof Error &&
+      /^(Could not download|Backup file exceeds|URL did not return)/.test(
+        error.message,
+      )
+    ) {
+      throw error;
+    }
+    throw new Error('Could not fetch JSON URL (check link or CORS).', {
+      cause: error,
+    });
+  } finally {
+    clearTimeout(timer);
+  }
 }

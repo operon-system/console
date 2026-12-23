@@ -2,7 +2,11 @@ import { parseQuizCsvQuestions } from '@operon/quiz-core';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { validateBackupPayload } from '../data/backup';
+import {
+  fetchBackupJsonFromUrl,
+  normalizeBackupJsonUrl,
+  validateBackupPayload,
+} from '../data/backup';
 import { createDexieQuizRepository } from '../data/quiz-store-port';
 import { classifyStorageError, QuizDatabase } from '../db';
 import { buildDraftQuestions } from '../draft-question';
@@ -797,5 +801,77 @@ describe('quiz repository (Dexie / IndexedDB)', () => {
       trace: [{ line: 1, note: 'init' }],
     });
     expect(res.questions[1]?.correctIndices).toEqual([0, 1, 2]);
+  });
+
+  it('normalizes GitHub blob URLs and enforces https/bounds when fetching backup JSON', async () => {
+    expect(
+      normalizeBackupJsonUrl(
+        'https://github.com/operon-system/console/blob/quiz-backups/apps/quiz/backups/test.json',
+      ),
+    ).toBe(
+      'https://raw.githubusercontent.com/operon-system/console/quiz-backups/apps/quiz/backups/test.json',
+    );
+    expect(normalizeBackupJsonUrl('https://example.com/backup.json#frag')).toBe(
+      'https://example.com/backup.json',
+    );
+    expect(() =>
+      normalizeBackupJsonUrl('http://example.com/backup.json'),
+    ).toThrow(/https/i);
+    expect(() => normalizeBackupJsonUrl('not a url')).toThrow(/valid/i);
+
+    const payload = { questions: [], quizzes: [], version: 1 };
+    const fetchOk = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(Response.json(payload, { status: 200 }));
+    await expect(
+      fetchBackupJsonFromUrl(
+        'https://github.com/org/repo/blob/main/backup.json',
+        { fetchImpl: fetchOk },
+      ),
+    ).resolves.toEqual(payload);
+    expect(fetchOk).toHaveBeenCalledWith(
+      'https://raw.githubusercontent.com/org/repo/main/backup.json',
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
+
+    const fetch404 = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(new Response('Not found', { status: 404 }));
+    await expect(
+      fetchBackupJsonFromUrl('https://example.com/missing.json', {
+        fetchImpl: fetch404,
+      }),
+    ).rejects.toThrow(/404/);
+
+    const fetchBig = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response('{"a":"1234567890"}', {
+        headers: { 'content-length': '999' },
+        status: 200,
+      }),
+    );
+    await expect(
+      fetchBackupJsonFromUrl('https://example.com/big.json', {
+        fetchImpl: fetchBig,
+        maxBytes: 100,
+      }),
+    ).rejects.toThrow(/size/i);
+
+    const fetchBadJson = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(new Response('<html>oops</html>', { status: 200 }));
+    await expect(
+      fetchBackupJsonFromUrl('https://example.com/bad.json', {
+        fetchImpl: fetchBadJson,
+      }),
+    ).rejects.toThrow(/valid JSON/i);
+
+    const fetchTimeout = vi
+      .fn<typeof fetch>()
+      .mockRejectedValue(new DOMException('aborted', 'AbortError'));
+    await expect(
+      fetchBackupJsonFromUrl('https://example.com/slow.json', {
+        fetchImpl: fetchTimeout,
+      }),
+    ).rejects.toThrow(/timed out/i);
   });
 });

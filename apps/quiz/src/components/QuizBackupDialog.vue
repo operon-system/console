@@ -11,11 +11,13 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  Input,
   Spinner,
 } from '@operon-core/shadcn-ui';
 
-import { Download, Upload, XCircle } from '@lucide/vue';
+import { Download, Link2, Upload, XCircle } from '@lucide/vue';
 
+import { fetchBackupJsonFromUrl } from '../data/backup';
 import { $t } from '../locales';
 import { useQuizStore } from '../stores/quiz';
 import { downloadTextFile } from '../utils/export';
@@ -31,7 +33,21 @@ const open = defineModel<boolean>('open', { default: false });
 const store = useQuizStore();
 const busy = ref(false);
 const errorMsg = ref<null | string>(null);
+const urlInput = ref('');
 const fileInputRef = ref<HTMLInputElement | null>(null);
+
+async function restoreParsedBackup(parsed: unknown) {
+  const summary = await store.importAllQuizData(parsed);
+  emit(
+    'notify',
+    'success',
+    $t('quiz.backupRestoredMsg', {
+      questions: summary.questions,
+      quizzes: summary.quizzes,
+    }),
+  );
+  open.value = false;
+}
 
 async function handleExportBackup() {
   busy.value = true;
@@ -66,16 +82,23 @@ async function handleFileChange(event: Event) {
   try {
     const text = await file.text();
     const parsed = JSON.parse(text) as unknown;
-    const summary = await store.importAllQuizData(parsed);
-    emit(
-      'notify',
-      'success',
-      $t('quiz.backupRestoredMsg', {
-        questions: summary.questions,
-        quizzes: summary.quizzes,
-      }),
-    );
-    open.value = false;
+    await restoreParsedBackup(parsed);
+  } catch (error) {
+    errorMsg.value = error instanceof Error ? error.message : String(error);
+  } finally {
+    busy.value = false;
+  }
+}
+
+async function handleUrlRestore() {
+  const rawUrl = urlInput.value.trim();
+  if (!rawUrl || busy.value) return;
+  busy.value = true;
+  errorMsg.value = null;
+  try {
+    const parsed = await fetchBackupJsonFromUrl(rawUrl);
+    await restoreParsedBackup(parsed);
+    urlInput.value = '';
   } catch (error) {
     errorMsg.value = error instanceof Error ? error.message : String(error);
   } finally {
@@ -126,6 +149,38 @@ async function handleFileChange(event: Event) {
           @change="handleFileChange"
         />
       </div>
+
+      <form
+        class="flex flex-col gap-2 border-t border-border/70 pt-3"
+        @submit.prevent="handleUrlRestore"
+      >
+        <label
+          for="quiz-backup-url"
+          class="text-xs font-medium text-muted-foreground"
+        >
+          {{ $t('quiz.backupUrlLabel') }}
+        </label>
+        <div class="flex items-center gap-2">
+          <Input
+            id="quiz-backup-url"
+            v-model="urlInput"
+            type="url"
+            class="min-h-10 min-w-0 flex-1"
+            :disabled="busy"
+            :placeholder="$t('quiz.backupUrlPlaceholder')"
+          />
+          <Button
+            type="submit"
+            variant="outline"
+            class="min-h-10 shrink-0"
+            :disabled="busy || !urlInput.trim()"
+          >
+            <Spinner v-if="busy" data-icon="inline-start" />
+            <Link2 v-else data-icon="inline-start" />
+            <span>{{ $t('quiz.backupUrlBtn') }}</span>
+          </Button>
+        </div>
+      </form>
 
       <DialogFooter>
         <Button type="button" variant="ghost" @click="open = false">
