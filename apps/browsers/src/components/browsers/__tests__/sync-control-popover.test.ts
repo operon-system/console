@@ -105,6 +105,7 @@ vi.mock('@operon-core/shadcn-ui', () => ({
       '<button type="button" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
   },
   Checkbox: { template: '<input type="checkbox" />' },
+  Label: { template: '<label><slot /></label>' },
   Popover: {
     emits: ['update:open'],
     props: ['open'],

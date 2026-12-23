@@ -433,14 +433,16 @@ onMounted(() => {
           />
           <div class="flex min-w-0 flex-1 flex-col gap-0.5">
             <div class="flex min-w-0 items-center gap-1.5">
-              <button
+              <Button
                 type="button"
+                variant="link"
+                size="sm"
                 :title="quiz.title"
-                class="cursor-pointer truncate text-left text-sm font-semibold hover:underline"
+                class="h-auto min-w-0 justify-start truncate p-0 text-left text-sm font-semibold text-foreground"
                 @click.stop="resumeQuiz(quiz)"
               >
-                {{ quiz.title }}
-              </button>
+                <span class="truncate">{{ quiz.title }}</span>
+              </Button>
               <Badge
                 v-if="inProgressMap[quiz.id]"
                 variant="secondary"
@@ -466,32 +468,29 @@ onMounted(() => {
       </template>
 
       <template #category="{ row: quiz }">
-        <button
+        <Badge
+          as="button"
           type="button"
-          class="inline-flex max-w-full cursor-pointer items-center"
+          variant="outline"
+          class="max-w-full cursor-pointer truncate font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           :aria-label="`${$t('quiz.colCategory')}: ${categoryLabel(quiz.category)}`"
           @click.stop="toggleFilter('category', quiz.category || 'general')"
         >
-          <Badge variant="outline" class="max-w-full truncate font-normal">
-            {{ categoryLabel(quiz.category) }}
-          </Badge>
-        </button>
+          {{ categoryLabel(quiz.category) }}
+        </Badge>
       </template>
 
       <template #difficulty="{ row: quiz }">
-        <button
+        <Badge
+          as="button"
           type="button"
-          class="inline-flex max-w-full cursor-pointer items-center"
+          :variant="difficultyVariant(quiz.difficulty)"
+          class="cursor-pointer font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           :aria-label="`${$t('quiz.colDifficulty')}: ${difficultyLabel(quiz.difficulty)}`"
           @click.stop="toggleFilter('difficulty', quiz.difficulty || 'medium')"
         >
-          <Badge
-            :variant="difficultyVariant(quiz.difficulty)"
-            class="font-normal"
-          >
-            {{ difficultyLabel(quiz.difficulty) }}
-          </Badge>
-        </button>
+          {{ difficultyLabel(quiz.difficulty) }}
+        </Badge>
       </template>
 
       <template #questionCount="{ row: quiz }">
@@ -499,15 +498,17 @@ onMounted(() => {
       </template>
 
       <template #mistakesCount="{ row: quiz }">
-        <button
+        <Button
           v-if="quiz.mistakesCount > 0"
           type="button"
-          class="cursor-pointer font-medium text-destructive tabular-nums hover:underline"
+          variant="link"
+          size="sm"
+          class="h-auto p-0 font-medium text-destructive tabular-nums"
           :aria-label="`${$t('quiz.statusDueReview')}: ${quiz.mistakesCount}`"
           @click.stop="toggleFilter('status', 'due_review')"
         >
           {{ quiz.mistakesCount }}
-        </button>
+        </Button>
         <span v-else class="text-muted-foreground tabular-nums">0</span>
       </template>
 
@@ -532,21 +533,18 @@ onMounted(() => {
           v-if="(quiz.tags ?? []).length > 0"
           class="flex flex-wrap items-center gap-1 overflow-hidden"
         >
-          <button
+          <Badge
             v-for="tag in (quiz.tags ?? []).slice(0, 2)"
             :key="tag"
+            as="button"
             type="button"
-            class="inline-flex max-w-[96px] cursor-pointer items-center"
+            variant="secondary"
+            class="max-w-[96px] cursor-pointer truncate px-1.5 py-0 text-[11px] font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             :aria-label="`${$t('quiz.colTags')}: ${tagLabel(tag)}`"
             @click.stop="toggleFilter('tags', tag.trim().toLowerCase())"
           >
-            <Badge
-              variant="secondary"
-              class="max-w-full truncate px-1.5 py-0 text-[11px] font-normal"
-            >
-              #{{ tagLabel(tag) }}
-            </Badge>
-          </button>
+            #{{ tagLabel(tag) }}
+          </Badge>
           <Badge
             v-if="(quiz.tags ?? []).length > 2"
             variant="outline"
@@ -617,27 +615,31 @@ onMounted(() => {
                 <div
                   class="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground"
                 >
-                  <button
+                  <Button
                     type="button"
-                    class="max-w-full cursor-pointer truncate transition-colors hover:text-foreground hover:underline"
+                    variant="link"
+                    size="sm"
+                    class="h-auto max-w-full truncate p-0 text-xs font-normal text-muted-foreground hover:text-foreground"
                     :aria-label="`${$t('quiz.colCategory')}: ${categoryLabel(quiz.category)}`"
                     @click="
                       toggleFilter('category', quiz.category || 'general')
                     "
                   >
                     {{ categoryLabel(quiz.category) }}
-                  </button>
+                  </Button>
                   <span aria-hidden="true">·</span>
-                  <button
+                  <Button
                     type="button"
-                    class="cursor-pointer transition-colors hover:text-foreground hover:underline"
+                    variant="link"
+                    size="sm"
+                    class="h-auto p-0 text-xs font-normal text-muted-foreground hover:text-foreground"
                     :aria-label="`${$t('quiz.colDifficulty')}: ${difficultyLabel(quiz.difficulty)}`"
                     @click="
                       toggleFilter('difficulty', quiz.difficulty || 'medium')
                     "
                   >
                     {{ difficultyLabel(quiz.difficulty) }}
-                  </button>
+                  </Button>
                   <Badge
                     v-if="inProgressMap[quiz.id]"
                     variant="secondary"

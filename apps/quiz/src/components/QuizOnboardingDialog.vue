@@ -127,16 +127,18 @@ function handleInstallApp() {
       >
         <Info class="mt-0.5 size-3.5 shrink-0" />
         <span class="flex-1">{{ $t('quiz.guideOfflineNote') }}</span>
-        <button
+        <Button
           v-if="canInstall"
           type="button"
-          class="inline-flex shrink-0 items-center gap-1 font-medium text-primary underline-offset-4 hover:underline"
+          variant="link"
+          size="sm"
+          class="h-auto shrink-0 gap-1 p-0 text-xs"
           data-testid="quiz-guide-install-btn"
           @click="handleInstallApp"
         >
-          <Download class="size-3.5" />
+          <Download data-icon="inline-start" />
           <span>{{ $t('quiz.installReopenBtn') }}</span>
-        </button>
+        </Button>
       </div>
 
       <DialogFooter class="flex-col-reverse gap-2 sm:flex-row sm:justify-end">

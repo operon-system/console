@@ -38,6 +38,7 @@ const store = useBrowsersStore();
 const { executeAction, isLoading } = useAsyncAction();
 
 const selectedFile = ref<File | null>(null);
+const fileInputRef = ref<HTMLInputElement | null>(null);
 const nameOverride = ref('');
 const includeProxy = ref(true);
 const errorText = ref('');
@@ -115,18 +116,30 @@ async function handleSubmit() {
           <FieldLabel for="import-zip-file">
             {{ $t('browsers.import_zip_file_label') }}
           </FieldLabel>
+          <Button
+            type="button"
+            variant="outline"
+            class="h-auto min-h-10 w-full justify-start gap-2 border-dashed font-normal"
+            @click="fileInputRef?.click()"
+          >
+            <Upload data-icon="inline-start" />
+            <span class="truncate">
+              {{
+                selectedFile
+                  ? `${selectedFile.name} · ${Math.round(selectedFile.size / 1024)} KB`
+                  : $t('browsers.import_zip_file_label')
+              }}
+            </span>
+          </Button>
           <input
             id="import-zip-file"
+            ref="fileInputRef"
             accept=".zip,application/zip"
-            class="border-input bg-background text-sm file:bg-muted file:text-foreground flex h-9 w-full rounded-md border px-2 py-1 file:mr-3 file:rounded file:border-0 file:px-2.5 file:py-1 file:text-xs file:font-medium"
+            class="hidden"
             data-testid="import-zip-file-input"
             type="file"
             @change="handleFileChange"
           />
-          <span v-if="selectedFile" class="text-muted-foreground text-xs">
-            {{ selectedFile.name }} ·
-            {{ Math.round(selectedFile.size / 1024) }} KB
-          </span>
         </Field>
 
         <Field>

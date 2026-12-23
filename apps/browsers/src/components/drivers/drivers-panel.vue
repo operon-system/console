@@ -17,7 +17,7 @@ import {
 } from '@operon/common-ui';
 import { useGatewayHeartbeat, useKernel } from '@operon/kernel';
 
-import { Badge, Spinner } from '@operon-core/shadcn-ui';
+import { Badge, Button, Spinner } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
 import { Check, Cpu, Download, SearchX, Trash2 } from '@lucide/vue';
@@ -393,13 +393,15 @@ watch(
 
       <template #version="{ row: item }">
         <div class="flex min-w-0 flex-col gap-0.5 py-0.5">
-          <button
+          <Button
             type="button"
-            class="text-ui-body w-fit cursor-pointer text-left font-semibold hover:underline"
+            variant="link"
+            size="sm"
+            class="text-foreground text-ui-body h-auto w-fit p-0 text-left font-semibold"
             @click.stop="openDriverDetail(item)"
           >
             v{{ item.version }}
-          </button>
+          </Button>
           <div
             class="text-ui-caption text-muted-foreground flex flex-wrap items-center gap-1 md:hidden"
           >

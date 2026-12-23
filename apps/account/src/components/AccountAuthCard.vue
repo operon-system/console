@@ -124,30 +124,36 @@ function handleSubmit() {
       <div
         class="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground"
       >
-        <button
+        <Button
           v-if="mode === 'signin' && props.canReset"
           type="button"
-          class="hover:text-foreground transition-colors"
+          variant="link"
+          size="sm"
+          class="h-auto p-0 text-xs font-normal text-muted-foreground hover:text-foreground"
           @click="mode = 'forgot'"
         >
           {{ $t('account.forgotPassword') }}
-        </button>
-        <button
+        </Button>
+        <Button
           v-if="mode !== 'signin'"
           type="button"
-          class="hover:text-foreground transition-colors"
+          variant="link"
+          size="sm"
+          class="h-auto p-0 text-xs font-normal text-muted-foreground hover:text-foreground"
           @click="mode = 'signin'"
         >
           {{ $t('account.backToSignIn') }}
-        </button>
-        <button
+        </Button>
+        <Button
           v-if="mode === 'signin'"
           type="button"
-          class="hover:text-foreground transition-colors"
+          variant="link"
+          size="sm"
+          class="h-auto p-0 text-xs font-normal text-muted-foreground hover:text-foreground"
           @click="mode = 'signup'"
         >
           {{ $t('account.needAccount') }}
-        </button>
+        </Button>
       </div>
     </div>
   </div>

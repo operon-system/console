@@ -13,6 +13,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   Checkbox,
+  Label,
 } from '@operon-core/shadcn-ui';
 
 import { $t } from '../../locales';
@@ -65,13 +66,13 @@ watch(open, (isOpen) => {
         class="flex flex-col gap-2.5 rounded-md border border-warning/40 bg-warning/10 p-3 text-warning"
       >
         <p>{{ $t('browsers.delete_running_warn') }}</p>
-        <label class="flex cursor-pointer items-center gap-2 font-medium">
+        <Label class="flex cursor-pointer items-center gap-2 font-medium">
           <Checkbox
             :model-value="forceStop"
             @update:model-value="(v) => (forceStop = Boolean(v))"
           />
           <span>{{ $t('browsers.delete_force_label') }}</span>
-        </label>
+        </Label>
       </div>
 
       <AlertDialogFooter>

@@ -11,7 +11,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  Field,
+  FieldLabel,
   Input,
+  Separator,
   Spinner,
 } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
@@ -199,20 +202,21 @@ async function handleUrlRestore() {
           <span>{{ $t('quiz.backupExportBtn') }}</span>
         </Button>
 
-        <button
+        <Button
           type="button"
+          variant="outline"
           :disabled="busy"
           :class="
             cn(
-              'flex min-h-24 w-full flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed px-4 py-4 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
+              'h-auto min-h-24 w-full flex-col gap-1.5 border-dashed px-4 py-4 text-center font-normal shadow-none',
               isDragging
                 ? 'border-primary bg-primary/5 text-primary'
-                : 'border-border bg-muted/30 text-muted-foreground hover:border-primary/60 hover:bg-muted/50 hover:text-foreground',
+                : 'bg-muted/30 text-muted-foreground hover:border-primary/60 hover:bg-muted/50 hover:text-foreground',
             )
           "
           @click="fileInputRef?.click()"
         >
-          <Upload class="size-5 shrink-0" />
+          <Upload data-icon="inline-start" class="size-5 shrink-0" />
           <span class="text-sm font-medium text-foreground">
             {{
               isDragging
@@ -223,7 +227,7 @@ async function handleUrlRestore() {
           <span class="text-xs text-muted-foreground">
             {{ $t('quiz.backupDropHint') }}
           </span>
-        </button>
+        </Button>
 
         <input
           ref="fileInputRef"
@@ -234,36 +238,37 @@ async function handleUrlRestore() {
         />
       </div>
 
-      <form
-        class="flex flex-col gap-2 border-t border-border/70 pt-3"
-        @submit.prevent="handleUrlRestore"
-      >
-        <label
-          for="quiz-backup-url"
-          class="text-xs font-medium text-muted-foreground"
-        >
-          {{ $t('quiz.backupUrlLabel') }}
-        </label>
-        <div class="flex items-center gap-2">
-          <Input
-            id="quiz-backup-url"
-            v-model="urlInput"
-            type="url"
-            class="min-h-10 min-w-0 flex-1"
-            :disabled="busy"
-            :placeholder="$t('quiz.backupUrlPlaceholder')"
-          />
-          <Button
-            type="submit"
-            variant="outline"
-            class="min-h-10 shrink-0"
-            :disabled="busy || !urlInput.trim()"
+      <Separator />
+
+      <form class="flex flex-col gap-2" @submit.prevent="handleUrlRestore">
+        <Field>
+          <FieldLabel
+            for="quiz-backup-url"
+            class="text-xs font-medium text-muted-foreground"
           >
-            <Spinner v-if="busy" data-icon="inline-start" />
-            <Link2 v-else data-icon="inline-start" />
-            <span>{{ $t('quiz.backupUrlBtn') }}</span>
-          </Button>
-        </div>
+            {{ $t('quiz.backupUrlLabel') }}
+          </FieldLabel>
+          <div class="flex items-center gap-2">
+            <Input
+              id="quiz-backup-url"
+              v-model="urlInput"
+              type="url"
+              class="min-h-10 min-w-0 flex-1"
+              :disabled="busy"
+              :placeholder="$t('quiz.backupUrlPlaceholder')"
+            />
+            <Button
+              type="submit"
+              variant="outline"
+              class="min-h-10 shrink-0"
+              :disabled="busy || !urlInput.trim()"
+            >
+              <Spinner v-if="busy" data-icon="inline-start" />
+              <Link2 v-else data-icon="inline-start" />
+              <span>{{ $t('quiz.backupUrlBtn') }}</span>
+            </Button>
+          </div>
+        </Field>
       </form>
 
       <DialogFooter>

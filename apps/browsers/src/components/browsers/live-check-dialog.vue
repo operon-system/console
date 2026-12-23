@@ -16,6 +16,8 @@ import {
   DialogTitle,
   Input,
   Label,
+  ToggleGroup,
+  ToggleGroupItem,
 } from '@operon-core/shadcn-ui';
 
 import { Loader2, ShieldCheck } from '@lucide/vue';
@@ -121,32 +123,33 @@ async function handleRun() {
         </DialogDescription>
       </DialogHeader>
 
-      <div class="space-y-4 py-2">
-        <div class="flex gap-2">
-          <Button
-            :variant="mode === 'selected' ? 'default' : 'outline'"
-            size="sm"
-            type="button"
-            @click="mode = 'selected'"
-          >
+      <div class="flex flex-col gap-4 py-2">
+        <ToggleGroup
+          :model-value="mode"
+          type="single"
+          variant="outline"
+          size="sm"
+          class="justify-start"
+          @update:model-value="
+            (v) => {
+              if (v === 'selected' || v === 'auto') mode = v;
+            }
+          "
+        >
+          <ToggleGroupItem value="selected">
             {{ $t('browsers.live_check_mode_selected') }}
-          </Button>
-          <Button
-            :variant="mode === 'auto' ? 'default' : 'outline'"
-            size="sm"
-            type="button"
-            @click="mode = 'auto'"
-          >
+          </ToggleGroupItem>
+          <ToggleGroupItem value="auto">
             {{ $t('browsers.live_check_mode_auto') }}
-          </Button>
-        </div>
+          </ToggleGroupItem>
+        </ToggleGroup>
 
-        <div v-if="mode === 'selected'" class="space-y-3">
+        <div v-if="mode === 'selected'" class="flex flex-col gap-3">
           <div class="grid grid-cols-2 gap-2">
-            <label
+            <Label
               v-for="preset in presetOptions"
               :key="preset.domain"
-              class="flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm hover:bg-muted/50"
+              class="flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm font-normal hover:bg-muted/50"
             >
               <Checkbox
                 :model-value="selectedDomains.includes(preset.domain)"
@@ -155,10 +158,10 @@ async function handleRun() {
                 "
               />
               <span>{{ preset.label }}</span>
-            </label>
+            </Label>
           </div>
 
-          <div class="space-y-1.5">
+          <div class="flex flex-col gap-1.5">
             <Label class="text-xs text-muted-foreground">
               {{ $t('browsers.live_check_custom_domain') }}
             </Label>
@@ -169,14 +172,14 @@ async function handleRun() {
           </div>
         </div>
 
-        <label
-          class="flex cursor-pointer items-start gap-2.5 rounded-md border border-dashed p-3 text-xs"
+        <Label
+          class="flex cursor-pointer items-start gap-2.5 rounded-md border border-dashed p-3 text-xs font-normal"
         >
           <Checkbox
             :model-value="offlineOnly"
             @update:model-value="(v) => (offlineOnly = Boolean(v))"
           />
-          <div class="space-y-0.5">
+          <div class="flex flex-col gap-0.5">
             <div class="font-medium">
               {{ $t('browsers.live_check_offline_only') }}
             </div>
@@ -184,7 +187,7 @@ async function handleRun() {
               {{ $t('browsers.live_check_offline_hint') }}
             </div>
           </div>
-        </label>
+        </Label>
       </div>
 
       <DialogFooter>

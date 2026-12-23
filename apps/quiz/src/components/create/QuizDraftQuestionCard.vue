@@ -16,6 +16,7 @@ import {
   FieldLegend,
   FieldSet,
   Input,
+  Label,
   RadioGroup,
   RadioGroupItem,
   Textarea,
@@ -235,12 +236,12 @@ function optionLabelFor(optIdx: number): string {
                 :value="String(optIdx - 1)"
                 :aria-label="$t('quiz.selectCorrectOptionAria', { n: optIdx })"
               />
-              <label
+              <Label
                 :for="optionLabelFor(optIdx)"
                 class="w-4 shrink-0 cursor-pointer text-xs font-medium text-muted-foreground select-none"
               >
                 {{ optionLetter(optIdx - 1) }}
-              </label>
+              </Label>
               <Input
                 :id="optionInputId(optIdx)"
                 :model-value="localDraft.options[optIdx - 1]"

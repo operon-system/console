@@ -338,30 +338,27 @@ function handleCellDblclick(
         </template>
 
         <template #category="{ row }">
-          <button
+          <Badge
+            as="button"
             type="button"
-            class="inline-flex max-w-full cursor-pointer items-center"
+            variant="outline"
+            class="max-w-full cursor-pointer truncate font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             @click.stop="toggleFilter('category', row.category || 'general')"
           >
-            <Badge variant="outline" class="max-w-full truncate font-normal">
-              {{ categoryLabel(row.category) }}
-            </Badge>
-          </button>
+            {{ categoryLabel(row.category) }}
+          </Badge>
         </template>
 
         <template #difficulty="{ row }">
-          <button
+          <Badge
+            as="button"
             type="button"
-            class="inline-flex max-w-full cursor-pointer items-center"
+            :variant="difficultyVariant(row.difficulty)"
+            class="cursor-pointer font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             @click.stop="toggleFilter('difficulty', row.difficulty || 'medium')"
           >
-            <Badge
-              :variant="difficultyVariant(row.difficulty)"
-              class="font-normal"
-            >
-              {{ difficultyLabel(row.difficulty) }}
-            </Badge>
-          </button>
+            {{ difficultyLabel(row.difficulty) }}
+          </Badge>
         </template>
 
         <template #questionCount="{ row }">
@@ -393,20 +390,17 @@ function handleCellDblclick(
             v-if="row.tags.length > 0"
             class="flex flex-wrap items-center gap-1 overflow-hidden"
           >
-            <button
+            <Badge
               v-for="tag in row.tags.slice(0, 2)"
               :key="tag"
+              as="button"
               type="button"
-              class="inline-flex max-w-[96px] cursor-pointer items-center"
+              variant="outline"
+              class="max-w-[96px] cursor-pointer truncate px-1.5 py-0 text-[11px] font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               @click.stop="toggleFilter('tags', tag.trim().toLowerCase())"
             >
-              <Badge
-                variant="outline"
-                class="max-w-full truncate px-1.5 py-0 text-[11px] font-normal"
-              >
-                #{{ tagLabel(tag) }}
-              </Badge>
-            </button>
+              #{{ tagLabel(tag) }}
+            </Badge>
             <Badge
               v-if="row.tags.length > 2"
               variant="outline"
@@ -502,25 +496,29 @@ function handleCellDblclick(
                       }}
                     </span>
                     <span aria-hidden="true">·</span>
-                    <button
+                    <Button
                       type="button"
-                      class="cursor-pointer transition-colors hover:text-foreground hover:underline"
+                      variant="link"
+                      size="sm"
+                      class="h-auto p-0 text-xs font-normal text-muted-foreground hover:text-foreground"
                       @click="
                         toggleFilter('difficulty', row.difficulty || 'medium')
                       "
                     >
                       {{ difficultyLabel(row.difficulty) }}
-                    </button>
+                    </Button>
                     <span aria-hidden="true">·</span>
-                    <button
+                    <Button
                       type="button"
-                      class="max-w-full cursor-pointer truncate transition-colors hover:text-foreground hover:underline"
+                      variant="link"
+                      size="sm"
+                      class="h-auto max-w-full truncate p-0 text-xs font-normal text-muted-foreground hover:text-foreground"
                       @click="
                         toggleFilter('category', row.category || 'general')
                       "
                     >
                       {{ categoryLabel(row.category) }}
-                    </button>
+                    </Button>
                     <Badge
                       v-if="row.hasLearning"
                       variant="secondary"

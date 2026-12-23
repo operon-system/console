@@ -10,6 +10,7 @@ import {
   Badge,
   Button,
   Checkbox,
+  Label,
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -210,9 +211,9 @@ async function handleStopSync() {
 
         <template v-else>
           <div class="flex flex-col gap-1">
-            <label class="text-xs font-medium text-foreground">
+            <Label class="text-xs font-medium text-foreground">
               {{ $t('browsers.sync_leader_label') }}
-            </label>
+            </Label>
             <Select v-model="masterId" :disabled="store.syncState.active">
               <SelectTrigger class="h-8 text-xs">
                 <SelectValue :placeholder="$t('browsers.sync_leader_ph')" />
@@ -242,22 +243,24 @@ async function handleStopSync() {
                   })
                 }}
               </span>
-              <button
+              <Button
                 v-if="!store.syncState.active && candidateFollowers.length > 0"
                 type="button"
-                class="text-primary text-[11px] hover:underline"
+                variant="link"
+                size="sm"
+                class="h-auto p-0 text-[11px]"
                 @click="selectAllFollowers"
               >
                 {{ $t('browsers.sync_select_all_followers') }}
-              </button>
+              </Button>
             </div>
             <div
               class="flex max-h-28 flex-col gap-1 overflow-y-auto rounded-md border border-border/60 bg-muted/15 p-1.5"
             >
-              <label
+              <Label
                 v-for="p in candidateFollowers"
                 :key="p.id"
-                class="hover:bg-accent/50 flex cursor-pointer items-center gap-2 rounded px-1.5 py-1 text-xs"
+                class="hover:bg-accent/50 flex cursor-pointer items-center gap-2 rounded px-1.5 py-1 text-xs font-normal"
               >
                 <Checkbox
                   :disabled="store.syncState.active"
@@ -265,12 +268,14 @@ async function handleStopSync() {
                   @update:model-value="toggleFollower(p.id)"
                 />
                 <span class="truncate">{{ p.name }}</span>
-              </label>
+              </Label>
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-2 pt-0.5">
-            <label class="flex items-center justify-between gap-2 text-xs">
+            <Label
+              class="flex items-center justify-between gap-2 text-xs font-normal"
+            >
               <span class="text-muted-foreground">
                 {{ $t('browsers.sync_opt_mouse') }}
               </span>
@@ -278,8 +283,10 @@ async function handleStopSync() {
                 v-model="options.mirrorMouse"
                 :disabled="store.syncState.active"
               />
-            </label>
-            <label class="flex items-center justify-between gap-2 text-xs">
+            </Label>
+            <Label
+              class="flex items-center justify-between gap-2 text-xs font-normal"
+            >
               <span class="text-muted-foreground">
                 {{ $t('browsers.sync_opt_scroll') }}
               </span>
@@ -287,8 +294,10 @@ async function handleStopSync() {
                 v-model="options.mirrorScroll"
                 :disabled="store.syncState.active"
               />
-            </label>
-            <label class="flex items-center justify-between gap-2 text-xs">
+            </Label>
+            <Label
+              class="flex items-center justify-between gap-2 text-xs font-normal"
+            >
               <span class="text-muted-foreground">
                 {{ $t('browsers.sync_opt_keyboard') }}
               </span>
@@ -296,8 +305,10 @@ async function handleStopSync() {
                 v-model="options.mirrorKeyboard"
                 :disabled="store.syncState.active"
               />
-            </label>
-            <label class="flex items-center justify-between gap-2 text-xs">
+            </Label>
+            <Label
+              class="flex items-center justify-between gap-2 text-xs font-normal"
+            >
               <span class="text-muted-foreground">
                 {{ $t('browsers.sync_opt_nav') }}
               </span>
@@ -305,7 +316,7 @@ async function handleStopSync() {
                 v-model="options.mirrorNavigation"
                 :disabled="store.syncState.active"
               />
-            </label>
+            </Label>
           </div>
 
           <div
