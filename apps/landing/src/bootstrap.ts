@@ -1,5 +1,4 @@
-import { createApp, h } from 'vue';
-import { createRouter, createWebHistory, RouterView } from 'vue-router';
+import type { RouteRecordRaw } from 'vue-router';
 
 import {
   initPreferences,
@@ -8,59 +7,120 @@ import {
 } from '@operon/preferences';
 import '@operon/styles';
 
-import { setupStandaloneI18n } from './locales';
+import { loadLocaleMessages, setupStandaloneI18n } from './locales';
 
 import './styles/effects.css';
 
-export function createLandingRoutes() {
-  const LandingView = () => import('./views/landing/index.vue');
+export function createLandingRoutes(): RouteRecordRaw[] {
   return [
     {
-      component: LandingView,
+      component: () => import('./views/home/index.vue'),
+      meta: { staticLocale: 'en-US', title: 'Operon' },
       name: 'LandingHome',
       path: '/',
     },
     {
-      component: LandingView,
+      component: () => import('./views/browser/index.vue'),
+      meta: { staticLocale: 'en-US', title: 'Operon Browser' },
+      name: 'BrowserModule',
+      path: '/browser',
+    },
+    {
+      component: () => import('./views/quiz/index.vue'),
+      meta: { staticLocale: 'vi-VN', title: 'Operon Quiz' },
+      name: 'QuizModule',
+      path: '/quiz',
+    },
+    {
       name: 'LandingAlias',
       path: '/landing',
+      redirect: '/browser',
+    },
+    {
+      component: () => import('./views/not-found.vue'),
+      meta: { staticLocale: 'en-US', title: '404' },
+      name: 'NotFound',
+      path: '/404',
     },
     {
       path: '/:pathMatch(.*)*',
-      redirect: '/',
+      redirect: '/404',
     },
   ];
 }
 
-export async function bootstrap(namespace = 'operon-landing') {
-  await initPreferences({
-    namespace,
-    overrides: {
-      theme: {
-        builtinType: 'neutral',
-        colorPrimary: 'hsl(0 0% 9%)',
-      },
-    },
-  });
+export function resolveRouteStaticLocale(path: string): 'en-US' | 'vi-VN' {
+  if (path === '/quiz' || path.startsWith('/quiz/')) {
+    return 'vi-VN';
+  }
+  return 'en-US';
+}
 
-  if (preferences.theme.builtinType !== 'neutral') {
-    updatePreferences({
-      theme: {
-        builtinType: 'neutral',
-        colorPrimary: 'hsl(0 0% 9%)',
+export function resolveSavedLocale(
+  namespace = 'operon-landing',
+): 'en-US' | 'vi-VN' | null {
+  if (typeof window === 'undefined' || !window.localStorage) {
+    return null;
+  }
+  try {
+    const raw = window.localStorage.getItem(`${namespace}-preferences`);
+    if (!raw) {
+      return null;
+    }
+    const parsed = JSON.parse(raw) as { app?: { locale?: string } };
+    if (parsed?.app?.locale === 'vi-VN' || parsed?.app?.locale === 'en-US') {
+      return parsed.app.locale;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export async function setupLandingApp(
+  app: import('vue').App,
+  router: import('vue-router').Router,
+  options: { isClient: boolean; namespace?: string },
+) {
+  const namespace = options.namespace ?? 'operon-landing';
+  const savedLocale = options.isClient ? resolveSavedLocale(namespace) : null;
+
+  if (options.isClient) {
+    await initPreferences({
+      namespace,
+      overrides: {
+        theme: {
+          builtinType: 'neutral',
+          colorPrimary: 'hsl(0 0% 9%)',
+        },
       },
     });
+
+    if (preferences.theme.builtinType !== 'neutral') {
+      updatePreferences({
+        theme: {
+          builtinType: 'neutral',
+          colorPrimary: 'hsl(0 0% 9%)',
+        },
+      });
+    }
   }
 
-  const app = createApp({ render: () => h(RouterView) });
   await setupStandaloneI18n(app);
 
-  const router = createRouter({
-    history: createWebHistory(),
-    routes: createLandingRoutes(),
+  router.beforeResolve(async (to) => {
+    const staticLocale =
+      (to.meta.staticLocale as 'en-US' | 'vi-VN' | undefined) ??
+      resolveRouteStaticLocale(to.path);
+    const targetLocale =
+      options.isClient && savedLocale ? savedLocale : staticLocale;
+    if (options.isClient) {
+      updatePreferences({
+        app: {
+          locale: targetLocale,
+        },
+      });
+    }
+    await loadLocaleMessages(targetLocale);
   });
-
-  app.use(router);
-  await router.isReady();
-  app.mount('#app');
 }

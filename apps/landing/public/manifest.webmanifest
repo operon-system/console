@@ -2,7 +2,7 @@
   "id": "/app/console",
   "name": "Operon Console",
   "short_name": "Operon",
-  "description": "Local-first Agent Harness for multi-workspace browsers, fail-closed proxies, and MCP workflows.",
+  "description": "Local-first software ecosystem featuring Operon Browser and Operon Quiz.",
   "lang": "en",
   "start_url": "/",
   "scope": "/",

@@ -3,7 +3,8 @@ import { createMemoryHistory, createRouter } from 'vue-router';
 
 import { describe, expect, it, vi } from 'vitest';
 
-import { createLandingRoutes } from '../bootstrap';
+import { createLandingRoutes, resolveRouteStaticLocale } from '../bootstrap';
+import ProductCard from '../components/ProductCard.vue';
 import ScrollReveal from '../components/ScrollReveal.vue';
 import SpotlightBeam from '../components/SpotlightBeam.vue';
 import SpotlightCard from '../components/SpotlightCard.vue';
@@ -11,6 +12,7 @@ import {
   parseReleaseStreams,
   summarizeWorkflowRuns,
 } from '../composables/useReleaseFeed';
+import { OPERON_PRODUCTS } from '../data/products';
 import enLanding from '../locales/langs/en-US/landing.json';
 import viLanding from '../locales/langs/vi-VN/landing.json';
 import { detectClientOs, getPrioritizedOsList } from '../utils/platform';
@@ -22,6 +24,7 @@ import LandingFooter from '../views/landing/components/LandingFooter.vue';
 import LandingHeader from '../views/landing/components/LandingHeader.vue';
 import LandingHero from '../views/landing/components/LandingHero.vue';
 import QuickstartTerminal from '../views/landing/components/QuickstartTerminal.vue';
+import QuizPreviewFrame from '../views/quiz/components/QuizPreviewFrame.vue';
 
 vi.mock('#/locales', () => ({
   $t: (key: string, params?: Record<string, unknown>) => {
@@ -44,6 +47,11 @@ function mountComponent(
   const host = document.createElement('div');
   document.body.append(host);
   const app = createApp(component, props);
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: createLandingRoutes(),
+  });
+  app.use(router);
   app.mount(host);
   return {
     app,
@@ -56,7 +64,7 @@ function mountComponent(
 }
 
 describe('@operon/landing standalone routing', () => {
-  it('resolves root, /landing, and fallback redirect cleanly for public deployment', () => {
+  it('resolves ecosystem routes, /landing redirect to /browser, /quiz static vi-VN locale, and /404 fallback', () => {
     const routes = createLandingRoutes();
     const router = createRouter({
       history: createMemoryHistory(),
@@ -64,11 +72,39 @@ describe('@operon/landing standalone routing', () => {
     });
 
     expect(router.resolve('/').name).toBe('LandingHome');
+    expect(router.resolve('/browser').name).toBe('BrowserModule');
+    expect(router.resolve('/quiz').name).toBe('QuizModule');
     expect(router.resolve('/landing').name).toBe('LandingAlias');
+    expect(router.resolve('/landing').matched[0]?.redirect).toBe('/browser');
+    expect(router.resolve('/404').name).toBe('NotFound');
+    expect(resolveRouteStaticLocale('/')).toBe('en-US');
+    expect(resolveRouteStaticLocale('/browser')).toBe('en-US');
+    expect(resolveRouteStaticLocale('/quiz')).toBe('vi-VN');
     expect(routes.at(-1)).toEqual({
       path: '/:pathMatch(.*)*',
-      redirect: '/',
+      redirect: '/404',
     });
+  });
+
+  it('keeps OPERON_PRODUCTS SSOT registry synchronized with landing locales', () => {
+    expect(OPERON_PRODUCTS.map((p) => p.id)).toEqual(['browser', 'quiz']);
+    for (const product of OPERON_PRODUCTS) {
+      for (const key of [
+        product.i18n.badgeKey,
+        product.i18n.ctaLabelKey,
+        product.i18n.distributionKey,
+        product.i18n.nameKey,
+        product.i18n.seoDescriptionKey,
+        product.i18n.seoTitleKey,
+        product.i18n.summaryKey,
+        product.i18n.taglineKey,
+        ...product.i18n.pillarKeys,
+      ]) {
+        const subKey = key.replace(/^landing\./, '') as keyof typeof enLanding;
+        expect(enLanding[subKey]?.length).toBeGreaterThan(0);
+        expect(viLanding[subKey]?.length).toBeGreaterThan(0);
+      }
+    }
   });
 
   it('keeps en-US and vi-VN landing locales synchronized and free of em-dashes', () => {
@@ -584,6 +620,7 @@ describe('@operon/landing UI primitives and sections', () => {
       currentLocale: 'en-US',
       isDark: true,
       logoSrc: '/logo.svg',
+      mode: 'browser',
       onNavigate,
     });
     const securityBtn = header.host.querySelector<HTMLButtonElement>(
@@ -748,5 +785,59 @@ describe('@operon/landing UI primitives and sections', () => {
       expect(footer.host.querySelector(`[data-testid="${id}"]`)).not.toBeNull();
     }
     footer.unmount();
+  });
+
+  it('renders ProductCard, QuizPreviewFrame interaction, and props-driven FaqSection', async () => {
+    const productCard = mountComponent(ProductCard, {
+      ctaLabel: 'Explore Quiz',
+      distributionLabel: 'Web · PWA Offline',
+      externalLabel: 'Open Quiz App',
+      externalUrl: 'https://quiz.tuquet.com',
+      icon: { template: '<svg />' },
+      name: 'Operon Quiz',
+      pillars: ['Offline', '44 packs', 'TTS'],
+      routePath: '/quiz',
+      summary: 'Offline quiz studio.',
+      tagline: 'Study anywhere',
+      testId: 'home-product-card-quiz',
+    });
+    expect(
+      productCard.host
+        .querySelector('[data-testid="home-product-card-quiz-cta"]')
+        ?.getAttribute('href'),
+    ).toBe('/quiz');
+    expect(
+      productCard.host
+        .querySelector('[data-testid="home-product-card-quiz-external"]')
+        ?.getAttribute('href'),
+    ).toBe('https://quiz.tuquet.com');
+    productCard.unmount();
+
+    const quizPreview = mountComponent(QuizPreviewFrame);
+    expect(
+      quizPreview.host.querySelector('[data-testid="quiz-preview-feedback"]'),
+    ).toBeNull();
+    quizPreview.host
+      .querySelector<HTMLButtonElement>('[data-testid="quiz-preview-option-1"]')
+      ?.click();
+    await nextTick();
+    expect(
+      quizPreview.host.querySelector('[data-testid="quiz-preview-feedback"]')
+        ?.textContent,
+    ).toContain(enLanding.quizPreviewCorrect);
+    quizPreview.unmount();
+
+    const customFaq = mountComponent(FaqSection, {
+      items: [{ answer: 'Yes.', question: 'Custom Q?', value: 'c-1' }],
+      title: 'Custom FAQ',
+    });
+    expect(
+      customFaq.host.querySelector('[data-testid="faq-title"]')?.textContent,
+    ).toContain('Custom FAQ');
+    expect(
+      customFaq.host.querySelector('[data-testid="faq-trigger-c-1"]')
+        ?.textContent,
+    ).toContain('Custom Q?');
+    customFaq.unmount();
   });
 });

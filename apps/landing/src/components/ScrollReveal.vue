@@ -21,6 +21,7 @@ const props = withDefaults(
 );
 
 const rootRef = useTemplateRef<HTMLElement>('rootRef');
+const armed = ref(false);
 const revealed = ref(false);
 let observer: IntersectionObserver | undefined;
 
@@ -37,6 +38,13 @@ onMounted(() => {
     return;
   }
 
+  const rect = el.getBoundingClientRect();
+  if (rect.top < window.innerHeight * 0.95) {
+    revealed.value = true;
+    return;
+  }
+
+  armed.value = true;
   observer = new window.IntersectionObserver(
     (entries) => {
       if (entries.some((entry) => entry.isIntersecting)) {
@@ -59,6 +67,7 @@ onBeforeUnmount(() => {
 <template>
   <div
     ref="rootRef"
+    :data-reveal-armed="armed ? 'true' : undefined"
     :data-revealed="revealed ? 'true' : 'false'"
     :style="
       props.delayMs > 0 ? { transitionDelay: `${props.delayMs}ms` } : undefined

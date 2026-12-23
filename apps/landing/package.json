@@ -7,7 +7,7 @@
   "author": "operon",
   "type": "module",
   "scripts": {
-    "build": "vite build",
+    "build": "vite-ssg build",
     "dev": "vite --port 5329 --host",
     "preview": "vite preview",
     "typecheck": "vue-tsc --noEmit --skipLibCheck"
@@ -23,12 +23,14 @@
     "@operon/styles": "workspace:*",
     "@operon/types": "workspace:*",
     "@operon/utils": "workspace:*",
+    "@unhead/vue": "catalog:",
     "vue": "catalog:",
     "vue-router": "catalog:"
   },
   "devDependencies": {
     "@operon/vite-config": "workspace:*",
     "vite": "catalog:",
+    "vite-ssg": "catalog:",
     "vue-tsc": "catalog:"
   }
 }

@@ -9,46 +9,71 @@ import {
 } from '@operon-core/shadcn-ui';
 
 import ScrollReveal from '#/components/ScrollReveal.vue';
+import SectionHeader from '#/components/SectionHeader.vue';
 import { $t } from '#/locales';
+
+export interface FaqItem {
+  answer: string;
+  question: string;
+  value: string;
+}
 
 defineOptions({ name: 'FaqSection' });
 
-const faqItems = computed(() => [
+const props = withDefaults(
+  defineProps<{
+    badge?: string;
+    items?: readonly FaqItem[];
+    subtitle?: string;
+    title?: string;
+  }>(),
   {
-    answer: $t('landing.faq1A'),
-    question: $t('landing.faq1Q'),
-    value: 'faq-1',
+    badge: undefined,
+    items: undefined,
+    subtitle: undefined,
+    title: undefined,
   },
-  {
-    answer: $t('landing.faq2A'),
-    question: $t('landing.faq2Q'),
-    value: 'faq-2',
-  },
-  {
-    answer: $t('landing.faq3A'),
-    question: $t('landing.faq3Q'),
-    value: 'faq-3',
-  },
-  {
-    answer: $t('landing.faq4A'),
-    question: $t('landing.faq4Q'),
-    value: 'faq-4',
-  },
-  {
-    answer: $t('landing.faq5A'),
-    question: $t('landing.faq5Q'),
-    value: 'faq-5',
-  },
-  {
-    answer: $t('landing.faq6A'),
-    question: $t('landing.faq6Q'),
-    value: 'faq-6',
-  },
-]);
+);
 
-const splitIndex = computed(() => Math.ceil(faqItems.value.length / 2));
-const leftFaqs = computed(() => faqItems.value.slice(0, splitIndex.value));
-const rightFaqs = computed(() => faqItems.value.slice(splitIndex.value));
+const resolvedItems = computed<readonly FaqItem[]>(
+  () =>
+    props.items ?? [
+      {
+        answer: $t('landing.faq1A'),
+        question: $t('landing.faq1Q'),
+        value: 'faq-1',
+      },
+      {
+        answer: $t('landing.faq2A'),
+        question: $t('landing.faq2Q'),
+        value: 'faq-2',
+      },
+      {
+        answer: $t('landing.faq3A'),
+        question: $t('landing.faq3Q'),
+        value: 'faq-3',
+      },
+      {
+        answer: $t('landing.faq4A'),
+        question: $t('landing.faq4Q'),
+        value: 'faq-4',
+      },
+      {
+        answer: $t('landing.faq5A'),
+        question: $t('landing.faq5Q'),
+        value: 'faq-5',
+      },
+      {
+        answer: $t('landing.faq6A'),
+        question: $t('landing.faq6Q'),
+        value: 'faq-6',
+      },
+    ],
+);
+
+const splitIndex = computed(() => Math.ceil(resolvedItems.value.length / 2));
+const leftFaqs = computed(() => resolvedItems.value.slice(0, splitIndex.value));
+const rightFaqs = computed(() => resolvedItems.value.slice(splitIndex.value));
 </script>
 
 <template>
@@ -61,22 +86,12 @@ const rightFaqs = computed(() => faqItems.value.slice(splitIndex.value));
     <div
       class="mx-auto flex w-full max-w-7xl flex-col gap-10 px-4 sm:px-8 lg:px-10"
     >
-      <ScrollReveal
-        class="mx-auto flex max-w-2xl flex-col items-center text-center"
-      >
-        <p class="text-xs font-medium tracking-[0.22em] text-primary uppercase">
-          {{ $t('landing.faqBadge') }}
-        </p>
-        <h2
-          data-testid="faq-title"
-          class="mt-3 text-balance text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
-        >
-          {{ $t('landing.faqTitle') }}
-        </h2>
-        <p class="mt-3 text-pretty text-sm text-muted-foreground">
-          {{ $t('landing.faqSubtitle') }}
-        </p>
-      </ScrollReveal>
+      <SectionHeader
+        :badge="props.badge ?? $t('landing.faqBadge')"
+        :subtitle="props.subtitle ?? $t('landing.faqSubtitle')"
+        :title="props.title ?? $t('landing.faqTitle')"
+        title-test-id="faq-title"
+      />
 
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-10">
         <Accordion

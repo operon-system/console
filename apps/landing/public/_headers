@@ -8,6 +8,24 @@
 /index.html
   Cache-Control: public, max-age=0, must-revalidate
 
+/browser
+  Cache-Control: public, max-age=0, must-revalidate
+
+/browser/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/browser/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/quiz
+  Cache-Control: public, max-age=0, must-revalidate
+
+/quiz/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/quiz/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
 /manifest.webmanifest
   Content-Type: application/manifest+json; charset=utf-8
   Cache-Control: public, max-age=0, must-revalidate
@@ -28,4 +46,7 @@
   Cache-Control: public, max-age=86400
 
 /og-image.png
+  Cache-Control: public, max-age=86400
+
+/og-quiz.png
   Cache-Control: public, max-age=86400

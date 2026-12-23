@@ -103,6 +103,14 @@ onMounted(() => {
   startTypewriter(activeCommand.value);
 });
 
+watch(
+  () => props.clientOs,
+  (nextOs) => {
+    if (!nextOs) return;
+    activeTab.value = nextOs === 'windows' ? 'windows' : 'unix';
+  },
+);
+
 watch(activeCommand, (nextCommand) => {
   startTypewriter(nextCommand);
 });

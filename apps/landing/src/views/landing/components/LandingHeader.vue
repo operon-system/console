@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { SupportedLanguagesType } from '@operon/locales';
 
+import { RouterLink } from 'vue-router';
+
 import {
   Button,
   DropdownMenu,
@@ -20,19 +22,36 @@ import {
   Separator,
 } from '@operon-core/shadcn-ui';
 
-import { Download, ExternalLink, Globe, Menu, Moon, Sun } from '@lucide/vue';
+import {
+  ArrowDown,
+  Download,
+  ExternalLink,
+  Globe,
+  Menu,
+  Moon,
+  Sun,
+} from '@lucide/vue';
 
+import { EXTERNAL_URLS, OPERON_PRODUCTS } from '#/data/products';
 import { $t } from '#/locales';
 
 import ReleaseStatusMenu from './ReleaseStatusMenu.vue';
 
+export type HeaderMode = 'browser' | 'home' | 'quiz';
+
 defineOptions({ name: 'LandingHeader' });
 
-const props = defineProps<{
-  currentLocale: SupportedLanguagesType;
-  isDark: boolean;
-  logoSrc: string;
-}>();
+const props = withDefaults(
+  defineProps<{
+    currentLocale: SupportedLanguagesType;
+    isDark: boolean;
+    logoSrc: string;
+    mode?: HeaderMode;
+  }>(),
+  {
+    mode: 'home',
+  },
+);
 
 const emit = defineEmits<{
   changeLocale: [value: unknown];
@@ -51,8 +70,8 @@ const emit = defineEmits<{
       class="mx-auto flex h-14 w-full max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-8 lg:px-10"
     >
       <div class="flex shrink-0 items-center gap-2.5">
-        <a
-          href="#"
+        <RouterLink
+          to="/"
           data-testid="header-brand-link"
           class="flex shrink-0 items-center gap-2.5 text-sm font-semibold tracking-tight text-foreground"
         >
@@ -62,7 +81,7 @@ const emit = defineEmits<{
             class="size-6 shrink-0 rounded-md object-contain"
           />
           <span>Operon</span>
-        </a>
+        </RouterLink>
         <div class="hidden sm:inline-flex">
           <ReleaseStatusMenu :current-locale="props.currentLocale" />
         </div>
@@ -74,29 +93,48 @@ const emit = defineEmits<{
         class="hidden items-center gap-1 md:flex"
       >
         <Button
+          v-for="product in OPERON_PRODUCTS"
+          :key="product.id"
+          as-child
           size="sm"
-          variant="ghost"
-          data-testid="header-nav-features"
-          @click="emit('navigate', 'features')"
+          :variant="props.mode === product.id ? 'secondary' : 'ghost'"
         >
-          {{ $t('landing.navArchitecture') }}
+          <RouterLink
+            :to="product.routePath"
+            :data-testid="`header-nav-product-${product.id}`"
+          >
+            {{ $t(product.i18n.nameKey).replace(/^Operon\s+/, '') }}
+          </RouterLink>
         </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          data-testid="header-nav-security"
-          @click="emit('navigate', 'vault')"
-        >
-          {{ $t('landing.navSecurity') }}
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          data-testid="header-nav-faq"
-          @click="emit('navigate', 'faq')"
-        >
-          {{ $t('landing.navFaq') }}
-        </Button>
+
+        <template v-if="props.mode === 'browser'">
+          <Separator orientation="vertical" class="mx-1 h-4" />
+          <Button
+            size="sm"
+            variant="ghost"
+            data-testid="header-nav-features"
+            @click="emit('navigate', 'features')"
+          >
+            {{ $t('landing.navArchitecture') }}
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            data-testid="header-nav-security"
+            @click="emit('navigate', 'vault')"
+          >
+            {{ $t('landing.navSecurity') }}
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            data-testid="header-nav-faq"
+            @click="emit('navigate', 'faq')"
+          >
+            {{ $t('landing.navFaq') }}
+          </Button>
+        </template>
+
         <Button
           size="sm"
           variant="ghost"
@@ -156,6 +194,7 @@ const emit = defineEmits<{
         </div>
 
         <Button
+          v-if="props.mode === 'browser'"
           size="sm"
           data-testid="header-get-operon-btn"
           class="px-2.5 sm:px-3"
@@ -163,6 +202,34 @@ const emit = defineEmits<{
         >
           <Download data-icon="inline-start" />
           <span>{{ $t('landing.navGetOperon') }}</span>
+        </Button>
+
+        <Button
+          v-else-if="props.mode === 'quiz'"
+          as-child
+          size="sm"
+          data-testid="header-get-operon-btn"
+          class="px-2.5 sm:px-3"
+        >
+          <a
+            :href="EXTERNAL_URLS.quizApp"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>{{ $t('landing.quizOpenAppCta') }}</span>
+            <ExternalLink data-icon="inline-end" />
+          </a>
+        </Button>
+
+        <Button
+          v-else
+          size="sm"
+          data-testid="header-get-operon-btn"
+          class="px-2.5 sm:px-3"
+          @click="emit('navigate', 'products')"
+        >
+          <ArrowDown data-icon="inline-start" />
+          <span>{{ $t('landing.navExploreApps') }}</span>
         </Button>
 
         <DropdownMenu>
@@ -183,25 +250,45 @@ const emit = defineEmits<{
             class="w-56"
           >
             <DropdownMenuGroup>
-              <DropdownMenuItem
-                data-testid="mobile-nav-features"
-                @click="emit('navigate', 'features')"
-              >
-                {{ $t('landing.navArchitecture') }}
+              <DropdownMenuItem as-child data-testid="mobile-nav-home">
+                <RouterLink to="/">
+                  {{ $t('landing.navHome') }}
+                </RouterLink>
               </DropdownMenuItem>
               <DropdownMenuItem
-                data-testid="mobile-nav-security"
-                @click="emit('navigate', 'vault')"
+                v-for="product in OPERON_PRODUCTS"
+                :key="product.id"
+                as-child
+                :data-testid="`mobile-nav-product-${product.id}`"
               >
-                {{ $t('landing.navSecurity') }}
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                data-testid="mobile-nav-faq"
-                @click="emit('navigate', 'faq')"
-              >
-                {{ $t('landing.navFaq') }}
+                <RouterLink :to="product.routePath">
+                  {{ $t(product.i18n.nameKey) }}
+                </RouterLink>
               </DropdownMenuItem>
             </DropdownMenuGroup>
+            <template v-if="props.mode === 'browser'">
+              <DropdownMenuSeparator />
+              <DropdownMenuGroup>
+                <DropdownMenuItem
+                  data-testid="mobile-nav-features"
+                  @click="emit('navigate', 'features')"
+                >
+                  {{ $t('landing.navArchitecture') }}
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  data-testid="mobile-nav-security"
+                  @click="emit('navigate', 'vault')"
+                >
+                  {{ $t('landing.navSecurity') }}
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  data-testid="mobile-nav-faq"
+                  @click="emit('navigate', 'faq')"
+                >
+                  {{ $t('landing.navFaq') }}
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+            </template>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
               <DropdownMenuItem
