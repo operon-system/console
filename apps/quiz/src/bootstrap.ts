@@ -41,11 +41,22 @@ function dispatchToast(
   }
 }
 
+export function resolveDefaultQuizLocale(
+  offsetMinutes = new Date().getTimezoneOffset(),
+): 'en-US' | 'vi-VN' {
+  return offsetMinutes === -420 ? 'vi-VN' : 'en-US';
+}
+
 export async function bootstrap(
   namespace = import.meta.env.PROD ? 'operon-quiz' : 'operon-quiz-dev',
 ) {
   await initPreferences({
     namespace,
+    overrides: {
+      app: {
+        locale: resolveDefaultQuizLocale(),
+      },
+    },
   });
 
   const isNarrow =

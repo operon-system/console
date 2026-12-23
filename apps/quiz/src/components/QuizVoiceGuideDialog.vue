@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { SpeechDiagnosticsSnapshot } from '../utils/speech';
 
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import {
   Button,
@@ -15,27 +15,81 @@ import {
 } from '@operon-core/shadcn-ui';
 
 import {
+  CheckCircle2,
   Copy,
   ExternalLink,
   Globe,
   Monitor,
-  RefreshCw,
   Smartphone,
   Volume2,
 } from '@lucide/vue';
 
 import { $t } from '../locales';
-import { formatSpeechDiagnostics, getSpeechDiagnostics } from '../utils/speech';
+import {
+  formatSpeechDiagnostics,
+  getSpeechDiagnostics,
+  speakText,
+} from '../utils/speech';
 
 defineOptions({ name: 'QuizVoiceGuideDialog' });
 
 const open = defineModel<boolean>('open', { default: false });
 
-const isWindows =
-  globalThis.navigator !== undefined &&
-  /windows/i.test(globalThis.navigator.userAgent);
-
 const diagnostics = ref<null | SpeechDiagnosticsSnapshot>(null);
+
+type DeviceTarget =
+  | 'android'
+  | 'ios'
+  | 'other'
+  | 'windows-edge'
+  | 'windows-other';
+
+function detectDeviceTarget(): DeviceTarget {
+  const ua = globalThis.navigator?.userAgent ?? '';
+  if (/Android/i.test(ua)) return 'android';
+  if (/iPhone|iPad|iPod/i.test(ua)) return 'ios';
+  if (/Windows/i.test(ua)) {
+    return /Edg\//i.test(ua) ? 'windows-edge' : 'windows-other';
+  }
+  return 'other';
+}
+
+const deviceTarget = computed<DeviceTarget>(() => detectDeviceTarget());
+
+const activeGuide = computed(() => {
+  switch (deviceTarget.value) {
+    case 'android': {
+      return {
+        descKey: 'quiz.voiceGuideAndroidDesc',
+        icon: Smartphone,
+        titleKey: 'quiz.voiceGuideAndroidTitle',
+      };
+    }
+    case 'ios': {
+      return {
+        descKey: 'quiz.voiceGuideIosDesc',
+        icon: Smartphone,
+        titleKey: 'quiz.voiceGuideIosTitle',
+      };
+    }
+    case 'windows-other': {
+      return {
+        descKey: 'quiz.voiceGuideWindowsDesc',
+        icon: Monitor,
+        titleKey: 'quiz.voiceGuideWindowsTitle',
+      };
+    }
+    default: {
+      return {
+        descKey: 'quiz.voiceGuideEdgeDesc',
+        icon: Globe,
+        titleKey: 'quiz.voiceGuideEdgeTitle',
+      };
+    }
+  }
+});
+
+const hasViVoice = computed(() => (diagnostics.value?.viVoiceCount ?? 0) > 0);
 
 function refreshDiagnostics() {
   diagnostics.value = getSpeechDiagnostics();
@@ -49,38 +103,16 @@ watch(
   { immediate: true },
 );
 
-const items = [
-  {
-    descKey: 'quiz.voiceGuideEdgeDesc',
-    icon: Globe,
-    key: 'edge',
-    titleKey: 'quiz.voiceGuideEdgeTitle',
-  },
-  {
-    descKey: 'quiz.voiceGuideZhEdgeDesc',
-    icon: Globe,
-    key: 'zh',
-    titleKey: 'quiz.voiceGuideZhTitle',
-  },
-  {
-    descKey: 'quiz.voiceGuideWindowsDesc',
-    icon: Monitor,
-    key: 'windows',
-    titleKey: 'quiz.voiceGuideWindowsTitle',
-  },
-  {
-    descKey: 'quiz.voiceGuideAndroidDesc',
-    icon: Smartphone,
-    key: 'android',
-    titleKey: 'quiz.voiceGuideAndroidTitle',
-  },
-  {
-    descKey: 'quiz.voiceGuideIosDesc',
-    icon: Smartphone,
-    key: 'ios',
-    titleKey: 'quiz.voiceGuideIosTitle',
-  },
-] as const;
+function openWindowsSpeechSettings() {
+  globalThis.window?.open('ms-settings:speech', '_self');
+}
+
+function testVoice() {
+  refreshDiagnostics();
+  speakText($t('quiz.voiceGuideTestSample'), 'vi-VN', () => {
+    refreshDiagnostics();
+  });
+}
 
 async function copyLink() {
   try {
@@ -119,136 +151,96 @@ async function copyDiagnostics() {
         </DialogDescription>
       </DialogHeader>
 
-      <ul class="flex flex-col gap-2.5">
-        <li
-          v-for="item in items"
-          :key="item.titleKey"
-          class="flex items-start gap-3 rounded-lg border border-border/70 bg-muted/30 p-3"
-        >
-          <div
-            class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"
-          >
-            <component :is="item.icon" class="size-4" />
-          </div>
-          <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-            <div class="text-sm leading-snug font-medium">
-              {{ $t(item.titleKey) }}
-            </div>
-            <p class="text-xs leading-relaxed text-muted-foreground">
-              {{ $t(item.descKey) }}
-            </p>
-            <div v-if="item.key === 'windows' && isWindows" class="pt-1.5">
-              <Button
-                as-child
-                variant="outline"
-                size="sm"
-                class="h-7 gap-1.5 px-2.5 text-xs"
-              >
-                <a href="ms-settings:speech">
-                  <span>{{ $t('quiz.voiceGuideOpenWindowsSettings') }}</span>
-                  <ExternalLink data-icon="inline-end" class="size-3" />
-                </a>
-              </Button>
-            </div>
-          </div>
-        </li>
-      </ul>
-
       <div
-        v-if="diagnostics"
-        class="flex flex-col gap-2 rounded-lg border border-border/70 bg-muted/40 p-3 text-xs"
-        data-testid="quiz-voice-diagnostics"
+        class="flex items-start gap-3 rounded-lg border border-border/70 bg-muted/30 p-3.5"
+        :data-device="deviceTarget"
+        data-testid="quiz-voice-guide-card"
       >
-        <div class="flex items-center justify-between gap-2">
-          <span class="font-medium text-foreground">{{
-            $t('quiz.voiceDiagTitle')
-          }}</span>
-          <div class="flex items-center gap-1">
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              class="size-7"
-              :aria-label="$t('quiz.refresh')"
-              :title="$t('quiz.refresh')"
-              @click="refreshDiagnostics"
-            >
-              <RefreshCw class="size-3.5" />
-            </Button>
+        <div
+          class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"
+        >
+          <component :is="activeGuide.icon" class="size-4" />
+        </div>
+        <div class="flex min-w-0 flex-1 flex-col gap-1.5">
+          <div class="text-sm leading-snug font-medium">
+            {{ $t(activeGuide.titleKey) }}
+          </div>
+          <p class="text-xs leading-relaxed text-muted-foreground">
+            {{ $t(activeGuide.descKey) }}
+          </p>
+          <div
+            v-if="deviceTarget === 'windows-other'"
+            class="flex flex-wrap gap-2 pt-1"
+          >
             <Button
               type="button"
               variant="outline"
               size="sm"
-              class="h-7 gap-1 px-2 text-xs"
-              @click="copyDiagnostics"
+              class="h-8 gap-1.5 text-xs"
+              data-testid="quiz-open-win-speech"
+              @click="openWindowsSpeechSettings"
             >
-              <Copy class="size-3" />
-              <span>{{ $t('quiz.voiceDiagCopyBtn') }}</span>
+              <ExternalLink class="size-3.5" />
+              <span>{{ $t('quiz.voiceGuideOpenWinSettings') }}</span>
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              class="h-8 gap-1.5 text-xs"
+              @click="copyLink"
+            >
+              <Copy class="size-3.5" />
+              <span>{{ $t('quiz.voiceGuideCopyLink') }}</span>
             </Button>
           </div>
         </div>
-        <div
-          class="font-mono text-[11px] leading-relaxed text-muted-foreground"
-        >
-          <div>
-            {{
-              $t('quiz.voiceDiagVoices', {
-                total: diagnostics.voicesCount,
-                viCount: diagnostics.viVoiceCount,
-              })
-            }}
-          </div>
-          <div class="truncate">
-            {{
-              $t('quiz.voiceDiagMatched', {
-                voice: diagnostics.matchedViVoice ?? $t('quiz.voiceDiagNone'),
-              })
-            }}
-          </div>
-          <div>
-            {{
-              $t('quiz.voiceDiagZhVoices', {
-                zhCount: diagnostics.zhVoiceCount,
-              })
-            }}
-          </div>
-          <div class="truncate">
-            {{
-              $t('quiz.voiceDiagZhMatched', {
-                voice: diagnostics.matchedZhVoice ?? $t('quiz.voiceDiagNone'),
-              })
-            }}
-          </div>
-        </div>
-        <div
-          v-if="diagnostics.logs.length > 0"
-          class="max-h-28 overflow-y-auto rounded border border-border/60 bg-background/70 p-2 font-mono text-[11px] leading-snug text-muted-foreground"
-        >
-          <div
-            v-for="(entry, idx) in diagnostics.logs.slice(-6).reverse()"
-            :key="`${entry.at}-${idx}`"
-            class="break-all"
+      </div>
+
+      <div
+        v-if="diagnostics"
+        class="flex items-center justify-between gap-3 rounded-lg border border-border/70 bg-muted/20 px-3.5 py-2.5 text-xs"
+        data-testid="quiz-voice-diagnostics"
+      >
+        <div class="flex min-w-0 items-center gap-2">
+          <CheckCircle2
+            v-if="hasViVoice"
+            class="size-4 shrink-0 text-success"
+          />
+          <span
+            :class="hasViVoice ? 'text-foreground' : 'text-muted-foreground'"
           >
-            [{{ entry.at.slice(11, 19) }}] {{ entry.level }} {{ entry.event }}
-            <span v-if="entry.detail">
-              {{ JSON.stringify(entry.detail) }}
-            </span>
-          </div>
+            {{
+              hasViVoice
+                ? $t('quiz.voiceGuideStatusReady', {
+                    viCount: diagnostics.viVoiceCount,
+                    zhCount: diagnostics.zhVoiceCount,
+                  })
+                : $t('quiz.voiceGuideStatusMissing')
+            }}
+          </span>
         </div>
-        <div v-else class="text-[11px] text-muted-foreground">
-          {{ $t('quiz.voiceDiagEmpty') }}
-        </div>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          class="h-7 shrink-0 px-2 text-xs text-muted-foreground"
+          @click="copyDiagnostics"
+        >
+          {{ $t('quiz.voiceDiagCopyBtn') }}
+        </Button>
       </div>
 
       <DialogFooter class="flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <Button
           type="button"
           variant="outline"
-          class="min-h-10 sm:min-h-9"
-          @click="copyLink"
+          class="min-h-10 gap-1.5 sm:min-h-9"
+          data-testid="quiz-voice-test-btn"
+          @click="testVoice"
         >
-          <Copy data-icon="inline-start" />
-          <span>{{ $t('quiz.voiceGuideCopyLink') }}</span>
+          <Volume2 class="size-4" />
+          <span>{{ $t('quiz.voiceGuideTestBtn') }}</span>
         </Button>
         <Button type="button" class="min-h-10 sm:min-h-9" @click="open = false">
           {{ $t('quiz.installDone') }}

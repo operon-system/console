@@ -1,5 +1,9 @@
+import { mount } from '@vue/test-utils';
+
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { resolveDefaultQuizLocale } from '../bootstrap';
+import QuizVoiceGuideDialog from '../components/QuizVoiceGuideDialog.vue';
 import {
   cleanSpeechText,
   clearSpeechDiagnostics,
@@ -359,5 +363,47 @@ describe('speech helpers', () => {
     expect(diag.zhVoiceCount).toBe(1);
     expect(diag.matchedZhVoice).toContain('Xiaoxiao');
     vi.unstubAllGlobals();
+  });
+});
+
+describe('quiz default locale and voice guide UX', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('defaults to vi-VN in GMT+7 (-420 min) and en-US otherwise', () => {
+    expect(resolveDefaultQuizLocale(-420)).toBe('vi-VN');
+    expect(resolveDefaultQuizLocale(0)).toBe('en-US');
+    expect(resolveDefaultQuizLocale(480)).toBe('en-US');
+  });
+
+  it('shows only the matching OS card and Windows speech settings trigger', () => {
+    vi.stubGlobal('navigator', {
+      userAgent:
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36',
+    });
+    const wrapper = mount(QuizVoiceGuideDialog, {
+      global: {
+        mocks: { $t: (key: string) => key },
+        stubs: {
+          Dialog: { template: '<div><slot /></div>' },
+          DialogContent: { template: '<div><slot /></div>' },
+          DialogDescription: { template: '<div><slot /></div>' },
+          DialogFooter: { template: '<div><slot /></div>' },
+          DialogHeader: { template: '<div><slot /></div>' },
+          DialogTitle: { template: '<div><slot /></div>' },
+        },
+      },
+      props: { open: true },
+    });
+
+    const card = wrapper.get('[data-testid="quiz-voice-guide-card"]');
+    expect(card.attributes('data-device')).toBe('windows-other');
+    expect(wrapper.find('[data-testid="quiz-open-win-speech"]').exists()).toBe(
+      true,
+    );
+    expect(wrapper.find('[data-testid="quiz-voice-test-btn"]').exists()).toBe(
+      true,
+    );
   });
 });
