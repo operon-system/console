@@ -4,11 +4,11 @@
   "quizzes": [
     {
       "id": "quiz_pack_phong-van-em-tl-architect-vi",
-      "title": "Phỏng vấn EM / Tech Lead / Architect (90 câu toàn diện)",
-      "description": "90 câu trắc nghiệm ôn phỏng vấn riêng tư phủ trọn CV (Tháng 12/2026), tất cả bài viết kiến trúc trên tuquet.com, câu hỏi xoáy ngược, sizing định lượng, debug/code trace và 10 câu luyện tiếng Anh. Kèm 8 bài học (có kịch bản nói mẫu VI/EN & khung STAR), 33 thẻ thuật ngữ và 8 bảng so sánh.",
+      "title": "Phỏng vấn EM / Tech Lead / Architect (90 câu — Tiếng Việt)",
+      "description": "90 câu trắc nghiệm tiếng Việt ôn phỏng vấn toàn diện: phủ trọn CV (Tháng 12/2026), tất cả bài viết kiến trúc trên tuquet.com, sizing định lượng, debug/code trace, quản lý đội ngũ & 10 câu xoáy ngược thực chiến. Kèm 8 bài học (kịch bản nói mẫu & khung STAR), 33 thẻ thuật ngữ và 8 bảng so sánh.",
       "category": "interview",
       "difficulty": "medium",
-      "source": "local:phong-van-em-tl-architect-vi@1",
+      "source": "local:phong-van-em-tl-architect-vi@2",
       "tags": [
         "interview",
         "leadership",
@@ -18,7 +18,7 @@
         "crawler",
         "on-premise",
         "ai",
-        "english"
+        "deep-dive"
       ],
       "createdAt": "2026-12-23T04:00:00.000Z",
       "updatedAt": "2026-12-23T04:00:00.000Z"
@@ -2721,29 +2721,29 @@
     },
     {
       "correctIndices": [
-        3
+        1
       ],
       "durationSeconds": 60,
-      "explanation": "Câu ngắn, rõ, dễ nói ở mức working conversational. Tập đọc to 3 lần cho trơn miệng. Nói mẫu: \"Now I am a Technical Leader at CMC Global, about 70% hands-on, leading a 6-person squad on VinFast Digital Twin across nearly 30 markets.\"",
+      "explanation": "Ở cấp Tech Lead/EM, người hỏi luôn nghe kỹ chữ \"tôi\" vs \"chúng tôi\". Nói rõ ranh giới giúp tăng uy tín rất mạnh. Nói mẫu: \"Tôi trực tiếp chốt kiến trúc, hợp đồng API và gỡ các nút thắt hiệu năng/tích hợp rủi ro cao; phần triển khai từng màn hình, test và vận hành hằng ngày giao rõ cho từng owner trong squad 6 người.\"",
       "mediaContent": "",
       "mediaType": "none",
       "options": [
-        "\"Today I manage 12 engineers directly on VinFast and Lotte, after stepping down because my former company lacked technical vision.\"",
-        "\"I started in 2014 doing WordPress, CakePHP, Spring Batch, Vue, Angular, .NET, Golang, Rust, Playwright, Tauri, and SQLite for many companies.\"",
-        "\"I am a visionary innovator driving bleeding-edge microservices at SocialBeat, processing 20M press articles/day on Apache Doris across 30 countries.\"",
-        "\"10+ years fullstack to CPO. Now TL at CMC Global (~70% hands-on, VinFast ~30 markets, Lotte in parallel); before that CPO of 12 at iCOMM. Side labs: Operon & Hugo BBQ.\""
+        "Liệt kê vai trò từng thành viên trong nhóm rồi nhận mình chỉ ngồi duyệt lịch họp",
+        "Tách rõ phần bạn sở hữu (kiến trúc, contract, nút thắt khó) và phần giao squad làm",
+        "Khẳng định mình trực tiếp thiết kế và viết hầu hết mã nguồn quan trọng của dự án",
+        "Nói chung \"tất cả đều do cả team phối hợp cùng làm\" để nghe khiêm tốn và hòa đồng"
       ],
-      "points": 1,
-      "question": "[EN Pitch] Which short English self-introduction is clearest, most natural, and strictly accurate to your CV?",
+      "points": 2,
+      "question": "Khi interviewer xoáy: \"Ở VinFast/Lotte/iCOMM cái gì là BẠN làm trực tiếp, cái gì là team làm?\", cách trả lời đáng tin nhất là gì?",
       "questionType": "single",
-      "analogy": "Think clean spoken English — easy to say out loud without tripping over complex clauses.",
-      "hint": "Short sentences, active voice, exact CV metrics, no buzzword fluff.",
-      "level": "understand",
-      "topic": "english-interview",
+      "analogy": "Nhạc trưởng kể rõ đoạn nào mình viết phối khí, đoạn nào nghệ sĩ khác biểu diễn chính.",
+      "hint": "Phân tách rõ phần bạn chốt/code trực tiếp và phần giao cho thành viên.",
+      "level": "apply",
+      "topic": "deep-dive-vn",
       "optionExplanations": {
-        "0": "Inaccurate team setup (6-person squads) and negative framing about a former employer.",
-        "1": "Sounds like reading a tool inventory, burying leadership impact.",
-        "2": "Buzzword fluff AND mixes up VinFast DTC (~20M/day, Doris) with SocialBeat."
+        "0": "Hạ thấp đóng góp kỹ thuật ~70% hands-on và vai trò kiến trúc của bạn.",
+        "2": "Nghe phóng đại và tạo tín hiệu xấu về khả năng giao quyền của một leader.",
+        "3": "Khó giúp Hiring Manager đánh giá đúng năng lực và đóng góp thật của riêng bạn."
       },
       "id": "qq_iv_081",
       "quizId": "quiz_pack_phong-van-em-tl-architect-vi",
@@ -2756,27 +2756,27 @@
       "correctIndices": [
         3
       ],
-      "durationSeconds": 45,
-      "explanation": "Luyện phát âm trôi cụm: \"cut grouped DTC queries from about 30 seconds to 150 milliseconds on ~20M records/day\". Nói mẫu: \"We cut grouped DTC query time from ~30s to ~150ms on ~20M records/day using Apache Doris, keeping the UI at 60 fps.\"",
+      "durationSeconds": 60,
+      "explanation": "Luôn theo thứ tự: đo query plan & metrics → tối ưu partition/sort key/truy vấn → pre-aggregation/materialized view → rồi mới cân nhắc cache hoặc nâng phần cứng. Nói mẫu: \"Bước đầu luôn là đo query plan xem đang full-scan hay skew ở đâu, siết lọc theo thời gian/partition và bỏ cột thừa, sau đó mới tính tới pre-aggregation hay cache.\"",
       "mediaContent": "",
       "mediaType": "none",
       "options": [
-        "\"We revolutionized vehicle dashboards so everything became way faster globally.\"",
-        "\"I personally redesigned ECU firmware so diagnostic packets returned under 150ms.\"",
-        "\"We moved Umami to Apache Doris, cutting queries from 30s to 150ms in Korea.\"",
-        "\"We cut grouped DTC queries from ~30s to ~150ms on ~20M records/day at 60 fps.\""
+        "Dựng ngay cụm Redis cluster phủ cache toàn bộ mọi truy vấn có thể xảy ra trước tiên",
+        "Chuyển toàn bộ logic gom nhóm dữ liệu từ database lên trình duyệt client tự tính toán",
+        "Tăng gấp ba lần CPU và RAM cho node database hiện tại để giảm ngay độ trễ tức thì",
+        "Đo query plan, kiểm tra partition/khóa phân vùng, bỏ cột thừa rồi mới tối ưu OLAP"
       ],
-      "points": 1,
-      "question": "[EN Metric] How do you clearly explain your biggest VinFast Digital Twin performance win in one sentence?",
+      "points": 2,
+      "question": "Nếu được hỏi \"Truy vấn DTC từ ~30s xuống ~150ms, bước ĐẦU TIÊN bạn làm trước khi nghĩ đến đổi DB hay thêm cache là gì?\", đáp án đúng nhất là gì?",
       "questionType": "single",
-      "analogy": "Hit the numbers cleanly: 30s -> 150ms, 20M/day, 60fps.",
-      "hint": "Action + metric before/after + volume + UI result.",
-      "level": "understand",
-      "topic": "english-interview",
+      "analogy": "Bác sĩ xét nghiệm tìm đúng chỗ tắc mạch trước khi quyết định mổ thay ống.",
+      "hint": "Đo trước khi tối ưu — không đoán mò và không vội thêm hạ tầng mới.",
+      "level": "apply",
+      "topic": "deep-dive-vn",
       "optionExplanations": {
-        "0": "No numbers, vague marketing words.",
-        "1": "Misstates your role (software/telemetry portal TL, not ECU firmware).",
-        "2": "Scrambles three separate projects (iCOMM Umami, VinFast DTC, Lotte Korea)."
+        "0": "Chưa đo nguyên nhân gốc; cache sai còn gây stale data và tăng độ phức tạp.",
+        "1": "Kéo triệu bản ghi về trình duyệt sẽ làm nghẽn mạng và treo tab ngay.",
+        "2": "Đốt tiền hạ tầng nhưng không sửa query quét toàn bảng (full scan)."
       },
       "id": "qq_iv_082",
       "quizId": "quiz_pack_phong-van-em-tl-architect-vi",
@@ -2789,27 +2789,27 @@
       "correctIndices": [
         1
       ],
-      "durationSeconds": 45,
-      "explanation": "Cụm từ vàng: **\"Just to clarify...\"** — lịch sự, chuẩn xác và kiểm soát tốt câu chuyện. Nói mẫu: \"Just to clarify the number: 20 million records/day is from VinFast DTC, not SocialBeat — let me walk you through the tiered crawler architecture instead.\"",
+      "durationSeconds": 60,
+      "explanation": "Đừng chọn công nghệ theo trend — chọn theo mẫu đọc/ghi thực tế. Nói mẫu: \"Tôi chia theo mẫu truy cập: PostgreSQL giữ cấu hình, giao dịch và audit; Solr lo full-text và lọc đa chiều; còn Doris/ClickHouse gánh aggregation OLAP quy mô lớn.\"",
       "mediaContent": "",
       "mediaType": "none",
       "options": [
-        "\"I do not remember traffic sizes on past projects; let us discuss leadership instead.\"",
-        "\"Just to clarify: 20M/day is VinFast DTC, not SocialBeat — happy to walk through our tiered crawler.\"",
-        "\"Sorry, I cannot share anything about SocialBeat crawling because of NDA.\"",
-        "\"Yes, crawling 20M articles/day was hard, so we switched SocialBeat to Doris.\""
+        "Dùng Apache Solr lưu giao dịch thanh toán và bảng phân quyền để tăng tốc truy xuất",
+        "PostgreSQL cho OLTP/cấu hình; Solr cho full-text; Doris/ClickHouse cho tổng hợp OLAP",
+        "Dùng ClickHouse làm database chính thay PostgreSQL cho cấu hình, giao dịch và CRUD",
+        "Dùng một mình PostgreSQL cho cả full-text tiếng Việt lẫn tổng hợp hàng tỷ bản ghi"
       ],
-      "points": 1,
-      "question": "[EN Accuracy] The interviewer accidentally asks: \"How did you crawl 20M records/day at SocialBeat?\" What is the cleanest English response?",
+      "points": 2,
+      "question": "Khi nào một hệ thống nên chọn PostgreSQL, khi nào chọn Apache Solr, và khi nào chọn OLAP (Apache Doris / ClickHouse)?",
       "questionType": "single",
-      "analogy": "Be polite, direct, and confident — no awkward apology.",
-      "hint": "Politely correct the number first, then pivot to the architecture.",
-      "level": "understand",
-      "topic": "english-interview",
+      "analogy": "Mỗi loại kho thiết kế cho đúng thao tác: sổ thu chi, mục lục thư viện, máy thống kê lớn.",
+      "hint": "Tách theo 3 mẫu truy cập: giao dịch OLTP, tìm kiếm toàn văn, tổng hợp chuỗi thời gian lớn.",
+      "level": "apply",
+      "topic": "deep-dive-vn",
       "optionExplanations": {
-        "0": "Sounds unprepared and weakens credibility.",
-        "2": "Shuts down a great chance to showcase architecture you can safely discuss.",
-        "3": "Confirms a wrong number and mixes up the database."
+        "0": "Solr không đảm bảo giao dịch ACID như PostgreSQL.",
+        "2": "OLAP dạng cột không tối ưu cho cập nhật/xóa từng dòng liên tục kiểu OLTP.",
+        "3": "Sẽ nhanh chóng nghẽn độ trễ khi tìm kiếm đa chiều hoặc aggregation OLAP lớn."
       },
       "id": "qq_iv_083",
       "quizId": "quiz_pack_phong-van-em-tl-architect-vi",
@@ -2822,27 +2822,27 @@
       "correctIndices": [
         0
       ],
-      "durationSeconds": 45,
-      "explanation": "Phù hợp cho câu hỏi \"Tell me about handling competing priorities\". Nói mẫu: \"We delivered Lotte World Phase 1 on schedule alongside VinFast by separating ownership, locking API contracts early, and keeping two focused 6-person squads.\"",
+      "durationSeconds": 60,
+      "explanation": "Kiến trúc tốt là dễ tách *khi thật sự cần*, không phải tách sẵn cho đẹp sơ đồ. Nói mẫu: \"Với squad 6 người, tôi ưu tiên ranh giới module rõ ràng trước rồi chỉ tách microservice hoặc micro-frontend khi có nhu cầu scale độc lập hoặc nhiều team cùng sở hữu.\"",
       "mediaContent": "",
       "mediaType": "none",
       "options": [
-        "\"Clear ownership, API contracts, and two separate 6-person squads let us ship Lotte on time.\"",
-        "\"We paused VinFast for one month so everyone could finish Lotte Phase 1.\"",
-        "\"I worked weekends handling critical tasks on both apps myself to prevent delays.\"",
-        "\"One shared chat let engineers grab whichever ticket looked urgent each day.\""
+        "Modular monolith rõ ranh giới trước; chỉ tách khi tải độc lập hoặc đội ngũ đủ lớn",
+        "Nên tách sẵn càng nhiều service càng tốt để sau này đỡ phải tái cấu trúc mã nguồn",
+        "Microservices chỉ cần thiết cho công ty nước ngoài còn sản phẩm Việt Nam không cần",
+        "Micro-frontends bắt buộc triển khai khi ứng dụng web có trên ba trang điều hướng"
       ],
-      "points": 1,
-      "question": "[EN Parallel Delivery] How do you highlight delivering Lotte World Phase 1 while leading VinFast?",
+      "points": 2,
+      "question": "Với đội ngũ chỉ khoảng 6 người, phản biện nào chuẩn nhất khi bị hỏi \"Vì sao không tách microservices và micro-frontends ngay từ đầu?\"",
       "questionType": "single",
-      "analogy": "State the constraint, the mechanism, and the outcome in two crisp lines.",
-      "hint": "Clear boundaries, contracts, on-schedule delivery.",
-      "level": "understand",
-      "topic": "english-interview",
+      "analogy": "Mở 1 quán ăn 6 nhân viên mà xây 6 căn bếp cách nhau 2 km chỉ tốn tiền đi lại.",
+      "hint": "Kiến trúc phải khớp quy mô đội ngũ (Conway’s Law) và tốc độ thay đổi thực tế.",
+      "level": "apply",
+      "topic": "deep-dive-vn",
       "optionExplanations": {
-        "1": "Factually wrong and shows weak multi-project planning.",
-        "2": "Signals poor delegation and unsustainable management.",
-        "3": "Opposite of good delivery governance."
+        "1": "Dễ over-engineering: tốn chi phí CI/CD, tracing, lỗi mạng và debug chéo quá sớm.",
+        "2": "Sai bản chất — quyết định dựa trên tải, ranh giới sở hữu và quy mô team, không theo quốc gia.",
+        "3": "Quá sớm; thiết kế module rõ ràng trong 1 app/monorepo dễ bảo trì hơn nhiều."
       },
       "id": "qq_iv_084",
       "quizId": "quiz_pack_phong-van-em-tl-architect-vi",
@@ -2853,29 +2853,29 @@
     },
     {
       "correctIndices": [
-        1
+        3
       ],
-      "durationSeconds": 45,
-      "explanation": "Tập nói chuỗi động từ: *pull once → sample in FFmpeg → run AI & ROI → emit JSON + snapshot*. Nói mẫu: \"We separate the media plane from the event plane: sample frames over TCP, apply AI outputs and virtual fences, then publish JSON events and one snapshot to Kafka.\"",
+      "durationSeconds": 60,
+      "explanation": "Tốc độ viết code tăng nhưng nếu thời gian review và bug production phình lên thì phải siết lại spec, glossary và CI gate. Nói mẫu: \"Tôi không đo số dòng code AI viết ra; tôi theo dõi cycle time, thời gian review, độ pass CI và tỷ lệ regression sau release để chắc chắn AI giúp team giao nhanh mà vẫn sạch.\"",
       "mediaContent": "",
       "mediaType": "none",
       "options": [
-        "\"We store raw RTSP in PostgreSQL and run SQL queries to spot license plates.\"",
-        "\"Pull once via relay, sample in FFmpeg/TCP, run AI & ROI, emit JSON + snapshot to Kafka.\"",
-        "\"We send 30 FPS raw video straight to browsers over HTTP polling every second.\"",
-        "\"We built custom chips inside every camera so no backend GPUs are needed.\""
+        "Tổng số dòng code do AI sinh ra và số lượt gọi prompt trung bình của từng kỹ sư",
+        "Tỷ lệ phần trăm pull request được ghép thẳng không cần người duyệt code thủ công",
+        "Số lượng công cụ AI mới nhất mà cả nhóm đã đăng ký dùng thử trong cùng một quý",
+        "Cycle time, tỷ lệ lỗi regression sau merge, thời gian review và độ pass cổng CI"
       ],
-      "points": 1,
-      "question": "[EN RTSP] Which short English summary accurately explains how you turn an RTSP camera stream into searchable events?",
+      "points": 2,
+      "question": "Khi dẫn dắt team dùng AI coding agent, chỉ số nào đo ĐÚNG hiệu quả thật (thay vì số ảo)?",
       "questionType": "single",
-      "analogy": "Simple verbs beat heavy academic jargon when speaking English in an interview.",
-      "hint": "Separate video plane from event plane + FFmpeg sampling + AI + snapshot.",
-      "level": "understand",
-      "topic": "english-interview",
+      "analogy": "Đo số ngôi nhà hoàn thiện đạt chuẩn, không đo số viên gạch ném ra khỏi xe.",
+      "hint": "Code sinh nhanh mà lỗi quay lại production nhiều hơn thì năng suất thực âm.",
+      "level": "apply",
+      "topic": "deep-dive-vn",
       "optionExplanations": {
-        "0": "Architecturally broken.",
-        "2": "Impossible at thousands-of-cameras scale.",
-        "3": "Inaccurate — your team integrated AI outputs and real-time pipelines."
+        "0": "Số dòng code cao không đồng nghĩa giá trị cao, thậm chí hay kèm code thừa và lỗi.",
+        "1": "Bỏ human review làm tăng mạnh rủi ro kiến trúc, nghiệp vụ lõi và bảo mật.",
+        "2": "Đó là chỉ số FOMO, không đo chất lượng hay tốc độ bàn giao thật."
       },
       "id": "qq_iv_085",
       "quizId": "quiz_pack_phong-van-em-tl-architect-vi",
@@ -2888,27 +2888,27 @@
       "correctIndices": [
         2
       ],
-      "durationSeconds": 45,
-      "explanation": "Rất hiệu quả khi được hỏi: *\"What is a technical decision you reversed?\"* Nói mẫu: \"Removing cloud sync was my hardest but best cut — it eliminated schema drift, offline spinners, and unnecessary exposure of cookies and proxy passwords.\"",
+      "durationSeconds": 60,
+      "explanation": "Nhẩm nhanh 5.000 × 2 Mbps = ~10 Gbps ingress (~108 TB/ngày nếu đẩy cloud!), snapshot ~200 GB/ngày → bắt buộc chia cell (sharding theo khu vực/quận), mỗi cell tự lo relay + GPU + Kafka partition riêng. Nói mẫu: \"Ở 5.000 camera (~10 Gbps ingress), mạng đầu vào, GPU decode và kho ảnh vỡ trước — cách xử lý là chia cell theo khu vực để mỗi cụm tự chịu tải và cô lập sự cố.\"",
       "mediaContent": "",
       "mediaType": "none",
       "options": [
-        "\"Rust lacked mature HTTPS clients for connecting reliably to hosted Postgres.\"",
-        "\"Cloud sync worked fine, I just grew tired of maintaining it over one weekend.\"",
-        "\"Cloud sync caused schema drift, spinners & secret risk — I cut it to 100% local-first.\"",
-        "\"I wrapped every schema mismatch behind fallback adapters to hide UI errors.\""
+        "Kích thước font chữ hiển thị trên dashboard bản đồ sẽ làm sập trình duyệt trước tiên",
+        "Nâng cấp gói tên miền DNS lên cao hơn là đủ giải quyết toàn bộ tải 5.000 camera",
+        "Băng thông ingress (~10 Gbps), GPU decode & ổ ảnh; chia cell theo cụm khu vực độc lập",
+        "Dồn toàn bộ 5.000 luồng video vào cùng 1 máy media relay lớn nhất để khỏi chia tải"
       ],
-      "points": 1,
-      "question": "[EN Tough Decision] How do you explain dropping cloud sync in Operon in plain, confident English?",
+      "points": 2,
+      "question": "Nếu bị xoáy: \"Bài toán camera tăng từ 1.000 lên 5.000 camera, thứ gì vỡ ĐẦU TIÊN và bạn cô lập thế nào?\"",
       "questionType": "single",
-      "analogy": "Sound pragmatic, not defensive about deleting old work.",
-      "hint": "Keep sentences direct: problem -> decision -> result.",
-      "level": "understand",
-      "topic": "english-interview",
+      "analogy": "Cả 5 tuyến phố đổ chung vào 1 ngã tư thì vỡ ngay từ cửa ngõ, không chỉ trong phòng xử lý.",
+      "hint": "1.000 cam 2 Mbps đã là ~2 Gbps; lên 5.000 cam là ~10 Gbps!",
+      "level": "apply",
+      "topic": "deep-dive-vn",
       "optionExplanations": {
-        "0": "Technically wrong.",
-        "1": "Sounds undisciplined rather than engineering-driven.",
-        "3": "Directly contradicts your fail-fast engineering principle."
+        "0": "Không phải nút thắt vật lý đầu tiên khi tăng 5× số camera.",
+        "1": "DNS không xử lý băng thông video hay GPU decode.",
+        "3": "Tạo điểm nghẽn và điểm chết duy nhất khổng lồ."
       },
       "id": "qq_iv_086",
       "quizId": "quiz_pack_phong-van-em-tl-architect-vi",
@@ -2919,29 +2919,29 @@
     },
     {
       "correctIndices": [
-        1
+        2
       ],
-      "durationSeconds": 45,
-      "explanation": "Gọn, dễ đọc và rất tự nhiên cho vị trí Engineering Manager. Nói mẫu: \"I lead with high autonomy and clear guardrails — single ownership, shared contracts, and CI — while staying ~70% hands-on to unblock risky work.\"",
+      "durationSeconds": 60,
+      "explanation": "Data quality monitoring phải đo đầu ra thực chất: tỷ lệ parse thiếu tiêu đề/ngày/tác giả, độ sụt bất thường số bài/giờ theo từng nguồn so với nền lịch sử. Nói mẫu: \"Trang đổi DOM hay trả vỏ HTML vẫn có thể trả HTTP 200, nên Command Center phải theo dõi tỷ lệ trường rỗng và biến động số bài/giờ theo từng nguồn để chặn mất dữ liệu âm thầm.\"",
       "mediaContent": "",
       "mediaType": "none",
       "options": [
-        "\"I skip 1-on-1s because PR comments already tell engineers how to grow.\"",
-        "\"High autonomy, clear guardrails (contracts/CI), ~70% hands-on, direct 1-on-1 feedback.\"",
-        "\"I check remote engineer screen status hourly so nobody slips during tight sprints.\"",
-        "\"I code critical architecture solo so junior engineers never slow delivery down.\""
+        "Do mã `200 OK` tự động kích hoạt chế độ xóa sạch nội dung trước khi lưu vào Queue",
+        "Vì giao thức HTTP `200 OK` không bao giờ cho phép tải kèm văn bản tiếng Việt UTF-8",
+        "Trang đổi DOM hoặc trả vỏ rỗng vẫn ra 200; cần đo tỷ lệ trường rỗng & số bài/giờ",
+        "Chỉ cần kiểm tra dung lượng RAM còn trống của worker là phát hiện đủ mọi lỗi parse"
       ],
-      "points": 1,
-      "question": "[EN Leadership Style] Which English answer best captures your management style?",
+      "points": 2,
+      "question": "Với crawler SocialBeat, vì sao chỉ theo dõi mã HTTP `200 OK` vẫn có thể bị MẤT DỮ LIỆU ÂM THẦM (silent failure)?",
       "questionType": "single",
-      "analogy": "Clear guardrails beat constant babysitting.",
-      "hint": "Clear ownership + guardrails + hands-on + no micromanaging.",
-      "level": "understand",
-      "topic": "english-interview",
+      "analogy": "Bưu tá vẫn báo giao thành công dù bên trong phong bì chỉ là tờ giấy trắng.",
+      "hint": "Trang tin đổi HTML/class hoặc trả trang thông báo nhẹ vẫn có thể gửi mã 200.",
+      "level": "apply",
+      "topic": "deep-dive-vn",
       "optionExplanations": {
-        "0": "Weak people-leadership signal for EM/CPO level.",
-        "2": "Textbook micromanagement red flag.",
-        "3": "Creates a bottleneck and stops the team from growing."
+        "0": "Không có hành vi này trong chuẩn HTTP.",
+        "1": "HTTP 200 trả nội dung UTF-8 bình thường.",
+        "3": "RAM bình thường dù selector đang trả chuỗi rỗng."
       },
       "id": "qq_iv_087",
       "quizId": "quiz_pack_phong-van-em-tl-architect-vi",
@@ -2954,27 +2954,27 @@
       "correctIndices": [
         1
       ],
-      "durationSeconds": 45,
-      "explanation": "Cụm từ ăn điểm: **\"confirm the real goal\" + \"Scope/Time/Quality options\"**. Nói mẫu: \"Before saying yes or no, I confirm the goal behind the urgency and lay out clear Scope–Time–Quality options without compromising security or data integrity.\"",
+      "durationSeconds": 60,
+      "explanation": "Đa thị trường sạch đòi hỏi: chuẩn UTC ở storage/API (chỉ format theo timezone lúc hiển thị), quy tắc từng nước nằm ở config có schema/test rõ. Nói mẫu: \"Hệ thống lưu UTC và chuẩn hóa dữ liệu gốc, còn rule khác biệt giữa ~30 thị trường được đưa ra cấu hình có schema kiểm tra để mở rộng không phải chép code hay nhồi `if/else`.\"",
       "mediaContent": "",
       "mediaType": "none",
       "options": [
-        "\"Sure, we will work weekends and skip checks to hit Friday’s demo deadline.\"",
-        "\"Confirm the real goal, then offer Scope/Time/Quality options without cutting security.\"",
-        "\"Let me quietly delay one smaller feature and hope nobody notices on launch day.\"",
-        "\"Our sprint is completely locked — please submit that request for next quarter.\""
+        "Thêm chuỗi `if (country === \"...\")` trực tiếp vào từng controller và component React",
+        "Lưu UTC, chuẩn hóa đơn vị và đẩy rule/quy định từng thị trường ra config có kiểm thử",
+        "Ép toàn bộ người dùng ở gần 30 nước dùng chung múi giờ Việt Nam và cùng quy định",
+        "Sao chép thành 30 nhánh code Git riêng biệt, mỗi quốc gia bảo trì một bản phần mềm"
       ],
-      "points": 1,
-      "question": "[EN Pushback] How do you politely push back on an urgent mid-sprint request from an executive or client?",
+      "points": 2,
+      "question": "Với hệ thống phục vụ gần 30 quốc gia (như VinFast Digital Twin), cách thiết kế nào giúp thêm thị trường mới ít phải sửa code lõi nhất?",
       "questionType": "single",
-      "analogy": "Offer options instead of saying a flat \"no\".",
-      "hint": "Acknowledge goal -> present trade-offs -> never cut security.",
-      "level": "understand",
-      "topic": "english-interview",
+      "analogy": "Một khung máy chung, đổi thẻ cấu hình khi sang nước khác thay vì hàn lại mạch.",
+      "hint": "Tách quy tắc từng nước thành cấu hình thay vì rải `if/else` khắp code.",
+      "level": "apply",
+      "topic": "deep-dive-vn",
       "optionExplanations": {
-        "0": "Risks burnout and production incidents.",
-        "2": "Breaks stakeholder trust.",
-        "3": "Sounds inflexible and unhelpful."
+        "0": "Khó test, dễ vỡ chéo và rối nhanh khi thêm thị trường mới.",
+        "2": "Sai nghiệp vụ thực tế và quy định từng thị trường.",
+        "3": "Nhân 30 lần chi phí sửa lỗi và phát hành tính năng."
       },
       "id": "qq_iv_088",
       "quizId": "quiz_pack_phong-van-em-tl-architect-vi",
@@ -2985,29 +2985,29 @@
     },
     {
       "correctIndices": [
-        3
+        2
       ],
-      "durationSeconds": 45,
-      "explanation": "Nói bình tĩnh, tích cực và bám đúng động lực thật của bạn. Nói mẫu: \"I moved for larger global enterprise scale — VinFast across ~30 markets and Lotte in Korea — while staying ~70% hands-on on architecture.\"",
+      "durationSeconds": 60,
+      "explanation": "Năng lực kiến trúc thật nằm ở việc **biết dùng nhỏ khi bài toán nhỏ** và **dùng lớn khi bài toán lớn**. Nói mẫu: \"Với Hugo BBQ 9 cửa hàng, tôi chọn stack gọn nhất là Vue + Supabase Realtime để sửa nhanh theo vận hành thật, tối ưu thao tác tại bàn/bếp và tránh over-engineering.\"",
       "mediaContent": "",
       "mediaType": "none",
       "options": [
-        "\"My old company let me go because product teams missed their annual KPIs.\"",
-        "\"CPO and Tech Lead mean the same thing locally, so nothing really changed.\"",
-        "\"Executive meetings became too stressful, so I stepped into a smaller role.\"",
-        "\"Moved for global enterprise scale (VinFast ~30 markets, Lotte) while staying ~70% hands-on.\""
+        "Dùng toàn bộ quy trình duyệt 6 vòng nghiêm ngặt trước khi sửa một nút gọi món nhỏ",
+        "Tắt lưu lịch sử đơn hàng và đồng bộ thời gian thực để giảm thiểu chi phí cơ sở dữ liệu",
+        "Ưu tiên thao tác nhanh, gọn nhẹ (Vue + Supabase Realtime), chịu lỗi mạng và dễ bảo trì",
+        "Cố gắn thêm Kafka, Kubernetes và ClickHouse cho 9 cửa hàng để làm đẹp sơ đồ kiến trúc"
       ],
-      "points": 1,
-      "question": "[EN CPO -> TL] How do you frame moving from CPO (iCOMM, 12 people) to Technical Leader (CMC Global, 6 people) positively in English?",
+      "points": 2,
+      "question": "Nếu interviewer hỏi \"Với Hugo BBQ chạy thật cho 9 cửa hàng, bạn ưu tiên điều gì khác so với dự án enterprise lớn?\", câu trả lời sắc nhất là gì?",
       "questionType": "single",
-      "analogy": "Frame it as a deliberate move toward larger systems and sharper technical leverage.",
-      "hint": "Enterprise scale, global markets, staying close to architecture.",
-      "level": "understand",
-      "topic": "english-interview",
+      "analogy": "Bếp ăn thật cần con dao sắc, gọn và bền — không cần máy móc công nghiệp nặng nề.",
+      "hint": "Vận hành nhà hàng đông khách cần nhanh, gọn, dễ sửa và chịu mạng chập chờn.",
+      "level": "apply",
+      "topic": "deep-dive-vn",
       "optionExplanations": {
-        "0": "Misrepresents your track record (Team of the Year 2023) and raises concerns.",
-        "1": "Evades the question rather than giving a thoughtful career narrative.",
-        "2": "Lowers perceived ambition and leadership ownership."
+        "0": "Mất tốc độ phản hồi với nhu cầu vận hành thực tế hằng ngày của quán.",
+        "1": "Làm mất dữ liệu bán hàng và gây sót/chồng món giữa bàn và bếp.",
+        "3": "Over-engineering nặng, tốn chi phí vận hành và không mang lại giá trị tương xứng."
       },
       "id": "qq_iv_089",
       "quizId": "quiz_pack_phong-van-em-tl-architect-vi",
@@ -3018,29 +3018,29 @@
     },
     {
       "correctIndices": [
-        0
+        3
       ],
       "durationSeconds": 45,
-      "explanation": "Dễ nhớ, nói gọn 1 hơi, luôn tạo ấn tượng chủ động và thực tế. Nói mẫu: \"What is the biggest bottleneck for the team over the next six months, and what does success look like in the first 90 days?\"",
+      "explanation": "Hỏi rõ 3 điểm này vừa bảo vệ chính bạn vừa tạo ấn tượng chuyên nghiệp với Hiring Manager. Nói mẫu: \"Trước khi chốt, tôi luôn làm rõ 3 điều: tỷ lệ hands-on kỳ vọng, phạm vi quyền quyết định về kỹ thuật/nhân sự và thước đo thành công rõ ràng sau 90 ngày đầu.\"",
       "mediaContent": "",
       "mediaType": "none",
       "options": [
-        "\"What is the top 6-month bottleneck, and what defines success in the first 90 days?\"",
-        "\"How soon after joining can I be promoted into a VP or CTO title?\"",
-        "\"The job description is already crystal clear, so I have no questions left.\"",
-        "\"What are the lunch allowance, parking perks, and yearly outing schedule?\""
+        "Chỉ hỏi mức lương tháng cuối cùng, ngày bắt đầu và bỏ qua mọi câu hỏi về vai trò thật",
+        "Chờ tới khi kết thúc thử việc 2 tháng mới bắt đầu hỏi về mục tiêu và chỉ số đánh giá",
+        "Cam kết nhận mọi điều kiện và tỷ lệ trực đêm trước khi nghe rõ thực trạng sản phẩm",
+        "Hỏi thẳng tỷ lệ hands-on, quyền tự chủ kỹ thuật/nhân sự và cách đo thành công 90 ngày"
       ],
       "points": 1,
-      "question": "[EN Closing] Which closing question sounds strongest to ask an Engineering Director or VP?",
+      "question": "Khi trao đổi cuối buổi về kỳ vọng và quyết định nhận việc ở cấp EM / Tech Lead, yếu tố nào cần làm rõ để tránh \"nhận nhầm ghế\"?",
       "questionType": "single",
-      "analogy": "Ask questions that show you are already thinking like a partner, not just a job seeker.",
-      "hint": "Focus on impact, biggest bottleneck, and 90-day success.",
+      "analogy": "Nhận lái tàu thì cần hỏi rõ có quyền chỉnh tốc độ và đổi hướng khi thấy đá ngầm hay không.",
+      "hint": "Chức danh giống nhau nhưng quyền hạn và kỳ vọng ở mỗi công ty rất khác.",
       "level": "apply",
-      "topic": "english-interview",
+      "topic": "deep-dive-vn",
       "optionExplanations": {
-        "1": "Sounds premature before understanding the team and problems.",
-        "2": "Misses a chance to signal leadership curiosity.",
-        "3": "Fine for HR later, weak as your main question for a VP."
+        "0": "Dễ rơi vào tình trạng chức danh đẹp nhưng không có quyền quyết định hoặc lệch kỳ vọng.",
+        "1": "Quá muộn, dễ lệch hướng với kỳ vọng của sếp trực tiếp ngay từ tháng đầu.",
+        "2": "Thiếu thẩm định hai chiều của một ứng viên cấp quản lý."
       },
       "id": "qq_iv_090",
       "quizId": "quiz_pack_phong-van-em-tl-architect-vi",
@@ -3054,7 +3054,7 @@
     {
       "id": "phong-van-em-tl-architect-vi",
       "quizId": "quiz_pack_phong-van-em-tl-architect-vi",
-      "version": 1,
+      "version": 2,
       "installedAt": "2026-12-23T04:00:00.000Z",
       "lessons": [
         {
@@ -3159,16 +3159,16 @@
           "topic": "leadership-star"
         },
         {
-          "analogy": "Trong phỏng vấn tiếng Anh, 3 câu ngắn đúng ý luôn ăn đứt 1 câu dài đầy từ hoa mỹ nhưng vấp nhịp.",
+          "analogy": "Càng bị hỏi xoáy càng quay về 3 trụ: đo trước khi đoán, tách ranh giới rõ, và chọn quy mô vừa đủ bài toán.",
           "code": "",
-          "id": "lesson-english-interview",
-          "summary": "Đọc to 3 lần để trơn miệng — câu ngắn, rõ, không hoa mỹ:\n\n• Self-intro (45s): \"I have 10+ years building platforms from fullstack to CPO. Now I am a Technical Leader at CMC Global, about 70% hands-on, leading a 6-person squad on VinFast Digital Twin across nearly 30 markets. Earlier in 2025, I also delivered Lotte World Phase 1 in parallel. Before that, I led up to 12 people as CPO at iCOMM. Outside work, I build Operon and run Hugo BBQ POS for 9 branches.\"\n\n• Clarify number: \"Just to clarify: 20 million records/day is from VinFast DTC, not SocialBeat.\"\n• VinFast win: \"We cut grouped DTC query time from ~30s to ~150ms on ~20M records/day at 60 fps.\"\n• Tough cut: \"I removed cloud sync from Operon because of schema drift, offline spinners, and secret exposure.\"\n• Pushback: \"First let us confirm the real goal, then compare Scope, Time, and Quality options without cutting security.\"\n• Closing question: \"What is the biggest bottleneck over the next 6 months, and what makes the first 90 days successful?\"",
+          "id": "lesson-deep-dive-vn",
+          "summary": "Những câu hỏi xoáy ngược khó nhất khi phỏng vấn EM / Tech Lead bằng tiếng Việt:\n\n• \"Cái gì BẠN làm, cái gì team làm?\" → Tách rõ bạn sở hữu kiến trúc, contract, nút thắt rủi ro cao; squad sở hữu module cụ thể & vận hành.\n• \"Tối ưu ~30s → ~150ms làm gì trước?\" → Đo query plan, siết partition/khóa thời gian, bỏ cột thừa → pre-aggregation → mới tính cache/nâng máy.\n• \"PostgreSQL vs Solr vs Doris/ClickHouse?\" → Theo mẫu đọc/ghi: OLTP/config vs full-text vs aggregation OLAP lớn.\n• \"Sao không microservices ngay?\" → Team 6 người ưu tiên modular monolith rõ ranh giới; chỉ tách khi tải độc lập hoặc đủ team.\n• \"Đo hiệu quả AI coding?\" → Cycle time, thời gian review, pass CI, tỷ lệ regression (không đo số dòng code).\n• \"1.000 → 5.000 camera vỡ gì trước?\" → ~10 Gbps ingress, GPU decode, kho ảnh → chia cell theo khu vực.\n• \"Crawler bị mất dữ liệu âm thầm?\" → HTTP 200 vẫn có thể rỗng → theo dõi tỷ lệ trường rỗng & số bài/giờ.\n• \"Đa thị trường ~30 nước?\" → Lưu UTC, chuẩn hóa đơn vị, tách rule ra config có kiểm thử.\n• \"Dự án nhỏ (Hugo BBQ 9 quán)?\" → Stack gọn nhất giải bài toán thật (Vue + Supabase Realtime), không over-engineering.\n• \"Chốt cuối buổi:\" → Hỏi rõ tỷ lệ hands-on, quyền tự chủ và thước đo 90 ngày đầu.",
           "terms": [
-            "Working Conversational EN",
-            "Just to clarify"
+            "Rule-by-Config (Multi-Market)",
+            "Silent Failure (Rỗng âm thầm)"
           ],
-          "title": "8. Script tiếng Anh ngắn (Working Conversational)",
-          "topic": "english-interview"
+          "title": "8. Xoáy ngược thực chiến & Checklist tự nói tiếng Việt",
+          "topic": "deep-dive-vn"
         }
       ],
       "terms": [
@@ -3331,14 +3331,14 @@
           "topic": "leadership-star"
         },
         {
-          "definition": "Mức tiếng Anh trao đổi công việc trên CV: ưu tiên câu ngắn, rõ, động từ chủ động và con số chuẩn khi phỏng vấn quốc tế.",
-          "term": "Working Conversational EN",
-          "topic": "english-interview"
+          "definition": "Lưu dữ liệu gốc chuẩn (UTC, đơn vị thống nhất) và đưa quy định riêng giữa gần 30 thị trường ra file cấu hình có kiểm thử thay vì nhồi `if/else` vào code lõi.",
+          "term": "Rule-by-Config (Multi-Market)",
+          "topic": "deep-dive-vn"
         },
         {
-          "definition": "Cụm từ lịch sự, chuyên nghiệp để đính chính nhầm lẫn số liệu hoặc giả định sai của người phỏng vấn mà không tạo căng thẳng.",
-          "term": "Just to clarify",
-          "topic": "english-interview"
+          "definition": "Lỗi crawler vẫn trả HTTP 200 OK nhưng nội dung rỗng/sai do web đổi DOM; cần cảnh báo theo tỷ lệ trường rỗng và biến động số bài/giờ từng nguồn.",
+          "term": "Silent Failure (Rỗng âm thầm)",
+          "topic": "deep-dive-vn"
         }
       ],
       "comparisons": [
