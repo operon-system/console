@@ -9,8 +9,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { VxeUI } from 'vxe-pc-ui';
 
 import {
+  attachVxeCheckboxHeaderBinding,
   createClientVxeFetcher,
   isInteractiveVxeCellTarget,
+  OperonVxeCard,
   OperonVxeFooterMetrics,
   OperonVxeGrid,
   OperonVxePagination,
@@ -2502,5 +2504,187 @@ describe('operon vxe-table shadcn-vue adapter', () => {
     expect(api.viewMode.value).toBe('card');
     wrapper2.unmount();
     window.localStorage.removeItem(storageKey);
+  });
+
+  it('renders OperonVxeCard with equal-height footer, selected state, and checkbox toggle', async () => {
+    const onToggleSelect = vi.fn();
+    const wrapper = mount(OperonVxeCard, {
+      props: {
+        onToggleSelect,
+        selected: true,
+        selectLabel: 'Alpha',
+      },
+      slots: {
+        content: () => h('p', 'Body'),
+        footer: () => h('button', 'Action'),
+        header: () => h('h3', 'Alpha'),
+      },
+    });
+
+    const card = wrapper.find('[data-testid="vxe-card-item"]');
+    expect(card.attributes('data-selected')).toBe('true');
+    expect(card.classes()).toContain('h-full');
+    expect(wrapper.html()).toContain('mt-auto');
+
+    await wrapper.find('[data-testid="vxe-card-checkbox"]').trigger('click');
+    expect(onToggleSelect).toHaveBeenCalledTimes(1);
+    wrapper.unmount();
+  });
+
+  it('shows card-mode sort dropdown only in card mode when sortable options exist', () => {
+    const cardWrapper = mount(OperonVxeToolbar, {
+      props: {
+        onSortChange: vi.fn(),
+        onUpdateViewMode: vi.fn(),
+        sortOptions: [{ field: 'title', title: 'Title' }],
+        viewMode: 'card',
+      },
+    });
+    expect(cardWrapper.find('[data-testid="vxe-toolbar-sort"]').exists()).toBe(
+      true,
+    );
+    cardWrapper.unmount();
+
+    const tableWrapper = mount(OperonVxeToolbar, {
+      props: {
+        onSortChange: vi.fn(),
+        onUpdateViewMode: vi.fn(),
+        sortOptions: [{ field: 'title', title: 'Title' }],
+        viewMode: 'table',
+      },
+    });
+    expect(tableWrapper.find('[data-testid="vxe-toolbar-sort"]').exists()).toBe(
+      false,
+    );
+    tableWrapper.unmount();
+  });
+
+  it('reuses OperonVxeCheckboxHeader and renders load-more fallback in card mode', async () => {
+    const binding = {
+      clearSelection: vi.fn(async () => {}),
+      headerCheckboxState: ref<'indeterminate' | boolean>(false),
+      invertLoadedSelection: vi.fn(async () => {}),
+      loadedCount: ref(2),
+      selectAllMatching: vi.fn(async () => {}),
+      selectedCount: ref(1),
+      selectingAll: ref(false),
+      selectLoadedRows: vi.fn(async () => {}),
+      toggleHeaderCheckbox: vi.fn(async () => {}),
+      totalRows: ref(4),
+    };
+    const wrapper = mount(OperonVxeGrid, {
+      props: {
+        hasMore: true,
+        onToggleRowSelection: vi.fn(),
+        options: {
+          checkboxConfig: attachVxeCheckboxHeaderBinding({}, binding),
+          columns: [{ field: 'name', title: 'Name' }],
+          data: [
+            { id: '1', name: 'One' },
+            { id: '2', name: 'Two' },
+          ],
+        },
+        viewMode: 'card',
+      },
+      slots: {
+        'card-item': ({ row }: any) => h('div', row.name),
+      },
+    });
+
+    expect(
+      wrapper.find('[data-testid="vxe-grid-card-selection-bar"]').exists(),
+    ).toBe(true);
+    expect(
+      wrapper.find('[data-testid="vxe-header-checkbox-group"]').exists(),
+    ).toBe(true);
+
+    const loadMoreBtn = wrapper.find(
+      '[data-testid="vxe-grid-card-load-more"] button',
+    );
+    expect(loadMoreBtn.exists()).toBe(true);
+    await loadMoreBtn.trigger('click');
+    expect(wrapper.emitted('loadMore')).toHaveLength(1);
+    wrapper.unmount();
+  });
+
+  it('auto-derives sortOptions, exposes hasMore, and never persists mobile responsive default', async () => {
+    const storageKey = 'operon:test:vxe-mobile-no-persist';
+    window.localStorage.removeItem(storageKey);
+    const originalMatchMedia = window.matchMedia;
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: vi.fn(() => ({
+        addEventListener: vi.fn(),
+        matches: true,
+        removeEventListener: vi.fn(),
+      })),
+    });
+
+    try {
+      const gridRef = ref<null | OperonVxeGridExpose<{
+        id: string;
+        title: string;
+      }>>(null);
+      let api!: ReturnType<
+        typeof useOperonVxeTable<{ id: string; title: string }>
+      >;
+
+      const TestHost = defineComponent({
+        setup() {
+          api = useOperonVxeTable({
+            autoFetch: false,
+            columns: [{ field: 'title', title: 'Quiz Title' }],
+            createGridOptions: (ctx) => ({
+              columns: [
+                { field: 'title', sortable: true, title: 'Quiz Title' },
+                { field: 'actions', title: 'Actions' },
+              ],
+              data: ctx.data,
+            }),
+            defaultPageSize: 1,
+            fetchPage: createClientVxeFetcher({
+              getSource: () => [
+                { id: '1', title: 'Alpha' },
+                { id: '2', title: 'Beta' },
+              ],
+            }),
+            gridRef,
+            storageKey,
+          });
+          return () =>
+            h(
+              OperonVxeGrid,
+              {
+                options: api.gridOptions.value as any,
+                viewMode: api.explicitViewMode.value ?? undefined,
+              },
+              {
+                'card-item': ({ row }: any) => h('div', row.title),
+              },
+            );
+        },
+      });
+
+      const wrapper = mount(TestHost);
+      await api.loadPage();
+      await flushPromises();
+
+      expect(api.sortOptions.value).toEqual([
+        { field: 'title', title: 'Quiz Title' },
+      ]);
+      expect(api.hasMore.value).toBe(true);
+      expect(wrapper.find('[data-testid="vxe-grid-cards"]').exists()).toBe(
+        true,
+      );
+      expect(api.explicitViewMode.value).toBeNull();
+      expect(window.localStorage.getItem(storageKey)).toBeNull();
+      wrapper.unmount();
+    } finally {
+      Object.defineProperty(window, 'matchMedia', {
+        configurable: true,
+        value: originalMatchMedia,
+      });
+      window.localStorage.removeItem(storageKey);
+    }
   });
 });

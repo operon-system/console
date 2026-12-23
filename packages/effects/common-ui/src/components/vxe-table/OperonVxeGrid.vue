@@ -18,11 +18,16 @@ import {
   watch,
 } from 'vue';
 
+import { $t } from '@operon/locales';
+
 import {
+  Badge,
+  Button,
   Card,
   CardContent,
   CardHeader,
   Skeleton,
+  Spinner,
 } from '@operon-core/shadcn-ui';
 
 import { VxeGrid } from 'vxe-table';
@@ -42,8 +47,10 @@ const props = withDefaults(
     cardGridClass?: string;
     cardSkeletonCount?: number;
     cellSelectable?: boolean;
+    hasMore?: boolean;
     initialLoading?: boolean;
     isRowSelected?: (row: TData) => boolean;
+    loadingMore?: boolean;
     maximized?: boolean;
     onToggleRowSelection?: (row: TData) => void;
     options: VxeGridProps<TData>;
@@ -60,8 +67,10 @@ const props = withDefaults(
     cardGridClass: 'grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3',
     cardSkeletonCount: 6,
     cellSelectable: true,
+    hasMore: false,
     initialLoading: undefined,
     isRowSelected: undefined,
+    loadingMore: false,
     maximized: false,
     onToggleRowSelection: undefined,
     resolveContextMenu: undefined,
@@ -81,6 +90,7 @@ const emit = defineEmits<{
   editClosed: [params: VxeTableDefines.EditClosedEventParams<TData>];
   headerCellMenu: [params: VxeTableDefines.HeaderCellMenuEventParams<TData>];
   keydownEnd: [];
+  loadMore: [];
   scroll: [params: VxeTableDefines.ScrollEventParams<TData>];
   scrollBoundary: [params: VxeTableDefines.ScrollBoundaryEventParams<TData>];
   sortChange: [params: VxeTableDefines.SortChangeEventParams<TData>];
@@ -612,20 +622,57 @@ defineExpose({
           <slot name="empty"></slot>
         </div>
 
-        <div v-else :class="cardGridClass" data-testid="vxe-grid-cards">
-          <template
-            v-for="(row, index) in options.data ?? []"
-            :key="row.id ?? index"
+        <div v-else class="flex flex-col gap-3">
+          <div
+            v-if="checkboxHeaderBinding && onToggleRowSelection"
+            class="flex items-center gap-2 px-1"
+            data-testid="vxe-grid-card-selection-bar"
           >
-            <slot
-              name="card-item"
-              :density="options.size"
-              :index="index"
-              :row="row"
-              :selected="isRowSelected?.(row) ?? false"
-              :toggle-select="() => onToggleRowSelection?.(row)"
-            ></slot>
-          </template>
+            <OperonVxeCheckboxHeader :binding="checkboxHeaderBinding" />
+            <Badge
+              v-if="checkboxHeaderBinding.selectedCount.value > 0"
+              variant="secondary"
+              class="tabular-nums"
+            >
+              {{
+                $t('common.table.selectedCount', {
+                  count: checkboxHeaderBinding.selectedCount.value,
+                })
+              }}
+            </Badge>
+          </div>
+
+          <div :class="cardGridClass" data-testid="vxe-grid-cards">
+            <template
+              v-for="(row, index) in options.data ?? []"
+              :key="row.id ?? index"
+            >
+              <slot
+                name="card-item"
+                :density="options.size"
+                :index="index"
+                :row="row"
+                :selected="isRowSelected?.(row) ?? false"
+                :toggle-select="() => onToggleRowSelection?.(row)"
+              ></slot>
+            </template>
+          </div>
+
+          <div
+            v-if="loadingMore || hasMore"
+            class="flex justify-center py-2"
+            data-testid="vxe-grid-card-load-more"
+          >
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="loadingMore"
+              @click="emit('loadMore')"
+            >
+              <Spinner v-if="loadingMore" data-icon="inline-start" />
+              <span>{{ $t('common.table.loadMore') }}</span>
+            </Button>
+          </div>
         </div>
       </div>
 

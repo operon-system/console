@@ -6,6 +6,7 @@ export {
   resolveClientVxeFetchAll,
 } from './client-fetch';
 export { registerShadcnVxeInterceptors } from './interceptors';
+export { default as OperonVxeCard } from './OperonVxeCard.vue';
 export { default as OperonVxeCheckboxHeader } from './OperonVxeCheckboxHeader.vue';
 export { default as OperonVxeFooterMetrics } from './OperonVxeFooterMetrics.vue';
 export type { FooterMetricItem } from './OperonVxeFooterMetrics.vue';
@@ -31,6 +32,7 @@ export {
   type VxeOperonLocale,
   type VxeShadcnColumnOption,
   type VxeShadcnOption,
+  type VxeSortOption,
   type VxeTableDefines,
   type VxeTableDensity,
   type VxeViewMode,

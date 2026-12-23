@@ -41,6 +41,11 @@ export interface VxeShadcnColumnOption {
   visible: boolean;
 }
 
+export interface VxeSortOption {
+  field: string;
+  title: string;
+}
+
 export interface SetupOperonVxeOptions {
   dark?: boolean;
   locale?: VxeOperonLocale;

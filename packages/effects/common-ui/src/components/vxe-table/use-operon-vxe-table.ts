@@ -7,6 +7,7 @@ import type { TableFilterField } from '../table-filter';
 import type {
   OperonVxeGridExpose,
   VxeColumnFixed,
+  VxeSortOption,
   VxeTableDensity,
   VxeViewMode,
 } from './types';
@@ -806,6 +807,29 @@ export function useOperonVxeTable<
     return Array.isArray(src) ? src : src.value;
   });
 
+  const sortOptions = computed<VxeSortOption[]>(() =>
+    (gridStructure.value.columns ?? []).flatMap((col) => {
+      if (!('sortable' in col) || !col.sortable || !col.field) {
+        return [];
+      }
+      const field = String(col.field);
+      return [
+        {
+          field,
+          title:
+            resolveVxeColumnTitle(
+              { field, title: col.title } as Parameters<
+                typeof resolveVxeColumnTitle
+              >[0],
+              toolbarColumns.value,
+            ) || field,
+        },
+      ];
+    }),
+  );
+
+  const hasMore = computed(() => loadedCount.value < totalRows.value);
+
   const isFiltered = computed(
     () =>
       Boolean(searchQuery.value.trim()) ||
@@ -836,6 +860,7 @@ export function useOperonVxeTable<
     gridOptions,
     hasCustomColumnOrder,
     hasExtraFilters: computed(() => Boolean(searchQuery.value.trim())),
+    hasMore,
     headerCheckboxState,
     infiniteScroll,
     invertLoadedSelection,
@@ -879,6 +904,9 @@ export function useOperonVxeTable<
       }
       return loadPage(true);
     },
+    sortField,
+    sortOptions,
+    sortOrder,
     syncDirtyState,
     toggleColumn,
     toggleColumnFixed,

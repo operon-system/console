@@ -192,7 +192,11 @@
     "viewMode": "Chế độ hiển thị",
     "viewTable": "Dạng bảng",
     "viewCard": "Dạng thẻ",
-    "exportCsvTableOnly": "Chuyển sang dạng bảng để xuất CSV"
+    "exportCsvTableOnly": "Chuyển sang dạng bảng để xuất CSV",
+    "sortBy": "Sắp xếp",
+    "sortDefault": "Mặc định",
+    "loadMore": "Tải thêm",
+    "selectItem": "Chọn mục"
   },
   "csv": {
     "chooseFile": "Chọn file .csv",

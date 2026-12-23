@@ -4,6 +4,7 @@ import type { TableFilterField } from '../table-filter';
 import type {
   VxeColumnFixed,
   VxeShadcnColumnOption,
+  VxeSortOption,
   VxeTableDensity,
   VxeViewMode,
 } from './types';
@@ -17,6 +18,7 @@ import {
   Button,
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
@@ -28,12 +30,14 @@ import {
   InputGroupButton,
   InputGroupInput,
   Kbd,
+  OperonTooltip,
   ToggleGroup,
   ToggleGroupItem,
 } from '@operon-core/shadcn-ui';
 
 import {
   AlignJustify,
+  ArrowUpDown,
   ChevronDown,
   Download,
   Infinity as InfinityIcon,
@@ -73,6 +77,10 @@ interface OperonVxeToolbarProps {
   onClearSelection?: () => void;
   onExportCsv?: () => void;
   onRefresh?: () => unknown;
+  onSortChange?: (params: {
+    field?: string;
+    order?: '' | 'asc' | 'desc' | null;
+  }) => void;
   onToggleContextMenu?: () => void;
   onToggleInfiniteScroll?: () => void;
   onToggleMaximize?: () => void;
@@ -83,6 +91,9 @@ interface OperonVxeToolbarProps {
   selectedFilters?: Record<string, string[]>;
   selectedLabel?: string;
   showDensity?: boolean;
+  sortField?: string;
+  sortOptions?: VxeSortOption[];
+  sortOrder?: 'asc' | 'desc';
   viewMode?: VxeViewMode;
 }
 
@@ -102,6 +113,7 @@ const props = withDefaults(defineProps<OperonVxeToolbarProps>(), {
   onClearSelection: undefined,
   onExportCsv: undefined,
   onRefresh: undefined,
+  onSortChange: undefined,
   onToggleContextMenu: undefined,
   onToggleInfiniteScroll: undefined,
   onToggleMaximize: undefined,
@@ -112,6 +124,9 @@ const props = withDefaults(defineProps<OperonVxeToolbarProps>(), {
   selectedFilters: () => ({}),
   selectedLabel: '',
   showDensity: true,
+  sortField: undefined,
+  sortOptions: () => [],
+  sortOrder: undefined,
   viewMode: 'table',
 });
 
@@ -130,6 +145,29 @@ const emit = defineEmits<{
 const isCardMode = computed(
   () => Boolean(props.onUpdateViewMode) && props.viewMode === 'card',
 );
+
+const activeSortValue = computed(() =>
+  props.sortField && props.sortOrder
+    ? `${props.sortField}:${props.sortOrder}`
+    : '',
+);
+
+function handleSortValueChange(next: unknown) {
+  const raw = String(next ?? '');
+  if (!raw) {
+    props.onSortChange?.({ field: undefined, order: null });
+    return;
+  }
+  const sep = raw.lastIndexOf(':');
+  if (sep <= 0) {
+    return;
+  }
+  const field = raw.slice(0, sep);
+  const order = raw.slice(sep + 1);
+  if (order === 'asc' || order === 'desc') {
+    props.onSortChange?.({ field, order });
+  }
+}
 
 function handleViewModeChange(next: unknown) {
   if (next !== 'card' && next !== 'table') {
@@ -369,27 +407,94 @@ onBeforeUnmount(() => {
           <RefreshCw :class="(loading || localRefreshing) && 'animate-spin'" />
         </Button>
 
+        <OperonTooltip v-if="onExportCsv && isCardMode" side="bottom">
+          <template #trigger>
+            <span class="inline-flex" tabindex="0">
+              <Button
+                variant="outline"
+                size="icon-sm"
+                data-testid="vxe-toolbar-export"
+                class="text-muted-foreground pointer-events-none"
+                :aria-label="$t('common.table.exportCsvTableOnly')"
+                disabled
+              >
+                <Download />
+              </Button>
+            </span>
+          </template>
+          {{ $t('common.table.exportCsvTableOnly') }}
+        </OperonTooltip>
         <Button
-          v-if="onExportCsv"
+          v-else-if="onExportCsv"
           variant="outline"
           size="icon-sm"
           data-testid="vxe-toolbar-export"
           class="text-muted-foreground hover:text-foreground"
-          :aria-label="
-            isCardMode
-              ? $t('common.table.exportCsvTableOnly')
-              : $t('common.table.exportCsv')
-          "
-          :disabled="isCardMode"
-          :title="
-            isCardMode
-              ? $t('common.table.exportCsvTableOnly')
-              : $t('common.table.exportCsv')
-          "
+          :aria-label="$t('common.table.exportCsv')"
+          :title="$t('common.table.exportCsv')"
           @click="onExportCsv()"
         >
           <Download />
         </Button>
+
+        <DropdownMenu
+          v-if="isCardMode && onSortChange && sortOptions.length > 0"
+        >
+          <DropdownMenuTrigger as-child>
+            <Button
+              variant="outline"
+              size="icon-sm"
+              data-testid="vxe-toolbar-sort"
+              :class="
+                activeSortValue
+                  ? 'border-border bg-accent text-foreground'
+                  : 'text-muted-foreground hover:text-foreground'
+              "
+              :aria-label="$t('common.table.sortBy')"
+              :aria-pressed="Boolean(activeSortValue)"
+              :title="$t('common.table.sortBy')"
+            >
+              <ArrowUpDown />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="end"
+            class="max-h-80 w-56 overflow-y-auto"
+          >
+            <DropdownMenuGroup>
+              <DropdownMenuLabel class="text-xs">
+                {{ $t('common.table.sortBy') }}
+              </DropdownMenuLabel>
+              <DropdownMenuRadioGroup
+                :model-value="activeSortValue"
+                @update:model-value="handleSortValueChange"
+              >
+                <DropdownMenuRadioItem value="" class="text-xs">
+                  <span>{{ $t('common.table.sortDefault') }}</span>
+                </DropdownMenuRadioItem>
+                <DropdownMenuSeparator />
+                <template v-for="opt in sortOptions" :key="opt.field">
+                  <DropdownMenuRadioItem
+                    :value="`${opt.field}:asc`"
+                    class="text-xs"
+                  >
+                    <span class="truncate">
+                      {{ opt.title }} · {{ $t('common.table.asc') }}
+                    </span>
+                  </DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem
+                    :value="`${opt.field}:desc`"
+                    class="text-xs"
+                  >
+                    <span class="truncate">
+                      {{ opt.title }} · {{ $t('common.table.desc') }}
+                    </span>
+                  </DropdownMenuRadioItem>
+                </template>
+              </DropdownMenuRadioGroup>
+            </DropdownMenuGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
 
         <ToggleGroup
           v-if="onUpdateViewMode"

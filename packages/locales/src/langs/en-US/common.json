@@ -192,7 +192,11 @@
     "viewMode": "View mode",
     "viewTable": "Table view",
     "viewCard": "Card view",
-    "exportCsvTableOnly": "Switch to table view to export CSV"
+    "exportCsvTableOnly": "Switch to table view to export CSV",
+    "sortBy": "Sort",
+    "sortDefault": "Default order",
+    "loadMore": "Load more",
+    "selectItem": "Select item"
   },
   "csv": {
     "chooseFile": "Choose .csv",

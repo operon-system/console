@@ -8,6 +8,7 @@ import {
   createClientVxeFetcher,
   EmptyState,
   isInteractiveVxeCellTarget,
+  OperonVxeCard,
   OperonVxeGrid,
   OperonVxePagination,
   OperonVxeToolbar,
@@ -22,11 +23,7 @@ import {
   AlertDescription,
   Badge,
   Button,
-  Card,
-  CardContent,
   CardDescription,
-  CardFooter,
-  CardHeader,
   CardTitle,
 } from '@operon-core/shadcn-ui';
 
@@ -151,11 +148,13 @@ const {
   facetCounts,
   gridOptions,
   hasCustomColumnOrder,
+  hasMore,
   infiniteScroll,
   isFiltered,
   isRowSelected,
   loadedCount,
   loadingMore,
+  loadMore,
   maximized,
   onCheckboxChange,
   onScrollBoundary,
@@ -172,6 +171,9 @@ const {
   setSearchQuery,
   setViewMode,
   silentRefresh,
+  sortField,
+  sortOptions,
+  sortOrder,
   toggleColumn,
   toggleColumnFixed,
   toggleContextMenu,
@@ -266,14 +268,17 @@ onMounted(() => {
       ref="gridRef"
       card-grid-class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
       class="min-h-0 flex-1"
+      :has-more="infiniteScroll && hasMore"
       :initial-loading="initialLoading"
       :is-row-selected="isRowSelected"
+      :loading-more="loadingMore"
       :maximized="maximized"
       :on-toggle-row-selection="toggleRowSelection"
       :options="gridOptions"
       :view-mode="explicitViewMode ?? undefined"
       @cell-dblclick="handleCellDblclick"
       @checkbox-change="onCheckboxChange"
+      @load-more="loadMore"
       @scroll-boundary="onScrollBoundary"
       @sort-change="onSortChange"
     >
@@ -345,6 +350,7 @@ onMounted(() => {
           :maximized="maximized"
           :on-clear-selection="clearSelection"
           :on-refresh="refresh"
+          :on-sort-change="onSortChange"
           :on-toggle-context-menu="toggleContextMenu"
           :on-toggle-infinite-scroll="toggleInfiniteScroll"
           :on-toggle-maximize="toggleMaximize"
@@ -356,6 +362,9 @@ onMounted(() => {
           :selected-label="
             $t('common.table.selectedCount', { count: selectedRows.length })
           "
+          :sort-field="sortField"
+          :sort-options="sortOptions"
+          :sort-order="sortOrder"
           :view-mode="currentViewMode"
           @clear-all-filters="clearAllFilters"
           @clear-filter-field="clearFilterField"
@@ -585,11 +594,13 @@ onMounted(() => {
         </TableRowActions>
       </template>
 
-      <template #card-item="{ row: quiz }">
-        <Card
-          class="flex min-w-0 flex-col justify-between gap-3 overflow-hidden py-3.5"
+      <template #card-item="{ row: quiz, selected, toggleSelect }">
+        <OperonVxeCard
+          :on-toggle-select="toggleSelect"
+          :select-label="quiz.title"
+          :selected="selected"
         >
-          <CardHeader class="min-w-0 gap-1.5 px-4">
+          <template #header>
             <div class="flex min-w-0 items-start gap-3">
               <img
                 v-if="logoMap.get(quiz.id)"
@@ -650,9 +661,9 @@ onMounted(() => {
             >
               {{ quiz.description }}
             </CardDescription>
-          </CardHeader>
+          </template>
 
-          <CardContent class="flex min-w-0 flex-col gap-2.5 px-4">
+          <template #content>
             <div
               class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums"
             >
@@ -700,9 +711,9 @@ onMounted(() => {
                 }}
               </Button>
             </div>
-          </CardContent>
+          </template>
 
-          <CardFooter class="flex min-w-0 items-center gap-2 px-4">
+          <template #footer>
             <Button
               size="sm"
               class="min-h-11 min-w-0 flex-1 touch-manipulation"
@@ -733,8 +744,8 @@ onMounted(() => {
               trigger-size="icon"
               trigger-variant="outline"
             />
-          </CardFooter>
-        </Card>
+          </template>
+        </OperonVxeCard>
       </template>
 
       <template #empty>
