@@ -23,14 +23,7 @@ import {
   toast,
 } from '@operon-core/shadcn-ui';
 
-import {
-  ArrowRight,
-  Check,
-  Copy,
-  FileUp,
-  Sparkles,
-  Upload,
-} from '@lucide/vue';
+import { ArrowRight, Check, Copy, FileUp, Sparkles, Upload } from '@lucide/vue';
 
 import {
   importJsonPayload,

@@ -2,9 +2,8 @@
   "ignore": ["dist/**", "docs/**", "node_modules/**", "public/**"],
   "ignoreBinaries": [],
   "ignoreDependencies": [
-    "@fontsource/inter",
+    "@fontsource-variable/google-sans-flex",
     "@fontsource/jetbrains-mono",
-    "@fontsource/roboto",
     "@operon-core/design",
     "@operon/commitlint-config",
     "@operon/eslint-config",
