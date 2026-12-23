@@ -1,0 +1,1473 @@
+{
+  "version": 1,
+  "exportedAt": "2026-12-23T05:10:00.000Z",
+  "quizzes": [
+    {
+      "id": "quiz_pack_phong-van-theo-cv-vi",
+      "title": "Ôn phỏng vấn theo CV & buổi nhập vai (36 câu)",
+      "description": "36 câu trắc nghiệm và 6 bài đọc mẫu bám sát đúng 100% CV (Tháng 12/2026) và từng đoạn trao đổi trong buổi phỏng vấn thử — không lan man ngoài CV. Gồm tự giới thiệu, 70% bài toán khó & quy trình 6 bước, camera/RTSP/FFmpeg, crawler SocialBeat & on-premise, tư duy thời AI, quản lý đội ngũ & 3 tình huống lãnh đạo.",
+      "category": "interview",
+      "difficulty": "medium",
+      "source": "local:phong-van-theo-cv-vi@1",
+      "tags": [
+        "interview",
+        "cv",
+        "leadership",
+        "architecture",
+        "rtsp",
+        "crawler"
+      ],
+      "createdAt": "2026-12-23T05:10:00.000Z",
+      "updatedAt": "2026-12-23T05:10:00.000Z"
+    }
+  ],
+  "questions": [
+    {
+      "correctIndices": [
+        0
+      ],
+      "durationSeconds": 45,
+      "explanation": "Đi từ hiện tại (CMC Global: VinFast, Lotte) → bước ngoặt (iCOMM: CPO 12 người) → nền tảng (ShopBase) → xưởng cá nhân (Operon, Operon Quiz, Hugo BBQ). Nói mẫu: \"Tôi hơn 10 năm xây dựng sản phẩm; hiện làm Technical Leader tại CMC Global (~70% hands-on) cho VinFast và từng giao Lotte World song song; trước đó làm CPO quản 12 người ở iCOMM và Senior Fullstack ở ShopBase.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Mốc hiện tại (CMC Global) → lãnh đạo (iCOMM) → nền tảng (ShopBase) → dự án ngoài giờ",
+        "Đi sâu ngay vào chi tiết tối ưu một câu truy vấn dữ liệu trước khi nêu tổng quan vai trò",
+        "Liệt kê đầy đủ từng công ty và toàn bộ công nghệ từ 2014 theo đúng thứ tự thời gian",
+        "Kể chi tiết sở thích cá nhân và triết lý sống rồi chờ người hỏi tự đọc CV đặt câu hỏi"
+      ],
+      "points": 1,
+      "question": "Ở lượt giới thiệu bản thân (60–90 giây), mạch kể nào gọn và dễ ghi nhớ nhất?",
+      "questionType": "single",
+      "analogy": "Giống trailer phim 60 giây: chỉ chiếu 3 cảnh đắt nhất rồi mời người xem chọn phần sâu.",
+      "hint": "Giữ khoảng 3 mốc mạnh nhất và 1 câu ngắn về sản phẩm tự làm.",
+      "level": "recognize",
+      "topic": "gioi-thieu",
+      "optionExplanations": {
+        "1": "Người nghe chưa nắm bức tranh tổng thể về vị trí và kinh nghiệm.",
+        "2": "Dễ kéo dài quá 2 phút và làm loãng 3 mốc đắt giá nhất.",
+        "3": "Bỏ lỡ cơ hội chủ động neo câu chuyện vào thành tựu thật."
+      },
+      "id": "qq_cv_001",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 0,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        0
+      ],
+      "durationSeconds": 45,
+      "explanation": "Trong CV, ~20 triệu bản ghi/ngày thuộc phân hệ chẩn đoán mã lỗi DTC của VinFast. Nói mẫu: \"Tôi xin đính chính nhanh để chính xác: con số ~20 triệu bản ghi/ngày là ở VinFast DTC; còn SocialBeat tôi không công bố số nội bộ theo ngày, nhưng có thể vẽ rõ luồng crawler phân tầng.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Đính chính ~20M/ngày là của VinFast DTC; SocialBeat không nêu số nội bộ cố định",
+        "Nói cả VinFast và SocialBeat đều xử lý quy mô bản ghi mỗi ngày tương đương nhau",
+        "Từ chối luôn cả việc vẽ luồng kiến trúc crawler vì lý do bảo mật khách hàng",
+        "Xác nhận ngay để giữ mạch nói mượt rồi giải thích luồng Kafka và ClickHouse"
+      ],
+      "points": 1,
+      "question": "Nếu người phỏng vấn nhầm rằng SocialBeat xử lý \"hàng chục triệu bản ghi/ngày\", bạn xử lý thế nào?",
+      "questionType": "single",
+      "analogy": "Sửa ngay con số nhầm trên bảng cân đối còn hơn gật đầu cho xong rồi vướng ở bước sau.",
+      "hint": "Kiểm tra đúng chủ sở hữu con số ~20M/ngày trên CV.",
+      "level": "recognize",
+      "topic": "gioi-thieu",
+      "optionExplanations": {
+        "1": "Đánh đồng hai hệ thống có bản chất tải khác nhau hoàn toàn.",
+        "2": "Không cần giấu phần kiến trúc chuẩn được phép chia sẻ.",
+        "3": "Gật đầu theo số chưa xác nhận sẽ mất uy tín khi bị hỏi sâu sizing."
+      },
+      "id": "qq_cv_002",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 1,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        1
+      ],
+      "durationSeconds": 60,
+      "explanation": "Chỉ cần thuộc đúng 4 cụm số neo là toàn bộ buổi phỏng vấn có trọng lượng. Nói mẫu: \"VinFast DTC ~30s xuống ~150ms (~20M/ngày, 60fps); Lotte qua cổng dưới 1s; Umami sang ClickHouse ~3s xuống 500ms–1s (uptime 99.9%); ShopBase LCP dưới 1.8s, upsell dưới 60ms, tăng 15–20% chuyển đổi.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "VinFast ~3s→500ms; Umami ~30s→150ms; ShopBase LCP<1.2s, +25–30%; Lotte qua cổng <2s",
+        "VinFast ~30s→150ms (~20M/ngày); Umami ~3s→500ms–1s; ShopBase <1.8s, +15–20%; Lotte <1s",
+        "VinFast ~15 nước; iCOMM tối đa 8 người, KPI ≥ 10 SP/năm, uptime 99.5%; ShopBase <1.8s",
+        "Lotte đồng bộ chờ 1 phút, qua cổng <1s; iCOMM KPI ≥ 6 SP/năm; Umami từ MySQL sang Doris"
+      ],
+      "points": 1,
+      "question": "Bộ con số nào khớp CHÍNH XÁC với CV để bạn bật ra tự nhiên khi giới thiệu?",
+      "questionType": "single",
+      "analogy": "Thuộc 4 mốc chuẩn như nhớ số điện thoại để nói liền mạch không ngập ngừng.",
+      "hint": "Số lớn nhất (~30s → ~150ms) là Apache Doris của VinFast.",
+      "level": "recognize",
+      "topic": "gioi-thieu",
+      "optionExplanations": {
+        "0": "Bị đảo số giữa VinFast DTC và Umami, sai số ShopBase và Lotte.",
+        "2": "Thực tế là gần 30 quốc gia, tối đa 12 người, KPI ≥ 6 SP/năm và uptime 99.9%.",
+        "3": "Lotte đồng bộ mỗi 5 phút; Umami chuyển từ PostgreSQL sang ClickHouse."
+      },
+      "id": "qq_cv_003",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 2,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        1
+      ],
+      "durationSeconds": 45,
+      "explanation": "Chỉ nhắc gọn stack công khai: Java/Spring Boot/Batch, Angular, RxJS, SQL Server trên AWS. Nói mẫu: \"Project Waku là nền tảng giao dịch fintech bảo mật chạy AWS nên tôi xin giữ kín nghiệp vụ chi tiết theo NDA.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Chia sẻ tên khách hàng và sơ đồ bảng giao dịch ẩn danh để chứng minh kinh nghiệm",
+        "Nêu ngắn là nền tảng fintech bảo mật trên AWS và giữ kín chi tiết nội bộ NDA",
+        "Bỏ hẳn thời gian làm tại TDT Asia ra khỏi buổi giới thiệu tránh bị hỏi sâu",
+        "Dựng một luồng khớp lệnh phổ biến rồi kể như thể đó là chi tiết thật của dự án"
+      ],
+      "points": 1,
+      "question": "Khi nhắc tới Project Waku (TDT Asia, 05/2018 – 12/2018), giới hạn nào phải giữ chắc?",
+      "questionType": "single",
+      "analogy": "Nói loại công trình và vật liệu, không mang bản vẽ mật của chủ nhà ra khoe.",
+      "hint": "Chỉ nêu stack công khai và tôn trọng NDA.",
+      "level": "recognize",
+      "topic": "gioi-thieu",
+      "optionExplanations": {
+        "0": "Vi phạm NDA là điểm loại trực tiếp.",
+        "2": "Không cần né kinh nghiệm thật, chỉ cần giữ đúng ranh giới bảo mật.",
+        "3": "Bịa chi tiết là thiếu trung thực và dễ sập khi hỏi nối tiếp."
+      },
+      "id": "qq_cv_004",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 3,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        0
+      ],
+      "durationSeconds": 45,
+      "explanation": "Đúng mốc thời gian giúp hồ sơ liền mạch từ iCOMM sang CMC Global. Nói mẫu: \"Tôi được ghi nhận qua Nhân viên xuất sắc 2022, Đội ngũ xuất sắc 2023 tại iCOMM và Rising Star 2025 tại CMC Global cho dự án VinFast.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "2022: Outstanding Employee (iCOMM); 2023: Team of the Year (iCOMM); 2025: Rising Star (CMC)",
+        "2021: Outstanding Employee (iCOMM); 2023: Rising Star (CMC); 2025: Product Lead (VinFast)",
+        "2022: Team of the Year (iCOMM); 2023: Outstanding Employee (iCOMM); 2025: Rising Star (iCOMM)",
+        "2022: Rising Star (iCOMM); 2023: Outstanding (ShopBase); 2025: Team of the Year (CMC)"
+      ],
+      "points": 1,
+      "question": "Chuỗi 3 giải thưởng nào gắn đúng với công ty và năm trên CV?",
+      "questionType": "single",
+      "analogy": "Từ cá nhân Big Data → tập thể kỹ thuật → dẫn dắt dự án enterprise mới.",
+      "hint": "Nhớ trục thời gian 2022 → 2023 → 2025.",
+      "level": "recognize",
+      "topic": "gioi-thieu",
+      "optionExplanations": {
+        "1": "Sai năm bắt đầu ở CMC Global (09/2024) và không có giải Product Lead.",
+        "2": "Đảo năm 2022–2023 và gán nhầm Rising Star 2025 cho iCOMM.",
+        "3": "Bị đảo cả tên giải thưởng lẫn công ty."
+      },
+      "id": "qq_cv_005",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 4,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        0
+      ],
+      "durationSeconds": 60,
+      "explanation": "Nhớ điền thêm trải nghiệm thật của chính bạn khi nói. Nói mẫu: \"Ở iCOMM tôi đã đi trọn vòng đời sản phẩm và quản 12 người; sang CMC Global cho tôi quy mô enterprise đa thị trường (~30 nước, đối tác Hàn Quốc) và giữ khoảng 70% hands-on ở tầng kiến trúc.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Muốn làm bài toán enterprise toàn cầu (~30 nước, Hàn Quốc) và giữ ~70% hands-on",
+        "Nói áp lực KPI sản phẩm nặng nên muốn lùi xuống vai trò nhỏ hơn cho nhẹ đầu",
+        "Bảo chức danh CPO thực chất chỉ là tên gọi hành chính, việc vẫn như Senior Dev",
+        "Kể mâu thuẫn với ban lãnh đạo cũ nên nghỉ sớm tìm công việc thu nhập ổn hơn"
+      ],
+      "points": 1,
+      "question": "Cách giải thích thuyết phục nhất nếu bị hỏi: \"Từ CPO (12 người, iCOMM) sao sang TL (6 người, CMC Global)?\"",
+      "questionType": "single",
+      "analogy": "Chuyển từ đội trưởng sân nhỏ sang đá tuyến quốc tế để rèn thêm tầm vóc.",
+      "hint": "Hướng tích cực: tầm vóc bài toán quốc tế và mong muốn bám sát kỹ thuật.",
+      "level": "understand",
+      "topic": "gioi-thieu",
+      "optionExplanations": {
+        "1": "Tạo ấn tượng né tránh trách nhiệm ở cấp lãnh đạo.",
+        "2": "Tự hạ thấp 4 năm lãnh đạo và giải thưởng 2022–2023.",
+        "3": "Nói tiêu cực về công ty cũ luôn là tín hiệu rủi ro."
+      },
+      "id": "qq_cv_006",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 5,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        3
+      ],
+      "durationSeconds": 60,
+      "explanation": "Phải tách hot/cold path, dùng bounded channel bỏ gói trung gian không thiết yếu để tránh OOM, và đẩy việc nặng khỏi main thread. Nói mẫu: \"Khó nhất không phải CRUD mà là tối ưu DTC ~30s xuống ~150ms trên Apache Doris, chặn burst/OOM bằng bounded channel và giữ UI mượt 60fps.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Chủ yếu là viết CSS đổi màu giao diện sao cho đẹp mắt trên màn hình điện thoại",
+        "Tắt hoàn toàn WebSocket chuyển về tải lại trang thủ công mỗi phút một lần",
+        "Cài đặt máy ảo Windows cục bộ để thay thế hoàn toàn hệ cơ sở dữ liệu phân tán",
+        "Dữ liệu lớn (~30s→150ms), burst/backpressure tránh OOM và giữ UI mượt 60fps"
+      ],
+      "points": 1,
+      "question": "Trong nhóm bài toán khó nhất (~70% hands-on), điểm nghẽn chính của mảng dữ liệu lớn & realtime là gì?",
+      "questionType": "single",
+      "analogy": "Đập nước xả dồn sau khi thông đường (burst) và màn hình phải vẽ êm không giật (60fps).",
+      "hint": "Nhớ hai đầu: tầng OLAP/burst phía server và Main Thread phía trình duyệt.",
+      "level": "understand",
+      "topic": "bai-toan-va-quy-trinh",
+      "optionExplanations": {
+        "0": "Không phải bài toán cốt lõi ở quy mô 20M bản ghi/ngày.",
+        "1": "Mất tính thời gian thực của cổng giám sát đội xe.",
+        "2": "Không giải quyết bài toán OLAP hay streaming thời gian thực."
+      },
+      "id": "qq_cv_007",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 6,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        2
+      ],
+      "durationSeconds": 60,
+      "explanation": "ShopBase khóa tồn kho trên Cassandra; Lotte cầu nối RN↔WebView, qua cổng <1s và mẫu vé công viên dùng Redis Lua TTL lease + split chunk/xác thực ngoại tuyến. Nói mẫu: \"Tôi giữ thật chặt tính nguyên tử ở tầng dữ liệu và thật nhẹ ở tầng hiển thị (split chunk, sẵn luồng offline khi sóng yếu).\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Lạm dụng khóa dòng DB để chặn mọi request song song xếp hàng chờ một kết nối",
+        "Để giao diện client tự đếm và trừ tồn kho bằng biến RAM trước khi báo server",
+        "Giữ chỗ nguyên tử (Redis Lua/TTL, Cassandra) & tầng hiển thị gọn nhẹ, sẵn offline",
+        "Gộp toàn bộ SDK thanh toán vào 1 file lớn để giảm số lần gọi mạng trên WebView"
+      ],
+      "points": 1,
+      "question": "Với bài toán tải đột biến & mạng chập chờn (ShopBase, Lotte World), hai vế cân bằng phải giữ là gì?",
+      "questionType": "single",
+      "analogy": "Ổ khóa két thật chặt bên trong, nhưng cửa mở cho khách bước vào phải thật nhanh.",
+      "hint": "Chặt ở tầng dữ liệu, nhẹ ở tầng hiển thị.",
+      "level": "understand",
+      "topic": "bai-toan-va-quy-trinh",
+      "optionExplanations": {
+        "0": "Dễ gây deadlock và cạn connection pool khi tải tăng đột biến.",
+        "1": "Client không đáng tin, rất dễ bán lố (overselling).",
+        "3": "Làm nặng trang đầu tiên, tải rất chậm khi sóng di động yếu."
+      },
+      "id": "qq_cv_008",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 7,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        3
+      ],
+      "durationSeconds": 60,
+      "explanation": "Cắt xong gom hết về 1 gateway cục bộ, SQLite fail-fast và mã hóa AES-256-GCM tại chỗ. Nói mẫu: \"Cắt code thừa khó hơn viết thêm — bỏ cloud sync giúp dứt điểm shim lệch schema, UI treo spinner khi offline và thu hẹp rủi ro lộ cookie/mật khẩu proxy.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Vì SQLite không chạy được trên máy tính để bàn và hay tự xóa bảng sau restart",
+        "Để đồng bộ đa thiết bị tự động nhanh hơn gấp nhiều lần so với dùng backend cloud",
+        "Vì Tauri không hỗ trợ gọi HTTPS ra ngoài nên buộc phải ngắt kết nối máy chủ",
+        "Loại bỏ shim lệch schema, kẹt spinner offline và rủi ro lộ cookie/proxy lên server xa"
+      ],
+      "points": 1,
+      "question": "Ở Operon, vì sao quyết định cắt bỏ cloud sync & OAuth về 100% local-first lại là ví dụ đắt giá nhất về \"cắt phức tạp thừa\"?",
+      "questionType": "single",
+      "analogy": "Tháo bỏ tầng lầu xây thừa để ngôi nhà gọn, chắc và an toàn hơn.",
+      "hint": "Nhớ 3 nỗi đau thật: schema drift, UI kẹt spinner, và bí mật nhạy cảm.",
+      "level": "understand",
+      "topic": "bai-toan-va-quy-trinh",
+      "optionExplanations": {
+        "0": "SQLite được thiết kế tối ưu cho ứng dụng cục bộ.",
+        "1": "Local-first chấp nhận đánh đổi không sync tự động để đổi độ ổn định & bảo mật.",
+        "2": "Tauri gọi HTTPS bình thường."
+      },
+      "id": "qq_cv_009",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 8,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        0
+      ],
+      "durationSeconds": 45,
+      "explanation": "Rủi ro đa dự án giảm mạnh khi mỗi squad có 1 ranh giới và lịch giao rõ ràng. Nói mẫu: \"Tôi tách rạch ròi phạm vi, owner và mốc bàn giao giữa hai squad 6 người, khóa API contract sớm nên giao Lotte GĐ 1 đúng hẹn không ảnh hưởng VinFast.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Tách rõ phạm vi, owner, contract API & mốc giao giữa 2 squad 6 người độc lập",
+        "Tự mình ngồi code phần lõi của cả 2 dự án để khỏi lo thành viên làm lệch nhau",
+        "Tạm ngưng toàn bộ test bên VinFast suốt tháng 1/2025 để dồn sức cho Lotte",
+        "Sắp 1 nhóm 6 người sáng làm VinFast, chiều chuyển sang Lotte World cho tiết kiệm"
+      ],
+      "points": 1,
+      "question": "Khi chạy song song VinFast (~30 quốc gia) và Lotte World GĐ 1 (01/2025), điều gì giúp hai bên không dẫm chân nhau?",
+      "questionType": "single",
+      "analogy": "Hai làn cao tốc có dải phân cách cứng giúp xe cùng chạy nhanh mà không va chạm.",
+      "hint": "Rõ ranh giới sở hữu và hợp đồng đầu ra.",
+      "level": "understand",
+      "topic": "bai-toan-va-quy-trinh",
+      "optionExplanations": {
+        "1": "Tạo nút thắt cổ chai ở chính bản thân mình.",
+        "2": "VinFast chạy gần 30 quốc gia nên không thể hạ chất lượng.",
+        "3": "Chuyển ngữ cảnh liên tục làm tụt năng suất và chồng chéo ưu tiên."
+      },
+      "id": "qq_cv_010",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 9,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        2
+      ],
+      "durationSeconds": 60,
+      "explanation": "Áp dụng nhất quán từ dự án công ty tới Operon (Spec DAG, `GLOSSARY.json`, `local-ci`). Nói mẫu: \"Tóm gọn quy trình 6 bước của tôi là: rõ ranh giới từ đầu, chặt hợp đồng API và thuật ngữ ở giữa, fail-fast, tự động hóa kiểm tra ngay ở local, kẹp AI bằng guardrail và theo dõi sau release.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Họp giấy tờ đủ 5 vòng duyệt trước mọi commit nhỏ và không dùng công cụ AI hỗ trợ",
+        "Giao AI tự chốt kiến trúc lẫn duyệt merge PR, dev chỉ kiểm tra lại giao diện cuối",
+        "Rõ ranh giới/1 owner → contract & glossary → fail-fast → local CI → AI guardrail → obs/retro",
+        "Code nhanh ra bản chạy thử → đẩy thẳng nhánh chính → viết spec sau khi khách phản hồi"
+      ],
+      "points": 1,
+      "question": "Câu tóm gọn nào diễn tả đúng \"quy trình triển khai phần mềm tốt\" gồm 6 bước của bạn?",
+      "questionType": "single",
+      "analogy": "Đường cao tốc có vạch kẻ và lan can tự động: đi nhanh mà vẫn an toàn.",
+      "hint": "Rõ từ đầu, chặt hợp đồng ở giữa, tự động kiểm tra trước push và trung thực khi lỗi.",
+      "level": "apply",
+      "topic": "bai-toan-va-quy-trinh",
+      "optionExplanations": {
+        "0": "Quá nặng thủ tục và bỏ lỡ tốc độ từ AI có kiểm soát.",
+        "1": "Kiến trúc, nghiệp vụ lõi và bảo mật bắt buộc phải có human review.",
+        "3": "Dễ trôi scope, lệch schema và tích tụ lỗi khó gỡ."
+      },
+      "id": "qq_cv_011",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 10,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        0
+      ],
+      "durationSeconds": 45,
+      "explanation": "Chính nguyên tắc này giúp cả người lẫn AI agent không che giấu schema drift. Nói mẫu: \"Tôi nói không với compatibility shim vá tạm: sai schema hay thiếu cấu hình là phải dừng sớm và báo lỗi rõ để xử lý tận gốc.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Dừng sớm tại biên và báo rõ nguyên nhân để sửa tận gốc ngay khi còn nhớ ngữ cảnh",
+        "Âm thầm viết thêm chuỗi fallback shim để ứng dụng không bao giờ báo lỗi ra ngoài",
+        "Tự động đoán giá trị mặc định rồi ghi thẳng xuống bảng dự phòng không ràng buộc",
+        "Bỏ qua kiểm tra dữ liệu đầu vào rồi chạy thử lại vô hạn lần cho tới khi qua được"
+      ],
+      "points": 1,
+      "question": "Theo nguyên tắc fail-fast, khi dữ liệu sai schema hoặc thiếu cấu hình bắt buộc, hệ thống cần làm gì?",
+      "questionType": "single",
+      "analogy": "Cầu dao tự ngắt khi chập điện tốt hơn cố giữ điện chạy đến khi cháy dây.",
+      "hint": "Lộ lỗi sớm luôn rẻ hơn lỗi hỏng dữ liệu âm thầm.",
+      "level": "apply",
+      "topic": "bai-toan-va-quy-trinh",
+      "optionExplanations": {
+        "1": "Che lỗi làm nó chìm xuống và nổ muộn nghiêm trọng hơn.",
+        "2": "Phá vỡ tính toàn vẹn và gây sai lệch dữ liệu âm thầm.",
+        "3": "Retry vô hạn với lỗi schema chỉ đốt tài nguyên vô ích."
+      },
+      "id": "qq_cv_012",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 11,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        1
+      ],
+      "durationSeconds": 45,
+      "explanation": "Lưới nhiều ô xem sub-stream nhẹ, phóng to mới lên main stream; còn AI chạy nền 24/7. Nói mẫu: \"Tôi tách hẳn Media Plane khỏi Event Plane — không bao giờ cho video thô chạy qua backend API hay DB; chỉ stream live đúng camera đang chọn.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Cho trình duyệt người trực kết nối RTSP trực tiếp vào từng camera ngoài đường",
+        "Tách Media Plane (video thô) khỏi Event Plane (JSON nhẹ); chỉ live cam đang mở",
+        "Kéo toàn bộ video thô đi xuyên qua API nghiệp vụ rồi lưu dạng BLOB trong DB",
+        "Gộp giải mã video, AI, DB và API vào chung 1 dịch vụ duy nhất cho dễ bảo trì"
+      ],
+      "points": 1,
+      "question": "Nguyên tắc lớn nhất trong kiến trúc giám sát hàng nghìn camera giao thông (iCOMM) là gì?",
+      "questionType": "single",
+      "analogy": "Phòng chỉ huy chỉ nhận phiếu kiểm kê gọn và 1 tấm ảnh, không khuân cuộn băng thô lên bàn.",
+      "hint": "Phân biệt luồng video thô nặng và luồng sự kiện có cấu trúc nhẹ.",
+      "level": "understand",
+      "topic": "camera-va-rtsp",
+      "optionExplanations": {
+        "0": "Trình duyệt không phát RTSP gốc và camera chịu tải kém.",
+        "2": "Làm nghẽn băng thông API và sập I/O cơ sở dữ liệu ngay.",
+        "3": "Tạo điểm chết duy nhất và không tách scale GPU được."
+      },
+      "id": "qq_cv_013",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 12,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        2
+      ],
+      "durationSeconds": 60,
+      "explanation": "Đầu ra cuối cùng là JSON nhẹ đi vào Kafka/RabbitMQ → ClickHouse/Solr/WebSocket + 1 snapshot lưu tách biệt. Nói mẫu: \"Luồng đi qua decode lấy mẫu → Detect & Track gắn ID → xét hàng rào ảo ROI & OCR → đóng gói JSON kèm cooldown và 1 ảnh snapshot.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Gửi thẳng khung hình gốc lên WebSocket để trình duyệt tự chạy AI nhận diện",
+        "OCR toàn màn hình 30 FPS → lưu hết ảnh → đếm file → suy ngược hướng xe chạy",
+        "Decode/lấy mẫu → Detect/Track (ID) → ROI & OCR biển số → JSON/cooldown + 1 snapshot",
+        "Nạp video nén thẳng vào ClickHouse → chạy SQL đọc pixel biển số theo từng giờ"
+      ],
+      "points": 1,
+      "question": "Thứ tự 5 bước bóc dữ liệu từ video stream thô thành bản tin dùng được trong database là gì?",
+      "questionType": "single",
+      "analogy": "Nhìn thấy xe → dõi theo cùng 1 chiếc → qua vạch mới đọc biển và ghi sổ.",
+      "hint": "Nhớ bước theo vết (Track gắn ID) trước khi chốt sự kiện cắt vạch.",
+      "level": "understand",
+      "topic": "camera-va-rtsp",
+      "optionExplanations": {
+        "0": "Quá tải băng thông và CPU máy trạm người trực.",
+        "1": "Đốt GPU/đĩa và không tránh được đếm trùng cùng một xe.",
+        "3": "ClickHouse chỉ lưu/tổng hợp sự kiện có cấu trúc, không giải mã H.264."
+      },
+      "id": "qq_cv_014",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 13,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        0
+      ],
+      "durationSeconds": 45,
+      "explanation": "Nêu rõ ranh giới luôn tăng độ tin cậy khi bị hỏi sâu thuật toán học máy. Nói mẫu: \"Phần huấn luyện model AI do đội AI phụ trách; tôi và team tập trung tích hợp đầu ra AI, luồng stream thời gian thực, hàng rào ảo, đánh giá chất lượng AI và bảng điều hành IOC.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Đội AI train model; tôi và team tích hợp đầu ra AI, stream, ROI, tìm kiếm & IOC",
+        "Tôi chỉ thiết kế giao diện Figma còn toàn bộ luồng dữ liệu do đối tác ngoài lo",
+        "Đội sản phẩm tự thiết kế vi mạch camera và huấn luyện toàn bộ model AI từ số 0",
+        "Toàn bộ nhận diện phương tiện và biển số đều do nhân viên trực gõ tay thủ công"
+      ],
+      "points": 1,
+      "question": "Nói rõ ranh giới vai trò của bạn ở mảng camera giao thông iCOMM thế nào cho chuẩn xác?",
+      "questionType": "single",
+      "analogy": "Đội AI cung cấp mắt thần; team sản phẩm xây đường truyền, luật vạch, kho tra cứu và bản đồ điều hành.",
+      "hint": "Trung thực tách phần đội AI train model vs phần bạn và team xây.",
+      "level": "recognize",
+      "topic": "camera-va-rtsp",
+      "optionExplanations": {
+        "1": "Hạ thấp vai trò Principal Architect / CPO và mảng realtime/data bạn trực tiếp xây.",
+        "2": "Không đúng phạm vi vai trò ghi trên CV.",
+        "3": "Hệ thống tích hợp tự động đầu ra AI (xe, ùn tắc, biển số, vi phạm)."
+      },
+      "id": "qq_cv_015",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 14,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        0
+      ],
+      "durationSeconds": 60,
+      "explanation": "Trải nghiệm thực tế này phân biệt rõ người làm thật với người chỉ đọc lý thuyết. Nói mẫu: \"Ngoài đường hay gặp 3 lỗi: tắc đường gây bão cảnh báo (chặn bằng tracking ID + cooldown), mưa/chói làm OCR sai (lưu confidence + ảnh để hậu kiểm), và rung lệch góc làm sai ROI (giám sát chất lượng hình ảnh).\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Cooldown theo Tracking ID, confidence + hậu kiểm OCR mờ, và cảnh báo lệch góc ROI",
+        "Chỉ tắt tạm nhận diện giờ cao điểm để giảm tải cho máy chủ và màn hình trực",
+        "Tin hoàn toàn chuỗi OCR miễn đủ ký tự và xóa luôn ảnh gốc cho đỡ tốn ổ đĩa",
+        "Giữ nguyên ngưỡng cảnh báo dù camera rung, mưa gió hay đèn pha chiếu lóa ban đêm"
+      ],
+      "points": 1,
+      "question": "3 vấn đề thực tế ngoài đường ở camera giao thông là gì và xử lý ra sao?",
+      "questionType": "single",
+      "analogy": "Chuông báo khói reo 1 lần, ca mờ chuyển người duyệt, mắt camera lệch phải báo ngay.",
+      "hint": "Tắc đường (alert storm), mưa/lóa đèn (OCR sai), camera rung/lệch góc.",
+      "level": "understand",
+      "topic": "camera-va-rtsp",
+      "optionExplanations": {
+        "1": "Giờ cao điểm là lúc cần phát hiện ùn tắc và vi phạm nhất.",
+        "2": "Rất dễ xử phạt nhầm mà không có bằng chứng đối chiếu.",
+        "3": "Sinh cảnh báo rác và sai tọa độ hàng rào ảo."
+      },
+      "id": "qq_cv_016",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 15,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        1
+      ],
+      "durationSeconds": 75,
+      "explanation": "Khi chạy production nhớ thêm vòng lặp `read_exact` chống short-read và drain `stderr` ở thread riêng tránh deadlock (~64KB pipe buffer). Nói mẫu: \"Tôi dùng FFmpeg ép TCP tránh vỡ hình, timeout 5s chống treo, hạ mẫu FPS/size ngay trong FFmpeg, đọc đủ byte bằng `read_exact` và không quên drain `stderr`.\"",
+      "mediaContent": "cmd = [\n  \"ffmpeg\", \"-loglevel\", \"error\",\n  \"-rtsp_transport\", \"tcp\",\n  \"-timeout\", \"5000000\",\n  \"-i\", rtsp_url, \"-an\",\n  \"-vf\", \"fps=5,scale=640:360\",\n  \"-pix_fmt\", \"bgr24\", \"-f\", \"rawvideo\", \"pipe:1\",\n]",
+      "mediaType": "code",
+      "options": [
+        "Tự huấn luyện model AI bên trong FFmpeg và tự động mã hóa video sang JSON nhẹ",
+        "Tránh rớt gói UDP vỡ hình, timeout 5s chống treo, hạ FPS/size ngay trong FFmpeg",
+        "Bắt buộc giữ nguyên 30 FPS Full HD vì cờ `fps=5` chỉ ảnh hưởng tốc độ âm thanh",
+        "Cho phép in nguyên `rtsp_url` kèm mật khẩu ra `stderr` để tự động nối lại nhanh"
+      ],
+      "points": 1,
+      "question": "Ở đoạn code FFmpeg đọc RTSP trên, ý nghĩa đúng của `-rtsp_transport tcp`, `-timeout 5000000` và `-vf fps=5,scale=640:360` là gì?",
+      "questionType": "single",
+      "analogy": "Đường dây có kiểm biên nhận, đặt chuông 5 giây cúp máy, và gọt nhỏ frame ngay ở cửa kho.",
+      "hint": "Ổn định gói tin, chống treo worker, và tiết kiệm CPU/pipe ngay từ tầng FFmpeg.",
+      "level": "apply",
+      "topic": "camera-va-rtsp",
+      "optionExplanations": {
+        "0": "FFmpeg chỉ giải mã/xử lý luồng media, không train AI hay tạo JSON.",
+        "2": "Cờ `fps=5,scale=640:360` là filter video hạ mẫu frame trực tiếp.",
+        "3": "Không bao giờ in credential thô ra log; phải che mật khẩu."
+      },
+      "trace": [
+        {
+          "line": 3,
+          "note": "Ép RTSP chạy TCP để tránh mất gói UDP gây vỡ hình."
+        },
+        {
+          "line": 4,
+          "note": "Socket timeout 5 giây (microseconds ở FFmpeg 5+) chống treo worker."
+        },
+        {
+          "line": 6,
+          "note": "Lấy mẫu 5 FPS & resize 640×360 ngay trong FFmpeg trước khi pipe sang Python."
+        }
+      ],
+      "id": "qq_cv_017",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 16,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        3
+      ],
+      "durationSeconds": 60,
+      "explanation": "Gọi AI/Kafka/lưu snapshot đều bất đồng bộ; kèm watchdog báo mất tín hiệu nếu quá N giây không có frame mới. Nói mẫu: \"Tôi tách reader khỏi AI bằng queue giới hạn `maxsize=1` bỏ frame cũ khi trễ nhịp, và reconnect với exponential backoff để bảo vệ camera.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Gọi AI, ghi Kafka và lưu ổ đĩa đồng bộ ngay bên trong vòng lặp đọc frame",
+        "Mỗi lần đứt mạng thì lập tức lặp reconnect không nghỉ để bắt lại hình nhanh nhất",
+        "Đẩy frame vào hàng đợi vô hạn để xử lý dần toàn bộ ảnh cũ khi AI chậm nhịp",
+        "Queue giới hạn `maxsize=1` (bỏ frame cũ giữ mới nhất) + reconnect backoff"
+      ],
+      "points": 1,
+      "question": "Trong worker Python đọc RTSP, làm thế nào để AI xử lý chậm hoặc mạng chập chờn không gây OOM hay đánh sập camera?",
+      "questionType": "single",
+      "analogy": "Chỉ giữ tờ báo mới nhất trên bàn thay vì chất đống hàng nghìn tờ cũ chờ đọc.",
+      "hint": "Tách reader khỏi AI và không để hàng đợi phình vô hạn.",
+      "level": "apply",
+      "topic": "camera-va-rtsp",
+      "optionExplanations": {
+        "0": "Block luôn vòng lặp đọc khiến trễ luồng và rớt kết nối camera.",
+        "1": "Dễ đánh sập camera yếu khi mạng chập chờn diện rộng.",
+        "2": "Càng chậm càng phình RAM tới sập OOM và xử lý ảnh lỗi thời."
+      },
+      "id": "qq_cv_018",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 17,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        1
+      ],
+      "durationSeconds": 60,
+      "explanation": "Trên cụm lớn kết hợp thêm hardware decode (NVDEC/CUDA) để không ngốn hết CPU. Nói mẫu: \"Tôi đặt Media Relay kéo đúng 1 kết nối RTSP từ mỗi camera rồi chia lại cho AI và transmux sang WebRTC/HLS cho web; URL chứa mật khẩu nạp từ secret store và che khi log.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Bắt mọi trình duyệt cài thêm plugin phát RTSP gốc thay vì chuyển sang WebRTC/HLS",
+        "Đặt Media Relay kéo 1 kết nối/cam → chia AI & chuyển WebRTC/HLS; che creds log",
+        "Ghi cứng tài khoản mật khẩu camera vào code nguồn Python để triển khai gọn hơn",
+        "Để cả AI, lưu trữ và màn hình web cùng mở kết nối RTSP thẳng vào mỗi camera"
+      ],
+      "points": 1,
+      "question": "Khi đưa worker RTSP lên production, vai trò của Media Relay (như MediaMTX / FFmpeg relay) và bảo mật URL là gì?",
+      "questionType": "single",
+      "analogy": "Một ống hút duy nhất từ giếng đổ vào bể chia ra vòi AI và vòi màn hình web.",
+      "hint": "1 kết nối vào camera, web không phát RTSP trực tiếp, không lộ `user:pass`.",
+      "level": "understand",
+      "topic": "camera-va-rtsp",
+      "optionExplanations": {
+        "0": "Không thực tế và kém an toàn trên trình duyệt hiện đại.",
+        "2": "Lộ credential nguy hiểm; phải nạp từ secret store và che khi log lỗi.",
+        "3": "Camera hiện trường chỉ chịu nổi vài kết nối đồng thời, rất dễ treo."
+      },
+      "id": "qq_cv_019",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 18,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        2
+      ],
+      "durationSeconds": 45,
+      "explanation": "Đội chuyển dần từ Selenium sang Playwright ở tầng 2 vì context nhẹ và auto-wait ổn định hơn; chỉ luồng đặc thù mới vào Avatar (ADB/Appium/Chromium). Nói mẫu: \"Chúng tôi không mở trình duyệt cho mọi link: Tier 1 HTTP/RSS gánh thông lượng lớn, Tier 2 Playwright lo trang JS động, Tier 3 Avatar lo luồng app Android/Windows.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Để worker tự quét ngẫu nhiên bỏ qua phân tầng nhằm tránh phụ thuộc queue giữa",
+        "Mở một trình duyệt Chromium đầy đủ cho mọi URL tĩnh lẫn động để đồng bộ code",
+        "HTTP/RSS nhẹ gánh tĩnh; Playwright lo JS động; Avatar lo Android/Chromium Windows",
+        "Đưa toàn bộ RSS feed sang máy ảo Android để thu thập thống nhất một định dạng"
+      ],
+      "points": 1,
+      "question": "Ở SocialBeat, cách phân tầng worker (Tiered Fetching) giúp tối ưu tài nguyên ra sao?",
+      "questionType": "single",
+      "analogy": "Giao thư nhẹ đi xe máy, chở hàng cồng kềnh mới gọi xe tải.",
+      "hint": "Ưu tiên công cụ rẻ nhất trước; team cũng chuyển từ Selenium sang Playwright.",
+      "level": "understand",
+      "topic": "crawler-va-on-premise",
+      "optionExplanations": {
+        "0": "Vẫn cần phân tầng chi phí và điều phối tập trung.",
+        "1": "Làm nổ chi phí CPU/RAM nhanh chóng.",
+        "3": "Lãng phí tài nguyên gấp hàng chục lần."
+      },
+      "id": "qq_cv_020",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 19,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        3
+      ],
+      "durationSeconds": 60,
+      "explanation": "Tự cô lập domain lỗi giúp các nguồn khỏe tiếp tục chạy trơn tru. Nói mẫu: \"Command Center điều chỉnh chu kỳ quét theo tốc độ ra bài từng nguồn, dùng queue có priority/backoff/DLQ và tự cách ly, bắn cảnh báo ngay khi domain đổi DOM.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Khởi động lại toàn bộ cụm Kubernetes mỗi khi một website tin đổi class CSS",
+        "Chờ người dùng cuối nhắn báo thiếu bài rồi mới rà soát lại danh sách nguồn lỗi",
+        "Quét mọi domain cố định cùng tần suất và bỏ qua cảnh báo parse giữ nhịp nhanh",
+        "Lập lịch thích ứng, retry backoff + DLQ và cách ly domain đổi DOM bắn cảnh báo"
+      ],
+      "points": 1,
+      "question": "Crawler Command Center điều phối lịch quét và phản ứng khi một nguồn đổi HTML/DOM như thế nào?",
+      "questionType": "single",
+      "analogy": "Biên tập viên trực ca: nguồn nóng hỏi dày hơn, nguồn báo lỗi tạm tách ra sửa mẫu.",
+      "hint": "Adaptive polling, DLQ và cô lập lỗi.",
+      "level": "understand",
+      "topic": "crawler-va-on-premise",
+      "optionExplanations": {
+        "0": "Gây gián đoạn dây chuyền cho hàng nghìn nguồn đang khỏe.",
+        "1": "Phản ứng quá muộn, mất dữ liệu nóng thời sự.",
+        "2": "Gây tải rác và âm thầm rỗng dữ liệu khi trang đổi cấu trúc."
+      },
+      "id": "qq_cv_021",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 20,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        3
+      ],
+      "durationSeconds": 60,
+      "explanation": "Chỉ bài mới chạm rule vi phạm mới chụp full-page kèm URL, thời điểm và metadata tác giả làm dẫn chứng xử lý hành chính. Nói mẫu: \"Chúng tôi chuẩn hóa URL + hash nội dung để chặn bài trùng sớm, và tách worker riêng chụp snapshot bài vi phạm để không nghẽn luồng đọc tin chính.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Lưu thẳng ảnh chụp màn hình vào chỉ mục Apache Solr cùng với nội dung văn bản",
+        "Đánh index tất cả bài trùng và chụp toàn trang mọi bài ngay trong vòng lặp chính",
+        "Chỉ kiểm tra số byte trang HTML gốc để lọc trùng rồi bỏ qua bước lưu bằng chứng",
+        "Khử trùng URL + hash nội dung sớm; tách worker riêng chụp snapshot bài chạm rule"
+      ],
+      "points": 1,
+      "question": "Vì sao SocialBeat phải khử trùng sớm và tách riêng worker chụp snapshot bằng chứng?",
+      "questionType": "single",
+      "analogy": "Đội tuần tra đi nhanh báo điểm nghi vấn; tổ chụp ảnh hiện trường theo sau lưu hồ sơ.",
+      "hint": "Chặn lãng phí tài nguyên ở vòng crawl nóng và giữ bằng chứng bất biến.",
+      "level": "understand",
+      "topic": "crawler-va-on-premise",
+      "optionExplanations": {
+        "0": "Solr dùng tìm văn bản/metadata, ảnh snapshot phải lưu tách biệt.",
+        "1": "Tắc nghẽn nặng vòng crawl và tốn CPU index, OCR lẫn ổ đĩa.",
+        "2": "Quảng cáo đổi làm lệch byte và mất bằng chứng nếu bài bị gỡ/sửa."
+      },
+      "id": "qq_cv_022",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 21,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        1
+      ],
+      "durationSeconds": 60,
+      "explanation": "Cả 4 quy tắc này xóa sạch lỗi OOM, mở đúp profile, rò IP thật và Chromium mồ côi. Nói mẫu: \"Tôi mở lệch nhịp theo ngưỡng RAM/CPU, tách riêng `--user-data-dir` cho từng profile, đi qua proxy fail-closed và gom cleanup về đúng 1 hook duy nhất.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Cho nhiều phiên Chromium dùng chung 1 `user-data-dir` để tiết kiệm dung lượng",
+        "Mở lệch nhịp theo RAM/CPU, tách `user-data-dir`, proxy fail-closed & 1 cleanup",
+        "Viết nhiều luồng dọn dẹp khác nhau tùy lúc đóng bằng UI, CLI hay nút X cửa sổ",
+        "Mở đồng loạt mọi profile cùng lúc và fallback về IP máy thật nếu proxy gặp lỗi"
+      ],
+      "points": 1,
+      "question": "Từ 5 năm làm Avatar sang Operon, 4 nguyên tắc giữ cụm nhiều Chromium chạy ổn định là gì?",
+      "questionType": "single",
+      "analogy": "Cho từng người qua cửa kiểm tra sức chứa, giữ tủ đồ riêng và khóa 1 cửa ra duy nhất.",
+      "hint": "Chặn OOM, cô lập profile, chặn rò IP, dọn dẹp thống nhất.",
+      "level": "understand",
+      "topic": "crawler-va-on-premise",
+      "optionExplanations": {
+        "0": "Gây đụng khóa profile và lẫn cookie/phiên đăng nhập.",
+        "2": "Dễ kẹt trạng thái Running và bỏ sót tiến trình mồ côi.",
+        "3": "Dễ sập OOM và rò rỉ IP thật của máy."
+      },
+      "id": "qq_cv_023",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 22,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        3
+      ],
+      "durationSeconds": 60,
+      "explanation": "Đẩy qua Queue tách biệt giúp nếu worker DMZ gặp sự cố hay mã độc cũng không chạm tới database nghiệp vụ trong LAN. Nói mẫu: \"Crawler ở DMZ chỉ ra internet qua proxy và ném message một chiều vào RabbitMQ/Kafka ở LAN; Command Center nằm sau VPN nội bộ.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Đặt chung DB, Search, ClickHouse và crawler trên 1 máy chủ IP công khai",
+        "Tắt firewall nội bộ giữa DMZ và LAN để giảm vài mili-giây độ trễ ghi dữ liệu",
+        "Mở port inbound từ internet thẳng vào DB nội bộ để worker DMZ ghi cho nhanh",
+        "DMZ chỉ outbound qua proxy, đẩy 1 chiều vào Queue ở LAN; quản trị sau VPN"
+      ],
+      "points": 1,
+      "question": "Trên sơ đồ on-premise tối giản 3 vùng cho nền tảng crawler, kết nối giữa DMZ và LAN đi thế nào?",
+      "questionType": "single",
+      "analogy": "Ô nhận thư khóa một chiều: người giao bên ngoài thả thư vào được nhưng không vào kho.",
+      "hint": "Nhớ bức vẽ bảng trắng: Internet ← DMZ → Queue 1 chiều → LAN ↔ VPN.",
+      "level": "understand",
+      "topic": "crawler-va-on-premise",
+      "optionExplanations": {
+        "0": "Phá bỏ cô lập rủi ro và tạo single point of failure.",
+        "1": "Dễ lây lan ngang nếu worker ngoài DMZ gặp sự cố.",
+        "2": "Lỗ hổng bảo mật nghiêm trọng phá vỡ ranh giới cô lập."
+      },
+      "id": "qq_cv_024",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 23,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        2
+      ],
+      "durationSeconds": 60,
+      "explanation": "NTP đặc biệt sống còn vì lệch vài giây là sai thứ tự sự kiện và mất giá trị bằng chứng. Nói mẫu: \"On-prem bắt buộc tự gánh cụm quorum lẻ 3 node, tách GPU taint và NVMe cho hot data, đồng bộ NTP, gắn UPS, Harbor air-gapped và diễn tập restore 3-2-1.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Chạy đúng 2 node chẵn cho Kafka/etcd để tiết kiệm chi phí mà vẫn giữ đồng thuận",
+        "Chỉ nhìn job backup báo xanh hằng ngày, khỏi cần diễn tập khôi phục thử định kỳ",
+        "Quorum 3 node, tách GPU/NVMe hot data, NTP/UPS, Harbor nội bộ & test restore 3-2-1",
+        "Dồn toàn bộ dữ liệu nóng ClickHouse/Solr chung NAS chậm và kéo Docker Hub online"
+      ],
+      "points": 1,
+      "question": "Khi triển khai on-premise (ngân hàng, cơ quan Nhà nước, camera) để giữ uptime ~99.9%, thứ gì dễ quên nhưng sống còn?",
+      "questionType": "single",
+      "analogy": "Tự xây nhà phải có đồng hồ chuẩn, máy phát điện, kho vật tư và tập cứu hỏa thật.",
+      "hint": "Những thứ Cloud tự lo: quorum, IOPS NVMe, đồng bộ giờ, điện, registry nội bộ và restore.",
+      "level": "apply",
+      "topic": "crawler-va-on-premise",
+      "optionExplanations": {
+        "0": "2 node mất quorum ngay khi chết 1 node — bắt buộc số lẻ tối thiểu 3.",
+        "1": "Backup chưa từng restore thử thì không đảm bảo cứu được dữ liệu thật.",
+        "3": "Nghẽn IOPS đĩa và pod kẹt lỗi khi môi trường không có internet."
+      },
+      "id": "qq_cv_025",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 24,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        3
+      ],
+      "durationSeconds": 45,
+      "explanation": "Khi tự làm Operon, Operon Quiz và Hugo BBQ 9 cửa hàng, mọi giới hạn RAM, người dùng và bảo mật ép bạn phải học sâu thật. Nói mẫu: \"Tôi vẫn giữ thói quen tự build sản phẩm thật ngoài giờ — Operon, Operon Quiz và Hugo BBQ — vì chỉ có bug và người dùng thật mới buộc mình học sâu.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Dựng sẵn cụm Kubernetes lớn cho mọi ý tưởng nhỏ nhằm tập dượt công nghệ mới",
+        "Bỏ hết dự án cá nhân vì thời đại AI cái gì hỏi chatbot cũng ra lời giải nhanh",
+        "Chỉ đọc tin công nghệ AI mỗi sáng để cập nhật nhanh tên model và framework mới",
+        "Duy trì sản phẩm thật (Operon, Operon Quiz, Hugo BBQ) để chạm giới hạn & lỗi thật"
+      ],
+      "points": 1,
+      "question": "Thói quen đầu tiên trong 5 bí quyết phát triển bản thân thời AI là gì?",
+      "questionType": "single",
+      "analogy": "Học bơi phải xuống nước thật, đọc sách về bơi không thay thế được.",
+      "hint": "Đọc 10 bài không bằng tự làm 1 hệ thống có người dùng thật.",
+      "level": "understand",
+      "topic": "tu-duy-thoi-ai",
+      "optionExplanations": {
+        "0": "Over-engineering gây tốn công và chậm vòng học.",
+        "1": "Mất va chạm thực tế sẽ nhanh chóng mất cảm giác trade-off.",
+        "2": "Đọc nhiều mà không va chạm bug thật rất dễ hiểu nông."
+      },
+      "id": "qq_cv_026",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 25,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        2
+      ],
+      "durationSeconds": 45,
+      "explanation": "Mạng, I/O, backpressure, OLAP, bảo mật và fail-fast giúp bạn phát hiện ngay khi AI làm lệch schema hay thêm shim. Nói mẫu: \"Tôi dùng AI hằng ngày để làm nhanh nhưng không giao quyền tư duy — nền tảng gốc giúp tôi đặt đúng đề bài, chọn trade-off và bắt lỗi AI ngay.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Giao luôn quyền thiết kế kiến trúc và bảo mật cho AI để tiết kiệm thời gian",
+        "Chỉ tập trung học mẹo viết prompt dài mà bỏ qua mạng, I/O, OLAP và bảo mật",
+        "Dùng AI tăng tốc nhưng giữ chắc nền tảng gốc để đặt đề bài và bắt lỗi AI",
+        "Từ chối dùng AI coding agent hằng ngày vì lo dần mất thói quen tự gõ cú pháp"
+      ],
+      "points": 1,
+      "question": "Bạn cân bằng thế nào giữa tận dụng AI coding agent và giữ vững năng lực kỹ sư lõi?",
+      "questionType": "single",
+      "analogy": "Dùng máy bay có autopilot vẫn phải nắm vững khí động học để xử lý khi cảm biến báo sai.",
+      "hint": "AI viết cú pháp rẻ đi, nhưng việc đặt đề bài và chọn trade-off đắt lên.",
+      "level": "understand",
+      "topic": "tu-duy-thoi-ai",
+      "optionExplanations": {
+        "0": "Không đủ nền tảng thì không nhận ra lúc AI làm lệch hoặc sinh lỗ hổng.",
+        "1": "Cú pháp rẻ đi nhưng nền tảng hệ thống lại ngày càng đắt giá.",
+        "3": "Bỏ lỡ đòn bẩy tốc độ rất lớn khi có hàng rào kiểm soát."
+      },
+      "id": "qq_cv_027",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 26,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        3
+      ],
+      "durationSeconds": 45,
+      "explanation": "AI sửa CV trơn tru trong 30 giây, nhưng ghi chép bug thật và trade-off không giả mạo được. Nói mẫu: \"Tôi viết lại các bài toán đã vấp làm bộ não thứ hai; mỗi lần ép mình giải thích thật dễ hiểu, chỗ nào còn lơ mơ sẽ lộ ra ngay.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Giữ kín các lỗi từng gỡ được trong máy riêng để tạo lợi thế cạnh tranh cá nhân",
+        "Để viết những bài dài trên 5.000 chữ tăng thứ hạng tìm kiếm hơn đồng nghiệp",
+        "Để khỏi phải đọc tài liệu chính thức hay tra lại mã nguồn khi gặp lại lỗi cũ",
+        "Tạo \"bộ não thứ hai\" và làm lộ ngay chỗ hiểu mơ hồ khi diễn giải giản dị"
+      ],
+      "points": 1,
+      "question": "Vì sao việc viết blog trên `tuquet.com` và ghi chép Obsidian được bạn xem là thói quen cốt lõi?",
+      "questionType": "single",
+      "analogy": "Cố giảng thật giản dị là bài kiểm tra khắt khe nhất xem mình có hiểu thật hay không.",
+      "hint": "Proof of Work, bộ não thứ hai cho 6 tháng sau, và tự soi chỗ hổng kiến thức.",
+      "level": "understand",
+      "topic": "tu-duy-thoi-ai",
+      "optionExplanations": {
+        "0": "Chia sẻ công khai tạo Proof of Work và cơ hội hai chiều.",
+        "1": "Một ghi chú ngắn 200 chữ giải đúng 1 lỗi thật đã đủ giá trị.",
+        "2": "Ngược lại — viết ép mình quay lại soi kỹ spec và code thật."
+      },
+      "id": "qq_cv_028",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 27,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        3
+      ],
+      "durationSeconds": 45,
+      "explanation": "Phối hợp FE/BE/QA/BA và mentor các bạn trẻ luôn buộc mình tư duy rành mạch hơn. Nói mẫu: \"Rất nhiều lần câu hỏi của các bạn trẻ trong buổi review hay 1-on-1 buộc tôi soi lại những giả định mà trước giờ mình tưởng đương nhiên.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Chốt sẵn quyết định kiến trúc trước buổi họp rồi chỉ thông báo một chiều",
+        "Chỉ học từ khóa học trả phí của chuyên gia nước ngoài, bỏ qua phản hồi nội bộ",
+        "Tự làm hết mọi thứ một mình vì thảo luận với junior dễ làm mất thời gian",
+        "Học ngược từ review, 1-on-1, mentoring và đánh giá chất lượng đầu ra AI"
+      ],
+      "points": 1,
+      "question": "Vòng học ngược từ đội ngũ giúp ích gì cho chính một Technical Leader / EM?",
+      "questionType": "single",
+      "analogy": "Tấm gương nhiều góc giúp nhìn thấy điểm mù sau lưng mình.",
+      "hint": "Câu hỏi của người khác hay soi ra những giả định mặc định của mình.",
+      "level": "understand",
+      "topic": "tu-duy-thoi-ai",
+      "optionExplanations": {
+        "0": "Chặn đứng vòng học ngược và làm team thụ động.",
+        "1": "Bài học sát nhất luôn nằm ở bug, QA và câu hỏi hằng ngày của chính squad.",
+        "2": "Bỏ mất góc nhìn phản biện giúp tự soi lại giả định mặc định."
+      },
+      "id": "qq_cv_029",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 28,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        0
+      ],
+      "durationSeconds": 45,
+      "explanation": "Ví dụ thực tế: đưa `GLOSSARY.json` vào CI và đóng gói Agent Skills tái sử dụng. Nói mẫu: \"Tuần nào cũng có tool mới; nguyên tắc của tôi là chỉ đưa vào quy trình thứ giải quyết đúng một nút thắt thật và kiểm chứng được, còn lại đọc lướt cho biết.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Chỉ đưa vào quy trình công cụ giải đúng nút thắt thật và đo kiểm chứng được",
+        "Mua đủ gói thuê bao tất cả công cụ AI trả phí để đội ngũ yên tâm không tụt hậu",
+        "Áp dụng thử mọi framework AI vừa hot mỗi tuần vào ngay hệ thống production",
+        "Bỏ qua hoàn toàn mọi tin tức AI mới cho tới khi mọi công ty khác dùng hết"
+      ],
+      "points": 1,
+      "question": "Cách bạn lọc nhiễu (chống FOMO) trước làn sóng tool AI ra mắt mỗi tuần là gì?",
+      "questionType": "single",
+      "analogy": "Chỉ mua thêm máy mới khi xưởng thật sự tắc ở công đoạn đó.",
+      "hint": "Đọc lướt để biết tồn tại, nhưng áp dụng thì phải gắn với nút thắt thật.",
+      "level": "apply",
+      "topic": "tu-duy-thoi-ai",
+      "optionExplanations": {
+        "1": "Lãng phí chi phí và làm loãng quy trình làm việc chung.",
+        "2": "FOMO phá vỡ tính ổn định và đẻ thêm nợ kỹ thuật.",
+        "3": "Phản ứng quá chậm cũng đánh mất lợi thế hiệu suất."
+      },
+      "id": "qq_cv_030",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 29,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        1
+      ],
+      "durationSeconds": 45,
+      "explanation": "Rõ mục tiêu kinh doanh và đúng 1 chủ sở hữu cho mỗi phần việc. Nói mẫu: \"Phong cách của tôi là trao quyền rõ trên nền hàng rào rõ — KPI, single owner, spec/contract và CI tự động — đồng hành gỡ nút thắt chứ không micromanage.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Soi sát giờ làm và từng thao tác ticket của nhân sự hybrid để tránh trễ hạn",
+        "Trao quyền rõ trên nền hàng rào rõ (KPI ≥ 6 SP/năm, single owner, contract/CI)",
+        "Giao tự do tuyệt đối không cần KPI, review hay 1-on-1 để tránh tạo áp lực",
+        "Đứng xa hoàn toàn khỏi kỹ thuật, chỉ làm slide báo cáo tiến độ hằng tuần"
+      ],
+      "points": 1,
+      "question": "Nếu tóm gọn phong cách quản lý đội ngũ (12 người iCOMM, 6 người hybrid CMC) thành 1 câu, câu nào đúng nhất?",
+      "questionType": "single",
+      "analogy": "Làm lan can chắc hai bên đường để team chạy nhanh an toàn thay vì dắt tay từng bước.",
+      "hint": "Tự chủ cao + hàng rào tự động, không micromanage.",
+      "level": "understand",
+      "topic": "quan-ly-va-tinh-huong",
+      "optionExplanations": {
+        "0": "Micromanage giết tính chủ động và không bền.",
+        "2": "Thiếu đích chung và phản hồi sớm khiến chất lượng trượt dần.",
+        "3": "Xa thực tế khiến khó gỡ nút thắt và đánh giá đúng rủi ro."
+      },
+      "id": "qq_cv_031",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 30,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        1
+      ],
+      "durationSeconds": 45,
+      "explanation": "Câu tự nhận thức này luôn ghi điểm mạnh ở vòng EM. Nói mẫu: \"Tôi vẫn hands-on ~70% mở đường ở phần rủi ro cao, nhưng luôn tự canh chừng để lùi lại gợi mở thay vì nhảy vào làm hộ khiến bản thân thành bottleneck.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Phân hết phần kiến trúc khó cho junior để các bạn tự xoay cho nhanh tiến bộ",
+        "Hands-on ~70% nhận bài toán rủi ro cao mở đường, nhưng biết lùi lại giao quyền",
+        "Chỉ ngồi đọc pull request lướt qua chứ tuyệt đối không viết thêm dòng code nào",
+        "Giành hết task lõi khó về làm riêng để cả squad khỏi bị trễ tiến độ chung"
+      ],
+      "points": 1,
+      "question": "Điểm tự nhận thức quan trọng nhất khi bạn giữ ~70% hands-on ở vai trò Technical Leader là gì?",
+      "questionType": "single",
+      "analogy": "Người thợ cả giỏi phải biết buông búa chỉ cách làm, nếu không cả xưởng chỉ chờ một mình mình.",
+      "hint": "Cẩn thận đừng để chính sự \"làm nhanh\" của mình làm nghẽn cả đội.",
+      "level": "understand",
+      "topic": "quan-ly-va-tinh-huong",
+      "optionExplanations": {
+        "0": "Đẩy rủi ro quá cao lên sản phẩm đang chạy gần 30 nước.",
+        "2": "Không khớp định vị Technical Leader vẫn hands-on.",
+        "3": "Làm team không lớn lên và biến leader thành nút thắt cổ chai."
+      },
+      "id": "qq_cv_032",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 31,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        2
+      ],
+      "durationSeconds": 45,
+      "explanation": "Kết hợp 1-on-1 góp ý sớm bám hành vi/đầu ra cụ thể (giải Đội ngũ xuất sắc 2023 ở iCOMM). Nói mẫu: \"Tôi thích anh em báo sớm khi có nguy cơ trượt 2 ngày hơn giấu lỗi tới sát hạn; khi sự cố xảy ra ưu tiên khôi phục rồi biến nguyên nhân thành check tự động.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Khuyến khích anh em tự cố chịu đựng áp lực, chỉ báo khi đã chắc chắn trượt hạn",
+        "Truy ngay người gây lỗi để nhắc nhở công khai trong buổi họp toàn đội ngũ",
+        "Blameless với lỗi (ưu tiên sửa hệ thống), nghiêm túc kỷ luật báo sớm & 1-on-1",
+        "Chờ tới cuối năm review một thể để tránh tạo căng thẳng trong lúc đang chạy"
+      ],
+      "points": 1,
+      "question": "Trong cách giữ văn hóa trung thực về tiến độ và lỗi, bạn xử lý thế nào khi có sự cố?",
+      "questionType": "single",
+      "analogy": "Dập lửa trước rồi sửa hệ thống điện, không đi tìm ai để phạt khi lửa còn cháy.",
+      "hint": "Khôi phục và thêm check tự động thay vì đổ lỗi cá nhân.",
+      "level": "understand",
+      "topic": "quan-ly-va-tinh-huong",
+      "optionExplanations": {
+        "0": "Ngược lại — báo sớm rủi ro mới còn phương án xử lý.",
+        "1": "Làm anh em giấu lỗi lần sau và chậm khôi phục.",
+        "3": "Quá muộn, mất cơ hội sửa sai sớm."
+      },
+      "id": "qq_cv_033",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 32,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        0
+      ],
+      "durationSeconds": 60,
+      "explanation": "Nhắc thêm khi phỏng vấn thật: gắn vào 1 ca cụ thể theo khung STAR thay vì chỉ nói nguyên tắc. Nói mẫu: \"Tôi ngồi 1-on-1 nêu dẫn chứng cụ thể, tách rõ thiếu kỹ năng hay động lực, lập plan 2–4 tuần đo được và check-in tuần; không đạt dù đã hỗ trợ thì dứt khoát để công bằng cho cả đội.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "1-on-1 dẫn chứng cụ thể, tách skill/will → plan 2–4 tuần đo được → công bằng, dứt khoát",
+        "Nói thẳng ngay trong buổi retro chung để tạo áp lực đồng đội giúp bạn cải thiện",
+        "Ghi sổ chờ kỳ review cuối năm mới góp ý chính thức một lần cho đúng thủ tục",
+        "Âm thầm dời hết task khó sang người khác gánh đỡ mà không nói chuyện trực tiếp"
+      ],
+      "points": 1,
+      "question": "Tình huống 1 — Khi một thành viên yếu hiệu suất, trình tự xử lý chuẩn của bạn là gì?",
+      "questionType": "single",
+      "analogy": "Khám tìm đúng nguyên nhân trước khi kê lộ trình 2–4 tuần và kiểm tra lại.",
+      "hint": "Đừng quy chụp vội; rõ tiêu chí, rõ thời hạn và công bằng cho cả team.",
+      "level": "apply",
+      "topic": "quan-ly-va-tinh-huong",
+      "optionExplanations": {
+        "1": "Làm mất an toàn tâm lý và dễ gây phản kháng.",
+        "2": "Bất ngờ cho nhân viên và bất công với những anh em khác đang gánh việc.",
+        "3": "Làm người giỏi kiệt sức còn vấn đề gốc không hề được giải quyết."
+      },
+      "id": "qq_cv_034",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 33,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        2
+      ],
+      "durationSeconds": 60,
+      "explanation": "Mini-RFC nửa trang ghi 2–3 phương án kèm trade-off (phức tạp, bảo trì, scale, thời gian, bảo mật). Nói mẫu: \"Quyết định dễ đảo ngược tôi để owner tự chọn; khó đảo ngược thì viết mini-RFC và POC đo số liệu, tới hạn tôi chốt và cả đội disagree & commit.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Người thâm niên hơn sẽ quyết định ngay tại cuộc họp để tiết kiệm thời gian",
+        "Cho mỗi người code theo ý riêng ở hai phần giống nhau để tránh mất lòng nhau",
+        "Dễ đảo ngược giao owner chọn; khó đảo ngược làm mini-RFC/POC rồi disagree & commit",
+        "Hoãn triển khai cho đến khi tất cả mọi người hoàn toàn đồng ý một phương án"
+      ],
+      "points": 1,
+      "question": "Tình huống 2 — Khi trong team xảy ra bất đồng kiến trúc, bạn dẫn dắt thế nào để ra quyết định?",
+      "questionType": "single",
+      "analogy": "Chọn màu sơn quyết nhanh; chọn kết cấu móng phải đo đất và chốt bản vẽ.",
+      "hint": "Chuyển từ cái tôi sang tiêu chí đo được và tách dễ vs khó đảo ngược.",
+      "level": "apply",
+      "topic": "quan-ly-va-tinh-huong",
+      "optionExplanations": {
+        "0": "Bỏ lọt điểm mù và làm đội ngại phản biện.",
+        "1": "Phá vỡ tính nhất quán và nhân đôi chi phí bảo trì.",
+        "3": "Gây kẹt tiến độ vô thời hạn."
+      },
+      "id": "qq_cv_035",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 34,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        2
+      ],
+      "durationSeconds": 60,
+      "explanation": "Tuyệt đối không đánh đổi bảo mật, toàn vẹn dữ liệu hay nợ kỹ thuật chí mạng để lấy tiến độ ảo. Nói mẫu: \"Tôi xác nhận mục tiêu thật phía sau rồi đặt lại 2–3 phương án Scope – Time – Quality rõ hậu quả, giữ chắc bảo mật/dữ liệu và chốt ngắn gọn bằng văn bản.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Từ chối gọn \"sprint đầy rồi\" để bảo vệ kế hoạch ban đầu bằng mọi giá",
+        "Tự lùi một đầu việc khác sang sprint sau rồi mới báo vào ngày bàn giao",
+        "Hỏi mục tiêu thật → đưa 2–3 lựa chọn Scope/Time/Quality, giữ an toàn & chốt văn bản",
+        "Nhận ngay cho vừa lòng rồi cắt bớt bước test/bảo mật để kịp hạn cuối tuần"
+      ],
+      "points": 1,
+      "question": "Tình huống 3 — Khi sếp hoặc khách hàng đòi gấp một yêu cầu phát sinh, bạn phản hồi thế nào?",
+      "questionType": "single",
+      "analogy": "Nêu rõ các ngả đường kèm thời gian và rủi ro để hai bên cùng chọn tỉnh táo.",
+      "hint": "Không nói \"không\" cụt lủn; trả quyền lựa chọn trade-off minh bạch.",
+      "level": "apply",
+      "topic": "quan-ly-va-tinh-huong",
+      "optionExplanations": {
+        "0": "Cứng nhắc, không giúp sếp/khách giải quyết nhu cầu kinh doanh thật.",
+        "1": "Phá vỡ niềm tin khi lệch kỳ vọng hai bên.",
+        "3": "Rủi ro nghiêm trọng về bảo mật, dữ liệu và kiệt sức đội ngũ."
+      },
+      "id": "qq_cv_036",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 35,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    }
+  ],
+  "packs": [
+    {
+      "id": "phong-van-theo-cv-vi",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "version": 1,
+      "installedAt": "2026-12-23T05:10:00.000Z",
+      "lessons": [
+        {
+          "analogy": "Trailer 60 giây: 3 cảnh đắt nhất, 1 số liệu thật mỗi cảnh, rồi mở cửa cho người hỏi chọn phần sâu.",
+          "code": "",
+          "id": "lesson-gioi-thieu",
+          "summary": "Chào anh/chị, tôi là Nguyễn Đình Tú, hơn 10 năm xây dựng sản phẩm từ Fullstack lên Technical Leader, Principal Architect và CPO.\n\n• Hiện tại (09/2024 – nay): Technical Leader tại CMC Global (~70% hands-on), squad 6 người làm VinFast Digital Twin (~30 quốc gia, tối ưu DTC ~30s → ~150ms trên ~20M bản ghi/ngày ở 60fps, FOTA). Đầu 2025 chạy song song team 6 người bàn giao đúng hạn GĐ 1 Lotte World (Hàn Quốc, qua cổng <1s) — giải Rising Star 2025.\n• Trước đó (2020 – 2024): Hơn 4 năm ở iCOMM, đi từ PM/Principal Architect lên CPO quản tối đa 12 người (KPI ≥ 6 SP/tính năng lớn/năm). Làm SocialBeat, camera giao thông (hàng nghìn cam + IOC), Avatar, chuyển Umami từ PostgreSQL sang ClickHouse (~3s → 500ms–1s), giữ uptime 99.9% — Nhân viên xuất sắc 2022, Đội ngũ xuất sắc 2023.\n• Nền tảng (2014 – 2020): ShopBase (LCP < 1.8s, upsell < 60ms, chuyển đổi +15–20%, Golang/Cassandra), Project Waku (fintech NDA/AWS), Dr.HereOnline, Bao Phat (50+ web).\n• Ngoài giờ: Operon (Rust/Tauri/MCP), Operon Quiz (offline PWA), Hugo BBQ (POS/QR cho 9 cửa hàng).\n\nNhớ nhanh: Khi phỏng vấn thật cắt gọn còn 3 mốc chính khớp JD, giữ kín NDA và chuẩn bị sẵn lý do chuyển CPO → TL.",
+          "terms": [
+            "VinFast Digital Twin",
+            "NDA (Project Waku)",
+            "CPO → TL Frame"
+          ],
+          "title": "Lượt 1: Giới thiệu bản thân (đoạn nói mẫu)",
+          "topic": "gioi-thieu"
+        },
+        {
+          "analogy": "Đường cao tốc có vạch kẻ và lan can tự động: đi nhanh mà không cần canh từng bánh xe.",
+          "code": "",
+          "id": "lesson-bai-toan-quy-trinh",
+          "summary": "4 bài toán khó nhất đã trao đổi:\n1. Độ trễ dữ liệu lớn & 60fps: VinFast DTC (~30s → ~150ms, ~20M/ngày, Apache Doris); xử lý burst/backpressure bằng hot/cold path & bounded channel tránh OOM; tách việc nặng khỏi main thread.\n2. Tải đột biến & mạng yếu: Khóa tồn kho Cassandra (ShopBase), Lotte World (RN↔WebView, qua cổng <1s); giữ chặt tính nguyên tử ở dữ liệu (Redis Lua + TTL) và thật nhẹ ở hiển thị.\n3. Cắt phức tạp thừa: Ở Operon bỏ cloud sync/OAuth về 100% local-first (1 gateway, SQLite, AES-256-GCM, fail-fast).\n4. Đa thị trường & chạy song song: Gần 30 nước VinFast + Lotte World GĐ 1 không chồng chéo.\n\nQuy trình 6 bước:\n1. Rõ In-Scope / Out-of-Scope & 1 owner (Spec DAG).\n2. Chốt hợp đồng API & glossary chung trước khi chia FE/BE.\n3. Fail-fast, tối giản, không viết shim vá tạm.\n4. Cổng kiểm tra tự động ngay ở local trước khi push.\n5. AI có hàng rào (spec + CI + human review).\n6. Observability (uptime 99.9%) & retro thực chất.\n→ Tóm gọn: \"Rõ ranh giới từ đầu, chặt hợp đồng ở giữa, tự động kiểm tra trước push, trung thực khi lỗi.\"",
+          "terms": [
+            "Bounded Channel",
+            "Fail-Fast",
+            "Spec DAG"
+          ],
+          "title": "Lượt 2: 70% bài toán khó & quy trình 6 bước",
+          "topic": "bai-toan-va-quy-trinh"
+        },
+        {
+          "analogy": "Camera chỉ gửi cuộn băng pixel; nhiệm vụ của pipeline là bóc ra phiếu JSON gọn và 1 tấm ảnh bằng chứng.",
+          "code": "ffmpeg -loglevel error -rtsp_transport tcp -timeout 5000000 \\\n  -i <secret_url> -an -vf fps=5,scale=640:360 \\\n  -pix_fmt bgr24 -f rawvideo pipe:1",
+          "id": "lesson-camera-rtsp",
+          "summary": "Vẽ gọn trên bảng trắng:\nCamera (RTSP) → Decode & lấy mẫu → Detect & Track (ID) → Hàng rào ảo (ROI) & OCR → JSON + 1 snapshot → Kafka/RabbitMQ → ClickHouse / Solr / WebSocket.\n\nÝ chính từng lượt nói:\n• Tách Media Plane khỏi Event Plane; live view chỉ mở cam đang xem (sub-stream lưới nhỏ, phóng to mới main stream).\n• 3 lỗi ngoài đường: alert storm khi tắc đường (tracking ID + cooldown); mưa/lóa đèn làm OCR sai (confidence score + ảnh hậu kiểm); rung/lệch góc sai ROI (giám sát hình ảnh).\n• Ranh giới vai trò: đội AI train model; bạn & team tích hợp đầu ra, luồng realtime, ROI, tìm kiếm, lưu trữ và IOC.\n• Code Python/FFmpeg: dùng FFmpeg (không tự viết parser H.264), ép `-rtsp_transport tcp`, `-timeout 5000000`, `-vf fps=5,scale=640:360`, đọc đủ byte (`read_exact`), drain `stderr` tránh deadlock, bounded queue `maxsize=1` drop frame cũ, reconnect backoff, Media Relay kéo 1 kết nối/cam → WebRTC/HLS, che mật khẩu `rtsp_url`.",
+          "terms": [
+            "Media Plane vs Event Plane",
+            "Virtual Fence (ROI)",
+            "Media Relay"
+          ],
+          "title": "Lượt 3/5/6: Camera giao thông, bóc stream RTSP & FFmpeg",
+          "topic": "camera-va-rtsp"
+        },
+        {
+          "analogy": "Ô nhận thư khóa một chiều ngoài cổng: bưu tá thả thư vào được nhưng không bước thẳng vào kho.",
+          "code": "",
+          "id": "lesson-crawler-onprem",
+          "summary": "Sơ đồ 3 vùng vẽ bảng trắng:\nInternet ←(Outbound qua Proxy)← DMZ (Crawler Workers) →(Queue 1 chiều)→ LAN (Xử lý & Snapshot → Solr / ClickHouse / PG + Lưu ảnh) ↔ Command Center (VPN).\n\n6 kỹ thuật SocialBeat & Avatar:\n• Tiered Fetching: HTTP/RSS nhẹ → Playwright (thay Selenium) → Avatar (Android ADB/Appium + Chromium Windows).\n• Command Center: lập lịch thích ứng, priority, backoff, DLQ, cách ly domain đổi DOM.\n• Khử trùng sớm (URL chuẩn hóa + hash nội dung).\n• Snapshot worker tách riêng lưu bằng chứng bất biến.\n• Cụm trình duyệt: stagger RAM/CPU, tách `--user-data-dir`, proxy fail-closed, 1 cleanup hook.\n• Đúng DB đúng việc: Solr tìm full-text, ClickHouse thống kê OLAP, PostgreSQL quản trị rule/audit.\n\nOn-Premise giữ uptime 99.9%: quorum lẻ 3 node, tách GPU taint & NVMe hot data, NTP đồng bộ giờ, UPS, private registry (air-gapped), backup 3-2-1 và diễn tập restore thật.",
+          "terms": [
+            "Tiered Fetching",
+            "Proxy Fail-Closed",
+            "Quorum 3 Node"
+          ],
+          "title": "Lượt 3/4: SocialBeat Crawler & On-Premise tối giản",
+          "topic": "crawler-va-on-premise"
+        },
+        {
+          "analogy": "Giữ chắc móng nhà rồi mới chọn thêm đúng công cụ giúp đóng nhanh hơn, không mua theo trend.",
+          "code": "",
+          "id": "lesson-tu-duy-ai",
+          "summary": "1. Học qua sản phẩm thật, không chỉ đọc tin AI: duy trì Operon (Rust/CDP/MCP), Operon Quiz và Hugo BBQ (9 cửa hàng thật).\n2. Dùng AI tăng tốc nhưng giữ tư duy nền tảng: cú pháp rẻ đi, nhưng nền tảng (mạng, I/O, backpressure, OLAP, bảo mật, fail-fast) là thứ giúp đặt đề bài, chọn trade-off và bắt lỗi AI.\n3. Viết lại thành \"bộ não thứ hai\" (Proof of Work): blog trên tuquet.com và Obsidian; ép giải thích đơn giản để lộ ngay chỗ còn hiểu mơ hồ.\n4. Học ngược từ đội ngũ: review code, 1-on-1, mentoring, đánh giá chất lượng AI — câu hỏi của team giúp soi lại điểm mù.\n5. Chủ động lọc nhiễu (chống FOMO): chỉ đưa vào quy trình công cụ giải đúng nút thắt thật và kiểm chứng được.\n\n→ Tóm gọn 1 câu: \"Xây thật để va chạm, nắm chắc nền tảng để kiểm soát AI, và viết lại để không đánh mất những gì đã học.\"",
+          "terms": [
+            "Second Brain / Proof of Work"
+          ],
+          "title": "Lượt 7: 5 thói quen phát triển bản thân thời AI",
+          "topic": "tu-duy-thoi-ai"
+        },
+        {
+          "analogy": "Xây lan can chắc hai bên đường để đội ngũ tự chạy nhanh an toàn thay vì dắt tay từng bước.",
+          "code": "",
+          "id": "lesson-quan-ly",
+          "summary": "Phong cách (12 người iCOMM, 6 người hybrid CMC):\n• Trao quyền rõ trên nền hàng rào rõ (KPI ≥ 6 SP/năm, single owner, contract/CI) — không micromanage.\n• Hands-on ~70% mở đường, nhưng tự nhắc mình lùi lại tránh thành bottleneck.\n• 1-on-1 góp ý sớm bám hành vi/đầu ra; blameless với lỗi, nghiêm túc với kỷ luật báo sớm.\n\n3 tình huống (nhớ gắn câu chuyện STAR thật khi đi phỏng vấn!):\n1. Nhân viên yếu hiệu suất: 1-on-1 dẫn chứng cụ thể → tách skill/will → plan 2–4 tuần đo được → tiến bộ ghi nhận, không đạt thì dứt khoát công bằng.\n2. Bất đồng kiến trúc: dễ đảo ngược giao owner; khó đảo ngược làm mini-RFC + POC số liệu → chốt hạn → disagree & commit.\n3. Sếp/khách đòi gấp: hỏi mục tiêu thật → đưa 2–3 lựa chọn Scope/Time/Quality, giữ an toàn bảo mật/dữ liệu → chốt văn bản ngắn.",
+          "terms": [
+            "Disagree and Commit",
+            "STAR Method"
+          ],
+          "title": "Lượt 8/9: Quản lý đội ngũ & 3 tình huống lãnh đạo",
+          "topic": "quan-ly-va-tinh-huong"
+        }
+      ],
+      "terms": [
+        {
+          "definition": "Dự án tại CMC Global (09/2024 – nay): ~30 quốc gia, Apache Doris DTC ~30s → ~150ms (~20M/ngày, 60fps) và công cụ FOTA.",
+          "term": "VinFast Digital Twin",
+          "confuseWith": "Không nhầm số ~20M/ngày sang SocialBeat.",
+          "topic": "gioi-thieu"
+        },
+        {
+          "definition": "Dự án fintech bảo mật tại TDT Asia trên AWS: chỉ nêu stack công khai, giữ kín nghiệp vụ và schema nội bộ.",
+          "term": "NDA (Project Waku)",
+          "topic": "gioi-thieu"
+        },
+        {
+          "definition": "Giải thích tích cực bước chuyển từ CPO (12 người, iCOMM) sang TL (6 người, CMC Global): tìm quy mô enterprise toàn cầu và giữ ~70% hands-on.",
+          "term": "CPO → TL Frame",
+          "topic": "gioi-thieu"
+        },
+        {
+          "definition": "Hàng đợi vòng kích thước cố định; khi client chậm/burst thì bỏ gói trung gian không thiết yếu để tránh phình RAM/OOM.",
+          "term": "Bounded Channel",
+          "topic": "bai-toan-va-quy-trinh"
+        },
+        {
+          "definition": "Sai schema hoặc thiếu cấu hình thì dừng sớm báo lỗi rõ thay vì viết shim hay fallback chain che giấu lỗi.",
+          "term": "Fail-Fast",
+          "topic": "bai-toan-va-quy-trinh"
+        },
+        {
+          "definition": "Cây đặc tả một chiều, mỗi hành vi đúng 1 chủ sở hữu, ghi rõ In-Scope, Out-of-Scope và trạng thái thật.",
+          "term": "Spec DAG",
+          "topic": "bai-toan-va-quy-trinh"
+        },
+        {
+          "definition": "Tách video thô nặng (RTSP) khỏi luồng sự kiện JSON nhẹ (Kafka/RabbitMQ) để không làm sập API và database.",
+          "term": "Media Plane vs Event Plane",
+          "topic": "camera-va-rtsp"
+        },
+        {
+          "definition": "Vạch kẻ hoặc vùng đa giác trên khung hình camera để chỉ chốt sự kiện khi xe cắt vạch hoặc dừng quá lâu trong vùng.",
+          "term": "Virtual Fence (ROI)",
+          "topic": "camera-va-rtsp"
+        },
+        {
+          "definition": "Bộ trung gian (MediaMTX/FFmpeg) kéo đúng 1 kết nối RTSP/camera rồi chia cho AI worker và WebRTC/HLS cho web.",
+          "term": "Media Relay",
+          "topic": "camera-va-rtsp"
+        },
+        {
+          "definition": "Phân tầng crawler theo chi phí: HTTP/RSS nhẹ → Playwright (JS động) → Avatar (Android ADB/Appium + Chromium).",
+          "term": "Tiered Fetching",
+          "topic": "crawler-va-on-premise"
+        },
+        {
+          "definition": "Proxy lỗi thì dừng ngay tác vụ chứ tuyệt đối không fallback về IP thật của máy.",
+          "term": "Proxy Fail-Closed",
+          "topic": "crawler-va-on-premise"
+        },
+        {
+          "definition": "Cụm tối thiểu 3 node số lẻ (K8s master, Kafka, Keeper/ZooKeeper) để chịu chết 1 node mà không mất đồng thuận.",
+          "term": "Quorum 3 Node",
+          "topic": "crawler-va-on-premise"
+        },
+        {
+          "definition": "Viết blog kỹ thuật và ghi chép lỗi thật để vừa kiểm chứng hiểu sâu, vừa lưu lại cho 6 tháng sau và làm bằng chứng năng lực thật.",
+          "term": "Second Brain / Proof of Work",
+          "topic": "tu-duy-thoi-ai"
+        },
+        {
+          "definition": "Phản biện thẳng bằng số liệu trước khi chốt; khi quyết định đã đưa ra thì cả đội đồng lòng đi chung một hướng.",
+          "term": "Disagree and Commit",
+          "topic": "quan-ly-va-tinh-huong"
+        },
+        {
+          "definition": "Khung kể câu chuyện thật: Situation → Task → Action (nhấn việc BẠN làm) → Result (kết quả đo được & bài học).",
+          "term": "STAR Method",
+          "topic": "quan-ly-va-tinh-huong"
+        }
+      ],
+      "comparisons": [
+        {
+          "columns": [
+            "Apache Kafka",
+            "RabbitMQ"
+          ],
+          "rows": [
+            {
+              "a": "Hứng luồng sự kiện AI/telemetry lớn giờ cao điểm",
+              "aspect": "Vai trò chính",
+              "b": "Phát job crawler ưu tiên, cảnh báo, retry & DLQ"
+            },
+            {
+              "a": "Nhiều consumer đọc độc lập theo offset",
+              "aspect": "Đọc lại (replay)",
+              "b": "Xóa sau ACK, không thiết kế replay dài"
+            },
+            {
+              "a": "Cùng 1 luồng ghi vào Solr, ClickHouse & alert",
+              "aspect": "Chọn khi",
+              "b": "Cần routing linh hoạt và ACK từng task"
+            }
+          ],
+          "title": "Kafka vs RabbitMQ trong Camera & Crawler",
+          "analogy": "Kafka giống sổ nhật ký chung nhiều người đọc lại được; RabbitMQ giống bưu điện phát thư tận tay.",
+          "id": "kafka-vs-rabbitmq"
+        },
+        {
+          "columns": [
+            "Apache Solr",
+            "ClickHouse"
+          ],
+          "rows": [
+            {
+              "a": "Tìm toàn văn tiếng Việt, biển số, lọc đa chiều",
+              "aspect": "Thế mạnh",
+              "b": "Báo cáo/aggregation OLAP chuỗi thời gian"
+            },
+            {
+              "a": "SocialBeat tìm bài theo từ khóa/tác giả/thời gian",
+              "aspect": "Ví dụ thực tế",
+              "b": "Chuyển Umami từ PostgreSQL: ~3s → 500ms–1s"
+            },
+            {
+              "a": "Không thay thế OLAP hoặc DB giao dịch",
+              "aspect": "Lưu ý",
+              "b": "Không dùng cập nhật từng dòng như PostgreSQL"
+            }
+          ],
+          "title": "Apache Solr vs ClickHouse",
+          "analogy": "Solr giống mục lục tra từng từ khóa; ClickHouse giống máy thống kê triệu dòng.",
+          "id": "solr-vs-clickhouse"
+        },
+        {
+          "columns": [
+            "Cloud (VinFast AKS / Waku AWS)",
+            "On-Premise (Camera / Cơ quan / Ngân hàng)"
+          ],
+          "rows": [
+            {
+              "a": "Mở rộng nhanh đa thị trường (~30 nước)",
+              "aspect": "Lý do chọn",
+              "b": "Chủ quyền dữ liệu, tránh kéo video nặng lên cloud"
+            },
+            {
+              "a": "Băng thông, multi-region, kiểm soát chi phí",
+              "aspect": "Cần tự lo",
+              "b": "Quorum 3 node, NVMe, NTP, UPS, Harbor, restore 3-2-1"
+            },
+            {
+              "a": "VPC, Private Endpoint, Security Group",
+              "aspect": "Cô lập mạng",
+              "b": "Tách VLAN Camera/DMZ/App/DB/Mgmt + VPN"
+            }
+          ],
+          "title": "Cloud (AKS / AWS) vs On-Premise",
+          "analogy": "Cloud như thuê chung cư sẵn điện nước; On-Prem như xây nhà riêng tự lo máy phát và phòng cháy.",
+          "id": "cloud-vs-onprem"
+        }
+      ]
+    }
+  ],
+  "attempts": [],
+  "responses": []
+}
