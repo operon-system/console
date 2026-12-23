@@ -155,12 +155,12 @@ function copyQuickCommand(cmd: string) {
   <SpotlightCard
     id="quickstart-cli"
     data-testid="quickstart-terminal"
-    class="landing-terminal-frame scroll-mt-24 gap-0 bg-card/85 py-0 text-left backdrop-blur-md"
+    class="landing-terminal-frame min-w-0 scroll-mt-24 gap-0 bg-card/85 py-0 text-left backdrop-blur-md"
     glow-color="neutral"
     outer-glow
   >
-    <CardContent class="flex flex-col gap-3 p-3.5 sm:p-4">
-      <Tabs v-model="activeTab" class="flex flex-col gap-2.5">
+    <CardContent class="flex min-w-0 flex-col gap-3 p-3.5 sm:p-4">
+      <Tabs v-model="activeTab" class="flex min-w-0 flex-col gap-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2.5">
             <TabsList class="inline-flex h-auto min-h-8 w-auto p-0.5">
@@ -206,7 +206,7 @@ function copyQuickCommand(cmd: string) {
           </Button>
         </div>
 
-        <div class="grid">
+        <div class="grid min-w-0 grid-cols-1">
           <TabsContent
             v-for="tab in platformTabs"
             :key="tab.key"
@@ -214,14 +214,14 @@ function copyQuickCommand(cmd: string) {
             :data-testid="`quickstart-panel-${tab.key}`"
             force-mount
             :inert="activeTab !== tab.key || undefined"
-            class="landing-tab-stack col-start-1 row-start-1 mt-0 transition-opacity duration-200 data-[state=active]:z-10 data-[state=active]:opacity-100 data-[state=inactive]:pointer-events-none data-[state=inactive]:invisible data-[state=inactive]:opacity-0"
+            class="landing-tab-stack col-start-1 row-start-1 mt-0 min-w-0 transition-opacity duration-200 data-[state=active]:z-10 data-[state=active]:opacity-100 data-[state=inactive]:pointer-events-none data-[state=inactive]:invisible data-[state=inactive]:opacity-0"
           >
-            <div class="flex flex-col gap-2">
+            <div class="flex min-w-0 flex-col gap-2">
               <button
                 type="button"
                 :data-testid="`quickstart-command-btn-${tab.key}`"
                 :aria-label="$t('landing.copyAria')"
-                class="flex w-full cursor-pointer items-center gap-2 overflow-x-auto rounded-lg border border-border/70 bg-muted/60 px-3.5 py-2.5 text-left font-mono text-xs text-foreground transition-colors hover:border-primary/40 hover:bg-muted/80"
+                class="flex w-full min-w-0 max-w-full cursor-pointer items-center gap-2 overflow-x-auto rounded-lg border border-border/70 bg-muted/60 px-3.5 py-2.5 text-left font-mono text-xs text-foreground transition-colors hover:border-primary/40 hover:bg-muted/80"
                 @click="emit('copy', props.commands[tab.key])"
               >
                 <span class="shrink-0 text-primary">{{ tab.prompt }}</span>
@@ -238,7 +238,9 @@ function copyQuickCommand(cmd: string) {
         </div>
       </Tabs>
 
-      <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-4">
+      <div
+        class="grid min-w-0 grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-4"
+      >
         <button
           v-for="(item, idx) in quickCommands"
           :key="item.cmd"
@@ -246,11 +248,11 @@ function copyQuickCommand(cmd: string) {
           :data-testid="`quickstart-quick-cmd-${idx + 1}`"
           :title="item.comment"
           :style="{ animationDelay: `${220 + idx * 80}ms` }"
-          class="landing-interactive-row landing-terminal-line group flex flex-col gap-0.5 rounded-lg border border-border/50 bg-background/50 px-2.5 py-2 text-left transition-colors hover:border-primary/40 hover:bg-muted/50"
+          class="landing-interactive-row landing-terminal-line group flex min-w-0 flex-col gap-0.5 overflow-hidden rounded-lg border border-border/50 bg-background/50 px-2.5 py-2 text-left transition-colors hover:border-primary/40 hover:bg-muted/50"
           @click="copyQuickCommand(item.cmd)"
         >
           <div
-            class="flex items-center justify-between gap-1.5 font-mono text-[11px]"
+            class="flex min-w-0 items-center justify-between gap-1.5 font-mono text-[11px]"
           >
             <span class="truncate text-foreground">$ {{ item.cmd }}</span>
             <Check

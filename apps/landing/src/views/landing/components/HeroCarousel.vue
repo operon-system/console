@@ -1139,7 +1139,7 @@ onBeforeUnmount(() => {
                 {{ $t('landing.heroChainPromptLabel') }}
               </span>
 
-              <div class="flex shrink-0 flex-wrap items-center gap-1.5">
+              <div class="flex min-w-0 flex-wrap items-center gap-1.5">
                 <Button
                   size="sm"
                   :variant="
