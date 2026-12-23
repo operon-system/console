@@ -147,4 +147,36 @@ export async function bootstrap(
   app.use(router);
   await router.isReady();
   app.mount('#app');
+
+  installPwaUpdateNotice();
+}
+
+function installPwaUpdateNotice() {
+  if (!import.meta.env.PROD || globalThis.navigator === undefined) return;
+  const sw = globalThis.navigator.serviceWorker;
+  if (!sw) return;
+
+  const hadController = Boolean(sw.controller);
+  let prompted = false;
+  sw.addEventListener('controllerchange', () => {
+    if (!hadController || prompted) return;
+    prompted = true;
+    toast.info($t('quiz.updateReadyTitle'), {
+      action: {
+        label: $t('quiz.updateReadyAction'),
+        onClick: () => globalThis.location.reload(),
+      },
+      duration: Number.POSITIVE_INFINITY,
+    });
+  });
+
+  if (globalThis.document !== undefined) {
+    globalThis.document.addEventListener('visibilitychange', () => {
+      if (globalThis.document.visibilityState !== 'visible') return;
+      void sw
+        .getRegistration()
+        .then((reg) => reg?.update())
+        .catch(() => undefined);
+    });
+  }
 }

@@ -451,6 +451,8 @@
   "unansweredConfirmDesc": "Bạn còn {count} câu chưa trả lời.",
   "unansweredConfirmTitle": "Nộp bài khi còn câu chưa chọn?",
   "updateKeepsProgress": "Cập nhật từ v{old} lên v{new} vẫn giữ nguyên câu sai & lịch sử đã ôn.",
+  "updateReadyAction": "Tải lại",
+  "updateReadyTitle": "Đã có phiên bản mới.",
   "viewMyQuizzes": "Xem Đề của tôi",
   "viewResults": "Kết quả",
   "voiceDiagCopied": "Đã sao chép log chẩn đoán giọng đọc.",

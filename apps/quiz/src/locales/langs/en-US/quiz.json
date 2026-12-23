@@ -451,6 +451,8 @@
   "unansweredConfirmDesc": "You still have {count} unanswered questions.",
   "unansweredConfirmTitle": "Submit with unanswered questions?",
   "updateKeepsProgress": "Updating from v{old} to v{new} keeps your mistakes and history.",
+  "updateReadyAction": "Reload",
+  "updateReadyTitle": "A new version is available.",
   "viewMyQuizzes": "View My quizzes",
   "viewResults": "Results",
   "voiceDiagCopied": "Speech diagnostics copied.",
