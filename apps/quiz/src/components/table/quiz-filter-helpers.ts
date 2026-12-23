@@ -98,6 +98,26 @@ const LOGO_FALLBACK_RULES: readonly { logo: string; match: RegExp }[] = [
   },
 ];
 
+export interface QuizLogoPreset {
+  labelKey: string;
+  src: string;
+}
+
+export const QUIZ_LOGO_PRESETS: readonly QuizLogoPreset[] = [
+  { labelKey: 'quiz.logoMath', src: '/logos/math.svg' },
+  { labelKey: 'quiz.logoVietnamese', src: '/logos/vietnamese.svg' },
+  { labelKey: 'quiz.logoEnglish', src: '/logos/english.svg' },
+  { labelKey: 'quiz.logoChinese', src: '/logos/chinese.svg' },
+  { labelKey: 'quiz.logoScience', src: '/logos/science.svg' },
+  { labelKey: 'quiz.logoHistory', src: '/logos/history.svg' },
+  { labelKey: 'quiz.logoJava', src: '/logos/java.svg' },
+  { labelKey: 'quiz.logoPython', src: '/logos/python.svg' },
+  { labelKey: 'quiz.logoRust', src: '/logos/rust.svg' },
+  { labelKey: 'quiz.logoNodejs', src: '/logos/nodejs.svg' },
+  { labelKey: 'quiz.logoCode', src: '/logos/code.svg' },
+  { labelKey: 'quiz.logoGeneral', src: '/logos/general.svg' },
+];
+
 /** Returns an XSS-safe logo URL from pack metadata or falls back to a bundled topic SVG logo. */
 export function resolvePackLogo(pack: {
   category?: string;

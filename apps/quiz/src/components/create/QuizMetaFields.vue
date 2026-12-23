@@ -14,6 +14,7 @@ import {
 } from '@operon-core/shadcn-ui';
 
 import { $t } from '../../locales';
+import QuizLogoPicker from './QuizLogoPicker.vue';
 
 defineOptions({ name: 'QuizMetaFields' });
 
@@ -21,10 +22,12 @@ withDefaults(
   defineProps<{
     idPrefix: string;
     showDescription?: boolean;
+    showLogoPicker?: boolean;
     titlePlaceholder?: string;
   }>(),
   {
     showDescription: false,
+    showLogoPicker: false,
     titlePlaceholder: '',
   },
 );
@@ -33,6 +36,7 @@ const title = defineModel<string>('title', { required: true });
 const description = defineModel<string>('description', { default: '' });
 const category = defineModel<string>('category', { required: true });
 const difficulty = defineModel<string>('difficulty', { required: true });
+const logo = defineModel<string>('logo', { default: '' });
 </script>
 
 <template>
@@ -48,6 +52,13 @@ const difficulty = defineModel<string>('difficulty', { required: true });
         :placeholder="titlePlaceholder || undefined"
       />
     </Field>
+
+    <QuizLogoPicker
+      v-if="showLogoPicker"
+      v-model="logo"
+      :category="category"
+      :id-prefix="idPrefix"
+    />
 
     <Field v-if="showDescription">
       <FieldLabel :for="`${idPrefix}-desc`">

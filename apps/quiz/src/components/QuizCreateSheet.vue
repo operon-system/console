@@ -179,6 +179,7 @@ const meta = reactive({
   category: 'general',
   description: '',
   difficulty: 'medium',
+  logo: '',
   title: '',
 });
 
@@ -189,6 +190,7 @@ function resetForm() {
   meta.category = 'general';
   meta.description = '';
   meta.difficulty = 'medium';
+  meta.logo = '';
   questionFilter.value = '';
   debouncedQuestionFilter.value = '';
   visibleLimit.value = QUESTION_BATCH;
@@ -256,6 +258,7 @@ watch(
     meta.category = quiz.category || 'general';
     meta.description = quiz.description ?? '';
     meta.difficulty = quiz.difficulty || 'medium';
+    meta.logo = quiz.logo ?? '';
     questions.value = quiz.questions.map((q) => questionToDraftRow(q));
   },
   { immediate: true },
@@ -297,9 +300,7 @@ async function handleSave() {
       category: meta.category.trim() || 'general',
       description: meta.description.trim(),
       difficulty: meta.difficulty,
-      ...(props.editingQuiz?.logo === undefined
-        ? {}
-        : { logo: props.editingQuiz.logo }),
+      logo: meta.logo,
       questions: validQuestions,
       source: props.editingQuiz?.source || 'manual',
       ...(props.editingQuiz?.tags === undefined
@@ -348,9 +349,11 @@ async function handleSave() {
           v-model:category="meta.category"
           v-model:description="meta.description"
           v-model:difficulty="meta.difficulty"
+          v-model:logo="meta.logo"
           v-model:title="meta.title"
           id-prefix="quiz-create"
           show-description
+          show-logo-picker
         />
 
         <Separator />

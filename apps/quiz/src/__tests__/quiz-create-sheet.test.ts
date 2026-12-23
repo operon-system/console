@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import QuizCreateSheet from '../components/QuizCreateSheet.vue';
 
+const createQuizMock = vi.hoisted(() => vi.fn());
 const updateQuizMock = vi.hoisted(() => vi.fn());
 
 vi.mock('../locales', () => ({
@@ -15,7 +16,7 @@ vi.mock('../locales', () => ({
 
 vi.mock('../stores/quiz', () => ({
   useQuizStore: () => ({
-    createQuiz: vi.fn(),
+    createQuiz: createQuizMock,
     updateQuiz: updateQuizMock,
   }),
 }));
@@ -26,6 +27,7 @@ const sampleQuiz: QuizDetailRecord = {
   description: 'Sample description',
   difficulty: 'easy',
   id: 'quiz-1',
+  logo: '/logos/math.svg',
   questions: [
     {
       correctIndices: [1],
@@ -70,6 +72,12 @@ const sampleQuiz: QuizDetailRecord = {
 describe('quiz create sheet', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
+    createQuizMock.mockReset();
+    createQuizMock.mockImplementation(async (payload: any) => ({
+      ...sampleQuiz,
+      ...payload,
+      id: 'quiz-new',
+    }));
     updateQuizMock.mockReset();
     updateQuizMock.mockImplementation(async (_id: string, payload: any) => ({
       ...sampleQuiz,
@@ -104,6 +112,13 @@ describe('quiz create sheet', () => {
       .element as HTMLInputElement;
     expect(categoryInput.value).toBe('math');
 
+    const mathBtn = wrapper.find('button[data-logo-src="/logos/math.svg"]');
+    expect(mathBtn.attributes('aria-pressed')).toBe('true');
+
+    const pythonBtn = wrapper.find('button[data-logo-src="/logos/python.svg"]');
+    await pythonBtn.trigger('click');
+    expect(pythonBtn.attributes('aria-pressed')).toBe('true');
+
     const qInputs = wrapper.findAll('input[id^="quiz-q-"]');
     expect(qInputs).toHaveLength(2);
     const [q0, q1] = qInputs;
@@ -118,7 +133,7 @@ describe('quiz create sheet', () => {
     if (!saveBtn) throw new Error('Expected save button');
     expect(saveBtn.attributes('disabled')).toBeUndefined();
 
-    // Edit question #1 only and verify save sends updated Q1 plus untouched Q2
+    // Edit question #1 only and verify save sends updated Q1, updated logo, and untouched Q2
     await q0.setValue('What is 2 + 2 (edited)?');
     await saveBtn.trigger('click');
     await flushPromises();
@@ -128,10 +143,53 @@ describe('quiz create sheet', () => {
     if (!firstCall) throw new Error('Expected updateQuiz call');
     const [id, payload] = firstCall;
     expect(id).toBe('quiz-1');
+    expect(payload.logo).toBe('/logos/python.svg');
     expect(payload.questions[0].question).toBe('What is 2 + 2 (edited)?');
     expect(payload.questions[0].id).toBe('q-1');
     expect(payload.questions[1].question).toBe('What is 1 + 1?');
     expect(payload.questions[1].id).toBe('q-2');
+
+    wrapper.unmount();
+  });
+
+  it('saves selected preset icon when creating a new quiz', async () => {
+    const wrapper = mount(QuizCreateSheet, {
+      attachTo: document.body,
+      global: {
+        stubs: {
+          Teleport: true,
+        },
+      },
+      props: {
+        editingQuiz: null,
+        open: true,
+      },
+    });
+    await flushPromises();
+
+    await wrapper.find('#quiz-create-title').setValue('English Starter');
+    const engBtn = wrapper.find('button[data-logo-src="/logos/english.svg"]');
+    await engBtn.trigger('click');
+    expect(engBtn.attributes('aria-pressed')).toBe('true');
+
+    const qInput = wrapper.find('input[id^="quiz-q-"]');
+    await qInput.setValue('Hello means?');
+    const opt1Input = wrapper.find('input[id$="-text-1"]');
+    await opt1Input.setValue('Xin chào');
+    const opt2Input = wrapper.find('input[id$="-text-2"]');
+    await opt2Input.setValue('Tạm biệt');
+
+    const saveBtn = wrapper
+      .findAll('button')
+      .find((b) => b.text().includes('quiz.saveQuiz'));
+    if (!saveBtn) throw new Error('Expected save button');
+    await saveBtn.trigger('click');
+    await flushPromises();
+
+    expect(createQuizMock).toHaveBeenCalledTimes(1);
+    const firstCall = createQuizMock.mock.calls[0];
+    if (!firstCall) throw new Error('Expected createQuiz call');
+    expect(firstCall[0].logo).toBe('/logos/english.svg');
 
     wrapper.unmount();
   });
