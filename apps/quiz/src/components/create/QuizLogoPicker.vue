@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { QuizLogoGroup } from '../table/quiz-filter-helpers';
+
 import { computed, ref } from 'vue';
 
 import { isSafeLogo, MAX_LOGO_CHARS } from '@operon/quiz-core';
@@ -28,8 +30,25 @@ const props = withDefaults(
 
 const logo = defineModel<string>({ default: '' });
 
+type FilterTab = 'all' | QuizLogoGroup;
+
+const GROUP_TABS: readonly { key: FilterTab; labelKey: string }[] = [
+  { key: 'all', labelKey: 'quiz.logoGroupAll' },
+  { key: 'school', labelKey: 'quiz.logoGroupSchool' },
+  { key: 'language', labelKey: 'quiz.logoGroupLanguage' },
+  { key: 'tech', labelKey: 'quiz.logoGroupTech' },
+  { key: 'life', labelKey: 'quiz.logoGroupLife' },
+];
+
+const activeGroup = ref<FilterTab>('all');
 const fileInputRef = ref<HTMLInputElement | null>(null);
 const uploadErr = ref<null | string>(null);
+
+const visiblePresets = computed(() =>
+  activeGroup.value === 'all'
+    ? QUIZ_LOGO_PRESETS
+    : QUIZ_LOGO_PRESETS.filter((preset) => preset.group === activeGroup.value),
+);
 
 const isPreset = computed(() =>
   QUIZ_LOGO_PRESETS.some((preset) => preset.src === logo.value),
@@ -138,77 +157,95 @@ async function handleFileChange(event: Event) {
 </script>
 
 <template>
-  <Field>
-    <div class="flex items-center justify-between gap-2">
-      <FieldLabel :for="`${idPrefix}-logo-auto`">
-        {{ $t('quiz.logoLabel') }}
-      </FieldLabel>
-      <span class="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <img
-          v-if="effectivePreview"
-          :src="effectivePreview"
-          alt=""
-          aria-hidden="true"
-          class="size-5 rounded object-contain"
+  <Field class="gap-2">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <FieldLabel :for="`${idPrefix}-logo-auto`">
+          {{ $t('quiz.logoLabel') }}
+        </FieldLabel>
+        <span class="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <img
+            v-if="effectivePreview"
+            :src="effectivePreview"
+            alt=""
+            aria-hidden="true"
+            class="size-5 rounded object-contain"
+          />
+          <span>{{ selectedLabel }}</span>
+        </span>
+      </div>
+
+      <div class="flex items-center gap-1">
+        <Button
+          :id="`${idPrefix}-logo-auto`"
+          type="button"
+          variant="outline"
+          size="sm"
+          :title="$t('quiz.logoAuto')"
+          :aria-pressed="!logo"
+          :class="
+            cn(
+              'h-7 gap-1 px-2 text-xs',
+              !logo && 'border-foreground bg-accent font-medium',
+            )
+          "
+          @click="selectLogo('')"
+        >
+          <Wand2 class="size-3.5" />
+          <span>{{ $t('quiz.logoAutoShort') }}</span>
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          :title="$t('quiz.logoUpload')"
+          class="h-7 gap-1 border-dashed px-2 text-xs text-muted-foreground hover:text-foreground"
+          @click="fileInputRef?.click()"
+        >
+          <ImagePlus class="size-3.5" />
+          <span>{{ $t('quiz.logoUploadShort') }}</span>
+        </Button>
+        <input
+          ref="fileInputRef"
+          type="file"
+          accept="image/png,image/webp,image/svg+xml"
+          class="hidden"
+          @change="handleFileChange"
         />
-        <span>{{ selectedLabel }}</span>
-      </span>
+      </div>
+    </div>
+
+    <div
+      role="tablist"
+      :aria-label="$t('quiz.logoLabel')"
+      class="flex flex-wrap items-center gap-1"
+    >
+      <Button
+        v-for="tab in GROUP_TABS"
+        :key="tab.key"
+        type="button"
+        role="tab"
+        size="sm"
+        :variant="activeGroup === tab.key ? 'secondary' : 'ghost'"
+        :aria-selected="activeGroup === tab.key"
+        class="h-7 px-2.5 text-xs font-medium"
+        @click="activeGroup = tab.key"
+      >
+        {{ $t(tab.labelKey) }}
+        <span
+          v-if="tab.key === 'all'"
+          class="ml-1 text-[10px] text-muted-foreground tabular-nums"
+        >
+          {{ QUIZ_LOGO_PRESETS.length }}
+        </span>
+      </Button>
     </div>
 
     <div
       role="group"
       :aria-label="$t('quiz.logoLabel')"
-      class="flex flex-wrap items-center gap-1.5"
+      class="flex max-h-48 flex-wrap items-center gap-1.5 overflow-y-auto rounded-lg border border-border/70 bg-muted/20 p-2"
     >
-      <Button
-        :id="`${idPrefix}-logo-auto`"
-        type="button"
-        variant="outline"
-        size="icon"
-        :title="$t('quiz.logoAuto')"
-        :aria-label="$t('quiz.logoAuto')"
-        :aria-pressed="!logo"
-        :class="
-          cn(
-            'size-10 rounded-lg border transition-colors',
-            !logo
-              ? 'border-foreground bg-accent ring-1 ring-foreground'
-              : 'border-border bg-muted/30 text-muted-foreground hover:text-foreground',
-          )
-        "
-        @click="selectLogo('')"
-      >
-        <Wand2 class="size-4" />
-      </Button>
-
-      <Button
-        v-for="preset in QUIZ_LOGO_PRESETS"
-        :key="preset.src"
-        type="button"
-        variant="outline"
-        size="icon"
-        :title="$t(preset.labelKey)"
-        :aria-label="$t(preset.labelKey)"
-        :aria-pressed="logo === preset.src"
-        :data-logo-src="preset.src"
-        :class="
-          cn(
-            'size-10 overflow-hidden rounded-lg border p-1 transition-colors',
-            logo === preset.src
-              ? 'border-foreground bg-accent ring-1 ring-foreground'
-              : 'border-border bg-background hover:bg-muted/50',
-          )
-        "
-        @click="selectLogo(preset.src)"
-      >
-        <img
-          :src="preset.src"
-          alt=""
-          aria-hidden="true"
-          class="size-full rounded-md object-contain"
-        />
-      </Button>
-
       <Button
         v-if="hasCustomLogo"
         type="button"
@@ -229,24 +266,33 @@ async function handleFileChange(event: Event) {
       </Button>
 
       <Button
+        v-for="preset in visiblePresets"
+        :key="preset.src"
         type="button"
         variant="outline"
         size="icon"
-        :title="$t('quiz.logoUpload')"
-        :aria-label="$t('quiz.logoUpload')"
-        class="size-10 rounded-lg border-dashed text-muted-foreground hover:text-foreground"
-        @click="fileInputRef?.click()"
+        :title="$t(preset.labelKey)"
+        :aria-label="$t(preset.labelKey)"
+        :aria-pressed="logo === preset.src"
+        :data-logo-src="preset.src"
+        :class="
+          cn(
+            'size-10 overflow-hidden rounded-lg border p-1 transition-colors',
+            logo === preset.src
+              ? 'border-foreground bg-accent ring-1 ring-foreground'
+              : 'border-border/80 bg-background hover:bg-muted/60',
+          )
+        "
+        @click="selectLogo(preset.src)"
       >
-        <ImagePlus class="size-4" />
+        <img
+          :src="preset.src"
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          class="size-full rounded-md object-contain"
+        />
       </Button>
-
-      <input
-        ref="fileInputRef"
-        type="file"
-        accept="image/png,image/webp,image/svg+xml"
-        class="hidden"
-        @change="handleFileChange"
-      />
     </div>
 
     <p v-if="uploadErr" role="alert" class="text-xs text-destructive">

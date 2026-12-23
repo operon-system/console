@@ -98,24 +98,99 @@ const LOGO_FALLBACK_RULES: readonly { logo: string; match: RegExp }[] = [
   },
 ];
 
+export type QuizLogoGroup = 'language' | 'life' | 'school' | 'tech';
+
 export interface QuizLogoPreset {
+  group: QuizLogoGroup;
   labelKey: string;
   src: string;
 }
 
 export const QUIZ_LOGO_PRESETS: readonly QuizLogoPreset[] = [
-  { labelKey: 'quiz.logoMath', src: '/logos/math.svg' },
-  { labelKey: 'quiz.logoVietnamese', src: '/logos/vietnamese.svg' },
-  { labelKey: 'quiz.logoEnglish', src: '/logos/english.svg' },
-  { labelKey: 'quiz.logoChinese', src: '/logos/chinese.svg' },
-  { labelKey: 'quiz.logoScience', src: '/logos/science.svg' },
-  { labelKey: 'quiz.logoHistory', src: '/logos/history.svg' },
-  { labelKey: 'quiz.logoJava', src: '/logos/java.svg' },
-  { labelKey: 'quiz.logoPython', src: '/logos/python.svg' },
-  { labelKey: 'quiz.logoRust', src: '/logos/rust.svg' },
-  { labelKey: 'quiz.logoNodejs', src: '/logos/nodejs.svg' },
-  { labelKey: 'quiz.logoCode', src: '/logos/code.svg' },
-  { labelKey: 'quiz.logoGeneral', src: '/logos/general.svg' },
+  // School subjects (10)
+  { group: 'school', labelKey: 'quiz.logoMath', src: '/logos/math.svg' },
+  { group: 'school', labelKey: 'quiz.logoPhysics', src: '/logos/physics.svg' },
+  {
+    group: 'school',
+    labelKey: 'quiz.logoChemistry',
+    src: '/logos/chemistry.svg',
+  },
+  { group: 'school', labelKey: 'quiz.logoBiology', src: '/logos/biology.svg' },
+  { group: 'school', labelKey: 'quiz.logoScience', src: '/logos/science.svg' },
+  {
+    group: 'school',
+    labelKey: 'quiz.logoLiterature',
+    src: '/logos/literature.svg',
+  },
+  { group: 'school', labelKey: 'quiz.logoHistory', src: '/logos/history.svg' },
+  {
+    group: 'school',
+    labelKey: 'quiz.logoGeography',
+    src: '/logos/geography.svg',
+  },
+  { group: 'school', labelKey: 'quiz.logoCivic', src: '/logos/civic.svg' },
+  { group: 'school', labelKey: 'quiz.logoMusic', src: '/logos/music.svg' },
+  // Languages (6)
+  {
+    group: 'language',
+    labelKey: 'quiz.logoVietnamese',
+    src: '/logos/vietnamese.svg',
+  },
+  {
+    group: 'language',
+    labelKey: 'quiz.logoEnglish',
+    src: '/logos/english.svg',
+  },
+  {
+    group: 'language',
+    labelKey: 'quiz.logoChinese',
+    src: '/logos/chinese.svg',
+  },
+  {
+    group: 'language',
+    labelKey: 'quiz.logoJapanese',
+    src: '/logos/japanese.svg',
+  },
+  { group: 'language', labelKey: 'quiz.logoKorean', src: '/logos/korean.svg' },
+  { group: 'language', labelKey: 'quiz.logoFrench', src: '/logos/french.svg' },
+  // Tech & Dev (12)
+  { group: 'tech', labelKey: 'quiz.logoCode', src: '/logos/code.svg' },
+  { group: 'tech', labelKey: 'quiz.logoJava', src: '/logos/java.svg' },
+  { group: 'tech', labelKey: 'quiz.logoPython', src: '/logos/python.svg' },
+  { group: 'tech', labelKey: 'quiz.logoRust', src: '/logos/rust.svg' },
+  { group: 'tech', labelKey: 'quiz.logoNodejs', src: '/logos/nodejs.svg' },
+  {
+    group: 'tech',
+    labelKey: 'quiz.logoTypescript',
+    src: '/logos/typescript.svg',
+  },
+  { group: 'tech', labelKey: 'quiz.logoGo', src: '/logos/go.svg' },
+  { group: 'tech', labelKey: 'quiz.logoDatabase', src: '/logos/database.svg' },
+  { group: 'tech', labelKey: 'quiz.logoWeb', src: '/logos/web.svg' },
+  { group: 'tech', labelKey: 'quiz.logoCloud', src: '/logos/cloud.svg' },
+  { group: 'tech', labelKey: 'quiz.logoSecurity', src: '/logos/security.svg' },
+  { group: 'tech', labelKey: 'quiz.logoAi', src: '/logos/ai.svg' },
+  // Skills, Life & Fun (12)
+  { group: 'life', labelKey: 'quiz.logoGeneral', src: '/logos/general.svg' },
+  { group: 'life', labelKey: 'quiz.logoBusiness', src: '/logos/business.svg' },
+  {
+    group: 'life',
+    labelKey: 'quiz.logoMarketing',
+    src: '/logos/marketing.svg',
+  },
+  { group: 'life', labelKey: 'quiz.logoDesign', src: '/logos/design.svg' },
+  { group: 'life', labelKey: 'quiz.logoMedical', src: '/logos/medical.svg' },
+  { group: 'life', labelKey: 'quiz.logoDriving', src: '/logos/driving.svg' },
+  { group: 'life', labelKey: 'quiz.logoSports', src: '/logos/sports.svg' },
+  { group: 'life', labelKey: 'quiz.logoCooking', src: '/logos/cooking.svg' },
+  { group: 'life', labelKey: 'quiz.logoTravel', src: '/logos/travel.svg' },
+  { group: 'life', labelKey: 'quiz.logoExam', src: '/logos/exam.svg' },
+  {
+    group: 'life',
+    labelKey: 'quiz.logoFlashcard',
+    src: '/logos/flashcard.svg',
+  },
+  { group: 'life', labelKey: 'quiz.logoTrophy', src: '/logos/trophy.svg' },
 ];
 
 /** Returns an XSS-safe logo URL from pack metadata or falls back to a bundled topic SVG logo. */
