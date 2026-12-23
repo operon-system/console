@@ -290,9 +290,9 @@ const badgeVariantMap: Record<
           target="_blank"
           rel="noopener noreferrer"
           data-testid="release-footer-feed-link"
-          class="inline-flex items-center gap-1 font-mono font-medium text-primary transition-opacity hover:opacity-80"
+          class="inline-flex items-center gap-1 font-medium text-primary transition-opacity hover:opacity-80"
         >
-          <span>release.tuquet.com</span>
+          <span>Operon Releases</span>
           <ExternalLink class="size-3" />
         </a>
       </div>

@@ -43,7 +43,7 @@ const props = withDefaults(
     currentBadgeLabel: 'Current',
     descriptions: undefined,
     heading: 'Operon Ecosystem',
-    portfolioLabel: 'tuquet.com · Personal Portfolio',
+    portfolioLabel: 'Nguyen Dinh Tu · Portfolio',
     triggerSize: 'icon',
     triggerVariant: 'outline',
   },
@@ -81,7 +81,7 @@ function getDescription(id: OperonEcosystemAppId, fallback: string) {
       :collision-padding="12"
       :side-offset="8"
       align="end"
-      class="w-80 max-w-[calc(100vw-1.5rem)] rounded-2xl p-2 shadow-2xl"
+      class="w-72 max-w-[calc(100vw-1.5rem)] rounded-2xl p-2 shadow-2xl"
       data-testid="ecosystem-switcher-menu"
     >
       <DropdownMenuLabel
@@ -122,19 +122,12 @@ function getDescription(id: OperonEcosystemAppId, fallback: string) {
               </div>
               <div class="min-w-0 leading-tight">
                 <div
-                  class="flex items-center gap-1.5 text-[13px] tracking-tight"
+                  class="truncate text-[13px] font-semibold tracking-tight text-foreground"
                 >
-                  <span class="font-semibold text-foreground">
-                    {{ app.name }}
-                  </span>
-                  <span class="truncate text-[11px] text-muted-foreground">
-                    · {{ getDescription(app.id, app.desc) }}
-                  </span>
+                  {{ app.name }}
                 </div>
-                <div
-                  class="truncate font-mono text-[10px] text-muted-foreground"
-                >
-                  {{ app.host }}
+                <div class="truncate text-[11px] text-muted-foreground">
+                  {{ getDescription(app.id, app.desc) }}
                 </div>
               </div>
             </div>

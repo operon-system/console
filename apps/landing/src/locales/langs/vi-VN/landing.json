@@ -519,7 +519,7 @@
   "quizFaqTitle": "Hỏi đáp về Operon Quiz",
   "quizFaqSubtitle": "Giải đáp nhanh về lưu trữ offline, nhập CSV và bật giọng đọc.",
   "quizFaq1Q": "Dùng Operon Quiz có mất phí hay phải đăng nhập không?",
-  "quizFaq1A": "Không. Bạn chỉ cần mở quiz.tuquet.com là dùng ngay, không quảng cáo, không cần đăng nhập và hoàn toàn miễn phí.",
+  "quizFaq1A": "Không. Bạn chỉ cần mở Operon Quiz là dùng ngay, không quảng cáo, không cần đăng nhập và hoàn toàn miễn phí.",
   "quizFaq2Q": "Ứng dụng có thực sự chạy khi mất mạng không?",
   "quizFaq2A": "Có. Sau khi tải trang hoặc cài PWA, bộ đề và lịch sử làm bài được lưu thẳng trong IndexedDB của trình duyệt để ôn tập offline.",
   "quizFaq3Q": "Giáo viên hoặc phụ huynh có tự tạo đề riêng được không?",
@@ -533,5 +533,5 @@
   "ecosystemAria": "Chuyển ứng dụng Operon",
   "ecosystemCurrent": "Đang mở",
   "ecosystemHeading": "Hệ sinh thái Operon",
-  "ecosystemPortfolio": "tuquet.com · Personal Portfolio"
+  "ecosystemPortfolio": "Nguyen Dinh Tu · Portfolio"
 }

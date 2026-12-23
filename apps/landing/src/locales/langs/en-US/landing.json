@@ -519,7 +519,7 @@
   "quizFaqTitle": "Operon Quiz questions",
   "quizFaqSubtitle": "Common questions about offline storage, custom CSV imports, and voice playback.",
   "quizFaq1Q": "Do I need an account or paid plan to use Operon Quiz?",
-  "quizFaq1A": "No. Open quiz.tuquet.com and start immediately with zero login, zero ads, and no subscription fees.",
+  "quizFaq1A": "No. Open Operon Quiz and start immediately with zero login, zero ads, and no subscription fees.",
   "quizFaq2Q": "Does it really work without an internet connection?",
   "quizFaq2A": "Yes. Once loaded or installed as a PWA, downloaded packs and progress stay inside your browser IndexedDB and work fully offline.",
   "quizFaq3Q": "Can teachers or parents create their own questions?",
@@ -533,5 +533,5 @@
   "ecosystemAria": "Switch Operon app",
   "ecosystemCurrent": "Current",
   "ecosystemHeading": "Operon Ecosystem",
-  "ecosystemPortfolio": "tuquet.com · Personal Portfolio"
+  "ecosystemPortfolio": "Nguyen Dinh Tu · Portfolio"
 }
