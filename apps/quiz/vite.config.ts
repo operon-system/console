@@ -48,20 +48,20 @@ export default defineConfig(async () => {
           ],
           id: '/app/quiz',
           lang: 'vi',
-          name: 'Operon Quiz',
+          name: 'Quiz',
           orientation: 'portrait-primary',
           scope: '/',
           screenshots: [
             {
               form_factor: 'narrow',
-              label: 'Kho đề Operon Quiz trên di động',
+              label: 'Kho đề Quiz trên di động',
               sizes: '540x960',
               src: '/screenshots/mobile.png',
               type: 'image/png',
             },
             {
               form_factor: 'wide',
-              label: 'Kho đề Operon Quiz trên máy tính',
+              label: 'Kho đề Quiz trên máy tính',
               sizes: '1280x720',
               src: '/screenshots/desktop.png',
               type: 'image/png',

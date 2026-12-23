@@ -5,7 +5,7 @@ import { resetDocumentSeo, setDocumentSeo } from '../utils/seo';
 describe('quiz document SEO helper', () => {
   beforeEach(() => {
     document.head.innerHTML = `
-      <title>Operon Quiz — Luyện trắc nghiệm offline</title>
+      <title>Quiz — Operon</title>
       <meta name="description" content="Default description" />
       <meta property="og:title" content="Default OG title" />
       <meta property="og:description" content="Default OG description" />
@@ -14,17 +14,17 @@ describe('quiz document SEO helper', () => {
       <meta name="twitter:description" content="Default twitter description" />
       <link rel="canonical" href="https://quiz.tuquet.com/" />
     `;
-    document.title = 'Operon Quiz — Luyện trắc nghiệm offline';
+    document.title = 'Quiz — Operon';
   });
 
   it('updates title, description, OG tags and canonical for a shared pack', () => {
     setDocumentSeo({
       description: 'Mô tả bộ đề',
-      title: 'Toán lớp 1 – Operon Quiz',
+      title: 'Toán lớp 1 — Quiz',
       url: 'https://quiz.tuquet.com/hub?pack=toan-lop-1',
     });
 
-    expect(document.title).toBe('Toán lớp 1 – Operon Quiz');
+    expect(document.title).toBe('Toán lớp 1 — Quiz');
     expect(
       document.head
         .querySelector('meta[name="description"]')
@@ -47,21 +47,21 @@ describe('quiz document SEO helper', () => {
       <meta name="description" content="Default description" />
       <link rel="canonical" href="https://quiz.tuquet.com/" />
     `;
-    document.title = 'Operon Quiz — Luyện trắc nghiệm offline';
+    document.title = 'Quiz — Operon';
 
     setDocumentSeo({
       description: 'Mô tả',
-      title: 'Java Core – Operon Quiz',
+      title: 'Java Core — Quiz',
       url: 'https://quiz.tuquet.com/hub?pack=java-core',
     });
     expect(
       document.head
         .querySelector('meta[name="twitter:title"]')
         ?.getAttribute('content'),
-    ).toBe('Java Core – Operon Quiz');
+    ).toBe('Java Core — Quiz');
 
     resetDocumentSeo();
-    expect(document.title).toBe('Operon Quiz — Luyện trắc nghiệm offline');
+    expect(document.title).toBe('Quiz — Operon');
     expect(
       document.head
         .querySelector('link[rel="canonical"]')

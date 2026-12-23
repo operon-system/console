@@ -1,8 +1,8 @@
 {
   "id": "/app/console",
-  "name": "Operon Console",
+  "name": "Operon",
   "short_name": "Operon",
-  "description": "Local-first software ecosystem featuring Operon Browser and Operon Quiz.",
+  "description": "Local-first software ecosystem featuring Browser and Quiz.",
   "lang": "en",
   "start_url": "/",
   "scope": "/",

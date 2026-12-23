@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import type { SupportedLanguagesType } from '@operon/locales';
 
+import type { OperonEcosystemAppId } from '@operon-core/shadcn-ui';
+
+import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 
 import {
@@ -63,10 +66,15 @@ const emit = defineEmits<{
   toggleTheme: [];
 }>();
 
-const ecosystemOtherApps = OPERON_ECOSYSTEM_APPS.filter(
-  (app) => app.id !== 'console',
-);
+const currentEcosystemApp = computed<OperonEcosystemAppId | undefined>(() => {
+  if (props.mode === 'browser') return 'browser';
+  if (props.mode === 'quiz') return 'quiz';
+  return undefined;
+});
 
+const ecosystemOtherApps = computed(() =>
+  OPERON_ECOSYSTEM_APPS.filter((app) => app.id !== currentEcosystemApp.value),
+);
 </script>
 
 <template>
@@ -111,7 +119,7 @@ const ecosystemOtherApps = OPERON_ECOSYSTEM_APPS.filter(
             :to="product.routePath"
             :data-testid="`header-nav-product-${product.id}`"
           >
-            {{ $t(product.i18n.nameKey).replace(/^Operon\s+/, '') }}
+            {{ $t(product.i18n.nameKey) }}
           </RouterLink>
         </Button>
 
@@ -203,7 +211,7 @@ const ecosystemOtherApps = OPERON_ECOSYSTEM_APPS.filter(
             :current-badge-label="$t('landing.ecosystemCurrent')"
             :heading="$t('landing.ecosystemHeading')"
             :portfolio-label="$t('landing.ecosystemPortfolio')"
-            current-app="console"
+            :current-app="currentEcosystemApp"
             trigger-size="icon"
             trigger-variant="outline"
           />

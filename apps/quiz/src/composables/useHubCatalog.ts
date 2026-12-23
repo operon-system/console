@@ -122,7 +122,7 @@ export function useHubCatalog(options: {
     previewLoading.value = true;
     setDocumentSeo({
       description: item.description,
-      title: `${item.title} – Operon Quiz`,
+      title: `${item.title} — Quiz`,
       url: buildHubPackShareUrl(item),
     });
     try {

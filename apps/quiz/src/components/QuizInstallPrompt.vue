@@ -122,7 +122,7 @@ onBeforeUnmount(() => {
     <div class="flex items-start gap-3">
       <img
         :src="APP_ICON_SRC"
-        alt="Operon Quiz"
+        alt="Quiz"
         width="40"
         height="40"
         class="size-10 shrink-0 rounded-xl border border-border/60"

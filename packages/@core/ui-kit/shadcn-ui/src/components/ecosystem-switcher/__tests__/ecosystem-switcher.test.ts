@@ -22,21 +22,21 @@ function mountSwitcher(props: Record<string, unknown>) {
 }
 
 describe('OperonEcosystemSwitcher', () => {
-  it('defines all five unique canonical ecosystem apps', () => {
+  it('defines all three unique canonical ecosystem apps', () => {
     const ids = OPERON_ECOSYSTEM_APPS.map((app) => app.id);
-    expect(ids).toEqual(['console', 'store', 'quiz', 'storage', 'account']);
-    expect(new Set(OPERON_ECOSYSTEM_APPS.map((app) => app.url)).size).toBe(5);
-    expect(OPERON_ECOSYSTEM_APPS.find((app) => app.id === 'console')?.url).toBe(
-      'https://operon.tuquet.com',
+    expect(ids).toEqual(['browser', 'quiz', 'store']);
+    expect(new Set(OPERON_ECOSYSTEM_APPS.map((app) => app.url)).size).toBe(3);
+    expect(OPERON_ECOSYSTEM_APPS.find((app) => app.id === 'browser')?.url).toBe(
+      'https://operon.tuquet.com/browser',
     );
   });
 
   it('renders the trigger button with the configured aria-label', async () => {
     const { container, unmount } = mountSwitcher({
-      ariaLabel: 'Chuyển ứng dụng Operon',
+      ariaLabel: 'Chuyển ứng dụng',
       currentApp: 'quiz',
       currentBadgeLabel: 'Đang mở',
-      heading: 'Hệ sinh thái Operon',
+      heading: 'Hệ sinh thái',
     });
 
     await nextTick();
@@ -44,7 +44,21 @@ describe('OperonEcosystemSwitcher', () => {
       '[data-testid="ecosystem-switcher-trigger"]',
     );
     expect(trigger).not.toBeNull();
-    expect(trigger?.getAttribute('aria-label')).toBe('Chuyển ứng dụng Operon');
+    expect(trigger?.getAttribute('aria-label')).toBe('Chuyển ứng dụng');
+    unmount();
+  });
+
+  it('renders cleanly when currentApp is omitted', async () => {
+    const { container, unmount } = mountSwitcher({
+      ariaLabel: 'Switch app',
+      heading: 'Ecosystem',
+    });
+
+    await nextTick();
+    const trigger = container.querySelector(
+      '[data-testid="ecosystem-switcher-trigger"]',
+    );
+    expect(trigger).not.toBeNull();
     unmount();
   });
 });

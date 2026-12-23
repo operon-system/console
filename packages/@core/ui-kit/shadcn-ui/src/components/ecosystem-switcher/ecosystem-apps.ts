@@ -1,9 +1,4 @@
-export type OperonEcosystemAppId =
-  | 'account'
-  | 'console'
-  | 'quiz'
-  | 'storage'
-  | 'store';
+export type OperonEcosystemAppId = 'browser' | 'quiz' | 'store';
 
 export interface OperonEcosystemApp {
   desc: string;
@@ -15,11 +10,18 @@ export interface OperonEcosystemApp {
 
 export const OPERON_ECOSYSTEM_APPS: readonly OperonEcosystemApp[] = [
   {
-    desc: 'Agent Harness',
+    desc: 'Local Automation',
     host: 'operon.tuquet.com',
-    id: 'console',
-    name: 'Console',
-    url: 'https://operon.tuquet.com',
+    id: 'browser',
+    name: 'Browser',
+    url: 'https://operon.tuquet.com/browser',
+  },
+  {
+    desc: 'Practice Studio',
+    host: 'quiz.tuquet.com',
+    id: 'quiz',
+    name: 'Quiz',
+    url: 'https://quiz.tuquet.com',
   },
   {
     desc: 'Courses & Licenses',
@@ -27,27 +29,6 @@ export const OPERON_ECOSYSTEM_APPS: readonly OperonEcosystemApp[] = [
     id: 'store',
     name: 'Store',
     url: 'https://store.tuquet.com',
-  },
-  {
-    desc: 'Practice Hub',
-    host: 'quiz.tuquet.com',
-    id: 'quiz',
-    name: 'Quiz',
-    url: 'https://quiz.tuquet.com',
-  },
-  {
-    desc: 'Cloud & Sync',
-    host: 'storage.tuquet.com',
-    id: 'storage',
-    name: 'Storage',
-    url: 'https://storage.tuquet.com',
-  },
-  {
-    desc: 'Account Center',
-    host: 'account.tuquet.com',
-    id: 'account',
-    name: 'ID',
-    url: 'https://account.tuquet.com',
   },
 ] as const;
 

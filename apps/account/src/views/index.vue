@@ -334,7 +334,6 @@ onMounted(async () => {
           :current-badge-label="$t('account.ecosystemCurrent')"
           :heading="$t('account.ecosystemHeading')"
           :portfolio-label="$t('account.ecosystemPortfolio')"
-          current-app="account"
           trigger-size="icon-sm"
           trigger-variant="outline"
         />

@@ -287,8 +287,8 @@ function notify(
             v-if="isStandalone"
             href="https://operon.tuquet.com/quiz"
             rel="noopener"
-            aria-label="Operon Quiz"
-            title="Operon Quiz"
+            aria-label="Quiz"
+            title="Quiz"
             class="hidden shrink-0 items-center rounded-md p-0.5 transition-opacity hover:opacity-80 sm:inline-flex"
             data-testid="quiz-standalone-brand"
           >
@@ -297,7 +297,7 @@ function notify(
               :logo-size="22"
               :show-text="false"
               :theme="isDark ? 'dark' : 'light'"
-              text="Operon Quiz"
+              text="Quiz"
             />
           </a>
           <TabsList

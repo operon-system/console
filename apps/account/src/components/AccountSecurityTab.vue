@@ -177,7 +177,7 @@ function onSubmitPassword() {
       </span>
       <Button as-child size="sm" variant="outline">
         <a :href="props.manageUrl" rel="noopener noreferrer">
-          <span>Operon ID</span>
+          <span>ID</span>
           <ExternalLink data-icon="inline-end" class="size-3.5" />
         </a>
       </Button>

@@ -1,7 +1,7 @@
 {
   "id": "/app/account",
-  "name": "Operon ID",
-  "short_name": "Operon ID",
+  "name": "ID — Operon",
+  "short_name": "ID",
   "description": "Unified identity, security, and workspace center across the Operon ecosystem.",
   "lang": "vi",
   "start_url": "/",

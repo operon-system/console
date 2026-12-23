@@ -66,7 +66,7 @@ export const OPERON_PRODUCTS: readonly OperonProductManifest[] = [
     },
     iconKey: 'browser',
     id: 'browser',
-    ogImageAlt: 'Operon Browser: Local-first automation with approval gates',
+    ogImageAlt: 'Browser: Local-first automation with approval gates',
     ogImagePath: '/og-image.png',
     routePath: '/browser',
     schema: {
@@ -106,7 +106,7 @@ export const OPERON_PRODUCTS: readonly OperonProductManifest[] = [
     iconKey: 'quiz',
     id: 'quiz',
     ogImageAlt:
-      'Operon Quiz: Offline-first quiz studio for Math, Vietnamese, Chinese, and Java',
+      'Quiz: Offline-first quiz studio for Math, Vietnamese, Chinese, and Java',
     ogImagePath: '/og-quiz.png',
     routePath: '/quiz',
     schema: {

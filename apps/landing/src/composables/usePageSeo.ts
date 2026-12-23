@@ -53,6 +53,14 @@ export function usePageSeo(options: PageSeoOptions): void {
     toValue(options.lang) === 'vi' ? 'vi_VN' : 'en_US',
   );
 
+  const documentTitle = computed(() => {
+    const raw = toValue(options.title);
+    if (!raw || raw.includes('Operon')) {
+      return raw;
+    }
+    return `${raw} — Operon`;
+  });
+
   useSeoMeta({
     description: () => toValue(options.description),
     ogDescription: () => toValue(options.description),
@@ -64,19 +72,19 @@ export function usePageSeo(options: PageSeoOptions): void {
     ogImageWidth: 1200,
     ogLocale: () => ogLocale.value,
     ogSiteName: 'Operon',
-    ogTitle: () => toValue(options.title),
+    ogTitle: () => documentTitle.value,
     ogType: 'website',
     ogUrl: () => canonicalUrl.value,
     robots: options.noindex
       ? 'noindex, nofollow'
       : 'index, follow, max-image-preview:large',
-    title: () => toValue(options.title),
+    title: () => documentTitle.value,
     twitterCard: 'summary_large_image',
     twitterDescription: () => toValue(options.description),
     twitterImage: () => ogImageUrl.value,
     twitterImageAlt: () =>
       options.ogImageAlt ?? 'Operon: Local-first software ecosystem',
-    twitterTitle: () => toValue(options.title),
+    twitterTitle: () => documentTitle.value,
   });
 
   useHead(() => {

@@ -21,13 +21,13 @@ export function createLandingRoutes(): RouteRecordRaw[] {
     },
     {
       component: () => import('./views/browser/index.vue'),
-      meta: { staticLocale: 'en-US', title: 'Operon Browser' },
+      meta: { staticLocale: 'en-US', title: 'Browser — Operon' },
       name: 'BrowserModule',
       path: '/browser',
     },
     {
       component: () => import('./views/quiz/index.vue'),
-      meta: { staticLocale: 'vi-VN', title: 'Operon Quiz' },
+      meta: { staticLocale: 'vi-VN', title: 'Quiz — Operon' },
       name: 'QuizModule',
       path: '/quiz',
     },

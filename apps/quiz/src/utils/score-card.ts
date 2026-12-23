@@ -149,7 +149,7 @@ export async function renderScoreCardBlob(
   // Brand badge
   ctx.fillStyle = '#a1a1aa';
   ctx.font = '600 22px system-ui, -apple-system, sans-serif';
-  ctx.fillText('Operon Quiz · quiz.tuquet.com', 96, 114);
+  ctx.fillText('Quiz — Operon', 96, 114);
   ctx.fillStyle = '#71717a';
   ctx.font = '500 20px system-ui, -apple-system, sans-serif';
   ctx.textAlign = 'right';

@@ -292,7 +292,7 @@ const badgeVariantMap: Record<
           data-testid="release-footer-feed-link"
           class="inline-flex items-center gap-1 font-medium text-primary transition-opacity hover:opacity-80"
         >
-          <span>Operon Releases</span>
+          <span>Releases</span>
           <ExternalLink class="size-3" />
         </a>
       </div>

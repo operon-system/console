@@ -794,7 +794,7 @@ describe('@operon/landing UI primitives and sections', () => {
       externalLabel: 'Open Quiz App',
       externalUrl: 'https://quiz.tuquet.com',
       icon: { template: '<svg />' },
-      name: 'Operon Quiz',
+      name: 'Quiz',
       pillars: ['Offline', '44 packs', 'TTS'],
       routePath: '/quiz',
       summary: 'Offline quiz studio.',

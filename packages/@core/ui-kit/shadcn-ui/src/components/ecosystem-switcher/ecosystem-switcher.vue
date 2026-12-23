@@ -6,11 +6,9 @@ import type { OperonEcosystemAppId } from './ecosystem-apps';
 import {
   ArrowUpRight,
   BookOpenCheck,
-  Cloud,
   Grip,
   ShoppingBag,
   Terminal,
-  UserRound,
 } from '@lucide/vue';
 
 import { Button } from '../../ui/button';
@@ -30,7 +28,7 @@ defineOptions({ name: 'OperonEcosystemSwitcher' });
 const props = withDefaults(
   defineProps<{
     ariaLabel?: string;
-    currentApp: OperonEcosystemAppId;
+    currentApp?: OperonEcosystemAppId;
     currentBadgeLabel?: string;
     descriptions?: Partial<Record<OperonEcosystemAppId, string>>;
     heading?: string;
@@ -39,10 +37,11 @@ const props = withDefaults(
     triggerVariant?: 'ghost' | 'outline';
   }>(),
   {
-    ariaLabel: 'Switch Operon app',
+    ariaLabel: 'Switch app',
+    currentApp: undefined,
     currentBadgeLabel: 'Current',
     descriptions: undefined,
-    heading: 'Operon Ecosystem',
+    heading: 'Ecosystem',
     portfolioLabel: 'Nguyen Dinh Tu · Portfolio',
     triggerSize: 'icon',
     triggerVariant: 'outline',
@@ -50,10 +49,8 @@ const props = withDefaults(
 );
 
 const ICON_MAP: Record<OperonEcosystemAppId, Component> = {
-  account: UserRound,
-  console: Terminal,
+  browser: Terminal,
   quiz: BookOpenCheck,
-  storage: Cloud,
   store: ShoppingBag,
 };
 
