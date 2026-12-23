@@ -4,11 +4,11 @@
   "quizzes": [
     {
       "id": "quiz_pack_phong-van-theo-cv-vi",
-      "title": "Ôn phỏng vấn theo CV & buổi nhập vai (36 câu)",
-      "description": "36 câu trắc nghiệm và 6 bài đọc mẫu bám sát đúng 100% CV (Tháng 12/2026) và từng đoạn trao đổi trong buổi phỏng vấn thử — không lan man ngoài CV. Gồm tự giới thiệu, 70% bài toán khó & quy trình 6 bước, camera/RTSP/FFmpeg, crawler SocialBeat & on-premise, tư duy thời AI, quản lý đội ngũ & 3 tình huống lãnh đạo.",
+      "title": "Ôn phỏng vấn theo CV & buổi nhập vai (60 câu)",
+      "description": "60 câu trắc nghiệm và 8 bài đọc mẫu bám sát đúng 100% CV (Tháng 12/2026), từng đoạn trao đổi trong buổi nhập vai và các câu hỏi xoáy thêm về từng dự án/vai trò EM — không lan man ngoài CV. Kèm 21 thẻ thuật ngữ và 5 bảng so sánh.",
       "category": "interview",
       "difficulty": "medium",
-      "source": "local:phong-van-theo-cv-vi@1",
+      "source": "local:phong-van-theo-cv-vi@2",
       "tags": [
         "interview",
         "cv",
@@ -1223,13 +1223,805 @@
       "wrongCount": 0,
       "lastReviewedAt": null,
       "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        1
+      ],
+      "durationSeconds": 60,
+      "explanation": "Thứ tự chuẩn: đo query plan → siết filter/partition/sort key & bỏ `SELECT *` → pre-aggregation → sau cùng mới tính cache hoặc nâng máy. Nói mẫu: \"Bước đầu luôn là soi query plan xem đang full-scan hay lệch partition ở đâu, lọc chặt theo thời gian và bỏ cột thừa trước khi nghĩ tới cache.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Dựng ngay cụm Redis cluster phủ cache toàn bộ truy vấn phát sinh trên hệ thống",
+        "Đo query plan, kiểm tra partition thời gian/khóa xe, bỏ cột thừa rồi mới pre-agg",
+        "Nâng gấp 3 lần CPU/RAM cho máy chủ database để ép giảm độ trễ ngay lập tức",
+        "Kéo dữ liệu thô về trình duyệt client rồi tự gom nhóm mã lỗi bằng JavaScript"
+      ],
+      "points": 2,
+      "question": "Ở VinFast Digital Twin (~30s → ~150ms trên ~20M/ngày), bước ĐẦU TIÊN bạn làm trước khi thêm cache hay đổi hạ tầng là gì?",
+      "questionType": "single",
+      "analogy": "Bác sĩ xét nghiệm tìm đúng chỗ tắc trước khi quyết định thay cả đoạn ống.",
+      "hint": "Đo trước khi đoán — tối ưu tận gốc ở query và phân vùng dữ liệu.",
+      "level": "apply",
+      "topic": "xoay-sau-du-an",
+      "optionExplanations": {
+        "0": "Chưa đo nguyên nhân gốc; cache sai dễ gây dữ liệu cũ và tăng độ phức tạp.",
+        "2": "Đốt tiền hạ tầng nhưng vẫn bị full-scan khi dữ liệu tiếp tục phình.",
+        "3": "Kéo triệu bản ghi qua mạng sẽ nghẽn băng thông và treo tab ngay."
+      },
+      "id": "qq_cv_037",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 36,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        0
+      ],
+      "durationSeconds": 60,
+      "explanation": "Lưu UTC ở DB/API (format timezone lúc hiển thị), chuẩn hóa đơn vị, tách quy tắc theo market ra config có schema check. Nói mẫu: \"Chúng tôi lưu UTC và chuẩn hóa dữ liệu gốc, còn khác biệt quy định giữa ~30 nước đưa ra config có kiểm thử để khỏi rải `if/else` khắp code.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Lưu UTC, chuẩn hóa đơn vị gốc và đẩy rule từng nước ra config có kiểm thử",
+        "Ép gần 30 thị trường dùng chung múi giờ Việt Nam và cùng bộ quy định mặc định",
+        "Viết thêm `if (country === ...)` trực tiếp trong từng controller và UI React",
+        "Tách 30 nhánh code Git riêng để từng quốc gia tự bảo trì phiên bản của mình"
+      ],
+      "points": 2,
+      "question": "VinFast vận hành gần 30 quốc gia — làm sao mở rộng thị trường mới mà ít phải sửa code lõi nhất?",
+      "questionType": "single",
+      "analogy": "Một thân máy chuẩn, sang nước khác chỉ đổi thẻ cấu hình thay vì hàn lại mạch.",
+      "hint": "Một lõi chung, khác biệt đặt vào cấu hình.",
+      "level": "apply",
+      "topic": "xoay-sau-du-an",
+      "optionExplanations": {
+        "1": "Sai nghiệp vụ và quy định vận hành thực tế từng thị trường.",
+        "2": "Rối code, dễ vỡ chéo và cực khó mở rộng thêm thị trường.",
+        "3": "Nhân 30 lần chi phí sửa lỗi và phát hành tính năng."
+      },
+      "id": "qq_cv_038",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 37,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        3
+      ],
+      "durationSeconds": 45,
+      "explanation": "Giúp team 6 người giao màn hình nhanh, ít lệch UI và không rối state thủ công khi poll/refetch dữ liệu lớn. Nói mẫu: \"Design System giúp UI nhất quán và làm nhanh, TanStack Query quản lý cache/server-state gọn, còn ECharts gánh biểu đồ dữ liệu lớn mượt ở 60fps.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Loại bỏ nhu cầu kiểm thử tự động và hợp đồng API giữa FE với BE trong squad",
+        "Tự động dịch code React sang ứng dụng di động React Native không cần chỉnh sửa",
+        "Thay thế hoàn toàn Java Spring Boot bằng code gọi thẳng từ trình duyệt vào DB",
+        "Đồng bộ UI tái sử dụng, quản lý cache/server-state rõ và vẽ biểu đồ lớn mượt"
+      ],
+      "points": 1,
+      "question": "Trong VinFast Digital Twin, bộ ba Design System + TanStack Query + ECharts giải quyết trực tiếp bài toán gì?",
+      "questionType": "single",
+      "analogy": "Bộ gạch chuẩn (Design System), thủ kho nhớ hàng (TanStack Query) và bảng vẽ nhanh (ECharts).",
+      "hint": "Nhất quán giao diện, quản lý trạng thái từ API và trực quan hóa dữ liệu dày đặc.",
+      "level": "understand",
+      "topic": "xoay-sau-du-an",
+      "optionExplanations": {
+        "0": "Vẫn cần shared API contracts và CI tự động.",
+        "1": "Design System web và ECharts không tự chuyển đổi thành app native.",
+        "2": "Ba thư viện này thuộc tầng frontend React."
+      },
+      "id": "qq_cv_039",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 38,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        0
+      ],
+      "durationSeconds": 60,
+      "explanation": "Bridge phải có contract message rõ (xử lý timeout/missing) và backend xác thực fail-closed trước khi cho nhân viên qua cổng dưới 1s. Nói mẫu: \"Tôi khóa contract message giữa RN và WebView, test kỹ cả iOS/Android và giữ xác thực fail-closed ở server thay vì tin hoàn toàn client.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Chốt contract bridge RN↔WebView rõ, xác thực fail-closed ở server trên iOS/Android",
+        "Tin hoàn toàn giá trị client gửi lên vì WebView khó bị chỉnh sửa bởi người dùng",
+        "Tắt hẳn kiểm tra thiết bị để luồng mở ứng dụng vào thẳng màn hình nhân viên nhanh",
+        "Viết hai luồng nghiệp vụ hoàn toàn khác nhau bằng tay cho riêng từng hệ điều hành"
+      ],
+      "points": 2,
+      "question": "Ở Lotte World, điểm rủi ro nhất khi nối React Native ↔ WebView kèm kiểm tra device-fingerprint là gì?",
+      "questionType": "single",
+      "analogy": "Hai ngôn ngữ nói chuyện qua phiên dịch (bridge) cần từ điển cứng và cửa kiểm soát cuối ở server.",
+      "hint": "Khác biệt iOS/Android và nguyên tắc không tin mù phía client.",
+      "level": "apply",
+      "topic": "xoay-sau-du-an",
+      "optionExplanations": {
+        "1": "Client luôn có thể bị can thiệp — không được tin mù quáng.",
+        "2": "Bỏ mất lớp kiểm soát đúng theo quy tắc khách hàng.",
+        "3": "Nhân đôi bug lệch hành vi giữa iOS và Android."
+      },
+      "id": "qq_cv_040",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 39,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        0
+      ],
+      "durationSeconds": 45,
+      "explanation": "Tận dụng Redis cache + TTL theo chu kỳ 5 phút giúp chịu tải cao rất nhẹ nhàng. Nói mẫu: \"Chúng tôi gom dữ liệu thời gian chờ đệm trên Redis theo chu kỳ 5 phút để hàng nghìn app đọc nhẹ nhàng mà không đập thẳng MS SQL, kèm mốc cập nhật rõ.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Tổng hợp đệm qua Redis theo chu kỳ 5 phút và hiển thị rõ mốc cập nhật gần nhất",
+        "Ẩn toàn bộ thời gian chờ nếu mạng trong công viên bị chập chờn dù đã có bản đệm",
+        "Cho hàng nghìn app di động truy vấn thẳng bảng lịch sử MS SQL mỗi 5 giây liên tục",
+        "Bắt nhân viên từng trò chơi tự cập nhật file tĩnh rồi build lại app lên Store mới"
+      ],
+      "points": 1,
+      "question": "Ở Lotte World, việc đồng bộ thời gian chờ trò chơi mỗi 5 phút lên bản đồ 3D Unity cần thiết kế sao cho bền?",
+      "questionType": "single",
+      "analogy": "Ghi sẵn bảng giờ tàu ở cổng (Redis) thay vì bắt mỗi hành khách gọi thẳng vào phòng điều độ.",
+      "hint": "Chặn đập thẳng DB và giữ trải nghiệm khi mạng yếu.",
+      "level": "understand",
+      "topic": "xoay-sau-du-an",
+      "optionExplanations": {
+        "1": "Nên hiển thị bản gần nhất kèm thời điểm cập nhật để khách vẫn ước lượng được.",
+        "2": "Gây nghẽn nặng database giao dịch chính.",
+        "3": "Hoàn toàn không khả thi cho vận hành thời gian thực trong ngày."
+      },
+      "id": "qq_cv_041",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 40,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        2
+      ],
+      "durationSeconds": 60,
+      "explanation": "Dual-write + backfill batch + verify song song kết quả báo cáo giúp cắt traffic không mất số liệu. Nói mẫu: \"Khi migrate sang ClickHouse, tôi giữ dual-write và backfill theo lô, đối chiếu chéo chỉ số dashboard giữa hai DB ổn định rồi mới cắt luồng đọc và vẫn giữ đường rollback.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Tắt ngay PostgreSQL lúc nửa đêm rồi bật ClickHouse rỗng lên để người dùng ghi mới",
+        "Đổi thẳng chuỗi kết nối trong mã nguồn không cần kiểm chứng khác biệt cú pháp SQL",
+        "Ghi song song/backfill theo lô, đối chiếu số liệu rồi cắt đọc kèm đường rollback",
+        "Chép từng dòng tuần tự qua HTTP API bằng tay suốt nhiều tuần trên giao diện web"
+      ],
+      "points": 2,
+      "question": "Khi chuyển Umami (Node.js) từ PostgreSQL sang ClickHouse (~3s → 500ms–1s), cách migrate an toàn nhất là gì?",
+      "questionType": "single",
+      "analogy": "Chuyển sang cầu mới vẫn giữ cầu cũ thông xe cho tới khi đo tải thử đạt chuẩn.",
+      "hint": "Không cắt nguội một lần; đối chiếu chéo số liệu trước khi chuyển hẳn.",
+      "level": "apply",
+      "topic": "xoay-sau-du-an",
+      "optionExplanations": {
+        "0": "Gây downtime và mất toàn bộ lịch sử phân tích.",
+        "1": "ClickHouse và PostgreSQL khác mô hình khóa, kiểu và truy vấn tổng hợp.",
+        "3": "Quá chậm và dễ lệch dữ liệu."
+      },
+      "id": "qq_cv_042",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 41,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        0
+      ],
+      "durationSeconds": 60,
+      "explanation": "Gắn rõ trade-off giữa nhận nhầm (false positive) và bỏ sót (false negative) tùy nghiệp vụ. Nói mẫu: \"Tôi đánh giá trên tập mẫu thực địa đủ sáng/tối/mưa/nghiêng, đo sai dương/sai âm theo từng ngưỡng confidence và nối vòng phản hồi từ người duyệt để cải thiện dần.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Chấm trên tập mẫu thực tế đa điều kiện, đo sai dương/âm theo ngưỡng & lặp gán nhãn",
+        "Tin hoàn toàn con số độ chính xác ghi trên tài liệu huấn luyện của nhà cung cấp",
+        "Chỉ chạy thử 10 ảnh chụp đẹp ban ngày trong phòng họp rồi ký nghiệm thu mô hình",
+        "Đợi khách hàng khiếu nại sự cố sai nhận diện xong mới bắt đầu thu thập ảnh kiểm tra"
+      ],
+      "points": 1,
+      "question": "Ở iCOMM, bạn tham gia đánh giá chất lượng AI (khuôn mặt, OCR) — một người làm sản phẩm/tech nên đánh giá thế nào?",
+      "questionType": "single",
+      "analogy": "Thử xe ở cả đường đèo mưa tối chứ không chỉ chạy trên sân phẳng đầy nắng.",
+      "hint": "Tập mẫu thực địa + ngưỡng confidence + vòng phản hồi người duyệt.",
+      "level": "understand",
+      "topic": "xoay-sau-du-an",
+      "optionExplanations": {
+        "1": "Dữ liệu thực địa Việt Nam luôn khác tập benchmark chuẩn.",
+        "2": "Không phản ánh điều kiện mưa, đêm, mờ, nghiêng ngoài thực tế.",
+        "3": "Mất uy tín sản phẩm trước khi kịp sửa ngưỡng."
+      },
+      "id": "qq_cv_043",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 42,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        3
+      ],
+      "durationSeconds": 45,
+      "explanation": "Timeout ngắn + degradation an toàn giữ tỷ lệ chuyển đổi (lift 15–20%) ổn định. Nói mẫu: \"Luồng upsell là tính năng gia tăng nên luôn giữ timeout ngắn và fail-open — nếu chậm thì ẩn tạm khối gợi ý chứ tuyệt đối không chặn đường checkout chính.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Tắt hoàn toàn caching danh mục sản phẩm để đảm bảo mọi lượt xem đều truy vấn mới",
+        "Chặn luồng checkout chờ API gợi ý upsell trả kết quả đầy đủ rồi mới cho trả tiền",
+        "Nhồi toàn bộ mã phân tích upsell vào cùng một bundle khởi tạo màn hình đầu tiên",
+        "Tối ưu đường tải chính (<1.8s), tách upsell nhanh (<60ms) và fail-open không chặn đơn"
+      ],
+      "points": 1,
+      "question": "Ở ShopBase (LCP < 1.8s, upsell < 60ms), nếu dịch vụ gợi ý upsell bất ngờ chậm thì checkout nên cư xử ra sao?",
+      "questionType": "single",
+      "analogy": "Quầy gợi ý mua thêm bánh nếu tạm hết người thì vẫn phải cho khách trả tiền món chính ngay.",
+      "hint": "Không bao giờ để tính năng phụ đánh sập luồng kiếm tiền chính.",
+      "level": "understand",
+      "topic": "xoay-sau-du-an",
+      "optionExplanations": {
+        "0": "Tăng độ trễ không cần thiết trên trang bán hàng.",
+        "1": "Upsell chậm hay lỗi sẽ làm hỏng luôn doanh thu đơn chính.",
+        "2": "Làm phình JS và kéo tụt LCP vượt ngưỡng 1.8s."
+      },
+      "id": "qq_cv_044",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 43,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        2
+      ],
+      "durationSeconds": 45,
+      "explanation": "Bổ sung sự trung thực: UI vẫn là Vue 3/Tauri để giữ tốc độ phát triển nhanh. Nói mẫu: \"Tôi chọn Rust cho gateway cục bộ vì khởi động nhanh, ăn ít RAM (nhường tài nguyên cho Chromium), kiểm soát khóa PID/proxy chặt và phát hành gọn 1 binary; còn UI vẫn giữ Vue 3/Tauri cho nhanh.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Để viết giao diện desktop Tauri hoàn toàn không dùng HTML, CSS hay Vue 3 nữa",
+        "Vì ngôn ngữ Rust tự động xóa sạch mọi lỗi thiết kế nghiệp vụ và lệch schema API",
+        "Khởi động nhanh, ít RAM, kiểm soát tiến trình/proxy chặt và đóng gói binary gọn nhẹ",
+        "Vì Node.js không hỗ trợ kết nối WebSocket hay đọc file SQLite trên Windows"
+      ],
+      "points": 1,
+      "question": "Ở Operon, vì sao bạn chọn Rust (Axum, Tokio, SQLite) cho daemon/gateway cục bộ?",
+      "questionType": "single",
+      "analogy": "Động cơ nhỏ mà khỏe: ít ngốn RAM để nhường bộ nhớ cho các cửa sổ trình duyệt.",
+      "hint": "Đọc lại bài toán runtime cục bộ chạy nền cùng hàng loạt tiến trình Chromium.",
+      "level": "understand",
+      "topic": "xoay-sau-du-an",
+      "optionExplanations": {
+        "0": "Giao diện Operon vẫn dùng Vue 3 + Shadcn UI bên trong Tauri v2.",
+        "1": "Rust bắt lỗi memory/type tốt lúc compile nhưng vẫn cần spec và test nghiệp vụ.",
+        "3": "Node.js hỗ trợ tốt; đổi sang Rust là vì hiệu năng, RAM và kiểm soát tiến trình."
+      },
+      "id": "qq_cv_045",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 44,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        0
+      ],
+      "durationSeconds": 60,
+      "explanation": "Giữ nhất quán giữa CLI, Console UI và AI agent. Nói mẫu: \"Mọi lệnh MCP đều đi qua 1 gateway duy nhất để giữ khóa PID/RAM/proxy, tách log ra `stderr` giữ sạch `stdout` JSON-RPC, và mặc định xóa mềm vào `trash`.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Đi qua 1 gateway duy nhất, log ra `stderr` và mặc định xóa mềm vào `trash`",
+        "In xen kẽ thông báo khởi động cùng JSON-RPC trên `stdout` cho IDE dễ theo dõi",
+        "Cho công cụ MCP gọi thẳng file Chromium cục bộ để giảm độ trễ vài mili-giây",
+        "Cho phép AI tự xóa vĩnh viễn thư mục profile mỗi khi phát hiện tác vụ lỗi mạng"
+      ],
+      "points": 2,
+      "question": "Khi mở MCP server trong Operon cho AI agent điều khiển trình duyệt, 3 rào chắn an toàn chính là gì?",
+      "questionType": "single",
+      "analogy": "Cho trợ lý điều khiển nhà qua bảng công tắc chuẩn, không cho tự đấu tắt dây điện.",
+      "hint": "Một cổng thực thi, sạch framing giao thức và an toàn với lệnh xóa.",
+      "level": "apply",
+      "topic": "xoay-sau-du-an",
+      "optionExplanations": {
+        "1": "Làm vỡ khung JSON-RPC 2.0 trên `stdio` ngay lập tức.",
+        "2": "Vượt rào kiểm soát giới hạn RAM, khóa PID và proxy forwarder.",
+        "3": "Rất nguy hiểm; xóa vĩnh viễn chỉ được chạy khi truyền rõ yêu cầu."
+      },
+      "id": "qq_cv_046",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 45,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        2
+      ],
+      "durationSeconds": 45,
+      "explanation": "Cùng một kiến trúc sư nhưng biết chọn đơn giản khi bài toán nhỏ là điểm rất đắt. Nói mẫu: \"Với Hugo BBQ 9 cửa hàng, tôi chọn gọn nhất là Vue + Supabase Realtime để sửa nhanh theo vận hành thực tế và tránh tốn công vận hành hạ tầng thừa.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Áp quy trình duyệt thiết kế 6 vòng trước khi chỉnh một nút nhỏ trên màn hình bếp",
+        "Chặn toàn bộ đơn gọi món đồng bộ để cuối ngày nhân viên tự nhập lại vào sổ",
+        "Chọn stack gọn (Vue + Supabase Realtime) tối ưu thao tác nhanh và dễ sửa theo quán",
+        "Dựng cụm Kubernetes + Kafka + Apache Doris để đồng bộ mô hình với VinFast"
+      ],
+      "points": 1,
+      "question": "Với Hugo BBQ chạy thật cho 9 cửa hàng, tư duy kỹ thuật khác gì so với lúc làm dự án enterprise?",
+      "questionType": "single",
+      "analogy": "Bếp quán ăn cần dao sắc, gọn và bền — không cần dây chuyền nhà máy nặng nề.",
+      "hint": "Chọn quy mô vừa đủ bài toán thật, tránh over-engineering.",
+      "level": "understand",
+      "topic": "xoay-sau-du-an",
+      "optionExplanations": {
+        "0": "Đánh mất tốc độ phản hồi với vận hành thực tế hằng ngày.",
+        "1": "Sai sót và chậm phục vụ khi quán đông khách.",
+        "3": "Over-engineering nặng cho quy mô 9 cửa hàng nhà hàng."
+      },
+      "id": "qq_cv_047",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 46,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        2
+      ],
+      "durationSeconds": 45,
+      "explanation": "Cộng thêm xuất bản bộ đề công khai qua CI kiểm tra schema và in phiếu A4 nhiều mã đề. Nói mẫu: \"Operon Quiz dùng offline-first IndexedDB + PWA để học sinh/phụ huynh mở lên học ngay, không login, không quảng cáo và chạy êm kể cả khi mất mạng.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Dựng hệ đăng nhập đa tầng và gắn quảng cáo nhẹ để thu phí duy trì server sớm",
+        "Lưu toàn bộ tiến độ làm bài trên máy chủ công khai để mọi người xem chung điểm",
+        "Offline-first (IndexedDB/Dexie + PWA): học ngay không login, miễn phí & riêng tư",
+        "Bắt người học cài đặt Docker và PostgreSQL cục bộ mới mở làm bài tập được"
+      ],
+      "points": 1,
+      "question": "Tại sao ở Operon Quiz bạn chọn kiến trúc offline-first (Vue 3, Dexie/IndexedDB, PWA) không cần đăng nhập?",
+      "questionType": "single",
+      "analogy": "Cuốn vở bài tập mở ra viết được ngay, không phải xếp hàng đăng ký thẻ thư viện.",
+      "hint": "Ưu tiên mở lên học ngay, chạy không cần mạng, chi phí gần như bằng 0 và riêng tư.",
+      "level": "understand",
+      "topic": "xoay-sau-du-an",
+      "optionExplanations": {
+        "0": "Ngược hoàn toàn mục tiêu miễn phí, không quảng cáo, không login của Operon Quiz.",
+        "1": "Tốn chi phí backend và mất quyền riêng tư của người học.",
+        "3": "Quá khó dùng với phụ huynh, học sinh và sinh viên."
+      },
+      "id": "qq_cv_048",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 47,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        2
+      ],
+      "durationSeconds": 60,
+      "explanation": "Khi đã rõ ranh giới đóng góp, cả độ tin cậy kỹ thuật lẫn lãnh đạo đều tăng mạnh. Nói mẫu: \"Tôi trực tiếp chốt kiến trúc, hợp đồng API và gỡ nút thắt hiệu năng/tích hợp rủi ro cao; phần triển khai từng tính năng, test và vận hành giao rõ cho owner trong squad.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Nói chung \"tất cả đều do cả team làm\" để tỏ ra khiêm tốn trong buổi phỏng vấn",
+        "Khẳng định mình tự thiết kế và viết hết phần lớn code lõi của cả ba công ty",
+        "Tách rõ phần bạn chốt/code (kiến trúc, contract, nút thắt) và phần giao squad làm",
+        "Nêu tên từng bạn trong đội rồi nhận mình chỉ chủ yếu ngồi chủ trì cuộc họp tuần"
+      ],
+      "points": 2,
+      "question": "Câu hỏi xoáy: \"Ở VinFast, Lotte, iCOMM thì cái gì BẠN làm trực tiếp, cái gì là team làm?\"",
+      "questionType": "single",
+      "analogy": "Nói rõ đoạn nào mình viết phối khí, đoạn nào nghệ sĩ khác biểu diễn chính.",
+      "hint": "Phân tách trung thực giữa chữ \"tôi\" và \"chúng tôi\".",
+      "level": "apply",
+      "topic": "hoi-sau-em-va-tuyen-dung",
+      "optionExplanations": {
+        "0": "Khó giúp Hiring Manager xác minh vai trò thật và năng lực riêng của bạn.",
+        "1": "Nghe phóng đại và kém tín hiệu về khả năng giao quyền.",
+        "3": "Làm mờ đi ~70% hands-on và đóng góp kiến trúc của bạn."
+      },
+      "id": "qq_cv_049",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 48,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        1
+      ],
+      "durationSeconds": 60,
+      "explanation": "Nên chuẩn bị thêm 1 ca thất bại ở dự án công ty (không lộ NDA) để dự phòng. Nói mẫu: \"Sai lầm rõ nhất là từng over-engineer tầng cloud sync/OAuth ở Operon gây lệch schema và rủi ro secret; tôi cắt thẳng về 100% local-first và lập Spec DAG + fail-fast.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Kể sự cố production nhưng nhấn lỗi gốc do junior bỏ sót test và QA kiểm lỏng",
+        "Từng dựng cloud sync/OAuth thừa ở Operon → cắt về local-first & lập Spec DAG",
+        "Kể một lỗi nhỏ kiểu ước lượng trễ 1 ngày để giữ hình ảnh hoàn hảo an toàn nhất",
+        "Bảo 10 năm qua chuẩn bị spec kỹ nên chưa từng có quyết định kiến trúc nào sai"
+      ],
+      "points": 2,
+      "question": "Câu hỏi xoáy: \"Kể 1 quyết định kỹ thuật sai của bạn và bạn đã biến nó thành bài học hệ thống thế nào?\"",
+      "questionType": "single",
+      "analogy": "Người phỏng vấn tìm người dám sửa sai triệt để chứ không tìm người chưa bao giờ vấp.",
+      "hint": "Nhận lỗi thật, sửa tận gốc và biến thành hàng rào quy trình.",
+      "level": "apply",
+      "topic": "hoi-sau-em-va-tuyen-dung",
+      "optionExplanations": {
+        "0": "Đổ lỗi cho đội ngũ là dấu hiệu cảnh báo đỏ với vai trò EM.",
+        "2": "Né tránh câu hỏi, không thấy tầm xử lý quyết định lớn.",
+        "3": "Thiếu trung thực và thiếu khả năng tự soi lại bản thân."
+      },
+      "id": "qq_cv_050",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 49,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        0
+      ],
+      "durationSeconds": 60,
+      "explanation": "Đây là phép thử chống over-engineering kinh điển. Nói mẫu: \"Với squad 6 người tôi giữ ranh giới module rõ ràng trước, chỉ tách microservice hay micro-frontend khi thực sự có tải độc lập hoặc nhiều đội cùng sở hữu.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Modular monolith rõ ranh giới trước; chỉ tách khi tải độc lập hay đủ team sở hữu",
+        "Tách sẵn càng nhiều service càng tốt ngay từ đầu để sau đỡ phải refactor lại",
+        "Khẳng định microservices chỉ phù hợp nước ngoài chứ Việt Nam không bao giờ cần",
+        "Bắt buộc tách micro-frontend ngay khi ứng dụng vượt quá ba màn hình điều hướng"
+      ],
+      "points": 2,
+      "question": "Câu hỏi xoáy: \"Tại sao với squad 6 người bạn không tách microservices & micro-frontends ngay từ đầu?\"",
+      "questionType": "single",
+      "analogy": "Mở quán nhỏ 6 người mà xây 6 căn bếp tách rời chỉ tốn tiền chạy qua lại.",
+      "hint": "Kiến trúc phải khớp quy mô đội ngũ và dễ tách khi cần.",
+      "level": "apply",
+      "topic": "hoi-sau-em-va-tuyen-dung",
+      "optionExplanations": {
+        "1": "Over-engineering sớm: tốn chi phí tracing, mạng, CI/CD và debug chéo.",
+        "2": "Quyết định phụ thuộc quy mô tải và đội ngũ, không theo vị trí địa lý.",
+        "3": "Quá sớm; chia module gọn trong 1 app dễ bảo trì hơn nhiều."
+      },
+      "id": "qq_cv_051",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 50,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        1
+      ],
+      "durationSeconds": 60,
+      "explanation": "Code nhanh mà review cực và bug tăng thì năng suất thực âm. Nói mẫu: \"Tôi không đo số dòng code AI viết ra; tôi theo dõi cycle time, thời gian review, độ pass CI và tỷ lệ regression sau release.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Đếm số dòng code AI sinh ra và số lượt prompt hằng ngày của từng lập trình viên",
+        "Đo cycle time, thời gian review, tỷ lệ pass CI và regression sau khi phát hành",
+        "Đo số công cụ AI mới nhất mà cả squad đã đăng ký dùng thử trong cùng một quý",
+        "Đo tỷ lệ pull request merge thẳng không cần người duyệt code để tăng tốc tối đa"
+      ],
+      "points": 2,
+      "question": "Câu hỏi xoáy: \"Nếu team bạn dùng AI hỗ trợ code, bạn đo hiệu quả thật bằng chỉ số nào?\"",
+      "questionType": "single",
+      "analogy": "Đo số căn nhà bàn giao đạt chuẩn, không đo số xe gạch đổ xuống sân.",
+      "hint": "Tránh chỉ số ảo — đo tốc độ *kèm* chất lượng đầu ra.",
+      "level": "apply",
+      "topic": "hoi-sau-em-va-tuyen-dung",
+      "optionExplanations": {
+        "0": "Số dòng code cao không đồng nghĩa chất lượng tốt — hay kèm bloat.",
+        "2": "Chỉ phản ánh FOMO chứ không đo giá trị bàn giao thật.",
+        "3": "Bỏ human review đẩy mạnh rủi ro kiến trúc và bảo mật."
+      },
+      "id": "qq_cv_052",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 51,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        0
+      ],
+      "durationSeconds": 60,
+      "explanation": "Chia cell theo khu vực/quận để mỗi cụm tự chịu relay + GPU + Kafka partition và cô lập sự cố. Nói mẫu: \"Ở 5.000 camera (~10 Gbps ingress), mạng đầu vào, GPU decode và kho ảnh vỡ trước — hướng xử lý là chia cell theo khu vực để cô lập tải và lỗi.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Mạng đầu vào (~10 Gbps ở 2 Mbps/cam), GPU decode & kho ảnh; chia cell khu vực",
+        "Cỡ chữ bản đồ trên dashboard là nút thắt đầu tiên làm treo toàn bộ trình duyệt",
+        "Dồn cả 5.000 luồng vào 1 máy media relay lớn nhất để khỏi phức tạp chia cụm",
+        "Đổi nhà cung cấp tên miền DNS sẽ giải quyết gọn toàn bộ băng thông 5.000 cam"
+      ],
+      "points": 2,
+      "question": "Câu hỏi xoáy: \"Nếu bài toán camera tăng từ 1.000 lên 5.000 camera, thứ gì vỡ ĐẦU TIÊN?\"",
+      "questionType": "single",
+      "analogy": "Cả 5 tuyến phố đổ dồn vào 1 ngã tư thì vỡ ngay từ cửa ngõ.",
+      "hint": "Nhẩm nhanh 5.000 × 2 Mbps = ~10 Gbps đầu vào.",
+      "level": "apply",
+      "topic": "hoi-sau-em-va-tuyen-dung",
+      "optionExplanations": {
+        "1": "Không phải giới hạn vật lý đầu tiên khi tăng 5× số camera.",
+        "2": "Tạo cổ chai và điểm chết duy nhất khổng lồ.",
+        "3": "DNS không gánh băng thông video hay năng lực giải mã."
+      },
+      "id": "qq_cv_053",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 52,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        3
+      ],
+      "durationSeconds": 60,
+      "explanation": "Phát hiện sớm sụt bài/giờ hoặc tăng vọt field null giúp cô lập nguồn ngay. Nói mẫu: \"Trang đổi DOM vẫn trả HTTP 200 rỗng, nên Command Center cần cảnh báo theo tỷ lệ trường rỗng và độ sụt bất thường số bài/giờ từng nguồn.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Chỉ cần kiểm tra RAM và CPU của worker đang rảnh thì dữ liệu chắc chắn đủ sạch",
+        "Chỉ cần theo dõi HTTP `200 OK` là đủ chắc chắn mọi nguồn đang thu thập bình thường",
+        "Đợi khách hàng cuối phản hồi thiếu tin bài rồi mới rà soát lại bộ lọc CSS",
+        "HTTP 200 vẫn có thể rỗng; phải đo tỷ lệ trường rỗng và số bài/giờ từng nguồn"
+      ],
+      "points": 2,
+      "question": "Câu hỏi xoáy: \"Với crawler SocialBeat, vì sao monitor HTTP `200 OK` vẫn bỏ lọt lỗi mất dữ liệu âm thầm?\"",
+      "questionType": "single",
+      "analogy": "Bưu tá báo giao thành công dù phong bì bên trong chỉ là tờ giấy trắng.",
+      "hint": "Phải giám sát chất lượng *nội dung đầu ra* chứ không chỉ trạng thái kết nối.",
+      "level": "apply",
+      "topic": "hoi-sau-em-va-tuyen-dung",
+      "optionExplanations": {
+        "0": "Selector hỏng trả chuỗi rỗng càng khiến CPU/RAM nhẹ hơn!",
+        "1": "Trang đổi DOM hoặc trả vỏ rỗng vẫn có thể trả mã 200.",
+        "2": "Phát hiện quá muộn, mất dữ liệu nóng thời sự."
+      },
+      "id": "qq_cv_054",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 53,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        1
+      ],
+      "durationSeconds": 45,
+      "explanation": "Đặc biệt ở thời đại AI, khả năng đọc hiểu gốc rễ và thành thật khi thiếu dữ kiện cực kỳ quý. Nói mẫu: \"Tôi ưu tiên tư duy nền tảng, sự trung thực khi chưa biết, tinh thần ownership rõ và khả năng phối hợp sạch trong đội.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Ưu tiên người thuộc lòng mọi mẹo framework mới nhất dù ít va chạm dự án thật",
+        "Nền tảng giải bài toán, trung thực khi không biết, ownership & hợp văn hóa đội",
+        "Chỉ tuyển ứng viên có bằng đại học danh tiếng, bỏ qua hoàn toàn kinh nghiệm thực",
+        "Tuyển người làm nhanh nhất có thể dù khó phối hợp và ngại viết tài liệu hay test"
+      ],
+      "points": 1,
+      "question": "Khi bạn trực tiếp tuyển dụng kỹ sư (như hồi xây đội 12 người ở iCOMM), tiêu chí nào bạn ưu tiên nhất?",
+      "questionType": "single",
+      "analogy": "Chọn đồng đội đi đường dài tin cậy chứ không chỉ người chạy nước rút 100m.",
+      "hint": "Bám nền tảng, thái độ trung thực và tinh thần chịu trách nhiệm.",
+      "level": "understand",
+      "topic": "hoi-sau-em-va-tuyen-dung",
+      "optionExplanations": {
+        "0": "Công cụ đổi nhanh; tư duy gốc và độ tin cậy mới bền.",
+        "2": "Dễ bỏ lọt kỹ sư thực chiến xuất sắc tự học.",
+        "3": "Tạo nợ kỹ thuật và phá vỡ tinh thần hợp tác trong squad."
+      },
+      "id": "qq_cv_055",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 54,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        3
+      ],
+      "durationSeconds": 45,
+      "explanation": "Đây cũng là lý do đội ngũ giữ được nhịp bền vững (Team of the Year 2023). Nói mẫu: \"Người giỏi ở lại khi có bài toán thật để giải, đủ quyền tự chủ trên hàng rào rõ, thấy lộ trình phát triển qua 1-on-1 và được ghi nhận công bằng.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Liên tục tăng phụ cấp nhỏ giọt nhưng giữ nguyên việc lặp đi lặp lại nhàm chán",
+        "Hạn chế cho kỹ sư tiếp xúc với PO/khách hàng để tránh họ mất tập trung viết code",
+        "Giấu bớt bài toán khó để tự giải quyết thay giúp giảm áp lực cho người giỏi",
+        "Giao bài toán có tác động, quyền tự chủ, 1-on-1 rõ lộ trình & ghi nhận công bằng"
+      ],
+      "points": 1,
+      "question": "Làm sao bạn giữ chân các kỹ sư giỏi trong squad không chán việc hay nghỉ?",
+      "questionType": "single",
+      "analogy": "Cây khỏe cần đất rộng và ánh sáng chứ không chỉ tưới thêm nước.",
+      "hint": "Ý nghĩa công việc + tự chủ + sự phát triển + công bằng.",
+      "level": "understand",
+      "topic": "hoi-sau-em-va-tuyen-dung",
+      "optionExplanations": {
+        "0": "Tiền chỉ giữ ngắn hạn nếu người giỏi không còn bài toán để lớn.",
+        "1": "Không hiểu tác động kinh doanh làm kỹ sư nhanh mất động lực.",
+        "2": "Làm họ chững lại và tìm nơi khác có thử thách hơn."
+      },
+      "id": "qq_cv_056",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 55,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        3
+      ],
+      "durationSeconds": 60,
+      "explanation": "Biến tech debt thành con số dễ hiểu với CEO/PO (giảm thời gian sửa bug, giảm rủi ro downtime). Nói mẫu: \"Tôi không xin dừng làm feature 3 tháng; tôi gắn trả nợ vào đúng module đang chạm và giữ quỹ đều mỗi chu kỳ cho phần debt đang trực tiếp chặn tốc độ hay gây rủi ro.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Để mỗi kỹ sư lén sửa lại code cũ toàn repo không thông báo cho PO hay nhóm QA",
+        "Cứ đẩy hết tính năng mới trước rồi để nợ kỹ thuật tự tích tụ vô thời hạn sau tính",
+        "Xin dừng toàn bộ tính năng mới suốt 3 tháng để viết lại toàn bộ hệ thống sạch sẽ",
+        "Ưu tiên debt đang chặn tốc độ/rủi ro, dành quỹ nhỏ mỗi chu kỳ gắn việc đang sửa"
+      ],
+      "points": 1,
+      "question": "Bạn cân bằng giữa trả nợ kỹ thuật (tech debt) và giao tính năng mới như thế nào?",
+      "questionType": "single",
+      "analogy": "Vừa chạy xe vừa bảo dưỡng đúng bộ phận mòn, không tháo tung cả xe khi đang giao hàng.",
+      "hint": "Trả nợ có chọn lọc theo tác động thật, minh bạch với product.",
+      "level": "apply",
+      "topic": "hoi-sau-em-va-tuyen-dung",
+      "optionExplanations": {
+        "0": "Tạo rủi ro regression lớn và phá vỡ niềm tin với product.",
+        "1": "Sớm muộn tốc độ giao hàng cũng sụp và sự cố production tăng vọt.",
+        "2": "Kinh doanh hiếm khi chấp nhận đứng yên 3 tháng và big-bang rewrite rất rủi ro."
+      },
+      "id": "qq_cv_057",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 56,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        0
+      ],
+      "durationSeconds": 45,
+      "explanation": "Dùng chính track record (CPO, VinFast, Lotte, Operon) làm câu trả lời nặng ký nhất. Nói mẫu: \"Tôi tốt nghiệp Cao đẳng FPT Polytechnic (GPA 8.2), và bù đắp bằng 10+ năm tự học qua bài toán thật — từ CPO 12 người đến VinFast, Lotte và mã nguồn mở Operon.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Xác nhận gọn rồi neo thẳng sang 10+ năm kết quả thật, 3 giải thưởng & tự học sâu",
+        "Kể dài dòng lý do cá nhân thời sinh viên chưa học liên thông lên bằng đại học",
+        "Nói kiến thức trường lớp không có giá trị gì trong thời đại AI hiện nay",
+        "Hứa sẽ đi học thêm bằng cấp ngay sau khi nhận việc để đủ tiêu chuẩn công ty"
+      ],
+      "points": 1,
+      "question": "Nếu gặp câu hỏi sàng lọc về bằng Cao đẳng FPT Polytechnic (GPA 8.2/10), trả lời sao cho bản lĩnh?",
+      "questionType": "single",
+      "analogy": "Người lái an toàn 10 năm qua nhiều cung đường khó thì người ta xem lịch sử chuyến đi.",
+      "hint": "Ngắn gọn, không phòng thủ, chuyển nhanh sang bằng chứng thật 10+ năm.",
+      "level": "understand",
+      "topic": "hoi-sau-em-va-tuyen-dung",
+      "optionExplanations": {
+        "1": "Phòng thủ khiến người phỏng vấn dừng ở điểm đó lâu hơn.",
+        "2": "Phản cảm với người coi trọng nền tảng khoa học máy tính.",
+        "3": "Tạo cảm giác bản thân chưa đủ tự tin cho vai trò."
+      },
+      "id": "qq_cv_058",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 57,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        0
+      ],
+      "durationSeconds": 45,
+      "explanation": "Ghi rõ `status: partial` và điểm còn vướng giúp người nhận tiếp quản êm ngay tuần đầu. Nói mẫu: \"Tôi luôn cập nhật spec khớp thực tế, ghi rõ chỗ còn dang dở, chuyển từng owner và pair trực tiếp các luồng rủi ro trước ngày bàn giao.\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Cập nhật spec đúng hiện trạng, ghi rõ điểm `partial`, chuyển owner & pair bàn giao",
+        "Viết ghi chú thật ngắn rồi rời đi vì tài liệu chỉ làm mất thời gian tuần cuối",
+        "Giữ lại toàn bộ thông tin truy cập và mật khẩu hạ tầng để phòng khi cần hỗ trợ",
+        "Xóa bớt các phần code khó hiểu của mình để người kế nhiệm tự viết lại theo ý họ"
+      ],
+      "points": 1,
+      "question": "Khi sắp chuyển giao dự án hoặc rời vai trò cũ, bạn làm gì để không tạo rủi ro cho đội ở lại?",
+      "questionType": "single",
+      "analogy": "Bàn giao nhà rõ chìa khóa, sơ đồ điện nước và những chỗ cần sửa thêm.",
+      "hint": "Minh bạch chỗ chưa xong, bàn giao owner & thu hồi quyền sạch sẽ.",
+      "level": "understand",
+      "topic": "hoi-sau-em-va-tuyen-dung",
+      "optionExplanations": {
+        "1": "Để lại nợ kiến thức nặng và làm mất uy tín cá nhân trong ngành.",
+        "2": "Vi phạm nghiêm trọng an toàn thông tin; phải thu hồi/bàn giao sạch.",
+        "3": "Gây gián đoạn và rủi ro lớn cho hệ thống đang chạy."
+      },
+      "id": "qq_cv_059",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 58,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
+    },
+    {
+      "correctIndices": [
+        2
+      ],
+      "durationSeconds": 45,
+      "explanation": "Bảo vệ kỳ vọng cho chính bạn và thể hiện tư duy đối tác cấp EM/TL. Nói mẫu: \"Tôi muốn làm rõ 3 điều: nút thắt lớn nhất 6 tháng tới là gì, thành công sau 90 ngày đầu trông ra sao, và ranh giới quyền quyết định/tỷ lệ hands-on kỳ vọng thế nào?\"",
+      "mediaContent": "",
+      "mediaType": "none",
+      "options": [
+        "Chỉ hỏi phụ cấp ăn trưa, ngày phép năm và lịch du lịch công ty hằng năm",
+        "Hỏi tỷ lệ nhân sự dự kiến cắt giảm nhờ AI agent trong hai quý tiếp theo",
+        "Hỏi nút thắt 6 tháng tới, định nghĩa thành công 90 ngày, hands-on & quyền tự chủ",
+        "Trả lời không còn câu hỏi nào vì mô tả tuyển dụng đã ghi đủ thông tin cơ bản"
+      ],
+      "points": 1,
+      "question": "Cuối buổi phỏng vấn, 3 câu hỏi ngược nào bạn nên hỏi Hiring Manager để tránh \"nhận nhầm ghế\"?",
+      "questionType": "single",
+      "analogy": "Khảo sát công trường trước khi nhận thầu thay vì chỉ hỏi ngày trả tiền.",
+      "hint": "Hỏi về bài toán khó thật, thước đo 90 ngày và phạm vi quyền quyết định.",
+      "level": "apply",
+      "topic": "hoi-sau-em-va-tuyen-dung",
+      "optionExplanations": {
+        "0": "Nên để dành cho HR thay vì phí thời gian với Hiring Manager.",
+        "1": "Giọng điệu tiêu cực và dễ gây hiểu sai.",
+        "3": "Bỏ lỡ cơ hội thẩm định hai chiều và trông thiếu sự chủ động."
+      },
+      "id": "qq_cv_060",
+      "quizId": "quiz_pack_phong-van-theo-cv-vi",
+      "orderNo": 59,
+      "wrongCount": 0,
+      "lastReviewedAt": null,
+      "nextReviewAt": null
     }
   ],
   "packs": [
     {
       "id": "phong-van-theo-cv-vi",
       "quizId": "quiz_pack_phong-van-theo-cv-vi",
-      "version": 1,
+      "version": 2,
       "installedAt": "2026-12-23T05:10:00.000Z",
       "lessons": [
         {
@@ -1306,6 +2098,32 @@
           ],
           "title": "Lượt 8/9: Quản lý đội ngũ & 3 tình huống lãnh đạo",
           "topic": "quan-ly-va-tinh-huong"
+        },
+        {
+          "analogy": "Kiến trúc sư giỏi không dùng búa tạ cho mọi đinh — chọn đúng kích cỡ cho từng dự án.",
+          "code": "",
+          "id": "lesson-xoay-sau-du-an",
+          "summary": "• VinFast (~30s → ~150ms): Đo query plan, partition/sort key, bỏ cột thừa → pre-aggregation → mới tính cache/nâng máy. ~30 nước dùng UTC + rule-by-config thay `if/else`. FE dùng Design System + TanStack Query + ECharts.\n• Lotte World: Contract bridge RN↔WebView rõ + test cả iOS/Android + xác thực device-fingerprint fail-closed ở server. Đồng bộ chờ 5 phút qua Redis, tránh đập thẳng MS SQL.\n• iCOMM / Umami: Dual-write + backfill lô + đối chiếu số liệu rồi mới cắt đọc ClickHouse kèm rollback. Đánh giá AI (mặt, OCR) trên mẫu thực địa sáng/tối/mưa/nghiêng, đo sai dương/âm theo ngưỡng confidence.\n• ShopBase: Upsell (<60ms) timeout ngắn & fail-open để không bao giờ chặn checkout chính.\n• Operon: Lõi Rust (nhẹ RAM, binary gọn, khóa PID/proxy chặt) + UI Vue 3/Tauri. MCP qua 1 gateway, log `stderr`, mặc định xóa mềm `trash`.\n• Hugo BBQ & Operon Quiz: Bài toán nhỏ chọn stack gọn (Vue + Supabase Realtime cho 9 quán; Dexie IndexedDB PWA offline không login).",
+          "terms": [
+            "Rule-by-Config (Multi-Market)",
+            "Fail-Open vs Fail-Closed",
+            "Dual-Write Migration"
+          ],
+          "title": "Lượt 10: Hỏi xoáy sâu từng dự án trên CV",
+          "topic": "xoay-sau-du-an"
+        },
+        {
+          "analogy": "Cuối vòng phỏng vấn là cuộc đối thoại của hai người cùng giải bài toán, không phải kiểm tra bài cũ.",
+          "code": "",
+          "id": "lesson-hoi-sau-em",
+          "summary": "• \"Cái gì BẠN làm, cái gì team làm?\" → Tách rõ tôi chốt kiến trúc/contract/nút thắt rủi ro cao; squad sở hữu triển khai/test/vận hành.\n• \"1 quyết định sai?\" → Cloud sync/OAuth thừa ở Operon → cắt về local-first & Spec DAG + fail-fast (kèm 1 ca công ty).\n• \"Sao squad 6 người chưa microservices?\" → Modular monolith rõ ranh giới trước; chỉ tách khi tải độc lập/đủ team.\n• \"Đo AI coding?\" → Cycle time, review time, pass CI, regression (không đếm dòng code).\n• \"1.000 → 5.000 camera vỡ gì trước?\" → Ingress ~10 Gbps, GPU decode, kho ảnh → chia cell khu vực.\n• \"Crawler HTTP 200 rỗng?\" → Đo tỷ lệ trường rỗng & biến động bài/giờ.\n• Tuyển người & giữ người giỏi: Nền tảng, trung thực, ownership, hợp văn hóa; giao bài toán thật + tự chủ + 1-on-1.\n• Tech debt: Quỹ đều mỗi chu kỳ gắn đúng module đang chạm.\n• Bằng Cao đẳng (GPA 8.2): Xác nhận gọn, neo sang 10+ năm kết quả thật.\n• Bàn giao & câu hỏi ngược: Ghi rõ `partial`, chốt 3 câu hỏi về nút thắt 6 tháng, 90 ngày đầu & quyền tự chủ.",
+          "terms": [
+            "Silent Failure (Rỗng âm thầm)",
+            "Modular Monolith",
+            "Tech Debt Budget"
+          ],
+          "title": "Lượt 11: Câu hỏi chốt vòng của EM / Hiring Manager",
+          "topic": "hoi-sau-em-va-tuyen-dung"
         }
       ],
       "terms": [
@@ -1384,6 +2202,36 @@
           "definition": "Khung kể câu chuyện thật: Situation → Task → Action (nhấn việc BẠN làm) → Result (kết quả đo được & bài học).",
           "term": "STAR Method",
           "topic": "quan-ly-va-tinh-huong"
+        },
+        {
+          "definition": "Lưu dữ liệu gốc chuẩn (UTC, đơn vị thống nhất) và đưa quy định riêng ~30 thị trường ra config có kiểm thử thay vì nhồi `if/else` vào code.",
+          "term": "Rule-by-Config (Multi-Market)",
+          "topic": "xoay-sau-du-an"
+        },
+        {
+          "definition": "Tính năng phụ (upsell ShopBase) lỗi thì fail-open để không chặn đơn chính; bảo mật/proxy/xác thực cổng lỗi thì fail-closed để chặn rủi ro.",
+          "term": "Fail-Open vs Fail-Closed",
+          "topic": "xoay-sau-du-an"
+        },
+        {
+          "definition": "Kỹ thuật chuyển DB an toàn (PostgreSQL → ClickHouse): ghi song song, backfill lô, đối chiếu số liệu ổn định rồi mới cắt đọc kèm đường rollback.",
+          "term": "Dual-Write Migration",
+          "topic": "xoay-sau-du-an"
+        },
+        {
+          "definition": "Lỗi crawler vẫn trả HTTP 200 OK nhưng nội dung rỗng/lỗi do web đổi DOM; cần cảnh báo theo tỷ lệ trường rỗng và số bài/giờ.",
+          "term": "Silent Failure (Rỗng âm thầm)",
+          "topic": "hoi-sau-em-va-tuyen-dung"
+        },
+        {
+          "definition": "Giữ 1 ứng dụng/deploy gọn nhưng tách ranh giới module rõ ràng — hợp team nhỏ (~6 người), dễ tách microservices khi thật sự cần.",
+          "term": "Modular Monolith",
+          "topic": "hoi-sau-em-va-tuyen-dung"
+        },
+        {
+          "definition": "Dành quỹ nhỏ đều mỗi chu kỳ và gắn việc trả nợ kỹ thuật vào đúng module đang chạm thay vì xin dừng làm tính năng dài ngày.",
+          "term": "Tech Debt Budget",
+          "topic": "hoi-sau-em-va-tuyen-dung"
         }
       ],
       "comparisons": [
@@ -1464,6 +2312,58 @@
           "title": "Cloud (AKS / AWS) vs On-Premise",
           "analogy": "Cloud như thuê chung cư sẵn điện nước; On-Prem như xây nhà riêng tự lo máy phát và phòng cháy.",
           "id": "cloud-vs-onprem"
+        },
+        {
+          "columns": [
+            "Apache Doris",
+            "ClickHouse"
+          ],
+          "rows": [
+            {
+              "a": "VinFast Digital Twin (DTC ~30s → ~150ms, ~20M/ngày)",
+              "aspect": "Dùng trong CV tại",
+              "b": "iCOMM / Umami (~3s → 500ms–1s), camera analytics"
+            },
+            {
+              "a": "MySQL wire-protocol, hợp hệ Java/Spring Boot",
+              "aspect": "Tương thích SQL",
+              "b": "SQL OLAP riêng, cực mạnh log & chuỗi thời gian"
+            },
+            {
+              "a": "DB giao dịch OLTP nhỏ cập nhật liên tục",
+              "aspect": "Không nên thay cho",
+              "b": "DB cấu hình/quyền cập nhật từng dòng (PostgreSQL)"
+            }
+          ],
+          "title": "Apache Doris (VinFast) vs ClickHouse (iCOMM)",
+          "analogy": "Hai xe tải OLAP cùng khỏe, chọn tùy bài toán và hệ sinh thái doanh nghiệp.",
+          "id": "doris-vs-clickhouse"
+        },
+        {
+          "columns": [
+            "Modular Monolith",
+            "Microservices"
+          ],
+          "rows": [
+            {
+              "a": "Nhỏ–vừa (~6 người), cần giao nhanh & ít overhead",
+              "aspect": "Quy mô team hợp",
+              "b": "Nhiều đội độc lập cần deploy/scale riêng biệt"
+            },
+            {
+              "a": "Thấp (1 deploy, debug & transaction đơn giản)",
+              "aspect": "Chi phí vận hành",
+              "b": "Cao (mạng, tracing, CI/CD, contract giữa service)"
+            },
+            {
+              "a": "Mặc định ban đầu nhưng giữ ranh giới module sạch",
+              "aspect": "Nguyên tắc chọn",
+              "b": "Tách đúng phần có tải/sở hữu thật sự khác biệt"
+            }
+          ],
+          "title": "Modular Monolith vs Microservices",
+          "analogy": "Một bếp lớn chia khu rõ ràng hợp quán 6 người; tách 6 bếp riêng chỉ hợp chuỗi đông đội ngũ.",
+          "id": "monolith-vs-micro"
         }
       ]
     }
