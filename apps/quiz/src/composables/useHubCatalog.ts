@@ -12,6 +12,7 @@ import {
   fetchHubPack,
   isHubConfigured,
   readCachedHubCatalog,
+  recordHubPackDownload,
 } from '../hub-client';
 import { $t } from '../locales';
 import { useQuizStore } from '../stores/quiz';
@@ -98,6 +99,30 @@ export function useHubCatalog(options: {
     return $t('quiz.hubInstalled');
   }
 
+  function applyLocalDownloadUpdate(
+    packId: string,
+    updater: (
+      current: NonNullable<HubPackSummary['downloads']>,
+    ) => NonNullable<HubPackSummary['downloads']>,
+  ) {
+    let updated: HubPackSummary | null = null;
+    packs.value = packs.value.map((pack) => {
+      if (pack.id !== packId) return pack;
+      const base = pack.downloads ?? {
+        day: 0,
+        month: 0,
+        total: 0,
+        week: 0,
+        year: 0,
+      };
+      updated = { ...pack, downloads: updater(base) };
+      return updated;
+    });
+    if (updated && previewSummary.value?.id === packId) {
+      previewSummary.value = updated;
+    }
+  }
+
   function openShareDialog(item: HubPackSummary) {
     shareTarget.value = { title: item.title, url: buildHubPackShareUrl(item) };
     shareOpen.value = true;
@@ -146,6 +171,7 @@ export function useHubCatalog(options: {
     opts?: { silent?: boolean },
   ): Promise<boolean> {
     if (isInstalling(item.id)) return false;
+    const wasAvailable = packState(item) === 'available';
     const nextStart = new Set(installingIds.value);
     nextStart.add(item.id);
     installingIds.value = nextStart;
@@ -153,6 +179,19 @@ export function useHubCatalog(options: {
     try {
       const pack = await fetchHubPack(item.id);
       const result = await store.installPack(pack);
+      if (wasAvailable) {
+        void recordHubPackDownload(item.id).then((serverTotal) => {
+          if (serverTotal === null) return;
+          applyLocalDownloadUpdate(item.id, (d) => ({
+            day: d.day + 1,
+            month: d.month + 1,
+            total: Math.max(d.total + 1, serverTotal),
+            week: d.week + 1,
+            year: d.year + 1,
+          }));
+          void options.onDataUpdated();
+        });
+      }
       installed.value = {
         ...installed.value,
         [item.id]: {

@@ -25,10 +25,21 @@ export interface HubPackInput {
   version: number;
 }
 
+export type HubDownloadPeriod = 'day' | 'month' | 'total' | 'week' | 'year';
+
+export interface HubDownloadStats {
+  day: number;
+  month: number;
+  total: number;
+  week: number;
+  year: number;
+}
+
 export interface HubPackSummary {
   category: string;
   description: string;
   difficulty: string;
+  downloads?: HubDownloadStats;
   hasLearning?: boolean;
   id: string;
   language: string;

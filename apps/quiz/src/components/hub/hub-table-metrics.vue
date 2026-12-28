@@ -2,18 +2,29 @@
 import type { FooterMetricItem } from '@operon/common-ui';
 
 import type { PackRow } from '../../db';
-import type { HubPackSummary } from '../../quiz-repo';
+import type { HubDownloadPeriod, HubPackSummary } from '../../quiz-repo';
 
 import { computed } from 'vue';
 
-import { CheckCircle2, CloudDownload, Layers, RefreshCw } from '@lucide/vue';
+import {
+  CheckCircle2,
+  CloudDownload,
+  Download,
+  Layers,
+  RefreshCw,
+} from '@lucide/vue';
 
 import { $t } from '../../locales';
 import QuizTableMetrics from '../table/QuizTableMetrics.vue';
-import { resolveHubPackState } from './columns';
+import {
+  formatDownloadCount,
+  getPackDownloads,
+  resolveHubPackState,
+} from './columns';
 
 const props = withDefaults(
   defineProps<{
+    downloadPeriod?: HubDownloadPeriod;
     initialLoading?: boolean;
     installedMap: Record<string, PackRow>;
     loaded?: number;
@@ -23,6 +34,7 @@ const props = withDefaults(
     total?: number;
   }>(),
   {
+    downloadPeriod: 'total',
     initialLoading: false,
     loaded: undefined,
     loading: false,
@@ -36,6 +48,7 @@ const emit = defineEmits<{
 
 const stats = computed(() => {
   let available = 0;
+  let downloads = 0;
   let installed = 0;
   let update = 0;
   for (const pack of props.packs) {
@@ -43,8 +56,15 @@ const stats = computed(() => {
     if (state === 'available') available += 1;
     else if (state === 'installed') installed += 1;
     else update += 1;
+    downloads += getPackDownloads(pack, props.downloadPeriod);
   }
-  return { available, installed, totalPacks: props.packs.length, update };
+  return {
+    available,
+    downloads,
+    installed,
+    totalPacks: props.packs.length,
+    update,
+  };
 });
 
 const items = computed<FooterMetricItem[]>(() => {
@@ -83,6 +103,14 @@ const items = computed<FooterMetricItem[]>(() => {
       key: 'update',
       label: $t('quiz.statusUpdateAvailable'),
       value: stats.value.update,
+    });
+  }
+  if (stats.value.downloads > 0) {
+    list.push({
+      icon: Download,
+      key: 'downloads',
+      label: $t('quiz.hubColDownloads'),
+      value: formatDownloadCount(stats.value.downloads),
     });
   }
   return list;

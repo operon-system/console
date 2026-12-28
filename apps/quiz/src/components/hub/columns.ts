@@ -7,7 +7,7 @@ import type {
 } from '@operon/common-ui';
 
 import type { PackRow } from '../../db';
-import type { HubPackSummary } from '../../quiz-repo';
+import type { HubDownloadPeriod, HubPackSummary } from '../../quiz-repo';
 
 import { VXE_DENSITY_SIZE_MAP } from '@operon/common-ui';
 
@@ -45,12 +45,60 @@ import {
 
 export type HubPackState = 'available' | 'installed' | 'update';
 
+export const DOWNLOAD_PERIODS: readonly HubDownloadPeriod[] = [
+  'total',
+  'day',
+  'week',
+  'month',
+  'year',
+];
+
 export const DEFAULT_HUB_COLUMN_VISIBILITY: Record<string, boolean> = {
   language: false,
   tags: false,
   updatedAt: false,
   version: false,
 };
+
+export function getPackDownloads(
+  pack: HubPackSummary,
+  period: HubDownloadPeriod,
+): number {
+  const stats = pack.downloads;
+  if (!stats) return 0;
+  return stats[period] ?? 0;
+}
+
+export function formatDownloadCount(count: number): string {
+  const safe = Number.isFinite(count) && count > 0 ? Math.floor(count) : 0;
+  if (safe >= 1_000_000) {
+    return `${(safe / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
+  }
+  if (safe >= 1000) {
+    return `${(safe / 1000).toFixed(1).replace(/\.0$/, '')}K`;
+  }
+  return String(safe);
+}
+
+export function downloadPeriodLabel(period: HubDownloadPeriod): string {
+  switch (period) {
+    case 'day': {
+      return $t('quiz.hubRankDay');
+    }
+    case 'month': {
+      return $t('quiz.hubRankMonth');
+    }
+    case 'week': {
+      return $t('quiz.hubRankWeek');
+    }
+    case 'year': {
+      return $t('quiz.hubRankYear');
+    }
+    default: {
+      return $t('quiz.hubRankTotal');
+    }
+  }
+}
 
 export function resolveHubPackState(
   pack: HubPackSummary,
@@ -81,10 +129,12 @@ export function createHubFacetExtractors(
 
 export function createHubSortExtractors(
   getInstalled: () => Record<string, PackRow>,
+  getPeriod: () => HubDownloadPeriod = () => 'total',
 ): Record<string, (row: HubPackSummary) => number | string | undefined> {
   return {
     category: (p) => categoryLabel(p.category),
     difficulty: (p) => difficultySortRank(p.difficulty),
+    downloads: (p) => getPackDownloads(p, getPeriod()),
     questionCount: (p) => p.questionCount,
     state: (p) => {
       const st = resolveHubPackState(p, getInstalled());
@@ -234,6 +284,15 @@ function createHubColumns(): VxeGridProps<HubPackSummary>['columns'] {
       sortable: true,
       title: $t('quiz.hubColQuestions'),
       width: 120,
+    },
+    {
+      align: 'right',
+      field: 'downloads',
+      headerAlign: 'right',
+      slots: { default: 'downloads' },
+      sortable: true,
+      title: $t('quiz.hubColDownloads'),
+      width: 112,
     },
     {
       field: 'state',

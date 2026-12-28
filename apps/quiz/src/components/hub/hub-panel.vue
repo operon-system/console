@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { OperonVxeGridExpose, VxeTableDefines } from '@operon/common-ui';
 
-import type { HubPackSummary } from '../../quiz-repo';
+import type { HubDownloadPeriod, HubPackSummary } from '../../quiz-repo';
 import type { QuizToastOptions } from '../../types/toast';
 
 import { computed, ref } from 'vue';
@@ -32,10 +32,12 @@ import {
 
 import {
   CloudDownload,
+  Download,
   Eye,
   GraduationCap,
   Play,
   QrCode,
+  Trophy,
   X,
   XCircle,
 } from '@lucide/vue';
@@ -59,6 +61,10 @@ import {
   createHubSortExtractors,
   createHubToggleColumns,
   DEFAULT_HUB_COLUMN_VISIBILITY,
+  DOWNLOAD_PERIODS,
+  downloadPeriodLabel,
+  formatDownloadCount,
+  getPackDownloads,
   matchesHubQueryTokens,
 } from './columns';
 import HubTableMetrics from './hub-table-metrics.vue';
@@ -76,6 +82,7 @@ const emit = defineEmits<{
 }>();
 
 const gridRef = ref<null | OperonVxeGridExpose<HubPackSummary>>(null);
+const downloadPeriod = ref<HubDownloadPeriod>('week');
 
 let triggerSilentRefresh: () => Promise<void> = async () => {};
 
@@ -116,16 +123,48 @@ const logoMap = computed(() => {
   return map;
 });
 
+const topRankMap = computed(() => {
+  const period = downloadPeriod.value;
+  const ranked = packs.value
+    .map((pack) => ({
+      count: getPackDownloads(pack, period),
+      id: pack.id,
+      title: pack.title,
+    }))
+    .filter((entry) => entry.count > 0)
+    .toSorted((a, b) => b.count - a.count || a.title.localeCompare(b.title))
+    .slice(0, 3);
+  const map = new Map<string, number>();
+  for (const [idx, entry] of ranked.entries()) {
+    map.set(entry.id, idx + 1);
+  }
+  return map;
+});
+
+function downloadsTooltip(pack: HubPackSummary): string {
+  const d = pack.downloads;
+  return $t('quiz.hubDownloadsBreakdown', {
+    day: d?.day ?? 0,
+    month: d?.month ?? 0,
+    total: d?.total ?? 0,
+    week: d?.week ?? 0,
+    year: d?.year ?? 0,
+  });
+}
+
 const filterFields = computed(() => createHubFilterFields(packs.value));
 const toggleColumns = computed(() => createHubToggleColumns());
 
 const fetchPage = createClientVxeFetcher<HubPackSummary>({
   facetExtractors: createHubFacetExtractors(() => installed.value),
-  getCacheVersion: () => preferences.app.locale,
+  getCacheVersion: () => `${preferences.app.locale}:${downloadPeriod.value}`,
   getSource: () => packs.value,
   matchesTokens: matchesHubQueryTokens,
   normalizeKeyword: normalizeSearchText,
-  sortExtractors: createHubSortExtractors(() => installed.value),
+  sortExtractors: createHubSortExtractors(
+    () => installed.value,
+    () => downloadPeriod.value,
+  ),
 });
 
 const rowActionCallbacks = {
@@ -226,6 +265,11 @@ const {
 
 triggerSilentRefresh = silentRefresh;
 
+function selectDownloadPeriod(period: HubDownloadPeriod) {
+  downloadPeriod.value = period;
+  onSortChange({ field: 'downloads', order: 'desc' });
+}
+
 function handleCellDblclick(
   params: VxeTableDefines.CellDblclickEventParams<HubPackSummary>,
 ) {
@@ -250,6 +294,48 @@ function handleCellDblclick(
         <AlertTitle>{{ $t('quiz.hubErrorTitle') }}</AlertTitle>
         <AlertDescription class="break-words">{{ error }}</AlertDescription>
       </Alert>
+
+      <div
+        class="flex items-center gap-2 overflow-x-auto pb-0.5"
+        data-testid="hub-rank-strip"
+      >
+        <span
+          class="flex shrink-0 items-center gap-1.5 text-xs font-medium text-muted-foreground"
+        >
+          <Trophy class="size-3.5" />
+          <span>{{ $t('quiz.hubRankLabel') }}</span>
+        </span>
+        <div
+          class="inline-flex shrink-0 items-center rounded-lg border border-border/70 bg-muted/40 p-0.5"
+          role="group"
+          :aria-label="$t('quiz.hubRankLabel')"
+        >
+          <Button
+            v-for="period in DOWNLOAD_PERIODS"
+            :key="period"
+            size="sm"
+            type="button"
+            :aria-pressed="
+              sortField === 'downloads' && downloadPeriod === period
+            "
+            :data-testid="`hub-rank-${period}`"
+            :variant="
+              sortField === 'downloads' && downloadPeriod === period
+                ? 'secondary'
+                : 'ghost'
+            "
+            class="h-7 whitespace-nowrap px-2.5 text-xs font-medium"
+            :class="
+              sortField === 'downloads' && downloadPeriod === period
+                ? 'bg-background text-foreground shadow-xs hover:bg-background'
+                : 'text-muted-foreground hover:text-foreground'
+            "
+            @click="selectDownloadPeriod(period)"
+          >
+            {{ downloadPeriodLabel(period) }}
+          </Button>
+        </div>
+      </div>
 
       <OperonVxeGrid
         ref="gridRef"
@@ -314,6 +400,14 @@ function handleCellDblclick(
 
         <template #title="{ row }">
           <div class="flex min-w-0 items-center gap-2.5 py-0.5">
+            <Badge
+              v-if="sortField === 'downloads' && topRankMap.has(row.id)"
+              variant="secondary"
+              class="shrink-0 px-1.5 py-0 font-mono text-[10px] font-semibold tabular-nums"
+              :data-testid="`hub-rank-badge-${topRankMap.get(row.id)}`"
+            >
+              #{{ topRankMap.get(row.id) }}
+            </Badge>
             <img
               v-if="logoMap.get(row.id)"
               :src="logoMap.get(row.id) ?? undefined"
@@ -367,6 +461,18 @@ function handleCellDblclick(
 
         <template #questionCount="{ row }">
           <span class="tabular-nums">{{ row.questionCount }}</span>
+        </template>
+
+        <template #downloads="{ row }">
+          <span
+            class="inline-flex items-center gap-1 text-xs text-muted-foreground tabular-nums"
+            :title="downloadsTooltip(row)"
+          >
+            <Download class="size-3 shrink-0" />
+            <span>{{
+              formatDownloadCount(getPackDownloads(row, downloadPeriod))
+            }}</span>
+          </span>
         </template>
 
         <template #state="{ row }">
@@ -492,9 +598,20 @@ function handleCellDblclick(
                   "
                 />
                 <div class="flex min-w-0 flex-1 flex-col gap-1">
-                  <CardTitle class="break-words text-base leading-snug">
-                    {{ row.title }}
-                  </CardTitle>
+                  <div class="flex min-w-0 items-center gap-1.5">
+                    <Badge
+                      v-if="sortField === 'downloads' && topRankMap.has(row.id)"
+                      variant="secondary"
+                      class="shrink-0 px-1.5 py-0 font-mono text-[10px] font-semibold tabular-nums"
+                    >
+                      #{{ topRankMap.get(row.id) }}
+                    </Badge>
+                    <CardTitle
+                      class="min-w-0 break-words text-base leading-snug"
+                    >
+                      {{ row.title }}
+                    </CardTitle>
+                  </div>
                   <div
                     class="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground"
                   >
@@ -503,6 +620,20 @@ function handleCellDblclick(
                         $t('quiz.hubQuestions', { count: row.questionCount })
                       }}
                     </span>
+                    <template v-if="getPackDownloads(row, downloadPeriod) > 0">
+                      <span aria-hidden="true">·</span>
+                      <span
+                        class="inline-flex items-center gap-0.5 tabular-nums"
+                        :title="downloadsTooltip(row)"
+                      >
+                        <Download class="size-3" />
+                        <span>{{
+                          formatDownloadCount(
+                            getPackDownloads(row, downloadPeriod),
+                          )
+                        }}</span>
+                      </span>
+                    </template>
                     <span aria-hidden="true">·</span>
                     <Button
                       type="button"
@@ -618,6 +749,7 @@ function handleCellDblclick(
 
         <template #footer>
           <HubTableMetrics
+            :download-period="downloadPeriod"
             :initial-loading="initialLoading"
             :installed-map="installed"
             :loaded="loadedCount"

@@ -8,6 +8,10 @@ import { isAnswerCorrect } from '@operon/quiz-core';
 import { createPinia, setActivePinia } from 'pinia';
 import { describe, expect, it, vi } from 'vitest';
 
+import {
+  createHubSortExtractors,
+  formatDownloadCount,
+} from '../components/hub/columns';
 import LearnPanel from '../components/learn/LearnPanel.vue';
 import QuizShareDialog from '../components/QuizShareDialog.vue';
 import {
@@ -932,5 +936,147 @@ describe('@operon/quiz micro-app', () => {
       vi.unstubAllGlobals();
       vi.restoreAllMocks();
     }
+  });
+
+  it('formats download counts compactly and sorts Hub packs by selected period', () => {
+    expect(formatDownloadCount(0)).toBe('0');
+    expect(formatDownloadCount(42)).toBe('42');
+    expect(formatDownloadCount(1250)).toBe('1.3K');
+    expect(formatDownloadCount(1_500_000)).toBe('1.5M');
+
+    let period: 'day' | 'month' | 'total' | 'week' | 'year' = 'day';
+    const extractors = createHubSortExtractors(
+      () => ({}),
+      () => period,
+    );
+    const downloadsSort = extractors.downloads;
+    if (!downloadsSort) throw new Error('missing downloads sort extractor');
+
+    const pack = {
+      category: 'database',
+      description: '',
+      difficulty: 'medium',
+      downloads: { day: 3, month: 40, total: 500, week: 15, year: 220 },
+      id: 'pg-1',
+      language: 'vi',
+      questionCount: 20,
+      tags: [],
+      title: 'PostgreSQL',
+      updatedAt: '2026-12-20',
+      version: 1,
+    };
+
+    expect(downloadsSort(pack)).toBe(3);
+    period = 'week';
+    expect(downloadsSort(pack)).toBe(15);
+    period = 'month';
+    expect(downloadsSort(pack)).toBe(40);
+    period = 'year';
+    expect(downloadsSort(pack)).toBe(220);
+    period = 'total';
+    expect(downloadsSort(pack)).toBe(500);
+  });
+
+  it('switches ranking period strip and displays top rank badges in Hub', async () => {
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    const store = useQuizStore(pinia);
+    vi.spyOn(store, 'loadInstalledPacks').mockResolvedValue([]);
+    vi.spyOn(hubClient, 'isHubConfigured').mockReturnValue(true);
+    vi.spyOn(hubClient, 'readCachedHubCatalog').mockResolvedValue(null);
+    vi.spyOn(hubClient, 'fetchHubCatalog').mockResolvedValue([
+      {
+        category: 'database',
+        description: 'SQL tuning',
+        difficulty: 'medium',
+        downloads: { day: 1, month: 100, total: 100, week: 5, year: 100 },
+        id: 'pg-top-month',
+        language: 'vi',
+        questionCount: 20,
+        tags: [],
+        title: 'Postgres Monthly King',
+        updatedAt: '2026-12-20',
+        version: 1,
+      },
+      {
+        category: 'backend',
+        description: 'Cache guide',
+        difficulty: 'easy',
+        downloads: { day: 9, month: 20, total: 20, week: 18, year: 20 },
+        id: 'redis-top-day',
+        language: 'vi',
+        questionCount: 15,
+        tags: [],
+        title: 'Redis Daily King',
+        updatedAt: '2026-12-21',
+        version: 1,
+      },
+    ]);
+
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { component: QuizIndexView, name: 'QuizIndex', path: '/' },
+        {
+          component: QuizIndexView,
+          name: 'QuizHub',
+          path: '/hub',
+          props: { initialTab: 'hub' },
+        },
+      ],
+    });
+    await router.push('/hub');
+    await router.isReady();
+
+    const host = document.createElement('div');
+    document.body.append(host);
+    const app = createApp({
+      render: () => h(QuizIndexView, { initialTab: 'hub' }),
+    });
+    setupOperonVxeTable(app);
+    app.use(pinia);
+    app.use(router);
+    app.mount(host);
+    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    await nextTick();
+
+    const monthBtn = host.querySelector(
+      '[data-testid="hub-rank-month"]',
+    ) as HTMLButtonElement | null;
+    if (!monthBtn) throw new Error('missing month ranking button');
+    monthBtn.click();
+    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    await nextTick();
+
+    expect(monthBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(
+      host.querySelector('[data-testid="hub-rank-badge-1"]')?.textContent,
+    ).toContain('#1');
+
+    const text = host.textContent ?? '';
+    expect(text.indexOf('Postgres Monthly King')).toBeLessThan(
+      text.indexOf('Redis Daily King'),
+    );
+
+    const dayBtn = host.querySelector(
+      '[data-testid="hub-rank-day"]',
+    ) as HTMLButtonElement | null;
+    if (!dayBtn) throw new Error('missing day ranking button');
+    dayBtn.click();
+    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    await nextTick();
+
+    expect(dayBtn.getAttribute('aria-pressed')).toBe('true');
+    const dayText = host.textContent ?? '';
+    expect(dayText.indexOf('Redis Daily King')).toBeLessThan(
+      dayText.indexOf('Postgres Monthly King'),
+    );
+
+    app.unmount();
+    host.remove();
+    vi.restoreAllMocks();
   });
 });

@@ -22,6 +22,7 @@ import { CloudDownload, Play, QrCode, XCircle } from '@lucide/vue';
 
 import { $t } from '../../locales';
 import { categoryLabel, difficultyLabel } from '../table/quiz-filter-helpers';
+import { formatDownloadCount } from './columns';
 
 const props = withDefaults(
   defineProps<{
@@ -78,6 +79,14 @@ const previewQuestions = computed(() => {
               {{ $t('quiz.hubQuestions', { count: summary.questionCount }) }}
               · {{ difficultyLabel(summary.difficulty) }} ·
               {{ categoryLabel(summary.category) }}
+              <template v-if="(summary.downloads?.total ?? 0) > 0">
+                ·
+                {{
+                  $t('quiz.hubDownloadsCount', {
+                    count: formatDownloadCount(summary.downloads?.total ?? 0),
+                  })
+                }}
+              </template>
             </DialogDescription>
           </div>
         </div>

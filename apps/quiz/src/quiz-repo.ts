@@ -48,6 +48,8 @@ export {
   toggleQuestionBookmark,
 } from './data/bookmarks';
 export {
+  type HubDownloadPeriod,
+  type HubDownloadStats,
   type HubPackInput,
   type HubPackSummary,
   installPack,
