@@ -1,0 +1,1248 @@
+{
+  "$schema": "./quiz-pack.schema.json",
+  "id": "postgresql-tinh-nang-vi",
+  "slug": "postgresql-tinh-nang-vi",
+  "title": "PostgreSQL: Kiến trúc, kiểu dữ liệu & tính năng cốt lõi (30 câu)",
+  "description": "Bài học và 30 câu hỏi thực chiến giúp hiểu trọn phần mềm PostgreSQL: kiến trúc tiến trình & WAL, kiểu dữ liệu (jsonb, range, array, generated), chỉ mục đa dạng (B-Tree, GIN, GiST, BRIN) & FTS, MVCC/VACUUM, tính năng đặc trưng (RLS, UPSERT, LISTEN/NOTIFY, Partitioning, EXCLUSION) và hệ sinh thái extension (PostGIS, pgvector, pg_stat_statements, replication). Kèm 6 bài học, 18 thuật ngữ và 6 bảng so sánh.",
+  "category": "database",
+  "difficulty": "medium",
+  "language": "vi",
+  "published": true,
+  "tags": [
+    "postgresql",
+    "database",
+    "sql",
+    "jsonb",
+    "indexing",
+    "mvcc",
+    "extensions",
+    "backend"
+  ],
+  "logo": "/logos/database.svg",
+  "questions": [
+    {
+      "question": "Kiến trúc kết nối mặc định của PostgreSQL (postmaster + backend process) hoạt động như thế nào?",
+      "questionType": "single",
+      "options": [
+        "Dùng một tiến trình đa luồng duy nhất cho mọi client và cấp chung một stack bộ nhớ.",
+        "Tiến trình `postmaster` fork một tiến trình hệ điều hành riêng cho mỗi kết nối client.",
+        "Mỗi câu truy vấn tự khởi tạo một container tạm rồi hủy ngay sau khi trả kết quả.",
+        "Toàn bộ client chạy chung một event loop đơn luồng tương tự Redis để tránh tranh chấp."
+      ],
+      "correctIndices": [1],
+      "explanation": "PostgreSQL dùng mô hình process-per-connection: `postmaster` lắng nghe kết nối và spawn một backend process riêng cho từng phiên client, giao tiếp qua bộ nhớ dùng chung (`shared_buffers`, locks). Cách này cô lập lỗi tốt giữa các phiên, nhưng mỗi kết nối tốn vài MB RAM nên hệ thống tải cao thường đặt `PgBouncer` phía trước.",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "pg-architecture",
+      "level": "recognize",
+      "hint": "Đây là lý do PostgreSQL thường cần connection pooler như `PgBouncer` khi có hàng nghìn kết nối đồng thời.",
+      "analogy": "Giống ngân hàng mở một quầy giao dịch riêng cho từng khách: an toàn và rạch ròi, nhưng quá nhiều khách ngồi chờ cùng lúc sẽ chật sảnh.",
+      "optionExplanations": {
+        "0": "PostgreSQL không dùng mô hình một process đa luồng cho client connection (mô hình đó là MySQL InnoDB).",
+        "2": "PostgreSQL tạo process theo phiên kết nối, không tạo container theo từng câu lệnh.",
+        "3": "Khác với Redis đơn luồng event loop, PostgreSQL tận dụng nhiều process chạy song song trên nhiều lõi CPU."
+      }
+    },
+    {
+      "question": "Vai trò chính của `WAL` (Write-Ahead Logging) trong PostgreSQL là gì?",
+      "questionType": "single",
+      "options": [
+        "Lưu bản sao toàn bộ kết quả `SELECT` để tăng tốc các câu truy vấn lặp lại.",
+        "Ghi tuần tự mọi thay đổi vào nhật ký bền vững trước khi cập nhật trang dữ liệu chính.",
+        "Thay thế hoàn toàn file bảng heap nhằm nén dung lượng lưu trữ xuống một nửa.",
+        "Tự động xóa các dòng đã `DELETE` ngay khi giao dịch chưa kịp gọi `COMMIT`."
+      ],
+      "correctIndices": [1],
+      "explanation": "Theo nguyên tắc Write-Ahead Logging, mọi thay đổi phải được ghi tuần tự và flush xuống WAL trước khi trang dữ liệu trong `shared_buffers` được ghi ra đĩa. Nhờ ghi tuần tự rất nhanh, PostgreSQL bảo đảm độ bền (Durability trong ACID), khôi phục sau sự cố (crash recovery), sao lưu PITR và nhân bản dữ liệu (streaming replication).",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "pg-architecture",
+      "level": "recognize",
+      "hint": "Chữ 'Write-Ahead' nghĩa là phải ghi vào đâu trước khi sửa trang dữ liệu trên đĩa?",
+      "analogy": "Giống thủ quỹ ghi mọi giao dịch vào sổ nhật ký theo thứ tự trước khi cộng trừ lại số dư trong từng ngăn tủ hồ sơ.",
+      "optionExplanations": {
+        "0": "WAL ghi thay đổi dữ liệu (redo log), không phải query cache cho `SELECT`.",
+        "2": "Dữ liệu bảng vẫn nằm trong file heap 8 KB; WAL là nhật ký phục hồi và replication.",
+        "3": "Việc dọn dead tuple thuộc nhiệm vụ của `VACUUM`, không phải WAL."
+      }
+    },
+    {
+      "question": "Vì sao trong PostgreSQL người ta thường đặt `shared_buffers` khoảng 25% RAM thay vì 80%–90% RAM của máy chủ?",
+      "questionType": "single",
+      "options": [
+        "Vì PostgreSQL không thể cấp phát bộ nhớ vượt quá 25% dung lượng RAM vật lý.",
+        "Vì `shared_buffers` chỉ lưu schema bảng và tên cột, không lưu dữ liệu dòng.",
+        "Vì PostgreSQL phối hợp hai tầng đệm (`shared_buffers` và OS page cache), tránh đệm trùng và chừa RAM cho `work_mem`/process.",
+        "Vì phần RAM còn lại luôn bị khóa cứng để dành riêng cho tiến trình `autovacuum`."
+      ],
+      "correctIndices": [2],
+      "explanation": "PostgreSQL đọc/ghi file dữ liệu thông qua filesystem cache của hệ điều hành (buffered I/O). Nếu đặt `shared_buffers` quá lớn sẽ gây double-buffering (cùng một trang nằm ở cả hai nơi) và bóp nghẹt bộ nhớ dành cho OS page cache, `work_mem` (sort/hash), `maintenance_work_mem` và từng backend process.",
+      "points": 1,
+      "durationSeconds": 60,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "pg-architecture",
+      "level": "understand",
+      "hint": "Nhớ lại PostgreSQL đọc đĩa qua buffered I/O của hệ điều hành và còn nhiều thành phần khác cần RAM.",
+      "analogy": "Giống tủ sách ở bàn làm việc dùng chung với thư viện ngay cạnh: bê hết sách về bàn thì không còn chỗ trải giấy tính toán.",
+      "optionExplanations": {
+        "0": "PostgreSQL vẫn cho cấu hình cao hơn 25%, nhưng cấu hình 80%–90% thường kém hiệu quả hoặc dễ OOM.",
+        "1": "`shared_buffers` lưu các trang dữ liệu bảng và index (8 KB/trang), không chỉ metadata.",
+        "3": "`autovacuum` dùng `maintenance_work_mem`, không giữ cứng 75% RAM máy chủ."
+      }
+    },
+    {
+      "question": "Tiến trình nền `checkpointer` trong PostgreSQL đảm nhận công việc nào?",
+      "questionType": "single",
+      "options": [
+        "Phân tích cú pháp SQL và sinh kế hoạch thực thi cho mọi kết nối mới.",
+        "Ghi các trang bẩn (`dirty pages`) từ `shared_buffers` xuống đĩa để rút ngắn thời gian khôi phục từ WAL.",
+        "Mã hóa toàn bộ mật khẩu người dùng bằng thuật toán `SCRAM-SHA-256`.",
+        "Chuyển hướng kết nối tự động sang standby khi máy chủ primary mất điện."
+      ],
+      "correctIndices": [1],
+      "explanation": "`checkpointer` định kỳ (theo `checkpoint_timeout` hoặc `max_wal_size`) flush các trang đã sửa đổi (`dirty buffers`) xuống đĩa và đánh dấu mốc checkpoint vào WAL. Nhờ vậy, khi crash xảy ra, PostgreSQL chỉ cần replay WAL từ checkpoint gần nhất thay vì từ đầu, đồng thời cho phép tái chế các file WAL cũ.",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "pg-architecture",
+      "level": "understand",
+      "hint": "Liên hệ giữa `dirty pages` trong bộ nhớ đệm và điểm bắt đầu replay khi khởi động lại sau sự cố.",
+      "analogy": "Giống điểm lưu game (save point): khi mất điện, bạn chỉ phải chơi lại từ mốc lưu gần nhất thay vì từ màn 1.",
+      "optionExplanations": {
+        "0": "Phân tích và lập kế hoạch do chính backend process phục vụ kết nối thực hiện.",
+        "2": "Xác thực `SCRAM-SHA-256` diễn ra lúc bắt tay kết nối, không phải nhiệm vụ của `checkpointer`.",
+        "3": "Failover tự động cần công cụ bên ngoài như Patroni/repmgr, không nằm sẵn trong `checkpointer`."
+      }
+    },
+    {
+      "question": "Cơ chế `TOAST` (The Oversized-Attribute Storage Technique) tự động giải quyết bài toán nào trong PostgreSQL?",
+      "questionType": "single",
+      "options": [
+        "Tự động nén và tách các giá trị cột quá lớn (vượt ngưỡng ~2 KB) ra bảng phụ để vừa trang 8 KB.",
+        "Chuyển các bảng ít truy cập sang dịch vụ lưu trữ đối tượng S3 khi ổ đĩa gần đầy.",
+        "Chia nhỏ tự động mọi bảng có hơn 1 triệu dòng thành các bảng con theo tháng.",
+        "Khóa toàn bộ bảng khi có một giao dịch đọc giá trị kiểu `text` hoặc `jsonb`."
+      ],
+      "correctIndices": [0],
+      "explanation": "PostgreSQL mặc định dùng trang 8 KB và không cho một dòng (tuple) trải dài qua nhiều trang vật lý. Khi một cột lớn (`text`, `bytea`, `jsonb`, `ARRAY`) khiến dòng vượt ngưỡng khoảng 2 KB, `TOAST` sẽ tự động nén (pglz/lz4) và/hoặc tách phần dữ liệu đó sang bảng phụ `pg_toast`, giữ lại con trỏ gọn trong bảng chính.",
+      "points": 2,
+      "durationSeconds": 60,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "pg-architecture",
+      "level": "apply",
+      "hint": "Kích thước trang mặc định của PostgreSQL là 8 KB; chuyện gì xảy ra khi một dòng có `text` dài 50 KB?",
+      "analogy": "Giống tờ hồ sơ nhân sự gọn gàng chỉ ghi mã tủ \"Đính kèm: ngăn A12\" thay vì nhét cả tập tài liệu dày 200 trang vào giữa danh sách.",
+      "optionExplanations": {
+        "1": "PostgreSQL không tự động chuyển dữ liệu lạnh lên S3; việc đó cần extension hoặc quy trình archival riêng.",
+        "2": "Đó là partitioning, cần khai báo tường minh chứ không phải cơ chế `TOAST`.",
+        "3": "`TOAST` hoạt động trong suốt cùng MVCC, không khóa toàn bảng khi đọc."
+      }
+    },
+    {
+      "question": "Khi nào bạn nên chọn kiểu `jsonb` thay vì `json` trong PostgreSQL?",
+      "questionType": "single",
+      "options": [
+        "Khi bắt buộc giữ nguyên từng khoảng trắng thừa và thứ tự gốc của các key trong chuỗi JSON.",
+        "Khi cần giữ lại nhiều key trùng tên trong cùng một object JSON để đối soát.",
+        "Trong hầu hết ứng dụng thực tế cần truy vấn, lọc theo trường hoặc đánh chỉ mục GIN lên tài liệu JSON.",
+        "Khi kích thước file JSON luôn nhỏ hơn 100 byte và không bao giờ cần đọc lại."
+      ],
+      "correctIndices": [2],
+      "explanation": "`jsonb` phân tích cú pháp sẵn sang định dạng nhị phân có cấu trúc, bỏ khoảng trắng thừa và key trùng, hỗ trợ đánh chỉ mục GIN và truy xuất trường rất nhanh mà không phải parse lại chuỗi mỗi lần đọc. Ngược lại, `json` lưu nguyên văn bản gốc nên chỉ hợp khi cần bảo toàn đúng định dạng/thứ tự key (ví dụ audit raw payload).",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "pg-data-types",
+      "level": "recognize",
+      "hint": "So sánh dữ liệu văn bản thô (`json`) và dữ liệu nhị phân đã tách cấu trúc (`jsonb`).",
+      "analogy": "`json` là chụp ảnh tờ hóa đơn giấy; `jsonb` là nhập hóa đơn thành bảng biểu để lọc và tính toán ngay.",
+      "optionExplanations": {
+        "0": "Muốn giữ khoảng trắng thừa và thứ tự key chính xác thì phải dùng `json`, không phải `jsonb`.",
+        "1": "`jsonb` chỉ giữ lại giá trị cuối nếu object có key trùng tên.",
+        "3": "Lợi thế đọc và đánh index của `jsonb` phát huy mạnh nhất khi dữ liệu cần truy vấn thường xuyên."
+      }
+    },
+    {
+      "question": "Đoạn SQL trên dùng `jsonb_path_ops` cho chỉ mục GIN. Chọn nhận định đúng nhất về ưu và nhược điểm của operator class này:",
+      "questionType": "single",
+      "options": [
+        "Tối ưu gọn và nhanh cho toán tử bao hàm `@>`, nhưng không hỗ trợ toán tử kiểm tra key `?`, `?|`, `?&`.",
+        "Hỗ trợ mọi toán tử so sánh JSON kể cả `LIKE` không phân biệt hoa thường trên mọi giá trị con.",
+        "Chỉ đánh chỉ mục cho các trường cấp 1 (top-level), bỏ qua hoàn toàn object lồng nhau.",
+        "Bắt buộc mọi bản ghi trong bảng phải tuân theo cùng một cấu trúc key cố định."
+      ],
+      "correctIndices": [0],
+      "explanation": "So với mặc định `jsonb_ops`, `jsonb_path_ops` băm đường dẫn kèm giá trị lá thành các entry gọn hơn nhiều — giúp index nhỏ hơn và truy vấn `@>` (và JSONPath `@?`, `@@`) nhanh hơn. Đánh đổi là nó không đánh dấu riêng tên key nên không phục vụ các toán tử kiểm tra tồn tại key `?`, `?|`, `?&`.",
+      "points": 2,
+      "durationSeconds": 60,
+      "mediaType": "code",
+      "mediaContent": "CREATE INDEX idx_orders_meta ON orders USING gin (metadata jsonb_path_ops);\n\nSELECT id, metadata->>'channel' AS channel\nFROM orders\nWHERE metadata @> '{\"status\": \"paid\", \"vip\": true}';",
+      "trace": [
+        {
+          "line": 1,
+          "note": "Tạo chỉ mục GIN với operator class jsonb_path_ops (băm cặp path+value)."
+        },
+        {
+          "line": 3,
+          "note": "Toán tử ->> trả giá trị dạng text để hiển thị trong SELECT."
+        },
+        {
+          "line": 5,
+          "note": "Toán tử @> (contains) tận dụng trực tiếp idx_orders_meta."
+        }
+      ],
+      "topic": "pg-data-types",
+      "level": "understand",
+      "hint": "Hãy nghĩ đến sự khác nhau giữa `jsonb_ops` (mặc định) và `jsonb_path_ops` với các toán tử `?` vs `@>`.",
+      "analogy": "Giống lập chỉ mục theo cặp \"Ngăn kéo: Món đồ\" — tìm đúng món cực nhanh nhưng không trả lời thẳng câu hỏi \"có ngăn kéo tên này không?\".",
+      "optionExplanations": {
+        "1": "GIN `jsonb_path_ops` không dùng cho `LIKE`/`ILIKE`; tìm chuỗi con cần `pg_trgm`.",
+        "2": "`jsonb_path_ops` vẫn đánh chỉ mục cho cả dữ liệu lồng sâu nhiều cấp.",
+        "3": "Dữ liệu `jsonb` hoàn toàn schemaless, không ép cấu trúc key cố định."
+      }
+    },
+    {
+      "question": "Kiểu dữ liệu `TIMESTAMPTZ` (`timestamp with time zone`) trong PostgreSQL thực sự lưu trữ giá trị nào trên đĩa?",
+      "questionType": "single",
+      "options": [
+        "Lưu mốc thời gian kèm nguyên văn tên múi giờ IANA như `Asia/Ho_Chi_Minh`.",
+        "Lưu chuỗi văn bản ISO-8601 theo giờ địa phương của máy chủ ứng dụng.",
+        "Lưu một mốc thời gian tuyệt đối quy về UTC (microsecond); múi giờ chỉ dùng khi hiển thị/nhập liệu.",
+        "Lưu riêng ba cột số nguyên: năm, tháng, ngày và bỏ qua độ lệch múi giờ."
+      ],
+      "correctIndices": [2],
+      "explanation": "`TIMESTAMPTZ` lưu một giá trị 8-byte tính theo microsecond kể từ epoch PostgreSQL theo chuẩn UTC — nó không lưu kèm offset hay tên múi giờ ban đầu. Khi đọc hoặc ghi, PostgreSQL tự quy đổi theo thiết lập `TimeZone` của phiên làm việc. Nếu nghiệp vụ cần nhớ múi giờ gốc (ví dụ lịch họp ở Tokyo), hãy lưu thêm cột `tz text`.",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "pg-data-types",
+      "level": "recognize",
+      "hint": "Tên đầy đủ là `with time zone`, nhưng nó có thật sự giữ lại chuỗi `+07:00` không?",
+      "analogy": "Giống lưu giờ bay bằng chuẩn giờ quốc tế UTC rồi mỗi hành khách tự xem đồng hồ quy đổi theo sân bay nơi mình đứng.",
+      "optionExplanations": {
+        "0": "PostgreSQL không lưu tên vùng IANA trong cột `TIMESTAMPTZ`; muốn giữ thì thêm cột riêng.",
+        "1": "Nó lưu số nguyên 8-byte nhị phân chứ không lưu chuỗi ISO-8601.",
+        "3": "Dữ liệu giữ đầy đủ độ phân giải tới microsecond (1/1.000.000 giây)."
+      }
+    },
+    {
+      "question": "Cần lưu giá tiền hoặc số dư tài khoản tuyệt đối không sai số dấu phẩy động. Nên chọn kiểu dữ liệu nào của PostgreSQL?",
+      "questionType": "single",
+      "options": [
+        "`real` hoặc `double precision` vì chạy nhanh nhất trên thanh ghi CPU.",
+        "`numeric(p, s)` (hoặc `bigint` lưu đơn vị nhỏ nhất như đồng/cent).",
+        "`varchar` rồi ép kiểu sang số thực ở mỗi câu lệnh tổng hợp.",
+        "`float4` kèm `ROUND(..., 2)` trong tầng hiển thị giao diện."
+      ],
+      "correctIndices": [1],
+      "explanation": "`real`/`double precision` là số thực nhị phân IEEE 754 nên dễ sai số (ví dụ `0.1 + 0.2 != 0.3`). Với tiền tệ, dùng `numeric(p, s)` cho độ chính xác thập phân tuyệt đối hoặc `bigint` lưu đơn vị nhỏ nhất (như cent/đồng). Kiểu `money` cũ ít được khuyến nghị vì phụ thuộc cấu hình locale (`lc_monetary`).",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "pg-data-types",
+      "level": "recognize",
+      "hint": "Tránh sai số làm tròn của chuẩn IEEE 754 trong bài toán tài chính.",
+      "analogy": "Đếm tiền bằng từng xu nguyên (`bigint`) hoặc sổ kế toán thập phân chính xác (`numeric`) thay vì ước lượng bằng thước kẻ.",
+      "optionExplanations": {
+        "0": "Số thực dấu phẩy động nhị phân không biểu diễn chính xác nhiều phân số thập phân.",
+        "2": "Lưu số bằng `varchar` vừa chậm, tốn chỗ, vừa sai thứ tự sắp xếp và mất kiểm tra kiểu.",
+        "3": "Làm tròn ở UI không sửa được sai số tích lũy khi cộng trừ hàng nghìn giao dịch."
+      }
+    },
+    {
+      "question": "Chọn 2 tính năng mô hình hóa dữ liệu mạnh có sẵn trong nhân PostgreSQL (không cần cài extension ngoài):",
+      "questionType": "multi",
+      "options": [
+        "Kiểu `ARRAY` gốc kèm toán tử `ANY`, `@>` và đánh chỉ mục GIN.",
+        "Kiểu khoảng (`int4range`, `tstzrange`, `daterange`) và `multirange`.",
+        "Kiểu `GENERATED ALWAYS AS (...) STORED` tự tính giá trị dẫn xuất khi ghi.",
+        "Kiểu đồ thị Cypher gốc cho phép chạy thẳng lệnh `MATCH (a)-[:KNOWS]->(b)`."
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "Cả 3 lựa chọn đầu đều là tính năng gốc của PostgreSQL: mảng `ARRAY` (lọc/index bằng GIN), range/multirange (biểu diễn khoảng giá, lịch đặt phòng, hiệu lực hợp đồng) và cột tính toán `GENERATED ... STORED` (từ PG 12+; bản `VIRTUAL` có từ PG 18). Riêng truy vấn Cypher cần extension như Apache AGE.",
+      "points": 2,
+      "durationSeconds": 60,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "pg-data-types",
+      "level": "understand",
+      "hint": "Câu này có nhiều hơn một đáp án đúng — phân biệt tính năng built-in và extension ngoài như Apache AGE.",
+      "analogy": "PostgreSQL giống hộp dụng cụ cơ khí chuẩn: sẵn kìm, thước kẹp và máy đo khoảng; muốn máy hàn laser đồ thị thì gắn thêm đầu nối ngoài.",
+      "optionExplanations": {
+        "3": "Ngôn ngữ Cypher không có sẵn trong nhân PostgreSQL; cần cài extension Apache AGE."
+      }
+    },
+    {
+      "question": "Giả sử bảng `logs` có 2 tỷ dòng lưu tuần tự theo thời gian (`created_at` tăng dần gần như đơn điệu). Loại chỉ mục nào của PostgreSQL nhỏ gọn gấp hàng trăm lần B-Tree mà vẫn lọc tốt khoảng thời gian?",
+      "questionType": "single",
+      "options": [
+        "`Hash` index vì chỉ băm mốc thời gian thành giá trị 32-bit.",
+        "`GIN` index vì tách năm/tháng/ngày thành từng từ riêng biệt.",
+        "`BRIN` (Block Range Index) vì chỉ lưu giá trị `min`/`max` cho mỗi cụm trang vật lý.",
+        "`SP-GiST` index vì tối ưu cho chuỗi IPv6 phân cấp."
+      ],
+      "correctIndices": [2],
+      "explanation": "`BRIN` không lưu con trỏ tới từng dòng mà chỉ lưu thống kê (`min`, `max`) cho từng block range (mặc định 128 trang 8 KB = 1 MB). Khi bảng append-only rất lớn và dữ liệu vật lý tương quan chặt với `created_at`, `BRIN` chỉ tốn vài chục KB–MB nhưng giúp bỏ qua phần lớn bảng cực nhanh.",
+      "points": 2,
+      "durationSeconds": 60,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "pg-indexing-search",
+      "level": "apply",
+      "hint": "Tên chỉ mục là viết tắt của Block Range Index.",
+      "analogy": "Thay vì lập mục lục cho từng trang sách, bạn chỉ ghi ngoài bìa mỗi thùng: \"Thùng 1: tháng 1\", \"Thùng 2: tháng 2\".",
+      "optionExplanations": {
+        "0": "`Hash` index chỉ hỗ trợ phép bằng `=`, hoàn toàn không hỗ trợ lọc khoảng `>`/`<`/`BETWEEN`.",
+        "1": "`GIN` rất nặng khi ghi và không thiết kế cho dải timestamp đơn điệu.",
+        "3": "`SP-GiST` hợp với cây tiền tố/không gian không cân bằng, không tiết kiệm dung lượng như `BRIN`."
+      }
+    },
+    {
+      "question": "Khi chạy đoạn truy vấn ở trên, vì sao PostgreSQL KHÔNG sử dụng chỉ mục `idx_jobs_pending`?",
+      "questionType": "single",
+      "options": [
+        "Vì cột `run_at` dùng hàm `now()` nên luôn buộc quét tuần tự.",
+        "Vì `idx_jobs_pending` là partial index chỉ chứa dòng `status = 'pending'`, không bao phủ `status = 'done'`.",
+        "Vì PostgreSQL không cho phép dùng index trong câu lệnh có hai điều kiện nối bằng `AND`.",
+        "Vì mọi partial index chỉ dùng được khi chạy bên trong lệnh `UPDATE`."
+      ],
+      "correctIndices": [1],
+      "explanation": "Partial index (`WHERE status = 'pending'`) chỉ lưu mục cho tập dòng thỏa vị từ của nó để thu gọn kích thước và giảm chi phí ghi. Khi truy vấn lọc `status = 'done'`, các dòng đó không hề nằm trong cây chỉ mục nên planner bắt buộc bỏ qua `idx_jobs_pending`.",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "code",
+      "mediaContent": "CREATE INDEX idx_jobs_pending ON jobs (run_at)\nWHERE status = 'pending';\n\nSELECT id, payload FROM jobs\nWHERE status = 'done' AND run_at < now();",
+      "trace": [
+        {
+          "line": 1,
+          "note": "Tạo chỉ mục B-Tree trên cột run_at."
+        },
+        {
+          "line": 2,
+          "note": "Giới hạn chỉ mục chỉ chứa các dòng có status = 'pending'."
+        },
+        {
+          "line": 5,
+          "note": "Truy vấn lọc status = 'done' nằm ngoài tập dòng của partial index."
+        }
+      ],
+      "topic": "pg-indexing-search",
+      "level": "understand",
+      "hint": "Đối chiếu điều kiện `WHERE` ở dòng 2 và dòng 5.",
+      "analogy": "Giống lập danh sách riêng cho học sinh chưa nộp bài; khi cần tìm học sinh đã nộp rồi thì danh sách đó vô dụng.",
+      "optionExplanations": {
+        "0": "`now()` là hàm `STABLE` nên trong truy vấn vẫn dùng được B-Tree index bình thường.",
+        "2": "PostgreSQL hoàn toàn sử dụng được index với nhiều điều kiện `AND`.",
+        "3": "Partial index phục vụ tốt mọi lệnh `SELECT`, `UPDATE`, `DELETE` khớp điều kiện `WHERE`."
+      }
+    },
+    {
+      "question": "Tìm kiếm toàn văn (Full-Text Search) tích hợp sẵn trong PostgreSQL kết hợp hai kiểu dữ liệu cốt lõi nào?",
+      "questionType": "single",
+      "options": [
+        "`text` và `regexp` để quét toàn bảng nhanh hơn.",
+        "`tsvector` (văn bản đã chuẩn hóa thành từ gốc/vị trí) và `tsquery` (biểu thức tìm kiếm).",
+        "`jsonb` và `xml` để lập chỉ mục tiêu đề tài liệu.",
+        "`char(255)` và `uuid` để gắn mã định danh từ khóa."
+      ],
+      "correctIndices": [1],
+      "explanation": "PostgreSQL tích hợp sẵn FTS gồm `tsvector` (danh sách lexeme đã bỏ stopword và quy về gốc từ kèm vị trí) và `tsquery` (truy vấn logic `&`, `|`, `!`, `<->`). Kết hợp chỉ mục `GIN` trên cột `tsvector` (thường tạo bằng generated column) và hàm xếp hạng `ts_rank`, bạn có tìm kiếm nhanh ngay trong DB mà chưa cần dựng Elasticsearch sớm.",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "pg-indexing-search",
+      "level": "recognize",
+      "hint": "Hai kiểu dữ liệu đều bắt đầu bằng tiền tố `ts` (text search).",
+      "analogy": "`tsvector` là bảng phân tách từ vựng của quyển sách; `tsquery` là câu hỏi kết hợp AND/OR bạn đưa cho thủ thư.",
+      "optionExplanations": {
+        "0": "Regex thuần trên `text` không phải Full-Text Search có stemming/ranking.",
+        "2": "`jsonb` và `xml` là kiểu tài liệu có cấu trúc, không phải cặp kiểu FTS gốc.",
+        "3": "Không liên quan tới cơ chế Full-Text Search trong PostgreSQL."
+      }
+    },
+    {
+      "question": "Để tăng tốc truy vấn tìm chuỗi con kiểu `WHERE name ILIKE '%nguyen%'` trên PostgreSQL bằng chỉ mục, giải pháp chuẩn là gì?",
+      "questionType": "single",
+      "options": [
+        "Tạo B-Tree index bình thường trên cột `name`.",
+        "Bật extension `pg_trgm` và tạo chỉ mục `GIN` (hoặc `GiST`) với `gin_trgm_ops`.",
+        "Tạo `Hash` index trên biểu thức `LOWER(name)`.",
+        "Tăng `shared_buffers` lên gấp đôi để PostgreSQL tự băm ký tự."
+      ],
+      "correctIndices": [1],
+      "explanation": "B-Tree chuẩn không tăng tốc được wildcard ở đầu (`'%abc%'`) vì thứ tự từ điển bị phá vỡ. Extension chính thức `pg_trgm` (đi kèm contrib của PostgreSQL) tách chuỗi thành các bộ 3 ký tự liên tiếp (trigram) để đánh chỉ mục `GIN`/`GiST`, phục vụ cả `LIKE`, `ILIKE` và so khớp gần đúng (fuzzy similarity `%`).",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "pg-indexing-search",
+      "level": "apply",
+      "hint": "Nhớ extension chính thức chuyên xử lý trigram và tìm chuỗi con có `%` ở đầu.",
+      "analogy": "Cắt từ khóa thành từng mảnh 3 chữ cái để tra nhanh ở bất kỳ vị trí nào trong tên, không cần biết chữ cái đầu tiên.",
+      "optionExplanations": {
+        "0": "B-Tree chỉ hỗ trợ tìm theo tiền tố (`'nguyen%'`), không hỗ trợ `'%nguyen%'`.",
+        "2": "`Hash` index chỉ phục vụ phép bằng `=`, không dùng được cho `ILIKE`.",
+        "3": "Tăng bộ đệm chỉ giảm đọc đĩa nếu bảng vừa RAM, không tạo cấu trúc tra cứu cho `ILIKE`."
+      }
+    },
+    {
+      "question": "Đâu là sự khác biệt đúng giữa `GiST` và `GIN` trong hệ thống chỉ mục mở rộng của PostgreSQL?",
+      "questionType": "single",
+      "options": [
+        "`GIN` chỉ hỗ trợ cột số nguyên, còn `GiST` chỉ hỗ trợ cột văn bản.",
+        "`GIN` là chỉ mục đảo nhanh cho tra cứu khớp chính xác phần tử (nhưng cập nhật chậm hơn); `GiST` là cây cân bằng linh hoạt tốt cho dữ liệu không gian, khoảng chồng lấp và tìm lân cận (kNN).",
+        "`GiST` luôn nhỏ hơn `BRIN` trên mọi bảng log append-only.",
+        "`GIN` không bao giờ gây chi phí ghi bổ sung khi `INSERT`/`UPDATE`."
+      ],
+      "correctIndices": [1],
+      "explanation": "`GIN` (Generalized Inverted Index) lập chỉ mục đảo từng phần tử (từ khóa, key JSON, mảng, trigram) nên đọc cực nhanh với `@>`/`&`/`|`, đổi lại ghi nặng hơn (giảm nhẹ bằng `fastupdate`). `GiST` (Generalized Search Tree) rất linh hoạt cho hình học `PostGIS`, khoảng `range &&`, `btree_gist` exclusion và sắp xếp theo khoảng cách `<->` (kNN).",
+      "points": 2,
+      "durationSeconds": 60,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "pg-indexing-search",
+      "level": "understand",
+      "hint": "Một loại là inverted index (tìm từ/phần tử), một loại là search tree (khoảng, hình học, kNN).",
+      "analogy": "`GIN` giống mục lục từ khóa cuối sách; `GiST` giống bản đồ chia vùng thành từng khung chữ nhật lồng nhau.",
+      "optionExplanations": {
+        "0": "Ngược lại về phạm vi: cả hai đều mở rộng đa kiểu qua operator class, `GIN` chuyên cho giá trị đa phần tử (`jsonb`, mảng, FTS).",
+        "2": "`BRIN` gần như luôn nhỏ hơn `GiST` trên bảng lớn sắp theo thời gian.",
+        "3": "Mỗi giá trị đa phần tử tạo nhiều entry trong `GIN` nên chi phí ghi thường cao hơn B-Tree/GiST."
+      }
+    },
+    {
+      "question": "Trong mô hình MVCC của PostgreSQL, điều gì xảy ra khi bạn chạy lệnh `UPDATE` một dòng dữ liệu?",
+      "questionType": "single",
+      "options": [
+        "Ghi đè trực tiếp lên byte cũ trong bảng và lưu bản trước đó vào `undo log` riêng biệt.",
+        "Đánh dấu phiên bản cũ hết hạn bằng `xmax` và chèn một phiên bản dòng mới (`tuple`) vào bảng heap.",
+        "Khóa toàn bộ bảng cho tới khi mọi câu lệnh `SELECT` đang chạy kết thúc.",
+        "Xóa ngay dòng cũ khỏi đĩa cứng để tránh tốn dung lượng ổ lưu trữ."
+      ],
+      "correctIndices": [1],
+      "explanation": "PostgreSQL không cập nhật tại chỗ kèm undo log như InnoDB/Oracle. Thay vào đó, mỗi dòng là một `tuple` gắn `xmin`/`xmax`; `UPDATE` tạo một tuple mới trong heap và gán `xmax` cho tuple cũ. Nhờ vậy đọc không chặn ghi và ghi không chặn đọc, nhưng các tuple chết cần `VACUUM` thu hồi sau đó.",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "pg-concurrency-acid",
+      "level": "recognize",
+      "hint": "Nhớ hai cột hệ thống ẩn `xmin` và `xmax` trên mỗi tuple của PostgreSQL.",
+      "analogy": "Giống ghi sổ kiểm toán không được tẩy xóa: gạch bỏ dòng cũ rồi viết dòng mới ở ngay bên dưới.",
+      "optionExplanations": {
+        "0": "Cơ chế ghi đè tại chỗ kèm `undo log` là của MySQL InnoDB và Oracle, không phải PostgreSQL.",
+        "2": "MVCC giúp `SELECT` không bị chặn bởi `UPDATE` và ngược lại.",
+        "3": "Dòng cũ vẫn phải giữ cho các giao dịch đang đọc theo snapshot cũ; `VACUUM` mới dọn sau."
+      }
+    },
+    {
+      "question": "Mức cô lập (isolation level) mặc định của PostgreSQL là gì và nó đảm bảo hành vi nào?",
+      "questionType": "single",
+      "options": [
+        "`SERIALIZABLE` — tự động chặn mọi xung đột đọc-ghi mà không cần retry.",
+        "`READ UNCOMMITTED` — cho phép đọc cả dữ liệu chưa commit (dirty read).",
+        "`READ COMMITTED` — mỗi câu lệnh chỉ thấy dữ liệu đã commit trước khi câu lệnh đó bắt đầu.",
+        "`REPEATABLE READ` — giữ nguyên một snapshot cố định kèm gap lock trên mọi khoảng index."
+      ],
+      "correctIndices": [2],
+      "explanation": "PostgreSQL mặc định dùng `READ COMMITTED`. Không có dirty read (ngay cả khi đặt `READ UNCOMMITTED`, PG vẫn hành xử như `READ COMMITTED`). Mỗi câu lệnh trong transaction nhận một snapshot mới. Nếu cần góc nhìn cố định suốt cả transaction (ví dụ xuất báo cáo nhất quán), hãy nâng lên `REPEATABLE READ` hoặc `SERIALIZABLE` (kèm retry lỗi `40001`).",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "pg-concurrency-acid",
+      "level": "recognize",
+      "hint": "Khác với MySQL InnoDB (mặc định `REPEATABLE READ`), PostgreSQL chọn mức nào làm mặc định?",
+      "analogy": "Giống mỗi lần bạn mở báo là xem bản tin mới nhất đã duyệt in, còn các tin chưa duyệt không bao giờ xuất hiện.",
+      "optionExplanations": {
+        "0": "`SERIALIZABLE` không phải mặc định và khi có xung đột nó ném lỗi `40001` yêu cầu ứng dụng retry.",
+        "1": "PostgreSQL không hỗ trợ dirty read kể cả khi người dùng chỉ định `READ UNCOMMITTED`.",
+        "3": "Mặc định của MySQL InnoDB là `REPEATABLE READ` kèm gap lock, không phải PostgreSQL."
+      }
+    },
+    {
+      "question": "Nếu vô hiệu hóa hoặc bỏ bê `autovacuum` trên một bảng PostgreSQL ghi nhiều, rủi ro nghiêm trọng nhất là gì?",
+      "questionType": "single",
+      "options": [
+        "Chỉ làm câu lệnh `CREATE TABLE` bị chậm lại khoảng 5%.",
+        "Gây phình bảng/index (`bloat`), hỏng hiệu năng `Index Only Scan` và nguy cơ chạm ngưỡng `XID wraparound` làm DB dừng nhận ghi.",
+        "Làm PostgreSQL tự động chuyển dữ liệu sang chế độ chỉ lưu trên RAM.",
+        "Xóa mất các bảng phân vùng cũ trước khi hết hạn lưu trữ."
+      ],
+      "correctIndices": [1],
+      "explanation": "`autovacuum` đảm nhận 3 việc sống còn: (1) đánh dấu không gian dead tuple để tái sử dụng (giảm bloat), (2) cập nhật `Visibility Map` (giúp `Index Only Scan` khỏi chạm heap) và `ANALYZE` thống kê planner, (3) đóng băng (`freeze`) tuple cũ để chống tràn 32-bit Transaction ID (`XID wraparound`) — chạm ngưỡng nguy hiểm DB sẽ từ chối mọi lệnh ghi để bảo vệ dữ liệu.",
+      "points": 2,
+      "durationSeconds": 60,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "pg-concurrency-acid",
+      "level": "understand",
+      "hint": "Nhớ 3 hậu quả: `bloat`, `Visibility Map`, và giới hạn 32-bit Transaction ID.",
+      "analogy": "Giống không bao giờ dọn rác và đóng sổ cuối năm: kho chật cứng không còn chỗ chứa, đến lúc số thứ tự hóa đơn sắp quay vòng thì phải dừng bán.",
+      "optionExplanations": {
+        "0": "Ảnh hưởng nghiêm trọng tới toàn bộ đọc/ghi và tính khả dụng của cả cluster, không chỉ `CREATE TABLE`.",
+        "2": "PostgreSQL không chuyển sang chế độ RAM-only khi thiếu `autovacuum`.",
+        "3": "`autovacuum` không bao giờ tự `DROP` partition hoặc dữ liệu còn sống."
+      }
+    },
+    {
+      "question": "Cơ chế `PITR` (Point-In-Time Recovery) của PostgreSQL cho phép khôi phục cơ sở dữ liệu như thế nào?",
+      "questionType": "single",
+      "options": [
+        "Phục hồi trạng thái DB về đúng một mốc thời gian (hoặc LSN) bất kỳ nhờ kết hợp base backup + chuỗi file WAL lưu trữ.",
+        "Quay ngược từng câu lệnh `DROP TABLE` chỉ bằng nút `UNDO` mà không cần bất kỳ bản sao lưu nào.",
+        "Chỉ khôi phục được dữ liệu ở thời điểm 00:00 mỗi ngày theo lịch snapshot cố định.",
+        "Khôi phục riêng một dòng bị xóa mà không cần dựng lại instance tạm."
+      ],
+      "correctIndices": [0],
+      "explanation": "Bằng cách chụp một bản sao lưu vật lý (`pg_basebackup`) và liên tục lưu trữ các file WAL (`archive_mode = on` hoặc công cụ như `pgBackRest`/`WAL-G`), bạn có thể dựng lại DB và replay WAL dừng đúng trước thời điểm xảy ra sự cố (ví dụ `14:02:10 UTC` trước lúc chạy nhầm `DELETE` không có `WHERE`).",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "pg-concurrency-acid",
+      "level": "recognize",
+      "hint": "Kết hợp bản sao gốc (`base backup`) và nhật ký liên tục (`WAL archiving`).",
+      "analogy": "Giống bản lưu đầu ngày cộng băng ghi hình từng giây: bạn có thể tua lại đúng khoảnh khắc 1 giây trước khi bị đổ vỡ.",
+      "optionExplanations": {
+        "1": "PostgreSQL không có lệnh `UNDO` toàn cục cho DDL nếu bạn không có backup + WAL.",
+        "2": "Điểm mạnh của PITR là khôi phục tới từng giây/LSN tùy ý, không bị bó vào mốc 00:00.",
+        "3": "PITR khôi phục ở mức toàn cluster; thường dựng ra instance tạm rồi lấy lại dòng cần cứu."
+      }
+    },
+    {
+      "question": "Trong câu lệnh upsert của PostgreSQL ở trên, bí danh bảng ảo `EXCLUDED` đại diện cho gì?",
+      "questionType": "single",
+      "options": [
+        "Các dòng bị khóa bởi giao dịch khác và bị bỏ qua tự động.",
+        "Dòng dữ liệu mới định `INSERT` nhưng vừa bị trùng khóa `sku`.",
+        "Bản sao lưu của dòng cũ trước khi bị `DELETE` trong cùng phiên.",
+        "Danh sách các cột không được khai báo trong mệnh đề `RETURNING`."
+      ],
+      "correctIndices": [1],
+      "explanation": "Trong `INSERT ... ON CONFLICT ... DO UPDATE`, `EXCLUDED` tham chiếu tới hàng đề xuất thêm vào ban đầu (ở đây là `('BK-01', 5)`), còn tên bảng `inventory` tham chiếu tới hàng đã tồn tại. Cách này chạy nguyên tử trong một lệnh, tránh race condition giữa `SELECT` rồi mới `INSERT`/`UPDATE`.",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "code",
+      "mediaContent": "INSERT INTO inventory (sku, qty)\nVALUES ('BK-01', 5)\nON CONFLICT (sku) DO UPDATE\nSET qty = inventory.qty + EXCLUDED.qty\nRETURNING sku, qty;",
+      "trace": [
+        {
+          "line": 2,
+          "note": "Dòng đề xuất thêm mới: sku='BK-01', qty=5."
+        },
+        {
+          "line": 3,
+          "note": "Nếu sku đã tồn tại (xung đột unique), chuyển sang nhánh DO UPDATE."
+        },
+        {
+          "line": 4,
+          "note": "inventory.qty là giá trị cũ đang có; EXCLUDED.qty là 5."
+        },
+        {
+          "line": 5,
+          "note": "RETURNING trả ngay kết quả sau cập nhật mà không cần SELECT lại."
+        }
+      ],
+      "topic": "pg-concurrency-acid",
+      "level": "understand",
+      "hint": "Tại dòng 4 có cả `inventory.qty` (giá trị cũ) và `EXCLUDED.qty`.",
+      "analogy": "`inventory` là hàng đang nằm trên kệ; `EXCLUDED` là thùng hàng mới vừa bưng tới cửa kho nhưng trùng mã.",
+      "optionExplanations": {
+        "0": "Bỏ qua dòng bị khóa là hành vi của `FOR UPDATE SKIP LOCKED`, không phải `EXCLUDED`.",
+        "2": "`EXCLUDED` là dòng mới đề xuất chèn, không phải dòng cũ đã xóa.",
+        "3": "Mệnh đề `RETURNING` độc lập với tên bảng đặc biệt `EXCLUDED`."
+      }
+    },
+    {
+      "question": "Với cấu hình `Row-Level Security` (RLS) ở trên, điều gì xảy ra nếu ứng dụng kết nối bằng chính role sở hữu bảng (`table owner`) mà không thêm `FORCE ROW LEVEL SECURITY`?",
+      "questionType": "single",
+      "options": [
+        "Role sở hữu bảng vẫn mặc định vượt qua (bypass) chính sách RLS và thấy toàn bộ dòng của mọi tenant.",
+        "PostgreSQL từ chối mọi câu lệnh `SELECT` cho tới khi nâng quyền lên `superuser`.",
+        "Chỉ các dòng có `tenant_id IS NULL` mới bị ẩn, còn lại đều bị khóa.",
+        "PostgreSQL tự động ép `tenant_id` thành giá trị của dòng đầu tiên trong bảng."
+      ],
+      "correctIndices": [0],
+      "explanation": "Trong PostgreSQL, `ENABLE ROW LEVEL SECURITY` không áp dụng cho `table owner` (và `superuser` / role có `BYPASSRLS` luôn vượt qua RLS). Trên production đa tenant, cần tách role ứng dụng không phải owner (best practice) và/hoặc bật thêm `ALTER TABLE invoices FORCE ROW LEVEL SECURITY;`.",
+      "points": 2,
+      "durationSeconds": 60,
+      "mediaType": "code",
+      "mediaContent": "ALTER TABLE invoices ENABLE ROW LEVEL SECURITY;\n\nCREATE POLICY tenant_isolation ON invoices\n  USING (tenant_id = current_setting('app.tenant_id')::uuid);\n\n-- Ứng dụng chạy bằng role owner (bảng chủ)",
+      "trace": [
+        {
+          "line": 1,
+          "note": "Bật RLS nhưng chưa có từ khóa FORCE."
+        },
+        {
+          "line": 4,
+          "note": "Chính sách chỉ giữ dòng khớp app.tenant_id cho các role thường."
+        },
+        {
+          "line": 6,
+          "note": "table owner mặc định bypass RLS trừ khi bật FORCE ROW LEVEL SECURITY."
+        }
+      ],
+      "topic": "pg-advanced-features",
+      "level": "apply",
+      "hint": "RLS có hai mức: `ENABLE` và `FORCE`.",
+      "analogy": "Giống lắp cửa thẻ từ cho văn phòng nhưng quên rằng chìa vạn năng của chủ nhà vẫn mở thẳng mọi phòng.",
+      "optionExplanations": {
+        "1": "`superuser` luôn bỏ qua RLS, chứ không phải điều kiện bắt buộc để đọc bảng.",
+        "2": "Chính sách RLS không lọc riêng `NULL` mà bị bỏ qua hoàn toàn với owner.",
+        "3": "PostgreSQL không tự đoán `tenant_id` từ dòng đầu tiên."
+      }
+    },
+    {
+      "question": "Ràng buộc `EXCLUDE USING gist` trong đoạn DDL trên giúp giải quyết trực tiếp bài toán nghiệp vụ nào ở tầng DB?",
+      "questionType": "single",
+      "options": [
+        "Ngăn không cho lưu hai lần cùng một mã phòng với cùng ngày tạo chính xác.",
+        "Chặn tuyệt đối hai lượt đặt cùng một phòng có khoảng thời gian bị chồng lấp ngay cả khi hai giao dịch chạy đồng thời.",
+        "Tự động hủy lịch đặt cũ hơn 30 ngày để giải phóng ổ đĩa.",
+        "Mã hóa toàn bộ cột `during` bằng khóa đối xứng."
+      ],
+      "correctIndices": [1],
+      "explanation": "Đây là tính năng cực độc đáo của PostgreSQL: `EXCLUDE` constraint dùng chỉ mục GiST (kèm `btree_gist` để so `=` trên `int`) bảo đảm không tồn tại hai dòng nào cùng `room_id` mà khoảng `tstzrange` giao nhau (`&&`). Nó chống triệt để double-booking kể cả dưới concurrency cao mà không cần khóa toàn bảng hay viết trigger dễ sai.",
+      "points": 2,
+      "durationSeconds": 60,
+      "mediaType": "code",
+      "mediaContent": "CREATE EXTENSION IF NOT EXISTS btree_gist;\n\nCREATE TABLE room_bookings (\n  room_id int NOT NULL,\n  during tstzrange NOT NULL,\n  EXCLUDE USING gist (room_id WITH =, during WITH &&)\n);",
+      "trace": [
+        {
+          "line": 1,
+          "note": "btree_gist cho phép dùng toán tử = trên kiểu int bên trong chỉ mục GiST."
+        },
+        {
+          "line": 5,
+          "note": "tstzrange lưu cặp [start, end) có múi giờ trong một cột duy nhất."
+        },
+        {
+          "line": 6,
+          "note": "Cấm mọi cặp dòng có room_id bằng nhau VÀ khoảng thời gian giao nhau (&&)."
+        }
+      ],
+      "topic": "pg-advanced-features",
+      "level": "apply",
+      "hint": "Toán tử `&&` trên kiểu `range` có nghĩa là chồng lấp (overlap).",
+      "analogy": "Giống quy tắc phòng họp do chính tòa nhà kiểm soát: ai đặt trùng khung giờ đều bị từ chối ngay tại cửa, dù hai người bấm đặt cùng một mili-giây.",
+      "optionExplanations": {
+        "0": "Nếu chỉ cấm trùng mốc giống hệt thì `UNIQUE` đã đủ; `&&` chặn mọi khoảng giao nhau một phần.",
+        "2": "Ràng buộc này chỉ kiểm tra tính hợp lệ khi ghi, không tự xóa dữ liệu cũ.",
+        "3": "Không liên quan tới mã hóa dữ liệu."
+      }
+    },
+    {
+      "question": "Cặp lệnh `LISTEN` / `NOTIFY` của PostgreSQL phù hợp nhất cho nhu cầu nào?",
+      "questionType": "single",
+      "options": [
+        "Thay thế hoàn toàn Kafka cho luồng dữ liệu 100.000 event/giây cần lưu bền vững nhiều tuần.",
+        "Phát tín hiệu sự kiện nhẹ thời gian thực ngay sau khi transaction `COMMIT` (ví dụ đánh thức worker, invalidate cache cục bộ).",
+        "Gửi email trực tiếp từ lõi PostgreSQL qua giao thức SMTP.",
+        "Đồng bộ schema giữa hai cụm Kubernetes khác vùng mạng."
+      ],
+      "correctIndices": [1],
+      "explanation": "`NOTIFY` gắn với transaction: sự kiện chỉ được phát đi khi `COMMIT` thành công (rollback sẽ hủy tự động), không lưu bền vững trên đĩa và giới hạn payload dưới 8 KB. Rất tiện cho các hệ thống nhỏ/vừa cần real-time ping, đánh thức worker hoặc đồng bộ cache mà chưa cần dựng thêm message broker.",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "pg-advanced-features",
+      "level": "understand",
+      "hint": "Payload tối đa 8 KB và sự kiện không được lưu lại nếu listener đang offline.",
+      "analogy": "Giống chuông bấm gọi phục vụ ở quầy bếp: báo tức thì khi đơn đã chốt, nhưng nếu không có ai trực lúc đó thì tiếng chuông qua luôn.",
+      "optionExplanations": {
+        "0": "`LISTEN`/`NOTIFY` không lưu bền vững (fire-and-forget) và giới hạn thông lượng thấp hơn Kafka rất nhiều.",
+        "2": "PostgreSQL không gửi SMTP trực tiếp; chỉ phát thông báo qua kết nối DB đang mở.",
+        "3": "Không phải công cụ migration schema."
+      }
+    },
+    {
+      "question": "Sự khác biệt thực tế giữa `VIEW` thường và `MATERIALIZED VIEW` trong PostgreSQL là gì?",
+      "questionType": "single",
+      "options": [
+        "`VIEW` lưu kết quả ra đĩa, còn `MATERIALIZED VIEW` chạy lại câu truy vấn mỗi lần gọi.",
+        "`MATERIALIZED VIEW` lưu sẵn kết quả vật lý ra đĩa để đọc nhanh và cập nhật bằng `REFRESH MATERIALIZED VIEW`.",
+        "`VIEW` không thể dùng mệnh đề `JOIN` giữa nhiều bảng.",
+        "`MATERIALIZED VIEW` luôn tự đồng bộ tức thì từng mili-giây mà không cần `REFRESH`."
+      ],
+      "correctIndices": [1],
+      "explanation": "`VIEW` chỉ là truy vấn đã đặt tên (chạy lại mỗi lần đọc). `MATERIALIZED VIEW` lưu kết quả xuống đĩa như một bảng thật và có thể đánh index riêng. Để không khóa đọc trong lúc làm mới, dùng `REFRESH MATERIALIZED VIEW CONCURRENTLY` (yêu cầu có ít nhất một `UNIQUE` index không chứa biểu thức).",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "pg-advanced-features",
+      "level": "recognize",
+      "hint": "Từ 'materialized' nghĩa là được hiện thực hóa thành dữ liệu lưu trên đĩa.",
+      "analogy": "`VIEW` là công thức nấu ăn mỗi lần ăn mới nấu; `MATERIALIZED VIEW` là hộp cơm đã nấu sẵn, khi cần dữ liệu mới thì nấu lại (`REFRESH`).",
+      "optionExplanations": {
+        "0": "Bị đảo ngược hoàn toàn giữa hai khái niệm.",
+        "2": "`VIEW` thường hỗ trợ `JOIN`, CTE, hàm tổng hợp bình thường.",
+        "3": "PostgreSQL mặc định không tự incremental refresh `MATERIALIZED VIEW`; cần gọi `REFRESH`."
+      }
+    },
+    {
+      "question": "Vì sao tính năng Declarative Partitioning (`PARTITION BY RANGE/LIST/HASH`) đặc biệt hữu ích với bảng sự kiện/log lớn trên PostgreSQL?",
+      "questionType": "single",
+      "options": [
+        "Vì tự động nén bảng mà không cần `VACUUM` nữa.",
+        "Vì cho phép bỏ qua các phân vùng không liên quan (`partition pruning`) và xóa dữ liệu cũ tức thì bằng `DROP TABLE`/`DETACH` thay vì `DELETE` sinh bloat.",
+        "Vì xóa bỏ yêu cầu khóa chính phải chứa cột phân vùng.",
+        "Vì tự động phân tán dữ liệu qua nhiều máy chủ vật lý khác nhau."
+      ],
+      "correctIndices": [1],
+      "explanation": "Chia bảng theo tháng/ngày giúp optimizer chỉ quét đúng phân vùng khớp `WHERE` (partition pruning), giữ kích thước index nhỏ gọn vừa RAM, và dọn dữ liệu hết hạn bằng `DROP TABLE` hoặc `DETACH PARTITION ... CONCURRENTLY` mà không gây bloat như `DELETE` hàng chục triệu dòng. Lưu ý mọi `PRIMARY KEY`/`UNIQUE` toàn cục phải bao gồm cột phân vùng.",
+      "points": 1,
+      "durationSeconds": 60,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "pg-advanced-features",
+      "level": "understand",
+      "hint": "So sánh chi phí xóa 50 triệu dòng bằng `DELETE` so với `DROP TABLE` một phân vùng tháng cũ.",
+      "analogy": "Đóng hồ sơ theo từng cuốn sổ tháng: cuối năm chỉ cần cất hoặc hủy nguyên cuốn tháng cũ thay vì ngồi tẩy xóa từng dòng.",
+      "optionExplanations": {
+        "0": "Mỗi phân vùng vẫn là một bảng heap bình thường và vẫn cần `VACUUM` khi có `UPDATE`/`DELETE`.",
+        "2": "PostgreSQL bắt buộc mọi `PRIMARY KEY`/`UNIQUE` trên bảng phân vùng phải chứa khóa phân vùng.",
+        "3": "Declarative partitioning vẫn nằm trên một node PostgreSQL; phân tán nhiều node cần sharding (`Citus`/`FDW`)."
+      }
+    },
+    {
+      "question": "Để xem các truy vấn tốn tổng thời gian chạy nhất trên PostgreSQL bằng đoạn SQL trên, điều kiện cấu hình bắt buộc trước khi tạo extension `pg_stat_statements` là gì?",
+      "questionType": "single",
+      "options": [
+        "Bật `autovacuum = off` để không làm nhiễu thống kê.",
+        "Thêm `pg_stat_statements` vào `shared_preload_libraries` và khởi động lại PostgreSQL.",
+        "Chạy lệnh `VACUUM FULL` trên toàn bộ cơ sở dữ liệu.",
+        "Cài đặt `PostGIS` làm phụ thuộc nền tảng."
+      ],
+      "correctIndices": [1],
+      "explanation": "`pg_stat_statements` cần cấp phát vùng nhớ dùng chung (shared memory) ngay từ lúc `postmaster` khởi động nên bắt buộc khai báo trong `shared_preload_libraries` của `postgresql.conf` và restart service, sau đó mới chạy `CREATE EXTENSION pg_stat_statements;`. Đây là công cụ số 1 để phát hiện truy vấn nóng trên production.",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "code",
+      "mediaContent": "SELECT query, calls, round(mean_exec_time::numeric, 2) AS avg_ms\nFROM pg_stat_statements\nORDER BY total_exec_time DESC\nLIMIT 5;",
+      "trace": [
+        {
+          "line": 1,
+          "note": "Thống kê câu lệnh đã chuẩn hóa (ẩn giá trị tham số), số lần gọi và thời gian trung bình."
+        },
+        {
+          "line": 2,
+          "note": "View do extension pg_stat_statements cung cấp sau khi nạp shared library."
+        },
+        {
+          "line": 3,
+          "note": "Ưu tiên sắp theo tổng thời gian (total_exec_time) để bắt đúng truy vấn ngốn tài nguyên nhất."
+        }
+      ],
+      "topic": "pg-extensions-ops",
+      "level": "apply",
+      "hint": "Tham số nào trong `postgresql.conf` nạp thư viện dùng chung khi server khởi động?",
+      "analogy": "Muốn đồng hồ công-tơ-mét ghi nhận quãng đường, bạn phải gắn cảm biến trước khi đề nổ xe.",
+      "optionExplanations": {
+        "0": "Không bao giờ tắt `autovacuum` để xem thống kê truy vấn.",
+        "2": "`VACUUM FULL` gây khóa bảng độc quyền và không liên quan tới `pg_stat_statements`.",
+        "3": "`pg_stat_statements` hoàn toàn độc lập với `PostGIS`."
+      }
+    },
+    {
+      "question": "Hai extension nổi tiếng mở rộng PostgreSQL thành cơ sở dữ liệu địa lý (GIS) và lưu trữ vector tìm kiếm AI (embedding) lần lượt là gì?",
+      "questionType": "single",
+      "options": [
+        "`pg_trgm` và `btree_gin`.",
+        "`PostGIS` và `pgvector`.",
+        "`postgres_fdw` và `pg_repack`.",
+        "`citext` và `pgcrypto`."
+      ],
+      "correctIndices": [1],
+      "explanation": "Khả năng mở rộng (extensibility) là lý do PostgreSQL trở thành nền tảng đa năng: `PostGIS` biến PG thành GIS chuẩn công nghiệp (tọa độ, đa giác, khoảng cách địa lý), còn `pgvector` lưu vector embedding và tìm láng giềng gần nhất (HNSW/IVFFlat) phục vụ RAG/AI ngay cạnh dữ liệu nghiệp vụ ACID.",
+      "points": 1,
+      "durationSeconds": 35,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "pg-extensions-ops",
+      "level": "recognize",
+      "hint": "Một cái có chữ `GIS`, một cái có chữ `vector`.",
+      "analogy": "PostgreSQL giống khung máy tính có khe mở rộng PCIe: cần đồ họa bản đồ thì cắm `PostGIS`, cần AI tìm ngữ nghĩa thì cắm `pgvector`.",
+      "optionExplanations": {
+        "0": "`pg_trgm` hỗ trợ tìm chuỗi gần đúng; `btree_gin` đưa kiểu scalar vào GIN.",
+        "2": "`postgres_fdw` truy vấn DB PG từ xa; `pg_repack` dọn bloat online.",
+        "3": "`citext` là kiểu chuỗi không phân biệt hoa thường; `pgcrypto` cung cấp hàm băm/mã hóa."
+      }
+    },
+    {
+      "question": "Sự khác biệt cốt lõi giữa `Streaming Replication` (vật lý) và `Logical Replication` trong PostgreSQL là gì?",
+      "questionType": "single",
+      "options": [
+        "Streaming sao chép toàn cụm theo byte/WAL (standby chỉ đọc, cùng phiên bản major); Logical sao chép theo bảng/thay đổi dữ liệu (hỗ trợ lọc bảng, ghi riêng và nâng cấp khác major version).",
+        "Logical replication chạy nhanh hơn về mặt I/O và luôn sao chép tự động cả các lệnh DDL `ALTER TABLE`.",
+        "Streaming chỉ đồng bộ mỗi ngày một lần, còn Logical đồng bộ thời gian thực.",
+        "Hai cơ chế này hoàn toàn giống nhau, chỉ khác tên gọi qua các phiên bản."
+      ],
+      "correctIndices": [0],
+      "explanation": "Streaming Replication tái tạo bản sao byte-for-byte của cả cluster (phù hợp High Availability/read replica, bắt buộc cùng OS/major version). Logical Replication (`PUBLICATION`/`SUBSCRIPTION`) giải mã WAL thành thay đổi từng dòng theo bảng chọn lọc — cho phép nhân bản một phần dữ liệu, tích hợp CDC hoặc nâng cấp major version gần như không downtime (lưu ý DDL schema vẫn phải quản lý riêng).",
+      "points": 2,
+      "durationSeconds": 60,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "pg-extensions-ops",
+      "level": "understand",
+      "hint": "Phân biệt bản sao vật lý giống hệt cả cụm và luồng thay đổi logic theo từng bảng.",
+      "analogy": "Streaming giống sao chép nguyên ảnh ổ cứng sang máy dự phòng; Logical giống chép lại các phiếu giao dịch mới của riêng vài sổ được chọn.",
+      "optionExplanations": {
+        "1": "Logical replication không tự sao chép DDL (tạo/sửa bảng) và tốn CPU giải mã WAL hơn Streaming.",
+        "2": "Cả hai đều có thể chạy thời gian thực liên tục.",
+        "3": "Kiến trúc, ràng buộc phiên bản và bài toán sử dụng hoàn toàn khác nhau."
+      }
+    },
+    {
+      "question": "Khi dùng `PgBouncer` ở chế độ `transaction pooling` (rất phổ biến cho microservice), tính năng cấp phiên (session) nào có thể gặp lỗi nếu ứng dụng không chú ý?",
+      "questionType": "single",
+      "options": [
+        "Các câu lệnh `SELECT` có `JOIN` nhiều hơn 3 bảng.",
+        "Các trạng thái bám theo kết nối như `SET` biến phiên, bảng tạm (`TEMP TABLE`), `LISTEN/NOTIFY` và session advisory lock.",
+        "Các ràng buộc `FOREIGN KEY` và `UNIQUE` trên bảng chính.",
+        "Các câu lệnh `INSERT ... VALUES (...)` thông thường."
+      ],
+      "correctIndices": [1],
+      "explanation": "Ở chế độ `transaction pooling`, `PgBouncer` trả backend connection về pool ngay sau khi transaction kết thúc để phục vụ client khác. Do đó mọi state cấp session (`SET`, `TEMP TABLE`, `LISTEN`/`NOTIFY`, `pg_advisory_lock`) có thể bị mất hoặc rò sang client khác. Nên dùng `SET LOCAL` và `pg_advisory_xact_lock` (phạm vi transaction).",
+      "points": 2,
+      "durationSeconds": 60,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "pg-extensions-ops",
+      "level": "apply",
+      "hint": "Mỗi transaction xong thì kết nối vật lý lại được chuyển sang cho người dùng khác.",
+      "analogy": "Giống dùng chung bàn họp theo từng lượt: đồ để quên trên bàn (`SET`, `TEMP TABLE`) người tiếp theo ngồi vào sẽ thấy hoặc bị dọn mất.",
+      "optionExplanations": {
+        "0": "`JOIN` trong một câu truy vấn hoàn toàn bình thường trên `PgBouncer`.",
+        "2": "Ràng buộc toàn vẹn được PostgreSQL xử lý trong transaction, không phụ thuộc session pooling.",
+        "3": "`INSERT` thông thường là tác vụ hoàn hảo cho transaction pooling."
+      }
+    },
+    {
+      "question": "Phân biệt đúng công cụ sao lưu `pg_dump` và `pg_basebackup` trong hệ sinh thái PostgreSQL:",
+      "questionType": "single",
+      "options": [
+        "`pg_dump` xuất logical SQL/archive (dễ chọn bảng, mang sang bản PG mới hơn); `pg_basebackup` sao chép vật lý toàn cụm để làm PITR hoặc standby.",
+        "`pg_dump` chỉ dùng được khi tắt hoàn toàn server PostgreSQL.",
+        "`pg_basebackup` chỉ sao lưu cấu trúc bảng (`schema`) mà không lấy dữ liệu dòng.",
+        "Hai công cụ đều xuất ra file CSV thuần để mở trực tiếp bằng Excel."
+      ],
+      "correctIndices": [0],
+      "explanation": "`pg_dump` / `pg_restore` là sao lưu logic (snapshot nhất quán, chạy online, chọn lọc schema/bảng, dễ di trú qua phiên bản mới hoặc OS khác). `pg_basebackup` là sao lưu vật lý toàn cluster (nhanh hơn nhiều cho DB lớn hàng trăm GB–TB, nền tảng cho streaming standby và PITR nhưng gắn chặt major version/kiến trúc CPU).",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "pg-extensions-ops",
+      "level": "recognize",
+      "hint": "Nhớ cặp đối lập: logical dump (`pg_dump`) vs physical backup (`pg_basebackup`).",
+      "analogy": "`pg_dump` giống xuất sổ sách ra bản in có thể mang sang phần mềm khác; `pg_basebackup` giống chụp nguyên ổ cứng máy chủ để bật ngay máy dự phòng.",
+      "optionExplanations": {
+        "1": "`pg_dump` tận dụng MVCC snapshot nên chạy online bình thường mà không cần tắt DB.",
+        "2": "`pg_basebackup` sao chép toàn bộ file dữ liệu vật lý của cả cluster.",
+        "3": "`pg_dump` xuất SQL hoặc custom/directory archive (`-Fc`/`-Fd`), không chỉ CSV."
+      }
+    }
+  ],
+  "lessons": [
+    {
+      "id": "lesson-pg-architecture",
+      "title": "Kiến trúc PostgreSQL: Process, Shared Buffers, WAL & TOAST",
+      "summary": "PostgreSQL là hệ quản trị cơ sở dữ liệu quan hệ-đối tượng (ORDBMS) mã nguồn mở nổi tiếng về độ bền, tuân thủ chuẩn SQL và khả năng mở rộng.\n\n1) Mô hình tiến trình: tiến trình cha `postmaster` lắng nghe kết nối và tạo một backend process riêng cho mỗi phiên client (process-per-connection). Các backend giao tiếp thông qua vùng nhớ dùng chung (`shared_buffers`, bảng lock, WAL buffers). Vì mỗi process tốn bộ nhớ riêng, hệ thống nhiều kết nối thường đặt `PgBouncer` ở trước.\n\n2) Bộ nhớ & I/O hai tầng: PostgreSQL đọc ghi file trang 8 KB thông qua OS page cache (buffered I/O). Do đó `shared_buffers` thường khởi đầu ở mức ~25% RAM (chừa RAM cho OS cache, `work_mem` cho sort/hash và backend process).\n\n3) WAL & Checkpointer: mọi thay đổi đều ghi tuần tự xuống `WAL` (Write-Ahead Log) trước khi ghi trang bảng ra đĩa — nền tảng của tính bền vững ACID, crash recovery, PITR và replication. `checkpointer` định kỳ flush `dirty pages` ra đĩa để rút ngắn thời gian replay khi khởi động lại.\n\n4) `TOAST`: khi một dòng có cột lớn (`text`, `jsonb`, `bytea`, `ARRAY`) vượt ngưỡng ~2 KB trên trang 8 KB, PostgreSQL tự nén và tách phần dữ liệu dài sang bảng phụ `pg_toast`, giữ lại con trỏ gọn ở bảng chính.",
+      "analogy": "PostgreSQL giống một ngân hàng kỷ luật cao: mỗi khách có một giao dịch viên riêng (`backend process`), mọi phiếu thu chi đều ghi vào sổ nhật ký liên tục (`WAL`) trước khi cập nhật két hồ sơ (`heap`), và tài liệu quá dày được cất riêng ở kho đính kèm (`TOAST`).",
+      "code": "-- Xem cấu hình bộ nhớ, WAL và phiên kết nối hiện tại trong psql\nSHOW shared_buffers;\nSHOW work_mem;\nSHOW wal_level;\nSELECT pid, usename, state, wait_event_type, query\nFROM pg_stat_activity\nWHERE state <> 'idle';",
+      "terms": [
+        "postmaster & Backend Process",
+        "WAL (Write-Ahead Logging)",
+        "TOAST"
+      ],
+      "topic": "pg-architecture"
+    },
+    {
+      "id": "lesson-pg-data-types",
+      "title": "Hệ kiểu dữ liệu phong phú: jsonb, range, ARRAY & Generated",
+      "summary": "Điểm khiến PostgreSQL vượt xa SQL cơ bản là hệ thống kiểu dữ liệu cực kỳ giàu tính diễn đạt ngay trong nhân DB:\n\n- `jsonb` vs `json`: `json` lưu nguyên văn bản gốc (giữ khoảng trắng/thứ tự key). `jsonb` phân tích sẵn sang định dạng nhị phân, bỏ khoảng trắng/key trùng, truy vấn nhanh và hỗ trợ đánh chỉ mục GIN (`jsonb_ops` hoặc `jsonb_path_ops` gọn nhanh cho `@>`).\n- Thời gian & Tiền tệ: `TIMESTAMPTZ` lưu mốc tuyệt đối UTC (8 byte microsecond), tự đổi theo `TimeZone` phiên khi đọc/ghi (không lưu kèm tên múi giờ gốc). Tiền tệ luôn dùng `numeric(p, s)` hoặc `bigint` (đơn vị nhỏ nhất), tránh `real`/`double precision`.\n- `ARRAY` & `range`/`multirange`: lưu trực tiếp mảng (lọc bằng `ANY`, `@>`, index GIN) và khoảng liên tục (`int4range`, `daterange`, `tstzrange`) để mô hình hóa khung giờ, giá, hiệu lực hợp đồng.\n- `UUID`, `ENUM`, `DOMAIN` & `GENERATED`: hỗ trợ `gen_random_uuid()` sẵn có, ràng buộc miền giá trị bằng `DOMAIN`, và cột tự tính `GENERATED ALWAYS AS (...) STORED` (từ PG 12+).",
+      "analogy": "Thay vì bắt bạn nhét mọi thứ vào chuỗi chữ hoặc số nguyên sơ khai, PostgreSQL cung cấp sẵn ngăn kéo đúng hình dạng: hộp JSON đã sắp xếp, thước đo khoảng thời gian, sổ kế toán thập phân chính xác.",
+      "code": "CREATE TABLE bookings (\n  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  room_id int NOT NULL,\n  during tstzrange NOT NULL,\n  tags text[] NOT NULL DEFAULT '{}',\n  metadata jsonb NOT NULL DEFAULT '{}'::jsonb,\n  unit_price numeric(12, 2) NOT NULL,\n  qty int NOT NULL CHECK (qty > 0),\n  total numeric(14, 2) GENERATED ALWAYS AS (unit_price * qty) STORED\n);\n\nCREATE INDEX idx_bookings_meta ON bookings USING gin (metadata jsonb_path_ops);",
+      "terms": ["JSON vs JSONB", "TIMESTAMPTZ", "Range & Multirange"],
+      "topic": "pg-data-types"
+    },
+    {
+      "id": "lesson-pg-indexing-search",
+      "title": "Hệ thống chỉ mục đa dạng & Full-Text Search tích hợp",
+      "summary": "Không chỉ có B-Tree, PostgreSQL cung cấp 6 loại chỉ mục gốc để tối ưu từng dạng dữ liệu và truy vấn khác nhau:\n\n- `B-Tree` (mặc định): bằng `=`, khoảng `<`/`>`, `ORDER BY`. Kết hợp `INCLUDE` (covering index), `WHERE ...` (partial index) và biểu thức `LOWER(email)` (expression index).\n- `Hash`: chỉ hỗ trợ phép bằng `=` với khóa rất dài.\n- `GIN` (Generalized Inverted Index): lập chỉ mục đảo từng phần tử — lý tưởng cho `jsonb`, `ARRAY`, Full-Text Search (`tsvector`) và `pg_trgm` (`LIKE`/`ILIKE '%abc%'`).\n- `GiST` / `SP-GiST`: cây tìm kiếm mở rộng cho tọa độ `PostGIS`, khoảng `range &&`, kNN khoảng cách `<->` và `EXCLUDE` constraint.\n- `BRIN` (Block Range Index): chỉ lưu `min`/`max` cho mỗi cụm trang vật lý — nhỏ hơn B-Tree hàng trăm lần trên bảng log hàng tỷ dòng sắp theo thời gian.\n\nNgoài ra, PostgreSQL tích hợp sẵn Full-Text Search với `tsvector` (văn bản tách lexeme/vị trí), `tsquery` (logic `&`, `|`, `!`) và hàm xếp hạng `ts_rank` — đủ mạnh cho nhiều sản phẩm trước khi cần hệ thống search ngoài.",
+      "analogy": "Nếu B-Tree là danh bạ điện thoại, thì `GIN` là bảng mục lục từ khóa cuối sách, `GiST` là bản đồ chia vùng, và `BRIN` là nhãn ghi \"từ tháng X đến tháng Y\" ngoài bìa thùng hồ sơ.",
+      "code": "-- Partial index gọn nhẹ cho hàng đợi\nCREATE INDEX idx_jobs_pending ON jobs (run_at)\nWHERE status = 'pending';\n\n-- Full-Text Search với GIN\nALTER TABLE articles\n  ADD COLUMN fts tsvector GENERATED ALWAYS AS (\n    to_tsvector('simple', coalesce(title, '') || ' ' || coalesce(body, ''))\n  ) STORED;\nCREATE INDEX idx_articles_fts ON articles USING gin (fts);\n\n-- Tìm chuỗi con ILIKE '%tuquet%' với pg_trgm\nCREATE EXTENSION IF NOT EXISTS pg_trgm;\nCREATE INDEX idx_users_name_trgm ON users USING gin (name gin_trgm_ops);",
+      "terms": ["BRIN Index", "Partial Index", "tsvector / tsquery (FTS)"],
+      "topic": "pg-indexing-search"
+    },
+    {
+      "id": "lesson-pg-concurrency-acid",
+      "title": "MVCC, Mức cô lập, VACUUM & Sao lưu PITR",
+      "summary": "PostgreSQL thiết kế xoay quanh tính đúng đắn ACID và độ đồng thời cao nhờ MVCC (Multi-Version Concurrency Control):\n\n- MVCC kiểu append-tuple: `UPDATE` không ghi đè tại chỗ mà gắn `xmax` cho dòng cũ và chèn phiên bản mới (`xmin`) ngay trong heap. Đọc không chặn ghi, ghi không chặn đọc.\n- Các mức cô lập: mặc định là `READ COMMITTED` (snapshot mới cho từng câu lệnh). `REPEATABLE READ` (Snapshot Isolation) giữ snapshot cố định suốt transaction. `SERIALIZABLE` (SSI) chặn cả bất thường `write skew` và yêu cầu ứng dụng retry khi gặp lỗi `40001`. PostgreSQL không cho dirty read kể cả khi chọn `READ UNCOMMITTED`.\n- `VACUUM` & `autovacuum`: thu hồi không gian dead tuple (chống `bloat`), cập nhật `Visibility Map` (giúp `Index Only Scan` nhanh), chạy `ANALYZE` và đóng băng tuple cũ chống tràn 32-bit `XID wraparound`.\n- Độ bền & PITR: kết hợp `pg_basebackup` + WAL archiving liên tục cho phép khôi phục cơ sở dữ liệu về đúng từng giây/LSN trước khi xảy ra sự cố.",
+      "analogy": "Sổ sách PostgreSQL không tẩy xóa: sửa số thì gạch cũ ghi mới (`MVCC`). Cuối ngày nhân viên dọn kệ (`autovacuum`) gom chỗ trống, còn bản sao gốc + nhật ký (`PITR`) cho phép tua lại đúng giây trước khi xảy ra lỗi.",
+      "code": "-- Upsert nguyên tử tránh race condition\nINSERT INTO inventory (sku, qty)\nVALUES ('BK-01', 5)\nON CONFLICT (sku) DO UPDATE\nSET qty = inventory.qty + EXCLUDED.qty\nRETURNING sku, qty;\n\n-- Kiểm tra mức độ bloat/dead tuple và lần autovacuum gần nhất\nSELECT relname, n_live_tup, n_dead_tup, last_autovacuum\nFROM pg_stat_user_tables\nORDER BY n_dead_tup DESC\nLIMIT 10;",
+      "terms": [
+        "MVCC Tuple (xmin/xmax)",
+        "autovacuum & XID Wraparound",
+        "PITR (Point-In-Time Recovery)"
+      ],
+      "topic": "pg-concurrency-acid"
+    },
+    {
+      "id": "lesson-pg-advanced-features",
+      "title": "Tính năng đặc trưng: RLS, EXCLUDE, LISTEN/NOTIFY & Partitioning",
+      "summary": "PostgreSQL có nhiều tính năng cấp nền tảng giúp đơn giản hóa kiến trúc backend:\n\n- `Row-Level Security` (RLS): áp chính sách cô lập dữ liệu từng dòng ngay ở tầng DB (đặc biệt hữu ích cho ứng dụng multi-tenant). Lưu ý: `table owner` mặc định bypass RLS nếu không tách role hoặc bật `FORCE ROW LEVEL SECURITY`.\n- `EXCLUDE USING gist`: cưỡng chế ràng buộc phức tạp hơn `UNIQUE`, ví dụ cấm chồng lấp khung giờ đặt phòng cho cùng một `room_id` ngay cả khi nhiều request ghi cùng lúc.\n- `LISTEN` / `NOTIFY`: kênh pub/sub nhẹ gắn liền với transaction (chỉ phát khi `COMMIT`, payload < 8 KB, không lưu bền vững).\n- `VIEW` vs `MATERIALIZED VIEW`: `MATERIALIZED VIEW` lưu kết quả ra đĩa, đọc nhanh và hỗ trợ `REFRESH ... CONCURRENTLY` khi có unique index.\n- Declarative Partitioning (`RANGE`/`LIST`/`HASH`): hỗ trợ partition pruning và xóa lịch sử cũ tức thì bằng `DROP TABLE`/`DETACH` thay vì `DELETE` nặng.",
+      "analogy": "Những quy tắc sống còn như \"không đặt trùng phòng\" hay \"khách A không thấy hóa đơn khách B\" được khắc thẳng vào ổ khóa tòa nhà thay vì chỉ dặn miệng nhân viên lễ tân.",
+      "code": "-- Chống đặt trùng lịch đặt phòng ngay ở DB\nCREATE EXTENSION IF NOT EXISTS btree_gist;\nCREATE TABLE room_bookings (\n  room_id int NOT NULL,\n  during tstzrange NOT NULL,\n  EXCLUDE USING gist (room_id WITH =, during WITH &&)\n);\n\n-- Làm mới Materialized View không chặn đọc\nREFRESH MATERIALIZED VIEW CONCURRENTLY mv_daily_revenue;",
+      "terms": [
+        "Row-Level Security (RLS)",
+        "EXCLUDE Constraint",
+        "LISTEN / NOTIFY"
+      ],
+      "topic": "pg-advanced-features"
+    },
+    {
+      "id": "lesson-pg-extensions-ops",
+      "title": "Hệ sinh thái Extension, Replication & Công cụ vận hành",
+      "summary": "Điểm mạnh lớn nhất của PostgreSQL hiện đại là khả năng mở rộng bằng extension và bộ công cụ vận hành chín muồi:\n\n- Extensions tiêu biểu: `pg_stat_statements` (theo dõi truy vấn nóng — cần khai báo `shared_preload_libraries` + restart), `PostGIS` (dữ liệu địa lý/bản đồ), `pgvector` (vector embedding cho RAG/AI), `pg_trgm` (fuzzy search/`ILIKE`), `postgres_fdw` (kết nối dữ liệu từ server PG khác), `pg_repack` (thu gọn bloat online).\n- Replication: `Streaming Replication` (vật lý, byte-for-byte, dùng cho HA & read replica cùng major version) vs `Logical Replication` (`PUBLICATION`/`SUBSCRIPTION`, chọn bảng, CDC, nâng cấp khác major version — nhưng không tự sao chép DDL).\n- Vận hành & Pool: `psql` (CLI đa năng), `pg_dump`/`pg_restore` (sao lưu logic linh hoạt) vs `pg_basebackup` (sao lưu vật lý cho cụm lớn/PITR). Với microservice nhiều kết nối, dùng `PgBouncer` transaction mode (tránh `SET` cấp session, `TEMP TABLE`, session advisory lock).",
+      "analogy": "Nhân PostgreSQL là khung động cơ bền bỉ; extensions là các mô-đun cắm thêm cho bản đồ, AI hay quan sát hiệu năng; còn `PgBouncer` là điều phối viên giữ số làn xe vào cổng luôn tối ưu.",
+      "code": "-- Xem Top 5 truy vấn ngốn tổng thời gian nhất\nSELECT query, calls, round(mean_exec_time::numeric, 2) AS avg_ms\nFROM pg_stat_statements\nORDER BY total_exec_time DESC\nLIMIT 5;\n\n-- Sao lưu logic nén (custom format) và phục hồi song song\n-- pg_dump -Fc -d appdb -f appdb.dump\n-- pg_restore -j 4 -d appdb appdb.dump",
+      "terms": [
+        "pg_stat_statements",
+        "Streaming vs Logical Replication",
+        "PgBouncer Transaction Mode"
+      ],
+      "topic": "pg-extensions-ops"
+    }
+  ],
+  "terms": [
+    {
+      "term": "postmaster & Backend Process",
+      "definition": "Mô hình đa tiến trình của PostgreSQL: `postmaster` nhận kết nối và spawn một OS process riêng cho từng client session, giao tiếp qua bộ nhớ dùng chung.",
+      "analogy": "Mỗi khách có một nhân viên giao dịch riêng ngồi sau quầy kính an toàn.",
+      "confuseWith": "Dễ nhầm với mô hình đa luồng (thread-per-connection) của MySQL InnoDB hoặc single-thread event loop của Redis.",
+      "example": "SELECT pid, state, query FROM pg_stat_activity;",
+      "topic": "pg-architecture"
+    },
+    {
+      "term": "WAL (Write-Ahead Logging)",
+      "definition": "Nhật ký ghi tuần tự mọi thay đổi dữ liệu trước khi trang bảng được ghi ra đĩa, bảo đảm durability, crash recovery, PITR và replication.",
+      "analogy": "Sổ nhật ký giao dịch viết ngay trước khi sửa lại bảng số dư chính.",
+      "confuseWith": "Không phải query cache lưu kết quả `SELECT`.",
+      "example": "SHOW wal_level; -- thường là replica hoặc logical.",
+      "topic": "pg-architecture"
+    },
+    {
+      "term": "TOAST",
+      "definition": "Cơ chế tự động nén và tách giá trị cột lớn (vượt ~2 KB) sang bảng phụ `pg_toast` để phù hợp kích thước trang vật lý 8 KB.",
+      "analogy": "Ghi mã hồ sơ đính kèm trong danh sách thay vì kẹp xấp giấy dày vào giữa trang.",
+      "confuseWith": "Khác với Partitioning (tách cả bảng theo hàng để dễ quản lý và pruning).",
+      "example": "Áp dụng tự động cho `text`, `bytea`, `jsonb`, `ARRAY` kích thước lớn.",
+      "topic": "pg-architecture"
+    },
+    {
+      "term": "JSON vs JSONB",
+      "definition": "`json` lưu nguyên văn chuỗi gốc (giữ khoảng trắng/thứ tự key); `jsonb` phân tích sẵn sang dạng nhị phân để truy vấn nhanh và hỗ trợ index GIN.",
+      "analogy": "`json` là ảnh chụp hóa đơn; `jsonb` là bảng dữ liệu đã số hóa.",
+      "confuseWith": "`jsonb` không giữ thứ tự key gốc và không giữ key trùng trong cùng object.",
+      "example": "WHERE metadata @> '{\"status\": \"paid\"}'",
+      "topic": "pg-data-types"
+    },
+    {
+      "term": "TIMESTAMPTZ",
+      "definition": "Kiểu thời gian 8 byte lưu mốc tuyệt đối UTC (độ chính xác microsecond) và tự động chuyển đổi theo `TimeZone` phiên khi nhập/xuất.",
+      "analogy": "Mốc giờ chuẩn quốc tế để mọi nơi trên thế giới đều hiểu cùng một khoảnh khắc.",
+      "confuseWith": "Dễ tưởng nó lưu nguyên tên múi giờ như `Asia/Ho_Chi_Minh` — thực tế không lưu.",
+      "example": "created_at timestamptz NOT NULL DEFAULT now()",
+      "topic": "pg-data-types"
+    },
+    {
+      "term": "Range & Multirange",
+      "definition": "Kiểu dữ liệu biểu diễn một khoảng liên tục (như `[start, end)`) hoặc tập hợp nhiều khoảng rời rạc kèm toán tử chồng lấp `&&` và bao hàm `@>`.",
+      "analogy": "Tô đậm một khung giờ trực tiếp trên lịch thay vì tách hai cột rời.",
+      "confuseWith": "Dễ nhầm dấu `[` (bao gồm đầu mút) và `)` (không bao gồm đầu mút).",
+      "example": "tstzrange('2026-05-01 09:00+07', '2026-05-01 11:00+07', '[)')",
+      "topic": "pg-data-types"
+    },
+    {
+      "term": "BRIN Index",
+      "definition": "Block Range Index chỉ lưu `min`/`max` cho mỗi cụm trang vật lý (mặc định 128 trang), cực nhỏ gọn cho bảng lớn ghi tuần tự theo thời gian.",
+      "analogy": "Nhãn ngoài bìa thùng ghi \"hồ sơ tháng 1 đến tháng 2\" thay vì liệt kê từng tờ giấy.",
+      "confuseWith": "Kém hiệu quả nếu dữ liệu vật lý trong bảng bị xáo trộn ngẫu nhiên không tương quan với cột index.",
+      "example": "CREATE INDEX idx_logs_ts ON logs USING brin (created_at);",
+      "topic": "pg-indexing-search"
+    },
+    {
+      "term": "Partial Index",
+      "definition": "Chỉ mục chỉ đánh dấu tập con dòng thỏa điều kiện `WHERE`, giúp giảm dung lượng lưu trữ và chi phí cập nhật khi ghi.",
+      "analogy": "Danh sách riêng cho các đơn đang chờ xử lý, bỏ qua hàng triệu đơn đã hoàn tất.",
+      "confuseWith": "Truy vấn có điều kiện không khớp vị từ `WHERE` của partial index sẽ không dùng được nó.",
+      "example": "CREATE INDEX idx_active_email ON users (email) WHERE deleted_at IS NULL;",
+      "topic": "pg-indexing-search"
+    },
+    {
+      "term": "tsvector / tsquery (FTS)",
+      "definition": "Cặp kiểu Full-Text Search tích hợp sẵn: `tsvector` chứa từ gốc đã chuẩn hóa kèm vị trí, `tsquery` biểu diễn điều kiện tìm logic `&`, `|`, `!`.",
+      "analogy": "Bảng chỉ mục từ vựng của sách và câu hỏi tìm kiếm có điều kiện AND/OR.",
+      "confuseWith": "Khác với `pg_trgm` (chuyên tách bộ 3 ký tự cho `LIKE`/`ILIKE` và lỗi chính tả nhẹ).",
+      "example": "WHERE fts @@ plainto_tsquery('simple', 'postgresql indexing')",
+      "topic": "pg-indexing-search"
+    },
+    {
+      "term": "MVCC Tuple (xmin/xmax)",
+      "definition": "Mỗi phiên bản dòng trong heap mang metadata transaction tạo (`xmin`) và transaction đánh dấu xóa/thay thế (`xmax`) để xác định hiển thị theo snapshot.",
+      "analogy": "Đóng dấu ngày ban hành và ngày hết hiệu lực trực tiếp trên từng bản giấy.",
+      "confuseWith": "Khác với InnoDB vốn giữ bản mới nhất tại chỗ và cất bản cũ trong `undo log`.",
+      "example": "SELECT xmin, xmax, ctid FROM orders LIMIT 5;",
+      "topic": "pg-concurrency-acid"
+    },
+    {
+      "term": "autovacuum & XID Wraparound",
+      "definition": "Tiến trình nền dọn dead tuple, cập nhật Visibility Map/thống kê và đóng băng (`freeze`) dòng cũ để tránh tràn bộ đếm transaction ID 32-bit.",
+      "analogy": "Nhân viên dọn kho và chốt số hóa đơn định kỳ trước khi cuốn sổ hết số thứ tự.",
+      "confuseWith": "Tắt `autovacuum` không làm tăng tốc ổn định lâu dài mà dẫn tới bloat và ngừng ghi khẩn cấp.",
+      "example": "SELECT datname, age(datfrozenxid) FROM pg_database;",
+      "topic": "pg-concurrency-acid"
+    },
+    {
+      "term": "PITR (Point-In-Time Recovery)",
+      "definition": "Cơ chế khôi phục cluster PostgreSQL về đúng một mốc thời gian hoặc LSN bất kỳ bằng bản `pg_basebackup` kết hợp chuỗi WAL archiving.",
+      "analogy": "Tua lại camera an ninh đến đúng một giây trước khi xảy ra tai nạn.",
+      "confuseWith": "Không thể chỉ phục hồi bằng `pg_dump` hàng ngày nếu mất các giao dịch giữa hai lần dump.",
+      "example": "recovery_target_time = '2026-12-01 14:02:10+07'",
+      "topic": "pg-concurrency-acid"
+    },
+    {
+      "term": "Row-Level Security (RLS)",
+      "definition": "Chính sách bảo mật tự động lọc hoặc chặn dòng dữ liệu theo từng role người dùng ngay ở tầng cơ sở dữ liệu.",
+      "analogy": "Thẻ từ chỉ mở được hồ sơ của đúng công ty mình dù cùng nằm trong một tủ.",
+      "confuseWith": "Role `table owner` mặc định bypass RLS trừ khi khai báo `FORCE ROW LEVEL SECURITY`.",
+      "example": "ALTER TABLE invoices FORCE ROW LEVEL SECURITY;",
+      "topic": "pg-advanced-features"
+    },
+    {
+      "term": "EXCLUDE Constraint",
+      "definition": "Ràng buộc tổng quát hơn `UNIQUE`, cấm hai dòng đồng thời thỏa tổ hợp toán tử (thường dùng `GiST` + `&&` chống chồng lấp khoảng thời gian).",
+      "analogy": "Quy tắc cấm đặt trùng giờ phòng họp do chính tòa nhà cưỡng chế.",
+      "confuseWith": "Khác với `CHECK` constraint vốn chỉ kiểm tra dữ liệu trong phạm vi một dòng đơn lẻ.",
+      "example": "EXCLUDE USING gist (room_id WITH =, during WITH &&)",
+      "topic": "pg-advanced-features"
+    },
+    {
+      "term": "LISTEN / NOTIFY",
+      "definition": "Cơ chế nhắn tin nhẹ bất đồng bộ tích hợp sẵn trong PostgreSQL, chỉ phát tín hiệu khi transaction `COMMIT` thành công (payload < 8 KB).",
+      "analogy": "Chuông gọi tức thì ở quầy bếp — không lưu lại tin nếu lúc bấm không có ai nghe.",
+      "confuseWith": "Không thay thế Kafka/RabbitMQ cho các luồng cần lưu bền vững và retry bảo đảm.",
+      "example": "NOTIFY cache_invalidate, 'user:42';",
+      "topic": "pg-advanced-features"
+    },
+    {
+      "term": "pg_stat_statements",
+      "definition": "Extension theo dõi thống kê thực thi (số lần gọi, tổng/trung bình thời gian, I/O buffer) của mọi truy vấn đã chuẩn hóa trên server.",
+      "analogy": "Hộp đen ghi nhận câu lệnh nào đang ngốn nhiều thời gian CPU/đĩa nhất.",
+      "confuseWith": "Bắt buộc khai báo trong `shared_preload_libraries` và khởi động lại PG trước khi tạo extension.",
+      "example": "CREATE EXTENSION pg_stat_statements;",
+      "topic": "pg-extensions-ops"
+    },
+    {
+      "term": "Streaming vs Logical Replication",
+      "definition": "Streaming sao chép vật lý nguyên cụm WAL (HA/read replica); Logical giải mã WAL theo bảng chọn lọc (CDC, nâng cấp khác major version).",
+      "analogy": "Chụp bản sao nguyên ổ cứng vs chép lại các dòng thay đổi của từng sổ riêng.",
+      "confuseWith": "Logical replication không tự đồng bộ các thay đổi cấu trúc bảng (DDL).",
+      "example": "CREATE PUBLICATION app_pub FOR TABLE orders, payments;",
+      "topic": "pg-extensions-ops"
+    },
+    {
+      "term": "PgBouncer Transaction Mode",
+      "definition": "Chế độ connection pooling tái sử dụng kết nối PostgreSQL vật lý ngay sau mỗi transaction, giúp gánh hàng nghìn kết nối từ ứng dụng.",
+      "analogy": "Bàn làm việc dùng chung xoay vòng theo từng lượt giao dịch.",
+      "confuseWith": "Không tương thích an toàn với `SET` cấp session, `TEMP TABLE`, `LISTEN/NOTIFY` và session advisory lock.",
+      "example": "SET LOCAL statement_timeout = '5s';",
+      "topic": "pg-extensions-ops"
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "cmp-json-vs-jsonb",
+      "title": "json vs jsonb",
+      "analogy": "`json` là lưu nguyên tờ giấy gốc; `jsonb` là nhập liệu vào sổ có mục lục.",
+      "columns": ["json", "jsonb"],
+      "rows": [
+        {
+          "aspect": "Cách lưu trữ",
+          "a": "Chuỗi văn bản gốc, giữ khoảng trắng và thứ tự key.",
+          "b": "Định dạng nhị phân đã parse, bỏ khoảng trắng/key trùng."
+        },
+        {
+          "aspect": "Tốc độ ghi",
+          "a": "Nhanh hơn nhẹ vì chỉ kiểm tra cú pháp.",
+          "b": "Tốn CPU hơn một chút để parse sang nhị phân."
+        },
+        {
+          "aspect": "Tốc độ đọc & lọc",
+          "a": "Chậm hơn do phải parse lại mỗi lần truy xuất.",
+          "b": "Nhanh hơn nhiều và hỗ trợ chỉ mục GIN."
+        },
+        {
+          "aspect": "Khi nên chọn",
+          "a": "Cần lưu nguyên bản payload audit/log thô.",
+          "b": "Mặc định cho dữ liệu JSON cần truy vấn."
+        }
+      ]
+    },
+    {
+      "id": "cmp-gin-vs-gist",
+      "title": "GIN vs GiST Index",
+      "analogy": "`GIN` giống mục lục từ khóa cuối sách; `GiST` giống bản đồ chia khung vùng.",
+      "columns": ["GIN", "GiST"],
+      "rows": [
+        {
+          "aspect": "Cấu trúc cốt lõi",
+          "a": "Chỉ mục đảo (inverted index) theo từng phần tử.",
+          "b": "Cây tìm kiếm cân bằng tổng quát (search tree)."
+        },
+        {
+          "aspect": "Thế mạnh truy vấn",
+          "a": "`jsonb`, `ARRAY`, Full-Text Search, `pg_trgm`.",
+          "b": "Không gian `PostGIS`, range overlap `&&`, kNN `<->`."
+        },
+        {
+          "aspect": "Chi phí cập nhật",
+          "a": "Nặng hơn khi ghi (giảm nhẹ bằng `fastupdate`).",
+          "b": "Thường cập nhật nhanh hơn `GIN`."
+        },
+        {
+          "aspect": "Hỗ trợ EXCLUDE",
+          "a": "Không dùng cho ràng buộc chống chồng lấp khoảng.",
+          "b": "Dùng trực tiếp cho `EXCLUDE USING gist`."
+        }
+      ]
+    },
+    {
+      "id": "cmp-view-vs-matview",
+      "title": "VIEW vs MATERIALIZED VIEW",
+      "analogy": "`VIEW` là công thức nấu lại mỗi bữa; `MATERIALIZED VIEW` là món nấu sẵn để tủ lạnh.",
+      "columns": ["VIEW", "MATERIALIZED VIEW"],
+      "rows": [
+        {
+          "aspect": "Lưu trữ đĩa",
+          "a": "Không lưu dữ liệu, chỉ lưu câu truy vấn.",
+          "b": "Lưu kết quả vật lý ra đĩa như bảng thật."
+        },
+        {
+          "aspect": "Độ mới dữ liệu",
+          "a": "Luôn mới nhất theo thời điểm chạy `SELECT`.",
+          "b": "Cố định cho đến khi gọi `REFRESH`."
+        },
+        {
+          "aspect": "Đánh chỉ mục riêng",
+          "a": "Không (chỉ tận dụng index của bảng gốc).",
+          "b": "Có thể tạo index B-Tree/GIN riêng trên kết quả."
+        },
+        {
+          "aspect": "Tình huống phù hợp",
+          "a": "Tái sử dụng logic SQL nhẹ, dữ liệu tức thời.",
+          "b": "Báo cáo tổng hợp nặng đọc nhiều, cập nhật định kỳ."
+        }
+      ]
+    },
+    {
+      "id": "cmp-streaming-vs-logical-rep",
+      "title": "Streaming vs Logical Replication",
+      "analogy": "Streaming sao nguyên ổ cứng; Logical chép các phiếu thay đổi của vài sổ được chọn.",
+      "columns": ["Streaming (Vật lý)", "Logical (Logic)"],
+      "rows": [
+        {
+          "aspect": "Phạm vi đồng bộ",
+          "a": "Toàn bộ cluster (mọi DB, bảng, DDL).",
+          "b": "Chọn lọc từng bảng (không tự sao chép DDL)."
+        },
+        {
+          "aspect": "Phiên bản PG",
+          "a": "Bắt buộc cùng major version và kiến trúc OS.",
+          "b": "Hoạt động tốt khác major version (hỗ trợ upgrade)."
+        },
+        {
+          "aspect": "Ghi trên bản sao",
+          "a": "Chỉ đọc (hot standby).",
+          "b": "Có thể có bảng/index riêng và ghi bình thường."
+        },
+        {
+          "aspect": "Mục đích chính",
+          "a": "HA failover, read replica, dự phòng thảm họa.",
+          "b": "CDC, đồng bộ một phần, nâng cấp zero-downtime."
+        }
+      ]
+    },
+    {
+      "id": "cmp-pgbouncer-session-vs-tx",
+      "title": "PgBouncer: Session vs Transaction Pooling",
+      "analogy": "Session giữ riêng bàn suốt buổi; Transaction xoay vòng bàn ngay khi ký xong giấy tờ.",
+      "columns": ["Session Pooling", "Transaction Pooling"],
+      "rows": [
+        {
+          "aspect": "Thời điểm trả kết nối",
+          "a": "Khi client ngắt kết nối hẳn.",
+          "b": "Ngay sau khi kết thúc mỗi transaction."
+        },
+        {
+          "aspect": "Khả năng gánh tải",
+          "a": "Thấp hơn, gần 1-1 với kết nối đang mở.",
+          "b": "Rất cao (hàng nghìn client trên vài chục backend)."
+        },
+        {
+          "aspect": "Tính năng session",
+          "a": "Hỗ trợ đầy đủ `SET`, `TEMP TABLE`, `LISTEN`.",
+          "b": "Cần tránh state cấp session; ưu tiên `SET LOCAL`."
+        },
+        {
+          "aspect": "Khuyến nghị",
+          "a": "Job giữ state phiên dài hoặc công cụ BI cũ.",
+          "b": "Mặc định cho REST/gRPC microservice."
+        }
+      ]
+    },
+    {
+      "id": "cmp-pgdump-vs-basebackup",
+      "title": "pg_dump vs pg_basebackup",
+      "analogy": "`pg_dump` xuất báo cáo có thể mở ở hệ mới; `pg_basebackup` chụp nguyên ổ đĩa máy chủ.",
+      "columns": ["pg_dump (Logical)", "pg_basebackup (Physical)"],
+      "rows": [
+        {
+          "aspect": "Định dạng đầu ra",
+          "a": "SQL text hoặc archive (`-Fc`, `-Fd`).",
+          "b": "Tập file nhị phân vật lý của toàn cluster."
+        },
+        {
+          "aspect": "Chọn lọc dữ liệu",
+          "a": "Linh hoạt theo DB, schema hoặc từng bảng.",
+          "b": "Sao lưu toàn bộ cluster, không tách lẻ bảng."
+        },
+        {
+          "aspect": "Hỗ trợ PITR/Standby",
+          "a": "Không (chỉ snapshot tại một thời điểm).",
+          "b": "Có — nền tảng trực tiếp cho PITR và standby."
+        },
+        {
+          "aspect": "Nâng cấp khác major",
+          "a": "Hỗ trợ thuận tiện (đưa sang PG mới hơn).",
+          "b": "Không (gắn chặt major version)."
+        }
+      ]
+    }
+  ]
+}
