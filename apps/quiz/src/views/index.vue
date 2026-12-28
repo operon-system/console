@@ -270,11 +270,21 @@ function notify(
       description: options.description,
       duration: options.duration,
     });
+    if (kernel.notifications?.push) {
+      void kernel.notifications.push({
+        body: options.description,
+        channels: ['in-app'],
+        severity,
+        title,
+      });
+    } else {
+      kernel.events?.notify(severity, title);
+    }
     return;
   }
   if (kernel.notifications?.push) {
     void kernel.notifications.push({
-      channels: ['toast'],
+      channels: ['in-app', 'toast'],
       severity,
       title,
     });

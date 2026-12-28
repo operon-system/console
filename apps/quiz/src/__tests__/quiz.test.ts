@@ -3,6 +3,7 @@ import { createApp, h, nextTick } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 
 import { setupOperonVxeTable } from '@operon/common-ui';
+import { createMockKernel, KERNEL_INJECTION_KEY } from '@operon/kernel';
 import { isAnswerCorrect } from '@operon/quiz-core';
 
 import { createPinia, setActivePinia } from 'pinia';
@@ -1233,6 +1234,105 @@ describe('@operon/quiz micro-app', () => {
     expect(installSpy).toHaveBeenCalledTimes(1);
     expect(router.currentRoute.value.name).toBe('QuizPlay');
     expect(router.currentRoute.value.params.id).toBe('quiz-pg-combo');
+
+    app.unmount();
+    host.remove();
+    vi.restoreAllMocks();
+  });
+
+  it('pushes an in-app bell notification when downloading a Hub pack', async () => {
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    const store = useQuizStore();
+
+    const availablePack = {
+      category: 'database',
+      description: 'Core internals',
+      difficulty: 'medium',
+      id: 'pg-bell',
+      language: 'vi',
+      questionCount: 10,
+      tags: ['postgresql'],
+      title: 'PostgreSQL Bell Test',
+      updatedAt: '2026-12-22',
+      version: 1,
+    };
+
+    const pushSpy = vi.fn().mockResolvedValue(undefined);
+    const mockKernel = createMockKernel({
+      notifications: {
+        getPermission: async () => 'default',
+        platform: 'web',
+        push: pushSpy,
+        requestPermission: async () => 'default',
+      },
+    });
+
+    vi.spyOn(quizRepo, 'listInstalledPacks').mockResolvedValue([]);
+    vi.spyOn(hubClient, 'isHubConfigured').mockReturnValue(true);
+    vi.spyOn(hubClient, 'readCachedHubCatalog').mockResolvedValue(null);
+    vi.spyOn(hubClient, 'fetchHubCatalog').mockResolvedValue([availablePack]);
+    vi.spyOn(hubClient, 'fetchHubPack').mockResolvedValue({
+      ...availablePack,
+      questions: [
+        {
+          correctIndices: [0],
+          options: ['A', 'B'],
+          question: 'What is WAL?',
+        },
+      ],
+    });
+    vi.spyOn(store, 'installPack').mockResolvedValue({
+      quizId: 'quiz-pg-bell',
+      version: 1,
+    });
+    vi.spyOn(hubClient, 'recordHubPackDownload').mockResolvedValue(1);
+
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { component: QuizIndexView, name: 'QuizIndex', path: '/' },
+        {
+          component: QuizIndexView,
+          name: 'QuizHub',
+          path: '/hub',
+          props: { initialTab: 'hub' },
+        },
+      ],
+    });
+    await router.push('/hub');
+    await router.isReady();
+
+    const host = document.createElement('div');
+    document.body.append(host);
+    const app = createApp({
+      render: () => h(QuizIndexView, { initialTab: 'hub' }),
+    });
+    app.provide(KERNEL_INJECTION_KEY, mockKernel);
+    setupOperonVxeTable(app);
+    app.use(pinia);
+    app.use(router);
+    app.mount(host);
+    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    await nextTick();
+
+    const downloadBtn = host.querySelector(
+      '[data-testid="hub-row-download"], [data-testid="hub-card-download"]',
+    ) as HTMLButtonElement | null;
+    expect(downloadBtn).not.toBeNull();
+    downloadBtn?.click();
+    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    await nextTick();
+
+    expect(pushSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        channels: ['in-app'],
+        severity: 'success',
+        title: expect.stringContaining('PostgreSQL Bell Test'),
+      }),
+    );
 
     app.unmount();
     host.remove();
