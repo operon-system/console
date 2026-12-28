@@ -102,7 +102,7 @@ export function usePlaySession({ onStopSpeech }: UsePlaySessionOptions) {
   );
   const loadKey = computed(
     () =>
-      `${quizId.value}|${mode.value}|${sessionStorageKey.value}|${topicFilter.value}`,
+      `${quizId.value}|${mode.value}|${sessionStorageKey.value}|${topicFilter.value}|${sessionOptions.value.kind ?? ''}`,
   );
   const isExamMode = computed(() => Boolean(sessionOptions.value.examMode));
 
@@ -528,6 +528,12 @@ export function usePlaySession({ onStopSpeech }: UsePlaySessionOptions) {
         rawQuestions = rawQuestions.filter((q) => q.topic === targetTopic);
       }
 
+      if (targetOptions.kind === 'code') {
+        rawQuestions = rawQuestions.filter((q) => q.mediaType === 'code');
+      } else if (targetOptions.kind === 'multi') {
+        rawQuestions = rawQuestions.filter((q) => q.questionType === 'multi');
+      }
+
       if (
         !isCrossDeck.value &&
         targetMode !== 'review_mistakes' &&
@@ -541,7 +547,7 @@ export function usePlaySession({ onStopSpeech }: UsePlaySessionOptions) {
       }
 
       const restored =
-        targetTopic || isCrossDeck.value
+        targetTopic || targetOptions.kind || isCrossDeck.value
           ? null
           : loadPlaySession(targetStorageKey, rawQuestions);
       if (restored) {

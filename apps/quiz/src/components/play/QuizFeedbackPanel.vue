@@ -18,18 +18,27 @@ import InlineCodeText from '../InlineCodeText.vue';
 
 defineOptions({ name: 'QuizFeedbackPanel' });
 
-const props = defineProps<{
-  isChecked: boolean;
-  isCurrentCorrect: boolean;
-  item: PlayQuestionItem;
-  selected: number[];
-  submitError: null | string;
-}>();
+const props = withDefaults(
+  defineProps<{
+    inlineOptionNotes?: boolean;
+    inlineTrace?: boolean;
+    isChecked: boolean;
+    isCurrentCorrect: boolean;
+    item: PlayQuestionItem;
+    selected: number[];
+    submitError: null | string;
+  }>(),
+  {
+    inlineOptionNotes: false,
+    inlineTrace: false,
+  },
+);
 
 const currentAnalogy = computed(() => props.item.question.analogy ?? '');
 const currentTrace = computed(() => props.item.question.trace ?? []);
 
 const wrongOptionNotes = computed(() => {
+  if (props.inlineOptionNotes) return [];
   const map = props.item.question.optionExplanations ?? {};
   const correctSet = new Set(props.item.question.correctIndices);
   return props.selected
@@ -89,7 +98,7 @@ const wrongOptionNotes = computed(() => {
     </div>
 
     <div
-      v-if="isChecked && currentTrace.length > 0"
+      v-if="isChecked && !inlineTrace && currentTrace.length > 0"
       class="mt-3.5 rounded-lg border border-border/70 bg-muted/40 px-3 py-2.5 text-sm text-foreground sm:mt-4"
       data-testid="quiz-trace"
     >

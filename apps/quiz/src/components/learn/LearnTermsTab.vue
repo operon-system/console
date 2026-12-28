@@ -6,8 +6,15 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import {
   Alert,
   AlertDescription,
+  Badge,
   Button,
   Progress,
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from '@operon-core/shadcn-ui';
 
 import { Volume2 } from '@lucide/vue';
@@ -35,6 +42,7 @@ interface LearnTermEntry {
 
 const termOrder = defineModel<string[]>('termOrder', { default: () => [] });
 const termIndex = defineModel<number>('termIndex', { default: 0 });
+const topicFilter = defineModel<string>('topicFilter', { default: 'all' });
 
 const KNOWN_STORAGE_KEY = 'operon-quiz-learn-known-v1';
 
@@ -58,9 +66,23 @@ function saveKnownKeys(keys: Set<string>) {
 const termFlipped = ref(false);
 const knownSet = ref<Set<string>>(loadKnownKeys());
 
+const topicOptions = computed(() => {
+  const counts = new Map<string, number>();
+  for (const entry of props.terms) {
+    const topic = entry.term.topic?.trim();
+    if (!topic) continue;
+    counts.set(topic, (counts.get(topic) ?? 0) + 1);
+  }
+  return [...counts.entries()].map(([value, count]) => ({ count, value }));
+});
+
 const orderedTerms = computed(() => {
-  if (termOrder.value.length === 0) return props.terms;
-  const byKey = new Map(props.terms.map((entry) => [entry.key, entry]));
+  const base =
+    topicFilter.value === 'all'
+      ? props.terms
+      : props.terms.filter((entry) => entry.term.topic === topicFilter.value);
+  if (termOrder.value.length === 0) return base;
+  const byKey = new Map(base.map((entry) => [entry.key, entry]));
   const seen = new Set<string>();
   const ordered: LearnTermEntry[] = [];
   for (const key of termOrder.value) {
@@ -70,11 +92,19 @@ const orderedTerms = computed(() => {
       seen.add(key);
     }
   }
-  for (const entry of props.terms) {
+  for (const entry of base) {
     if (!seen.has(entry.key)) ordered.push(entry);
   }
   return ordered;
 });
+
+watch(
+  () => topicFilter.value,
+  () => {
+    termIndex.value = 0;
+    termFlipped.value = false;
+  },
+);
 
 watch(
   () => orderedTerms.value.length,
@@ -165,14 +195,38 @@ function markKnown() {
   <div class="flex flex-col gap-3" data-testid="learn-terms">
     <template v-if="orderedTerms.length > 0">
       <div
-        class="flex items-center justify-between text-xs text-muted-foreground"
+        class="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground"
       >
-        <span>{{
-          $t('quiz.learnCards', {
-            done: knownCount,
-            total: orderedTerms.length,
-          })
-        }}</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <Select v-if="topicOptions.length >= 2" v-model="topicFilter">
+            <SelectTrigger
+              class="h-8 min-w-44 bg-card text-xs"
+              data-testid="learn-terms-topic-filter"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                <SelectItem value="all">
+                  {{ $t('quiz.learnAllTopics') }} ({{ terms.length }})
+                </SelectItem>
+                <SelectItem
+                  v-for="opt in topicOptions"
+                  :key="opt.value"
+                  :value="opt.value"
+                >
+                  {{ opt.value }} ({{ opt.count }})
+                </SelectItem>
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+          <span>{{
+            $t('quiz.learnCards', {
+              done: knownCount,
+              total: orderedTerms.length,
+            })
+          }}</span>
+        </div>
         <Button
           size="sm"
           variant="ghost"
@@ -187,11 +241,18 @@ function markKnown() {
       <button
         v-if="currentTerm && currentTermEntry"
         type="button"
-        class="relative flex min-h-60 w-full flex-col items-center justify-center gap-3 rounded-xl border border-border bg-card p-6 pt-14 text-center transition-colors touch-manipulation active:scale-[0.99] sm:p-8 sm:pt-14"
+        class="relative flex min-h-60 w-full flex-col items-center justify-center gap-3 rounded-xl border border-border bg-card p-6 pt-14 text-center transition-colors hover:border-primary/50 touch-manipulation active:scale-[0.99] sm:p-8 sm:pt-14"
         data-testid="learn-term-card"
         :aria-pressed="termFlipped"
         @click="termFlipped = !termFlipped"
       >
+        <Badge
+          v-if="currentTerm.topic"
+          variant="secondary"
+          class="absolute top-3 left-3 font-mono text-[11px] font-normal"
+        >
+          {{ currentTerm.topic }}
+        </Badge>
         <Button
           v-if="speechAvailable"
           type="button"
@@ -227,22 +288,27 @@ function markKnown() {
             v-if="currentTerm.analogy"
             class="max-w-[65ch] border-dashed border-primary/40 bg-primary/5 py-2 text-left"
           >
-            <AlertDescription class="text-sm leading-relaxed text-foreground">
+            <AlertDescription
+              class="text-xs leading-relaxed text-foreground sm:text-sm"
+            >
               <span class="font-semibold">
                 {{ $t('quiz.learnAnalogyLabel') }}:
               </span>
-              <span>{{ currentTerm.analogy }}</span>
+              <InlineCodeText :text="currentTerm.analogy" />
             </AlertDescription>
           </Alert>
-          <div
+          <Alert
             v-if="currentTerm.confuseWith"
-            class="max-w-[65ch] text-left text-xs text-muted-foreground"
+            class="max-w-[65ch] border-amber-500/50 bg-amber-500/10 py-2 text-left"
+            data-testid="learn-term-confuse"
           >
-            <span class="font-semibold">
-              {{ $t('quiz.learnConfuseLabel') }}:
-            </span>
-            <span>{{ currentTerm.confuseWith }}</span>
-          </div>
+            <AlertDescription class="text-xs leading-relaxed text-foreground">
+              <span class="font-semibold text-amber-700 dark:text-amber-300">
+                {{ $t('quiz.learnConfuseLabel') }}:
+              </span>
+              <InlineCodeText :text="currentTerm.confuseWith" />
+            </AlertDescription>
+          </Alert>
           <code
             v-if="currentTerm.example"
             class="max-w-full rounded bg-muted px-2.5 py-1.5 text-left font-mono text-xs whitespace-pre-wrap break-words"
@@ -297,30 +363,30 @@ function markKnown() {
           {{ termIndex + 1 }} / {{ orderedTerms.length }}
         </span>
       </div>
+
       <div
-        v-else-if="termIndex > 0 || orderedTerms.length > 1"
-        class="flex flex-wrap justify-center gap-1"
+        v-if="orderedTerms.length > 1"
+        class="flex flex-wrap gap-1.5 rounded-xl border border-border/70 bg-card p-3"
+        data-testid="learn-term-chips"
       >
-        <button
+        <Button
           v-for="(entry, idx) in orderedTerms"
           :key="entry.key"
           type="button"
-          class="flex min-h-9 min-w-8 items-center justify-center rounded-full touch-manipulation focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          size="sm"
+          :variant="idx === termIndex ? 'secondary' : 'outline'"
+          class="h-7 px-2 text-xs font-normal"
+          :class="[
+            idx === termIndex && 'border-primary text-foreground font-medium',
+            knownSet.has(entry.key) &&
+              idx !== termIndex &&
+              'border-emerald-500/50 text-emerald-700 dark:text-emerald-300',
+          ]"
           :aria-current="idx === termIndex ? 'true' : undefined"
-          :aria-label="entry.term.term"
           @click="gotoTerm(idx)"
         >
-          <span
-            aria-hidden="true"
-            class="size-2.5 rounded-full transition-colors"
-            :class="[
-              idx === termIndex ? 'bg-primary' : 'bg-muted-foreground/30',
-              knownSet.has(entry.key) && idx !== termIndex
-                ? 'bg-emerald-500'
-                : '',
-            ]"
-          ></span>
-        </button>
+          {{ entry.term.term }}
+        </Button>
       </div>
     </template>
   </div>

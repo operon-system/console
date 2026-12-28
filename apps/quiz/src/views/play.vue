@@ -15,8 +15,6 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-  CodeBlock,
-  CodeBlockContent,
   Progress,
   Skeleton,
 } from '@operon-core/shadcn-ui';
@@ -39,6 +37,7 @@ import {
 } from '@lucide/vue';
 
 import InlineCodeText from '../components/InlineCodeText.vue';
+import QuizCodeTraceBlock from '../components/play/QuizCodeTraceBlock.vue';
 import QuizFeedbackPanel from '../components/play/QuizFeedbackPanel.vue';
 import QuizPlayHeader from '../components/play/QuizPlayHeader.vue';
 import QuizQuestionGrid from '../components/play/QuizQuestionGrid.vue';
@@ -71,6 +70,13 @@ const safeImageUrl = computed(() => {
   if (q?.mediaType !== 'image_data' || !q.mediaContent) return null;
   return isSafeImageDataUrl(q.mediaContent) ? q.mediaContent : null;
 });
+
+function levelLabel(level?: string): string {
+  if (level === 'recognize') return $t('quiz.levelRecognize');
+  if (level === 'understand') return $t('quiz.levelUnderstand');
+  if (level === 'apply') return $t('quiz.levelApply');
+  return '';
+}
 
 watch(
   () => session.currentQuestion.value?.id,
@@ -244,7 +250,7 @@ usePlayShortcuts({
                 type="button"
                 size="sm"
                 variant="ghost"
-                class="h-7 shrink-0 gap-1 px-2 text-xs font-medium tabular-nums"
+                class="h-7 shrink-0 gap-1 px-2 text-xs font-medium tabular-nums lg:hidden"
                 :aria-expanded="showGrid"
                 data-testid="quiz-grid-toggle"
                 @click="showGrid = !showGrid"
@@ -259,9 +265,20 @@ usePlayShortcuts({
                   }}
                 </span>
               </Button>
+              <span
+                class="hidden shrink-0 text-xs font-medium tabular-nums lg:inline"
+              >
+                {{
+                  $t('quiz.questionProgress', {
+                    current: session.currentIndex.value + 1,
+                    total: session.sessionItems.value.length,
+                  })
+                }}
+              </span>
             </div>
             <QuizQuestionGrid
               v-if="showGrid"
+              class="lg:hidden"
               :checked-correct-map="session.checkedCorrectMap.value"
               :checked-map="session.checkedMap.value"
               :current-index="session.currentIndex.value"
@@ -272,8 +289,42 @@ usePlayShortcuts({
               @jump="handleJump"
             />
             <Progress :model-value="session.progressPct.value" />
+            <div
+              v-if="
+                session.currentQuestion.value.topic ||
+                session.currentQuestion.value.level ||
+                session.currentQuestion.value.points ||
+                session.currentQuestion.value.durationSeconds
+              "
+              class="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs text-muted-foreground"
+            >
+              <div class="flex flex-wrap items-center gap-1.5">
+                <Badge
+                  v-if="session.currentQuestion.value.topic"
+                  variant="secondary"
+                  class="font-mono text-[11px] font-normal"
+                >
+                  {{ session.currentQuestion.value.topic }}
+                </Badge>
+                <Badge
+                  v-if="levelLabel(session.currentQuestion.value.level)"
+                  variant="outline"
+                  class="text-[11px] font-normal"
+                >
+                  {{ levelLabel(session.currentQuestion.value.level) }}
+                </Badge>
+              </div>
+              <span class="tabular-nums">
+                {{
+                  $t('quiz.questionMeta', {
+                    points: session.currentQuestion.value.points,
+                    seconds: session.currentQuestion.value.durationSeconds,
+                  })
+                }}
+              </span>
+            </div>
             <CardTitle
-              class="w-full min-w-0 pt-1.5 text-base leading-relaxed break-words [overflow-wrap:anywhere] sm:pt-2 sm:text-xl sm:leading-snug"
+              class="w-full min-w-0 pt-1 text-base leading-relaxed break-words [overflow-wrap:anywhere] sm:text-xl sm:leading-snug"
             >
               <InlineCodeText :text="session.currentQuestion.value.question" />
             </CardTitle>
@@ -282,17 +333,15 @@ usePlayShortcuts({
           <CardContent
             class="flex flex-col gap-3.5 p-4 pt-0 sm:gap-4 sm:p-6 sm:pt-0"
           >
-            <CodeBlock
+            <QuizCodeTraceBlock
               v-if="
                 session.currentQuestion.value.mediaType === 'code' &&
                 session.currentQuestion.value.mediaContent
               "
-              size="sm"
-            >
-              <CodeBlockContent wrap class="text-xs sm:text-sm">
-                {{ session.currentQuestion.value.mediaContent }}
-              </CodeBlockContent>
-            </CodeBlock>
+              :code="session.currentQuestion.value.mediaContent"
+              :show-trace="session.isChecked.value && !session.isExamMode.value"
+              :trace="session.currentQuestion.value.trace"
+            />
             <img
               v-else-if="safeImageUrl"
               :src="safeImageUrl"
@@ -480,9 +529,12 @@ usePlayShortcuts({
                 :item="session.currentItem.value"
                 :selected="session.currentSelected.value"
                 :selection-hint="session.selectionHint.value"
+                show-inline-explanations
                 @select="session.selectOption"
               />
               <QuizFeedbackPanel
+                inline-option-notes
+                inline-trace
                 :is-checked="session.isChecked.value"
                 :is-current-correct="session.isCurrentCorrect.value"
                 :item="session.currentItem.value"
@@ -493,6 +545,29 @@ usePlayShortcuts({
           </CardContent>
         </div>
       </Card>
+
+      <div
+        v-if="
+          session.currentQuestion.value &&
+          session.currentItem.value &&
+          session.sessionItems.value.length > 1
+        "
+        class="hidden flex-col gap-2 rounded-xl border border-border bg-card p-3 lg:flex"
+      >
+        <span class="text-xs font-medium text-muted-foreground">
+          {{ $t('quiz.questionGridToggle') }}
+        </span>
+        <QuizQuestionGrid
+          :checked-correct-map="session.checkedCorrectMap.value"
+          :checked-map="session.checkedMap.value"
+          :current-index="session.currentIndex.value"
+          :flagged-map="session.flaggedMap.value"
+          :is-exam-mode="session.isExamMode.value"
+          :items="session.sessionItems.value"
+          :selected-map="session.selectedMap.value"
+          @jump="handleJump"
+        />
+      </div>
     </div>
 
     <template #footer>

@@ -22,9 +22,16 @@ import {
   Alert,
   AlertDescription,
   Button,
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Skeleton,
-  ToggleGroup,
-  ToggleGroupItem,
+  Tabs,
+  TabsList,
+  TabsTrigger,
 } from '@operon-core/shadcn-ui';
 
 import { CloudDownload, XCircle } from '@lucide/vue';
@@ -41,10 +48,12 @@ defineOptions({ name: 'LearnPanel' });
 const props = withDefaults(
   defineProps<{
     active?: boolean;
+    initialMode?: 'compare' | 'path' | 'terms';
     quizId?: string;
   }>(),
   {
     active: true,
+    initialMode: 'path',
     quizId: undefined,
   },
 );
@@ -67,20 +76,28 @@ const store = useQuizStore();
 const loading = ref(true);
 const loadError = ref<null | string>(null);
 const packs = ref<LearnPack[]>([]);
-const mode = ref<'compare' | 'path' | 'terms'>('path');
+const selectedPackId = ref('all');
+const mode = ref<'compare' | 'path' | 'terms'>(props.initialMode);
 const visitedModes = reactive({
-  compare: false,
-  path: true,
-  terms: false,
+  compare: props.initialMode === 'compare',
+  path: props.initialMode === 'path',
+  terms: props.initialMode === 'terms',
 });
 const termOrder = ref<string[]>([]);
 const termIndex = ref(0);
+const termTopicFilter = ref('all');
 let unmounted = false;
 let dirty = false;
 let hasLoadedOnce = false;
 
+const activePacks = computed(() =>
+  props.quizId || selectedPackId.value === 'all'
+    ? packs.value
+    : packs.value.filter((pack) => pack.quizId === selectedPackId.value),
+);
+
 const lessons = computed(() =>
-  packs.value.flatMap((pack) => {
+  activePacks.value.flatMap((pack) => {
     const topicCounts = new Map<string, number>();
     for (const q of pack.questions) {
       if (q.topic) {
@@ -97,7 +114,7 @@ const lessons = computed(() =>
 );
 
 const terms = computed(() =>
-  packs.value.flatMap((pack) =>
+  activePacks.value.flatMap((pack) =>
     pack.terms.map((term, idx) => ({
       key: `${pack.quizId}::${idx}::${term.term}`,
       term,
@@ -106,7 +123,7 @@ const terms = computed(() =>
 );
 
 const comparisons = computed(() =>
-  packs.value.flatMap((pack) => pack.comparisons),
+  activePacks.value.flatMap((pack) => pack.comparisons),
 );
 
 const hasAny = computed(
@@ -116,12 +133,36 @@ const hasAny = computed(
     comparisons.value.length > 0,
 );
 
+const modeCounts = computed(() => ({
+  compare: comparisons.value.length,
+  path: lessons.value.length,
+  terms: terms.value.length,
+}));
+
 function startTopic(quizId: string, topic: string) {
   void router.push({
     name: 'QuizPlay',
     params: { id: quizId },
     query: { topic },
   });
+}
+
+function handleOpenTerm(termName: string, quizId: string) {
+  if (
+    !props.quizId &&
+    selectedPackId.value === 'all' &&
+    packs.value.length > 1
+  ) {
+    selectedPackId.value = quizId;
+  }
+  termTopicFilter.value = 'all';
+  termOrder.value = [];
+  const targetIdx = terms.value.findIndex(
+    (entry) => entry.term.term === termName,
+  );
+  termIndex.value = Math.max(targetIdx, 0);
+  visitedModes.terms = true;
+  mode.value = 'terms';
 }
 
 function handleModeChange(val: unknown) {
@@ -250,33 +291,60 @@ onBeforeUnmount(() => {
     </div>
 
     <template v-else>
-      <div class="w-full shrink-0 overflow-x-auto">
-        <ToggleGroup
-          type="single"
-          variant="outline"
-          size="sm"
-          class="w-fit flex-nowrap"
-          data-testid="learn-mode-tabs"
-          :aria-label="$t('quiz.tabLearn')"
-          :model-value="mode"
-          @update:model-value="handleModeChange"
-        >
-          <ToggleGroupItem
-            v-for="m in ['path', 'terms', 'compare'] as const"
-            :key="m"
-            :value="m"
-            class="h-8 shrink-0 px-3 text-xs whitespace-nowrap"
-            :data-testid="`learn-mode-${m}`"
+      <div
+        class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border pb-0"
+      >
+        <div class="w-full shrink-0 overflow-x-auto sm:w-auto">
+          <Tabs
+            class="shrink-0"
+            :model-value="mode"
+            @update:model-value="handleModeChange"
           >
-            {{
-              m === 'path'
-                ? $t('quiz.learnPath')
-                : m === 'terms'
-                  ? $t('quiz.learnTerms')
-                  : $t('quiz.learnCompare')
-            }}
-          </ToggleGroupItem>
-        </ToggleGroup>
+            <TabsList
+              class="h-auto w-fit flex-nowrap justify-start gap-1 rounded-none bg-transparent p-0"
+              data-testid="learn-mode-tabs"
+              :aria-label="$t('quiz.tabLearn')"
+            >
+              <TabsTrigger
+                v-for="m in ['path', 'terms', 'compare'] as const"
+                :key="m"
+                :value="m"
+                class="h-9 shrink-0 rounded-none border-0 border-b-2 border-transparent bg-transparent px-3 text-xs font-medium whitespace-nowrap text-muted-foreground shadow-none hover:text-foreground data-[state=active]:border-b-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none sm:text-sm dark:data-[state=active]:border-x-0 dark:data-[state=active]:border-t-0 dark:data-[state=active]:border-b-primary dark:data-[state=active]:bg-transparent"
+                :data-testid="`learn-mode-${m}`"
+                @click="handleModeChange(m)"
+              >
+                {{
+                  m === 'path'
+                    ? $t('quiz.learnPath')
+                    : m === 'terms'
+                      ? $t('quiz.learnTerms')
+                      : $t('quiz.learnCompare')
+                }}
+                ({{ modeCounts[m] }})
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </div>
+
+        <Select v-if="!quizId && packs.length > 1" v-model="selectedPackId">
+          <SelectTrigger class="mb-1.5 h-8 max-w-60 bg-card text-xs">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              <SelectItem value="all">
+                {{ $t('quiz.learnAllPacks') }} ({{ packs.length }})
+              </SelectItem>
+              <SelectItem
+                v-for="pack in packs"
+                :key="pack.quizId"
+                :value="pack.quizId"
+              >
+                {{ pack.title }}
+              </SelectItem>
+            </SelectGroup>
+          </SelectContent>
+        </Select>
       </div>
 
       <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pb-2">
@@ -284,6 +352,7 @@ onBeforeUnmount(() => {
           v-if="visitedModes.path"
           v-show="mode === 'path'"
           :lessons="lessons"
+          @open-term="handleOpenTerm"
           @start-topic="startTopic"
         />
         <LearnTermsTab
@@ -291,6 +360,7 @@ onBeforeUnmount(() => {
           v-show="mode === 'terms'"
           v-model:term-index="termIndex"
           v-model:term-order="termOrder"
+          v-model:topic-filter="termTopicFilter"
           :terms="terms"
         />
         <LearnCompareTab

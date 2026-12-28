@@ -15,11 +15,14 @@ export interface PlayQuestionItem {
   question: QuizQuestionRecord;
 }
 
+export type PlayQuestionKind = 'code' | 'multi';
+
 export type PlaySourceMode = 'all' | 'mistakes' | 'unseen';
 
 export interface PlaySessionOptions {
   count?: number;
   examMode?: boolean;
+  kind?: PlayQuestionKind;
   limitMinutes?: number;
   seed?: string;
   shuffle?: boolean;
@@ -138,10 +141,13 @@ export function parsePlaySessionOptions(
     query.source === 'mistakes' || query.source === 'unseen'
       ? query.source
       : 'all';
+  const kind: PlayQuestionKind | undefined =
+    query.kind === 'code' || query.kind === 'multi' ? query.kind : undefined;
   const examMode = query.exam === '1' || query.exam === 'true';
   return {
     count,
     examMode: examMode || undefined,
+    kind,
     limitMinutes,
     seed,
     shuffle: shuffleQuestions || shuffleOptions,
@@ -156,6 +162,7 @@ export function buildPlayQueryParams(
 ): Record<string, string> {
   const q: Record<string, string> = {};
   if (options.count && options.count > 0) q.count = String(options.count);
+  if (options.kind) q.kind = options.kind;
   if (options.shuffleQuestions !== undefined) {
     q.shuffleQ = options.shuffleQuestions ? '1' : '0';
   }
