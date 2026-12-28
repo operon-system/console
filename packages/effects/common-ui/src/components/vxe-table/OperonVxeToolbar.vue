@@ -289,343 +289,359 @@ onBeforeUnmount(() => {
     <div
       class="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between"
     >
-      <div class="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
-        <div ref="searchWrapperRef" class="w-full sm:w-[230px] lg:w-[260px]">
-          <InputGroup class="bg-background h-8">
-            <InputGroupAddon align="inline-start" class="pointer-events-none">
-              <Search class="opacity-70" />
-            </InputGroupAddon>
-            <InputGroupInput
-              :model-value="localSearchQuery"
-              :placeholder="searchPlaceholder"
-              class="h-full text-ui-input"
-              @keydown.enter="flushSearchEmit(localSearchQuery)"
-              @update:model-value="handleSearchInput"
-            />
-            <InputGroupAddon align="inline-end">
-              <InputGroupButton
-                v-if="localSearchQuery"
-                size="icon-xs"
-                variant="ghost"
-                :aria-label="$t('common.clear')"
-                :title="$t('common.clear')"
-                @click="flushSearchEmit('')"
-              >
-                <X />
-              </InputGroupButton>
-              <Kbd v-else class="pointer-events-none text-ui-caption">/</Kbd>
-            </InputGroupAddon>
-          </InputGroup>
-        </div>
-
-        <TableFilterMenu
-          v-if="filterFields.length > 0"
-          :facet-counts="facetCounts"
-          :fields="filterFields"
-          :selected-filters="selectedFilters"
-          @clear-field="(columnId) => emit('clearFilterField', columnId)"
-          @toggle="(columnId, val) => emit('toggleFilter', columnId, val)"
-        />
-
-        <DropdownMenu
-          v-if="selectedCount > 0 && visibleBulkGroups.length > 0"
-          v-model:open="bulkOpen"
-        >
-          <DropdownMenuTrigger as-child>
-            <Button
-              variant="outline"
-              size="sm"
-              data-testid="vxe-bulk-trigger"
-              class="border-border/80 text-muted-foreground hover:text-foreground h-8 border font-normal transition-colors"
+      <div ref="searchWrapperRef" class="w-full shrink-0 lg:w-[260px]">
+        <InputGroup class="bg-background h-8">
+          <InputGroupAddon align="inline-start" class="pointer-events-none">
+            <Search class="opacity-70" />
+          </InputGroupAddon>
+          <InputGroupInput
+            :model-value="localSearchQuery"
+            :placeholder="searchPlaceholder"
+            class="h-full text-ui-input"
+            @keydown.enter="flushSearchEmit(localSearchQuery)"
+            @update:model-value="handleSearchInput"
+          />
+          <InputGroupAddon align="inline-end">
+            <InputGroupButton
+              v-if="localSearchQuery"
+              size="icon-xs"
+              variant="ghost"
+              :aria-label="$t('common.clear')"
+              :title="$t('common.clear')"
+              @click="flushSearchEmit('')"
             >
-              <span>{{ bulkLabel || $t('common.actions') }}</span>
-              <Badge
-                variant="secondary"
-                class="bg-muted text-muted-foreground ml-1.5 h-4 min-w-4 rounded-sm px-1 text-[10px] leading-none font-medium tabular-nums"
-              >
-                {{ selectedCount }}
-              </Badge>
-              <ChevronDown data-icon="inline-end" class="opacity-60" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" class="min-w-48 w-max max-w-64">
-            <template v-if="selectedLabel">
-              <DropdownMenuLabel class="text-xs font-medium">
-                {{ selectedLabel }}
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-            </template>
-            <ActionMenuItems
-              :groups="visibleBulkGroups"
-              item-class="text-xs"
-              test-id-prefix="vxe-bulk"
-              @select="handleBulkAction"
-            />
-            <template v-if="onClearSelection">
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                data-testid="vxe-bulk-clear"
-                class="text-xs"
-                @select="onClearSelection()"
-              >
-                <span
-                  v-if="
-                    showMenuIcons &&
-                    visibleBulkGroups.some((g) =>
-                      g.items.some((i) => Boolean(i.icon)),
-                    )
-                  "
-                  aria-hidden="true"
-                  class="inline-flex size-4 shrink-0 items-center justify-center"
-                >
-                  <X class="size-4" />
-                </span>
-                <span>{{ $t('common.clearSelection') }}</span>
-                <Kbd class="ml-auto text-[10px]">Esc</Kbd>
-              </DropdownMenuItem>
-            </template>
-          </DropdownMenuContent>
-        </DropdownMenu>
-
-        <slot name="filters-extra"></slot>
+              <X />
+            </InputGroupButton>
+            <Kbd
+              v-else
+              class="pointer-events-none hidden text-ui-caption sm:inline-flex"
+            >
+              /
+            </Kbd>
+          </InputGroupAddon>
+        </InputGroup>
       </div>
 
-      <div class="flex shrink-0 flex-wrap items-center gap-1.5">
-        <slot name="actions-extra"></slot>
+      <div
+        class="flex min-w-0 flex-1 flex-nowrap items-center justify-between gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:overflow-visible"
+        data-testid="vxe-toolbar-controls-row"
+      >
+        <div class="flex shrink-0 flex-nowrap items-center gap-1.5">
+          <TableFilterMenu
+            v-if="filterFields.length > 0"
+            :facet-counts="facetCounts"
+            :fields="filterFields"
+            :selected-filters="selectedFilters"
+            @clear-field="(columnId) => emit('clearFilterField', columnId)"
+            @toggle="(columnId, val) => emit('toggleFilter', columnId, val)"
+          />
 
-        <Button
-          v-if="onRefresh"
-          variant="outline"
-          size="icon-sm"
-          data-testid="vxe-toolbar-refresh"
-          class="text-muted-foreground hover:text-foreground"
-          :aria-label="$t('common.refresh')"
-          :aria-busy="loading || localRefreshing"
-          :title="$t('common.refresh')"
-          @click="void handleRefreshClick()"
-        >
-          <RefreshCw :class="(loading || localRefreshing) && 'animate-spin'" />
-        </Button>
+          <DropdownMenu
+            v-if="selectedCount > 0 && visibleBulkGroups.length > 0"
+            v-model:open="bulkOpen"
+          >
+            <DropdownMenuTrigger as-child>
+              <Button
+                variant="outline"
+                size="sm"
+                data-testid="vxe-bulk-trigger"
+                class="border-border/80 text-muted-foreground hover:text-foreground h-8 border font-normal transition-colors"
+              >
+                <span>{{ bulkLabel || $t('common.actions') }}</span>
+                <Badge
+                  variant="secondary"
+                  class="bg-muted text-muted-foreground ml-1.5 h-4 min-w-4 rounded-sm px-1 text-[10px] leading-none font-medium tabular-nums"
+                >
+                  {{ selectedCount }}
+                </Badge>
+                <ChevronDown data-icon="inline-end" class="opacity-60" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" class="min-w-48 w-max max-w-64">
+              <template v-if="selectedLabel">
+                <DropdownMenuLabel class="text-xs font-medium">
+                  {{ selectedLabel }}
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+              </template>
+              <ActionMenuItems
+                :groups="visibleBulkGroups"
+                item-class="text-xs"
+                test-id-prefix="vxe-bulk"
+                @select="handleBulkAction"
+              />
+              <template v-if="onClearSelection">
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  data-testid="vxe-bulk-clear"
+                  class="text-xs"
+                  @select="onClearSelection()"
+                >
+                  <span
+                    v-if="
+                      showMenuIcons &&
+                      visibleBulkGroups.some((g) =>
+                        g.items.some((i) => Boolean(i.icon)),
+                      )
+                    "
+                    aria-hidden="true"
+                    class="inline-flex size-4 shrink-0 items-center justify-center"
+                  >
+                    <X class="size-4" />
+                  </span>
+                  <span>{{ $t('common.clearSelection') }}</span>
+                  <Kbd class="ml-auto text-[10px]">Esc</Kbd>
+                </DropdownMenuItem>
+              </template>
+            </DropdownMenuContent>
+          </DropdownMenu>
 
-        <OperonTooltip v-if="onExportCsv && isCardMode" side="bottom">
-          <template #trigger>
-            <span class="inline-flex" tabindex="0">
+          <slot name="filters-extra"></slot>
+        </div>
+
+        <div class="flex shrink-0 flex-nowrap items-center gap-1.5">
+          <slot name="actions-extra"></slot>
+
+          <Button
+            v-if="onRefresh"
+            variant="outline"
+            size="icon-sm"
+            data-testid="vxe-toolbar-refresh"
+            class="text-muted-foreground hover:text-foreground"
+            :aria-label="$t('common.refresh')"
+            :aria-busy="loading || localRefreshing"
+            :title="$t('common.refresh')"
+            @click="void handleRefreshClick()"
+          >
+            <RefreshCw
+              :class="(loading || localRefreshing) && 'animate-spin'"
+            />
+          </Button>
+
+          <OperonTooltip v-if="onExportCsv && isCardMode" side="bottom">
+            <template #trigger>
+              <span class="inline-flex" tabindex="0">
+                <Button
+                  variant="outline"
+                  size="icon-sm"
+                  data-testid="vxe-toolbar-export"
+                  class="text-muted-foreground pointer-events-none"
+                  :aria-label="$t('common.table.exportCsvTableOnly')"
+                  disabled
+                >
+                  <Download />
+                </Button>
+              </span>
+            </template>
+            {{ $t('common.table.exportCsvTableOnly') }}
+          </OperonTooltip>
+          <Button
+            v-else-if="onExportCsv"
+            variant="outline"
+            size="icon-sm"
+            data-testid="vxe-toolbar-export"
+            class="text-muted-foreground hover:text-foreground"
+            :aria-label="$t('common.table.exportCsv')"
+            :title="$t('common.table.exportCsv')"
+            @click="onExportCsv()"
+          >
+            <Download />
+          </Button>
+
+          <DropdownMenu
+            v-if="isCardMode && onSortChange && sortOptions.length > 0"
+          >
+            <DropdownMenuTrigger as-child>
               <Button
                 variant="outline"
                 size="icon-sm"
-                data-testid="vxe-toolbar-export"
-                class="text-muted-foreground pointer-events-none"
-                :aria-label="$t('common.table.exportCsvTableOnly')"
-                disabled
+                data-testid="vxe-toolbar-sort"
+                :class="
+                  activeSortValue
+                    ? 'border-border bg-accent text-foreground'
+                    : 'text-muted-foreground hover:text-foreground'
+                "
+                :aria-label="$t('common.table.sortBy')"
+                :aria-pressed="Boolean(activeSortValue)"
+                :title="$t('common.table.sortBy')"
               >
-                <Download />
+                <ArrowUpDown />
               </Button>
-            </span>
-          </template>
-          {{ $t('common.table.exportCsvTableOnly') }}
-        </OperonTooltip>
-        <Button
-          v-else-if="onExportCsv"
-          variant="outline"
-          size="icon-sm"
-          data-testid="vxe-toolbar-export"
-          class="text-muted-foreground hover:text-foreground"
-          :aria-label="$t('common.table.exportCsv')"
-          :title="$t('common.table.exportCsv')"
-          @click="onExportCsv()"
-        >
-          <Download />
-        </Button>
-
-        <DropdownMenu
-          v-if="isCardMode && onSortChange && sortOptions.length > 0"
-        >
-          <DropdownMenuTrigger as-child>
-            <Button
-              variant="outline"
-              size="icon-sm"
-              data-testid="vxe-toolbar-sort"
-              :class="
-                activeSortValue
-                  ? 'border-border bg-accent text-foreground'
-                  : 'text-muted-foreground hover:text-foreground'
-              "
-              :aria-label="$t('common.table.sortBy')"
-              :aria-pressed="Boolean(activeSortValue)"
-              :title="$t('common.table.sortBy')"
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="end"
+              class="max-h-80 w-56 overflow-y-auto"
             >
-              <ArrowUpDown />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            align="end"
-            class="max-h-80 w-56 overflow-y-auto"
+              <DropdownMenuGroup>
+                <DropdownMenuLabel class="text-xs">
+                  {{ $t('common.table.sortBy') }}
+                </DropdownMenuLabel>
+                <DropdownMenuRadioGroup
+                  :model-value="activeSortValue"
+                  @update:model-value="handleSortValueChange"
+                >
+                  <DropdownMenuRadioItem value="" class="text-xs">
+                    <span>{{ $t('common.table.sortDefault') }}</span>
+                  </DropdownMenuRadioItem>
+                  <DropdownMenuSeparator />
+                  <template v-for="opt in sortOptions" :key="opt.field">
+                    <DropdownMenuRadioItem
+                      :value="`${opt.field}:asc`"
+                      class="text-xs"
+                    >
+                      <span class="truncate">
+                        {{ opt.title }} · {{ $t('common.table.asc') }}
+                      </span>
+                    </DropdownMenuRadioItem>
+                    <DropdownMenuRadioItem
+                      :value="`${opt.field}:desc`"
+                      class="text-xs"
+                    >
+                      <span class="truncate">
+                        {{ opt.title }} · {{ $t('common.table.desc') }}
+                      </span>
+                    </DropdownMenuRadioItem>
+                  </template>
+                </DropdownMenuRadioGroup>
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <ToggleGroup
+            v-if="onUpdateViewMode"
+            type="single"
+            variant="outline"
+            size="sm"
+            data-testid="vxe-toolbar-view-mode"
+            :aria-label="$t('common.table.viewMode')"
+            :model-value="viewMode"
+            @update:model-value="handleViewModeChange"
           >
-            <DropdownMenuGroup>
-              <DropdownMenuLabel class="text-xs">
-                {{ $t('common.table.sortBy') }}
-              </DropdownMenuLabel>
-              <DropdownMenuRadioGroup
-                :model-value="activeSortValue"
-                @update:model-value="handleSortValueChange"
+            <ToggleGroupItem
+              value="table"
+              data-testid="vxe-view-table"
+              class="h-8 px-2"
+              :aria-label="$t('common.table.viewTable')"
+              :title="$t('common.table.viewTable')"
+            >
+              <Table2 />
+            </ToggleGroupItem>
+            <ToggleGroupItem
+              value="card"
+              data-testid="vxe-view-card"
+              class="h-8 px-2"
+              :aria-label="$t('common.table.viewCard')"
+              :title="$t('common.table.viewCard')"
+            >
+              <LayoutGrid />
+            </ToggleGroupItem>
+          </ToggleGroup>
+
+          <DropdownMenu v-if="showDensity && !isCardMode">
+            <DropdownMenuTrigger as-child>
+              <Button
+                variant="outline"
+                size="icon-sm"
+                data-testid="vxe-toolbar-density"
+                class="text-muted-foreground hover:text-foreground"
+                :aria-label="$t('common.table.densityNormal')"
+                :title="$t('common.table.densityNormal')"
               >
-                <DropdownMenuRadioItem value="" class="text-xs">
-                  <span>{{ $t('common.table.sortDefault') }}</span>
+                <component :is="densityIcon" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" class="w-[180px]">
+              <DropdownMenuRadioGroup
+                :model-value="density"
+                @update:model-value="
+                  (val) => emit('update:density', val as VxeTableDensity)
+                "
+              >
+                <DropdownMenuRadioItem value="compact" class="text-xs">
+                  <span>{{ $t('common.table.densityCompact') }}</span>
                 </DropdownMenuRadioItem>
-                <DropdownMenuSeparator />
-                <template v-for="opt in sortOptions" :key="opt.field">
-                  <DropdownMenuRadioItem
-                    :value="`${opt.field}:asc`"
-                    class="text-xs"
-                  >
-                    <span class="truncate">
-                      {{ opt.title }} · {{ $t('common.table.asc') }}
-                    </span>
-                  </DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem
-                    :value="`${opt.field}:desc`"
-                    class="text-xs"
-                  >
-                    <span class="truncate">
-                      {{ opt.title }} · {{ $t('common.table.desc') }}
-                    </span>
-                  </DropdownMenuRadioItem>
-                </template>
+                <DropdownMenuRadioItem value="normal" class="text-xs">
+                  <span>{{ $t('common.table.densityNormal') }}</span>
+                </DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="comfortable" class="text-xs">
+                  <span>{{ $t('common.table.densityComfortable') }}</span>
+                </DropdownMenuRadioItem>
               </DropdownMenuRadioGroup>
-            </DropdownMenuGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
+            </DropdownMenuContent>
+          </DropdownMenu>
 
-        <ToggleGroup
-          v-if="onUpdateViewMode"
-          type="single"
-          variant="outline"
-          size="sm"
-          data-testid="vxe-toolbar-view-mode"
-          :aria-label="$t('common.table.viewMode')"
-          :model-value="viewMode"
-          @update:model-value="handleViewModeChange"
-        >
-          <ToggleGroupItem
-            value="table"
-            data-testid="vxe-view-table"
-            class="h-8 px-2"
-            :aria-label="$t('common.table.viewTable')"
-            :title="$t('common.table.viewTable')"
+          <Button
+            v-if="onToggleContextMenu && !isCardMode"
+            variant="outline"
+            size="icon-sm"
+            data-testid="vxe-toolbar-context-menu"
+            :class="
+              contextMenuEnabled
+                ? 'border-border bg-accent text-foreground'
+                : 'text-muted-foreground hover:text-foreground'
+            "
+            :aria-label="$t('common.table.contextMenu')"
+            :aria-pressed="contextMenuEnabled"
+            :title="$t('common.table.contextMenu')"
+            @click="onToggleContextMenu()"
           >
-            <Table2 />
-          </ToggleGroupItem>
-          <ToggleGroupItem
-            value="card"
-            data-testid="vxe-view-card"
-            class="h-8 px-2"
-            :aria-label="$t('common.table.viewCard')"
-            :title="$t('common.table.viewCard')"
+            <MousePointerClick />
+          </Button>
+
+          <Button
+            v-if="onToggleInfiniteScroll"
+            variant="outline"
+            size="icon-sm"
+            data-testid="vxe-toolbar-infinite-scroll"
+            :class="
+              infiniteScroll
+                ? 'border-border bg-accent text-foreground'
+                : 'text-muted-foreground hover:text-foreground'
+            "
+            :aria-label="$t('common.table.infiniteScroll')"
+            :aria-pressed="infiniteScroll"
+            :title="$t('common.table.infiniteScroll')"
+            @click="onToggleInfiniteScroll()"
           >
-            <LayoutGrid />
-          </ToggleGroupItem>
-        </ToggleGroup>
+            <InfinityIcon />
+          </Button>
 
-        <DropdownMenu v-if="showDensity && !isCardMode">
-          <DropdownMenuTrigger as-child>
-            <Button
-              variant="outline"
-              size="icon-sm"
-              data-testid="vxe-toolbar-density"
-              class="text-muted-foreground hover:text-foreground"
-              :aria-label="$t('common.table.densityNormal')"
-              :title="$t('common.table.densityNormal')"
-            >
-              <component :is="densityIcon" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" class="w-[180px]">
-            <DropdownMenuRadioGroup
-              :model-value="density"
-              @update:model-value="
-                (val) => emit('update:density', val as VxeTableDensity)
-              "
-            >
-              <DropdownMenuRadioItem value="compact" class="text-xs">
-                <span>{{ $t('common.table.densityCompact') }}</span>
-              </DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="normal" class="text-xs">
-                <span>{{ $t('common.table.densityNormal') }}</span>
-              </DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="comfortable" class="text-xs">
-                <span>{{ $t('common.table.densityComfortable') }}</span>
-              </DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
+          <Button
+            v-if="onToggleMaximize"
+            variant="outline"
+            size="icon-sm"
+            data-testid="vxe-toolbar-maximize"
+            class="text-muted-foreground hover:text-foreground"
+            :aria-label="
+              maximized
+                ? $t('common.windowRestore')
+                : $t('common.windowMaximize')
+            "
+            :title="
+              maximized
+                ? $t('common.windowRestore')
+                : $t('common.windowMaximize')
+            "
+            @click="onToggleMaximize()"
+          >
+            <Minimize2 v-if="maximized" />
+            <Maximize2 v-else />
+          </Button>
 
-        <Button
-          v-if="onToggleContextMenu && !isCardMode"
-          variant="outline"
-          size="icon-sm"
-          data-testid="vxe-toolbar-context-menu"
-          :class="
-            contextMenuEnabled
-              ? 'border-border bg-accent text-foreground'
-              : 'text-muted-foreground hover:text-foreground'
-          "
-          :aria-label="$t('common.table.contextMenu')"
-          :aria-pressed="contextMenuEnabled"
-          :title="$t('common.table.contextMenu')"
-          @click="onToggleContextMenu()"
-        >
-          <MousePointerClick />
-        </Button>
-
-        <Button
-          v-if="onToggleInfiniteScroll"
-          variant="outline"
-          size="icon-sm"
-          data-testid="vxe-toolbar-infinite-scroll"
-          :class="
-            infiniteScroll
-              ? 'border-border bg-accent text-foreground'
-              : 'text-muted-foreground hover:text-foreground'
-          "
-          :aria-label="$t('common.table.infiniteScroll')"
-          :aria-pressed="infiniteScroll"
-          :title="$t('common.table.infiniteScroll')"
-          @click="onToggleInfiniteScroll()"
-        >
-          <InfinityIcon />
-        </Button>
-
-        <Button
-          v-if="onToggleMaximize"
-          variant="outline"
-          size="icon-sm"
-          data-testid="vxe-toolbar-maximize"
-          class="text-muted-foreground hover:text-foreground"
-          :aria-label="
-            maximized ? $t('common.windowRestore') : $t('common.windowMaximize')
-          "
-          :title="
-            maximized ? $t('common.windowRestore') : $t('common.windowMaximize')
-          "
-          @click="onToggleMaximize()"
-        >
-          <Minimize2 v-if="maximized" />
-          <Maximize2 v-else />
-        </Button>
-
-        <VxeColumnSettingsPopover
-          v-if="columns.length > 0 && !isCardMode"
-          :columns="columns"
-          :columns-customized="columnsCustomized"
-          @reorder-columns="(order) => emit('reorderColumns', order)"
-          @reset-columns="emit('resetColumns')"
-          @toggle-column="
-            (field, visible) => emit('toggleColumn', field, visible)
-          "
-          @toggle-column-fixed="
-            (field, fixed) => emit('toggleColumnFixed', field, fixed)
-          "
-        />
+          <VxeColumnSettingsPopover
+            v-if="columns.length > 0 && !isCardMode"
+            :columns="columns"
+            :columns-customized="columnsCustomized"
+            @reorder-columns="(order) => emit('reorderColumns', order)"
+            @reset-columns="emit('resetColumns')"
+            @toggle-column="
+              (field, visible) => emit('toggleColumn', field, visible)
+            "
+            @toggle-column-fixed="
+              (field, fixed) => emit('toggleColumnFixed', field, fixed)
+            "
+          />
+        </div>
       </div>
     </div>
 

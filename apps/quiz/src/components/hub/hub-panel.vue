@@ -27,12 +27,19 @@ import {
   Button,
   CardDescription,
   CardTitle,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
   Spinner,
   ToggleGroup,
   ToggleGroupItem,
 } from '@operon-core/shadcn-ui';
 
 import {
+  ChevronDown,
   CloudDownload,
   Download,
   Eye,
@@ -363,32 +370,79 @@ function handleCellDblclick(
           >
             <template #filters-extra>
               <div
-                class="flex max-w-full items-center gap-1.5 overflow-x-auto"
+                class="flex shrink-0 items-center"
                 data-testid="hub-rank-strip"
               >
-                <Trophy
-                  class="size-3.5 shrink-0 text-muted-foreground"
-                  aria-hidden="true"
-                />
-                <ToggleGroup
-                  type="single"
-                  variant="outline"
-                  size="sm"
-                  class="shrink-0"
-                  :aria-label="$t('quiz.hubRankLabel')"
-                  :model-value="sortField === 'downloads' ? downloadPeriod : ''"
-                  @update:model-value="handleRankToggle"
-                >
-                  <ToggleGroupItem
-                    v-for="period in DOWNLOAD_PERIODS"
-                    :key="period"
-                    :value="period"
-                    :data-testid="`hub-rank-${period}`"
-                    class="h-8 whitespace-nowrap px-2.5 text-xs"
+                <DropdownMenu>
+                  <DropdownMenuTrigger as-child>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      class="h-8 gap-1 px-2 text-xs whitespace-nowrap sm:hidden"
+                      :class="
+                        sortField === 'downloads'
+                          ? 'border-primary/40 bg-primary/5 font-medium text-foreground'
+                          : 'font-normal text-muted-foreground hover:text-foreground'
+                      "
+                      data-testid="hub-rank-mobile-trigger"
+                    >
+                      <Trophy data-icon="inline-start" />
+                      <span>{{
+                        sortField === 'downloads'
+                          ? downloadPeriodLabel(downloadPeriod)
+                          : $t('quiz.hubRankLabel')
+                      }}</span>
+                      <ChevronDown data-icon="inline-end" class="opacity-60" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" class="w-40">
+                    <DropdownMenuGroup>
+                      <DropdownMenuRadioGroup
+                        :model-value="
+                          sortField === 'downloads' ? downloadPeriod : ''
+                        "
+                        @update:model-value="handleRankToggle"
+                      >
+                        <DropdownMenuRadioItem
+                          v-for="period in DOWNLOAD_PERIODS"
+                          :key="period"
+                          :value="period"
+                          class="text-xs"
+                        >
+                          {{ downloadPeriodLabel(period) }}
+                        </DropdownMenuRadioItem>
+                      </DropdownMenuRadioGroup>
+                    </DropdownMenuGroup>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+
+                <div class="hidden items-center gap-1.5 sm:flex">
+                  <Trophy
+                    class="size-3.5 shrink-0 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  <ToggleGroup
+                    type="single"
+                    variant="outline"
+                    size="sm"
+                    class="shrink-0"
+                    :aria-label="$t('quiz.hubRankLabel')"
+                    :model-value="
+                      sortField === 'downloads' ? downloadPeriod : ''
+                    "
+                    @update:model-value="handleRankToggle"
                   >
-                    {{ downloadPeriodLabel(period) }}
-                  </ToggleGroupItem>
-                </ToggleGroup>
+                    <ToggleGroupItem
+                      v-for="period in DOWNLOAD_PERIODS"
+                      :key="period"
+                      :value="period"
+                      :data-testid="`hub-rank-${period}`"
+                      class="h-8 whitespace-nowrap px-2.5 text-xs"
+                    >
+                      {{ downloadPeriodLabel(period) }}
+                    </ToggleGroupItem>
+                  </ToggleGroup>
+                </div>
               </div>
             </template>
           </OperonVxeToolbar>

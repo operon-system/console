@@ -115,21 +115,23 @@ function handleToggleActiveField(value: string) {
         variant="outline"
         size="sm"
         data-testid="data-table-filter-trigger"
+        :aria-label="$t('common.filter')"
+        :title="$t('common.filter')"
         :class="
           cn(
-            'h-8 border font-normal transition-colors',
+            'h-8 shrink-0 border font-normal transition-colors',
             activeFieldCount > 0
-              ? 'border-primary/40 bg-primary/5 text-foreground font-medium'
-              : 'border-border/80 text-muted-foreground hover:text-foreground',
+              ? 'border-primary/40 bg-primary/5 text-foreground px-2 font-medium sm:px-3'
+              : 'border-border/80 text-muted-foreground hover:text-foreground w-8 px-0 sm:w-auto sm:px-3',
           )
         "
       >
         <ListFilter data-icon="inline-start" class="opacity-70" />
-        <span>{{ $t('common.filter') }}</span>
+        <span class="hidden sm:inline">{{ $t('common.filter') }}</span>
         <span
           v-if="activeFieldCount > 0"
           data-testid="data-table-filter-active-dot"
-          class="bg-primary ml-1.5 size-1.5 rounded-full"
+          class="bg-primary ml-1 size-1.5 rounded-full sm:ml-1.5"
         ></span>
       </Button>
     </PopoverTrigger>
