@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { MAX_PACK_BYTES } from '@operon/quiz-core';
 
 import {
+  auditPackCatalog,
   loadAndValidatePacks,
   parsePublishArgs,
   resolvePackFiles,
@@ -590,5 +591,47 @@ describe('pack-files validation & flag parsing', () => {
       assert.equal(loaded[0].expectedId, 'sample-pack');
       assert.equal(loaded[0].payload.id, 'sample-pack');
     });
+  });
+
+  it('warns when pack title contains redundant parenthetical counts or language', () => {
+    const result = auditPackCatalog([
+      {
+        payload: {
+          category: 'database',
+          id: 'sql-test',
+          questions: [],
+          title: 'SQL: Indexing (60 câu)',
+        },
+      },
+      {
+        payload: {
+          category: 'java',
+          id: 'java-test',
+          questions: [],
+          title: 'OOP Basics (tiếng Anh)',
+        },
+      },
+      {
+        payload: {
+          category: 'java',
+          id: 'java-vn-test',
+          questions: [],
+          title: 'Debug Basics (VN)',
+        },
+      },
+      {
+        payload: {
+          category: 'math',
+          id: 'math-clean',
+          questions: [],
+          title: 'Đếm & So sánh số 0–10',
+        },
+      },
+    ]);
+    assert.deepEqual(result.errors, []);
+    assert.equal(result.warnings.length, 3);
+    assert.match(result.warnings[0], /sql-test/);
+    assert.match(result.warnings[1], /java-test/);
+    assert.match(result.warnings[2], /java-vn-test/);
   });
 });

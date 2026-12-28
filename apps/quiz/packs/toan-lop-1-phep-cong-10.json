@@ -2,13 +2,13 @@
   "$schema": "./quiz-pack.schema.json",
   "id": "toan-lop-1-phep-cong-10",
   "slug": "toan-lop-1-phep-cong-10",
-  "title": "Toán lớp 1: Phép cộng trong phạm vi 10",
+  "title": "Phép cộng trong phạm vi 10",
   "description": "Luyện tính nhẩm cộng, tìm số ẩn và so sánh biểu thức cộng trong phạm vi 10. Có giải thích sau mỗi câu.",
   "category": "math",
   "difficulty": "easy",
   "language": "vi",
   "published": true,
-  "tags": ["lop-1", "toan-lop-1", "gdpt-2018"],
+  "tags": ["lop-1", "gdpt-2018"],
   "questions": [
     {
       "question": "Phép tính nào dưới đây có kết quả LỚN NHẤT?",

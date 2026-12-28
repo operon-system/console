@@ -2,13 +2,13 @@
   "$schema": "./quiz-pack.schema.json",
   "id": "tieng-trung-giao-tiep-sinh-ton-vi",
   "slug": "tieng-trung-giao-tiep-sinh-ton-vi",
-  "title": "Tiếng Trung sinh tồn: 6 Tình huống giao tiếp",
+  "title": "6 Tình huống giao tiếp",
   "description": "30 câu hội thoại thực tế nhiều dòng (có giải thích từng câu thoại) qua 6 tình huống sinh tồn: chào hỏi, gọi món, hỏi đường, mua sắm, số điện thoại và bắt xe taxi. Kèm 6 bài học, 18 thuật ngữ và 2 bảng so sánh.",
   "category": "chinese",
   "difficulty": "easy",
   "language": "zh-CN",
   "published": true,
-  "tags": ["tieng-trung", "nguoi-moi", "giao-tiep", "hsk-1"],
+  "tags": ["nguoi-moi", "giao-tiep", "hsk-1"],
   "logo": "/logos/chinese.svg",
   "lessons": [
     {

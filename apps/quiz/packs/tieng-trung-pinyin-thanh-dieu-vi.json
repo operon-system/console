@@ -2,13 +2,13 @@
   "$schema": "./quiz-pack.schema.json",
   "id": "tieng-trung-pinyin-thanh-dieu-vi",
   "slug": "tieng-trung-pinyin-thanh-dieu-vi",
-  "title": "Tiếng Trung cơ bản: Pinyin & Thanh điệu",
+  "title": "Pinyin & Thanh điệu",
   "description": "30 câu trắc nghiệm cho người Việt mới học về thanh mẫu, vận mẫu, 4 thanh điệu + thanh nhẹ, quy tắc đặt dấu thanh và biến điệu cơ bản (3+3, 不, 一). Kèm biểu đồ cao độ SVG, 5 bài học, 18 thuật ngữ và 4 bảng so sánh.",
   "category": "chinese",
   "difficulty": "easy",
   "language": "zh-CN",
   "published": true,
-  "tags": ["tieng-trung", "nguoi-moi", "pinyin", "thanh-dieu"],
+  "tags": ["nguoi-moi", "pinyin", "thanh-dieu"],
   "logo": "/logos/chinese.svg",
   "lessons": [
     {

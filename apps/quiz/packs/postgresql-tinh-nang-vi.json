@@ -2,7 +2,7 @@
   "$schema": "./quiz-pack.schema.json",
   "id": "postgresql-tinh-nang-vi",
   "slug": "postgresql-tinh-nang-vi",
-  "title": "PostgreSQL: Kiến trúc, kiểu dữ liệu & tính năng cốt lõi (30 câu)",
+  "title": "PostgreSQL: Kiến trúc, kiểu dữ liệu & tính năng cốt lõi",
   "description": "Bài học và 30 câu hỏi thực chiến giúp hiểu trọn phần mềm PostgreSQL: kiến trúc tiến trình & WAL, kiểu dữ liệu (jsonb, range, array, generated), chỉ mục đa dạng (B-Tree, GIN, GiST, BRIN) & FTS, MVCC/VACUUM, tính năng đặc trưng (RLS, UPSERT, LISTEN/NOTIFY, Partitioning, EXCLUSION) và hệ sinh thái extension (PostGIS, pgvector, pg_stat_statements, replication). Kèm 6 bài học, 18 thuật ngữ và 6 bảng so sánh.",
   "category": "database",
   "difficulty": "medium",

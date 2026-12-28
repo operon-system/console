@@ -2,7 +2,7 @@
   "$schema": "./quiz-pack.schema.json",
   "id": "sql-deep-dive-vi",
   "slug": "sql-deep-dive-vi",
-  "title": "SQL chuyên sâu: Indexing, MVCC, Locking & Tuning (60 câu)",
+  "title": "SQL: Indexing, MVCC, Locking & Tuning",
   "description": "60 câu trắc nghiệm chuyên sâu về SQL thực chiến (PostgreSQL, MySQL InnoDB, MS SQL): thứ tự thực thi, NULL/JOIN, Window Function/CTE, B-Tree/GIN/sargability, MVCC & isolation levels, locking/deadlock, EXPLAIN ANALYZE, phân trang, vacuum/bloat và migration không downtime. Kèm 7 bài học, 24 thuật ngữ và 6 bảng so sánh.",
   "category": "database",
   "difficulty": "hard",

@@ -2,13 +2,13 @@
   "$schema": "./quiz-pack.schema.json",
   "id": "tieng-trung-de-tong-hop-hsk-1-2-3-vi",
   "slug": "tieng-trung-de-tong-hop-hsk-1-2-3-vi",
-  "title": "Đề thi thử tổng hợp HSK 1–2–3 (60 câu)",
+  "title": "Đề thi thử tổng hợp HSK 1–2–3",
   "description": "Bộ đề tổng hợp 60 câu ôn luyện toàn diện HSK 1–2–3 cho người Việt (phù hợp Random 20, Exam mode và mã seed): Pinyin & biến điệu (一/不/3+3), bộ thủ & chữ dễ nhầm, từ vựng & lượng từ, ngữ pháp 的/得/地 & 把/被, sắp xếp câu, hội thoại thực tế và 3 đoạn đọc hiểu ngắn. Kèm 5 bài học, 20 thẻ thuật ngữ và 4 bảng so sánh.",
   "category": "chinese",
   "difficulty": "hard",
   "language": "zh-CN",
   "published": true,
-  "tags": ["tieng-trung", "tong-hop", "hsk-1", "hsk-2", "hsk-3"],
+  "tags": ["tong-hop", "hsk-1", "hsk-2", "hsk-3"],
   "logo": "/logos/chinese.svg",
   "lessons": [
     {
@@ -1157,7 +1157,10 @@
           "line": 1,
           "note": "(1) trước danh từ 同学 -> 的; (2) trước động từ 答题 -> 地."
         },
-        { "line": 2, "note": "(3) sau động từ 考 dẫn mức độ -> 得." }
+        {
+          "line": 2,
+          "note": "(3) sau động từ 考 dẫn mức độ -> 得."
+        }
       ]
     },
     {
@@ -1185,7 +1188,10 @@
         "3": "Đảo sai 别 và 忘了."
       },
       "trace": [
-        { "line": 1, "note": "Khung: 别忘了 + [把 + 你的护照 + 放好]。" }
+        {
+          "line": 1,
+          "note": "Khung: 别忘了 + [把 + 你的护照 + 放好]。"
+        }
       ]
     },
     {
@@ -1213,8 +1219,14 @@
         "3": "Bẫy cuối câu: còn thừa chữ 了 hoàn thành đi chung với 没."
       },
       "trace": [
-        { "line": 1, "note": "Khẳng định: 被 + 弟弟 + 弄坏了." },
-        { "line": 2, "note": "Phủ định: 没 + 被 + 弟弟 + 弄坏 (bỏ 了)." }
+        {
+          "line": 1,
+          "note": "Khẳng định: 被 + 弟弟 + 弄坏了."
+        },
+        {
+          "line": 2,
+          "note": "Phủ định: 没 + 被 + 弟弟 + 弄坏 (bỏ 了)."
+        }
       ]
     },
     {
@@ -1282,12 +1294,18 @@
         "2": "ĐÚNG: câu tồn hiện miêu tả 20 học sinh đang ngồi trong lớp dùng 坐着."
       },
       "trace": [
-        { "line": 1, "note": "ĐÚNG cấu trúc: 从来没 + V + 过 + O." },
+        {
+          "line": 1,
+          "note": "ĐÚNG cấu trúc: 从来没 + V + 过 + O."
+        },
         {
           "line": 2,
           "note": "SAI: 每天 (thói quen) không dùng 了 hoàn thành."
         },
-        { "line": 3, "note": "ĐÚNG: câu tồn hiện dùng 坐着." },
+        {
+          "line": 3,
+          "note": "ĐÚNG: câu tồn hiện dùng 坐着."
+        },
         {
           "line": 4,
           "note": "SAI: trật tự đúng là 去了两次北京 hoặc 去过两次北京."
@@ -1438,11 +1456,26 @@
           "line": 2,
           "note": "昨天: thời gian đứng đầu câu (hoặc ngay sau 我)."
         },
-        { "line": 4, "note": "我: chủ ngữ." },
-        { "line": 3, "note": "在图书馆: địa điểm trước động từ." },
-        { "line": 5, "note": "跟朋友: đối tượng cùng hành động." },
-        { "line": 6, "note": "一起: phó từ đứng sát trước động từ." },
-        { "line": 1, "note": "复习汉语: cụm V+O chốt cuối câu." }
+        {
+          "line": 4,
+          "note": "我: chủ ngữ."
+        },
+        {
+          "line": 3,
+          "note": "在图书馆: địa điểm trước động từ."
+        },
+        {
+          "line": 5,
+          "note": "跟朋友: đối tượng cùng hành động."
+        },
+        {
+          "line": 6,
+          "note": "一起: phó từ đứng sát trước động từ."
+        },
+        {
+          "line": 1,
+          "note": "复习汉语: cụm V+O chốt cuối câu."
+        }
       ]
     },
     {
@@ -1470,8 +1503,14 @@
         "3": "Không hề nhắc tới giảm giá hay thẻ ngân hàng."
       },
       "trace": [
-        { "line": 1, "note": "买单 (tính tiền) + 不要放辣 (đừng bỏ cay)." },
-        { "line": 2, "note": "一共45元 + hỏi chọn WeChat Pay hay Alipay." }
+        {
+          "line": 1,
+          "note": "买单 (tính tiền) + 不要放辣 (đừng bỏ cay)."
+        },
+        {
+          "line": 2,
+          "note": "一共45元 + hỏi chọn WeChat Pay hay Alipay."
+        }
       ]
     },
     {
@@ -1499,7 +1538,10 @@
         "3": "Không nhắc tới xe buýt."
       },
       "trace": [
-        { "line": 1, "note": "A hỏi đường tới ga tàu điện (地铁站)." },
+        {
+          "line": 1,
+          "note": "A hỏi đường tới ga tàu điện (地铁站)."
+        },
         {
           "line": 2,
           "note": "一直往前走 (đi thẳng) -> 十字路口 (ngã tư) -> 往右拐 (rẽ phải)."
@@ -1535,7 +1577,10 @@
           "line": 1,
           "note": "Lý do: 出差 (công tác) -> 改到 下周二 上午九点."
         },
-        { "line": 2, "note": "B xác nhận sẽ thông báo cho mọi người." }
+        {
+          "line": 2,
+          "note": "B xác nhận sẽ thông báo cho mọi người."
+        }
       ]
     },
     {
@@ -1563,8 +1608,14 @@
         "3": "Không phải giảm 8 tệ."
       },
       "trace": [
-        { "line": 1, "note": "原价 500 元 (giá gốc 500 tệ)." },
-        { "line": 2, "note": "打八折 = 500 × 0.8 = 400 元." }
+        {
+          "line": 1,
+          "note": "原价 500 元 (giá gốc 500 tệ)."
+        },
+        {
+          "line": 2,
+          "note": "打八折 = 500 × 0.8 = 400 元."
+        }
       ]
     },
     {
@@ -1592,7 +1643,10 @@
         "3": "Không hề yêu cầu nhập viện."
       },
       "trace": [
-        { "line": 1, "note": "Triệu chứng: 发烧 (sốt), 嗓子疼 (đau họng)." },
+        {
+          "line": 1,
+          "note": "Triệu chứng: 发烧 (sốt), 嗓子疼 (đau họng)."
+        },
         {
           "line": 2,
           "note": "Chẩn đoán: 感冒 (cảm); lời dặn: 吃药, 喝热水, 少吃辣."
@@ -1628,7 +1682,10 @@
           "line": 1,
           "note": "明天上午 + 私事 (việc riêng) + 请半天假 (nghỉ nửa ngày)."
         },
-        { "line": 2, "note": "Đồng ý và nhắc gửi bài qua email (邮件)." }
+        {
+          "line": 2,
+          "note": "Đồng ý và nhắc gửi bài qua email (邮件)."
+        }
       ]
     },
     {
@@ -1687,7 +1744,10 @@
         "3": "Chuyến đi vẫn diễn ra vì đã mua vé."
       },
       "trace": [
-        { "line": 1, "note": "Chốt câu cuối: 下午如果下雨就在咖啡馆聊天." }
+        {
+          "line": 1,
+          "note": "Chốt câu cuối: 下午如果下雨就在咖啡馆聊天."
+        }
       ]
     },
     {
@@ -1806,7 +1866,10 @@
         "3": "Không đề cập thời điểm cấm thanh toán."
       },
       "trace": [
-        { "line": 1, "note": "不过提醒: 不要随便 + 把密码 + 告诉 + 陌生人。" }
+        {
+          "line": 1,
+          "note": "不过提醒: 不要随便 + 把密码 + 告诉 + 陌生人。"
+        }
       ]
     }
   ]

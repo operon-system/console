@@ -2,13 +2,13 @@
   "$schema": "./quiz-pack.schema.json",
   "id": "tieng-trung-thanh-ngu-va-da-am-vi",
   "slug": "tieng-trung-thanh-ngu-va-da-am-vi",
-  "title": "Tiếng Trung HSK 3: Thành ngữ (成语), Chữ đa âm & Bẫy Hán–Việt",
+  "title": "Thành ngữ, Chữ đa âm & Bẫy Hán–Việt",
   "description": "25 câu luyện sâu 12 thành ngữ 4 chữ quen thuộc (成语), 12 chữ Hán đa âm hay nhầm (好, 长, 行, 发, 还, 着, 了, 得, 乐, 觉, 重, 少) và 6 bẫy từ Hán–Việt tinh vi (小心, 爱人, 方便, 勉强, 厉害, 厉害了). Kèm 4 bài học, 20 thẻ thuật ngữ và 4 bảng so sánh.",
   "category": "chinese",
   "difficulty": "hard",
   "language": "zh-CN",
   "published": true,
-  "tags": ["tieng-trung", "thanh-ngu", "da-am", "han-viet", "hsk-3"],
+  "tags": ["thanh-ngu", "da-am", "han-viet", "hsk-3"],
   "logo": "/logos/chinese.svg",
   "lessons": [
     {
@@ -496,10 +496,22 @@
         "2": "SAI: 半途而废 là bỏ dở giữa chừng, không thể đi chung với 坚持下去."
       },
       "trace": [
-        { "line": 1, "note": "ĐÚNG: 不能半途而废 (đừng bỏ giữa chừng)." },
-        { "line": 2, "note": "SAI: khen điểm tuyệt đối không dùng 井底之蛙." },
-        { "line": 3, "note": "SAI: bỏ cuộc mâu thuẫn với kiên trì." },
-        { "line": 4, "note": "ĐÚNG: nêm quá tay làm hỏng -> 画蛇添足。" }
+        {
+          "line": 1,
+          "note": "ĐÚNG: 不能半途而废 (đừng bỏ giữa chừng)."
+        },
+        {
+          "line": 2,
+          "note": "SAI: khen điểm tuyệt đối không dùng 井底之蛙."
+        },
+        {
+          "line": 3,
+          "note": "SAI: bỏ cuộc mâu thuẫn với kiên trì."
+        },
+        {
+          "line": 4,
+          "note": "ĐÚNG: nêm quá tay làm hỏng -> 画蛇添足。"
+        }
       ]
     },
     {
@@ -643,8 +655,14 @@
         "3": "Sai ở 行李 (không đọc hángli)."
       },
       "trace": [
-        { "line": 1, "note": "银行 -> yínháng (ngân hàng)." },
-        { "line": 2, "note": "行李 -> xíngli (hành lý)." }
+        {
+          "line": 1,
+          "note": "银行 -> yínháng (ngân hàng)."
+        },
+        {
+          "line": 2,
+          "note": "行李 -> xíngli (hành lý)."
+        }
       ]
     },
     {
@@ -699,7 +717,10 @@
           "line": 1,
           "note": "(1) 还没 -> hái méi (vẫn chưa); (2) 还给 -> huán gěi (trả lại cho)."
         },
-        { "line": 2, "note": "Nghĩa tổng thể: vẫn chưa trả sách." }
+        {
+          "line": 2,
+          "note": "Nghĩa tổng thể: vẫn chưa trả sách."
+        }
       ]
     },
     {
@@ -798,12 +819,18 @@
           "line": 1,
           "note": "ĐÚNG: yīnyuè (nhạc), juéde (cảm thấy), kuàilè (vui)."
         },
-        { "line": 2, "note": "SAI: 睡觉 phải đọc shuìjiào." },
+        {
+          "line": 2,
+          "note": "SAI: 睡觉 phải đọc shuìjiào."
+        },
         {
           "line": 3,
           "note": "ĐÚNG: zhòngyào (quan trọng), chóngxīn (làm lại)."
         },
-        { "line": 4, "note": "ĐÚNG: shàonián (thiếu niên), shǎo (ít)." }
+        {
+          "line": 4,
+          "note": "ĐÚNG: shàonián (thiếu niên), shǎo (ít)."
+        }
       ]
     },
     {
@@ -927,7 +954,10 @@
           "line": 1,
           "note": "真厉害！ -> khen giỏi thật (học nửa năm đã đọc tiểu thuyết)."
         },
-        { "line": 2, "note": "厉害了 -> khẩu ngữ cảm thán quá đỉnh/cực giỏi." }
+        {
+          "line": 2,
+          "note": "厉害了 -> khẩu ngữ cảm thán quá đỉnh/cực giỏi."
+        }
       ]
     }
   ]

@@ -57,6 +57,7 @@ import {
   categoryLabel,
   difficultyLabel,
   difficultyVariant,
+  extractContextualTags,
   formatShortDate,
   resolvePackLogo,
   tagLabel,
@@ -476,6 +477,17 @@ onMounted(() => {
                 <span class="truncate">{{ quiz.title }}</span>
               </Button>
               <Badge
+                v-for="tag in extractContextualTags(quiz.tags)"
+                :key="tag"
+                as="button"
+                type="button"
+                variant="secondary"
+                class="shrink-0 cursor-pointer px-1.5 py-0 text-[10px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                @click.stop="toggleFilter('tags', tag)"
+              >
+                {{ tagLabel(tag) }}
+              </Badge>
+              <Badge
                 v-if="inProgressMap[quiz.id]"
                 variant="secondary"
                 class="shrink-0 px-1.5 py-0 text-[10px] font-medium tabular-nums"
@@ -686,6 +698,17 @@ onMounted(() => {
                 @click="toggleFilter('category', quiz.category || 'general')"
               >
                 {{ categoryLabel(quiz.category) }}
+              </Badge>
+              <Badge
+                v-for="tag in extractContextualTags(quiz.tags)"
+                :key="tag"
+                as="button"
+                type="button"
+                variant="secondary"
+                class="cursor-pointer font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                @click="toggleFilter('tags', tag)"
+              >
+                {{ tagLabel(tag) }}
               </Badge>
               <Badge
                 as="button"

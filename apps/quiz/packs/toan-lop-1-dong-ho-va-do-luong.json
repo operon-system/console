@@ -2,13 +2,13 @@
   "$schema": "./quiz-pack.schema.json",
   "id": "toan-lop-1-dong-ho-va-do-luong",
   "slug": "toan-lop-1-dong-ho-va-do-luong",
-  "title": "Toán lớp 1: Xem đồng hồ, Ngày & Đo độ dài (cm)",
+  "title": "Xem đồng hồ, Ngày & Đo độ dài cm",
   "description": "Xem giờ đúng trên đồng hồ kim, các ngày trong tuần và đo độ dài bằng xăng-ti-mét. Có giải thích sau mỗi câu.",
   "category": "math",
   "difficulty": "medium",
   "language": "vi",
   "published": true,
-  "tags": ["lop-1", "toan-lop-1", "gdpt-2018"],
+  "tags": ["lop-1", "gdpt-2018"],
   "questions": [
     {
       "question": "Chữ viết tắt của đơn vị đo độ dài \"xăng-ti-mét\" là gì?",

@@ -130,6 +130,9 @@ function normalizeQuestionText(text) {
     .replaceAll(/\s+/g, ' ');
 }
 
+const REDUNDANT_TITLE_PAREN_RE =
+  /\(\s*(?:\d+\s*câu|vn|en|tiếng\s+anh|tiếng\s+việt)\s*\)/iu;
+
 export function auditPackCatalog(packs) {
   const errors = [];
   const warnings = [];
@@ -140,6 +143,11 @@ export function auditPackCatalog(packs) {
     if (!ALLOWED_PACK_CATEGORIES.has(payload.category)) {
       errors.push(
         `Pack '${payload.id}' uses disallowed category '${payload.category}'. Allowed: ${[...ALLOWED_PACK_CATEGORIES].toSorted().join(', ')}.`,
+      );
+    }
+    if (REDUNDANT_TITLE_PAREN_RE.test(String(payload.title ?? ''))) {
+      warnings.push(
+        `Pack '${payload.id}' title contains redundant parenthetical metadata: '${payload.title}'. Use question_count/language/tags instead.`,
       );
     }
     for (const q of payload.questions) {

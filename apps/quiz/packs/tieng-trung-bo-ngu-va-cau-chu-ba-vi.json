@@ -2,13 +2,13 @@
   "$schema": "./quiz-pack.schema.json",
   "id": "tieng-trung-bo-ngu-va-cau-chu-ba-vi",
   "slug": "tieng-trung-bo-ngu-va-cau-chu-ba-vi",
-  "title": "Tiếng Trung HSK 3: Bổ ngữ, chữ 把, 被 và 的/得/地",
+  "title": "Bổ ngữ, chữ 把, 被 và 的/得/地",
   "description": "25 câu luyện sâu ngữ pháp HSK 3 cho người Việt: câu chữ 把, câu bị động 被, trợ từ 的/得/地, bổ ngữ kết quả, xu hướng, khả năng và động thái 了/过/着. Gồm câu hỏi nhiều đáp án tìm lỗi sai, phân tích câu từng dòng, 5 bài học, 18 thẻ thuật ngữ và 4 bảng so sánh.",
   "category": "chinese",
   "difficulty": "hard",
   "language": "zh-CN",
   "published": true,
-  "tags": ["tieng-trung", "bo-ngu", "ngu-phap", "hsk-3"],
+  "tags": ["bo-ngu", "ngu-phap", "hsk-3"],
   "logo": "/logos/chinese.svg",
   "lessons": [
     {
@@ -365,9 +365,18 @@
           "line": 1,
           "note": "Đủ S + 把 + O xác định + V + 在桌子上了 -> ĐÚNG."
         },
-        { "line": 2, "note": "Thiếu bổ ngữ/nơi chốn sau 放 -> SAI." },
-        { "line": 3, "note": "没 bị chen sau 把 -> SAI." },
-        { "line": 4, "note": "看见 không tạo tác động xử trí -> SAI." }
+        {
+          "line": 2,
+          "note": "Thiếu bổ ngữ/nơi chốn sau 放 -> SAI."
+        },
+        {
+          "line": 3,
+          "note": "没 bị chen sau 把 -> SAI."
+        },
+        {
+          "line": 4,
+          "note": "看见 không tạo tác động xử trí -> SAI."
+        }
       ]
     },
     {
@@ -394,10 +403,22 @@
         "2": "Câu này ĐÚNG: động từ năng nguyện 想 đặt trước 把 và 洗干净 có bổ ngữ kết quả 干净."
       },
       "trace": [
-        { "line": 1, "note": "SAI: 没 phải đứng trước 把 -> 他没把作业做完。" },
-        { "line": 2, "note": "ĐÚNG: có bổ ngữ kết quả 关上." },
-        { "line": 3, "note": "ĐÚNG: 想 đứng trước 把, có bổ ngữ 干净." },
-        { "line": 4, "note": "SAI: 放 đứng một mình, thiếu nơi chốn/kết quả." }
+        {
+          "line": 1,
+          "note": "SAI: 没 phải đứng trước 把 -> 他没把作业做完。"
+        },
+        {
+          "line": 2,
+          "note": "ĐÚNG: có bổ ngữ kết quả 关上."
+        },
+        {
+          "line": 3,
+          "note": "ĐÚNG: 想 đứng trước 把, có bổ ngữ 干净."
+        },
+        {
+          "line": 4,
+          "note": "SAI: 放 đứng một mình, thiếu nơi chốn/kết quả."
+        }
       ]
     },
     {
@@ -464,7 +485,10 @@
           "line": 1,
           "note": "看见 là tri giác, không xử trí -> KHÔNG dùng 把."
         },
-        { "line": 2, "note": "喝完 làm sữa biến mất -> đổi sang 把 được." },
+        {
+          "line": 2,
+          "note": "喝完 làm sữa biến mất -> đổi sang 把 được."
+        },
         {
           "line": 3,
           "note": "弄脏 làm váy đổi trạng thái -> đổi sang 把 được."
@@ -495,7 +519,10 @@
         "3": "Sai cấu trúc: 在厨房 không đứng trước động từ xu hướng 进 kiểu này."
       },
       "trace": [
-        { "line": 1, "note": "请把这些水果搬 + 进 + 厨房(nơi chốn) + 去。" },
+        {
+          "line": 1,
+          "note": "请把这些水果搬 + 进 + 厨房(nơi chốn) + 去。"
+        },
         {
           "line": 2,
           "note": "Ý nghĩa hướng hành động đi xa người nói vào trong bếp."
@@ -569,8 +596,14 @@
           "line": 2,
           "note": "ĐÚNG: lược tác nhân sau 被 hợp lệ, 已经 trước 被."
         },
-        { "line": 3, "note": "SAI: 没 phải đứng trước 被 -> 他没被老师批评。" },
-        { "line": 4, "note": "ĐÚNG: đủ cấu trúc bị động chuẩn." }
+        {
+          "line": 3,
+          "note": "SAI: 没 phải đứng trước 被 -> 他没被老师批评。"
+        },
+        {
+          "line": 4,
+          "note": "ĐÚNG: đủ cấu trúc bị động chuẩn."
+        }
       ]
     },
     {
@@ -620,7 +653,10 @@
           "line": 1,
           "note": "Cụm cố định: 已经 (trạng thái) + 被 + 警察 (tác nhân)."
         },
-        { "line": 2, "note": "Ghép câu: 那辆自行车已经被警察找到了。" }
+        {
+          "line": 2,
+          "note": "Ghép câu: 那辆自行车已经被警察找到了。"
+        }
       ]
     },
     {
@@ -675,7 +711,10 @@
           "line": 1,
           "note": "(1) trước danh từ 老师 -> 的; (2) trước động từ 解释 -> 地."
         },
-        { "line": 2, "note": "(3) sau động từ 听, trước bổ ngữ 很明白 -> 得." }
+        {
+          "line": 2,
+          "note": "(3) sau động từ 听, trước bổ ngữ 很明白 -> 得."
+        }
       ]
     },
     {
@@ -702,13 +741,22 @@
         "2": "ĐÚNG: 有意思 là định ngữ đứng trước danh từ 书 nên dùng 的."
       },
       "trace": [
-        { "line": 1, "note": "ĐÚNG: V+O+V+得+bổ ngữ." },
+        {
+          "line": 1,
+          "note": "ĐÚNG: V+O+V+得+bổ ngữ."
+        },
         {
           "line": 2,
           "note": "SAI: trước động từ 跳 phải là 地, không phải 的."
         },
-        { "line": 3, "note": "ĐÚNG: định ngữ trước danh từ 书 dùng 的." },
-        { "line": 4, "note": "SAI: sau động từ 跑 trước bổ ngữ phải là 得." }
+        {
+          "line": 3,
+          "note": "ĐÚNG: định ngữ trước danh từ 书 dùng 的."
+        },
+        {
+          "line": 4,
+          "note": "SAI: sau động từ 跑 trước bổ ngữ phải là 得."
+        }
       ]
     },
     {
@@ -736,8 +784,14 @@
         "3": "Sai: 地 không dùng để dẫn bổ ngữ 很漂亮 sau danh từ."
       },
       "trace": [
-        { "line": 1, "note": "V (写) + O (汉字) + lặp V (写) + 得 + 很漂亮." },
-        { "line": 2, "note": "Cách rút gọn khác cũng đúng: 他汉字写得很漂亮。" }
+        {
+          "line": 1,
+          "note": "V (写) + O (汉字) + lặp V (写) + 得 + 很漂亮."
+        },
+        {
+          "line": 2,
+          "note": "Cách rút gọn khác cũng đúng: 他汉字写得很漂亮。"
+        }
       ]
     },
     {
@@ -876,10 +930,22 @@
         "3": "SAI: 楼 là danh từ nơi chốn, không được đứng sau 上去."
       },
       "trace": [
-        { "line": 1, "note": "ĐÚNG: 走 + 进 + 教室 + 来." },
-        { "line": 2, "note": "SAI: 教室 đặt sai sau 进来." },
-        { "line": 3, "note": "ĐÚNG: 跑 + 上 + 楼 + 去." },
-        { "line": 4, "note": "SAI: 楼 đặt sai sau 上去." }
+        {
+          "line": 1,
+          "note": "ĐÚNG: 走 + 进 + 教室 + 来."
+        },
+        {
+          "line": 2,
+          "note": "SAI: 教室 đặt sai sau 进来."
+        },
+        {
+          "line": 3,
+          "note": "ĐÚNG: 跑 + 上 + 楼 + 去."
+        },
+        {
+          "line": 4,
+          "note": "SAI: 楼 đặt sai sau 上去."
+        }
       ]
     },
     {
@@ -925,8 +991,14 @@
         "3": "Không tồn tại kiểu ghép 去了过 cạnh nhau như vậy."
       },
       "trace": [
-        { "line": 1, "note": "A hỏi hiện Tiểu Vương có ở nhà không." },
-        { "line": 2, "note": "B báo 不在 -> cần 去...了 (đã đi và chưa về)." }
+        {
+          "line": 1,
+          "note": "A hỏi hiện Tiểu Vương có ở nhà không."
+        },
+        {
+          "line": 2,
+          "note": "B báo 不在 -> cần 去...了 (đã đi và chưa về)."
+        }
       ]
     },
     {
@@ -979,8 +1051,14 @@
           "line": 2,
           "note": "SAI: 每天 (thói quen) không dùng 了 -> 他每天都去公司。"
         },
-        { "line": 3, "note": "ĐÚNG: trải nghiệm quá khứ có 过 + số lần." },
-        { "line": 4, "note": "ĐÚNG: trạng thái tĩnh trên tường dùng 着." }
+        {
+          "line": 3,
+          "note": "ĐÚNG: trải nghiệm quá khứ có 过 + số lần."
+        },
+        {
+          "line": 4,
+          "note": "ĐÚNG: trạng thái tĩnh trên tường dùng 着."
+        }
       ]
     },
     {

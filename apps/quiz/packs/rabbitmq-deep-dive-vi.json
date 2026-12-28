@@ -2,7 +2,7 @@
   "$schema": "./quiz-pack.schema.json",
   "id": "rabbitmq-deep-dive-vi",
   "slug": "rabbitmq-deep-dive-vi",
-  "title": "RabbitMQ chuyên sâu: AMQP, Reliability, DLX & Quorum (60 câu)",
+  "title": "RabbitMQ: AMQP, Reliability, DLX & Quorum",
   "description": "60 câu trắc nghiệm chuyên sâu về RabbitMQ production: kiến trúc Exchange/Binding/Routing, Publisher Confirms & manual ACK, QoS/prefetch & backpressure, TTL/DLX/DLQ/delayed retry & poison message, Classic vs Quorum vs Stream queue, RPC/Outbox/bảo mật và so sánh thực chiến với Kafka & Redis Streams. Kèm 7 bài học, 24 thuật ngữ và 6 bảng so sánh.",
   "category": "messaging",
   "difficulty": "hard",

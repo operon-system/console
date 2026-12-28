@@ -1,3 +1,4 @@
+/* cspell:ignore nguoi */
 import type { TableFilterOption } from '@operon/common-ui';
 
 import { isSafeLogo } from '@operon/quiz-core';
@@ -18,6 +19,38 @@ export function categoryLabel(category: string): string {
 export function tagLabel(tag: string): string {
   const key = KNOWN_TAG_I18N_KEYS[tag];
   return key ? $t(key) : tag;
+}
+
+const CONTEXTUAL_TAG_EXACT_PRIORITY: Record<string, number> = {
+  'core-java': 200,
+  jvm: 201,
+  'nguoi-moi': 300,
+};
+
+function contextualTagRank(tag: string): number {
+  const lopMatch = /^lop-(\d+)$/.exec(tag);
+  if (lopMatch) return Number(lopMatch[1]);
+  const hskMatch = /^hsk-(\d+)$/.exec(tag);
+  if (hskMatch) return 100 + Number(hskMatch[1]);
+  return CONTEXTUAL_TAG_EXACT_PRIORITY[tag] ?? Number.POSITIVE_INFINITY;
+}
+
+/** Pick up to `max` priority grade/level/track tags (`lop-*`, `hsk-*`, `core-java`, `jvm`, `nguoi-moi`) for compact display beside titles. */
+export function extractContextualTags(
+  tags?: readonly string[],
+  max = 2,
+): string[] {
+  if (!tags || tags.length === 0 || max <= 0) return [];
+  const unique = new Set<string>();
+  for (const raw of tags) {
+    const normalized = raw.trim().toLowerCase();
+    if (Number.isFinite(contextualTagRank(normalized))) {
+      unique.add(normalized);
+    }
+  }
+  return [...unique]
+    .toSorted((a, b) => contextualTagRank(a) - contextualTagRank(b))
+    .slice(0, max);
 }
 
 export function difficultyLabel(difficulty: string): string {

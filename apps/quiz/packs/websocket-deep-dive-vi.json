@@ -2,7 +2,7 @@
   "$schema": "./quiz-pack.schema.json",
   "id": "websocket-deep-dive-vi",
   "slug": "websocket-deep-dive-vi",
-  "title": "WebSocket chuyên sâu: Scaling, Backpressure & Security (60 câu)",
+  "title": "WebSocket: Scaling, Backpressure & Security",
   "description": "60 câu trắc nghiệm chuyên sâu về WebSocket & hệ thống real-time production: handshake HTTP/RFC 6455 & framing, heartbeat/idle timeout/graceful close, scaling với Redis/Kafka backplane, reconnect jitter & sync snapshot+delta, backpressure/OOM/binary/epoll, bảo mật CSWSH/auth/rate-limit và so sánh SSE/Long Polling/WebRTC + client lifecycle React/Vue. Kèm 7 bài học, 24 thuật ngữ và 6 bảng so sánh.",
   "category": "realtime",
   "difficulty": "hard",

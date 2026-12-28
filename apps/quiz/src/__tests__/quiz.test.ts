@@ -16,6 +16,7 @@ import LearnPanel from '../components/learn/LearnPanel.vue';
 import QuizShareDialog from '../components/QuizShareDialog.vue';
 import {
   difficultyLabel,
+  extractContextualTags,
   questionCountBucket,
   resolvePackLogo,
 } from '../components/table/quiz-filter-helpers';
@@ -397,6 +398,25 @@ describe('@operon/quiz micro-app', () => {
     expect(
       resolvePackLogo({ category: 'history', tags: ['world'] }),
     ).toBeNull();
+  });
+
+  it('extracts up to 2 prioritized contextual level/grade tags', () => {
+    expect(extractContextualTags(undefined)).toEqual([]);
+    expect(extractContextualTags(['gdpt-2018', 'dai-so', 'lop-7'])).toEqual([
+      'lop-7',
+    ]);
+    expect(
+      extractContextualTags(['nguoi-moi', 'hsk-3', 'hsk-1', 'hsk-2', 'hsk-1']),
+    ).toEqual(['hsk-1', 'hsk-2']);
+    expect(
+      extractContextualTags(['interview', 'oop', 'core-java', 'java']),
+    ).toEqual(['core-java']);
+    expect(
+      extractContextualTags(['concurrency', 'jvm', 'lop-9', 'nguoi-moi']),
+    ).toEqual(['lop-9', 'jvm']);
+    expect(extractContextualTags(['nguoi-moi', 'pinyin'])).toEqual([
+      'nguoi-moi',
+    ]);
   });
 
   it('auto-opens onboarding dialog only in standalone mode until dismissed', async () => {

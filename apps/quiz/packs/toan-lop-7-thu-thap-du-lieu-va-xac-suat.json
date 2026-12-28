@@ -2,20 +2,13 @@
   "$schema": "./quiz-pack.schema.json",
   "id": "toan-lop-7-thu-thap-du-lieu-va-xac-suat",
   "slug": "toan-lop-7-thu-thap-du-lieu-va-xac-suat",
-  "title": "Toán lớp 7: Thu thập dữ liệu, Biểu đồ & Xác suất",
+  "title": "Thu thập dữ liệu, Biểu đồ & Xác suất",
   "description": "Chuyên đề phân loại dữ liệu, biểu đồ hình quạt tròn, biểu đồ đoạn thẳng, biến cố ngẫu nhiên và xác suất theo GDPT 2018. Có giải thích sau mỗi câu.",
   "category": "math",
   "difficulty": "easy",
   "language": "vi",
   "published": true,
-  "tags": [
-    "lop-7",
-    "toan-lop-7",
-    "gdpt-2018",
-    "ha-noi",
-    "de-kiem-tra",
-    "thong-ke-xac-suat"
-  ],
+  "tags": ["lop-7", "gdpt-2018", "ha-noi", "de-kiem-tra", "thong-ke-xac-suat"],
   "questions": [
     {
       "question": "Dữ liệu nào sau đây là dữ liệu số (số liệu)?",

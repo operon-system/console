@@ -2,13 +2,13 @@
   "$schema": "./quiz-pack.schema.json",
   "id": "toan-lop-1-cong-tru-100",
   "slug": "toan-lop-1-cong-tru-100",
-  "title": "Toán lớp 1: Cộng, trừ trong phạm vi 100",
+  "title": "Cộng, trừ trong phạm vi 100",
   "description": "Cộng trừ số tròn chục, phép tính không nhớ và so sánh biểu thức đến 100. Có giải thích sau mỗi câu.",
   "category": "math",
   "difficulty": "medium",
   "language": "vi",
   "published": true,
-  "tags": ["lop-1", "toan-lop-1", "gdpt-2018"],
+  "tags": ["lop-1", "gdpt-2018"],
   "questions": [
     {
       "question": "Điền dấu thích hợp: 42 + 31 ... 95 - 22",

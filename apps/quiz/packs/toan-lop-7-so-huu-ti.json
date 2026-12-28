@@ -2,7 +2,7 @@
   "$schema": "./quiz-pack.schema.json",
   "id": "toan-lop-7-so-huu-ti",
   "slug": "toan-lop-7-so-huu-ti",
-  "title": "Toán lớp 7: Số hữu tỉ",
+  "title": "Số hữu tỉ",
   "description": "Chuyên đề tập hợp số hữu tỉ ℚ, so sánh, các phép tính cộng trừ nhân chia, lũy thừa với số mũ tự nhiên và bài toán thực tế. Có giải thích sau mỗi câu.",
   "category": "math",
   "difficulty": "easy",
@@ -10,7 +10,6 @@
   "published": true,
   "tags": [
     "lop-7",
-    "toan-lop-7",
     "gdpt-2018",
     "ha-noi",
     "de-kiem-tra",

@@ -2,13 +2,13 @@
   "$schema": "./quiz-pack.schema.json",
   "id": "toan-lop-1-tong-hop-100",
   "slug": "toan-lop-1-tong-hop-100",
-  "title": "Toán lớp 1: 100 câu tổng hợp",
+  "title": "100 câu tổng hợp",
   "description": "100 câu tổng hợp toàn bộ Toán lớp 1: số đến 100, cộng trừ, hình học, xem đồng hồ, đo độ dài, giải toán có lời văn và tư duy logic. Có giải thích sau mỗi câu.",
   "category": "math",
   "difficulty": "medium",
   "language": "vi",
   "published": true,
-  "tags": ["lop-1", "toan-lop-1", "gdpt-2018", "tong-hop"],
+  "tags": ["lop-1", "gdpt-2018", "tong-hop"],
   "questions": [
     {
       "question": "Sắp xếp 8, 3, 10, 5 từ LỚN đến BÉ, số đứng thứ hai là:",

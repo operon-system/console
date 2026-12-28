@@ -2,13 +2,13 @@
   "$schema": "./quiz-pack.schema.json",
   "id": "tieng-trung-xep-cau-vi",
   "slug": "tieng-trung-xep-cau-vi",
-  "title": "Tiếng Trung: Xếp câu & Trật tự từ HSK 2",
+  "title": "Xếp câu & Trật tự từ",
   "description": "25 câu xếp các mảnh từ bị xáo trộn thành câu tiếng Trung chuẩn ngữ pháp (công thức Chủ ngữ + Thời gian + Địa điểm + Động từ + Tân ngữ, câu dùng 在, trợ từ 吗/呢, phó từ 也/都 và làm quen câu chữ 把). Kèm 4 bài học, 10 thẻ từ, 3 bảng so sánh và giải thích từng mảnh theo dòng.",
   "category": "chinese",
   "difficulty": "medium",
   "language": "zh-CN",
   "published": true,
-  "tags": ["tieng-trung", "xep-cau", "ngu-phap", "hsk-2"],
+  "tags": ["xep-cau", "ngu-phap", "hsk-2"],
   "logo": "/logos/chinese.svg",
   "lessons": [
     {

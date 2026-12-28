@@ -2,13 +2,13 @@
   "$schema": "./quiz-pack.schema.json",
   "id": "tieng-trung-so-gio-tien-vi",
   "slug": "tieng-trung-so-gio-tien-vi",
-  "title": "Tiếng Trung cơ bản: Số đếm, Ngày giờ & Tiền tệ",
+  "title": "Số đếm, Ngày giờ & Tiền tệ",
   "description": "30 câu trắc nghiệm thực tế về số đếm (二 vs 两, số 1 đọc yāo), ngày tháng thứ, xem giờ bằng mặt đồng hồ kim SVG (点, 分, 半, 刻, 差) và đọc tiền Nhân dân tệ (¥15.5, 块/毛 vs 元/角). Kèm 4 bài học, 15 thuật ngữ và 3 bảng so sánh.",
   "category": "chinese",
   "difficulty": "easy",
   "language": "zh-CN",
   "published": true,
-  "tags": ["tieng-trung", "nguoi-moi", "so-dem", "hsk-1"],
+  "tags": ["nguoi-moi", "so-dem", "hsk-1"],
   "logo": "/logos/chinese.svg",
   "lessons": [
     {

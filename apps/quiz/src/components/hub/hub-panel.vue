@@ -55,6 +55,7 @@ import {
   categoryLabel,
   difficultyLabel,
   difficultyVariant,
+  extractContextualTags,
   formatShortDate,
   resolvePackLogo,
   tagLabel,
@@ -469,9 +470,22 @@ function handleCellDblclick(
               "
             />
             <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span :title="row.title" class="truncate text-sm font-semibold">
-                {{ row.title }}
-              </span>
+              <div class="flex min-w-0 items-center gap-1.5">
+                <span :title="row.title" class="truncate text-sm font-semibold">
+                  {{ row.title }}
+                </span>
+                <Badge
+                  v-for="tag in extractContextualTags(row.tags)"
+                  :key="tag"
+                  as="button"
+                  type="button"
+                  variant="secondary"
+                  class="shrink-0 cursor-pointer px-1.5 py-0 text-[10px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  @click.stop="toggleFilter('tags', tag)"
+                >
+                  {{ tagLabel(tag) }}
+                </Badge>
+              </div>
               <span
                 v-if="row.description"
                 :title="row.description"
@@ -682,6 +696,17 @@ function handleCellDblclick(
                   "
                 >
                   {{ categoryLabel(row.category) }}
+                </Badge>
+                <Badge
+                  v-for="tag in extractContextualTags(row.tags)"
+                  :key="tag"
+                  as="button"
+                  type="button"
+                  variant="secondary"
+                  class="cursor-pointer font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  @click.stop="toggleFilter('tags', tag)"
+                >
+                  {{ tagLabel(tag) }}
                 </Badge>
                 <Badge
                   as="button"
