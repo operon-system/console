@@ -1,0 +1,1405 @@
+{
+  "$schema": "./quiz-pack.schema.json",
+  "id": "nodejs-deep-dive-vi",
+  "slug": "nodejs-deep-dive-vi",
+  "title": "Node.js: Event Loop, Streams, Concurrency & Security",
+  "description": "Bài học và 36 câu hỏi thực chiến giúp nắm vững Node.js production (Node 20/22 LTS): kiến trúc V8 & libuv Event Loop, CJS vs ESM, bất đồng bộ & AsyncLocalStorage, Buffer/Streams/Backpressure, Cluster vs Worker Threads, quản lý bộ nhớ/GC và bảo mật (Command Injection, ReDoS, Path Traversal, timingSafeEqual). Kèm 6 bài học, 24 thuật ngữ và 6 bảng so sánh.",
+  "category": "backend",
+  "difficulty": "medium",
+  "language": "vi",
+  "logo": "/logos/nodejs.svg",
+  "published": true,
+  "tags": [
+    "nodejs",
+    "javascript",
+    "event-loop",
+    "streams",
+    "performance",
+    "security",
+    "backend"
+  ],
+  "lessons": [
+    {
+      "id": "l-runtime-event-loop",
+      "topic": "runtime-event-loop",
+      "title": "Bài 1: V8, libuv & Event Loop",
+      "summary": "Node.js chạy JavaScript trên V8 ở một luồng chính (main thread), còn libuv lo I/O bất đồng bộ và vòng lặp sự kiện (Event Loop). Event Loop quay qua 6 phase chính: timers (setTimeout/setInterval) → pending callbacks → idle/prepare → poll (nhận I/O mới) → check (setImmediate) → close callbacks. Giữa các chuyển tiếp phase (và ngay sau mỗi callback ở Node 11+), Node rút cạn 2 hàng đợi ưu tiên cao: process.nextTick queue trước, rồi tới Promise microtask queue. Các tác vụ không dùng non-blocking socket như fs.*, crypto.pbkdf2/scrypt, zlib, và dns.lookup() chạy trên libuv thread pool (mặc định 4 luồng, chỉnh qua UV_THREADPOOL_SIZE). Riêng dns.resolve*() và HTTP/TCP socket đi thẳng bằng cơ chế bất đồng bộ của hệ điều hành (epoll/kqueue/IOCP), không chiếm thread pool.",
+      "analogy": "Hãy hình dung quán cà phê có đúng 1 thu ngân (main thread JS) nhưng nhiều máy pha/phụ bếp (OS async I/O + 4 nhân viên libuv thread pool). Thu ngân không tự đứng chờ cà phê chảy mà nhận phiếu khác ngay; còn ghi chú khẩn \"nextTick\" luôn được chen làm trước khi gọi khách kế tiếp.",
+      "code": "setTimeout(() => console.log(\"timeout\"), 0);\nsetImmediate(() => console.log(\"immediate\"));\nPromise.resolve().then(() => console.log(\"promise\"));\nprocess.nextTick(() => console.log(\"nextTick\"));\nconsole.log(\"sync\");\n// Thứ tự chắc chắn: sync -> nextTick -> promise\n// Sau đó trong top-level: timeout/immediate có thể đổi chỗ tuỳ tốc độ khởi tạo.\n// Nhưng BÊN TRONG I/O callback (fs.readFile): immediate LUÔN trước timeout!",
+      "terms": [
+        "Event Loop",
+        "Microtask Queue",
+        "libuv Thread Pool",
+        "Event Loop Lag"
+      ]
+    },
+    {
+      "id": "l-modules-runtime",
+      "topic": "modules-runtime",
+      "title": "Bài 2: Module System (CJS vs ESM)",
+      "summary": "Node.js hỗ trợ song song CommonJS (CJS) và ES Modules (ESM). CJS dùng require() đồng bộ, cache theo đường dẫn tuyệt đối đã resolve, và trả về bản sao giá trị tại thời điểm export (trừ khi mutate thuộc tính của object). ESM dùng import bất đồng bộ ở giai đoạn parse/link, hỗ trợ top-level await, tree-shaking và live bindings (khi module gốc cập nhật biến export, bên import thấy giá trị mới ngay). Cách bật ESM: đuôi .mjs hoặc đặt \"type\": \"module\" trong package.json. Luôn ưu tiên tiền tố node: (như node:fs/promises, node:crypto) để tránh xung đột với package npm trùng tên. Với thư viện, dùng trường \"exports\" trong package.json để khai báo conditional exports (\"import\", \"require\", \"types\") và khoá internal files.",
+      "analogy": "CJS giống photo một tờ danh sách lúc ghé quầy (giá trị chốt tại thời điểm lấy), còn ESM giống gắn link tới bảng thông báo trực tiếp (người chủ sửa số trên bảng là bạn thấy số mới ngay).",
+      "code": "// ESM (file .mjs hoặc \"type\": \"module\")\nimport { readFile } from \"node:fs/promises\";\nimport { dirname, join } from \"node:path\";\nimport { fileURLToPath } from \"node:url\";\n\nconst __dirname = dirname(fileURLToPath(import.meta.url));\n// Node 20.11+ / 22+: có sẵn import.meta.dirname!\nconst data = await readFile(join(__dirname, \"config.json\"), \"utf8\");",
+      "terms": ["CommonJS", "ES Modules", "Live Binding", "Conditional Exports"]
+    },
+    {
+      "id": "l-async-errors",
+      "topic": "async-errors",
+      "title": "Bài 3: Bất đồng bộ, Lifecycle & AsyncLocalStorage",
+      "summary": "Chọn đúng Promise combinator: Promise.all fail-fast ngay khi 1 promise reject; allSettled chờ tất cả và trả status fulfilled/rejected; race lấy promise hoàn tất đầu tiên (dù thành công hay lỗi); any lấy promise thành công đầu tiên. Trong Node.js, EventEmitter phát sự kiện \"error\" mà không có listener sẽ ném lỗi đồng bộ và sập process. Từ Node 15+, unhandledRejection mặc định chấm dứt tiến trình với exit code khác 0 để tránh chạy ở trạng thái hỏng. Khi tắt server production, bắt SIGTERM/SIGINT, ngừng nhận kết nối mới (server.close()), chờ request đang xử lý xong, đóng DB/Redis pool và đặt timeout cưỡng bức. Dùng AbortController để huỷ fetch/stream/event listener, và AsyncLocalStorage để truyền requestId/userContext xuyên suốt chuỗi async mà không phải prop-drill.",
+      "analogy": "AsyncLocalStorage giống thẻ đeo cổ của bệnh nhân khi đi qua phòng xét nghiệm, chụp X-quang, phát thuốc: mỗi bộ phận tự đọc được mã bệnh nhân hiện tại mà không bắt bác sĩ nào cũng phải cầm tay truyền giấy tờ qua từng hàm.",
+      "code": "import { AsyncLocalStorage } from \"node:async_hooks\";\nconst als = new AsyncLocalStorage();\n\nfunction log(msg) {\n  const ctx = als.getStore();\n  console.log(`[${ctx?.reqId ?? \"-\"}] ${msg}`);\n}\n\nals.run({ reqId: \"req-42\" }, async () => {\n  await new Promise((r) => setTimeout(r, 10));\n  log(\"done\"); // In: [req-42] done\n});",
+      "terms": [
+        "EventEmitter",
+        "AbortController",
+        "AsyncLocalStorage",
+        "Graceful Shutdown"
+      ]
+    },
+    {
+      "id": "l-streams-buffers",
+      "topic": "streams-buffers",
+      "title": "Bài 4: Buffer, Streams & Backpressure",
+      "summary": "Buffer lưu dữ liệu nhị phân ngoài V8 heap (off-heap external memory), rất hữu ích khi đọc file, ảnh, socket. Buffer.alloc(n) luôn xoá sạch vùng nhớ về 0 nên an toàn; Buffer.allocUnsafe(n) nhanh hơn vì không zero-fill nhưng có thể chứa dữ liệu cũ nhạy cảm (token, mật khẩu) từ tiến trình — tuyệt đối không trả thẳng ra client trước khi ghi đè. Stream có 4 loại: Readable, Writable, Duplex, Transform. Khi đọc nhanh hơn ghi (ví dụ ổ SSD nhanh hơn mạng người dùng), bộ đệm nội bộ đầy tới ngưỡng highWaterMark khiến writable.write() trả về false (backpressure) — producer phải tạm dừng và chờ sự kiện \"drain\". Trong production luôn dùng stream.pipeline() (hoặc node:stream/promises) thay vì .pipe() vì pipeline tự bắt lỗi, huỷ và giải phóng toàn bộ stream để tránh rò rỉ file descriptor.",
+      "analogy": "Backpressure giống van phao ở bể nước: vòi cấp mạnh hơn tốc độ xả thì phao dâng lên báo \"tạm khoá vòi\" (write() === false); khi nước vơi xuống (sự kiện drain) mới mở lại để không tràn nhà (OOM).",
+      "code": "import { createReadStream, createWriteStream } from \"node:fs\";\nimport { pipeline } from \"node:stream/promises\";\nimport { createGzip } from \"node:zlib\";\n\n// Tự xử lý backpressure, lan truyền lỗi và đóng cả 3 stream khi hỏng:\nawait pipeline(\n  createReadStream(\"big.log\"),\n  createGzip(),\n  createWriteStream(\"big.log.gz\"),\n);",
+      "terms": ["Buffer", "Backpressure", "highWaterMark", "stream.pipeline"]
+    },
+    {
+      "id": "l-scaling-memory",
+      "topic": "scaling-memory",
+      "title": "Bài 5: Concurrency, Worker Threads & Memory/GC",
+      "summary": "Một tiến trình Node.js chỉ tận dụng 1 lõi CPU cho JS. Để mở rộng đa nhân: dùng cluster (hoặc nhiều container sau load balancer) cho HTTP workload, child_process (spawn/execFile cho binary ngoài), và worker_threads cho tác vụ CPU-bound trong cùng tiến trình (nén dữ liệu, parse ảnh, mã hoá) có thể chia sẻ bộ nhớ qua SharedArrayBuffer + Atomics. Về bộ nhớ, V8 chia heap thành New Space (vật sống ngắn, dọn nhanh bằng Scavenger) và Old Space (vật sống lâu, dọn bằng Mark-Sweep-Compact). Bất kỳ tham chiếu thừa nào (global Map không giới hạn, listener quên removeListener, closure giữ Buffer lớn, setInterval quên clear) đều khiến GC không giải phóng được và dẫn tới OOM. Theo dõi Event Loop lag bằng perf_hooks.monitorEventLoopDelay().",
+      "analogy": "Cluster giống mở thêm nhiều quầy thu ngân độc lập (mỗi quầy có két tiền và bộ nhớ riêng); còn Worker Threads giống tuyển thêm thợ pha chế trong cùng 1 quán, dùng chung tủ nguyên liệu (SharedArrayBuffer) nên phối hợp tác vụ nặng nhanh hơn nhưng phải khoá tủ cẩn thận (Atomics).",
+      "code": "import { monitorEventLoopDelay } from \"node:perf_hooks\";\nconst h = monitorEventLoopDelay({ resolution: 20 });\nh.enable();\n\nsetInterval(() => {\n  const p99Ms = Math.round(h.percentile(99) / 1e6);\n  console.log(`Event loop lag p99: ${p99Ms}ms`);\n  h.reset();\n}, 10_000).unref();",
+      "terms": ["Worker Threads", "Cluster", "V8 Heap", "Memory Leak"]
+    },
+    {
+      "id": "l-security-ops",
+      "topic": "security-ops",
+      "title": "Bài 6: Bảo mật & Vận hành Production",
+      "summary": "5 lỗi bảo mật kinh điển trong Node.js: (1) Command Injection do ghép chuỗi input vào child_process.exec() — luôn thay bằng execFile() hoặc spawn() với mảng tham số và shell: false. (2) Path Traversal khi nối đường dẫn file người dùng (../../etc/passwd) — phải path.resolve() kết hợp realpath và kiểm tra tiền tố thư mục gốc kèm path.sep. (3) ReDoS (Regular Expression Denial of Service) do regex lồng nhau gây backtracking hàm mũ, làm treo cứng toàn bộ Event Loop cho mọi user. (4) Prototype Pollution khi merge JSON tuỳ ý vào object thường (đặc biệt __proto__, constructor.prototype) — chặn key nguy hiểm hoặc dùng Map / Object.create(null). (5) Timing Attack khi so sánh chữ ký HMAC/token bằng === — dùng crypto.timingSafeEqual(). Ngoài ra bật NODE_ENV=production, dùng npm ci --omit=dev và cân nhắc Permission Model (--permission) ở Node 20+/22+.",
+      "analogy": "exec() giống đưa tờ giấy có chữ người lạ viết rồi nhờ lễ tân đọc to thành lệnh — dễ bị gài câu \"mở két sắt\"; execFile() với mảng tham số giống đặt input vào phong bì niêm phong chỉ coi là dữ liệu thuần.",
+      "code": "import { execFile } from \"node:child_process\";\nimport { timingSafeEqual } from \"node:crypto\";\n\n// AN TOÀN: không gọi shell, tham số không thể chèn ; rm -rf\nexecFile(\"convert\", [userInput, \"out.png\"], (err) => { /* ... */ });\n\n// AN TOÀN: so sánh chữ ký thời gian hằng số\nfunction safeEqual(a, b) {\n  const bufA = Buffer.from(a);\n  const bufB = Buffer.from(b);\n  return bufA.length === bufB.length && timingSafeEqual(bufA, bufB);\n}",
+      "terms": [
+        "Command Injection",
+        "ReDoS",
+        "Prototype Pollution",
+        "timingSafeEqual"
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "term": "Event Loop",
+      "definition": "Vòng lặp của libuv điều phối callback bất đồng bộ trên luồng chính JS qua 6 phase: timers, pending, idle/prepare, poll, check, close.",
+      "analogy": "Nhân viên điều phối duy nhất quay vòng kiểm tra từng khay đơn.",
+      "confuseWith": "libuv thread pool (chạy I/O chặn trên nhiều luồng phụ).",
+      "example": "setTimeout chạy ở timers; setImmediate chạy ở check.",
+      "topic": "runtime-event-loop"
+    },
+    {
+      "term": "Microtask Queue",
+      "definition": "Hàng đợi ưu tiên cao gồm process.nextTick queue (chạy trước) và Promise microtask queue, được rút cạn trước khi sang phase kế.",
+      "analogy": "Giấy nhớ khẩn dán thẳng trước mặt thu ngân.",
+      "confuseWith": "Macrotask (timers/check) chỉ chạy 1 batch mỗi vòng.",
+      "example": "Đệ quy process.nextTick vô hạn sẽ làm đói phase poll (I/O starvation).",
+      "topic": "runtime-event-loop"
+    },
+    {
+      "term": "libuv Thread Pool",
+      "definition": "Nhóm luồng nền (mặc định 4, tối đa 1024 qua UV_THREADPOOL_SIZE) xử lý fs.*, crypto nặng, zlib và dns.lookup().",
+      "analogy": "4 phụ bếp lo việc tốn thời gian để thu ngân không bị kẹt.",
+      "confuseWith": "worker_threads dùng để chạy JS CPU-bound do dev tự tạo.",
+      "example": "8 lời gọi crypto.pbkdf2 song song sẽ chạy thành 2 đợt khi pool mặc định = 4.",
+      "topic": "runtime-event-loop"
+    },
+    {
+      "term": "Event Loop Lag",
+      "definition": "Độ trễ giữa thời điểm callback đáng lẽ phải chạy và lúc thực sự được chạy do main thread bị tác vụ đồng bộ chiếm giữ.",
+      "analogy": "Đơn đã kêu chuông nhưng thu ngân đang kẹt đếm tiền lẻ.",
+      "confuseWith": "Network latency (thời gian gói tin đi qua mạng).",
+      "example": "Đo p99 bằng perf_hooks.monitorEventLoopDelay().",
+      "topic": "runtime-event-loop"
+    },
+    {
+      "term": "CommonJS",
+      "definition": "Hệ thống module truyền thống của Node.js dùng require() đồng bộ và module.exports, cache theo đường dẫn tuyệt đối.",
+      "analogy": "Bản sao giấy tại thời điểm nhận hàng.",
+      "confuseWith": "ESM (load bất đồng bộ, phân tích tĩnh trước khi chạy).",
+      "example": "const fs = require(\"node:fs\");",
+      "topic": "modules-runtime"
+    },
+    {
+      "term": "ES Modules",
+      "definition": "Chuẩn module chính thức của JS dùng import/export tĩnh, hỗ trợ top-level await và tree-shaking.",
+      "analogy": "Đường dẫn trực tiếp tới bảng dữ liệu sống.",
+      "confuseWith": "CJS (không hỗ trợ top-level await).",
+      "example": "Đặt \"type\": \"module\" trong package.json hoặc dùng đuôi .mjs.",
+      "topic": "modules-runtime"
+    },
+    {
+      "term": "Live Binding",
+      "definition": "Cơ chế của ESM khiến biến được import phản ánh ngay giá trị mới mỗi khi module gốc cập nhật nó.",
+      "analogy": "Đọc đồng hồ gắn trên tường nhà người bán.",
+      "confuseWith": "Shallow copy khi destructure trong CJS.",
+      "example": "count tăng bên counter.mjs thì module import thấy count mới ngay.",
+      "topic": "modules-runtime"
+    },
+    {
+      "term": "Conditional Exports",
+      "definition": "Trường \"exports\" trong package.json chọn entrypoint khác nhau cho import, require, types và chặn truy cập file nội bộ.",
+      "analogy": "Lễ tân dẫn khách theo đúng cửa VIP hay cửa thường.",
+      "confuseWith": "Trường \"main\" cũ không kiểm soát được deep import.",
+      "example": "{ \".\": { \"import\": \"./esm.js\", \"require\": \"./cjs.js\" } }",
+      "topic": "modules-runtime"
+    },
+    {
+      "term": "EventEmitter",
+      "definition": "Lớp nền tảng của Node.js cho kiến trúc hướng sự kiện (on, once, emit). Phát \"error\" không có listener sẽ crash process.",
+      "analogy": "Loa thông báo nội bộ; nếu báo cháy mà không có đội trực thì cả toà dừng.",
+      "confuseWith": "Promise (chỉ resolve/reject đúng 1 lần duy nhất).",
+      "example": "emitter.on(\"error\", (err) => logger.error(err));",
+      "topic": "async-errors"
+    },
+    {
+      "term": "AbortController",
+      "definition": "API chuẩn để phát tín hiệu huỷ (AbortSignal) cho fetch, stream, timer hoặc EventEmitter listener đang chờ.",
+      "analogy": "Nút dừng khẩn cấp nối chung tới nhiều thiết bị.",
+      "confuseWith": "Tự đặt cờ let cancelled = true nhưng không ngắt I/O đang treo.",
+      "example": "fetch(url, { signal: AbortSignal.timeout(3000) });",
+      "topic": "async-errors"
+    },
+    {
+      "term": "AsyncLocalStorage",
+      "definition": "Tiện ích trong node:async_hooks lưu trữ ngữ cảnh riêng cho từng chuỗi thực thi bất đồng bộ (traceId, reqId, tenantId).",
+      "analogy": "Hồ sơ kẹp theo từng bệnh nhân qua mọi phòng khám.",
+      "confuseWith": "Biến global (sẽ bị các request chạy xen kẽ ghi đè lẫn nhau).",
+      "example": "als.run({ reqId }, () => handleRequest());",
+      "topic": "async-errors"
+    },
+    {
+      "term": "Graceful Shutdown",
+      "definition": "Quy trình tắt server an toàn khi nhận SIGTERM/SIGINT: ngừng nhận request mới, chờ request đang chạy hoàn tất rồi đóng DB/Redis.",
+      "analogy": "Treo biển \"ngưng nhận khách\", phục vụ nốt bàn đang ăn rồi mới khoá cửa.",
+      "confuseWith": "process.exit(0) đột ngột làm đứt giữa chừng kết nối khách.",
+      "example": "server.close(() => db.end().then(() => process.exit(0)));",
+      "topic": "async-errors"
+    },
+    {
+      "term": "Buffer",
+      "definition": "Cấu trúc mảng byte cố định được cấp phát ngoài V8 heap để xử lý dữ liệu nhị phân nhanh chóng.",
+      "analogy": "Két hàng riêng nằm ngoài kệ sách chính của cửa hàng.",
+      "confuseWith": "String (chuỗi UTF-16 bất biến nằm trong V8 heap).",
+      "example": "Buffer.alloc(16) an toàn vì đã zero-fill.",
+      "topic": "streams-buffers"
+    },
+    {
+      "term": "Backpressure",
+      "definition": "Cơ chế hãm tốc độ đọc khi đầu ghi chưa kịp tiêu thụ, giúp giữ mức RAM ổn định khi xử lý dữ liệu lớn.",
+      "analogy": "Van phao ngắt nước khi bồn chứa sắp đầy.",
+      "confuseWith": "Tải toàn bộ file vào RAM rồi mới ghi ra socket.",
+      "example": "writable.write(chunk) === false → readable.pause() chờ \"drain\".",
+      "topic": "streams-buffers"
+    },
+    {
+      "term": "highWaterMark",
+      "definition": "Ngưỡng kích thước bộ đệm nội bộ của stream (mặc định 16KB cho byte stream, 16 item cho objectMode) kích hoạt backpressure.",
+      "analogy": "Vạch mực nước tối đa trong xô.",
+      "confuseWith": "Giới hạn cứng tối đa (nếu vẫn cố write(), RAM vẫn có thể phình).",
+      "example": "createReadStream(path, { highWaterMark: 64 * 1024 });",
+      "topic": "streams-buffers"
+    },
+    {
+      "term": "stream.pipeline",
+      "definition": "Hàm nối nhiều stream có sẵn xử lý lỗi, huỷ dây chuyền và dọn tài nguyên (đặc biệt bản promise trong node:stream/promises).",
+      "analogy": "Ống dẫn nước có van tự khoá khi bất kỳ khớp nối nào bị rò.",
+      "confuseWith": "readable.pipe(writable) không tự forward lỗi và dễ leak FD.",
+      "example": "await pipeline(src, zlib.createGzip(), dest);",
+      "topic": "streams-buffers"
+    },
+    {
+      "term": "Worker Threads",
+      "definition": "Tạo luồng chạy JavaScript song song trong cùng process, thích hợp tác vụ CPU-bound, hỗ trợ SharedArrayBuffer.",
+      "analogy": "Tuyển thêm thợ làm việc song song trong cùng nhà xưởng.",
+      "confuseWith": "async/await (không hề chạy song song code JS CPU-bound).",
+      "example": "new Worker(\"./hash.js\", { workerData: payload });",
+      "topic": "scaling-memory"
+    },
+    {
+      "term": "Cluster",
+      "definition": "Module tạo nhiều worker process độc lập cùng lắng nghe 1 cổng mạng TCP/HTTP để tận dụng đa lõi CPU.",
+      "analogy": "Mở nhiều quầy thu ngân riêng biệt cùng đón khách từ 1 cổng.",
+      "confuseWith": "Worker Threads (chung 1 PID và chia sẻ memory trực tiếp được).",
+      "example": "Primary fork N workers theo os.availableParallelism().",
+      "topic": "scaling-memory"
+    },
+    {
+      "term": "V8 Heap",
+      "definition": "Vùng nhớ JS gồm New Space (thu gom nhanh) và Old Space (dọn Mark-Sweep-Compact). Giới hạn chỉnh qua --max-old-space-size.",
+      "analogy": "Kho chứa có bàn làm việc tạm (New) và kệ lưu trữ dài hạn (Old).",
+      "confuseWith": "RSS (bao gồm cả code, stack, C++ addon và off-heap Buffer).",
+      "example": "node --max-old-space-size=2048 server.js",
+      "topic": "scaling-memory"
+    },
+    {
+      "term": "Memory Leak",
+      "definition": "Tình trạng bộ nhớ tăng dần không giảm sau các đợt GC do còn giữ tham chiếu tới object không còn sử dụng.",
+      "analogy": "Thùng rác luôn đầy vì đồ cũ vẫn bị dán nhãn \"cần dùng\".",
+      "confuseWith": "Bộ nhớ tăng tạm thời rồi giảm về nền sau khi GC chạy.",
+      "example": "Cache bằng Map toàn cục không có TTL hoặc giới hạn kích thước.",
+      "topic": "scaling-memory"
+    },
+    {
+      "term": "Command Injection",
+      "definition": "Lỗ hổng cho phép attacker chèn lệnh hệ điều hành qua input ghép vào shell string (như child_process.exec()).",
+      "analogy": "Khách hàng ghi kèm \"và mở két sắt\" trên tờ phiếu đặt món.",
+      "confuseWith": "SQL Injection (tấn công cơ sở dữ liệu).",
+      "example": "Dùng execFile(bin, [arg]) với shell: false để chặn.",
+      "topic": "security-ops"
+    },
+    {
+      "term": "ReDoS",
+      "definition": "Tấn công làm tê liệt Event Loop bằng chuỗi đầu vào khiến regex backtracking chạy theo độ phức tạp hàm mũ.",
+      "analogy": "Đưa cho thu ngân một mê cung giấy khiến cả hàng khách phải đứng chờ.",
+      "confuseWith": "DDoS lưu lượng lớn từ nhiều IP.",
+      "example": "Regex nguy hiểm như /^(a+)+$/ khớp chuỗi \"aaaa...!\".",
+      "topic": "security-ops"
+    },
+    {
+      "term": "Prototype Pollution",
+      "definition": "Lỗ hổng ghi đè thuộc tính lên Object.prototype qua key __proto__ hoặc constructor.prototype, làm sai logic toàn app.",
+      "analogy": "Ai đó sửa mẫu đơn gốc khiến mọi tờ đơn mới in đều bị gài quyền admin.",
+      "confuseWith": "XSS (tiêm mã JS trên trình duyệt).",
+      "example": "Dùng Object.create(null) hoặc Zod/JSON schema chặn key lạ.",
+      "topic": "security-ops"
+    },
+    {
+      "term": "timingSafeEqual",
+      "definition": "Hàm trong node:crypto so sánh 2 Buffer với thời gian hằng số, ngăn attacker dò từng byte token qua chênh lệch độ trễ.",
+      "analogy": "Luôn kiểm tra đủ cả 16 ổ khoá trước khi báo đúng hay sai.",
+      "confuseWith": "So sánh chuỗi bằng === (dừng ngay tại ký tự đầu tiên sai).",
+      "example": "crypto.timingSafeEqual(expectedBuf, receivedBuf);",
+      "topic": "security-ops"
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "c-nexttick-immediate",
+      "title": "process.nextTick() vs setImmediate()",
+      "analogy": "nextTick chen ngay trước cửa phòng; setImmediate xếp lịch ở lượt check kế tiếp.",
+      "columns": ["process.nextTick()", "setImmediate()"],
+      "rows": [
+        {
+          "aspect": "Thời điểm chạy",
+          "a": "Ngay sau thao tác hiện tại, trước cả Promise microtasks và trước khi chuyển phase.",
+          "b": "Ở phase check của Event Loop (sau phase poll)."
+        },
+        {
+          "aspect": "Nguy cơ I/O starvation",
+          "a": "Cao nếu gọi đệ quy vô hạn vì chặn Event Loop sang phase poll.",
+          "b": "Không, mỗi vòng lặp chỉ chạy các callback đã xếp hàng."
+        },
+        {
+          "aspect": "Khi dùng chuẩn",
+          "a": "Hiếm khi cần; chủ yếu để phát sự kiện sau khi constructor trả về.",
+          "b": "Hoãn tác vụ nhẹ sau I/O; luôn chạy trước setTimeout(0) trong I/O callback."
+        }
+      ]
+    },
+    {
+      "id": "c-cjs-esm",
+      "title": "CommonJS (require) vs ES Modules (import)",
+      "analogy": "Photo danh sách tại chỗ so với gắn link bảng cập nhật trực tiếp.",
+      "columns": ["CommonJS", "ES Modules"],
+      "rows": [
+        {
+          "aspect": "Cách nạp",
+          "a": "Đồng bộ lúc runtime (require có thể nằm trong if).",
+          "b": "Bất đồng bộ, phân tích tĩnh ở bước parse/link."
+        },
+        {
+          "aspect": "Binding",
+          "a": "Bản sao giá trị tại thời điểm export.",
+          "b": "Live binding — phản ánh ngay khi module gốc đổi biến."
+        },
+        {
+          "aspect": "Top-level await",
+          "a": "Không hỗ trợ.",
+          "b": "Hỗ trợ gốc."
+        },
+        {
+          "aspect": "Biến đường dẫn",
+          "a": "__filename, __dirname có sẵn.",
+          "b": "Dùng import.meta.url (hoặc import.meta.dirname từ Node 20.11+)."
+        }
+      ]
+    },
+    {
+      "id": "c-pipe-pipeline",
+      "title": "stream.pipe() vs stream.pipeline()",
+      "analogy": "Nối ống tự do so với nối ống có van tự khoá khi rò rỉ.",
+      "columns": ["stream.pipe()", "stream.pipeline()"],
+      "rows": [
+        {
+          "aspect": "Lan truyền lỗi",
+          "a": "Không — phải tự gắn .on(\"error\") cho từng stream.",
+          "b": "Tự bắt lỗi ở bất kỳ stream nào và chuyển về callback/reject."
+        },
+        {
+          "aspect": "Dọn tài nguyên",
+          "a": "Không tự destroy stream còn lại khi 1 đầu hỏng (dễ leak FD).",
+          "b": "Tự destroy sạch toàn bộ chuỗi stream."
+        },
+        {
+          "aspect": "async/await",
+          "a": "Không hỗ trợ trực tiếp.",
+          "b": "Hỗ trợ sẵn qua node:stream/promises."
+        }
+      ]
+    },
+    {
+      "id": "c-spawn-exec",
+      "title": "child_process.spawn() vs exec()",
+      "analogy": "Stream trực tiếp không qua thông dịch so với chạy qua shell và gom kết quả.",
+      "columns": ["spawn()", "exec()"],
+      "rows": [
+        {
+          "aspect": "Gọi shell",
+          "a": "Mặc định shell: false — an toàn hơn với input người dùng.",
+          "b": "Mặc định mở shell — dễ dính Command Injection nếu ghép chuỗi."
+        },
+        {
+          "aspect": "Cách trả dữ liệu",
+          "a": "Stream stdout/stderr, không bị giới hạn maxBuffer.",
+          "b": "Đệm toàn bộ vào RAM (maxBuffer mặc định 1MB)."
+        },
+        {
+          "aspect": "Khi nào chọn",
+          "a": "Chạy binary sinh output lớn hoặc kéo dài.",
+          "b": "Lệnh cố định nội bộ (không nối user input), output nhỏ."
+        }
+      ]
+    },
+    {
+      "id": "c-cluster-worker",
+      "title": "cluster vs worker_threads",
+      "analogy": "Nhiều quán riêng biệt so với nhiều nhân viên chung một bếp.",
+      "columns": ["cluster", "worker_threads"],
+      "rows": [
+        {
+          "aspect": "Cách cô lập",
+          "a": "Mỗi worker là 1 OS process riêng (crash không kéo sập nhau).",
+          "b": "Nhiều luồng trong cùng 1 process (nhẹ hơn, crash có thể ảnh hưởng chung)."
+        },
+        {
+          "aspect": "Chia sẻ bộ nhớ",
+          "a": "Không — giao tiếp qua IPC serialize.",
+          "b": "Có thể chia sẻ qua SharedArrayBuffer + Atomics."
+        },
+        {
+          "aspect": "Bài toán phù hợp",
+          "a": "Mở rộng HTTP/TCP server trên nhiều core.",
+          "b": "Tính toán CPU-bound nội bộ (parse, nén, mã hoá, AI nhẹ)."
+        }
+      ]
+    },
+    {
+      "id": "c-buffer-alloc",
+      "title": "Buffer.alloc() vs Buffer.allocUnsafe()",
+      "analogy": "Thuê tủ đã dọn sạch so với tủ còn nguyên đồ của người thuê trước.",
+      "columns": ["Buffer.alloc(n)", "Buffer.allocUnsafe(n)"],
+      "rows": [
+        {
+          "aspect": "Khởi tạo byte",
+          "a": "Luôn xoá sạch về 0x00.",
+          "b": "Không xoá — có thể chứa dữ liệu nhạy cảm cũ trong RAM."
+        },
+        {
+          "aspect": "Tốc độ",
+          "a": "Chậm hơn một chút do tốn bước zero-fill.",
+          "b": "Nhanh hơn vì lấy thẳng từ slab pool."
+        },
+        {
+          "aspect": "An toàn bảo mật",
+          "a": "An toàn mặc định cho mọi trường hợp.",
+          "b": "Chỉ dùng khi đảm bảo ghi đè đủ 100% byte trước khi đọc/trả về."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "Những tác vụ nào dưới đây sử dụng libuv thread pool mặc định (UV_THREADPOOL_SIZE = 4)?",
+      "questionType": "multi",
+      "topic": "runtime-event-loop",
+      "level": "recognize",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "options": [
+        "fs.readFile() đọc file hệ thống",
+        "crypto.pbkdf2() dẫn xuất khoá mật khẩu",
+        "http.request() mở kết nối TCP tới API ngoài",
+        "dns.lookup() phân giải tên miền qua OS resolver"
+      ],
+      "correctIndices": [0, 1, 3],
+      "hint": "Các hàm socket mạng (TCP/HTTP) đi thẳng qua epoll/kqueue của OS, không cần thread pool.",
+      "analogy": "Thu ngân gửi hoá đơn mạng trực tiếp qua hệ thống tự động (OS), còn bê vác kho file hay tính mật khẩu nặng phải nhờ 4 phụ bếp libuv.",
+      "explanation": "fs.*, crypto.pbkdf2/scrypt/randomBytes (bất đồng bộ), zlib và dns.lookup() chạy trên libuv thread pool. Riêng HTTP/TCP socket và dns.resolve*() dùng non-blocking I/O trực tiếp của OS.",
+      "optionExplanations": {
+        "2": "HTTP/TCP socket dùng cơ chế bất đồng bộ gốc của OS (epoll/kqueue/IOCP), không chiếm libuv thread pool."
+      }
+    },
+    {
+      "question": "Trong một vòng Event Loop của Node.js, setImmediate() được thực thi ở phase nào?",
+      "questionType": "single",
+      "topic": "runtime-event-loop",
+      "level": "recognize",
+      "points": 1,
+      "durationSeconds": 30,
+      "mediaType": "none",
+      "mediaContent": "",
+      "options": ["timers", "poll", "check", "close callbacks"],
+      "correctIndices": [2],
+      "hint": "Phase này đứng ngay sau phase poll.",
+      "analogy": "Vừa kiểm tra xong đơn I/O mới (poll), nhân viên rẽ sang ô kiểm tra ngay (check) để chạy các việc hẹn setImmediate.",
+      "explanation": "Thứ tự 6 phase chính: timers → pending callbacks → idle/prepare → poll → check (setImmediate) → close callbacks.",
+      "optionExplanations": {
+        "0": "timers chỉ chạy callback của setTimeout và setInterval.",
+        "1": "poll xử lý và chờ sự kiện I/O mới.",
+        "3": "close callbacks chạy cho các sự kiện đóng socket/handle như socket.on(\"close\")."
+      }
+    },
+    {
+      "question": "Đoạn code dưới đây in ra theo thứ tự nào?",
+      "questionType": "single",
+      "topic": "runtime-event-loop",
+      "level": "understand",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "code",
+      "mediaContent": "console.log(\"1\");\nsetTimeout(() => console.log(\"2\"), 0);\nPromise.resolve().then(() => console.log(\"3\"));\nprocess.nextTick(() => console.log(\"4\"));\nconsole.log(\"5\");",
+      "trace": [
+        {
+          "line": 1,
+          "note": "Code đồng bộ chạy đầu tiên → in \"1\"."
+        },
+        {
+          "line": 2,
+          "note": "Xếp callback vào phase timers (chưa chạy ngay)."
+        },
+        {
+          "line": 3,
+          "note": "Xếp vào Promise microtask queue."
+        },
+        {
+          "line": 4,
+          "note": "Xếp vào nextTick queue (ưu tiên cao hơn Promise)."
+        },
+        {
+          "line": 5,
+          "note": "Code đồng bộ chạy tiếp → in \"5\". Sau đó rút nextTick (4) → Promise (3) → timers (2)."
+        }
+      ],
+      "options": [
+        "1, 5, 4, 3, 2",
+        "1, 5, 3, 4, 2",
+        "1, 4, 3, 5, 2",
+        "1, 2, 3, 4, 5"
+      ],
+      "correctIndices": [0],
+      "hint": "Đồng bộ hết trước → nextTick queue → Promise microtask → timers.",
+      "analogy": "Khách tại quầy nói xong (1, 5), rồi xử lý giấy khẩn (4), rồi tin nhắn ngắn (3), cuối cùng mới tới báo thức (2).",
+      "explanation": "Toàn bộ mã đồng bộ chạy xong (1, 5). Ngay khi call stack trống, Node rút sạch process.nextTick (4) trước Promise microtask (3), sau đó Event Loop mới sang timers chạy setTimeout (2).",
+      "optionExplanations": {
+        "1": "process.nextTick luôn có độ ưu tiên cao hơn Promise microtask queue.",
+        "2": "Cả nextTick và Promise đều chờ toàn bộ code đồng bộ (bao gồm dòng 5) kết thúc.",
+        "3": "setTimeout(0) là macrotask nên luôn chạy sau đồng bộ và microtasks."
+      }
+    },
+    {
+      "question": "Khi gọi cả setTimeout(fn, 0) và setImmediate(fn) BÊN TRONG callback của fs.readFile(), thứ tự in ra như thế nào?",
+      "questionType": "single",
+      "topic": "runtime-event-loop",
+      "level": "understand",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "code",
+      "mediaContent": "import { readFile } from \"node:fs\";\n\nreadFile(\"package.json\", () => {\n  setTimeout(() => console.log(\"timeout\"), 0);\n  setImmediate(() => console.log(\"immediate\"));\n});",
+      "trace": [
+        {
+          "line": 3,
+          "note": "Callback fs.readFile chạy trong phase poll."
+        },
+        {
+          "line": 4,
+          "note": "setTimeout(0) được đăng ký cho phase timers ở vòng lặp tiếp theo."
+        },
+        {
+          "line": 5,
+          "note": "setImmediate chạy ở phase check ngay sau phase poll hiện tại."
+        }
+      ],
+      "options": [
+        "Luôn in \"immediate\" trước \"timeout\"",
+        "Luôn in \"timeout\" trước \"immediate\"",
+        "Ngẫu nhiên tuỳ tốc độ CPU",
+        "Cả hai chạy song song trên 2 luồng"
+      ],
+      "correctIndices": [0],
+      "hint": "Callback I/O đang đứng ở phase poll; phase ngay sau poll là gì?",
+      "analogy": "Đứng ở trạm poll bước tới 1 bước là tới check (immediate), còn timers nằm tận đầu vòng sau.",
+      "explanation": "Vì callback của fs.readFile chạy bên trong phase poll, Event Loop luôn đi tiếp sang phase check (setImmediate) trước khi quay lại phase timers (setTimeout) của vòng kế.",
+      "optionExplanations": {
+        "1": "setTimeout(0) bị kẹp ít nhất 1ms và nằm ở phase timers của vòng lặp kế tiếp.",
+        "2": "Tính ngẫu nhiên chỉ xảy ra khi gọi ở top-level main module, không phải bên trong I/O callback.",
+        "3": "JS trong Node.js vẫn chạy đơn luồng trên Event Loop."
+      }
+    },
+    {
+      "question": "Một dịch vụ API thực hiện nhiều lời gọi bcrypt/pbkdf2 và fs.readFile cùng lúc đột nhiên bị tăng mạnh độ trễ đọc file, dù CPU còn dư. Nguyên nhân khả dĩ nhất và cách xử lý đầu tiên là gì?",
+      "questionType": "single",
+      "topic": "runtime-event-loop",
+      "level": "apply",
+      "points": 3,
+      "durationSeconds": 60,
+      "mediaType": "none",
+      "mediaContent": "",
+      "options": [
+        "Cạn libuv thread pool (mặc định 4 luồng); cân nhắc tăng UV_THREADPOOL_SIZE hoặc tách worker/service băm mật khẩu",
+        "Tăng --max-old-space-size để có thêm luồng đọc file",
+        "Đổi sang setTimeout(0) bọc quanh fs.readFile",
+        "Bỏ async/await và đổi tất cả sang fs.readFileSync"
+      ],
+      "correctIndices": [0],
+      "hint": "Cả fs.readFile và crypto.pbkdf2 bất đồng bộ đều xếp chung một hàng đợi của libuv.",
+      "analogy": "4 phụ bếp đều đang bận đánh kem (hash mật khẩu) nên không còn ai bê gạo (đọc file) dù thu ngân vẫn rảnh.",
+      "explanation": "UV_THREADPOOL_SIZE mặc định chỉ là 4. Khi 4 luồng đều bị crypto.pbkdf2/bcrypt chiếm giữ, mọi thao tác fs và dns.lookup phải xếp hàng chờ.",
+      "optionExplanations": {
+        "1": "--max-old-space-size chỉ chỉnh trần RAM cho V8 heap, không tăng số luồng libuv.",
+        "2": "setTimeout(0) vẫn dùng chung pool 4 luồng nên chỉ làm chậm thêm.",
+        "3": "fs.readFileSync sẽ chặn đứng toàn bộ main thread và Event Loop cho mọi user."
+      }
+    },
+    {
+      "question": "Điều gì xảy ra nếu bạn viết hàm đệ quy gọi process.nextTick() liên tục không có điều kiện dừng?",
+      "questionType": "single",
+      "topic": "runtime-event-loop",
+      "level": "apply",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "options": [
+        "Gây I/O starvation — Event Loop không bao giờ sang phase timers/poll để xử lý request mới",
+        "Tự động đẩy sang libuv thread pool sau 1000 lần",
+        "V8 báo RangeError: Maximum call stack size exceeded ngay lập tức",
+        "Không ảnh hưởng gì vì mỗi lần nextTick nhường lại Event Loop"
+      ],
+      "correctIndices": [0],
+      "hint": "Node luôn rút CẠN nextTick queue trước khi đi sang phase kế tiếp.",
+      "analogy": "Khách mới cứ chen giấy khẩn liên tục khiến thu ngân mãi không bao giờ quay ra nhận đơn ngoài cửa.",
+      "explanation": "Khác với đệ quy đồng bộ (gây tràn call stack), đệ quy process.nextTick làm đầy lại nextTick queue trước khi Node thoát pha rút microtask, khiến I/O và timers bị treo đói hoàn toàn.",
+      "optionExplanations": {
+        "1": "process.nextTick không bao giờ chuyển sang libuv thread pool.",
+        "2": "Mỗi callback nextTick chạy trên call stack mới rỗng nên không tràn stack, mà treo Event Loop.",
+        "3": "Hàm nhường lại vòng lặp Event Loop là setImmediate(), không phải process.nextTick()."
+      }
+    },
+    {
+      "question": "Hai cách chuẩn để Node.js hiểu file .js là ES Module (ESM) thay vì CommonJS là gì?",
+      "questionType": "multi",
+      "topic": "modules-runtime",
+      "level": "recognize",
+      "points": 2,
+      "durationSeconds": 30,
+      "mediaType": "none",
+      "mediaContent": "",
+      "options": [
+        "Đặt \"type\": \"module\" trong package.json gần nhất",
+        "Đổi phần mở rộng file thành .mjs",
+        "Thêm \"use esm\" ở dòng đầu file",
+        "Đổi phần mở rộng file thành .cjs"
+      ],
+      "correctIndices": [0, 1],
+      "hint": "Một cách cấu hình ở package.json, một cách nằm ngay ở đuôi file.",
+      "analogy": "Hoặc dán biển báo ngay cổng toà nhà (package.json), hoặc gắn thẻ riêng trên từng hồ sơ (.mjs).",
+      "explanation": "Node.js coi file là ESM khi file có đuôi .mjs hoặc thuộc phạm vi package.json có \"type\": \"module\". Ngược lại .cjs luôn được ép là CommonJS.",
+      "optionExplanations": {
+        "2": "Không tồn tại directive \"use esm\" trong JavaScript hay Node.js.",
+        "3": "Đuôi .cjs luôn ép file chạy ở chế độ CommonJS."
+      }
+    },
+    {
+      "question": "Vì sao nên import module tích hợp của Node bằng tiền tố node: (ví dụ import fs from \"node:fs/promises\")?",
+      "questionType": "single",
+      "topic": "modules-runtime",
+      "level": "recognize",
+      "points": 1,
+      "durationSeconds": 30,
+      "mediaType": "none",
+      "mediaContent": "",
+      "options": [
+        "Đảm bảo luôn nạp built-in module, tránh trùng tên với package npm độc hại và rõ ý đồ khi đọc code",
+        "Bắt buộc để code chạy được trên trình duyệt Chrome",
+        "Tự động biên dịch mã TypeScript sang JavaScript",
+        "Tăng gấp đôi tốc độ đọc file của ổ SSD"
+      ],
+      "correctIndices": [0],
+      "hint": "Liên quan đến bảo mật supply-chain và độ rõ ràng của specifier.",
+      "analogy": "Gọi thẳng \"nội bộ:phòng-kế-toán\" thay vì chỉ nói \"kế toán\" dễ nhầm với người ngoài trùng tên.",
+      "explanation": "Tiền tố node: đảm bảo Node bỏ qua tìm kiếm trong node_modules, chặn rủi ro dependency shadowing/typosquatting và giúp reader nhận biết ngay built-in module (một số module mới như node:test, node:sea bắt buộc có tiền tố này).",
+      "optionExplanations": {
+        "1": "Trình duyệt không có node:fs/promises.",
+        "2": "Không liên quan đến TypeScript compilation.",
+        "3": "Không làm thay đổi tốc độ I/O của ổ cứng."
+      }
+    },
+    {
+      "question": "Sự khác biệt cốt lõi về biến export khi module nguồn cập nhật giá trị giữa ESM và CommonJS là gì?",
+      "questionType": "single",
+      "topic": "modules-runtime",
+      "level": "understand",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "code",
+      "mediaContent": "// counter.mjs\nexport let count = 0;\nexport function inc() { count += 1; }\n\n// app.mjs\nimport { count, inc } from \"./counter.mjs\";\ninc();\nconsole.log(count);",
+      "trace": [
+        {
+          "line": 2,
+          "note": "Biến count được khởi tạo = 0 và export dạng live binding."
+        },
+        {
+          "line": 6,
+          "note": "count trong app.mjs trỏ trực tiếp tới ô nhớ của counter.mjs."
+        },
+        {
+          "line": 7,
+          "note": "inc() tăng count lên 1."
+        },
+        {
+          "line": 8,
+          "note": "In ra 1 (trong CJS nếu destructure primitive thì vẫn giữ 0!)."
+        }
+      ],
+      "options": [
+        "ESM dùng live binding nên app.mjs in 1; CJS copy primitive lúc export nên destructure giữ 0",
+        "Cả hai đều in 0 vì number là kiểu nguyên thuỷ bất biến",
+        "Cả hai đều in 1 giống nhau hoàn toàn",
+        "ESM ném TypeError khi gọi inc()"
+      ],
+      "correctIndices": [0],
+      "hint": "ESM export tham chiếu tới ô nhớ của binding (read-only bên consumer, live với module gốc).",
+      "analogy": "ESM là nhìn trực tiếp vào đồng hồ đếm tại quầy, còn CJS destructure là chụp lại bức ảnh lúc mới bước vào.",
+      "explanation": "Trong ESM, import tạo read-only live binding trỏ thẳng tới biến trong module nguồn nên thấy ngay giá trị 1. Trong CJS, module.exports sao chép giá trị primitive tại thời điểm export nên bên ngoài không thấy thay đổi.",
+      "optionExplanations": {
+        "1": "ESM không sao chép primitive tại thời điểm import mà giữ liên kết sống.",
+        "2": "CommonJS destructuring một primitive export không tự cập nhật.",
+        "3": "Module gốc hoàn toàn được phép sửa biến let của chính nó; chỉ module import không được gán lại trực tiếp."
+      }
+    },
+    {
+      "question": "Trường \"exports\" trong package.json của thư viện mang lại lợi ích nào?",
+      "questionType": "multi",
+      "topic": "modules-runtime",
+      "level": "understand",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "options": [
+        "Hỗ trợ conditional exports tách riêng file cho import (ESM), require (CJS) và types",
+        "Chặn người dùng import trực tiếp vào các file nội bộ không được khai báo (encapsulation)",
+        "Tự động cài đặt các peerDependencies còn thiếu",
+        "Tạo alias đường dẫn rút gọn (subpath exports) như pkg/utils"
+      ],
+      "correctIndices": [0, 1, 3],
+      "hint": "Trường \"exports\" kiểm soát bề mặt public API của gói, không phải trình quản lý cài đặt.",
+      "analogy": "Giống bản đồ chỉ dẫn lối vào chính thức của toà nhà và khoá cửa dẫn thẳng vào phòng kỹ thuật.",
+      "explanation": "Trường \"exports\" cho phép định tuyến theo điều kiện (import/require/types), tạo subpath public và ném ERR_PACKAGE_PATH_NOT_EXPORTED khi import file nội bộ không khai báo.",
+      "optionExplanations": {
+        "2": "Việc cài đặt peerDependencies do package manager quyết định, không phải trường \"exports\"."
+      }
+    },
+    {
+      "question": "Bạn chuyển một project sang \"type\": \"module\" và code cũ dùng path.join(__dirname, \"data.json\") bị lỗi ReferenceError: __dirname is not defined. Cách sửa chuẩn tương thích cả Node 18/20/22 là gì?",
+      "questionType": "single",
+      "topic": "modules-runtime",
+      "level": "apply",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "options": [
+        "Dùng dirname(fileURLToPath(import.meta.url)) (hoặc import.meta.dirname trên Node 20.11+)",
+        "Dùng process.cwd() vì nó luôn trỏ về thư mục chứa file JS hiện tại",
+        "Khai báo var __dirname = \"./\" ở đầu file",
+        "Gọi require(\"path\").dirname()"
+      ],
+      "correctIndices": [0],
+      "hint": "Trong ESM, URL tuyệt đối của module hiện tại nằm ở import.meta.url.",
+      "analogy": "process.cwd() là nơi bạn đang đứng (có thể đổi), còn import.meta.url là địa chỉ cố định của chính toà nhà.",
+      "explanation": "fileURLToPath(import.meta.url) chuyển file:// URL sang đường dẫn hệ thống chuẩn rồi lấy dirname(); từ Node 20.11+ có thể dùng thẳng import.meta.dirname. process.cwd() phụ thuộc thư mục chạy lệnh nên rất dễ sai.",
+      "optionExplanations": {
+        "1": "process.cwd() trả thư mục làm việc lúc khởi chạy node, khác với thư mục của file module.",
+        "2": "\"./\" cũng phân giải theo process.cwd(), không phải thư mục chứa module.",
+        "3": "require không tồn tại trực tiếp trong phạm vi ESM."
+      }
+    },
+    {
+      "question": "Dự án của bạn dùng \"type\": \"module\", nhưng cần gọi một config tool cũ (ví dụ file cấu hình) bắt buộc chạy bằng CommonJS. Cách sạch nhất không cần đổi toàn bộ project về CJS là gì?",
+      "questionType": "single",
+      "topic": "modules-runtime",
+      "level": "apply",
+      "points": 2,
+      "durationSeconds": 30,
+      "mediaType": "none",
+      "mediaContent": "",
+      "options": [
+        "Đổi tên file cấu hình đó sang đuôi .cjs",
+        "Xoá package.json gốc của dự án",
+        "Cài thêm babel-node để chạy mọi file production",
+        "Đổi \"type\": \"module\" sang \"commonjs\" và viết lại hết import"
+      ],
+      "correctIndices": [0],
+      "hint": "Đuôi file luôn thắng thiết lập \"type\" trong package.json.",
+      "analogy": "Chỉ cần dán nhãn riêng cho đúng 1 hồ sơ cần quy trình cũ thay vì sửa nội quy cả công ty.",
+      "explanation": "Đuôi .cjs luôn buộc Node.js diễn giải file đó dưới dạng CommonJS ngay cả trong gói có \"type\": \"module\".",
+      "optionExplanations": {
+        "1": "Xoá package.json làm hỏng toàn bộ dependencies và metadata của project.",
+        "2": "Quá cồng kềnh và làm chậm runtime cho một nhu cầu rất nhỏ.",
+        "3": "Đi ngược mục tiêu giữ project ở ESM."
+      }
+    },
+    {
+      "question": "Trong Node.js, khi một đối tượng EventEmitter gọi emit(\"error\", err) mà không có listener nào đăng ký cho \"error\", điều gì xảy ra?",
+      "questionType": "single",
+      "topic": "async-errors",
+      "level": "recognize",
+      "points": 1,
+      "durationSeconds": 30,
+      "mediaType": "none",
+      "mediaContent": "",
+      "options": [
+        "Lỗi được ném ra và làm sập (crash) tiến trình nếu không bị bắt ở tầng ngoài",
+        "Node.js tự bỏ qua lỗi âm thầm",
+        "Lỗi tự động chuyển thành rejected Promise",
+        "Tự động ghi log ra stderr rồi tiếp tục chạy bình thường"
+      ],
+      "correctIndices": [0],
+      "hint": "\"error\" là sự kiện đặc biệt duy nhất của EventEmitter.",
+      "analogy": "Chuông báo cháy reo nhưng không có trực ban nghe máy — hệ thống kích hoạt ngắt cầu dao toàn toà nhà.",
+      "explanation": "Theo hợp đồng EventEmitter của Node.js, emit(\"error\") không có listener sẽ throw lỗi đồng bộ (uncaughtException) và chấm dứt tiến trình để không che giấu trạng thái hỏng.",
+      "optionExplanations": {
+        "1": "Không hề bị bỏ qua; lỗi \"error\" là bắt buộc phải xử lý.",
+        "2": "EventEmitter không trả về Promise.",
+        "3": "Không tiếp tục chạy mà throw lỗi và thoát tiến trình."
+      }
+    },
+    {
+      "question": "Từ Node.js 15 trở đi, hành vi mặc định khi có một Promise bị reject mà không có .catch() / try-catch (unhandledRejection) là gì?",
+      "questionType": "single",
+      "topic": "async-errors",
+      "level": "recognize",
+      "points": 1,
+      "durationSeconds": 30,
+      "mediaType": "none",
+      "mediaContent": "",
+      "options": [
+        "Chấm dứt tiến trình với exit code khác 0",
+        "Chỉ in DeprecationWarning rồi giữ server sống mãi mãi",
+        "Tự động thử lại Promise đó 3 lần",
+        "Biến lỗi thành undefined im lặng"
+      ],
+      "correctIndices": [0],
+      "hint": "Chính sách fail-fast được áp dụng mặc định từ Node 15 (--unhandled-rejections=throw).",
+      "analogy": "Phát hiện dây điện hở thì ngắt aptomat để sửa ngay thay vì chạy chập chờn gây cháy.",
+      "explanation": "Mặc định Node 15+ chạy với chế độ --unhandled-rejections=throw, khiến process thoát với exit code != 0 để tránh chạy tiếp trong trạng thái bất định.",
+      "optionExplanations": {
+        "1": "Đó là hành vi cũ thời Node 14 trở về trước.",
+        "2": "Node không tự retry Promise.",
+        "3": "Không có cơ chế nuốt lỗi im lặng."
+      }
+    },
+    {
+      "question": "Bạn cần gọi song song 3 dịch vụ phụ (gửi email, ghi audit log, bắn webhook) sao cho dù 1 dịch vụ lỗi vẫn biết chi tiết kết quả của cả 3 để xử lý tiếp. Nên dùng combinator nào?",
+      "questionType": "single",
+      "topic": "async-errors",
+      "level": "understand",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "options": [
+        "Promise.allSettled()",
+        "Promise.all()",
+        "Promise.race()",
+        "Promise.any()"
+      ],
+      "correctIndices": [0],
+      "hint": "Combinator nào không fail-fast và luôn trả về mảng { status, value | reason }?",
+      "analogy": "Gửi 3 bưu tá và đợi cả 3 về báo cáo rõ gói nào giao xong, gói nào hỏng.",
+      "explanation": "Promise.allSettled() chờ toàn bộ promise kết thúc và trả mảng trạng thái fulfilled/rejected cho từng phần tử, tránh mất kết quả của các nhánh thành công.",
+      "optionExplanations": {
+        "1": "Promise.all() reject ngay khi phần tử đầu tiên lỗi (fail-fast).",
+        "2": "Promise.race() chỉ lấy kết quả của promise hoàn tất sớm nhất.",
+        "3": "Promise.any() chỉ lấy promise thành công đầu tiên và bỏ qua phần còn lại."
+      }
+    },
+    {
+      "question": "Tại sao lưu requestId vào một biến let currentReqId toàn cục ở module scope sẽ gây lỗi nghiêm trọng trong HTTP server Node.js?",
+      "questionType": "single",
+      "topic": "async-errors",
+      "level": "understand",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "options": [
+        "Các request chạy xen kẽ qua await sẽ ghi đè biến chung; phải dùng AsyncLocalStorage để cô lập context từng chuỗi async",
+        "Biến let toàn cục bị GC xoá sau mỗi await",
+        "Node.js không cho phép khai báo let ở module scope",
+        "Biến toàn cục làm tăng gấp đôi thời gian phân giải DNS"
+      ],
+      "correctIndices": [0],
+      "hint": "Khi request A tạm dừng ở await DB, request B lập tức chạy trên cùng main thread!",
+      "analogy": "Dùng chung 1 bảng trắng cho 100 khách — khách sau viết đè mã đơn của khách trước.",
+      "explanation": "Mô hình bất đồng bộ xen kẽ (cooperative concurrency) khiến request B chạy trong lúc A đang await I/O. Biến module bị ghi đè ngay lập tức; AsyncLocalStorage giữ store riêng cho từng execution tree.",
+      "optionExplanations": {
+        "1": "Biến module scope sống suốt vòng đời process, không bị GC xoá.",
+        "2": "JS hoàn toàn cho phép let ở module scope.",
+        "3": "Không liên quan đến DNS."
+      }
+    },
+    {
+      "question": "Khi triển khai graceful shutdown trong Kubernetes (nhận SIGTERM), những bước nào nên thực hiện theo đúng tinh thần production?",
+      "questionType": "multi",
+      "topic": "async-errors",
+      "level": "apply",
+      "points": 3,
+      "durationSeconds": 60,
+      "mediaType": "none",
+      "mediaContent": "",
+      "options": [
+        "Gọi server.close() để ngừng nhận kết nối mới và chờ các request đang chạy hoàn tất",
+        "Đóng pool DB/Redis/queue sau khi HTTP server đã drain xong",
+        "Đặt timeout cưỡng bức (kèm .unref()) phòng khi có kết nối treo quá lâu",
+        "Gọi ngay process.exit(0) ở dòng đầu tiên của handler SIGTERM"
+      ],
+      "correctIndices": [0, 1, 2],
+      "hint": "Đóng cửa đón khách trước, phục vụ nốt khách trong quán, dọn bếp rồi khoá cửa; có chuông dự phòng.",
+      "analogy": "Quán ăn ngừng nhận order mới, chờ bàn cuối ăn xong mới tắt bếp và khoá cửa — đồng thời hẹn giờ tối đa để nhân viên không trực qua đêm.",
+      "explanation": "Quy trình chuẩn: đánh dấu readiness fail → server.close() → chờ in-flight requests → đóng DB/Redis → thoát 0 (kèm safety timeout .unref() để không kẹt vô hạn trước SIGKILL).",
+      "optionExplanations": {
+        "3": "process.exit(0) ngay lập tức sẽ cắt ngang mọi request đang xử lý và có thể làm mất dữ liệu."
+      }
+    },
+    {
+      "question": "Đoạn code dưới đây dùng AbortSignal.timeout(3000) với fetch() để xử lý vấn đề gì?",
+      "questionType": "single",
+      "topic": "async-errors",
+      "level": "apply",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "code",
+      "mediaContent": "try {\n  const res = await fetch(\"https://api.example.com/data\", {\n    signal: AbortSignal.timeout(3000),\n  });\n  return await res.json();\n} catch (err) {\n  if (err.name === \"TimeoutError\") return fallbackData;\n  throw err;\n}",
+      "trace": [
+        {
+          "line": 3,
+          "note": "Tự tạo AbortSignal kích hoạt sau 3000ms không cần setTimeout thủ công."
+        },
+        {
+          "line": 7,
+          "note": "AbortSignal.timeout() ném DOMException tên \"TimeoutError\"."
+        }
+      ],
+      "options": [
+        "Tránh request treo vô hạn gây cạn socket/memory bằng cách tự huỷ kết nối HTTP sau 3 giây",
+        "Tự động retry API 3 lần nếu thất bại",
+        "Cache kết quả JSON trong bộ nhớ 3 giây",
+        "Ép fetch chạy đồng bộ trong Event Loop"
+      ],
+      "correctIndices": [0],
+      "hint": "Đặt trần thời gian cho mọi lời gọi I/O ra bên ngoài.",
+      "analogy": "Gọi điện hỏi giá quá 3 giây không ai bắt máy thì cúp máy dùng phương án dự phòng.",
+      "explanation": "AbortSignal.timeout(ms) có sẵn trên Node 17.3+/20+/22+, tự động huỷ request treo và ném TimeoutError để bạn fallback gọn gàng mà không cần tự quản lý clearTimeout.",
+      "optionExplanations": {
+        "1": "Không có logic retry tự động.",
+        "2": "Không liên quan đến caching.",
+        "3": "fetch vẫn hoàn toàn bất đồng bộ."
+      }
+    },
+    {
+      "question": "Vì sao Buffer.allocUnsafe(1024) tiềm ẩn rủi ro rò rỉ dữ liệu nếu không ghi đè hết trước khi trả về client?",
+      "questionType": "single",
+      "topic": "streams-buffers",
+      "level": "recognize",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "options": [
+        "Vùng nhớ chưa được zero-fill nên có thể còn sót mật khẩu, token hoặc payload cũ từ bộ nhớ tiến trình",
+        "Nó lưu dữ liệu công khai trên ổ cứng /tmp",
+        "Nó tự gửi nội dung buffer tới stdout",
+        "Nó biến mọi byte thành chuỗi UTF-8 bị lỗi"
+      ],
+      "correctIndices": [0],
+      "hint": "Sự khác biệt duy nhất so với Buffer.alloc() là bỏ qua bước xoá sạch byte về 0.",
+      "analogy": "Nhận lại tờ giấy nháp đã viết mặt sau mà quên tẩy sạch trước khi ghi số điện thoại gửi khách.",
+      "explanation": "Buffer.allocUnsafe() cấp phát nhanh từ slab pool cũ nhưng không khởi tạo byte về 0, có nguy cơ làm lộ bí mật nằm trong bộ nhớ của tiến trình Node.",
+      "optionExplanations": {
+        "1": "Buffer nằm trong RAM, không ghi ra /tmp.",
+        "2": "Không hề tự in ra stdout.",
+        "3": "Buffer là mảng byte thô, không tự chuyển UTF-8."
+      }
+    },
+    {
+      "question": "Khi gọi writable.write(chunk) trên một Writable Stream và nhận về giá trị false, tín hiệu đó có ý nghĩa gì?",
+      "questionType": "single",
+      "topic": "streams-buffers",
+      "level": "recognize",
+      "points": 1,
+      "durationSeconds": 30,
+      "mediaType": "none",
+      "mediaContent": "",
+      "options": [
+        "Bộ đệm nội bộ đã đạt/vượt highWaterMark (backpressure) — nên tạm dừng ghi và chờ sự kiện \"drain\"",
+        "Ghi thất bại vĩnh viễn và chunk đó đã bị huỷ",
+        "Stream đã bị đóng hoàn toàn (closed)",
+        "Chunk truyền vào bị sai kiểu dữ liệu"
+      ],
+      "correctIndices": [0],
+      "hint": "Chunk vẫn được nhận vào đệm, nhưng false là lời cảnh báo \"đợi bớt nước rồi bơm tiếp\".",
+      "analogy": "Bình nước đã tới vạch đầy: giọt cuối vẫn vào bình nhưng van phao báo tạm ngưng mở vòi.",
+      "explanation": "write() trả false báo hiệu buffer đạt highWaterMark (chunk vẫn được giữ và sẽ ghi đi). Producer phải pause và lắng nghe sự kiện \"drain\" trước khi tiếp tục write để giữ RAM thấp.",
+      "optionExplanations": {
+        "1": "Dữ liệu KHÔNG bị mất; nếu ghi lỗi stream sẽ phát sự kiện \"error\".",
+        "2": "Ghi vào stream đã đóng sẽ phát lỗi ERR_STREAM_WRITE_AFTER_END.",
+        "3": "Sai kiểu dữ liệu sẽ throw TypeError đồng bộ."
+      }
+    },
+    {
+      "question": "Tại sao trong production nên dùng stream.pipeline() thay vì chuỗi readable.pipe(transform).pipe(writable)?",
+      "questionType": "multi",
+      "topic": "streams-buffers",
+      "level": "understand",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "options": [
+        "pipeline tự động bắt và lan truyền lỗi từ bất kỳ stream nào trong chuỗi",
+        "pipeline tự destroy tất cả các stream còn lại khi có lỗi hoặc đóng sớm, tránh leak file descriptor",
+        "pipeline có phiên bản Promise sẵn trong node:stream/promises dùng gọn với async/await",
+        "pipe() không hề hỗ trợ backpressure"
+      ],
+      "correctIndices": [0, 1, 2],
+      "hint": "pipe() CÓ hỗ trợ backpressure, điểm yếu chết người của nó là xử lý lỗi và dọn dẹp.",
+      "analogy": "pipe() là nối dây cao su không van khoá; 1 khúc bị bung thì nước vẫn phun và các đầu khác mở hoài.",
+      "explanation": "Cả pipe() và pipeline() đều tôn trọng backpressure. Nhưng pipe() không forward lỗi và không tự destroy các stream liên kết, rất dễ gây crash hoặc leak FD/memory.",
+      "optionExplanations": {
+        "3": "pipe() VẪN hỗ trợ backpressure; nó chỉ yếu ở error forwarding và cleanup."
+      }
+    },
+    {
+      "question": "Một endpoint tải file 2GB dùng await fs.promises.readFile(\"export.csv\") rồi res.send(data) làm server OOM crash khi chỉ 2 người tải cùng lúc. Nên sửa thế nào?",
+      "questionType": "single",
+      "topic": "streams-buffers",
+      "level": "understand",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "options": [
+        "Dùng createReadStream(\"export.csv\") nối với res qua stream.pipeline()",
+        "Tăng RAM container lên 16GB rồi giữ nguyên readFile",
+        "Chuyển sang readFileSync để đọc nhanh hơn",
+        "Đổi sang Buffer.allocUnsafe để đọc file 2GB"
+      ],
+      "correctIndices": [0],
+      "hint": "Chỉ giữ trong RAM đúng 1 chunk nhỏ (ví dụ 64KB) tại mỗi thời điểm.",
+      "analogy": "Truyền nước qua đường ống theo từng gàu nhỏ thay vì bê cả bể 2 tấn đặt lên vai.",
+      "explanation": "readFile() nạp trọn 2GB vào RAM cho mỗi request. pipeline(createReadStream(...), res) truyền từng chunk nhỏ kèm backpressure nên mức RAM gần như không đổi dù file lớn tới đâu.",
+      "optionExplanations": {
+        "1": "Tăng RAM chỉ trì hoãn OOM khi có thêm người tải đồng thời.",
+        "2": "readFileSync vừa gây OOM vừa khoá cứng toàn bộ Event Loop.",
+        "3": "Buffer.allocUnsafe vẫn cấp phát nguyên 2GB RAM và còn rủi ro bảo mật."
+      }
+    },
+    {
+      "question": "Khi đọc một Transform stream ở objectMode với highWaterMark: 16, con số 16 có ý nghĩa gì?",
+      "questionType": "single",
+      "topic": "streams-buffers",
+      "level": "apply",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "options": [
+        "Số lượng object tối đa giữ trong bộ đệm trước khi kích hoạt backpressure (thay vì 16 byte)",
+        "Dung lượng tối đa của mỗi object là 16KB",
+        "Số luồng xử lý song song là 16",
+        "Thời gian timeout chờ object mới là 16 giây"
+      ],
+      "correctIndices": [0],
+      "hint": "Ở chế độ byte thường highWaterMark tính bằng byte (16KB), còn objectMode đếm theo phần tử.",
+      "analogy": "Đếm tối đa 16 kiện hàng trên băng chuyền thay vì cân 16kg.",
+      "explanation": "Khi bật objectMode: true, highWaterMark biểu thị số lượng object JS trong buffer nội bộ (mặc định 16 object) chứ không phải số byte.",
+      "optionExplanations": {
+        "1": "objectMode không giới hạn kích thước từng object đơn lẻ.",
+        "2": "Stream vẫn chạy trên 1 Event Loop.",
+        "3": "Không phải giá trị timeout."
+      }
+    },
+    {
+      "question": "Xem đoạn code ghi 1 triệu dòng log bằng Writable Stream dưới đây. Để tránh phình RAM, cần bổ sung gì ở dòng có comment TODO?",
+      "questionType": "single",
+      "topic": "streams-buffers",
+      "level": "apply",
+      "points": 3,
+      "durationSeconds": 60,
+      "mediaType": "code",
+      "mediaContent": "import { once } from \"node:events\";\nfor (let i = 0; i < 1_000_000; i++) {\n  const ok = writer.write(`line-${i}\\n`);\n  if (!ok) {\n    // TODO: chờ backpressure giải phóng\n  }\n}\nwriter.end();",
+      "trace": [
+        {
+          "line": 1,
+          "note": "once(emitter, event) trả Promise, tự gỡ listener sau khi bắn 1 lần."
+        },
+        {
+          "line": 3,
+          "note": "write() trả false khi buffer vượt highWaterMark."
+        },
+        {
+          "line": 5,
+          "note": "await once(writer, \"drain\") tạm dừng vòng lặp cho tới khi ghi kịp."
+        }
+      ],
+      "options": [
+        "await once(writer, \"drain\");",
+        "await Promise.resolve();",
+        "writer.flush();",
+        "writer.destroy();"
+      ],
+      "correctIndices": [0],
+      "hint": "Dùng once từ node:events để đợi sự kiện giải phóng đệm ghi.",
+      "analogy": "Tạm dừng xúc cát cho tới khi người thợ hồ hô \"xong rồi, xúc tiếp đi!\" (drain).",
+      "explanation": "await once(writer, \"drain\") tạm ngừng vòng lặp for async cho đến khi Writable Stream xả xong bộ đệm nội bộ (đồng thời tự bắt lỗi nếu stream emit \"error\" trước drain).",
+      "optionExplanations": {
+        "1": "Promise.resolve() chỉ nhường microtask, vòng lặp vẫn dồn 1 triệu dòng vào RAM cực nhanh.",
+        "2": "Writable Stream chuẩn không có phương thức flush() để đợi backpressure.",
+        "3": "destroy() sẽ huỷ luôn stream đang ghi giữa chừng."
+      }
+    },
+    {
+      "question": "Công cụ nào trong Node.js phù hợp nhất để chạy thuật toán xử lý ảnh/nén dữ liệu nặng (CPU-bound) trong CÙNG process mà có thể chia sẻ dữ liệu nhị phân qua SharedArrayBuffer?",
+      "questionType": "single",
+      "topic": "scaling-memory",
+      "level": "recognize",
+      "points": 1,
+      "durationSeconds": 30,
+      "mediaType": "none",
+      "mediaContent": "",
+      "options": [
+        "worker_threads",
+        "cluster",
+        "async / await thuần",
+        "EventEmitter"
+      ],
+      "correctIndices": [0],
+      "hint": "Chỉ có threads trong cùng process mới chia sẻ SharedArrayBuffer trực tiếp.",
+      "analogy": "Thuê thêm thợ cùng xưởng dùng chung bàn nguyên liệu thay vì mở thêm chi nhánh mới.",
+      "explanation": "worker_threads chạy JS trên OS threads song song trong cùng process và hỗ trợ SharedArrayBuffer + Atomics để tránh chi phí serialize lớn.",
+      "optionExplanations": {
+        "1": "cluster tạo các OS process riêng biệt, không chia sẻ trực tiếp V8 memory/SharedArrayBuffer.",
+        "2": "async/await vẫn chỉ chạy trên 1 lõi CPU cho tác vụ tính toán JS.",
+        "3": "EventEmitter chỉ là mẫu observer đồng bộ trên main thread."
+      }
+    },
+    {
+      "question": "Trong V8 Garbage Collector, đối tượng vừa tạo có vòng đời ngắn (biến cục bộ trong 1 HTTP request) thường được cấp phát và thu gom nhanh ở vùng nhớ nào?",
+      "questionType": "single",
+      "topic": "scaling-memory",
+      "level": "recognize",
+      "points": 1,
+      "durationSeconds": 30,
+      "mediaType": "none",
+      "mediaContent": "",
+      "options": [
+        "New Space (dọn nhanh bằng Scavenger)",
+        "Old Space (dọn bằng Mark-Sweep-Compact)",
+        "libuv Thread Pool Stack",
+        "Disk Swap Space"
+      ],
+      "correctIndices": [0],
+      "hint": "Đa số object \"chết trẻ\" nên V8 tối ưu một khu riêng nhỏ, thu gom rất nhanh.",
+      "analogy": "Giỏ rác nhỏ ngay cạnh bàn: đổ thường xuyên, mất chưa tới chớp mắt.",
+      "explanation": "Theo generational hypothesis, đa số object ngắn hạn nằm ở New Space (Semi-space) và được Scavenger dọn cực nhanh; chỉ object sống sót qua vài chu kỳ mới được thăng lên Old Space.",
+      "optionExplanations": {
+        "1": "Old Space chứa các object sống lâu và chu kỳ Mark-Sweep-Compact tốn thời gian hơn.",
+        "2": "Thread pool stack không phải vùng heap lưu JS object.",
+        "3": "Swap do hệ điều hành quản lý, không phải V8 heap."
+      }
+    },
+    {
+      "question": "Những mẫu code nào sau đây là nguyên nhân kinh điển gây rò rỉ bộ nhớ (memory leak) trong server Node.js chạy dài ngày?",
+      "questionType": "multi",
+      "topic": "scaling-memory",
+      "level": "understand",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "options": [
+        "Cache dữ liệu trong một Map() toàn cục không có TTL hay giới hạn số phần tử (LRU)",
+        "Gắn emitter.on(\"data\", handler) trong mỗi request mà không gỡ bằng off/once",
+        "setInterval() giữ tham chiếu closure tới mảng lớn mà quên clearInterval()",
+        "Khai báo const obj = { a: 1 } bên trong hàm xử lý request rồi trả về JSON"
+      ],
+      "correctIndices": [0, 1, 2],
+      "hint": "Mọi thứ vẫn còn đường tham chiếu từ GC root (global, timer đang sống, emitter) sẽ không bao giờ được dọn.",
+      "analogy": "Giữ hoá đơn vô thời hạn trong tủ hồ sơ trung tâm thay vì vứt khi khách thanh toán xong.",
+      "explanation": "Global Map không eviction, EventEmitter listeners tích luỹ và timer không huỷ đều ghim tham chiếu khiến V8 GC không thể thu hồi bộ nhớ.",
+      "optionExplanations": {
+        "3": "Biến cục bộ trong request được giải phóng ngay ở chu kỳ New Space GC sau khi request kết thúc."
+      }
+    },
+    {
+      "question": "Vì sao metric memoryUsage().rss của tiến trình Node.js thường LỚN HƠN memoryUsage().heapUsed?",
+      "questionType": "single",
+      "topic": "scaling-memory",
+      "level": "understand",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "options": [
+        "RSS tính toàn bộ RAM vật lý tiến trình chiếm (code, stack, C++ addons, off-heap Buffer và heap đã cấp phát chưa trả OS)",
+        "Vì heapUsed chỉ tính bằng kilobyte còn RSS tính bằng byte",
+        "Vì RSS luôn bị nhân đôi để dự phòng GC",
+        "Vì heapUsed không tính các object dạng JSON"
+      ],
+      "correctIndices": [0],
+      "hint": "RSS = Resident Set Size (mọi trang bộ nhớ của cả OS process, không chỉ V8 JS heap).",
+      "analogy": "RSS là diện tích cả căn nhà, còn heapUsed chỉ là phần kệ sách đang xếp đồ bên trong.",
+      "explanation": "memoryUsage().rss bao gồm V8 heapTotal (cả phần trống dự phòng), code segment, C++ stack, native addons và external memory (Buffer, ArrayBuffer).",
+      "optionExplanations": {
+        "1": "Tất cả các trường trong process.memoryUsage() đều tính bằng byte.",
+        "2": "Không có quy tắc nhân đôi cố định như vậy.",
+        "3": "Object JS bình thường nằm trực tiếp trong V8 heap."
+      }
+    },
+    {
+      "question": "Một endpoint tính điểm xếp hạng nặng trên mảng 500.000 phần tử chạy mất 400ms đồng bộ JS, làm mọi API /health và /login cùng lúc bị timeout. Hướng khắc phục đúng chuẩn nhất là gì?",
+      "questionType": "single",
+      "topic": "scaling-memory",
+      "level": "apply",
+      "points": 3,
+      "durationSeconds": 60,
+      "mediaType": "none",
+      "mediaContent": "",
+      "options": [
+        "Đẩy tác vụ CPU-bound sang worker_threads pool (hoặc tách queue/worker riêng) và giám sát Event Loop lag bằng monitorEventLoopDelay()",
+        "Bọc đoạn tính toán vào Promise.resolve().then(...) để không chặn Event Loop",
+        "Tăng UV_THREADPOOL_SIZE từ 4 lên 64",
+        "Gọi setTimeout(fn, 0) ngay trước vòng lặp 500.000 phần tử"
+      ],
+      "correctIndices": [0],
+      "hint": "Microtask hay setTimeout đều vẫn chạy trên main thread JS duy nhất!",
+      "analogy": "Hẹn \"chút nữa thu ngân tự tính 400ms\" vẫn khiến cả hàng khách đứng hình đúng 400ms.",
+      "explanation": "Mọi mã JS đồng bộ (dù bọc Promise hay setTimeout) đều chặn Event Loop main thread. Đưa việc CPU-bound sang worker_threads pool hoặc background worker giúp API /health, /login phản hồi tức thì.",
+      "optionExplanations": {
+        "1": "Promise callback vẫn chạy trên cùng main thread và chặn cứng 400ms.",
+        "2": "Mã JS thuần không chạy trong libuv thread pool.",
+        "3": "Chỉ trì hoãn thời điểm bắt đầu treo 400ms chứ không chia nhỏ hay tách luồng."
+      }
+    },
+    {
+      "question": "Khi chạy một script phụ setInterval() chỉ để log metrics mỗi 10s, lệnh .unref() ở cuối timer có tác dụng gì?",
+      "questionType": "single",
+      "topic": "scaling-memory",
+      "level": "apply",
+      "points": 2,
+      "durationSeconds": 30,
+      "mediaType": "none",
+      "mediaContent": "",
+      "options": [
+        "Cho phép tiến trình Node.js thoát tự nhiên nếu chỉ còn mỗi timer này đang chạy (không giữ event loop sống)",
+        "Xoá ngay lập tức interval trước khi chạy lần đầu",
+        "Chạy interval trên một OS thread riêng biệt",
+        "Tự động bắt mọi lỗi bên trong callback"
+      ],
+      "correctIndices": [0],
+      "hint": "Hữu ích để graceful shutdown hoặc CLI script không bị treo chờ timer nền.",
+      "analogy": "Chiếc đồng hồ đo nhịp tim trong phòng họp — hết người họp rồi thì không cần bắt cả toà nhà sáng đèn chỉ vì nó.",
+      "explanation": "timer.unref() gỡ tham chiếu giữ Event Loop hoạt động, giúp process tự thoát gọn khi không còn HTTP server/I/O nào khác (mà vẫn chạy bình thường lúc server đang sống).",
+      "optionExplanations": {
+        "1": "Muốn huỷ hẳn phải gọi clearInterval().",
+        "2": "Timer vẫn chạy trên Event Loop chính.",
+        "3": "Không có tác dụng bắt exception."
+      }
+    },
+    {
+      "question": "Hàm nào trong node:child_process an toàn nhất khi phải gọi chương trình ngoài với tham số lấy từ người dùng?",
+      "questionType": "single",
+      "topic": "security-ops",
+      "level": "recognize",
+      "points": 1,
+      "durationSeconds": 30,
+      "mediaType": "none",
+      "mediaContent": "",
+      "options": [
+        "execFile() hoặc spawn() với mảng tham số và shell: false",
+        "exec() với template literal `convert ${userInput}`",
+        "execSync() nối chuỗi có escape dấu cách",
+        "eval() bọc quanh child_process.exec()"
+      ],
+      "correctIndices": [0],
+      "hint": "Không bao giờ gọi qua shell khi ghép input người dùng.",
+      "analogy": "Đưa input trong phong bì riêng thay vì đọc thẳng vào loa ra lệnh.",
+      "explanation": "execFile() và spawn() với shell: false truyền từng phần tử mảng thẳng vào argv của OS syscall, loại bỏ hoàn toàn khả năng shell diễn giải ;, |, $(...) hay backtick.",
+      "optionExplanations": {
+        "1": "exec() gọi shell trực tiếp → lỗ hổng Command Injection cực kỳ nguy hiểm.",
+        "2": "Tự escape dấu cách không chặn được ;, &&, |, $(...).",
+        "3": "eval() còn thêm lỗ hổng Arbitrary Code Execution."
+      }
+    },
+    {
+      "question": "Hàm tích hợp nào trong node:crypto được thiết kế để so sánh chữ ký HMAC / API token chống timing attack?",
+      "questionType": "single",
+      "topic": "security-ops",
+      "level": "recognize",
+      "points": 1,
+      "durationSeconds": 30,
+      "mediaType": "none",
+      "mediaContent": "",
+      "options": [
+        "crypto.timingSafeEqual()",
+        "crypto.createHash(\"md5\")",
+        "Buffer.compare()",
+        "string.localeCompare()"
+      ],
+      "correctIndices": [0],
+      "hint": "Cần thuật toán so sánh có thời gian chạy hằng số (constant-time).",
+      "analogy": "Kiểm tra đủ toàn bộ 32 chữ số thay vì thấy sai chữ đầu đã trả lời ngay.",
+      "explanation": "crypto.timingSafeEqual() luôn duyệt hết độ dài 2 Buffer (sau khi đảm bảo cùng byteLength) để không lộ thông tin số ký tự đúng qua chênh lệch thời gian phản hồi.",
+      "optionExplanations": {
+        "1": "MD5 đã lỗi thời và không dùng để so sánh timing-safe.",
+        "2": "Buffer.compare() dừng ngay ở byte khác đầu tiên.",
+        "3": "localeCompare() dùng cho sắp xếp văn bản, không bảo đảm constant-time."
+      }
+    },
+    {
+      "question": "Tại sao một lỗ hổng ReDoS (Regular Expression Denial of Service) trong Node.js lại nghiêm trọng hơn so với nhiều backend đa luồng khác?",
+      "questionType": "single",
+      "topic": "security-ops",
+      "level": "understand",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "options": [
+        "Vì JS regex chạy đồng bộ trên Event Loop duy nhất: 1 request xấu làm đứng hình toàn bộ server cho mọi người dùng khác",
+        "Vì regex luôn tự ghi tràn bộ nhớ ổ đĩa",
+        "Vì Node.js bỏ qua mọi giới hạn timeout ở tầng firewall",
+        "Vì V8 tự cấp phát 1 thread mới cho mỗi ký tự"
+      ],
+      "correctIndices": [0],
+      "hint": "Chỉ có 1 main thread xử lý mọi HTTP request trên cùng worker.",
+      "analogy": "Chỉ có 1 thu ngân: 1 khách đưa bài toán đố vô tận là toàn bộ siêu thị tê liệt.",
+      "explanation": "Catastrophic backtracking trong V8 RegExp chiếm 100% CPU của main thread JS, khoá cứng Event Loop khiến mọi request khác của toàn bộ người dùng bị timeout.",
+      "optionExplanations": {
+        "1": "ReDoS đánh vào CPU của main thread, không phải dung lượng ổ đĩa.",
+        "2": "Firewall không phân tích được độ phức tạp backtracking của regex bên trong app.",
+        "3": "V8 regex chạy đồng bộ trên đúng 1 thread."
+      }
+    },
+    {
+      "question": "Những biện pháp nào giúp giảm thiểu rủi ro Prototype Pollution khi xử lý JSON đầu vào từ client?",
+      "questionType": "multi",
+      "topic": "security-ops",
+      "level": "understand",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "options": [
+        "Validate chặt cấu trúc input bằng schema (như Zod/Ajv) và loại bỏ các key __proto__, constructor, prototype khi merge",
+        "Dùng Map hoặc Object.create(null) cho dictionary lưu key động từ người dùng",
+        "Đóng băng prototype (Object.freeze(Object.prototype)) ở môi trường phù hợp nếu cần thêm lớp phòng thủ",
+        "Dùng JSON.parse() rồi for..in copy đệ quy trực tiếp vào object thường mà không lọc key"
+      ],
+      "correctIndices": [0, 1, 2],
+      "hint": "Key động từ client không bao giờ được ghi thẳng vào object kế thừa Object.prototype.",
+      "analogy": "Dùng sổ ghi riêng không dính mẫu đơn gốc, và kiểm tra danh sách trường hợp lệ ở cửa.",
+      "explanation": "Validate schema, chặn __proto__/constructor/prototype khi deep-merge và dùng Map/Object.create(null) cho lookup table là cách phòng thủ chuẩn chống Prototype Pollution.",
+      "optionExplanations": {
+        "3": "Copy đệ quy không lọc key chính là nguyên nhân phổ biến nhất gây Prototype Pollution."
+      }
+    },
+    {
+      "question": "Đoạn code tải file từ người dùng dưới đây bị lỗi bảo mật Path Traversal nghiêm trọng. Vì sao dùng string.startsWith(UPLOAD_DIR) một mình vẫn CHƯA đủ an toàn?",
+      "questionType": "single",
+      "topic": "security-ops",
+      "level": "apply",
+      "points": 3,
+      "durationSeconds": 60,
+      "mediaType": "code",
+      "mediaContent": "const UPLOAD_DIR = path.resolve(\"/var/app/uploads\");\nconst target = path.resolve(UPLOAD_DIR, req.query.file);\n// BUG nếu chỉ kiểm tra:\nif (!target.startsWith(UPLOAD_DIR)) return res.status(403).end();",
+      "trace": [
+        {
+          "line": 1,
+          "note": "UPLOAD_DIR = \"/var/app/uploads\" (không có dấu / cuối)."
+        },
+        {
+          "line": 2,
+          "note": "file = \"../uploads-secret/key.pem\" → target = \"/var/app/uploads-secret/key.pem\"."
+        },
+        {
+          "line": 4,
+          "note": "startsWith(\"/var/app/uploads\") trả true dù đã thoát ra thư mục khác!"
+        }
+      ],
+      "options": [
+        "Vì \"../uploads-secret/key.pem\" vẫn thoả startsWith(\"/var/app/uploads\"); phải thêm path.sep (và kiểm tra realpath để chặn symlink)",
+        "Vì path.resolve() luôn biến file thành chữ hoa",
+        "Vì req.query.file không bao giờ chứa dấu chấm",
+        "Vì hàm startsWith() không chạy được trong Node 22"
+      ],
+      "correctIndices": [0],
+      "hint": "So sánh tiền tố \"/var/app/uploads\" với \"/var/app/uploads-secret/key.pem\"!",
+      "analogy": "Bảo vệ chỉ nhìn chữ \"Phòng A\" mà cho vào cả \"Phòng Admin\"!",
+      "explanation": "Nếu thiếu dấu phân cách path.sep, tiền tố \"/var/app/uploads\" khớp cả thư mục anh em \"/var/app/uploads-secret\". Cần resolve + kiểm tra `target.startsWith(UPLOAD_DIR + path.sep)` và xác nhận realpath chống symlink escape.",
+      "optionExplanations": {
+        "1": "path.resolve() giữ nguyên chữ hoa/thường trên Linux.",
+        "2": "Query param hoàn toàn có thể chứa \"../\" (hoặc URL-encoded %2e%2e%2f).",
+        "3": "startsWith() là API chuẩn JS có mặt đầy đủ."
+      }
+    },
+    {
+      "question": "Khi đóng gói Docker image chạy Node.js production, những thực hành nào sau đây giúp bảo mật và tối ưu nhất?",
+      "questionType": "multi",
+      "topic": "security-ops",
+      "level": "apply",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "options": [
+        "Đặt NODE_ENV=production và cài dependency sạch bằng npm ci --omit=dev (hoặc pnpm install --prod --frozen-lockfile)",
+        "Chạy tiến trình với non-root user (USER node) thay vì root",
+        "Cân nhắc Node Permission Model (--permission) khi cần khoá quyền fs/child_process ở runtime",
+        "Chạy nodemon trực tiếp trên container production để tự reload khi sửa file"
+      ],
+      "correctIndices": [0, 1, 2],
+      "hint": "Tối thiểu bề mặt tấn công, reproducible lockfile, không dùng dev watcher trên prod.",
+      "analogy": "Vào ca vận hành thật thì mặc đồ bảo hộ chuẩn, khoá khu vực không phận sự và tắt chế độ thử nghiệm.",
+      "explanation": "NODE_ENV=production, bỏ devDependencies với frozen lockfile, chạy non-root (USER node) và giới hạn quyền runtime (--permission) giảm mạnh cả kích thước image lẫn bề mặt tấn công.",
+      "optionExplanations": {
+        "3": "nodemon là công cụ dev, tốn tài nguyên watch file và phá vỡ nguyên tắc immutable container ở production."
+      }
+    }
+  ]
+}
