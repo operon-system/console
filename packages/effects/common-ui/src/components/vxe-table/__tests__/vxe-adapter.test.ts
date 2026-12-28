@@ -2522,8 +2522,19 @@ describe('operon vxe-table shadcn-vue adapter', () => {
     });
 
     const card = wrapper.find('[data-testid="vxe-card-item"]');
+    expect(card.attributes('data-slot')).toBe('card');
     expect(card.attributes('data-selected')).toBe('true');
     expect(card.classes()).toContain('h-full');
+    expect(wrapper.find('[data-slot="card-header"]').exists()).toBe(true);
+    expect(
+      wrapper
+        .find(
+          '[data-slot="card-header"] [data-slot="card-action"] [data-testid="vxe-card-checkbox"]',
+        )
+        .exists(),
+    ).toBe(true);
+    expect(wrapper.find('[data-slot="card-content"]').exists()).toBe(true);
+    expect(wrapper.find('[data-slot="card-footer"]').exists()).toBe(true);
     expect(wrapper.html()).toContain('mt-auto');
 
     await wrapper.find('[data-testid="vxe-card-checkbox"]').trigger('click');

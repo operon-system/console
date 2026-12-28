@@ -25,6 +25,7 @@ import {
   Button,
   Card,
   CardContent,
+  CardFooter,
   CardHeader,
   Skeleton,
   Spinner,
@@ -626,15 +627,18 @@ defineExpose({
             <Card
               v-for="idx in cardSkeletonCount"
               :key="idx"
-              class="gap-3 py-4"
+              class="gap-4 py-4"
             >
-              <CardHeader class="gap-2 px-4">
-                <Skeleton class="h-5 w-28" />
-                <Skeleton class="h-5 w-4/5" />
+              <CardHeader class="px-4">
+                <Skeleton class="h-5 w-2/3" />
+                <Skeleton class="h-3.5 w-1/2" />
               </CardHeader>
               <CardContent class="px-4">
-                <Skeleton class="h-10 w-full" />
+                <Skeleton class="h-9 w-full" />
               </CardContent>
+              <CardFooter class="mt-auto border-t px-4 pt-3.5">
+                <Skeleton class="h-9 w-full" />
+              </CardFooter>
             </Card>
           </div>
         </div>

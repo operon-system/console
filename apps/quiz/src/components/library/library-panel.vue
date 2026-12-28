@@ -25,6 +25,8 @@ import {
   Button,
   CardDescription,
   CardTitle,
+  ToggleGroup,
+  ToggleGroupItem,
 } from '@operon-core/shadcn-ui';
 
 import {
@@ -658,75 +660,69 @@ onMounted(() => {
                 "
               />
               <div class="flex min-w-0 flex-1 flex-col gap-1">
-                <CardTitle class="break-words text-base leading-snug">
+                <CardTitle
+                  class="min-w-0 break-words text-sm leading-snug font-semibold sm:text-base"
+                >
                   {{ quiz.title }}
                 </CardTitle>
-                <div
-                  class="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground"
+                <CardDescription
+                  v-if="quiz.description"
+                  class="line-clamp-2 break-words text-xs"
                 >
-                  <Button
-                    type="button"
-                    variant="link"
-                    size="sm"
-                    class="h-auto max-w-full truncate p-0 text-xs font-normal text-muted-foreground hover:text-foreground"
-                    :aria-label="`${$t('quiz.colCategory')}: ${categoryLabel(quiz.category)}`"
-                    @click="
-                      toggleFilter('category', quiz.category || 'general')
-                    "
-                  >
-                    {{ categoryLabel(quiz.category) }}
-                  </Button>
-                  <span aria-hidden="true">·</span>
-                  <Button
-                    type="button"
-                    variant="link"
-                    size="sm"
-                    class="h-auto p-0 text-xs font-normal text-muted-foreground hover:text-foreground"
-                    :aria-label="`${$t('quiz.colDifficulty')}: ${difficultyLabel(quiz.difficulty)}`"
-                    @click="
-                      toggleFilter('difficulty', quiz.difficulty || 'medium')
-                    "
-                  >
-                    {{ difficultyLabel(quiz.difficulty) }}
-                  </Button>
-                  <Badge
-                    v-if="inProgressMap[quiz.id]"
-                    variant="secondary"
-                    class="px-1.5 py-0 text-[10px] font-medium tabular-nums"
-                  >
-                    {{
-                      $t('quiz.inProgressBadge', {
-                        current:
-                          (inProgressMap[quiz.id]?.currentIndex ?? 0) + 1,
-                        total:
-                          inProgressMap[quiz.id]?.total ?? quiz.questionCount,
-                      })
-                    }}
-                  </Badge>
-                </div>
+                  {{ quiz.description }}
+                </CardDescription>
               </div>
             </div>
-            <CardDescription
-              v-if="quiz.description"
-              class="line-clamp-2 break-words pt-0.5 text-xs"
-            >
-              {{ quiz.description }}
-            </CardDescription>
           </template>
 
           <template #content>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <Badge
+                as="button"
+                type="button"
+                variant="outline"
+                class="max-w-full cursor-pointer truncate font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                :aria-label="`${$t('quiz.colCategory')}: ${categoryLabel(quiz.category)}`"
+                @click="toggleFilter('category', quiz.category || 'general')"
+              >
+                {{ categoryLabel(quiz.category) }}
+              </Badge>
+              <Badge
+                as="button"
+                type="button"
+                :variant="difficultyVariant(quiz.difficulty)"
+                class="cursor-pointer font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                :aria-label="`${$t('quiz.colDifficulty')}: ${difficultyLabel(quiz.difficulty)}`"
+                @click="toggleFilter('difficulty', quiz.difficulty || 'medium')"
+              >
+                {{ difficultyLabel(quiz.difficulty) }}
+              </Badge>
+              <Badge
+                v-if="inProgressMap[quiz.id]"
+                variant="secondary"
+                class="font-normal tabular-nums"
+              >
+                {{
+                  $t('quiz.inProgressBadge', {
+                    current: (inProgressMap[quiz.id]?.currentIndex ?? 0) + 1,
+                    total: inProgressMap[quiz.id]?.total ?? quiz.questionCount,
+                  })
+                }}
+              </Badge>
+            </div>
+
             <div
               class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums"
             >
               <span>
                 {{ $t('quiz.colQuestions') }}:
-                <strong class="font-medium text-foreground">{{
+                <span class="font-medium text-foreground">{{
                   quiz.questionCount
-                }}</strong>
+                }}</span>
               </span>
               <span v-if="quiz.mistakesCount > 0" class="text-destructive">
                 {{ $t('quiz.colMistakes') }}:
-                <strong class="font-medium">{{ quiz.mistakesCount }}</strong>
+                <span class="font-medium">{{ quiz.mistakesCount }}</span>
               </span>
               <span
                 v-if="
@@ -734,40 +730,46 @@ onMounted(() => {
                 "
               >
                 {{ $t('quiz.colLastScore') }}:
-                <strong class="font-medium text-foreground"
-                  >{{ quiz.lastScorePct }}%</strong
+                <span class="font-medium text-foreground"
+                  >{{ quiz.lastScorePct }}%</span
                 >
               </span>
             </div>
 
-            <div
+            <ToggleGroup
               v-if="(countOptionsMap.get(quiz.id)?.length ?? 0) > 0"
-              class="flex flex-wrap items-center gap-1.5"
+              type="single"
+              variant="outline"
+              size="sm"
+              class="flex-wrap justify-start"
+              :model-value="String(getSelectedCount(quiz))"
+              @update:model-value="
+                (val) => {
+                  if (typeof val === 'string' && val !== '') {
+                    setSelectedCount(quiz.id, Number(val));
+                  }
+                }
+              "
             >
-              <Button
+              <ToggleGroupItem
                 v-for="opt in countOptionsMap.get(quiz.id)"
                 :key="opt"
-                type="button"
-                size="sm"
-                :variant="
-                  getSelectedCount(quiz) === opt ? 'default' : 'outline'
-                "
-                class="min-h-9 touch-manipulation px-2.5 text-xs"
-                @click="setSelectedCount(quiz.id, opt)"
+                :value="String(opt)"
+                class="h-8 touch-manipulation whitespace-nowrap px-2.5 text-xs"
               >
                 {{
                   opt === 0
                     ? $t('quiz.countAll')
                     : $t('quiz.questionCountOption', { count: opt })
                 }}
-              </Button>
-            </div>
+              </ToggleGroupItem>
+            </ToggleGroup>
           </template>
 
           <template #footer>
             <Button
               size="sm"
-              class="min-h-11 min-w-0 flex-1 touch-manipulation"
+              class="h-9 min-w-0 flex-1 touch-manipulation"
               @click="resumeQuiz(quiz)"
             >
               <Play data-icon="inline-start" />
@@ -781,7 +783,7 @@ onMounted(() => {
               v-if="learningIds.has(quiz.id)"
               size="sm"
               variant="outline"
-              class="min-h-11 shrink-0 touch-manipulation"
+              class="h-9 shrink-0 touch-manipulation"
               @click="learnQuiz(quiz)"
             >
               <GraduationCap data-icon="inline-start" />
@@ -791,7 +793,7 @@ onMounted(() => {
               v-if="quiz.mistakesCount > 0"
               size="sm"
               variant="outline"
-              class="min-h-11 shrink-0 touch-manipulation"
+              class="h-9 shrink-0 touch-manipulation"
               @click="playQuiz(quiz, 'review_mistakes')"
             >
               <RotateCcw data-icon="inline-start" />
@@ -806,7 +808,7 @@ onMounted(() => {
                     learningIds.has(quiz.id),
                   )
               "
-              trigger-class="size-11 shrink-0 touch-manipulation"
+              trigger-class="size-9 shrink-0 touch-manipulation"
               trigger-size="icon"
               trigger-variant="outline"
             />

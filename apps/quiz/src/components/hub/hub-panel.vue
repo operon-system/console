@@ -603,81 +603,79 @@ function handleCellDblclick(
                       #{{ topRankMap.get(row.id) }}
                     </Badge>
                     <CardTitle
-                      class="min-w-0 break-words text-base leading-snug"
+                      class="min-w-0 break-words text-sm leading-snug font-semibold sm:text-base"
                     >
                       {{ row.title }}
                     </CardTitle>
                   </div>
-                  <div
-                    class="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground"
+                  <CardDescription
+                    v-if="row.description"
+                    class="line-clamp-2 break-words text-xs"
                   >
-                    <span class="tabular-nums">
-                      {{
-                        $t('quiz.hubQuestions', { count: row.questionCount })
-                      }}
-                    </span>
-                    <template v-if="getPackDownloads(row, downloadPeriod) > 0">
-                      <span aria-hidden="true">·</span>
-                      <span
-                        class="inline-flex items-center gap-0.5 tabular-nums"
-                        :title="downloadsTooltip(row)"
-                      >
-                        <Download class="size-3" />
-                        <span>{{
-                          formatDownloadCount(
-                            getPackDownloads(row, downloadPeriod),
-                          )
-                        }}</span>
-                      </span>
-                    </template>
-                    <span aria-hidden="true">·</span>
-                    <Button
-                      type="button"
-                      variant="link"
-                      size="sm"
-                      class="h-auto p-0 text-xs font-normal text-muted-foreground hover:text-foreground"
-                      @click="
-                        toggleFilter('difficulty', row.difficulty || 'medium')
-                      "
-                    >
-                      {{ difficultyLabel(row.difficulty) }}
-                    </Button>
-                    <span aria-hidden="true">·</span>
-                    <Button
-                      type="button"
-                      variant="link"
-                      size="sm"
-                      class="h-auto max-w-full truncate p-0 text-xs font-normal text-muted-foreground hover:text-foreground"
-                      @click="
-                        toggleFilter('category', row.category || 'general')
-                      "
-                    >
-                      {{ categoryLabel(row.category) }}
-                    </Button>
-                    <Badge
-                      v-if="row.hasLearning"
-                      variant="secondary"
-                      class="ml-0.5 gap-1 px-1.5 py-0 text-[10px] font-medium"
-                    >
-                      <GraduationCap class="size-3" />
-                      <span>{{ $t('quiz.filterHasLessons') }}</span>
-                    </Badge>
-                  </div>
+                    {{ row.description }}
+                  </CardDescription>
                 </div>
               </div>
-              <CardDescription
-                v-if="row.description"
-                class="line-clamp-2 break-words pt-0.5 text-xs"
+            </template>
+
+            <template #content>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <Badge
+                  as="button"
+                  type="button"
+                  variant="outline"
+                  class="max-w-full cursor-pointer truncate font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  @click.stop="
+                    toggleFilter('category', row.category || 'general')
+                  "
+                >
+                  {{ categoryLabel(row.category) }}
+                </Badge>
+                <Badge
+                  as="button"
+                  type="button"
+                  :variant="difficultyVariant(row.difficulty)"
+                  class="cursor-pointer font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  @click.stop="
+                    toggleFilter('difficulty', row.difficulty || 'medium')
+                  "
+                >
+                  {{ difficultyLabel(row.difficulty) }}
+                </Badge>
+                <Badge
+                  v-if="row.hasLearning"
+                  variant="secondary"
+                  class="gap-1 font-normal"
+                >
+                  <GraduationCap class="size-3" aria-hidden="true" />
+                  <span>{{ $t('quiz.filterHasLessons') }}</span>
+                </Badge>
+              </div>
+              <div
+                class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums"
               >
-                {{ row.description }}
-              </CardDescription>
+                <span>
+                  {{ $t('quiz.hubQuestions', { count: row.questionCount }) }}
+                </span>
+                <span
+                  v-if="getPackDownloads(row, downloadPeriod) > 0"
+                  class="inline-flex items-center gap-1"
+                  :title="downloadsTooltip(row)"
+                >
+                  <Download class="size-3" aria-hidden="true" />
+                  <span>{{
+                    formatDownloadCount(getPackDownloads(row, downloadPeriod))
+                  }}</span>
+                </span>
+                <span class="font-mono text-[11px]">v{{ row.version }}</span>
+              </div>
             </template>
 
             <template #footer>
               <Button
                 size="icon"
                 variant="outline"
-                class="size-11 shrink-0 touch-manipulation"
+                class="size-9 shrink-0 touch-manipulation"
                 :aria-label="$t('quiz.previewQuiz')"
                 :title="$t('quiz.previewQuiz')"
                 @click="openPreview(row)"
@@ -687,7 +685,7 @@ function handleCellDblclick(
               <Button
                 size="icon"
                 variant="outline"
-                class="size-11 shrink-0 touch-manipulation"
+                class="size-9 shrink-0 touch-manipulation"
                 :aria-label="$t('quiz.shareQrBtn')"
                 :title="$t('quiz.shareQrBtn')"
                 data-testid="hub-card-share-qr"
@@ -699,7 +697,7 @@ function handleCellDblclick(
                 v-if="installed[row.id]"
                 size="sm"
                 variant="secondary"
-                class="min-h-11 shrink-0 touch-manipulation"
+                class="h-9 shrink-0 touch-manipulation"
                 @click="playInstalled(row)"
               >
                 <Play data-icon="inline-start" />
@@ -707,7 +705,7 @@ function handleCellDblclick(
               </Button>
               <Button
                 size="sm"
-                class="min-h-11 min-w-0 flex-1 touch-manipulation"
+                class="h-9 min-w-0 flex-1 touch-manipulation"
                 :disabled="
                   isInstalling(row.id) || packState(row) === 'installed'
                 "
