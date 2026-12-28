@@ -5,6 +5,7 @@ export default defineConfig(async () => {
     application: {
       html: true,
       pwa: true,
+      sharedLogos: true,
       pwaOptions: {
         injectRegister: 'auto',
         manifest: {

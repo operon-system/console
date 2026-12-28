@@ -23,6 +23,7 @@ import { viteInjectAppLoadingPlugin } from './inject-app-loading';
 import { viteMetadataPlugin } from './inject-metadata';
 import { viteLicensePlugin } from './license';
 import { vitePrintPlugin } from './print';
+import { viteSharedLogosPlugin } from './shared-logos';
 import { viteTailwindReferencePlugin } from './tailwind-reference';
 
 /**
@@ -105,6 +106,7 @@ async function loadApplicationPlugins(
     printInfoMap,
     pwa,
     pwaOptions,
+    sharedLogos,
     ...commonOptions
   } = options;
 
@@ -137,6 +139,10 @@ async function loadApplicationPlugins(
     {
       condition: license,
       plugins: async () => [await viteLicensePlugin()],
+    },
+    {
+      condition: sharedLogos,
+      plugins: () => [viteSharedLogosPlugin()],
     },
     {
       condition: pwa,
@@ -201,5 +207,6 @@ export {
   viteDayjsPlugin,
   viteDtsPlugin,
   viteHtmlPlugin,
+  viteSharedLogosPlugin,
   viteVisualizerPlugin,
 };

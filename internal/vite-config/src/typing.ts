@@ -148,6 +148,11 @@ interface ApplicationPluginOptions extends CommonPluginOptions {
    * PWA plugin configuration
    */
   pwaOptions?: Partial<PwaPluginOptions>;
+  /**
+   * Whether to serve and emit shared SVG logos from packages/icons/src/logos at /logos/*.svg
+   * @default false
+   */
+  sharedLogos?: boolean;
 }
 
 /**

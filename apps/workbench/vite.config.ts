@@ -13,6 +13,7 @@ export default defineConfig(async ({ mode }) => {
   return {
     application: {
       pwa: !isTauri,
+      sharedLogos: true,
       pwaOptions: isTauri
         ? undefined
         : {

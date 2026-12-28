@@ -17,7 +17,8 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"
-    }
+    },
+    "./logos/*": "./src/logos/*"
   },
   "dependencies": {
     "@operon-core/icons": "workspace:*"
