@@ -28,6 +28,8 @@ import {
   CardDescription,
   CardTitle,
   Spinner,
+  ToggleGroup,
+  ToggleGroupItem,
 } from '@operon-core/shadcn-ui';
 
 import {
@@ -270,6 +272,11 @@ function selectDownloadPeriod(period: HubDownloadPeriod) {
   onSortChange({ field: 'downloads', order: 'desc' });
 }
 
+function handleRankToggle(value: unknown) {
+  if (typeof value !== 'string' || !value) return;
+  selectDownloadPeriod(value as HubDownloadPeriod);
+}
+
 function handleCellDblclick(
   params: VxeTableDefines.CellDblclickEventParams<HubPackSummary>,
 ) {
@@ -294,48 +301,6 @@ function handleCellDblclick(
         <AlertTitle>{{ $t('quiz.hubErrorTitle') }}</AlertTitle>
         <AlertDescription class="break-words">{{ error }}</AlertDescription>
       </Alert>
-
-      <div
-        class="flex items-center gap-2 overflow-x-auto pb-0.5"
-        data-testid="hub-rank-strip"
-      >
-        <span
-          class="flex shrink-0 items-center gap-1.5 text-xs font-medium text-muted-foreground"
-        >
-          <Trophy class="size-3.5" />
-          <span>{{ $t('quiz.hubRankLabel') }}</span>
-        </span>
-        <div
-          class="inline-flex shrink-0 items-center rounded-lg border border-border/70 bg-muted/40 p-0.5"
-          role="group"
-          :aria-label="$t('quiz.hubRankLabel')"
-        >
-          <Button
-            v-for="period in DOWNLOAD_PERIODS"
-            :key="period"
-            size="sm"
-            type="button"
-            :aria-pressed="
-              sortField === 'downloads' && downloadPeriod === period
-            "
-            :data-testid="`hub-rank-${period}`"
-            :variant="
-              sortField === 'downloads' && downloadPeriod === period
-                ? 'secondary'
-                : 'ghost'
-            "
-            class="h-7 whitespace-nowrap px-2.5 text-xs font-medium"
-            :class="
-              sortField === 'downloads' && downloadPeriod === period
-                ? 'bg-background text-foreground shadow-xs hover:bg-background'
-                : 'text-muted-foreground hover:text-foreground'
-            "
-            @click="selectDownloadPeriod(period)"
-          >
-            {{ downloadPeriodLabel(period) }}
-          </Button>
-        </div>
-      </div>
 
       <OperonVxeGrid
         ref="gridRef"
@@ -395,7 +360,38 @@ function handleCellDblclick(
             @toggle-filter="toggleFilter"
             @update:density="setDensity"
             @update:search-value="setSearchQuery"
-          />
+          >
+            <template #filters-extra>
+              <div
+                class="flex max-w-full items-center gap-1.5 overflow-x-auto"
+                data-testid="hub-rank-strip"
+              >
+                <Trophy
+                  class="size-3.5 shrink-0 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <ToggleGroup
+                  type="single"
+                  variant="outline"
+                  size="sm"
+                  class="shrink-0"
+                  :aria-label="$t('quiz.hubRankLabel')"
+                  :model-value="sortField === 'downloads' ? downloadPeriod : ''"
+                  @update:model-value="handleRankToggle"
+                >
+                  <ToggleGroupItem
+                    v-for="period in DOWNLOAD_PERIODS"
+                    :key="period"
+                    :value="period"
+                    :data-testid="`hub-rank-${period}`"
+                    class="h-8 whitespace-nowrap px-2.5 text-xs"
+                  >
+                    {{ downloadPeriodLabel(period) }}
+                  </ToggleGroupItem>
+                </ToggleGroup>
+              </div>
+            </template>
+          </OperonVxeToolbar>
         </template>
 
         <template #title="{ row }">

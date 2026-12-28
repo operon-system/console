@@ -21,8 +21,11 @@ import { preferences, updatePreferences } from '@operon/preferences';
 
 import {
   Button,
+  ButtonGroup,
+  ButtonGroupSeparator,
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -30,6 +33,7 @@ import {
   OPERON_ECOSYSTEM_APPS,
   OperonEcosystemSwitcher,
   OperonLogo,
+  Separator,
   Tabs,
   TabsContent,
   TabsList,
@@ -40,6 +44,7 @@ import {
 import {
   ArrowUpRight,
   BookOpenCheck,
+  ChevronDown,
   CloudDownload,
   Download,
   EllipsisVertical,
@@ -288,14 +293,14 @@ function notify(
       content-class="flex min-h-0 flex-1 flex-col gap-2.5 overflow-hidden p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:gap-3 sm:p-4 sm:pb-[max(1rem,env(safe-area-inset-bottom))]"
     >
       <template #header-left>
-        <div class="flex w-full min-w-0 items-center gap-2.5 sm:w-auto">
+        <div class="flex min-w-0 items-center gap-2 sm:gap-3">
           <a
             v-if="isStandalone"
             href="https://operon.tuquet.com/quiz"
             rel="noopener"
             aria-label="Quiz"
             title="Quiz"
-            class="hidden shrink-0 items-center rounded-md p-0.5 transition-opacity hover:opacity-80 sm:inline-flex"
+            class="inline-flex shrink-0 items-center gap-2 rounded-md p-0.5 transition-opacity hover:opacity-80"
             data-testid="quiz-standalone-brand"
           >
             <OperonLogo
@@ -305,22 +310,36 @@ function notify(
               :theme="isDark ? 'dark' : 'light'"
               text="Quiz"
             />
+            <span
+              class="hidden text-sm font-semibold tracking-tight text-foreground sm:inline"
+            >
+              Quiz
+            </span>
           </a>
-          <TabsList
-            class="grid h-10 w-full grid-cols-2 sm:flex sm:h-9 sm:w-fit sm:flex-nowrap"
-          >
+          <Separator
+            v-if="isStandalone"
+            orientation="vertical"
+            class="hidden h-4 sm:block"
+          />
+          <TabsList class="flex h-9 w-auto shrink-0 flex-nowrap items-center">
             <TabsTrigger
               value="library"
-              class="min-h-8 justify-center gap-1.5 px-1.5 text-xs whitespace-nowrap sm:shrink-0 sm:px-3 sm:text-sm"
+              class="h-7 shrink-0 justify-center gap-1.5 px-2.5 text-xs whitespace-nowrap data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:ring-1 data-[state=active]:ring-border/60 sm:px-3 sm:text-sm"
             >
-              <BookOpenCheck class="hidden size-3.5 shrink-0 sm:block" />
+              <BookOpenCheck
+                class="hidden size-3.5 shrink-0 sm:block"
+                aria-hidden="true"
+              />
               <span>{{ $t('quiz.tabLibrary') }}</span>
             </TabsTrigger>
             <TabsTrigger
               value="hub"
-              class="min-h-8 justify-center gap-1.5 px-1.5 text-xs whitespace-nowrap sm:shrink-0 sm:px-3 sm:text-sm"
+              class="h-7 shrink-0 justify-center gap-1.5 px-2.5 text-xs whitespace-nowrap data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:ring-1 data-[state=active]:ring-border/60 sm:px-3 sm:text-sm"
             >
-              <CloudDownload class="hidden size-3.5 shrink-0 sm:block" />
+              <CloudDownload
+                class="hidden size-3.5 shrink-0 sm:block"
+                aria-hidden="true"
+              />
               <span>{{ $t('quiz.tabHub') }}</span>
             </TabsTrigger>
           </TabsList>
@@ -328,7 +347,96 @@ function notify(
       </template>
 
       <template #header-right>
-        <div v-if="isStandalone" class="hidden shrink-0 sm:inline-flex">
+        <ButtonGroup class="hidden shrink-0 sm:inline-flex">
+          <Button
+            size="sm"
+            class="h-9 px-3"
+            :variant="activeTab === 'hub' ? 'outline' : 'default'"
+            :aria-label="$t('quiz.newQuiz')"
+            :title="$t('quiz.newQuiz')"
+            data-testid="quiz-create-trigger"
+            @click="openCreate"
+          >
+            <Plus data-icon="inline-start" />
+            <span>{{ $t('quiz.newQuiz') }}</span>
+          </Button>
+          <ButtonGroupSeparator
+            :class="
+              activeTab === 'hub' ? undefined : 'bg-primary-foreground/25'
+            "
+          />
+          <DropdownMenu>
+            <DropdownMenuTrigger as-child>
+              <Button
+                size="icon"
+                class="h-9 w-8"
+                :variant="activeTab === 'hub' ? 'outline' : 'default'"
+                :aria-label="$t('quiz.moreActions')"
+                :title="$t('quiz.importBtn')"
+                data-testid="quiz-create-menu-trigger"
+              >
+                <ChevronDown />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" class="w-48">
+              <DropdownMenuGroup>
+                <DropdownMenuItem @select="openCreate">
+                  <Plus />
+                  <span>{{ $t('quiz.newQuiz') }}</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem @select="importOpen = true">
+                  <Upload />
+                  <span>{{ $t('quiz.importBtn') }}</span>
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </ButtonGroup>
+
+        <Separator
+          v-if="isStandalone"
+          orientation="vertical"
+          class="hidden h-4 sm:block"
+        />
+
+        <div
+          v-if="isStandalone"
+          class="hidden shrink-0 items-center gap-0.5 sm:inline-flex"
+        >
+          <Button
+            variant="ghost"
+            size="sm"
+            class="h-9 shrink-0 px-2.5 font-mono text-xs text-muted-foreground hover:text-foreground"
+            :aria-label="$t('quiz.toggleLangLabel')"
+            :title="$t('quiz.toggleLangLabel')"
+            data-testid="quiz-lang-toggle"
+            @click="toggleLocale"
+          >
+            {{ currentLangLabel }}
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            class="size-9 shrink-0 text-muted-foreground hover:text-foreground"
+            :aria-label="$t('quiz.toggleThemeLabel')"
+            :title="$t('quiz.toggleThemeLabel')"
+            data-testid="quiz-theme-toggle"
+            @click="toggleTheme"
+          >
+            <Sun v-if="isDark" />
+            <Moon v-else />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            class="size-9 shrink-0 text-muted-foreground hover:text-foreground"
+            :aria-label="$t('quiz.guideButtonLabel')"
+            :title="$t('quiz.guideButtonLabel')"
+            data-testid="quiz-guide-trigger"
+            @click="guideOpen = true"
+          >
+            <HelpCircle />
+          </Button>
           <OperonEcosystemSwitcher
             :aria-label="$t('quiz.ecosystemAria')"
             :current-badge-label="$t('quiz.ecosystemCurrent')"
@@ -339,51 +447,29 @@ function notify(
             trigger-variant="ghost"
           />
         </div>
+
         <Button
-          v-if="isStandalone"
-          variant="ghost"
-          size="sm"
-          class="hidden h-9 shrink-0 px-2 font-mono text-xs sm:inline-flex"
-          :aria-label="$t('quiz.toggleLangLabel')"
-          :title="$t('quiz.toggleLangLabel')"
-          data-testid="quiz-lang-toggle"
-          @click="toggleLocale"
-        >
-          {{ currentLangLabel }}
-        </Button>
-        <Button
-          v-if="isStandalone"
+          v-else
           variant="ghost"
           size="icon"
-          class="hidden size-9 shrink-0 sm:inline-flex"
-          :aria-label="$t('quiz.toggleThemeLabel')"
-          :title="$t('quiz.toggleThemeLabel')"
-          data-testid="quiz-theme-toggle"
-          @click="toggleTheme"
+          class="hidden size-9 shrink-0 text-muted-foreground hover:text-foreground sm:inline-flex"
+          :aria-label="$t('quiz.guideButtonLabel')"
+          :title="$t('quiz.guideButtonLabel')"
+          data-testid="quiz-guide-trigger"
+          @click="guideOpen = true"
         >
-          <Sun v-if="isDark" class="size-4" />
-          <Moon v-else class="size-4" />
+          <HelpCircle />
         </Button>
+
         <Button
-          variant="outline"
-          size="sm"
-          class="hidden h-9 shrink-0 px-3 sm:inline-flex"
-          :aria-label="$t('quiz.importBtn')"
-          :title="$t('quiz.importBtn')"
-          @click="importOpen = true"
-        >
-          <Upload />
-          <span>{{ $t('quiz.importBtn') }}</span>
-        </Button>
-        <Button
-          size="sm"
-          class="size-10 shrink-0 px-0 touch-manipulation sm:h-9 sm:w-auto sm:px-3"
+          size="icon"
+          class="size-9 shrink-0 touch-manipulation sm:hidden"
+          :variant="activeTab === 'hub' ? 'outline' : 'default'"
           :aria-label="$t('quiz.newQuiz')"
           :title="$t('quiz.newQuiz')"
           @click="openCreate"
         >
           <Plus />
-          <span class="hidden sm:inline">{{ $t('quiz.newQuiz') }}</span>
         </Button>
 
         <DropdownMenu>
@@ -391,61 +477,78 @@ function notify(
             <Button
               variant="ghost"
               size="icon"
-              class="size-10 shrink-0 touch-manipulation sm:hidden"
+              class="size-9 shrink-0 touch-manipulation sm:hidden"
               :aria-label="$t('quiz.moreActions')"
               :title="$t('quiz.moreActions')"
               data-testid="quiz-more-actions"
             >
-              <EllipsisVertical class="size-4" />
+              <EllipsisVertical />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" class="w-56">
-            <DropdownMenuItem @select="importOpen = true">
-              <Upload class="size-4" />
-              <span>{{ $t('quiz.importBtn') }}</span>
-            </DropdownMenuItem>
+            <DropdownMenuGroup>
+              <DropdownMenuItem @select="importOpen = true">
+                <Upload />
+                <span>{{ $t('quiz.importBtn') }}</span>
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
             <template v-if="isStandalone">
               <DropdownMenuSeparator />
-              <DropdownMenuItem @select="toggleTheme">
-                <Sun v-if="isDark" class="size-4" />
-                <Moon v-else class="size-4" />
-                <span>{{ $t('quiz.toggleThemeLabel') }}</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem @select="toggleLocale">
-                <Languages class="size-4" />
-                <span>{{ $t('quiz.toggleLangLabel') }}</span>
-              </DropdownMenuItem>
+              <DropdownMenuGroup>
+                <DropdownMenuItem @select="toggleTheme">
+                  <Sun v-if="isDark" />
+                  <Moon v-else />
+                  <span>{{ $t('quiz.toggleThemeLabel') }}</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem @select="toggleLocale">
+                  <Languages />
+                  <span>{{ $t('quiz.toggleLangLabel') }}</span>
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
               <DropdownMenuSeparator />
-              <DropdownMenuItem @select="guideOpen = true">
-                <HelpCircle class="size-4" />
-                <span>{{ $t('quiz.guideButtonLabel') }}</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                v-if="canInstallApp"
-                @select="installPromptRef?.reopen()"
-              >
-                <Download class="size-4" />
-                <span>{{ $t('quiz.installReopenBtn') }}</span>
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuLabel class="text-xs text-muted-foreground">
-                {{ $t('quiz.ecosystemHeading') }}
-              </DropdownMenuLabel>
-              <DropdownMenuItem
-                v-for="app in ecosystemOtherApps"
-                :key="app.id"
-                as-child
-                :data-testid="`quiz-mobile-ecosystem-${app.id}`"
-              >
-                <a
-                  :href="app.url"
-                  class="flex items-center justify-between"
-                  rel="noopener"
+              <DropdownMenuGroup>
+                <DropdownMenuItem @select="guideOpen = true">
+                  <HelpCircle />
+                  <span>{{ $t('quiz.guideButtonLabel') }}</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  v-if="canInstallApp"
+                  @select="installPromptRef?.reopen()"
                 >
-                  <span>{{ app.name }}</span>
-                  <ArrowUpRight class="size-3.5 text-muted-foreground" />
-                </a>
-              </DropdownMenuItem>
+                  <Download />
+                  <span>{{ $t('quiz.installReopenBtn') }}</span>
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+              <DropdownMenuSeparator />
+              <DropdownMenuGroup>
+                <DropdownMenuLabel class="text-xs text-muted-foreground">
+                  {{ $t('quiz.ecosystemHeading') }}
+                </DropdownMenuLabel>
+                <DropdownMenuItem
+                  v-for="app in ecosystemOtherApps"
+                  :key="app.id"
+                  as-child
+                  :data-testid="`quiz-mobile-ecosystem-${app.id}`"
+                >
+                  <a
+                    :href="app.url"
+                    class="flex items-center justify-between"
+                    rel="noopener"
+                  >
+                    <span>{{ app.name }}</span>
+                    <ArrowUpRight class="text-muted-foreground" />
+                  </a>
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+            </template>
+            <template v-else>
+              <DropdownMenuSeparator />
+              <DropdownMenuGroup>
+                <DropdownMenuItem @select="guideOpen = true">
+                  <HelpCircle />
+                  <span>{{ $t('quiz.guideButtonLabel') }}</span>
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
             </template>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -542,17 +645,4 @@ function notify(
     @accepted="notify('success', $t('quiz.installAcceptedMsg'))"
     @eligible-change="(value) => (canInstallApp = value)"
   />
-
-  <Button
-    type="button"
-    variant="outline"
-    size="icon"
-    class="fixed right-5 bottom-20 z-40 hidden size-10 rounded-full border-border/80 bg-background/95 shadow-lg backdrop-blur-sm hover:bg-accent sm:bottom-16 sm:inline-flex"
-    :aria-label="$t('quiz.guideButtonLabel')"
-    :title="$t('quiz.guideButtonLabel')"
-    data-testid="quiz-guide-fab"
-    @click="guideOpen = true"
-  >
-    <HelpCircle class="size-5" />
-  </Button>
 </template>

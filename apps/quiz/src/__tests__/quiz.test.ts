@@ -103,8 +103,17 @@ describe('@operon/quiz micro-app', () => {
     expect(host.textContent).toContain('Create quiz');
     expect(host.textContent).toContain('Import');
 
-    const guideFab = host.querySelector('[data-testid="quiz-guide-fab"]');
-    expect(guideFab).not.toBeNull();
+    const guideTrigger = host.querySelector(
+      '[data-testid="quiz-guide-trigger"]',
+    );
+    expect(guideTrigger).not.toBeNull();
+    expect(host.querySelector('[data-testid="quiz-guide-fab"]')).toBeNull();
+    expect(
+      host.querySelector('[data-testid="quiz-create-trigger"]'),
+    ).not.toBeNull();
+    expect(
+      host.querySelector('[data-testid="quiz-create-menu-trigger"]'),
+    ).not.toBeNull();
 
     app.unmount();
     host.remove();
@@ -1050,7 +1059,7 @@ describe('@operon/quiz micro-app', () => {
     await new Promise((resolve) => setTimeout(resolve, 30));
     await nextTick();
 
-    expect(monthBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(monthBtn.dataset.state).toBe('on');
     expect(
       host.querySelector('[data-testid="hub-rank-badge-1"]')?.textContent,
     ).toContain('#1');
@@ -1069,7 +1078,7 @@ describe('@operon/quiz micro-app', () => {
     await new Promise((resolve) => setTimeout(resolve, 30));
     await nextTick();
 
-    expect(dayBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(dayBtn.dataset.state).toBe('on');
     const dayText = host.textContent ?? '';
     expect(dayText.indexOf('Redis Daily King')).toBeLessThan(
       dayText.indexOf('Postgres Monthly King'),
