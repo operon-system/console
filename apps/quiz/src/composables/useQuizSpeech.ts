@@ -7,8 +7,12 @@ import { preferences } from '@operon/preferences';
 
 import { toast } from '@operon-core/shadcn-ui';
 
+import { getActivePinia } from 'pinia';
+
 import { $t } from '../locales';
+import { useQuizNotificationStore } from '../stores/notification';
 import { optionLetter } from '../utils/constants';
+import { QUIZ_STANDALONE_KEY } from '../utils/onboarding';
 import {
   isSpeechSupported,
   needsUserGestureForSpeech,
@@ -17,6 +21,7 @@ import {
 } from '../utils/speech';
 
 const AUTO_READ_STORAGE_KEY = 'operon-quiz-auto-read';
+const shownSpeechNoticeIds = new Set<string>();
 
 export function isAutoReadEnabled(): boolean {
   try {
@@ -46,25 +51,49 @@ export function useQuizSpeech(
   onOpenVoiceGuide: () => void,
   getPreferredLang?: () => string | undefined,
 ) {
-  const kernel = getCurrentInstance()
+  const instance = getCurrentInstance();
+  const kernel = instance
     ? inject<KernelContext | null>(KERNEL_INJECTION_KEY, null)
     : null;
+  const isStandalone = instance ? inject(QUIZ_STANDALONE_KEY, false) : false;
   const speaking = ref(false);
   const autoRead = ref(isAutoReadEnabled());
   const speechAvailable = isSpeechSupported();
 
-  function recordInboxNotice(
+  function hasExistingInboxNotice(id: string): boolean {
+    if (isStandalone && getActivePinia()) {
+      return useQuizNotificationStore().items.some((item) => item.id === id);
+    }
+    return shownSpeechNoticeIds.has(id);
+  }
+
+  function notifySpeechIssue(
     id: string,
     title: string,
     severity: 'info' | 'warning',
     withVoiceGuide: boolean,
+    duration: number,
   ) {
+    // Avoid spamming Sonner or resetting `isRead` when the notice already lives in the bell.
+    if (hasExistingInboxNotice(id)) return;
+    shownSpeechNoticeIds.add(id);
     void kernel?.notifications?.push?.({
       channels: ['in-app'],
       id,
       severity,
       state: withVoiceGuide ? { action: 'voice-guide' } : undefined,
       title,
+    });
+    toast.info(title, {
+      ...(withVoiceGuide
+        ? {
+            action: {
+              label: $t('quiz.voiceGuideBtn'),
+              onClick: onOpenVoiceGuide,
+            },
+          }
+        : {}),
+      duration,
     });
   }
 
@@ -145,50 +174,41 @@ export function useQuizSpeech(
               armGestureUnlock(questionText, options);
               return;
             }
-            const msg = $t('quiz.readAloudBlockedAutoplay');
-            recordInboxNotice(
+            notifySpeechIssue(
               'quiz-voice-blocked-autoplay',
-              msg,
+              $t('quiz.readAloudBlockedAutoplay'),
               'info',
               false,
+              6000,
             );
-            toast.info(msg, {
-              duration: 6000,
-            });
             return;
           }
-          const msg = $t('quiz.readAloudFailedReason', { reason });
-          recordInboxNotice('quiz-voice-failed', msg, 'warning', true);
-          toast.info(msg, {
-            action: {
-              label: $t('quiz.voiceGuideBtn'),
-              onClick: onOpenVoiceGuide,
-            },
-            duration: 9000,
-          });
+          notifySpeechIssue(
+            'quiz-voice-failed',
+            $t('quiz.readAloudFailedReason', { reason }),
+            'warning',
+            true,
+            9000,
+          );
         },
         onMissingVoice: (targetLang) => {
           const normalized = targetLang.toLowerCase();
           if (normalized.startsWith('vi')) {
-            const msg = $t('quiz.readAloudNoVoice');
-            recordInboxNotice('quiz-voice-missing-vi', msg, 'warning', true);
-            toast.info(msg, {
-              action: {
-                label: $t('quiz.voiceGuideBtn'),
-                onClick: onOpenVoiceGuide,
-              },
-              duration: 8000,
-            });
+            notifySpeechIssue(
+              'quiz-voice-missing-vi',
+              $t('quiz.readAloudNoVoice'),
+              'warning',
+              true,
+              8000,
+            );
           } else if (normalized.startsWith('zh')) {
-            const msg = $t('quiz.readAloudNoZhVoice');
-            recordInboxNotice('quiz-voice-missing-zh', msg, 'warning', true);
-            toast.info(msg, {
-              action: {
-                label: $t('quiz.voiceGuideBtn'),
-                onClick: onOpenVoiceGuide,
-              },
-              duration: 8000,
-            });
+            notifySpeechIssue(
+              'quiz-voice-missing-zh',
+              $t('quiz.readAloudNoZhVoice'),
+              'warning',
+              true,
+              8000,
+            );
           }
         },
       },

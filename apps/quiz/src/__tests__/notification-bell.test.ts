@@ -4,6 +4,8 @@ import { createMemoryHistory, createRouter } from 'vue-router';
 
 import { createMockKernel, KERNEL_INJECTION_KEY } from '@operon/kernel';
 
+import { toast } from '@operon-core/shadcn-ui';
+
 import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -138,6 +140,77 @@ describe('quiz notification bell and store', () => {
         state: { action: 'voice-guide' },
       }),
     );
+    wrapper.unmount();
+  });
+
+  it('suppresses repeated Sonner toasts and keeps read state while voice notice exists in bell', async () => {
+    const store = useQuizNotificationStore();
+    const toastSpy = vi.spyOn(toast, 'info').mockImplementation(() => 1);
+    const pushSpy = vi.fn().mockImplementation(async (payload) => {
+      store.push(payload);
+    });
+    const mockKernel = createMockKernel({
+      notifications: {
+        getPermission: async () => 'default',
+        platform: 'web',
+        push: pushSpy,
+        requestPermission: async () => 'default',
+      },
+    });
+    vi.spyOn(speechUtils, 'isSpeechSupported').mockReturnValue(true);
+    vi.spyOn(speechUtils, 'needsUserGestureForSpeech').mockReturnValue(false);
+    vi.spyOn(speechUtils, 'speakText').mockImplementation(
+      (_text, _lang, _onEnd, opts) => {
+        opts?.onMissingVoice?.('vi-VN');
+        return false;
+      },
+    );
+
+    const Harness = defineComponent({
+      setup() {
+        const speech = useQuizSpeech(vi.fn(), () => 'vi-VN');
+        return { speech };
+      },
+      render() {
+        return h('div');
+      },
+    });
+
+    const wrapper = mount(Harness, {
+      global: {
+        provide: {
+          [KERNEL_INJECTION_KEY]: mockKernel,
+          [QUIZ_STANDALONE_KEY]: true,
+        },
+      },
+    });
+
+    wrapper.vm.speech.speakQuestion('Câu 1', ['A', 'B']);
+    wrapper.vm.speech.speakQuestion('Câu 2', ['A', 'B']);
+    wrapper.vm.speech.speakQuestion('Câu 3', ['A', 'B']);
+    await nextTick();
+
+    expect(toastSpy).toHaveBeenCalledTimes(1);
+    expect(pushSpy).toHaveBeenCalledTimes(1);
+    expect(store.items).toHaveLength(1);
+
+    store.markRead('quiz-voice-missing-vi');
+    expect(store.unreadCount).toBe(0);
+
+    wrapper.vm.speech.speakQuestion('Câu 4', ['A', 'B']);
+    await nextTick();
+
+    expect(toastSpy).toHaveBeenCalledTimes(1);
+    expect(pushSpy).toHaveBeenCalledTimes(1);
+    expect(store.unreadCount).toBe(0);
+
+    store.remove('quiz-voice-missing-vi');
+    wrapper.vm.speech.speakQuestion('Câu 5', ['A', 'B']);
+    await nextTick();
+
+    expect(toastSpy).toHaveBeenCalledTimes(2);
+    expect(pushSpy).toHaveBeenCalledTimes(2);
+
     wrapper.unmount();
   });
 });
