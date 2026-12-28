@@ -1,15 +1,15 @@
 <script lang="ts" setup>
 import type { useQuizTimer } from '../../composables/useQuizTimer';
 
+import { ref } from 'vue';
+
 import {
   Badge,
   Button,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  Separator,
 } from '@operon-core/shadcn-ui';
 
 import { Check, Clock, Volume2, VolumeX } from '@lucide/vue';
@@ -33,12 +33,14 @@ defineProps<{
 const emit = defineEmits<{
   toggleSound: [];
 }>();
+
+const timerOpen = ref(false);
 </script>
 
 <template>
   <div class="flex shrink-0 flex-wrap items-center gap-1.5">
-    <DropdownMenu v-if="!loading && sessionCount > 0">
-      <DropdownMenuTrigger as-child>
+    <Popover v-if="!loading && sessionCount > 0" v-model:open="timerOpen">
+      <PopoverTrigger as-child>
         <Button
           type="button"
           variant="outline"
@@ -51,35 +53,48 @@ const emit = defineEmits<{
           data-testid="quiz-play-timer"
           :aria-label="$t('quiz.timerModeLabel')"
         >
-          <Clock class="size-3.5" />
+          <Clock data-icon="inline-start" />
           <span>{{ timer.timerDisplay.value }}</span>
         </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" class="w-44">
-        <DropdownMenuLabel class="text-xs">
+      </PopoverTrigger>
+      <PopoverContent align="end" class="w-44 p-1.5">
+        <div class="px-2 py-1 text-xs font-medium text-muted-foreground">
           {{ $t('quiz.timerModeLabel') }}
-        </DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          v-for="mins in COUNTDOWN_PRESETS"
-          :key="mins"
-          class="justify-between text-xs"
-          @select="timer.setTimerMode(mins)"
-        >
-          <span>
-            {{
-              mins === 0
-                ? $t('quiz.timerStopwatch')
-                : $t('quiz.timerMinutes', { minutes: mins })
-            }}
-          </span>
-          <Check
-            v-if="timer.countdownMinutes.value === mins"
-            class="size-3.5"
-          />
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+        </div>
+        <Separator class="my-1" />
+        <div class="flex flex-col gap-0.5">
+          <Button
+            v-for="mins in COUNTDOWN_PRESETS"
+            :key="mins"
+            type="button"
+            variant="ghost"
+            size="sm"
+            class="h-8 w-full justify-between px-2 text-xs font-normal"
+            :class="
+              timer.countdownMinutes.value === mins &&
+              'bg-accent font-medium text-foreground'
+            "
+            :aria-pressed="timer.countdownMinutes.value === mins"
+            @click="
+              timer.setTimerMode(mins);
+              timerOpen = false;
+            "
+          >
+            <span>
+              {{
+                mins === 0
+                  ? $t('quiz.timerStopwatch')
+                  : $t('quiz.timerMinutes', { minutes: mins })
+              }}
+            </span>
+            <Check
+              v-if="timer.countdownMinutes.value === mins"
+              class="text-primary"
+            />
+          </Button>
+        </div>
+      </PopoverContent>
+    </Popover>
 
     <Button
       type="button"

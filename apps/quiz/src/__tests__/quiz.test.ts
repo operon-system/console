@@ -1050,7 +1050,20 @@ describe('@operon/quiz micro-app', () => {
     await new Promise((resolve) => setTimeout(resolve, 30));
     await nextTick();
 
-    const monthBtn = host.querySelector(
+    const openRankPopover = async () => {
+      const trigger = host.querySelector(
+        '[data-testid="hub-rank-trigger"]',
+      ) as HTMLButtonElement | null;
+      if (!trigger) throw new Error('missing ranking popover trigger');
+      trigger.click();
+      await nextTick();
+      await new Promise((resolve) => setTimeout(resolve, 30));
+      await nextTick();
+      return trigger;
+    };
+
+    const trigger = await openRankPopover();
+    const monthBtn = document.querySelector(
       '[data-testid="hub-rank-month"]',
     ) as HTMLButtonElement | null;
     if (!monthBtn) throw new Error('missing month ranking button');
@@ -1059,7 +1072,7 @@ describe('@operon/quiz micro-app', () => {
     await new Promise((resolve) => setTimeout(resolve, 30));
     await nextTick();
 
-    expect(monthBtn.dataset.state).toBe('on');
+    expect(trigger.textContent).toContain('Month');
     expect(
       host.querySelector('[data-testid="hub-rank-badge-1"]')?.textContent,
     ).toContain('#1');
@@ -1069,7 +1082,8 @@ describe('@operon/quiz micro-app', () => {
       text.indexOf('Redis Daily King'),
     );
 
-    const dayBtn = host.querySelector(
+    await openRankPopover();
+    const dayBtn = document.querySelector(
       '[data-testid="hub-rank-day"]',
     ) as HTMLButtonElement | null;
     if (!dayBtn) throw new Error('missing day ranking button');
@@ -1078,7 +1092,7 @@ describe('@operon/quiz micro-app', () => {
     await new Promise((resolve) => setTimeout(resolve, 30));
     await nextTick();
 
-    expect(dayBtn.dataset.state).toBe('on');
+    expect(trigger.textContent).toContain('Day');
     const dayText = host.textContent ?? '';
     expect(dayText.indexOf('Redis Daily King')).toBeLessThan(
       dayText.indexOf('Postgres Monthly King'),

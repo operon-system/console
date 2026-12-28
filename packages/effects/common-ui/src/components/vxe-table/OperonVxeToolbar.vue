@@ -18,11 +18,8 @@ import {
   Button,
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   InputGroup,
@@ -31,6 +28,10 @@ import {
   InputGroupInput,
   Kbd,
   OperonTooltip,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  Separator,
   ToggleGroup,
   ToggleGroupItem,
 } from '@operon-core/shadcn-ui';
@@ -38,6 +39,7 @@ import {
 import {
   AlignJustify,
   ArrowUpDown,
+  Check,
   ChevronDown,
   Download,
   Infinity as InfinityIcon,
@@ -178,6 +180,8 @@ function handleViewModeChange(next: unknown) {
 
 const searchWrapperRef = ref<HTMLElement | null>(null);
 const bulkOpen = ref(false);
+const densityOpen = ref(false);
+const sortOpen = ref(false);
 const { showMenuIcons } = useActionMenuIcons();
 const localRefreshing = ref(false);
 const localSearchQuery = ref(props.searchValue);
@@ -448,10 +452,11 @@ onBeforeUnmount(() => {
             <Download />
           </Button>
 
-          <DropdownMenu
+          <Popover
             v-if="isCardMode && onSortChange && sortOptions.length > 0"
+            v-model:open="sortOpen"
           >
-            <DropdownMenuTrigger as-child>
+            <PopoverTrigger as-child>
               <Button
                 variant="outline"
                 size="icon-sm"
@@ -467,45 +472,79 @@ onBeforeUnmount(() => {
               >
                 <ArrowUpDown />
               </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="end"
-              class="max-h-80 w-56 overflow-y-auto"
-            >
-              <DropdownMenuGroup>
-                <DropdownMenuLabel class="text-xs">
-                  {{ $t('common.table.sortBy') }}
-                </DropdownMenuLabel>
-                <DropdownMenuRadioGroup
-                  :model-value="activeSortValue"
-                  @update:model-value="handleSortValueChange"
+            </PopoverTrigger>
+            <PopoverContent align="end" class="w-56 p-1.5">
+              <div class="px-2 py-1 text-xs font-medium text-muted-foreground">
+                {{ $t('common.table.sortBy') }}
+              </div>
+              <Separator class="my-1" />
+              <div class="flex max-h-72 flex-col gap-0.5 overflow-y-auto">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  class="h-8 w-full justify-between px-2 text-xs font-normal"
+                  :class="
+                    !activeSortValue && 'bg-accent font-medium text-foreground'
+                  "
+                  @click="
+                    handleSortValueChange('');
+                    sortOpen = false;
+                  "
                 >
-                  <DropdownMenuRadioItem value="" class="text-xs">
-                    <span>{{ $t('common.table.sortDefault') }}</span>
-                  </DropdownMenuRadioItem>
-                  <DropdownMenuSeparator />
-                  <template v-for="opt in sortOptions" :key="opt.field">
-                    <DropdownMenuRadioItem
-                      :value="`${opt.field}:asc`"
-                      class="text-xs"
-                    >
-                      <span class="truncate">
-                        {{ opt.title }} · {{ $t('common.table.asc') }}
-                      </span>
-                    </DropdownMenuRadioItem>
-                    <DropdownMenuRadioItem
-                      :value="`${opt.field}:desc`"
-                      class="text-xs"
-                    >
-                      <span class="truncate">
-                        {{ opt.title }} · {{ $t('common.table.desc') }}
-                      </span>
-                    </DropdownMenuRadioItem>
-                  </template>
-                </DropdownMenuRadioGroup>
-              </DropdownMenuGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
+                  <span>{{ $t('common.table.sortDefault') }}</span>
+                  <Check v-if="!activeSortValue" class="text-primary" />
+                </Button>
+                <Separator class="my-1" />
+                <template v-for="opt in sortOptions" :key="opt.field">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    class="h-8 w-full justify-between px-2 text-xs font-normal"
+                    :class="
+                      activeSortValue === `${opt.field}:asc` &&
+                      'bg-accent font-medium text-foreground'
+                    "
+                    @click="
+                      handleSortValueChange(`${opt.field}:asc`);
+                      sortOpen = false;
+                    "
+                  >
+                    <span class="truncate">
+                      {{ opt.title }} · {{ $t('common.table.asc') }}
+                    </span>
+                    <Check
+                      v-if="activeSortValue === `${opt.field}:asc`"
+                      class="text-primary shrink-0"
+                    />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    class="h-8 w-full justify-between px-2 text-xs font-normal"
+                    :class="
+                      activeSortValue === `${opt.field}:desc` &&
+                      'bg-accent font-medium text-foreground'
+                    "
+                    @click="
+                      handleSortValueChange(`${opt.field}:desc`);
+                      sortOpen = false;
+                    "
+                  >
+                    <span class="truncate">
+                      {{ opt.title }} · {{ $t('common.table.desc') }}
+                    </span>
+                    <Check
+                      v-if="activeSortValue === `${opt.field}:desc`"
+                      class="text-primary shrink-0"
+                    />
+                  </Button>
+                </template>
+              </div>
+            </PopoverContent>
+          </Popover>
 
           <ToggleGroup
             v-if="onUpdateViewMode"
@@ -537,8 +576,8 @@ onBeforeUnmount(() => {
             </ToggleGroupItem>
           </ToggleGroup>
 
-          <DropdownMenu v-if="showDensity && !isCardMode">
-            <DropdownMenuTrigger as-child>
+          <Popover v-if="showDensity && !isCardMode" v-model:open="densityOpen">
+            <PopoverTrigger as-child>
               <Button
                 variant="outline"
                 size="icon-sm"
@@ -549,26 +588,44 @@ onBeforeUnmount(() => {
               >
                 <component :is="densityIcon" />
               </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" class="w-[180px]">
-              <DropdownMenuRadioGroup
-                :model-value="density"
-                @update:model-value="
-                  (val) => emit('update:density', val as VxeTableDensity)
-                "
-              >
-                <DropdownMenuRadioItem value="compact" class="text-xs">
-                  <span>{{ $t('common.table.densityCompact') }}</span>
-                </DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="normal" class="text-xs">
-                  <span>{{ $t('common.table.densityNormal') }}</span>
-                </DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="comfortable" class="text-xs">
-                  <span>{{ $t('common.table.densityComfortable') }}</span>
-                </DropdownMenuRadioItem>
-              </DropdownMenuRadioGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
+            </PopoverTrigger>
+            <PopoverContent align="end" class="w-44 p-1.5">
+              <div class="flex flex-col gap-0.5">
+                <Button
+                  v-for="item in [
+                    {
+                      label: $t('common.table.densityCompact'),
+                      value: 'compact' as VxeTableDensity,
+                    },
+                    {
+                      label: $t('common.table.densityNormal'),
+                      value: 'normal' as VxeTableDensity,
+                    },
+                    {
+                      label: $t('common.table.densityComfortable'),
+                      value: 'comfortable' as VxeTableDensity,
+                    },
+                  ]"
+                  :key="item.value"
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  class="h-8 w-full justify-between px-2 text-xs font-normal"
+                  :class="
+                    density === item.value &&
+                    'bg-accent font-medium text-foreground'
+                  "
+                  @click="
+                    emit('update:density', item.value);
+                    densityOpen = false;
+                  "
+                >
+                  <span>{{ item.label }}</span>
+                  <Check v-if="density === item.value" class="text-primary" />
+                </Button>
+              </div>
+            </PopoverContent>
+          </Popover>
 
           <Button
             v-if="onToggleContextMenu && !isCardMode"
