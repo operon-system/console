@@ -13,6 +13,7 @@ import {
 
 import {
   Button,
+  OperonThemeToggleButton,
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -20,8 +21,6 @@ import {
   ToggleGroupItem,
 } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
-
-import ThemeButton from './theme-button.vue';
 
 defineOptions({
   name: 'ThemeToggle',
@@ -62,10 +61,14 @@ const PRESETS = [
 </script>
 <template>
   <div :class="cn('inline-flex empty:hidden', attrs.class as string)">
-    <ThemeButton
+    <OperonThemeToggleButton
       v-if="!shouldOnHover"
+      :aria-label="
+        isDark ? $t('preferences.theme.light') : $t('preferences.theme.dark')
+      "
       :model-value="isDark"
-      type="icon"
+      size="icon"
+      variant="ghost"
       @update:model-value="handleChange"
     />
     <Popover v-else>

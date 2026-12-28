@@ -19,11 +19,8 @@ import {
   DropdownMenuTrigger,
   OPERON_ECOSYSTEM_APPS,
   OperonEcosystemSwitcher,
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
+  OperonLanguageToggle,
+  OperonThemeToggleButton,
   Separator,
 } from '@operon-core/shadcn-ui';
 
@@ -32,9 +29,8 @@ import {
   ArrowUpRight,
   Download,
   ExternalLink,
-  Globe,
   Menu,
-  Moon,
+  MoonStar,
   Sun,
 } from '@lucide/vue';
 
@@ -75,6 +71,19 @@ const currentEcosystemApp = computed<OperonEcosystemAppId | undefined>(() => {
 const ecosystemOtherApps = computed(() =>
   OPERON_ECOSYSTEM_APPS.filter((app) => app.id !== currentEcosystemApp.value),
 );
+
+const localeOptions = computed(() => [
+  {
+    label: $t('landing.localeEn'),
+    shortLabel: $t('landing.localeEnCode'),
+    value: 'en-US',
+  },
+  {
+    label: $t('landing.localeVi'),
+    shortLabel: $t('landing.localeViCode'),
+    value: 'vi-VN',
+  },
+]);
 </script>
 
 <template>
@@ -167,44 +176,25 @@ const ecosystemOtherApps = computed(() =>
           data-testid="desktop-header-controls"
           class="hidden items-center gap-2 md:flex"
         >
-          <Button
+          <OperonThemeToggleButton
+            :aria-label="$t('landing.themeToggleAria')"
+            :model-value="props.isDark"
+            data-testid="header-theme-toggle"
             size="icon"
             variant="outline"
-            data-testid="header-theme-toggle"
-            :aria-label="$t('landing.themeToggleAria')"
-            @click="emit('toggleTheme')"
-          >
-            <Sun v-if="props.isDark" />
-            <Moon v-else />
-          </Button>
+            @update:model-value="emit('toggleTheme')"
+          />
 
-          <Select
+          <OperonLanguageToggle
+            :aria-label="$t('landing.localeLabel')"
             :model-value="props.currentLocale"
+            :options="localeOptions"
+            data-testid="header-locale-trigger"
+            show-short-label
+            trigger-size="sm"
+            trigger-variant="outline"
             @update:model-value="emit('changeLocale', $event)"
-          >
-            <SelectTrigger
-              data-testid="header-locale-trigger"
-              :aria-label="$t('landing.localeLabel')"
-              class="h-8 w-[76px] gap-1.5 text-xs font-medium"
-            >
-              <Globe class="size-3.5 shrink-0 text-muted-foreground" />
-              <span>{{
-                props.currentLocale === 'vi-VN'
-                  ? $t('landing.localeViCode')
-                  : $t('landing.localeEnCode')
-              }}</span>
-            </SelectTrigger>
-            <SelectContent align="end">
-              <SelectGroup>
-                <SelectItem value="en-US" data-testid="header-locale-option-en">
-                  {{ $t('landing.localeEn') }}
-                </SelectItem>
-                <SelectItem value="vi-VN" data-testid="header-locale-option-vi">
-                  {{ $t('landing.localeVi') }}
-                </SelectItem>
-              </SelectGroup>
-            </SelectContent>
-          </Select>
+          />
 
           <OperonEcosystemSwitcher
             :aria-label="$t('landing.ecosystemAria')"
@@ -367,7 +357,7 @@ const ecosystemOtherApps = computed(() =>
                 @click="emit('toggleTheme')"
               >
                 <Sun v-if="props.isDark" />
-                <Moon v-else />
+                <MoonStar v-else />
                 <span>{{
                   props.isDark
                     ? $t('landing.navThemeLight')

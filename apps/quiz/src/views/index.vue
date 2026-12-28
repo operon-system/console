@@ -32,7 +32,9 @@ import {
   DropdownMenuTrigger,
   OPERON_ECOSYSTEM_APPS,
   OperonEcosystemSwitcher,
+  OperonLanguageToggle,
   OperonLogo,
+  OperonThemeToggleButton,
   Separator,
   Tabs,
   TabsContent,
@@ -50,7 +52,7 @@ import {
   EllipsisVertical,
   HelpCircle,
   Languages,
-  Moon,
+  MoonStar,
   Plus,
   Sun,
   Upload,
@@ -115,21 +117,28 @@ const installPromptRef = ref<InstanceType<typeof QuizInstallPrompt> | null>(
   null,
 );
 const isDark = computed(() => preferences.theme.mode === 'dark');
-const currentLangLabel = computed(() =>
-  preferences.app.locale === 'vi-VN' ? 'VI' : 'EN',
-);
+const languageOptions = computed(() => [
+  { label: $t('quiz.logoVietnamese'), shortLabel: 'VI', value: 'vi-VN' },
+  { label: $t('quiz.logoEnglish'), shortLabel: 'EN', value: 'en-US' },
+]);
 let mounted = true;
 
+function setThemeDark(nextDark: boolean) {
+  updatePreferences({ theme: { mode: nextDark ? 'dark' : 'light' } });
+}
+
+async function setLocale(value: string) {
+  const next = value === 'vi-VN' ? 'vi-VN' : 'en-US';
+  updatePreferences({ app: { locale: next } });
+  await loadLocaleMessages(next);
+}
+
 function toggleTheme() {
-  const next = isDark.value ? 'light' : 'dark';
-  updatePreferences({ theme: { mode: next } });
-  document.documentElement.classList.toggle('dark', next === 'dark');
+  setThemeDark(!isDark.value);
 }
 
 async function toggleLocale() {
-  const next = preferences.app.locale === 'vi-VN' ? 'en-US' : 'vi-VN';
-  updatePreferences({ app: { locale: next } });
-  await loadLocaleMessages(next);
+  await setLocale(preferences.app.locale === 'vi-VN' ? 'en-US' : 'vi-VN');
 }
 
 function openCreate() {
@@ -414,29 +423,28 @@ function notify(
           v-if="isStandalone"
           class="hidden shrink-0 items-center gap-0.5 sm:inline-flex"
         >
-          <Button
-            variant="ghost"
-            size="sm"
-            class="h-9 shrink-0 px-2.5 font-mono text-xs text-muted-foreground hover:text-foreground"
+          <OperonLanguageToggle
             :aria-label="$t('quiz.toggleLangLabel')"
+            :model-value="preferences.app.locale"
+            :options="languageOptions"
             :title="$t('quiz.toggleLangLabel')"
+            class="h-9 shrink-0 px-2.5 text-muted-foreground hover:text-foreground"
             data-testid="quiz-lang-toggle"
-            @click="toggleLocale"
-          >
-            {{ currentLangLabel }}
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            class="size-9 shrink-0 text-muted-foreground hover:text-foreground"
+            show-short-label
+            trigger-size="sm"
+            trigger-variant="ghost"
+            @update:model-value="setLocale"
+          />
+          <OperonThemeToggleButton
             :aria-label="$t('quiz.toggleThemeLabel')"
+            :model-value="isDark"
             :title="$t('quiz.toggleThemeLabel')"
+            class="size-9 shrink-0 text-muted-foreground hover:text-foreground"
             data-testid="quiz-theme-toggle"
-            @click="toggleTheme"
-          >
-            <Sun v-if="isDark" />
-            <Moon v-else />
-          </Button>
+            size="icon"
+            variant="ghost"
+            @update:model-value="setThemeDark"
+          />
           <Button
             variant="ghost"
             size="icon"
@@ -513,7 +521,7 @@ function notify(
               <DropdownMenuGroup>
                 <DropdownMenuItem @select="toggleTheme">
                   <Sun v-if="isDark" />
-                  <Moon v-else />
+                  <MoonStar v-else />
                   <span>{{ $t('quiz.toggleThemeLabel') }}</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem @select="toggleLocale">

@@ -2,21 +2,13 @@
 import type { LanguageOption } from '@operon/constants';
 import type { SupportedLanguagesType } from '@operon/locales';
 
-import { onUnmounted, ref, useAttrs } from 'vue';
+import { computed, onUnmounted, ref, useAttrs } from 'vue';
 
 import { onSupportLanguagesChange } from '@operon/constants';
-import { Languages } from '@operon/icons';
 import { $t, loadLocaleMessages } from '@operon/locales';
 import { preferences, updatePreferences } from '@operon/preferences';
 
-import {
-  Button,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from '@operon-core/shadcn-ui';
+import { OperonLanguageToggle } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
 defineOptions({
@@ -32,6 +24,13 @@ const unsubscribe = onSupportLanguagesChange((langs) => {
 });
 onUnmounted(unsubscribe);
 
+const options = computed(() =>
+  languageList.value.map((item) => ({
+    label: item.label,
+    value: String(item.value),
+  })),
+);
+
 async function handleUpdate(value: string | undefined) {
   if (!value) return;
   const locale = value as SupportedLanguagesType;
@@ -46,34 +45,14 @@ async function handleUpdate(value: string | undefined) {
 
 <template>
   <div :class="cn('inline-flex empty:hidden', attrs.class as string)">
-    <DropdownMenu>
-      <DropdownMenuTrigger as-child>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          :aria-label="$t('preferences.widget.languageToggle')"
-          :title="$t('preferences.widget.languageToggle')"
-        >
-          <Languages />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuRadioGroup
-          :model-value="preferences.app.locale"
-          @update:model-value="
-            (value) => typeof value === 'string' && handleUpdate(value)
-          "
-        >
-          <DropdownMenuRadioItem
-            v-for="item in languageList"
-            :key="item.value"
-            :value="String(item.value)"
-          >
-            {{ item.label }}
-          </DropdownMenuRadioItem>
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <OperonLanguageToggle
+      :aria-label="$t('preferences.widget.languageToggle')"
+      :model-value="preferences.app.locale"
+      :options="options"
+      :title="$t('preferences.widget.languageToggle')"
+      trigger-size="icon"
+      trigger-variant="ghost"
+      @update:model-value="handleUpdate"
+    />
   </div>
 </template>
