@@ -4,7 +4,7 @@
   "slug": "kafka-deep-dive-vi",
   "title": "Kafka chuyên sâu: Partition, Rebalance, EOS & Ops (60 câu)",
   "description": "60 câu trắc nghiệm chuyên sâu về Apache Kafka production: kiến trúc segment/zero-copy/compaction, replication/ISR/KRaft, producer batching/acks/key skew, consumer group rebalance & commit, delivery semantics/Outbox/CDC, retry topic/DLQ/lag tuning và event-time/schema evolution. Kèm 7 bài học, 24 thuật ngữ và 6 bảng so sánh.",
-  "category": "kafka",
+  "category": "messaging",
   "difficulty": "hard",
   "language": "vi",
   "published": true,

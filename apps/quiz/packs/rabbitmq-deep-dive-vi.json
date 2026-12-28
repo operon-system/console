@@ -4,7 +4,7 @@
   "slug": "rabbitmq-deep-dive-vi",
   "title": "RabbitMQ chuyên sâu: AMQP, Reliability, DLX & Quorum (60 câu)",
   "description": "60 câu trắc nghiệm chuyên sâu về RabbitMQ production: kiến trúc Exchange/Binding/Routing, Publisher Confirms & manual ACK, QoS/prefetch & backpressure, TTL/DLX/DLQ/delayed retry & poison message, Classic vs Quorum vs Stream queue, RPC/Outbox/bảo mật và so sánh thực chiến với Kafka & Redis Streams. Kèm 7 bài học, 24 thuật ngữ và 6 bảng so sánh.",
-  "category": "rabbitmq",
+  "category": "messaging",
   "difficulty": "hard",
   "language": "vi",
   "published": true,

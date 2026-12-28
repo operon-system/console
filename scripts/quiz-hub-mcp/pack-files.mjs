@@ -111,6 +111,62 @@ export function resolvePackFiles(
   return files;
 }
 
+export const ALLOWED_PACK_CATEGORIES = new Set([
+  'backend',
+  'chinese',
+  'database',
+  'general',
+  'java',
+  'math',
+  'messaging',
+  'realtime',
+  'vietnamese',
+]);
+
+function normalizeQuestionText(text) {
+  return String(text ?? '')
+    .trim()
+    .toLowerCase()
+    .replaceAll(/\s+/g, ' ');
+}
+
+export function auditPackCatalog(packs) {
+  const errors = [];
+  const warnings = [];
+  const seenQuestions = new Map();
+  const duplicatePairs = new Map();
+
+  for (const { payload } of packs) {
+    if (!ALLOWED_PACK_CATEGORIES.has(payload.category)) {
+      errors.push(
+        `Pack '${payload.id}' uses disallowed category '${payload.category}'. Allowed: ${[...ALLOWED_PACK_CATEGORIES].toSorted().join(', ')}.`,
+      );
+    }
+    for (const q of payload.questions) {
+      const key = normalizeQuestionText(q.question);
+      if (!key) continue;
+      const prev = seenQuestions.get(key);
+      if (prev && prev !== payload.id) {
+        const pair =
+          prev < payload.id
+            ? `${prev} <-> ${payload.id}`
+            : `${payload.id} <-> ${prev}`;
+        duplicatePairs.set(pair, (duplicatePairs.get(pair) ?? 0) + 1);
+      } else {
+        seenQuestions.set(key, payload.id);
+      }
+    }
+  }
+
+  for (const [pair, count] of [...duplicatePairs.entries()].toSorted((a, b) =>
+    a[0].localeCompare(b[0]),
+  )) {
+    warnings.push(`Cross-pack duplicate questions (${count}): ${pair}`);
+  }
+
+  return { errors, warnings };
+}
+
 export function loadAndValidatePacks(inputs, options = {}) {
   const maxFileBytes = options.maxFileBytes ?? MAX_PACK_FILE_BYTES;
   const files = resolvePackFiles(inputs, options);

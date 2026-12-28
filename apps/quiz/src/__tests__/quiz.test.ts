@@ -37,6 +37,7 @@ describe('@operon/quiz micro-app', () => {
       'QuizIndex',
       'QuizHub',
       'QuizPack',
+      'QuizLearn',
       'QuizPlay',
       'QuizResults',
     ]);

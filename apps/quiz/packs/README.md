@@ -1,6 +1,6 @@
 # Quiz pack IDs, slugs & SEO
 
-<!-- cspell:ignore phep -->
+<!-- cspell:ignore phep RDBMS mvcc hieu chinh tinh -->
 
 Every pack has a canonical `id` and an optional SEO alias `slug`.
 
@@ -47,3 +47,26 @@ Conventions:
 
 - `id` — see families above.
 - `slug` — optional in schema, required by convention for opaque IDs that need SEO; unique index `quiz_packs_slug_unique` (case-insensitive, non-empty only).
+
+## 5. Taxonomy v2 & Supabase-first workflow
+
+### Canonical English categories (allowlist)
+
+Use only these 8 domain-level English categories (`general` is reserved for fallback/manual quizzes):
+
+| Category | Scope | Example tags |
+| --- | --- | --- |
+| `backend` | Caching, API, distributed systems, containers | `redis`, `caching`, `rate-limit`, `docker` |
+| `chinese` | Chinese language learning | `hsk-1`, `hsk-2`, `hsk-3`, `pinyin` |
+| `database` | SQL, RDBMS, NoSQL, storage engines | `postgresql`, `sql`, `mysql`, `indexing`, `mvcc` |
+| `java` | Java language & JVM internals | `java`, `jvm`, `concurrency`, `debug` |
+| `math` | K-12 math | `lop-1`, `lop-7`, `lop-9`, `on-thi-vao-10` |
+| `messaging` | Queues, event streaming, pub/sub | `kafka`, `rabbitmq`, `amqp`, `dlq` |
+| `realtime` | WebSocket, SSE, WebRTC, networking | `websocket`, `sse`, `scaling` |
+| `vietnamese` | Vietnamese language & writing | `lop-1`, `doc-hieu`, `chinh-ta` |
+
+### Anti-bloat & non-overlap rules
+
+- **1 pack = 1 clear scope:** check existing packs in the same category before creating a new file (e.g. `postgresql-tinh-nang-vi` covers PostgreSQL software features, while `sql-deep-dive-vi` covers cross-engine SQL tuning).
+- **No static copy-paste aggregates:** avoid duplicating questions from child packs into `tong-hop` packs; `pnpm quiz:validate` warns on exact cross-pack duplicates and rejects disallowed categories.
+- **Supabase-first SSOT:** `public.quiz_packs` on Supabase Cloud is the runtime source of truth; `apps/quiz/packs/*.json` is the contribution channel. Push CI only publishes JSON files changed in that push (never overwrites unrelated Cloud edits); use manual `workflow_dispatch` for intentional full reconciliation.

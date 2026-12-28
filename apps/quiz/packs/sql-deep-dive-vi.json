@@ -15,7 +15,8 @@
     "indexing",
     "mvcc",
     "database",
-    "tuning"
+    "tuning",
+    "backend"
   ],
   "logo": "/logos/database.svg",
   "questions": [

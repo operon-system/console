@@ -15,6 +15,7 @@ import {
   CircleDot,
   Clock,
   Download,
+  GraduationCap,
   Hash,
   Pencil,
   Play,
@@ -52,6 +53,7 @@ export interface LibraryRowCallbacks {
   onDelete: (quiz: QuizSummaryRecord) => void;
   onEdit: (quiz: QuizSummaryRecord) => void;
   onExport: (quiz: QuizSummaryRecord) => void;
+  onLearn?: (quiz: QuizSummaryRecord) => void;
   onPlay: (
     quiz: QuizSummaryRecord,
     mode: 'review_mistakes' | 'solo',
@@ -198,6 +200,7 @@ export function createLibraryFilterFields(
 export function createLibraryRowActionGroups(
   quiz: QuizSummaryRecord,
   actions: LibraryRowCallbacks,
+  hasLearning = false,
 ): TableRowActionGroup[] {
   const presets = QUICK_SESSION_COUNTS.filter((n) => n < quiz.questionCount);
   const playItems: TableRowActionGroup['items'] = [
@@ -208,6 +211,16 @@ export function createLibraryRowActionGroups(
       onSelect: () => actions.onPlay(quiz, 'solo', 0),
     },
   ];
+
+  if (hasLearning && actions.onLearn) {
+    const openLearn = actions.onLearn;
+    playItems.unshift({
+      icon: GraduationCap,
+      id: 'learn',
+      label: $t('quiz.tabLearn'),
+      onSelect: () => openLearn(quiz),
+    });
+  }
 
   if (quiz.mistakesCount > 0) {
     playItems.push({
@@ -382,7 +395,7 @@ function createLibraryColumns(): VxeGridProps<QuizSummaryRecord>['columns'] {
       resizable: false,
       slots: { default: 'actions' },
       title: $t('quiz.colActions'),
-      width: 144,
+      width: 204,
     },
   ];
 }

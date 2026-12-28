@@ -2,10 +2,14 @@
 export { normalizeSearchText } from '@operon/quiz-core';
 
 export const KNOWN_CATEGORY_I18N_KEYS: Record<string, string> = {
+  backend: 'quiz.hubCategoryBackend',
+  chinese: 'quiz.hubCategoryChinese',
   database: 'quiz.hubCategoryDatabase',
   general: 'quiz.hubCategoryGeneral',
   java: 'quiz.hubCategoryJava',
   kafka: 'quiz.hubCategoryKafka',
+  math: 'quiz.hubCategoryMath',
+  messaging: 'quiz.hubCategoryMessaging',
   rabbitmq: 'quiz.hubCategoryRabbitmq',
   realtime: 'quiz.hubCategoryRealtime',
   redis: 'quiz.hubCategoryRedis',
@@ -14,6 +18,7 @@ export const KNOWN_CATEGORY_I18N_KEYS: Record<string, string> = {
   'toan-lop-1': 'quiz.hubCategoryToanLop1',
   'toan-lop-7': 'quiz.hubCategoryToanLop7',
   'toan-lop-9': 'quiz.hubCategoryToanLop9',
+  vietnamese: 'quiz.hubCategoryVietnamese',
 };
 
 export const KNOWN_TAG_I18N_KEYS: Record<string, string> = {

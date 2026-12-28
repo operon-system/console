@@ -8,7 +8,11 @@ import { fileURLToPath } from 'node:url';
 
 import { MAX_PACK_BYTES, PACK_ID_RE, utf8ByteLength } from '@operon/quiz-core';
 
-import { loadAndValidatePacks, parsePublishArgs } from './pack-files.mjs';
+import {
+  auditPackCatalog,
+  loadAndValidatePacks,
+  parsePublishArgs,
+} from './pack-files.mjs';
 import { envConfig, rest, upsertPack } from './supabase-client.mjs';
 
 const LF_BYTE = 10;
@@ -432,8 +436,15 @@ export async function cliPublish(args, options = {}) {
 
 export function cliValidate(inputs, options = {}) {
   const packs = loadAndValidatePacks(inputs, options);
+  const { errors, warnings } = auditPackCatalog(packs);
   for (const { payload } of packs) {
     console.log(`ok ${payload.id} (${payload.question_count} questions)`);
+  }
+  for (const warning of warnings) {
+    console.warn(`[warn] ${warning}`);
+  }
+  if (errors.length > 0) {
+    throw new Error(errors.join('\n'));
   }
 }
 

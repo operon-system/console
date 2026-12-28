@@ -45,6 +45,17 @@ export const quizManifest = {
         props: { initialTab: 'hub' },
       },
       {
+        component: () => import('./views/learn.vue'),
+        meta: {
+          authority: ['superadmin', 'local_operator'],
+          hideInMenu: true,
+          plugin: 'operon',
+          title: t('page.quiz.title'),
+        },
+        name: 'QuizLearn',
+        path: 'learn/:id',
+      },
+      {
         component: () => import('./views/play.vue'),
         meta: {
           authority: ['superadmin', 'local_operator'],

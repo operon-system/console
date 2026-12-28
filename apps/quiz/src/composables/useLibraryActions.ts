@@ -144,6 +144,10 @@ export function useLibraryActions(options: {
     });
   }
 
+  function learnQuiz(quiz: QuizSummaryRecord) {
+    void router.push({ name: 'QuizLearn', params: { id: quiz.id } });
+  }
+
   function viewResults(quiz: QuizSummaryRecord) {
     void router.push({ name: 'QuizResults', params: { id: quiz.id } });
   }
@@ -280,6 +284,7 @@ export function useLibraryActions(options: {
     onDelete: handleDelete,
     onEdit: (quiz: QuizSummaryRecord) => void handleEdit(quiz),
     onExport: (quiz: QuizSummaryRecord) => void handleExport(quiz),
+    onLearn: learnQuiz,
     onPlay: playQuiz,
     onPrint: (quiz: QuizSummaryRecord) => void handlePrint(quiz),
     onResults: viewResults,
@@ -292,6 +297,7 @@ export function useLibraryActions(options: {
     getSelectedCount,
     handleBulkDelete,
     inProgressMap,
+    learnQuiz,
     playBookmarked,
     playDueToday,
     playQuiz,

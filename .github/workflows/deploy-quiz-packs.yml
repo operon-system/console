@@ -68,6 +68,7 @@ jobs:
       - name: Checkout console
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Setup pnpm
@@ -138,7 +139,22 @@ jobs:
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL || vars.VITE_QUIZ_HUB_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-        run: node scripts/quiz-hub-mcp/server.mjs publish apps/quiz/packs
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] || [ -z "$BEFORE_SHA" ] || echo "$BEFORE_SHA" | grep -Eq '^0+$'; then
+            echo "Manual dispatch or initial push: publishing full apps/quiz/packs."
+            node scripts/quiz-hub-mcp/server.mjs publish apps/quiz/packs
+            exit 0
+          fi
+          mapfile -t CHANGED < <(git diff --name-only --diff-filter=AM "$BEFORE_SHA" "$HEAD_SHA" -- 'apps/quiz/packs/*.json' | grep -v '\.schema\.json$' || true)
+          if [ "${#CHANGED[@]}" -eq 0 ]; then
+            echo "No changed pack JSON files in push; skipping publish to preserve Supabase-first edits."
+            exit 0
+          fi
+          echo "Publishing ${#CHANGED[@]} changed pack(s)..."
+          node scripts/quiz-hub-mcp/server.mjs publish "${CHANGED[@]}"
 
   verify:
     name: Verify Supabase & Live Hub
@@ -149,6 +165,7 @@ jobs:
       - name: Checkout console
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Setup pnpm
@@ -170,7 +187,20 @@ jobs:
         env:
           VITE_QUIZ_HUB_URL: ${{ vars.VITE_QUIZ_HUB_URL || vars.SUPABASE_URL }}
           VITE_QUIZ_HUB_KEY: ${{ vars.VITE_QUIZ_HUB_KEY }}
-        run: pnpm quiz:verify-remote
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] || [ -z "$BEFORE_SHA" ] || echo "$BEFORE_SHA" | grep -Eq '^0+$'; then
+            pnpm quiz:verify-remote
+            exit 0
+          fi
+          mapfile -t CHANGED < <(git diff --name-only --diff-filter=AM "$BEFORE_SHA" "$HEAD_SHA" -- 'apps/quiz/packs/*.json' | grep -v '\.schema\.json$' || true)
+          if [ "${#CHANGED[@]}" -eq 0 ]; then
+            echo "No changed pack JSON files in push; skipping remote diff check."
+            exit 0
+          fi
+          node scripts/quiz-hub-mcp/server.mjs verify-remote "${CHANGED[@]}"
 
       - name: Install Playwright Chromium
         run: pnpm exec playwright install chromium --with-deps

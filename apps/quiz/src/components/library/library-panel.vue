@@ -33,6 +33,7 @@ import {
   Clock,
   CloudDownload,
   Flame,
+  GraduationCap,
   Play,
   Plus,
   RotateCcw,
@@ -83,6 +84,26 @@ const emit = defineEmits<{
 const store = useQuizStore();
 const gridRef = ref<null | OperonVxeGridExpose<QuizSummaryRecord>>(null);
 const initialLoading = ref(true);
+const learningIds = ref<Set<string>>(new Set());
+
+async function refreshLearningIds() {
+  try {
+    const rows = await store.loadInstalledPacks();
+    const next = new Set<string>();
+    for (const row of rows) {
+      const hasLessons = Array.isArray(row.lessons) && row.lessons.length > 0;
+      const hasTerms = Array.isArray(row.terms) && row.terms.length > 0;
+      const hasComparisons =
+        Array.isArray(row.comparisons) && row.comparisons.length > 0;
+      if (hasLessons || hasTerms || hasComparisons) {
+        next.add(row.quizId);
+      }
+    }
+    learningIds.value = next;
+  } catch {
+    learningIds.value = new Set();
+  }
+}
 
 const {
   backupOpen,
@@ -90,6 +111,7 @@ const {
   getSelectedCount,
   handleBulkDelete,
   inProgressMap,
+  learnQuiz,
   playBookmarked,
   playDueToday,
   playQuiz,
@@ -212,7 +234,11 @@ const {
   filterFields,
   gridRef,
   resolveRowActions: ({ row }) =>
-    createLibraryRowActionGroups(row, rowCallbacks),
+    createLibraryRowActionGroups(
+      row,
+      rowCallbacks,
+      learningIds.value.has(row.id),
+    ),
   rowKey: 'id',
   storageKey: 'operon:quiz:library:table:vxe',
 });
@@ -233,6 +259,7 @@ async function refresh() {
     await store.fetchQuizzes();
     lastSyncedQuizzes = store.quizzes;
     refreshInProgressMap();
+    void refreshLearningIds();
     await silentRefresh();
   } finally {
     isFetchingQuizzes = false;
@@ -246,6 +273,7 @@ watch(
     if (isFetchingQuizzes || nextQuizzes === lastSyncedQuizzes) return;
     lastSyncedQuizzes = nextQuizzes;
     refreshInProgressMap();
+    void refreshLearningIds();
     void silentRefresh();
   },
 );
@@ -570,12 +598,27 @@ onMounted(() => {
         <TableRowActions
           justify="end"
           :resolve-groups="
-            () => createLibraryRowActionGroups(quiz, rowCallbacks)
+            () =>
+              createLibraryRowActionGroups(
+                quiz,
+                rowCallbacks,
+                learningIds.has(quiz.id),
+              )
           "
           :trigger-label="$t('common.actions')"
           trigger-size="icon-sm"
         >
           <template #leading>
+            <Button
+              v-if="learningIds.has(quiz.id)"
+              size="sm"
+              variant="outline"
+              class="h-7 px-2.5 text-xs"
+              @click.stop="learnQuiz(quiz)"
+            >
+              <GraduationCap data-icon="inline-start" />
+              <span>{{ $t('quiz.tabLearn') }}</span>
+            </Button>
             <Button
               size="sm"
               class="h-7 px-2.5 text-xs"
@@ -729,6 +772,16 @@ onMounted(() => {
               }}</span>
             </Button>
             <Button
+              v-if="learningIds.has(quiz.id)"
+              size="sm"
+              variant="outline"
+              class="min-h-11 shrink-0 touch-manipulation"
+              @click="learnQuiz(quiz)"
+            >
+              <GraduationCap data-icon="inline-start" />
+              <span>{{ $t('quiz.tabLearn') }}</span>
+            </Button>
+            <Button
               v-if="quiz.mistakesCount > 0"
               size="sm"
               variant="outline"
@@ -740,7 +793,12 @@ onMounted(() => {
             </Button>
             <TableRowActions
               :resolve-groups="
-                () => createLibraryRowActionGroups(quiz, rowCallbacks)
+                () =>
+                  createLibraryRowActionGroups(
+                    quiz,
+                    rowCallbacks,
+                    learningIds.has(quiz.id),
+                  )
               "
               trigger-class="size-11 shrink-0 touch-manipulation"
               trigger-size="icon"

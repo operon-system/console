@@ -41,9 +41,11 @@ defineOptions({ name: 'LearnPanel' });
 const props = withDefaults(
   defineProps<{
     active?: boolean;
+    quizId?: string;
   }>(),
   {
     active: true,
+    quizId: undefined,
   },
 );
 
@@ -147,9 +149,10 @@ async function loadPacks() {
       }))
       .filter(
         (row) =>
-          row.lessons.length > 0 ||
-          row.terms.length > 0 ||
-          row.comparisons.length > 0,
+          (!props.quizId || row.quizId === props.quizId) &&
+          (row.lessons.length > 0 ||
+            row.terms.length > 0 ||
+            row.comparisons.length > 0),
       );
     const details = await Promise.all(
       candidates.map((row) => getQuiz(row.quizId)),
@@ -198,6 +201,15 @@ watch(
     if (isActive && dirty) {
       void loadPacks();
     }
+  },
+);
+
+watch(
+  () => props.quizId,
+  () => {
+    termIndex.value = 0;
+    termOrder.value = [];
+    void loadPacks();
   },
 );
 

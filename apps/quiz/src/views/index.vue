@@ -43,7 +43,6 @@ import {
   CloudDownload,
   Download,
   EllipsisVertical,
-  GraduationCap,
   HelpCircle,
   Languages,
   Moon,
@@ -53,7 +52,6 @@ import {
 } from '@lucide/vue';
 
 import QuizHubPanel from '../components/hub/hub-panel.vue';
-import LearnPanel from '../components/learn/LearnPanel.vue';
 import QuizLibraryPanel from '../components/library/library-panel.vue';
 import QuizCreateSheet from '../components/QuizCreateSheet.vue';
 import QuizImportDialog from '../components/QuizImportDialog.vue';
@@ -86,16 +84,14 @@ const ecosystemOtherApps = OPERON_ECOSYSTEM_APPS.filter(
   (app) => app.id !== 'quiz',
 );
 
-function resolveInitialTab(): 'hub' | 'learn' | 'library' {
+function resolveInitialTab(): 'hub' | 'library' {
   if (route.name === 'QuizHub') return 'hub';
-  if (route.query.tab === 'learn') return 'learn';
   return props.initialTab;
 }
 
-const activeTab = ref<'hub' | 'learn' | 'library'>(resolveInitialTab());
+const activeTab = ref<'hub' | 'library'>(resolveInitialTab());
 const visitedTabs = reactive({
   hub: activeTab.value === 'hub',
-  learn: activeTab.value === 'learn',
   library: activeTab.value === 'library',
 });
 const importOpen = ref(false);
@@ -164,9 +160,15 @@ watch(
 watch(
   () => [route.name, route.query.tab] as const,
   ([name, tabQuery]) => {
-    if (name === 'QuizHub' || name === 'QuizPack') activeTab.value = 'hub';
-    else if (name === 'QuizIndex') {
-      activeTab.value = tabQuery === 'learn' ? 'learn' : 'library';
+    if (name === 'QuizHub' || name === 'QuizPack') {
+      activeTab.value = 'hub';
+      return;
+    }
+    if (name === 'QuizIndex') {
+      activeTab.value = 'library';
+      if (tabQuery === 'learn' && router.hasRoute('QuizIndex')) {
+        void router.replace({ name: 'QuizIndex', query: {} });
+      }
     }
   },
 );
@@ -178,12 +180,9 @@ watch(activeTab, (tab) => {
     }
     return;
   }
-  const nextQuery = tab === 'learn' ? { tab: 'learn' } : {};
-  const needsUpdate =
-    route.name !== 'QuizIndex' ||
-    (tab === 'learn' ? route.query.tab !== 'learn' : Boolean(route.query.tab));
+  const needsUpdate = route.name !== 'QuizIndex' || Boolean(route.query.tab);
   if (needsUpdate && router.hasRoute('QuizIndex')) {
-    void router.replace({ name: 'QuizIndex', query: nextQuery });
+    void router.replace({ name: 'QuizIndex', query: {} });
   }
 });
 
@@ -209,6 +208,13 @@ async function checkSharedImportHash() {
 }
 
 onMounted(() => {
+  if (
+    route.name === 'QuizIndex' &&
+    route.query.tab === 'learn' &&
+    router.hasRoute('QuizIndex')
+  ) {
+    void router.replace({ name: 'QuizIndex', query: {} });
+  }
   if (isStandalone && !hasSeenOnboarding()) {
     queueMicrotask(() => {
       if (mounted) guideOpen.value = true;
@@ -301,7 +307,7 @@ function notify(
             />
           </a>
           <TabsList
-            class="grid h-10 w-full grid-cols-3 sm:flex sm:h-9 sm:w-fit sm:flex-nowrap"
+            class="grid h-10 w-full grid-cols-2 sm:flex sm:h-9 sm:w-fit sm:flex-nowrap"
           >
             <TabsTrigger
               value="library"
@@ -316,13 +322,6 @@ function notify(
             >
               <CloudDownload class="hidden size-3.5 shrink-0 sm:block" />
               <span>{{ $t('quiz.tabHub') }}</span>
-            </TabsTrigger>
-            <TabsTrigger
-              value="learn"
-              class="min-h-8 justify-center gap-1.5 px-1.5 text-xs whitespace-nowrap sm:shrink-0 sm:px-3 sm:text-sm"
-            >
-              <GraduationCap class="hidden size-3.5 shrink-0 sm:block" />
-              <span>{{ $t('quiz.tabLearn') }}</span>
             </TabsTrigger>
           </TabsList>
         </div>
@@ -474,17 +473,6 @@ function notify(
           v-if="visitedTabs.hub"
           @browse-library="activeTab = 'library'"
           @notify="notify"
-        />
-      </TabsContent>
-
-      <TabsContent
-        value="learn"
-        class="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden"
-      >
-        <LearnPanel
-          v-if="visitedTabs.learn"
-          :active="activeTab === 'learn'"
-          @browse-hub="activeTab = 'hub'"
         />
       </TabsContent>
 

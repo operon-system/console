@@ -4,7 +4,7 @@
   "slug": "redis-deep-dive-vi",
   "title": "Redis chuyên sâu: Internals, Caching, Lock & Streams (60 câu)",
   "description": "60 câu trắc nghiệm chuyên sâu về Redis production: cấu trúc dữ liệu (String/Hash/ZSET/HLL/Bitmap), event loop & memory/eviction, RDB vs AOF, Sentinel & Cluster (16.384 slots), cache patterns (stampede/penetration/hot key), distributed lock/fencing/Lua, Pub/Sub vs Streams và rate limiting. Kèm 7 bài học, 24 thuật ngữ và 6 bảng so sánh.",
-  "category": "redis",
+  "category": "backend",
   "difficulty": "hard",
   "language": "vi",
   "published": true,
