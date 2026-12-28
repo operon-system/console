@@ -10,36 +10,12 @@ import { toast, Toaster } from '@operon-core/shadcn-ui';
 
 import { createPinia } from 'pinia';
 
+import QuizVoiceGuideDialog from './components/QuizVoiceGuideDialog.vue';
 import { $t, setupStandaloneI18n } from './locales';
 import { quizManifest } from './manifest';
+import { useQuizNotificationStore } from './stores/notification';
 import { installChunkRecovery } from './utils/chunk-recovery';
 import { QUIZ_STANDALONE_KEY } from './utils/onboarding';
-
-function dispatchToast(
-  severity: 'error' | 'info' | 'success' | 'warning',
-  title: string,
-  description?: string,
-) {
-  const options = description ? { description } : undefined;
-  switch (severity) {
-    case 'error': {
-      toast.error(title, options);
-      break;
-    }
-    case 'success': {
-      toast.success(title, options);
-      break;
-    }
-    case 'warning': {
-      toast.warning(title, options);
-      break;
-    }
-    default: {
-      toast.info(title, options);
-      break;
-    }
-  }
-}
 
 export function resolveDefaultQuizLocale(
   offsetMinutes = new Date().getTimezoneOffset(),
@@ -64,6 +40,9 @@ export async function bootstrap(
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(max-width: 767px)').matches;
 
+  const pinia = createPinia();
+  const notificationStore = useQuizNotificationStore(pinia);
+
   const RootShell = defineComponent({
     name: 'QuizStandaloneRoot',
     setup() {
@@ -73,6 +52,12 @@ export async function bootstrap(
       return () =>
         h(Fragment, null, [
           h(RouterView),
+          h(QuizVoiceGuideDialog, {
+            'onUpdate:open': (val: boolean) => {
+              notificationStore.voiceGuideOpen = val;
+            },
+            open: notificationStore.voiceGuideOpen,
+          }),
           h(Toaster, {
             closeButton: false,
             offset: isNarrow ? 12 : 52,
@@ -112,7 +97,6 @@ export async function bootstrap(
   });
   await setupStandaloneI18n(app);
 
-  const pinia = createPinia();
   const router = createRouter({
     history: createWebHistory(),
     routes: [
@@ -135,15 +119,18 @@ export async function bootstrap(
         void router.push(path);
       },
       notify: (type, message) => {
-        dispatchToast(type, message);
+        notificationStore.push({
+          channels: ['in-app', 'toast'],
+          severity: type,
+          title: message,
+        });
       },
     },
     notifications: {
       getPermission: async () => 'default',
       platform: 'web',
       push: async (payload) => {
-        if (payload.channels && !payload.channels.includes('toast')) return;
-        dispatchToast(payload.severity ?? 'info', payload.title, payload.body);
+        notificationStore.push(payload);
       },
       requestPermission: async () => 'default',
     },

@@ -61,6 +61,7 @@ import QuizLibraryPanel from '../components/library/library-panel.vue';
 import QuizCreateSheet from '../components/QuizCreateSheet.vue';
 import QuizImportDialog from '../components/QuizImportDialog.vue';
 import QuizInstallPrompt from '../components/QuizInstallPrompt.vue';
+import QuizNotificationBell from '../components/QuizNotificationBell.vue';
 import QuizOnboardingDialog from '../components/QuizOnboardingDialog.vue';
 import QuizSharedImportDialog from '../components/QuizSharedImportDialog.vue';
 import { $t } from '../locales';
@@ -437,6 +438,7 @@ function notify(
           >
             <HelpCircle />
           </Button>
+          <QuizNotificationBell />
           <OperonEcosystemSwitcher
             :aria-label="$t('quiz.ecosystemAria')"
             :current-badge-label="$t('quiz.ecosystemCurrent')"
@@ -460,6 +462,10 @@ function notify(
         >
           <HelpCircle />
         </Button>
+
+        <div class="shrink-0 sm:hidden">
+          <QuizNotificationBell />
+        </div>
 
         <Button
           size="icon"

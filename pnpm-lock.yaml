@@ -859,6 +859,9 @@ importers:
       '@operon/kernel':
         specifier: workspace:*
         version: link:../../packages/kernel
+      '@operon/layouts':
+        specifier: workspace:*
+        version: link:../../packages/effects/layouts
       '@operon/locales':
         specifier: workspace:*
         version: link:../../packages/locales
@@ -5096,6 +5099,7 @@ packages:
 
   '@stylistic/stylelint-plugin@5.3.0':
     resolution: {integrity: sha512-xbyxPeaO9Vns6A8/0MQV6PzZ5nNZCoGV4q1ERaNd5EBAKlWt+YcpaPapNYNUkZaiQg98+xPbikdA58ehquJG3g==}
+    deprecated: Please upgrade to v5.3.1 or later.
     peerDependencies:
       stylelint: ^17.6.0
 

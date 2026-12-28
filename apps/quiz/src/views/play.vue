@@ -42,6 +42,7 @@ import QuizFeedbackPanel from '../components/play/QuizFeedbackPanel.vue';
 import QuizPlayHeader from '../components/play/QuizPlayHeader.vue';
 import QuizQuestionGrid from '../components/play/QuizQuestionGrid.vue';
 import QuizQuestionOptions from '../components/play/QuizQuestionOptions.vue';
+import QuizNotificationBell from '../components/QuizNotificationBell.vue';
 import QuizVoiceGuideDialog from '../components/QuizVoiceGuideDialog.vue';
 import { usePlaySession } from '../composables/usePlaySession';
 import { usePlayShortcuts } from '../composables/usePlayShortcuts';
@@ -153,17 +154,20 @@ usePlayShortcuts({
     </template>
 
     <template #header-right>
-      <QuizPlayHeader
-        :is-exam-mode="session.isExamMode.value"
-        :loading="session.loading.value"
-        :mode="session.mode.value"
-        :session-count="session.sessionItems.value.length"
-        :shuffle="Boolean(session.sessionOptions.value.shuffle)"
-        :sound-enabled="session.soundEnabled.value"
-        :timer="session.timer"
-        :total-available="session.totalAvailable.value"
-        @toggle-sound="session.onToggleSound"
-      />
+      <div class="flex shrink-0 items-center gap-1">
+        <QuizPlayHeader
+          :is-exam-mode="session.isExamMode.value"
+          :loading="session.loading.value"
+          :mode="session.mode.value"
+          :session-count="session.sessionItems.value.length"
+          :shuffle="Boolean(session.sessionOptions.value.shuffle)"
+          :sound-enabled="session.soundEnabled.value"
+          :timer="session.timer"
+          :total-available="session.totalAvailable.value"
+          @toggle-sound="session.onToggleSound"
+        />
+        <QuizNotificationBell />
+      </div>
     </template>
 
     <div

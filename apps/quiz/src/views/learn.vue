@@ -34,6 +34,7 @@ import LearnCompareTab from '../components/learn/LearnCompareTab.vue';
 import LearnPathTab from '../components/learn/LearnPathTab.vue';
 import LearnQuizTab from '../components/learn/LearnQuizTab.vue';
 import LearnTermsTab from '../components/learn/LearnTermsTab.vue';
+import QuizNotificationBell from '../components/QuizNotificationBell.vue';
 import {
   categoryLabel,
   difficultyLabel,
@@ -252,15 +253,18 @@ function startQuiz(filter?: { kind?: 'code' | 'multi'; topic?: string }) {
     </template>
 
     <template #header-right>
-      <Button
-        v-if="quizId"
-        size="sm"
-        class="h-8 shrink-0 px-3 text-xs"
-        @click="startQuiz()"
-      >
-        <Play data-icon="inline-start" />
-        <span>{{ $t('quiz.playSolo') }}</span>
-      </Button>
+      <div class="flex shrink-0 items-center gap-1.5">
+        <QuizNotificationBell />
+        <Button
+          v-if="quizId"
+          size="sm"
+          class="h-8 shrink-0 px-3 text-xs"
+          @click="startQuiz()"
+        >
+          <Play data-icon="inline-start" />
+          <span>{{ $t('quiz.playSolo') }}</span>
+        </Button>
+      </div>
     </template>
 
     <div class="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4">

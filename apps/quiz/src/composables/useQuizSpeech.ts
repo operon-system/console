@@ -1,5 +1,8 @@
-import { onBeforeUnmount, ref } from 'vue';
+import type { KernelContext } from '@operon/kernel';
 
+import { getCurrentInstance, inject, onBeforeUnmount, ref } from 'vue';
+
+import { KERNEL_INJECTION_KEY } from '@operon/kernel';
 import { preferences } from '@operon/preferences';
 
 import { toast } from '@operon-core/shadcn-ui';
@@ -43,9 +46,27 @@ export function useQuizSpeech(
   onOpenVoiceGuide: () => void,
   getPreferredLang?: () => string | undefined,
 ) {
+  const kernel = getCurrentInstance()
+    ? inject<KernelContext | null>(KERNEL_INJECTION_KEY, null)
+    : null;
   const speaking = ref(false);
   const autoRead = ref(isAutoReadEnabled());
   const speechAvailable = isSpeechSupported();
+
+  function recordInboxNotice(
+    id: string,
+    title: string,
+    severity: 'info' | 'warning',
+    withVoiceGuide: boolean,
+  ) {
+    void kernel?.notifications?.push?.({
+      channels: ['in-app'],
+      id,
+      severity,
+      state: withVoiceGuide ? { action: 'voice-guide' } : undefined,
+      title,
+    });
+  }
 
   let pendingGestureSpeech: null | {
     options: readonly string[];
@@ -124,12 +145,21 @@ export function useQuizSpeech(
               armGestureUnlock(questionText, options);
               return;
             }
-            toast.info($t('quiz.readAloudBlockedAutoplay'), {
+            const msg = $t('quiz.readAloudBlockedAutoplay');
+            recordInboxNotice(
+              'quiz-voice-blocked-autoplay',
+              msg,
+              'info',
+              false,
+            );
+            toast.info(msg, {
               duration: 6000,
             });
             return;
           }
-          toast.info($t('quiz.readAloudFailedReason', { reason }), {
+          const msg = $t('quiz.readAloudFailedReason', { reason });
+          recordInboxNotice('quiz-voice-failed', msg, 'warning', true);
+          toast.info(msg, {
             action: {
               label: $t('quiz.voiceGuideBtn'),
               onClick: onOpenVoiceGuide,
@@ -140,7 +170,9 @@ export function useQuizSpeech(
         onMissingVoice: (targetLang) => {
           const normalized = targetLang.toLowerCase();
           if (normalized.startsWith('vi')) {
-            toast.info($t('quiz.readAloudNoVoice'), {
+            const msg = $t('quiz.readAloudNoVoice');
+            recordInboxNotice('quiz-voice-missing-vi', msg, 'warning', true);
+            toast.info(msg, {
               action: {
                 label: $t('quiz.voiceGuideBtn'),
                 onClick: onOpenVoiceGuide,
@@ -148,7 +180,9 @@ export function useQuizSpeech(
               duration: 8000,
             });
           } else if (normalized.startsWith('zh')) {
-            toast.info($t('quiz.readAloudNoZhVoice'), {
+            const msg = $t('quiz.readAloudNoZhVoice');
+            recordInboxNotice('quiz-voice-missing-zh', msg, 'warning', true);
+            toast.info(msg, {
               action: {
                 label: $t('quiz.voiceGuideBtn'),
                 onClick: onOpenVoiceGuide,
