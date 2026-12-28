@@ -7,13 +7,13 @@ import { expect, test } from '@playwright/test';
 const STANDALONE_URL = (process.env.QUIZ_STANDALONE_URL ?? '')
   .trim()
   .replace(/\/+$/, '');
-const PACK_100_PATH = join(
+const LARGE_PACK_PATH = join(
   dirname(fileURLToPath(import.meta.url)),
-  '../../apps/quiz/packs/toan-lop-1-tong-hop-100.json',
+  '../../apps/quiz/packs/redis-deep-dive-vi.json',
 );
 
-async function importPack100(page: import('@playwright/test').Page) {
-  const pack = JSON.parse(readFileSync(PACK_100_PATH, 'utf8'));
+async function importLargePack(page: import('@playwright/test').Page) {
+  const pack = JSON.parse(readFileSync(LARGE_PACK_PATH, 'utf8'));
   const importBtn = page
     .getByRole('button', { name: /^(Import|Nhập đề)$/i })
     .first();
@@ -27,7 +27,7 @@ async function importPack100(page: import('@playwright/test').Page) {
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
 
-  await dialog.locator('#quiz-import-file').setInputFiles(PACK_100_PATH);
+  await dialog.locator('#quiz-import-file').setInputFiles(LARGE_PACK_PATH);
   await expect(page.getByText(pack.title).first()).toBeVisible();
 }
 
@@ -53,14 +53,14 @@ test.describe('Quiz mobile & iPad responsive + 20/30/40 random mode', () => {
       );
     });
     await page.goto(`${STANDALONE_URL}/index`);
-    await importPack100(page);
+    await importLargePack(page);
 
     const overflowIndex = await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,
     );
     expect(overflowIndex).toBe(true);
 
-    // Count selector pills 20 / 30 / 40 / All should appear on 100-question card
+    // Count selector pills 20 / 30 / 40 / All should appear on 60-question card
     await expect(
       page.getByRole('button', { name: /20 Qs|20 câu/i }),
     ).toBeVisible();
@@ -112,9 +112,9 @@ test.describe('Quiz mobile & iPad responsive + 20/30/40 random mode', () => {
       );
     });
     await page.goto(`${STANDALONE_URL}/index`);
-    await importPack100(page);
+    await importLargePack(page);
 
-    // Default count for 100-question pack is 20 random questions
+    // Default count for 60-question pack is 20 random questions
     await page
       .getByRole('button', { name: /Start|Play Solo|Làm bài/i })
       .first()
