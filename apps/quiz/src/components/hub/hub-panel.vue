@@ -4,7 +4,7 @@ import type { OperonVxeGridExpose, VxeTableDefines } from '@operon/common-ui';
 import type { HubDownloadPeriod, HubPackSummary } from '../../quiz-repo';
 import type { QuizToastOptions } from '../../types/toast';
 
-import { computed, ref } from 'vue';
+import { computed, ref, toRef } from 'vue';
 
 import {
   createClientVxeFetcher,
@@ -50,7 +50,9 @@ import {
 } from '@lucide/vue';
 
 import { useHubCatalog } from '../../composables/useHubCatalog';
+import { useQuizTableUrlSync } from '../../composables/useQuizTableUrlSync';
 import { $t } from '../../locales';
+import { HUB_URL_FILTER_SCHEMA } from '../../utils/table-url-sync';
 import QuizShareDialog from '../QuizShareDialog.vue';
 import {
   categoryLabel,
@@ -80,6 +82,15 @@ import HubPackPreviewDialog from './HubPackPreviewDialog.vue';
 
 defineOptions({ name: 'QuizHubPanel' });
 
+const props = withDefaults(
+  defineProps<{
+    active?: boolean;
+  }>(),
+  {
+    active: true,
+  },
+);
+
 const emit = defineEmits<{
   browseLibrary: [];
   notify: [
@@ -87,6 +98,7 @@ const emit = defineEmits<{
     title: string,
     options?: QuizToastOptions,
   ];
+  queryChange: [query: Record<string, string>];
 }>();
 
 const gridRef = ref<null | OperonVxeGridExpose<HubPackSummary>>(null);
@@ -274,6 +286,24 @@ const {
 });
 
 triggerSilentRefresh = silentRefresh;
+
+useQuizTableUrlSync({
+  active: toRef(props, 'active'),
+  downloadPeriod,
+  matchRouteNames: ['QuizHub', 'QuizPack'],
+  onQueryChange: (query) => emit('queryChange', query),
+  routeName: 'QuizHub',
+  schema: HUB_URL_FILTER_SCHEMA,
+  table: {
+    currentPage,
+    infiniteScroll,
+    searchQuery,
+    selectedFilters,
+    silentRefresh,
+    sortField,
+    sortOrder,
+  },
+});
 
 function selectDownloadPeriod(period: HubDownloadPeriod) {
   downloadPeriod.value = period;

@@ -2,7 +2,7 @@
 import type { OperonVxeGridExpose, VxeTableDefines } from '@operon/common-ui';
 import type { QuizDetailRecord, QuizSummaryRecord } from '@operon/quiz-core';
 
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref, toRef, watch } from 'vue';
 
 import {
   createClientVxeFetcher,
@@ -46,9 +46,11 @@ import {
 } from '@lucide/vue';
 
 import { useLibraryActions } from '../../composables/useLibraryActions';
+import { useQuizTableUrlSync } from '../../composables/useQuizTableUrlSync';
 import { $t } from '../../locales';
 import { useQuizStore } from '../../stores/quiz';
 import { getStreakSummary } from '../../utils/streak';
+import { LIBRARY_URL_FILTER_SCHEMA } from '../../utils/table-url-sync';
 import QuizBackupDialog from '../QuizBackupDialog.vue';
 import QuizPrintDialog from '../QuizPrintDialog.vue';
 import QuizSessionDialog from '../QuizSessionDialog.vue';
@@ -76,12 +78,22 @@ import LibraryTableMetrics from './library-table-metrics.vue';
 
 defineOptions({ name: 'QuizLibraryPanel' });
 
+const props = withDefaults(
+  defineProps<{
+    active?: boolean;
+  }>(),
+  {
+    active: true,
+  },
+);
+
 const emit = defineEmits<{
   browseHub: [];
   create: [];
   edit: [quiz: QuizDetailRecord];
   import: [];
   notify: [severity: 'error' | 'info' | 'success', title: string];
+  queryChange: [query: Record<string, string>];
 }>();
 
 const store = useQuizStore();
@@ -244,6 +256,23 @@ const {
     ),
   rowKey: 'id',
   storageKey: 'operon:quiz:library:table:vxe',
+});
+
+useQuizTableUrlSync({
+  active: toRef(props, 'active'),
+  matchRouteNames: ['QuizIndex'],
+  onQueryChange: (query) => emit('queryChange', query),
+  routeName: 'QuizIndex',
+  schema: LIBRARY_URL_FILTER_SCHEMA,
+  table: {
+    currentPage,
+    infiniteScroll,
+    searchQuery,
+    selectedFilters,
+    silentRefresh,
+    sortField,
+    sortOrder,
+  },
 });
 
 function handleCellDblclick(

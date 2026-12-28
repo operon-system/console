@@ -72,6 +72,7 @@ import {
   decodeSharedQuizFromHash,
   extractShareTokenFromHash,
 } from '../utils/share-link';
+import { stripManagedQuizQuery } from '../utils/table-url-sync';
 
 defineOptions({ name: 'QuizIndexView' });
 
@@ -172,6 +173,24 @@ watch(
   { flush: 'sync' },
 );
 
+const tabQueries = reactive<Record<'hub' | 'library', Record<string, string>>>({
+  hub: {},
+  library: {},
+});
+
+function updateTabQuery(
+  tab: 'hub' | 'library',
+  nextQuery: Record<string, string>,
+) {
+  tabQueries[tab] = nextQuery;
+}
+
+function stripLegacyTabParam() {
+  const nextQuery = { ...route.query };
+  delete nextQuery.tab;
+  return nextQuery;
+}
+
 watch(
   () => [route.name, route.query.tab] as const,
   ([name, tabQuery]) => {
@@ -182,7 +201,10 @@ watch(
     if (name === 'QuizIndex') {
       activeTab.value = 'library';
       if (tabQuery === 'learn' && router.hasRoute('QuizIndex')) {
-        void router.replace({ name: 'QuizIndex', query: {} });
+        void router.replace({
+          name: 'QuizIndex',
+          query: stripLegacyTabParam(),
+        });
       }
     }
   },
@@ -191,13 +213,21 @@ watch(
 watch(activeTab, (tab) => {
   if (tab === 'hub') {
     if (route.name !== 'QuizHub' && router.hasRoute('QuizHub')) {
-      void router.replace({ name: 'QuizHub' });
+      const query = {
+        ...stripManagedQuizQuery(route.query, ['tab']),
+        ...tabQueries.hub,
+      };
+      void router.replace({ name: 'QuizHub', query });
     }
     return;
   }
   const needsUpdate = route.name !== 'QuizIndex' || Boolean(route.query.tab);
   if (needsUpdate && router.hasRoute('QuizIndex')) {
-    void router.replace({ name: 'QuizIndex', query: {} });
+    const query = {
+      ...stripManagedQuizQuery(route.query, ['tab']),
+      ...tabQueries.library,
+    };
+    void router.replace({ name: 'QuizIndex', query });
   }
 });
 
@@ -228,7 +258,7 @@ onMounted(() => {
     route.query.tab === 'learn' &&
     router.hasRoute('QuizIndex')
   ) {
-    void router.replace({ name: 'QuizIndex', query: {} });
+    void router.replace({ name: 'QuizIndex', query: stripLegacyTabParam() });
   }
   if (isStandalone && !hasSeenOnboarding()) {
     queueMicrotask(() => {
@@ -584,11 +614,13 @@ function notify(
       >
         <QuizLibraryPanel
           v-if="visitedTabs.library"
+          :active="activeTab === 'library'"
           @browse-hub="activeTab = 'hub'"
           @create="openCreate"
           @edit="openEdit"
           @import="importOpen = true"
           @notify="notify"
+          @query-change="updateTabQuery('library', $event)"
         />
       </TabsContent>
 
@@ -598,8 +630,10 @@ function notify(
       >
         <QuizHubPanel
           v-if="visitedTabs.hub"
+          :active="activeTab === 'hub'"
           @browse-library="activeTab = 'library'"
           @notify="notify"
+          @query-change="updateTabQuery('hub', $event)"
         />
       </TabsContent>
 
