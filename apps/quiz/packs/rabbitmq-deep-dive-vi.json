@@ -9,7 +9,7 @@
   "language": "vi",
   "published": true,
   "tags": ["rabbitmq", "amqp", "messaging", "dlq", "quorum", "backend"],
-  "logo": "/logos/cloud.svg",
+  "logo": "/logos/rabbitmq.svg",
   "questions": [
     {
       "correctIndices": [0],

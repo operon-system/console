@@ -28,7 +28,7 @@ import {
 } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
-import { ImagePlus, Search, Wand2, X, XCircle } from '@lucide/vue';
+import { ImagePlus, Link2, Search, Wand2, X, XCircle } from '@lucide/vue';
 
 import { $t } from '../../locales';
 import {
@@ -63,15 +63,29 @@ const GROUP_TABS: readonly { key: FilterTab; labelKey: string }[] = [
 const popoverOpen = ref(false);
 const activeGroup = ref<FilterTab>('all');
 const searchQuery = ref('');
+const urlInput = ref('');
 const fileInputRef = ref<HTMLInputElement | null>(null);
 const uploadErr = ref<null | string>(null);
 
 watch(popoverOpen, (isOpen) => {
   if (isOpen) {
     searchQuery.value = '';
+    urlInput.value = logo.value.startsWith('https://') ? logo.value : '';
     uploadErr.value = null;
   }
 });
+
+function applyLogoUrl() {
+  const trimmed = urlInput.value.trim();
+  uploadErr.value = null;
+  if (!trimmed) return;
+  if (!isSafeLogo(trimmed)) {
+    uploadErr.value = $t('quiz.logoErrUrl');
+    return;
+  }
+  logo.value = trimmed;
+  popoverOpen.value = false;
+}
 
 const visiblePresets = computed(() => {
   const query = searchQuery.value.trim().toLowerCase();
@@ -232,6 +246,7 @@ async function handleFileChange(event: Event) {
             :src="effectivePreview"
             alt=""
             aria-hidden="true"
+            referrerpolicy="no-referrer"
             class="size-full rounded-sm object-contain"
           />
           <Wand2 v-else />
@@ -250,6 +265,7 @@ async function handleFileChange(event: Event) {
               :src="effectivePreview"
               alt=""
               aria-hidden="true"
+              referrerpolicy="no-referrer"
               class="size-5 shrink-0 rounded-sm object-contain"
             />
             <span class="truncate text-xs font-medium text-foreground">
@@ -352,6 +368,7 @@ async function handleFileChange(event: Event) {
                 :src="logo"
                 alt=""
                 aria-hidden="true"
+                referrerpolicy="no-referrer"
                 class="size-full rounded-sm object-contain"
               />
             </Button>
@@ -393,6 +410,28 @@ async function handleFileChange(event: Event) {
             </EmptyHeader>
           </Empty>
         </ScrollArea>
+
+        <InputGroup>
+          <InputGroupAddon>
+            <Link2 />
+          </InputGroupAddon>
+          <InputGroupInput
+            v-model="urlInput"
+            type="url"
+            :aria-label="$t('quiz.logoUrlPlaceholder')"
+            :placeholder="$t('quiz.logoUrlPlaceholder')"
+            @keydown.enter.prevent="applyLogoUrl"
+          />
+          <InputGroupAddon align="inline-end">
+            <InputGroupButton
+              size="xs"
+              :disabled="!urlInput.trim()"
+              @click="applyLogoUrl"
+            >
+              {{ $t('quiz.logoUrlApply') }}
+            </InputGroupButton>
+          </InputGroupAddon>
+        </InputGroup>
 
         <Alert v-if="uploadErr" variant="destructive" aria-live="polite">
           <XCircle />

@@ -294,10 +294,27 @@ describe('validatePackQuestions', () => {
         logo: 'data:image/svg+xml;utf8,%3Csvg%3E%3Cscript%3Ealert(1)%3C%2Fscript%3E%3C%2Fsvg%3E',
       }),
     ).toThrow(/disallowed active content/);
+    const flaticonUrl =
+      'https://cdn-icons-png.flaticon.com/512/5968/5968342.png';
+    expect(validateQuizPack({ ...base, logo: flaticonUrl }).logo).toBe(
+      flaticonUrl,
+    );
     expect(() =>
       validateQuizPack({
         ...base,
         logo: 'https://evil.example/logo.svg',
+      }),
+    ).toThrow(/must be a \/logos\//);
+    expect(() =>
+      validateQuizPack({
+        ...base,
+        logo: 'https://cdn-icons-png.flaticon.com:8443/512/5968/5968342.png',
+      }),
+    ).toThrow(/must be a \/logos\//);
+    expect(() =>
+      validateQuizPack({
+        ...base,
+        logo: 'https://user:pass@cdn-icons-png.flaticon.com/512/5968/5968342.png',
       }),
     ).toThrow(/must be a \/logos\//);
     expect(() =>

@@ -9,7 +9,7 @@
   "language": "vi",
   "published": true,
   "tags": ["websocket", "realtime", "scaling", "security", "sse", "networking"],
-  "logo": "/logos/web.svg",
+  "logo": "/logos/websocket.svg",
   "questions": [
     {
       "correctIndices": [3],

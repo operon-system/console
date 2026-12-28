@@ -16,7 +16,7 @@
     "backend",
     "messaging"
   ],
-  "logo": "/logos/cloud.svg",
+  "logo": "/logos/kafka.svg",
   "questions": [
     {
       "correctIndices": [3],

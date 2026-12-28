@@ -16,7 +16,7 @@
     "rate-limit",
     "backend"
   ],
-  "logo": "/logos/database.svg",
+  "logo": "/logos/redis.svg",
   "questions": [
     {
       "correctIndices": [2],

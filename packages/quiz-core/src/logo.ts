@@ -2,6 +2,8 @@
 export const MAX_LOGO_CHARS = 16_384;
 
 const LOCAL_LOGO_RE = /^\/logos\/[a-z0-9-]+\.svg$/;
+const ALLOWED_LOGO_CDN_HOSTS = new Set(['cdn-icons-png.flaticon.com']);
+const EXTERNAL_LOGO_EXT_RE = /\.(?:png|svg|webp)$/i;
 const LOGO_ALLOWED_MIMES = new Set([
   'image/png',
   'image/svg+xml',
@@ -137,10 +139,24 @@ export function isSafeImageDataUrl(uri: string): boolean {
   return true;
 }
 
+function isAllowedLogoCdnUrl(raw: string): boolean {
+  let parsed: URL;
+  try {
+    parsed = new URL(raw);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol !== 'https:') return false;
+  if (parsed.port && parsed.port !== '443') return false;
+  if (parsed.username || parsed.password) return false;
+  if (!ALLOWED_LOGO_CDN_HOSTS.has(parsed.hostname.toLowerCase())) return false;
+  return EXTERNAL_LOGO_EXT_RE.test(parsed.pathname);
+}
+
 export function isSafeLogo(raw: string): boolean {
   const logo = raw.trim();
   if (!logo || logo.length > MAX_LOGO_CHARS) return false;
-  if (LOCAL_LOGO_RE.test(logo)) return true;
+  if (LOCAL_LOGO_RE.test(logo) || isAllowedLogoCdnUrl(logo)) return true;
   const parsed = parseDataImageUri(logo);
   if (!parsed || !LOGO_ALLOWED_MIMES.has(parsed.mime)) return false;
   if (parsed.mime === 'image/svg+xml') {
@@ -160,11 +176,11 @@ export function normalizePackLogo(raw: unknown): string {
   if (logo.length > MAX_LOGO_CHARS) {
     throw new Error(`logo exceeds ${MAX_LOGO_CHARS} characters.`);
   }
-  if (LOCAL_LOGO_RE.test(logo)) return logo;
+  if (LOCAL_LOGO_RE.test(logo) || isAllowedLogoCdnUrl(logo)) return logo;
   const parsed = parseDataImageUri(logo);
   if (!parsed || !LOGO_ALLOWED_MIMES.has(parsed.mime)) {
     throw new Error(
-      'logo must be a /logos/<slug>.svg path or a data:image/(svg+xml|png|webp) URI.',
+      'logo must be a /logos/<slug>.svg path, data:image/(svg+xml|png|webp) URI, or Flaticon CDN HTTPS URL.',
     );
   }
   if (parsed.mime === 'image/svg+xml') {

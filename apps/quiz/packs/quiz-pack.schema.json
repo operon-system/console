@@ -60,8 +60,8 @@
     "logo": {
       "type": "string",
       "maxLength": 16384,
-      "pattern": "^(/logos/[a-z0-9-]+\\.svg|data:image/(svg\\+xml|png|webp)[;,].+)$",
-      "description": "Optional pack logo as a bundled /logos/*.svg path or safe data:image/svg+xml|png|webp URI."
+      "pattern": "^(/logos/[a-z0-9-]+\\.svg|data:image/(svg\\+xml|png|webp)[;,].+|https://cdn-icons-png\\.flaticon\\.com/[^\\s]+\\.(png|webp|svg)(\\?[^\\s]*)?)$",
+      "description": "Optional pack logo as a bundled /logos/*.svg path, safe data:image/svg+xml|png|webp URI, or Flaticon CDN HTTPS image URL."
     },
     "questions": {
       "type": "array",

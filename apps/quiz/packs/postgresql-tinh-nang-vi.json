@@ -18,7 +18,7 @@
     "extensions",
     "backend"
   ],
-  "logo": "/logos/database.svg",
+  "logo": "/logos/postgresql.svg",
   "questions": [
     {
       "question": "Kiến trúc kết nối mặc định của PostgreSQL (postmaster + backend process) hoạt động như thế nào?",

@@ -66,7 +66,9 @@ const previewQuestions = computed(() => {
             :src="logo"
             alt=""
             aria-hidden="true"
+            referrerpolicy="no-referrer"
             class="mt-0.5 size-9 shrink-0 rounded-lg object-contain"
+            @error="($event.target as HTMLImageElement).style.display = 'none'"
           />
           <div class="flex min-w-0 flex-1 flex-col gap-1">
             <DialogTitle class="break-words text-base leading-snug">
