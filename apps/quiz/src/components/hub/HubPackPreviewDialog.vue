@@ -18,7 +18,7 @@ import {
   Spinner,
 } from '@operon-core/shadcn-ui';
 
-import { CloudDownload, Play, QrCode, XCircle } from '@lucide/vue';
+import { CloudDownload, Play, QrCode, RefreshCw, XCircle } from '@lucide/vue';
 
 import { $t } from '../../locales';
 import { categoryLabel, difficultyLabel } from '../table/quiz-filter-helpers';
@@ -36,10 +36,12 @@ const props = withDefaults(
     logo: null | string;
     open: boolean;
     packState: HubPackState;
+    starting?: boolean;
     summary: HubPackSummary | null;
   }>(),
   {
     installedVersion: undefined,
+    starting: false,
   },
 );
 
@@ -163,23 +165,29 @@ const previewQuestions = computed(() => {
         </Button>
         <div class="flex items-center gap-2">
           <Button
-            v-if="isInstalled"
-            size="sm"
-            variant="secondary"
-            @click="emit('play', summary)"
-          >
-            <Play data-icon="inline-start" />
-            <span>{{ $t('quiz.playSolo') }}</span>
-          </Button>
-          <Button
             v-if="packState !== 'installed'"
             size="sm"
+            variant="outline"
             :disabled="installing"
             @click="emit('install', summary)"
           >
-            <Spinner v-if="installing" data-icon="inline-start" />
+            <Spinner v-if="installing && !starting" data-icon="inline-start" />
+            <RefreshCw
+              v-else-if="packState === 'update'"
+              data-icon="inline-start"
+            />
             <CloudDownload v-else data-icon="inline-start" />
             <span>{{ actionLabel }}</span>
+          </Button>
+          <Button
+            size="sm"
+            variant="default"
+            :disabled="installing"
+            @click="emit('play', summary)"
+          >
+            <Spinner v-if="starting" data-icon="inline-start" />
+            <Play v-else data-icon="inline-start" />
+            <span>{{ $t('quiz.playSolo') }}</span>
           </Button>
         </div>
       </DialogFooter>

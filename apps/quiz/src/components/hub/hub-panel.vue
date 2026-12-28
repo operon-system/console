@@ -43,6 +43,7 @@ import {
   GraduationCap,
   Play,
   QrCode,
+  RefreshCw,
   Trophy,
   X,
   XCircle,
@@ -101,15 +102,16 @@ const {
   handleRefresh,
   initialLoading,
   install,
+  installAndPlay,
   installed,
   installMany,
   isInstalling,
+  isStarting,
   loading,
   openPreview,
   openShareDialog,
   packs,
   packState,
-  playInstalled,
   previewDetail,
   previewError,
   previewLoading,
@@ -177,7 +179,7 @@ const fetchPage = createClientVxeFetcher<HubPackSummary>({
 
 const rowActionCallbacks = {
   onInstall: (row: HubPackSummary) => void install(row),
-  onPlay: playInstalled,
+  onPlay: (row: HubPackSummary) => void installAndPlay(row),
   onPreview: (row: HubPackSummary) => void openPreview(row),
   onShare: openShareDialog,
 };
@@ -288,9 +290,7 @@ function handleCellDblclick(
   params: VxeTableDefines.CellDblclickEventParams<HubPackSummary>,
 ) {
   if (isInteractiveVxeCellTarget(params)) return;
-  if (installed.value[params.row.id]) {
-    playInstalled(params.row);
-  }
+  void installAndPlay(params.row);
 }
 </script>
 
@@ -615,26 +615,41 @@ function handleCellDblclick(
               <Eye class="size-3.5" />
             </Button>
             <Button
-              v-if="packState(row) === 'installed'"
-              size="sm"
-              variant="secondary"
-              class="h-7 px-2.5 text-xs"
-              @click.stop="playInstalled(row)"
-            >
-              <Play data-icon="inline-start" />
-              <span>{{ $t('quiz.playSolo') }}</span>
-            </Button>
-            <Button
-              v-else
-              size="sm"
-              class="h-7 px-2.5 text-xs"
+              v-if="packState(row) !== 'installed'"
+              size="icon-sm"
+              variant="outline"
+              class="size-7"
+              :aria-label="actionLabel(row)"
               :disabled="isInstalling(row.id)"
-              :variant="packState(row) === 'update' ? 'default' : 'outline'"
+              :title="actionLabel(row)"
+              :data-testid="
+                packState(row) === 'update'
+                  ? 'hub-row-update'
+                  : 'hub-row-download'
+              "
               @click.stop="install(row)"
             >
-              <Spinner v-if="isInstalling(row.id)" data-icon="inline-start" />
-              <CloudDownload v-else data-icon="inline-start" />
-              <span>{{ actionLabel(row) }}</span>
+              <Spinner
+                v-if="isInstalling(row.id) && !isStarting(row.id)"
+                class="size-3.5"
+              />
+              <RefreshCw
+                v-else-if="packState(row) === 'update'"
+                class="size-3.5"
+              />
+              <CloudDownload v-else class="size-3.5" />
+            </Button>
+            <Button
+              size="sm"
+              variant="default"
+              class="h-7 px-2.5 text-xs"
+              :disabled="isInstalling(row.id)"
+              data-testid="hub-row-play"
+              @click.stop="installAndPlay(row)"
+            >
+              <Spinner v-if="isStarting(row.id)" data-icon="inline-start" />
+              <Play v-else data-icon="inline-start" />
+              <span>{{ $t('quiz.playSolo') }}</span>
             </Button>
           </div>
         </template>
@@ -745,6 +760,12 @@ function handleCellDblclick(
                   }}</span>
                 </span>
                 <span class="font-mono text-[11px]">v{{ row.version }}</span>
+                <span
+                  v-if="packState(row) === 'installed'"
+                  class="text-muted-foreground/80"
+                >
+                  · {{ $t('quiz.hubInstalled') }}
+                </span>
               </div>
             </template>
 
@@ -771,27 +792,35 @@ function handleCellDblclick(
                 <QrCode />
               </Button>
               <Button
-                v-if="installed[row.id]"
-                size="sm"
-                variant="secondary"
-                class="h-9 shrink-0 touch-manipulation"
-                @click="playInstalled(row)"
+                v-if="packState(row) !== 'installed'"
+                size="icon"
+                variant="outline"
+                class="size-9 shrink-0 touch-manipulation"
+                :aria-label="actionLabel(row)"
+                :disabled="isInstalling(row.id)"
+                :title="actionLabel(row)"
+                :data-testid="
+                  packState(row) === 'update'
+                    ? 'hub-card-update'
+                    : 'hub-card-download'
+                "
+                @click="install(row)"
               >
-                <Play data-icon="inline-start" />
-                <span>{{ $t('quiz.playSolo') }}</span>
+                <Spinner v-if="isInstalling(row.id) && !isStarting(row.id)" />
+                <RefreshCw v-else-if="packState(row) === 'update'" />
+                <CloudDownload v-else />
               </Button>
               <Button
                 size="sm"
+                variant="default"
                 class="h-9 min-w-0 flex-1 touch-manipulation"
-                :disabled="
-                  isInstalling(row.id) || packState(row) === 'installed'
-                "
-                :variant="packState(row) === 'update' ? 'default' : 'outline'"
-                @click="install(row)"
+                :disabled="isInstalling(row.id)"
+                data-testid="hub-card-play"
+                @click="installAndPlay(row)"
               >
-                <Spinner v-if="isInstalling(row.id)" data-icon="inline-start" />
-                <CloudDownload v-else data-icon="inline-start" />
-                <span class="truncate">{{ actionLabel(row) }}</span>
+                <Spinner v-if="isStarting(row.id)" data-icon="inline-start" />
+                <Play v-else data-icon="inline-start" />
+                <span class="truncate">{{ $t('quiz.playSolo') }}</span>
               </Button>
             </template>
           </OperonVxeCard>
@@ -861,6 +890,7 @@ function handleCellDblclick(
       :loading="previewLoading"
       :logo="previewSummary ? (logoMap.get(previewSummary.id) ?? null) : null"
       :pack-state="previewSummary ? packState(previewSummary) : 'available'"
+      :starting="previewSummary ? isStarting(previewSummary.id) : false"
       :summary="previewSummary"
       @install="
         (summary) => {
@@ -871,8 +901,9 @@ function handleCellDblclick(
       "
       @play="
         (summary) => {
-          previewOpen = false;
-          playInstalled(summary);
+          void installAndPlay(summary).then((ok) => {
+            if (ok) previewOpen = false;
+          });
         }
       "
       @share="openShareDialog"

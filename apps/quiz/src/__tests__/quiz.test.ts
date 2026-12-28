@@ -9,6 +9,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import { describe, expect, it, vi } from 'vitest';
 
 import {
+  createHubRowActionGroups,
   createHubSortExtractors,
   formatDownloadCount,
 } from '../components/hub/columns';
@@ -1117,6 +1118,121 @@ describe('@operon/quiz micro-app', () => {
     expect(dayText.indexOf('Redis Daily King')).toBeLessThan(
       dayText.indexOf('Postgres Monthly King'),
     );
+
+    app.unmount();
+    host.remove();
+    vi.restoreAllMocks();
+  });
+
+  it('exposes combo Play and Download actions on available Hub packs and plays immediately on click', async () => {
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    const store = useQuizStore();
+
+    const availablePack = {
+      category: 'database',
+      description: 'Core internals',
+      difficulty: 'medium',
+      id: 'pg-combo',
+      language: 'vi',
+      questionCount: 10,
+      tags: ['postgresql'],
+      title: 'PostgreSQL Combo',
+      updatedAt: '2026-12-22',
+      version: 1,
+    };
+
+    const groups = createHubRowActionGroups(
+      availablePack,
+      'available',
+      false,
+      false,
+      'Download',
+      {
+        onInstall: vi.fn(),
+        onPlay: vi.fn(),
+        onPreview: vi.fn(),
+        onShare: vi.fn(),
+      },
+    );
+    expect(groups[0]?.items.map((item) => item.id)).toEqual([
+      'play',
+      'preview',
+      'share-qr',
+      'install',
+    ]);
+
+    vi.spyOn(quizRepo, 'listInstalledPacks').mockResolvedValue([]);
+    vi.spyOn(hubClient, 'isHubConfigured').mockReturnValue(true);
+    vi.spyOn(hubClient, 'readCachedHubCatalog').mockResolvedValue(null);
+    vi.spyOn(hubClient, 'fetchHubCatalog').mockResolvedValue([availablePack]);
+    const fetchPackSpy = vi.spyOn(hubClient, 'fetchHubPack').mockResolvedValue({
+      ...availablePack,
+      questions: [
+        {
+          correctIndices: [0],
+          options: ['A', 'B'],
+          question: 'What is MVCC?',
+        },
+      ],
+    });
+    const installSpy = vi.spyOn(store, 'installPack').mockResolvedValue({
+      quizId: 'quiz-pg-combo',
+      version: 1,
+    });
+    vi.spyOn(hubClient, 'recordHubPackDownload').mockResolvedValue(1);
+
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { component: QuizIndexView, name: 'QuizIndex', path: '/' },
+        {
+          component: QuizIndexView,
+          name: 'QuizHub',
+          path: '/hub',
+          props: { initialTab: 'hub' },
+        },
+        {
+          component: { template: '<div data-testid="play-stub" />' },
+          name: 'QuizPlay',
+          path: '/play/:id',
+        },
+      ],
+    });
+    await router.push('/hub');
+    await router.isReady();
+
+    const host = document.createElement('div');
+    document.body.append(host);
+    const app = createApp({
+      render: () => h(QuizIndexView, { initialTab: 'hub' }),
+    });
+    setupOperonVxeTable(app);
+    app.use(pinia);
+    app.use(router);
+    app.mount(host);
+    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    await nextTick();
+
+    const playBtn = host.querySelector(
+      '[data-testid="hub-row-play"], [data-testid="hub-card-play"]',
+    ) as HTMLButtonElement | null;
+    const downloadBtn = host.querySelector(
+      '[data-testid="hub-row-download"], [data-testid="hub-card-download"]',
+    ) as HTMLButtonElement | null;
+    expect(playBtn).not.toBeNull();
+    expect(downloadBtn).not.toBeNull();
+
+    playBtn?.click();
+    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    await nextTick();
+
+    expect(fetchPackSpy).toHaveBeenCalledWith('pg-combo');
+    expect(installSpy).toHaveBeenCalledTimes(1);
+    expect(router.currentRoute.value.name).toBe('QuizPlay');
+    expect(router.currentRoute.value.params.id).toBe('quiz-pg-combo');
 
     app.unmount();
     host.remove();

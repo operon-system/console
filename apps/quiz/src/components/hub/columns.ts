@@ -337,7 +337,7 @@ function createHubColumns(): VxeGridProps<HubPackSummary>['columns'] {
       resizable: false,
       slots: { default: 'actions' },
       title: $t('quiz.hubColAction'),
-      width: 168,
+      width: 204,
     },
   ];
 }
@@ -353,11 +353,18 @@ export function createHubRowActionGroups(
   row: HubPackSummary,
   state: HubPackState,
   installing: boolean,
-  hasInstalled: boolean,
+  _hasInstalled: boolean,
   actionText: string,
   callbacks: HubRowActionCallbacks,
 ): TableRowActionGroup[] {
   const items: TableRowActionGroup['items'] = [
+    {
+      disabled: installing,
+      icon: Play,
+      id: 'play',
+      label: $t('quiz.playSolo'),
+      onSelect: () => callbacks.onPlay(row),
+    },
     {
       icon: Eye,
       id: 'preview',
@@ -374,18 +381,10 @@ export function createHubRowActionGroups(
   if (state !== 'installed') {
     items.push({
       disabled: installing,
-      icon: CloudDownload,
+      icon: state === 'update' ? RefreshCw : CloudDownload,
       id: 'install',
       label: actionText,
       onSelect: () => callbacks.onInstall(row),
-    });
-  }
-  if (hasInstalled) {
-    items.push({
-      icon: Play,
-      id: 'play',
-      label: $t('quiz.playSolo'),
-      onSelect: () => callbacks.onPlay(row),
     });
   }
   return items.length > 0 ? [{ id: 'hub-row', items }] : [];

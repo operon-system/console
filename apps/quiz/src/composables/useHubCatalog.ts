@@ -42,6 +42,7 @@ export function useHubCatalog(options: {
   const initialLoading = ref(true);
   const loading = ref(false);
   const installingIds = ref<Set<string>>(new Set());
+  const startingIds = ref<Set<string>>(new Set());
   const error = ref<null | string>(null);
   const packs = ref<HubPackSummary[]>([]);
   const installed = ref<Record<string, PackRow>>({});
@@ -84,6 +85,10 @@ export function useHubCatalog(options: {
 
   function isInstalling(id: string): boolean {
     return installingIds.value.has(id);
+  }
+
+  function isStarting(id: string): boolean {
+    return startingIds.value.has(id);
   }
 
   function packState(item: HubPackSummary): HubPackState {
@@ -228,6 +233,30 @@ export function useHubCatalog(options: {
       const nextEnd = new Set(installingIds.value);
       nextEnd.delete(item.id);
       installingIds.value = nextEnd;
+    }
+  }
+
+  async function installAndPlay(item: HubPackSummary): Promise<boolean> {
+    const existing = installed.value[item.id];
+    if (existing) {
+      void router.push({ name: 'QuizPlay', params: { id: existing.quizId } });
+      return true;
+    }
+    if (isInstalling(item.id)) return false;
+    const nextStart = new Set(startingIds.value);
+    nextStart.add(item.id);
+    startingIds.value = nextStart;
+    try {
+      const ok = await install(item, { silent: true });
+      if (!ok) return false;
+      const saved = installed.value[item.id];
+      if (!saved) return false;
+      void router.push({ name: 'QuizPlay', params: { id: saved.quizId } });
+      return true;
+    } finally {
+      const nextEnd = new Set(startingIds.value);
+      nextEnd.delete(item.id);
+      startingIds.value = nextEnd;
     }
   }
 
@@ -384,9 +413,11 @@ export function useHubCatalog(options: {
     handleRefresh: () => void load({ force: true }),
     initialLoading,
     install,
+    installAndPlay,
     installed,
     installMany,
     isInstalling,
+    isStarting,
     loading,
     openPreview,
     openShareDialog,
