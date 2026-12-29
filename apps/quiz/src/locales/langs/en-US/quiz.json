@@ -400,6 +400,7 @@
   "playSolo": "Start",
   "practiceTopicBtn": "Practise this topic",
   "previewFailed": "Couldn't load preview.",
+  "previewLessonsHeading": "Lessons ({count})",
   "previewQuiz": "Preview",
   "previewSampleHeading": "Sample questions ({shown} of {total})",
   "previewTitle": "Quiz preview",
