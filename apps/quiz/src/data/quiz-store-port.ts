@@ -25,6 +25,7 @@ import {
   deleteQuiz,
   exportAllQuizData,
   getAnsweredQuestionIds,
+  getAttemptResult,
   getLatestAttemptResult,
   getQuiz,
   importAllQuizData,
@@ -54,6 +55,10 @@ export interface QuizRepository {
   deleteQuiz: (id: string) => Promise<void>;
   exportAllQuizData: () => Promise<QuizBackupPayload>;
   getAnsweredQuestionIds: (quizId: string) => Promise<Set<string>>;
+  getAttemptResult: (
+    quizId: string,
+    attemptId: string,
+  ) => Promise<null | QuizAttemptResultRecord>;
   getLatestAttemptResult: (
     quizId: string,
   ) => Promise<null | QuizAttemptResultRecord>;
@@ -100,6 +105,8 @@ export function createDexieQuizRepository(
     deleteQuiz: (id) => deleteQuiz(id, db),
     exportAllQuizData: () => exportAllQuizData(db),
     getAnsweredQuestionIds: (quizId) => getAnsweredQuestionIds(quizId, db),
+    getAttemptResult: (quizId, attemptId) =>
+      getAttemptResult(quizId, attemptId, db),
     getLatestAttemptResult: (quizId) => getLatestAttemptResult(quizId, db),
     getQuiz: (id) => getQuiz(id, db),
     importAllQuizData: (raw) => importAllQuizData(raw, db),

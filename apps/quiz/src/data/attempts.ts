@@ -253,17 +253,17 @@ export async function listAttempts(
   );
 }
 
-/** Rebuilds the latest completed attempt with full question breakdown from IndexedDB. */
-export async function getLatestAttemptResult(
+/** Rebuilds a specific attempt with full question breakdown from IndexedDB. */
+export async function getAttemptResult(
   quizId: string,
+  attemptId: string,
   db: QuizDatabase = quizDb,
 ): Promise<null | QuizAttemptResultRecord> {
-  const attempts = await listAttempts(quizId, db);
-  const latest = attempts[0];
-  if (!latest) return null;
+  const attempt = await db.attempts.get(attemptId);
+  if (!attempt || attempt.quizId !== quizId) return null;
   const [questions, responseRows] = await Promise.all([
     db.questions.where('quizId').equals(quizId).toArray(),
-    db.responses.where('attemptId').equals(latest.id).toArray(),
+    db.responses.where('attemptId').equals(attempt.id).toArray(),
   ]);
   const questionMap = new Map(questions.map((q) => [q.id, q]));
   const responses: QuizResponseDetailRecord[] = [];
@@ -285,7 +285,18 @@ export async function getLatestAttemptResult(
       topic: q.topic,
     });
   }
-  return { attempt: latest, responses };
+  return { attempt, responses };
+}
+
+/** Rebuilds the latest completed attempt with full question breakdown from IndexedDB. */
+export async function getLatestAttemptResult(
+  quizId: string,
+  db: QuizDatabase = quizDb,
+): Promise<null | QuizAttemptResultRecord> {
+  const attempts = await listAttempts(quizId, db);
+  const latest = attempts[0];
+  if (!latest) return null;
+  return getAttemptResult(quizId, latest.id, db);
 }
 
 export async function submitAttempt(

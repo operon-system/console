@@ -15,6 +15,9 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
   Progress,
   Skeleton,
   toast,
@@ -26,6 +29,7 @@ import {
   ArrowLeft,
   Check,
   CheckCircle2,
+  ChevronDown,
   Copy,
   ImageDown,
   Play,
@@ -50,6 +54,7 @@ const RESPONSE_BATCH = 25;
 const loading = ref(true);
 const loadError = ref<null | string>(null);
 const breakdownFilter = ref<'all' | 'wrong'>('all');
+const expandedMap = ref<Record<string, boolean>>({});
 const visibleLimit = ref(RESPONSE_BATCH);
 const copiedSummary = ref(false);
 let copyTimer: null | ReturnType<typeof setTimeout> = null;
@@ -59,6 +64,15 @@ const quizId = computed(() => String(route.params.id ?? ''));
 const result = computed(() =>
   store.lastResult?.attempt.quizId === quizId.value ? store.lastResult : null,
 );
+
+function isCardOpen(item: { isCorrect: boolean; questionId: string }): boolean {
+  return expandedMap.value[item.questionId] ?? !item.isCorrect;
+}
+
+function setCardOpen(questionId: string, open: boolean) {
+  expandedMap.value = { ...expandedMap.value, [questionId]: open };
+}
+
 const formattedResponses = computed(() =>
   (result.value?.responses ?? []).map((item) => ({
     ...item,
@@ -122,6 +136,13 @@ const remainingResponsesCount = computed(() =>
 watch([breakdownFilter, quizId], () => {
   visibleLimit.value = RESPONSE_BATCH;
 });
+watch(
+  () => result.value?.attempt.id,
+  () => {
+    expandedMap.value = {};
+    visibleLimit.value = RESPONSE_BATCH;
+  },
+);
 const canPlayAgainRandom = computed(
   () =>
     route.query.shuffle === '1' ||
@@ -257,6 +278,19 @@ async function loadResults(targetQuizId: string) {
   } finally {
     if (!isUnmounted && seq === loadSeq) {
       loading.value = false;
+    }
+  }
+}
+
+async function selectAttempt(attemptId: string) {
+  if (result.value?.attempt.id === attemptId) return;
+  const seq = ++loadSeq;
+  loadError.value = null;
+  try {
+    await store.loadAttemptResult(quizId.value, attemptId);
+  } catch (error) {
+    if (!isUnmounted && seq === loadSeq) {
+      loadError.value = error instanceof Error ? error.message : String(error);
     }
   }
 }
@@ -536,21 +570,37 @@ onBeforeUnmount(() => {
           :title="$t('quiz.noMistakesLeft')"
         />
 
-        <Alert
+        <Collapsible
           v-for="item in visibleResponses"
           v-else
-          :key="item.questionId"
-          :variant="item.isCorrect ? 'default' : 'destructive'"
+          :key="`${result.attempt.id}-${item.questionId}`"
+          :open="isCardOpen(item)"
           :class="
             item.isCorrect
-              ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200 *:data-[slot=alert-description]:text-emerald-800/90 dark:*:data-[slot=alert-description]:text-emerald-200/90'
-              : ''
+              ? 'rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200'
+              : 'rounded-lg border border-destructive/40 bg-destructive/5 text-destructive'
           "
+          data-testid="quiz-result-card"
+          @update:open="(open) => setCardOpen(item.questionId, open)"
         >
-          <CheckCircle2 v-if="item.isCorrect" />
-          <XCircle v-else />
-          <AlertTitle><InlineCodeText :text="item.question" /></AlertTitle>
-          <AlertDescription class="flex flex-col gap-1">
+          <CollapsibleTrigger
+            class="group flex w-full items-start gap-2.5 px-3.5 py-2.5 text-left text-sm font-medium transition-colors hover:bg-background/30"
+          >
+            <CheckCircle2
+              v-if="item.isCorrect"
+              class="mt-0.5 size-4 shrink-0"
+            />
+            <XCircle v-else class="mt-0.5 size-4 shrink-0" />
+            <span class="min-w-0 flex-1 leading-snug">
+              <InlineCodeText :text="item.question" />
+            </span>
+            <ChevronDown
+              class="mt-0.5 size-4 shrink-0 opacity-70 transition-transform group-data-[state=open]:rotate-180"
+            />
+          </CollapsibleTrigger>
+          <CollapsibleContent
+            class="flex flex-col gap-1 border-t border-current/15 px-3.5 py-2.5 pl-10 text-xs leading-relaxed text-foreground/90"
+          >
             <span>
               {{ $t('quiz.yourAnswer') }}:
               <InlineCodeText :text="item.yourAnswerText" />
@@ -559,11 +609,11 @@ onBeforeUnmount(() => {
               {{ $t('quiz.correctAnswer') }}:
               <InlineCodeText :text="item.correctAnswerText" />
             </span>
-            <span v-if="item.explanation">
+            <span v-if="item.explanation" class="text-muted-foreground">
               <InlineCodeText :text="item.explanation" />
             </span>
-          </AlertDescription>
-        </Alert>
+          </CollapsibleContent>
+        </Collapsible>
 
         <Button
           v-if="remainingResponsesCount > 0"
@@ -594,11 +644,20 @@ onBeforeUnmount(() => {
               <span>{{ $t('quiz.playSolo') }}</span>
             </Button>
           </EmptyState>
-          <div
+          <button
             v-for="attempt in store.attempts"
             v-else
             :key="attempt.id"
-            class="flex items-center justify-between gap-2 rounded-lg border border-border/60 px-3 py-2 text-xs"
+            type="button"
+            :aria-pressed="result?.attempt.id === attempt.id"
+            class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-xs transition-colors hover:bg-accent/50"
+            :class="
+              result?.attempt.id === attempt.id
+                ? 'border-primary/60 bg-primary/5 ring-1 ring-primary/30'
+                : 'border-border/60'
+            "
+            data-testid="quiz-attempt-row"
+            @click="selectAttempt(attempt.id)"
           >
             <div class="flex items-center gap-2">
               <Badge variant="outline">
@@ -616,7 +675,7 @@ onBeforeUnmount(() => {
                 {{ formatElapsedTimer(attempt.durationMs) }}
               </span>
             </div>
-          </div>
+          </button>
         </CardContent>
       </Card>
     </template>

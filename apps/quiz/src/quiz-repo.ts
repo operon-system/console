@@ -28,6 +28,7 @@ export const BOOKMARKED_DECK_ID = '__bookmarked__';
 export {
   type CrossDeckSubmitSummary,
   getAnsweredQuestionIds,
+  getAttemptResult,
   getLatestAttemptResult,
   listAttempts,
   listDueQuestions,

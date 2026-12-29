@@ -210,6 +210,14 @@ export const useQuizStore = defineStore('quiz:store', () => {
     return mistakes.value;
   }
 
+  async function loadAttemptResult(quizId: string, attemptId: string) {
+    const found = await activeRepo.getAttemptResult(quizId, attemptId);
+    if (found) {
+      lastResult.value = found;
+    }
+    return found;
+  }
+
   async function loadLatestResult(quizId: string) {
     const latest = await activeRepo.getLatestAttemptResult(quizId);
     if (latest) {
@@ -288,6 +296,7 @@ export const useQuizStore = defineStore('quiz:store', () => {
     installPack,
     lastResult,
     listLoading,
+    loadAttemptResult,
     loadAttempts,
     loadBookmarkedQuestions,
     loadDueQuestions,

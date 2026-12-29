@@ -16,6 +16,7 @@ import {
   deleteQuiz,
   exportAllQuizData,
   getAnsweredQuestionIds,
+  getAttemptResult,
   getLatestAttemptResult,
   getQuiz,
   importAllQuizData,
@@ -165,6 +166,13 @@ describe('quiz repository (Dexie / IndexedDB)', () => {
     expect(second.attempt.correctCount).toBe(1);
     expect(second.attempt.accuracyPct).toBe(100);
     expect(await listMistakes(created.id, db)).toHaveLength(0);
+
+    const earlier = await getAttemptResult(created.id, first.attempt.id, db);
+    expect(earlier?.attempt.id).toBe(first.attempt.id);
+    expect(earlier?.responses).toHaveLength(2);
+    expect(
+      await getAttemptResult('other-quiz', first.attempt.id, db),
+    ).toBeNull();
 
     await deleteQuiz(created.id, db);
     expect(await getQuiz(created.id, db)).toBeNull();
