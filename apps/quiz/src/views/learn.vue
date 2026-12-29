@@ -406,6 +406,7 @@ function startQuiz(filter?: { kind?: 'code' | 'multi'; topic?: string }) {
         <LearnQuizTab
           v-if="visitedTabs.quiz"
           v-show="activeTab === 'quiz'"
+          :active="activeTab === 'quiz'"
           :initial-topic="quizTopicPrefill"
           :questions="quiz.questions"
           @open-play="startQuiz"

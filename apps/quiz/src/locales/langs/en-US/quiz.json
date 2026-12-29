@@ -477,7 +477,7 @@
   "shareLinkTooDenseQr": "This link is too dense for a clean QR code — use Copy link instead.",
   "shareQrBtn": "Share / QR",
   "shareQrTitle": "Share quiz link / QR",
-  "shortcutHint": "Keys: 1–4 / A–D · Enter · ← →",
+  "shortcutHint": "Keys: 1–4 / A–D · Enter (check / next) · ← →",
   "showHint": "Show hint",
   "shuffleOptions": "Shuffle answers (A–E)",
   "shuffleQuestions": "Shuffle questions",

@@ -1,7 +1,9 @@
 import { onBeforeUnmount, onMounted } from 'vue';
 
 export interface PlayShortcutsOptions {
+  active?: () => boolean;
   canAdvance: () => boolean;
+  canGoNext?: () => boolean;
   canGoPrevious: () => boolean;
   getOptionCount: () => number;
   hasSelection: () => boolean;
@@ -10,12 +12,14 @@ export interface PlayShortcutsOptions {
   isSubmitting: () => boolean;
   onAdvance: () => void;
   onCheck: () => void;
+  onNext?: () => void;
   onPrevious: () => void;
   onSelectOption: (index: number) => void;
 }
 
 const EDITABLE_SELECTOR =
   'input, textarea, select, [contenteditable="true"], [contenteditable=""]';
+const OPTION_CONTROL_SELECTOR = '[role="radio"], [role="checkbox"]';
 const OPEN_OVERLAY_SELECTOR = [
   'dialog[open]',
   '[role="dialog"]:not([data-state="closed"])',
@@ -46,9 +50,11 @@ export function usePlayShortcuts(options: PlayShortcutsOptions) {
   function handleKeydown(event: KeyboardEvent) {
     if (
       event.defaultPrevented ||
+      event.isComposing ||
       event.metaKey ||
       event.ctrlKey ||
-      event.altKey
+      event.altKey ||
+      (options.active && !options.active())
     ) {
       return;
     }
@@ -66,6 +72,7 @@ export function usePlayShortcuts(options: PlayShortcutsOptions) {
     if (['1', '2', '3', '4', '5'].includes(event.key)) {
       const idx = Number.parseInt(event.key, 10) - 1;
       if (idx < optionCount) {
+        event.preventDefault();
         options.onSelectOption(idx);
       }
       return;
@@ -75,27 +82,43 @@ export function usePlayShortcuts(options: PlayShortcutsOptions) {
       event.key.toLowerCase(),
     );
     if (letterIdx !== -1 && letterIdx < optionCount) {
+      event.preventDefault();
       options.onSelectOption(letterIdx);
       return;
     }
 
     if (event.key === 'ArrowLeft') {
-      if (options.canGoPrevious()) options.onPrevious();
+      if (options.canGoPrevious()) {
+        event.preventDefault();
+        options.onPrevious();
+      }
       return;
     }
 
     if (event.key === 'ArrowRight') {
-      if (options.canAdvance()) options.onAdvance();
+      const canNext = options.canGoNext
+        ? options.canGoNext()
+        : options.canAdvance();
+      if (canNext) {
+        event.preventDefault();
+        if (options.onNext) options.onNext();
+        else options.onAdvance();
+      }
       return;
     }
 
     if (event.key === 'Enter') {
-      if (target?.closest('a, button')) return;
+      const interactive = target?.closest('a, button');
+      // Option buttons are <button role="radio|checkbox">; let Enter check/advance instead of re-clicking them.
+      if (interactive && !interactive.matches(OPTION_CONTROL_SELECTOR)) return;
       if (options.isExamMode() && !options.isSubmitting()) {
+        event.preventDefault();
         options.onAdvance();
       } else if (!options.isChecked() && options.hasSelection()) {
+        event.preventDefault();
         options.onCheck();
       } else if (options.isChecked() && !options.isSubmitting()) {
+        event.preventDefault();
         options.onAdvance();
       }
     }

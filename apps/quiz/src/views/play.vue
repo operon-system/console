@@ -115,6 +115,8 @@ usePlayShortcuts({
   canAdvance: () =>
     (session.isChecked.value || session.isExamMode.value) &&
     !session.submitting.value,
+  canGoNext: () =>
+    session.currentIndex.value + 1 < session.sessionItems.value.length,
   canGoPrevious: () => session.currentIndex.value > 0,
   getOptionCount: () => session.currentQuestion.value?.options.length ?? 0,
   hasSelection: () => session.currentSelected.value.length > 0,
@@ -125,6 +127,9 @@ usePlayShortcuts({
     void session.advanceOrFinish();
   },
   onCheck: session.checkCurrent,
+  onNext: () => {
+    session.jumpToQuestion(session.currentIndex.value + 1);
+  },
   onPrevious: session.goPrevious,
   onSelectOption: session.selectOption,
 });

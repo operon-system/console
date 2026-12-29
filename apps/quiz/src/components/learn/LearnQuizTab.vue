@@ -28,6 +28,7 @@ import {
 
 import { ArrowLeft, ArrowRight, RotateCcw } from '@lucide/vue';
 
+import { usePlayShortcuts } from '../../composables/usePlayShortcuts';
 import { $t } from '../../locales';
 import InlineCodeText from '../InlineCodeText.vue';
 import QuizCodeTraceBlock from '../play/QuizCodeTraceBlock.vue';
@@ -37,10 +38,17 @@ import QuizQuestionOptions from '../play/QuizQuestionOptions.vue';
 
 defineOptions({ name: 'LearnQuizTab' });
 
-const props = defineProps<{
-  initialTopic?: string;
-  questions: QuizQuestionRecord[];
-}>();
+const props = withDefaults(
+  defineProps<{
+    active?: boolean;
+    initialTopic?: string;
+    questions: QuizQuestionRecord[];
+  }>(),
+  {
+    active: true,
+    initialTopic: undefined,
+  },
+);
 
 const emit = defineEmits<{
   openPlay: [filter: { kind?: 'code' | 'multi'; topic?: string }];
@@ -215,6 +223,35 @@ function openExamMode() {
   const topic = topicFilter.value === 'all' ? undefined : topicFilter.value;
   emit('openPlay', { kind, topic });
 }
+
+function goNext() {
+  if (currentIdx.value + 1 < filteredItems.value.length) {
+    currentIdx.value += 1;
+  }
+}
+
+function goPrevious() {
+  if (currentIdx.value > 0) {
+    currentIdx.value -= 1;
+  }
+}
+
+usePlayShortcuts({
+  active: () => props.active,
+  canAdvance: () => currentIdx.value + 1 < filteredItems.value.length,
+  canGoNext: () => currentIdx.value + 1 < filteredItems.value.length,
+  canGoPrevious: () => currentIdx.value > 0,
+  getOptionCount: () => currentQ.value?.options.length ?? 0,
+  hasSelection: () => currentSelected.value.length > 0,
+  isChecked: () => isCurrentChecked.value,
+  isExamMode: () => false,
+  isSubmitting: () => false,
+  onAdvance: goNext,
+  onCheck: handleCheck,
+  onNext: goNext,
+  onPrevious: goPrevious,
+  onSelectOption: handleSelect,
+});
 </script>
 
 <template>
@@ -454,13 +491,19 @@ function openExamMode() {
             </div>
 
             <div class="flex items-center gap-2">
+              <span
+                class="hidden text-xs text-muted-foreground lg:inline"
+                data-testid="learn-shortcut-hint"
+              >
+                {{ $t('quiz.shortcutHint') }}
+              </span>
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 class="h-8 text-xs"
                 :disabled="currentIdx === 0"
-                @click="currentIdx -= 1"
+                @click="goPrevious"
               >
                 <ArrowLeft data-icon="inline-start" />
                 <span>{{ $t('quiz.prevQuestion') }}</span>
@@ -471,7 +514,7 @@ function openExamMode() {
                 size="sm"
                 class="h-8 text-xs"
                 :disabled="currentIdx >= filteredItems.length - 1"
-                @click="currentIdx += 1"
+                @click="goNext"
               >
                 <span>{{ $t('quiz.nextQuestion') }}</span>
                 <ArrowRight data-icon="inline-end" />
