@@ -38,6 +38,7 @@ import {
 } from '@lucide/vue';
 
 import InlineCodeText from '../components/InlineCodeText.vue';
+import QuizCodeTraceBlock from '../components/play/QuizCodeTraceBlock.vue';
 import { $t } from '../locales';
 import { useQuizStore } from '../stores/quiz';
 import { buildBreakdownStats } from '../utils/results-analysis';
@@ -71,6 +72,17 @@ function isCardOpen(item: { isCorrect: boolean; questionId: string }): boolean {
 
 function setCardOpen(questionId: string, open: boolean) {
   expandedMap.value = { ...expandedMap.value, [questionId]: open };
+}
+
+function formatAttemptTime(iso: string): string {
+  const ts = Date.parse(iso);
+  if (!Number.isFinite(ts)) return '';
+  return new Intl.DateTimeFormat(undefined, {
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    month: '2-digit',
+  }).format(ts);
 }
 
 const formattedResponses = computed(() =>
@@ -132,6 +144,20 @@ const visibleResponses = computed(() =>
 const remainingResponsesCount = computed(() =>
   Math.max(0, filteredResponses.value.length - visibleResponses.value.length),
 );
+const allVisibleExpanded = computed(
+  () =>
+    visibleResponses.value.length > 0 &&
+    visibleResponses.value.every((item) => isCardOpen(item)),
+);
+
+function toggleAllVisible() {
+  const nextOpen = !allVisibleExpanded.value;
+  const next = { ...expandedMap.value };
+  for (const item of visibleResponses.value) {
+    next[item.questionId] = nextOpen;
+  }
+  expandedMap.value = next;
+}
 
 watch([breakdownFilter, quizId], () => {
   visibleLimit.value = RESPONSE_BATCH;
@@ -231,11 +257,22 @@ async function saveScoreCard() {
   }
 }
 
+function scrollResultsToTop() {
+  if (typeof document === 'undefined') return;
+  const scroller = document.querySelector<HTMLElement>(
+    '[data-layout-region="page-content"]',
+  );
+  scroller?.scrollTo({ behavior: 'smooth', top: 0 });
+}
+
 async function loadResults(targetQuizId: string) {
   const seq = ++loadSeq;
+  const requestedAttemptId =
+    typeof route.query.attempt === 'string' ? route.query.attempt.trim() : '';
   const hasFreshSubmit =
     store.lastResult?.attempt.quizId === targetQuizId &&
-    store.activeQuiz?.id === targetQuizId;
+    store.activeQuiz?.id === targetQuizId &&
+    (!requestedAttemptId || store.lastResult.attempt.id === requestedAttemptId);
   loading.value = !hasFreshSubmit;
   loadError.value = null;
   try {
@@ -263,9 +300,18 @@ async function loadResults(targetQuizId: string) {
           ? item.reason.message
           : String(item.reason),
       );
-    if (store.lastResult?.attempt.quizId !== targetQuizId) {
+    const needsAttemptLoad = requestedAttemptId
+      ? store.lastResult?.attempt.id !== requestedAttemptId ||
+        store.lastResult?.attempt.quizId !== targetQuizId
+      : store.lastResult?.attempt.quizId !== targetQuizId;
+    if (needsAttemptLoad) {
       try {
-        await store.loadLatestResult(targetQuizId);
+        const loaded = requestedAttemptId
+          ? await store.loadAttemptResult(targetQuizId, requestedAttemptId)
+          : null;
+        if (!loaded) {
+          await store.loadLatestResult(targetQuizId);
+        }
       } catch (error) {
         if (isUnmounted || seq !== loadSeq) return;
         errors.push(error instanceof Error ? error.message : String(error));
@@ -283,11 +329,20 @@ async function loadResults(targetQuizId: string) {
 }
 
 async function selectAttempt(attemptId: string) {
-  if (result.value?.attempt.id === attemptId) return;
+  if (result.value?.attempt.id === attemptId) {
+    scrollResultsToTop();
+    return;
+  }
   const seq = ++loadSeq;
   loadError.value = null;
   try {
-    await store.loadAttemptResult(quizId.value, attemptId);
+    const loaded = await store.loadAttemptResult(quizId.value, attemptId);
+    if (!isUnmounted && seq === loadSeq && loaded) {
+      void router.replace({
+        query: { ...route.query, attempt: attemptId },
+      });
+      scrollResultsToTop();
+    }
   } catch (error) {
     if (!isUnmounted && seq === loadSeq) {
       loadError.value = error instanceof Error ? error.message : String(error);
@@ -304,6 +359,16 @@ watch(quizId, (nextQuizId) => {
     void loadResults(nextQuizId);
   }
 });
+
+watch(
+  () => route.query.attempt,
+  (nextAttempt) => {
+    if (isUnmounted || typeof nextAttempt !== 'string') return;
+    const trimmed = nextAttempt.trim();
+    if (!trimmed || result.value?.attempt.id === trimmed) return;
+    void store.loadAttemptResult(quizId.value, trimmed);
+  },
+);
 
 onBeforeUnmount(() => {
   isUnmounted = true;
@@ -544,24 +609,41 @@ onBeforeUnmount(() => {
           <h2 class="text-sm font-semibold text-foreground">
             {{ $t('quiz.questionBreakdown') }}
           </h2>
-          <ToggleGroup
-            type="single"
-            variant="outline"
-            size="sm"
-            :model-value="breakdownFilter"
-            @update:model-value="
-              (val) => {
-                if (val === 'all' || val === 'wrong') breakdownFilter = val;
-              }
-            "
-          >
-            <ToggleGroupItem value="all" class="h-8 px-2.5 text-xs">
-              {{ $t('quiz.allLabel') }} ({{ result.responses.length }})
-            </ToggleGroupItem>
-            <ToggleGroupItem value="wrong" class="h-8 px-2.5 text-xs">
-              {{ $t('quiz.wrongOnlyFilter') }} ({{ wrongResponses.length }})
-            </ToggleGroupItem>
-          </ToggleGroup>
+          <div class="flex flex-wrap items-center gap-2">
+            <Button
+              v-if="visibleResponses.length > 0"
+              type="button"
+              variant="ghost"
+              size="sm"
+              class="h-8 px-2 text-xs text-muted-foreground"
+              data-testid="quiz-results-toggle-all"
+              @click="toggleAllVisible"
+            >
+              {{
+                allVisibleExpanded
+                  ? $t('quiz.collapseAllCards')
+                  : $t('quiz.expandAllCards')
+              }}
+            </Button>
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              size="sm"
+              :model-value="breakdownFilter"
+              @update:model-value="
+                (val) => {
+                  if (val === 'all' || val === 'wrong') breakdownFilter = val;
+                }
+              "
+            >
+              <ToggleGroupItem value="all" class="h-8 px-2.5 text-xs">
+                {{ $t('quiz.allLabel') }} ({{ result.responses.length }})
+              </ToggleGroupItem>
+              <ToggleGroupItem value="wrong" class="h-8 px-2.5 text-xs">
+                {{ $t('quiz.wrongOnlyFilter') }} ({{ wrongResponses.length }})
+              </ToggleGroupItem>
+            </ToggleGroup>
+          </div>
         </div>
 
         <EmptyState
@@ -599,8 +681,14 @@ onBeforeUnmount(() => {
             />
           </CollapsibleTrigger>
           <CollapsibleContent
-            class="flex flex-col gap-1 border-t border-current/15 px-3.5 py-2.5 pl-10 text-xs leading-relaxed text-foreground/90"
+            class="flex flex-col gap-1.5 border-t border-current/15 px-3.5 py-2.5 pl-10 text-xs leading-relaxed text-foreground/90"
           >
+            <QuizCodeTraceBlock
+              v-if="item.mediaType === 'code' && item.mediaContent?.trim()"
+              :code="item.mediaContent"
+              show-trace
+              :trace="item.trace"
+            />
             <span>
               {{ $t('quiz.yourAnswer') }}:
               <InlineCodeText :text="item.yourAnswerText" />
@@ -650,7 +738,7 @@ onBeforeUnmount(() => {
             :key="attempt.id"
             type="button"
             :aria-pressed="result?.attempt.id === attempt.id"
-            class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-xs transition-colors hover:bg-accent/50"
+            class="flex w-full cursor-pointer flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-xs transition-colors hover:bg-accent/50"
             :class="
               result?.attempt.id === attempt.id
                 ? 'border-primary/60 bg-primary/5 ring-1 ring-primary/30'
@@ -667,7 +755,13 @@ onBeforeUnmount(() => {
                 {{ attempt.correctCount }} / {{ attempt.totalQuestions }}
               </span>
             </div>
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2.5 sm:gap-3">
+              <span
+                v-if="formatAttemptTime(attempt.completedAt)"
+                class="hidden text-[11px] text-muted-foreground tabular-nums sm:inline"
+              >
+                {{ formatAttemptTime(attempt.completedAt) }}
+              </span>
               <Badge variant="secondary" class="tabular-nums">
                 {{ attempt.accuracyPct }}%
               </Badge>

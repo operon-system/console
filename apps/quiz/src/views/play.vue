@@ -124,6 +124,10 @@ usePlayShortcuts({
   isExamMode: () => session.isExamMode.value,
   isSubmitting: () => session.submitting.value,
   onAdvance: () => {
+    if (!session.isExamMode.value && session.allChecked.value) {
+      void session.submitSessionNow();
+      return;
+    }
     void session.advanceOrFinish();
   },
   onCheck: session.checkCurrent,
@@ -287,7 +291,7 @@ usePlayShortcuts({
             </div>
             <QuizQuestionGrid
               v-if="showGrid"
-              class="lg:hidden"
+              class="max-h-36 overflow-y-auto lg:hidden"
               :checked-correct-map="session.checkedCorrectMap.value"
               :checked-map="session.checkedMap.value"
               :current-index="session.currentIndex.value"
@@ -630,12 +634,17 @@ usePlayShortcuts({
           type="button"
           class="h-12 flex-1 text-base font-semibold touch-manipulation transition-transform active:scale-[0.98] sm:w-auto sm:min-w-44 sm:flex-none"
           :disabled="session.submitting.value"
-          @click="session.advanceOrFinish"
+          @click="
+            session.allChecked.value
+              ? session.submitSessionNow()
+              : session.advanceOrFinish()
+          "
         >
           <span>{{
-            session.currentIndex.value + 1 < session.sessionItems.value.length
-              ? $t('quiz.nextQuestion')
-              : $t('quiz.finishQuiz')
+            session.allChecked.value ||
+            session.currentIndex.value + 1 >= session.sessionItems.value.length
+              ? $t('quiz.finishQuiz')
+              : $t('quiz.nextQuestion')
           }}</span>
           <ArrowRight data-icon="inline-end" />
         </Button>

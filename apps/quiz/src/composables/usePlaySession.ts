@@ -11,7 +11,7 @@ import {
   shallowRef,
   watch,
 } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router';
 
 import { confirm } from '@operon/common-ui';
 import { isAnswerCorrect } from '@operon/quiz-core';
@@ -125,6 +125,7 @@ export function usePlaySession({ onStopSpeech }: UsePlaySessionOptions) {
   const submitError = ref<null | string>(null);
 
   let isUnmounted = false;
+  let didSubmit = false;
   let loadSeq = 0;
   let persistTimer: null | ReturnType<typeof setTimeout> = null;
   let hasPendingPersist = false;
@@ -176,6 +177,28 @@ export function usePlaySession({ onStopSpeech }: UsePlaySessionOptions) {
     return Math.round(
       ((currentIndex.value + 1) / sessionItems.value.length) * 100,
     );
+  });
+  const checkedCount = computed(() => {
+    let count = 0;
+    for (const item of sessionItems.value) {
+      if (checkedMap.value[item.question.id]) count += 1;
+    }
+    return count;
+  });
+  const allChecked = computed(
+    () =>
+      sessionItems.value.length > 0 &&
+      checkedCount.value === sessionItems.value.length,
+  );
+  const hasUnsavedCrossDeckProgress = computed(() => {
+    if (!isCrossDeck.value || didSubmit) return false;
+    return sessionItems.value.some((item) => {
+      const qid = item.question.id;
+      return (
+        Boolean(checkedMap.value[qid]) ||
+        (selectedMap.value[qid]?.length ?? 0) > 0
+      );
+    });
   });
   const liveScore = computed(() => {
     let correct = 0;
@@ -393,6 +416,7 @@ export function usePlaySession({ onStopSpeech }: UsePlaySessionOptions) {
         timer.stopTimer();
         onStopSpeech();
         playComplete();
+        didSubmit = true;
         toast.success(
           $t('quiz.crossDeckCompleteMsg', {
             accuracy: summary.accuracyPct,
@@ -406,8 +430,9 @@ export function usePlaySession({ onStopSpeech }: UsePlaySessionOptions) {
       await store.submitAttempt(targetQuizId, targetMode, durationMs, answers);
     } catch (error) {
       if (!isUnmounted && quizId.value === targetQuizId) {
-        submitError.value =
-          error instanceof Error ? error.message : String(error);
+        const message = error instanceof Error ? error.message : String(error);
+        submitError.value = message;
+        toast.error(message);
       }
       return;
     } finally {
@@ -428,6 +453,7 @@ export function usePlaySession({ onStopSpeech }: UsePlaySessionOptions) {
     timer.stopTimer();
     onStopSpeech();
     playComplete();
+    didSubmit = true;
     const resultsQuery: Record<string, string> = {};
     if (typeof route.query.count === 'string') {
       resultsQuery.count = route.query.count;
@@ -489,6 +515,7 @@ export function usePlaySession({ onStopSpeech }: UsePlaySessionOptions) {
     loading.value = true;
     loadError.value = null;
     submitError.value = null;
+    didSubmit = false;
     quizNotFound.value = false;
     sessionItems.value = [];
     totalAvailable.value = 0;
@@ -620,6 +647,23 @@ export function usePlaySession({ onStopSpeech }: UsePlaySessionOptions) {
     }
   });
 
+  onBeforeRouteLeave(async () => {
+    if (!hasUnsavedCrossDeckProgress.value) return true;
+    let confirmed = false;
+    await confirm({
+      beforeClose: ({ isConfirm }) => {
+        confirmed = Boolean(isConfirm);
+        return true;
+      },
+      cancelText: $t('common.cancel'),
+      confirmText: $t('quiz.leaveUnsavedConfirmBtn'),
+      content: $t('quiz.leaveUnsavedConfirmDesc'),
+      icon: 'warning',
+      title: $t('quiz.leaveUnsavedConfirmTitle'),
+    }).catch(() => {});
+    return confirmed;
+  });
+
   onBeforeUnmount(() => {
     isUnmounted = true;
     if (hasPendingPersist) writeSessionNow();
@@ -636,6 +680,7 @@ export function usePlaySession({ onStopSpeech }: UsePlaySessionOptions) {
 
   return {
     advanceOrFinish,
+    allChecked,
     checkCurrent,
     checkedCorrectMap,
     checkedMap,
@@ -670,6 +715,7 @@ export function usePlaySession({ onStopSpeech }: UsePlaySessionOptions) {
     soundEnabled,
     store,
     submitError,
+    submitSessionNow,
     submitting,
     timer,
     toggleBookmarkCurrent,

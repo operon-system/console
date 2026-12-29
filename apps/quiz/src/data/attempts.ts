@@ -64,6 +64,8 @@ function gradeAnswer(
       isCorrect,
       level: q.level,
       maxPoints: q.points,
+      mediaContent: q.mediaContent,
+      mediaType: q.mediaType,
       options: q.options,
       pointsEarned,
       question: q.question,
@@ -71,6 +73,7 @@ function gradeAnswer(
       responseMs,
       selectedIndices: selected,
       topic: q.topic,
+      trace: q.trace,
     },
     isCorrect,
     pointsEarned,
@@ -276,6 +279,8 @@ export async function getAttemptResult(
       isCorrect: row.isCorrect,
       level: q.level,
       maxPoints: q.points,
+      mediaContent: q.mediaContent,
+      mediaType: q.mediaType,
       options: q.options,
       pointsEarned: row.isCorrect ? q.points : 0,
       question: q.question,
@@ -283,6 +288,7 @@ export async function getAttemptResult(
       responseMs: row.responseMs,
       selectedIndices: row.selectedIndices,
       topic: q.topic,
+      trace: q.trace,
     });
   }
   return { attempt, responses };

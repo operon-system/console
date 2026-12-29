@@ -174,6 +174,48 @@ describe('quiz repository (Dexie / IndexedDB)', () => {
       await getAttemptResult('other-quiz', first.attempt.id, db),
     ).toBeNull();
 
+    const codeQuiz = await createQuiz(
+      {
+        questions: [
+          {
+            correctIndices: [0],
+            mediaContent: 'console.log(1);',
+            mediaType: 'code',
+            options: ['1', '2'],
+            question: 'Output?',
+            trace: [{ line: 1, note: 'prints 1' }],
+          },
+        ],
+        title: 'Code Quiz',
+      },
+      db,
+    );
+    const codeQuestion = codeQuiz.questions[0];
+    if (!codeQuestion) throw new Error('missing code question');
+    const codeAttempt = await submitAttempt(
+      codeQuiz.id,
+      {
+        answers: [
+          {
+            questionId: codeQuestion.id,
+            selectedIndices: [0],
+          },
+        ],
+        mode: 'solo',
+      },
+      db,
+    );
+    const loadedCode = await getAttemptResult(
+      codeQuiz.id,
+      codeAttempt.attempt.id,
+      db,
+    );
+    expect(loadedCode?.responses[0]).toMatchObject({
+      mediaContent: 'console.log(1);',
+      mediaType: 'code',
+      trace: [{ line: 1, note: 'prints 1' }],
+    });
+
     await deleteQuiz(created.id, db);
     expect(await getQuiz(created.id, db)).toBeNull();
     db.close();

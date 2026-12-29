@@ -409,6 +409,7 @@ function startQuiz(filter?: { kind?: 'code' | 'multi'; topic?: string }) {
           :active="activeTab === 'quiz'"
           :initial-topic="quizTopicPrefill"
           :questions="quiz.questions"
+          :quiz-id="quiz.id"
           @open-play="startQuiz"
         />
 

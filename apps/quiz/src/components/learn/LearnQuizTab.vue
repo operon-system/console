@@ -43,16 +43,92 @@ const props = withDefaults(
     active?: boolean;
     initialTopic?: string;
     questions: QuizQuestionRecord[];
+    quizId?: string;
   }>(),
   {
     active: true,
     initialTopic: undefined,
+    quizId: '',
   },
 );
 
 const emit = defineEmits<{
   openPlay: [filter: { kind?: 'code' | 'multi'; topic?: string }];
 }>();
+
+const LEARN_STATE_PREFIX = 'operon-quiz-learn-state:v1:';
+
+function storageKey(): null | string {
+  return props.quizId
+    ? `${LEARN_STATE_PREFIX}${encodeURIComponent(props.quizId)}`
+    : null;
+}
+
+function restoreLearnState() {
+  const key = storageKey();
+  if (!key || globalThis.sessionStorage === undefined) return false;
+  try {
+    const raw = globalThis.sessionStorage.getItem(key);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw) as {
+      checkedCorrectMap?: Record<string, boolean>;
+      checkedMap?: Record<string, boolean>;
+      currentIdx?: number;
+      selectedMap?: Record<string, number[]>;
+    };
+    const validIds = new Set(props.questions.map((q) => q.id));
+    const filterBool = (src?: Record<string, boolean>) => {
+      const out: Record<string, boolean> = {};
+      if (!src || typeof src !== 'object') return out;
+      for (const [id, val] of Object.entries(src)) {
+        if (validIds.has(id) && val) out[id] = true;
+      }
+      return out;
+    };
+    const nextSelected: Record<string, number[]> = {};
+    if (parsed.selectedMap && typeof parsed.selectedMap === 'object') {
+      for (const [id, val] of Object.entries(parsed.selectedMap)) {
+        if (validIds.has(id) && Array.isArray(val)) {
+          nextSelected[id] = val.filter((n) => typeof n === 'number');
+        }
+      }
+    }
+    selectedMap.value = nextSelected;
+    checkedMap.value = filterBool(parsed.checkedMap);
+    checkedCorrectMap.value = filterBool(parsed.checkedCorrectMap);
+    if (
+      typeof parsed.currentIdx === 'number' &&
+      Number.isInteger(parsed.currentIdx) &&
+      parsed.currentIdx >= 0
+    ) {
+      currentIdx.value = Math.min(
+        parsed.currentIdx,
+        Math.max(0, props.questions.length - 1),
+      );
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function persistLearnState() {
+  const key = storageKey();
+  if (!key || globalThis.sessionStorage === undefined) return;
+  try {
+    globalThis.sessionStorage.setItem(
+      key,
+      JSON.stringify({
+        checkedCorrectMap: checkedCorrectMap.value,
+        checkedMap: checkedMap.value,
+        currentIdx: currentIdx.value,
+        selectedMap: selectedMap.value,
+      }),
+    );
+  } catch {
+    // Ignore quota or restricted storage errors.
+  }
+}
 
 const topicFilter = ref(props.initialTopic || 'all');
 const kindFilter = ref<'all' | 'code' | 'multi' | 'wrong'>('all');
@@ -61,6 +137,8 @@ const selectedMap = ref<Record<string, number[]>>({});
 const checkedMap = ref<Record<string, boolean>>({});
 const checkedCorrectMap = ref<Record<string, boolean>>({});
 const hintOpen = ref<Record<string, boolean>>({});
+
+restoreLearnState();
 
 watch(
   () => props.initialTopic,
@@ -73,16 +151,24 @@ watch(
 );
 
 watch(
-  () => props.questions,
-  () => {
+  () => [props.quizId, props.questions] as const,
+  ([nextId], [prevId]) => {
+    hintOpen.value = {};
+    topicFilter.value = props.initialTopic || 'all';
+    kindFilter.value = 'all';
+    if (nextId !== prevId && restoreLearnState()) return;
     currentIdx.value = 0;
     selectedMap.value = {};
     checkedMap.value = {};
     checkedCorrectMap.value = {};
-    hintOpen.value = {};
-    topicFilter.value = props.initialTopic || 'all';
-    kindFilter.value = 'all';
+    persistLearnState();
   },
+);
+
+watch(
+  [selectedMap, checkedMap, checkedCorrectMap, currentIdx],
+  persistLearnState,
+  { deep: false },
 );
 
 const topicOptions = computed(() => {

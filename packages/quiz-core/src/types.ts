@@ -170,6 +170,8 @@ export interface QuizResponseDetailRecord {
   isCorrect: boolean;
   level?: string;
   maxPoints: number;
+  mediaContent?: string;
+  mediaType?: 'code' | 'image_data' | 'none' | string;
   options: string[];
   pointsEarned: number;
   question: string;
@@ -177,6 +179,7 @@ export interface QuizResponseDetailRecord {
   responseMs: number;
   selectedIndices: number[];
   topic?: string;
+  trace?: QuizTraceNote[];
 }
 
 export interface QuizAttemptResultRecord {
