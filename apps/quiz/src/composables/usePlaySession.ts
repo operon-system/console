@@ -610,7 +610,10 @@ export function usePlaySession({ onStopSpeech }: UsePlaySessionOptions) {
       totalAvailable.value = rawQuestions.length;
       sessionItems.value =
         targetMode === 'review_mistakes' || isCrossDeck.value
-          ? buildPlaySession(rawQuestions, { shuffle: false })
+          ? buildPlaySession(rawQuestions, {
+              shuffleOptions: true,
+              shuffleQuestions: false,
+            })
           : buildPlaySession(rawQuestions, targetOptions);
       timer.initialize(0, targetOptions.limitMinutes);
       questionStartedAt.value = Date.now();
