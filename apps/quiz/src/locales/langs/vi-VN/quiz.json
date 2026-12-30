@@ -441,6 +441,7 @@
   "quizUpdated": "Đã cập nhật bài quiz.",
   "randomModeBadge": "Ngẫu nhiên {count}/{total}",
   "readAloud": "Đọc câu hỏi",
+  "readFeedback": "Đọc giải thích",
   "readAloudBlockedAutoplay": "Trình duyệt tạm chặn tự đọc khi chưa có thao tác chạm. Hãy bấm nút Loa để bắt đầu.",
   "readAloudFailed": "Không đọc được trên trình duyệt này. Kiểm tra âm lượng hoặc giọng đọc hệ thống.",
   "readAloudFailedReason": "Không đọc được ({reason}). Kiểm tra âm lượng, mạng hoặc giọng đọc hệ thống.",

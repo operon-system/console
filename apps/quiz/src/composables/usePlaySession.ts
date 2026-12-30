@@ -42,6 +42,14 @@ import {
 import { useQuizTimer } from './useQuizTimer';
 
 export interface UsePlaySessionOptions {
+  onAnswerChecked?: (payload: {
+    isCorrect: boolean;
+    item: PlayQuestionItem;
+  }) => void;
+  onOptionSelected?: (payload: {
+    isMultiSelect: boolean;
+    item: PlayQuestionItem;
+  }) => void;
   onStopSpeech: () => void;
 }
 
@@ -71,7 +79,11 @@ function scrollPageToTop() {
   });
 }
 
-export function usePlaySession({ onStopSpeech }: UsePlaySessionOptions) {
+export function usePlaySession({
+  onAnswerChecked,
+  onOptionSelected,
+  onStopSpeech,
+}: UsePlaySessionOptions) {
   const route = useRoute();
   const router = useRouter();
   const store = useQuizStore();
@@ -303,20 +315,25 @@ export function usePlaySession({ onStopSpeech }: UsePlaySessionOptions) {
   }
 
   function selectOption(optIdx: number) {
+    const item = currentItem.value;
     const q = currentQuestion.value;
-    if (!q || isChecked.value) return;
-    if (q.questionType === 'multi' || q.questionType === 'survey') {
+    if (!item || !q || isChecked.value) return;
+    const isMultiSelect =
+      q.questionType === 'multi' || q.questionType === 'survey';
+    if (isMultiSelect) {
       const existing = selectedMap.value[q.id] ?? [];
       selectedMap.value[q.id] = existing.includes(optIdx)
         ? existing.filter((x) => x !== optIdx)
         : [...existing, optIdx];
       playSelect();
       persistSession();
+      onOptionSelected?.({ isMultiSelect: true, item });
       return;
     }
     selectedMap.value[q.id] = [optIdx];
     playSelect();
     persistSession();
+    onOptionSelected?.({ isMultiSelect: false, item });
   }
 
   function checkCurrent() {
@@ -341,6 +358,7 @@ export function usePlaySession({ onStopSpeech }: UsePlaySessionOptions) {
       playWrong();
     }
     persistSession();
+    onAnswerChecked?.({ isCorrect: correct, item });
   }
 
   async function reportCurrentQuestion() {

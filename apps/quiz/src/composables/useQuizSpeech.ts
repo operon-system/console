@@ -1,5 +1,7 @@
 import type { KernelContext } from '@operon/kernel';
 
+import type { PlayQuestionItem } from '../utils/session';
+
 import { getCurrentInstance, inject, onBeforeUnmount, ref } from 'vue';
 
 import { KERNEL_INJECTION_KEY } from '@operon/kernel';
@@ -47,6 +49,56 @@ export interface SpeakQuestionOptions {
   isAuto?: boolean;
 }
 
+export interface StopReadingOptions {
+  preserveListening?: boolean;
+}
+
+export interface SpeakFeedbackOptions {
+  delayMs?: number;
+}
+
+function joinSpeechSentences(parts: readonly string[]): string {
+  return parts
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((part) => (/[.!?…]$/.test(part) ? part : `${part}.`))
+    .join(' ');
+}
+
+/** Build spoken feedback mapped to displayed A/B/C/D order (skips code trace lines). */
+export function buildFeedbackSpeech(
+  item: PlayQuestionItem,
+  isCorrect: boolean,
+  includeExplanationWhenCorrect = false,
+): string {
+  const explanation = item.question.explanation?.trim() ?? '';
+  if (isCorrect) {
+    return joinSpeechSentences(
+      includeExplanationWhenCorrect && explanation
+        ? [$t('quiz.correctBadge'), explanation]
+        : [$t('quiz.correctBadge')],
+    );
+  }
+  const correctSet = new Set(item.question.correctIndices);
+  const answerText = item.optionOrder
+    .map((origIdx, displayIdx) => ({
+      displayIdx,
+      origIdx,
+      text: item.question.options[origIdx] ?? '',
+    }))
+    .filter((entry) => correctSet.has(entry.origIdx) && entry.text)
+    .map((entry) => `${optionLetter(entry.displayIdx)}. ${entry.text}`)
+    .join('. ');
+  const parts: string[] = [$t('quiz.wrongBadge')];
+  if (answerText) {
+    parts.push(`${$t('quiz.correctAnswer')}: ${answerText}`);
+  }
+  if (explanation) {
+    parts.push(explanation);
+  }
+  return joinSpeechSentences(parts);
+}
+
 export function useQuizSpeech(
   onOpenVoiceGuide: () => void,
   getPreferredLang?: () => string | undefined,
@@ -56,9 +108,23 @@ export function useQuizSpeech(
     ? inject<KernelContext | null>(KERNEL_INJECTION_KEY, null)
     : null;
   const isStandalone = instance ? inject(QUIZ_STANDALONE_KEY, false) : false;
+  const speakingTarget = ref<'feedback' | 'question' | null>(null);
   const speaking = ref(false);
+  const speakingQuestion = ref(false);
+  const speakingFeedback = ref(false);
   const autoRead = ref(isAutoReadEnabled());
   const speechAvailable = isSpeechSupported();
+
+  // Tracks per-question listening intent without introducing a new global auto-mode toggle.
+  let listeningForCurrent = false;
+  let mutedCurrentQuestion = false;
+
+  function setSpeakingTarget(target: 'feedback' | 'question' | null) {
+    speakingTarget.value = target;
+    speaking.value = target !== null;
+    speakingQuestion.value = target === 'question';
+    speakingFeedback.value = target === 'feedback';
+  }
 
   function hasExistingInboxNotice(id: string): boolean {
     if (isStandalone && getActivePinia()) {
@@ -97,6 +163,14 @@ export function useQuizSpeech(
     });
   }
 
+  function resolvePreferredLang(): string {
+    const preferred = getPreferredLang?.()?.trim();
+    if (preferred?.toLowerCase().startsWith('zh')) {
+      return 'zh-CN';
+    }
+    return preferences.app.locale === 'vi-VN' ? 'vi-VN' : 'en-US';
+  }
+
   let pendingGestureSpeech: null | {
     options: readonly string[];
     questionText: string;
@@ -115,7 +189,7 @@ export function useQuizSpeech(
     const target = event.target as Element | null;
     if (
       target?.closest?.(
-        '[data-testid="quiz-read-aloud-btn"], [data-testid="quiz-auto-read-btn"]',
+        '[data-testid="quiz-read-aloud-btn"], [data-testid="quiz-auto-read-btn"], [data-testid="quiz-check-btn"], [data-testid="quiz-read-feedback-btn"], [role="radio"]',
       )
     ) {
       disarmGestureUnlock();
@@ -123,7 +197,9 @@ export function useQuizSpeech(
     }
     const pending = pendingGestureSpeech;
     disarmGestureUnlock();
-    if (!pending || !autoRead.value || speaking.value) return;
+    if (!pending || !autoRead.value || mutedCurrentQuestion || speaking.value) {
+      return;
+    }
     speakQuestion(pending.questionText, pending.options);
   }
 
@@ -135,43 +211,51 @@ export function useQuizSpeech(
     window.addEventListener('keydown', handleGestureUnlock, { once: true });
   }
 
-  function stopReading() {
+  function stopReading(options?: StopReadingOptions) {
     disarmGestureUnlock();
     stopSpeech();
-    speaking.value = false;
+    setSpeakingTarget(null);
+    if (!options?.preserveListening) {
+      listeningForCurrent = false;
+    }
   }
 
-  function speakQuestion(
-    questionText: string,
-    options: readonly string[],
-    speakOptions?: SpeakQuestionOptions,
-  ) {
-    if (!questionText) return;
-    const isAuto = Boolean(speakOptions?.isAuto);
-    if (isAuto && needsUserGestureForSpeech()) {
-      armGestureUnlock(questionText, options);
-      return;
-    }
-    disarmGestureUnlock();
-    const optsText = options
-      .map((opt, idx) => `${optionLetter(idx)}. ${opt}`)
-      .join('. ');
-    const preferred = getPreferredLang?.()?.trim();
-    let lang = preferences.app.locale === 'vi-VN' ? 'vi-VN' : 'en-US';
-    if (preferred?.toLowerCase().startsWith('zh')) {
-      lang = 'zh-CN';
-    }
-    speaking.value = speakText(
-      `${questionText}. ${optsText}`,
-      lang,
+  function stopReadingManually() {
+    mutedCurrentQuestion = true;
+    stopReading();
+  }
+
+  function resetQuestionSpeech() {
+    stopReading();
+    mutedCurrentQuestion = false;
+  }
+
+  function shouldSpeakFeedbackOnCheck(): boolean {
+    return !mutedCurrentQuestion && (listeningForCurrent || autoRead.value);
+  }
+
+  function speakWithHandlers(
+    text: string,
+    target: 'feedback' | 'question',
+    config?: {
+      delayMs?: number;
+      onNotAllowed?: () => void;
+    },
+  ): boolean {
+    const started = speakText(
+      text,
+      resolvePreferredLang(),
       () => {
-        speaking.value = false;
+        if (speakingTarget.value === target) {
+          setSpeakingTarget(null);
+        }
       },
       {
+        delayMs: config?.delayMs,
         onError: (reason) => {
           if (reason === 'not-allowed') {
-            if (isAuto) {
-              armGestureUnlock(questionText, options);
+            if (config?.onNotAllowed) {
+              config.onNotAllowed();
               return;
             }
             notifySpeechIssue(
@@ -213,14 +297,59 @@ export function useQuizSpeech(
         },
       },
     );
+    setSpeakingTarget(started ? target : null);
+    return started;
+  }
+
+  function speakQuestion(
+    questionText: string,
+    options: readonly string[],
+    speakOptions?: SpeakQuestionOptions,
+  ) {
+    if (!questionText) return;
+    const isAuto = Boolean(speakOptions?.isAuto);
+    if (isAuto && needsUserGestureForSpeech()) {
+      armGestureUnlock(questionText, options);
+      return;
+    }
+    disarmGestureUnlock();
+    if (!isAuto) {
+      mutedCurrentQuestion = false;
+    }
+    listeningForCurrent = true;
+    const optsText = options
+      .map((opt, idx) => `${optionLetter(idx)}. ${opt}`)
+      .join('. ');
+    speakWithHandlers(`${questionText}. ${optsText}`, 'question', {
+      onNotAllowed: isAuto
+        ? () => armGestureUnlock(questionText, options)
+        : undefined,
+    });
+  }
+
+  function speakFeedback(feedbackText: string, options?: SpeakFeedbackOptions) {
+    if (!feedbackText.trim()) return;
+    disarmGestureUnlock();
+    mutedCurrentQuestion = false;
+    speakWithHandlers(feedbackText, 'feedback', {
+      delayMs: options?.delayMs,
+    });
   }
 
   function toggleReadAloud(questionText: string, options: readonly string[]) {
-    if (speaking.value) {
-      stopReading();
+    if (speakingTarget.value === 'question') {
+      stopReadingManually();
       return;
     }
     speakQuestion(questionText, options);
+  }
+
+  function toggleFeedbackSpeech(feedbackText: string) {
+    if (speakingTarget.value === 'feedback') {
+      stopReadingManually();
+      return;
+    }
+    speakFeedback(feedbackText);
   }
 
   function toggleAutoRead(questionText?: string, options?: readonly string[]) {
@@ -228,12 +357,13 @@ export function useQuizSpeech(
     autoRead.value = next;
     setAutoReadEnabled(next);
     if (next) {
+      mutedCurrentQuestion = false;
       if (questionText && !speaking.value) {
         speakQuestion(questionText, options ?? []);
       }
       return;
     }
-    stopReading();
+    stopReadingManually();
   }
 
   onBeforeUnmount(() => {
@@ -242,11 +372,18 @@ export function useQuizSpeech(
 
   return {
     autoRead,
+    resetQuestionSpeech,
+    shouldSpeakFeedbackOnCheck,
     speaking,
+    speakingFeedback,
+    speakingQuestion,
     speechAvailable,
+    speakFeedback,
     speakQuestion,
     stopReading,
+    stopReadingManually,
     toggleAutoRead,
+    toggleFeedbackSpeech,
     toggleReadAloud,
   };
 }

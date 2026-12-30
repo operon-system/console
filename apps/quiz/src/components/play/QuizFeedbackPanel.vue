@@ -8,9 +8,10 @@ import {
   AlertDescription,
   AlertTitle,
   Badge,
+  Button,
 } from '@operon-core/shadcn-ui';
 
-import { CheckCircle2, XCircle } from '@lucide/vue';
+import { CheckCircle2, Volume2, VolumeX, XCircle } from '@lucide/vue';
 
 import { $t } from '../../locales';
 import { optionLetter } from '../../utils/constants';
@@ -26,13 +27,21 @@ const props = withDefaults(
     isCurrentCorrect: boolean;
     item: PlayQuestionItem;
     selected: number[];
+    showSpeakButton?: boolean;
+    speakingFeedback?: boolean;
     submitError: null | string;
   }>(),
   {
     inlineOptionNotes: false,
     inlineTrace: false,
+    showSpeakButton: false,
+    speakingFeedback: false,
   },
 );
+
+const emit = defineEmits<{
+  toggleSpeak: [];
+}>();
 
 const currentAnalogy = computed(() => props.item.question.analogy ?? '');
 const currentTrace = computed(() => props.item.question.trace ?? []);
@@ -68,8 +77,28 @@ const wrongOptionNotes = computed(() => {
     >
       <CheckCircle2 v-if="isCurrentCorrect" />
       <XCircle v-else />
-      <AlertTitle>
-        {{ isCurrentCorrect ? $t('quiz.correctBadge') : $t('quiz.wrongBadge') }}
+      <AlertTitle class="flex items-center justify-between gap-2">
+        <span>{{
+          isCurrentCorrect ? $t('quiz.correctBadge') : $t('quiz.wrongBadge')
+        }}</span>
+        <Button
+          v-if="showSpeakButton"
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          class="-my-1 -mr-1 size-7 shrink-0"
+          :aria-label="
+            speakingFeedback ? $t('quiz.stopReading') : $t('quiz.readFeedback')
+          "
+          :title="
+            speakingFeedback ? $t('quiz.stopReading') : $t('quiz.readFeedback')
+          "
+          data-testid="quiz-read-feedback-btn"
+          @click="emit('toggleSpeak')"
+        >
+          <VolumeX v-if="speakingFeedback" class="size-3.5" />
+          <Volume2 v-else class="size-3.5 opacity-80" />
+        </Button>
       </AlertTitle>
       <AlertDescription v-if="item.question.explanation">
         <div>

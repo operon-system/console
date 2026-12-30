@@ -441,6 +441,7 @@
   "quizUpdated": "Quiz updated.",
   "randomModeBadge": "Random {count}/{total}",
   "readAloud": "Read aloud",
+  "readFeedback": "Read explanation",
   "readAloudBlockedAutoplay": "Autoplay blocked before your first tap. Press the speaker button once to start reading.",
   "readAloudFailed": "Couldn't read aloud on this browser. Check sound or system TTS voices.",
   "readAloudFailedReason": "Read aloud failed ({reason}). Check volume, connection, or system TTS voices.",

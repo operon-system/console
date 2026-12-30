@@ -46,10 +46,15 @@ import QuizNotificationBell from '../components/QuizNotificationBell.vue';
 import QuizVoiceGuideDialog from '../components/QuizVoiceGuideDialog.vue';
 import { usePlaySession } from '../composables/usePlaySession';
 import { usePlayShortcuts } from '../composables/usePlayShortcuts';
-import { useQuizSpeech } from '../composables/useQuizSpeech';
+import {
+  buildFeedbackSpeech,
+  useQuizSpeech,
+} from '../composables/useQuizSpeech';
 import { $t } from '../locales';
 
 defineOptions({ name: 'QuizPlayView' });
+
+const FEEDBACK_CHIME_SETTLE_MS = 320;
 
 const router = useRouter();
 const showGrid = ref(false);
@@ -63,6 +68,21 @@ const speech = useQuizSpeech(
   () => session.store.activeQuiz?.language,
 );
 const session = usePlaySession({
+  onAnswerChecked: ({ isCorrect, item }) => {
+    const shouldSpeak = speech.shouldSpeakFeedbackOnCheck();
+    speech.stopReading();
+    if (!shouldSpeak) return;
+    speech.speakFeedback(buildFeedbackSpeech(item, isCorrect, false), {
+      delayMs: session.soundEnabled.value
+        ? FEEDBACK_CHIME_SETTLE_MS
+        : undefined,
+    });
+  },
+  onOptionSelected: ({ isMultiSelect }) => {
+    if (!isMultiSelect) {
+      speech.stopReading({ preserveListening: true });
+    }
+  },
   onStopSpeech: speech.stopReading,
 });
 
@@ -83,7 +103,7 @@ watch(
   () => session.currentQuestion.value?.id,
   (nextId) => {
     hintOpen.value = false;
-    speech.stopReading();
+    speech.resetQuestionSpeech();
     if (nextId && speech.autoRead.value && session.currentQuestion.value) {
       speech.speakQuestion(
         session.currentQuestion.value.question,
@@ -104,6 +124,14 @@ function handleReadAloud() {
   const q = session.currentQuestion.value;
   if (!q) return;
   speech.toggleReadAloud(q.question, session.displayOptions.value);
+}
+
+function handleToggleFeedbackSpeech() {
+  const item = session.currentItem.value;
+  if (!item || !session.isChecked.value) return;
+  speech.toggleFeedbackSpeech(
+    buildFeedbackSpeech(item, session.isCurrentCorrect.value, true),
+  );
 }
 
 function handleToggleAutoRead() {
@@ -404,12 +432,12 @@ usePlayShortcuts({
                   size="icon-sm"
                   class="size-8"
                   :aria-label="
-                    speech.speaking.value
+                    speech.speakingQuestion.value
                       ? $t('quiz.stopReading')
                       : $t('quiz.readAloud')
                   "
                   :title="
-                    speech.speaking.value
+                    speech.speakingQuestion.value
                       ? $t('quiz.stopReading')
                       : $t('quiz.readAloud')
                   "
@@ -417,7 +445,7 @@ usePlayShortcuts({
                   @click="handleReadAloud"
                 >
                   <VolumeX
-                    v-if="speech.speaking.value"
+                    v-if="speech.speakingQuestion.value"
                     class="size-4 text-primary"
                   />
                   <Volume2 v-else class="size-4 text-muted-foreground" />
@@ -552,7 +580,10 @@ usePlayShortcuts({
                 :is-current-correct="session.isCurrentCorrect.value"
                 :item="session.currentItem.value"
                 :selected="session.currentSelected.value"
+                :show-speak-button="speech.speechAvailable"
+                :speaking-feedback="speech.speakingFeedback.value"
                 :submit-error="session.submitError.value"
+                @toggle-speak="handleToggleFeedbackSpeech"
               />
             </div>
           </CardContent>
@@ -625,6 +656,7 @@ usePlayShortcuts({
           type="button"
           class="h-12 flex-1 text-base font-semibold touch-manipulation transition-transform active:scale-[0.98] sm:w-auto sm:min-w-44 sm:flex-none"
           :disabled="session.currentSelected.value.length === 0"
+          data-testid="quiz-check-btn"
           @click="session.checkCurrent"
         >
           <span>{{ $t('quiz.checkAnswer') }}</span>

@@ -284,6 +284,7 @@ export function stopSpeech(): void {
 }
 
 export interface SpeakOptions {
+  delayMs?: number;
   fallbackLang?: string;
   onEnd?: () => void;
   onError?: (reason: string) => void;
@@ -388,7 +389,13 @@ function speakInternal(
         });
         pendingSpeakTimer = setTimeout(() => {
           pendingSpeakTimer = null;
-          speakInternal(cleaned, lang, onEnd, options, retryInternal);
+          speakInternal(
+            cleaned,
+            lang,
+            onEnd,
+            { ...options, delayMs: undefined },
+            retryInternal,
+          );
         }, RETRY_DELAY_MS);
         return;
       }
@@ -429,14 +436,20 @@ function speakInternal(
 
     // Chromium/Edge PWA can silently drop speak() called synchronously right after cancel().
     const recentlyCancelled = Date.now() - lastCancelledAt < CANCEL_SETTLE_MS;
-    if (synth.speaking || synth.pending || recentlyCancelled) {
+    const needsSettle = synth.speaking || synth.pending || recentlyCancelled;
+    const requestedDelay = options?.delayMs ?? 0;
+    const delayMs = Math.max(
+      needsSettle ? CANCEL_SETTLE_MS : 0,
+      requestedDelay,
+    );
+    if (delayMs > 0) {
       if (synth.speaking || synth.pending) {
         lastCancelledAt = Date.now();
         synth.cancel();
       }
       recordSpeechLog('debug', 'speak-deferred', {
         attempt: internal.attempt,
-        delayMs: CANCEL_SETTLE_MS,
+        delayMs,
         pending: Boolean(synth.pending),
         recentlyCancelled,
         speaking: Boolean(synth.speaking),
@@ -444,7 +457,7 @@ function speakInternal(
       pendingSpeakTimer = setTimeout(() => {
         pendingSpeakTimer = null;
         runSpeak();
-      }, CANCEL_SETTLE_MS);
+      }, delayMs);
     } else {
       runSpeak();
     }
@@ -470,6 +483,9 @@ export function speakText(
   if (!isSpeechSupported()) return false;
   const cleaned = cleanSpeechText(text);
   if (!cleaned) return false;
+  // Invalidate any in-flight multi-segment sequence even when the next utterance has one segment.
+  activeSequenceId += 1;
+  const seqId = activeSequenceId;
   const segments = splitSpeechSegments(cleaned, options?.fallbackLang ?? lang);
   if (segments.length <= 1) {
     const targetLang = segments[0]?.lang ?? lang;
@@ -484,8 +500,6 @@ export function speakText(
     );
   }
 
-  activeSequenceId += 1;
-  const seqId = activeSequenceId;
   const warnedLangs = new Set<string>();
   const playSegment = (index: number): boolean => {
     if (seqId !== activeSequenceId) return false;
@@ -507,6 +521,7 @@ export function speakText(
       },
       {
         ...options,
+        delayMs: index === 0 ? options?.delayMs : undefined,
         fallbackLang: segment.lang,
         onMissingVoice: (missingLang) => {
           const prefix = missingLang.toLowerCase().split('-')[0] ?? missingLang;

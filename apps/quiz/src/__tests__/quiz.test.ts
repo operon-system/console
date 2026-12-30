@@ -939,11 +939,9 @@ describe('@operon/quiz micro-app', () => {
       expect(autoBtn.attributes('aria-pressed')).toBe('true');
       expect(speak).not.toHaveBeenCalled();
 
-      // First real user interaction activates audio and reads question 1.
+      // First neutral user interaction activates audio and reads question 1 (single-select intentionally stops question reading).
       userActivation.hasBeenActive = true;
-      const firstOption = wrapper.find('[role="radio"], [role="checkbox"]');
-      if (!firstOption.exists()) throw new Error('missing quiz option button');
-      await firstOption.trigger('click');
+      document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
       await vi.advanceTimersByTimeAsync(20);
       await nextTick();
 
