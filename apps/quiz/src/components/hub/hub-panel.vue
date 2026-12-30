@@ -670,6 +670,19 @@ function handleCellDblclick(
               <CloudDownload v-else class="size-3.5" />
             </Button>
             <Button
+              v-if="row.hasLearning"
+              size="icon-sm"
+              variant="outline"
+              class="size-7"
+              :aria-label="$t('quiz.tabLearn')"
+              :disabled="isInstalling(row.id)"
+              :title="$t('quiz.tabLearn')"
+              data-testid="hub-row-learn"
+              @click.stop="installAndPlay(row, 'QuizLearn')"
+            >
+              <GraduationCap class="size-3.5" />
+            </Button>
+            <Button
               size="sm"
               variant="default"
               class="h-7 px-2.5 text-xs"
@@ -800,58 +813,92 @@ function handleCellDblclick(
             </template>
 
             <template #footer>
-              <Button
-                size="icon"
-                variant="outline"
-                class="size-9 shrink-0 touch-manipulation"
-                :aria-label="$t('quiz.previewQuiz')"
-                :title="$t('quiz.previewQuiz')"
-                @click="openPreview(row)"
-              >
-                <Eye />
-              </Button>
-              <Button
-                size="icon"
-                variant="outline"
-                class="size-9 shrink-0 touch-manipulation"
-                :aria-label="$t('quiz.shareQrBtn')"
-                :title="$t('quiz.shareQrBtn')"
-                data-testid="hub-card-share-qr"
-                @click="openShareDialog(row)"
-              >
-                <QrCode />
-              </Button>
-              <Button
-                v-if="packState(row) !== 'installed'"
-                size="icon"
-                variant="outline"
-                class="size-9 shrink-0 touch-manipulation"
-                :aria-label="actionLabel(row)"
-                :disabled="isInstalling(row.id)"
-                :title="actionLabel(row)"
-                :data-testid="
-                  packState(row) === 'update'
-                    ? 'hub-card-update'
-                    : 'hub-card-download'
-                "
-                @click="install(row)"
-              >
-                <Spinner v-if="isInstalling(row.id) && !isStarting(row.id)" />
-                <RefreshCw v-else-if="packState(row) === 'update'" />
-                <CloudDownload v-else />
-              </Button>
-              <Button
-                size="sm"
-                variant="default"
-                class="h-9 min-w-0 flex-1 touch-manipulation"
-                :disabled="isInstalling(row.id)"
-                data-testid="hub-card-play"
-                @click="installAndPlay(row)"
-              >
-                <Spinner v-if="isStarting(row.id)" data-icon="inline-start" />
-                <Play v-else data-icon="inline-start" />
-                <span class="truncate">{{ $t('quiz.playSolo') }}</span>
-              </Button>
+              <div class="flex shrink-0 items-center gap-1.5">
+                <Button
+                  size="icon"
+                  variant="outline"
+                  class="size-8 shrink-0 touch-manipulation"
+                  :aria-label="$t('quiz.previewQuiz')"
+                  :title="$t('quiz.previewQuiz')"
+                  @click="openPreview(row)"
+                >
+                  <Eye class="size-4" />
+                </Button>
+                <Button
+                  size="icon"
+                  variant="outline"
+                  class="size-8 shrink-0 touch-manipulation"
+                  :aria-label="$t('quiz.shareQrBtn')"
+                  :title="$t('quiz.shareQrBtn')"
+                  data-testid="hub-card-share-qr"
+                  @click="openShareDialog(row)"
+                >
+                  <QrCode class="size-4" />
+                </Button>
+                <Button
+                  v-if="packState(row) !== 'installed'"
+                  size="icon"
+                  variant="outline"
+                  class="size-8 shrink-0 touch-manipulation"
+                  :aria-label="actionLabel(row)"
+                  :disabled="isInstalling(row.id)"
+                  :title="actionLabel(row)"
+                  :data-testid="
+                    packState(row) === 'update'
+                      ? 'hub-card-update'
+                      : 'hub-card-download'
+                  "
+                  @click="install(row)"
+                >
+                  <Spinner
+                    v-if="isInstalling(row.id) && !isStarting(row.id)"
+                    class="size-4"
+                  />
+                  <RefreshCw
+                    v-else-if="packState(row) === 'update'"
+                    class="size-4"
+                  />
+                  <CloudDownload v-else class="size-4" />
+                </Button>
+                <Button
+                  v-else
+                  size="icon"
+                  variant="outline"
+                  disabled
+                  class="size-8 shrink-0 border-emerald-500/40 text-emerald-600 opacity-90 dark:text-emerald-400"
+                  :aria-label="$t('quiz.hubInstalled')"
+                  :title="$t('quiz.hubInstalled')"
+                  data-testid="hub-card-installed"
+                >
+                  <Check class="size-4" />
+                </Button>
+              </div>
+              <div class="ml-auto flex shrink-0 items-center gap-1.5">
+                <Button
+                  v-if="row.hasLearning"
+                  size="sm"
+                  variant="outline"
+                  class="h-8 shrink-0 touch-manipulation px-2.5 text-xs"
+                  :disabled="isInstalling(row.id)"
+                  data-testid="hub-card-learn"
+                  @click="installAndPlay(row, 'QuizLearn')"
+                >
+                  <GraduationCap data-icon="inline-start" />
+                  <span>{{ $t('quiz.tabLearn') }}</span>
+                </Button>
+                <Button
+                  size="sm"
+                  variant="default"
+                  class="h-8 min-w-[92px] shrink-0 touch-manipulation px-3 text-xs"
+                  :disabled="isInstalling(row.id)"
+                  data-testid="hub-card-play"
+                  @click="installAndPlay(row)"
+                >
+                  <Spinner v-if="isStarting(row.id)" data-icon="inline-start" />
+                  <Play v-else data-icon="inline-start" />
+                  <span>{{ $t('quiz.playSolo') }}</span>
+                </Button>
+              </div>
             </template>
           </OperonVxeCard>
         </template>

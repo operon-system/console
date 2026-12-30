@@ -236,10 +236,13 @@ export function useHubCatalog(options: {
     }
   }
 
-  async function installAndPlay(item: HubPackSummary): Promise<boolean> {
+  async function installAndPlay(
+    item: HubPackSummary,
+    targetRoute: 'QuizLearn' | 'QuizPlay' = 'QuizPlay',
+  ): Promise<boolean> {
     const existing = installed.value[item.id];
     if (existing) {
-      void router.push({ name: 'QuizPlay', params: { id: existing.quizId } });
+      void router.push({ name: targetRoute, params: { id: existing.quizId } });
       return true;
     }
     if (isInstalling(item.id)) return false;
@@ -251,7 +254,7 @@ export function useHubCatalog(options: {
       if (!ok) return false;
       const saved = installed.value[item.id];
       if (!saved) return false;
-      void router.push({ name: 'QuizPlay', params: { id: saved.quizId } });
+      void router.push({ name: targetRoute, params: { id: saved.quizId } });
       return true;
     } finally {
       const nextEnd = new Set(startingIds.value);

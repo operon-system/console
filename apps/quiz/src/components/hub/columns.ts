@@ -337,7 +337,7 @@ function createHubColumns(): VxeGridProps<HubPackSummary>['columns'] {
       resizable: false,
       slots: { default: 'actions' },
       title: $t('quiz.hubColAction'),
-      width: 204,
+      width: 232,
     },
   ];
 }
