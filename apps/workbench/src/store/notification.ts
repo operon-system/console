@@ -156,10 +156,16 @@ export const useNotificationStore = defineStore('shell-notification', () => {
     const severity: NotificationSeverity = payload.severity ?? 'info';
     let created: NotificationItem | null = null;
 
+    const id = payload.id ?? generateNotificationId();
+    const alreadyUnread = Boolean(
+      payload.id &&
+      items.value.some((existing) => existing.id === id && !existing.isRead),
+    );
+
     if (channels.includes('in-app')) {
       mutatedBeforeHydrate = true;
-      const id = payload.id ?? generateNotificationId();
       created = {
+        actionLabel: payload.actionLabel,
         avatar: payload.icon ?? '',
         date: formatTimestamp(),
         id,
@@ -180,7 +186,7 @@ export const useNotificationStore = defineStore('shell-notification', () => {
         .catch(() => {});
     }
 
-    if (channels.includes('toast') && !doNotDisturb.value) {
+    if (channels.includes('toast') && !doNotDisturb.value && !alreadyUnread) {
       dispatchToast(severity, payload.title, payload.body);
     }
 

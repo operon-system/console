@@ -17,10 +17,9 @@ import {
 import { useRouter } from 'vue-router';
 
 import { EmptyState } from '@operon/common-ui';
+import { useKernelNotifications } from '@operon/kernel';
 
 import {
-  Alert,
-  AlertDescription,
   Button,
   Select,
   SelectContent,
@@ -34,7 +33,7 @@ import {
   TabsTrigger,
 } from '@operon-core/shadcn-ui';
 
-import { CloudDownload, XCircle } from '@lucide/vue';
+import { CloudDownload } from '@lucide/vue';
 
 import { $t } from '../../locales';
 import { getQuiz } from '../../quiz-repo';
@@ -73,8 +72,19 @@ interface LearnPack {
 
 const router = useRouter();
 const store = useQuizStore();
+const kernelNotifications = useKernelNotifications();
 const loading = ref(true);
 const loadError = ref<null | string>(null);
+watch(loadError, (message) => {
+  if (!message) return;
+  void kernelNotifications?.push?.({
+    body: message,
+    channels: ['in-app', 'toast'],
+    id: 'quiz-learn-panel-error',
+    severity: 'error',
+    title: $t('quiz.loadFailed'),
+  });
+});
 const packs = ref<LearnPack[]>([]);
 const selectedPackId = ref('all');
 const mode = ref<'compare' | 'path' | 'terms'>(props.initialMode);
@@ -270,10 +280,17 @@ onBeforeUnmount(() => {
       <Skeleton v-for="i in 2" :key="i" class="h-36 w-full rounded-xl" />
     </div>
 
-    <Alert v-else-if="loadError" variant="destructive">
-      <XCircle />
-      <AlertDescription>{{ loadError }}</AlertDescription>
-    </Alert>
+    <div
+      v-else-if="loadError"
+      class="flex min-h-[220px] items-center justify-center rounded-xl border border-dashed border-border bg-card p-6"
+    >
+      <EmptyState :description="loadError" :title="$t('quiz.loadFailed')">
+        <Button size="sm" variant="outline" @click="emit('browseHub')">
+          <CloudDownload data-icon="inline-start" />
+          <span>{{ $t('quiz.browseHub') }}</span>
+        </Button>
+      </EmptyState>
+    </div>
 
     <div
       v-else-if="!hasAny"

@@ -6,7 +6,6 @@ import { EmptyState, useAsyncAction, useClipboard } from '@operon/common-ui';
 import {
   Badge,
   Button,
-  Card,
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
@@ -104,7 +103,9 @@ function eventBadgeVariant(eventType: string) {
 
 <template>
   <Collapsible v-model:open="sectionOpen">
-    <Card class="gap-0 overflow-hidden py-0 shadow-none">
+    <div
+      class="border-border bg-card flex flex-col overflow-hidden rounded-xl border"
+    >
       <CollapsibleTrigger as-child>
         <button
           type="button"
@@ -293,6 +294,6 @@ function eventBadgeVariant(eventType: string) {
           </div>
         </div>
       </CollapsibleContent>
-    </Card>
+    </div>
   </Collapsible>
 </template>

@@ -158,4 +158,38 @@ describe('useNotificationStore', () => {
 
     expect(setItemSpy).not.toHaveBeenCalled();
   });
+
+  it('suppresses duplicate toast popups for an existing unread id and forwards actionLabel', async () => {
+    const store = useNotificationStore();
+
+    await store.push({
+      actionLabel: 'Inspect network',
+      body: 'Proxy offline',
+      channels: ['in-app', 'toast'],
+      id: 'browser-launch-failure-p1',
+      severity: 'error',
+      title: 'Profile 1',
+    });
+    await store.push({
+      actionLabel: 'Inspect network',
+      body: 'Proxy still offline',
+      channels: ['in-app', 'toast'],
+      id: 'browser-launch-failure-p1',
+      severity: 'error',
+      title: 'Profile 1',
+    });
+
+    expect(store.items).toHaveLength(1);
+    expect(store.items[0]?.actionLabel).toBe('Inspect network');
+    expect(toastMock.error).toHaveBeenCalledTimes(1);
+
+    store.markRead('browser-launch-failure-p1');
+    await store.push({
+      channels: ['in-app', 'toast'],
+      id: 'browser-launch-failure-p1',
+      severity: 'error',
+      title: 'Profile 1',
+    });
+    expect(toastMock.error).toHaveBeenCalledTimes(2);
+  });
 });

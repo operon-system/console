@@ -42,8 +42,8 @@ defineExpose({
         data-testid="terminal-disconnected-banner"
       >
         <Alert
-          variant="default"
-          class="flex items-center justify-between gap-2 border-warning/40 bg-warning/10 py-1.5"
+          variant="warning"
+          class="flex items-center justify-between gap-2 py-1.5"
         >
           <AlertDescription
             class="flex min-w-0 flex-wrap items-center gap-2 text-xs text-foreground"

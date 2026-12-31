@@ -11,14 +11,16 @@ import {
 import { initPreferences, preferences } from '@operon/preferences';
 import '@operon/styles';
 
-import { toast } from '@operon-core/shadcn-ui';
-
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query';
 import { createPinia } from 'pinia';
 
 import StandaloneShell from './components/StandaloneShell.vue';
 import { $t, setupStandaloneI18n } from './locales';
 import { browsersManifest } from './manifest';
+import {
+  BROWSER_STANDALONE_KEY,
+  useBrowserNotificationStore,
+} from './stores/notification';
 
 export async function bootstrap(
   namespace = import.meta.env.PROD ? 'operon-browser' : 'operon-browsers-dev',
@@ -35,6 +37,7 @@ export async function bootstrap(
   await setupStandaloneI18n(app);
 
   const pinia = createPinia();
+  const notificationStore = useBrowserNotificationStore(pinia);
   const router = createRouter({
     history: createWebHistory(),
     routes: [
@@ -58,8 +61,20 @@ export async function bootstrap(
           void router.push(path);
         },
         notify: (type, message) => {
-          toast[type](message);
+          notificationStore.push({
+            channels: ['in-app', 'toast'],
+            severity: type,
+            title: message,
+          });
         },
+      },
+      notifications: {
+        getPermission: async () => 'default',
+        platform: 'web',
+        push: async (payload) => {
+          notificationStore.push(payload);
+        },
+        requestPermission: async () => 'default',
       },
     },
     {
@@ -70,6 +85,7 @@ export async function bootstrap(
     },
   );
   app.provide(KERNEL_INJECTION_KEY, mockKernel);
+  app.provide(BROWSER_STANDALONE_KEY, true);
 
   app.use(VueQueryPlugin, { queryClient: new QueryClient() });
   app.use(pinia);

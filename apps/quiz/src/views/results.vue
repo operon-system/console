@@ -3,11 +3,9 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { EmptyState, Page } from '@operon/common-ui';
+import { useKernelNotifications } from '@operon/kernel';
 
 import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
   Badge,
   Button,
   Card,
@@ -50,10 +48,21 @@ defineOptions({ name: 'QuizResultsView' });
 const route = useRoute();
 const router = useRouter();
 const store = useQuizStore();
+const kernelNotifications = useKernelNotifications();
 
 const RESPONSE_BATCH = 25;
 const loading = ref(true);
 const loadError = ref<null | string>(null);
+watch(loadError, (message) => {
+  if (!message) return;
+  void kernelNotifications?.push?.({
+    body: message,
+    channels: ['in-app', 'toast'],
+    id: 'quiz-results-load-error',
+    severity: 'error',
+    title: $t('quiz.loadFailed'),
+  });
+});
 const breakdownFilter = ref<'all' | 'wrong'>('all');
 const expandedMap = ref<Record<string, boolean>>({});
 const visibleLimit = ref(RESPONSE_BATCH);
@@ -438,11 +447,11 @@ onBeforeUnmount(() => {
     </div>
 
     <template v-else>
-      <Alert v-if="loadError" variant="destructive">
-        <XCircle />
-        <AlertTitle>{{ $t('quiz.loadFailed') }}</AlertTitle>
-        <AlertDescription>{{ loadError }}</AlertDescription>
-      </Alert>
+      <EmptyState
+        v-if="loadError && !result"
+        :description="loadError"
+        :title="$t('quiz.loadFailed')"
+      />
 
       <div v-if="result" class="flex flex-col gap-2.5 sm:gap-3">
         <div class="grid grid-cols-3 gap-2 sm:gap-3">

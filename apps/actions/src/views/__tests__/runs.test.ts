@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ActionsRunsView from '../runs.vue';
 
 const mockFetch = vi.fn();
+const mockNotifyPush = vi.fn();
 const mockPush = vi.fn();
 const mockConfirm = vi.fn(
   async (opts: {
@@ -43,6 +44,12 @@ vi.mock('@operon/kernel', async (importOriginal) => {
     useKernel: () => ({
       api: { gatewayPort: 8765, localGatewayFetch: mockFetch },
       events: { navigate: vi.fn(), notify: vi.fn() },
+      notifications: {
+        getPermission: async () => 'default',
+        platform: 'web',
+        push: mockNotifyPush,
+        requestPermission: async () => 'default',
+      },
     }),
   };
 });
@@ -297,7 +304,7 @@ describe('actions runs view with OperonVxeGrid', () => {
     host.remove();
   });
 
-  it('shows destructive Alert when loading workflow runs fails', async () => {
+  it('routes workflow load failure to notification bell without inline alert', async () => {
     mockFetch.mockRejectedValue(new Error('HTTP 500: CI logs unavailable'));
 
     const host = document.createElement('div');
@@ -309,9 +316,15 @@ describe('actions runs view with OperonVxeGrid', () => {
     app.mount(host);
 
     await vi.waitFor(() => {
-      const alert = host.querySelector('[data-slot="alert"]');
-      expect(alert).not.toBeNull();
-      expect(alert?.textContent).toContain('HTTP 500: CI logs unavailable');
+      expect(mockNotifyPush).toHaveBeenCalledWith(
+        expect.objectContaining({
+          body: 'HTTP 500: CI logs unavailable',
+          channels: ['in-app', 'toast'],
+          id: 'actions-runs-error',
+          severity: 'error',
+        }),
+      );
+      expect(host.querySelector('[data-slot="alert"]')).toBeNull();
     });
 
     app.unmount();

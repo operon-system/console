@@ -119,6 +119,7 @@
     "noNewNotifications": "No new notifications",
     "doNotDisturb": "Do Not Disturb",
     "openNotification": "Open",
+    "markAsRead": "Mark as read",
     "markAllAsRead": "Mark all read",
     "clearNotifications": "Clear all",
     "checkUpdatesTitle": "Update available",

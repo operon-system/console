@@ -44,6 +44,8 @@ export interface NotificationPayload {
   id?: string;
   /** Notification title */
   title: string;
+  /** Optional CTA button label rendered inside the notification bell popover */
+  actionLabel?: string;
   /** Detailed notification message */
   body?: string;
   /** Visual severity level for toast & in-app indicator */

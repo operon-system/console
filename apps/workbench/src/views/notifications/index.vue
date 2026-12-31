@@ -321,14 +321,14 @@ const unreadSelectedCount = computed<number>(
       <Button
         variant="outline"
         size="sm"
-        class="h-8 gap-1.5 shadow-none"
+        class="shadow-none"
         data-testid="toggle-dnd-btn"
         @click="
           notificationStore.setDoNotDisturb(!notificationStore.doNotDisturb)
         "
       >
-        <Bell v-if="notificationStore.doNotDisturb" class="size-3.5" />
-        <BellOff v-else class="size-3.5" />
+        <Bell v-if="notificationStore.doNotDisturb" data-icon="inline-start" />
+        <BellOff v-else data-icon="inline-start" />
         <span>
           {{
             notificationStore.doNotDisturb
@@ -340,23 +340,23 @@ const unreadSelectedCount = computed<number>(
       <Button
         variant="outline"
         size="sm"
-        class="h-8 gap-1.5 shadow-none"
+        class="shadow-none"
         :disabled="stats.unread === 0"
         data-testid="mark-all-read-btn"
         @click="notificationStore.markAllRead()"
       >
-        <CheckCheck class="size-3.5" />
+        <CheckCheck data-icon="inline-start" />
         <span>{{ $t('page.notifications.markAllRead') }}</span>
       </Button>
       <Button
         variant="outline"
         size="sm"
-        class="text-destructive hover:text-destructive h-8 gap-1.5 shadow-none"
+        class="text-destructive hover:text-destructive shadow-none"
         :disabled="stats.total === 0"
         data-testid="clear-all-btn"
         @click="requestClearAll"
       >
-        <ListX class="size-3.5" />
+        <ListX data-icon="inline-start" />
         <span>{{ $t('page.notifications.clearAll') }}</span>
       </Button>
     </template>
@@ -497,12 +497,12 @@ const unreadSelectedCount = computed<number>(
         <div class="flex items-center justify-end gap-1" @click.stop>
           <Button
             v-if="row.link"
-            size="sm"
+            size="xs"
             variant="outline"
-            class="h-7 gap-1 px-2 text-xs shadow-none"
+            class="shadow-none"
             @click="navigateToItem(row)"
           >
-            <ExternalLink class="size-3" />
+            <ExternalLink data-icon="inline-start" />
             <span>{{
               row.actionLabel || $t('page.notifications.openLink')
             }}</span>

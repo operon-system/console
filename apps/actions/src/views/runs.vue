@@ -23,12 +23,9 @@ import {
   useAsyncAction,
   useOperonVxeTable,
 } from '@operon/common-ui';
-import { useGatewayHeartbeat } from '@operon/kernel';
+import { useGatewayHeartbeat, useKernel } from '@operon/kernel';
 
 import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
   Badge,
   Button,
   Select,
@@ -41,7 +38,6 @@ import {
 } from '@operon-core/shadcn-ui';
 
 import {
-  AlertCircle,
   ChevronRight,
   FileCode2,
   Play,
@@ -72,10 +68,31 @@ import {
 defineOptions({ name: 'ActionsRunsView' });
 
 const router = useRouter();
+const kernel = useKernel();
 const gateway = useGatewayHeartbeat({ autoStart: false });
 const store = useCiLogsStore();
 store.retainStream();
 const { execute: executeAction } = useAsyncAction();
+
+watch(
+  () => store.error,
+  (message) => {
+    if (!message) return;
+    if (kernel.notifications?.push) {
+      void kernel.notifications.push({
+        body: message,
+        channels: ['in-app', 'toast'],
+        id: 'actions-runs-error',
+        link: '/actions',
+        severity: 'error',
+        title: $t('actions.error_title'),
+      });
+      return;
+    }
+    kernel.events?.notify('error', `${$t('actions.error_title')}: ${message}`);
+  },
+  { immediate: true },
+);
 
 const nowMs = ref(Date.now());
 const selectedTarget = ref('all');
@@ -511,12 +528,6 @@ onBeforeUnmount(() => {
         <RefreshCw :class="[store.loading && 'animate-spin']" />
       </Button>
     </template>
-
-    <Alert v-if="store.error" variant="destructive">
-      <AlertCircle />
-      <AlertTitle>{{ $t('actions.error_title') }}</AlertTitle>
-      <AlertDescription>{{ store.error }}</AlertDescription>
-    </Alert>
 
     <div
       v-if="store.loading && store.runRecords.length === 0"

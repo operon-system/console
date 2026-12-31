@@ -6,11 +6,9 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { confirm, EmptyState, useAsyncAction } from '@operon/common-ui';
-import { useBackgroundTasks } from '@operon/kernel';
+import { useBackgroundTasks, useKernel } from '@operon/kernel';
 
 import {
-  Alert,
-  AlertDescription,
   Badge,
   Button,
   Card,
@@ -41,7 +39,6 @@ import {
 } from '@operon-core/shadcn-ui';
 
 import {
-  AlertCircle,
   ArrowLeft,
   FileCode2,
   FileText,
@@ -70,10 +67,30 @@ const SUMMARY_TAB = '__summary__';
 
 const route = useRoute();
 const router = useRouter();
+const kernel = useKernel();
 const store = useCiLogsStore();
 store.retainStream();
 const backgroundTasks = useBackgroundTasks({ autoStart: false });
 const { execute: executeAction } = useAsyncAction();
+
+watch(
+  () => store.error,
+  (message) => {
+    if (!message) return;
+    if (kernel.notifications?.push) {
+      void kernel.notifications.push({
+        body: message,
+        channels: ['in-app', 'toast'],
+        id: 'actions-run-detail-error',
+        severity: 'error',
+        title: $t('actions.error_title'),
+      });
+      return;
+    }
+    kernel.events?.notify('error', `${$t('actions.error_title')}: ${message}`);
+  },
+  { immediate: true },
+);
 
 const activeJobKey = ref(SUMMARY_TAB);
 const rawLogOpen = ref(false);
@@ -400,11 +417,6 @@ onBeforeUnmount(() => {
         </Button>
       </div>
     </div>
-
-    <Alert v-if="store.error" variant="destructive">
-      <AlertCircle />
-      <AlertDescription>{{ store.error }}</AlertDescription>
-    </Alert>
 
     <div
       v-if="store.loading && !record"

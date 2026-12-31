@@ -10,10 +10,9 @@ import { computed, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { EmptyState, Page } from '@operon/common-ui';
+import { useKernelNotifications } from '@operon/kernel';
 
 import {
-  Alert,
-  AlertDescription,
   Badge,
   Button,
   Card,
@@ -28,7 +27,7 @@ import {
   TabsTrigger,
 } from '@operon-core/shadcn-ui';
 
-import { ArrowLeft, CloudDownload, Play, XCircle } from '@lucide/vue';
+import { ArrowLeft, CloudDownload, Play } from '@lucide/vue';
 
 import LearnCompareTab from '../components/learn/LearnCompareTab.vue';
 import LearnPathTab from '../components/learn/LearnPathTab.vue';
@@ -51,9 +50,20 @@ type WorkspaceTab = 'compare' | 'lessons' | 'quiz' | 'terms';
 const route = useRoute();
 const router = useRouter();
 const store = useQuizStore();
+const kernelNotifications = useKernelNotifications();
 const quizId = computed(() => String(route.params.id ?? ''));
 const loading = ref(true);
 const loadError = ref<null | string>(null);
+watch(loadError, (message) => {
+  if (!message) return;
+  void kernelNotifications?.push?.({
+    body: message,
+    channels: ['in-app', 'toast'],
+    id: 'quiz-learn-load-error',
+    severity: 'error',
+    title: $t('quiz.loadFailed'),
+  });
+});
 const quiz = ref<null | QuizDetailRecord>(null);
 const lessons = ref<QuizLesson[]>([]);
 const terms = ref<QuizTermCard[]>([]);
@@ -274,10 +284,17 @@ function startQuiz(filter?: { kind?: 'code' | 'multi'; topic?: string }) {
         <Skeleton class="h-64 w-full rounded-xl" />
       </div>
 
-      <Alert v-else-if="loadError" variant="destructive">
-        <XCircle />
-        <AlertDescription>{{ loadError }}</AlertDescription>
-      </Alert>
+      <div
+        v-else-if="loadError"
+        class="flex min-h-56 items-center justify-center rounded-xl border border-dashed border-border bg-card p-6"
+      >
+        <EmptyState :description="loadError" :title="$t('quiz.loadFailed')">
+          <Button size="sm" variant="outline" @click="goHub">
+            <CloudDownload data-icon="inline-start" />
+            <span>{{ $t('quiz.browseHub') }}</span>
+          </Button>
+        </EmptyState>
+      </div>
 
       <div
         v-else-if="!quiz"

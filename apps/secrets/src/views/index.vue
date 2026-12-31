@@ -22,22 +22,9 @@ import {
 } from '@operon/common-ui';
 import { useKernel } from '@operon/kernel';
 
-import {
-  Alert,
-  AlertDescription,
-  Button,
-  CardDescription,
-  CardTitle,
-} from '@operon-core/shadcn-ui';
+import { Button, CardDescription, CardTitle } from '@operon-core/shadcn-ui';
 
-import {
-  AlertTriangle,
-  Check,
-  Copy,
-  FolderLock,
-  KeyRound,
-  Plus,
-} from '@lucide/vue';
+import { Check, Copy, FolderLock, KeyRound, Plus } from '@lucide/vue';
 
 import SecretDeleteDialog from '../components/secret-delete-dialog.vue';
 import SecretFormSheet from '../components/secret-form-sheet.vue';
@@ -194,11 +181,29 @@ watch(
   },
 );
 
+watch(
+  () => store.error,
+  (message) => {
+    if (!message) return;
+    if (kernel.notifications?.push) {
+      void kernel.notifications.push({
+        channels: ['in-app', 'toast'],
+        id: 'secrets-load-error',
+        link: '/secrets',
+        severity: 'error',
+        title: message,
+      });
+      return;
+    }
+    kernel.events?.notify('error', message);
+  },
+);
+
 async function refreshAll() {
   try {
     await store.fetchAll();
   } catch {
-    // store.error captures load failure for the inline banner
+    // store.error routes to the notification bell and empty-state retry
   }
 }
 
@@ -243,21 +248,6 @@ onMounted(() => {
         <span>{{ $t('secrets.add_btn') }}</span>
       </Button>
     </template>
-
-    <Alert v-if="store.error" variant="destructive" aria-live="polite">
-      <AlertTriangle />
-      <AlertDescription class="flex items-center justify-between gap-3">
-        <span class="min-w-0 break-words">{{ store.error }}</span>
-        <Button
-          variant="outline"
-          size="sm"
-          class="shrink-0"
-          @click="refreshAll"
-        >
-          {{ $t('common.refresh') }}
-        </Button>
-      </AlertDescription>
-    </Alert>
 
     <OperonVxeGrid
       ref="gridRef"
@@ -416,6 +406,14 @@ onMounted(() => {
             @click="clearAllFilters"
           >
             {{ $t('secrets.clear_filters') }}
+          </Button>
+          <Button
+            v-else-if="store.error"
+            variant="outline"
+            size="sm"
+            @click="refreshAll"
+          >
+            {{ $t('common.refresh') }}
           </Button>
           <Button v-else size="sm" @click="openCreateSheet">
             <Plus data-icon="inline-start" />

@@ -1,13 +1,13 @@
 import type { BrowserProfileRecord, StealthAuditResult } from '../api/browsers';
 import type {
   BulkEditOpenOptions,
-  DriverFailureBannerPayload,
   UseBrowserActionsHooks,
 } from './use-browser-actions';
 
 import { reactive, ref, watch } from 'vue';
 
 import { useAsyncAction } from '@operon/common-ui';
+import { useKernel } from '@operon/kernel';
 
 import { $t } from '../locales';
 import { useBrowsersStore } from '../stores/browsers';
@@ -29,6 +29,7 @@ export type BrowserNotificationSeverity =
  * for BrowsersView so the top-level view stays a declarative layout shell.
  */
 export function useBrowserDialogs(options: { onWorkspaceReset?: () => void }) {
+  const kernel = useKernel();
   const store = useBrowsersStore();
   const { execute: executeDelete, isLoading: deleteLoading } = useAsyncAction();
 
@@ -59,7 +60,6 @@ export function useBrowserDialogs(options: { onWorkspaceReset?: () => void }) {
   const snapshotTargets = ref<BrowserProfileRecord[]>([]);
   const liveCheckOpen = ref(false);
   const liveCheckTargets = ref<BrowserProfileRecord[]>([]);
-  const launchFailureBanner = ref<DriverFailureBannerPayload | null>(null);
 
   let clearSelectionFn: (() => void) | null = null;
 
@@ -247,7 +247,31 @@ export function useBrowserDialogs(options: { onWorkspaceReset?: () => void }) {
       void openInspectSheet(profile, 'overview');
     },
     onLaunchFailure: (banner) => {
-      launchFailureBanner.value = banner;
+      if (!banner) return;
+      const isProxyFailure = banner.code === 'PROXY_FAIL_CLOSED';
+      const actionLabel = isProxyFailure
+        ? $t('browsers.edit_profile_btn')
+        : $t('browsers.driver_open_drivers_btn');
+      const query: Record<string, string> = isProxyFailure
+        ? { inspect: banner.profile.id, section: 'network' }
+        : { panel: 'drivers' };
+      if (kernel.notifications?.push) {
+        void kernel.notifications.push({
+          actionLabel,
+          body: banner.message,
+          channels: ['in-app', 'toast'],
+          id: `browser-launch-failure-${banner.profile.id}`,
+          link: '/browsers',
+          query,
+          severity: 'error',
+          title: banner.profile.name,
+        });
+        return;
+      }
+      kernel.events?.notify(
+        'error',
+        `${banner.profile.name}: ${banner.message}`,
+      );
     },
     onLaunchWithUrl: (profile) => {
       batchNavLaunchTarget.value = profile;
@@ -290,7 +314,6 @@ export function useBrowserDialogs(options: { onWorkspaceReset?: () => void }) {
     handleBulkEditApplied,
     importOpen,
     importZipOpen,
-    launchFailureBanner,
     liveCheckOpen,
     liveCheckTargets,
     mountedDialogs,

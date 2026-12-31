@@ -493,7 +493,7 @@ function handleDownloadScript() {
           <Alert
             v-for="code in warnings"
             :key="code"
-            class="border-warning/40 bg-warning/10 text-warning"
+            variant="warning"
             data-testid="cli-command-warning"
           >
             <AlertTriangle />

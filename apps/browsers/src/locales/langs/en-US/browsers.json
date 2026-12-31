@@ -743,7 +743,7 @@
   "standalone_pair_cmd_label": "Read local gateway token",
   "standalone_pair_connect": "Connect",
   "standalone_pair_connecting": "Connecting...",
-  "standalone_pair_desc": "Enter your local gateway.token or a revocable `opn_tok_...` access token to authorize this tab.",
+  "standalone_pair_desc": "Enter your local gateway.token or a revocable opn_tok_... access token to authorize this tab.",
   "standalone_pair_failed": "Gateway responded with HTTP {status}.",
   "standalone_pair_hint": "Stored only in sessionStorage for this tab and cleared when closed.",
   "standalone_pair_invalid": "Invalid token. Check gateway.token or create a new access token.",
@@ -753,7 +753,7 @@
   "standalone_pair_token_label": "Bearer token",
   "standalone_pair_unreachable": "Local gateway is unreachable on 127.0.0.1:8765.",
   "standalone_retry_btn": "Retry",
-  "standalone_safari_hint": "Safari blocks HTTPS connections to http://127.0.0.1. Open Operon Desktop (Tauri) or run `opn web` instead.",
+  "standalone_safari_hint": "Safari blocks HTTPS connections to http://127.0.0.1. Open Operon Desktop (Tauri) or run opn web instead.",
   "standalone_start_hint": "Already installed? Run opn gateway start (upgrade to the latest CLI if blocked by browser CORS).",
   "standalone_theme_aria": "Toggle light/dark theme"
 }

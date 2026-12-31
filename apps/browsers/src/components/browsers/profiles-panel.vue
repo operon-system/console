@@ -2,12 +2,9 @@
 import type { OperonVxeGridExpose, VxeTableDefines } from '@operon/common-ui';
 
 import type { BrowserProfileRecord } from '../../api/browsers';
-import type {
-  BrowserActionsExecutor,
-  DriverFailureBannerPayload,
-} from '../../composables/use-browser-actions';
+import type { BrowserActionsExecutor } from '../../composables/use-browser-actions';
 
-import { computed, ref, watch } from 'vue';
+import { computed, inject, ref, watch } from 'vue';
 
 import {
   createClientVxeFetcher,
@@ -19,6 +16,7 @@ import {
   OperonVxeToolbar,
   useOperonVxeTable,
 } from '@operon/common-ui';
+import { gatewayAuthRequired, useGatewayHeartbeat } from '@operon/kernel';
 
 import {
   Badge,
@@ -42,6 +40,7 @@ import {
   History,
   Laptop,
   PanelRightOpen,
+  Plug,
   Upload,
 } from '@lucide/vue';
 
@@ -49,6 +48,10 @@ import { isCdpSessionReady } from '../../api/browsers';
 import { $t } from '../../locales';
 import { useBrowserDriversStore } from '../../stores/browser-drivers';
 import { useBrowsersStore } from '../../stores/browsers';
+import {
+  BROWSER_STANDALONE_KEY,
+  useBrowserNotificationStore,
+} from '../../stores/notification';
 import { useProxiesStore } from '../../stores/proxies';
 import {
   createBrowserBulkActionGroups,
@@ -69,7 +72,6 @@ import {
   formatWebrtcModeLabel,
 } from './columns';
 import GridTeleportPopover from './grid-teleport-popover.vue';
-import ProfileFailureBanner from './profile-failure-banner.vue';
 import ProfileRunButton from './profile-run-button.vue';
 import {
   createProfileDisplayCaches,
@@ -87,12 +89,10 @@ defineOptions({ name: 'ProfilesPanel' });
 
 const props = defineProps<{
   actions: BrowserActionsExecutor;
-  failureBanner: DriverFailureBannerPayload | null;
   onRefresh: () => Promise<unknown>;
 }>();
 
 const emit = defineEmits<{
-  clearFailureBanner: [];
   inspectProfile: [
     profile: BrowserProfileRecord,
     section?: 'activity' | 'fingerprint' | 'network' | 'overview',
@@ -101,6 +101,15 @@ const emit = defineEmits<{
   openImport: [];
   openImportZip: [];
 }>();
+
+const isStandalone = inject(BROWSER_STANDALONE_KEY, false);
+const gateway = useGatewayHeartbeat({ autoStart: false });
+const notificationStore = isStandalone ? useBrowserNotificationStore() : null;
+const showStandaloneConnect = computed(
+  () =>
+    isStandalone &&
+    (gateway.status.value === 'unreachable' || gatewayAuthRequired.value),
+);
 
 const store = useBrowsersStore();
 const driversStore = useBrowserDriversStore();
@@ -277,15 +286,6 @@ async function handleCancelDriverLaunch(version: string) {
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
-    <ProfileFailureBanner
-      v-if="failureBanner"
-      :actions="actions"
-      :banner="failureBanner"
-      @clear="emit('clearFailureBanner')"
-      @inspect-network="(target) => emit('inspectProfile', target, 'network')"
-      @open-drivers="emit('openDrivers')"
-    />
-
     <OperonVxeGrid
       ref="gridRef"
       class="min-h-0 flex-1"
@@ -1010,7 +1010,24 @@ async function handleCancelDriverLaunch(version: string) {
               ? $t('browsers.empty_filtered_title')
               : $t('browsers.empty_title')
           "
-        />
+        >
+          <Button
+            v-if="showStandaloneConnect && !isFiltered"
+            size="sm"
+            variant="outline"
+            data-testid="standalone-empty-connect"
+            @click="notificationStore?.openGatewayDialog()"
+          >
+            <Plug data-icon="inline-start" />
+            <span>
+              {{
+                gatewayAuthRequired
+                  ? $t('browsers.standalone_auth_btn')
+                  : $t('browsers.standalone_pair_connect')
+              }}
+            </span>
+          </Button>
+        </EmptyState>
       </template>
 
       <template #footer>

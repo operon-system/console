@@ -2,9 +2,17 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { useClipboard } from '@operon/common-ui';
+import { EmptyState, useClipboard } from '@operon/common-ui';
 
-import { Badge, Button, Card } from '@operon-core/shadcn-ui';
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@operon-core/shadcn-ui';
 
 import {
   ArrowLeft,
@@ -129,45 +137,57 @@ async function copyWorkspaceId() {
       </div>
     </div>
 
-    <Card v-if="!workspace" class="border-border p-8 text-center">
-      <p class="text-sm text-muted-foreground">
-        {{ $t('common.workspaceNotFoundOrDenied') }}
-      </p>
-    </Card>
+    <EmptyState
+      v-if="!workspace"
+      class="min-h-[200px]"
+      :title="$t('common.workspaceNotFoundOrDenied')"
+    />
 
     <div v-else class="grid grid-cols-1 gap-4 md:grid-cols-3">
-      <Card class="flex flex-col gap-3 border-border bg-card p-5 shadow-none">
-        <div class="flex items-center gap-2 text-sm text-primary">
-          <Building2 class="size-4" />
-          <span>{{ $t('workspaces.workspace_details') }}</span>
-        </div>
-        <div class="flex items-center gap-2">
+      <Card class="shadow-none">
+        <CardHeader class="pb-3">
+          <CardTitle class="flex items-center gap-2 text-sm text-primary">
+            <Building2 class="size-4" />
+            <span>{{ $t('workspaces.workspace_details') }}</span>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
           <Badge variant="outline" class="text-xs capitalize">
             {{ workspace.status }}
           </Badge>
-        </div>
+        </CardContent>
       </Card>
 
-      <Card class="flex flex-col gap-3 border-border bg-card p-5 shadow-none">
-        <div class="text-sm text-primary">
-          {{ $t('workspaces.workspace_id') }}
-        </div>
-        <code class="truncate rounded bg-muted px-2 py-1">
-          {{ workspace.id }}
-        </code>
-        <Button variant="outline" size="sm" @click="copyWorkspaceId">
-          <Copy data-icon="inline-start" />
-          <span>{{ $t('workspaces.copy_workspace_id') }}</span>
-        </Button>
+      <Card class="shadow-none">
+        <CardHeader class="pb-3">
+          <CardTitle class="text-sm text-primary">
+            {{ $t('workspaces.workspace_id') }}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <code class="block truncate rounded bg-muted px-2 py-1">
+            {{ workspace.id }}
+          </code>
+        </CardContent>
+        <CardFooter class="pt-0">
+          <Button variant="outline" size="sm" @click="copyWorkspaceId">
+            <Copy data-icon="inline-start" />
+            <span>{{ $t('workspaces.copy_workspace_id') }}</span>
+          </Button>
+        </CardFooter>
       </Card>
 
-      <Card class="flex flex-col gap-3 border-border bg-card p-5 shadow-none">
-        <div class="text-sm text-primary">
-          {{ $t('workspaces.pair_cli') }}
-        </div>
-        <code class="truncate rounded bg-muted px-2 py-1">
-          opn workspace switch {{ workspace.slug }}
-        </code>
+      <Card class="shadow-none">
+        <CardHeader class="pb-3">
+          <CardTitle class="text-sm text-primary">
+            {{ $t('workspaces.pair_cli') }}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <code class="block truncate rounded bg-muted px-2 py-1">
+            opn workspace switch {{ workspace.slug }}
+          </code>
+        </CardContent>
       </Card>
     </div>
 

@@ -213,4 +213,41 @@ describe('quiz notification bell and store', () => {
 
     wrapper.unmount();
   });
+
+  it('suppresses duplicate toast popups for the same unread id while keeping actionLabel', () => {
+    const store = useQuizNotificationStore();
+    const errorSpy = vi.spyOn(toast, 'error').mockImplementation(() => 1);
+
+    store.push({
+      actionLabel: 'Retry',
+      body: 'Offline',
+      channels: ['in-app', 'toast'],
+      id: 'quiz-hub-error',
+      severity: 'error',
+      title: 'Hub unavailable',
+    });
+    expect(store.items).toHaveLength(1);
+
+    store.push({
+      actionLabel: 'Retry',
+      body: 'Still offline',
+      channels: ['in-app', 'toast'],
+      id: 'quiz-hub-error',
+      severity: 'error',
+      title: 'Hub unavailable',
+    });
+
+    expect(store.items).toHaveLength(1);
+    expect(store.items[0]?.actionLabel).toBe('Retry');
+    expect(errorSpy).toHaveBeenCalledTimes(1);
+
+    store.markRead('quiz-hub-error');
+    store.push({
+      channels: ['in-app', 'toast'],
+      id: 'quiz-hub-error',
+      severity: 'error',
+      title: 'Hub unavailable',
+    });
+    expect(errorSpy).toHaveBeenCalledTimes(2);
+  });
 });

@@ -67,14 +67,14 @@ const {
 } = useBrowserProfileResources(open, () => props.presets);
 
 function resolveProxyRatioBanner(form: Record<string, any>): null | {
-  className: string;
   text: string;
+  variant: 'default' | 'success' | 'warning';
   warn: boolean;
 } {
   if (form.proxyMode === 'pool' && proxiesStore.items.length === 0) {
     return {
-      className: '',
       text: $t('browsers.batch_proxy_pool_empty_hint'),
+      variant: 'default',
       warn: false,
     };
   }
@@ -88,30 +88,30 @@ function resolveProxyRatioBanner(form: Record<string, any>): null | {
   );
   if (parsed.valid.length === count) {
     return {
-      className: 'border-success/30 bg-success/10 text-success',
       text: $t('browsers.batch_proxy_ratio_equal', {
         proxies: parsed.valid.length,
       }),
+      variant: 'success',
       warn: false,
     };
   }
   if (parsed.valid.length > count) {
     return {
-      className: 'border-success/30 bg-success/10 text-success',
       text: $t('browsers.batch_proxy_ratio_unique', {
         count,
         proxies: parsed.valid.length,
       }),
+      variant: 'success',
       warn: false,
     };
   }
   return {
-    className: 'border-warning/40 bg-warning/10 text-warning',
     text: $t('browsers.batch_proxy_ratio_shared', {
       count,
       per: Math.ceil(count / parsed.valid.length),
       proxies: parsed.valid.length,
     }),
+    variant: 'warning',
     warn: true,
   };
 }
@@ -514,7 +514,7 @@ const batchSchema = computed<SchemaSheetDefinition<null, Record<string, any>>>(
       >
         <Alert
           v-if="resolveProxyRatioBanner(context.form)"
-          :class="resolveProxyRatioBanner(context.form)?.className"
+          :variant="resolveProxyRatioBanner(context.form)?.variant"
           data-testid="batch-proxy-ratio-alert"
         >
           <AlertTriangle v-if="resolveProxyRatioBanner(context.form)?.warn" />

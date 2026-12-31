@@ -7,7 +7,7 @@ import type {
 } from '@operon/common-ui';
 import type { OperonEcosystemAppId } from '@operon/constants';
 
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import { RouterView } from 'vue-router';
 
 import { GatewayAuthDialog, GatewayConnectBanner } from '@operon/common-ui';
@@ -27,6 +27,11 @@ import { loadLocaleMessages } from '@operon/locales';
 import { preferences, updatePreferences } from '@operon/preferences';
 
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
   OperonEcosystemSwitcher,
   OperonLanguageToggle,
   OperonLogo,
@@ -38,6 +43,11 @@ import {
 import { BookOpenCheck, ShoppingBag, Terminal } from '@lucide/vue';
 
 import { $t } from '../locales';
+import {
+  GATEWAY_STATUS_NOTIFICATION_ID,
+  useBrowserNotificationStore,
+} from '../stores/notification';
+import BrowserNotificationBell from './BrowserNotificationBell.vue';
 
 defineOptions({ name: 'BrowserStandaloneShell' });
 
@@ -53,6 +63,7 @@ const ecosystemApps = OPERON_ECOSYSTEM_APPS.map((app) => ({
 }));
 
 const gateway = useGatewayHeartbeat({ intervalMs: 5000 });
+const notificationStore = useBrowserNotificationStore();
 const installInfo = getGatewayInstallInfo();
 const browserLandingUrl = `${OPERON_ECOSYSTEM_URLS.landing}/browser`;
 
@@ -111,6 +122,45 @@ const authDialogLabels = computed<GatewayAuthDialogLabels>(() => ({
   tokenPlaceholder: $t('browsers.standalone_pair_placeholder'),
   unreachable: $t('browsers.standalone_pair_unreachable'),
 }));
+
+watch(
+  [
+    () => gateway.status.value,
+    gatewayAuthRequired,
+    () => preferences.app.locale,
+  ],
+  ([status, authRequired]) => {
+    if (status === 'healthy' && !authRequired) {
+      notificationStore.remove(GATEWAY_STATUS_NOTIFICATION_ID);
+      notificationStore.gatewayDialogOpen = false;
+      return;
+    }
+    if (authRequired) {
+      notificationStore.push({
+        actionLabel: $t('browsers.standalone_auth_btn'),
+        body: $t('browsers.standalone_auth_desc'),
+        channels: ['in-app'],
+        id: GATEWAY_STATUS_NOTIFICATION_ID,
+        severity: 'warning',
+        state: { action: 'gateway-connect' },
+        title: $t('browsers.standalone_auth_title'),
+      });
+      return;
+    }
+    if (status === 'unreachable') {
+      notificationStore.push({
+        actionLabel: $t('browsers.standalone_pair_connect'),
+        body: $t('browsers.standalone_cli_desc'),
+        channels: ['in-app'],
+        id: GATEWAY_STATUS_NOTIFICATION_ID,
+        severity: 'warning',
+        state: { action: 'gateway-connect' },
+        title: $t('browsers.standalone_cli_title'),
+      });
+    }
+  },
+  { immediate: true },
+);
 
 function setThemeDark(dark: boolean) {
   updatePreferences({ theme: { mode: dark ? 'dark' : 'light' } });
@@ -173,6 +223,7 @@ function handlePaired(token: string) {
           variant="ghost"
           @update:model-value="setThemeDark"
         />
+        <BrowserNotificationBell />
         <OperonEcosystemSwitcher
           :apps="ecosystemApps"
           :aria-label="$t('browsers.standalone_ecosystem_aria')"
@@ -189,27 +240,45 @@ function handlePaired(token: string) {
       </div>
     </header>
 
-    <div
-      v-if="gateway.status.value === 'unreachable' || gatewayAuthRequired"
-      class="shrink-0 border-b border-border/60 bg-background px-3 py-2 sm:px-4"
-    >
-      <GatewayConnectBanner
-        :auth-required="gatewayAuthRequired"
-        :install-command="installInfo.command"
-        :is-checking="gateway.isProbing.value"
-        :is-safari="isSafari"
-        :is-windows="isWindows"
-        :labels="bannerLabels"
-        :releases-url="installInfo.releasesUrl"
-        :status="gateway.status.value"
-        @open-pair="setGatewayAuthRequired(true)"
-        @retry="gateway.checkNow(true)"
-      />
-    </div>
-
     <main class="min-h-0 flex-1 overflow-hidden">
       <RouterView />
     </main>
+
+    <Dialog v-model:open="notificationStore.gatewayDialogOpen">
+      <DialogContent class="sm:max-w-xl">
+        <DialogHeader>
+          <DialogTitle>
+            {{
+              gatewayAuthRequired
+                ? $t('browsers.standalone_auth_title')
+                : $t('browsers.standalone_cli_title')
+            }}
+          </DialogTitle>
+          <DialogDescription>
+            {{
+              gatewayAuthRequired
+                ? $t('browsers.standalone_auth_desc')
+                : $t('browsers.standalone_cli_desc')
+            }}
+          </DialogDescription>
+        </DialogHeader>
+        <GatewayConnectBanner
+          :auth-required="gatewayAuthRequired"
+          :install-command="installInfo.command"
+          :is-checking="gateway.isProbing.value"
+          :is-safari="isSafari"
+          :is-windows="isWindows"
+          :labels="bannerLabels"
+          :releases-url="installInfo.releasesUrl"
+          :status="gateway.status.value"
+          @open-pair="
+            notificationStore.gatewayDialogOpen = false;
+            setGatewayAuthRequired(true);
+          "
+          @retry="gateway.checkNow(true)"
+        />
+      </DialogContent>
+    </Dialog>
 
     <GatewayAuthDialog
       :labels="authDialogLabels"

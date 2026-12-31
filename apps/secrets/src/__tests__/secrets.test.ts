@@ -160,7 +160,7 @@ describe('@operon/secrets store and vxe-table view', () => {
     host.remove();
   });
 
-  it('renders error banner when gateway request fails', async () => {
+  it('routes gateway request failure to notification bell with empty-state retry', async () => {
     mockFetch.mockRejectedValueOnce(new Error('Gateway unreachable'));
     const host = document.createElement('div');
     document.body.append(host);
@@ -175,7 +175,17 @@ describe('@operon/secrets store and vxe-table view', () => {
     await new Promise((resolve) => setTimeout(resolve, 20));
     await nextTick();
 
-    expect(host.textContent).toContain('Gateway unreachable');
+    expect(host.querySelector('[data-slot="alert"]')).toBeNull();
+    expect(mockPushNotification).toHaveBeenCalledWith(
+      expect.objectContaining({
+        channels: ['in-app', 'toast'],
+        id: 'secrets-load-error',
+        link: '/secrets',
+        severity: 'error',
+        title: 'Gateway unreachable',
+      }),
+    );
+    expect(host.textContent).toContain('common.refresh');
 
     app.unmount();
     host.remove();

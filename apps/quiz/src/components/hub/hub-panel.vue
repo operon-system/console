@@ -4,7 +4,7 @@ import type { OperonVxeGridExpose, VxeTableDefines } from '@operon/common-ui';
 import type { HubDownloadPeriod, HubPackSummary } from '../../quiz-repo';
 import type { QuizToastOptions } from '../../types/toast';
 
-import { computed, ref, toRef } from 'vue';
+import { computed, ref, toRef, watch } from 'vue';
 
 import {
   createClientVxeFetcher,
@@ -16,13 +16,11 @@ import {
   OperonVxeToolbar,
   useOperonVxeTable,
 } from '@operon/common-ui';
+import { useKernelNotifications } from '@operon/kernel';
 import { preferences } from '@operon/preferences';
 import { normalizeSearchText } from '@operon/quiz-core';
 
 import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
   Badge,
   Button,
   CardDescription,
@@ -46,7 +44,6 @@ import {
   RefreshCw,
   Trophy,
   X,
-  XCircle,
 } from '@lucide/vue';
 
 import { useHubCatalog } from '../../composables/useHubCatalog';
@@ -135,6 +132,18 @@ const {
   onBrowseLibrary: () => emit('browseLibrary'),
   onDataUpdated: () => triggerSilentRefresh(),
   onNotify: (severity, title, opts) => emit('notify', severity, title, opts),
+});
+
+const kernelNotifications = useKernelNotifications();
+watch(error, (message) => {
+  if (!message) return;
+  void kernelNotifications?.push?.({
+    body: message,
+    channels: ['in-app', 'toast'],
+    id: 'quiz-hub-error',
+    severity: 'error',
+    title: $t('quiz.hubErrorTitle'),
+  });
 });
 
 const logoMap = computed(() => {
@@ -333,12 +342,6 @@ function handleCellDblclick(
 
   <template v-else>
     <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden">
-      <Alert v-if="error" variant="destructive" aria-live="polite">
-        <XCircle />
-        <AlertTitle>{{ $t('quiz.hubErrorTitle') }}</AlertTitle>
-        <AlertDescription class="break-words">{{ error }}</AlertDescription>
-      </Alert>
-
       <OperonVxeGrid
         ref="gridRef"
         card-grid-class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
@@ -865,7 +868,7 @@ function handleCellDblclick(
                   size="icon"
                   variant="outline"
                   disabled
-                  class="size-8 shrink-0 border-success/40 text-success opacity-90"
+                  class="size-8 shrink-0 cursor-default border-success/40 text-success disabled:opacity-100"
                   :aria-label="$t('quiz.hubInstalled')"
                   :title="$t('quiz.hubInstalled')"
                   data-testid="hub-card-installed"
@@ -920,6 +923,15 @@ function handleCellDblclick(
             >
               <X data-icon="inline-start" />
               <span>{{ $t('quiz.hubFilterClear') }}</span>
+            </Button>
+            <Button
+              v-else-if="error"
+              size="sm"
+              variant="outline"
+              @click="handleRefresh"
+            >
+              <RefreshCw data-icon="inline-start" />
+              <span>{{ $t('common.refresh') }}</span>
             </Button>
           </EmptyState>
         </template>

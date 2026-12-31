@@ -743,7 +743,7 @@
   "standalone_pair_cmd_label": "Lệnh đọc token local",
   "standalone_pair_connect": "Kết nối",
   "standalone_pair_connecting": "Đang kết nối...",
-  "standalone_pair_desc": "Nhập gateway.token hoặc access token `opn_tok_...` để cấp quyền cho tab trình duyệt này.",
+  "standalone_pair_desc": "Nhập gateway.token hoặc access token opn_tok_... để cấp quyền cho tab trình duyệt này.",
   "standalone_pair_failed": "Gateway phản hồi lỗi HTTP {status}.",
   "standalone_pair_hint": "Chỉ lưu trong sessionStorage của tab này và tự xóa khi đóng tab.",
   "standalone_pair_invalid": "Token không hợp lệ. Kiểm tra gateway.token hoặc tạo access token mới.",
@@ -753,7 +753,7 @@
   "standalone_pair_token_label": "Bearer token",
   "standalone_pair_unreachable": "Không thể kết nối tới 127.0.0.1:8765.",
   "standalone_retry_btn": "Thử lại",
-  "standalone_safari_hint": "Safari chặn kết nối HTTPS tới http://127.0.0.1. Hãy mở Operon Desktop (Tauri) hoặc chạy `opn web`.",
+  "standalone_safari_hint": "Safari chặn kết nối HTTPS tới http://127.0.0.1. Hãy mở Operon Desktop (Tauri) hoặc chạy opn web.",
   "standalone_start_hint": "Đã cài đặt? Chạy opn gateway start (cập nhật CLI bản mới nhất nếu trình duyệt chặn CORS).",
   "standalone_theme_aria": "Đổi giao diện Sáng / Tối"
 }

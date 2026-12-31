@@ -220,7 +220,6 @@ const {
   handleBulkEditApplied,
   importOpen,
   importZipOpen,
-  launchFailureBanner,
   liveCheckOpen,
   liveCheckTargets,
   mountedDialogs,
@@ -282,6 +281,25 @@ watch(
     }
     if (typeof panel === 'string' && validPanelIds.has(panel)) {
       activePanel.value = panel as CenterPanel;
+    }
+  },
+);
+
+watch(
+  () => [maybeRoute?.query?.inspect, maybeRoute?.query?.section] as const,
+  ([profileId, section]) => {
+    if (typeof profileId !== 'string' || !profileId) return;
+    const validSection =
+      section === 'activity' ||
+      section === 'fingerprint' ||
+      section === 'network' ||
+      section === 'overview'
+        ? section
+        : 'network';
+    activePanel.value = 'profiles';
+    const target = store.items.find((item) => item.id === profileId);
+    if (target) {
+      void openInspectSheet(target, validSection);
     }
   },
 );
@@ -410,9 +428,7 @@ async function handleRefreshActive() {
           >
             <ProfilesPanel
               :actions="browserActions"
-              :failure-banner="launchFailureBanner"
               :on-refresh="handleRefreshActive"
-              @clear-failure-banner="launchFailureBanner = null"
               @inspect-profile="openInspectSheet"
               @open-drivers="activePanel = 'drivers'"
               @open-import="importOpen = true"

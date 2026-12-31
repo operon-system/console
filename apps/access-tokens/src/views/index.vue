@@ -23,23 +23,13 @@ import {
 import { useKernel } from '@operon/kernel';
 
 import {
-  Alert,
-  AlertDescription,
   Badge,
   Button,
   CardDescription,
   CardTitle,
 } from '@operon-core/shadcn-ui';
 
-import {
-  AlertTriangle,
-  Ban,
-  Check,
-  CheckCircle2,
-  Copy,
-  Key,
-  Plus,
-} from '@lucide/vue';
+import { Ban, Check, CheckCircle2, Copy, Key, Plus } from '@lucide/vue';
 
 import {
   createAccessTokenFilterFields,
@@ -258,11 +248,29 @@ watch(
   },
 );
 
+watch(
+  () => store.error,
+  (message) => {
+    if (!message) return;
+    if (kernel.notifications?.push) {
+      void kernel.notifications.push({
+        channels: ['in-app', 'toast'],
+        id: 'access-tokens-load-error',
+        link: '/access-tokens',
+        severity: 'error',
+        title: message,
+      });
+      return;
+    }
+    kernel.events?.notify('error', message);
+  },
+);
+
 async function refreshAll() {
   try {
     await store.fetchAll();
   } catch {
-    // store.error renders in inline banner
+    // store.error routes to the notification bell and empty-state retry
   }
 }
 
@@ -337,21 +345,6 @@ onMounted(() => {
         <span>{{ $t('access-tokens.generate_btn') }}</span>
       </Button>
     </template>
-
-    <Alert v-if="store.error" variant="destructive" aria-live="polite">
-      <AlertTriangle />
-      <AlertDescription class="flex items-center justify-between gap-3">
-        <span class="min-w-0 break-words">{{ store.error }}</span>
-        <Button
-          variant="outline"
-          size="sm"
-          class="shrink-0"
-          @click="refreshAll"
-        >
-          {{ $t('common.refresh') }}
-        </Button>
-      </AlertDescription>
-    </Alert>
 
     <OperonVxeGrid
       ref="gridRef"
@@ -581,6 +574,14 @@ onMounted(() => {
             @click="clearAllFilters"
           >
             {{ $t('access-tokens.clear_filters') }}
+          </Button>
+          <Button
+            v-else-if="store.error"
+            variant="outline"
+            size="sm"
+            @click="refreshAll"
+          >
+            {{ $t('common.refresh') }}
           </Button>
           <Button v-else size="sm" @click="createOpen = true">
             <Plus data-icon="inline-start" />

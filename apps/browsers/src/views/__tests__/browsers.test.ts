@@ -35,8 +35,12 @@ import { useBrowsersStore } from '../../stores/browsers';
 import BrowsersView from '../browsers.vue';
 
 const mockFetch = vi.fn();
+const mockNotifyPush = vi.fn();
 const mockIsHealthy = ref(true);
 const mockIsInitialChecking = ref(false);
+const mockGatewayStatus = ref<'checking' | 'healthy' | 'unreachable'>(
+  'healthy',
+);
 const mockWorkspaceState = reactive({
   activeId: 'local-default',
   activeName: 'Local Workspace',
@@ -52,12 +56,19 @@ vi.mock('@operon/kernel', async (importOriginal) => {
     useKernel: () => ({
       api: { gatewayPort: 8765, localGatewayFetch: mockFetch },
       events: { navigate: vi.fn(), notify: vi.fn() },
+      notifications: {
+        getPermission: async () => 'default',
+        platform: 'web',
+        push: mockNotifyPush,
+        requestPermission: async () => 'default',
+      },
       workspace: mockWorkspaceState,
     }),
     useGatewayHeartbeat: () => ({
       checkNow: vi.fn(),
       isHealthy: mockIsHealthy,
       isInitialChecking: mockIsInitialChecking,
+      status: mockGatewayStatus,
     }),
   };
 });
@@ -1058,16 +1069,17 @@ describe('browsers view with shared DataTable', () => {
 
     expect(
       host.querySelector('[data-testid="driver-launch-recovery-banner"]'),
-    ).not.toBeNull();
-    expect(
-      host.querySelector('[data-testid="proxy-recovery-probe"]'),
-    ).not.toBeNull();
-    expect(
-      host.querySelector('[data-testid="proxy-recovery-edit"]'),
-    ).not.toBeNull();
-    expect(
-      host.querySelector('[data-testid="driver-recovery-open-drivers"]'),
     ).toBeNull();
+    expect(mockNotifyPush).toHaveBeenCalledWith(
+      expect.objectContaining({
+        channels: ['in-app', 'toast'],
+        id: `browser-launch-failure-${poolProfile.id}`,
+        link: '/browsers',
+        query: { inspect: poolProfile.id, section: 'network' },
+        severity: 'error',
+        title: poolProfile.name,
+      }),
+    );
 
     app.unmount();
     host.remove();

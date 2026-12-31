@@ -703,6 +703,9 @@ importers:
       '@operon/kernel':
         specifier: workspace:*
         version: link:../../packages/kernel
+      '@operon/layouts':
+        specifier: workspace:*
+        version: link:../../packages/effects/layouts
       '@operon/locales':
         specifier: workspace:*
         version: link:../../packages/locales

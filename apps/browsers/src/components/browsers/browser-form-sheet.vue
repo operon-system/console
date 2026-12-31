@@ -574,7 +574,7 @@ const profileSchema = computed<
     </template>
 
     <template #running-warning>
-      <Alert class="border-warning/40 bg-warning/10 text-warning">
+      <Alert variant="warning">
         <AlertTriangle />
         <AlertDescription>
           {{ $t('browsers.form_running_warning') }}
@@ -587,10 +587,7 @@ const profileSchema = computed<
         v-if="String(context.form.startupFlagsRaw ?? '').trim()"
         class="col-span-full"
       >
-        <Alert
-          class="border-warning/40 bg-warning/10 text-warning"
-          data-testid="warn-startup-flags"
-        >
+        <Alert variant="warning" data-testid="warn-startup-flags">
           <AlertTriangle />
           <AlertDescription>
             {{ $t('browsers.warn_startup_flags') }}
@@ -684,7 +681,7 @@ const profileSchema = computed<
 
         <Alert
           v-if="hasFingerprintHardwareMismatch(context.form)"
-          class="border-warning/40 bg-warning/10 text-warning"
+          variant="warning"
           data-testid="warn-hw-mismatch"
         >
           <AlertTriangle />

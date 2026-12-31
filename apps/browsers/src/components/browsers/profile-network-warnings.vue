@@ -41,7 +41,7 @@ withDefaults(
     </Alert>
     <Alert
       v-if="localeMismatch"
-      class="border-warning/40 bg-warning/10 text-warning"
+      variant="warning"
       :data-testid="localeMismatchTestId"
     >
       <AlertTriangle />

@@ -5,10 +5,9 @@ import type { ChatCheckpointEntry } from '../types';
 
 import { computed, nextTick, onBeforeUnmount, onMounted, watch } from 'vue';
 
+import { useKernel } from '@operon/kernel';
+
 import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
   Badge,
   Marker,
   MarkerContent,
@@ -19,8 +18,6 @@ import {
   MessageScrollerViewport,
   useMessageScroller,
 } from '@operon-core/shadcn-ui';
-
-import { AlertCircle } from '@lucide/vue';
 
 import { $t } from '../locales';
 import ChatMessageTurn from './ChatMessageTurn.vue';
@@ -42,7 +39,27 @@ const emit = defineEmits<{
   retryGateway: [];
 }>();
 
+const kernel = useKernel();
 const { scrollToEnd } = useMessageScroller();
+
+watch(
+  () => props.error,
+  (err) => {
+    if (!err?.message) return;
+    if (kernel.notifications?.push) {
+      void kernel.notifications.push({
+        body: err.message,
+        channels: ['in-app', 'toast'],
+        id: 'chat-turn-error',
+        severity: 'error',
+        title: $t('chat.errorTitle'),
+      });
+      return;
+    }
+    kernel.events?.notify('error', err.message);
+  },
+  { immediate: true },
+);
 
 const EMPTY_CHECKPOINTS: ChatCheckpointEntry[] = [];
 
@@ -148,12 +165,6 @@ watch(
             @retry-gateway="emit('retryGateway')"
           />
         </MessageScrollerItem>
-
-        <Alert v-if="error" variant="destructive">
-          <AlertCircle />
-          <AlertTitle>{{ $t('chat.errorTitle') }}</AlertTitle>
-          <AlertDescription>{{ error.message }}</AlertDescription>
-        </Alert>
 
         <div v-if="queueLength > 0" class="flex items-center justify-end gap-2">
           <Badge variant="outline">

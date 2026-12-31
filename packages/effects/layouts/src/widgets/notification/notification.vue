@@ -110,7 +110,7 @@ function resolveSeverityIconClass(severity?: string): string {
 
 function handleItemClick(item: NotificationItem) {
   emit('onClick', item);
-  if (item.link) {
+  if (item.link || item.actionLabel) {
     close();
   }
 }
@@ -293,8 +293,8 @@ defineExpose({ toggle });
                         type="button"
                         variant="ghost"
                         size="icon-xs"
-                        :title="$t('ui.widgets.markAllAsRead')"
-                        :aria-label="$t('ui.widgets.markAllAsRead')"
+                        :title="$t('ui.widgets.markAsRead')"
+                        :aria-label="$t('ui.widgets.markAsRead')"
                         @click.stop="emit('read', item)"
                       >
                         <CheckCheck />
@@ -315,7 +315,9 @@ defineExpose({ toggle });
                 </div>
 
                 <div
-                  v-if="item.date || item.source || item.link"
+                  v-if="
+                    item.date || item.source || item.link || item.actionLabel
+                  "
                   class="flex items-center justify-between gap-2 pr-3 pb-2.5 pl-9.5"
                 >
                   <span
@@ -328,7 +330,7 @@ defineExpose({ toggle });
                     }}
                   </span>
                   <Button
-                    v-if="item.link"
+                    v-if="item.link || item.actionLabel"
                     type="button"
                     size="xs"
                     @click.stop="handleItemClick(item)"

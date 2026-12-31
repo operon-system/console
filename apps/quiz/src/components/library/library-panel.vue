@@ -15,12 +15,11 @@ import {
   TableRowActions,
   useOperonVxeTable,
 } from '@operon/common-ui';
+import { useKernelNotifications } from '@operon/kernel';
 import { preferences } from '@operon/preferences';
 import { normalizeSearchText } from '@operon/quiz-core';
 
 import {
-  Alert,
-  AlertDescription,
   Badge,
   Button,
   CardDescription,
@@ -42,7 +41,6 @@ import {
   Trash2,
   Upload,
   X,
-  XCircle,
 } from '@lucide/vue';
 
 import { useLibraryActions } from '../../composables/useLibraryActions';
@@ -97,6 +95,19 @@ const emit = defineEmits<{
 }>();
 
 const store = useQuizStore();
+const kernelNotifications = useKernelNotifications();
+watch(
+  () => store.error,
+  (message) => {
+    if (!message) return;
+    void kernelNotifications?.push?.({
+      channels: ['in-app', 'toast'],
+      id: 'quiz-library-error',
+      severity: 'error',
+      title: message,
+    });
+  },
+);
 const gridRef = ref<null | OperonVxeGridExpose<QuizSummaryRecord>>(null);
 const initialLoading = ref(true);
 const learningIds = ref<Set<string>>(new Set());
@@ -317,13 +328,6 @@ onMounted(() => {
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden">
-    <Alert v-if="store.error" variant="destructive" aria-live="polite">
-      <XCircle />
-      <AlertDescription class="break-words">
-        {{ store.error }}
-      </AlertDescription>
-    </Alert>
-
     <OperonVxeGrid
       ref="gridRef"
       card-grid-class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
@@ -373,10 +377,10 @@ onMounted(() => {
             type="button"
             variant="outline"
             size="sm"
-            class="h-8 gap-1.5 text-xs tabular-nums"
+            class="text-xs tabular-nums"
             @click="playDueToday"
           >
-            <Clock class="size-3.5 text-warning" />
+            <Clock data-icon="inline-start" class="text-warning" />
             <span>{{ $t('quiz.dueTodayBtn', { count: store.dueTotal }) }}</span>
           </Button>
           <Button
@@ -384,10 +388,10 @@ onMounted(() => {
             type="button"
             variant="outline"
             size="sm"
-            class="h-8 gap-1.5 text-xs tabular-nums"
+            class="text-xs tabular-nums"
             @click="playBookmarked"
           >
-            <Bookmark class="size-3.5 text-primary" />
+            <Bookmark data-icon="inline-start" class="text-primary" />
             <span>
               {{ $t('quiz.bookmarkedBtn', { count: store.bookmarkedCount }) }}
             </span>
@@ -442,11 +446,11 @@ onMounted(() => {
               type="button"
               variant="outline"
               size="sm"
-              class="hidden h-8 gap-1.5 text-xs tabular-nums lg:inline-flex"
+              class="hidden text-xs tabular-nums lg:inline-flex"
               data-testid="quiz-due-today-btn"
               @click="playDueToday"
             >
-              <Clock class="size-3.5 text-warning" />
+              <Clock data-icon="inline-start" class="text-warning" />
               <span>{{
                 $t('quiz.dueTodayBtn', { count: store.dueTotal })
               }}</span>
@@ -456,11 +460,11 @@ onMounted(() => {
               type="button"
               variant="outline"
               size="sm"
-              class="hidden h-8 gap-1.5 text-xs tabular-nums lg:inline-flex"
+              class="hidden text-xs tabular-nums lg:inline-flex"
               data-testid="quiz-bookmarked-btn"
               @click="playBookmarked"
             >
-              <Bookmark class="size-3.5 text-primary" />
+              <Bookmark data-icon="inline-start" class="text-primary" />
               <span>
                 {{ $t('quiz.bookmarkedBtn', { count: store.bookmarkedCount }) }}
               </span>

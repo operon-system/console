@@ -3,12 +3,10 @@ import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { EmptyState, Page } from '@operon/common-ui';
+import { useKernelNotifications } from '@operon/kernel';
 import { isSafeImageDataUrl } from '@operon/quiz-core';
 
 import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
   Badge,
   Button,
   Card,
@@ -98,6 +96,21 @@ function levelLabel(level?: string): string {
   if (level === 'apply') return $t('quiz.levelApply');
   return '';
 }
+
+const kernelNotifications = useKernelNotifications();
+watch(
+  () => session.loadError.value,
+  (message) => {
+    if (!message) return;
+    void kernelNotifications?.push?.({
+      body: message,
+      channels: ['in-app', 'toast'],
+      id: 'quiz-play-load-error',
+      severity: 'error',
+      title: $t('quiz.loadFailed'),
+    });
+  },
+);
 
 watch(
   () => session.currentQuestion.value?.id,
@@ -226,22 +239,21 @@ usePlayShortcuts({
 
       <div
         v-else-if="session.loadError.value"
-        class="flex flex-1 flex-col gap-3 rounded-xl border border-border/70 bg-card p-6"
+        class="flex flex-1 items-center justify-center rounded-xl border border-border/70 bg-card p-6"
       >
-        <Alert variant="destructive">
-          <XCircle />
-          <AlertTitle>{{ $t('quiz.loadFailed') }}</AlertTitle>
-          <AlertDescription>{{ session.loadError.value }}</AlertDescription>
-        </Alert>
-        <Button
-          size="sm"
-          variant="outline"
-          class="self-start"
-          @click="router.push({ name: 'QuizIndex' })"
+        <EmptyState
+          :description="session.loadError.value"
+          :title="$t('quiz.loadFailed')"
         >
-          <RotateCcw data-icon="inline-start" />
-          <span>{{ $t('quiz.backToLibrary') }}</span>
-        </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            @click="router.push({ name: 'QuizIndex' })"
+          >
+            <RotateCcw data-icon="inline-start" />
+            <span>{{ $t('quiz.backToLibrary') }}</span>
+          </Button>
+        </EmptyState>
       </div>
 
       <div

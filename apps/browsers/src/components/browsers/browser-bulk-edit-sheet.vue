@@ -295,11 +295,12 @@ const sheetSchema = computed<
             targets,
           })"
           :key="warn.code"
-          :variant="warn.severity === 'destructive' ? 'destructive' : 'default'"
-          :class="
-            warn.severity === 'warning'
-              ? 'border-warning/40 bg-warning/10 text-warning'
-              : undefined
+          :variant="
+            warn.severity === 'destructive'
+              ? 'destructive'
+              : warn.severity === 'warning'
+                ? 'warning'
+                : 'default'
           "
           :data-testid="`bulk-warn-${warn.code}`"
         >

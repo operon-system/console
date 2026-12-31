@@ -131,4 +131,55 @@ describe('notification popup (VS Code Notification Center)', () => {
       ).toBeNull();
     });
   });
+
+  it('renders actionLabel CTA without link, uses markAsRead label, and closes on click', async () => {
+    const host = document.createElement('div');
+    document.body.append(host);
+    const notification = ref<InstanceType<typeof Notification>>();
+    const onClick = vi.fn();
+
+    activeApp = createApp({
+      render: () =>
+        h(Notification, {
+          ref: notification,
+          notifications: [
+            {
+              actionLabel: 'Connect',
+              avatar: '',
+              date: '08:00',
+              id: 'gateway-status',
+              isRead: false,
+              message: 'Local runtime offline',
+              severity: 'warning',
+              title: 'Runtime disconnected',
+            },
+          ],
+          onOnClick: onClick,
+        }),
+    });
+    activeApp.mount(host);
+    notification.value?.toggle();
+    await nextTick();
+
+    const popup = document.querySelector('[data-slot="popover-content"]');
+    expect(popup).not.toBeNull();
+
+    const readBtn = popup?.querySelector<HTMLButtonElement>(
+      'button[aria-label="ui.widgets.markAsRead"]',
+    );
+    expect(readBtn).not.toBeNull();
+
+    const cta = [...(popup?.querySelectorAll('button') ?? [])].find((btn) =>
+      btn.textContent?.includes('Connect'),
+    );
+    expect(cta).toBeDefined();
+    cta?.click();
+    expect(onClick).toHaveBeenCalledTimes(1);
+
+    await vi.waitFor(() => {
+      expect(
+        document.querySelector('[data-slot="popover-content"]'),
+      ).toBeNull();
+    });
+  });
 });
